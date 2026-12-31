@@ -369,7 +369,7 @@ export const useSiteUserUpdateMe = <TError = globalThis.Error & { info?: SiteErr
  * cookie is cleared here) and one email tells the address. It takes no body: the proof is the
  * session's own, a fresh Passkey check, Sign-in provider login, or the proof of
  * `passwordProofsCreate` or `deletionLinkProofsCreate` (ADR 0176); the typed email is the
- * console dialog's alone. 403 without a fresh proof. 400 while the User is the only Owner of
+ * frontend dialog's alone. 403 without a fresh proof. 400 while the User is the only Owner of
  * a Workspace that is not in its deletion window: the Workspaces are listed and nothing is
  * deleted. A Workspace in its deletion window does not block.
  */
@@ -445,7 +445,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
  * cookie is cleared here) and one email tells the address. It takes no body: the proof is the
  * session's own, a fresh Passkey check, Sign-in provider login, or the proof of
  * `passwordProofsCreate` or `deletionLinkProofsCreate` (ADR 0176); the typed email is the
- * console dialog's alone. 403 without a fresh proof. 400 while the User is the only Owner of
+ * frontend dialog's alone. 403 without a fresh proof. 400 while the User is the only Owner of
  * a Workspace that is not in its deletion window: the Workspaces are listed and nothing is
  * deleted. A Workspace in its deletion window does not block.
  */

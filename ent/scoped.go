@@ -22255,7 +22255,7 @@ func (t *BrandKitScoped) UpdateOneID(id int64) *BrandKitScopedUpdateOne {
 // EditAt is the edit of the BrandKit with the id made on revision (ADR 0119): it writes only while
 // the row is at that revision and matches the predicates Where adds, and the write moves the
 // revision unless it changes nothing. A nil revision names none: the edit writes over whatever
-// revision the row is at, and the last write wins (a console's write, ADR 0205). When it matches
+// revision the row is at, and the last write wins (a frontend's write, ADR 0205). When it matches
 // no row, Save re-reads the row in the same transaction and returns a *BrandKitMiss carrying it, or
 // none when it is gone, or the owner's refusal of it (Refusing); a row of another Workspace is gone.
 func (t *BrandKitScoped) EditAt(id int64, revision *int64) *BrandKitScopedUpdateOne {
@@ -23995,7 +23995,7 @@ func (t *BroadcastScoped) UpdateOneID(id int64) *BroadcastScopedUpdateOne {
 // EditAt is the edit of the Broadcast with the id made on revision (ADR 0119): it writes only while
 // the row is at that revision and matches the predicates Where adds, and the write moves the
 // revision unless it changes nothing. A nil revision names none: the edit writes over whatever
-// revision the row is at, and the last write wins (a console's write, ADR 0205). When it matches
+// revision the row is at, and the last write wins (a frontend's write, ADR 0205). When it matches
 // no row, Save re-reads the row in the same transaction and returns a *BroadcastMiss carrying it, or
 // none when it is gone, or the owner's refusal of it (Refusing); a row of another Workspace is gone.
 func (t *BroadcastScoped) EditAt(id int64, revision *int64) *BroadcastScopedUpdateOne {
@@ -35645,7 +35645,7 @@ func (t *ConnectionScoped) UpdateOneID(id int64) *ConnectionScopedUpdateOne {
 // EditAt is the edit of the Connection with the id made on revision (ADR 0119): it writes only while
 // the row is at that revision and matches the predicates Where adds, and the write moves the
 // revision unless it changes nothing. A nil revision names none: the edit writes over whatever
-// revision the row is at, and the last write wins (a console's write, ADR 0205). When it matches
+// revision the row is at, and the last write wins (a frontend's write, ADR 0205). When it matches
 // no row, Save re-reads the row in the same transaction and returns a *ConnectionMiss carrying it, or
 // none when it is gone, or the owner's refusal of it (Refusing); a row of another Workspace is gone.
 func (t *ConnectionScoped) EditAt(id int64, revision *int64) *ConnectionScopedUpdateOne {
@@ -47306,7 +47306,7 @@ func (t *ContactScoped) UpdateOneID(id int64) *ContactScopedUpdateOne {
 // EditAt is the edit of the Contact with the id made on revision (ADR 0119): it writes only while
 // the row is at that revision and matches the predicates Where adds, and the write moves the
 // revision unless it changes nothing. A nil revision names none: the edit writes over whatever
-// revision the row is at, and the last write wins (a console's write, ADR 0205). When it matches
+// revision the row is at, and the last write wins (a frontend's write, ADR 0205). When it matches
 // no row, Save re-reads the row in the same transaction and returns a *ContactMiss carrying it, or
 // none when it is gone, or the owner's refusal of it (Refusing); a row of another Workspace is gone.
 func (t *ContactScoped) EditAt(id int64, revision *int64) *ContactScopedUpdateOne {
@@ -55695,7 +55695,7 @@ func (t *CustomFieldScoped) UpdateOneID(id int64) *CustomFieldScopedUpdateOne {
 // EditAt is the edit of the CustomField with the id made on revision (ADR 0119): it writes only while
 // the row is at that revision and matches the predicates Where adds, and the write moves the
 // revision unless it changes nothing. A nil revision names none: the edit writes over whatever
-// revision the row is at, and the last write wins (a console's write, ADR 0205). When it matches
+// revision the row is at, and the last write wins (a frontend's write, ADR 0205). When it matches
 // no row, Save re-reads the row in the same transaction and returns a *CustomFieldMiss carrying it, or
 // none when it is gone, or the owner's refusal of it (Refusing); a row of another Workspace is gone.
 func (t *CustomFieldScoped) EditAt(id int64, revision *int64) *CustomFieldScopedUpdateOne {
@@ -57601,7 +57601,7 @@ func (t *EmailTemplateScoped) UpdateOneID(id int64) *EmailTemplateScopedUpdateOn
 // EditAt is the edit of the EmailTemplate with the id made on revision (ADR 0119): it writes only while
 // the row is at that revision and matches the predicates Where adds, and the write moves the
 // revision unless it changes nothing. A nil revision names none: the edit writes over whatever
-// revision the row is at, and the last write wins (a console's write, ADR 0205). When it matches
+// revision the row is at, and the last write wins (a frontend's write, ADR 0205). When it matches
 // no row, Save re-reads the row in the same transaction and returns a *EmailTemplateMiss carrying it, or
 // none when it is gone, or the owner's refusal of it (Refusing); a row of another Workspace is gone.
 func (t *EmailTemplateScoped) EditAt(id int64, revision *int64) *EmailTemplateScopedUpdateOne {
@@ -73130,7 +73130,7 @@ func (t *IntegrationScoped) UpdateOneID(id int64) *IntegrationScopedUpdateOne {
 // EditAt is the edit of the Integration with the id made on revision (ADR 0119): it writes only while
 // the row is at that revision and matches the predicates Where adds, and the write moves the
 // revision unless it changes nothing. A nil revision names none: the edit writes over whatever
-// revision the row is at, and the last write wins (a console's write, ADR 0205). When it matches
+// revision the row is at, and the last write wins (a frontend's write, ADR 0205). When it matches
 // no row, Save re-reads the row in the same transaction and returns a *IntegrationMiss carrying it, or
 // none when it is gone, or the owner's refusal of it (Refusing); a row of another Workspace is gone.
 func (t *IntegrationScoped) EditAt(id int64, revision *int64) *IntegrationScopedUpdateOne {
@@ -106250,7 +106250,7 @@ func (t *SegmentScoped) UpdateOneID(id int64) *SegmentScopedUpdateOne {
 // EditAt is the edit of the Segment with the id made on revision (ADR 0119): it writes only while
 // the row is at that revision and matches the predicates Where adds, and the write moves the
 // revision unless it changes nothing. A nil revision names none: the edit writes over whatever
-// revision the row is at, and the last write wins (a console's write, ADR 0205). When it matches
+// revision the row is at, and the last write wins (a frontend's write, ADR 0205). When it matches
 // no row, Save re-reads the row in the same transaction and returns a *SegmentMiss carrying it, or
 // none when it is gone, or the owner's refusal of it (Refusing); a row of another Workspace is gone.
 func (t *SegmentScoped) EditAt(id int64, revision *int64) *SegmentScopedUpdateOne {
@@ -120425,7 +120425,7 @@ func (t *TopicScoped) UpdateOneID(id int64) *TopicScopedUpdateOne {
 // EditAt is the edit of the Topic with the id made on revision (ADR 0119): it writes only while
 // the row is at that revision and matches the predicates Where adds, and the write moves the
 // revision unless it changes nothing. A nil revision names none: the edit writes over whatever
-// revision the row is at, and the last write wins (a console's write, ADR 0205). When it matches
+// revision the row is at, and the last write wins (a frontend's write, ADR 0205). When it matches
 // no row, Save re-reads the row in the same transaction and returns a *TopicMiss carrying it, or
 // none when it is gone, or the owner's refusal of it (Refusing); a row of another Workspace is gone.
 func (t *TopicScoped) EditAt(id int64, revision *int64) *TopicScopedUpdateOne {
@@ -131777,7 +131777,7 @@ func (t *WebhookEndpointScoped) UpdateOneID(id int64) *WebhookEndpointScopedUpda
 // EditAt is the edit of the WebhookEndpoint with the id made on revision (ADR 0119): it writes only while
 // the row is at that revision and matches the predicates Where adds, and the write moves the
 // revision unless it changes nothing. A nil revision names none: the edit writes over whatever
-// revision the row is at, and the last write wins (a console's write, ADR 0205). When it matches
+// revision the row is at, and the last write wins (a frontend's write, ADR 0205). When it matches
 // no row, Save re-reads the row in the same transaction and returns a *WebhookEndpointMiss carrying it, or
 // none when it is gone, or the owner's refusal of it (Refusing); a row of another Workspace is gone.
 func (t *WebhookEndpointScoped) EditAt(id int64, revision *int64) *WebhookEndpointScopedUpdateOne {
@@ -135476,7 +135476,7 @@ func (t *WorkspaceResultScoped) UpdateOneID(id int64) *WorkspaceResultScopedUpda
 // EditAt is the edit of the WorkspaceResult with the id made on revision (ADR 0119): it writes only while
 // the row is at that revision and matches the predicates Where adds, and the write moves the
 // revision unless it changes nothing. A nil revision names none: the edit writes over whatever
-// revision the row is at, and the last write wins (a console's write, ADR 0205). When it matches
+// revision the row is at, and the last write wins (a frontend's write, ADR 0205). When it matches
 // no row, Save re-reads the row in the same transaction and returns a *WorkspaceResultMiss carrying it, or
 // none when it is gone, or the owner's refusal of it (Refusing); a row of another Workspace is gone.
 func (t *WorkspaceResultScoped) EditAt(id int64, revision *int64) *WorkspaceResultScopedUpdateOne {

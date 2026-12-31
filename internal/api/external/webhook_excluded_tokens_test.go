@@ -107,7 +107,7 @@ func TestAWebhookLeavesOutOnlyTheOptOutsOfTheTokenItNames(t *testing.T) {
 			t.Helper()
 			idaOptsOutOver(t, halcyonShop(t, env))
 		}, heard},
-		"recorded in the console": {func(t *testing.T, env *testhelper.TestEnv) {
+		"recorded in the frontend": {func(t *testing.T, env *testhelper.TestEnv) {
 			t.Helper()
 			// test writes: the opt-out a Member records
 			err := env.SiteActor(t, fixtures.HalcyonOwnerHalEmail).SiteContactOptOutsCreate(t.Context(), &siteapi.ContactOptOutInput{

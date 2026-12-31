@@ -120,7 +120,7 @@ func TestEmailChangeRequiresCurrentPassword(t *testing.T) {
 	assert.Empty(t, env.SystemMail.Messages())
 }
 
-// The console sends the new address as it was typed: the spaces after it are not part of it.
+// The frontend sends the new address as it was typed: the spaces after it are not part of it.
 func TestEmailChangeMailsTheTypedAddressWithoutTheSpacesAfterIt(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)

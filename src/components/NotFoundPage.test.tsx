@@ -38,7 +38,7 @@ beforeEach(async () => {
     }),
     signedInStaff(),
     getStaffInstanceGetLicenseMockHandler(staffLicense({ features: [] })),
-    // What the console's shell reads for its notices.
+    // What the Staff console's shell reads for its notices.
     getStaffInstanceGetStateMockHandler(),
     getStaffSignUpItemsListMockHandler({ items: [] }),
   )

@@ -189,7 +189,7 @@ var Bounds = []Bound{
 		Spec: site, Schema: "LocaleTag", Owners: []string{contactOwner},
 	},
 	{
-		Name: "ContactLocale", Doc: "is a Contact's locale as the console writes it, empty for none (ADR 0203); its form is LocaleTagPattern.",
+		Name: "ContactLocale", Doc: "is a Contact's locale as the frontend writes it, empty for none (ADR 0203); its form is LocaleTagPattern.",
 		Spec: site, Schema: createContactInput, Property: "locale", Owners: []string{contactOwner},
 	},
 	{Name: "ContactLocale", Spec: site, Schema: updateContactInput, Property: "locale"},
@@ -218,7 +218,7 @@ var Bounds = []Bound{
 		Spec: site, Schema: "ImageUrl", Owners: []string{contactOwner},
 	},
 	{
-		Name: "ContactAvatar", Doc: "is a Contact's avatar URL as the console writes it, empty for none (ADR 0203); its form is ImageURLPattern.",
+		Name: "ContactAvatar", Doc: "is a Contact's avatar URL as the frontend writes it, empty for none (ADR 0203); its form is ImageURLPattern.",
 		Spec: site, Schema: createContactInput, Property: "avatar", Owners: []string{contactOwner},
 	},
 	{Name: "ContactAvatar", Spec: site, Schema: updateContactInput, Property: "avatar"},
@@ -497,7 +497,7 @@ var Bounds = []Bound{
 		Spec: site, Schema: "SendingWindowDay", Property: "closes", Owners: []string{sendingWindowOwner},
 	},
 	{
-		Name: "LocalDateTime", Doc: "is a local date and time, YYYY-MM-DDTHH:MM in whole minutes, which a console form schedules at in the Workspace time zone (ADR 0206).",
+		Name: "LocalDateTime", Doc: "is a local date and time, YYYY-MM-DDTHH:MM in whole minutes, which a frontend form schedules at in the Workspace time zone (ADR 0206).",
 		Spec: site, Schema: "LocalDateTime", Owners: []string{"libs/calendar/localcalendar"},
 	},
 	{
@@ -602,15 +602,15 @@ var transportReads = []TransportBound{
 	{Spec: collect, Schema: "CollectLibrary", Property: "version", Doc: "limits the version of the code that sent a batch, which no write keeps."},
 	{
 		Spec: site, Schema: "EventSourceInputLabel",
-		Doc: "rejects a blank input in the console form; the domain trims and checks the submitted Name.",
+		Doc: "rejects a blank input in the frontend form; the domain trims and checks the submitted Name.",
 	},
 	{
 		Spec: site, Schema: "SiteCreateTopicInput", Property: "name",
-		Doc: "rejects an empty name in the console form; the domain trims and checks the submitted Name.",
+		Doc: "rejects an empty name in the frontend form; the domain trims and checks the submitted Name.",
 	},
 	{
 		Spec: site, Schema: "SiteUpdateTopicInput", Property: "name",
-		Doc: "rejects an empty name in the console form; the domain trims and checks the submitted Name.",
+		Doc: "rejects an empty name in the frontend form; the domain trims and checks the submitted Name.",
 	},
 	{
 		Spec: site, Schema: "MoneyAmount",
@@ -626,11 +626,11 @@ var transportReads = []TransportBound{
 	},
 	{
 		Spec: site, Schema: "SiteAdSpendEntryInput", Property: "campaignName",
-		Doc: "rejects an empty name in the console form; the domain trims and checks the submitted name.",
+		Doc: "rejects an empty name in the frontend form; the domain trims and checks the submitted name.",
 	},
 	{
 		Spec: site, Schema: "SiteWorkspaceResultInput", Property: "name",
-		Doc: "rejects an empty name in the console form; the domain trims and checks the submitted Name.",
+		Doc: "rejects an empty name in the frontend form; the domain trims and checks the submitted Name.",
 	},
 	{Spec: site, Schema: "ConnectionOptionsInput", Property: "search", Doc: "limits the search text sent on a read-only sender options lookup."},
 	{Spec: site, Schema: "ConnectionOptionsInput", Property: "pageToken", Doc: "limits the opaque cursor sent on a read-only sender options lookup."},

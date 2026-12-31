@@ -1,5 +1,5 @@
 // Package templatestanding names where a source held for its WhatsApp template stands (GLOSSARY: Hold,
-// ADR 0079): what the console tells its author beside the hold reason template_unavailable.
+// ADR 0079): what the frontend tells its author beside the hold reason template_unavailable.
 package templatestanding
 
 // Standing is what a source held for its template waits for.

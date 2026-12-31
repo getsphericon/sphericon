@@ -101,7 +101,7 @@ type Failure struct {
 	Fields     []FieldFailure
 	UsedBy     []liveuse.User
 	Workspaces []*ent.Workspace
-	// Organizations is what the console's refused User deletion lists beside them (ADR 0411).
+	// Organizations is what the frontend's refused User deletion lists beside them (ADR 0411).
 	Organizations []*ent.Organization
 	RetryAfter    *int32
 	NextRequestAt *time.Time
@@ -184,7 +184,7 @@ func decide(ctx context.Context, ex *exchange, err error) Failure {
 		return p
 	}
 	// A Revision the resource has moved past, named by the request's If-Match, is a failed precondition
-	// (RFC 9110 section 13.1.1, ADR 0222). The same refusal named in a body (the console's edits, ADR
+	// (RFC 9110 section 13.1.1, ADR 0222). The same refusal named in a body (the frontend's edits, ADR
 	// 0119) stays the conflict its kind makes. The header decides, not the surface.
 	if refused, ok := errors.AsType[*validation.RefusalError](err); ok && refused.Code() == validation.CodeRevisionChanged &&
 		ex != nil && ex.r.Header.Get(ifMatch) != "" {

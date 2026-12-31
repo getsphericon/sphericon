@@ -1,7 +1,7 @@
 // Package holds reads Staff holds (ADR 0009): the reversible freezes a service sets
 // on the outbound sending of a Workspace, or of an Organization, which holds every Workspace of it
 // (ADR 0411). It is the one place that decides a hold is active,
-// so the send path, the site API and the console agree: a hold is active while its
+// so the send path, the site API and the frontend agree: a hold is active while its
 // expiry is after the clock, and a lapsed one is ignored at once, with no cleanup job.
 //
 // It also sets (idempotently) and clears a hold for an Edition's endpoints, which only authorize and

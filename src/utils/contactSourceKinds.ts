@@ -2,7 +2,7 @@ import type { TFunction } from 'i18next'
 
 import type { ContactSourceKind, PresenceOperator } from '../generated/site-orval/models.ts'
 
-// How the console names each kind of Source (GLOSSARY: Source): on a Contact's profile and in a
+// How the frontend names each kind of Source (GLOSSARY: Source): on a Contact's profile and in a
 // Condition. A kind added to the contract fails to compile until it is named here.
 export function contactSourceKindLabels(t: TFunction): Record<ContactSourceKind, string> {
   return {

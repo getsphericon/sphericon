@@ -16,7 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// /api says of the Provider limit what the console does: the warning in the review and the item of
+// /api says of the Provider limit what the frontend does: the warning in the review and the item of
 // Needs attention, each with the Connection and about when the Broadcast ends.
 func TestExternalProviderLimitWarningNamesTheConnection(t *testing.T) {
 	env := testhelper.Setup(t)

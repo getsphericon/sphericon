@@ -206,7 +206,7 @@ type Inputs interface {
 
 	// goverter:map Authorization.Value Authorization
 	// goverter:map Revision | ifMatchRevisionPtr
-	// A person vouches for the subscribers in the console (ADR 0428): the API only reads it.
+	// A person vouches for the subscribers in the frontend (ADR 0428): the API only reads it.
 	// goverter:ignore VouchForSubscribers
 	// goverter:context ifMatch
 	ConnectionUpdate(input *externalapi.UpdateConnectionInput, ifMatch string) (connections.UpdateInput, error)

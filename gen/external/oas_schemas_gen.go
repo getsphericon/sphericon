@@ -4350,7 +4350,7 @@ type AttentionItem struct {
 	Severity AttentionSeverity `json:"severity"`
 	// Automations whose quiet Triggers are explained by this Quiet Event source (ADR 0164).
 	AffectedAutomations []AttentionAutomationObject `json:"affectedAutomations"`
-	// The affected object, null when the console's item has no individual object.
+	// The affected object, null when the app's item has no individual object.
 	Object NilAttentionObject `json:"object"`
 	// When the problem began, when known.
 	Since NilTimestamp `json:"since"`
@@ -22751,7 +22751,7 @@ type ConnectionResource struct {
 	WonDealsCountedSince NilTimestamp `json:"wonDealsCountedSince"`
 	// Since when an Owner or Admin vouches for the subscribers of this service (ADR 0428): their email
 	// addresses count as verified, of those whose consent is recorded. Null while nobody does. Set in the
-	// console.
+	// app.
 	SubscribersVouchedSince NilTimestamp `json:"subscribersVouchedSince"`
 	// What the provider says about this Connection's account (ADR 0327): read once for every Integration
 	// through it, never per Integration.
@@ -60503,7 +60503,7 @@ func (s *OrganizationPersonInvitation) SetRole(val OrganizationGrantedRole) {
 	s.Role = val
 }
 
-// A role in the Organization itself, which only the console gives and takes.
+// A role in the Organization itself, which only the app gives and takes.
 // Ref: #/components/schemas/OrganizationPersonOrganizationRole
 type OrganizationPersonOrganizationRole string
 
@@ -60589,7 +60589,7 @@ func (s *OrganizationPersonPage) SetTotalPages(val int32) {
 
 // One person of the Organization: everything they have in it, and nothing of another. A row with no
 // `userId`, `organizationRole`, `memberships` or `invitations` is an address invited as a Billing
-// member, a role the console alone gives.
+// member, a role the app alone gives.
 // Ref: #/components/schemas/OrganizationPersonResource
 type OrganizationPersonResource struct {
 	// The person's address, which tells the rows apart.
@@ -64682,7 +64682,7 @@ func (s *ProviderMaturity) UnmarshalText(data []byte) error {
 	}
 }
 
-// Why the app cannot take a Provider's setup schema; the console words each itself.
+// Why the app cannot take a Provider's setup schema; its page words each itself.
 // Ref: #/components/schemas/ProviderSchemaProblem
 type ProviderSchemaProblem string
 
@@ -71872,8 +71872,8 @@ func (s *SenderWarning) SetProperty(val string) {
 	s.Property = val
 }
 
-// What a check or a sender's setting found wrong, from a closed set the console words itself from the
-// code and the title of the property.
+// What a check or a sender's setting found wrong, from a closed set the app's page words itself from
+// the code and the title of the property.
 // Ref: #/components/schemas/SenderWarningCode
 type SenderWarningCode string
 
@@ -90589,32 +90589,32 @@ type WorkspaceResource struct {
 	Name string `json:"name"`
 	// The physical postal address printed in the footer of every marketing email (ADR 0156); null while
 	// the Workspace has none, and then Schedule of an email Broadcast and Publish of an Automation with an
-	// email send step are a 409 postal_address_required. Read-only: only a person sets it, in the
-	// console's Workspace settings.
+	// email send step are a 409 postal_address_required. Read-only: only a person sets it, in the app's
+	// Workspace settings.
 	PostalAddress NilPostalAddress `json:"postalAddress"`
 	// Whether a Consent statement (ADR 0268) is still required before marketing email is armed: true while
-	// the Instance asks for one and no person has stated, in the console's Workspace settings, that its
-	// list agreed to receive its marketing. While true, Schedule and Send of an email Broadcast and
-	// Publish of an Automation with an email send step are a 409 consent_statement_required. Read-only:
-	// only a person states it.
+	// the Instance asks for one and no person has stated, in the app's Workspace settings, that its list
+	// agreed to receive its marketing. While true, Schedule and Send of an email Broadcast and Publish of
+	// an Automation with an email send step are a 409 consent_statement_required. Read-only: only a person
+	// states it.
 	ConsentStatementRequired bool `json:"consentStatementRequired"`
 	// Whether marketing email goes only to a Verified address (`emailVerified` of the contact, ADR 0428):
 	// an address that is not is skipped with `address_not_verified`. Off, no address is held back for
-	// being unverified. Read-only: only a person changes it, in the console's Workspace settings.
+	// being unverified. Read-only: only a person changes it, in the app's Workspace settings.
 	RequireVerifiedAddress bool `json:"requireVerifiedAddress"`
 	// The Engagement tracking default (ADR 0120): whether a Destination with no Engagement tracking
-	// consent recorded has its opens and clicks tracked. Read-only: only a person changes it, in the
-	// console's Workspace settings.
+	// consent recorded has its opens and clicks tracked. Read-only: only a person changes it, in the app's
+	// Workspace settings.
 	EngagementTrackingDefault EngagementTrackingDecision `json:"engagementTrackingDefault"`
 	// Whether the click of a tracked link adds a Link identity token to a destination on one of
 	// `linkIdentityHosts` (ADR 0160), so the tracker there binds the anonymous visitor to the recipient's
-	// contact. Read-only: only a person changes it, in the console's tracking settings.
+	// contact. Read-only: only a person changes it, in the app's tracking settings.
 	LinkIdentityEnabled bool `json:"linkIdentityEnabled"`
 	// The hostnames of the Workspace's own sites a Link identity token may be added to a link of.
 	LinkIdentityHosts []string `json:"linkIdentityHosts"`
 	// The hostnames that are never a source of a contact, each with its subdomains, beside the common
 	// payment and sign-in pages, the visited site's own domain and `linkIdentityHosts` (ADR 0425).
-	// Read-only: only a person changes them, in the console's tracking settings.
+	// Read-only: only a person changes them, in the app's tracking settings.
 	ExcludedReferrers []string `json:"excludedReferrers"`
 	// The IANA time zone every analytics report counts its days in (ADR 0057).
 	Timezone TimeZoneName `json:"timezone"`

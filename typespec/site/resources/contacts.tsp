@@ -5,7 +5,7 @@ using TypeSpec.Rest.Resource;
 namespace Sphericon;
 
 /**
- * The fields of a Contact the console edits, each as its input holds it (ADR 0203): a text the
+ * The fields of a Contact the frontend edits, each as its input holds it (ADR 0203): a text the
  * contact has none of is `''`, an unchosen time zone, country or birthday is `null`. They are a new
  * contact's defaults. The server checks the address, the locale and the photo URL, and refuses one
  * at its path.
@@ -58,7 +58,7 @@ model SiteContactFields {
   tags: string[] = #[];
 }
 
-/** The fields of a Contact the console edits, as a response and an update carry them: every one given */
+/** The fields of a Contact the frontend edits, as a response and an update carry them: every one given */
 @withoutDefaultValues
 model SiteContactFieldsAsIs {
   ...SiteContactFields;
@@ -91,7 +91,7 @@ model SiteContactResource {
 
   ...SiteContactFieldsAsIs;
 
-  /** How and when the email address was verified; null while it is not, and without an address. The console does not write it (ADR 0428) */
+  /** How and when the email address was verified; null while it is not, and without an address. The frontend does not write it (ADR 0428) */
   emailVerification: SiteEmailVerification | null;
 
   /** Typed custom field values keyed by the field's machine key. The tracker and /api write them, and an update the ones a Member changed */
@@ -116,7 +116,7 @@ model SiteContactResource {
 }
 
 /**
- * Site request body for creating a contact: the fields the console edits, each from its default
+ * Site request body for creating a contact: the fields the frontend edits, each from its default
  * (ADR 0203). /api creates a contact with its subject id and custom fields, and tags it through its
  * own operations. A field left out takes its default.
  */
@@ -125,7 +125,7 @@ model SiteCreateContactInput {
 }
 
 /**
- * Site request body for updating a contact: the fields the console edits, written whole (ADR 0203).
+ * Site request body for updating a contact: the fields the frontend edits, written whole (ADR 0203).
  * A `''` text clears it, a `null` time zone, country or birthday clears it, and the tags are the
  * complete set. Of the custom fields it takes the changed ones alone (ADR 0415). The subject id is the
  * tracker's and /api's: an update keeps it. The read's other members are taken and ignored (ADR 0206).

@@ -99,7 +99,7 @@ func (w Window) By(interval Interval) ([]Window, error) {
 	return w.cut(interval), nil
 }
 
-// Steps are the runs a console's series has a point for: each day of a period of at most 92 days, and
+// Steps are the runs a frontend's series has a point for: each day of a period of at most 92 days, and
 // each week of a longer one (ADR 0377).
 func (w Window) Steps() []Window {
 	if len(w.Dates) > maxDailyDays {

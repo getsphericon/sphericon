@@ -35,9 +35,9 @@ enum HoldReason {
   /** Meta does not let the WhatsApp template of one broadcast or one automation send step be sent (ADR 0079): that source is held, not its recipients failed. One message is retried about hourly, after the template is read from Meta, and the source resumes once Meta accepts it. Once Meta has disabled, rejected, deleted or recategorized the template, nothing is retried until another template is picked. */
   template_unavailable,
 
-  /** An email broadcast's hard bounces reached the core's limits (at least 10, and at least 5% of what it sent): its remaining recipients wait until a member continues it in the console or cancels it (ADR 0269) */
+  /** An email broadcast's hard bounces reached the core's limits (at least 10, and at least 5% of what it sent): its remaining recipients wait until a member continues it in the app or cancels it (ADR 0269) */
   high_bounces,
 
-  /** At least 10 of an SMS broadcast's texts were refused for their content, and those refusals reached at least 5% of the number sent. The remaining recipients wait for a member to continue or cancel in the console (ADR 0290). */
+  /** At least 10 of an SMS broadcast's texts were refused for their content, and those refusals reached at least 5% of the number sent. The remaining recipients wait for a member to continue or cancel in the app (ADR 0290). */
   content_refused,
 }

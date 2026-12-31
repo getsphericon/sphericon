@@ -181,7 +181,7 @@ func TestCollectAndBearerSurfacesEchoAnyOriginWithoutCredentials(t *testing.T) {
 	}
 }
 
-// The consoles are served from the same origin, so their cookie-authenticated paths send no CORS
+// The frontend and the Staff console are served from the same origin, so their cookie-authenticated paths send no CORS
 // headers at all.
 func TestCookiePathsSendNoCORSHeaders(t *testing.T) {
 	env := testhelper.Setup(t)

@@ -401,7 +401,7 @@ func (p deprecatedProviders) ListProviders(ctx context.Context) ([]*v1.ProviderM
 	return manifests, err
 }
 
-// The console offers the check of an authorized account (canCheck), so one that cannot refresh its grant
+// The frontend offers the check of an authorized account (canCheck), so one that cannot refresh its grant
 // for want of the Provider's OAuth setup says it could not ask.
 func TestSiteCheckOfAnExpiredGrantWithoutOAuthSetupIsNotRefused(t *testing.T) {
 	deprecated := &atomic.Bool{}

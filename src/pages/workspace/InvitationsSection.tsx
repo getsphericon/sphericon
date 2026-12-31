@@ -95,7 +95,7 @@ export function NewInvitationModal() {
   )
 }
 
-// SkipReason says why an address was skipped. A reason this console does not know yet is shown
+// SkipReason says why an address was skipped. A reason this frontend does not know yet is shown
 // as the server named it.
 function SkipReason({ reason }: { reason: string }) {
   const { t } = useTranslation()

@@ -149,7 +149,7 @@ The other raw-client holders of identity are `apitokens`, `consentrecords`,
 `idempotencykeys` (the external API's Idempotency-Keys, ADR 0222),
 `invitations`, `joindomains`, `noticedelivery` (Notice delivery, which has no table: the Notices
 a domain event calls for, worded from what the event carries), `oauthclients`, `passkeys`, `secondfactors`, `botcheck` (the bot check of the requests anyone can trigger, ADR 0237, which has no table: the Guard asks a Verifier, one Turnstile adapter), `organizationaudit` (the Organization audit log, ADR 0411), `organizationpeople` (the people of an Organization over all its
-Workspaces), `organizationtokens` (the Organization tokens, ADR 0412), `sessions` (the console session's policy: how a session began, which are strong, how one falls back when a proof is gone, the epoch a token must carry; the site driver only signs it into the cookie), `signup` (the Sign-up,
+Workspaces), `organizationtokens` (the Organization tokens, ADR 0412), `sessions` (the frontend session's policy: how a session began, which are strong, how one falls back when a proof is gone, the epoch a token must carry; the site driver only signs it into the cookie), `signup` (the Sign-up,
 which has no table: every step that makes a User Verified, and the naming of a first Organization with its first Workspace), `signupitems`,
 `signupsurveyresponses`, `signupswitch` (the sign-up switch, ADR 0237, which `instancestates` changes and audits and the Sign-up and `users` read in the transaction that creates a User), `staffmembers`, `suspension`, `users`, `usertombstones`, `workspacefeed` and `organizationfeed` (the Organizations' Service feed),
 and `login`, `userlogin`, `admission`, `signinprovider`, `accountlink` and `downloadlinks` (the one-time

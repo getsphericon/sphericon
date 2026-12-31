@@ -17,7 +17,7 @@ type editorBlock struct {
 	Conditional bool `json:"conditional,omitempty"`
 }
 
-// EditorRules exports the publication schema's authoring constraints for the console.
+// EditorRules exports the publication schema's authoring constraints for the frontend.
 func EditorRules() ([]byte, error) {
 	rules := struct {
 		MaxBlocks int    `json:"maxBlocks"`

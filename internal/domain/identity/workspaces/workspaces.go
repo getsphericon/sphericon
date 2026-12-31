@@ -371,7 +371,7 @@ func (*Module) MarkSetupCompleteIn(ctx context.Context, s *ent.Scoped, at time.T
 }
 
 // SetSecondFactorRequirementInput is the switch of the Two-factor requirement: Required on or off,
-// made on Revision (ADR 0119), which lifting it, or a console's switch (ADR 0205), may leave nil.
+// made on Revision (ADR 0119), which lifting it, or a frontend's switch (ADR 0205), may leave nil.
 type SetSecondFactorRequirementInput struct {
 	Revision *int64
 	Required bool
@@ -385,7 +385,7 @@ type SetSecondFactorRequirementInput struct {
 // factor (ADR 0105). Switching it on is an edit made on in.Revision,
 // as every edit of its settings is (ADR 0119); lifting it names none (nil): it is the one operation a member withheld by the
 // requirement may still perform, and it takes away a demand rather than writing over anything an
-// editor shows. A console's switch may name none too, and the last write wins (ADR 0205).
+// editor shows. A frontend's switch may name none too, and the last write wins (ADR 0205).
 func (m *Module) SetSecondFactorRequirement(ctx context.Context, s *ent.Scoped, in SetSecondFactorRequirementInput) (*ent.Workspace, error) {
 	now := m.now()
 	var updated *ent.Workspace
@@ -424,7 +424,7 @@ var ErrRevisionChanged = validation.Conflict("workspaces: workspace changed sinc
 // edit is the edit of the Workspace of s made on revision (ADR 0119), through the scope's tenant
 // edit: it writes nothing when nothing changes, and is refused with ErrRevisionChanged when the
 // Workspace has moved past revision. A nil revision names none, and the last write wins (a
-// console's write, ADR 0205).
+// frontend's write, ADR 0205).
 func edit(s *ent.Scoped, revision *int64) *ent.WorkspaceScopedUpdateOne {
 	return s.EditWorkspaceAt(revision).Refusing(ErrNotFound, ErrRevisionChanged)
 }

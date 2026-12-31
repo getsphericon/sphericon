@@ -32,7 +32,7 @@ enum SitePublicationDecision {
   discarded,
 }
 
-/** Request body for updating a automation from the console: the /api body without its `revision`, which a console write never names (ADR 0205) */
+/** Request body for updating a automation from the frontend: the /api body without its `revision`, which a frontend write never names (ADR 0205) */
 @takesTheRead(SiteAutomationResource)
 model SiteUpdateAutomationInput {
   ...OmitProperties<UpdateAutomationInput, "revision">;

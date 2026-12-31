@@ -62,7 +62,7 @@ func TestSiteWebhooksCRUD(t *testing.T) {
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }
 
-// The console sends an endpoint's URL as typed: the server trims it on a create and on an update
+// The frontend sends an endpoint's URL as typed: the server trims it on a create and on an update
 // (ADR 0206).
 func TestSiteWebhooksTakeTheURLAsTyped(t *testing.T) {
 	env := testhelper.Setup(t)

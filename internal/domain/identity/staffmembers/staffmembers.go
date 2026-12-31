@@ -2,7 +2,7 @@
 // outside the Workspace-scoped world that runs the Instance, with its own store, its own two-step
 // login (password, then a mandatory TOTP enrolled at first login, the pattern of ADR 0020), and
 // its own session cookie and JWT secret. It runs on every Instance, in both Modes and without a
-// License key; an Edition's sections of the console build on it.
+// License key; an Edition's sections of the Staff console build on it.
 //
 // A Staff member belongs to no Workspace, so this package works on the raw *ent.Client (it is in
 // the closed list of docs/architecture/workspace-scoping.md): Staff members and their invitations.
@@ -218,7 +218,7 @@ func (m *Module) ResetPassword(ctx context.Context, address emailaddress.Address
 // web flow exists): it clears the secret and its confirmation, bumps the session epoch
 // (which ends every session and kills any live challenge) and leaves the Staff member to
 // re-enrol at next login. The Staff access lock coordinates the change to confirmed enrolment
-// with console operations that count access managers. ErrNotFound for an unknown email.
+// with Staff console operations that count access managers. ErrNotFound for an unknown email.
 func (m *Module) ResetTOTP(ctx context.Context, email string) error {
 	address, err := emailaddress.Parse(email)
 	if err != nil {

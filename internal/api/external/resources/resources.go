@@ -698,7 +698,7 @@ type Converter interface {
 	// goverter:map EstimatedCompletionAt | optTimestamp
 	AttentionItemToResource(source needsattentionreport.Item) externalapi.AttentionItem
 	// The rate behind a deliverability warning and the hard bounces behind a held Broadcast, the facts
-	// the console's item carries too.
+	// the frontend's item carries too.
 	// goverter:map . Rate | warningRate
 	// goverter:map Numerator Count | github.com/getsphericon/sphericon/internal/kernel/narrow:Int32
 	// goverter:map Denominator Total | github.com/getsphericon/sphericon/internal/kernel/narrow:Int32
@@ -1238,7 +1238,7 @@ type Converter interface {
 	AutomationResultsToResource(source automations.Results) externalapi.AutomationResults
 
 	// The Overview (ADR 0370): the Results of the Workspace. Its figures are nested in the module as
-	// the console's reports hold them, and flat in the contract. A series nobody asked for stays absent.
+	// the frontend's reports hold them, and flat in the contract. A series nobody asked for stays absent.
 	// goverter:map Current Period
 	// goverter:map Previous PreviousPeriod
 	// goverter:map . Contacts

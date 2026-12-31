@@ -50,7 +50,7 @@ func (h *Handlers) SitePublicConfirmationsCreateRenewal(ctx context.Context, par
 	return &siteapi.ConfirmationRequestResult{Outcome: mapper.ConfirmationRequestOutcomeToResource(status)}, nil
 }
 
-// SiteConfirmationRequestsCreate sends a Contact a confirmation email from the console (ADR 0013):
+// SiteConfirmationRequestsCreate sends a Contact a confirmation email from the frontend (ADR 0013):
 // the outcome is sent while it is on its way, alreadyConfirmed when the address is confirmed and
 // verified already (ADR 0428).
 func (h *Handlers) SiteConfirmationRequestsCreate(ctx context.Context, params siteapi.SiteConfirmationRequestsCreateParams) (*siteapi.ConfirmationRequestResult, error) {

@@ -8,7 +8,7 @@ import (
 )
 
 // The settings a Split test takes while its writer names none. The contract answers them, so the
-// console states none of its own.
+// frontend states none of its own.
 const (
 	DefaultTestShare = 20
 	DefaultMetric    = winnermetric.ClickRate

@@ -144,7 +144,7 @@ type Shared struct {
 	CapturedMessages  *capturedmessages.Module
 	Automations       *automations.Module
 	AutomationReports *automations.Reports
-	// Analytics reads the Analytics reports: the console's, and the Overview an agent reads (ADR 0370).
+	// Analytics reads the Analytics reports: the frontend's, and the Overview an agent reads (ADR 0370).
 	Analytics  *analyticsreport.UseCase
 	Rules      *rules.Module
 	Broadcasts *broadcasts.Module

@@ -29,7 +29,7 @@ const INTEGRATION = {
 }
 
 // The server decides by the same rule (internal/domain/sending/stateless/connectionpage): a Notice
-// leads where the console does.
+// leads where the frontend does.
 test.each([
   {
     name: 'one that sends',

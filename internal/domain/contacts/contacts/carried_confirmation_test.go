@@ -38,7 +38,7 @@ import (
 func changeEmail(t *testing.T, env *testhelper.TestEnv, id int64, to string) {
 	t.Helper()
 	s := env.DB.Scoped(fixtures.CarrierID)
-	// test writes: the change of address is the operation under test, made through the console's update
+	// test writes: the change of address is the operation under test, made through the frontend's update
 	_, err := testhelper.Module[*contacts.Module](env).Update(t.Context(), s, id, contacts.UpdateInput{
 		Origin: createdvia.Manual, Revision: new(testhelper.ContactRevisionIn(t.Context(), t, s, id)), Email: patch.Set(to),
 	})

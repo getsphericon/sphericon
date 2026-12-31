@@ -1,4 +1,4 @@
-// Package siteerror renders classified refusals for the web console.
+// Package siteerror renders classified refusals for the web frontend.
 package siteerror
 
 import (

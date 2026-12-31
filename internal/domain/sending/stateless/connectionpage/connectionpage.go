@@ -1,5 +1,5 @@
-// Package connectionpage says on which page of the console a Connection is looked after, as
-// connectionPageLink (src/components/sending-setup/senderLink.ts) says for the console: an account
+// Package connectionpage says on which page of the frontend a Connection is looked after, as
+// connectionPageLink (src/components/sending-setup/senderLink.ts) says for the frontend: an account
 // that sends has it among the Sending providers, any other among the integrations.
 package connectionpage
 

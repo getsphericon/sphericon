@@ -46,7 +46,7 @@ var withholdings = map[string]withholding{
 		argument: "apiToken",
 		refusal: "refused: an agent never receives a credential, so this tool makes no API token. " +
 			"A person makes one in the new workspace's settings.",
-		description: "Create a Workspace in the Organization, by the rules of the console. It needs an Owner, who is " +
+		description: "Create a Workspace in the Organization, by the rules of the app. It needs an Owner, who is " +
 			"an Organization Owner",
 	},
 }

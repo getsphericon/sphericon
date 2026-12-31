@@ -43,7 +43,7 @@ const (
 	workspacesWrite = siteapi.OrganizationTokenScopeWorkspacesWrite
 )
 
-// organizationToken makes an Organization token in the console, as the Organization Owner email.
+// organizationToken makes an Organization token in the frontend, as the Organization Owner email.
 func organizationToken(t *testing.T, env *testhelper.TestEnv, email string, organizationID int64, in siteapi.SiteCreateOrganizationTokenInput) *siteapi.SiteCreateOrganizationTokenResponse {
 	t.Helper()
 	// test writes: the token is made as a person makes it

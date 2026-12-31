@@ -121,7 +121,7 @@ type Environment struct {
 	// A value with a path, a query or no http(s) scheme stops the start.
 	AppURL origin.Origin `env:"SPHERICON_APP_URL" envDefault:"http://localhost:3000"`
 	// The public origin of a dedicated host of the external API, such as `https://api.example.com`,
-	// whose proxy passes a request for `/contacts` to this Instance as `/api/contacts`. The console's
+	// whose proxy passes a request for `/contacts` to this Instance as `/api/contacts`. The app's
 	// code samples name it. Empty names `/api` on `SPHERICON_APP_URL`, which goes on serving the API
 	// either way; a value that is not an origin stops the start.
 	APIURL origin.Origin `env:"SPHERICON_API_URL"`
@@ -252,7 +252,7 @@ type Environment struct {
 	// followed; a malformed value stops the start. The fetch of an OAuth client's metadata document
 	// does not take it. Leave it empty on a multi-tenant host.
 	OutboundAllow webhook.Allowlist `env:"SPHERICON_OUTBOUND_ALLOW"`
-	// The Instance's language, for the console and the app's own mail: `en`, `ru` or `es`, and
+	// The Instance's language, for the app's pages and its own mail: `en`, `ru` or `es`, and
 	// any other value is `en`. The external API and MCP answer in English whatever it is.
 	Locale string `env:"SPHERICON_APP_LOCALE" envDefault:"en"`
 	// `true` (or `1`) turns off the Telemetry report and automatic Release checks. It also
@@ -262,7 +262,7 @@ type Environment struct {
 	// The kind of deployment, `selfhosted` or `saas` (ADR 0060). It sets the defaults for the
 	// Release check and the Telemetry report, and decides the email verification gate, the
 	// Sign-up survey and whether sign-up starts open or closed, which a Staff member's switch in
-	// the console overrides (ADR 0237). Any other value stops the start.
+	// the Staff console overrides (ADR 0237). Any other value stops the start.
 	Mode Mode `env:"SPHERICON_MODE" envDefault:"selfhosted"`
 	// The Sentry-compatible DSN the browser app reports its errors to, handed to the page when it is
 	// served. Empty leaves the browser reporting off.

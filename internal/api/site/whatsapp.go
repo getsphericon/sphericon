@@ -9,7 +9,7 @@ import (
 )
 
 // SiteIntegrationsListWhatsAppTemplates is the approved marketing templates of a WhatsApp number,
-// read from Meta each time the console asks (ADR 0078).
+// read from Meta each time the frontend asks (ADR 0078).
 func (h *Handlers) SiteIntegrationsListWhatsAppTemplates(ctx context.Context, params siteapi.SiteIntegrationsListWhatsAppTemplatesParams) (*siteapi.WhatsAppTemplateList, error) {
 	templates, err := h.Outbound.OfferedWhatsAppTemplates(ctx, workspaceScope(ctx), resources.EntityKey(params.IntegrationID))
 	if err != nil {

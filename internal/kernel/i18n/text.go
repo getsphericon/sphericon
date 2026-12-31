@@ -8,7 +8,7 @@ import (
 )
 
 // Text is a message that is worded when it is shown, in the language of whoever reads it: a refusal
-// is made once and answers the console in the Instance's language and the external API in English
+// is made once and answers the frontend in the Instance's language and the external API in English
 // (ADR 0381).
 type Text interface{ In(l Language) string }
 

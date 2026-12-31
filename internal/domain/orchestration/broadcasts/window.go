@@ -26,7 +26,7 @@ type WindowInput struct {
 	SegmentVersion *int64
 	Channel        channels.Channel
 	IntegrationID  *int64
-	// Schedule is what the Broadcast would be scheduled by, as the console's Schedule names it (ADR
+	// Schedule is what the Broadcast would be scheduled by, as the frontend's Schedule names it (ADR
 	// 0206, ADR 0157); none is now. Under a Local-time schedule each of the audience is judged at its
 	// own due moment.
 	Schedule LocalSchedule

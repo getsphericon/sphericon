@@ -26,7 +26,7 @@ const (
 	unverifiedAddress = fixtures.ContactEmmaEmail
 )
 
-// requireVerifiedAddress turns Acme's verified address rule on, as its owner does in the console.
+// requireVerifiedAddress turns Acme's verified address rule on, as its owner does in the frontend.
 func requireVerifiedAddress(t *testing.T, env *testhelper.TestEnv) {
 	t.Helper()
 	// test writes: the rule is what the callers' sends are held to

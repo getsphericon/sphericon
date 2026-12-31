@@ -41,7 +41,7 @@ type ConnectionNow struct {
 	SendsNothing bool
 	// Held says something holds every send through the Connection, asked at the end of a change.
 	Held bool
-	// Page is the console page the Connection is looked after on.
+	// Page is the frontend page the Connection is looked after on.
 	Page applink.Link
 }
 

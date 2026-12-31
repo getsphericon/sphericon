@@ -67,7 +67,7 @@ func TestMCPAdvisesNoOrderUpdatedForAnotherRefundAmount(t *testing.T) {
 	assert.NotContains(t, problem["detail"], "Order Updated")
 }
 
-// An agent reads the Events in the order of the console, by when they happened (ADR 0342).
+// An agent reads the Events in the order of the frontend, by when they happened (ADR 0342).
 func TestMCPListsEventsByWhenTheyHappened(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeEventsRead))

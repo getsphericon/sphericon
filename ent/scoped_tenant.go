@@ -1794,7 +1794,7 @@ const (
 // EditWorkspaceAt is the edit of the scope's Workspace made on revision (ADR 0119): it writes only
 // while the row is at that revision, and the write moves the revision unless it changes nothing.
 // A nil revision names none: the edit writes over whatever revision the row is at, and the last
-// write wins (a console's write, ADR 0205). When it matches no row, Save re-reads the row in the
+// write wins (a frontend's write, ADR 0205). When it matches no row, Save re-reads the row in the
 // same transaction and returns a *WorkspaceMiss carrying it, or the owner's refusal of it (Refusing).
 func (s *Scoped) EditWorkspaceAt(revision *int64) *WorkspaceScopedUpdateOne {
 	return &WorkspaceScopedUpdateOne{s: s, edit: true, at: revision}

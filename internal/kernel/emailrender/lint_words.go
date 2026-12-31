@@ -18,7 +18,7 @@ var lintMessages = map[Code]i18n.ID{
 	CodeMissingPostalAddress:  i18n.LintMissingPostalAddress,
 }
 
-// MessageIn is the finding's Message in l, for the console; the external API and MCP answer
+// MessageIn is the finding's Message in l, for the frontend; the external API and MCP answer
 // Message, which is English (ADR 0381).
 func (f Finding) MessageIn(l i18n.Language) string {
 	id, ok := lintMessages[f.Code]

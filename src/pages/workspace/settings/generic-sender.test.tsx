@@ -37,7 +37,7 @@ import { NewSenderModal } from './new-sending-account-sender.tsx'
 const object = (required: string[], properties: Record<string, unknown>) =>
   JSON.stringify({ type: 'object', required, properties, additionalProperties: false })
 
-// A made-up Provider the console has never heard of: only its use schemas describe its senders
+// A made-up Provider the frontend has never heard of: only its use schemas describe its senders
 // (ADR 0319). It sends email and SMS through the generic kind, and Telegram too.
 const useSchemas = {
   emailSend: object(['from'], { from: { type: 'string', title: 'From address' } }),

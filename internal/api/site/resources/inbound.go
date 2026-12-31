@@ -18,7 +18,7 @@ import (
 // are distinct and nothing in Go lets one function take both, so the mapping is written for each.
 
 // inboundResource is the adapter an Integration reads its callbacks with, null when it names none.
-// A secret is read blank, as the console writes one (ADR 0206): it is not among the values.
+// A secret is read blank, as the frontend writes one (ADR 0206): it is not among the values.
 func inboundResource(_ Converter, v *integrations.InboundView) siteapi.NilInboundResource {
 	if v == nil {
 		return siteapi.NilInboundResource{Null: true}

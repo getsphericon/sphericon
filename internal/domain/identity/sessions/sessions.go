@@ -1,4 +1,4 @@
-// Package sessions holds the policy of a User's console session (ADR 0020, ADR 0052): how a
+// Package sessions holds the policy of a User's frontend session (ADR 0020, ADR 0052): how a
 // session began, which of them are strong, how a session changes when a proof of the User is
 // gone, and when a token's epoch still stands. The login operations return a Session; the site
 // driver only signs it into the cookie and reads it back.

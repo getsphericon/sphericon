@@ -43,7 +43,7 @@ func TestSiteEnrollmentKeyRoundTrip(t *testing.T) {
 		"a Trigger replaces its Enrollment key with it")
 }
 
-// A blank Enrollment key, as the console's input leaves it, is none (ADR 0206): it reads back empty.
+// A blank Enrollment key, as the frontend's input leaves it, is none (ADR 0206): it reads back empty.
 func TestSiteTakesABlankEnrollmentKeyAsNone(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)

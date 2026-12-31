@@ -25,7 +25,7 @@ func selfHosted(t *testing.T) *testhelper.TestEnv {
 	return testhelper.Setup(t, testhelper.WithMode(config.ModeSelfHosted))
 }
 
-// setSignUpSwitch is a Staff member opening or closing sign-up, as the console does.
+// setSignUpSwitch is a Staff member opening or closing sign-up, as the Staff console does.
 func setSignUpSwitch(t *testing.T, env *testhelper.TestEnv, open bool) {
 	t.Helper()
 	staff := env.DB.StaffMember.GetX(t.Context(), fixtures.StaffEnrolledID)

@@ -86,7 +86,7 @@ tables and controls use the width their layout provides.
   `src/components/pageConcepts.ts`, so every page about a concept says the same. It stays when the
   list has records, which the empty state does not. A page about one provider or one data source
   describes that service in its content instead. The line is Cloudscape's header
-  description, and the link its fallback for a console without a help panel, which this one is
+  description, and the link its fallback for a frontend without a help panel, which this one is
   ([help system](https://cloudscape.design/patterns/general/help-system/)). A section has none,
   except on API access: its API tokens and Personal tokens each say under their header whose a token
   is and when it ends (ADR 0423), as the two are easy to mistake for each other.
@@ -262,7 +262,7 @@ a Webhook endpoint) takes the typed one. A confirmation's button is the ordinary
 
 [Validation](https://cloudscape.design/patterns/general/errors/validation/).
 
-A console form is a TanStack form (ADR 0205): `useAppForm` with the bound Mantine fields of
+A frontend form is a TanStack form (ADR 0205): `useAppForm` with the bound Mantine fields of
 `src/forms`, its schema the contract's write as generated, and its values that write's as they are
 (ADR 0206). The validation timing is one for every form (ADR 0205), set in `useAppForm`, and the
 page writes nothing for it.
@@ -567,7 +567,7 @@ is ADR 0068: the User's, or the browser's while they chose none.
   a destructive one behind its confirmation), then Refresh last, the one icon, an
   `ActionIcon` with its name as tooltip and accessible name (Cloudscape's refresh is an icon
   button as well). A filter reset is shown only while a filter is set. `DataTable` and `PagedTable` draw the one toolbar: search and filters at the left, a slot for the page's own switches (`switches`: Live, machine events), then `tableActions` and Refresh at the right. Pass the list’s `refreshQueryKey` for Refresh, which by default brings the grid's text search; `search` turns the search on or off apart from Refresh. A grid can supply a filter for its records in place of text search (`toolbarFilter`). A grid never builds its own toolbar. Every server-backed grid has Refresh, including embedded
-  settings lists and console grids; it reloads the displayed query with its current filters and
+  settings lists and frontend grids; it reloads the displayed query with its current filters and
   page. Creation and import belong to the add control of the page header. A visually hidden polite
   live region announces the last successful refresh. Keep freshness visible on screens where a
   decision depends on it. Rows stay visible during refresh.

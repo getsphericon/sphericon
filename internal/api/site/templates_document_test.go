@@ -190,7 +190,7 @@ func deepDocument(depth int) string {
 	return "[" + doc + "]"
 }
 
-// A new Template as the console's blank form sends it: a blank subject and no document. It has no
+// A new Template as the frontend's blank form sends it: a blank subject and no document. It has no
 // body, and the Brand kit's style for the message to be written in.
 func TestSiteTemplatesCreateFromTheBlankForm(t *testing.T) {
 	env := testhelper.Setup(t)

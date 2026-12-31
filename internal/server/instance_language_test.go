@@ -16,9 +16,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// One refusal is worded for the surface that answers it: the console in the Instance's language,
+// One refusal is worded for the surface that answers it: the frontend in the Instance's language,
 // the external API and MCP in English (ADR 0381).
-func TestARefusalIsInTheInstancesLanguageOnTheConsoleAndInEnglishForPrograms(t *testing.T) {
+func TestARefusalIsInTheInstancesLanguageOnTheFrontendAndInEnglishForPrograms(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithLocale(t, "ru"))
 	var site, api answer
 	bearer := env.ScopedBearer(t, apitokens.ScopeTokensWrite, apitokens.ScopeContactsRead)
@@ -61,7 +61,7 @@ func TestARussianInstanceAnswersARecipientInTheBrowsersLanguage(t *testing.T) {
 	}
 }
 
-// The answers no module words are the console's in the Instance's language too.
+// The answers no module words are the frontend's in the Instance's language too.
 func TestARussianInstanceWordsTheAnswersOfTheMiddleware(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithLocale(t, "ru"), withSmallBodyCap())
 

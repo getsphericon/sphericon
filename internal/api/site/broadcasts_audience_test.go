@@ -16,7 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// The console creates a draft before its audience is chosen (ADR 0149): it names no Segment,
+// The frontend creates a draft before its audience is chosen (ADR 0149): it names no Segment,
 // Schedule and the review refuse it under segmentId, and the edit that names the Segment of all
 // contacts lets it be scheduled.
 func TestSiteBroadcastCreatedWithoutAnAudienceIsScheduledOnceChosen(t *testing.T) {
@@ -116,7 +116,7 @@ func TestSiteSchedulingAScheduledBroadcastAgainPinsTheSegmentsLatestVersion(t *t
 	id := testhelper.EID[siteapi.EntityID](fixtures.BroadcastProSegmentID)
 	schedule := func() *siteapi.SiteBroadcastSummary {
 		t.Helper()
-		// test writes: scheduling through the console is the operation under test.
+		// test writes: scheduling through the frontend is the operation under test.
 		scheduled, err := c.SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{
 			Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, fixtures.BroadcastProSegmentID)),
 			Schedule: testhelper.SiteMoment(time.Now().Add(time.Hour)),

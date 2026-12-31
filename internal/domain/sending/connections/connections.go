@@ -317,7 +317,7 @@ func readAccount(ctx context.Context, s *ent.Scoped, id int64, active bool, wher
 // (ADR 0327). A Provider limit that keeps leaves the stored one and clears to no limit.
 type UpdateInput struct {
 	// Revision is the Connection's revision the edit was made on (ADR 0119); nil names none, and the
-	// last write wins (a console's write, ADR 0205).
+	// last write wins (a frontend's write, ADR 0205).
 	Revision      *int64
 	Name          string
 	Authorization map[string]string
@@ -326,7 +326,7 @@ type UpdateInput struct {
 	// CountWonDeals turns "Count won deals as Orders" on or off (ADR 0426); nil keeps it.
 	CountWonDeals *bool
 	// VouchForSubscribers turns "treat the addresses of this service's subscribers as verified" on or off
-	// (ADR 0428); nil keeps it. Only a person who manages the Workspace's integrations says it, in the console.
+	// (ADR 0428); nil keeps it. Only a person who manages the Workspace's integrations says it, in the frontend.
 	VouchForSubscribers *bool
 }
 

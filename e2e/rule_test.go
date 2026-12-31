@@ -50,10 +50,10 @@ func TestCollectedEventMakesARuleTagAndEnrollTheContact(t *testing.T) {
 	w.Inbox.RequireNone(Match{To: bystander})
 }
 
-// A Rule is built in the console with a typed test of a property of the Event that fires it (ADR
+// A Rule is built in the frontend with a typed test of a property of the Event that fires it (ADR
 // 0181), so only an Event whose property passes tags its Contact; once its Condition is edited and
 // published again, the new test decides.
-func TestARuleBuiltAndEditedInTheConsoleTestsThePropertiesOfTheEventThatFiresIt(t *testing.T) {
+func TestARuleBuiltAndEditedInTheFrontendTestsThePropertiesOfTheEventThatFiresIt(t *testing.T) {
 	t.Parallel()
 	w := env.NewWorkspace(t)
 	pro, free, large, small := w.NewRecipient(), w.NewRecipient(), w.NewRecipient(), w.NewRecipient()

@@ -1,6 +1,6 @@
 // Package organizationtokens owns the credentials of an Organization (ADR 0412). An Organization
 // token is what a script manages an Organization's Workspaces and people with through /api. An
-// Organization Owner makes and revokes one in the console and the Organization audit log records
+// Organization Owner makes and revokes one in the frontend and the Organization audit log records
 // both; no operation of /api makes one. It shares the API token's secret format, hashing, expiry,
 // revocation and last use, under a prefix of its own, belongs to the Organization and outlives the
 // User who made it. An agent connection (agent_connections.go) is a row of the same kind that an

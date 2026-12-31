@@ -88,7 +88,7 @@ func TestSiteBroadcastsSavedAgainIsNoChange(t *testing.T) {
 	assert.Equal(t, read.Variants[0].Body, saved.Variants[0].Body)
 }
 
-// A Broadcast made without a style takes the Workspace's Brand kit, which the console's create
+// A Broadcast made without a style takes the Workspace's Brand kit, which the frontend's create
 // does: it names no content.
 func TestSiteBroadcastsWithoutAStyleTakeTheBrandKits(t *testing.T) {
 	env := testhelper.Setup(t)

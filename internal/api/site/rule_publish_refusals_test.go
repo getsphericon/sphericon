@@ -13,7 +13,7 @@ import (
 )
 
 // The review a Rule's Publish is confirmed on refuses what the Publish would refuse, at the same
-// field (ADR 0203): the console places it there, and the confirmation never opens for a draft that
+// field (ADR 0203): the frontend places it there, and the confirmation never opens for a draft that
 // cannot be published.
 
 // ruleReviewAndPublishRefusals are the fields the review and the Publish of the Rule id are each

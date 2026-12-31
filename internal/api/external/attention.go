@@ -8,7 +8,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
-// AttentionGet reads the same live report as the console.
+// AttentionGet reads the same live report as the frontend.
 func (h *Handlers) AttentionGet(ctx context.Context) (*externalapi.AttentionList, error) {
 	items, err := h.Attention.Items(ctx, auth.TokenScoped(ctx))
 	if err != nil {

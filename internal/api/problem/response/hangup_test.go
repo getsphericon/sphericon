@@ -22,7 +22,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// A console page left while a report loads was logged as a server fault: the commit of the rolled back
+// A frontend page left while a report loads was logged as a server fault: the commit of the rolled back
 // transaction said only that it was done.
 func TestOnlyAFaultOfTheServerIsLoggedAsOne(t *testing.T) {
 	stays := func(ctx context.Context) context.Context { return ctx }
@@ -61,7 +61,7 @@ func TestOnlyAFaultOfTheServerIsLoggedAsOne(t *testing.T) {
 	}
 }
 
-// A console page left while a large answer was on its way logged two lines: the failed write as a
+// A frontend page left while a large answer was on its way logged two lines: the failed write as a
 // server fault, and the failed write of the problem that followed it.
 func TestAnAnswerItsClientDidNotWaitForIsNotLogged(t *testing.T) {
 	var logs bytes.Buffer
@@ -93,7 +93,7 @@ func TestAnAnswerItsClientDidNotWaitForIsNotLogged(t *testing.T) {
 	assert.Empty(t, logs.String())
 }
 
-// A console page left while it was still sending a request's body logged the cut body as a server fault.
+// A frontend page left while it was still sending a request's body logged the cut body as a server fault.
 func TestABodyItsClientDidNotFinishIsNotLogged(t *testing.T) {
 	var logs bytes.Buffer
 	previous := slog.Default()

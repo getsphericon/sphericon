@@ -15,7 +15,7 @@ import (
 
 // An agent reads a Split's Results (ADR 0404) with no status and no direction: no Result is called
 // significant. Nobody of the fixture's Split is counted, so the interval has no width and no bounds;
-// the figures of a counted Split over MCP are compared with the console's in the site tests.
+// the figures of a counted Split over MCP are compared with the frontend's in the site tests.
 func TestAnAgentReadsASplitsResultsWithNoVerdict(t *testing.T) {
 	env := testhelper.Setup(t)
 	token := env.ScopedBearerFor(t, fixtures.AcmeID, apitokens.ScopeAutomationsRead)

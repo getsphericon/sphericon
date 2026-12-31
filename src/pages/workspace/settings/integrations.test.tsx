@@ -79,7 +79,7 @@ const leadAds = siteProvider({
     { id: 'commerce', title: 'Commerce' },
   ],
 })
-// A Category the console has no text for, as of an operator's own adapter.
+// A Category the frontend has no text for, as of an operator's own adapter.
 const neither = siteProvider({
   providerId: 'example-notes',
   displayName: 'Example Notes',

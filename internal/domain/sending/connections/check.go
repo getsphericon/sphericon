@@ -38,7 +38,7 @@ const (
 	HookVerified      = accountcheck.HookVerified
 )
 
-// WarningCode is what a check or a sender's setting found wrong, from a closed set the console
+// WarningCode is what a check or a sender's setting found wrong, from a closed set the frontend
 // words itself (ADR 0319).
 type WarningCode string
 

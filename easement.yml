@@ -1084,7 +1084,7 @@ examples:
   - from: libs/email-editor/editor/EmailBlocksEditor.tsx
     to: src/generated/site-orval/models.ts
     expect: rejected
-    because: the editor has no dependency on the console
+    because: the editor has no dependency on the frontend
   - from: libs/calendar/window/window.go
     to: libs/liquid/liquid.go
     expect: rejected

@@ -100,7 +100,7 @@ model SiteAdSpendEntryResource {
   spend: MoneyAmount;
 }
 
-/** The ID of the entry made in the console. */
+/** The ID of the entry made in the frontend. */
 model SiteCreatedAdSpendEntry {
   id: EntityId;
 }
@@ -116,7 +116,7 @@ model SiteAdSpendWrongRow {
   /** The line of the file, its header the first */
   line: int32;
 
-  /** Why the row is refused, in the console's language */
+  /** Why the row is refused, in the frontend's language */
   reason: string;
 }
 

@@ -157,7 +157,7 @@ func TestTheItemNamesTheProviderTheCodeAndTheCountAndAnApiItemHasNoAnswer(t *tes
 	assert.Equal(t, "codebasics.dev", testhelper.AttentionSubjectOf(g.Subject.Value).Name)
 	assert.EqualValues(t, 21, g.Count)
 	assert.Equal(t, "5.7.26", g.StatusCode.Value)
-	assert.Equal(t, "550 5.7.26 latest@gmail-hosted.test unauthenticated", g.ProviderAnswer.Value, "the console shows the latest answer")
+	assert.Equal(t, "550 5.7.26 latest@gmail-hosted.test unauthenticated", g.ProviderAnswer.Value, "the frontend shows the latest answer")
 	assert.Equal(t, siteapi.AttentionSeverityDegraded, g.Severity)
 	assert.True(t, g.Since.Null, "the window does not say when the rejections began")
 	y := byProvider[siteapi.MailboxProviderYahoo]

@@ -66,7 +66,7 @@ type Approvals struct {
 	Organization Organization
 	Sealer       Sealer
 	Hosts        HostReviewer
-	// AppURL is the origin of the console, whose pages a question names.
+	// AppURL is the origin of the frontend, whose pages a question names.
 	AppURL origin.Origin
 	Now    func() time.Time
 }

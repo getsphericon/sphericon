@@ -210,7 +210,7 @@ type Deps struct {
 	// Exports is the Data export of a Contact (ADR 0021), projected onto this surface's contract
 	// (resources.ExportMapper).
 	Exports *dataexport.Exporter
-	// BulkErasure erases the Contacts of a Segment or of a selection (ADR 0283), in the console only.
+	// BulkErasure erases the Contacts of a Segment or of a selection (ADR 0283), in the frontend only.
 	BulkErasure  *bulkerasure.Module
 	ContactMerge *contactmerge.UseCase
 	// ContactMemberships reads the Segments and the Enrollments of a Contact.
@@ -235,7 +235,7 @@ func NewHandlers(d *Deps) *Handlers {
 
 var _ siteapi.Handler = (*Handlers)(nil)
 
-// NewError answers a refusal with the console's validation result.
+// NewError answers a refusal with the frontend's validation result.
 func (*Handlers) NewError(ctx context.Context, err error) *siteapi.SiteErrorStatusCodeWithHeaders {
 	return siteerror.New(ctx, err)
 }

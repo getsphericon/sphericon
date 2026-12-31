@@ -159,7 +159,7 @@ func grantedRole(value any) (memberrole.Role, error) {
 		return role, nil
 	case memberrole.Owner:
 	}
-	return "", errors.New("role is member or admin: the owner role is given in the console alone")
+	return "", errors.New("role is member or admin: the owner role is given in Sphericon alone")
 }
 
 // namedPerson is a person in a question: the address, which tells who it is, and then their own

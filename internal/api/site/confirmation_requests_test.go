@@ -35,8 +35,8 @@ func jobRowIDs(rows []*rivertype.JobRow) []int64 {
 // confirmLinkToken is the token of the confirmation link in a message.
 var confirmLinkToken = regexp.MustCompile(`/e/confirm/([A-Za-z0-9_\-.]+)`)
 
-// A Member sends a Contact the confirmation email from its page in the console (ADR 0013).
-func TestAMemberSendsAConfirmationRequestFromTheConsole(t *testing.T) {
+// A Member sends a Contact the confirmation email from its page in the frontend (ADR 0013).
+func TestAMemberSendsAConfirmationRequestFromTheFrontend(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	res, err := env.SiteActor(t, fixtures.SqMemberEmail).SiteConfirmationRequestsCreate(t.Context(),

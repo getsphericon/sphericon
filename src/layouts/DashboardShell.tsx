@@ -49,7 +49,7 @@ function SidebarToggle({
 }
 
 // DashboardShell is the common authenticated chrome shared by the workspace-scoped, account
-// (workspace-independent) and console layouts (ADR 0352). The sidebar is as high as the window and
+// (workspace-independent) and frontend layouts (ADR 0352). The sidebar is as high as the window and
 // reads from the top: what its pages are of (`context`, the Workspace's menu; the app's name where
 // there is none), their navigation, which scrolls, and at the foot the person (`person`, their
 // menu). It is set apart by its surface, with no lines. The header, beside it, keeps the path from

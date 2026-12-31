@@ -39,8 +39,8 @@ openapi/site (the path of every GET operation) ──tools/scopegen──▶ int
 openapi/site (`SiteOnsiteFormDevice`, `FormVisitKind`, `SiteOnsiteFormPriority`, `SiteOnsiteFormCloseFrequency`, `SiteOnsiteFormURLMatch` enums) ──tools/scopegen──▶ internal/vocabulary/onsiteformdef/rules_gen.go (each type, its constants and its list, which the stored rules of an On-site form are read through)
 openapi/external (`ErasureIdentifierKind`, `ErasureRequesterKind` enums) ──tools/scopegen──▶ internal/infra/events/contactevents/erasure_kinds_gen.go (each type and its constants, which the contact.erased event and its webhook payload carry)
 typespec/core (`SystemEventAction` enum) ──tools/scopegen──▶ internal/vocabulary/systemevent/actions_gen.go (an untyped constant per System event action and the `Actions` list, which the bus registry and the ent schema's retention predicate name); the files are `scopegen.Tables`
-typespec/core for Go, openapi/site for the console (`SystemHistoryEvent` variants and `x-system-event` policies) ──scopegen + generate-system-events.ts──▶ internal/vocabulary/systemevent/catalogue_gen.go and src/generated/systemEvents.ts (the action, Channel, filter and Erasure decisions read by Go and the console)
-typespec/core for Go, openapi/site for the console (`ReservedActionPrefix` enum, the namespaces a customer's Event action may not start with) ──tools/scopegen / Orval──▶ internal/vocabulary/systemevent/reserved_gen.go and `ReservedActionPrefix` in src/generated/site-orval/models.ts (read by `ReservedAction` and `isCustomerEventAction`)
+typespec/core for Go, openapi/site for the frontend (`SystemHistoryEvent` variants and `x-system-event` policies) ──scopegen + generate-system-events.ts──▶ internal/vocabulary/systemevent/catalogue_gen.go and src/generated/systemEvents.ts (the action, Channel, filter and Erasure decisions read by Go and the frontend)
+typespec/core for Go, openapi/site for the frontend (`ReservedActionPrefix` enum, the namespaces a customer's Event action may not start with) ──tools/scopegen / Orval──▶ internal/vocabulary/systemevent/reserved_gen.go and `ReservedActionPrefix` in src/generated/site-orval/models.ts (read by `ReservedAction` and `isCustomerEventAction`)
 typespec/core (`ProblemCode` enum) ──tools/scopegen──▶ internal/kernel/validation/codes_gen.go (`Code`, a constant per problem code and the `Codes` list: the code a module marks its refusal with, `RefusalError.Coded`, which each surface maps to its own error code)
 openapi/collect (`x-statuses`) ──tools/scopegen──▶ internal/api/collect/collecterror/status_gen.go (the generic Problem Code for each status published to trackers)
 typespec/core (`x-statuses` on the `ProblemCode` enum, from `@problemStatuses`, `@status` and `@generic`) ──tools/scopegen──▶ internal/api/problem/response/status_gen.go (`statusCodes`: the generic code of each HTTP status; the one place a code's status is stated is the contract)
@@ -207,23 +207,23 @@ Go interfaces (`mise run generate:mocks` task list)  ──moq──▶ <pkg>/mo
 - **Contract decorators** (ADR 0069): every `x-*` extension a Go reader depends on is written by
   a typed decorator, never by a raw `@extension`, which `tsp compile` refuses for these keys.
 
-  | Decorator                                                                                                                                | Extension                      | Declared in                        |
-  | ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ | ---------------------------------- |
-  | `@requiresPermissions(#[Permission.…])`                                                                                                  | `x-required-permissions`       | `common/permissions.tsp`           |
-  | `@requiresScopes(#[ApiTokenScope.…])`                                                                                                    | `x-required-scopes`            | `common/scopes.tsp`                |
-  | `@grantable` on an enum, `@grantedWith(Permission.…)` on a member                                                                        | `x-grant-permissions`          | `common/scopes.tsp`                |
-  | `@problemStatuses` on ProblemCode, `@status(<HTTP status>)` and `@generic` on a member                                                   | `x-statuses`                   | `lib/main.tsp`                     |
-  | `@allowedWhileWithheld`                                                                                                                  | `x-allowed-while-withheld`     | `lib/main.tsp`                     |
-  | `@requiresOrganizationRole(OrganizationRole.…)`                                                                                          | `x-required-organization-role` | `transport/organization-roles.tsp` |
-  | `@ofDeletedWorkspace`                                                                                                                    | `x-of-deleted-workspace`       | `lib/main.tsp`                     |
-  | `@rateLimited("login" \| "forgot_password" \| "signup" \| "human")` on an operation                                                      | `x-rate-limit`                 | `lib/main.tsp`                     |
-  | `@sunset(#{ deprecated, sunset })` on a `#deprecated` operation                                                                          | `x-sunset`                     | `lib/main.tsp`                     |
-  | `@untrusted`                                                                                                                             | `x-untrusted`                  | `lib/main.tsp`                     |
-  | `@contactAddress` on a property of a System event                                                                                        | `x-contact-address`            | `lib/main.tsp`                     |
-  | `@effect(Effect.…)`                                                                                                                      | `x-effect`                     | `external/effect.tsp`              |
-  | `@effect("read")` on a Site or Staff POST                                                                                                | `x-effect`                     | `lib/console.tsp`                  |
-  | `@mcp(#{ hidden?, name? })`                                                                                                              | `x-mcp`                        | `lib/main.tsp`                     |
-  | `@everyOperationDeclares("scopes" \| "workspacePermissions" \| "problem" \| "effect" \| "consoleReads" \| "pagination", …)` on a surface | (a check)                      | `lib/main.tsp`                     |
+  | Decorator                                                                                                                                 | Extension                      | Declared in                        |
+  | ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ | ---------------------------------- |
+  | `@requiresPermissions(#[Permission.…])`                                                                                                   | `x-required-permissions`       | `common/permissions.tsp`           |
+  | `@requiresScopes(#[ApiTokenScope.…])`                                                                                                     | `x-required-scopes`            | `common/scopes.tsp`                |
+  | `@grantable` on an enum, `@grantedWith(Permission.…)` on a member                                                                         | `x-grant-permissions`          | `common/scopes.tsp`                |
+  | `@problemStatuses` on ProblemCode, `@status(<HTTP status>)` and `@generic` on a member                                                    | `x-statuses`                   | `lib/main.tsp`                     |
+  | `@allowedWhileWithheld`                                                                                                                   | `x-allowed-while-withheld`     | `lib/main.tsp`                     |
+  | `@requiresOrganizationRole(OrganizationRole.…)`                                                                                           | `x-required-organization-role` | `transport/organization-roles.tsp` |
+  | `@ofDeletedWorkspace`                                                                                                                     | `x-of-deleted-workspace`       | `lib/main.tsp`                     |
+  | `@rateLimited("login" \| "forgot_password" \| "signup" \| "human")` on an operation                                                       | `x-rate-limit`                 | `lib/main.tsp`                     |
+  | `@sunset(#{ deprecated, sunset })` on a `#deprecated` operation                                                                           | `x-sunset`                     | `lib/main.tsp`                     |
+  | `@untrusted`                                                                                                                              | `x-untrusted`                  | `lib/main.tsp`                     |
+  | `@contactAddress` on a property of a System event                                                                                         | `x-contact-address`            | `lib/main.tsp`                     |
+  | `@effect(Effect.…)`                                                                                                                       | `x-effect`                     | `external/effect.tsp`              |
+  | `@effect("read")` on a Site or Staff POST                                                                                                 | `x-effect`                     | `lib/frontend.tsp`                 |
+  | `@mcp(#{ hidden?, name? })`                                                                                                               | `x-mcp`                        | `lib/main.tsp`                     |
+  | `@everyOperationDeclares("scopes" \| "workspacePermissions" \| "problem" \| "effect" \| "frontendReads" \| "pagination", …)` on a surface | (a check)                      | `lib/main.tsp`                     |
 
   A decorator typed by a contract enum is declared beside it; `lib/decorators.ts` implements them
   all and checks, in `$onValidate`, what each surface's operations must declare. `tools/scopegen`
@@ -255,7 +255,7 @@ Go interfaces (`mise run generate:mocks` task list)  ──moq──▶ <pkg>/mo
   `@takesTheRead(Read)` on its input adds every member of the read the input does not declare (the
   id, the timestamps, what the server derives), optional and of any value (`unknown`, so no
   response model enters the closed body), and the server ignores them; a member the read lacks is
-  still refused. The update of a resource the console reads and edits whole carries it; a member
+  still refused. The update of a resource the frontend reads and edits whole carries it; a member
   whose read value the update does not take (a `null` the read gives) is its area's contract change. The server
   answers an undeclared property with a 400 whose field errors name its path, an array's item by
   its index in brackets (`content.subjct`, `condition.entries[1].name`, ADR 0206). ogen's errors name the keys only, so

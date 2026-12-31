@@ -18,7 +18,7 @@ scalar AdSpendCount extends int64;
 
 /** Where a row of ad spend came from */
 enum AdSpendOrigin {
-  /** A CSV file a member loaded in the console */
+  /** A CSV file a member loaded in the app */
   file,
 
   /** This API */
@@ -181,7 +181,7 @@ interface AdSpend {
   ): RateLimited<AdSpendPage> | ApiProblem;
 
   /** Delete one row of ad spend. A row of an entry made by hand is refused with 409: a member changes
-   * the entry in the console */
+   * the entry in the app */
   @summary("Delete a row of ad spend")
   @deletesResource(AdSpendResource)
   @delete

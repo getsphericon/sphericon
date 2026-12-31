@@ -4,7 +4,7 @@ using TypeSpec.Rest.Resource;
 
 namespace Sphericon;
 
-/** Request body for updating a webhook from the console: the /api body without its `revision`, which a console write never names (ADR 0205) */
+/** Request body for updating a webhook from the frontend: the /api body without its `revision`, which a frontend write never names (ADR 0205) */
 @takesTheRead(SiteWebhookEndpointResource)
 model SiteUpdateWebhookInput {
   ...OmitProperties<UpdateWebhookInput, "revision">;
@@ -88,7 +88,7 @@ model SiteWebhookRedelivery {
   id: EntityId;
 }
 
-/** Request body for redelivering a kept delivery from the console */
+/** Request body for redelivering a kept delivery from the frontend */
 model SiteRedeliverWebhookInput {
   /** The delivery's `deliveryId`, as an attempt lists it. A delivery is kept for 30 days. */
   deliveryId: string;

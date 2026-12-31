@@ -25,9 +25,9 @@ func contactWrites(t *testing.T) func(op, origin string) float64 {
 	}
 }
 
-// A Contact made and edited from the console is counted under the manual origin: created once,
+// A Contact made and edited from the frontend is counted under the manual origin: created once,
 // updated once, and an enrichment that changes nothing is no write.
-func TestContactWritesFromTheConsoleAreCountedUnderTheManualOrigin(t *testing.T) {
+func TestContactWritesFromTheFrontendAreCountedUnderTheManualOrigin(t *testing.T) {
 	env := testhelper.Setup(t)
 	metricstest.StartMetrics(t)
 	m := testhelper.Module[*contacts.Module](env)

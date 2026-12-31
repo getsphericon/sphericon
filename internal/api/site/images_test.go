@@ -227,8 +227,8 @@ func TestOnlyAMemberUploadsToTheWorkspace(t *testing.T) {
 	testhelper.SiteRefusal(t, anonymous, http.StatusUnauthorized)
 }
 
-// An Instance whose operator set no storage refuses an upload with a code the console branches on,
-// and its Workspaces say upload is off, so the console offers none.
+// An Instance whose operator set no storage refuses an upload with a code the frontend branches on,
+// and its Workspaces say upload is off, so the frontend offers none.
 func TestAnUploadWithoutStorageIsRefused(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithConfig(func(c *config.Config) { c.BlobURL = "" }))
 	owner := uploader(t, env, fixtures.OwnerJohnEmail)

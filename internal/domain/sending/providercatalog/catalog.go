@@ -322,7 +322,7 @@ func (e Entry) EventSourceAvailable() bool {
 	return e.EventSourceSetup != nil && *e.EventSourceSetup == SetupEventSource
 }
 
-// SetupEntries keeps the manifest's field order and annotations for the console,
+// SetupEntries keeps the manifest's field order and annotations for the frontend,
 // but a write-only credential must never arrive as a form default. Schema property
 // names are plain identifiers (checkAppRules), so each is one path component.
 func (m *Module) SetupEntries(ctx context.Context, role memberrole.Role) ([]Entry, error) {

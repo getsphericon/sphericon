@@ -151,7 +151,7 @@ func (m *Module) recordMemberChange(ctx context.Context, tx *ent.Client, actorID
 }
 
 func hasAccessManagerGrants(permissions []staffpermission.Permission) bool {
-	// Reading Staff members is required to manage grants in the console. Issuing invitations
+	// Reading Staff members is required to manage grants in the Staff console. Issuing invitations
 	// can be done from the invitation page even without permission to list invitations.
 	return lo.Every(permissions, []staffpermission.Permission{
 		staffpermission.StaffMembersRead, staffpermission.StaffInvitationsCreate,

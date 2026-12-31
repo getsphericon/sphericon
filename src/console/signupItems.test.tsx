@@ -420,8 +420,8 @@ test('a success that arrives after the person left does not pull them back', asy
   expect(router.state.location.pathname).toBe('/elsewhere')
 })
 
-// Every page of the console carries the notice in its banner.
-test('the console warns of each item without a line until it has one', async () => {
+// Every page of the Staff console carries the notice in its banner.
+test('the Staff console warns of each item without a line until it has one', async () => {
   let items = [
     lineless(),
     item({ id: testId(8), key: 'news' }),

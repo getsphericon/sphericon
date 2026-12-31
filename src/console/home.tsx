@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 
 import { PageHeader } from '../components/PageHeader.tsx'
 
-// The console's home, on every Instance. The sections live in the navbar.
+// The Staff console's home, on every Instance. The sections live in the navbar.
 export function ConsoleHomePage() {
   const { t } = useTranslation()
   return (

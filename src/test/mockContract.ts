@@ -24,7 +24,7 @@ const routes = inject('mockRoutes').map((route) => {
     pattern: new URLPattern({ pathname: route.pathname }),
     params: route.pathname.includes(':') ? schema(schemas, route.operation + 'Params') : undefined,
     query: schemas[route.operation + 'QueryParams'],
-    // Console inputs are closed. Zod strips extra fields by default.
+    // Frontend inputs are closed. Zod strips extra fields by default.
     input: input instanceof z.ZodObject ? input.strict() : input,
     output: schema(schemas, route.operation + 'Response'),
   }

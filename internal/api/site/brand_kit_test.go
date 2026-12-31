@@ -39,7 +39,7 @@ func brandKitInput() *siteapi.SiteSaveBrandKitInput {
 	}
 }
 
-// footerOf is a footer of one paragraph of text, as the console sends it.
+// footerOf is a footer of one paragraph of text, as the frontend sends it.
 func footerOf(text string) []siteapi.EmailBlock {
 	return []siteapi.EmailBlock{{
 		"type":    jx.Raw(`"paragraph"`),
@@ -451,7 +451,7 @@ func blocksJSON(t *testing.T, doc []siteapi.EmailBlock) string {
 	return string(raw)
 }
 
-// The console sends the fonts, the logo and the website as typed (ADR 0206): the server stores them
+// The frontend sends the fonts, the logo and the website as typed (ADR 0206): the server stores them
 // trimmed, and the starter Templates of the first save link the trimmed website.
 func TestSiteBrandKitTakesItsTextsAsTyped(t *testing.T) {
 	env := testhelper.Setup(t)

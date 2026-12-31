@@ -22,7 +22,7 @@ const (
 	LocaleTagPattern   = `^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$`
 )
 
-// Locale is a Contact's locale as the console writes it, empty for none (ADR 0203); its form is LocaleTagPattern.
+// Locale is a Contact's locale as the frontend writes it, empty for none (ADR 0203); its form is LocaleTagPattern.
 // From site SiteCreateContactInput.locale, site SiteUpdateContactInput.locale.
 const (
 	LocaleMaxLength = 35
@@ -41,7 +41,7 @@ const (
 	ImageURLPattern   = `^https://\S+$`
 )
 
-// Avatar is a Contact's avatar URL as the console writes it, empty for none (ADR 0203); its form is ImageURLPattern.
+// Avatar is a Contact's avatar URL as the frontend writes it, empty for none (ADR 0203); its form is ImageURLPattern.
 // From site SiteCreateContactInput.avatar, site SiteUpdateContactInput.avatar.
 const (
 	AvatarMaxLength = 2048

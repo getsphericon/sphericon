@@ -34,12 +34,12 @@ func day(y int, m time.Month, d int) *time.Time {
 	return new(time.Date(y, m, d, 0, 0, 0, 0, time.UTC))
 }
 
-// lastWeek is the console's shortest window, which its reports are compared over.
+// lastWeek is the frontend's shortest window, which its reports are compared over.
 var lastWeek = analyticsreport.ResultsInput{Period: reportday.Last(7)}
 
-// An agent and the console never disagree (ADR 0370): over the same days Emporium's rows hold the
-// figures of the console's email, SMS and Telegram reports, but for the codes of undelivered texts.
-func TestTheResultsHoldTheFiguresOfTheConsolesReports(t *testing.T) {
+// An agent and the frontend never disagree (ADR 0370): over the same days Emporium's rows hold the
+// figures of the frontend's email, SMS and Telegram reports, but for the codes of undelivered texts.
+func TestTheResultsHoldTheFiguresOfTheFrontendsReports(t *testing.T) {
 	env := testhelper.Setup(t)
 	now := env.FixturesNow()
 	m := newReport(env, func() time.Time { return now })
@@ -53,7 +53,7 @@ func TestTheResultsHoldTheFiguresOfTheConsolesReports(t *testing.T) {
 
 	results := resultsAt(t, env, fixtures.EmporiumID, lastWeek, now)
 
-	consoleEmails := rowOf(t, overview, channels.Email)
+	frontendEmails := rowOf(t, overview, channels.Email)
 	emails, texts, chats := resultsRow(t, results, channels.Email), resultsRow(t, results, channels.SMS), resultsRow(t, results, channels.Telegram)
 	assert.Equal(t, email.Current, emails.Email.Current.EmailPeriod)
 	assert.Equal(t, email.Previous, emails.Email.Previous.EmailPeriod)
@@ -62,7 +62,7 @@ func TestTheResultsHoldTheFiguresOfTheConsolesReports(t *testing.T) {
 	assert.Equal(t, sms.Previous, texts.SMS.Previous.SMSPeriod)
 	assert.Equal(t, telegram.Current, chats.Telegram.Current.TelegramPeriod)
 	assert.Equal(t, telegram.Previous, chats.Telegram.Previous.TelegramPeriod)
-	assert.Equal(t, consoleEmails.Current.RevenuePerRecipient, emails.RevenuePerRecipient)
+	assert.Equal(t, frontendEmails.Current.RevenuePerRecipient, emails.RevenuePerRecipient)
 	assert.Equal(t, overview.Current, results.Current)
 	assert.Equal(t, overview.Previous, results.Previous)
 	assert.Equal(t, overview.Contacts, results.Contacts)
@@ -74,14 +74,14 @@ func TestTheResultsCountSubscriptionsAsSubscribedPeopleDoes(t *testing.T) {
 	now := env.FixturesNow()
 	people, err := newReport(env, func() time.Time { return now }).SubscribedPeople(t.Context(), env.DB.Scoped(fixtures.EmporiumID), reportday.Last(7))
 	require.NoError(t, err)
-	console, found := lo.Find(people.Channels, func(c analyticsreport.ChannelSubscribers) bool { return c.Channel == channels.Telegram })
+	frontend, found := lo.Find(people.Channels, func(c analyticsreport.ChannelSubscribers) bool { return c.Channel == channels.Telegram })
 	require.True(t, found)
 
 	row := resultsRow(t, resultsAt(t, env, fixtures.EmporiumID, lastWeek, now), channels.Telegram)
 
-	assert.Equal(t, console.Current, row.Reachable)
+	assert.Equal(t, frontend.Current, row.Reachable)
 	assert.Equal(t, 1, row.Telegram.Current.Flow.Unsubscribed)
-	assert.Equal(t, lo.SumBy(console.Series, func(p analyticsreport.SubscribedPoint) int { return p.Subscribed }), row.Telegram.Current.Flow.Subscribed)
+	assert.Equal(t, lo.SumBy(frontend.Series, func(p analyticsreport.SubscribedPoint) int { return p.Subscribed }), row.Telegram.Current.Flow.Subscribed)
 }
 
 // Gotham in New York: its two Telegram messages went out on 12 and 13 April and its two texts on 14

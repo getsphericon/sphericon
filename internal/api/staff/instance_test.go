@@ -18,7 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// The Instance's own settings are a core section of the console (ADR 0063): a signed-in Staff
+// The Instance's own settings are a core section of the Staff console (ADR 0063): a signed-in Staff
 // member reads and switches the Telemetry report, acknowledges its notice and previews it
 // (ADR 0032). Every test here runs on a self-hosted Instance without a License key unless it
 // says otherwise.
@@ -70,7 +70,7 @@ func TestAStaffMemberSwitchesTheTelemetryReportOffAndOn(t *testing.T) {
 	assert.False(t, row.TelemetryEnabled)
 	switchedOff := instanceState(t, c)
 	assert.False(t, switchedOff.Telemetry.Enabled)
-	// test writes: the Telemetry setting has its own GET, the read the console's switch takes
+	// test writes: the Telemetry setting has its own GET, the read the Staff console's switch takes
 	own, err := c.StaffInstanceGetTelemetry(t.Context())
 	require.NoError(t, err)
 	assert.Equal(t, switchedOff.Telemetry, *own, "the setting reads as the state carries it")
@@ -105,13 +105,13 @@ func TestTheTelemetrySettingFollowsTheEnvironment(t *testing.T) {
 	yes, no := true, false
 	// The fixture Instance row stores the setting on.
 	storedOn := func(*testing.T, *harness, *staffapi.Client) {}
-	// Where the environment leaves the setting free, a stored off is saved through the console.
+	// Where the environment leaves the setting free, a stored off is saved through the Staff console.
 	storedOffByConsole := func(t *testing.T, _ *harness, c *staffapi.Client) {
 		t.Helper()
 		err := setTelemetry(t, c, false)
 		require.NoError(t, err)
 	}
-	// Under a lock the console refuses a save, so the off is stored before the Instance starts.
+	// Under a lock the Staff console refuses a save, so the off is stored before the Instance starts.
 	storedOffBeforeTheLock := []testhelper.Option{testhelper.WithTelemetryStoredOff()}
 	tests := []struct {
 		name       string
@@ -202,7 +202,7 @@ func TestTheEmailFiguresAreExactAndKeepUnconfirmedApartFromAccepted(t *testing.T
 }
 
 func TestTheConsoleShowsANewerRelease(t *testing.T) {
-	// The console shows a stored release only on an Instance that checks releases.
+	// The Staff console shows a stored release only on an Instance that checks releases.
 	h := newHarness(t, testhelper.WithRunningVersion("0.1.0"), testhelper.WithStoredRelease("0.2.0"), testhelper.WithConfig(func(c *config.Config) {
 		c.ReleaseCheck = true
 		c.IsDev = false // the Release check never runs in a development or test environment
@@ -213,7 +213,7 @@ func TestTheConsoleShowsANewerRelease(t *testing.T) {
 	assert.Equal(t, "0.2.0", state.LatestRelease.Value)
 }
 
-// The console names the build in every Mode, as `sphericon version` does (ADR 0034).
+// The Staff console names the build in every Mode, as `sphericon version` does (ADR 0034).
 func TestTheConsoleNamesTheRunningBuildInEveryMode(t *testing.T) {
 	builtAt := time.Date(2026, 10, 18, 10, 0, 0, 0, time.UTC)
 	for _, mode := range []config.Mode{config.ModeSelfHosted, config.ModeSaaS} {
@@ -255,7 +255,7 @@ func lapsed(t *testing.T, expired time.Time) *harness {
 	return newLicensedHarness(t, testhelper.WithMode(config.ModeSelfHosted), testhelper.WithGrant(app.EditionGrant{LapsedAt: expired}))
 }
 
-// License expiry is shown in the console only (ADR 0035): no Workspace sees it.
+// License expiry is shown in the Staff console only (ADR 0035): no Workspace sees it.
 func TestTheConsoleShowsWhenTheLicenseKeyExpired(t *testing.T) {
 	expiredOn := time.Now().Add(-24 * time.Hour).Truncate(time.Second)
 	h := lapsed(t, expiredOn)
@@ -274,7 +274,7 @@ func TestAValidLicenseKeyShowsNoLapse(t *testing.T) {
 	assert.False(t, lic.ExpiredAt.Set)
 }
 
-// Which Enterprise sections the console offers depends on the License, so every signed-in Staff
+// Which Enterprise sections the Staff console offers depends on the License, so every signed-in Staff
 // member reads it, whatever they may read of the Instance (ADR 0226).
 func TestAStaffMemberWithOnlyTheWorkspacesReadGrantReadsTheLicenseFeaturesInEffect(t *testing.T) {
 	h := licensed(t)

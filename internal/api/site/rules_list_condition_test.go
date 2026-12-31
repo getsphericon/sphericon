@@ -52,7 +52,7 @@ func TestRuleListConditionRoundTripsBetweenSiteAndExternalAPI(t *testing.T) {
 	patch := &externalapi.UpdateRuleInput{
 		Condition: externalapi.NewOptRuleConditionInput(testhelper.ConditionInput[externalapi.RuleConditionInput](t, edited)),
 	}
-	// test writes: the external update changes the same draft that the console reads below.
+	// test writes: the external update changes the same draft that the frontend reads below.
 	updated, err := external.RulesUpdate(ctx, patch, externalapi.RulesUpdateParams{
 		RuleID: id, IfMatch: testhelper.ETag(int64(read.Response.Revision)),
 	})

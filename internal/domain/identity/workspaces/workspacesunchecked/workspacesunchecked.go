@@ -146,7 +146,7 @@ type Deletion struct {
 	workspace *ent.Workspace
 }
 
-// DeletionIn opens a deletion. The typed name is the console's confirmation, never the server's
+// DeletionIn opens a deletion. The typed name is the frontend's confirmation, never the server's
 // (ADR 0330). Non-key updates such as discard remain compatible with foreign-key checks for Event
 // writes.
 func (*Module) DeletionIn(ctx context.Context, tx *ent.Client, id int64) (*Deletion, error) {

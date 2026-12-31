@@ -133,21 +133,21 @@ func TestAnImportTakesTheScopesOfItsKind(t *testing.T) {
 	}
 }
 
-func TestAScriptPausesAndResumesAnImportStartedInTheConsole(t *testing.T) {
+func TestAScriptPausesAndResumesAnImportStartedInTheFrontend(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithEmbeddedProvider(testhelper.ImportStore{}.Provider()))
 	ctx := t.Context()
 	connection := connectImportStore(t, env)
 	client := env.ExternalScoped(t, apitokens.ScopeIntegrationsWrite, apitokens.ScopeEventsWrite)
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	console := siteapi.SiteStreamImportsStartParams{
+	frontend := siteapi.SiteStreamImportsStartParams{
 		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), ConnectionID: siteapi.EntityID(connection), StreamID: testhelper.ImportStoreEvents,
 	}
-	// test writes: a Member configures and starts the import in the console.
+	// test writes: a Member configures and starts the import in the frontend.
 	_, err := owner.SiteStreamImportsUpdate(ctx, &siteapi.SetStreamImportInput{SyncMode: "backfill", Parameters: siteapi.ImportStreamParameters{}},
-		siteapi.SiteStreamImportsUpdateParams(console))
+		siteapi.SiteStreamImportsUpdateParams(frontend))
 	require.NoError(t, err)
-	// test writes: the run the script pauses is started in the console.
-	_, err = owner.SiteStreamImportsStart(ctx, console)
+	// test writes: the run the script pauses is started in the frontend.
+	_, err = owner.SiteStreamImportsStart(ctx, frontend)
 	require.NoError(t, err)
 
 	at := externalapi.StreamImportsGetParams{ConnectionID: connection, StreamID: testhelper.ImportStoreEvents}

@@ -14,7 +14,7 @@ export const Route = createFileRoute('/console/_authed/instance')({
   search: { middlewares: [stripSearchParams(PAGED_DEFAULTS)] },
   loaderDeps: ({ search }) => search,
   // The page of the log, loaded before the page shows it, for a Staff member who may read it. The
-  // Staff client is imported here, as in the console's guard, so it stays out of the app's entry
+  // Staff client is imported here, as in the Staff console's guard, so it stays out of the app's entry
   // chunk.
   loader: async ({ context, deps }) => {
     if (!context.staff.permissions.includes(StaffPermission.instance_audit_logread)) {

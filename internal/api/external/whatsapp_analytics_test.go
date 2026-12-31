@@ -16,7 +16,7 @@ import (
 
 // WhatsApp's figures of messages sent and reported through Meta (ADR 0211, ADR 0286).
 
-// acmeWhatsAppReport is the console's WhatsApp report of Acme over its default window.
+// acmeWhatsAppReport is the frontend's WhatsApp report of Acme over its default window.
 func acmeWhatsAppReport(t *testing.T, env whatsAppEnv) siteapi.SiteAnalyticsWhatsAppPeriod {
 	t.Helper()
 	report, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAnalyticsWhatsAppReport(t.Context(), siteapi.SiteAnalyticsWhatsAppReportParams{

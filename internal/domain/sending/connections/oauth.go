@@ -139,7 +139,7 @@ func (m *Module) StartOAuth(ctx context.Context, s *ent.Scoped, input OAuthStart
 }
 
 // oauthState is the state of a new attempt. It says where the attempt was started from, for the
-// console to lead back there with nothing kept in the tab (src/utils/oauthOrigin.ts): the Workspace,
+// frontend to lead back there with nothing kept in the tab (src/utils/oauthOrigin.ts): the Workspace,
 // the Connection authorized again (0 for a new one) and the Provider, last since only its id may hold
 // a dot. The nonce makes it unguessable, and a completion is matched by the hash of the whole.
 func oauthState(workspaceID int64, input OAuthStartInput) string {

@@ -131,7 +131,7 @@ interface SiteWhatsAppBroadcasts {
    * Pick another template for a sending broadcast held `template_unavailable` (ADR 0079): the content
    * is checked as Schedule checks it, the hold lifts and the remaining recipients are sent the new
    * template. A stale revision or a broadcast not held for its template is a 409. Available in the
-   * console.
+   * frontend.
    */
   @action("replace-template")
   @autoRoute

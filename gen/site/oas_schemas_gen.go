@@ -16295,7 +16295,7 @@ type ConnectionDetails struct {
 	CanSetPause bool `json:"canSetPause"`
 	// Whether Workspace managers may remove it when it has no uses.
 	CanDelete bool `json:"canDelete"`
-	// Whether a check of its account is not refused as unsupported: the console offers one only then. An
+	// Whether a check of its account is not refused as unsupported: the app offers one only then. An
 	// account authorized by OAuth is checked, and so is one whose Provider takes account settings, whoever
 	// may change them. A Provider that asks nothing of an account, or whose manifest cannot be read, has
 	// no check.
@@ -16314,7 +16314,7 @@ type ConnectionDetails struct {
 	WonDealsCountedSince NilTimestamp `json:"wonDealsCountedSince"`
 	// Since when an Owner or Admin vouches for the subscribers of this service (ADR 0428): their email
 	// addresses count as verified, of those whose consent is recorded. Null while nobody does. Set in the
-	// console.
+	// app.
 	SubscribersVouchedSince NilTimestamp `json:"subscribersVouchedSince"`
 	// What the provider says about this Connection's account (ADR 0327): read once for every Integration
 	// through it, never per Integration.
@@ -16958,7 +16958,7 @@ type ConnectionResource struct {
 	CanSetPause bool `json:"canSetPause"`
 	// Whether Workspace managers may remove it when it has no uses.
 	CanDelete bool `json:"canDelete"`
-	// Whether a check of its account is not refused as unsupported: the console offers one only then. An
+	// Whether a check of its account is not refused as unsupported: the app offers one only then. An
 	// account authorized by OAuth is checked, and so is one whose Provider takes account settings, whoever
 	// may change them. A Provider that asks nothing of an account, or whose manifest cannot be read, has
 	// no check.
@@ -16977,7 +16977,7 @@ type ConnectionResource struct {
 	WonDealsCountedSince NilTimestamp `json:"wonDealsCountedSince"`
 	// Since when an Owner or Admin vouches for the subscribers of this service (ADR 0428): their email
 	// addresses count as verified, of those whose consent is recorded. Null while nobody does. Set in the
-	// console.
+	// app.
 	SubscribersVouchedSince NilTimestamp `json:"subscribersVouchedSince"`
 	// What the provider says about this Connection's account (ADR 0327): read once for every Integration
 	// through it, never per Integration.
@@ -68432,7 +68432,7 @@ func (s *PostalAddressCountries) SetItems(val []PostalAddressCountry) {
 	s.Items = val
 }
 
-// A country known to the address formats, named in the console's language.
+// A country known to the address formats, named in the frontend's language.
 // Ref: #/components/schemas/PostalAddressCountry
 type PostalAddressCountry struct {
 	Code CountryCode `json:"code"`
@@ -69711,7 +69711,7 @@ func (s *ProviderMaturity) UnmarshalText(data []byte) error {
 	}
 }
 
-// Why the app cannot take a Provider's setup schema; the console words each itself.
+// Why the app cannot take a Provider's setup schema; its page words each itself.
 // Ref: #/components/schemas/ProviderSchemaProblem
 type ProviderSchemaProblem string
 
@@ -75662,8 +75662,8 @@ func (s *SenderWarning) SetProperty(val string) {
 	s.Property = val
 }
 
-// What a check or a sender's setting found wrong, from a closed set the console words itself from the
-// code and the title of the property.
+// What a check or a sender's setting found wrong, from a closed set the app's page words itself from
+// the code and the title of the property.
 // Ref: #/components/schemas/SenderWarningCode
 type SenderWarningCode string
 
@@ -76300,10 +76300,10 @@ func (s *SendingWindowChannel) UnmarshalText(data []byte) error {
 	}
 }
 
-// One day of a Sending window as the console edits it (ADR 0206): whether the window opens on the day,
-// and the hours it opens between, in the recipient's local time. Its defaults are a new window's day,
-// the hours a new Workspace's window opens between too; a day it does not open on reads with those
-// hours.
+// One day of a Sending window as the frontend edits it (ADR 0206): whether the window opens on the
+// day, and the hours it opens between, in the recipient's local time. Its defaults are a new window's
+// day, the hours a new Workspace's window opens between too; a day it does not open on reads with
+// those hours.
 // Ref: #/components/schemas/SendingWindowDay
 type SendingWindowDay struct {
 	// Whether the window opens on the day.
@@ -77597,7 +77597,7 @@ func NewSetFieldStepPropertySetFieldStepValueSum(v SetFieldStepProperty) SetFiel
 	return s
 }
 
-// How a set_field of the console gets its value, as the contract's `SetFieldValue` is discriminated.
+// How a set_field of the frontend gets its value, as the contract's `SetFieldValue` is discriminated.
 // Ref: #/components/schemas/SetFieldValueKind
 type SetFieldValueKind string
 
@@ -80025,7 +80025,7 @@ func (s *SiteAdSpendTotal) SetSpend(val MoneyAmount) {
 type SiteAdSpendWrongRow struct {
 	// The line of the file, its header the first.
 	Line int32 `json:"line"`
-	// Why the row is refused, in the console's language.
+	// Why the row is refused, in the frontend's language.
 	Reason string `json:"reason"`
 }
 
@@ -85355,7 +85355,7 @@ func (s *SiteBroadcastReview) SetWarnings(val []ReviewWarning) {
 	s.Warnings = val
 }
 
-// What the console schedules a Broadcast by, by `kind` (ADR 0157).
+// What the frontend schedules a Broadcast by, by `kind` (ADR 0157).
 // Ref: #/components/schemas/SiteBroadcastScheduleInput
 type SiteBroadcastScheduleInput struct {
 	OneOf SiteBroadcastScheduleInputSum
@@ -88601,7 +88601,7 @@ type SiteContactListItem struct {
 	// first use.
 	Tags []string `json:"tags"`
 	// How and when the email address was verified; null while it is not, and without an address. The
-	// console does not write it (ADR 0428).
+	// frontend does not write it (ADR 0428).
 	EmailVerification NilSiteEmailVerification `json:"emailVerification"`
 	// Typed custom field values keyed by the field's machine key. The tracker and /api write them, and an
 	// update the ones a Member changed.
@@ -89079,7 +89079,7 @@ type SiteContactResource struct {
 	// first use.
 	Tags []string `json:"tags"`
 	// How and when the email address was verified; null while it is not, and without an address. The
-	// console does not write it (ADR 0428).
+	// frontend does not write it (ADR 0428).
 	EmailVerification NilSiteEmailVerification `json:"emailVerification"`
 	// Typed custom field values keyed by the field's machine key. The tracker and /api write them, and an
 	// update the ones a Member changed.
@@ -89799,7 +89799,7 @@ func (s *SiteCreateConnectionInput) SetSender(val OptFirstSenderInput) {
 	s.Sender = val
 }
 
-// Site request body for creating a contact: the fields the console edits, each from its default (ADR
+// Site request body for creating a contact: the fields the frontend edits, each from its default (ADR
 // 0203). /api creates a contact with its subject id and custom fields, and tags it through its own
 // operations. A field left out takes its default.
 // Ref: #/components/schemas/SiteCreateContactInput
@@ -90148,7 +90148,7 @@ func NewSiteGenericConfigInputSiteCreateIntegrationConfigInputSum(v SiteGenericC
 	return s
 }
 
-// Connect a provider from the console. The provider and channel are derived from `config.kind`. A
+// Connect a provider from the frontend. The provider and channel are derived from `config.kind`. A
 // Built-in provider's sender (the Test inbox) is a `generic` config with no Connection and never
 // becomes the default by itself. A sender of a Provider that registers a hook URL has it registered at
 // the Provider before the save, and a refusal is a 400. A Connection-backed SMS sender is checked
@@ -90529,8 +90529,8 @@ func (s *SiteCreatePersonalTokenResponse) SetResource(val SitePersonalTokenResou
 	s.Resource = val
 }
 
-// Request body for creating a rule from the console: the fields it edits, each from its default. It is
-// created inactive, with its definition as the draft.
+// Request body for creating a rule from the frontend: the fields it edits, each from its default. It
+// is created inactive, with its definition as the draft.
 // Ref: #/components/schemas/SiteCreateRuleInput
 type SiteCreateRuleInput struct {
 	// Rule name.
@@ -90837,7 +90837,7 @@ func (s *SiteCreateTelegramBroadcastInput) SetVariants(val []TelegramBroadcastVa
 	s.Variants = val
 }
 
-// Request body for creating a template from the console: the fields its form holds, a blank text `”`
+// Request body for creating a template from the frontend: the fields its form holds, a blank text `”`
 // and no document `null` (ADR 0206). A template is written in the editor (`doc`, ADR 0040); the server
 // renders its body.
 // Ref: #/components/schemas/SiteCreateTemplateInput
@@ -90984,7 +90984,7 @@ func (s *SiteCreateTokenResponse) SetResource(val SiteAPITokenResource) {
 	s.Resource = val
 }
 
-// Editable values for creating a Topic in the console.
+// Editable values for creating a Topic in the frontend.
 // Ref: #/components/schemas/SiteCreateTopicInput
 type SiteCreateTopicInput struct {
 	Name Name `json:"name"`
@@ -91153,7 +91153,7 @@ func (s *SiteCreateWorkspaceInput) SetOrganizationName(val OptName) {
 	s.OrganizationName = val
 }
 
-// The ID of the entry made in the console.
+// The ID of the entry made in the frontend.
 // Ref: #/components/schemas/SiteCreatedAdSpendEntry
 type SiteCreatedAdSpendEntry struct {
 	ID EntityID `json:"id"`
@@ -91201,7 +91201,7 @@ type SiteCreatedContact struct {
 	// first use.
 	Tags []string `json:"tags"`
 	// How and when the email address was verified; null while it is not, and without an address. The
-	// console does not write it (ADR 0428).
+	// frontend does not write it (ADR 0428).
 	EmailVerification NilSiteEmailVerification `json:"emailVerification"`
 	// Typed custom field values keyed by the field's machine key. The tracker and /api write them, and an
 	// update the ones a Member changed.
@@ -91448,7 +91448,7 @@ func (s *SiteCreatedContact) SetSuggestedEmail(val NilEmailAddress) {
 	s.SuggestedEmail = val
 }
 
-// The ID of the Topic created in the console.
+// The ID of the Topic created in the frontend.
 // Ref: #/components/schemas/SiteCreatedTopic
 type SiteCreatedTopic struct {
 	ID EntityID `json:"id"`
@@ -91464,7 +91464,7 @@ func (s *SiteCreatedTopic) SetID(val EntityID) {
 	s.ID = val
 }
 
-// The ID of the Result added in the console.
+// The ID of the Result added in the frontend.
 // Ref: #/components/schemas/SiteCreatedWorkspaceResult
 type SiteCreatedWorkspaceResult struct {
 	ID EntityID `json:"id"`
@@ -93366,12 +93366,12 @@ func (s *SiteEnrollmentsListOK) SetTotalPages(val int32) {
 	s.TotalPages = val
 }
 
-// The console's validation result. The HTTP response supplies the status.
+// The frontend's validation result. The HTTP response supplies the status.
 // Ref: #/components/schemas/SiteError
 type SiteError struct {
 	// Messages by form field name, including bracket indexes such as `entries[0].name`.
 	Fields SiteErrorFields `json:"fields"`
-	// A general refusal the console can show to the user.
+	// A general refusal the frontend can show to the user.
 	Form OptString        `json:"form"`
 	Code OptSiteErrorCode `json:"code"`
 	// The wait displayed on a rate-limited form.
@@ -93467,7 +93467,7 @@ func (s *SiteError) SetOrganizations(val []SiteErrorOrganization) {
 	s.Organizations = val
 }
 
-// A distinction a console workflow needs in addition to the HTTP status and message.
+// A distinction a frontend workflow needs in addition to the HTTP status and message.
 // Ref: #/components/schemas/SiteErrorCode
 type SiteErrorCode string
 
@@ -94902,7 +94902,7 @@ func (s *SiteForgotPasswordInput) SetTurnstileToken(val OptString) {
 	s.TurnstileToken = val
 }
 
-// A sender of any Provider as the console reads it.
+// A sender of any Provider as the frontend reads it.
 // Ref: #/components/schemas/SiteGenericConfig
 type SiteGenericConfig struct {
 	Kind SiteGenericConfigKind `json:"kind"`
@@ -95019,7 +95019,7 @@ func (s *SiteGenericConfig) SetAccountCallback(val OptSiteAccountCallback) {
 	s.AccountCallback = val
 }
 
-// A sender of any Provider as the console writes it: the Channel, the Connection (absent for a
+// A sender of any Provider as the frontend writes it: the Channel, the Connection (absent for a
 // Built-in provider) and string values checked against the Provider's use schema for the Channel's
 // Capability (ADR 0319).
 // Ref: #/components/schemas/SiteGenericConfigInput
@@ -95736,7 +95736,7 @@ func (s *SiteImportStreamReader) UnmarshalText(data []byte) error {
 	}
 }
 
-// The Inbound adapter as the console writes it: what the read shows, its secrets blank (ADR 0206),
+// The Inbound adapter as the frontend writes it: what the read shows, its secrets blank (ADR 0206),
 // which an update takes as keeping the saved ones. What only a read shows (which secrets are set or
 // rotating) is taken back and ignored.
 // Ref: #/components/schemas/SiteInboundInput
@@ -95836,7 +95836,7 @@ func (s *SiteInstanceRelease) SetRunningReleaseNotesURL(val OptString) {
 	s.RunningReleaseNotesURL = val
 }
 
-// An Integration's config as the console reads it, discriminated by `kind`.
+// An Integration's config as the frontend reads it, discriminated by `kind`.
 // Ref: #/components/schemas/SiteIntegrationConfig
 type SiteIntegrationConfig struct {
 	OneOf SiteIntegrationConfigSum
@@ -95852,7 +95852,7 @@ func (s *SiteIntegrationConfig) SetOneOf(val SiteIntegrationConfigSum) {
 	s.OneOf = val
 }
 
-// An Integration's config as the console writes it, discriminated by `kind`.
+// An Integration's config as the frontend writes it, discriminated by `kind`.
 // Ref: #/components/schemas/SiteIntegrationConfigInput
 type SiteIntegrationConfigInput struct {
 	OneOf SiteIntegrationConfigInputSum
@@ -97720,7 +97720,8 @@ func (s *SiteMessagesListOK) SetTotalPages(val int32) {
 	s.TotalPages = val
 }
 
-// The moment form of the console's schedule (ADR 0157): a local date and time on the Workspace's clock.
+// The moment form of the frontend's schedule (ADR 0157): a local date and time on the Workspace's
+// clock.
 // Ref: #/components/schemas/SiteMomentScheduleInput
 type SiteMomentScheduleInput struct {
 	Kind SiteMomentScheduleInputKind `json:"kind"`
@@ -102841,7 +102842,7 @@ func (s *SitePersonalTokenResource) SetCreatedAt(val Timestamp) {
 // SitePersonalTokensDeleteNoContent is response for SitePersonalTokensDelete operation.
 type SitePersonalTokensDeleteNoContent struct{}
 
-// The Workspace's postal address as the console edits it (ADR 0156, ADR 0206): every field of the
+// The Workspace's postal address as the frontend edits it (ADR 0156, ADR 0206): every field of the
 // layout, a field its country does not use or the Workspace left blank read as `”`.
 // Ref: #/components/schemas/SitePostalAddress
 type SitePostalAddress struct {
@@ -104921,7 +104922,7 @@ func (s *SiteRecoveryCodesInput) SetCode(val string) {
 	s.Code = val
 }
 
-// Request body for redelivering a kept delivery from the console.
+// Request body for redelivering a kept delivery from the frontend.
 // Ref: #/components/schemas/SiteRedeliverWebhookInput
 type SiteRedeliverWebhookInput struct {
 	// The delivery's `deliveryId`, as an attempt lists it. A delivery is kept for 30 days.
@@ -105289,10 +105290,10 @@ func (s *SiteRevenueSettingsResource) SetRevision(val Revision) {
 	s.Revision = val
 }
 
-// One reason the console cannot Schedule or Send this Broadcast.
+// One reason the frontend cannot Schedule or Send this Broadcast.
 // Ref: #/components/schemas/SiteReviewRefusal
 type SiteReviewRefusal struct {
-	// A distinction the console uses when it offers a recovery action.
+	// A distinction the frontend uses when it offers a recovery action.
 	Code OptSiteErrorCode `json:"code"`
 	// What is wrong, as Schedule words it.
 	Message string `json:"message"`
@@ -105330,7 +105331,7 @@ func (s *SiteReviewRefusal) SetField(val OptString) {
 	s.Field = val
 }
 
-// How the review reads the `at` of a planned start, as the console's schedule names it (ADR 0157).
+// How the review reads the `at` of a planned start, as the frontend's schedule names it (ADR 0157).
 // Ref: #/components/schemas/SiteReviewStartKind
 type SiteReviewStartKind string
 
@@ -105373,7 +105374,7 @@ func (s *SiteReviewStartKind) UnmarshalText(data []byte) error {
 	}
 }
 
-// One Action of a Rule as the console reads it: every field given.
+// One Action of a Rule as the frontend reads it: every field given.
 // Ref: #/components/schemas/SiteRuleAction
 type SiteRuleAction struct {
 	// Action kind.
@@ -105885,7 +105886,7 @@ func (s *SiteRuleActionEdit) SetHasSecret(val bool) {
 	s.HasSecret = val
 }
 
-// One Action of a Rule as the console writes it: its kind, and the other fields, each left out taking
+// One Action of a Rule as the frontend writes it: its kind, and the other fields, each left out taking
 // its default.
 // Ref: #/components/schemas/SiteRuleActionInput
 type SiteRuleActionInput struct {
@@ -106260,7 +106261,7 @@ func (s *SiteRuleFiringsListOK) SetTotalPages(val int32) {
 	s.TotalPages = val
 }
 
-// A request header of an http Action as the console reads it. Its value is a secret and is never read
+// A request header of an http Action as the frontend reads it. Its value is a secret and is never read
 // back: it reads blank, which a write takes as the stored value of the header of this name.
 // Ref: #/components/schemas/SiteRuleHttpHeader
 type SiteRuleHTTPHeader struct {
@@ -106291,7 +106292,7 @@ func (s *SiteRuleHTTPHeader) SetValue(val string) {
 	s.Value = val
 }
 
-// A request header of an http Action as the console writes it.
+// A request header of an http Action as the frontend writes it.
 // Ref: #/components/schemas/SiteRuleHttpHeaderInput
 type SiteRuleHTTPHeaderInput struct {
 	// Header name. Content-Type, Content-Length, Host and the webhook-* headers are set by sphericon.
@@ -106562,7 +106563,7 @@ func (s *SiteRuleState) UnmarshalText(data []byte) error {
 	}
 }
 
-// One version of a Rule's definition as the console reads it (ADR 0065).
+// One version of a Rule's definition as the frontend reads it (ADR 0065).
 // Ref: #/components/schemas/SiteRuleVersion
 type SiteRuleVersion struct {
 	// 1 for the first version, plus one per version after it.
@@ -107843,8 +107844,8 @@ func (s *SiteSaveIntegrationCredentialsInput) SetConfig(val SiteIntegrationConfi
 	s.Config = val
 }
 
-// Request body for scheduling a broadcast from the console: the time as the Workspace's clock reads it
-// (ADR 0206).
+// Request body for scheduling a broadcast from the frontend: the time as the Workspace's clock reads
+// it (ADR 0206).
 // Ref: #/components/schemas/SiteScheduleBroadcastInput
 type SiteScheduleBroadcastInput struct {
 	// The broadcast's `revision` the schedule was made on (ADR 0119): the one its review approved, so a
@@ -109095,7 +109096,7 @@ func (s *SiteSendingRulesResource) SetRevision(val Revision) {
 	s.Revision = val
 }
 
-// One of the Workspace's Sending windows (ADR 0134) as the console reads and replaces it: each day of
+// One of the Workspace's Sending windows (ADR 0134) as the frontend reads and replaces it: each day of
 // the week, open or not, with its hours.
 // Ref: #/components/schemas/SiteSendingWindow
 type SiteSendingWindow struct {
@@ -109183,7 +109184,7 @@ func (s *SiteSendingWindowForecast) SetSchedule(val NilBroadcastSchedule) {
 }
 
 // Request body for the share of a broadcast's audience outside its Sending window: the segment it goes
-// to, as the console names it, and a moment.
+// to, as the frontend names it, and a moment.
 // Ref: #/components/schemas/SiteSendingWindowForecastInput
 type SiteSendingWindowForecastInput struct {
 	// The segment the broadcast goes to; the server reads its condition.
@@ -112176,7 +112177,7 @@ func (s *SiteTopicChoicesListOK) SetTotalPages(val int32) {
 	s.TotalPages = val
 }
 
-// Topic row in the console list (ADR 0276).
+// Topic row in the frontend list (ADR 0276).
 // Ref: #/components/schemas/SiteTopicResource
 type SiteTopicResource struct {
 	// Unique identifier.
@@ -112952,8 +112953,8 @@ func (s *SiteUntaggedPaidVisits) SetLastAt(val Timestamp) {
 	s.LastAt = val
 }
 
-// Request body for updating a automation from the console: the /api body without its `revision`, which
-// a console write never names (ADR 0205).
+// Request body for updating a automation from the frontend: the /api body without its `revision`,
+// which a frontend write never names (ADR 0205).
 // Ref: #/components/schemas/SiteUpdateAutomationInput
 type SiteUpdateAutomationInput struct {
 	Name OptName `json:"name"`
@@ -113328,7 +113329,7 @@ func (s *SiteUpdateConfirmationEmailInput) SetRevision(val jx.Raw) {
 	s.Revision = val
 }
 
-// Request body for updating a Connection from the console. It takes what an update takes, and the
+// Request body for updating a Connection from the frontend. It takes what an update takes, and the
 // read's other members are taken and ignored (ADR 0206).
 // Ref: #/components/schemas/SiteUpdateConnectionInput
 type SiteUpdateConnectionInput struct {
@@ -113687,7 +113688,7 @@ func (s *SiteUpdateConnectionInput) SetSubscribersUnread(val jx.Raw) {
 	s.SubscribersUnread = val
 }
 
-// Site request body for updating a contact: the fields the console edits, written whole (ADR 0203). A
+// Site request body for updating a contact: the fields the frontend edits, written whole (ADR 0203). A
 // `”` text clears it, a `null` time zone, country or birthday clears it, and the tags are the
 // complete set. Of the custom fields it takes the changed ones alone (ADR 0415). The subject id is the
 // tracker's and /api's: an update keeps it. The read's other members are taken and ignored (ADR 0206).
@@ -114008,8 +114009,8 @@ func (s *SiteUpdateControlGroupInput) SetRevision(val jx.Raw) {
 	s.Revision = val
 }
 
-// Request body for updating a custom field from the console: the /api body without its `revision`,
-// which a console write never names (ADR 0205).
+// Request body for updating a custom field from the frontend: the /api body without its `revision`,
+// which a frontend write never names (ADR 0205).
 // Ref: #/components/schemas/SiteUpdateCustomFieldInput
 type SiteUpdateCustomFieldInput struct {
 	// Display name.
@@ -114505,8 +114506,8 @@ func (s *SiteUpdateEventSourceInput) SetServerOnly(val bool) {
 	s.ServerOnly = val
 }
 
-// Request body for updating an integration from the console: the /api body without its `revision`,
-// which a console write never names (ADR 0205), without its `config`, which the console saves with
+// Request body for updating an integration from the frontend: the /api body without its `revision`,
+// which a frontend write never names (ADR 0205), without its `config`, which the frontend saves with
 // `saveCredentials`, and with its own `inbound`.
 // Ref: #/components/schemas/SiteUpdateIntegrationInput
 type SiteUpdateIntegrationInput struct {
@@ -115161,7 +115162,7 @@ func (s *SiteUpdateRevenueSettingsInput) SetRevision(val jx.Raw) {
 	s.Revision = val
 }
 
-// Request body for updating a rule from the console: every field it edits, written whole (ADR 0203).
+// Request body for updating a rule from the frontend: every field it edits, written whole (ADR 0203).
 // The name is the Rule's own; the Trigger events, condition and Actions write the draft. The read's
 // other members are taken and ignored (ADR 0206).
 // Ref: #/components/schemas/SiteUpdateRuleInput
@@ -115702,8 +115703,8 @@ func (s *SiteUpdateSMSBroadcastInput) SetContentHeldAt(val jx.Raw) {
 	s.ContentHeldAt = val
 }
 
-// Request body for updating a segment from the console: the /api body without its `revision`, which a
-// console write never names (ADR 0205).
+// Request body for updating a segment from the frontend: the /api body without its `revision`, which a
+// frontend write never names (ADR 0205).
 // Ref: #/components/schemas/SiteUpdateSegmentInput
 type SiteUpdateSegmentInput struct {
 	// Segment name.
@@ -116156,8 +116157,8 @@ func (s *SiteUpdateTelegramBroadcastInput) SetStats(val jx.Raw) {
 	s.Stats = val
 }
 
-// Request body for updating a template from the console: a field left out keeps its value, and a
-// console write names no `revision` (ADR 0205). It takes what a create takes, and the read's other
+// Request body for updating a template from the frontend: a field left out keeps its value, and a
+// frontend write names no `revision` (ADR 0205). It takes what a create takes, and the read's other
 // members are taken and ignored (ADR 0206).
 // Ref: #/components/schemas/SiteUpdateTemplateInput
 type SiteUpdateTemplateInput struct {
@@ -116421,7 +116422,7 @@ func (s *SiteUpdateTokenInput) SetCreatedAt(val jx.Raw) {
 	s.CreatedAt = val
 }
 
-// Replacement editable values for renaming a Topic in the console.
+// Replacement editable values for renaming a Topic in the frontend.
 // Ref: #/components/schemas/SiteUpdateTopicInput
 type SiteUpdateTopicInput struct {
 	Name Name `json:"name"`
@@ -116452,8 +116453,8 @@ func (s *SiteUpdateWarehouseFeedInput) SetInterval(val SiteWarehouseFeedInterval
 	s.Interval = val
 }
 
-// Request body for updating a webhook from the console: the /api body without its `revision`, which a
-// console write never names (ADR 0205).
+// Request body for updating a webhook from the frontend: the /api body without its `revision`, which a
+// frontend write never names (ADR 0205).
 // Ref: #/components/schemas/SiteUpdateWebhookInput
 type SiteUpdateWebhookInput struct {
 	// Destination URL (absolute http or https).
@@ -119866,7 +119867,7 @@ type SiteWorkspaceResource struct {
 	// Automation with an email send step are a 409 consent_statement_required.
 	ConsentStatementRequired bool `json:"consentStatementRequired"`
 	// Whether marketing email goes only to a Verified address (ADR 0428). Off until an Owner or Admin
-	// turns it on in the console.
+	// turns it on in the frontend.
 	RequireVerifiedAddress bool `json:"requireVerifiedAddress"`
 	// The Engagement tracking default (ADR 0120): whether a Destination with no Engagement tracking
 	// consent recorded has its opens and clicks tracked. `track` until an Owner or Admin changes it.
@@ -120332,7 +120333,7 @@ func (s *SiteWorkspaceResource) SetRevision(val Revision) {
 	s.Revision = val
 }
 
-// A Result as the console writes it: added after the others, or replacing one.
+// A Result as the frontend writes it: added after the others, or replacing one.
 // Ref: #/components/schemas/SiteWorkspaceResultInput
 type SiteWorkspaceResultInput struct {
 	Name Name `json:"name"`

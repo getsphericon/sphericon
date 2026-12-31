@@ -17,7 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// The Sign-up items (ADR 0062, ADR 0407) are a core section of the console: every
+// The Sign-up items (ADR 0062, ADR 0407) are a core section of the Staff console: every
 // test here runs on an Instance without a License key.
 
 // console is the core /ui-staff client of the enrolled fixture Staff member, signed in.
@@ -27,7 +27,7 @@ func (h *harness) console(t *testing.T) *staffapi.Client {
 	return h.env.StaffWithToken(t, cookie.Value)
 }
 
-// addItem adds a Sign-up item through the console and returns it.
+// addItem adds a Sign-up item through the Staff console and returns it.
 func addItem(t *testing.T, c *staffapi.Client, in staffapi.StaffSignupItemInput) *staffapi.StaffSignupItemResource {
 	t.Helper()
 	// test writes: adding the sign-up item is the operation under test: every caller asserts what the item asks and shows
@@ -52,21 +52,21 @@ func (h *harness) asked(t *testing.T, key string) siteapi.SiteSignupItem {
 	return item
 }
 
-// refusedFields is the fields a 400 of the console names.
+// refusedFields is the fields a 400 of the Staff console names.
 func refusedFields(t *testing.T, err error) []string {
 	t.Helper()
 	p := refused(t, err)
 	return lo.Keys(testhelper.FieldDetails(p.Errors))
 }
 
-// conflictFields is the fields a 409 of the console names: a taken key or mailings consent.
+// conflictFields is the fields a 409 of the Staff console names: a taken key or mailings consent.
 func conflictFields(t *testing.T, err error) []string {
 	t.Helper()
 	p := testhelper.StaffRefusal(t, err, http.StatusConflict, "not a 409")
 	return lo.Keys(testhelper.FieldDetails(p.Errors))
 }
 
-// refused is the problem of a 400 the console answered with; anything else fails the test.
+// refused is the problem of a 400 the Staff console answered with; anything else fails the test.
 func refused(t *testing.T, err error) staffapi.ProblemDetails {
 	t.Helper()
 	return testhelper.StaffRefusal(t, err, http.StatusBadRequest, "not a 400")
@@ -93,7 +93,7 @@ func TestTheAnonymousItemsReadHoldsTheItemsInEffectWithALineOnly(t *testing.T) {
 	}, asked)
 }
 
-// An item from before items had a line (ADR 0407): the console lists it without one, and it is asked
+// An item from before items had a line (ADR 0407): the Staff console lists it without one, and it is asked
 // once a Staff member writes it.
 func TestAnItemWithoutALineIsListedInTheConsoleAndAskedOnceItHasOne(t *testing.T) {
 	h := newHarness(t)
@@ -105,7 +105,7 @@ func TestAnItemWithoutALineIsListedInTheConsoleAndAskedOnceItHasOne(t *testing.T
 	saved := update(t, c, testhelper.EID[staffapi.EntityID](fixtures.PartnerOffersID), staffapi.StaffSignupItemUpdate{Line: staffapi.NewOptSignupItemLine("I want offers from your partners")})
 
 	listed, ok := lo.Find(list.Items, func(it staffapi.StaffSignupItemResource) bool { return it.Key == fixtures.PartnerOffersKey })
-	require.True(t, ok, "the console lists it")
+	require.True(t, ok, "the Staff console lists it")
 	assert.False(t, listed.CurrentVersion.Set, "it has no line")
 	assert.NotContains(t, before, siteapi.SignupItemKey(fixtures.PartnerOffersKey))
 	assert.EqualValues(t, 1, saved.CurrentVersion.Value.Number)
@@ -181,7 +181,7 @@ func TestATakenKeyIsRefused(t *testing.T) {
 	assert.Equal(t, []string{"/key"}, conflicting)
 }
 
-// The console's add form keeps the mailings box it ticked before its kind changed: an item of
+// The Staff console's add form keeps the mailings box it ticked before its kind changed: an item of
 // another kind is added, and never stands for the mailings consent.
 func TestAnItemOfAnotherKindIsAddedWithoutTheMailingsConsentItWasSent(t *testing.T) {
 	h := newHarness(t)

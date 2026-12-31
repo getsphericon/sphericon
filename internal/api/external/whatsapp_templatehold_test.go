@@ -57,7 +57,7 @@ func (b heldForTemplate) anHourLater(t *testing.T) error {
 	return b.TryDeliverQueuedBroadcasts(t)
 }
 
-// shown is the Broadcast as the console reads it.
+// shown is the Broadcast as the frontend reads it.
 func (b heldForTemplate) shown(t *testing.T) *siteapi.SiteWhatsAppBroadcastResource {
 	t.Helper()
 	got, err := b.SiteActor(t, fixtures.OwnerJohnEmail).SiteWhatsAppBroadcastsGet(t.Context(), siteapi.SiteWhatsAppBroadcastsGetParams{
@@ -295,11 +295,11 @@ func TestAWithdrawnTemplateHoldsItsAutomationStepAlone(t *testing.T) {
 	recipients := env.marketingRecipients(t)
 	assert.Equal(t, []string{whatsAppRecipient, whatsAppRecipient, fixtures.ContactTexterConfirmedPhone}, recipients,
 		"the first step goes on for the second Contact, and the held step is asked of Meta once")
-	console := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	frontend := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	shown := siteapi.SiteAutomationsGetParams{
 		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), AutomationID: siteapi.EntityID(a.ID),
 	}
-	held, err := console.SiteAutomationsGet(ctx, shown)
+	held, err := frontend.SiteAutomationsGet(ctx, shown)
 	require.NoError(t, err)
 	assert.Equal(t, []siteapi.AutomationStepTemplateHold{
 		{StepID: siteapi.StepID(second), Standing: siteapi.TemplateHoldStandingWaiting},
@@ -337,7 +337,7 @@ func TestAWithdrawnTemplateHoldsItsAutomationStepAlone(t *testing.T) {
 	sends := env.marketingSends()[before:]
 	require.NotEmpty(t, sends)
 	assert.Contains(t, sends[0].body, `"name":"autumn_sale"`)
-	lifted, err := console.SiteAutomationsGet(ctx, shown)
+	lifted, err := frontend.SiteAutomationsGet(ctx, shown)
 	require.NoError(t, err)
 	assert.Empty(t, lifted.TemplateHolds)
 }

@@ -227,7 +227,7 @@ func (v *Views) Send(ctx context.Context, s *ent.Scoped, id, revision int64) (Vi
 	return v.figured(ctx, s, b)
 }
 
-// LocalScheduleInput is Schedule's input as the console writes it (ADR 0206): the revision of what
+// LocalScheduleInput is Schedule's input as the frontend writes it (ADR 0206): the revision of what
 // the person scheduling was shown (ADR 0119), and what it is scheduled by: a local date and time
 // (YYYY-MM-DDTHH:MM) on the Workspace's clock, or a local time in each Recipient's zone.
 type LocalScheduleInput struct {
@@ -238,7 +238,7 @@ type LocalScheduleInput struct {
 	WorkspaceZone *string
 }
 
-// Schedule schedules a draft or scheduled Broadcast by what the console names (Module.Schedule), read
+// Schedule schedules a draft or scheduled Broadcast by what the frontend names (Module.Schedule), read
 // on the Workspace's clock, and returns its view, with the Recipients it would take at that moment.
 func (v *Views) Schedule(ctx context.Context, s *ent.Scoped, id int64, in LocalScheduleInput) (View, error) {
 	schedule, err := in.Schedule.resolve(in.WorkspaceZone)

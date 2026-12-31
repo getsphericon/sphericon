@@ -424,7 +424,7 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
 - **Rule 6, `check:providers` and `adapter-import-is-wiring` (ADR 0335).** Production code reads
   external Provider behavior from the catalog. Concrete adapter imports belong to the integrations
   module and the test harness. The source check reads the bundled catalog and checks Go,
-  configuration, TypeSpec, console and translations before CI generates the contracts. Keep
+  configuration, TypeSpec, frontend and translations before CI generates the contracts. Keep
   Channel behavior in the Channel vocabulary and take Provider settings, endpoints and setup
   copy from the adapter. Tests and fixtures may name Providers.
 - **Rule 15, `no-common-refusal-in-handlers` (ast-grep).** A handler in `internal/api/site`,

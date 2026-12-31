@@ -131,7 +131,7 @@ model SiteWorkspaceResource {
   consentStatementRequired: boolean;
 
   /** Whether marketing email goes only to a Verified address (ADR 0428). Off until an Owner or Admin
-   * turns it on in the console. */
+   * turns it on in the frontend. */
   requireVerifiedAddress: boolean;
 
   /** The Engagement tracking default (ADR 0120): whether a Destination with no Engagement tracking
@@ -254,7 +254,7 @@ model SiteWorkspaceResource {
   revision: Revision;
 }
 
-/** The Workspace's postal address as the console edits it (ADR 0156, ADR 0206): every field of
+/** The Workspace's postal address as the frontend edits it (ADR 0156, ADR 0206): every field of
  * the layout, a field its country does not use or the Workspace left blank read as `''`. */
 model SitePostalAddress {
   /** ISO 3166-1 alpha-2 country code */
@@ -628,7 +628,7 @@ model SiteUpdateControlGroupInput {
   reset?: boolean;
 }
 
-/** One day of a Sending window as the console edits it (ADR 0206): whether the window opens on the
+/** One day of a Sending window as the frontend edits it (ADR 0206): whether the window opens on the
  * day, and the hours it opens between, in the recipient's local time. Its defaults are a new
  * window's day, the hours a new Workspace's window opens between too; a day it does not open on
  * reads with those hours. */
@@ -654,7 +654,7 @@ model SendingWindowWeek {
   sunday: SendingWindowDay;
 }
 
-/** One of the Workspace's Sending windows (ADR 0134) as the console reads and replaces it: each day
+/** One of the Workspace's Sending windows (ADR 0134) as the frontend reads and replaces it: each day
  * of the week, open or not, with its hours */
 model SiteSendingWindow {
   /** The Channel it holds */
@@ -781,7 +781,7 @@ namespace SiteWorkspaces {
 
   /** Delete a Workspace (Owner only). The Workspace is frozen at once and hidden: it answers 404 on
    * its paths and leaves every Member's list; an Owner restores it within 30 days. The name an
-   * Owner types to confirm is the console's dialog alone (ADR 0330). Recorded as an Audit entry. */
+   * Owner types to confirm is the frontend's dialog alone (ADR 0330). Recorded as an Audit entry. */
   @delete
   @autoRoute
   @requiresPermissions(#[Permission.workspaceDelete])
@@ -1035,7 +1035,7 @@ namespace SiteWorkspaces {
 
   /** Turn the Control group on or off, change its share or reset it (Owner and Admin only,
    * Permission `revenue:configure`). Turning it on, a new share and a reset start a new period with a
-   * new group; turning it off ends the period. The console advises a period of at least 30 days.
+   * new group; turning it off ends the period. The frontend advises a period of at least 30 days.
    * 400 for a share outside 1 to 20, or for a reset or a share in the change that turns the group off;
    * 409 for a reset or a share of a group that is off and stays off. A change is recorded as an Audit
    * entry; one that changes nothing records none. */

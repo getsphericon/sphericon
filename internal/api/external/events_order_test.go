@@ -40,13 +40,13 @@ func TestEventsAreListedByWhenTheyHappened(t *testing.T) {
 	})
 	assert.Equal(t, wantExternal, paged)
 
-	console := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	frontend := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	workspace := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 	for name, params := range map[string]siteapi.SiteEventsListParams{
 		"the Event log":        {WorkspaceID: workspace, Action: siteapi.NewOptString(fixtures.EventOrderNewestAction)},
 		"a Contact's activity": {WorkspaceID: workspace, ContactID: siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](fixtures.ContactCarolID))},
 	} {
-		page, err := console.SiteEventsList(ctx, params)
+		page, err := frontend.SiteEventsList(ctx, params)
 		require.NoError(t, err, name)
 		listed := lo.Map(page.Items, func(e siteapi.SiteEventResource, _ int) siteapi.EntityID { return e.ID })
 		assert.Equal(t, wantSite, listed, name)
@@ -87,9 +87,9 @@ func TestEventsAreKeptInAPeriodByWhenTheyHappened(t *testing.T) {
 	assert.Empty(t, recorded.Items)
 	assert.Zero(t, recorded.TotalItems)
 
-	console := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	inConsole := func(from, to time.Time) *siteapi.SiteEventsListOK {
-		page, err := console.SiteEventsList(ctx, siteapi.SiteEventsListParams{
+	frontend := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	inFrontend := func(from, to time.Time) *siteapi.SiteEventsListOK {
+		page, err := frontend.SiteEventsList(ctx, siteapi.SiteEventsListParams{
 			WorkspaceID:    testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
 			Action:         siteapi.NewOptString(fixtures.EventOrderNewestAction),
 			OccurredAfter:  siteapi.NewOptTimestamp(siteapi.Timestamp(from)),
@@ -98,10 +98,10 @@ func TestEventsAreKeptInAPeriodByWhenTheyHappened(t *testing.T) {
 		require.NoError(t, err)
 		return page
 	}
-	page := inConsole(happenedFrom, happenedTo)
+	page := inFrontend(happenedFrom, happenedTo)
 	inPage := lo.Map(page.Items, func(e siteapi.SiteEventResource, _ int) siteapi.EntityID { return e.ID })
 	assert.Equal(t, wantSite, inPage)
 	assert.EqualValues(t, 2, page.TotalItems)
-	onRecordingDay := inConsole(recordedFrom, recordedTo)
+	onRecordingDay := inFrontend(recordedFrom, recordedTo)
 	assert.Empty(t, onRecordingDay.Items)
 }

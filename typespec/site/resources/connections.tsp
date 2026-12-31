@@ -7,7 +7,7 @@ namespace Sphericon;
 @@parentResource(ConnectionResource, SiteWorkspaceResource);
 
 /**
- * Request body for updating a Connection from the console. It takes what an update takes, and the
+ * Request body for updating a Connection from the frontend. It takes what an update takes, and the
  * read's other members are taken and ignored (ADR 0206).
  */
 @takesTheRead(ConnectionDetails)

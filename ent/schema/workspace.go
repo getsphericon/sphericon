@@ -48,7 +48,7 @@ func (Workspace) Fields() []ent.Field {
 			Optional().
 			Deprecated("the last release reads it: the next one drops the column, whose place require_verified_address took"),
 		// The verified address rule (ADR 0428): when true, marketing email goes only to a Verified
-		// address. Only a person changes it, in the console; turning it on verifies nobody.
+		// address. Only a person changes it, in the frontend; turning it on verifies nobody.
 		field.Bool("require_verified_address").
 			Annotations(Attribute(reasonSetting)).
 			Default(false),

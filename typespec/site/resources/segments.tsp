@@ -4,7 +4,7 @@ using TypeSpec.Rest.Resource;
 
 namespace Sphericon;
 
-/** Request body for updating a segment from the console: the /api body without its `revision`, which a console write never names (ADR 0205) */
+/** Request body for updating a segment from the frontend: the /api body without its `revision`, which a frontend write never names (ADR 0205) */
 @takesTheRead(SiteSegmentResource)
 model SiteUpdateSegmentInput {
   ...OmitProperties<UpdateSegmentInput, "revision">;

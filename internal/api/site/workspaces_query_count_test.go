@@ -12,7 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// The Workspace list is the console's most frequent read: it runs the same number of queries for a
+// The Workspace list is the frontend's most frequent read: it runs the same number of queries for a
 // User of one Workspace and of several, each with a Hold, a Send cap and a serving Tracking domain,
 // and every row still carries them.
 func TestSiteWorkspacesListRunsTheSameQueriesForOneWorkspaceAndSeveral(t *testing.T) {

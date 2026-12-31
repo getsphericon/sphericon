@@ -40,7 +40,7 @@ func TestAKitIsRefusedByTheStylesRulesUnderItsOwnNames(t *testing.T) {
 		lo.Map(refused.Fields, func(f validation.FieldRefusal, _ int) string { return f.Name }))
 }
 
-// A kit is saved as the console sends it, its colors in lower case and its texts trimmed.
+// A kit is saved as the frontend sends it, its colors in lower case and its texts trimmed.
 func TestAKitIsSavedNormalized(t *testing.T) {
 	prepared, err := brandkits.PrepareSave(kitInput())
 	require.NoError(t, err)

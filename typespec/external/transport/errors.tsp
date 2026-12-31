@@ -153,7 +153,7 @@ enum ProblemCode {
 
   /** The Instance's sign-up is closed (ADR 0237): a password Sign-up is refused for every address
    * alike, whether or not it has an account, and the message points to an Invitation or a
-   * Sign-in provider. A Staff member opens it in the console */
+   * Sign-in provider. A Staff member opens it in the Staff console */
   @status(403)
   signupClosed: "signup_closed",
 
@@ -227,7 +227,7 @@ enum ProblemCode {
   workspaceSuspendedInOrganization: "workspace_suspended_in_organization",
 
   /** The bootstrap token has already minted its API token: it works once, and further tokens are
-   * created in the console by an Owner or Admin (ADR 0373) */
+   * created in the app by an Owner or Admin (ADR 0373) */
   bootstrapTokenSpent: "bootstrap_token_spent",
 
   /** The Workspace has no confirmation email set up (ADR 0013): none can be requested until

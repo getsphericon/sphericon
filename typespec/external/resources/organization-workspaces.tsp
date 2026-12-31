@@ -110,7 +110,7 @@ namespace OrganizationWorkspaces {
     ...NumberedQuery,
   ): RateLimited<OrganizationWorkspacePage> | ApiProblem;
 
-  /** Create a Workspace in the Organization, by the rules of the console. It needs an Owner, who is
+  /** Create a Workspace in the Organization, by the rules of the app. It needs an Owner, who is
    * an Organization Owner. It may answer with one API token of the new Workspace. A token's secret is
    * answered once: when the answer of a request with an `Idempotency-Key` was lost on the server, a
    * repeat answers the Workspace that request made, with a null

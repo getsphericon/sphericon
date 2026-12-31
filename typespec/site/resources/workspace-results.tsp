@@ -34,7 +34,7 @@ model SiteWorkspaceResultList {
   items: SiteWorkspaceResultResource[];
 }
 
-/** A Result as the console writes it: added after the others, or replacing one. */
+/** A Result as the frontend writes it: added after the others, or replacing one. */
 model SiteWorkspaceResultInput {
   @minLength(1)
   name: Name;
@@ -43,7 +43,7 @@ model SiteWorkspaceResultInput {
   matcher: ResultMatcherInput;
 }
 
-/** The ID of the Result added in the console. */
+/** The ID of the Result added in the frontend. */
 model SiteCreatedWorkspaceResult {
   id: EntityId;
 }

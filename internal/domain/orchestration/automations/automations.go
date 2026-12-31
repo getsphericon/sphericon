@@ -114,7 +114,7 @@ var (
 	ErrDateTriggerEnrolledInto = validation.Conflict("automations: a rule enrolls into the automation", i18n.ErrorsAutomationDateTriggerEnrolledInto)
 	// ErrUnverifiedFrom: a send step sends from a From on no verified Sending domain, its
 	// Integration's (ADR 0233). A Publish is refused with it; the message names the Integration and
-	// its From, and the console links to Domains.
+	// its From, and the frontend links to Domains.
 	ErrUnverifiedFrom = validation.Conflict("automations: a send step sends from an unverified from", i18n.ErrorsUnverifiedFrom).Coded(validation.CodeUnverifiedFrom)
 
 	// errEventWithoutTime: an Event handed to OnEvent without when it occurred.

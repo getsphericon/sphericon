@@ -255,7 +255,7 @@ func TestExternalIntegrationsUseAnSESConnection(t *testing.T) {
 	ctx := t.Context()
 	// test writes: authorize an SES-compatible Connection and attach it to a sender.
 	account := sesAccount(t, c, "https://ses.example.com")
-	// test writes: the API can create and read the same Connection-backed sender as the console.
+	// test writes: the API can create and read the same Connection-backed sender as the frontend.
 	route, err := c.IntegrationsCreate(ctx, &externalapi.CreateIntegrationInput{
 		Name: "Newsletter",
 		Config: externalapi.CreateIntegrationConfigInput{OneOf: externalapi.NewGenericConfigInputCreateIntegrationConfigInputSum(

@@ -59,7 +59,7 @@ func TestEveryOtherPathIsTheShellWithTheLocale(t *testing.T) {
 	}
 }
 
-// No page of another site may frame the console, the consent screen among its pages.
+// No page of another site may frame the frontend, the consent screen among its pages.
 func TestTheShellRefusesToBeFramed(t *testing.T) {
 	h := spa.Handler(frontend(`<html></html>`), en)
 

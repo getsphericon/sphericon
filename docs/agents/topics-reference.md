@@ -34,7 +34,7 @@ Staff actor tests cover their own responses and the headers their callers depend
 
 After generation, compare every operation tagged `Site Topics` in `openapi/site.openapi.json`
 with `src/generated/site-orval/site-topics/site-topics.ts`. The generated tag has seven operations
-covering list, create, read, rename, archive, restore and choice search. Each console surface has a separate
+covering list, create, read, rename, archive, restore and choice search. Each frontend surface has a separate
 client and model set. The editor generates only its reusable document types.
 
 ## Applying the reference

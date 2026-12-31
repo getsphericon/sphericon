@@ -18,7 +18,7 @@ are the words to use.
 - **The app knows no adapter.** An Inbound adapter is one of the `inbound_adapters` of its
   Provider's manifest (ADR 0319): a name, a signing scheme and a JSON Schema of its fields, in
   which a field marked `writeOnly` is a secret. A new adapter is a manifest entry and a
-  `VerifyCallback` in the Provider's module; the app, the contract and the console change in
+  `VerifyCallback` in the Provider's module; the app, the contract and the frontend change in
   nothing. The request to `VerifyCallback` names the adapter in its `adapter` setting, carries the
   other fields as settings, and every field, a secret too, as a credential; a retiring secret is
   the credential under its name with `previous` before it, capitalized.
@@ -44,7 +44,7 @@ are the words to use.
 - **The providers decide which adapters they take**: a write that names an adapter the Provider's
   manifest does not list is refused on `inbound.adapter`, and an Integration's read lists the
   adapters its provider lets a caller choose among (`inboundAdapters`, each with its name, signing
-  scheme and schema), which the console's dialog is drawn from. A provider the app points at its hook itself has a **fixed**
+  scheme and schema), which the frontend's dialog is drawn from. A provider the app points at its hook itself has a **fixed**
   adapter (`adapterRule.fixed` in `internal/domain/sending/integrations/kind.go`, Telegram's
   `telegram`): it is set when the Integration is created, with settings the app generates (the
   webhook's secret token, registered with `setWebhook`), a write may name it only as it read it, and
@@ -58,7 +58,7 @@ are the words to use.
   `transport/integrations.tsp`: `{adapter, values}` to write, with the adapter's secrets
   among its values, and `{adapter, values, secretsSet, secretsRetiring}` to read, the secrets left
   out. An update's blank secret keeps the stored one and a new value rotates it (ADR 0234); the Site
-  API's write takes the read (ADR 0203, 0206). The console draws the adapter's fields from its
+  API's write takes the read (ADR 0203, 0206). The frontend draws the adapter's fields from its
   schema (ADR 0307) in a dialog its pencil opens, converting nothing.
 
 ## Adding callback support

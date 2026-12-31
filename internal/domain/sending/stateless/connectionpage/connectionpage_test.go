@@ -8,8 +8,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/connectionpage"
 )
 
-// The console's cases are the same (src/components/sending-setup/senderLink.test.ts).
-func TestOfIsThePageTheConsoleLooksAfterTheConnectionOn(t *testing.T) {
+// The frontend's cases are the same (src/components/sending-setup/senderLink.test.ts).
+func TestOfIsThePageTheFrontendLooksAfterTheConnectionOn(t *testing.T) {
 	const (
 		account     = "/workspaces/1/settings/sending-providers/example/accounts/7"
 		integration = "/workspaces/1/settings/integrations/example/connections/7"

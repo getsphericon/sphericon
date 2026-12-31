@@ -12,7 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// The console's mapping form holds the mapping as read and sends it as it is (ADR 0206); these
+// The frontend's mapping form holds the mapping as read and sends it as it is (ADR 0206); these
 // tests save it as the form would.
 
 // consentColumn is a consent column on email of the value yes, its evidence as given.
@@ -26,7 +26,7 @@ func consentColumn(evidence siteapi.ContactImportConsentEvidenceInput) siteapi.C
 // A Member types a blank Tag, leaves a date format on a column moved off the birthday, and types
 // a wording before choosing the column that holds it: the mapping saves with no Tag, no format on
 // that column and the wording read from its column, and the mapping read back saves unchanged.
-func TestAContactImportMappingSavesAsTheConsoleHoldsIt(t *testing.T) {
+func TestAContactImportMappingSavesAsTheFrontendHoldsIt(t *testing.T) {
 	env := testhelper.Setup(t)
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	imp := uploaded(t, owner, "email,first name,opted in,wording\nann@example.com,Ann,yes,Send me news\n")
@@ -63,7 +63,7 @@ func TestAContactImportMappingSavesAsTheConsoleHoldsIt(t *testing.T) {
 }
 
 // A save refused for a field of a column names that field by its place in the request, which the
-// console shows the refusal under; a refusal of what a column writes names the column.
+// frontend shows the refusal under; a refusal of what a column writes names the column.
 func TestAContactImportMappingRefusalNamesTheFieldRefused(t *testing.T) {
 	env := testhelper.Setup(t)
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)

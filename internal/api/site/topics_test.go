@@ -55,7 +55,7 @@ func topicParams(id int64) siteapi.SiteTopicsUpdateParams {
 	return siteapi.SiteTopicsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), TopicID: idStr(id)}
 }
 
-// Any Member manages Topics in the console: one is created, renamed, archived and restored, and the
+// Any Member manages Topics in the frontend: one is created, renamed, archived and restored, and the
 // list shows the kept ones, or with the archived filter the archived ones.
 func TestSiteAMemberCreatesRenamesArchivesAndRestoresATopic(t *testing.T) {
 	env := testhelper.Setup(t)

@@ -1,5 +1,5 @@
 // Every text of the app is complete in all three languages and keeps its interpolations (ADR 0381):
-// the server's catalog, the console's and the On-site forms' phrases.
+// the server's catalog, the frontend's and the On-site forms' phrases.
 import { readFileSync } from 'node:fs'
 
 import { formPhrases } from '../../packages/analytics/src/formPhrases.ts'

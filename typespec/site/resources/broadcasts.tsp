@@ -6,9 +6,9 @@ using TypeSpec.Rest.Resource;
 
 namespace Sphericon;
 
-/** One reason the console cannot Schedule or Send this Broadcast. */
+/** One reason the frontend cannot Schedule or Send this Broadcast. */
 model SiteReviewRefusal {
-  /** A distinction the console uses when it offers a recovery action. */
+  /** A distinction the frontend uses when it offers a recovery action. */
   code?: SiteErrorCode;
 
   /** What is wrong, as Schedule words it. */
@@ -18,7 +18,7 @@ model SiteReviewRefusal {
   field?: string;
 }
 
-/** How the review reads the `at` of a planned start, as the console's schedule names it (ADR 0157) */
+/** How the review reads the `at` of a planned start, as the frontend's schedule names it (ADR 0157) */
 enum SiteReviewStartKind {
   moment,
   localTime,
@@ -449,7 +449,7 @@ model SiteCreateBroadcastFields {
   testDuration?: SplitTestHours | null;
 }
 
-/** Request body for the share of a broadcast's audience outside its Sending window: the segment it goes to, as the console names it, and a moment */
+/** Request body for the share of a broadcast's audience outside its Sending window: the segment it goes to, as the frontend names it, and a moment */
 model SiteSendingWindowForecastInput {
   /** The segment the broadcast goes to; the server reads its condition */
   segmentId: EntityId;
@@ -468,12 +468,12 @@ model SiteSendingWindowForecastInput {
 }
 
 /** A local date and time, `YYYY-MM-DDTHH:MM` in whole minutes, read in the Workspace time zone
- * (`2027-01-15T09:30`): the value of a browser's `datetime-local` input, which the console schedules
+ * (`2027-01-15T09:30`): the value of a browser's `datetime-local` input, which the frontend schedules
  * at (ADR 0206) */
 @pattern("^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d$")
 scalar LocalDateTime extends string;
 
-/** Request body for scheduling a broadcast from the console: the time as the Workspace's clock reads it (ADR 0206) */
+/** Request body for scheduling a broadcast from the frontend: the time as the Workspace's clock reads it (ADR 0206) */
 model SiteScheduleBroadcastInput {
   /** The broadcast's `revision` the schedule was made on (ADR 0119): the one its review approved, so a broadcast changed since is a 409 revision_changed and is not scheduled */
   revision: Revision;
@@ -482,7 +482,7 @@ model SiteScheduleBroadcastInput {
   schedule: SiteBroadcastScheduleInput;
 }
 
-/** The moment form of the console's schedule (ADR 0157): a local date and time on the Workspace's clock */
+/** The moment form of the frontend's schedule (ADR 0157): a local date and time on the Workspace's clock */
 model SiteMomentScheduleInput {
   kind: "moment";
 
@@ -490,7 +490,7 @@ model SiteMomentScheduleInput {
   at: LocalDateTime;
 }
 
-/** What the console schedules a Broadcast by, by `kind` (ADR 0157) */
+/** What the frontend schedules a Broadcast by, by `kind` (ADR 0157) */
 @discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
 union SiteBroadcastScheduleInput {
   moment: SiteMomentScheduleInput,
@@ -647,7 +647,7 @@ interface SiteBroadcasts {
    * (`content_refused`, ADR 0290). The operation lifts the hold, records the member's decision in
    * the Audit log, and wakes the existing pending recipients. The broadcast is never held for
    * that reason again. A stale revision or a broadcast without an applicable hold returns 409.
-   * Continue is available in the console.
+   * Continue is available in the frontend.
    */
   @action("continue")
   @autoRoute

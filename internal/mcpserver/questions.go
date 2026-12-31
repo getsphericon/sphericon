@@ -87,7 +87,7 @@ func approvalOf(id string, effect effect) *approvalRule {
 type question struct {
 	act   string   // the act and its object, a sentence
 	facts []string // a line each, the weightier first
-	page  string   // where the console shows it; empty when no page does
+	page  string   // where the frontend shows it; empty when no page does
 	// shown names the state the question was read from (its revisions): an answer does not hold once
 	// another is current.
 	shown string

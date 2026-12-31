@@ -64,7 +64,7 @@ var constraints = db.Declare(
 	db.Fault("signupitemversion_item_id_number", "a version's number is taken under the items' lock (LockKey)"),
 )
 
-// Item is a Sign-up item as the console shows it: the item and its current version.
+// Item is a Sign-up item as the Staff console shows it: the item and its current version.
 type Item struct {
 	ID              int64
 	Key             string
@@ -322,7 +322,7 @@ func (m *Module) currentVersions(ctx context.Context, q *ent.SignupItemVersionQu
 	return lo.KeyBy(versions, func(v *ent.SignupItemVersion) int64 { return v.ItemID }), nil
 }
 
-// item is the console's view of a row and its current version, nil when it has none.
+// item is the frontend's view of a row and its current version, nil when it has none.
 func item(row *ent.SignupItem, current *ent.SignupItemVersion) Item {
 	it := Item{
 		ID:              row.ID,

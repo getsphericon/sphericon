@@ -57,7 +57,7 @@ function ConsoleJobsLink() {
   )
 }
 
-// A console that offers its Edition's section opens there, so it needs no separate Home link.
+// A Staff console that offers its Edition's section opens there, so it needs no separate Home link.
 function ConsoleNavbar() {
   const { t } = useTranslation()
   const { features } = useRouteContext({ from: consoleAuthedRoute.id })

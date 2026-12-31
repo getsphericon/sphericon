@@ -427,7 +427,7 @@ func holdState(t *testing.T, env *testhelper.TestEnv, id int64) (release func())
 	return func() { require.NoError(t, tx.Rollback()) }
 }
 
-// The Notice leads where the console's Needs attention does: an account that sends nothing is looked
+// The Notice leads where the frontend's Needs attention does: an account that sends nothing is looked
 // after among the integrations, whatever it is for.
 func TestTheLinkOfADataSourceIsToItsPageAmongTheIntegrations(t *testing.T) {
 	env := testhelper.Setup(t)

@@ -769,7 +769,7 @@ type Invoker interface {
 	// (`content_refused`, ADR 0290). The operation lifts the hold, records the member's decision in the
 	// Audit log, and wakes the existing pending recipients. The broadcast is never held for that reason
 	// again. A stale revision or a broadcast without an applicable hold returns 409. Continue is available
-	// in the console.
+	// in the frontend.
 	//
 	// POST /workspaces/{workspaceId}/broadcasts/{broadcastId}/continue
 	SiteBroadcastsContinue(ctx context.Context, request *RevisionInput, params SiteBroadcastsContinueParams, options ...RequestOption) (*SiteBroadcastSummary, error)
@@ -2980,7 +2980,7 @@ type Invoker interface {
 	// identity, the Second factor and the Recovery codes go, every session ends (the cookie is cleared
 	// here) and one email tells the address. It takes no body: the proof is the session's own, a fresh
 	// Passkey check, Sign-in provider login, or the proof of `passwordProofsCreate` or
-	// `deletionLinkProofsCreate` (ADR 0176); the typed email is the console dialog's alone. 403 without a
+	// `deletionLinkProofsCreate` (ADR 0176); the typed email is the frontend dialog's alone. 403 without a
 	// fresh proof. 400 while the User is the only Owner of a Workspace that is not in its deletion window:
 	// the Workspaces are listed and nothing is deleted. A Workspace in its deletion window does not block.
 	//
@@ -3191,7 +3191,7 @@ type Invoker interface {
 	// Pick another template for a sending broadcast held `template_unavailable` (ADR 0079): the content is
 	// checked as Schedule checks it, the hold lifts and the remaining recipients are sent the new
 	// template. A stale revision or a broadcast not held for its template is a 409. Available in the
-	// console.
+	// frontend.
 	//
 	// POST /workspaces/{workspaceId}/whatsapp-broadcasts/{broadcastId}/replace-template
 	SiteWhatsAppBroadcastsReplaceTemplate(ctx context.Context, request *SiteReplaceWhatsAppTemplateInput, params SiteWhatsAppBroadcastsReplaceTemplateParams, options ...RequestOption) (*SiteWhatsAppBroadcastResource, error)
@@ -3299,7 +3299,7 @@ type Invoker interface {
 	//
 	// Delete a Workspace (Owner only). The Workspace is frozen at once and hidden: it answers 404 on its
 	// paths and leaves every Member's list; an Owner restores it within 30 days. The name an Owner types
-	// to confirm is the console's dialog alone (ADR 0330). Recorded as an Audit entry.
+	// to confirm is the frontend's dialog alone (ADR 0330). Recorded as an Audit entry.
 	//
 	// DELETE /workspaces/{workspaceId}
 	SiteWorkspacesDelete(ctx context.Context, params SiteWorkspacesDeleteParams, options ...RequestOption) (*SiteDeletedWorkspaceResource, error)
@@ -3488,7 +3488,7 @@ type Invoker interface {
 	//
 	// Turn the Control group on or off, change its share or reset it (Owner and Admin only, Permission
 	// `revenue:configure`). Turning it on, a new share and a reset start a new period with a new group;
-	// turning it off ends the period. The console advises a period of at least 30 days. 400 for a share
+	// turning it off ends the period. The frontend advises a period of at least 30 days. 400 for a share
 	// outside 1 to 20, or for a reset or a share in the change that turns the group off; 409 for a reset
 	// or a share of a group that is off and stays off. A change is recorded as an Audit entry; one that
 	// changes nothing records none.
@@ -19630,7 +19630,7 @@ func (c *Client) sendSiteBroadcastsCancel(ctx context.Context, params SiteBroadc
 // (`content_refused`, ADR 0290). The operation lifts the hold, records the member's decision in the
 // Audit log, and wakes the existing pending recipients. The broadcast is never held for that reason
 // again. A stale revision or a broadcast without an applicable hold returns 409. Continue is available
-// in the console.
+// in the frontend.
 //
 // POST /workspaces/{workspaceId}/broadcasts/{broadcastId}/continue
 func (c *Client) SiteBroadcastsContinue(ctx context.Context, request *RevisionInput, params SiteBroadcastsContinueParams, options ...RequestOption) (*SiteBroadcastSummary, error) {
@@ -77011,7 +77011,7 @@ func (c *Client) sendSiteUserCredentialsDelete(ctx context.Context, requestOptio
 // identity, the Second factor and the Recovery codes go, every session ends (the cookie is cleared
 // here) and one email tells the address. It takes no body: the proof is the session's own, a fresh
 // Passkey check, Sign-in provider login, or the proof of `passwordProofsCreate` or
-// `deletionLinkProofsCreate` (ADR 0176); the typed email is the console dialog's alone. 403 without a
+// `deletionLinkProofsCreate` (ADR 0176); the typed email is the frontend dialog's alone. 403 without a
 // fresh proof. 400 while the User is the only Owner of a Workspace that is not in its deletion window:
 // the Workspaces are listed and nothing is deleted. A Workspace in its deletion window does not block.
 //
@@ -81951,7 +81951,7 @@ func (c *Client) sendSiteWhatsAppBroadcastsGet(ctx context.Context, params SiteW
 // Pick another template for a sending broadcast held `template_unavailable` (ADR 0079): the content is
 // checked as Schedule checks it, the hold lifts and the remaining recipients are sent the new
 // template. A stale revision or a broadcast not held for its template is a 409. Available in the
-// console.
+// frontend.
 //
 // POST /workspaces/{workspaceId}/whatsapp-broadcasts/{broadcastId}/replace-template
 func (c *Client) SiteWhatsAppBroadcastsReplaceTemplate(ctx context.Context, request *SiteReplaceWhatsAppTemplateInput, params SiteWhatsAppBroadcastsReplaceTemplateParams, options ...RequestOption) (*SiteWhatsAppBroadcastResource, error) {
@@ -84315,7 +84315,7 @@ func (c *Client) sendSiteWorkspacesCreateConsentStatement(ctx context.Context, p
 //
 // Delete a Workspace (Owner only). The Workspace is frozen at once and hidden: it answers 404 on its
 // paths and leaves every Member's list; an Owner restores it within 30 days. The name an Owner types
-// to confirm is the console's dialog alone (ADR 0330). Recorded as an Audit entry.
+// to confirm is the frontend's dialog alone (ADR 0330). Recorded as an Audit entry.
 //
 // DELETE /workspaces/{workspaceId}
 func (c *Client) SiteWorkspacesDelete(ctx context.Context, params SiteWorkspacesDeleteParams, options ...RequestOption) (*SiteDeletedWorkspaceResource, error) {
@@ -88381,7 +88381,7 @@ func (c *Client) sendSiteWorkspacesUpdate(ctx context.Context, request *SiteUpda
 //
 // Turn the Control group on or off, change its share or reset it (Owner and Admin only, Permission
 // `revenue:configure`). Turning it on, a new share and a reset start a new period with a new group;
-// turning it off ends the period. The console advises a period of at least 30 days. 400 for a share
+// turning it off ends the period. The frontend advises a period of at least 30 days. 400 for a share
 // outside 1 to 20, or for a reset or a share in the change that turns the group off; 409 for a reset
 // or a share of a group that is off and stays off. A change is recorded as an Audit entry; one that
 // changes nothing records none.

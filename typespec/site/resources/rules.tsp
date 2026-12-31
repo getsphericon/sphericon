@@ -5,7 +5,7 @@ using TypeSpec.Rest.Resource;
 namespace Sphericon;
 
 /**
- * A request header of an http Action as the console reads it. Its value is a secret and is never
+ * A request header of an http Action as the frontend reads it. Its value is a secret and is never
  * read back: it reads blank, which a write takes as the stored value of the header of this name.
  */
 model SiteRuleHttpHeader {
@@ -16,7 +16,7 @@ model SiteRuleHttpHeader {
   value: string;
 }
 
-/** A request header of an http Action as the console writes it */
+/** A request header of an http Action as the frontend writes it */
 model SiteRuleHttpHeaderInput {
   /** Header name. Content-Type, Content-Length, Host and the webhook-* headers are set by sphericon. */
   name: string;
@@ -25,7 +25,7 @@ model SiteRuleHttpHeaderInput {
   value: string;
 }
 
-/** How a set_field of the console gets its value, as the contract's `SetFieldValue` is discriminated */
+/** How a set_field of the frontend gets its value, as the contract's `SetFieldValue` is discriminated */
 enum SetFieldValueKind {
   literal,
   clear,
@@ -33,7 +33,7 @@ enum SetFieldValueKind {
 }
 
 /**
- * One Action of a Rule as the console edits it (ADR 0206): one flat shape with the fields of every
+ * One Action of a Rule as the frontend edits it (ADR 0206): one flat shape with the fields of every
  * kind, each as its input holds it. A write reads the fields of its `type` and ignores the others,
  * so an Action switched to another kind may carry what it held as the kind it was. The URL, the
  * header values and the signing secret are secrets: never read back, they read blank, and a blank
@@ -106,7 +106,7 @@ model SiteRuleActionFields {
   hasSecret: boolean = false;
 }
 
-/** One Action of a Rule as the console reads it: every field given */
+/** One Action of a Rule as the frontend reads it: every field given */
 @withoutDefaultValues
 model SiteRuleAction {
   ...OmitProperties<SiteRuleActionFields, "headers">;
@@ -121,14 +121,14 @@ model SiteRuleActionEdit {
   ...SiteRuleActionFields;
 }
 
-/** One Action of a Rule as the console writes it: its kind, and the other fields, each left out taking its default */
+/** One Action of a Rule as the frontend writes it: its kind, and the other fields, each left out taking its default */
 model SiteRuleActionInput {
   ...PickProperties<SiteRuleActionFields, "type">;
   ...OptionalProperties<OmitProperties<SiteRuleActionFields, "type">>;
 }
 
 /**
- * The fields of a Rule the console edits (ADR 0203): its name, and the definition an edit writes to
+ * The fields of a Rule the frontend edits (ADR 0203): its name, and the definition an edit writes to
  * its draft, with a new Rule's defaults.
  */
 model SiteRuleFields {
@@ -146,7 +146,7 @@ model SiteRuleFields {
   actions: SiteRuleActionInput[] = #[];
 }
 
-/** One version of a Rule's definition as the console reads it (ADR 0065) */
+/** One version of a Rule's definition as the frontend reads it (ADR 0065) */
 model SiteRuleVersion {
   /** 1 for the first version, plus one per version after it */
   number: int32;
@@ -161,12 +161,12 @@ model SiteRuleVersion {
   actions: SiteRuleAction[];
 }
 
-/** Request body for creating a rule from the console: the fields it edits, each from its default. It is created inactive, with its definition as the draft. */
+/** Request body for creating a rule from the frontend: the fields it edits, each from its default. It is created inactive, with its definition as the draft. */
 model SiteCreateRuleInput {
   ...OptionalProperties<SiteRuleFields>;
 }
 
-/** Request body for updating a rule from the console: every field it edits, written whole (ADR 0203). The name is the Rule's own; the Trigger events, condition and Actions write the draft. The read's other members are taken and ignored (ADR 0206). */
+/** Request body for updating a rule from the frontend: every field it edits, written whole (ADR 0203). The name is the Rule's own; the Trigger events, condition and Actions write the draft. The read's other members are taken and ignored (ADR 0206). */
 @takesTheRead(SiteRuleResource)
 @withoutDefaultValues
 model SiteUpdateRuleInput {
@@ -176,7 +176,7 @@ model SiteUpdateRuleInput {
   actions: SiteRuleActionEdit[];
 }
 
-/** The fields of a Rule as the console reads them: its draft's definition, else its live version's */
+/** The fields of a Rule as the frontend reads them: its draft's definition, else its live version's */
 @withoutDefaultValues
 model SiteRuleFieldsAsIs {
   ...OmitProperties<SiteRuleFields, "triggerEvents" | "condition" | "actions">;

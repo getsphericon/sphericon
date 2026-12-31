@@ -58,7 +58,7 @@ func TestSiteSchedulingAnEmailBroadcastNeedsAPostalAddress(t *testing.T) {
 	assert.Equal(t, siteapi.BroadcastSendStateScheduled, scheduled.SendState)
 	stored, err := c.SiteWorkspacesGet(t.Context(), siteapi.SiteWorkspacesGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.PostlessID)})
 	require.NoError(t, err)
-	// The console reads every field of the layout, a blank one as '' (ADR 0206); /api leaves it out.
+	// The frontend reads every field of the layout, a blank one as '' (ADR 0206); /api leaves it out.
 	storedJSON := testhelper.JSONOf(t, &stored.PostalAddress)
 	assert.JSONEq(t, `{"country":"DE","line1":"Markt 1","line2":"","line3":"","sublocality":"","locality":"Berlin","region":"","postalCode":"10115"}`, storedJSON)
 	external, err := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.PostlessID, apitokens.ScopeContactsRead)).WorkspaceGet(t.Context())
@@ -168,7 +168,7 @@ func TestSitePostalAddressRefusalsNameTheField(t *testing.T) {
 func TestSitePostalAddressFollowsItsCountry(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	// The console reads every field of the layout back, a blank one as '' (ADR 0206).
+	// The frontend reads every field of the layout back, a blank one as '' (ADR 0206).
 	for _, tt := range []struct{ name, address, saved string }{
 		{
 			"matching GB postal code",

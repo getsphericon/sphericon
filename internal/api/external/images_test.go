@@ -46,7 +46,7 @@ func acmeLibrary(t *testing.T, env *testhelper.TestEnv) []externalapi.EntityID {
 	return lo.Map(page.Items, func(it externalapi.ImageResource, _ int) externalapi.EntityID { return it.ID })
 }
 
-// A picture uploaded over /api joins the library the console shows, first as the newest, names no
+// A picture uploaded over /api joins the library the frontend shows, first as the newest, names no
 // uploader, and is served as it is at its address with no session.
 func TestExternalAnUploadedPictureJoinsTheLibraryAndIsServed(t *testing.T) {
 	env := testhelper.Setup(t)

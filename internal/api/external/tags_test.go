@@ -41,42 +41,42 @@ func TestExternalTagsListAndPerContact(t *testing.T) {
 
 // /api and /ui answer the same Tags in the same order for the same page (ADR 0342): both read the
 // module's one list.
-func TestExternalTagsListIsInTheOrderOfTheConsole(t *testing.T) {
+func TestExternalTagsListIsInTheOrderOfTheFrontend(t *testing.T) {
 	env := testhelper.Setup(t)
 	api := env.ExternalScoped(t, apitokens.ScopeContactsRead)
-	console := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	frontend := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	for _, page := range []int32{1, 2, 3} {
 		fromAPI, err := api.TagsList(t.Context(), externalapi.TagsListParams{Page: externalapi.NewOptInt32(page), PageSize: externalapi.NewOptInt32(2)})
 		require.NoError(t, err)
-		fromConsole, err := console.SiteTagsList(t.Context(), siteapi.SiteTagsListParams{
+		fromFrontend, err := frontend.SiteTagsList(t.Context(), siteapi.SiteTagsListParams{
 			WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
 			Page:        siteapi.NewOptInt32(page), PageSize: siteapi.NewOptInt32(2),
 		})
 		require.NoError(t, err)
 
-		assert.Equal(t, tagNames(fromAPI.Items), lo.Map(fromConsole.Items, func(t siteapi.SiteTagResource, _ int) string { return t.Name }), "page %d", page)
-		assert.Equal(t, int(fromConsole.TotalItems), int(fromAPI.TotalItems))
-		assert.Equal(t, int(fromConsole.TotalPages), int(fromAPI.TotalPages))
+		assert.Equal(t, tagNames(fromAPI.Items), lo.Map(fromFrontend.Items, func(t siteapi.SiteTagResource, _ int) string { return t.Name }), "page %d", page)
+		assert.Equal(t, int(fromFrontend.TotalItems), int(fromAPI.TotalItems))
+		assert.Equal(t, int(fromFrontend.TotalPages), int(fromAPI.TotalPages))
 	}
 }
 
-// The Tags of a Contact are in the order of the console too (ADR 0342): both read the module's one list.
-func TestExternalContactTagsListIsInTheOrderOfTheConsole(t *testing.T) {
+// The Tags of a Contact are in the order of the frontend too (ADR 0342): both read the module's one list.
+func TestExternalContactTagsListIsInTheOrderOfTheFrontend(t *testing.T) {
 	env := testhelper.Setup(t)
 	api := env.ExternalScoped(t, apitokens.ScopeContactsRead)
-	console := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	frontend := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	fromAPI, err := api.TagsListForContact(t.Context(), externalapi.TagsListForContactParams{ContactID: entityIDString(fixtures.ContactAliceID), PageSize: externalapi.NewOptInt32(1)})
 	require.NoError(t, err)
-	fromConsole, err := console.SiteTagsListForContact(t.Context(), siteapi.SiteTagsListForContactParams{
+	fromFrontend, err := frontend.SiteTagsListForContact(t.Context(), siteapi.SiteTagsListForContactParams{
 		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), ContactID: testhelper.EID[siteapi.EntityID](fixtures.ContactAliceID), PageSize: siteapi.NewOptInt32(1),
 	})
 	require.NoError(t, err)
 
-	assert.Equal(t, tagNames(fromAPI.Items), lo.Map(fromConsole.Items, func(t siteapi.SiteTagResource, _ int) string { return t.Name }))
-	assert.Equal(t, int(fromConsole.TotalItems), int(fromAPI.TotalItems))
-	assert.Equal(t, int(fromConsole.TotalPages), int(fromAPI.TotalPages))
+	assert.Equal(t, tagNames(fromAPI.Items), lo.Map(fromFrontend.Items, func(t siteapi.SiteTagResource, _ int) string { return t.Name }))
+	assert.Equal(t, int(fromFrontend.TotalItems), int(fromAPI.TotalItems))
+	assert.Equal(t, int(fromFrontend.TotalPages), int(fromAPI.TotalPages))
 }
 
 func TestExternalTagsApplyAndRemove(t *testing.T) {

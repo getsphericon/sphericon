@@ -13,7 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// The console's API, /api and so MCP answer the same warnings for one draft (ADR 0272).
+// The frontend's API, /api and so MCP answer the same warnings for one draft (ADR 0272).
 func TestTheReviewServesTheSameWarningsOnBothSurfaces(t *testing.T) {
 	env := testhelper.Setup(t)
 	id := int64(fixtures.BroadcastDraftID)

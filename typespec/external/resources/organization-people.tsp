@@ -15,7 +15,7 @@ enum OrganizationPersonRole {
   owner,
 }
 
-/** A role in the Organization itself, which only the console gives and takes */
+/** A role in the Organization itself, which only the app gives and takes */
 enum OrganizationPersonOrganizationRole {
   owner,
   billingMember: "billing_member",
@@ -79,7 +79,7 @@ model OrganizationPersonInvitation {
 
 /** One person of the Organization: everything they have in it, and nothing of another. A row with no
  * `userId`, `organizationRole`, `memberships` or `invitations` is an address invited as a Billing
- * member, a role the console alone gives */
+ * member, a role the app alone gives */
 @example(#{
   email: "ann@example.com",
   name: "Ann",

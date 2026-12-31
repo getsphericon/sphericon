@@ -57,7 +57,7 @@ func TestAnInvitationIsStoredLowerCased(t *testing.T) {
 	assert.Equal(t, []string{"newuser@example.com"}, emails, "the same address in another case renews the one invitation")
 }
 
-// An Owner invites an address as typed in the console, spaces around it included: the server trims
+// An Owner invites an address as typed in the frontend, spaces around it included: the server trims
 // it and stores it lower-cased (ADR 0206), and a padded address that is no address is refused on
 // its field.
 func TestAnInvitationTakesTheAddressAsTyped(t *testing.T) {

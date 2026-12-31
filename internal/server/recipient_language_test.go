@@ -48,7 +48,7 @@ func TestARecipientPagesRefusalIsInTheBrowsersLanguage(t *testing.T) {
 	}
 }
 
-func TestAConsoleRefusalKeepsTheInstancesLanguage(t *testing.T) {
+func TestAFrontendRefusalKeepsTheInstancesLanguage(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	response := recipientGet(t, env, "/ui/me", "ru-RU")

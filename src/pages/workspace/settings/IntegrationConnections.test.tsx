@@ -144,7 +144,7 @@ test("a paused store in the list names its trouble in the status's details", asy
 })
 
 test.each([
-  ['unsupportedProvider', /this provider cannot be set up from the console/i],
+  ['unsupportedProvider', /this provider cannot be set up in Sphericon/i],
   ['executorUnavailable', 'The adapter of this service is temporarily unavailable'],
   ['oauthNotConfigured', 'Ask your instance operator to configure OAuth for this provider.'],
 ] as const)('shows the guide and saved account through %s', async (setup, message) => {

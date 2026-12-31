@@ -919,7 +919,7 @@ export function whatsAppBroadcast(fields: Record<string, unknown> = {}) {
   return broadcastRead(WHATSAPP_BROADCAST_FIGURES, { channel: 'whatsapp', content }, fields)
 }
 
-// The License of a console with the free core: no License feature in effect.
+// The License of a Staff console with the free core: no License feature in effect.
 export function staffLicense(over: Partial<StaffLicense> = {}): StaffLicense {
   return { features: [], ...over }
 }

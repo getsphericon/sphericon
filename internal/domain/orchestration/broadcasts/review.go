@@ -51,7 +51,7 @@ type ReviewInput struct {
 	Planned Schedule
 }
 
-// LocalReviewInput is ReviewInput as the console writes it (ADR 0206).
+// LocalReviewInput is ReviewInput as the frontend writes it (ADR 0206).
 type LocalReviewInput struct {
 	Planned LocalSchedule
 	// WorkspaceZone is the Workspace time zone Planned is read in (ADR 0057), nil while none is set.
@@ -100,7 +100,7 @@ func (m *Module) Review(ctx context.Context, s *ent.Scoped, id int64, in ReviewI
 	return Review{Revision: b.Revision, Authors: authors, SegmentAuthor: segmentAuthor, SegmentVersion: audience.segmentVersion, Hosts: hosts, Recipients: audience.recipients, TestRecipients: audience.testRecipients, SampleSize: size, Refusals: refusals, Warnings: warnings}, nil
 }
 
-// ReviewLocal is Review for a planned start as the console names it, read on the Workspace's clock.
+// ReviewLocal is Review for a planned start as the frontend names it, read on the Workspace's clock.
 func (m *Module) ReviewLocal(ctx context.Context, s *ent.Scoped, id int64, in LocalReviewInput) (Review, error) {
 	var planned Schedule
 	if !in.Planned.None() {

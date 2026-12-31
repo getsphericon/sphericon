@@ -4,9 +4,9 @@
 // - a path of the registry does not start with `/` or carries a `?query` or a `#fragment`;
 // - a shipped source holds a getsphericon.com address that is not the site followed by a
 //   registered path, or one with a fragment;
-// - the console's code or its translations hold a literal address of another host than the site
+// - the frontend's code or its translations hold a literal address of another host than the site
 //   or a reserved example one (RFC 2606, RFC 6761): a vendor's page is reached through a Docs link.
-//   The contract's production server is an address the console's samples call, not a page, and the
+//   The contract's production server is an address the frontend's samples call, not a page, and the
 //   project's own community is linked as it is.
 // With --remote it also asks the live site for every registered path, the release's gate: a release
 // never carries a link to a page not yet written.
@@ -96,7 +96,7 @@ for (const { where, url } of matches(
 
 // A reserved name for examples and placeholders: example.com, a subdomain of it, *.example, *.test.
 const reserved = /(^|\.)example\.(com|org|net)$|\.(example|test|invalid|localhost)$/
-const consoleSources = [
+const frontendSources = [
   'src',
   'locales',
   ':(exclude,attr:linguist-generated=true)',
@@ -110,7 +110,7 @@ const community = 'https://github.com/getsphericon/sphericon/discussions'
 const apiHosts = new Set(external.servers.map((server) => new URL(server.url).hostname))
 for (const { where, url } of matches(
   String.raw`https?://[a-z0-9-]+(\.[a-z0-9-]+)+(/[^][[:space:]"'\`()<>{}]*)?`,
-  consoleSources,
+  frontendSources,
 )) {
   const host = new URL(url).hostname
   if (

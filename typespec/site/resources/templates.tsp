@@ -4,7 +4,7 @@ using TypeSpec.Rest;
 namespace Sphericon;
 
 /**
- * Request body for creating a template from the console: the fields its form holds, a blank text
+ * Request body for creating a template from the frontend: the fields its form holds, a blank text
  * `''` and no document `null` (ADR 0206). A template is written in the editor (`doc`, ADR 0040); the
  * server renders its body.
  */
@@ -29,8 +29,8 @@ model SiteCreateTemplateInput {
 }
 
 /**
- * Request body for updating a template from the console: a field left out keeps its value, and a
- * console write names no `revision` (ADR 0205). It takes what a create takes, and the read's other
+ * Request body for updating a template from the frontend: a field left out keeps its value, and a
+ * frontend write names no `revision` (ADR 0205). It takes what a create takes, and the read's other
  * members are taken and ignored (ADR 0206).
  */
 @takesTheRead(SiteEmailTemplateResource)

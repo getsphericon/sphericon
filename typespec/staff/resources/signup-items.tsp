@@ -2,7 +2,7 @@ using TypeSpec.Http;
 
 namespace Sphericon;
 
-/** One version of a Sign-up item's line, as the console shows it */
+/** One version of a Sign-up item's line, as the Staff console shows it */
 model StaffSignupItemVersion {
   /** The number of the version within the item: 1, 2, 3 */
   number: int32;

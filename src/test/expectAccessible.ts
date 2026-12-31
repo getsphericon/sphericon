@@ -1,7 +1,7 @@
 import axe from 'axe-core'
 import { expect } from 'vitest'
 
-// WCAG 2.0, 2.1 and 2.2 at levels A and AA: the standard the console is held to.
+// WCAG 2.0, 2.1 and 2.2 at levels A and AA: the standard the frontend is held to.
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
 
 // The rules the check leaves out, each with its reason. A test has no way to opt out of a rule:

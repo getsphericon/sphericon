@@ -29,7 +29,7 @@ import (
 )
 
 // deleteUserInput is what a test proves a User with before deleting: the password, or the token of
-// the mailed link, and the Second factor code. Email is the console dialog's typed address, which
+// the mailed link, and the Second factor code. Email is the frontend dialog's typed address, which
 // the server no longer reads.
 type deleteUserInput struct {
 	Email           string

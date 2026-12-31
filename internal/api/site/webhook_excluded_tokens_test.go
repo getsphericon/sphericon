@@ -13,7 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// The console writes the list of the API tokens an endpoint leaves out with the endpoint, and reads it
+// The frontend writes the list of the API tokens an endpoint leaves out with the endpoint, and reads it
 // back wherever the endpoint is, a revoked token included.
 func TestSiteWebhooksReadAndWriteTheTokensTheyLeaveOut(t *testing.T) {
 	env := testhelper.Setup(t)

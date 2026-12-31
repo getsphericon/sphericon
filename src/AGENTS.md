@@ -3,7 +3,7 @@
 - Use Orval's generated Fetch calls, query options, keys, mutation hooks, Zod schemas and MSW
   handlers in `src/generated/{site,staff}-orval/`. The
   [Topics reference](../docs/agents/topics-reference.md) maps each behavior to its tests.
-- The architecture of the console (routes and search params, layers, forms, data loading and the
+- The architecture of the frontend (routes and search params, layers, forms, data loading and the
   query cache, lists, the per-Channel Broadcast pages) is
   [docs/architecture/frontend.md](../docs/architecture/frontend.md): read it before you add a
   route, a page, a form or a query.
@@ -29,7 +29,7 @@
   its own instance (`src/i18n.ts`), reached through `useTranslation`; the global `i18next` is never
   initialised and holds no string (`easement.yml` refuses it).
   **The app is in English, Russian and Spanish, and a new string lands in all three** (ADR 0381):
-  the console (`locales/`), the server's catalog (`internal/kernel/i18n/locales/`) and the On-site
+  the frontend (`locales/`), the server's catalog (`internal/kernel/i18n/locales/`) and the On-site
   forms' phrases (`packages/analytics/src/formPhrases.ts`). The words and the tone are those of
   [`docs/standards/translation.md`](../docs/standards/translation.md). `check:i18n` fails on a
   catalog that lacks a key, has one English does not or loses an interpolation. The Instance has one

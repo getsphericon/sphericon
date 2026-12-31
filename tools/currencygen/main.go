@@ -1,4 +1,4 @@
-// Command currencygen exports the currencies the server accepts for the console, whose browser knows a list of its own.
+// Command currencygen exports the currencies the server accepts for the frontend, whose browser knows a list of its own.
 package main
 
 import (

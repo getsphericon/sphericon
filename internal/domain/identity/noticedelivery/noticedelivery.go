@@ -131,7 +131,7 @@ type ConnectionNow struct {
 	SendsNothing bool
 	// Held says something holds every send through the Connection, answered for the end of a change.
 	Held bool
-	// Page is the console page the Connection is looked after on.
+	// Page is the frontend page the Connection is looked after on.
 	Page applink.Link
 }
 
@@ -350,7 +350,7 @@ func sendingIssuerOf(ev events.DomainEvent) issuer {
 	return nil
 }
 
-// servingStates word a Tracking host's serving state as the console names it.
+// servingStates word a Tracking host's serving state as the frontend names it.
 var servingStates = map[trackinghost.ServingState]i18n.ID{
 	trackinghost.Pending:     i18n.ReasonsTrackingStatePending,
 	trackinghost.DNSVerified: i18n.ReasonsTrackingStateDnsVerified,

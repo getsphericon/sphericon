@@ -205,11 +205,11 @@ func TestThePendingDeletionHoldReadsInItsReadersLanguage(t *testing.T) {
 	s := env.DB.Scoped(fixtures.FrozenDoomedID)
 	m := testhelper.Module[*holds.Holds](env)
 
-	console, err := m.Standing(t.Context(), s)
+	frontend, err := m.Standing(t.Context(), s)
 	require.NoError(t, err)
 	program, err := m.Standing(i18n.WithEnglish(t.Context()), s)
 	require.NoError(t, err)
 
-	assert.Equal(t, "это рабочее пространство удалено и ожидает стирания", console.Deletion.Message)
+	assert.Equal(t, "это рабочее пространство удалено и ожидает стирания", frontend.Deletion.Message)
 	assert.Equal(t, "this workspace is deleted and pending erasure", program.Deletion.Message)
 }

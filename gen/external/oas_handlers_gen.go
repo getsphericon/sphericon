@@ -454,7 +454,7 @@ func (s *Server) handleAdSpendBatchUpsertRequest(args [0]string, argsEscaped boo
 // handleAdSpendDeleteRequest handles AdSpend_delete operation.
 //
 // Delete one row of ad spend. A row of an entry made by hand is refused with 409: a member changes the
-// entry in the console.
+// entry in the app.
 //
 // DELETE /ad-spend/{adSpendId}
 func (s *Server) handleAdSpendDeleteRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -4315,11 +4315,11 @@ func (s *Server) handleAutomationsListRequest(args [0]string, argsEscaped bool, 
 // for the step's channel): only publishing is refused. So is a WhatsApp step whose template Meta does
 // not offer as written. 409 for an archived automation too, and 409 postal_address_required when the
 // version has an email send step and the Workspace has no postal address (`postalAddress` of
-// `GET /workspace`, set only in the console, ADR 0156), and 409 consent_statement_required when the
+// `GET /workspace`, set only in the app, ADR 0156), and 409 consent_statement_required when the
 // version has an email send step and `consentStatementRequired` of `GET /workspace` is true (stated
-// only in the console, ADR 0268). 409 unverified_from when a send step sends from a From on no
-// verified sending domain (ADR 0233): the From being the integration's, which the detail names; a step
-// through a test inbox is never refused. Needs the automations:publish scope.
+// only in the app, ADR 0268). 409 unverified_from when a send step sends from a From on no verified
+// sending domain (ADR 0233): the From being the integration's, which the detail names; a step through
+// a test inbox is never refused. Needs the automations:publish scope.
 //
 // POST /automations/{automationId}/publish
 func (s *Server) handleAutomationsPublishRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -16012,10 +16012,10 @@ func (s *Server) handleEmailBroadcastsReviewRequest(args [1]string, argsEscaped 
 // (disabled or archived, or no default): a draft may name such an integration, only scheduling it is
 // refused, and so is an archived broadcast, and one past draft and scheduled. An email broadcast is a
 // 409 postal_address_required while the Workspace has no postal address (`postalAddress` of
-// `GET /workspace`, set only in the console, ADR 0156) and a 409 consent_statement_required while
-// `consentStatementRequired` of `GET /workspace` is true (stated only in the console, ADR 0268). An
-// email broadcast whose From (its own, else the integration's) is on no verified sending domain is a
-// 400 naming `fromEmail` (ADR 0233). The schedule is a moment (`{kind: "moment", at}`) or a local time
+// `GET /workspace`, set only in the app, ADR 0156) and a 409 consent_statement_required while
+// `consentStatementRequired` of `GET /workspace` is true (stated only in the app, ADR 0268). An email
+// broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400
+// naming `fromEmail` (ADR 0233). The schedule is a moment (`{kind: "moment", at}`) or a local time
 // reached in each recipient's time zone (`{kind: "localTime", date, time}`, ADR 0157): the send starts
 // when the time comes in UTC+14 and ends when it comes in UTC−12, each recipient is sent at the time
 // in its own zone (its Contact's, else the Workspace's, else UTC), and a local time that has already
@@ -21646,8 +21646,8 @@ func (s *Server) handleImagesListRequest(args [0]string, argsEscaped bool, w htt
 // Create the first API token of a Workspace from the Instance's bootstrap token, without any other
 // credential. The bootstrap token works once: after the call that mints, every call that presents it
 // is refused with 409 `bootstrap_token_spent`, also once the minted token is revoked, and further
-// tokens are created by an Owner or Admin in the console. A refused input does not spend it. It takes
-// no `Idempotency-Key`: keys are kept per API token, and this call is made with none.
+// tokens are created by an Owner or Admin in the app. A refused input does not spend it. It takes no
+// `Idempotency-Key`: keys are kept per API token, and this call is made with none.
 //
 // POST /initial-tokens
 func (s *Server) handleInitialTokensCreateRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -25303,7 +25303,7 @@ func (s *Server) handleOrganizationPeopleListRequest(args [1]string, argsEscaped
 
 // handleOrganizationWorkspacesCreateRequest handles OrganizationWorkspaces_create operation.
 //
-// Create a Workspace in the Organization, by the rules of the console. It needs an Owner, who is an
+// Create a Workspace in the Organization, by the rules of the app. It needs an Owner, who is an
 // Organization Owner. It may answer with one API token of the new Workspace. A token's secret is
 // answered once: when the answer of a request with an `Idempotency-Key` was lost on the server, a
 // repeat answers the Workspace that request made, with a null `apiToken`.
@@ -26844,7 +26844,7 @@ func (s *Server) handlePrivacyErasuresCreateRequest(args [0]string, argsEscaped 
 //
 // Discover the effective Provider implementations on this Instance, every one in one response: a
 // bounded set, with no cursor and no total. Connections that require browser authorization are set up
-// in the console.
+// in the app.
 //
 // GET /providers
 func (s *Server) handleProvidersListRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -31081,10 +31081,10 @@ func (s *Server) handleSMSBroadcastsReviewRequest(args [1]string, argsEscaped bo
 // (disabled or archived, or no default): a draft may name such an integration, only scheduling it is
 // refused, and so is an archived broadcast, and one past draft and scheduled. An email broadcast is a
 // 409 postal_address_required while the Workspace has no postal address (`postalAddress` of
-// `GET /workspace`, set only in the console, ADR 0156) and a 409 consent_statement_required while
-// `consentStatementRequired` of `GET /workspace` is true (stated only in the console, ADR 0268). An
-// email broadcast whose From (its own, else the integration's) is on no verified sending domain is a
-// 400 naming `fromEmail` (ADR 0233). The schedule is a moment (`{kind: "moment", at}`) or a local time
+// `GET /workspace`, set only in the app, ADR 0156) and a 409 consent_statement_required while
+// `consentStatementRequired` of `GET /workspace` is true (stated only in the app, ADR 0268). An email
+// broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400
+// naming `fromEmail` (ADR 0233). The schedule is a moment (`{kind: "moment", at}`) or a local time
 // reached in each recipient's time zone (`{kind: "localTime", date, time}`, ADR 0157): the send starts
 // when the time comes in UTC+14 and ends when it comes in UTC−12, each recipient is sent at the time
 // in its own zone (its Contact's, else the Workspace's, else UTC), and a local time that has already
@@ -41386,10 +41386,10 @@ func (s *Server) handleTelegramBroadcastsReviewRequest(args [1]string, argsEscap
 // (disabled or archived, or no default): a draft may name such an integration, only scheduling it is
 // refused, and so is an archived broadcast, and one past draft and scheduled. An email broadcast is a
 // 409 postal_address_required while the Workspace has no postal address (`postalAddress` of
-// `GET /workspace`, set only in the console, ADR 0156) and a 409 consent_statement_required while
-// `consentStatementRequired` of `GET /workspace` is true (stated only in the console, ADR 0268). An
-// email broadcast whose From (its own, else the integration's) is on no verified sending domain is a
-// 400 naming `fromEmail` (ADR 0233). The schedule is a moment (`{kind: "moment", at}`) or a local time
+// `GET /workspace`, set only in the app, ADR 0156) and a 409 consent_statement_required while
+// `consentStatementRequired` of `GET /workspace` is true (stated only in the app, ADR 0268). An email
+// broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400
+// naming `fromEmail` (ADR 0233). The schedule is a moment (`{kind: "moment", at}`) or a local time
 // reached in each recipient's time zone (`{kind: "localTime", date, time}`, ADR 0157): the send starts
 // when the time comes in UTC+14 and ends when it comes in UTC−12, each recipient is sent at the time
 // in its own zone (its Contact's, else the Workspace's, else UTC), and a local time that has already
@@ -54043,10 +54043,10 @@ func (s *Server) handleWhatsappBroadcastsReviewRequest(args [1]string, argsEscap
 // (disabled or archived, or no default): a draft may name such an integration, only scheduling it is
 // refused, and so is an archived broadcast, and one past draft and scheduled. An email broadcast is a
 // 409 postal_address_required while the Workspace has no postal address (`postalAddress` of
-// `GET /workspace`, set only in the console, ADR 0156) and a 409 consent_statement_required while
-// `consentStatementRequired` of `GET /workspace` is true (stated only in the console, ADR 0268). An
-// email broadcast whose From (its own, else the integration's) is on no verified sending domain is a
-// 400 naming `fromEmail` (ADR 0233). The schedule is a moment (`{kind: "moment", at}`) or a local time
+// `GET /workspace`, set only in the app, ADR 0156) and a 409 consent_statement_required while
+// `consentStatementRequired` of `GET /workspace` is true (stated only in the app, ADR 0268). An email
+// broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400
+// naming `fromEmail` (ADR 0233). The schedule is a moment (`{kind: "moment", at}`) or a local time
 // reached in each recipient's time zone (`{kind: "localTime", date, time}`, ADR 0157): the send starts
 // when the time comes in UTC+14 and ends when it comes in UTC−12, each recipient is sent at the time
 // in its own zone (its Contact's, else the Workspace's, else UTC), and a local time that has already
@@ -55385,7 +55385,7 @@ func (s *Server) handleWhatsappStartLinksIssueRequest(args [1]string, argsEscape
 // (the rest's minus the Control group's) and its 95% confidence interval. Use it, not credited
 // figures, to tell what the marketing adds: a credited Order or Result may have come anyway. Empty
 // while the Control group was never on; only a person turns it on, resets it or changes its share, in
-// the console.
+// the app.
 //
 // GET /workspace/control-group-report
 func (s *Server) handleWorkspaceControlGroupReportRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -55578,9 +55578,9 @@ func (s *Server) handleWorkspaceControlGroupReportRequest(args [0]string, argsEs
 // Verified address, Engagement tracking default, Link identity token settings, time zone and Send cap.
 // Read the postal address before arming marketing email: an empty one refuses it, and only a person
 // can set it. Read `consentStatementRequired` too: while true, marketing email is refused until a
-// person states the Consent statement in the console. Read the Send cap to explain a slow send or to
-// plan one: a send larger than what remains of it in the last 24 hours goes out over more than a day.
-// Read `requireVerifiedAddress` to know whether a contact needs `emailVerified` before marketing email
+// person states the Consent statement in the app. Read the Send cap to explain a slow send or to plan
+// one: a send larger than what remains of it in the last 24 hours goes out over more than a day. Read
+// `requireVerifiedAddress` to know whether a contact needs `emailVerified` before marketing email
 // reaches it. Read the Engagement tracking default to know whether a Destination with no consent
 // recorded is tracked. Read-only: no operation changes the Send cap, the postal address,
 // `requireVerifiedAddress` or the Engagement tracking default.
@@ -57237,7 +57237,7 @@ func (s *Server) handleWorkspaceResultsUpdateRequest(args [1]string, argsEscaped
 // Read the Workspace's sending rules (ADR 0134, ADR 0137), to explain a marketing message that waits
 // or is skipped: a Frequency cap limits the marketing messages one Destination receives per period,
 // and a Sending window the hours a marketing text goes out in the recipient's local time. Read-only:
-// only a person changes them, in the console's Workspace settings.
+// only a person changes them, in the app's Workspace settings.
 //
 // GET /workspace/sending-rules
 func (s *Server) handleWorkspaceSendingRulesRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {

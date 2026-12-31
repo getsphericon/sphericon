@@ -109,7 +109,7 @@ func TestASplitCountsAResultsEventsAsItsGoalRateDoes(t *testing.T) {
 // A Result with the goal's matcher gives the goal's figures, at the goal's level: a Result is not
 // one of the comparisons the level is divided over, so no list of them changes the goal's verdict.
 // The lists follow the Results list: its order, a removed Result, an empty list. Each path has over
-// 100 counted Enrollments and 10 conversions, so the goal has a verdict to keep. The console, /api
+// 100 counted Enrollments and 10 conversions, so the goal has a verdict to keep. The frontend, /api
 // and MCP give the same figures.
 func TestAResultLeavesTheGoalsComparisonAsItIsAndFollowsTheList(t *testing.T) {
 	w := newAcmeSplitOf(t, twoHoldouts())
@@ -155,14 +155,14 @@ func TestAResultLeavesTheGoalsComparisonAsItIsAndFollowsTheList(t *testing.T) {
 	require.NoError(t, err)
 	require.NotEmpty(t, api.Splits)
 	require.NotEmpty(t, overMCP.Splits)
-	console, err := json.Marshal(listed.WorkspaceResults)
+	frontend, err := json.Marshal(listed.WorkspaceResults)
 	require.NoError(t, err)
 	external, err := json.Marshal(api.Splits[0].WorkspaceResults)
 	require.NoError(t, err)
 	agent, err := json.Marshal(overMCP.Splits[0].WorkspaceResults)
 	require.NoError(t, err)
-	assert.JSONEq(t, string(console), string(external), "/api gives the console's figures")
-	assert.JSONEq(t, string(console), string(agent), "MCP gives the console's figures")
+	assert.JSONEq(t, string(frontend), string(external), "/api gives the frontend's figures")
+	assert.JSONEq(t, string(frontend), string(agent), "MCP gives the frontend's figures")
 
 	require.NoError(t, w.owner.SiteWorkspaceResultsReorder(t.Context(), &siteapi.SiteWorkspaceResultOrderInput{Ids: []siteapi.EntityID{paid, other}},
 		siteapi.SiteWorkspaceResultsReorderParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)}))

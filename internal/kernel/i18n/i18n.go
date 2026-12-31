@@ -35,7 +35,7 @@ const (
 )
 
 // catalogs are the languages shipped with the binary, the ones a browser's preference picks among.
-// Kept in lockstep with the console's (src/i18n.ts) and the On-site forms'
+// Kept in lockstep with the frontend's (src/i18n.ts) and the On-site forms'
 // (packages/analytics/src/formPhrases.ts).
 var catalogs = []Language{English, Russian, Spanish}
 
@@ -68,7 +68,7 @@ func newLocalizers() map[Language]*goi18n.Localizer {
 // Normalize coerces an arbitrary locale string to one the Instance can be in, falling back
 // to "en" for anything unknown. Used by config and the SPA locale injection so
 // there is a single definition of "which locales are valid". The Instance can be in any language
-// a catalog is written in; the console (src/i18n.ts) and the Vite dev plugin list the same.
+// a catalog is written in; the frontend (src/i18n.ts) and the Vite dev plugin list the same.
 func Normalize(locale string) string {
 	if slices.Contains(catalogs, Language(locale)) {
 		return locale

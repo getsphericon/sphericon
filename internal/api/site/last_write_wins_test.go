@@ -15,7 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// A console write names no revision (ADR 0205): a body that is the resource as a form read it
+// A frontend write names no revision (ADR 0205): a body that is the resource as a form read it
 // carries the revision read (ADR 0206), and the server compares none of it, so the write goes over
 // whatever revision the resource is at and the last write wins. Each test below moves the stored
 // revision past the one read with a first write, then writes with the revision read: the second

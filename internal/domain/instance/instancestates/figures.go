@@ -130,7 +130,7 @@ type EmailFigures struct {
 }
 
 // EmailFigures reads the exact email counts of the Telemetry report's window, ending now: the
-// counts the report is built from, so the console and the report never disagree.
+// counts the report is built from, so the Staff console and the report never disagree.
 func (m *Telemetry) EmailFigures(ctx context.Context) (EmailFigures, error) {
 	return m.emailFigures(ctx, m.now())
 }

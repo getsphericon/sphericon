@@ -16,7 +16,7 @@ import (
 )
 
 // ContactsList lists the Workspace's Contacts, or the ones a Segment matches now, ascending by id: the
-// order of the console (ADR 0342). Who is in a Segment tells what its Condition asks, so it takes the
+// order of the frontend (ADR 0342). Who is in a Segment tells what its Condition asks, so it takes the
 // scope that reads Segments too.
 func (h *Handlers) ContactsList(ctx context.Context, params externalapi.ContactsListParams) (*externalapi.ContactPage, error) {
 	if params.SegmentID.IsSet() {

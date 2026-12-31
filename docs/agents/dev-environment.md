@@ -223,7 +223,7 @@ holds no users until it runs (`dev` migrates only), and sign-in answers 401.
 
 A screen the user names is looked at in the browser before its code is searched. An agent signs in
 with `agent-browser` on this checkout's origin (`SPHERICON_APP_URL`, from inside the checkout). The
-console is a single-page app: `open` returns before it renders, so a `wait` follows every `open`, or
+frontend is a single-page app: `open` returns before it renders, so a `wait` follows every `open`, or
 the snapshot is blank and the fields are not found. The session stays signed in across later calls.
 On `/sign-in` the page starts a Passkey autofill ceremony, and in agent-browser's Chrome a mouse click
 on the page does nothing there (not on "Sign in", nor on any other control): the form is submitted

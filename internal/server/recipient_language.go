@@ -10,7 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
 )
 
-// recipientSitePaths are the parts of the console's API that a page a recipient opens calls: the
+// recipientSitePaths are the parts of the frontend's API that a page a recipient opens calls: the
 // Preference page's and the confirmation page's operations.
 var recipientSitePaths = []string{paths.Site + "/preferences/", paths.Site + "/confirmations/"}
 
@@ -21,7 +21,7 @@ func calledByRecipient(path string) bool {
 
 // requestLanguage answers a request in the language of its reader (ADR 0381), refusals of the
 // middleware and of the handlers alike: a recipient's page in the browser's, which it sends as
-// Accept-Language, the console in the Instance's, and everything else, whose readers are programs
+// Accept-Language, the frontend in the Instance's, and everything else, whose readers are programs
 // and agents (the external API, MCP, the tracker, the hooks), in English.
 func requestLanguage(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

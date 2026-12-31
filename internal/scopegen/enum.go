@@ -153,7 +153,7 @@ var SystemEventActions = Table{
 }
 
 // ReservedActionPrefixes is the namespaces of an Event's action that belong to the system, from the
-// contract's ReservedActionPrefix enum, which the console reads too. Untyped, like the actions they
+// contract's ReservedActionPrefix enum, which the frontend reads too. Untyped, like the actions they
 // prefix.
 var ReservedActionPrefixes = Table{
 	Spec:    coreSpec,

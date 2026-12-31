@@ -49,7 +49,7 @@ model ImageResource {
 model ImagePage is NumberedPage<ImageResource>;
 
 /**
- * The Workspace's image library (ADR 0078), the one the console shows. Reading needs the
+ * The Workspace's image library (ADR 0078), the one the app shows. Reading needs the
  * `templates:read` scope and an upload `templates:write`: a picture is part of an email's content.
  */
 @tag("Images")

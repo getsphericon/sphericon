@@ -76,7 +76,7 @@ export function isMigrationsPendingError(error: unknown) {
   return hasSiteCode(error, 503, SiteErrorCode.migrations_pending)
 }
 
-// Both consoles use HTTP 429 for a rate limit (ADR 0025).
+// The frontend and the Staff console use HTTP 429 for a rate limit (ADR 0025).
 export function isRateLimitedError(error: unknown) {
   return hasErrorStatus(error, [429])
 }

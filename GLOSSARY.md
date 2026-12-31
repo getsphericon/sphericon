@@ -61,7 +61,7 @@ _Avoid_: slug
 The number on the row of a resource a person edits (a Template, a Contact, a Segment, the Workspace's
 settings, …) that every write of the row moves by one, except a write that changes nothing. State
 that background work writes is kept beside the row, not in it. An edit names the revision it was made on, and is refused when the row
-has moved past it: someone wrote it since it was read. A console write may name none, and then the
+has moved past it: someone wrote it since it was read. A frontend write may name none, and then the
 last write wins (ADR 0205); `/api`, MCP and an operation a review approved always name one. A revision
 only guards edits: it never marks content a reader pinned, which is a version (of a Versioned
 definition, or a **Segment version**).
@@ -402,7 +402,7 @@ bulk retention policy, a separate concern)
 The job by which an Owner or Admin erases by hand every Contact of a Segment, or the ones selected in the
 Contacts list, each by an **Erasure** of its own (ADR 0283). The person confirms it by typing how many Contacts it
 takes; those are fixed then, and one who left the Segment since is kept. One runs in a Workspace at a time, in
-the console only, and a person may stop it: who is erased stays erased. There is no schedule.
+the frontend only, and a person may stop it: who is erased stays erased. There is no schedule.
 _Avoid_: Segment erasure (it may be of a selection), purge, bulk delete
 
 **Data export** (subject access):
@@ -866,7 +866,7 @@ Contact starts out not verified. Becoming verified is the Event `email.verified`
 _Avoid_: Confirmed address, confirmed email, valid address; pending or unconfirmed contact
 
 **Consent statement**:
-An Owner's or Admin's one-time statement, made in the console, that the people the Workspace mails agreed
+An Owner's or Admin's one-time statement, made in the frontend, that the people the Workspace mails agreed
 to receive its marketing. A `saas` Instance asks for it before marketing email is armed. It is about the Workspace's list as a whole: it records no **Confirmation**, and only
 a person makes it.
 _Avoid_: Consent confirmation, list verification, attestation
@@ -1173,7 +1173,7 @@ nothing is retried until another template is picked. A Hold of the Workspace or 
 ranks above it. `high_bounces` holds one
 email Broadcast whose hard bounces passed the core's limit, and `content_refused` one SMS Broadcast whose
 text was refused too often; these two alone are lifted by a person: a Member continues or cancels the
-Broadcast in the console. `unverified_domain` holds a send that
+Broadcast in the frontend. `unverified_domain` holds a send that
 had started from a verified Sending domain and no longer sends from one, since a send does not
 start without one.
 `provider_refused` is found at send time: the
@@ -1259,7 +1259,7 @@ _Avoid_: Activate, launch, go live, deploy
 A person's yes to one act that sends or changes what is sent, or that changes an **Organization**: a
 Schedule, a Publish, a message to one address, an edit of a Template that a Transactional send uses,
 or an agent's change of an Organization's Workspaces or people. A Member gives it by doing the act in
-the console, or by answering the question an agent's client shows them when the agent asks to do it. It
+the frontend, or by answering the question an agent's client shows them when the agent asks to do it. It
 holds for that act as it was shown, and for no later one.
 _Avoid_: Confirmation (a Contact's consent), consent (what a User gives an **Agent connection**), authorization
 
@@ -1906,7 +1906,7 @@ _Avoid_: Delivery-failure rate (that would fold in soft bounces)
 A read-only figure of a Workspace over a chosen period of **Report days**, read live from the rows
 that hold the facts and never stored: the Overview (what every Channel has, a row per Channel:
 sent, clicked, its click rate, unsubscribed; Contacts, Automations, Revenue and the series by day or, over a long period, by week;
-the console's Overview page shows its last 30 days, and the **Summary** report any dates),
+the frontend's Overview page shows its last 30 days, and the **Summary** report any dates),
 a report per Channel with the figures only that Channel has (email's opens, bounces, complaints,
 opens by hour and deliverability; SMS's delivered and undelivered), and the reports Channels share
 (Events, subscribed and new people, clicks by link, Revenue).
@@ -2078,6 +2078,13 @@ admit nobody while it lasts. Suspension is the
 _reputation_ freeze; a Staff hold is a separate freeze set from outside for another reason,
 on the same core send chokepoint — the two are independent reasons, never merged.
 _Avoid_: Ban, lockout, disable, quota (suspension is not an entitlement state — see Staff hold)
+
+**Frontend**:
+The web interface of Sphericon that a User signs in to: the pages in `src/`, which read and write through
+`/ui`. The word is for the code and its documents. A text a User reads names the page or says "in
+Sphericon", and the documentation of the public API and of the settings says "the app". The Staff
+member's surface is the **Staff console**, never "the console" alone.
+_Avoid_: Console, dashboard, admin panel
 
 **Staff console**:
 The Staff member's own web surface (a fourth API surface beside `/ui`, `/api`, `/collect`). On
@@ -2573,7 +2580,7 @@ _Avoid_: Insight, notification, task, suggestion, alert
 **Needs attention**:
 What in a Workspace needs a member's action now: a page of its own, whose entry in the Workspace
 navigation counts its rows, and says nothing while there is none. Its items are ordered by severity, then the oldest first, and the
-console shows severity by that order alone: blocked, some mail does not go out (a Sending domain that
+frontend shows severity by that order alone: blocked, some mail does not go out (a Sending domain that
 lost its DKIM record, a Sender whose provider stopped the account, a Broadcast held by a check
 of its own, an active Automation whose email steps a send would hold now, a Workspace without a
 postal address); degraded, mail goes out later, in part or at risk (the **Abuse warning**,
@@ -2828,7 +2835,7 @@ _Avoid_: Rekey, key migration
 
 **On-site form**:
 A popup, slide-in, bar or embedded form that the first-party tracker shows on the customer's site.
-It captures Contacts and their consent or displays a notice without asking for input. The console
+It captures Contacts and their consent or displays a notice without asking for input. The frontend
 calls one whose content has no answer control (a field, a checkbox or a submit button) a
 **banner**; a popup is never one. It is a **Versioned definition**. Its live version holds the content, Display rules, audience, frequency,
 Placement and schedule. The name, Format and status stay on the form. Display rules can select

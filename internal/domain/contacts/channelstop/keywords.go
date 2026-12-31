@@ -77,7 +77,7 @@ func IsStartKeyword(text string) bool {
 }
 
 // optOutButtons are the labels of the opt-out quick reply of a WhatsApp marketing template, as Meta
-// offers it in the console's languages, lower-cased. A tap carries the label alone.
+// offers it in the frontend's languages, lower-cased. A tap carries the label alone.
 var optOutButtons = map[string]bool{
 	"stop promotions":     true,
 	"detener promociones": true,

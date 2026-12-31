@@ -7357,7 +7357,7 @@ export interface ConnectionResourceAccess {
 }
 
 /**
- * What a check or a sender's setting found wrong, from a closed set the console words itself from the code and the title of the property.
+ * What a check or a sender's setting found wrong, from a closed set the app's page words itself from the code and the title of the property.
  */
 export type SenderWarningCode = typeof SenderWarningCode[keyof typeof SenderWarningCode];
 
@@ -7685,7 +7685,7 @@ export interface ConnectionDetails {
   /** Whether Workspace managers may remove it when it has no uses. */
   canDelete: boolean;
   /**
-     * Whether a check of its account is not refused as unsupported: the console offers one only then.
+     * Whether a check of its account is not refused as unsupported: the app offers one only then.
      * An account authorized by OAuth is checked, and so is one whose Provider takes account settings,
      * whoever may change them. A Provider that asks nothing of an account, or whose manifest cannot be
      * read, has no check.
@@ -7699,7 +7699,7 @@ export interface ConnectionDetails {
   providerLimit: ProviderLimitStatus;
   /** Since when the deals won in this CRM are counted as Orders (ADR 0426): one won earlier makes none, whenever it is reported. Null while they are not counted */
   wonDealsCountedSince: Timestamp | null;
-  /** Since when an Owner or Admin vouches for the subscribers of this service (ADR 0428): their email addresses count as verified, of those whose consent is recorded. Null while nobody does. Set in the console */
+  /** Since when an Owner or Admin vouches for the subscribers of this service (ADR 0428): their email addresses count as verified, of those whose consent is recorded. Null while nobody does. Set in the app */
   subscribersVouchedSince: Timestamp | null;
   /** What the provider says about this Connection's account (ADR 0327): read once for every Integration through it, never per Integration. */
   standing: ConnectionStanding;
@@ -7771,7 +7771,7 @@ export interface ConnectionResource {
   /** Whether Workspace managers may remove it when it has no uses. */
   canDelete: boolean;
   /**
-     * Whether a check of its account is not refused as unsupported: the console offers one only then.
+     * Whether a check of its account is not refused as unsupported: the app offers one only then.
      * An account authorized by OAuth is checked, and so is one whose Provider takes account settings,
      * whoever may change them. A Provider that asks nothing of an account, or whose manifest cannot be
      * read, has no check.
@@ -7785,7 +7785,7 @@ export interface ConnectionResource {
   providerLimit: ProviderLimitStatus;
   /** Since when the deals won in this CRM are counted as Orders (ADR 0426): one won earlier makes none, whenever it is reported. Null while they are not counted */
   wonDealsCountedSince: Timestamp | null;
-  /** Since when an Owner or Admin vouches for the subscribers of this service (ADR 0428): their email addresses count as verified, of those whose consent is recorded. Null while nobody does. Set in the console */
+  /** Since when an Owner or Admin vouches for the subscribers of this service (ADR 0428): their email addresses count as verified, of those whose consent is recorded. Null while nobody does. Set in the app */
   subscribersVouchedSince: Timestamp | null;
   /** What the provider says about this Connection's account (ADR 0327): read once for every Integration through it, never per Integration. */
   standing: ConnectionStanding;
@@ -11617,7 +11617,7 @@ export type ListedHostname = string;
 
 /**
  * A local date and time, `YYYY-MM-DDTHH:MM` in whole minutes, read in the Workspace time zone
- * (`2027-01-15T09:30`): the value of a browser's `datetime-local` input, which the console schedules
+ * (`2027-01-15T09:30`): the value of a browser's `datetime-local` input, which the frontend schedules
  * at (ADR 0206)
  * @pattern ^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])T([01]\d|2[0-3]):[0-5]\d$
  */
@@ -12549,7 +12549,7 @@ export interface PostalAddress {
 }
 
 /**
- * A country known to the address formats, named in the console's language.
+ * A country known to the address formats, named in the frontend's language.
  */
 export interface PostalAddressCountry {
   code: CountryCode;
@@ -12685,7 +12685,7 @@ export const ProviderSetup = {
 } as const;
 
 /**
- * Why the app cannot take a Provider's setup schema; the console words each itself.
+ * Why the app cannot take a Provider's setup schema; its page words each itself.
  */
 export type ProviderSchemaProblem = typeof ProviderSchemaProblem[keyof typeof ProviderSchemaProblem];
 
@@ -13558,7 +13558,7 @@ export interface SendingRules {
 }
 
 /**
- * One day of a Sending window as the console edits it (ADR 0206): whether the window opens on the
+ * One day of a Sending window as the frontend edits it (ADR 0206): whether the window opens on the
  * day, and the hours it opens between, in the recipient's local time. Its defaults are a new
  * window's day, the hours a new Workspace's window opens between too; a day it does not open on
  * reads with those hours.
@@ -13639,7 +13639,7 @@ export const ServiceUse = {
 } as const;
 
 /**
- * How a set_field of the console gets its value, as the contract's `SetFieldValue` is discriminated
+ * How a set_field of the frontend gets its value, as the contract's `SetFieldValue` is discriminated
  */
 export type SetFieldValueKind = typeof SetFieldValueKind[keyof typeof SetFieldValueKind];
 
@@ -14121,7 +14121,7 @@ export interface SiteAdSpendEntryResource {
 export interface SiteAdSpendWrongRow {
   /** The line of the file, its header the first */
   line: number;
-  /** Why the row is refused, in the console's language */
+  /** Why the row is refused, in the frontend's language */
   reason: string;
 }
 
@@ -15745,7 +15745,7 @@ export interface SplitTestSampleSize {
 }
 
 /**
- * A distinction a console workflow needs in addition to the HTTP status and message.
+ * A distinction a frontend workflow needs in addition to the HTTP status and message.
  */
 export type SiteErrorCode = typeof SiteErrorCode[keyof typeof SiteErrorCode];
 
@@ -15767,10 +15767,10 @@ export const SiteErrorCode = {
 } as const;
 
 /**
- * One reason the console cannot Schedule or Send this Broadcast.
+ * One reason the frontend cannot Schedule or Send this Broadcast.
  */
 export interface SiteReviewRefusal {
-  /** A distinction the console uses when it offers a recovery action. */
+  /** A distinction the frontend uses when it offers a recovery action. */
   code?: SiteErrorCode;
   /** What is wrong, as Schedule words it. */
   message: string;
@@ -15812,7 +15812,7 @@ export const SiteMomentScheduleInputKind = {
 } as const;
 
 /**
- * The moment form of the console's schedule (ADR 0157): a local date and time on the Workspace's clock
+ * The moment form of the frontend's schedule (ADR 0157): a local date and time on the Workspace's clock
  */
 export interface SiteMomentScheduleInput {
   kind: SiteMomentScheduleInputKind;
@@ -15821,7 +15821,7 @@ export interface SiteMomentScheduleInput {
 }
 
 /**
- * What the console schedules a Broadcast by, by `kind` (ADR 0157)
+ * What the frontend schedules a Broadcast by, by `kind` (ADR 0157)
  */
 export type SiteBroadcastScheduleInput = SiteMomentScheduleInput | LocalTimeScheduleInput;
 
@@ -16446,7 +16446,7 @@ export interface SiteContactErasureStart {
 }
 
 /**
- * The fields of a Contact the console edits, each as its input holds it (ADR 0203): a text the
+ * The fields of a Contact the frontend edits, each as its input holds it (ADR 0203): a text the
  * contact has none of is `''`, an unchosen time zone, country or birthday is `null`. They are a new
  * contact's defaults. The server checks the address, the locale and the photo URL, and refuses one
  * at its path.
@@ -16498,7 +16498,7 @@ export interface SiteContactFields {
 }
 
 /**
- * The fields of a Contact the console edits, as a response and an update carry them: every one given
+ * The fields of a Contact the frontend edits, as a response and an update carry them: every one given
  */
 export interface SiteContactFieldsAsIs {
   /**
@@ -16765,7 +16765,7 @@ export interface SiteContactListItem {
   avatar: string;
   /** The labels the contact carries, ordered by name: a write sets the complete set, a new tag created on first use */
   tags: string[];
-  /** How and when the email address was verified; null while it is not, and without an address. The console does not write it (ADR 0428) */
+  /** How and when the email address was verified; null while it is not, and without an address. The frontend does not write it (ADR 0428) */
   emailVerification: SiteEmailVerification | null;
   /** Typed custom field values keyed by the field's machine key. The tracker and /api write them, and an update the ones a Member changed */
   customFields: JsonObject | null;
@@ -16887,7 +16887,7 @@ export interface SiteContactResource {
   avatar: string;
   /** The labels the contact carries, ordered by name: a write sets the complete set, a new tag created on first use */
   tags: string[];
-  /** How and when the email address was verified; null while it is not, and without an address. The console does not write it (ADR 0428) */
+  /** How and when the email address was verified; null while it is not, and without an address. The frontend does not write it (ADR 0428) */
   emailVerification: SiteEmailVerification | null;
   /** Typed custom field values keyed by the field's machine key. The tracker and /api write them, and an update the ones a Member changed */
   customFields: JsonObject | null;
@@ -17018,7 +17018,7 @@ export interface SiteCreateConnectionInput {
 }
 
 /**
- * Site request body for creating a contact: the fields the console edits, each from its default
+ * Site request body for creating a contact: the fields the frontend edits, each from its default
  * (ADR 0203). /api creates a contact with its subject id and custom fields, and tags it through its
  * own operations. A field left out takes its default.
  */
@@ -17110,7 +17110,7 @@ export const SiteGenericConfigInputKind = {
 } as const;
 
 /**
- * A sender of any Provider as the console writes it: the Channel, the Connection (absent for a Built-in provider) and string values checked against the Provider's use schema for the Channel's Capability (ADR 0319).
+ * A sender of any Provider as the frontend writes it: the Channel, the Connection (absent for a Built-in provider) and string values checked against the Provider's use schema for the Channel's Capability (ADR 0319).
  */
 export interface SiteGenericConfigInput {
   kind: SiteGenericConfigInputKind;
@@ -17130,7 +17130,7 @@ export interface SiteGenericConfigInput {
 export type SiteCreateIntegrationConfigInput = SiteGenericConfigInput;
 
 /**
- * The Inbound adapter as the console writes it: what the read shows, its secrets blank (ADR 0206), which an update takes as keeping the saved ones. What only a read shows (which secrets are set or rotating) is taken back and ignored
+ * The Inbound adapter as the frontend writes it: what the read shows, its secrets blank (ADR 0206), which an update takes as keeping the saved ones. What only a read shows (which secrets are set or rotating) is taken back and ignored
  */
 export interface SiteInboundInput {
   /** The adapter's name, as the Provider's manifest in the provider catalog lists it */
@@ -17143,7 +17143,7 @@ export interface SiteInboundInput {
 }
 
 /**
- * Connect a provider from the console. The provider and channel are derived from `config.kind`. A Built-in provider's sender (the Test inbox) is a `generic` config with no Connection and never becomes the default by itself. A sender of a Provider that registers a hook URL has it registered at the Provider before the save, and a refusal is a 400. A Connection-backed SMS sender is checked against the provider before the save
+ * Connect a provider from the frontend. The provider and channel are derived from `config.kind`. A Built-in provider's sender (the Test inbox) is a `generic` config with no Connection and never becomes the default by itself. A sender of a Provider that registers a hook URL has it registered at the Provider before the save, and a refusal is a 400. A Connection-backed SMS sender is checked against the provider before the save
  */
 export interface SiteCreateIntegrationInput {
   /** Blank names it after where it sends from: its host, its region or endpoint, its bot or its sender */
@@ -17437,7 +17437,7 @@ export interface SiteCreatePersonalTokenResponse {
 }
 
 /**
- * A request header of an http Action as the console writes it
+ * A request header of an http Action as the frontend writes it
  */
 export interface SiteRuleHttpHeaderInput {
   /** Header name. Content-Type, Content-Length, Host and the webhook-* headers are set by sphericon. */
@@ -17447,7 +17447,7 @@ export interface SiteRuleHttpHeaderInput {
 }
 
 /**
- * One Action of a Rule as the console writes it: its kind, and the other fields, each left out taking its default
+ * One Action of a Rule as the frontend writes it: its kind, and the other fields, each left out taking its default
  */
 export interface SiteRuleActionInput {
   /** Action kind */
@@ -17499,7 +17499,7 @@ export interface SiteRuleActionInput {
 }
 
 /**
- * Request body for creating a rule from the console: the fields it edits, each from its default. It is created inactive, with its definition as the draft.
+ * Request body for creating a rule from the frontend: the fields it edits, each from its default. It is created inactive, with its definition as the draft.
  */
 export interface SiteCreateRuleInput {
   /** Rule name */
@@ -17638,7 +17638,7 @@ export interface SiteCreateTelegramBroadcastInput {
 }
 
 /**
- * Request body for creating a template from the console: the fields its form holds, a blank text
+ * Request body for creating a template from the frontend: the fields its form holds, a blank text
  * `''` and no document `null` (ADR 0206). A template is written in the editor (`doc`, ADR 0040); the
  * server renders its body.
  */
@@ -17675,7 +17675,7 @@ export interface SiteCreateTokenResponse {
 }
 
 /**
- * Editable values for creating a Topic in the console.
+ * Editable values for creating a Topic in the frontend.
  */
 export interface SiteCreateTopicInput {
   /** @minLength 1 */
@@ -17747,7 +17747,7 @@ export interface SiteCreateWorkspaceInput {
 }
 
 /**
- * The ID of the entry made in the console.
+ * The ID of the entry made in the frontend.
  */
 export interface SiteCreatedAdSpendEntry {
   id: EntityId;
@@ -17804,7 +17804,7 @@ export interface SiteCreatedContact {
   avatar: string;
   /** The labels the contact carries, ordered by name: a write sets the complete set, a new tag created on first use */
   tags: string[];
-  /** How and when the email address was verified; null while it is not, and without an address. The console does not write it (ADR 0428) */
+  /** How and when the email address was verified; null while it is not, and without an address. The frontend does not write it (ADR 0428) */
   emailVerification: SiteEmailVerification | null;
   /** Typed custom field values keyed by the field's machine key. The tracker and /api write them, and an update the ones a Member changed */
   customFields: JsonObject | null;
@@ -17831,14 +17831,14 @@ export interface SiteCreatedContact {
 }
 
 /**
- * The ID of the Topic created in the console.
+ * The ID of the Topic created in the frontend.
  */
 export interface SiteCreatedTopic {
   id: EntityId;
 }
 
 /**
- * The ID of the Result added in the console.
+ * The ID of the Result added in the frontend.
  */
 export interface SiteCreatedWorkspaceResult {
   id: EntityId;
@@ -18321,12 +18321,12 @@ export interface SiteErrorOrganization {
 }
 
 /**
- * The console's validation result. The HTTP response supplies the status.
+ * The frontend's validation result. The HTTP response supplies the status.
  */
 export interface SiteError {
   /** Messages by form field name, including bracket indexes such as `entries[0].name`. */
   fields: SiteErrorFields;
-  /** A general refusal the console can show to the user. */
+  /** A general refusal the frontend can show to the user. */
   form?: string;
   code?: SiteErrorCode;
   /** The wait displayed on a rate-limited form. */
@@ -19253,7 +19253,7 @@ export const SiteGenericConfigKind = {
 } as const;
 
 /**
- * A sender of any Provider as the console reads it.
+ * A sender of any Provider as the frontend reads it.
  */
 export interface SiteGenericConfig {
   kind: SiteGenericConfigKind;
@@ -19371,12 +19371,12 @@ export interface SiteInstanceRelease {
 }
 
 /**
- * An Integration's config as the console reads it, discriminated by `kind`
+ * An Integration's config as the frontend reads it, discriminated by `kind`
  */
 export type SiteIntegrationConfig = SiteGenericConfig;
 
 /**
- * An Integration's config as the console writes it, discriminated by `kind`
+ * An Integration's config as the frontend writes it, discriminated by `kind`
  */
 export type SiteIntegrationConfigInput = SiteGenericConfigInput;
 
@@ -20908,7 +20908,7 @@ export interface SitePendingSignup {
 }
 
 /**
- * The Workspace's postal address as the console edits it (ADR 0156, ADR 0206): every field of
+ * The Workspace's postal address as the frontend edits it (ADR 0156, ADR 0206): every field of
  * the layout, a field its country does not use or the Workspace left blank read as `''`.
  */
 export interface SitePostalAddress {
@@ -21362,7 +21362,7 @@ export interface SiteRecoveryCodesInput {
 }
 
 /**
- * Request body for redelivering a kept delivery from the console
+ * Request body for redelivering a kept delivery from the frontend
  */
 export interface SiteRedeliverWebhookInput {
   /** The delivery's `deliveryId`, as an attempt lists it. A delivery is kept for 30 days. */
@@ -21478,7 +21478,7 @@ export interface SiteRevenueSettingsResource {
 }
 
 /**
- * How the review reads the `at` of a planned start, as the console's schedule names it (ADR 0157)
+ * How the review reads the `at` of a planned start, as the frontend's schedule names it (ADR 0157)
  */
 export type SiteReviewStartKind = typeof SiteReviewStartKind[keyof typeof SiteReviewStartKind];
 
@@ -21489,7 +21489,7 @@ export const SiteReviewStartKind = {
 } as const;
 
 /**
- * A request header of an http Action as the console reads it. Its value is a secret and is never
+ * A request header of an http Action as the frontend reads it. Its value is a secret and is never
  * read back: it reads blank, which a write takes as the stored value of the header of this name.
  */
 export interface SiteRuleHttpHeader {
@@ -21500,7 +21500,7 @@ export interface SiteRuleHttpHeader {
 }
 
 /**
- * One Action of a Rule as the console reads it: every field given
+ * One Action of a Rule as the frontend reads it: every field given
  */
 export interface SiteRuleAction {
   /** Action kind */
@@ -21601,7 +21601,7 @@ export interface SiteRuleActionEdit {
 }
 
 /**
- * One Action of a Rule as the console edits it (ADR 0206): one flat shape with the fields of every
+ * One Action of a Rule as the frontend edits it (ADR 0206): one flat shape with the fields of every
  * kind, each as its input holds it. A write reads the fields of its `type` and ignores the others,
  * so an Action switched to another kind may carry what it held as the kind it was. The URL, the
  * header values and the signing secret are secrets: never read back, they read blank, and a blank
@@ -21672,7 +21672,7 @@ export interface SiteRuleDraftReview {
 }
 
 /**
- * The fields of a Rule the console edits (ADR 0203): its name, and the definition an edit writes to
+ * The fields of a Rule the frontend edits (ADR 0203): its name, and the definition an edit writes to
  * its draft, with a new Rule's defaults.
  */
 export interface SiteRuleFields {
@@ -21690,7 +21690,7 @@ export interface SiteRuleFields {
 }
 
 /**
- * The fields of a Rule as the console reads them: its draft's definition, else its live version's
+ * The fields of a Rule as the frontend reads them: its draft's definition, else its live version's
  */
 export interface SiteRuleFieldsAsIs {
   /** Rule name */
@@ -21704,7 +21704,7 @@ export interface SiteRuleFieldsAsIs {
 }
 
 /**
- * One version of a Rule's definition as the console reads it (ADR 0065)
+ * One version of a Rule's definition as the frontend reads it (ADR 0065)
  */
 export interface SiteRuleVersion {
   /** 1 for the first version, plus one per version after it */
@@ -21833,7 +21833,7 @@ export interface SiteSaveIntegrationCredentialsInput {
 }
 
 /**
- * Request body for scheduling a broadcast from the console: the time as the Workspace's clock reads it (ADR 0206)
+ * Request body for scheduling a broadcast from the frontend: the time as the Workspace's clock reads it (ADR 0206)
  */
 export interface SiteScheduleBroadcastInput {
   /** The broadcast's `revision` the schedule was made on (ADR 0119): the one its review approved, so a broadcast changed since is a 409 revision_changed and is not scheduled */
@@ -22062,7 +22062,7 @@ export interface SiteSendingDomainDetail {
 }
 
 /**
- * One of the Workspace's Sending windows (ADR 0134) as the console reads and replaces it: each day
+ * One of the Workspace's Sending windows (ADR 0134) as the frontend reads and replaces it: each day
  * of the week, open or not, with its hours
  */
 export interface SiteSendingWindow {
@@ -22104,7 +22104,7 @@ export interface SiteSendingWindowForecast {
 }
 
 /**
- * Request body for the share of a broadcast's audience outside its Sending window: the segment it goes to, as the console names it, and a moment
+ * Request body for the share of a broadcast's audience outside its Sending window: the segment it goes to, as the frontend names it, and a moment
  */
 export interface SiteSendingWindowForecastInput {
   /** The segment the broadcast goes to; the server reads its condition */
@@ -22977,7 +22977,7 @@ export interface SiteTopicChoice {
 }
 
 /**
- * Topic row in the console list (ADR 0276)
+ * Topic row in the frontend list (ADR 0276)
  */
 export interface SiteTopicResource {
   /** Unique identifier */
@@ -23123,7 +23123,7 @@ export interface SiteUndoEmailChangeInput {
 }
 
 /**
- * Request body for updating a automation from the console: the /api body without its `revision`, which a console write never names (ADR 0205)
+ * Request body for updating a automation from the frontend: the /api body without its `revision`, which a frontend write never names (ADR 0205)
  */
 export interface SiteUpdateAutomationInput {
   name?: Name;
@@ -23200,7 +23200,7 @@ export interface SiteUpdateConfirmationEmailInput {
 }
 
 /**
- * Request body for updating a Connection from the console. It takes what an update takes, and the
+ * Request body for updating a Connection from the frontend. It takes what an update takes, and the
  * read's other members are taken and ignored (ADR 0206).
  */
 export interface SiteUpdateConnectionInput {
@@ -23263,7 +23263,7 @@ export interface SiteUpdateConnectionInput {
 }
 
 /**
- * Site request body for updating a contact: the fields the console edits, written whole (ADR 0203).
+ * Site request body for updating a contact: the fields the frontend edits, written whole (ADR 0203).
  * A `''` text clears it, a `null` time zone, country or birthday clears it, and the tags are the
  * complete set. Of the custom fields it takes the changed ones alone (ADR 0415). The subject id is the
  * tracker's and /api's: an update keeps it. The read's other members are taken and ignored (ADR 0206).
@@ -23359,7 +23359,7 @@ export interface SiteUpdateControlGroupInput {
 }
 
 /**
- * Request body for updating a custom field from the console: the /api body without its `revision`, which a console write never names (ADR 0205)
+ * Request body for updating a custom field from the frontend: the /api body without its `revision`, which a frontend write never names (ADR 0205)
  */
 export interface SiteUpdateCustomFieldInput {
   /** Display name */
@@ -23466,7 +23466,7 @@ export interface SiteUpdateEventSourceInput {
 }
 
 /**
- * Request body for updating an integration from the console: the /api body without its `revision`, which a console write never names (ADR 0205), without its `config`, which the console saves with `saveCredentials`, and with its own `inbound`
+ * Request body for updating an integration from the frontend: the /api body without its `revision`, which a frontend write never names (ADR 0205), without its `config`, which the frontend saves with `saveCredentials`, and with its own `inbound`
  */
 export interface SiteUpdateIntegrationInput {
   name?: Name;
@@ -23612,7 +23612,7 @@ export interface SiteUpdateRevenueSettingsInput {
 }
 
 /**
- * Request body for updating a rule from the console: every field it edits, written whole (ADR 0203). The name is the Rule's own; the Trigger events, condition and Actions write the draft. The read's other members are taken and ignored (ADR 0206).
+ * Request body for updating a rule from the frontend: every field it edits, written whole (ADR 0203). The name is the Rule's own; the Trigger events, condition and Actions write the draft. The read's other members are taken and ignored (ADR 0206).
  */
 export interface SiteUpdateRuleInput {
   /** Rule name */
@@ -23651,7 +23651,7 @@ export interface SiteUpdateRuleInput {
 }
 
 /**
- * Request body for updating a segment from the console: the /api body without its `revision`, which a console write never names (ADR 0205)
+ * Request body for updating a segment from the frontend: the /api body without its `revision`, which a frontend write never names (ADR 0205)
  */
 export interface SiteUpdateSegmentInput {
   /** Segment name */
@@ -23815,8 +23815,8 @@ export interface SiteUpdateTelegramBroadcastInput {
 }
 
 /**
- * Request body for updating a template from the console: a field left out keeps its value, and a
- * console write names no `revision` (ADR 0205). It takes what a create takes, and the read's other
+ * Request body for updating a template from the frontend: a field left out keeps its value, and a
+ * frontend write names no `revision` (ADR 0205). It takes what a create takes, and the read's other
  * members are taken and ignored (ADR 0206).
  */
 export interface SiteUpdateTemplateInput {
@@ -23870,7 +23870,7 @@ export interface SiteUpdateTokenInput {
 }
 
 /**
- * Replacement editable values for renaming a Topic in the console.
+ * Replacement editable values for renaming a Topic in the frontend.
  */
 export interface SiteUpdateTopicInput {
   /** @minLength 1 */
@@ -23882,7 +23882,7 @@ export interface SiteUpdateWarehouseFeedInput {
 }
 
 /**
- * Request body for updating a webhook from the console: the /api body without its `revision`, which a console write never names (ADR 0205)
+ * Request body for updating a webhook from the frontend: the /api body without its `revision`, which a frontend write never names (ADR 0205)
  */
 export interface SiteUpdateWebhookInput {
   /** Destination URL (absolute http or https) */
@@ -24712,7 +24712,7 @@ export interface SiteWorkspaceResource {
   consentStatementRequired: boolean;
   /**
      * Whether marketing email goes only to a Verified address (ADR 0428). Off until an Owner or Admin
-     * turns it on in the console.
+     * turns it on in the frontend.
      */
   requireVerifiedAddress: boolean;
   /**
@@ -24855,7 +24855,7 @@ export interface SiteWorkspaceResource {
 }
 
 /**
- * A Result as the console writes it: added after the others, or replacing one.
+ * A Result as the frontend writes it: added after the others, or replacing one.
  */
 export interface SiteWorkspaceResultInput {
   /** @minLength 1 */
@@ -26513,12 +26513,12 @@ export type SiteBroadcastsList200 = {
 export type SiteBroadcastsReviewParams = {
   /**
    * A local date and time, `YYYY-MM-DDTHH:MM` in whole minutes, read in the Workspace time zone
-   * (`2027-01-15T09:30`): the value of a browser's `datetime-local` input, which the console schedules
+   * (`2027-01-15T09:30`): the value of a browser's `datetime-local` input, which the frontend schedules
    * at (ADR 0206)
    * @pattern ^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])T([01]\d|2[0-3]):[0-5]\d$
    */
   at?: SiteReviewPlannedStartAtParameter;
-  /** How the review reads the `at` of a planned start, as the console's schedule names it (ADR 0157) */
+  /** How the review reads the `at` of a planned start, as the frontend's schedule names it (ADR 0157) */
   kind?: SiteReviewPlannedStartKindParameter;
 };
 

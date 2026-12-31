@@ -13,7 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// listTemplates is the first page of the Workspace's Templates, as the console lists them.
+// listTemplates is the first page of the Workspace's Templates, as the frontend lists them.
 func listTemplates(ctx context.Context, t *testing.T, c *siteapi.Client, workspaceID siteapi.EntityID) []siteapi.SiteEmailTemplateResource {
 	t.Helper()
 	page, err := c.SiteTemplatesList(ctx, siteapi.SiteTemplatesListParams{WorkspaceID: workspaceID})
