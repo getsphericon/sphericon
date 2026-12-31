@@ -173,7 +173,7 @@ func TestAnAutomationTriggeredByEmailConfirmedIgnoresAnSMSConfirmation(t *testin
 
 	assert.Equal(t, []string{systemevent.SmsConfirmed}, onSMS, "the SMS consent is an Event of the Contact")
 	assert.Empty(t, afterSMS, "an SMS Confirmation starts no welcome email")
-	assert.Equal(t, []string{systemevent.EmailConfirmed}, onEmail)
+	assert.ElementsMatch(t, []string{systemevent.EmailConfirmed, systemevent.EmailVerified}, onEmail, "the person's press also verifies the address (ADR 0428)")
 	emailActions := lo.Map(afterEmail, func(run *ent.AutomationRun, _ int) string { return *run.EventAction })
 	require.Equal(t, []string{systemevent.EmailConfirmed}, emailActions, "the address's confirmation does")
 	assert.Equal(t, systemevent.EmailConfirmed, *afterEmail[0].EventAction)
