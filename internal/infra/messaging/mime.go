@@ -58,6 +58,9 @@ func BuildMIME(msg EmailMessage) (*mail.Msg, error) {
 	m.Subject(msg.Subject)
 	// A message of an Outbound message carries its Message-ID on every attempt (ADR 0245), so a
 	// mailbox provider that receives it twice can tell. Any other message draws a fresh one.
+	if msg.feedbackID != "" {
+		m.SetGenHeader("Feedback-ID", msg.feedbackID)
+	}
 	if msg.Origin != nil && msg.Origin.OutboundMessageID != 0 {
 		m.SetMessageIDWithValue(fmt.Sprintf("om-%d@%s", msg.Origin.OutboundMessageID, msg.From.Domain()))
 	} else {
@@ -111,7 +114,7 @@ var signedHeaders = []string{"From", "To", "Subject", "Date", "Message-ID", "Con
 
 // carriedHeaders are the header fields the signature covers when the message carries them (RFC 6376
 // §5.4.1): who else it went to and where a reply goes.
-var carriedHeaders = []string{"Cc", "Reply-To"}
+var carriedHeaders = []string{"Cc", "Reply-To", "Feedback-ID"}
 
 // oneClickHeaders are the RFC 8058 one-click unsubscribe headers. RFC 8058 §5 (ADR 0012):
 // they must be inside the signed set (h=), or Gmail/Yahoo ignore one-click.

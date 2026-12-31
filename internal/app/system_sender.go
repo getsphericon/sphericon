@@ -146,7 +146,8 @@ func buildSystemSender(ctx context.Context, cfg *config.Config, executor provide
 		return systemEmailSender{}, fmt.Errorf("%w: System sender Provider %q: %w", messaging.ErrSenderConfiguration, id, err)
 	}
 	return systemEmailSender{
-		Address: from, Name: name, Settings: settings, Executor: providerexecutor.NewOperatorAccount(executor, now),
+		Feedback: messaging.NewFeedback(cfg.FeedbackSenderID, cfg.JWTSecret).For(manifest),
+		Address:  from, Name: name, Settings: settings, Executor: providerexecutor.NewOperatorAccount(executor, now),
 		Authorization: messaging.AccountAuthorization{
 			Account: &integrationv1.Account{
 				ProviderId: id, SettingsVersion: manifest.GetSettingsVersion(), Access: providerexec.ByCredentials(accountValues),
@@ -184,6 +185,7 @@ type systemEmailSender struct {
 func (s systemEmailSender) Send(ctx context.Context, msg messaging.EmailMessage) (messaging.Receipt, error) {
 	msg.From = s.Address
 	msg.FromName = s.Name
+	// The relay signs the System address, including Feedback-ID on Notices and Test sends.
 	msg.Unsigned = true
 	msg.ReplyTo = cmp.Or(msg.ReplyTo, s.replyTo)
 	return s.ExecutorEmailSender.Send(ctx, msg)

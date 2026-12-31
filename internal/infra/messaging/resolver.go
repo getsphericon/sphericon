@@ -15,7 +15,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
-	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
 // ErrNoProvider is returned when a workspace has no enabled default provider for
@@ -48,10 +47,14 @@ type Resolver struct {
 	authorize    func(context.Context, *ent.Scoped, int64) (AccountAuthorization, error)
 	builtIn      BuiltIn
 	sealedConfig SealedConfig
+	feedback     Feedback
 }
 
 // ResolverOption configures a Resolver.
 type ResolverOption func(*Resolver)
+
+// WithFeedback enables per-message feedback identifiers.
+func WithFeedback(f Feedback) ResolverOption { return func(r *Resolver) { r.feedback = f } }
 
 // BuiltIn builds the email sender of a Built-in provider, which has no account (ADR 0327), for the
 // Integration id of the Workspace of s.
@@ -95,9 +98,10 @@ func (r *Resolver) EmailSender(ctx context.Context, s *ent.Scoped, row *ent.Inte
 	if err := address.UnmarshalText([]byte(config.Address)); err != nil {
 		return nil, fmt.Errorf("%w: address of integration %d: %w", ErrUnusableConfig, row.ID, err)
 	}
+	manifest, _ := r.executor.Manifest(ctx, string(account.provider()))
 	return instrumentedSender{provider: account.provider(), EmailSender: ExecutorEmailSender{
 		Address: address, Name: config.FromName, Settings: config.Values,
-		Authorization: account, Executor: r.executor, Echo: r.echoOf(ctx, account.provider(), row.InboundAdapter),
+		Authorization: account, Executor: r.executor, Echo: echoOf(manifest, row.InboundAdapter), Feedback: r.feedback.For(manifest),
 	}}, nil
 }
 
@@ -217,7 +221,7 @@ func (r *Resolver) inVersion(ctx context.Context, s *ent.Scoped, id int64, confi
 
 // echoOf are the headers the manifest of the Provider gives a sender's Inbound adapter for its
 // messages to carry; none for a sender with no adapter, or when the manifest lists none for it.
-func (r *Resolver) echoOf(ctx context.Context, provider providers.ID, adapter *inboundadapter.Adapter) EchoHeaders {
+func echoOf(manifest *integrationv1.ProviderManifest, adapter *inboundadapter.Adapter) EchoHeaders {
 	if adapter == nil {
 		return EchoHeaders{}
 	}
@@ -228,7 +232,7 @@ func (r *Resolver) echoOf(ctx context.Context, provider providers.ID, adapter *i
 		}
 		return out
 	}
-	manifest, _ := r.executor.Manifest(ctx, string(provider))
+
 	for _, a := range manifest.GetInboundAdapters() {
 		if a.GetName() == string(*adapter) {
 			return EchoHeaders{MessageID: headers(a.GetMessageIdHeaders()), Origin: headers(a.GetOriginHeaders())}
