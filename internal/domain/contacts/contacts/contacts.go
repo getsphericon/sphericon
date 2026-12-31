@@ -651,15 +651,12 @@ func (m *Module) upsertIn(ctx context.Context, s *ent.Scoped, via createdvia.Via
 	}
 	write := contactWrite{module: m, origin: via, record: ch == recordChanges}
 	if existing != nil {
-		c, left, err := write.enrich(ctx, s, existing.ID, in, typed)
+		res, err := write.enrich(ctx, s, existing.ID, in, typed)
 		if err != nil {
 			return Result{}, err
 		}
-		res := Result{Contact: c, Phone: in.Phone, PhoneLeftOut: phoneLeftOut, leftOut: left, emailNotVerified: leavesUnverified(existing, c)}
-		if existing.Phone != nil && c.Phone != nil && *existing.Phone != *c.Phone {
-			res.replacedPhone = *existing.Phone
-		}
-		if left.email || left.phone {
+		res.Phone, res.PhoneLeftOut = in.Phone, phoneLeftOut
+		if res.leftOut.email || res.leftOut.phone {
 			res.Warnings = []Warning{WarningKeysNameTwoContacts}
 		}
 		return res, nil
@@ -843,11 +840,14 @@ func createCore(q *ent.ContactScopedCreate, c Core) {
 //
 // A vouched write retries without each email or phone another Contact holds, whether it
 // would fill a missing key or replace one. The unique constraint decides under contention (ADR 0265).
-func (w contactWrite) enrich(ctx context.Context, s *ent.Scoped, id int64, in UpsertInput, typed map[string]any) (_ *ent.Contact, left keysLeftOut, _ error) {
+//
+// The Result says what the write did to the Contact found under the lock (enriched).
+func (w contactWrite) enrich(ctx context.Context, s *ent.Scoped, id int64, in UpsertInput, typed map[string]any) (Result, error) {
 	locked, err := w.module.locks.Lock(ctx, s, id)
 	if err != nil {
-		return nil, left, err
+		return Result{}, err
 	}
+	var left keysLeftOut
 	existing := locked.Contact()
 	if in.Claimed {
 		in, typed = in.claimedOver(existing), fillOnlyFields(typed, existing.CustomFields)
@@ -857,10 +857,10 @@ func (w contactWrite) enrich(ctx context.Context, s *ent.Scoped, id int64, in Up
 		email, said := in.emailOver(existing)
 		verified, err := w.module.verification(existing, email, emailOf(in.Email), heard(w.origin, email, said))
 		if err != nil {
-			return nil, left, err
+			return Result{}, err
 		}
 		if !enriches(existing, in, core, typed) && optional.Equal(VerificationOf(existing), verified) {
-			return existing, left, nil
+			return enriched(existing, existing, left), nil
 		}
 		q := s.Contact().UpdateOneID(existing.ID)
 		if existing.SubjectID == nil {
@@ -883,10 +883,22 @@ func (w contactWrite) enrich(ctx context.Context, s *ent.Scoped, id int64, in Up
 			in, left.email = in.withoutEmail(), true
 		case in.VouchedKeys && in.Phone != nil && errors.Is(err, ErrPhoneTaken):
 			in.Phone, left.phone = nil, true
+		case err != nil:
+			return Result{}, err
 		default:
-			return c, left, err
+			return enriched(existing, c, left), nil
 		}
 	}
+}
+
+// enriched is the Result of an enrichment that turned before, as the lock read it, into after: a
+// Contact read before the lock may have been written since.
+func enriched(before, after *ent.Contact, left keysLeftOut) Result {
+	res := Result{Contact: after, leftOut: left, emailNotVerified: leavesUnverified(before, after)}
+	if before.Phone != nil && after.Phone != nil && *before.Phone != *after.Phone {
+		res.replacedPhone = *before.Phone
+	}
+	return res
 }
 
 // replaces reports whether the write replaces the email and phone of existing instead of filling

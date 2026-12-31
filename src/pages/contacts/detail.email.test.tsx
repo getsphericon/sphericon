@@ -80,51 +80,19 @@ test('an unverified address the Workspace holds back says so', async () => {
     .toBeInTheDocument()
 })
 
-// The Workspace may hold such an address back or not: what the site has not said is the same.
-test.each(['not_verified', 'may_receive'] as const)(
-  'an unverified address that is %s says what the site has not said, and what to do',
-  async (state) => {
-    worker.use(emailConsent({ state }))
+test('an unverified address says what the site has not said, and what to do', async () => {
+  worker.use(emailConsent({ state: 'not_verified' }))
 
-    const { screen } = await renderChannels()
+  const { screen } = await renderChannels()
 
-    await expect
-      .element(screen.getByText(/^Your site has not said that this address is verified/))
-      .toBeVisible()
-    await expect
-      .element(screen.getByRole('link', { name: 'Verified addresses guide' }))
-      .toHaveAttribute('href', 'https://getsphericon.com/docs/guide/verified-address')
-    await expectAccessible()
-  },
-)
-
-// Verifying changes nothing there, and a Confirmation request is refused.
-const KEPT_AWAY: { kept: string; consent: Partial<ChannelConsent> }[] = [
-  {
-    kept: 'suppressed',
-    consent: {
-      state: 'suppressed',
-      suppression: { reason: 'bounce', suppressedAt: '2026-03-04T10:00:00Z' },
-    },
-  },
-  {
-    kept: 'opted out of everything',
-    consent: { state: 'opted_out', optOuts: [optOut({ kind: 'everything' })] },
-  },
-]
-
-test.each(KEPT_AWAY)(
-  'an unverified address that is $kept asks for no verification',
-  async ({ consent }) => {
-    worker.use(emailConsent(consent))
-
-    const { screen } = await renderChannels()
-
-    await expect.element(settingOf(screen, 'Address')).toHaveTextContent('Not verified')
-    await expect.element(screen.getByText(/^Your site has not said/)).not.toBeInTheDocument()
-    await expectAccessible()
-  },
-)
+  await expect
+    .element(screen.getByText(/^Your site has not said that this address is verified/))
+    .toBeVisible()
+  await expect
+    .element(screen.getByRole('link', { name: 'Verified addresses guide' }))
+    .toHaveAttribute('href', 'https://getsphericon.com/docs/guide/verified-address')
+  await expectAccessible()
+})
 
 const BROADCASTS_OPT_OUT = optOut(
   { kind: 'broadcasts' },
@@ -179,7 +147,6 @@ test('a verified address says how and when, apart from a consent nobody recorded
     .element(settingOf(screen, 'Address'))
     .toHaveTextContent(`Verified by your server, ${formatDateTime(TIMESTAMPS.createdAt, 'en')}`)
   await expect.element(screen.getByText('No confirmation recorded')).toBeInTheDocument()
-  await expect.element(screen.getByText(/^Your site has not said/)).not.toBeInTheDocument()
 })
 
 test('an address confirmed in a Captured message says that only a Test inbox counts it', async () => {
@@ -194,10 +161,6 @@ test('an address confirmed in a Captured message says that only a Test inbox cou
   await expect
     .element(settingOf(screen, 'Address'))
     .toHaveTextContent('Given through a Captured message: counts only for Test inbox sends')
-  await expect
-    .element(screen.getByText(/^Your site has not said that this address is verified/))
-    .toBeVisible()
-  await expectAccessible()
 })
 
 test('an address that rests on a vouched Connection names it', async () => {

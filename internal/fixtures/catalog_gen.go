@@ -8139,6 +8139,10 @@ const (
 	ContactVerified2ID = 2785052
 	// ContactVerified2Phone is from fixtures/contacts.
 	ContactVerified2Phone = "+14155572862"
+	// ContactVerifySampleEmail is from fixtures/contacts.
+	ContactVerifySampleEmail = "ada@example.com"
+	// ContactVerifySampleID is from fixtures/contacts.
+	ContactVerifySampleID = 2785053
 	// ContactVouched1Email is from fixtures/contacts.
 	ContactVouched1Email = "old.vouch1@example.com"
 	// ContactVouched1ID is from fixtures/contacts.

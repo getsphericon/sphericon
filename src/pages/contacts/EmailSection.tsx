@@ -23,7 +23,7 @@ import { useFormat } from '../../hooks/useFormat.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { docsLink } from '../../utils/docs.ts'
 import { AttributeList } from './AttributeList.tsx'
-import { channelConsent, channelStateTypes } from './channelConsent.ts'
+import { asksForVerification, channelConsent, channelStateTypes } from './channelConsent.ts'
 import { ConfirmationList } from './ConfirmationList.tsx'
 import { ConsentHistory, PastConsent } from './ConsentHistory.tsx'
 import type { ConsentNames } from './consentNames.tsx'
@@ -156,10 +156,8 @@ function ConfirmationRequestButton({
 }
 
 // AddressVerification says whether the address was shown to be the person's, and how and when; one
-// confirmed in a Captured message says that it counts for a Test inbox alone. One that is not a
-// Verified address says why and what to do, whether or not the Workspace holds such an address back,
-// unless a Suppression or an opt-out of everything keeps mail away: verifying changes nothing there, and
-// a Confirmation request is refused.
+// confirmed in a Captured message says that it counts for a Test inbox alone. One worth verifying
+// (asksForVerification) says why it is not and what to do.
 // There is no way to mark it by hand: a Member sends the confirmation email.
 function AddressVerification({
   verification,
@@ -188,14 +186,10 @@ function AddressVerification({
       at: formatDateTime(verification.verifiedAt),
     })
   }
-  const unverified = !verification || verification.captured
-  const closed =
-    email.suppression !== null ||
-    email.optOuts.some((optOut) => optOut.sendingSource.kind === 'everything')
   return (
     <Stack gap="xs">
       <AttributeList rows={[{ label: t(($) => $.contacts.emailAddress), value: describe() }]} />
-      {unverified && !closed && (
+      {asksForVerification(verification, email) && (
         <Text c="dimmed" size="sm">
           {t(($) => $.contacts.emailNotVerifiedHint)}{' '}
           <Anchor href={docsLink('guide-verified-address')} target="_blank" rel="noreferrer">

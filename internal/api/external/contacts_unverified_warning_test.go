@@ -156,21 +156,18 @@ func TestExternalUpdateCarriesNoWarning(t *testing.T) {
 // after the person's registration, it verifies the address.
 func TestExternalVerifyAddressExample(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, apitokens.ScopeContactsRead, apitokens.ScopeContactsWrite)
+	c := relocationClient(t, env)
 	body, err := os.ReadFile("../../../src/examples/verify-address.json")
 	require.NoError(t, err)
-	registered := upsertOne(t, c, &externalapi.UpsertContactInput{
-		SubjectID: externalapi.NewOptNilString("user_42"), Email: externalapi.NewOptNilEmailAddress("ada@example.com"),
-	})
-	before := readContact(t, c, testhelper.Key(registered.ContactID.Value))
+	before := readContact(t, c, fixtures.ContactVerifySampleID)
 
 	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/api/contacts/batch", bytes.NewReader(body))
 	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("Authorization", "Bearer "+env.ScopedBearer(t, apitokens.ScopeContactsWrite))
+	req.Header.Set("Authorization", "Bearer "+env.ScopedBearerFor(t, fixtures.StarkID, apitokens.ScopeContactsWrite))
 	// test writes: the example is the operation under test
 	res := env.Serve(req)
 	require.Equal(t, http.StatusOK, res.Code, res.Body.String())
-	after := readContact(t, c, testhelper.Key(registered.ContactID.Value))
+	after := readContact(t, c, fixtures.ContactVerifySampleID)
 
 	assert.False(t, before.EmailVerified)
 	assert.True(t, after.EmailVerified)
