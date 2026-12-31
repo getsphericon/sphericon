@@ -17,6 +17,7 @@ import {
 } from '../../../generated/site-orval/site-connections/site-connections.ts'
 import { getSiteDataSourcesListQueryOptions } from '../../../generated/site-orval/site-data-sources/site-data-sources.ts'
 import { useUnlistedSenders } from '../../../hooks/useServiceConnections.ts'
+import { useStillHere } from '../../../hooks/useStillHere.ts'
 import { Route as integrationsRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations.tsx'
 import { Route as connectionRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations_/$providerId_/connections/$connectionId.tsx'
 import { hasErrorStatus } from '../../../utils/apiErrors.ts'
@@ -53,6 +54,7 @@ function IntegrationConnection() {
   const { t } = useTranslation()
   const { workspaceId, providerId, connectionId } = connectionRoute.useParams()
   const navigate = connectionRoute.useNavigate()
+  const stillHere = useStillHere()
   const [{ data: connection }, { data: catalog }] = useSuspenseQueries({
     queries: [
       getSiteConnectionsGetSuspenseQueryOptions(workspaceId, connectionId, {
@@ -78,6 +80,9 @@ function IntegrationConnection() {
   // A service the catalog does not list has a page only while something of it is connected. The
   // services in use were read again after the deletion, before this runs (src/queryClient.ts).
   const leave = () => {
+    if (!stillHere()) {
+      return
+    }
     const inUse = queryClient
       .getQueryData(servicesOptions.queryKey)
       ?.some((summary) => summary.providerId === providerId)

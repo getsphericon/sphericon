@@ -67,6 +67,10 @@ its path they are un-nested with a `_` suffix (`data-sources_/`), so the list do
   (`mutateAsync(variables, { onSuccess })`), which TanStack Query does not run once the dialog is
   gone, so a late success never pulls the person off another page. The toast stays on the hook. A
   create that opens its editor stays pending once it succeeds (`isPending || isSuccess`).
+- A page whose write leads elsewhere (a create page, the deletion of the record shown) navigates from
+  the hook and asks `useStillHere` first: the component that wrote, a menu's item for one, may be gone
+  while the person is still there. A write that ends their access (leaving a Workspace, a sign-out)
+  navigates without asking.
 - A dialog that shows a secret or a link once refuses closing while its write is pending (`pending`).
 - What the list shows of the dialog's result (the DNS records of a new domain, an invitation's link)
   goes through a context of Mantine's `createSafeContext`: the list provides what shows the result,

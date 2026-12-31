@@ -22,6 +22,7 @@ import {
   useSiteSegmentsUpdate,
 } from '../../generated/site-orval/site-segments/site-segments.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
+import { useStillHere } from '../../hooks/useStillHere.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { Route as segmentsDuplicateRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/duplicate.tsx'
 import { Route as segmentsEditRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/edit.tsx'
@@ -84,6 +85,7 @@ function SegmentCreateForm({
 
   const { t } = useTranslation()
   const navigate = useNavigate()
+  const stillHere = useStillHere()
   const { workspaceId } = workspaceRoute.useParams()
   const form = useAppForm({
     defaultValues: initial,
@@ -97,10 +99,12 @@ function SegmentCreateForm({
     mutation: {
       onSuccess: async (created) => {
         actionFeedback.success(t(($) => $.notifications.segmentCreated))
-        return navigate({
-          to: segmentsDetailRoute.to,
-          params: { workspaceId, segmentId: created.id },
-        })
+        if (stillHere()) {
+          await navigate({
+            to: segmentsDetailRoute.to,
+            params: { workspaceId, segmentId: created.id },
+          })
+        }
       },
       onError: (error) =>
         actionFeedback.error(

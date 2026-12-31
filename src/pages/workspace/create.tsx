@@ -22,6 +22,7 @@ import {
   useSiteWorkspacesCreate,
 } from '../../generated/site-orval/site-workspaces/site-workspaces.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
+import { useStillHere } from '../../hooks/useStillHere.ts'
 import { Route as indexRoute } from '../../routes/index.tsx'
 import { Route as overviewRoute } from '../../routes/workspaces/$workspaceId/index.tsx'
 import { Route as newWorkspaceRoute } from '../../routes/workspaces/new.tsx'
@@ -34,6 +35,7 @@ function CreateWorkspaceForm() {
 
   const { t } = useTranslation()
   const navigate = useNavigate()
+  const stillHere = useStillHere()
   const workspaces = useQuery(getSiteWorkspacesListQueryOptions())
   const hasWorkspaces = (workspaces.data?.length ?? 0) > 0
   const offer = useSuspenseQuery(getSiteNewWorkspaceGetSuspenseQueryOptions()).data
@@ -54,8 +56,11 @@ function CreateWorkspaceForm() {
   })
   const createMutation = useSiteWorkspacesCreate({
     mutation: {
-      onSuccess: async (created) =>
-        navigate({ to: overviewRoute.to, params: { workspaceId: created.id } }),
+      onSuccess: async (created) => {
+        if (stillHere()) {
+          await navigate({ to: overviewRoute.to, params: { workspaceId: created.id } })
+        }
+      },
       onError: (error) =>
         actionFeedback.error(
           error,

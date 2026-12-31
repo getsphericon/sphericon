@@ -25,6 +25,7 @@ import { getSiteWorkspacesListSuspenseQueryOptions } from '../../generated/site-
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { useNotify } from '../../hooks/useNotify.ts'
 import { useRoleLabels } from '../../hooks/useRoleLabels.ts'
+import { useStillHere } from '../../hooks/useStillHere.ts'
 import { Route as indexRoute } from '../../routes/index.tsx'
 import { Route as acceptInvitationRoute } from '../../routes/invitations/$token.tsx'
 import { Route as loginRoute } from '../../routes/sign-in.tsx'
@@ -87,6 +88,7 @@ function AcceptInvitation() {
   const roleLabels = useRoleLabels()
   const notify = useNotify()
   const navigate = useNavigate()
+  const stillHere = useStillHere()
   const { token } = acceptInvitationRoute.useParams()
   const location = useLocation()
   // Set when the server's provider callback sent the person back here without joining.
@@ -134,7 +136,9 @@ function AcceptInvitation() {
           title: t(($) => $.acceptInvitation.successTitle),
           message: joined ? messages.joined : messages.signIn,
         })
-        void navigate({ to: joined ? indexRoute.to : loginRoute.to })
+        if (stillHere()) {
+          void navigate({ to: joined ? indexRoute.to : loginRoute.to })
+        }
       },
       onError: (error) =>
         actionFeedback.error(

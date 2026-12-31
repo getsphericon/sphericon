@@ -41,6 +41,7 @@ import {
 } from '../generated/staff-orval/staffmember-signup-items/staffmember-signup-items.ts'
 import { useConfirmation } from '../hooks/useConfirmation.tsx'
 import { useMutationFeedback } from '../hooks/useMutationFeedback.ts'
+import { useStillHere } from '../hooks/useStillHere.ts'
 import { Route as consoleSignupItemsRoute } from '../routes/console/_authed/sign-up-items.tsx'
 import { Route as consoleSignupItemRoute } from '../routes/console/_authed/sign-up-items_.$itemId.tsx'
 import { formatDateTime } from './format.ts'
@@ -111,12 +112,15 @@ function DeleteItem({ item }: { item: StaffSignupItemResource }) {
   const { t } = useTranslation()
   const confirm = useConfirmation()
   const navigate = useNavigate()
+  const stillHere = useStillHere()
   const mutation = useStaffSignUpItemsDelete({
     mutation: {
       onSuccess: async () => {
         actionFeedback.success(t(($) => $.console.signupItem.deleteDone))
-        // The line half typed goes with the item.
-        return navigate({ to: consoleSignupItemsRoute.to, ignoreBlocker: true })
+        if (stillHere()) {
+          // The line half typed goes with the item.
+          await navigate({ to: consoleSignupItemsRoute.to, ignoreBlocker: true })
+        }
       },
       onError: (error) =>
         actionFeedback.error(

@@ -12,6 +12,7 @@ import { useAppForm } from '../../forms/useAppForm.ts'
 import { SiteForgotPasswordInput as zSiteForgotPasswordInput } from '../../generated/site-orval/forms.ts'
 import { useSiteAuthPasswordResetsCreate } from '../../generated/site-orval/site-auth/site-auth.ts'
 import { useBotCheck } from '../../hooks/useBotCheck.tsx'
+import { useStillHere } from '../../hooks/useStillHere.ts'
 import { Route as checkEmailRoute } from '../../routes/forgot-password_/check-email.tsx'
 import { Route as loginRoute } from '../../routes/sign-in.tsx'
 import { SigninRefusal } from './SigninRefusal.tsx'
@@ -19,6 +20,7 @@ import { SigninRefusal } from './SigninRefusal.tsx'
 export function ForgotPasswordPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
+  const stillHere = useStillHere()
 
   // Succeeds (202) whether or not the address exists, or has had its mails for the
   // hour, so a single confirmation state covers all of them — no account
@@ -26,7 +28,11 @@ export function ForgotPasswordPage() {
   const botCheck = useBotCheck('password_recovery')
   const mutation = useSiteAuthPasswordResetsCreate({
     mutation: {
-      onSuccess: async () => navigate({ to: checkEmailRoute.to, replace: true }),
+      onSuccess: async () => {
+        if (stillHere()) {
+          await navigate({ to: checkEmailRoute.to, replace: true })
+        }
+      },
       // The token is spent by any answer that refuses the request: the widget makes a new one.
       onError: () => {
         botCheck.reset()

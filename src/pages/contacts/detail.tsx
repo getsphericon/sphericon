@@ -32,6 +32,7 @@ import { getSiteEventsListSuspenseQueryOptions } from '../../generated/site-orva
 import { getSiteMessagesListQueryOptions } from '../../generated/site-orval/site-messages/site-messages.ts'
 import { useHistoryActions } from '../../hooks/useHistoryActions.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
+import { useStillHere } from '../../hooks/useStillHere.ts'
 import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts.tsx'
 import { Route as channelsRoute } from '../../routes/workspaces/$workspaceId/contacts_/$contactId/channels.tsx'
 import { Route as contactsEditRoute } from '../../routes/workspaces/$workspaceId/contacts_/$contactId/edit.tsx'
@@ -75,9 +76,12 @@ function ContactActions({
   const [open, dialog] = useDisclosure()
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const actions = useContactActions(workspaceId, async () =>
-    navigate({ to: contactsRoute.to, params: { workspaceId } }),
-  )
+  const stillHere = useStillHere()
+  const actions = useContactActions(workspaceId, async () => {
+    if (stillHere()) {
+      await navigate({ to: contactsRoute.to, params: { workspaceId } })
+    }
+  })
 
   return (
     <>

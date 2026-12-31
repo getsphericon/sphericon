@@ -7,7 +7,9 @@ import { getSiteCapturedMessagesDeleteUrl } from '../../generated/site-orval/sit
 import { Route as capturedMessageRoute } from '../../routes/workspaces/$workspaceId/captured-messages/$messageId/index.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { testId } from '../../test/payloads.ts'
+import { idle } from '../../test/queryClients.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
+import { requestGate } from '../../test/requestGate.ts'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { CapturedMessagePage } from './detail.tsx'
@@ -82,28 +84,45 @@ test('keeps the images of the message from loading until they are shown', async 
   await expect.element(screen.getByRole('button', { name: 'Show images' })).not.toBeInTheDocument()
 })
 
-test('deletes the message from its menu once the confirmation is accepted', async () => {
-  let deleted = false
+// The deletion, held until `gate` lets it answer, confirmed from the page's menu.
+async function confirmDeletion(gate: ReturnType<typeof requestGate>) {
   serve()
   worker.use(
     http.delete<{ workspaceId: string; capturedMessageId: string }>(
       getSiteCapturedMessagesDeleteUrl(':workspaceId', ':capturedMessageId'),
-      () => {
-        deleted = true
+      async () => {
+        await gate.hold()
         return new HttpResponse(null, { status: 204 })
       },
     ),
   )
-  const { screen } = await renderWithRouter(<CapturedMessagePage />, MESSAGE_ROUTE)
-
-  const actions = screen.getByRole('button', { name: 'Message actions' })
-  await expect.element(actions).toHaveTextContent('Message actions')
-  await actions.click()
+  const { screen, router } = await renderWithRouter(<CapturedMessagePage />, MESSAGE_ROUTE)
+  await screen.getByRole('button', { name: 'Message actions' }).click()
   await screen.getByRole('menuitem', { name: 'Delete' }).click()
   const dialog = screen.getByRole('dialog', { name: 'Delete captured message' })
   await expect.element(dialog.getByText('Welcome aboard', { exact: true })).toBeVisible()
-  expect(deleted).toBe(false)
   await dialog.getByRole('button', { name: 'Delete' }).click()
+  await gate.received
+  return { screen, router }
+}
 
-  await expect.poll(() => deleted).toBe(true)
+test('a deleted message leaves its page for the list', async () => {
+  const gate = requestGate()
+  const { router } = await confirmDeletion(gate)
+
+  gate.release()
+
+  await expect.poll(() => router.state.location.pathname).toBe('/workspaces/101/captured-messages')
+})
+
+test('a deletion that succeeds after the person left the page does not pull them back', async () => {
+  const gate = requestGate()
+  const { screen, router } = await confirmDeletion(gate)
+  await router.navigate({ to: '/account' })
+
+  gate.release()
+
+  await expect.element(screen.getByText('Captured message deleted')).toBeVisible()
+  await idle()
+  expect(router.state.location.pathname).toBe('/account')
 })

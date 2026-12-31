@@ -21,6 +21,7 @@ import {
   getSiteConnectionsCatalogSuspenseQueryOptions,
 } from '../../../generated/site-orval/site-connections/site-connections.ts'
 import { getSiteIntegrationsListSuspenseQueryOptions } from '../../../generated/site-orval/site-integrations/site-integrations.ts'
+import { useStillHere } from '../../../hooks/useStillHere.ts'
 import { Route as sendingProvidersRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers.tsx'
 import { Route as providerRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId.tsx'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId.tsx'
@@ -47,6 +48,7 @@ type AccountPage = Pick<SendingAccountSectionProps, 'workspace'> & {
 function SendingAccount() {
   const { workspaceId, providerId, accountId } = Route.useParams()
   const navigate = Route.useNavigate()
+  const stillHere = useStillHere()
   const { t } = useTranslation()
   const [{ data: connection }, { data: catalog }, { data: senders }] = useSuspenseQueries({
     queries: [
@@ -88,9 +90,11 @@ function SendingAccount() {
             canCheck={connection.canCheck}
             accessOnPage
             menuLabel={t(($) => $.settings.sendingProviders.account.actions)}
-            onDelete={() =>
-              void navigate({ to: providerRoute.to, params: { workspaceId, providerId } })
-            }
+            onDelete={() => {
+              if (stillHere()) {
+                void navigate({ to: providerRoute.to, params: { workspaceId, providerId } })
+              }
+            }}
           />
         )}
       >

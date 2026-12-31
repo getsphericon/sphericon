@@ -35,6 +35,7 @@ import {
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { useScheduleText } from '../../hooks/useScheduleText.ts'
+import { useStillHere } from '../../hooks/useStillHere.ts'
 import { useUploadRunning } from '../../hooks/useUploadRunning.ts'
 import { Route as broadcastsRoute } from '../../routes/workspaces/$workspaceId/broadcasts.tsx'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
@@ -175,6 +176,7 @@ export function BroadcastEditor({
 
   const { t } = useTranslation()
   const navigate = useNavigate()
+  const stillHere = useStillHere()
   const { formatLocalDateTime } = useFormat()
   const { localTimeText } = useScheduleText()
   const { workspaceId } = workspaceRoute.useParams()
@@ -211,7 +213,11 @@ export function BroadcastEditor({
   })
   const picked = useSelector(scheduleForm.store, (state) => state.values)
 
-  const toReport = async () => navigate({ to: report, params: { workspaceId, broadcastId } })
+  const toReport = async () => {
+    if (stillHere()) {
+      await navigate({ to: report, params: { workspaceId, broadcastId } })
+    }
+  }
   // The Broadcast's Send and the review of each delivery are writes of its form, the form's submits
   // (ADR 0205): a refusal of either shows at the field it names, as a refused Save does.
   const review = useMutation({
