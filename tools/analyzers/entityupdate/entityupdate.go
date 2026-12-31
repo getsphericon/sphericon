@@ -1,4 +1,4 @@
-// Package entityupdate enforces rule 18 of docs/standards/review-rules.md for a loaded entity: it
+// Package entityupdate enforces rule 18 of REVIEW.md for a loaded entity: it
 // refuses its update (ADR 0017). An entity loaded through the
 // scoped client still carries the raw client, so `tag.Update()` writes past the Workspace scope; the
 // update goes by id through the scoped client instead (`s.Tag().UpdateOneID(id)`). What is an entity

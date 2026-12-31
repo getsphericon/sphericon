@@ -1,6 +1,7 @@
 # yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
 # CodeRabbit reviews pull requests here. Its check is not required to merge. What is not set below is its default,
-# which already reads every AGENTS.md and skips lock files and the folders named gen and generated.
+# which already reads every AGENTS.md and the root REVIEW.md, and skips lock files and the folders named gen and
+# generated.
 reviews:
   # It would write into the pull request's description, which is the author's own text and is checked
   # (check:pr-body, check:upgrade).
@@ -33,7 +34,7 @@ knowledge_base:
   code_guidelines:
     # Without applyTo a guideline applies to its own directory alone.
     filePatterns:
-      - files: 'CODING_STANDARDS.md,docs/standards/review-rules.md'
+      - files: 'CODING_STANDARDS.md'
         applyTo: '**/*'
       - files: 'docs/standards/ui.md'
         applyTo: 'src/**'

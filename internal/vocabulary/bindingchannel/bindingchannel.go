@@ -8,7 +8,7 @@ import "github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 
 // Channel is a Channel a Binding can be on.
 //
-// It is a closed enum (rule 19 of docs/standards/review-rules.md).
+// It is a closed enum (rule 19 of REVIEW.md).
 type Channel string
 
 const (

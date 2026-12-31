@@ -8,7 +8,7 @@ import "github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 
 // Kind is what a financial fact of an Order is.
 //
-// It is a closed enum (rule 19 of docs/standards/review-rules.md): a new kind is added by adding
+// It is a closed enum (rule 19 of REVIEW.md): a new kind is added by adding
 // its constant, then following the lint errors.
 type Kind string
 
@@ -32,7 +32,7 @@ func (Kind) Values() []string { return order.Values() }
 // Held is what a financial fact is that arrived before its Order: only a change of one, never the
 // purchase itself.
 //
-// It is a closed enum (rule 19 of docs/standards/review-rules.md).
+// It is a closed enum (rule 19 of REVIEW.md).
 type Held string
 
 const (

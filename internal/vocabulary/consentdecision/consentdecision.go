@@ -5,7 +5,7 @@ import "github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 
 // Decision is what a person decided about a Sign-up item.
 //
-// It is a closed enum (rule 19 of docs/standards/review-rules.md): a member is added by adding its
+// It is a closed enum (rule 19 of REVIEW.md): a member is added by adding its
 // constant and its place in order, then following the lint errors.
 type Decision string
 
@@ -29,7 +29,7 @@ func (Decision) Values() []string { return decisionOrder.Values() }
 
 // Source is where a consent decision was made.
 //
-// It is a closed enum (rule 19 of docs/standards/review-rules.md): a member is added by adding its
+// It is a closed enum (rule 19 of REVIEW.md): a member is added by adding its
 // constant and its place in order, then following the lint errors.
 type Source string
 

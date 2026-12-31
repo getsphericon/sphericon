@@ -8,7 +8,7 @@ build: done
 
 `internal/testhelper.Setup` builds the Instance from the production container (`app.Container`) and
 overrides only the seams it names: the clock, the database, the License, the senders, the DNS
-(`internal/AGENTS.md`). A domain module's test takes the module from the container. It gets no
+(`docs/agents/go-tests.md`). A domain module's test takes the module from the container. It gets no
 wiring of its own.
 
 The harness is therefore wiring, and its closure is the program. At `ef985ccfb` it closes over 343 of

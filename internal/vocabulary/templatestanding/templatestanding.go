@@ -4,7 +4,7 @@ package templatestanding
 
 // Standing is what a source held for its template waits for.
 //
-// It is a closed enum (rule 19 of docs/standards/review-rules.md).
+// It is a closed enum (rule 19 of REVIEW.md).
 type Standing string
 
 const (

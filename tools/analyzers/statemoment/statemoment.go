@@ -1,4 +1,4 @@
-// Package statemoment enforces rule 7 of docs/standards/review-rules.md (ADR 0109): a state field is a
+// Package statemoment enforces rule 7 of REVIEW.md (ADR 0109): a state field is a
 // machine or a latch, ent/schema declares which (schema.Form), and it is written only through the
 // `lifecycle` primitives.
 //

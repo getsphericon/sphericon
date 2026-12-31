@@ -1,6 +1,6 @@
 # Removing presentation assertions
 
-[Review rule 12](../standards/review-rules.md#tests) applies to each assertion. Ask what would
+[Review rule 12](../../REVIEW.md#tests) applies to each assertion. Ask what would
 break for the user if the expectation failed. A redesign can change the cursor, typography, or
 arrangement of a screen while preserving everything the user can do. Those choices belong in the
 [UI standard](../standards/ui.md) and design review.

@@ -7,7 +7,7 @@ import "github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 // Reason is why a webhook endpoint is off: an owner turned it off, the receiver answered 410, or deliveries
 // failed for longer than the window.
 //
-// It is a closed enum (rule 19 of docs/standards/review-rules.md): a new reason is added by
+// It is a closed enum (rule 19 of REVIEW.md): a new reason is added by
 // adding its constant, then following the lint errors, which name reasonOrder below among the tables and
 // switches that do not list it.
 type Reason string

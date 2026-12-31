@@ -12,7 +12,7 @@ import (
 
 // Reason is why a send is Held.
 //
-// It is a closed enum (rule 19 of docs/standards/review-rules.md): a new reason is added by adding
+// It is a closed enum (rule 19 of REVIEW.md): a new reason is added by adding
 // its constant, then following the lint errors, which name order and source below among the tables
 // and switches that do not list it.
 type Reason string

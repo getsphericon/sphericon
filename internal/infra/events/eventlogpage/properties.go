@@ -25,7 +25,7 @@ const (
 
 // PropertyType is what a property's value is, in the words of the tests a Condition has for it.
 //
-// It is a closed enum (rule 19 of docs/standards/review-rules.md): the kinds of a JSON value.
+// It is a closed enum (rule 19 of REVIEW.md): the kinds of a JSON value.
 type PropertyType string
 
 const (

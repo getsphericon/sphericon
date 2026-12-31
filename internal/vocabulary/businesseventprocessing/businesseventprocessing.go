@@ -12,7 +12,7 @@ import (
 
 // State is how far the processing of a Business event delivery has come.
 //
-// It is a closed enum (rule 19 of docs/standards/review-rules.md).
+// It is a closed enum (rule 19 of REVIEW.md).
 type State string
 
 const (
@@ -53,7 +53,7 @@ type Operation struct {
 // valid value of it, or a phone that cannot be read. An alias key or a core attribute is named as
 // the contracts name it.
 //
-// It is a closed enum (rule 19 of docs/standards/review-rules.md).
+// It is a closed enum (rule 19 of REVIEW.md).
 type LeftOut string
 
 const (

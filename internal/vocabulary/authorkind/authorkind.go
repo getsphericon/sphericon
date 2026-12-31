@@ -7,7 +7,7 @@ import "github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 
 // Kind is what wrote a change.
 //
-// It is a closed enum (rule 19 of docs/standards/review-rules.md). A new kind (ADR 0139's
+// It is a closed enum (rule 19 of REVIEW.md). A new kind (ADR 0139's
 // assistant) is added by adding its constant, then following the lint errors, which name order
 // below among the tables and switches that do not list it, and those of `mise run generate`, where
 // goverter maps it to the contract's AuthorKind.

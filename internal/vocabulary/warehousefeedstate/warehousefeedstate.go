@@ -10,7 +10,7 @@ import (
 
 // State is what a Member last asked of a feed.
 //
-// It is a closed enum (rule 19 of docs/standards/review-rules.md).
+// It is a closed enum (rule 19 of REVIEW.md).
 type State string
 
 const (
@@ -30,7 +30,7 @@ func (State) Values() []string { return states.Values() }
 
 // Interval is how often a feed loads its tables.
 //
-// It is a closed enum (rule 19 of docs/standards/review-rules.md).
+// It is a closed enum (rule 19 of REVIEW.md).
 type Interval string
 
 const (
@@ -69,7 +69,7 @@ func (i Interval) Duration() time.Duration {
 
 // Table is a table of a feed, by the name it has in every database.
 //
-// It is a closed enum (rule 19 of docs/standards/review-rules.md). A new table starts in the contract, the
+// It is a closed enum (rule 19 of REVIEW.md). A new table starts in the contract, the
 // warehouse.Tables of the integrations module. Here it needs
 //   - its constant and its place in the order below, then `mise run generate`;
 //   - its name in both API contracts: WarehouseFeedTableName and SiteWarehouseFeedTableName in typespec/;
@@ -102,7 +102,7 @@ func (Table) Values() []string { return tables.Values() }
 
 // LoadState is how far a table has come.
 //
-// It is a closed enum (rule 19 of docs/standards/review-rules.md).
+// It is a closed enum (rule 19 of REVIEW.md).
 type LoadState string
 
 const (
@@ -125,7 +125,7 @@ func (LoadState) Values() []string { return loadStates.Values() }
 
 // StartOverReason is why a table is loaded anew.
 //
-// It is a closed enum (rule 19 of docs/standards/review-rules.md).
+// It is a closed enum (rule 19 of REVIEW.md).
 type StartOverReason string
 
 const (

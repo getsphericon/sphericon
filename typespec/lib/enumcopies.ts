@@ -1,4 +1,4 @@
-// Rule 6 inside the contract (docs/standards/review-rules.md): an enum whose own members repeat
+// Rule 6 inside the contract (REVIEW.md): an enum whose own members repeat
 // every member of another enum repeats it, and `...Other` belongs there. The generated OpenAPI
 // cannot tell a spread from a copy, so the check reads the compiled program: the compiler resolves
 // a spread into members that record the member they came from (`sourceMember`), and the members

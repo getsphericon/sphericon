@@ -24,7 +24,7 @@ import (
 )
 
 // CampaignRowKind is what a row of the report of campaigns is of. It is a closed enum (rule 19 of
-// docs/standards/review-rules.md).
+// REVIEW.md).
 type CampaignRowKind string
 
 const (

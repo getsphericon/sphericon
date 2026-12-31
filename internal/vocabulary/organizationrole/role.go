@@ -5,7 +5,7 @@ import "github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 
 // Role is what a User may do in an Organization; most have neither.
 //
-// It is a closed enum (rule 19 of docs/standards/review-rules.md): a member is added by adding its
+// It is a closed enum (rule 19 of REVIEW.md): a member is added by adding its
 // constant and its place in order, then following the lint errors.
 type Role string
 

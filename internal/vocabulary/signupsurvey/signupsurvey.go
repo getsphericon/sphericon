@@ -5,7 +5,7 @@ import "github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 
 // Role is the role a person gave in the sign-up survey.
 //
-// It is a closed enum (rule 19 of docs/standards/review-rules.md): a member is added by adding its
+// It is a closed enum (rule 19 of REVIEW.md): a member is added by adding its
 // constant and its place in order, then following the lint errors.
 type Role string
 
@@ -31,7 +31,7 @@ func (Role) Values() []string { return roleOrder.Values() }
 
 // CompanySize is the company size a person gave.
 //
-// It is a closed enum (rule 19 of docs/standards/review-rules.md): a member is added by adding its
+// It is a closed enum (rule 19 of REVIEW.md): a member is added by adding its
 // constant and its place in order, then following the lint errors.
 type CompanySize string
 
@@ -61,7 +61,7 @@ func (CompanySize) Values() []string { return companySizeOrder.Values() }
 
 // MainGoal is the main goal a person gave.
 //
-// It is a closed enum (rule 19 of docs/standards/review-rules.md): a member is added by adding its
+// It is a closed enum (rule 19 of REVIEW.md): a member is added by adding its
 // constant and its place in order, then following the lint errors.
 type MainGoal string
 
@@ -89,7 +89,7 @@ func (MainGoal) Values() []string { return mainGoalOrder.Values() }
 
 // HeardFrom is where a person heard of the app.
 //
-// It is a closed enum (rule 19 of docs/standards/review-rules.md): a member is added by adding its
+// It is a closed enum (rule 19 of REVIEW.md): a member is added by adding its
 // constant and its place in order, then following the lint errors.
 type HeardFrom string
 

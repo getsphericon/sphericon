@@ -28,7 +28,7 @@ func (e Elsewhere) Place() Place { return Place{Origin: e.Origin, AccountID: e.A
 // Choice is what the reads of a Connection do with spend that a person gives, by hand, by file or through the API,
 // for the same campaigns and days.
 //
-// It is a closed enum (rule 19 of docs/standards/review-rules.md).
+// It is a closed enum (rule 19 of REVIEW.md).
 type Choice string
 
 const (

@@ -25,7 +25,7 @@ can. A person who runs sphericon without an agent met each of these as a wall.
 Leaving the app as a support console behind the agents makes every new capability cheaper (a
 contract and an MCP tool, no screen), and was rejected: the open app is also the product a
 Self-hoster runs without an agent. Recording the rule only in `AGENTS.md` was rejected because a
-reviewer would not check it; it is rule 16 of `docs/standards/review-rules.md`.
+reviewer would not check it; it is rule 16 of `REVIEW.md`.
 
 ## Consequences
 

@@ -5,7 +5,7 @@ import "github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 
 // Reason is why a Destination is suppressed.
 //
-// It is a closed enum (rule 19 of docs/standards/review-rules.md).
+// It is a closed enum (rule 19 of REVIEW.md).
 type Reason string
 
 const (
@@ -26,7 +26,7 @@ func (Reason) Values() []string { return order.Values() }
 
 // Origin is who added a Suppression.
 //
-// It is a closed enum (rule 19 of docs/standards/review-rules.md).
+// It is a closed enum (rule 19 of REVIEW.md).
 type Origin string
 
 const (

@@ -1,4 +1,4 @@
-// Package handmapper enforces rule 1 of docs/standards/review-rules.md in both directions of the API
+// Package handmapper enforces rule 1 of REVIEW.md in both directions of the API
 // contract, each of which goverter generates.
 //
 // Output: an ent entity becomes an API resource only through the generated goverter converter. A

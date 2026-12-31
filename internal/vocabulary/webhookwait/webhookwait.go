@@ -7,7 +7,7 @@ import "github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 // State is what a kept Webhook delivery waits for. A delivery that waits for nothing has none: it had
 // its turn, or was given up.
 //
-// It is a closed enum (rule 19 of docs/standards/review-rules.md): a new state is added by adding
+// It is a closed enum (rule 19 of REVIEW.md): a new state is added by adding
 // its constant, then following the lint errors, which name order below among the tables and
 // switches that do not list it.
 type State string

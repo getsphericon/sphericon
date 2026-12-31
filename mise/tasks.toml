@@ -563,7 +563,7 @@ description = "Review rule 1: fail when committed generated output differs from 
 # internal/domain/instance/upgradenote/CHANGELOG.md (release-only copies); none is produced by `generate`.
 run = [
   { task = "generate" },
-  '''test -z "$(git status --porcelain)" || { echo 'Review rule 1 (docs/standards/review-rules.md): generated files must come from the generator, never from a hand edit or a stale run. Run `mise run generate` and commit the result. Differing files:'; git status --short; git diff | head -80; exit 1; }''',
+  '''test -z "$(git status --porcelain)" || { echo 'Review rule 1 (REVIEW.md): generated files must come from the generator, never from a hand edit or a stale run. Run `mise run generate` and commit the result. Differing files:'; git status --short; git diff | head -80; exit 1; }''',
 ]
 
 # --- checks ----------------------------------------------------------------------
@@ -590,6 +590,7 @@ depends = [
   "check:generated-marks",
   "check:typos",
   "check:adr",
+  "check:agnix",
   "check:helm",
   "check:compose",
   "check:links",
@@ -946,6 +947,15 @@ description = "What the contract daemon logged for failed requests and recovered
 # pitchfork stores a JSON line reformatted (msg:request failed), so the message is matched by its
 # words, through pitchfork's own filter, and never by its JSON.
 run = "mise daemons logs contract --grep 'request failed' --grep 'panic recovered' | head -20 || true"
+
+["check:agnix"]
+description = "Agent configuration: AGENTS.md, hooks and settings (agnix --strict, .agnix.toml; the linked skills are excluded)"
+run = '''
+if [ "$(uname -sm)" = "Darwin x86_64" ]; then
+  echo "agnix has no release for this Mac: check:agnix is left to CI"; exit 0
+fi
+agnix --strict
+'''
 
 ["check:links"]
 description = "Links between the Markdown files of the repository and their #fragments resolve (lychee --offline, lychee.toml)"

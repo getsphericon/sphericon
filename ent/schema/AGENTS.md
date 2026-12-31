@@ -42,7 +42,7 @@
   (ADR 0047).
 - **`migrations/` is the whole schema**: the app tables (diffed from ent) and river's tables.
   Nothing creates schema at boot: the
-  server runs the same goose migrations (`internal/infra/db.Migrate`, `sphericon migrate`), and the
+  server runs the same goose migrations (`Migrate` of `internal/infra/db`, `sphericon migrate`), and the
   tests' template databases are built by that same function, so tests run against the schema
   production gets. After an `ent/schema` edit the tests fail until `mise run db:migration` has written
   its migration.

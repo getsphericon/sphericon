@@ -5,7 +5,7 @@ import "github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 
 // State is where a Broadcast stands in its send: a draft, scheduled for a time, sending, or how it ended.
 //
-// It is a closed enum (rule 19 of docs/standards/review-rules.md): a new send state is added by
+// It is a closed enum (rule 19 of REVIEW.md): a new send state is added by
 // adding its constant, then following the lint errors, which name stateOrder below among the tables and
 // switches that do not list it.
 type State string

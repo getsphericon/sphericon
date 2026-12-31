@@ -1,4 +1,4 @@
-// Package closedset lists the members of a closed enum (rule 19 of docs/standards/review-rules.md)
+// Package closedset lists the members of a closed enum (rule 19 of REVIEW.md)
 // from the one table the enum keeps of them: an Order, a map literal keyed by the enum that the
 // closedenum analyzer checks names every member. A member added to the enum without its place there
 // fails the lint, so the lists read from it (an ent enum column's values, a report's counts) never

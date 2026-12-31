@@ -1,4 +1,4 @@
-// Package rawsql enforces rule 4 of docs/standards/review-rules.md for raw SQL: a statement run as text
+// Package rawsql enforces rule 4 of REVIEW.md for raw SQL: a statement run as text
 // (ExecContext, QueryContext, QueryRowContext and database/sql's Exec, Query, QueryRow) or a raw
 // fragment spliced into an ent query (entgo.io/ent/dialect/sql's P, ExprFunc, Expr, ExprP, Raw, or
 // SQL text glued from a string literal and handed to any other function or method of that package,

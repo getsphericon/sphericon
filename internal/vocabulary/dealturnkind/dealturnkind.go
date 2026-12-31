@@ -6,7 +6,7 @@ import "github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 
 // Kind is how a deal turned.
 //
-// It is a closed enum (rule 19 of docs/standards/review-rules.md).
+// It is a closed enum (rule 19 of REVIEW.md).
 type Kind string
 
 const (

@@ -6,7 +6,7 @@ import "github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 
 // RotationState is whether a tracking host is the one in use, its replacement, or retired.
 //
-// It is a closed enum (rule 19 of docs/standards/review-rules.md): a new member is added by adding
+// It is a closed enum (rule 19 of REVIEW.md): a new member is added by adding
 // its constant, then following the lint errors, which name order among the tables and switches
 // that do not list it.
 type RotationState string
@@ -25,7 +25,7 @@ func (RotationState) Values() []string { return rotationStateOrder.Values() }
 
 // ServingState is how far a tracking host is from serving.
 //
-// It is a closed enum (rule 19 of docs/standards/review-rules.md): a new member is added by adding
+// It is a closed enum (rule 19 of REVIEW.md): a new member is added by adding
 // its constant, then following the lint errors, which name order among the tables and switches
 // that do not list it.
 type ServingState string
@@ -47,7 +47,7 @@ func (ServingState) Values() []string { return servingStateOrder.Values() }
 
 // Reason is why a tracking host is refused its place.
 //
-// It is a closed enum (rule 19 of docs/standards/review-rules.md): a new member is added by adding
+// It is a closed enum (rule 19 of REVIEW.md): a new member is added by adding
 // its constant, then following the lint errors, which name order among the tables and switches
 // that do not list it.
 type Reason string
@@ -65,7 +65,7 @@ func (Reason) Values() []string { return reasonOrder.Values() }
 
 // ChangeState is the state a host entered or left, as its change is recorded.
 //
-// It is a closed enum (rule 19 of docs/standards/review-rules.md): a new member is added by adding
+// It is a closed enum (rule 19 of REVIEW.md): a new member is added by adding
 // its constant, then following the lint errors, which name order among the tables and switches
 // that do not list it.
 type ChangeState string

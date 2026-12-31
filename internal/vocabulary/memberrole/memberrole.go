@@ -5,7 +5,7 @@ import "github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 
 // Role is what a member may do in a Workspace.
 //
-// It is a closed enum (rule 19 of docs/standards/review-rules.md): a member is added by adding its
+// It is a closed enum (rule 19 of REVIEW.md): a member is added by adding its
 // constant and its place in order, then following the lint errors.
 type Role string
 
@@ -27,7 +27,7 @@ func (Role) Values() []string { return roleOrder.Values() }
 
 // Invited is a role an Invitation offers: an owner is never invited.
 //
-// It is a closed enum (rule 19 of docs/standards/review-rules.md): a member is added by adding its
+// It is a closed enum (rule 19 of REVIEW.md): a member is added by adding its
 // constant and its place in order, then following the lint errors.
 type Invited string
 

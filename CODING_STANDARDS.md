@@ -1,7 +1,7 @@
 # Coding standards
 
 How the repo does things: mechanics, tools and conventions. The rules a change is reviewed against
-are in `docs/standards/review-rules.md`: read it too, and do not restate a rule here. How the repo is
+are in `REVIEW.md`: read it too, and do not restate a rule here. How the repo is
 built, run and generated is in `AGENTS.md`; the vocabulary is in `GLOSSARY.md`.
 
 ## Code shape
@@ -100,7 +100,7 @@ built, run and generated is in `AGENTS.md`; the vocabulary is in `GLOSSARY.md`.
 
 ## Project checks
 
-Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs/standards/review-rules.md`).
+Two kinds of check run in `mise run check`, chosen by what the rule needs (`REVIEW.md`).
 
 - **Syntax only: an ast-grep rule** (`ast-grep/rules`, tests in `ast-grep/tests`, run by `mise run check:ast`).
   `ast-grep test` gives its cases no path, so a rule's `files` and `ignores` are tested by a path
@@ -260,7 +260,7 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   test, which the reviewer checks. The same write in a helper of the test file needs the reason, which
   says why every caller checks it.
   What counts as the operation under test is rule 10; any other test takes its rows, in the state it needs,
-  from `fixtures/` (add a row, `internal/AGENTS.md`). The test harness (`internal/testhelper`) is read like a
+  from `fixtures/` (add a row, `docs/agents/go-tests.md`). The test harness (`internal/testhelper`) is read like a
   test: a helper writes a row only when that write is what its caller checks, and names that reason, and
   the test that calls it names its own.
 - **Rule 11, `weakassert`.** In a `_test.go` file, a testify `assert` or `require` `Greater`, `GreaterOrEqual`,

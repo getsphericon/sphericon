@@ -1,4 +1,4 @@
-// Package testwrites enforces rule 10 of docs/standards/review-rules.md: a test creates, changes or deletes
+// Package testwrites enforces rule 10 of REVIEW.md: a test creates, changes or deletes
 // rows itself only when that write is the operation under test. These calls in a `_test.go` file must
 // carry a comment `// test writes: <why the write is the subject>` on the line above the statement that
 // holds it, or trailing on its line:
@@ -57,7 +57,7 @@ import (
 
 const marker = "test writes:"
 
-const fix = "add or change a fixture row (see internal/AGENTS.md); if the write is the operation under test, write `// " +
+const fix = "add or change a fixture row (see docs/agents/go-tests.md); if the write is the operation under test, write `// " +
 	marker + " <reason>` on the line above"
 
 // Path is the way a function that writes rows reaches them.

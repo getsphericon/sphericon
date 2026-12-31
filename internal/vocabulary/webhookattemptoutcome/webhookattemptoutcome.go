@@ -8,7 +8,7 @@ import "github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 
 // Outcome is whether an attempt was delivered.
 //
-// It is a closed enum (rule 19 of docs/standards/review-rules.md): a decision over it names both
+// It is a closed enum (rule 19 of REVIEW.md): a decision over it names both
 // members.
 type Outcome string
 

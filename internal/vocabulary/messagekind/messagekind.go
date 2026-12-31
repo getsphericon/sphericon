@@ -7,7 +7,7 @@ import "github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 
 // Kind is the surface that asked for an Outbound message.
 //
-// It is a closed enum (rule 19 of docs/standards/review-rules.md): a new member is added by adding
+// It is a closed enum (rule 19 of REVIEW.md): a new member is added by adding
 // its constant, then following the lint errors, which name order among the tables and switches
 // that do not list it.
 type Kind string

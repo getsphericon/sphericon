@@ -8,7 +8,7 @@ import "github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 // answered, active once it confirmed the subscription, failed when it did not. A confirmed removal
 // keeps no state: the subscription is gone.
 //
-// It is a closed enum (rule 19 of docs/standards/review-rules.md): a new state is added by adding
+// It is a closed enum (rule 19 of REVIEW.md): a new state is added by adding
 // its constant, then following the lint errors.
 type State string
 

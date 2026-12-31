@@ -6,7 +6,7 @@ import "github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 // Outcome is how a Notify ended: queued (a Notice's event was published), or skipped with a
 // SkipReason.
 //
-// It is a closed enum (rule 19 of docs/standards/review-rules.md): a new outcome is added by
+// It is a closed enum (rule 19 of REVIEW.md): a new outcome is added by
 // adding its constant, then following the lint errors, which name outcomeOrder below among the tables and
 // switches that do not list it.
 type Outcome string

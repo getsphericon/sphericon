@@ -73,5 +73,5 @@ database. Replace outside systems with controlled stubs; control time, jobs and 
 | A provider's inbound callbacks or a new Inbound adapter           | [Inbound adapters](architecture/inbound-adapters.md)                                      |
 | A frontend route, page, form, query or list                       | [Frontend](architecture/frontend.md), [UI standards](standards/ui.md)                     |
 
-The [review rules](standards/review-rules.md) define what each change must satisfy;
+The [review rules](../REVIEW.md) define what each change must satisfy;
 [coding standards](../CODING_STANDARDS.md) cover implementation and testing conventions.

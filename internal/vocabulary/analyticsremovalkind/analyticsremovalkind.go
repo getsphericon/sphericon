@@ -6,7 +6,7 @@ import "github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 
 // Kind is what a removal removes: the subject id of the row names the one erased or deleted.
 //
-// It is a closed enum (rule 19 of docs/standards/review-rules.md): a new kind is added by adding
+// It is a closed enum (rule 19 of REVIEW.md): a new kind is added by adding
 // its constant, then following the lint errors.
 type Kind string
 

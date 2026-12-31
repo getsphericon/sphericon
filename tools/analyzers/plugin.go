@@ -1,5 +1,5 @@
 // Package analyzers is the golangci-lint module plugin that carries the project's own
-// go/analysis checks (docs/standards/review-rules.md). `golangci-lint custom` builds it into
+// go/analysis checks (REVIEW.md). `golangci-lint custom` builds it into
 // .bin/custom-gcl through .custom-gcl.yml. The coreport run also checks generated files.
 package analyzers
 

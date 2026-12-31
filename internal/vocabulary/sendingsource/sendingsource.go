@@ -18,7 +18,7 @@ import (
 // Kind is what a Sending source is: every message of the Workspace on a Channel, all Broadcasts,
 // one Automation, or one Topic (ADR 0276).
 //
-// It is a closed enum (rule 19 of docs/standards/review-rules.md): a new kind is added by adding
+// It is a closed enum (rule 19 of REVIEW.md): a new kind is added by adding
 // its constant, then following the lint errors.
 type Kind string
 
