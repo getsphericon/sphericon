@@ -178,9 +178,9 @@ type UpsertInput struct {
 	Core
 
 	SubjectID, Email, Phone *string
-	// EmailVerified is what the write says of the address it names, else of the one the Contact
-	// holds (ADR 0428). It goes with an Email the write leaves out, and a Contact whose address
-	// stays another one is not touched by it.
+	// EmailVerified is what the write says of the address it names; only a clear may speak of the one
+	// the Contact holds (ADR 0428). It goes with an Email the write leaves out, and a Contact whose
+	// address stays another one is not touched by it.
 	EmailVerified                  EmailVerified
 	GuessedTimeZone, GuessedLocale *string
 	CustomFields                   map[string]any
