@@ -211,6 +211,8 @@
   "errors.phone_exists": "phone already exists",
   "errors.phone_invalid": "phone is not a phone number, enter it like +1 415 555 0100",
   "reasons.hold_template_unavailable": "Meta does not let the WhatsApp template be sent: it is retried once it may be approved again, or waits until another template is picked",
+  "warnings.live_email_taken": "the email was left out because another contact holds it",
+  "warnings.live_phone_taken": "the phone was left out because another contact holds it",
   "warnings.live_phone_consent": "the phone replaced a number that had consent to texts, and the new number has none, so texts to this contact stop until it is confirmed",
   "warnings.live_phone_left_out": "the phone was left out, since it is no phone number or lacks its country code",
   "warnings.live_other_feed": "A different feed is authoritative for this order origin",

@@ -103,9 +103,7 @@ func TestExternalContactsBatchUpsertCarriesCustomFields(t *testing.T) {
 	assert.Equal(t, "gold", stored.CustomFields["tier"])
 }
 
-// A batch item's failure is worded for the caller: a conflict and a missing alias key say
-// so in the module's own words.
-func TestABatchItemFailureIsWordedForTheCaller(t *testing.T) {
+func TestABatchDistinguishesATakenPhoneWarningFromAMissingIdentityFailure(t *testing.T) {
 	env := testhelper.Setup(t)
 	taken := env.Unscoped.Contact.GetX(t.Context(), fixtures.ContactExportSubjectID).Phone
 	require.NotNil(t, taken)
@@ -120,7 +118,10 @@ func TestABatchItemFailureIsWordedForTheCaller(t *testing.T) {
 	indexes := lo.Map(out.Results, func(r externalapi.ContactBatchItemResult, _ int) int32 { return r.Index })
 	require.Equal(t, []int32{0, 1}, indexes)
 
-	assert.Equal(t, contacts.ErrPhoneTaken.Message(), out.Results[0].Error.Value.Detail.Or(""))
+	assert.Equal(t, externalapi.ContactBatchStatusUpdated, out.Results[0].Status)
+	assert.Equal(t, []externalapi.ContactBatchWarning{externalapi.ContactBatchWarningKeysNameTwoContacts}, out.Results[0].Warnings)
+	assert.True(t, out.Results[0].Error.Null)
+	assert.Equal(t, externalapi.ContactBatchStatusFailed, out.Results[1].Status)
 	assert.Equal(t, contacts.ErrIdentityRequired.Message(), out.Results[1].Error.Value.Detail.Or(""))
 }
 

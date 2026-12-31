@@ -21,6 +21,12 @@ const shownValueLength = 100
 // with warnings: the phone's and each trait left out, "" when there is none.
 func (r Result) LiveNote() string {
 	var warnings []string
+	if r.leftOut.email {
+		warnings = append(warnings, i18n.T(i18n.WarningsLiveEmailTaken, nil))
+	}
+	if r.leftOut.phone {
+		warnings = append(warnings, i18n.T(i18n.WarningsLivePhoneTaken, nil))
+	}
 	if lo.Contains(r.Warnings, WarningPhoneConsentNotCarried) {
 		warnings = append(warnings, i18n.T(i18n.WarningsLivePhoneConsent, nil))
 	}

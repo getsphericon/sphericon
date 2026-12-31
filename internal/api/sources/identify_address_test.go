@@ -12,6 +12,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/ent/visitor"
 	collectapi "github.com/getsphericon/sphericon/gen/collect"
@@ -205,4 +207,39 @@ func TestAProvenTrackerIdentifyThatReplacesAConfirmedPhoneWarnsInLiveEvents(t *t
 			assert.Equal(t, tc.warned, strings.Contains(attempt.Reason, "consent to texts"), attempt.Reason)
 		})
 	}
+}
+
+func TestAServerOnlyIdentifyLeavesOutATakenEmailAndExplainsItInLiveEvents(t *testing.T) {
+	env := setup(t, mailAt(t, "stark.test"))
+	deliverOK(t, env, delivery{path: rudderPath, key: rudderKey, body: identifyOf(t, "vouch-5", map[string]any{"traits": map[string]any{"email": fixtures.ContactStarkManualEmail, "firstName": "Kept", "membership": "gold"}})})
+	got := starkContact(t, env, "vouch-5")
+	assert.Nil(t, got.Email)
+	assert.Equal(t, "Kept", lo.FromPtr(got.FirstName))
+	assert.Equal(t, "gold", got.CustomFields["membership"])
+	assertTakenEmailNote(t, env, trackingattempt.SubjectID("vouch-5"))
+}
+
+func TestAProvenIdentifyLeavesOutATakenEmailAndExplainsItInLiveEvents(t *testing.T) {
+	env := testhelper.Setup(t)
+	token, err := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
+		"sub": "vouch-5", "phone": "+14155559997", "email": fixtures.ContactAddress2OtherEmail, "exp": time.Now().Add(time.Minute).Unix(),
+	}).SignedString([]byte(fixtures.IdentitySecretStarkSecret))
+	require.NoError(t, err)
+	// test writes: the proven Identify must keep the free phone and explain the omitted email.
+	err = env.CollectWithKey(t, fixtures.StarkCollectKey).CollectIdentifyCreate(t.Context(), &collectapi.CollectIdentifyInput{
+		VisitorID: "dev-key-taken", IdentityToken: collectapi.NewOptNilIdentityToken(collectapi.IdentityToken(token)),
+	})
+	require.NoError(t, err)
+	got := starkContact(t, env, "vouch-5")
+	assert.Nil(t, got.Email)
+	assert.Equal(t, "+14155559997", lo.FromPtr(got.Phone))
+	assertTakenEmailNote(t, env, trackingattempt.VisitorID("dev-key-taken"))
+}
+
+func assertTakenEmailNote(t *testing.T, env *testhelper.TestEnv, by predicate.TrackingAttempt) {
+	t.Helper()
+	attempt, err := env.DB.Scoped(fixtures.StarkID).TrackingAttempt().Query().Where(by).Only(t.Context())
+	require.NoError(t, err)
+	assert.Equal(t, "accepted", attempt.Outcome)
+	assert.Contains(t, attempt.Reason, "email was left out")
 }

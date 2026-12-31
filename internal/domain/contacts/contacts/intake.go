@@ -67,9 +67,8 @@ const (
 	WarningConsentTimeInFuture Warning = "consent_time_in_future"
 	// WarningKeysNameTwoContacts: the row's alias keys named two Contacts, and it was written to the
 	// one their rank picks without the keys of the other (ADR 0138). A CSV import's rows carry it
-	// (Import), and so does a write whose VouchedKeys would replace a Contact's email or phone with
-	// one another Contact holds (ADR 0265); the API's batch upsert otherwise refuses an item whose
-	// keys name two Contacts as a key taken.
+	// (Import), as does a vouched write that would fill or replace an email or phone with
+	// one another Contact holds (ADR 0265).
 	WarningKeysNameTwoContacts Warning = "keys_name_two_contacts"
 	// WarningPhoneConsentNotCarried: the write replaced a phone that had a Confirmation and the new
 	// phone has none once the write is done, consent sent with it included (ADR 0274). Consent to

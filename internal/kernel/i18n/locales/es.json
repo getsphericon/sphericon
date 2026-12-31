@@ -213,6 +213,8 @@
   "errors.phone_exists": "el teléfono ya existe",
   "errors.phone_invalid": "el teléfono no es un número de teléfono; introdúcelo así: +1 415 555 0100",
   "reasons.hold_template_unavailable": "Meta no permite enviar la plantilla de WhatsApp: se reintenta cuando pueda volver a aprobarse, o espera a que se elija otra plantilla",
+  "warnings.live_email_taken": "se omitió el correo porque pertenece a otro contacto",
+  "warnings.live_phone_taken": "se omitió el teléfono porque pertenece a otro contacto",
   "warnings.live_phone_consent": "el teléfono sustituyó a un número que había consentido los SMS y el nuevo no lo ha hecho, así que los SMS a este contacto se detienen hasta que se confirme",
   "warnings.live_phone_left_out": "se omitió el teléfono porque no es un número de teléfono o le falta el prefijo del país",
   "warnings.live_other_feed": "Para este origen de pedidos manda otro flujo",
