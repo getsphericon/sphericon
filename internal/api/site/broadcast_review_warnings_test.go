@@ -8,24 +8,57 @@ import (
 	"github.com/stretchr/testify/require"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
+	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// The frontend's API, /api and so MCP answer the same warnings for one draft (ADR 0272).
-func TestTheReviewServesTheSameWarningsOnBothSurfaces(t *testing.T) {
+// draftWarnings is what the review of Acme's draft warns of, the same on the frontend's API and on
+// /api, and so over MCP (ADR 0272).
+const draftWarnings = `[
+	{
+		"code": "content",
+		"message": "the message has no {{ unsubscribe_url }}: the send will add an unsubscribe line",
+		"finding": {
+			"code": "missing_unsubscribe_url", "element": "body",
+			"message": "the message has no {{ unsubscribe_url }}: the send will add an unsubscribe line"
+		},
+		"figures": {}
+	},
+	{
+		"code": "content",
+		"message": "the message has no {{ postal_address }} or {{ postal_address_line }}: the send will add the Postal address",
+		"finding": {
+			"code": "missing_postal_address", "element": "body",
+			"message": "the message has no {{ postal_address }} or {{ postal_address_line }}: the send will add the Postal address"
+		},
+		"figures": {}
+	}
+]`
+
+func TestTheReviewServesItsWarningsToTheFrontend(t *testing.T) {
 	env := testhelper.Setup(t)
-	id := int64(fixtures.BroadcastDraftID)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteBroadcastsReviewParams{WorkspaceID: eid(fixtures.AcmeID), BroadcastID: eid(fixtures.BroadcastDraftID)}
 
-	site := reviewOf(t, env, id)
-	api, err := env.ExternalScoped(t, apitokens.ScopeBroadcastsRead).EmailBroadcastsReview(t.Context(), externalapi.EmailBroadcastsReviewParams{BroadcastID: testhelper.EID[externalapi.EntityID](id)})
-	require.NoError(t, err)
+	review, err := john.SiteBroadcastsReview(t.Context(), params)
 
-	require.NotEmpty(t, site.Warnings, "the draft's message has a Content check to warn of")
-	siteJSON, err := json.Marshal(site.Warnings)
 	require.NoError(t, err)
-	apiJSON, err := json.Marshal(api.Warnings)
+	warnings, err := json.Marshal(review.Warnings)
 	require.NoError(t, err)
-	assert.JSONEq(t, string(apiJSON), string(siteJSON))
+	assert.JSONEq(t, draftWarnings, string(warnings))
+}
+
+func TestTheReviewServesTheSameWarningsToTheExternalAPI(t *testing.T) {
+	env := testhelper.Setup(t)
+	client := env.ExternalScoped(t, apitokens.ScopeBroadcastsRead)
+	params := externalapi.EmailBroadcastsReviewParams{BroadcastID: testhelper.EID[externalapi.EntityID](fixtures.BroadcastDraftID)}
+
+	review, err := client.EmailBroadcastsReview(t.Context(), params)
+
+	require.NoError(t, err)
+	warnings, err := json.Marshal(review.Warnings)
+	require.NoError(t, err)
+	assert.JSONEq(t, draftWarnings, string(warnings))
 }

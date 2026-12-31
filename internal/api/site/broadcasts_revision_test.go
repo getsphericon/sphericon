@@ -5,91 +5,90 @@ import (
 	"testing"
 	"time"
 
+	"github.com/brianvoe/gofakeit/v7"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 )
 
-// The editor loaded the draft; then its segment was changed through PUT …/segment. Send now from
-// that editor names the revision it showed: a 409 revision_changed, and nothing is sent (ADR 0119).
-func TestSiteSendNowFromAnEditorLoadedBeforeASegmentChangeIsRefused(t *testing.T) {
+// Send now from an editor loaded before the draft's segment was changed names the revision it showed:
+// it is refused, and nothing is sent (ADR 0119).
+func TestSiteBroadcastsSendRefusesAStaleRevision(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	params := siteapi.SiteBroadcastsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), BroadcastID: idStr(fixtures.BroadcastDraftID)}
-	shown, err := c.SiteBroadcastsGet(ctx, params)
+	// test writes: the segment change is the concurrent edit that makes the loaded editor stale
+	_, err := testhelper.Module[*broadcasts.Module](env).SetSegment(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastDraftID,
+		broadcasts.SetSegmentInput{Revision: 1, SegmentID: fixtures.SegmentProPlanID})
 	require.NoError(t, err)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteBroadcastsSendParams{WorkspaceID: eid(fixtures.AcmeID), BroadcastID: eid(fixtures.BroadcastDraftID)}
+	form := &siteapi.RevisionInput{Revision: 1}
 
-	api := env.ExternalScoped(t, apitokens.ScopeBroadcastsWrite)
-	// test writes: the segment change over the external API is the concurrent edit that makes the loaded editor stale
-	_, err = api.EmailBroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{
-		SegmentID: testhelper.EID[externalapi.EntityID](fixtures.SegmentProPlanID),
-	}, externalapi.EmailBroadcastsSetSegmentParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(shown.Revision))), BroadcastID: testhelper.EID[externalapi.EntityID](fixtures.BroadcastDraftID)})
-	require.NoError(t, err)
-
-	_, err = c.SiteBroadcastsSend(ctx, &siteapi.RevisionInput{Revision: shown.Revision},
-		siteapi.SiteBroadcastsSendParams(params))
+	_, err = john.SiteBroadcastsSend(t.Context(), form, params)
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
-	assert.NotEmpty(t, testhelper.SiteMessage(refused))
-	stored := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
-	assert.Equal(t, sendstate.Draft, stored.SendState, "nothing is sent")
-	assert.Equal(t, int64(fixtures.SegmentProPlanID), *stored.SegmentID)
+	assert.Equal(t, "the broadcast changed since it was opened", refused.Form.Value)
+	assert.Equal(t, sendstate.Draft, env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastDraftID).SendState)
 }
 
-// Two Saves of a draft made on one read: the revision a Save carries is not compared, so the second
-// is written over the first (ADR 0205). Schedule names the revision it was made on and is compared
-// (ADR 0119): one on the revision before the Saves is a 409 revision_changed.
-func TestSiteBroadcastSavesOnOneReadAreWrittenAndAStaleScheduleIsRefused(t *testing.T) {
+// Schedule names the revision it was made on and is compared too (ADR 0119).
+func TestSiteBroadcastsScheduleRefusesAStaleRevision(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	update := siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), BroadcastID: idStr(fixtures.BroadcastDraftID)}
-	read := siteapi.Revision(env.BroadcastRevision(ctx, t, fixtures.BroadcastDraftID))
-	first := testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, fixtures.BroadcastDraftID, func(in *siteapi.SiteUpdateEmailBroadcastInput) {
-		in.Name = "First"
-	})
-	second := testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, fixtures.BroadcastDraftID, func(in *siteapi.SiteUpdateEmailBroadcastInput) {
-		in.Name = "Second"
-	})
+	renameAs(t, env, aliceInApp, "Saved since")
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteBroadcastsScheduleParams{WorkspaceID: eid(fixtures.AcmeID), BroadcastID: eid(fixtures.BroadcastDraftID)}
+	form := scheduleForm(testhelper.SiteLocal(time.Now().Add(time.Hour)))
 
-	_, firstErr := c.SiteEmailBroadcastsUpdate(ctx, first, update)
-	saved, secondErr := c.SiteEmailBroadcastsUpdate(ctx, second, update)
-	_, scheduled := c.SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{Revision: read, Schedule: testhelper.SiteMoment(time.Now().Add(time.Hour))},
-		siteapi.SiteBroadcastsScheduleParams(update))
+	_, err := john.SiteBroadcastsSchedule(t.Context(), form, params)
 
-	require.NoError(t, firstErr)
-	require.NoError(t, secondErr)
-	refused := testhelper.SiteRefusal(t, scheduled, http.StatusConflict)
-	assert.NotEmpty(t, testhelper.SiteMessage(refused))
-	stored := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
-	assert.Equal(t, "Second", stored.Name)
-	assert.Equal(t, sendstate.Draft, stored.SendState)
-	assert.EqualValues(t, saved.Revision, stored.Revision)
+	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
+	assert.Equal(t, "the broadcast changed since it was opened", refused.Form.Value)
+	assert.Equal(t, sendstate.Draft, env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastDraftID).SendState)
+}
+
+// The revision a Save carries is not compared: a Save made on an old read is written over a newer
+// one (ADR 0205).
+func TestSiteBroadcastsUpdateOnAnOldRevisionWritesOverANewerOne(t *testing.T) {
+	env := testhelper.Setup(t)
+	renameAs(t, env, aliceInApp, "Saved since")
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceID: eid(fixtures.AcmeID), BroadcastID: eid(fixtures.BroadcastDraftID)}
+	form := fakeBroadcastForm(gofakeit.New(1))
+	form.Revision = asRead(1)
+
+	updated, err := john.SiteEmailBroadcastsUpdate(t.Context(), form, params)
+
+	require.NoError(t, err)
+	assert.Equal(t, form.Name, updated.Name)
 }
 
 // A Broadcast past draft is refused for what it is, whatever revision the request carries: reading
-// it again would change nothing, so it is not a revision_changed.
-func TestSiteBroadcastPastDraftIsRefusedForItsStatusBeforeItsRevision(t *testing.T) {
+// it again would change nothing, so the refusal does not say it changed.
+func TestSiteBroadcastsUpdateRefusesASentBroadcastBeforeItsRevision(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	stale := siteapi.Revision(env.BroadcastRevision(ctx, t, fixtures.BroadcastSentID) + 5)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceID: eid(fixtures.AcmeID), BroadcastID: eid(fixtures.BroadcastSentID)}
+	form := fakeBroadcastForm(gofakeit.New(1))
+	form.Revision = asRead(6)
 
-	_, err := c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, fixtures.BroadcastSentID, func(in *siteapi.SiteUpdateEmailBroadcastInput) {
-		in.Revision, in.Name = asRead(stale), "x"
-	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), BroadcastID: idStr(fixtures.BroadcastSentID)})
-	notDraft := testhelper.SiteRefusal(t, err, http.StatusConflict)
-	assert.NotEmpty(t, testhelper.SiteMessage(notDraft))
+	_, err := john.SiteEmailBroadcastsUpdate(t.Context(), form, params)
 
-	_, err = c.SiteBroadcastsSend(ctx, &siteapi.RevisionInput{Revision: stale},
-		siteapi.SiteBroadcastsSendParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), BroadcastID: idStr(fixtures.BroadcastSentID)})
-	notSendable := testhelper.SiteRefusal(t, err, http.StatusConflict)
-	assert.NotEmpty(t, testhelper.SiteMessage(notSendable))
+	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
+	assert.Equal(t, "only draft broadcasts can be changed", refused.Form.Value)
+}
+
+func TestSiteBroadcastsSendRefusesASentBroadcastBeforeItsRevision(t *testing.T) {
+	env := testhelper.Setup(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteBroadcastsSendParams{WorkspaceID: eid(fixtures.AcmeID), BroadcastID: eid(fixtures.BroadcastSentID)}
+	form := &siteapi.RevisionInput{Revision: 6}
+
+	_, err := john.SiteBroadcastsSend(t.Context(), form, params)
+
+	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
+	assert.Equal(t, "only draft or scheduled broadcasts can be sent or scheduled", refused.Form.Value)
 }

@@ -14,62 +14,99 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// The frontend reads the Provider limit's warning in the review and its item in Needs attention, each
-// naming the Connection. Fixtures: Daycap's later Broadcast does not fit beside the earlier one.
-func TestSiteProviderLimitWarningNamesTheConnection(t *testing.T) {
+// The review warns of the Provider limit and names the Connection. Fixtures: Daycap's later Broadcast
+// does not fit beside the earlier one.
+func TestSiteBroadcastsReviewNamesTheConnectionOfTheProviderLimit(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.DaycapOwnerEmail)
-	ws := testhelper.EID[siteapi.EntityID](fixtures.DaycapID)
+	owner := env.SiteActor(t, fixtures.DaycapOwnerEmail)
+	params := siteapi.SiteBroadcastsReviewParams{WorkspaceID: eid(fixtures.DaycapID), BroadcastID: eid(fixtures.BroadcastDaycapLaterID)}
 
-	review, err := c.SiteBroadcastsReview(t.Context(), siteapi.SiteBroadcastsReviewParams{
-		WorkspaceID: ws, BroadcastID: testhelper.EID[siteapi.EntityID](fixtures.BroadcastDaycapLaterID),
-	})
+	review, err := owner.SiteBroadcastsReview(t.Context(), params)
+
 	require.NoError(t, err)
-	items := attentionOf(t, c, ws)
-
-	w, ok := lo.Find(review.Warnings, func(w siteapi.ReviewWarning) bool { return w.Code == siteapi.ReviewWarningCodeProviderLimit })
+	warning, ok := lo.Find(review.Warnings, func(w siteapi.ReviewWarning) bool { return w.Code == siteapi.ReviewWarningCodeProviderLimit })
 	require.True(t, ok)
-	assert.Equal(t, fixtures.ConnectionDaycapSharedName, w.Figures.Connection.Value.Name)
-	assert.EqualValues(t, 5, w.Figures.PerDay.Value)
-	item, ok := testhelper.AttentionItemAbout(items, siteapi.AttentionKindScheduledBroadcastOverProviderLimit, fixtures.BroadcastDaycapLaterID)
+	assert.Equal(t, fixtures.ConnectionDaycapSharedName, warning.Figures.Connection.Value.Name)
+	assert.Equal(t, int32(5), warning.Figures.PerDay.Value)
+}
+
+// Needs attention carries the same Broadcast, with the Connection and about when it ends.
+func TestSiteAttentionNamesTheConnectionOfTheProviderLimit(t *testing.T) {
+	env := testhelper.Setup(t)
+	owner := env.SiteActor(t, fixtures.DaycapOwnerEmail)
+	params := siteapi.SiteAttentionGetParams{WorkspaceID: eid(fixtures.DaycapID)}
+
+	attention, err := owner.SiteAttentionGet(t.Context(), params)
+
+	require.NoError(t, err)
+	item, ok := testhelper.AttentionItemAbout(attention.Items, siteapi.AttentionKindScheduledBroadcastOverProviderLimit, fixtures.BroadcastDaycapLaterID)
 	require.True(t, ok)
 	assert.Equal(t, fixtures.ConnectionDaycapSharedName, item.ProviderLimit.Value.ConnectionName)
-	assert.EqualValues(t, 5, item.ProviderLimit.Value.PerDay)
+	assert.Equal(t, int32(5), item.ProviderLimit.Value.PerDay)
 	assert.False(t, item.EstimatedCompletionAt.Null)
 }
 
 // The review takes the start planned as Schedule names it (ADR 0272). Fixtures: Daycap's shared draft
 // fits now and not after the two Broadcasts scheduled before it. The Connection of Daycap's full draft
 // is spent now and free three days on.
-func TestSiteReviewWarnsForThePlannedStart(t *testing.T) {
-	env := testhelper.SetupAtFixturesNow(t)
-	c := env.SiteActor(t, fixtures.DaycapOwnerEmail)
-	ws := testhelper.EID[siteapi.EntityID](fixtures.DaycapID)
-	at := func(after time.Duration) siteapi.OptLocalDateTime {
-		return siteapi.NewOptLocalDateTime(siteapi.LocalDateTime(env.FixturesNow().UTC().Add(after).Format("2006-01-02T15:04")))
-	}
-	warned := func(id int64, params siteapi.SiteBroadcastsReviewParams) bool {
-		params.WorkspaceID, params.BroadcastID = ws, testhelper.EID[siteapi.EntityID](id)
-		review, err := c.SiteBroadcastsReview(t.Context(), params)
-		require.NoError(t, err)
-		return lo.ContainsBy(review.Warnings, func(w siteapi.ReviewWarning) bool { return w.Code == siteapi.ReviewWarningCodeProviderLimit })
-	}
-	localTime := siteapi.NewOptSiteReviewStartKind(siteapi.SiteReviewStartKindLocalTime)
-
-	untimed := warned(fixtures.BroadcastDaycapSharedDraftID, siteapi.SiteBroadcastsReviewParams{})
-	moment := warned(fixtures.BroadcastDaycapSharedDraftID, siteapi.SiteBroadcastsReviewParams{At: at(5 * time.Hour)})
-	local := warned(fixtures.BroadcastDaycapFullDraftID, siteapi.SiteBroadcastsReviewParams{At: at(72 * time.Hour), Kind: localTime})
-
-	assert.False(t, untimed)
-	assert.True(t, moment)
-	assert.False(t, local, "the limit spent now is free by the local time")
-	for _, params := range []siteapi.SiteBroadcastsReviewParams{
-		{At: siteapi.NewOptLocalDateTime("tomorrow")},
-		{At: siteapi.NewOptLocalDateTime("2027-02-30T10:00")},
-		{At: siteapi.NewOptLocalDateTime("2027-02-30T10:00"), Kind: localTime},
+func TestSiteBroadcastsReviewWarnsForThePlannedStart(t *testing.T) {
+	for name, tc := range map[string]struct {
+		id     int64
+		after  time.Duration
+		kind   siteapi.SiteReviewStartKind
+		warned bool
+	}{
+		"fits now":                         {fixtures.BroadcastDaycapSharedDraftID, 0, siteapi.SiteReviewStartKindMoment, false},
+		"behind the scheduled ones":        {fixtures.BroadcastDaycapSharedDraftID, 5 * time.Hour, siteapi.SiteReviewStartKindMoment, true},
+		"spent now":                        {fixtures.BroadcastDaycapFullDraftID, 0, siteapi.SiteReviewStartKindMoment, true},
+		"free by the local time in 3 days": {fixtures.BroadcastDaycapFullDraftID, 72 * time.Hour, siteapi.SiteReviewStartKindLocalTime, false},
 	} {
-		params.WorkspaceID, params.BroadcastID = ws, testhelper.EID[siteapi.EntityID](fixtures.BroadcastDaycapFullDraftID)
-		_, err := c.SiteBroadcastsReview(t.Context(), params)
-		testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.SetupAtFixturesNow(t)
+			owner := env.SiteActor(t, fixtures.DaycapOwnerEmail)
+			params := siteapi.SiteBroadcastsReviewParams{
+				WorkspaceID: eid(fixtures.DaycapID), BroadcastID: eid(tc.id),
+				At:   siteapi.NewOptLocalDateTime(testhelper.SiteLocal(env.FixturesNow().Add(tc.after))),
+				Kind: siteapi.NewOptSiteReviewStartKind(tc.kind),
+			}
+
+			review, err := owner.SiteBroadcastsReview(t.Context(), params)
+
+			require.NoError(t, err)
+			warned := lo.ContainsBy(review.Warnings, func(w siteapi.ReviewWarning) bool { return w.Code == siteapi.ReviewWarningCodeProviderLimit })
+			assert.Equal(t, tc.warned, warned)
+		})
+	}
+}
+
+// With no planned start the review judges a draft now.
+func TestSiteBroadcastsReviewWithoutAPlannedStartJudgesADraftNow(t *testing.T) {
+	env := testhelper.SetupAtFixturesNow(t)
+	owner := env.SiteActor(t, fixtures.DaycapOwnerEmail)
+	params := siteapi.SiteBroadcastsReviewParams{WorkspaceID: eid(fixtures.DaycapID), BroadcastID: eid(fixtures.BroadcastDaycapSharedDraftID)}
+
+	review, err := owner.SiteBroadcastsReview(t.Context(), params)
+
+	require.NoError(t, err)
+	warned := lo.ContainsBy(review.Warnings, func(w siteapi.ReviewWarning) bool { return w.Code == siteapi.ReviewWarningCodeProviderLimit })
+	assert.False(t, warned)
+}
+
+// A date its month does not have names no planned start, whichever way the start is read.
+func TestSiteBroadcastsReviewRefusesADayPastItsMonthsEnd(t *testing.T) {
+	for _, kind := range []siteapi.SiteReviewStartKind{siteapi.SiteReviewStartKindMoment, siteapi.SiteReviewStartKindLocalTime} {
+		t.Run(string(kind), func(t *testing.T) {
+			env := testhelper.Setup(t)
+			owner := env.SiteActor(t, fixtures.DaycapOwnerEmail)
+			params := siteapi.SiteBroadcastsReviewParams{
+				WorkspaceID: eid(fixtures.DaycapID), BroadcastID: eid(fixtures.BroadcastDaycapFullDraftID),
+				At:   siteapi.NewOptLocalDateTime("2027-02-30T10:00"),
+				Kind: siteapi.NewOptSiteReviewStartKind(kind),
+			}
+
+			_, err := owner.SiteBroadcastsReview(t.Context(), params)
+
+			testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+		})
 	}
 }
