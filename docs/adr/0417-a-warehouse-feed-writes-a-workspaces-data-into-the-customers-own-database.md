@@ -1,5 +1,5 @@
 ---
-build: [4279, 4280, 4281, 4282, 4283, 4284, 4285, 4293, 4294]
+build: [4279, 4280, 4281, 4282, 4283, 4284, 4285, 4293, 4294, 4398]
 terms: [Warehouse feed]
 ---
 
@@ -74,13 +74,18 @@ The tables, their columns and their names are the same in every database.
 - **Each System event has a view with ordinary columns**, such as `message_clicked`, generated from the System event
   catalogue. An analyst works as with a table for each event, and a BI tool that reads JSON poorly sees typed columns.
   The views leave out what software opened or clicked, so that a count agrees with the app's. They also leave out the
-  mark of a captured message, whose Events no feed sends.
+  mark of a captured message, whose Events no feed sends. The view of the visits leaves a part of the campaign empty
+  that no ad platform filled in, as the app reads it; `events` keeps the property as it came.
 - **`contacts` holds the present state**, one row for each Contact, with Custom fields as JSON and the ids of Tags.
   The address, the phone and the name are in the clear, for the analyst joins by them. The address and the phone are in
   this table alone. A name is also in the Events that are about it, a changed field of a Contact and a submitted form,
   which would say little without it; they leave the copy with the person.
   Whether a person may be written to is not in it: that state is kept apart from the Contact, so a change of it does
-  not reach the Contact's row. Unsubscribes are there as Events.
+  not reach the Contact's row. Unsubscribes are there as Events. The first and the last Source are columns of it, with
+  an empty kind for one that is not known, which a direct one is not.
+- **`ad_spend` has the rows as the app keeps them**, each with the id and the name of the campaign that it was given.
+  Which campaign that is depends on the other rows, so a row sent with the answer would be wrong once another came. The
+  view `campaign_spend` gives it by the report's rule, over the rows that are there when it is read.
 - **`orders` and `order_movements` are tables of their own.** An order Event is the customer's and is deleted by an
   Erasure, while the Order stays
   ([[0064-revenue-is-read-from-order-events-and-credited-to-the-last-clicked-message]]): revenue summed from Events
@@ -95,8 +100,13 @@ The tables, their columns and their names are the same in every database.
 - **The version of a row is its `written_xid`.** A pass reads the rows written after its cursor and before the oldest
   running transaction, as the Analytics store does
   ([[0347-an-analytics-store-answers-the-event-tests-of-a-condition]]). Contacts get the column too: a change of a Tag
-  already updates the Contact in the same transaction.
+  already updates the Contact in the same transaction. A change of a Source stamps the Contact for the feed alone: it
+  moves neither the revision nor `updated_at`, for nobody edited the Contact.
 - **Turning a feed on sends the whole history.**
+- **A feed gains by itself what a release adds.** A new table is due at once, with its whole history. A table that
+  gains columns is loaded anew and swapped in, as after a Member's start over: the rows sent before lack them, and
+  what an earlier release left in it by mistake goes with it. A paused feed does this once it is resumed. A table of
+  the customer's that has the new name stops that table alone.
 - **Deletions come from the log of removals the Analytics store reads**, and are applied before the rows of the same
   pass. The log names a deleted Event by its id, so every version of it goes. An Erasure also deletes the rows that
   carry the Contact's id from every table. The anonymous Events and the Orders that survive it then arrive again

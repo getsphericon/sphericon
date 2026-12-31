@@ -49,6 +49,7 @@ func TestOneWorkspacesChangesAreReadByTheIndexThatStartsWithIt(t *testing.T) {
 		"order_workspace_id_written_xid_id":            "orders",
 		"ordermovement_workspace_id_written_xid_id":    "order_movements",
 		"analyticsremoval_workspace_id_written_xid_id": "analytics_removals",
+		"adspend_workspace_id_written_xid_id":          "ad_spend",
 	} {
 		t.Run(table, func(t *testing.T) {
 			plan := planOf(t, env, table, fmt.Sprintf(

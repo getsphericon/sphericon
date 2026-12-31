@@ -170,6 +170,7 @@ function useStartOverReasons(): Record<SiteWarehouseFeedStartOverReason, string>
     database_moved: t(($) => $.settings.warehouseFeed.startOver.reasons.databaseMoved),
     table_missing: t(($) => $.settings.warehouseFeed.startOver.reasons.tableMissing),
     by_hand: t(($) => $.settings.warehouseFeed.startOver.reasons.byHand),
+    columns_gained: t(($) => $.settings.warehouseFeed.startOver.reasons.columnsGained),
   }
 }
 

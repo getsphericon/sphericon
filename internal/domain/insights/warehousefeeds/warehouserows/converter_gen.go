@@ -6,11 +6,37 @@ package warehouserows
 import (
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	ent "github.com/getsphericon/sphericon/ent"
+	sourcekind "github.com/getsphericon/sphericon/internal/vocabulary/sourcekind"
 	"time"
 )
 
 type ConverterImpl struct{}
 
+func (c *ConverterImpl) AdSpend(source *ent.AdSpend) *v1.WarehouseAdSpend {
+	var pIntegrationv1WarehouseAdSpend *v1.WarehouseAdSpend
+	if source != nil {
+		var integrationv1WarehouseAdSpend v1.WarehouseAdSpend
+		integrationv1WarehouseAdSpend.Id = (*source).ID
+		integrationv1WarehouseAdSpend.Version = Version((*source).WrittenXid)
+		integrationv1WarehouseAdSpend.Origin = string((*source).Origin)
+		integrationv1WarehouseAdSpend.AccountId = text((*source).AccountID)
+		integrationv1WarehouseAdSpend.CampaignId = text((*source).CampaignID)
+		integrationv1WarehouseAdSpend.CampaignName = (*source).CampaignName
+		integrationv1WarehouseAdSpend.Day = date((*source).Day)
+		integrationv1WarehouseAdSpend.Currency = (*source).Currency
+		integrationv1WarehouseAdSpend.Spend = decimalText((*source).Spend)
+		if (*source).Impressions != nil {
+			xint64 := *(*source).Impressions
+			integrationv1WarehouseAdSpend.Impressions = &xint64
+		}
+		if (*source).Clicks != nil {
+			xint642 := *(*source).Clicks
+			integrationv1WarehouseAdSpend.Clicks = &xint642
+		}
+		pIntegrationv1WarehouseAdSpend = &integrationv1WarehouseAdSpend
+	}
+	return pIntegrationv1WarehouseAdSpend
+}
 func (c *ConverterImpl) Automation(source *ent.Automation, context int64) *v1.WarehouseAutomation {
 	var pIntegrationv1WarehouseAutomation *v1.WarehouseAutomation
 	if source != nil {
@@ -33,61 +59,183 @@ func (c *ConverterImpl) Broadcast(source *ent.Broadcast, context int64) *v1.Ware
 	}
 	return pIntegrationv1WarehouseBroadcast
 }
-func (c *ConverterImpl) Contact(source *ent.Contact) (*v1.WarehouseContact, error) {
+func (c *ConverterImpl) Contact(source *ContactWithSources) (*v1.WarehouseContact, error) {
 	var pIntegrationv1WarehouseContact *v1.WarehouseContact
 	if source != nil {
 		var integrationv1WarehouseContact v1.WarehouseContact
-		integrationv1WarehouseContact.Id = (*source).ID
-		integrationv1WarehouseContact.Version = Version((*source).WrittenXid)
-		integrationv1WarehouseContact.CreatedAt = moment((*source).CreatedAt)
-		if (*source).SubjectID != nil {
-			xstring := *(*source).SubjectID
+		integrationv1WarehouseContact.Id = (*source).Contact.ID
+		integrationv1WarehouseContact.Version = Version((*source).Contact.WrittenXid)
+		integrationv1WarehouseContact.CreatedAt = moment((*source).Contact.CreatedAt)
+		if (*source).Contact.SubjectID != nil {
+			xstring := *(*source).Contact.SubjectID
 			integrationv1WarehouseContact.SubjectId = &xstring
 		}
-		if (*source).Email != nil {
-			xstring2 := address(*(*source).Email)
+		if (*source).Contact.Email != nil {
+			xstring2 := address(*(*source).Contact.Email)
 			integrationv1WarehouseContact.Email = &xstring2
 		}
-		if (*source).Phone != nil {
-			xstring3 := *(*source).Phone
+		if (*source).Contact.Phone != nil {
+			xstring3 := *(*source).Contact.Phone
 			integrationv1WarehouseContact.Phone = &xstring3
 		}
-		if (*source).FirstName != nil {
-			xstring4 := *(*source).FirstName
+		if (*source).Contact.FirstName != nil {
+			xstring4 := *(*source).Contact.FirstName
 			integrationv1WarehouseContact.FirstName = &xstring4
 		}
-		if (*source).LastName != nil {
-			xstring5 := *(*source).LastName
+		if (*source).Contact.LastName != nil {
+			xstring5 := *(*source).Contact.LastName
 			integrationv1WarehouseContact.LastName = &xstring5
 		}
-		if (*source).TimeZone != nil {
-			xstring6 := *(*source).TimeZone
+		if (*source).Contact.TimeZone != nil {
+			xstring6 := *(*source).Contact.TimeZone
 			integrationv1WarehouseContact.TimeZone = &xstring6
 		}
-		if (*source).Country != nil {
-			xstring7 := *(*source).Country
+		if (*source).Contact.Country != nil {
+			xstring7 := *(*source).Contact.Country
 			integrationv1WarehouseContact.Country = &xstring7
 		}
-		if (*source).Locale != nil {
-			xstring8 := *(*source).Locale
+		if (*source).Contact.Locale != nil {
+			xstring8 := *(*source).Contact.Locale
 			integrationv1WarehouseContact.Locale = &xstring8
 		}
-		integrationv1WarehouseContact.Birthday = c.pTimeTimeToPString((*source).Birthday)
-		if (*source).City != nil {
-			xstring9 := *(*source).City
+		integrationv1WarehouseContact.Birthday = c.pTimeTimeToPString((*source).Contact.Birthday)
+		if (*source).Contact.City != nil {
+			xstring9 := *(*source).Contact.City
 			integrationv1WarehouseContact.City = &xstring9
 		}
-		if (*source).Avatar != nil {
-			xstring10 := *(*source).Avatar
+		if (*source).Contact.Avatar != nil {
+			xstring10 := *(*source).Contact.Avatar
 			integrationv1WarehouseContact.Avatar = &xstring10
 		}
-		integrationv1WarehouseContact.CreatedVia = string((*source).CreatedVia)
-		xstring11, err := object((*source).CustomFields)
+		integrationv1WarehouseContact.CreatedVia = string((*source).Contact.CreatedVia)
+		xstring11, err := object((*source).Contact.CustomFields)
 		if err != nil {
 			return nil, err
 		}
 		integrationv1WarehouseContact.CustomFields = xstring11
-		integrationv1WarehouseContact.TagIds = tagIDs((*source).Edges.Tags)
+		integrationv1WarehouseContact.TagIds = tagIDs((*source).Contact.Edges.Tags)
+		var pSourcekindKind *sourcekind.Kind
+		if (*source).First != nil {
+			pSourcekindKind = &(*source).First.Kind
+		}
+		integrationv1WarehouseContact.FirstSourceKind = kindOf(pSourcekindKind)
+		var pTimeTime *time.Time
+		if (*source).First != nil {
+			pTimeTime = &(*source).First.OccurredAt
+		}
+		integrationv1WarehouseContact.FirstSourceOccurredAt = momentOf(pTimeTime)
+		var pString *string
+		if (*source).First != nil {
+			pString = &(*source).First.CampaignID
+		}
+		integrationv1WarehouseContact.FirstSourceCampaignId = given(pString)
+		var pString2 *string
+		if (*source).First != nil {
+			pString2 = &(*source).First.CampaignName
+		}
+		integrationv1WarehouseContact.FirstSourceCampaignName = given(pString2)
+		var pString3 *string
+		if (*source).First != nil {
+			pString3 = &(*source).First.UtmSource
+		}
+		integrationv1WarehouseContact.FirstSourceUtmSource = given(pString3)
+		var pString4 *string
+		if (*source).First != nil {
+			pString4 = &(*source).First.UtmMedium
+		}
+		integrationv1WarehouseContact.FirstSourceUtmMedium = given(pString4)
+		var pString5 *string
+		if (*source).First != nil {
+			pString5 = &(*source).First.UtmTerm
+		}
+		integrationv1WarehouseContact.FirstSourceUtmTerm = given(pString5)
+		var pString6 *string
+		if (*source).First != nil {
+			pString6 = &(*source).First.UtmContent
+		}
+		integrationv1WarehouseContact.FirstSourceUtmContent = given(pString6)
+		var pString7 *string
+		if (*source).First != nil {
+			pString7 = &(*source).First.Referrer
+		}
+		integrationv1WarehouseContact.FirstSourceReferrer = given(pString7)
+		var pInt64 *int64
+		if (*source).First != nil {
+			pInt64 = (*source).First.BroadcastID
+		}
+		if pInt64 != nil {
+			xint64 := *pInt64
+			integrationv1WarehouseContact.FirstSourceBroadcastId = &xint64
+		}
+		var pInt642 *int64
+		if (*source).First != nil {
+			pInt642 = (*source).First.AutomationID
+		}
+		if pInt642 != nil {
+			xint642 := *pInt642
+			integrationv1WarehouseContact.FirstSourceAutomationId = &xint642
+		}
+		var pSourcekindKind2 *sourcekind.Kind
+		if (*source).Last != nil {
+			pSourcekindKind2 = &(*source).Last.Kind
+		}
+		integrationv1WarehouseContact.LastSourceKind = kindOf(pSourcekindKind2)
+		var pTimeTime2 *time.Time
+		if (*source).Last != nil {
+			pTimeTime2 = &(*source).Last.OccurredAt
+		}
+		integrationv1WarehouseContact.LastSourceOccurredAt = momentOf(pTimeTime2)
+		var pString8 *string
+		if (*source).Last != nil {
+			pString8 = &(*source).Last.CampaignID
+		}
+		integrationv1WarehouseContact.LastSourceCampaignId = given(pString8)
+		var pString9 *string
+		if (*source).Last != nil {
+			pString9 = &(*source).Last.CampaignName
+		}
+		integrationv1WarehouseContact.LastSourceCampaignName = given(pString9)
+		var pString10 *string
+		if (*source).Last != nil {
+			pString10 = &(*source).Last.UtmSource
+		}
+		integrationv1WarehouseContact.LastSourceUtmSource = given(pString10)
+		var pString11 *string
+		if (*source).Last != nil {
+			pString11 = &(*source).Last.UtmMedium
+		}
+		integrationv1WarehouseContact.LastSourceUtmMedium = given(pString11)
+		var pString12 *string
+		if (*source).Last != nil {
+			pString12 = &(*source).Last.UtmTerm
+		}
+		integrationv1WarehouseContact.LastSourceUtmTerm = given(pString12)
+		var pString13 *string
+		if (*source).Last != nil {
+			pString13 = &(*source).Last.UtmContent
+		}
+		integrationv1WarehouseContact.LastSourceUtmContent = given(pString13)
+		var pString14 *string
+		if (*source).Last != nil {
+			pString14 = &(*source).Last.Referrer
+		}
+		integrationv1WarehouseContact.LastSourceReferrer = given(pString14)
+		var pInt643 *int64
+		if (*source).Last != nil {
+			pInt643 = (*source).Last.BroadcastID
+		}
+		if pInt643 != nil {
+			xint643 := *pInt643
+			integrationv1WarehouseContact.LastSourceBroadcastId = &xint643
+		}
+		var pInt644 *int64
+		if (*source).Last != nil {
+			pInt644 = (*source).Last.AutomationID
+		}
+		if pInt644 != nil {
+			xint644 := *pInt644
+			integrationv1WarehouseContact.LastSourceAutomationId = &xint644
+		}
 		pIntegrationv1WarehouseContact = &integrationv1WarehouseContact
 	}
 	return pIntegrationv1WarehouseContact, nil

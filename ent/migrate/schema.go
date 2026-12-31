@@ -336,7 +336,7 @@ var (
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "written_xid", Type: field.TypeUint64, Default: schema.Expr("pg_current_xact_id()"), SchemaType: map[string]string{"postgres": "xid8"}},
 		{Name: "workspace_id", Type: field.TypeInt64},
-		{Name: "kind", Type: field.TypeEnum, Enums: []string{"contact", "workspace", "event", "order", "order_movement", "tag", "contact_merged"}},
+		{Name: "kind", Type: field.TypeEnum, Enums: []string{"contact", "workspace", "event", "order", "order_movement", "tag", "contact_merged", "ad_spend"}},
 		{Name: "subject_id", Type: field.TypeInt64, Nullable: true},
 	}
 	// AnalyticsRemovalsTable holds the schema information for the "analytics_removals" table.
@@ -7615,7 +7615,7 @@ var (
 		{Name: "id", Type: field.TypeInt64, Increment: true},
 		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
-		{Name: "table_name", Type: field.TypeEnum, Enums: []string{"events", "contacts", "tags", "orders", "order_movements", "broadcasts", "automations"}},
+		{Name: "table_name", Type: field.TypeEnum, Enums: []string{"events", "contacts", "tags", "orders", "order_movements", "broadcasts", "automations", "ad_spend"}},
 		{Name: "load_state", Type: field.TypeEnum, Enums: []string{"first", "following", "again", "closing", "swapping"}},
 		{Name: "removed_xid", Type: field.TypeUint64, SchemaType: map[string]string{"postgres": "xid8"}},
 		{Name: "removed_last", Type: field.TypeInt64},
@@ -7625,7 +7625,7 @@ var (
 		{Name: "history_xid", Type: field.TypeUint64, SchemaType: map[string]string{"postgres": "xid8"}},
 		{Name: "columns_gained", Type: field.TypeInt, Default: "0"},
 		{Name: "cluster", Type: field.TypeInt64},
-		{Name: "start_over_reason", Type: field.TypeEnum, Nullable: true, Enums: []string{"stood_still", "database_moved", "table_missing", "by_hand"}},
+		{Name: "start_over_reason", Type: field.TypeEnum, Nullable: true, Enums: []string{"stood_still", "database_moved", "table_missing", "by_hand", "columns_gained"}},
 		{Name: "reload", Type: field.TypeString, Nullable: true},
 		{Name: "next_load_at", Type: field.TypeTime},
 		{Name: "extra_load_at", Type: field.TypeTime, Nullable: true},

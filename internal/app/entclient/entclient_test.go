@@ -12,6 +12,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/analyticsremoval"
+	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/emailtemplate"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/workspacestanding"
@@ -59,6 +60,27 @@ func TestAnUpdateOfNoColumnMovesTheRevision(t *testing.T) {
 	env.Unscoped.Contact.UpdateOneID(fixtures.ContactAliceID).ExecX(ctx)
 
 	assert.Equal(t, before+1, env.Unscoped.Contact.GetX(ctx, fixtures.ContactAliceID).Revision)
+}
+
+// The write stamp alone says that something beside the row changed: a Warehouse feed sends the row again, and who
+// edits it sees no change. With another column it is an update like any other.
+func TestAnUpdateOfTheStampAloneIsNoChangeOfTheRow(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	before := env.Unscoped.Contact.GetX(ctx, fixtures.ContactAliceID)
+
+	// test writes: an update of the stamp alone keeping the revision is the subject
+	env.Unscoped.Contact.Update().Where(contact.ID(fixtures.ContactAliceID)).SetWrittenXid(0).ExecX(ctx)
+	stamped := env.Unscoped.Contact.GetX(ctx, fixtures.ContactAliceID)
+	// test writes: an update of the stamp and of a column moving the revision is the subject
+	env.Unscoped.Contact.Update().Where(contact.ID(fixtures.ContactAliceID)).SetWrittenXid(0).SetLastName("Okafor").ExecX(ctx)
+	edited := env.Unscoped.Contact.GetX(ctx, fixtures.ContactAliceID)
+
+	assert.Greater(t, stamped.WrittenXid, before.WrittenXid)
+	assert.Equal(t, before.Revision, stamped.Revision)
+	assert.Equal(t, before.UpdatedAt, stamped.UpdatedAt)
+	assert.Equal(t, before.Revision+1, edited.Revision)
+	assert.True(t, edited.UpdatedAt.After(before.UpdatedAt))
 }
 
 // A write that changes nothing writes nothing (ADR 0119): an update that sets every column it names

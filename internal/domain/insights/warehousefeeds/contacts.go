@@ -10,19 +10,24 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/tag"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contactsources"
 	"github.com/getsphericon/sphericon/internal/domain/insights/analyticsstore"
+	"github.com/getsphericon/sphericon/internal/domain/insights/warehousefeeds/warehouserows"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 )
 
-// contactRows are the Contacts written within the span, each with the Tags it has now: a change of those
-// writes the Contact too.
+// contactRows are the Contacts written within the span.
 func contactRows(ctx context.Context, s *ent.Scoped, span analyticsstore.Span) ([]record, error) {
-	contacts, err := s.Contact().Query().
+	return contactsOf(ctx, s, s.Contact().Query().
 		Where(analyticsstore.Within[predicate.Contact](span)).
 		Order(ent.Asc(contact.FieldWrittenXid, contact.FieldID)).
-		Limit(span.Limit).
-		WithTags(func(q *ent.TagQuery) { q.Order(ent.Asc(tag.FieldID)) }).
-		All(ctx)
+		Limit(span.Limit))
+}
+
+// contactsOf are the Contacts of the query, each with the Tags and the Sources it has now: a change of those
+// stamps the Contact too.
+func contactsOf(ctx context.Context, s *ent.Scoped, query *ent.ContactQuery) ([]record, error) {
+	contacts, err := query.WithTags(func(q *ent.TagQuery) { q.Order(ent.Asc(tag.FieldID)) }).WithSources().All(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -35,7 +40,9 @@ func contactRows(ctx context.Context, s *ent.Scoped, span analyticsstore.Span) (
 	out := make([]record, len(contacts))
 	for i, c := range contacts {
 		c.CustomFields = fields[c.ID]
-		row, err := rowsOf.Contact(c)
+		row, err := rowsOf.Contact(&warehouserows.ContactWithSources{
+			Contact: *c, First: contactsources.First(c), Last: contactsources.Last(c),
+		})
 		if err != nil {
 			return nil, err
 		}

@@ -51,11 +51,7 @@ func (m *Module) StartOver(ctx context.Context, s *ent.Scoped, connectionID int6
 			return nil, err
 		}
 		for _, table := range tables {
-			// The load it cuts short ends here, so that the rows of the new one are counted from none.
-			if err := m.connections.StopFeedRun(ctx, ts, connections.FeedTable{ConnectionID: connectionID, Table: table.TableName}); err != nil {
-				return nil, err
-			}
-			if err := m.askToStartOver(ctx, ts, table, warehousefeedstate.ByHand); err != nil {
+			if err := m.startTableOver(ctx, ts, connectionID, table, warehousefeedstate.ByHand); err != nil {
 				return nil, err
 			}
 		}
@@ -63,11 +59,24 @@ func (m *Module) StartOver(ctx context.Context, s *ent.Scoped, connectionID int6
 	})
 }
 
+// startTableOver ends the load under way, so that the rows of the new one are counted from none, and asks for the new
+// one.
+func (m *Module) startTableOver(
+	ctx context.Context, s *ent.Scoped, connectionID int64, table *ent.WarehouseFeedTable, reason warehousefeedstate.StartOverReason,
+) error {
+	if err := m.connections.StopFeedRun(ctx, s, connections.FeedTable{ConnectionID: connectionID, Table: table.TableName}); err != nil {
+		return err
+	}
+	return m.askToStartOver(ctx, s, table, reason)
+}
+
 // askToStartOver has the next call begin the load anew. A call that was under way keeps its lease, so that
-// nothing it still writes comes after that, and its answer moves nothing.
+// nothing it still writes comes after that, and its answer moves nothing. From here on an earlier release leaves the
+// table alone (ours).
 func (m *Module) askToStartOver(ctx context.Context, s *ent.Scoped, table *ent.WarehouseFeedTable, reason warehousefeedstate.StartOverReason) error {
 	err := moveLoad(ctx, s, table, triggerStartOver, func(update *ent.WarehouseFeedTableScopedUpdate) {
-		update.SetStartOverReason(feedstartover.Told(table.StartOverReason, reason)).ClearReload()
+		update.SetStartOverReason(feedstartover.Told(table.StartOverReason, reason)).ClearReload().
+			SetColumnsGained(definitionOf(table.TableName).columnsGained)
 	})
 	if err != nil {
 		return err
@@ -79,10 +88,13 @@ func (m *Module) askToStartOver(ctx context.Context, s *ent.Scoped, table *ent.W
 // was turned off. The removals go on from where they were: what was deleted here meanwhile is taken out of
 // the table before its rows are sent again. Where they are not known any more, the first call finds that and
 // loads the table anew (startOverIfDue). A load anew that was under way begins again: the table that stands
-// took no removal since it began. start is the horizon from before.
+// took no removal since it began. One that lacks columns is loaded anew too. start is the horizon from before.
 func (m *Module) turnOnAgain(ctx context.Context, s *ent.Scoped, table *ent.WarehouseFeedTable, start uint64) error {
 	if loadsAnew(table.LoadState) {
 		return m.askToStartOver(ctx, s, table, lo.FromPtrOr(table.StartOverReason, warehousefeedstate.ByHand))
+	}
+	if table.ColumnsGained < definitionOf(table.TableName).columnsGained {
+		return m.askToStartOver(ctx, s, table, warehousefeedstate.ColumnsGained)
 	}
 	if err := moveLoad(ctx, s, table, triggerTurnOn, func(*ent.WarehouseFeedTableScopedUpdate) {}); err != nil {
 		return err
@@ -136,6 +148,14 @@ type beginning struct {
 	cluster int64
 }
 
+// beginning is where a table that is made now starts from.
+func (m *Module) beginning(ctx context.Context) (beginning, error) {
+	from := beginning{cluster: m.cluster(ctx), readAt: m.now()}
+	var err error
+	from.xid, err = m.removals.Horizon(ctx)
+	return from, err
+}
+
 // positions is a write of a table's positions, one that makes the table or one that changes it.
 type positions[T any] interface {
 	SetCluster(cluster int64) T
@@ -145,14 +165,16 @@ type positions[T any] interface {
 	SetRemovalsReadAt(at time.Time) T
 	SetLoadedXid(xid uint64) T
 	SetLoadedLast(id int64) T
+	SetColumnsGained(times int) T
 }
 
 // atStart sets the positions of a table before its first call: no earlier removal concerns it, and every row is to
 // be sent.
-func atStart[T positions[T]](write T, from beginning) T {
+func atStart[T positions[T]](write T, table warehousefeedstate.Table, from beginning) T {
 	return write.SetCluster(from.cluster).SetHistoryXid(from.xid).
 		SetRemovedXid(from.xid).SetRemovedLast(0).SetRemovalsReadAt(from.readAt).
-		SetLoadedXid(0).SetLoadedLast(0)
+		SetLoadedXid(0).SetLoadedLast(0).
+		SetColumnsGained(definitionOf(table).columnsGained)
 }
 
 // startOverIfDue begins the load anew of the claimed table when one was asked for, was lost, or is the only way
@@ -192,7 +214,7 @@ func (m *Module) startOverIfDue(ctx context.Context, s *ent.Scoped, c *claim) er
 			// A Member asked for a load before the one it waits for. The load anew is the next one, whose time is told.
 			update.SetNextLoadAt(c.startedAt)
 		}
-		atStart(update, beginning{xid: start, readAt: now, cluster: cluster})
+		atStart(update, c.row.TableName, beginning{xid: start, readAt: now, cluster: cluster})
 	})
 	if errors.Is(err, lifecycle.ErrInvalidTransition) {
 		return errHeld // A Member started the table over, or turned its feed off and on, since it was claimed.

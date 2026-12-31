@@ -4225,7 +4225,7 @@ export const ConnectionHookState = zod.enum(['setupRequired', 'configured', 'ver
 export type ConnectionHookState = zod.input<typeof ConnectionHookState>;
 export type ConnectionHookStateOutput = zod.output<typeof ConnectionHookState>;
 
-export const SiteWarehouseFeedTableName = zod.enum(['events', 'contacts', 'tags', 'orders', 'order_movements', 'broadcasts', 'automations']).describe('A table of a Warehouse feed, by the name it has in the customer\'s database.');
+export const SiteWarehouseFeedTableName = zod.enum(['events', 'contacts', 'tags', 'orders', 'order_movements', 'broadcasts', 'automations', 'ad_spend']).describe('A table of a Warehouse feed, by the name it has in the customer\'s database.');
 
 export type SiteWarehouseFeedTableName = zod.input<typeof SiteWarehouseFeedTableName>;
 export type SiteWarehouseFeedTableNameOutput = zod.output<typeof SiteWarehouseFeedTableName>;
@@ -14852,7 +14852,7 @@ export const SiteWarehouseFeedLoadState = zod.enum(['first', 'following', 'again
 export type SiteWarehouseFeedLoadState = zod.input<typeof SiteWarehouseFeedLoadState>;
 export type SiteWarehouseFeedLoadStateOutput = zod.output<typeof SiteWarehouseFeedLoadState>;
 
-export const SiteWarehouseFeedStartOverReason = zod.enum(['stood_still', 'database_moved', 'table_missing', 'by_hand']).describe('Why a table is loaded anew: it stood still for longer than deletions are remembered, the Instance\'s own database was moved to another server or restored from a backup, the table was dropped from the customer\'s database, or a Member asked for it.');
+export const SiteWarehouseFeedStartOverReason = zod.enum(['stood_still', 'database_moved', 'table_missing', 'by_hand', 'columns_gained']).describe('Why a table is loaded anew: it stood still for longer than deletions are remembered, the Instance\'s own database was moved to another server or restored from a backup, the table was dropped from the customer\'s database, a Member asked for it, or a new version of the app writes columns that the rows sent before lack.');
 
 export type SiteWarehouseFeedStartOverReason = zod.input<typeof SiteWarehouseFeedStartOverReason>;
 export type SiteWarehouseFeedStartOverReasonOutput = zod.output<typeof SiteWarehouseFeedStartOverReason>;

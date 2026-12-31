@@ -69,9 +69,19 @@ func (c Clients) New(sqlDB *sql.DB) *ent.Client {
 // unchanged's, the innermost hook, so the hooks between them see a no-op as a write that failed
 // and record nothing. A bulk update is always written: a state move is conditioned on the state it
 // leaves (ADR 0109), and an edit of one row goes by id.
+//
+// An update that names the write stamp alone is no change of the row: a row beside it changed, which a
+// Warehouse feed sends with it (contacts.FeedStamp). It moves the stamp, and neither the revision nor
+// updated_at.
 func Revision(next ent.Mutator) ent.Mutator {
 	return ent.MutateFunc(func(ctx context.Context, m ent.Mutation) (ent.Value, error) {
 		if !ent.Kinds[m.Type()].Revised || !m.Op().Is(ent.OpUpdate|ent.OpUpdateOne) {
+			return next.Mutate(ctx, m)
+		}
+		if stampsAlone(m) {
+			if err := m.ResetField(tablecolumn.Updated); err != nil {
+				return nil, fmt.Errorf("keeping updated_at of %s: %w", m.Type(), err)
+			}
 			return next.Mutate(ctx, m)
 		}
 		reread, conditioned := ent.IfChanged(m)
@@ -87,6 +97,14 @@ func Revision(next ent.Mutator) ent.Mutator {
 		}
 		return v, err
 	})
+}
+
+// stampsAlone says whether the write stamp is all that the update m names, beside updated_at, which its
+// default sets on every update.
+func stampsAlone(m ent.Mutation) bool {
+	named := slices.DeleteFunc(m.Fields(), func(column string) bool { return column == tablecolumn.Updated })
+	others := len(m.AddedFields()) + len(m.ClearedFields()) + len(m.AddedEdges()) + len(m.RemovedEdges()) + len(m.ClearedEdges())
+	return slices.Equal(named, []string{tablecolumn.WrittenXID}) && others == 0
 }
 
 // WrittenXID is the hook that stamps the id of the transaction on every create and update of a type

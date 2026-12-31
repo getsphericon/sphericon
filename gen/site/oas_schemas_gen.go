@@ -118092,7 +118092,8 @@ func (s *SiteWarehouseFeedSettings) SetTables(val []SiteWarehouseFeedTable) {
 
 // Why a table is loaded anew: it stood still for longer than deletions are remembered, the Instance's
 // own database was moved to another server or restored from a backup, the table was dropped from the
-// customer's database, or a Member asked for it.
+// customer's database, a Member asked for it, or a new version of the app writes columns that the rows
+// sent before lack.
 // Ref: #/components/schemas/SiteWarehouseFeedStartOverReason
 type SiteWarehouseFeedStartOverReason string
 
@@ -118101,6 +118102,7 @@ const (
 	SiteWarehouseFeedStartOverReasonDatabaseMoved SiteWarehouseFeedStartOverReason = "database_moved"
 	SiteWarehouseFeedStartOverReasonTableMissing  SiteWarehouseFeedStartOverReason = "table_missing"
 	SiteWarehouseFeedStartOverReasonByHand        SiteWarehouseFeedStartOverReason = "by_hand"
+	SiteWarehouseFeedStartOverReasonColumnsGained SiteWarehouseFeedStartOverReason = "columns_gained"
 )
 
 // AllValues returns all SiteWarehouseFeedStartOverReason values.
@@ -118110,6 +118112,7 @@ func (SiteWarehouseFeedStartOverReason) AllValues() []SiteWarehouseFeedStartOver
 		SiteWarehouseFeedStartOverReasonDatabaseMoved,
 		SiteWarehouseFeedStartOverReasonTableMissing,
 		SiteWarehouseFeedStartOverReasonByHand,
+		SiteWarehouseFeedStartOverReasonColumnsGained,
 	}
 }
 
@@ -118123,6 +118126,8 @@ func (s SiteWarehouseFeedStartOverReason) MarshalText() ([]byte, error) {
 	case SiteWarehouseFeedStartOverReasonTableMissing:
 		return []byte(s), nil
 	case SiteWarehouseFeedStartOverReasonByHand:
+		return []byte(s), nil
+	case SiteWarehouseFeedStartOverReasonColumnsGained:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -118143,6 +118148,9 @@ func (s *SiteWarehouseFeedStartOverReason) UnmarshalText(data []byte) error {
 		return nil
 	case SiteWarehouseFeedStartOverReasonByHand:
 		*s = SiteWarehouseFeedStartOverReasonByHand
+		return nil
+	case SiteWarehouseFeedStartOverReasonColumnsGained:
+		*s = SiteWarehouseFeedStartOverReasonColumnsGained
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -118321,6 +118329,7 @@ const (
 	SiteWarehouseFeedTableNameOrderMovements SiteWarehouseFeedTableName = "order_movements"
 	SiteWarehouseFeedTableNameBroadcasts     SiteWarehouseFeedTableName = "broadcasts"
 	SiteWarehouseFeedTableNameAutomations    SiteWarehouseFeedTableName = "automations"
+	SiteWarehouseFeedTableNameAdSpend        SiteWarehouseFeedTableName = "ad_spend"
 )
 
 // AllValues returns all SiteWarehouseFeedTableName values.
@@ -118333,6 +118342,7 @@ func (SiteWarehouseFeedTableName) AllValues() []SiteWarehouseFeedTableName {
 		SiteWarehouseFeedTableNameOrderMovements,
 		SiteWarehouseFeedTableNameBroadcasts,
 		SiteWarehouseFeedTableNameAutomations,
+		SiteWarehouseFeedTableNameAdSpend,
 	}
 }
 
@@ -118352,6 +118362,8 @@ func (s SiteWarehouseFeedTableName) MarshalText() ([]byte, error) {
 	case SiteWarehouseFeedTableNameBroadcasts:
 		return []byte(s), nil
 	case SiteWarehouseFeedTableNameAutomations:
+		return []byte(s), nil
+	case SiteWarehouseFeedTableNameAdSpend:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -118381,6 +118393,9 @@ func (s *SiteWarehouseFeedTableName) UnmarshalText(data []byte) error {
 		return nil
 	case SiteWarehouseFeedTableNameAutomations:
 		*s = SiteWarehouseFeedTableNameAutomations
+		return nil
+	case SiteWarehouseFeedTableNameAdSpend:
+		*s = SiteWarehouseFeedTableNameAdSpend
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)

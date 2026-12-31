@@ -2057,6 +2057,8 @@ func (c *InputsImpl) WarehouseFeedInterval(source external.WarehouseFeedInterval
 func (c *InputsImpl) WarehouseFeedTable(source external.WarehouseFeedTableName) warehousefeedstate.Table {
 	var warehousefeedstateTable warehousefeedstate.Table
 	switch source {
+	case external.WarehouseFeedTableNameAdSpend:
+		warehousefeedstateTable = warehousefeedstate.AdSpend
 	case external.WarehouseFeedTableNameAutomations:
 		warehousefeedstateTable = warehousefeedstate.Automations
 	case external.WarehouseFeedTableNameBroadcasts:

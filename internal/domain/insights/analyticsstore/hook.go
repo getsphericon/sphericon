@@ -22,7 +22,7 @@ type row struct {
 }
 
 // Hook is the ent hook of the application's client (Client.Use): a hard delete of an Event, an Order,
-// an Order movement or a Tag, the rows the store or a Warehouse feed (ADR 0417) copies, records one
+// an Order movement, a Tag or a row of ad spend, the rows the store or a Warehouse feed (ADR 0417) copies, records one
 // removal for each row it deletes, in the transaction of the delete (one the hook opens when the delete
 // runs in none), so the copy drops the row too: its loader reads only what is written or still there,
 // and a delete writes nothing to read.
@@ -76,6 +76,9 @@ func removal(m entgo.Mutation) (kind analyticsremovalkind.Kind, client *ent.Clie
 	case *ent.TagMutation:
 		q := ent.NewUnscoped(mu.Client()).Tag.Query().Where(mu.Predicates()...)
 		return analyticsremovalkind.Tag, mu.Client(), q.Select("id", "workspace_id"), true
+	case *ent.AdSpendMutation:
+		q := ent.NewUnscoped(mu.Client()).AdSpend.Query().Where(mu.Predicates()...)
+		return analyticsremovalkind.AdSpend, mu.Client(), q.Select("id", "workspace_id"), true
 	}
 	return "", nil, nil, false
 }

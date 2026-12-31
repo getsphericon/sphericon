@@ -7327,6 +7327,8 @@ func (c *ConverterImpl) WarehouseFeedStartOverReasonToResource(source warehousef
 	switch source {
 	case warehousefeedstate.ByHand:
 		externalapiWarehouseFeedStartOverReason = external.WarehouseFeedStartOverReasonByHand
+	case warehousefeedstate.ColumnsGained:
+		externalapiWarehouseFeedStartOverReason = external.WarehouseFeedStartOverReasonColumnsGained
 	case warehousefeedstate.DatabaseMoved:
 		externalapiWarehouseFeedStartOverReason = external.WarehouseFeedStartOverReasonDatabaseMoved
 	case warehousefeedstate.StoodStill:
@@ -7341,6 +7343,8 @@ func (c *ConverterImpl) WarehouseFeedStartOverReasonToResource(source warehousef
 func (c *ConverterImpl) WarehouseFeedTableNameToResource(source warehousefeedstate.Table) external.WarehouseFeedTableName {
 	var externalapiWarehouseFeedTableName external.WarehouseFeedTableName
 	switch source {
+	case warehousefeedstate.AdSpend:
+		externalapiWarehouseFeedTableName = external.WarehouseFeedTableNameAdSpend
 	case warehousefeedstate.Automations:
 		externalapiWarehouseFeedTableName = external.WarehouseFeedTableNameAutomations
 	case warehousefeedstate.Broadcasts:

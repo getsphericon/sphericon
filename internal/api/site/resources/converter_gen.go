@@ -11109,6 +11109,8 @@ func (c *ConverterImpl) WarehouseFeedStartOverReasonToResource(source warehousef
 	switch source {
 	case warehousefeedstate.ByHand:
 		siteapiSiteWarehouseFeedStartOverReason = site.SiteWarehouseFeedStartOverReasonByHand
+	case warehousefeedstate.ColumnsGained:
+		siteapiSiteWarehouseFeedStartOverReason = site.SiteWarehouseFeedStartOverReasonColumnsGained
 	case warehousefeedstate.DatabaseMoved:
 		siteapiSiteWarehouseFeedStartOverReason = site.SiteWarehouseFeedStartOverReasonDatabaseMoved
 	case warehousefeedstate.StoodStill:
@@ -11135,6 +11137,8 @@ func (c *ConverterImpl) WarehouseFeedSyncRunsListPage(source pagination.Page[con
 func (c *ConverterImpl) WarehouseFeedTableNameToResource(source warehousefeedstate.Table) site.SiteWarehouseFeedTableName {
 	var siteapiSiteWarehouseFeedTableName site.SiteWarehouseFeedTableName
 	switch source {
+	case warehousefeedstate.AdSpend:
+		siteapiSiteWarehouseFeedTableName = site.SiteWarehouseFeedTableNameAdSpend
 	case warehousefeedstate.Automations:
 		siteapiSiteWarehouseFeedTableName = site.SiteWarehouseFeedTableNameAutomations
 	case warehousefeedstate.Broadcasts:

@@ -2447,7 +2447,7 @@ export const getProviderCapabilityMock = (): ProviderCapability => (faker.helper
 
 export const getConnectionHookStateMock = (): ConnectionHookState => (faker.helpers.arrayElement(['setupRequired','configured','verified'] as const))
 
-export const getSiteWarehouseFeedTableNameMock = (): SiteWarehouseFeedTableName => (faker.helpers.arrayElement(['events','contacts','tags','orders','order_movements','broadcasts','automations'] as const))
+export const getSiteWarehouseFeedTableNameMock = (): SiteWarehouseFeedTableName => (faker.helpers.arrayElement(['events','contacts','tags','orders','order_movements','broadcasts','automations','ad_spend'] as const))
 
 export const getConnectionFeatureCheckMock = (overrideResponse: Partial<ConnectionFeatureCheck> = {}): ConnectionFeatureCheck => ({capability: getProviderCapabilityMock(), availability: getConnectionCheckStateMock(), ...(faker.datatype.boolean() ? {issue: getConnectionCheckIssueMock()} : {}), ...(faker.datatype.boolean() ? {setting: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...(faker.datatype.boolean() ? {settingBlank: faker.datatype.boolean()} : {}), ...(faker.datatype.boolean() ? {missingRights: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}})))} : {}), ...(faker.datatype.boolean() ? {hookState: getConnectionHookStateMock()} : {}), ...(faker.datatype.boolean() ? {foreignTables: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => (getSiteWarehouseFeedTableNameMock()))} : {}), ...overrideResponse})
 
@@ -4487,7 +4487,7 @@ export const getSiteWarehouseFeedStateMock = (): SiteWarehouseFeedState => (fake
 
 export const getSiteWarehouseFeedLoadStateMock = (): SiteWarehouseFeedLoadState => (faker.helpers.arrayElement(['first','following','again'] as const))
 
-export const getSiteWarehouseFeedStartOverReasonMock = (): SiteWarehouseFeedStartOverReason => (faker.helpers.arrayElement(['stood_still','database_moved','table_missing','by_hand'] as const))
+export const getSiteWarehouseFeedStartOverReasonMock = (): SiteWarehouseFeedStartOverReason => (faker.helpers.arrayElement(['stood_still','database_moved','table_missing','by_hand','columns_gained'] as const))
 
 export const getSiteWarehouseFeedTableMock = (overrideResponse: Partial<SiteWarehouseFeedTable> = {}): SiteWarehouseFeedTable => ({name: getSiteWarehouseFeedTableNameMock(), state: getSiteWarehouseFeedLoadStateMock(), startOverReason: faker.helpers.arrayElement([getSiteWarehouseFeedStartOverReasonMock(),null,]), rowsSent: faker.helpers.arrayElement([faker.number.int(),null,]), lastLoadedAt: faker.helpers.arrayElement([getTimestampMock(),null,]), nextLoadAt: faker.helpers.arrayElement([getTimestampMock(),null,]), awaitsAnswerUntil: faker.helpers.arrayElement([getTimestampMock(),null,]), error: faker.helpers.arrayElement([getSyncRunErrorCodeMock(),null,]), stoppedAt: faker.helpers.arrayElement([getTimestampMock(),null,]), ...overrideResponse})
 

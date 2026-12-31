@@ -28,6 +28,7 @@ func (d *feedDriver) killed() {
 // which holds no job back as a duplicate.
 func (d *feedDriver) queueDue() {
 	d.t.Helper()
+	// test writes: what the sweep does to the feeds is the operation under test
 	due, err := testhelper.Module[*warehousefeeds.Module](d.env).Due(d.t.Context())
 	require.NoError(d.t, err)
 	d.env.EnqueueJobs(d.t, lo.Map(due, func(args warehousefeeds.LoadArgs, _ int) river.JobArgs { return args })...)

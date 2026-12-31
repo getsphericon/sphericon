@@ -55568,6 +55568,8 @@ func (s SiteWarehouseFeedStartOverReason) Validate() error {
 		return nil
 	case "by_hand":
 		return nil
+	case "columns_gained":
+		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
 	}
@@ -55669,6 +55671,8 @@ func (s SiteWarehouseFeedTableName) Validate() error {
 	case "broadcasts":
 		return nil
 	case "automations":
+		return nil
+	case "ad_spend":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)

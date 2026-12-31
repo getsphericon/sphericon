@@ -233,13 +233,16 @@ what a Member turned on, how far each table was loaded, and the job that makes o
 lock, so an answer moves only the position of a feed that still runs or was paused meanwhile. A table of the feed
 is a constant of `warehousefeedstate.Table`, a method of the goverter converter `warehouserows` and a case of
 `definitionOf`, which follows it by the write stamp or, a small table of names, sends it whole in each run; its
-columns are the contract's (`warehouse.Tables` of the integrations module). What a failed load leads to is the
+columns are the contract's (`warehouse.Tables` of the integrations module). A feed turned on before gains the table in the
+sweep (`Module.takeUp`), which also has a table loaded anew when `definition.columnsGained` is raised with the contract's
+columns. What changed beside a Contact, as its Sources, stamps it for the feed alone (`contacts.FeedStamp`). What a failed load leads to is the
 rule `insights/stateless/feedretry`; the loads are Sync runs, which `connections` keeps (`Module.RecordFeedCall`), and a new authorization of the Connection gives a stopped
 table another try (`connections.AuthorizedArgs`, the use case `connectionresuming`, `Module.GoOn`). When a table can no longer go on from its positions is
 the rule `insights/stateless/feedstartover`: it is then loaded anew beside the present one and swapped in (`startover.go`), as
 it is when a Member asks for it (`Module.StartOver`). It holds no raw client: `analyticsstore.Removals` reads the log, which belongs to no Workspace.
 The views of the System events that the table of Events carries are described in the same module (`viewsOf`),
-from the contract's catalogue (`systemevent.Actions`, `systemevent.PropertiesOf`).
+from the contract's catalogue (`systemevent.Actions`, `systemevent.PropertiesOf`), and so is the view that names the
+campaigns of the ad spend, whose rule is `adcampaign`'s.
 Besides the tiers, `internal/` holds the drivers, the wiring (with `internal/healthcheck`, the
 image's HEALTHCHECK command), the packages of the repository's own commands (component `tools`:
 `contractcopy`, `upgradecheck`, `scopegen`, `goverterenum`, `entgen` (the rules of

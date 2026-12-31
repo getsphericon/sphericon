@@ -142902,6 +142902,8 @@ func (s *WarehouseFeedStartOverReason) Decode(d *jx.Decoder) error {
 		*s = WarehouseFeedStartOverReasonTableMissing
 	case WarehouseFeedStartOverReasonByHand:
 		*s = WarehouseFeedStartOverReasonByHand
+	case WarehouseFeedStartOverReasonColumnsGained:
+		*s = WarehouseFeedStartOverReasonColumnsGained
 	default:
 		*s = WarehouseFeedStartOverReason(v)
 	}
@@ -143176,6 +143178,8 @@ func (s *WarehouseFeedTableName) Decode(d *jx.Decoder) error {
 		*s = WarehouseFeedTableNameBroadcasts
 	case WarehouseFeedTableNameAutomations:
 		*s = WarehouseFeedTableNameAutomations
+	case WarehouseFeedTableNameAdSpend:
+		*s = WarehouseFeedTableNameAdSpend
 	default:
 		*s = WarehouseFeedTableName(v)
 	}

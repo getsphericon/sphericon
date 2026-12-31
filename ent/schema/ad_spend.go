@@ -24,6 +24,7 @@ func (AdSpend) Annotations() []schema.Annotation {
 	return []schema.Annotation{
 		entsql.Annotation{Table: "ad_spend"},
 		entsql.WithUpsert(true),
+		FeedRead{},
 	}
 }
 

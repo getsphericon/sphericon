@@ -13,8 +13,10 @@ import (
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"google.golang.org/protobuf/proto"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/adspend"
 	"github.com/getsphericon/sphericon/ent/analyticsremoval"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/event"
@@ -40,6 +42,10 @@ type warehouse struct {
 	stopAfter int
 	// loads are the ids of the Events that each call for them handed over.
 	loads [][]int64
+	// people are the ids of the Contacts that the calls for them handed over, in their order.
+	people []int64
+	// before, while set, has the server take the Contacts as the release before the Sources sent them.
+	before bool
 	// during, while set, is called once a load has arrived, before the database is asked.
 	during func()
 }
@@ -53,6 +59,14 @@ func (w *warehouse) Provider() integrations.Provider {
 func (w *warehouse) LoadWarehouseTable(ctx context.Context, target *v1.WarehouseTableTarget, removals integrations.WarehouseRemovalList, rows integrations.WarehouseRowList) (*v1.LoadWarehouseTableResponse, error) {
 	if target.GetTable().GetName() == string(warehousefeedstate.Events) {
 		rows = w.recorded(rows)
+	}
+	if target.GetTable().GetName() == string(warehousefeedstate.Contacts) {
+		rows = w.peopled(rows)
+	}
+	if w.before {
+		target = proto.CloneOf(target)
+		target.Table = beforeSources(target.GetTable())
+		rows = asBefore(rows)
 	}
 	if during := w.during; during != nil {
 		w.during = nil
@@ -70,6 +84,29 @@ func (w *warehouse) recorded(rows integrations.WarehouseRowList) integrations.Wa
 				w.loads[call] = append(w.loads[call], row.GetEvent().GetId())
 			}
 			if !yield(row, err) {
+				return
+			}
+		}
+	}
+}
+
+func (w *warehouse) peopled(rows integrations.WarehouseRowList) integrations.WarehouseRowList {
+	return func(yield func(*v1.WarehouseRow, error) bool) {
+		for row, err := range rows {
+			if err == nil {
+				w.people = append(w.people, row.GetContact().GetId())
+			}
+			if !yield(row, err) {
+				return
+			}
+		}
+	}
+}
+
+func asBefore(rows integrations.WarehouseRowList) integrations.WarehouseRowList {
+	return func(yield func(*v1.WarehouseRow, error) bool) {
+		for row, err := range rows {
+			if !yield(rowBeforeSources(row), err) {
 				return
 			}
 		}
@@ -116,14 +153,23 @@ func newFeedDriver(t *testing.T) *feedDriver {
 	return feedDriverOver(t, (*warehouse).Provider)
 }
 
+// newCampaignFeedDriver is the driver over the fixtures of the campaigns a feed carries: ad spend, visits and Sources.
+func newCampaignFeedDriver(t *testing.T) *feedDriver {
+	t.Helper()
+	return feedDriverOver(t, (*warehouse).Provider, testhelper.WithFixtureDataset("warehouse-feed-campaigns"))
+}
+
 // feedDriverOver is the driver over the Provider made of its warehouse.
-func feedDriverOver(t *testing.T, provider func(*warehouse) integrations.Provider) *feedDriver {
+func feedDriverOver(t *testing.T, provider func(*warehouse) integrations.Provider, options ...testhelper.Option) *feedDriver {
 	t.Helper()
 	d := &feedDriver{
 		t: t, clock: testhelper.NewClock(time.Now()), warehouse: &warehouse{Warehouse: &integrationstest.Warehouse{}},
 		initech: testhelper.EID[siteapi.EntityID](fixtures.InitechID),
 	}
-	d.env = testhelper.Setup(t, testhelper.Committed(), testhelper.WithClock(d.clock.Now), testhelper.WithEmbeddedProvider(provider(d.warehouse)))
+	options = append([]testhelper.Option{
+		testhelper.Committed(), testhelper.WithClock(d.clock.Now), testhelper.WithEmbeddedProvider(provider(d.warehouse)),
+	}, options...)
+	d.env = testhelper.Setup(t, options...)
 	d.owner = d.env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
 	return d
 }
@@ -189,7 +235,10 @@ func (d *feedDriver) settle() {
 	require.NoError(d.t, err)
 	removals, err := d.env.Unscoped.AnalyticsRemoval.Query().Order(ent.Desc(analyticsremoval.FieldWrittenXid)).Limit(1).All(d.t.Context())
 	require.NoError(d.t, err)
-	newest := lo.Max(append(lo.Map(removals, func(r *ent.AnalyticsRemoval, _ int) uint64 { return r.WrittenXid }), written.WrittenXid, person.WrittenXid))
+	spent, err := d.scope().AdSpend().Query().Order(ent.Desc(adspend.FieldWrittenXid)).Limit(1).All(d.t.Context())
+	require.NoError(d.t, err)
+	stamps := append(lo.Map(removals, func(r *ent.AnalyticsRemoval, _ int) uint64 { return r.WrittenXid }), written.WrittenXid, person.WrittenXid)
+	newest := lo.Max(append(stamps, lo.Map(spent, func(row *ent.AdSpend, _ int) uint64 { return row.WrittenXid })...))
 	require.EventuallyWithT(d.t, func(c *assert.CollectT) {
 		horizon, err := postgres.SafeHorizon(d.t.Context(), d.env.Unscoped)
 		require.NoError(c, err)

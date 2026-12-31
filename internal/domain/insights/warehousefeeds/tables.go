@@ -22,7 +22,8 @@ import (
 
 // definition is a table of a feed: what of the app goes into it. Its name, its columns and their types are
 // the contract's (warehouse.Tables). A new table is a constant of warehousefeedstate.Table, a
-// method of warehouserows.Converter and a definition here, which sets one of rows and whole.
+// method of warehouserows.Converter and a definition here, which sets one of rows and whole. A feed that was turned
+// on before gains the table by itself (Module.takeUp).
 type definition struct {
 	// removed is what the log of removals calls a deleted row of the table. An erased Contact leaves every table
 	// beside it.
@@ -37,7 +38,8 @@ type definition struct {
 	// removal its delete records.
 	whole func(ctx context.Context, s *ent.Scoped, after int64, limit int, version int64) ([]record, error)
 	// columnsGained counts how often the table gained columns of the contract that the rows sent before lack. Raise
-	// it by one with the columns.
+	// it by one with the columns: a table that was filled with fewer is then loaded anew (Module.takeUp), which also
+	// takes out of it what an earlier release left behind.
 	columnsGained int
 }
 
@@ -52,7 +54,8 @@ var rowsOf = &warehouserows.ConverterImpl{}
 func definitionOf(table warehousefeedstate.Table) definition {
 	switch table {
 	case warehousefeedstate.Contacts:
-		return definition{removed: analyticsremovalkind.ContactMerged, rows: contactRows}
+		// 1: the first and the last Source.
+		return definition{removed: analyticsremovalkind.ContactMerged, rows: contactRows, columnsGained: 1}
 	case warehousefeedstate.Tags:
 		return definition{removed: analyticsremovalkind.Tag, whole: tagNames}
 	case warehousefeedstate.Broadcasts:
@@ -65,6 +68,8 @@ func definitionOf(table warehousefeedstate.Table) definition {
 		return definition{removed: analyticsremovalkind.Order, rows: orderRows}
 	case warehousefeedstate.OrderMovements:
 		return definition{removed: analyticsremovalkind.OrderMovement, rows: movementRows}
+	case warehousefeedstate.AdSpend:
+		return definition{removed: analyticsremovalkind.AdSpend, rows: spendRows}
 	}
 	// Read as another table, it would send that one's rows and pass over its own.
 	panic(fmt.Errorf("warehousefeeds: no definition of the table %q, which only a known one is asked for", table))

@@ -87465,7 +87465,8 @@ func (s *WarehouseFeedSettings) SetTables(val []WarehouseFeedTable) {
 
 // Why a table is loaded anew: it stood still for longer than deletions are remembered, the Instance's
 // own database was moved to another server or restored from a backup, the table was dropped from the
-// customer's database, or somebody asked for it.
+// customer's database, somebody asked for it, or a new version of the app writes columns that the rows
+// sent before lack.
 // Ref: #/components/schemas/WarehouseFeedStartOverReason
 type WarehouseFeedStartOverReason string
 
@@ -87474,6 +87475,7 @@ const (
 	WarehouseFeedStartOverReasonDatabaseMoved WarehouseFeedStartOverReason = "database_moved"
 	WarehouseFeedStartOverReasonTableMissing  WarehouseFeedStartOverReason = "table_missing"
 	WarehouseFeedStartOverReasonByHand        WarehouseFeedStartOverReason = "by_hand"
+	WarehouseFeedStartOverReasonColumnsGained WarehouseFeedStartOverReason = "columns_gained"
 )
 
 // AllValues returns all WarehouseFeedStartOverReason values.
@@ -87483,6 +87485,7 @@ func (WarehouseFeedStartOverReason) AllValues() []WarehouseFeedStartOverReason {
 		WarehouseFeedStartOverReasonDatabaseMoved,
 		WarehouseFeedStartOverReasonTableMissing,
 		WarehouseFeedStartOverReasonByHand,
+		WarehouseFeedStartOverReasonColumnsGained,
 	}
 }
 
@@ -87496,6 +87499,8 @@ func (s WarehouseFeedStartOverReason) MarshalText() ([]byte, error) {
 	case WarehouseFeedStartOverReasonTableMissing:
 		return []byte(s), nil
 	case WarehouseFeedStartOverReasonByHand:
+		return []byte(s), nil
+	case WarehouseFeedStartOverReasonColumnsGained:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -87516,6 +87521,9 @@ func (s *WarehouseFeedStartOverReason) UnmarshalText(data []byte) error {
 		return nil
 	case WarehouseFeedStartOverReasonByHand:
 		*s = WarehouseFeedStartOverReasonByHand
+		return nil
+	case WarehouseFeedStartOverReasonColumnsGained:
+		*s = WarehouseFeedStartOverReasonColumnsGained
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -87669,6 +87677,7 @@ const (
 	WarehouseFeedTableNameOrderMovements WarehouseFeedTableName = "order_movements"
 	WarehouseFeedTableNameBroadcasts     WarehouseFeedTableName = "broadcasts"
 	WarehouseFeedTableNameAutomations    WarehouseFeedTableName = "automations"
+	WarehouseFeedTableNameAdSpend        WarehouseFeedTableName = "ad_spend"
 )
 
 // AllValues returns all WarehouseFeedTableName values.
@@ -87681,6 +87690,7 @@ func (WarehouseFeedTableName) AllValues() []WarehouseFeedTableName {
 		WarehouseFeedTableNameOrderMovements,
 		WarehouseFeedTableNameBroadcasts,
 		WarehouseFeedTableNameAutomations,
+		WarehouseFeedTableNameAdSpend,
 	}
 }
 
@@ -87700,6 +87710,8 @@ func (s WarehouseFeedTableName) MarshalText() ([]byte, error) {
 	case WarehouseFeedTableNameBroadcasts:
 		return []byte(s), nil
 	case WarehouseFeedTableNameAutomations:
+		return []byte(s), nil
+	case WarehouseFeedTableNameAdSpend:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -87729,6 +87741,9 @@ func (s *WarehouseFeedTableName) UnmarshalText(data []byte) error {
 		return nil
 	case WarehouseFeedTableNameAutomations:
 		*s = WarehouseFeedTableNameAutomations
+		return nil
+	case WarehouseFeedTableNameAdSpend:
+		*s = WarehouseFeedTableNameAdSpend
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)

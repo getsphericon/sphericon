@@ -76,6 +76,8 @@ func (i Interval) Duration() time.Duration {
 //   - a method of warehouserows.Converter, which maps its rows, and a definition in warehousefeeds/tables.go;
 //   - for a table read by a cursor, a write stamp in its ent schema (schema.FeedRead);
 //   - for a table whose rows are deleted, a kind of analyticsremovalkind.
+//
+// A feed that was turned on before gains it by itself (warehousefeeds/due.go).
 type Table string
 
 const (
@@ -93,9 +95,11 @@ const (
 	Broadcasts Table = "broadcasts"
 	// Automations is the names of the Automations, by the ids the other tables carry.
 	Automations Table = "automations"
+	// AdSpend is what each advertising campaign spent on each day (ADR 0427).
+	AdSpend Table = "ad_spend"
 )
 
-var tables = closedset.Order[Table]{Events: 0, Contacts: 1, Tags: 2, Orders: 3, OrderMovements: 4, Broadcasts: 5, Automations: 6}
+var tables = closedset.Order[Table]{Events: 0, Contacts: 1, Tags: 2, Orders: 3, OrderMovements: 4, Broadcasts: 5, Automations: 6, AdSpend: 7}
 
 // Values is every Table, as an ent enum column takes them.
 func (Table) Values() []string { return tables.Values() }
@@ -138,9 +142,11 @@ const (
 	TableMissing StartOverReason = "table_missing"
 	// ByHand is a Member who asked for it.
 	ByHand StartOverReason = "by_hand"
+	// ColumnsGained is a table that a release of the app gave columns, which the rows sent before lack.
+	ColumnsGained StartOverReason = "columns_gained"
 )
 
-var startOverReasons = closedset.Order[StartOverReason]{StoodStill: 0, DatabaseMoved: 1, TableMissing: 2, ByHand: 3}
+var startOverReasons = closedset.Order[StartOverReason]{StoodStill: 0, DatabaseMoved: 1, TableMissing: 2, ByHand: 3, ColumnsGained: 4}
 
 // Values is every StartOverReason, as an ent enum column takes them.
 func (StartOverReason) Values() []string { return startOverReasons.Values() }
