@@ -33,6 +33,8 @@ in ascending id order and refuses an outdated choice. All writes commit together
   and Live Events. When one Broadcast reached both, the second Recipient keeps its Destination
   and loses its Contact link. Both deliveries still count and appear in the survivor's export
   through their messages. An unsent duplicate with no message closes as on Erasure (ADR 0021).
+  The survivor's first and last source are found again from the Events of both
+  ([[0425-the-tracker-records-the-start-of-a-visit-and-a-contact-keeps-its-first-and-last-source]]).
 - **Enrollments.** When both have active Enrollments in the same Automation with the same
   Enrollment key value (or neither has a key), the other's ends as `exited` for reason `merged`.
   All Enrollments move. A duplicate date occurrence loses its entry key and keeps the history.

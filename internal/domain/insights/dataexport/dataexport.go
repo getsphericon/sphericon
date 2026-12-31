@@ -17,10 +17,13 @@ import (
 	"iter"
 	"strconv"
 
+	"github.com/samber/lo"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/confirmation"
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/contactsource"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
@@ -37,6 +40,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sourceposition"
 )
 
 // pageSize bounds how many rows of a large collection are held at once.
@@ -139,6 +143,11 @@ func export(ctx context.Context, s *ent.Scoped, m Mapper, sw *streamWriter, c *e
 		return err
 	}
 
+	sources, err := s.ContactSource().Query().Where(contactsource.ContactID(c.ID)).All(ctx)
+	if err != nil {
+		return err
+	}
+
 	// The Contact's Destinations (ADR 0001, 0075): its email address and its phone. Rows are
 	// matched by Destination as well as by contact_id, so a transactional send to the address
 	// that never had a Contact is included, and so is the consent of its number. The phone's hash
@@ -188,6 +197,10 @@ func export(ctx context.Context, s *ent.Scoped, m Mapper, sw *streamWriter, c *e
 	sw.value(m.Contact(c))
 	sw.raw(`,"tags":`)
 	writeList(sw, tags, m.Tag)
+	sw.raw(`,"firstSource":`)
+	writeSource(sw, m, sources, sourceposition.First)
+	sw.raw(`,"lastSource":`)
+	writeSource(sw, m, sources, sourceposition.Last)
 	sw.raw(`,"visitors":`)
 	writeList(sw, visitors, m.Visitor)
 	sw.raw(`,"unsubscribes":`)
@@ -242,6 +255,16 @@ func filename(c *ent.Contact) string {
 	return "contact-" + strconv.FormatInt(c.ID, 10) + "-export.json"
 }
 
+// writeSource writes the Source at the position p, null when it is unknown.
+func writeSource(sw *streamWriter, m Mapper, sources []*ent.ContactSource, p sourceposition.Position) {
+	source, found := lo.Find(sources, func(r *ent.ContactSource) bool { return r.Position == p })
+	if !found {
+		sw.raw("null")
+		return
+	}
+	sw.value(m.Source(source))
+}
+
 // Mapper projects stored rows onto the members of the surface's generated
 // ContactExportDocument. Each surface (site, external) generates its own copy of
 // those types from the shared TypeSpec model, so a Mapper hands back each member as
@@ -251,6 +274,7 @@ func filename(c *ent.Contact) string {
 type Mapper interface {
 	Contact(row *ent.Contact) json.Marshaler
 	Tag(row *ent.Tag) json.Marshaler
+	Source(row *ent.ContactSource) json.Marshaler
 	Visitor(row *ent.Visitor) json.Marshaler
 	Event(row *ent.Event) json.Marshaler
 	Unsubscribe(row *ent.Unsubscribe) json.Marshaler

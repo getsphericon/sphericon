@@ -355,7 +355,7 @@ where its dependencies come from and the shapes that recur under it; the Tags pa
   constructor from what the wiring gave it, so the fence stays as it is. `tagdeletion.New` takes the
   `*tags.Module` and builds `tagsunchecked.New(catalogue)`; `removalcheck.New` builds
   `segmentsuse.New()`; `trackingwithdrawal.New` and `contacterasure.New` each build
-  `reachbackunchecked.New(registry, outbound, automationsModule, credits, results, now)`, which builds
+  `reachbackunchecked.New(registry, owners, now)`, which builds
   `outboundmessagesunchecked.New(outbound, now)` and `eventsunchecked.New(registry)`. A type with no dependencies, no field at all, is built where it is used
   (`eligibility.New()`, `contactlock.New()`, `users.NewFeed()`, `outboundmessages.NewMessages()`): two of them have nothing to
   disagree on.

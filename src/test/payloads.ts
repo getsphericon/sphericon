@@ -184,6 +184,8 @@ export const NO_CONTACT_FIELDS = {
   city: '',
   avatar: '',
   customFields: null,
+  firstSource: null,
+  lastSource: null,
 } satisfies Partial<SiteContactResource>
 
 // The Channel states of a Contact in the list that has no Destination on any Channel (ADR 0213).

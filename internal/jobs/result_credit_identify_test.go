@@ -32,10 +32,16 @@ const aliceEmail = "alice@example.com"
 // aliceClicks follows, in a person's browser, a tracked link of the Broadcast email Alice was sent.
 func aliceClicks(t *testing.T, env *testhelper.TestEnv) {
 	t.Helper()
-	link, err := env.Tracker.ClickURL(env.Tracked(t, fixtures.OutboundMessageTrackingSampleID), "https://dest.test/x")
+	clicksOn(t, env, fixtures.OutboundMessageTrackingSampleID, browserUA)
+}
+
+// clicksOn follows the link of the message to dest.test with the userAgent.
+func clicksOn(t *testing.T, env *testhelper.TestEnv, messageID int64, userAgent string) {
+	t.Helper()
+	link, err := env.Tracker.ClickURL(env.Tracked(t, messageID), "https://dest.test/x")
 	require.NoError(t, err)
 	_, token, _ := strings.Cut(link, "/e/c/")
-	resp := follow(t, env, "/e/c/"+token, browserUA)
+	resp := follow(t, env, "/e/c/"+token, userAgent)
 	require.Equal(t, http.StatusFound, resp.Code)
 }
 
@@ -48,9 +54,14 @@ func anonymously(t *testing.T, env *testhelper.TestEnv, visitorID string, source
 // identifyAs binds the Visitor to Alice as the Identify of an Event source does.
 func identifyAs(t *testing.T, env *testhelper.TestEnv, ref visitors.Ref) {
 	t.Helper()
+	identifyContact(t, env, ref, fixtures.ContactAliceID)
+}
+
+func identifyContact(t *testing.T, env *testhelper.TestEnv, ref visitors.Ref, contactID int64) {
+	t.Helper()
 	require.NoError(t, env.Bus.WithinScopedTx(t.Context(), env.DB.Scoped(fixtures.AcmeID), func(ts *ent.Scoped) error {
 		// test writes: the bind of an Event source's Visitor is the Identify whose credit is asserted
-		_, err := testhelper.Module[*visitors.Module](env).BindIn(t.Context(), ts, visitors.BindInput{Visitor: ref, ContactID: fixtures.ContactAliceID})
+		_, err := testhelper.Module[*visitors.Module](env).BindIn(t.Context(), ts, visitors.BindInput{Visitor: ref, ContactID: contactID})
 		return err
 	}))
 }

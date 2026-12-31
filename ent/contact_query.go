@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/binding"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/contactdate"
+	"github.com/getsphericon/sphericon/ent/contactsource"
 	"github.com/getsphericon/sphericon/ent/contacttag"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/order"
@@ -40,6 +41,7 @@ type ContactQuery struct {
 	withBindings    *BindingQuery
 	withStartTokens *StartTokenQuery
 	withDates       *ContactDateQuery
+	withSources     *ContactSourceQuery
 	withTags        *TagQuery
 	withEvents      *EventQuery
 	withOrders      *OrderQuery
@@ -206,6 +208,28 @@ func (_q *ContactQuery) QueryDates() *ContactDateQuery {
 			sqlgraph.From(contact.Table, contact.FieldID, selector),
 			sqlgraph.To(contactdate.Table, contactdate.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, contact.DatesTable, contact.DatesColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QuerySources chains the current query on the "sources" edge.
+func (_q *ContactQuery) QuerySources() *ContactSourceQuery {
+	query := (&ContactSourceClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(contact.Table, contact.FieldID, selector),
+			sqlgraph.To(contactsource.Table, contactsource.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, contact.SourcesTable, contact.SourcesColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -499,6 +523,7 @@ func (_q *ContactQuery) Clone() *ContactQuery {
 		withBindings:    _q.withBindings.Clone(),
 		withStartTokens: _q.withStartTokens.Clone(),
 		withDates:       _q.withDates.Clone(),
+		withSources:     _q.withSources.Clone(),
 		withTags:        _q.withTags.Clone(),
 		withEvents:      _q.withEvents.Clone(),
 		withOrders:      _q.withOrders.Clone(),
@@ -573,6 +598,17 @@ func (_q *ContactQuery) WithDates(opts ...func(*ContactDateQuery)) *ContactQuery
 		opt(query)
 	}
 	_q.withDates = query
+	return _q
+}
+
+// WithSources tells the query-builder to eager-load the nodes that are connected to
+// the "sources" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *ContactQuery) WithSources(opts ...func(*ContactSourceQuery)) *ContactQuery {
+	query := (&ContactSourceClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withSources = query
 	return _q
 }
 
@@ -698,13 +734,14 @@ func (_q *ContactQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Cont
 	var (
 		nodes       = []*Contact{}
 		_spec       = _q.querySpec()
-		loadedTypes = [10]bool{
+		loadedTypes = [11]bool{
 			_q.withWorkspace != nil,
 			_q.withVisitors != nil,
 			_q.withUser != nil,
 			_q.withBindings != nil,
 			_q.withStartTokens != nil,
 			_q.withDates != nil,
+			_q.withSources != nil,
 			_q.withTags != nil,
 			_q.withEvents != nil,
 			_q.withOrders != nil,
@@ -769,6 +806,13 @@ func (_q *ContactQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Cont
 		if err := _q.loadDates(ctx, query, nodes,
 			func(n *Contact) { n.Edges.Dates = []*ContactDate{} },
 			func(n *Contact, e *ContactDate) { n.Edges.Dates = append(n.Edges.Dates, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withSources; query != nil {
+		if err := _q.loadSources(ctx, query, nodes,
+			func(n *Contact) { n.Edges.Sources = []*ContactSource{} },
+			func(n *Contact, e *ContactSource) { n.Edges.Sources = append(n.Edges.Sources, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -978,6 +1022,36 @@ func (_q *ContactQuery) loadDates(ctx context.Context, query *ContactDateQuery, 
 	}
 	query.Where(predicate.ContactDate(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(contact.DatesColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.ContactID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "contact_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *ContactQuery) loadSources(ctx context.Context, query *ContactSourceQuery, nodes []*Contact, init func(*Contact), assign func(*Contact, *ContactSource)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*Contact)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(contactsource.FieldContactID)
+	}
+	query.Where(predicate.ContactSource(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(contact.SourcesColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {

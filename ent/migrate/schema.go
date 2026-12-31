@@ -2436,6 +2436,75 @@ var (
 			},
 		},
 	}
+	// ContactSourcesColumns holds the columns for the "contact_sources" table.
+	ContactSourcesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "position", Type: field.TypeEnum, Enums: []string{"first", "last"}},
+		{Name: "kind", Type: field.TypeEnum, Enums: []string{"paid_search", "paid_social", "paid_other", "organic_search", "organic_social", "email", "message", "ai_assistant", "referral", "direct"}},
+		{Name: "occurred_at", Type: field.TypeTime},
+		{Name: "campaign_id", Type: field.TypeString, Default: ""},
+		{Name: "campaign_name", Type: field.TypeString, Default: ""},
+		{Name: "utm_source", Type: field.TypeString, Default: ""},
+		{Name: "utm_medium", Type: field.TypeString, Default: ""},
+		{Name: "utm_term", Type: field.TypeString, Default: ""},
+		{Name: "utm_content", Type: field.TypeString, Default: ""},
+		{Name: "referrer", Type: field.TypeString, Default: ""},
+		{Name: "contact_id", Type: field.TypeInt64},
+		{Name: "broadcast_id", Type: field.TypeInt64, Nullable: true},
+		{Name: "automation_id", Type: field.TypeInt64, Nullable: true},
+		{Name: "workspace_id", Type: field.TypeInt64},
+	}
+	// ContactSourcesTable holds the schema information for the "contact_sources" table.
+	ContactSourcesTable = &schema.Table{
+		Name:       "contact_sources",
+		Columns:    ContactSourcesColumns,
+		PrimaryKey: []*schema.Column{ContactSourcesColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "contact_sources_contacts_sources",
+				Columns:    []*schema.Column{ContactSourcesColumns[13]},
+				RefColumns: []*schema.Column{ContactsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "contact_sources_broadcasts_broadcast",
+				Columns:    []*schema.Column{ContactSourcesColumns[14]},
+				RefColumns: []*schema.Column{BroadcastsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "contact_sources_automations_automation",
+				Columns:    []*schema.Column{ContactSourcesColumns[15]},
+				RefColumns: []*schema.Column{AutomationsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "contact_sources_workspaces_contact_sources",
+				Columns:    []*schema.Column{ContactSourcesColumns[16]},
+				RefColumns: []*schema.Column{WorkspacesColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "contact_sources_contact_position",
+				Unique:  true,
+				Columns: []*schema.Column{ContactSourcesColumns[16], ContactSourcesColumns[13], ContactSourcesColumns[3]},
+			},
+			{
+				Name:    "contactsource_workspace_id_broadcast_id",
+				Unique:  false,
+				Columns: []*schema.Column{ContactSourcesColumns[16], ContactSourcesColumns[14]},
+			},
+			{
+				Name:    "contactsource_workspace_id_automation_id",
+				Unique:  false,
+				Columns: []*schema.Column{ContactSourcesColumns[16], ContactSourcesColumns[15]},
+			},
+		},
+	}
 	// ContactTagsColumns holds the columns for the "contact_tags" table.
 	ContactTagsColumns = []*schema.Column{
 		{Name: "contact_id", Type: field.TypeInt64},
@@ -7839,6 +7908,7 @@ var (
 		{Name: "require_tracker_consent", Type: field.TypeBool, Default: false},
 		{Name: "link_identity_enabled", Type: field.TypeBool, Default: false},
 		{Name: "link_identity_hosts", Type: field.TypeJSON, Default: "[]"},
+		{Name: "excluded_referrers", Type: field.TypeJSON, Default: "[]"},
 		{Name: "second_factor_required_at", Type: field.TypeTime, Nullable: true},
 		{Name: "marketing_email_armed_at", Type: field.TypeTime, Nullable: true},
 		{Name: "erased_at", Type: field.TypeTime, Nullable: true},
@@ -7860,19 +7930,19 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "workspaces_organizations_workspaces",
-				Columns:    []*schema.Column{WorkspacesColumns[44]},
+				Columns:    []*schema.Column{WorkspacesColumns[45]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.Restrict,
 			},
 			{
 				Symbol:     "workspaces_memberships_domain_join_opener",
-				Columns:    []*schema.Column{WorkspacesColumns[45]},
+				Columns:    []*schema.Column{WorkspacesColumns[46]},
 				RefColumns: []*schema.Column{MembershipsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "workspaces_users_consent_stater",
-				Columns:    []*schema.Column{WorkspacesColumns[46]},
+				Columns:    []*schema.Column{WorkspacesColumns[47]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -7881,17 +7951,17 @@ var (
 			{
 				Name:    "workspace_consent_stated_by",
 				Unique:  false,
-				Columns: []*schema.Column{WorkspacesColumns[46]},
+				Columns: []*schema.Column{WorkspacesColumns[47]},
 			},
 			{
 				Name:    "workspace_domain_join_opener_id",
 				Unique:  false,
-				Columns: []*schema.Column{WorkspacesColumns[45]},
+				Columns: []*schema.Column{WorkspacesColumns[46]},
 			},
 			{
 				Name:    "workspace_organization_id",
 				Unique:  false,
-				Columns: []*schema.Column{WorkspacesColumns[44]},
+				Columns: []*schema.Column{WorkspacesColumns[45]},
 			},
 		},
 	}
@@ -8002,6 +8072,7 @@ var (
 		ContactImportsTable,
 		ContactImportChunksTable,
 		ContactImportReportRowsTable,
+		ContactSourcesTable,
 		ContactTagsTable,
 		ControlGroupPeriodsTable,
 		CustomFieldsTable,
@@ -8342,6 +8413,13 @@ func init() {
 	ContactImportReportRowsTable.ForeignKeys[1].RefTable = WorkspacesTable
 	ContactImportReportRowsTable.Annotation = &entsql.Annotation{
 		Table: "contact_import_report_rows",
+	}
+	ContactSourcesTable.ForeignKeys[0].RefTable = ContactsTable
+	ContactSourcesTable.ForeignKeys[1].RefTable = BroadcastsTable
+	ContactSourcesTable.ForeignKeys[2].RefTable = AutomationsTable
+	ContactSourcesTable.ForeignKeys[3].RefTable = WorkspacesTable
+	ContactSourcesTable.Annotation = &entsql.Annotation{
+		Table: "contact_sources",
 	}
 	ContactTagsTable.ForeignKeys[0].RefTable = ContactsTable
 	ContactTagsTable.ForeignKeys[1].RefTable = TagsTable

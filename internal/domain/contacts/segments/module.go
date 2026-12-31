@@ -211,7 +211,7 @@ func (s *Module) preview(ctx context.Context, ws *ent.Scoped, in PreviewInput) (
 	res := Counts{Count: count}
 	if in.Sample > 0 {
 		res.Contacts, err = ws.Contact().Query().Where(pred).Order(ent.Asc(contact.FieldID)).Limit(in.Sample).
-			WithTags(func(q *ent.TagQuery) { q.Order(ent.Asc(tag.FieldName)) }).All(ctx)
+			WithTags(func(q *ent.TagQuery) { q.Order(ent.Asc(tag.FieldName)) }).WithSources().All(ctx)
 		if err != nil {
 			return Counts{}, err
 		}
@@ -287,6 +287,8 @@ type MembersInput struct {
 	Where    []predicate.Contact
 	PageSize int
 	WithTags bool
+	// WithSources loads their first and last Sources (ADR 0425).
+	WithSources bool
 }
 
 // CountMembers counts the Contacts Members reads for in, now: an unknown Segment is ErrNotFound and
@@ -315,7 +317,7 @@ func (s *Module) Members(ctx context.Context, ws *ent.Scoped, in MembersInput) (
 	return func(yield func([]*ent.Contact, error) bool) {
 		var after int64
 		for {
-			p, err := page(ctx, ws, pred, after, in.PageSize, in.WithTags)
+			p, err := page(ctx, ws, pred, after, in)
 			if err != nil {
 				yield(nil, err)
 				return
@@ -433,15 +435,19 @@ func (s *Module) Memberships(ctx context.Context, ws *ent.Scoped, contactID int6
 	}), nil
 }
 
-// page is the page of the Contacts pred matches after the id after, ascending, of at most limit
-// (the contract's default page size when below 1), with their Tags when withTags.
-func page(ctx context.Context, ws *ent.Scoped, pred predicate.Contact, after int64, limit int, withTags bool) (pagination.IDPage[*ent.Contact], error) {
+// page is the page of the Contacts pred matches after the id after, ascending, of the size and with
+// what in asks for.
+func page(ctx context.Context, ws *ent.Scoped, pred predicate.Contact, after int64, in MembersInput) (pagination.IDPage[*ent.Contact], error) {
+	limit := in.PageSize
 	if limit < 1 {
 		limit = pagination.DefaultPageSize
 	}
 	q := ws.Contact().Query().Where(pred, contact.IDGT(after)).Order(ent.Asc(contact.FieldID)).Limit(limit + 1)
-	if withTags {
+	if in.WithTags {
 		q.WithTags(func(q *ent.TagQuery) { q.Order(ent.Asc(tag.FieldName)) })
+	}
+	if in.WithSources {
+		q.WithSources()
 	}
 	rows, err := q.All(ctx)
 	if err != nil {

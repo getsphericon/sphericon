@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contactsources"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/kernel/csvfile"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
@@ -40,6 +41,8 @@ const (
 	ColumnUpdatedAt       Column = "updatedAt"
 	ColumnCustomFields    Column = "customFields"
 	ColumnTags            Column = "tags"
+	ColumnFirstSource     Column = "firstSource"
+	ColumnLastSource      Column = "lastSource"
 	ColumnEmailChannel    Column = "emailChannel"
 	ColumnSMSChannel      Column = "smsChannel"
 	ColumnTelegramChannel Column = "telegramChannel"
@@ -71,6 +74,9 @@ const (
 	// PartConfirmedAt is when that consent was given.
 	PartConfirmedAt = "confirmedAt"
 )
+
+// UnknownSource is the kind of a Source nobody saw (ADR 0425), in its own column of the file.
+const UnknownSource = "unknown"
 
 // CustomFieldHeader is the header of the Custom field key.
 func CustomFieldHeader(key string) string { return CustomFieldPrefix + key }
@@ -127,11 +133,18 @@ var channelOf = map[Column]channels.Channel{
 	ColumnWhatsAppChannel: channels.WhatsApp,
 }
 
+// sourceOf reads the Source of a Source's choice.
+var sourceOf = map[Column]func(c *ent.Contact) *ent.ContactSource{
+	ColumnFirstSource: contactsources.First,
+	ColumnLastSource:  contactsources.Last,
+}
+
 // known reports whether the contract has the column.
 func (c Column) known() bool {
 	_, attr := attributes[c]
 	_, channel := channelOf[c]
-	return attr || channel || c == ColumnCustomFields
+	_, source := sourceOf[c]
+	return attr || channel || source || c == ColumnCustomFields
 }
 
 // cell is one column of the file: its header and its value of a Contact with its Channel states.
@@ -142,9 +155,10 @@ type cell struct {
 
 // layout is the file's columns, fixed when it starts: the Custom fields are the Workspace's then.
 type layout struct {
-	cells  []cell
-	states bool
-	tags   bool
+	cells   []cell
+	states  bool
+	tags    bool
+	sources bool
 }
 
 // newLayout lays out the columns chosen, in their order.
@@ -164,6 +178,9 @@ func newLayout(ctx context.Context, s *ent.Scoped, cols []Column) (layout, error
 		case ColumnEmailChannel, ColumnSMSChannel, ColumnTelegramChannel, ColumnWhatsAppChannel:
 			l.states = true
 			l.cells = append(l.cells, channelCells(channelOf[col])...)
+		case ColumnFirstSource, ColumnLastSource:
+			l.sources = true
+			l.cells = append(l.cells, sourceCells(col)...)
 		case ColumnCustomFields:
 			var keys []string
 			if err := s.CustomField().Query().Order(ent.Asc(customfield.FieldKey)).Select(customfield.FieldKey).Scan(ctx, &keys); err != nil {
@@ -185,6 +202,50 @@ func (l layout) header() []string {
 
 func (l layout) row(c *ent.Contact, states eligibility.ContactStates) []string {
 	return lo.Map(l.cells, func(cl cell, _ int) string { return cl.value(c, states) })
+}
+
+// OfSource reports whether header is a column of a Source: what the Workspace saw, never imported.
+func OfSource(header string) bool {
+	return lo.SomeBy(lo.Keys(sourceOf), func(col Column) bool {
+		return lo.SomeBy(sourceCells(col), func(c cell) bool { return c.header == header })
+	})
+}
+
+// sourceCells are the columns of a Source: only its kind says anything when it is unknown.
+func sourceCells(col Column) []cell {
+	part := func(name string, value func(r *ent.ContactSource) string) cell {
+		return cell{header: string(col) + "." + name, value: func(c *ent.Contact, _ eligibility.ContactStates) string {
+			source := sourceOf[col](c)
+			if source == nil {
+				return ""
+			}
+			return value(source)
+		}}
+	}
+	id := func(v *int64) string {
+		if v == nil {
+			return ""
+		}
+		return strconv.FormatInt(*v, 10)
+	}
+	return []cell{
+		{header: string(col) + ".kind", value: func(c *ent.Contact, _ eligibility.ContactStates) string {
+			if source := sourceOf[col](c); source != nil {
+				return string(source.Kind)
+			}
+			return UnknownSource
+		}},
+		part("occurredAt", func(r *ent.ContactSource) string { return stamp(r.OccurredAt) }),
+		part("campaignId", func(r *ent.ContactSource) string { return r.CampaignID }),
+		part("campaignName", func(r *ent.ContactSource) string { return r.CampaignName }),
+		part("utmSource", func(r *ent.ContactSource) string { return r.UtmSource }),
+		part("utmMedium", func(r *ent.ContactSource) string { return r.UtmMedium }),
+		part("utmTerm", func(r *ent.ContactSource) string { return r.UtmTerm }),
+		part("utmContent", func(r *ent.ContactSource) string { return r.UtmContent }),
+		part("referrer", func(r *ent.ContactSource) string { return r.Referrer }),
+		part("broadcastId", func(r *ent.ContactSource) string { return id(r.BroadcastID) }),
+		part("automationId", func(r *ent.ContactSource) string { return id(r.AutomationID) }),
+	}
 }
 
 // channelCells are the six columns of a Channel's state.

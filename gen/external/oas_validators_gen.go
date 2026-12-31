@@ -12699,6 +12699,42 @@ func (s *ContactExportDocument) Validate() error {
 		})
 	}
 	if err := func() error {
+		if value, ok := s.FirstSource.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "firstSource",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.LastSource.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "lastSource",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if s.Visitors == nil {
 			return errors.New("nil is invalid value")
 		}
@@ -13412,6 +13448,42 @@ func (s *ContactResource) Validate() error {
 		})
 	}
 	if err := func() error {
+		if value, ok := s.FirstSource.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "firstSource",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.LastSource.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "lastSource",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if err := s.Revision.Validate(); err != nil {
 			return err
 		}
@@ -13449,6 +13521,92 @@ func (s *ContactResourceHeaders) Validate() error {
 		return &validate.Error{Fields: failures}
 	}
 	return nil
+}
+
+func (s *ContactSource) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Kind.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "kind",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.BroadcastID.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "broadcastId",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.AutomationID.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "automationId",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s ContactSourceKind) Validate() error {
+	switch s {
+	case "paid_search":
+		return nil
+	case "paid_social":
+		return nil
+	case "paid_other":
+		return nil
+	case "organic_search":
+		return nil
+	case "organic_social":
+		return nil
+	case "email":
+		return nil
+	case "message":
+		return nil
+	case "ai_assistant":
+		return nil
+	case "referral":
+		return nil
+	case "direct":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
 }
 
 func (s *ContactTagPage) Validate() error {
@@ -43917,6 +44075,17 @@ func (s *WorkspaceResource) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "linkIdentityHosts",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if s.ExcludedReferrers == nil {
+			return errors.New("nil is invalid value")
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "excludedReferrers",
 			Error: err,
 		})
 	}

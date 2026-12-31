@@ -46,7 +46,15 @@ func (m *Module) Lookup(ctx context.Context, s *ent.Scoped, key AliasKey, value 
 	case AliasKeySubjectID:
 		by.SubjectID = &value
 	}
-	c, err := m.Resolve(ctx, s, by)
+	resolved, err := m.Resolve(ctx, s, by)
+	if err != nil || resolved == nil {
+		return Found{}, err
+	}
+	// Read as Get reads it, with what the Contact is shown with.
+	c, err := m.Get(ctx, s, resolved.ID)
+	if errors.Is(err, ErrNotFound) {
+		return Found{}, nil
+	}
 	return Found{Contact: c}, err
 }
 

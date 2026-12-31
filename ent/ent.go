@@ -53,6 +53,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contactimport"
 	"github.com/getsphericon/sphericon/ent/contactimportchunk"
 	"github.com/getsphericon/sphericon/ent/contactimportreportrow"
+	"github.com/getsphericon/sphericon/ent/contactsource"
 	"github.com/getsphericon/sphericon/ent/contacttag"
 	"github.com/getsphericon/sphericon/ent/controlgroupperiod"
 	"github.com/getsphericon/sphericon/ent/customfield"
@@ -277,6 +278,7 @@ func checkColumn(t, c string) error {
 			contactimport.Table:                 contactimport.ValidColumn,
 			contactimportchunk.Table:            contactimportchunk.ValidColumn,
 			contactimportreportrow.Table:        contactimportreportrow.ValidColumn,
+			contactsource.Table:                 contactsource.ValidColumn,
 			contacttag.Table:                    contacttag.ValidColumn,
 			controlgroupperiod.Table:            controlgroupperiod.ValidColumn,
 			customfield.Table:                   customfield.ValidColumn,

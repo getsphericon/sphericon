@@ -68009,6 +68009,88 @@ func decodeSiteWorkspacesGetEngagementTrackingDefaultParams(args [1]string, args
 	return params, nil
 }
 
+// SiteWorkspacesGetExcludedReferrersParams is parameters of SiteWorkspaces_getExcludedReferrers operation.
+type SiteWorkspacesGetExcludedReferrersParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
+	WorkspaceID EntityID
+}
+
+func unpackSiteWorkspacesGetExcludedReferrersParams(packed middleware.Parameters) (params SiteWorkspacesGetExcludedReferrersParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "workspaceId",
+			In:   "path",
+		}
+		params.WorkspaceID = packed[key].(EntityID)
+	}
+	return params
+}
+
+func decodeSiteWorkspacesGetExcludedReferrersParams(args [1]string, argsEscaped bool, r *http.Request) (params SiteWorkspacesGetExcludedReferrersParams, _ error) {
+	// Decode path: workspaceId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "workspaceId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotWorkspaceIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotWorkspaceIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.WorkspaceID.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "workspaceId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
 // SiteWorkspacesGetLinkIdentityParams is parameters of SiteWorkspaces_getLinkIdentity operation.
 type SiteWorkspacesGetLinkIdentityParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
@@ -68766,6 +68848,88 @@ func unpackSiteWorkspacesSetEngagementTrackingDefaultParams(packed middleware.Pa
 }
 
 func decodeSiteWorkspacesSetEngagementTrackingDefaultParams(args [1]string, argsEscaped bool, r *http.Request) (params SiteWorkspacesSetEngagementTrackingDefaultParams, _ error) {
+	// Decode path: workspaceId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "workspaceId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotWorkspaceIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotWorkspaceIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.WorkspaceID.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "workspaceId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// SiteWorkspacesSetExcludedReferrersParams is parameters of SiteWorkspaces_setExcludedReferrers operation.
+type SiteWorkspacesSetExcludedReferrersParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
+	WorkspaceID EntityID
+}
+
+func unpackSiteWorkspacesSetExcludedReferrersParams(packed middleware.Parameters) (params SiteWorkspacesSetExcludedReferrersParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "workspaceId",
+			In:   "path",
+		}
+		params.WorkspaceID = packed[key].(EntityID)
+	}
+	return params
+}
+
+func decodeSiteWorkspacesSetExcludedReferrersParams(args [1]string, argsEscaped bool, r *http.Request) (params SiteWorkspacesSetExcludedReferrersParams, _ error) {
 	// Decode path: workspaceId.
 	if err := func() error {
 		param := args[0]

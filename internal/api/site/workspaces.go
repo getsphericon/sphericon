@@ -175,6 +175,26 @@ func (h *Handlers) SiteWorkspacesSetLinkIdentity(ctx context.Context, req *sitea
 	return new(mapper.LinkIdentityToResource(v.Summary.Workspace)), nil
 }
 
+// SiteWorkspacesGetExcludedReferrers reads the hosts that are never a Source of the Workspace's Contacts
+// (every member, ADR 0425).
+func (h *Handlers) SiteWorkspacesGetExcludedReferrers(ctx context.Context, _ siteapi.SiteWorkspacesGetExcludedReferrersParams) (*siteapi.SiteExcludedReferrersResource, error) {
+	w, err := callerWorkspace(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return new(mapper.ExcludedReferrersToResource(w)), nil
+}
+
+// SiteWorkspacesSetExcludedReferrers sets the hosts that are never a Source of the Workspace's Contacts
+// (Permission workspace:update, ADR 0425).
+func (h *Handlers) SiteWorkspacesSetExcludedReferrers(ctx context.Context, req *siteapi.SiteSetExcludedReferrersInput, _ siteapi.SiteWorkspacesSetExcludedReferrersParams) (*siteapi.SiteExcludedReferrersResource, error) {
+	v, err := h.WorkspaceView.SetExcludedReferrers(ctx, workspaceScope(ctx), callerOf(ctx), inputs.ExcludedReferrersSet(req))
+	if err != nil {
+		return nil, err
+	}
+	return new(mapper.ExcludedReferrersToResource(v.Summary.Workspace)), nil
+}
+
 // SiteWorkspaceDeletionsList lists the Workspaces in their deletion window where the caller's Role
 // holds workspace:delete.
 func (h *Handlers) SiteWorkspaceDeletionsList(ctx context.Context) ([]siteapi.SiteDeletedWorkspaceResource, error) {

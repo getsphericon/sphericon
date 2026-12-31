@@ -129,6 +129,9 @@ type ContactImportChunk func(*sql.Selector)
 // ContactImportReportRow is the predicate function for contactimportreportrow builders.
 type ContactImportReportRow func(*sql.Selector)
 
+// ContactSource is the predicate function for contactsource builders.
+type ContactSource func(*sql.Selector)
+
 // ContactTag is the predicate function for contacttag builders.
 type ContactTag func(*sql.Selector)
 

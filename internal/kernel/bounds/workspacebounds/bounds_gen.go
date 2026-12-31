@@ -30,17 +30,23 @@ const (
 	RetentionDaysMax = 3650
 )
 
-// LinkIdentityHost is a hostname of a Workspace's own site a Link identity token may go to.
-// From site LinkIdentityHost.
+// Hostname is a hostname a setting of the Workspace lists.
+// From site ListedHostname.
 const (
-	LinkIdentityHostMinLength = 1
-	LinkIdentityHostMaxLength = 253
+	HostnameMinLength = 1
+	HostnameMaxLength = 253
 )
 
 // LinkIdentityHosts are the hostnames of a Workspace's own sites a Link identity token may go to.
 // From site SiteSetLinkIdentityInput.linkIdentityHosts.
 const (
 	LinkIdentityHostsMaxItems = 25
+)
+
+// ExcludedReferrers are the hosts a Workspace leaves out of its Contacts' Sources.
+// From site SiteSetExcludedReferrersInput.excludedReferrers.
+const (
+	ExcludedReferrersMaxItems = 100
 )
 
 // CurrencyCode is an ISO 4217 currency code, a Workspace's reporting currency.
@@ -59,8 +65,9 @@ var Owners = map[string][]string{
 	"NewAttributionWindowDaysDefault": {"Workspace"},
 	"RetentionDaysMin":                {"Workspace"},
 	"RetentionDaysMax":                {"Workspace"},
-	"LinkIdentityHostMinLength":       {"Workspace"},
-	"LinkIdentityHostMaxLength":       {"Workspace"},
+	"HostnameMinLength":               {"Workspace"},
+	"HostnameMaxLength":               {"Workspace"},
 	"LinkIdentityHostsMaxItems":       {"Workspace"},
+	"ExcludedReferrersMaxItems":       {"Workspace"},
 	"CurrencyCodePattern":             {"Workspace", "internal/domain/contacts/condition"},
 }

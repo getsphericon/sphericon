@@ -45,6 +45,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contactimport"
 	"github.com/getsphericon/sphericon/ent/contactimportchunk"
 	"github.com/getsphericon/sphericon/ent/contactimportreportrow"
+	"github.com/getsphericon/sphericon/ent/contactsource"
 	"github.com/getsphericon/sphericon/ent/controlgroupperiod"
 	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/ent/dealturn"
@@ -214,6 +215,19 @@ func (s *Scoped) refusedParentsWorkspace(ctx context.Context, err error, ms ...*
 		if len(ids) > 0 {
 			if n, countErr := s.c.ContactDate.Query().Where(contactdate.IDIn(ids...), contactdate.WorkspaceID(s.ws)).Count(ctx); countErr == nil && n < len(ids) {
 				return fmt.Errorf("contact_dates: ContactDate: %w", ErrNotInWorkspace)
+			}
+		}
+	}
+	{
+		var ids []int64
+		for _, m := range ms {
+			ids = append(ids, m.ContactSourcesIDs()...)
+		}
+		slices.Sort(ids)
+		ids = slices.Compact(ids)
+		if len(ids) > 0 {
+			if n, countErr := s.c.ContactSource.Query().Where(contactsource.IDIn(ids...), contactsource.WorkspaceID(s.ws)).Count(ctx); countErr == nil && n < len(ids) {
+				return fmt.Errorf("contact_sources: ContactSource: %w", ErrNotInWorkspace)
 			}
 		}
 	}
@@ -2618,6 +2632,22 @@ func (x *WorkspaceScopedUpdateOne) AppendLinkIdentityHosts(v []string) *Workspac
 }
 
 const RoleOf_WorkspaceScopedUpdateOne_AppendLinkIdentityHosts = RoleStep
+
+// SetExcludedReferrers sets the "excluded_referrers" field.
+func (x *WorkspaceScopedUpdateOne) SetExcludedReferrers(v []string) *WorkspaceScopedUpdateOne {
+	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.SetExcludedReferrers(v) })
+	return x
+}
+
+const RoleOf_WorkspaceScopedUpdateOne_SetExcludedReferrers = RoleStep
+
+// AppendExcludedReferrers appends value to the "excluded_referrers" field.
+func (x *WorkspaceScopedUpdateOne) AppendExcludedReferrers(v []string) *WorkspaceScopedUpdateOne {
+	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.AppendExcludedReferrers(v) })
+	return x
+}
+
+const RoleOf_WorkspaceScopedUpdateOne_AppendExcludedReferrers = RoleStep
 
 // SetSecondFactorRequiredAt sets the "second_factor_required_at" field.
 func (x *WorkspaceScopedUpdateOne) SetSecondFactorRequiredAt(v time.Time) *WorkspaceScopedUpdateOne {

@@ -1013,8 +1013,12 @@ func (c *InputsImpl) ContactCsvColumn(source site.ContactCsvColumn) contactsexpo
 		contactsexportColumn = contactsexport.ColumnEmailChannel
 	case site.ContactCsvColumnFirstName:
 		contactsexportColumn = contactsexport.ColumnFirstName
+	case site.ContactCsvColumnFirstSource:
+		contactsexportColumn = contactsexport.ColumnFirstSource
 	case site.ContactCsvColumnLastName:
 		contactsexportColumn = contactsexport.ColumnLastName
+	case site.ContactCsvColumnLastSource:
+		contactsexportColumn = contactsexport.ColumnLastSource
 	case site.ContactCsvColumnLocale:
 		contactsexportColumn = contactsexport.ColumnLocale
 	case site.ContactCsvColumnPhone:
@@ -1634,6 +1638,19 @@ func (c *InputsImpl) EventsLogFilter(source site.SiteEventsListParams) eventlogp
 	eventlogpageLogFilter.OccurredAfter = optTimestampIn(source.OccurredAfter)
 	eventlogpageLogFilter.OccurredBefore = optTimestampIn(source.OccurredBefore)
 	return eventlogpageLogFilter
+}
+func (c *InputsImpl) ExcludedReferrersSet(source *site.SiteSetExcludedReferrersInput) workspaceview.SetExcludedReferrersInput {
+	var workspaceviewSetExcludedReferrersInput workspaceview.SetExcludedReferrersInput
+	if source != nil {
+		workspaceviewSetExcludedReferrersInput.Revision = noRevision((*source).Revision)
+		if (*source).ExcludedReferrers != nil {
+			workspaceviewSetExcludedReferrersInput.ExcludedReferrers = make([]string, len((*source).ExcludedReferrers))
+			for i := 0; i < len((*source).ExcludedReferrers); i++ {
+				workspaceviewSetExcludedReferrersInput.ExcludedReferrers[i] = string((*source).ExcludedReferrers[i])
+			}
+		}
+	}
+	return workspaceviewSetExcludedReferrersInput
 }
 func (c *InputsImpl) FiringsFilter(source site.SiteRuleFiringsListParams) rules.FiringsFilter {
 	var rulesFiringsFilter rules.FiringsFilter

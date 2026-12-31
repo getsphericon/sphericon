@@ -154,7 +154,7 @@ model SiteWorkspaceResource {
 
   /** The hostnames of the Workspace's own sites, where its tracker runs: only an `https` link to
    * one of them gets a Link identity token. Each is matched exactly, so a subdomain is listed on its
-   * own. */
+   * own. With their subdomains they are never a source of a contact either (ADR 0425). */
   linkIdentityHosts: string[];
 
   /** The authenticated User's role in this Workspace (from their Membership). It
@@ -393,7 +393,7 @@ model SiteLinkIdentityResource {
 
   /** The hostnames of the Workspace's own sites, where its tracker runs: only an `https` link to
    * one of them gets a Link identity token. Each is matched exactly, so a subdomain is listed on its
-   * own. */
+   * own. With their subdomains they are never a source of a contact either (ADR 0425). */
   linkIdentityHosts: string[];
 
   /** The Workspace's revision this answer shows (ADR 0119): a change of the settings may carry it, and it is ignored (ADR 0205) */
@@ -411,13 +411,35 @@ model SiteSetLinkIdentityInput {
    * a Sending domain is (lower case, IDN as punycode, no trailing dot), and one that is not a
    * domain name is refused with 400. The list replaces the one stored. */
   @maxItems(25)
-  linkIdentityHosts: LinkIdentityHost[];
+  linkIdentityHosts: ListedHostname[];
 }
 
-/** A hostname a Link identity token may be added to a link of */
+/** A hostname a setting of the Workspace lists */
 @minLength(1)
 @maxLength(253)
-scalar LinkIdentityHost extends string;
+scalar ListedHostname extends string;
+
+/** The hosts of payment and sign-in pages, and of other sites of the Workspace, that are never a source of its contacts (ADR 0425) */
+model SiteExcludedReferrersResource {
+  /** The hostnames, each standing for its subdomains too: a visit that starts with a return from one
+   * of them changes no source. Left out with no setting are the common payment and sign-in pages, the
+   * domain of the page the visit enters with its subdomains, and `linkIdentityHosts`; any other site
+   * of the Workspace is listed here. */
+  excludedReferrers: string[];
+
+  /** The Workspace's revision this answer shows (ADR 0119): a change of the settings may carry it, and it is ignored (ADR 0205) */
+  revision: Revision;
+}
+
+/** Set the hosts that are never a source of the Workspace's contacts (ADR 0425) */
+@takesTheRead(SiteExcludedReferrersResource)
+model SiteSetExcludedReferrersInput {
+  /** The hostnames, such as `pay.example.com`: each is normalized as a Sending domain is (lower case,
+   * IDN as punycode, no trailing dot), and one that is not a domain name is refused with 400. The list
+   * replaces the one stored. */
+  @maxItems(100)
+  excludedReferrers: ListedHostname[];
+}
 
 /** The texts the confirmation email goes out with while the Workspace sets none of its own: the
  * Instance's defaults naming the Workspace */
@@ -919,6 +941,27 @@ namespace SiteWorkspaces {
     ...ResourceParameters<SiteWorkspaceResource>,
     @body body: SiteSetLinkIdentityInput,
   ): SiteLinkIdentityResource | SiteErrorResponse;
+
+  /** Read the hosts that are never a source of the Workspace's contacts (ADR 0425). Open to every member. */
+  @get
+  @action("excluded-referrers")
+  @autoRoute
+  @requiresPermissions(#[])
+  op getExcludedReferrers(...ResourceParameters<SiteWorkspaceResource>):
+    | SiteExcludedReferrersResource
+    | SiteErrorResponse;
+
+  /** Set the hosts that are never a source of the Workspace's contacts (Owner and Admin, ADR 0425). A
+   * change finds the sources of its contacts again, their earlier visits included, and is recorded as an
+   * Audit entry. */
+  @put
+  @action("excluded-referrers")
+  @autoRoute
+  @requiresPermissions(#[Permission.workspaceUpdate])
+  op setExcludedReferrers(
+    ...ResourceParameters<SiteWorkspaceResource>,
+    @body body: SiteSetExcludedReferrersInput,
+  ): SiteExcludedReferrersResource | SiteErrorResponse;
 
   /** Read the Two-factor requirement (ADR 0020): when it was switched on and when arming marketing
    * email locked it. Open to every member. */

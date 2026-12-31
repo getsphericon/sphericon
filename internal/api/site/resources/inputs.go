@@ -362,6 +362,7 @@ type Inputs interface {
 	// goverter:enum:map EngagementTrackingDecisionDontTrack DontTrack
 	EngagementTrackingDefaultIn(source siteapi.EngagementTrackingDecision) trackingdecision.Decision
 	TrackerConsentSet(source *siteapi.SiteSetTrackerConsentInput) workspaceview.SetTrackerConsentInput
+	ExcludedReferrersSet(source *siteapi.SiteSetExcludedReferrersInput) workspaceview.SetExcludedReferrersInput
 	LinkIdentitySet(source *siteapi.SiteSetLinkIdentityInput) workspaceview.SetLinkIdentityInput
 	RevenueSettingsSet(source *siteapi.SiteUpdateRevenueSettingsInput) workspaces.SetRevenueSettingsInput
 	// goverter:enum:transform value

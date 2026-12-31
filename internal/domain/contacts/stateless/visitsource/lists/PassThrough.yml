@@ -1,0 +1,32 @@
+# The payment and sign-in pages that send a person back to the site (ADR 0425): a return from one is
+# no Source. A host stands for its subdomains too. A Workspace adds its own beside them.
+payment:
+  - adyen.com
+  - afterpay.com
+  - affirm.com
+  - authorize.net
+  - braintreegateway.com
+  - cardinalcommerce.com
+  - checkout.com
+  - checkout.stripe.com
+  - hooks.stripe.com
+  - klarna.com
+  - mollie.com
+  - pay.google.com
+  - payments.amazon.com
+  - paypal.com
+  - shop.app
+  - squareup.com
+  - worldpay.com
+signIn:
+  - accounts.google.com
+  - amazoncognito.com
+  - appleid.apple.com
+  - auth0.com
+  - b2clogin.com
+  - clerk.accounts.dev
+  - login.live.com
+  - login.microsoftonline.com
+  - login.yahoo.com
+  - okta.com
+  - onelogin.com

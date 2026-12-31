@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts/contactsunchecked"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contactsources"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking/engagementtrackingunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
@@ -59,6 +60,7 @@ type Owners struct {
 	Orders      *orders.Module
 	Results     *workspaceresults.Module
 	Contacts    *contacts.Module
+	Sources     *contactsources.Module
 	OptOuts     *unsubscribes.Module
 	Tracking    *engagementtracking.Module
 	Automations *automations.Module
@@ -85,7 +87,9 @@ func New(bus *events.Bus, owners Owners, now func() time.Time) *UseCase {
 		stamps: consentstamps.New(), evidence: engagementtrackingunchecked.New(),
 		bus: bus, locks: contactlock.New(), contacts: contactsunchecked.New(owners.Contacts),
 		owners: owners, history: history(bus, owners, now), now: now,
-		reachBack: reachbackunchecked.New(bus.Registry(), owners.Messages, owners.Automations, owners.Orders, owners.Results, now),
+		reachBack: reachbackunchecked.New(bus.Registry(), reachbackunchecked.Owners{
+			OutboundMessages: owners.Messages, Automations: owners.Automations, Orders: owners.Orders, Results: owners.Results, Sources: owners.Sources,
+		}, now),
 	}
 }
 

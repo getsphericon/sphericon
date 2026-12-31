@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/order"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contactsources"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/reachbackunchecked"
@@ -31,7 +32,11 @@ import (
 func withdraw(t *testing.T, env *testhelper.TestEnv, workspaceID int64, which predicate.OutboundMessage, after int64) reachbackunchecked.Progress {
 	t.Helper()
 	ctx := t.Context()
-	m := reachbackunchecked.New(env.Bus.Registry(), testhelper.Module[*outboundmessages.Module](env), testhelper.Module[*automations.Module](env), testhelper.Module[*orders.Module](env), testhelper.Module[*workspaceresults.Module](env), time.Now)
+	m := reachbackunchecked.New(env.Bus.Registry(), reachbackunchecked.Owners{
+		OutboundMessages: testhelper.Module[*outboundmessages.Module](env), Automations: testhelper.Module[*automations.Module](env),
+		Orders: testhelper.Module[*orders.Module](env), Results: testhelper.Module[*workspaceresults.Module](env),
+		Sources: testhelper.Module[*contactsources.Module](env),
+	}, time.Now)
 	var got reachbackunchecked.Progress
 	err := env.Bus.WithinScopedTx(ctx, env.DB.Scoped(workspaceID), func(ts *ent.Scoped) error {
 		var err error

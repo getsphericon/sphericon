@@ -10,6 +10,7 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contactsources"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/visitors"
 	"github.com/getsphericon/sphericon/internal/domain/instance/activityfacts"
@@ -46,6 +47,7 @@ func EventConsumers() []events.Consumer {
 		{Wants: func(p events.Published) bool { return activityfacts.Tells(p.Event) }, Job: events.EnvelopeJob[InstanceActivityEventArgs]},
 		{Wants: withdrawsTracking, Job: withdrawTracking},
 		{Wants: mayBeCredited, Job: creditResult, Many: creditResults},
+		{Wants: contactsources.Tells, Job: findSources, Many: contactsources.FromEvents},
 	}
 }
 

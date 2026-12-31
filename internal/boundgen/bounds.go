@@ -324,12 +324,16 @@ var Bounds = []Bound{
 	{Name: visitorIDBound, Spec: collect, Schema: "CollectTelegramStartLinkInput", Property: visitorIDProperty},
 	{Name: visitorIDBound, Spec: collect, Schema: "CollectLinkIdentityInput", Property: visitorIDProperty},
 	{
-		Name: "LinkIdentityHost", Doc: "is a hostname of a Workspace's own site a Link identity token may go to.",
-		Spec: site, Schema: "LinkIdentityHost", Owners: []string{workspaceOwner},
+		Name: "Hostname", Doc: "is a hostname a setting of the Workspace lists.",
+		Spec: site, Schema: "ListedHostname", Owners: []string{workspaceOwner},
 	},
 	{
 		Name: "LinkIdentityHosts", Doc: "are the hostnames of a Workspace's own sites a Link identity token may go to.",
 		Spec: site, Schema: "SiteSetLinkIdentityInput", Property: "linkIdentityHosts", Owners: []string{workspaceOwner},
+	},
+	{
+		Name: "ExcludedReferrers", Doc: "are the hosts a Workspace leaves out of its Contacts' Sources.",
+		Spec: site, Schema: "SiteSetExcludedReferrersInput", Property: "excludedReferrers", Owners: []string{workspaceOwner},
 	},
 	{
 		Name: "ClientEventID", Doc: "is a client's own id of an Event, which makes a retry of it a no-op.",

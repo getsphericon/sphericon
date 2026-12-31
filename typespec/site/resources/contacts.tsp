@@ -97,6 +97,14 @@ model SiteContactResource {
   /** Typed custom field values keyed by the field's machine key. The tracker and /api write them, and an update the ones a Member changed */
   customFields: JsonObject | null;
 
+  /** What brought the contact first: its earliest visit seen or ad lead, a direct visit included. Null
+   * when unknown: no visit or lead was seen, as of an imported contact or one that refused tracking, which is not `direct` */
+  firstSource: ContactSource | null;
+
+  /** What brought the contact last: its latest visit or ad lead that was not direct, and a direct one only
+   * when there is no other. Null when unknown. A change of the sources alone does not move `updatedAt` or `revision` */
+  lastSource: ContactSource | null;
+
   /** The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205). Every write of the contact moves it: an update, an Identify or import that changes it, a tag applied or removed */
   revision: Revision;
 

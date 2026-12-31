@@ -12,6 +12,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contactsources"
 	"github.com/getsphericon/sphericon/internal/domain/identity/organizationtokens"
 
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
@@ -163,6 +164,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/signupitemkind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sourcekind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/suppressionfact"
 	"github.com/getsphericon/sphericon/internal/vocabulary/syncrun"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -423,6 +425,8 @@ type Converter interface {
 	// The contact is read with its tags loaded (`WithTags`).
 	// goverter:map Edges.Tags Tags
 	// goverter:map . EmailVerification | contactEmailVerification
+	// goverter:map . FirstSource | firstSource
+	// goverter:map . LastSource | lastSource
 	ContactToResource(source *ent.Contact) siteapi.SiteContactResource
 	ContactsToResources(source []*ent.Contact) []siteapi.SiteContactResource
 	// A created contact, with the likely typo of its address (ADR 0238).
@@ -432,6 +436,8 @@ type Converter interface {
 	// goverter:map Contact EmailVerification | contactEmailVerification
 	// goverter:map AddressTraits.SuggestedEmail SuggestedEmail | nilSuggestedEmail
 	// goverter:useEmptyOnNil:slice
+	// goverter:map Contact FirstSource | firstSource
+	// goverter:map Contact LastSource | lastSource
 	ContactCreationToResource(source contacts.Creation) siteapi.SiteCreatedContact
 	// A create warns of the typo alone: the other warnings are the Contact intake's.
 	// goverter:enum:transform value
@@ -445,6 +451,8 @@ type Converter interface {
 	// goverter:autoMap Contact
 	// goverter:map Contact.Edges.Tags Tags
 	// goverter:map Contact EmailVerification | contactEmailVerification
+	// goverter:map Contact FirstSource | firstSource
+	// goverter:map Contact LastSource | lastSource
 	ContactListItem(source contacts.Listed) siteapi.SiteContactListItem
 	EmailVerificationToResource(source emailverification.Verification) siteapi.SiteEmailVerification
 	// The Segment is read with its authors loaded (`WithAuthors`, ADR 0132).
@@ -652,6 +660,7 @@ type Converter interface {
 	EngagementTrackingDefaultToResource(source *ent.Workspace) siteapi.SiteEngagementTrackingDefaultResource
 	TrackerConsentToResource(source *ent.Workspace) siteapi.SiteTrackerConsentResource
 	LinkIdentityToResource(source *ent.Workspace) siteapi.SiteLinkIdentityResource
+	ExcludedReferrersToResource(source *ent.Workspace) siteapi.SiteExcludedReferrersResource
 	// goverter:autoMap Summary
 	// goverter:autoMap Summary.Workspace
 	SecondFactorRequirementToResource(source workspaceview.View) siteapi.SiteSecondFactorRequirementResource
@@ -1960,6 +1969,17 @@ type Converter interface {
 	// The Data export members (ADR 0021): the contract's typed projection of the
 	// stored rows, so the ent JSON tags are never the public format.
 	ContactToExport(source *ent.Contact) siteapi.ContactExportContact
+	// A Source of a Contact (ADR 0425): what its address or lead did not give is null.
+	// goverter:map CampaignID | nilText
+	// goverter:map CampaignName | nilText
+	// goverter:map UtmSource | nilText
+	// goverter:map UtmMedium | nilText
+	// goverter:map UtmTerm | nilText
+	// goverter:map UtmContent | nilText
+	// goverter:map Referrer | nilText
+	ContactSourceToResource(source *ent.ContactSource) siteapi.ContactSource
+	// goverter:enum:transform value
+	ContactSourceKindToResource(source sourcekind.Kind) siteapi.ContactSourceKind
 	TagToExport(source *ent.Tag) siteapi.ContactExportTag
 	// goverter:map . Namespace | visitorNamespace
 	VisitorToExport(source *ent.Visitor) siteapi.ContactExportVisitor
@@ -2330,6 +2350,9 @@ type ExportMapper struct{ Converter }
 
 func (m ExportMapper) Contact(r *ent.Contact) json.Marshaler { return new(m.ContactToExport(r)) }
 func (m ExportMapper) Tag(r *ent.Tag) json.Marshaler         { return new(m.TagToExport(r)) }
+func (m ExportMapper) Source(r *ent.ContactSource) json.Marshaler {
+	return new(m.ContactSourceToResource(r))
+}
 func (m ExportMapper) Visitor(r *ent.Visitor) json.Marshaler { return new(m.VisitorToExport(r)) }
 func (m ExportMapper) Event(r *ent.Event) json.Marshaler     { return new(m.EventToExport(r)) }
 func (m ExportMapper) Unsubscribe(r *ent.Unsubscribe) json.Marshaler {
@@ -4712,3 +4735,23 @@ func splitTestDefaults(c Converter, _ broadcasts.View) siteapi.SiteSplitTestDefa
 }
 
 func customFieldValues(fields exactjson.Object) siteapi.NilJSONObject { return jsonObject(fields) }
+
+// nilText renders a text that is empty when there is none: null then.
+func nilText(v string) siteapi.NilString {
+	return siteapi.NewNilStringFromPtr(lo.EmptyableToPtr(v))
+}
+
+// firstSource is the Contact's first Source, null when it is unknown. The Contact is read with its
+// Sources loaded (`WithSources`).
+func firstSource(c Converter, v *ent.Contact) siteapi.NilContactSource {
+	return nilSource(c, contactsources.First(v))
+}
+
+// lastSource is firstSource for the last one.
+func lastSource(c Converter, v *ent.Contact) siteapi.NilContactSource {
+	return nilSource(c, contactsources.Last(v))
+}
+
+func nilSource(c Converter, v *ent.ContactSource) siteapi.NilContactSource {
+	return convert.NilVia[siteapi.NilContactSource](v, func(source ent.ContactSource) siteapi.ContactSource { return c.ContactSourceToResource(&source) })
+}

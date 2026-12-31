@@ -44,8 +44,10 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactconsent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactimports"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactsexport"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contactsources"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventrecording"
@@ -603,6 +605,7 @@ var infraPackage = do.Package(
 			Idempotency:           do.MustInvoke[*idempotencykeys.Module](i),
 			Orders:                do.MustInvoke[*orderrecording.UseCase](i),
 			Results:               do.MustInvoke[*workspaceresults.Module](i),
+			ContactSources:        do.MustInvoke[*contactsources.Module](i),
 			MessageObservations:   do.MustInvoke[*messageobservation.UseCase](i),
 			Bus:                   do.MustInvoke[*events.Bus](i),
 			InstanceActivity:      do.MustInvoke[*instanceactivity.UseCase](i),
@@ -1077,7 +1080,10 @@ var contactsPackage = do.Package(
 		return imageupload.New(do.MustInvoke[*images.Module](i), do.MustInvoke[*trackingdomains.Module](i), cfg.LinkOrigin(), cfg.MediaURL), nil
 	}),
 	do.Lazy(func(i do.Injector) (*visitors.Module, error) {
-		return visitors.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*orders.Module](i), do.MustInvoke[Clock](i)), nil
+		return visitors.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*orders.Module](i), do.MustInvoke[*contactsources.Module](i), do.MustInvoke[Clock](i)), nil
+	}),
+	do.Lazy(func(i do.Injector) (*contactsources.Module, error) {
+		return contactsources.New(do.MustInvoke[*events.Bus](i), contactlock.New(), do.MustInvoke[Clock](i)), nil
 	}),
 	// The consent of the Destinations: the opt-outs, the Suppressions, the Confirmations, the
 	// Engagement tracking consent and the Channel stops, which write their rows (ADR 0102). The
@@ -1593,9 +1599,13 @@ var usecasePackage = do.Package(
 	// The withdrawals of tracking (ADR 0120): a refusal's reach-back and the withdrawal by the
 	// default.
 	do.Lazy(func(i do.Injector) (*trackingwithdrawal.UseCase, error) {
-		return trackingwithdrawal.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*outboundmessages.Module](i),
-			do.MustInvoke[*orders.Module](i), do.MustInvoke[*automations.Module](i),
-			do.MustInvoke[*workspaceresults.Module](i), do.MustInvoke[Clock](i)), nil
+		return trackingwithdrawal.New(do.MustInvoke[*events.Bus](i), trackingwithdrawal.Owners{
+			OutboundMessages: do.MustInvoke[*outboundmessages.Module](i),
+			Automations:      do.MustInvoke[*automations.Module](i),
+			Orders:           do.MustInvoke[*orders.Module](i),
+			Results:          do.MustInvoke[*workspaceresults.Module](i),
+			Sources:          do.MustInvoke[*contactsources.Module](i),
+		}, do.MustInvoke[Clock](i)), nil
 	}),
 	// The use case of the Workspace deletion cycle's erase (ADR 0043, ADR 0102), over the raw
 	// client; it removes every Workspace-owned table's rows itself, the Edition's too
@@ -1640,6 +1650,7 @@ var usecasePackage = do.Package(
 			Orders:      do.MustInvoke[*orders.Module](i),
 			Results:     do.MustInvoke[*workspaceresults.Module](i),
 			Contacts:    do.MustInvoke[*contacts.Module](i),
+			Sources:     do.MustInvoke[*contactsources.Module](i),
 			OptOuts:     do.MustInvoke[*unsubscribes.Module](i),
 			Tracking:    do.MustInvoke[*engagementtracking.Module](i),
 			Automations: do.MustInvoke[*automations.Module](i),
@@ -1661,6 +1672,7 @@ var usecasePackage = do.Package(
 			Analytics:          do.MustInvoke[*analyticsstore.Module](i),
 			Deliveries:         do.MustInvoke[*businesseventdeliveries.Module](i),
 			Results:            do.MustInvoke[*workspaceresults.Module](i),
+			Sources:            do.MustInvoke[*contactsources.Module](i),
 		}, do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*connectionresuming.UseCase, error) {
@@ -1809,6 +1821,7 @@ var usecasePackage = do.Package(
 			SecondFactors: do.MustInvoke[*secondfactors.Module](i), Holds: do.MustInvoke[*holds.Holds](i),
 			Outbound: do.MustInvoke[*outboundmessages.Module](i), TrackingDomains: do.MustInvoke[*trackingdomains.Module](i),
 			RemovalCheck: do.MustInvoke[*removalcheck.Module](i), Confirmations: do.MustInvoke[*confirmations.Module](i),
+			ContactSources: do.MustInvoke[*contactsources.Module](i),
 		}, do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*eventlog.UseCase, error) {

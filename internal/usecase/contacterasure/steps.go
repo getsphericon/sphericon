@@ -250,7 +250,7 @@ func (u *UseCase) eraseTracking(ctx context.Context, s *ent.Scoped, t *Target) e
 // eraseCopies reaches what repeats an Event that carries the subject's address or number beside the
 // Contact's own rows: the kept webhook deliveries that name it, about no Contact or about another who
 // had it before, and the copies of an Event the Enrollments and Rule Firings of that other Contact
-// keep. The Events that carry it say who that is, so it runs before they lose it.
+// keep, and its Sources, which its visits may have given the address. The Events that carry it say who that is, so it runs before they lose it.
 func (u *UseCase) eraseCopies(ctx context.Context, s *ent.Scoped, t *Target) error {
 	var carrying []predicate.Event
 	if t.Email != "" {
@@ -276,7 +276,10 @@ func (u *UseCase) eraseCopies(ctx context.Context, s *ent.Scoped, t *Target) err
 	if err := u.automations.Forget(ctx, s, holders, values); err != nil {
 		return err
 	}
-	return u.rules.Forget(ctx, s, holders, values)
+	if err := u.rules.Forget(ctx, s, holders, values); err != nil {
+		return err
+	}
+	return u.sources.AnewIn(ctx, s, holders...)
 }
 
 // anonymizeDelivery turns the subject's delivery records into anonymous rows: they keep

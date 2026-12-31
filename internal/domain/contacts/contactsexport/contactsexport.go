@@ -234,7 +234,7 @@ func (m *Module) chunks(ctx context.Context, s *ent.Scoped, p payload) iter.Seq2
 			return
 		}
 		in := p.members()
-		in.PageSize, in.WithTags = pageSize, layout.tags
+		in.PageSize, in.WithTags, in.WithSources = pageSize, layout.tags, layout.sources
 		pages, err := m.segments.Members(ctx, s, in)
 		if err != nil {
 			yield(nil, refusal(err))

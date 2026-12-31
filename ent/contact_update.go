@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/binding"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/contactdate"
+	"github.com/getsphericon/sphericon/ent/contactsource"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/order"
 	"github.com/getsphericon/sphericon/ent/predicate"
@@ -433,6 +434,21 @@ func (_u *ContactUpdate) AddDates(v ...*ContactDate) *ContactUpdate {
 	return _u.AddDateIDs(ids...)
 }
 
+// AddSourceIDs adds the "sources" edge to the ContactSource entity by IDs.
+func (_u *ContactUpdate) AddSourceIDs(ids ...int64) *ContactUpdate {
+	_u.mutation.AddSourceIDs(ids...)
+	return _u
+}
+
+// AddSources adds the "sources" edges to the ContactSource entity.
+func (_u *ContactUpdate) AddSources(v ...*ContactSource) *ContactUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddSourceIDs(ids...)
+}
+
 // AddTagIDs adds the "tags" edge to the Tag entity by IDs.
 func (_u *ContactUpdate) AddTagIDs(ids ...int64) *ContactUpdate {
 	_u.mutation.AddTagIDs(ids...)
@@ -565,6 +581,27 @@ func (_u *ContactUpdate) RemoveDates(v ...*ContactDate) *ContactUpdate {
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveDateIDs(ids...)
+}
+
+// ClearSources clears all "sources" edges to the ContactSource entity.
+func (_u *ContactUpdate) ClearSources() *ContactUpdate {
+	_u.mutation.ClearSources()
+	return _u
+}
+
+// RemoveSourceIDs removes the "sources" edge to ContactSource entities by IDs.
+func (_u *ContactUpdate) RemoveSourceIDs(ids ...int64) *ContactUpdate {
+	_u.mutation.RemoveSourceIDs(ids...)
+	return _u
+}
+
+// RemoveSources removes "sources" edges to ContactSource entities.
+func (_u *ContactUpdate) RemoveSources(v ...*ContactSource) *ContactUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveSourceIDs(ids...)
 }
 
 // ClearTags clears all "tags" edges to the Tag entity.
@@ -977,6 +1014,51 @@ func (_u *ContactUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(contactdate.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.SourcesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   contact.SourcesTable,
+			Columns: []string{contact.SourcesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(contactsource.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedSourcesIDs(); len(nodes) > 0 && !_u.mutation.SourcesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   contact.SourcesTable,
+			Columns: []string{contact.SourcesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(contactsource.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.SourcesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   contact.SourcesTable,
+			Columns: []string{contact.SourcesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(contactsource.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -1535,6 +1617,21 @@ func (_u *ContactUpdateOne) AddDates(v ...*ContactDate) *ContactUpdateOne {
 	return _u.AddDateIDs(ids...)
 }
 
+// AddSourceIDs adds the "sources" edge to the ContactSource entity by IDs.
+func (_u *ContactUpdateOne) AddSourceIDs(ids ...int64) *ContactUpdateOne {
+	_u.mutation.AddSourceIDs(ids...)
+	return _u
+}
+
+// AddSources adds the "sources" edges to the ContactSource entity.
+func (_u *ContactUpdateOne) AddSources(v ...*ContactSource) *ContactUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddSourceIDs(ids...)
+}
+
 // AddTagIDs adds the "tags" edge to the Tag entity by IDs.
 func (_u *ContactUpdateOne) AddTagIDs(ids ...int64) *ContactUpdateOne {
 	_u.mutation.AddTagIDs(ids...)
@@ -1667,6 +1764,27 @@ func (_u *ContactUpdateOne) RemoveDates(v ...*ContactDate) *ContactUpdateOne {
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveDateIDs(ids...)
+}
+
+// ClearSources clears all "sources" edges to the ContactSource entity.
+func (_u *ContactUpdateOne) ClearSources() *ContactUpdateOne {
+	_u.mutation.ClearSources()
+	return _u
+}
+
+// RemoveSourceIDs removes the "sources" edge to ContactSource entities by IDs.
+func (_u *ContactUpdateOne) RemoveSourceIDs(ids ...int64) *ContactUpdateOne {
+	_u.mutation.RemoveSourceIDs(ids...)
+	return _u
+}
+
+// RemoveSources removes "sources" edges to ContactSource entities.
+func (_u *ContactUpdateOne) RemoveSources(v ...*ContactSource) *ContactUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveSourceIDs(ids...)
 }
 
 // ClearTags clears all "tags" edges to the Tag entity.
@@ -2109,6 +2227,51 @@ func (_u *ContactUpdateOne) sqlSave(ctx context.Context) (_node *Contact, err er
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(contactdate.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.SourcesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   contact.SourcesTable,
+			Columns: []string{contact.SourcesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(contactsource.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedSourcesIDs(); len(nodes) > 0 && !_u.mutation.SourcesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   contact.SourcesTable,
+			Columns: []string{contact.SourcesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(contactsource.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.SourcesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   contact.SourcesTable,
+			Columns: []string{contact.SourcesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(contactsource.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

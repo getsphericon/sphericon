@@ -60,6 +60,8 @@ type Mutation struct {
 	link_identity_enabled                    *bool
 	link_identity_hosts                      *[]string
 	appendlink_identity_hosts                []string
+	excluded_referrers                       *[]string
+	appendexcluded_referrers                 []string
 	second_factor_required_at                *time.Time
 	marketing_email_armed_at                 *time.Time
 	erased_at                                *time.Time
@@ -84,6 +86,9 @@ type Mutation struct {
 	contact_dates                            map[int64]struct{}
 	removedcontact_dates                     map[int64]struct{}
 	clearedcontact_dates                     bool
+	contact_sources                          map[int64]struct{}
+	removedcontact_sources                   map[int64]struct{}
+	clearedcontact_sources                   bool
 	segments                                 map[int64]struct{}
 	removedsegments                          map[int64]struct{}
 	clearedsegments                          bool
@@ -1542,6 +1547,40 @@ func (m *Mutation) ResetLinkIdentityHosts() {
 	m.appendlink_identity_hosts = nil
 }
 
+// SetExcludedReferrers sets the "excluded_referrers" field.
+func (m *Mutation) SetExcludedReferrers(s []string) {
+	m.excluded_referrers = &s
+	m.appendexcluded_referrers = nil
+}
+
+// ExcludedReferrers returns the value of the "excluded_referrers" field in the mutation.
+func (m *Mutation) ExcludedReferrers() (r []string, exists bool) {
+	v := m.excluded_referrers
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// AppendExcludedReferrers adds s to the "excluded_referrers" field.
+func (m *Mutation) AppendExcludedReferrers(s []string) {
+	m.appendexcluded_referrers = append(m.appendexcluded_referrers, s...)
+}
+
+// AppendedExcludedReferrers returns the list of values that were appended to the "excluded_referrers" field in this mutation.
+func (m *Mutation) AppendedExcludedReferrers() ([]string, bool) {
+	if len(m.appendexcluded_referrers) == 0 {
+		return nil, false
+	}
+	return m.appendexcluded_referrers, true
+}
+
+// ResetExcludedReferrers resets all changes to the "excluded_referrers" field.
+func (m *Mutation) ResetExcludedReferrers() {
+	m.excluded_referrers = nil
+	m.appendexcluded_referrers = nil
+}
+
 // SetSecondFactorRequiredAt sets the "second_factor_required_at" field.
 func (m *Mutation) SetSecondFactorRequiredAt(t time.Time) {
 	m.second_factor_required_at = &t
@@ -2090,6 +2129,60 @@ func (m *Mutation) ResetContactDates() {
 	m.contact_dates = nil
 	m.clearedcontact_dates = false
 	m.removedcontact_dates = nil
+}
+
+// AddContactSourceIDs adds the "contact_sources" edge to the ContactSource entity by ids.
+func (m *Mutation) AddContactSourceIDs(ids ...int64) {
+	if m.contact_sources == nil {
+		m.contact_sources = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.contact_sources[ids[i]] = struct{}{}
+	}
+}
+
+// ClearContactSources clears the "contact_sources" edge to the ContactSource entity.
+func (m *Mutation) ClearContactSources() {
+	m.clearedcontact_sources = true
+}
+
+// ContactSourcesCleared reports if the "contact_sources" edge to the ContactSource entity was cleared.
+func (m *Mutation) ContactSourcesCleared() bool {
+	return m.clearedcontact_sources
+}
+
+// RemoveContactSourceIDs removes the "contact_sources" edge to the ContactSource entity by IDs.
+func (m *Mutation) RemoveContactSourceIDs(ids ...int64) {
+	if m.removedcontact_sources == nil {
+		m.removedcontact_sources = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.contact_sources, ids[i])
+		m.removedcontact_sources[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedContactSources returns the removed IDs of the "contact_sources" edge to the ContactSource entity.
+func (m *Mutation) RemovedContactSourcesIDs() (ids []int64) {
+	for id := range m.removedcontact_sources {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ContactSourcesIDs returns the "contact_sources" edge IDs in the mutation.
+func (m *Mutation) ContactSourcesIDs() (ids []int64) {
+	for id := range m.contact_sources {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetContactSources resets all changes to the "contact_sources" edge.
+func (m *Mutation) ResetContactSources() {
+	m.contact_sources = nil
+	m.clearedcontact_sources = false
+	m.removedcontact_sources = nil
 }
 
 // AddSegmentIDs adds the "segments" edge to the Segment entity by ids.
@@ -8334,7 +8427,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 46)
+	fields := make([]string, 0, 47)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -8442,6 +8535,9 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.link_identity_hosts != nil {
 		fields = append(fields, FieldLinkIdentityHosts)
+	}
+	if m.excluded_referrers != nil {
+		fields = append(fields, FieldExcludedReferrers)
 	}
 	if m.second_factor_required_at != nil {
 		fields = append(fields, FieldSecondFactorRequiredAt)
@@ -8553,6 +8649,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.LinkIdentityEnabled()
 	case FieldLinkIdentityHosts:
 		return m.LinkIdentityHosts()
+	case FieldExcludedReferrers:
+		return m.ExcludedReferrers()
 	case FieldSecondFactorRequiredAt:
 		return m.SecondFactorRequiredAt()
 	case FieldMarketingEmailArmedAt:
@@ -8840,6 +8938,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetLinkIdentityHosts(v)
+		return nil
+	case FieldExcludedReferrers:
+		v, ok := value.([]string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetExcludedReferrers(v)
 		return nil
 	case FieldSecondFactorRequiredAt:
 		v, ok := value.(time.Time)
@@ -9314,6 +9419,9 @@ func (m *Mutation) ResetField(name string) error {
 	case FieldLinkIdentityHosts:
 		m.ResetLinkIdentityHosts()
 		return nil
+	case FieldExcludedReferrers:
+		m.ResetExcludedReferrers()
+		return nil
 	case FieldSecondFactorRequiredAt:
 		m.ResetSecondFactorRequiredAt()
 		return nil
@@ -9350,7 +9458,7 @@ func (m *Mutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 121)
+	edges := make([]string, 0, 122)
 	if m.organization != nil {
 		edges = append(edges, EdgeOrganization)
 	}
@@ -9365,6 +9473,9 @@ func (m *Mutation) AddedEdges() []string {
 	}
 	if m.contact_dates != nil {
 		edges = append(edges, EdgeContactDates)
+	}
+	if m.contact_sources != nil {
+		edges = append(edges, EdgeContactSources)
 	}
 	if m.segments != nil {
 		edges = append(edges, EdgeSegments)
@@ -9746,6 +9857,12 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 	case EdgeContactDates:
 		ids := make([]ent.Value, 0, len(m.contact_dates))
 		for id := range m.contact_dates {
+			ids = append(ids, id)
+		}
+		return ids
+	case EdgeContactSources:
+		ids := make([]ent.Value, 0, len(m.contact_sources))
+		for id := range m.contact_sources {
 			ids = append(ids, id)
 		}
 		return ids
@@ -10445,7 +10562,7 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 121)
+	edges := make([]string, 0, 122)
 	if m.removedcontacts != nil {
 		edges = append(edges, EdgeContacts)
 	}
@@ -10457,6 +10574,9 @@ func (m *Mutation) RemovedEdges() []string {
 	}
 	if m.removedcontact_dates != nil {
 		edges = append(edges, EdgeContactDates)
+	}
+	if m.removedcontact_sources != nil {
+		edges = append(edges, EdgeContactSources)
 	}
 	if m.removedsegments != nil {
 		edges = append(edges, EdgeSegments)
@@ -10825,6 +10945,12 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 	case EdgeContactDates:
 		ids := make([]ent.Value, 0, len(m.removedcontact_dates))
 		for id := range m.removedcontact_dates {
+			ids = append(ids, id)
+		}
+		return ids
+	case EdgeContactSources:
+		ids := make([]ent.Value, 0, len(m.removedcontact_sources))
+		for id := range m.removedcontact_sources {
 			ids = append(ids, id)
 		}
 		return ids
@@ -11512,7 +11638,7 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 121)
+	edges := make([]string, 0, 122)
 	if m.clearedorganization {
 		edges = append(edges, EdgeOrganization)
 	}
@@ -11527,6 +11653,9 @@ func (m *Mutation) ClearedEdges() []string {
 	}
 	if m.clearedcontact_dates {
 		edges = append(edges, EdgeContactDates)
+	}
+	if m.clearedcontact_sources {
+		edges = append(edges, EdgeContactSources)
 	}
 	if m.clearedsegments {
 		edges = append(edges, EdgeSegments)
@@ -11893,6 +12022,8 @@ func (m *Mutation) EdgeCleared(name string) bool {
 		return m.clearedtags
 	case EdgeContactDates:
 		return m.clearedcontact_dates
+	case EdgeContactSources:
+		return m.clearedcontact_sources
 	case EdgeSegments:
 		return m.clearedsegments
 	case EdgeSegmentAuthors:
@@ -12167,6 +12298,9 @@ func (m *Mutation) ResetEdge(name string) error {
 		return nil
 	case EdgeContactDates:
 		m.ResetContactDates()
+		return nil
+	case EdgeContactSources:
+		m.ResetContactSources()
 		return nil
 	case EdgeSegments:
 		m.ResetSegments()

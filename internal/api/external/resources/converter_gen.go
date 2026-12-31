@@ -104,6 +104,7 @@ import (
 	sendingsource "github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	sendstate "github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 	skipreason "github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
+	sourcekind "github.com/getsphericon/sphericon/internal/vocabulary/sourcekind"
 	suppressionfact "github.com/getsphericon/sphericon/internal/vocabulary/suppressionfact"
 	syncrun "github.com/getsphericon/sphericon/internal/vocabulary/syncrun"
 	telegram "github.com/getsphericon/sphericon/internal/vocabulary/telegram"
@@ -2981,6 +2982,51 @@ func (c *ConverterImpl) ContactPage(source pagination.Page[*ent.Contact]) *exter
 	externalapiContactPage.TotalPages = count(source.TotalPages)
 	return &externalapiContactPage
 }
+func (c *ConverterImpl) ContactSourceKindToResource(source sourcekind.Kind) external.ContactSourceKind {
+	var externalapiContactSourceKind external.ContactSourceKind
+	switch source {
+	case sourcekind.AIAssistant:
+		externalapiContactSourceKind = external.ContactSourceKindAiAssistant
+	case sourcekind.Direct:
+		externalapiContactSourceKind = external.ContactSourceKindDirect
+	case sourcekind.Email:
+		externalapiContactSourceKind = external.ContactSourceKindEmail
+	case sourcekind.Message:
+		externalapiContactSourceKind = external.ContactSourceKindMessage
+	case sourcekind.OrganicSearch:
+		externalapiContactSourceKind = external.ContactSourceKindOrganicSearch
+	case sourcekind.OrganicSocial:
+		externalapiContactSourceKind = external.ContactSourceKindOrganicSocial
+	case sourcekind.PaidOther:
+		externalapiContactSourceKind = external.ContactSourceKindPaidOther
+	case sourcekind.PaidSearch:
+		externalapiContactSourceKind = external.ContactSourceKindPaidSearch
+	case sourcekind.PaidSocial:
+		externalapiContactSourceKind = external.ContactSourceKindPaidSocial
+	case sourcekind.Referral:
+		externalapiContactSourceKind = external.ContactSourceKindReferral
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiContactSourceKind
+}
+func (c *ConverterImpl) ContactSourceToResource(source *ent.ContactSource) external.ContactSource {
+	var externalapiContactSource external.ContactSource
+	if source != nil {
+		externalapiContactSource.Kind = c.ContactSourceKindToResource((*source).Kind)
+		externalapiContactSource.OccurredAt = timestamp((*source).OccurredAt)
+		externalapiContactSource.CampaignID = nilText((*source).CampaignID)
+		externalapiContactSource.CampaignName = nilText((*source).CampaignName)
+		externalapiContactSource.UtmSource = nilText((*source).UtmSource)
+		externalapiContactSource.UtmMedium = nilText((*source).UtmMedium)
+		externalapiContactSource.UtmTerm = nilText((*source).UtmTerm)
+		externalapiContactSource.UtmContent = nilText((*source).UtmContent)
+		externalapiContactSource.Referrer = nilText((*source).Referrer)
+		externalapiContactSource.BroadcastID = nilEntityID((*source).BroadcastID)
+		externalapiContactSource.AutomationID = nilEntityID((*source).AutomationID)
+	}
+	return externalapiContactSource
+}
 func (c *ConverterImpl) ContactTagPage(source pagination.Page[*ent.Tag]) *external.ContactTagPage {
 	var externalapiContactTagPage external.ContactTagPage
 	externalapiContactTagPage.Items = c.TagsToResources(source.Items)
@@ -3030,6 +3076,8 @@ func (c *ConverterImpl) ContactToResource(source *ent.Contact) external.ContactR
 		externalapiContactResource.City = nilContactCity((*source).City)
 		externalapiContactResource.Avatar = nilImageURL((*source).Avatar)
 		externalapiContactResource.CustomFields = customFieldValues((*source).CustomFields)
+		externalapiContactResource.FirstSource = firstSource(c, source)
+		externalapiContactResource.LastSource = lastSource(c, source)
 		externalapiContactResource.Revision = revision((*source).Revision)
 		externalapiContactResource.CreatedAt = timestamp((*source).CreatedAt)
 		externalapiContactResource.UpdatedAt = timestamp((*source).UpdatedAt)
@@ -7627,6 +7675,16 @@ func (c *ConverterImpl) WorkspaceToResource(source workspaceview.Summary) extern
 		externalapiWorkspaceResource.LinkIdentityHosts = make([]string, len((*pStringList)))
 		for i := 0; i < len((*pStringList)); i++ {
 			externalapiWorkspaceResource.LinkIdentityHosts[i] = (*pStringList)[i]
+		}
+	}
+	var pStringList2 *[]string
+	if source.Workspace != nil {
+		pStringList2 = &source.Workspace.ExcludedReferrers
+	}
+	if pStringList2 != nil {
+		externalapiWorkspaceResource.ExcludedReferrers = make([]string, len((*pStringList2)))
+		for j := 0; j < len((*pStringList2)); j++ {
+			externalapiWorkspaceResource.ExcludedReferrers[j] = (*pStringList2)[j]
 		}
 	}
 	var pString2 *string

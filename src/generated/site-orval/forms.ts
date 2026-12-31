@@ -4541,7 +4541,7 @@ export const ContactCreatedHistoryEvent = zod.object({
 export type ContactCreatedHistoryEvent = zod.input<typeof ContactCreatedHistoryEvent>;
 export type ContactCreatedHistoryEventOutput = zod.output<typeof ContactCreatedHistoryEvent>;
 
-export const ContactCsvColumn = zod.enum(['firstName', 'lastName', 'timeZone', 'country', 'locale', 'birthday', 'city', 'avatar', 'subjectId', 'email', 'phone', 'createdVia', 'createdAt', 'updatedAt', 'customFields', 'tags', 'emailChannel', 'smsChannel', 'telegramChannel', 'whatsappChannel']).describe('A choice of columns of the CSV export of contacts. A key or a core attribute is one column, under\nits own name. `customFields` is a column per custom field of the workspace, `customFields.<key>`,\nin the order of the keys. `tags` is one column holding the contact\'s tag names as one CSV record.\n`email` is two columns: the address and `emailVerified`, `true` or `false` for whether it is a\nVerified address, empty for a contact with no address (ADR 0428).\n\nA channel (`email`, `sms`, `telegram`) is six columns of its state as a broadcast meets it:\n`<channel>.state` (its `ChannelState`, with an empty cell for `none`), `<channel>.optedOutScopes` (one CSV record of the scopes opted out of:\n`everything`, `broadcasts`, `automation:<id>`), `<channel>.optedOutAt` (the latest of them),\n`<channel>.suppressionReason`, `<channel>.confirmation` (its provenance) and\n`<channel>.confirmedAt`. Times are RFC 3339 in UTC. The headers are the import\'s own, so an\nexport maps onto an import by itself.');
+export const ContactCsvColumn = zod.enum(['firstName', 'lastName', 'timeZone', 'country', 'locale', 'birthday', 'city', 'avatar', 'subjectId', 'email', 'phone', 'createdVia', 'createdAt', 'updatedAt', 'customFields', 'tags', 'firstSource', 'lastSource', 'emailChannel', 'smsChannel', 'telegramChannel', 'whatsappChannel']).describe('A choice of columns of the CSV export of contacts. A key or a core attribute is one column, under\nits own name. `customFields` is a column per custom field of the workspace, `customFields.<key>`,\nin the order of the keys. `tags` is one column holding the contact\'s tag names as one CSV record.\n`email` is two columns: the address and `emailVerified`, `true` or `false` for whether it is a\nVerified address, empty for a contact with no address (ADR 0428).\n`firstSource` and `lastSource` are what brought the contact, a column per part: `<choice>.kind`\n(`unknown` when no visit or lead was seen), `.occurredAt`, `.campaignId`, `.campaignName`, `.utmSource`,\n`.utmMedium`, `.utmTerm`, `.utmContent`, `.referrer`, `.broadcastId` and `.automationId`.\n\nA channel (`email`, `sms`, `telegram`) is six columns of its state as a broadcast meets it:\n`<channel>.state` (its `ChannelState`, with an empty cell for `none`), `<channel>.optedOutScopes` (one CSV record of the scopes opted out of:\n`everything`, `broadcasts`, `automation:<id>`), `<channel>.optedOutAt` (the latest of them),\n`<channel>.suppressionReason`, `<channel>.confirmation` (its provenance) and\n`<channel>.confirmedAt`. Times are RFC 3339 in UTC. The headers are the import\'s own, so an\nexport maps onto an import by itself.');
 
 export type ContactCsvColumn = zod.input<typeof ContactCsvColumn>;
 export type ContactCsvColumnOutput = zod.output<typeof ContactCsvColumn>;
@@ -4643,6 +4643,28 @@ export const ContactExportTag = zod.object({
 
 export type ContactExportTag = zod.input<typeof ContactExportTag>;
 export type ContactExportTagOutput = zod.output<typeof ContactExportTag>;
+
+export const ContactSourceKind = zod.enum(['paid_search', 'paid_social', 'paid_other', 'organic_search', 'organic_social', 'email', 'message', 'ai_assistant', 'referral', 'direct']).describe('What brought a contact: an ad (`paid_*`), an unpaid search result, a link in a social network or an email, a broadcast or automation of this workspace (`message`), an AI assistant, another site (`referral`), or nothing that is known of the visit (`direct`)');
+
+export type ContactSourceKind = zod.input<typeof ContactSourceKind>;
+export type ContactSourceKindOutput = zod.output<typeof ContactSourceKind>;
+
+export const ContactSource = zod.object({
+  "kind": ContactSourceKind.describe('What it is'),
+  "occurredAt": Timestamp.describe('When the visit started or the lead was left'),
+  "campaignId": zod.union([zod.string(),zod.null()]).describe('The campaign\'s id: `utm_id` or the lead\'s'),
+  "campaignName": zod.union([zod.string(),zod.null()]).describe('The campaign\'s name: `utm_campaign` or the lead\'s'),
+  "utmSource": zod.union([zod.string(),zod.null()]).describe('`utm_source`'),
+  "utmMedium": zod.union([zod.string(),zod.null()]).describe('`utm_medium`'),
+  "utmTerm": zod.union([zod.string(),zod.null()]).describe('`utm_term`'),
+  "utmContent": zod.union([zod.string(),zod.null()]).describe('`utm_content`'),
+  "referrer": zod.union([zod.string(),zod.null()]).describe('The page before the visit, without its query'),
+  "broadcastId": zod.union([EntityId,zod.null()]).describe('The broadcast, for the kind `message`'),
+  "automationId": zod.union([EntityId,zod.null()]).describe('The automation, for the kind `message`')
+}).describe('What brought a contact to the site, or the lead it left in an ad platform\'s form. The campaign and the UTM parameters are as the address or the platform gave them, null when not given');
+
+export type ContactSource = zod.input<typeof ContactSource>;
+export type ContactSourceOutput = zod.output<typeof ContactSource>;
 
 export const ContactExportVisitor = zod.object({
   "id": EntityId.describe('Unique identifier'),
@@ -4749,6 +4771,8 @@ export type ContactExportOutboundMessageOutput = zod.output<typeof ContactExport
 export const ContactExportDocument = zod.object({
   "contact": ContactExportContact.describe('The contact'),
   "tags": zod.array(ContactExportTag).describe('Tags the contact carries'),
+  "firstSource": zod.union([ContactSource,zod.null()]).describe('What brought the person first; `null` when it is unknown'),
+  "lastSource": zod.union([ContactSource,zod.null()]).describe('What brought the person last, a direct visit only when there is nothing else; `null` when it is unknown'),
   "visitors": zod.array(ContactExportVisitor).describe('Visitors bound to the contact'),
   "unsubscribes": zod.array(ContactExportUnsubscribe).describe('Opt-outs for the contact\'s addresses'),
   "suppressions": zod.array(ContactExportSuppression).describe('Suppressions for the contact\'s addresses'),
@@ -6671,15 +6695,15 @@ export const IssueWhatsAppStartLinkInput = zod.object({
 export type IssueWhatsAppStartLinkInput = zod.input<typeof IssueWhatsAppStartLinkInput>;
 export type IssueWhatsAppStartLinkInputOutput = zod.output<typeof IssueWhatsAppStartLinkInput>;
 
-export const LinkIdentityHostMin = 1;
-export const LinkIdentityHostMax = 253;
+export const ListedHostnameMin = 1;
+export const ListedHostnameMax = 253;
 
 
 
-export const LinkIdentityHost = zod.string().min(LinkIdentityHostMin).max(LinkIdentityHostMax).describe('A hostname a Link identity token may be added to a link of');
+export const ListedHostname = zod.string().min(ListedHostnameMin).max(ListedHostnameMax).describe('A hostname a setting of the Workspace lists');
 
-export type LinkIdentityHost = zod.input<typeof LinkIdentityHost>;
-export type LinkIdentityHostOutput = zod.output<typeof LinkIdentityHost>;
+export type ListedHostname = zod.input<typeof ListedHostname>;
+export type ListedHostnameOutput = zod.output<typeof ListedHostname>;
 
 export const LocalDateTimeRegExp = new RegExp('^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d$');
 
@@ -9834,6 +9858,8 @@ export const SiteContactListItem = zod.object({
   "tags": zod.array(zod.string()).describe('The labels the contact carries, ordered by name: a write sets the complete set, a new tag created on first use'),
   "emailVerification": zod.union([SiteEmailVerification,zod.null()]).describe('How and when the email address was verified; null while it is not, and without an address. The console does not write it (ADR 0428)'),
   "customFields": zod.union([JsonObject,zod.null()]).describe('Typed custom field values keyed by the field\'s machine key. The tracker and /api write them, and an update the ones a Member changed'),
+  "firstSource": zod.union([ContactSource,zod.null()]).describe('What brought the contact first: its earliest visit seen or ad lead, a direct visit included. Null\nwhen unknown: no visit or lead was seen, as of an imported contact or one that refused tracking, which is not `direct`'),
+  "lastSource": zod.union([ContactSource,zod.null()]).describe('What brought the contact last: its latest visit or ad lead that was not direct, and a direct one only\nwhen there is no other. Null when unknown. A change of the sources alone does not move `updatedAt` or `revision`'),
   "revision": Revision.describe('The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205). Every write of the contact moves it: an update, an Identify or import that changes it, a tag applied or removed'),
   "createdAt": Timestamp.describe('Creation timestamp'),
   "updatedAt": Timestamp.describe('Last update timestamp'),
@@ -9917,6 +9943,8 @@ export const SiteContactResource = zod.object({
   "tags": zod.array(zod.string()).describe('The labels the contact carries, ordered by name: a write sets the complete set, a new tag created on first use'),
   "emailVerification": zod.union([SiteEmailVerification,zod.null()]).describe('How and when the email address was verified; null while it is not, and without an address. The console does not write it (ADR 0428)'),
   "customFields": zod.union([JsonObject,zod.null()]).describe('Typed custom field values keyed by the field\'s machine key. The tracker and /api write them, and an update the ones a Member changed'),
+  "firstSource": zod.union([ContactSource,zod.null()]).describe('What brought the contact first: its earliest visit seen or ad lead, a direct visit included. Null\nwhen unknown: no visit or lead was seen, as of an imported contact or one that refused tracking, which is not `direct`'),
+  "lastSource": zod.union([ContactSource,zod.null()]).describe('What brought the contact last: its latest visit or ad lead that was not direct, and a direct one only\nwhen there is no other. Null when unknown. A change of the sources alone does not move `updatedAt` or `revision`'),
   "revision": Revision.describe('The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205). Every write of the contact moves it: an update, an Identify or import that changes it, a tag applied or removed'),
   "createdAt": Timestamp.describe('Creation timestamp'),
   "updatedAt": Timestamp.describe('Last update timestamp')
@@ -10582,6 +10610,8 @@ export const SiteCreatedContact = zod.object({
   "tags": zod.array(zod.string()).describe('The labels the contact carries, ordered by name: a write sets the complete set, a new tag created on first use'),
   "emailVerification": zod.union([SiteEmailVerification,zod.null()]).describe('How and when the email address was verified; null while it is not, and without an address. The console does not write it (ADR 0428)'),
   "customFields": zod.union([JsonObject,zod.null()]).describe('Typed custom field values keyed by the field\'s machine key. The tracker and /api write them, and an update the ones a Member changed'),
+  "firstSource": zod.union([ContactSource,zod.null()]).describe('What brought the contact first: its earliest visit seen or ad lead, a direct visit included. Null\nwhen unknown: no visit or lead was seen, as of an imported contact or one that refused tracking, which is not `direct`'),
+  "lastSource": zod.union([ContactSource,zod.null()]).describe('What brought the contact last: its latest visit or ad lead that was not direct, and a direct one only\nwhen there is no other. Null when unknown. A change of the sources alone does not move `updatedAt` or `revision`'),
   "revision": Revision.describe('The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205). Every write of the contact moves it: an update, an Identify or import that changes it, a tag applied or removed'),
   "createdAt": Timestamp.describe('Creation timestamp'),
   "updatedAt": Timestamp.describe('Last update timestamp'),
@@ -11390,6 +11420,14 @@ export const SiteEventSourceUrls = zod.object({
 export type SiteEventSourceUrls = zod.input<typeof SiteEventSourceUrls>;
 export type SiteEventSourceUrlsOutput = zod.output<typeof SiteEventSourceUrls>;
 
+export const SiteExcludedReferrersResource = zod.object({
+  "excludedReferrers": zod.array(zod.string()).describe('The hostnames, each standing for its subdomains too: a visit that starts with a return from one\nof them changes no source. Left out with no setting are the common payment and sign-in pages, the\ndomain of the page the visit enters with its subdomains, and `linkIdentityHosts`; any other site\nof the Workspace is listed here.'),
+  "revision": Revision.describe('The Workspace\'s revision this answer shows (ADR 0119): a change of the settings may carry it, and it is ignored (ADR 0205)')
+}).describe('The hosts of payment and sign-in pages, and of other sites of the Workspace, that are never a source of its contacts (ADR 0425)');
+
+export type SiteExcludedReferrersResource = zod.input<typeof SiteExcludedReferrersResource>;
+export type SiteExcludedReferrersResourceOutput = zod.output<typeof SiteExcludedReferrersResource>;
+
 export const SiteExcludedTopicIdRegExp = new RegExp('^[1-9][0-9]{0,17}$');
 
 
@@ -11617,7 +11655,7 @@ export type SiteJoinedWorkspaceOutput = zod.output<typeof SiteJoinedWorkspace>;
 
 export const SiteLinkIdentityResource = zod.object({
   "linkIdentityEnabled": zod.boolean().describe('Whether the click of a tracked link adds a Link identity token to a destination on one of\n`linkIdentityHosts`, so the tracker there binds the anonymous visitor to the recipient\'s\ncontact. Off until an Owner or Admin turns it on.'),
-  "linkIdentityHosts": zod.array(zod.string()).describe('The hostnames of the Workspace\'s own sites, where its tracker runs: only an `https` link to\none of them gets a Link identity token. Each is matched exactly, so a subdomain is listed on its\nown.'),
+  "linkIdentityHosts": zod.array(zod.string()).describe('The hostnames of the Workspace\'s own sites, where its tracker runs: only an `https` link to\none of them gets a Link identity token. Each is matched exactly, so a subdomain is listed on its\nown. With their subdomains they are never a source of a contact either (ADR 0425).'),
   "revision": Revision.describe('The Workspace\'s revision this answer shows (ADR 0119): a change of the settings may carry it, and it is ignored (ADR 0205)')
 }).describe('The Workspace\'s Link identity token settings (ADR 0160)');
 
@@ -13372,13 +13410,25 @@ export const SiteSetEngagementTrackingDefaultInput = zod.object({
 export type SiteSetEngagementTrackingDefaultInput = zod.input<typeof SiteSetEngagementTrackingDefaultInput>;
 export type SiteSetEngagementTrackingDefaultInputOutput = zod.output<typeof SiteSetEngagementTrackingDefaultInput>;
 
+export const siteSetExcludedReferrersInputExcludedReferrersMax = 100;
+
+
+
+export const SiteSetExcludedReferrersInput = zod.object({
+  "excludedReferrers": zod.array(ListedHostname).max(siteSetExcludedReferrersInputExcludedReferrersMax).describe('The hostnames, such as `pay.example.com`: each is normalized as a Sending domain is (lower case,\nIDN as punycode, no trailing dot), and one that is not a domain name is refused with 400. The list\nreplaces the one stored.'),
+  "revision": zod.unknown().exactOptional().describe('The resource\'s `revision` as read: taken and ignored')
+}).describe('Set the hosts that are never a source of the Workspace\'s contacts (ADR 0425)');
+
+export type SiteSetExcludedReferrersInput = zod.input<typeof SiteSetExcludedReferrersInput>;
+export type SiteSetExcludedReferrersInputOutput = zod.output<typeof SiteSetExcludedReferrersInput>;
+
 export const siteSetLinkIdentityInputLinkIdentityHostsMax = 25;
 
 
 
 export const SiteSetLinkIdentityInput = zod.object({
   "linkIdentityEnabled": zod.boolean().describe('On: the click of a tracked link adds the recipient\'s Link identity token to an `https`\ndestination on one of `linkIdentityHosts`. It cannot be on with no host listed (400).'),
-  "linkIdentityHosts": zod.array(LinkIdentityHost).max(siteSetLinkIdentityInputLinkIdentityHostsMax).describe('The hostnames of the Workspace\'s own sites, such as `shop.example.com`: each is normalized as\na Sending domain is (lower case, IDN as punycode, no trailing dot), and one that is not a\ndomain name is refused with 400. The list replaces the one stored.'),
+  "linkIdentityHosts": zod.array(ListedHostname).max(siteSetLinkIdentityInputLinkIdentityHostsMax).describe('The hostnames of the Workspace\'s own sites, such as `shop.example.com`: each is normalized as\na Sending domain is (lower case, IDN as punycode, no trailing dot), and one that is not a\ndomain name is refused with 400. The list replaces the one stored.'),
   "revision": zod.unknown().exactOptional().describe('The resource\'s `revision` as read: taken and ignored')
 }).describe('Set the Link identity token settings (ADR 0160)');
 
@@ -14065,6 +14115,8 @@ export const SiteUpdateContactInput = zod.object({
   "id": zod.unknown().exactOptional().describe('The resource\'s `id` as read: taken and ignored'),
   "subjectId": zod.unknown().exactOptional().describe('The resource\'s `subjectId` as read: taken and ignored'),
   "emailVerification": zod.unknown().exactOptional().describe('The resource\'s `emailVerification` as read: taken and ignored'),
+  "firstSource": zod.unknown().exactOptional().describe('The resource\'s `firstSource` as read: taken and ignored'),
+  "lastSource": zod.unknown().exactOptional().describe('The resource\'s `lastSource` as read: taken and ignored'),
   "revision": zod.unknown().exactOptional().describe('The resource\'s `revision` as read: taken and ignored'),
   "createdAt": zod.unknown().exactOptional().describe('The resource\'s `createdAt` as read: taken and ignored'),
   "updatedAt": zod.unknown().exactOptional().describe('The resource\'s `updatedAt` as read: taken and ignored')
@@ -14843,7 +14895,7 @@ export const SiteWorkspaceResource = zod.object({
   "engagementTrackingDefault": EngagementTrackingDecision.describe('The Engagement tracking default (ADR 0120): whether a Destination with no Engagement tracking\nconsent recorded has its opens and clicks tracked. `track` until an Owner or Admin changes it.'),
   "requireTrackerConsent": zod.boolean().describe('Require an explicit site grant before browser tracking (ADR 0296).'),
   "linkIdentityEnabled": zod.boolean().describe('Whether the click of a tracked link adds a Link identity token to a destination on one of\n`linkIdentityHosts` (ADR 0160), so the tracker there binds the anonymous visitor to the\nrecipient\'s contact. Off until an Owner or Admin turns it on.'),
-  "linkIdentityHosts": zod.array(zod.string()).describe('The hostnames of the Workspace\'s own sites, where its tracker runs: only an `https` link to\none of them gets a Link identity token. Each is matched exactly, so a subdomain is listed on its\nown.'),
+  "linkIdentityHosts": zod.array(zod.string()).describe('The hostnames of the Workspace\'s own sites, where its tracker runs: only an `https` link to\none of them gets a Link identity token. Each is matched exactly, so a subdomain is listed on its\nown. With their subdomains they are never a source of a contact either (ADR 0425).'),
   "role": SiteMembershipRole.describe('The authenticated User\'s role in this Workspace (from their Membership). It\nrides the Workspace list so role-gated UI is known even while the Workspace\'s\nown endpoints are withheld under a Two-factor requirement.'),
   "permissions": zod.array(Permission).describe('The Permissions the authenticated User\'s Role holds in this Workspace (ADR 0061):\nthe client asks these whether to offer an action, it never computes them from the\nRole.'),
   "suspendedAt": zod.union([Timestamp,zod.null()]).describe('When outbound sending was suspended (ADR 0007); null while the workspace can\nsend. A suspension freezes every send surface but not login, reads or tracking.'),
@@ -19580,6 +19632,30 @@ export const SiteEventsPropertyKeysQueryParams = zod.object({
 })
 
 export const SiteEventsPropertyKeysResponse = SiteEventPropertyKeysResult
+
+
+/**
+ * Read the hosts that are never a source of the Workspace's contacts (ADR 0425). Open to every member.
+ */
+export const SiteWorkspacesGetExcludedReferrersParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
+})
+
+export const SiteWorkspacesGetExcludedReferrersResponse = SiteExcludedReferrersResource
+
+
+/**
+ * Set the hosts that are never a source of the Workspace's contacts (Owner and Admin, ADR 0425). A
+ * change finds the sources of its contacts again, their earlier visits included, and is recorded as an
+ * Audit entry.
+ */
+export const SiteWorkspacesSetExcludedReferrersParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
+})
+
+export const SiteWorkspacesSetExcludedReferrersBody = SiteSetExcludedReferrersInput
+
+export const SiteWorkspacesSetExcludedReferrersResponse = SiteExcludedReferrersResource
 
 
 /**

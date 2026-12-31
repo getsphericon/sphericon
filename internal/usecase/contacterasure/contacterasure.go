@@ -47,6 +47,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts/contactsunchecked"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contactsources"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking/engagementtrackingunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
@@ -243,6 +244,8 @@ type UseCase struct {
 	automations   *automationsunchecked.Module
 	rules         *rulesunchecked.Module
 	orders        *ordersunchecked.Module
+	// sources are found again for the other Contacts whose Events an Erasure takes the address from.
+	sources *contactsources.Module
 	// chats reads the Telegram users Bound to the Contact.
 	chats *bindings.Chats
 	// tracking reads the Engagement tracking consent whose refusals an Erasure keeps, and
@@ -271,6 +274,7 @@ type ErasureOwners struct {
 	Analytics          *analyticsstore.Module
 	Deliveries         *businesseventdeliveries.Module
 	Results            *workspaceresults.Module
+	Sources            *contactsources.Module
 }
 
 // New builds the Contact erasure use case over the bus whose transaction every erasure runs in,
@@ -303,11 +307,15 @@ func New(bus *events.Bus, owners ErasureOwners, now func() time.Time) *UseCase {
 		automations:   automationsunchecked.New(),
 		rules:         rulesunchecked.New(),
 		orders:        ordersunchecked.New(),
+		sources:       owners.Sources,
 		chats:         owners.Chats,
 		tracking:      owners.EngagementTracking,
 		trackingSteps: engagementtrackingunchecked.New(),
 		analytics:     owners.Analytics,
-		reachBack:     reachbackunchecked.New(bus.Registry(), owners.OutboundMessages, owners.Automations, owners.Orders, owners.Results, now),
+		reachBack: reachbackunchecked.New(bus.Registry(), reachbackunchecked.Owners{
+			OutboundMessages: owners.OutboundMessages, Automations: owners.Automations, Orders: owners.Orders,
+			Results: owners.Results, Sources: owners.Sources,
+		}, now),
 	}
 }
 

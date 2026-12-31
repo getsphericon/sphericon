@@ -501,6 +501,18 @@ func (f ContactImportReportRowFunc) Mutate(ctx context.Context, m ent.Mutation) 
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.ContactImportReportRowMutation", m)
 }
 
+// The ContactSourceFunc type is an adapter to allow the use of ordinary
+// function as ContactSource mutator.
+type ContactSourceFunc func(context.Context, *ent.ContactSourceMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f ContactSourceFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.ContactSourceMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.ContactSourceMutation", m)
+}
+
 // The ContactTagFunc type is an adapter to allow the use of ordinary
 // function as ContactTag mutator.
 type ContactTagFunc func(context.Context, *ent.ContactTagMutation) (ent.Value, error)

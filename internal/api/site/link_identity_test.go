@@ -21,10 +21,10 @@ func setLinkIdentity(t *testing.T, c *siteapi.Client, enabled bool, hosts ...str
 		siteapi.SiteWorkspacesSetLinkIdentityParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 }
 
-func toLinkIdentityHosts(hosts []string) []siteapi.LinkIdentityHost {
-	out := make([]siteapi.LinkIdentityHost, 0, len(hosts))
+func toLinkIdentityHosts(hosts []string) []siteapi.ListedHostname {
+	out := make([]siteapi.ListedHostname, 0, len(hosts))
 	for _, h := range hosts {
-		out = append(out, siteapi.LinkIdentityHost(h))
+		out = append(out, siteapi.ListedHostname(h))
 	}
 	return out
 }

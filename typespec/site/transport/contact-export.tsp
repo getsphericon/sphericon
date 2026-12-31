@@ -408,6 +408,8 @@ model ContactExportBroadcastRecipient {
     updatedAt: "2026-03-14T09:30:00Z",
   },
   tags: #[],
+  firstSource: null,
+  lastSource: null,
   visitors: #[],
   unsubscribes: #[],
   suppressions: #[],
@@ -423,6 +425,12 @@ model ContactExportDocument {
 
   /** Tags the contact carries */
   tags: ContactExportTag[];
+
+  /** What brought the person first; `null` when it is unknown */
+  firstSource: ContactSource | null;
+
+  /** What brought the person last, a direct visit only when there is nothing else; `null` when it is unknown */
+  lastSource: ContactSource | null;
 
   /** Visitors bound to the contact */
   visitors: ContactExportVisitor[];

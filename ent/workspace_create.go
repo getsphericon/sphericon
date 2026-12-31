@@ -47,6 +47,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contactimport"
 	"github.com/getsphericon/sphericon/ent/contactimportchunk"
 	"github.com/getsphericon/sphericon/ent/contactimportreportrow"
+	"github.com/getsphericon/sphericon/ent/contactsource"
 	"github.com/getsphericon/sphericon/ent/controlgroupperiod"
 	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/ent/dealturn"
@@ -600,6 +601,12 @@ func (_c *WorkspaceCreate) SetLinkIdentityHosts(v []string) *WorkspaceCreate {
 	return _c
 }
 
+// SetExcludedReferrers sets the "excluded_referrers" field.
+func (_c *WorkspaceCreate) SetExcludedReferrers(v []string) *WorkspaceCreate {
+	_c.mutation.SetExcludedReferrers(v)
+	return _c
+}
+
 // SetSecondFactorRequiredAt sets the "second_factor_required_at" field.
 func (_c *WorkspaceCreate) SetSecondFactorRequiredAt(v time.Time) *WorkspaceCreate {
 	_c.mutation.SetSecondFactorRequiredAt(v)
@@ -809,6 +816,21 @@ func (_c *WorkspaceCreate) AddContactDates(v ...*ContactDate) *WorkspaceCreate {
 		ids[i] = v[i].ID
 	}
 	return _c.AddContactDateIDs(ids...)
+}
+
+// AddContactSourceIDs adds the "contact_sources" edge to the ContactSource entity by IDs.
+func (_c *WorkspaceCreate) AddContactSourceIDs(ids ...int64) *WorkspaceCreate {
+	_c.mutation.AddContactSourceIDs(ids...)
+	return _c
+}
+
+// AddContactSources adds the "contact_sources" edges to the ContactSource entity.
+func (_c *WorkspaceCreate) AddContactSources(v ...*ContactSource) *WorkspaceCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddContactSourceIDs(ids...)
 }
 
 // AddSegmentIDs adds the "segments" edge to the Segment entity by IDs.
@@ -2620,6 +2642,10 @@ func (_c *WorkspaceCreate) defaults() {
 		v := workspace.DefaultLinkIdentityHosts
 		_c.mutation.SetLinkIdentityHosts(v)
 	}
+	if _, ok := _c.mutation.ExcludedReferrers(); !ok {
+		v := workspace.DefaultExcludedReferrers
+		_c.mutation.SetExcludedReferrers(v)
+	}
 	if _, ok := _c.mutation.AbuseExempt(); !ok {
 		v := workspace.DefaultAbuseExempt
 		_c.mutation.SetAbuseExempt(v)
@@ -2776,6 +2802,9 @@ func (_c *WorkspaceCreate) check() error {
 	}
 	if _, ok := _c.mutation.LinkIdentityHosts(); !ok {
 		return &ValidationError{Name: "link_identity_hosts", err: errors.New(`ent: missing required field "Workspace.link_identity_hosts"`)}
+	}
+	if _, ok := _c.mutation.ExcludedReferrers(); !ok {
+		return &ValidationError{Name: "excluded_referrers", err: errors.New(`ent: missing required field "Workspace.excluded_referrers"`)}
 	}
 	if v, ok := _c.mutation.SuspendedByKind(); ok {
 		if err := workspace.SuspendedByKindValidator(v); err != nil {
@@ -2953,6 +2982,10 @@ func (_c *WorkspaceCreate) createSpec() (*Workspace, *sqlgraph.CreateSpec) {
 		_spec.SetField(workspace.FieldLinkIdentityHosts, field.TypeJSON, value)
 		_node.LinkIdentityHosts = value
 	}
+	if value, ok := _c.mutation.ExcludedReferrers(); ok {
+		_spec.SetField(workspace.FieldExcludedReferrers, field.TypeJSON, value)
+		_node.ExcludedReferrers = value
+	}
 	if value, ok := _c.mutation.SecondFactorRequiredAt(); ok {
 		_spec.SetField(workspace.FieldSecondFactorRequiredAt, field.TypeTime, value)
 		_node.SecondFactorRequiredAt = &value
@@ -3063,6 +3096,22 @@ func (_c *WorkspaceCreate) createSpec() (*Workspace, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(contactdate.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.ContactSourcesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ContactSourcesTable,
+			Columns: []string{workspace.ContactSourcesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(contactsource.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

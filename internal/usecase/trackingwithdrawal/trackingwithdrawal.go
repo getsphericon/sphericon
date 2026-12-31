@@ -26,6 +26,7 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contactsources"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/reachbackunchecked"
@@ -46,14 +47,23 @@ type UseCase struct {
 	results     *workspaceresults.Module
 }
 
-// New returns the withdrawals over the Outbound messages and the Orders, whose reach-back also
-// clears the Automations' kept copies of what it deletes, on the clock a withdrawal records its
-// moment by. It builds the withdrawals and the reach-back (ADR 0110: only a use case imports them).
-func New(bus *events.Bus, messages *outboundmessages.Module, credits *orders.Module, automationsModule *automations.Module, results *workspaceresults.Module, now func() time.Time) *UseCase {
+// Owners are the modules whose rows the withdrawals and the reach-back change. They are the
+// reach-back's own (reachbackunchecked.Owners), which only a use case may name (ADR 0110).
+type Owners struct {
+	OutboundMessages *outboundmessages.Module
+	Automations      *automations.Module
+	Orders           *orders.Module
+	Results          *workspaceresults.Module
+	Sources          *contactsources.Module
+}
+
+// New returns the withdrawals over the owners of what they change, on the clock a withdrawal records
+// its moment by. It builds the withdrawals and the reach-back (ADR 0110: only a use case imports them).
+func New(bus *events.Bus, owners Owners, now func() time.Time) *UseCase {
 	return &UseCase{
-		bus: bus, withdrawals: outboundmessagesunchecked.New(messages, now), orders: credits,
-		reachBack: reachbackunchecked.New(bus.Registry(), messages, automationsModule, credits, results, now),
-		results:   results,
+		bus: bus, withdrawals: outboundmessagesunchecked.New(owners.OutboundMessages, now), orders: owners.Orders,
+		reachBack: reachbackunchecked.New(bus.Registry(), reachbackunchecked.Owners(owners), now),
+		results:   owners.Results,
 	}
 }
 

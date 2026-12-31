@@ -141,6 +141,7 @@ import (
 	sendstate "github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 	signupitemkind "github.com/getsphericon/sphericon/internal/vocabulary/signupitemkind"
 	skipreason "github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
+	sourcekind "github.com/getsphericon/sphericon/internal/vocabulary/sourcekind"
 	suppressionfact "github.com/getsphericon/sphericon/internal/vocabulary/suppressionfact"
 	syncrun "github.com/getsphericon/sphericon/internal/vocabulary/syncrun"
 	telegram "github.com/getsphericon/sphericon/internal/vocabulary/telegram"
@@ -3581,6 +3582,8 @@ func (c *ConverterImpl) ContactCreationToResource(source contacts.Creation) site
 		pExactjsonObject = &source.Contact.CustomFields
 	}
 	siteapiSiteCreatedContact.CustomFields = c.pExactjsonObjectToSiteapiNilJSONObject(pExactjsonObject)
+	siteapiSiteCreatedContact.FirstSource = firstSource(c, source.Contact)
+	siteapiSiteCreatedContact.LastSource = lastSource(c, source.Contact)
 	var pInt642 *int64
 	if source.Contact != nil {
 		pInt642 = &source.Contact.Revision
@@ -4095,6 +4098,8 @@ func (c *ConverterImpl) ContactListItem(source contacts.Listed) site.SiteContact
 		pExactjsonObject = &source.Contact.CustomFields
 	}
 	siteapiSiteContactListItem.CustomFields = c.pExactjsonObjectToSiteapiNilJSONObject(pExactjsonObject)
+	siteapiSiteContactListItem.FirstSource = firstSource(c, source.Contact)
+	siteapiSiteContactListItem.LastSource = lastSource(c, source.Contact)
 	var pInt642 *int64
 	if source.Contact != nil {
 		pInt642 = &source.Contact.Revision
@@ -4158,6 +4163,51 @@ func (c *ConverterImpl) ContactSegmentsListPage(source pagination.Page[*ent.Segm
 	siteapiSiteContactSegmentsListOK.TotalItems = count(source.TotalItems)
 	siteapiSiteContactSegmentsListOK.TotalPages = count(source.TotalPages)
 	return &siteapiSiteContactSegmentsListOK
+}
+func (c *ConverterImpl) ContactSourceKindToResource(source sourcekind.Kind) site.ContactSourceKind {
+	var siteapiContactSourceKind site.ContactSourceKind
+	switch source {
+	case sourcekind.AIAssistant:
+		siteapiContactSourceKind = site.ContactSourceKindAiAssistant
+	case sourcekind.Direct:
+		siteapiContactSourceKind = site.ContactSourceKindDirect
+	case sourcekind.Email:
+		siteapiContactSourceKind = site.ContactSourceKindEmail
+	case sourcekind.Message:
+		siteapiContactSourceKind = site.ContactSourceKindMessage
+	case sourcekind.OrganicSearch:
+		siteapiContactSourceKind = site.ContactSourceKindOrganicSearch
+	case sourcekind.OrganicSocial:
+		siteapiContactSourceKind = site.ContactSourceKindOrganicSocial
+	case sourcekind.PaidOther:
+		siteapiContactSourceKind = site.ContactSourceKindPaidOther
+	case sourcekind.PaidSearch:
+		siteapiContactSourceKind = site.ContactSourceKindPaidSearch
+	case sourcekind.PaidSocial:
+		siteapiContactSourceKind = site.ContactSourceKindPaidSocial
+	case sourcekind.Referral:
+		siteapiContactSourceKind = site.ContactSourceKindReferral
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiContactSourceKind
+}
+func (c *ConverterImpl) ContactSourceToResource(source *ent.ContactSource) site.ContactSource {
+	var siteapiContactSource site.ContactSource
+	if source != nil {
+		siteapiContactSource.Kind = c.ContactSourceKindToResource((*source).Kind)
+		siteapiContactSource.OccurredAt = timestamp((*source).OccurredAt)
+		siteapiContactSource.CampaignID = nilText((*source).CampaignID)
+		siteapiContactSource.CampaignName = nilText((*source).CampaignName)
+		siteapiContactSource.UtmSource = nilText((*source).UtmSource)
+		siteapiContactSource.UtmMedium = nilText((*source).UtmMedium)
+		siteapiContactSource.UtmTerm = nilText((*source).UtmTerm)
+		siteapiContactSource.UtmContent = nilText((*source).UtmContent)
+		siteapiContactSource.Referrer = nilText((*source).Referrer)
+		siteapiContactSource.BroadcastID = nilEntityID((*source).BroadcastID)
+		siteapiContactSource.AutomationID = nilEntityID((*source).AutomationID)
+	}
+	return siteapiContactSource
 }
 func (c *ConverterImpl) ContactTagCountsListPage(source pagination.Page[contacts.TagCount]) *site.SiteContactTagCountsListOK {
 	var siteapiSiteContactTagCountsListOK site.SiteContactTagCountsListOK
@@ -4244,6 +4294,8 @@ func (c *ConverterImpl) ContactToResource(source *ent.Contact) site.SiteContactR
 		siteapiSiteContactResource.Tags = tagNames((*source).Edges.Tags)
 		siteapiSiteContactResource.EmailVerification = contactEmailVerification(c, source)
 		siteapiSiteContactResource.CustomFields = customFieldValues((*source).CustomFields)
+		siteapiSiteContactResource.FirstSource = firstSource(c, source)
+		siteapiSiteContactResource.LastSource = lastSource(c, source)
 		siteapiSiteContactResource.Revision = revision((*source).Revision)
 		siteapiSiteContactResource.CreatedAt = timestamp((*source).CreatedAt)
 		siteapiSiteContactResource.UpdatedAt = timestamp((*source).UpdatedAt)
@@ -5449,6 +5501,17 @@ func (c *ConverterImpl) EventsListPage(source pagination.Page[eventlog.Entry]) *
 	siteapiSiteEventsListOK.TotalItems = count(source.TotalItems)
 	siteapiSiteEventsListOK.TotalPages = count(source.TotalPages)
 	return &siteapiSiteEventsListOK
+}
+func (c *ConverterImpl) ExcludedReferrersToResource(source *ent.Workspace) site.SiteExcludedReferrersResource {
+	var siteapiSiteExcludedReferrersResource site.SiteExcludedReferrersResource
+	if source != nil {
+		siteapiSiteExcludedReferrersResource.ExcludedReferrers = make([]string, len((*source).ExcludedReferrers))
+		for i := 0; i < len((*source).ExcludedReferrers); i++ {
+			siteapiSiteExcludedReferrersResource.ExcludedReferrers[i] = (*source).ExcludedReferrers[i]
+		}
+		siteapiSiteExcludedReferrersResource.Revision = revision((*source).Revision)
+	}
+	return siteapiSiteExcludedReferrersResource
 }
 func (c *ConverterImpl) FirstOrganizationToResource(source signup.NamingOffer) site.SiteFirstOrganizationResource {
 	var siteapiSiteFirstOrganizationResource site.SiteFirstOrganizationResource

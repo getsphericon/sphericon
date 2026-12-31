@@ -96,6 +96,8 @@ type Tx struct {
 	ContactImportChunk *ContactImportChunkClient
 	// ContactImportReportRow is the client for interacting with the ContactImportReportRow builders.
 	ContactImportReportRow *ContactImportReportRowClient
+	// ContactSource is the client for interacting with the ContactSource builders.
+	ContactSource *ContactSourceClient
 	// ContactTag is the client for interacting with the ContactTag builders.
 	ContactTag *ContactTagClient
 	// ControlGroupPeriod is the client for interacting with the ControlGroupPeriod builders.
@@ -524,6 +526,7 @@ func (tx *Tx) init() {
 	tx.ContactImport = NewContactImportClient(tx.config)
 	tx.ContactImportChunk = NewContactImportChunkClient(tx.config)
 	tx.ContactImportReportRow = NewContactImportReportRowClient(tx.config)
+	tx.ContactSource = NewContactSourceClient(tx.config)
 	tx.ContactTag = NewContactTagClient(tx.config)
 	tx.ControlGroupPeriod = NewControlGroupPeriodClient(tx.config)
 	tx.CustomField = NewCustomFieldClient(tx.config)

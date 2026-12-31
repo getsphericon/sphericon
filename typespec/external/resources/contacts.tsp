@@ -19,6 +19,32 @@ const ExampleContact: ContactResource = #{
   city: "New York",
   avatar: "https://example.com/avatars/ann.png",
   customFields: #{ plan: "pro" },
+  firstSource: #{
+    kind: ContactSourceKind.paid_search,
+    occurredAt: "2026-03-01T09:52:00Z",
+    campaignId: "21000000001",
+    campaignName: "spring",
+    utmSource: "google",
+    utmMedium: "cpc",
+    utmTerm: null,
+    utmContent: null,
+    referrer: "https://www.google.com/",
+    broadcastId: null,
+    automationId: null,
+  },
+  lastSource: #{
+    kind: ContactSourceKind.paid_search,
+    occurredAt: "2026-03-01T09:52:00Z",
+    campaignId: "21000000001",
+    campaignName: "spring",
+    utmSource: "google",
+    utmMedium: "cpc",
+    utmTerm: null,
+    utmContent: null,
+    referrer: "https://www.google.com/",
+    broadcastId: null,
+    automationId: null,
+  },
   revision: 2,
   createdAt: "2026-03-01T10:00:00Z",
   updatedAt: "2026-03-14T09:30:00Z",
@@ -81,6 +107,14 @@ model ContactResource {
   /** Typed custom field values keyed by the field's machine key */
   @untrusted
   customFields: JsonObject | null;
+
+  /** What brought the contact first: its earliest visit seen or ad lead, a direct visit included. Null
+   * when unknown: no visit or lead was seen, as of an imported contact or one that refused tracking, which is not `direct` */
+  firstSource: ContactSource | null;
+
+  /** What brought the contact last: its latest visit or ad lead that was not direct, and a direct one only
+   * when there is no other. Null when unknown. A change of the sources alone does not move `updatedAt` or `revision` */
+  lastSource: ContactSource | null;
 
   /** The revision of the state this answer shows (ADR 0119, 0222), which is also the answer's `ETag`: an update names it in `If-Match`. Every write of the contact moves it: an update, an Identify or import that changes it, a tag applied or removed */
   revision: Revision;

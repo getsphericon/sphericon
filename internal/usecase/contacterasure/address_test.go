@@ -9,10 +9,12 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/contactsource"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/testsendreceipt"
 	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	"github.com/getsphericon/sphericon/ent/webhookdelivery"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contactsources"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -35,8 +37,8 @@ func TestAnErasureByAnAddressNoContactHoldsLeavesItNowhere(t *testing.T) {
 	env := testhelper.Setup(t)
 	held := testhelper.TablesHolding(t, env.SQLDB, unheldAddress)
 	require.Equal(t, []string{
-		"automation_runs", "automation_step_records", "business_event_deliveries", "captured_messages", "consent_stamps", "engagement_tracking_consents",
-		"events", "frequency_counts", "outbound_messages", "rule_firings", "tracking_attempts", "webhook_deliveries",
+		"automation_runs", "automation_step_records", "business_event_deliveries", "captured_messages", "consent_stamps",
+		"contact_sources", "engagement_tracking_consents", "events", "frequency_counts", "outbound_messages", "rule_firings", "tracking_attempts", "webhook_deliveries",
 	}, held)
 
 	err := erase(t, env, fixtures.UnheldID, contacterasure.Identifier{Address: new(unheldAddress)})
@@ -159,6 +161,25 @@ func TestAnErasureOfAFormerAddressLeavesTheCopiesOfTheContactsEvents(t *testing.
 		"orderId": json.Number("9007199254740993"), "amounts": []any{json.Number("1234567890.123456789")},
 	}}, record.AwaitedProperties)
 	assert.EqualValues(t, copied, env.Unscoped.RuleFiring.GetX(ctx, fixtures.RuleFiringUnheldMonaID).Properties)
+}
+
+// The Sources of a Contact that repeat the address it had go with the Erasure, and are found again from
+// what its visit has left.
+func TestAnErasureOfAFormerAddressFindsTheSourcesOfTheContactAnew(t *testing.T) {
+	env := testhelper.Setup(t)
+	sources := env.Unscoped.ContactSource.Query().Where(contactsource.ContactID(fixtures.ContactUnheldMonaID)).Order(ent.Asc(contactsource.FieldPosition))
+
+	err := erase(t, env, fixtures.UnheldID, contacterasure.Identifier{Address: new(unheldAddress)})
+	require.NoError(t, err)
+	atOnce := sources.Clone().AllX(t.Context())
+	env.PerformEnqueuedJobs(t, contactsources.FindArgs{})
+	found := sources.Clone().AllX(t.Context())
+
+	assert.Empty(t, atOnce)
+	said := lo.Map(found, func(r *ent.ContactSource, _ int) []string {
+		return []string{string(r.Position), string(r.Kind), r.UtmSource, r.UtmContent}
+	})
+	assert.Equal(t, [][]string{{"first", "email", "crm", ""}, {"last", "email", "crm", ""}}, said)
 }
 
 // A number a Contact had before leaves its Events when the Contact who has it now is erased; the

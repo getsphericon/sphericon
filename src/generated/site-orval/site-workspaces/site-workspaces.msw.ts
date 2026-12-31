@@ -35,6 +35,7 @@ import type {
   SiteCreateWorkspaceInput,
   SiteDeletedWorkspaceResource,
   SiteEngagementTrackingDefaultResource,
+  SiteExcludedReferrersResource,
   SiteLinkIdentityResource,
   SiteReplaceSendingRulesInput,
   SiteRequireSecondFactorInput,
@@ -43,6 +44,7 @@ import type {
   SiteSendingRulesResource,
   SiteSetConfirmedOptInInput,
   SiteSetEngagementTrackingDefaultInput,
+  SiteSetExcludedReferrersInput,
   SiteSetLinkIdentityInput,
   SiteSetTrackerConsentInput,
   SiteTrackerConsentResource,
@@ -85,6 +87,10 @@ export const getSiteWorkspacesGetControlGroupReportResponseMock = (overrideRespo
 export const getSiteWorkspacesGetEngagementTrackingDefaultResponseMock = (overrideResponse: Partial<Extract<SiteEngagementTrackingDefaultResource, object>> = {}): SiteEngagementTrackingDefaultResource => ({engagementTrackingDefault: faker.helpers.arrayElement(Object.values(EngagementTrackingDecision)), revision: faker.number.int({min: 1}), ...overrideResponse})
 
 export const getSiteWorkspacesSetEngagementTrackingDefaultResponseMock = (overrideResponse: Partial<Extract<SiteEngagementTrackingDefaultResource, object>> = {}): SiteEngagementTrackingDefaultResource => ({engagementTrackingDefault: faker.helpers.arrayElement(Object.values(EngagementTrackingDecision)), revision: faker.number.int({min: 1}), ...overrideResponse})
+
+export const getSiteWorkspacesGetExcludedReferrersResponseMock = (overrideResponse: Partial<Extract<SiteExcludedReferrersResource, object>> = {}): SiteExcludedReferrersResource => ({excludedReferrers: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}}))), revision: faker.number.int({min: 1}), ...overrideResponse})
+
+export const getSiteWorkspacesSetExcludedReferrersResponseMock = (overrideResponse: Partial<Extract<SiteExcludedReferrersResource, object>> = {}): SiteExcludedReferrersResource => ({excludedReferrers: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}}))), revision: faker.number.int({min: 1}), ...overrideResponse})
 
 export const getSiteWorkspacesGetLinkIdentityResponseMock = (overrideResponse: Partial<Extract<SiteLinkIdentityResource, object>> = {}): SiteLinkIdentityResource => ({linkIdentityEnabled: faker.datatype.boolean(), linkIdentityHosts: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}}))), revision: faker.number.int({min: 1}), ...overrideResponse})
 
@@ -289,6 +295,30 @@ export const getSiteWorkspacesSetEngagementTrackingDefaultMockHandler = (overrid
   }, options)
 }
 
+export const getSiteWorkspacesGetExcludedReferrersMockHandler = (overrideResponse?: SiteExcludedReferrersResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteExcludedReferrersResource> | SiteExcludedReferrersResource), options?: RequestHandlerOptions) => {
+  return http.get<{ workspaceId: string }>('*/ui/workspaces/:workspaceId/excluded-referrers', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
+
+
+    return HttpResponse.json(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getSiteWorkspacesGetExcludedReferrersResponseMock(),
+      { status: 200
+      })
+  }, options)
+}
+
+export const getSiteWorkspacesSetExcludedReferrersMockHandler = (overrideResponse?: SiteExcludedReferrersResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteSetExcludedReferrersInput>>[0]) => Promise<SiteExcludedReferrersResource> | SiteExcludedReferrersResource), options?: RequestHandlerOptions) => {
+  return http.put<{ workspaceId: string }, SiteSetExcludedReferrersInput>('*/ui/workspaces/:workspaceId/excluded-referrers', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteSetExcludedReferrersInput>>[0]) => {
+
+
+    return HttpResponse.json(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getSiteWorkspacesSetExcludedReferrersResponseMock(),
+      { status: 200
+      })
+  }, options)
+}
+
 export const getSiteWorkspacesGetLinkIdentityMockHandler = (overrideResponse?: SiteLinkIdentityResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteLinkIdentityResource> | SiteLinkIdentityResource), options?: RequestHandlerOptions) => {
   return http.get<{ workspaceId: string }>('*/ui/workspaces/:workspaceId/link-identity', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
 
@@ -446,6 +476,8 @@ export const getSiteWorkspacesMock = () => [
   getSiteWorkspacesGetControlGroupReportMockHandler(),
   getSiteWorkspacesGetEngagementTrackingDefaultMockHandler(),
   getSiteWorkspacesSetEngagementTrackingDefaultMockHandler(),
+  getSiteWorkspacesGetExcludedReferrersMockHandler(),
+  getSiteWorkspacesSetExcludedReferrersMockHandler(),
   getSiteWorkspacesGetLinkIdentityMockHandler(),
   getSiteWorkspacesSetLinkIdentityMockHandler(),
   getSiteWorkspacesDeleteMembershipMockHandler(),

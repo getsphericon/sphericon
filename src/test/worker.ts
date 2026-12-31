@@ -17,6 +17,7 @@ import {
 import {
   getSiteWorkspacesListMockHandler,
   getSiteWorkspacesGetTrackerConsentMockHandler,
+  getSiteWorkspacesGetExcludedReferrersMockHandler,
   getSiteWorkspacesGetLinkIdentityMockHandler,
   getSiteWorkspacesGetEngagementTrackingDefaultMockHandler,
   getSiteWorkspacesGetConfirmedOptInMockHandler,
@@ -40,6 +41,7 @@ export const worker = setupWorker(
     linkIdentityHosts: [],
     revision: 1,
   }),
+  getSiteWorkspacesGetExcludedReferrersMockHandler({ excludedReferrers: [], revision: 1 }),
   getSiteWorkspacesGetEngagementTrackingDefaultMockHandler({
     engagementTrackingDefault: 'track',
     revision: 1,

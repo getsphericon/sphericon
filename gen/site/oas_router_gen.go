@@ -304,6 +304,9 @@ var (
 	rn243AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
+	rn580AllowedHeaders = map[string]string{
+		"PUT": "Content-Type",
+	}
 	rn109AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
@@ -334,7 +337,7 @@ var (
 	rn296AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn581AllowedHeaders = map[string]string{
+	rn582AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
 	rn299AllowedHeaders = map[string]string{
@@ -376,7 +379,7 @@ var (
 	rn173AllowedHeaders = map[string]string{
 		"GET": "If-None-Match",
 	}
-	rn583AllowedHeaders = map[string]string{
+	rn584AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
 	rn419AllowedHeaders = map[string]string{
@@ -391,7 +394,7 @@ var (
 	rn424AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn584AllowedHeaders = map[string]string{
+	rn585AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
 	rn454AllowedHeaders = map[string]string{
@@ -418,7 +421,7 @@ var (
 	rn461AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
-	rn585AllowedHeaders = map[string]string{
+	rn586AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
 	rn464AllowedHeaders = map[string]string{
@@ -472,7 +475,7 @@ var (
 	rn516AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
-	rn587AllowedHeaders = map[string]string{
+	rn588AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
 	rn521AllowedHeaders = map[string]string{
@@ -9424,6 +9427,37 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 									}
 
+								case 'x': // Prefix: "xcluded-referrers"
+
+									if l := len("xcluded-referrers"); len(elem) >= l && elem[0:l] == "xcluded-referrers" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										// Leaf node.
+										switch r.Method {
+										case "GET":
+											s.handleSiteWorkspacesGetExcludedReferrersRequest([1]string{
+												args[0],
+											}, elemIsEscaped, w, r)
+										case "PUT":
+											s.handleSiteWorkspacesSetExcludedReferrersRequest([1]string{
+												args[0],
+											}, elemIsEscaped, w, r)
+										default:
+											s.notAllowed(w, r, notAllowedParams{
+												allowedMethods: "GET,PUT",
+												allowedHeaders: rn580AllowedHeaders,
+												acceptPost:     "",
+												acceptPatch:    "",
+											})
+										}
+
+										return
+									}
+
 								}
 
 							case 'h': // Prefix: "http-step-previews"
@@ -10127,7 +10161,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										default:
 											s.notAllowed(w, r, notAllowedParams{
 												allowedMethods: "GET,PUT",
-												allowedHeaders: rn581AllowedHeaders,
+												allowedHeaders: rn582AllowedHeaders,
 												acceptPost:     "",
 												acceptPatch:    "",
 											})
@@ -11186,7 +11220,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										default:
 											s.notAllowed(w, r, notAllowedParams{
 												allowedMethods: "GET,PUT",
-												allowedHeaders: rn583AllowedHeaders,
+												allowedHeaders: rn584AllowedHeaders,
 												acceptPost:     "",
 												acceptPatch:    "",
 											})
@@ -11537,7 +11571,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 											default:
 												s.notAllowed(w, r, notAllowedParams{
 													allowedMethods: "DELETE,GET,PUT",
-													allowedHeaders: rn584AllowedHeaders,
+													allowedHeaders: rn585AllowedHeaders,
 													acceptPost:     "",
 													acceptPatch:    "",
 												})
@@ -12288,7 +12322,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 												default:
 													s.notAllowed(w, r, notAllowedParams{
 														allowedMethods: "GET,PUT",
-														allowedHeaders: rn585AllowedHeaders,
+														allowedHeaders: rn586AllowedHeaders,
 														acceptPost:     "",
 														acceptPatch:    "",
 													})
@@ -13265,7 +13299,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 											default:
 												s.notAllowed(w, r, notAllowedParams{
 													allowedMethods: "GET,PUT",
-													allowedHeaders: rn587AllowedHeaders,
+													allowedHeaders: rn588AllowedHeaders,
 													acceptPost:     "",
 													acceptPatch:    "",
 												})
@@ -22542,6 +22576,40 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 
 										}
 
+									}
+
+								case 'x': // Prefix: "xcluded-referrers"
+
+									if l := len("xcluded-referrers"); len(elem) >= l && elem[0:l] == "xcluded-referrers" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										// Leaf node.
+										switch method {
+										case "GET":
+											r.name = SiteWorkspacesGetExcludedReferrersOperation
+											r.summary = ""
+											r.operationID = "SiteWorkspaces_getExcludedReferrers"
+											r.operationGroup = ""
+											r.pathPattern = "/workspaces/{workspaceId}/excluded-referrers"
+											r.args = args
+											r.count = 1
+											return r, true
+										case "PUT":
+											r.name = SiteWorkspacesSetExcludedReferrersOperation
+											r.summary = ""
+											r.operationID = "SiteWorkspaces_setExcludedReferrers"
+											r.operationGroup = ""
+											r.pathPattern = "/workspaces/{workspaceId}/excluded-referrers"
+											r.args = args
+											r.count = 1
+											return r, true
+										default:
+											return
+										}
 									}
 
 								}

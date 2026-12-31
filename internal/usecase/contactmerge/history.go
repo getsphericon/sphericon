@@ -44,6 +44,7 @@ func history(bus *events.Bus, owners Owners, now func() time.Time) []move {
 		webhookendpointsunchecked.New().MergeIn,
 		trackingattemptsunchecked.New().MergeIn,
 		eventsunchecked.New(bus.Registry()).MergeIn,
+		owners.Sources.MergeIn,
 		broadcastsunchecked.New().MergeIn,
 		rulesunchecked.New().MergeIn,
 	}

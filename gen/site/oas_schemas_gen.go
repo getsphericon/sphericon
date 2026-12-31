@@ -18691,7 +18691,10 @@ func (s *ContactCreatedVia) UnmarshalText(data []byte) error {
 // its own name. `customFields` is a column per custom field of the workspace, `customFields.<key>`, in
 // the order of the keys. `tags` is one column holding the contact's tag names as one CSV record.
 // `email` is two columns: the address and `emailVerified`, `true` or `false` for whether it is a
-// Verified address, empty for a contact with no address (ADR 0428).
+// Verified address, empty for a contact with no address (ADR 0428). `firstSource` and `lastSource` are
+// what brought the contact, a column per part: `<choice>.kind` (`unknown` when no visit or lead was
+// seen), `.occurredAt`, `.campaignId`, `.campaignName`, `.utmSource`, `.utmMedium`, `.utmTerm`,
+// `.utmContent`, `.referrer`, `.broadcastId` and `.automationId`.
 //
 // A channel (`email`, `sms`, `telegram`) is six columns of its state as a broadcast meets it:
 // `<channel>.state` (its `ChannelState`, with an empty cell for `none`), `<channel>.optedOutScopes`
@@ -18719,6 +18722,8 @@ const (
 	ContactCsvColumnUpdatedAt       ContactCsvColumn = "updatedAt"
 	ContactCsvColumnCustomFields    ContactCsvColumn = "customFields"
 	ContactCsvColumnTags            ContactCsvColumn = "tags"
+	ContactCsvColumnFirstSource     ContactCsvColumn = "firstSource"
+	ContactCsvColumnLastSource      ContactCsvColumn = "lastSource"
 	ContactCsvColumnEmailChannel    ContactCsvColumn = "emailChannel"
 	ContactCsvColumnSMSChannel      ContactCsvColumn = "smsChannel"
 	ContactCsvColumnTelegramChannel ContactCsvColumn = "telegramChannel"
@@ -18744,6 +18749,8 @@ func (ContactCsvColumn) AllValues() []ContactCsvColumn {
 		ContactCsvColumnUpdatedAt,
 		ContactCsvColumnCustomFields,
 		ContactCsvColumnTags,
+		ContactCsvColumnFirstSource,
+		ContactCsvColumnLastSource,
 		ContactCsvColumnEmailChannel,
 		ContactCsvColumnSMSChannel,
 		ContactCsvColumnTelegramChannel,
@@ -18785,6 +18792,10 @@ func (s ContactCsvColumn) MarshalText() ([]byte, error) {
 	case ContactCsvColumnCustomFields:
 		return []byte(s), nil
 	case ContactCsvColumnTags:
+		return []byte(s), nil
+	case ContactCsvColumnFirstSource:
+		return []byte(s), nil
+	case ContactCsvColumnLastSource:
 		return []byte(s), nil
 	case ContactCsvColumnEmailChannel:
 		return []byte(s), nil
@@ -18849,6 +18860,12 @@ func (s *ContactCsvColumn) UnmarshalText(data []byte) error {
 		return nil
 	case ContactCsvColumnTags:
 		*s = ContactCsvColumnTags
+		return nil
+	case ContactCsvColumnFirstSource:
+		*s = ContactCsvColumnFirstSource
+		return nil
+	case ContactCsvColumnLastSource:
+		*s = ContactCsvColumnLastSource
 		return nil
 	case ContactCsvColumnEmailChannel:
 		*s = ContactCsvColumnEmailChannel
@@ -19440,6 +19457,11 @@ type ContactExportDocument struct {
 	Contact ContactExportContact `json:"contact"`
 	// Tags the contact carries.
 	Tags []ContactExportTag `json:"tags"`
+	// What brought the person first; `null` when it is unknown.
+	FirstSource NilContactSource `json:"firstSource"`
+	// What brought the person last, a direct visit only when there is nothing else; `null` when it is
+	// unknown.
+	LastSource NilContactSource `json:"lastSource"`
 	// Visitors bound to the contact.
 	Visitors []ContactExportVisitor `json:"visitors"`
 	// Opt-outs for the contact's addresses.
@@ -19466,6 +19488,16 @@ func (s *ContactExportDocument) GetContact() ContactExportContact {
 // GetTags returns the value of Tags.
 func (s *ContactExportDocument) GetTags() []ContactExportTag {
 	return s.Tags
+}
+
+// GetFirstSource returns the value of FirstSource.
+func (s *ContactExportDocument) GetFirstSource() NilContactSource {
+	return s.FirstSource
+}
+
+// GetLastSource returns the value of LastSource.
+func (s *ContactExportDocument) GetLastSource() NilContactSource {
+	return s.LastSource
 }
 
 // GetVisitors returns the value of Visitors.
@@ -19516,6 +19548,16 @@ func (s *ContactExportDocument) SetContact(val ContactExportContact) {
 // SetTags sets the value of Tags.
 func (s *ContactExportDocument) SetTags(val []ContactExportTag) {
 	s.Tags = val
+}
+
+// SetFirstSource sets the value of FirstSource.
+func (s *ContactExportDocument) SetFirstSource(val NilContactSource) {
+	s.FirstSource = val
+}
+
+// SetLastSource sets the value of LastSource.
+func (s *ContactExportDocument) SetLastSource(val NilContactSource) {
+	s.LastSource = val
 }
 
 // SetVisitors sets the value of Visitors.
@@ -24854,6 +24896,245 @@ func (s *ContactOptOutsCarriedHistoryEventChannel) UnmarshalText(data []byte) er
 		return nil
 	case ContactOptOutsCarriedHistoryEventChannelWhatsapp:
 		*s = ContactOptOutsCarriedHistoryEventChannelWhatsapp
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// What brought a contact to the site, or the lead it left in an ad platform's form. The campaign and
+// the UTM parameters are as the address or the platform gave them, null when not given.
+// Ref: #/components/schemas/ContactSource
+type ContactSource struct {
+	// What it is.
+	Kind ContactSourceKind `json:"kind"`
+	// When the visit started or the lead was left.
+	OccurredAt Timestamp `json:"occurredAt"`
+	// The campaign's id: `utm_id` or the lead's.
+	CampaignID NilString `json:"campaignId"`
+	// The campaign's name: `utm_campaign` or the lead's.
+	CampaignName NilString `json:"campaignName"`
+	// `utm_source`.
+	UtmSource NilString `json:"utmSource"`
+	// `utm_medium`.
+	UtmMedium NilString `json:"utmMedium"`
+	// `utm_term`.
+	UtmTerm NilString `json:"utmTerm"`
+	// `utm_content`.
+	UtmContent NilString `json:"utmContent"`
+	// The page before the visit, without its query.
+	Referrer NilString `json:"referrer"`
+	// The broadcast, for the kind `message`.
+	BroadcastID NilEntityID `json:"broadcastId"`
+	// The automation, for the kind `message`.
+	AutomationID NilEntityID `json:"automationId"`
+}
+
+// GetKind returns the value of Kind.
+func (s *ContactSource) GetKind() ContactSourceKind {
+	return s.Kind
+}
+
+// GetOccurredAt returns the value of OccurredAt.
+func (s *ContactSource) GetOccurredAt() Timestamp {
+	return s.OccurredAt
+}
+
+// GetCampaignID returns the value of CampaignID.
+func (s *ContactSource) GetCampaignID() NilString {
+	return s.CampaignID
+}
+
+// GetCampaignName returns the value of CampaignName.
+func (s *ContactSource) GetCampaignName() NilString {
+	return s.CampaignName
+}
+
+// GetUtmSource returns the value of UtmSource.
+func (s *ContactSource) GetUtmSource() NilString {
+	return s.UtmSource
+}
+
+// GetUtmMedium returns the value of UtmMedium.
+func (s *ContactSource) GetUtmMedium() NilString {
+	return s.UtmMedium
+}
+
+// GetUtmTerm returns the value of UtmTerm.
+func (s *ContactSource) GetUtmTerm() NilString {
+	return s.UtmTerm
+}
+
+// GetUtmContent returns the value of UtmContent.
+func (s *ContactSource) GetUtmContent() NilString {
+	return s.UtmContent
+}
+
+// GetReferrer returns the value of Referrer.
+func (s *ContactSource) GetReferrer() NilString {
+	return s.Referrer
+}
+
+// GetBroadcastID returns the value of BroadcastID.
+func (s *ContactSource) GetBroadcastID() NilEntityID {
+	return s.BroadcastID
+}
+
+// GetAutomationID returns the value of AutomationID.
+func (s *ContactSource) GetAutomationID() NilEntityID {
+	return s.AutomationID
+}
+
+// SetKind sets the value of Kind.
+func (s *ContactSource) SetKind(val ContactSourceKind) {
+	s.Kind = val
+}
+
+// SetOccurredAt sets the value of OccurredAt.
+func (s *ContactSource) SetOccurredAt(val Timestamp) {
+	s.OccurredAt = val
+}
+
+// SetCampaignID sets the value of CampaignID.
+func (s *ContactSource) SetCampaignID(val NilString) {
+	s.CampaignID = val
+}
+
+// SetCampaignName sets the value of CampaignName.
+func (s *ContactSource) SetCampaignName(val NilString) {
+	s.CampaignName = val
+}
+
+// SetUtmSource sets the value of UtmSource.
+func (s *ContactSource) SetUtmSource(val NilString) {
+	s.UtmSource = val
+}
+
+// SetUtmMedium sets the value of UtmMedium.
+func (s *ContactSource) SetUtmMedium(val NilString) {
+	s.UtmMedium = val
+}
+
+// SetUtmTerm sets the value of UtmTerm.
+func (s *ContactSource) SetUtmTerm(val NilString) {
+	s.UtmTerm = val
+}
+
+// SetUtmContent sets the value of UtmContent.
+func (s *ContactSource) SetUtmContent(val NilString) {
+	s.UtmContent = val
+}
+
+// SetReferrer sets the value of Referrer.
+func (s *ContactSource) SetReferrer(val NilString) {
+	s.Referrer = val
+}
+
+// SetBroadcastID sets the value of BroadcastID.
+func (s *ContactSource) SetBroadcastID(val NilEntityID) {
+	s.BroadcastID = val
+}
+
+// SetAutomationID sets the value of AutomationID.
+func (s *ContactSource) SetAutomationID(val NilEntityID) {
+	s.AutomationID = val
+}
+
+// What brought a contact: an ad (`paid_*`), an unpaid search result, a link in a social network or an
+// email, a broadcast or automation of this workspace (`message`), an AI assistant, another site
+// (`referral`), or nothing that is known of the visit (`direct`).
+// Ref: #/components/schemas/ContactSourceKind
+type ContactSourceKind string
+
+const (
+	ContactSourceKindPaidSearch    ContactSourceKind = "paid_search"
+	ContactSourceKindPaidSocial    ContactSourceKind = "paid_social"
+	ContactSourceKindPaidOther     ContactSourceKind = "paid_other"
+	ContactSourceKindOrganicSearch ContactSourceKind = "organic_search"
+	ContactSourceKindOrganicSocial ContactSourceKind = "organic_social"
+	ContactSourceKindEmail         ContactSourceKind = "email"
+	ContactSourceKindMessage       ContactSourceKind = "message"
+	ContactSourceKindAiAssistant   ContactSourceKind = "ai_assistant"
+	ContactSourceKindReferral      ContactSourceKind = "referral"
+	ContactSourceKindDirect        ContactSourceKind = "direct"
+)
+
+// AllValues returns all ContactSourceKind values.
+func (ContactSourceKind) AllValues() []ContactSourceKind {
+	return []ContactSourceKind{
+		ContactSourceKindPaidSearch,
+		ContactSourceKindPaidSocial,
+		ContactSourceKindPaidOther,
+		ContactSourceKindOrganicSearch,
+		ContactSourceKindOrganicSocial,
+		ContactSourceKindEmail,
+		ContactSourceKindMessage,
+		ContactSourceKindAiAssistant,
+		ContactSourceKindReferral,
+		ContactSourceKindDirect,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ContactSourceKind) MarshalText() ([]byte, error) {
+	switch s {
+	case ContactSourceKindPaidSearch:
+		return []byte(s), nil
+	case ContactSourceKindPaidSocial:
+		return []byte(s), nil
+	case ContactSourceKindPaidOther:
+		return []byte(s), nil
+	case ContactSourceKindOrganicSearch:
+		return []byte(s), nil
+	case ContactSourceKindOrganicSocial:
+		return []byte(s), nil
+	case ContactSourceKindEmail:
+		return []byte(s), nil
+	case ContactSourceKindMessage:
+		return []byte(s), nil
+	case ContactSourceKindAiAssistant:
+		return []byte(s), nil
+	case ContactSourceKindReferral:
+		return []byte(s), nil
+	case ContactSourceKindDirect:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ContactSourceKind) UnmarshalText(data []byte) error {
+	switch ContactSourceKind(data) {
+	case ContactSourceKindPaidSearch:
+		*s = ContactSourceKindPaidSearch
+		return nil
+	case ContactSourceKindPaidSocial:
+		*s = ContactSourceKindPaidSocial
+		return nil
+	case ContactSourceKindPaidOther:
+		*s = ContactSourceKindPaidOther
+		return nil
+	case ContactSourceKindOrganicSearch:
+		*s = ContactSourceKindOrganicSearch
+		return nil
+	case ContactSourceKindOrganicSocial:
+		*s = ContactSourceKindOrganicSocial
+		return nil
+	case ContactSourceKindEmail:
+		*s = ContactSourceKindEmail
+		return nil
+	case ContactSourceKindMessage:
+		*s = ContactSourceKindMessage
+		return nil
+	case ContactSourceKindAiAssistant:
+		*s = ContactSourceKindAiAssistant
+		return nil
+	case ContactSourceKindReferral:
+		*s = ContactSourceKindReferral
+		return nil
+	case ContactSourceKindDirect:
+		*s = ContactSourceKindDirect
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -38379,8 +38660,6 @@ func (s *LinkClicks) SetClicks(val int32) {
 	s.Clicks = val
 }
 
-type LinkIdentityHost string
-
 // What a lint finding is about (ADR 0040).
 // Ref: #/components/schemas/LintCode
 type LintCode string
@@ -38673,6 +38952,8 @@ func (s *ListTestKind) UnmarshalText(data []byte) error {
 		return errors.Errorf("invalid value: %q", data)
 	}
 }
+
+type ListedHostname string
 
 type LocalDateTime string
 
@@ -43238,6 +43519,72 @@ func NewNilContactMergedEventPropertiesFromPtr(v *ContactMergedEventProperties) 
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is null.
 func (o NilContactMergedEventProperties) Ptr() *ContactMergedEventProperties {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilContactSource returns new NilContactSource with value set to v.
+func NewNilContactSource(v ContactSource) NilContactSource {
+	return NilContactSource{
+		Value: v,
+	}
+}
+
+// NilContactSource is nullable ContactSource.
+type NilContactSource struct {
+	Value ContactSource
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilContactSource) SetTo(v ContactSource) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilContactSource) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilContactSource) SetToNull() {
+	o.Null = true
+	var v ContactSource
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilContactSource) Get() (v ContactSource, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilContactSource) Or(d ContactSource) ContactSource {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilContactSourceFromPtr returns new NilContactSource with value set to *v.
+//
+// A nil v is null.
+func NewNilContactSourceFromPtr(v *ContactSource) NilContactSource {
+	if v == nil {
+		return NilContactSource{
+			Null: true,
+		}
+	}
+	return NewNilContactSource(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilContactSource) Ptr() *ContactSource {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -86793,6 +87140,14 @@ type SiteContactListItem struct {
 	// Typed custom field values keyed by the field's machine key. The tracker and /api write them, and an
 	// update the ones a Member changed.
 	CustomFields NilJSONObject `json:"customFields"`
+	// What brought the contact first: its earliest visit seen or ad lead, a direct visit included. Null
+	// when unknown: no visit or lead was seen, as of an imported contact or one that refused tracking,
+	// which is not `direct`.
+	FirstSource NilContactSource `json:"firstSource"`
+	// What brought the contact last: its latest visit or ad lead that was not direct, and a direct one
+	// only when there is no other. Null when unknown. A change of the sources alone does not move
+	// `updatedAt` or `revision`.
+	LastSource NilContactSource `json:"lastSource"`
 	// The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored
 	// (ADR 0205). Every write of the contact moves it: an update, an Identify or import that changes it, a
 	// tag applied or removed.
@@ -86884,6 +87239,16 @@ func (s *SiteContactListItem) GetEmailVerification() NilSiteEmailVerification {
 // GetCustomFields returns the value of CustomFields.
 func (s *SiteContactListItem) GetCustomFields() NilJSONObject {
 	return s.CustomFields
+}
+
+// GetFirstSource returns the value of FirstSource.
+func (s *SiteContactListItem) GetFirstSource() NilContactSource {
+	return s.FirstSource
+}
+
+// GetLastSource returns the value of LastSource.
+func (s *SiteContactListItem) GetLastSource() NilContactSource {
+	return s.LastSource
 }
 
 // GetRevision returns the value of Revision.
@@ -86994,6 +87359,16 @@ func (s *SiteContactListItem) SetEmailVerification(val NilSiteEmailVerification)
 // SetCustomFields sets the value of CustomFields.
 func (s *SiteContactListItem) SetCustomFields(val NilJSONObject) {
 	s.CustomFields = val
+}
+
+// SetFirstSource sets the value of FirstSource.
+func (s *SiteContactListItem) SetFirstSource(val NilContactSource) {
+	s.FirstSource = val
+}
+
+// SetLastSource sets the value of LastSource.
+func (s *SiteContactListItem) SetLastSource(val NilContactSource) {
+	s.LastSource = val
 }
 
 // SetRevision sets the value of Revision.
@@ -87243,6 +87618,14 @@ type SiteContactResource struct {
 	// Typed custom field values keyed by the field's machine key. The tracker and /api write them, and an
 	// update the ones a Member changed.
 	CustomFields NilJSONObject `json:"customFields"`
+	// What brought the contact first: its earliest visit seen or ad lead, a direct visit included. Null
+	// when unknown: no visit or lead was seen, as of an imported contact or one that refused tracking,
+	// which is not `direct`.
+	FirstSource NilContactSource `json:"firstSource"`
+	// What brought the contact last: its latest visit or ad lead that was not direct, and a direct one
+	// only when there is no other. Null when unknown. A change of the sources alone does not move
+	// `updatedAt` or `revision`.
+	LastSource NilContactSource `json:"lastSource"`
 	// The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored
 	// (ADR 0205). Every write of the contact moves it: an update, an Identify or import that changes it, a
 	// tag applied or removed.
@@ -87326,6 +87709,16 @@ func (s *SiteContactResource) GetEmailVerification() NilSiteEmailVerification {
 // GetCustomFields returns the value of CustomFields.
 func (s *SiteContactResource) GetCustomFields() NilJSONObject {
 	return s.CustomFields
+}
+
+// GetFirstSource returns the value of FirstSource.
+func (s *SiteContactResource) GetFirstSource() NilContactSource {
+	return s.FirstSource
+}
+
+// GetLastSource returns the value of LastSource.
+func (s *SiteContactResource) GetLastSource() NilContactSource {
+	return s.LastSource
 }
 
 // GetRevision returns the value of Revision.
@@ -87416,6 +87809,16 @@ func (s *SiteContactResource) SetEmailVerification(val NilSiteEmailVerification)
 // SetCustomFields sets the value of CustomFields.
 func (s *SiteContactResource) SetCustomFields(val NilJSONObject) {
 	s.CustomFields = val
+}
+
+// SetFirstSource sets the value of FirstSource.
+func (s *SiteContactResource) SetFirstSource(val NilContactSource) {
+	s.FirstSource = val
+}
+
+// SetLastSource sets the value of LastSource.
+func (s *SiteContactResource) SetLastSource(val NilContactSource) {
+	s.LastSource = val
 }
 
 // SetRevision sets the value of Revision.
@@ -89337,6 +89740,14 @@ type SiteCreatedContact struct {
 	// Typed custom field values keyed by the field's machine key. The tracker and /api write them, and an
 	// update the ones a Member changed.
 	CustomFields NilJSONObject `json:"customFields"`
+	// What brought the contact first: its earliest visit seen or ad lead, a direct visit included. Null
+	// when unknown: no visit or lead was seen, as of an imported contact or one that refused tracking,
+	// which is not `direct`.
+	FirstSource NilContactSource `json:"firstSource"`
+	// What brought the contact last: its latest visit or ad lead that was not direct, and a direct one
+	// only when there is no other. Null when unknown. A change of the sources alone does not move
+	// `updatedAt` or `revision`.
+	LastSource NilContactSource `json:"lastSource"`
 	// The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored
 	// (ADR 0205). Every write of the contact moves it: an update, an Identify or import that changes it, a
 	// tag applied or removed.
@@ -89424,6 +89835,16 @@ func (s *SiteCreatedContact) GetEmailVerification() NilSiteEmailVerification {
 // GetCustomFields returns the value of CustomFields.
 func (s *SiteCreatedContact) GetCustomFields() NilJSONObject {
 	return s.CustomFields
+}
+
+// GetFirstSource returns the value of FirstSource.
+func (s *SiteCreatedContact) GetFirstSource() NilContactSource {
+	return s.FirstSource
+}
+
+// GetLastSource returns the value of LastSource.
+func (s *SiteCreatedContact) GetLastSource() NilContactSource {
+	return s.LastSource
 }
 
 // GetRevision returns the value of Revision.
@@ -89524,6 +89945,16 @@ func (s *SiteCreatedContact) SetEmailVerification(val NilSiteEmailVerification) 
 // SetCustomFields sets the value of CustomFields.
 func (s *SiteCreatedContact) SetCustomFields(val NilJSONObject) {
 	s.CustomFields = val
+}
+
+// SetFirstSource sets the value of FirstSource.
+func (s *SiteCreatedContact) SetFirstSource(val NilContactSource) {
+	s.FirstSource = val
+}
+
+// SetLastSource sets the value of LastSource.
+func (s *SiteCreatedContact) SetLastSource(val NilContactSource) {
+	s.LastSource = val
 }
 
 // SetRevision sets the value of Revision.
@@ -92882,6 +93313,40 @@ func (s *SiteEventsListOK) SetTotalPages(val int32) {
 	s.TotalPages = val
 }
 
+// The hosts of payment and sign-in pages, and of other sites of the Workspace, that are never a source
+// of its contacts (ADR 0425).
+// Ref: #/components/schemas/SiteExcludedReferrersResource
+type SiteExcludedReferrersResource struct {
+	// The hostnames, each standing for its subdomains too: a visit that starts with a return from one of
+	// them changes no source. Left out with no setting are the common payment and sign-in pages, the
+	// domain of the page the visit enters with its subdomains, and `linkIdentityHosts`; any other site of
+	// the Workspace is listed here.
+	ExcludedReferrers []string `json:"excludedReferrers"`
+	// The Workspace's revision this answer shows (ADR 0119): a change of the settings may carry it, and it
+	// is ignored (ADR 0205).
+	Revision Revision `json:"revision"`
+}
+
+// GetExcludedReferrers returns the value of ExcludedReferrers.
+func (s *SiteExcludedReferrersResource) GetExcludedReferrers() []string {
+	return s.ExcludedReferrers
+}
+
+// GetRevision returns the value of Revision.
+func (s *SiteExcludedReferrersResource) GetRevision() Revision {
+	return s.Revision
+}
+
+// SetExcludedReferrers sets the value of ExcludedReferrers.
+func (s *SiteExcludedReferrersResource) SetExcludedReferrers(val []string) {
+	s.ExcludedReferrers = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *SiteExcludedReferrersResource) SetRevision(val Revision) {
+	s.Revision = val
+}
+
 type SiteExcludedTopicID string
 
 // What a signed-in User without an Organization is asked (ADR 0411).
@@ -94889,7 +95354,8 @@ type SiteLinkIdentityResource struct {
 	// Off until an Owner or Admin turns it on.
 	LinkIdentityEnabled bool `json:"linkIdentityEnabled"`
 	// The hostnames of the Workspace's own sites, where its tracker runs: only an `https` link to one of
-	// them gets a Link identity token. Each is matched exactly, so a subdomain is listed on its own.
+	// them gets a Link identity token. Each is matched exactly, so a subdomain is listed on its own. With
+	// their subdomains they are never a source of a contact either (ADR 0425).
 	LinkIdentityHosts []string `json:"linkIdentityHosts"`
 	// The Workspace's revision this answer shows (ADR 0119): a change of the settings may carry it, and it
 	// is ignored (ADR 0205).
@@ -107370,6 +107836,37 @@ func (s *SiteSetEngagementTrackingDefaultInput) SetRevision(val jx.Raw) {
 	s.Revision = val
 }
 
+// Set the hosts that are never a source of the Workspace's contacts (ADR 0425).
+// Ref: #/components/schemas/SiteSetExcludedReferrersInput
+type SiteSetExcludedReferrersInput struct {
+	// The hostnames, such as `pay.example.com`: each is normalized as a Sending domain is (lower case, IDN
+	// as punycode, no trailing dot), and one that is not a domain name is refused with 400. The list
+	// replaces the one stored.
+	ExcludedReferrers []ListedHostname `json:"excludedReferrers"`
+	// The resource's `revision` as read: taken and ignored.
+	Revision jx.Raw `json:"revision"`
+}
+
+// GetExcludedReferrers returns the value of ExcludedReferrers.
+func (s *SiteSetExcludedReferrersInput) GetExcludedReferrers() []ListedHostname {
+	return s.ExcludedReferrers
+}
+
+// GetRevision returns the value of Revision.
+func (s *SiteSetExcludedReferrersInput) GetRevision() jx.Raw {
+	return s.Revision
+}
+
+// SetExcludedReferrers sets the value of ExcludedReferrers.
+func (s *SiteSetExcludedReferrersInput) SetExcludedReferrers(val []ListedHostname) {
+	s.ExcludedReferrers = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *SiteSetExcludedReferrersInput) SetRevision(val jx.Raw) {
+	s.Revision = val
+}
+
 // Set the Link identity token settings (ADR 0160).
 // Ref: #/components/schemas/SiteSetLinkIdentityInput
 type SiteSetLinkIdentityInput struct {
@@ -107379,7 +107876,7 @@ type SiteSetLinkIdentityInput struct {
 	// The hostnames of the Workspace's own sites, such as `shop.example.com`: each is normalized as a
 	// Sending domain is (lower case, IDN as punycode, no trailing dot), and one that is not a domain name
 	// is refused with 400. The list replaces the one stored.
-	LinkIdentityHosts []LinkIdentityHost `json:"linkIdentityHosts"`
+	LinkIdentityHosts []ListedHostname `json:"linkIdentityHosts"`
 	// The resource's `revision` as read: taken and ignored.
 	Revision jx.Raw `json:"revision"`
 }
@@ -107390,7 +107887,7 @@ func (s *SiteSetLinkIdentityInput) GetLinkIdentityEnabled() bool {
 }
 
 // GetLinkIdentityHosts returns the value of LinkIdentityHosts.
-func (s *SiteSetLinkIdentityInput) GetLinkIdentityHosts() []LinkIdentityHost {
+func (s *SiteSetLinkIdentityInput) GetLinkIdentityHosts() []ListedHostname {
 	return s.LinkIdentityHosts
 }
 
@@ -107405,7 +107902,7 @@ func (s *SiteSetLinkIdentityInput) SetLinkIdentityEnabled(val bool) {
 }
 
 // SetLinkIdentityHosts sets the value of LinkIdentityHosts.
-func (s *SiteSetLinkIdentityInput) SetLinkIdentityHosts(val []LinkIdentityHost) {
+func (s *SiteSetLinkIdentityInput) SetLinkIdentityHosts(val []ListedHostname) {
 	s.LinkIdentityHosts = val
 }
 
@@ -111574,6 +112071,10 @@ type SiteUpdateContactInput struct {
 	SubjectID jx.Raw `json:"subjectId"`
 	// The resource's `emailVerification` as read: taken and ignored.
 	EmailVerification jx.Raw `json:"emailVerification"`
+	// The resource's `firstSource` as read: taken and ignored.
+	FirstSource jx.Raw `json:"firstSource"`
+	// The resource's `lastSource` as read: taken and ignored.
+	LastSource jx.Raw `json:"lastSource"`
 	// The resource's `revision` as read: taken and ignored.
 	Revision jx.Raw `json:"revision"`
 	// The resource's `createdAt` as read: taken and ignored.
@@ -111655,6 +112156,16 @@ func (s *SiteUpdateContactInput) GetSubjectID() jx.Raw {
 // GetEmailVerification returns the value of EmailVerification.
 func (s *SiteUpdateContactInput) GetEmailVerification() jx.Raw {
 	return s.EmailVerification
+}
+
+// GetFirstSource returns the value of FirstSource.
+func (s *SiteUpdateContactInput) GetFirstSource() jx.Raw {
+	return s.FirstSource
+}
+
+// GetLastSource returns the value of LastSource.
+func (s *SiteUpdateContactInput) GetLastSource() jx.Raw {
+	return s.LastSource
 }
 
 // GetRevision returns the value of Revision.
@@ -111745,6 +112256,16 @@ func (s *SiteUpdateContactInput) SetSubjectID(val jx.Raw) {
 // SetEmailVerification sets the value of EmailVerification.
 func (s *SiteUpdateContactInput) SetEmailVerification(val jx.Raw) {
 	s.EmailVerification = val
+}
+
+// SetFirstSource sets the value of FirstSource.
+func (s *SiteUpdateContactInput) SetFirstSource(val jx.Raw) {
+	s.FirstSource = val
+}
+
+// SetLastSource sets the value of LastSource.
+func (s *SiteUpdateContactInput) SetLastSource(val jx.Raw) {
+	s.LastSource = val
 }
 
 // SetRevision sets the value of Revision.
@@ -117674,7 +118195,8 @@ type SiteWorkspaceResource struct {
 	// contact. Off until an Owner or Admin turns it on.
 	LinkIdentityEnabled bool `json:"linkIdentityEnabled"`
 	// The hostnames of the Workspace's own sites, where its tracker runs: only an `https` link to one of
-	// them gets a Link identity token. Each is matched exactly, so a subdomain is listed on its own.
+	// them gets a Link identity token. Each is matched exactly, so a subdomain is listed on its own. With
+	// their subdomains they are never a source of a contact either (ADR 0425).
 	LinkIdentityHosts []string `json:"linkIdentityHosts"`
 	// The authenticated User's role in this Workspace (from their Membership). It rides the Workspace list
 	// so role-gated UI is known even while the Workspace's own endpoints are withheld under a Two-factor

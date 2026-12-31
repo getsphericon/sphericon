@@ -193,7 +193,7 @@ type SetLinkIdentityInput struct {
 // ErrLinkIdentityHostRequired. It is an edit made on revision, as every edit of its settings is (ADR
 // 0119).
 func (m *Module) SetLinkIdentity(ctx context.Context, s *ent.Scoped, revision *int64, in SetLinkIdentityInput) (*ent.Workspace, error) {
-	hosts, err := linkIdentityHosts(in.Hosts)
+	hosts, err := hostnames(in.Hosts, hostList{Field: fieldname.LinkIdentityHosts, Max: workspacebounds.LinkIdentityHostsMaxItems, Refusal: ErrLinkIdentityHost})
 	if err != nil {
 		return nil, err
 	}
@@ -203,19 +203,39 @@ func (m *Module) SetLinkIdentity(ctx context.Context, s *ent.Scoped, revision *i
 	return edit(s, revision).SetLinkIdentityEnabled(in.Enabled).SetLinkIdentityHosts(hosts).Save(ctx)
 }
 
-// linkIdentityHosts is raw normalized, each host once, or the refusal of the list or of a host.
-func linkIdentityHosts(raw []string) ([]string, error) {
-	if err := validation.Items(fieldname.LinkIdentityHosts, len(raw), 0, workspacebounds.LinkIdentityHostsMaxItems); err != nil {
+// SetExcludedReferrers sets the hosts of payment and sign-in pages, and of other sites of the Workspace,
+// that are never a Source of a Contact (ADR 0425), beside the built-in ones. Each is normalized as a Sending domain is
+// (domainname.Normalize) and kept once, in the order given; one that is not a domain name is refused
+// with ErrExcludedReferrer. It is an edit made on revision, as every edit of its settings is (ADR 0119).
+func (m *Module) SetExcludedReferrers(ctx context.Context, s *ent.Scoped, revision *int64, raw []string) (*ent.Workspace, error) {
+	hosts, err := hostnames(raw, hostList{Field: fieldname.ExcludedReferrers, Max: workspacebounds.ExcludedReferrersMaxItems, Refusal: ErrExcludedReferrer})
+	if err != nil {
+		return nil, err
+	}
+	return edit(s, revision).SetExcludedReferrers(hosts).Save(ctx)
+}
+
+// hostList is a setting that lists hostnames: its field, the most it holds and the refusal of a host
+// that is not a domain name.
+type hostList struct {
+	Field   string
+	Max     int
+	Refusal *validation.RefusalError
+}
+
+// hostnames is raw normalized, each host once, or the refusal of the list or of a host.
+func hostnames(raw []string, list hostList) ([]string, error) {
+	if err := validation.Items(list.Field, len(raw), 0, list.Max); err != nil {
 		return nil, err
 	}
 	hosts := make([]string, 0, len(raw))
 	for _, r := range raw {
-		if err := validation.Length(fieldname.LinkIdentityHosts, r, workspacebounds.LinkIdentityHostMinLength, workspacebounds.LinkIdentityHostMaxLength); err != nil {
+		if err := validation.Length(list.Field, r, workspacebounds.HostnameMinLength, workspacebounds.HostnameMaxLength); err != nil {
 			return nil, err
 		}
 		host, ok := domainname.Normalize(r)
 		if !ok {
-			return nil, ErrLinkIdentityHost.Args(map[string]any{"Host": r})
+			return nil, list.Refusal.Args(map[string]any{"Host": r})
 		}
 		if !slices.Contains(hosts, host) {
 			hosts = append(hosts, host)
@@ -227,6 +247,8 @@ func linkIdentityHosts(raw []string) ([]string, error) {
 var (
 	// ErrLinkIdentityHost refuses a Link identity host that is not a domain name.
 	ErrLinkIdentityHost = validation.RefuseField(fieldname.LinkIdentityHosts, "workspaces: a link identity host is not a domain name", i18n.ErrorsLinkIdentityHostInvalid)
+	// ErrExcludedReferrer refuses an excluded referrer that is not a domain name.
+	ErrExcludedReferrer = validation.RefuseField(fieldname.ExcludedReferrers, "workspaces: an excluded referrer is not a domain name", i18n.ErrorsExcludedReferrerInvalid)
 	// ErrLinkIdentityHostRequired refuses Link identity tokens turned on with no site listed.
 	ErrLinkIdentityHostRequired = validation.RefuseField(fieldname.LinkIdentityHosts, "workspaces: link identity tokens need a host", i18n.ErrorsLinkIdentityHostRequired)
 )

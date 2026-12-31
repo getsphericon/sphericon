@@ -2746,6 +2746,29 @@ func HasContactDatesWith(preds ...predicate.ContactDate) predicate.Workspace {
 	})
 }
 
+// HasContactSources applies the HasEdge predicate on the "contact_sources" edge.
+func HasContactSources() predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, ContactSourcesTable, ContactSourcesColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasContactSourcesWith applies the HasEdge predicate on the "contact_sources" edge with a given conditions (other predicates).
+func HasContactSourcesWith(preds ...predicate.ContactSource) predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := newContactSourcesStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // HasSegments applies the HasEdge predicate on the "segments" edge.
 func HasSegments() predicate.Workspace {
 	return predicate.Workspace(func(s *sql.Selector) {

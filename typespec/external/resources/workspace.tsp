@@ -18,6 +18,7 @@ namespace Sphericon;
   engagementTrackingDefault: EngagementTrackingDecision.track,
   linkIdentityEnabled: false,
   linkIdentityHosts: #[],
+  excludedReferrers: #[],
   timezone: "America/New_York",
   sendCap: #{ perDay: 50000, sentLast24h: 1200 },
   revision: 3,
@@ -61,6 +62,11 @@ model WorkspaceResource {
 
   /** The hostnames of the Workspace's own sites a Link identity token may be added to a link of */
   linkIdentityHosts: string[];
+
+  /** The hostnames that are never a source of a contact, each with its subdomains, beside the common
+   * payment and sign-in pages, the visited site's own domain and `linkIdentityHosts` (ADR 0425).
+   * Read-only: only a person changes them, in the console's tracking settings. */
+  excludedReferrers: string[];
 
   /** The IANA time zone every analytics report counts its days in (ADR 0057) */
   timezone: TimeZoneName;

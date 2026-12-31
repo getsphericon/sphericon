@@ -36,8 +36,9 @@ is a separate backlog item. No Event is deleted by age (ADR 0215); this ADR adds
   IP and provenance, the person's own words (a received message, a submitted form), and the changes of their Contact
   and Enrollments. Each System event declares which it is
   ([[0301-the-contract-defines-each-system-event-and-where-it-can-be-used]]). Suppression and Unsubscribe do not
-  depend on the Events, so the refusal stays honored. Events are found by `contact_id` and by the Contact's visitor
-  ids (Identify stitches earlier anonymous Events onto the Contact, so `contact_id` already covers them).
+  depend on the Events, so the refusal stays honored. Events are found by `contact_id` and, of those that name no
+  Contact, by the Contact's visitor ids (Identify stitches earlier anonymous Events onto the Contact, so `contact_id`
+  already covers them). An Event that names another Contact, who used the browser before, stays that Contact's.
 - **What survives:** `Unsubscribe` rows, active `Suppression` rows and Engagement tracking refusals (ADR 0120) keep
   their plaintext `destination` (ADR 0001) and lose the Contact; a number's keep its hash instead (below). On `site`
   they are keyed by the Contact, so they go with it ([[0366-a-site-messages-content-is-deleted-when-it-ends]]).
@@ -80,7 +81,8 @@ Erasure, one that found nothing included, since it records that the request was 
   anonymized or deleted as a Contact's own would be. One that names a Contact who has since moved to
   another address stays that Contact's and loses the erased address, with whatever repeats it: a
   property, a link, the subject id. So do the copies of an Event that Contact's Enrollments and Rule
-  Firings keep; both go on with what is left. An Event that carries the address nowhere but in a
+  Firings keep; both go on with what is left. The sources found from its visits go in the same transaction, and a job
+  finds them again. An Event that carries the address nowhere but in a
   property or as the customer's own id of a person, with no email of its own, is not looked for, nor
   is what a customer or an Action wrote about that Contact in words of its own.
 - **A kept webhook delivery whose body names the address goes**, whether it is about no Contact or about one who had
