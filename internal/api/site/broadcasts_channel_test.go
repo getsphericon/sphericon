@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/brianvoe/gofakeit/v7"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -12,113 +13,82 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
 
-// A Broadcast takes the Channel of the endpoint it is created on (ADR 0080, ADR 0210), and its
-// summary names it; its content is read on that Channel's own endpoint.
-func TestSiteBroadcastHasTheChannelItIsCreatedOn(t *testing.T) {
+// A Broadcast takes the Channel of the endpoint it is created on (ADR 0080, ADR 0210). Email's own
+// resource does not name it, so the stored Broadcast is read. Content of another Channel, or of none,
+// is refused at the broadcasts module.
+func TestSiteBroadcastsCreateTakesTheChannelOfItsEndpoint(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteEmailBroadcastsCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
+	form := fakeNewBroadcastForm(gofakeit.New(1))
 
-	created, err := c.SiteEmailBroadcastsCreate(ctx, &siteapi.SiteCreateEmailBroadcastInput{
-		Name:      "Launch",
-		Variants:  testhelper.SiteEmailVariants(siteapi.EmailBroadcastVariantInput{Subject: siteapi.NewOptString("Hello")}),
-		SegmentID: siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](fixtures.SegmentAllContactsAcmeID)),
-	}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
+	created, err := john.SiteEmailBroadcastsCreate(t.Context(), form, params)
+
 	require.NoError(t, err)
-	summary, err := c.SiteBroadcastsGet(ctx, siteapi.SiteBroadcastsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), BroadcastID: created.ID})
-	require.NoError(t, err)
-	read, err := c.SiteEmailBroadcastsGet(ctx, siteapi.SiteEmailBroadcastsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), BroadcastID: created.ID})
-	require.NoError(t, err)
-
-	assert.Equal(t, siteapi.BroadcastChannelEmail, summary.Channel)
-	assert.Equal(t, "Hello", read.Variants[0].Subject)
-}
-
-// A Broadcast's content names the Channel of its endpoint: a create whose content names none, or
-// an update whose content names another Channel, is refused, stores nothing and leaves the
-// Broadcast its Channel and content (ADR 0080).
-func TestSiteBroadcastContentOfAnotherChannelIsRefused(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	in := &siteapi.SiteCreateEmailBroadcastInput{Name: "No channel", Variants: testhelper.SiteEmailVariants(siteapi.EmailBroadcastVariantInput{}), SegmentID: siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](fixtures.SegmentAllContactsAcmeID))}
-	params := siteapi.SiteEmailBroadcastsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)}
-	before := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
-	subject := env.Unscoped.BroadcastVariant.GetX(ctx, fixtures.BroadcastDraftID).Subject
-
-	noChannel := env.SiteActorVia(t, fixtures.OwnerJohnEmail, siteapi.WithRequestEditor(testhelper.EditBody(func(body map[string]any) {
-		delete(body["variants"].([]any)[0].(map[string]any), "channel")
-	})))
-	_, unnamed := noChannel.SiteEmailBroadcastsCreate(ctx, in, params)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	update := testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, fixtures.BroadcastDraftID, nil)
-	elsewhere := env.SiteActorVia(t, fixtures.OwnerJohnEmail, siteapi.WithRequestEditor(testhelper.EditBody(func(body map[string]any) {
-		body["variants"].([]any)[0].(map[string]any)["channel"] = "telegram"
-	})))
-	_, converted := elsewhere.SiteEmailBroadcastsUpdate(ctx, update, siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), BroadcastID: idStr(fixtures.BroadcastDraftID)})
-	stored := env.Unscoped.Broadcast.Query().Where(broadcast.Name("No channel")).IDsX(ctx)
-	after := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
-
-	testhelper.SiteRefusal(t, unnamed, http.StatusBadRequest)
-	testhelper.SiteRefusal(t, converted, http.StatusBadRequest)
-	assert.Empty(t, stored, "a refused create stores nothing")
-	assert.Equal(t, before.Channel, after.Channel)
-	assert.Equal(t, subject, env.Unscoped.BroadcastVariant.GetX(ctx, fixtures.BroadcastDraftID).Subject)
+	assert.Equal(t, channels.Email, env.Unscoped.Broadcast.GetX(t.Context(), testhelper.Key(created.ID)).Channel)
 }
 
 // A Broadcast sends only through an Integration of its Channel (ADR 0074): one of another Channel
-// is refused on create and on update, and a refused update changes nothing.
-func TestSiteBroadcastRefusesAnIntegrationOfAnotherChannel(t *testing.T) {
+// is refused on create and on update, and nothing is stored.
+func TestSiteBroadcastsCreateRefusesAnIntegrationOfAnotherChannel(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	sms := siteapi.NewOptNilEntityID(idStr(fixtures.IntegrationAcmeSmsID))
-	before := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteEmailBroadcastsCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
+	form := fakeNewBroadcastForm(gofakeit.New(1))
+	form.Name = "Through SMS"
+	form.IntegrationID = siteapi.NewOptNilEntityID(eid(fixtures.IntegrationAcmeSmsID))
 
-	_, created := c.SiteEmailBroadcastsCreate(ctx, &siteapi.SiteCreateEmailBroadcastInput{
-		Name:          "Through SMS",
-		Variants:      testhelper.SiteEmailVariants(siteapi.EmailBroadcastVariantInput{}),
-		IntegrationID: sms,
-		SegmentID:     siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](fixtures.SegmentAllContactsAcmeID)),
-	}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-	_, updated := c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, fixtures.BroadcastDraftID, func(in *siteapi.SiteUpdateEmailBroadcastInput) {
-		in.IntegrationID = siteapi.NewNilEntityID(sms.Value)
-	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), BroadcastID: idStr(fixtures.BroadcastDraftID)})
-	after := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
+	_, err := john.SiteEmailBroadcastsCreate(t.Context(), form, params)
 
-	refusedCreate := testhelper.SiteRefusal(t, created, http.StatusBadRequest)
-	assert.Contains(t, testhelper.SiteMessage(refusedCreate), "another channel")
-	testhelper.SiteRefusal(t, updated, http.StatusBadRequest)
-	assert.Equal(t, before.IntegrationID, after.IntegrationID, "a refused update changes nothing")
+	refusal := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Contains(t, testhelper.SiteMessage(refusal), "another channel")
+	assert.Empty(t, env.Unscoped.Broadcast.Query().Where(broadcast.Name("Through SMS")).IDsX(t.Context()))
 }
 
-// The list filters by Channel: email lists the email Broadcasts, telegram the Telegram one, sms
-// the SMS ones, and together they are all of them.
+func TestSiteBroadcastsUpdateRefusesAnIntegrationOfAnotherChannel(t *testing.T) {
+	env := testhelper.Setup(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceID: eid(fixtures.AcmeID), BroadcastID: eid(fixtures.BroadcastDraftID)}
+	form := fakeBroadcastForm(gofakeit.New(1))
+	form.IntegrationID = siteapi.NewNilEntityID(eid(fixtures.IntegrationAcmeSmsID))
+
+	_, err := john.SiteEmailBroadcastsUpdate(t.Context(), form, params)
+
+	refusal := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Contains(t, testhelper.SiteMessage(refusal), "another channel")
+	stored := env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastDraftID)
+	assert.Equal(t, fixtures.BroadcastDraftName, stored.Name)
+	assert.Empty(t, stored.IntegrationID)
+}
+
+// SqLists holds six Broadcasts: two of email, one of Telegram and three of SMS.
 func TestSiteBroadcastsListFiltersByChannel(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.SqOwnerEmail)
-	ctx := t.Context()
-	list := func(channel ...siteapi.BroadcastChannel) *siteapi.SiteBroadcastsListOK {
-		t.Helper()
-		got, err := c.SiteBroadcastsList(ctx, siteapi.SiteBroadcastsListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.SqListsID), Channel: channel})
-		require.NoError(t, err)
-		page := got
-		return page
-	}
+	owner := env.SiteActor(t, fixtures.SqOwnerEmail)
+	email := []string{fixtures.BroadcastSqListsEmailOneName, fixtures.BroadcastSqListsEmailTwoName}
+	telegram := []string{fixtures.BroadcastSqListsTelegramName}
+	sms := []string{fixtures.BroadcastSqListsSmsOneName, fixtures.BroadcastSqListsSmsTwoName, fixtures.BroadcastSqListsSmsThreeName}
+	for name, tc := range map[string]struct {
+		channels []siteapi.BroadcastChannel
+		want     []string
+	}{
+		"every Channel":  {nil, lo.Flatten([][]string{email, telegram, sms})},
+		"email":          {[]siteapi.BroadcastChannel{siteapi.BroadcastChannelEmail}, email},
+		"Telegram":       {[]siteapi.BroadcastChannel{siteapi.BroadcastChannelTelegram}, telegram},
+		"SMS":            {[]siteapi.BroadcastChannel{siteapi.BroadcastChannelSMS}, sms},
+		"email or SMS":   {[]siteapi.BroadcastChannel{siteapi.BroadcastChannelEmail, siteapi.BroadcastChannelSMS}, lo.Flatten([][]string{email, sms})},
+		"none, WhatsApp": {[]siteapi.BroadcastChannel{siteapi.BroadcastChannelWhatsapp}, []string{}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			params := siteapi.SiteBroadcastsListParams{WorkspaceID: eid(fixtures.SqListsID), Channel: tc.channels}
 
-	everyList := list()
-	emailList := list(siteapi.BroadcastChannelEmail)
-	telegramList := list(siteapi.BroadcastChannelTelegram)
-	smsList := list(siteapi.BroadcastChannelSMS)
-	channels := lo.Uniq(lo.Map(emailList.Items, func(b siteapi.SiteBroadcastSummary, _ int) siteapi.BroadcastChannel { return b.Channel }))
+			list, err := owner.SiteBroadcastsList(t.Context(), params)
 
-	assert.Equal(t, []siteapi.BroadcastChannel{siteapi.BroadcastChannelEmail}, channels)
-	names := func(l *siteapi.SiteBroadcastsListOK) []string {
-		return lo.Map(l.Items, func(b siteapi.SiteBroadcastSummary, _ int) string { return string(b.Name) })
+			require.NoError(t, err)
+			assert.ElementsMatch(t, tc.want, broadcastNames(list.Items))
+		})
 	}
-	assert.ElementsMatch(t, []string{fixtures.BroadcastSqListsEmailOneName, fixtures.BroadcastSqListsEmailTwoName}, names(emailList))
-	assert.Equal(t, []string{fixtures.BroadcastSqListsTelegramName}, names(telegramList))
-	assert.ElementsMatch(t, []string{fixtures.BroadcastSqListsSmsOneName, fixtures.BroadcastSqListsSmsTwoName, fixtures.BroadcastSqListsSmsThreeName}, names(smsList))
-	assert.EqualValues(t, 6, everyList.TotalItems, "together they are all of them")
 }

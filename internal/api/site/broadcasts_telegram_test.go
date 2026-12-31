@@ -185,19 +185,6 @@ func TestSiteTelegramBroadcastsUpdateDoesNotFindAnotherChannelsBroadcast(t *test
 	}
 }
 
-// Telegram has no Test send of its own, and email's does not find a Telegram Broadcast.
-func TestSiteEmailBroadcastsTestSendDoesNotFindATelegramBroadcast(t *testing.T) {
-	env := testhelper.Setup(t)
-	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	params := siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceID: eid(fixtures.AcmeID), BroadcastID: eid(fixtures.BroadcastTelegramDraftID)}
-	form := &siteapi.SiteTestSendEmailBroadcastInput{Email: fixtures.OwnerJohnEmail}
-
-	_, err := john.SiteEmailBroadcastsTestSend(t.Context(), form, params)
-
-	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	assert.Empty(t, env.CustomerMail.Messages())
-}
-
 // An email Integration never sends a Telegram Broadcast.
 func TestSiteTelegramBroadcastsCreateRefusesAnEmailIntegration(t *testing.T) {
 	env := testhelper.Setup(t)

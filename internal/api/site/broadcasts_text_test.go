@@ -14,59 +14,64 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
+// unsendableTexts are drafts of Acme whose text their Channel cannot send, and what the refusal says.
+var unsendableTexts = map[string]struct {
+	id     int64
+	reason string
+}{
+	"a blank SMS text":         {fixtures.BroadcastSmsBlankDraftID, "the text is empty"},
+	"a Telegram text too long": {fixtures.BroadcastTelegramTooLongDraftID, "4097 characters long, Telegram takes 4096"},
+}
+
 // A text its Channel cannot send is refused at variants[0].text (ADR 0203), by the review the Send and
 // Schedule confirmation shows and by Send and Schedule themselves, so the editor places it on the
 // text input. The refusal keeps what it measured.
-func TestSiteBroadcastTextItsChannelCannotSendIsRefusedAtTheText(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	env.AcmeTelegram(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	text := "variants[0].text"
-	revision := func(id siteapi.EntityID) siteapi.Revision {
-		return siteapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(id)))
-	}
-	operations := map[string]func(id siteapi.EntityID) error{
-		"schedule": func(id siteapi.EntityID) error {
-			_, err := c.SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{Revision: revision(id), Schedule: testhelper.SiteMoment(time.Now().Add(time.Hour))},
-				siteapi.SiteBroadcastsScheduleParams{WorkspaceID: acme(), BroadcastID: id})
-			return err
-		},
-		"send": func(id siteapi.EntityID) error {
-			_, err := c.SiteBroadcastsSend(ctx, &siteapi.RevisionInput{Revision: revision(id)}, siteapi.SiteBroadcastsSendParams{WorkspaceID: acme(), BroadcastID: id})
-			return err
-		},
-	}
-	broadcasts := map[string]struct {
-		id     siteapi.EntityID
-		detail string
-	}{
-		"a blank SMS text":         {idStr(fixtures.BroadcastSmsBlankDraftID), "the text is empty"},
-		"a Telegram text too long": {idStr(fixtures.BroadcastTelegramTooLongDraftID), "4097 characters long, Telegram takes 4096"},
-	}
+func TestSiteBroadcastsScheduleRefusesATextItsChannelCannotSend(t *testing.T) {
+	for name, tc := range unsendableTexts {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+			params := siteapi.SiteBroadcastsScheduleParams{WorkspaceID: eid(fixtures.AcmeID), BroadcastID: eid(tc.id)}
+			form := &siteapi.SiteScheduleBroadcastInput{Revision: 1, Schedule: testhelper.SiteMoment(time.Now().Add(time.Hour))}
 
-	for name, op := range operations {
-		for what, b := range broadcasts {
-			t.Run(name+" of "+what, func(t *testing.T) {
-				err := op(b.id)
+			_, err := john.SiteBroadcastsSchedule(t.Context(), form, params)
 
-				refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-				details := map[string]string(refused.Fields)
-				require.Contains(t, details, text, "the refusal is placed on the text")
-				assert.Contains(t, details[text], b.detail)
-			})
-		}
+			refusal := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+			assert.Contains(t, refusal.Fields["variants[0].text"], tc.reason)
+		})
 	}
 }
 
-// The review lists the same refusal beside the others, at the same field, and is answered.
-func TestSiteBroadcastReviewListsTheTextItsChannelCannotSend(t *testing.T) {
+func TestSiteBroadcastsSendRefusesATextItsChannelCannotSend(t *testing.T) {
+	for name, tc := range unsendableTexts {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+			params := siteapi.SiteBroadcastsSendParams{WorkspaceID: eid(fixtures.AcmeID), BroadcastID: eid(tc.id)}
+			form := &siteapi.RevisionInput{Revision: 1}
+
+			_, err := john.SiteBroadcastsSend(t.Context(), form, params)
+
+			refusal := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+			assert.Contains(t, refusal.Fields["variants[0].text"], tc.reason)
+		})
+	}
+}
+
+// The review lists the same refusal, at the same field, and is answered.
+func TestSiteBroadcastsReviewListsATextItsChannelCannotSend(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	for name, tc := range unsendableTexts {
+		t.Run(name, func(t *testing.T) {
+			params := siteapi.SiteBroadcastsReviewParams{WorkspaceID: eid(fixtures.AcmeID), BroadcastID: eid(tc.id)}
 
-	review, err := c.SiteBroadcastsReview(t.Context(), siteapi.SiteBroadcastsReviewParams{WorkspaceID: acme(), BroadcastID: idStr(fixtures.BroadcastSmsBlankDraftID)})
+			review, err := john.SiteBroadcastsReview(t.Context(), params)
 
-	require.NoError(t, err)
-	assert.Equal(t, []string{"variants[0].text"}, lo.Map(review.Refusals, func(r siteapi.SiteReviewRefusal, _ int) string { return r.Field.Value }))
-	assert.Contains(t, review.Refusals[0].Message, "the text is empty")
+			require.NoError(t, err)
+			fields := lo.Map(review.Refusals, func(r siteapi.SiteReviewRefusal, _ int) string { return r.Field.Value })
+			require.Equal(t, []string{"variants[0].text"}, fields)
+			assert.Contains(t, review.Refusals[0].Message, tc.reason)
+		})
+	}
 }

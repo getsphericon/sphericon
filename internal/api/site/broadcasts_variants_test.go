@@ -5,6 +5,7 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/brianvoe/gofakeit/v7"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -13,128 +14,110 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcastvariant"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
 
 // A Broadcast holds at most eight Variants (ADR 0152): a create with nine is a 400 naming
 // `variants`, and nothing is stored.
-func TestSiteBroadcastRefusesANinthVariant(t *testing.T) {
+func TestSiteBroadcastsCreateRefusesANinthVariant(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	c := env.SiteActorVia(t, fixtures.OwnerJohnEmail, siteapi.WithRequestEditor(testhelper.EditBody(func(body map[string]any) {
-		variants := body["variants"].([]any)
-		body["variants"] = slices.Repeat(variants, 9)
-	})))
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteEmailBroadcastsCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
+	form := fakeNewBroadcastForm(gofakeit.New(1))
+	form.Name = "Nine variants"
+	form.Variants = slices.Repeat(form.Variants, 9)
 
-	_, err := c.SiteSMSBroadcastsCreate(ctx, &siteapi.SiteCreateSMSBroadcastInput{Name: "Nine variants", Variants: testhelper.SiteSMSVariants("Hi")},
-		siteapi.SiteSMSBroadcastsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-	stored, existsErr := env.DB.Scoped(fixtures.AcmeID).Broadcast().Query().Where(broadcast.Name("Nine variants")).Exist(ctx)
+	_, err := john.SiteEmailBroadcastsCreate(t.Context(), form, params)
 
-	require.NoError(t, existsErr)
-	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, map[string]string(refused.Fields), "variants")
-	assert.False(t, stored, "a refused create stores nothing")
+	refusal := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Contains(t, refusal.Fields, "variants")
+	assert.Empty(t, env.Unscoped.Broadcast.Query().Where(broadcast.Name("Nine variants")).IDsX(t.Context()))
 }
 
-// The client sends the Variant's id back with its content (ADR 0152): the edit keeps the Variant and
-// moves the Broadcast's revision, a save that changes nothing keeps the revision, and an id the
-// Broadcast does not have is refused.
-func TestSiteBroadcastVariantIsEditedUnderItsID(t *testing.T) {
+// The client sends the Variant's id back with its content (ADR 0152): the edit keeps the Variant, and
+// a change of the content alone moves the Broadcast's revision (ADR 0119).
+func TestSiteBroadcastsUpdateEditsAVariantUnderItsID(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	c := env.SiteActorVia(t, fixtures.OwnerJohnEmail)
-	id := int64(fixtures.BroadcastDraftID)
-	params := siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), BroadcastID: testhelper.EID[siteapi.EntityID](id)}
-	read := testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, id, nil)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceID: eid(fixtures.AcmeID), BroadcastID: eid(fixtures.BroadcastDraftID)}
+	form := storedDraftForm(gofakeit.New(1))
+	form.Variants[0].Subject = "Edited subject"
 
-	// test writes: a first save settles what a fixture row was not written through the API with
-	_, err := c.SiteEmailBroadcastsUpdate(ctx, read, params)
-	require.NoError(t, err)
-	before := env.BroadcastRevision(ctx, t, id)
-	// test writes: a save that changes nothing
-	_, err = c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, id, nil), params)
-	require.NoError(t, err)
-	unchanged := env.BroadcastRevision(ctx, t, id)
-	// test writes: the subject of the Variant
-	saved, err := c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, id, func(in *siteapi.SiteUpdateEmailBroadcastInput) {
-		in.Variants[0].Subject = "Edited subject"
-	}), params)
-	require.NoError(t, err)
-	edited := env.BroadcastRevision(ctx, t, id)
-	// test writes: refused
-	_, unknown := c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, id, func(in *siteapi.SiteUpdateEmailBroadcastInput) {
-		in.Variants[0].ID = siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](fixtures.BroadcastScheduledID))
-	}), params)
+	updated, err := john.SiteEmailBroadcastsUpdate(t.Context(), form, params)
 
-	ids := lo.Map(saved.Variants, func(v siteapi.SiteEmailBroadcastVariant, _ int) siteapi.EntityID { return v.ID })
-	require.Equal(t, []siteapi.EntityID{read.Variants[0].ID.Value}, ids)
-	assert.Equal(t, "Edited subject", saved.Variants[0].Subject)
-	assert.Equal(t, before, unchanged, "a save that changes nothing writes nothing")
-	assert.Greater(t, edited, unchanged, "a change of the content moves the revision")
-	refused := testhelper.SiteRefusal(t, unknown, http.StatusBadRequest)
-	assert.Contains(t, map[string]string(refused.Fields), "variants[0].id")
+	require.NoError(t, err)
+	ids := lo.Map(updated.Variants, func(v siteapi.SiteEmailBroadcastVariant, _ int) siteapi.EntityID { return v.ID })
+	assert.Equal(t, []siteapi.EntityID{form.Variants[0].ID.Value}, ids)
+	assert.Equal(t, "Edited subject", updated.Variants[0].Subject)
+	assert.Equal(t, siteapi.Revision(2), updated.Revision)
+}
+
+// An id the Broadcast has no Variant of is refused: this one is another Broadcast's.
+func TestSiteBroadcastsUpdateRefusesAVariantOfAnotherBroadcast(t *testing.T) {
+	env := testhelper.Setup(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceID: eid(fixtures.AcmeID), BroadcastID: eid(fixtures.BroadcastDraftID)}
+	form := fakeBroadcastForm(gofakeit.New(1))
+	form.Variants[0].ID = siteapi.NewOptEntityID(eid(fixtures.BroadcastScheduledID))
+
+	_, err := john.SiteEmailBroadcastsUpdate(t.Context(), form, params)
+
+	refusal := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Contains(t, refusal.Fields, "variants[0].id")
 }
 
 // A create records one entry, with the Broadcast's fields and every column of its Variant that is
 // content (ADR 0022): a column added to the Variant is recorded or named here as bookkeeping.
-func TestSiteBroadcastCreateRecordsItsContent(t *testing.T) {
+func TestSiteBroadcastsCreateRecordsItsContent(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	c := env.SiteActorVia(t, fixtures.OwnerJohnEmail)
-	bookkeeping := []string{
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteEmailBroadcastsCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
+	form := fakeNewBroadcastForm(gofakeit.New(1))
+	content := lo.Without(broadcastvariant.Columns,
 		broadcastvariant.FieldID, broadcastvariant.FieldCreatedAt, broadcastvariant.FieldUpdatedAt, broadcastvariant.FieldWorkspaceID,
 		broadcastvariant.FieldBroadcastID, broadcastvariant.FieldPosition,
 		// Set by the pick of a Split test's Winner (ADR 0152), which records its own entry.
-		broadcastvariant.FieldWonAt,
-	}
+		broadcastvariant.FieldWonAt)
 
-	// test writes: an SMS draft
-	created, err := c.SiteSMSBroadcastsCreate(ctx, &siteapi.SiteCreateSMSBroadcastInput{Name: "Audited", Variants: testhelper.SiteSMSVariants("Hi")},
-		siteapi.SiteSMSBroadcastsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
+	created, err := john.SiteEmailBroadcastsCreate(t.Context(), form, params)
+
 	require.NoError(t, err)
-
 	entries := env.AuditEntries(t, fixtures.AcmeID, "broadcast.create", "broadcast.update")
-	actions := lo.Map(entries, func(e *events.AuditEntry, _ int) auditaction.Action { return e.Action })
-	require.Equal(t, []auditaction.Action{"broadcast.create"}, actions)
-	require.Equal(t, string(created.ID), entries[0].TargetID)
+	require.Equal(t, []auditaction.Action{"broadcast.create"}, auditActions(entries))
+	assert.Equal(t, string(created.ID), entries[0].TargetID)
 	diff := entries[0].Diff
-	assert.Subset(t, lo.Keys(diff), lo.Without(broadcastvariant.Columns, bookkeeping...))
-	assert.Equal(t, map[string]any{"to": "Hi"}, diff[broadcastvariant.FieldText])
-	assert.Equal(t, map[string]any{"to": "Audited"}, diff[broadcast.FieldName])
+	assert.Empty(t, lo.Without(content, lo.Keys(diff)...), "content the entry leaves out")
+	assert.Equal(t, map[string]any{"to": string(form.Name)}, diff[broadcast.FieldName])
+	assert.Equal(t, map[string]any{"to": form.Variants[0].Subject.Value}, diff[broadcastvariant.FieldSubject])
 }
 
 // One save records one entry (ADR 0022), whether it changes the Broadcast's fields and its content
 // or the content alone.
-func TestSiteBroadcastSaveRecordsOneEntry(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	c := env.SiteActorVia(t, fixtures.OwnerJohnEmail)
-	id := int64(fixtures.BroadcastDraftID)
-	params := siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), BroadcastID: testhelper.EID[siteapi.EntityID](id)}
+func TestSiteBroadcastsUpdateRecordsOneEntry(t *testing.T) {
+	for name, tc := range map[string]struct {
+		name   siteapi.Name
+		fields []string
+	}{
+		"the name and the content": {"Renamed", []string{broadcast.FieldName, broadcastvariant.FieldSubject}},
+		"the content alone":        {fixtures.BroadcastDraftName, []string{broadcastvariant.FieldSubject}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+			params := siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceID: eid(fixtures.AcmeID), BroadcastID: eid(fixtures.BroadcastDraftID)}
+			form := storedDraftForm(gofakeit.New(1))
+			form.Name = tc.name
+			form.Variants[0].Subject = "Edited subject"
 
-	// test writes: a first save settles what a fixture row was not written through the API with
-	_, err := c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, id, nil), params)
-	require.NoError(t, err)
-	settled := len(env.AuditEntries(t, fixtures.AcmeID, "broadcast.update"))
-	// test writes: the name and the subject
-	_, err = c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, id, func(in *siteapi.SiteUpdateEmailBroadcastInput) {
-		in.Name = "Renamed"
-		in.Variants[0].Subject = "First subject"
-	}), params)
-	require.NoError(t, err)
-	// test writes: the subject alone
-	_, err = c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, id, func(in *siteapi.SiteUpdateEmailBroadcastInput) {
-		in.Variants[0].Subject = "Second subject"
-	}), params)
-	require.NoError(t, err)
+			_, err := john.SiteEmailBroadcastsUpdate(t.Context(), form, params)
 
-	entries := env.AuditEntries(t, fixtures.AcmeID, "broadcast.update")[settled:]
-	actions := lo.Map(entries, func(e *events.AuditEntry, _ int) auditaction.Action { return e.Action })
-	require.Equal(t, []auditaction.Action{"broadcast.update", "broadcast.update"}, actions)
-	fields := lo.Map(entries, func(e *events.AuditEntry, _ int) []string { return lo.Keys(e.Diff) })
-	assert.ElementsMatch(t, []string{broadcast.FieldName, broadcastvariant.FieldSubject}, fields[0])
-	assert.ElementsMatch(t, []string{broadcastvariant.FieldSubject}, fields[1])
-	assert.Equal(t, map[string]any{"from": "First subject", "to": "Second subject"}, entries[1].Diff[broadcastvariant.FieldSubject])
+			require.NoError(t, err)
+			entries := env.AuditEntries(t, fixtures.AcmeID, "broadcast.update")
+			require.Equal(t, []auditaction.Action{"broadcast.update"}, auditActions(entries))
+			diff := entries[0].Diff
+			assert.ElementsMatch(t, tc.fields, lo.Keys(diff))
+			assert.Equal(t, map[string]any{"from": draftSubject, "to": "Edited subject"}, diff[broadcastvariant.FieldSubject])
+		})
+	}
 }

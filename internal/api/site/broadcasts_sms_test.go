@@ -416,26 +416,3 @@ func TestSiteBroadcastsScheduleAnSMSBroadcast(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.BroadcastSendStateScheduled, scheduled.SendState)
 }
-
-func TestSiteBroadcastsScheduleRefusesABlankSMSText(t *testing.T) {
-	env := testhelper.Setup(t)
-	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	params := siteapi.SiteBroadcastsScheduleParams{WorkspaceID: eid(fixtures.AcmeID), BroadcastID: eid(fixtures.BroadcastSmsBlankDraftID)}
-	form := &siteapi.SiteScheduleBroadcastInput{Revision: 1, Schedule: testhelper.SiteMoment(time.Now().Add(time.Hour))}
-
-	_, err := john.SiteBroadcastsSchedule(t.Context(), form, params)
-
-	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, testhelper.SiteMessage(refused), "the text is empty")
-}
-
-func TestSiteBroadcastsListFiltersSMSBroadcasts(t *testing.T) {
-	env := testhelper.Setup(t)
-	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	params := siteapi.SiteBroadcastsListParams{WorkspaceID: eid(fixtures.AcmeID), Channel: []siteapi.BroadcastChannel{siteapi.BroadcastChannelSMS}}
-
-	list, err := john.SiteBroadcastsList(t.Context(), params)
-
-	require.NoError(t, err)
-	assert.ElementsMatch(t, []int64{fixtures.BroadcastSmsDraftID, fixtures.BroadcastSmsBlankDraftID, fixtures.BroadcastSmsSentID}, broadcastIDs(list.Items))
-}
