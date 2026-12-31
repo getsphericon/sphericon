@@ -45,7 +45,7 @@ func (v *Verifier) Verify(ctx context.Context, req *v1.VerifyCallbackRequest) (*
 		return out, nil
 	case v1.CallbackOutcome_CALLBACK_OUTCOME_UNSUPPORTED:
 		// The Provider does not send it again, and it can be our own setup that the adapter does not know.
-		slog.WarnContext(ctx, "inbound: the adapter does not support a callback", "provider_id", req.GetProviderId())
+		slog.WarnContext(ctx, "inbound: the adapter does not support a callback", "provider_id", req.GetAccount().GetProviderId())
 		return &v1.VerifyCallbackResponse{Outcome: out.GetOutcome()}, nil
 	default:
 		return nil, inboundfacts.ErrUnavailable

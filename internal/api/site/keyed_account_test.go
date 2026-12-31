@@ -30,7 +30,7 @@ func (f keyedFeed) Provider() integrations.Provider {
 }
 
 func (f keyedFeed) CheckConnection(ctx context.Context, req *v1.CheckConnectionRequest) (*v1.CheckConnectionResponse, error) {
-	if len(req.GetCredentials()) != 0 || req.GetOauth().GetSettings()["clientSecret"] != "" {
+	if len(req.GetAccount().GetCredentials().GetValues()) != 0 || req.GetAccount().GetOauth().GetSettings()["clientSecret"] != "" {
 		return &v1.CheckConnectionResponse{Issue: &v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_UNSUPPORTED}}, nil
 	}
 	return f.KeyedFeed.CheckConnection(ctx, req)
@@ -57,7 +57,7 @@ func (f refusingFeed) OAuth(ctx context.Context, req *v1.OAuthRequest) (*v1.OAut
 }
 
 func (f keyedFeed) ReadImportPage(ctx context.Context, req *v1.ReadImportPageRequest) (*v1.ReadImportPageResponse, error) {
-	if len(req.GetCredentials()) != 0 || req.GetOauth().GetSettings()["clientSecret"] != "" {
+	if len(req.GetAccount().GetCredentials().GetValues()) != 0 || req.GetAccount().GetOauth().GetSettings()["clientSecret"] != "" {
 		return &v1.ReadImportPageResponse{Issue: &v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_UNSUPPORTED}}, nil
 	}
 	return f.KeyedFeed.ReadImportPage(ctx, req)
@@ -229,6 +229,62 @@ func TestWrongKeysConnectNothingAndReplaceNothing(t *testing.T) {
 	assert.Equal(t, issued+1, f.keyed.Issued(), "the token the edit was checked with is kept")
 }
 
+// twoKeyedAccounts is keyedFeed with a second account at the Provider, under otherClientID. Its check names the
+// account it was asked about.
+type twoKeyedAccounts struct{ keyedFeed }
+
+const otherClientID = "other-client"
+
+func (f twoKeyedAccounts) Provider() integrations.Provider {
+	provider := f.keyedFeed.Provider()
+	provider.OAuth, provider.Connection = f, f
+	return provider
+}
+
+func (f twoKeyedAccounts) OAuth(ctx context.Context, req *v1.OAuthRequest) (*v1.OAuthResponse, error) {
+	if req.GetAccount().GetOauthClient().GetClientId() == otherClientID {
+		req = proto.CloneOf(req)
+		req.Account.Id, req.Account.GetOauthClient().ClientId = integrationstest.KeyedFeedClientID, integrationstest.KeyedFeedClientID
+	}
+	return f.keyedFeed.OAuth(ctx, req)
+}
+
+func (f twoKeyedAccounts) CheckConnection(ctx context.Context, req *v1.CheckConnectionRequest) (*v1.CheckConnectionResponse, error) {
+	known := proto.CloneOf(req)
+	known.Account.Id = integrationstest.KeyedFeedClientID
+	response, err := f.keyedFeed.CheckConnection(ctx, known)
+	response.AccountId = req.GetAccount().GetId()
+	return response, err
+}
+
+// Settings the app cannot use are replaced without a look at whose they were, so the check of the new keys alone
+// tells their account: it is asked about the account of those keys, not about the saved one.
+func TestNewKeysOfAnotherAccountAreRefused(t *testing.T) {
+	keyed := &integrationstest.KeyedFeed{Interval: time.Hour}
+	clock := testhelper.NewClock(time.Now())
+	env := testhelper.Setup(t, testhelper.WithEmbeddedProvider(twoKeyedAccounts{keyedFeed{keyed}}.Provider()), testhelper.WithClock(clock.Now))
+	owner := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
+	account := siteapi.SiteConnectionsUpdateParams{
+		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.InitechID), ConnectionID: testhelper.EID[siteapi.EntityID](fixtures.ConnectionInitechUnreadableKeysID),
+	}
+	enter := func(clientID string) error {
+		// test writes: the new keys are the operation under test.
+		_, err := owner.SiteConnectionsUpdate(t.Context(), &siteapi.SiteUpdateConnectionInput{
+			Name: "Ads", Authorization: siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{
+				"clientId": clientID, "clientSecret": integrationstest.KeyedFeedClientSecret,
+			}),
+		}, account)
+		return err
+	}
+
+	err := enter(otherClientID)
+	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
+	assert.Contains(t, testhelper.SiteMessage(refused), "different account")
+
+	err = enter(integrationstest.KeyedFeedClientID)
+	require.NoError(t, err, "the keys of the same account are taken")
+}
+
 func TestAnAccountWhoseEveryTokenIsRefusedDoesNotUseThemUp(t *testing.T) {
 	f := setupKeyed(t, "embedded", &integrationstest.KeyedFeed{NoRefresh: true})
 	err := f.connect(t, integrationstest.KeyedFeedClientSecret)
@@ -268,9 +324,9 @@ func (p keyedAds) Manifest() *v1.ProviderManifest {
 	return manifest
 }
 
-// admitted is oauth as the platform knows it, or why an operation is refused.
-func (p keyedAds) admitted(ctx context.Context, oauth *v1.OAuthConnection) (*v1.OAuthConnection, *v1.Issue) {
-	report, err := p.CheckConnection(ctx, &v1.CheckConnectionRequest{Oauth: oauth})
+// admitted is account as the platform knows it, or why an operation is refused.
+func (p keyedAds) admitted(ctx context.Context, account *v1.Account) (*v1.Account, *v1.Issue) {
+	report, err := p.CheckConnection(ctx, &v1.CheckConnectionRequest{Account: account})
 	if err != nil || report.GetIssue().GetKind() != v1.IssueKind_ISSUE_KIND_UNSPECIFIED {
 		return nil, report.GetIssue()
 	}
@@ -278,33 +334,33 @@ func (p keyedAds) admitted(ctx context.Context, oauth *v1.OAuthConnection) (*v1.
 	if err != nil {
 		return nil, &v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_TEMPORARILY_UNAVAILABLE}
 	}
-	return &v1.OAuthConnection{AccessToken: known.GetTokens().GetAccessToken()}, nil
+	return &v1.Account{Id: account.GetId(), Access: &v1.Account_Oauth{Oauth: &v1.OAuthAccess{AccessToken: known.GetTokens().GetAccessToken()}}}, nil
 }
 
 func (p keyedAds) ReplaceAdAudience(ctx context.Context, target *v1.AdAudienceTarget, members integrations.AdAudienceList) (*v1.ReplaceAdAudienceResponse, error) {
-	oauth, issue := p.admitted(ctx, target.GetOauth())
-	if oauth == nil {
+	account, issue := p.admitted(ctx, target.GetAccount())
+	if account == nil {
 		return &v1.ReplaceAdAudienceResponse{ExternalId: target.GetExternalId(), Issue: issue}, nil
 	}
 	known := proto.CloneOf(target)
-	known.Oauth = oauth
+	known.Account = account
 	return p.ads.ReplaceAdAudience(ctx, known, members)
 }
 
 func (p keyedAds) ReadAdAudience(ctx context.Context, req *v1.ReadAdAudienceRequest) (*v1.ReadAdAudienceResponse, error) {
-	oauth, issue := p.admitted(ctx, req.GetOauth())
-	if oauth == nil {
+	account, issue := p.admitted(ctx, req.GetAccount())
+	if account == nil {
 		return &v1.ReadAdAudienceResponse{Issue: issue}, nil
 	}
-	return p.ads.ReadAdAudience(ctx, &v1.ReadAdAudienceRequest{Oauth: oauth, ExternalId: req.GetExternalId()})
+	return p.ads.ReadAdAudience(ctx, &v1.ReadAdAudienceRequest{Account: account, ExternalId: req.GetExternalId()})
 }
 
 func (p keyedAds) DeleteAdAudience(ctx context.Context, req *v1.DeleteAdAudienceRequest) (*v1.DeleteAdAudienceResponse, error) {
-	oauth, issue := p.admitted(ctx, req.GetOauth())
-	if oauth == nil {
+	account, issue := p.admitted(ctx, req.GetAccount())
+	if account == nil {
 		return &v1.DeleteAdAudienceResponse{Issue: issue}, nil
 	}
-	return p.ads.DeleteAdAudience(ctx, &v1.DeleteAdAudienceRequest{Oauth: oauth, ExternalId: req.GetExternalId()})
+	return p.ads.DeleteAdAudience(ctx, &v1.DeleteAdAudienceRequest{Account: account, ExternalId: req.GetExternalId()})
 }
 
 func TestAnAccountWithKeysKeepsAnAdAudience(t *testing.T) {

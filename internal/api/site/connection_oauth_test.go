@@ -49,14 +49,14 @@ func (store settingsStore) Manifest() *v1.ProviderManifest {
 }
 
 func (store settingsStore) OAuth(ctx context.Context, req *v1.OAuthRequest) (*v1.OAuthResponse, error) {
-	if !hasOAuthFixtureSettings(req.GetSettings()) {
+	if !hasOAuthFixtureSettings(req.GetAccount().GetOauthClient().GetSettings()) {
 		return &v1.OAuthResponse{Issue: &v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_INVALID_CREDENTIALS}}, nil
 	}
 	return store.shopify.OAuth.OAuth(ctx, req)
 }
 
 func (store settingsStore) CheckConnection(ctx context.Context, req *v1.CheckConnectionRequest) (*v1.CheckConnectionResponse, error) {
-	if !hasOAuthFixtureSettings(req.GetOauth().GetSettings()) {
+	if !hasOAuthFixtureSettings(req.GetAccount().GetOauth().GetSettings()) {
 		return &v1.CheckConnectionResponse{Access: v1.CheckState_CHECK_STATE_UNAVAILABLE, Issue: &v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_INVALID_CREDENTIALS}}, nil
 	}
 	return store.shopify.Connection.CheckConnection(ctx, req)

@@ -32,7 +32,7 @@ func customerSelection(binding AccountBinding, stream *v1.ImportStream, settings
 	if err := providercatalog.ValidateImportStream(stream, v1.ImportReader_IMPORT_READER_CUSTOMERS, settings.SyncMode, settings.Parameters); err != nil {
 		return importstream.Settings{}, err
 	}
-	return syncedrecords.SelectFields(binding.ProviderID, settings)
+	return syncedrecords.SelectFields(binding.ProviderID(), settings)
 }
 
 func (m *Module) saveImportSettings(ctx context.Context, s *ent.Scoped, id int64, binding AccountBinding, streamID string, nextSettings importstream.Settings) error {
@@ -136,8 +136,7 @@ type ImportOptions struct {
 
 func (m *Module) readImportPage(ctx context.Context, binding AccountBinding, id string, options ImportOptions, checkpoint []byte, window *v1.ImportReadWindow) (*v1.ReadImportPageResponse, error) {
 	page, err := m.executor.ReadImportPage(ctx, &v1.ReadImportPageRequest{
-		ProviderId: string(binding.ProviderID), SettingsVersion: binding.Version, AccountId: binding.AccountID,
-		Credentials: binding.Credentials, Oauth: binding.OAuth, StreamId: id, SyncMode: options.SyncMode, Parameters: options.Parameters, Checkpoint: checkpoint, Window: window,
+		Account: binding.Account, StreamId: id, SyncMode: options.SyncMode, Parameters: options.Parameters, Checkpoint: checkpoint, Window: window,
 	})
 	if err != nil || page == nil {
 		return nil, errors.Join(errImportUnavailable, err)
@@ -182,7 +181,7 @@ func (m *Module) readStep(ctx context.Context, s *ent.Scoped, row *ent.Connectio
 		ImportOptions{SyncMode: settings.SyncMode, Parameters: settings.Parameters}, step.next.Checkpoint, window)
 	if step.err == nil {
 		step.apply, step.err = m.records.Prepare(ctx, syncedrecords.Source{
-			Provider: step.access.account.ProviderID, Account: step.access.account.AccountID, StreamID: step.target.StreamID,
+			Provider: step.access.account.ProviderID(), Account: step.access.account.AccountID, StreamID: step.target.StreamID,
 			Reader: step.access.stream.GetReader(), Settings: settings, LiveSince: liveSince,
 		}, step.page)
 	}
@@ -277,8 +276,8 @@ func (m *Module) saveStreamIn(ctx context.Context, lock *ent.WorkspaceLocked, co
 	s := lock.Scope()
 	// The lock an update of the row takes, so no change of the account passes under the write.
 	_, err := s.Connection().Query().Where(
-		connection.ID(connectionID), connection.Paused(false), connection.ProviderID(binding.ProviderID),
-		connection.SettingsVersionEQ(narrow.Int32(int64(binding.Version))), connection.AuthorizationEncrypted(binding.sealed),
+		connection.ID(connectionID), connection.Paused(false), connection.ProviderID(binding.ProviderID()),
+		connection.SettingsVersionEQ(narrow.Int32(int64(binding.Account.GetSettingsVersion()))), connection.AuthorizationEncrypted(binding.sealed),
 	).ForUpdate(func(o *sql.LockOptions) { o.Strength = sql.LockNoKeyUpdate }).OnlyID(ctx)
 	if ent.IsNotFound(err) {
 		return errImportUnavailable

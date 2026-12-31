@@ -16,14 +16,12 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/inboundfacts"
 )
 
-// Provider is what the executor verifies a callback with: the provider, its account's credentials and
-// settings, and the names of the headers that carry its signature.
+// Provider is what the executor verifies a callback with: the account, with the credentials only a callback needs,
+// the settings of the sender and the names of the headers that carry the signature.
 type Provider struct {
-	ID string
-	// Version is the settings version of Credentials.
-	Version               uint32
-	Credentials, Settings map[string]string
-	Headers               []string
+	Account  *v1.Account
+	Settings map[string]string
+	Headers  []string
 	// Address is the sender's identity at the Provider, which a callback about several senders
 	// names each item with; empty where the callback never names one.
 	Address string
@@ -40,7 +38,7 @@ func New(executor providerexec.CallbackExecutor) *Handler { return &Handler{exec
 // Handle has the executor verify the request and reads its reply.
 func (h *Handler) Handle(ctx context.Context, p Provider, in inbound.Request) (inboundfacts.Result, error) {
 	req := &v1.VerifyCallbackRequest{
-		ProviderId: p.ID, SettingsVersion: p.Version, Credentials: p.Credentials, Settings: p.Settings, Method: in.Method, Url: in.URL, Body: in.Body,
+		Account: p.Account, Settings: p.Settings, Method: in.Method, Url: in.URL, Body: in.Body,
 	}
 	req.Headers = inbound.Headers(in.Header, p.Headers)
 	reply, err := inbound.NewVerifier(h.executor).Verify(ctx, req)

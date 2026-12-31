@@ -5,8 +5,7 @@ build: [3577, 3578, 3579, 3580, 3581]
 # An adapter reads older settings, and a fault stops one Connection
 
 Builds on [[0293-one-provider-implementation-runs-embedded-or-over-grpc]] (the check of every affected version
-before a switch) and [[0335-one-catalog-for-all-external-providers]] (the app and the executors deployed
-together, from 1.0). Applies [[0033-upgrades-add-within-a-major-and-never-stop-a-running-instance]] to a
+before a switch). Applies [[0033-upgrades-add-within-a-major-and-never-stop-a-running-instance]] to a
 Provider's settings.
 
 ## Context
@@ -14,13 +13,12 @@ Provider's settings.
 The app stores the settings of every Connection and its senders with the settings version they were
 written in. An adapter accepts one version only, the manifest's. When a manifest changes, and at every
 start, the app checks and translates all Connections of the Provider in one transaction of at most 30
-seconds. This has three faults:
+seconds. This has two faults:
 
 - One Connection whose settings do not open, or that the new manifest refuses, makes the Provider
   unavailable to every Workspace.
 - A replica on the new release writes the new version at once. A replica still on the old release then
   treats the account as missing, and holds its sends until it is replaced.
-- The app and a remote executor accept only the same protocol version, so they are upgraded together.
 
 ## Decisions
 
@@ -45,9 +43,8 @@ seconds. This has three faults:
 - **An adapter reads the versions of its current and previous Major.** An older account is asked to
   authorize again. The contract tests keep an example of each supported version, and read it embedded
   and over gRPC.
-- **From 1.0 the app speaks the current and the previous protocol version.** The operator upgrades the
-  app first and the executors after it. A new optional field raises no protocol version. Until 1.0 the
-  two are still upgraded together (ADR 0335).
+- **Only settings are read in older versions.** The wire contract between the app and an executor keeps no
+  compatibility, and the two are upgraded together (ADR 0293).
 
 These hold the same for an embedded and a remote adapter. The duty to read older settings starts at
 1.0: until then a change of settings may ask for a new authorization

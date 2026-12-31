@@ -180,10 +180,7 @@ func (m *Module) ConsentForms(ctx context.Context, s *ent.Scoped, id int64) (pro
 	if err := providercatalog.RequireAccountConsentForms(binding.definition, binding.accountFree); err != nil {
 		return providercatalog.ConsentFormList{}, err
 	}
-	return m.catalog.ConsentForms(ctx, &v1.ListConsentFormsRequest{
-		ProviderId: string(binding.ProviderID), SettingsVersion: binding.Version, AccountId: binding.AccountID,
-		Credentials: binding.Credentials, Oauth: binding.OAuth,
-	})
+	return m.catalog.ConsentForms(ctx, &v1.ListConsentFormsRequest{Account: binding.Account})
 }
 
 // ErrReceptionNotSaved refuses a callback that nothing can verify yet: the Provider's reception requires

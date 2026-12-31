@@ -102,14 +102,14 @@ func TestAnOlderReleaseKeepsAFieldItDoesNotKnow(t *testing.T) {
 
 			apps.sentKey = "first-key"
 			sent := apps.send(older)
-			assert.Equal(t, "north", sent.GetCredentials()["region"], "stored settings pass through as they are")
+			assert.Equal(t, "north", sent.GetAccount().GetCredentials().GetValues()["region"], "stored settings pass through as they are")
 			assert.Equal(t, "Acme Inc", sent.GetSettings()["footer"])
 
 			report, err := apps.owner.SiteConnectionsCheck(ctx, siteapi.SiteConnectionsCheckParams{WorkspaceID: acme(), ConnectionID: account.ID})
 			require.NoError(t, err)
 			assert.Equal(t, siteapi.ConnectionCheckStateAvailable, report.Access)
 			checked := older.checks[len(older.checks)-1]
-			assert.Equal(t, "north", checked.GetCredentials()["region"])
+			assert.Equal(t, "north", checked.GetAccount().GetCredentials().GetValues()["region"])
 
 			_, config := apps.sender(account.ID)
 			assert.Equal(t, siteapi.SiteSenderValues{"from": versionedSenderAddress, "byline": "Acme Gazette", "pool": "shared"},
@@ -142,7 +142,7 @@ func TestAnOlderReleaseKeepsAFieldItDoesNotKnow(t *testing.T) {
 			apps.assertStored(account.ID, 1, "")
 			apps.sentKey = "second-key"
 			sent = apps.send(newer)
-			assert.Equal(t, "north", sent.GetCredentials()["region"])
+			assert.Equal(t, "north", sent.GetAccount().GetCredentials().GetValues()["region"])
 			assert.Equal(t, "Acme Inc", sent.GetSettings()["footer"])
 			_, config = apps.sender(account.ID)
 			assert.Equal(t, "Acme Inc", config.Values["footer"])

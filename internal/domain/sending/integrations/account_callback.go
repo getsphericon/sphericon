@@ -10,9 +10,11 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
+	"github.com/getsphericon/sphericon/internal/domain/sending/inbound/smscallback"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerhook"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/hookownership"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/inboundfacts"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
@@ -79,7 +81,7 @@ func (m *Module) setAccountCallback(ctx context.Context, s *ent.Scoped, connecti
 // accountHook is the address of the whole account at url: a hook with no sender's values.
 func accountHook(account connections.OpenedAccount, url string) providerhook.Hook {
 	return providerhook.Hook{
-		Provider: account.Provider, Version: account.Version, Credentials: account.SendCredentials(),
+		Account:    account.ForExecutor(),
 		Capability: providercatalog.ContractSenderCapability(channels.WhatsApp), URL: url,
 	}
 }
@@ -113,7 +115,7 @@ func (m *Module) accountCallbackOf(ctx context.Context, s *ent.Scoped, row *ent.
 	if err == nil {
 		var opened connections.OpenedAccount
 		opened, err = m.connections.Authorize(ctx, s, account.ID)
-		out.URL, out.VerifyToken = address, opened.SendCredentials()[verifyTokenSetting]
+		out.URL, out.VerifyToken = address, opened.ForExecutor().GetCredentials().GetValues()[verifyTokenSetting]
 	}
 	// A deleted Connection has no address to paste.
 	if err != nil && !errors.Is(err, connections.ErrNotFound) {
@@ -123,16 +125,18 @@ func (m *Module) accountCallbackOf(ctx context.Context, s *ent.Scoped, row *ent.
 }
 
 // AccountCallbackVerification is what the adapter needs to verify a callback at the address of the
-// Connection row, zero for a Provider whose senders get none there.
-func (m *Ingest) AccountCallbackVerification(ctx context.Context, s *ent.Scoped, row *ent.Connection) (CallbackVerification, error) {
+// Connection row, zero for a Provider whose senders get none there. An account that nothing verifies a callback
+// for is inboundfacts.ErrUnauthentic.
+func (m *Ingest) AccountCallbackVerification(ctx context.Context, s *ent.Scoped, row *ent.Connection) (smscallback.Provider, error) {
 	account, err := m.connections.SenderCallbacksAccount(ctx, s, row.ID, row.ProviderID)
 	if err != nil || account.Provider == "" {
-		return CallbackVerification{}, err
+		return smscallback.Provider{}, err
 	}
-	return CallbackVerification{
-		Provider: account.Provider, Version: account.Version,
-		Credentials: account.CallbackCredentials(), Headers: account.Setup.RequestHeaders,
-	}, nil
+	verifying := account.ForCallbacks()
+	if verifying == nil {
+		return smscallback.Provider{}, inboundfacts.ErrUnauthentic
+	}
+	return smscallback.Provider{Account: verifying, Headers: account.Setup.RequestHeaders}, nil
 }
 
 // ByNumber is the Integration of the Connection on the business phone number, among the live ones

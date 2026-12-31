@@ -51,7 +51,6 @@ func SendAuthorization(
 // credentials and whether the account's Provider reports deliveries back.
 func AuthorizationOf(account connections.OpenedAccount) messaging.AccountAuthorization {
 	return messaging.AccountAuthorization{
-		Provider: account.Provider, SettingsVersion: account.Version, Credentials: account.SendCredentials(), AccountID: account.AccountID,
-		DeliveryReports: len(account.CallbackCredentials()) != 0,
+		Account: account.ForExecutor(), DeliveryReports: account.ForCallbacks() != nil,
 	}
 }

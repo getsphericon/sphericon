@@ -10,6 +10,7 @@ import (
 
 	providerexec "github.com/getsphericon/integrations"
 	integrationexecutor "github.com/getsphericon/integrations/executor"
+	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	sharedsmtp "github.com/getsphericon/integrations/providers/smtp"
 	"github.com/samber/do/v2"
 	"github.com/samber/lo"
@@ -104,10 +105,7 @@ func TestSystemSMTPAndTestInboxWorkDuringAWorkspaceExecutorOutage(t *testing.T) 
 
 	workspace := messaging.ExecutorEmailSender{
 		Address: "workspace@example.com", Executor: do.MustInvoke[providerexecutor.Providers](injector),
-		Authorization: messaging.AccountAuthorization{
-			Provider: sharedsmtp.ID, SettingsVersion: 1,
-			Credentials: map[string]string{"host": relay.Host, "port": strconv.Itoa(relay.Port)},
-		},
+		Authorization: messaging.AccountAuthorization{Account: &v1.Account{ProviderId: sharedsmtp.ID, SettingsVersion: 1, Access: providerexec.ByCredentials(map[string]string{"host": relay.Host, "port": strconv.Itoa(relay.Port)})}},
 	}
 	msg := messaging.EmailMessage{To: "owner@example.com", Subject: "SMTP test", Text: "Hello", Unsigned: true}
 	_, err = workspace.Send(t.Context(), msg)

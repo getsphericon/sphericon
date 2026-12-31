@@ -148,7 +148,9 @@ func buildSystemSender(ctx context.Context, cfg *config.Config, executor provide
 	return systemEmailSender{
 		Address: from, Name: name, Settings: settings, Executor: providerexecutor.NewOperatorAccount(executor, now),
 		Authorization: messaging.AccountAuthorization{
-			Provider: cfg.SystemEmailProvider, SettingsVersion: manifest.GetSettingsVersion(), Credentials: accountValues,
+			Account: &integrationv1.Account{
+				ProviderId: id, SettingsVersion: manifest.GetSettingsVersion(), Access: providerexec.ByCredentials(accountValues),
+			},
 		},
 		replyTo: replyTo,
 	}, nil

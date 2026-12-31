@@ -72,8 +72,7 @@ func (m *Module) SenderOptions(ctx context.Context, scope *ent.Scoped, id int64,
 
 func (m *Module) senderOptions(ctx context.Context, account OpenedAccount, source string, in SenderOptionsInput, selected string) (providercatalog.OptionsPage, error) {
 	return m.catalog.SenderOptions(ctx, &integrationv1.ListOptionsRequest{
-		ProviderId: string(account.Provider), SettingsVersion: account.Version, Source: source,
-		Credentials: account.SendCredentials(), Dependencies: in.Dependencies,
+		Account: account.ForExecutor(), Source: source, Dependencies: in.Dependencies,
 		Search: in.Search, PageToken: in.PageToken, SelectedValue: selected,
 	})
 }

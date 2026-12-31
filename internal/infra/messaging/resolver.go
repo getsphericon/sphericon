@@ -95,9 +95,9 @@ func (r *Resolver) EmailSender(ctx context.Context, s *ent.Scoped, row *ent.Inte
 	if err := address.UnmarshalText([]byte(config.Address)); err != nil {
 		return nil, fmt.Errorf("%w: address of integration %d: %w", ErrUnusableConfig, row.ID, err)
 	}
-	return instrumentedSender{provider: account.Provider, EmailSender: ExecutorEmailSender{
+	return instrumentedSender{provider: account.provider(), EmailSender: ExecutorEmailSender{
 		Address: address, Name: config.FromName, Settings: config.Values,
-		Authorization: account, Executor: r.executor, Echo: r.echoOf(ctx, account.Provider, row.InboundAdapter),
+		Authorization: account, Executor: r.executor, Echo: r.echoOf(ctx, account.provider(), row.InboundAdapter),
 	}}, nil
 }
 
@@ -173,10 +173,10 @@ func (r *Resolver) open(ctx context.Context, s *ent.Scoped, row *ent.Integration
 	if account, err = r.authorize(ctx, s, *row.ConnectionID); err != nil {
 		return config, account, err
 	}
-	if account.Provider == "" {
+	if account.provider() == "" {
 		return config, account, fmt.Errorf("%w: the account of integration %d names no provider", ErrUnusableConfig, row.ID)
 	}
-	config, err = r.inVersion(ctx, s, row.ID, config, account.SettingsVersion)
+	config, err = r.inVersion(ctx, s, row.ID, config, account.Account.GetSettingsVersion())
 	return config, account, err
 }
 

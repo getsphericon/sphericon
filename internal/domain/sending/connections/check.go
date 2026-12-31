@@ -13,7 +13,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/accountcheck"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
-	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
@@ -146,8 +145,7 @@ func (m *Module) checkProvider(ctx context.Context, s *ent.Scoped, row *ent.Conn
 			return m.checkKeyed(ctx, s, auth, feed)
 		}
 		report := m.checkBinding(ctx, AccountBinding{
-			ProviderID: auth.Provider, Version: auth.Version, AccountID: row.ProviderAccountID,
-			Credentials: auth.SendCredentials(), warehouseFeed: feed,
+			Account: auth.ForExecutor(), AccountID: row.ProviderAccountID, warehouseFeed: feed,
 		})
 		result := checkReport(report, auth.Setup.Account, reportedCapabilities(auth.Setup.AccountCapabilities, feed), false)
 		markBlank(result.Features, auth.Authorization)
@@ -165,20 +163,16 @@ func (m *Module) checkProvider(ctx context.Context, s *ent.Scoped, row *ent.Conn
 // checkAccount asks the Provider about the account, whose callbacks should reach hook (blank for no
 // one URL): its answer and the report of it.
 func (m *Module) checkAccount(ctx context.Context, account OpenedAccount, hook string) (*integrationv1.CheckConnectionResponse, CheckReport) {
-	raw := m.catalog.CheckAccount(ctx, account.Setup, providercatalog.CheckAccountInput{
-		Version: account.Version, Credentials: account.SendCredentials(), OAuth: account.oauth, AccountID: account.AccountID, ExpectedHookURL: hook,
-	})
+	raw := m.catalog.CheckAccount(ctx, &integrationv1.CheckConnectionRequest{Account: account.ForExecutor(), ExpectedHookUrl: hook})
 	capabilities := reportedCapabilities(account.Setup.AccountCapabilities, "")
-	return raw, checkReport(raw, account.Setup.Account, capabilities, len(account.CallbackCredentials()) != 0)
+	return raw, checkReport(raw, account.Setup.Account, capabilities, account.ForCallbacks() != nil)
 }
 
 // SenderWarnings asks the Provider of the account about the settings of a sender that uses it, and
 // answers what it found wrong, by code and property. It is best effort: an account the Provider
 // cannot check says nothing.
 func (m *Module) SenderWarnings(ctx context.Context, auth OpenedAccount, use map[string]string) []CheckWarning {
-	report := m.catalog.CheckAccount(ctx, auth.Setup, providercatalog.CheckAccountInput{
-		Version: auth.Version, Credentials: auth.SendCredentials(), AccountID: auth.AccountID, UseSettings: use,
-	})
+	report := m.catalog.CheckAccount(ctx, &integrationv1.CheckConnectionRequest{Account: auth.ForExecutor(), UseSettings: use})
 	return checkReport(report, nil, nil, false).Warnings
 }
 
@@ -399,9 +393,7 @@ func (m *Module) checkOAuth(ctx context.Context, s *ent.Scoped, id int64, wanted
 func (m *Module) checkOAuthAuthorization(ctx context.Context, row *ent.Connection, auth oauthAuthorization, config providercatalog.OAuthSettings, feed string) CheckReport {
 	manifest := config.Manifest
 	report := m.checkBinding(ctx, AccountBinding{
-		ProviderID: row.ProviderID, Version: narrow.Uint32(int64(row.SettingsVersion)),
-		OAuth:         &integrationv1.OAuthConnection{Account: *row.ExternalAccount, AccessToken: auth.AccessToken, Settings: auth.Settings},
-		warehouseFeed: feed,
+		Account: grantedAccount(row, auth), warehouseFeed: feed,
 	})
 	result := checkReport(report, config.AccountSchema(), reportedCapabilities(providercatalog.AccountCapabilities(manifest), feed), false)
 	markBlank(result.Features, auth.Settings)

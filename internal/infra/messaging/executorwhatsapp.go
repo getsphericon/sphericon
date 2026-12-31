@@ -6,7 +6,6 @@ import (
 
 	providerexec "github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
-	"google.golang.org/protobuf/types/known/durationpb"
 )
 
 // WhatsAppExecutor is what a provider executor does for WhatsApp.
@@ -57,35 +56,34 @@ func protoTemplate(msg WhatsAppMessage) *v1.WhatsAppTemplate {
 // signal or a failure of the executor.
 func (s ExecutorWhatsAppSender) Send(ctx context.Context, msg WhatsAppMessage) (WhatsAppSent, error) {
 	reply, err := s.Executor.SendWhatsApp(ctx, &v1.SendWhatsAppRequest{
-		ProviderId:      string(s.Authorization.Provider),
-		SettingsVersion: s.Authorization.SettingsVersion,
-		Credentials:     s.Authorization.Credentials,
-		Settings:        s.Settings,
-		To:              msg.To,
-		Template:        protoTemplate(msg),
+		Account:  s.Authorization.Account,
+		Settings: s.Settings,
+		To:       msg.To,
+		Template: protoTemplate(msg),
 	})
 	if err != nil {
 		return WhatsAppSent{}, CallError(err)
 	}
-	switch reply.GetOutcome() {
+	result := reply.GetResult()
+	switch result.GetOutcome() {
 	case v1.SendOutcome_SEND_OUTCOME_ACCEPTED:
-		if id := reply.GetMessageId(); id != "" {
-			return WhatsAppSent{ID: id}, nil
-		}
+		return WhatsAppSent{ID: reply.GetMessageId()}, nil
 	case v1.SendOutcome_SEND_OUTCOME_REFUSED:
-		return WhatsAppSent{}, whatsAppRefusal(reply.GetDiagnostic(), reply.GetFailureKind(), int(reply.GetErrorCode()), reply.GetRetryAfter())
+		return WhatsAppSent{}, whatsAppRefusal(result)
 	case v1.SendOutcome_SEND_OUTCOME_UNSPECIFIED, v1.SendOutcome_SEND_OUTCOME_UNCONFIRMED:
-		// Neither verdict provides a confirmed provider message ID.
+		// Neither says whether the Provider took the message.
 	}
-	return WhatsAppSent{}, diagnosticError(ErrAmbiguous, reply.GetDiagnostic())
+	return WhatsAppSent{}, diagnosticError(ErrAmbiguous, result.GetDiagnostic())
 }
 
 // whatsAppRefusal reads a definite refusal by its diagnostic first: a message Meta withholds comes
 // with the failure kind of a rate signal and must not be retried, and a refused sender with that of
 // a permission, which would hold the whole account.
-func whatsAppRefusal(diagnostic v1.Diagnostic, kind v1.FailureKind, code int, asked *durationpb.Duration) error {
-	refused := func(refusal WhatsAppRefusal) error { return &WhatsAppError{Code: code, Refusal: refusal} }
-	switch diagnostic { //nolint:exhaustive // every other diagnostic is read by its failure kind
+func whatsAppRefusal(result *v1.SendResult) error {
+	refused := func(refusal WhatsAppRefusal) error {
+		return &WhatsAppError{Code: int(result.GetErrorCode()), Refusal: refusal}
+	}
+	switch result.GetDiagnostic() { //nolint:exhaustive // every other diagnostic is read by its failure kind
 	case v1.Diagnostic_DIAGNOSTIC_UNAUTHORIZED, v1.Diagnostic_DIAGNOSTIC_FORBIDDEN:
 		return refused(WhatsAppRefusedAccount)
 	case v1.Diagnostic_DIAGNOSTIC_SENDER_REFUSED, v1.Diagnostic_DIAGNOSTIC_SENDER_CONFIGURATION,
@@ -101,13 +99,13 @@ func whatsAppRefusal(diagnostic v1.Diagnostic, kind v1.FailureKind, code int, as
 		v1.Diagnostic_DIAGNOSTIC_EXECUTOR_SATURATED, v1.Diagnostic_DIAGNOSTIC_EXECUTOR_UNAVAILABLE,
 		v1.Diagnostic_DIAGNOSTIC_QUOTA_EXCEEDED, v1.Diagnostic_DIAGNOSTIC_THROTTLED,
 		v1.Diagnostic_DIAGNOSTIC_TRANSPORT_FAILURE, v1.Diagnostic_DIAGNOSTIC_PROVIDER_TRANSPORT:
-		return executorRefusal(diagnostic, kind, asked)
+		return executorRefusal(result)
 	}
-	switch kind {
+	switch result.GetFailureKind() {
 	case v1.FailureKind_FAILURE_KIND_AUTHENTICATION, v1.FailureKind_FAILURE_KIND_PERMISSION:
 		return refused(WhatsAppRefusedAccount)
 	case v1.FailureKind_FAILURE_KIND_QUOTA, v1.FailureKind_FAILURE_KIND_THROTTLED, v1.FailureKind_FAILURE_KIND_UNSUPPORTED:
-		return executorRefusal(diagnostic, kind, asked)
+		return executorRefusal(result)
 	case v1.FailureKind_FAILURE_KIND_CONTENT, v1.FailureKind_FAILURE_KIND_VALIDATION:
 		return refused(WhatsAppRefusedContent)
 	default:
@@ -117,8 +115,8 @@ func whatsAppRefusal(diagnostic v1.Diagnostic, kind v1.FailureKind, code int, as
 
 // WhatsAppStatusRefusal is whom a failed status of a message concerns, read from what the adapter
 // says of it exactly as a refused send is; "" when it says nothing of that.
-func WhatsAppStatusRefusal(diagnostic v1.Diagnostic, kind v1.FailureKind, code int) WhatsAppRefusal {
-	if refused, ok := errors.AsType[*WhatsAppError](whatsAppRefusal(diagnostic, kind, code, nil)); ok {
+func WhatsAppStatusRefusal(diagnostic v1.Diagnostic, kind v1.FailureKind) WhatsAppRefusal {
+	if refused, ok := errors.AsType[*WhatsAppError](whatsAppRefusal(&v1.SendResult{Diagnostic: diagnostic, FailureKind: kind})); ok {
 		return refused.Refusal
 	}
 	return ""
@@ -127,10 +125,8 @@ func WhatsAppStatusRefusal(diagnostic v1.Diagnostic, kind v1.FailureKind, code i
 // Templates reads the templates of the sender's Messaging account.
 func (s ExecutorWhatsAppSender) Templates(ctx context.Context) ([]WhatsAppTemplate, error) {
 	reply, err := s.Executor.ListWhatsAppTemplates(ctx, &v1.ListWhatsAppTemplatesRequest{
-		ProviderId:      string(s.Authorization.Provider),
-		SettingsVersion: s.Authorization.SettingsVersion,
-		Credentials:     s.Authorization.Credentials,
-		Settings:        s.Settings,
+		Account:  s.Authorization.Account,
+		Settings: s.Settings,
 	})
 	if err != nil {
 		return nil, diagnosticError(ErrNotAnswering, v1.Diagnostic_DIAGNOSTIC_EXECUTOR_UNAVAILABLE)

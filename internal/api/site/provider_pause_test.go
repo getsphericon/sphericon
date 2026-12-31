@@ -56,7 +56,7 @@ func (p *failingEmail) SendEmail(_ context.Context, req *v1.SendEmailRequest) (*
 		return p.down, nil
 	}
 	p.accepted = append(p.accepted, to)
-	return &v1.SendEmailResponse{Outcome: v1.SendOutcome_SEND_OUTCOME_ACCEPTED, MessageId: to}, nil
+	return &v1.SendEmailResponse{Result: &v1.SendResult{Outcome: v1.SendOutcome_SEND_OUTCOME_ACCEPTED}, MessageId: to}, nil
 }
 
 func (p *failingEmail) reached() (calls, accepted []string) {
@@ -75,11 +75,11 @@ func TestABroadcastSentDuringAnOutageIsDeliveredAfterIt(t *testing.T) {
 	const providerID = "fixture-failing-email"
 	const senderSchema = `{"type":"object","required":["mailbox"],"x-identity":["mailbox"],"x-sender-name":"byline","properties":{"mailbox":{"type":"string"},"byline":{"type":"string"}}}`
 	ctx := t.Context()
-	unreachable := &v1.SendEmailResponse{Outcome: v1.SendOutcome_SEND_OUTCOME_REFUSED, Diagnostic: v1.Diagnostic_DIAGNOSTIC_TRANSPORT_FAILURE}
+	unreachable := &v1.SendEmailResponse{Result: &v1.SendResult{Outcome: v1.SendOutcome_SEND_OUTCOME_REFUSED, Diagnostic: v1.Diagnostic_DIAGNOSTIC_TRANSPORT_FAILURE}}
 	adapter := &failingEmail{
 		Email: integrationstest.NewEmail(providerID, senderSchema, false),
 		// The first send's answer never comes, so whether it went is unknown.
-		answers: []*v1.SendEmailResponse{{Outcome: v1.SendOutcome_SEND_OUTCOME_UNCONFIRMED}},
+		answers: []*v1.SendEmailResponse{{Result: &v1.SendResult{Outcome: v1.SendOutcome_SEND_OUTCOME_UNCONFIRMED}}},
 		down:    unreachable,
 	}
 	clock := testhelper.NewClock(time.Now())

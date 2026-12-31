@@ -113,7 +113,8 @@ func (tx Tx) publish(ctx context.Context, ev events.DomainEvent) error {
 	return tx.bus.PublishIn(ctx, tx.Scoped, ev)
 }
 
-// answerTimeout bounds one acknowledgement to a provider after the commit.
+// answerTimeout bounds one acknowledgement to a provider after the commit. It is shorter than what the executor
+// gives the call: the provider's own request to the hook waits for it.
 const answerTimeout = 5 * time.Second
 
 // Module interprets the facts of an Ingest hook request.

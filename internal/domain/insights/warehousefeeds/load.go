@@ -30,7 +30,7 @@ import (
 )
 
 const (
-	// callLimit is the deadline of one call. The router ends it first, at the longest the contract gives:
+	// callLimit is the deadline of one call. The executor ends it first, at the longest the contract gives:
 	// a call ended by its caller would say nothing to the breakers.
 	callLimit = providerexec.MaxCallDuration + 30*time.Second
 	// callLease outlasts callLimit: past the deadline of a call nothing of it runs in the customer's
@@ -221,8 +221,7 @@ func (m *Module) call(ctx context.Context, s *ent.Scoped, c *claim) (answer, err
 		var result answer
 		c.account = as
 		result, unanswered = m.loadAs(ctx, s, c, &v1.WarehouseTableTarget{
-			ProviderId: string(as.ProviderID), SettingsVersion: as.Version, Credentials: as.Credentials, Oauth: as.OAuth,
-			Feed: feed, Table: contractOf(c.row.TableName), Views: viewsOf(c.row.TableName),
+			Account: as.Account, Feed: feed, Table: contractOf(c.row.TableName), Views: viewsOf(c.row.TableName),
 		})
 		return result, result.code == syncrun.AuthorizationRejected, unanswered
 	})

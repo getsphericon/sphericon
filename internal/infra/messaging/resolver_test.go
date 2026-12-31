@@ -6,7 +6,9 @@ import (
 	"testing"
 	"time"
 
+	providerexec "github.com/getsphericon/integrations"
 	integrationexecutor "github.com/getsphericon/integrations/executor"
+	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -40,7 +42,7 @@ func TestResolverEmailSender(t *testing.T) {
 
 	// The account's authorization is another module's (ADR 0319): the Resolver takes it as given.
 	authorize := func(context.Context, *ent.Scoped, int64) (messaging.AccountAuthorization, error) {
-		return messaging.AccountAuthorization{Provider: "smtp"}, nil
+		return messaging.AccountAuthorization{Account: &v1.Account{ProviderId: "smtp", Access: providerexec.ByCredentials(nil)}}, nil
 	}
 	resolver := messaging.NewResolver(env.Cipher, running(t, integrationexecutor.NewRegistry()), authorize)
 
@@ -162,7 +164,7 @@ func TestResolverRefusesANumberSavedWithoutItsAddress(t *testing.T) {
 	row := stored(t, cipher, channels.SMS, `{"providerId":"vonage"}`)
 	row.ConnectionID = new(int64(1))
 	account := func(context.Context, *ent.Scoped, int64) (messaging.AccountAuthorization, error) {
-		return messaging.AccountAuthorization{Provider: "vonage"}, nil
+		return messaging.AccountAuthorization{Account: &v1.Account{ProviderId: "vonage", Access: providerexec.ByCredentials(nil)}}, nil
 	}
 
 	_, err := messaging.NewResolver(cipher, running(t, integrationexecutor.NewRegistry()), account).SMSSender(t.Context(), nil, row)

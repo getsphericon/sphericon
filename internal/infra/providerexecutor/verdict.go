@@ -4,10 +4,23 @@ import (
 	"context"
 	"errors"
 
+	integrationexecutor "github.com/getsphericon/integrations/executor"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )
+
+// sendAnswer is the answer of every send and of the acknowledgement of a button press.
+type sendAnswer interface {
+	GetResult() *integrationv1.SendResult
+}
+
+// An answer that is none of these says nothing to a breaker, so a change of the contract has to fail here.
+var _ = []sendAnswer{
+	(*integrationv1.SendEmailResponse)(nil), (*integrationv1.SendSMSResponse)(nil),
+	(*integrationv1.SendWhatsAppResponse)(nil), (*integrationv1.SendMobilePushResponse)(nil),
+	(*integrationv1.SendTelegramResponse)(nil), (*integrationv1.AcknowledgeTelegramResponse)(nil),
+}
 
 // sent reads what a send said about the service. A send that ended in an error has an unknown
 // outcome, which counts as a failure of the service (ADR 0245).
@@ -15,21 +28,18 @@ func sent(response any, err error) verdict {
 	if err != nil {
 		return failed
 	}
-	reply, ok := response.(interface {
-		GetOutcome() integrationv1.SendOutcome
-		GetDiagnostic() integrationv1.Diagnostic
-	})
+	reply, ok := response.(sendAnswer)
 	if !ok {
 		return unknown
 	}
-	switch reply.GetOutcome() {
+	switch reply.GetResult().GetOutcome() {
 	case integrationv1.SendOutcome_SEND_OUTCOME_ACCEPTED:
 		return answered
 	case integrationv1.SendOutcome_SEND_OUTCOME_UNSPECIFIED, integrationv1.SendOutcome_SEND_OUTCOME_UNCONFIRMED:
 		return failed
 	case integrationv1.SendOutcome_SEND_OUTCOME_REFUSED:
 	}
-	return refusalVerdict(reply.GetDiagnostic())
+	return refusalVerdict(reply.GetResult().GetDiagnostic())
 }
 
 // refusalVerdict tells an unavailable service from a refusal the service answered with, a throttle
@@ -76,15 +86,19 @@ func replied(response any, err error) verdict {
 	return answered
 }
 
-// unreachedExecutor tells a failure of the way to an executor from one of the service: the call
-// never left, the connection to the executor was lost, or the executor says it is unavailable. A
+// neverRan is whether no executor can have run the call that ended in err: nothing of it was sent, or it came to
+// an executor of another contract, which runs no call of this one.
+func neverRan(err error, sent *handover) bool {
+	return err != nil && (sent.neverSent() || errors.Is(err, integrationexecutor.ErrIncompatibleProtocol))
+}
+
+// unreachedExecutor tells a failure of the way to an executor from one of the service: no executor
+// ran the call, the connection to the executor was lost, or the executor says it is unavailable. A
 // call that ran out of time after it left stays the service's: a service that hangs ends so.
 func unreachedExecutor(response any, err error, sent *handover) bool {
 	if err != nil {
-		return sent.neverSent() || status.Code(err) == codes.Unavailable
+		return neverRan(err, sent) || status.Code(err) == codes.Unavailable
 	}
-	reply, ok := response.(interface {
-		GetDiagnostic() integrationv1.Diagnostic
-	})
-	return ok && reply.GetDiagnostic() == integrationv1.Diagnostic_DIAGNOSTIC_EXECUTOR_UNAVAILABLE
+	reply, ok := response.(sendAnswer)
+	return ok && reply.GetResult().GetDiagnostic() == integrationv1.Diagnostic_DIAGNOSTIC_EXECUTOR_UNAVAILABLE
 }

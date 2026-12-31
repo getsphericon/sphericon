@@ -25,12 +25,10 @@ func (m *Receiver) receiveDeliveryCallback(ctx context.Context, row *ent.Integra
 	if err != nil {
 		return Answer{}, m.refused(ctx, row, "", err)
 	}
-	if setup.Credentials == nil {
+	if setup.Account == nil {
 		return Answer{}, inboundfacts.ErrNoHook
 	}
-	result, err := m.phoneCallback(ctx, row.Channel, smscallback.Provider{
-		ID: string(setup.Provider), Version: setup.Version, Credentials: setup.Credentials, Settings: setup.Settings, Headers: setup.Headers, Address: setup.Address,
-	}, inbound.Request{URL: in.URL, Method: in.Method, Header: in.Header, Body: in.Body})
+	result, err := m.phoneCallback(ctx, row.Channel, setup, inbound.Request{URL: in.URL, Method: in.Method, Header: in.Header, Body: in.Body})
 	if err != nil {
 		return Answer{}, m.refused(ctx, row, "", err)
 	}

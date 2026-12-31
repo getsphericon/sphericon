@@ -113,7 +113,9 @@ func (m *Module) StartOAuth(ctx context.Context, s *ent.Scoped, input OAuthStart
 		attempt.Verifier = rand.Text() + rand.Text()
 		start.CodeChallenge = oauth2.S256ChallengeFromVerifier(attempt.Verifier)
 	}
-	response, err := m.catalog.OAuth(ctx, oauthRequest(input.ProviderID, attempt.Version, account, app, &v1.OAuthRequest{Settings: settings, Operation: &v1.OAuthRequest_Begin{Begin: start}}))
+	response, err := m.catalog.OAuth(ctx, &v1.OAuthRequest{
+		Account: attempt.account().by(withoutSecret(app)), Operation: &v1.OAuthRequest_Begin{Begin: start},
+	})
 	if err != nil {
 		return "", err
 	}
@@ -167,19 +169,19 @@ func (m *Module) completeOAuth(ctx context.Context, s *ent.Scoped, callbackQuery
 	// Nothing about the account is answered, and no token is asked for, before the callback is one the
 	// Provider signed for this attempt (ADR 0387). A Provider that signs none is asked for the tokens
 	// first: its exchange proves whose account it is, and only then is a conflict looked for (ADR 0402).
+	authorizing := attempt.account().by(app)
 	signed := !manifest.GetOauth().GetUnsignedCallback()
 	if signed {
 		verify := &v1.OAuthVerifyCallback{State: state, CallbackQuery: callbackQuery}
-		if err := m.verifyCallback(ctx, oauthRequest(attempt.ProviderID, attempt.Version, attempt.Account, app,
-			&v1.OAuthRequest{Settings: attempt.Settings, Operation: &v1.OAuthRequest_VerifyCallback{VerifyCallback: verify}})); err != nil {
+		request := &v1.OAuthRequest{Account: authorizing, Operation: &v1.OAuthRequest_VerifyCallback{VerifyCallback: verify}}
+		if err := m.verifyCallback(ctx, request); err != nil {
 			return nil, err
 		}
 	}
 	exchange := &v1.OAuthExchange{
 		State: state, RedirectUri: app.RedirectURI, CodeVerifier: attempt.Verifier, CallbackQuery: callbackQuery,
 	}
-	request := oauthRequest(attempt.ProviderID, attempt.Version, attempt.Account, app,
-		&v1.OAuthRequest{Settings: attempt.Settings, Operation: &v1.OAuthRequest_Exchange{Exchange: exchange}})
+	request := &v1.OAuthRequest{Account: authorizing, Operation: &v1.OAuthRequest_Exchange{Exchange: exchange}}
 	if attempt.ConnectionID == 0 {
 		if signed {
 			if err := m.refuseTakenAccount(ctx, s, attempt); err != nil {
@@ -345,12 +347,36 @@ func createOAuthAccount(ctx context.Context, s *ent.Scoped, attempt oauthAttempt
 	return row, err
 }
 
-func oauthRequest(provider providers.ID, version uint32, account string, app providercatalog.OAuthApp, req *v1.OAuthRequest) *v1.OAuthRequest {
-	req.ProviderId, req.SettingsVersion, req.Account, req.ClientId = string(provider), version, account, app.ClientID
-	if req.GetBegin() == nil && req.GetRevoke() == nil {
-		req.ClientSecret = app.ClientSecret
+// grantAccount is an account whose grant is asked for, refreshed or ended.
+type grantAccount struct {
+	provider providers.ID
+	version  uint32
+	id       string
+	settings map[string]string
+}
+
+func (a oauthAttempt) account() grantAccount {
+	return grantAccount{provider: a.ProviderID, version: a.Version, id: a.Account, settings: a.Settings}
+}
+
+func grantAccountOf(row *ent.Connection, auth oauthAuthorization) grantAccount {
+	return grantAccount{
+		provider: row.ProviderID, version: narrow.Uint32(int64(row.SettingsVersion)), id: *row.ExternalAccount, settings: auth.Settings,
 	}
-	return req
+}
+
+// by is the account as the executor reaches it: by the app whose grant it is.
+func (a grantAccount) by(app providercatalog.OAuthApp) *v1.Account {
+	client := &v1.OAuthClient{ClientId: app.ClientID, ClientSecret: app.ClientSecret, Settings: a.settings}
+	return &v1.Account{
+		ProviderId: string(a.provider), SettingsVersion: a.version, Id: a.id, Access: &v1.Account_OauthClient{OauthClient: client},
+	}
+}
+
+// withoutSecret is the app for an operation that has no use for its secret.
+func withoutSecret(app providercatalog.OAuthApp) providercatalog.OAuthApp {
+	app.ClientSecret = ""
+	return app
 }
 
 func readOAuthAccount(ctx context.Context, s *ent.Scoped, id int64) (*ent.Connection, error) {
@@ -461,8 +487,10 @@ func (m *Module) currentOAuth(ctx context.Context, s *ent.Scoped, id int64, requ
 	if err != nil || !leased {
 		return row, auth, err
 	}
-	request := oauthRequest(row.ProviderID, narrow.Uint32(int64(row.SettingsVersion)), *row.ExternalAccount, config.App,
-		&v1.OAuthRequest{Settings: auth.Settings, Operation: &v1.OAuthRequest_Refresh{Refresh: &v1.OAuthRefresh{RefreshToken: auth.RefreshToken}}})
+	request := &v1.OAuthRequest{
+		Account:   grantAccountOf(row, auth).by(config.App),
+		Operation: &v1.OAuthRequest_Refresh{Refresh: &v1.OAuthRefresh{RefreshToken: auth.RefreshToken}},
+	}
 	row, err = m.changeGrant(ctx, s, row, request, func(ctx context.Context, ts *ent.Scoped, current *ent.Connection, response *v1.OAuthResponse) error {
 		// The settings as they are now: a rewrite for a newer adapter may have replaced them meanwhile.
 		kept, err := m.openGrant(current)
@@ -538,8 +566,10 @@ func (m *Module) RevokeOAuth(ctx context.Context, s *ent.Scoped, id int64) error
 	if err != nil || !held {
 		return err
 	}
-	request := oauthRequest(leased.ProviderID, narrow.Uint32(int64(leased.SettingsVersion)), *leased.ExternalAccount, providercatalog.OAuthApp{},
-		&v1.OAuthRequest{Settings: auth.Settings, Operation: &v1.OAuthRequest_Revoke{Revoke: &v1.OAuthRevoke{AccessToken: auth.AccessToken}}})
+	request := &v1.OAuthRequest{
+		Account:   grantAccountOf(leased, auth).by(providercatalog.OAuthApp{}),
+		Operation: &v1.OAuthRequest_Revoke{Revoke: &v1.OAuthRevoke{AccessToken: auth.AccessToken}},
+	}
 	// A Provider that takes back no grant leaves that to the account's owner, and the app forgets it.
 	ask := func(ctx context.Context) (*v1.OAuthResponse, error) {
 		response, err := m.askGrant(ctx, request)

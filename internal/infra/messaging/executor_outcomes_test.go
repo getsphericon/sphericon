@@ -35,17 +35,11 @@ func TestExecutorSendsReportQuotaInBothModes(t *testing.T) {
 		t.Run(mode, func(t *testing.T) {
 			email := messaging.ExecutorEmailSender{
 				Executor: executor, Address: "sender@example.com",
-				Authorization: messaging.AccountAuthorization{
-					Provider: ses.ID, SettingsVersion: 1,
-					Credentials: map[string]string{"region": "eu-west-1", "accessKeyId": "fixture", "secretAccessKey": "fixture-secret", "endpoint": emailEndpoint.URL},
-				},
+				Authorization: messaging.AccountAuthorization{Account: &integrationv1.Account{ProviderId: ses.ID, SettingsVersion: 1, Access: providerexec.ByCredentials(map[string]string{"region": "eu-west-1", "accessKeyId": "fixture", "secretAccessKey": "fixture-secret", "endpoint": emailEndpoint.URL})}},
 			}
 			sms := messaging.ExecutorSMSSender{
 				Executor: executor, Settings: map[string]string{"from": "+15017250604"},
-				Authorization: messaging.AccountAuthorization{
-					Provider: vonage.ID, SettingsVersion: 1,
-					Credentials: map[string]string{"apiKey": "fixture", "apiSecret": "fixture-secret"},
-				},
+				Authorization: messaging.AccountAuthorization{Account: &integrationv1.Account{ProviderId: vonage.ID, SettingsVersion: 1, Access: providerexec.ByCredentials(map[string]string{"apiKey": "fixture", "apiSecret": "fixture-secret"})}},
 			}
 
 			_, emailErr := email.Send(t.Context(), messaging.EmailMessage{Unsigned: true, To: "recipient@example.com", Text: "private message"})
@@ -105,7 +99,7 @@ func TestARefusalForCapacityCarriesTheWaitTheProviderAskedFor(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			sender := messaging.ExecutorSMSSender{Executor: &scriptedExecutor{sms: &integrationv1.SendSMSResponse{
-				Outcome: integrationv1.SendOutcome_SEND_OUTCOME_REFUSED, Diagnostic: c.diagnostic, RetryAfter: c.asked,
+				Result: &integrationv1.SendResult{Outcome: integrationv1.SendOutcome_SEND_OUTCOME_REFUSED, Diagnostic: c.diagnostic, RetryAfter: c.asked},
 			}}}
 			_, err := sender.Send(t.Context(), messaging.SMSMessage{To: "+15551234567", Body: "message"})
 			require.ErrorIs(t, err, c.cause)
@@ -120,7 +114,7 @@ func TestARefusalForCapacityCarriesTheWaitTheProviderAskedFor(t *testing.T) {
 func TestATelegramMessageTheBotAPINeverAnsweredIsRefusedAsOnAnyChannel(t *testing.T) {
 	refuse := func(code int32, diagnostic integrationv1.Diagnostic) error {
 		bot := messaging.ExecutorTelegramBot{Executor: &scriptedExecutor{telegram: &integrationv1.SendTelegramResponse{
-			Outcome: integrationv1.SendOutcome_SEND_OUTCOME_REFUSED, ErrorCode: code, Diagnostic: diagnostic,
+			Result: &integrationv1.SendResult{Outcome: integrationv1.SendOutcome_SEND_OUTCOME_REFUSED, Diagnostic: diagnostic, ErrorCode: code},
 		}}}
 		_, err := bot.SendMessage(t.Context(), messaging.TelegramMessage{ChatID: "42", Text: "message"})
 		return err
@@ -137,6 +131,41 @@ func TestATelegramMessageTheBotAPINeverAnsweredIsRefusedAsOnAnyChannel(t *testin
 	refused, ok := errors.AsType[*messaging.TelegramError](refuse(http.StatusForbidden, integrationv1.Diagnostic_DIAGNOSTIC_BOT_BLOCKED))
 	require.True(t, ok)
 	assert.True(t, refused.Blocked())
+}
+
+// Whose fault a refusal is comes from its failure kind: the adapter refuses a token or a chat id of a wrong form
+// by itself, with no code of the Bot API.
+func TestATelegramRefusalIsReadByWhomItConcerns(t *testing.T) {
+	refuse := func(result *integrationv1.SendResult) error {
+		result.Outcome = integrationv1.SendOutcome_SEND_OUTCOME_REFUSED
+		bot := messaging.ExecutorTelegramBot{Executor: &scriptedExecutor{telegram: &integrationv1.SendTelegramResponse{Result: result}}}
+		_, err := bot.SendMessage(t.Context(), messaging.TelegramMessage{ChatID: "42", Text: "message"})
+		return err
+	}
+	for name, result := range map[string]*integrationv1.SendResult{
+		"a revoked token":         {Diagnostic: integrationv1.Diagnostic_DIAGNOSTIC_UNAUTHORIZED, FailureKind: integrationv1.FailureKind_FAILURE_KIND_AUTHENTICATION, ErrorCode: http.StatusUnauthorized},
+		"a token of a wrong form": {Diagnostic: integrationv1.Diagnostic_DIAGNOSTIC_INVALID_TOKEN, FailureKind: integrationv1.FailureKind_FAILURE_KIND_AUTHENTICATION},
+	} {
+		err := refuse(result)
+		assert.True(t, messaging.AccountRefused(err), "%s: %v", name, err)
+	}
+
+	throttled := refuse(&integrationv1.SendResult{
+		Diagnostic: integrationv1.Diagnostic_DIAGNOSTIC_THROTTLED, FailureKind: integrationv1.FailureKind_FAILURE_KIND_THROTTLED,
+		ErrorCode: http.StatusTooManyRequests, RetryAfter: durationpb.New(2 * time.Minute),
+	})
+	require.ErrorIs(t, throttled, messaging.ErrBusy)
+	wait := waitOf(throttled)
+	assert.Equal(t, 2*time.Minute, wait)
+
+	noChat := refuse(&integrationv1.SendResult{
+		Diagnostic: integrationv1.Diagnostic_DIAGNOSTIC_INVALID_CHAT, FailureKind: integrationv1.FailureKind_FAILURE_KIND_DESTINATION,
+	})
+	refused, ok := errors.AsType[*messaging.TelegramError](noChat)
+	require.True(t, ok)
+	assert.Equal(t, messaging.TelegramError{
+		Diagnostic: integrationv1.Diagnostic_DIAGNOSTIC_INVALID_CHAT, Kind: integrationv1.FailureKind_FAILURE_KIND_DESTINATION,
+	}, *refused)
 }
 
 // A call that ended with an error is told apart by whether anything left: only a send that may have
@@ -215,7 +244,7 @@ func TestProbeOfAProviderWithoutAnAccountCheckSaysSo(t *testing.T) {
 	require.NoError(t, registry.Register(provider))
 	for mode, executor := range map[string]providerexec.Executor{"embedded": registry, "remote": integrationstest.Remote(t, registry)} {
 		sender := messaging.ExecutorEmailSender{
-			Executor: executor, Authorization: messaging.AccountAuthorization{Provider: ses.ID, SettingsVersion: 1},
+			Executor: executor, Authorization: messaging.AccountAuthorization{Account: &integrationv1.Account{ProviderId: ses.ID, SettingsVersion: 1, Access: providerexec.ByCredentials(nil)}},
 		}
 		require.ErrorIs(t, sender.Probe(t.Context()), messaging.ErrAccountProbeUnsupported, mode)
 	}

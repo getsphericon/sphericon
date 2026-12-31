@@ -6,6 +6,7 @@ import (
 	"sync"
 	"testing"
 
+	providerexec "github.com/getsphericon/integrations"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/riverqueue/river"
 	"github.com/stretchr/testify/assert"
@@ -50,7 +51,7 @@ func (env *TestEnv) OccupyProvider(t *testing.T, providerID string, args river.J
 		calls.Go(func() {
 			// Each call is of an account of its own, so that the limit of one account plays no part.
 			_, err := executor.CheckConnection(ctx, &integrationv1.CheckConnectionRequest{
-				ProviderId: providerID, Credentials: map[string]string{occupant: rand.Text()},
+				Account: &integrationv1.Account{ProviderId: providerID, Access: providerexec.ByCredentials(map[string]string{occupant: rand.Text()})},
 			})
 			assert.NoError(t, err)
 		})

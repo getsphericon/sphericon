@@ -6,6 +6,7 @@ import (
 	"strconv"
 	"testing"
 
+	providerexec "github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	provider "github.com/getsphericon/integrations/providers/telegram"
 	"github.com/stretchr/testify/assert"
@@ -37,8 +38,11 @@ func TestRecordedWebhookIsRegistered(t *testing.T) {
 
 	const hookURL = "https://example.com/hooks/telegram"
 	reply, err := r.executor.ConfigureHook(t.Context(), &v1.ConfigureHookRequest{
-		ProviderId: provider.ID, SettingsVersion: 1, Credentials: map[string]string{"token": r.token},
-		Action: v1.HookAction_HOOK_ACTION_REGISTER, Url: hookURL, Secret: "recorded-secret_1", DiscardPending: true,
+		Account:        &v1.Account{ProviderId: provider.ID, SettingsVersion: 1, Access: providerexec.ByCredentials(map[string]string{"token": r.token})},
+		Action:         v1.HookAction_HOOK_ACTION_REGISTER,
+		Url:            hookURL,
+		Secret:         "recorded-secret_1",
+		DiscardPending: true,
 	})
 	require.NoError(t, err)
 	require.True(t, reply.GetRegistered())
@@ -57,7 +61,7 @@ func TestRecordedSendMessageWithButtonsIsAccepted(t *testing.T) {
 	})
 
 	require.NoError(t, err)
-	assert.Positive(t, sent.MessageID)
+	assert.NotEmpty(t, sent.MessageID)
 }
 
 func TestRecordedSendMessageWithAnImageIsAPhoto(t *testing.T) {
@@ -70,7 +74,7 @@ func TestRecordedSendMessageWithAnImageIsAPhoto(t *testing.T) {
 	})
 
 	require.NoError(t, err)
-	assert.Positive(t, sent.MessageID)
+	assert.NotEmpty(t, sent.MessageID)
 }
 
 func TestRecordedWrongTokenIsUnauthorized(t *testing.T) {
@@ -101,8 +105,9 @@ func TestRecordedPlainHTTPWebhookIsBadWebhook(t *testing.T) {
 	r := recorded(t)
 
 	reply, err := r.executor.ConfigureHook(t.Context(), &v1.ConfigureHookRequest{
-		ProviderId: provider.ID, SettingsVersion: 1, Credentials: map[string]string{"token": r.token},
-		Action: v1.HookAction_HOOK_ACTION_REGISTER, Url: "http://example.com/hooks/telegram",
+		Account: &v1.Account{ProviderId: provider.ID, SettingsVersion: 1, Access: providerexec.ByCredentials(map[string]string{"token": r.token})},
+		Action:  v1.HookAction_HOOK_ACTION_REGISTER,
+		Url:     "http://example.com/hooks/telegram",
 	})
 	require.NoError(t, err)
 	require.Equal(t, v1.IssueKind_ISSUE_KIND_SETUP_REQUIRED, reply.GetIssue().GetKind())

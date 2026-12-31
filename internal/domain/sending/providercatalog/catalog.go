@@ -878,26 +878,9 @@ func httpsURL(raw string) string {
 	return parsed.String()
 }
 
-type CheckAccountInput struct {
-	// Version is the settings version the Credentials are in.
-	Version     uint32
-	Credentials map[string]string
-	// OAuth is the token of a keyed account, whose keys are no Credentials.
-	OAuth *integrationv1.OAuthConnection
-	// AccountID is the account the Connection is bound to, empty before its first check.
-	AccountID string
-	// ExpectedHookURL is where the account's callbacks should reach the app, blank when none is meant.
-	ExpectedHookURL string
-	// UseSettings are the values of the sender use the account is checked for, blank for the account alone.
-	UseSettings map[string]string
-}
-
-// CheckAccount inspects the selected implementation for this account.
-func (m *Module) CheckAccount(ctx context.Context, setup Setup, input CheckAccountInput) *integrationv1.CheckConnectionResponse {
-	return m.InspectConnection(ctx, &integrationv1.CheckConnectionRequest{
-		ProviderId: string(setup.ProviderID), SettingsVersion: input.Version, Credentials: input.Credentials, Oauth: input.OAuth,
-		AccountId: input.AccountID, ExpectedHookUrl: input.ExpectedHookURL, UseSettings: input.UseSettings,
-	}).Report
+// CheckAccount is the report of InspectConnection.
+func (m *Module) CheckAccount(ctx context.Context, request *integrationv1.CheckConnectionRequest) *integrationv1.CheckConnectionResponse {
+	return m.InspectConnection(ctx, request).Report
 }
 
 // ManifestID is the id a manifest names its adapter by.

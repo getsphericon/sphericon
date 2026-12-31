@@ -40,7 +40,7 @@ func (p *hangingEmail) SendEmail(ctx context.Context, _ *v1.SendEmailRequest) (*
 	case <-p.release:
 	case <-ctx.Done():
 	}
-	return &v1.SendEmailResponse{Outcome: v1.SendOutcome_SEND_OUTCOME_UNCONFIRMED}, nil
+	return &v1.SendEmailResponse{Result: &v1.SendResult{Outcome: v1.SendOutcome_SEND_OUTCOME_UNCONFIRMED}}, nil
 }
 
 func TestAHangingProviderLeavesWorkersForABroadcastThroughAnother(t *testing.T) {

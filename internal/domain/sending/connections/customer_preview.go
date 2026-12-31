@@ -49,7 +49,7 @@ func (m *Module) PreviewCustomerImport(ctx context.Context, s *ent.Scoped, targe
 	if err != nil {
 		return CustomerPreview{}, err
 	}
-	preview := CustomerPreview{Fields: syncedrecords.FieldExamples(access.account.ProviderID, page)}
+	preview := CustomerPreview{Fields: syncedrecords.FieldExamples(access.account.ProviderID(), page)}
 	if !page.GetComplete() {
 		preview.NextPageToken = base64.RawURLEncoding.EncodeToString(page.GetCheckpoint())
 	}

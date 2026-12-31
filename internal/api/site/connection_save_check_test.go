@@ -27,7 +27,7 @@ type verdictExecutor struct {
 }
 
 func (e *verdictExecutor) CheckConnection(_ context.Context, req *integrationv1.CheckConnectionRequest) (*integrationv1.CheckConnectionResponse, error) {
-	secret := req.GetCredentials()["apiSecret"]
+	secret := req.GetAccount().GetCredentials().GetValues()["apiSecret"]
 	e.checked = append(e.checked, secret)
 	if secret == "wrong-secret" {
 		return &integrationv1.CheckConnectionResponse{

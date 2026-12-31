@@ -147,7 +147,7 @@ func (b *scriptedBot) SendMessage(_ context.Context, msg messaging.TelegramMessa
 	if err := b.answers[msg.ChatID]; err != nil {
 		return messaging.TelegramSent{}, err
 	}
-	return messaging.TelegramSent{MessageID: 1}, nil
+	return messaging.TelegramSent{MessageID: "1"}, nil
 }
 
 type scriptedBots struct{ bot messaging.TelegramBot }

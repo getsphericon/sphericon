@@ -158,8 +158,6 @@ func (m *Module) settingWarnings(ctx context.Context, s *ent.Scoped, in GenericC
 	if use == nil {
 		return nil
 	}
-	ctx, cancel := context.WithTimeout(ctx, quotaTimeout)
-	defer cancel()
 	account, err := m.senderAccount(ctx, s, in)
 	if err != nil {
 		slog.WarnContext(ctx, "sender settings unchecked", "provider_id", in.ProviderID, "err", err)

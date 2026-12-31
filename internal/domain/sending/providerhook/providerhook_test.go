@@ -34,7 +34,7 @@ func (p *provider) ConfigureHook(context.Context, *integrationv1.ConfigureHookRe
 }
 
 func (p *provider) InspectHook(_ context.Context, req *integrationv1.InspectHookRequest) (*integrationv1.InspectHookResponse, error) {
-	p.reads = append(p.reads, req.GetProviderId())
+	p.reads = append(p.reads, req.GetAccount().GetProviderId())
 	return &integrationv1.InspectHookResponse{Url: p.holds}, p.readErr
 }
 

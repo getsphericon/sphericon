@@ -25,7 +25,7 @@ type databases struct {
 }
 
 func (d *databases) LoadWarehouseTable(ctx context.Context, target *integrationv1.WarehouseTableTarget, _ providerexec.WarehouseRemovalList, _ providerexec.WarehouseRowList) (*integrationv1.LoadWarehouseTableResponse, error) {
-	if err := d.load(ctx, target.GetCredentials()["database"]); err != nil {
+	if err := d.load(ctx, target.GetAccount().GetCredentials().GetValues()["database"]); err != nil {
 		return nil, err
 	}
 	return &integrationv1.LoadWarehouseTableResponse{}, nil
@@ -46,7 +46,8 @@ func databasesRouter(t *testing.T, load func(ctx context.Context, database strin
 
 func loadInto(ctx context.Context, router *providerexecutor.Router, database string) error {
 	_, err := router.LoadWarehouseTable(ctx, &integrationv1.WarehouseTableTarget{
-		ProviderId: "vonage", SettingsVersion: 1, Feed: "x", Credentials: map[string]string{"database": database},
+		Account: &integrationv1.Account{ProviderId: "vonage", SettingsVersion: 1, Access: providerexec.ByCredentials(map[string]string{"database": database})},
+		Feed:    "x",
 	}, nil, nil)
 	return err
 }

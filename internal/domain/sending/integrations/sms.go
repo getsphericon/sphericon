@@ -9,6 +9,7 @@ import (
 	entconnection "github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
+	"github.com/getsphericon/sphericon/internal/domain/sending/inbound/smscallback"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/postgres"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -17,18 +18,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
-// CallbackVerification is what the adapter needs to verify a delivery callback of a sender on a
-// phone number: the account fields it reads, the sender settings and the headers it can read.
-type CallbackVerification struct {
-	// Version is the settings version of Credentials.
-	Version               uint32
-	Provider              providers.ID
-	Credentials, Settings map[string]string
-	Headers               []string
-	// Address is the sender's identity at the Provider.
-	Address string
-}
-
 // verifyTokenSetting is the name under which an adapter reads the token a Provider shows back when
 // it checks a callback address.
 const verifyTokenSetting = "verifyToken"
@@ -36,29 +25,29 @@ const verifyTokenSetting = "verifyToken"
 // PhoneCallbackVerification opens only the account fields used for callback verification. A sender
 // with a verify token of its own (a WhatsApp number) answers the Provider's check with it, and not
 // with the account's, which is the app's address's.
-func (m *Ingest) PhoneCallbackVerification(ctx context.Context, s *ent.Scoped, row *ent.Integration) (CallbackVerification, error) {
+func (m *Ingest) PhoneCallbackVerification(ctx context.Context, s *ent.Scoped, row *ent.Integration) (smscallback.Provider, error) {
 	if row.ConnectionID == nil {
-		return CallbackVerification{}, nil
+		return smscallback.Provider{}, nil
 	}
 	account, err := m.connections.Authorize(ctx, s, *row.ConnectionID)
 	if errors.Is(err, connections.ErrNotFound) {
-		return CallbackVerification{}, nil
+		return smscallback.Provider{}, nil
 	}
 	if err != nil {
-		return CallbackVerification{}, err
+		return smscallback.Provider{}, err
 	}
-	credentials := account.CallbackCredentials()
-	if len(credentials) == 0 {
-		return CallbackVerification{}, nil
+	verifying := account.ForCallbacks()
+	if verifying == nil {
+		return smscallback.Provider{}, nil
 	}
 	cfg, err := storedGeneric(m.cipher, row)
 	if err != nil {
-		return CallbackVerification{}, err
+		return smscallback.Provider{}, err
 	}
 	if cfg.VerifyToken != "" {
-		credentials[verifyTokenSetting] = cfg.VerifyToken
+		verifying.GetCredentials().Values[verifyTokenSetting] = cfg.VerifyToken
 	}
-	return CallbackVerification{Provider: account.Provider, Version: account.Version, Credentials: credentials, Settings: cfg.Values, Headers: account.Setup.RequestHeaders, Address: cfg.Address}, nil
+	return smscallback.Provider{Account: verifying, Settings: cfg.Values, Headers: account.Setup.RequestHeaders, Address: cfg.Address}, nil
 }
 
 // prepareSMSSender sets the callbacks of an SMS sender at the hook of key, when the adapter declares

@@ -8,7 +8,9 @@ import (
 	"testing"
 	"time"
 
+	providerexec "github.com/getsphericon/integrations"
 	integrationexecutor "github.com/getsphericon/integrations/executor"
+	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/providers/ses"
 	"github.com/riverqueue/river"
 	"github.com/riverqueue/river/rivertype"
@@ -21,7 +23,8 @@ import (
 )
 
 // sesReply is what the stand-in SES API answers a send with: the HTTP status and the
-// x-amzn-ErrorType header the SES v2 REST protocol names an error by.
+// x-amzn-ErrorType header the SES v2 REST protocol names an error by. The zero reply is an API that cannot be
+// reached.
 type sesReply struct {
 	status             int
 	errorType, message string
@@ -37,18 +40,18 @@ func sesReplying(t *testing.T, reply sesReply) messaging.EmailSender {
 		_, _ = fmt.Fprintf(w, `{"message":%q}`, reply.message)
 	}))
 	t.Cleanup(srv.Close)
+	if reply.status == 0 {
+		srv.Close()
+	}
 
 	registry := integrationexecutor.NewRegistry()
 	require.NoError(t, registry.Register(ses.NewWithHTTPClient(srv.Client())))
 	return messaging.ExecutorEmailSender{
 		Address:  "noreply@acme.com",
 		Executor: registry,
-		Authorization: messaging.AccountAuthorization{
-			Provider: ses.ID, SettingsVersion: 1,
-			Credentials: map[string]string{
-				"region": "us-east-2", "accessKeyId": "AKIATEST", "secretAccessKey": "shh", "endpoint": srv.URL,
-			},
-		},
+		Authorization: messaging.AccountAuthorization{Account: &v1.Account{ProviderId: ses.ID, SettingsVersion: 1, Access: providerexec.ByCredentials(map[string]string{
+			"region": "us-east-2", "accessKeyId": "AKIATEST", "secretAccessKey": "shh", "endpoint": srv.URL,
+		})}},
 	}
 }
 
@@ -98,12 +101,12 @@ func TestNoticeCancelledWhenNoRetryCuresTheRefusal(t *testing.T) {
 }
 
 // What a retry does cure keeps its retries: a throttled send, a quota that refills, a provider
-// that is down.
+// that is not reached.
 func TestNoticeRetriedWhenARetryCuresTheFailure(t *testing.T) {
 	for name, reply := range map[string]sesReply{
-		"throttled":            {http.StatusTooManyRequests, "TooManyRequestsException", "Maximum sending rate exceeded."},
-		"daily quota spent":    {http.StatusTooManyRequests, "TooManyRequestsException", "Daily message quota exceeded."},
-		"the provider is down": {http.StatusInternalServerError, "InternalFailure", "try again"},
+		"throttled":                   {http.StatusTooManyRequests, "TooManyRequestsException", "Maximum sending rate exceeded."},
+		"daily quota spent":           {http.StatusTooManyRequests, "TooManyRequestsException", "Daily message quota exceeded."},
+		"the provider is not reached": {},
 	} {
 		t.Run(name, func(t *testing.T) {
 			row := failedNotice(t, reply)

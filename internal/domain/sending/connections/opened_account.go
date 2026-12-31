@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 
+	providerexec "github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -28,8 +29,8 @@ type OpenedAccount struct {
 	// before the first and for a Provider that names none.
 	AccountID string
 	sealed    string
-	// oauth is the token of a keyed account, nil until authorizeKeyed or issueToken brings it.
-	oauth *v1.OAuthConnection
+	// token stands in for the keys of a keyed account, empty until authorizeKeyed or issueToken brings it.
+	token string
 }
 
 // ErrSettingsUnopened means an account's stored settings give no authorization: they do not open, or
@@ -98,10 +99,35 @@ func newAccount(setup providercatalog.Setup, values map[string]string) OpenedAcc
 	return OpenedAccount{Provider: setup.ProviderID, Version: setup.Version, Setup: setup, Authorization: values}
 }
 
-// SendCredentials are the settings an operation of the adapter takes. The keys of a keyed account are
-// none: they bring the token that stands in for them.
-func (account OpenedAccount) SendCredentials() map[string]string {
-	if account.Setup.Account == nil || account.Setup.Keyed {
+// ForExecutor is the account every operation of the adapter is called with. The keys of a keyed account go to
+// none: the token they bring stands in for them. Such an account is named by the client ID of the keys at
+// hand and not by the id it is saved with, so that a check of new keys says whose they are.
+func (account OpenedAccount) ForExecutor() *v1.Account {
+	out := &v1.Account{ProviderId: string(account.Provider), SettingsVersion: account.Version, Id: account.AccountID}
+	if account.Setup.Keyed {
+		out.Id = keysOf(account.Authorization).clientID
+		out.Access = &v1.Account_Oauth{Oauth: &v1.OAuthAccess{AccessToken: account.token, Settings: settingsBesideKeys(account.Authorization)}}
+		return out
+	}
+	out.Access = providerexec.ByCredentials(account.sendCredentials())
+	return out
+}
+
+// ForCallbacks is the account a callback is verified for, with only the credentials that verify it, nil for an
+// account that takes no delivery reports.
+func (account OpenedAccount) ForCallbacks() *v1.Account {
+	credentials := account.callbackCredentials()
+	if len(credentials) == 0 {
+		return nil
+	}
+	return &v1.Account{
+		ProviderId: string(account.Provider), SettingsVersion: account.Version, Id: account.AccountID,
+		Access: providerexec.ByCredentials(credentials),
+	}
+}
+
+func (account OpenedAccount) sendCredentials() map[string]string {
+	if account.Setup.Account == nil {
 		return nil
 	}
 	values := make(map[string]string)
@@ -115,7 +141,7 @@ func (account OpenedAccount) SendCredentials() map[string]string {
 	return values
 }
 
-func (account OpenedAccount) CallbackCredentials() map[string]string {
+func (account OpenedAccount) callbackCredentials() map[string]string {
 	if !account.Setup.DeliveryCallbacks {
 		return nil
 	}

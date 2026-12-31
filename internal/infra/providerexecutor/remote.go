@@ -43,9 +43,8 @@ func NewConn(target string, opts ...grpc.DialOption) (*grpc.ClientConn, error) {
 		grpc.WithChainUnaryInterceptor(noteCall), grpc.WithChainStreamInterceptor(noteStream), grpc.WithStatsHandler(headerWatch{}))...)
 }
 
-// errNeverSent marks a call of a remote executor of which nothing was written to any connection, so
-// that no copy of the executor can have run it.
-var errNeverSent = errors.New("provider executor was never reached")
+// errNeverRan marks a call that no copy of a remote executor can have run (neverRan).
+var errNeverRan = errors.New("no provider executor ran the call")
 
 // handover is what became of one operation's call of a remote executor.
 type handover struct {

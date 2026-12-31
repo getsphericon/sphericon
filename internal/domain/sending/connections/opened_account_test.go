@@ -23,7 +23,7 @@ func vonageAccount(t require.TestingT, authorization map[string]string) connecti
 func TestSMSCallbackCredentialsAreTheManifestsCallbackFields(t *testing.T) {
 	account := vonageAccount(t, map[string]string{"apiKey": "key", "apiSecret": "secret", "signatureSecret": "signing"})
 
-	credentials := account.CallbackCredentials()
+	credentials := account.ForCallbacks().GetCredentials().GetValues()
 
 	assert.Equal(t, map[string]string{"apiKey": "key", "signatureSecret": "signing"}, credentials)
 }
@@ -31,13 +31,13 @@ func TestSMSCallbackCredentialsAreTheManifestsCallbackFields(t *testing.T) {
 func TestSMSCallbackCredentialsNeedEveryCallbackOnlyField(t *testing.T) {
 	account := vonageAccount(t, map[string]string{"apiKey": "key", "apiSecret": "secret"})
 
-	credentials := account.CallbackCredentials()
+	verifying := account.ForCallbacks()
 
-	assert.Empty(t, credentials)
+	assert.Nil(t, verifying)
 }
 
-// Whatever the account holds, its callback credentials are empty exactly when the signature secret
-// (Vonage's one x-callback-only field) is, and otherwise are the account's own x-callback values.
+// Whatever the account holds, no account verifies its callbacks exactly when the signature secret
+// (Vonage's one x-callback-only field) is, and otherwise it has the account's own x-callback values.
 func TestSMSCallbackCredentialsFollowTheManifest(t *testing.T) {
 	rapid.Check(t, func(rt *rapid.T) {
 		value := rapid.SampledFrom([]string{"", "value"})
@@ -48,9 +48,10 @@ func TestSMSCallbackCredentialsFollowTheManifest(t *testing.T) {
 		}
 		account := vonageAccount(rt, authorization)
 
-		credentials := account.CallbackCredentials()
+		verifying := account.ForCallbacks()
 
-		assert.Equal(rt, authorization["signatureSecret"] == "", credentials == nil)
+		credentials := verifying.GetCredentials().GetValues()
+		assert.Equal(rt, authorization["signatureSecret"] == "", verifying == nil)
 		assert.Equal(rt, authorization["signatureSecret"], credentials["signatureSecret"])
 		for name, got := range credentials {
 			assert.True(rt, account.Setup.Account.Properties[name].Callback, name)

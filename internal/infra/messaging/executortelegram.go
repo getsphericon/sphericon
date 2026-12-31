@@ -6,7 +6,6 @@ import (
 
 	providerexec "github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
-	"google.golang.org/protobuf/types/known/durationpb"
 )
 
 var errTelegramUnconfirmed = fmt.Errorf("%w: telegram: provider operation unconfirmed", ErrAmbiguous)
@@ -17,18 +16,15 @@ type ExecutorTelegramBot struct {
 	Executor      providerexec.TelegramExecutor
 }
 
-func telegramOutcome(outcome v1.SendOutcome, diagnostic v1.Diagnostic, code int32, asked *durationpb.Duration) error {
-	switch outcome {
+func telegramOutcome(result *v1.SendResult) error {
+	switch result.GetOutcome() {
 	case v1.SendOutcome_SEND_OUTCOME_ACCEPTED:
 		return nil
 	case v1.SendOutcome_SEND_OUTCOME_REFUSED:
-		if err := executorRefusal(diagnostic, v1.FailureKind_FAILURE_KIND_UNSPECIFIED, asked); err != nil {
+		if err := executorRefusal(result); err != nil {
 			return err
 		}
-		return &TelegramError{
-			Code: int(code), Diagnostic: diagnostic,
-			RetryAfter: asked.AsDuration(),
-		}
+		return &TelegramError{Code: int(result.GetErrorCode()), Diagnostic: result.GetDiagnostic(), Kind: result.GetFailureKind()}
 	default:
 		return errTelegramUnconfirmed
 	}
@@ -36,8 +32,8 @@ func telegramOutcome(outcome v1.SendOutcome, diagnostic v1.Diagnostic, code int3
 
 func (b ExecutorTelegramBot) SendMessage(ctx context.Context, msg TelegramMessage) (TelegramSent, error) {
 	request := &v1.SendTelegramRequest{
-		ProviderId: string(b.Authorization.Provider), SettingsVersion: b.Authorization.SettingsVersion, Credentials: b.Authorization.Credentials,
-		ChatId: msg.ChatID, Text: msg.Text, ImageUrl: msg.ImageURL,
+		Account: b.Authorization.Account,
+		ChatId:  msg.ChatID, Text: msg.Text, ImageUrl: msg.ImageURL,
 		NoLinkPreview: msg.NoLinkPreview, UnsubscribeButton: msg.UnsubscribeButton,
 	}
 	for _, button := range msg.Buttons {
@@ -47,22 +43,19 @@ func (b ExecutorTelegramBot) SendMessage(ctx context.Context, msg TelegramMessag
 	if err != nil {
 		return TelegramSent{}, CallError(err)
 	}
-	if err := telegramOutcome(out.GetOutcome(), out.GetDiagnostic(), out.GetErrorCode(), out.GetRetryAfter()); err != nil {
+	if err := telegramOutcome(out.GetResult()); err != nil {
 		return TelegramSent{}, err
-	}
-	if out.GetMessageId() <= 0 {
-		return TelegramSent{}, errTelegramUnconfirmed
 	}
 	return TelegramSent{MessageID: out.GetMessageId()}, nil
 }
 
 func (b ExecutorTelegramBot) AnswerCallbackQuery(ctx context.Context, callbackID string) error {
 	out, err := b.Executor.AcknowledgeTelegram(ctx, &v1.AcknowledgeTelegramRequest{
-		ProviderId: string(b.Authorization.Provider), SettingsVersion: b.Authorization.SettingsVersion, Credentials: b.Authorization.Credentials,
+		Account:    b.Authorization.Account,
 		CallbackId: callbackID,
 	})
 	if err != nil {
 		return err
 	}
-	return telegramOutcome(out.GetOutcome(), out.GetDiagnostic(), out.GetErrorCode(), out.GetRetryAfter())
+	return telegramOutcome(out.GetResult())
 }

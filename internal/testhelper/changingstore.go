@@ -145,7 +145,7 @@ func (s *ChangingStore) Reads() []StoreRead {
 
 // ReadImportPage answers the next order of the window the request asks for.
 func (s *ChangingStore) ReadImportPage(_ context.Context, req *v1.ReadImportPageRequest) (*v1.ReadImportPageResponse, error) {
-	read := StoreRead{Shop: req.GetAccountId(), Checkpoint: string(req.GetCheckpoint())}
+	read := StoreRead{Shop: req.GetAccount().GetId(), Checkpoint: string(req.GetCheckpoint())}
 	bound := req.GetWindow().GetOccurredBefore()
 	if from := req.GetWindow().GetUpdatedFrom(); from != "" {
 		read.Changes, bound = true, req.GetWindow().GetUpdatedUntil()

@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	providerexec "github.com/getsphericon/integrations"
 	integrationexecutor "github.com/getsphericon/integrations/executor"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	provider "github.com/getsphericon/integrations/providers/telegram"
@@ -28,14 +29,12 @@ func fixtureBot(t *testing.T, apiURL, token string, transport http.RoundTripper)
 	executor := integrationexecutor.NewRegistry()
 	client := httptelemetry.New(httptelemetry.WithTransport(transport), httptelemetry.WithoutDestination())
 	require.NoError(t, executor.Register(provider.New(client, apiURL)))
-	return messaging.ExecutorTelegramBot{Executor: executor, Authorization: messaging.AccountAuthorization{
-		Provider: provider.ID, SettingsVersion: 1, Credentials: map[string]string{"token": token},
-	}}, executor
+	return messaging.ExecutorTelegramBot{Executor: executor, Authorization: messaging.AccountAuthorization{Account: &v1.Account{ProviderId: provider.ID, SettingsVersion: 1, Access: providerexec.ByCredentials(map[string]string{"token": token})}}}, executor
 }
 
 func botAccount(token string) *v1.CheckConnectionRequest {
 	return &v1.CheckConnectionRequest{
-		ProviderId: provider.ID, SettingsVersion: 1, Credentials: map[string]string{"token": token},
+		Account: &v1.Account{ProviderId: provider.ID, SettingsVersion: 1, Access: providerexec.ByCredentials(map[string]string{"token": token})},
 	}
 }
 
@@ -60,8 +59,9 @@ func TestConnectionFailureNeverExposesTheToken(t *testing.T) {
 	require.NotContains(t, err.Error(), token)
 
 	release, err := executor.ConfigureHook(t.Context(), &v1.ConfigureHookRequest{
-		ProviderId: provider.ID, SettingsVersion: 1, Credentials: map[string]string{"token": token},
-		Action: v1.HookAction_HOOK_ACTION_RELEASE, Url: "https://example.com/hooks/bot",
+		Account: &v1.Account{ProviderId: provider.ID, SettingsVersion: 1, Access: providerexec.ByCredentials(map[string]string{"token": token})},
+		Action:  v1.HookAction_HOOK_ACTION_RELEASE,
+		Url:     "https://example.com/hooks/bot",
 	})
 	require.NoError(t, err)
 	require.Equal(t, v1.IssueKind_ISSUE_KIND_TEMPORARILY_UNAVAILABLE, release.GetIssue().GetKind())

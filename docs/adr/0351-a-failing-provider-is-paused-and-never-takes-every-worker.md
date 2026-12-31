@@ -6,7 +6,7 @@ build: [3577, 3589, 3590, 3591, 3928, 4092]
 
 ## Context
 
-A call to an adapter ([[0293-one-provider-implementation-runs-embedded-or-over-grpc]]) has 15 seconds. A replica
+A send through an adapter ([[0293-one-provider-implementation-runs-embedded-or-over-grpc]]) has 15 seconds. A replica
 allows 2 calls at once to an account, and ten workers of a replica sent its Broadcasts. A Provider that hung
 could therefore hold every one of them once five accounts sent through it. Nothing stopped calls to a Provider
 that kept failing. The gRPC client had no load balancing set up, so a replica of the app stayed with one address
@@ -28,8 +28,10 @@ of a remote executor however many copies ran.
   of the Provider's other accounts and never pauses the Provider. An executor that cannot be reached still does.
 - **An Unconfirmed send is still never repeated**, by the breaker or by the transport (ADR 0245).
 - **A send no copy of a remote executor took waits.** A call of which gRPC wrote no header to any
-  connection reached no server, so its send is held back like one the router did not hand over. Once a
-  header was written the outcome is unknown, whatever the status code says.
+  connection reached no server, so its send is held back like one the router did not hand over. So is the send
+  an executor of another contract refused, which it does before it runs anything
+  ([[0293-one-provider-implementation-runs-embedded-or-over-grpc]]). Once a header was written, any other
+  error leaves the outcome unknown, whatever the status code says.
 - **A Provider's calls take at most half of the workers that call Providers**, by default. The operator can
   change the share. The limit per account stays. The share does not hold in the queue of the Warehouse feeds,
   which is theirs alone. Requests, which no worker makes, have a bound of their own: 16 calls at once to a

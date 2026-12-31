@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
@@ -491,9 +492,7 @@ func (m *Module) reconcileTopic(ctx context.Context, s *ent.Scoped, row *ent.Con
 		previous[i] = &v1.TopicParameters{Values: values}
 	}
 	result, err := m.catalog.SetTopicSubscription(ctx, &v1.TopicSubscriptionRequest{
-		ProviderId: string(account.ProviderID), SettingsVersion: account.Version,
-		AccountId: account.AccountID, TopicId: sent.TopicID, Url: sent.CallbackURL, Active: sent.DesiredActive,
-		Parameters: sent.Parameters, Credentials: account.Credentials, Oauth: account.OAuth,
+		Account: account.Account, TopicId: sent.TopicID, Url: sent.CallbackURL, Active: sent.DesiredActive, Parameters: sent.Parameters,
 		VerificationSettings: verification, PreviousParameters: previous,
 	})
 	if err != nil {
@@ -554,14 +553,18 @@ func (m *Module) TopicCallbackAddress(ctx context.Context, s *ent.Scoped, row *e
 	return item.CallbackURL, nil
 }
 
-// TopicOAuthCallback supplies the operator's verification material for OAuth adapters.
-func (m *Module) TopicOAuthCallback(ctx context.Context, row *ent.Connection, address string) (*v1.OAuthCallback, error) {
-	if row.ExternalAccount == nil || address == "" {
-		return nil, nil
+// CallbackAccount is the account whose Business events a callback carries. The deliveries to one a Member
+// authorized are signed by the operator's OAuth app, which it is reached by. Every other carries no access: its
+// deliveries are verified by the settings of the reception.
+func (m *Module) CallbackAccount(ctx context.Context, row *ent.Connection) (*v1.Account, error) {
+	if row.ExternalAccount == nil {
+		return &v1.Account{ProviderId: string(row.ProviderID), SettingsVersion: narrow.Uint32(int64(row.SettingsVersion))}, nil
 	}
 	setup, err := m.catalog.OAuthSetup(ctx, row.ProviderID)
 	if err != nil {
 		return nil, err
 	}
-	return &v1.OAuthCallback{Account: *row.ExternalAccount, ClientSecret: setup.App.ClientSecret, ExpectedUrl: address}, nil
+	return grantAccount{
+		provider: row.ProviderID, version: narrow.Uint32(int64(row.SettingsVersion)), id: *row.ExternalAccount,
+	}.by(setup.App), nil
 }

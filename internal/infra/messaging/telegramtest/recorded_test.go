@@ -10,6 +10,7 @@ import (
 	"strings"
 	"testing"
 
+	providerexec "github.com/getsphericon/integrations"
 	integrationexecutor "github.com/getsphericon/integrations/executor"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	provider "github.com/getsphericon/integrations/providers/telegram"
@@ -85,8 +86,9 @@ func releaseRecordedWebhook(t *testing.T, r recording, url string) {
 	t.Helper()
 	if os.Getenv("SPHERICON_TELEGRAM_RECORD") == "1" {
 		reply, err := r.executor.ConfigureHook(t.Context(), &v1.ConfigureHookRequest{
-			ProviderId: provider.ID, SettingsVersion: 1, Credentials: map[string]string{"token": r.token},
-			Action: v1.HookAction_HOOK_ACTION_RELEASE, Url: url,
+			Account: &v1.Account{ProviderId: provider.ID, SettingsVersion: 1, Access: providerexec.ByCredentials(map[string]string{"token": r.token})},
+			Action:  v1.HookAction_HOOK_ACTION_RELEASE,
+			Url:     url,
 		})
 		require.NoError(t, err)
 		require.Equal(t, v1.IssueKind_ISSUE_KIND_UNSPECIFIED, reply.GetIssue().GetKind())

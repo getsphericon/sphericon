@@ -145,19 +145,19 @@ func TestAnUnavailableCatalogKeepsItsCause(t *testing.T) {
 			return err
 		},
 		"a sender's options": func(ctx context.Context, catalog *providercatalog.Module) error {
-			_, err := catalog.SenderOptions(ctx, &integrationv1.ListOptionsRequest{ProviderId: account})
+			_, err := catalog.SenderOptions(ctx, &integrationv1.ListOptionsRequest{Account: &integrationv1.Account{ProviderId: account, Access: providerexec.ByCredentials(nil)}})
 			return err
 		},
 		"consent forms": func(ctx context.Context, catalog *providercatalog.Module) error {
-			_, err := catalog.ConsentForms(ctx, &integrationv1.ListConsentFormsRequest{ProviderId: account})
+			_, err := catalog.ConsentForms(ctx, &integrationv1.ListConsentFormsRequest{Account: &integrationv1.Account{ProviderId: account, Access: providerexec.ByCredentials(nil)}})
 			return err
 		},
 		"an authorization": func(ctx context.Context, catalog *providercatalog.Module) error {
-			_, err := catalog.OAuth(ctx, &integrationv1.OAuthRequest{ProviderId: account})
+			_, err := catalog.OAuth(ctx, &integrationv1.OAuthRequest{Account: &integrationv1.Account{ProviderId: account}})
 			return err
 		},
 		"a topic subscription": func(ctx context.Context, catalog *providercatalog.Module) error {
-			_, err := catalog.SetTopicSubscription(ctx, &integrationv1.TopicSubscriptionRequest{ProviderId: account})
+			_, err := catalog.SetTopicSubscription(ctx, &integrationv1.TopicSubscriptionRequest{Account: &integrationv1.Account{ProviderId: account, Access: providerexec.ByCredentials(nil)}})
 			return err
 		},
 	} {

@@ -264,8 +264,7 @@ func (m *Module) replace(ctx context.Context, s *ent.Scoped, c *claim, binding c
 		list = members
 	}
 	response, err := m.executor.ReplaceAdAudience(ctx, &v1.AdAudienceTarget{
-		ProviderId: string(binding.ProviderID), SettingsVersion: binding.Version, AccountId: binding.AccountID,
-		Credentials: binding.Credentials, Oauth: binding.OAuth, ExternalId: row.ExternalID, Name: row.Name,
+		Account: binding.Account, ExternalId: row.ExternalID, Name: row.Name,
 	}, list)
 	retry := retryAfter
 	if finding {
@@ -334,8 +333,7 @@ func (a answer) beside(issue *v1.Issue) answer {
 
 func (m *Module) read(ctx context.Context, row *ent.AdAudience, binding connections.AccountBinding) (answer, error) {
 	response, err := m.executor.ReadAdAudience(ctx, &v1.ReadAdAudienceRequest{
-		ProviderId: string(binding.ProviderID), SettingsVersion: binding.Version, AccountId: binding.AccountID,
-		Credentials: binding.Credentials, Oauth: binding.OAuth, ExternalId: row.ExternalID, Name: row.Name,
+		Account: binding.Account, ExternalId: row.ExternalID, Name: row.Name,
 		Progress: row.Progress,
 	})
 	if result, done, err := notDone(ctx, row, response.GetState(), response.GetIssue(), err, retryAfter); done {
@@ -366,8 +364,7 @@ func (m *Module) read(ctx context.Context, row *ent.AdAudience, binding connecti
 
 func (m *Module) delete(ctx context.Context, row *ent.AdAudience, binding connections.AccountBinding) (answer, error) {
 	response, err := m.executor.DeleteAdAudience(ctx, &v1.DeleteAdAudienceRequest{
-		ProviderId: string(binding.ProviderID), SettingsVersion: binding.Version, AccountId: binding.AccountID,
-		Credentials: binding.Credentials, Oauth: binding.OAuth, ExternalId: row.ExternalID, Name: row.Name,
+		Account: binding.Account, ExternalId: row.ExternalID, Name: row.Name,
 	})
 	if result, done, err := notDone(ctx, row, v1.AdAudienceState_AD_AUDIENCE_STATE_UNSPECIFIED, response.GetIssue(), err, removalRetryAfter); done {
 		return result, err

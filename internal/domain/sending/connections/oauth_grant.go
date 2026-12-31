@@ -20,11 +20,9 @@ import (
 // work only once.
 
 const (
-	// grantLease outlasts the Provider's calls, two at most, and the record of the answer, so a change
-	// that still runs is never raced, and one whose process stopped frees the grant.
+	// grantLease outlasts the Provider's calls, two of integrations.OAuthTimeout at most, and the record of
+	// the answer, so a change that still runs is never raced, and one whose process stopped frees the grant.
 	grantLease = time.Minute
-	// grantCallTimeout bounds the Provider's call, which outlives the request that needed it.
-	grantCallTimeout = 20 * time.Second
 	// grantWait is how long a change waits for the one in flight.
 	grantWait = 20 * time.Second
 
@@ -109,9 +107,7 @@ func (m *Module) leaseGrant(ctx context.Context, s *ent.Scoped, id int64, needs 
 // askGrant asks the Provider for a change of a grant. The call outlives a request that ends: the
 // Provider may have replaced the tokens by then, and only its answer has the new ones.
 func (m *Module) askGrant(ctx context.Context, request *v1.OAuthRequest) (*v1.OAuthResponse, error) {
-	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), grantCallTimeout)
-	defer cancel()
-	response, err := m.catalog.OAuth(ctx, request)
+	response, err := m.catalog.OAuth(context.WithoutCancel(ctx), request)
 	if err != nil {
 		return nil, err
 	}

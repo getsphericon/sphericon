@@ -183,7 +183,7 @@ func (catalogDataProvider) SetTopicSubscription(context.Context, *integrationv1.
 }
 
 func (catalogDataProvider) OAuth(ctx context.Context, req *integrationv1.OAuthRequest) (*integrationv1.OAuthResponse, error) {
-	if req.GetSettings()["zone"] != "north" || req.GetSettings()["secret"] != "example-credential" {
+	if settings := req.GetAccount().GetOauthClient().GetSettings(); settings["zone"] != "north" || settings["secret"] != "example-credential" {
 		return &integrationv1.OAuthResponse{Issue: &integrationv1.Issue{Kind: integrationv1.IssueKind_ISSUE_KIND_INVALID_CREDENTIALS}}, nil
 	}
 	return (&catalogExecutor{}).OAuth(ctx, req)
@@ -513,7 +513,7 @@ func (e *catalogExecutor) CheckConnection(context.Context, *integrationv1.CheckC
 
 func (e *catalogExecutor) OAuth(_ context.Context, req *integrationv1.OAuthRequest) (*integrationv1.OAuthResponse, error) {
 	return &integrationv1.OAuthResponse{
-		AuthorizationUrl: "https://example.com/authorize?account=" + url.QueryEscape(req.GetAccount()),
+		AuthorizationUrl: "https://example.com/authorize?account=" + url.QueryEscape(req.GetAccount().GetId()),
 	}, nil
 }
 

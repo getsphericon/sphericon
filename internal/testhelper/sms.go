@@ -79,7 +79,7 @@ func (f *FakeSMS) ThrottleNext(wait time.Duration) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	f.refuseNext = smsRefusal(integrationv1.FailureKind_FAILURE_KIND_THROTTLED, 0)
-	f.refuseNext.RetryAfter = durationpb.New(wait)
+	f.refuseNext.Result.RetryAfter = durationpb.New(wait)
 }
 
 // RefuseAll refuses every send until AcceptAll.
@@ -95,7 +95,7 @@ func (f *FakeSMS) GoSilent() {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	f.refuseAll = &integrationv1.SendSMSResponse{
-		Outcome: integrationv1.SendOutcome_SEND_OUTCOME_REFUSED, Diagnostic: integrationv1.Diagnostic_DIAGNOSTIC_PROVIDER_TRANSPORT,
+		Result: &integrationv1.SendResult{Outcome: integrationv1.SendOutcome_SEND_OUTCOME_REFUSED, Diagnostic: integrationv1.Diagnostic_DIAGNOSTIC_PROVIDER_TRANSPORT},
 	}
 }
 
@@ -134,8 +134,7 @@ func (f *FakeSMS) HookURLs() []string {
 
 func smsRefusal(kind integrationv1.FailureKind, code int32) *integrationv1.SendSMSResponse {
 	return &integrationv1.SendSMSResponse{
-		Outcome: integrationv1.SendOutcome_SEND_OUTCOME_REFUSED, Diagnostic: integrationv1.Diagnostic_DIAGNOSTIC_PROVIDER_REFUSED,
-		FailureKind: kind, ErrorCode: code,
+		Result: &integrationv1.SendResult{Outcome: integrationv1.SendOutcome_SEND_OUTCOME_REFUSED, Diagnostic: integrationv1.Diagnostic_DIAGNOSTIC_PROVIDER_REFUSED, FailureKind: kind, ErrorCode: code},
 	}
 }
 
@@ -153,7 +152,7 @@ func (f *FakeSMS) sendSMS(req *integrationv1.SendSMSRequest) *integrationv1.Send
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	switch {
-	case f.revoked(req.GetCredentials()):
+	case f.revoked(req.GetAccount().GetCredentials().GetValues()):
 		return smsRefusal(integrationv1.FailureKind_FAILURE_KIND_AUTHENTICATION, 0)
 	case f.refuseAll != nil:
 		return proto.CloneOf(f.refuseAll)
@@ -167,13 +166,13 @@ func (f *FakeSMS) sendSMS(req *integrationv1.SendSMSRequest) *integrationv1.Send
 		HookURL: req.GetDeliveryCallbackUrl(),
 	}
 	f.texts = append(f.texts, text)
-	return &integrationv1.SendSMSResponse{Outcome: integrationv1.SendOutcome_SEND_OUTCOME_ACCEPTED, MessageId: text.ID}
+	return &integrationv1.SendSMSResponse{Result: &integrationv1.SendResult{Outcome: integrationv1.SendOutcome_SEND_OUTCOME_ACCEPTED}, MessageId: text.ID}
 }
 
 func (f *FakeSMS) checkConnection(ctx context.Context, req *integrationv1.CheckConnectionRequest) (*integrationv1.CheckConnectionResponse, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	if f.revoked(req.GetCredentials()) {
+	if f.revoked(req.GetAccount().GetCredentials().GetValues()) {
 		return &integrationv1.CheckConnectionResponse{
 			Access: integrationv1.CheckState_CHECK_STATE_UNAVAILABLE, Issue: &integrationv1.Issue{Kind: integrationv1.IssueKind_ISSUE_KIND_INVALID_CREDENTIALS},
 		}, nil
@@ -184,7 +183,7 @@ func (f *FakeSMS) checkConnection(ctx context.Context, req *integrationv1.CheckC
 func (f *FakeSMS) configureHook(ctx context.Context, req *integrationv1.ConfigureHookRequest) (*integrationv1.ConfigureHookResponse, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	if f.revoked(req.GetCredentials()) {
+	if f.revoked(req.GetAccount().GetCredentials().GetValues()) {
 		return &integrationv1.ConfigureHookResponse{Issue: &integrationv1.Issue{Kind: integrationv1.IssueKind_ISSUE_KIND_INVALID_CREDENTIALS}}, nil
 	}
 	if f.hookAnswer != nil {
@@ -210,7 +209,7 @@ func (f *FakeSMS) verifyCallback(req *integrationv1.VerifyCallbackRequest) *inte
 		return &integrationv1.VerifyCallbackResponse{Outcome: integrationv1.CallbackOutcome_CALLBACK_OUTCOME_MALFORMED}
 	}
 	signed := callback.Secret == ""
-	for _, value := range req.GetCredentials() {
+	for _, value := range req.GetAccount().GetCredentials().GetValues() {
 		signed = signed || value == callback.Secret
 	}
 	if !signed || callback.URL != req.GetUrl() {

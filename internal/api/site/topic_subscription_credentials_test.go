@@ -52,14 +52,15 @@ func (d *keySigningDesk) CheckConnection(ctx context.Context, req *v1.CheckConne
 		return &v1.CheckConnectionResponse{Issue: &v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_REQUEST_REFUSED}}, nil
 	}
 	asked := proto.CloneOf(req)
-	asked.Credentials = d.admitted(req.GetCredentials())
+	asked.Account.Access = providerexec.ByCredentials(d.admitted(req.GetAccount().GetCredentials().GetValues()))
 	return d.ManagedSupportDesk.CheckConnection(ctx, asked)
 }
 
 func (d *keySigningDesk) SetTopicSubscription(ctx context.Context, req *v1.TopicSubscriptionRequest) (*v1.TopicSubscriptionResponse, error) {
-	made := map[string]string{"secret": req.GetCredentials()["apiKey"]}
+	made := map[string]string{"secret": req.GetAccount().GetCredentials().GetValues()["apiKey"]}
 	asked := proto.CloneOf(req)
-	asked.Credentials, asked.VerificationSettings = d.admitted(req.GetCredentials()), made
+	asked.Account.Access = providerexec.ByCredentials(d.admitted(req.GetAccount().GetCredentials().GetValues()))
+	asked.VerificationSettings = made
 	response, err := d.ManagedSupportDesk.SetTopicSubscription(ctx, asked)
 	if err == nil && response.GetIssue() == nil {
 		response.VerificationSettings = made
@@ -211,7 +212,7 @@ func (d *authorizedDesk) OAuth(ctx context.Context, req *v1.OAuthRequest) (*v1.O
 
 func (d *authorizedDesk) SetTopicSubscription(ctx context.Context, req *v1.TopicSubscriptionRequest) (*v1.TopicSubscriptionResponse, error) {
 	asked := proto.CloneOf(req)
-	asked.AccountId, asked.Oauth, asked.Credentials = "desk-42", nil, map[string]string{"apiKey": "desk-key"}
+	asked.Account.Id, asked.Account.Access = "desk-42", providerexec.ByCredentials(map[string]string{"apiKey": "desk-key"})
 	return d.ManagedSupportDesk.SetTopicSubscription(ctx, asked)
 }
 

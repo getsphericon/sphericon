@@ -5571,6 +5571,10 @@ const (
 	ConnectionInitechUnauthorizedStoreID = 4203003
 	// ConnectionInitechUnauthorizedStoreName is from fixtures/connections.
 	ConnectionInitechUnauthorizedStoreName = "Initech unauthorized store"
+	// ConnectionInitechUnreadableKeysID is from fixtures/connections.
+	ConnectionInitechUnreadableKeysID = 4203010
+	// ConnectionInitechUnreadableKeysName is from fixtures/connections.
+	ConnectionInitechUnreadableKeysName = "Initech unreadable keys"
 	// ConnectionInitechUnreadableStoreID is from fixtures/connections.
 	ConnectionInitechUnreadableStoreID = 4203002
 	// ConnectionInitechUnreadableStoreName is from fixtures/connections.

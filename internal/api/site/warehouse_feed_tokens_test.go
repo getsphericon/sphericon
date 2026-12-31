@@ -44,24 +44,24 @@ func (k *keyedWarehouse) CheckConnection(ctx context.Context, req *v1.CheckConne
 	if err != nil || response.GetIssue() != nil {
 		return response, err
 	}
-	known := &v1.CheckConnectionRequest{Credentials: k.credentials(), WarehouseFeed: req.GetWarehouseFeed()}
+	known := &v1.CheckConnectionRequest{Account: &v1.Account{Access: integrations.ByCredentials(k.credentials())}, WarehouseFeed: req.GetWarehouseFeed()}
 	report, err := k.warehouse.CheckConnection(ctx, known)
 	response.Features = report.GetFeatures()
 	return response, err
 }
 
 func (k *keyedWarehouse) credentials() map[string]string {
-	return k.warehouse.Database(feedDatabase).Connection().GetCredentials()
+	return k.warehouse.Database(feedDatabase).Connection().GetAccount().GetCredentials().GetValues()
 }
 
 // admitted is target as the database knows it, or why it is refused.
 func (k *keyedWarehouse) admitted(ctx context.Context, target *v1.WarehouseTableTarget) (*v1.WarehouseTableTarget, *v1.Issue) {
-	response, err := k.keyedFeed.CheckConnection(ctx, &v1.CheckConnectionRequest{Oauth: target.GetOauth()})
+	response, err := k.keyedFeed.CheckConnection(ctx, &v1.CheckConnectionRequest{Account: target.GetAccount()})
 	if err != nil || response.GetIssue() != nil {
 		return nil, issueOf(v1.IssueKind_ISSUE_KIND_INVALID_CREDENTIALS)
 	}
 	known := proto.CloneOf(target)
-	known.Oauth, known.Credentials = nil, k.credentials()
+	known.Account.Access = integrations.ByCredentials(k.credentials())
 	return known, nil
 }
 

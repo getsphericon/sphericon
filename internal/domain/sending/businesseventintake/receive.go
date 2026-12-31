@@ -24,7 +24,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/inboundfacts"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 )
 
 // Module receives the Business events of Connections and records them.
@@ -87,13 +86,17 @@ func (m *Module) ReceiveDirect(ctx context.Context, in inboundfacts.Callback) (i
 	if err != nil || m.callbacks == nil {
 		return inboundfacts.Answer{}, inboundfacts.ErrUnavailable
 	}
-	oauth, err := m.connections.TopicOAuthCallback(ctx, row, address)
+	account, err := m.connections.CallbackAccount(ctx, row)
 	if err != nil {
 		return inboundfacts.Answer{}, inboundfacts.ErrUnavailable
 	}
 	req := &v1.VerifyCallbackRequest{
-		ProviderId: string(row.ProviderID), SettingsVersion: narrow.Uint32(int64(row.SettingsVersion)), Method: in.Method, Url: requested, Body: in.Body,
-		Oauth: oauth, Settings: verification.Settings, Headers: inbound.Headers(in.Header, verification.Headers),
+		Account: account, Method: in.Method, Url: requested, Body: in.Body, Headers: inbound.Headers(in.Header, verification.Headers),
+	}
+	if account.GetOauthClient() != nil {
+		req.ExpectedUrl = address
+	} else {
+		req.Settings = verification.Settings
 	}
 	return m.verifyBusinessEvents(ctx, row, req, in.Key)
 }
