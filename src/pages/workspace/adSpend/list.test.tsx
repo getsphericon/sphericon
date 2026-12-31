@@ -1,6 +1,8 @@
+import type { AnyRouter, RouterHistory } from '@tanstack/react-router'
 import { http } from 'msw'
 import { beforeEach, expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
+import type { Locator } from 'vitest/browser'
 
 import type { SiteAdSpendFile, SiteAdSpendResource } from '../../../generated/site-orval/models.ts'
 import {
@@ -17,8 +19,10 @@ import { Route as entryRoute } from '../../../routes/workspaces/$workspaceId/ana
 import { Route as importRoute } from '../../../routes/workspaces/$workspaceId/analytics/ad-spend/import.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { page, workspace } from '../../../test/payloads.ts'
+import { idle } from '../../../test/queryClients.ts'
 import { recording, requestTarget } from '../../../test/recording.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
+import { requestGate } from '../../../test/requestGate.ts'
 import { routeMount } from '../../../test/routeMount.ts'
 import { siteRefusal } from '../../../test/siteRefusal.ts'
 import { worker } from '../../../test/worker.ts'
@@ -167,6 +171,88 @@ test('without ad_spend:manage the list only shows, with the ID beside the name',
   await expect.element(screen.getByRole('link', { name: 'Spring sale' })).not.toBeInTheDocument()
   await expect.element(screen.getByRole('button', { name: 'Add spend' })).not.toBeInTheDocument()
   await expect.element(screen.getByRole('checkbox')).not.toBeInTheDocument()
+})
+
+// Leaving the window while the entry is still previewed asks about the changes and saves nothing, also
+// when the preview answers before the person does.
+test.each<[string, (dialog: Locator, router: AnyRouter) => Promise<void> | void]>([
+  ['closed', async (dialog) => dialog.getByRole('button', { name: 'Close' }).click()],
+  [
+    'left',
+    (_, router) => {
+      const history: RouterHistory = router.history
+      history.push(LIST)
+    },
+  ],
+])('saves no entry whose window was %s during its preview', async (_, leave) => {
+  const gate = requestGate()
+  const sent: unknown[] = []
+  worker.use(
+    getSiteAdSpendEntriesGetMockHandler({
+      id: '7',
+      campaignName: 'Spring sale',
+      campaignId: '',
+      firstDay: '2026-03-01',
+      lastDay: '2026-03-03',
+      currency: 'USD',
+      spend: '100.00',
+    }),
+    getSiteAdSpendEntriesPreviewMockHandler(async () => {
+      await gate.hold()
+      return { elsewhere: [] }
+    }),
+    http.put(getSiteAdSpendEntriesUpdateUrl(':workspaceId', ':entryId'), recording(sent)),
+  )
+  const { screen, router } = await renderAdSpend(`${LIST}/entries/7`)
+  const dialog = screen.getByRole('dialog', { name: 'Edit spend' })
+  await dialog.getByRole('textbox', { name: 'Amount spent' }).fill('90')
+  await dialog.getByRole('button', { name: 'Save' }).click()
+  await gate.received
+
+  await leave(dialog, router)
+  const question = screen.getByRole('dialog', { name: 'Leave without saving?' })
+  await expect.element(question).toBeVisible()
+  gate.release()
+  await idle()
+  await question.getByRole('button', { name: 'Leave' }).click()
+
+  await expect.poll(() => router.state.location.pathname).toBe(LIST)
+  await idle()
+  expect(sent).toEqual([])
+})
+
+// A preview keeps nothing, so closing during it still asks about the chosen file.
+test('asks before it closes a file that is being checked', async () => {
+  const gate = requestGate()
+  worker.use(
+    getSiteAdSpendPreviewFileMockHandler(async () => {
+      await gate.hold()
+      return HOLDS
+    }),
+  )
+  const { screen } = await renderAdSpend(`${LIST}/import`)
+  const dialog = screen.getByRole('dialog', { name: 'Import ad spend' })
+  await expect.element(dialog.getByRole('button', { name: 'Check file' })).toBeVisible()
+  const file = new File(['day,campaign,currency,cost\n'], 'spend.csv', { type: 'text/csv' })
+  const input = document.querySelector<HTMLInputElement>('input[type="file"]')
+  await userEvent.upload(input ?? document.body, file)
+  await dialog.getByRole('button', { name: 'Check file' }).click()
+  await gate.received
+
+  await dialog.getByRole('button', { name: 'Close' }).click()
+
+  await expect.element(screen.getByRole('dialog', { name: 'Leave without saving?' })).toBeVisible()
+  gate.release()
+})
+
+// A filter of origin that matches nothing offers to clear it, not to add the first spend.
+test('clears a filter of origin that matches nothing', async () => {
+  worker.use(getSiteAdSpendListMockHandler(page([])))
+  const { screen, router } = await renderAdSpend(`${LIST}?origin=%5B%22file%22%5D`)
+
+  await screen.getByRole('button', { name: 'Clear filter', exact: true }).click()
+
+  await expect.poll(() => router.state.location.search).toEqual({})
 })
 
 // The file is read first, and its right rows are added only once the person has seen the wrong ones.

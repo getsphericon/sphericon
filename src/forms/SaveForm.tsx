@@ -19,12 +19,13 @@ import { submitForm } from './submitForm.ts'
 // In a modal it asks before the person closes it with edits (`CloseGuard`). `saving` is the write
 // that carries them, where `pending` also blocks the form for another one. `savesNothing` is a
 // form whose answer shows in the same modal (a lookup, a test send, a preview): there is nothing
-// to lose, so it asks nothing.
+// to lose, so it asks nothing. `onAsk` is called when it asks.
 export function SaveForm({
   form,
   pending,
   saving = pending,
   savesNothing = false,
+  onAsk,
   id,
   children,
 }: {
@@ -32,6 +33,7 @@ export function SaveForm({
   pending: boolean
   saving?: boolean
   savesNothing?: boolean
+  onAsk?: () => void
   id?: string
   children: ReactNode
 }) {
@@ -55,7 +57,7 @@ export function SaveForm({
           {children}
         </Fieldset>
       </form>
-      <CloseGuard unsaved={changed && !saving && !savesNothing} />
+      <CloseGuard unsaved={changed && !saving && !savesNothing} onAsk={onAsk} />
     </>
   )
 }

@@ -100,7 +100,7 @@ func (m *Module) PreviewFile(ctx context.Context, s *ent.Scoped, in FileInput) (
 	if err != nil {
 		return File{}, err
 	}
-	found, err := near(ctx, s, right(r.items))
+	found, err := near(ctx, s, saying(r.items))
 	if err != nil {
 		return File{}, err
 	}

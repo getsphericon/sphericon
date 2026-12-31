@@ -94,8 +94,9 @@ type Invoker interface {
 	// replaces the one before, so send the last days again whenever the platform corrects them. A day the
 	// platform no longer reports is sent as a row that spent `0`.
 	//
-	// A row that is refused does not stop the others. Two rows of one request for the same account,
-	// campaign and day are both refused: add up what they spent first.
+	// A row that breaks this schema, such as negative `clicks` or a too long `campaignId`, refuses the
+	// whole request. A row refused for another reason does not stop the others. Two rows of one request
+	// for the same account, campaign and day are both refused: add up what they spent first.
 	//
 	// POST /ad-spend/batch
 	AdSpendBatchUpsert(ctx context.Context, request *UpsertAdSpendInput, params AdSpendBatchUpsertParams, options ...RequestOption) (*UpsertAdSpendResult, error)
@@ -2213,8 +2214,9 @@ func (c *Client) onResponse(ctx context.Context, resp *http.Response) error {
 // replaces the one before, so send the last days again whenever the platform corrects them. A day the
 // platform no longer reports is sent as a row that spent `0`.
 //
-// A row that is refused does not stop the others. Two rows of one request for the same account,
-// campaign and day are both refused: add up what they spent first.
+// A row that breaks this schema, such as negative `clicks` or a too long `campaignId`, refuses the
+// whole request. A row refused for another reason does not stop the others. Two rows of one request
+// for the same account, campaign and day are both refused: add up what they spent first.
 //
 // POST /ad-spend/batch
 func (c *Client) AdSpendBatchUpsert(ctx context.Context, request *UpsertAdSpendInput, params AdSpendBatchUpsertParams, options ...RequestOption) (*UpsertAdSpendResult, error) {

@@ -52,6 +52,12 @@ func right(items []batch.Item[checked]) []checked {
 	return lo.FilterMap(items, func(i batch.Item[checked], _ int) (checked, bool) { return i.Value, i.Err == nil })
 }
 
+// saying are the rows, wrong or right, that say what campaign and day they are of: the ones whose
+// campaigns settle needs to find among the rows held.
+func saying(items []batch.Item[checked]) []checked {
+	return lo.FilterMap(items, func(i batch.Item[checked], _ int) (checked, bool) { return i.Value, i.Value.named() })
+}
+
 // refuseRepeated refuses each right row that another row is of the same campaign, account and day as,
 // also one that is wrong elsewhere: what it would have said is a part of the sum all the same.
 func refuseRepeated(items []batch.Item[checked]) []batch.Item[checked] {
@@ -135,21 +141,21 @@ func heldOf(rows []*ent.AdSpend, origin adspendorigin.Origin) held {
 
 // settle gives a row with only an id the name held under it, which a later row may give alone. It gives
 // a row with only a name the id of the one campaign held under it, so that it replaces
-// that campaign's row, and refuses it as ErrAmbiguous when several are.
+// that campaign's row, and refuses it as ErrAmbiguous when several are. A wrong row gets them too, so
+// that it counts as a row of its campaign, and keeps its own refusal.
 func (h held) settle(items []batch.Item[checked]) []batch.Item[checked] {
 	for n, i := range items {
-		if i.Err != nil {
+		if !i.Value.named() {
 			continue
 		}
 		if i.Value.CampaignID != "" {
 			items[n].Value.CampaignName = cmp.Or(i.Value.CampaignName, h.nameOfID[i.Value.byID()])
 			continue
 		}
-		switch ids := h.idsOfName[i.Value.byName()]; len(ids) {
-		case 0:
-		case 1:
+		switch ids := h.idsOfName[i.Value.byName()]; {
+		case len(ids) == 1:
 			items[n].Value.CampaignID = ids[0]
-		default:
+		case len(ids) > 1 && i.Err == nil:
 			items[n].Err = ErrAmbiguous
 		}
 	}

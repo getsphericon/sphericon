@@ -210,6 +210,40 @@ func TestExternalAWrongRowOfAdSpendStopsNoOther(t *testing.T) {
 	assert.Equal(t, []externalapi.MoneyAmount{"10.00"}, kept)
 }
 
+// A row by the name alone that is wrong elsewhere is still a row of the campaign held under that name.
+func TestExternalAWrongRowOfAdSpendByNameRefusesTheRowOfItsCampaign(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := noAdSpendClient(t, env)
+	sendSpend(t, c, spendRow(t, "17", "2026-03-01", "1"))
+	before := listedSpend(t, c, externalapi.AdSpendListParams{})
+	renamed := spendRow(t, "17", "2026-03-01", "10")
+	renamed.CampaignName = externalapi.NewOptNilAdCampaignName("Renamed")
+
+	results := sendSpend(t, c, renamed, spendRow(t, "", "2026-03-01", "1.005"))
+
+	failed := externalapi.AdSpendBatchStatusFailed
+	statuses := spendStatuses(results)
+	assert.Equal(t, []externalapi.AdSpendBatchStatus{failed, failed}, statuses)
+	ownFields := testhelper.FieldDetails(results[1].Error.Value.Errors)
+	assert.Contains(t, ownFields, "/rows/1/spend")
+	after := listedSpend(t, c, externalapi.AdSpendListParams{})
+	assert.Equal(t, before, after)
+}
+
+// 1 January of the year 1 is no day of spend: its row is refused at its field.
+func TestExternalAdSpendOfTheZeroDayIsRefused(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := noAdSpendClient(t, env)
+
+	results := sendSpend(t, c, spendRow(t, "17", "0001-01-01", "1"), spendRow(t, "", "0001-01-01", "2"))
+
+	failed := externalapi.AdSpendBatchStatusFailed
+	statuses := spendStatuses(results)
+	assert.Equal(t, []externalapi.AdSpendBatchStatus{failed, failed}, statuses)
+	fields := testhelper.FieldDetails(results[0].Error.Value.Errors)
+	assert.Contains(t, fields, "/rows/0/day")
+}
+
 func TestExternalTheAdSpendListIsNarrowedToAPeriod(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeAdSpendRead)

@@ -121,7 +121,7 @@ function FileForm({
 
   // A refusal of the file names no field (the body is the file): it shows above the buttons.
   return (
-    <SaveForm form={form} pending={pending}>
+    <SaveForm form={form} pending={pending} saving={load.isPending}>
       <Stack>
         <Text variant="description" size="sm" c="dimmed">
           {t(($) => $.adSpend.file.description)}
@@ -180,7 +180,7 @@ function FileForm({
         />
       </Stack>
       <form.AppForm>
-        <form.LeaveGuard message={t(($) => $.leave.message)} pending={pending} />
+        <form.LeaveGuard message={t(($) => $.leave.message)} pending={load.isPending} />
       </form.AppForm>
     </SaveForm>
   )

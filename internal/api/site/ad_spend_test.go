@@ -326,6 +326,29 @@ func TestAFileOfAdSpendWithIDsReplacesTheOneWithNames(t *testing.T) {
 	assert.Equal(t, before, after)
 }
 
+// A row by the name alone that is wrong elsewhere is still a row of the campaign held under that name.
+func TestAFileOfAdSpendMatchesAWrongRowByNameWithTheRowsHeld(t *testing.T) {
+	env := testhelper.Setup(t)
+	owner := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
+	iso, point := siteapi.ContactImportDateFormatYyyyMinusMmMinusDd, siteapi.ContactImportDecimalSeparatorPoint
+	loadSpend(t, owner, "day,campaign_id,campaign,currency,spend\n2026-03-01,17,Brand,USD,1\n", iso, point)
+	before := initechSpend(t, owner)
+	file := "day,campaign_id,campaign,currency,spend\n2026-03-01,17,Renamed,USD,10\n2026-03-01,,Brand,USD,five\n"
+
+	previewed, err := previewSpend(t, owner, file)
+	require.NoError(t, err)
+	loaded := loadSpend(t, owner, file+"2026-03-02,17,Brand,USD,2\n", iso, point)
+
+	lines := lo.Map(previewed.Wrong, func(w siteapi.SiteAdSpendWrongRow, _ int) int32 { return w.Line })
+	assert.Equal(t, []int32{2, 3}, lines)
+	assert.Contains(t, previewed.Wrong[1].Reason, "spend: ")
+	assert.Equal(t, previewed.Wrong, loaded.Wrong)
+	rows := initechSpend(t, owner)
+	kept := spendLines(rows)
+	assert.Equal(t, []string{"2026-03-02 Brand 2.00 USD", "2026-03-01 Brand 1.00 USD"}, kept)
+	assert.Equal(t, before[0], rows[1], "the row held is as it was, with its ID and its campaign's")
+}
+
 // Of two rows of one campaign and day neither is kept, also when one gives only the name or is wrong in
 // another cell.
 func TestAFileOfAdSpendKeepsNoRowOfARepeatedPair(t *testing.T) {
