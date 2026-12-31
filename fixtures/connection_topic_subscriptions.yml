@@ -33,7 +33,7 @@
   desired_active: true
   active: false
   subscription_state: failed
-  issue: temporarily_unavailable
+  issue: temporarilyUnavailable
   registered_at: '{{daysAgo 1}}'
   callback_key: fixture-erased-order-key
   callback_url: https://app.example.com/hooks/connections/fixture-erased-order-key
@@ -249,7 +249,7 @@
   desired_active: true
   active: false
   subscription_state: failed
-  issue: temporarily_unavailable
+  issue: temporarilyUnavailable
   registered_at: '{{daysAgo 1}}'
   # A secret its service made, which the Secret re-encryption sweeps.
   verification_settings_encrypted: '{{ encrypt "{\"secret\":\"fixture-made-secret\"}" }}'
@@ -267,7 +267,7 @@
   desired_active: true
   active: false
   subscription_state: failed
-  issue: temporarily_unavailable
+  issue: temporarilyUnavailable
   registered_at: '{{daysAgo 1}}'
   callback_key: fixture-status-failed-key
   callback_url: https://app.example.com/hooks/connections/fixture-status-failed-key

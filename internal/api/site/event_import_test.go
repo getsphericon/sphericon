@@ -5,6 +5,7 @@ import (
 	"net/http/httptest"
 	"sync/atomic"
 	"testing"
+	"time"
 
 	providerexec "github.com/getsphericon/integrations"
 	"github.com/getsphericon/integrations/integrationstest"
@@ -26,6 +27,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/usecase/segmentpreview"
 	"github.com/getsphericon/sphericon/internal/vocabulary/businesseventprocessing"
 	"github.com/getsphericon/sphericon/internal/vocabulary/importstream"
 )
@@ -196,6 +198,66 @@ func TestSiteImportedTicketHistoryStartsNothing(t *testing.T) {
 			assert.Equal(t, int32(0), received.Load())
 		})
 	}
+}
+
+// A stream is imported on its own: the replies are recorded, no closure is, and the address the service delivers
+// to stays the one it was given.
+func TestSiteImportOfTheRepliesRecordsThemAndKeepsTheReceptionAddress(t *testing.T) {
+	for name, execution := range ticketDeskModes(t) {
+		t.Run(name, func(t *testing.T) {
+			_, provider := ticketDesk()
+			env := testhelper.SetupAtFixturesNow(t, execution(provider))
+			ivy := env.SiteActor(t, fixtures.TopicDeskOwnerEmail)
+			params := siteapi.SiteStreamImportsStartParams{
+				WorkspaceID: eid(fixtures.TopicDeskID), ConnectionID: eid(fixtures.ConnectionTopicDeskSignedID), StreamID: "replies",
+			}
+
+			// test writes: the import is the operation under test.
+			_, err := ivy.SiteStreamImportsStart(t.Context(), params)
+			workClosures(t, env)
+
+			require.NoError(t, err)
+			stream, err := env.Unscoped.ConnectionImportStream.Query().Where(connectionimportstream.ConnectionID(fixtures.ConnectionTopicDeskSignedID)).Only(t.Context())
+			require.NoError(t, err)
+			assert.Equal(t, importstream.Complete, stream.ImportState)
+			assert.Equal(t, int64(1), stream.Progress.Created)
+			assert.Equal(t, int64(0), stream.Progress.Skipped)
+			reply, err := env.Unscoped.Event.Query().Where(event.WorkspaceID(fixtures.TopicDeskID), event.Action("Ticket Replied")).Only(t.Context())
+			require.NoError(t, err)
+			assert.Equal(t, "reply-a", reply.Properties["ticket"])
+			assert.Equal(t, int64(fixtures.ContactTopicDeskNiaID), lo.FromPtr(reply.ContactID))
+			assert.Equal(t, time.Date(2024, time.December, 1, 12, 34, 56, 0, time.UTC), reply.OccurredAt.UTC())
+			closures := recordedClosures(t, env)
+			assert.Empty(t, closures)
+			connection, err := env.Unscoped.Connection.Get(t.Context(), fixtures.ConnectionTopicDeskSignedID)
+			require.NoError(t, err)
+			assert.Equal(t, "topic-desk-signed", connection.ReceptionKey)
+		})
+	}
+}
+
+// A Segment over an Event counts the Contacts whose Events were imported, as it does those delivered.
+func TestSiteImportedTicketClosuresCountInASegment(t *testing.T) {
+	_, provider := ticketDesk()
+	env := testhelper.SetupAtFixturesNow(t, testhelper.WithEmbeddedProvider(provider))
+	ivy := env.SiteActor(t, fixtures.TopicDeskOwnerEmail)
+	params := siteapi.SiteStreamImportsStartParams{
+		WorkspaceID: eid(fixtures.TopicDeskID), ConnectionID: eid(fixtures.ConnectionTopicDeskFreshID), StreamID: "closures",
+	}
+	closedATicket := testhelper.SegmentCondition(t, `{"kind":"group","combinator":"and","entries":[
+		{"kind":"event","selection":{"kind":"customer","action":"Ticket Closed"},"operator":"atLeast","times":1}
+	]}`)
+
+	// test writes: the import is the operation under test.
+	_, err := ivy.SiteStreamImportsStart(t.Context(), params)
+	workClosures(t, env)
+
+	require.NoError(t, err)
+	preview := testhelper.Module[*segmentpreview.UseCase](env)
+	counts, err := preview.Run(t.Context(), env.DB.Scoped(fixtures.TopicDeskID), segmentpreview.Input{Condition: &closedATicket, Sample: 10})
+	require.NoError(t, err)
+	matched := lo.Map(counts.Contacts, func(contact *ent.Contact, _ int) int64 { return contact.ID })
+	assert.Equal(t, []int64{fixtures.ContactTopicDeskNiaID}, matched)
 }
 
 func TestSiteCatalogDescribesTheTopicsAndStreamsOfADataSource(t *testing.T) {
