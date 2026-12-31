@@ -47,9 +47,16 @@ fi
 # golangci-lint drops every finding in a generated file yet still runs each linter over it
 # (whitespace alone is quadratic in a file's comments): a cold run on four cores takes 3 minutes
 # instead of 11. They are still loaded, as the dependencies of the rest.
-# shellcheck disable=SC2046 # one argument per package
-heavy -- .bin/custom-gcl run -v --allow-serial-runners \
-  $(go list -tags e2e ./... | sed "s#^$(go list -m)#.#" | grep -vE '^\./(gen|ent)(/|$)') ./ent/schema/...
+# go/packages splits long argument lists into concurrent go list calls. With one argument
+# per package they compile the same dependencies twice on a cold cache and exhaust the
+# runner's memory. Pass one recursive pattern per top-level directory and keep "." as is.
+patterns=$(go list -tags e2e ./... | sed "s#^$(go list -m)#.#" |
+  sed -E '/^\.\/(gen|ent)(\/|$)/d; s#^(\./[^/]+).*#\1/...#' | sort -u)
+# shellcheck disable=SC2086 # one argument per pattern
+set -- $patterns ./ent/schema/...
+printf '[DEBUG-a4f2] %s\n' "$*"
+diff -u <({ go list -tags e2e ./... | grep -vE '/sphericon/(gen|ent)(/|$)'; go list -tags e2e ./ent/schema/...; } | sort) <(go list -tags e2e "$@" | sort)
+heavy -- .bin/custom-gcl run -v --allow-serial-runners "$@"
 # The other modules, which ./... does not reach.
 for dir in tools/analyzers libs/whatsapp; do
   (cd "$dir" && heavy -- ../../.bin/custom-gcl run -v --allow-serial-runners --config ../../.golangci.yml ./... && go mod tidy -diff)
