@@ -13,7 +13,7 @@ import (
 )
 
 // DemoteVehementAdmin makes Vehement's admin (VehementAdminMembership) a member, as its Owner Val
-// does in the console: the request after it reads the lower Role.
+// does in the frontend: the request after it reads the lower Role.
 func (env *TestEnv) DemoteVehementAdmin(t *testing.T) {
 	t.Helper()
 	// test writes: the helper is the Owner's demotion of Vehement's admin, whose effect on the admin's next request every caller compares with the request before it

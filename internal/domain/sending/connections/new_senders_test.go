@@ -12,7 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// The console reads the whole list, so where each account takes a new sender costs no query of its
+// The frontend reads the whole list, so where each account takes a new sender costs no query of its
 // own. Neither Workspace has sent anything in the last 24 hours, which the usage of an account is
 // counted from: Krusty holds one account, BcRelay nineteen.
 func TestAccountsRunTheSameQueriesForOneConnectionAndMany(t *testing.T) {

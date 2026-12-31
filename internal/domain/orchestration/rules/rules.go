@@ -1033,7 +1033,7 @@ func actionResult(err error) (ruleaction.Result, error) {
 	if r, ok := errors.AsType[*validation.RefusalError](err); ok && r.Kind() == validation.KindConflict {
 		status = ruleaction.Skipped
 	}
-	// The console and the external API both read the detail, each in its own language.
+	// The frontend and the external API both read the detail, each in its own language.
 	return rulewords.Said(status, words), nil
 }
 

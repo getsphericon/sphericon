@@ -2,7 +2,7 @@
 // parameters a Member pastes into the platform, which it appends to the address of every ad with its own
 // placeholders filled. A visit that carries them is a paid Source (visitsource) of a named campaign.
 //
-// The platforms are data (links.yml): no code here, in the contract or in the console knows one of them
+// The platforms are data (links.yml): no code here, in the contract or in the frontend knows one of them
 // from another (ADR 0319).
 package adlinks
 

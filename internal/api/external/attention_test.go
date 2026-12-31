@@ -103,7 +103,7 @@ func TestAttentionGetOmitsWorkspaceStanding(t *testing.T) {
 	assert.Equal(t, []externalapi.AttentionKind{externalapi.AttentionKindIntegrationNoInboundAdapter}, kinds)
 }
 
-// The warning names the Sending domain, the rate and the counts behind it, as the console's item
+// The warning names the Sending domain, the rate and the counts behind it, as the frontend's item
 // does (ADR 0273): Vandelay's mail domain had 10 hard bounces of 200 sent over the last 7 days.
 func TestAttentionGetShowsTheRateBehindTheDeliverabilityWarning(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithoutLicense(), testhelper.WithClock(func() time.Time { return time.Now().Add(-79 * 24 * time.Hour) }))
@@ -127,7 +127,7 @@ func TestAttentionGetShowsTheRateBehindTheDeliverabilityWarning(t *testing.T) {
 }
 
 // A Broadcast held for its bounces reads with the hard bounces, the messages sent and the Recipients
-// left, as the console's item does (ADR 0269). The hold comes of ten hard bounces the provider reports.
+// left, as the frontend's item does (ADR 0269). The hold comes of ten hard bounces the provider reports.
 func TestAttentionGetShowsTheHardBouncesOfABroadcastHeldForThem(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()

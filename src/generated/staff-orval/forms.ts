@@ -397,7 +397,7 @@ export type StaffInstanceTelemetryLockOutput = zod.output<typeof StaffInstanceTe
 
 export const StaffInstanceTelemetry = zod.object({
   "enabled": zod.boolean().describe('Whether the Instance sends the Telemetry report'),
-  "locked": zod.boolean().describe('Whether the environment decides, which makes the switch in the console read-only'),
+  "locked": zod.boolean().describe('Whether the environment decides, which makes the switch in the Staff console read-only'),
   "lockedBy": StaffInstanceTelemetryLock.exactOptional().describe('What decides, set when locked')
 }).describe('The Telemetry report setting as it applies right now (ADR 0032)');
 
@@ -544,9 +544,9 @@ export type StaffLicenseFeature = zod.input<typeof StaffLicenseFeature>;
 export type StaffLicenseFeatureOutput = zod.output<typeof StaffLicenseFeature>;
 
 export const StaffLicense = zod.object({
-  "features": zod.array(StaffLicenseFeature).describe('The License features in effect: the ones the License key switches on, none without a key or\nonce it has lapsed (ADR 0035). The console shows an Enterprise section only while `staff` is\namong them.'),
+  "features": zod.array(StaffLicenseFeature).describe('The License features in effect: the ones the License key switches on, none without a key or\nonce it has lapsed (ADR 0035). The Staff console shows an Enterprise section only while `staff` is\namong them.'),
   "expiredAt": Timestamp.exactOptional().describe('When the Instance\'s license key expired, set only while it has lapsed: the Instance then\nruns the free core, and nothing Enterprise is deleted (ADR 0035).')
-}).describe('The Instance\'s License as the console needs it: which Enterprise features are on. Every signed-in\nStaff member reads it, with no permission (ADR 0226), since which Enterprise sections the console\noffers depends on it.');
+}).describe('The Instance\'s License as the Staff console needs it: which Enterprise features are on. Every signed-in\nStaff member reads it, with no permission (ADR 0226), since which Enterprise sections the Staff console\noffers depends on it.');
 
 export type StaffLicense = zod.input<typeof StaffLicense>;
 export type StaffLicenseOutput = zod.output<typeof StaffLicense>;
@@ -657,7 +657,7 @@ export const StaffSignupItemVersion = zod.object({
   "line": SignupItemLine,
   "createdAt": Timestamp.describe('When it was saved, and took effect'),
   "createdBy": StaffResource.describe('The Staff member who saved it')
-}).describe('One version of a Sign-up item\'s line, as the console shows it');
+}).describe('One version of a Sign-up item\'s line, as the Staff console shows it');
 
 export type StaffSignupItemVersion = zod.input<typeof StaffSignupItemVersion>;
 export type StaffSignupItemVersionOutput = zod.output<typeof StaffSignupItemVersion>;

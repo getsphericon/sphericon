@@ -5644,8 +5644,8 @@
       "setupFailed": "No se pudo mostrar el formulario de configuración de este proveedor. Recarga la página y, si vuelve a fallar, pide al administrador que revise la configuración del proveedor.",
       "setupUnavailable": "La configuración no está disponible para este proveedor.",
       "smsSend": "Enviar SMS",
-      "unsupported": "Este proveedor no se puede configurar desde la consola: esta versión de Sphericon no puede mostrar su formulario de configuración. Elige otro proveedor o pide al administrador que actualice Sphericon o el adaptador del proveedor.",
-      "unsupportedBecause": "Este proveedor no se puede configurar desde la consola: {{reason}}. Elige otro proveedor o pide al administrador que arregle el adaptador del proveedor o actualice Sphericon.",
+      "unsupported": "Este proveedor no se puede configurar en Sphericon: esta versión de Sphericon no puede mostrar su formulario de configuración. Elige otro proveedor o pide al administrador que actualice Sphericon o el adaptador del proveedor.",
+      "unsupportedBecause": "Este proveedor no se puede configurar en Sphericon: {{reason}}. Elige otro proveedor o pide al administrador que arregle el adaptador del proveedor o actualice Sphericon.",
       "unsupportedShort": "No se puede configurar aquí: {{reason}}.",
       "upgradeRequired": "Este proveedor requiere una versión más reciente de Sphericon.",
       "whatsappSend": "Envío por WhatsApp"

@@ -4,19 +4,19 @@ using TypeSpec.Rest.Resource;
 
 namespace Sphericon;
 
-/** Editable values for creating a Topic in the console. */
+/** Editable values for creating a Topic in the frontend. */
 model SiteCreateTopicInput {
   @minLength(1)
   name: Name;
 }
 
-/** Replacement editable values for renaming a Topic in the console. */
+/** Replacement editable values for renaming a Topic in the frontend. */
 model SiteUpdateTopicInput {
   @minLength(1)
   name: Name;
 }
 
-/** The ID of the Topic created in the console. */
+/** The ID of the Topic created in the frontend. */
 model SiteCreatedTopic {
   id: EntityId;
 }
@@ -48,7 +48,7 @@ model SiteTopicBroadcast {
   sendState: BroadcastSendState;
 }
 
-/** Topic row in the console list (ADR 0276) */
+/** Topic row in the frontend list (ADR 0276) */
 @resource("topics")
 @segment("topics")
 @parentResource(SiteWorkspaceResource)

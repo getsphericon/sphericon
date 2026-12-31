@@ -154,7 +154,7 @@ type UpdateInput struct {
 	// last write wins (ADR 0205).
 	Revision *int64
 
-	// Origin is the door the edit came through: the console (createdvia.Manual) or the
+	// Origin is the door the edit came through: the frontend (createdvia.Manual) or the
 	// external API (createdvia.API). The edit is counted under it (ADR 0260); every caller
 	// names it, and an edit without one is refused.
 	Origin createdvia.Via
@@ -164,7 +164,7 @@ type UpdateInput struct {
 	// edit that changes the address and says nothing leaves the new one not verified.
 	EmailVerified EmailVerified
 	CustomFields  patch.Field[map[string]any]
-	// CustomFieldEdits are the values a Member changed in the console, by key (ADR 0415,
+	// CustomFieldEdits are the values a Member changed in the frontend, by key (ADR 0415,
 	// editedFields): nil or a blank text clears one, and a key left out keeps its value.
 	CustomFieldEdits map[string]any
 	Tags             patch.Field[[]string]
@@ -1332,7 +1332,7 @@ func (f Filter) query(s *ent.Scoped, o ListOrder) *ent.ContactQuery {
 		Order(o.terms()...)
 }
 
-// Sort is what the console's Contacts list is ordered by.
+// Sort is what the frontend's Contacts list is ordered by.
 type Sort string
 
 const (
@@ -1342,7 +1342,7 @@ const (
 	SortEmail Sort = "email"
 )
 
-// ListOrder is the order of the console's Contacts list; the zero value is ascending by id (ADR 0342).
+// ListOrder is the order of the frontend's Contacts list; the zero value is ascending by id (ADR 0342).
 type ListOrder struct {
 	// Sort is what the list is ordered by; empty is the id.
 	Sort Sort
@@ -1374,13 +1374,13 @@ func (o ListOrder) terms() []contact.OrderOption {
 	return []contact.OrderOption{contact.ByID(term)}
 }
 
-// Listed is a Contact as the console's list shows it: with its State on each Channel (ADR 0213).
+// Listed is a Contact as the frontend's list shows it: with its State on each Channel (ADR 0213).
 type Listed struct {
 	Contact                                            *ent.Contact
 	EmailState, SMSState, TelegramState, WhatsappState eligibility.State
 }
 
-// ListInput narrows and orders the console's Contacts list.
+// ListInput narrows and orders the frontend's Contacts list.
 type ListInput struct {
 	Filter Filter
 	Order  ListOrder

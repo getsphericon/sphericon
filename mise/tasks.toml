@@ -368,7 +368,7 @@ description = "Share SPA page links with Go and server page links with the SPA"
 run = "go run ./tools/pagegen"
 
 ["generate:i18n-types"]
-description = "i18n keys -> TypeScript types of the console's texts"
+description = "i18n keys -> TypeScript types of the frontend's texts"
 run = "pnpm run i18n:types"
 
 ["generate:backend"]
@@ -525,11 +525,11 @@ run = [
 ]
 
 ["generate:onsite-form-rules"]
-description = "On-site form definition -> console editor constraints"
+description = "On-site form definition -> frontend editor constraints"
 run = "go run ./tools/onsiteformgen"
 
 ["generate:currencies"]
-description = "The currencies the server accepts -> the console's list"
+description = "The currencies the server accepts -> the frontend's list"
 run = "go run ./tools/currencygen"
 
 ["generate:go-side"]
@@ -863,10 +863,10 @@ test "$(helm show chart "$pkg" | sed -n 's/^appVersion: *//p' | tr -d '"')" = "$
 if [ -n "${usage_registry:-}" ]; then helm push "$pkg" "$usage_registry"; fi
 '''
 
-["check:console-contract"]
+["check:frontend-contract"]
 description = "Read real Site responses through the generated Fetch client and Zod schemas"
 extends = "test-db"
-run = "heavy -- go test -count=1 -tags console_contract ./internal/api/site -run '^TestSiteConsoleContract$'"
+run = "heavy -- go test -count=1 -tags frontend_contract ./internal/api/site -run '^TestSiteFrontendContract$'"
 
 ["check:api-changes"]
 description = "Report breaking changes to the external API since the pull request base (ADR 0385)"
@@ -953,7 +953,7 @@ run = "lychee --config lychee.toml --offline --no-progress '**/*.md'"
 
 ["check:docs-links"]
 # ADR 0259: every getsphericon.com address a release ships is a path of
-# internal/kernel/docslinks/links.json, without a #fragment, and the console links no other site
+# internal/kernel/docslinks/links.json, without a #fragment, and the frontend links no other site
 # (a Provider's guide is its manifest's and not in the registry, ADR 0422);
 # --remote also asks the live site for every path (the release pull request's gate)
 description = "ADR 0259: every getsphericon.com address a release ships is in docslinks/links.json; --remote also asks the live site"

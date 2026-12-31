@@ -317,7 +317,7 @@ func TestMCPCancelNeedsNoMCPSend(t *testing.T) {
 }
 
 // A Broadcast held for its bounces shows its reason over MCP and is cancelled there, and no tool continues
-// it: the decision rests on knowing the list, so it is a person's, in the console (ADR 0269).
+// it: the decision rests on knowing the list, so it is a person's, in the frontend (ADR 0269).
 func TestMCPShowsAHoldForBouncesAndCancelsItButCannotContinueIt(t *testing.T) {
 	env := testhelper.Setup(t)
 	// test writes: the hold is the state the check leaves, whose own tests are the Broadcasts module's
@@ -1003,7 +1003,7 @@ func TestMCPDevTokenReadsAndWritesBrightpath(t *testing.T) {
 }
 
 // The template update tool requires ifMatch and says it is the ETag the Template was read with
-// (ADR 0222): an agent reads before it writes, as the console does.
+// (ADR 0222): an agent reads before it writes, as the frontend does.
 func TestMCPTemplateUpdateAsksForTheETagItWasReadWith(t *testing.T) {
 	env := testhelper.Setup(t)
 	tools := listedTools(t, env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeTemplatesRead, apitokens.ScopeTemplatesWrite)))

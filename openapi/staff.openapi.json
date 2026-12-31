@@ -4007,7 +4007,7 @@
           },
           "locked": {
             "type": "boolean",
-            "description": "Whether the environment decides, which makes the switch in the console read-only"
+            "description": "Whether the environment decides, which makes the switch in the Staff console read-only"
           },
           "lockedBy": {
             "$ref": "#/components/schemas/StaffInstanceTelemetryLock",
@@ -4256,14 +4256,14 @@
             "items": {
               "$ref": "#/components/schemas/StaffLicenseFeature"
             },
-            "description": "The License features in effect: the ones the License key switches on, none without a key or\nonce it has lapsed (ADR 0035). The console shows an Enterprise section only while `staff` is\namong them."
+            "description": "The License features in effect: the ones the License key switches on, none without a key or\nonce it has lapsed (ADR 0035). The Staff console shows an Enterprise section only while `staff` is\namong them."
           },
           "expiredAt": {
             "$ref": "#/components/schemas/Timestamp",
             "description": "When the Instance's license key expired, set only while it has lapsed: the Instance then\nruns the free core, and nothing Enterprise is deleted (ADR 0035)."
           }
         },
-        "description": "The Instance's License as the console needs it: which Enterprise features are on. Every signed-in\nStaff member reads it, with no permission (ADR 0226), since which Enterprise sections the console\noffers depends on it."
+        "description": "The Instance's License as the Staff console needs it: which Enterprise features are on. Every signed-in\nStaff member reads it, with no permission (ADR 0226), since which Enterprise sections the Staff console\noffers depends on it."
       },
       "StaffLicenseFeature": {
         "type": "string",
@@ -4591,7 +4591,7 @@
             "description": "The Staff member who saved it"
           }
         },
-        "description": "One version of a Sign-up item's line, as the console shows it"
+        "description": "One version of a Sign-up item's line, as the Staff console shows it"
       },
       "StaffSignupItemVersionList": {
         "type": "object",

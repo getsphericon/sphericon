@@ -3,7 +3,7 @@ import { expect, test } from 'vitest'
 import { EmailAddress as zSiteEmailAddress } from '../generated/site-orval/forms.ts'
 import { EmailAddress as zStaffEmailAddress } from '../generated/staff-orval/forms.ts'
 
-// The generated address rule of every console surface.
+// The generated address rule of the frontend and of the Staff console.
 const rules = [zSiteEmailAddress, zStaffEmailAddress]
 
 test.each([

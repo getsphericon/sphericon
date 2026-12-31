@@ -64,7 +64,7 @@ func (r *splitRun) variantFiguresOf() (a, b siteapi.BroadcastVariantFigures) {
 }
 
 // An Event after a click on a message of one Variant counts for that Variant and no other, three
-// after one click as three Events of one message, on the console, the external API and MCP alike.
+// after one click as three Events of one message, on the frontend, the external API and MCP alike.
 // While the list is empty the report shows nothing of Results.
 func TestAResultAfterAClickCountsForTheVariantOfTheClickedMessage(t *testing.T) {
 	r := duetTest(t, fixtures.BroadcastDuetTestingID)

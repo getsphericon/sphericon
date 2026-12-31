@@ -1,7 +1,7 @@
 import "@typespec/http";
 import "@typespec/rest";
 import "@typespec/openapi";
-import "../lib/console.tsp";
+import "../lib/frontend.tsp";
 
 import "./transport/scalars.tsp";
 import "./transport/staff-permissions.tsp";
@@ -27,7 +27,7 @@ using TypeSpec.Http;
 @closedRequestBodies
 @everyOperationDeclares(
   "pagination",
-  "consoleReads",
+  "frontendReads",
   "problem",
   "staffPermissions"
 )

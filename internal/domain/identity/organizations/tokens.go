@@ -45,7 +45,7 @@ type TokenWorkspaceInput struct {
 }
 
 // CreateWorkspaceByToken creates a Workspace in the caller's Organization by the rules of the
-// console (CreateWorkspaceIn). A Workspace needs an Owner and a token is no person: the Owner named
+// frontend (CreateWorkspaceIn). A Workspace needs an Owner and a token is no person: the Owner named
 // is an Organization Owner (ErrNamedNotAnOwner), by default the person who made the token while they
 // still are one, otherwise the oldest.
 //

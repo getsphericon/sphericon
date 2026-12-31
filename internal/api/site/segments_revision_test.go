@@ -40,7 +40,7 @@ func TestSiteSegmentSavesOnOneRevisionAreBothWritten(t *testing.T) {
 }
 
 // An update that names no revision writes over whatever revision the Segment is at, and the last
-// write wins (ADR 0205): one made after a write the console never read goes through.
+// write wins (ADR 0205): one made after a write the frontend never read goes through.
 func TestSiteSegmentUpdateWithoutARevisionWritesOverANewerOne(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)

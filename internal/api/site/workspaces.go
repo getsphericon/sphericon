@@ -207,7 +207,7 @@ func (h *Handlers) SiteWorkspaceDeletionsList(ctx context.Context) ([]siteapi.Si
 }
 
 // SiteWorkspacesDelete deletes a Workspace (Owner only). The typed name that confirms it is the
-// console's dialog alone (ADR 0330).
+// frontend's dialog alone (ADR 0330).
 func (h *Handlers) SiteWorkspacesDelete(ctx context.Context, _ siteapi.SiteWorkspacesDeleteParams) (*siteapi.SiteDeletedWorkspaceResource, error) {
 	d, err := h.WorkspaceView.Delete(ctx, workspaceScope(ctx), h.actor(ctx))
 	if err != nil {

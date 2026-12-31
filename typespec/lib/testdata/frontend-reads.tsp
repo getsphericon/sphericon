@@ -1,13 +1,13 @@
 import "@typespec/http";
 import "@typespec/openapi";
-import "../console.tsp";
+import "../frontend.tsp";
 
 using Sphericon;
 using TypeSpec.Http;
 using TypeSpec.OpenAPI;
 
 @service
-@everyOperationDeclares("consoleReads")
+@everyOperationDeclares("frontendReads")
 namespace Fixture;
 
 @post
@@ -17,7 +17,7 @@ op preview(): string;
 
 @post @route("/send") op send(): void;
 
-// expect-next-line: sphericon/console-read
+// expect-next-line: sphericon/frontend-read
 @delete
 @route("/delete")
 @effect("read")

@@ -50,7 +50,7 @@ func (m *Telemetry) TelemetryReport(ctx context.Context) (telemetryapi.Telemetry
 // SendTelemetryReport sends the Telemetry report when every gate lets it through: never in a
 // development environment, from a build that is not a release or without a receiver, and
 // otherwise only while the effective setting is on, a Staff member acknowledged the notice in
-// the console (ADR 0063: an Instance without a Staff member sends nothing) and a report is due.
+// the Staff console (ADR 0063: an Instance without a Staff member sends nothing) and a report is due.
 // A failed send is logged at debug level and left for the next cycle; only a failure to read or
 // store the state is an error.
 func (m *Telemetry) SendTelemetryReport(ctx context.Context) error {

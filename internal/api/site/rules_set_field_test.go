@@ -24,7 +24,7 @@ func setFieldInput(field string, kind siteapi.SetFieldValueKind, literal, proper
 	return a
 }
 
-// A Set field is one flat Action of the console's editor: its field, the kind of its value and the
+// A Set field is one flat Action of the frontend's editor: its field, the kind of its value and the
 // inputs of that kind. It reads back as it was saved, and sent back as read it saves the same.
 func TestSiteRuleSetFieldRoundTripsAndSentBackAsReadChangesNothing(t *testing.T) {
 	env := testhelper.Setup(t)

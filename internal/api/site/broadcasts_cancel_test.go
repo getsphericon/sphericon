@@ -12,7 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// The console cancels a sending Broadcast (ADR 0150): the answer names how many were left unsent,
+// The frontend cancels a sending Broadcast (ADR 0150): the answer names how many were left unsent,
 // its figures count them cancelled with none pending, and the list finds it by its new status.
 func TestSiteBroadcastCancelEndsASendingBroadcast(t *testing.T) {
 	env := testhelper.Setup(t)

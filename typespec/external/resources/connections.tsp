@@ -312,7 +312,7 @@ model ProviderCatalogList is BoundedList<ProviderCatalogEntry>;
 @route("/providers")
 @tag("Providers")
 namespace Providers {
-  /** Discover the effective Provider implementations on this Instance, every one in one response: a bounded set, with no cursor and no total. Connections that require browser authorization are set up in the console. */
+  /** Discover the effective Provider implementations on this Instance, every one in one response: a bounded set, with no cursor and no total. Connections that require browser authorization are set up in the app. */
   @summary("List Providers")
   @get
   @requiresScopes(#[ApiTokenScope.integrationsRead])

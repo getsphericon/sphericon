@@ -519,9 +519,9 @@ jobs:
           SPHERICON_BASE: ${{ github.event.pull_request.base.sha }}
         run: mise run check:api-changes
 
-      - name: Check the console client against real Site responses
+      - name: Check the frontend client against real Site responses
         if: needs.changes.outputs.generated == 'true'
-        run: mise run check:console-contract
+        run: mise run check:frontend-contract
 
       # The contract decorators refuse what check:generated cannot see: a malformed declaration.
       - name: Test the contract decorators

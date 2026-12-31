@@ -11,7 +11,7 @@ import (
 // SiteUserDeleteMe deletes the caller's own User at once (User deletion, ADR 0050) when the
 // session holds a fresh proof (ADR 0176, ADR 0330): a Passkey check, a Sign-in provider login, or
 // the proof of SiteUserPasswordProofsCreate or SiteUserDeletionLinkProofsCreate. The typed email
-// is the console dialog's alone. The use case checks the proof and deletes in one transaction; the
+// is the frontend dialog's alone. The use case checks the proof and deletes in one transaction; the
 // handler clears the session cookie.
 func (h *Handlers) SiteUserDeleteMe(ctx context.Context) (*siteapi.SiteUserDeleteMeNoContent, error) {
 	a := auth.GetSiteAuth(ctx)

@@ -264,7 +264,7 @@ await test('a per-recipient figure is the RevenuePerRecipient model, or the mode
   await assertDiagnostics('revenue-per-recipient.tsp')
 })
 
-await test('the console and the contract read the same per-recipient names', () => {
+await test('the frontend and the contract read the same per-recipient names', () => {
   const rule = readFileSync(
     new URL('../../ast-grep/rules/revenue-per-recipient-value.yml', import.meta.url),
     'utf8',
@@ -276,7 +276,7 @@ await test('numeric open figures must carry confidence', async () => {
   await assertDiagnostics('open-figures.tsp')
 })
 
-await test('the console and contract use the same open figure names', () => {
+await test('the frontend and contract use the same open figure names', () => {
   const rule = readFileSync(
     new URL('../../ast-grep/rules/open-figure-value.yml', import.meta.url),
     'utf8',
@@ -302,8 +302,8 @@ await test('a paged query declares a numbered list or a matching continuation to
   await assertDiagnostics('pagination.tsp')
 })
 
-await test('the console can declare a POST read without adopting the MCP scope rules', async () => {
-  const program = await assertDiagnostics('console-reads.tsp')
+await test('the frontend can declare a POST read without adopting the MCP scope rules', async () => {
+  const program = await assertDiagnostics('frontend-reads.tsp')
   assert.equal(extension(program, 'Fixture.preview', 'x-effect'), 'read')
   assert.equal(extension(program, 'Fixture.send', 'x-effect'), undefined)
 })

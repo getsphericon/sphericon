@@ -633,7 +633,7 @@
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
-# Suspended tenants (ADR 0026), one per actor kind the console and the owner notice tell apart,
+# Suspended tenants (ADR 0026), one per actor kind the Staff console and the owner notice tell apart,
 # each with one verified Owner. Nakatomi was frozen by the system and Sirius by the command line,
 # both for "complaint rate". Monarch was suspended by a Staff member for a chargeback and has
 # traffic over the freeze limit (day 2 in events.yml), which the abuse detector must still skip.
@@ -4541,7 +4541,7 @@
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
   attribution_window_days: 5
-# HoldLinked: an Owner's Workspace under two active Staff holds, one with an action URL, for the console and the owner's list (workspaceoversight hold_action_url_test).
+# HoldLinked: an Owner's Workspace under two active Staff holds, one with an action URL, for the Staff console and the owner's list (workspaceoversight hold_action_url_test).
 - id: 998050 # fixture: HoldLinked
   revision: 1
   name: HoldLinked

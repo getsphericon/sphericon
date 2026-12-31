@@ -57,7 +57,7 @@ import { NewSenderModal } from './new-sending-account-sender.tsx'
 import { SendingAccountPage } from './sending-account.tsx'
 import { SenderModal } from './sending-sender.tsx'
 
-// An account of a Provider the console has never heard of (ADR 0319): its page, its senders and their
+// An account of a Provider the frontend has never heard of (ADR 0319): its page, its senders and their
 // modals are drawn from its manifest alone.
 const provider = madeUpProvider
 const account = connection(10, provider.providerId, {

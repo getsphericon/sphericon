@@ -47,7 +47,7 @@ model ConnectionResource {
   /** Since when the deals won in this CRM are counted as Orders (ADR 0426): one won earlier makes none, whenever it is reported. Null while they are not counted */
   wonDealsCountedSince: Timestamp | null;
 
-  /** Since when an Owner or Admin vouches for the subscribers of this service (ADR 0428): their email addresses count as verified, of those whose consent is recorded. Null while nobody does. Set in the console */
+  /** Since when an Owner or Admin vouches for the subscribers of this service (ADR 0428): their email addresses count as verified, of those whose consent is recorded. Null while nobody does. Set in the app */
   subscribersVouchedSince: Timestamp | null;
 
   /** What the provider says about this Connection's account (ADR 0327): read once for every Integration through it, never per Integration. */
@@ -358,7 +358,7 @@ enum ConnectionCheckIssue {
   temporarilyUnavailable,
 }
 
-/** What a check or a sender's setting found wrong, from a closed set the console words itself from the code and the title of the property. */
+/** What a check or a sender's setting found wrong, from a closed set the app's page words itself from the code and the title of the property. */
 enum SenderWarningCode {
   /** The Provider has no resource of the name the property holds. */
   settingNotFound,
@@ -514,7 +514,7 @@ model ConnectionAccountBalance {
   currency: string;
 }
 
-/** Why the app cannot take a Provider's setup schema; the console words each itself. */
+/** Why the app cannot take a Provider's setup schema; its page words each itself. */
 enum ProviderSchemaProblem {
   /** The schema is not valid JSON Schema 2020-12, or refers outside its own document. */
   doesNotCompile,

@@ -9,7 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/docslinks"
 )
 
-// A manifest is untrusted text that becomes a link in the console, so only a page about an
+// A manifest is untrusted text that becomes a link in the frontend, so only a page about an
 // integration on the project's own site is shown (ADR 0422).
 func TestProviderGuide(t *testing.T) {
 	const page = "https://getsphericon.com/docs/integrations/example"

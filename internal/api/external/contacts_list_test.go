@@ -29,7 +29,7 @@ func contactPages(t *testing.T, c *externalapi.Client, size int32) [][]externala
 
 // Dunder's nine Contacts are listed ascending by id (ADR 0342), a page of
 // four at a time with the totals of the whole list.
-func TestExternalContactsListPagesByNumberInTheOrderOfTheConsole(t *testing.T) {
+func TestExternalContactsListPagesByNumberInTheOrderOfTheFrontend(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.DunderID, apitokens.ScopeContactsRead))
 
@@ -49,15 +49,15 @@ func TestExternalContactsListPagesByNumberInTheOrderOfTheConsole(t *testing.T) {
 
 // /api and a /ui request that names no order list the same Contacts for the same page (ADR 0342):
 // both narrow them by one filter and order them by id.
-func TestExternalContactsListIsInTheOrderOfTheConsole(t *testing.T) {
+func TestExternalContactsListIsInTheOrderOfTheFrontend(t *testing.T) {
 	env := testhelper.Setup(t)
 	api := env.ExternalScoped(t, apitokens.ScopeContactsRead)
-	console := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	frontend := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	for _, page := range []int32{1, 2, 3} {
 		fromAPI, err := api.ContactsList(t.Context(), externalapi.ContactsListParams{Page: externalapi.NewOptInt32(page), PageSize: externalapi.NewOptInt32(5)})
 		require.NoError(t, err)
-		fromConsole, err := console.SiteContactsList(t.Context(), siteapi.SiteContactsListParams{
+		fromFrontend, err := frontend.SiteContactsList(t.Context(), siteapi.SiteContactsListParams{
 			WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
 			Page:        siteapi.NewOptInt32(page), PageSize: siteapi.NewOptInt32(5),
 		})
@@ -65,8 +65,8 @@ func TestExternalContactsListIsInTheOrderOfTheConsole(t *testing.T) {
 
 		assert.Equal(t,
 			lo.Map(fromAPI.Items, func(it externalapi.ContactResource, _ int) string { return string(it.ID) }),
-			lo.Map(fromConsole.Items, func(it siteapi.SiteContactListItem, _ int) string { return string(it.ID) }), "page %d", page)
-		assert.Equal(t, int(fromConsole.TotalItems), int(fromAPI.TotalItems))
-		assert.Equal(t, int(fromConsole.TotalPages), int(fromAPI.TotalPages))
+			lo.Map(fromFrontend.Items, func(it siteapi.SiteContactListItem, _ int) string { return string(it.ID) }), "page %d", page)
+		assert.Equal(t, int(fromFrontend.TotalItems), int(fromAPI.TotalItems))
+		assert.Equal(t, int(fromFrontend.TotalPages), int(fromAPI.TotalPages))
 	}
 }

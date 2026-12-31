@@ -451,7 +451,7 @@ test('the Instance audit log says who changed which setting from what to what', 
   await expect.element(first.getByText('ops@example.com')).toBeInTheDocument()
 })
 
-test('a Staff member with just the destination grant opens its editor from the console', async () => {
+test('a Staff member with just the destination grant opens its editor from the Staff console', async () => {
   worker.use(signedInStaff([StaffPermission.instance_activity_destinationwrite]))
   const { screen } = await renderApp('/console')
 

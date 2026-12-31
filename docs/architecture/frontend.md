@@ -2,7 +2,7 @@
 
 [Architecture](../architecture.md) → Frontend
 
-How the console is built: its routes, layers, forms and data. How a screen behaves (delete
+How the frontend is built: its routes, layers, forms and data. How a screen behaves (delete
 confirmations, form validation, tables, empty states, loading, errors, wording) is
 [UI standards](../standards/ui.md); how to work in `src/` (tests, i18n, lint) is `src/AGENTS.md`.
 
@@ -96,7 +96,7 @@ so a new top-level directory is added to `easement.yml`.
 
 **A Broadcast's pages are copied per Channel, on purpose.** Each Channel's edit and report pages,
 form, Test send and preview are its own (ADR 0210), and Channels will differ more as they are
-added, so the console builds no abstraction over them: a copy between two Channels' pages is not a
+added, so the frontend builds no abstraction over them: a copy between two Channels' pages is not a
 duplicate to remove. Only the parts every Channel shares take props and name no Channel. This holds
 for now and is revisited once more Channels exist.
 
@@ -108,7 +108,7 @@ separate request models so either operation can evolve independently. The table 
 with report links, and the selector reads paged ID, name and archive state. A saved Topic is looked
 up by ID to preserve its label and eligibility when the list changes.
 
-A console form is `@tanstack/react-form` through `src/forms` (ADR 0205): `useAppForm` binds the
+A frontend form is `@tanstack/react-form` through `src/forms` (ADR 0205): `useAppForm` binds the
 Mantine inputs once (`createFormHook`), `SaveForm` submits the form and disables it while its write
 is pending. A write of a form is its submit: the form's async submit validator makes it
 (`refusedBy`), and a refusal comes back as field errors the library holds, under the fields they name. Every form has one validation mode, set once
@@ -123,10 +123,10 @@ value of one field of the form, `field.SchemaField` (ADR 0307). A form a person 
 
 ## Data
 
-**The console keeps as little state of its own as it can.** The server and the query cache hold the
+**The frontend keeps as little state of its own as it can.** The server and the query cache hold the
 data; a value derived from them is computed where it is shown, not copied into component state and
 kept in sync. What the screen needs and the contract does not give is changed in the contract
-(`/ui` is the console's own), not worked around in the page.
+(`/ui` is the frontend's own), not worked around in the page.
 
 Load states: a component reads its data with `useSuspenseQuery` under a `QueryBoundary`
 (`src/components/QueryBoundary.tsx`), which shows the skeleton, the error and a retry. A plain
@@ -149,11 +149,11 @@ function after the hook's arguments.
 
 ## Lists
 
-A list pages by number (ADR 0342): every list of the console is a `PagedTable` preloaded by its
+A list pages by number (ADR 0342): every list of the frontend is a `PagedTable` preloaded by its
 route, with the total the contract answers. The one exception is the `/ui-staff` job list, which River
-returns only by cursor and which is a `CursorTable`. The console has this one model and nothing
+returns only by cursor and which is a `CursorTable`. The frontend has this one model and nothing
 else keeps previous data for a list. A screen that needs another way to page, filter or order
-changes the `/ui` contract, not the console.
+changes the `/ui` contract, not the frontend.
 
 A paged list loads in its route's `loader`: `loaderDeps` is the route's search and the loader
 preloads the same generated query that the page hands to `PagedTable`. List parameter helpers in

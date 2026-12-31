@@ -170,8 +170,8 @@ An event also carries what made the change (`changeSource`, stamped from the con
 context is marked where the caller becomes known:
 
 - the authentication of a token, on `/api` and `/mcp` (`events.TokenSource`);
-- the path of the request (`internal/server/change_source.go`): the console is a `user`, the staff surfaces
-  are `staff`, and the forms, the links, `/collect` and the recipient's pages on the console's API are the `contact`;
+- the path of the request (`internal/server/change_source.go`): the frontend is a `user`, the staff surfaces
+  are `staff`, and the forms, the links, `/collect` and the recipient's pages on the frontend's API are the `contact`;
 - what a person writes or does in a Channel, which a callback brings (`events.ByContact`);
 - the command line, which is `staff`.
 

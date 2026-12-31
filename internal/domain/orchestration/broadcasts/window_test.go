@@ -20,7 +20,7 @@ import (
 // The share of a Broadcast's audience its Sending window would hold at a scheduled moment (ADR 0134).
 // OrWindowNY's texters Ada, Bea, Cyd and Dot (and BcWindowLA's and BcWindowBkk's) have Boston numbers, in New York's zone alone; the
 // fixture window of each Workspace is 8:00 to 20:00 every day, and each test names its moment as the
-// console does, a local date and time on the Workspace's clock (ADR 0206), which it gives as New
+// frontend does, a local date and time on the Workspace's clock (ADR 0206), which it gives as New
 // York's (newYorkClock). 2027-01-15 is a Friday.
 
 var (

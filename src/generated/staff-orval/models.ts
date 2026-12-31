@@ -554,7 +554,7 @@ export const StaffInstanceTelemetryLock = {
 export interface StaffInstanceTelemetry {
   /** Whether the Instance sends the Telemetry report */
   enabled: boolean;
-  /** Whether the environment decides, which makes the switch in the console read-only */
+  /** Whether the environment decides, which makes the switch in the Staff console read-only */
   locked: boolean;
   /** What decides, set when locked */
   lockedBy?: StaffInstanceTelemetryLock;
@@ -766,14 +766,14 @@ export const StaffLicenseFeature = {
 } as const;
 
 /**
- * The Instance's License as the console needs it: which Enterprise features are on. Every signed-in
- * Staff member reads it, with no permission (ADR 0226), since which Enterprise sections the console
+ * The Instance's License as the Staff console needs it: which Enterprise features are on. Every signed-in
+ * Staff member reads it, with no permission (ADR 0226), since which Enterprise sections the Staff console
  * offers depends on it.
  */
 export interface StaffLicense {
   /**
      * The License features in effect: the ones the License key switches on, none without a key or
-     * once it has lapsed (ADR 0035). The console shows an Enterprise section only while `staff` is
+     * once it has lapsed (ADR 0035). The Staff console shows an Enterprise section only while `staff` is
      * among them.
      */
   features: StaffLicenseFeature[];
@@ -894,7 +894,7 @@ export interface StaffSignupItemInput {
 }
 
 /**
- * One version of a Sign-up item's line, as the console shows it
+ * One version of a Sign-up item's line, as the Staff console shows it
  */
 export interface StaffSignupItemVersion {
   /** The number of the version within the item: 1, 2, 3 */

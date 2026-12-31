@@ -154,19 +154,19 @@ func TestTheControlGroupsResultsFollowTheList(t *testing.T) {
 	assert.Empty(t, emptied)
 }
 
-// /api and MCP give the console's figures.
-func TestTheExternalAPIAndMCPGiveTheConsolesResults(t *testing.T) {
+// /api and MCP give the frontend's figures.
+func TestTheExternalAPIAndMCPGiveTheFrontendsResults(t *testing.T) {
 	env := testhelper.Setup(t)
 	owner := env.SiteActor(t, fixtures.ControlledOwnerEmail)
 	bearer := env.ScopedBearerFor(t, fixtures.ControlledID, apitokens.ScopeEventsWrite)
 
-	console := controlledReport(t, owner)[0]
+	frontend := controlledReport(t, owner)[0]
 	external, err := env.ExternalWithToken(t, bearer).WorkspaceControlGroupReport(t.Context())
 	require.NoError(t, err)
 	overMCP, err := env.ExternalOverMCP(t, bearer).WorkspaceControlGroupReport(t.Context())
 	require.NoError(t, err)
 
-	figures := sides(console)
+	figures := sides(frontend)
 	require.Equal(t, map[string][2]float64{"Trial Started": {0, 0}, "Call Booked": {0, 0}, "Order Completed": {1, 0}}, figures)
 	for _, got := range []*externalapi.ControlGroupReport{external, overMCP} {
 		names := lo.Map(got.Periods, func(p externalapi.ControlGroupPeriodReport, _ int) []string {
@@ -174,8 +174,8 @@ func TestTheExternalAPIAndMCPGiveTheConsolesResults(t *testing.T) {
 		})
 		require.Equal(t, [][]string{{"Trial Started", "Call Booked", "Order Completed"}}, names)
 		r := got.Periods[0].Results[2]
-		consoleID, id := string(console.Results[2].ResultID), string(r.ResultID)
-		assert.Equal(t, consoleID, id)
+		frontendID, id := string(frontend.Results[2].ResultID), string(r.ResultID)
+		assert.Equal(t, frontendID, id)
 		shares := []float64{r.ContactShare.ControlGroup, r.ContactShare.Rest}
 		assert.Equal(t, []float64{1, 0}, shares)
 	}

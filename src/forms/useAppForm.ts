@@ -30,7 +30,7 @@ import { fieldContext, formContext } from './formContext.ts'
 import { LeaveGuard } from './LeaveGuard.tsx'
 import { SchemaField } from './SchemaField.tsx'
 
-// The console's form (ADR 0205): TanStack Form's createFormHook with the Mantine inputs bound once,
+// The frontend's form (ADR 0205): TanStack Form's createFormHook with the Mantine inputs bound once,
 // so a page renders `<form.AppField name="email">{(field) => <field.TextField label=… />}</form.AppField>`
 // and never wires a value, a change or an error by hand. A part of a form shared by two pages (a
 // create and an edit) takes the form through withForm. A form a person can leave half-typed renders

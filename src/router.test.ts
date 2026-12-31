@@ -178,7 +178,7 @@ test('an unknown workspace workspaceId with no workspaces goes to the create scr
   expect(router.state.location.pathname).toBe(newWorkspaceRoute.to)
 })
 
-test('the console sends a visitor without a staff member session to the console login', async () => {
+test('the Staff console sends a visitor without a staff member session to its login', async () => {
   const router = newRouter()
   worker.use(
     http.get(getStaffMeGetUrl(), () => staffProblem(401, { detail: 'unauthorized' })),
@@ -190,7 +190,7 @@ test('the console sends a visitor without a staff member session to the console 
   expect(router.state.location.pathname).toBe(consoleLoginRoute.fullPath)
 })
 
-test('the console leads to the login on an Instance without the Staff sign-in, whose surface is a 404', async () => {
+test('the Staff console leads to the login on an Instance without the Staff sign-in, whose surface is a 404', async () => {
   const router = newRouter()
   worker.use(
     http.get(getStaffMeGetUrl(), () => staffProblem(404, { detail: 'not found' })),
@@ -206,7 +206,7 @@ test('the console leads to the login on an Instance without the Staff sign-in, w
 const instanceWith = (...features: StaffLicenseFeature[]) =>
   getStaffInstanceGetLicenseMockHandler(staffLicense({ features }))
 
-test('the console opens on its home for a signed-in Staff member, whatever the License switches on', async () => {
+test('the Staff console opens on its home for a signed-in Staff member, whatever the License switches on', async () => {
   const router = newRouter()
   worker.use(signedInStaff(), instanceWith(StaffLicenseFeature.staff))
 
@@ -215,7 +215,7 @@ test('the console opens on its home for a signed-in Staff member, whatever the L
   expect(router.state.location.pathname).toBe('/console')
 })
 
-test('the console reads the Staff profile and the License together', async () => {
+test('the Staff console reads the Staff profile and the License together', async () => {
   const router = newRouter()
   const started: string[] = []
   const profile = requestGate()

@@ -136,7 +136,7 @@ func TestTheCatalogueCheckOfASetFieldRefusesAMissingFieldAndALiteralTheTypeDoesN
 	require.ErrorIs(t, contacts.CheckFieldWrite(fields["courses_completed"], ruleaction.SetFieldMember{Field: "courses_completed", Value: ruleaction.Value{Kind: ruleaction.Literal, Literal: "42"}}), contacts.ErrCustomFieldType)
 }
 
-// A Member's edit in the console (ADR 0415) changes the fields it names and no other: it writes and
+// A Member's edit in the frontend (ADR 0415) changes the fields it names and no other: it writes and
 // clears by key, records each change once, and takes a value equal to the stored one unchecked.
 func TestAnEditOfCustomFieldsChangesTheNamedOnesAlone(t *testing.T) {
 	env := testhelper.Setup(t)

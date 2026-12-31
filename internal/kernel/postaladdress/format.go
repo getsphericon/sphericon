@@ -11,7 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
-// Country and Region are the choices shown in the console.
+// Country and Region are the choices shown in the frontend.
 type Country struct {
 	Code string
 	Name string

@@ -33,7 +33,7 @@ const workspace = workspacePayload({ permissions: ['integrations:manage'] })
 
 const created = connection(12, 'fixture-sender', { name: 'Fixture Sender' })
 
-// A made-up Provider the console has never heard of: its account schema and its use schema are all
+// A made-up Provider the frontend has never heard of: its account schema and its use schema are all
 // it is described by (ADR 0319).
 const madeUp = siteProvider({
   providerId: 'fixture-sender',

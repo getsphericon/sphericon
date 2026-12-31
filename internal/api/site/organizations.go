@@ -38,7 +38,7 @@ func (h *Handlers) SiteOrganizationsPreviewDeletion(ctx context.Context, _ sitea
 	return new(mapper.OrganizationDeletionToResource(standing)), nil
 }
 
-// SiteOrganizationsDelete deletes the caller's Organization. The typed name is the console's
+// SiteOrganizationsDelete deletes the caller's Organization. The typed name is the frontend's
 // confirmation, never the server's (ADR 0330).
 func (h *Handlers) SiteOrganizationsDelete(ctx context.Context, _ siteapi.SiteOrganizationsDeleteParams) error {
 	return h.OrganizationDeletion.Delete(ctx, organizationCaller(ctx))

@@ -74,7 +74,7 @@ func TestAMemberCannotStateTheConsentStatement(t *testing.T) {
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 }
 
-// The console sees the refusal as a 409 with its own code, which its notice and its link to the
+// The frontend sees the refusal as a 409 with its own code, which its notice and its link to the
 // settings are keyed on.
 func TestSiteSchedulingAnEmailBroadcastNeedsTheConsentStatement(t *testing.T) {
 	env := testhelper.Setup(t)

@@ -195,7 +195,7 @@ function TokenRename({
   )
 }
 
-// The console mints a token without an expiry.
+// The frontend mints a token without an expiry.
 const tokenCreate = zSiteCreateTokenInput.pick({ name: true, scopes: true })
 type TokenValues = Pick<SiteCreateTokenInput, 'name' | 'scopes'>
 const blankToken: TokenValues = { name: '', scopes: [] }

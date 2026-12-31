@@ -215,7 +215,7 @@ func TestContactCsvExportIsForOwnersAndAdmins(t *testing.T) {
 }
 
 // An export of a Segment the Workspace does not have is not found; one of no column is refused at
-// its columns, which the console's export form shows under them. The contract's minItems refuses
+// its columns, which the frontend's export form shows under them. The contract's minItems refuses
 // the empty list before the module does, as a 400 naming the field.
 func TestContactCsvExportRefusesAnUnknownSegmentAndNoColumn(t *testing.T) {
 	env := testhelper.Setup(t)

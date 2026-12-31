@@ -132,7 +132,7 @@ func (m *Module) checkedMapping(ctx context.Context, s *ent.Scoped, imp *ent.Con
 		}
 		mapping.DefaultCountry = country
 	}
-	// A blank Tag is none: the console sends what was typed (ADR 0206).
+	// A blank Tag is none: the frontend sends what was typed (ADR 0206).
 	mapping.Tag = strings.TrimSpace(mapping.Tag)
 	if mapping.Tag != "" {
 		tag, err := validation.Name(mapping.Tag)

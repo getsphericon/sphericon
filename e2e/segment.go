@@ -11,12 +11,12 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 )
 
-// Segment is a Segment the console saved, as a later step names it.
+// Segment is a Segment the frontend saved, as a later step names it.
 type Segment struct {
 	ID siteapi.EntityID
 }
 
-// SaveSegment is a person building a Segment in the console: its Condition is the typed tree of a
+// SaveSegment is a person building a Segment in the frontend: its Condition is the typed tree of a
 // Segment (ADR 0181), written as JSON, and it reads back as saved.
 func (w *Workspace) SaveSegment(condition string) Segment {
 	w.t.Helper()
@@ -29,7 +29,7 @@ func (w *Workspace) SaveSegment(condition string) Segment {
 	return Segment{ID: saved.ID}
 }
 
-// EditSegment is a person changing a Segment's Condition in the console.
+// EditSegment is a person changing a Segment's Condition in the frontend.
 func (w *Workspace) EditSegment(s Segment, condition string) {
 	w.t.Helper()
 	ctx := w.t.Context()
@@ -40,7 +40,7 @@ func (w *Workspace) EditSegment(s Segment, condition string) {
 	requireCondition(w.t, condition, &saved.Condition)
 }
 
-// conditionOf is a Condition written as JSON, as the console's builder sends it.
+// conditionOf is a Condition written as JSON, as the frontend's builder sends it.
 func conditionOf[C any](tb testing.TB, condition string) C {
 	tb.Helper()
 	var c C

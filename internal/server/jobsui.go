@@ -126,7 +126,7 @@ func staffJobPage(ui http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		path := strings.TrimPrefix(r.URL.Path, paths.StaffJobs)
 		// River UI has no per-permission controls. Staff with partial grants use the
-		// console page, which reads the same queue and renders their granted actions.
+		// Staff console page, which reads the same queue and renders their granted actions.
 		if path != "/api" && !strings.HasPrefix(path, "/api/") && !canUseRiverUI(r) {
 			http.Redirect(w, r, pagelinks.ConsoleJobs().String(), http.StatusSeeOther)
 			return

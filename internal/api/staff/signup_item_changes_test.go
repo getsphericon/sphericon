@@ -42,7 +42,7 @@ func deleted(t *testing.T, c *staffapi.Client, id staffapi.EntityID) {
 	require.NoError(t, err, "the item is deleted")
 }
 
-// listedKeys is the keys of the items the console lists, in their order.
+// listedKeys is the keys of the items the Staff console lists, in their order.
 func listedKeys(t *testing.T, c *staffapi.Client) []staffapi.SignupItemKey {
 	t.Helper()
 	list, err := c.StaffSignUpItemsList(t.Context())
@@ -65,7 +65,7 @@ func update(t *testing.T, c *staffapi.Client, id staffapi.EntityID, u staffapi.S
 	return item
 }
 
-// getItem is the item as the console shows it.
+// getItem is the item as the Staff console shows it.
 func getItem(t *testing.T, c *staffapi.Client, id staffapi.EntityID) *staffapi.StaffSignupItemResource {
 	t.Helper()
 	item, err := c.StaffSignUpItemsGet(t.Context(), staffapi.StaffSignUpItemsGetParams{SignUpItemID: id})
@@ -73,7 +73,7 @@ func getItem(t *testing.T, c *staffapi.Client, id staffapi.EntityID) *staffapi.S
 	return item
 }
 
-// versions is the item's versions as the console lists them.
+// versions is the item's versions as the Staff console lists them.
 func versions(t *testing.T, c *staffapi.Client, id staffapi.EntityID) []staffapi.StaffSignupItemVersion {
 	t.Helper()
 	list, err := c.StaffSignUpItemsListVersions(t.Context(), staffapi.StaffSignUpItemsListVersionsParams{SignUpItemID: id})
@@ -178,7 +178,7 @@ func TestADeletedItemLeavesTheFormAndTheListButKeepsItsVersionsAndAnswers(t *tes
 	assert.NotContains(t, asked, siteapi.SignupItemKey(fixtures.ServiceTermsKey))
 	assert.Contains(t, asked, siteapi.SignupItemKey(fixtures.DataNoticeKey))
 	consoleKeys := listedKeys(t, c)
-	assert.NotContains(t, consoleKeys, staffapi.SignupItemKey(fixtures.ServiceTermsKey), "the console no longer lists it")
+	assert.NotContains(t, consoleKeys, staffapi.SignupItemKey(fixtures.ServiceTermsKey), "the Staff console no longer lists it")
 	assert.Contains(t, consoleKeys, staffapi.SignupItemKey(fixtures.DataNoticeKey))
 	item := getItem(t, c, testhelper.EID[staffapi.EntityID](fixtures.ServiceTermsID))
 	assert.True(t, item.DiscardedAt.Set, "it is still read by id, deleted")

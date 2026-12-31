@@ -299,7 +299,7 @@ func ScheduleOf(b *ent.Broadcast) Schedule {
 	return Moment{At: *b.ScheduledAt}
 }
 
-// LocalSchedule is a schedule as the console names it (ADR 0206, ADR 0157): a moment as a local date
+// LocalSchedule is a schedule as the frontend names it (ADR 0206, ADR 0157): a moment as a local date
 // and time on the Workspace's clock, or a local time in each Recipient's zone. The zero value is
 // none: now.
 type LocalSchedule struct {

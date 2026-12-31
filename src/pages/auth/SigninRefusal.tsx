@@ -8,7 +8,7 @@ import { useApiErrorMessage } from '../../hooks/useApiErrorMessage.ts'
 interface SigninRefusalProps {
   form: AnyFormApi
   // The error of the attempt's own mutation: the next attempt clears it, and leaving the page takes
-  // it along. A toast would stay over the console of a person who has since signed in.
+  // it along. A toast would stay over the frontend of a person who has since signed in.
   error: unknown
   // In place of the sign-in's own words, for another form of the signed-out pages.
   title?: string

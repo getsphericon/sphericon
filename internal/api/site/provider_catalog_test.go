@@ -414,7 +414,7 @@ func TestSiteConnectionIsRefusedAsAWholeAndByFormatWithoutAField(t *testing.T) {
 	_, err := create(siteapi.ConnectionSettings{"apiKey": "reserved", "apiSecret": "fixture-secret"})
 	refusal := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Equal(t, []string{"authorization"}, webhookRefusalFields(refusal.Fields))
-	// The server asserts `format`, as the console does, and words the field by its title.
+	// The server asserts `format`, as the frontend does, and words the field by its title.
 	_, err = create(siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret", "contact": "not-an-address"})
 	refusal = testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Equal(t, []string{"authorization.contact"}, webhookRefusalFields(refusal.Fields))

@@ -1,7 +1,7 @@
 id: caller-is-built-by-the-admission
 language: Go
 severity: error
-message: 'a memberships.Caller is built outside the Admission; fix: read the Caller admission.Module.Admit returned (the console puts it in the request context)'
+message: 'a memberships.Caller is built outside the Admission; fix: read the Caller admission.Module.Admit returned (the middleware of internal/api/site puts it in the request context)'
 note: >-
   Who acts is decided in one place (ADR 0052): the Admission builds the Caller of a request from
   the actor, the Membership it resolved and the session's strength, and hands it to the surface. A

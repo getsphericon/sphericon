@@ -1,4 +1,4 @@
-// Package topicreading is the use case that reads a Topic as its page in the console shows it: the
+// Package topicreading is the use case that reads a Topic as its page in the frontend shows it: the
 // Topic with the Automations and Broadcasts that belong to it (ADR 0276). The topics module knows none
 // of them, so the read composes them here.
 package topicreading

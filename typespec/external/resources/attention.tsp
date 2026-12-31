@@ -94,7 +94,7 @@ model AttentionItem {
   /** Automations whose quiet Triggers are explained by this Quiet Event source (ADR 0164). */
   affectedAutomations?: AttentionAutomationObject[];
 
-  /** The affected object, null when the console's item has no individual object. */
+  /** The affected object, null when the app's item has no individual object. */
   object: AttentionObject | null;
 
   /** When the problem began, when known. */

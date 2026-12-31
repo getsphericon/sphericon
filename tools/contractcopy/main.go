@@ -16,7 +16,7 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	images, err := contractcopy.CheckImages(".", contractcopy.ConsoleSpecs)
+	images, err := contractcopy.CheckImages(".", contractcopy.FrontendSpecs)
 	if err != nil {
 		log.Fatal(err)
 	}

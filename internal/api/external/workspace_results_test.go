@@ -107,7 +107,7 @@ func TestExternalTheResultsListIsKeptInItsOrder(t *testing.T) {
 	assert.Equal(t, []string{"Demo"}, left)
 }
 
-func TestExternalAResultIsRefusedAsInTheConsole(t *testing.T) {
+func TestExternalAResultIsRefusedAsInTheFrontend(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := unlistedResultsClient(t, env)
 	ctx := t.Context()

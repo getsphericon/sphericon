@@ -9,7 +9,7 @@ import "github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 type Via string
 
 const (
-	// Manual is a member creating the Contact in the console.
+	// Manual is a member creating the Contact in the frontend.
 	Manual Via = "manual"
 	// API is the external API.
 	API Via = "api"

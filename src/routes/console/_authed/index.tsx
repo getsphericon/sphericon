@@ -5,8 +5,8 @@ import { consoleSection } from '#edition/console.ts'
 import { i18n } from '../../../i18n.ts'
 import { pageHead } from '../../../utils/pageHead.ts'
 
-// The console's home. A console that offers its Edition's section opens there (ADR 0063); the core
-// home is for the console without one.
+// The Staff console's home. A Staff console that offers its Edition's section opens there (ADR 0063); the core
+// home is for the Staff console without one.
 export const Route = createFileRoute('/console/_authed/')({
   beforeLoad: ({ context }) => {
     const { features, staff } = context

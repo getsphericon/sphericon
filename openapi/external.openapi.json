@@ -3,7 +3,7 @@
   "info": {
     "title": "Sphericon External API",
     "version": "1.0.0",
-    "description": "The Sphericon external API: manage a workspace's contacts, events, segments, automations and broadcasts with a workspace API token.\n\nWhat a client may rely on, for every operation (ADR 0222):\n\n- **An operation under `/organizations/{organizationId}` takes an Organization token** (ADR 0412), which an Organization Owner makes in the console; it reads no Workspace's data. Every other operation takes an API token or a personal token. Each refuses the other's credential with `403` and the code `organization_token_required` or `api_token_required`.\n- **The credential of a Workspace is an API token or a personal token.** The token an agent was given by connecting over OAuth is issued for `/mcp` and works only there: here it is refused with `403`.\n- **Ids are opaque strings.** An id is a string a client stores and sends back as it got it; it must not parse it, compare it by size or build one. How the server makes ids may change within a version.\n- **An enum in a response is open.** A later release of this version may add a value to any enum a response carries (a status, a kind, a webhook event's `type`): a client accepts a value it does not know, and treats it as \"other\", instead of failing.\n- **An enum in a request is closed.** A request may send only the values the contract lists; any other is refused as invalid input.\n- **The version travels in a header, not in the path.** `Sphericon-Version: YYYY-MM-DD` is an optional request header naming the version the client speaks (`ApiVersion`). A credential pins the current version when it is created: a request without the header is answered at its credential's pinned version, so a client that never sends it does not break when the instance upgrades. A version the API does not have is refused with `400` and the code `unknown_api_version`, whose `servedVersions` lists the versions the instance serves, oldest first. Every response carries `Sphericon-Version` with the version it was answered at.\n- **A list pages by number** (ADR 0342). It takes `page` (from 1) and `pageSize` (25 when absent, at most 100) and answers `items`, `totalItems` and `totalPages`; a page past the last one has no items and the same totals. A set that is bounded answers all its items in one response, with no page. There is no cursor on this API.\n- **Property names are camelCase** everywhere, in a JSON body and a webhook payload alike."
+    "description": "The Sphericon external API: manage a workspace's contacts, events, segments, automations and broadcasts with a workspace API token.\n\nWhat a client may rely on, for every operation (ADR 0222):\n\n- **An operation under `/organizations/{organizationId}` takes an Organization token** (ADR 0412), which an Organization Owner makes in the app; it reads no Workspace's data. Every other operation takes an API token or a personal token. Each refuses the other's credential with `403` and the code `organization_token_required` or `api_token_required`.\n- **The credential of a Workspace is an API token or a personal token.** The token an agent was given by connecting over OAuth is issued for `/mcp` and works only there: here it is refused with `403`.\n- **Ids are opaque strings.** An id is a string a client stores and sends back as it got it; it must not parse it, compare it by size or build one. How the server makes ids may change within a version.\n- **An enum in a response is open.** A later release of this version may add a value to any enum a response carries (a status, a kind, a webhook event's `type`): a client accepts a value it does not know, and treats it as \"other\", instead of failing.\n- **An enum in a request is closed.** A request may send only the values the contract lists; any other is refused as invalid input.\n- **The version travels in a header, not in the path.** `Sphericon-Version: YYYY-MM-DD` is an optional request header naming the version the client speaks (`ApiVersion`). A credential pins the current version when it is created: a request without the header is answered at its credential's pinned version, so a client that never sends it does not break when the instance upgrades. A version the API does not have is refused with `400` and the code `unknown_api_version`, whose `servedVersions` lists the versions the instance serves, oldest first. Every response carries `Sphericon-Version` with the version it was answered at.\n- **A list pages by number** (ADR 0342). It takes `page` (from 1) and `pageSize` (25 when absent, at most 100) and answers `items`, `totalItems` and `totalPages`; a page past the last one has no items and the same totals. A set that is bounded answers all its items in one response, with no page. There is no cursor on this API.\n- **Property names are camelCase** everywhere, in a JSON body and a webhook payload alike."
   },
   "tags": [
     {
@@ -496,7 +496,7 @@
       "delete": {
         "operationId": "AdSpend_delete",
         "summary": "Delete a row of ad spend",
-        "description": "Delete one row of ad spend. A row of an entry made by hand is refused with 409: a member changes\nthe entry in the console",
+        "description": "Delete one row of ad spend. A row of an entry made by hand is refused with 409: a member changes\nthe entry in the app",
         "parameters": [
           {
             "$ref": "#/components/parameters/AdSpendResourceKey"
@@ -2769,7 +2769,7 @@
       "post": {
         "operationId": "Automations_publish",
         "summary": "Publish an Automation",
-        "description": "Publish an automation, conditional on `If-Match` (`428` without it, `412` when the automation has moved): the draft becomes live and the automation active, enrolling contacts; with no draft, the live version is resumed. 409 with neither, and 409 when any send step of the version going live sends through an integration that cannot send (disabled, archived, of another channel, or no default for the step's channel): only publishing is refused. So is a WhatsApp step whose template Meta does not offer as written. 409 for an archived automation too, and 409 postal_address_required when the version has an email send step and the Workspace has no postal address (`postalAddress` of `GET /workspace`, set only in the console, ADR 0156), and 409 consent_statement_required when the version has an email send step and `consentStatementRequired` of `GET /workspace` is true (stated only in the console, ADR 0268). 409 unverified_from when a send step sends from a From on no verified sending domain (ADR 0233): the From being the integration's, which the detail names; a step through a test inbox is never refused. Needs the automations:publish scope.",
+        "description": "Publish an automation, conditional on `If-Match` (`428` without it, `412` when the automation has moved): the draft becomes live and the automation active, enrolling contacts; with no draft, the live version is resumed. 409 with neither, and 409 when any send step of the version going live sends through an integration that cannot send (disabled, archived, of another channel, or no default for the step's channel): only publishing is refused. So is a WhatsApp step whose template Meta does not offer as written. 409 for an archived automation too, and 409 postal_address_required when the version has an email send step and the Workspace has no postal address (`postalAddress` of `GET /workspace`, set only in the app, ADR 0156), and 409 consent_statement_required when the version has an email send step and `consentStatementRequired` of `GET /workspace` is true (stated only in the app, ADR 0268). 409 unverified_from when a send step sends from a From on no verified sending domain (ADR 0233): the From being the integration's, which the detail names; a step through a test inbox is never refused. Needs the automations:publish scope.",
         "parameters": [
           {
             "$ref": "#/components/parameters/IdempotencyKeyHeader"
@@ -15415,7 +15415,7 @@
       "post": {
         "operationId": "EmailBroadcasts_schedule",
         "summary": "Schedule an email Broadcast",
-        "description": "Schedule a draft or scheduled broadcast to send to its audience at a future time. Requires `If-Match`: a broadcast changed since is a 412 and is not scheduled. The answer carries `recipients`, the recipients it would take at that moment (ADR 0149). A draft pins its segment's latest version: recipients are resolved at send time from that version, so a later edit of the segment changes nothing for it until the broadcast is scheduled again, which pins the then latest version. An archived segment is refused. 409 when the integration it sends through cannot send (disabled or archived, or no default): a draft may name such an integration, only scheduling it is refused, and so is an archived broadcast, and one past draft and scheduled. An email broadcast is a 409 postal_address_required while the Workspace has no postal address (`postalAddress` of `GET /workspace`, set only in the console, ADR 0156) and a 409 consent_statement_required while `consentStatementRequired` of `GET /workspace` is true (stated only in the console, ADR 0268). An email broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400 naming `fromEmail` (ADR 0233). The schedule is a moment (`{kind: \"moment\", at}`) or a local time reached in each recipient's time zone (`{kind: \"localTime\", date, time}`, ADR 0157): the send starts when the time comes in UTC+14 and ends when it comes in UTC−12, each recipient is sent at the time in its own zone (its Contact's, else the Workspace's, else UTC), and a local time that has already come in UTC+14 is a 409 local_time_passed naming the earliest date the time of day can still take. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.",
+        "description": "Schedule a draft or scheduled broadcast to send to its audience at a future time. Requires `If-Match`: a broadcast changed since is a 412 and is not scheduled. The answer carries `recipients`, the recipients it would take at that moment (ADR 0149). A draft pins its segment's latest version: recipients are resolved at send time from that version, so a later edit of the segment changes nothing for it until the broadcast is scheduled again, which pins the then latest version. An archived segment is refused. 409 when the integration it sends through cannot send (disabled or archived, or no default): a draft may name such an integration, only scheduling it is refused, and so is an archived broadcast, and one past draft and scheduled. An email broadcast is a 409 postal_address_required while the Workspace has no postal address (`postalAddress` of `GET /workspace`, set only in the app, ADR 0156) and a 409 consent_statement_required while `consentStatementRequired` of `GET /workspace` is true (stated only in the app, ADR 0268). An email broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400 naming `fromEmail` (ADR 0233). The schedule is a moment (`{kind: \"moment\", at}`) or a local time reached in each recipient's time zone (`{kind: \"localTime\", date, time}`, ADR 0157): the send starts when the time comes in UTC+14 and ends when it comes in UTC−12, each recipient is sent at the time in its own zone (its Contact's, else the Workspace's, else UTC), and a local time that has already come in UTC+14 is a 409 local_time_passed naming the earliest date the time of day can still take. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.",
         "parameters": [
           {
             "$ref": "#/components/parameters/IdempotencyKeyHeader"
@@ -19355,7 +19355,7 @@
       "post": {
         "operationId": "InitialTokens_create",
         "summary": "Create the first API token",
-        "description": "Create the first API token of a Workspace from the Instance's bootstrap token, without any other credential. The bootstrap token works once: after the call that mints, every call that presents it is refused with 409 `bootstrap_token_spent`, also once the minted token is revoked, and further tokens are created by an Owner or Admin in the console. A refused input does not spend it. It takes no `Idempotency-Key`: keys are kept per API token, and this call is made with none",
+        "description": "Create the first API token of a Workspace from the Instance's bootstrap token, without any other credential. The bootstrap token works once: after the call that mints, every call that presents it is refused with 409 `bootstrap_token_spent`, also once the minted token is revoked, and further tokens are created by an Owner or Admin in the app. A refused input does not spend it. It takes no `Idempotency-Key`: keys are kept per API token, and this call is made with none",
         "parameters": [],
         "responses": {
           "201": {
@@ -21868,7 +21868,7 @@
       "post": {
         "operationId": "OrganizationWorkspaces_create",
         "summary": "Create a Workspace",
-        "description": "Create a Workspace in the Organization, by the rules of the console. It needs an Owner, who is\nan Organization Owner. It may answer with one API token of the new Workspace. A token's secret is\nanswered once: when the answer of a request with an `Idempotency-Key` was lost on the server, a\nrepeat answers the Workspace that request made, with a null\n`apiToken`",
+        "description": "Create a Workspace in the Organization, by the rules of the app. It needs an Owner, who is\nan Organization Owner. It may answer with one API token of the new Workspace. A token's secret is\nanswered once: when the answer of a request with an `Idempotency-Key` was lost on the server, a\nrepeat answers the Workspace that request made, with a null\n`apiToken`",
         "parameters": [
           {
             "$ref": "#/components/parameters/IdempotencyKeyHeader"
@@ -23050,7 +23050,7 @@
       "get": {
         "operationId": "Providers_list",
         "summary": "List Providers",
-        "description": "Discover the effective Provider implementations on this Instance, every one in one response: a bounded set, with no cursor and no total. Connections that require browser authorization are set up in the console.",
+        "description": "Discover the effective Provider implementations on this Instance, every one in one response: a bounded set, with no cursor and no total. Connections that require browser authorization are set up in the app.",
         "parameters": [],
         "responses": {
           "200": {
@@ -28955,7 +28955,7 @@
       "post": {
         "operationId": "SmsBroadcasts_schedule",
         "summary": "Schedule an SMS Broadcast",
-        "description": "Schedule a draft or scheduled broadcast to send to its audience at a future time. Requires `If-Match`: a broadcast changed since is a 412 and is not scheduled. The answer carries `recipients`, the recipients it would take at that moment (ADR 0149). A draft pins its segment's latest version: recipients are resolved at send time from that version, so a later edit of the segment changes nothing for it until the broadcast is scheduled again, which pins the then latest version. An archived segment is refused. 409 when the integration it sends through cannot send (disabled or archived, or no default): a draft may name such an integration, only scheduling it is refused, and so is an archived broadcast, and one past draft and scheduled. An email broadcast is a 409 postal_address_required while the Workspace has no postal address (`postalAddress` of `GET /workspace`, set only in the console, ADR 0156) and a 409 consent_statement_required while `consentStatementRequired` of `GET /workspace` is true (stated only in the console, ADR 0268). An email broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400 naming `fromEmail` (ADR 0233). The schedule is a moment (`{kind: \"moment\", at}`) or a local time reached in each recipient's time zone (`{kind: \"localTime\", date, time}`, ADR 0157): the send starts when the time comes in UTC+14 and ends when it comes in UTC−12, each recipient is sent at the time in its own zone (its Contact's, else the Workspace's, else UTC), and a local time that has already come in UTC+14 is a 409 local_time_passed naming the earliest date the time of day can still take. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.",
+        "description": "Schedule a draft or scheduled broadcast to send to its audience at a future time. Requires `If-Match`: a broadcast changed since is a 412 and is not scheduled. The answer carries `recipients`, the recipients it would take at that moment (ADR 0149). A draft pins its segment's latest version: recipients are resolved at send time from that version, so a later edit of the segment changes nothing for it until the broadcast is scheduled again, which pins the then latest version. An archived segment is refused. 409 when the integration it sends through cannot send (disabled or archived, or no default): a draft may name such an integration, only scheduling it is refused, and so is an archived broadcast, and one past draft and scheduled. An email broadcast is a 409 postal_address_required while the Workspace has no postal address (`postalAddress` of `GET /workspace`, set only in the app, ADR 0156) and a 409 consent_statement_required while `consentStatementRequired` of `GET /workspace` is true (stated only in the app, ADR 0268). An email broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400 naming `fromEmail` (ADR 0233). The schedule is a moment (`{kind: \"moment\", at}`) or a local time reached in each recipient's time zone (`{kind: \"localTime\", date, time}`, ADR 0157): the send starts when the time comes in UTC+14 and ends when it comes in UTC−12, each recipient is sent at the time in its own zone (its Contact's, else the Workspace's, else UTC), and a local time that has already come in UTC+14 is a 409 local_time_passed naming the earliest date the time of day can still take. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.",
         "parameters": [
           {
             "$ref": "#/components/parameters/IdempotencyKeyHeader"
@@ -32208,7 +32208,7 @@
       "post": {
         "operationId": "TelegramBroadcasts_schedule",
         "summary": "Schedule a Telegram Broadcast",
-        "description": "Schedule a draft or scheduled broadcast to send to its audience at a future time. Requires `If-Match`: a broadcast changed since is a 412 and is not scheduled. The answer carries `recipients`, the recipients it would take at that moment (ADR 0149). A draft pins its segment's latest version: recipients are resolved at send time from that version, so a later edit of the segment changes nothing for it until the broadcast is scheduled again, which pins the then latest version. An archived segment is refused. 409 when the integration it sends through cannot send (disabled or archived, or no default): a draft may name such an integration, only scheduling it is refused, and so is an archived broadcast, and one past draft and scheduled. An email broadcast is a 409 postal_address_required while the Workspace has no postal address (`postalAddress` of `GET /workspace`, set only in the console, ADR 0156) and a 409 consent_statement_required while `consentStatementRequired` of `GET /workspace` is true (stated only in the console, ADR 0268). An email broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400 naming `fromEmail` (ADR 0233). The schedule is a moment (`{kind: \"moment\", at}`) or a local time reached in each recipient's time zone (`{kind: \"localTime\", date, time}`, ADR 0157): the send starts when the time comes in UTC+14 and ends when it comes in UTC−12, each recipient is sent at the time in its own zone (its Contact's, else the Workspace's, else UTC), and a local time that has already come in UTC+14 is a 409 local_time_passed naming the earliest date the time of day can still take. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.",
+        "description": "Schedule a draft or scheduled broadcast to send to its audience at a future time. Requires `If-Match`: a broadcast changed since is a 412 and is not scheduled. The answer carries `recipients`, the recipients it would take at that moment (ADR 0149). A draft pins its segment's latest version: recipients are resolved at send time from that version, so a later edit of the segment changes nothing for it until the broadcast is scheduled again, which pins the then latest version. An archived segment is refused. 409 when the integration it sends through cannot send (disabled or archived, or no default): a draft may name such an integration, only scheduling it is refused, and so is an archived broadcast, and one past draft and scheduled. An email broadcast is a 409 postal_address_required while the Workspace has no postal address (`postalAddress` of `GET /workspace`, set only in the app, ADR 0156) and a 409 consent_statement_required while `consentStatementRequired` of `GET /workspace` is true (stated only in the app, ADR 0268). An email broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400 naming `fromEmail` (ADR 0233). The schedule is a moment (`{kind: \"moment\", at}`) or a local time reached in each recipient's time zone (`{kind: \"localTime\", date, time}`, ADR 0157): the send starts when the time comes in UTC+14 and ends when it comes in UTC−12, each recipient is sent at the time in its own zone (its Contact's, else the Workspace's, else UTC), and a local time that has already come in UTC+14 is a 409 local_time_passed naming the earliest date the time of day can still take. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.",
         "parameters": [
           {
             "$ref": "#/components/parameters/IdempotencyKeyHeader"
@@ -40054,7 +40054,7 @@
       "post": {
         "operationId": "WhatsappBroadcasts_schedule",
         "summary": "Schedule a WhatsApp Broadcast",
-        "description": "Schedule a draft or scheduled broadcast to send to its audience at a future time. Requires `If-Match`: a broadcast changed since is a 412 and is not scheduled. The answer carries `recipients`, the recipients it would take at that moment (ADR 0149). A draft pins its segment's latest version: recipients are resolved at send time from that version, so a later edit of the segment changes nothing for it until the broadcast is scheduled again, which pins the then latest version. An archived segment is refused. 409 when the integration it sends through cannot send (disabled or archived, or no default): a draft may name such an integration, only scheduling it is refused, and so is an archived broadcast, and one past draft and scheduled. An email broadcast is a 409 postal_address_required while the Workspace has no postal address (`postalAddress` of `GET /workspace`, set only in the console, ADR 0156) and a 409 consent_statement_required while `consentStatementRequired` of `GET /workspace` is true (stated only in the console, ADR 0268). An email broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400 naming `fromEmail` (ADR 0233). The schedule is a moment (`{kind: \"moment\", at}`) or a local time reached in each recipient's time zone (`{kind: \"localTime\", date, time}`, ADR 0157): the send starts when the time comes in UTC+14 and ends when it comes in UTC−12, each recipient is sent at the time in its own zone (its Contact's, else the Workspace's, else UTC), and a local time that has already come in UTC+14 is a 409 local_time_passed naming the earliest date the time of day can still take. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.",
+        "description": "Schedule a draft or scheduled broadcast to send to its audience at a future time. Requires `If-Match`: a broadcast changed since is a 412 and is not scheduled. The answer carries `recipients`, the recipients it would take at that moment (ADR 0149). A draft pins its segment's latest version: recipients are resolved at send time from that version, so a later edit of the segment changes nothing for it until the broadcast is scheduled again, which pins the then latest version. An archived segment is refused. 409 when the integration it sends through cannot send (disabled or archived, or no default): a draft may name such an integration, only scheduling it is refused, and so is an archived broadcast, and one past draft and scheduled. An email broadcast is a 409 postal_address_required while the Workspace has no postal address (`postalAddress` of `GET /workspace`, set only in the app, ADR 0156) and a 409 consent_statement_required while `consentStatementRequired` of `GET /workspace` is true (stated only in the app, ADR 0268). An email broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400 naming `fromEmail` (ADR 0233). The schedule is a moment (`{kind: \"moment\", at}`) or a local time reached in each recipient's time zone (`{kind: \"localTime\", date, time}`, ADR 0157): the send starts when the time comes in UTC+14 and ends when it comes in UTC−12, each recipient is sent at the time in its own zone (its Contact's, else the Workspace's, else UTC), and a local time that has already come in UTC+14 is a 409 local_time_passed naming the earliest date the time of day can still take. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.",
         "parameters": [
           {
             "$ref": "#/components/parameters/IdempotencyKeyHeader"
@@ -41147,7 +41147,7 @@
       "get": {
         "operationId": "Workspace_get",
         "summary": "Read the Workspace",
-        "description": "Read the Workspace the token acts in: its name, postal address, whether marketing email needs a Verified address, Engagement tracking default, Link identity token settings, time zone and Send cap. Read\nthe postal address before arming marketing email: an empty one refuses it, and only a person\ncan set it. Read `consentStatementRequired` too: while true, marketing email is refused until a\nperson states the Consent statement in the console. Read the Send cap to explain a slow send or to plan one: a send larger than what\nremains of it in the last 24 hours goes out over more than a day. Read\n`requireVerifiedAddress` to know whether a contact needs `emailVerified` before marketing email reaches it. Read the Engagement tracking\ndefault to know whether a Destination with no consent recorded is tracked. Read-only: no\noperation changes the Send cap, the postal address, `requireVerifiedAddress` or the Engagement tracking\ndefault.",
+        "description": "Read the Workspace the token acts in: its name, postal address, whether marketing email needs a Verified address, Engagement tracking default, Link identity token settings, time zone and Send cap. Read\nthe postal address before arming marketing email: an empty one refuses it, and only a person\ncan set it. Read `consentStatementRequired` too: while true, marketing email is refused until a\nperson states the Consent statement in the app. Read the Send cap to explain a slow send or to plan one: a send larger than what\nremains of it in the last 24 hours goes out over more than a day. Read\n`requireVerifiedAddress` to know whether a contact needs `emailVerified` before marketing email reaches it. Read the Engagement tracking\ndefault to know whether a Destination with no consent recorded is tracked. Read-only: no\noperation changes the Send cap, the postal address, `requireVerifiedAddress` or the Engagement tracking\ndefault.",
         "parameters": [],
         "responses": {
           "200": {
@@ -42357,7 +42357,7 @@
       "get": {
         "operationId": "Workspace_controlGroupReport",
         "summary": "Read the Control group report",
-        "description": "Read the Control group report (ADR 0163): per period, the Contacts held back from every\nmarketing message and the rest, their net revenue per Contact, the share of them that ordered,\ntheir Orders per Contact and, per Result of the Results list, the share of them with it, with\neach difference (the rest's minus the Control group's) and its 95% confidence interval. Use it,\nnot credited figures, to tell what the marketing adds: a credited Order or Result may have come\nanyway. Empty while the Control group was never on; only a person\nturns it on, resets it or changes its share, in the console.",
+        "description": "Read the Control group report (ADR 0163): per period, the Contacts held back from every\nmarketing message and the rest, their net revenue per Contact, the share of them that ordered,\ntheir Orders per Contact and, per Result of the Results list, the share of them with it, with\neach difference (the rest's minus the Control group's) and its 95% confidence interval. Use it,\nnot credited figures, to tell what the marketing adds: a credited Order or Result may have come\nanyway. Empty while the Control group was never on; only a person\nturns it on, resets it or changes its share, in the app.",
         "parameters": [],
         "responses": {
           "200": {
@@ -42491,7 +42491,7 @@
       "get": {
         "operationId": "Workspace_sendingRules",
         "summary": "Read the sending rules",
-        "description": "Read the Workspace's sending rules (ADR 0134, ADR 0137), to explain a marketing message that\nwaits or is skipped: a Frequency cap limits the marketing messages one Destination receives per\nperiod, and a Sending window the hours a marketing text goes out in the recipient's local time.\nRead-only: only a person changes them, in the console's Workspace settings.",
+        "description": "Read the Workspace's sending rules (ADR 0134, ADR 0137), to explain a marketing message that\nwaits or is skipped: a Frequency cap limits the marketing messages one Destination receives per\nperiod, and a Sending window the hours a marketing text goes out in the recipient's local time.\nRead-only: only a person changes them, in the app's Workspace settings.",
         "parameters": [],
         "responses": {
           "200": {
@@ -46601,7 +46601,7 @@
                 "type": "null"
               }
             ],
-            "description": "The affected object, null when the console's item has no individual object."
+            "description": "The affected object, null when the app's item has no individual object."
           },
           "since": {
             "anyOf": [
@@ -55244,7 +55244,7 @@
                 "type": "null"
               }
             ],
-            "description": "Since when an Owner or Admin vouches for the subscribers of this service (ADR 0428): their email addresses count as verified, of those whose consent is recorded. Null while nobody does. Set in the console"
+            "description": "Since when an Owner or Admin vouches for the subscribers of this service (ADR 0428): their email addresses count as verified, of those whose consent is recorded. Null while nobody does. Set in the app"
           },
           "standing": {
             "$ref": "#/components/schemas/ConnectionStanding",
@@ -72900,7 +72900,7 @@
       "OrganizationPersonOrganizationRole": {
         "type": "string",
         "enum": ["owner", "billing_member"],
-        "description": "A role in the Organization itself, which only the console gives and takes"
+        "description": "A role in the Organization itself, which only the app gives and takes"
       },
       "OrganizationPersonPage": {
         "type": "object",
@@ -72999,7 +72999,7 @@
             "description": "The Workspaces the person is invited to and has not joined"
           }
         },
-        "description": "One person of the Organization: everything they have in it, and nothing of another. A row with no\n`userId`, `organizationRole`, `memberships` or `invitations` is an address invited as a Billing\nmember, a role the console alone gives",
+        "description": "One person of the Organization: everything they have in it, and nothing of another. A row with no\n`userId`, `organizationRole`, `memberships` or `invitations` is an address invited as a Billing\nmember, a role the app alone gives",
         "examples": [
           {
             "email": "ann@example.com",
@@ -74513,7 +74513,7 @@
           "propertyNameNotPlain",
           "requiredNotDeclared"
         ],
-        "description": "Why the app cannot take a Provider's setup schema; the console words each itself."
+        "description": "Why the app cannot take a Provider's setup schema; its page words each itself."
       },
       "ProviderSetup": {
         "type": "string",
@@ -76908,7 +76908,7 @@
       "SenderWarningCode": {
         "type": "string",
         "enum": ["settingNotFound", "settingsOutdated"],
-        "description": "What a check or a sender's setting found wrong, from a closed set the console words itself from the code and the title of the property."
+        "description": "What a check or a sender's setting found wrong, from a closed set the app's page words itself from the code and the title of the property."
       },
       "SendingDomainEnvelope": {
         "type": "object",
@@ -86141,7 +86141,7 @@
         "properties": {
           "kind": {
             "type": "string",
-            "description": "The kind, an open enum (ADR 0345): `WebhookChangeSourceKind` lists the kinds known today, and a later release may add one, so a receiver accepts a string it does not know. `contact`: the person themselves, known or not, by a page, a link, a form or a message to a bot. `user`: a User in the console. `api_token`: a request with an API token of the Workspace. `organization_token`: a request with an Organization token. `personal_token`: a request with a Personal token. `agent_connection`: a request through an Agent connection. `staff`: the platform's own staff. `system`: the app (a Rule, an Automation, a background job), or a provider or another connected service that reported it.",
+            "description": "The kind, an open enum (ADR 0345): `WebhookChangeSourceKind` lists the kinds known today, and a later release may add one, so a receiver accepts a string it does not know. `contact`: the person themselves, known or not, by a page, a link, a form or a message to a bot. `user`: a User signed in to the app. `api_token`: a request with an API token of the Workspace. `organization_token`: a request with an Organization token. `personal_token`: a request with a Personal token. `agent_connection`: a request through an Agent connection. `staff`: the platform's own staff. `system`: the app (a Rule, an Automation, a background job), or a provider or another connected service that reported it.",
             "x-open-enum": "WebhookChangeSourceKind"
           },
           "apiTokenId": {
@@ -88986,24 +88986,24 @@
                 "type": "null"
               }
             ],
-            "description": "The physical postal address printed in the footer of every marketing email (ADR 0156); null\nwhile the Workspace has none, and then Schedule of an email Broadcast and Publish of an\nAutomation with an email send step are a 409 postal_address_required. Read-only: only a person\nsets it, in the console's Workspace settings.",
+            "description": "The physical postal address printed in the footer of every marketing email (ADR 0156); null\nwhile the Workspace has none, and then Schedule of an email Broadcast and Publish of an\nAutomation with an email send step are a 409 postal_address_required. Read-only: only a person\nsets it, in the app's Workspace settings.",
             "x-untrusted": true
           },
           "consentStatementRequired": {
             "type": "boolean",
-            "description": "Whether a Consent statement (ADR 0268) is still required before marketing email is armed:\ntrue while the Instance asks for one and no person has stated, in the console's Workspace settings, that its list agreed to receive its\nmarketing. While true, Schedule and Send of an email Broadcast and Publish of an Automation with\nan email send step are a 409 consent_statement_required. Read-only: only a person states it."
+            "description": "Whether a Consent statement (ADR 0268) is still required before marketing email is armed:\ntrue while the Instance asks for one and no person has stated, in the app's Workspace settings, that its list agreed to receive its\nmarketing. While true, Schedule and Send of an email Broadcast and Publish of an Automation with\nan email send step are a 409 consent_statement_required. Read-only: only a person states it."
           },
           "requireVerifiedAddress": {
             "type": "boolean",
-            "description": "Whether marketing email goes only to a Verified address (`emailVerified` of the contact, ADR\n0428): an address that is not is skipped with `address_not_verified`. Off, no address is held back\nfor being unverified. Read-only: only a person changes it, in the console's Workspace settings."
+            "description": "Whether marketing email goes only to a Verified address (`emailVerified` of the contact, ADR\n0428): an address that is not is skipped with `address_not_verified`. Off, no address is held back\nfor being unverified. Read-only: only a person changes it, in the app's Workspace settings."
           },
           "engagementTrackingDefault": {
             "$ref": "#/components/schemas/EngagementTrackingDecision",
-            "description": "The Engagement tracking default (ADR 0120): whether a Destination with no Engagement tracking\nconsent recorded has its opens and clicks tracked. Read-only: only a person changes it, in the\nconsole's Workspace settings."
+            "description": "The Engagement tracking default (ADR 0120): whether a Destination with no Engagement tracking\nconsent recorded has its opens and clicks tracked. Read-only: only a person changes it, in the\napp's Workspace settings."
           },
           "linkIdentityEnabled": {
             "type": "boolean",
-            "description": "Whether the click of a tracked link adds a Link identity token to a destination on one of\n`linkIdentityHosts` (ADR 0160), so the tracker there binds the anonymous visitor to the\nrecipient's contact. Read-only: only a person changes it, in the console's tracking settings."
+            "description": "Whether the click of a tracked link adds a Link identity token to a destination on one of\n`linkIdentityHosts` (ADR 0160), so the tracker there binds the anonymous visitor to the\nrecipient's contact. Read-only: only a person changes it, in the app's tracking settings."
           },
           "linkIdentityHosts": {
             "type": "array",
@@ -89017,7 +89017,7 @@
             "items": {
               "type": "string"
             },
-            "description": "The hostnames that are never a source of a contact, each with its subdomains, beside the common\npayment and sign-in pages, the visited site's own domain and `linkIdentityHosts` (ADR 0425).\nRead-only: only a person changes them, in the console's tracking settings."
+            "description": "The hostnames that are never a source of a contact, each with its subdomains, beside the common\npayment and sign-in pages, the visited site's own domain and `linkIdentityHosts` (ADR 0425).\nRead-only: only a person changes them, in the app's tracking settings."
           },
           "timezone": {
             "$ref": "#/components/schemas/TimeZoneName",

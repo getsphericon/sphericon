@@ -744,7 +744,7 @@ type Inputs interface {
 	// goverter:map DkimSelector Selector
 	// goverter:map DefaultReplyTo | nilEmailPtrIn
 	SendingDomainCreate(source *siteapi.CreateSendingDomainInput) sendingdomains.CreateInput
-	// The console edits the default Reply-To alone; the selector stays /api's.
+	// The frontend edits the default Reply-To alone; the selector stays /api's.
 	// goverter:ignore Selector
 	// goverter:map DefaultReplyTo | nilEmailPatch
 	SendingDomainReplyToUpdate(source *siteapi.UpdateSiteSendingDomainInput) sendingdomains.UpdateInput
@@ -755,7 +755,7 @@ type Inputs interface {
 
 	// goverter:map . Attributes
 	ContactCreate(source *siteapi.SiteCreateContactInput) contacts.CreateInput
-	// A new Contact of the fields the console edits (ADR 0203): an empty text or a null is not given.
+	// A new Contact of the fields the frontend edits (ADR 0203): an empty text or a null is not given.
 	// goverter:ignore SubjectID CustomFields EmailVerified
 	// goverter:map Email | emptyNil
 	// goverter:map Phone | emptyNil
@@ -768,7 +768,7 @@ type Inputs interface {
 	// goverter:map Avatar | emptyNil
 	// goverter:map Birthday | nilDateIn
 	ContactAttributes(source siteapi.SiteCreateContactInput) contacts.Attributes
-	// An update writes the fields the console edits whole (ADR 0203): an empty text or a null clears
+	// An update writes the fields the frontend edits whole (ADR 0203): an empty text or a null clears
 	// one, and the tags are the complete set. Of the custom fields it takes the changed ones alone
 	// (ADR 0415), and the subject id is kept. A Member says nothing of whether the address is verified (ADR 0428).
 	// goverter:map . Core
@@ -816,7 +816,7 @@ type Inputs interface {
 	// goverter:ignore Sample
 	SegmentPreview(source *siteapi.SitePreviewSegmentInput) (segmentpreview.Input, error)
 
-	// The console names no revision: the last write wins (ADR 0205).
+	// The frontend names no revision: the last write wins (ADR 0205).
 	// goverter:ignore Revision
 	// goverter:map Name | nameSet
 	// goverter:map Matcher | resultMatcherSet
@@ -1355,7 +1355,7 @@ func awaitedEventIn(in siteapi.AwaitedEventInput) (automationstep.Awaits, error)
 	return automationstep.AwaitedEvent{Matchers: matchers, Condition: cond}, nil
 }
 
-// The members of a flat Action of a request, each read by the type the console chose; the rules
+// The members of a flat Action of a request, each read by the type the frontend chose; the rules
 // module reads one only for its type. A request names no Automation, Member or field for another type
 // than its own, which the Action's type decides.
 
@@ -1380,8 +1380,8 @@ func ruleNotifyEditIn(a siteapi.SiteRuleActionEdit) ruleaction.NotifyMember {
 	return ruleaction.NotifyMember{MembershipIDs: convert.Keys(a.MembershipIds), Text: a.Text}
 }
 
-// ruleSetFieldIn is what a set_field Action of a request writes, by the kind the console chose. The
-// console copies from the Event the Rule fired on, the one subject a Rule has.
+// ruleSetFieldIn is what a set_field Action of a request writes, by the kind the frontend chose. The
+// frontend copies from the Event the Rule fired on, the one subject a Rule has.
 func ruleSetFieldIn(a siteapi.SiteRuleActionInput) ruleaction.SetFieldMember {
 	return ruleaction.SetFieldMember{Field: a.Field.Or(""), Value: setValueIn(a.ValueKind.Or(siteapi.SetFieldValueKindLiteral), a.Literal, a.PropertyKey.Or(""))}
 }
@@ -1392,7 +1392,7 @@ func ruleSetFieldEditIn(a siteapi.SiteRuleActionEdit) ruleaction.SetFieldMember 
 }
 
 // ruleOptOutIn is what a record_opt_out Action of a request does: the Channel and the Sending source the
-// console chose. A kind and an Automation that do not go together name no source, which the rules
+// frontend chose. A kind and an Automation that do not go together name no source, which the rules
 // module refuses for a record_opt_out Action and ignores for another kind.
 func ruleOptOutIn(c Inputs, a siteapi.SiteRuleActionInput) ruleaction.OptOutMember {
 	return ruleaction.OptOutMember{
@@ -1876,7 +1876,7 @@ func nilEntityIDSet(n siteapi.NilEntityID) patch.Field[int64] {
 	return patch.Of(convert.OptKey[siteapi.EntityID](n), true, n.Null)
 }
 
-// localScheduleIn is what a console schedule names (ADR 0157): a moment's local date and time, or a
+// localScheduleIn is what a frontend schedule names (ADR 0157): a moment's local date and time, or a
 // local time, as the module reads them.
 func localScheduleIn(s siteapi.SiteBroadcastScheduleInput) broadcasts.LocalSchedule {
 	if l, ok := s.OneOf.GetLocalTimeScheduleInput(); ok {
@@ -1885,7 +1885,7 @@ func localScheduleIn(s siteapi.SiteBroadcastScheduleInput) broadcasts.LocalSched
 	return broadcasts.LocalSchedule{At: string(s.OneOf.SiteMomentScheduleInput.At)}
 }
 
-// plannedStartIn is the start a review is asked about (ADR 0272), as the module reads a console's
+// plannedStartIn is the start a review is asked about (ADR 0272), as the module reads a frontend's
 // schedule: `at` is a moment on the Workspace's clock, or under `kind` localTime the date and the
 // time of day of a local time. None without `at`.
 func plannedStartIn(p siteapi.SiteBroadcastsReviewParams) (broadcasts.LocalSchedule, error) {
@@ -1975,7 +1975,7 @@ func revisionIn(v siteapi.Revision) int64 {
 	return int64(v)
 }
 
-// noRevision is the revision of a console write, as the module takes it: none. A /ui write
+// noRevision is the revision of a frontend write, as the module takes it: none. A /ui write
 // names no revision and the server compares none, so the last write wins (ADR 0205); a body that
 // is the resource as read carries its revision, which is ignored (ADR 0206).
 func noRevision(jx.Raw) *int64 {
@@ -2014,7 +2014,7 @@ func requiredSendingSourceIn(c Inputs, v siteapi.SendingSourceInput) (sendingsou
 	return validation.SendingSourceOf(c.SendingSourceKindIn(v.Kind), entityIDPtrIn(v.AutomationID), entityIDPtrIn(v.TopicID))
 }
 
-// ReportPeriodIn is the period a console's report is asked for: the dates when the request names
+// ReportPeriodIn is the period a frontend's report is asked for: the dates when the request names
 // either, or the days up to today of its range, which the contract's default fills in.
 func ReportPeriodIn(source siteapi.OptSiteAnalyticsRange, from, to siteapi.OptDate) reportday.Period {
 	if from.Set || to.Set {

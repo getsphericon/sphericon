@@ -32,11 +32,11 @@ func connectReports(t *testing.T, client *externalapi.Client) externalapi.Entity
 	return account.Response.ID
 }
 
-// feedOperation is one change of a feed, through the API and as the console makes it.
+// feedOperation is one change of a feed, through the API and as the frontend makes it.
 type feedOperation struct {
-	name    string
-	script  func(ctx context.Context, client *externalapi.Client) (*externalapi.WarehouseFeed, error)
-	console func(ctx context.Context, client *siteapi.Client) (*siteapi.SiteWarehouseFeed, error)
+	name     string
+	script   func(ctx context.Context, client *externalapi.Client) (*externalapi.WarehouseFeed, error)
+	frontend func(ctx context.Context, client *siteapi.Client) (*siteapi.SiteWarehouseFeed, error)
 }
 
 // feedOperations are all of them, in an order a Connection without a feed takes.
@@ -182,7 +182,7 @@ func TestAScriptIsRefusedAWarehouseFeedAsAMemberIs(t *testing.T) {
 	refused := func(name string) {
 		_, err := operations[name].script(ctx, client)
 		problem := testhelper.ExternalRefusal(t, err, http.StatusConflict, name)
-		_, err = operations[name].console(ctx, owner)
+		_, err = operations[name].frontend(ctx, owner)
 		page := testhelper.SiteRefusal(t, err, http.StatusConflict, name)
 		assert.NotEmpty(t, problem.Detail.Value, name)
 		assert.Equal(t, testhelper.SiteMessage(page), problem.Detail.Value, name)

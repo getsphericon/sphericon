@@ -54,7 +54,7 @@ func actionEdit(in siteapi.SiteRuleActionInput) siteapi.SiteRuleActionEdit {
 	}
 }
 
-// ruleEdit is a Rule's update as the console sends it (ADR 0206): the Acme Rule as read, whose name
+// ruleEdit is a Rule's update as the frontend sends it (ADR 0206): the Acme Rule as read, whose name
 // and definition a test changes before it sends it.
 func ruleEdit(t *testing.T, c *siteapi.Client, id siteapi.EntityID) siteapi.SiteUpdateRuleInput {
 	t.Helper()

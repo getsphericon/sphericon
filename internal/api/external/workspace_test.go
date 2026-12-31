@@ -68,7 +68,7 @@ func TestExternalWorkspaceOnAnInstanceWithoutSendCapsReadsNull(t *testing.T) {
 }
 
 // An agent reads whether marketing email needs a Verified address (ADR 0428) and has no operation
-// that changes it: only a person does, in the console. Acme has the rule off, Vantage on.
+// that changes it: only a person does, in the frontend. Acme has the rule off, Vantage on.
 func TestExternalWorkspaceCarriesTheVerifiedAddressRule(t *testing.T) {
 	env := testhelper.Setup(t)
 	before := workspaceOf(t, env)
@@ -79,7 +79,7 @@ func TestExternalWorkspaceCarriesTheVerifiedAddressRule(t *testing.T) {
 }
 
 // An agent reads the Workspace's sending rules (ADR 0134, ADR 0137) to explain a marketing message
-// that waits or is skipped; only a person changes them, in the console.
+// that waits or is skipped; only a person changes them, in the frontend.
 func TestExternalReadsTheWorkspacesSendingRules(t *testing.T) {
 	env := testhelper.Setup(t)
 

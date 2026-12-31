@@ -12,7 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// The console takes a scheduled Broadcast back: it is a draft again, with no schedule and no pinned
+// The frontend takes a scheduled Broadcast back: it is a draft again, with no schedule and no pinned
 // Segment version.
 func TestSiteBroadcastUnscheduleReturnsAScheduledBroadcastToDraft(t *testing.T) {
 	env := testhelper.Setup(t)

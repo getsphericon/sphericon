@@ -82,7 +82,7 @@ func Unread(ctx context.Context, entry intakemetrics.Entry, n int) {
 	intakemetrics.Refused(ctx, n, intakemetrics.ReasonInvalid)
 }
 
-// shownReason is why an Event was refused, as the console says it: what the app words of err, and
+// shownReason is why an Event was refused, as the frontend says it: what the app words of err, and
 // otherwise only that it failed, since any other error's text is not the reader's business.
 func shownReason(err error) string {
 	if large, ok := errors.AsType[*http.MaxBytesError](err); ok {

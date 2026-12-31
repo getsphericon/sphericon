@@ -856,7 +856,7 @@ func (t *{{ $N }}Scoped) UpdateOneID(id int64) *{{ $N }}ScopedUpdateOne {
 // EditAt is the edit of the {{ $N }} with the id made on revision (ADR 0119): it writes only while
 // the row is at that revision and matches the predicates Where adds, and the write moves the
 // revision unless it changes nothing. A nil revision names none: the edit writes over whatever
-// revision the row is at, and the last write wins (a console's write, ADR 0205). When it matches
+// revision the row is at, and the last write wins (a frontend's write, ADR 0205). When it matches
 // no row, Save re-reads the row in the same transaction and returns a *{{ $N }}Miss carrying it, or
 // none when it is gone, or the owner's refusal of it (Refusing); a row of another Workspace is gone.
 func (t *{{ $N }}Scoped) EditAt(id int64, revision *int64) *{{ $N }}ScopedUpdateOne {

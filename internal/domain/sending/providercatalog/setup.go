@@ -21,7 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
-// SchemaProblem is why the app cannot take a setup schema, a closed set the console words itself.
+// SchemaProblem is why the app cannot take a setup schema, a closed set the frontend words itself.
 type SchemaProblem string
 
 const (
@@ -67,7 +67,7 @@ func (u *schemaError) Unwrap() error { return u.cause }
 
 // Schema is a manifest's setup schema: standard JSON Schema 2020-12, compiled for the values it
 // checks, and the vendor annotations the server acts on, read from the same document. What the
-// console draws from it is the schema itself (ADR 0066), which the catalog entry carries as JSON.
+// frontend draws from it is the schema itself (ADR 0066), which the catalog entry carries as JSON.
 type Schema struct {
 	Identity []string `json:"x-identity"`
 	// SenderName names the property that supplies the email From display name.
@@ -251,7 +251,7 @@ func parseSchemaOf(raw string, noFields bool) (*Schema, error) {
 	compiler := jsonschema.NewCompiler()
 	compiler.DefaultDraft(jsonschema.Draft2020)
 	compiler.UseLoader(noLoader{})
-	// The console's validator asserts `format`, and the server answers the same (ADR 0307).
+	// The frontend's validator asserts `format`, and the server answers the same (ADR 0307).
 	compiler.AssertFormat()
 	if err := compiler.AddResource(schemaResource, doc); err != nil {
 		return nil, schemaProblem(ProblemDoesNotCompile, "", err)
@@ -382,7 +382,7 @@ func (s *Schema) Validate(values map[string]string) error {
 			refused[name] = append(refused[name], i18n.Msg(i18n.ErrorsProviderSettingNotOffered, s.field(name)))
 			continue
 		}
-		// A blank value is a value not given, as the console's form leaves it out.
+		// A blank value is a value not given, as the frontend's form leaves it out.
 		if strings.TrimSpace(value) != "" {
 			instance[name] = value
 		}

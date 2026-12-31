@@ -135,7 +135,7 @@ func (s *slowCatalog) ListProviders(ctx context.Context) ([]*integrationv1.Provi
 	return []*integrationv1.ProviderManifest{vonage.New(nil, "").Manifest}, nil
 }
 
-// A console page left while the catalog was read was logged as a fault of the server: the module
+// A frontend page left while the catalog was read was logged as a fault of the server: the module
 // answered that the catalog is unavailable, and not that the request was canceled.
 func TestAnUnavailableCatalogKeepsItsCause(t *testing.T) {
 	account := string(vonage.ID)

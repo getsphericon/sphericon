@@ -1,4 +1,4 @@
-//go:build console_contract
+//go:build frontend_contract
 
 package site_test
 
@@ -18,9 +18,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// Run by check:console-contract where both Go and the console dependencies are installed.
+// Run by check:frontend-contract where both Go and the frontend dependencies are installed.
 // Replay only synthetic data. Keep the actual bytes, including an empty body, and no cookies.
-func TestSiteConsoleContract(t *testing.T) {
+func TestSiteFrontendContract(t *testing.T) {
 	env := testhelper.Setup(t)
 	type exchange struct {
 		Method, Path, Body string
@@ -74,7 +74,7 @@ func TestSiteConsoleContract(t *testing.T) {
 
 	input, err := json.Marshal(samples)
 	require.NoError(t, err)
-	cmd := exec.CommandContext(t.Context(), "node", "../../../mise/scripts/check-console-responses.ts", string(workspaceID), string(contactID))
+	cmd := exec.CommandContext(t.Context(), "node", "../../../mise/scripts/check-frontend-responses.ts", string(workspaceID), string(contactID))
 	cmd.Stdin = bytes.NewReader(input)
 	output, err := cmd.CombinedOutput()
 	require.NoError(t, err, "%s", output)

@@ -25,13 +25,13 @@ func contactsBy(t *testing.T, c *externalapi.Client, filter externalapi.Contacts
 	return lo.Map(page.Items, func(it externalapi.ContactResource, _ int) externalapi.EntityID { return it.ID })
 }
 
-// A list of a Segment's Contacts is the console's list of the same Segment, and another filter
+// A list of a Segment's Contacts is the frontend's list of the same Segment, and another filter
 // narrows it further. An unknown Segment, and one of another Workspace, are not found.
 func TestExternalContactsListKeepsTheContactsOfASegment(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeContactsRead, apitokens.ScopeSegmentsRead)
 	pro := externalapi.NewOptEntityID(entityIDString(fixtures.SegmentProPlanID))
-	console, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteSegmentContactsList(t.Context(), siteapi.SiteSegmentContactsListParams{
+	frontend, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteSegmentContactsList(t.Context(), siteapi.SiteSegmentContactsListParams{
 		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), SegmentID: testhelper.EID[siteapi.EntityID](fixtures.SegmentProPlanID),
 		PageSize: siteapi.NewOptInt32(100),
 	})
@@ -41,7 +41,7 @@ func TestExternalContactsListKeepsTheContactsOfASegment(t *testing.T) {
 	nobody := contactsBy(t, c, externalapi.ContactsListParams{SegmentID: pro, CreatedAfter: externalapi.NewOptTimestamp(externalapi.Timestamp(time.Now().Add(time.Hour)))})
 	_, foreign := c.ContactsList(t.Context(), externalapi.ContactsListParams{SegmentID: externalapi.NewOptEntityID(entityIDString(fixtures.SegmentAllContactsGlobexID))})
 
-	shown := lo.Map(console.Items, func(it siteapi.SiteContactResource, _ int) externalapi.EntityID { return externalapi.EntityID(it.ID) })
+	shown := lo.Map(frontend.Items, func(it siteapi.SiteContactResource, _ int) externalapi.EntityID { return externalapi.EntityID(it.ID) })
 	assert.Equal(t, shown, members)
 	assert.Contains(t, members, entityIDString(fixtures.ContactLiamID))
 	assert.Empty(t, nobody)

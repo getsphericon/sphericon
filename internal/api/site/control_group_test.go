@@ -17,7 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
 
-// The Control group (ADR 0163) as the console turns it on, changes and resets it.
+// The Control group (ADR 0163) as the frontend turns it on, changes and resets it.
 
 func controlGroup(t *testing.T, c *siteapi.Client) *siteapi.SiteControlGroupResource {
 	t.Helper()

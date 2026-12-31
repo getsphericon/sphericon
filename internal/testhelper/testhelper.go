@@ -405,7 +405,7 @@ func WithFirstRunKeeping(files ...string) Option {
 // hours already stored (ADR 0146), as a Staff member set it before the test begins. The default is the
 // Instance's one row, which a shared fixture would hand to every test that creates a Workspace, so
 // the option loads it for the tests that start from it; a test of the change itself makes it through
-// the console.
+// the Staff console.
 func WithDefaultSendCap(perDay int) Option {
 	return func(s *setup) {
 		s.defaultSendCap = func(txDB *sql.DB) error { return storeDefaultSendCap(txDB, perDay) }
@@ -439,7 +439,7 @@ func WithTelemetryStoredOff() Option {
 }
 
 // WithSignUpOpen builds the Instance with its sign-up switch already opened by a Staff member
-// (ADR 0237), whatever the Mode defaults to. A test of the switch itself sets it through the console.
+// (ADR 0237), whatever the Mode defaults to. A test of the switch itself sets it through the Staff console.
 func WithSignUpOpen() Option {
 	return func(s *setup) {
 		s.instanceSeeds = append(s.instanceSeeds, func(txDB *sql.DB) error {

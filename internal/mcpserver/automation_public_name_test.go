@@ -13,15 +13,15 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-func TestAutomationPublishRequiresPublicNameInConsoleAndMCP(t *testing.T) {
+func TestAutomationPublishRequiresPublicNameInFrontendAndMCP(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	console := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	frontend := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	workspaceID := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 	agent := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsPublish, apitokens.ScopeMcpSend))
 
-	// test writes: Publish a sending Automation from the console and MCP before and after naming it.
-	draft, err := console.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{
+	// test writes: Publish a sending Automation from the frontend and MCP before and after naming it.
+	draft, err := frontend.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{
 		Name: "Internal welcome campaign", Trigger: testhelper.SiteTrigger("signup"),
 		Steps: testhelper.SitePathEdit(siteapi.EmailStepInput{
 			Subject: "Welcome", Doc: testhelper.SiteBlocks(t, testhelper.ParagraphBlocks("Your first lesson is ready")),
@@ -30,8 +30,8 @@ func TestAutomationPublishRequiresPublicNameInConsoleAndMCP(t *testing.T) {
 	require.NoError(t, err)
 
 	params := siteapi.SiteAutomationsPublishParams{WorkspaceID: workspaceID, AutomationID: draft.ID}
-	// test writes: verify that Publish through the console refuses the missing Public name.
-	_, err = console.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: draft.Revision}, params)
+	// test writes: verify that Publish through the frontend refuses the missing Public name.
+	_, err = frontend.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: draft.Revision}, params)
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, map[string]string(refused.Fields), "publicName")
 	mcpRefusal := call(t, agent, "automations_publish", map[string]any{
@@ -41,7 +41,7 @@ func TestAutomationPublishRequiresPublicNameInConsoleAndMCP(t *testing.T) {
 	assert.Contains(t, mcpRefusal.Text, "publicName")
 
 	// test writes: save the Public name whose effect the MCP Publish below verifies.
-	named, err := console.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{
+	named, err := frontend.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{
 		PublicName: siteapi.NewOptNilName("Welcome messages"),
 	}, siteapi.SiteAutomationsUpdateParams{WorkspaceID: workspaceID, AutomationID: draft.ID})
 	require.NoError(t, err)
@@ -52,8 +52,8 @@ func TestAutomationPublishRequiresPublicNameInConsoleAndMCP(t *testing.T) {
 	resource := decode(t, published.Text)
 	assert.Equal(t, "Welcome messages", resource["publicName"])
 
-	// test writes: verify that console Publish accepts the named Automation.
-	live, err := console.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: named.Revision + 1}, params)
+	// test writes: verify that frontend Publish accepts the named Automation.
+	live, err := frontend.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: named.Revision + 1}, params)
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.NewNilName("Welcome messages"), live.PublicName)
 }

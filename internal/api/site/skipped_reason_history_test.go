@@ -13,7 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// The console reads a row whose Skipped reason the closed list no longer has without a reason, as
+// The frontend reads a row whose Skipped reason the closed list no longer has without a reason, as
 // /api does (TestExternalReadsOfARowWithAnUnlistedSkippedReasonAnswerWithoutAReason).
 func TestSiteReadsOfARowWithAnUnlistedSkippedReasonAnswerWithoutAReason(t *testing.T) {
 	env := testhelper.Setup(t)

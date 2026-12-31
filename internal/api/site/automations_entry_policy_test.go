@@ -13,7 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// againTrigger is an Event Trigger under `again` with the cooldown in hours, as the console's input
+// againTrigger is an Event Trigger under `again` with the cooldown in hours, as the frontend's input
 // gives it (ADR 0127, ADR 0206).
 func againTrigger(action string, hours int32) siteapi.AutomationTriggerInput {
 	return siteapi.AutomationTriggerInput{OneOf: siteapi.NewEventTriggerInputAutomationTriggerInputSum(siteapi.EventTriggerInput{

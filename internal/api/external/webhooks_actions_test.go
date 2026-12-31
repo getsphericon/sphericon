@@ -91,7 +91,7 @@ func TestExternalWebhookSecretRotationShowsTheNewSecretOnceAndSignsWithBothDurin
 
 	shown, err := owner.SiteWebhooksGet(ctx, siteapi.SiteWebhooksGetParams{WorkspaceID: workspaceID, WebhookID: endpoint.ID})
 	require.NoError(t, err)
-	assert.Equal(t, rotation.Secret, shown.Secret, "the console keeps showing the current secret")
+	assert.Equal(t, rotation.Secret, shown.Secret, "the frontend keeps showing the current secret")
 
 	clock.Set(started.Add(24 * time.Hour))
 	_, err = tester.WebhooksCreateTestDelivery(ctx, input, test)

@@ -8,7 +8,7 @@ namespace Sphericon;
 @openMap
 model SiteSenderValues is Record<string>;
 
-/** A sender of any Provider as the console writes it: the Channel, the Connection (absent for a Built-in provider) and string values checked against the Provider's use schema for the Channel's Capability (ADR 0319). */
+/** A sender of any Provider as the frontend writes it: the Channel, the Connection (absent for a Built-in provider) and string values checked against the Provider's use schema for the Channel's Capability (ADR 0319). */
 @takesTheRead(SiteGenericConfig)
 model SiteGenericConfigInput {
   kind: "generic";
@@ -26,7 +26,7 @@ model SiteGenericConfigInput {
   values: SiteSenderValues;
 }
 
-/** A sender of any Provider as the console reads it. */
+/** A sender of any Provider as the frontend reads it. */
 model SiteGenericConfig {
   ...SiteGenericConfigInput;
 
@@ -60,13 +60,13 @@ model SiteAccountCallback {
   verifyToken?: string;
 }
 
-/** An Integration's config as the console reads it, discriminated by `kind` */
+/** An Integration's config as the frontend reads it, discriminated by `kind` */
 @discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
 union SiteIntegrationConfig {
   generic: SiteGenericConfig,
 }
 
-/** An Integration's config as the console writes it, discriminated by `kind` */
+/** An Integration's config as the frontend writes it, discriminated by `kind` */
 @discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
 union SiteIntegrationConfigInput {
   generic: SiteGenericConfigInput,
@@ -78,13 +78,13 @@ union SiteCreateIntegrationConfigInput {
   generic: SiteGenericConfigInput,
 }
 
-/** The Inbound adapter as the console writes it: what the read shows, its secrets blank (ADR 0206), which an update takes as keeping the saved ones. What only a read shows (which secrets are set or rotating) is taken back and ignored */
+/** The Inbound adapter as the frontend writes it: what the read shows, its secrets blank (ADR 0206), which an update takes as keeping the saved ones. What only a read shows (which secrets are set or rotating) is taken back and ignored */
 @takesTheRead(InboundResource)
 model SiteInboundInput {
   ...InboundInput;
 }
 
-/** Connect a provider from the console. The provider and channel are derived from `config.kind`. A Built-in provider's sender (the Test inbox) is a `generic` config with no Connection and never becomes the default by itself. A sender of a Provider that registers a hook URL has it registered at the Provider before the save, and a refusal is a 400. A Connection-backed SMS sender is checked against the provider before the save */
+/** Connect a provider from the frontend. The provider and channel are derived from `config.kind`. A Built-in provider's sender (the Test inbox) is a `generic` config with no Connection and never becomes the default by itself. A sender of a Provider that registers a hook URL has it registered at the Provider before the save, and a refusal is a 400. A Connection-backed SMS sender is checked against the provider before the save */
 model SiteCreateIntegrationInput {
   /** Blank names it after where it sends from: its host, its region or endpoint, its bot or its sender */
   name?: Name;
@@ -101,7 +101,7 @@ model SiteCreateIntegrationInput {
   inbound?: SiteInboundInput | null;
 }
 
-/** Request body for updating an integration from the console: the /api body without its `revision`, which a console write never names (ADR 0205), without its `config`, which the console saves with `saveCredentials`, and with its own `inbound` */
+/** Request body for updating an integration from the frontend: the /api body without its `revision`, which a frontend write never names (ADR 0205), without its `config`, which the frontend saves with `saveCredentials`, and with its own `inbound` */
 @takesTheRead(SiteIntegrationResource)
 model SiteUpdateIntegrationInput {
   ...OmitProperties<UpdateIntegrationInput, "revision" | "config" | "inbound">;

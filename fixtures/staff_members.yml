@@ -121,7 +121,7 @@
   totp_confirmed_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
-# The console tests that need a Staff member with exactly the grants of its name: none, the Workspaces read grant alone, the Instance settings write grant alone.
+# The Staff console tests that need a Staff member with exactly the grants of its name: none, the Workspaces read grant alone, the Instance settings write grant alone.
 - id: 946951 # fixture: StaffNoGrant
   email: staffnogrant@sphericon.test
   permissions: []

@@ -396,7 +396,7 @@ func (u *UseCase) erase(ctx context.Context, s *ent.Scoped, subj subject, by Req
 }
 
 // originOf is the door an Erasure the requester asked for came through: a User's through the
-// console, an API token's through the external API or an Agent connection. A requester of another
+// frontend, an API token's through the external API or an Agent connection. A requester of another
 // kind has no door to count the Erasure under, and is refused.
 func originOf(by Requester) (createdvia.Via, error) {
 	switch by.Kind {

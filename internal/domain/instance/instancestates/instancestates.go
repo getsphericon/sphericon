@@ -1,6 +1,6 @@
 // Package instancestates owns the Instance's own state (ADR 0032): the one row that no Workspace
 // owns (its random Instance id, the Telemetry report setting, the acknowledged notice, the
-// Release check's result). A Staff member decides about it in the console (ADR 0063), and changes
+// Release check's result). A Staff member decides about it in the Staff console (ADR 0063), and changes
 // there the default Send cap of new Workspaces too, which suspension owns (ADR 0146): the module
 // asks suspension to change it and records the change in the Instance audit log (ADR 0070). The row belongs to no Workspace, and the Instance-wide reads behind the
 // Telemetry report and the banner of a newer release span every Workspace, so it holds the raw ent

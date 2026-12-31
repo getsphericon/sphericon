@@ -18,7 +18,7 @@ func eventIDs(page *externalapi.EventPage) []externalapi.EntityID {
 	return lo.Map(page.Items, func(e externalapi.EventSummary, _ int) externalapi.EntityID { return e.ID })
 }
 
-// The list filters as the console's does. A click made by software is out of the page until it is
+// The list filters as the frontend's does. A click made by software is out of the page until it is
 // asked for, and says what it is.
 func TestExternalEventsListFiltersAndLeavesOutMachineEngagementByDefault(t *testing.T) {
 	env := testhelper.Setup(t)

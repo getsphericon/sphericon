@@ -117,7 +117,7 @@ The rules of the code are in `docs/`, read before you write or review:
   add a package that needs the ent client: the two closed lists of scoped-client construction and raw-client holders.
 - `docs/architecture/modules.md` and `docs/architecture/use-cases.md`, before you place or move a
   module or operation: dependency direction, ownership and coordination.
-- `docs/architecture/frontend.md`, before you add a route, page, form, query or list to the console:
+- `docs/architecture/frontend.md`, before you add a route, page, form, query or list to the frontend:
   its routes, layers, forms, data loading and lists.
 - `docs/standards/review-rules.md`: the numbered rules every change is checked against; a check's message names
   its number.
@@ -165,7 +165,7 @@ The rest of this file is for maintainers and the agents they run: how work lands
   required variables and links to this file. The README links to the page; all other public
   documentation lives in that repository, not here.
 - **A Docs link is taken from `internal/kernel/docslinks/links.json` by its id** (ADR 0259): Go
-  through `internal/kernel/docslinks`, the console through `docsLink` (`src/utils/docs.ts`). A new
+  through `internal/kernel/docslinks`, the frontend through `docsLink` (`src/utils/docs.ts`). A new
   link is a new entry, without a `#fragment`, and the site needs its page before the next release.
   A vendor's guide is linked from our page about the integration, never from the app.
   `mise run check:docs-links` holds this.

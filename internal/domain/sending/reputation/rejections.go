@@ -29,7 +29,7 @@ type Rejections struct {
 	// tie; empty when none carried one.
 	Code string
 	// Answer is the provider's answer in the latest rejection: its reason. It can quote the
-	// recipient's address, so only the console shows it.
+	// recipient's address, so only the frontend shows it.
 	Answer string
 }
 

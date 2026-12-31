@@ -54,7 +54,7 @@ type View struct {
 	// NeedsAttention says a Member should look at the sender (ADR 0305): its Provider refused the
 	// authorization, its settings or its Provider limit carry a warning, or the delivery
 	// notifications it takes are not set up. The server decides it, and so does it for a setup step
-	// that needs the Workspace (outboundmessages.Module.MarkSetupAttention); the console shows it.
+	// that needs the Workspace (outboundmessages.Module.MarkSetupAttention); the frontend shows it.
 	NeedsAttention bool
 }
 

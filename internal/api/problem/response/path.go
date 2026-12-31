@@ -51,7 +51,7 @@ func namePath(name string) Path {
 	return path
 }
 
-// FormName gives the console field name, retaining array indexes.
+// FormName gives the frontend field name, retaining array indexes.
 func (path Path) FormName() string {
 	var name strings.Builder
 	for _, s := range path {

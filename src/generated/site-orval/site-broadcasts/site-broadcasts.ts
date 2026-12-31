@@ -790,7 +790,7 @@ export const useSiteBroadcastsCancel = <TError = globalThis.Error & { info?: Sit
  * (`content_refused`, ADR 0290). The operation lifts the hold, records the member's decision in
  * the Audit log, and wakes the existing pending recipients. The broadcast is never held for
  * that reason again. A stale revision or a broadcast without an applicable hold returns 409.
- * Continue is available in the console.
+ * Continue is available in the frontend.
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  * @param broadcastId Unique identifier
@@ -875,7 +875,7 @@ broadcastId: string;data: RevisionInput}
  * (`content_refused`, ADR 0290). The operation lifts the hold, records the member's decision in
  * the Audit log, and wakes the existing pending recipients. The broadcast is never held for
  * that reason again. A stale revision or a broadcast without an applicable hold returns 409.
- * Continue is available in the console.
+ * Continue is available in the frontend.
  */
 export const useSiteBroadcastsContinue = <TError = globalThis.Error & { info?: SiteError; status?: number },
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteBroadcastsContinue>>, TError,SiteBroadcastsContinueMutationVariables, TContext>, fetch?: RequestInit}
@@ -4140,7 +4140,7 @@ export const useSiteWhatsAppBroadcastsUpdate = <TError = globalThis.Error & { in
  * Pick another template for a sending broadcast held `template_unavailable` (ADR 0079): the content
  * is checked as Schedule checks it, the hold lifts and the remaining recipients are sent the new
  * template. A stale revision or a broadcast not held for its template is a 409. Available in the
- * console.
+ * frontend.
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  * @param broadcastId Unique identifier
@@ -4224,7 +4224,7 @@ broadcastId: string;data: SiteReplaceWhatsAppTemplateInput}
  * Pick another template for a sending broadcast held `template_unavailable` (ADR 0079): the content
  * is checked as Schedule checks it, the hold lifts and the remaining recipients are sent the new
  * template. A stale revision or a broadcast not held for its template is a 409. Available in the
- * console.
+ * frontend.
  */
 export const useSiteWhatsAppBroadcastsReplaceTemplate = <TError = globalThis.Error & { info?: SiteError; status?: number },
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteWhatsAppBroadcastsReplaceTemplate>>, TError,SiteWhatsAppBroadcastsReplaceTemplateMutationVariables, TContext>, fetch?: RequestInit}

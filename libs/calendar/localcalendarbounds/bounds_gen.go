@@ -14,7 +14,7 @@ const (
 	LocalTimePattern = `^([01]\d|2[0-3]):[0-5]\d$`
 )
 
-// LocalDateTime is a local date and time, YYYY-MM-DDTHH:MM in whole minutes, which a console form schedules at in the Workspace time zone (ADR 0206).
+// LocalDateTime is a local date and time, YYYY-MM-DDTHH:MM in whole minutes, which a frontend form schedules at in the Workspace time zone (ADR 0206).
 const (
 	LocalDateTimePattern = `^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])T([01]\d|2[0-3]):[0-5]\d$`
 )

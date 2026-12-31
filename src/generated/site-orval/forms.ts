@@ -4253,7 +4253,7 @@ export const ConnectionResourceAccess = zod.object({
 export type ConnectionResourceAccess = zod.input<typeof ConnectionResourceAccess>;
 export type ConnectionResourceAccessOutput = zod.output<typeof ConnectionResourceAccess>;
 
-export const SenderWarningCode = zod.enum(['settingNotFound', 'settingsOutdated']).describe('What a check or a sender\'s setting found wrong, from a closed set the console words itself from the code and the title of the property.');
+export const SenderWarningCode = zod.enum(['settingNotFound', 'settingsOutdated']).describe('What a check or a sender\'s setting found wrong, from a closed set the app\'s page words itself from the code and the title of the property.');
 
 export type SenderWarningCode = zod.input<typeof SenderWarningCode>;
 export type SenderWarningCodeOutput = zod.output<typeof SenderWarningCode>;
@@ -4445,12 +4445,12 @@ export const ConnectionDetails = zod.object({
   "canChangeAuthorization": zod.boolean().describe('Whether Workspace managers may replace its credentials.'),
   "canSetPause": zod.boolean().describe('Whether Workspace managers may pause or resume it.'),
   "canDelete": zod.boolean().describe('Whether Workspace managers may remove it when it has no uses.'),
-  "canCheck": zod.boolean().describe('Whether a check of its account is not refused as unsupported: the console offers one only then.\nAn account authorized by OAuth is checked, and so is one whose Provider takes account settings,\nwhoever may change them. A Provider that asks nothing of an account, or whose manifest cannot be\nread, has no check.'),
+  "canCheck": zod.boolean().describe('Whether a check of its account is not refused as unsupported: the app offers one only then.\nAn account authorized by OAuth is checked, and so is one whose Provider takes account settings,\nwhoever may change them. A Provider that asks nothing of an account, or whose manifest cannot be\nread, has no check.'),
   "maxPerSecond": zod.union([zod.int(),zod.null()]).describe('Provider limit set on the Connection: most messages per second, shared by every Integration through it (ADR 0327); null means none set'),
   "maxPerDay": zod.union([zod.int(),zod.null()]).describe('Provider limit set on the Connection: most messages per rolling 24 hours, shared by every Integration through it; null means none set'),
   "providerLimit": ProviderLimitStatus.describe('The Provider limit as enforced: the lower of the one set and the quota the provider reports, the one set on a tie'),
   "wonDealsCountedSince": zod.union([Timestamp,zod.null()]).describe('Since when the deals won in this CRM are counted as Orders (ADR 0426): one won earlier makes none, whenever it is reported. Null while they are not counted'),
-  "subscribersVouchedSince": zod.union([Timestamp,zod.null()]).describe('Since when an Owner or Admin vouches for the subscribers of this service (ADR 0428): their email addresses count as verified, of those whose consent is recorded. Null while nobody does. Set in the console'),
+  "subscribersVouchedSince": zod.union([Timestamp,zod.null()]).describe('Since when an Owner or Admin vouches for the subscribers of this service (ADR 0428): their email addresses count as verified, of those whose consent is recorded. Null while nobody does. Set in the app'),
   "standing": ConnectionStanding.describe('What the provider says about this Connection\'s account (ADR 0327): read once for every Integration through it, never per Integration.'),
   "status": ConnectionStatus.describe('The one status of the Connection (ADR 0327): the first of its values that holds, in their order. `standing` says why the account is held or warned.'),
   "troubles": zod.array(ConnectionTrouble).describe('What is wrong with one use of the Connection alone, each that holds now, in the order of the values, paused or held or not; empty when nothing is.'),
@@ -4514,12 +4514,12 @@ export const ConnectionResource = zod.object({
   "canChangeAuthorization": zod.boolean().describe('Whether Workspace managers may replace its credentials.'),
   "canSetPause": zod.boolean().describe('Whether Workspace managers may pause or resume it.'),
   "canDelete": zod.boolean().describe('Whether Workspace managers may remove it when it has no uses.'),
-  "canCheck": zod.boolean().describe('Whether a check of its account is not refused as unsupported: the console offers one only then.\nAn account authorized by OAuth is checked, and so is one whose Provider takes account settings,\nwhoever may change them. A Provider that asks nothing of an account, or whose manifest cannot be\nread, has no check.'),
+  "canCheck": zod.boolean().describe('Whether a check of its account is not refused as unsupported: the app offers one only then.\nAn account authorized by OAuth is checked, and so is one whose Provider takes account settings,\nwhoever may change them. A Provider that asks nothing of an account, or whose manifest cannot be\nread, has no check.'),
   "maxPerSecond": zod.union([zod.int(),zod.null()]).describe('Provider limit set on the Connection: most messages per second, shared by every Integration through it (ADR 0327); null means none set'),
   "maxPerDay": zod.union([zod.int(),zod.null()]).describe('Provider limit set on the Connection: most messages per rolling 24 hours, shared by every Integration through it; null means none set'),
   "providerLimit": ProviderLimitStatus.describe('The Provider limit as enforced: the lower of the one set and the quota the provider reports, the one set on a tie'),
   "wonDealsCountedSince": zod.union([Timestamp,zod.null()]).describe('Since when the deals won in this CRM are counted as Orders (ADR 0426): one won earlier makes none, whenever it is reported. Null while they are not counted'),
-  "subscribersVouchedSince": zod.union([Timestamp,zod.null()]).describe('Since when an Owner or Admin vouches for the subscribers of this service (ADR 0428): their email addresses count as verified, of those whose consent is recorded. Null while nobody does. Set in the console'),
+  "subscribersVouchedSince": zod.union([Timestamp,zod.null()]).describe('Since when an Owner or Admin vouches for the subscribers of this service (ADR 0428): their email addresses count as verified, of those whose consent is recorded. Null while nobody does. Set in the app'),
   "standing": ConnectionStanding.describe('What the provider says about this Connection\'s account (ADR 0327): read once for every Integration through it, never per Integration.'),
   "status": ConnectionStatus.describe('The one status of the Connection (ADR 0327): the first of its values that holds, in their order. `standing` says why the account is held or warned.'),
   "troubles": zod.array(ConnectionTrouble).describe('What is wrong with one use of the Connection alone, each that holds now, in the order of the values, paused or held or not; empty when nothing is.'),
@@ -6815,7 +6815,7 @@ export type ListedHostnameOutput = zod.output<typeof ListedHostname>;
 export const LocalDateTimeRegExp = new RegExp('^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d$');
 
 
-export const LocalDateTime = zod.string().regex(LocalDateTimeRegExp).describe('A local date and time, `YYYY-MM-DDTHH:MM` in whole minutes, read in the Workspace time zone\n(`2027-01-15T09:30`): the value of a browser\'s `datetime-local` input, which the console schedules\nat (ADR 0206)');
+export const LocalDateTime = zod.string().regex(LocalDateTimeRegExp).describe('A local date and time, `YYYY-MM-DDTHH:MM` in whole minutes, read in the Workspace time zone\n(`2027-01-15T09:30`): the value of a browser\'s `datetime-local` input, which the frontend schedules\nat (ADR 0206)');
 
 export type LocalDateTime = zod.input<typeof LocalDateTime>;
 export type LocalDateTimeOutput = zod.output<typeof LocalDateTime>;
@@ -7391,7 +7391,7 @@ export type PostalAddressOutput = zod.output<typeof PostalAddress>;
 export const PostalAddressCountry = zod.object({
   "code": CountryCode,
   "name": zod.string()
-}).describe('A country known to the address formats, named in the console\'s language.');
+}).describe('A country known to the address formats, named in the frontend\'s language.');
 
 export type PostalAddressCountry = zod.input<typeof PostalAddressCountry>;
 export type PostalAddressCountryOutput = zod.output<typeof PostalAddressCountry>;
@@ -7486,7 +7486,7 @@ export const ProviderSetup = zod.enum(['oauth', 'oauthNotConfigured', 'accountSc
 export type ProviderSetup = zod.input<typeof ProviderSetup>;
 export type ProviderSetupOutput = zod.output<typeof ProviderSetup>;
 
-export const ProviderSchemaProblem = zod.enum(['doesNotCompile', 'tooLarge', 'rootNotObject', 'rootNotClosed', 'propertyNotString', 'propertyNameNotPlain', 'requiredNotDeclared']).describe('Why the app cannot take a Provider\'s setup schema; the console words each itself.');
+export const ProviderSchemaProblem = zod.enum(['doesNotCompile', 'tooLarge', 'rootNotObject', 'rootNotClosed', 'propertyNotString', 'propertyNameNotPlain', 'requiredNotDeclared']).describe('Why the app cannot take a Provider\'s setup schema; its page words each itself.');
 
 export type ProviderSchemaProblem = zod.input<typeof ProviderSchemaProblem>;
 export type ProviderSchemaProblemOutput = zod.output<typeof ProviderSchemaProblem>;
@@ -8044,7 +8044,7 @@ export const SendingWindowDay = zod.object({
   "open": zod.boolean().default(sendingWindowDayOpenDefault).describe('Whether the window opens on the day'),
   "opens": LocalTime.default(sendingWindowDayOpensDefault).describe('The local time it opens'),
   "closes": LocalTime.default(sendingWindowDayClosesDefault).describe('The local time it closes, after it opens; `00:00` is the end of the day')
-}).describe('One day of a Sending window as the console edits it (ADR 0206): whether the window opens on the\nday, and the hours it opens between, in the recipient\'s local time. Its defaults are a new\nwindow\'s day, the hours a new Workspace\'s window opens between too; a day it does not open on\nreads with those hours.');
+}).describe('One day of a Sending window as the frontend edits it (ADR 0206): whether the window opens on the\nday, and the hours it opens between, in the recipient\'s local time. Its defaults are a new\nwindow\'s day, the hours a new Workspace\'s window opens between too; a day it does not open on\nreads with those hours.');
 
 export type SendingWindowDay = zod.input<typeof SendingWindowDay>;
 export type SendingWindowDayOutput = zod.output<typeof SendingWindowDay>;
@@ -8098,7 +8098,7 @@ export const ServiceUse = zod.enum(['imports', 'events', 'adAudiences', 'warehou
 export type ServiceUse = zod.input<typeof ServiceUse>;
 export type ServiceUseOutput = zod.output<typeof ServiceUse>;
 
-export const SetFieldValueKind = zod.enum(['literal', 'clear', 'property']).describe('How a set_field of the console gets its value, as the contract\'s `SetFieldValue` is discriminated');
+export const SetFieldValueKind = zod.enum(['literal', 'clear', 'property']).describe('How a set_field of the frontend gets its value, as the contract\'s `SetFieldValue` is discriminated');
 
 export type SetFieldValueKind = zod.input<typeof SetFieldValueKind>;
 export type SetFieldValueKindOutput = zod.output<typeof SetFieldValueKind>;
@@ -8411,7 +8411,7 @@ export type SiteAdSpendEntryResourceOutput = zod.output<typeof SiteAdSpendEntryR
 
 export const SiteAdSpendWrongRow = zod.object({
   "line": zod.int().describe('The line of the file, its header the first'),
-  "reason": zod.string().describe('Why the row is refused, in the console\'s language')
+  "reason": zod.string().describe('Why the row is refused, in the frontend\'s language')
 }).describe('A row of a file of ad spend that is not kept, and why');
 
 export type SiteAdSpendWrongRow = zod.input<typeof SiteAdSpendWrongRow>;
@@ -9401,16 +9401,16 @@ export const SplitTestSampleSize = zod.object({
 export type SplitTestSampleSize = zod.input<typeof SplitTestSampleSize>;
 export type SplitTestSampleSizeOutput = zod.output<typeof SplitTestSampleSize>;
 
-export const SiteErrorCode = zod.enum(['invalid_reference', 'second_factor_required', 'permission_required', 'email_verification_required', 'migrations_pending', 'postal_address_required', 'consent_statement_required', 'confirmation_email_required', 'local_time_passed', 'unverified_from', 'workspace_suspended_in_organization', 'organization_token_required', 'api_token_required']).describe('A distinction a console workflow needs in addition to the HTTP status and message.');
+export const SiteErrorCode = zod.enum(['invalid_reference', 'second_factor_required', 'permission_required', 'email_verification_required', 'migrations_pending', 'postal_address_required', 'consent_statement_required', 'confirmation_email_required', 'local_time_passed', 'unverified_from', 'workspace_suspended_in_organization', 'organization_token_required', 'api_token_required']).describe('A distinction a frontend workflow needs in addition to the HTTP status and message.');
 
 export type SiteErrorCode = zod.input<typeof SiteErrorCode>;
 export type SiteErrorCodeOutput = zod.output<typeof SiteErrorCode>;
 
 export const SiteReviewRefusal = zod.object({
-  "code": SiteErrorCode.exactOptional().describe('A distinction the console uses when it offers a recovery action.'),
+  "code": SiteErrorCode.exactOptional().describe('A distinction the frontend uses when it offers a recovery action.'),
   "message": zod.string().describe('What is wrong, as Schedule words it.'),
   "field": zod.string().exactOptional().describe('The name of the form field at fault, when the refusal belongs to one field.')
-}).describe('One reason the console cannot Schedule or Send this Broadcast.');
+}).describe('One reason the frontend cannot Schedule or Send this Broadcast.');
 
 export type SiteReviewRefusal = zod.input<typeof SiteReviewRefusal>;
 export type SiteReviewRefusalOutput = zod.output<typeof SiteReviewRefusal>;
@@ -9434,12 +9434,12 @@ export type SiteBroadcastReviewOutput = zod.output<typeof SiteBroadcastReview>;
 export const SiteMomentScheduleInput = zod.object({
   "kind": zod.enum(['moment']),
   "at": LocalDateTime.describe('The local date and time the broadcast sends at, read in the Workspace time zone (UTC while none is set). A time a daylight-saving change skips is the first moment after the gap; one it repeats is the first of the two.')
-}).describe('The moment form of the console\'s schedule (ADR 0157): a local date and time on the Workspace\'s clock');
+}).describe('The moment form of the frontend\'s schedule (ADR 0157): a local date and time on the Workspace\'s clock');
 
 export type SiteMomentScheduleInput = zod.input<typeof SiteMomentScheduleInput>;
 export type SiteMomentScheduleInputOutput = zod.output<typeof SiteMomentScheduleInput>;
 
-export const SiteBroadcastScheduleInput = zod.discriminatedUnion('kind', [SiteMomentScheduleInput,LocalTimeScheduleInput]).describe('What the console schedules a Broadcast by, by `kind` (ADR 0157)');
+export const SiteBroadcastScheduleInput = zod.discriminatedUnion('kind', [SiteMomentScheduleInput,LocalTimeScheduleInput]).describe('What the frontend schedules a Broadcast by, by `kind` (ADR 0157)');
 
 export type SiteBroadcastScheduleInput = zod.input<typeof SiteBroadcastScheduleInput>;
 export type SiteBroadcastScheduleInputOutput = zod.output<typeof SiteBroadcastScheduleInput>;
@@ -9905,7 +9905,7 @@ export const SiteContactFields = zod.object({
   "city": zod.string().max(siteContactFieldsCityMax).default(siteContactFieldsCityDefault).describe('City'),
   "avatar": zod.string().max(siteContactFieldsAvatarMax).default(siteContactFieldsAvatarDefault).describe('https URL of the contact\'s photo'),
   "tags": zod.array(zod.string()).default(siteContactFieldsTagsDefault).describe('The labels the contact carries, ordered by name: a write sets the complete set, a new tag created on first use')
-}).describe('The fields of a Contact the console edits, each as its input holds it (ADR 0203): a text the\ncontact has none of is `\'\'`, an unchosen time zone, country or birthday is `null`. They are a new\ncontact\'s defaults. The server checks the address, the locale and the photo URL, and refuses one\nat its path.');
+}).describe('The fields of a Contact the frontend edits, each as its input holds it (ADR 0203): a text the\ncontact has none of is `\'\'`, an unchosen time zone, country or birthday is `null`. They are a new\ncontact\'s defaults. The server checks the address, the locale and the photo URL, and refuses one\nat its path.');
 
 export type SiteContactFields = zod.input<typeof SiteContactFields>;
 export type SiteContactFieldsOutput = zod.output<typeof SiteContactFields>;
@@ -9936,7 +9936,7 @@ export const SiteContactFieldsAsIs = zod.object({
   "city": zod.string().max(siteContactFieldsAsIsCityMax).describe('City'),
   "avatar": zod.string().max(siteContactFieldsAsIsAvatarMax).describe('https URL of the contact\'s photo'),
   "tags": zod.array(zod.string()).describe('The labels the contact carries, ordered by name: a write sets the complete set, a new tag created on first use')
-}).describe('The fields of a Contact the console edits, as a response and an update carry them: every one given');
+}).describe('The fields of a Contact the frontend edits, as a response and an update carry them: every one given');
 
 export type SiteContactFieldsAsIs = zod.input<typeof SiteContactFieldsAsIs>;
 export type SiteContactFieldsAsIsOutput = zod.output<typeof SiteContactFieldsAsIs>;
@@ -10073,7 +10073,7 @@ export const SiteContactListItem = zod.object({
   "city": zod.string().max(siteContactListItemCityMax).describe('City'),
   "avatar": zod.string().max(siteContactListItemAvatarMax).describe('https URL of the contact\'s photo'),
   "tags": zod.array(zod.string()).describe('The labels the contact carries, ordered by name: a write sets the complete set, a new tag created on first use'),
-  "emailVerification": zod.union([SiteEmailVerification,zod.null()]).describe('How and when the email address was verified; null while it is not, and without an address. The console does not write it (ADR 0428)'),
+  "emailVerification": zod.union([SiteEmailVerification,zod.null()]).describe('How and when the email address was verified; null while it is not, and without an address. The frontend does not write it (ADR 0428)'),
   "customFields": zod.union([JsonObject,zod.null()]).describe('Typed custom field values keyed by the field\'s machine key. The tracker and /api write them, and an update the ones a Member changed'),
   "firstSource": zod.union([ContactSource,zod.null()]).describe('What brought the contact first: its earliest visit seen or ad lead, a direct visit included. Null\nwhen unknown: no visit or lead was seen, as of an imported contact or one that refused tracking, which is not `direct`'),
   "lastSource": zod.union([ContactSource,zod.null()]).describe('What brought the contact last: its latest visit or ad lead that was not direct, and a direct one only\nwhen there is no other. Null when unknown. A change of the sources alone does not move `updatedAt` or `revision`'),
@@ -10158,7 +10158,7 @@ export const SiteContactResource = zod.object({
   "city": zod.string().max(siteContactResourceCityMax).describe('City'),
   "avatar": zod.string().max(siteContactResourceAvatarMax).describe('https URL of the contact\'s photo'),
   "tags": zod.array(zod.string()).describe('The labels the contact carries, ordered by name: a write sets the complete set, a new tag created on first use'),
-  "emailVerification": zod.union([SiteEmailVerification,zod.null()]).describe('How and when the email address was verified; null while it is not, and without an address. The console does not write it (ADR 0428)'),
+  "emailVerification": zod.union([SiteEmailVerification,zod.null()]).describe('How and when the email address was verified; null while it is not, and without an address. The frontend does not write it (ADR 0428)'),
   "customFields": zod.union([JsonObject,zod.null()]).describe('Typed custom field values keyed by the field\'s machine key. The tracker and /api write them, and an update the ones a Member changed'),
   "firstSource": zod.union([ContactSource,zod.null()]).describe('What brought the contact first: its earliest visit seen or ad lead, a direct visit included. Null\nwhen unknown: no visit or lead was seen, as of an imported contact or one that refused tracking, which is not `direct`'),
   "lastSource": zod.union([ContactSource,zod.null()]).describe('What brought the contact last: its latest visit or ad lead that was not direct, and a direct one only\nwhen there is no other. Null when unknown. A change of the sources alone does not move `updatedAt` or `revision`'),
@@ -10290,7 +10290,7 @@ export const SiteCreateContactInput = zod.object({
   "city": zod.string().max(siteCreateContactInputCityMax).default(siteCreateContactInputCityDefault).describe('City'),
   "avatar": zod.string().max(siteCreateContactInputAvatarMax).default(siteCreateContactInputAvatarDefault).describe('https URL of the contact\'s photo'),
   "tags": zod.array(zod.string()).default(siteCreateContactInputTagsDefault).describe('The labels the contact carries, ordered by name: a write sets the complete set, a new tag created on first use')
-}).describe('Site request body for creating a contact: the fields the console edits, each from its default\n(ADR 0203). /api creates a contact with its subject id and custom fields, and tags it through its\nown operations. A field left out takes its default.');
+}).describe('Site request body for creating a contact: the fields the frontend edits, each from its default\n(ADR 0203). /api creates a contact with its subject id and custom fields, and tags it through its\nown operations. A field left out takes its default.');
 
 export type SiteCreateContactInput = zod.input<typeof SiteCreateContactInput>;
 export type SiteCreateContactInputOutput = zod.output<typeof SiteCreateContactInput>;
@@ -10329,7 +10329,7 @@ export const SiteGenericConfigInput = zod.object({
   "connectionId": EntityId.exactOptional().describe('The Connection the sender sends through; omitted for a Built-in provider.'),
   "channel": IntegrationChannel.describe('The Channel the sender sends on.'),
   "values": SiteSenderValues.describe('The sender\'s fields, each a string, as the use schema for the Channel\'s Capability describes them. A refused value is reported at `config.values.<property>`. A read leaves out the secrets (`writeOnly` in the schema); an edit that leaves one blank keeps the saved one.')
-}).describe('A sender of any Provider as the console writes it: the Channel, the Connection (absent for a Built-in provider) and string values checked against the Provider\'s use schema for the Channel\'s Capability (ADR 0319).');
+}).describe('A sender of any Provider as the frontend writes it: the Channel, the Connection (absent for a Built-in provider) and string values checked against the Provider\'s use schema for the Channel\'s Capability (ADR 0319).');
 
 export type SiteGenericConfigInput = zod.input<typeof SiteGenericConfigInput>;
 export type SiteGenericConfigInputOutput = zod.output<typeof SiteGenericConfigInput>;
@@ -10344,7 +10344,7 @@ export const SiteInboundInput = zod.object({
   "values": InboundValues,
   "secretsSet": zod.unknown().exactOptional().describe('The resource\'s `secretsSet` as read: taken and ignored'),
   "secretsRetiring": zod.unknown().exactOptional().describe('The resource\'s `secretsRetiring` as read: taken and ignored')
-}).describe('The Inbound adapter as the console writes it: what the read shows, its secrets blank (ADR 0206), which an update takes as keeping the saved ones. What only a read shows (which secrets are set or rotating) is taken back and ignored');
+}).describe('The Inbound adapter as the frontend writes it: what the read shows, its secrets blank (ADR 0206), which an update takes as keeping the saved ones. What only a read shows (which secrets are set or rotating) is taken back and ignored');
 
 export type SiteInboundInput = zod.input<typeof SiteInboundInput>;
 export type SiteInboundInputOutput = zod.output<typeof SiteInboundInput>;
@@ -10355,7 +10355,7 @@ export const SiteCreateIntegrationInput = zod.object({
   "isDefault": zod.boolean().exactOptional().describe('Whether it becomes its Channel\'s default. The first Integration of a Channel is its default whatever this says, except a Test inbox'),
   "config": SiteCreateIntegrationConfigInput,
   "inbound": zod.union([SiteInboundInput,zod.null()]).exactOptional().describe('The Inbound adapter to read provider callbacks with, and its settings.')
-}).describe('Connect a provider from the console. The provider and channel are derived from `config.kind`. A Built-in provider\'s sender (the Test inbox) is a `generic` config with no Connection and never becomes the default by itself. A sender of a Provider that registers a hook URL has it registered at the Provider before the save, and a refusal is a 400. A Connection-backed SMS sender is checked against the provider before the save');
+}).describe('Connect a provider from the frontend. The provider and channel are derived from `config.kind`. A Built-in provider\'s sender (the Test inbox) is a `generic` config with no Connection and never becomes the default by itself. A sender of a Provider that registers a hook URL has it registered at the Provider before the save, and a refusal is a 400. A Connection-backed SMS sender is checked against the provider before the save');
 
 export type SiteCreateIntegrationInput = zod.input<typeof SiteCreateIntegrationInput>;
 export type SiteCreateIntegrationInputOutput = zod.output<typeof SiteCreateIntegrationInput>;
@@ -10568,7 +10568,7 @@ export type SiteCreatePersonalTokenResponseOutput = zod.output<typeof SiteCreate
 export const SiteRuleHttpHeaderInput = zod.object({
   "name": zod.string().describe('Header name. Content-Type, Content-Length, Host and the webhook-* headers are set by sphericon.'),
   "value": zod.string().describe('Header value; blank keeps the stored value of the header with this name')
-}).describe('A request header of an http Action as the console writes it');
+}).describe('A request header of an http Action as the frontend writes it');
 
 export type SiteRuleHttpHeaderInput = zod.input<typeof SiteRuleHttpHeaderInput>;
 export type SiteRuleHttpHeaderInputOutput = zod.output<typeof SiteRuleHttpHeaderInput>;
@@ -10617,7 +10617,7 @@ export const SiteRuleActionInput = zod.object({
   "secret": zod.string().default(siteRuleActionInputSecretDefault).describe('Signing secret (http): when set, the request is signed with Standard Webhooks; a base64 key, optionally prefixed `whsec_`. Reads blank, and blank keeps the stored secret.'),
   "clearSecret": zod.boolean().default(siteRuleActionInputClearSecretDefault).describe('Remove the signing secret on save (http); false on a read'),
   "hasSecret": zod.boolean().default(siteRuleActionInputHasSecretDefault).describe('Whether a signing secret is stored (http); taken and ignored on a write')
-}).describe('One Action of a Rule as the console writes it: its kind, and the other fields, each left out taking its default');
+}).describe('One Action of a Rule as the frontend writes it: its kind, and the other fields, each left out taking its default');
 
 export type SiteRuleActionInput = zod.input<typeof SiteRuleActionInput>;
 export type SiteRuleActionInputOutput = zod.output<typeof SiteRuleActionInput>;
@@ -10633,7 +10633,7 @@ export const SiteCreateRuleInput = zod.object({
   "triggerEvents": zod.array(RuleTriggerEventInput).min(siteCreateRuleInputTriggerEventsMin).default(siteCreateRuleInputTriggerEventsDefault).describe('The Event actions that make the Rule fire; at least one'),
   "condition": RuleConditionInput.exactOptional().describe('The Contact must match this condition for the Rule to fire; an empty group matches every Contact, and a new Rule\'s left out is one. It has no declared default: the server\'s generator implements none for an object.'),
   "actions": zod.array(SiteRuleActionInput).default(siteCreateRuleInputActionsDefault).describe('The Actions to run, in order')
-}).describe('Request body for creating a rule from the console: the fields it edits, each from its default. It is created inactive, with its definition as the draft.');
+}).describe('Request body for creating a rule from the frontend: the fields it edits, each from its default. It is created inactive, with its definition as the draft.');
 
 export type SiteCreateRuleInput = zod.input<typeof SiteCreateRuleInput>;
 export type SiteCreateRuleInputOutput = zod.output<typeof SiteCreateRuleInput>;
@@ -10720,7 +10720,7 @@ export const SiteCreateTemplateInput = zod.object({
   "previewText": PreviewText.exactOptional().describe('The line an inbox shows after the subject; empty for none'),
   "style": MessageStyleInput.exactOptional().describe('The message\'s style; without one the template takes the Workspace\'s Brand kit'),
   "doc": zod.union([zod.array(EmailBlock),zod.null()]).exactOptional().describe('The message\'s document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 400 with every reason and nothing is stored. Null is as omitted: a template made without one is empty.')
-}).describe('Request body for creating a template from the console: the fields its form holds, a blank text\n`\'\'` and no document `null` (ADR 0206). A template is written in the editor (`doc`, ADR 0040); the\nserver renders its body.');
+}).describe('Request body for creating a template from the frontend: the fields its form holds, a blank text\n`\'\'` and no document `null` (ADR 0206). A template is written in the editor (`doc`, ADR 0040); the\nserver renders its body.');
 
 export type SiteCreateTemplateInput = zod.input<typeof SiteCreateTemplateInput>;
 export type SiteCreateTemplateInputOutput = zod.output<typeof SiteCreateTemplateInput>;
@@ -10749,7 +10749,7 @@ export const siteCreateTopicInputNameMax = 100;
 
 export const SiteCreateTopicInput = zod.object({
   "name": zod.string().min(siteCreateTopicInputNameMin).max(siteCreateTopicInputNameMax).describe('At most 100 characters; surrounding spaces are trimmed, and a name empty then is refused (400)')
-}).describe('Editable values for creating a Topic in the console.');
+}).describe('Editable values for creating a Topic in the frontend.');
 
 export type SiteCreateTopicInput = zod.input<typeof SiteCreateTopicInput>;
 export type SiteCreateTopicInputOutput = zod.output<typeof SiteCreateTopicInput>;
@@ -10792,7 +10792,7 @@ export type SiteCreateWorkspaceInputOutput = zod.output<typeof SiteCreateWorkspa
 
 export const SiteCreatedAdSpendEntry = zod.object({
   "id": EntityId
-}).describe('The ID of the entry made in the console.');
+}).describe('The ID of the entry made in the frontend.');
 
 export type SiteCreatedAdSpendEntry = zod.input<typeof SiteCreatedAdSpendEntry>;
 export type SiteCreatedAdSpendEntryOutput = zod.output<typeof SiteCreatedAdSpendEntry>;
@@ -10825,7 +10825,7 @@ export const SiteCreatedContact = zod.object({
   "city": zod.string().max(siteCreatedContactCityMax).describe('City'),
   "avatar": zod.string().max(siteCreatedContactAvatarMax).describe('https URL of the contact\'s photo'),
   "tags": zod.array(zod.string()).describe('The labels the contact carries, ordered by name: a write sets the complete set, a new tag created on first use'),
-  "emailVerification": zod.union([SiteEmailVerification,zod.null()]).describe('How and when the email address was verified; null while it is not, and without an address. The console does not write it (ADR 0428)'),
+  "emailVerification": zod.union([SiteEmailVerification,zod.null()]).describe('How and when the email address was verified; null while it is not, and without an address. The frontend does not write it (ADR 0428)'),
   "customFields": zod.union([JsonObject,zod.null()]).describe('Typed custom field values keyed by the field\'s machine key. The tracker and /api write them, and an update the ones a Member changed'),
   "firstSource": zod.union([ContactSource,zod.null()]).describe('What brought the contact first: its earliest visit seen or ad lead, a direct visit included. Null\nwhen unknown: no visit or lead was seen, as of an imported contact or one that refused tracking, which is not `direct`'),
   "lastSource": zod.union([ContactSource,zod.null()]).describe('What brought the contact last: its latest visit or ad lead that was not direct, and a direct one only\nwhen there is no other. Null when unknown. A change of the sources alone does not move `updatedAt` or `revision`'),
@@ -10841,14 +10841,14 @@ export type SiteCreatedContactOutput = zod.output<typeof SiteCreatedContact>;
 
 export const SiteCreatedTopic = zod.object({
   "id": EntityId
-}).describe('The ID of the Topic created in the console.');
+}).describe('The ID of the Topic created in the frontend.');
 
 export type SiteCreatedTopic = zod.input<typeof SiteCreatedTopic>;
 export type SiteCreatedTopicOutput = zod.output<typeof SiteCreatedTopic>;
 
 export const SiteCreatedWorkspaceResult = zod.object({
   "id": EntityId
-}).describe('The ID of the Result added in the console.');
+}).describe('The ID of the Result added in the frontend.');
 
 export type SiteCreatedWorkspaceResult = zod.input<typeof SiteCreatedWorkspaceResult>;
 export type SiteCreatedWorkspaceResultOutput = zod.output<typeof SiteCreatedWorkspaceResult>;
@@ -11154,14 +11154,14 @@ export type SiteErrorOrganizationOutput = zod.output<typeof SiteErrorOrganizatio
 
 export const SiteError = zod.object({
   "fields": zod.record(zod.string(), zod.string()).describe('Messages by form field name, including bracket indexes such as `entries[0].name`.'),
-  "form": zod.string().exactOptional().describe('A general refusal the console can show to the user.'),
+  "form": zod.string().exactOptional().describe('A general refusal the frontend can show to the user.'),
   "code": SiteErrorCode.exactOptional(),
   "retryAfter": zod.int().exactOptional().describe('The wait displayed on a rate-limited form.'),
   "nextRequestAt": Timestamp.exactOptional().describe('The next time a verification email can be requested.'),
   "usedBy": zod.array(SiteErrorUsedBy).exactOptional().describe('Live work the user must change before removing a resource.'),
   "workspaces": zod.array(SiteErrorWorkspace).exactOptional().describe('Workspaces the user needs to hand over before deleting their account.'),
   "organizations": zod.array(SiteErrorOrganization).exactOptional().describe('Organizations the user is the only Organization Owner of, to hand over or delete before\ndeleting their account.')
-}).describe('The console\'s validation result. The HTTP response supplies the status.');
+}).describe('The frontend\'s validation result. The HTTP response supplies the status.');
 
 export type SiteError = zod.input<typeof SiteError>;
 export type SiteErrorOutput = zod.output<typeof SiteError>;
@@ -11686,7 +11686,7 @@ export const SiteGenericConfig = zod.object({
   "callbackSetup": CallbackSetup.exactOptional().describe('How an SMS or a WhatsApp sender\'s callbacks reach the Integration\'s hook; absent for a sender of\nanother Channel.'),
   "verifyToken": zod.string().exactOptional().describe('The token to paste into the Provider beside `hookUrl`, where the Provider asks for one; present\nonly while `callbackSetup` is `manual`.'),
   "accountCallback": SiteAccountCallback.exactOptional().describe('The Callback setup of the Connection\'s own address, where the Provider also posts to it; absent elsewhere.')
-}).describe('A sender of any Provider as the console reads it.');
+}).describe('A sender of any Provider as the frontend reads it.');
 
 export type SiteGenericConfig = zod.input<typeof SiteGenericConfig>;
 export type SiteGenericConfigOutput = zod.output<typeof SiteGenericConfig>;
@@ -11751,12 +11751,12 @@ export const SiteInstanceRelease = zod.object({
 export type SiteInstanceRelease = zod.input<typeof SiteInstanceRelease>;
 export type SiteInstanceReleaseOutput = zod.output<typeof SiteInstanceRelease>;
 
-export const SiteIntegrationConfig = SiteGenericConfig.describe('An Integration\'s config as the console reads it, discriminated by `kind`');
+export const SiteIntegrationConfig = SiteGenericConfig.describe('An Integration\'s config as the frontend reads it, discriminated by `kind`');
 
 export type SiteIntegrationConfig = zod.input<typeof SiteIntegrationConfig>;
 export type SiteIntegrationConfigOutput = zod.output<typeof SiteIntegrationConfig>;
 
-export const SiteIntegrationConfigInput = SiteGenericConfigInput.describe('An Integration\'s config as the console writes it, discriminated by `kind`');
+export const SiteIntegrationConfigInput = SiteGenericConfigInput.describe('An Integration\'s config as the frontend writes it, discriminated by `kind`');
 
 export type SiteIntegrationConfigInput = zod.input<typeof SiteIntegrationConfigInput>;
 export type SiteIntegrationConfigInputOutput = zod.output<typeof SiteIntegrationConfigInput>;
@@ -12758,7 +12758,7 @@ export const SitePostalAddress = zod.object({
   "locality": zod.string().describe('City or town'),
   "region": zod.string().describe('Region code where the country lists regions, otherwise its name'),
   "postalCode": zod.string().describe('Postal code')
-}).describe('The Workspace\'s postal address as the console edits it (ADR 0156, ADR 0206): every field of\nthe layout, a field its country does not use or the Workspace left blank read as `\'\'`.');
+}).describe('The Workspace\'s postal address as the frontend edits it (ADR 0156, ADR 0206): every field of\nthe layout, a field its country does not use or the Workspace left blank read as `\'\'`.');
 
 export type SitePostalAddress = zod.input<typeof SitePostalAddress>;
 export type SitePostalAddressOutput = zod.output<typeof SitePostalAddress>;
@@ -13098,7 +13098,7 @@ export type SiteRecoveryCodesInputOutput = zod.output<typeof SiteRecoveryCodesIn
 
 export const SiteRedeliverWebhookInput = zod.object({
   "deliveryId": zod.string().describe('The delivery\'s `deliveryId`, as an attempt lists it. A delivery is kept for 30 days.')
-}).describe('Request body for redelivering a kept delivery from the console');
+}).describe('Request body for redelivering a kept delivery from the frontend');
 
 export type SiteRedeliverWebhookInput = zod.input<typeof SiteRedeliverWebhookInput>;
 export type SiteRedeliverWebhookInputOutput = zod.output<typeof SiteRedeliverWebhookInput>;
@@ -13175,7 +13175,7 @@ export const SiteRevenueSettingsResource = zod.object({
 export type SiteRevenueSettingsResource = zod.input<typeof SiteRevenueSettingsResource>;
 export type SiteRevenueSettingsResourceOutput = zod.output<typeof SiteRevenueSettingsResource>;
 
-export const SiteReviewStartKind = zod.enum(['moment', 'localTime']).describe('How the review reads the `at` of a planned start, as the console\'s schedule names it (ADR 0157)');
+export const SiteReviewStartKind = zod.enum(['moment', 'localTime']).describe('How the review reads the `at` of a planned start, as the frontend\'s schedule names it (ADR 0157)');
 
 export type SiteReviewStartKind = zod.input<typeof SiteReviewStartKind>;
 export type SiteReviewStartKindOutput = zod.output<typeof SiteReviewStartKind>;
@@ -13183,7 +13183,7 @@ export type SiteReviewStartKindOutput = zod.output<typeof SiteReviewStartKind>;
 export const SiteRuleHttpHeader = zod.object({
   "name": zod.string().describe('Header name. Content-Type, Content-Length, Host and the webhook-* headers are set by sphericon.'),
   "value": zod.string().describe('Header value: blank on a read, and a blank value written keeps the stored value of the header with this name')
-}).describe('A request header of an http Action as the console reads it. Its value is a secret and is never\nread back: it reads blank, which a write takes as the stored value of the header of this name.');
+}).describe('A request header of an http Action as the frontend reads it. Its value is a secret and is never\nread back: it reads blank, which a write takes as the stored value of the header of this name.');
 
 export type SiteRuleHttpHeader = zod.input<typeof SiteRuleHttpHeader>;
 export type SiteRuleHttpHeaderOutput = zod.output<typeof SiteRuleHttpHeader>;
@@ -13213,7 +13213,7 @@ export const SiteRuleAction = zod.object({
   "clearSecret": zod.boolean().describe('Remove the signing secret on save (http); false on a read'),
   "hasSecret": zod.boolean().describe('Whether a signing secret is stored (http); taken and ignored on a write'),
   "headers": zod.array(SiteRuleHttpHeader).describe('Up to 5 request headers (http), each with its value blank')
-}).describe('One Action of a Rule as the console reads it: every field given');
+}).describe('One Action of a Rule as the frontend reads it: every field given');
 
 export type SiteRuleAction = zod.input<typeof SiteRuleAction>;
 export type SiteRuleActionOutput = zod.output<typeof SiteRuleAction>;
@@ -13294,7 +13294,7 @@ export const SiteRuleActionFields = zod.object({
   "secret": zod.string().default(siteRuleActionFieldsSecretDefault).describe('Signing secret (http): when set, the request is signed with Standard Webhooks; a base64 key, optionally prefixed `whsec_`. Reads blank, and blank keeps the stored secret.'),
   "clearSecret": zod.boolean().default(siteRuleActionFieldsClearSecretDefault).describe('Remove the signing secret on save (http); false on a read'),
   "hasSecret": zod.boolean().default(siteRuleActionFieldsHasSecretDefault).describe('Whether a signing secret is stored (http); taken and ignored on a write')
-}).describe('One Action of a Rule as the console edits it (ADR 0206): one flat shape with the fields of every\nkind, each as its input holds it. A write reads the fields of its `type` and ignores the others,\nso an Action switched to another kind may carry what it held as the kind it was. The URL, the\nheader values and the signing secret are secrets: never read back, they read blank, and a blank\none written keeps the stored one of the Action with the same `id`; a URL with another scheme, host or\nport asks for the header values and the signing secret again. Besides its kind, they are a\nnew Action\'s defaults.');
+}).describe('One Action of a Rule as the frontend edits it (ADR 0206): one flat shape with the fields of every\nkind, each as its input holds it. A write reads the fields of its `type` and ignores the others,\nso an Action switched to another kind may carry what it held as the kind it was. The URL, the\nheader values and the signing secret are secrets: never read back, they read blank, and a blank\none written keeps the stored one of the Action with the same `id`; a URL with another scheme, host or\nport asks for the header values and the signing secret again. Besides its kind, they are a\nnew Action\'s defaults.');
 
 export type SiteRuleActionFields = zod.input<typeof SiteRuleActionFields>;
 export type SiteRuleActionFieldsOutput = zod.output<typeof SiteRuleActionFields>;
@@ -13320,7 +13320,7 @@ export const SiteRuleFields = zod.object({
   "triggerEvents": zod.array(RuleTriggerEventInput).min(siteRuleFieldsTriggerEventsMin).default(siteRuleFieldsTriggerEventsDefault).describe('The Event actions that make the Rule fire; at least one'),
   "condition": RuleConditionInput.describe('The Contact must match this condition for the Rule to fire; an empty group matches every Contact, and a new Rule\'s left out is one. It has no declared default: the server\'s generator implements none for an object.'),
   "actions": zod.array(SiteRuleActionInput).default(siteRuleFieldsActionsDefault).describe('The Actions to run, in order')
-}).describe('The fields of a Rule the console edits (ADR 0203): its name, and the definition an edit writes to\nits draft, with a new Rule\'s defaults.');
+}).describe('The fields of a Rule the frontend edits (ADR 0203): its name, and the definition an edit writes to\nits draft, with a new Rule\'s defaults.');
 
 export type SiteRuleFields = zod.input<typeof SiteRuleFields>;
 export type SiteRuleFieldsOutput = zod.output<typeof SiteRuleFields>;
@@ -13330,7 +13330,7 @@ export const SiteRuleFieldsAsIs = zod.object({
   "triggerEvents": zod.array(RuleTriggerEvent).describe('The Event actions that make the Rule fire; any one of them does'),
   "condition": RuleCondition.describe('The Contact must match this condition for the Rule to fire; an empty group matches every Contact'),
   "actions": zod.array(SiteRuleAction).describe('The Actions to run, in order')
-}).describe('The fields of a Rule as the console reads them: its draft\'s definition, else its live version\'s');
+}).describe('The fields of a Rule as the frontend reads them: its draft\'s definition, else its live version\'s');
 
 export type SiteRuleFieldsAsIs = zod.input<typeof SiteRuleFieldsAsIs>;
 export type SiteRuleFieldsAsIsOutput = zod.output<typeof SiteRuleFieldsAsIs>;
@@ -13340,7 +13340,7 @@ export const SiteRuleVersion = zod.object({
   "triggerEvents": zod.array(RuleTriggerEvent).describe('The Event actions that make the Rule fire; any one of them does'),
   "condition": RuleCondition.describe('The Contact must match this condition for the Rule to fire; an empty group matches every Contact'),
   "actions": zod.array(SiteRuleAction).describe('The Rule\'s ordered Actions')
-}).describe('One version of a Rule\'s definition as the console reads it (ADR 0065)');
+}).describe('One version of a Rule\'s definition as the frontend reads it (ADR 0065)');
 
 export type SiteRuleVersion = zod.input<typeof SiteRuleVersion>;
 export type SiteRuleVersionOutput = zod.output<typeof SiteRuleVersion>;
@@ -13416,7 +13416,7 @@ export type SiteSaveIntegrationCredentialsInputOutput = zod.output<typeof SiteSa
 export const SiteScheduleBroadcastInput = zod.object({
   "revision": Revision.describe('The broadcast\'s `revision` the schedule was made on (ADR 0119): the one its review approved, so a broadcast changed since is a 409 revision_changed and is not scheduled'),
   "schedule": SiteBroadcastScheduleInput.describe('What the broadcast is scheduled by')
-}).describe('Request body for scheduling a broadcast from the console: the time as the Workspace\'s clock reads it (ADR 0206)');
+}).describe('Request body for scheduling a broadcast from the frontend: the time as the Workspace\'s clock reads it (ADR 0206)');
 
 export type SiteScheduleBroadcastInput = zod.input<typeof SiteScheduleBroadcastInput>;
 export type SiteScheduleBroadcastInputOutput = zod.output<typeof SiteScheduleBroadcastInput>;
@@ -13555,7 +13555,7 @@ export const SiteSendingWindow = zod.object({
   "channel": SendingWindowChannel.describe('The Channel it holds'),
   "country": zod.union([CountryCode,zod.null()]).describe('The country of the numbers it is for; null for every number on the Channel'),
   "days": SendingWindowWeek.describe('The days of the week; it opens on at least one')
-}).describe('One of the Workspace\'s Sending windows (ADR 0134) as the console reads and replaces it: each day\nof the week, open or not, with its hours');
+}).describe('One of the Workspace\'s Sending windows (ADR 0134) as the frontend reads and replaces it: each day\nof the week, open or not, with its hours');
 
 export type SiteSendingWindow = zod.input<typeof SiteSendingWindow>;
 export type SiteSendingWindowOutput = zod.output<typeof SiteSendingWindow>;
@@ -13584,7 +13584,7 @@ export const SiteSendingWindowForecastInput = zod.object({
   "channel": BroadcastChannel.describe('The broadcast\'s Channel'),
   "integrationId": zod.union([EntityId,zod.null()]).exactOptional().describe('The Integration the broadcast routes through; null or absent is the Channel\'s default'),
   "schedule": SiteBroadcastScheduleInput.exactOptional().describe('What the broadcast would be scheduled by, as Schedule reads it (ADR 0157): a local date and time on the Workspace\'s clock, or a local time in each recipient\'s zone, each of whom is judged at its own due moment. Absent is now')
-}).describe('Request body for the share of a broadcast\'s audience outside its Sending window: the segment it goes to, as the console names it, and a moment');
+}).describe('Request body for the share of a broadcast\'s audience outside its Sending window: the segment it goes to, as the frontend names it, and a moment');
 
 export type SiteSendingWindowForecastInput = zod.input<typeof SiteSendingWindowForecastInput>;
 export type SiteSendingWindowForecastInputOutput = zod.output<typeof SiteSendingWindowForecastInput>;
@@ -14131,7 +14131,7 @@ export const SiteTopicResource = zod.object({
   "broadcasts": zod.array(SiteTopicBroadcast).describe('The kept Broadcasts that belong to the Topic, ordered by ID'),
   "createdAt": Timestamp.describe('Creation timestamp'),
   "updatedAt": Timestamp.describe('Last update timestamp')
-}).describe('Topic row in the console list (ADR 0276)');
+}).describe('Topic row in the frontend list (ADR 0276)');
 
 export type SiteTopicResource = zod.input<typeof SiteTopicResource>;
 export type SiteTopicResourceOutput = zod.output<typeof SiteTopicResource>;
@@ -14253,7 +14253,7 @@ export const SiteUpdateAutomationInput = zod.object({
   "createdAt": zod.unknown().exactOptional().describe('The resource\'s `createdAt` as read: taken and ignored'),
   "updatedAt": zod.unknown().exactOptional().describe('The resource\'s `updatedAt` as read: taken and ignored'),
   "ended": zod.unknown().exactOptional().describe('The resource\'s `ended` as read: taken and ignored')
-}).describe('Request body for updating a automation from the console: the /api body without its `revision`, which a console write never names (ADR 0205)');
+}).describe('Request body for updating a automation from the frontend: the /api body without its `revision`, which a frontend write never names (ADR 0205)');
 
 export type SiteUpdateAutomationInput = zod.input<typeof SiteUpdateAutomationInput>;
 export type SiteUpdateAutomationInputOutput = zod.output<typeof SiteUpdateAutomationInput>;
@@ -14302,7 +14302,7 @@ export const SiteUpdateConnectionInput = zod.object({
   "wonDeals": zod.unknown().exactOptional().describe('The resource\'s `wonDeals` as read: taken and ignored'),
   "subscribers": zod.unknown().exactOptional().describe('The resource\'s `subscribers` as read: taken and ignored'),
   "subscribersUnread": zod.unknown().exactOptional().describe('The resource\'s `subscribersUnread` as read: taken and ignored')
-}).describe('Request body for updating a Connection from the console. It takes what an update takes, and the\nread\'s other members are taken and ignored (ADR 0206).');
+}).describe('Request body for updating a Connection from the frontend. It takes what an update takes, and the\nread\'s other members are taken and ignored (ADR 0206).');
 
 export type SiteUpdateConnectionInput = zod.input<typeof SiteUpdateConnectionInput>;
 export type SiteUpdateConnectionInputOutput = zod.output<typeof SiteUpdateConnectionInput>;
@@ -14342,7 +14342,7 @@ export const SiteUpdateContactInput = zod.object({
   "revision": zod.unknown().exactOptional().describe('The resource\'s `revision` as read: taken and ignored'),
   "createdAt": zod.unknown().exactOptional().describe('The resource\'s `createdAt` as read: taken and ignored'),
   "updatedAt": zod.unknown().exactOptional().describe('The resource\'s `updatedAt` as read: taken and ignored')
-}).describe('Site request body for updating a contact: the fields the console edits, written whole (ADR 0203).\nA `\'\'` text clears it, a `null` time zone, country or birthday clears it, and the tags are the\ncomplete set. Of the custom fields it takes the changed ones alone (ADR 0415). The subject id is the\ntracker\'s and /api\'s: an update keeps it. The read\'s other members are taken and ignored (ADR 0206).');
+}).describe('Site request body for updating a contact: the fields the frontend edits, written whole (ADR 0203).\nA `\'\'` text clears it, a `null` time zone, country or birthday clears it, and the tags are the\ncomplete set. Of the custom fields it takes the changed ones alone (ADR 0415). The subject id is the\ntracker\'s and /api\'s: an update keeps it. The read\'s other members are taken and ignored (ADR 0206).');
 
 export type SiteUpdateContactInput = zod.input<typeof SiteUpdateContactInput>;
 export type SiteUpdateContactInputOutput = zod.output<typeof SiteUpdateContactInput>;
@@ -14367,7 +14367,7 @@ export const SiteUpdateCustomFieldInput = zod.object({
   "revision": zod.unknown().exactOptional().describe('The resource\'s `revision` as read: taken and ignored'),
   "createdAt": zod.unknown().exactOptional().describe('The resource\'s `createdAt` as read: taken and ignored'),
   "updatedAt": zod.unknown().exactOptional().describe('The resource\'s `updatedAt` as read: taken and ignored')
-}).describe('Request body for updating a custom field from the console: the /api body without its `revision`, which a console write never names (ADR 0205)');
+}).describe('Request body for updating a custom field from the frontend: the /api body without its `revision`, which a frontend write never names (ADR 0205)');
 
 export type SiteUpdateCustomFieldInput = zod.input<typeof SiteUpdateCustomFieldInput>;
 export type SiteUpdateCustomFieldInputOutput = zod.output<typeof SiteUpdateCustomFieldInput>;
@@ -14447,7 +14447,7 @@ export const SiteUpdateIntegrationInput = zod.object({
   "revision": zod.unknown().exactOptional().describe('The resource\'s `revision` as read: taken and ignored'),
   "createdAt": zod.unknown().exactOptional().describe('The resource\'s `createdAt` as read: taken and ignored'),
   "updatedAt": zod.unknown().exactOptional().describe('The resource\'s `updatedAt` as read: taken and ignored')
-}).describe('Request body for updating an integration from the console: the /api body without its `revision`, which a console write never names (ADR 0205), without its `config`, which the console saves with `saveCredentials`, and with its own `inbound`');
+}).describe('Request body for updating an integration from the frontend: the /api body without its `revision`, which a frontend write never names (ADR 0205), without its `config`, which the frontend saves with `saveCredentials`, and with its own `inbound`');
 
 export type SiteUpdateIntegrationInput = zod.input<typeof SiteUpdateIntegrationInput>;
 export type SiteUpdateIntegrationInputOutput = zod.output<typeof SiteUpdateIntegrationInput>;
@@ -14524,7 +14524,7 @@ export const SiteUpdateRuleInput = zod.object({
   "revision": zod.unknown().exactOptional().describe('The resource\'s `revision` as read: taken and ignored'),
   "createdAt": zod.unknown().exactOptional().describe('The resource\'s `createdAt` as read: taken and ignored'),
   "updatedAt": zod.unknown().exactOptional().describe('The resource\'s `updatedAt` as read: taken and ignored')
-}).describe('Request body for updating a rule from the console: every field it edits, written whole (ADR 0203). The name is the Rule\'s own; the Trigger events, condition and Actions write the draft. The read\'s other members are taken and ignored (ADR 0206).');
+}).describe('Request body for updating a rule from the frontend: every field it edits, written whole (ADR 0203). The name is the Rule\'s own; the Trigger events, condition and Actions write the draft. The read\'s other members are taken and ignored (ADR 0206).');
 
 export type SiteUpdateRuleInput = zod.input<typeof SiteUpdateRuleInput>;
 export type SiteUpdateRuleInputOutput = zod.output<typeof SiteUpdateRuleInput>;
@@ -14539,7 +14539,7 @@ export const SiteUpdateSegmentInput = zod.object({
   "revision": zod.unknown().exactOptional().describe('The resource\'s `revision` as read: taken and ignored'),
   "createdAt": zod.unknown().exactOptional().describe('The resource\'s `createdAt` as read: taken and ignored'),
   "updatedAt": zod.unknown().exactOptional().describe('The resource\'s `updatedAt` as read: taken and ignored')
-}).describe('Request body for updating a segment from the console: the /api body without its `revision`, which a console write never names (ADR 0205)');
+}).describe('Request body for updating a segment from the frontend: the /api body without its `revision`, which a frontend write never names (ADR 0205)');
 
 export type SiteUpdateSegmentInput = zod.input<typeof SiteUpdateSegmentInput>;
 export type SiteUpdateSegmentInputOutput = zod.output<typeof SiteUpdateSegmentInput>;
@@ -14635,7 +14635,7 @@ export const SiteUpdateTemplateInput = zod.object({
   "revision": zod.unknown().exactOptional().describe('The resource\'s `revision` as read: taken and ignored'),
   "createdAt": zod.unknown().exactOptional().describe('The resource\'s `createdAt` as read: taken and ignored'),
   "updatedAt": zod.unknown().exactOptional().describe('The resource\'s `updatedAt` as read: taken and ignored')
-}).describe('Request body for updating a template from the console: a field left out keeps its value, and a\nconsole write names no `revision` (ADR 0205). It takes what a create takes, and the read\'s other\nmembers are taken and ignored (ADR 0206).');
+}).describe('Request body for updating a template from the frontend: a field left out keeps its value, and a\nfrontend write names no `revision` (ADR 0205). It takes what a create takes, and the read\'s other\nmembers are taken and ignored (ADR 0206).');
 
 export type SiteUpdateTemplateInput = zod.input<typeof SiteUpdateTemplateInput>;
 export type SiteUpdateTemplateInputOutput = zod.output<typeof SiteUpdateTemplateInput>;
@@ -14661,7 +14661,7 @@ export const siteUpdateTopicInputNameMax = 100;
 
 export const SiteUpdateTopicInput = zod.object({
   "name": zod.string().min(siteUpdateTopicInputNameMin).max(siteUpdateTopicInputNameMax).describe('At most 100 characters; surrounding spaces are trimmed, and a name empty then is refused (400)')
-}).describe('Replacement editable values for renaming a Topic in the console.');
+}).describe('Replacement editable values for renaming a Topic in the frontend.');
 
 export type SiteUpdateTopicInput = zod.input<typeof SiteUpdateTopicInput>;
 export type SiteUpdateTopicInputOutput = zod.output<typeof SiteUpdateTopicInput>;
@@ -14688,7 +14688,7 @@ export const SiteUpdateWebhookInput = zod.object({
   "createdAt": zod.unknown().exactOptional().describe('The resource\'s `createdAt` as read: taken and ignored'),
   "updatedAt": zod.unknown().exactOptional().describe('The resource\'s `updatedAt` as read: taken and ignored'),
   "waitingDeliveries": zod.unknown().exactOptional().describe('The resource\'s `waitingDeliveries` as read: taken and ignored')
-}).describe('Request body for updating a webhook from the console: the /api body without its `revision`, which a console write never names (ADR 0205)');
+}).describe('Request body for updating a webhook from the frontend: the /api body without its `revision`, which a frontend write never names (ADR 0205)');
 
 export type SiteUpdateWebhookInput = zod.input<typeof SiteUpdateWebhookInput>;
 export type SiteUpdateWebhookInputOutput = zod.output<typeof SiteUpdateWebhookInput>;
@@ -15120,7 +15120,7 @@ export const SiteWorkspaceResource = zod.object({
   "timezone": TimeZoneName.describe('The Workspace time zone (ADR 0057): the IANA name every analytics report counts its days\nin. UTC until an Owner or Admin sets it.'),
   "consentStatement": zod.union([SiteConsentStatement,zod.null()]).describe('The Consent statement (ADR 0268): that the people the Workspace mails agreed to receive its\nmarketing, stated once by an Owner or Admin and never withdrawn. Null until stated.'),
   "consentStatementRequired": zod.boolean().describe('Whether the Consent statement is still required before marketing email is armed: the Instance\nasks for it and none is stated. While true,\nSchedule and Send of an email Broadcast and Publish of an Automation with an email send step\nare a 409 consent_statement_required.'),
-  "requireVerifiedAddress": zod.boolean().describe('Whether marketing email goes only to a Verified address (ADR 0428). Off until an Owner or Admin\nturns it on in the console.'),
+  "requireVerifiedAddress": zod.boolean().describe('Whether marketing email goes only to a Verified address (ADR 0428). Off until an Owner or Admin\nturns it on in the frontend.'),
   "engagementTrackingDefault": EngagementTrackingDecision.describe('The Engagement tracking default (ADR 0120): whether a Destination with no Engagement tracking\nconsent recorded has its opens and clicks tracked. `track` until an Owner or Admin changes it.'),
   "requireTrackerConsent": zod.boolean().describe('Require an explicit site grant before browser tracking (ADR 0296).'),
   "linkIdentityEnabled": zod.boolean().describe('Whether the click of a tracked link adds a Link identity token to a destination on one of\n`linkIdentityHosts` (ADR 0160), so the tracker there binds the anonymous visitor to the\nrecipient\'s contact. Off until an Owner or Admin turns it on.'),
@@ -15162,7 +15162,7 @@ export const siteWorkspaceResultInputNameMax = 100;
 export const SiteWorkspaceResultInput = zod.object({
   "name": zod.string().min(siteWorkspaceResultInputNameMin).max(siteWorkspaceResultInputNameMax).describe('At most 100 characters; surrounding spaces are trimmed, and a name empty then is refused (400)'),
   "matcher": ResultMatcherInput.describe('The Events the Result counts')
-}).describe('A Result as the console writes it: added after the others, or replacing one.');
+}).describe('A Result as the frontend writes it: added after the others, or replacing one.');
 
 export type SiteWorkspaceResultInput = zod.input<typeof SiteWorkspaceResultInput>;
 export type SiteWorkspaceResultInputOutput = zod.output<typeof SiteWorkspaceResultInput>;
@@ -15819,7 +15819,7 @@ export const SiteUserUpdateMeResponse = SiteUserResource
  * cookie is cleared here) and one email tells the address. It takes no body: the proof is the
  * session's own, a fresh Passkey check, Sign-in provider login, or the proof of
  * `passwordProofsCreate` or `deletionLinkProofsCreate` (ADR 0176); the typed email is the
- * console dialog's alone. 403 without a fresh proof. 400 while the User is the only Owner of
+ * frontend dialog's alone. 403 without a fresh proof. 400 while the User is the only Owner of
  * a Workspace that is not in its deletion window: the Workspaces are listed and nothing is
  * deleted. A Workspace in its deletion window does not block.
  */
@@ -16934,7 +16934,7 @@ export const SiteWorkspacesCreateResponse = SiteWorkspaceResource
 /**
  * Delete a Workspace (Owner only). The Workspace is frozen at once and hidden: it answers 404 on
  * its paths and leaves every Member's list; an Owner restores it within 30 days. The name an
- * Owner types to confirm is the console's dialog alone (ADR 0330). Recorded as an Audit entry.
+ * Owner types to confirm is the frontend's dialog alone (ADR 0330). Recorded as an Audit entry.
  */
 export const SiteWorkspacesDeleteParams = zod.object({
   "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
@@ -17945,7 +17945,7 @@ export const SiteBroadcastsCancelResponse = SiteBroadcastSummary
  * (`content_refused`, ADR 0290). The operation lifts the hold, records the member's decision in
  * the Audit log, and wakes the existing pending recipients. The broadcast is never held for
  * that reason again. A stale revision or a broadcast without an applicable hold returns 409.
- * Continue is available in the console.
+ * Continue is available in the frontend.
  */
 export const SiteBroadcastsContinueParams = zod.object({
   "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
@@ -19430,7 +19430,7 @@ export const SiteWorkspacesGetControlGroupResponse = SiteControlGroupResource
 /**
  * Turn the Control group on or off, change its share or reset it (Owner and Admin only,
  * Permission `revenue:configure`). Turning it on, a new share and a reset start a new period with a
- * new group; turning it off ends the period. The console advises a period of at least 30 days.
+ * new group; turning it off ends the period. The frontend advises a period of at least 30 days.
  * 400 for a share outside 1 to 20, or for a reset or a share in the change that turns the group off;
  * 409 for a reset or a share of a group that is off and stays off. A change is recorded as an Audit
  * entry; one that changes nothing records none.
@@ -22247,7 +22247,7 @@ export const SiteWhatsAppBroadcastsUpdateResponse = SiteWhatsAppBroadcastResourc
  * Pick another template for a sending broadcast held `template_unavailable` (ADR 0079): the content
  * is checked as Schedule checks it, the hold lifts and the remaining recipients are sent the new
  * template. A stale revision or a broadcast not held for its template is a 409. Available in the
- * console.
+ * frontend.
  */
 export const SiteWhatsAppBroadcastsReplaceTemplateParams = zod.object({
   "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),

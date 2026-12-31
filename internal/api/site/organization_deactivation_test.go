@@ -239,7 +239,7 @@ func TestADeactivationEverywhereBesideAnAcceptanceLeavesNoAccess(t *testing.T) {
 	}
 }
 
-// siteStatusOf is the status a call of the console's API answered: 200 for none refused.
+// siteStatusOf is the status a call of the frontend's API answered: 200 for none refused.
 func siteStatusOf(err error) int {
 	if refused, ok := errors.AsType[*siteapi.SiteErrorStatusCodeWithHeaders](err); ok {
 		return refused.StatusCode

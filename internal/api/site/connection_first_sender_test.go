@@ -161,7 +161,7 @@ func TestSiteAccountOfAOneSenderProviderTakesNoSecondSender(t *testing.T) {
 	assert.Equal(t, 1, sendersOf(), "the refusal saves nothing")
 }
 
-// The server decides what needs a Member's attention, so the console does not: a sender with an
+// The server decides what needs a Member's attention, so the frontend does not: a sender with an
 // unfinished setup step reports it, and its account, which has nothing wrong of its own, does not.
 func TestSiteSenderReportsWhatNeedsAttentionAndItsAccountDoesNot(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(testhelper.FixtureSendingExecutor(t)))

@@ -190,7 +190,7 @@ interface ErrorArgs {
   format: string
 }
 
-// The wording of each kind of failure, in the console's language (ADR 0307).
+// The wording of each kind of failure, in the frontend's language (ADR 0307).
 export type ErrorWords = Record<
   'required' | 'pattern' | 'format' | 'minLength' | 'maxLength' | 'offered' | 'invalid',
   (args: ErrorArgs) => string

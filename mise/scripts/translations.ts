@@ -10,8 +10,8 @@ export type Catalog = Record<string, string>
 // contractcopy-ignore-next-line -- CLDR plural categories, which only look like values of the contract
 const PLURAL_CATEGORIES = new Set(['zero', 'one', 'two', 'few', 'many', 'other'])
 
-// The server's catalog writes a plural text as an object of its forms, the console's as keys that
-// end in the form's name: both flatten to the console's.
+// The server's catalog writes a plural text as an object of its forms, the frontend's as keys that
+// end in the form's name: both flatten to the frontend's.
 function isPluralObject(value: object): boolean {
   const forms = Object.keys(value)
   return forms.includes('other') && forms.every((form) => PLURAL_CATEGORIES.has(form))
@@ -34,7 +34,7 @@ export function flatten(tree: unknown, prefix = ''): Catalog {
   return flat
 }
 
-// What a text is filled with: `{{count, number}}` of the console, `{{.Name}}` of the server.
+// What a text is filled with: `{{count, number}}` of the frontend, `{{.Name}}` of the server.
 function placeholders(text: string): string {
   const names = [...text.matchAll(/\{\{\s*\.?(\w+)/g)].map((match) => match[1])
   return [...new Set(names)].toSorted((a, b) => (a ?? '').localeCompare(b ?? '')).join(', ')

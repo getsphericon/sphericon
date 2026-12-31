@@ -91,8 +91,8 @@ func TestSiteTrackingDomainsSetTakesAHostAtTheDNSLimitAsTyped(t *testing.T) {
 	assert.Equal(t, host, got.Host)
 }
 
-// Spaces alone are no host: the console sends the host as typed, and the server refuses it as
-// blank on its field, the console's place for the message (ADR 0206).
+// Spaces alone are no host: the frontend sends the host as typed, and the server refuses it as
+// blank on its field, the frontend's place for the message (ADR 0206).
 func TestSiteTrackingDomainsSetRefusesSpacesAloneOnTheHost(t *testing.T) {
 	env := testhelper.Setup(t)
 

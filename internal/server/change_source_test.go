@@ -61,7 +61,7 @@ func TestAChangeByStaffIsDeliveredAsStaffWithoutTheirIdentity(t *testing.T) {
 }
 
 // What a person sends themselves is their own change, whether they are known or not: a form, the tracker's
-// identify, and the button of the confirmation page, which is on the console's API.
+// identify, and the button of the confirmation page, which is on the frontend's API.
 func TestWhatAPersonSendsIsTheContactsOwn(t *testing.T) {
 	for name, send := range map[string]func(*testing.T, *testhelper.TestEnv){
 		"a form": func(t *testing.T, env *testhelper.TestEnv) {

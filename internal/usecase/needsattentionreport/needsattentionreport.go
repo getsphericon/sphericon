@@ -146,7 +146,7 @@ type Item struct {
 	// MailboxProvider is who rejects the Sending domain's mail, StatusCode the most frequent code
 	// of the rejections and ProviderAnswer the provider's latest one: set on a
 	// KindMailboxProviderRejectsSendingDomain item only. The answer can quote the recipient's
-	// address, so the console's read alone carries it.
+	// address, so the frontend's read alone carries it.
 	MailboxProvider *mailboxprovider.Provider
 	StatusCode      *string
 	ProviderAnswer  *string

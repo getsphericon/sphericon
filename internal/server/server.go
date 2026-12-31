@@ -504,7 +504,7 @@ var fileBodies = map[siteapi.OperationName]fileBody{
 }
 
 // externalFileBodies are the /api ones: the upload of a picture to the image library (ADR 0078),
-// under the same cap as the console's.
+// under the same cap as the frontend's.
 var externalFileBodies = map[externalapi.OperationName]fileBody{
 	externalapi.ImagesCreateOperation: {limit: func(l config.BodyLimits) int64 { return l.Image }},
 }
@@ -577,7 +577,7 @@ func requestID(next http.Handler) http.Handler {
 // corsMiddleware applies one of three CORS policies by path:
 //   - /collect/: echoes any origin without credentials (the collect key is
 //     public, cookies are first-party on the customer's own domain);
-//   - /ui/ and /ui-staff/ (cookie auth): no CORS headers at all, since the consoles are
+//   - /ui/ and /ui-staff/ (cookie auth): no CORS headers at all, since their pages are
 //     served from the same origin;
 //   - everything else (external API, MCP, OAuth: bearer tokens): echoes any origin
 //     without credentials.
@@ -660,7 +660,7 @@ func crossOriginGuard(appURL string) (func(http.Handler) http.Handler, error) {
 
 // crossSiteJoin reports whether the request starts a sign-in with a provider that joins a Workspace,
 // from a page of another origin. It is a GET, which http.CrossOriginProtection lets through, yet the
-// sign-in it starts makes a Membership, so only the console's own Join and Invitation pages start it.
+// sign-in it starts makes a Membership, so only the frontend's own Join and Invitation pages start it.
 func crossSiteJoin(r *http.Request) bool {
 	switch r.Header.Get("Sec-Fetch-Site") {
 	case "", "same-origin", "none": // as http.CrossOriginProtection takes the header

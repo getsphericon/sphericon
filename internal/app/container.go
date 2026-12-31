@@ -1549,7 +1549,7 @@ var instancePackage = do.Package(
 	do.Lazy(func(i do.Injector) (*instanceauditentries.Log, error) {
 		return instanceauditentries.New(do.MustInvoke[*ent.Client](i)), nil
 	}),
-	// The Instance state (ADR 0032), set by a Staff member in the console (ADR 0063), over the raw
+	// The Instance state (ADR 0032), set by a Staff member in the Staff console (ADR 0063), over the raw
 	// client, with its Release check (a daily job, the line at start and the banner of an owner)
 	// and its Telemetry report (previewed in the Staff console and sent by a periodic job).
 	do.Lazy(func(i do.Injector) (instancestates.Environment, error) {

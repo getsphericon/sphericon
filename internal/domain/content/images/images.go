@@ -86,7 +86,7 @@ func New(bucket *blob.Bucket, maxBytes int64) *Module {
 }
 
 // Available reports whether the Instance has storage for uploads (SPHERICON_BLOB_URL): without it
-// every upload is refused, and the console offers none.
+// every upload is refused, and the frontend offers none.
 func (m *Module) Available() bool { return m.bucket != nil }
 
 // UploadInput is an uploaded file, the Membership of the Member who uploads it, nil for an API token,

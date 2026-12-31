@@ -72,7 +72,7 @@ func TestIdentifyReusesAnExistingContactAndDevice(t *testing.T) {
 }
 
 // An Identify that changes nothing writes nothing: the Contact keeps its revision and updated_at,
-// so a console editor open on it can still save (ADR 0119). A claim never replaces a value
+// so a frontend editor open on it can still save (ADR 0119). A claim never replaces a value
 // (ADR 0171), so another plan changes nothing either; one that fills an empty attribute moves both.
 func TestIdentifyThatChangesNothingLeavesTheContactAsItWas(t *testing.T) {
 	env := testhelper.Setup(t)

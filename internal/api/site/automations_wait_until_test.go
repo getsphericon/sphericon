@@ -69,7 +69,7 @@ func TestSiteAutomationRefusesAMalformedWaitUntil(t *testing.T) {
 	assert.Contains(t, detail, "(wait_until)")
 }
 
-// A Wait until on a date round-trips through /ui as the console sends back what it read (ADR
+// A Wait until on a date round-trips through /ui as the frontend sends back what it read (ADR
 // 0126); one naming a Custom field the catalogue lacks is refused by the save (400), naming the
 // Step.
 func TestSiteAutomationKeepsAWaitUntilOnADateAndRefusesAnUnknownField(t *testing.T) {
@@ -100,7 +100,7 @@ func TestSiteAutomationKeepsAWaitUntilOnADateAndRefusesAnUnknownField(t *testing
 	detail := testhelper.SiteMessage(refused)
 	assert.Contains(t, detail, waitUntilStepID)
 	assert.Contains(t, detail, "renews_on")
-	// Placed at the field of the Step it is about, where the console shows it under the input, it says
+	// Placed at the field of the Step it is about, where the frontend shows it under the input, it says
 	// why alone.
 	assert.Equal(t, map[string]string{"steps.steps[0].until.field": `the Workspace has no Custom field "renews_on"`}, map[string]string(refused.Fields))
 }

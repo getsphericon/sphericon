@@ -85,7 +85,7 @@ or `AGENTS.md`.
    surface, query and header parameters, field and operation docs, the telemetry report schema, the
    Service credential scopes, the scopes an external operation requires, the Permissions a `/ui`
    operation requires and the Permission each grantable scope needs (ADR 0061). (The persistence
-   shape is the ent schema, not TypeSpec.) The console’s independent error enums stay under the
+   shape is the ent schema, not TypeSpec.) The frontend’s independent error enums stay under the
    Site contract (ADR 0332).
 7. **A state is stored as the shape its history needs.** Decided per field from the facts:
    1. If anyone needs to know when, why or by whom it changed, store the moment as `<x>_at` (plus a
@@ -285,24 +285,24 @@ Site, external API and Staff each own their transport models and render their ow
     a message's HTML is framed with its images, styles and fonts blocked until the Member shows
     them, so opening a page tells no stranger's server that a Member looked.
 
-## Channels in the console
+## Channels in the frontend
 
-21. **Outside a Channel's own folder, the console does not branch on one Channel** (ADR 0210), the
-    console's counterpart of rule 19. A ternary or an `if` whose condition compares a Channel (a
+21. **Outside a Channel's own folder, the frontend does not branch on one Channel** (ADR 0210), the
+    frontend's counterpart of rule 19. A ternary or an `if` whose condition compares a Channel (a
     `channel`, or the `kind` of a Channel-bearing value) with a Channel literal decides for one
     Channel and sends every other through the fall-through, where a new Channel lands unnoticed.
     Only a Channel's own folder (`src/pages/broadcasts/<channel>/`) compares freely, since its code
     is for that Channel alone. Elsewhere a value per Channel is a table typed as a full `Record` of
     the Channel, and a branch is a `switch` with a case per Channel and no `default`.
 
-## Console decisions
+## Frontend decisions
 
 22. **Remove the need for a branch before simplifying its expression** (ADR 0305).
     When a page has to combine several facts to decide what to do, review them in order.
     Can the model rule out an impossible state? Do independent tasks need separate routes?
     Does the decision belong to the server that validates the operation? Can the generated
     contract supply the value, validator or mutation? Does the library already handle it?
-    Write only the remaining interaction logic in the console. Check where the decision
+    Write only the remaining interaction logic in the frontend. Check where the decision
     lives and how many places must agree on it. Counting operators or moving the same
     condition into a helper cannot answer those questions.
 

@@ -77,7 +77,7 @@ function plainFrame({ actions, body }: { actions: ReactNode; body: ReactNode }) 
 
 // The inbound side of the Integration as read (ADR 0254, ADR 0319): its hook URL with the operations
 // on it, and the Inbound adapter its provider callbacks are read with, which a pencil opens in a
-// dialog. The adapter's name and fields come from its Provider's manifest, so the console knows no
+// dialog. The adapter's name and fields come from its Provider's manifest, so the frontend knows no
 // adapter. A Telegram bot's adapter is fixed.
 export function InboundForm({
   workspaceId,

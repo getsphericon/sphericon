@@ -87,7 +87,7 @@ func New(m Modules, now func() time.Time) *UseCase {
 }
 
 // days is the Report days of p for the Workspace behind s, read in its time zone; every report of
-// the console cuts its window here.
+// the frontend cuts its window here.
 func (m *UseCase) days(ctx context.Context, s *ent.Scoped, p reportday.Period) (reportday.Window, error) {
 	ws, err := s.Workspace(ctx)
 	if err != nil {

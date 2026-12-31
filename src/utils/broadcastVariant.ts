@@ -8,7 +8,7 @@ export function variantOf<V>(broadcast: { variants: readonly V[] }): V {
   return variant
 }
 
-// How a Variant is called in the console: A, B, C, by its place.
+// How a Variant is called in the frontend: A, B, C, by its place.
 export function variantLetter(index: number): string {
   return String.fromCodePoint(65 + index)
 }

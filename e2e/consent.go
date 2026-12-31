@@ -291,7 +291,7 @@ func (w *Workspace) RequireSkippedSend(email string, automationID externalapi.En
 	}, "no send of the Automation to %s was Skipped as %s", email, reason)
 }
 
-// RequireOptedOutByAction asserts, through the console's read of the Contact's consent, that the
+// RequireOptedOutByAction asserts, through the frontend's read of the Contact's consent, that the
 // Contact's email holds a standing opt-out of everything that a Rule's Action recorded (`action`).
 // The Rule acts on a queue after the Event is recorded, so it is polled.
 func (w *Workspace) RequireOptedOutByAction(contactID externalapi.EntityID) {
@@ -304,10 +304,10 @@ func (w *Workspace) RequireOptedOutByAction(contactID externalapi.EntityID) {
 	}, "the Contact's email never read as opted out of everything by an Action")
 }
 
-// CreateTopic creates a Topic (ADR 0276) through the console's API, named after the test, and returns its id.
+// CreateTopic creates a Topic (ADR 0276) through the frontend's API, named after the test, and returns its id.
 func (w *Workspace) CreateTopic() externalapi.EntityID {
 	w.t.Helper()
-	// The Workspace's API token carries no topics scope: a person makes the Topic in the console.
+	// The Workspace's API token carries no topics scope: a person makes the Topic in the frontend.
 	res, err := w.site.SiteTopicsCreate(w.t.Context(), &siteapi.SiteCreateTopicInput{Name: siteapi.Name("e2e topic " + uniq())},
 		siteapi.SiteTopicsCreateParams{WorkspaceID: w.workspaceID})
 	require.NoError(w.t, err, "create topic")
@@ -376,7 +376,7 @@ func (w *Workspace) requireEverythingWidening(visitor *siteapi.Client, token str
 	return page
 }
 
-// RecordEmailOptOutOfTopic records the Contact's opt-out through the console's API.
+// RecordEmailOptOutOfTopic records the Contact's opt-out through the frontend's API.
 func (w *Workspace) RecordEmailOptOutOfTopic(contactID, topicID externalapi.EntityID) {
 	w.t.Helper()
 	err := w.site.SiteContactOptOutsCreate(w.t.Context(), &siteapi.ContactOptOutInput{
@@ -388,7 +388,7 @@ func (w *Workspace) RecordEmailOptOutOfTopic(contactID, topicID externalapi.Enti
 	require.NoError(w.t, err, "record the Topic opt-out")
 }
 
-// ArchiveTopic archives a Topic through the console's API.
+// ArchiveTopic archives a Topic through the frontend's API.
 func (w *Workspace) ArchiveTopic(topicID externalapi.EntityID) {
 	w.t.Helper()
 	err := w.site.SiteTopicsArchive(w.t.Context(), siteapi.SiteTopicsArchiveParams{
@@ -397,7 +397,7 @@ func (w *Workspace) ArchiveTopic(topicID externalapi.EntityID) {
 	require.NoError(w.t, err, "archive Topic")
 }
 
-// RestoreTopic restores an archived Topic through the console's API.
+// RestoreTopic restores an archived Topic through the frontend's API.
 func (w *Workspace) RestoreTopic(topicID externalapi.EntityID) {
 	w.t.Helper()
 	err := w.site.SiteTopicsUnarchive(w.t.Context(), siteapi.SiteTopicsUnarchiveParams{

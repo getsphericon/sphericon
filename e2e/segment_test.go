@@ -8,10 +8,10 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
-// A Segment is built in the console on a typed Condition (ADR 0181), a Broadcast to it reaches
+// A Segment is built in the frontend on a typed Condition (ADR 0181), a Broadcast to it reaches
 // only the Contact the Condition names, and once the Condition is edited the next one reaches the
 // other.
-func TestASegmentBuiltAndEditedInTheConsoleReachesTheContactsItsConditionNames(t *testing.T) {
+func TestASegmentBuiltAndEditedInTheFrontendReachesTheContactsItsConditionNames(t *testing.T) {
 	t.Parallel()
 	w := env.NewWorkspace(t).Ready()
 	ann, bob := w.NewRecipient(), w.NewRecipient()

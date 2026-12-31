@@ -511,7 +511,7 @@ type Converter interface {
 	// goverter:map LastDay | adSpendDay
 	AdSpendEntryToResource(source *ent.AdSpendEntry) siteapi.SiteAdSpendEntryResource
 	AdSpendEntryCreated(source *ent.AdSpendEntry) siteapi.SiteCreatedAdSpendEntry
-	// What a file of ad spend holds, each wrong row with its reason in the console's language.
+	// What a file of ad spend holds, each wrong row with its reason in the frontend's language.
 	// goverter:map RightRows | count
 	// goverter:map WrongRows | count
 	// goverter:map Ignored IgnoredColumns
@@ -1976,7 +1976,7 @@ type Converter interface {
 	// A page of a Webhook endpoint's attempts.
 	WebhookAttemptsListPage(source pagination.Page[*ent.WebhookAttempt]) *siteapi.SiteWebhookAttemptsListOK
 
-	// A started rotation with the endpoint under its new secret, which the console shows.
+	// A started rotation with the endpoint under its new secret, which the frontend shows.
 	// goverter:map Endpoint Webhook
 	WebhookSecretRotationToResource(source webhookendpoints.SecretRotation) (siteapi.SiteWebhookSecretRotationResponse, error)
 
@@ -2787,7 +2787,7 @@ func adSpendTotalCurrency(a money.Amount) siteapi.CurrencyCode {
 	return siteapi.CurrencyCode(a.Currency())
 }
 
-// adSpendReason is why a row of a file is wrong, in the console's language (ADR 0381).
+// adSpendReason is why a row of a file is wrong, in the frontend's language (ADR 0381).
 func adSpendReason(why i18n.Text) string { return why.In(i18n.Instance()) }
 
 func moneyAmount(a money.Amount) siteapi.MoneyAmount { return siteapi.MoneyAmount(a.String()) }
@@ -3617,7 +3617,7 @@ func ruleActions(c Converter, actions []ruleaction.Action) []siteapi.SiteRuleAct
 			Tag:          a.Tag,
 			AutomationID: siteapi.NilEntityID{Null: true},
 			Headers:      []siteapi.SiteRuleHTTPHeader{},
-			// A Member who left is still listed: the console shows them as a Member who left.
+			// A Member who left is still listed: the frontend shows them as a Member who left.
 			MembershipIds: []siteapi.EntityID{},
 			ValueKind:     siteapi.SetFieldValueKindLiteral,
 			// A new Action's defaults, which a record_opt_out Action replaces below.
@@ -3655,7 +3655,7 @@ func ruleActions(c Converter, actions []ruleaction.Action) []siteapi.SiteRuleAct
 	})
 }
 
-// siteSetValueKind is the kind of what a Set field writes as the console's flat Action names it.
+// siteSetValueKind is the kind of what a Set field writes as the frontend's flat Action names it.
 func siteSetValueKind(k ruleaction.ValueKind) siteapi.SetFieldValueKind {
 	switch k {
 	case ruleaction.Clear:
@@ -3896,7 +3896,7 @@ func reviewRefusals(rs []broadcasts.Refusal) []siteapi.SiteReviewRefusal {
 	return lo.Map(rs, func(r broadcasts.Refusal, _ int) siteapi.SiteReviewRefusal { return siteerror.ReviewRefusal(r.Err) })
 }
 
-// lintMessage is a finding's message in the console's language.
+// lintMessage is a finding's message in the frontend's language.
 func lintMessage(f emailrender.Finding) string { return f.MessageIn(i18n.Instance()) }
 
 // optLintFinding is the lint finding behind a Content check, absent for any other warning.

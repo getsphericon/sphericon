@@ -320,10 +320,10 @@ func TestATokenDoesNotDeactivateAnOrganizationOwner(t *testing.T) {
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound, "a person of another Organization")
 }
 
-func TestATokensInvitationsCountAgainstTheDailyLimitWithTheConsoles(t *testing.T) {
+func TestATokensInvitationsCountAgainstTheDailyLimitWithTheFrontends(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithConfig(func(c *config.Config) { c.InvitationsPerOrganizationPerDay = 2 }))
 	c := env.ExternalWithToken(t, harborToken(t, env, peopleWrite).Token)
-	// test writes: the console's invite is what shares the limit under test
+	// test writes: the frontend's invite is what shares the limit under test
 	_, err := env.SiteActor(t, fixtures.HarborOrgOwnerNadiaEmail).SiteOrganizationInvitationsCreate(t.Context(),
 		&siteapi.SiteCreateOrganizationInvitationInput{
 			Emails: []siteapi.SiteInvitationAddress{"first@example.com"},

@@ -31,7 +31,7 @@ type Rule struct {
 	Condition string
 }
 
-// PublishedRule is a Rule the console published, as a later step edits it.
+// PublishedRule is a Rule the frontend published, as a later step edits it.
 type PublishedRule struct {
 	ID siteapi.EntityID
 }
@@ -54,14 +54,14 @@ func (w *Workspace) PublishRule(r Rule) PublishedRule {
 	return PublishedRule{ID: created.ID}
 }
 
-// EditRuleCondition is a person changing a published Rule's Condition in the console: the edit
+// EditRuleCondition is a person changing a published Rule's Condition in the frontend: the edit
 // is a draft, and they publish it.
 func (w *Workspace) EditRuleCondition(p PublishedRule, condition string) {
 	w.t.Helper()
 	ctx := w.t.Context()
 	read, err := w.site.SiteRulesGet(ctx, siteapi.SiteRulesGetParams{WorkspaceID: w.workspaceID, RuleID: p.ID})
 	rule := ok[siteapi.SiteRuleResource](w.t, "read rule", read, err)
-	// The console sends the Rule as it read it, with the Condition it changed.
+	// The frontend sends the Rule as it read it, with the Condition it changed.
 	raw, err := rule.MarshalJSON()
 	require.NoError(w.t, err)
 	edit := conditionOf[siteapi.SiteUpdateRuleInput](w.t, string(raw))
@@ -102,7 +102,7 @@ func ruleActions(r Rule) []siteapi.SiteRuleActionInput {
 	return actions
 }
 
-// ruleCondition is the Rule's Condition as the console sends it, none when it is empty.
+// ruleCondition is the Rule's Condition as the frontend sends it, none when it is empty.
 func (w *Workspace) ruleCondition(condition string) siteapi.OptRuleConditionInput {
 	w.t.Helper()
 	if condition == "" {

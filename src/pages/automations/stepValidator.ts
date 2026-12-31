@@ -42,7 +42,7 @@ export const PanelNode = createContext<PanelNodeValue>({
   validatorRef: createRef(),
 })
 
-// usePanelForm is the form of a node's panel (ADR 0205), with the console's one validation timing
+// usePanelForm is the form of a node's panel (ADR 0205), with the frontend's one validation timing
 // (useAppForm): its schema, when it has one, runs on submit and then on each change. Each change
 // (TanStack Form's own listener) touches the node, says which field changed, and goes back to the
 // flow as the form's values, the draft the canvas draws and a Save sends. The editor's Save submits

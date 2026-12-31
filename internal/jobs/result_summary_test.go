@@ -23,7 +23,7 @@ import (
 // The Summary's answer for one Result (ADR 0404): a count is by the Report day of the Event, a rate
 // by the day the message was sent.
 
-// summaryOf reads the Result over the Report days from and to on the console.
+// summaryOf reads the Result over the Report days from and to on the frontend.
 func summaryOf(
 	t *testing.T, env *testhelper.TestEnv, owner string, workspaceID int64, id siteapi.EntityID, from, to time.Time,
 ) *siteapi.SiteAnalyticsResult {

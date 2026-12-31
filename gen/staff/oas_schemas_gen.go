@@ -2734,7 +2734,7 @@ func (s *StaffInstanceState) SetSignUp(val StaffInstanceSignUp) {
 type StaffInstanceTelemetry struct {
 	// Whether the Instance sends the Telemetry report.
 	Enabled bool `json:"enabled"`
-	// Whether the environment decides, which makes the switch in the console read-only.
+	// Whether the environment decides, which makes the switch in the Staff console read-only.
 	Locked bool `json:"locked"`
 	// What decides, set when locked.
 	LockedBy OptStaffInstanceTelemetryLock `json:"lockedBy"`
@@ -3394,13 +3394,14 @@ type StaffJobsResumeQueueNoContent struct{}
 // StaffJobsRetryNoContent is response for StaffJobsRetry operation.
 type StaffJobsRetryNoContent struct{}
 
-// The Instance's License as the console needs it: which Enterprise features are on. Every signed-in
-// Staff member reads it, with no permission (ADR 0226), since which Enterprise sections the console
-// offers depends on it.
+// The Instance's License as the Staff console needs it: which Enterprise features are on. Every
+// signed-in Staff member reads it, with no permission (ADR 0226), since which Enterprise sections the
+// Staff console offers depends on it.
 // Ref: #/components/schemas/StaffLicense
 type StaffLicense struct {
 	// The License features in effect: the ones the License key switches on, none without a key or once it
-	// has lapsed (ADR 0035). The console shows an Enterprise section only while `staff` is among them.
+	// has lapsed (ADR 0035). The Staff console shows an Enterprise section only while `staff` is among
+	// them.
 	Features []StaffLicenseFeature `json:"features"`
 	// When the Instance's license key expired, set only while it has lapsed: the Instance then runs the
 	// free core, and nothing Enterprise is deleted (ADR 0035).
@@ -4378,7 +4379,7 @@ func (s *StaffSignupItemUpdate) SetMailingsConsent(val OptBool) {
 	s.MailingsConsent = val
 }
 
-// One version of a Sign-up item's line, as the console shows it.
+// One version of a Sign-up item's line, as the Staff console shows it.
 // Ref: #/components/schemas/StaffSignupItemVersion
 type StaffSignupItemVersion struct {
 	// The number of the version within the item: 1, 2, 3.

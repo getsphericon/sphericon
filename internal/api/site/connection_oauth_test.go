@@ -99,7 +99,7 @@ func TestSiteConnectionShopifyOAuthLifecycle(t *testing.T) {
 			require.NoError(t, err)
 			assert.Equal(t, shopifyFixtureShop, authorization.Host)
 			assert.Equal(t, "fixture-app", authorization.Query().Get("client_id"))
-			// The console reads where the authorization was started from in it (src/utils/oauthOrigin.ts).
+			// The frontend reads where the authorization was started from in it (src/utils/oauthOrigin.ts).
 			assert.Regexp(t, `^1\.0\.[A-Z2-7]+\.example-commerce$`, authorization.Query().Get("state"))
 			assert.True(t, strings.HasSuffix(authorization.Query().Get("redirect_uri"), "/oauth/provider"))
 			assert.NotContains(t, start.AuthorizationURL, shopifyFixtureSecret)

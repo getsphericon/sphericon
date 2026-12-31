@@ -260,7 +260,7 @@ func TestAWindowThatNeverOpensIsRefused(t *testing.T) {
 
 	channel := testhelper.SiteRefusal(t, channelErr, http.StatusBadRequest)
 	assert.Contains(t, map[string]string(channel.Fields)["sendingWindows[0].days"], "never opens")
-	// No one input holds the week: the detail, which the console's toast shows, says it.
+	// No one input holds the week: the detail, which the frontend's toast shows, says it.
 	assert.Contains(t, testhelper.SiteMessage(channel), "never opens")
 	country := testhelper.SiteRefusal(t, countryErr, http.StatusBadRequest)
 	assert.Contains(t, map[string]string(country.Fields)["sendingWindows[1].days"], "never opens")

@@ -151,7 +151,7 @@ The Shopify adapter requests the fixed `read_customers` and `read_orders` scope 
 Historical order import and live order delivery both use `read_orders`. A store can use
 the saved authorization for either without another consent request. Live order delivery
 starts only when a Workspace member enables it. A Workspace member
-completes authorization in the console for each store. An API token cannot complete a browser
+completes authorization in the app for each store. An API token cannot complete a browser
 authorization started by a member. See [Shopify setup and coverage](https://getsphericon.com/docs/integrations/shopify)
 for import scope and recovery.
 
@@ -189,7 +189,7 @@ Secure, and its host is the Passkey relying party id (ADR 0052), so changing the
 invalidates every registered Passkey. An Instance served on an IP address cannot use Passkeys.
 A value with a path, a query or no http(s) scheme stops the start.
  - `SPHERICON_API_URL` - The public origin of a dedicated host of the external API, such as `https://api.example.com`,
-whose proxy passes a request for `/contacts` to this Instance as `/api/contacts`. The console's
+whose proxy passes a request for `/contacts` to this Instance as `/api/contacts`. The app's
 code samples name it. Empty names `/api` on `SPHERICON_APP_URL`, which goes on serving the API
 either way; a value that is not an origin stops the start.
  - `SPHERICON_MCP_URL` - The public origin of a dedicated MCP host, such as `https://mcp.example.com`: the MCP resource
@@ -311,7 +311,7 @@ an outbound call to a third-party URL, such as a Webhook endpoint delivery, may 
 the address is private or loopback, such as `n8n:5678` (ADR 0039). Redirects are still never
 followed; a malformed value stops the start. The fetch of an OAuth client's metadata document
 does not take it. Leave it empty on a multi-tenant host.
- - `SPHERICON_APP_LOCALE` (default: `en`) - The Instance's language, for the console and the app's own mail: `en`, `ru` or `es`, and
+ - `SPHERICON_APP_LOCALE` (default: `en`) - The Instance's language, for the app's pages and its own mail: `en`, `ru` or `es`, and
 any other value is `en`. The external API and MCP answer in English whatever it is.
  - `SPHERICON_DO_NOT_TRACK` - `true` (or `1`) turns off the Telemetry report and automatic Release checks. It also
 locks the Telemetry setting in the Staff console (ADR 0032).
@@ -319,7 +319,7 @@ When upgrading a deployment that sets `DO_NOT_TRACK`, rename it to `SPHERICON_DO
  - `SPHERICON_MODE` (default: `selfhosted`) - The kind of deployment, `selfhosted` or `saas` (ADR 0060). It sets the defaults for the
 Release check and the Telemetry report, and decides the email verification gate, the
 Sign-up survey and whether sign-up starts open or closed, which a Staff member's switch in
-the console overrides (ADR 0237). Any other value stops the start.
+the Staff console overrides (ADR 0237). Any other value stops the start.
  - `SPHERICON_SENTRY_DSN` - The Sentry-compatible DSN the browser app reports its errors to, handed to the page when it is
 served. Empty leaves the browser reporting off.
  - The Sign-in providers' OAuth clients (ADR 0048).

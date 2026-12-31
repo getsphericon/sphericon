@@ -15,7 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// A failure the app words itself is stored as a code: the console reads it in the Instance's
+// A failure the app words itself is stored as a code: the frontend reads it in the Instance's
 // language and the external API in English (ADR 0381).
 func TestAMessagesFailureReadsInEachSurfacesLanguage(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithLocale(t, "ru"))
@@ -25,7 +25,7 @@ func TestAMessagesFailureReadsInEachSurfacesLanguage(t *testing.T) {
 	err := stepOnce(t, env, stepperWith(env, testhelper.Module[*outboundmessages.Module](env)), runID)
 	require.ErrorContains(t, err, "content_too_long")
 
-	console, err := env.SiteActor(t, fixtures.JtTelegramOwnerEmail).SiteEnrollmentsGet(ctx, siteapi.SiteEnrollmentsGetParams{
+	frontend, err := env.SiteActor(t, fixtures.JtTelegramOwnerEmail).SiteEnrollmentsGet(ctx, siteapi.SiteEnrollmentsGetParams{
 		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.JtTelegramID), EnrollmentID: testhelper.EID[siteapi.EntityID](runID),
 	})
 	require.NoError(t, err)
@@ -34,7 +34,7 @@ func TestAMessagesFailureReadsInEachSurfacesLanguage(t *testing.T) {
 	})
 	require.NoError(t, err)
 
-	said := lo.FilterMap(console.Timeline, func(s siteapi.EnrollmentTimelineStep, _ int) (string, bool) { return s.Failure.Get() })
+	said := lo.FilterMap(frontend.Timeline, func(s siteapi.EnrollmentTimelineStep, _ int) (string, bool) { return s.Failure.Get() })
 	assert.Equal(t, []string{"текст сообщения длиннее, чем позволяет канал"}, said)
 	answered := lo.FilterMap(external.Timeline, func(s externalapi.EnrollmentTimelineStep, _ int) (string, bool) { return s.Failure.Get() })
 	assert.Equal(t, []string{"the message text is longer than the channel allows"}, answered)

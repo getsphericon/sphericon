@@ -1083,7 +1083,7 @@
       },
       "delete": {
         "operationId": "SiteUser_deleteMe",
-        "description": "Delete the User, immediately and irreversibly (User deletion, ADR 0050): every Membership,\nLinked identity, the Second factor and the Recovery codes go, every session ends (the\ncookie is cleared here) and one email tells the address. It takes no body: the proof is the\nsession's own, a fresh Passkey check, Sign-in provider login, or the proof of\n`passwordProofsCreate` or `deletionLinkProofsCreate` (ADR 0176); the typed email is the\nconsole dialog's alone. 403 without a fresh proof. 400 while the User is the only Owner of\na Workspace that is not in its deletion window: the Workspaces are listed and nothing is\ndeleted. A Workspace in its deletion window does not block.",
+        "description": "Delete the User, immediately and irreversibly (User deletion, ADR 0050): every Membership,\nLinked identity, the Second factor and the Recovery codes go, every session ends (the\ncookie is cleared here) and one email tells the address. It takes no body: the proof is the\nsession's own, a fresh Passkey check, Sign-in provider login, or the proof of\n`passwordProofsCreate` or `deletionLinkProofsCreate` (ADR 0176); the typed email is the\nfrontend dialog's alone. 403 without a fresh proof. 400 while the User is the only Owner of\na Workspace that is not in its deletion window: the Workspaces are listed and nothing is\ndeleted. A Workspace in its deletion window does not block.",
         "parameters": [],
         "responses": {
           "204": {
@@ -6938,7 +6938,7 @@
     "/workspaces/{workspaceId}": {
       "delete": {
         "operationId": "SiteWorkspaces_delete",
-        "description": "Delete a Workspace (Owner only). The Workspace is frozen at once and hidden: it answers 404 on\nits paths and leaves every Member's list; an Owner restores it within 30 days. The name an\nOwner types to confirm is the console's dialog alone (ADR 0330). Recorded as an Audit entry.",
+        "description": "Delete a Workspace (Owner only). The Workspace is frozen at once and hidden: it answers 404 on\nits paths and leaves every Member's list; an Owner restores it within 30 days. The name an\nOwner types to confirm is the frontend's dialog alone (ADR 0330). Recorded as an Audit entry.",
         "parameters": [
           {
             "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
@@ -11254,7 +11254,7 @@
     "/workspaces/{workspaceId}/broadcasts/{broadcastId}/continue": {
       "post": {
         "operationId": "SiteBroadcasts_continue",
-        "description": "Continue a broadcast held for hard bounces (`high_bounces`, ADR 0269) or SMS content refusals\n(`content_refused`, ADR 0290). The operation lifts the hold, records the member's decision in\nthe Audit log, and wakes the existing pending recipients. The broadcast is never held for\nthat reason again. A stale revision or a broadcast without an applicable hold returns 409.\nContinue is available in the console.",
+        "description": "Continue a broadcast held for hard bounces (`high_bounces`, ADR 0269) or SMS content refusals\n(`content_refused`, ADR 0290). The operation lifts the hold, records the member's decision in\nthe Audit log, and wakes the existing pending recipients. The broadcast is never held for\nthat reason again. A stale revision or a broadcast without an applicable hold returns 409.\nContinue is available in the frontend.",
         "parameters": [
           {
             "$ref": "#/components/parameters/SiteBroadcastSummaryKey.workspaceId"
@@ -18034,7 +18034,7 @@
       },
       "put": {
         "operationId": "SiteWorkspaces_updateControlGroup",
-        "description": "Turn the Control group on or off, change its share or reset it (Owner and Admin only,\nPermission `revenue:configure`). Turning it on, a new share and a reset start a new period with a\nnew group; turning it off ends the period. The console advises a period of at least 30 days.\n400 for a share outside 1 to 20, or for a reset or a share in the change that turns the group off;\n409 for a reset or a share of a group that is off and stays off. A change is recorded as an Audit\nentry; one that changes nothing records none.",
+        "description": "Turn the Control group on or off, change its share or reset it (Owner and Admin only,\nPermission `revenue:configure`). Turning it on, a new share and a reset start a new period with a\nnew group; turning it off ends the period. The frontend advises a period of at least 30 days.\n400 for a share outside 1 to 20, or for a reset or a share in the change that turns the group off;\n409 for a reset or a share of a group that is off and stays off. A change is recorded as an Audit\nentry; one that changes nothing records none.",
         "parameters": [
           {
             "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
@@ -31149,7 +31149,7 @@
     "/workspaces/{workspaceId}/whatsapp-broadcasts/{broadcastId}/replace-template": {
       "post": {
         "operationId": "SiteWhatsAppBroadcasts_replaceTemplate",
-        "description": "Pick another template for a sending broadcast held `template_unavailable` (ADR 0079): the content\nis checked as Schedule checks it, the hold lifts and the remaining recipients are sent the new\ntemplate. A stale revision or a broadcast not held for its template is a 409. Available in the\nconsole.",
+        "description": "Pick another template for a sending broadcast held `template_unavailable` (ADR 0079): the content\nis checked as Schedule checks it, the hold lifts and the remaining recipients are sent the new\ntemplate. A stale revision or a broadcast not held for its template is a 409. Available in the\nfrontend.",
         "parameters": [
           {
             "$ref": "#/components/parameters/SiteWhatsAppBroadcastResourceKey.workspaceId"
@@ -38608,7 +38608,7 @@
           },
           "canCheck": {
             "type": "boolean",
-            "description": "Whether a check of its account is not refused as unsupported: the console offers one only then.\nAn account authorized by OAuth is checked, and so is one whose Provider takes account settings,\nwhoever may change them. A Provider that asks nothing of an account, or whose manifest cannot be\nread, has no check."
+            "description": "Whether a check of its account is not refused as unsupported: the app offers one only then.\nAn account authorized by OAuth is checked, and so is one whose Provider takes account settings,\nwhoever may change them. A Provider that asks nothing of an account, or whose manifest cannot be\nread, has no check."
           },
           "maxPerSecond": {
             "anyOf": [
@@ -38658,7 +38658,7 @@
                 "type": "null"
               }
             ],
-            "description": "Since when an Owner or Admin vouches for the subscribers of this service (ADR 0428): their email addresses count as verified, of those whose consent is recorded. Null while nobody does. Set in the console"
+            "description": "Since when an Owner or Admin vouches for the subscribers of this service (ADR 0428): their email addresses count as verified, of those whose consent is recorded. Null while nobody does. Set in the app"
           },
           "standing": {
             "$ref": "#/components/schemas/ConnectionStanding",
@@ -38939,7 +38939,7 @@
           },
           "canCheck": {
             "type": "boolean",
-            "description": "Whether a check of its account is not refused as unsupported: the console offers one only then.\nAn account authorized by OAuth is checked, and so is one whose Provider takes account settings,\nwhoever may change them. A Provider that asks nothing of an account, or whose manifest cannot be\nread, has no check."
+            "description": "Whether a check of its account is not refused as unsupported: the app offers one only then.\nAn account authorized by OAuth is checked, and so is one whose Provider takes account settings,\nwhoever may change them. A Provider that asks nothing of an account, or whose manifest cannot be\nread, has no check."
           },
           "maxPerSecond": {
             "anyOf": [
@@ -38989,7 +38989,7 @@
                 "type": "null"
               }
             ],
-            "description": "Since when an Owner or Admin vouches for the subscribers of this service (ADR 0428): their email addresses count as verified, of those whose consent is recorded. Null while nobody does. Set in the console"
+            "description": "Since when an Owner or Admin vouches for the subscribers of this service (ADR 0428): their email addresses count as verified, of those whose consent is recorded. Null while nobody does. Set in the app"
           },
           "standing": {
             "$ref": "#/components/schemas/ConnectionStanding",
@@ -48099,7 +48099,7 @@
       "LocalDateTime": {
         "type": "string",
         "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d$",
-        "description": "A local date and time, `YYYY-MM-DDTHH:MM` in whole minutes, read in the Workspace time zone\n(`2027-01-15T09:30`): the value of a browser's `datetime-local` input, which the console schedules\nat (ADR 0206)"
+        "description": "A local date and time, `YYYY-MM-DDTHH:MM` in whole minutes, read in the Workspace time zone\n(`2027-01-15T09:30`): the value of a browser's `datetime-local` input, which the frontend schedules\nat (ADR 0206)"
       },
       "LocalTime": {
         "type": "string",
@@ -51066,7 +51066,7 @@
             "type": "string"
           }
         },
-        "description": "A country known to the address formats, named in the console's language."
+        "description": "A country known to the address formats, named in the frontend's language."
       },
       "PostalAddressField": {
         "type": "string",
@@ -51495,7 +51495,7 @@
           "propertyNameNotPlain",
           "requiredNotDeclared"
         ],
-        "description": "Why the app cannot take a Provider's setup schema; the console words each itself."
+        "description": "Why the app cannot take a Provider's setup schema; its page words each itself."
       },
       "ProviderSendersPerAccount": {
         "type": "string",
@@ -53135,7 +53135,7 @@
       "SenderWarningCode": {
         "type": "string",
         "enum": ["settingNotFound", "settingsOutdated"],
-        "description": "What a check or a sender's setting found wrong, from a closed set the console words itself from the code and the title of the property."
+        "description": "What a check or a sender's setting found wrong, from a closed set the app's page words itself from the code and the title of the property."
       },
       "SendingDomainEnvelope": {
         "type": "object",
@@ -53543,7 +53543,7 @@
             "default": "20:00"
           }
         },
-        "description": "One day of a Sending window as the console edits it (ADR 0206): whether the window opens on the\nday, and the hours it opens between, in the recipient's local time. Its defaults are a new\nwindow's day, the hours a new Workspace's window opens between too; a day it does not open on\nreads with those hours."
+        "description": "One day of a Sending window as the frontend edits it (ADR 0206): whether the window opens on the\nday, and the hours it opens between, in the recipient's local time. Its defaults are a new\nwindow's day, the hours a new Workspace's window opens between too; a day it does not open on\nreads with those hours."
       },
       "SendingWindowDayInput": {
         "type": "object",
@@ -54022,7 +54022,7 @@
       "SetFieldValueKind": {
         "type": "string",
         "enum": ["literal", "clear", "property"],
-        "description": "How a set_field of the console gets its value, as the contract's `SetFieldValue` is discriminated"
+        "description": "How a set_field of the frontend gets its value, as the contract's `SetFieldValue` is discriminated"
       },
       "SetStreamImportInput": {
         "type": "object",
@@ -54946,7 +54946,7 @@
           },
           "reason": {
             "type": "string",
-            "description": "Why the row is refused, in the console's language"
+            "description": "Why the row is refused, in the frontend's language"
           }
         },
         "description": "A row of a file of ad spend that is not kept, and why"
@@ -57704,7 +57704,7 @@
             "localTime": "#/components/schemas/LocalTimeScheduleInput"
           }
         },
-        "description": "What the console schedules a Broadcast by, by `kind` (ADR 0157)"
+        "description": "What the frontend schedules a Broadcast by, by `kind` (ADR 0157)"
       },
       "SiteBroadcastState": {
         "type": "object",
@@ -59273,7 +59273,7 @@
             "default": []
           }
         },
-        "description": "The fields of a Contact the console edits, each as its input holds it (ADR 0203): a text the\ncontact has none of is `''`, an unchosen time zone, country or birthday is `null`. They are a new\ncontact's defaults. The server checks the address, the locale and the photo URL, and refuses one\nat its path."
+        "description": "The fields of a Contact the frontend edits, each as its input holds it (ADR 0203): a text the\ncontact has none of is `''`, an unchosen time zone, country or birthday is `null`. They are a new\ncontact's defaults. The server checks the address, the locale and the photo URL, and refuses one\nat its path."
       },
       "SiteContactFieldsAsIs": {
         "type": "object",
@@ -59373,7 +59373,7 @@
             "description": "The labels the contact carries, ordered by name: a write sets the complete set, a new tag created on first use"
           }
         },
-        "description": "The fields of a Contact the console edits, as a response and an update carry them: every one given"
+        "description": "The fields of a Contact the frontend edits, as a response and an update carry them: every one given"
       },
       "SiteContactHoldings": {
         "type": "object",
@@ -59763,7 +59763,7 @@
                 "type": "null"
               }
             ],
-            "description": "How and when the email address was verified; null while it is not, and without an address. The console does not write it (ADR 0428)"
+            "description": "How and when the email address was verified; null while it is not, and without an address. The frontend does not write it (ADR 0428)"
           },
           "customFields": {
             "anyOf": [
@@ -60047,7 +60047,7 @@
                 "type": "null"
               }
             ],
-            "description": "How and when the email address was verified; null while it is not, and without an address. The console does not write it (ADR 0428)"
+            "description": "How and when the email address was verified; null while it is not, and without an address. The frontend does not write it (ADR 0428)"
           },
           "customFields": {
             "anyOf": [
@@ -60411,7 +60411,7 @@
             "default": []
           }
         },
-        "description": "Site request body for creating a contact: the fields the console edits, each from its default\n(ADR 0203). /api creates a contact with its subject id and custom fields, and tags it through its\nown operations. A field left out takes its default.",
+        "description": "Site request body for creating a contact: the fields the frontend edits, each from its default\n(ADR 0203). /api creates a contact with its subject id and custom fields, and tags it through its\nown operations. A field left out takes its default.",
         "additionalProperties": false
       },
       "SiteCreateEmailBroadcastInput": {
@@ -60565,7 +60565,7 @@
             "description": "The Inbound adapter to read provider callbacks with, and its settings."
           }
         },
-        "description": "Connect a provider from the console. The provider and channel are derived from `config.kind`. A Built-in provider's sender (the Test inbox) is a `generic` config with no Connection and never becomes the default by itself. A sender of a Provider that registers a hook URL has it registered at the Provider before the save, and a refusal is a 400. A Connection-backed SMS sender is checked against the provider before the save",
+        "description": "Connect a provider from the frontend. The provider and channel are derived from `config.kind`. A Built-in provider's sender (the Test inbox) is a `generic` config with no Connection and never becomes the default by itself. A sender of a Provider that registers a hook URL has it registered at the Provider before the save, and a refusal is a 400. A Connection-backed SMS sender is checked against the provider before the save",
         "additionalProperties": false
       },
       "SiteCreateInvitationInput": {
@@ -60810,7 +60810,7 @@
             "default": []
           }
         },
-        "description": "Request body for creating a rule from the console: the fields it edits, each from its default. It is created inactive, with its definition as the draft.",
+        "description": "Request body for creating a rule from the frontend: the fields it edits, each from its default. It is created inactive, with its definition as the draft.",
         "additionalProperties": false
       },
       "SiteCreateSmsBroadcastInput": {
@@ -61029,7 +61029,7 @@
             "description": "The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 400 with every reason and nothing is stored. Null is as omitted: a template made without one is empty."
           }
         },
-        "description": "Request body for creating a template from the console: the fields its form holds, a blank text\n`''` and no document `null` (ADR 0206). A template is written in the editor (`doc`, ADR 0040); the\nserver renders its body.",
+        "description": "Request body for creating a template from the frontend: the fields its form holds, a blank text\n`''` and no document `null` (ADR 0206). A template is written in the editor (`doc`, ADR 0040); the\nserver renders its body.",
         "additionalProperties": false
       },
       "SiteCreateTokenInput": {
@@ -61081,7 +61081,7 @@
             "minLength": 1
           }
         },
-        "description": "Editable values for creating a Topic in the console.",
+        "description": "Editable values for creating a Topic in the frontend.",
         "additionalProperties": false
       },
       "SiteCreateWhatsAppBroadcastInput": {
@@ -61192,7 +61192,7 @@
             "$ref": "#/components/schemas/EntityId"
           }
         },
-        "description": "The ID of the entry made in the console."
+        "description": "The ID of the entry made in the frontend."
       },
       "SiteCreatedContact": {
         "type": "object",
@@ -61327,7 +61327,7 @@
                 "type": "null"
               }
             ],
-            "description": "How and when the email address was verified; null while it is not, and without an address. The console does not write it (ADR 0428)"
+            "description": "How and when the email address was verified; null while it is not, and without an address. The frontend does not write it (ADR 0428)"
           },
           "customFields": {
             "anyOf": [
@@ -61403,7 +61403,7 @@
             "$ref": "#/components/schemas/EntityId"
           }
         },
-        "description": "The ID of the Topic created in the console."
+        "description": "The ID of the Topic created in the frontend."
       },
       "SiteCreatedWorkspaceResult": {
         "type": "object",
@@ -61413,7 +61413,7 @@
             "$ref": "#/components/schemas/EntityId"
           }
         },
-        "description": "The ID of the Result added in the console."
+        "description": "The ID of the Result added in the frontend."
       },
       "SiteCustomFieldResource": {
         "type": "object",
@@ -62395,7 +62395,7 @@
           },
           "form": {
             "type": "string",
-            "description": "A general refusal the console can show to the user."
+            "description": "A general refusal the frontend can show to the user."
           },
           "code": {
             "$ref": "#/components/schemas/SiteErrorCode"
@@ -62431,7 +62431,7 @@
             "description": "Organizations the user is the only Organization Owner of, to hand over or delete before\ndeleting their account."
           }
         },
-        "description": "The console's validation result. The HTTP response supplies the status."
+        "description": "The frontend's validation result. The HTTP response supplies the status."
       },
       "SiteErrorCode": {
         "type": "string",
@@ -62450,7 +62450,7 @@
           "organization_token_required",
           "api_token_required"
         ],
-        "description": "A distinction a console workflow needs in addition to the HTTP status and message."
+        "description": "A distinction a frontend workflow needs in addition to the HTTP status and message."
       },
       "SiteErrorOrganization": {
         "type": "object",
@@ -63111,7 +63111,7 @@
             "description": "The Callback setup of the Connection's own address, where the Provider also posts to it; absent elsewhere."
           }
         },
-        "description": "A sender of any Provider as the console reads it."
+        "description": "A sender of any Provider as the frontend reads it."
       },
       "SiteGenericConfigInput": {
         "type": "object",
@@ -63138,7 +63138,7 @@
             "description": "The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`. A read leaves out the secrets (`writeOnly` in the schema); an edit that leaves one blank keeps the saved one."
           }
         },
-        "description": "A sender of any Provider as the console writes it: the Channel, the Connection (absent for a Built-in provider) and string values checked against the Provider's use schema for the Channel's Capability (ADR 0319).",
+        "description": "A sender of any Provider as the frontend writes it: the Channel, the Connection (absent for a Built-in provider) and string values checked against the Provider's use schema for the Channel's Capability (ADR 0319).",
         "additionalProperties": false
       },
       "SiteHeldOptOut": {
@@ -63365,7 +63365,7 @@
             "description": "The resource's `secretsRetiring` as read: taken and ignored"
           }
         },
-        "description": "The Inbound adapter as the console writes it: what the read shows, its secrets blank (ADR 0206), which an update takes as keeping the saved ones. What only a read shows (which secrets are set or rotating) is taken back and ignored",
+        "description": "The Inbound adapter as the frontend writes it: what the read shows, its secrets blank (ADR 0206), which an update takes as keeping the saved ones. What only a read shows (which secrets are set or rotating) is taken back and ignored",
         "additionalProperties": false
       },
       "SiteInstanceRelease": {
@@ -63399,7 +63399,7 @@
             "generic": "#/components/schemas/SiteGenericConfig"
           }
         },
-        "description": "An Integration's config as the console reads it, discriminated by `kind`"
+        "description": "An Integration's config as the frontend reads it, discriminated by `kind`"
       },
       "SiteIntegrationConfigInput": {
         "type": "object",
@@ -63414,7 +63414,7 @@
             "generic": "#/components/schemas/SiteGenericConfigInput"
           }
         },
-        "description": "An Integration's config as the console writes it, discriminated by `kind`"
+        "description": "An Integration's config as the frontend writes it, discriminated by `kind`"
       },
       "SiteIntegrationKeyRotation": {
         "type": "object",
@@ -64225,7 +64225,7 @@
             "description": "The local date and time the broadcast sends at, read in the Workspace time zone (UTC while none is set). A time a daylight-saving change skips is the first moment after the gap; one it repeats is the first of the two."
           }
         },
-        "description": "The moment form of the console's schedule (ADR 0157): a local date and time on the Workspace's clock",
+        "description": "The moment form of the frontend's schedule (ADR 0157): a local date and time on the Workspace's clock",
         "additionalProperties": false
       },
       "SiteNameOrganizationInput": {
@@ -66354,7 +66354,7 @@
             "description": "Postal code"
           }
         },
-        "description": "The Workspace's postal address as the console edits it (ADR 0156, ADR 0206): every field of\nthe layout, a field its country does not use or the Workspace left blank read as `''`."
+        "description": "The Workspace's postal address as the frontend edits it (ADR 0156, ADR 0206): every field of\nthe layout, a field its country does not use or the Workspace left blank read as `''`."
       },
       "SitePreferenceChannel": {
         "type": "string",
@@ -67166,7 +67166,7 @@
             "description": "The delivery's `deliveryId`, as an attempt lists it. A delivery is kept for 30 days."
           }
         },
-        "description": "Request body for redelivering a kept delivery from the console",
+        "description": "Request body for redelivering a kept delivery from the frontend",
         "additionalProperties": false
       },
       "SiteReplaceSendingRulesInput": {
@@ -67372,7 +67372,7 @@
         "properties": {
           "code": {
             "$ref": "#/components/schemas/SiteErrorCode",
-            "description": "A distinction the console uses when it offers a recovery action."
+            "description": "A distinction the frontend uses when it offers a recovery action."
           },
           "message": {
             "type": "string",
@@ -67383,12 +67383,12 @@
             "description": "The name of the form field at fault, when the refusal belongs to one field."
           }
         },
-        "description": "One reason the console cannot Schedule or Send this Broadcast."
+        "description": "One reason the frontend cannot Schedule or Send this Broadcast."
       },
       "SiteReviewStartKind": {
         "type": "string",
         "enum": ["moment", "localTime"],
-        "description": "How the review reads the `at` of a planned start, as the console's schedule names it (ADR 0157)"
+        "description": "How the review reads the `at` of a planned start, as the frontend's schedule names it (ADR 0157)"
       },
       "SiteRuleAction": {
         "type": "object",
@@ -67523,7 +67523,7 @@
             "description": "Up to 5 request headers (http), each with its value blank"
           }
         },
-        "description": "One Action of a Rule as the console reads it: every field given"
+        "description": "One Action of a Rule as the frontend reads it: every field given"
       },
       "SiteRuleActionEdit": {
         "type": "object",
@@ -67814,7 +67814,7 @@
             "default": false
           }
         },
-        "description": "One Action of a Rule as the console edits it (ADR 0206): one flat shape with the fields of every\nkind, each as its input holds it. A write reads the fields of its `type` and ignores the others,\nso an Action switched to another kind may carry what it held as the kind it was. The URL, the\nheader values and the signing secret are secrets: never read back, they read blank, and a blank\none written keeps the stored one of the Action with the same `id`; a URL with another scheme, host or\nport asks for the header values and the signing secret again. Besides its kind, they are a\nnew Action's defaults."
+        "description": "One Action of a Rule as the frontend edits it (ADR 0206): one flat shape with the fields of every\nkind, each as its input holds it. A write reads the fields of its `type` and ignores the others,\nso an Action switched to another kind may carry what it held as the kind it was. The URL, the\nheader values and the signing secret are secrets: never read back, they read blank, and a blank\none written keeps the stored one of the Action with the same `id`; a URL with another scheme, host or\nport asks for the header values and the signing secret again. Besides its kind, they are a\nnew Action's defaults."
       },
       "SiteRuleActionInput": {
         "type": "object",
@@ -67948,7 +67948,7 @@
             "default": false
           }
         },
-        "description": "One Action of a Rule as the console writes it: its kind, and the other fields, each left out taking its default",
+        "description": "One Action of a Rule as the frontend writes it: its kind, and the other fields, each left out taking its default",
         "additionalProperties": false
       },
       "SiteRuleDraftReview": {
@@ -68010,7 +68010,7 @@
             "default": []
           }
         },
-        "description": "The fields of a Rule the console edits (ADR 0203): its name, and the definition an edit writes to\nits draft, with a new Rule's defaults."
+        "description": "The fields of a Rule the frontend edits (ADR 0203): its name, and the definition an edit writes to\nits draft, with a new Rule's defaults."
       },
       "SiteRuleFieldsAsIs": {
         "type": "object",
@@ -68039,7 +68039,7 @@
             "description": "The Actions to run, in order"
           }
         },
-        "description": "The fields of a Rule as the console reads them: its draft's definition, else its live version's"
+        "description": "The fields of a Rule as the frontend reads them: its draft's definition, else its live version's"
       },
       "SiteRuleHttpHeader": {
         "type": "object",
@@ -68054,7 +68054,7 @@
             "description": "Header value: blank on a read, and a blank value written keeps the stored value of the header with this name"
           }
         },
-        "description": "A request header of an http Action as the console reads it. Its value is a secret and is never\nread back: it reads blank, which a write takes as the stored value of the header of this name."
+        "description": "A request header of an http Action as the frontend reads it. Its value is a secret and is never\nread back: it reads blank, which a write takes as the stored value of the header of this name."
       },
       "SiteRuleHttpHeaderInput": {
         "type": "object",
@@ -68069,7 +68069,7 @@
             "description": "Header value; blank keeps the stored value of the header with this name"
           }
         },
-        "description": "A request header of an http Action as the console writes it",
+        "description": "A request header of an http Action as the frontend writes it",
         "additionalProperties": false
       },
       "SiteRuleResource": {
@@ -68229,7 +68229,7 @@
             "description": "The Rule's ordered Actions"
           }
         },
-        "description": "One version of a Rule's definition as the console reads it (ADR 0065)"
+        "description": "One version of a Rule's definition as the frontend reads it (ADR 0065)"
       },
       "SiteRulesSort": {
         "type": "string",
@@ -68343,7 +68343,7 @@
             "description": "What the broadcast is scheduled by"
           }
         },
-        "description": "Request body for scheduling a broadcast from the console: the time as the Workspace's clock reads it (ADR 0206)",
+        "description": "Request body for scheduling a broadcast from the frontend: the time as the Workspace's clock reads it (ADR 0206)",
         "additionalProperties": false
       },
       "SiteSecondFactorConfirmInput": {
@@ -68892,7 +68892,7 @@
             "description": "The days of the week; it opens on at least one"
           }
         },
-        "description": "One of the Workspace's Sending windows (ADR 0134) as the console reads and replaces it: each day\nof the week, open or not, with its hours"
+        "description": "One of the Workspace's Sending windows (ADR 0134) as the frontend reads and replaces it: each day\nof the week, open or not, with its hours"
       },
       "SiteSendingWindowForecast": {
         "type": "object",
@@ -68953,7 +68953,7 @@
             "description": "What the broadcast would be scheduled by, as Schedule reads it (ADR 0157): a local date and time on the Workspace's clock, or a local time in each recipient's zone, each of whom is judged at its own due moment. Absent is now"
           }
         },
-        "description": "Request body for the share of a broadcast's audience outside its Sending window: the segment it goes to, as the console names it, and a moment",
+        "description": "Request body for the share of a broadcast's audience outside its Sending window: the segment it goes to, as the frontend names it, and a moment",
         "additionalProperties": false
       },
       "SiteSetDomainJoinInput": {
@@ -70871,7 +70871,7 @@
             "description": "Last update timestamp"
           }
         },
-        "description": "Topic row in the console list (ADR 0276)"
+        "description": "Topic row in the frontend list (ADR 0276)"
       },
       "SiteTopicSubscription": {
         "type": "object",
@@ -71205,7 +71205,7 @@
             "description": "The resource's `ended` as read: taken and ignored"
           }
         },
-        "description": "Request body for updating a automation from the console: the /api body without its `revision`, which a console write never names (ADR 0205)",
+        "description": "Request body for updating a automation from the frontend: the /api body without its `revision`, which a frontend write never names (ADR 0205)",
         "additionalProperties": false
       },
       "SiteUpdateConfirmationEmailInput": {
@@ -71356,7 +71356,7 @@
             "description": "The resource's `subscribersUnread` as read: taken and ignored"
           }
         },
-        "description": "Request body for updating a Connection from the console. It takes what an update takes, and the\nread's other members are taken and ignored (ADR 0206).",
+        "description": "Request body for updating a Connection from the frontend. It takes what an update takes, and the\nread's other members are taken and ignored (ADR 0206).",
         "examples": [
           {
             "name": "Production SMS",
@@ -71498,7 +71498,7 @@
             "description": "The resource's `updatedAt` as read: taken and ignored"
           }
         },
-        "description": "Site request body for updating a contact: the fields the console edits, written whole (ADR 0203).\nA `''` text clears it, a `null` time zone, country or birthday clears it, and the tags are the\ncomplete set. Of the custom fields it takes the changed ones alone (ADR 0415). The subject id is the\ntracker's and /api's: an update keeps it. The read's other members are taken and ignored (ADR 0206).",
+        "description": "Site request body for updating a contact: the fields the frontend edits, written whole (ADR 0203).\nA `''` text clears it, a `null` time zone, country or birthday clears it, and the tags are the\ncomplete set. Of the custom fields it takes the changed ones alone (ADR 0415). The subject id is the\ntracker's and /api's: an update keeps it. The read's other members are taken and ignored (ADR 0206).",
         "additionalProperties": false
       },
       "SiteUpdateControlGroupInput": {
@@ -71556,7 +71556,7 @@
             "description": "The resource's `updatedAt` as read: taken and ignored"
           }
         },
-        "description": "Request body for updating a custom field from the console: the /api body without its `revision`, which a console write never names (ADR 0205)",
+        "description": "Request body for updating a custom field from the frontend: the /api body without its `revision`, which a frontend write never names (ADR 0205)",
         "additionalProperties": false
       },
       "SiteUpdateEmailBroadcastInput": {
@@ -71821,7 +71821,7 @@
             "description": "The resource's `updatedAt` as read: taken and ignored"
           }
         },
-        "description": "Request body for updating an integration from the console: the /api body without its `revision`, which a console write never names (ADR 0205), without its `config`, which the console saves with `saveCredentials`, and with its own `inbound`",
+        "description": "Request body for updating an integration from the frontend: the /api body without its `revision`, which a frontend write never names (ADR 0205), without its `config`, which the frontend saves with `saveCredentials`, and with its own `inbound`",
         "additionalProperties": false
       },
       "SiteUpdateMeInput": {
@@ -72034,7 +72034,7 @@
             "description": "The resource's `updatedAt` as read: taken and ignored"
           }
         },
-        "description": "Request body for updating a rule from the console: every field it edits, written whole (ADR 0203). The name is the Rule's own; the Trigger events, condition and Actions write the draft. The read's other members are taken and ignored (ADR 0206).",
+        "description": "Request body for updating a rule from the frontend: every field it edits, written whole (ADR 0203). The name is the Rule's own; the Trigger events, condition and Actions write the draft. The read's other members are taken and ignored (ADR 0206).",
         "additionalProperties": false
       },
       "SiteUpdateSegmentInput": {
@@ -72070,7 +72070,7 @@
             "description": "The resource's `updatedAt` as read: taken and ignored"
           }
         },
-        "description": "Request body for updating a segment from the console: the /api body without its `revision`, which a console write never names (ADR 0205)",
+        "description": "Request body for updating a segment from the frontend: the /api body without its `revision`, which a frontend write never names (ADR 0205)",
         "additionalProperties": false
       },
       "SiteUpdateSmsBroadcastInput": {
@@ -72440,7 +72440,7 @@
             "description": "The resource's `updatedAt` as read: taken and ignored"
           }
         },
-        "description": "Request body for updating a template from the console: a field left out keeps its value, and a\nconsole write names no `revision` (ADR 0205). It takes what a create takes, and the read's other\nmembers are taken and ignored (ADR 0206).",
+        "description": "Request body for updating a template from the frontend: a field left out keeps its value, and a\nfrontend write names no `revision` (ADR 0205). It takes what a create takes, and the read's other\nmembers are taken and ignored (ADR 0206).",
         "additionalProperties": false
       },
       "SiteUpdateTokenInput": {
@@ -72484,7 +72484,7 @@
             "minLength": 1
           }
         },
-        "description": "Replacement editable values for renaming a Topic in the console.",
+        "description": "Replacement editable values for renaming a Topic in the frontend.",
         "additionalProperties": false
       },
       "SiteUpdateWarehouseFeedInput": {
@@ -72553,7 +72553,7 @@
             "description": "The resource's `waitingDeliveries` as read: taken and ignored"
           }
         },
-        "description": "Request body for updating a webhook from the console: the /api body without its `revision`, which a console write never names (ADR 0205)",
+        "description": "Request body for updating a webhook from the frontend: the /api body without its `revision`, which a frontend write never names (ADR 0205)",
         "additionalProperties": false
       },
       "SiteUpdateWhatsAppBroadcastInput": {
@@ -74015,7 +74015,7 @@
           },
           "requireVerifiedAddress": {
             "type": "boolean",
-            "description": "Whether marketing email goes only to a Verified address (ADR 0428). Off until an Owner or Admin\nturns it on in the console."
+            "description": "Whether marketing email goes only to a Verified address (ADR 0428). Off until an Owner or Admin\nturns it on in the frontend."
           },
           "engagementTrackingDefault": {
             "$ref": "#/components/schemas/EngagementTrackingDecision",
@@ -74217,7 +74217,7 @@
             "description": "The Events the Result counts"
           }
         },
-        "description": "A Result as the console writes it: added after the others, or replacing one.",
+        "description": "A Result as the frontend writes it: added after the others, or replacing one.",
         "additionalProperties": false
       },
       "SiteWorkspaceResultList": {

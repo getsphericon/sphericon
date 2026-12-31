@@ -8,7 +8,7 @@ import { getStaffSignUpItemsListQueryOptions } from '../generated/staff-orval/st
 import { Route as consoleSignupItemsRoute } from '../routes/console/_authed/sign-up-items.tsx'
 import { useStaffAccess } from './useStaffAccess.ts'
 
-// SignupItemsNotice warns the Staff who may read the Sign-up items, on every page of the console, of
+// SignupItemsNotice warns the Staff who may read the Sign-up items, on every page of the Staff console, of
 // each one without a line: an item from before items had one (ADR 0407), which sign-up does not ask,
 // a required acceptance too. It cannot be dismissed: it goes once each has a line or is deleted.
 export function SignupItemsNotice() {

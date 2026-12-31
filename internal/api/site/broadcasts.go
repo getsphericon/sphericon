@@ -75,7 +75,7 @@ func (h *Handlers) SiteBroadcastsSend(ctx context.Context, req *siteapi.Revision
 }
 
 // SiteBroadcastsSchedule schedules a draft broadcast to send at a future time: a local date and time
-// the console reads in the Workspace time zone (ADR 0206), or a local time in each Recipient's zone
+// the frontend reads in the Workspace time zone (ADR 0206), or a local time in each Recipient's zone
 // (ADR 0157).
 func (h *Handlers) SiteBroadcastsSchedule(ctx context.Context, req *siteapi.SiteScheduleBroadcastInput, params siteapi.SiteBroadcastsScheduleParams) (*siteapi.SiteBroadcastSummary, error) {
 	ws := workspaceScope(ctx)
@@ -171,7 +171,7 @@ func (h *Handlers) SiteBroadcastsReview(ctx context.Context, params siteapi.Site
 }
 
 // workspaceZone is the time zone of the operation's Workspace (ADR 0057), nil while none is set:
-// Access loaded the Workspace with the caller's Membership, so the module reads a console's local
+// Access loaded the Workspace with the caller's Membership, so the module reads a frontend's local
 // date and time on its clock (ADR 0206) without reading the Workspace again.
 func workspaceZone(ctx context.Context) (*string, error) {
 	ws, err := callerWorkspace(ctx)

@@ -1,4 +1,4 @@
-// The in-memory Go server sends its responses to this process (TestSiteConsoleContract).
+// The in-memory Go server sends its responses to this process (TestSiteFrontendContract).
 // Exercise Orval's real Fetch success, refusal and empty-body paths against those bytes.
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'

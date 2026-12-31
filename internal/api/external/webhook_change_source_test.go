@@ -74,7 +74,7 @@ func TestAnOptOutsDeliverySaysWhoRecordedIt(t *testing.T) {
 			t.Helper()
 			idaOptsOutOver(t, halcyonShop(t, env))
 		}, fromAPIToken(fixtures.HalcyonShopTokenID)},
-		"in the console": {func(t *testing.T, env *testhelper.TestEnv) {
+		"in the frontend": {func(t *testing.T, env *testhelper.TestEnv) {
 			t.Helper()
 			// test writes: the opt-out a Member records
 			err := env.SiteActor(t, fixtures.HalcyonOwnerHalEmail).SiteContactOptOutsCreate(t.Context(), &siteapi.ContactOptOutInput{

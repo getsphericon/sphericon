@@ -12,7 +12,7 @@ const WORKSPACE = /^([1-9][0-9]*)\./
 const ORIGIN = /^[1-9][0-9]*\.(0|[1-9][0-9]*)\.[A-Z2-7]+\.([A-Za-z0-9][A-Za-z0-9._-]*)$/
 
 // Where an authorization was started from, as the state of the Provider's callback says. The state is
-// whatever the address holds: it only picks one of the console's own pages, and the Site API verifies
+// whatever the address holds: it only picks one of the frontend's own pages, and the Site API verifies
 // all of it before anything is saved. Undefined for a state that names no Workspace.
 export function oauthOrigin(state: string | null): OAuthOrigin | undefined {
   const workspaceId = WORKSPACE.exec(state ?? '')?.[1]

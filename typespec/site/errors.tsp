@@ -5,7 +5,7 @@ using TypeSpec.Http;
 
 namespace Sphericon;
 
-/** A distinction a console workflow needs in addition to the HTTP status and message. */
+/** A distinction a frontend workflow needs in addition to the HTTP status and message. */
 enum SiteErrorCode {
   invalidReference: "invalid_reference",
   secondFactorRequired: "second_factor_required",
@@ -22,12 +22,12 @@ enum SiteErrorCode {
   apiTokenRequired: "api_token_required",
 }
 
-/** The console's validation result. The HTTP response supplies the status. */
+/** The frontend's validation result. The HTTP response supplies the status. */
 model SiteError {
   /** Messages by form field name, including bracket indexes such as `entries[0].name`. */
   fields: Record<string>;
 
-  /** A general refusal the console can show to the user. */
+  /** A general refusal the frontend can show to the user. */
   form?: string;
 
   code?: SiteErrorCode;

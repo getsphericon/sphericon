@@ -4,11 +4,11 @@
 # does not say that a `#` or an `&` of a name is escaped, and what follows one would be lost.
 #
 # `field` is where the suffix goes, in the platform's own words; `step` is what the person does with
-# it, which the console words (SiteAdLinkStep).
+# it, which the frontend words (SiteAdLinkStep).
 
 # Google has no ValueTrack parameter of a campaign's name, so `{_campaignname}` is a custom parameter
 # the Member sets on each campaign. Google's Help and its Scripts reference disagree on
-# spaces in its value, so the console advises none.
+# spaces in its value, so the frontend advises none.
 # https://support.google.com/google-ads/answer/6305348 (ValueTrack)
 # https://support.google.com/google-ads/answer/6325879 (custom parameters)
 # https://support.google.com/google-ads/answer/9054021 (Final URL suffix)

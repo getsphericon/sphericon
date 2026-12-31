@@ -12,8 +12,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper/metricstest"
 )
 
-// A Contact a Member creates, edits and erases in the console is counted under the manual origin.
-func TestContactWritesOfTheConsoleAreCountedUnderTheManualOrigin(t *testing.T) {
+// A Contact a Member creates, edits and erases in the frontend is counted under the manual origin.
+func TestContactWritesOfTheFrontendAreCountedUnderTheManualOrigin(t *testing.T) {
 	env := testhelper.Setup(t)
 	metricstest.StartMetrics(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)

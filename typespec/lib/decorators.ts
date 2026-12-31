@@ -159,9 +159,9 @@ export const $lib = createTypeSpecLibrary({
         default: '@status is only for a member of a @problemStatuses enum',
       },
     },
-    'console-read': {
+    'frontend-read': {
       severity: 'error',
-      messages: { default: 'Only a POST may declare a console read' },
+      messages: { default: 'Only a POST may declare a frontend read' },
     },
     pagination: {
       severity: 'error',
@@ -690,7 +690,7 @@ function checkStatus(program: Program) {
 
 /** A rule of `@everyOperationDeclares`: what every operation of a surface declares. */
 type Rule =
-  | 'consoleReads'
+  | 'frontendReads'
   | 'pagination'
   | 'effect'
   | 'scopes'
@@ -1050,7 +1050,7 @@ function checkDescriptions(program: Program) {
 type Finding =
   | {
       code:
-        | 'console-read'
+        | 'frontend-read'
         | 'pagination'
         | 'effect-send-scope'
         | 'effect-get'
@@ -1094,9 +1094,9 @@ function checksOf(program: Program): Record<Rule, Check> {
     sendScope?.kind === 'Enum' ? [...sendScope.members.values()].map((m) => m.value ?? m.name) : [],
   )
   return {
-    consoleReads: ({ verb, operation }) =>
+    frontendReads: ({ verb, operation }) =>
       verb !== 'post' && getExtensions(program, operation).has(extensions.effect)
-        ? [{ code: 'console-read' }]
+        ? [{ code: 'frontend-read' }]
         : [],
     // TypeSpec checks @list's page items and marker types. ADR 0342 also requires a
     // complete pair of controls, and a paged query must not silently lose @list.
@@ -1569,7 +1569,7 @@ function visitNamedProperties(
   })
 }
 
-// The words of a per-recipient figure, as in the console's revenue-per-recipient-value rule.
+// The words of a per-recipient figure, as in the frontend's revenue-per-recipient-value rule.
 export const perRecipientName = camelWords('per', 'recipient')
 
 /**
@@ -1595,7 +1595,7 @@ function anyName(...names: RegExp[]): RegExp {
   return new RegExp(names.map((name) => name.source).join('|'))
 }
 
-// The words of an open figure, as in the console's open-figure-value rule.
+// The words of an open figure, as in the frontend's open-figure-value rule.
 export const openFigureName = anyName(
   camelWords('opened'),
   camelWords('opens'),

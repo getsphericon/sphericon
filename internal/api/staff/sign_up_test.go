@@ -53,7 +53,7 @@ func TestTheSwitchFollowsTheModeUntilAStaffMemberSetsIt(t *testing.T) {
 	}
 }
 
-// Sign-up is open while the Instance has no User, whatever the Mode, so the console shows it Open
+// Sign-up is open while the Instance has no User, whatever the Mode, so the Staff console shows it Open
 // on a fresh Instance, where the Mode alone would say Closed (ADR 0237).
 func TestTheConsoleShowsSignUpOpenOnAnInstanceWithNoUser(t *testing.T) {
 	h := newLicensedHarness(t, testhelper.WithMode(config.ModeSelfHosted), testhelper.WithFirstRun())

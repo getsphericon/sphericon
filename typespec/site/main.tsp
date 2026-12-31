@@ -1,7 +1,7 @@
 import "@typespec/http";
 import "@typespec/rest";
 import "@typespec/openapi";
-import "../lib/console.tsp";
+import "../lib/frontend.tsp";
 
 import "./transport/scalars.tsp";
 import "./transport/attention.tsp";
@@ -161,7 +161,7 @@ using TypeSpec.Http;
 @useAuth(ApiKeyAuth<ApiKeyLocation.cookie, "JWT">)
 @everyOperationDeclares(
   "pagination",
-  "consoleReads",
+  "frontendReads",
   "workspacePermissions",
   "organizationRole",
   "siteError"

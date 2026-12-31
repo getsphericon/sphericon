@@ -12,7 +12,7 @@ import (
 type Surface string
 
 const (
-	SurfaceSite     Surface = "site"     // the console's API, paths.Site
+	SurfaceSite     Surface = "site"     // the frontend's API, paths.Site
 	SurfaceStaff    Surface = "staff"    // the Staff member API and the job queue's UI, paths.Staff
 	SurfaceExternal Surface = "external" // the external API, paths.API
 	SurfaceService  Surface = "service"  // an Edition's service endpoints, paths.Service
@@ -23,7 +23,7 @@ const (
 	SurfaceHooks    Surface = "hooks"    // an Integration's inbound hook, paths.Hooks
 	SurfaceSources  Surface = "sources"  // the Event sources' intake, paths.Sources
 	SurfaceMCP      Surface = "mcp"      // the MCP resource, paths.MCP
-	SurfaceOAuth    Surface = "oauth"    // paths.OAuth (the console's consent pages too) and paths.WellKnown
+	SurfaceOAuth    Surface = "oauth"    // paths.OAuth (the frontend's consent pages too) and paths.WellKnown
 	SurfaceMedia    Surface = "media"    // the image route, paths.Media
 	SurfaceProbe    Surface = "probe"    // the liveness and readiness probes
 	SurfaceTLSAsk   Surface = "tls-ask"  // the edge's on-demand TLS question, paths.TLSAsk

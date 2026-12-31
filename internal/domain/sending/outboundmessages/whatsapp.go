@@ -476,7 +476,7 @@ func (m *Module) SendWhatsAppTest(ctx context.Context, s *ent.Scoped, in SendWha
 }
 
 // WhatsAppPreview is the values of WhatsApp content rendered for a Contact, as a message would carry
-// them; the console writes them into the template's text.
+// them; the frontend writes them into the template's text.
 type WhatsAppPreview struct {
 	Body []string
 	// HeaderText is the header's value, empty for none.

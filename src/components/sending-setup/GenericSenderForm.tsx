@@ -19,7 +19,7 @@ import { senderUseSchema } from './providerSetup.ts'
 import type { SenderValues } from './senderValues.ts'
 
 // The form that adds a sender of any Provider to a Connection (ADR 0319): its fields are the ones
-// of the Provider's use schema for the Channel, drawn as one form (ADR 0307), so the console knows
+// of the Provider's use schema for the Channel, drawn as one form (ADR 0307), so the frontend knows
 // nothing of the Provider. The server names a sender left unnamed after its address, and makes the
 // first of a Channel its default.
 export function GenericSenderForm({

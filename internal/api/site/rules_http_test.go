@@ -109,7 +109,7 @@ func TestSiteRuleSentBackAsReadChangesNothing(t *testing.T) {
 	assert.Equal(t, httpSecret, opened.Secret)
 }
 
-// An Action carries the fields of every kind, as the console's form holds them; a write reads its
+// An Action carries the fields of every kind, as the frontend's form holds them; a write reads its
 // own kind's and ignores the others, a secret no call could sign with among them.
 func TestSiteRuleActionIgnoresTheFieldsOfOtherKinds(t *testing.T) {
 	env := testhelper.Setup(t)
@@ -135,7 +135,7 @@ func TestSiteRuleActionIgnoresTheFieldsOfOtherKinds(t *testing.T) {
 	assert.False(t, got.HasSecret)
 }
 
-// An http Action switched to a tag Action in the console's form keeps its id, its header names and
+// An http Action switched to a tag Action in the frontend's form keeps its id, its header names and
 // whether a secret is stored: the update reads a tag Action's tag and ignores them.
 func TestSiteRuleUpdateReadsAnActionSwitchedToAnotherKindByItsKind(t *testing.T) {
 	env := testhelper.Setup(t)
@@ -160,7 +160,7 @@ func TestSiteRuleUpdateReadsAnActionSwitchedToAnotherKindByItsKind(t *testing.T)
 	assert.False(t, got.HasSecret)
 }
 
-// A refused field of an Action is named by its place in the Rule, as the console's form names it.
+// A refused field of an Action is named by its place in the Rule, as the frontend's form names it.
 func TestSiteRuleRefusesAnActionFieldByItsPlace(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)

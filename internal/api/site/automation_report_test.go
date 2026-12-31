@@ -107,9 +107,9 @@ var (
 	forkOtherwisePath = forkID("94720000-0000-4000-8000-000000000012")
 )
 
-// The console reads each fork path's Enrollments and goals in the report (ADR 0124): Bob has no
+// The frontend reads each fork path's Enrollments and goals in the report (ADR 0124): Bob has no
 // Tag, so he takes the Branch's otherwise.
-func TestTheAutomationReportGivesTheConsoleEachForkPath(t *testing.T) {
+func TestTheAutomationReportGivesTheFrontendEachForkPath(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	report, err := env.SiteActor(t, fixtures.ForkingOwnerEmail).SiteAutomationReportsGet(ctx, siteapi.SiteAutomationReportsGetParams{

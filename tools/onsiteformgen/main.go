@@ -1,5 +1,5 @@
-// Command onsiteformgen exports the schema's authoring rules for the console, and the bound of a
-// block's URL for the tracker, which cannot import the console's generated code.
+// Command onsiteformgen exports the schema's authoring rules for the frontend, and the bound of a
+// block's URL for the tracker, which cannot import the frontend's generated code.
 package main
 
 import (

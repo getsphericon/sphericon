@@ -80,19 +80,19 @@ func (env *TestEnv) RecipientOf(ctx context.Context, broadcastID, contactID int6
 		OnlyX(ctx).ID
 }
 
-// SiteLocal is the local date and time the console schedules at (ADR 0206) for the moment t, as the
+// SiteLocal is the local date and time the frontend schedules at (ADR 0206) for the moment t, as the
 // clock of a Workspace with no time zone of its own reads it: UTC, in whole minutes.
 func SiteLocal(t time.Time) siteapi.LocalDateTime {
 	return siteapi.LocalDateTime(t.UTC().Format("2006-01-02T15:04"))
 }
 
-// SiteMoment is the console's schedule (ADR 0157) at the moment t, read as SiteLocal reads it.
+// SiteMoment is the frontend's schedule (ADR 0157) at the moment t, read as SiteLocal reads it.
 func SiteMoment(t time.Time) siteapi.SiteBroadcastScheduleInput {
 	return siteapi.SiteBroadcastScheduleInput{OneOf: siteapi.NewSiteMomentScheduleInputSiteBroadcastScheduleInputSum(
 		siteapi.SiteMomentScheduleInput{Kind: siteapi.SiteMomentScheduleInputKindMoment, At: SiteLocal(t)})}
 }
 
-// SiteLocalTime is the console's local-time schedule (ADR 0157): the time of day ("10:00") on the
+// SiteLocalTime is the frontend's local-time schedule (ADR 0157): the time of day ("10:00") on the
 // date of date, reached in each Recipient's time zone.
 func SiteLocalTime(date time.Time, timeOfDay string) siteapi.SiteBroadcastScheduleInput {
 	return siteapi.SiteBroadcastScheduleInput{OneOf: siteapi.NewLocalTimeScheduleInputSiteBroadcastScheduleInputSum(

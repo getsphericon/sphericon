@@ -38,7 +38,7 @@ import { SettingsFrame } from '../settings/SettingsFrame.tsx'
 
 const shareBounds = boundsOf(zControlGroupShare)
 
-// The console advises a period of at least 30 days before the group is drawn again (ADR 0163).
+// The frontend advises a period of at least 30 days before the group is drawn again (ADR 0163).
 const advisedPeriodMinutes = 30 * 24 * 60
 
 // What a new period asks first; one before 30 days says the period is short.

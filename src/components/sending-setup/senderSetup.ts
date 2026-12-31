@@ -6,7 +6,7 @@ import { getSiteIntegrationsListSuspenseQueryOptions } from '../../generated/sit
 import { getSiteSetupChecklistGetSuspenseQueryOptions } from '../../generated/site-orval/site-setup-checklist/site-setup-checklist.ts'
 
 export function senderSetupOptions(workspaceId: string) {
-  // DNS and route health can change independently of console writes.
+  // DNS and route health can change independently of frontend writes.
   return getSiteSetupChecklistGetSuspenseQueryOptions(workspaceId, { query: { staleTime: 0 } })
 }
 

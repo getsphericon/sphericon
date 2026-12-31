@@ -68,7 +68,7 @@ func TestSiteGenericSenderOfAMadeUpProvider(t *testing.T) {
 	editable, ok := read.EditableSettings.Get()
 	require.True(t, ok)
 	_, ok = editable.Config.OneOf.GetEditableGenericSenderSettings()
-	assert.True(t, ok, "the console reads what it writes back")
+	assert.True(t, ok, "the frontend reads what it writes back")
 
 	updated, err := c.SiteIntegrationsSaveCredentials(ctx, &siteapi.SiteSaveIntegrationCredentialsInput{
 		Config: siteapi.SiteIntegrationConfigInput{OneOf: siteapi.NewSiteGenericConfigInputSiteIntegrationConfigInputSum(

@@ -14,7 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 )
 
-// The console schedules a draft at a local date and time, which the server reads on the Workspace's
+// The frontend schedules a draft at a local date and time, which the server reads on the Workspace's
 // clock (ADR 0206): the person scheduling picks 9:30 in New York, whatever their browser's zone.
 func TestSiteScheduleReadsTheTimeOnTheWorkspaceClock(t *testing.T) {
 	env := testhelper.Setup(t)
@@ -30,7 +30,7 @@ func TestSiteScheduleReadsTheTimeOnTheWorkspaceClock(t *testing.T) {
 	assert.WithinDuration(t, time.Date(2027, time.January, 15, 14, 30, 0, 0, time.UTC), time.Time(scheduled.Schedule.Value.OneOf.MomentSchedule.At), 0)
 }
 
-// The console schedules a draft for a local time in each Recipient's zone (ADR 0157): the draft reads
+// The frontend schedules a draft for a local time in each Recipient's zone (ADR 0157): the draft reads
 // back the union with the span, 10:00 at UTC+14 to 10:00 at UTC-12.
 func TestSiteScheduleTakesALocalTimeAndReadsItsSpanBack(t *testing.T) {
 	now := time.Date(2026, time.November, 10, 12, 0, 0, 0, time.UTC)

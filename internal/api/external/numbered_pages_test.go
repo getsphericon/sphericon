@@ -423,10 +423,10 @@ func TestExternalSetupListsRefuseAPageOutOfBounds(t *testing.T) {
 
 // /api and /ui answer the same Automations, Rules, Broadcasts, Enrollments and Skipped entries in
 // the same order for the same page, with the same totals (ADR 0342): both read the module's one list.
-func TestExternalOrchestrationListsAreInTheOrderOfTheConsole(t *testing.T) {
+func TestExternalOrchestrationListsAreInTheOrderOfTheFrontend(t *testing.T) {
 	env := testhelper.Setup(t)
 	api := env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeContactsRead, apitokens.ScopeEnrollmentsRead, apitokens.ScopeBroadcastsRead)
-	console := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	frontend := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	workspaceID := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 	automationID := entityIDString(fixtures.AutomationWelcomeSeriesID)
 	ctx := t.Context()
@@ -437,7 +437,7 @@ func TestExternalOrchestrationListsAreInTheOrderOfTheConsole(t *testing.T) {
 
 		automations, err := api.AutomationsList(ctx, externalapi.AutomationsListParams{Page: apiPage, PageSize: apiSize})
 		require.NoError(t, err)
-		siteAutomations, err := console.SiteAutomationsList(ctx, siteapi.SiteAutomationsListParams{WorkspaceID: workspaceID, Page: sitePage, PageSize: siteSize})
+		siteAutomations, err := frontend.SiteAutomationsList(ctx, siteapi.SiteAutomationsListParams{WorkspaceID: workspaceID, Page: sitePage, PageSize: siteSize})
 		require.NoError(t, err)
 		assert.Equal(t, lo.Map(siteAutomations.Items, func(it siteapi.SiteAutomationResource, _ int) string { return string(it.ID) }),
 			lo.Map(automations.Items, func(it externalapi.AutomationSummary, _ int) string { return string(it.ID) }), "automations, page %d", page)
@@ -446,7 +446,7 @@ func TestExternalOrchestrationListsAreInTheOrderOfTheConsole(t *testing.T) {
 
 		rules, err := api.RulesList(ctx, externalapi.RulesListParams{Page: apiPage, PageSize: apiSize})
 		require.NoError(t, err)
-		siteRules, err := console.SiteRulesList(ctx, siteapi.SiteRulesListParams{WorkspaceID: workspaceID, Page: sitePage, PageSize: siteSize})
+		siteRules, err := frontend.SiteRulesList(ctx, siteapi.SiteRulesListParams{WorkspaceID: workspaceID, Page: sitePage, PageSize: siteSize})
 		require.NoError(t, err)
 		assert.Equal(t, lo.Map(siteRules.Items, func(it siteapi.SiteRuleResource, _ int) string { return string(it.ID) }),
 			lo.Map(rules.Items, func(it externalapi.RuleSummary, _ int) string { return string(it.ID) }), "rules, page %d", page)
@@ -455,7 +455,7 @@ func TestExternalOrchestrationListsAreInTheOrderOfTheConsole(t *testing.T) {
 
 		broadcasts, err := api.BroadcastsList(ctx, externalapi.BroadcastsListParams{Page: apiPage, PageSize: apiSize})
 		require.NoError(t, err)
-		siteBroadcasts, err := console.SiteBroadcastsList(ctx, siteapi.SiteBroadcastsListParams{WorkspaceID: workspaceID, Page: sitePage, PageSize: siteSize})
+		siteBroadcasts, err := frontend.SiteBroadcastsList(ctx, siteapi.SiteBroadcastsListParams{WorkspaceID: workspaceID, Page: sitePage, PageSize: siteSize})
 		require.NoError(t, err)
 		assert.Equal(t, lo.Map(siteBroadcasts.Items, func(it siteapi.SiteBroadcastSummary, _ int) string { return string(it.ID) }),
 			lo.Map(broadcasts.Items, func(it externalapi.BroadcastSummary, _ int) string { return string(it.ID) }), "broadcasts, page %d", page)
@@ -464,7 +464,7 @@ func TestExternalOrchestrationListsAreInTheOrderOfTheConsole(t *testing.T) {
 
 		enrollments, err := api.EnrollmentsList(ctx, externalapi.EnrollmentsListParams{AutomationID: automationID, Page: apiPage, PageSize: apiSize})
 		require.NoError(t, err)
-		siteEnrollments, err := console.SiteEnrollmentsList(ctx, siteapi.SiteEnrollmentsListParams{WorkspaceID: workspaceID, AutomationID: siteapi.EntityID(automationID), Page: sitePage, PageSize: siteSize})
+		siteEnrollments, err := frontend.SiteEnrollmentsList(ctx, siteapi.SiteEnrollmentsListParams{WorkspaceID: workspaceID, AutomationID: siteapi.EntityID(automationID), Page: sitePage, PageSize: siteSize})
 		require.NoError(t, err)
 		assert.Equal(t, lo.Map(siteEnrollments.Items, func(it siteapi.EnrollmentResource, _ int) string { return string(it.ID) }),
 			lo.Map(enrollments.Items, func(it externalapi.EnrollmentResource, _ int) string { return string(it.ID) }), "enrollments, page %d", page)
@@ -473,7 +473,7 @@ func TestExternalOrchestrationListsAreInTheOrderOfTheConsole(t *testing.T) {
 
 		skipped, err := api.SkippedEntriesList(ctx, externalapi.SkippedEntriesListParams{AutomationID: automationID, Page: apiPage, PageSize: apiSize})
 		require.NoError(t, err)
-		siteSkipped, err := console.SiteSkippedEntriesList(ctx, siteapi.SiteSkippedEntriesListParams{WorkspaceID: workspaceID, AutomationID: siteapi.EntityID(automationID), Page: sitePage, PageSize: siteSize})
+		siteSkipped, err := frontend.SiteSkippedEntriesList(ctx, siteapi.SiteSkippedEntriesListParams{WorkspaceID: workspaceID, AutomationID: siteapi.EntityID(automationID), Page: sitePage, PageSize: siteSize})
 		require.NoError(t, err)
 		assert.Equal(t, lo.Map(siteSkipped.Items, func(it siteapi.SkippedEntryResource, _ int) string { return string(it.ID) }),
 			lo.Map(skipped.Items, func(it externalapi.SkippedEntryResource, _ int) string { return string(it.ID) }), "skipped entries, page %d", page)

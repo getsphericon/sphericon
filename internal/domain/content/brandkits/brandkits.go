@@ -245,7 +245,7 @@ func kitOf(row *ent.BrandKit) Kit {
 }
 
 // validate checks every value and returns the input with its colors in lower case and its fonts,
-// logo and website trimmed: the console sends them as typed (ADR 0206). The values go into style
+// logo and website trimmed: the frontend sends them as typed (ADR 0206). The values go into style
 // attributes and attribute values of a document, so each is held to a tight charset rather than
 // escaped. The message fields are a message's style, held to the style's one schema
 // (emailblocksrender.CheckStyle) under their own names; the logo, the website and the footer are the

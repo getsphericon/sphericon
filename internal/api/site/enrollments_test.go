@@ -53,7 +53,7 @@ func TestSiteEnrollmentsShowWhyAnEnrollmentFailed(t *testing.T) {
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }
 
-// The console reads an Automation's skipped entries, filtered by Contact (ADR 0127).
+// The frontend reads an Automation's skipped entries, filtered by Contact (ADR 0127).
 func TestSiteSkippedEntriesOfAContact(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.MemberMaryEmail)

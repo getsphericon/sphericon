@@ -52,7 +52,7 @@ const (
 	// Meta withdrew it for good, it lifts when the author picks another.
 	TemplateUnavailable Reason = "template_unavailable"
 	// HighBounces: an email Broadcast's hard bounces reached the core's limits (ADR 0269); only a
-	// person lifts it, by continuing the Broadcast in the console or cancelling it. Only a Broadcast
+	// person lifts it, by continuing the Broadcast in the frontend or cancelling it. Only a Broadcast
 	// is held for it.
 	HighBounces Reason = "high_bounces"
 	// ContentRefused is an SMS Broadcast waiting for a Member to review repeated content refusals (ADR 0290).

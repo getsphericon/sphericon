@@ -2,7 +2,7 @@ using TypeSpec.Http;
 
 namespace Sphericon;
 
-// What a User holds that acts as them outside the console, across their Workspaces.
+// What a User holds that acts as them outside the frontend, across their Workspaces.
 @route("/me")
 @tag("Site User Credentials")
 namespace SiteUserCredentials {

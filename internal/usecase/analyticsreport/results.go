@@ -23,7 +23,7 @@ type ResultsInput struct {
 }
 
 // Results is the Overview an agent reads (ADR 0370): what the Workspace did over a period of any
-// dates and over the one before it, with every figure its Channels have. The console's Overview has
+// dates and over the one before it, with every figure its Channels have. The frontend's Overview has
 // the figures every Channel shares; a figure both have is the same.
 type Results struct {
 	// AsOf is the moment the figures are of.

@@ -85,7 +85,7 @@ func resultRates(figures []siteapi.WorkspaceResultNamedFigure) []float32 {
 }
 
 // A real click through a short link, a matching Event over the external API, and the figure in the
-// Broadcast's report on the console, the external API and MCP. The later of two clicks has the
+// Broadcast's report on the frontend, the external API and MCP. The later of two clicks has the
 // credit, so the two reports add up to the Events.
 func TestAnEventAfterAClickIsCountedInTheBroadcastsReport(t *testing.T) {
 	env := testhelper.Setup(t)
@@ -343,7 +343,7 @@ func TestBulkWorkQueuesNoJobForEachEvent(t *testing.T) {
 }
 
 // linkResults is the count of each Result by clicked link, as the Broadcast's table of links shows
-// them on the console.
+// them on the frontend.
 func linkResults(t *testing.T, env *testhelper.TestEnv, owner string, workspaceID, broadcastID int64) map[string]map[siteapi.EntityID]int32 {
 	t.Helper()
 	res, err := env.SiteActor(t, owner).SiteBroadcastLinksList(t.Context(), siteapi.SiteBroadcastLinksListParams{

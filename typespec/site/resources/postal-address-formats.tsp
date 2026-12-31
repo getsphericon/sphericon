@@ -13,7 +13,7 @@ enum PostalAddressField {
   postalCode,
 }
 
-/** A country known to the address formats, named in the console's language. */
+/** A country known to the address formats, named in the frontend's language. */
 model PostalAddressCountry {
   code: CountryCode;
   name: string;

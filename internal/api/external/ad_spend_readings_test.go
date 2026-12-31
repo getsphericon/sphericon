@@ -22,7 +22,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
-// connectAds connects the AdPlatform to Acme. A person authorizes it in a browser, so it takes the console.
+// connectAds connects the AdPlatform to Acme. A person authorizes it in a browser, so it takes the frontend.
 func connectAds(t *testing.T, env *testhelper.TestEnv) externalapi.EntityID {
 	t.Helper()
 	owner, acme := env.SiteActor(t, fixtures.OwnerJohnEmail), testhelper.EID[siteapi.EntityID](fixtures.AcmeID)

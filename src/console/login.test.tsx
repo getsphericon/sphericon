@@ -25,11 +25,11 @@ import { ConsoleLoginPage } from './login.tsx'
 
 const staff = { id: testId(1), email: 'ops@example.com' }
 
-// The entry the test router starts on, and the console home a sign-in opens.
+// The entry the test router starts on, and the Staff console home a sign-in opens.
 const START = '/workspaces/101'
 const CONSOLE_HOME = routeMount(consoleHomeRoute).initialPath
 
-test('a complete TOTP code opens the console automatically', async () => {
+test('a complete TOTP code opens the Staff console automatically', async () => {
   const bodies: unknown[] = []
   worker.use(
     getStaffSessionCreateMockHandler({

@@ -14,7 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// The console reads the Provider limit's warning in the review and its item in Needs attention, each
+// The frontend reads the Provider limit's warning in the review and its item in Needs attention, each
 // naming the Connection. Fixtures: Daycap's later Broadcast does not fit beside the earlier one.
 func TestSiteProviderLimitWarningNamesTheConnection(t *testing.T) {
 	env := testhelper.Setup(t)
