@@ -206,7 +206,11 @@ test.each([
     await ask()
     await expect.element(page.getByText(/set up the confirmation email first/)).toBeVisible()
     await expectAccessible()
-    await page.getByRole('button', { name: 'Set up the confirmation email' }).click()
+    const link = page.getByRole('link', { name: 'Set up the confirmation email' })
+    await expect
+      .element(link)
+      .toHaveAttribute('href', '/workspaces/101/settings/privacy#confirmation-email')
+    await link.click()
     await expect
       .poll(() => router.state.location)
       .toMatchObject({
@@ -236,6 +240,6 @@ test('a member who cannot open the setting reads the refusal without a link to i
   await expect.element(page.getByText('set up the confirmation email first')).toBeVisible()
   await expectAccessible()
   await expect
-    .element(page.getByRole('button', { name: 'Set up the confirmation email' }))
+    .element(page.getByRole('link', { name: 'Set up the confirmation email' }))
     .not.toBeInTheDocument()
 })

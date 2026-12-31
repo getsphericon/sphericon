@@ -1,4 +1,3 @@
-import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import type { SiteWorkspaceResource } from '../generated/site-orval/models.ts'
@@ -17,7 +16,6 @@ export function useConfirmationEmailRefusal(
   title: string,
 ) {
   const { t } = useTranslation()
-  const navigate = useNavigate()
   const refuse = useLinkedRefusal()
 
   return (error: unknown): boolean => {
@@ -31,12 +29,11 @@ export function useConfirmationEmailRefusal(
     refuse(error, {
       title,
       link: t(($) => $.settings.confirmationEmail.setUpLink),
-      open: () =>
-        void navigate({
-          to: privacyRoute.to,
-          params: { workspaceId: workspace.id },
-          hash: confirmationEmailAnchor,
-        }),
+      to: {
+        to: privacyRoute.to,
+        params: { workspaceId: workspace.id },
+        hash: confirmationEmailAnchor,
+      },
     })
     return true
   }

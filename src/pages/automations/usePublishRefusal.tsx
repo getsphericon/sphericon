@@ -1,4 +1,4 @@
-import { useNavigate } from '@tanstack/react-router'
+import type { LinkOptions } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { useLinkedRefusal } from '../../hooks/useLinkedRefusal.tsx'
@@ -17,11 +17,10 @@ import {
 // default toast.
 export function usePublishRefusal(workspaceId: string) {
   const { t } = useTranslation()
-  const navigate = useNavigate()
   const linked = useLinkedRefusal()
 
-  const refuse = (error: unknown, link: string, open: () => void) => {
-    linked(error, { title: t(($) => $.alerts.automationStatusErrorTitle), link, open })
+  const refuse = (error: unknown, link: string, to: LinkOptions) => {
+    linked(error, { title: t(($) => $.alerts.automationStatusErrorTitle), link, to })
     return true
   }
 
@@ -30,21 +29,21 @@ export function usePublishRefusal(workspaceId: string) {
       return refuse(
         error,
         t(($) => $.postalAddressNotice.link),
-        () => void navigate({ to: settingsRoute.to, params: { workspaceId } }),
+        { to: settingsRoute.to, params: { workspaceId } },
       )
     }
     if (isConsentStatementRequiredError(error)) {
       return refuse(
         error,
         t(($) => $.consentStatementNotice.link),
-        () => void navigate({ to: privacyRoute.to, params: { workspaceId } }),
+        { to: privacyRoute.to, params: { workspaceId } },
       )
     }
     if (isUnverifiedFromError(error)) {
       return refuse(
         error,
         t(($) => $.attention.actions.domains),
-        () => void navigate({ to: domainsRoute.to, params: { workspaceId } }),
+        { to: domainsRoute.to, params: { workspaceId } },
       )
     }
     return false
