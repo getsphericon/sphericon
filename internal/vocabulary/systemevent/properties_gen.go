@@ -56,6 +56,6 @@ var properties = map[string][]Property{
 	WhatsappNumberChanged:             {{Key: "newPhone", Type: PropertyText, ContactAddress: true}, {Key: "oldPhone", Type: PropertyText, ContactAddress: true}},
 	WhatsappRead:                      {{Key: "automationId", Type: PropertyInteger}, {Key: "automationStepId", Type: PropertyText}, {Key: "automationVersion", Type: PropertyInteger}, {Key: "broadcastId", Type: PropertyInteger}, {Key: "destination", Type: PropertyText, ContactAddress: true}, {Key: "enrollmentId", Type: PropertyInteger}, {Key: "integrationId", Type: PropertyInteger}, {Key: "outboundMessageId", Type: PropertyInteger}, {Key: "providerMessageId", Type: PropertyText}, {Key: "sendingSource", Type: PropertyText}, {Key: "surface", Type: PropertyText}},
 	WhatsappReceived:                  {{Key: "integrationId", Type: PropertyInteger}, {Key: "text", Type: PropertyText}},
-	WhatsappResubscribed:              {{Key: "source", Type: PropertyText}, {Key: "via", Type: PropertyText}},
+	WhatsappResubscribed:              {{Key: "automationId", Type: PropertyInteger}, {Key: "source", Type: PropertyText}, {Key: "topicId", Type: PropertyInteger}, {Key: "via", Type: PropertyText}},
 	WhatsappUnsubscribed:              {{Key: "automationId", Type: PropertyInteger}, {Key: "broadcastId", Type: PropertyInteger}, {Key: "scope", Type: PropertyText}, {Key: "via", Type: PropertyText}},
 }

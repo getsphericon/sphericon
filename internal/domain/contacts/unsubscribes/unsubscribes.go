@@ -461,8 +461,7 @@ type LiftPhoneInput struct {
 	At      consentorder.Occurrence
 }
 
-// LiftPhone lifts the Channel-wide opt-out of a number on a phone Channel (SMS, WhatsApp): the
-// person texted a START at in.At. It is LiftTelegram on those Channels.
+// LiftPhone lifts only the Channel stop. A WhatsApp START also lifts source opt-outs (LiftStart).
 func (m *Module) LiftPhone(ctx context.Context, s *ent.Scoped, in LiftPhoneInput) (Lift, error) {
 	return m.liftEverything(ctx, s, in.Channel, in.Number, in.At)
 }
@@ -536,10 +535,14 @@ func (m *Module) PhoneNumbersOf(ctx context.Context, s *ent.Scoped, channel chan
 // (destkey): a STOP, a START and the Contact card find an erased person's SMS opt-out when the
 // number comes back.
 func everything(channel channels.Channel, destination string) []predicate.Unsubscribe {
+	return Key{Channel: channel, Destination: destination, Source: sendingsource.Everything()}.storedMatch()
+}
+
+func (k Key) storedMatch() []predicate.Unsubscribe {
 	return []predicate.Unsubscribe{
-		unsubscribe.ChannelEQ(channel),
-		unsubscribe.DestinationIn(destkey.Keys(channel, destination)...),
-		FromSource(sendingsource.Everything()),
+		unsubscribe.ChannelEQ(k.Channel),
+		unsubscribe.DestinationIn(destkey.Keys(k.Channel, k.Destination)...),
+		FromSource(k.Source),
 	}
 }
 

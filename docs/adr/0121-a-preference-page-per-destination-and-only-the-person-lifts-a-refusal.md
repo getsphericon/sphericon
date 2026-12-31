@@ -1,5 +1,5 @@
 ---
-build: [1812, 1813, 1815, 1816, 1817, 1818, 1819]
+build: [1812, 1813, 1815, 1816, 1817, 1818, 1819, 4438]
 terms: [Preference page, Public name]
 ---
 
@@ -115,6 +115,11 @@ different: it is recorded where no refusal stands, and it lifts none.
   until it texts START, and a blocked bot cannot write until the person unblocks it, so a return made on a page
   could not be honoured. A Telegram opt-out of one source, which only a link makes, is returned on the page like
   an email one.
+- **A WhatsApp source can be restored from a link sent in the last 7 days**, while no Channel stop
+  stands. The page records one `whatsapp.resubscribed` with the source and `page`, and no Confirmation.
+  An older link offers no return and explains how to text START to the number to restore every source.
+  START, UNSTOP and START with a Start token lift each earlier opt-out independently, including the
+  Channel stop. A resume in the app lifts only the Channel stop (ADR 0077).
 - **On SMS and web push the first action is the Channel stop**, since every opt-out from a link there is
   Channel-wide (ADR 0077, ADR 0179). On WhatsApp it is the message's source, as on Telegram.
 - **SMS, WhatsApp and web push send no fresh link.** On a paid Channel, a message that anyone holding a link

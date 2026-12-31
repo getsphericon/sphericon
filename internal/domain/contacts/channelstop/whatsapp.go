@@ -5,8 +5,6 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/samber/lo"
-
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
@@ -18,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/kernel/phone"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
 
 // stopWhatsApp records the Channel-wide opt-out of an observed WhatsApp stop: a STOP, the opt-out
@@ -61,8 +60,8 @@ func (m *Module) resumeWhatsApp(ctx context.Context, s *ent.Scoped, resume *send
 	if err != nil {
 		return fmt.Errorf("find the number's contact: %w", err)
 	}
-	return m.bus.PublishIn(ctx, s, &contactevents.WhatsAppResubscribed{
-		WorkspaceID: s.WorkspaceID(), ContactID: c.ID, Email: lo.FromPtr(c.Email).String(), Phone: number,
+	return m.unsubs.PublishWhatsAppReturn(ctx, s, c, unsubscribes.WhatsAppReturn{
+		Number: number, Source: sendingsource.Everything(),
 		Via: events.UnsubscribedByButton, ObservedAt: at, DedupID: resume.DedupID,
 	})
 }

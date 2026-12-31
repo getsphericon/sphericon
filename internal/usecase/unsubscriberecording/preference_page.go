@@ -196,6 +196,9 @@ func (u *PreferencePage) ReadPreferences(ctx context.Context, s *ent.Scoped, lin
 		}
 		if choice.Source == sendingsource.Everything() && choice.State == OptedOut {
 			page.ChannelStop = channelStop(target.Channel)
+			if target.Channel == channels.WhatsApp {
+				page.Grant = GrantUnavailable
+			}
 		}
 	}
 	if description.FreshLink != nil {

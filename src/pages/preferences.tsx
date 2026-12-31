@@ -10,7 +10,6 @@ import { QueryBoundary } from '../components/QueryBoundary.tsx'
 import type {
   SendingSource,
   SitePreferenceChannel,
-  SitePreferenceChannelStop,
   SitePreferencePage,
   SitePreferenceSource,
   SitePreferenceTopic,
@@ -83,6 +82,7 @@ type MarketingNoun = 'mail' | 'messages'
 const channelDisplay: Record<
   SitePreferenceChannel,
   {
+    startRestoresSources?: boolean
     phoneSuffix: boolean
     channelWideStop: boolean
     transactional: boolean
@@ -98,6 +98,7 @@ const channelDisplay: Record<
     marketing: 'messages',
   },
   whatsapp: {
+    startRestoresSources: true,
     phoneSuffix: true,
     channelWideStop: false,
     transactional: false,
@@ -165,7 +166,7 @@ function Preferences({ token }: { token: string }) {
           {first ? <SourceChoice {...choiceProps} prominent choice={first} /> : null}
           {firstNested ? <SourceChoice {...choiceProps} prominent choice={firstNested} /> : null}
           {firstTopic ? <TopicChoice {...choiceProps} prominent topic={firstTopic} /> : null}
-          <ChannelStop stop={page.channelStop} />
+          <ChannelStop page={page} />
           <WideningReason reason={page.wideningReason} />
           {first?.source.kind === 'everything' ? <Divider /> : null}
           {beforeTopics.map((choice) => (
@@ -206,8 +207,16 @@ function WideningReason({ reason }: { reason: string | undefined }) {
   return null
 }
 
-function ChannelStop({ stop }: { stop: SitePreferenceChannelStop | undefined }) {
+function ChannelStop({ page }: { page: SitePreferencePage }) {
   const { t } = useTranslation()
+  if (
+    page.channel &&
+    channelDisplay[page.channel].startRestoresSources &&
+    page.widening === 'unavailable'
+  ) {
+    return <Text>{t(($) => $.preferences.whatsappStart)}</Text>
+  }
+  const stop = page.channelStop
   if (stop === undefined) {
     return null
   }

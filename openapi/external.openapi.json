@@ -85642,7 +85642,7 @@
           "identity": "linked",
           "erasure": "delete",
           "anonymousProperties": [],
-          "filterKeys": ["source", "via"],
+          "filterKeys": ["source", "via", "topicId", "automationId"],
           "channelUses": [
             {
               "channel": "whatsapp",
@@ -85663,8 +85663,41 @@
       },
       "WhatsappResubscribedWebhookData": {
         "type": "object",
-        "required": ["contactId", "email", "phone", "via", "observedAt"],
+        "required": [
+          "source",
+          "automationId",
+          "topicId",
+          "contactId",
+          "email",
+          "phone",
+          "via",
+          "observedAt"
+        ],
         "properties": {
+          "source": {
+            "$ref": "#/components/schemas/SendingSourceKind",
+            "description": "The Sending source the person returned to"
+          },
+          "automationId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "topicId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "contactId": {
             "$ref": "#/components/schemas/EntityId"
           },
@@ -85759,8 +85792,16 @@
         "type": "object",
         "required": ["source", "via"],
         "properties": {
+          "automationId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "topicId": {
+            "type": "integer",
+            "format": "int64"
+          },
           "source": {
-            "type": "string"
+            "$ref": "#/components/schemas/SendingSourceKind"
           },
           "via": {
             "type": "string"

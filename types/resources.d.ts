@@ -3831,7 +3831,8 @@ export default interface Resources {
       "testAction": "Test unsubscribe",
       "testDone": "Nothing was changed.",
       "testLink": "This is a test link.",
-      "title": "Message preferences"
+      "title": "Message preferences",
+      "whatsappStart": "Text START to the number to receive messages again from every WhatsApp source you left."
     },
     "profile": {
       "changeEmailButton": "Send confirmation link",

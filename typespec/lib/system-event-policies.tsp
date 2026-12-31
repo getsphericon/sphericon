@@ -613,7 +613,7 @@ const whatsappResubscribedPolicy = #{
   identity: "linked",
   erasure: "delete",
   anonymousProperties: #[],
-  filterKeys: #["source", "via"],
+  filterKeys: #["source", "via", "topicId", "automationId"],
   channelUses: #[
     #{ channel: "whatsapp", uses: #{ ...ruleUses, result: false } }
   ],

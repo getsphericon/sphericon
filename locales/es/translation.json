@@ -4018,7 +4018,8 @@
     "testAction": "Probar la baja",
     "testDone": "No se ha cambiado nada.",
     "testLink": "Este es un enlace de prueba.",
-    "title": "Preferencias de mensajes"
+    "title": "Preferencias de mensajes",
+    "whatsappStart": "Envía START al número para volver a recibir mensajes de todas las fuentes de WhatsApp que dejaste."
   },
   "preferenceTracking": {
     "allowed": "Este remitente puede saber si abres un mensaje o haces clic en un enlace.",

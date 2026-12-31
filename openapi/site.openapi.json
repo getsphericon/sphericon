@@ -77055,7 +77055,7 @@
           "identity": "linked",
           "erasure": "delete",
           "anonymousProperties": [],
-          "filterKeys": ["source", "via"],
+          "filterKeys": ["source", "via", "topicId", "automationId"],
           "channelUses": [
             {
               "channel": "whatsapp",
@@ -77078,8 +77078,16 @@
         "type": "object",
         "required": ["source", "via"],
         "properties": {
+          "automationId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "topicId": {
+            "type": "integer",
+            "format": "int64"
+          },
           "source": {
-            "type": "string"
+            "$ref": "#/components/schemas/SendingSourceKind"
           },
           "via": {
             "type": "string"

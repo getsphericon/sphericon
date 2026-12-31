@@ -743,6 +743,8 @@ model WhatsappOptOutEventProperties {
 }
 
 model WhatsappReturnEventProperties {
+  automationId: int64;
+  topicId: int64;
   source: string;
   via: string;
 }
