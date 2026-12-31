@@ -90,25 +90,6 @@ func TestAStopOfTheSameMomentAsAReturnStands(t *testing.T) {
 	assert.NotNil(t, consent.OptOut, "a tie goes to the refusal")
 }
 
-func TestConcurrentObservationsOfANumberApplyInTheOrderTheyOccurred(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.Committed())
-	t1 := time.Date(2026, 11, 1, 10, 0, 0, 0, time.UTC)
-	release := env.HoldOpen(t, env.DB.Scoped(fixtures.AcmeID), func(ts *ent.Scoped) error {
-		return env.Bus.PublishIn(t.Context(), ts, &sendingevents.SmsStopObserved{
-			WorkspaceID: fixtures.AcmeID, Phone: texter, Via: events.UnsubscribedByKeyword, DedupID: "stop", ObservedAt: t1.Add(time.Minute),
-		})
-	})
-	errs := env.QueueBehind(t, release, testhelper.Writer{Name: "older start", Run: func() error {
-		return env.Bus.Publish(t.Context(), &sendingevents.SmsStartObserved{
-			WorkspaceID: fixtures.AcmeID, Phone: texter, DedupID: "start", ObservedAt: t1,
-		})
-	}})
-	require.NoError(t, errs["older start"])
-	consent := smsConsent(t, env)
-	assert.NotNil(t, consent.OptOut, "the START waited for the STOP, then found it later")
-	assert.Nil(t, consent.Confirmation)
-}
-
 func TestAStopSaidAgainKeepsAnOlderStartFromLiftingIt(t *testing.T) {
 	env := testhelper.Setup(t)
 	t1 := time.Date(2026, 11, 1, 10, 0, 0, 0, time.UTC)

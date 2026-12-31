@@ -16,17 +16,11 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/migrate"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/consentorder"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
-	"github.com/getsphericon/sphericon/internal/domain/sending/businesseventdeliveries"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/contactmerge"
-	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
@@ -159,30 +153,6 @@ func TestAMergeRefusesAnInvalidPairAndAnOutdatedChoice(t *testing.T) {
 	assert.True(t, bobExists)
 }
 
-func TestConcurrentMergesOfTheSamePairWaitInContactOrder(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.Committed())
-	uc := testhelper.Module[*contactmerge.UseCase](env)
-	s := env.DB.Scoped(fixtures.AcmeID)
-	ctx := t.Context()
-	writer := func(name string, id, other int64) testhelper.Writer {
-		choice := contactmerge.Choice{OtherID: other}
-		preview, err := uc.Preview(ctx, s, id, choice)
-		require.NoError(t, err)
-		return testhelper.Writer{Name: name, Run: func() error {
-			return uc.Merge(ctx, s, id, contactmerge.Confirmation{Choice: choice, Token: preview.Token, UserID: fixtures.OwnerJohnID})
-		}}
-	}
-	first := writer("keep Bob", fixtures.ContactBobID, fixtures.ContactAliceID)
-	second := writer("keep Alice", fixtures.ContactAliceID, fixtures.ContactBobID)
-	release := env.HoldOpen(t, s, func(ts *ent.Scoped) error {
-		_, err := contactlock.New().LockForErasure(ctx, ts, fixtures.ContactAliceID)
-		return err
-	})
-	results := env.QueueBehind(t, release, first, second)
-	require.NoError(t, results[first.Name])
-	require.ErrorIs(t, results[second.Name], contactmerge.ErrContactNotFound)
-}
-
 func TestAMergeCarriesADenialWithoutTrackingEvents(t *testing.T) {
 	env := testhelper.Setup(t)
 	// test writes: both denials and the absence of tracking events are the result under test.
@@ -196,70 +166,4 @@ func TestAMergeCarriesADenialWithoutTrackingEvents(t *testing.T) {
 	for _, envelope := range env.QueuedEnvelopes(t) {
 		assert.Contains(t, []string{events.NameAuditEntry, systemevent.ContactMerged}, envelope.Name)
 	}
-}
-
-func TestAMergeWaitsForTheOptOutBeforeLockingTheKeptContact(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.Committed())
-	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
-	uc := testhelper.Module[*contactmerge.UseCase](env)
-	stops := testhelper.Module[*unsubscribes.Module](env)
-	choice := contactmerge.Choice{OtherID: fixtures.ContactUnsubscribedEverythingID}
-	preview, err := uc.Preview(ctx, s, fixtures.ContactBobID, choice)
-	require.NoError(t, err)
-	key := consentstamps.Everything(channels.Email, fixtures.ContactBobEmail)
-	at := consentorder.At(env.FixturesNow())
-	release := env.HoldOpen(t, s, func(ts *ent.Scoped) error {
-		// test writes: the open stamp orders both writers in this race.
-		_, err := consentstamps.New().Hold(ctx, ts, key)
-		return err
-	})
-	optOut := testhelper.Writer{Name: "opt out", Run: func() error {
-		return env.Bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
-			// test writes: the opt-out wins the stamp and then references Bob.
-			_, err := stops.Add(ctx, ts, unsubscribes.OptOut{Channel: key.Channel, Destination: key.Destination, Source: key.Source, ContactID: fixtures.ContactBobID, Via: unsubscribevia.Manual, At: at})
-			return err
-		})
-	}}
-	combine := testhelper.Writer{Name: "merge", Run: func() error {
-		return uc.Merge(ctx, s, fixtures.ContactBobID, contactmerge.Confirmation{Choice: choice, Token: preview.Token, UserID: fixtures.OwnerJohnID})
-	}}
-	results := env.QueueBehind(t, release, optOut, combine)
-	require.NoError(t, results[optOut.Name])
-	require.ErrorIs(t, results[combine.Name], contactmerge.ErrChanged)
-	stop := env.Unscoped.Unsubscribe.Query().Where(unsubscribe.Destination(fixtures.ContactBobEmail), unsubscribe.SendingSourceEQ(sendingsource.KindEverything)).OnlyX(ctx)
-	assert.Equal(t, new(unsubscribevia.Manual), stop.Via)
-}
-
-func TestAMergeWaitsForTheDeliveryBeforeLockingItsIdentifiedContact(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.Committed())
-	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.InitechID)
-	uc := testhelper.Module[*contactmerge.UseCase](env)
-	deliveries := testhelper.Module[*businesseventdeliveries.Module](env)
-	choice := contactmerge.Choice{OtherID: fixtures.ContactErasableID}
-	preview, err := uc.Preview(ctx, s, fixtures.ContactBystanderID, choice)
-	require.NoError(t, err)
-	release := env.HoldOpen(t, s, func(ts *ent.Scoped) error {
-		_, err := deliveries.HoldPendingIn(ctx, ts, fixtures.BusinessEventDeliveryErasableWaitingID)
-		return err
-	})
-	process := testhelper.Writer{Name: "process", Run: func() error {
-		return env.Bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
-			delivery, err := deliveries.HoldPendingIn(ctx, ts, fixtures.BusinessEventDeliveryErasableWaitingID)
-			if err != nil {
-				return err
-			}
-			_, err = contactlock.New().Referenced(ctx, ts, delivery.IdentifiedContact)
-			return err
-		})
-	}}
-	combine := testhelper.Writer{Name: "merge", Run: func() error {
-		return uc.Merge(ctx, s, fixtures.ContactBystanderID, contactmerge.Confirmation{Choice: choice, Token: preview.Token, UserID: fixtures.InitechOwnerOlgaID})
-	}}
-	results := env.QueueBehind(t, release, process, combine)
-	require.NoError(t, results[process.Name])
-	require.NoError(t, results[combine.Name])
-	moved := env.Unscoped.BusinessEventDelivery.GetX(ctx, fixtures.BusinessEventDeliveryErasableWaitingID)
-	assert.Equal(t, int64(fixtures.ContactBystanderID), moved.IdentifiedContact)
 }

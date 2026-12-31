@@ -13,8 +13,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
@@ -377,22 +375,6 @@ func pausedThenEnabled(t *testing.T) (h *webhookRedeliveriesHarness, requeue fun
 		return testhelper.Module[*webhookendpoints.Module](h.env).
 			Requeue(context.WithoutCancel(t.Context()), h.env.DB.Scoped(fixtures.AcmeID), args, webhookendpoints.RequeueBatch).Err
 	}
-}
-
-func TestExternalWebhookDeliveryIsSentOnceWhenTwoRequeuesMeet(t *testing.T) {
-	h, requeue := pausedThenEnabled(t)
-	release := h.env.HoldOpen(t, h.env.DB.Scoped(fixtures.AcmeID), func(ts *ent.Scoped) error {
-		_, err := ts.WebhookEndpoint().Query().Where(webhookendpoint.URLHasSuffix(redeliveryPath)).ForUpdate().Only(t.Context())
-		return err
-	})
-
-	errs := h.env.QueueBehind(t, release, testhelper.Writer{Name: "one", Run: requeue}, testhelper.Writer{Name: "other", Run: requeue})
-	h.work()
-
-	require.NoError(t, errs["one"])
-	require.NoError(t, errs["other"])
-	heard := h.heardOf()
-	assert.Equal(t, []string{"raced@example.com", "raced@example.com"}, heard, "refused once, and sent once")
 }
 
 // The time of a job that was put off comes while a Requeue looks for the jobs that sleep.

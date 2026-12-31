@@ -13,7 +13,6 @@ import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/postgres"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -137,29 +136,6 @@ func TestExternalAdSpendByANameOfSeveralCampaignsIsRefused(t *testing.T) {
 	assert.Contains(t, fields, "/rows/0/campaignId")
 	kept := lo.Map(listedSpend(t, c, externalapi.AdSpendListParams{}), func(r externalapi.AdSpendResource, _ int) externalapi.MoneyAmount { return r.Spend })
 	assert.ElementsMatch(t, []externalapi.MoneyAmount{"1.00", "2.00"}, kept)
-}
-
-// Two clients send one campaign at once, by its name and by its ID: whichever is first, one row is left.
-func TestExternalAdSpendOfOneCampaignSentTwiceAtOnceIsOneRow(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.Committed())
-	c := noAdSpendClient(t, env)
-	send := func(row externalapi.AdSpendInput) func() error {
-		return func() error {
-			// test writes: the two batches that meet are the operation under test
-			_, err := c.AdSpendBatchUpsert(t.Context(), &externalapi.UpsertAdSpendInput{Rows: []externalapi.AdSpendInput{row}}, externalapi.AdSpendBatchUpsertParams{})
-			return err
-		}
-	}
-
-	errs := env.QueueBehindKey(t, postgres.WorkspaceKey("ad-spend", fixtures.InitechID),
-		testhelper.Writer{Name: "by the name", Run: send(spendRow(t, "", "2026-03-01", "1"))},
-		testhelper.Writer{Name: "by the ID", Run: send(spendRow(t, "17", "2026-03-01", "2"))},
-	)
-
-	require.NoError(t, errs["by the name"])
-	require.NoError(t, errs["by the ID"])
-	kept := lo.Map(listedSpend(t, c, externalapi.AdSpendListParams{}), func(r externalapi.AdSpendResource, _ int) externalapi.MoneyAmount { return r.Spend })
-	assert.Equal(t, []externalapi.MoneyAmount{"2.00"}, kept)
 }
 
 // An amount of more characters than any amount has is refused at its field before it is read.

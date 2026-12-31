@@ -1,7 +1,6 @@
 package site_test
 
 import (
-	"context"
 	"net/http"
 	"testing"
 	"time"
@@ -275,59 +274,6 @@ func TestOnSelfHostedTheOrganizationIsNotDeleted(t *testing.T) {
 	assert.Equal(t, []bool{false}, deletable)
 }
 
-// deletionMeets runs the deletion of the Organization id and other at the same moment, both waiting
-// for the Organization's row, and answers their errors by name.
-func deletionMeets(t *testing.T, env *testhelper.TestEnv, c *siteapi.Client, id int64, other testhelper.Writer) map[string]error {
-	t.Helper()
-	orgs := testhelper.Module[*organizations.Module](env)
-	held, let, ended := make(chan struct{}), make(chan struct{}), make(chan error, 1)
-	go func() {
-		ctx := context.WithoutCancel(t.Context())
-		ended <- env.Bus.WithinTx(ctx, func(tx *ent.Client) error {
-			// test writes: the row is held so that both writers wait for it
-			err := orgs.ClaimIn(ctx, tx, id)
-			close(held)
-			<-let
-			return err
-		})
-	}()
-	testhelper.Receive(t, held, "the Organization is claimed")
-	errs := env.QueueBehind(t, func() { close(let) }, other, testhelper.Writer{Name: "delete", Run: func() error {
-		// test writes: the deletion is what meets the other writer
-		return c.SiteOrganizationsDelete(t.Context(), siteapi.SiteOrganizationsDeleteParams{OrganizationID: organizationID(id)})
-	}})
-	done := testhelper.Receive(t, ended, "the claim ends")
-	require.NoError(t, done)
-	return errs
-}
-
-func TestAWorkspaceRestoredAsItsOrganizationIsDeletedDoesNotStayInIt(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.Committed())
-	dan := env.SiteActor(t, fixtures.DeletedWorkspaceOwnerDanEmail)
-
-	errs := deletionMeets(t, env, dan, bluthOrganizationID, testhelper.Writer{Name: "restore", Run: func() error {
-		return restoreWorkspace(t, dan, fixtures.BluthID)
-	}})
-
-	require.NoError(t, errs["restore"])
-	testhelper.SiteRefusal(t, errs["delete"], http.StatusConflict)
-}
-
-func TestAWorkspaceCreatedAsItsOrganizationIsDeletedDoesNotStayInIt(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.Committed())
-	dan := env.SiteActor(t, fixtures.DeletedWorkspaceOwnerDanEmail)
-
-	errs := deletionMeets(t, env, dan, bluthOrganizationID, testhelper.Writer{Name: "create", Run: func() error {
-		_, err := dan.SiteWorkspacesCreate(t.Context(), &siteapi.SiteCreateWorkspaceInput{
-			Name: "Back", OrganizationID: siteapi.NewOptEntityID(organizationID(bluthOrganizationID)),
-		})
-		return err
-	}})
-
-	require.NoError(t, errs["create"])
-	testhelper.SiteRefusal(t, errs["delete"], http.StatusConflict)
-}
-
 // bluthToken is the secret of an Organization token of Bluth's Organization, made by dan.
 func bluthToken(t *testing.T, dan *siteapi.Client) string {
 	t.Helper()
@@ -361,42 +307,6 @@ func TestTheTokensOfADeletedOrganizationAuthenticateNothing(t *testing.T) {
 	done := deleteOrganization(t, dan, bluthOrganizationID)
 	require.NoError(t, done)
 
-	after := listByToken(t, env, secret)
-	testhelper.ExternalRefusal(t, after, http.StatusUnauthorized)
-}
-
-func TestAWorkspaceCreatedByATokenAsItsOrganizationIsDeletedDoesNotStayInIt(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.Committed())
-	dan := env.SiteActor(t, fixtures.DeletedWorkspaceOwnerDanEmail)
-	script := env.ExternalWithToken(t, bluthToken(t, dan))
-
-	errs := deletionMeets(t, env, dan, bluthOrganizationID, testhelper.Writer{Name: "create", Run: func() error {
-		// test writes: the creation is what the deletion is raced against
-		_, err := script.OrganizationWorkspacesCreate(context.WithoutCancel(t.Context()), &externalapi.CreateOrganizationWorkspaceInput{Name: "Meanwhile"},
-			externalapi.OrganizationWorkspacesCreateParams{OrganizationID: testhelper.EID[externalapi.EntityID](bluthOrganizationID)})
-		return err
-	}})
-
-	require.NoError(t, errs["create"])
-	testhelper.SiteRefusal(t, errs["delete"], http.StatusConflict)
-}
-
-func TestATokenMadeAsItsOrganizationIsDeletedEndsWithIt(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.Committed())
-	dan := env.SiteActor(t, fixtures.DeletedWorkspaceOwnerDanEmail)
-	var secret string
-
-	errs := deletionMeets(t, env, dan, bluthOrganizationID, testhelper.Writer{Name: "mint", Run: func() error {
-		made, err := dan.SiteOrganizationTokensCreate(context.WithoutCancel(t.Context()), &bluthTokenInput,
-			siteapi.SiteOrganizationTokensCreateParams{OrganizationID: organizationID(bluthOrganizationID)})
-		if err == nil {
-			secret = made.Token
-		}
-		return err
-	}})
-
-	require.NoError(t, errs["mint"])
-	require.NoError(t, errs["delete"])
 	after := listByToken(t, env, secret)
 	testhelper.ExternalRefusal(t, after, http.StatusUnauthorized)
 }

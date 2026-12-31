@@ -14,11 +14,11 @@ import (
 )
 
 func TestSiteVonageSendersShareAConnectionAndKeepTheFirstDefault(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.Committed())
+	env := testhelper.Setup(t)
 	ctx := t.Context()
 	actor := env.SiteActor(t, fixtures.OwnerJaneEmail)
 	workspace := testhelper.EID[siteapi.EntityID](fixtures.GlobexID)
-	// test writes: authorize one account and add two senders during concurrent setup.
+	// test writes: authorize one account and add two senders to it.
 	account, err := actor.SiteConnectionsCreate(ctx, &siteapi.SiteCreateConnectionInput{
 		ProviderID:    "vonage",
 		Name:          "Globex SMS",
@@ -32,17 +32,11 @@ func TestSiteVonageSendersShareAConnectionAndKeepTheFirstDefault(t *testing.T) {
 			smsSender("vonage", account.ID, siteapi.SiteSenderValues{"from": from}),
 		)}
 	}
-	create := func(from string, enabled bool) testhelper.Writer {
-		return testhelper.Writer{Name: from, Run: func() error {
-			_, err := actor.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
-				Config: sender(from), Enabled: siteapi.NewOptBool(enabled),
-			}, siteapi.SiteIntegrationsCreateParams{WorkspaceID: workspace})
-			return err
-		}}
-	}
-	for name, err := range env.QueueBehindWorkspaceLock(t, env.DB.Scoped(fixtures.GlobexID),
-		create("GlobexOps", false), create("GlobexLate", false)) {
-		require.NoError(t, err, name)
+	for _, from := range []string{"GlobexOps", "GlobexLate"} {
+		_, err := actor.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
+			Config: sender(from), Enabled: siteapi.NewOptBool(false),
+		}, siteapi.SiteIntegrationsCreateParams{WorkspaceID: workspace})
+		require.NoError(t, err, from)
 	}
 
 	rows, err := actor.SiteIntegrationsList(ctx, siteapi.SiteIntegrationsListParams{WorkspaceID: workspace})

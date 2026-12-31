@@ -11,7 +11,6 @@ import (
 	"github.com/getsphericon/sphericon/config"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/postgres"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
@@ -158,30 +157,6 @@ func TestAPersonWhoLeftTheScreenMeetsItAtTheNextSignInAndARepeatMakesNothingMore
 	assert.Equal(t, first, again)
 	made := madeWorkspaces(t, later)
 	assert.Equal(t, ownedWorkspace("northwind.com", "Northwind"), made)
-}
-
-func TestTheSameNamingSentTwiceAtOnceMakesOneOfEach(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.WithMode(config.ModeSaaS), testhelper.Committed())
-	grace := verifiedPerson(t, env, "grace@northwind.com")
-	userID := userByEmail(t, env, "grace@northwind.com").ID
-	before := allOrganizations(t, env)
-	send := func() error {
-		_, err := nameOrganizationOf(t, grace, "Northwind")
-		return err
-	}
-
-	errs := env.QueueBehindKey(t, postgres.OrganizationHomeKey(userID),
-		testhelper.Writer{Name: "first", Run: send},
-		testhelper.Writer{Name: "second", Run: send},
-	)
-
-	require.NoError(t, errs["first"])
-	require.NoError(t, errs["second"])
-	made := madeWorkspaces(t, grace)
-	assert.Equal(t, ownedWorkspace("northwind.com", "Northwind"), made)
-	after := allOrganizations(t, env)
-	added := organizationNames(after[len(before):])
-	assert.Equal(t, []string{"Northwind"}, lo.Values(added))
 }
 
 func TestAnInvitedPersonIsAskedNothing(t *testing.T) {

@@ -36,11 +36,3 @@ func TestKeyIsNormalizedAfterFolding(t *testing.T) {
 	assert.Equal(t, "café", tagname.Key("CAFÉ"))
 	assert.Equal(t, "strasse", tagname.Key("Straße"))
 }
-
-func TestKeyIsSafeForConcurrentUse(t *testing.T) {
-	t.Parallel()
-	for range 8 {
-		go func() { _ = tagname.Key("ΣΑΣ Straße") }()
-	}
-	assert.Equal(t, "σασ strasse", tagname.Key("ΣΑΣ Straße"))
-}

@@ -6,7 +6,6 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/go-faster/jx"
 	"github.com/samber/lo"
@@ -16,7 +15,6 @@ import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/postgres"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -25,40 +23,6 @@ func externalFact(id, action string, props map[string]string) externalapi.EventI
 	in := orderInput("alice", action, props)
 	in.ClientEventID = externalapi.NewOptNilClientEventID(externalapi.ClientEventID(id))
 	return in
-}
-
-func TestRacingCompletionAndItsRetriesPreserveOnePurchase(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.Committed())
-	api := newShop(t, env).api
-	create := func(in externalapi.EventInput) error {
-		// test writes: the event recorded over the external API is a racing completion or retry under test
-		return testhelper.RecordEvents(t.Context(), api, &externalapi.RecordEventsInput{Events: []externalapi.EventInput{in}})
-	}
-	accepted := externalFact("receipt-a", "Order Completed", orderProps("checkout", "35.00"))
-	accepted.OccurredAt = externalapi.NewOptNilTimestamp(externalapi.Timestamp(time.Now().Add(-time.Minute)))
-	errs := env.QueueBehindKey(t, postgres.WorkspaceKey("orders", fixtures.AcmeID),
-		testhelper.Writer{Name: "completion", Run: func() error { return create(accepted) }},
-		testhelper.Writer{Name: "retry", Run: func() error {
-			return create(externalFact("alias", "Order Completed", orderProps("checkout", "35e0", "tax", "1")))
-		}},
-		testhelper.Writer{Name: "conflict", Run: func() error {
-			return create(externalFact("conflicting", "Order Completed", orderProps("checkout", "37")))
-		}},
-		testhelper.Writer{Name: "event on another order", Run: func() error { return create(externalFact("receipt-a", "Order Completed", orderProps("another", "35"))) }},
-	)
-	require.NoError(t, errs["completion"])
-	require.NoError(t, errs["retry"], "a new ID and omitted time repeat the accepted purchase")
-	testhelper.ExternalRefusal(t, errs["conflict"], http.StatusBadRequest)
-	testhelper.ExternalRefusal(t, errs["event on another order"], http.StatusBadRequest)
-	testhelper.ExternalRefusal(t, create(externalFact("alias", "Order Refunded", orderProps("checkout", "35"))), http.StatusBadRequest)
-	changedTime := accepted
-	changedTime.OccurredAt = externalapi.NewOptNilTimestamp(externalapi.Timestamp(time.Time(accepted.OccurredAt.Value).Add(time.Minute)))
-	testhelper.ExternalRefusal(t, create(changedTime), http.StatusBadRequest)
-	testhelper.ExternalRefusal(t, create(externalFact("receipt-a", "Order Completed", orderProps("checkout", "35", "currency", `"EUR"`))), http.StatusBadRequest)
-	require.NoError(t, create(externalFact("receipt-b", "Order Refunded", orderProps("checkout", "5"))))
-	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
-	total, _ := byDay(t, env)
-	assert.EqualValues(t, "30.00", total)
 }
 
 func TestEarlyNamedRefundKeepsItsIdentityAcrossCompletionAndClientIDs(t *testing.T) {

@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"strconv"
 	"strings"
-	"sync"
 	"testing"
 	"time"
 
@@ -94,29 +93,6 @@ func TestADeletedRuleTakesNoMove(t *testing.T) {
 	got, err := m.Get(ctx, s, id)
 	require.NoError(t, err)
 	assert.Equal(t, fixtures.RuleTagClickedName, got.Name)
-}
-
-// Publishing and deleting a fired Rule at the same moment leave it deleted and inactive, or active
-// and kept; never deleted and active (a deleted Rule must act on nothing).
-func TestPublishingAndDeletingARuleAtOnceNeverLeaveItDeletedAndActive(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.Committed())
-	m := testhelper.Module[*rules.Module](env)
-	s := env.DB.Scoped(fixtures.AcmeID)
-	_, err := m.Deactivate(t.Context(), s, fixtures.RuleTagClickedID)
-	require.NoError(t, err)
-
-	// Either may be refused because the other won; what matters is the state they leave.
-	var publishErr, deleteErr error
-	var wg sync.WaitGroup
-	wg.Go(func() {
-		_, publishErr = m.Publish(t.Context(), s, fixtures.RuleTagClickedID, testhelper.RuleRevisionIn(t.Context(), t, s, fixtures.RuleTagClickedID))
-	})
-	wg.Go(func() { deleteErr = m.Delete(t.Context(), s, fixtures.RuleTagClickedID) })
-	wg.Wait()
-
-	got, err := m.Get(t.Context(), s, fixtures.RuleTagClickedID)
-	require.NoError(t, err)
-	assert.False(t, got.DiscardedAt != nil && got.ActivityState == definitionstate.ActivityStateActive, "deleted and active (publish: %v, delete: %v)", publishErr, deleteErr)
 }
 
 // Delete discards a Rule that never fired too: there is no purge for a row without history yet

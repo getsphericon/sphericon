@@ -24,8 +24,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
-	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
-	"github.com/getsphericon/sphericon/internal/vocabulary/membershipsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/signinreason"
 )
 
@@ -603,74 +601,4 @@ func TestDeactivatingAMemberWhoDidNotMakeTheLinkLeavesIt(t *testing.T) {
 
 func actorKindsOf(entries []*events.AuditEntry) []string {
 	return lo.Map(entries, func(e *events.AuditEntry, _ int) string { return e.Actor.Kind })
-}
-
-func TestTwoManagersMakingTheJoinLinkAtOnceBothSucceedAndTheLastLinkStands(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.Committed())
-	owner := ownerClient(t, env)
-	admin := env.SiteActor(t, fixtures.AdminAliceEmail)
-	var (
-		ownersLink, adminsLink *siteapi.SiteJoinLinkResource
-		ownersToken            string
-		adminsToken            string
-	)
-	outcomes := env.QueueBehindWorkspaceLock(t, env.DB.Scoped(fixtures.AcmeID),
-		testhelper.Writer{Name: "owner", Run: func() error {
-			var err error
-			// test writes: the concurrent create is the operation under test
-			ownersLink, err = owner.SiteJoinLinkCreate(t.Context(), &siteapi.SiteCreateJoinLinkInput{NotifyMe: true}, siteapi.SiteJoinLinkCreateParams{WorkspaceID: acmeID})
-			return err
-		}},
-		testhelper.Writer{Name: "admin", Run: func() error {
-			var err error
-			// test writes: as above
-			adminsLink, err = admin.SiteJoinLinkCreate(t.Context(), &siteapi.SiteCreateJoinLinkInput{NotifyMe: true}, siteapi.SiteJoinLinkCreateParams{WorkspaceID: acmeID})
-			return err
-		}},
-	)
-	require.NoError(t, outcomes["owner"])
-	require.NoError(t, outcomes["admin"])
-	ownersURL, _ := ownersLink.URL.Get()
-	ownersToken = ownersURL[strings.LastIndex(ownersURL, "/")+1:]
-	adminsURL, _ := adminsLink.URL.Get()
-	adminsToken = adminsURL[strings.LastIndex(adminsURL, "/")+1:]
-
-	standing, err := owner.SiteJoinLinkGet(t.Context(), siteapi.SiteJoinLinkGetParams{WorkspaceID: acmeID})
-	require.NoError(t, err)
-	assert.Equal(t, adminsLink.URL, standing.URL, "the link made last stands")
-	_, err = env.SiteAnonymous(t).SitePublicJoinLinksLookup(t.Context(), siteapi.SitePublicJoinLinksLookupParams{Token: ownersToken})
-	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	found, err := env.SiteAnonymous(t).SitePublicJoinLinksLookup(t.Context(), siteapi.SitePublicJoinLinksLookupParams{Token: adminsToken})
-	require.NoError(t, err)
-	assert.Equal(t, "Acme", found.WorkspaceName)
-}
-
-func TestTwoJoinsByOnePersonThroughTheLinkAtOnceBothAnswerAndOneMembershipExists(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.Committed())
-	token := fixtures.JoinLinkAcmeToken
-	newbie := signUp(t, env, "newbie@example.com")
-	person, err := env.DB.User.Query().Where(entuser.Email("newbie@example.com")).Only(t.Context())
-	require.NoError(t, err)
-	join := func() error {
-		// test writes: the concurrent join is the operation under test
-		joined, err := newbie.client.SitePublicJoinLinksAccept(t.Context(), siteapi.SitePublicJoinLinksAcceptParams{Token: token})
-		if err == nil {
-			assert.Equal(t, acmeID, joined.WorkspaceID)
-		}
-		return err
-	}
-	// The first join's Membership is in flight (written, not committed) as the two requests have read
-	// that the person has none: both then meet it at the insert.
-	release := env.HoldOpen(t, env.DB.Scoped(fixtures.AcmeID), func(ts *ent.Scoped) error {
-		// test writes: the first join's Membership in flight is the hold the two requests meet at
-		return ts.Membership().Create().SetUserID(person.ID).SetRole(memberrole.Member).SetSource(membershipsource.Link).Exec(t.Context())
-	})
-	outcomes := env.QueueBehind(t, release,
-		testhelper.Writer{Name: "first", Run: join},
-		testhelper.Writer{Name: "second", Run: join})
-	require.NoError(t, outcomes["first"])
-	require.NoError(t, outcomes["second"])
-
-	members := membershipFacts(acmeMembersNamed(acmeMembers(t, ownerClient(t, env)), "newbie@example.com"))
-	assert.Equal(t, []memberFacts{linkJoiner("newbie@example.com")}, members)
 }

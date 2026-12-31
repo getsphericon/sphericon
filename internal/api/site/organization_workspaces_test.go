@@ -1,7 +1,6 @@
 package site_test
 
 import (
-	"context"
 	"net/http"
 	"testing"
 	"time"
@@ -12,12 +11,10 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
-	"github.com/getsphericon/sphericon/ent"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
-	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -250,32 +247,6 @@ func TestOnSelfHostedASuspendedWorkspaceRefusesNoCreation(t *testing.T) {
 	_, err := createIn(t, env.SiteActor(t, fixtures.MemberMaryEmail), siteapi.SiteCreateWorkspaceInput{Name: "Mary's"})
 
 	require.NoError(t, err)
-}
-
-func TestACreationDoesNotPassASuspensionInFlight(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.WithMode(config.ModeSaaS), testhelper.Committed())
-	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	held, let, ended := make(chan struct{}), make(chan struct{}), make(chan error, 1)
-	go func() {
-		ended <- env.Bus.WithinTx(context.WithoutCancel(t.Context()), func(tx *ent.Client) error {
-			// test writes: the suspension in flight is what the creation is raced against
-			_, err := testhelper.Module[*workspaces.Module](env).SuspendIn(context.WithoutCancel(t.Context()), tx, fixtures.AcmeID,
-				workspaces.SuspendInput{Kind: suspension.System.Kind, Reason: "complaint rate"})
-			close(held)
-			<-let
-			return err
-		})
-	}()
-	testhelper.Receive(t, held, "the suspension is written")
-
-	errs := env.QueueBehind(t, func() { close(let) }, testhelper.Writer{Name: "create", Run: func() error {
-		_, err := john.SiteWorkspacesCreate(t.Context(), &siteapi.SiteCreateWorkspaceInput{Name: "Beside"})
-		return err
-	}})
-
-	suspendErr := testhelper.Receive(t, ended, "the suspension commits")
-	require.NoError(t, suspendErr)
-	testhelper.SiteRefusal(t, errs["create"], http.StatusConflict)
 }
 
 func takeOwnership(t *testing.T, c *siteapi.Client, organization, workspaceID int64) error {

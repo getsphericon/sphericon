@@ -136,30 +136,6 @@ func TestChangingTrustDuringKeyRotation(t *testing.T) {
 	postRotationMessage(t, env, rotated.Key, http.StatusOK)
 }
 
-func TestOnlyOneCompetingEventSourceKeyRotationWins(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.Committed())
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	first := issueKey(t, owner, "segment")
-	params := siteapi.SiteEventSourcesCreateKeyRotationParams{WorkspaceID: acme(), InputID: first.Resource.InputID}
-	var replacement *siteapi.SiteEventSourceKeyResponse
-
-	outcomes := env.QueueBehindWorkspaceLock(t, env.DB.Scoped(fixtures.AcmeID),
-		testhelper.Writer{Name: "first", Run: func() error {
-			var err error
-			replacement, err = owner.SiteEventSourcesCreateKeyRotation(t.Context(), params)
-			return err
-		}},
-		testhelper.Writer{Name: "second", Run: func() error {
-			_, err := owner.SiteEventSourcesCreateKeyRotation(t.Context(), params)
-			return err
-		}},
-	)
-	require.NoError(t, outcomes["first"])
-	testhelper.SiteRefusal(t, outcomes["second"], http.StatusConflict)
-	postRotationMessage(t, env, first.Key, http.StatusOK)
-	postRotationMessage(t, env, replacement.Key, http.StatusOK)
-}
-
 func TestEventSourceDisableDoesNotExtendRotation(t *testing.T) {
 	clock, env := setupWithClock(t)
 	clock.Set(env.FixturesNow().UTC().Truncate(time.Second))

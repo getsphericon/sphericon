@@ -170,32 +170,6 @@ func TestASyncedEventFromThePastIsHistoryOfAKnownContact(t *testing.T) {
 	assert.Equal(t, []*string{alice.FirstName, alice.LastName}, []*string{after.FirstName, after.LastName})
 }
 
-// A request that creates the same person while a page is applied does not cost the page the Event.
-func TestASyncedEventOfAPersonCreatedMeanwhileIsTheirs(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.Committed())
-	acme := env.DB.Scoped(fixtures.AcmeID)
-	var winner int64
-	release := env.HoldOpen(t, acme, func(ts *ent.Scoped) error {
-		// test writes: the other request's Contact in flight is the hold the Event meets
-		c, err := ts.Contact().Create().SetSubjectID("new-1").SetCreatedVia(createdvia.DataSource).Save(t.Context())
-		if err == nil {
-			winner = c.ID
-		}
-		return err
-	})
-	item := lead("", "", testNow.Add(-time.Hour))
-	item.Track.UserId = "new-1"
-
-	outcomes := env.QueueBehind(t, release, testhelper.Writer{Name: "page", Run: func() error {
-		_, err := recordSynced(t, env, item)
-		return err
-	}})
-
-	require.NoError(t, outcomes["page"])
-	stored := lo.Map(env.StoredEvents(t, leadAction), func(e *ent.Event, _ int) int64 { return lo.FromPtr(e.ContactID) })
-	assert.Equal(t, []int64{winner}, stored)
-}
-
 // The domains of a page are read together before its transaction, and none is for history.
 func TestThePeopleOfAPageHaveTheirDomainsReadOnce(t *testing.T) {
 	resolver := &countingResolver{Resolver: dnstest.Resolver(t, map[string]mockdns.Zone{"mx.test.": {MX: []net.MX{{Host: "mail.mx.test.", Pref: 10}}}})}

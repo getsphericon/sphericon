@@ -185,11 +185,9 @@ the bus, `trackingattemptsunchecked.Module.EraseSubject`, `suppressionsunchecked
 sequences, with the Contact row last, `contactsunchecked.Module.DeleteIn`; no step touches the job queue, whose work for the Contact is left to its workers, ADR 0021), and a refusal's reach-back (`reachbackunchecked.Module.Withdraw`, with the bus's `eventsunchecked.Module.DeleteEngagementOf` it calls). A new fence for any other caller has the same form: a
 subpackage and one component whose `allow_importers` names who may import it, as the readers of
 the Removal check are (`<module>use`). The tests of the operation live in the use case's own `_test` package
-(`internal/usecase/tagdeletion`, `internal/usecase/customfieldretyping`, `internal/usecase/unsubscriberecording`; a retype's refusal is also tested through the API's Custom field update, an Erasure through the APIs' Contact deletion and Privacy request), through its exports; the domain module keeps the tests of its own
+(`internal/usecase/tagdeletion`, `internal/usecase/unsubscriberecording`; a retype's refusal is tested through the API's Custom field update, an Erasure through the APIs' Contact deletion and Privacy request), through its exports; the domain module keeps the tests of its own
 rows, and an unchecked operation's own tests of its rows are its subpackage's (`suppressionsunchecked`, and the reach-back's batch in `reachbackunchecked`). What the Removal check finds is tested in its own package
-(`internal/domain/orchestration/removalcheck`, with the writes that create a use waiting for the
-Workspace lock), and each removal that runs it races those writes in its use case's own
-`workspace_lock_test.go`. The Secret re-encryption (`sphericon encryption-key reencrypt`) spans
+(`internal/domain/orchestration/removalcheck`). The Secret re-encryption (`sphericon encryption-key reencrypt`) spans
 every Workspace and the Users and Staff members besides, and is no use case (#1361): it holds no
 rule of its own. Each module that owns a table with stored secrets (`integrations`,
 `webhookendpoints`, `sendingdomains`, `secondfactors`, `staffmembers`, `automations`, `rules`, and

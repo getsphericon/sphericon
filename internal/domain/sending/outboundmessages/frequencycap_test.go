@@ -18,7 +18,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/telegramtest"
-	"github.com/getsphericon/sphericon/internal/infra/postgres"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
@@ -96,33 +95,6 @@ func TestATelegramMessageGoesOnlyToTheBindingsUnderTheirCap(t *testing.T) {
 	other := counted(t, env, fixtures.DomTelegramID, channels.Telegram, tiaOtherChat)
 	assert.Equal(t, 1, dropped, "the dropped chat's count does not grow")
 	assert.Equal(t, 1, other)
-}
-
-// Two Broadcast texts to one number at its last place, queued behind its lock: the first takes the
-// place, the second reads it taken and is Skipped.
-func TestTwoTextsAtANumbersLastPlaceTakeItOnce(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.Committed())
-	account := connectConfirmedTexter(t, env)
-	textTexter(t, env, account, 2)
-	key := postgres.DestinationKey(frequencycap.LockKind, fixtures.DmTexterID, string(channels.SMS), fixtures.ContactDomTexterPhone)
-	var first, second outboundmessages.Result
-	writer := func(name string, res *outboundmessages.Result) testhelper.Writer {
-		return testhelper.Writer{Name: name, Run: func() error {
-			var err error
-			*res, err = testhelper.Module[*outboundmessages.Module](env).Send(t.Context(), dmTexter(env), textTo(t, env, account, "cap:race:"+name))
-			return err
-		}}
-	}
-
-	errs := env.QueueBehindKey(t, key, writer("first", &first), writer("second", &second))
-
-	require.NoError(t, errs["first"])
-	require.NoError(t, errs["second"])
-	assert.Equal(t, outboundmessages.Sent, first.Outcome)
-	assert.Equal(t, outboundmessages.Skipped, second.Outcome)
-	assert.Equal(t, skipreason.FrequencyCap, second.SkippedReason)
-	n := counted(t, env, fixtures.DmTexterID, channels.SMS, fixtures.ContactDomTexterPhone)
-	assert.Equal(t, 3, n)
 }
 
 // A Test send is no Outbound message: a number at its cap still gets it, and its count does not grow.

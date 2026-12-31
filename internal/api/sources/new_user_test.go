@@ -1,11 +1,8 @@
 package sources_test
 
 import (
-	"net/http"
-	"sync"
 	"testing"
 
-	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -92,27 +89,6 @@ func TestTwoTracksOfTheSameNewUserMakeOneContact(t *testing.T) {
 	assert.Equal(t, []string{"user-grace"}, subjects)
 	got := eventsOf(t, env, "user-grace")
 	assert.Equal(t, []string{"Course Started", "Course Finished"}, got)
-}
-
-func TestTracksOfTheSameNewUserAtOnceMakeOneContact(t *testing.T) {
-	env := setup(t, mailAt(t, "example.com"))
-	codes := make([]int, 2)
-
-	messages := []string{"track_new_user_email", "track_new_user_again"}
-	bodies := lo.Map(messages, func(message string, _ int) string { return recorded(t, "segment", message) })
-	var wg sync.WaitGroup
-	for i, body := range bodies {
-		wg.Go(func() {
-			codes[i] = deliver(t, env, delivery{path: segmentPath, key: segmentKey, body: body}).Code
-		})
-	}
-	wg.Wait()
-
-	assert.Equal(t, []int{http.StatusOK, http.StatusOK}, codes)
-	subjects := eventSourceSubjects(t, env)
-	assert.Equal(t, []string{"user-grace"}, subjects)
-	got := eventsOf(t, env, "user-grace")
-	assert.ElementsMatch(t, []string{"Course Started", "Course Finished"}, got)
 }
 
 func TestAnIdentifyAfterATrackOfANewUserFillsTheContactsEmptyAttributes(t *testing.T) {

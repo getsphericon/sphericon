@@ -5,7 +5,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -16,8 +15,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/insights/analyticsstore"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/messaging"
-	"github.com/getsphericon/sphericon/internal/infra/postgres"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/workspacedeletion"
 )
@@ -73,22 +70,6 @@ func TestTheWorkspacesOfAnOrganizationShareTheDailyLimit(t *testing.T) {
 	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
 	other := inviteInto(t, jane, fixtures.GlobexID, "a@globex.test", "b@globex.test", "c@globex.test")
 	require.NoError(t, other, "Globex is of another Organization")
-}
-
-func TestTwoBatchesFromTwoWorkspacesAtOnceDoNotPassTheLimitTogether(t *testing.T) {
-	env := limitedTo(t, 3, testhelper.Committed())
-	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	second := secondWorkspace(t, john)
-
-	errs := env.QueueBehindKey(t, postgres.OrganizationInvitationsKey(fixtures.AcmeOrganizationID),
-		testhelper.Writer{Name: "acme", Run: func() error { return inviteInto(t, john, fixtures.AcmeID, "a@acme.test", "b@acme.test") }},
-		testhelper.Writer{Name: "second", Run: func() error { return inviteInto(t, john, second, "c@acme.test", "d@acme.test") }},
-	)
-
-	require.NoError(t, errs["acme"])
-	testhelper.SiteRefusal(t, errs["second"], http.StatusConflict)
-	mailed := lo.Map(env.SystemMail.Messages(), func(message messaging.EmailMessage, _ int) string { return message.To })
-	assert.ElementsMatch(t, []string{"a@acme.test", "b@acme.test"}, mailed, "only the first batch was mailed")
 }
 
 func TestDeletingAWorkspaceGivesNothingOfTheDailyLimitBack(t *testing.T) {

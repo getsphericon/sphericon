@@ -523,7 +523,7 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   `forbidigo` in `.golangci.yml` rejects `*sql.DB` `Exec`/`Query`/`QueryRow` in `_test.go` files.
   Inject faults with ent hooks/interceptors, never DDL or triggers.
 - **Tests never clean up by hand, and never reset state at their start.** A test that needs a real
-  commit (a river runtime, concurrent workers, a race) takes `testhelper.Setup(t,
+  commit (a river runtime, a read beside a write in flight) takes `testhelper.Setup(t,
   testhelper.Committed())`, the Instance over a clone of the process's baseline database; a test
   below the Instance (a whole app, a migration, a raw pool) takes `testhelper.RealDB`,
   `RealDBURL`, `EmptyDBURL` or `AbsentDBURL` (such a clone, an empty database, or one not created

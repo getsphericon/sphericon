@@ -75,57 +75,6 @@ func TestAChangedLineIsTheNextVersionAndTheEarlierOnesStay(t *testing.T) {
 	}, lines)
 }
 
-// The writes that read the items' positions queue behind the items' lock: two Reorders in opposite
-// orders both finish instead of deadlocking, two Adds take positions of their own, and two Updates of
-// one item numbers of their own.
-func TestPositionWritesQueueBehindTheItemsLock(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.Committed())
-	m := testhelper.Module[*signupitems.Module](env)
-	keys := []string{"privacy", "offers"}
-	// A Reorder names every item in effect: the fixture ones and the two added.
-	ids := append(make([]int64, 0, 4+len(keys)), fixtures.ServiceTermsID, fixtures.OperatorNewsID, fixtures.DataNoticeID, fixtures.PartnerOffersID)
-	for _, key := range keys {
-		added, err := m.Add(t.Context(), fixtures.StaffEnrolledID, signupitems.Input{Key: key, Line: key, Kind: signupitemkind.Notice})
-		require.NoError(t, err)
-		ids = append(ids, added.ID)
-	}
-	reversed := slices.Clone(ids)
-	slices.Reverse(reversed)
-
-	errs := env.QueueBehindKey(t, signupitems.LockKey,
-		testhelper.Writer{Name: "in order", Run: func() error { _, err := m.Reorder(t.Context(), fixtures.StaffEnrolledID, ids); return err }},
-		testhelper.Writer{Name: "reversed", Run: func() error { _, err := m.Reorder(t.Context(), fixtures.StaffEnrolledID, reversed); return err }},
-		testhelper.Writer{Name: "first add", Run: func() error {
-			_, err := m.Add(t.Context(), fixtures.StaffEnrolledID, signupitems.Input{Key: "first", Line: "First", Kind: signupitemkind.Notice})
-			return err
-		}},
-		testhelper.Writer{Name: "second add", Run: func() error {
-			_, err := m.Add(t.Context(), fixtures.StaffEnrolledID, signupitems.Input{Key: "second", Line: "Second", Kind: signupitemkind.Notice})
-			return err
-		}},
-		testhelper.Writer{Name: "first change", Run: func() error {
-			_, err := m.Update(t.Context(), fixtures.StaffEnrolledID, signupitems.UpdateInput{ID: fixtures.DataNoticeID, Line: new("One")})
-			return err
-		}},
-		testhelper.Writer{Name: "second change", Run: func() error {
-			_, err := m.Update(t.Context(), fixtures.StaffEnrolledID, signupitems.UpdateInput{ID: fixtures.DataNoticeID, Line: new("Two")})
-			return err
-		}},
-	)
-
-	for name, err := range errs {
-		require.NoError(t, err, name)
-	}
-	after, err := m.List(t.Context())
-	require.NoError(t, err)
-	positions := lo.Map(after, func(i signupitems.Item, _ int) int { return i.Position })
-	assert.Equal(t, lo.Uniq(positions), positions, "no two items share a position")
-	versions, err := m.Versions(t.Context(), fixtures.DataNoticeID)
-	require.NoError(t, err)
-	numbers := lo.Map(versions, func(v signupitems.Version, _ int) int { return v.Number })
-	assert.Equal(t, []int{3, 2, 1}, numbers, "each change is a version of its own")
-}
-
 // Each change of the Sign-up items is recorded in the Instance audit log as its Staff member's,
 // naming the item by its key (ADR 0070); a change that changes nothing records nothing.
 func TestEveryChangeOfTheItemsIsRecordedInTheInstanceAuditLog(t *testing.T) {

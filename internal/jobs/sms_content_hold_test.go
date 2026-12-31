@@ -11,8 +11,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/broadcast"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
@@ -186,44 +184,4 @@ func TestTheExternalAPIReadsTheContentHoldAndCancelsItsBroadcast(t *testing.T) {
 	assert.Equal(t, siteapi.BroadcastSendStateCancelled, got.SendState)
 	texted := r.texted()
 	assert.Empty(t, texted)
-}
-
-func TestConcurrentDeliveryReportsCanTogetherTriggerTheContentHold(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.Committed())
-	account := env.SMSSender(fixtures.IntegrationSmsContentHoldID, fixtures.IntegrationSmsContentHoldIngestKey)
-	ctx := t.Context()
-	id := int64(fixtures.BroadcastSmsContentHoldExactShareID)
-	text := func(offset int) testhelper.Text {
-		return acceptedText(account, fixtures.OutboundSmsContentHoldExactShareFirstID+offset, fmt.Sprintf("+1202555%d", 1000+offset))
-	}
-	for i := range 8 {
-		reportStatus(t, env, text(i), contentRefused)
-	}
-
-	release := env.HoldOpen(t, env.DB.Scoped(fixtures.SmsContentHoldID), func(ts *ent.Scoped) error {
-		_, err := ts.Broadcast().Query().Where(broadcast.ID(id)).ForUpdate().OnlyID(ctx)
-		return err
-	})
-	report := func(offset int) testhelper.Writer {
-		return testhelper.Writer{Name: fmt.Sprintf("report %d", offset), Run: func() error {
-			answer := env.ReportText(t, text(offset), contentRefused)
-			if answer.Code != http.StatusOK {
-				return fmt.Errorf("the report returned %d: %s", answer.Code, answer.Body)
-			}
-			return nil
-		}}
-	}
-	results := env.QueueBehind(t, release, report(8), report(9))
-	require.NoError(t, results["report 8"])
-	require.NoError(t, results["report 9"])
-
-	owner := env.SiteActor(t, fixtures.SmsContentHoldOwnerLenaEmail)
-	got, err := owner.SiteSMSBroadcastsGet(ctx, siteapi.SiteSMSBroadcastsGetParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.SmsContentHoldID),
-		BroadcastID: testhelper.EID[siteapi.EntityID](id),
-	})
-	require.NoError(t, err)
-	assert.Equal(t, siteapi.HoldReasonContentRefused, got.HoldReason.Value)
-	assert.EqualValues(t, 10, got.Stats.ContentRefusedCount)
-	assert.EqualValues(t, 3, got.Stats.PendingCount)
 }

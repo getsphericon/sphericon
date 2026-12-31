@@ -475,9 +475,8 @@ func storeDefaultSendCap(txDB *sql.DB, perDay int) error {
 }
 
 // Committed builds the same Instance over a database of the test's own (RealDB) whose writes
-// really commit, for a test that cannot ride the rolled-back transaction: transactions that meet
-// (the races of ADR 0099, run with QueueBehindWorkspaceLock, QueueBehindKey, HoldOpen and
-// QueueBehind), a river runtime, code that opens its own connection. Everything else about the
+// really commit, for a test that cannot ride the rolled-back transaction: a read beside a
+// write in flight (HoldOpen), a river runtime, code that opens its own connection. Everything else about the
 // env is the same: the modules (Module), the actors, PerformEnqueuedJobs, Feed. It costs a clone of
 // the database, ten times a rolled-back test, so only such a test takes it.
 func Committed() Option { return func(s *setup) { s.database = RealDBURL } }

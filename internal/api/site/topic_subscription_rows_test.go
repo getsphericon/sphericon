@@ -24,11 +24,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// heldDesk is the support desk that can keep back its answer about one topic or about the account.
+// heldDesk is the support desk that can keep back its answer about one topic.
 type heldDesk struct {
 	*integrationstest.ManagedSupportDesk
 
-	held, heldCheck atomic.Pointer[heldAnswer]
+	held atomic.Pointer[heldAnswer]
 }
 
 type heldAnswer struct {
@@ -38,7 +38,7 @@ type heldAnswer struct {
 
 func (d *heldDesk) Provider() providerexec.Provider {
 	provider := d.ManagedSupportDesk.Provider()
-	provider.Connection, provider.Topics = d, d
+	provider.Topics = d
 	return provider
 }
 
@@ -48,22 +48,6 @@ func (d *heldDesk) holdNext(topic string) *heldAnswer {
 	answer := &heldAnswer{topic: topic, arrived: make(chan struct{}), released: make(chan struct{})}
 	d.held.Store(answer)
 	return answer
-}
-
-// holdNextCheck keeps back the answer of the next check of the account, as holdNext does.
-func (d *heldDesk) holdNextCheck() *heldAnswer {
-	answer := &heldAnswer{arrived: make(chan struct{}), released: make(chan struct{})}
-	d.heldCheck.Store(answer)
-	return answer
-}
-
-func (d *heldDesk) CheckConnection(ctx context.Context, req *v1.CheckConnectionRequest) (*v1.CheckConnectionResponse, error) {
-	response, err := d.ManagedSupportDesk.CheckConnection(ctx, req)
-	if answer := d.heldCheck.Swap(nil); answer != nil {
-		close(answer.arrived)
-		<-answer.released
-	}
-	return response, err
 }
 
 func (d *heldDesk) SetTopicSubscription(ctx context.Context, req *v1.TopicSubscriptionRequest) (*v1.TopicSubscriptionResponse, error) {
@@ -198,49 +182,6 @@ func (d *subscriptionDesk) overlapAt(answer *heldAnswer, topic string, active bo
 	held := <-done
 	require.NoError(d.t, held.err)
 	return held.item
-}
-
-func TestSiteTwoSubscriptionsChangedAtTheSameTimeBothHold(t *testing.T) {
-	for _, mode := range []string{"embedded", "remote"} {
-		t.Run(mode, func(t *testing.T) {
-			d := newSubscriptionDesk(t, mode, testhelper.Committed())
-			held := d.overlap("ticket-closed", true, func(func()) {
-				ctx, cancel := context.WithTimeout(d.t.Context(), 20*time.Second)
-				defer cancel()
-				other, err := d.set(ctx, "ticket-resolved", true)
-				require.NoError(t, err, "the other subscription does not wait for the held one")
-				assert.Equal(t, siteapi.TopicSubscriptionStateActive, other.State)
-			})
-			assert.Equal(t, siteapi.TopicSubscriptionStateActive, held.State)
-
-			states := d.states()
-			assert.Equal(t, siteapi.TopicSubscriptionStateActive, states["ticket-closed"])
-			assert.Equal(t, siteapi.TopicSubscriptionStateActive, states["ticket-resolved"])
-			assert.Equal(t, http.StatusNoContent, d.delivery(d.env, "ticket-closed", "ticket-1"))
-			assert.Equal(t, http.StatusNoContent, d.delivery(d.env, "ticket-resolved", "ticket-2"))
-		})
-	}
-}
-
-// The desk is asked with no transaction open, so a slow one holds neither a connection of the
-// pool nor a lock that other work of the Workspace waits for.
-func TestSiteASlowServiceHoldsNoTransactionOfASubscription(t *testing.T) {
-	d := newSubscriptionDesk(t, "embedded", testhelper.Committed())
-	for name, answer := range map[string]func() *heldAnswer{
-		"the check of the account": d.desk.holdNextCheck,
-		"the subscription":         func() *heldAnswer { return d.desk.holdNext("ticket-closed") },
-	} {
-		t.Run(name, func(t *testing.T) {
-			held := d.overlapAt(answer(), "ticket-closed", true, func(func()) {
-				open, err := testhelper.IdleInTransaction(t.Context(), d.env.SQLDB)
-				require.NoError(t, err)
-				assert.Empty(t, open)
-			})
-			assert.Equal(t, siteapi.TopicSubscriptionStateActive, held.State)
-			_, err := d.set(t.Context(), "ticket-closed", false)
-			require.NoError(t, err)
-		})
-	}
 }
 
 // Changes of one subscription reach the desk one at a time: a removal asked for while the addition

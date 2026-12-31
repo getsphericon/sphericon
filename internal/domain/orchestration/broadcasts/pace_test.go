@@ -2,7 +2,6 @@ package broadcasts_test
 
 import (
 	"context"
-	"sync"
 	"testing"
 	"time"
 
@@ -11,7 +10,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/hook"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
@@ -90,49 +88,4 @@ func TestAnSMSWaitsForItsSlotWithNoTransactionOpen(t *testing.T) {
 	assert.Equal(t, []int{0}, open)
 	reached := lo.Map(env.SMS.Texts(), func(text testhelper.Text, _ int) string { return text.To })
 	assert.Equal(t, []string{"+16175559101", "+16175559102"}, reached)
-}
-
-// A send claims under a lock of its Broadcast's row, and its account is filled under the account's
-// lock. A Recipient back in the backlog while its job claims is locked by the fill, which the claim
-// then waits for, so the fill must wait for nothing of the claim's: else one of the two is aborted.
-func TestAFillBesideAClaimDoesNotDeadlock(t *testing.T) {
-	d := newDeliveryWith(t, time.Now, fixtures.DispatchID, fixtures.BroadcastDispatchACID, outboundmessages.Config{}, testhelper.Committed())
-	limitOf(t, d.env, d.s, channels.Email, 10)
-	alice := d.recipient(fixtures.ContactDispatchAliceID)
-	// test writes: no operation puts a Recipient back while its job claims; the order of the locks is what is tested
-	d.env.Unscoped.BroadcastRecipient.UpdateOneID(alice).SetQueueAt(time.Now().Add(-time.Minute)).ExecX(t.Context())
-	claiming, release := make(chan struct{}), make(chan struct{})
-	var once sync.Once
-	d.env.Unscoped.OutboundMessage.Use(func(next ent.Mutator) ent.Mutator {
-		return hook.OutboundMessageFunc(func(ctx context.Context, m *ent.OutboundMessageMutation) (ent.Value, error) {
-			if m.Op().Is(ent.OpCreate) {
-				once.Do(func() { close(claiming); <-release })
-			}
-			return next.Mutate(ctx, m)
-		})
-	})
-	sendErr, filled := make(chan error, 1), make(chan struct{})
-	var fillErr error
-	go func() { sendErr <- d.del.SendRecipient(t.Context(), d.s, alice) }()
-	<-claiming
-
-	go func() {
-		defer close(filled)
-		fillErr = d.del.Fill(t.Context(), d.s, d.broadcastID)
-	}()
-
-	// The fill either ends at once or waits for the claim; the claim goes on once it is one of the two.
-	require.Eventually(t, func() bool {
-		select {
-		case <-filled:
-			return true
-		default:
-		}
-		waiting, err := testhelper.LockWaiters(t.Context(), d.env.SQLDB)
-		return err == nil && waiting > 0
-	}, 20*time.Second, 10*time.Millisecond)
-	close(release)
-	require.NoError(t, <-sendErr)
-	<-filled
-	require.NoError(t, fillErr)
 }

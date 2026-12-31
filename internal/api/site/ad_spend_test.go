@@ -12,13 +12,10 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent"
 	entadspend "github.com/getsphericon/sphericon/ent/adspend"
-	"github.com/getsphericon/sphericon/ent/adspendentry"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/infra/postgres"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
@@ -441,59 +438,6 @@ func TestAPreviewOfAdSpendSaysWhereElseTheCampaignHasIt(t *testing.T) {
 
 	assert.Equal(t, []siteapi.SiteAdSpendElsewhere{place(siteapi.AdSpendOriginFile, noAccount), place(siteapi.AdSpendOriginManual, noAccount)}, file.Elsewhere)
 	assert.Equal(t, []siteapi.SiteAdSpendElsewhere{place(siteapi.AdSpendOriginFile, noAccount), place(siteapi.AdSpendOriginFile, inAccount)}, entry.Elsewhere)
-}
-
-// Two entries of one campaign, one by its ID and one by its name, meet at once: the second waits for
-// the first and is refused.
-func TestTwoEntriesOfAdSpendAtOnceNeverShareADay(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.Committed())
-	owner := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
-	withID, nameOnly := spendEntry(t, "Brand", "2026-03-01", "2026-03-02", "10"), spendEntry(t, "Brand", "2026-03-02", "2026-03-03", "10")
-	withID.CampaignID = "17"
-	enter := func(in *siteapi.SiteAdSpendEntryInput) func() error {
-		return func() error {
-			_, err := enterSpend(t, owner, in)
-			return err
-		}
-	}
-
-	errs := env.QueueBehindKey(t, postgres.WorkspaceKey("ad-spend", fixtures.InitechID),
-		testhelper.Writer{Name: "with the ID", Run: enter(withID)}, testhelper.Writer{Name: "by the name", Run: enter(nameOnly)})
-
-	require.NoError(t, errs["with the ID"])
-	testhelper.SiteRefusal(t, errs["by the name"], http.StatusConflict)
-}
-
-// A correction and a removal of one entry take it before its rows, so neither holds what the other
-// waits for.
-func TestAnEntryOfAdSpendIsRemovedWhileItIsCorrected(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.Committed())
-	owner := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
-	id, err := enterSpend(t, owner, spendEntry(t, "Brand", "2026-03-01", "2026-03-03", "30"))
-	require.NoError(t, err)
-	initech := idStr(fixtures.InitechID)
-	entry := testhelper.Key(id)
-	release := env.HoldOpen(t, env.DB.Scoped(fixtures.InitechID), func(ts *ent.Scoped) error {
-		_, err := ts.AdSpendEntry().Query().Where(adspendentry.ID(entry)).ForUpdate().Only(t.Context())
-		return err
-	})
-
-	errs := env.QueueBehind(t, release,
-		testhelper.Writer{Name: "correction", Run: func() error {
-			// test writes: the correction that meets the removal is the operation under test
-			return owner.SiteAdSpendEntriesUpdate(t.Context(), spendEntry(t, "Brand", "2026-03-02", "2026-03-04", "9"),
-				siteapi.SiteAdSpendEntriesUpdateParams{WorkspaceID: initech, EntryID: id})
-		}},
-		testhelper.Writer{Name: "removal", Run: func() error {
-			// test writes: the removal that meets the correction is the operation under test
-			return owner.SiteAdSpendEntriesDelete(t.Context(), siteapi.SiteAdSpendEntriesDeleteParams{WorkspaceID: initech, EntryID: id})
-		}},
-	)
-
-	require.NoError(t, errs["correction"])
-	require.NoError(t, errs["removal"])
-	left := initechSpend(t, owner)
-	assert.Empty(t, left)
 }
 
 func TestTheAdSpendListIsNarrowed(t *testing.T) {

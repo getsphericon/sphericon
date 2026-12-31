@@ -7,8 +7,6 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/require"
-
-	"github.com/getsphericon/sphericon/internal/infra/postgres"
 )
 
 // ColumnsOf is the names of the table's columns, in their order in the table.
@@ -53,23 +51,6 @@ func HoldInTransaction(t *testing.T, sqlDB *sql.DB, statement string) (release f
 	release = sync.OnceFunc(func() { require.NoError(t, tx.Commit()) })
 	t.Cleanup(release)
 	return release
-}
-
-// HoldAdvisoryLock takes the advisory lock key in a transaction of its own on sqlDB and holds it
-// until the returned release is called (or the test ends). It returns the pid of the session that
-// holds it, which a report of the lock's holder names.
-func HoldAdvisoryLock(tb testing.TB, sqlDB *sql.DB, key int64) (pid int, release func()) {
-	tb.Helper()
-	ctx := context.WithoutCancel(tb.Context()) // the release may run in the cleanup, after the test's context ends
-	tx, err := sqlDB.BeginTx(ctx, nil)
-	require.NoError(tb, err)
-	err = postgres.LockTx(ctx, tx, key)
-	require.NoError(tb, err)
-	pid, err = postgres.BackendPID(ctx, tx)
-	require.NoError(tb, err)
-	release = sync.OnceFunc(func() { require.NoError(tb, tx.Commit()) })
-	tb.Cleanup(release)
-	return pid, release
 }
 
 // CountRows counts the rows of table, within ctx's limit: a probe of whether a query of the table

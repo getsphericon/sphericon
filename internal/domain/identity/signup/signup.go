@@ -34,7 +34,7 @@ type Registration struct {
 	passwords  *credentials.Hasher
 	enrollment *Enrollment
 	signUp     SignUpConfig
-	// The race test replaces this lookup to replay a lookup that misses before the winning write.
+	// A test replaces this lookup to replay a lookup that misses before the winning write.
 	lookup func(context.Context, emailaddress.Address) (*ent.User, bool, error)
 }
 

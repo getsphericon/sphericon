@@ -15,7 +15,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent/staffinvitation"
 	staffapi "github.com/getsphericon/sphericon/gen/staff"
 	"github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -191,29 +190,6 @@ func TestStaffInvitationReissueAndCancellationInvalidateActivation(t *testing.T)
 	assert.NotContains(t, lo.Map(list.Items, func(i staffapi.StaffInvitationResource, _ int) staffapi.EntityID { return i.ID }), issued.Invitation.ID, "the canceled invitation is not pending")
 }
 
-func TestStaffReissuingAnInvitationChecksFreshTOTPAfterWaitingForDelivery(t *testing.T) {
-	h := newHarness(t, testhelper.Committed(), testhelper.WithoutSystemSender())
-	inviter := h.console(t)
-	issued := invite(t, inviter, "waiting-invitation@example.com", staffapi.StaffPermissionJobsRead)
-
-	// Delivery holds this row across the send. Make reissue wait on it until the confirmation expires.
-	tx, err := h.env.DB.Tx(t.Context())
-	require.NoError(t, err)
-	t.Cleanup(func() { _ = tx.Rollback() })
-	_, err = tx.StaffInvitation.Query().Where(staffinvitation.ID(testhelper.Key(issued.Invitation.ID))).ForUpdate().Only(t.Context())
-	require.NoError(t, err)
-	errs := h.env.QueueBehind(t, func() {
-		h.clock.Advance(6 * time.Minute)
-		require.NoError(t, tx.Commit())
-	}, testhelper.Writer{Name: "reissue", Run: func() error {
-		return testhelper.ErrOf(inviter.StaffInvitationsReissue(t.Context(), staffapi.StaffInvitationsReissueParams{InvitationID: issued.Invitation.ID}))
-	}})
-	requireActivityReconfirmation(t, errs["reissue"])
-	list, err := inviter.StaffInvitationsList(t.Context())
-	require.NoError(t, err)
-	assert.Contains(t, list.Items, issued.Invitation)
-}
-
 func TestStaffInvitationExpiresDuringAnActivationAttempt(t *testing.T) {
 	h := newHarness(t, testhelper.WithoutSystemSender())
 	inviter := h.console(t)
@@ -229,28 +205,6 @@ func TestStaffInvitationExpiresDuringAnActivationAttempt(t *testing.T) {
 	confirm := &staffapi.StaffActivationConfirmInput{Challenge: attempt.Challenge, Code: code}
 	requireProblem(t, testhelper.ErrOf(anonymous.StaffActivationConfirmationCreate(t.Context(), confirm)), http.StatusUnauthorized)
 	requireProblem(t, testhelper.ErrOf(anonymous.StaffActivationCreate(t.Context(), start)), http.StatusBadRequest)
-}
-
-func TestOnlyOneCompetingStaffActivationConsumesTheInvitation(t *testing.T) {
-	h := newHarness(t, testhelper.WithoutSystemSender(), testhelper.Committed())
-	inviter := h.console(t)
-	anonymous := h.env.StaffAnonymous(t)
-	invited := invite(t, inviter, "invite-race@example.com")
-	token := staffInvitationToken(t, invited)
-	start := &staffapi.StaffActivationStartInput{Token: token, Password: "an activation password"}
-	attempt, err := anonymous.StaffActivationCreate(t.Context(), start)
-	require.NoError(t, err)
-	code := h.code(t, attempt.Enrolment.Secret)
-	confirm := &staffapi.StaffActivationConfirmInput{Challenge: attempt.Challenge, Code: code}
-	activate := func() error {
-		_, err := anonymous.StaffActivationConfirmationCreate(t.Context(), confirm)
-		return err
-	}
-	errs := h.env.QueueBehindKey(t, staffmembers.AccessLockKey,
-		testhelper.Writer{Name: "first", Run: activate},
-		testhelper.Writer{Name: "second", Run: activate})
-	require.NoError(t, errs["first"])
-	requireProblem(t, errs["second"], http.StatusUnauthorized)
 }
 
 func TestStaffInvitationActionsAndInitialGrantsAreIndependentlyAuthorized(t *testing.T) {

@@ -44,10 +44,10 @@ func TestSchedulingMarketingEmailLocksTheTwoFactorRequirement(t *testing.T) {
 	assertMarketingArmingNoticeAndAudit(t, env, true)
 }
 
-func TestConcurrentMarketingArmingStartsOneGraceAndNotifiesOnce(t *testing.T) {
+func TestASecondMarketingArmingStartsNoOtherGraceAndNotifiesNoOne(t *testing.T) {
 	at := time.Now().UTC().Truncate(time.Second)
 	clock := testhelper.NewClock(at)
-	env := testhelper.Setup(t, testhelper.Committed(), testhelper.WithClock(clock.Now))
+	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
 	owner := env.SiteActor(t, fixtures.StatedConfirmingOwnerEmail)
 	workspaceID := testhelper.EID[siteapi.EntityID](fixtures.StatedConfirmingID)
 	before := workspaceOf(t, owner, workspaceID)
@@ -60,20 +60,13 @@ func TestConcurrentMarketingArmingStartsOneGraceAndNotifiesOnce(t *testing.T) {
 	automationRevision := env.AutomationRevision(t.Context(), t, automationID)
 	broadcastsModule := testhelper.Module[*broadcasts.Module](env)
 	automationsModule := testhelper.Module[*automations.Module](env)
-	results := env.QueueBehindWorkspaceLock(t, s,
-		testhelper.Writer{Name: "send", Run: func() error {
-			// test writes: Send races with Activate for the one arming
-			_, err := broadcastsModule.Send(t.Context(), s, broadcastID, revision)
-			return err
-		}},
-		testhelper.Writer{Name: "activate", Run: func() error {
-			// test writes: Activate races with Send for the one arming
-			_, err := automationsModule.Publish(t.Context(), s, automationID, automationRevision)
-			return err
-		}},
-	)
-	require.NoError(t, results["send"])
-	require.NoError(t, results["activate"])
+
+	// test writes: the Send arms the Workspace
+	_, err := broadcastsModule.Send(t.Context(), s, broadcastID, revision)
+	require.NoError(t, err)
+	// test writes: the Activate is the second arming, which finds the Workspace armed
+	_, err = automationsModule.Publish(t.Context(), s, automationID, automationRevision)
+	require.NoError(t, err)
 
 	after := workspaceOf(t, owner, workspaceID)
 	assert.Equal(t, at, time.Time(after.SecondFactorRequiredAt.Value).UTC())

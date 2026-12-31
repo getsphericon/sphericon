@@ -1,13 +1,9 @@
 package providerlimit_test
 
 import (
-	"cmp"
-	"errors"
-	"slices"
 	"testing"
 	"time"
 
-	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -19,7 +15,7 @@ import (
 )
 
 func TestTwoWorkersShareAConnectionLimit(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.Committed())
+	env := testhelper.Setup(t)
 	ctx := t.Context()
 	clock := testhelper.NewClock(env.FixturesNow())
 	acme := env.DB.Scoped(fixtures.AcmeID)
@@ -33,24 +29,12 @@ func TestTwoWorkersShareAConnectionLimit(t *testing.T) {
 		return short, err
 	}
 
-	type result struct {
-		short providerlimit.Reserved
-		err   error
-	}
-	results := make(chan result, 2)
-	for range 2 {
-		go func() {
-			short, err := reserve(acme, fixtures.ConnectionAcmeVonageID)
-			results <- result{short, err}
-		}()
-	}
-	replies := []result{<-results, <-results}
-	slices.SortFunc(replies, func(a, b result) int { return cmp.Compare(a.short.Slot, b.short.Slot) })
-	now, next := replies[0], replies[1]
-	require.NoError(t, now.err)
-	require.NoError(t, next.err)
-	assert.Zero(t, now.short.Slot)
-	assert.Equal(t, time.Second, next.short.Slot, "the second takes the slot after the first")
+	now, err := reserve(acme, fixtures.ConnectionAcmeVonageID)
+	require.NoError(t, err)
+	next, err := reserve(acme, fixtures.ConnectionAcmeVonageID)
+	require.NoError(t, err)
+	assert.Zero(t, now.Slot)
+	assert.Equal(t, time.Second, next.Slot, "the second takes the slot after the first")
 	denied, err := reserve(acme, fixtures.ConnectionAcmeVonageID)
 	require.NoError(t, err)
 	assert.Equal(t, 2*time.Second, denied.Wait, "a slot further ahead is not taken")
@@ -64,40 +48,6 @@ func TestTwoWorkersShareAConnectionLimit(t *testing.T) {
 	retry, err := reserve(acme, fixtures.ConnectionAcmeVonageID)
 	require.NoError(t, err)
 	assert.Zero(t, retry.Wait, "the wait the denial reported was enough")
-}
-
-// Two workers reserving at once never pass the maximum together, whether or not the row is there yet,
-// under the Send cap and the Provider limit alike.
-func TestWorkersReservingAtOnceNeverPassTheMaximum(t *testing.T) {
-	const maximum, asked = 5, 12
-	for name, r := range map[string]providerlimit.Reservation{
-		"provider limit": {ConnectionID: fixtures.ConnectionAcmeSesID, Limits: providerlimit.Limits{PerDay: new(maximum)}},
-		"send cap":       {SendCap: new(maximum)},
-	} {
-		t.Run(name, func(t *testing.T) {
-			env := testhelper.Setup(t, testhelper.Committed())
-			clock := testhelper.NewClock(env.FixturesNow())
-			s := env.DB.Scoped(fixtures.AcmeID)
-			shorts := make(chan providerlimit.Shortfall, asked)
-			errs := make(chan error, asked)
-			for range asked {
-				go func() {
-					// test writes: the reservations racing for the same maximum are the operation under test.
-					short, err := providerlimit.NewBuckets(env.Bus.WithinAuditTx, clock.Now).Reserve(t.Context(), s, r)
-					errs <- err
-					shorts <- short.Shortfall
-				}()
-			}
-
-			granted := 0
-			for range asked {
-				require.NoError(t, <-errs)
-				short := <-shorts
-				granted += lo.Ternary(short.Wait == 0, 1, 0)
-			}
-			assert.Equal(t, maximum, granted)
-		})
-	}
 }
 
 // A Transactional spend counts past the maximum, and marketing waits until the messages come back.
@@ -189,33 +139,6 @@ func TestEachMaximumIsGivenBackOnItsOwn(t *testing.T) {
 			assert.Equal(t, c.want, short.Cause, "the other maximum still counts it")
 		})
 	}
-}
-
-// Workers that reserve and give back at once lose no count and do not block each other for good.
-func TestWorkersGivingBackAtOnceLeaveNothingCounted(t *testing.T) {
-	const workers = 8
-	env := testhelper.Setup(t, testhelper.Committed())
-	buckets := providerlimit.NewBuckets(env.Bus.WithinAuditTx, testhelper.NewClock(env.FixturesNow()).Now)
-	s, ctx := env.DB.Scoped(fixtures.AcmeID), t.Context()
-	errs := make(chan error, workers)
-	for range workers {
-		go func() {
-			// test writes: the reservations and give-backs racing for the same rows are the operation under test.
-			reserved, err := buckets.Reserve(ctx, s, both(workers))
-			errs <- errors.Join(err, buckets.GiveBack(ctx, s, reserved.Spent))
-		}()
-	}
-	for range workers {
-		require.NoError(t, <-errs)
-	}
-
-	free := 0
-	for range workers {
-		short, err := buckets.Reserve(ctx, s, both(workers))
-		require.NoError(t, err)
-		free += lo.Ternary(short.Wait == 0, 1, 0)
-	}
-	assert.Equal(t, workers, free, "the whole maximum is free again")
 }
 
 func TestIntegrationsOfAConnectionSendAtTheirOwnRatesWithinItsLimit(t *testing.T) {

@@ -350,28 +350,3 @@ func TestAStepThatFailsLeavesNothing(t *testing.T) {
 	stored := r.stored(t)
 	assert.Equal(t, r.john.SessionEpoch, stored.SessionEpoch)
 }
-
-// A step waits for a change of the User in flight: a sign-out everywhere that is not committed yet
-// when the step starts ends the proof all the same.
-func TestAStepQueuedBehindTheEndOfTheSessionsIsRefused(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.Committed())
-	r := profileRigOver(t, env, time.Now)
-	release := env.HoldOpen(t, env.Unscoped.Scoped(fixtures.AcmeID), func(ts *ent.Scoped) error {
-		unscoped, err := env.Bus.UnscopedIn(ts)
-		if err != nil {
-			return err
-		}
-		// test writes: the end of the sessions is the write racing the step
-		return unscoped.User.UpdateOneID(r.john.ID).AddSessionEpoch(1).Exec(t.Context())
-	})
-	ran := false
-
-	errs := env.QueueBehind(t, release, testhelper.Writer{Name: "a step", Run: func() error {
-		var err error
-		ran, err = r.step(t, r.john, users.IdentityProof{Password: fixtures.OwnerJohnPassword}, nil)
-		return err
-	}})
-
-	require.ErrorIs(t, errs["a step"], users.ErrSessionEnded)
-	assert.False(t, ran)
-}

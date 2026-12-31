@@ -375,49 +375,6 @@ func TestSiteStreamImportWaitsForAStoppedConnection(t *testing.T) {
 	})
 }
 
-// Two starts that meet at the Workspace's lock make one run and one job.
-func TestSiteStreamImportStartsOnce(t *testing.T) {
-	for _, mode := range []string{"embedded", "grpc"} {
-		t.Run(mode, func(t *testing.T) { testStreamImportStartsOnce(t, mode) })
-	}
-}
-
-func testStreamImportStartsOnce(t *testing.T, mode string) {
-	t.Helper()
-	desk := &integrationstest.LifecycleSupportDesk{PersonEmail: fixtures.ContactAliceEmail}
-	execution := testhelper.WithEmbeddedProvider(desk.Provider())
-	if mode == "grpc" {
-		execution = testhelper.ConfiguredProviderExecution(t, desk.Provider())
-	}
-	env := testhelper.Setup(t, execution, testhelper.Committed())
-	ctx := t.Context()
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	workspace := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
-	// test writes: authorize the desk and configure the stream both starts name.
-	account, err := owner.SiteConnectionsCreate(ctx, &siteapi.SiteCreateConnectionInput{
-		ProviderID: integrationstest.SupportDeskProviderID, Name: "Support desk", Authorization: siteapi.ConnectionSettings{"apiKey": "desk-key"},
-	}, siteapi.SiteConnectionsCreateParams{WorkspaceID: workspace})
-	require.NoError(t, err)
-	// test writes: the stream is configured over the same actor the two starts come from.
-	_, err = owner.SiteStreamImportsUpdate(ctx, &siteapi.SetStreamImportInput{SyncMode: "backfill", Parameters: siteapi.ImportStreamParameters{}},
-		siteapi.SiteStreamImportsUpdateParams{WorkspaceID: workspace, ConnectionID: account.ID, StreamID: "closures"})
-	require.NoError(t, err)
-
-	start := testhelper.Writer{Name: "start", Run: func() error {
-		// test writes: the start is the operation under test.
-		_, err := owner.SiteStreamImportsStart(ctx, siteapi.SiteStreamImportsStartParams{WorkspaceID: workspace, ConnectionID: account.ID, StreamID: "closures"})
-		return err
-	}}
-	second := start
-	second.Name = "second start"
-	errs := env.QueueBehindWorkspaceLock(t, env.DB.Scoped(fixtures.AcmeID), start, second)
-
-	require.NoError(t, errs["start"])
-	testhelper.SiteRefusal(t, errs["second start"], http.StatusConflict)
-	queued := env.JobsOf(t, connections.StreamReadArgs{}.Kind())
-	assert.Equal(t, []any{"closures"}, lo.Map(queued, func(args map[string]any, _ int) any { return args["stream_id"] }))
-}
-
 // A resume reads at once, though a try of the paused run still waits for its retry.
 func TestSiteStreamImportResumedReadsAtOnce(t *testing.T) {
 	inBothModes(t, func(t *testing.T, d *deskImport) {

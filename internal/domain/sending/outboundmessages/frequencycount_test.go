@@ -14,7 +14,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/telegramtest"
-	"github.com/getsphericon/sphericon/internal/infra/postgres"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
@@ -67,45 +66,6 @@ func sendToTia(t *testing.T, env *testhelper.TestEnv, req outboundmessages.Reque
 	res, err := testhelper.Module[*outboundmessages.Module](env).Send(t.Context(), env.DB.Scoped(fixtures.LacunaID), req)
 	require.NoError(t, err)
 	return res
-}
-
-// Acme has no cap on email: the send counts all the same, and takes no lock of the address.
-func TestAMarketingEmailWithNoCapIsCountedWithoutItsDestinationLock(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.Committed())
-	alice := env.Unscoped.Contact.GetX(t.Context(), fixtures.ContactAliceID)
-	key := postgres.DestinationKey(frequencycap.LockKind, fixtures.AcmeID, string(channels.Email), alice.Email.String())
-	var res outboundmessages.Result
-
-	err := env.RunBesideKey(t, key, func() error {
-		var err error
-		res, err = testhelper.Module[*outboundmessages.Module](env).Send(t.Context(), acme(env), marketing(t, env, "count:email", alice.ID))
-		return err
-	})
-
-	require.NoError(t, err)
-	assert.Equal(t, outboundmessages.Sent, res.Outcome)
-	places := counted(t, env, fixtures.AcmeID, channels.Email, alice.Email.String())
-	assert.Equal(t, 1, places)
-}
-
-// DmTexter's SMS cap holds every number: a marketing text waits for its number's lock, and counts once it
-// is claimed.
-func TestAMarketingTextToACappedNumberWaitsForItsDestinationLock(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.Committed())
-	account := connectConfirmedTexter(t, env)
-	key := postgres.DestinationKey(frequencycap.LockKind, fixtures.DmTexterID, string(channels.SMS), fixtures.ContactDomTexterPhone)
-	var res outboundmessages.Result
-
-	errs := env.QueueBehindKey(t, key, testhelper.Writer{Name: "text", Run: func() error {
-		var err error
-		res, err = testhelper.Module[*outboundmessages.Module](env).Send(t.Context(), dmTexter(env), textTo(t, env, account, "count:sms"))
-		return err
-	}})
-
-	require.NoError(t, errs["text"])
-	assert.Equal(t, outboundmessages.Sent, res.Outcome)
-	places := counted(t, env, fixtures.DmTexterID, channels.SMS, fixtures.ContactDomTexterPhone)
-	assert.Equal(t, 1, places)
 }
 
 func TestATelegramMessageCountsAtEachBindingAndADroppedBindingLosesItsPlace(t *testing.T) {

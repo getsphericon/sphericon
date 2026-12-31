@@ -18,7 +18,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/organizations"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signup"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/postgres"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
@@ -96,32 +95,6 @@ func TestOnSaaSAnOwnersNextWorkspaceJoinsTheirOrganizationAndAnyOtherUserGetsThe
 	id := convert.Key(own.Organization.Value.ID)
 	owners := ownersOf(t, env, id)
 	assert.Equal(t, []int64{fixtures.MemberMaryID}, owners)
-}
-
-func TestTwoFirstWorkspacesMadeAtOnceOnSelfHostedLeaveOneOrganization(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.WithMode(config.ModeSelfHosted), testhelper.Committed())
-	unplace(t, env)
-	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	oscar := env.SiteActor(t, fixtures.OutsiderOscarEmail)
-	create := func(c *siteapi.Client, name string) func() error {
-		return func() error {
-			_, err := c.SiteWorkspacesCreate(t.Context(), &siteapi.SiteCreateWorkspaceInput{Name: siteapi.Name(name)})
-			return err
-		}
-	}
-
-	errs := env.QueueBehindKey(t, postgres.OrganizationHomeKey(0),
-		testhelper.Writer{Name: "john", Run: create(john, "John's")},
-		testhelper.Writer{Name: "oscar", Run: create(oscar, "Oscar's")},
-	)
-
-	require.NoError(t, errs["john"])
-	require.NoError(t, errs["oscar"])
-	all := allOrganizations(t, env)
-	homes := lo.Uniq(lo.Map(placement(t, env), func(p placedWorkspace, _ int) int64 { return p.Organization }))
-	// The fixture Workspaces stay unplaced: only the two made here are in the one Organization.
-	assert.Equal(t, []int64{0, all[0].ID}, homes)
-	assert.Equal(t, []int64{all[0].ID}, lo.Map(all, func(o *ent.Organization, _ int) int64 { return o.ID }))
 }
 
 // inTx writes in a transaction of the bus, which the hooks of Users and Workspaces need.

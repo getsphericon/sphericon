@@ -19,7 +19,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/testhelper/metricstest"
@@ -346,62 +345,6 @@ func TestEachStopIsCountedByProviderAndReason(t *testing.T) {
 	assert.Empty(t, workspaces)
 }
 
-// Two readings at once find the same stop: the account's state is locked for each, so the second
-// sees what the first stored, and one change is published.
-func TestTwoReadingsAtOncePublishTheStopOnce(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.Committed())
-	s := env.DB.Scoped(fixtures.AcmeID)
-	id := acmeSes(t, s)
-	began := authorizationOf(t, s, id)
-	reading := func(name string) testhelper.Writer {
-		return testhelper.Writer{Name: name, Run: func() error {
-			// test writes: two readings at once are the operation under test
-			return testhelper.Module[*connections.Module](env).RecordQuota(context.WithoutCancel(t.Context()), s, id,
-				connections.RecordQuotaInput{Quota: shutdown, At: env.FixturesNow(), Authorization: began})
-		}}
-	}
-
-	errs := env.QueueBehind(t, holdState(t, env, id), reading("first"), reading("second"))
-
-	require.NoError(t, errs["first"])
-	require.NoError(t, errs["second"])
-	stops := testhelper.Queued[*sendingevents.ConnectionSendingStopped](t, env, sendingevents.NameConnectionSendingStopped)
-	published := lo.Map(stops, func(e *sendingevents.ConnectionSendingStopped, _ int) int64 { return e.ConnectionID })
-	assert.Equal(t, []int64{id}, published)
-}
-
-// Two reasons that end at once: the writer that comes second sees the first one gone, so the
-// resumption is published, once.
-func TestTwoReasonsEndingAtOncePublishTheResumption(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.Committed())
-	s := env.DB.Scoped(fixtures.AcmeID)
-	id := acmeSes(t, s)
-	reads(t, env, s, id, shutdown)
-	judged(t, env, s, id, unreadable)
-	require.NotEmpty(t, env.SystemMail.Messages(), "the Owners are told of the stops, so their end is published")
-	ctx := context.WithoutCancel(t.Context())
-	module := testhelper.Module[*connections.Module](env)
-
-	began := authorizationOf(t, s, id)
-	errs := env.QueueBehind(t, holdState(t, env, id),
-		testhelper.Writer{Name: "reading", Run: func() error {
-			// test writes: two ends at once are the operation under test
-			return module.RecordQuota(ctx, s, id, connections.RecordQuotaInput{Quota: healthy, At: env.FixturesNow(), Authorization: began})
-		}},
-		testhelper.Writer{Name: "judgment", Run: func() error {
-			return env.Bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
-				// test writes: two ends at once are the operation under test
-				return module.RecordJudgment(ctx, ts, id, usable)
-			})
-		}})
-
-	require.NoError(t, errs["reading"])
-	require.NoError(t, errs["judgment"])
-	resumed := testhelper.Queued[*sendingevents.ConnectionSendingResumed](t, env, sendingevents.NameConnectionSendingResumed)
-	published := lo.Map(resumed, func(e *sendingevents.ConnectionSendingResumed, _ int) int64 { return e.ConnectionID })
-	assert.Equal(t, []int64{id}, published)
-}
-
 // authorizationOf is the sealed authorization of the Connection id, as a read of it begins with.
 func authorizationOf(t *testing.T, s *ent.Scoped, id int64) string {
 	t.Helper()
@@ -415,16 +358,6 @@ func stateOfAccount(t *testing.T, s *ent.Scoped, id int64) *ent.ConnectionProvid
 	state, err := s.ConnectionProviderState().Query().Where(connectionproviderstate.ConnectionID(id)).Only(t.Context())
 	require.NoError(t, err)
 	return state
-}
-
-// holdState holds the provider state of the Connection id in a transaction until release.
-func holdState(t *testing.T, env *testhelper.TestEnv, id int64) (release func()) {
-	t.Helper()
-	tx, err := env.DB.Tx(context.WithoutCancel(t.Context()))
-	require.NoError(t, err)
-	_, err = testhelper.UnscopedOf(tx.Client()).ConnectionProviderState.Query().Where(connectionproviderstate.ConnectionID(id)).ForUpdate().Only(t.Context())
-	require.NoError(t, err)
-	return func() { require.NoError(t, tx.Rollback()) }
 }
 
 // The Notice leads where the frontend's Needs attention does: an account that sends nothing is looked

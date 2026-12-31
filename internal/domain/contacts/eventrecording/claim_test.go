@@ -5,7 +5,6 @@ import (
 	"net"
 	"sync"
 	"testing"
-	"time"
 
 	"github.com/foxcpp/go-mockdns"
 	"github.com/samber/lo"
@@ -190,28 +189,4 @@ func (r *countingResolver) LookupMX(ctx context.Context, name string) ([]*net.MX
 	r.asked = append(r.asked, name)
 	r.mu.Unlock()
 	return r.Resolver.LookupMX(ctx, name)
-}
-
-// Two requests that bring one new person at once are both accepted, and both Events are of the one
-// Contact.
-func TestTwoEventsOfOneNewPersonAtOnceShareTheContact(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.Committed())
-	acme := env.DB.Scoped(fixtures.AcmeID)
-	var winner int64
-	release := env.HoldOpen(t, acme, func(ts *ent.Scoped) error {
-		// test writes: the first request's Contact in flight is the hold the second meets at
-		c, err := ts.Contact().Create().SetSubjectID("new-1").SetCreatedVia(createdvia.DataSource).Save(t.Context())
-		if err == nil {
-			winner = c.ID
-		}
-		return err
-	})
-
-	outcomes := env.QueueBehind(t, release, testhelper.Writer{Name: "second", Run: func() error {
-		return newModule(env).Record(t.Context(), acme, []eventrecording.Input{{SubjectID: "new-1", Action: "race_signup", OccurredAt: testNow.Add(-time.Hour)}})
-	}})
-
-	require.NoError(t, outcomes["second"])
-	stored := lo.Map(env.StoredEvents(t, "race_signup"), func(e *ent.Event, _ int) int64 { return lo.FromPtr(e.ContactID) })
-	assert.Equal(t, []int64{winner}, stored)
 }

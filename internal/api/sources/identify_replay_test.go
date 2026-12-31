@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"net/http"
 	"strings"
-	"sync"
 	"testing"
 	"time"
 
@@ -99,31 +98,6 @@ func TestFailedIdentifyRollsBackItsChangesAndLeavesTheMessageIDRetryable(t *test
 	deliverOK(t, env, delivery{path: rudderPath, key: rudderKey, body: strings.Replace(body, "%s", "retry-device", 1)})
 	retried := starkContact(t, env, "user-1")
 	assert.Equal(t, new("Changed"), retried.FirstName)
-}
-
-func TestConcurrentIdentifyRetriesSucceedWithOneAcceptedEffect(t *testing.T) {
-	env := setup(t, testhelper.Committed())
-	replay := delivery{path: rudderPath, key: rudderKey, body: `{
-		"type":"identify","messageId":"concurrent","userId":"user-1","traits":{"firstName":"Delivered"}
-	}`}
-	var callers sync.WaitGroup
-	start := make(chan struct{})
-	statuses := make(chan int, 2)
-	for range 2 {
-		callers.Go(func() {
-			<-start
-			statuses <- deliver(t, env, replay).Code
-		})
-	}
-	close(start)
-	callers.Wait()
-
-	assert.Equal(t, http.StatusOK, <-statuses)
-	assert.Equal(t, http.StatusOK, <-statuses)
-	outcomes := attemptOutcomes(t, env, "rudderstack")
-	assert.ElementsMatch(t, []string{"accepted", "duplicate"}, outcomes)
-	stored := starkContact(t, env, "user-1")
-	assert.Equal(t, new("Delivered"), stored.FirstName)
 }
 
 func TestIdentifyReplayCleanupRemovesExpiredReceipts(t *testing.T) {

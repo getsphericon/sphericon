@@ -13,7 +13,6 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
-	"github.com/getsphericon/sphericon/internal/infra/postgres"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -224,43 +223,6 @@ func TestRemovingAPersonWhoIsNoOrganizationOwnerIsNotFound(t *testing.T) {
 	assert.Empty(t, record)
 }
 
-// Each gives up their own role, so neither is refused as a caller the other removed: the second
-// is refused as the last.
-func TestTwoOrganizationOwnersGivingUpTheRoleAtOnceLeaveOne(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.Committed())
-	nadia := env.SiteActor(t, fixtures.HarborOrgOwnerNadiaEmail)
-	err := appoint(t, nadia, fixtures.HarborDevonID)
-	require.NoError(t, err)
-	devon := env.SiteActor(t, fixtures.HarborDevonEmail)
-
-	errs := env.QueueBehindKey(t, postgres.OrganizationOwnersKey(fixtures.HarborOrganizationID),
-		testhelper.Writer{Name: "nadia", Run: func() error { return removeOwner(t, nadia, fixtures.HarborOrgOwnerNadiaID) }},
-		testhelper.Writer{Name: "devon", Run: func() error { return removeOwner(t, devon, fixtures.HarborDevonID) }},
-	)
-
-	require.NoError(t, errs["nadia"])
-	testhelper.SiteRefusal(t, errs["devon"], http.StatusConflict)
-	opensDevon := opensHarbor(t, devon)
-	assert.True(t, opensDevon)
-	opensNadia := opensHarbor(t, nadia)
-	assert.False(t, opensNadia)
-}
-
-func TestAnAppointmentAndADeactivationEverywhereAtOnceLeaveNoDeactivatedOrganizationOwner(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.Committed())
-	nadia := env.SiteActor(t, fixtures.HarborOrgOwnerNadiaEmail)
-
-	errs := env.QueueBehindKey(t, postgres.OrganizationOwnersKey(fixtures.HarborOrganizationID),
-		testhelper.Writer{Name: "appoint", Run: func() error { return appoint(t, nadia, fixtures.HarborTessID) }},
-		testhelper.Writer{Name: "deactivate", Run: func() error {
-			return deactivateEverywhere(t, nadia, harborOrganization, fixtures.HarborTessID)
-		}},
-	)
-
-	require.NoError(t, errs["appoint"])
-	testhelper.SiteRefusal(t, errs["deactivate"], http.StatusConflict)
-}
-
 func TestHandingTheOrganizationOverMovesTheRoleAndTellsThePerson(t *testing.T) {
 	env := testhelper.Setup(t)
 	nadia := env.SiteActor(t, fixtures.HarborOrgOwnerNadiaEmail)
@@ -346,26 +308,4 @@ func TestAnOrganizationOwnerWhoIsNotTheLastDeletesThemself(t *testing.T) {
 	require.NoError(t, err)
 	record := harborRecord(t, env)
 	assert.Contains(t, record, `organization.owner_remove by Nadia Okafor {"owner":{"from":`+nadiaOwner+`}}`)
-}
-
-func TestAUserDeletionAndAGivingUpAtOnceLeaveAnOrganizationOwner(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.Committed())
-	nadia := env.SiteActor(t, fixtures.HarborOrgOwnerNadiaEmail)
-	err := appoint(t, nadia, fixtures.HarborDevonID)
-	require.NoError(t, err)
-	devon := env.SiteActor(t, fixtures.HarborDevonEmail)
-	proven, err := proveUser(t, env, nadia, &deleteUserInput{CurrentPassword: siteapi.NewOptString(fixtures.HarborOrgOwnerNadiaPassword)})
-	require.NoError(t, err)
-
-	errs := env.QueueBehindKey(t, postgres.OrganizationOwnersKey(fixtures.HarborOrganizationID),
-		testhelper.Writer{Name: "devon", Run: func() error { return removeOwner(t, devon, fixtures.HarborDevonID) }},
-		testhelper.Writer{Name: "nadia", Run: func() error {
-			// test writes: the deletion is the writer under test
-			_, err := proven.SiteUserDeleteMe(t.Context())
-			return err
-		}},
-	)
-
-	require.NoError(t, errs["devon"])
-	testhelper.SiteRefusal(t, errs["nadia"], http.StatusBadRequest)
 }

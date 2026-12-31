@@ -35,19 +35,14 @@ type of a queued event itself.
 
 **Ride the transaction unless the test cannot.** A transaction costs the same however much the
 test writes, so `Setup` is the default, for a test of a hook, a refusal, a reader of the database,
-a worker called directly. A test that needs a **real commit** (concurrent workers, a lock one
-transaction holds against another, a statement that fails and must not abort the rest, a river
+a worker called directly. A test that needs a **real commit** (a read beside a write in
+flight, a statement that fails and must not abort the rest, a river
 runtime, a reader of the database's clock) cannot ride one. It takes `Setup(t,
 testhelper.Committed())`: the same Instance from the container, over a database of its own whose
 writes commit, with everything else of the env as it is (the modules through `Module`, the actors,
 `PerformEnqueuedJobs`, `Feed`). Such a test never builds a client or a bus of its own: the bus, its
-subscribers and consumers are production's. A race runs on it:
-`env.QueueBehindWorkspaceLock(t, s, writers...)` and `env.QueueBehindKey` queue the writers behind a
-lock the env holds, `env.HoldOpen` holds a write in flight, and `env.QueueBehind(t, release,
-writers...)` queues them behind any transaction the test holds open; each writer must wait for the
-hold, as Postgres reports it (`pg_blocking_pids`), and each refuses a rolled-back env.
-`env.RunBesideKey(t, key, run)` is the other side: it holds the key and fails the test unless `run`
-finishes without waiting for it (a write that must take no such lock). A claim of an Outbound
+subscribers and consumers are production's. `env.HoldOpen` holds a write in flight on it, for a reader that
+must not miss the write once it commits. No test races transactions (review rule 12). A claim of an Outbound
 message is written in a transaction of the bus (under its Destination locks, ADR 0178): a test that
 hooks or intercepts it registers on `env.Bus` too (`Use`, `Intercept`), and a hook that writes
 writes through the mutation's own client (`m.Client()`), since the env's pool has one connection. Its database
@@ -182,11 +177,9 @@ depth. The move recipe is at the end of that section of `docs/architecture/modul
 A use case (`internal/usecase/<name>`, ADR 0102; the recipe is in
 `docs/architecture/use-cases.md`) owns the tests of its operation, in its own `_test` package through its
 exports: when a check moves out of a domain module into a use case, its test moves with it and keeps
-its assertions (`internal/usecase/tagdeletion` holds the Tag deletion's race with the writes the
-Removal check reads under the Workspace lock, `internal/usecase/customfieldretyping` a Custom field
-edit's, `internal/usecase/integrationdeletion` the Integration's and
-`internal/usecase/sendingdomaindeletion` the Sending domain's, while what the Removal check finds is
-tested in `internal/domain/orchestration/removalcheck` against `Module[*removalcheck.Module](env)`,
+its assertions (`internal/usecase/integrationdeletion` holds what a deletion of an Integration finds after a
+promotion, and `internal/usecase/sendingdomaindeletion` what a Sending domain's finds after a send or a
+publish, while what the Removal check finds is tested in `internal/domain/orchestration/removalcheck` against `Module[*removalcheck.Module](env)`,
 `internal/usecase/unsubscriberecording` the refusals of an opt-out the API records,
 `internal/usecase/visitoridentification` what Identify binds and stitches,
 `internal/usecase/contacterasure` what an Erasure leaves behind, the queued work it leaves to its workers and that it is
@@ -213,14 +206,12 @@ Telemetry report, `internal/domain/contacts/eventrecording` what the Event recor
 publishes, `internal/domain/sending/callbackinterpretation` what the Callback interpretation makes of
 an Ingest hook's facts (built with `New` over `Module[*integrations.Ingest](env)`), `internal/domain/orchestration/automations` the steps of an Enrollment
 (`StepExecution`), `internal/domain/identity/secondfactors` the Second factor reset (`Reset`,
-`ResetByStaff`, on `Module[*secondfactors.Module](env)`, with the races of a reset against the factor's other
-changes), and `internal/domain/sending/connections` what a stream's Reconciliation reads, records, repeats and puts
+`ResetByStaff`, on `Module[*secondfactors.Module](env)`), and `internal/domain/sending/connections` what a stream's Reconciliation reads, records, repeats and puts
 off (the surfaces keep how a stream and its runs read to a member). A check that needs nothing above its owner moves into the owner the same way
 (ADR 0110): `internal/domain/sending/sendingdomains` holds the Sending domain checks (`Verify`,
 `Recheck`). The use case is built from the container like a
 module, so the API tests reach it through the actors, and a direct test reads it with `Module` and
-builds it with `New` as it does a module (above). A test that races the Workspace lock reads it
-from a committed env (`Committed`) and runs its writers with `env.QueueBehindWorkspaceLock`.
+builds it with `New` as it does a module (above).
 The container's Step
 execution is `Module[*automations.StepExecution](env)`, for a test of how the Instance builds it (its clock) and for a test
 that hands it an Event (`OnEvent`), a Rule's enrollment (`EnrollOnRule`) or a step; a test that
@@ -234,8 +225,7 @@ or the receiver's client. The server's roles are `Module[*instancestates.Release
 owns holds the raw client: the Workspace view's `Module[*workspaceview.UseCase](env)`
 (`internal/usecase/workspaceview`, which creates and restores a Workspace; the id retry of a
 creation is `workspaces.Creation.CreateIn`'s, tested with an id generator that collides), User deletion's `Module[*userdeletion.UseCase](env)`
-(`internal/usecase/userdeletion`, with a proof that no longer fits the User and two co-Owners
-deleting themselves at once, raced on a committed env), the Workspace deletion cycle's
+(`internal/usecase/userdeletion`, with a proof that no longer fits the User), the Workspace deletion cycle's
 erase (`internal/usecase/workspacedeletion`) is built with `New(env.DB, env.Bus, workspaces.New(env.DB, env.Bus, clock), testhelper.Module[*images.Module](env), clock)`,
 while the deleted Workspaces an Owner may restore and a deletion with whether its Owner is the only one are
 `memberships.Module`'s (`Deleted`, `DeleteWorkspace`), tested over `memberships.New` on a clock of the test's. The exchange
@@ -246,7 +236,7 @@ holds the raw client, since neither a User nor its first Workspace belongs to a 
 `Module[*signup.Registration](env)` for password Sign-up, with `Module[*signup.Verification](env)`
 for verification and `Module[*signup.OwnerCreation](env)` for an Owner made from a shell. A test of
 `SignUp` builds it with `NewRegistration` and a `signup.SignUpConfig`, and its
-test of a race on a new address, on a database of its own, replaces the lookup of the address
+test of a lookup that missed the winner of a new address, on a database of its own, replaces the lookup of the address
 with one whose first lookup misses (`SetLookup`, the one `export_test.go`, review rule 11).
 A use case reads the time from the clock `New` takes (ADR 0104), so a test that needs a moment
 builds it with a clock it controls: `testhelper.NewClock(at)`, moved with `Set` and `Advance`

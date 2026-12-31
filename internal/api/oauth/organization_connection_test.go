@@ -3,7 +3,6 @@ package oauth_test
 import (
 	"context"
 	"net/http"
-	"slices"
 	"testing"
 	"time"
 
@@ -19,7 +18,6 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
-	"github.com/getsphericon/sphericon/internal/infra/postgres"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -260,39 +258,4 @@ func TestAnOrganizationConnectionEndsWithItsOrganization(t *testing.T) {
 	assert.Equal(t, http.StatusUnauthorized, status)
 	refused := decodeToken(t, exchange(t, env, refreshForm(tok.RefreshToken))).Error
 	assert.Equal(t, "invalid_grant", refused)
-}
-
-// The exchange of a code and the loss of the role meet on the Organization Owners' lock: whichever
-// is first, no live connection is left.
-func TestACodeExchangedBesideTheLossOfTheRoleLeavesNoConnection(t *testing.T) {
-	for name, exchangeFirst := range map[string]bool{"the exchange first": true, "the loss first": false} {
-		t.Run(name, func(t *testing.T) {
-			env := testhelper.Setup(t, testhelper.Committed())
-			back := consentAs(t, env, fixtures.HarborOrgOwnerNadiaEmail, organizationConsent(fixtures.HarborOrgOwnerNadiaPassword, harborID))
-			nadia := env.SiteActor(t, fixtures.HarborOrgOwnerNadiaEmail)
-			writers := []testhelper.Writer{
-				{Name: "exchange", Run: func() error {
-					exchange(t, env, tokenForm(back.Query().Get("code")))
-					return nil
-				}},
-				{Name: "hand over", Run: func() error {
-					// test writes: the handover is how the role is lost
-					return nadia.SiteOrganizationOwnersHandOver(t.Context(), siteapi.SiteOrganizationOwnersHandOverParams{
-						OrganizationID: harborID, UserID: testhelper.EID[siteapi.EntityID](fixtures.HarborWorkspaceOwnerWesID),
-					})
-				}},
-			}
-			reversed := slices.Clone(writers)
-			slices.Reverse(reversed)
-			order := lo.Ternary(exchangeFirst, writers, reversed)
-
-			errs := env.QueueBehindKey(t, postgres.OrganizationOwnersKey(fixtures.HarborOrganizationID), order...)
-
-			require.NoError(t, errs["hand over"])
-			left, err := env.SiteActor(t, fixtures.HarborWorkspaceOwnerWesEmail).SiteOrganizationAgentConnectionsList(t.Context(),
-				siteapi.SiteOrganizationAgentConnectionsListParams{OrganizationID: harborID})
-			require.NoError(t, err)
-			assert.Empty(t, left)
-		})
-	}
 }

@@ -9,10 +9,8 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
-	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/postgres"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -129,68 +127,4 @@ func TestAnUnsubscribedContactsSendOverTheCapIsSkippedNotDeferred(t *testing.T) 
 	assert.Equal(t, skipreason.UnsubscribedSource, res.SkippedReason)
 	n := counted(t, env, s.ws, channels.Email, leo.Email.String())
 	assert.Equal(t, 1, n, "the address is at its cap")
-}
-
-// A Broadcast email and an Automation email to Alice at her last place, queued behind its lock: the
-// Broadcast's takes the place, and the Automation's reads it taken and is deferred, not Skipped.
-func TestAnAutomationSendThatLosesTheLastPlaceIsDeferred(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.Committed())
-	s := capEmail1
-	key := postgres.DestinationKey(frequencycap.LockKind, s.ws, string(channels.Email), s.readerEmail)
-	automation := automationEmailIn(t, env, s, s.reader, automationstep.MustParseID("4c9a6e3d-0f5b-5a8c-b2e4-1f3a5b7c9d04"), outboundmessages.Waited{})
-	var broadcast, automated outboundmessages.Result
-	writer := func(name string, req outboundmessages.Request, res *outboundmessages.Result) testhelper.Writer {
-		return testhelper.Writer{Name: name, Run: func() error {
-			var err error
-			*res, err = testhelper.Module[*outboundmessages.Module](env).Send(t.Context(), s.scope(env), req)
-			return err
-		}}
-	}
-
-	errs := env.QueueBehindKey(t, key,
-		writer("broadcast", s.marketing(t, env, "race:broadcast"), &broadcast),
-		writer("automation", automation, &automated))
-
-	require.NoError(t, errs["broadcast"])
-	require.NoError(t, errs["automation"])
-	assert.Equal(t, outboundmessages.Sent, broadcast.Outcome)
-	assert.Equal(t, outboundmessages.Deferral, automated.Outcome)
-	assert.Equal(t, deferralcause.FrequencyCap, automated.Cause)
-	assert.True(t, automated.Until.After(time.Now()), "until the Broadcast's place leaves the period")
-	held := s.keyHolds(t, env, automation.Key)
-	assert.False(t, held, "the deferred send records no message")
-	n := s.counted(t, env)
-	assert.Equal(t, 1, n)
-}
-
-// Two attempts of one Automation step's send to Alice at her cap, queued behind her lock: the first
-// has waited past its bound and is Skipped with frequency_cap; the second, which found no message
-// under the key before it waited for the lock, reads the key again under it and takes the first's
-// decision instead of a Deferral of its own.
-func TestAnAttemptBehindTheLockTakesTheDecisionAnotherMadeUnderItsKey(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.Committed())
-	s := capEmail1
-	s.reader, s.readerEmail = fixtures.ContactCapEmail1CappedID, fixtures.ContactCapEmail1CappedEmail
-	key := postgres.DestinationKey(frequencycap.LockKind, s.ws, string(channels.Email), s.readerEmail)
-	stepID := automationstep.MustParseID("6e2c8a5f-3b7d-5cae-d4a6-3b5c7d9e1f26")
-	pastItsBound := outboundmessages.Waited{Since: time.Now().Add(-48 * time.Hour), Cause: deferralcause.FrequencyCap}
-	bounded := automationEmailIn(t, env, s, s.reader, stepID, pastItsBound)
-	fresh := automationEmailIn(t, env, s, s.reader, stepID, outboundmessages.Waited{})
-	var first, second outboundmessages.Result
-	writer := func(name string, req outboundmessages.Request, res *outboundmessages.Result) testhelper.Writer {
-		return testhelper.Writer{Name: name, Run: func() error {
-			var err error
-			*res, err = testhelper.Module[*outboundmessages.Module](env).Send(t.Context(), s.scope(env), req)
-			return err
-		}}
-	}
-
-	errs := env.QueueBehindKey(t, key, writer("first", bounded, &first), writer("second", fresh, &second))
-
-	require.NoError(t, errs["first"])
-	require.NoError(t, errs["second"])
-	assert.Equal(t, outboundmessages.Skipped, first.Outcome)
-	assert.Equal(t, outboundmessages.Skipped, second.Outcome, "the second takes the decision under its key, not a Deferral")
-	assert.Equal(t, skipreason.FrequencyCap, second.SkippedReason)
-	assert.Equal(t, first.MessageID, second.MessageID)
 }

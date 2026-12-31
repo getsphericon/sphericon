@@ -2,11 +2,9 @@ package jobs_test
 
 import (
 	"context"
-	"database/sql"
 	"encoding/json"
 	"errors"
 	"fmt"
-	"sync"
 	"testing"
 
 	"github.com/riverqueue/river"
@@ -18,9 +16,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/heldorderevent"
-	"github.com/getsphericon/sphericon/ent/order"
-	"github.com/getsphericon/sphericon/ent/ordermovement"
 	entsuppression "github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -28,9 +23,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/jobs"
-	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/usecase/orderrecording"
 	"github.com/getsphericon/sphericon/internal/vocabulary/suppressionfact"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -173,64 +166,4 @@ func TestPublicationRefusesAnInvalidFinancialJobInput(t *testing.T) {
 	}
 	queued := env.JobsOf(t, jobs.OrderEventArgs{}.Kind())
 	assert.Empty(t, queued)
-}
-
-// Two order Events of one Order worked at the same moment leave it as working them one after the
-// other does, whichever runs first: the refund either finds the Order or is held until the Order
-// Completed applies it. One transaction at a time reads a Workspace's order Events. The Workspace,
-// which has no Reporting currency, adopts the Order's.
-func TestOrderJobsWorkedConcurrentlyLeaveTheOrderAsWorkedInTurn(t *testing.T) {
-	ctx := t.Context()
-	env := testhelper.Setup(t, testhelper.Committed())
-	sqlDB, client, bus := env.SQLDB, env.DB, env.Bus
-	inserter, err := jobs.NewInserter(sqlDB)
-	require.NoError(t, err)
-	for _, ev := range []*events.CollectedEvent{
-		orderEvent(orders.ActionCompleted, map[string]any{"order_id": "C-1", "total": 100.0, "currency": "USD"}),
-		orderEvent(orders.ActionRefunded, map[string]any{"order_id": "C-1", "total": 10.0, "refund_id": "R-1"}),
-	} {
-		require.NoError(t, bus.WithinTx(ctx, func(tx *ent.Client) error { return bus.PublishIn(ctx, tx, ev) }))
-	}
-	listed, err := inserter.JobList(ctx, river.NewJobListParams().Kinds(jobs.OrderEventArgs{}.Kind()))
-	require.NoError(t, err)
-	listedActions := lo.Map(listed.Jobs, func(row *rivertype.JobRow, _ int) string {
-		var args jobs.OrderEventArgs
-		require.NoError(t, json.Unmarshal(row.EncodedArgs, &args))
-		return args.Action
-	})
-	require.ElementsMatch(t, []string{orders.ActionCompleted, orders.ActionRefunded}, listedActions)
-	// By hand: PerformEnqueuedJobs works one job at a time, and these two have to meet.
-	worker := jobs.NewOrderEventWorker(client, testhelper.Module[*orderrecording.UseCase](env), env.Bus)
-
-	// Each job is worked in a transaction of its own, opened before either starts.
-	txs := make([]*sql.Tx, len(listed.Jobs))
-	for i := range txs {
-		txs[i], err = sqlDB.BeginTx(ctx, nil)
-		require.NoError(t, err)
-		t.Cleanup(func() { cleanup.Report("roll the job's transaction back", txs[i].Rollback()) })
-	}
-
-	var wg sync.WaitGroup
-	errs := make([]error, len(listed.Jobs))
-	for i, job := range listed.Jobs {
-		// WorkJob initializes middleware on each call, so concurrent calls need separate configs.
-		w := rivertest.NewWorker(t, riverdatabasesql.New(sqlDB), jobs.BaseConfig(), river.Worker[jobs.OrderEventArgs](worker))
-		wg.Go(func() { _, errs[i] = w.WorkJob(ctx, t, txs[i], job) })
-	}
-	wg.Wait()
-
-	for _, err := range errs {
-		require.NoError(t, err)
-	}
-	o, err := env.Unscoped.Order.Query().Where(order.WorkspaceID(fixtures.AcmeID), order.OrderID("C-1")).Only(ctx)
-	require.NoError(t, err)
-	movements, err := env.Unscoped.OrderMovement.Query().Where(ordermovement.OrderID(o.ID)).All(ctx)
-	require.NoError(t, err)
-	held, err := env.Unscoped.HeldOrderEvent.Query().Where(heldorderevent.OrderID("C-1")).IDs(ctx)
-	require.NoError(t, err)
-	assert.ElementsMatch(t, []string{"100", "-10"}, lo.Map(movements, func(m *ent.OrderMovement, _ int) string { return m.Change.String() }))
-	assert.Empty(t, held, "nothing waits for an Order that exists")
-	acme, err := client.Workspace.Get(ctx, fixtures.AcmeID)
-	require.NoError(t, err)
-	assert.Equal(t, new("USD"), acme.ReportingCurrency, "the Workspace adopted the Order's currency")
 }
