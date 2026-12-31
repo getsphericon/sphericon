@@ -31,6 +31,8 @@ func TestTheReviewsUnverifiedAreTheSegmentsContactsInThatChannelState(t *testing
 	require.NoError(t, err)
 
 	assert.Equal(t, siteapi.NewOptInt32(3), review.LeftOutUnverified)
+	// The Segment the number is of, which the console's link opens.
+	assert.Equal(t, siteapi.NewOptEntityID(idStr(fixtures.SegmentConfirmingAllID)), review.SegmentID)
 	assert.ElementsMatch(t, []siteapi.EntityID{
 		idStr(fixtures.ConfirmingVerifiedCapturedID), idStr(fixtures.ConfirmingUnverifiedID), idStr(fixtures.ConfirmingServiceConfirmedID),
 	}, lo.Map(listed.Items, func(r siteapi.SiteContactResource, _ int) siteapi.EntityID { return r.ID }))

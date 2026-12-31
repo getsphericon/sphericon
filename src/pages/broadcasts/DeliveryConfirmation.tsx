@@ -34,7 +34,7 @@ import { plannedStartOf } from './broadcastValues.ts'
 
 // What the confirmation reads of a Broadcast of any Channel (ADR 0210): its audience and Integration.
 type ConfirmedBroadcast = Pick<SiteBroadcastState, 'id' | 'segmentVersion'> &
-  Pick<SiteBroadcastFields, 'segmentId' | 'integrationId'>
+  Pick<SiteBroadcastFields, 'integrationId'>
 
 // What Schedule or Send now arms, shown before it does: the Recipients the saved Broadcast would
 // take now (ADR 0149) and every refusal Schedule would answer it with, both from its review
@@ -50,6 +50,7 @@ type ConfirmedBroadcast = Pick<SiteBroadcastState, 'id' | 'segmentVersion'> &
 export function DeliveryConfirmation({
   broadcast,
   channel,
+  segmentId,
   recipients,
   testRecipients,
   leftOutUnverified,
@@ -66,6 +67,9 @@ export function DeliveryConfirmation({
 }: {
   broadcast: ConfirmedBroadcast
   channel: BroadcastChannel
+  // The Segment the review read the Broadcast to be sent to, which the counts are of: another
+  // session may have changed it since the editor loaded. Undefined while none is chosen.
+  segmentId: string | undefined
   // The Recipients the review counted; undefined while no audience is chosen.
   recipients: number | undefined
   // How many of them are in the test share of a Split test (ADR 0152); undefined without one.
@@ -105,14 +109,14 @@ export function DeliveryConfirmation({
           {schedule?.kind === 'moment' && <Moment at={schedule.at} />}
           <SegmentAudience
             workspaceId={workspaceId}
-            segmentId={broadcast.segmentId ?? null}
+            segmentId={segmentId ?? null}
             segmentVersion={broadcast.segmentVersion}
           />
-          {broadcast.segmentId && recipients !== undefined ? (
+          {segmentId !== undefined && recipients !== undefined ? (
             <Recipients
               broadcast={broadcast}
               channel={channel}
-              segmentId={broadcast.segmentId}
+              segmentId={segmentId}
               recipients={recipients}
               testRecipients={testRecipients}
               leftOutUnverified={leftOutUnverified}

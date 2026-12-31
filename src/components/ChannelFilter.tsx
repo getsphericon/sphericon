@@ -24,10 +24,18 @@ export function ChannelFilter({
 }) {
   const { t } = useTranslation()
   const { table } = useDataGridContext()
-  const [chosen, setChosen] = useState(filtered)
-  const channel = states.length > 0 ? filtered : chosen
+  const [channel, setChosen] = useState(filtered)
+  const [routed, setRouted] = useState(filtered)
+  // The route's Channel is adopted when it changes with states, such as by the browser's history.
+  // A route with no state holds no Channel, which leaves the chip's own.
+  if (routed !== filtered) {
+    setRouted(filtered)
+    if (states.length > 0) {
+      setChosen(filtered)
+    }
+  }
   // Both params change in one navigation, which ends once the new list is in: until then the chip
-  // keeps the Channel itself, so a second state picked meanwhile is asked on it too.
+  // keeps the Channel itself, so a state picked meanwhile is asked on it too.
   const filterBy = (next: ChannelStateChannel | undefined, nextStates: ChannelState[]) => {
     setChosen(next)
     table.setColumnFilters((filters) => [

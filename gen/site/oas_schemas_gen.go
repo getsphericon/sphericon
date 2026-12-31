@@ -85230,6 +85230,9 @@ type SiteBroadcastReview struct {
 	// Who last changed the segment the broadcast is sent to: its author with the latest write. Absent
 	// while no segment is chosen or when nobody wrote the segment.
 	SegmentAuthor OptAuthor `json:"segmentAuthor"`
+	// The segment the broadcast is sent to as the review read it, the one `recipients` and
+	// `leftOutUnverified` are of: absent while no segment is chosen.
+	SegmentID OptEntityID `json:"segmentId"`
 	// The version of the segment `recipients` was counted on, the one Schedule would pin (ADR 0316):
 	// absent while no segment is chosen.
 	SegmentVersion OptVersionNumber `json:"segmentVersion"`
@@ -85272,6 +85275,11 @@ func (s *SiteBroadcastReview) GetAuthors() []Author {
 // GetSegmentAuthor returns the value of SegmentAuthor.
 func (s *SiteBroadcastReview) GetSegmentAuthor() OptAuthor {
 	return s.SegmentAuthor
+}
+
+// GetSegmentID returns the value of SegmentID.
+func (s *SiteBroadcastReview) GetSegmentID() OptEntityID {
+	return s.SegmentID
 }
 
 // GetSegmentVersion returns the value of SegmentVersion.
@@ -85327,6 +85335,11 @@ func (s *SiteBroadcastReview) SetAuthors(val []Author) {
 // SetSegmentAuthor sets the value of SegmentAuthor.
 func (s *SiteBroadcastReview) SetSegmentAuthor(val OptAuthor) {
 	s.SegmentAuthor = val
+}
+
+// SetSegmentID sets the value of SegmentID.
+func (s *SiteBroadcastReview) SetSegmentID(val OptEntityID) {
+	s.SegmentID = val
 }
 
 // SetSegmentVersion sets the value of SegmentVersion.

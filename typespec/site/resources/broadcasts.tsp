@@ -44,6 +44,9 @@ model SiteBroadcastReview {
   /** Who last changed the segment the broadcast is sent to: its author with the latest write. Absent while no segment is chosen or when nobody wrote the segment */
   segmentAuthor?: Author;
 
+  /** The segment the broadcast is sent to as the review read it, the one `recipients` and `leftOutUnverified` are of: absent while no segment is chosen */
+  segmentId?: EntityId;
+
   /** The version of the segment `recipients` was counted on, the one Schedule would pin (ADR 0316): absent while no segment is chosen */
   segmentVersion?: VersionNumber;
 

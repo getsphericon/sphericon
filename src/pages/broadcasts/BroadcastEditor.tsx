@@ -67,6 +67,7 @@ type ScheduleAction = SiteScheduleBroadcastInput & { action: 'schedule' }
 type Confirming = Pick<
   SiteBroadcastReview,
   | 'revision'
+  | 'segmentId'
   | 'recipients'
   | 'testRecipients'
   | 'leftOutUnverified'
@@ -115,6 +116,7 @@ function DeliveryModal({
         <DeliveryConfirmation
           broadcast={broadcast}
           channel={channel}
+          segmentId={confirming.segmentId}
           recipients={confirming.recipients}
           testRecipients={confirming.testRecipients}
           leftOutUnverified={confirming.leftOutUnverified}

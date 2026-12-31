@@ -9419,6 +9419,7 @@ export const SiteBroadcastReview = zod.object({
   "revision": Revision.describe('The broadcast\'s revision the review was computed on (ADR 0119): Schedule and Send name the revision they approve'),
   "authors": zod.array(Author).describe('Every author of a change to the broadcast since it was last scheduled or sent, earliest first'),
   "segmentAuthor": Author.exactOptional().describe('Who last changed the segment the broadcast is sent to: its author with the latest write. Absent while no segment is chosen or when nobody wrote the segment'),
+  "segmentId": EntityId.exactOptional().describe('The segment the broadcast is sent to as the review read it, the one `recipients` and `leftOutUnverified` are of: absent while no segment is chosen'),
   "segmentVersion": VersionNumber.exactOptional().describe('The version of the segment `recipients` was counted on, the one Schedule would pin (ADR 0316): absent while no segment is chosen'),
   "hosts": zod.array(ReviewHost).describe('Every host the broadcast\'s links and images reach, each once and by name, then the links whose host is decided per recipient'),
   "recipients": zod.int().exactOptional().describe('The recipients the broadcast would take now, the count Schedule answers (ADR 0149): absent while no audience is chosen or the audience cannot be counted'),

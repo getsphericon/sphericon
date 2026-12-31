@@ -2310,6 +2310,7 @@ func (c *ConverterImpl) BroadcastReviewToResource(source broadcasts.Review) site
 	siteapiSiteBroadcastReview.Revision = revision(source.Revision)
 	siteapiSiteBroadcastReview.Authors = c.AuthorsToResources(source.Authors)
 	siteapiSiteBroadcastReview.SegmentAuthor = optAuthor(c, source.SegmentAuthor)
+	siteapiSiteBroadcastReview.SegmentID = optEntityID(source.SegmentID)
 	siteapiSiteBroadcastReview.SegmentVersion = optVersionNumber(source.SegmentVersion)
 	siteapiSiteBroadcastReview.Hosts = make([]site.ReviewHost, len(source.Hosts))
 	for i := 0; i < len(source.Hosts); i++ {

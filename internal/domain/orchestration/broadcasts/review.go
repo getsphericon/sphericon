@@ -29,6 +29,9 @@ type Review struct {
 	Revision      int64
 	Authors       []ent.AuthorRecord
 	SegmentAuthor *ent.AuthorRecord
+	// SegmentID is the Segment of the Broadcast as this review read it, the one Recipients and
+	// LeftOutUnverified are of; nil while none is chosen.
+	SegmentID *int64
 	// SegmentVersion is the version of the Segment Recipients counts, the one Schedule would pin (ADR
 	// 0316); nil while there is no audience to count.
 	SegmentVersion *int64
@@ -102,7 +105,7 @@ func (m *Module) Review(ctx context.Context, s *ent.Scoped, id int64, in ReviewI
 	if err != nil {
 		return Review{}, err
 	}
-	return Review{Revision: b.Revision, Authors: authors, SegmentAuthor: segmentAuthor, SegmentVersion: audience.segmentVersion, Hosts: hosts, Recipients: audience.recipients, TestRecipients: audience.testRecipients, LeftOutUnverified: audience.leftOutUnverified, SampleSize: size, Refusals: refusals, Warnings: warnings}, nil
+	return Review{Revision: b.Revision, Authors: authors, SegmentAuthor: segmentAuthor, SegmentID: b.SegmentID, SegmentVersion: audience.segmentVersion, Hosts: hosts, Recipients: audience.recipients, TestRecipients: audience.testRecipients, LeftOutUnverified: audience.leftOutUnverified, SampleSize: size, Refusals: refusals, Warnings: warnings}, nil
 }
 
 // ReviewLocal is Review for a planned start as the frontend names it, read on the Workspace's clock.

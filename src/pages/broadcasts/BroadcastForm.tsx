@@ -43,7 +43,8 @@ const blankBasics: BroadcastBasics = {
 // What a Channel's editor hands the shell besides its form's fields: the note under the audience,
 // a notice above the checklist, its From row, its own rows and its message.
 interface ShellProps extends ChecklistProps {
-  note: string
+  // A string is shown as a hint; an element shows its own, such as one that reads its wording.
+  note: ReactNode
   notice?: ReactNode
   from: Pick<ChecklistRow, 'summary' | 'done' | 'warn' | 'fields' | 'panel'>
   rows?: ChecklistRow[]
@@ -177,7 +178,7 @@ export const BroadcastShell = withFieldGroup({
                 />
               )}
             </group.AppField>
-            <InlineHint>{note}</InlineHint>
+            {typeof note === 'string' ? <InlineHint>{note}</InlineHint> : note}
           </Stack>
         ),
       },

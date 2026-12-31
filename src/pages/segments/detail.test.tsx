@@ -49,6 +49,7 @@ import {
 } from '../../test/payloads.ts'
 import { serveRemoteImage } from '../../test/remoteImage.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
+import { requestGate } from '../../test/requestGate.ts'
 import { linkTarget, routeMount, withSearch } from '../../test/routeMount.ts'
 import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
@@ -294,6 +295,70 @@ test("asks for the Contacts in the route's Channel state", async () => {
   await expect.element(screen.getByText('typo@example.com')).toBeInTheDocument()
   await expect.element(screen.getByText('Email: Not verified')).toBeInTheDocument()
   expect(asked).toContainEqual(['email', ['not_verified']])
+  await expectAccessible()
+})
+
+// Holds the answer of the requests the test waits on, and lets the others through.
+async function holdOn(gate: ReturnType<typeof requestGate>, held: boolean) {
+  if (held) {
+    await gate.hold()
+  }
+}
+
+// The list's answer for the Channel picked is not in yet, so the route still holds the one before: the
+// state picked meanwhile is asked on the Channel the chip shows.
+test('a Channel picked while the list loads is kept when a state is picked next', async () => {
+  const gate = requestGate()
+  const asked: (string | string[] | null)[][] = []
+  worker.use(
+    SEGMENT,
+    http.get<{ workspaceId: string; segmentId: string }>(
+      getSiteSegmentContactsListUrl(':workspaceId', ':segmentId'),
+      async ({ request }) => {
+        const query = new URL(request.url).searchParams
+        asked.push([query.get('channel'), query.getAll('channelState')])
+        await holdOn(gate, query.get('channel') === 'sms')
+        return HttpResponse.json(page([contact(30, 'typo@example.com')]))
+      },
+    ),
+  )
+  const { screen, router } = await renderWithRouter(
+    <SegmentDetailPage />,
+    withSearch(MOUNT, { tab: 'contacts', channel: 'email', channelState: '["not_verified"]' }),
+  )
+  await screen.getByText('Email: Not verified').click()
+  await screen.getByRole('combobox', { name: 'Channel' }).click()
+  await screen.getByRole('option', { name: 'SMS' }).click()
+  await gate.received
+  await screen.getByRole('checkbox', { name: 'Suppressed' }).click()
+  gate.release()
+
+  await expect.poll(() => asked.at(-1)).toEqual(['sms', ['not_verified', 'suppressed']])
+  await expect
+    .poll(() => router.state.location.search)
+    .toMatchObject({ channel: 'sms', channelState: ['not_verified', 'suppressed'] })
+  await expectAccessible()
+})
+
+// A link or the browser's history changes the route's Channel without the chip, which then shows
+// that one.
+test('the chip shows the Channel of a route changed from outside it', async () => {
+  worker.use(
+    SEGMENT,
+    getSiteSegmentContactsListMockHandler(page([contact(30, 'typo@example.com')])),
+  )
+  const { screen, router } = await renderWithRouter(
+    <SegmentDetailPage />,
+    withSearch(MOUNT, { tab: 'contacts', channel: 'email', channelState: '["not_verified"]' }),
+  )
+  await expect.element(screen.getByText('Email: Not verified')).toBeVisible()
+
+  await router.navigate({
+    to: '.',
+    search: { tab: 'contacts', channel: 'sms', channelState: ['not_verified'] },
+  })
+
+  await expect.element(screen.getByText('SMS: Not verified')).toBeVisible()
   await expectAccessible()
 })
 

@@ -1,6 +1,5 @@
 import { Accordion, Group, Stack } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
-import { useQuery } from '@tanstack/react-query'
 import { isEqual, omit, range } from 'es-toolkit'
 import { useTranslation } from 'react-i18next'
 import * as z from 'zod'
@@ -16,7 +15,6 @@ import {
   siteUpdateEmailBroadcastInputVariantsMin,
 } from '../../../generated/site-orval/forms.ts'
 import type { SiteEmailBroadcastResource } from '../../../generated/site-orval/models.ts'
-import { getSiteWorkspacesGetVerifiedAddressRuleQueryOptions } from '../../../generated/site-orval/site-workspaces/site-workspaces.ts'
 import { Route as workspaceRoute } from '../../../routes/workspaces/$workspaceId/route.tsx'
 import { variantLetter } from '../../../utils/broadcastVariant.ts'
 import { formatMailbox } from '../../../utils/emailAddress.ts'
@@ -28,6 +26,7 @@ import { SenderSelect } from '../SenderSelect.tsx'
 import { SPLIT_SETTINGS, splitTestProps, SplitTestSettings } from '../SplitTestSettings.tsx'
 import { useBroadcastSender } from '../useBroadcastSender.ts'
 import { VariantTabs } from '../VariantTabs.tsx'
+import { AudienceNote } from './AudienceNote.tsx'
 import { DomainChoicePaging, FromAddressInputs, FromDomainHints } from './FromAddressInputs.tsx'
 import { useEmailSendingDomains } from './useEmailSendingDomains.ts'
 
@@ -68,16 +67,6 @@ const blankEmail: EmailBroadcastValues = {
 
 const noWarnings: Required<Pick<SiteEmailBroadcastResource, 'warnings'>> = { warnings: [] }
 
-// What the audience leaves out besides who the Segment does not match: with the verified address
-// rule on, unverified addresses too (ADR 0428).
-function useAudienceNote(workspaceId: string) {
-  const { t } = useTranslation()
-  const rule = useQuery(getSiteWorkspacesGetVerifiedAddressRuleQueryOptions(workspaceId))
-  return rule.data?.requireVerifiedAddress
-    ? t(($) => $.broadcasts.segmentNoteVerifiedOnly)
-    : t(($) => $.broadcasts.segmentNote)
-}
-
 // The editor of an email Broadcast: the shared checklist, its From, subject and message. It
 // reaches every Contact of the Segment with an address, so the Send cap counts the Segment's match.
 export const EmailBroadcastForm = withForm({
@@ -105,7 +94,6 @@ export const EmailBroadcastForm = withForm({
     const subject = useSelector(form.store, (state) => state.values.variants[0]?.subject ?? '')
     const integrationId = useSelector(form.store, (state) => state.values.integrationId)
     const sender = useBroadcastSender('email', integrationId)
-    const note = useAudienceNote(workspaceId)
     const config = sender.selected?.config
     // The Test inbox takes any From and delivers nothing outside sphericon (ADR 0233).
     const throughInbox = sender.selected !== undefined && isBuiltIn(sender.selected)
@@ -126,7 +114,7 @@ export const EmailBroadcastForm = withForm({
         form={form}
         fields={BASICS}
         {...props}
-        note={note}
+        note={<AudienceNote workspaceId={workspaceId} />}
         notice={<MarketingEmailNotices workspaceId={workspaceId} />}
         from={{
           summary:

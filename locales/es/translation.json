@@ -1813,6 +1813,7 @@
     "scheduleZone": "Según el reloj del espacio de trabajo: {{zone}}",
     "searchPlaceholder": "Buscar por nombre",
     "segmentNote": "Los contactos dados de baja siempre se excluyen",
+    "segmentNoteError": "No se pudo cargar la regla del correo verificado",
     "segmentNoteSms": "Se envía a los contactos cuyo teléfono tiene una confirmación de SMS y no se ha dado de baja de los SMS. Cada número se vuelve a comprobar al enviar su SMS.",
     "segmentNoteTelegram": "Se envía a los contactos con un chat de Telegram vinculado a este bot que no hayan detenido los mensajes de Telegram. Un contacto con varios chats recibe un mensaje en cada uno y cuenta una vez.",
     "segmentNoteVerifiedOnly": "Los contactos dados de baja y las direcciones sin verificar se excluyen",

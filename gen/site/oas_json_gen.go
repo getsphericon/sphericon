@@ -129472,6 +129472,12 @@ func (s *SiteBroadcastReview) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
+		if s.SegmentID.Set {
+			e.FieldStart("segmentId")
+			s.SegmentID.Encode(e)
+		}
+	}
+	{
 		if s.SegmentVersion.Set {
 			e.FieldStart("segmentVersion")
 			s.SegmentVersion.Encode(e)
@@ -129527,18 +129533,19 @@ func (s *SiteBroadcastReview) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteBroadcastReview = [11]string{
+var jsonFieldsNameOfSiteBroadcastReview = [12]string{
 	0:  "revision",
 	1:  "authors",
 	2:  "segmentAuthor",
-	3:  "segmentVersion",
-	4:  "hosts",
-	5:  "recipients",
-	6:  "testRecipients",
-	7:  "leftOutUnverified",
-	8:  "sampleSize",
-	9:  "refusals",
-	10: "warnings",
+	3:  "segmentId",
+	4:  "segmentVersion",
+	5:  "hosts",
+	6:  "recipients",
+	7:  "testRecipients",
+	8:  "leftOutUnverified",
+	9:  "sampleSize",
+	10: "refusals",
+	11: "warnings",
 }
 
 // Decode decodes SiteBroadcastReview from json.
@@ -129588,6 +129595,16 @@ func (s *SiteBroadcastReview) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"segmentAuthor\"")
 			}
+		case "segmentId":
+			if err := func() error {
+				s.SegmentID.Reset()
+				if err := s.SegmentID.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"segmentId\"")
+			}
 		case "segmentVersion":
 			if err := func() error {
 				s.SegmentVersion.Reset()
@@ -129599,7 +129616,7 @@ func (s *SiteBroadcastReview) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"segmentVersion\"")
 			}
 		case "hosts":
-			requiredBitSet[0] |= 1 << 4
+			requiredBitSet[0] |= 1 << 5
 			if err := func() error {
 				s.Hosts = make([]ReviewHost, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -129657,7 +129674,7 @@ func (s *SiteBroadcastReview) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"sampleSize\"")
 			}
 		case "refusals":
-			requiredBitSet[1] |= 1 << 1
+			requiredBitSet[1] |= 1 << 2
 			if err := func() error {
 				s.Refusals = make([]SiteReviewRefusal, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -129675,7 +129692,7 @@ func (s *SiteBroadcastReview) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"refusals\"")
 			}
 		case "warnings":
-			requiredBitSet[1] |= 1 << 2
+			requiredBitSet[1] |= 1 << 3
 			if err := func() error {
 				s.Warnings = make([]ReviewWarning, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -129702,8 +129719,8 @@ func (s *SiteBroadcastReview) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
-		0b00010011,
-		0b00000110,
+		0b00100011,
+		0b00001100,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

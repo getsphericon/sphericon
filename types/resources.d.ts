@@ -1649,6 +1649,7 @@ export default interface Resources {
       "scheduledFor": "Scheduled for {{date}}",
       "searchPlaceholder": "Search by name",
       "segmentNote": "Unsubscribed contacts are always excluded",
+      "segmentNoteError": "Couldn't load the verified address rule",
       "segmentNoteSms": "It goes to the contacts whose phone has an SMS confirmation and has not opted out of texts. Each number is checked again when its text is sent.",
       "segmentNoteTelegram": "It goes to the contacts with a Telegram chat bound to this bot who have not stopped Telegram messages. A contact with several chats gets one message in each and counts once.",
       "segmentNoteVerifiedOnly": "Unsubscribed contacts and unverified addresses are excluded",
