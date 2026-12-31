@@ -279,7 +279,11 @@ func (m *SubmissionConfirmations) observeIn(ctx context.Context, s *ent.Scoped, 
 	if err != nil || !ask {
 		return err
 	}
-	return m.requests.AskByFormIn(ctx, s, target)
+	setUp, err := m.requests.AskByFormIn(ctx, s, target)
+	if err != nil || setUp {
+		return err
+	}
+	return m.consent.GrantFormPermission(ctx, s, target, at)
 }
 
 // submissionVersion keeps a formerly visible version eligible briefly while its open displays finish.

@@ -83,6 +83,10 @@ Organization's InvitedAddress rows and the rows the request admits are one step,
 requests, from one Workspace or from two, cannot both pass the check on the last place. They hold no
 use.
 
+The switch of the verified address rule (`workspaceview.UseCase.SetVerifiedAddressRule`, ADR 0428) holds it, as the
+Publish of an On-site form does, so the rule is never on over a live form that asks for an email while the
+Workspace has no confirmation email set up: each checks for the other under the lock. It holds no use.
+
 `contacts.TagMatching` and `UntagMatching` hold it so that a second bulk change of one Tag sees the
 queued batches of the first and is refused. They hold no use; the batches themselves run without it.
 

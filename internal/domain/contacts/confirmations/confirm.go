@@ -121,9 +121,8 @@ func (m *Module) grantFormTracking(ctx context.Context, s *ent.Scoped, in engage
 // ObserveForm decides what a form submit observing target's address does to its consent, in the
 // transaction s is bound to. It reports whether the person must confirm the address (double
 // opt-in): the Workspace sends marketing email only to a Verified address or the address opted out of everything, and the
-// caller then sends the confirmation request, which this module cannot. Otherwise, when the
-// submit carried the permission (target.FormEngagementConsentAt), it grants the address Engagement
-// tracking consent as of observedAt, a standing refusal of tracking left as it is. The confirmation
+// caller then sends the confirmation request, which this module cannot. Otherwise it grants what the
+// submit permitted (grantFormPermission). The confirmation
 // carry (Carry) and the import (contactimports) keep their own rules: Carry moves a Confirmation
 // that already exists and an import records consent its file names with evidence; neither asks a
 // person to confirm.
@@ -139,10 +138,27 @@ func (m *Module) ObserveForm(ctx context.Context, s *ent.Scoped, target linktarg
 	if err != nil || optedOut {
 		return optedOut, err
 	}
-	if target.FormEngagementConsentAt == 0 {
-		return false, nil
+	return false, m.grantFormPermission(ctx, s, target, observedAt)
+}
+
+// GrantFormPermission applies the permission of a form submit that no confirmation email can ask for,
+// since the Workspace has none set up: no click would bring it later. An address that opted out of
+// everything is left as it is, since only the person's own confirmation returns it.
+func (m *Module) GrantFormPermission(ctx context.Context, s *ent.Scoped, target linktarget.Confirmation, observedAt time.Time) error {
+	optedOut, err := m.unsubs.OptedOutOfEverything(ctx, s, channels.Email, target.Destination)
+	if err != nil || optedOut {
+		return err
 	}
-	return false, m.grantFormTracking(ctx, s, engagementtracking.RecordInput{Destination: target.Destination, OccurredAt: observedAt})
+	return m.grantFormPermission(ctx, s, target, observedAt)
+}
+
+// grantFormPermission grants target's address Engagement tracking consent as of observedAt when the
+// submit carried the permission (target.FormEngagementConsentAt), a standing refusal of tracking left as it is.
+func (m *Module) grantFormPermission(ctx context.Context, s *ent.Scoped, target linktarget.Confirmation, observedAt time.Time) error {
+	if target.FormEngagementConsentAt == 0 {
+		return nil
+	}
+	return m.grantFormTracking(ctx, s, engagementtracking.RecordInput{Destination: target.Destination, OccurredAt: observedAt})
 }
 
 // leftEverything reports whether an opt-out of everything stands on the address, read under the stamp

@@ -146712,6 +146712,8 @@ func (s *SiteErrorCode) Decode(d *jx.Decoder) error {
 		*s = SiteErrorCodePostalAddressRequired
 	case SiteErrorCodeConsentStatementRequired:
 		*s = SiteErrorCodeConsentStatementRequired
+	case SiteErrorCodeConfirmationEmailRequired:
+		*s = SiteErrorCodeConfirmationEmailRequired
 	case SiteErrorCodeLocalTimePassed:
 		*s = SiteErrorCodeLocalTimePassed
 	case SiteErrorCodeUnverifiedFrom:

@@ -1033,7 +1033,9 @@ export const useSiteOnsiteFormsPreview = <TError = globalThis.Error & { info?: S
 }
 
 /**
- * Make the approved definition live.
+ * Make the approved definition live. While marketing email goes only to a Verified address, a form
+ * that asks for an email is refused with 409 `confirmation_email_required` until the confirmation
+ * email is set up (ADR 0428).
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
@@ -1110,7 +1112,11 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
    */
 workspaceId: string;onsiteFormId: string;data: RevisionInput}
 
-    /** Make the approved definition live. */
+    /**
+ * Make the approved definition live. While marketing email goes only to a Verified address, a form
+ * that asks for an email is refused with 409 `confirmation_email_required` until the confirmation
+ * email is set up (ADR 0428).
+ */
 export const useSiteOnsiteFormsPublish = <TError = globalThis.Error & { info?: SiteError; status?: number },
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteOnsiteFormsPublish>>, TError,SiteOnsiteFormsPublishMutationVariables, TContext>, fetch?: RequestInit}
  , queryClient?: QueryClient): UseMutationResult<
@@ -1460,7 +1466,8 @@ export const useSiteOnsiteFormsRevert = <TError = globalThis.Error & { info?: Si
 }
 
 /**
- * Review a saved draft or the live version that would be reactivated.
+ * Review a saved draft or the live version that would be reactivated. It is refused as its Publish
+ * would be.
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
@@ -1530,7 +1537,8 @@ export type SiteOnsiteFormsReviewQueryError = globalThis.Error & { info?: SiteEr
 
 
 /**
- * Review a saved draft or the live version that would be reactivated.
+ * Review a saved draft or the live version that would be reactivated. It is refused as its Publish
+ * would be.
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
@@ -1546,7 +1554,8 @@ export function useSiteOnsiteFormsReview<TData = Awaited<ReturnType<typeof siteO
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOnsiteFormsReview>>, TError> }
 /**
- * Review a saved draft or the live version that would be reactivated.
+ * Review a saved draft or the live version that would be reactivated. It is refused as its Publish
+ * would be.
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
@@ -1562,7 +1571,8 @@ export function useSiteOnsiteFormsReview<TData = Awaited<ReturnType<typeof siteO
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOnsiteFormsReview>>, TError> }
 /**
- * Review a saved draft or the live version that would be reactivated.
+ * Review a saved draft or the live version that would be reactivated. It is refused as its Publish
+ * would be.
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
@@ -1572,7 +1582,8 @@ export function useSiteOnsiteFormsReview<TData = Awaited<ReturnType<typeof siteO
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOnsiteFormsReview>>, TError> }
 /**
- * Review a saved draft or the live version that would be reactivated.
+ * Review a saved draft or the live version that would be reactivated. It is refused as its Publish
+ * would be.
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
@@ -1618,7 +1629,8 @@ export type SiteOnsiteFormsReviewSuspenseQueryError = globalThis.Error & { info?
 
 
 /**
- * Review a saved draft or the live version that would be reactivated.
+ * Review a saved draft or the live version that would be reactivated. It is refused as its Publish
+ * would be.
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
@@ -1628,7 +1640,8 @@ export function useSiteOnsiteFormsReviewSuspense<TData = Awaited<ReturnType<type
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOnsiteFormsReview>>, TError> }
 /**
- * Review a saved draft or the live version that would be reactivated.
+ * Review a saved draft or the live version that would be reactivated. It is refused as its Publish
+ * would be.
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
@@ -1638,7 +1651,8 @@ export function useSiteOnsiteFormsReviewSuspense<TData = Awaited<ReturnType<type
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOnsiteFormsReview>>, TError> }
 /**
- * Review a saved draft or the live version that would be reactivated.
+ * Review a saved draft or the live version that would be reactivated. It is refused as its Publish
+ * would be.
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
@@ -1648,7 +1662,8 @@ export function useSiteOnsiteFormsReviewSuspense<TData = Awaited<ReturnType<type
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOnsiteFormsReview>>, TError> }
 /**
- * Review a saved draft or the live version that would be reactivated.
+ * Review a saved draft or the live version that would be reactivated. It is refused as its Publish
+ * would be.
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */

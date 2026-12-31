@@ -227,6 +227,13 @@ export function isConsentStatementRequiredError(error: unknown) {
   return hasSiteCode(error, 409, SiteErrorCode.consent_statement_required)
 }
 
+// A 409 problem with code confirmation_email_required: a form that asks for an email needs the
+// Workspace's confirmation email while marketing email goes only to a Verified address (ADR 0428); the
+// refusal points the person to the setting.
+export function isConfirmationEmailRequiredError(error: unknown) {
+  return hasSiteCode(error, 409, SiteErrorCode.confirmation_email_required)
+}
+
 // A 409 problem with code local_time_passed: the local time of a Local-time schedule has already come
 // in the first time zone to reach it (ADR 0157); its detail names the earliest date it can still take.
 export function isLocalTimePassedError(error: unknown) {

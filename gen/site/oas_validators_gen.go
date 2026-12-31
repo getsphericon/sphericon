@@ -40320,6 +40320,8 @@ func (s SiteErrorCode) Validate() error {
 		return nil
 	case "consent_statement_required":
 		return nil
+	case "confirmation_email_required":
+		return nil
 	case "local_time_passed":
 		return nil
 	case "unverified_from":

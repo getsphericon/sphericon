@@ -18,6 +18,7 @@ import {
   useSiteWorkspacesSetConfirmationEmail,
 } from '../../../generated/site-orval/site-workspaces/site-workspaces.ts'
 import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
+import { confirmationEmailAnchor } from '../../../utils/settingAnchors.ts'
 
 // The confirmation email as the form holds it: its update's input, which the read is (ADR 0206).
 // A blank name, subject or other text shows, and goes out as, its default.
@@ -161,7 +162,7 @@ function ConfirmationEmailLines({ email }: { email: SiteConfirmationEmail }) {
 export function ConfirmationEmailSection({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation()
   return (
-    <Stack gap="xs">
+    <Stack gap="xs" id={confirmationEmailAnchor}>
       <Title order={2}>{t(($) => $.settings.confirmationEmail.title)}</Title>
       <Text variant="description" size="sm" c="dimmed">
         {t(($) => $.settings.confirmationEmail.preferenceLink)}

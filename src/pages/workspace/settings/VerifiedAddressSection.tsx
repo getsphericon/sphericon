@@ -10,6 +10,7 @@ import {
   useSiteWorkspacesSetVerifiedAddressRule,
 } from '../../../generated/site-orval/site-workspaces/site-workspaces.ts'
 import { useConfirmation } from '../../../hooks/useConfirmation.tsx'
+import { useConfirmationEmailRefusal } from '../../../hooks/useConfirmationEmailRefusal.tsx'
 import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
 import { can } from '../../../utils/permissions.ts'
 
@@ -42,14 +43,16 @@ function VerifiedAddressRule({ workspace }: { workspace: SiteWorkspaceResource }
   const { data } = useSuspenseQuery(
     getSiteWorkspacesGetVerifiedAddressRuleSuspenseQueryOptions(workspace.id),
   )
+  const errorTitle = t(($) => $.settings.verifiedAddress.errorTitle)
+  const refuseWithoutConfirmationEmail = useConfirmationEmailRefusal(workspace.id, errorTitle)
   const mutation = useSiteWorkspacesSetVerifiedAddressRule({
     mutation: {
       onSuccess: () => actionFeedback.success(t(($) => $.settings.verifiedAddress.saved)),
-      onError: (error) =>
-        actionFeedback.error(
-          error,
-          t(($) => $.settings.verifiedAddress.errorTitle),
-        ),
+      onError: (error) => {
+        if (!refuseWithoutConfirmationEmail(error)) {
+          actionFeedback.error(error, errorTitle)
+        }
+      },
     },
   })
   const on = data.requireVerifiedAddress

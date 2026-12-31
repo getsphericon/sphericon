@@ -4767,6 +4767,7 @@
       "loadError": "Error al cargar el correo de confirmación",
       "preferenceLink": "Los destinatarios necesitan que tu correo de confirmación esté configurado para volver a una suscripción desde un enlace de preferencias antiguo.",
       "saveErrorTitle": "No se pudo guardar el correo de confirmación",
+      "setUpLink": "Configurar el correo de confirmación",
       "subjectLabel": "Asunto",
       "title": "Correo de confirmación"
     },

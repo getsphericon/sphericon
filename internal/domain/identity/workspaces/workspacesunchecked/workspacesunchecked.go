@@ -318,6 +318,13 @@ func forgetCustomer(u *ent.WorkspaceUpdate) {
 		ClearSuspensionReason()
 }
 
+// SetVerifiedAddressRule sets whether marketing email goes only to a Verified address (ADR 0428), an edit
+// made on revision as every edit of its settings is (ADR 0119). It verifies no address. The use case checks
+// first, under the Workspace lock, that no live On-site form needs a confirmation email that is not set up.
+func (m *Module) SetVerifiedAddressRule(ctx context.Context, l *ent.WorkspaceLocked, revision *int64, required bool) (*ent.Workspace, error) {
+	return l.Scope().EditWorkspaceAt(revision).Refusing(workspaces.ErrNotFound, workspaces.ErrRevisionChanged).SetRequireVerifiedAddress(required).Save(ctx)
+}
+
 // ConfirmationEmail is a save of the confirmation email's settings, opened on its input with the
 // From held to the rule of an address (validation.ParseEmail: in its Email case, a single bare
 // address). The use case checks that From against the Workspace's verified Sending domains, which

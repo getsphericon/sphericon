@@ -209,31 +209,32 @@ func (m *Module) askByPerson(ctx context.Context, s *ent.Scoped, link linktarget
 	return Accepted, m.enqueue(ctx, s, outboundmessages.AskedByPerson, link)
 }
 
-// AskByFormIn queues the confirmation email in the Form submit's transaction. A visitor
-// receives the same successful response when no confirmation email is configured or when a
-// Suppression or the per-address budget blocks delivery.
-func (m *Module) AskByFormIn(ctx context.Context, s *ent.Scoped, target linktarget.Confirmation) error {
+// AskByFormIn queues the confirmation email in the Form submit's transaction. It reports whether the
+// Workspace has that email set up: without it nothing is asked. A
+// Suppression or the per-address budget that holds the email back is not reported, and the visitor
+// receives the same successful response in every case.
+func (m *Module) AskByFormIn(ctx context.Context, s *ent.Scoped, target linktarget.Confirmation) (bool, error) {
 	if err := m.setUp(ctx, s); err != nil {
 		if errors.Is(err, workspaces.ErrConfirmationEmailRequired) {
-			return nil
+			return false, nil
 		}
-		return err
+		return false, err
 	}
 	address, err := emailaddress.Parse(target.Destination)
 	if err != nil {
-		return err
+		return true, err
 	}
 	dec, err := m.eligibility.Check(ctx, s, eligibility.CheckInput{
 		Channel: channels.Email, Destination: address.String(), Mode: eligibility.ConfirmationByPerson(),
 	})
 	if err != nil || !dec.Eligible {
-		return err
+		return true, err
 	}
 	refusal, err := m.budget.TakeConfirmationIn(ctx, m.bus, s, address)
 	if err != nil || refusal.Wait > 0 {
-		return err
+		return true, err
 	}
-	return m.bus.EnqueueIn(ctx, s, job(s.WorkspaceID(), outboundmessages.AskedByPerson, target), nil)
+	return true, m.bus.EnqueueIn(ctx, s, job(s.WorkspaceID(), outboundmessages.AskedByPerson, target), nil)
 }
 
 // Page is what the confirmation page of a link shows (ADR 0013): whether the link has expired, and

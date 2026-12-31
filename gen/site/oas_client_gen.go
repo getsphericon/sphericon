@@ -1855,7 +1855,9 @@ type Invoker interface {
 	SiteOnsiteFormsPreview(ctx context.Context, request *RevisionInput, params SiteOnsiteFormsPreviewParams, options ...RequestOption) (*SiteOnsiteFormPreview, error)
 	// SiteOnsiteFormsPublish invokes SiteOnsiteForms_publish operation.
 	//
-	// Make the approved definition live.
+	// Make the approved definition live. While marketing email goes only to a Verified address, a form
+	// that asks for an email is refused with 409 `confirmation_email_required` until the confirmation
+	// email is set up (ADR 0428).
 	//
 	// POST /workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/publish
 	SiteOnsiteFormsPublish(ctx context.Context, request *RevisionInput, params SiteOnsiteFormsPublishParams, options ...RequestOption) (*SiteOnsiteFormResource, error)
@@ -1867,7 +1869,8 @@ type Invoker interface {
 	SiteOnsiteFormsRevert(ctx context.Context, request *RevisionInput, params SiteOnsiteFormsRevertParams, options ...RequestOption) (*SiteOnsiteFormResource, error)
 	// SiteOnsiteFormsReview invokes SiteOnsiteForms_review operation.
 	//
-	// Review a saved draft or the live version that would be reactivated.
+	// Review a saved draft or the live version that would be reactivated. It is refused as its Publish
+	// would be.
 	//
 	// GET /workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/review
 	SiteOnsiteFormsReview(ctx context.Context, params SiteOnsiteFormsReviewParams, options ...RequestOption) (*SiteOnsiteFormReview, error)
@@ -3460,8 +3463,9 @@ type Invoker interface {
 	//
 	// Set whether marketing email goes only to a Verified address (Owner and Admin, ADR 0428). Only a
 	// person changes it, here: neither `/api` nor MCP does. It decides every marketing email sent from
-	// then on. Turning it on verifies no address and needs no confirmation email. Setting the value it has
-	// changes nothing. A change is recorded as an Audit entry.
+	// then on. Turning it on verifies no address and needs no confirmation email, unless a live On-site
+	// form asks for an email: 409 `confirmation_email_required` until that email is set up. Setting the
+	// value it has changes nothing. A change is recorded as an Audit entry.
 	//
 	// PUT /workspaces/{workspaceId}/verified-address-rule
 	SiteWorkspacesSetVerifiedAddressRule(ctx context.Context, request *SiteSetVerifiedAddressRuleInput, params SiteWorkspacesSetVerifiedAddressRuleParams, options ...RequestOption) (*SiteVerifiedAddressRuleResource, error)
@@ -48756,7 +48760,9 @@ func (c *Client) sendSiteOnsiteFormsPreview(ctx context.Context, request *Revisi
 
 // SiteOnsiteFormsPublish invokes SiteOnsiteForms_publish operation.
 //
-// Make the approved definition live.
+// Make the approved definition live. While marketing email goes only to a Verified address, a form
+// that asks for an email is refused with 409 `confirmation_email_required` until the confirmation
+// email is set up (ADR 0428).
 //
 // POST /workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/publish
 func (c *Client) SiteOnsiteFormsPublish(ctx context.Context, request *RevisionInput, params SiteOnsiteFormsPublishParams, options ...RequestOption) (*SiteOnsiteFormResource, error) {
@@ -49128,7 +49134,8 @@ func (c *Client) sendSiteOnsiteFormsRevert(ctx context.Context, request *Revisio
 
 // SiteOnsiteFormsReview invokes SiteOnsiteForms_review operation.
 //
-// Review a saved draft or the live version that would be reactivated.
+// Review a saved draft or the live version that would be reactivated. It is refused as its Publish
+// would be.
 //
 // GET /workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/review
 func (c *Client) SiteOnsiteFormsReview(ctx context.Context, params SiteOnsiteFormsReviewParams, options ...RequestOption) (*SiteOnsiteFormReview, error) {
@@ -87784,8 +87791,9 @@ func (c *Client) sendSiteWorkspacesSetTrackerConsent(ctx context.Context, reques
 //
 // Set whether marketing email goes only to a Verified address (Owner and Admin, ADR 0428). Only a
 // person changes it, here: neither `/api` nor MCP does. It decides every marketing email sent from
-// then on. Turning it on verifies no address and needs no confirmation email. Setting the value it has
-// changes nothing. A change is recorded as an Audit entry.
+// then on. Turning it on verifies no address and needs no confirmation email, unless a live On-site
+// form asks for an email: 409 `confirmation_email_required` until that email is set up. Setting the
+// value it has changes nothing. A change is recorded as an Audit entry.
 //
 // PUT /workspaces/{workspaceId}/verified-address-rule
 func (c *Client) SiteWorkspacesSetVerifiedAddressRule(ctx context.Context, request *SiteSetVerifiedAddressRuleInput, params SiteWorkspacesSetVerifiedAddressRuleParams, options ...RequestOption) (*SiteVerifiedAddressRuleResource, error) {

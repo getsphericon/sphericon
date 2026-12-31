@@ -11,6 +11,7 @@ import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { workspace } from '../../../test/payloads.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { revisioned } from '../../../test/revisioned.ts'
+import { siteRefusal } from '../../../test/siteRefusal.ts'
 import { worker } from '../../../test/worker.ts'
 import { VerifiedAddressSection } from './VerifiedAddressSection.tsx'
 
@@ -65,6 +66,32 @@ test.each([
     await expect.poll(() => toggle.element()).toHaveProperty('checked', !before)
   },
 )
+
+test('a rule refused over a live form links to the confirmation email and stays off', async () => {
+  worker.use(
+    getSiteWorkspacesGetVerifiedAddressRuleMockHandler({
+      requireVerifiedAddress: false,
+      revision: 1,
+    }),
+    http.put(getSiteWorkspacesSetVerifiedAddressRuleUrl(':workspaceId'), () =>
+      siteRefusal(409, {
+        fields: {},
+        form: 'a live on-site form asks for an email (Newsletter)',
+        code: 'confirmation_email_required',
+      }),
+    ),
+  )
+  const { screen, router } = await renderWithRouter(<VerifiedAddressSection workspace={admin} />)
+
+  const toggle = screen.getByRole('switch', { name: SWITCH })
+  await toggle.click()
+  await screen.getByRole('button', { name: 'Turn on' }).click()
+
+  await expect.element(screen.getByText(/asks for an email \(Newsletter\)/)).toBeInTheDocument()
+  await expect.element(toggle).not.toBeChecked()
+  await screen.getByRole('button', { name: 'Set up the confirmation email' }).click()
+  await expect.poll(() => router.state.location.hash).toBe('confirmation-email')
+})
 
 test('a member sees whether the rule is on and cannot change it', async () => {
   worker.use(
