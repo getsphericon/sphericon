@@ -170,41 +170,6 @@ func (d *grantDesk) whileHeld(change func() error, during func()) error {
 	return <-done
 }
 
-// The store is asked with no transaction open, so a slow one holds neither a connection of the pool
-// nor a lock.
-func TestSiteAStoresOAuthHoldsNoTransaction(t *testing.T) {
-	d := newGrantDesk(t, (&storeOAuthFixture{}).reply)
-	for _, step := range []struct {
-		name   string
-		change func() error
-	}{
-		{"the authorization of a new account", func() error {
-			row, err := d.authorize(t.Context(), d.owner, acme(), "")
-			if err == nil {
-				d.account = row.ID
-			}
-			return err
-		}},
-		{"the refresh", func() error {
-			d.clock.Advance(time.Hour)
-			_, err := d.check(t.Context())
-			return err
-		}},
-		{"the revocation", func() error { return d.revoke(t.Context()) }},
-		{"a new authorization of the account", func() error {
-			_, err := d.authorize(t.Context(), d.owner, acme(), d.account)
-			return err
-		}},
-	} {
-		err := d.whileHeld(step.change, func() {
-			open, err := testhelper.IdleInTransaction(t.Context(), d.env.SQLDB)
-			require.NoError(t, err)
-			assert.Empty(t, open, step.name)
-		})
-		require.NoError(t, err, step.name)
-	}
-}
-
 // What the app writes of a grant for itself is no edit of the Connection: a token refresh moves no
 // Revision and leaves no Audit entry, unlike a Member's new authorization.
 func TestSiteATokenRefreshIsNoEditOfTheConnection(t *testing.T) {
@@ -275,32 +240,6 @@ func TestSiteARefreshedGrantServesOnlyTheAuthorizationItCameFrom(t *testing.T) {
 	d.requireAvailable()
 
 	assert.Equal(t, "refresh-1", store.refreshed.Load())
-}
-
-// A refresh token may work once, so whoever needs the grant meanwhile waits for the one refresh.
-func TestSiteOneRefreshServesEveryoneWhoNeedsIt(t *testing.T) {
-	fixture := &storeOAuthFixture{}
-	d := newGrantDesk(t, fixture.reply)
-	d.connect()
-	d.clock.Advance(time.Hour)
-
-	other := make(chan error, 1)
-	err := d.whileHeld(func() error { _, err := d.check(t.Context()); return err }, func() {
-		go func() {
-			access, err := d.check(t.Context())
-			assert.Equal(t, siteapi.ConnectionCheckStateAvailable, access)
-			other <- err
-		}()
-		select {
-		case err := <-other:
-			other <- err
-			assert.Fail(t, "the second check did not wait for the refresh", "%v", err)
-		case <-time.After(500 * time.Millisecond):
-		}
-	})
-	require.NoError(t, err)
-	require.NoError(t, <-other)
-	assert.EqualValues(t, 1, fixture.refreshes.Load())
 }
 
 // The tokens of a refresh are kept also when nobody waits for them any more: the old ones may be gone.

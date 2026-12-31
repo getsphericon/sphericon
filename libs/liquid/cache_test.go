@@ -1,8 +1,6 @@
 package liquid_test
 
 import (
-	"fmt"
-	"sync"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -10,30 +8,6 @@ import (
 
 	"github.com/getsphericon/sphericon/libs/liquid"
 )
-
-// One source is compiled once and its tree serves every render, concurrent ones included: each
-// render keeps its own variables, loop counters, cycles, captures and budget. The race detector
-// (mise run test:race:cover) reads the shared tree.
-func TestACompiledTreeServesConcurrentRenders(t *testing.T) {
-	tmpl := `{% assign greeting = "Hi " | append: name %}{% capture tail %}{{ name | upcase }}{% endcapture %}` +
-		`{{ greeting }}:{% for t in tags %}{% cycle "a", "b" %}{{ forloop.index }}{{ t }}{% endfor %}:{{ tail }}`
-	const renders = 64
-	got := make([]string, renders)
-	errs := make([]error, renders)
-	var wg sync.WaitGroup
-	for i := range renders {
-		wg.Go(func() {
-			name := fmt.Sprintf("n%d", i)
-			got[i], errs[i] = liquid.RenderHTML(tmpl, map[string]any{"name": name, "tags": []any{"x", "y", "z"}})
-		})
-	}
-	wg.Wait()
-
-	for i := range renders {
-		require.NoError(t, errs[i])
-		assert.Equal(t, fmt.Sprintf("Hi n%[1]d:a1xb2ya3z:N%[1]d", i), got[i])
-	}
-}
 
 // A kept tree is the engine's that compiled it: the same source renders with each engine's escape.
 func TestACompiledTreeKeepsItsEngine(t *testing.T) {

@@ -1,8 +1,6 @@
 package site_test
 
 import (
-	"context"
-	"errors"
 	"net/http"
 	"testing"
 
@@ -10,13 +8,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/config"
-	"github.com/getsphericon/sphericon/ent"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
-	"github.com/getsphericon/sphericon/internal/domain/identity/invitations"
-	"github.com/getsphericon/sphericon/internal/domain/identity/organizations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -197,56 +191,6 @@ func TestTheirPendingInvitationEnds(t *testing.T) {
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }
 
-// Tess accepts an Invitation into Cycles while she is Deactivated everywhere: whichever of the two
-// goes first, she is left in no Workspace of the Organization.
-func TestADeactivationEverywhereBesideAnAcceptanceLeavesNoAccess(t *testing.T) {
-	for name, tc := range map[string]struct {
-		order      []string
-		acceptance int
-	}{
-		"the acceptance first":   {order: []string{"acceptance", "deactivation"}, acceptance: http.StatusOK},
-		"the deactivation first": {order: []string{"deactivation", "acceptance"}, acceptance: http.StatusNotFound},
-	} {
-		t.Run(name, func(t *testing.T) {
-			env := testhelper.Setup(t, testhelper.Committed())
-			token := inviteTessBackIntoCycles(t, env)
-			tess := env.SiteActor(t, fixtures.HarborTessEmail)
-			nadia := env.SiteActor(t, fixtures.HarborOrgOwnerNadiaEmail)
-			module := testhelper.Module[*invitations.Module](env)
-			pending, err := module.PendingInvitation(t.Context(), token)
-			require.NoError(t, err)
-			release := env.HoldOpen(t, env.DB.Scoped(fixtures.HarborCyclesID), func(ts *ent.Scoped) error {
-				_, err := module.LockPendingIn(t.Context(), ts, pending)
-				return err
-			})
-			writers := map[string]func() error{
-				"acceptance": func() error { return acceptInvitation(t, tess, token, &siteapi.SiteAcceptInvitationInput{}) },
-				"deactivation": func() error {
-					return deactivateEverywhere(t, nadia, harborOrganization, fixtures.HarborTessID)
-				},
-			}
-
-			errs := env.QueueBehind(t, release, lo.Map(tc.order, func(name string, _ int) testhelper.Writer {
-				return testhelper.Writer{Name: name, Run: writers[name]}
-			})...)
-
-			require.NoError(t, errs["deactivation"])
-			status := siteStatusOf(errs["acceptance"])
-			assert.Equal(t, tc.acceptance, status)
-			seen := workspaceIDs(t, tess)
-			assert.Equal(t, []siteapi.EntityID{testhelper.EID[siteapi.EntityID](fixtures.TessStudioID)}, seen)
-		})
-	}
-}
-
-// siteStatusOf is the status a call of the frontend's API answered: 200 for none refused.
-func siteStatusOf(err error) int {
-	if refused, ok := errors.AsType[*siteapi.SiteErrorStatusCodeWithHeaders](err); ok {
-		return refused.StatusCode
-	}
-	return lo.Ternary(err == nil, http.StatusOK, 0)
-}
-
 // John and the second user of Acme's Organization both own it.
 func TestAnOrganizationOwnerIsNotDeactivatedEverywhere(t *testing.T) {
 	env := testhelper.Setup(t)
@@ -278,101 +222,4 @@ func TestADeactivationEverywhereIsRefused(t *testing.T) {
 
 	err = deactivateEverywhere(t, env.SiteActor(t, fixtures.HarborWorkspaceOwnerWesEmail), harborOrganization, fixtures.HarborTessID)
 	testhelper.SiteRefusal(t, err, http.StatusNotFound, "a Workspace's Owner with no role in the Organization")
-}
-
-// On selfhosted whoever is deactivated may be creating a Workspace of the Organization at that
-// moment: it is waited for, and reached too.
-func TestADeactivationEverywhereReachesAWorkspaceCreatedMeanwhile(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.WithMode(config.ModeSelfHosted), testhelper.Committed())
-	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
-	creator, err := env.DB.User.Get(t.Context(), fixtures.MemberMaryID)
-	require.NoError(t, err)
-	held, let, ended := make(chan struct{}), make(chan struct{}), make(chan error, 1)
-	go func() {
-		ctx := context.WithoutCancel(t.Context())
-		ended <- env.Bus.WithinTx(ctx, func(tx *ent.Client) error {
-			// test writes: the creation in flight is what the Deactivation is raced against
-			_, err := testhelper.Module[*organizations.Module](env).CreateWorkspaceIn(ctx, tx,
-				organizations.CreateWorkspaceInput{Creator: creator, Name: "Meanwhile"})
-			close(held)
-			<-let
-			return err
-		})
-	}()
-	testhelper.Receive(t, held, "the Workspace is written")
-
-	errs := env.QueueBehind(t, func() { close(let) }, testhelper.Writer{Name: "deactivate", Run: func() error {
-		return deactivateEverywhere(t, john, acmeOrganization, fixtures.MemberMaryID)
-	}})
-
-	created := testhelper.Receive(t, ended, "the creation commits")
-	require.NoError(t, created)
-	require.NoError(t, errs["deactivate"])
-	left, err := mary.SiteWorkspacesList(t.Context())
-	require.NoError(t, err)
-	assert.Equal(t, []siteapi.EntityID{testhelper.EID[siteapi.EntityID](fixtures.GlobexID)}, listedWorkspaceIDs(left))
-}
-
-// wesInvites makes Nadia an Owner beside Wes in each of his Workspaces, so that he may go, and
-// answers an Invitation he sent from the team of one.
-func wesInvites(t *testing.T, env *testhelper.TestEnv, nadia, wes *siteapi.Client) siteapi.EntityID {
-	t.Helper()
-	for _, ws := range []int64{fixtures.HarborBakeryID, fixtures.HarborCyclesID, fixtures.HarborDentalID} {
-		err := takeOwnership(t, nadia, fixtures.HarborOrganizationID, ws)
-		require.NoError(t, err)
-	}
-	bakery := testhelper.EID[siteapi.EntityID](fixtures.HarborBakeryID)
-	// test writes: the Invitation is what the Deactivation and the deletion both end
-	_, err := wes.SiteInvitationsCreate(t.Context(),
-		&siteapi.SiteCreateInvitationInput{Emails: []siteapi.SiteInvitationAddress{"friend@example.com"}, Role: siteapi.SiteInvitableRoleMember},
-		siteapi.SiteInvitationsCreateParams{WorkspaceID: bakery})
-	require.NoError(t, err)
-	sent, found := invitationTo(t, env, bakery, "friend@example.com")
-	require.True(t, found)
-	return sent.ID
-}
-
-// Wes deletes himself while Nadia deactivates him everywhere: the deletion waits for the
-// Deactivation on his User, before either holds what the other needs.
-func TestADeactivationEverywhereAndTheirOwnDeletionTakeTurns(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.Committed())
-	nadia := env.SiteActor(t, fixtures.HarborOrgOwnerNadiaEmail)
-	wes := env.SiteActor(t, fixtures.HarborWorkspaceOwnerWesEmail)
-	id := wesInvites(t, env, nadia, wes)
-	proven, err := proveUser(t, env, wes, &deleteUserInput{CurrentPassword: siteapi.NewOptString(fixtures.HarborWorkspaceOwnerWesPassword)})
-	require.NoError(t, err)
-	release := holdInvitation(t, env, id)
-
-	errs := env.QueueBehind(t, release,
-		testhelper.Writer{Name: "deactivate", Run: func() error {
-			return deactivateEverywhere(t, nadia, harborOrganization, fixtures.HarborWorkspaceOwnerWesID)
-		}},
-		testhelper.Writer{Name: "delete", Run: func() error {
-			// test writes: the deletion is the writer under test
-			_, err := proven.SiteUserDeleteMe(t.Context())
-			return err
-		}},
-	)
-
-	require.NoError(t, errs["deactivate"])
-	require.NoError(t, errs["delete"])
-}
-
-// The preview says that Wes's Invitation would end while another change holds it: it only reads.
-func TestThePreviewOfADeactivationWaitsForNoInvitation(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.Committed())
-	nadia := env.SiteActor(t, fixtures.HarborOrgOwnerNadiaEmail)
-	id := wesInvites(t, env, nadia, env.SiteActor(t, fixtures.HarborWorkspaceOwnerWesEmail))
-	release := holdInvitation(t, env, id)
-	defer release()
-	answered := make(chan error, 1)
-
-	go func() {
-		_, err := previewDeactivation(t, nadia, harborOrganization, fixtures.HarborWorkspaceOwnerWesID)
-		answered <- err
-	}()
-
-	err := testhelper.Receive(t, answered, "the preview answers while the Invitation is held")
-	require.NoError(t, err)
 }

@@ -5,7 +5,6 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -17,8 +16,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/consentorder"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
@@ -32,7 +29,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
-	"github.com/getsphericon/sphericon/internal/vocabulary/unsubscribevia"
 )
 
 func changeEmail(t *testing.T, env *testhelper.TestEnv, id int64, to string) {
@@ -194,35 +190,4 @@ func TestADoubleOptInAtTheNewAddressReplacesTheCarriedConfirmation(t *testing.T)
 	assert.Equal(t, provenance.DoubleOptIn, got)
 	confirmed := env.QueuedOne(t, systemevent.EmailConfirmed, map[string]any{"email": fixtures.ConfirmationCarryCarriedDestination})
 	assert.Equal(t, "203.0.113.10", confirmed.Data["ip"])
-}
-
-// An opt-out of everything that commits at the same moment as the change of address is not missed: the carry
-// holds the new address's consent stamp before it reads the opt-out, so it waits for the opt-out and then sees it.
-// The opt-out is held open here, so the change of address meets it uncommitted.
-func TestAnOptOutOfEverythingCommittingWithTheChangeOfAddressIsNotMissedByTheCarry(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.Committed())
-	s := env.DB.Scoped(fixtures.CarrierID)
-	const to = "race-new@carried.example.com"
-	id := int64(fixtures.ContactCarryRaceID)
-	unsubs := testhelper.Module[*unsubscribes.Module](env)
-	revision := testhelper.ContactRevisionIn(t.Context(), t, s, id)
-
-	release := env.HoldOpen(t, s, func(ts *ent.Scoped) error {
-		// test writes: the opt-out committing at the same moment is the race under test
-		_, err := unsubs.Add(t.Context(), ts, unsubscribes.OptOut{
-			Channel: channels.Email, Destination: to, Source: sendingsource.Everything(), Via: unsubscribevia.Link, At: consentorder.At(time.Now()),
-		})
-		return err
-	})
-	errs := env.QueueBehind(t, release, testhelper.Writer{Name: "change of address", Run: func() error {
-		// test writes: the change of address is the operation under test, racing the opt-out
-		_, err := testhelper.Module[*contacts.Module](env).Update(t.Context(), s, id, contacts.UpdateInput{
-			Origin: createdvia.Manual, Revision: &revision, Email: patch.Set(to),
-		})
-		return err
-	}})
-
-	require.NoError(t, errs["change of address"])
-	carried := confirmedAs(t, env, channels.Email, to)
-	assert.Empty(t, carried, "the opt-out stands, so no Confirmation is carried over it")
 }

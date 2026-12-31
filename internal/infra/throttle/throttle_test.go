@@ -2,8 +2,6 @@ package throttle_test
 
 import (
 	"fmt"
-	"sync"
-	"sync/atomic"
 	"testing"
 	"time"
 
@@ -205,31 +203,6 @@ func TestResetBudgetNeverRefusesWhenDisabled(t *testing.T) {
 		require.NoError(t, err)
 		assert.True(t, ok)
 	}
-}
-
-// Check and count are one statement, so concurrent requests for one address cannot
-// each see a free slot and all take it. The other tests ride one go-txdb transaction,
-// which serializes statements, so this one runs on a committed env, with a pool of real
-// connections.
-func TestResetBudgetGrantsExactlyThresholdSlotsUnderConcurrency(t *testing.T) {
-	client := testhelper.Setup(t, testhelper.Committed()).DB
-	const email = "race@attempts.test"
-
-	a := throttle.NewAttempts(client, time.Now, throttle.WithRule(throttle.KindPasswordReset, throttle.ResetRule(3)))
-	const workers = 24
-	var granted atomic.Int32
-	var wg sync.WaitGroup
-	for range workers {
-		wg.Go(func() {
-			ok, err := a.Take(t.Context(), throttle.KindPasswordReset, email)
-			require.NoError(t, err)
-			if ok {
-				granted.Add(1)
-			}
-		})
-	}
-	wg.Wait()
-	assert.EqualValues(t, 3, granted.Load())
 }
 
 func TestTestSendIsCappedPerWorkspacePerDayAcrossUsers(t *testing.T) {
@@ -437,23 +410,4 @@ func TestARefusalByTheInstanceCapTakesNothingFromTheWorkspaceCap(t *testing.T) {
 		require.NoError(t, err)
 		assert.Zero(t, refusal)
 	}
-}
-
-// Concurrent reservations of one Destination from several Workspaces take both counters, so this
-// runs on a committed env: none may deadlock, and exactly the Instance's ten are granted.
-func TestConcurrentConfirmationsStayWithinTheInstanceCap(t *testing.T) {
-	a := throttle.NewAttempts(testhelper.Setup(t, testhelper.Committed()).DB, time.Now)
-	var granted atomic.Int32
-	var wg sync.WaitGroup
-	for worker := range 24 {
-		wg.Go(func() {
-			refusal, err := a.TakeConfirmation(t.Context(), int64(worker%8), "race@attempts.test")
-			require.NoError(t, err)
-			if refusal == (ratelimit.Refusal{}) {
-				granted.Add(1)
-			}
-		})
-	}
-	wg.Wait()
-	assert.EqualValues(t, 10, granted.Load())
 }

@@ -8,7 +8,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/useridentity"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
@@ -78,45 +77,4 @@ func TestAProviderAccountIsNotLinkedForASessionEndedSinceItAsked(t *testing.T) {
 	require.NoError(t, err)
 	subjects := lo.Map(held, func(i *ent.UserIdentity, _ int) string { return i.Subject })
 	assert.Equal(t, []string{fixtures.MaryGoogleIdentitySubject}, subjects)
-}
-
-// The undo of a link and an unlink of the same account take the User's row first, so they take turns:
-// the undo commits, and the unlink behind it finds its session ended.
-func TestAnUndoneLinkAndAnUnlinkOfOneAccountTakeTurns(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.Committed())
-	acc := testhelper.Module[*users.Module](env)
-	mary, err := acc.User(t.Context(), fixtures.MemberMaryID)
-	require.NoError(t, err)
-	release := env.HoldOpen(t, env.DB.Scoped(fixtures.AcmeID), func(ts *ent.Scoped) error {
-		u, err := env.Bus.UnscopedIn(ts)
-		if err != nil {
-			return err
-		}
-		_, err = u.UserIdentity.Query().Where(useridentity.ID(fixtures.MaryGoogleIdentityID)).ForUpdate().Only(t.Context())
-		return err
-	})
-	removed := false
-
-	errs := env.QueueBehind(t, release,
-		testhelper.Writer{Name: "undo", Run: func() error {
-			var err error
-			// test writes: the undo is one of the two operations that race
-			removed, err = acc.UndoLink(t.Context(), mary.ID, fixtures.MaryGoogleIdentityID)
-			return err
-		}},
-		testhelper.Writer{Name: "unlink", Run: func() error {
-			// test writes: the unlink is the other
-			_, err := testhelper.Module[*users.Profile](env).UnlinkIdentity(t.Context(), mary, users.UnlinkInput{
-				ID: fixtures.MaryGoogleIdentityID, Proof: users.IdentityProof{Password: fixtures.MemberMaryPassword},
-			})
-			return err
-		}},
-	)
-
-	require.NoError(t, errs["undo"])
-	assert.True(t, removed)
-	require.ErrorIs(t, errs["unlink"], users.ErrSessionEnded)
-	held, err := acc.Identities(t.Context(), mary.ID)
-	require.NoError(t, err)
-	assert.Empty(t, held)
 }

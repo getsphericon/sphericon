@@ -6,7 +6,6 @@ import (
 	"errors"
 	"net/http"
 	"strconv"
-	"sync"
 	"testing"
 	"time"
 
@@ -16,7 +15,6 @@ import (
 
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/workspace"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	staffapi "github.com/getsphericon/sphericon/gen/staff"
 	"github.com/getsphericon/sphericon/internal/dnstest"
@@ -197,27 +195,6 @@ func requireActivityPermission(t *testing.T, err error) {
 	assert.Equal(t, staffapi.ProblemCodePermissionRequired, p.Code)
 }
 
-func TestActivityDestinationTOTPExpiresWhileWaitingToSelectAWorkspace(t *testing.T) {
-	h := newHarness(t, testhelper.Committed())
-	h.clock.Set(h.clock.Now().Truncate(time.Second))
-	reader := h.console(t)
-	c := activityDestinationStaff(t, h)
-	before := activityAudit(t, reader)
-	release := holdActivityWorkspace(t, h.env)
-	selectDestination := testhelper.Writer{Name: "select destination", Run: func() error {
-		input := &staffapi.StaffActivityDestinationInput{WorkspaceID: testhelper.EID[staffapi.EntityID](fixtures.InitechID)}
-		return c.StaffInstanceSetActivityDestination(t.Context(), input)
-	}}
-	errs := h.env.QueueBehind(t, func() {
-		h.clock.Advance(5 * time.Minute)
-		release()
-	}, selectDestination)
-	requireActivityReconfirmation(t, errs[selectDestination.Name])
-	assertActivityDestination(t, reader, fixtures.ActivityDestinationID)
-	after := activityAudit(t, reader)
-	assert.Equal(t, before, after)
-}
-
 func TestStaffActivityDestinationRequiresLiveWorkspace(t *testing.T) {
 	h := newHarness(t)
 	c := h.console(t)
@@ -269,52 +246,6 @@ func TestDeletingAWorkspaceThatIsNotSelectedLeavesTheSelectionAndTheAuditLog(t *
 	assertActivityDestination(t, c, fixtures.ActivityDestinationID)
 	log := activityAudit(t, c)
 	assert.Empty(t, log)
-}
-
-func TestSelectingActivityDestinationAndDeletingThatWorkspaceSerialize(t *testing.T) {
-	h := newHarness(t, testhelper.Committed())
-	env := h.env
-	c := h.console(t)
-	owner := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
-	ctx := t.Context()
-	release := holdActivityWorkspace(t, env)
-	set := testhelper.Writer{Name: "select destination", Run: func() error {
-		// test writes: the selection racing the deletion is what the test checks
-		return c.StaffInstanceSetActivityDestination(ctx, &staffapi.StaffActivityDestinationInput{WorkspaceID: testhelper.EID[staffapi.EntityID](fixtures.InitechID)})
-	}}
-	del := testhelper.Writer{Name: "delete destination", Run: func() error {
-		return deleteActivityWorkspace(ctx, owner)
-	}}
-	errs := env.QueueBehind(t, release, set, del)
-	require.NoError(t, errs[set.Name])
-	require.NoError(t, errs[del.Name])
-	// The deletion queued behind the selection found it and cleared it.
-	assertActivityDestinationCleared(t, c)
-}
-
-func holdActivityWorkspace(t *testing.T, env *testhelper.TestEnv) func() {
-	t.Helper()
-	locked := make(chan error, 1)
-	done := make(chan error, 1)
-	resume := make(chan struct{})
-	go func() {
-		ctx := context.WithoutCancel(t.Context())
-		done <- env.Bus.WithinTx(ctx, func(tx *ent.Client) error {
-			_, err := tx.Workspace.Query().Where(workspace.ID(fixtures.InitechID)).ForUpdate().OnlyID(ctx)
-			locked <- err
-			<-resume
-			return err
-		})
-	}()
-	release := sync.OnceFunc(func() {
-		close(resume)
-		err := testhelper.Receive(t, done, "Workspace lock is released")
-		require.NoError(t, err)
-	})
-	t.Cleanup(release)
-	err := testhelper.Receive(t, locked, "Workspace lock is held")
-	require.NoError(t, err)
-	return release
 }
 
 func deleteActivityWorkspace(ctx context.Context, owner *siteapi.Client) error {

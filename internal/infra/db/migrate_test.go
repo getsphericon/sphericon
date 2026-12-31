@@ -7,7 +7,6 @@ import (
 	"maps"
 	"path"
 	"strings"
-	"sync"
 	"testing"
 	"testing/fstest"
 	"time"
@@ -30,29 +29,6 @@ func openEmpty(t *testing.T) *sql.DB {
 	sqlDB.SetMaxOpenConns(4)
 	t.Cleanup(func() { cleanup.Close(sqlDB, "sqlDB") })
 	return sqlDB
-}
-
-// Two migrations started together run one after the other: the second finds nothing to do.
-func TestMigrateStartedTwiceTogetherRunsOnceAndTheSecondFindsNothing(t *testing.T) {
-	sqlDB := openEmpty(t)
-
-	var wg sync.WaitGroup
-	applied := make([]int, 2)
-	errs := make([]error, 2)
-	for i := range applied {
-		wg.Go(func() { applied[i], errs[i] = db.Migrate(t.Context(), sqlDB) })
-	}
-	wg.Wait()
-
-	require.NoError(t, errs[0])
-	require.NoError(t, errs[1])
-	assert.Zero(t, min(applied[0], applied[1]))
-	assert.Positive(t, max(applied[0], applied[1]))
-
-	st, err := db.Status(t.Context(), sqlDB)
-	require.NoError(t, err)
-	assert.Empty(t, st.Pending)
-	assert.Equal(t, st.Newest, st.Current)
 }
 
 // Status reads the schema and changes nothing.

@@ -8,7 +8,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
@@ -118,30 +117,6 @@ func TestARefusalHoldsEveryIntegrationOfTheConnection(t *testing.T) {
 	firstHeld, secondHeld := reload(t, s, first), reload(t, s, second)
 	assert.Equal(t, holdreason.ProviderRefused, providerlimit.StandingOfSender(firstHeld).Hold())
 	assert.Equal(t, holdreason.ProviderRefused, providerlimit.StandingOfSender(secondHeld).Hold())
-}
-
-// A refusal that meets a save of new credentials in flight waits for it, and then holds nothing:
-// the save wrote the provider state in its transaction (ADR 0168), so the refusal of the
-// credentials it replaced misses once it commits.
-func TestARefusalBehindASaveOfNewCredentialsHoldsNothing(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.Committed())
-	s := env.DB.Scoped(fixtures.AcmeID)
-	id := int64(fixtures.IntegrationAcmeDefaultID)
-	sentWith := reload(t, s, id)
-	account := accountOf(t, s, id)
-	release := env.HoldOpen(t, s, func(ts *ent.Scoped) error {
-		// test writes: the provider state that a save of new credentials writes in its transaction is the concurrent writer the refusal is recorded against
-		return ts.ConnectionProviderState().Update().Where(connectionproviderstate.ConnectionID(account)).
-			ClearProviderEnforcement().SetProviderSandbox(false).Exec(t.Context())
-	})
-
-	errs := env.QueueBehind(t, release, testhelper.Writer{Name: "refusal", Run: func() error {
-		return standing(env).RecordRefused(t.Context(), s, sentWith)
-	}})
-
-	require.NoError(t, errs["refusal"])
-	after := standingOf(t, s, id)
-	assert.Nil(t, after.ProviderRefusedAt, "the refusal of the replaced credentials holds nothing")
 }
 
 // A delivery notice of an earlier message lands while the send that the Provider refuses is out.

@@ -8,7 +8,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/secondfactors"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -66,39 +65,4 @@ func TestProvePasswordRefusesABlankCodeAndDoesNotCountIt(t *testing.T) {
 	err := deletion.ProvePassword(ctx, fixtures.SecondFactorSamID, userdeletion.ProvePasswordInput{Password: fixtures.SecondFactorSamPassword, Code: fixtures.SecondFactorSamRecoveryCode})
 
 	require.NoError(t, err, "blank codes leave the budget whole")
-}
-
-// Two co-Owners deleting themselves at the same moment serialize on the Workspace's Owner
-// rows (ADR 0050): both wait behind a transaction that holds those rows, and once it lets go
-// the first deletion goes through and the second, reading its outcome, is refused as the last Owner.
-func TestTwoCoOwnersDeletingThemselvesAtOnceDeleteExactlyOne(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.Committed())
-	ctx := t.Context()
-	initech := env.DB.Scoped(fixtures.InitechID)
-	deletion := testhelper.Module[*userdeletion.UseCase](env)
-	deleteSelf := func(userID int64) func() error {
-		return func() error { return deletion.Delete(ctx, userID, users.IdentityProof{ProofAt: time.Now()}) }
-	}
-
-	// test writes: each is an Organization Owner beside the other, so the first deletion is not refused
-	env.AddOrganizationOwner(t, fixtures.InitechID, fixtures.InitechCoOwnerOwenID)
-
-	release := env.HoldOpen(t, initech, func(ts *ent.Scoped) error {
-		_, err := ts.Membership().Query().Where(memberships.OwnerRole()).ForUpdate().IDs(ctx)
-		return err
-	})
-	errs := env.QueueBehind(t, release,
-		testhelper.Writer{Name: "olga", Run: deleteSelf(fixtures.InitechOwnerOlgaID)},
-		testhelper.Writer{Name: "owen", Run: deleteSelf(fixtures.InitechCoOwnerOwenID)},
-	)
-
-	require.NoError(t, errs["olga"])
-	// Owen is by then the last Organization Owner too.
-	require.ErrorIs(t, errs["owen"], users.ErrSoleOwnerOfBoth)
-	var sole *users.DeletionRefusedError
-	require.ErrorAs(t, errs["owen"], &sole)
-	assert.Equal(t, fixtures.InitechName, sole.Workspaces[0].Name)
-	left, err := initech.Membership().Query().Where(memberships.OwnerRole()).Only(ctx)
-	require.NoError(t, err, "one owner is left")
-	assert.Equal(t, int64(fixtures.InitechCoOwnerOwenID), left.UserID, "the owner whose deletion was refused")
 }

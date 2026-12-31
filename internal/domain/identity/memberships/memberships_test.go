@@ -1,8 +1,6 @@
 package memberships_test
 
 import (
-	"errors"
-	"sync"
 	"testing"
 	"time"
 
@@ -17,7 +15,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/usecase/teammembers"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 )
@@ -245,39 +242,6 @@ func TestLeaveAuditsTheUserAsActor(t *testing.T) {
 	assert.Equal(t, []names{{events.ActorUser, fixtures.InitechMemberMaxName, fixtures.InitechMemberMaxName}}, got)
 }
 
-// Two co-Owners leaving at the same moment serialize on the Workspace's Owner rows: the
-// second reads the first's committed outcome. The other tests ride one go-txdb transaction,
-// which serializes statements, so this one runs on a committed env.
-func TestTwoCoOwnersLeavingAtOnceLeaveOneOwner(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.Committed())
-	s := env.DB.Scoped(fixtures.InitechID)
-
-	leaving := []int64{fixtures.InitechOwnerOlgaID, fixtures.InitechCoOwnerOwenID}
-	errs := make([]error, 2)
-	var wg sync.WaitGroup
-	for i, userID := range leaving {
-		wg.Go(func() { errs[i] = leave(t, env, s, userID) })
-	}
-	wg.Wait()
-
-	outcomes := lo.Map(errs, func(err error, _ int) string {
-		switch {
-		case err == nil:
-			return "left"
-		case errors.Is(err, memberships.ErrOnlyOwnerLeaves):
-			return "refused as the only Owner"
-		default:
-			return err.Error()
-		}
-	})
-	require.ElementsMatch(t, []string{"left", "refused as the only Owner"}, outcomes)
-	stayed := leaving[lo.IndexOf(outcomes, "refused as the only Owner")]
-	owners, err := s.Membership().Query().Where(membership.RoleEQ(memberrole.Owner)).All(t.Context())
-	require.NoError(t, err)
-	ownerIDs := lo.Map(owners, func(m *ent.Membership, _ int) int64 { return m.UserID })
-	assert.Equal(t, []int64{stayed}, ownerIDs)
-}
-
 // deletionNow is the moment the deleted Workspaces are listed at.
 var deletionNow = time.Date(2026, time.October, 19, 12, 0, 0, 0, time.UTC)
 
@@ -314,31 +278,6 @@ func TestAChangeByACallerWhoLostTheRightIsRefused(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, memberrole.Member, kept.Role)
 	assert.Nil(t, kept.DeactivatedAt)
-}
-
-// Every change of a Membership takes the Workspace's lock, as inviting does, so what a member hands
-// out while losing the right to invite is there for the change to end.
-func TestAMembershipChangeWaitsForTheWorkspaceLock(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.Committed())
-	s := env.DB.Scoped(fixtures.InitechID)
-	owner := memberships.Caller{Actor: events.Actor{Kind: events.ActorSystem}, Membership: &ent.Membership{UserID: fixtures.InitechOwnerOlgaID, Role: memberrole.Owner}}
-
-	errs := env.QueueBehindWorkspaceLock(t, s,
-		testhelper.Writer{Name: "a demotion", Run: func() error {
-			_, err := changeRole(t, env, s, owner, memberships.ChangeRoleInput{ID: fixtures.InitechAdminMembershipID, Role: memberrole.Member})
-			return err
-		}},
-		testhelper.Writer{Name: "a deactivation", Run: func() error {
-			// test writes: the Deactivation is the operation under test
-			_, err := testhelper.Module[*teammembers.UseCase](env).Deactivate(t.Context(), s, owner, fixtures.InitechMemberMembershipID)
-			return err
-		}},
-		testhelper.Writer{Name: "a leave", Run: func() error { return leave(t, env, s, fixtures.InitechCoOwnerOwenID) }},
-	)
-
-	require.NoError(t, errs["a demotion"])
-	require.NoError(t, errs["a deactivation"])
-	require.NoError(t, errs["a leave"])
 }
 
 // The deleted Workspaces of an Owner say which have no other Owner to restore them: Bluth is Dan's

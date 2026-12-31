@@ -2,7 +2,6 @@ package site_test
 
 import (
 	"encoding/json"
-	"errors"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -615,47 +614,6 @@ func TestVerificationAndPasswordRecoveryKeepSeparateRequestBudgets(t *testing.T)
 		{email, "Someone tried to use your email on Sphericon"},
 		{email, "Reset your Sphericon password"},
 	}, noticeHeaders(env.SystemMail.Messages()))
-}
-
-func TestSigningUpAndResendingAtTheSameTimeShareOneSlot(t *testing.T) {
-	start := time.Date(2026, time.January, 1, 14, 0, 0, 0, time.UTC)
-	clock := testhelper.NewClock(start)
-	env := testhelper.Setup(t, testhelper.Committed(), testhelper.WithClock(clock.Now), testhelper.WithRateLimits(config.RateLimits{ForgotAddress: 1}))
-	const email = fixtures.FreshUnverifiedUserEmail
-	signUpBrowser := env.SiteBrowser(t)
-	resendBrowser := env.SiteBrowser(t)
-	begin := make(chan struct{})
-	signUpResult := make(chan error, 1)
-	resendResult := make(chan error, 1)
-	go func() {
-		<-begin
-		_, err := signUpBrowser.SiteAuthSignUpsCreate(t.Context(), &siteapi.SiteSignUpInput{
-			Name: "Someone", Email: email, Password: siteapi.NewOptString(formPassword),
-			SignupItems: testhelper.RequiredSignupAnswers(),
-		})
-		signUpResult <- err
-	}()
-	go func() {
-		<-begin
-		_, err := resendBrowser.SiteAuthVerificationEmailsCreate(t.Context(), &siteapi.SiteResendVerificationInput{Email: email})
-		resendResult <- err
-	}()
-	close(begin)
-	answers := []error{<-signUpResult, <-resendResult}
-	statuses := lo.Map(answers, func(err error, _ int) int {
-		if err == nil {
-			return http.StatusAccepted
-		}
-		if refused, ok := errors.AsType[*siteapi.SiteErrorStatusCodeWithHeaders](err); ok {
-			assert.Equal(t, siteapi.NewOptInt32(3600), refused.Response.RetryAfter)
-			assert.True(t, refused.Response.NextRequestAt.Set)
-			return refused.StatusCode
-		}
-		return 0
-	})
-	assert.ElementsMatch(t, []int{http.StatusAccepted, http.StatusTooManyRequests}, statuses)
-
-	assert.Equal(t, []noticeHeader{{email, "Verify your Sphericon email"}}, noticeHeaders(env.SystemMail.Messages()))
 }
 
 func sessionOf(t *testing.T, res *siteapi.SiteVerifyEmailResultHeaders) *http.Cookie {

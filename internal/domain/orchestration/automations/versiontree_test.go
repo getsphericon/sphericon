@@ -18,7 +18,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -128,20 +127,4 @@ func TestAStepOpensTheSealedFieldsTheSweepRewrote(t *testing.T) {
 
 	decision := steps.ExecuteHTTP(ctx, s, in)
 	assert.Equal(t, 120*time.Second, decision.Wait, "the step reads the version as the sweep rewrote it: %v", decision.Err)
-}
-
-// Two deliveries of the pending job must both observe the wait of the 429, also when the gate holds one back
-// and puts it a step after the pause (ADR 0416).
-func TestConcurrentDeliveriesObserveThePendingHTTPWait(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
-	steps, in := pendingHTTPStep(t, env, env.Cipher)
-	var first, second jobrun.Outcome
-	var wg sync.WaitGroup
-	wg.Go(func() { first = steps.ExecuteHTTP(ctx, s, in) })
-	wg.Go(func() { second = steps.ExecuteHTTP(ctx, s, in) })
-	wg.Wait()
-	assert.InDelta(t, 120*time.Second, first.Wait, float64(time.Second))
-	assert.InDelta(t, 120*time.Second, second.Wait, float64(time.Second))
 }

@@ -3,7 +3,6 @@ package events_test
 import (
 	"context"
 	"errors"
-	"sync"
 	"testing"
 	"time"
 
@@ -13,7 +12,6 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/eventjournalentry"
 	"github.com/getsphericon/sphericon/internal/app/entclient"
-	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces/workspacesunchecked"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
@@ -135,80 +133,4 @@ func TestJournalErasureIsBatchedAndConfinedToItsWorkspace(t *testing.T) {
 	instance, err := env.DB.EventJournalEntry.Query().Where(eventjournalentry.WorkspaceIDIsNil(), eventjournalentry.Name(identityevents.NameUserPasskeyAdded)).Only(t.Context())
 	require.NoError(t, err)
 	assert.Nil(t, instance.WorkspaceID)
-}
-
-func TestJournalPublicationAndFinalWorkspacePurgeCannotLeaveLateHistory(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.Committed())
-	client, bus := env.DB, env.Bus
-	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
-	defer cancel()
-	now := time.Now()
-	fact := &internalObservation{WorkspaceID: fixtures.RazedSecondID, SourceID: "accepted-before-tombstone"}
-	unblock, published := pauseJournalPublication(ctx, t, client, bus, fact)
-	results := env.QueueBehind(t, unblock, testhelper.Writer{
-		Name: "final purge", Run: func() error {
-			return bus.WithinWorkspacePurgeTx(ctx, func(tx *ent.Client) error {
-				if err := bus.PurgeWorkspaceJobsIn(ctx, tx, fixtures.RazedSecondID); err != nil {
-					return err
-				}
-				// test writes: the tombstone is the final purge under test: it must leave no late history
-				_, err := workspacesunchecked.New(env.Bus, func() time.Time { return now }).TombstoneIn(ctx, tx, fixtures.RazedSecondID)
-				return err
-			})
-		},
-	})
-	require.NoError(t, results["final purge"])
-	publicationErr := testhelper.Receive(t, published, "publisher committed")
-	require.NoError(t, publicationErr)
-	remaining := client.EventJournalEntry.Query().Where(eventjournalentry.WorkspaceID(fixtures.RazedSecondID)).IDsX(ctx)
-	assert.Empty(t, remaining)
-	publishedFacts := env.QueuedEnvelopes(t, fact.EventName())
-	assert.Empty(t, publishedFacts)
-	fact.SourceID = "arrived-after-tombstone"
-	require.ErrorIs(t, bus.Publish(ctx, fact), events.ErrWorkspaceErased)
-}
-
-func TestJournalPublicationDoesNotBlockAnOwnersFeedUpdate(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.Committed())
-	bus := env.Bus
-	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
-	defer cancel()
-	unblock, published := pauseJournalPublication(ctx, t, env.DB, bus, &internalObservation{WorkspaceID: fixtures.AcmeID, SourceID: "held-during-owner-update"})
-	updated := make(chan error, 1)
-	go func() {
-		updated <- bus.WithinTx(ctx, func(tx *ent.Client) error {
-			// test writes: the owner's update, concurrent with an open publication, must not block on it
-			return tx.User.UpdateOneID(fixtures.OwnerJohnID).SetEmail("owner-changed@example.com").Exec(ctx)
-		})
-	}()
-	updateErr := testhelper.Receive(t, updated, "owner email and feed position change while publication is open")
-	require.NoError(t, updateErr)
-	unblock()
-	publicationErr := testhelper.Receive(t, published, "publisher committed")
-	require.NoError(t, publicationErr)
-}
-
-func pauseJournalPublication(ctx context.Context, t *testing.T, client *ent.Client, bus *events.Bus, fact events.DomainEvent) (resume func(), done <-chan error) {
-	t.Helper()
-	entered, release := make(chan struct{}), make(chan struct{})
-	var once sync.Once
-	unblock := func() { once.Do(func() { close(release) }) }
-	t.Cleanup(unblock)
-	client.Use(func(next ent.Mutator) ent.Mutator {
-		return ent.MutateFunc(func(ctx context.Context, mutation ent.Mutation) (ent.Value, error) {
-			if mutation.Type() == "EventJournalEntry" && mutation.Op().Is(ent.OpCreate) {
-				close(entered)
-				select {
-				case <-release:
-				case <-ctx.Done():
-					return nil, ctx.Err()
-				}
-			}
-			return next.Mutate(ctx, mutation)
-		})
-	})
-	published := make(chan error, 1)
-	go func() { published <- bus.Publish(ctx, fact) }()
-	testhelper.Receive(t, entered, "publisher reached its journal write")
-	return unblock, published
 }

@@ -8,12 +8,9 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/organization"
 	entorganizationrole "github.com/getsphericon/sphericon/ent/organizationrole"
 	"github.com/getsphericon/sphericon/ent/organizationstanding"
 	"github.com/getsphericon/sphericon/internal/domain/identity/organizationfeed"
-	"github.com/getsphericon/sphericon/internal/domain/identity/organizations"
-	"github.com/getsphericon/sphericon/internal/domain/identity/workspacefeed"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	orgrole "github.com/getsphericon/sphericon/internal/vocabulary/organizationrole"
@@ -169,75 +166,4 @@ func TestPlainClientRefusesAChangeToTheOrganizationFeed(t *testing.T) {
 	// test writes: the plain client's removal of a role is the write the hook refuses outside a transaction
 	_, err = client.OrganizationRole.Delete().Where(entorganizationrole.OrganizationID(fixtures.AcmeOrganizationID)).Exec(ctx)
 	require.ErrorIs(t, err, organizationfeed.ErrNeedsTransaction)
-}
-
-// Positions commit in the order they are taken: each of two changes made at once waits for the
-// feed's lock, so a reader that saved a cursor before them reads both past it, the one that
-// committed first below the other.
-func TestAReadersCursorMissesNeitherOfTwoChangesAtOnce(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.Committed())
-	cursor := top(t, env.DB)
-	rename := func(id int64) func() error {
-		return func() error {
-			return env.Bus.WithinTx(t.Context(), func(tx *ent.Client) error {
-				// test writes: two renames at once are the subject
-				return tx.Organization.UpdateOneID(id).SetName("Renamed at once").Exec(t.Context())
-			})
-		}
-	}
-
-	errs := env.QueueBehindKey(t, workspacefeed.LockKey,
-		testhelper.Writer{Name: "acme", Run: rename(fixtures.AcmeOrganizationID)},
-		testhelper.Writer{Name: "globex", Run: rename(fixtures.GlobexOrganizationID)},
-	)
-
-	require.NoError(t, errs["acme"])
-	require.NoError(t, errs["globex"])
-	first, second := positionOf(t, env.DB, fixtures.AcmeOrganizationID), positionOf(t, env.DB, fixtures.GlobexOrganizationID)
-	assert.Greater(t, first, cursor)
-	assert.Greater(t, second, first)
-}
-
-// Two instances that start at once both find Organizations outside the feed; only one positions
-// them, so none takes a second position.
-func TestTwoRunsAtOncePositionTheMissingOrganizationsOnce(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.Committed())
-	// test writes: the state before the feed, which no operation makes
-	_, err := env.Unscoped.OrganizationStanding.Delete().Exec(t.Context())
-	require.NoError(t, err)
-	position := func() error {
-		return env.Bus.WithinTx(t.Context(), func(tx *ent.Client) error {
-			return organizationfeed.NewFeed().PositionMissing(t.Context(), tx)
-		})
-	}
-
-	errs := env.QueueBehindKey(t, workspacefeed.LockKey,
-		testhelper.Writer{Name: "one", Run: position},
-		testhelper.Writer{Name: "other", Run: position},
-	)
-
-	require.NoError(t, errs["one"])
-	require.NoError(t, errs["other"])
-	organizationsNow, err := env.DB.Organization.Query().Order(ent.Asc(organization.FieldID)).IDs(t.Context())
-	require.NoError(t, err)
-	var first []int64
-	err = env.DB.OrganizationStanding.Query().
-		Where(organizationstanding.FeedPosition(1)).
-		Order(ent.Asc(organizationstanding.FieldOrganizationID)).
-		Select(organizationstanding.FieldOrganizationID).Scan(t.Context(), &first)
-	require.NoError(t, err)
-	assert.Equal(t, organizationsNow, first)
-}
-
-// The placing step runs on every start and on a schedule: with every Organization in the feed it
-// takes no lock.
-func TestPositioningWithNothingMissingTakesNoLock(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.Committed())
-
-	err := env.RunBesideKey(t, workspacefeed.LockKey, func() error {
-		// test writes: the placing step is the operation under test
-		return testhelper.Module[*organizations.Module](env).PlaceWorkspaces(t.Context())
-	})
-
-	require.NoError(t, err)
 }

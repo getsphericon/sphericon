@@ -23,7 +23,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/rule"
-	"github.com/getsphericon/sphericon/ent/segment"
 	"github.com/getsphericon/sphericon/ent/user"
 	collectapi "github.com/getsphericon/sphericon/gen/collect"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
@@ -532,13 +531,6 @@ func RuleRevisionIn(ctx context.Context, tb testing.TB, s *ent.Scoped, id int64)
 	return revisionOr1(tb, err, func() int64 { return r.Revision })
 }
 
-// SegmentRevisionIn is SegmentRevision read through the scope s, for a test with no TestEnv at hand.
-func SegmentRevisionIn(ctx context.Context, tb testing.TB, s *ent.Scoped, id int64) int64 {
-	tb.Helper()
-	sg, err := s.Segment().QueryWithArchived().Where(segment.ID(id)).Only(ctx)
-	return revisionOr1(tb, err, func() int64 { return sg.Revision })
-}
-
 // BroadcastRevisionIn is BroadcastRevision read through the scope s, for a test with no TestEnv at
 // hand.
 func BroadcastRevisionIn(ctx context.Context, tb testing.TB, s *ent.Scoped, id int64) int64 {
@@ -552,14 +544,6 @@ func ContactRevisionIn(ctx context.Context, tb testing.TB, s *ent.Scoped, id int
 	tb.Helper()
 	c, err := s.Contact().Get(ctx, id)
 	return revisionOr1(tb, err, func() int64 { return c.Revision })
-}
-
-// CustomFieldRevisionIn is CustomFieldRevision read through the scope s, for a test with no TestEnv
-// at hand.
-func CustomFieldRevisionIn(ctx context.Context, tb testing.TB, s *ent.Scoped, id int64) int64 {
-	tb.Helper()
-	v, err := s.CustomField().Get(ctx, id)
-	return revisionOr1(tb, err, func() int64 { return v.Revision })
 }
 
 // WebhookRevisionIn is WebhookRevision read through the scope s, for a test with no TestEnv at hand.

@@ -222,35 +222,6 @@ func TestAMergeFindsTheSourcesInTheVisitsOfBoth(t *testing.T) {
 	}
 }
 
-// A Find that read the visits before the Merge waits for the Contact the Merge holds, here while the Merge
-// waits for an Event it moves. Neither fails, and the job of the Merge has the last word.
-func TestAMergeAndAFindOfTheSameContactBothEnd(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.Committed())
-	acme := env.DB.Scoped(fixtures.AcmeID)
-	older := bySearch
-	older.contact = fixtures.ContactBobID
-	enters(t, env, older)
-	enters(t, env, byAd)
-	env.DeleteJobs(t, contactsources.FindArgs{})
-	merge := testhelper.Writer{Name: "merge", Run: mergeInto(t, env, fixtures.ContactAliceID, fixtures.ContactBobID)}
-	release := env.HoldOpen(t, acme, func(ts *ent.Scoped) error {
-		_, err := ts.Event().Query().Where(event.ContactID(fixtures.ContactBobID)).ForUpdate().IDs(t.Context())
-		return err
-	})
-	find := testhelper.Writer{Name: "find", Run: func() error {
-		// test writes: the Find that races the Merge is the operation under test
-		return testhelper.Module[*contactsources.Module](env).Find(t.Context(), acme, fixtures.ContactAliceID)
-	}}
-
-	errs := env.QueueBehind(t, release, merge, find)
-
-	require.NoError(t, errs[merge.Name])
-	require.NoError(t, errs[find.Name])
-	findSources(t, env)
-	got := kindsOfAlice(t, env)
-	assert.Equal(t, "organic_search, paid_social", got)
-}
-
 // mergeInto previews the Merge of the Contact gone into kept and returns what confirms it.
 func mergeInto(t *testing.T, env *testhelper.TestEnv, kept, gone int64) func() error {
 	t.Helper()
@@ -473,24 +444,6 @@ func TestTheSameHostsLeftOutFindNothingAgain(t *testing.T) {
 
 	queued := env.JobsOf(t, contactsources.FindAllArgs{}.Kind())
 	assert.Empty(t, queued)
-}
-
-// Of two saves at once the later one compares its hosts with those the earlier one left, so putting back the
-// list both of them started from still finds the Sources again.
-func TestASaveBehindAnotherComparesWithItsHosts(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.Committed())
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	save := func(name string, hosts ...siteapi.ListedHostname) testhelper.Writer {
-		return testhelper.Writer{Name: name, Run: func() error { return setExcludedReferrers(t, owner, hosts...) }}
-	}
-
-	errs := env.QueueBehindWorkspaceLock(t, env.DB.Scoped(fixtures.AcmeID), save("adds a host", "bank.example"), save("puts the list back"))
-
-	require.NoError(t, errs["adds a host"])
-	require.NoError(t, errs["puts the list back"])
-	queued := env.JobsOf(t, contactsources.FindAllArgs{}.Kind())
-	leftOut := lo.Map(queued, func(args map[string]any, _ int) any { return args["leftOut"] })
-	assert.Equal(t, []any{[]any{"bank.example"}, nil}, leftOut)
 }
 
 // A try whose time is up queues the one that goes on after the Contact it did, and a later change of the

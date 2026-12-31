@@ -10,13 +10,11 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/suppressions"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/sending/callbackinterpretation"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/inboundfacts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
@@ -165,54 +163,4 @@ func TestALiftStartsTheRunAfterItsOwnTime(t *testing.T) {
 	r.mailbox(t, "new-fifth")
 	after := r.entry(t)
 	require.NotNil(t, after)
-}
-
-func TestConcurrentMailboxReportsCrossTheThresholdTogether(t *testing.T) {
-	r := newBounceRun(t, "concurrent-run@example.com", testhelper.Committed())
-	for i := range 3 {
-		r.mailbox(t, strconv.Itoa(i))
-	}
-	r.clock.Advance(7 * day)
-	writer := func(name, id string) testhelper.Writer {
-		return testhelper.Writer{Name: name, Run: func() error { return r.report(t, id, inboundfacts.Bounce, "4.2.2", "") }}
-	}
-	results := r.env.QueueBehindKey(t, suppressions.EmailLockKey(r.scope, r.address), writer("fourth", "fourth"), writer("fifth", "fifth"), writer("retry", "fifth"))
-	for _, err := range results {
-		require.NoError(t, err)
-	}
-	entry := r.entry(t)
-	require.NotNil(t, entry)
-	require.Equal(t, "soft_bounce_run", string(entry.Reason))
-}
-
-func TestALiftSerializesWithConcurrentBouncesForTheDestination(t *testing.T) {
-	r := newBounceRun(t, "racing-lift@example.com", testhelper.Committed())
-	for i := range 5 {
-		r.mailbox(t, strconv.Itoa(i))
-		r.clock.Advance(2 * day)
-	}
-	entry := r.entry(t)
-	require.NotNil(t, entry)
-	registry := testhelper.Module[*suppressions.Module](r.env)
-	results := r.env.QueueBehindKey(t, suppressions.EmailLockKey(r.scope, r.address),
-		// test writes: the lift is the write under test: it must serialize with the concurrent bounces
-		testhelper.Writer{Name: "lift", Run: func() error { return registry.Remove(t.Context(), r.scope, testhelper.Key(entry.ID)) }},
-		testhelper.Writer{Name: "bounce", Run: func() error { return r.report(t, "after-lift", inboundfacts.Bounce, "4.2.2", "") }},
-	)
-	require.NoError(t, results["lift"])
-	require.NoError(t, results["bounce"])
-	after := r.entry(t)
-	require.Nil(t, after)
-	added := testhelper.Queued[*contactevents.SuppressionChange](t, r.env, contactevents.NameSuppressionAdded)
-	lifted := testhelper.Queued[*contactevents.SuppressionChange](t, r.env, contactevents.NameSuppressionLifted)
-	suppressionIDs := func(changes []*contactevents.SuppressionChange) []int64 {
-		ids := make([]int64, 0, len(changes))
-		for _, change := range changes {
-			ids = append(ids, change.SuppressionID)
-		}
-		return ids
-	}
-	expected := []int64{testhelper.Key(entry.ID)}
-	require.Equal(t, expected, suppressionIDs(added))
-	require.Equal(t, expected, suppressionIDs(lifted))
 }

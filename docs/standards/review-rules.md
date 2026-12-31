@@ -170,10 +170,10 @@ or `AGENTS.md`.
     An expected value is not computed by the code under test, and a test does not assert against the
     constant it protects; what the app sends out is tested as delivered (ADR 0024).
     A test is black-box: it sits in the package's `_test` package and goes through what the package
-    exports, and no `export_test.go` opens the package's insides to it. The one exception is a race
-    that only a hook can replay and that no production caller may reach: the Sign-up's lookup of an
-    address (`internal/domain/identity/signup/export_test.go`), which the race test of two Sign-ups of
-    one new address replaces. A command (`internal/commandline/commands`, `tools/<name>`) is a
+    exports, and no `export_test.go` opens the package's insides to it. The one exception is a lost
+    race that only a hook can replay and that no production caller may reach: the Sign-up's lookup of an
+    address (`internal/domain/identity/signup/export_test.go`), which the test of the second of two
+    Sign-ups of one new address replaces. A command (`internal/commandline/commands`, `tools/<name>`) is a
     handler like an HTTP one: its logic lives in an internal package, which is tested, and the
     command has no tests.
 12. **Tests cover our logic only.** A test exercises a decision the code makes and checks what came
@@ -181,7 +181,9 @@ or `AGENTS.md`.
     firing on the wall clock, a runtime limit, or the machine and the process around the code. A
     test with only a library or component as its subject is deleted and none is added. No load,
     stress or soak test is written: no test repeats an action to provoke a race or a leak, or
-    measures throughput. A UI test (a page rendered and clicked in a browser) is written only for a
+    measures throughput. No test runs two writes at once to see which transaction waits, wins or
+    deadlocks: what a write decides once another has committed is tested by making them in turn. A
+    goroutine in a test only runs what blocks (a server, a worker, a call a stub holds). A UI test (a page rendered and clicked in a browser) is written only for a
     critical path; the logic behind a page is tested as logic, in a `*.test.ts` file. A migration
     that touches rows is our logic and is tested over rows (ADR 0047).
     In a browser test, name the behavior that a failure would break for the user. For example,

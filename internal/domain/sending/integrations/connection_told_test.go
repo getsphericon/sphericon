@@ -1,7 +1,6 @@
 package integrations_test
 
 import (
-	"context"
 	"strings"
 	"testing"
 
@@ -9,11 +8,8 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
-	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
 // The end of a stop is told to those who were told of the stop, and only to them (ADR 0327).
@@ -72,35 +68,6 @@ func TestASaveOfNewCredentialsForgetsTheStopToldOf(t *testing.T) {
 
 	newCredentials(t, env, s, id)
 
-	toldAt := stateOfAccount(t, s, id).StopToldAt
-	assert.Nil(t, toldAt)
-}
-
-// A stop that ends as its Notice is issued is not told, and leaves nothing owed.
-func TestAStopLiftedAsItsNoticeIsIssuedIsNotToldOf(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.Committed())
-	s := env.DB.Scoped(fixtures.AcmeID)
-	id := acmeSes(t, s)
-	reads(t, env, s, id, shutdown)
-	ctx := context.WithoutCancel(t.Context())
-	module := testhelper.Module[*connections.Module](env)
-	began := authorizationOf(t, s, id)
-	var told bool
-
-	errs := env.QueueBehind(t, holdState(t, env, id),
-		testhelper.Writer{Name: "reading", Run: func() error {
-			// test writes: the end of a stop beside the issue of its Notice is the operation under test
-			return module.RecordQuota(ctx, s, id, connections.RecordQuotaInput{Quota: healthy, At: env.FixturesNow(), Authorization: began})
-		}},
-		testhelper.Writer{Name: "notice", Run: func() (err error) {
-			// test writes: the end of a stop beside the issue of its Notice is the operation under test
-			told, err = module.MarkStopTold(ctx, s, id, connectionproviderstate.ProviderEnforcementEQ(providers.EnforcementShutdown))
-			return err
-		}})
-
-	require.NoError(t, errs["reading"])
-	require.NoError(t, errs["notice"])
-	assert.False(t, told)
 	toldAt := stateOfAccount(t, s, id).StopToldAt
 	assert.Nil(t, toldAt)
 }

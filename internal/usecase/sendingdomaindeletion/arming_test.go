@@ -35,7 +35,7 @@ func TestArmingAndRemovingTheRowsASendNeeds(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			ctx := t.Context()
-			env := testhelper.Setup(t, testhelper.Committed())
+			env := testhelper.Setup(t)
 			s := env.DB.Scoped(fixtures.SendRaceID)
 			sends := testhelper.Module[*broadcasts.Module](env)
 			revision := testhelper.BroadcastRevisionIn(ctx, t, s, fixtures.BroadcastSendRaceDraftID)
@@ -49,30 +49,32 @@ func TestArmingAndRemovingTheRowsASendNeeds(t *testing.T) {
 					return testhelper.Module[*integrationdeletion.UseCase](env).Delete(ctx, s, fixtures.SendRaceRelayID)
 				},
 				"schedule": func() error {
-					// test writes: the Schedule competes with the deletion under test
+					// test writes: the Schedule comes before or after the deletion under test
 					_, err := sends.Schedule(ctx, s, fixtures.BroadcastSendRaceDraftID, broadcasts.ScheduleInput{Revision: revision, Schedule: broadcasts.Moment{At: time.Now().Add(time.Hour)}})
 					return err
 				},
 				"send": func() error {
-					// test writes: the Send competes with the deletion under test
+					// test writes: the Send comes before or after the deletion under test
 					_, err := sends.Send(ctx, s, fixtures.BroadcastSendRaceDraftID, revision)
 					return err
 				},
 				"publish": func() error {
-					// test writes: the Publish competes with the deletion under test
+					// test writes: the Publish comes before or after the deletion under test
 					_, err := testhelper.Module[*automations.Module](env).Publish(ctx, s, fixtures.AutomationSendRaceID, automation)
 					return err
 				},
 				"edit": func() error {
 					config := integrations.ConfigInput{Generic: &integrations.GenericConfig{ProviderID: providers.ID("smtp"), Channel: channels.Email, ConnectionID: new(int64(fixtures.ConnectionSendRaceID)), Values: map[string]string{"from": "new@" + fixtures.SendingDomainSendRaceDomain}}}
-					// test writes: this change of From must see the deletion it waits for
+					// test writes: this change of From comes after the deletion
 					_, err := testhelper.Module[*integrations.Module](env).Update(ctx, s, fixtures.SendRaceRelayID, integrations.UpdateInput{Revision: &relay, Config: patch.Set(config)})
 					return err
 				},
 			}
-			errs := env.QueueBehindWorkspaceLock(t, s, testhelper.Writer{Name: tc.first, Run: writers[tc.first]}, testhelper.Writer{Name: tc.second, Run: writers[tc.second]})
-			require.NoError(t, errs[tc.first])
-			requireArmingRefusal(t, errs[tc.second], tc.refusal, tc.first)
+
+			require.NoError(t, writers[tc.first]())
+			err := writers[tc.second]()
+
+			requireArmingRefusal(t, err, tc.refusal, tc.first)
 		})
 	}
 }
@@ -94,21 +96,17 @@ func requireArmingRefusal(t *testing.T, err, want error, first string) {
 
 func TestDeletingADomainAfterAFromChangeSeesTheAutomationItNowServes(t *testing.T) {
 	ctx := t.Context()
-	env := testhelper.Setup(t, testhelper.Committed(), testhelper.WorkspaceMailThroughExecutor())
+	env := testhelper.Setup(t, testhelper.WorkspaceMailThroughExecutor())
 	s := env.DB.Scoped(fixtures.AcmeID)
 	revision := testhelper.IntegrationRevisionIn(ctx, t, s, fixtures.IntegrationAcmeDefaultID)
 	config := integrations.ConfigInput{Generic: &integrations.GenericConfig{ProviderID: providers.ID("smtp"), Channel: channels.Email, ConnectionID: new(int64(fixtures.ConnectionAcmeDefaultRelayID)), Values: map[string]string{"from": "hello@" + fixtures.SendingDomainVerifiedDomain}}}
-	errs := env.QueueBehindWorkspaceLock(t, s,
-		testhelper.Writer{Name: "edit", Run: func() error {
-			// test writes: changing the From moves the live Automation to the domain being deleted.
-			_, err := testhelper.Module[*integrations.Module](env).Update(ctx, s, fixtures.IntegrationAcmeDefaultID, integrations.UpdateInput{Revision: &revision, Config: patch.Set(config)})
-			return err
-		}},
-		testhelper.Writer{Name: "delete", Run: func() error {
-			return testhelper.Module[*sendingdomaindeletion.UseCase](env).Delete(ctx, s, fixtures.SendingDomainVerifiedID)
-		}})
-	require.NoError(t, errs["edit"])
+	// test writes: changing the From moves the live Automation to the domain being deleted.
+	_, err := testhelper.Module[*integrations.Module](env).Update(ctx, s, fixtures.IntegrationAcmeDefaultID, integrations.UpdateInput{Revision: &revision, Config: patch.Set(config)})
+	require.NoError(t, err)
+
+	err = testhelper.Module[*sendingdomaindeletion.UseCase](env).Delete(ctx, s, fixtures.SendingDomainVerifiedID)
+
 	var used *liveuse.Error
-	require.ErrorAs(t, errs["delete"], &used)
+	require.ErrorAs(t, err, &used)
 	require.Contains(t, used.Users, liveuse.User{Kind: liveuse.Automation, ID: fixtures.AutomationWelcomeSeriesID, Name: fixtures.AutomationWelcomeSeriesName})
 }

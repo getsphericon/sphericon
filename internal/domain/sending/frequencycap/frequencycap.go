@@ -32,9 +32,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 )
 
-// LockKind is the kind of the Destination lock the count and the claim are written under
-// (postgres.DestinationKey): a race test queues a send behind the key of this kind.
-const LockKind = "frequency-cap"
+// lockKind is the kind of the Destination lock the count and the claim are written under
+// (postgres.DestinationKey).
+const lockKind = "frequency-cap"
 
 // Retention is how long a count row is kept: the longest period a cap may have, past which no cap
 // counts it.
@@ -265,7 +265,7 @@ func (m *Module) Within(ctx context.Context, s *ent.Scoped, in Claim, fn func(l 
 	var keys []int64
 	for _, dest := range in.Destinations {
 		if rule.locks(dest) {
-			keys = append(keys, postgres.DestinationKey(LockKind, s.WorkspaceID(), string(in.Channel), dest))
+			keys = append(keys, postgres.DestinationKey(lockKind, s.WorkspaceID(), string(in.Channel), dest))
 		}
 	}
 	return m.bus.WithinDestinationLockTx(ctx, s, keys, func(l *ent.DestinationLocked) error {

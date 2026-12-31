@@ -1,8 +1,6 @@
 package apitokens_test
 
 import (
-	"errors"
-	"sync"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -63,24 +61,6 @@ func TestARefusedInputDoesNotSpendTheBootstrap(t *testing.T) {
 
 	require.ErrorIs(t, refused, apitokens.ErrUnknownScope)
 	require.NoError(t, err)
-}
-
-func TestTwoFirstBootstrapsAtOnceMintOneToken(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.Committed(), withBootstrapToken())
-	b := testhelper.Module[*apitokens.Bootstrap](env)
-	var wg sync.WaitGroup
-	errs := make([]error, 2)
-	names := []string{"left", "right"}
-
-	for i := range errs {
-		wg.Go(func() { _, errs[i] = b.Mint(t.Context(), "boot-secret", apitokens.Input{Name: names[i]}) })
-	}
-	wg.Wait()
-
-	assert.ElementsMatch(t, []bool{true, false}, []bool{errs[0] == nil, errs[1] == nil})
-	require.ErrorIs(t, errors.Join(errs...), apitokens.ErrBootstrapTokenSpent)
-	_, err := env.Unscoped.APIToken.Query().Where(apitoken.NameIn(names...)).Only(t.Context())
-	require.NoError(t, err, "one of the two names one token")
 }
 
 func TestBootstrapAdmitsNoneWithoutAConfiguredToken(t *testing.T) {

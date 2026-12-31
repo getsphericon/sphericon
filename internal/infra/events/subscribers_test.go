@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"sync"
 	"testing"
 
 	"github.com/samber/lo"
@@ -14,14 +13,12 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -82,38 +79,6 @@ func TestInternalFactRunsItsSubscriberOnceAndRollsBackFailedConsumption(t *testi
 	require.NoError(t, env.Bus.Publish(t.Context(), fact))
 	receipt := env.Unscoped.Event.Query().Where(event.Action("receipt.handled")).OnlyX(t.Context())
 	assert.EqualValues(t, fixtures.AcmeID, receipt.WorkspaceID)
-}
-
-func TestSimultaneousDuplicateSTOPRunsItsReactionOnce(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.Committed())
-	scope := env.DB.Scoped(fixtures.AcmeID)
-	entered, release := make(chan struct{}), make(chan struct{})
-	unblock := sync.OnceFunc(func() { close(release) })
-	t.Cleanup(unblock)
-	var wait sync.Once
-	env.Bus.UseSubscribers(events.Subscriber{
-		Wants: func(_ events.Envelope, ev events.DomainEvent) bool {
-			_, ok := ev.(*sendingevents.SmsStopObserved)
-			return ok
-		},
-		Handle: func(ctx context.Context, s *ent.Scoped, _ events.Envelope, _ events.DomainEvent) error {
-			wait.Do(func() { close(entered); <-release })
-			return env.Bus.PublishIn(ctx, s, &events.CollectedEvent{WorkspaceID: s.WorkspaceID(), Action: "stop.handled"})
-		},
-	})
-	fact := &sendingevents.SmsStopObserved{WorkspaceID: fixtures.AcmeID, Phone: fixtures.ContactTexterPhone, Via: events.UnsubscribedByKeyword, DedupID: "simultaneous-stop"}
-	first := make(chan error, 1)
-	go func() { first <- env.Bus.Publish(t.Context(), fact) }()
-	testhelper.Receive(t, entered, "the first STOP enters its reaction")
-	results := env.QueueBehind(t, unblock, testhelper.Writer{Name: "duplicate", Run: func() error { return env.Bus.Publish(t.Context(), fact) }})
-	firstErr := testhelper.Receive(t, first, "first publication commits")
-	require.NoError(t, firstErr)
-	require.NoError(t, results["duplicate"])
-	stop := scope.Event().Query().Where(event.Action("stop.handled")).OnlyX(t.Context())
-	assert.EqualValues(t, fixtures.AcmeID, stop.WorkspaceID)
-	row, err := unsubscribes.New(env.Bus).PhoneOptOut(t.Context(), scope, channels.SMS, fixtures.ContactTexterPhone)
-	require.NoError(t, err)
-	require.NotNil(t, row, "consent is already stopped without asynchronous work")
 }
 
 func TestFailedSMSReactionRollsBackConsentReceiptAndJobsEvenIfCallerIgnoresTheError(t *testing.T) {

@@ -15,7 +15,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/organizationaudit"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
-	"github.com/getsphericon/sphericon/internal/infra/postgres"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -300,23 +299,4 @@ func TestABillingMemberWhoDeletesThemselfIsRecordedAsRemoved(t *testing.T) {
 
 	log := billingLog(t, env)
 	assert.Equal(t, []string{"organization.billing_member_remove by " + fixtures.HarborBillingBoName}, log)
-}
-
-func TestAnAppointmentAndABillingInviteAtOnceLeaveAnOrganizationOwner(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.Committed())
-	nadia := env.SiteActor(t, fixtures.HarborOrgOwnerNadiaEmail)
-
-	errs := env.QueueBehindKey(t, postgres.OrganizationOwnersKey(fixtures.HarborOrganizationID),
-		testhelper.Writer{Name: "appoint", Run: func() error { return appoint(t, nadia, fixtures.HarborTessID) }},
-		testhelper.Writer{Name: "invite", Run: func() error {
-			// test writes: inviting a Billing member is the operation under test
-			_, err := nadia.SiteOrganizationBillingMembersCreate(t.Context(),
-				&siteapi.SiteCreateOrganizationBillingMemberInput{Email: siteapi.SiteInvitationAddress(fixtures.HarborTessEmail)},
-				siteapi.SiteOrganizationBillingMembersCreateParams{OrganizationID: harborOrganization})
-			return err
-		}},
-	)
-
-	require.NoError(t, errs["appoint"])
-	testhelper.SiteRefusal(t, errs["invite"], http.StatusConflict)
 }

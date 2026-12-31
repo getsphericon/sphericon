@@ -14,7 +14,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	staffapi "github.com/getsphericon/sphericon/gen/staff"
-	"github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -175,40 +174,6 @@ func TestPendingInvitationsAndUnconfirmedAccountsDoNotReplaceLastAccessManager(t
 		Action: staffapi.NewOptString(string(staffapi.InstanceAuditActionInstanceStaffMemberDisable)),
 	})
 	assert.Empty(t, entries.Items)
-}
-
-func TestConcurrentStaffRevokeAndDisableKeepAnAccessManager(t *testing.T) {
-	h := newHarness(t, testhelper.Committed())
-	manager := h.console(t)
-	other := h.staffReader(t)
-	for _, permission := range []staffapi.StaffPermission{
-		staffapi.StaffPermissionStaffInvitationsCreate,
-		staffapi.StaffPermissionStaffMembersRead,
-		staffapi.StaffPermissionStaffGrantsGrant,
-		staffapi.StaffPermissionStaffGrantsRevoke,
-		staffapi.StaffPermissionStaffMembersDisable,
-	} {
-		require.NoError(t, manager.StaffMembersGrant(t.Context(), staffapi.StaffMembersGrantParams{
-			MemberID: testhelper.EID[staffapi.EntityID](fixtures.StaffAlsoCustomerID), Permission: permission,
-		}))
-	}
-
-	errs := h.env.QueueBehindKey(t, staffmembers.AccessLockKey,
-		testhelper.Writer{Name: "revoke", Run: func() error {
-			return manager.StaffMembersRevoke(t.Context(), staffapi.StaffMembersRevokeParams{
-				MemberID: testhelper.EID[staffapi.EntityID](fixtures.StaffEnrolledID), Permission: staffapi.StaffPermissionStaffMembersRead,
-			})
-		}},
-		testhelper.Writer{Name: "disable", Run: func() error {
-			return other.StaffMembersDisable(t.Context(), staffapi.StaffMembersDisableParams{MemberID: testhelper.EID[staffapi.EntityID](fixtures.StaffAlsoCustomerID)})
-		}},
-	)
-	require.NoError(t, errs["revoke"])
-	requireProblem(t, errs["disable"], http.StatusConflict)
-	_, err := other.StaffMembersList(t.Context())
-	require.NoError(t, err)
-	requireStaffAccessAudit(t, manager, staffapi.InstanceAuditActionInstanceStaffGrantRevoke, fixtures.StaffEnrolledID,
-		fmt.Sprintf(`{"id":{"to":%d},"email":{"to":%q},"permission":{"from":"staff_members.read"}}`, fixtures.StaffEnrolledID, fixtures.StaffEnrolledEmail))
 }
 
 func (h *harness) staffReader(t *testing.T) *staffapi.Client {

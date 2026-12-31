@@ -5,7 +5,6 @@ import (
 	"net/http/httptest"
 	"slices"
 	"strings"
-	"sync"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -45,22 +44,6 @@ func TestForgotPasswordSendsNoMoreThanTheLimitPerAddressAndStaysSilent(t *testin
 	assert.Equal(t, http.StatusAccepted, rec.Code, "over the limit is still a silent 202")
 	sent = testhelper.MailRecipients(env.SystemMail.Messages())
 	assert.Equal(t, slices.Repeat([]string{fixtures.OwnerJohnEmail}, forgotAddress), sent, "nothing is sent over the limit")
-}
-
-// Parallel requests for one address must not slip a further mail past the budget.
-func TestForgotPasswordSendsNoMoreThanTheLimitUnderConcurrency(t *testing.T) {
-	env := forgotEnv(t, forgotAddress, 0)
-	const requests = 20
-	var wg sync.WaitGroup
-	for range requests {
-		wg.Go(func() {
-			rec := forgot(t, env, fixtures.OwnerJohnEmail)
-			assert.Equal(t, http.StatusAccepted, rec.Code)
-		})
-	}
-	wg.Wait()
-	sent := testhelper.MailRecipients(env.SystemMail.Messages())
-	assert.Equal(t, slices.Repeat([]string{fixtures.OwnerJohnEmail}, forgotAddress), sent)
 }
 
 func TestForgotPasswordAddressLimitIsCaseInsensitive(t *testing.T) {

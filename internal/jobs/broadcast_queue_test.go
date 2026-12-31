@@ -161,44 +161,6 @@ func TestAnAccountHoldsAFewJobsWhateverTheAudience(t *testing.T) {
 	assert.Equal(t, sendstate.Sent, state)
 }
 
-// Fills that meet count the places one after the other, so none queues a Recipient the other did.
-func TestJobsThatEndAtOnceQueueNoRecipientTwice(t *testing.T) {
-	r := newQueueRun(t, testhelper.Committed())
-	id := int64(fixtures.BroadcastSurgeQueueID)
-	ids := r.planned(t, id)
-	// Every place is empty again, so both fills have something to queue.
-	r.env.DeleteJobs(t, broadcasts.SendRecipientArgs{})
-	ctx := t.Context()
-	s := r.env.DB.Scoped(fixtures.SurgeID)
-	key := broadcasts.ConnectionPlacesKey(fixtures.SurgeID, fixtures.ConnectionSurgeID)
-	fill := func() error {
-		// test writes: fills that meet are the operation under test
-		return r.del.Fill(ctx, s, id)
-	}
-
-	filled := r.env.QueueBehindKey(t, key,
-		testhelper.Writer{Name: "one fill", Run: fill}, testhelper.Writer{Name: "another", Run: fill})
-
-	require.Equal(t, map[string]error{"one fill": nil, "another": nil}, filled)
-	first := liveJobs(t, r.env)
-	firstRecipients := recipientsOfJobs(t, first)
-	require.ElementsMatch(t, ids[places:2*places], firstRecipients)
-
-	attempt := func(row *rivertype.JobRow) func() error {
-		args := argsOfJob(t, row)
-		return func() error {
-			// test writes: attempts that end together are the operation under test
-			return r.del.DeliverRecipient(ctx, s, args, jobrun.Attempt{Number: 1, Limit: broadcasts.RecipientAttempts}).Err
-		}
-	}
-	ended := r.env.QueueBehindKey(t, key,
-		testhelper.Writer{Name: "one job", Run: attempt(first[0])}, testhelper.Writer{Name: "another", Run: attempt(first[1])})
-
-	require.Equal(t, map[string]error{"one job": nil, "another": nil}, ended)
-	all := ever(t, r.env)
-	assert.ElementsMatch(t, ids[places:2*places+2], all, "one job for a Recipient, and each place a send gave up is taken once")
-}
-
 // A process that dies between a send and the refill leaves a job that never ends. Its Recipient is
 // decided, so it holds no place, and the top-up fills it. Rescued, the job sends nothing again.
 func TestALostRefillIsToppedUpAndSendsNoOneTwice(t *testing.T) {

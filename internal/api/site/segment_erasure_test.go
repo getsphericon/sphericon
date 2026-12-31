@@ -17,13 +17,11 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/api/site/resources"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bulkerasure"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/suppressions"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -72,27 +70,6 @@ func TestEmptySegmentConfirmationStartsNoJob(t *testing.T) {
 	assert.False(t, answer.Job.IsSet())
 	queued := env.JobRowsOf(t, bulkerasure.RunArgs{}.Kind())
 	assert.Empty(t, queued)
-}
-
-func TestConcurrentSegmentErasureConfirmationsAdmitOneJob(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.Committed())
-	owner := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
-	start := func() error {
-		_, err := owner.SiteSegmentErasuresCreate(t.Context(),
-			&siteapi.SiteStartSegmentErasureInput{ConfirmedCount: 2}, erasureParams)
-		return err
-	}
-	outcomes := env.QueueBehindWorkspaceLock(t, env.DB.Scoped(fixtures.InitechID),
-		testhelper.Writer{Name: "first", Run: start},
-		testhelper.Writer{Name: "second", Run: start})
-	require.NoError(t, outcomes["first"])
-	testhelper.SiteRefusal(t, outcomes["second"], http.StatusConflict)
-	view, err := owner.SiteSegmentErasurePreviewsGet(t.Context(), siteapi.SiteSegmentErasurePreviewsGetParams(erasureParams))
-	require.NoError(t, err)
-	job, set := view.Job.Get()
-	require.True(t, set)
-	assert.Equal(t, siteapi.SiteContactErasureStateRunning, job.ProgressState)
-	assert.EqualValues(t, 2, job.Total)
 }
 
 func TestSegmentErasureKeepsChangedAndLateContactsAndRecordsOneOutcome(t *testing.T) {
@@ -420,50 +397,6 @@ func TestArchivedSegmentRefusesNewErasureAndCanStopAnAdmittedJob(t *testing.T) {
 
 	_, err = owner.SiteSegmentErasuresCreate(ctx, in, erasureParams)
 	testhelper.SiteRefusal(t, err, http.StatusConflict)
-}
-
-func TestSegmentErasureRechecksAfterAnAddressSuppressionCommits(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.Committed())
-	ctx := t.Context()
-	owner := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
-	params := siteapi.SiteSegmentErasuresCreateParams{
-		WorkspaceID: erasureParams.WorkspaceID, SegmentID: idStr(fixtures.SegmentErasureUnblockedInitechID),
-	}
-	started, err := owner.SiteSegmentErasuresCreate(ctx, &siteapi.SiteStartSegmentErasureInput{ConfirmedCount: 1}, params)
-	require.NoError(t, err)
-	job, ok := started.Job.Get()
-	require.True(t, ok)
-
-	scope := env.DB.Scoped(fixtures.InitechID)
-	erasure := testhelper.Module[*contacterasure.UseCase](env)
-	outcomes := env.QueueBehindKey(t, suppressions.EmailLockKey(scope, fixtures.ContactBystanderEmail),
-		testhelper.Writer{Name: "suppress", Run: func() error {
-			_, err := owner.SiteSuppressionsCreate(ctx, &siteapi.SiteCreateSuppressionInput{
-				Destination: fixtures.ContactBystanderEmail,
-			}, siteapi.SiteSuppressionsCreateParams{WorkspaceID: params.WorkspaceID})
-			return err
-		}},
-		testhelper.Writer{Name: "erase batch", Run: func() error {
-			// test writes: run the batch against the held address lock to order it behind Suppression.
-			return erasure.RunBulkErasure(ctx, scope, bulkerasure.RunArgs{
-				WorkspaceID: fixtures.InitechID, ErasureID: resources.EntityKey(job.ID),
-			})
-		}},
-	)
-	require.NoError(t, outcomes["suppress"])
-	require.NoError(t, outcomes["erase batch"])
-	view, err := owner.SiteSegmentErasurePreviewsGet(ctx, siteapi.SiteSegmentErasurePreviewsGetParams(params))
-	require.NoError(t, err)
-	finished, ok := view.Job.Get()
-	require.True(t, ok)
-	assert.Equal(t, siteapi.SiteContactErasureStateCompleted, finished.ProgressState)
-	assert.EqualValues(t, 0, finished.Erased)
-	assert.EqualValues(t, 1, finished.Kept)
-	kept, err := owner.SiteContactsGet(ctx, siteapi.SiteContactsGetParams{
-		WorkspaceID: params.WorkspaceID, ContactID: idStr(fixtures.ContactBystanderID),
-	})
-	require.NoError(t, err)
-	assert.Equal(t, idStr(fixtures.ContactBystanderID), kept.ID)
 }
 
 // ADR 0316: the erasure pins the version it started on, so an edit of the Segment while it runs

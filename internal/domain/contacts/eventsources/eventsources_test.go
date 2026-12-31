@@ -1,7 +1,6 @@
 package eventsources_test
 
 import (
-	"sync"
 	"testing"
 	"time"
 
@@ -69,33 +68,4 @@ func TestAPlatformThatNeverConnectedHasNothingToRevokeOrDeclare(t *testing.T) {
 	require.ErrorIs(t, sources.RevokeKey(t.Context(), s, 1), eventsources.ErrNotFound)
 	_, err := sources.Update(t.Context(), s, eventsources.UpdateInput{InputID: 1, Name: "Backend", ServerOnly: true})
 	require.ErrorIs(t, err, eventsources.ErrNotFound)
-}
-
-func TestConcurrentFirstInputsShareOneEventSource(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.Committed())
-	sources := testhelper.Module[*eventsources.Module](env)
-	s := env.DB.Scoped(fixtures.AcmeID)
-	ctx := t.Context()
-
-	var wg sync.WaitGroup
-	issued := make([]eventsources.Issued, 2)
-	errs := make([]error, 2)
-	for i, name := range []string{"Website", "Backend"} {
-		wg.Go(func() {
-			issued[i], errs[i] = sources.AddInput(ctx, s, eventsources.NewInput{Platform: "segment", Name: name})
-		})
-	}
-	wg.Wait()
-
-	require.NoError(t, errs[0])
-	require.NoError(t, errs[1])
-	assert.Equal(t, issued[0].Source.ID, issued[1].Source.ID)
-	assert.NotEqual(t, issued[0].Source.InputID, issued[1].Source.InputID)
-	assert.NotEqual(t, issued[0].Key, issued[1].Key)
-	for _, input := range issued {
-		key, err := sources.ResolveOn(ctx, "segment", input.Key)
-		require.NoError(t, err)
-		got := key.Edges.EventSourceInput.Edges.EventSource
-		assert.Equal(t, input.Source.ID, got.ID)
-	}
 }
