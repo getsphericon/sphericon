@@ -53191,6 +53191,7 @@
                 "revision": 1,
                 "maxPerSecond": 10,
                 "maxPerDay": null,
+                "wonDealsCountedSince": null,
                 "providerLimit": {
                   "perSecond": {
                     "limit": 10,
@@ -53252,6 +53253,7 @@
           "maxPerSecond",
           "maxPerDay",
           "providerLimit",
+          "wonDealsCountedSince",
           "standing",
           "status",
           "revision"
@@ -53322,6 +53324,17 @@
             "$ref": "#/components/schemas/ProviderLimitStatus",
             "description": "The Provider limit as enforced: the lower of the one set and the quota the provider reports, the one set on a tie"
           },
+          "wonDealsCountedSince": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Since when the deals won in this CRM are counted as Orders (ADR 0426): one won earlier makes none, whenever it is reported. Null while they are not counted"
+          },
           "standing": {
             "$ref": "#/components/schemas/ConnectionStanding",
             "description": "What the provider says about this Connection's account (ADR 0327): read once for every Integration through it, never per Integration."
@@ -53350,6 +53363,7 @@
             "revision": 1,
             "maxPerSecond": 10,
             "maxPerDay": null,
+            "wonDealsCountedSince": null,
             "providerLimit": {
               "perSecond": {
                 "limit": 10,
@@ -77570,7 +77584,8 @@
           "phone_invalid",
           "data_invalid",
           "record_unreadable",
-          "record_unsupported"
+          "record_unsupported",
+          "order_conflict"
         ],
         "description": "Why a record was skipped."
       },
@@ -80768,6 +80783,10 @@
               }
             ],
             "description": "Provider limit: most messages per rolling 24 hours (1 to 100 000 000) for every Integration through the Connection together; null clears the limit, omit to keep"
+          },
+          "countWonDeals": {
+            "type": "boolean",
+            "description": "Count the deals won in this CRM from now on as Orders, which messages may then be credited with; one that leaves Won cancels its Order. False makes no more of them and removes none; omit to keep. True is refused for a Provider that reports no won deals"
           }
         },
         "description": "Update the Connection's name and Provider limit. Supplied settings are verified for the same Provider account before saving.",

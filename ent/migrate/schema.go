@@ -1647,6 +1647,7 @@ var (
 		{Name: "can_delete", Type: field.TypeBool},
 		{Name: "max_per_second", Type: field.TypeInt, Nullable: true},
 		{Name: "max_per_day", Type: field.TypeInt, Nullable: true},
+		{Name: "won_deals_counted_since", Type: field.TypeTime, Nullable: true},
 		{Name: "external_account", Type: field.TypeString, Nullable: true},
 		{Name: "provider_account_id", Type: field.TypeString, Nullable: true},
 		{Name: "reception_key", Type: field.TypeString, Unique: true, Nullable: true},
@@ -1662,7 +1663,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "connections_workspaces_connections",
-				Columns:    []*schema.Column{ConnectionsColumns[20]},
+				Columns:    []*schema.Column{ConnectionsColumns[21]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -1671,12 +1672,12 @@ var (
 			{
 				Name:    "connection_workspace_id_name_id",
 				Unique:  false,
-				Columns: []*schema.Column{ConnectionsColumns[20], ConnectionsColumns[5], ConnectionsColumns[0]},
+				Columns: []*schema.Column{ConnectionsColumns[21], ConnectionsColumns[5], ConnectionsColumns[0]},
 			},
 			{
 				Name:    "connections_active_external_account",
 				Unique:  true,
-				Columns: []*schema.Column{ConnectionsColumns[6], ConnectionsColumns[15]},
+				Columns: []*schema.Column{ConnectionsColumns[6], ConnectionsColumns[16]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "discarded_at IS NULL AND external_account IS NOT NULL",
 				},
@@ -1840,7 +1841,7 @@ var (
 		{Name: "skipped", Type: field.TypeInt64, Default: 0},
 		{Name: "processed", Type: field.TypeInt64, Default: 0},
 		{Name: "skipped_record_id", Type: field.TypeString, Nullable: true},
-		{Name: "skip_reason", Type: field.TypeEnum, Nullable: true, Enums: []string{"email_invalid", "phone_invalid", "data_invalid", "record_unreadable", "record_unsupported"}},
+		{Name: "skip_reason", Type: field.TypeEnum, Nullable: true, Enums: []string{"email_invalid", "phone_invalid", "data_invalid", "record_unreadable", "record_unsupported", "order_conflict"}},
 		{Name: "started_at", Type: field.TypeTime},
 		{Name: "finished_at", Type: field.TypeTime, Nullable: true},
 		{Name: "connection_id", Type: field.TypeInt64},
@@ -2474,6 +2475,47 @@ var (
 				Name:    "custom_fields_workspace_id_key",
 				Unique:  true,
 				Columns: []*schema.Column{CustomFieldsColumns[7], CustomFieldsColumns[4]},
+			},
+		},
+	}
+	// DealTurnsColumns holds the columns for the "deal_turns" table.
+	DealTurnsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "origin_key", Type: field.TypeString},
+		{Name: "deal_key", Type: field.TypeString},
+		{Name: "kind", Type: field.TypeEnum, Enums: []string{"won", "left"}},
+		{Name: "turned_at", Type: field.TypeTime},
+		{Name: "has_order", Type: field.TypeBool},
+		{Name: "workspace_id", Type: field.TypeInt64},
+	}
+	// DealTurnsTable holds the schema information for the "deal_turns" table.
+	DealTurnsTable = &schema.Table{
+		Name:       "deal_turns",
+		Columns:    DealTurnsColumns,
+		PrimaryKey: []*schema.Column{DealTurnsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "deal_turns_workspaces_deal_turns",
+				Columns:    []*schema.Column{DealTurnsColumns[8]},
+				RefColumns: []*schema.Column{WorkspacesColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "dealturn_workspace_id_deal_key_kind_turned_at",
+				Unique:  true,
+				Columns: []*schema.Column{DealTurnsColumns[8], DealTurnsColumns[4], DealTurnsColumns[5], DealTurnsColumns[6]},
+			},
+			{
+				Name:    "dealturn_workspace_id_origin_key_turned_at",
+				Unique:  false,
+				Columns: []*schema.Column{DealTurnsColumns[8], DealTurnsColumns[3], DealTurnsColumns[6]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "kind = 'won' AND NOT has_order",
+				},
 			},
 		},
 	}
@@ -7881,6 +7923,7 @@ var (
 		ContactTagsTable,
 		ControlGroupPeriodsTable,
 		CustomFieldsTable,
+		DealTurnsTable,
 		DefaultSendCapTable,
 		DownloadLinksTable,
 		EmailChangeRecoveriesTable,
@@ -8225,6 +8268,10 @@ func init() {
 	CustomFieldsTable.ForeignKeys[0].RefTable = WorkspacesTable
 	CustomFieldsTable.Annotation = &entsql.Annotation{
 		Table: "custom_fields",
+	}
+	DealTurnsTable.ForeignKeys[0].RefTable = WorkspacesTable
+	DealTurnsTable.Annotation = &entsql.Annotation{
+		Table: "deal_turns",
 	}
 	DefaultSendCapTable.Annotation = &entsql.Annotation{
 		Table: "default_send_cap",

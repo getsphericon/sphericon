@@ -102,6 +102,8 @@ type Unscoped struct {
 	ControlGroupPeriod *ControlGroupPeriodClient
 	// CustomField is the client for interacting with the CustomField builders.
 	CustomField *CustomFieldClient
+	// DealTurn is the client for interacting with the DealTurn builders.
+	DealTurn *DealTurnClient
 	// DefaultSendCap is the client for interacting with the DefaultSendCap builders.
 	DefaultSendCap *DefaultSendCapClient
 	// DownloadLink is the client for interacting with the DownloadLink builders.
@@ -388,6 +390,7 @@ func NewUnscoped(c *Client) *Unscoped {
 		ContactTag:                    c.ContactTag,
 		ControlGroupPeriod:            c.ControlGroupPeriod,
 		CustomField:                   c.CustomField,
+		DealTurn:                      c.DealTurn,
 		DefaultSendCap:                c.DefaultSendCap,
 		DownloadLink:                  c.DownloadLink,
 		EmailChangeRecovery:           c.EmailChangeRecovery,

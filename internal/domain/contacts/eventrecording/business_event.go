@@ -3,6 +3,7 @@ package eventrecording
 import (
 	"cmp"
 	"context"
+	"errors"
 	"fmt"
 	"time"
 
@@ -17,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/eventintake"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/businesseventprocessing"
 )
 
@@ -32,6 +34,8 @@ type BusinessEvent struct {
 	IdentifiedSubject string
 	// ConsentEvidence is supplied only for a selected, optional native form answer.
 	ConsentEvidence *confirmations.Evidence
+	// Deals says that the won deals of the Connection are Orders, nil when they are not.
+	Deals *DealOrders
 }
 
 // BusinessRecord is what became of a normalized operation that was not refused.
@@ -40,6 +44,8 @@ type BusinessRecord struct {
 	Taken bool
 	// LeftOut names what its claim of a person was written without.
 	LeftOut []businesseventprocessing.LeftOut
+	// corrected says that a report changed the purchase of an Order known before it.
+	corrected bool
 }
 
 // BusinessPerson is whom a claim or a Business event's Identify came to.
@@ -50,8 +56,43 @@ type BusinessPerson struct {
 	LeftOut []businesseventprocessing.LeftOut
 }
 
-// RecordBusinessEventIn applies a normalized operation within the caller's delivery transaction.
+// RecordBusinessEventIn applies a normalized operation within the caller's delivery transaction. A won
+// deal is an Order beside its Event when item.Deals says so, and one that left Won cancels it, also when
+// its Event names nobody and is not recorded, or is refused: the refusal is returned beside it. A report of a deal in another currency than its Order returns
+// orders.ErrConflictingFact beside what is recorded all the same.
 func (m *Module) RecordBusinessEventIn(ctx context.Context, ts *ent.Scoped, item BusinessEvent) (BusinessRecord, error) {
+	if item.Deals.dealOf(item.Operation) != nil {
+		// Before the first Contact write, as the other order intake paths do.
+		if err := m.orders.LockIntake(ctx, ts); err != nil {
+			return BusinessRecord{}, err
+		}
+	}
+	var record BusinessRecord
+	refused := ts.Savepoint(ctx, func() (err error) {
+		record, err = m.recordOperation(ctx, ts, item)
+		return err
+	})
+	if refused != nil && !Refuses(refused) {
+		return record, refused
+	}
+	changed, err := m.recordDeal(ctx, ts, item.Deals, ProviderOrder{Delivery: item})
+	if err != nil && !errors.Is(err, orders.ErrConflictingFact) {
+		return BusinessRecord{}, err
+	}
+	record.Taken = record.Taken || changed
+	return record, cmp.Or(err, refused)
+}
+
+// Refuses tells whether err says that what was reported cannot be taken, as another report of the same
+// would be told again.
+func Refuses(err error) bool {
+	if refusal, ok := errors.AsType[*validation.RefusalError](err); ok && refusal.Kind() == validation.KindUnavailable {
+		return false
+	}
+	return errors.Is(err, events.ErrRejected) || validation.IsRefusal(err)
+}
+
+func (m *Module) recordOperation(ctx context.Context, ts *ent.Scoped, item BusinessEvent) (BusinessRecord, error) {
 	event := item.Operation
 	var none BusinessRecord
 	if event.GetIgnore() != nil {

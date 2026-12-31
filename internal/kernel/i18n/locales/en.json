@@ -297,6 +297,7 @@
   "errors.connection_capability_permission": "This account lacks the required permission. Grant it in the provider account, then try again.",
   "errors.connection_capability_setup": "Something is not set up as this feature needs, or stands in its way. Put it right by the provider's instructions, then try again.",
   "errors.connection_different_account": "Create a new Connection to use a different account.",
+  "errors.connection_no_won_deals": "This provider does not report won deals, so they cannot be counted as Orders.",
   "errors.connection_authorization_rejected": "The provider refused access with these credentials. Check them and try again.",
   "errors.connection_setting_wrong": "This value of {{.Field}} does not work. Check it against the provider's instructions.",
   "errors.connection_feature_setting_wrong": "The account works, but this feature cannot use what “{{.Field}}” names: it may not exist, or not be set up as the feature needs. The provider's instructions list the cases.",

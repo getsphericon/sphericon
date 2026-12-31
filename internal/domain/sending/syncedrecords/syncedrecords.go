@@ -2,6 +2,7 @@
 package syncedrecords
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -15,7 +16,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventrecording"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/importstream"
@@ -52,6 +52,8 @@ type Source struct {
 	// LiveSince is from when an order or an Event is live, nil when all of them are history (ADR 0044):
 	// in an import, but of a stream of Events that is reconciled after it (ADR 0399).
 	LiveSince *time.Time
+	// Deals reads, in the transaction that applies a page, whether the won deals of the account are Orders.
+	Deals func(ctx context.Context, ts *ent.Scoped) (*eventrecording.DealOrders, error)
 }
 
 // Applied is what the records of a page came to: the run's counts, and the last record skipped, nil
@@ -111,7 +113,7 @@ func (m *Module) applyOrders(source Source, page *v1.ReadImportPageResponse) App
 			switch {
 			case err == nil:
 				applied.Processed++
-			case refusesRecord(err):
+			case eventrecording.Refuses(err):
 				applied.refuse(order.GetExternalId(), err)
 			default:
 				return err
@@ -152,6 +154,16 @@ func (m *Module) prepareEvents(ctx context.Context, source Source, page *v1.Read
 		// next is the item of the next Track: the page's records in their order, so that the last one
 		// skipped is the page's last.
 		next := 0
+		deals, err := source.Deals(ctx, ts)
+		if err != nil {
+			return err
+		}
+		for i := range items {
+			items[i].Deals = deals
+		}
+		if err := m.recording.LockDealsIn(ctx, ts, items); err != nil {
+			return err
+		}
 		for _, operation := range page.GetOperations() {
 			if skipped := operation.GetSkipped(); skipped != nil {
 				applied.skip(skipped)
@@ -167,15 +179,20 @@ func (m *Module) prepareEvents(ctx context.Context, source Source, page *v1.Read
 				recorded, err = record(ctx, ts, item)
 				return err
 			})
-			switch {
-			case err == nil && recorded:
-				applied.Created++
-			case err == nil:
-				applied.Skipped++
-			case refusesRecord(err):
-				applied.refuse(item.Track.GetMessageId(), err)
-			default:
+			if err != nil && !eventrecording.Refuses(err) {
 				return err
+			}
+			changed, dealErr := m.recording.RecordSyncedDeal(ctx, ts, item)
+			if dealErr != nil && !eventrecording.Refuses(dealErr) {
+				return dealErr
+			}
+			switch refused := cmp.Or(dealErr, err); {
+			case refused != nil:
+				applied.refuse(item.Track.GetMessageId(), refused)
+			case recorded || changed:
+				applied.Created++
+			default:
+				applied.Skipped++
 			}
 		}
 		return nil
@@ -202,18 +219,12 @@ func (p *Applied) countSkipped(id string, reason syncrun.SkipReason) {
 	p.LastSkipped = &SkippedRecord{ID: id, Reason: reason}
 }
 
-// refusesRecord tells whether err says the record itself cannot be taken, as another read of it would
-// be told again.
-func refusesRecord(err error) bool {
-	if refusal, ok := errors.AsType[*validation.RefusalError](err); ok && refusal.Kind() == validation.KindUnavailable {
-		return false
-	}
-	return errors.Is(err, events.ErrRejected) || validation.IsRefusal(err)
-}
-
 // skipReason names what of a record was refused by the app's own closed set: the text of a refusal
 // may carry a value of the record.
 func skipReason(err error) syncrun.SkipReason {
+	if errors.Is(err, orders.ErrConflictingFact) {
+		return syncrun.OrderConflict
+	}
 	field := ""
 	if form, ok := errors.AsType[*validation.FieldsError](err); ok && len(form.Fields) != 0 {
 		field = form.Fields[0].Name

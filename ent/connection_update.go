@@ -189,6 +189,26 @@ func (_u *ConnectionUpdate) ClearMaxPerDay() *ConnectionUpdate {
 	return _u
 }
 
+// SetWonDealsCountedSince sets the "won_deals_counted_since" field.
+func (_u *ConnectionUpdate) SetWonDealsCountedSince(v time.Time) *ConnectionUpdate {
+	_u.mutation.SetWonDealsCountedSince(v)
+	return _u
+}
+
+// SetNillableWonDealsCountedSince sets the "won_deals_counted_since" field if the given value is not nil.
+func (_u *ConnectionUpdate) SetNillableWonDealsCountedSince(v *time.Time) *ConnectionUpdate {
+	if v != nil {
+		_u.SetWonDealsCountedSince(*v)
+	}
+	return _u
+}
+
+// ClearWonDealsCountedSince clears the value of the "won_deals_counted_since" field.
+func (_u *ConnectionUpdate) ClearWonDealsCountedSince() *ConnectionUpdate {
+	_u.mutation.ClearWonDealsCountedSince()
+	return _u
+}
+
 // SetReceptionKey sets the "reception_key" field.
 func (_u *ConnectionUpdate) SetReceptionKey(v string) *ConnectionUpdate {
 	_u.mutation.SetReceptionKey(v)
@@ -695,6 +715,12 @@ func (_u *ConnectionUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 	}
 	if _u.mutation.MaxPerDayCleared() {
 		_spec.ClearField(connection.FieldMaxPerDay, field.TypeInt)
+	}
+	if value, ok := _u.mutation.WonDealsCountedSince(); ok {
+		_spec.SetField(connection.FieldWonDealsCountedSince, field.TypeTime, value)
+	}
+	if _u.mutation.WonDealsCountedSinceCleared() {
+		_spec.ClearField(connection.FieldWonDealsCountedSince, field.TypeTime)
 	}
 	if _u.mutation.ExternalAccountCleared() {
 		_spec.ClearField(connection.FieldExternalAccount, field.TypeString)
@@ -1275,6 +1301,26 @@ func (_u *ConnectionUpdateOne) ClearMaxPerDay() *ConnectionUpdateOne {
 	return _u
 }
 
+// SetWonDealsCountedSince sets the "won_deals_counted_since" field.
+func (_u *ConnectionUpdateOne) SetWonDealsCountedSince(v time.Time) *ConnectionUpdateOne {
+	_u.mutation.SetWonDealsCountedSince(v)
+	return _u
+}
+
+// SetNillableWonDealsCountedSince sets the "won_deals_counted_since" field if the given value is not nil.
+func (_u *ConnectionUpdateOne) SetNillableWonDealsCountedSince(v *time.Time) *ConnectionUpdateOne {
+	if v != nil {
+		_u.SetWonDealsCountedSince(*v)
+	}
+	return _u
+}
+
+// ClearWonDealsCountedSince clears the value of the "won_deals_counted_since" field.
+func (_u *ConnectionUpdateOne) ClearWonDealsCountedSince() *ConnectionUpdateOne {
+	_u.mutation.ClearWonDealsCountedSince()
+	return _u
+}
+
 // SetReceptionKey sets the "reception_key" field.
 func (_u *ConnectionUpdateOne) SetReceptionKey(v string) *ConnectionUpdateOne {
 	_u.mutation.SetReceptionKey(v)
@@ -1811,6 +1857,12 @@ func (_u *ConnectionUpdateOne) sqlSave(ctx context.Context) (_node *Connection, 
 	}
 	if _u.mutation.MaxPerDayCleared() {
 		_spec.ClearField(connection.FieldMaxPerDay, field.TypeInt)
+	}
+	if value, ok := _u.mutation.WonDealsCountedSince(); ok {
+		_spec.SetField(connection.FieldWonDealsCountedSince, field.TypeTime, value)
+	}
+	if _u.mutation.WonDealsCountedSinceCleared() {
+		_spec.ClearField(connection.FieldWonDealsCountedSince, field.TypeTime)
 	}
 	if _u.mutation.ExternalAccountCleared() {
 		_spec.ClearField(connection.FieldExternalAccount, field.TypeString)

@@ -288,7 +288,8 @@ func hookAddress(key string, base origin.Origin) string {
 
 // BusinessEventConnection reads only the fields needed to apply an accepted delivery.
 func (m *Module) BusinessEventConnection(ctx context.Context, s *ent.Scoped, id int64) (*ent.Connection, error) {
-	return readConnection(ctx, s, id, []string{connection.FieldProviderID, connection.FieldExternalAccount, connection.FieldPaused, connection.FieldReceptionVerificationEncrypted})
+	return readConnection(ctx, s, id, []string{connection.FieldProviderID, connection.FieldExternalAccount, connection.FieldPaused, connection.FieldReceptionVerificationEncrypted,
+		connection.FieldProviderAccountID, connection.FieldWonDealsCountedSince})
 }
 
 // DirectAddress is the Connection's own callback address, empty while it has none: one not saved yet,

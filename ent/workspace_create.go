@@ -48,6 +48,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contactimportreportrow"
 	"github.com/getsphericon/sphericon/ent/controlgroupperiod"
 	"github.com/getsphericon/sphericon/ent/customfield"
+	"github.com/getsphericon/sphericon/ent/dealturn"
 	"github.com/getsphericon/sphericon/ent/downloadlink"
 	"github.com/getsphericon/sphericon/ent/emailtemplate"
 	"github.com/getsphericon/sphericon/ent/emailtemplateauthor"
@@ -1062,6 +1063,21 @@ func (_c *WorkspaceCreate) AddOrderReports(v ...*OrderReport) *WorkspaceCreate {
 		ids[i] = v[i].ID
 	}
 	return _c.AddOrderReportIDs(ids...)
+}
+
+// AddDealTurnIDs adds the "deal_turns" edge to the DealTurn entity by IDs.
+func (_c *WorkspaceCreate) AddDealTurnIDs(ids ...int64) *WorkspaceCreate {
+	_c.mutation.AddDealTurnIDs(ids...)
+	return _c
+}
+
+// AddDealTurns adds the "deal_turns" edges to the DealTurn entity.
+func (_c *WorkspaceCreate) AddDealTurns(v ...*DealTurn) *WorkspaceCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddDealTurnIDs(ids...)
 }
 
 // AddHeldOrderEventIDs adds the "held_order_events" edge to the HeldOrderEvent entity by IDs.
@@ -3303,6 +3319,22 @@ func (_c *WorkspaceCreate) createSpec() (*Workspace, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(orderreport.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.DealTurnsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.DealTurnsTable,
+			Columns: []string{workspace.DealTurnsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(dealturn.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

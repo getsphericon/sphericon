@@ -155,6 +155,8 @@ const (
 	EdgeOrderFactIdentities = "order_fact_identities"
 	// EdgeOrderReports holds the string denoting the order_reports edge name in mutations.
 	EdgeOrderReports = "order_reports"
+	// EdgeDealTurns holds the string denoting the deal_turns edge name in mutations.
+	EdgeDealTurns = "deal_turns"
 	// EdgeHeldOrderEvents holds the string denoting the held_order_events edge name in mutations.
 	EdgeHeldOrderEvents = "held_order_events"
 	// EdgeVisitors holds the string denoting the visitors edge name in mutations.
@@ -514,6 +516,13 @@ const (
 	OrderReportsInverseTable = "order_reports"
 	// OrderReportsColumn is the table column denoting the order_reports relation/edge.
 	OrderReportsColumn = "workspace_id"
+	// DealTurnsTable is the table that holds the deal_turns relation/edge.
+	DealTurnsTable = "deal_turns"
+	// DealTurnsInverseTable is the table name for the DealTurn entity.
+	// It exists in this package in order to avoid circular dependency with the "dealturn" package.
+	DealTurnsInverseTable = "deal_turns"
+	// DealTurnsColumn is the table column denoting the deal_turns relation/edge.
+	DealTurnsColumn = "workspace_id"
 	// HeldOrderEventsTable is the table that holds the held_order_events relation/edge.
 	HeldOrderEventsTable = "held_order_events"
 	// HeldOrderEventsInverseTable is the table name for the HeldOrderEvent entity.
@@ -1890,6 +1899,20 @@ func ByOrderReportsCount(opts ...sql.OrderTermOption) OrderOption {
 func ByOrderReports(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	return func(s *sql.Selector) {
 		sqlgraph.OrderByNeighborTerms(s, newOrderReportsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByDealTurnsCount orders the results by deal_turns count.
+func ByDealTurnsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newDealTurnsStep(), opts...)
+	}
+}
+
+// ByDealTurns orders the results by deal_turns terms.
+func ByDealTurns(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newDealTurnsStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
 
@@ -3404,6 +3427,13 @@ func newOrderReportsStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, OrderReportsTable, OrderReportsColumn),
 	)
 }
+func newDealTurnsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(DealTurnsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, DealTurnsTable, DealTurnsColumn),
+	)
+}
 func newHeldOrderEventsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -4185,6 +4215,10 @@ const (
 	ReadsOf_HasOrderReportsWith                   = "OrderReport"
 	ReadsOf_ByOrderReportsCount                   = "OrderReport"
 	ReadsOf_ByOrderReports                        = "OrderReport"
+	ReadsOf_HasDealTurns                          = "DealTurn"
+	ReadsOf_HasDealTurnsWith                      = "DealTurn"
+	ReadsOf_ByDealTurnsCount                      = "DealTurn"
+	ReadsOf_ByDealTurns                           = "DealTurn"
 	ReadsOf_HasHeldOrderEvents                    = "HeldOrderEvent"
 	ReadsOf_HasHeldOrderEventsWith                = "HeldOrderEvent"
 	ReadsOf_ByHeldOrderEventsCount                = "HeldOrderEvent"

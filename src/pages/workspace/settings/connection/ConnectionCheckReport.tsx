@@ -14,7 +14,10 @@ import type {
 } from '../../../../generated/site-orval/models.ts'
 import { useFormat } from '../../../../hooks/useFormat.ts'
 import { numberFormat } from '../../../../utils/intlFormats.ts'
-import { ACCOUNT_BALANCE_READ_PERMISSION } from '../../../../utils/providerIds.ts'
+import {
+  ACCOUNT_BALANCE_READ_PERMISSION,
+  WON_DEALS_READ_PERMISSION,
+} from '../../../../utils/providerIds.ts'
 import { useCheckIssueLabels } from './useCheckIssueLabels.ts'
 
 // What the check found, as the rows of a DataList (docs/standards/ui.md, "Settings"), in a dialog and
@@ -56,10 +59,10 @@ export function ConnectionCheckReport({
     numberFormat(locale, { style: 'currency', currency: report.accountBalance.currency }).format(
       report.accountBalance.amount,
     )
-  const permission = (name: string) =>
-    name === ACCOUNT_BALANCE_READ_PERMISSION
-      ? t(($) => $.settings.connectionCheck.balancePermission)
-      : name
+  const permissions: Record<string, string> = {
+    [ACCOUNT_BALANCE_READ_PERMISSION]: t(($) => $.settings.connectionCheck.balancePermission),
+    [WON_DEALS_READ_PERMISSION]: t(($) => $.settings.connectionCheck.wonDealsPermission),
+  }
   // The limits the check read for one sender, as one line.
   const senderLimits = ({ perSecond, perDay }: ConnectionSenderCheck) =>
     [
@@ -138,8 +141,13 @@ export function ConnectionCheckReport({
       {report.permissions.map((entry) => (
         <Finding
           key={entry.permission}
-          label={permission(entry.permission)}
+          label={permissions[entry.permission] ?? entry.permission}
           value={states[entry.availability]}
+          notes={[
+            entry.permission === WON_DEALS_READ_PERMISSION && entry.availability === 'unavailable'
+              ? t(($) => $.settings.connectionCheck.wonDealsForbidden)
+              : undefined,
+          ]}
         />
       ))}
       {balance && <Finding label={t(($) => $.settings.connectionCheck.balance)} value={balance} />}

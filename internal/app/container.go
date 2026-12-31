@@ -1296,7 +1296,7 @@ var sendingPackage = do.Package(
 			Executor: do.MustInvoke[providerexecutor.Providers](i), Limits: do.MustInvoke[*providerlimit.Module](i),
 			Records: syncedrecords.New(do.MustInvoke[*contacts.Intake](i), do.MustInvoke[*eventrecording.Module](i),
 				do.MustInvoke[*channelstop.Module](i), do.MustInvoke[Clock](i)),
-			Deliveries: do.MustInvoke[*businesseventdeliveries.Module](i),
+			Deliveries: do.MustInvoke[*businesseventdeliveries.Module](i), Orders: do.MustInvoke[*orders.Module](i),
 		}), nil
 	}),
 	do.Lazy(func(i do.Injector) (*integrations.Module, error) {

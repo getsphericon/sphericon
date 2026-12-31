@@ -55,6 +55,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contacttag"
 	"github.com/getsphericon/sphericon/ent/controlgroupperiod"
 	"github.com/getsphericon/sphericon/ent/customfield"
+	"github.com/getsphericon/sphericon/ent/dealturn"
 	"github.com/getsphericon/sphericon/ent/defaultsendcap"
 	"github.com/getsphericon/sphericon/ent/downloadlink"
 	"github.com/getsphericon/sphericon/ent/emailchangerecovery"
@@ -277,6 +278,7 @@ func checkColumn(t, c string) error {
 			contacttag.Table:                    contacttag.ValidColumn,
 			controlgroupperiod.Table:            controlgroupperiod.ValidColumn,
 			customfield.Table:                   customfield.ValidColumn,
+			dealturn.Table:                      dealturn.ValidColumn,
 			defaultsendcap.Table:                defaultsendcap.ValidColumn,
 			downloadlink.Table:                  downloadlink.ValidColumn,
 			emailchangerecovery.Table:           emailchangerecovery.ValidColumn,

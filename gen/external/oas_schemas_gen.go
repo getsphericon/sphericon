@@ -21619,6 +21619,9 @@ type ConnectionResource struct {
 	// The Provider limit as enforced: the lower of the one set and the quota the provider reports, the one
 	// set on a tie.
 	ProviderLimit ProviderLimitStatus `json:"providerLimit"`
+	// Since when the deals won in this CRM are counted as Orders (ADR 0426): one won earlier makes none,
+	// whenever it is reported. Null while they are not counted.
+	WonDealsCountedSince NilTimestamp `json:"wonDealsCountedSince"`
 	// What the provider says about this Connection's account (ADR 0327): read once for every Integration
 	// through it, never per Integration.
 	Standing ConnectionStanding `json:"standing"`
@@ -21689,6 +21692,11 @@ func (s *ConnectionResource) GetMaxPerDay() NilInt32 {
 // GetProviderLimit returns the value of ProviderLimit.
 func (s *ConnectionResource) GetProviderLimit() ProviderLimitStatus {
 	return s.ProviderLimit
+}
+
+// GetWonDealsCountedSince returns the value of WonDealsCountedSince.
+func (s *ConnectionResource) GetWonDealsCountedSince() NilTimestamp {
+	return s.WonDealsCountedSince
 }
 
 // GetStanding returns the value of Standing.
@@ -21764,6 +21772,11 @@ func (s *ConnectionResource) SetMaxPerDay(val NilInt32) {
 // SetProviderLimit sets the value of ProviderLimit.
 func (s *ConnectionResource) SetProviderLimit(val ProviderLimitStatus) {
 	s.ProviderLimit = val
+}
+
+// SetWonDealsCountedSince sets the value of WonDealsCountedSince.
+func (s *ConnectionResource) SetWonDealsCountedSince(val NilTimestamp) {
+	s.WonDealsCountedSince = val
 }
 
 // SetStanding sets the value of Standing.
@@ -75523,6 +75536,7 @@ const (
 	SyncRunSkipReasonDataInvalid       SyncRunSkipReason = "data_invalid"
 	SyncRunSkipReasonRecordUnreadable  SyncRunSkipReason = "record_unreadable"
 	SyncRunSkipReasonRecordUnsupported SyncRunSkipReason = "record_unsupported"
+	SyncRunSkipReasonOrderConflict     SyncRunSkipReason = "order_conflict"
 )
 
 // AllValues returns all SyncRunSkipReason values.
@@ -75533,6 +75547,7 @@ func (SyncRunSkipReason) AllValues() []SyncRunSkipReason {
 		SyncRunSkipReasonDataInvalid,
 		SyncRunSkipReasonRecordUnreadable,
 		SyncRunSkipReasonRecordUnsupported,
+		SyncRunSkipReasonOrderConflict,
 	}
 }
 
@@ -75548,6 +75563,8 @@ func (s SyncRunSkipReason) MarshalText() ([]byte, error) {
 	case SyncRunSkipReasonRecordUnreadable:
 		return []byte(s), nil
 	case SyncRunSkipReasonRecordUnsupported:
+		return []byte(s), nil
+	case SyncRunSkipReasonOrderConflict:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -75571,6 +75588,9 @@ func (s *SyncRunSkipReason) UnmarshalText(data []byte) error {
 		return nil
 	case SyncRunSkipReasonRecordUnsupported:
 		*s = SyncRunSkipReasonRecordUnsupported
+		return nil
+	case SyncRunSkipReasonOrderConflict:
+		*s = SyncRunSkipReasonOrderConflict
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -79357,6 +79377,10 @@ type UpdateConnectionInput struct {
 	// Provider limit: most messages per rolling 24 hours (1 to 100 000 000) for every Integration through
 	// the Connection together; null clears the limit, omit to keep.
 	MaxPerDay OptNilMaxPerDay `json:"maxPerDay"`
+	// Count the deals won in this CRM from now on as Orders, which messages may then be credited with; one
+	// that leaves Won cancels its Order. False makes no more of them and removes none; omit to keep. True
+	// is refused for a Provider that reports no won deals.
+	CountWonDeals OptBool `json:"countWonDeals"`
 }
 
 // GetName returns the value of Name.
@@ -79379,6 +79403,11 @@ func (s *UpdateConnectionInput) GetMaxPerDay() OptNilMaxPerDay {
 	return s.MaxPerDay
 }
 
+// GetCountWonDeals returns the value of CountWonDeals.
+func (s *UpdateConnectionInput) GetCountWonDeals() OptBool {
+	return s.CountWonDeals
+}
+
 // SetName sets the value of Name.
 func (s *UpdateConnectionInput) SetName(val Name) {
 	s.Name = val
@@ -79397,6 +79426,11 @@ func (s *UpdateConnectionInput) SetMaxPerSecond(val OptNilMaxPerSecond) {
 // SetMaxPerDay sets the value of MaxPerDay.
 func (s *UpdateConnectionInput) SetMaxPerDay(val OptNilMaxPerDay) {
 	s.MaxPerDay = val
+}
+
+// SetCountWonDeals sets the value of CountWonDeals.
+func (s *UpdateConnectionInput) SetCountWonDeals(val OptBool) {
+	s.CountWonDeals = val
 }
 
 // Request body for updating a contact, a JSON Merge Patch (ADR 0222): a field it leaves out keeps its

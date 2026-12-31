@@ -7445,6 +7445,18 @@ export interface ConnectionOAuthMetadata {
   grantedScopes: string[];
 }
 
+/**
+ * What a Member is told of counting won deals as Orders (ADR 0426).
+ */
+export interface ConnectionWonDeals {
+  /** Whether what tells of deals is on: a topic subscription, an Import stream of Events, or the event reception of a Provider that has no topics. Without one no won deal arrives. True also while the Provider cannot be asked what it offers. */
+  arriving: boolean;
+  /** How many deals won since the counting began made no Order, for want of an amount or of a currency an Order takes. */
+  withoutOrder: number;
+  /** Whether the Workspace has Orders of another origin: a purchase that both report is counted twice. */
+  otherOrders: boolean;
+}
+
 export interface ConnectionDetails {
   id: EntityId;
   name: Name;
@@ -7475,6 +7487,8 @@ export interface ConnectionDetails {
   maxPerDay: number | null;
   /** The Provider limit as enforced: the lower of the one set and the quota the provider reports, the one set on a tie */
   providerLimit: ProviderLimitStatus;
+  /** Since when the deals won in this CRM are counted as Orders (ADR 0426): one won earlier makes none, whenever it is reported. Null while they are not counted */
+  wonDealsCountedSince: Timestamp | null;
   /** What the provider says about this Connection's account (ADR 0327): read once for every Integration through it, never per Integration. */
   standing: ConnectionStanding;
   /** The one status of the Connection (ADR 0327): the first of its values that holds, in their order. `standing` says why the account is held or warned. */
@@ -7491,6 +7505,8 @@ export interface ConnectionDetails {
   oauthMetadata?: ConnectionOAuthMetadata;
   /** How many Business event deliveries a paused Connection keeps to process when it is resumed; zero while it is not paused. */
   waitingDeliveries: number;
+  /** What became of the account's won deals; absent for a Provider that reports none. */
+  wonDeals?: ConnectionWonDeals;
 }
 
 export interface ConnectionOption {
@@ -7551,6 +7567,8 @@ export interface ConnectionResource {
   maxPerDay: number | null;
   /** The Provider limit as enforced: the lower of the one set and the quota the provider reports, the one set on a tie */
   providerLimit: ProviderLimitStatus;
+  /** Since when the deals won in this CRM are counted as Orders (ADR 0426): one won earlier makes none, whenever it is reported. Null while they are not counted */
+  wonDealsCountedSince: Timestamp | null;
   /** What the provider says about this Connection's account (ADR 0327): read once for every Integration through it, never per Integration. */
   standing: ConnectionStanding;
   /** The one status of the Connection (ADR 0327): the first of its values that holds, in their order. `standing` says why the account is held or warned. */
@@ -22420,6 +22438,8 @@ export interface SiteUpdateConnectionInput {
   maxPerSecond?: MaxPerSecond | null;
   /** Provider limit: most messages per rolling 24 hours (1 to 100 000 000) for every Integration through the Connection together; null clears the limit, omit to keep */
   maxPerDay?: MaxPerDay | null;
+  /** Count the deals won in this CRM from now on as Orders, which messages may then be credited with; one that leaves Won cancels its Order. False makes no more of them and removes none; omit to keep. True is refused for a Provider that reports no won deals */
+  countWonDeals?: boolean;
   /** The resource's `id` as read: taken and ignored */
   id?: unknown;
   /** The resource's `providerId` as read: taken and ignored */
@@ -22440,6 +22460,8 @@ export interface SiteUpdateConnectionInput {
   canCheck?: unknown;
   /** The resource's `providerLimit` as read: taken and ignored */
   providerLimit?: unknown;
+  /** The resource's `wonDealsCountedSince` as read: taken and ignored */
+  wonDealsCountedSince?: unknown;
   /** The resource's `standing` as read: taken and ignored */
   standing?: unknown;
   /** The resource's `status` as read: taken and ignored */
@@ -22456,6 +22478,8 @@ export interface SiteUpdateConnectionInput {
   oauthMetadata?: unknown;
   /** The resource's `waitingDeliveries` as read: taken and ignored */
   waitingDeliveries?: unknown;
+  /** The resource's `wonDeals` as read: taken and ignored */
+  wonDeals?: unknown;
 }
 
 /**
@@ -24368,6 +24392,7 @@ export const SyncRunSkipReason = {
   data_invalid: 'data_invalid',
   record_unreadable: 'record_unreadable',
   record_unsupported: 'record_unsupported',
+  order_conflict: 'order_conflict',
 } as const;
 
 /**
@@ -24604,6 +24629,8 @@ export interface UpdateConnectionInput {
   maxPerSecond?: MaxPerSecond | null;
   /** Provider limit: most messages per rolling 24 hours (1 to 100 000 000) for every Integration through the Connection together; null clears the limit, omit to keep */
   maxPerDay?: MaxPerDay | null;
+  /** Count the deals won in this CRM from now on as Orders, which messages may then be credited with; one that leaves Won cancels its Order. False makes no more of them and removes none; omit to keep. True is refused for a Provider that reports no won deals */
+  countWonDeals?: boolean;
 }
 
 /**

@@ -50,6 +50,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contactimportreportrow"
 	"github.com/getsphericon/sphericon/ent/controlgroupperiod"
 	"github.com/getsphericon/sphericon/ent/customfield"
+	"github.com/getsphericon/sphericon/ent/dealturn"
 	"github.com/getsphericon/sphericon/ent/downloadlink"
 	"github.com/getsphericon/sphericon/ent/emailtemplate"
 	"github.com/getsphericon/sphericon/ent/emailtemplateauthor"
@@ -1308,6 +1309,21 @@ func (_u *WorkspaceUpdate) AddOrderReports(v ...*OrderReport) *WorkspaceUpdate {
 		ids[i] = v[i].ID
 	}
 	return _u.AddOrderReportIDs(ids...)
+}
+
+// AddDealTurnIDs adds the "deal_turns" edge to the DealTurn entity by IDs.
+func (_u *WorkspaceUpdate) AddDealTurnIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.AddDealTurnIDs(ids...)
+	return _u
+}
+
+// AddDealTurns adds the "deal_turns" edges to the DealTurn entity.
+func (_u *WorkspaceUpdate) AddDealTurns(v ...*DealTurn) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddDealTurnIDs(ids...)
 }
 
 // AddHeldOrderEventIDs adds the "held_order_events" edge to the HeldOrderEvent entity by IDs.
@@ -3213,6 +3229,27 @@ func (_u *WorkspaceUpdate) RemoveOrderReports(v ...*OrderReport) *WorkspaceUpdat
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveOrderReportIDs(ids...)
+}
+
+// ClearDealTurns clears all "deal_turns" edges to the DealTurn entity.
+func (_u *WorkspaceUpdate) ClearDealTurns() *WorkspaceUpdate {
+	_u.mutation.ClearDealTurns()
+	return _u
+}
+
+// RemoveDealTurnIDs removes the "deal_turns" edge to DealTurn entities by IDs.
+func (_u *WorkspaceUpdate) RemoveDealTurnIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.RemoveDealTurnIDs(ids...)
+	return _u
+}
+
+// RemoveDealTurns removes "deal_turns" edges to DealTurn entities.
+func (_u *WorkspaceUpdate) RemoveDealTurns(v ...*DealTurn) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveDealTurnIDs(ids...)
 }
 
 // ClearHeldOrderEvents clears all "held_order_events" edges to the HeldOrderEvent entity.
@@ -6583,6 +6620,51 @@ func (_u *WorkspaceUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(orderreport.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.DealTurnsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.DealTurnsTable,
+			Columns: []string{workspace.DealTurnsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(dealturn.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedDealTurnsIDs(); len(nodes) > 0 && !_u.mutation.DealTurnsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.DealTurnsTable,
+			Columns: []string{workspace.DealTurnsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(dealturn.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.DealTurnsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.DealTurnsTable,
+			Columns: []string{workspace.DealTurnsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(dealturn.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -12087,6 +12169,21 @@ func (_u *WorkspaceUpdateOne) AddOrderReports(v ...*OrderReport) *WorkspaceUpdat
 	return _u.AddOrderReportIDs(ids...)
 }
 
+// AddDealTurnIDs adds the "deal_turns" edge to the DealTurn entity by IDs.
+func (_u *WorkspaceUpdateOne) AddDealTurnIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.AddDealTurnIDs(ids...)
+	return _u
+}
+
+// AddDealTurns adds the "deal_turns" edges to the DealTurn entity.
+func (_u *WorkspaceUpdateOne) AddDealTurns(v ...*DealTurn) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddDealTurnIDs(ids...)
+}
+
 // AddHeldOrderEventIDs adds the "held_order_events" edge to the HeldOrderEvent entity by IDs.
 func (_u *WorkspaceUpdateOne) AddHeldOrderEventIDs(ids ...int64) *WorkspaceUpdateOne {
 	_u.mutation.AddHeldOrderEventIDs(ids...)
@@ -13990,6 +14087,27 @@ func (_u *WorkspaceUpdateOne) RemoveOrderReports(v ...*OrderReport) *WorkspaceUp
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveOrderReportIDs(ids...)
+}
+
+// ClearDealTurns clears all "deal_turns" edges to the DealTurn entity.
+func (_u *WorkspaceUpdateOne) ClearDealTurns() *WorkspaceUpdateOne {
+	_u.mutation.ClearDealTurns()
+	return _u
+}
+
+// RemoveDealTurnIDs removes the "deal_turns" edge to DealTurn entities by IDs.
+func (_u *WorkspaceUpdateOne) RemoveDealTurnIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.RemoveDealTurnIDs(ids...)
+	return _u
+}
+
+// RemoveDealTurns removes "deal_turns" edges to DealTurn entities.
+func (_u *WorkspaceUpdateOne) RemoveDealTurns(v ...*DealTurn) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveDealTurnIDs(ids...)
 }
 
 // ClearHeldOrderEvents clears all "held_order_events" edges to the HeldOrderEvent entity.
@@ -17390,6 +17508,51 @@ func (_u *WorkspaceUpdateOne) sqlSave(ctx context.Context) (_node *Workspace, er
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(orderreport.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.DealTurnsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.DealTurnsTable,
+			Columns: []string{workspace.DealTurnsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(dealturn.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedDealTurnsIDs(); len(nodes) > 0 && !_u.mutation.DealTurnsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.DealTurnsTable,
+			Columns: []string{workspace.DealTurnsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(dealturn.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.DealTurnsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.DealTurnsTable,
+			Columns: []string{workspace.DealTurnsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(dealturn.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

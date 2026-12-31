@@ -55,6 +55,11 @@ func (Connection) Fields() []ent.Field {
 			Optional().
 			Nillable().
 			Positive(),
+		// From when a deal won at the CRM is an Order (ADR 0426): the moment a Member turned the setting on,
+		// nil while it is off. A deal won before it makes none, whenever it is reported.
+		field.Time("won_deals_counted_since").
+			Optional().
+			Nillable(),
 		field.String("external_account").Optional().Nillable().Immutable(),
 		field.String("provider_account_id").Optional().Immutable().
 			Annotations(Attribute("stable Provider identity verified for a credential-based Data source account")),

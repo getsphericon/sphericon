@@ -23,6 +23,7 @@ import {
   getSiteConnectionsListMockHandler,
   getSiteConnectionsGetMockHandler,
   getSiteConnectionsGetReceptionMockHandler,
+  getSiteConnectionsUpdateMockHandler,
   getSiteConnectionsPutReceptionMockHandler,
   getSiteConnectionsListConsentFormsMockHandler,
   getSiteConnectionsListTopicSubscriptionsMockHandler,
@@ -94,6 +95,7 @@ const store: ConnectionDetails = {
   ...noProviderLimit(),
   standing: standing(),
   waitingDeliveries: 0,
+  wonDealsCountedSince: null,
   status: 'working',
   oauthMetadata: {
     account: 'example-store.myshopify.com',
@@ -250,6 +252,134 @@ test('a Member who cannot manage integrations sees the state and none of the act
   const items = screen.getByRole('menuitem').elements()
   expect(items.map((item) => item.textContent)).toEqual(['Review uses'])
   await expectAccessible()
+})
+
+// An account of a CRM that reports won deals and keeps its setting. It returns the bodies the account was
+// updated with.
+function serveCRM(permissions: Permission[], account: Partial<ConnectionDetails> = {}): unknown[] {
+  let stored: ConnectionDetails = {
+    ...leadAccount,
+    wonDeals: { arriving: true, withoutOrder: 0, otherOrders: false },
+    ...account,
+  }
+  const updates: unknown[] = []
+  serveLeadAds(permissions)
+  worker.use(
+    getSiteConnectionsGetMockHandler(() => stored),
+    getSiteConnectionsUpdateMockHandler(async ({ request }) => {
+      const input = await request.json()
+      updates.push(input)
+      stored = {
+        ...stored,
+        wonDealsCountedSince: input.countWonDeals ? '2026-03-01T10:00:00Z' : null,
+      }
+      return stored
+    }),
+  )
+  return updates
+}
+
+test('counts won deals as Orders at once, and says that messages may be credited with them', async () => {
+  const updates = serveCRM(['integrations:manage'])
+  const { screen } = await openStore(leadAds.providerId)
+
+  await expect.element(screen.getByText(/messages may be credited with it/)).toBeVisible()
+  await expect.element(screen.getByText(/whose contact has no email there/)).toBeVisible()
+  await expect.element(screen.getByText(/counts twice in revenue/)).not.toBeInTheDocument()
+  await expect.element(screen.getByText(/^Deals are not coming in/)).not.toBeInTheDocument()
+  const setting = screen.getByRole('switch', { name: 'Count won deals as Orders' })
+  await expect.element(setting).not.toBeChecked()
+  await expectAccessible()
+  await setting.click()
+  await expect.poll(() => updates).toEqual([{ name: leadAccount.name, countWonDeals: true }])
+  await expect.element(setting).toBeChecked()
+  await expect.element(screen.getByText(/^Counting deals won since /)).toBeVisible()
+})
+
+test('warns of Orders of another origin before won deals are counted', async () => {
+  serveCRM(['integrations:manage'], {
+    wonDeals: { arriving: true, withoutOrder: 0, otherOrders: true },
+  })
+  const { screen } = await openStore(leadAds.providerId)
+  await expect
+    .element(screen.getByRole('alert').filter({ hasText: 'counts twice in revenue' }))
+    .toBeVisible()
+})
+
+test('says that no deals are coming in beside the setting that counts them', async () => {
+  serveCRM(['integrations:manage'], {
+    wonDealsCountedSince: '2026-03-01T10:00:00Z',
+    wonDeals: { arriving: false, withoutOrder: 0, otherOrders: false },
+  })
+  const { screen } = await openStore(leadAds.providerId)
+  await expect
+    .element(
+      screen.getByRole('alert').filter({ hasText: /not coming in.*set up its direct callbacks/ }),
+    )
+    .toBeVisible()
+})
+
+test('tells a Member who cannot manage integrations whom to ask when no deals are coming in', async () => {
+  serveCRM([], { wonDeals: { arriving: false, withoutOrder: 0, otherOrders: false } })
+  const { screen } = await openStore(leadAds.providerId)
+  await expect
+    .element(
+      screen.getByRole('alert').filter({ hasText: /not coming in.*Ask someone who can manage/ }),
+    )
+    .toBeVisible()
+  await expect.element(screen.getByText(/set up its direct callbacks/)).not.toBeInTheDocument()
+})
+
+test('says how many won deals made no Order, and asks before it stops counting', async () => {
+  const updates = serveCRM(['integrations:manage'], {
+    wonDealsCountedSince: '2026-03-01T10:00:00Z',
+    wonDeals: { arriving: true, withoutOrder: 3, otherOrders: false },
+  })
+  const { screen } = await openStore(leadAds.providerId)
+
+  await expect.element(screen.getByText(/^Counting deals won since /)).toBeVisible()
+  await expect.element(screen.getByText(/^3 won deals made no Order/)).toBeVisible()
+  const setting = screen.getByRole('switch', { name: 'Count won deals as Orders' })
+  await setting.click()
+  const dialog = screen.getByRole('dialog', { name: 'Stop counting won deals?' })
+  await expect.element(dialog.getByText(/The Orders already made stay/)).toBeVisible()
+  await dialog.getByRole('button', { name: 'Stop counting' }).click()
+  await expect.poll(() => updates).toEqual([{ name: leadAccount.name, countWonDeals: false }])
+  await expect.element(setting).not.toBeChecked()
+  await expect.element(screen.getByText(/^Counting deals won since /)).not.toBeInTheDocument()
+})
+
+test('a Member who cannot manage integrations reads the setting of won deals', async () => {
+  serveCRM([], { wonDealsCountedSince: '2026-03-01T10:00:00Z' })
+  const { screen } = await openStore(leadAds.providerId)
+  const setting = screen.getByRole('switch', { name: 'Count won deals as Orders' })
+  await expect.element(setting).toBeChecked()
+  await expect.element(setting).toBeDisabled()
+})
+
+test('an account whose Provider reports no won deals has no setting of them', async () => {
+  serveLeadAds(['integrations:manage'])
+  const { screen } = await openStore(leadAds.providerId)
+  await expect.element(screen.getByRole('heading', { name: 'Data sync' })).toBeVisible()
+  await expect.element(screen.getByRole('switch')).not.toBeInTheDocument()
+})
+
+test('Test connection says that the account may not read deals', async () => {
+  serveCRM(['integrations:manage'])
+  worker.use(
+    getSiteConnectionsCheckMockHandler({
+      access: 'available',
+      warnings: [],
+      permissions: [{ permission: 'wonDealsRead', availability: 'unavailable' }],
+      features: [],
+    }),
+  )
+  const { screen } = await openStore(leadAds.providerId)
+  await openStoreActions(screen)
+  await screen.getByRole('menuitem', { name: 'Test connection' }).click()
+  const dialog = screen.getByRole('dialog', { name: 'Test connection' })
+  await expect.element(dialog.getByText('Permission to read deals')).toBeVisible()
+  await expect.element(dialog.getByText(/^The account may not read deals/)).toBeVisible()
 })
 
 test('a paused account that takes audiences says that people who left stay in the lists', async () => {

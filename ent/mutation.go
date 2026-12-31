@@ -54,6 +54,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contacttag"
 	"github.com/getsphericon/sphericon/ent/controlgroupperiod"
 	"github.com/getsphericon/sphericon/ent/customfield"
+	"github.com/getsphericon/sphericon/ent/dealturn"
 	"github.com/getsphericon/sphericon/ent/defaultsendcap"
 	"github.com/getsphericon/sphericon/ent/downloadlink"
 	"github.com/getsphericon/sphericon/ent/emailchangerecovery"
@@ -193,6 +194,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
 	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
+	"github.com/getsphericon/sphericon/internal/vocabulary/dealturnkind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
 	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
@@ -309,6 +311,7 @@ const (
 	TypeContactTag                    = "ContactTag"
 	TypeControlGroupPeriod            = "ControlGroupPeriod"
 	TypeCustomField                   = "CustomField"
+	TypeDealTurn                      = "DealTurn"
 	TypeDefaultSendCap                = "DefaultSendCap"
 	TypeDownloadLink                  = "DownloadLink"
 	TypeEmailChangeRecovery           = "EmailChangeRecovery"
@@ -10812,6 +10815,23 @@ func (m *ConnectionMutation) OldMaxPerDay(ctx context.Context) (v *int, err erro
 	return oldValue.MaxPerDay, nil
 }
 
+// OldWonDealsCountedSince returns the old "won_deals_counted_since" field's value of the Connection entity.
+// If the Connection object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ConnectionMutation) OldWonDealsCountedSince(ctx context.Context) (v *time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldWonDealsCountedSince is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldWonDealsCountedSince requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWonDealsCountedSince: %w", err)
+	}
+	return oldValue.WonDealsCountedSince, nil
+}
+
 // OldExternalAccount returns the old "external_account" field's value of the Connection entity.
 // If the Connection object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -10932,6 +10952,8 @@ func (m *ConnectionMutation) OldField(ctx context.Context, name string) (ent.Val
 		return m.OldMaxPerSecond(ctx)
 	case connection.FieldMaxPerDay:
 		return m.OldMaxPerDay(ctx)
+	case connection.FieldWonDealsCountedSince:
+		return m.OldWonDealsCountedSince(ctx)
 	case connection.FieldExternalAccount:
 		return m.OldExternalAccount(ctx)
 	case connection.FieldProviderAccountID:
@@ -16481,6 +16503,278 @@ func (m *CustomFieldMutation) OldField(ctx context.Context, name string) (ent.Va
 		return m.OldType(ctx)
 	}
 	return nil, fmt.Errorf("unknown CustomField field %s", name)
+}
+
+// DealTurnMutation represents an operation that mutates the DealTurn nodes in the graph.
+type DealTurnMutation struct {
+	dealturn.Mutation
+	config
+	id       *int64
+	done     bool
+	oldValue func(context.Context) (*DealTurn, error)
+}
+
+var _ ent.Mutation = (*DealTurnMutation)(nil)
+
+// dealturnOption allows management of the mutation configuration using functional options.
+type dealturnOption func(*DealTurnMutation)
+
+// newDealTurnMutation creates new mutation for the DealTurn entity.
+func newDealTurnMutation(c config, op Op, opts ...dealturnOption) *DealTurnMutation {
+	m := &DealTurnMutation{
+		Mutation: *dealturn.NewMutation(op),
+		config:   c,
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of DealTurn entities.
+func (m *DealTurnMutation) SetID(id int64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *DealTurnMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// withDealTurnID sets the ID field of the mutation.
+func withDealTurnID(id int64) dealturnOption {
+	return func(m *DealTurnMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *DealTurn
+		)
+		m.oldValue = func(ctx context.Context) (*DealTurn, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().DealTurn.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withDealTurn sets the old DealTurn of the mutation.
+func withDealTurn(node *DealTurn) dealturnOption {
+	return func(m *DealTurnMutation) {
+		m.oldValue = func(context.Context) (*DealTurn, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m DealTurnMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m DealTurnMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *DealTurnMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.Op().Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.Op().Is(OpUpdate | OpDelete):
+		return m.Client().DealTurn.Query().Where(m.Predicates()...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.Op())
+	}
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the DealTurn entity.
+// If the DealTurn object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DealTurnMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the DealTurn entity.
+// If the DealTurn object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DealTurnMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// OldWorkspaceID returns the old "workspace_id" field's value of the DealTurn entity.
+// If the DealTurn object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DealTurnMutation) OldWorkspaceID(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldWorkspaceID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldWorkspaceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWorkspaceID: %w", err)
+	}
+	return oldValue.WorkspaceID, nil
+}
+
+// OldOriginKey returns the old "origin_key" field's value of the DealTurn entity.
+// If the DealTurn object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DealTurnMutation) OldOriginKey(ctx context.Context) (v string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldOriginKey is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldOriginKey requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOriginKey: %w", err)
+	}
+	return oldValue.OriginKey, nil
+}
+
+// OldDealKey returns the old "deal_key" field's value of the DealTurn entity.
+// If the DealTurn object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DealTurnMutation) OldDealKey(ctx context.Context) (v string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldDealKey is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldDealKey requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDealKey: %w", err)
+	}
+	return oldValue.DealKey, nil
+}
+
+// OldKind returns the old "kind" field's value of the DealTurn entity.
+// If the DealTurn object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DealTurnMutation) OldKind(ctx context.Context) (v dealturnkind.Kind, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldKind is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldKind requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldKind: %w", err)
+	}
+	return oldValue.Kind, nil
+}
+
+// OldTurnedAt returns the old "turned_at" field's value of the DealTurn entity.
+// If the DealTurn object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DealTurnMutation) OldTurnedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldTurnedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldTurnedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTurnedAt: %w", err)
+	}
+	return oldValue.TurnedAt, nil
+}
+
+// OldHasOrder returns the old "has_order" field's value of the DealTurn entity.
+// If the DealTurn object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DealTurnMutation) OldHasOrder(ctx context.Context) (v bool, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldHasOrder is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldHasOrder requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldHasOrder: %w", err)
+	}
+	return oldValue.HasOrder, nil
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *DealTurnMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case dealturn.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case dealturn.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case dealturn.FieldWorkspaceID:
+		return m.OldWorkspaceID(ctx)
+	case dealturn.FieldOriginKey:
+		return m.OldOriginKey(ctx)
+	case dealturn.FieldDealKey:
+		return m.OldDealKey(ctx)
+	case dealturn.FieldKind:
+		return m.OldKind(ctx)
+	case dealturn.FieldTurnedAt:
+		return m.OldTurnedAt(ctx)
+	case dealturn.FieldHasOrder:
+		return m.OldHasOrder(ctx)
+	}
+	return nil, fmt.Errorf("unknown DealTurn field %s", name)
 }
 
 // DefaultSendCapMutation represents an operation that mutates the DefaultSendCap nodes in the graph.

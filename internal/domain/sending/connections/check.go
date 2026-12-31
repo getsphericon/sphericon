@@ -186,6 +186,12 @@ func (m *Module) expectedHookURL(ctx context.Context, s *ent.Scoped, id int64) (
 	return paths.HookEndpoint.Link(rows[0].IngestKey).On(m.ingestURL), nil
 }
 
+// permissionNames are the rights of an account that the app tells of, by the names its APIs give them.
+var permissionNames = map[integrationv1.Permission]string{
+	integrationv1.Permission_PERMISSION_ACCOUNT_BALANCE_READ: "accountBalanceRead",
+	integrationv1.Permission_PERMISSION_WON_DEALS_READ:       "wonDealsRead",
+}
+
 // checkReport is the report in the app's words. schema is that of the account's settings, nil for none.
 func checkReport(
 	report *integrationv1.CheckConnectionResponse, schema *providercatalog.Schema, capabilities []integrationv1.Capability, callbackConfigured bool,
@@ -194,9 +200,9 @@ func checkReport(
 		Access: checkState(report.GetAccess()), Issue: checkIssue(report.GetIssue()), Setting: wrongSetting(report.GetIssue(), schema), schema: schema,
 	}
 	for _, permission := range report.GetPermissions() {
-		if permission.GetPermission() == integrationv1.Permission_PERMISSION_ACCOUNT_BALANCE_READ {
+		if name := permissionNames[permission.GetPermission()]; name != "" {
 			result.Permissions = append(result.Permissions, PermissionCheck{
-				Permission: "accountBalanceRead", Availability: checkState(permission.GetAvailability()),
+				Permission: name, Availability: checkState(permission.GetAvailability()),
 			})
 		}
 	}

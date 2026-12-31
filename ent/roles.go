@@ -2759,6 +2759,58 @@ const (
 	RoleOf_CustomFieldCreateBulk_OnConflictColumns = RoleStart
 )
 
+// The types ent generates for DealTurn.
+const (
+	TypeOf_DealTurn             = TypeEntity
+	TypeOf_DealTurns            = TypeOther
+	TypeOf_DealTurnEdges        = TypeOther
+	EntityOf_DealTurnEdges      = "DealTurn"
+	TypeOf_DealTurnMutation     = TypeOther
+	TypeOf_DealTurnClient       = TypeClient
+	TypeOf_DealTurnQuery        = TypeQuery
+	TypeOf_DealTurnSelect       = TypeQuery
+	TypeOf_DealTurnGroupBy      = TypeQuery
+	TypeOf_DealTurnCreate       = TypeCreate
+	TypeOf_DealTurnCreateBulk   = TypeCreate
+	TypeOf_DealTurnUpdate       = TypeUpdate
+	TypeOf_DealTurnUpdateOne    = TypeUpdate
+	TypeOf_DealTurnDelete       = TypeDelete
+	TypeOf_DealTurnDeleteOne    = TypeDelete
+	EntityOf_DealTurns          = "DealTurn"
+	EntityOf_DealTurn           = "DealTurn"
+	EntityOf_DealTurnMutation   = "DealTurn"
+	EntityOf_DealTurnClient     = "DealTurn"
+	EntityOf_DealTurnQuery      = "DealTurn"
+	EntityOf_DealTurnSelect     = "DealTurn"
+	EntityOf_DealTurnGroupBy    = "DealTurn"
+	EntityOf_DealTurnCreate     = "DealTurn"
+	EntityOf_DealTurnCreateBulk = "DealTurn"
+	EntityOf_DealTurnUpdate     = "DealTurn"
+	EntityOf_DealTurnUpdateOne  = "DealTurn"
+	EntityOf_DealTurnDelete     = "DealTurn"
+	EntityOf_DealTurnDeleteOne  = "DealTurn"
+)
+
+// The reads and the writes ent's methods for DealTurn start.
+const (
+	RoleOf_DealTurnClient_Create         = RoleStart
+	RoleOf_DealTurnClient_CreateBulk     = RoleStart
+	RoleOf_DealTurnClient_MapCreateBulk  = RoleStart
+	RoleOf_DealTurnClient_Update         = RoleStart
+	RoleOf_DealTurnClient_UpdateOne      = RoleStart
+	RoleOf_DealTurnClient_Delete         = RoleStart
+	RoleOf_DealTurnClient_Query          = RoleRead
+	RoleOf_DealTurnClient_UpdateOneID    = RoleStart
+	RoleOf_DealTurnClient_DeleteOne      = RoleStart
+	RoleOf_DealTurnClient_DeleteOneID    = RoleStart
+	RoleOf_DealTurnClient_Get            = RoleRead
+	RoleOf_DealTurnClient_GetX           = RoleRead
+	RoleOf_DealTurnClient_QueryWorkspace = RoleRead
+	RoleOf_DealTurn_QueryWorkspace       = RoleRead
+	RoleOf_DealTurnQuery_QueryWorkspace  = RoleRead
+	RoleOf_DealTurn_Update               = RoleStart
+)
+
 // The types ent generates for DefaultSendCap.
 const (
 	TypeOf_DefaultSendCap             = TypeEntity
@@ -9818,6 +9870,9 @@ const (
 	RoleOf_WorkspaceClient_QueryOrderReports                   = RoleRead
 	RoleOf_Workspace_QueryOrderReports                         = RoleRead
 	RoleOf_WorkspaceQuery_QueryOrderReports                    = RoleRead
+	RoleOf_WorkspaceClient_QueryDealTurns                      = RoleRead
+	RoleOf_Workspace_QueryDealTurns                            = RoleRead
+	RoleOf_WorkspaceQuery_QueryDealTurns                       = RoleRead
 	RoleOf_WorkspaceClient_QueryHeldOrderEvents                = RoleRead
 	RoleOf_Workspace_QueryHeldOrderEvents                      = RoleRead
 	RoleOf_WorkspaceQuery_QueryHeldOrderEvents                 = RoleRead

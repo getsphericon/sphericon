@@ -525,6 +525,18 @@ func (f CustomFieldFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value,
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.CustomFieldMutation", m)
 }
 
+// The DealTurnFunc type is an adapter to allow the use of ordinary
+// function as DealTurn mutator.
+type DealTurnFunc func(context.Context, *ent.DealTurnMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f DealTurnFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.DealTurnMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.DealTurnMutation", m)
+}
+
 // The DefaultSendCapFunc type is an adapter to allow the use of ordinary
 // function as DefaultSendCap mutator.
 type DefaultSendCapFunc func(context.Context, *ent.DefaultSendCapMutation) (ent.Value, error)

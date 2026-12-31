@@ -2721,6 +2721,11 @@ func (c *ConverterImpl) ConnectionToResource(source connections.Account) externa
 	}
 	externalapiConnectionResource.MaxPerDay = nilInt32(pInt2)
 	externalapiConnectionResource.ProviderLimit = connectionProviderLimit(c, source)
+	var pTimeTime *time.Time
+	if source.Connection != nil {
+		pTimeTime = source.Connection.WonDealsCountedSince
+	}
+	externalapiConnectionResource.WonDealsCountedSince = nilTimestamp(pTimeTime)
 	externalapiConnectionResource.Standing = connectionStanding(c, source)
 	externalapiConnectionResource.Status = c.ConnectionStatusToResource(source.Status)
 	var pInt642 *int64
@@ -6337,6 +6342,8 @@ func (c *ConverterImpl) SyncRunSkipReasonToResource(source syncrun.SkipReason) e
 		externalapiSyncRunSkipReason = external.SyncRunSkipReasonDataInvalid
 	case syncrun.EmailInvalid:
 		externalapiSyncRunSkipReason = external.SyncRunSkipReasonEmailInvalid
+	case syncrun.OrderConflict:
+		externalapiSyncRunSkipReason = external.SyncRunSkipReasonOrderConflict
 	case syncrun.PhoneInvalid:
 		externalapiSyncRunSkipReason = external.SyncRunSkipReasonPhoneInvalid
 	case syncrun.RecordUnreadable:

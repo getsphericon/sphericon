@@ -135,6 +135,9 @@ type ControlGroupPeriod func(*sql.Selector)
 // CustomField is the predicate function for customfield builders.
 type CustomField func(*sql.Selector)
 
+// DealTurn is the predicate function for dealturn builders.
+type DealTurn func(*sql.Selector)
+
 // DefaultSendCap is the predicate function for defaultsendcap builders.
 type DefaultSendCap func(*sql.Selector)
 

@@ -182,7 +182,7 @@ func (m *Module) readStep(ctx context.Context, s *ent.Scoped, row *ent.Connectio
 	if step.err == nil {
 		step.apply, step.err = m.records.Prepare(ctx, syncedrecords.Source{
 			Provider: step.access.account.ProviderID(), Account: step.access.account.AccountID, StreamID: step.target.StreamID,
-			Reader: step.access.stream.GetReader(), Settings: settings, LiveSince: liveSince,
+			Reader: step.access.stream.GetReader(), Settings: settings, LiveSince: liveSince, Deals: dealOrders(step.target.ConnectionID),
 		}, step.page)
 	}
 	return nil

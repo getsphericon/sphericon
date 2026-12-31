@@ -100,6 +100,8 @@ type Tx struct {
 	ControlGroupPeriod *ControlGroupPeriodClient
 	// CustomField is the client for interacting with the CustomField builders.
 	CustomField *CustomFieldClient
+	// DealTurn is the client for interacting with the DealTurn builders.
+	DealTurn *DealTurnClient
 	// DefaultSendCap is the client for interacting with the DefaultSendCap builders.
 	DefaultSendCap *DefaultSendCapClient
 	// DownloadLink is the client for interacting with the DownloadLink builders.
@@ -522,6 +524,7 @@ func (tx *Tx) init() {
 	tx.ContactTag = NewContactTagClient(tx.config)
 	tx.ControlGroupPeriod = NewControlGroupPeriodClient(tx.config)
 	tx.CustomField = NewCustomFieldClient(tx.config)
+	tx.DealTurn = NewDealTurnClient(tx.config)
 	tx.DefaultSendCap = NewDefaultSendCapClient(tx.config)
 	tx.DownloadLink = NewDownloadLinkClient(tx.config)
 	tx.EmailChangeRecovery = NewEmailChangeRecoveryClient(tx.config)

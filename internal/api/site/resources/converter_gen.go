@@ -3024,6 +3024,11 @@ func (c *ConverterImpl) ConnectionDetailsToResource(source connections.Details) 
 	}
 	siteapiConnectionDetails.MaxPerDay = nilInt32(pInt2)
 	siteapiConnectionDetails.ProviderLimit = connectionProviderLimit(c, source.Account)
+	var pTimeTime *time.Time
+	if source.Account.Connection != nil {
+		pTimeTime = source.Account.Connection.WonDealsCountedSince
+	}
+	siteapiConnectionDetails.WonDealsCountedSince = nilTimestamp(pTimeTime)
 	siteapiConnectionDetails.Standing = connectionStanding(c, source.Account)
 	siteapiConnectionDetails.Status = c.ConnectionStatusToResource(source.Account.Status)
 	siteapiConnectionDetails.Troubles = make([]site.ConnectionTrouble, len(source.Account.Troubles))
@@ -3044,6 +3049,7 @@ func (c *ConverterImpl) ConnectionDetailsToResource(source connections.Details) 
 	}
 	siteapiConnectionDetails.OAuthMetadata = optConnectionOAuthMetadata(c, source.OAuthMetadata)
 	siteapiConnectionDetails.WaitingDeliveries = source.WaitingDeliveries
+	siteapiConnectionDetails.WonDeals = optConnectionWonDeals(c, source.WonDeals)
 	return siteapiConnectionDetails
 }
 func (c *ConverterImpl) ConnectionFeatureCheckToResource(source accountcheck.Feature[providercatalog.Capability]) site.ConnectionFeatureCheck {
@@ -3242,6 +3248,11 @@ func (c *ConverterImpl) ConnectionToResource(source connections.Account) site.Co
 	}
 	siteapiConnectionResource.MaxPerDay = nilInt32(pInt2)
 	siteapiConnectionResource.ProviderLimit = connectionProviderLimit(c, source)
+	var pTimeTime *time.Time
+	if source.Connection != nil {
+		pTimeTime = source.Connection.WonDealsCountedSince
+	}
+	siteapiConnectionResource.WonDealsCountedSince = nilTimestamp(pTimeTime)
 	siteapiConnectionResource.Standing = connectionStanding(c, source)
 	siteapiConnectionResource.Status = c.ConnectionStatusToResource(source.Status)
 	siteapiConnectionResource.Troubles = make([]site.ConnectionTrouble, len(source.Troubles))
@@ -3279,6 +3290,13 @@ func (c *ConverterImpl) ConnectionTroubleToResource(source connectionstatus.Trou
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return siteapiConnectionTrouble
+}
+func (c *ConverterImpl) ConnectionWonDealsToResource(source connections.WonDeals) site.ConnectionWonDeals {
+	var siteapiConnectionWonDeals site.ConnectionWonDeals
+	siteapiConnectionWonDeals.Arriving = source.Arriving
+	siteapiConnectionWonDeals.WithoutOrder = source.WithoutOrder
+	siteapiConnectionWonDeals.OtherOrders = source.OtherOrders
+	return siteapiConnectionWonDeals
 }
 func (c *ConverterImpl) ConnectionsToResources(source []connections.Account) []site.ConnectionResource {
 	var siteapiConnectionResourceList []site.ConnectionResource
@@ -9861,6 +9879,8 @@ func (c *ConverterImpl) SyncRunSkipReasonToResource(source syncrun.SkipReason) s
 		siteapiSyncRunSkipReason = site.SyncRunSkipReasonDataInvalid
 	case syncrun.EmailInvalid:
 		siteapiSyncRunSkipReason = site.SyncRunSkipReasonEmailInvalid
+	case syncrun.OrderConflict:
+		siteapiSyncRunSkipReason = site.SyncRunSkipReasonOrderConflict
 	case syncrun.PhoneInvalid:
 		siteapiSyncRunSkipReason = site.SyncRunSkipReasonPhoneInvalid
 	case syncrun.RecordUnreadable:

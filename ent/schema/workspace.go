@@ -264,6 +264,7 @@ func (Workspace) Edges() []ent.Edge {
 		edge.To("order_facts", OrderFact.Type),
 		edge.To("order_fact_identities", OrderFactIdentity.Type),
 		edge.To("order_reports", OrderReport.Type),
+		edge.To("deal_turns", DealTurn.Type),
 		edge.To("held_order_events", HeldOrderEvent.Type),
 		edge.To("visitors", Visitor.Type),
 		edge.To("bindings", Binding.Type),

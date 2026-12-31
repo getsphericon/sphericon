@@ -134,6 +134,7 @@ test('sets a sender up in another tab, keeps the unsaved step, and lists the new
     revision: 1,
 
     ...noProviderLimit(),
+    wonDealsCountedSince: null,
     standing: standing(),
     status: 'working',
   }

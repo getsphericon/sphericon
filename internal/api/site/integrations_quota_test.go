@@ -33,11 +33,11 @@ func reread(t *testing.T, env *testhelper.TestEnv, c *siteapi.Client, id siteapi
 }
 
 // setLimit sets the Provider limit of a Connection.
-func setLimit(t *testing.T, c *siteapi.Client, account *siteapi.ConnectionDetails, in siteapi.SiteUpdateConnectionInput) {
+func setLimit(t *testing.T, c *siteapi.Client, account *siteapi.ConnectionDetails, in *siteapi.SiteUpdateConnectionInput) {
 	t.Helper()
 	in.Name = account.Name
 	// test writes: the limit a Member sets through the API is what the callers read back as the effective ceiling.
-	_, err := c.SiteConnectionsUpdate(t.Context(), &in, siteapi.SiteConnectionsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), ConnectionID: account.ID})
+	_, err := c.SiteConnectionsUpdate(t.Context(), in, siteapi.SiteConnectionsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), ConnectionID: account.ID})
 	require.NoError(t, err)
 }
 
@@ -55,7 +55,7 @@ func TestSiteIntegrationsSaveDiscoversTheSESQuota(t *testing.T) {
 	}, siteapi.SiteIntegrationsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	require.NoError(t, err)
 	_, account := reread(t, env, c, created.ID)
-	setLimit(t, c, account, siteapi.SiteUpdateConnectionInput{MaxPerDay: siteapi.NewOptNilMaxPerDay(1000)})
+	setLimit(t, c, account, &siteapi.SiteUpdateConnectionInput{MaxPerDay: siteapi.NewOptNilMaxPerDay(1000)})
 	_, account = reread(t, env, c, created.ID)
 	status := account.ProviderLimit
 
@@ -90,7 +90,7 @@ func TestSiteIntegrationsFailedQuotaLookupWarnsAndLaterSuccessClearsIt(t *testin
 	assert.True(t, status.PerSecond.Limit.Null)
 
 	// A manual value takes over as the only ceiling, and the warning stays.
-	setLimit(t, c, account, siteapi.SiteUpdateConnectionInput{MaxPerSecond: siteapi.NewOptNilMaxPerSecond(5)})
+	setLimit(t, c, account, &siteapi.SiteUpdateConnectionInput{MaxPerSecond: siteapi.NewOptNilMaxPerSecond(5)})
 	_, account = reread(t, env, c, res.ID)
 	status, standing = account.ProviderLimit, account.Standing
 	assert.Equal(t, int32(5), status.PerSecond.Limit.Or(0))

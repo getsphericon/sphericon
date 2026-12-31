@@ -1170,11 +1170,13 @@ type Converter interface {
 	// goverter:map Account.CanCheck CanCheck
 	// goverter:map Account.Connection.ProviderID ProviderID
 	// goverter:map OAuthMetadata OAuthMetadata | optConnectionOAuthMetadata
+	// goverter:map WonDeals | optConnectionWonDeals
 	// goverter:map Account Standing | connectionStanding
 	// goverter:map Account ProviderLimit | connectionProviderLimit
 	// goverter:map Account.NewSenders.Channels SenderChannels
 	// goverter:map Account.NewSenders.Blocker SenderBlockedBy | connectionSenderBlocker
 	ConnectionDetailsToResource(source connections.Details) siteapi.ConnectionDetails
+	ConnectionWonDealsToResource(source connections.WonDeals) siteapi.ConnectionWonDeals
 	ConnectionOAuthMetadataToResource(source *connections.OAuthMetadata) siteapi.ConnectionOAuthMetadata
 	// goverter:map AccountBalance | connectionAccountBalance
 	// goverter:map Issue | optCheckIssue
@@ -4487,6 +4489,13 @@ func connectionAccountBalance(balance *connections.AccountBalance) siteapi.OptCo
 
 func businessEventDeliveryKind(event *ent.BusinessEventDelivery) string {
 	return businesseventdeliveries.DeliveryKind(event)
+}
+
+func optConnectionWonDeals(c Converter, deals *connections.WonDeals) siteapi.OptConnectionWonDeals {
+	if deals == nil {
+		return siteapi.OptConnectionWonDeals{}
+	}
+	return siteapi.NewOptConnectionWonDeals(c.ConnectionWonDealsToResource(*deals))
 }
 
 func optConnectionOAuthMetadata(c Converter, metadata *connections.OAuthMetadata) siteapi.OptConnectionOAuthMetadata {

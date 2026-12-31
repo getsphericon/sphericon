@@ -33,6 +33,21 @@ model ConnectionDetails {
 
   /** How many Business event deliveries a paused Connection keeps to process when it is resumed; zero while it is not paused. */
   waitingDeliveries: int64;
+
+  /** What became of the account's won deals; absent for a Provider that reports none. */
+  wonDeals?: ConnectionWonDeals;
+}
+
+/** What a Member is told of counting won deals as Orders (ADR 0426). */
+model ConnectionWonDeals {
+  /** Whether what tells of deals is on: a topic subscription, an Import stream of Events, or the event reception of a Provider that has no topics. Without one no won deal arrives. True also while the Provider cannot be asked what it offers. */
+  arriving: boolean;
+
+  /** How many deals won since the counting began made no Order, for want of an amount or of a currency an Order takes. */
+  withoutOrder: int64;
+
+  /** Whether the Workspace has Orders of another origin: a purchase that both report is counted twice. */
+  otherOrders: boolean;
 }
 
 /** The first business rule preventing a Connection from being deleted. */
