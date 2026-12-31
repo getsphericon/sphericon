@@ -104,6 +104,33 @@
   archived_at: '{{daysAgo 5}}'
   created_at: '{{daysAgo 100}}'
   updated_at: '{{daysAgo 5}}'
+# TopicStates (see workspaces.yml).
+- id: 3700000 # fixture: TopicStatesOffers
+  revision: 1
+  name: Offers
+  workspace_id: 3700000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3700001 # fixture: TopicStatesDigest
+  revision: 1
+  name: Digest
+  workspace_id: 3700000
+  archived_at: '{{daysAgo 5}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3700002 # fixture: TopicStatesNewsArchived
+  revision: 1
+  name: News
+  workspace_id: 3700000
+  archived_at: '{{daysAgo 5}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3700003 # fixture: TopicStatesNews
+  revision: 1
+  name: News
+  workspace_id: 3700000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
 # Erased: the two Topics of ErasedTopical's opt-outs.
 - id: 1200001 # fixture: TopicErasedOffers
   revision: 1
