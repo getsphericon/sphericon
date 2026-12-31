@@ -1870,3 +1870,20 @@
   updated_at: '2026-01-01 00:00:00'
   email_verified_at: '2026-01-01 00:00:00'
   email_proven_at: '2026-01-01 00:00:00'
+# ContactRecords: its Owner, and its Admin, whose address is on an internationalized domain.
+- id: 3300000 # fixture: ContactRecordsOwnerRhea
+  name: Rhea
+  email: rhea@contactrecords.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+- id: 3300001 # fixture: ContactRecordsAdminGreta
+  name: Greta
+  email: greta@xn--bcher-kva.de
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'

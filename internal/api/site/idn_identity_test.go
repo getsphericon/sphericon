@@ -6,53 +6,83 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/membership"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/identity/signup"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 )
 
-// An account email on an internationalized domain is kept in its ASCII form, and the Unicode form
-// reaches the same User (ADR 0244).
-func TestSiteAnAccountEmailOnAnInternationalizedDomainIsStoredInASCIIAndFoundByItsUnicodeForm(t *testing.T) {
+// An account email on an internationalized domain is kept in its ASCII form (ADR 0244).
+func TestSiteAuthSignUpsCreateStoresAnInternationalizedAddressInASCII(t *testing.T) {
 	env := testhelper.Setup(t)
+	visitor := env.SiteAnonymous(t)
+	form := &siteapi.SiteSignUpInput{
+		Name: "Ada Lovelace", Email: "Ada@" + idnDomain, Password: siteapi.NewOptString(formPassword),
+		SignupItems: testhelper.RequiredSignupAnswers(),
+	}
 
-	signUpAndVerify(t, env, "Ada Lovelace", "Ada@"+idnDomain, formPassword)
+	_, err := visitor.SiteAuthSignUpsCreate(t.Context(), form)
 
+	require.NoError(t, err)
+	recipients := testhelper.MailRecipients(env.SystemMail.Messages())
+	assert.Equal(t, []string{"ada@" + idnDomainASCII}, recipients)
 	stored := userByEmail(t, env, "ada@"+idnDomainASCII)
-	_, err := env.SiteAnonymous(t).SiteAuthSessionCreate(t.Context(), &siteapi.SiteLoginInput{Email: "ADA@" + idnDomain, Password: formPassword})
-	require.NoError(t, err)
-	assert.Equal(t, "ada@"+idnDomainASCII, string(stored.Email))
+	assert.Equal(t, "Ada Lovelace", stored.Name)
 }
 
-// An Invitation to the Unicode form is accepted by the person who signs in with the ASCII form.
-func TestSiteAnInvitationToTheUnicodeFormIsAcceptedByTheASCIIForm(t *testing.T) {
+// The Unicode form reaches the User kept under the ASCII one.
+func TestSiteAuthSessionCreateFindsAUserByTheUnicodeFormOfTheAddress(t *testing.T) {
+	env := testhelper.Setup(t)
+	visitor := env.SiteAnonymous(t)
+	form := &siteapi.SiteLoginInput{Email: "GRETA@" + idnDomain, Password: fixtures.ContactRecordsAdminGretaPassword}
+
+	session, err := visitor.SiteAuthSessionCreate(t.Context(), form)
+
+	require.NoError(t, err)
+	assert.True(t, session.SetCookie.Set)
+}
+
+// recordsRoleOf is the role the User of the address holds in ContactRecords.
+func recordsRoleOf(t *testing.T, env *testhelper.TestEnv, email string) memberrole.Role {
+	t.Helper()
+	member, err := env.Unscoped.Membership.Query().
+		Where(membership.WorkspaceID(fixtures.ContactRecordsID), membership.UserID(userByEmail(t, env, email).ID)).Only(t.Context())
+	require.NoError(t, err)
+	return member.Role
+}
+
+// An Invitation is accepted by the person whom the provider names by the Unicode form of its address.
+func TestSiteAnInvitationIsAcceptedByTheUnicodeFormOfItsAddress(t *testing.T) {
 	env, fake := signinEnv(t)
-	token := inviteAdminToAcme(t, env, "Nina@"+idnDomain)
-	who := newcomer
-	who.Email, who.HostedDomain = "nina@"+idnDomainASCII, idnDomainASCII
+	nina := newcomer
+	nina.Email, nina.HostedDomain = "Nina@"+idnDomain, idnDomain
 
-	resp := signInToAccept(t, fake, env.NewRedirectBrowser(t), who, token)
+	accepted := signInToAccept(t, fake, env.NewRedirectBrowser(t), nina, fixtures.InvitationContactRecordsNinaToken)
 
-	assert.Equal(t, "/", resp.Header.Get("Location"))
-	role := acmeRoleOf(t, env, who.Email)
-	assert.Equal(t, "admin", role)
+	assert.Equal(t, "/", accepted.Header.Get("Location"))
+	role := recordsRoleOf(t, env, fixtures.InvitationContactRecordsNinaEmail)
+	assert.Equal(t, memberrole.Admin, role)
 }
 
-// An address on the Unicode form of a verified Join domain is admitted to the Workspace.
+// An address typed on the Unicode form of a verified Join domain is admitted to the Workspace.
 func TestSiteAnAddressOnTheUnicodeFormOfAVerifiedJoinDomainJoinsTheWorkspace(t *testing.T) {
-	env, zone := joinDomainsEnv(t)
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	acme := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
-	claim := mustAddJoinDomain(t, owner, acme, idnDomain)
-	zone.PublishTXT(t, claim.Record.Host, claim.Record.Value)
-	_, err := verifyJoinDomain(owner, acme, claim.ID)
+	env := testhelper.Setup(t)
+	// test writes: a state no row can hold: the verification link is a signed credential the sign-up mails
+	_, err := testhelper.Module[*signup.Registration](env).SignUp(t.Context(), signup.SignUpInput{
+		Name: "New Colleague", Email: "newbie@münchen.test", Password: joinerPassword, SignupItems: testhelper.RequiredAnswers(),
+	})
 	require.NoError(t, err)
-	_, err = setDomainJoin(owner, true)
+	_, mail := lastSystemEmail(t, env)
+	form := &siteapi.SiteVerifyEmailInput{
+		Token: tokenFromEmail(t, mail), Password: siteapi.NewOptString(joinerPassword), SignupItems: testhelper.RequiredSignupAnswers(),
+	}
+
+	joined, err := env.SiteAnonymous(t).SiteAuthEmailVerificationsCreate(t.Context(), form, siteapi.SiteAuthEmailVerificationsCreateParams{})
+
 	require.NoError(t, err)
-
-	joiner := signUp(t, env, "newbie@"+idnDomain)
-
-	assert.Equal(t, siteapi.NewNilEntityID(acme), joiner.landing)
-	members := acmeMembers(t, owner)
-	assert.Equal(t, []memberFacts{domainJoiner("newbie@" + idnDomainASCII)}, membershipFacts(acmeMembersNamed(members, "newbie@"+idnDomainASCII)))
+	assert.Equal(t, siteapi.NewNilEntityID(eid(fixtures.ContactRecordsID)), joined.Response.LandingWorkspaceID)
+	role := recordsRoleOf(t, env, "newbie@"+fixtures.JoinDomainContactRecordsDomain)
+	assert.Equal(t, memberrole.Member, role)
 }

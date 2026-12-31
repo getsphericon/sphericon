@@ -146,3 +146,82 @@
   workspace_id: 1130001
   created_at: '{{hoursAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+# ContactRecords: an import that ended with two refused rows in its report, a cancelled one and one ready to run
+# (contact_imports_test.go).
+- id: 3300000 # fixture: ContactImportContactRecordsDone
+  membership_id: 3300000
+  member_name: Rhea
+  progress_state: done
+  delimiter: comma
+  header: '["email","first_name"]'
+  size: 70
+  row_count: 3
+  malformed_rows: 0
+  mapping: '{"columns":[{"kind":"key","key":"email"},{"kind":"attribute","attribute":"firstName"}],"decimalSeparator":"point","emailVerified":{"verified":false,"by":"Rhea"}}'
+  processed: 3
+  created: 1
+  refused: 2
+  started_at: '{{daysAgo 1}}'
+  ended_at: '{{daysAgo 1}}'
+  report_expires_at: '{{daysAhead 6}}'
+  workspace_id: 3300000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 3300001 # fixture: ContactImportContactRecordsCancelled
+  membership_id: 3300000
+  member_name: Rhea
+  progress_state: cancelled
+  delimiter: comma
+  header: '["email"]'
+  size: 24
+  row_count: 1
+  malformed_rows: 0
+  mapping: '{"columns":[{"kind":"key","key":"email"}],"decimalSeparator":"point","emailVerified":{"verified":false,"by":"Rhea"}}'
+  cancel_requested_at: '{{daysAgo 1}}'
+  started_at: '{{daysAgo 1}}'
+  ended_at: '{{daysAgo 1}}'
+  workspace_id: 3300000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 3300002 # fixture: ContactImportContactRecordsReady
+  membership_id: 3300000
+  member_name: Rhea
+  progress_state: ready
+  delimiter: comma
+  header: '["email"]'
+  size: 25
+  row_count: 1
+  malformed_rows: 0
+  mapping: '{"columns":[{"kind":"key","key":"email"}],"decimalSeparator":"point","emailVerified":{"verified":false,"by":"Rhea"}}'
+  workspace_id: 3300000
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+# ContactRecordsBusy: an import asked to stop that still runs, with no job, and one ready to run after it.
+- id: 3300003 # fixture: ContactImportContactRecordsBusyRunning
+  membership_id: 3300002
+  member_name: Rhea
+  progress_state: running
+  delimiter: comma
+  header: '["email"]'
+  size: 25
+  row_count: 1
+  malformed_rows: 0
+  mapping: '{"columns":[{"kind":"key","key":"email"}],"decimalSeparator":"point","emailVerified":{"verified":false,"by":"Rhea"}}'
+  started_at: '{{hoursAgo 1}}'
+  cancel_requested_at: '{{hoursAgo 1}}'
+  workspace_id: 3300001
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 3300004 # fixture: ContactImportContactRecordsBusyReady
+  membership_id: 3300002
+  member_name: Rhea
+  progress_state: ready
+  delimiter: comma
+  header: '["email"]'
+  size: 25
+  row_count: 1
+  malformed_rows: 0
+  mapping: '{"columns":[{"kind":"key","key":"email"}],"decimalSeparator":"point","emailVerified":{"verified":false,"by":"Rhea"}}'
+  workspace_id: 3300001
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'

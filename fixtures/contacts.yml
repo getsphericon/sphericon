@@ -7789,3 +7789,55 @@
   workspace_id: 3400000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# ContactRecords: Anna, whose address is on an internationalized domain, Lee, who left Broadcasts by a link, Nora, who
+# left nothing, Ann, whose opt-outs were imported, and one with a likely typo in the address. ContactRecordsBusy: one its
+# erasure is about to take and one it leaves.
+- id: 3300000 # fixture: ContactRecordsAnna
+  source: manual
+  revision: 1
+  email: anna@xn--bcher-kva.de
+  workspace_id: 3300000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3300001 # fixture: ContactRecordsLee
+  source: manual
+  revision: 1
+  email: lee@records.example.com
+  workspace_id: 3300000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3300002 # fixture: ContactRecordsNora
+  source: manual
+  revision: 1
+  email: nora@records.example.com
+  workspace_id: 3300000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3300003 # fixture: ContactRecordsAnn
+  source: import
+  revision: 1
+  email: ann@records.example.com
+  workspace_id: 3300000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3300004 # fixture: ContactRecordsTypo
+  source: manual
+  revision: 1
+  email: typo@gmial.com
+  workspace_id: 3300000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3300005 # fixture: ContactRecordsBusyTaken
+  source: manual
+  revision: 1
+  email: taken@records.example.com
+  workspace_id: 3300001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3300006 # fixture: ContactRecordsBusyLeft
+  source: manual
+  revision: 1
+  email: left@records.example.com
+  workspace_id: 3300001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

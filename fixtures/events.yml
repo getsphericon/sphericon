@@ -9966,3 +9966,12 @@
   occurred_at: '2026-02-04 00:00:00'
   created_at: '2026-02-04 00:00:00'
 # {{end}}
+# ContactRecords: Nora was created by hand (contact_created_via_test.go).
+- id: 3300000 # fixture: EventContactRecordsNoraCreated
+  contact_id: 3300002
+  email: nora@records.example.com
+  action: contact.created
+  properties: '{"email":"nora@records.example.com","createdVia":"manual"}'
+  workspace_id: 3300000
+  occurred_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'

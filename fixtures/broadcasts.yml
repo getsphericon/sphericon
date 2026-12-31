@@ -5120,3 +5120,26 @@
   workspace_id: 3400000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# SqIdn: a draft from its internationalized Sending domain, and a Broadcast being sent from it (idn_sender_test.go).
+- id: 3300000 # fixture: BroadcastSqIdnFromIdnDraft
+  channel: email
+  revision: 1
+  name: Sq idn draft from its own domain
+  from_email: info@xn--bcher-kva.de
+  segment_id: 1060000
+  send_state: draft
+  workspace_id: 1060000
+  created_at: '{{daysAgo 6}}'
+  updated_at: '{{daysAgo 6}}'
+- id: 3300001 # fixture: BroadcastSqIdnSending
+  channel: email
+  revision: 1
+  name: Sq idn being sent
+  from_email: info@xn--bcher-kva.de
+  send_state: sending
+  sending_started_at: '{{daysAgo 1}}'
+  segment_id: 1060000
+  segment_version: 1
+  workspace_id: 1060000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'

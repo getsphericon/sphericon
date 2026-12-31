@@ -3,102 +3,94 @@ package site_test
 import (
 	"testing"
 
+	"github.com/brianvoe/gofakeit/v7"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/confirmation"
+	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
-	"github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/jobs"
-	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
-	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
+	"github.com/getsphericon/sphericon/internal/vocabulary/unsubscribevia"
 )
 
 // A member who changes a Contact's email in the editor leaves the new address with the opt-outs of
-// the old one, which the Contact's consent read names as the old address's were made (ADR 0265, ADR 0270).
-func TestChangingAContactsEmailInTheEditorCarriesItsOptOutsToTheNewAddress(t *testing.T) {
+// the old one, recorded as the old address's were made (ADR 0265, ADR 0270).
+func TestSiteContactsUpdateCarriesTheOptOutsToTheNewAddress(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.VantageOwnerVeraEmail)
-	ctx := t.Context()
-	id := int64(fixtures.VantageOptedOutBroadcastsID)
-	form := testhelper.SiteContactEdit(ctx, t, c, fixtures.VantageID, id, func(in *siteapi.SiteUpdateContactInput) {
-		in.Email = "moved@vantage.test"
-	})
+	vera := env.SiteActor(t, fixtures.VantageOwnerVeraEmail)
+	params := siteapi.SiteContactsUpdateParams{WorkspaceID: eid(fixtures.VantageID), ContactID: eid(fixtures.VantageOptedOutBroadcastsID)}
+	form := fakeContactForm(gofakeit.New(1))
+	form.Email = "moved@vantage.test"
 
-	_, err := c.SiteContactsUpdate(ctx, form, siteapi.SiteContactsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.VantageID), ContactID: idStr(id)})
+	contact, err := vera.SiteContactsUpdate(t.Context(), form, params)
+
 	require.NoError(t, err)
-
-	email := siteChannelOf(t, c, vantageConsentParams(id), siteapi.ChannelStateChannelEmail)
-	assert.Equal(t, siteapi.ChannelStateOptedOut, email.State)
-	vias := lo.Map(email.OptOuts, func(o siteapi.StandingOptOut, _ int) siteapi.NilOptOutVia { return o.Via })
-	assert.Equal(t, []siteapi.NilOptOutVia{siteapi.NewNilOptOutVia(siteapi.OptOutViaManual)}, vias)
+	assert.Equal(t, "moved@vantage.test", contact.Email)
+	carried, err := env.DB.Scoped(fixtures.VantageID).Unsubscribe().Query().Where(unsubscribe.Destination("moved@vantage.test")).Only(t.Context())
+	require.NoError(t, err)
+	assert.Equal(t, sendingsource.KindBroadcasts, carried.SendingSource)
+	assert.Equal(t, new(unsubscribevia.Manual), carried.Via)
 }
 
 // ADR 0274, ADR 0428: a Member who replaces the address of a Contact who confirmed, in a Workspace
 // that sends marketing email only to a Verified address, moves the consent to the new address, which gets
 // marketing once it is verified.
-func TestChangingAConfirmedContactsEmailInTheEditorCarriesTheConsentAndNotTheVerification(t *testing.T) {
+func TestSiteContactsUpdateCarriesTheConsentAndNotTheVerification(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.SqOwnerEmail)
-	ctx := t.Context()
-	id := int64(fixtures.ContactSqConfirmerConfirmedID)
-	s := env.DB.Scoped(fixtures.SqConfirmerID)
-	check := eligibility.CheckInput{Channel: channels.Email, Destination: "moved@sqconfirmer.test", Mode: eligibility.Marketing(sendingsource.Broadcasts())}
-	before, err := eligibility.New().Check(ctx, s, check)
-	require.NoError(t, err)
-	require.Equal(t, skipreason.AddressNotVerified, before.Reason)
-	form := testhelper.SiteContactEdit(ctx, t, c, fixtures.SqConfirmerID, id, func(in *siteapi.SiteUpdateContactInput) {
-		in.Email = "moved@sqconfirmer.test"
-	})
+	owner := env.SiteActor(t, fixtures.SqOwnerEmail)
+	params := siteapi.SiteContactsUpdateParams{WorkspaceID: eid(fixtures.SqConfirmerID), ContactID: eid(fixtures.ContactSqConfirmerConfirmedID)}
+	form := fakeContactForm(gofakeit.New(1))
+	form.Email = "moved@sqconfirmer.test"
 
-	// test writes: the editor's save that replaces the address is the operation under test
-	_, err = c.SiteContactsUpdate(ctx, form, siteapi.SiteContactsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.SqConfirmerID), ContactID: idStr(id)})
-	require.NoError(t, err)
+	contact, err := owner.SiteContactsUpdate(t.Context(), form, params)
 
-	after, err := eligibility.New().Check(ctx, s, check)
 	require.NoError(t, err)
-	assert.Equal(t, eligibility.Decision{Reason: skipreason.AddressNotVerified}, after)
-	carried, err := s.Confirmation().Query().Where(confirmation.Destination("moved@sqconfirmer.test")).Exist(t.Context())
+	assert.True(t, contact.EmailVerification.Null)
+	workspace := env.DB.Scoped(fixtures.SqConfirmerID)
+	carried, err := workspace.Confirmation().Query().Where(confirmation.Destination("moved@sqconfirmer.test")).Exist(t.Context())
 	require.NoError(t, err)
 	assert.True(t, carried, "the consent follows the person")
+	next, err := eligibility.New().Check(t.Context(), workspace, eligibility.CheckInput{
+		Channel: channels.Email, Destination: "moved@sqconfirmer.test", Mode: eligibility.Marketing(sendingsource.Broadcasts()),
+	})
+	require.NoError(t, err)
+	assert.Equal(t, eligibility.Decision{Reason: skipreason.AddressNotVerified}, next)
 	// The carried Confirmation is history: no Automation is evaluated for it and no webhook is queued.
-	for _, row := range env.EvaluatedEvents(t, jobs.EvaluateTriggerArgs{}.Kind()) {
-		assert.NotEqual(t, systemevent.EmailConfirmed, row.Action, "no Automation starts")
-	}
-	for _, queued := range env.EventJobs(t, jobs.WebhookEventArgs{}.Kind()) {
-		assert.NotEqual(t, systemevent.EmailConfirmed, queued.Name, "no webhook endpoint receives it")
-	}
+	evaluated, delivered := consumedEvents(t, env)
+	assert.Equal(t, []string{"contact.field_changed"}, lo.Uniq(evaluated))
+	assert.Equal(t, []string{"audit.entry", "contact.field_changed"}, lo.Uniq(delivered))
 }
 
 // The control of the test above: an ordinary Confirmation, the person's own click on the link in the
 // confirmation email, does queue the evaluation of the Automations and the webhook delivery.
-func TestAnOrdinaryConfirmationQueuesItsAutomationAndItsWebhook(t *testing.T) {
+func TestSitePublicConfirmationsPerformQueuesTheAutomationAndTheWebhook(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	anon := env.SiteAnonymous(t)
-	expired := env.ExpiredConfirmToken(t, linktarget.Confirmation{
-		Destination: fixtures.ContactSqConfirmerLeftEmail, WorkspaceID: fixtures.SqConfirmerID, ContactID: fixtures.ContactSqConfirmerLeftID,
-	})
-	_, err := anon.SitePublicConfirmationsCreateRenewal(ctx, siteapi.SitePublicConfirmationsCreateRenewalParams{Token: expired})
-	require.NoError(t, err)
-	env.PerformEnqueuedJobs(t, confirmationrequests.SendArgs{})
-	token := confirmLinkToken.FindStringSubmatch(env.CustomerMail.Messages()[0].HTML)[1]
+	person := env.SiteAnonymous(t)
+	params := siteapi.SitePublicConfirmationsPerformParams{Token: lee.confirmToken(t, env, false)}
 
-	// test writes: the person's click on the confirmation link is the operation under test
-	err = anon.SitePublicConfirmationsPerform(ctx, siteapi.SitePublicConfirmationsPerformParams{Token: token})
-	require.NoError(t, err)
+	err := person.SitePublicConfirmationsPerform(t.Context(), params)
 
-	evaluated := lo.Map(env.EvaluatedEvents(t, jobs.EvaluateTriggerArgs{}.Kind()), func(row *ent.Event, _ int) any { return row.Action })
-	assert.Contains(t, evaluated, any(systemevent.EmailConfirmed), "the Automations are evaluated for it")
-	delivered := lo.Map(env.EventJobs(t, jobs.WebhookEventArgs{}.Kind()), func(e events.Envelope, _ int) string { return e.Name })
-	assert.Contains(t, delivered, systemevent.EmailConfirmed, "the webhook endpoint receives it")
+	require.NoError(t, err)
+	evaluated, delivered := consumedEvents(t, env)
+	confirmed := []string{"email.resubscribed", "email.confirmed", "email.verified"}
+	assert.Equal(t, confirmed, evaluated)
+	assert.Equal(t, confirmed, delivered)
+}
+
+// consumedEvents are the names of the events queued for the Automations and for the webhook endpoints.
+func consumedEvents(t *testing.T, env *testhelper.TestEnv) (evaluated, delivered []string) {
+	t.Helper()
+	evaluated = lo.Map(env.EvaluatedEvents(t, jobs.EvaluateTriggerArgs{}.Kind()), func(row *ent.Event, _ int) string { return row.Action })
+	delivered = lo.Map(env.EventJobs(t, jobs.WebhookEventArgs{}.Kind()), func(e events.Envelope, _ int) string { return e.Name })
+	return evaluated, delivered
 }

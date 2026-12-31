@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -15,14 +16,17 @@ import (
 // shown at its own time as one that changed nothing (ADR 0154). The address an Update replaced
 // follows, marked past, with its imported Confirmation and its opt-out of Broadcasts. The state
 // above stays the one the facts leave: the address may receive.
-func TestThePageReadsTheConsentHistoryOfTheCurrentAddressAndAPastOne(t *testing.T) {
+func TestSiteContactConsentsGetHoldsTheHistoryOfTheCurrentAddressAndAPastOne(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.VantageOwnerVeraEmail)
+	vera := env.SiteActor(t, fixtures.VantageOwnerVeraEmail)
+	params := siteapi.SiteContactConsentsGetParams{WorkspaceID: eid(fixtures.VantageID), ContactID: eid(fixtures.VantageReachableID)}
 
-	email := siteChannelOf(t, c, vantageConsentParams(fixtures.VantageReachableID), siteapi.ChannelStateChannelEmail)
+	consent, err := vera.SiteContactConsentsGet(t.Context(), params)
 
+	require.NoError(t, err)
+	email := channelConsent(consent, siteapi.ChannelStateChannelEmail)
+	history := testhelper.ConsentHistoryLines(t, &email)
 	assert.Equal(t, siteapi.ChannelStateMayReceive, email.State)
-	emailLines := testhelper.ConsentHistoryLines(t, &email)
 	assert.Equal(t, []string{
 		"reachable@vantage.test current=true",
 		"  2026-01-01 00:00:00 confirmed provenance=double_opt_in",
@@ -34,29 +38,30 @@ func TestThePageReadsTheConsentHistoryOfTheCurrentAddressAndAPastOne(t *testing.
 		"reachable.before@vantage.test current=false",
 		`  2025-06-01 00:00:00 confirmed provenance=imported "Keep me posted" "vantage.test/old-signup" "Vantage"`,
 		"  2025-07-01 00:00:00 opted_out source=broadcasts via=imported",
-	}, emailLines)
+	}, history)
 }
 
 // A fact no Event records stands on its row: the opt-outs of everything on sms and Telegram and the
 // number's Confirmation, which the fixtures hold as rows alone, are in the history of the number and
 // of the Telegram user.
-func TestThePageReadsAFactWithNoEventFromItsRow(t *testing.T) {
+func TestSiteContactConsentsGetReadsAFactWithNoEventFromItsRow(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.VantageOwnerVeraEmail)
-	params := vantageConsentParams(fixtures.VantageOptedOutEverythingID)
+	vera := env.SiteActor(t, fixtures.VantageOwnerVeraEmail)
+	params := siteapi.SiteContactConsentsGetParams{WorkspaceID: eid(fixtures.VantageID), ContactID: eid(fixtures.VantageOptedOutEverythingID)}
 
-	sms := siteChannelOf(t, c, params, siteapi.ChannelStateChannelSMS)
-	telegram := siteChannelOf(t, c, params, siteapi.ChannelStateChannelTelegram)
+	consent, err := vera.SiteContactConsentsGet(t.Context(), params)
 
-	smsLines := testhelper.ConsentHistoryLines(t, &sms)
+	require.NoError(t, err)
+	sms := channelConsent(consent, siteapi.ChannelStateChannelSMS)
+	telegram := channelConsent(consent, siteapi.ChannelStateChannelTelegram)
+	smsHistory, telegramHistory := testhelper.ConsentHistoryLines(t, &sms), testhelper.ConsentHistoryLines(t, &telegram)
 	assert.Equal(t, []string{
 		"+14155552323 current=true",
 		"  2026-01-01 00:00:00 opted_out source=everything",
 		"  2026-01-01 00:00:00 confirmed provenance=keyword",
-	}, smsLines)
-	telegramLines := testhelper.ConsentHistoryLines(t, &telegram)
+	}, smsHistory)
 	assert.Equal(t, []string{
 		"22323 current=true",
 		"  2026-01-01 00:00:00 opted_out source=everything",
-	}, telegramLines)
+	}, telegramHistory)
 }

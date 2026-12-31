@@ -6448,3 +6448,42 @@
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
   attribution_window_days: 5
+# ContactRecords: the records about Contacts that a test of internal/api/site starts from: the Consent statement its Admin
+# made (consent_statement_test.go), opt-outs of a link and of an import with the messages behind them (consent_test.go,
+# contact_import_refusals_test.go), imports that ended and one ready to run (contact_imports_test.go), an erasure that ended
+# (contact_erasures_test.go), addresses on internationalized domains (idn_*_test.go) and two support desk Connections
+# (native_consent_test.go). It has no sender.
+- id: 3300000 # fixture: ContactRecords
+  revision: 1
+  name: ContactRecords
+  organization_id: 3300000
+  domain_join_enabled: true
+  collect_key: omck_test_contactrecords_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  consent_stated_by: 3300001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+# ContactRecordsBusy: ContactRecords' owner has an import and an erasure running here, neither with a job, so that the next one
+# is refused (contact_imports_test.go, contact_erasures_test.go).
+- id: 3300001 # fixture: ContactRecordsBusy
+  revision: 1
+  name: ContactRecordsBusy
+  organization_id: 3300000
+  collect_key: omck_test_contactrecordsbusy_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5

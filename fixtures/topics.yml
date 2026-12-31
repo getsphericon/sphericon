@@ -117,3 +117,10 @@
   workspace_id: 947300
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# ContactRecords: the Topic Ann's import left.
+- id: 3300000 # fixture: TopicContactRecords
+  revision: 1
+  name: Product news
+  workspace_id: 3300000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

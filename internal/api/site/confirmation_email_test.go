@@ -17,11 +17,6 @@ import (
 // verifiedFrom is an address on Acme's verified Sending domain (SendingDomainVerified).
 const verifiedFrom = "hello@mail.acme.com"
 
-func acmeRevision(t *testing.T, env *testhelper.TestEnv) siteapi.Revision {
-	t.Helper()
-	return siteapi.Revision(env.WorkspaceRevision(t.Context(), t, fixtures.AcmeID))
-}
-
 func setUpConfirmationEmail(t *testing.T, c *siteapi.Client, in siteapi.SiteUpdateConfirmationEmailInput) (*siteapi.SiteConfirmationEmail, error) {
 	t.Helper()
 	return setUpConfirmationEmailIn(t, c, fixtures.AcmeID, in)

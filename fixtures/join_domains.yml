@@ -124,3 +124,12 @@
   workspace_id: 902100
   created_at: '{{daysAgo 30}}'
   updated_at: '{{daysAgo 1}}'
+# ContactRecords holds the internationalized münchen.test verified, and has domain join on (idn_identity_test.go).
+- id: 3300000 # fixture: JoinDomainContactRecords
+  domain: xn--mnchen-3ya.test
+  token: 'sphericon-join=contactrecords-verified-token'
+  verified_at: '{{daysAgo 30}}'
+  last_checked_at: '{{daysAgo 1}}'
+  workspace_id: 3300000
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'

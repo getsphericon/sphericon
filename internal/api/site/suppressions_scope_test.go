@@ -5,9 +5,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent/suppression"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -17,15 +15,12 @@ import (
 // row survives.
 func TestSiteSuppressionsDeleteForeignIDIsNotFound(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteSuppressionsDeleteParams{WorkspaceID: eid(fixtures.AcmeID), SuppressionID: eid(fixtures.SuppressionGlobexID)}
 
-	err := c.SiteSuppressionsDelete(ctx, siteapi.SiteSuppressionsDeleteParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), SuppressionID: testhelper.EID[siteapi.EntityID](int64(fixtures.SuppressionGlobexID)),
-	})
+	err := john.SiteSuppressionsDelete(t.Context(), params)
+
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-
-	exists, err := env.Unscoped.Suppression.Query().Where(suppression.ID(fixtures.SuppressionGlobexID)).Exist(ctx)
-	require.NoError(t, err)
-	assert.True(t, exists, "the other Workspace's row is untouched")
+	untouched := env.Unscoped.Suppression.GetX(t.Context(), fixtures.SuppressionGlobexID)
+	assert.Nil(t, untouched.LiftedAt, "the other Workspace's row is untouched")
 }

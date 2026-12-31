@@ -266,3 +266,12 @@
   expires_at: '{{daysAhead 7}}'
   created_at: '{{daysAgo 4}}'
   updated_at: '{{daysAgo 4}}'
+# ContactRecords invited a person on an internationalized domain (idn_identity_test.go).
+- id: 3300000 # fixture: InvitationContactRecordsNina
+  organization_id: 3300000
+  email: nina@xn--bcher-kva.de
+  token_hash: '{{ secretHash "inv_fixture_token_contactrecords_nina" }}'
+  invited_by: 3300000
+  expires_at: '{{daysAhead 7}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'

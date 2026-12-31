@@ -17,3 +17,9 @@
   workspace_id: 985000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+- id: 3300000
+  segment_erasure_id: 3300001
+  candidate_id: 3300005
+  workspace_id: 3300001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
