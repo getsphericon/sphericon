@@ -20,6 +20,10 @@ build_id="gcl-$(shasum -a 256 .bin/custom-gcl | cut -c1-16)"
 mkdir -p "$gcl_cache/$build_id"
 touch "$gcl_cache/$build_id"
 if [ -n "${CI:-}" ]; then
+  # go/packages asks go list for export data. The lint job never runs the resulting
+  # machine code, so skip optimization, inlining and debug info for this module.
+  # Locally, reuse the build cache of the tests.
+  export GOFLAGS="${GOFLAGS:-} '-gcflags=github.com/getsphericon/sphericon/...=-N -l -dwarf=false'"
   unused="$(mktemp -d "$gcl_cache-unused.XXXXXX")"
   find "$gcl_cache" -mindepth 1 -maxdepth 1 -type d -name 'gcl-*' ! -name "$build_id" -exec mv {} "$unused/" \;
 else
@@ -42,8 +46,7 @@ fi
 patterns=$(go list -tags e2e ./... | sed "s#^$(go list -m)#.#" |
   sed -E '/^\.\/(gen|ent)(\/|$)/d; s#^(\./[^/]+).*#\1/...#' | sort -u)
 # shellcheck disable=SC2086 # one argument per pattern
-set -- $patterns ./ent/schema/...
-heavy -- .bin/custom-gcl run --allow-serial-runners "$@"
+heavy -- .bin/custom-gcl run --allow-serial-runners $patterns ./ent/schema/...
 # The other modules, which ./... does not reach.
 for dir in tools/analyzers libs/whatsapp; do
   (cd "$dir" && heavy -- ../../.bin/custom-gcl run --allow-serial-runners --config ../../.golangci.yml ./... && go mod tidy -diff)

@@ -305,46 +305,6 @@ jobs:
           SPHERICON_SECRET_SCAN_RANGE="$range" mise run check:lint
 
   # golangci-lint with our analyzers (check:go), on a change to the Go side only.
-  measure-go:
-    needs: changes
-    if: needs.changes.outputs.backend == 'true'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    timeout-minutes: 30
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Setup mise
-        uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
-        with:
-          # The min_version of .mise.toml: within 24 h of a release the action would install an older mise.
-          min_version: 2026.12.19
-          cache_save: ${{ github.ref == 'refs/heads/main' }}
-
-      - name: Restore Go dependencies
-        uses: getsphericon/go-cache-action@eaaeea2ee90117435ca6cf353cb9ba580124d3f1 # v0.1.0
-        with:
-          name: lint-go
-          save: never
-
-      - name: Compare compiler flags on one runner
-        run: |
-          module=github.com/getsphericon/sphericon
-          for flags in baseline noopt; do
-            if [ "$flags" = baseline ]; then
-              args=("-gcflags=$module/...=-N=0" "-gcflags=$module/ent/...=-N=0 -dwarf=false")
-            else
-              args=("-gcflags=$module/...=-N -l -dwarf=false")
-            fi
-            echo "[DEBUG-a4f2] $flags"
-            time mise exec -- heavy -- go list -deps -test -export -tags e2e "${args[@]}" ./... >/dev/null
-          done
-
   lint-go:
     needs: changes
     if: needs.changes.outputs.backend == 'true'
