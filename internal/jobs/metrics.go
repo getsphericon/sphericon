@@ -59,12 +59,16 @@ func RegisterQueueMetrics(riverDB *sql.DB) (func() error, error) {
 		return nil, fmt.Errorf("queue discarded gauge: %w", err)
 	}
 	reg, err := meter.RegisterCallback(func(ctx context.Context, o metric.Observer) error {
-		observe := func(queue string, n int64, age, elapsed float64, failed int64) {
+		type queueStats struct {
+			available, discarded   int64
+			waitingAge, runningAge float64
+		}
+		observe := func(queue string, stats queueStats) {
 			attrs := metric.WithAttributes(attribute.String("queue", queue))
-			o.ObserveInt64(depth, n, attrs)
-			o.ObserveFloat64(oldest, age, attrs)
-			o.ObserveFloat64(running, elapsed, attrs)
-			o.ObserveInt64(discarded, failed, attrs)
+			o.ObserveInt64(depth, stats.available, attrs)
+			o.ObserveFloat64(oldest, stats.waitingAge, attrs)
+			o.ObserveFloat64(running, stats.runningAge, attrs)
+			o.ObserveInt64(discarded, stats.discarded, attrs)
 		}
 		// raw sql: grouped depth and the age of the oldest job from river's own table, over its
 		// pool; no ent client is at hand and ent has no EXTRACT(EPOCH ...).
@@ -76,19 +80,18 @@ func RegisterQueueMetrics(riverDB *sql.DB) (func() error, error) {
 		idle := Queues()
 		for rows.Next() {
 			var queue string
-			var n, failed int64
-			var age, elapsed float64
-			if err := rows.Scan(&queue, &n, &age, &elapsed, &failed); err != nil {
+			var stats queueStats
+			if err := rows.Scan(&queue, &stats.available, &stats.waitingAge, &stats.runningAge, &stats.discarded); err != nil {
 				return fmt.Errorf("queue stats scan: %w", err)
 			}
 			delete(idle, queue)
-			observe(queue, n, age, elapsed, failed)
+			observe(queue, stats)
 		}
 		if err := rows.Err(); err != nil {
 			return err
 		}
 		for queue := range idle {
-			observe(queue, 0, 0, 0, 0)
+			observe(queue, queueStats{})
 		}
 		return nil
 	}, depth, oldest, running, discarded)
@@ -119,7 +122,8 @@ func periodicSuccessGauge(kinds map[string]bool, clock func() time.Time) (*perio
 func (p *periodicSuccess) Work(ctx context.Context, job *rivertype.JobRow, doInner func(context.Context) error) error {
 	err := doInner(ctx)
 	if err == nil && p.kinds[job.Kind] {
-		p.last.Record(ctx, p.clock().Unix(), metric.WithAttributes(attribute.String("kind", job.Kind)))
+		completed := p.clock().Unix()
+		p.last.Record(ctx, completed, metric.WithAttributes(attribute.String("kind", job.Kind)))
 	}
 	return err
 }

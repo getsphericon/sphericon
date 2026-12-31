@@ -1,0 +1,33 @@
+# Relative to the database clock when this queue is loaded.
+- kind: waiting
+  max_attempts: 1
+  scheduled_at: '{{hoursAgo 1}}'
+
+- kind: ready
+  max_attempts: 1
+
+- kind: later
+  queue: broadcasts
+  max_attempts: 1
+  state: scheduled
+  scheduled_at: '{{hoursAhead 1}}'
+
+- kind: working
+  queue: webhooks
+  max_attempts: 2
+  state: running
+  attempt: 2
+  scheduled_at: '{{hoursAgo 2}}'
+  attempted_at: '{{hoursAgo 1}}'
+
+- kind: recent
+  queue: webhooks
+  max_attempts: 1
+  state: discarded
+  finalized_at: '{{now}}'
+
+- kind: old
+  queue: webhooks
+  max_attempts: 1
+  state: discarded
+  finalized_at: '{{hoursAgo 1}}'
