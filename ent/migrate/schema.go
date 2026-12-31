@@ -336,7 +336,7 @@ var (
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "written_xid", Type: field.TypeUint64, Default: schema.Expr("pg_current_xact_id()"), SchemaType: map[string]string{"postgres": "xid8"}},
 		{Name: "workspace_id", Type: field.TypeInt64},
-		{Name: "kind", Type: field.TypeEnum, Enums: []string{"contact", "workspace", "event", "order", "order_movement", "tag"}},
+		{Name: "kind", Type: field.TypeEnum, Enums: []string{"contact", "workspace", "event", "order", "order_movement", "tag", "contact_merged"}},
 		{Name: "subject_id", Type: field.TypeInt64, Nullable: true},
 	}
 	// AnalyticsRemovalsTable holds the schema information for the "analytics_removals" table.
@@ -7623,6 +7623,7 @@ var (
 		{Name: "loaded_xid", Type: field.TypeUint64, SchemaType: map[string]string{"postgres": "xid8"}},
 		{Name: "loaded_last", Type: field.TypeInt64},
 		{Name: "history_xid", Type: field.TypeUint64, SchemaType: map[string]string{"postgres": "xid8"}},
+		{Name: "columns_gained", Type: field.TypeInt, Default: "0"},
 		{Name: "cluster", Type: field.TypeInt64},
 		{Name: "start_over_reason", Type: field.TypeEnum, Nullable: true, Enums: []string{"stood_still", "database_moved", "table_missing", "by_hand"}},
 		{Name: "reload", Type: field.TypeString, Nullable: true},
@@ -7646,13 +7647,13 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "warehouse_feed_tables_warehouse_feeds_tables",
-				Columns:    []*schema.Column{WarehouseFeedTablesColumns[23]},
+				Columns:    []*schema.Column{WarehouseFeedTablesColumns[24]},
 				RefColumns: []*schema.Column{WarehouseFeedsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "warehouse_feed_tables_workspaces_warehouse_feed_tables",
-				Columns:    []*schema.Column{WarehouseFeedTablesColumns[24]},
+				Columns:    []*schema.Column{WarehouseFeedTablesColumns[25]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -7661,17 +7662,17 @@ var (
 			{
 				Name:    "warehousefeedtable_workspace_id_feed_id_table_name",
 				Unique:  true,
-				Columns: []*schema.Column{WarehouseFeedTablesColumns[24], WarehouseFeedTablesColumns[23], WarehouseFeedTablesColumns[3]},
+				Columns: []*schema.Column{WarehouseFeedTablesColumns[25], WarehouseFeedTablesColumns[24], WarehouseFeedTablesColumns[3]},
 			},
 			{
 				Name:    "warehousefeedtable_next_load_at",
 				Unique:  false,
-				Columns: []*schema.Column{WarehouseFeedTablesColumns[14]},
+				Columns: []*schema.Column{WarehouseFeedTablesColumns[15]},
 			},
 			{
 				Name:    "warehousefeedtable_extra_load_at",
 				Unique:  false,
-				Columns: []*schema.Column{WarehouseFeedTablesColumns[15]},
+				Columns: []*schema.Column{WarehouseFeedTablesColumns[16]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "extra_load_at IS NOT NULL",
 				},

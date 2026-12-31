@@ -9188,6 +9188,7 @@ func ScopedEntities() []*ScopedEntity {
 				b.SetLoadedXid(src.LoadedXid)
 				b.SetLoadedLast(src.LoadedLast)
 				b.SetHistoryXid(src.HistoryXid)
+				b.SetColumnsGained(src.ColumnsGained)
 				b.SetCluster(src.Cluster)
 				if src.StartOverReason != nil {
 					b.SetStartOverReason(*src.StartOverReason)

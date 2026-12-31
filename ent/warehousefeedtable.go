@@ -45,6 +45,8 @@ type WarehouseFeedTable struct {
 	LoadedLast int64 `json:"loaded_last,omitempty"`
 	// HistoryXid holds the value of the "history_xid" field.
 	HistoryXid uint64 `json:"history_xid,omitempty"`
+	// ColumnsGained holds the value of the "columns_gained" field.
+	ColumnsGained int `json:"columns_gained,omitempty"`
 	// Cluster holds the value of the "cluster" field.
 	Cluster int64 `json:"cluster,omitempty"`
 	// StartOverReason holds the value of the "start_over_reason" field.
@@ -113,7 +115,7 @@ func (*WarehouseFeedTable) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case warehousefeedtable.FieldID, warehousefeedtable.FieldWorkspaceID, warehousefeedtable.FieldFeedID, warehousefeedtable.FieldRemovedXid, warehousefeedtable.FieldRemovedLast, warehousefeedtable.FieldLoadedXid, warehousefeedtable.FieldLoadedLast, warehousefeedtable.FieldHistoryXid, warehousefeedtable.FieldCluster, warehousefeedtable.FieldFailures:
+		case warehousefeedtable.FieldID, warehousefeedtable.FieldWorkspaceID, warehousefeedtable.FieldFeedID, warehousefeedtable.FieldRemovedXid, warehousefeedtable.FieldRemovedLast, warehousefeedtable.FieldLoadedXid, warehousefeedtable.FieldLoadedLast, warehousefeedtable.FieldHistoryXid, warehousefeedtable.FieldColumnsGained, warehousefeedtable.FieldCluster, warehousefeedtable.FieldFailures:
 			values[i] = new(sql.NullInt64)
 		case warehousefeedtable.FieldTableName, warehousefeedtable.FieldLoadState, warehousefeedtable.FieldStartOverReason, warehousefeedtable.FieldReload, warehousefeedtable.FieldErrorCode, warehousefeedtable.FieldOperation:
 			values[i] = new(sql.NullString)
@@ -211,6 +213,12 @@ func (_m *WarehouseFeedTable) assignValues(columns []string, values []any) error
 				return fmt.Errorf("unexpected type %T for field history_xid", values[i])
 			} else if value.Valid {
 				_m.HistoryXid = uint64(value.Int64)
+			}
+		case warehousefeedtable.FieldColumnsGained:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field columns_gained", values[i])
+			} else if value.Valid {
+				_m.ColumnsGained = int(value.Int64)
 			}
 		case warehousefeedtable.FieldCluster:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
@@ -372,6 +380,9 @@ func (_m *WarehouseFeedTable) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("history_xid=")
 	builder.WriteString(fmt.Sprintf("%v", _m.HistoryXid))
+	builder.WriteString(", ")
+	builder.WriteString("columns_gained=")
+	builder.WriteString(fmt.Sprintf("%v", _m.ColumnsGained))
 	builder.WriteString(", ")
 	builder.WriteString("cluster=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Cluster))

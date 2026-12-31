@@ -40,7 +40,7 @@ func (m *Module) LoadNow(ctx context.Context, s *ent.Scoped, connectionID int64)
 		now := m.now()
 		err := ts.WarehouseFeedTable().Update().
 			Where(
-				warehousefeedtable.FeedID(row.ID), warehousefeedtable.StoppedAtIsNil(),
+				warehousefeedtable.FeedID(row.ID), ours(), warehousefeedtable.StoppedAtIsNil(),
 				warehousefeedtable.Or(warehousefeedtable.LeaseEndsAtGT(now), warehousefeedtable.And(
 					warehousefeedtable.NextLoadAtGT(now),
 					warehousefeedtable.Or(warehousefeedtable.ExtraLoadAtIsNil(), warehousefeedtable.ExtraLoadAtGT(now)),

@@ -107,6 +107,11 @@ func HistoryXid(v uint64) predicate.WarehouseFeedTable {
 	return predicate.WarehouseFeedTable(sql.FieldEQ(FieldHistoryXid, v))
 }
 
+// ColumnsGained applies equality check predicate on the "columns_gained" field. It's identical to ColumnsGainedEQ.
+func ColumnsGained(v int) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldEQ(FieldColumnsGained, v))
+}
+
 // Cluster applies equality check predicate on the "cluster" field. It's identical to ClusterEQ.
 func Cluster(v int64) predicate.WarehouseFeedTable {
 	return predicate.WarehouseFeedTable(sql.FieldEQ(FieldCluster, v))
@@ -575,6 +580,46 @@ func HistoryXidLT(v uint64) predicate.WarehouseFeedTable {
 // HistoryXidLTE applies the LTE predicate on the "history_xid" field.
 func HistoryXidLTE(v uint64) predicate.WarehouseFeedTable {
 	return predicate.WarehouseFeedTable(sql.FieldLTE(FieldHistoryXid, v))
+}
+
+// ColumnsGainedEQ applies the EQ predicate on the "columns_gained" field.
+func ColumnsGainedEQ(v int) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldEQ(FieldColumnsGained, v))
+}
+
+// ColumnsGainedNEQ applies the NEQ predicate on the "columns_gained" field.
+func ColumnsGainedNEQ(v int) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldNEQ(FieldColumnsGained, v))
+}
+
+// ColumnsGainedIn applies the In predicate on the "columns_gained" field.
+func ColumnsGainedIn(vs ...int) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldIn(FieldColumnsGained, vs...))
+}
+
+// ColumnsGainedNotIn applies the NotIn predicate on the "columns_gained" field.
+func ColumnsGainedNotIn(vs ...int) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldNotIn(FieldColumnsGained, vs...))
+}
+
+// ColumnsGainedGT applies the GT predicate on the "columns_gained" field.
+func ColumnsGainedGT(v int) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldGT(FieldColumnsGained, v))
+}
+
+// ColumnsGainedGTE applies the GTE predicate on the "columns_gained" field.
+func ColumnsGainedGTE(v int) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldGTE(FieldColumnsGained, v))
+}
+
+// ColumnsGainedLT applies the LT predicate on the "columns_gained" field.
+func ColumnsGainedLT(v int) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldLT(FieldColumnsGained, v))
+}
+
+// ColumnsGainedLTE applies the LTE predicate on the "columns_gained" field.
+func ColumnsGainedLTE(v int) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldLTE(FieldColumnsGained, v))
 }
 
 // ClusterEQ applies the EQ predicate on the "cluster" field.

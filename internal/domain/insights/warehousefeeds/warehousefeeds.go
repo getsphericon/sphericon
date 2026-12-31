@@ -91,7 +91,7 @@ func (m *Module) Get(ctx context.Context, s *ent.Scoped, connectionID int64) (Fe
 		return Feed{}, err
 	}
 	row, err := s.WarehouseFeed().Query().Where(turnedOn(connectionID)).
-		WithTables(func(q *ent.WarehouseFeedTableQuery) { q.Order(ent.Asc(warehousefeedtable.FieldID)) }).
+		WithTables(func(q *ent.WarehouseFeedTableQuery) { q.Where(known()).Order(ent.Asc(warehousefeedtable.FieldID)) }).
 		Only(ctx)
 	if ent.IsNotFound(err) {
 		return Feed{}, nil
@@ -168,7 +168,8 @@ type TurnOnInput struct {
 
 // TurnOn starts the feed of the Connection with the whole history. The database is checked first: one that
 // holds a table of the same name the feed did not make is refused, and so is one that does not answer. A feed
-// that was turned off loads everything once more into its own tables (turnOnAgain).
+// that was turned off loads everything once more into its own tables (turnOnAgain), but for those of a later
+// release (ours).
 func (m *Module) TurnOn(ctx context.Context, s *ent.Scoped, in TurnOnInput) (Feed, error) {
 	if err := m.requireOwnPlace(ctx, s, in.ConnectionID); err != nil {
 		return Feed{}, err
@@ -189,12 +190,16 @@ func (m *Module) TurnOn(ctx context.Context, s *ent.Scoped, in TurnOnInput) (Fee
 			return err
 		}
 		stand := lo.KeyBy(feed.Edges.Tables, func(table *ent.WarehouseFeedTable) warehousefeedstate.Table { return table.TableName })
-		for _, name := range in.tables() {
+		for _, name := range tablesOfAFeed() {
 			table := stand[name]
+			if table != nil && ofALaterRelease(table) {
+				continue
+			}
 			if table != nil {
 				err = m.turnOnAgain(ctx, ts, table, from.xid)
 			} else {
 				table, err = atStart(ts.WarehouseFeedTable().Create(), from).SetFeedID(feed.ID).SetTableName(name).
+					SetColumnsGained(definitionOf(name).columnsGained).
 					SetLoadState(warehousefeedstate.LoadFirst).SetNextLoadAt(m.now()).Save(ctx)
 			}
 			if err != nil {
@@ -228,13 +233,6 @@ func (m *Module) start(ctx context.Context, s *ent.Scoped, in TurnOnInput) (*ent
 		return nil, err
 	}
 	return row, s.WarehouseFeed().UpdateOneID(row.ID).SetLoadInterval(in.Interval).Exec(ctx)
-}
-
-// tables are those of a feed: every one the app has.
-func (TurnOnInput) tables() []warehousefeedstate.Table {
-	return lo.Map(warehousefeedstate.Table("").Values(), func(name string, _ int) warehousefeedstate.Table {
-		return warehousefeedstate.Table(name)
-	})
 }
 
 // requireOwnPlace refuses a Connection whose database cannot take the feed now.

@@ -45,7 +45,7 @@ func (m *Module) StartOver(ctx context.Context, s *ent.Scoped, connectionID int6
 		if err := requireLoads(ctx, ts, account, row); err != nil {
 			return nil, err
 		}
-		tables, err := ts.WarehouseFeedTable().Query().Where(warehousefeedtable.FeedID(row.ID)).
+		tables, err := ts.WarehouseFeedTable().Query().Where(warehousefeedtable.FeedID(row.ID), ours()).
 			Order(ent.Asc(warehousefeedtable.FieldID)).ForUpdate().All(ctx)
 		if err != nil {
 			return nil, err

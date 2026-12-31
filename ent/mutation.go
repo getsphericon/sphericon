@@ -50390,6 +50390,23 @@ func (m *WarehouseFeedTableMutation) OldHistoryXid(ctx context.Context) (v uint6
 	return oldValue.HistoryXid, nil
 }
 
+// OldColumnsGained returns the old "columns_gained" field's value of the WarehouseFeedTable entity.
+// If the WarehouseFeedTable object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WarehouseFeedTableMutation) OldColumnsGained(ctx context.Context) (v int, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldColumnsGained is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldColumnsGained requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldColumnsGained: %w", err)
+	}
+	return oldValue.ColumnsGained, nil
+}
+
 // OldCluster returns the old "cluster" field's value of the WarehouseFeedTable entity.
 // If the WarehouseFeedTable object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -50623,6 +50640,8 @@ func (m *WarehouseFeedTableMutation) OldField(ctx context.Context, name string) 
 		return m.OldLoadedLast(ctx)
 	case warehousefeedtable.FieldHistoryXid:
 		return m.OldHistoryXid(ctx)
+	case warehousefeedtable.FieldColumnsGained:
+		return m.OldColumnsGained(ctx)
 	case warehousefeedtable.FieldCluster:
 		return m.OldCluster(ctx)
 	case warehousefeedtable.FieldStartOverReason:

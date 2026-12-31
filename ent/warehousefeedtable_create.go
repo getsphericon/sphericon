@@ -112,6 +112,12 @@ func (_c *WarehouseFeedTableCreate) SetHistoryXid(v uint64) *WarehouseFeedTableC
 	return _c
 }
 
+// SetColumnsGained sets the "columns_gained" field.
+func (_c *WarehouseFeedTableCreate) SetColumnsGained(v int) *WarehouseFeedTableCreate {
+	_c.mutation.SetColumnsGained(v)
+	return _c
+}
+
 // SetCluster sets the "cluster" field.
 func (_c *WarehouseFeedTableCreate) SetCluster(v int64) *WarehouseFeedTableCreate {
 	_c.mutation.SetCluster(v)
@@ -387,6 +393,14 @@ func (_c *WarehouseFeedTableCreate) check() error {
 	if _, ok := _c.mutation.HistoryXid(); !ok {
 		return &ValidationError{Name: "history_xid", err: errors.New(`ent: missing required field "WarehouseFeedTable.history_xid"`)}
 	}
+	if _, ok := _c.mutation.ColumnsGained(); !ok {
+		return &ValidationError{Name: "columns_gained", err: errors.New(`ent: missing required field "WarehouseFeedTable.columns_gained"`)}
+	}
+	if v, ok := _c.mutation.ColumnsGained(); ok {
+		if err := warehousefeedtable.ColumnsGainedValidator(v); err != nil {
+			return &ValidationError{Name: "columns_gained", err: fmt.Errorf(`ent: validator failed for field "WarehouseFeedTable.columns_gained": %w`, err)}
+		}
+	}
 	if _, ok := _c.mutation.Cluster(); !ok {
 		return &ValidationError{Name: "cluster", err: errors.New(`ent: missing required field "WarehouseFeedTable.cluster"`)}
 	}
@@ -488,6 +502,10 @@ func (_c *WarehouseFeedTableCreate) createSpec() (*WarehouseFeedTable, *sqlgraph
 	if value, ok := _c.mutation.HistoryXid(); ok {
 		_spec.SetField(warehousefeedtable.FieldHistoryXid, field.TypeUint64, value)
 		_node.HistoryXid = value
+	}
+	if value, ok := _c.mutation.ColumnsGained(); ok {
+		_spec.SetField(warehousefeedtable.FieldColumnsGained, field.TypeInt, value)
+		_node.ColumnsGained = value
 	}
 	if value, ok := _c.mutation.Cluster(); ok {
 		_spec.SetField(warehousefeedtable.FieldCluster, field.TypeInt64, value)

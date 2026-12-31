@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/analyticsremoval"
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/confirmation"
@@ -21,6 +22,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/contactmerge"
+	"github.com/getsphericon/sphericon/internal/vocabulary/analyticsremovalkind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
@@ -97,6 +99,21 @@ func TestAMergeEndsOnlyTheCompetingEnrollmentAndRecordsOneEvent(t *testing.T) {
 	assert.Nil(t, saved.Email)
 	assert.Nil(t, saved.Phone)
 	assert.Equal(t, "email", saved.Properties["droppedKeys"])
+}
+
+// The Analytics store deletes the Orders of a Contact that a removal of the kind Contact names, with their Movements,
+// which a Merge does not write again.
+func TestAMergeRecordsNoErasureOfTheOtherContact(t *testing.T) {
+	env := testhelper.Setup(t)
+	merge(t, env, fixtures.AcmeID, fixtures.ContactBobID, fixtures.ContactAliceID)
+
+	removals, err := env.Unscoped.AnalyticsRemoval.Query().Where(
+		analyticsremoval.WorkspaceID(fixtures.AcmeID), analyticsremoval.SubjectID(fixtures.ContactAliceID),
+		analyticsremoval.KindIn(analyticsremovalkind.Contact, analyticsremovalkind.ContactMerged),
+	).All(t.Context())
+	require.NoError(t, err)
+	kinds := lo.Map(removals, func(r *ent.AnalyticsRemoval, _ int) analyticsremovalkind.Kind { return r.Kind })
+	assert.Equal(t, []analyticsremovalkind.Kind{analyticsremovalkind.ContactMerged}, kinds)
 }
 
 func TestAMergeCopiesRefusalsButKeepsProofOnTheOriginalAddress(t *testing.T) {
