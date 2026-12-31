@@ -149,6 +149,29 @@ test('an address confirmed in a Captured message says that only a Test inbox cou
     .toHaveTextContent('Given through a Captured message: counts only for Test inbox sends')
 })
 
+test('an address that rests on a vouched Connection names it', async () => {
+  serveContactChannels({
+    ...ADA,
+    emailVerification: { via: 'connection', verifiedAt: TIMESTAMPS.createdAt, captured: false },
+  })
+  worker.use(
+    getSiteContactConsentsGetMockHandler(
+      contactConsent([channelConsent({})], {
+        emailVerifiedThrough: { id: testId(12), name: 'Spring newsletter' },
+      }),
+    ),
+  )
+
+  const { screen } = await renderChannels()
+
+  await expect
+    .element(settingOf(screen, 'Address'))
+    .toHaveTextContent(
+      `Verified because your team vouched for the subscribers of Spring newsletter, ${formatDateTime(TIMESTAMPS.createdAt, 'en')}`,
+    )
+  await expectAccessible()
+})
+
 test('an address with a recorded consent can still be not verified', async () => {
   worker.use(
     emailConsent({

@@ -18,60 +18,62 @@ import (
 
 // Mutation represents an operation that mutates the Contact nodes in the graph.
 type Mutation struct {
-	op                      ent.Op
-	typ                     string
-	created_at              *time.Time
-	updated_at              *time.Time
-	written_xid             *uint64
-	addwritten_xid          *int64
-	revision                *int64
-	addrevision             *int64
-	subject_id              *string
-	email                   *emailaddress.Address
-	email_verified_at       *time.Time
-	email_verified_via      *emailverifiedvia.Via
-	email_verified_captured *bool
-	phone                   *string
-	first_name              *string
-	last_name               *string
-	time_zone               *string
-	country                 *string
-	locale                  *string
-	birthday                *time.Time
-	city                    *string
-	avatar                  *string
-	created_via             *createdvia.Via
-	custom_fields           *exactjson.Object
-	clearedFields           map[string]struct{}
-	workspace               *int64
-	clearedworkspace        bool
-	visitors                map[int64]struct{}
-	removedvisitors         map[int64]struct{}
-	clearedvisitors         bool
-	user                    *int64
-	cleareduser             bool
-	bindings                map[int64]struct{}
-	removedbindings         map[int64]struct{}
-	clearedbindings         bool
-	start_tokens            map[int64]struct{}
-	removedstart_tokens     map[int64]struct{}
-	clearedstart_tokens     bool
-	dates                   map[int64]struct{}
-	removeddates            map[int64]struct{}
-	cleareddates            bool
-	sources                 map[int64]struct{}
-	removedsources          map[int64]struct{}
-	clearedsources          bool
-	tags                    map[int64]struct{}
-	removedtags             map[int64]struct{}
-	clearedtags             bool
-	events                  map[int64]struct{}
-	removedevents           map[int64]struct{}
-	clearedevents           bool
-	orders                  map[int64]struct{}
-	removedorders           map[int64]struct{}
-	clearedorders           bool
-	predicates              []predicate.Contact
+	op                               ent.Op
+	typ                              string
+	created_at                       *time.Time
+	updated_at                       *time.Time
+	written_xid                      *uint64
+	addwritten_xid                   *int64
+	revision                         *int64
+	addrevision                      *int64
+	subject_id                       *string
+	email                            *emailaddress.Address
+	email_verified_at                *time.Time
+	email_verified_via               *emailverifiedvia.Via
+	email_verified_captured          *bool
+	phone                            *string
+	first_name                       *string
+	last_name                        *string
+	time_zone                        *string
+	country                          *string
+	locale                           *string
+	birthday                         *time.Time
+	city                             *string
+	avatar                           *string
+	created_via                      *createdvia.Via
+	custom_fields                    *exactjson.Object
+	clearedFields                    map[string]struct{}
+	workspace                        *int64
+	clearedworkspace                 bool
+	visitors                         map[int64]struct{}
+	removedvisitors                  map[int64]struct{}
+	clearedvisitors                  bool
+	user                             *int64
+	cleareduser                      bool
+	email_verified_connection        *int64
+	clearedemail_verified_connection bool
+	bindings                         map[int64]struct{}
+	removedbindings                  map[int64]struct{}
+	clearedbindings                  bool
+	start_tokens                     map[int64]struct{}
+	removedstart_tokens              map[int64]struct{}
+	clearedstart_tokens              bool
+	dates                            map[int64]struct{}
+	removeddates                     map[int64]struct{}
+	cleareddates                     bool
+	sources                          map[int64]struct{}
+	removedsources                   map[int64]struct{}
+	clearedsources                   bool
+	tags                             map[int64]struct{}
+	removedtags                      map[int64]struct{}
+	clearedtags                      bool
+	events                           map[int64]struct{}
+	removedevents                    map[int64]struct{}
+	clearedevents                    bool
+	orders                           map[int64]struct{}
+	removedorders                    map[int64]struct{}
+	clearedorders                    bool
+	predicates                       []predicate.Contact
 }
 
 // NewMutation creates a new Mutation for the Contact entity.
@@ -400,6 +402,38 @@ func (m *Mutation) EmailVerifiedCaptured() (r bool, exists bool) {
 // ResetEmailVerifiedCaptured resets all changes to the "email_verified_captured" field.
 func (m *Mutation) ResetEmailVerifiedCaptured() {
 	m.email_verified_captured = nil
+}
+
+// SetEmailVerifiedConnectionID sets the "email_verified_connection_id" field.
+func (m *Mutation) SetEmailVerifiedConnectionID(i int64) {
+	m.email_verified_connection = &i
+}
+
+// EmailVerifiedConnectionID returns the value of the "email_verified_connection_id" field in the mutation.
+func (m *Mutation) EmailVerifiedConnectionID() (r int64, exists bool) {
+	v := m.email_verified_connection
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearEmailVerifiedConnectionID clears the value of the "email_verified_connection_id" field.
+func (m *Mutation) ClearEmailVerifiedConnectionID() {
+	m.email_verified_connection = nil
+	m.clearedFields[FieldEmailVerifiedConnectionID] = struct{}{}
+}
+
+// EmailVerifiedConnectionIDCleared returns if the "email_verified_connection_id" field was cleared in this mutation.
+func (m *Mutation) EmailVerifiedConnectionIDCleared() bool {
+	_, ok := m.clearedFields[FieldEmailVerifiedConnectionID]
+	return ok
+}
+
+// ResetEmailVerifiedConnectionID resets all changes to the "email_verified_connection_id" field.
+func (m *Mutation) ResetEmailVerifiedConnectionID() {
+	m.email_verified_connection = nil
+	delete(m.clearedFields, FieldEmailVerifiedConnectionID)
 }
 
 // SetPhone sets the "phone" field.
@@ -849,6 +883,33 @@ func (m *Mutation) ResetUser() {
 	m.cleareduser = false
 }
 
+// ClearEmailVerifiedConnection clears the "email_verified_connection" edge to the Connection entity.
+func (m *Mutation) ClearEmailVerifiedConnection() {
+	m.clearedemail_verified_connection = true
+	m.clearedFields[FieldEmailVerifiedConnectionID] = struct{}{}
+}
+
+// EmailVerifiedConnectionCleared reports if the "email_verified_connection" edge to the Connection entity was cleared.
+func (m *Mutation) EmailVerifiedConnectionCleared() bool {
+	return m.EmailVerifiedConnectionIDCleared() || m.clearedemail_verified_connection
+}
+
+// EmailVerifiedConnectionIDs returns the "email_verified_connection" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// EmailVerifiedConnectionID instead. It exists only for internal usage by the builders.
+func (m *Mutation) EmailVerifiedConnectionIDs() (ids []int64) {
+	if id := m.email_verified_connection; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetEmailVerifiedConnection resets all changes to the "email_verified_connection" edge.
+func (m *Mutation) ResetEmailVerifiedConnection() {
+	m.email_verified_connection = nil
+	m.clearedemail_verified_connection = false
+}
+
 // AddBindingIDs adds the "bindings" edge to the Binding entity by ids.
 func (m *Mutation) AddBindingIDs(ids ...int64) {
 	if m.bindings == nil {
@@ -1261,7 +1322,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 22)
+	fields := make([]string, 0, 23)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -1294,6 +1355,9 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.email_verified_captured != nil {
 		fields = append(fields, FieldEmailVerifiedCaptured)
+	}
+	if m.email_verified_connection != nil {
+		fields = append(fields, FieldEmailVerifiedConnectionID)
 	}
 	if m.phone != nil {
 		fields = append(fields, FieldPhone)
@@ -1358,6 +1422,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.EmailVerifiedVia()
 	case FieldEmailVerifiedCaptured:
 		return m.EmailVerifiedCaptured()
+	case FieldEmailVerifiedConnectionID:
+		return m.EmailVerifiedConnectionID()
 	case FieldPhone:
 		return m.Phone()
 	case FieldFirstName:
@@ -1472,6 +1538,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetEmailVerifiedCaptured(v)
+		return nil
+	case FieldEmailVerifiedConnectionID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEmailVerifiedConnectionID(v)
 		return nil
 	case FieldPhone:
 		v, ok := value.(string)
@@ -1622,6 +1695,9 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldEmailVerifiedVia) {
 		fields = append(fields, FieldEmailVerifiedVia)
 	}
+	if m.FieldCleared(FieldEmailVerifiedConnectionID) {
+		fields = append(fields, FieldEmailVerifiedConnectionID)
+	}
 	if m.FieldCleared(FieldPhone) {
 		fields = append(fields, FieldPhone)
 	}
@@ -1680,6 +1756,9 @@ func (m *Mutation) ClearField(name string) error {
 		return nil
 	case FieldEmailVerifiedVia:
 		m.ClearEmailVerifiedVia()
+		return nil
+	case FieldEmailVerifiedConnectionID:
+		m.ClearEmailVerifiedConnectionID()
 		return nil
 	case FieldPhone:
 		m.ClearPhone()
@@ -1752,6 +1831,9 @@ func (m *Mutation) ResetField(name string) error {
 	case FieldEmailVerifiedCaptured:
 		m.ResetEmailVerifiedCaptured()
 		return nil
+	case FieldEmailVerifiedConnectionID:
+		m.ResetEmailVerifiedConnectionID()
+		return nil
 	case FieldPhone:
 		m.ResetPhone()
 		return nil
@@ -1791,7 +1873,7 @@ func (m *Mutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 10)
+	edges := make([]string, 0, 11)
 	if m.workspace != nil {
 		edges = append(edges, EdgeWorkspace)
 	}
@@ -1800,6 +1882,9 @@ func (m *Mutation) AddedEdges() []string {
 	}
 	if m.user != nil {
 		edges = append(edges, EdgeUser)
+	}
+	if m.email_verified_connection != nil {
+		edges = append(edges, EdgeEmailVerifiedConnection)
 	}
 	if m.bindings != nil {
 		edges = append(edges, EdgeBindings)
@@ -1841,6 +1926,10 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 		return ids
 	case EdgeUser:
 		if id := m.user; id != nil {
+			return []ent.Value{*id}
+		}
+	case EdgeEmailVerifiedConnection:
+		if id := m.email_verified_connection; id != nil {
 			return []ent.Value{*id}
 		}
 	case EdgeBindings:
@@ -1891,7 +1980,7 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 10)
+	edges := make([]string, 0, 11)
 	if m.removedvisitors != nil {
 		edges = append(edges, EdgeVisitors)
 	}
@@ -1977,7 +2066,7 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 10)
+	edges := make([]string, 0, 11)
 	if m.clearedworkspace {
 		edges = append(edges, EdgeWorkspace)
 	}
@@ -1986,6 +2075,9 @@ func (m *Mutation) ClearedEdges() []string {
 	}
 	if m.cleareduser {
 		edges = append(edges, EdgeUser)
+	}
+	if m.clearedemail_verified_connection {
+		edges = append(edges, EdgeEmailVerifiedConnection)
 	}
 	if m.clearedbindings {
 		edges = append(edges, EdgeBindings)
@@ -2021,6 +2113,8 @@ func (m *Mutation) EdgeCleared(name string) bool {
 		return m.clearedvisitors
 	case EdgeUser:
 		return m.cleareduser
+	case EdgeEmailVerifiedConnection:
+		return m.clearedemail_verified_connection
 	case EdgeBindings:
 		return m.clearedbindings
 	case EdgeStartTokens:
@@ -2049,6 +2143,9 @@ func (m *Mutation) ClearEdge(name string) error {
 	case EdgeUser:
 		m.ClearUser()
 		return nil
+	case EdgeEmailVerifiedConnection:
+		m.ClearEmailVerifiedConnection()
+		return nil
 	}
 	return fmt.Errorf("unknown Contact unique edge %s", name)
 }
@@ -2065,6 +2162,9 @@ func (m *Mutation) ResetEdge(name string) error {
 		return nil
 	case EdgeUser:
 		m.ResetUser()
+		return nil
+	case EdgeEmailVerifiedConnection:
+		m.ResetEmailVerifiedConnection()
 		return nil
 	case EdgeBindings:
 		m.ResetBindings()

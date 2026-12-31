@@ -75,9 +75,18 @@ const MAILGUN_ADAPTER = {
 
 export function contactConsent(
   channels: ChannelConsent[],
-  names: Partial<Pick<ContactConsent, 'automations' | 'broadcasts' | 'topics'>> = {},
+  names: Partial<
+    Pick<ContactConsent, 'automations' | 'broadcasts' | 'topics' | 'emailVerifiedThrough'>
+  > = {},
 ): ContactConsent {
-  return { channels, automations: [], broadcasts: [], topics: [], ...names }
+  return {
+    channels,
+    automations: [],
+    broadcasts: [],
+    topics: [],
+    emailVerifiedThrough: null,
+    ...names,
+  }
 }
 
 // A Contact's consent read with no Channel: a Contact without any Destination.

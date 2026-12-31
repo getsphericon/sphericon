@@ -117,6 +117,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/capturedmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
+	"github.com/getsphericon/sphericon/internal/domain/sending/connectionsubscribers"
 	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
 	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
 	inboundhandler "github.com/getsphericon/sphericon/internal/domain/sending/inbound/handler"
@@ -591,6 +592,7 @@ var infraPackage = do.Package(
 			BusinessEvents:        do.MustInvoke[*businesseventintake.Module](i),
 			EventDeliveries:       do.MustInvoke[*businesseventdeliveries.Module](i),
 			Connections:           do.MustInvoke[*connections.Module](i),
+			ConnectionSubscribers: do.MustInvoke[*connectionsubscribers.Module](i),
 			AdAudiences:           do.MustInvoke[*adaudiences.Module](i),
 			WarehouseFeeds:        do.MustInvoke[*warehousefeeds.Module](i),
 			AdSpendReadings:       do.MustInvoke[*adspendreadings.Module](i),
@@ -1307,14 +1309,18 @@ var sendingPackage = do.Package(
 	do.Lazy(func(i do.Injector) (*connections.Withdrawal, error) {
 		return connections.NewWithdrawal(do.MustInvoke[*ent.Unscoped](i)), nil
 	}),
+	do.Lazy(func(i do.Injector) (*connectionsubscribers.Module, error) {
+		return connectionsubscribers.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*contacts.Module](i)), nil
+	}),
 	do.Lazy(func(i do.Injector) (*connections.Module, error) {
 		return connections.New(connections.Deps{
 			Cipher: do.MustInvoke[*secrets.Cipher](i), Catalog: do.MustInvoke[*providercatalog.Module](i),
 			Bus: do.MustInvoke[*events.Bus](i), Now: do.MustInvoke[Clock](i), IngestURL: do.MustInvoke[*config.Config](i).IngestOrigin(),
 			Executor: do.MustInvoke[providerexecutor.Providers](i), Limits: do.MustInvoke[*providerlimit.Module](i),
 			Records: syncedrecords.New(do.MustInvoke[*contacts.Intake](i), do.MustInvoke[*eventrecording.Module](i),
-				do.MustInvoke[*channelstop.Module](i), do.MustInvoke[Clock](i)),
+				do.MustInvoke[*channelstop.Module](i), do.MustInvoke[*connectionsubscribers.Module](i), do.MustInvoke[Clock](i)),
 			Deliveries: do.MustInvoke[*businesseventdeliveries.Module](i), Orders: do.MustInvoke[*orders.Module](i),
+			Subscribers: do.MustInvoke[*connectionsubscribers.Module](i),
 		}), nil
 	}),
 	do.Lazy(func(i do.Injector) (*integrations.Module, error) {

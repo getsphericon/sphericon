@@ -487,19 +487,20 @@ type SourceEmailConsent struct {
 	Evidence confirmations.Evidence
 }
 
-// ImportSourceEmailConsentIn records a native form answer only when the address belongs to the Contact of the submission.
-func (m *Module) ImportSourceEmailConsentIn(ctx context.Context, s *ent.Scoped, contactID int64, in SourceEmailConsent) error {
+// ImportSourceEmailConsentIn records a native form answer only when the address belongs to the Contact of the submission,
+// and says whether it did.
+func (m *Module) ImportSourceEmailConsentIn(ctx context.Context, s *ent.Scoped, contactID int64, in SourceEmailConsent) (bool, error) {
 	address, evidence := in.Address, in.Evidence
 	holder, err := m.ResolveID(ctx, s, AliasKeys{Email: &address})
 	if err != nil || holder != contactID {
-		return err
+		return false, err
 	}
 	err = m.confirmations.ImportIn(ctx, s, confirmations.ConfirmInput{
 		Channel: channels.Email, Destination: address, Evidence: evidence,
 	})
 	if validation.IsRefusal(err) {
 		// Malformed optional evidence does not refuse the Business event.
-		return nil
+		return false, nil
 	}
-	return err
+	return err == nil, err
 }

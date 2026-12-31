@@ -2780,6 +2780,11 @@ func (c *ConverterImpl) ConnectionToResource(source connections.Account) externa
 		pTimeTime = source.Connection.WonDealsCountedSince
 	}
 	externalapiConnectionResource.WonDealsCountedSince = nilTimestamp(pTimeTime)
+	var pTimeTime2 *time.Time
+	if source.Connection != nil {
+		pTimeTime2 = source.Connection.SubscribersVouchedSince
+	}
+	externalapiConnectionResource.SubscribersVouchedSince = nilTimestamp(pTimeTime2)
 	externalapiConnectionResource.Standing = connectionStanding(c, source)
 	externalapiConnectionResource.Status = c.ConnectionStatusToResource(source.Status)
 	var pInt642 *int64

@@ -39,6 +39,8 @@ const (
 	FieldEmailVerifiedVia = "email_verified_via"
 	// FieldEmailVerifiedCaptured holds the string denoting the email_verified_captured field in the database.
 	FieldEmailVerifiedCaptured = "email_verified_captured"
+	// FieldEmailVerifiedConnectionID holds the string denoting the email_verified_connection_id field in the database.
+	FieldEmailVerifiedConnectionID = "email_verified_connection_id"
 	// FieldPhone holds the string denoting the phone field in the database.
 	FieldPhone = "phone"
 	// FieldFirstName holds the string denoting the first_name field in the database.
@@ -67,6 +69,8 @@ const (
 	EdgeVisitors = "visitors"
 	// EdgeUser holds the string denoting the user edge name in mutations.
 	EdgeUser = "user"
+	// EdgeEmailVerifiedConnection holds the string denoting the email_verified_connection edge name in mutations.
+	EdgeEmailVerifiedConnection = "email_verified_connection"
 	// EdgeBindings holds the string denoting the bindings edge name in mutations.
 	EdgeBindings = "bindings"
 	// EdgeStartTokens holds the string denoting the start_tokens edge name in mutations.
@@ -106,6 +110,13 @@ const (
 	UserInverseTable = "users"
 	// UserColumn is the table column denoting the user relation/edge.
 	UserColumn = "user_id"
+	// EmailVerifiedConnectionTable is the table that holds the email_verified_connection relation/edge.
+	EmailVerifiedConnectionTable = "contacts"
+	// EmailVerifiedConnectionInverseTable is the table name for the Connection entity.
+	// It exists in this package in order to avoid circular dependency with the "connection" package.
+	EmailVerifiedConnectionInverseTable = "connections"
+	// EmailVerifiedConnectionColumn is the table column denoting the email_verified_connection relation/edge.
+	EmailVerifiedConnectionColumn = "email_verified_connection_id"
 	// BindingsTable is the table that holds the bindings relation/edge.
 	BindingsTable = "bindings"
 	// BindingsInverseTable is the table name for the Binding entity.
@@ -176,6 +187,7 @@ var Columns = []string{
 	FieldEmailVerifiedAt,
 	FieldEmailVerifiedVia,
 	FieldEmailVerifiedCaptured,
+	FieldEmailVerifiedConnectionID,
 	FieldPhone,
 	FieldFirstName,
 	FieldLastName,
@@ -303,6 +315,11 @@ func ByEmailVerifiedCaptured(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldEmailVerifiedCaptured, opts...).ToFunc()
 }
 
+// ByEmailVerifiedConnectionID orders the results by the email_verified_connection_id field.
+func ByEmailVerifiedConnectionID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldEmailVerifiedConnectionID, opts...).ToFunc()
+}
+
 // ByPhone orders the results by the phone field.
 func ByPhone(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldPhone, opts...).ToFunc()
@@ -378,6 +395,13 @@ func ByVisitors(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 func ByUserField(field string, opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
 		sqlgraph.OrderByNeighborTerms(s, newUserStep(), sql.OrderByField(field, opts...))
+	}
+}
+
+// ByEmailVerifiedConnectionField orders the results by email_verified_connection field.
+func ByEmailVerifiedConnectionField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newEmailVerifiedConnectionStep(), sql.OrderByField(field, opts...))
 	}
 }
 
@@ -513,6 +537,13 @@ func newUserStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.M2O, true, UserTable, UserColumn),
 	)
 }
+func newEmailVerifiedConnectionStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(EmailVerifiedConnectionInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.M2O, false, EmailVerifiedConnectionTable, EmailVerifiedConnectionColumn),
+	)
+}
 func newBindingsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -573,46 +604,49 @@ func newContactTagsStep() *sqlgraph.Step {
 // ReadsOf_<function> names the entities the edge helper reads besides its source.
 // Has on a source-owned foreign key checks its nullability in the source table alone.
 const (
-	ReadsOf_HasWorkspace       = ""
-	ReadsOf_HasWorkspaceWith   = "Workspace"
-	ReadsOf_ByWorkspaceField   = "Workspace"
-	ReadsOf_HasVisitors        = "Visitor"
-	ReadsOf_HasVisitorsWith    = "Visitor"
-	ReadsOf_ByVisitorsCount    = "Visitor"
-	ReadsOf_ByVisitors         = "Visitor"
-	ReadsOf_HasUser            = ""
-	ReadsOf_HasUserWith        = "User"
-	ReadsOf_ByUserField        = "User"
-	ReadsOf_HasBindings        = "Binding"
-	ReadsOf_HasBindingsWith    = "Binding"
-	ReadsOf_ByBindingsCount    = "Binding"
-	ReadsOf_ByBindings         = "Binding"
-	ReadsOf_HasStartTokens     = "StartToken"
-	ReadsOf_HasStartTokensWith = "StartToken"
-	ReadsOf_ByStartTokensCount = "StartToken"
-	ReadsOf_ByStartTokens      = "StartToken"
-	ReadsOf_HasDates           = "ContactDate"
-	ReadsOf_HasDatesWith       = "ContactDate"
-	ReadsOf_ByDatesCount       = "ContactDate"
-	ReadsOf_ByDates            = "ContactDate"
-	ReadsOf_HasSources         = "ContactSource"
-	ReadsOf_HasSourcesWith     = "ContactSource"
-	ReadsOf_BySourcesCount     = "ContactSource"
-	ReadsOf_BySources          = "ContactSource"
-	ReadsOf_HasTags            = "ContactTag"
-	ReadsOf_HasTagsWith        = "ContactTag,Tag"
-	ReadsOf_ByTagsCount        = "ContactTag"
-	ReadsOf_ByTags             = "ContactTag,Tag"
-	ReadsOf_HasEvents          = "Event"
-	ReadsOf_HasEventsWith      = "Event"
-	ReadsOf_ByEventsCount      = "Event"
-	ReadsOf_ByEvents           = "Event"
-	ReadsOf_HasOrders          = "Order"
-	ReadsOf_HasOrdersWith      = "Order"
-	ReadsOf_ByOrdersCount      = "Order"
-	ReadsOf_ByOrders           = "Order"
-	ReadsOf_HasContactTags     = "ContactTag"
-	ReadsOf_HasContactTagsWith = "ContactTag"
-	ReadsOf_ByContactTagsCount = "ContactTag"
-	ReadsOf_ByContactTags      = "ContactTag"
+	ReadsOf_HasWorkspace                   = ""
+	ReadsOf_HasWorkspaceWith               = "Workspace"
+	ReadsOf_ByWorkspaceField               = "Workspace"
+	ReadsOf_HasVisitors                    = "Visitor"
+	ReadsOf_HasVisitorsWith                = "Visitor"
+	ReadsOf_ByVisitorsCount                = "Visitor"
+	ReadsOf_ByVisitors                     = "Visitor"
+	ReadsOf_HasUser                        = ""
+	ReadsOf_HasUserWith                    = "User"
+	ReadsOf_ByUserField                    = "User"
+	ReadsOf_HasEmailVerifiedConnection     = ""
+	ReadsOf_HasEmailVerifiedConnectionWith = "Connection"
+	ReadsOf_ByEmailVerifiedConnectionField = "Connection"
+	ReadsOf_HasBindings                    = "Binding"
+	ReadsOf_HasBindingsWith                = "Binding"
+	ReadsOf_ByBindingsCount                = "Binding"
+	ReadsOf_ByBindings                     = "Binding"
+	ReadsOf_HasStartTokens                 = "StartToken"
+	ReadsOf_HasStartTokensWith             = "StartToken"
+	ReadsOf_ByStartTokensCount             = "StartToken"
+	ReadsOf_ByStartTokens                  = "StartToken"
+	ReadsOf_HasDates                       = "ContactDate"
+	ReadsOf_HasDatesWith                   = "ContactDate"
+	ReadsOf_ByDatesCount                   = "ContactDate"
+	ReadsOf_ByDates                        = "ContactDate"
+	ReadsOf_HasSources                     = "ContactSource"
+	ReadsOf_HasSourcesWith                 = "ContactSource"
+	ReadsOf_BySourcesCount                 = "ContactSource"
+	ReadsOf_BySources                      = "ContactSource"
+	ReadsOf_HasTags                        = "ContactTag"
+	ReadsOf_HasTagsWith                    = "ContactTag,Tag"
+	ReadsOf_ByTagsCount                    = "ContactTag"
+	ReadsOf_ByTags                         = "ContactTag,Tag"
+	ReadsOf_HasEvents                      = "Event"
+	ReadsOf_HasEventsWith                  = "Event"
+	ReadsOf_ByEventsCount                  = "Event"
+	ReadsOf_ByEvents                       = "Event"
+	ReadsOf_HasOrders                      = "Order"
+	ReadsOf_HasOrdersWith                  = "Order"
+	ReadsOf_ByOrdersCount                  = "Order"
+	ReadsOf_ByOrders                       = "Order"
+	ReadsOf_HasContactTags                 = "ContactTag"
+	ReadsOf_HasContactTagsWith             = "ContactTag"
+	ReadsOf_ByContactTagsCount             = "ContactTag"
+	ReadsOf_ByContactTags                  = "ContactTag"
 )

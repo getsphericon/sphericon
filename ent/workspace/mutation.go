@@ -144,6 +144,9 @@ type Mutation struct {
 	deal_turns                               map[int64]struct{}
 	removeddeal_turns                        map[int64]struct{}
 	cleareddeal_turns                        bool
+	connection_subscribers                   map[int64]struct{}
+	removedconnection_subscribers            map[int64]struct{}
+	clearedconnection_subscribers            bool
 	held_order_events                        map[int64]struct{}
 	removedheld_order_events                 map[int64]struct{}
 	clearedheld_order_events                 bool
@@ -3188,6 +3191,60 @@ func (m *Mutation) ResetDealTurns() {
 	m.deal_turns = nil
 	m.cleareddeal_turns = false
 	m.removeddeal_turns = nil
+}
+
+// AddConnectionSubscriberIDs adds the "connection_subscribers" edge to the ConnectionSubscriber entity by ids.
+func (m *Mutation) AddConnectionSubscriberIDs(ids ...int64) {
+	if m.connection_subscribers == nil {
+		m.connection_subscribers = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.connection_subscribers[ids[i]] = struct{}{}
+	}
+}
+
+// ClearConnectionSubscribers clears the "connection_subscribers" edge to the ConnectionSubscriber entity.
+func (m *Mutation) ClearConnectionSubscribers() {
+	m.clearedconnection_subscribers = true
+}
+
+// ConnectionSubscribersCleared reports if the "connection_subscribers" edge to the ConnectionSubscriber entity was cleared.
+func (m *Mutation) ConnectionSubscribersCleared() bool {
+	return m.clearedconnection_subscribers
+}
+
+// RemoveConnectionSubscriberIDs removes the "connection_subscribers" edge to the ConnectionSubscriber entity by IDs.
+func (m *Mutation) RemoveConnectionSubscriberIDs(ids ...int64) {
+	if m.removedconnection_subscribers == nil {
+		m.removedconnection_subscribers = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.connection_subscribers, ids[i])
+		m.removedconnection_subscribers[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedConnectionSubscribers returns the removed IDs of the "connection_subscribers" edge to the ConnectionSubscriber entity.
+func (m *Mutation) RemovedConnectionSubscribersIDs() (ids []int64) {
+	for id := range m.removedconnection_subscribers {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ConnectionSubscribersIDs returns the "connection_subscribers" edge IDs in the mutation.
+func (m *Mutation) ConnectionSubscribersIDs() (ids []int64) {
+	for id := range m.connection_subscribers {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetConnectionSubscribers resets all changes to the "connection_subscribers" edge.
+func (m *Mutation) ResetConnectionSubscribers() {
+	m.connection_subscribers = nil
+	m.clearedconnection_subscribers = false
+	m.removedconnection_subscribers = nil
 }
 
 // AddHeldOrderEventIDs adds the "held_order_events" edge to the HeldOrderEvent entity by ids.
@@ -9512,7 +9569,7 @@ func (m *Mutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 122)
+	edges := make([]string, 0, 123)
 	if m.organization != nil {
 		edges = append(edges, EdgeOrganization)
 	}
@@ -9584,6 +9641,9 @@ func (m *Mutation) AddedEdges() []string {
 	}
 	if m.deal_turns != nil {
 		edges = append(edges, EdgeDealTurns)
+	}
+	if m.connection_subscribers != nil {
+		edges = append(edges, EdgeConnectionSubscribers)
 	}
 	if m.held_order_events != nil {
 		edges = append(edges, EdgeHeldOrderEvents)
@@ -10025,6 +10085,12 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 	case EdgeDealTurns:
 		ids := make([]ent.Value, 0, len(m.deal_turns))
 		for id := range m.deal_turns {
+			ids = append(ids, id)
+		}
+		return ids
+	case EdgeConnectionSubscribers:
+		ids := make([]ent.Value, 0, len(m.connection_subscribers))
+		for id := range m.connection_subscribers {
 			ids = append(ids, id)
 		}
 		return ids
@@ -10616,7 +10682,7 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 122)
+	edges := make([]string, 0, 123)
 	if m.removedcontacts != nil {
 		edges = append(edges, EdgeContacts)
 	}
@@ -10685,6 +10751,9 @@ func (m *Mutation) RemovedEdges() []string {
 	}
 	if m.removeddeal_turns != nil {
 		edges = append(edges, EdgeDealTurns)
+	}
+	if m.removedconnection_subscribers != nil {
+		edges = append(edges, EdgeConnectionSubscribers)
 	}
 	if m.removedheld_order_events != nil {
 		edges = append(edges, EdgeHeldOrderEvents)
@@ -11113,6 +11182,12 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 	case EdgeDealTurns:
 		ids := make([]ent.Value, 0, len(m.removeddeal_turns))
 		for id := range m.removeddeal_turns {
+			ids = append(ids, id)
+		}
+		return ids
+	case EdgeConnectionSubscribers:
+		ids := make([]ent.Value, 0, len(m.removedconnection_subscribers))
+		for id := range m.removedconnection_subscribers {
 			ids = append(ids, id)
 		}
 		return ids
@@ -11692,7 +11767,7 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 122)
+	edges := make([]string, 0, 123)
 	if m.clearedorganization {
 		edges = append(edges, EdgeOrganization)
 	}
@@ -11764,6 +11839,9 @@ func (m *Mutation) ClearedEdges() []string {
 	}
 	if m.cleareddeal_turns {
 		edges = append(edges, EdgeDealTurns)
+	}
+	if m.clearedconnection_subscribers {
+		edges = append(edges, EdgeConnectionSubscribers)
 	}
 	if m.clearedheld_order_events {
 		edges = append(edges, EdgeHeldOrderEvents)
@@ -12114,6 +12192,8 @@ func (m *Mutation) EdgeCleared(name string) bool {
 		return m.clearedorder_reports
 	case EdgeDealTurns:
 		return m.cleareddeal_turns
+	case EdgeConnectionSubscribers:
+		return m.clearedconnection_subscribers
 	case EdgeHeldOrderEvents:
 		return m.clearedheld_order_events
 	case EdgeVisitors:
@@ -12409,6 +12489,9 @@ func (m *Mutation) ResetEdge(name string) error {
 		return nil
 	case EdgeDealTurns:
 		m.ResetDealTurns()
+		return nil
+	case EdgeConnectionSubscribers:
+		m.ResetConnectionSubscribers()
 		return nil
 	case EdgeHeldOrderEvents:
 		m.ResetHeldOrderEvents()

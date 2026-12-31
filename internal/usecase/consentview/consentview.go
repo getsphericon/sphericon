@@ -11,10 +11,13 @@ import (
 	"slices"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/connection"
+	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactconsent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/topics"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailverifiedvia"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
 
@@ -39,6 +42,9 @@ type View struct {
 	Automations []*ent.Automation
 	Broadcasts  []*ent.Broadcast
 	Topics      []*ent.Topic
+	// EmailVerifiedThrough is the Connection the Contact's verified address rests on, deleted or not (ADR
+	// 0428), nil when it rests on none.
+	EmailVerifiedThrough *ent.Connection
 }
 
 // Read reads the consent of a Contact of the Workspace (contactconsent.Module.Read) and the
@@ -62,12 +68,34 @@ func (u *UseCase) Read(ctx context.Context, s *ent.Scoped, contactID int64) (Vie
 	if err != nil {
 		return View{}, err
 	}
+	through, err := verifiedThrough(ctx, s, contactID)
+	if err != nil {
+		return View{}, err
+	}
 	return View{
+		EmailVerifiedThrough: through,
+
 		Consent:     consent,
 		Automations: byID(foundAutomations, func(a *ent.Automation) int64 { return a.ID }),
 		Broadcasts:  byID(foundBroadcasts, func(b *ent.Broadcast) int64 { return b.ID }),
 		Topics:      byID(foundTopics, func(t *ent.Topic) int64 { return t.ID }),
 	}, nil
+}
+
+// verifiedThrough is the Connection the Contact's verified address rests on, nil when it rests on none.
+func verifiedThrough(ctx context.Context, s *ent.Scoped, contactID int64) (*ent.Connection, error) {
+	// The release before this one writes another way and leaves the id (ADR 0368).
+	c, err := s.Contact().Query().Where(
+		contact.ID(contactID), contact.EmailVerifiedViaEQ(emailverifiedvia.Connection), contact.EmailVerifiedConnectionIDNotNil(),
+	).Select(contact.FieldEmailVerifiedConnectionID).Only(ctx)
+	if ent.IsNotFound(err) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	return s.Connection().QueryWithDiscarded().Where(connection.ID(*c.EmailVerifiedConnectionID)).
+		Select(connection.FieldID, connection.FieldName).Only(ctx)
 }
 
 // namedBy is the ids of the Automations, the Broadcasts and the Topics the consent's opt-outs and

@@ -36,6 +36,7 @@ type Mutation struct {
 	max_per_day                      *int
 	addmax_per_day                   *int
 	won_deals_counted_since          *time.Time
+	subscribers_vouched_since        *time.Time
 	external_account                 *string
 	provider_account_id              *string
 	reception_key                    *string
@@ -528,6 +529,38 @@ func (m *Mutation) WonDealsCountedSinceCleared() bool {
 func (m *Mutation) ResetWonDealsCountedSince() {
 	m.won_deals_counted_since = nil
 	delete(m.clearedFields, FieldWonDealsCountedSince)
+}
+
+// SetSubscribersVouchedSince sets the "subscribers_vouched_since" field.
+func (m *Mutation) SetSubscribersVouchedSince(t time.Time) {
+	m.subscribers_vouched_since = &t
+}
+
+// SubscribersVouchedSince returns the value of the "subscribers_vouched_since" field in the mutation.
+func (m *Mutation) SubscribersVouchedSince() (r time.Time, exists bool) {
+	v := m.subscribers_vouched_since
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearSubscribersVouchedSince clears the value of the "subscribers_vouched_since" field.
+func (m *Mutation) ClearSubscribersVouchedSince() {
+	m.subscribers_vouched_since = nil
+	m.clearedFields[FieldSubscribersVouchedSince] = struct{}{}
+}
+
+// SubscribersVouchedSinceCleared returns if the "subscribers_vouched_since" field was cleared in this mutation.
+func (m *Mutation) SubscribersVouchedSinceCleared() bool {
+	_, ok := m.clearedFields[FieldSubscribersVouchedSince]
+	return ok
+}
+
+// ResetSubscribersVouchedSince resets all changes to the "subscribers_vouched_since" field.
+func (m *Mutation) ResetSubscribersVouchedSince() {
+	m.subscribers_vouched_since = nil
+	delete(m.clearedFields, FieldSubscribersVouchedSince)
 }
 
 // SetExternalAccount sets the "external_account" field.
@@ -1311,7 +1344,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 21)
+	fields := make([]string, 0, 22)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -1359,6 +1392,9 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.won_deals_counted_since != nil {
 		fields = append(fields, FieldWonDealsCountedSince)
+	}
+	if m.subscribers_vouched_since != nil {
+		fields = append(fields, FieldSubscribersVouchedSince)
 	}
 	if m.external_account != nil {
 		fields = append(fields, FieldExternalAccount)
@@ -1415,6 +1451,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.MaxPerDay()
 	case FieldWonDealsCountedSince:
 		return m.WonDealsCountedSince()
+	case FieldSubscribersVouchedSince:
+		return m.SubscribersVouchedSince()
 	case FieldExternalAccount:
 		return m.ExternalAccount()
 	case FieldProviderAccountID:
@@ -1553,6 +1591,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetWonDealsCountedSince(v)
 		return nil
+	case FieldSubscribersVouchedSince:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSubscribersVouchedSince(v)
+		return nil
 	case FieldExternalAccount:
 		v, ok := value.(string)
 		if !ok {
@@ -1681,6 +1726,9 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldWonDealsCountedSince) {
 		fields = append(fields, FieldWonDealsCountedSince)
 	}
+	if m.FieldCleared(FieldSubscribersVouchedSince) {
+		fields = append(fields, FieldSubscribersVouchedSince)
+	}
 	if m.FieldCleared(FieldExternalAccount) {
 		fields = append(fields, FieldExternalAccount)
 	}
@@ -1718,6 +1766,9 @@ func (m *Mutation) ClearField(name string) error {
 		return nil
 	case FieldWonDealsCountedSince:
 		m.ClearWonDealsCountedSince()
+		return nil
+	case FieldSubscribersVouchedSince:
+		m.ClearSubscribersVouchedSince()
 		return nil
 	case FieldExternalAccount:
 		m.ClearExternalAccount()
@@ -1786,6 +1837,9 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldWonDealsCountedSince:
 		m.ResetWonDealsCountedSince()
+		return nil
+	case FieldSubscribersVouchedSince:
+		m.ResetSubscribersVouchedSince()
 		return nil
 	case FieldExternalAccount:
 		m.ResetExternalAccount()

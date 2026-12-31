@@ -54,6 +54,7 @@ import (
 	adspendreadings "github.com/getsphericon/sphericon/internal/domain/sending/adspendreadings"
 	confirmationrequests "github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
 	connections "github.com/getsphericon/sphericon/internal/domain/sending/connections"
+	connectionsubscribers "github.com/getsphericon/sphericon/internal/domain/sending/connectionsubscribers"
 	frequencycap "github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
 	integrations "github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	knownhosts "github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
@@ -3063,6 +3064,11 @@ func (c *ConverterImpl) ConnectionDetailsToResource(source connections.Details) 
 		pTimeTime = source.Account.Connection.WonDealsCountedSince
 	}
 	siteapiConnectionDetails.WonDealsCountedSince = nilTimestamp(pTimeTime)
+	var pTimeTime2 *time.Time
+	if source.Account.Connection != nil {
+		pTimeTime2 = source.Account.Connection.SubscribersVouchedSince
+	}
+	siteapiConnectionDetails.SubscribersVouchedSince = nilTimestamp(pTimeTime2)
 	siteapiConnectionDetails.Standing = connectionStanding(c, source.Account)
 	siteapiConnectionDetails.Status = c.ConnectionStatusToResource(source.Account.Status)
 	siteapiConnectionDetails.Troubles = make([]site.ConnectionTrouble, len(source.Account.Troubles))
@@ -3084,6 +3090,8 @@ func (c *ConverterImpl) ConnectionDetailsToResource(source connections.Details) 
 	siteapiConnectionDetails.OAuthMetadata = optConnectionOAuthMetadata(c, source.OAuthMetadata)
 	siteapiConnectionDetails.WaitingDeliveries = source.WaitingDeliveries
 	siteapiConnectionDetails.WonDeals = optConnectionWonDeals(c, source.WonDeals)
+	siteapiConnectionDetails.Subscribers = optConnectionSubscribers(c, source.Subscribers)
+	siteapiConnectionDetails.SubscribersUnread = source.SubscribersUnread
 	return siteapiConnectionDetails
 }
 func (c *ConverterImpl) ConnectionFeatureCheckToResource(source accountcheck.Feature[providercatalog.Capability]) site.ConnectionFeatureCheck {
@@ -3205,6 +3213,12 @@ func (c *ConverterImpl) ConnectionStatusToResource(source connectionstatus.Statu
 	}
 	return siteapiConnectionStatus
 }
+func (c *ConverterImpl) ConnectionSubscribersToResource(source connectionsubscribers.Told) site.ConnectionSubscribers {
+	var siteapiConnectionSubscribers site.ConnectionSubscribers
+	siteapiConnectionSubscribers.Unverified = source.Unverified
+	siteapiConnectionSubscribers.Applying = source.Applying
+	return siteapiConnectionSubscribers
+}
 func (c *ConverterImpl) ConnectionToResource(source connections.Account) site.ConnectionResource {
 	var siteapiConnectionResource site.ConnectionResource
 	var pInt64 *int64
@@ -3287,6 +3301,11 @@ func (c *ConverterImpl) ConnectionToResource(source connections.Account) site.Co
 		pTimeTime = source.Connection.WonDealsCountedSince
 	}
 	siteapiConnectionResource.WonDealsCountedSince = nilTimestamp(pTimeTime)
+	var pTimeTime2 *time.Time
+	if source.Connection != nil {
+		pTimeTime2 = source.Connection.SubscribersVouchedSince
+	}
+	siteapiConnectionResource.SubscribersVouchedSince = nilTimestamp(pTimeTime2)
 	siteapiConnectionResource.Standing = connectionStanding(c, source)
 	siteapiConnectionResource.Status = c.ConnectionStatusToResource(source.Status)
 	siteapiConnectionResource.Troubles = make([]site.ConnectionTrouble, len(source.Troubles))
@@ -3359,6 +3378,14 @@ func (c *ConverterImpl) ConsentBroadcastToResource(source *ent.Broadcast) site.C
 	}
 	return siteapiConsentBroadcast
 }
+func (c *ConverterImpl) ConsentConnectionToResource(source *ent.Connection) site.ConsentConnection {
+	var siteapiConsentConnection site.ConsentConnection
+	if source != nil {
+		siteapiConsentConnection.ID = EntityID((*source).ID)
+		siteapiConsentConnection.Name = (*source).Name
+	}
+	return siteapiConsentConnection
+}
 func (c *ConverterImpl) ConsentHistoryEntryToResource(source contactconsent.HistoryEntry) site.ConsentHistoryEntry {
 	var siteapiConsentHistoryEntry site.ConsentHistoryEntry
 	siteapiConsentHistoryEntry.Kind = c.ConsentHistoryKindToResource(source.Kind)
@@ -3426,6 +3453,7 @@ func (c *ConverterImpl) ContactConsentToResource(source consentview.View) site.C
 	for l := 0; l < len(source.Topics); l++ {
 		siteapiContactConsent.Topics[l] = c.ConsentTopicToResource(source.Topics[l])
 	}
+	siteapiContactConsent.EmailVerifiedThrough = nilConsentConnection(c, source.EmailVerifiedThrough)
 	return siteapiContactConsent
 }
 func (c *ConverterImpl) ContactCreateWarning(source contacts.Warning) site.SiteContactCreateWarning {

@@ -749,6 +749,7 @@ func (c *InputsImpl) ConnectionUpdate(source *external.UpdateConnectionInput, co
 		connectionsUpdateInput.MaxPerSecond = maxPerSecondPatch((*source).MaxPerSecond)
 		connectionsUpdateInput.MaxPerDay = maxPerDayPatch((*source).MaxPerDay)
 		connectionsUpdateInput.CountWonDeals = boolPtrIn((*source).CountWonDeals)
+		// connectionsUpdateInput.VouchForSubscribers: ignore
 	}
 	return connectionsUpdateInput, nil
 }

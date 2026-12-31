@@ -48,6 +48,9 @@ exclusions:
     object: public.consent_stamps.foreign_key:consent_stamps_topics_topic
     reason: 'A Topic is deleted only by the erasure of its Workspace, after the consent stamps (internal/usecase/workspacedeletion, eraseSteps), and no query looks them up by it alone. The check then finds the Workspace has no row left by any index that leads with workspace_id.'
   - rule: fk-without-index
+    object: public.contacts.foreign_key:contacts_connections_email_verified_connection
+    reason: supported by the partial index contacts_workspace_id_email_verified_connection (WHERE email_verified_connection_id IS NOT NULL); the delete action's email_verified_connection_id = $2 implies the predicate, and most Contacts reference no Connection
+  - rule: fk-without-index
     object: public.contact_tags.foreign_key:contact_tags_contact_id
     reason: "The lookup uses the primary key, which leads with contact_id: a Contact's id is unique across Workspaces."
   - rule: fk-without-index

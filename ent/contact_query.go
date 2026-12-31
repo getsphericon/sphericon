@@ -14,6 +14,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/binding"
+	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/contactdate"
 	"github.com/getsphericon/sphericon/ent/contactsource"
@@ -31,22 +32,23 @@ import (
 // ContactQuery is the builder for querying Contact entities.
 type ContactQuery struct {
 	config
-	ctx             *QueryContext
-	order           []contact.OrderOption
-	inters          []Interceptor
-	predicates      []predicate.Contact
-	withWorkspace   *WorkspaceQuery
-	withVisitors    *VisitorQuery
-	withUser        *UserQuery
-	withBindings    *BindingQuery
-	withStartTokens *StartTokenQuery
-	withDates       *ContactDateQuery
-	withSources     *ContactSourceQuery
-	withTags        *TagQuery
-	withEvents      *EventQuery
-	withOrders      *OrderQuery
-	withContactTags *ContactTagQuery
-	modifiers       []func(*sql.Selector)
+	ctx                         *QueryContext
+	order                       []contact.OrderOption
+	inters                      []Interceptor
+	predicates                  []predicate.Contact
+	withWorkspace               *WorkspaceQuery
+	withVisitors                *VisitorQuery
+	withUser                    *UserQuery
+	withEmailVerifiedConnection *ConnectionQuery
+	withBindings                *BindingQuery
+	withStartTokens             *StartTokenQuery
+	withDates                   *ContactDateQuery
+	withSources                 *ContactSourceQuery
+	withTags                    *TagQuery
+	withEvents                  *EventQuery
+	withOrders                  *OrderQuery
+	withContactTags             *ContactTagQuery
+	modifiers                   []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
 	path func(context.Context) (*sql.Selector, error)
@@ -142,6 +144,28 @@ func (_q *ContactQuery) QueryUser() *UserQuery {
 			sqlgraph.From(contact.Table, contact.FieldID, selector),
 			sqlgraph.To(user.Table, user.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, true, contact.UserTable, contact.UserColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryEmailVerifiedConnection chains the current query on the "email_verified_connection" edge.
+func (_q *ContactQuery) QueryEmailVerifiedConnection() *ConnectionQuery {
+	query := (&ConnectionClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(contact.Table, contact.FieldID, selector),
+			sqlgraph.To(connection.Table, connection.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, contact.EmailVerifiedConnectionTable, contact.EmailVerifiedConnectionColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -512,22 +536,23 @@ func (_q *ContactQuery) Clone() *ContactQuery {
 		return nil
 	}
 	return &ContactQuery{
-		config:          _q.config,
-		ctx:             _q.ctx.Clone(),
-		order:           append([]contact.OrderOption{}, _q.order...),
-		inters:          append([]Interceptor{}, _q.inters...),
-		predicates:      append([]predicate.Contact{}, _q.predicates...),
-		withWorkspace:   _q.withWorkspace.Clone(),
-		withVisitors:    _q.withVisitors.Clone(),
-		withUser:        _q.withUser.Clone(),
-		withBindings:    _q.withBindings.Clone(),
-		withStartTokens: _q.withStartTokens.Clone(),
-		withDates:       _q.withDates.Clone(),
-		withSources:     _q.withSources.Clone(),
-		withTags:        _q.withTags.Clone(),
-		withEvents:      _q.withEvents.Clone(),
-		withOrders:      _q.withOrders.Clone(),
-		withContactTags: _q.withContactTags.Clone(),
+		config:                      _q.config,
+		ctx:                         _q.ctx.Clone(),
+		order:                       append([]contact.OrderOption{}, _q.order...),
+		inters:                      append([]Interceptor{}, _q.inters...),
+		predicates:                  append([]predicate.Contact{}, _q.predicates...),
+		withWorkspace:               _q.withWorkspace.Clone(),
+		withVisitors:                _q.withVisitors.Clone(),
+		withUser:                    _q.withUser.Clone(),
+		withEmailVerifiedConnection: _q.withEmailVerifiedConnection.Clone(),
+		withBindings:                _q.withBindings.Clone(),
+		withStartTokens:             _q.withStartTokens.Clone(),
+		withDates:                   _q.withDates.Clone(),
+		withSources:                 _q.withSources.Clone(),
+		withTags:                    _q.withTags.Clone(),
+		withEvents:                  _q.withEvents.Clone(),
+		withOrders:                  _q.withOrders.Clone(),
+		withContactTags:             _q.withContactTags.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
 		path:      _q.path,
@@ -565,6 +590,17 @@ func (_q *ContactQuery) WithUser(opts ...func(*UserQuery)) *ContactQuery {
 		opt(query)
 	}
 	_q.withUser = query
+	return _q
+}
+
+// WithEmailVerifiedConnection tells the query-builder to eager-load the nodes that are connected to
+// the "email_verified_connection" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *ContactQuery) WithEmailVerifiedConnection(opts ...func(*ConnectionQuery)) *ContactQuery {
+	query := (&ConnectionClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withEmailVerifiedConnection = query
 	return _q
 }
 
@@ -734,10 +770,11 @@ func (_q *ContactQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Cont
 	var (
 		nodes       = []*Contact{}
 		_spec       = _q.querySpec()
-		loadedTypes = [11]bool{
+		loadedTypes = [12]bool{
 			_q.withWorkspace != nil,
 			_q.withVisitors != nil,
 			_q.withUser != nil,
+			_q.withEmailVerifiedConnection != nil,
 			_q.withBindings != nil,
 			_q.withStartTokens != nil,
 			_q.withDates != nil,
@@ -785,6 +822,12 @@ func (_q *ContactQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Cont
 	if query := _q.withUser; query != nil {
 		if err := _q.loadUser(ctx, query, nodes, nil,
 			func(n *Contact, e *User) { n.Edges.User = e }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withEmailVerifiedConnection; query != nil {
+		if err := _q.loadEmailVerifiedConnection(ctx, query, nodes, nil,
+			func(n *Contact, e *Connection) { n.Edges.EmailVerifiedConnection = e }); err != nil {
 			return nil, err
 		}
 	}
@@ -934,6 +977,38 @@ func (_q *ContactQuery) loadUser(ctx context.Context, query *UserQuery, nodes []
 		nodes, ok := nodeids[n.ID]
 		if !ok {
 			return fmt.Errorf(`unexpected foreign-key "user_id" returned %v`, n.ID)
+		}
+		for i := range nodes {
+			assign(nodes[i], n)
+		}
+	}
+	return nil
+}
+func (_q *ContactQuery) loadEmailVerifiedConnection(ctx context.Context, query *ConnectionQuery, nodes []*Contact, init func(*Contact), assign func(*Contact, *Connection)) error {
+	ids := make([]int64, 0, len(nodes))
+	nodeids := make(map[int64][]*Contact)
+	for i := range nodes {
+		if nodes[i].EmailVerifiedConnectionID == nil {
+			continue
+		}
+		fk := *nodes[i].EmailVerifiedConnectionID
+		if _, ok := nodeids[fk]; !ok {
+			ids = append(ids, fk)
+		}
+		nodeids[fk] = append(nodeids[fk], nodes[i])
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+	query.Where(connection.IDIn(ids...))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		nodes, ok := nodeids[n.ID]
+		if !ok {
+			return fmt.Errorf(`unexpected foreign-key "email_verified_connection_id" returned %v`, n.ID)
 		}
 		for i := range nodes {
 			assign(nodes[i], n)
@@ -1258,6 +1333,9 @@ func (_q *ContactQuery) querySpec() *sqlgraph.QuerySpec {
 		}
 		if _q.withUser != nil {
 			_spec.Node.AddColumnOnce(contact.FieldUserID)
+		}
+		if _q.withEmailVerifiedConnection != nil {
+			_spec.Node.AddColumnOnce(contact.FieldEmailVerifiedConnectionID)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {

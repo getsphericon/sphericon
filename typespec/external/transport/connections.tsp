@@ -47,6 +47,9 @@ model ConnectionResource {
   /** Since when the deals won in this CRM are counted as Orders (ADR 0426): one won earlier makes none, whenever it is reported. Null while they are not counted */
   wonDealsCountedSince: Timestamp | null;
 
+  /** Since when an Owner or Admin vouches for the subscribers of this service (ADR 0428): their email addresses count as verified, of those whose consent is recorded. Null while nobody does. Set in the console */
+  subscribersVouchedSince: Timestamp | null;
+
   /** What the provider says about this Connection's account (ADR 0327): read once for every Integration through it, never per Integration. */
   standing: ConnectionStanding;
 
@@ -617,6 +620,7 @@ const exampleConnection: ConnectionResource = #{
   maxPerSecond: 10,
   maxPerDay: null,
   wonDealsCountedSince: null,
+  subscribersVouchedSince: null,
   providerLimit: #{
     perSecond: #{ limit: 10, source: ProviderLimitSource.manual },
     perDay: #{ limit: null, source: null },

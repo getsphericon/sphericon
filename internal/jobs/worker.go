@@ -51,6 +51,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/capturedmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
+	"github.com/getsphericon/sphericon/internal/domain/sending/connectionsubscribers"
 	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/mailboxproviders"
@@ -138,6 +139,8 @@ type Deps struct {
 	EventDeliveries *businesseventdeliveries.Module
 	// Connections reads the due Import streams and prunes their Sync runs.
 	Connections *connections.Module
+	// ConnectionSubscribers verifies the subscribers of the Connections somebody vouches for (ADR 0428).
+	ConnectionSubscribers *connectionsubscribers.Module
 	// AdAudiences makes the calls of the Ad platforms (ADR 0402).
 	AdAudiences *adaudiences.Module
 	// WarehouseFeeds loads the tables of the Warehouse feeds (ADR 0417).
@@ -251,6 +254,7 @@ func Registrations(deps Deps, more ...jobextension.Registration) []jobextension.
 		jobextension.OfWorkspace(NewVerifyTrackingDomainWorker(unscoped, deps.TrackingDomains)),
 		// An Integration's send quota, refreshed on its save by the API handlers (ADR 0023).
 		jobextension.OfWorkspace(NewRefreshConnectionQuotaWorker(unscoped, deps.EmailProvider)),
+		jobextension.OfWorkspace(NewSettleSubscribersWorker(unscoped, deps.ConnectionSubscribers)),
 		jobextension.OfWorkspace(NewSettleSilenceWorker(unscoped, deps.Connections)),
 		jobextension.OfWorkspace(NewReleaseWebhookWorker(unscoped, deps.Integrations)),
 		jobextension.OfWorkspace(NewReleaseAccountCallbackWorker(unscoped, deps.Integrations)),

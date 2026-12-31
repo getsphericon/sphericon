@@ -35,6 +35,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/connectionimportstream"
 	"github.com/getsphericon/sphericon/ent/connectionlimiter"
 	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
+	"github.com/getsphericon/sphericon/ent/connectionsubscriber"
 	"github.com/getsphericon/sphericon/ent/connectionsyncrun"
 	"github.com/getsphericon/sphericon/ent/connectionsystemstate"
 	"github.com/getsphericon/sphericon/ent/connectiontopicsubscription"
@@ -2487,6 +2488,9 @@ func ScopedEntities() []*ScopedEntity {
 				if src.WonDealsCountedSince != nil {
 					b.SetWonDealsCountedSince(*src.WonDealsCountedSince)
 				}
+				if src.SubscribersVouchedSince != nil {
+					b.SetSubscribersVouchedSince(*src.SubscribersVouchedSince)
+				}
 				if src.ExternalAccount != nil {
 					b.SetExternalAccount(*src.ExternalAccount)
 				}
@@ -2818,6 +2822,66 @@ func ScopedEntities() []*ScopedEntity {
 				return created.WorkspaceID, nil
 			},
 			Refs: []ScopedRef{},
+		},
+		{
+			Kind:           Kinds["ConnectionSubscriber"],
+			Name:           "ConnectionSubscriber",
+			Wrapper:        reflect.TypeFor[*ConnectionSubscriberScoped](),
+			Upsert:         false,
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*ConnectionSubscriberUpdate](), reflect.TypeFor[*ConnectionSubscriberUpdateOne](), reflect.TypeFor[*ConnectionSubscriberScopedUpdateOne]()},
+			AuditActions:   []auditaction.Action{},
+			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
+				return c.ConnectionSubscriber.Query().Where(connectionsubscriber.WorkspaceID(ws)).Order(Asc(connectionsubscriber.FieldID)).IDs(ctx)
+			},
+			Get: func(ctx context.Context, s *Scoped, id int64) (any, error) {
+				return s.ConnectionSubscriber().Get(ctx, id)
+			},
+			Touch: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.ConnectionSubscriber().UpdateOneID(id).Exec(ctx)
+			},
+			BulkTouch: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.ConnectionSubscriber().Update().Where(connectionsubscriber.ID(id)).Save(ctx)
+			},
+			Delete: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.ConnectionSubscriber().DeleteOneID(id).Exec(ctx)
+			},
+			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.ConnectionSubscriber().Delete().Where(connectionsubscriber.ID(id)).Exec(ctx)
+			},
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
+				src, err := s.c.ConnectionSubscriber.Get(ctx, id)
+				if err != nil {
+					return 0, err
+				}
+				b := s.ConnectionSubscriber().Create()
+				b.SetConnectionID(remap("connection", "Connection", src.ConnectionID))
+				b.SetEmail(src.Email)
+				b.SetRecord(src.Record)
+				b.SetContactID(remap("contact", "Contact", src.ContactID))
+				switch via {
+				case ReplantBulk:
+					created, err := s.ConnectionSubscriber().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					return 0, errReplantNoUpsert
+				}
+				created, err := b.Save(ctx)
+				if err != nil {
+					return 0, err
+				}
+				return created.WorkspaceID, nil
+			},
+			Refs: []ScopedRef{
+				{
+					Name: "contact", Target: "Contact", OwnsKey: true,
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.ConnectionSubscriber().UpdateOneID(id).SetContactID(target).Exec(ctx)
+					},
+				},
+			},
 		},
 		{
 			Kind:           Kinds["ConnectionSyncRun"],
@@ -3178,6 +3242,15 @@ func ScopedEntities() []*ScopedEntity {
 					b.SetEmailVerifiedVia(*src.EmailVerifiedVia)
 				}
 				b.SetEmailVerifiedCaptured(src.EmailVerifiedCaptured)
+				{
+					var stored int64
+					if src.EmailVerifiedConnectionID != nil {
+						stored = *src.EmailVerifiedConnectionID
+					}
+					if to := remap("email_verified_connection", "Connection", stored); to != 0 {
+						b.SetEmailVerifiedConnectionID(to)
+					}
+				}
 				if src.Phone != nil {
 					b.SetPhone(*src.Phone)
 				}
@@ -3230,6 +3303,12 @@ func ScopedEntities() []*ScopedEntity {
 					Name: "visitors", Target: "Visitor", OwnsKey: false,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.Contact().UpdateOneID(id).AddVisitorIDs(target).Exec(ctx)
+					},
+				},
+				{
+					Name: "email_verified_connection", Target: "Connection", OwnsKey: true,
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.Contact().UpdateOneID(id).SetEmailVerifiedConnectionID(target).Exec(ctx)
 					},
 				},
 				{

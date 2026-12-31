@@ -22043,6 +22043,10 @@ type ConnectionResource struct {
 	// Since when the deals won in this CRM are counted as Orders (ADR 0426): one won earlier makes none,
 	// whenever it is reported. Null while they are not counted.
 	WonDealsCountedSince NilTimestamp `json:"wonDealsCountedSince"`
+	// Since when an Owner or Admin vouches for the subscribers of this service (ADR 0428): their email
+	// addresses count as verified, of those whose consent is recorded. Null while nobody does. Set in the
+	// console.
+	SubscribersVouchedSince NilTimestamp `json:"subscribersVouchedSince"`
 	// What the provider says about this Connection's account (ADR 0327): read once for every Integration
 	// through it, never per Integration.
 	Standing ConnectionStanding `json:"standing"`
@@ -22118,6 +22122,11 @@ func (s *ConnectionResource) GetProviderLimit() ProviderLimitStatus {
 // GetWonDealsCountedSince returns the value of WonDealsCountedSince.
 func (s *ConnectionResource) GetWonDealsCountedSince() NilTimestamp {
 	return s.WonDealsCountedSince
+}
+
+// GetSubscribersVouchedSince returns the value of SubscribersVouchedSince.
+func (s *ConnectionResource) GetSubscribersVouchedSince() NilTimestamp {
+	return s.SubscribersVouchedSince
 }
 
 // GetStanding returns the value of Standing.
@@ -22198,6 +22207,11 @@ func (s *ConnectionResource) SetProviderLimit(val ProviderLimitStatus) {
 // SetWonDealsCountedSince sets the value of WonDealsCountedSince.
 func (s *ConnectionResource) SetWonDealsCountedSince(val NilTimestamp) {
 	s.WonDealsCountedSince = val
+}
+
+// SetSubscribersVouchedSince sets the value of SubscribersVouchedSince.
+func (s *ConnectionResource) SetSubscribersVouchedSince(val NilTimestamp) {
+	s.SubscribersVouchedSince = val
 }
 
 // SetStanding sets the value of Standing.

@@ -6205,3 +6205,21 @@
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
   attribution_window_days: 5
+# Readers: whose service brings the subscribers an Owner vouches for (ADR 0428, internal/api/site
+# connection_subscribers_test.go). Two accounts of it have read nothing yet, and a third was imported by a release that
+# kept no subscriber. Its Provider, fixture-customer-feed, is embedded by the tests alone.
+- id: 4411000 # fixture: Readers
+  revision: 1
+  name: Readers
+  organization_id: 4411000
+  collect_key: omck_test_readers_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5

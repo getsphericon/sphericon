@@ -176,6 +176,15 @@ model ConsentAutomation {
   name: string;
 }
 
+/** A Connection the consent read names, deleted or not */
+model ConsentConnection {
+  /** The Connection */
+  id: EntityId;
+
+  /** Its name */
+  name: string;
+}
+
 /** A Topic the consent read names, archived or not */
 model ConsentTopic {
   /** The Topic */
@@ -222,6 +231,7 @@ model ConsentBroadcast {
   automations: #[],
   broadcasts: #[],
   topics: #[],
+  emailVerifiedThrough: null,
 })
 model ContactConsent {
   /** One entry per Channel the Contact has a Destination on, or had one whose consent facts are kept, in the order email, sms, telegram; empty when it has none. An entry of a Channel the Contact has no Destination on now reads `none` with only its history */
@@ -235,4 +245,7 @@ model ContactConsent {
 
   /** Every Topic a Sending source of the read names, by id, with the name it has now */
   topics: ConsentTopic[];
+
+  /** The Connection the verified email address rests on, when an Owner or Admin vouched for the subscribers of its service (ADR 0428); null otherwise. It is no consent */
+  emailVerifiedThrough: ConsentConnection | null;
 }

@@ -101,6 +101,8 @@ const store: ConnectionDetails = {
   standing: standing(),
   waitingDeliveries: 0,
   wonDealsCountedSince: null,
+  subscribersVouchedSince: null,
+  subscribersUnread: false,
   status: 'working',
   oauthMetadata: {
     account: 'example-store.myshopify.com',
@@ -367,6 +369,141 @@ test('an account whose Provider reports no won deals has no setting of them', as
   const { screen } = await openStore(leadAds.providerId)
   await expect.element(screen.getByRole('heading', { name: 'Data sync' })).toBeVisible()
   await expect.element(screen.getByRole('switch')).not.toBeInTheDocument()
+})
+
+// An account that brings subscribers and keeps the word of who vouches for them. It returns the bodies the
+// account was updated with and the addresses it was read at.
+function serveNewsletter(permissions: Permission[], account: Partial<ConnectionDetails> = {}) {
+  let stored: ConnectionDetails = {
+    ...leadAccount,
+    subscribers: { unverified: 3, applying: false },
+    ...account,
+  }
+  const updates: unknown[] = []
+  const reads: string[] = []
+  serveLeadAds(permissions)
+  worker.use(
+    getSiteConnectionsGetMockHandler(({ request }) => {
+      reads.push(request.url)
+      return stored
+    }),
+    getSiteConnectionsUpdateMockHandler(async ({ request }) => {
+      const input = await request.json()
+      updates.push(input)
+      stored = {
+        ...stored,
+        subscribers: { unverified: 3, applying: true },
+        subscribersVouchedSince: input.vouchForSubscribers ? '2026-03-01T10:00:00Z' : null,
+      }
+      return stored
+    }),
+  )
+  // The job of the setting ends: whoever is left is one the word cannot cover.
+  const settle = (unverified: number) => {
+    stored = { ...stored, subscribers: { unverified, applying: false } }
+  }
+  return { updates, settle, reads }
+}
+
+const VOUCH = "Treat the addresses of this service's subscribers as verified"
+
+test('an Owner vouches for the subscribers of an account, whose unverified addresses it counts', async () => {
+  const { updates, settle, reads } = serveNewsletter(['integrations:manage'])
+  const { screen } = await openStore(leadAds.providerId)
+
+  await expect
+    .element(screen.getByText('3 subscribers have an address that is not verified'))
+    .toBeVisible()
+  const setting = screen.getByRole('switch', { name: VOUCH })
+  await expect.element(setting).not.toBeChecked()
+  await expectAccessible()
+  // Not before: the accessibility check waits on a timer itself.
+  vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'setTimeout', 'clearTimeout'] })
+  try {
+    setting.element().focus()
+    await userEvent.keyboard(' ')
+    await expect
+      .poll(() => updates)
+      .toEqual([{ name: leadAccount.name, vouchForSubscribers: true }])
+    await expect.element(setting).toBeChecked()
+    await expect.element(screen.getByText(/^Vouched for since /)).toBeVisible()
+    settle(1)
+    await vi.advanceTimersByTimeAsync(2000)
+    await expect
+      .element(screen.getByText('1 subscriber has an address that is not verified'))
+      .toBeVisible()
+    // The one left does not keep the page asking.
+    const settled = [...reads]
+    await vi.advanceTimersByTimeAsync(10_000)
+    expect(reads).toEqual(settled)
+  } finally {
+    vi.useRealTimers()
+  }
+})
+
+const RUN_AGAIN = /Run the import again to count them/
+
+test('says beside the count that a new import brings the rest', async () => {
+  serveNewsletter(['integrations:manage'], { subscribersUnread: true })
+  const { screen } = await openStore(leadAds.providerId)
+
+  await expect.element(screen.getByText(RUN_AGAIN)).toBeVisible()
+  await expect.element(screen.getByRole('switch', { name: VOUCH })).toBeVisible()
+  await expectAccessible()
+})
+
+test('says that a new import brings the subscribers when it knows of none', async () => {
+  serveLeadAds(['integrations:manage'])
+  worker.use(getSiteConnectionsGetMockHandler({ ...leadAccount, subscribersUnread: true }))
+  const { screen } = await openStore(leadAds.providerId)
+
+  await expect.element(screen.getByText(RUN_AGAIN)).toBeVisible()
+  await expect.element(screen.getByRole('switch', { name: VOUCH })).not.toBeInTheDocument()
+  await expectAccessible()
+})
+
+test('says nothing of a new import that would bring nobody', async () => {
+  serveNewsletter(['integrations:manage'])
+  const { screen } = await openStore(leadAds.providerId)
+
+  await expect.element(screen.getByRole('switch', { name: VOUCH })).toBeVisible()
+  await expect.element(screen.getByText(RUN_AGAIN)).not.toBeInTheDocument()
+  await expectAccessible()
+})
+
+test('says what stops being verified before it takes the word back', async () => {
+  const { updates } = serveNewsletter(['integrations:manage'], {
+    subscribersVouchedSince: '2026-03-01T10:00:00Z',
+  })
+  const { screen } = await openStore(leadAds.providerId)
+
+  const setting = screen.getByRole('switch', { name: VOUCH })
+  await setting.click()
+  const dialog = screen.getByRole('dialog', {
+    name: "Stop treating these subscribers' addresses as verified?",
+  })
+  await expect.element(dialog.getByText(/verified in another way stays verified/)).toBeVisible()
+  await expectAccessible()
+  await dialog.getByRole('button', { name: 'Turn off' }).click()
+  await expect.poll(() => updates).toEqual([{ name: leadAccount.name, vouchForSubscribers: false }])
+  await expect.element(setting).not.toBeChecked()
+})
+
+test('a Member who cannot manage integrations reads who is vouched for', async () => {
+  serveNewsletter([], { subscribersVouchedSince: '2026-03-01T10:00:00Z' })
+  const { screen } = await openStore(leadAds.providerId)
+  const setting = screen.getByRole('switch', { name: VOUCH })
+  await expect.element(setting).toBeChecked()
+  await expect.element(setting).toBeDisabled()
+  await expectAccessible()
+})
+
+test('an account that brought no subscriber has nobody to vouch for', async () => {
+  serveLeadAds(['integrations:manage'])
+  const { screen } = await openStore(leadAds.providerId)
+  await expect.element(screen.getByRole('heading', { name: 'Data sync' })).toBeVisible()
+  await expect.element(screen.getByRole('switch', { name: VOUCH })).not.toBeInTheDocument()
+  await expectAccessible()
 })
 
 test('Test connection says that the account may not read deals', async () => {

@@ -36,6 +36,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/connectionimportstream"
 	"github.com/getsphericon/sphericon/ent/connectionlimiter"
 	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
+	"github.com/getsphericon/sphericon/ent/connectionsubscriber"
 	"github.com/getsphericon/sphericon/ent/connectionsyncrun"
 	"github.com/getsphericon/sphericon/ent/connectionsystemstate"
 	"github.com/getsphericon/sphericon/ent/connectiontopicsubscription"
@@ -894,6 +895,29 @@ func init() {
 	connectionproviderstate.DefaultUpdatedAt = connectionproviderstateDescUpdatedAt.Default.(func() time.Time)
 	// connectionproviderstate.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	connectionproviderstate.UpdateDefaultUpdatedAt = connectionproviderstateDescUpdatedAt.UpdateDefault.(func() time.Time)
+	connectionsubscriberMixin := schema.ConnectionSubscriber{}.Mixin()
+	connectionsubscriberMixinFields0 := connectionsubscriberMixin[0].Fields()
+	_ = connectionsubscriberMixinFields0
+	connectionsubscriberFields := schema.ConnectionSubscriber{}.Fields()
+	_ = connectionsubscriberFields
+	// connectionsubscriberDescCreatedAt is the schema descriptor for created_at field.
+	connectionsubscriberDescCreatedAt := connectionsubscriberMixinFields0[0].Descriptor()
+	// connectionsubscriber.DefaultCreatedAt holds the default value on creation for the created_at field.
+	connectionsubscriber.DefaultCreatedAt = connectionsubscriberDescCreatedAt.Default.(func() time.Time)
+	// connectionsubscriberDescUpdatedAt is the schema descriptor for updated_at field.
+	connectionsubscriberDescUpdatedAt := connectionsubscriberMixinFields0[1].Descriptor()
+	// connectionsubscriber.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	connectionsubscriber.DefaultUpdatedAt = connectionsubscriberDescUpdatedAt.Default.(func() time.Time)
+	// connectionsubscriber.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	connectionsubscriber.UpdateDefaultUpdatedAt = connectionsubscriberDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// connectionsubscriberDescEmail is the schema descriptor for email field.
+	connectionsubscriberDescEmail := connectionsubscriberFields[1].Descriptor()
+	// connectionsubscriber.EmailValidator is a validator for the "email" field. It is called by the builders before save.
+	connectionsubscriber.EmailValidator = connectionsubscriberDescEmail.Validators[0].(func(string) error)
+	// connectionsubscriberDescRecord is the schema descriptor for record field.
+	connectionsubscriberDescRecord := connectionsubscriberFields[2].Descriptor()
+	// connectionsubscriber.DefaultRecord holds the default value on creation for the record field.
+	connectionsubscriber.DefaultRecord = connectionsubscriberDescRecord.Default.(string)
 	connectionsyncrunMixin := schema.ConnectionSyncRun{}.Mixin()
 	connectionsyncrunMixinFields0 := connectionsyncrunMixin[0].Fields()
 	_ = connectionsyncrunMixinFields0

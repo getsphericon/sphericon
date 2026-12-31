@@ -46,13 +46,22 @@ export function IntegrationConnectionPage() {
   )
 }
 
+/** How often the account is asked again while a job applies a setting of it. */
+const APPLYING_REFETCH_MS = 2000
+
 function IntegrationConnection() {
   const { t } = useTranslation()
   const { workspaceId, providerId, connectionId } = connectionRoute.useParams()
   const navigate = connectionRoute.useNavigate()
   const [{ data: connection }, { data: catalog }] = useSuspenseQueries({
     queries: [
-      getSiteConnectionsGetSuspenseQueryOptions(workspaceId, connectionId),
+      getSiteConnectionsGetSuspenseQueryOptions(workspaceId, connectionId, {
+        query: {
+          // The count of the subscribers changes until the job of their setting ends.
+          refetchInterval: (query) =>
+            query.state.data?.subscribers?.applying ? APPLYING_REFETCH_MS : false,
+        },
+      }),
       getSiteConnectionsCatalogSuspenseQueryOptions(workspaceId),
     ],
   })

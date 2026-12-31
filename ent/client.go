@@ -46,6 +46,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/connectionimportstream"
 	"github.com/getsphericon/sphericon/ent/connectionlimiter"
 	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
+	"github.com/getsphericon/sphericon/ent/connectionsubscriber"
 	"github.com/getsphericon/sphericon/ent/connectionsyncrun"
 	"github.com/getsphericon/sphericon/ent/connectionsystemstate"
 	"github.com/getsphericon/sphericon/ent/connectiontopicsubscription"
@@ -250,6 +251,8 @@ type Client struct {
 	ConnectionLimiter *ConnectionLimiterClient
 	// ConnectionProviderState is the client for interacting with the ConnectionProviderState builders.
 	ConnectionProviderState *ConnectionProviderStateClient
+	// ConnectionSubscriber is the client for interacting with the ConnectionSubscriber builders.
+	ConnectionSubscriber *ConnectionSubscriberClient
 	// ConnectionSyncRun is the client for interacting with the ConnectionSyncRun builders.
 	ConnectionSyncRun *ConnectionSyncRunClient
 	// ConnectionSystemState is the client for interacting with the ConnectionSystemState builders.
@@ -558,6 +561,7 @@ func (c *Client) init() {
 	c.ConnectionImportStream = NewConnectionImportStreamClient(c.config)
 	c.ConnectionLimiter = NewConnectionLimiterClient(c.config)
 	c.ConnectionProviderState = NewConnectionProviderStateClient(c.config)
+	c.ConnectionSubscriber = NewConnectionSubscriberClient(c.config)
 	c.ConnectionSyncRun = NewConnectionSyncRunClient(c.config)
 	c.ConnectionSystemState = NewConnectionSystemStateClient(c.config)
 	c.ConnectionTopicSubscription = NewConnectionTopicSubscriptionClient(c.config)
@@ -814,6 +818,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		ConnectionImportStream:        NewConnectionImportStreamClient(cfg),
 		ConnectionLimiter:             NewConnectionLimiterClient(cfg),
 		ConnectionProviderState:       NewConnectionProviderStateClient(cfg),
+		ConnectionSubscriber:          NewConnectionSubscriberClient(cfg),
 		ConnectionSyncRun:             NewConnectionSyncRunClient(cfg),
 		ConnectionSystemState:         NewConnectionSystemStateClient(cfg),
 		ConnectionTopicSubscription:   NewConnectionTopicSubscriptionClient(cfg),
@@ -997,6 +1002,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		ConnectionImportStream:        NewConnectionImportStreamClient(cfg),
 		ConnectionLimiter:             NewConnectionLimiterClient(cfg),
 		ConnectionProviderState:       NewConnectionProviderStateClient(cfg),
+		ConnectionSubscriber:          NewConnectionSubscriberClient(cfg),
 		ConnectionSyncRun:             NewConnectionSyncRunClient(cfg),
 		ConnectionSystemState:         NewConnectionSystemStateClient(cfg),
 		ConnectionTopicSubscription:   NewConnectionTopicSubscriptionClient(cfg),
@@ -1167,40 +1173,40 @@ func (c *Client) Use(hooks ...Hook) {
 		c.BroadcastAuthor, c.BroadcastRecipient, c.BroadcastVariant,
 		c.BusinessEventDelivery, c.CapturedMessage, c.Confirmation, c.Connection,
 		c.ConnectionImportStream, c.ConnectionLimiter, c.ConnectionProviderState,
-		c.ConnectionSyncRun, c.ConnectionSystemState, c.ConnectionTopicSubscription,
-		c.ConsentRecord, c.ConsentStamp, c.Contact, c.ContactDate, c.ContactImport,
-		c.ContactImportChunk, c.ContactImportReportRow, c.ContactSource, c.ContactTag,
-		c.ControlGroupPeriod, c.CustomField, c.DealTurn, c.DefaultSendCap,
-		c.DownloadLink, c.EmailChangeRecovery, c.EmailTemplate, c.EmailTemplateAuthor,
-		c.EmailTemplateTransactionalUse, c.EngagementTrackingConsent, c.Event,
-		c.EventJournalEntry, c.EventReceipt, c.EventSource, c.EventSourceIdentify,
-		c.EventSourceInput, c.EventSourceKey, c.FrequencyCap, c.FrequencyCount,
-		c.HeldOrderEvent, c.Hold, c.IdempotencyKey, c.IdentitySecret, c.Image,
-		c.InstanceAuditEntry, c.InstanceState, c.Integration, c.IntegrationKeyRotation,
-		c.IntegrationLimiter, c.IntegrationProviderState, c.Invitation,
-		c.InvitationWorkspace, c.InvitedAddress, c.JoinDomain, c.JoinLink, c.KnownHost,
-		c.Membership, c.Notify, c.OAuthClient, c.OAuthCode, c.OAuthRefreshToken,
-		c.OnsiteForm, c.OnsiteFormAuthor, c.OnsiteFormDailyFigures,
-		c.OnsiteFormDailyStepFigures, c.OnsiteFormVersion, c.Order, c.OrderFact,
-		c.OrderFactIdentity, c.OrderMovement, c.OrderReport, c.Organization,
-		c.OrganizationAuditEntry, c.OrganizationDeletionBlock, c.OrganizationHold,
-		c.OrganizationIdempotencyKey, c.OrganizationOAuthCode,
-		c.OrganizationOAuthRefreshToken, c.OrganizationRole, c.OrganizationStanding,
-		c.OrganizationToken, c.OutboundMessage, c.Passkey, c.PasskeyChallenge,
-		c.PendingSignup, c.PrivateRelayRange, c.ProviderOAuthAttempt,
-		c.RecipientDomain, c.RecoveryCode, c.ResultCredit, c.ResultRecount, c.Rule,
-		c.RuleAuthor, c.RuleFiring, c.RuleVersion, c.RuleVersionTrigger, c.SchemaState,
-		c.SecondFactor, c.Segment, c.SegmentAuthor, c.SegmentErasure,
-		c.SegmentErasureCandidate, c.SegmentVersion, c.SendCapLimiter, c.SendingDomain,
-		c.SendingDomainEnvelope, c.SendingWindow, c.ServiceCredential, c.SignUpSetting,
-		c.SignupItem, c.SignupItemVersion, c.SignupSurveyResponse, c.StaffInvitation,
-		c.StaffMember, c.StartToken, c.Suppression, c.Tag, c.TemplateHold,
-		c.TestSendReceipt, c.Topic, c.TrackedLink, c.TrackingAttempt, c.TrackingDomain,
-		c.TrackingHostChange, c.Unsubscribe, c.Usage, c.User, c.UserIdentity,
-		c.UserTombstone, c.Visitor, c.WarehouseFeed, c.WarehouseFeedTable,
-		c.WebhookAttempt, c.WebhookDelivery, c.WebhookEndpoint,
-		c.WebhookEndpointExcludedToken, c.WebhookEndpointHealth, c.WhatsAppUserKey,
-		c.Workspace, c.WorkspaceResult, c.WorkspaceStanding,
+		c.ConnectionSubscriber, c.ConnectionSyncRun, c.ConnectionSystemState,
+		c.ConnectionTopicSubscription, c.ConsentRecord, c.ConsentStamp, c.Contact,
+		c.ContactDate, c.ContactImport, c.ContactImportChunk, c.ContactImportReportRow,
+		c.ContactSource, c.ContactTag, c.ControlGroupPeriod, c.CustomField, c.DealTurn,
+		c.DefaultSendCap, c.DownloadLink, c.EmailChangeRecovery, c.EmailTemplate,
+		c.EmailTemplateAuthor, c.EmailTemplateTransactionalUse,
+		c.EngagementTrackingConsent, c.Event, c.EventJournalEntry, c.EventReceipt,
+		c.EventSource, c.EventSourceIdentify, c.EventSourceInput, c.EventSourceKey,
+		c.FrequencyCap, c.FrequencyCount, c.HeldOrderEvent, c.Hold, c.IdempotencyKey,
+		c.IdentitySecret, c.Image, c.InstanceAuditEntry, c.InstanceState,
+		c.Integration, c.IntegrationKeyRotation, c.IntegrationLimiter,
+		c.IntegrationProviderState, c.Invitation, c.InvitationWorkspace,
+		c.InvitedAddress, c.JoinDomain, c.JoinLink, c.KnownHost, c.Membership,
+		c.Notify, c.OAuthClient, c.OAuthCode, c.OAuthRefreshToken, c.OnsiteForm,
+		c.OnsiteFormAuthor, c.OnsiteFormDailyFigures, c.OnsiteFormDailyStepFigures,
+		c.OnsiteFormVersion, c.Order, c.OrderFact, c.OrderFactIdentity,
+		c.OrderMovement, c.OrderReport, c.Organization, c.OrganizationAuditEntry,
+		c.OrganizationDeletionBlock, c.OrganizationHold, c.OrganizationIdempotencyKey,
+		c.OrganizationOAuthCode, c.OrganizationOAuthRefreshToken, c.OrganizationRole,
+		c.OrganizationStanding, c.OrganizationToken, c.OutboundMessage, c.Passkey,
+		c.PasskeyChallenge, c.PendingSignup, c.PrivateRelayRange,
+		c.ProviderOAuthAttempt, c.RecipientDomain, c.RecoveryCode, c.ResultCredit,
+		c.ResultRecount, c.Rule, c.RuleAuthor, c.RuleFiring, c.RuleVersion,
+		c.RuleVersionTrigger, c.SchemaState, c.SecondFactor, c.Segment,
+		c.SegmentAuthor, c.SegmentErasure, c.SegmentErasureCandidate, c.SegmentVersion,
+		c.SendCapLimiter, c.SendingDomain, c.SendingDomainEnvelope, c.SendingWindow,
+		c.ServiceCredential, c.SignUpSetting, c.SignupItem, c.SignupItemVersion,
+		c.SignupSurveyResponse, c.StaffInvitation, c.StaffMember, c.StartToken,
+		c.Suppression, c.Tag, c.TemplateHold, c.TestSendReceipt, c.Topic,
+		c.TrackedLink, c.TrackingAttempt, c.TrackingDomain, c.TrackingHostChange,
+		c.Unsubscribe, c.Usage, c.User, c.UserIdentity, c.UserTombstone, c.Visitor,
+		c.WarehouseFeed, c.WarehouseFeedTable, c.WebhookAttempt, c.WebhookDelivery,
+		c.WebhookEndpoint, c.WebhookEndpointExcludedToken, c.WebhookEndpointHealth,
+		c.WhatsAppUserKey, c.Workspace, c.WorkspaceResult, c.WorkspaceStanding,
 	} {
 		n.Use(hooks...)
 	}
@@ -1218,40 +1224,40 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.BroadcastAuthor, c.BroadcastRecipient, c.BroadcastVariant,
 		c.BusinessEventDelivery, c.CapturedMessage, c.Confirmation, c.Connection,
 		c.ConnectionImportStream, c.ConnectionLimiter, c.ConnectionProviderState,
-		c.ConnectionSyncRun, c.ConnectionSystemState, c.ConnectionTopicSubscription,
-		c.ConsentRecord, c.ConsentStamp, c.Contact, c.ContactDate, c.ContactImport,
-		c.ContactImportChunk, c.ContactImportReportRow, c.ContactSource, c.ContactTag,
-		c.ControlGroupPeriod, c.CustomField, c.DealTurn, c.DefaultSendCap,
-		c.DownloadLink, c.EmailChangeRecovery, c.EmailTemplate, c.EmailTemplateAuthor,
-		c.EmailTemplateTransactionalUse, c.EngagementTrackingConsent, c.Event,
-		c.EventJournalEntry, c.EventReceipt, c.EventSource, c.EventSourceIdentify,
-		c.EventSourceInput, c.EventSourceKey, c.FrequencyCap, c.FrequencyCount,
-		c.HeldOrderEvent, c.Hold, c.IdempotencyKey, c.IdentitySecret, c.Image,
-		c.InstanceAuditEntry, c.InstanceState, c.Integration, c.IntegrationKeyRotation,
-		c.IntegrationLimiter, c.IntegrationProviderState, c.Invitation,
-		c.InvitationWorkspace, c.InvitedAddress, c.JoinDomain, c.JoinLink, c.KnownHost,
-		c.Membership, c.Notify, c.OAuthClient, c.OAuthCode, c.OAuthRefreshToken,
-		c.OnsiteForm, c.OnsiteFormAuthor, c.OnsiteFormDailyFigures,
-		c.OnsiteFormDailyStepFigures, c.OnsiteFormVersion, c.Order, c.OrderFact,
-		c.OrderFactIdentity, c.OrderMovement, c.OrderReport, c.Organization,
-		c.OrganizationAuditEntry, c.OrganizationDeletionBlock, c.OrganizationHold,
-		c.OrganizationIdempotencyKey, c.OrganizationOAuthCode,
-		c.OrganizationOAuthRefreshToken, c.OrganizationRole, c.OrganizationStanding,
-		c.OrganizationToken, c.OutboundMessage, c.Passkey, c.PasskeyChallenge,
-		c.PendingSignup, c.PrivateRelayRange, c.ProviderOAuthAttempt,
-		c.RecipientDomain, c.RecoveryCode, c.ResultCredit, c.ResultRecount, c.Rule,
-		c.RuleAuthor, c.RuleFiring, c.RuleVersion, c.RuleVersionTrigger, c.SchemaState,
-		c.SecondFactor, c.Segment, c.SegmentAuthor, c.SegmentErasure,
-		c.SegmentErasureCandidate, c.SegmentVersion, c.SendCapLimiter, c.SendingDomain,
-		c.SendingDomainEnvelope, c.SendingWindow, c.ServiceCredential, c.SignUpSetting,
-		c.SignupItem, c.SignupItemVersion, c.SignupSurveyResponse, c.StaffInvitation,
-		c.StaffMember, c.StartToken, c.Suppression, c.Tag, c.TemplateHold,
-		c.TestSendReceipt, c.Topic, c.TrackedLink, c.TrackingAttempt, c.TrackingDomain,
-		c.TrackingHostChange, c.Unsubscribe, c.Usage, c.User, c.UserIdentity,
-		c.UserTombstone, c.Visitor, c.WarehouseFeed, c.WarehouseFeedTable,
-		c.WebhookAttempt, c.WebhookDelivery, c.WebhookEndpoint,
-		c.WebhookEndpointExcludedToken, c.WebhookEndpointHealth, c.WhatsAppUserKey,
-		c.Workspace, c.WorkspaceResult, c.WorkspaceStanding,
+		c.ConnectionSubscriber, c.ConnectionSyncRun, c.ConnectionSystemState,
+		c.ConnectionTopicSubscription, c.ConsentRecord, c.ConsentStamp, c.Contact,
+		c.ContactDate, c.ContactImport, c.ContactImportChunk, c.ContactImportReportRow,
+		c.ContactSource, c.ContactTag, c.ControlGroupPeriod, c.CustomField, c.DealTurn,
+		c.DefaultSendCap, c.DownloadLink, c.EmailChangeRecovery, c.EmailTemplate,
+		c.EmailTemplateAuthor, c.EmailTemplateTransactionalUse,
+		c.EngagementTrackingConsent, c.Event, c.EventJournalEntry, c.EventReceipt,
+		c.EventSource, c.EventSourceIdentify, c.EventSourceInput, c.EventSourceKey,
+		c.FrequencyCap, c.FrequencyCount, c.HeldOrderEvent, c.Hold, c.IdempotencyKey,
+		c.IdentitySecret, c.Image, c.InstanceAuditEntry, c.InstanceState,
+		c.Integration, c.IntegrationKeyRotation, c.IntegrationLimiter,
+		c.IntegrationProviderState, c.Invitation, c.InvitationWorkspace,
+		c.InvitedAddress, c.JoinDomain, c.JoinLink, c.KnownHost, c.Membership,
+		c.Notify, c.OAuthClient, c.OAuthCode, c.OAuthRefreshToken, c.OnsiteForm,
+		c.OnsiteFormAuthor, c.OnsiteFormDailyFigures, c.OnsiteFormDailyStepFigures,
+		c.OnsiteFormVersion, c.Order, c.OrderFact, c.OrderFactIdentity,
+		c.OrderMovement, c.OrderReport, c.Organization, c.OrganizationAuditEntry,
+		c.OrganizationDeletionBlock, c.OrganizationHold, c.OrganizationIdempotencyKey,
+		c.OrganizationOAuthCode, c.OrganizationOAuthRefreshToken, c.OrganizationRole,
+		c.OrganizationStanding, c.OrganizationToken, c.OutboundMessage, c.Passkey,
+		c.PasskeyChallenge, c.PendingSignup, c.PrivateRelayRange,
+		c.ProviderOAuthAttempt, c.RecipientDomain, c.RecoveryCode, c.ResultCredit,
+		c.ResultRecount, c.Rule, c.RuleAuthor, c.RuleFiring, c.RuleVersion,
+		c.RuleVersionTrigger, c.SchemaState, c.SecondFactor, c.Segment,
+		c.SegmentAuthor, c.SegmentErasure, c.SegmentErasureCandidate, c.SegmentVersion,
+		c.SendCapLimiter, c.SendingDomain, c.SendingDomainEnvelope, c.SendingWindow,
+		c.ServiceCredential, c.SignUpSetting, c.SignupItem, c.SignupItemVersion,
+		c.SignupSurveyResponse, c.StaffInvitation, c.StaffMember, c.StartToken,
+		c.Suppression, c.Tag, c.TemplateHold, c.TestSendReceipt, c.Topic,
+		c.TrackedLink, c.TrackingAttempt, c.TrackingDomain, c.TrackingHostChange,
+		c.Unsubscribe, c.Usage, c.User, c.UserIdentity, c.UserTombstone, c.Visitor,
+		c.WarehouseFeed, c.WarehouseFeedTable, c.WebhookAttempt, c.WebhookDelivery,
+		c.WebhookEndpoint, c.WebhookEndpointExcludedToken, c.WebhookEndpointHealth,
+		c.WhatsAppUserKey, c.Workspace, c.WorkspaceResult, c.WorkspaceStanding,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -1322,6 +1328,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.ConnectionLimiter.mutate(ctx, m)
 	case *ConnectionProviderStateMutation:
 		return c.ConnectionProviderState.mutate(ctx, m)
+	case *ConnectionSubscriberMutation:
+		return c.ConnectionSubscriber.mutate(ctx, m)
 	case *ConnectionSyncRunMutation:
 		return c.ConnectionSyncRun.mutate(ctx, m)
 	case *ConnectionSystemStateMutation:
@@ -7396,6 +7404,187 @@ func (c *ConnectionProviderStateClient) mutate(ctx context.Context, m *Connectio
 	}
 }
 
+// ConnectionSubscriberClient is a client for the ConnectionSubscriber schema.
+type ConnectionSubscriberClient struct {
+	config
+}
+
+// NewConnectionSubscriberClient returns a client for the ConnectionSubscriber from the given config.
+func NewConnectionSubscriberClient(c config) *ConnectionSubscriberClient {
+	return &ConnectionSubscriberClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `connectionsubscriber.Hooks(f(g(h())))`.
+func (c *ConnectionSubscriberClient) Use(hooks ...Hook) {
+	c.hooks.ConnectionSubscriber = append(c.hooks.ConnectionSubscriber, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `connectionsubscriber.Intercept(f(g(h())))`.
+func (c *ConnectionSubscriberClient) Intercept(interceptors ...Interceptor) {
+	c.inters.ConnectionSubscriber = append(c.inters.ConnectionSubscriber, interceptors...)
+}
+
+// Create returns a builder for creating a ConnectionSubscriber entity.
+func (c *ConnectionSubscriberClient) Create() *ConnectionSubscriberCreate {
+	mutation := newConnectionSubscriberMutation(c.config, OpCreate)
+	return &ConnectionSubscriberCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of ConnectionSubscriber entities.
+func (c *ConnectionSubscriberClient) CreateBulk(builders ...*ConnectionSubscriberCreate) *ConnectionSubscriberCreateBulk {
+	return &ConnectionSubscriberCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *ConnectionSubscriberClient) MapCreateBulk(slice any, setFunc func(*ConnectionSubscriberCreate, int)) *ConnectionSubscriberCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &ConnectionSubscriberCreateBulk{err: fmt.Errorf("calling to ConnectionSubscriberClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*ConnectionSubscriberCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &ConnectionSubscriberCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for ConnectionSubscriber.
+func (c *ConnectionSubscriberClient) Update() *ConnectionSubscriberUpdate {
+	mutation := newConnectionSubscriberMutation(c.config, OpUpdate)
+	return &ConnectionSubscriberUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *ConnectionSubscriberClient) UpdateOne(_m *ConnectionSubscriber) *ConnectionSubscriberUpdateOne {
+	mutation := newConnectionSubscriberMutation(c.config, OpUpdateOne, withConnectionSubscriber(_m))
+	return &ConnectionSubscriberUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *ConnectionSubscriberClient) UpdateOneID(id int64) *ConnectionSubscriberUpdateOne {
+	mutation := newConnectionSubscriberMutation(c.config, OpUpdateOne, withConnectionSubscriberID(id))
+	return &ConnectionSubscriberUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for ConnectionSubscriber.
+func (c *ConnectionSubscriberClient) Delete() *ConnectionSubscriberDelete {
+	mutation := newConnectionSubscriberMutation(c.config, OpDelete)
+	return &ConnectionSubscriberDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *ConnectionSubscriberClient) DeleteOne(_m *ConnectionSubscriber) *ConnectionSubscriberDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *ConnectionSubscriberClient) DeleteOneID(id int64) *ConnectionSubscriberDeleteOne {
+	builder := c.Delete().Where(connectionsubscriber.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.SetOp(OpDeleteOne)
+	return &ConnectionSubscriberDeleteOne{builder}
+}
+
+// Query returns a query builder for ConnectionSubscriber.
+func (c *ConnectionSubscriberClient) Query() *ConnectionSubscriberQuery {
+	return &ConnectionSubscriberQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeConnectionSubscriber},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a ConnectionSubscriber entity by its id.
+func (c *ConnectionSubscriberClient) Get(ctx context.Context, id int64) (*ConnectionSubscriber, error) {
+	return c.Query().Where(connectionsubscriber.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *ConnectionSubscriberClient) GetX(ctx context.Context, id int64) *ConnectionSubscriber {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryWorkspace queries the workspace edge of a ConnectionSubscriber.
+func (c *ConnectionSubscriberClient) QueryWorkspace(_m *ConnectionSubscriber) *WorkspaceQuery {
+	query := (&WorkspaceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(connectionsubscriber.Table, connectionsubscriber.FieldID, id),
+			sqlgraph.To(workspace.Table, workspace.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, connectionsubscriber.WorkspaceTable, connectionsubscriber.WorkspaceColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryConnection queries the connection edge of a ConnectionSubscriber.
+func (c *ConnectionSubscriberClient) QueryConnection(_m *ConnectionSubscriber) *ConnectionQuery {
+	query := (&ConnectionClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(connectionsubscriber.Table, connectionsubscriber.FieldID, id),
+			sqlgraph.To(connection.Table, connection.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, connectionsubscriber.ConnectionTable, connectionsubscriber.ConnectionColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryContact queries the contact edge of a ConnectionSubscriber.
+func (c *ConnectionSubscriberClient) QueryContact(_m *ConnectionSubscriber) *ContactQuery {
+	query := (&ContactClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(connectionsubscriber.Table, connectionsubscriber.FieldID, id),
+			sqlgraph.To(contact.Table, contact.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, connectionsubscriber.ContactTable, connectionsubscriber.ContactColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *ConnectionSubscriberClient) Hooks() []Hook {
+	return c.hooks.ConnectionSubscriber
+}
+
+// Interceptors returns the client interceptors.
+func (c *ConnectionSubscriberClient) Interceptors() []Interceptor {
+	return c.inters.ConnectionSubscriber
+}
+
+func (c *ConnectionSubscriberClient) mutate(ctx context.Context, m *ConnectionSubscriberMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&ConnectionSubscriberCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&ConnectionSubscriberUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&ConnectionSubscriberUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&ConnectionSubscriberDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown ConnectionSubscriber mutation op: %q", m.Op())
+	}
+}
+
 // ConnectionSyncRunClient is a client for the ConnectionSyncRun schema.
 type ConnectionSyncRunClient struct {
 	config
@@ -8386,6 +8575,22 @@ func (c *ContactClient) QueryUser(_m *Contact) *UserQuery {
 			sqlgraph.From(contact.Table, contact.FieldID, id),
 			sqlgraph.To(user.Table, user.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, true, contact.UserTable, contact.UserColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryEmailVerifiedConnection queries the email_verified_connection edge of a Contact.
+func (c *ContactClient) QueryEmailVerifiedConnection(_m *Contact) *ConnectionQuery {
+	query := (&ConnectionClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(contact.Table, contact.FieldID, id),
+			sqlgraph.To(connection.Table, connection.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, contact.EmailVerifiedConnectionTable, contact.EmailVerifiedConnectionColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -30374,6 +30579,22 @@ func (c *WorkspaceClient) QueryDealTurns(_m *Workspace) *DealTurnQuery {
 	return query
 }
 
+// QueryConnectionSubscribers queries the connection_subscribers edge of a Workspace.
+func (c *WorkspaceClient) QueryConnectionSubscribers(_m *Workspace) *ConnectionSubscriberQuery {
+	query := (&ConnectionSubscriberClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, id),
+			sqlgraph.To(connectionsubscriber.Table, connectionsubscriber.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.ConnectionSubscribersTable, workspace.ConnectionSubscribersColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QueryHeldOrderEvents queries the held_order_events edge of a Workspace.
 func (c *WorkspaceClient) QueryHeldOrderEvents(_m *Workspace) *HeldOrderEventQuery {
 	query := (&HeldOrderEventClient{config: c.config}).Query()
@@ -32323,11 +32544,11 @@ type (
 		BootstrapSpend, BrandKit, Broadcast, BroadcastAuthor, BroadcastRecipient,
 		BroadcastVariant, BusinessEventDelivery, CapturedMessage, Confirmation,
 		Connection, ConnectionImportStream, ConnectionLimiter, ConnectionProviderState,
-		ConnectionSyncRun, ConnectionSystemState, ConnectionTopicSubscription,
-		ConsentRecord, ConsentStamp, Contact, ContactDate, ContactImport,
-		ContactImportChunk, ContactImportReportRow, ContactSource, ContactTag,
-		ControlGroupPeriod, CustomField, DealTurn, DefaultSendCap, DownloadLink,
-		EmailChangeRecovery, EmailTemplate, EmailTemplateAuthor,
+		ConnectionSubscriber, ConnectionSyncRun, ConnectionSystemState,
+		ConnectionTopicSubscription, ConsentRecord, ConsentStamp, Contact, ContactDate,
+		ContactImport, ContactImportChunk, ContactImportReportRow, ContactSource,
+		ContactTag, ControlGroupPeriod, CustomField, DealTurn, DefaultSendCap,
+		DownloadLink, EmailChangeRecovery, EmailTemplate, EmailTemplateAuthor,
 		EmailTemplateTransactionalUse, EngagementTrackingConsent, Event,
 		EventJournalEntry, EventReceipt, EventSource, EventSourceIdentify,
 		EventSourceInput, EventSourceKey, FrequencyCap, FrequencyCount, HeldOrderEvent,
@@ -32363,11 +32584,11 @@ type (
 		BootstrapSpend, BrandKit, Broadcast, BroadcastAuthor, BroadcastRecipient,
 		BroadcastVariant, BusinessEventDelivery, CapturedMessage, Confirmation,
 		Connection, ConnectionImportStream, ConnectionLimiter, ConnectionProviderState,
-		ConnectionSyncRun, ConnectionSystemState, ConnectionTopicSubscription,
-		ConsentRecord, ConsentStamp, Contact, ContactDate, ContactImport,
-		ContactImportChunk, ContactImportReportRow, ContactSource, ContactTag,
-		ControlGroupPeriod, CustomField, DealTurn, DefaultSendCap, DownloadLink,
-		EmailChangeRecovery, EmailTemplate, EmailTemplateAuthor,
+		ConnectionSubscriber, ConnectionSyncRun, ConnectionSystemState,
+		ConnectionTopicSubscription, ConsentRecord, ConsentStamp, Contact, ContactDate,
+		ContactImport, ContactImportChunk, ContactImportReportRow, ContactSource,
+		ContactTag, ControlGroupPeriod, CustomField, DealTurn, DefaultSendCap,
+		DownloadLink, EmailChangeRecovery, EmailTemplate, EmailTemplateAuthor,
 		EmailTemplateTransactionalUse, EngagementTrackingConsent, Event,
 		EventJournalEntry, EventReceipt, EventSource, EventSourceIdentify,
 		EventSourceInput, EventSourceKey, FrequencyCap, FrequencyCount, HeldOrderEvent,

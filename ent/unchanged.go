@@ -247,6 +247,7 @@ func (m *ContactMutation) ifChanged() (func(context.Context) (Value, error), boo
 		switch e {
 		case "workspace":
 		case "user":
+		case "email_verified_connection":
 		default:
 			return nil, false
 		}

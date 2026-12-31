@@ -46,6 +46,8 @@ const (
 	FieldMaxPerDay = "max_per_day"
 	// FieldWonDealsCountedSince holds the string denoting the won_deals_counted_since field in the database.
 	FieldWonDealsCountedSince = "won_deals_counted_since"
+	// FieldSubscribersVouchedSince holds the string denoting the subscribers_vouched_since field in the database.
+	FieldSubscribersVouchedSince = "subscribers_vouched_since"
 	// FieldExternalAccount holds the string denoting the external_account field in the database.
 	FieldExternalAccount = "external_account"
 	// FieldProviderAccountID holds the string denoting the provider_account_id field in the database.
@@ -196,6 +198,7 @@ var Columns = []string{
 	FieldMaxPerSecond,
 	FieldMaxPerDay,
 	FieldWonDealsCountedSince,
+	FieldSubscribersVouchedSince,
 	FieldExternalAccount,
 	FieldProviderAccountID,
 	FieldReceptionKey,
@@ -324,6 +327,11 @@ func ByMaxPerDay(opts ...sql.OrderTermOption) OrderOption {
 // ByWonDealsCountedSince orders the results by the won_deals_counted_since field.
 func ByWonDealsCountedSince(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldWonDealsCountedSince, opts...).ToFunc()
+}
+
+// BySubscribersVouchedSince orders the results by the subscribers_vouched_since field.
+func BySubscribersVouchedSince(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldSubscribersVouchedSince, opts...).ToFunc()
 }
 
 // ByExternalAccount orders the results by the external_account field.

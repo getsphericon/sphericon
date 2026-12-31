@@ -7650,6 +7650,16 @@ export interface ConnectionWonDeals {
   otherOrders: boolean;
 }
 
+/**
+ * What a Member is told of the subscribers a Connection brought (ADR 0428).
+ */
+export interface ConnectionSubscribers {
+  /** How many of them have an email address that is not verified, so no marketing email goes to it while the Workspace asks for a Verified address. */
+  unverified: number;
+  /** Whether the app still brings the addresses in line with the setting, so the count still changes. */
+  applying: boolean;
+}
+
 export interface ConnectionDetails {
   id: EntityId;
   name: Name;
@@ -7682,6 +7692,8 @@ export interface ConnectionDetails {
   providerLimit: ProviderLimitStatus;
   /** Since when the deals won in this CRM are counted as Orders (ADR 0426): one won earlier makes none, whenever it is reported. Null while they are not counted */
   wonDealsCountedSince: Timestamp | null;
+  /** Since when an Owner or Admin vouches for the subscribers of this service (ADR 0428): their email addresses count as verified, of those whose consent is recorded. Null while nobody does. Set in the console */
+  subscribersVouchedSince: Timestamp | null;
   /** What the provider says about this Connection's account (ADR 0327): read once for every Integration through it, never per Integration. */
   standing: ConnectionStanding;
   /** The one status of the Connection (ADR 0327): the first of its values that holds, in their order. `standing` says why the account is held or warned. */
@@ -7700,6 +7712,10 @@ export interface ConnectionDetails {
   waitingDeliveries: number;
   /** What became of the account's won deals; absent for a Provider that reports none. */
   wonDeals?: ConnectionWonDeals;
+  /** The people the service said are subscribed and whose consent is recorded; absent while there are none and nobody vouches for them. */
+  subscribers?: ConnectionSubscribers;
+  /** Whether running the import of the Connection's customers again brings subscribers the count leaves out: it was last run by a release that did not keep them. */
+  subscribersUnread: boolean;
 }
 
 export interface ConnectionOption {
@@ -7762,6 +7778,8 @@ export interface ConnectionResource {
   providerLimit: ProviderLimitStatus;
   /** Since when the deals won in this CRM are counted as Orders (ADR 0426): one won earlier makes none, whenever it is reported. Null while they are not counted */
   wonDealsCountedSince: Timestamp | null;
+  /** Since when an Owner or Admin vouches for the subscribers of this service (ADR 0428): their email addresses count as verified, of those whose consent is recorded. Null while nobody does. Set in the console */
+  subscribersVouchedSince: Timestamp | null;
   /** What the provider says about this Connection's account (ADR 0327): read once for every Integration through it, never per Integration. */
   standing: ConnectionStanding;
   /** The one status of the Connection (ADR 0327): the first of its values that holds, in their order. `standing` says why the account is held or warned. */
@@ -7796,6 +7814,16 @@ export interface ConsentBroadcast {
   name: string;
   /** The Channel it sends on */
   channel: BroadcastChannel;
+}
+
+/**
+ * A Connection the consent read names, deleted or not
+ */
+export interface ConsentConnection {
+  /** The Connection */
+  id: EntityId;
+  /** Its name */
+  name: string;
 }
 
 /**
@@ -7850,6 +7878,8 @@ export interface ContactConsent {
   broadcasts: ConsentBroadcast[];
   /** Every Topic a Sending source of the read names, by id, with the name it has now */
   topics: ConsentTopic[];
+  /** The Connection the verified email address rests on, when an Owner or Admin vouched for the subscribers of its service (ADR 0428); null otherwise. It is no consent */
+  emailVerifiedThrough: ConsentConnection | null;
 }
 
 export type ContactConsentSupersededHistoryEventAction = typeof ContactConsentSupersededHistoryEventAction[keyof typeof ContactConsentSupersededHistoryEventAction];
@@ -22965,6 +22995,8 @@ export interface SiteUpdateConnectionInput {
   maxPerDay?: MaxPerDay | null;
   /** Count the deals won in this CRM from now on as Orders, which messages may then be credited with; one that leaves Won cancels its Order. False makes no more of them and removes none; omit to keep. True is refused for a Provider that reports no won deals */
   countWonDeals?: boolean;
+  /** Treat the email addresses of this service's subscribers as verified, those here already and those who come later, of people whose consent is recorded (ADR 0428). False takes that back from the addresses verified this way alone; omit to keep. True is refused while the service has brought no subscriber */
+  vouchForSubscribers?: boolean;
   /** The resource's `id` as read: taken and ignored */
   id?: unknown;
   /** The resource's `providerId` as read: taken and ignored */
@@ -22987,6 +23019,8 @@ export interface SiteUpdateConnectionInput {
   providerLimit?: unknown;
   /** The resource's `wonDealsCountedSince` as read: taken and ignored */
   wonDealsCountedSince?: unknown;
+  /** The resource's `subscribersVouchedSince` as read: taken and ignored */
+  subscribersVouchedSince?: unknown;
   /** The resource's `standing` as read: taken and ignored */
   standing?: unknown;
   /** The resource's `status` as read: taken and ignored */
@@ -23005,6 +23039,10 @@ export interface SiteUpdateConnectionInput {
   waitingDeliveries?: unknown;
   /** The resource's `wonDeals` as read: taken and ignored */
   wonDeals?: unknown;
+  /** The resource's `subscribers` as read: taken and ignored */
+  subscribers?: unknown;
+  /** The resource's `subscribersUnread` as read: taken and ignored */
+  subscribersUnread?: unknown;
 }
 
 /**
@@ -25147,6 +25185,8 @@ export interface UpdateConnectionInput {
   maxPerDay?: MaxPerDay | null;
   /** Count the deals won in this CRM from now on as Orders, which messages may then be credited with; one that leaves Won cancels its Order. False makes no more of them and removes none; omit to keep. True is refused for a Provider that reports no won deals */
   countWonDeals?: boolean;
+  /** Treat the email addresses of this service's subscribers as verified, those here already and those who come later, of people whose consent is recorded (ADR 0428). False takes that back from the addresses verified this way alone; omit to keep. True is refused while the service has brought no subscriber */
+  vouchForSubscribers?: boolean;
 }
 
 /**

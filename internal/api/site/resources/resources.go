@@ -70,6 +70,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/businesseventdeliveries"
 	"github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
+	"github.com/getsphericon/sphericon/internal/domain/sending/connectionsubscribers"
 	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
@@ -1186,12 +1187,14 @@ type Converter interface {
 	// goverter:map Account.Connection.ProviderID ProviderID
 	// goverter:map OAuthMetadata OAuthMetadata | optConnectionOAuthMetadata
 	// goverter:map WonDeals | optConnectionWonDeals
+	// goverter:map Subscribers | optConnectionSubscribers
 	// goverter:map Account Standing | connectionStanding
 	// goverter:map Account ProviderLimit | connectionProviderLimit
 	// goverter:map Account.NewSenders.Channels SenderChannels
 	// goverter:map Account.NewSenders.Blocker SenderBlockedBy | connectionSenderBlocker
 	ConnectionDetailsToResource(source connections.Details) siteapi.ConnectionDetails
 	ConnectionWonDealsToResource(source connections.WonDeals) siteapi.ConnectionWonDeals
+	ConnectionSubscribersToResource(source connectionsubscribers.Told) siteapi.ConnectionSubscribers
 	ConnectionOAuthMetadataToResource(source *connections.OAuthMetadata) siteapi.ConnectionOAuthMetadata
 	// goverter:map AccountBalance | connectionAccountBalance
 	// goverter:map Issue | optCheckIssue
@@ -1489,10 +1492,12 @@ type Converter interface {
 	EngagementTrackingRecordedToResource(source engagementtracking.Recorded) siteapi.EngagementTrackingObservationResult
 	// A Contact's consent on every Channel it has a Destination on (ADR 0141, ADR 0213).
 	// goverter:map Consent.Channels Channels
+	// goverter:map EmailVerifiedThrough | nilConsentConnection
 	ContactConsentToResource(source consentview.View) siteapi.ContactConsent
 	ConsentAutomationToResource(source *ent.Automation) siteapi.ConsentAutomation
 	ConsentBroadcastToResource(source *ent.Broadcast) siteapi.ConsentBroadcast
 	ConsentTopicToResource(source *ent.Topic) siteapi.ConsentTopic
+	ConsentConnectionToResource(source *ent.Connection) siteapi.ConsentConnection
 	ChannelConsentToResource(source contactconsent.Channel) siteapi.ChannelConsent
 	// goverter:map At ConfirmedAt
 	DestinationConfirmationToResource(source eligibility.ConfirmationFact) siteapi.DestinationConfirmation
@@ -3625,6 +3630,13 @@ func contactEmailVerification(c Converter, source *ent.Contact) siteapi.NilSiteE
 	return convert.NilVia[siteapi.NilSiteEmailVerification](contacts.VerificationOf(source), c.EmailVerificationToResource)
 }
 
+func nilConsentConnection(c Converter, source *ent.Connection) siteapi.NilConsentConnection {
+	if source == nil {
+		return siteapi.NilConsentConnection{Null: true}
+	}
+	return siteapi.NewNilConsentConnection(c.ConsentConnectionToResource(source))
+}
+
 func nilEmailVerifiedVia(c Converter, v *emailverifiedvia.Via) siteapi.NilEmailVerifiedVia {
 	return convert.NilVia[siteapi.NilEmailVerifiedVia](v, c.EmailVerifiedViaToResource)
 }
@@ -4518,6 +4530,13 @@ func connectionAccountBalance(balance *connections.AccountBalance) siteapi.OptCo
 
 func businessEventDeliveryKind(event *ent.BusinessEventDelivery) string {
 	return businesseventdeliveries.DeliveryKind(event)
+}
+
+func optConnectionSubscribers(c Converter, told *connectionsubscribers.Told) siteapi.OptConnectionSubscribers {
+	if told == nil {
+		return siteapi.OptConnectionSubscribers{}
+	}
+	return siteapi.NewOptConnectionSubscribers(c.ConnectionSubscribersToResource(*told))
 }
 
 func optConnectionWonDeals(c Converter, deals *connections.WonDeals) siteapi.OptConnectionWonDeals {

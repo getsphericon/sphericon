@@ -70,6 +70,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/businesseventdeliveries"
 	"github.com/getsphericon/sphericon/internal/domain/sending/businesseventdeliveries/businesseventdeliveriesunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/sending/capturedmessages/capturedmessagesunchecked"
+	"github.com/getsphericon/sphericon/internal/domain/sending/connectionsubscribers/connectionsubscribersunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap/frequencycapunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages/outboundmessagesunchecked"
@@ -236,6 +237,7 @@ type UseCase struct {
 	optOuts       *unsubscribesunchecked.Module
 	suppressions  *suppressionsunchecked.Module
 	confirmations *confirmationsunchecked.Module
+	subscribers   *connectionsubscribersunchecked.Module
 	deliveries    *businesseventdeliveriesunchecked.Module
 	events        *eventsunchecked.Module
 	attempts      *trackingattemptsunchecked.Module
@@ -299,6 +301,7 @@ func New(bus *events.Bus, owners ErasureOwners, now func() time.Time) *UseCase {
 		optOuts:       unsubscribesunchecked.New(),
 		suppressions:  suppressionsunchecked.New(),
 		confirmations: confirmationsunchecked.New(),
+		subscribers:   connectionsubscribersunchecked.New(),
 		deliveries:    businesseventdeliveriesunchecked.New(owners.Deliveries),
 		events:        eventsunchecked.New(bus.Registry()),
 		attempts:      trackingattemptsunchecked.New(),
@@ -471,6 +474,11 @@ func (u *UseCase) steps() []step {
 		// its row. Losing one fails safe (re-confirmation).
 		func(ctx context.Context, s *ent.Scoped, t *Target) error {
 			return u.confirmations.EraseNumber(ctx, s, t.Phone)
+		},
+		// What the services of the Connections said of the subject's addresses (ADR 0428); what they said
+		// of the Contact goes with its row.
+		func(ctx context.Context, s *ent.Scoped, t *Target) error {
+			return u.subscribers.EraseAddresses(ctx, s, t.addresses())
 		},
 		u.detachOptOuts,
 		// The Captured messages (Test inbox, ADR 0058) addressed to the subject's Destinations.

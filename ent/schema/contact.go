@@ -69,6 +69,11 @@ func (Contact) Fields() []ent.Field {
 		field.Bool("email_verified_captured").
 			Default(false).
 			Annotations(Attribute("how the proof arrived; a later proof replaces the fact whole")),
+		// The Connection an address verified through `connection` rests on, null for any other: it stops being
+		// verified when nobody vouches for that Connection's subscribers any more (ADR 0428).
+		field.Int64("email_verified_connection_id").
+			Optional().
+			Nillable(),
 		field.String("phone").
 			Optional().
 			Nillable(),
@@ -128,6 +133,9 @@ func (Contact) Edges() []ent.Edge {
 			Field("user_id").
 			Unique().
 			Immutable(),
+		// A deleted Connection is discarded, and its row goes only with the Workspace, after the Contacts.
+		edge.To("email_verified_connection", Connection.Type).Field("email_verified_connection_id").Unique().
+			Annotations(entsql.OnDelete(entsql.Restrict)),
 		// Its Telegram chats and the Start tokens issued for it die with it.
 		edge.To("bindings", Binding.Type).
 			Annotations(entsql.OnDelete(entsql.Cascade)),
@@ -174,6 +182,10 @@ func (Contact) Indexes() []ent.Index {
 		index.Fields("workspace_id", "email", "id").
 			StorageKey(contactindex.EmailDescending).
 			Annotations(entsql.DescColumns("email", "id")),
+		// The Contacts verified on the word of whoever vouched for a Connection, taken back in batches.
+		index.Fields("workspace_id", "email_verified_connection_id", "id").
+			StorageKey("contacts_workspace_id_email_verified_connection").
+			Annotations(entsql.IndexWhere("email_verified_connection_id IS NOT NULL")),
 		index.Fields("workspace_id").
 			StorageKey("contacts_workspace_id_identified").
 			Annotations(entsql.IndexWhere("email IS NOT NULL AND email <> ''")),

@@ -42,6 +42,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/connectionimportstream"
 	"github.com/getsphericon/sphericon/ent/connectionlimiter"
 	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
+	"github.com/getsphericon/sphericon/ent/connectionsubscriber"
 	"github.com/getsphericon/sphericon/ent/connectionsyncrun"
 	"github.com/getsphericon/sphericon/ent/connectionsystemstate"
 	"github.com/getsphericon/sphericon/ent/connectiontopicsubscription"
@@ -527,6 +528,14 @@ var foreignKeys = sync.OnceValue(func() map[string]foreignKey {
 		serves[column{"connection_provider_state", "connection_id"}] = map[string]edgeRef{}
 	}
 	serves[column{"connection_provider_state", "connection_id"}]["ConnectionProviderState"] = edgeRef{edge: "connection", entity: "Connection"}
+	if serves[column{"connection_subscribers", "connection_id"}] == nil {
+		serves[column{"connection_subscribers", "connection_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"connection_subscribers", "connection_id"}]["ConnectionSubscriber"] = edgeRef{edge: "connection", entity: "Connection"}
+	if serves[column{"connection_subscribers", "contact_id"}] == nil {
+		serves[column{"connection_subscribers", "contact_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"connection_subscribers", "contact_id"}]["ConnectionSubscriber"] = edgeRef{edge: "contact", entity: "Contact"}
 	if serves[column{"connection_sync_runs", "connection_id"}] == nil {
 		serves[column{"connection_sync_runs", "connection_id"}] = map[string]edgeRef{}
 	}
@@ -551,6 +560,10 @@ var foreignKeys = sync.OnceValue(func() map[string]foreignKey {
 		serves[column{"visitors", "contact_id"}] = map[string]edgeRef{}
 	}
 	serves[column{"visitors", "contact_id"}]["Contact"] = edgeRef{edge: "visitors", entity: "Visitor"}
+	if serves[column{"contacts", "email_verified_connection_id"}] == nil {
+		serves[column{"contacts", "email_verified_connection_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"contacts", "email_verified_connection_id"}]["Contact"] = edgeRef{edge: "email_verified_connection", entity: "Connection"}
 	if serves[column{"bindings", "contact_id"}] == nil {
 		serves[column{"bindings", "contact_id"}] = map[string]edgeRef{}
 	}
@@ -35169,6 +35182,24 @@ func (x *ConnectionScopedCreate) SetNillableWonDealsCountedSince(v *time.Time) *
 
 const RoleOf_ConnectionScopedCreate_SetNillableWonDealsCountedSince = RoleStep
 
+// SetSubscribersVouchedSince sets the "subscribers_vouched_since" field.
+func (x *ConnectionScopedCreate) SetSubscribersVouchedSince(v time.Time) *ConnectionScopedCreate {
+	x.set = append(x.set, func(b *ConnectionCreate) { b.SetSubscribersVouchedSince(v) })
+	return x
+}
+
+const RoleOf_ConnectionScopedCreate_SetSubscribersVouchedSince = RoleStep
+
+// SetNillableSubscribersVouchedSince sets the "subscribers_vouched_since" field if the given value is not nil.
+func (x *ConnectionScopedCreate) SetNillableSubscribersVouchedSince(v *time.Time) *ConnectionScopedCreate {
+	if v != nil {
+		x.SetSubscribersVouchedSince(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionScopedCreate_SetNillableSubscribersVouchedSince = RoleStep
+
 // SetExternalAccount sets the "external_account" field.
 func (x *ConnectionScopedCreate) SetExternalAccount(v string) *ConnectionScopedCreate {
 	x.set = append(x.set, func(b *ConnectionCreate) { b.SetExternalAccount(v) })
@@ -35907,6 +35938,32 @@ func (x *ConnectionScopedUpdateOne) ClearWonDealsCountedSince() *ConnectionScope
 }
 
 const RoleOf_ConnectionScopedUpdateOne_ClearWonDealsCountedSince = RoleStep
+
+// SetSubscribersVouchedSince sets the "subscribers_vouched_since" field.
+func (x *ConnectionScopedUpdateOne) SetSubscribersVouchedSince(v time.Time) *ConnectionScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.SetSubscribersVouchedSince(v) })
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdateOne_SetSubscribersVouchedSince = RoleStep
+
+// SetNillableSubscribersVouchedSince sets the "subscribers_vouched_since" field if the given value is not nil.
+func (x *ConnectionScopedUpdateOne) SetNillableSubscribersVouchedSince(v *time.Time) *ConnectionScopedUpdateOne {
+	if v != nil {
+		x.SetSubscribersVouchedSince(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdateOne_SetNillableSubscribersVouchedSince = RoleStep
+
+// ClearSubscribersVouchedSince clears the value of the "subscribers_vouched_since" field.
+func (x *ConnectionScopedUpdateOne) ClearSubscribersVouchedSince() *ConnectionScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.ClearSubscribersVouchedSince() })
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdateOne_ClearSubscribersVouchedSince = RoleStep
 
 // SetReceptionKey sets the "reception_key" field.
 func (x *ConnectionScopedUpdateOne) SetReceptionKey(v string) *ConnectionScopedUpdateOne {
@@ -36714,6 +36771,32 @@ func (x *ConnectionScopedUpdate) ClearWonDealsCountedSince() *ConnectionScopedUp
 }
 
 const RoleOf_ConnectionScopedUpdate_ClearWonDealsCountedSince = RoleStep
+
+// SetSubscribersVouchedSince sets the "subscribers_vouched_since" field.
+func (x *ConnectionScopedUpdate) SetSubscribersVouchedSince(v time.Time) *ConnectionScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionUpdate) { b.SetSubscribersVouchedSince(v) })
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdate_SetSubscribersVouchedSince = RoleStep
+
+// SetNillableSubscribersVouchedSince sets the "subscribers_vouched_since" field if the given value is not nil.
+func (x *ConnectionScopedUpdate) SetNillableSubscribersVouchedSince(v *time.Time) *ConnectionScopedUpdate {
+	if v != nil {
+		x.SetSubscribersVouchedSince(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdate_SetNillableSubscribersVouchedSince = RoleStep
+
+// ClearSubscribersVouchedSince clears the value of the "subscribers_vouched_since" field.
+func (x *ConnectionScopedUpdate) ClearSubscribersVouchedSince() *ConnectionScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionUpdate) { b.ClearSubscribersVouchedSince() })
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdate_ClearSubscribersVouchedSince = RoleStep
 
 // SetReceptionKey sets the "reception_key" field.
 func (x *ConnectionScopedUpdate) SetReceptionKey(v string) *ConnectionScopedUpdate {
@@ -40876,6 +40959,622 @@ const (
 	RoleOf_ConnectionProviderStateScopedUpdate_Modify = RoleStep
 	RoleOf_ConnectionProviderStateScopedUpdate_Save   = RoleStep
 	RoleOf_ConnectionProviderStateScopedUpdate_Exec   = RoleStep
+)
+
+// ConnectionSubscriberScoped reaches ConnectionSubscriber entities of one Workspace.
+type ConnectionSubscriberScoped struct{ s *Scoped }
+
+// ConnectionSubscriber returns the ConnectionSubscriber entities of the Workspace.
+func (s *Scoped) ConnectionSubscriber() *ConnectionSubscriberScoped {
+	return &ConnectionSubscriberScoped{s: s}
+}
+
+const (
+	TypeOf_ConnectionSubscriberScoped             = TypeWrapper
+	EntityOf_ConnectionSubscriberScoped           = "ConnectionSubscriber"
+	RoleOf_Scoped_ConnectionSubscriber            = RoleNone
+	RoleOf_ConnectionSubscriberScoped_Query       = RoleRead
+	RoleOf_ConnectionSubscriberScoped_Get         = RoleRead
+	RoleOf_ConnectionSubscriberScoped_DeleteOneID = RoleStart
+	RoleOf_ConnectionSubscriberScoped_UpdateOneID = RoleStart
+	RoleOf_ConnectionSubscriberScoped_Delete      = RoleStart
+	RoleOf_ConnectionSubscriberScoped_Create      = RoleStart
+	RoleOf_ConnectionSubscriberScoped_CreateBulk  = RoleStart
+	RoleOf_ConnectionSubscriberScoped_Update      = RoleStart
+)
+
+// inConnectionSubscriber confines predicates of ConnectionSubscriber rows to the Workspace of s: every read and write of
+// them goes through it.
+func (s *Scoped) inConnectionSubscriber(ps ...predicate.ConnectionSubscriber) []predicate.ConnectionSubscriber {
+	return append([]predicate.ConnectionSubscriber{connectionsubscriber.WorkspaceID(s.ws)}, ps...)
+}
+
+// Query returns a ConnectionSubscriber query already confined to the Workspace.
+func (t *ConnectionSubscriberScoped) Query() *ConnectionSubscriberQuery {
+	return t.s.c.ConnectionSubscriber.Query().Where(t.s.inConnectionSubscriber()...)
+}
+
+// Get returns the ConnectionSubscriber with the id; a row of another Workspace is not found.
+func (t *ConnectionSubscriberScoped) Get(ctx context.Context, id int64) (*ConnectionSubscriber, error) {
+	return t.Query().Where(connectionsubscriber.ID(id)).Only(ctx)
+}
+
+// writeConnectionSubscriber runs a write of ConnectionSubscriber rows: run builds it on the client of the scope it is
+// given and executes it, and reaches no other client. The
+// entity is not audited, so run gets the scope itself.
+func (s *Scoped) writeConnectionSubscriber(ctx context.Context, verb string, where []predicate.ConnectionSubscriber, unchanged unchangedRows, run func(s *Scoped) (wrote[ConnectionSubscriber], error)) error {
+	return refusedReference(s.unrefusedWriteConnectionSubscriber(ctx, verb, where, unchanged, run), "ConnectionSubscriber")
+}
+
+// refusedParentsConnectionSubscriber is err as ErrNotInWorkspace, naming the edge and the entity, when a write of
+// ConnectionSubscriber rows set an edge whose key is a column of the target's table (the write sets that column on
+// the target's rows) and ent refused it as a constraint error: ent counts the rows it updated against
+// the targets it was given, and a target that is missing, or in another Workspace, or already taken,
+// updates none. The database's key, which refuses the same reference of an edge the row owns, is not
+// asked here; the targets are read again only after the write has failed, in the Workspace.
+func (s *Scoped) refusedParentsConnectionSubscriber(ctx context.Context, err error, ms ...*ConnectionSubscriberMutation) error {
+	if err == nil || !IsConstraintError(err) {
+		return err
+	}
+	return err
+}
+
+// unrefusedWriteConnectionSubscriber is writeConnectionSubscriber before the database's refusal of a reference is read.
+func (s *Scoped) unrefusedWriteConnectionSubscriber(ctx context.Context, verb string, where []predicate.ConnectionSubscriber, unchanged unchangedRows, run func(s *Scoped) (wrote[ConnectionSubscriber], error)) error {
+	_, err := run(s)
+	return err
+}
+
+// ConnectionSubscriberScopedDeleteOne deletes one ConnectionSubscriber: it keeps the row's id and its fences, and builds the
+// ent delete on the client the delete runs on.
+type ConnectionSubscriberScopedDeleteOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.ConnectionSubscriber
+}
+
+// DeleteOneID deletes the ConnectionSubscriber with the id; a row of another Workspace is not found.
+func (t *ConnectionSubscriberScoped) DeleteOneID(id int64) *ConnectionSubscriberScopedDeleteOne {
+	return &ConnectionSubscriberScopedDeleteOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *ConnectionSubscriberScopedDeleteOne) Where(ps ...predicate.ConnectionSubscriber) *ConnectionSubscriberScopedDeleteOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_ConnectionSubscriberScopedDeleteOne       = TypeScopedDelete
+	EntityOf_ConnectionSubscriberScopedDeleteOne     = "ConnectionSubscriber"
+	RoleOf_ConnectionSubscriberScopedDeleteOne_Where = RoleStep
+	RoleOf_ConnectionSubscriberScopedDeleteOne_Exec  = RoleStep
+)
+
+// Exec deletes the row; a missing row is a NotFoundError.
+func (x *ConnectionSubscriberScopedDeleteOne) Exec(ctx context.Context) error {
+	where := x.s.inConnectionSubscriber(x.where...)
+	return x.s.writeConnectionSubscriber(ctx, "delete", append([]predicate.ConnectionSubscriber{connectionsubscriber.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[ConnectionSubscriber], error) {
+		return wrote[ConnectionSubscriber]{gone: true}, s.c.ConnectionSubscriber.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	})
+}
+
+// ConnectionSubscriberScopedDelete deletes the ConnectionSubscriber rows of one Workspace that match its predicates, which it
+// keeps until the delete is built on the client it runs on.
+type ConnectionSubscriberScopedDelete struct {
+	s     *Scoped
+	where []predicate.ConnectionSubscriber
+}
+
+// Delete deletes the ConnectionSubscriber entities of the Workspace that match the predicates.
+func (t *ConnectionSubscriberScoped) Delete() *ConnectionSubscriberScopedDelete {
+	return &ConnectionSubscriberScopedDelete{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *ConnectionSubscriberScopedDelete) Where(ps ...predicate.ConnectionSubscriber) *ConnectionSubscriberScopedDelete {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_ConnectionSubscriberScopedDelete       = TypeScopedDelete
+	EntityOf_ConnectionSubscriberScopedDelete     = "ConnectionSubscriber"
+	RoleOf_ConnectionSubscriberScopedDelete_Where = RoleStep
+	RoleOf_ConnectionSubscriberScopedDelete_Exec  = RoleStep
+)
+
+// Exec deletes the rows and returns how many were deleted.
+func (x *ConnectionSubscriberScopedDelete) Exec(ctx context.Context) (int, error) {
+	where := x.s.inConnectionSubscriber(x.where...)
+	var n int
+	err := x.s.writeConnectionSubscriber(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[ConnectionSubscriber], error) {
+		var err error
+		n, err = s.c.ConnectionSubscriber.Delete().Where(where...).Exec(ctx)
+		return wrote[ConnectionSubscriber]{}, err
+	})
+	return written(n, err)
+}
+
+// ---------------------------------------------------------------- create
+
+// ConnectionSubscriberScopedCreate creates a ConnectionSubscriber of one Workspace. It has no way to name a Workspace: it
+// keeps what its setters set and builds the ent create, in its Workspace, on the client the create
+// runs on.
+type ConnectionSubscriberScopedCreate struct {
+	s   *Scoped
+	set []func(*ConnectionSubscriberCreate)
+}
+
+// Create starts a ConnectionSubscriber in the Workspace.
+func (t *ConnectionSubscriberScoped) Create() *ConnectionSubscriberScopedCreate {
+	return &ConnectionSubscriberScopedCreate{s: t.s}
+}
+
+// raw makes the ent create on the client of s, in its Workspace.
+func (x *ConnectionSubscriberScopedCreate) raw(s *Scoped) *ConnectionSubscriberCreate {
+	b := s.c.ConnectionSubscriber.Create().SetWorkspaceID(s.ws)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// build makes the ent create on the client of s.
+func (x *ConnectionSubscriberScopedCreate) build(s *Scoped) *ConnectionSubscriberCreate {
+	return x.raw(s)
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (x *ConnectionSubscriberScopedCreate) SetCreatedAt(v time.Time) *ConnectionSubscriberScopedCreate {
+	x.set = append(x.set, func(b *ConnectionSubscriberCreate) { b.SetCreatedAt(v) })
+	return x
+}
+
+const RoleOf_ConnectionSubscriberScopedCreate_SetCreatedAt = RoleStep
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (x *ConnectionSubscriberScopedCreate) SetNillableCreatedAt(v *time.Time) *ConnectionSubscriberScopedCreate {
+	if v != nil {
+		x.SetCreatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionSubscriberScopedCreate_SetNillableCreatedAt = RoleStep
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *ConnectionSubscriberScopedCreate) SetUpdatedAt(v time.Time) *ConnectionSubscriberScopedCreate {
+	x.set = append(x.set, func(b *ConnectionSubscriberCreate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_ConnectionSubscriberScopedCreate_SetUpdatedAt = RoleStep
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (x *ConnectionSubscriberScopedCreate) SetNillableUpdatedAt(v *time.Time) *ConnectionSubscriberScopedCreate {
+	if v != nil {
+		x.SetUpdatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionSubscriberScopedCreate_SetNillableUpdatedAt = RoleStep
+
+// SetConnectionID sets the "connection_id" field.
+func (x *ConnectionSubscriberScopedCreate) SetConnectionID(v int64) *ConnectionSubscriberScopedCreate {
+	x.set = append(x.set, func(b *ConnectionSubscriberCreate) { b.SetConnectionID(v) })
+	return x
+}
+
+const RoleOf_ConnectionSubscriberScopedCreate_SetConnectionID = RoleStep
+
+// SetEmail sets the "email" field.
+func (x *ConnectionSubscriberScopedCreate) SetEmail(v emailaddress.Address) *ConnectionSubscriberScopedCreate {
+	x.set = append(x.set, func(b *ConnectionSubscriberCreate) { b.SetEmail(v) })
+	return x
+}
+
+const RoleOf_ConnectionSubscriberScopedCreate_SetEmail = RoleStep
+
+// SetRecord sets the "record" field.
+func (x *ConnectionSubscriberScopedCreate) SetRecord(v string) *ConnectionSubscriberScopedCreate {
+	x.set = append(x.set, func(b *ConnectionSubscriberCreate) { b.SetRecord(v) })
+	return x
+}
+
+const RoleOf_ConnectionSubscriberScopedCreate_SetRecord = RoleStep
+
+// SetNillableRecord sets the "record" field if the given value is not nil.
+func (x *ConnectionSubscriberScopedCreate) SetNillableRecord(v *string) *ConnectionSubscriberScopedCreate {
+	if v != nil {
+		x.SetRecord(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionSubscriberScopedCreate_SetNillableRecord = RoleStep
+
+// SetContactID sets the "contact_id" field.
+func (x *ConnectionSubscriberScopedCreate) SetContactID(v int64) *ConnectionSubscriberScopedCreate {
+	x.set = append(x.set, func(b *ConnectionSubscriberCreate) { b.SetContactID(v) })
+	return x
+}
+
+const RoleOf_ConnectionSubscriberScopedCreate_SetContactID = RoleStep
+
+// SetConnection sets the "connection" edge to the Connection entity.
+func (x *ConnectionSubscriberScopedCreate) SetConnection(v *Connection) *ConnectionSubscriberScopedCreate {
+	x.set = append(x.set, func(b *ConnectionSubscriberCreate) { b.SetConnection(v) })
+	return x
+}
+
+const RoleOf_ConnectionSubscriberScopedCreate_SetConnection = RoleStep
+
+// SetContact sets the "contact" edge to the Contact entity.
+func (x *ConnectionSubscriberScopedCreate) SetContact(v *Contact) *ConnectionSubscriberScopedCreate {
+	x.set = append(x.set, func(b *ConnectionSubscriberCreate) { b.SetContact(v) })
+	return x
+}
+
+const RoleOf_ConnectionSubscriberScopedCreate_SetContact = RoleStep
+
+const (
+	TypeOf_ConnectionSubscriberScopedCreate      = TypeScopedCreate
+	EntityOf_ConnectionSubscriberScopedCreate    = "ConnectionSubscriber"
+	RoleOf_ConnectionSubscriberScopedCreate_Save = RoleStep
+	RoleOf_ConnectionSubscriberScopedCreate_Exec = RoleStep
+)
+
+// Save creates the ConnectionSubscriber.
+func (x *ConnectionSubscriberScopedCreate) Save(ctx context.Context) (*ConnectionSubscriber, error) {
+	var created *ConnectionSubscriber
+	err := x.s.writeConnectionSubscriber(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[ConnectionSubscriber], error) {
+		b := x.build(s)
+		var err error
+		if created, err = b.Save(ctx); err != nil {
+			err = s.refusedParentsConnectionSubscriber(ctx, err, b.Mutation())
+			return wrote[ConnectionSubscriber]{}, err
+		}
+		return wrote[ConnectionSubscriber]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *ConnectionSubscriberScopedCreate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+// ---------------------------------------------------------------- create bulk
+
+// ConnectionSubscriberScopedCreateBulk creates several ConnectionSubscriber entities of one Workspace at once.
+type ConnectionSubscriberScopedCreateBulk struct {
+	s  *Scoped
+	xs []*ConnectionSubscriberScopedCreate
+}
+
+// CreateBulk batches creates started on this Workspace.
+func (t *ConnectionSubscriberScoped) CreateBulk(xs ...*ConnectionSubscriberScopedCreate) *ConnectionSubscriberScopedCreateBulk {
+	return &ConnectionSubscriberScopedCreateBulk{s: t.s, xs: xs}
+}
+
+// refuseForeign refuses a create started on another Workspace's scope.
+func (b *ConnectionSubscriberScopedCreateBulk) refuseForeign() error {
+	for _, x := range b.xs {
+		if x.s.ws != b.s.ws {
+			return fmt.Errorf("ConnectionSubscriber: builder of another scope: %w", ErrNotInWorkspace)
+		}
+	}
+	return nil
+}
+
+// build makes the ent bulk create on the client of s, every create of it in the Workspace.
+func (b *ConnectionSubscriberScopedCreateBulk) build(s *Scoped) *ConnectionSubscriberCreateBulk {
+	builders := make([]*ConnectionSubscriberCreate, len(b.xs))
+	for i, x := range b.xs {
+		builders[i] = x.raw(s)
+	}
+	return s.c.ConnectionSubscriber.CreateBulk(builders...)
+}
+
+// Save creates the ConnectionSubscriber entities.
+func (b *ConnectionSubscriberScopedCreateBulk) Save(ctx context.Context) ([]*ConnectionSubscriber, error) {
+	if err := b.refuseForeign(); err != nil {
+		return nil, err
+	}
+	var created []*ConnectionSubscriber
+	err := b.s.writeConnectionSubscriber(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[ConnectionSubscriber], error) {
+		raw := b.build(s)
+		var err error
+		if created, err = raw.Save(ctx); err != nil {
+			err = s.refusedParentsConnectionSubscriber(ctx, err, bulkMutations(raw.builders)...)
+			return wrote[ConnectionSubscriber]{}, err
+		}
+		return wrote[ConnectionSubscriber]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entities.
+func (b *ConnectionSubscriberScopedCreateBulk) Exec(ctx context.Context) error {
+	_, err := b.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_ConnectionSubscriberScopedCreateBulk      = TypeScopedCreate
+	EntityOf_ConnectionSubscriberScopedCreateBulk    = "ConnectionSubscriber"
+	RoleOf_ConnectionSubscriberScopedCreateBulk_Save = RoleStep
+	RoleOf_ConnectionSubscriberScopedCreateBulk_Exec = RoleStep
+)
+
+// ---------------------------------------------------------------- update
+
+// ConnectionSubscriberScopedUpdateOne updates one ConnectionSubscriber. It has no way to move the row to another Workspace: it
+// keeps the row's id, its fences and what its setters set, and builds the ent update on the client
+// the update runs on.
+type ConnectionSubscriberScopedUpdateOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.ConnectionSubscriber
+	set   []func(*ConnectionSubscriberUpdateOne)
+}
+
+// UpdateOneID updates the ConnectionSubscriber with the id; a row of another Workspace is not found.
+func (t *ConnectionSubscriberScoped) UpdateOneID(id int64) *ConnectionSubscriberScopedUpdateOne {
+	return &ConnectionSubscriberScopedUpdateOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *ConnectionSubscriberScopedUpdateOne) Where(ps ...predicate.ConnectionSubscriber) *ConnectionSubscriberScopedUpdateOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *ConnectionSubscriberScopedUpdateOne) SetUpdatedAt(v time.Time) *ConnectionSubscriberScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionSubscriberUpdateOne) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_ConnectionSubscriberScopedUpdateOne_SetUpdatedAt = RoleStep
+
+// SetRecord sets the "record" field.
+func (x *ConnectionSubscriberScopedUpdateOne) SetRecord(v string) *ConnectionSubscriberScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionSubscriberUpdateOne) { b.SetRecord(v) })
+	return x
+}
+
+const RoleOf_ConnectionSubscriberScopedUpdateOne_SetRecord = RoleStep
+
+// SetNillableRecord sets the "record" field if the given value is not nil.
+func (x *ConnectionSubscriberScopedUpdateOne) SetNillableRecord(v *string) *ConnectionSubscriberScopedUpdateOne {
+	if v != nil {
+		x.SetRecord(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionSubscriberScopedUpdateOne_SetNillableRecord = RoleStep
+
+// SetContactID sets the "contact_id" field.
+func (x *ConnectionSubscriberScopedUpdateOne) SetContactID(v int64) *ConnectionSubscriberScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionSubscriberUpdateOne) { b.SetContactID(v) })
+	return x
+}
+
+const RoleOf_ConnectionSubscriberScopedUpdateOne_SetContactID = RoleStep
+
+// SetNillableContactID sets the "contact_id" field if the given value is not nil.
+func (x *ConnectionSubscriberScopedUpdateOne) SetNillableContactID(v *int64) *ConnectionSubscriberScopedUpdateOne {
+	if v != nil {
+		x.SetContactID(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionSubscriberScopedUpdateOne_SetNillableContactID = RoleStep
+
+// SetContact sets the "contact" edge to the Contact entity.
+func (x *ConnectionSubscriberScopedUpdateOne) SetContact(v *Contact) *ConnectionSubscriberScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionSubscriberUpdateOne) { b.SetContact(v) })
+	return x
+}
+
+const RoleOf_ConnectionSubscriberScopedUpdateOne_SetContact = RoleStep
+
+// ClearContact clears the "contact" edge to the Contact entity.
+func (x *ConnectionSubscriberScopedUpdateOne) ClearContact() *ConnectionSubscriberScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionSubscriberUpdateOne) { b.ClearContact() })
+	return x
+}
+
+const RoleOf_ConnectionSubscriberScopedUpdateOne_ClearContact = RoleStep
+
+// Save updates the ConnectionSubscriber.
+func (x *ConnectionSubscriberScopedUpdateOne) Save(ctx context.Context) (*ConnectionSubscriber, error) {
+	return x.save(ctx, "update", skipUnchanged)
+}
+
+// build makes the ent update on the client of s.
+func (x *ConnectionSubscriberScopedUpdateOne) build(s *Scoped) *ConnectionSubscriberUpdateOne {
+	b := s.c.ConnectionSubscriber.UpdateOneID(x.id).Where(s.inConnectionSubscriber(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// save is Save under a verb, doing with an unchanged row what unchanged says.
+func (x *ConnectionSubscriberScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*ConnectionSubscriber, error) {
+	where := x.s.inConnectionSubscriber(x.where...)
+	var updated *ConnectionSubscriber
+	err := x.s.writeConnectionSubscriber(ctx, verb, append([]predicate.ConnectionSubscriber{connectionsubscriber.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[ConnectionSubscriber], error) {
+		b := x.build(s)
+		var err error
+		updated, err = b.Save(ctx)
+		err = s.refusedParentsConnectionSubscriber(ctx, err, b.Mutation())
+		return wrote[ConnectionSubscriber]{rows: []*ConnectionSubscriber{updated}}, err
+	})
+	return written(updated, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *ConnectionSubscriberScopedUpdateOne) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_ConnectionSubscriberScopedUpdateOne       = TypeScopedUpdate
+	EntityOf_ConnectionSubscriberScopedUpdateOne     = "ConnectionSubscriber"
+	RoleOf_ConnectionSubscriberScopedUpdateOne_Where = RoleStep
+	RoleOf_ConnectionSubscriberScopedUpdateOne_Save  = RoleStep
+	RoleOf_ConnectionSubscriberScopedUpdateOne_Exec  = RoleStep
+)
+
+// ConnectionSubscriberScopedUpdate is a conditional bulk update of one Workspace: it keeps its predicates and
+// what its setters and modifiers set, and builds the ent update on the client the update runs on.
+type ConnectionSubscriberScopedUpdate struct {
+	s     *Scoped
+	where []predicate.ConnectionSubscriber
+	set   []func(*ConnectionSubscriberUpdate)
+	// modErr is set when a Modify modifier tried to assign workspace_id.
+	modErr error
+}
+
+// Update updates the ConnectionSubscriber entities of the Workspace that match the predicates.
+func (t *ConnectionSubscriberScoped) Update() *ConnectionSubscriberScopedUpdate {
+	return &ConnectionSubscriberScopedUpdate{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *ConnectionSubscriberScopedUpdate) Where(ps ...predicate.ConnectionSubscriber) *ConnectionSubscriberScopedUpdate {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// Modify adds a statement modifier for computed assignments the typed setters cannot
+// express (SET col = LEAST(col + ..., ...)). A modifier gets assignment-only access
+// (ScopedAssign), so it cannot widen the Workspace predicate; an assignment to
+// workspace_id is refused: each modifier is probed against a scratch statement here, and
+// Save fails with ErrWorkspaceAssign.
+func (x *ConnectionSubscriberScopedUpdate) Modify(modifiers ...func(a *ScopedAssign)) *ConnectionSubscriberScopedUpdate {
+	for _, m := range modifiers {
+		probe := &ScopedAssign{u: sql.Update(connectionsubscriber.Table)}
+		m(probe)
+		if probe.workspace {
+			x.modErr = ErrWorkspaceAssign
+		}
+		x.set = append(x.set, func(b *ConnectionSubscriberUpdate) {
+			b.Modify(func(u *sql.UpdateBuilder) { m(&ScopedAssign{u: u}) })
+		})
+	}
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *ConnectionSubscriberScopedUpdate) SetUpdatedAt(v time.Time) *ConnectionSubscriberScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionSubscriberUpdate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_ConnectionSubscriberScopedUpdate_SetUpdatedAt = RoleStep
+
+// SetRecord sets the "record" field.
+func (x *ConnectionSubscriberScopedUpdate) SetRecord(v string) *ConnectionSubscriberScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionSubscriberUpdate) { b.SetRecord(v) })
+	return x
+}
+
+const RoleOf_ConnectionSubscriberScopedUpdate_SetRecord = RoleStep
+
+// SetNillableRecord sets the "record" field if the given value is not nil.
+func (x *ConnectionSubscriberScopedUpdate) SetNillableRecord(v *string) *ConnectionSubscriberScopedUpdate {
+	if v != nil {
+		x.SetRecord(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionSubscriberScopedUpdate_SetNillableRecord = RoleStep
+
+// SetContactID sets the "contact_id" field.
+func (x *ConnectionSubscriberScopedUpdate) SetContactID(v int64) *ConnectionSubscriberScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionSubscriberUpdate) { b.SetContactID(v) })
+	return x
+}
+
+const RoleOf_ConnectionSubscriberScopedUpdate_SetContactID = RoleStep
+
+// SetNillableContactID sets the "contact_id" field if the given value is not nil.
+func (x *ConnectionSubscriberScopedUpdate) SetNillableContactID(v *int64) *ConnectionSubscriberScopedUpdate {
+	if v != nil {
+		x.SetContactID(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionSubscriberScopedUpdate_SetNillableContactID = RoleStep
+
+// SetContact sets the "contact" edge to the Contact entity.
+func (x *ConnectionSubscriberScopedUpdate) SetContact(v *Contact) *ConnectionSubscriberScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionSubscriberUpdate) { b.SetContact(v) })
+	return x
+}
+
+const RoleOf_ConnectionSubscriberScopedUpdate_SetContact = RoleStep
+
+// ClearContact clears the "contact" edge to the Contact entity.
+func (x *ConnectionSubscriberScopedUpdate) ClearContact() *ConnectionSubscriberScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionSubscriberUpdate) { b.ClearContact() })
+	return x
+}
+
+const RoleOf_ConnectionSubscriberScopedUpdate_ClearContact = RoleStep
+
+// build makes the ent update on the client of s.
+func (x *ConnectionSubscriberScopedUpdate) build(s *Scoped) *ConnectionSubscriberUpdate {
+	b := s.c.ConnectionSubscriber.Update().Where(s.inConnectionSubscriber(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// Save updates the rows and
+// returns how many changed.
+func (x *ConnectionSubscriberScopedUpdate) Save(ctx context.Context) (int, error) {
+	if x.modErr != nil {
+		return 0, x.modErr
+	}
+	where := x.s.inConnectionSubscriber(x.where...)
+	var n int
+	err := x.s.writeConnectionSubscriber(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[ConnectionSubscriber], error) {
+		b := x.build(s)
+		var err error
+		n, err = b.Save(ctx)
+		err = s.refusedParentsConnectionSubscriber(ctx, err, b.Mutation())
+		return wrote[ConnectionSubscriber]{}, err
+	})
+	return written(n, err)
+}
+
+// Exec is like Save, discarding the count.
+func (x *ConnectionSubscriberScopedUpdate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_ConnectionSubscriberScopedUpdate        = TypeScopedUpdate
+	EntityOf_ConnectionSubscriberScopedUpdate      = "ConnectionSubscriber"
+	RoleOf_ConnectionSubscriberScopedUpdate_Where  = RoleStep
+	RoleOf_ConnectionSubscriberScopedUpdate_Modify = RoleStep
+	RoleOf_ConnectionSubscriberScopedUpdate_Save   = RoleStep
+	RoleOf_ConnectionSubscriberScopedUpdate_Exec   = RoleStep
 )
 
 // ConnectionSyncRunScoped reaches ConnectionSyncRun entities of one Workspace.
@@ -46090,6 +46789,24 @@ func (x *ContactScopedCreate) SetNillableEmailVerifiedCaptured(v *bool) *Contact
 
 const RoleOf_ContactScopedCreate_SetNillableEmailVerifiedCaptured = RoleStep
 
+// SetEmailVerifiedConnectionID sets the "email_verified_connection_id" field.
+func (x *ContactScopedCreate) SetEmailVerifiedConnectionID(v int64) *ContactScopedCreate {
+	x.set = append(x.set, func(b *ContactCreate) { b.SetEmailVerifiedConnectionID(v) })
+	return x
+}
+
+const RoleOf_ContactScopedCreate_SetEmailVerifiedConnectionID = RoleStep
+
+// SetNillableEmailVerifiedConnectionID sets the "email_verified_connection_id" field if the given value is not nil.
+func (x *ContactScopedCreate) SetNillableEmailVerifiedConnectionID(v *int64) *ContactScopedCreate {
+	if v != nil {
+		x.SetEmailVerifiedConnectionID(*v)
+	}
+	return x
+}
+
+const RoleOf_ContactScopedCreate_SetNillableEmailVerifiedConnectionID = RoleStep
+
 // SetPhone sets the "phone" field.
 func (x *ContactScopedCreate) SetPhone(v string) *ContactScopedCreate {
 	x.set = append(x.set, func(b *ContactCreate) { b.SetPhone(v) })
@@ -46291,6 +47008,14 @@ func (x *ContactScopedCreate) SetUser(v *User) *ContactScopedCreate {
 }
 
 const RoleOf_ContactScopedCreate_SetUser = RoleStep
+
+// SetEmailVerifiedConnection sets the "email_verified_connection" edge to the Connection entity.
+func (x *ContactScopedCreate) SetEmailVerifiedConnection(v *Connection) *ContactScopedCreate {
+	x.set = append(x.set, func(b *ContactCreate) { b.SetEmailVerifiedConnection(v) })
+	return x
+}
+
+const RoleOf_ContactScopedCreate_SetEmailVerifiedConnection = RoleStep
 
 // AddBindingIDs adds the "bindings" edge to the Binding entity by IDs.
 func (x *ContactScopedCreate) AddBindingIDs(ids ...int64) *ContactScopedCreate {
@@ -46765,6 +47490,32 @@ func (x *ContactScopedUpdateOne) SetNillableEmailVerifiedCaptured(v *bool) *Cont
 
 const RoleOf_ContactScopedUpdateOne_SetNillableEmailVerifiedCaptured = RoleStep
 
+// SetEmailVerifiedConnectionID sets the "email_verified_connection_id" field.
+func (x *ContactScopedUpdateOne) SetEmailVerifiedConnectionID(v int64) *ContactScopedUpdateOne {
+	x.set = append(x.set, func(b *ContactUpdateOne) { b.SetEmailVerifiedConnectionID(v) })
+	return x
+}
+
+const RoleOf_ContactScopedUpdateOne_SetEmailVerifiedConnectionID = RoleStep
+
+// SetNillableEmailVerifiedConnectionID sets the "email_verified_connection_id" field if the given value is not nil.
+func (x *ContactScopedUpdateOne) SetNillableEmailVerifiedConnectionID(v *int64) *ContactScopedUpdateOne {
+	if v != nil {
+		x.SetEmailVerifiedConnectionID(*v)
+	}
+	return x
+}
+
+const RoleOf_ContactScopedUpdateOne_SetNillableEmailVerifiedConnectionID = RoleStep
+
+// ClearEmailVerifiedConnectionID clears the value of the "email_verified_connection_id" field.
+func (x *ContactScopedUpdateOne) ClearEmailVerifiedConnectionID() *ContactScopedUpdateOne {
+	x.set = append(x.set, func(b *ContactUpdateOne) { b.ClearEmailVerifiedConnectionID() })
+	return x
+}
+
+const RoleOf_ContactScopedUpdateOne_ClearEmailVerifiedConnectionID = RoleStep
+
 // SetPhone sets the "phone" field.
 func (x *ContactScopedUpdateOne) SetPhone(v string) *ContactScopedUpdateOne {
 	x.set = append(x.set, func(b *ContactUpdateOne) { b.SetPhone(v) })
@@ -47054,6 +47805,22 @@ func (x *ContactScopedUpdateOne) RemoveVisitors(v ...*Visitor) *ContactScopedUpd
 }
 
 const RoleOf_ContactScopedUpdateOne_RemoveVisitors = RoleStep
+
+// SetEmailVerifiedConnection sets the "email_verified_connection" edge to the Connection entity.
+func (x *ContactScopedUpdateOne) SetEmailVerifiedConnection(v *Connection) *ContactScopedUpdateOne {
+	x.set = append(x.set, func(b *ContactUpdateOne) { b.SetEmailVerifiedConnection(v) })
+	return x
+}
+
+const RoleOf_ContactScopedUpdateOne_SetEmailVerifiedConnection = RoleStep
+
+// ClearEmailVerifiedConnection clears the "email_verified_connection" edge to the Connection entity.
+func (x *ContactScopedUpdateOne) ClearEmailVerifiedConnection() *ContactScopedUpdateOne {
+	x.set = append(x.set, func(b *ContactUpdateOne) { b.ClearEmailVerifiedConnection() })
+	return x
+}
+
+const RoleOf_ContactScopedUpdateOne_ClearEmailVerifiedConnection = RoleStep
 
 // AddBindingIDs adds the "bindings" edge to the Binding entity by IDs.
 func (x *ContactScopedUpdateOne) AddBindingIDs(ids ...int64) *ContactScopedUpdateOne {
@@ -47542,6 +48309,32 @@ func (x *ContactScopedUpdate) SetNillableEmailVerifiedCaptured(v *bool) *Contact
 
 const RoleOf_ContactScopedUpdate_SetNillableEmailVerifiedCaptured = RoleStep
 
+// SetEmailVerifiedConnectionID sets the "email_verified_connection_id" field.
+func (x *ContactScopedUpdate) SetEmailVerifiedConnectionID(v int64) *ContactScopedUpdate {
+	x.set = append(x.set, func(b *ContactUpdate) { b.SetEmailVerifiedConnectionID(v) })
+	return x
+}
+
+const RoleOf_ContactScopedUpdate_SetEmailVerifiedConnectionID = RoleStep
+
+// SetNillableEmailVerifiedConnectionID sets the "email_verified_connection_id" field if the given value is not nil.
+func (x *ContactScopedUpdate) SetNillableEmailVerifiedConnectionID(v *int64) *ContactScopedUpdate {
+	if v != nil {
+		x.SetEmailVerifiedConnectionID(*v)
+	}
+	return x
+}
+
+const RoleOf_ContactScopedUpdate_SetNillableEmailVerifiedConnectionID = RoleStep
+
+// ClearEmailVerifiedConnectionID clears the value of the "email_verified_connection_id" field.
+func (x *ContactScopedUpdate) ClearEmailVerifiedConnectionID() *ContactScopedUpdate {
+	x.set = append(x.set, func(b *ContactUpdate) { b.ClearEmailVerifiedConnectionID() })
+	return x
+}
+
+const RoleOf_ContactScopedUpdate_ClearEmailVerifiedConnectionID = RoleStep
+
 // SetPhone sets the "phone" field.
 func (x *ContactScopedUpdate) SetPhone(v string) *ContactScopedUpdate {
 	x.set = append(x.set, func(b *ContactUpdate) { b.SetPhone(v) })
@@ -47831,6 +48624,22 @@ func (x *ContactScopedUpdate) RemoveVisitors(v ...*Visitor) *ContactScopedUpdate
 }
 
 const RoleOf_ContactScopedUpdate_RemoveVisitors = RoleStep
+
+// SetEmailVerifiedConnection sets the "email_verified_connection" edge to the Connection entity.
+func (x *ContactScopedUpdate) SetEmailVerifiedConnection(v *Connection) *ContactScopedUpdate {
+	x.set = append(x.set, func(b *ContactUpdate) { b.SetEmailVerifiedConnection(v) })
+	return x
+}
+
+const RoleOf_ContactScopedUpdate_SetEmailVerifiedConnection = RoleStep
+
+// ClearEmailVerifiedConnection clears the "email_verified_connection" edge to the Connection entity.
+func (x *ContactScopedUpdate) ClearEmailVerifiedConnection() *ContactScopedUpdate {
+	x.set = append(x.set, func(b *ContactUpdate) { b.ClearEmailVerifiedConnection() })
+	return x
+}
+
+const RoleOf_ContactScopedUpdate_ClearEmailVerifiedConnection = RoleStep
 
 // AddBindingIDs adds the "bindings" edge to the Binding entity by IDs.
 func (x *ContactScopedUpdate) AddBindingIDs(ids ...int64) *ContactScopedUpdate {

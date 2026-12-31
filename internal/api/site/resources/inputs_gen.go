@@ -926,6 +926,7 @@ func (c *InputsImpl) ConnectionUpdate(source *site.SiteUpdateConnectionInput) co
 		connectionsUpdateInput.MaxPerSecond = maxPerSecondPatch((*source).MaxPerSecond)
 		connectionsUpdateInput.MaxPerDay = maxPerDayPatch((*source).MaxPerDay)
 		connectionsUpdateInput.CountWonDeals = boolPtrIn((*source).CountWonDeals)
+		connectionsUpdateInput.VouchForSubscribers = boolPtrIn((*source).VouchForSubscribers)
 	}
 	return connectionsUpdateInput
 }

@@ -37,7 +37,7 @@ func TestAnErasureByAnAddressNoContactHoldsLeavesItNowhere(t *testing.T) {
 	env := testhelper.Setup(t)
 	held := testhelper.TablesHolding(t, env.SQLDB, unheldAddress)
 	require.Equal(t, []string{
-		"automation_runs", "automation_step_records", "business_event_deliveries", "captured_messages", "consent_stamps",
+		"automation_runs", "automation_step_records", "business_event_deliveries", "captured_messages", "connection_subscribers", "consent_stamps",
 		"contact_sources", "engagement_tracking_consents", "events", "frequency_counts", "outbound_messages", "rule_firings", "tracking_attempts", "webhook_deliveries",
 	}, held)
 

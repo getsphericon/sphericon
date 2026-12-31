@@ -38420,13 +38420,15 @@
           "maxPerDay",
           "providerLimit",
           "wonDealsCountedSince",
+          "subscribersVouchedSince",
           "standing",
           "status",
           "troubles",
           "senderChannels",
           "senderBlockedBy",
           "revision",
-          "waitingDeliveries"
+          "waitingDeliveries",
+          "subscribersUnread"
         ],
         "properties": {
           "id": {
@@ -38508,6 +38510,17 @@
             ],
             "description": "Since when the deals won in this CRM are counted as Orders (ADR 0426): one won earlier makes none, whenever it is reported. Null while they are not counted"
           },
+          "subscribersVouchedSince": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Since when an Owner or Admin vouches for the subscribers of this service (ADR 0428): their email addresses count as verified, of those whose consent is recorded. Null while nobody does. Set in the console"
+          },
           "standing": {
             "$ref": "#/components/schemas/ConnectionStanding",
             "description": "What the provider says about this Connection's account (ADR 0327): read once for every Integration through it, never per Integration."
@@ -38557,6 +38570,14 @@
           "wonDeals": {
             "$ref": "#/components/schemas/ConnectionWonDeals",
             "description": "What became of the account's won deals; absent for a Provider that reports none."
+          },
+          "subscribers": {
+            "$ref": "#/components/schemas/ConnectionSubscribers",
+            "description": "The people the service said are subscribed and whose consent is recorded; absent while there are none and nobody vouches for them."
+          },
+          "subscribersUnread": {
+            "type": "boolean",
+            "description": "Whether running the import of the Connection's customers again brings subscribers the count leaves out: it was last run by a release that did not keep them."
           }
         }
       },
@@ -38732,6 +38753,7 @@
           "maxPerDay",
           "providerLimit",
           "wonDealsCountedSince",
+          "subscribersVouchedSince",
           "standing",
           "status",
           "troubles",
@@ -38819,6 +38841,17 @@
             ],
             "description": "Since when the deals won in this CRM are counted as Orders (ADR 0426): one won earlier makes none, whenever it is reported. Null while they are not counted"
           },
+          "subscribersVouchedSince": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Since when an Owner or Admin vouches for the subscribers of this service (ADR 0428): their email addresses count as verified, of those whose consent is recorded. Null while nobody does. Set in the console"
+          },
           "standing": {
             "$ref": "#/components/schemas/ConnectionStanding",
             "description": "What the provider says about this Connection's account (ADR 0327): read once for every Integration through it, never per Integration."
@@ -38874,6 +38907,7 @@
             "maxPerSecond": 10,
             "maxPerDay": null,
             "wonDealsCountedSince": null,
+            "subscribersVouchedSince": null,
             "providerLimit": {
               "perSecond": {
                 "limit": 10,
@@ -39159,6 +39193,22 @@
         ],
         "description": "The one status of a Connection, in the order it is decided: the first that holds (ADR 0327)."
       },
+      "ConnectionSubscribers": {
+        "type": "object",
+        "required": ["unverified", "applying"],
+        "properties": {
+          "unverified": {
+            "type": "integer",
+            "format": "int64",
+            "description": "How many of them have an email address that is not verified, so no marketing email goes to it while the Workspace asks for a Verified address."
+          },
+          "applying": {
+            "type": "boolean",
+            "description": "Whether the app still brings the addresses in line with the setting, so the count still changes."
+          }
+        },
+        "description": "What a Member is told of the subscribers a Connection brought (ADR 0428)."
+      },
       "ConnectionTrouble": {
         "type": "string",
         "enum": [
@@ -39224,6 +39274,21 @@
           }
         },
         "description": "A Broadcast the consent read names, archived or not"
+      },
+      "ConsentConnection": {
+        "type": "object",
+        "required": ["id", "name"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The Connection"
+          },
+          "name": {
+            "type": "string",
+            "description": "Its name"
+          }
+        },
+        "description": "A Connection the consent read names, deleted or not"
       },
       "ConsentEvidence": {
         "type": "object",
@@ -39469,7 +39534,7 @@
       },
       "ContactConsent": {
         "type": "object",
-        "required": ["channels", "automations", "broadcasts", "topics"],
+        "required": ["channels", "automations", "broadcasts", "topics", "emailVerifiedThrough"],
         "properties": {
           "channels": {
             "type": "array",
@@ -39498,6 +39563,17 @@
               "$ref": "#/components/schemas/ConsentTopic"
             },
             "description": "Every Topic a Sending source of the read names, by id, with the name it has now"
+          },
+          "emailVerifiedThrough": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ConsentConnection"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Connection the verified email address rests on, when an Owner or Admin vouched for the subscribers of its service (ADR 0428); null otherwise. It is no consent"
           }
         },
         "description": "A Contact's consent on every Channel it has, or had, a Destination on",
@@ -39525,7 +39601,8 @@
             ],
             "automations": [],
             "broadcasts": [],
-            "topics": []
+            "topics": [],
+            "emailVerifiedThrough": null
           }
         ]
       },
@@ -70605,6 +70682,10 @@
             "type": "boolean",
             "description": "Count the deals won in this CRM from now on as Orders, which messages may then be credited with; one that leaves Won cancels its Order. False makes no more of them and removes none; omit to keep. True is refused for a Provider that reports no won deals"
           },
+          "vouchForSubscribers": {
+            "type": "boolean",
+            "description": "Treat the email addresses of this service's subscribers as verified, those here already and those who come later, of people whose consent is recorded (ADR 0428). False takes that back from the addresses verified this way alone; omit to keep. True is refused while the service has brought no subscriber"
+          },
           "id": {
             "description": "The resource's `id` as read: taken and ignored"
           },
@@ -70638,6 +70719,9 @@
           "wonDealsCountedSince": {
             "description": "The resource's `wonDealsCountedSince` as read: taken and ignored"
           },
+          "subscribersVouchedSince": {
+            "description": "The resource's `subscribersVouchedSince` as read: taken and ignored"
+          },
           "standing": {
             "description": "The resource's `standing` as read: taken and ignored"
           },
@@ -70664,6 +70748,12 @@
           },
           "wonDeals": {
             "description": "The resource's `wonDeals` as read: taken and ignored"
+          },
+          "subscribers": {
+            "description": "The resource's `subscribers` as read: taken and ignored"
+          },
+          "subscribersUnread": {
+            "description": "The resource's `subscribersUnread` as read: taken and ignored"
           }
         },
         "description": "Request body for updating a Connection from the console. It takes what an update takes, and the\nread's other members are taken and ignored (ADR 0206).",
@@ -76736,6 +76826,10 @@
           "countWonDeals": {
             "type": "boolean",
             "description": "Count the deals won in this CRM from now on as Orders, which messages may then be credited with; one that leaves Won cancels its Order. False makes no more of them and removes none; omit to keep. True is refused for a Provider that reports no won deals"
+          },
+          "vouchForSubscribers": {
+            "type": "boolean",
+            "description": "Treat the email addresses of this service's subscribers as verified, those here already and those who come later, of people whose consent is recorded (ADR 0428). False takes that back from the addresses verified this way alone; omit to keep. True is refused while the service has brought no subscriber"
           }
         },
         "description": "Update the Connection's name and Provider limit. Supplied settings are verified for the same Provider account before saving.",

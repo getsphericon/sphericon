@@ -17,6 +17,8 @@ type Verification struct {
 	// Captured says the person's click was in a Captured message (ADR 0058): the address is verified
 	// only for a send that is captured too, and is not for any other (CountsFor).
 	Captured bool
+	// ConnectionID is the Connection the word was given for, 0 for any other way.
+	ConnectionID int64
 }
 
 // CountsFor reports whether the address is a Verified address for a send, captured saying that its
@@ -36,6 +38,8 @@ type Write struct {
 	// Captured says that Said is a click in a Captured message.
 	Captured bool
 	At       time.Time
+	// ConnectionID is the Connection whose subscribers are vouched for, when Said is that word.
+	ConnectionID int64
 }
 
 // After is the fact once w is done to a Contact whose address had standing. A new address starts out
@@ -52,11 +56,27 @@ func After(standing *Verification, w Write) *Verification {
 	if !says {
 		return standing
 	}
-	given := &Verification{Via: via, VerifiedAt: w.At, Captured: w.Captured}
+	given := &Verification{Via: via, VerifiedAt: w.At, Captured: w.Captured, ConnectionID: w.ConnectionID}
 	if standing != nil && !standing.givesWay(given) {
 		return standing
 	}
 	return given
+}
+
+// Withdrawn is the fact once nobody vouches for the subscribers of the Connection id any more: an
+// address that rests on that word alone is not verified, and every other keeps its proof. One that
+// other, a Connection somebody still vouches for, brought too rests on that one from then on, and was
+// verified all along; 0 is none.
+func Withdrawn(standing *Verification, id, other int64) *Verification {
+	if standing == nil || standing.Via != emailverifiedvia.Connection || standing.ConnectionID != id {
+		return standing
+	}
+	if other == 0 {
+		return nil
+	}
+	moved := *standing
+	moved.ConnectionID = other
+	return &moved
 }
 
 // Became reports whether a write that turned the fact standing into after made the address a

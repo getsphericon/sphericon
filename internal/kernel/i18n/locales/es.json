@@ -302,6 +302,7 @@
   "errors.connection_capability_permission": "Esta cuenta no tiene el permiso necesario. Concédelo en la cuenta del proveedor y vuelve a intentarlo.",
   "errors.connection_capability_setup": "Algo no está configurado como esta función necesita, o la bloquea. Corrígelo según las instrucciones del proveedor y vuelve a intentarlo.",
   "errors.connection_different_account": "Crea una conexión nueva para usar otra cuenta.",
+  "errors.connection_no_subscribers": "Este servicio aún no ha traído ningún suscriptor, así que no hay por quién responder.",
   "errors.connection_no_won_deals": "Este proveedor no informa de los negocios ganados, así que no se pueden contar como pedidos.",
   "errors.connection_authorization_rejected": "El proveedor denegó el acceso con estas credenciales. Revísalas e inténtalo de nuevo.",
   "errors.connection_setting_wrong": "Este valor de {{.Field}} no funciona. Compruébalo con las instrucciones del proveedor.",

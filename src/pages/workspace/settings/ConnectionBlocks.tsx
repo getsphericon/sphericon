@@ -17,6 +17,7 @@ import { ConnectionAdAudiences } from './ConnectionAdAudiences.tsx'
 import { DirectReception } from './DirectReception.tsx'
 import { StreamImport } from './StreamImport.tsx'
 import { TopicSubscriptions } from './TopicSubscriptions.tsx'
+import { VouchedSubscribers } from './VouchedSubscribers.tsx'
 import { WonDeals } from './WonDeals.tsx'
 
 export interface ConnectionBlockProps {
@@ -37,6 +38,7 @@ export function ConnectionBlocks(props: ConnectionBlockProps) {
       <EventSubscriptions {...props} />
       <Deals {...props} />
       <Imports {...props} />
+      <Subscribers {...props} />
       <AdAudiences {...props} />
       <Feed {...props} />
       <AdSpend {...props} />
@@ -98,6 +100,13 @@ function Imports({ workspace, connection, provider, canManage }: ConnectionBlock
         />
       ))}
     </Stack>
+  )
+}
+
+// Any Member reads the setting: it says why an address is verified.
+function Subscribers({ workspace, connection, canManage }: ConnectionBlockProps) {
+  return (
+    <VouchedSubscribers workspaceId={workspace.id} connection={connection} canManage={canManage} />
   )
 }
 

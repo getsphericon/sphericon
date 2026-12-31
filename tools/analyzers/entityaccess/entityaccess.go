@@ -132,6 +132,7 @@ var owners = map[string]string{
 	"ConsentStamp":                  "internal/domain/contacts/consentstamps",
 	"Connection":                    connectionsPath,
 	"ConnectionImportStream":        connectionsPath,
+	"ConnectionSubscriber":          "internal/domain/sending/connectionsubscribers",
 	"ConnectionSyncRun":             connectionsPath,
 	"ConnectionLimiter":             "internal/domain/sending/providerlimit",
 	"IntegrationLimiter":            "internal/domain/sending/providerlimit",

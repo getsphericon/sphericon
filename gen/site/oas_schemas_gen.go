@@ -16310,6 +16310,10 @@ type ConnectionDetails struct {
 	// Since when the deals won in this CRM are counted as Orders (ADR 0426): one won earlier makes none,
 	// whenever it is reported. Null while they are not counted.
 	WonDealsCountedSince NilTimestamp `json:"wonDealsCountedSince"`
+	// Since when an Owner or Admin vouches for the subscribers of this service (ADR 0428): their email
+	// addresses count as verified, of those whose consent is recorded. Null while nobody does. Set in the
+	// console.
+	SubscribersVouchedSince NilTimestamp `json:"subscribersVouchedSince"`
 	// What the provider says about this Connection's account (ADR 0327): read once for every Integration
 	// through it, never per Integration.
 	Standing ConnectionStanding `json:"standing"`
@@ -16335,6 +16339,12 @@ type ConnectionDetails struct {
 	WaitingDeliveries int64 `json:"waitingDeliveries"`
 	// What became of the account's won deals; absent for a Provider that reports none.
 	WonDeals OptConnectionWonDeals `json:"wonDeals"`
+	// The people the service said are subscribed and whose consent is recorded; absent while there are
+	// none and nobody vouches for them.
+	Subscribers OptConnectionSubscribers `json:"subscribers"`
+	// Whether running the import of the Connection's customers again brings subscribers the count leaves
+	// out: it was last run by a release that did not keep them.
+	SubscribersUnread bool `json:"subscribersUnread"`
 }
 
 // GetID returns the value of ID.
@@ -16407,6 +16417,11 @@ func (s *ConnectionDetails) GetWonDealsCountedSince() NilTimestamp {
 	return s.WonDealsCountedSince
 }
 
+// GetSubscribersVouchedSince returns the value of SubscribersVouchedSince.
+func (s *ConnectionDetails) GetSubscribersVouchedSince() NilTimestamp {
+	return s.SubscribersVouchedSince
+}
+
 // GetStanding returns the value of Standing.
 func (s *ConnectionDetails) GetStanding() ConnectionStanding {
 	return s.Standing
@@ -16450,6 +16465,16 @@ func (s *ConnectionDetails) GetWaitingDeliveries() int64 {
 // GetWonDeals returns the value of WonDeals.
 func (s *ConnectionDetails) GetWonDeals() OptConnectionWonDeals {
 	return s.WonDeals
+}
+
+// GetSubscribers returns the value of Subscribers.
+func (s *ConnectionDetails) GetSubscribers() OptConnectionSubscribers {
+	return s.Subscribers
+}
+
+// GetSubscribersUnread returns the value of SubscribersUnread.
+func (s *ConnectionDetails) GetSubscribersUnread() bool {
+	return s.SubscribersUnread
 }
 
 // SetID sets the value of ID.
@@ -16522,6 +16547,11 @@ func (s *ConnectionDetails) SetWonDealsCountedSince(val NilTimestamp) {
 	s.WonDealsCountedSince = val
 }
 
+// SetSubscribersVouchedSince sets the value of SubscribersVouchedSince.
+func (s *ConnectionDetails) SetSubscribersVouchedSince(val NilTimestamp) {
+	s.SubscribersVouchedSince = val
+}
+
 // SetStanding sets the value of Standing.
 func (s *ConnectionDetails) SetStanding(val ConnectionStanding) {
 	s.Standing = val
@@ -16565,6 +16595,16 @@ func (s *ConnectionDetails) SetWaitingDeliveries(val int64) {
 // SetWonDeals sets the value of WonDeals.
 func (s *ConnectionDetails) SetWonDeals(val OptConnectionWonDeals) {
 	s.WonDeals = val
+}
+
+// SetSubscribers sets the value of Subscribers.
+func (s *ConnectionDetails) SetSubscribers(val OptConnectionSubscribers) {
+	s.Subscribers = val
+}
+
+// SetSubscribersUnread sets the value of SubscribersUnread.
+func (s *ConnectionDetails) SetSubscribersUnread(val bool) {
+	s.SubscribersUnread = val
 }
 
 // Ref: #/components/schemas/ConnectionFeatureCheck
@@ -16933,6 +16973,10 @@ type ConnectionResource struct {
 	// Since when the deals won in this CRM are counted as Orders (ADR 0426): one won earlier makes none,
 	// whenever it is reported. Null while they are not counted.
 	WonDealsCountedSince NilTimestamp `json:"wonDealsCountedSince"`
+	// Since when an Owner or Admin vouches for the subscribers of this service (ADR 0428): their email
+	// addresses count as verified, of those whose consent is recorded. Null while nobody does. Set in the
+	// console.
+	SubscribersVouchedSince NilTimestamp `json:"subscribersVouchedSince"`
 	// What the provider says about this Connection's account (ADR 0327): read once for every Integration
 	// through it, never per Integration.
 	Standing ConnectionStanding `json:"standing"`
@@ -17021,6 +17065,11 @@ func (s *ConnectionResource) GetProviderLimit() ProviderLimitStatus {
 // GetWonDealsCountedSince returns the value of WonDealsCountedSince.
 func (s *ConnectionResource) GetWonDealsCountedSince() NilTimestamp {
 	return s.WonDealsCountedSince
+}
+
+// GetSubscribersVouchedSince returns the value of SubscribersVouchedSince.
+func (s *ConnectionResource) GetSubscribersVouchedSince() NilTimestamp {
+	return s.SubscribersVouchedSince
 }
 
 // GetStanding returns the value of Standing.
@@ -17121,6 +17170,11 @@ func (s *ConnectionResource) SetProviderLimit(val ProviderLimitStatus) {
 // SetWonDealsCountedSince sets the value of WonDealsCountedSince.
 func (s *ConnectionResource) SetWonDealsCountedSince(val NilTimestamp) {
 	s.WonDealsCountedSince = val
+}
+
+// SetSubscribersVouchedSince sets the value of SubscribersVouchedSince.
+func (s *ConnectionResource) SetSubscribersVouchedSince(val NilTimestamp) {
+	s.SubscribersVouchedSince = val
 }
 
 // SetStanding sets the value of Standing.
@@ -17706,6 +17760,36 @@ func (s *ConnectionStatus) UnmarshalText(data []byte) error {
 	}
 }
 
+// What a Member is told of the subscribers a Connection brought (ADR 0428).
+// Ref: #/components/schemas/ConnectionSubscribers
+type ConnectionSubscribers struct {
+	// How many of them have an email address that is not verified, so no marketing email goes to it while
+	// the Workspace asks for a Verified address.
+	Unverified int64 `json:"unverified"`
+	// Whether the app still brings the addresses in line with the setting, so the count still changes.
+	Applying bool `json:"applying"`
+}
+
+// GetUnverified returns the value of Unverified.
+func (s *ConnectionSubscribers) GetUnverified() int64 {
+	return s.Unverified
+}
+
+// GetApplying returns the value of Applying.
+func (s *ConnectionSubscribers) GetApplying() bool {
+	return s.Applying
+}
+
+// SetUnverified sets the value of Unverified.
+func (s *ConnectionSubscribers) SetUnverified(val int64) {
+	s.Unverified = val
+}
+
+// SetApplying sets the value of Applying.
+func (s *ConnectionSubscribers) SetApplying(val bool) {
+	s.Applying = val
+}
+
 // Something wrong with one use of a Connection alone, a Data source or a Warehouse feed, that a Member
 // should settle.
 // Ref: #/components/schemas/ConnectionTrouble
@@ -17890,6 +17974,35 @@ func (s *ConsentBroadcast) SetName(val string) {
 // SetChannel sets the value of Channel.
 func (s *ConsentBroadcast) SetChannel(val BroadcastChannel) {
 	s.Channel = val
+}
+
+// A Connection the consent read names, deleted or not.
+// Ref: #/components/schemas/ConsentConnection
+type ConsentConnection struct {
+	// The Connection.
+	ID EntityID `json:"id"`
+	// Its name.
+	Name string `json:"name"`
+}
+
+// GetID returns the value of ID.
+func (s *ConsentConnection) GetID() EntityID {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *ConsentConnection) GetName() string {
+	return s.Name
+}
+
+// SetID sets the value of ID.
+func (s *ConsentConnection) SetID(val EntityID) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *ConsentConnection) SetName(val string) {
+	s.Name = val
 }
 
 // The evidence of consent collected outside sphericon (ADR 0077), kept in the immutable
@@ -18404,6 +18517,9 @@ type ContactConsent struct {
 	Broadcasts []ConsentBroadcast `json:"broadcasts"`
 	// Every Topic a Sending source of the read names, by id, with the name it has now.
 	Topics []ConsentTopic `json:"topics"`
+	// The Connection the verified email address rests on, when an Owner or Admin vouched for the
+	// subscribers of its service (ADR 0428); null otherwise. It is no consent.
+	EmailVerifiedThrough NilConsentConnection `json:"emailVerifiedThrough"`
 }
 
 // GetChannels returns the value of Channels.
@@ -18426,6 +18542,11 @@ func (s *ContactConsent) GetTopics() []ConsentTopic {
 	return s.Topics
 }
 
+// GetEmailVerifiedThrough returns the value of EmailVerifiedThrough.
+func (s *ContactConsent) GetEmailVerifiedThrough() NilConsentConnection {
+	return s.EmailVerifiedThrough
+}
+
 // SetChannels sets the value of Channels.
 func (s *ContactConsent) SetChannels(val []ChannelConsent) {
 	s.Channels = val
@@ -18444,6 +18565,11 @@ func (s *ContactConsent) SetBroadcasts(val []ConsentBroadcast) {
 // SetTopics sets the value of Topics.
 func (s *ContactConsent) SetTopics(val []ConsentTopic) {
 	s.Topics = val
+}
+
+// SetEmailVerifiedThrough sets the value of EmailVerifiedThrough.
+func (s *ContactConsent) SetEmailVerifiedThrough(val NilConsentConnection) {
+	s.EmailVerifiedThrough = val
 }
 
 // The public details of a System event. The containing history row supplies identity and time.
@@ -43183,6 +43309,72 @@ func (o NilConnectionSettingsFault) Ptr() *ConnectionSettingsFault {
 	return &v
 }
 
+// NewNilConsentConnection returns new NilConsentConnection with value set to v.
+func NewNilConsentConnection(v ConsentConnection) NilConsentConnection {
+	return NilConsentConnection{
+		Value: v,
+	}
+}
+
+// NilConsentConnection is nullable ConsentConnection.
+type NilConsentConnection struct {
+	Value ConsentConnection
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilConsentConnection) SetTo(v ConsentConnection) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilConsentConnection) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilConsentConnection) SetToNull() {
+	o.Null = true
+	var v ConsentConnection
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilConsentConnection) Get() (v ConsentConnection, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilConsentConnection) Or(d ConsentConnection) ConsentConnection {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilConsentConnectionFromPtr returns new NilConsentConnection with value set to *v.
+//
+// A nil v is null.
+func NewNilConsentConnectionFromPtr(v *ConsentConnection) NilConsentConnection {
+	if v == nil {
+		return NilConsentConnection{
+			Null: true,
+		}
+	}
+	return NewNilConsentConnection(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilConsentConnection) Ptr() *ConsentConnection {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewNilConsentReturnVia returns new NilConsentReturnVia with value set to v.
 func NewNilConsentReturnVia(v ConsentReturnVia) NilConsentReturnVia {
 	return NilConsentReturnVia{
@@ -53457,6 +53649,71 @@ func NewOptConnectionSettingsFromPtr(v *ConnectionSettings) OptConnectionSetting
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
 func (o OptConnectionSettings) Ptr() *ConnectionSettings {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptConnectionSubscribers returns new OptConnectionSubscribers with value set to v.
+func NewOptConnectionSubscribers(v ConnectionSubscribers) OptConnectionSubscribers {
+	return OptConnectionSubscribers{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptConnectionSubscribers is optional ConnectionSubscribers.
+type OptConnectionSubscribers struct {
+	Value ConnectionSubscribers
+	Set   bool
+}
+
+// IsSet returns true if OptConnectionSubscribers was set.
+func (o OptConnectionSubscribers) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptConnectionSubscribers) Reset() {
+	var v ConnectionSubscribers
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptConnectionSubscribers) SetTo(v ConnectionSubscribers) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptConnectionSubscribers) Get() (v ConnectionSubscribers, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptConnectionSubscribers) Or(d ConnectionSubscribers) ConnectionSubscribers {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptConnectionSubscribersFromPtr returns new OptConnectionSubscribers with value set to *v.
+//
+// A nil v is not set.
+func NewOptConnectionSubscribersFromPtr(v *ConnectionSubscribers) OptConnectionSubscribers {
+	if v == nil {
+		return OptConnectionSubscribers{}
+	}
+	return NewOptConnectionSubscribers(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptConnectionSubscribers) Ptr() *ConnectionSubscribers {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -111937,6 +112194,11 @@ type SiteUpdateConnectionInput struct {
 	// that leaves Won cancels its Order. False makes no more of them and removes none; omit to keep. True
 	// is refused for a Provider that reports no won deals.
 	CountWonDeals OptBool `json:"countWonDeals"`
+	// Treat the email addresses of this service's subscribers as verified, those here already and those
+	// who come later, of people whose consent is recorded (ADR 0428). False takes that back from the
+	// addresses verified this way alone; omit to keep. True is refused while the service has brought no
+	// subscriber.
+	VouchForSubscribers OptBool `json:"vouchForSubscribers"`
 	// The resource's `id` as read: taken and ignored.
 	ID jx.Raw `json:"id"`
 	// The resource's `providerId` as read: taken and ignored.
@@ -111959,6 +112221,8 @@ type SiteUpdateConnectionInput struct {
 	ProviderLimit jx.Raw `json:"providerLimit"`
 	// The resource's `wonDealsCountedSince` as read: taken and ignored.
 	WonDealsCountedSince jx.Raw `json:"wonDealsCountedSince"`
+	// The resource's `subscribersVouchedSince` as read: taken and ignored.
+	SubscribersVouchedSince jx.Raw `json:"subscribersVouchedSince"`
 	// The resource's `standing` as read: taken and ignored.
 	Standing jx.Raw `json:"standing"`
 	// The resource's `status` as read: taken and ignored.
@@ -111977,6 +112241,10 @@ type SiteUpdateConnectionInput struct {
 	WaitingDeliveries jx.Raw `json:"waitingDeliveries"`
 	// The resource's `wonDeals` as read: taken and ignored.
 	WonDeals jx.Raw `json:"wonDeals"`
+	// The resource's `subscribers` as read: taken and ignored.
+	Subscribers jx.Raw `json:"subscribers"`
+	// The resource's `subscribersUnread` as read: taken and ignored.
+	SubscribersUnread jx.Raw `json:"subscribersUnread"`
 }
 
 // GetName returns the value of Name.
@@ -112002,6 +112270,11 @@ func (s *SiteUpdateConnectionInput) GetMaxPerDay() OptNilMaxPerDay {
 // GetCountWonDeals returns the value of CountWonDeals.
 func (s *SiteUpdateConnectionInput) GetCountWonDeals() OptBool {
 	return s.CountWonDeals
+}
+
+// GetVouchForSubscribers returns the value of VouchForSubscribers.
+func (s *SiteUpdateConnectionInput) GetVouchForSubscribers() OptBool {
+	return s.VouchForSubscribers
 }
 
 // GetID returns the value of ID.
@@ -112059,6 +112332,11 @@ func (s *SiteUpdateConnectionInput) GetWonDealsCountedSince() jx.Raw {
 	return s.WonDealsCountedSince
 }
 
+// GetSubscribersVouchedSince returns the value of SubscribersVouchedSince.
+func (s *SiteUpdateConnectionInput) GetSubscribersVouchedSince() jx.Raw {
+	return s.SubscribersVouchedSince
+}
+
 // GetStanding returns the value of Standing.
 func (s *SiteUpdateConnectionInput) GetStanding() jx.Raw {
 	return s.Standing
@@ -112104,6 +112382,16 @@ func (s *SiteUpdateConnectionInput) GetWonDeals() jx.Raw {
 	return s.WonDeals
 }
 
+// GetSubscribers returns the value of Subscribers.
+func (s *SiteUpdateConnectionInput) GetSubscribers() jx.Raw {
+	return s.Subscribers
+}
+
+// GetSubscribersUnread returns the value of SubscribersUnread.
+func (s *SiteUpdateConnectionInput) GetSubscribersUnread() jx.Raw {
+	return s.SubscribersUnread
+}
+
 // SetName sets the value of Name.
 func (s *SiteUpdateConnectionInput) SetName(val Name) {
 	s.Name = val
@@ -112127,6 +112415,11 @@ func (s *SiteUpdateConnectionInput) SetMaxPerDay(val OptNilMaxPerDay) {
 // SetCountWonDeals sets the value of CountWonDeals.
 func (s *SiteUpdateConnectionInput) SetCountWonDeals(val OptBool) {
 	s.CountWonDeals = val
+}
+
+// SetVouchForSubscribers sets the value of VouchForSubscribers.
+func (s *SiteUpdateConnectionInput) SetVouchForSubscribers(val OptBool) {
+	s.VouchForSubscribers = val
 }
 
 // SetID sets the value of ID.
@@ -112184,6 +112477,11 @@ func (s *SiteUpdateConnectionInput) SetWonDealsCountedSince(val jx.Raw) {
 	s.WonDealsCountedSince = val
 }
 
+// SetSubscribersVouchedSince sets the value of SubscribersVouchedSince.
+func (s *SiteUpdateConnectionInput) SetSubscribersVouchedSince(val jx.Raw) {
+	s.SubscribersVouchedSince = val
+}
+
 // SetStanding sets the value of Standing.
 func (s *SiteUpdateConnectionInput) SetStanding(val jx.Raw) {
 	s.Standing = val
@@ -112227,6 +112525,16 @@ func (s *SiteUpdateConnectionInput) SetWaitingDeliveries(val jx.Raw) {
 // SetWonDeals sets the value of WonDeals.
 func (s *SiteUpdateConnectionInput) SetWonDeals(val jx.Raw) {
 	s.WonDeals = val
+}
+
+// SetSubscribers sets the value of Subscribers.
+func (s *SiteUpdateConnectionInput) SetSubscribers(val jx.Raw) {
+	s.Subscribers = val
+}
+
+// SetSubscribersUnread sets the value of SubscribersUnread.
+func (s *SiteUpdateConnectionInput) SetSubscribersUnread(val jx.Raw) {
+	s.SubscribersUnread = val
 }
 
 // Site request body for updating a contact: the fields the console edits, written whole (ADR 0203). A

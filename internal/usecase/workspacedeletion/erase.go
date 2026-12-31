@@ -32,6 +32,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/connectionimportstream"
 	"github.com/getsphericon/sphericon/ent/connectionlimiter"
+	"github.com/getsphericon/sphericon/ent/connectionsubscriber"
 	"github.com/getsphericon/sphericon/ent/connectionsyncrun"
 	"github.com/getsphericon/sphericon/ent/connectiontopicsubscription"
 	"github.com/getsphericon/sphericon/ent/consentstamp"
@@ -405,6 +406,7 @@ func (m *UseCase) eraseSteps() []eraseStep {
 		stepOf((*ent.Scoped).Hold, hold.IDIn),
 		stepOf((*ent.Scoped).ConnectionLimiter, connectionlimiter.IDIn),
 		stepOf((*ent.Scoped).IntegrationLimiter, integrationlimiter.IDIn),
+		stepOf((*ent.Scoped).ConnectionSubscriber, connectionsubscriber.IDIn),
 		stepOf((*ent.Scoped).ConnectionImportStream, connectionimportstream.IDIn),
 		stepOf((*ent.Scoped).ConnectionSyncRun, connectionsyncrun.IDIn),
 		stepOf((*ent.Scoped).ConnectionTopicSubscription, connectiontopicsubscription.IDIn),

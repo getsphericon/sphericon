@@ -86,7 +86,10 @@ function EmailConsent({ workspaceId, contactId, verification }: Props) {
         </Group>
       </PageHeader>
       <EmailState email={email} />
-      <AddressVerification verification={verification} />
+      <AddressVerification
+        verification={verification}
+        connectionName={consent.emailVerifiedThrough?.name}
+      />
       {email.confirmation ? (
         <ConfirmationList
           confirmation={email.confirmation}
@@ -153,7 +156,13 @@ function ConfirmationRequestButton({
 // AddressVerification says whether the address was shown to be the person's, and how and when; one
 // confirmed in a Captured message says that it counts for a Test inbox alone. There is no way to mark
 // it by hand: a Member sends the confirmation email.
-function AddressVerification({ verification }: Pick<Props, 'verification'>) {
+function AddressVerification({
+  verification,
+  connectionName,
+}: Pick<Props, 'verification'> & {
+  // The Connection whose subscribers somebody vouched for, when the address rests on that.
+  connectionName: string | undefined
+}) {
   const { t } = useTranslation()
   const { formatDateTime } = useFormat()
   const vias = useEmailVerifiedVias()
@@ -165,7 +174,10 @@ function AddressVerification({ verification }: Pick<Props, 'verification'>) {
       return t(($) => $.contacts.capturedOnly)
     }
     return t(($) => $.contacts.emailVerified, {
-      how: vias[verification.via],
+      how:
+        connectionName === undefined
+          ? vias[verification.via]
+          : t(($) => $.contacts.emailVerifiedThrough, { connection: connectionName }),
       at: formatDateTime(verification.verifiedAt),
     })
   }

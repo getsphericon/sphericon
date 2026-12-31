@@ -50,7 +50,7 @@ func TestEveryReferenceToAContactHasAMergeDecision(t *testing.T) {
 	references := contactReferences()
 	assert.ElementsMatch(t, []string{
 		// Move history and consent references in place.
-		"bindings", "business_event_deliveries", "confirmations", "engagement_tracking_consents", "events", "notifies", "orders", "outbound_messages", "result_credits", "rule_firings", "start_tokens", "suppressions", "tracking_attempts", "unsubscribes", "visitors", "webhook_deliveries", "whatsapp_user_keys",
+		"bindings", "business_event_deliveries", "confirmations", "connection_subscribers", "engagement_tracking_consents", "events", "notifies", "orders", "outbound_messages", "result_credits", "rule_firings", "start_tokens", "suppressions", "tracking_attempts", "unsubscribes", "visitors", "webhook_deliveries", "whatsapp_user_keys",
 		// Keep the survivor's fields, join tags and retain the dates' original stamps.
 		"contact_dates", "contact_tags",
 		// Go with the other Contact: the survivor's are found again from the Events of both.
