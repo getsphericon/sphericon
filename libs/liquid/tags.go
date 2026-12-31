@@ -257,6 +257,7 @@ func (loop loopRenderer) render(iter iterable, w io.Writer, ctx render.Context) 
 	}(ctx.Get(forloopVarName), ctx.Get(loop.Variable))
 
 	cycleMap := map[string]int{}
+	// contractcopy-ignore-next-line -- the names of Liquid's forloop object, not the two Sources of a Contact
 	forloopMap := map[string]any{
 		"first": false, "last": false, "index": 0, "index0": 0, "rindex": 0, "rindex0": 0, "length": 0,
 		".cycles": cycleMap,

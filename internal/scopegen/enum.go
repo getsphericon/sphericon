@@ -382,6 +382,14 @@ var ConditionOperators = Table{
 		operatorEnum("ChannelStateOperator", "", "whether a channelState leaf asks the Contact's Channel state to be one of its states or none of them"),
 		operatorEnum("EventCountOperator", "", "how an event leaf bounds the count of the Contact's Events"),
 		Enum{
+			Schema:  "SourceDetail",
+			Doc:     []string{"SourceDetail is what a Source says beside its kind, which a sourceDetail leaf tests."},
+			Type:    "SourceDetail",
+			Prefix:  "Detail",
+			List:    "SourceDetails",
+			ListDoc: []string{"SourceDetails is every SourceDetail, in the contract's order."},
+		},
+		Enum{
 			Schema:  "MessageSender",
 			Doc:     []string{"Sender is what sends the message a message's System event is about, which a sentBy leaf names."},
 			Type:    "Sender",
@@ -472,6 +480,7 @@ var ConditionKinds = Table{
 				}},
 				{Schema: "PropertyTest", List: "PropertyTests", Doc: []string{"PropertyTests is every scalar TestKind a property leaf takes."}},
 				{Schema: "EventPropertyTest", List: "EventPropertyTests", Doc: []string{"EventPropertyTests is every TestKind a test of an Event property takes."}},
+				{Schema: "SourceKindTest", List: "SourceKindTests", Doc: []string{"SourceKindTests is every TestKind a source leaf takes."}},
 				{Schema: "EngagementTrackingTest", List: "EngagementTrackingTests", Doc: []string{
 					"EngagementTrackingTests is every TestKind an engagementTracking leaf takes.",
 				}},

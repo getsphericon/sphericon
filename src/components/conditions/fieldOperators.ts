@@ -9,6 +9,7 @@ import {
   StateOperator,
 } from '../../generated/site-orval/models.ts'
 import type { SiteCustomFieldResource } from '../../generated/site-orval/models.ts'
+import { sourceKnownLabels } from '../../utils/contactSourceKinds.ts'
 import { leafTests, listOperator, namedOperator, operatorName, testOperators } from './condition.ts'
 import type { NamedOperator, TestKind } from './condition.ts'
 
@@ -114,14 +115,28 @@ export function systemPropertyOperators(t: TFunction, kind: string): Operator[] 
 // An Engagement tracking consent is granted or denied, or none is recorded: it is or is not a state
 // picked as the value (its text test takes the contract's StateOperator only), or it is set or not.
 const stateComparisons = new Set<string>(Object.values(StateOperator))
-export function trackingOperators(t: TFunction): Operator[] {
-  return leafTests.engagementTracking.flatMap((kind) =>
+function stateOperators(t: TFunction, kinds: readonly TestKind[]): Operator[] {
+  return kinds.flatMap((kind) =>
     testOperators[kind]
       .filter(
         (named: NamedOperator) => named.kind !== 'text' || stateComparisons.has(named.operator),
       )
       .map((named: NamedOperator) => operator(t, named, true)),
   )
+}
+
+export function trackingOperators(t: TFunction): Operator[] {
+  return stateOperators(t, leafTests.engagementTracking)
+}
+
+// The kind of a Source is or is not one picked as the value, or is known or not: an unknown Source is
+// one the Contact's history says nothing of, which is not a direct one.
+export function sourceKindOperators(t: TFunction): Operator[] {
+  const known = new Map<string, string>(Object.entries(sourceKnownLabels(t)))
+  return stateOperators(t, leafTests.source).map((offered) => ({
+    ...offered,
+    label: known.get(offered.name) ?? offered.label,
+  }))
 }
 
 // A Tag is had or not, by its name, typed as the value.

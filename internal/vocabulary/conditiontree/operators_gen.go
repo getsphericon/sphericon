@@ -145,6 +145,31 @@ var EventCountOperators = []EventCountOperator{
 	AtMost,
 }
 
+// SourceDetail is what a Source says beside its kind, which a sourceDetail leaf tests.
+type SourceDetail string
+
+// The values of the contract's SourceDetail enum, in its order.
+const (
+	DetailCampaignID   SourceDetail = "campaignId"
+	DetailCampaignName SourceDetail = "campaignName"
+	DetailUtmSource    SourceDetail = "utmSource"
+	DetailUtmMedium    SourceDetail = "utmMedium"
+	DetailUtmTerm      SourceDetail = "utmTerm"
+	DetailUtmContent   SourceDetail = "utmContent"
+	DetailReferrer     SourceDetail = "referrer"
+)
+
+// SourceDetails is every SourceDetail, in the contract's order.
+var SourceDetails = []SourceDetail{
+	DetailCampaignID,
+	DetailCampaignName,
+	DetailUtmSource,
+	DetailUtmMedium,
+	DetailUtmTerm,
+	DetailUtmContent,
+	DetailReferrer,
+}
+
 // Sender is what sends the message a message's System event is about, which a sentBy leaf names.
 type Sender string
 

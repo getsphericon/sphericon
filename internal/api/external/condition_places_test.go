@@ -22,6 +22,10 @@ const (
 		{"kind":"attribute","attribute":"phone","test":{"kind":"presence","operator":"set"}},
 		{"kind":"birthday","test":{"kind":"moment","operator":"before","day":"2000-01-02"}},
 		{"kind":"tag","name":"vip","operator":"has"},
+		{"kind":"source","position":"first","test":{"kind":"text","operator":"neq","value":"direct"}},
+		{"kind":"source","position":"last","test":{"kind":"presence","operator":"notSet"}},
+		{"kind":"sourceDetail","position":"last","detail":"campaignName","test":{"kind":"text","operator":"contains","value":"sale"}},
+		{"kind":"sourceDetail","position":"first","detail":"referrer","test":{"kind":"presence","operator":"set"}},
 		{"kind":"group","combinator":"or","not":true,"entries":[
 			{"kind":"channelState","channel":"telegram","operator":"is","states":["none"]},
 			{"kind":"channelState","channel":"sms","operator":"isNot","states":["may_receive","needs_confirmation"]},

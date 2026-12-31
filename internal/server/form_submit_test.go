@@ -17,6 +17,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
 	entvisitor "github.com/getsphericon/sphericon/ent/visitor"
 	collectapi "github.com/getsphericon/sphericon/gen/collect"
@@ -77,6 +78,52 @@ func TestAFormSubmissionStartsItsPublishedAutomationOnce(t *testing.T) {
 		lo.Map(enrollments.Items, func(enrollment siteapi.EnrollmentResource, _ int) siteapi.EntityID {
 			return enrollment.ContactID
 		}))
+}
+
+// The job of the form's Trigger and the step after it run before the job of the Sources, and the first
+// Branch reads the Source of the visit the form has just tied to the Contact (ADR 0425).
+func TestABranchAfterAFormReadsTheSourcesTheFormIdentified(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	editor := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	workspace := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
+	formID := testhelper.EID[siteapi.EntityID](fixtures.OnsiteFormAcmeGraceID)
+	const visitor, email = "came-by-ad-device", "came-by-ad@example.com"
+	// test writes: expose the form the Visitor submits.
+	_, err := editor.SiteOnsiteFormsPublish(ctx, &siteapi.RevisionInput{Revision: 1},
+		siteapi.SiteOnsiteFormsPublishParams{WorkspaceID: workspace, OnsiteFormID: formID})
+	require.NoError(t, err)
+	version := displayedFormVersion(t, env, fixtures.AcmeCollectKey, formID)
+	require.NotEmpty(t, version)
+	branch := `{"type":"branch","paths":[{"condition":{"kind":"group","combinator":"and","entries":[` +
+		`{"kind":"source","position":"first","test":{"kind":"text","operator":"eq","value":"paid_search"}}]},` +
+		`"steps":[{"type":"apply_tag","tag":"came-by-ad"}]}],"otherwise":{"steps":[]}}`
+	// test writes: save a Branch on the Sources before a submission has been recorded.
+	created, err := editor.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{
+		Name: "Splits the leads of an ad", Trigger: testhelper.SiteTrigger(systemevent.OnsiteFormSubmitted),
+		Steps: siteapi.NewOptAutomationPathInput(testhelper.SitePath(testhelper.SiteBranch(t, branch))),
+	}, siteapi.SiteAutomationsCreateParams{WorkspaceID: workspace})
+	require.NoError(t, err)
+	// test writes: activate the Trigger so the actual worker can make an Enrollment.
+	_, err = editor.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: created.Revision},
+		siteapi.SiteAutomationsPublishParams{WorkspaceID: workspace, AutomationID: created.ID})
+	require.NoError(t, err)
+	// test writes: the anonymous visit from an ad whose Source the Branch reads.
+	require.NoError(t, env.Bus.WithinTx(ctx, func(tx *ent.Client) error {
+		return env.Bus.PublishIn(ctx, tx, &contactevents.VisitStarted{
+			WorkspaceID: fixtures.AcmeID, VisitorID: visitor, OccurredAt: time.Now().Add(-time.Hour),
+			Properties: map[string]any{"url": "https://dest.test/x", "gclid": "abc"},
+		})
+	}))
+
+	submitted := submitDisplayedForm(t, env, formID, version, fixtures.AcmeCollectKey, "came-by-ad-filling", visitor, email, false)
+	require.Equal(t, http.StatusOK, submitted.Code, submitted.Body.String())
+	env.PerformEnqueuedJobs(t, jobs.EvaluateTriggerArgs{})
+	env.RunQueuedSteps(t, env.Steps())
+
+	person, err := env.DB.Scoped(fixtures.AcmeID).Contact().Query().Where(contact.Email(email)).WithTags().Only(ctx)
+	require.NoError(t, err)
+	assert.Equal(t, []string{"came-by-ad"}, lo.Map(person.Edges.Tags, func(tg *ent.Tag, _ int) string { return tg.Name }))
 }
 
 func TestFormHostAnswersASubmitWithTheHoneypotFilledAsAcceptedAndCountsItAsSpam(t *testing.T) {

@@ -33,6 +33,24 @@ const CASES: [string, SegmentCondition, string][] = [
     'Did "email.opened", where machine is false and captured is true',
   ],
   [
+    'the tests of the sources, an unknown kind in its own words',
+    and(
+      {
+        kind: 'source',
+        position: 'last',
+        test: { kind: 'text', operator: 'eq', value: 'paid_search' },
+      },
+      { kind: 'source', position: 'first', test: { kind: 'presence', operator: 'notSet' } },
+      {
+        kind: 'sourceDetail',
+        position: 'last',
+        detail: 'campaignName',
+        test: { kind: 'text', operator: 'neq', value: 'Spring' },
+      },
+    ),
+    'Last source: kind is Paid search and First source: kind is unknown and Last source: campaign name is not "Spring"',
+  ],
+  [
     'the order tests',
     and(
       { kind: 'order', test: { measure: 'count', operator: 'atLeast', times: 2 } },

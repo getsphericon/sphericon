@@ -50,6 +50,8 @@ import {
   ContactFieldOperation,
   EngagementTrackingChannel,
   EngagementTrackingState,
+  SourceDetail,
+  SourcePosition,
   EventCountOperator,
   LineKey,
   MessageSender,
@@ -65,6 +67,7 @@ import {
 } from '../../generated/site-orval/site-events/site-events.ts'
 import { getSiteTagsListQueryOptions } from '../../generated/site-orval/site-tags/site-tags.ts'
 import { useEventActionGroups } from '../../hooks/useEventActionLabel.ts'
+import { contactSourceKindLabels } from '../../utils/contactSourceKinds.ts'
 import { tagSuggestionsParams } from '../../utils/listParams.ts'
 import { countableEventActions, systemEventFilterKinds } from '../../utils/systemEvents.ts'
 import { Icon } from '../Icon.tsx'
@@ -88,6 +91,7 @@ import {
   toDraft,
   toQuery,
   trackingFieldId,
+  sourceFieldId,
 } from './condition.ts'
 import type { AnyCondition, ConditionDraft, ConditionPlace } from './condition.ts'
 import { ConditionValueEditor } from './ConditionValueEditor.tsx'
@@ -102,6 +106,7 @@ import {
   orderBoundOperators,
   orderLastOperators,
   propertyOperators,
+  sourceKindOperators,
   systemPropertyOperators,
   tagOperators,
   trackingOperators,
@@ -175,6 +180,27 @@ function contactFields(t: TFunction): Field[] {
       label: t(($) => $.conditions.fields.tag),
       operators: tagOperators(t),
     },
+    // The Contact's first and last Source (ADR 0425): the kind, picked from a list, and what the
+    // address or the lead said of it, as text.
+    ...Object.values(SourcePosition).flatMap((position) => [
+      {
+        name: sourceFieldId(position),
+        label: t(($) => $.conditions.sourceFields[position].kind),
+        operators: sourceKindOperators(t),
+        valueEditorType: 'select' as const,
+        values: Object.entries(contactSourceKindLabels(t)).map(([name, label]) => ({
+          name,
+          label,
+        })),
+      },
+      ...Object.values(SourceDetail).map((detail) => ({
+        name: sourceFieldId(position, detail),
+        label: t(($) => $.conditions.sourceFields[position][detail]),
+        operators: attributeOperators(t),
+        // The page is compared as it is stored, a whole address, so the input shows one.
+        ...(detail === SourceDetail.referrer ? { placeholder: 'https://example.com/page' } : {}),
+      })),
+    ]),
     // The Contact's state on the Channel as a Broadcast meets it (ADR 0213): one of the states
     // picked from the list, or none of them.
     ...STATE_CHANNELS.map((channel) => ({

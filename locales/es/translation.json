@@ -2005,6 +2005,32 @@
     },
     "sentByOperator": "es",
     "showArchivedSenders": "Incluir campañas y automatizaciones archivadas",
+    "sourceFields": {
+      "first": {
+        "campaignId": "Primera procedencia: ID de campaña",
+        "campaignName": "Primera procedencia: nombre de campaña",
+        "kind": "Primera procedencia: tipo",
+        "referrer": "Primera procedencia: página de referencia",
+        "utmContent": "Primera procedencia: contenido UTM",
+        "utmMedium": "Primera procedencia: medio UTM",
+        "utmSource": "Primera procedencia: fuente UTM",
+        "utmTerm": "Primera procedencia: término UTM"
+      },
+      "last": {
+        "campaignId": "Última procedencia: ID de campaña",
+        "campaignName": "Última procedencia: nombre de campaña",
+        "kind": "Última procedencia: tipo",
+        "referrer": "Última procedencia: página de referencia",
+        "utmContent": "Última procedencia: contenido UTM",
+        "utmMedium": "Última procedencia: medio UTM",
+        "utmSource": "Última procedencia: fuente UTM",
+        "utmTerm": "Última procedencia: término UTM"
+      }
+    },
+    "sourceKnownOperators": {
+      "notSet": "es desconocido",
+      "set": "se conoce"
+    },
     "stepMessage": "Mensaje de {{step}}",
     "textOperators": {
       "beginsWith": "empieza por",
@@ -2901,7 +2927,7 @@
       "referrer": "Página de referencia",
       "term": "Término",
       "unknown": "Desconocida",
-      "unknownDescription": "Ninguna visita ni lead dio una procedencia: la persona rechazó el seguimiento, todas sus visitas llegaron desde referencias excluidas, o el contacto se importó o se añadió de otra forma. Un contacto anterior al registro de procedencias las recibe con su próxima visita o lead, cuando se identifica o cuando cambian las referencias excluidas.",
+      "unknownDescription": "Ninguna visita ni lead dio una procedencia: la persona rechazó el seguimiento, todas sus visitas llegaron desde referencias excluidas, o el contacto se importó o se añadió de otra forma. Un contacto anterior al registro de procedencias las recibe con su próxima visita o lead, cuando una identificación trae sus visitas anteriores, cuando se fusionan dos contactos o cuando cambian las referencias excluidas.",
       "utmSource": "Fuente UTM",
       "when": "Cuándo"
     },

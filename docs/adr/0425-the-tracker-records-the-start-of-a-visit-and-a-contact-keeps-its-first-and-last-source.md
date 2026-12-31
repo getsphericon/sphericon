@@ -104,6 +104,12 @@ Building it settled the following:
   whoever came last, whichever of the two is kept. The kept ones of the Contact that goes are deleted with it, and the
   preview shows the Events that move, not the sources they will give.
 - **Both are read** on the profile, in Conditions, in the external API, in the export and in the Warehouse feed.
+- **A Condition reads an unknown Source, and a part a Source does not give, as a missing value**
+  ([[0247-a-custom-field-test-is-two-valued-and-typed-by-the-field]]): every comparison fails, "is not" included, and
+  "is not set" and a negated group hold. `direct` is a kind like the others.
+- A Condition judged once for one Contact (a Rule's, a Branch's, a Wait for event's) finds that Contact's Sources
+  first when it reads one, since the job of the Event that asks and the job of the Sources run in no order
+  ([[0235-a-rule-or-trigger-of-an-order-event-runs-after-the-order-is-recorded]] refused the same race for Orders).
 
 ### The name
 

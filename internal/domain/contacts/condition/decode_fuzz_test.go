@@ -28,6 +28,8 @@ func FuzzDecodeReadsAnyDocument(f *testing.F) {
 	f.Add(`{"kind":"group","combinator":"or","not":true,"entries":[{"kind":"event","selection":{"kind":"system","action":"message.clicked","channels":["sms"]},"operator":"atMost","times":0}]}`)
 	f.Add(`{"kind":"group","combinator":"and","entries":"nope"}`)
 	f.Add(`{"kind":"customField","key":"","test":{"kind":"text","operator":"eq","value":{"a":1}}}`)
+	f.Add(`{"kind":"source","position":"last","test":{"kind":"text","operator":"neq","value":"direct"}}`)
+	f.Add(`{"kind":"sourceDetail","position":"first","detail":"utmSource","test":{"kind":"presence","operator":"notSet"}}`)
 	f.Add(`{"kind":"channelState","channel":"telegram","operator":"isNot","states":["none"]}`)
 	f.Add(`{"kind":"channelState","channel":"sms","operator":"is","states":["may_receive","needs_confirmation"]}`)
 	f.Add(`{"kind":"engagementTracking","channel":"telegram","test":{"kind":"text","operator":"neq","value":"denied"}}`)

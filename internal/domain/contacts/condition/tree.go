@@ -273,6 +273,8 @@ func walkPropertySources(g conditiontree.Group, prefix string, visit func(proper
 // ChannelStateOperator or an event leaf's EventCountOperator.
 type entry struct {
 	Kind       conditiontree.Kind           `json:"kind"`
+	Position   string                       `json:"position"`
+	Detail     conditiontree.SourceDetail   `json:"detail"`
 	Attribute  conditiontree.Attribute      `json:"attribute"`
 	Channel    string                       `json:"channel"`
 	Name       string                       `json:"name"`
@@ -351,6 +353,10 @@ func decodeEntry(raw json.RawMessage, p place, sub func(conditiontree.Group) (no
 			return nil, i18n.Error(i18n.ConditionsTagNameRequired, nil)
 		}
 		return tagLeaf{name: name, test: has}, nil
+	case conditiontree.KindSource:
+		return decodeSource(e)
+	case conditiontree.KindSourceDetail:
+		return decodeSourceDetail(e)
 	case conditiontree.KindChannelState:
 		return decodeChannelState(e)
 	case conditiontree.KindEngagementTracking:

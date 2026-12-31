@@ -81,7 +81,7 @@ func referencesOf(g group, from position) []Reference {
 			if n.path != nil {
 				out = append(out, filterReferencesOf(n.action, n.path.tree, at.then(inFilter))...)
 			}
-		case attributeLeaf, birthdayLeaf, tagLeaf, customFieldLeaf, propertyLeaf, stepMessageLeaf, channelStateLeaf, engagementTrackingLeaf, orderCountLeaf, orderRevenueLeaf, orderLastLeaf:
+		case attributeLeaf, birthdayLeaf, tagLeaf, customFieldLeaf, propertyLeaf, stepMessageLeaf, channelStateLeaf, engagementTrackingLeaf, sourceLeaf, orderCountLeaf, orderRevenueLeaf, orderLastLeaf:
 		}
 	}
 	return out

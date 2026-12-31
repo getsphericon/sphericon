@@ -35,6 +35,48 @@
   broadcast_id: 900
   created_at: '2026-01-03 10:00:00'
   updated_at: '2026-01-03 10:00:00'
+# Oscorp, the Contacts a Condition on a Source tells apart (GLOSSARY: Condition): Anna found the site by a
+# search and came back by an ad, Andy only ever came directly, and Bella's Source is unknown.
+- id: 5540
+  workspace_id: 57
+  contact_id: 5540
+  position: first
+  kind: organic_search
+  occurred_at: '2026-01-02 10:00:00'
+  referrer: 'https://www.google.com/'
+  created_at: '2026-01-02 10:00:00'
+  updated_at: '2026-01-02 10:00:00'
+- id: 5541
+  workspace_id: 57
+  contact_id: 5540
+  position: last
+  kind: paid_search
+  occurred_at: '2026-02-02 10:00:00'
+  campaign_id: '2200'
+  campaign_name: 'Spring Sale'
+  utm_source: Google
+  utm_medium: cpc
+  utm_term: 'garden tools'
+  utm_content: 'banner-a'
+  referrer: 'https://news.example.com/Deals'
+  created_at: '2026-02-02 10:00:00'
+  updated_at: '2026-02-02 10:00:00'
+- id: 5542
+  workspace_id: 57
+  contact_id: 5541
+  position: first
+  kind: direct
+  occurred_at: '2026-01-03 10:00:00'
+  created_at: '2026-01-03 10:00:00'
+  updated_at: '2026-01-03 10:00:00'
+- id: 5543
+  workspace_id: 57
+  contact_id: 5541
+  position: last
+  kind: direct
+  occurred_at: '2026-01-03 10:00:00'
+  created_at: '2026-01-03 10:00:00'
+  updated_at: '2026-01-03 10:00:00'
 # Unheld's Mona: the Sources of EventUnheldMonaVisited, which repeat the address she had.
 - id: 3374000
   workspace_id: 3374000

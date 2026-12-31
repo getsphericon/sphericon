@@ -241,6 +241,9 @@ func (m *StepExecution) conditionHolds(ctx context.Context, s *ent.Scoped, run *
 	if err != nil {
 		return false, fmt.Errorf("read the kept events: %w", err)
 	}
+	if err := m.sources.FindBeforeReading(ctx, s, run.ContactID, cond.Group); err != nil {
+		return false, err
+	}
 	return m.conditions.Holds(ctx, s, condition.WaitForEventInput{ContactID: run.ContactID, Condition: *cond, Properties: run.EventProperties, Awaited: kept.awaited})
 }
 

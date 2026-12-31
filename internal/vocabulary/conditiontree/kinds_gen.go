@@ -13,6 +13,8 @@ const (
 	KindTag                Kind = "tag"
 	KindChannelState       Kind = "channelState"
 	KindEngagementTracking Kind = "engagementTracking"
+	KindSource             Kind = "source"
+	KindSourceDetail       Kind = "sourceDetail"
 	KindCustomField        Kind = "customField"
 	KindEvent              Kind = "event"
 	KindOrder              Kind = "order"
@@ -29,6 +31,8 @@ var SegmentKinds = []Kind{
 	KindTag,
 	KindChannelState,
 	KindEngagementTracking,
+	KindSource,
+	KindSourceDetail,
 	KindCustomField,
 	KindEvent,
 	KindOrder,
@@ -42,6 +46,8 @@ var RuleKinds = []Kind{
 	KindTag,
 	KindChannelState,
 	KindEngagementTracking,
+	KindSource,
+	KindSourceDetail,
 	KindCustomField,
 	KindEvent,
 	KindOrder,
@@ -56,6 +62,8 @@ var BranchKinds = []Kind{
 	KindTag,
 	KindChannelState,
 	KindEngagementTracking,
+	KindSource,
+	KindSourceDetail,
 	KindCustomField,
 	KindEvent,
 	KindOrder,
@@ -71,6 +79,8 @@ var WaitForEventKinds = []Kind{
 	KindTag,
 	KindChannelState,
 	KindEngagementTracking,
+	KindSource,
+	KindSourceDetail,
 	KindCustomField,
 	KindEvent,
 	KindOrder,
@@ -145,6 +155,12 @@ var EventPropertyTests = []TestKind{
 	TestPresence,
 	TestBoolean,
 	TestList,
+}
+
+// SourceKindTests is every TestKind a source leaf takes.
+var SourceKindTests = []TestKind{
+	TestText,
+	TestPresence,
 }
 
 // EngagementTrackingTests is every TestKind an engagementTracking leaf takes.

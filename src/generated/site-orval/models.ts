@@ -449,7 +449,7 @@ export interface PresenceTest {
 }
 
 /**
- * What a test of a Contact attribute asks of it, by `kind`
+ * What a test of a Contact attribute or of a detail of its source asks, by `kind`
  */
 export type AttributeTest = TextTest | PresenceTest;
 
@@ -512,7 +512,7 @@ export interface PresenceTestInput {
 }
 
 /**
- * What a test of a Contact attribute asks of it, by `kind`
+ * What a test of a Contact attribute or of a detail of its source asks, by `kind`
  */
 export type AttributeTestInput = TextTestInput | PresenceTestInput;
 
@@ -2821,6 +2821,120 @@ export interface EngagementTrackingLeaf {
   test: EngagementTrackingTest;
 }
 
+export type SourceLeafKind = typeof SourceLeafKind[keyof typeof SourceLeafKind];
+
+
+export const SourceLeafKind = {
+  source: 'source',
+} as const;
+
+/**
+ * Which of a Contact's two sources a test reads
+ */
+export type SourcePosition = typeof SourcePosition[keyof typeof SourcePosition];
+
+
+export const SourcePosition = {
+  first: 'first',
+  last: 'last',
+} as const;
+
+export type SourceKindStateTestKind = typeof SourceKindStateTestKind[keyof typeof SourceKindStateTestKind];
+
+
+export const SourceKindStateTestKind = {
+  text: 'text',
+} as const;
+
+/**
+ * What brought a contact: an ad (`paid_*`), an unpaid search result, a link in a social network or an email, a broadcast or automation of this workspace (`message`), an AI assistant, another site (`referral`), or nothing that is known of the visit (`direct`)
+ */
+export type ContactSourceKind = typeof ContactSourceKind[keyof typeof ContactSourceKind];
+
+
+export const ContactSourceKind = {
+  paid_search: 'paid_search',
+  paid_social: 'paid_social',
+  paid_other: 'paid_other',
+  organic_search: 'organic_search',
+  organic_social: 'organic_social',
+  email: 'email',
+  message: 'message',
+  ai_assistant: 'ai_assistant',
+  referral: 'referral',
+  direct: 'direct',
+} as const;
+
+/**
+ * A test of the kind of a Contact's source. eq holds where the source is of the kind `value`,
+ * neq where it is of another one. An unknown source (the Contact has none) fails both, so only the
+ * negation of a group holds for it; a `direct` source is a kind like any other.
+ */
+export interface SourceKindStateTest {
+  kind: SourceKindStateTestKind;
+  /** Whether the kind is the value, or another */
+  operator: StateOperator;
+  /** The kind compared with */
+  value: ContactSourceKind;
+}
+
+/**
+ * What a test of the kind of a Contact's source asks of it, by `kind`: a comparison with a kind,
+ * or a presence test, where `notSet` holds for an unknown source
+ */
+export type SourceKindTest = SourceKindStateTest | PresenceTest;
+
+/**
+ * A test of the kind of the Contact's first or last source (ADR 0425)
+ */
+export interface SourceLeaf {
+  kind: SourceLeafKind;
+  /** The first source or the last */
+  position: SourcePosition;
+  /** What it asks of the source's kind */
+  test: SourceKindTest;
+}
+
+export type SourceDetailLeafKind = typeof SourceDetailLeafKind[keyof typeof SourceDetailLeafKind];
+
+
+export const SourceDetailLeafKind = {
+  sourceDetail: 'sourceDetail',
+} as const;
+
+/**
+ * What a source says beside its kind
+ */
+export type SourceDetail = typeof SourceDetail[keyof typeof SourceDetail];
+
+
+export const SourceDetail = {
+  campaignId: 'campaignId',
+  campaignName: 'campaignName',
+  utmSource: 'utmSource',
+  utmMedium: 'utmMedium',
+  utmTerm: 'utmTerm',
+  utmContent: 'utmContent',
+  referrer: 'referrer',
+} as const;
+
+/**
+ * A test of one detail of the Contact's first or last source. A text test compares as on a Contact
+ * attribute. A detail the source does not give, and every detail of an unknown source, is a missing
+ * value: it fails every text test, `neq` included, and holds for `notSet`. `referrer` is the page
+ * before the visit as the source keeps it: scheme, host and path, such as
+ * `https://news.example.com/post`.
+ */
+export interface SourceDetailLeaf {
+  kind: SourceDetailLeafKind;
+  /** The first source or the last */
+  position: SourcePosition;
+  /** The detail tested */
+  detail: SourceDetail;
+  /** What it asks of the detail */
+  test: AttributeTest;
+}
+
 export type CustomFieldLeafKind = typeof CustomFieldLeafKind[keyof typeof CustomFieldLeafKind];
 
 
@@ -3292,7 +3406,7 @@ export interface StepMessageLeaf {
  * An entry of a Branch path's Condition, by `kind`: a Rule's, the property test reading the
  * Event the Enrollment began with, and the test of the Enrollment's own message
  */
-export type BranchConditionNode = BranchCondition | AttributeLeaf | BirthdayLeaf | TagLeaf | ChannelStateLeaf | EngagementTrackingLeaf | CustomFieldLeaf | EventLeaf | OrderLeaf | BranchPropertyLeaf | StepMessageLeaf;
+export type BranchConditionNode = BranchCondition | AttributeLeaf | BirthdayLeaf | TagLeaf | ChannelStateLeaf | EngagementTrackingLeaf | SourceLeaf | SourceDetailLeaf | CustomFieldLeaf | EventLeaf | OrderLeaf | BranchPropertyLeaf | StepMessageLeaf;
 
 /**
  * A Branch path's Condition: the tree of tests the Contact, on its live data when the Enrollment
@@ -3437,7 +3551,7 @@ export interface WaitForEventPropertyLeaf {
  * the Event the Enrollment began with. The test of the Enrollment's own message is a Branch's
  * only: a Wait for event on an open or click waits for one.
  */
-export type WaitForEventConditionNode = WaitForEventCondition | AttributeLeaf | BirthdayLeaf | TagLeaf | ChannelStateLeaf | EngagementTrackingLeaf | CustomFieldLeaf | EventLeaf | OrderLeaf | WaitForEventPropertyLeaf;
+export type WaitForEventConditionNode = WaitForEventCondition | AttributeLeaf | BirthdayLeaf | TagLeaf | ChannelStateLeaf | EngagementTrackingLeaf | SourceLeaf | SourceDetailLeaf | CustomFieldLeaf | EventLeaf | OrderLeaf | WaitForEventPropertyLeaf;
 
 /**
  * A Wait for event's Condition (ADR 0124, ADR 0180): the tree of tests the Contact, on its live
@@ -4374,6 +4488,74 @@ export interface EngagementTrackingLeafInput {
   test: EngagementTrackingTestInput;
 }
 
+export type SourceLeafInputKind = typeof SourceLeafInputKind[keyof typeof SourceLeafInputKind];
+
+
+export const SourceLeafInputKind = {
+  source: 'source',
+} as const;
+
+export type SourceKindStateTestInputKind = typeof SourceKindStateTestInputKind[keyof typeof SourceKindStateTestInputKind];
+
+
+export const SourceKindStateTestInputKind = {
+  text: 'text',
+} as const;
+
+/**
+ * A test of the kind of a Contact's source. eq holds where the source is of the kind `value`,
+ * neq where it is of another one. An unknown source (the Contact has none) fails both, so only the
+ * negation of a group holds for it; a `direct` source is a kind like any other.
+ */
+export interface SourceKindStateTestInput {
+  kind: SourceKindStateTestInputKind;
+  /** Whether the kind is the value, or another */
+  operator: StateOperator;
+  /** The kind compared with */
+  value: ContactSourceKind;
+}
+
+/**
+ * What a test of the kind of a Contact's source asks of it, by `kind`: a comparison with a kind,
+ * or a presence test, where `notSet` holds for an unknown source
+ */
+export type SourceKindTestInput = SourceKindStateTestInput | PresenceTestInput;
+
+/**
+ * A test of the kind of the Contact's first or last source (ADR 0425)
+ */
+export interface SourceLeafInput {
+  kind: SourceLeafInputKind;
+  /** The first source or the last */
+  position: SourcePosition;
+  /** What it asks of the source's kind */
+  test: SourceKindTestInput;
+}
+
+export type SourceDetailLeafInputKind = typeof SourceDetailLeafInputKind[keyof typeof SourceDetailLeafInputKind];
+
+
+export const SourceDetailLeafInputKind = {
+  sourceDetail: 'sourceDetail',
+} as const;
+
+/**
+ * A test of one detail of the Contact's first or last source. A text test compares as on a Contact
+ * attribute. A detail the source does not give, and every detail of an unknown source, is a missing
+ * value: it fails every text test, `neq` included, and holds for `notSet`. `referrer` is the page
+ * before the visit as the source keeps it: scheme, host and path, such as
+ * `https://news.example.com/post`.
+ */
+export interface SourceDetailLeafInput {
+  kind: SourceDetailLeafInputKind;
+  /** The first source or the last */
+  position: SourcePosition;
+  /** The detail tested */
+  detail: SourceDetail;
+  /** What it asks of the detail */
+  test: AttributeTestInput;
+}
+
 export type CustomFieldLeafInputKind = typeof CustomFieldLeafInputKind[keyof typeof CustomFieldLeafInputKind];
 
 
@@ -4748,7 +4930,7 @@ export interface StepMessageLeafInput {
  * An entry of a Branch path's Condition, by `kind`: a Rule's, the property test reading the
  * Event the Enrollment began with, and the test of the Enrollment's own message
  */
-export type BranchConditionNodeInput = BranchConditionInput | AttributeLeafInput | BirthdayLeafInput | TagLeafInput | ChannelStateLeafInput | EngagementTrackingLeafInput | CustomFieldLeafInput | EventLeafInput | OrderLeafInput | BranchPropertyLeafInput | StepMessageLeafInput;
+export type BranchConditionNodeInput = BranchConditionInput | AttributeLeafInput | BirthdayLeafInput | TagLeafInput | ChannelStateLeafInput | EngagementTrackingLeafInput | SourceLeafInput | SourceDetailLeafInput | CustomFieldLeafInput | EventLeafInput | OrderLeafInput | BranchPropertyLeafInput | StepMessageLeafInput;
 
 /**
  * A Branch path's Condition: the tree of tests the Contact, on its live data when the Enrollment
@@ -4846,7 +5028,7 @@ export interface WaitForEventPropertyLeafInput {
  * the Event the Enrollment began with. The test of the Enrollment's own message is a Branch's
  * only: a Wait for event on an open or click waits for one.
  */
-export type WaitForEventConditionNodeInput = WaitForEventConditionInput | AttributeLeafInput | BirthdayLeafInput | TagLeafInput | ChannelStateLeafInput | EngagementTrackingLeafInput | CustomFieldLeafInput | EventLeafInput | OrderLeafInput | WaitForEventPropertyLeafInput;
+export type WaitForEventConditionNodeInput = WaitForEventConditionInput | AttributeLeafInput | BirthdayLeafInput | TagLeafInput | ChannelStateLeafInput | EngagementTrackingLeafInput | SourceLeafInput | SourceDetailLeafInput | CustomFieldLeafInput | EventLeafInput | OrderLeafInput | WaitForEventPropertyLeafInput;
 
 /**
  * A Wait for event's Condition (ADR 0124, ADR 0180): the tree of tests the Contact, on its live
@@ -7965,25 +8147,6 @@ export interface ContactExportTag {
 }
 
 /**
- * What brought a contact: an ad (`paid_*`), an unpaid search result, a link in a social network or an email, a broadcast or automation of this workspace (`message`), an AI assistant, another site (`referral`), or nothing that is known of the visit (`direct`)
- */
-export type ContactSourceKind = typeof ContactSourceKind[keyof typeof ContactSourceKind];
-
-
-export const ContactSourceKind = {
-  paid_search: 'paid_search',
-  paid_social: 'paid_social',
-  paid_other: 'paid_other',
-  organic_search: 'organic_search',
-  organic_social: 'organic_social',
-  email: 'email',
-  message: 'message',
-  ai_assistant: 'ai_assistant',
-  referral: 'referral',
-  direct: 'direct',
-} as const;
-
-/**
  * What brought a contact to the site, or the lead it left in an ad platform's form. The campaign and the UTM parameters are as the address or the platform gave them, null when not given
  */
 export interface ContactSource {
@@ -9597,7 +9760,7 @@ export interface RulePropertyLeafInput {
  * An entry of a Rule's Condition, by `kind`: a Segment's, or a test of a property of the Event
  * that fired the Rule
  */
-export type RuleConditionNodeInput = RuleConditionInput | AttributeLeafInput | BirthdayLeafInput | TagLeafInput | ChannelStateLeafInput | EngagementTrackingLeafInput | CustomFieldLeafInput | EventLeafInput | OrderLeafInput | RulePropertyLeafInput;
+export type RuleConditionNodeInput = RuleConditionInput | AttributeLeafInput | BirthdayLeafInput | TagLeafInput | ChannelStateLeafInput | EngagementTrackingLeafInput | SourceLeafInput | SourceDetailLeafInput | CustomFieldLeafInput | EventLeafInput | OrderLeafInput | RulePropertyLeafInput;
 
 /**
  * A Rule's Condition: the tree of tests the Contact and the Event that fired the Rule match
@@ -9801,7 +9964,7 @@ export const SegmentConditionInputKind = {
  * An entry of a Segment's Condition, by `kind`: a test of the Contact, an event count or a nested
  * group
  */
-export type SegmentConditionNodeInput = SegmentConditionInput | AttributeLeafInput | BirthdayLeafInput | TagLeafInput | ChannelStateLeafInput | EngagementTrackingLeafInput | CustomFieldLeafInput | EventLeafInput | OrderLeafInput;
+export type SegmentConditionNodeInput = SegmentConditionInput | AttributeLeafInput | BirthdayLeafInput | TagLeafInput | ChannelStateLeafInput | EngagementTrackingLeafInput | SourceLeafInput | SourceDetailLeafInput | CustomFieldLeafInput | EventLeafInput | OrderLeafInput;
 
 /**
  * A Segment's Condition: the tree of tests a Contact matches
@@ -12927,7 +13090,7 @@ export interface RulePropertyLeaf {
  * An entry of a Rule's Condition, by `kind`: a Segment's, or a test of a property of the Event
  * that fired the Rule
  */
-export type RuleConditionNode = RuleCondition | AttributeLeaf | BirthdayLeaf | TagLeaf | ChannelStateLeaf | EngagementTrackingLeaf | CustomFieldLeaf | EventLeaf | OrderLeaf | RulePropertyLeaf;
+export type RuleConditionNode = RuleCondition | AttributeLeaf | BirthdayLeaf | TagLeaf | ChannelStateLeaf | EngagementTrackingLeaf | SourceLeaf | SourceDetailLeaf | CustomFieldLeaf | EventLeaf | OrderLeaf | RulePropertyLeaf;
 
 /**
  * A Rule's Condition: the tree of tests the Contact and the Event that fired the Rule match
@@ -13079,7 +13242,7 @@ export const SegmentConditionKind = {
  * An entry of a Segment's Condition, by `kind`: a test of the Contact, an event count or a nested
  * group
  */
-export type SegmentConditionNode = SegmentCondition | AttributeLeaf | BirthdayLeaf | TagLeaf | ChannelStateLeaf | EngagementTrackingLeaf | CustomFieldLeaf | EventLeaf | OrderLeaf;
+export type SegmentConditionNode = SegmentCondition | AttributeLeaf | BirthdayLeaf | TagLeaf | ChannelStateLeaf | EngagementTrackingLeaf | SourceLeaf | SourceDetailLeaf | CustomFieldLeaf | EventLeaf | OrderLeaf;
 
 /**
  * A Segment's Condition: the tree of tests a Contact matches

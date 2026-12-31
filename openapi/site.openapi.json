@@ -33541,7 +33541,7 @@
             "presence": "#/components/schemas/PresenceTest"
           }
         },
-        "description": "What a test of a Contact attribute asks of it, by `kind`"
+        "description": "What a test of a Contact attribute or of a detail of its source asks, by `kind`"
       },
       "AttributeTestInput": {
         "type": "object",
@@ -33560,7 +33560,7 @@
             "presence": "#/components/schemas/PresenceTestInput"
           }
         },
-        "description": "What a test of a Contact attribute asks of it, by `kind`"
+        "description": "What a test of a Contact attribute or of a detail of its source asks, by `kind`"
       },
       "AttributionWindowDays": {
         "type": "integer",
@@ -36978,6 +36978,12 @@
             "$ref": "#/components/schemas/EngagementTrackingLeaf"
           },
           {
+            "$ref": "#/components/schemas/SourceLeaf"
+          },
+          {
+            "$ref": "#/components/schemas/SourceDetailLeaf"
+          },
+          {
             "$ref": "#/components/schemas/CustomFieldLeaf"
           },
           {
@@ -37001,6 +37007,8 @@
             "tag": "#/components/schemas/TagLeaf",
             "channelState": "#/components/schemas/ChannelStateLeaf",
             "engagementTracking": "#/components/schemas/EngagementTrackingLeaf",
+            "source": "#/components/schemas/SourceLeaf",
+            "sourceDetail": "#/components/schemas/SourceDetailLeaf",
             "customField": "#/components/schemas/CustomFieldLeaf",
             "event": "#/components/schemas/EventLeaf",
             "order": "#/components/schemas/OrderLeaf",
@@ -37033,6 +37041,12 @@
             "$ref": "#/components/schemas/EngagementTrackingLeafInput"
           },
           {
+            "$ref": "#/components/schemas/SourceLeafInput"
+          },
+          {
+            "$ref": "#/components/schemas/SourceDetailLeafInput"
+          },
+          {
             "$ref": "#/components/schemas/CustomFieldLeafInput"
           },
           {
@@ -37056,6 +37070,8 @@
             "tag": "#/components/schemas/TagLeafInput",
             "channelState": "#/components/schemas/ChannelStateLeafInput",
             "engagementTracking": "#/components/schemas/EngagementTrackingLeafInput",
+            "source": "#/components/schemas/SourceLeafInput",
+            "sourceDetail": "#/components/schemas/SourceDetailLeafInput",
             "customField": "#/components/schemas/CustomFieldLeafInput",
             "event": "#/components/schemas/EventLeafInput",
             "order": "#/components/schemas/OrderLeafInput",
@@ -51949,6 +51965,12 @@
             "$ref": "#/components/schemas/EngagementTrackingLeaf"
           },
           {
+            "$ref": "#/components/schemas/SourceLeaf"
+          },
+          {
+            "$ref": "#/components/schemas/SourceDetailLeaf"
+          },
+          {
             "$ref": "#/components/schemas/CustomFieldLeaf"
           },
           {
@@ -51969,6 +51991,8 @@
             "tag": "#/components/schemas/TagLeaf",
             "channelState": "#/components/schemas/ChannelStateLeaf",
             "engagementTracking": "#/components/schemas/EngagementTrackingLeaf",
+            "source": "#/components/schemas/SourceLeaf",
+            "sourceDetail": "#/components/schemas/SourceDetailLeaf",
             "customField": "#/components/schemas/CustomFieldLeaf",
             "event": "#/components/schemas/EventLeaf",
             "order": "#/components/schemas/OrderLeaf",
@@ -52000,6 +52024,12 @@
             "$ref": "#/components/schemas/EngagementTrackingLeafInput"
           },
           {
+            "$ref": "#/components/schemas/SourceLeafInput"
+          },
+          {
+            "$ref": "#/components/schemas/SourceDetailLeafInput"
+          },
+          {
             "$ref": "#/components/schemas/CustomFieldLeafInput"
           },
           {
@@ -52020,6 +52050,8 @@
             "tag": "#/components/schemas/TagLeafInput",
             "channelState": "#/components/schemas/ChannelStateLeafInput",
             "engagementTracking": "#/components/schemas/EngagementTrackingLeafInput",
+            "source": "#/components/schemas/SourceLeafInput",
+            "sourceDetail": "#/components/schemas/SourceDetailLeafInput",
             "customField": "#/components/schemas/CustomFieldLeafInput",
             "event": "#/components/schemas/EventLeafInput",
             "order": "#/components/schemas/OrderLeafInput",
@@ -52566,6 +52598,12 @@
             "$ref": "#/components/schemas/EngagementTrackingLeaf"
           },
           {
+            "$ref": "#/components/schemas/SourceLeaf"
+          },
+          {
+            "$ref": "#/components/schemas/SourceDetailLeaf"
+          },
+          {
             "$ref": "#/components/schemas/CustomFieldLeaf"
           },
           {
@@ -52583,6 +52621,8 @@
             "tag": "#/components/schemas/TagLeaf",
             "channelState": "#/components/schemas/ChannelStateLeaf",
             "engagementTracking": "#/components/schemas/EngagementTrackingLeaf",
+            "source": "#/components/schemas/SourceLeaf",
+            "sourceDetail": "#/components/schemas/SourceDetailLeaf",
             "customField": "#/components/schemas/CustomFieldLeaf",
             "event": "#/components/schemas/EventLeaf",
             "order": "#/components/schemas/OrderLeaf",
@@ -52613,6 +52653,12 @@
             "$ref": "#/components/schemas/EngagementTrackingLeafInput"
           },
           {
+            "$ref": "#/components/schemas/SourceLeafInput"
+          },
+          {
+            "$ref": "#/components/schemas/SourceDetailLeafInput"
+          },
+          {
             "$ref": "#/components/schemas/CustomFieldLeafInput"
           },
           {
@@ -52630,6 +52676,8 @@
             "tag": "#/components/schemas/TagLeafInput",
             "channelState": "#/components/schemas/ChannelStateLeafInput",
             "engagementTracking": "#/components/schemas/EngagementTrackingLeafInput",
+            "source": "#/components/schemas/SourceLeafInput",
+            "sourceDetail": "#/components/schemas/SourceDetailLeafInput",
             "customField": "#/components/schemas/CustomFieldLeafInput",
             "event": "#/components/schemas/EventLeafInput",
             "order": "#/components/schemas/OrderLeafInput",
@@ -74185,6 +74233,187 @@
         "enum": ["asc", "desc"],
         "description": "Direction of a list's order. Only the surfaces with a sortable list import this file, so the\nothers do not carry an unused schema."
       },
+      "SourceDetail": {
+        "type": "string",
+        "enum": [
+          "campaignId",
+          "campaignName",
+          "utmSource",
+          "utmMedium",
+          "utmTerm",
+          "utmContent",
+          "referrer"
+        ],
+        "description": "What a source says beside its kind"
+      },
+      "SourceDetailLeaf": {
+        "type": "object",
+        "required": ["kind", "position", "detail", "test"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["sourceDetail"]
+          },
+          "position": {
+            "$ref": "#/components/schemas/SourcePosition",
+            "description": "The first source or the last"
+          },
+          "detail": {
+            "$ref": "#/components/schemas/SourceDetail",
+            "description": "The detail tested"
+          },
+          "test": {
+            "$ref": "#/components/schemas/AttributeTest",
+            "description": "What it asks of the detail"
+          }
+        },
+        "description": "A test of one detail of the Contact's first or last source. A text test compares as on a Contact\nattribute. A detail the source does not give, and every detail of an unknown source, is a missing\nvalue: it fails every text test, `neq` included, and holds for `notSet`. `referrer` is the page\nbefore the visit as the source keeps it: scheme, host and path, such as\n`https://news.example.com/post`."
+      },
+      "SourceDetailLeafInput": {
+        "type": "object",
+        "required": ["kind", "position", "detail", "test"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["sourceDetail"]
+          },
+          "position": {
+            "$ref": "#/components/schemas/SourcePosition",
+            "description": "The first source or the last"
+          },
+          "detail": {
+            "$ref": "#/components/schemas/SourceDetail",
+            "description": "The detail tested"
+          },
+          "test": {
+            "$ref": "#/components/schemas/AttributeTestInput",
+            "description": "What it asks of the detail"
+          }
+        },
+        "description": "A test of one detail of the Contact's first or last source. A text test compares as on a Contact\nattribute. A detail the source does not give, and every detail of an unknown source, is a missing\nvalue: it fails every text test, `neq` included, and holds for `notSet`. `referrer` is the page\nbefore the visit as the source keeps it: scheme, host and path, such as\n`https://news.example.com/post`.",
+        "additionalProperties": false
+      },
+      "SourceKindStateTest": {
+        "type": "object",
+        "required": ["kind", "operator", "value"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["text"]
+          },
+          "operator": {
+            "$ref": "#/components/schemas/StateOperator",
+            "description": "Whether the kind is the value, or another"
+          },
+          "value": {
+            "$ref": "#/components/schemas/ContactSourceKind",
+            "description": "The kind compared with"
+          }
+        },
+        "description": "A test of the kind of a Contact's source. eq holds where the source is of the kind `value`,\nneq where it is of another one. An unknown source (the Contact has none) fails both, so only the\nnegation of a group holds for it; a `direct` source is a kind like any other."
+      },
+      "SourceKindStateTestInput": {
+        "type": "object",
+        "required": ["kind", "operator", "value"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["text"]
+          },
+          "operator": {
+            "$ref": "#/components/schemas/StateOperator",
+            "description": "Whether the kind is the value, or another"
+          },
+          "value": {
+            "$ref": "#/components/schemas/ContactSourceKind",
+            "description": "The kind compared with"
+          }
+        },
+        "description": "A test of the kind of a Contact's source. eq holds where the source is of the kind `value`,\nneq where it is of another one. An unknown source (the Contact has none) fails both, so only the\nnegation of a group holds for it; a `direct` source is a kind like any other.",
+        "additionalProperties": false
+      },
+      "SourceKindTest": {
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/SourceKindStateTest"
+          },
+          {
+            "$ref": "#/components/schemas/PresenceTest"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "text": "#/components/schemas/SourceKindStateTest",
+            "presence": "#/components/schemas/PresenceTest"
+          }
+        },
+        "description": "What a test of the kind of a Contact's source asks of it, by `kind`: a comparison with a kind,\nor a presence test, where `notSet` holds for an unknown source"
+      },
+      "SourceKindTestInput": {
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/SourceKindStateTestInput"
+          },
+          {
+            "$ref": "#/components/schemas/PresenceTestInput"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "text": "#/components/schemas/SourceKindStateTestInput",
+            "presence": "#/components/schemas/PresenceTestInput"
+          }
+        },
+        "description": "What a test of the kind of a Contact's source asks of it, by `kind`: a comparison with a kind,\nor a presence test, where `notSet` holds for an unknown source"
+      },
+      "SourceLeaf": {
+        "type": "object",
+        "required": ["kind", "position", "test"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["source"]
+          },
+          "position": {
+            "$ref": "#/components/schemas/SourcePosition",
+            "description": "The first source or the last"
+          },
+          "test": {
+            "$ref": "#/components/schemas/SourceKindTest",
+            "description": "What it asks of the source's kind"
+          }
+        },
+        "description": "A test of the kind of the Contact's first or last source (ADR 0425)"
+      },
+      "SourceLeafInput": {
+        "type": "object",
+        "required": ["kind", "position", "test"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["source"]
+          },
+          "position": {
+            "$ref": "#/components/schemas/SourcePosition",
+            "description": "The first source or the last"
+          },
+          "test": {
+            "$ref": "#/components/schemas/SourceKindTestInput",
+            "description": "What it asks of the source's kind"
+          }
+        },
+        "description": "A test of the kind of the Contact's first or last source (ADR 0425)",
+        "additionalProperties": false
+      },
+      "SourcePosition": {
+        "type": "string",
+        "enum": ["first", "last"],
+        "description": "Which of a Contact's two sources a test reads"
+      },
       "SplitPath": {
         "type": "object",
         "required": ["id", "weight", "steps"],
@@ -77134,6 +77363,12 @@
             "$ref": "#/components/schemas/EngagementTrackingLeaf"
           },
           {
+            "$ref": "#/components/schemas/SourceLeaf"
+          },
+          {
+            "$ref": "#/components/schemas/SourceDetailLeaf"
+          },
+          {
             "$ref": "#/components/schemas/CustomFieldLeaf"
           },
           {
@@ -77154,6 +77389,8 @@
             "tag": "#/components/schemas/TagLeaf",
             "channelState": "#/components/schemas/ChannelStateLeaf",
             "engagementTracking": "#/components/schemas/EngagementTrackingLeaf",
+            "source": "#/components/schemas/SourceLeaf",
+            "sourceDetail": "#/components/schemas/SourceDetailLeaf",
             "customField": "#/components/schemas/CustomFieldLeaf",
             "event": "#/components/schemas/EventLeaf",
             "order": "#/components/schemas/OrderLeaf",
@@ -77185,6 +77422,12 @@
             "$ref": "#/components/schemas/EngagementTrackingLeafInput"
           },
           {
+            "$ref": "#/components/schemas/SourceLeafInput"
+          },
+          {
+            "$ref": "#/components/schemas/SourceDetailLeafInput"
+          },
+          {
             "$ref": "#/components/schemas/CustomFieldLeafInput"
           },
           {
@@ -77205,6 +77448,8 @@
             "tag": "#/components/schemas/TagLeafInput",
             "channelState": "#/components/schemas/ChannelStateLeafInput",
             "engagementTracking": "#/components/schemas/EngagementTrackingLeafInput",
+            "source": "#/components/schemas/SourceLeafInput",
+            "sourceDetail": "#/components/schemas/SourceDetailLeafInput",
             "customField": "#/components/schemas/CustomFieldLeafInput",
             "event": "#/components/schemas/EventLeafInput",
             "order": "#/components/schemas/OrderLeafInput",

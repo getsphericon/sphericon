@@ -134,6 +134,30 @@ test("a Segment's Condition survives the walk to the query builder and back as t
   expect(toCondition(back, 'segment')).toEqual(segment)
 })
 
+test('the tests of the first and the last source survive the walk, each on its own field', () => {
+  const sources: SegmentConditionInput = and(
+    { kind: 'source', position: 'first', test: { kind: 'text', operator: 'neq', value: 'direct' } },
+    { kind: 'source', position: 'last', test: { kind: 'presence', operator: 'notSet' } },
+    {
+      kind: 'sourceDetail',
+      position: 'last',
+      detail: 'utmSource',
+      test: { kind: 'text', operator: 'contains', value: 'goo' },
+    },
+    {
+      kind: 'sourceDetail',
+      position: 'first',
+      detail: 'referrer',
+      test: { kind: 'presence', operator: 'set' },
+    },
+  )
+
+  const back = toDraft(toQuery(sources))
+
+  expect(back).toEqual(sources)
+  expect(toCondition(back, 'segment')).toEqual(sources)
+})
+
 test("a Rule's Condition survives the walk too, a property's key and a Custom field named like an attribute kept apart", () => {
   const back = toDraft(toQuery(rule))
 
