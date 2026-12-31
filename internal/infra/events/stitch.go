@@ -28,6 +28,13 @@ func (r VisitorRef) EventMatch() predicate.Event {
 	return event.And(event.VisitorID(r.VisitorID), event.EventSourceID(*r.EventSourceID))
 }
 
+// AnonymousEventMatch selects the Events of the Visitor that name no Contact: those a Contact who
+// uses the browser is found by (Identify, its Erasure, its Data export). An Event of the Visitor that
+// names a Contact is that Contact's, who may have used the browser before.
+func (r VisitorRef) AnonymousEventMatch() predicate.Event {
+	return event.And(event.ContactIDIsNil(), r.EventMatch())
+}
+
 // StitchVisitor attaches the earlier anonymous Events of the Visitor to the
 // Contact contactID (GLOSSARY: Identify), so pre-identify behavior becomes visible to segmentation.
 // The Visitor is matched by its id and its Event source together (VisitorRef): an Event source's
@@ -35,10 +42,7 @@ func (r VisitorRef) EventMatch() predicate.Event {
 // Contact keeps it. It returns how many Events it attached.
 func StitchVisitor(ctx context.Context, s *ent.Scoped, visitor VisitorRef, contactID int64) (int, error) {
 	return s.Event().Update().
-		Where(
-			visitor.EventMatch(),
-			event.ContactIDIsNil(),
-		).
+		Where(visitor.AnonymousEventMatch()).
 		SetContactID(contactID).
 		Save(ctx)
 }

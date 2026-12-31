@@ -160,10 +160,11 @@ func export(ctx context.Context, s *ent.Scoped, m Mapper, sw *streamWriter, c *e
 	if c.Phone != nil {
 		destinations = append(destinations, destkey.Keys(channels.SMS, *c.Phone)...)
 	}
-	// An Event of a Visitor is matched by its id and its Event source together (events.VisitorRef).
+	// An Event of a Visitor is matched by its id and its Event source together (events.VisitorRef),
+	// and only while it names no Contact: one that does is that Contact's.
 	eventMatches := []predicate.Event{event.ContactID(c.ID)}
 	for _, v := range visitors {
-		eventMatches = append(eventMatches, events.VisitorRef{EventSourceID: v.EventSourceID, VisitorID: v.VisitorID}.EventMatch())
+		eventMatches = append(eventMatches, events.VisitorRef{EventSourceID: v.EventSourceID, VisitorID: v.VisitorID}.AnonymousEventMatch())
 	}
 
 	unsubscribes, err := s.Unsubscribe().Query().
@@ -212,8 +213,8 @@ func export(ctx context.Context, s *ent.Scoped, m Mapper, sw *streamWriter, c *e
 	sw.raw(`,"whatsappUserIds":`)
 	writeList(sw, whatsappKeys, m.WhatsAppUserKey)
 
-	// Events are matched by contact_id and by the Contact's Visitors (ADR 0021),
-	// each with its Event source.
+	// Events are matched by contact_id and, of those that name no Contact, by the Contact's
+	// Visitors (ADR 0021), each with its Event source.
 	sw.raw(`,"events":`)
 	err = streamPages(sw, func(after int64) ([]*ent.Event, error) {
 		return s.Event().Query().
