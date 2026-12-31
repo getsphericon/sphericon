@@ -19,9 +19,13 @@ import type {
 } from 'msw';
 
 import {
-  SiteInvitableRole,
-  SiteInvitationSkipReason
-} from '../models.ts';
+  getEmailAddressMock,
+  getSiteInvitationLookupWorkspaceMock,
+  getSiteInvitationResourceMock,
+  getSiteIssuedInvitationMock,
+  getSiteSkippedInvitationMock
+} from '../factories/index.faker.ts';
+
 import type {
   SiteAcceptInvitationInput,
   SiteCreateInvitationInput,
@@ -32,13 +36,13 @@ import type {
 } from '../models.ts';
 
 
-export const getSitePublicInvitationsLookupResponseMock = (overrideResponse: Partial<Extract<SiteInvitationLookupResult, object>> = {}): SiteInvitationLookupResult => ({workspaces: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({name: faker.string.alpha({length: {min: 10, max: 20}}), role: faker.helpers.arrayElement(Object.values(SiteInvitableRole))})), billingOrganizationName: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), email: faker.helpers.fromRegExp("^[^\\s@\"]{1,64}@[^\\s@]{1,255}$"), ...overrideResponse})
+export const getSitePublicInvitationsLookupResponseMock = (overrideResponse: Partial<Extract<SiteInvitationLookupResult, object>> = {}): SiteInvitationLookupResult => ({workspaces: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteInvitationLookupWorkspaceMock() })), billingOrganizationName: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), email: getEmailAddressMock(), ...overrideResponse})
 
-export const getSiteInvitationsListResponseMock = (overrideResponse?: SiteInvitationResource[]): SiteInvitationResource[] => (overrideResponse ?? Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), email: faker.helpers.fromRegExp("^[^\\s@\"]{1,64}@[^\\s@]{1,255}$"), role: faker.helpers.arrayElement(Object.values(SiteInvitableRole)), expiresAt: faker.date.past().toISOString().slice(0, 19) + 'Z', invitedByEmail: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), byOrganization: faker.datatype.boolean(), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z'})))
+export const getSiteInvitationsListResponseMock = (overrideResponse?: SiteInvitationResource[]): SiteInvitationResource[] => (overrideResponse ?? Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteInvitationResourceMock() })))
 
-export const getSiteInvitationsCreateResponseMock = (overrideResponse: Partial<Extract<SiteCreateInvitationsResponse, object>> = {}): SiteCreateInvitationsResponse => ({invitations: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({inviteUrl: faker.string.alpha({length: {min: 10, max: 20}}), resource: {id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), email: faker.helpers.fromRegExp("^[^\\s@\"]{1,64}@[^\\s@]{1,255}$"), role: faker.helpers.arrayElement(Object.values(SiteInvitableRole)), expiresAt: faker.date.past().toISOString().slice(0, 19) + 'Z', invitedByEmail: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), byOrganization: faker.datatype.boolean(), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z'}})), skipped: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({email: faker.helpers.fromRegExp("^[^\\s@\"]{1,64}@[^\\s@]{1,255}$"), reason: faker.helpers.arrayElement(Object.values(SiteInvitationSkipReason))})), ...overrideResponse})
+export const getSiteInvitationsCreateResponseMock = (overrideResponse: Partial<Extract<SiteCreateInvitationsResponse, object>> = {}): SiteCreateInvitationsResponse => ({invitations: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteIssuedInvitationMock() })), skipped: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteSkippedInvitationMock() })), ...overrideResponse})
 
-export const getSiteInvitationsResendResponseMock = (overrideResponse: Partial<Extract<SiteIssuedInvitation, object>> = {}): SiteIssuedInvitation => ({inviteUrl: faker.string.alpha({length: {min: 10, max: 20}}), resource: {id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), email: faker.helpers.fromRegExp("^[^\\s@\"]{1,64}@[^\\s@]{1,255}$"), role: faker.helpers.arrayElement(Object.values(SiteInvitableRole)), expiresAt: faker.date.past().toISOString().slice(0, 19) + 'Z', invitedByEmail: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), byOrganization: faker.datatype.boolean(), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z'}, ...overrideResponse})
+export const getSiteInvitationsResendResponseMock = (overrideResponse: Partial<Extract<SiteIssuedInvitation, object>> = {}): SiteIssuedInvitation => ({inviteUrl: faker.string.alpha({length: {min: 10, max: 20}}), resource: { ...getSiteInvitationResourceMock() }, ...overrideResponse})
 
 
 export const getSitePublicInvitationsLookupMockHandler = (overrideResponse?: SiteInvitationLookupResult | ((info: Parameters<HttpResponseResolver<{ token: string }>>[0]) => Promise<SiteInvitationLookupResult> | SiteInvitationLookupResult), options?: RequestHandlerOptions) => {

@@ -19,12 +19,14 @@ import type {
 } from 'msw';
 
 import {
-  CustomFieldType,
-  MomentOperator,
-  NumberOperator,
-  PresenceOperator,
-  TextOperator
-} from '../models.ts';
+  getCustomFieldConditionTestsMock,
+  getCustomFieldTypeMock,
+  getEntityIdMock,
+  getRevisionMock,
+  getSiteCustomFieldResourceMock,
+  getTimestampMock
+} from '../factories/index.faker.ts';
+
 import type {
   CustomFieldUnreadCount,
   SiteCustomFieldResource,
@@ -33,11 +35,11 @@ import type {
 } from '../models.ts';
 
 
-export const getSiteCustomFieldsListResponseMock = (overrideResponse: Partial<Extract<SiteCustomFieldsList200, object>> = {}): SiteCustomFieldsList200 => ({items: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), key: faker.string.alpha({length: {min: 10, max: 20}}), name: faker.string.alpha({length: {min: 10, max: 20}}), type: faker.helpers.arrayElement(Object.values(CustomFieldType)), conditionTests: {text: faker.helpers.arrayElements(Object.values(TextOperator)), number: faker.helpers.arrayElements(Object.values(NumberOperator)), moment: faker.helpers.arrayElements(Object.values(MomentOperator)), withinLast: faker.datatype.boolean(), presence: faker.helpers.arrayElements(Object.values(PresenceOperator))}, revision: faker.number.int({min: 1}), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z', updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z'})), page: faker.number.int(), pageSize: faker.number.int(), totalItems: faker.number.int(), totalPages: faker.number.int(), ...overrideResponse})
+export const getSiteCustomFieldsListResponseMock = (overrideResponse: Partial<Extract<SiteCustomFieldsList200, object>> = {}): SiteCustomFieldsList200 => ({items: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteCustomFieldResourceMock() })), page: faker.number.int(), pageSize: faker.number.int(), totalItems: faker.number.int(), totalPages: faker.number.int(), ...overrideResponse})
 
-export const getSiteCustomFieldsGetResponseMock = (overrideResponse: Partial<Extract<SiteCustomFieldResource, object>> = {}): SiteCustomFieldResource => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), key: faker.string.alpha({length: {min: 10, max: 20}}), name: faker.string.alpha({length: {min: 10, max: 20}}), type: faker.helpers.arrayElement(Object.values(CustomFieldType)), conditionTests: {text: faker.helpers.arrayElements(Object.values(TextOperator)), number: faker.helpers.arrayElements(Object.values(NumberOperator)), moment: faker.helpers.arrayElements(Object.values(MomentOperator)), withinLast: faker.datatype.boolean(), presence: faker.helpers.arrayElements(Object.values(PresenceOperator))}, revision: faker.number.int({min: 1}), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z', updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z', ...overrideResponse})
+export const getSiteCustomFieldsGetResponseMock = (overrideResponse: Partial<Extract<SiteCustomFieldResource, object>> = {}): SiteCustomFieldResource => ({id: getEntityIdMock(), key: faker.string.alpha({length: {min: 10, max: 20}}), name: faker.string.alpha({length: {min: 10, max: 20}}), type: getCustomFieldTypeMock(), conditionTests: { ...getCustomFieldConditionTestsMock() }, revision: getRevisionMock(), createdAt: getTimestampMock(), updatedAt: getTimestampMock(), ...overrideResponse})
 
-export const getSiteCustomFieldsUpdateResponseMock = (overrideResponse: Partial<Extract<SiteCustomFieldResource, object>> = {}): SiteCustomFieldResource => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), key: faker.string.alpha({length: {min: 10, max: 20}}), name: faker.string.alpha({length: {min: 10, max: 20}}), type: faker.helpers.arrayElement(Object.values(CustomFieldType)), conditionTests: {text: faker.helpers.arrayElements(Object.values(TextOperator)), number: faker.helpers.arrayElements(Object.values(NumberOperator)), moment: faker.helpers.arrayElements(Object.values(MomentOperator)), withinLast: faker.datatype.boolean(), presence: faker.helpers.arrayElements(Object.values(PresenceOperator))}, revision: faker.number.int({min: 1}), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z', updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z', ...overrideResponse})
+export const getSiteCustomFieldsUpdateResponseMock = (overrideResponse: Partial<Extract<SiteCustomFieldResource, object>> = {}): SiteCustomFieldResource => ({id: getEntityIdMock(), key: faker.string.alpha({length: {min: 10, max: 20}}), name: faker.string.alpha({length: {min: 10, max: 20}}), type: getCustomFieldTypeMock(), conditionTests: { ...getCustomFieldConditionTestsMock() }, revision: getRevisionMock(), createdAt: getTimestampMock(), updatedAt: getTimestampMock(), ...overrideResponse})
 
 export const getSiteCustomFieldsUnreadCountResponseMock = (overrideResponse: Partial<Extract<CustomFieldUnreadCount, object>> = {}): CustomFieldUnreadCount => ({count: faker.number.int(), ...overrideResponse})
 

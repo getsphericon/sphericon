@@ -4,7 +4,28 @@ What a test may assert is set by the review rules ([10 to 12 and 14](../standard
 and "Tests select the entities they expect" in [CODING_STANDARDS.md](../../CODING_STANDARDS.md). This
 page is how to meet them in Vitest, in the order the choices come up.
 
-## 1. Logic test or UI test
+The reference is [`send.test.tsx`](../../src/pages/broadcasts/email/send.test.tsx): copy its shape.
+
+## 1. Decide whether the test is needed
+
+Write a test where this code can be wrong while the types, the contract and the shared mechanisms stay
+silent. Take the first row that fits:
+
+| What the change has                                                                                   | The test                                                                             |
+| ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Looks: layout, color, icons, wording, which figure stands where                                       | None. Change it and look at it                                                       |
+| A shared mechanism: refusals at fields, the leave guard, pending, paging, confirmation, cache refresh | One test on the mechanism, none on the pages that use it                             |
+| An action that cannot be undone: a send, a deletion, an erasure, an opt-out                           | One UI test per action: nothing before the confirmation, then exactly what was shown |
+| A decision of this screen alone: a condition builder, a canvas, an import, a sign-in step             | A logic test for the rule, one UI test for the path                                  |
+| A plain create, rename, archive, filter or read                                                       | None                                                                                 |
+
+- A refusal is tested on a page only when the page handles it in its own way. The server can refuse for
+  any number of reasons, and `src/forms/forms.test.tsx` holds how a form shows one.
+- A bug fix gets a test when its cause fits a row that has one. A wrong label does not.
+- Before you delete a page's test as a repeat, find the mechanism's own test and name it. When there is
+  none, write it first.
+
+## 2. Logic test or UI test
 
 Name the decision the test protects, then find where the code makes it.
 
@@ -21,14 +42,22 @@ shows that the page uses the logic, and the logic test holds the cases.
 A `*.test.ts` file runs in Node. One that needs the DOM, the MSW worker or `src/i18n.ts` (every
 `renderHook` does) is listed in `BROWSER_LOGIC` in `vite.config.ts`.
 
-## 2. Mount and answer
+## 3. Mount and answer
 
 - A page: `renderWithRouter(<Page />, routeMount(Route, params))`, which mirrors the route's ancestry;
   `withSearch` adds a search. Where the page sent the person is `router.state.location`.
 - A component that reads no route: `renderWithProviders(ui)`. Guards and layouts with the pages in
   them: `renderApp(path)` with `appShell()`.
-- The API: `worker.use(...)` with the generated `get*MockHandler`, and records from
-  `src/test/payloads.ts`. A request with no handler fails the test.
+- The API: `worker.use(...)` with the generated `get*MockHandler`. A request with no handler fails the
+  test. What every test of the file reads and none is about goes in `beforeEach`; the answers a test is
+  about stay in the test.
+- Records: the generated factories, `get<Schema>Mock({ ... })` from
+  `src/generated/{site,staff}-orval/factories/index.faker.ts`. Name only the fields the result depends on,
+  and never assert a value the test did not name. A UI test starts from a fixed seed
+  (`src/test/setup.tsx`), so a factory called inside it fills in the same values on every run; one called
+  at the top of a file, or in a logic test, does not. A factory knows the shape and not the sense: when
+  fields must agree (a sent Broadcast and its date), name them together. `src/test/payloads.ts` is older
+  handwritten data: do not add to it.
 
 For Site and Staff, the worker checks path and query parameters, request and response media
 types and bodies, and the status and required response headers declared in OpenAPI. Orval's
@@ -55,14 +84,14 @@ The fakes that a test would otherwise write by hand:
 | A record whose revision moves with each write        | `revisioned(record)`                    |
 | The page to read its data again                      | `readAgain()`                           |
 
-## 3. Find the element
+## 4. Find the element
 
 Use the role and the accessible name, scoped to its region (`dialog.getByRole(...)`). When a name is
 also a part of another one, add `exact: true`. `.first()` and `.nth()` are for a test whose subject is
 the order. When no role or label reaches the element, extend the locators as `getBySetting` does
 (`src/test/settings.ts`): the result still retries, and a `querySelector` does not.
 
-## 4. Wait for the result
+## 5. Wait for the result
 
 | What is checked                                                   | Assertion                                     |
 | ----------------------------------------------------------------- | --------------------------------------------- |
@@ -74,7 +103,7 @@ Read the value inside the `expect.poll` callback, so that each attempt sees the 
 `expect` right after a click reads the page before it has reacted. For behavior driven by a timer, use
 fake timers and check both sides of the deadline.
 
-## 5. Check an absence
+## 6. Check an absence
 
 `not.toBeInTheDocument()` passes on the first attempt that finds nothing, so right after a render it
 may pass while the page is still loading: whether it catches the element depends on how fast the
@@ -94,10 +123,11 @@ await expect.element(screen.getByRole('button', { name: 'Invite' })).not.toBeInT
 `getByRole` skips a hidden element, so its absence does not show that the element was removed. If the
 difference matters to the person, assert the one that is meant.
 
-## 6. Before you hand it over
+## 7. Before you hand it over
 
 1. **See it fail.** Break the decision in the code, run the test, and check that it fails on the
-   assertion that names the behavior. Then restore the code.
+   assertion that names the behavior. Then restore the code. Change the looks too (a color, the markup): the
+   test must still pass.
 2. **Run the file**: `pnpm exec vitest run --project logic <path>`, or `--project ui <path>`. For a
    test with timers, pending requests or an absence, add `--repeats 9`.
 3. **Read each assertion as the person using the page**: what would they lose if it failed? An

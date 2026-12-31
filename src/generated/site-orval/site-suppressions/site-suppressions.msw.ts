@@ -19,9 +19,13 @@ import type {
 } from 'msw';
 
 import {
-  SuppressionChannel,
-  SuppressionReason
-} from '../models.ts';
+  getEntityIdMock,
+  getSiteSuppressionResourceMock,
+  getSuppressionChannelMock,
+  getSuppressionReasonMock,
+  getTimestampMock
+} from '../factories/index.faker.ts';
+
 import type {
   SiteCreateSuppressionInput,
   SiteSuppressionResource,
@@ -29,9 +33,9 @@ import type {
 } from '../models.ts';
 
 
-export const getSiteSuppressionsCreateResponseMock = (overrideResponse: Partial<Extract<SiteSuppressionResource, object>> = {}): SiteSuppressionResource => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), channel: faker.helpers.arrayElement(Object.values(SuppressionChannel)), destination: faker.string.alpha({length: {min: 10, max: 20}}), contactId: faker.helpers.arrayElement([faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"),null,]), reason: faker.helpers.arrayElement(Object.values(SuppressionReason)), liftedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z', updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z', ...overrideResponse})
+export const getSiteSuppressionsCreateResponseMock = (overrideResponse: Partial<Extract<SiteSuppressionResource, object>> = {}): SiteSuppressionResource => ({id: getEntityIdMock(), channel: getSuppressionChannelMock(), destination: faker.string.alpha({length: {min: 10, max: 20}}), contactId: faker.helpers.arrayElement([getEntityIdMock(),null,]), reason: getSuppressionReasonMock(), liftedAt: faker.helpers.arrayElement([getTimestampMock(),null,]), createdAt: getTimestampMock(), updatedAt: getTimestampMock(), ...overrideResponse})
 
-export const getSiteSuppressionsListResponseMock = (overrideResponse: Partial<Extract<SiteSuppressionsList200, object>> = {}): SiteSuppressionsList200 => ({items: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), channel: faker.helpers.arrayElement(Object.values(SuppressionChannel)), destination: faker.string.alpha({length: {min: 10, max: 20}}), contactId: faker.helpers.arrayElement([faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"),null,]), reason: faker.helpers.arrayElement(Object.values(SuppressionReason)), liftedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z', updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z'})), page: faker.number.int(), pageSize: faker.number.int(), totalItems: faker.number.int(), totalPages: faker.number.int(), ...overrideResponse})
+export const getSiteSuppressionsListResponseMock = (overrideResponse: Partial<Extract<SiteSuppressionsList200, object>> = {}): SiteSuppressionsList200 => ({items: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteSuppressionResourceMock() })), page: faker.number.int(), pageSize: faker.number.int(), totalItems: faker.number.int(), totalPages: faker.number.int(), ...overrideResponse})
 
 
 export const getSiteSuppressionsCreateMockHandler = (overrideResponse?: SiteSuppressionResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteCreateSuppressionInput>>[0]) => Promise<SiteSuppressionResource> | SiteSuppressionResource), options?: RequestHandlerOptions) => {

@@ -1,3 +1,16 @@
+diff --git a/dist/generate-spec-4fd38fe7.mjs b/dist/generate-spec-4fd38fe7.mjs
+index e5284ca3f4245b2a1ae4693ad4a42fe03ff039c1..367af217937179b8709c423d2224d468b7b6eb43 100644
+--- a/dist/generate-spec-4fd38fe7.mjs
++++ b/dist/generate-spec-4fd38fe7.mjs
+@@ -441,7 +441,7 @@ async function writeFakerSchemaMocks(builder, options, header, schemaTagMap) {
+ 		const tagSegment = tagDir && tagDir !== "." ? `${tagDir}/` : "";
+ 		perSchemaImportPath.set(tsName, `${schemaImportPath}/${tagSegment}${fileName}${schemaSuffix}${importExtension}`);
+ 	}
+-	else if (isRelocated && isRelativeSchemaImport && importExtension) schemaImportPath = `${schemaImportPath}/index${importExtension}`;
++	else if (isRelocated && isRelativeSchemaImport && importExtension && !namesAFile(schemasDir)) schemaImportPath = `${schemaImportPath}/index${importExtension}`;
+ 	const reroutedImports = imports.map((imp) => {
+ 		if (imp.importPath) return imp;
+ 		if (imp.schemaFactory) return {
 diff --git a/dist/write-zod-specs-7eda1719.mjs b/dist/write-zod-specs-7eda1719.mjs
 index c0bb518706c1abdd49acdff89229ba56018522c0..7b0837ba100e5030e6581d60ef9d276f0f1cbd00 100644
 --- a/dist/write-zod-specs-7eda1719.mjs

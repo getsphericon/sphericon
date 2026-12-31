@@ -18,6 +18,11 @@ import type {
   RequestHandlerOptions
 } from 'msw';
 
+import {
+  getEntityIdMock,
+  getTimestampMock
+} from '../factories/index.faker.ts';
+
 import type {
   SiteCreateJoinLinkInput,
   SiteJoinLinkLookupResult,
@@ -28,11 +33,11 @@ import type {
 
 export const getSitePublicJoinLinksLookupResponseMock = (overrideResponse: Partial<Extract<SiteJoinLinkLookupResult, object>> = {}): SiteJoinLinkLookupResult => ({workspaceName: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
 
-export const getSitePublicJoinLinksAcceptResponseMock = (overrideResponse: Partial<Extract<SiteJoinedWorkspace, object>> = {}): SiteJoinedWorkspace => ({workspaceId: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), ...overrideResponse})
+export const getSitePublicJoinLinksAcceptResponseMock = (overrideResponse: Partial<Extract<SiteJoinedWorkspace, object>> = {}): SiteJoinedWorkspace => ({workspaceId: getEntityIdMock(), ...overrideResponse})
 
-export const getSiteJoinLinkGetResponseMock = (overrideResponse: Partial<Extract<SiteJoinLinkResource, object>> = {}): SiteJoinLinkResource => ({...(faker.datatype.boolean() ? {url: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...(faker.datatype.boolean() ? {expiresAt: faker.date.past().toISOString().slice(0, 19) + 'Z'} : {}), ...(faker.datatype.boolean() ? {notifyMe: faker.datatype.boolean()} : {}), ...overrideResponse})
+export const getSiteJoinLinkGetResponseMock = (overrideResponse: Partial<Extract<SiteJoinLinkResource, object>> = {}): SiteJoinLinkResource => ({...(faker.datatype.boolean() ? {url: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...(faker.datatype.boolean() ? {expiresAt: getTimestampMock()} : {}), ...(faker.datatype.boolean() ? {notifyMe: faker.datatype.boolean()} : {}), ...overrideResponse})
 
-export const getSiteJoinLinkCreateResponseMock = (overrideResponse: Partial<Extract<SiteJoinLinkResource, object>> = {}): SiteJoinLinkResource => ({...(faker.datatype.boolean() ? {url: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...(faker.datatype.boolean() ? {expiresAt: faker.date.past().toISOString().slice(0, 19) + 'Z'} : {}), ...(faker.datatype.boolean() ? {notifyMe: faker.datatype.boolean()} : {}), ...overrideResponse})
+export const getSiteJoinLinkCreateResponseMock = (overrideResponse: Partial<Extract<SiteJoinLinkResource, object>> = {}): SiteJoinLinkResource => ({...(faker.datatype.boolean() ? {url: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...(faker.datatype.boolean() ? {expiresAt: getTimestampMock()} : {}), ...(faker.datatype.boolean() ? {notifyMe: faker.datatype.boolean()} : {}), ...overrideResponse})
 
 
 export const getSitePublicJoinLinksLookupMockHandler = (overrideResponse?: SiteJoinLinkLookupResult | ((info: Parameters<HttpResponseResolver<{ token: string }>>[0]) => Promise<SiteJoinLinkLookupResult> | SiteJoinLinkLookupResult), options?: RequestHandlerOptions) => {

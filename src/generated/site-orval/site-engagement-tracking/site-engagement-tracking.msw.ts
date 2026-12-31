@@ -6,10 +6,6 @@
  * OpenAPI spec version: 1.0.0
  */
 import {
-  faker
-} from '@faker-js/faker';
-
-import {
   HttpResponse,
   http
 } from 'msw';
@@ -19,21 +15,19 @@ import type {
 } from 'msw';
 
 import {
-  EngagementTrackingChannel,
-  EngagementTrackingDecision,
-  EngagementTrackingOutcome,
-  EngagementTrackingProvenance,
-  EngagementTrackingReading
-} from '../models.ts';
+  getEngagementTrackingConsentMock,
+  getEngagementTrackingOutcomeMock
+} from '../factories/index.faker.ts';
+
 import type {
   EngagementTrackingObservationResult,
   SiteRecordEngagementTrackingInput
 } from '../models.ts';
 
 
-export const getSiteEngagementTrackingGrantsCreateResponseMock = (overrideResponse: Partial<Extract<EngagementTrackingObservationResult, object>> = {}): EngagementTrackingObservationResult => ({outcome: faker.helpers.arrayElement(Object.values(EngagementTrackingOutcome)), consent: {channel: faker.helpers.arrayElement(Object.values(EngagementTrackingChannel)), destination: faker.string.alpha({length: {min: 10, max: 20}}), state: faker.helpers.arrayElement(Object.values(EngagementTrackingReading)), provenance: faker.helpers.arrayElement([faker.helpers.arrayElement(Object.values(EngagementTrackingProvenance)),null,]), effective: faker.helpers.arrayElement(Object.values(EngagementTrackingDecision)), updatedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), capturedGrant: faker.datatype.boolean()}, ...overrideResponse})
+export const getSiteEngagementTrackingGrantsCreateResponseMock = (overrideResponse: Partial<Extract<EngagementTrackingObservationResult, object>> = {}): EngagementTrackingObservationResult => ({outcome: getEngagementTrackingOutcomeMock(), consent: { ...getEngagementTrackingConsentMock() }, ...overrideResponse})
 
-export const getSiteEngagementTrackingRefusalsCreateResponseMock = (overrideResponse: Partial<Extract<EngagementTrackingObservationResult, object>> = {}): EngagementTrackingObservationResult => ({outcome: faker.helpers.arrayElement(Object.values(EngagementTrackingOutcome)), consent: {channel: faker.helpers.arrayElement(Object.values(EngagementTrackingChannel)), destination: faker.string.alpha({length: {min: 10, max: 20}}), state: faker.helpers.arrayElement(Object.values(EngagementTrackingReading)), provenance: faker.helpers.arrayElement([faker.helpers.arrayElement(Object.values(EngagementTrackingProvenance)),null,]), effective: faker.helpers.arrayElement(Object.values(EngagementTrackingDecision)), updatedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), capturedGrant: faker.datatype.boolean()}, ...overrideResponse})
+export const getSiteEngagementTrackingRefusalsCreateResponseMock = (overrideResponse: Partial<Extract<EngagementTrackingObservationResult, object>> = {}): EngagementTrackingObservationResult => ({outcome: getEngagementTrackingOutcomeMock(), consent: { ...getEngagementTrackingConsentMock() }, ...overrideResponse})
 
 
 export const getSiteEngagementTrackingGrantsCreateMockHandler = (overrideResponse?: EngagementTrackingObservationResult | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; contactId: string }, SiteRecordEngagementTrackingInput>>[0]) => Promise<EngagementTrackingObservationResult> | EngagementTrackingObservationResult), options?: RequestHandlerOptions) => {

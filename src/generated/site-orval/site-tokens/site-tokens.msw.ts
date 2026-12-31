@@ -19,8 +19,12 @@ import type {
 } from 'msw';
 
 import {
-  ApiTokenScope
-} from '../models.ts';
+  getApiTokenScopeMock,
+  getEntityIdMock,
+  getSiteApiTokenResourceMock,
+  getTimestampMock
+} from '../factories/index.faker.ts';
+
 import type {
   SiteApiTokenResource,
   SiteCreateTokenInput,
@@ -29,11 +33,11 @@ import type {
 } from '../models.ts';
 
 
-export const getSiteTokensListResponseMock = (overrideResponse?: SiteApiTokenResource[]): SiteApiTokenResource[] => (overrideResponse ?? Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 20}}), prefix: faker.string.alpha({length: {min: 10, max: 20}}), scopes: faker.helpers.arrayElements(Object.values(ApiTokenScope)), lastUsedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), expiresAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), revokedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z'})))
+export const getSiteTokensListResponseMock = (overrideResponse?: SiteApiTokenResource[]): SiteApiTokenResource[] => (overrideResponse ?? Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteApiTokenResourceMock() })))
 
-export const getSiteTokensCreateResponseMock = (overrideResponse: Partial<Extract<SiteCreateTokenResponse, object>> = {}): SiteCreateTokenResponse => ({token: faker.string.alpha({length: {min: 10, max: 20}}), resource: {id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 20}}), prefix: faker.string.alpha({length: {min: 10, max: 20}}), scopes: faker.helpers.arrayElements(Object.values(ApiTokenScope)), lastUsedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), expiresAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), revokedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z'}, ...overrideResponse})
+export const getSiteTokensCreateResponseMock = (overrideResponse: Partial<Extract<SiteCreateTokenResponse, object>> = {}): SiteCreateTokenResponse => ({token: faker.string.alpha({length: {min: 10, max: 20}}), resource: { ...getSiteApiTokenResourceMock() }, ...overrideResponse})
 
-export const getSiteTokensUpdateResponseMock = (overrideResponse: Partial<Extract<SiteApiTokenResource, object>> = {}): SiteApiTokenResource => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 20}}), prefix: faker.string.alpha({length: {min: 10, max: 20}}), scopes: faker.helpers.arrayElements(Object.values(ApiTokenScope)), lastUsedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), expiresAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), revokedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z', ...overrideResponse})
+export const getSiteTokensUpdateResponseMock = (overrideResponse: Partial<Extract<SiteApiTokenResource, object>> = {}): SiteApiTokenResource => ({id: getEntityIdMock(), name: faker.string.alpha({length: {min: 10, max: 20}}), prefix: faker.string.alpha({length: {min: 10, max: 20}}), scopes: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => (getApiTokenScopeMock())), lastUsedAt: faker.helpers.arrayElement([getTimestampMock(),null,]), expiresAt: faker.helpers.arrayElement([getTimestampMock(),null,]), revokedAt: faker.helpers.arrayElement([getTimestampMock(),null,]), createdAt: getTimestampMock(), ...overrideResponse})
 
 
 export const getSiteTokensListMockHandler = (overrideResponse?: SiteApiTokenResource[] | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteApiTokenResource[]> | SiteApiTokenResource[]), options?: RequestHandlerOptions) => {

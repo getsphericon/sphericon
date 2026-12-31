@@ -18,6 +18,13 @@ import type {
   RequestHandlerOptions
 } from 'msw';
 
+import {
+  getEntityIdMock,
+  getSiteContactTagCountMock,
+  getSiteTagResourceMock,
+  getTimestampMock
+} from '../factories/index.faker.ts';
+
 import type {
   ApplyTagInput,
   SiteBulkTagInput,
@@ -34,13 +41,13 @@ export const getSiteBulkTagApplicationsCreateResponseMock = (overrideResponse: P
 
 export const getSiteBulkTagRemovalsCreateResponseMock = (overrideResponse: Partial<Extract<SiteBulkTagStart, object>> = {}): SiteBulkTagStart => ({count: faker.number.int(), ...overrideResponse})
 
-export const getSiteContactTagCountsListResponseMock = (overrideResponse: Partial<Extract<SiteContactTagCountsList200, object>> = {}): SiteContactTagCountsList200 => ({items: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({name: faker.string.alpha({length: {min: 10, max: 20}}), count: faker.number.int()})), page: faker.number.int(), pageSize: faker.number.int(), totalItems: faker.number.int(), totalPages: faker.number.int(), ...overrideResponse})
+export const getSiteContactTagCountsListResponseMock = (overrideResponse: Partial<Extract<SiteContactTagCountsList200, object>> = {}): SiteContactTagCountsList200 => ({items: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteContactTagCountMock() })), page: faker.number.int(), pageSize: faker.number.int(), totalItems: faker.number.int(), totalPages: faker.number.int(), ...overrideResponse})
 
-export const getSiteTagsListForContactResponseMock = (overrideResponse: Partial<Extract<SiteTagsListForContact200, object>> = {}): SiteTagsListForContact200 => ({items: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 20}}), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z'})), page: faker.number.int(), pageSize: faker.number.int(), totalItems: faker.number.int(), totalPages: faker.number.int(), ...overrideResponse})
+export const getSiteTagsListForContactResponseMock = (overrideResponse: Partial<Extract<SiteTagsListForContact200, object>> = {}): SiteTagsListForContact200 => ({items: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteTagResourceMock() })), page: faker.number.int(), pageSize: faker.number.int(), totalItems: faker.number.int(), totalPages: faker.number.int(), ...overrideResponse})
 
-export const getSiteTagsApplyResponseMock = (overrideResponse: Partial<Extract<SiteTagResource, object>> = {}): SiteTagResource => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 20}}), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z', ...overrideResponse})
+export const getSiteTagsApplyResponseMock = (overrideResponse: Partial<Extract<SiteTagResource, object>> = {}): SiteTagResource => ({id: getEntityIdMock(), name: faker.string.alpha({length: {min: 10, max: 20}}), createdAt: getTimestampMock(), ...overrideResponse})
 
-export const getSiteTagsListResponseMock = (overrideResponse: Partial<Extract<SiteTagsList200, object>> = {}): SiteTagsList200 => ({items: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 20}}), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z'})), page: faker.number.int(), pageSize: faker.number.int(), totalItems: faker.number.int(), totalPages: faker.number.int(), ...overrideResponse})
+export const getSiteTagsListResponseMock = (overrideResponse: Partial<Extract<SiteTagsList200, object>> = {}): SiteTagsList200 => ({items: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteTagResourceMock() })), page: faker.number.int(), pageSize: faker.number.int(), totalItems: faker.number.int(), totalPages: faker.number.int(), ...overrideResponse})
 
 
 export const getSiteBulkTagApplicationsCreateMockHandler = (overrideResponse?: SiteBulkTagStart | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteBulkTagInput>>[0]) => Promise<SiteBulkTagStart> | SiteBulkTagStart), options?: RequestHandlerOptions) => {

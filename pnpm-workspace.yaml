@@ -76,6 +76,8 @@ patchedDependencies:
   '@tanstack/devtools-event-bus@0.4.3': patches/@tanstack__devtools-event-bus@0.4.3.patch
   # Keep recursive Zod schemas typed across references. Drop it once Orval types the input of a
   # recursive schema itself: https://github.com/orval-labs/orval/issues/5045
+  # It also has the generated factories import the models from the one file they are in: Orval 8.57.0
+  # writes `models.ts/index.ts`, a path that does not exist.
   orval@8.57.0: patches/orval@8.57.0.patch
   # A hidden Activity deleted while a child of it waits for data throws an unhandled rejection when the
   # data arrives (Mantine renders one for a closed `keepMounted` Popover or Transition); the patch is

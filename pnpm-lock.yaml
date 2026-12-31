@@ -19,7 +19,7 @@ patchedDependencies:
   '@mantine/tiptap@10.0.0-alpha.1': 7b4a6b434ce7a9669a7b5705348dadbee83f7ba5e2ed7ff3d8debff0e6cc3b75
   '@orval/query@8.57.0': 53bae6ef953669837eefdf12863acb184414f09e06f6292541463c5a078746ee
   '@tanstack/devtools-event-bus@0.4.3': cc0840aef7d5e6e74c2bda18bd6d800f9f626b61ea2690e8771d5a7177861cc0
-  orval@8.57.0: fcef66edaedfb885bb7037ed7fafa556bde3b552f01d87456246293ab950bcb7
+  orval@8.57.0: 316af0748b8ea9cff5cd218f617d3d905a9df49c2c2c1fd1de0dd095f53e0631
   react-dom@19.3.1: f27d570740e99e9c6c1f6dd967956700fcb2eadecc378730acf5d0f6b8decd28
 
 importers:
@@ -278,7 +278,7 @@ importers:
         version: 3.0.13(@types/node@26.6.12)(typescript@7.1.2)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
       orval:
         specifier: 8.57.0
-        version: 8.57.0(patch_hash=fcef66edaedfb885bb7037ed7fafa556bde3b552f01d87456246293ab950bcb7)(@faker-js/faker@10.6.0)(@tanstack/react-query@5.109.0(@types/react@19.3.4)(react@19.3.1))(msw@3.0.13(@types/node@26.6.12)(typescript@7.1.2)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))(prettier@3.10.3)(typedoc@0.28.20)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(zod@4.6.7)
+        version: 8.57.0(patch_hash=316af0748b8ea9cff5cd218f617d3d905a9df49c2c2c1fd1de0dd095f53e0631)(@faker-js/faker@10.6.0)(@tanstack/react-query@5.109.0(@types/react@19.3.4)(react@19.3.1))(msw@3.0.13(@types/node@26.6.12)(typescript@7.1.2)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))(prettier@3.10.3)(typedoc@0.28.20)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(zod@4.6.7)
       oxc-transform-react:
         specifier: ~0.164.0
         version: 0.164.0
@@ -10152,7 +10152,7 @@ snapshots:
 
   orderedmap@2.1.1: {}
 
-  orval@8.57.0(patch_hash=fcef66edaedfb885bb7037ed7fafa556bde3b552f01d87456246293ab950bcb7)(@faker-js/faker@10.6.0)(@tanstack/react-query@5.109.0(@types/react@19.3.4)(react@19.3.1))(msw@3.0.13(@types/node@26.6.12)(typescript@7.1.2)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))(prettier@3.10.3)(typedoc@0.28.20)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(zod@4.6.7):
+  orval@8.57.0(patch_hash=316af0748b8ea9cff5cd218f617d3d905a9df49c2c2c1fd1de0dd095f53e0631)(@faker-js/faker@10.6.0)(@tanstack/react-query@5.109.0(@types/react@19.3.4)(react@19.3.1))(msw@3.0.13(@types/node@26.6.12)(typescript@7.1.2)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))(prettier@3.10.3)(typedoc@0.28.20)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(zod@4.6.7):
     dependencies:
       '@commander-js/extra-typings': 15.1.0(commander@15.1.0)
       '@orval/angular': 8.57.0(@faker-js/faker@10.6.0)

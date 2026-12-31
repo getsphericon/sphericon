@@ -19,16 +19,17 @@ import type {
 } from 'msw';
 
 import {
-  ConfirmationProvenance,
-  OptOutVia
-} from '../models.ts';
+  getSmsConfirmationMock,
+  getSmsOptOutMock
+} from '../factories/index.faker.ts';
+
 import type {
   ConsentEvidence,
   SmsConsent
 } from '../models.ts';
 
 
-export const getSiteSmsConsentsCreateConfirmationResponseMock = (overrideResponse: Partial<Extract<SmsConsent, object>> = {}): SmsConsent => ({phone: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), confirmation: faker.helpers.arrayElement([{provenance: faker.helpers.arrayElement(Object.values(ConfirmationProvenance)), wording: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), source: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), brand: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), confirmedAt: faker.date.past().toISOString().slice(0, 19) + 'Z'},null,]), optOut: faker.helpers.arrayElement([{via: faker.helpers.arrayElement(Object.values(OptOutVia)), optedOutAt: faker.date.past().toISOString().slice(0, 19) + 'Z'},null,]), ...overrideResponse})
+export const getSiteSmsConsentsCreateConfirmationResponseMock = (overrideResponse: Partial<Extract<SmsConsent, object>> = {}): SmsConsent => ({phone: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), confirmation: faker.helpers.arrayElement([{ ...getSmsConfirmationMock() },null,]), optOut: faker.helpers.arrayElement([{ ...getSmsOptOutMock() },null,]), ...overrideResponse})
 
 
 export const getSiteSmsConsentsCreateConfirmationMockHandler = (overrideResponse?: SmsConsent | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; contactId: string }, ConsentEvidence>>[0]) => Promise<SmsConsent> | SmsConsent), options?: RequestHandlerOptions) => {

@@ -19,22 +19,27 @@ import type {
 } from 'msw';
 
 import {
-  SiteMembershipRole,
-  SiteMembershipSource
-} from '../models.ts';
+  getEmailAddressMock,
+  getEntityIdMock,
+  getSiteMembershipResourceMock,
+  getSiteMembershipRoleMock,
+  getSiteMembershipSourceMock,
+  getTimestampMock
+} from '../factories/index.faker.ts';
+
 import type {
   SiteMembershipResource,
   SiteUpdateMembershipInput
 } from '../models.ts';
 
 
-export const getSiteMembershipsListResponseMock = (overrideResponse?: SiteMembershipResource[]): SiteMembershipResource[] => (overrideResponse ?? Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), userId: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), email: faker.helpers.fromRegExp("^[^\\s@\"]{1,64}@[^\\s@]{1,255}$"), name: faker.string.alpha({length: {min: 10, max: 20}}), role: faker.helpers.arrayElement(Object.values(SiteMembershipRole)), source: faker.helpers.arrayElement(Object.values(SiteMembershipSource)), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z', deactivatedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), hasJoinLink: faker.datatype.boolean()})))
+export const getSiteMembershipsListResponseMock = (overrideResponse?: SiteMembershipResource[]): SiteMembershipResource[] => (overrideResponse ?? Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteMembershipResourceMock() })))
 
-export const getSiteMembershipsUpdateResponseMock = (overrideResponse: Partial<Extract<SiteMembershipResource, object>> = {}): SiteMembershipResource => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), userId: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), email: faker.helpers.fromRegExp("^[^\\s@\"]{1,64}@[^\\s@]{1,255}$"), name: faker.string.alpha({length: {min: 10, max: 20}}), role: faker.helpers.arrayElement(Object.values(SiteMembershipRole)), source: faker.helpers.arrayElement(Object.values(SiteMembershipSource)), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z', deactivatedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), hasJoinLink: faker.datatype.boolean(), ...overrideResponse})
+export const getSiteMembershipsUpdateResponseMock = (overrideResponse: Partial<Extract<SiteMembershipResource, object>> = {}): SiteMembershipResource => ({id: getEntityIdMock(), userId: getEntityIdMock(), email: getEmailAddressMock(), name: faker.string.alpha({length: {min: 10, max: 20}}), role: getSiteMembershipRoleMock(), source: getSiteMembershipSourceMock(), createdAt: getTimestampMock(), deactivatedAt: faker.helpers.arrayElement([getTimestampMock(),null,]), hasJoinLink: faker.datatype.boolean(), ...overrideResponse})
 
-export const getSiteMembershipsDeactivateResponseMock = (overrideResponse: Partial<Extract<SiteMembershipResource, object>> = {}): SiteMembershipResource => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), userId: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), email: faker.helpers.fromRegExp("^[^\\s@\"]{1,64}@[^\\s@]{1,255}$"), name: faker.string.alpha({length: {min: 10, max: 20}}), role: faker.helpers.arrayElement(Object.values(SiteMembershipRole)), source: faker.helpers.arrayElement(Object.values(SiteMembershipSource)), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z', deactivatedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), hasJoinLink: faker.datatype.boolean(), ...overrideResponse})
+export const getSiteMembershipsDeactivateResponseMock = (overrideResponse: Partial<Extract<SiteMembershipResource, object>> = {}): SiteMembershipResource => ({id: getEntityIdMock(), userId: getEntityIdMock(), email: getEmailAddressMock(), name: faker.string.alpha({length: {min: 10, max: 20}}), role: getSiteMembershipRoleMock(), source: getSiteMembershipSourceMock(), createdAt: getTimestampMock(), deactivatedAt: faker.helpers.arrayElement([getTimestampMock(),null,]), hasJoinLink: faker.datatype.boolean(), ...overrideResponse})
 
-export const getSiteMembershipsReactivateResponseMock = (overrideResponse: Partial<Extract<SiteMembershipResource, object>> = {}): SiteMembershipResource => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), userId: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), email: faker.helpers.fromRegExp("^[^\\s@\"]{1,64}@[^\\s@]{1,255}$"), name: faker.string.alpha({length: {min: 10, max: 20}}), role: faker.helpers.arrayElement(Object.values(SiteMembershipRole)), source: faker.helpers.arrayElement(Object.values(SiteMembershipSource)), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z', deactivatedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), hasJoinLink: faker.datatype.boolean(), ...overrideResponse})
+export const getSiteMembershipsReactivateResponseMock = (overrideResponse: Partial<Extract<SiteMembershipResource, object>> = {}): SiteMembershipResource => ({id: getEntityIdMock(), userId: getEntityIdMock(), email: getEmailAddressMock(), name: faker.string.alpha({length: {min: 10, max: 20}}), role: getSiteMembershipRoleMock(), source: getSiteMembershipSourceMock(), createdAt: getTimestampMock(), deactivatedAt: faker.helpers.arrayElement([getTimestampMock(),null,]), hasJoinLink: faker.datatype.boolean(), ...overrideResponse})
 
 
 export const getSiteMembershipsListMockHandler = (overrideResponse?: SiteMembershipResource[] | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteMembershipResource[]> | SiteMembershipResource[]), options?: RequestHandlerOptions) => {

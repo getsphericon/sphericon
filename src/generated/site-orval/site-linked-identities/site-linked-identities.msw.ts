@@ -19,6 +19,10 @@ import type {
   RequestHandlerOptions
 } from 'msw';
 
+import {
+  getSiteLinkedIdentityMock
+} from '../factories/index.faker.ts';
+
 import type {
   SiteIdentityLinkInput,
   SiteIdentityLinkStarted,
@@ -27,7 +31,7 @@ import type {
 } from '../models.ts';
 
 
-export const getSiteIdentitiesListResponseMock = (overrideResponse: Partial<Extract<SiteLinkedIdentities, object>> = {}): SiteLinkedIdentities => ({items: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), provider: faker.string.alpha({length: {min: 10, max: 20}}), displayName: faker.string.alpha({length: {min: 10, max: 20}}), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z'})), passwordSet: faker.datatype.boolean(), identityProofFresh: faker.datatype.boolean(), ...overrideResponse})
+export const getSiteIdentitiesListResponseMock = (overrideResponse: Partial<Extract<SiteLinkedIdentities, object>> = {}): SiteLinkedIdentities => ({items: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteLinkedIdentityMock() })), passwordSet: faker.datatype.boolean(), identityProofFresh: faker.datatype.boolean(), ...overrideResponse})
 
 export const getSiteIdentitiesLinksCreateResponseMock = (overrideResponse: Partial<Extract<SiteIdentityLinkStarted, object>> = {}): SiteIdentityLinkStarted => ({redirectUrl: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
 

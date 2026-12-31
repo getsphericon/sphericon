@@ -19,19 +19,19 @@ import type {
 } from 'msw';
 
 import {
-  OrganizationRole,
-  SiteInvitableRole,
-  SiteMembershipRole
-} from '../models.ts';
+  getSiteOrganizationPersonMock,
+  getSiteOrganizationPersonPlaceMock
+} from '../factories/index.faker.ts';
+
 import type {
   SiteOrganizationDeactivationPreview,
   SiteOrganizationPeopleList200
 } from '../models.ts';
 
 
-export const getSiteOrganizationPeopleListResponseMock = (overrideResponse: Partial<Extract<SiteOrganizationPeopleList200, object>> = {}): SiteOrganizationPeopleList200 => ({items: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({email: faker.helpers.fromRegExp("^[^\\s@\"]{1,64}@[^\\s@]{1,255}$"), name: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), userId: faker.helpers.arrayElement([faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"),null,]), organizationRole: faker.helpers.arrayElement([faker.helpers.arrayElement(Object.values(OrganizationRole)),null,]), memberships: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), workspace: {id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 20}}), deletedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,])}, role: faker.helpers.arrayElement(Object.values(SiteMembershipRole)), deactivatedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,])})), invitations: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), workspace: {id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 20}}), deletedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,])}, role: faker.helpers.arrayElement(Object.values(SiteInvitableRole))})), billingInvitationId: faker.helpers.arrayElement([faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"),null,])})), page: faker.number.int(), pageSize: faker.number.int(), totalItems: faker.number.int(), totalPages: faker.number.int(), ...overrideResponse})
+export const getSiteOrganizationPeopleListResponseMock = (overrideResponse: Partial<Extract<SiteOrganizationPeopleList200, object>> = {}): SiteOrganizationPeopleList200 => ({items: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteOrganizationPersonMock() })), page: faker.number.int(), pageSize: faker.number.int(), totalItems: faker.number.int(), totalPages: faker.number.int(), ...overrideResponse})
 
-export const getSiteOrganizationPeoplePreviewDeactivationResponseMock = (overrideResponse: Partial<Extract<SiteOrganizationDeactivationPreview, object>> = {}): SiteOrganizationDeactivationPreview => ({loses: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 20}}), deletedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,])})), becomesOwnerOf: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 20}}), deletedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,])})), endsBillingRole: faker.datatype.boolean(), ...overrideResponse})
+export const getSiteOrganizationPeoplePreviewDeactivationResponseMock = (overrideResponse: Partial<Extract<SiteOrganizationDeactivationPreview, object>> = {}): SiteOrganizationDeactivationPreview => ({loses: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteOrganizationPersonPlaceMock() })), becomesOwnerOf: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteOrganizationPersonPlaceMock() })), endsBillingRole: faker.datatype.boolean(), ...overrideResponse})
 
 
 export const getSiteOrganizationPeopleListMockHandler = (overrideResponse?: SiteOrganizationPeopleList200 | ((info: Parameters<HttpResponseResolver<{ organizationId: string }>>[0]) => Promise<SiteOrganizationPeopleList200> | SiteOrganizationPeopleList200), options?: RequestHandlerOptions) => {

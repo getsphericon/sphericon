@@ -19,8 +19,12 @@ import type {
 } from 'msw';
 
 import {
-  SiteInvitationSkipReason
-} from '../models.ts';
+  getEmailAddressMock,
+  getEntityIdMock,
+  getSiteIssuedOrganizationInvitationMock,
+  getSiteSkippedOrganizationInvitationMock
+} from '../factories/index.faker.ts';
+
 import type {
   SiteCreateOrganizationInvitationInput,
   SiteCreateOrganizationInvitationsResponse,
@@ -28,9 +32,9 @@ import type {
 } from '../models.ts';
 
 
-export const getSiteOrganizationInvitationsCreateResponseMock = (overrideResponse: Partial<Extract<SiteCreateOrganizationInvitationsResponse, object>> = {}): SiteCreateOrganizationInvitationsResponse => ({invitations: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), email: faker.helpers.fromRegExp("^[^\\s@\"]{1,64}@[^\\s@]{1,255}$"), inviteUrl: faker.string.alpha({length: {min: 10, max: 20}})})), skipped: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({email: faker.helpers.fromRegExp("^[^\\s@\"]{1,64}@[^\\s@]{1,255}$"), workspaceId: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), workspaceName: faker.string.alpha({length: {min: 10, max: 20}}), reason: faker.helpers.arrayElement(Object.values(SiteInvitationSkipReason))})), ...overrideResponse})
+export const getSiteOrganizationInvitationsCreateResponseMock = (overrideResponse: Partial<Extract<SiteCreateOrganizationInvitationsResponse, object>> = {}): SiteCreateOrganizationInvitationsResponse => ({invitations: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteIssuedOrganizationInvitationMock() })), skipped: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteSkippedOrganizationInvitationMock() })), ...overrideResponse})
 
-export const getSiteOrganizationInvitationsResendResponseMock = (overrideResponse: Partial<Extract<SiteIssuedOrganizationInvitation, object>> = {}): SiteIssuedOrganizationInvitation => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), email: faker.helpers.fromRegExp("^[^\\s@\"]{1,64}@[^\\s@]{1,255}$"), inviteUrl: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
+export const getSiteOrganizationInvitationsResendResponseMock = (overrideResponse: Partial<Extract<SiteIssuedOrganizationInvitation, object>> = {}): SiteIssuedOrganizationInvitation => ({id: getEntityIdMock(), email: getEmailAddressMock(), inviteUrl: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
 
 
 export const getSiteOrganizationInvitationsCreateMockHandler = (overrideResponse?: SiteCreateOrganizationInvitationsResponse | ((info: Parameters<HttpResponseResolver<{ organizationId: string }, SiteCreateOrganizationInvitationInput>>[0]) => Promise<SiteCreateOrganizationInvitationsResponse> | SiteCreateOrganizationInvitationsResponse), options?: RequestHandlerOptions) => {

@@ -20,8 +20,14 @@ import type {
 } from 'msw';
 
 import {
-  SiteLoginOutcome
-} from '../models.ts';
+  getEmailAddressMock,
+  getEntityIdMock,
+  getSiteLoginOutcomeMock,
+  getSitePasskeyRequestOptionsMock,
+  getSiteSigninProviderMock,
+  getTimestampMock
+} from '../factories/index.faker.ts';
+
 import type {
   SiteConfirmEmailChangeInput,
   SiteError,
@@ -48,25 +54,25 @@ import type {
 } from '../models.ts';
 
 
-export const getSiteAuthEmailVerificationsCreateResponseMock = (overrideResponse: Partial<Extract<SiteVerifyEmailResult, object>> = {}): SiteVerifyEmailResult => ({landingWorkspaceId: faker.helpers.arrayElement([faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"),null,]), ...overrideResponse})
+export const getSiteAuthEmailVerificationsCreateResponseMock = (overrideResponse: Partial<Extract<SiteVerifyEmailResult, object>> = {}): SiteVerifyEmailResult => ({landingWorkspaceId: faker.helpers.arrayElement([getEntityIdMock(),null,]), ...overrideResponse})
 
-export const getSiteAuthPendingSignUpGetResponseMock = (overrideResponse: Partial<Extract<SitePendingSignup, object>> = {}): SitePendingSignup => ({provider: faker.string.alpha({length: {min: 10, max: 20}}), email: faker.helpers.fromRegExp("^[^\\s@\"]{1,64}@[^\\s@]{1,255}$"), name: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
+export const getSiteAuthPendingSignUpGetResponseMock = (overrideResponse: Partial<Extract<SitePendingSignup, object>> = {}): SitePendingSignup => ({provider: faker.string.alpha({length: {min: 10, max: 20}}), email: getEmailAddressMock(), name: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
 
-export const getSiteAuthSessionCreateResponseMock = (overrideResponse: Partial<Extract<SiteLoginResult, object>> = {}): SiteLoginResult => ({outcome: faker.helpers.arrayElement(Object.values(SiteLoginOutcome)), ...(faker.datatype.boolean() ? {challenge: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...overrideResponse})
+export const getSiteAuthSessionCreateResponseMock = (overrideResponse: Partial<Extract<SiteLoginResult, object>> = {}): SiteLoginResult => ({outcome: getSiteLoginOutcomeMock(), ...(faker.datatype.boolean() ? {challenge: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...overrideResponse})
 
-export const getSiteAuthSessionPasskeyCreateResponseMock = (overrideResponse: Partial<Extract<SiteLoginResult, object>> = {}): SiteLoginResult => ({outcome: faker.helpers.arrayElement(Object.values(SiteLoginOutcome)), ...(faker.datatype.boolean() ? {challenge: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...overrideResponse})
+export const getSiteAuthSessionPasskeyCreateResponseMock = (overrideResponse: Partial<Extract<SiteLoginResult, object>> = {}): SiteLoginResult => ({outcome: getSiteLoginOutcomeMock(), ...(faker.datatype.boolean() ? {challenge: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...overrideResponse})
 
-export const getSiteAuthSessionPasskeyChallengeCreateResponseMock = (overrideResponse: Partial<Extract<SitePasskeyLoginBegun, object>> = {}): SitePasskeyLoginBegun => ({options: {challenge: faker.string.alpha({length: {min: 10, max: 20}}), ...(faker.datatype.boolean() ? {timeout: faker.number.int()} : {}), ...(faker.datatype.boolean() ? {rpId: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...(faker.datatype.boolean() ? {allowCredentials: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({type: faker.helpers.arrayElement(['public-key'] as const), id: faker.string.alpha({length: {min: 10, max: 20}}), ...(faker.datatype.boolean() ? {transports: faker.helpers.arrayElements(['ble','hybrid','internal','nfc','usb'] as const)} : {})}))} : {}), ...(faker.datatype.boolean() ? {userVerification: faker.helpers.arrayElement(['required','preferred','discouraged'] as const)} : {})}, ...overrideResponse})
+export const getSiteAuthSessionPasskeyChallengeCreateResponseMock = (overrideResponse: Partial<Extract<SitePasskeyLoginBegun, object>> = {}): SitePasskeyLoginBegun => ({options: { ...getSitePasskeyRequestOptionsMock() }, ...overrideResponse})
 
-export const getSiteAuthSessionSecondFactorCreateResponseMock = (overrideResponse: Partial<Extract<SiteLoginResult, object>> = {}): SiteLoginResult => ({outcome: faker.helpers.arrayElement(Object.values(SiteLoginOutcome)), ...(faker.datatype.boolean() ? {challenge: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...overrideResponse})
+export const getSiteAuthSessionSecondFactorCreateResponseMock = (overrideResponse: Partial<Extract<SiteLoginResult, object>> = {}): SiteLoginResult => ({outcome: getSiteLoginOutcomeMock(), ...(faker.datatype.boolean() ? {challenge: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...overrideResponse})
 
 export const getSiteAuthSignInConfirmationsCreateResponseMock = (overrideResponse: Partial<Extract<SiteSigninConfirmationResult, object>> = {}): SiteSigninConfirmationResult => ({location: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
 
-export const getSiteAuthSignInProvidersListResponseMock = (overrideResponse: Partial<Extract<SiteSigninProviders, object>> = {}): SiteSigninProviders => ({items: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({name: faker.string.alpha({length: {min: 10, max: 20}}), displayName: faker.string.alpha({length: {min: 10, max: 20}})})), signUpOpen: faker.datatype.boolean(), ...(faker.datatype.boolean() ? {turnstileSiteKey: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...overrideResponse})
+export const getSiteAuthSignInProvidersListResponseMock = (overrideResponse: Partial<Extract<SiteSigninProviders, object>> = {}): SiteSigninProviders => ({items: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteSigninProviderMock() })), signUpOpen: faker.datatype.boolean(), ...(faker.datatype.boolean() ? {turnstileSiteKey: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...overrideResponse})
 
-export const getSiteAuthSignUpsCreateResponseMock = (overrideResponse: Partial<Extract<SiteVerificationRequestAccepted, object>> = {}): SiteVerificationRequestAccepted => ({...(faker.datatype.boolean() ? {nextRequestAt: faker.date.past().toISOString().slice(0, 19) + 'Z'} : {}), ...overrideResponse})
+export const getSiteAuthSignUpsCreateResponseMock = (overrideResponse: Partial<Extract<SiteVerificationRequestAccepted, object>> = {}): SiteVerificationRequestAccepted => ({...(faker.datatype.boolean() ? {nextRequestAt: getTimestampMock()} : {}), ...overrideResponse})
 
-export const getSiteAuthVerificationEmailsCreateResponseMock = (overrideResponse: Partial<Extract<SiteVerificationRequestAccepted, object>> = {}): SiteVerificationRequestAccepted => ({...(faker.datatype.boolean() ? {nextRequestAt: faker.date.past().toISOString().slice(0, 19) + 'Z'} : {}), ...overrideResponse})
+export const getSiteAuthVerificationEmailsCreateResponseMock = (overrideResponse: Partial<Extract<SiteVerificationRequestAccepted, object>> = {}): SiteVerificationRequestAccepted => ({...(faker.datatype.boolean() ? {nextRequestAt: getTimestampMock()} : {}), ...overrideResponse})
 
 
 export const getSiteAuthEmailChangeConfirmationsCreateMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<PathParams, SiteConfirmEmailChangeInput>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {

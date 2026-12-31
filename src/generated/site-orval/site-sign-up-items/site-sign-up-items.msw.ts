@@ -19,14 +19,15 @@ import type {
 } from 'msw';
 
 import {
-  SignupItemKind
-} from '../models.ts';
+  getSiteSignupItemMock
+} from '../factories/index.faker.ts';
+
 import type {
   SiteSignupItemList
 } from '../models.ts';
 
 
-export const getSiteSignUpItemsListResponseMock = (overrideResponse: Partial<Extract<SiteSignupItemList, object>> = {}): SiteSignupItemList => ({items: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({key: faker.helpers.fromRegExp("^[a-z0-9]+(-[a-z0-9]+)*$"), line: faker.string.alpha({length: {min: 1, max: 1000}}), kind: faker.helpers.arrayElement(Object.values(SignupItemKind)), version: faker.number.int()})), ...overrideResponse})
+export const getSiteSignUpItemsListResponseMock = (overrideResponse: Partial<Extract<SiteSignupItemList, object>> = {}): SiteSignupItemList => ({items: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteSignupItemMock() })), ...overrideResponse})
 
 
 export const getSiteSignUpItemsListMockHandler = (overrideResponse?: SiteSignupItemList | ((info: Parameters<HttpResponseResolver>[0]) => Promise<SiteSignupItemList> | SiteSignupItemList), options?: RequestHandlerOptions) => {

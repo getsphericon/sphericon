@@ -20,10 +20,18 @@ import type {
 } from 'msw';
 
 import {
-  InstanceAuditAction,
-  StaffInstanceTelemetryLock,
-  StaffLicenseFeature
-} from '../models.ts';
+  getMaxPerDayMock,
+  getStaffActivityWorkspaceMock,
+  getStaffDefaultSendCapMock,
+  getStaffInstanceAuditEntryResourceMock,
+  getStaffInstanceBuildMock,
+  getStaffInstanceSignUpMock,
+  getStaffInstanceTelemetryLockMock,
+  getStaffInstanceTelemetryMock,
+  getStaffLicenseFeatureMock,
+  getTimestampMock
+} from '../factories/index.faker.ts';
+
 import type {
   JsonObject,
   StaffActivityDestination,
@@ -44,31 +52,29 @@ import type {
 } from '../models.ts';
 
 
-export const getStaffInstanceGetStateResponseMock = (overrideResponse: Partial<Extract<StaffInstanceState, object>> = {}): StaffInstanceState => ({build: {version: faker.string.alpha({length: {min: 10, max: 20}}), ...(faker.datatype.boolean() ? {commit: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...(faker.datatype.boolean() ? {builtAt: faker.date.past().toISOString().slice(0, 19) + 'Z'} : {}), line: faker.string.alpha({length: {min: 10, max: 20}})}, telemetry: {enabled: faker.datatype.boolean(), locked: faker.datatype.boolean(), ...(faker.datatype.boolean() ? {lockedBy: faker.helpers.arrayElement(Object.values(StaffInstanceTelemetryLock))} : {})}, noticeAcknowledged: faker.datatype.boolean(), ...(faker.datatype.boolean() ? {latestRelease: faker.string.alpha({length: {min: 10, max: 20}})} : {}), telemetrySchemaUrl: faker.string.alpha({length: {min: 10, max: 20}}), ...(faker.datatype.boolean() ? {defaultSendCap: {perDay: faker.helpers.arrayElement([faker.number.int({min: 1, max: 100000000}),null,])}} : {}), signUp: {open: faker.datatype.boolean(), modeDefault: faker.datatype.boolean(), set: faker.datatype.boolean()}, ...overrideResponse})
+export const getStaffInstanceGetStateResponseMock = (overrideResponse: Partial<Extract<StaffInstanceState, object>> = {}): StaffInstanceState => ({build: { ...getStaffInstanceBuildMock() }, telemetry: { ...getStaffInstanceTelemetryMock() }, noticeAcknowledged: faker.datatype.boolean(), ...(faker.datatype.boolean() ? {latestRelease: faker.string.alpha({length: {min: 10, max: 20}})} : {}), telemetrySchemaUrl: faker.string.alpha({length: {min: 10, max: 20}}), ...(faker.datatype.boolean() ? {defaultSendCap: { ...getStaffDefaultSendCapMock() }} : {}), signUp: { ...getStaffInstanceSignUpMock() }, ...overrideResponse})
 
-export const getStaffInstanceGetActivityDestinationResponseMock = (overrideResponse: Partial<Extract<StaffActivityDestination, object>> = {}): StaffActivityDestination => ({...(faker.datatype.boolean() ? {workspace: {id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 20}})}} : {}), ...overrideResponse})
+export const getStaffInstanceGetActivityDestinationResponseMock = (overrideResponse: Partial<Extract<StaffActivityDestination, object>> = {}): StaffActivityDestination => ({...(faker.datatype.boolean() ? {workspace: { ...getStaffActivityWorkspaceMock() }} : {}), ...overrideResponse})
 
-export const getStaffInstanceListActivityWorkspacesResponseMock = (overrideResponse: Partial<Extract<StaffActivityWorkspaceList, object>> = {}): StaffActivityWorkspaceList => ({items: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 20}})})), ...overrideResponse})
+export const getStaffInstanceListActivityWorkspacesResponseMock = (overrideResponse: Partial<Extract<StaffActivityWorkspaceList, object>> = {}): StaffActivityWorkspaceList => ({items: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getStaffActivityWorkspaceMock() })), ...overrideResponse})
 
-export const getStaffInstanceListAuditEntriesResponseMock = (overrideResponse: Partial<Extract<StaffInstanceListAuditEntries200, object>> = {}): StaffInstanceListAuditEntries200 => ({items: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), occurredAt: faker.date.past().toISOString().slice(0, 19) + 'Z', ...(faker.datatype.boolean() ? {actor: {id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), email: faker.helpers.fromRegExp("^[^\\s@\"]{1,64}@[^\\s@]{1,255}$")}} : {}), action: faker.helpers.arrayElement(Object.values(InstanceAuditAction)), diff: {
-        [faker.string.alphanumeric(5)]: {}
-      }})), page: faker.number.int(), pageSize: faker.number.int(), totalItems: faker.number.int(), totalPages: faker.number.int(), ...overrideResponse})
+export const getStaffInstanceListAuditEntriesResponseMock = (overrideResponse: Partial<Extract<StaffInstanceListAuditEntries200, object>> = {}): StaffInstanceListAuditEntries200 => ({items: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getStaffInstanceAuditEntryResourceMock() })), page: faker.number.int(), pageSize: faker.number.int(), totalItems: faker.number.int(), totalPages: faker.number.int(), ...overrideResponse})
 
-export const getStaffInstanceGetDefaultSendCapResponseMock = (overrideResponse: Partial<Extract<StaffDefaultSendCap, object>> = {}): StaffDefaultSendCap => ({perDay: faker.helpers.arrayElement([faker.number.int({min: 1, max: 100000000}),null,]), ...overrideResponse})
+export const getStaffInstanceGetDefaultSendCapResponseMock = (overrideResponse: Partial<Extract<StaffDefaultSendCap, object>> = {}): StaffDefaultSendCap => ({perDay: faker.helpers.arrayElement([getMaxPerDayMock(),null,]), ...overrideResponse})
 
-export const getStaffInstanceSetDefaultSendCapResponseMock = (overrideResponse: Partial<Extract<StaffDefaultSendCapChange, object>> = {}): StaffDefaultSendCapChange => ({changed: faker.datatype.boolean(), defaultSendCap: {perDay: faker.helpers.arrayElement([faker.number.int({min: 1, max: 100000000}),null,])}, ...overrideResponse})
+export const getStaffInstanceSetDefaultSendCapResponseMock = (overrideResponse: Partial<Extract<StaffDefaultSendCapChange, object>> = {}): StaffDefaultSendCapChange => ({changed: faker.datatype.boolean(), defaultSendCap: { ...getStaffDefaultSendCapMock() }, ...overrideResponse})
 
-export const getStaffInstanceClearDefaultSendCapResponseMock = (overrideResponse: Partial<Extract<StaffDefaultSendCapChange, object>> = {}): StaffDefaultSendCapChange => ({changed: faker.datatype.boolean(), defaultSendCap: {perDay: faker.helpers.arrayElement([faker.number.int({min: 1, max: 100000000}),null,])}, ...overrideResponse})
+export const getStaffInstanceClearDefaultSendCapResponseMock = (overrideResponse: Partial<Extract<StaffDefaultSendCapChange, object>> = {}): StaffDefaultSendCapChange => ({changed: faker.datatype.boolean(), defaultSendCap: { ...getStaffDefaultSendCapMock() }, ...overrideResponse})
 
 export const getStaffInstanceGetEmailFiguresResponseMock = (overrideResponse: Partial<Extract<StaffInstanceEmailFigures, object>> = {}): StaffInstanceEmailFigures => ({accepted: faker.number.int(), unconfirmed: faker.number.int(), ...overrideResponse})
 
-export const getStaffInstanceGetLicenseResponseMock = (overrideResponse: Partial<Extract<StaffLicense, object>> = {}): StaffLicense => ({features: faker.helpers.arrayElements(Object.values(StaffLicenseFeature)), ...(faker.datatype.boolean() ? {expiredAt: faker.date.past().toISOString().slice(0, 19) + 'Z'} : {}), ...overrideResponse})
+export const getStaffInstanceGetLicenseResponseMock = (overrideResponse: Partial<Extract<StaffLicense, object>> = {}): StaffLicense => ({features: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => (getStaffLicenseFeatureMock())), ...(faker.datatype.boolean() ? {expiredAt: getTimestampMock()} : {}), ...overrideResponse})
 
 export const getStaffInstanceGetSignUpResponseMock = (overrideResponse: Partial<Extract<StaffInstanceSignUp, object>> = {}): StaffInstanceSignUp => ({open: faker.datatype.boolean(), modeDefault: faker.datatype.boolean(), set: faker.datatype.boolean(), ...overrideResponse})
 
 export const getStaffInstanceSetSignUpResponseMock = (overrideResponse: Partial<Extract<StaffInstanceSignUp, object>> = {}): StaffInstanceSignUp => ({open: faker.datatype.boolean(), modeDefault: faker.datatype.boolean(), set: faker.datatype.boolean(), ...overrideResponse})
 
-export const getStaffInstanceGetTelemetryResponseMock = (overrideResponse: Partial<Extract<StaffInstanceTelemetry, object>> = {}): StaffInstanceTelemetry => ({enabled: faker.datatype.boolean(), locked: faker.datatype.boolean(), ...(faker.datatype.boolean() ? {lockedBy: faker.helpers.arrayElement(Object.values(StaffInstanceTelemetryLock))} : {}), ...overrideResponse})
+export const getStaffInstanceGetTelemetryResponseMock = (overrideResponse: Partial<Extract<StaffInstanceTelemetry, object>> = {}): StaffInstanceTelemetry => ({enabled: faker.datatype.boolean(), locked: faker.datatype.boolean(), ...(faker.datatype.boolean() ? {lockedBy: getStaffInstanceTelemetryLockMock()} : {}), ...overrideResponse})
 
 export const getStaffInstancePreviewTelemetryReportResponseMock = (): JsonObject => ({
         [faker.string.alphanumeric(5)]: {}

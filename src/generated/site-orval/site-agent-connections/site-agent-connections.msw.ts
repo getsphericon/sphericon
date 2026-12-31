@@ -19,14 +19,15 @@ import type {
 } from 'msw';
 
 import {
-  ApiTokenScope
-} from '../models.ts';
+  getSiteAgentConnectionResourceMock
+} from '../factories/index.faker.ts';
+
 import type {
   SiteAgentConnectionResource
 } from '../models.ts';
 
 
-export const getSiteAgentConnectionsListResponseMock = (overrideResponse?: SiteAgentConnectionResource[]): SiteAgentConnectionResource[] => (overrideResponse ?? Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 20}}), scopes: faker.helpers.arrayElements(Object.values(ApiTokenScope)), userId: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), userName: faker.string.alpha({length: {min: 10, max: 20}}), userEmail: faker.helpers.fromRegExp("^[^\\s@\"]{1,64}@[^\\s@]{1,255}$"), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z'})))
+export const getSiteAgentConnectionsListResponseMock = (overrideResponse?: SiteAgentConnectionResource[]): SiteAgentConnectionResource[] => (overrideResponse ?? Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteAgentConnectionResourceMock() })))
 
 
 export const getSiteAgentConnectionsListMockHandler = (overrideResponse?: SiteAgentConnectionResource[] | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteAgentConnectionResource[]> | SiteAgentConnectionResource[]), options?: RequestHandlerOptions) => {

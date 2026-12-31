@@ -24,7 +24,7 @@ import type {
 } from '../models.ts';
 
 
-export const getSiteWhatsAppPreviewCreateResponseMock = (overrideResponse: Partial<Extract<SitePreviewWhatsAppResult, object>> = {}): SitePreviewWhatsAppResult => ({body: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}}))), headerText: faker.string.alpha({length: {min: 10, max: 20}}), buttons: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}}))), headerMediaUrl: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
+export const getSiteWhatsAppPreviewCreateResponseMock = (overrideResponse: Partial<Extract<SitePreviewWhatsAppResult, object>> = {}): SitePreviewWhatsAppResult => ({body: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}}))), headerText: faker.string.alpha({length: {min: 10, max: 20}}), buttons: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}}))), headerMediaUrl: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
 
 
 export const getSiteWhatsAppPreviewCreateMockHandler = (overrideResponse?: SitePreviewWhatsAppResult | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }, SitePreviewWhatsAppInput>>[0]) => Promise<SitePreviewWhatsAppResult> | SitePreviewWhatsAppResult), options?: RequestHandlerOptions) => {

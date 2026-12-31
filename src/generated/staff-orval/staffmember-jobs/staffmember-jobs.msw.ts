@@ -19,8 +19,13 @@ import type {
 } from 'msw';
 
 import {
-  StaffJobState
-} from '../models.ts';
+  getEntityIdMock,
+  getStaffJobMock,
+  getStaffJobQueueMock,
+  getStaffJobStateMock,
+  getTimestampMock
+} from '../factories/index.faker.ts';
+
 import type {
   StaffJob,
   StaffJobList,
@@ -28,11 +33,11 @@ import type {
 } from '../models.ts';
 
 
-export const getStaffJobsListResponseMock = (overrideResponse: Partial<Extract<StaffJobList, object>> = {}): StaffJobList => ({items: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), kind: faker.string.alpha({length: {min: 10, max: 20}}), queue: faker.string.alpha({length: {min: 10, max: 20}}), state: faker.helpers.arrayElement(Object.values(StaffJobState)), attempt: faker.number.int(), maxAttempts: faker.number.int(), scheduledAt: faker.date.past().toISOString().slice(0, 19) + 'Z'})), nextCursor: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), ...overrideResponse})
+export const getStaffJobsListResponseMock = (overrideResponse: Partial<Extract<StaffJobList, object>> = {}): StaffJobList => ({items: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getStaffJobMock() })), nextCursor: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), ...overrideResponse})
 
-export const getStaffJobsGetResponseMock = (overrideResponse: Partial<Extract<StaffJob, object>> = {}): StaffJob => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), kind: faker.string.alpha({length: {min: 10, max: 20}}), queue: faker.string.alpha({length: {min: 10, max: 20}}), state: faker.helpers.arrayElement(Object.values(StaffJobState)), attempt: faker.number.int(), maxAttempts: faker.number.int(), scheduledAt: faker.date.past().toISOString().slice(0, 19) + 'Z', ...overrideResponse})
+export const getStaffJobsGetResponseMock = (overrideResponse: Partial<Extract<StaffJob, object>> = {}): StaffJob => ({id: getEntityIdMock(), kind: faker.string.alpha({length: {min: 10, max: 20}}), queue: faker.string.alpha({length: {min: 10, max: 20}}), state: getStaffJobStateMock(), attempt: faker.number.int(), maxAttempts: faker.number.int(), scheduledAt: getTimestampMock(), ...overrideResponse})
 
-export const getStaffJobsListQueuesResponseMock = (overrideResponse: Partial<Extract<StaffJobQueueList, object>> = {}): StaffJobQueueList => ({items: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({name: faker.string.alpha({length: {min: 10, max: 20}}), pausedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,])})), ...overrideResponse})
+export const getStaffJobsListQueuesResponseMock = (overrideResponse: Partial<Extract<StaffJobQueueList, object>> = {}): StaffJobQueueList => ({items: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getStaffJobQueueMock() })), ...overrideResponse})
 
 
 export const getStaffJobsListMockHandler = (overrideResponse?: StaffJobList | ((info: Parameters<HttpResponseResolver>[0]) => Promise<StaffJobList> | StaffJobList), options?: RequestHandlerOptions) => {
