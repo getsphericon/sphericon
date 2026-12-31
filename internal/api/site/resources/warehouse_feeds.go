@@ -41,9 +41,9 @@ func nilSyncRunErrorCode(c Converter, code *syncrun.ErrorCode) siteapi.NilSyncRu
 	return siteapi.NewNilSyncRunErrorCode(c.SyncRunErrorCodeToResource(*code))
 }
 
-// nilStartOverReason is null for a table that is not loaded anew.
+// nilStartOverReason is null for a table that is not loaded anew, and for a reason of a later release.
 func nilStartOverReason(c Converter, reason *warehousefeedstate.StartOverReason) siteapi.NilSiteWarehouseFeedStartOverReason {
-	if reason == nil {
+	if reason == nil || !reason.Known() {
 		return siteapi.NilSiteWarehouseFeedStartOverReason{Null: true}
 	}
 	return siteapi.NewNilSiteWarehouseFeedStartOverReason(c.WarehouseFeedStartOverReasonToResource(*reason))

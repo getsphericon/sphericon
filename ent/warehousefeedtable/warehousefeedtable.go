@@ -41,6 +41,8 @@ const (
 	FieldLoadedLast = "loaded_last"
 	// FieldHistoryXid holds the string denoting the history_xid field in the database.
 	FieldHistoryXid = "history_xid"
+	// FieldColumnsGained holds the string denoting the columns_gained field in the database.
+	FieldColumnsGained = "columns_gained"
 	// FieldCluster holds the string denoting the cluster field in the database.
 	FieldCluster = "cluster"
 	// FieldStartOverReason holds the string denoting the start_over_reason field in the database.
@@ -102,6 +104,7 @@ var Columns = []string{
 	FieldLoadedXid,
 	FieldLoadedLast,
 	FieldHistoryXid,
+	FieldColumnsGained,
 	FieldCluster,
 	FieldStartOverReason,
 	FieldReload,
@@ -137,6 +140,8 @@ var (
 	RemovedLastValidator func(int64) error
 	// LoadedLastValidator is a validator for the "loaded_last" field. It is called by the builders before save.
 	LoadedLastValidator func(int64) error
+	// ColumnsGainedValidator is a validator for the "columns_gained" field. It is called by the builders before save.
+	ColumnsGainedValidator func(int) error
 	// DefaultFailures holds the default value on creation for the "failures" field.
 	DefaultFailures int
 	// FailuresValidator is a validator for the "failures" field. It is called by the builders before save.
@@ -249,6 +254,11 @@ func ByLoadedLast(opts ...sql.OrderTermOption) OrderOption {
 // ByHistoryXid orders the results by the history_xid field.
 func ByHistoryXid(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldHistoryXid, opts...).ToFunc()
+}
+
+// ByColumnsGained orders the results by the columns_gained field.
+func ByColumnsGained(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldColumnsGained, opts...).ToFunc()
 }
 
 // ByCluster orders the results by the cluster field.

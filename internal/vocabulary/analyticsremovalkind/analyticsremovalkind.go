@@ -14,6 +14,9 @@ const (
 	// Contact is an erased Contact: its Events and Orders leave the copy, whether Postgres deleted or
 	// anonymized them.
 	Contact Kind = "contact"
+	// ContactMerged is a Contact that was merged into another, which has its Events and Orders now. A Warehouse
+	// feed alone applies it, to its table of the Contacts.
+	ContactMerged Kind = "contact_merged"
 	// Workspace is a Workspace's final erasure: its whole file goes. It names no subject.
 	Workspace Kind = "workspace"
 	// Event is an Event deleted in Postgres.
@@ -28,7 +31,7 @@ const (
 	Tag Kind = "tag"
 )
 
-var order = closedset.Order[Kind]{Contact: 0, Workspace: 1, Event: 2, Order: 3, OrderMovement: 4, Tag: 5}
+var order = closedset.Order[Kind]{Contact: 0, Workspace: 1, Event: 2, Order: 3, OrderMovement: 4, Tag: 5, ContactMerged: 6}
 
 // Values is every kind, as an ent enum column takes them.
 func (Kind) Values() []string { return order.Values() }

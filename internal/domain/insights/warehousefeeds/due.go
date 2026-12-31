@@ -138,9 +138,30 @@ func (m *Module) callNext(ctx context.Context, s *ent.Scoped, row *ent.Warehouse
 	return m.enqueue(ctx, s, ids...)
 }
 
-// loadable is a table of a running feed, in a live Workspace, whose Connection takes calls.
+// loadable is a table of this release (ours) in a running feed, in a live Workspace, whose Connection takes calls.
 func loadable() predicate.WarehouseFeedTable {
-	return warehousefeedtable.HasFeedWith(warehousefeed.FeedStateEQ(warehousefeedstate.FeedRunning), warehousefeed.HasConnectionWith(
-		connections.TakesCalls(), connection.HasWorkspaceWith(workspaces.Live()),
+	return warehousefeedtable.And(ours(), warehousefeedtable.HasFeedWith(
+		warehousefeed.FeedStateEQ(warehousefeedstate.FeedRunning), warehousefeed.HasConnectionWith(
+			connections.TakesCalls(), connection.HasWorkspaceWith(workspaces.Live()),
+		),
 	))
+}
+
+// ours is a table that this release loads. The one after it may have added another, or have loaded this one with
+// columns that it added, and runs beside this one while an Instance is upgraded, or before it when an upgrade is
+// undone (ADR 0368). Such a table is left as it is: the rows of this release would lack what the other sent.
+func ours() predicate.WarehouseFeedTable {
+	return warehousefeedtable.Or(lo.Map(tablesOfAFeed(), func(name warehousefeedstate.Table, _ int) predicate.WarehouseFeedTable {
+		return warehousefeedtable.And(warehousefeedtable.TableNameEQ(name), warehousefeedtable.ColumnsGainedLTE(definitionOf(name).columnsGained))
+	})...)
+}
+
+// ofALaterRelease says of a known table that it is not one of ours.
+func ofALaterRelease(table *ent.WarehouseFeedTable) bool {
+	return table.ColumnsGained > definitionOf(table.TableName).columnsGained
+}
+
+// known is a table that this release has a name for, and shows, one of ours or not.
+func known() predicate.WarehouseFeedTable {
+	return warehousefeedtable.TableNameIn(tablesOfAFeed()...)
 }

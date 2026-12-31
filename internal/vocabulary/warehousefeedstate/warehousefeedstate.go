@@ -144,3 +144,6 @@ var startOverReasons = closedset.Order[StartOverReason]{StoodStill: 0, DatabaseM
 
 // Values is every StartOverReason, as an ent enum column takes them.
 func (StartOverReason) Values() []string { return startOverReasons.Values() }
+
+// Known says whether this release has the reason: a later one, which may run beside it, can have stored another.
+func (r StartOverReason) Known() bool { return startOverReasons.Has(r) }

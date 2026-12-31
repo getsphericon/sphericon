@@ -56,13 +56,23 @@ func erasingWorkspace(ctx context.Context) bool {
 // RecordContact records that the Contact contactID of the Workspace of s was erased, in the
 // transaction s is bound to, so the removal commits with the Erasure or not at all.
 func (m *Module) RecordContact(ctx context.Context, s *ent.Scoped, contactID int64) error {
+	return m.recordContact(ctx, s, analyticsremovalkind.Contact, contactID)
+}
+
+// RecordMergedContact records that the Contact contactID was merged into another, as RecordContact records an
+// Erasure: what it had stays, and is the other's.
+func (m *Module) RecordMergedContact(ctx context.Context, s *ent.Scoped, contactID int64) error {
+	return m.recordContact(ctx, s, analyticsremovalkind.ContactMerged, contactID)
+}
+
+func (m *Module) recordContact(ctx context.Context, s *ent.Scoped, kind analyticsremovalkind.Kind, contactID int64) error {
 	unscoped, err := m.bus.UnscopedIn(s)
 	if err != nil {
 		return err
 	}
 	// The Contact is gone with its row, so neither id is a key.
 	return unscoped.AnalyticsRemoval.Create().SetWorkspaceID(s.WorkspaceID()).
-		SetKind(analyticsremovalkind.Contact).SetSubjectID(contactID).Exec(ctx)
+		SetKind(kind).SetSubjectID(contactID).Exec(ctx)
 }
 
 // RecordWorkspace records that the Workspace of s was erased with everything it owned, in the

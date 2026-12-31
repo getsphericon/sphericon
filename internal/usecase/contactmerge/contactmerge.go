@@ -21,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking/engagementtrackingunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
+	"github.com/getsphericon/sphericon/internal/domain/insights/analyticsstore"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/reachbackunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/workspaceresults"
@@ -66,6 +67,7 @@ type Owners struct {
 	Automations *automations.Module
 	Deliveries  *businesseventdeliveries.Module
 	Messages    *outboundmessages.Module
+	Analytics   *analyticsstore.Module
 }
 
 // UseCase locks, previews and applies a merge in one transaction.
@@ -148,6 +150,9 @@ func (u *UseCase) Merge(ctx context.Context, s *ent.Scoped, id int64, in Confirm
 			}
 		}
 		if err := u.contacts.MergeIn(ctx, ts, p.pair); err != nil {
+			return err
+		}
+		if err := u.owners.Analytics.RecordMergedContact(ctx, ts, in.Choice.OtherID); err != nil {
 			return err
 		}
 		return u.bus.PublishIn(ctx, ts, &contactevents.ContactMerged{WorkspaceID: ts.WorkspaceID(), ContactID: id, MergedContactID: in.Choice.OtherID, UserID: in.UserID, DroppedKeys: p.preview.DroppedKeys})

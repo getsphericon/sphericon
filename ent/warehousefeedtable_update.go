@@ -170,6 +170,27 @@ func (_u *WarehouseFeedTableUpdate) AddHistoryXid(v int64) *WarehouseFeedTableUp
 	return _u
 }
 
+// SetColumnsGained sets the "columns_gained" field.
+func (_u *WarehouseFeedTableUpdate) SetColumnsGained(v int) *WarehouseFeedTableUpdate {
+	_u.mutation.ResetColumnsGained()
+	_u.mutation.SetColumnsGained(v)
+	return _u
+}
+
+// SetNillableColumnsGained sets the "columns_gained" field if the given value is not nil.
+func (_u *WarehouseFeedTableUpdate) SetNillableColumnsGained(v *int) *WarehouseFeedTableUpdate {
+	if v != nil {
+		_u.SetColumnsGained(*v)
+	}
+	return _u
+}
+
+// AddColumnsGained adds value to the "columns_gained" field.
+func (_u *WarehouseFeedTableUpdate) AddColumnsGained(v int) *WarehouseFeedTableUpdate {
+	_u.mutation.AddColumnsGained(v)
+	return _u
+}
+
 // SetCluster sets the "cluster" field.
 func (_u *WarehouseFeedTableUpdate) SetCluster(v int64) *WarehouseFeedTableUpdate {
 	_u.mutation.ResetCluster()
@@ -464,6 +485,11 @@ func (_u *WarehouseFeedTableUpdate) check() error {
 			return &ValidationError{Name: "loaded_last", err: fmt.Errorf(`ent: validator failed for field "WarehouseFeedTable.loaded_last": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.ColumnsGained(); ok {
+		if err := warehousefeedtable.ColumnsGainedValidator(v); err != nil {
+			return &ValidationError{Name: "columns_gained", err: fmt.Errorf(`ent: validator failed for field "WarehouseFeedTable.columns_gained": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.StartOverReason(); ok {
 		if err := warehousefeedtable.StartOverReasonValidator(v); err != nil {
 			return &ValidationError{Name: "start_over_reason", err: fmt.Errorf(`ent: validator failed for field "WarehouseFeedTable.start_over_reason": %w`, err)}
@@ -544,6 +570,12 @@ func (_u *WarehouseFeedTableUpdate) sqlSave(ctx context.Context) (_node int, err
 	}
 	if value, ok := _u.mutation.AddedHistoryXid(); ok {
 		_spec.AddField(warehousefeedtable.FieldHistoryXid, field.TypeUint64, value)
+	}
+	if value, ok := _u.mutation.ColumnsGained(); ok {
+		_spec.SetField(warehousefeedtable.FieldColumnsGained, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedColumnsGained(); ok {
+		_spec.AddField(warehousefeedtable.FieldColumnsGained, field.TypeInt, value)
 	}
 	if value, ok := _u.mutation.Cluster(); ok {
 		_spec.SetField(warehousefeedtable.FieldCluster, field.TypeInt64, value)
@@ -772,6 +804,27 @@ func (_u *WarehouseFeedTableUpdateOne) SetNillableHistoryXid(v *uint64) *Warehou
 // AddHistoryXid adds value to the "history_xid" field.
 func (_u *WarehouseFeedTableUpdateOne) AddHistoryXid(v int64) *WarehouseFeedTableUpdateOne {
 	_u.mutation.AddHistoryXid(v)
+	return _u
+}
+
+// SetColumnsGained sets the "columns_gained" field.
+func (_u *WarehouseFeedTableUpdateOne) SetColumnsGained(v int) *WarehouseFeedTableUpdateOne {
+	_u.mutation.ResetColumnsGained()
+	_u.mutation.SetColumnsGained(v)
+	return _u
+}
+
+// SetNillableColumnsGained sets the "columns_gained" field if the given value is not nil.
+func (_u *WarehouseFeedTableUpdateOne) SetNillableColumnsGained(v *int) *WarehouseFeedTableUpdateOne {
+	if v != nil {
+		_u.SetColumnsGained(*v)
+	}
+	return _u
+}
+
+// AddColumnsGained adds value to the "columns_gained" field.
+func (_u *WarehouseFeedTableUpdateOne) AddColumnsGained(v int) *WarehouseFeedTableUpdateOne {
+	_u.mutation.AddColumnsGained(v)
 	return _u
 }
 
@@ -1082,6 +1135,11 @@ func (_u *WarehouseFeedTableUpdateOne) check() error {
 			return &ValidationError{Name: "loaded_last", err: fmt.Errorf(`ent: validator failed for field "WarehouseFeedTable.loaded_last": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.ColumnsGained(); ok {
+		if err := warehousefeedtable.ColumnsGainedValidator(v); err != nil {
+			return &ValidationError{Name: "columns_gained", err: fmt.Errorf(`ent: validator failed for field "WarehouseFeedTable.columns_gained": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.StartOverReason(); ok {
 		if err := warehousefeedtable.StartOverReasonValidator(v); err != nil {
 			return &ValidationError{Name: "start_over_reason", err: fmt.Errorf(`ent: validator failed for field "WarehouseFeedTable.start_over_reason": %w`, err)}
@@ -1179,6 +1237,12 @@ func (_u *WarehouseFeedTableUpdateOne) sqlSave(ctx context.Context) (_node *Ware
 	}
 	if value, ok := _u.mutation.AddedHistoryXid(); ok {
 		_spec.AddField(warehousefeedtable.FieldHistoryXid, field.TypeUint64, value)
+	}
+	if value, ok := _u.mutation.ColumnsGained(); ok {
+		_spec.SetField(warehousefeedtable.FieldColumnsGained, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedColumnsGained(); ok {
+		_spec.AddField(warehousefeedtable.FieldColumnsGained, field.TypeInt, value)
 	}
 	if value, ok := _u.mutation.Cluster(); ok {
 		_spec.SetField(warehousefeedtable.FieldCluster, field.TypeInt64, value)

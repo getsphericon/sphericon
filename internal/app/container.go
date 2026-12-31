@@ -1662,6 +1662,7 @@ var usecasePackage = do.Package(
 			Automations: do.MustInvoke[*automations.Module](i),
 			Messages:    do.MustInvoke[*outboundmessages.Module](i),
 			Deliveries:  do.MustInvoke[*businesseventdeliveries.Module](i),
+			Analytics:   do.MustInvoke[*analyticsstore.Module](i),
 		}, do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*contacterasure.UseCase, error) {

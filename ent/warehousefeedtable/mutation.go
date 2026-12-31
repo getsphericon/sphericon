@@ -33,6 +33,8 @@ type Mutation struct {
 	addloaded_last    *int64
 	history_xid       *uint64
 	addhistory_xid    *int64
+	columns_gained    *int
+	addcolumns_gained *int
 	cluster           *int64
 	addcluster        *int64
 	start_over_reason *warehousefeedstate.StartOverReason
@@ -395,6 +397,45 @@ func (m *Mutation) AddedHistoryXid() (r int64, exists bool) {
 func (m *Mutation) ResetHistoryXid() {
 	m.history_xid = nil
 	m.addhistory_xid = nil
+}
+
+// SetColumnsGained sets the "columns_gained" field.
+func (m *Mutation) SetColumnsGained(i int) {
+	m.columns_gained = &i
+	m.addcolumns_gained = nil
+}
+
+// ColumnsGained returns the value of the "columns_gained" field in the mutation.
+func (m *Mutation) ColumnsGained() (r int, exists bool) {
+	v := m.columns_gained
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// AddColumnsGained adds i to the "columns_gained" field.
+func (m *Mutation) AddColumnsGained(i int) {
+	if m.addcolumns_gained != nil {
+		*m.addcolumns_gained += i
+	} else {
+		m.addcolumns_gained = &i
+	}
+}
+
+// AddedColumnsGained returns the value that was added to the "columns_gained" field in this mutation.
+func (m *Mutation) AddedColumnsGained() (r int, exists bool) {
+	v := m.addcolumns_gained
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetColumnsGained resets all changes to the "columns_gained" field.
+func (m *Mutation) ResetColumnsGained() {
+	m.columns_gained = nil
+	m.addcolumns_gained = nil
 }
 
 // SetCluster sets the "cluster" field.
@@ -870,7 +911,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 24)
+	fields := make([]string, 0, 25)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -906,6 +947,9 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.history_xid != nil {
 		fields = append(fields, FieldHistoryXid)
+	}
+	if m.columns_gained != nil {
+		fields = append(fields, FieldColumnsGained)
 	}
 	if m.cluster != nil {
 		fields = append(fields, FieldCluster)
@@ -975,6 +1019,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.LoadedLast()
 	case FieldHistoryXid:
 		return m.HistoryXid()
+	case FieldColumnsGained:
+		return m.ColumnsGained()
 	case FieldCluster:
 		return m.Cluster()
 	case FieldStartOverReason:
@@ -1099,6 +1145,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetHistoryXid(v)
 		return nil
+	case FieldColumnsGained:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetColumnsGained(v)
+		return nil
 	case FieldCluster:
 		v, ok := value.(int64)
 		if !ok {
@@ -1206,6 +1259,9 @@ func (m *Mutation) AddedFields() []string {
 	if m.addhistory_xid != nil {
 		fields = append(fields, FieldHistoryXid)
 	}
+	if m.addcolumns_gained != nil {
+		fields = append(fields, FieldColumnsGained)
+	}
 	if m.addcluster != nil {
 		fields = append(fields, FieldCluster)
 	}
@@ -1230,6 +1286,8 @@ func (m *Mutation) AddedField(name string) (ent.Value, bool) {
 		return m.AddedLoadedLast()
 	case FieldHistoryXid:
 		return m.AddedHistoryXid()
+	case FieldColumnsGained:
+		return m.AddedColumnsGained()
 	case FieldCluster:
 		return m.AddedCluster()
 	case FieldFailures:
@@ -1277,6 +1335,13 @@ func (m *Mutation) AddField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddHistoryXid(v)
+		return nil
+	case FieldColumnsGained:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddColumnsGained(v)
 		return nil
 	case FieldCluster:
 		v, ok := value.(int64)
@@ -1411,6 +1476,9 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldHistoryXid:
 		m.ResetHistoryXid()
+		return nil
+	case FieldColumnsGained:
+		m.ResetColumnsGained()
 		return nil
 	case FieldCluster:
 		m.ResetCluster()

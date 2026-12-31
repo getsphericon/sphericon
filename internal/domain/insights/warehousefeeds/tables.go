@@ -2,6 +2,7 @@ package warehousefeeds
 
 import (
 	"context"
+	"fmt"
 	"maps"
 
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
@@ -23,7 +24,8 @@ import (
 // the contract's (warehouse.Tables). A new table is a constant of warehousefeedstate.Table, a
 // method of warehouserows.Converter and a definition here, which sets one of rows and whole.
 type definition struct {
-	// removed is what the log of removals calls a deleted row of the table.
+	// removed is what the log of removals calls a deleted row of the table. An erased Contact leaves every table
+	// beside it.
 	removed analyticsremovalkind.Kind
 	// rows is of a table followed by the write stamp: it reads the rows written within the span, in the
 	// order they were written.
@@ -34,6 +36,9 @@ type definition struct {
 	// read wins, a rename included. A row that is gone is sent no more, and leaves the database by the
 	// removal its delete records.
 	whole func(ctx context.Context, s *ent.Scoped, after int64, limit int, version int64) ([]record, error)
+	// columnsGained counts how often the table gained columns of the contract that the rows sent before lack. Raise
+	// it by one with the columns.
+	columnsGained int
 }
 
 // record is a row of a table and its place: among those written, or by id in a table sent whole.
@@ -47,7 +52,7 @@ var rowsOf = &warehouserows.ConverterImpl{}
 func definitionOf(table warehousefeedstate.Table) definition {
 	switch table {
 	case warehousefeedstate.Contacts:
-		return definition{removed: analyticsremovalkind.Contact, rows: contactRows}
+		return definition{removed: analyticsremovalkind.ContactMerged, rows: contactRows}
 	case warehousefeedstate.Tags:
 		return definition{removed: analyticsremovalkind.Tag, whole: tagNames}
 	case warehousefeedstate.Broadcasts:
@@ -55,12 +60,21 @@ func definitionOf(table warehousefeedstate.Table) definition {
 	case warehousefeedstate.Automations:
 		return definition{whole: automationNames}
 	case warehousefeedstate.Events:
+		return definition{removed: analyticsremovalkind.Event, rows: eventRows}
 	case warehousefeedstate.Orders:
 		return definition{removed: analyticsremovalkind.Order, rows: orderRows}
 	case warehousefeedstate.OrderMovements:
 		return definition{removed: analyticsremovalkind.OrderMovement, rows: movementRows}
 	}
-	return definition{removed: analyticsremovalkind.Event, rows: eventRows}
+	// Read as another table, it would send that one's rows and pass over its own.
+	panic(fmt.Errorf("warehousefeeds: no definition of the table %q, which only a known one is asked for", table))
+}
+
+// tablesOfAFeed are every table the app has.
+func tablesOfAFeed() []warehousefeedstate.Table {
+	return lo.Map(warehousefeedstate.Table("").Values(), func(name string, _ int) warehousefeedstate.Table {
+		return warehousefeedstate.Table(name)
+	})
 }
 
 // contractOf is what the contract says of the table: its name, its columns and its keys.

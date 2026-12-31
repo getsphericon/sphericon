@@ -100,8 +100,9 @@ The tables, their columns and their names are the same in every database.
 - **Deletions come from the log of removals the Analytics store reads**, and are applied before the rows of the same
   pass. The log names a deleted Event by its id, so every version of it goes. An Erasure also deletes the rows that
   carry the Contact's id from every table. The anonymous Events and the Orders that survive it then arrive again
-  without the person. The Contact's foreign key detaches its Orders today and stamps nothing, so Erasure detaches them
-  by a write of its own.
+  without the person. A Merge takes the Contact that is gone out of `contacts` alone, by a kind of its own that the
+  Analytics store passes over: its Events and Orders stay, and arrive again as the other's. The Contact's foreign key
+  detaches its Orders today and stamps nothing, so Erasure detaches them by a write of its own.
 - **A failure stops the cursor and loses nothing.** The app retries with growing pauses and says so in Needs
   attention. One failing table does not stop the others, so each table has its own cursor. A failure that only a change
   by someone mends stops its table until they act.
@@ -200,6 +201,11 @@ its settings.
   due.
 - The people who are subscribed now are not one query away; a table of that state may follow.
 - A paused or failing feed delays the Erasure in the customer's copy, which the guide says.
+- **A release leaves a table it does not know as it is**: neither loaded nor shown. The release after it may have added
+  one, and both run while an Instance is upgraded (ADR 0368). So a new table ships at the earliest in the release after
+  the first that does this. A table keeps how often it had gained columns by the release that loads it, and a release
+  that knows fewer leaves it alone too, but shows it. While an upgrade is undone such a table stands still, for an
+  Erasure as well, and the later release goes on from there.
 - A column is the same in every database, so a type only one of them has is not used.
 - The write hook, its column and its index are kept on Contacts for every Instance, with or without a feed.
 - The speed on hundreds of millions of Events, and with more than 1,024 distinct property names, was not measured. In

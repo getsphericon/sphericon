@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
+	"github.com/getsphericon/sphericon/internal/usecase/contactmerge"
 	"github.com/getsphericon/sphericon/internal/vocabulary/analyticsremovalkind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/createdvia"
 	"github.com/getsphericon/sphericon/internal/vocabulary/warehousefeedstate"
@@ -114,6 +115,34 @@ func TestSiteWarehouseFeedReplacesTheRowOfAChangedContact(t *testing.T) {
 	added := testhelper.Key(tag.ID)
 	assert.ElementsMatch(t, []int64{fixtures.TagInitechID, added}, person["tag_ids"])
 	assert.Equal(t, "trial", d.tagNames()[added])
+}
+
+// mergeBystanderIntoRefuser merges Ben into Rita.
+func (d *feedDriver) mergeBystanderIntoRefuser() {
+	d.t.Helper()
+	merges, choice := testhelper.Module[*contactmerge.UseCase](d.env), contactmerge.Choice{OtherID: fixtures.ContactBystanderID}
+	preview, err := merges.Preview(d.t.Context(), d.scope(), fixtures.ContactRefuserID, choice)
+	require.NoError(d.t, err)
+	// test writes: the Merge the feed must follow is the subject
+	err = merges.Merge(d.t.Context(), d.scope(), fixtures.ContactRefuserID,
+		contactmerge.Confirmation{Choice: choice, Token: preview.Token, UserID: fixtures.InitechOwnerOlgaID})
+	require.NoError(d.t, err)
+}
+
+// The person who is merged into another is in no row any more, or their address would outlive an Erasure.
+func TestSiteWarehouseFeedLosesWhoWasMergedIntoAnother(t *testing.T) {
+	d := newFeedDriver(t)
+	connection := d.started()
+	require.Contains(t, d.contacts(), int64(fixtures.ContactBystanderID))
+
+	d.mergeBystanderIntoRefuser()
+	d.nextLoad()
+
+	people := d.contacts()
+	assert.NotContains(t, people, int64(fixtures.ContactBystanderID))
+	assert.Contains(t, people, int64(fixtures.ContactRefuserID))
+	d.assertInStep()
+	d.assertFollowing(connection)
 }
 
 func TestSiteWarehouseFeedFollowsTheCatalogueOfTags(t *testing.T) {

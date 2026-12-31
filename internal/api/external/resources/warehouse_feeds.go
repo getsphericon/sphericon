@@ -39,9 +39,9 @@ func nilSyncRunErrorCode(c Converter, code *syncrun.ErrorCode) externalapi.NilSy
 	return externalapi.NewNilSyncRunErrorCode(c.SyncRunErrorCodeToResource(*code))
 }
 
-// nilStartOverReason is null for a table that is not loaded anew.
+// nilStartOverReason is null for a table that is not loaded anew, and for a reason of a later release.
 func nilStartOverReason(c Converter, reason *warehousefeedstate.StartOverReason) externalapi.NilWarehouseFeedStartOverReason {
-	if reason == nil {
+	if reason == nil || !reason.Known() {
 		return externalapi.NilWarehouseFeedStartOverReason{Null: true}
 	}
 	return externalapi.NewNilWarehouseFeedStartOverReason(c.WarehouseFeedStartOverReasonToResource(*reason))

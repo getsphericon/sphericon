@@ -128277,6 +128277,14 @@ func (x *WarehouseFeedTableScopedCreate) SetHistoryXid(v uint64) *WarehouseFeedT
 
 const RoleOf_WarehouseFeedTableScopedCreate_SetHistoryXid = RoleStep
 
+// SetColumnsGained sets the "columns_gained" field.
+func (x *WarehouseFeedTableScopedCreate) SetColumnsGained(v int) *WarehouseFeedTableScopedCreate {
+	x.set = append(x.set, func(b *WarehouseFeedTableCreate) { b.SetColumnsGained(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedCreate_SetColumnsGained = RoleStep
+
 // SetCluster sets the "cluster" field.
 func (x *WarehouseFeedTableScopedCreate) SetCluster(v int64) *WarehouseFeedTableScopedCreate {
 	x.set = append(x.set, func(b *WarehouseFeedTableCreate) { b.SetCluster(v) })
@@ -128772,6 +128780,32 @@ func (x *WarehouseFeedTableScopedUpdateOne) AddHistoryXid(v int64) *WarehouseFee
 }
 
 const RoleOf_WarehouseFeedTableScopedUpdateOne_AddHistoryXid = RoleStep
+
+// SetColumnsGained sets the "columns_gained" field.
+func (x *WarehouseFeedTableScopedUpdateOne) SetColumnsGained(v int) *WarehouseFeedTableScopedUpdateOne {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdateOne) { b.SetColumnsGained(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdateOne_SetColumnsGained = RoleStep
+
+// SetNillableColumnsGained sets the "columns_gained" field if the given value is not nil.
+func (x *WarehouseFeedTableScopedUpdateOne) SetNillableColumnsGained(v *int) *WarehouseFeedTableScopedUpdateOne {
+	if v != nil {
+		x.SetColumnsGained(*v)
+	}
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdateOne_SetNillableColumnsGained = RoleStep
+
+// AddColumnsGained adds value to the "columns_gained" field.
+func (x *WarehouseFeedTableScopedUpdateOne) AddColumnsGained(v int) *WarehouseFeedTableScopedUpdateOne {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdateOne) { b.AddColumnsGained(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdateOne_AddColumnsGained = RoleStep
 
 // SetCluster sets the "cluster" field.
 func (x *WarehouseFeedTableScopedUpdateOne) SetCluster(v int64) *WarehouseFeedTableScopedUpdateOne {
@@ -129342,6 +129376,32 @@ func (x *WarehouseFeedTableScopedUpdate) AddHistoryXid(v int64) *WarehouseFeedTa
 }
 
 const RoleOf_WarehouseFeedTableScopedUpdate_AddHistoryXid = RoleStep
+
+// SetColumnsGained sets the "columns_gained" field.
+func (x *WarehouseFeedTableScopedUpdate) SetColumnsGained(v int) *WarehouseFeedTableScopedUpdate {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdate) { b.SetColumnsGained(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdate_SetColumnsGained = RoleStep
+
+// SetNillableColumnsGained sets the "columns_gained" field if the given value is not nil.
+func (x *WarehouseFeedTableScopedUpdate) SetNillableColumnsGained(v *int) *WarehouseFeedTableScopedUpdate {
+	if v != nil {
+		x.SetColumnsGained(*v)
+	}
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdate_SetNillableColumnsGained = RoleStep
+
+// AddColumnsGained adds value to the "columns_gained" field.
+func (x *WarehouseFeedTableScopedUpdate) AddColumnsGained(v int) *WarehouseFeedTableScopedUpdate {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdate) { b.AddColumnsGained(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdate_AddColumnsGained = RoleStep
 
 // SetCluster sets the "cluster" field.
 func (x *WarehouseFeedTableScopedUpdate) SetCluster(v int64) *WarehouseFeedTableScopedUpdate {
