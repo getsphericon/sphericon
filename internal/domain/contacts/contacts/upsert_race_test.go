@@ -41,9 +41,9 @@ func TestAnUpsertWarnsByTheContactItFoundUnderTheLock(t *testing.T) {
 			env := testhelper.Setup(t, testhelper.Committed())
 			_, stark := vouched(env)
 			release := env.HoldOpen(t, stark, func(ts *ent.Scoped) error {
+				// test writes: the write committing at the same moment is the race under test
 				q := ts.Contact().UpdateOneID(fixtures.ContactVouched1ID)
 				tc.meets(q)
-				// test writes: the write committing at the same moment is the race under test
 				_, err := q.Save(t.Context())
 				return err
 			})

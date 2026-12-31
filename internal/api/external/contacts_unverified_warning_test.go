@@ -163,7 +163,7 @@ func TestExternalVerifyAddressExample(t *testing.T) {
 
 	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/api/contacts/batch", bytes.NewReader(body))
 	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("Authorization", "Bearer "+env.ScopedBearerFor(t, fixtures.StarkID, apitokens.ScopeContactsWrite))
+	req.Header.Set("Authorization", "Bearer "+env.ScopedBearerFor(t, fixtures.StarkID, apitokens.ScopeContactsRead, apitokens.ScopeContactsWrite))
 	// test writes: the example is the operation under test
 	res := env.Serve(req)
 	require.Equal(t, http.StatusOK, res.Code, res.Body.String())
