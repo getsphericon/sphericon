@@ -2516,7 +2516,7 @@ export default interface Resources {
       },
       "channelsTitle": "Channels",
       "confirmationRequest": "Send confirmation request",
-      "confirmationRequestConfirmDescription": "The contact gets this workspace's confirmation email, with a link to confirm their address. Nothing is sent to an address that is already confirmed.",
+      "confirmationRequestConfirmDescription": "The contact gets this workspace's confirmation email, with a link to confirm their address. Nothing is sent to a verified address that is already confirmed.",
       "confirmationRequestConfirmTitle": "Send confirmation email",
       "confirmationRequestConfirmed": "The address is already confirmed; nothing was sent",
       "confirmationRequestError": "Could not send the confirmation request",

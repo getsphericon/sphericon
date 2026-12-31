@@ -4926,6 +4926,8 @@
   source: manual
   revision: 1
   email: confirmed@sqconfirmer.test
+  email_verified_at: '2026-01-01 00:00:00'
+  email_verified_via: person
   subject_id: sq-confirmed
   first_name: Cora
   workspace_id: 974030
@@ -4976,6 +4978,15 @@
   revision: 1
   email: capped.left@sqconfirmer.test
   first_name: Cal
+  workspace_id: 974030
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# SqConfirmer: a Contact who holds a Confirmation and whose address is not verified (ADR 0428, confirmation_requests_test.go).
+- id: 974038 # fixture: ContactSqConfirmerUnverified
+  source: manual
+  revision: 1
+  email: unverified@sqconfirmer.test
+  first_name: Uri
   workspace_id: 974030
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'

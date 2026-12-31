@@ -108,7 +108,8 @@ func (e *EmailConfirmed) Project() events.Projection {
 
 // EmailVerified is emitted when a Contact's email address becomes a Verified address (ADR 0428),
 // and also lets a welcome Automation trigger on email.verified. An address verified already, a
-// stronger proof of it included, records nothing. It says nothing of consent: that is EmailConfirmed.
+// stronger proof of it included, records nothing, and neither does a click in a Captured message
+// (ADR 0058). It says nothing of consent: that is EmailConfirmed.
 type EmailVerified struct {
 	WorkspaceID int64                `json:"workspaceId"`
 	ContactID   int64                `json:"contactId"`

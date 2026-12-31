@@ -39980,6 +39980,10 @@ func (s *ContactExportContact) encodeFields(e *jx.Encoder) {
 		s.EmailVerifiedVia.Encode(e)
 	}
 	{
+		e.FieldStart("emailVerifiedCaptured")
+		e.Bool(s.EmailVerifiedCaptured)
+	}
+	{
 		e.FieldStart("phone")
 		s.Phone.Encode(e)
 	}
@@ -40033,25 +40037,26 @@ func (s *ContactExportContact) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfContactExportContact = [18]string{
+var jsonFieldsNameOfContactExportContact = [19]string{
 	0:  "id",
 	1:  "subjectId",
 	2:  "email",
 	3:  "emailVerifiedAt",
 	4:  "emailVerifiedVia",
-	5:  "phone",
-	6:  "firstName",
-	7:  "lastName",
-	8:  "timeZone",
-	9:  "country",
-	10: "locale",
-	11: "birthday",
-	12: "city",
-	13: "avatar",
-	14: "customFields",
-	15: "createdVia",
-	16: "createdAt",
-	17: "updatedAt",
+	5:  "emailVerifiedCaptured",
+	6:  "phone",
+	7:  "firstName",
+	8:  "lastName",
+	9:  "timeZone",
+	10: "country",
+	11: "locale",
+	12: "birthday",
+	13: "city",
+	14: "avatar",
+	15: "customFields",
+	16: "createdVia",
+	17: "createdAt",
+	18: "updatedAt",
 }
 
 // Decode decodes ContactExportContact from json.
@@ -40113,8 +40118,20 @@ func (s *ContactExportContact) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"emailVerifiedVia\"")
 			}
-		case "phone":
+		case "emailVerifiedCaptured":
 			requiredBitSet[0] |= 1 << 5
+			if err := func() error {
+				v, err := d.Bool()
+				s.EmailVerifiedCaptured = bool(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"emailVerifiedCaptured\"")
+			}
+		case "phone":
+			requiredBitSet[0] |= 1 << 6
 			if err := func() error {
 				if err := s.Phone.Decode(d); err != nil {
 					return err
@@ -40124,7 +40141,7 @@ func (s *ContactExportContact) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"phone\"")
 			}
 		case "firstName":
-			requiredBitSet[0] |= 1 << 6
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.FirstName.Decode(d); err != nil {
 					return err
@@ -40134,7 +40151,7 @@ func (s *ContactExportContact) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"firstName\"")
 			}
 		case "lastName":
-			requiredBitSet[0] |= 1 << 7
+			requiredBitSet[1] |= 1 << 0
 			if err := func() error {
 				if err := s.LastName.Decode(d); err != nil {
 					return err
@@ -40144,7 +40161,7 @@ func (s *ContactExportContact) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"lastName\"")
 			}
 		case "timeZone":
-			requiredBitSet[1] |= 1 << 0
+			requiredBitSet[1] |= 1 << 1
 			if err := func() error {
 				if err := s.TimeZone.Decode(d); err != nil {
 					return err
@@ -40154,7 +40171,7 @@ func (s *ContactExportContact) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"timeZone\"")
 			}
 		case "country":
-			requiredBitSet[1] |= 1 << 1
+			requiredBitSet[1] |= 1 << 2
 			if err := func() error {
 				if err := s.Country.Decode(d); err != nil {
 					return err
@@ -40164,7 +40181,7 @@ func (s *ContactExportContact) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"country\"")
 			}
 		case "locale":
-			requiredBitSet[1] |= 1 << 2
+			requiredBitSet[1] |= 1 << 3
 			if err := func() error {
 				if err := s.Locale.Decode(d); err != nil {
 					return err
@@ -40174,7 +40191,7 @@ func (s *ContactExportContact) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"locale\"")
 			}
 		case "birthday":
-			requiredBitSet[1] |= 1 << 3
+			requiredBitSet[1] |= 1 << 4
 			if err := func() error {
 				if err := s.Birthday.Decode(d, json.DecodeDate); err != nil {
 					return err
@@ -40184,7 +40201,7 @@ func (s *ContactExportContact) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"birthday\"")
 			}
 		case "city":
-			requiredBitSet[1] |= 1 << 4
+			requiredBitSet[1] |= 1 << 5
 			if err := func() error {
 				if err := s.City.Decode(d); err != nil {
 					return err
@@ -40194,7 +40211,7 @@ func (s *ContactExportContact) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"city\"")
 			}
 		case "avatar":
-			requiredBitSet[1] |= 1 << 5
+			requiredBitSet[1] |= 1 << 6
 			if err := func() error {
 				if err := s.Avatar.Decode(d); err != nil {
 					return err
@@ -40204,7 +40221,7 @@ func (s *ContactExportContact) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"avatar\"")
 			}
 		case "customFields":
-			requiredBitSet[1] |= 1 << 6
+			requiredBitSet[1] |= 1 << 7
 			if err := func() error {
 				if err := s.CustomFields.Decode(d); err != nil {
 					return err
@@ -40214,7 +40231,7 @@ func (s *ContactExportContact) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"customFields\"")
 			}
 		case "createdVia":
-			requiredBitSet[1] |= 1 << 7
+			requiredBitSet[2] |= 1 << 0
 			if err := func() error {
 				if err := s.CreatedVia.Decode(d); err != nil {
 					return err
@@ -40224,7 +40241,7 @@ func (s *ContactExportContact) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"createdVia\"")
 			}
 		case "createdAt":
-			requiredBitSet[2] |= 1 << 0
+			requiredBitSet[2] |= 1 << 1
 			if err := func() error {
 				if err := s.CreatedAt.Decode(d); err != nil {
 					return err
@@ -40234,7 +40251,7 @@ func (s *ContactExportContact) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"createdAt\"")
 			}
 		case "updatedAt":
-			requiredBitSet[2] |= 1 << 1
+			requiredBitSet[2] |= 1 << 2
 			if err := func() error {
 				if err := s.UpdatedAt.Decode(d); err != nil {
 					return err
@@ -40255,7 +40272,7 @@ func (s *ContactExportContact) Decode(d *jx.Decoder) error {
 	for i, mask := range [3]uint8{
 		0b11111111,
 		0b11111111,
-		0b00000011,
+		0b00000111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/confirmation"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -67,7 +68,8 @@ func TestAConfirmationOfAnErasedContactIsRecordedUnlinked(t *testing.T) {
 	target := linktarget.Confirmation{
 		WorkspaceID: fixtures.AcmeID, ContactID: 999999, Destination: address,
 	}
-	err := testhelper.Module[*confirmations.Module](env).RecordConfirmation(ctx, env.DB.Scoped(fixtures.AcmeID), target, env.ConfirmationProof(t, target))
+	// test writes: the press of Confirm is the operation under test
+	err := testhelper.Module[*contacts.Module](env).ConfirmEmail(ctx, env.DB.Scoped(fixtures.AcmeID), target, env.ConfirmationProof(t, target))
 
 	require.NoError(t, err)
 	got, err := env.DB.Scoped(fixtures.AcmeID).Confirmation().Query().

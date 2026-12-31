@@ -4086,7 +4086,7 @@ export const ConfirmationEventProperties = zod.object({
 export type ConfirmationEventProperties = zod.input<typeof ConfirmationEventProperties>;
 export type ConfirmationEventPropertiesOutput = zod.output<typeof ConfirmationEventProperties>;
 
-export const ConfirmationRequestOutcome = zod.enum(['sent', 'alreadyConfirmed']).describe('What became of a Confirmation request (ADR 0013): its email is on its way (`sent`), or the address already holds a Confirmation and gets none (`alreadyConfirmed`)');
+export const ConfirmationRequestOutcome = zod.enum(['sent', 'alreadyConfirmed']).describe('What became of a Confirmation request (ADR 0013): its email is on its way (`sent`), or the address already holds a Confirmation and is verified, and gets none (`alreadyConfirmed`)');
 
 export type ConfirmationRequestOutcome = zod.input<typeof ConfirmationRequestOutcome>;
 export type ConfirmationRequestOutcomeOutput = zod.output<typeof ConfirmationRequestOutcome>;
@@ -4616,6 +4616,7 @@ export const ContactExportContact = zod.object({
   "email": zod.union([zod.string(),zod.null()]).describe('Email address'),
   "emailVerifiedAt": zod.union([Timestamp,zod.null()]).describe('When the email address was verified; null while it is not'),
   "emailVerifiedVia": zod.union([EmailVerifiedVia,zod.null()]).describe('How the email address was verified; null while it is not'),
+  "emailVerifiedCaptured": zod.boolean().describe('Whether the person confirmed it through a link of a Captured message: it then counts only for sends that a Test inbox captures'),
   "phone": zod.union([zod.string(),zod.null()]).describe('Phone number'),
   "firstName": zod.union([zod.string(),zod.null()]).describe('Given name'),
   "lastName": zod.union([zod.string(),zod.null()]).describe('Family name'),
@@ -9676,7 +9677,8 @@ export type SiteContactImportPreviewOutput = zod.output<typeof SiteContactImport
 
 export const SiteEmailVerification = zod.object({
   "via": EmailVerifiedVia.describe('How it was verified'),
-  "verifiedAt": Timestamp.describe('When it was verified')
+  "verifiedAt": Timestamp.describe('When it was verified'),
+  "captured": zod.boolean().describe('Whether the person confirmed it through a link of a Captured message: it then counts only for sends that a Test inbox captures')
 }).describe('How and when a contact\'s email address was verified (ADR 0428). It says nothing about consent');
 
 export type SiteEmailVerification = zod.input<typeof SiteEmailVerification>;
@@ -15196,8 +15198,8 @@ export const WhatsAppTemplateList = zod.object({
 export type WhatsAppTemplateList = zod.input<typeof WhatsAppTemplateList>;
 export type WhatsAppTemplateListOutput = zod.output<typeof WhatsAppTemplateList>;
 /**
- * Perform a double opt-in confirmation (ADR 0013). The deliberate human act
- * behind the confirmation page's button. Repeating it is a no-op. 410 means the
+ * Perform a double opt-in confirmation (ADR 0013), which verifies the address too while the
+ * contact has it (ADR 0428). The deliberate human act behind the confirmation page's button. Repeating it is a no-op. 410 means the
  * link has expired, so the page offers to sign up again; 400 is an invalid token.
  */
 export const SitePublicConfirmationsPerformParams = zod.object({
@@ -15224,7 +15226,7 @@ export const SitePublicConfirmationsReadResponse = SiteConfirmationPage
  * Send a new confirmation link, from the page of an expired one (ADR 0013): a request the person
  * makes, which only a Suppression of the address stops. The answer is the same whether or not a
  * mail goes out (an address over its limit, suppressed, or no longer the contact's), so the page
- * says nothing about an address; `confirmed` when it holds a Confirmation already. 409
+ * says nothing about an address; `alreadyConfirmed` when it holds a Confirmation and has nothing left to verify. 409
  * `confirmation_email_required` while the Workspace has no confirmation email set up.
  */
 export const SitePublicConfirmationsCreateRenewalParams = zod.object({
@@ -18566,8 +18568,8 @@ export const SiteTelegramListBindingsResponse = zod.array(SiteTelegramListBindin
 
 /**
  * Send the contact a double opt-in confirmation email (ADR 0013), as the API's confirmation
- * request of a contact does: the outcome `alreadyConfirmed` when the address already
- * holds a Confirmation (a 200 like `sent`), 409 `confirmation_email_required` while the confirmation email is not set
+ * request of a contact does: the outcome `alreadyConfirmed` when the address is verified
+ * and holds a Confirmation (a 200 like `sent`), 409 `confirmation_email_required` while the confirmation email is not set
  * up, 409 naming an opt-out of everything or a Suppression, 429 past 3 emails to the address in 24
  * hours.
  */

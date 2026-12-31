@@ -44,6 +44,8 @@ type Contact struct {
 	EmailVerifiedAt *time.Time `json:"email_verified_at,omitempty"`
 	// EmailVerifiedVia holds the value of the "email_verified_via" field.
 	EmailVerifiedVia *emailverifiedvia.Via `json:"email_verified_via,omitempty"`
+	// EmailVerifiedCaptured holds the value of the "email_verified_captured" field.
+	EmailVerifiedCaptured bool `json:"email_verified_captured,omitempty"`
 	// Phone holds the value of the "phone" field.
 	Phone *string `json:"phone,omitempty"`
 	// FirstName holds the value of the "first_name" field.
@@ -200,6 +202,8 @@ func (*Contact) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case contact.FieldCustomFields:
 			values[i] = new([]byte)
+		case contact.FieldEmailVerifiedCaptured:
+			values[i] = new(sql.NullBool)
 		case contact.FieldID, contact.FieldWrittenXid, contact.FieldWorkspaceID, contact.FieldRevision, contact.FieldUserID:
 			values[i] = new(sql.NullInt64)
 		case contact.FieldSubjectID, contact.FieldEmail, contact.FieldEmailVerifiedVia, contact.FieldPhone, contact.FieldFirstName, contact.FieldLastName, contact.FieldTimeZone, contact.FieldCountry, contact.FieldLocale, contact.FieldCity, contact.FieldAvatar, contact.FieldCreatedVia:
@@ -291,6 +295,12 @@ func (_m *Contact) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.EmailVerifiedVia = new(emailverifiedvia.Via)
 				*_m.EmailVerifiedVia = emailverifiedvia.Via(value.String)
+			}
+		case contact.FieldEmailVerifiedCaptured:
+			if value, ok := values[i].(*sql.NullBool); !ok {
+				return fmt.Errorf("unexpected type %T for field email_verified_captured", values[i])
+			} else if value.Valid {
+				_m.EmailVerifiedCaptured = value.Bool
 			}
 		case contact.FieldPhone:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -494,6 +504,9 @@ func (_m *Contact) String() string {
 		builder.WriteString("email_verified_via=")
 		builder.WriteString(fmt.Sprintf("%v", *v))
 	}
+	builder.WriteString(", ")
+	builder.WriteString("email_verified_captured=")
+	builder.WriteString(fmt.Sprintf("%v", _m.EmailVerifiedCaptured))
 	builder.WriteString(", ")
 	if v := _m.Phone; v != nil {
 		builder.WriteString("phone=")

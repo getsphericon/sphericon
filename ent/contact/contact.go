@@ -37,6 +37,8 @@ const (
 	FieldEmailVerifiedAt = "email_verified_at"
 	// FieldEmailVerifiedVia holds the string denoting the email_verified_via field in the database.
 	FieldEmailVerifiedVia = "email_verified_via"
+	// FieldEmailVerifiedCaptured holds the string denoting the email_verified_captured field in the database.
+	FieldEmailVerifiedCaptured = "email_verified_captured"
 	// FieldPhone holds the string denoting the phone field in the database.
 	FieldPhone = "phone"
 	// FieldFirstName holds the string denoting the first_name field in the database.
@@ -164,6 +166,7 @@ var Columns = []string{
 	FieldEmail,
 	FieldEmailVerifiedAt,
 	FieldEmailVerifiedVia,
+	FieldEmailVerifiedCaptured,
 	FieldPhone,
 	FieldFirstName,
 	FieldLastName,
@@ -204,6 +207,8 @@ var (
 	DefaultRevision func() int64
 	// RevisionValidator is a validator for the "revision" field. It is called by the builders before save.
 	RevisionValidator func(int64) error
+	// DefaultEmailVerifiedCaptured holds the default value on creation for the "email_verified_captured" field.
+	DefaultEmailVerifiedCaptured bool
 )
 
 // EmailVerifiedViaValidator is a validator for the "email_verified_via" field enum values. It is called by the builders before save.
@@ -282,6 +287,11 @@ func ByEmailVerifiedAt(opts ...sql.OrderTermOption) OrderOption {
 // ByEmailVerifiedVia orders the results by the email_verified_via field.
 func ByEmailVerifiedVia(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldEmailVerifiedVia, opts...).ToFunc()
+}
+
+// ByEmailVerifiedCaptured orders the results by the email_verified_captured field.
+func ByEmailVerifiedCaptured(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldEmailVerifiedCaptured, opts...).ToFunc()
 }
 
 // ByPhone orders the results by the phone field.

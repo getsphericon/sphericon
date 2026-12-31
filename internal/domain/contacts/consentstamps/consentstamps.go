@@ -91,9 +91,11 @@ func (h *Held) SetBy(fact Fact, at time.Time) bool {
 
 // Hold locks the stamp row of k to the end of the transaction, making it if there is none, and
 // returns it: the observations of one key are handled one at a time, so a comparison and the write
-// it allows are one step. An owner holds it before it reads the state it decides on, and before
-// the Contact's lock (contactlock), which its write may take, then admits its observation on it
-// (AdmitHeld).
+// it allows are one step. An owner holds it before it reads the state it decides on, then admits its
+// observation on it (AdmitHeld). A transaction that also locks the Contact who holds the email address
+// (contactlock.Lock) takes that lock first, as a change of the address and the person's press of
+// Confirm do. The key-share lock of a row that names the Contact is taken after the stamp, and waits
+// for neither.
 func (m *Module) Hold(ctx context.Context, s *ent.Scoped, k Key) (*Held, error) {
 	k = Stored(k)
 	err := s.ConsentStamp().Create().

@@ -2676,7 +2676,7 @@
     },
     "channelsTitle": "Canales",
     "confirmationRequest": "Enviar solicitud de confirmación",
-    "confirmationRequestConfirmDescription": "El contacto recibe el correo de confirmación de este espacio de trabajo, con un enlace para confirmar su dirección. No se envía nada a una dirección ya confirmada.",
+    "confirmationRequestConfirmDescription": "El contacto recibe el correo de confirmación de este espacio de trabajo, con un enlace para confirmar su dirección. No se envía nada a una dirección verificada que ya está confirmada.",
     "confirmationRequestConfirmed": "La dirección ya está confirmada; no se envió nada",
     "confirmationRequestConfirmTitle": "Enviar correo de confirmación",
     "confirmationRequestError": "No se pudo enviar la solicitud de confirmación",

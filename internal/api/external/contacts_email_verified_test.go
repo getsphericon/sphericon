@@ -11,8 +11,10 @@ import (
 
 	collectapi "github.com/getsphericon/sphericon/gen/collect"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
+	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -404,4 +406,42 @@ func TestExternalDataExportSaysHowAndWhenTheAddressWasVerified(t *testing.T) {
 	assert.Equal(t, externalapi.NewNilEmailVerifiedVia(externalapi.EmailVerifiedViaServer), verified.EmailVerifiedVia)
 	assert.True(t, unverified.EmailVerifiedAt.Null)
 	assert.True(t, unverified.EmailVerifiedVia.Null)
+}
+
+// pressConfirm is the person's press of Confirm on the page of a confirmation link.
+func pressConfirm(t *testing.T, env *testhelper.TestEnv, link linktarget.Confirmation) {
+	t.Helper()
+	url, err := env.Tracker.ConfirmURL(link)
+	require.NoError(t, err)
+	token, err := lo.Nth(confirmToken.FindStringSubmatch(url), 1)
+	require.NoError(t, err)
+	// test writes: the press of Confirm is the operation under test
+	err = env.SiteAnonymous(t).SitePublicConfirmationsPerform(t.Context(), siteapi.SitePublicConfirmationsPerformParams{Token: token})
+	require.NoError(t, err)
+}
+
+// An address the person confirmed in a Captured message is a Verified address for captured sends alone
+// (ADR 0058, ADR 0428): the API answers that it is not verified, the data export says how it was, and
+// the word of the customer's server takes its place.
+func TestExternalReadsAnAddressConfirmedInACapturedMessageAsNotVerified(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := relocationClient(t, env)
+	id := int64(fixtures.ContactStarkMoverID)
+	address := string(readContact(t, c, id).Email.Value)
+
+	pressConfirm(t, env, linktarget.Confirmation{Destination: address, WorkspaceID: fixtures.StarkID, ContactID: id, Captured: true})
+	captured, exported := readContact(t, c, id), starkExport(t, env, address)
+	// test writes: the server's word is what takes the captured one's place
+	verified, err := updateContact(t, c, id, &externalapi.UpdateContactInput{
+		Email: externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(address)), EmailVerified: externalapi.NewOptBool(true),
+	})
+	require.NoError(t, err)
+	exportedAfter := starkExport(t, env, address)
+
+	assert.False(t, captured.EmailVerified)
+	assert.Equal(t, externalapi.EmailVerifiedViaPerson, exported.EmailVerifiedVia.Value)
+	assert.True(t, exported.EmailVerifiedCaptured)
+	assert.True(t, verified.Response.EmailVerified)
+	assert.Equal(t, externalapi.EmailVerifiedViaServer, exportedAfter.EmailVerifiedVia.Value)
+	assert.False(t, exportedAfter.EmailVerifiedCaptured)
 }

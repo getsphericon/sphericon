@@ -12,7 +12,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
@@ -167,14 +166,14 @@ func TestAnAutomationTriggeredByEmailConfirmedIgnoresAnSMSConfirmation(t *testin
 	}
 	proof := env.ConfirmationProof(t, target)
 	// test writes: the confirmed address must enroll through the email.confirmed trigger.
-	err = testhelper.Module[*confirmations.Module](env).RecordConfirmation(ctx, env.DB.Scoped(fixtures.AcmeID), target, proof)
+	err = testhelper.Module[*contacts.Module](env).ConfirmEmail(ctx, env.DB.Scoped(fixtures.AcmeID), target, proof)
 	require.NoError(t, err)
 	onEmail := router.deliver(t)
 	afterEmail := runs()
 
 	assert.Equal(t, []string{systemevent.SmsConfirmed}, onSMS, "the SMS consent is an Event of the Contact")
 	assert.Empty(t, afterSMS, "an SMS Confirmation starts no welcome email")
-	assert.Equal(t, []string{systemevent.EmailConfirmed}, onEmail)
+	assert.ElementsMatch(t, []string{systemevent.EmailConfirmed, systemevent.EmailVerified}, onEmail, "the person's press also verifies the address (ADR 0428)")
 	emailActions := lo.Map(afterEmail, func(run *ent.AutomationRun, _ int) string { return *run.EventAction })
 	require.Equal(t, []string{systemevent.EmailConfirmed}, emailActions, "the address's confirmation does")
 	assert.Equal(t, systemevent.EmailConfirmed, *afterEmail[0].EventAction)

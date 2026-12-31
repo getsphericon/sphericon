@@ -7,8 +7,8 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/consentorder"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
@@ -24,28 +24,17 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
 
-// RecordConfirmation writes the derived Confirmation read-model row (provenance
-// double_opt_in) and publishes the immutable email.confirmed Event in one
-// transaction (ADR 0013) — the positive mirror of the unsubscribe link. The click on an unexpired
+// RecordConfirmationIn writes the derived Confirmation read-model row (provenance
+// double_opt_in) and publishes the immutable email.confirmed Event in the transaction s is bound to
+// (ADR 0013) — the positive mirror of the unsubscribe link. The click on an unexpired
 // link is the person's own act on fresh proof, so before the Confirmation it lifts the address's
 // opt-out of everything (liftEverything); a per-source opt-out stays. It is keyed
 // by destination, so it records even if the contact was deleted between send and
 // click. A repeated POST (mailbox retry, double click) is a complete no-op: the
-// confirmation stands and no second Event is logged. s is the scope of the token's Workspace,
-// which the entry point builds from it; the writes go through it as the ingest actor (never
-// audited), since no membership or API token stands behind them. The link is followed now, by the
-// module's clock.
-func (m *Module) RecordConfirmation(ctx context.Context, s *ent.Scoped, target linktarget.Confirmation, proof destinationproof.Proof) error {
-	return m.recordConfirmation(ctx, s, target, proof, events.ResubscribedViaConfirmation)
-}
-
-// ReturnFromEverything confirms the current email holder's return from a standing opt-out.
-func (m *Module) ReturnFromEverything(ctx context.Context, s *ent.Scoped, email string, proof destinationproof.Proof) error {
-	return m.recordConfirmation(ctx, s, linktarget.Confirmation{WorkspaceID: s.WorkspaceID(), Destination: email},
-		proof, events.ResubscribedViaPage)
-}
-
-func (m *Module) recordConfirmation(ctx context.Context, s *ent.Scoped, target linktarget.Confirmation, proof destinationproof.Proof, via string) error {
+// confirmation stands and no second Event is logged. The same click verifies the address (ADR 0428),
+// which is the Contact's: contacts.Module.ConfirmEmail opens the transaction and does both. The link is
+// followed now, by the module's clock.
+func (m *Module) RecordConfirmationIn(ctx context.Context, s *ent.Scoped, target linktarget.Confirmation, proof destinationproof.Proof) error {
 	address, err := emailaddress.Parse(target.Destination)
 	if errors.Is(err, emailaddress.ErrRequired) || (err == nil && target.WorkspaceID == 0) {
 		return nil
@@ -53,8 +42,24 @@ func (m *Module) recordConfirmation(ctx context.Context, s *ent.Scoped, target l
 	if err != nil {
 		return err // the link was signed with it: a string that is no address is a fault, not a no-op
 	}
-	ret := emailReturn{module: m, address: address, via: via, proof: proof}
+	ret := emailReturn{module: m, address: address, via: events.ResubscribedViaConfirmation, proof: proof}
 	return ret.record(ctx, s, target)
+}
+
+// ReturnFromEverythingIn confirms the return of the address holder has from its standing opt-out of
+// everything, in the transaction s is bound to, and reports whether one stood: without it the return
+// has nothing to record. contacts.Module.ReturnFromEverything opens the transaction.
+func (m *Module) ReturnFromEverythingIn(ctx context.Context, s *ent.Scoped, holder contactlock.Locked, proof destinationproof.Proof) (bool, error) {
+	c := holder.Contact()
+	if c == nil || c.Email == nil {
+		return false, nil
+	}
+	left, err := m.leftEverything(ctx, s, *c.Email)
+	if err != nil || !left {
+		return false, err
+	}
+	ret := emailReturn{module: m, address: *c.Email, via: events.ResubscribedViaPage, proof: proof}
+	return true, ret.record(ctx, s, linktarget.Confirmation{WorkspaceID: s.WorkspaceID(), Destination: c.Email.String(), ContactID: c.ID})
 }
 
 // emailReturn is the confirmed return by link or through the Preference page.
@@ -72,43 +77,32 @@ func (r emailReturn) record(ctx context.Context, s *ent.Scoped, target linktarge
 		return err
 	}
 
-	// The sealed link supplies the Workspace. No membership or API token stands behind it.
 	at := m.now()
-	return m.bus.WithinScopedTx(ctx, events.Ingest(s), func(sc *ent.Scoped) error {
-		// A link of an erased Workspace has nothing left to record into.
-		erased, err := workspaces.NewErasures().Erased(ctx, sc)
-		if err != nil || erased {
-			return err
-		}
-		contactID := target.ContactID
-		if r.via == events.ResubscribedViaPage {
-			holder, found, err := m.preferenceReturnHolder(ctx, sc, r.address)
-			if err != nil || !found {
-				return err
-			}
-			contactID = holder
-		}
-		if err := r.liftEverything(ctx, sc, contactID, at); err != nil {
-			return err
-		}
-		_, err = m.recordIn(ctx, sc, grant{
-			channel: channels.Email, destination: dest, provenance: provenance.DoubleOptIn,
-			contactID: contactID, ip: clientip.FromContext(ctx), at: consentorder.At(at), form: target.Form,
-			captured: r.proof.Captured(),
+	// A link of an erased Workspace has nothing left to record into.
+	erased, err := workspaces.NewErasures().Erased(ctx, s)
+	if err != nil || erased {
+		return err
+	}
+	if err := r.liftEverything(ctx, s, target.ContactID, at); err != nil {
+		return err
+	}
+	_, err = m.recordIn(ctx, s, grant{
+		channel: channels.Email, destination: dest, provenance: provenance.DoubleOptIn,
+		contactID: target.ContactID, ip: clientip.FromContext(ctx), at: consentorder.At(at), form: target.Form,
+		captured: r.proof.Captured(),
+	})
+	if errors.Is(err, ErrSuperseded) {
+		// The address left after the link was followed: the click changed nothing, and is in the
+		// Contact's history as such (ADR 0154).
+		return m.superseded.Publish(ctx, s, consentstamps.Everything(channels.Email, dest), contactevents.ConsentSuperseded{
+			Observation: events.ObservationStart, ObservedAt: at,
 		})
-		if errors.Is(err, ErrSuperseded) {
-			// The address left after the link was followed: the click changed nothing, and is in the
-			// Contact's history as such (ADR 0154).
-			return m.superseded.Publish(ctx, sc, consentstamps.Everything(channels.Email, dest), contactevents.ConsentSuperseded{
-				Observation: events.ObservationStart, ObservedAt: at,
-			})
-		}
-		if err != nil || target.FormEngagementConsentAt == 0 {
-			return err
-		}
-		return m.grantFormTracking(ctx, sc, engagementtracking.RecordInput{
-			Destination: dest, OccurredAt: time.Unix(target.FormEngagementConsentAt, 0), Captured: r.proof.Captured(),
-		})
+	}
+	if err != nil || target.FormEngagementConsentAt == 0 {
+		return err
+	}
+	return m.grantFormTracking(ctx, s, engagementtracking.RecordInput{
+		Destination: dest, OccurredAt: time.Unix(target.FormEngagementConsentAt, 0), Captured: r.proof.Captured(),
 	})
 }
 
@@ -151,29 +145,18 @@ func (m *Module) ObserveForm(ctx context.Context, s *ent.Scoped, target linktarg
 	return false, m.grantFormTracking(ctx, s, engagementtracking.RecordInput{Destination: target.Destination, OccurredAt: observedAt})
 }
 
-// A page return requires a standing opt-out and the current holder. Read them under the
-// same stamp that orders an opt-out, then reference the holder through the transaction.
-// found is false when either is missing: the return has nothing to record.
-func (m *Module) preferenceReturnHolder(ctx context.Context, s *ent.Scoped, address emailaddress.Address) (id int64, found bool, err error) {
+// leftEverything reports whether an opt-out of everything stands on the address, read under the stamp
+// that orders an opt-out. One the person returned from through a Captured message stands too.
+func (m *Module) leftEverything(ctx context.Context, s *ent.Scoped, address emailaddress.Address) (bool, error) {
 	key := consentstamps.Everything(channels.Email, address.String())
 	if _, err := m.stamps.Hold(ctx, s, key); err != nil {
-		return 0, false, err
+		return false, err
 	}
-	_, err = m.unsubs.Get(ctx, s, unsubscribes.Key{Channel: key.Channel, Destination: key.Destination, Source: key.Source})
+	_, err := m.unsubs.Get(ctx, s, unsubscribes.Key{Channel: key.Channel, Destination: key.Destination, Source: key.Source})
 	if ent.IsNotFound(err) {
-		return 0, false, nil
+		return false, nil
 	}
-	if err != nil {
-		return 0, false, err
-	}
-	holder, err := m.locks.Reference(ctx, s, contact.EmailEQ(address))
-	if ent.IsNotFound(err) {
-		return 0, false, nil
-	}
-	if err != nil {
-		return 0, false, fmt.Errorf("find the returning email holder: %w", err)
-	}
-	return holder.ID, true, nil
+	return err == nil, err
 }
 
 // liftEverything lifts the opt-out of everything of address, the person returning by the link at

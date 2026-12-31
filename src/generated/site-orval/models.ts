@@ -7035,7 +7035,7 @@ export interface ConfirmationEventProperties {
 }
 
 /**
- * What became of a Confirmation request (ADR 0013): its email is on its way (`sent`), or the address already holds a Confirmation and gets none (`alreadyConfirmed`)
+ * What became of a Confirmation request (ADR 0013): its email is on its way (`sent`), or the address already holds a Confirmation and is verified, and gets none (`alreadyConfirmed`)
  */
 export type ConfirmationRequestOutcome = typeof ConfirmationRequestOutcome[keyof typeof ConfirmationRequestOutcome];
 
@@ -7903,6 +7903,8 @@ export interface ContactExportContact {
   emailVerifiedAt: Timestamp | null;
   /** How the email address was verified; null while it is not */
   emailVerifiedVia: EmailVerifiedVia | null;
+  /** Whether the person confirmed it through a link of a Captured message: it then counts only for sends that a Test inbox captures */
+  emailVerifiedCaptured: boolean;
   /** Phone number */
   phone: string | null;
   /** Given name */
@@ -16059,6 +16061,8 @@ export interface SiteEmailVerification {
   via: EmailVerifiedVia;
   /** When it was verified */
   verifiedAt: Timestamp;
+  /** Whether the person confirmed it through a link of a Captured message: it then counts only for sends that a Test inbox captures */
+  captured: boolean;
 }
 
 /**

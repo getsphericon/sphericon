@@ -63,6 +63,12 @@ func (Contact) Fields() []ent.Field {
 			GoType(emailverifiedvia.Via("")).
 			Optional().
 			Nillable(),
+		// The person's click was in a Captured message (ADR 0058), as a Confirmation's captured says: the
+		// address is verified only for a send that is captured too, and any proof that is not captured
+		// takes this one's place. False while the address is not verified.
+		field.Bool("email_verified_captured").
+			Default(false).
+			Annotations(Attribute("how the proof arrived; a later proof replaces the fact whole")),
 		field.String("phone").
 			Optional().
 			Nillable(),

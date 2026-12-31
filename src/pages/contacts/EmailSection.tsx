@@ -113,7 +113,7 @@ function ConfirmationRequestButton({
   const { t } = useTranslation()
   const confirm = useConfirmation()
   // A confirmation email of double opt-in (ADR 0013): sent by a job, or nothing when the address is
-  // confirmed already, which the answer says.
+  // confirmed and verified already, which the answer says.
   const confirmationRequest = useSiteConfirmationRequestsCreate({
     mutation: {
       meta: { invalidates: false },
@@ -150,27 +150,26 @@ function ConfirmationRequestButton({
   )
 }
 
-// AddressVerification says whether the address was shown to be the person's, and how and when. There is
-// no way to mark it by hand: a Member sends the confirmation email.
+// AddressVerification says whether the address was shown to be the person's, and how and when; one
+// confirmed in a Captured message says that it counts for a Test inbox alone. There is no way to mark
+// it by hand: a Member sends the confirmation email.
 function AddressVerification({ verification }: Pick<Props, 'verification'>) {
   const { t } = useTranslation()
   const { formatDateTime } = useFormat()
   const vias = useEmailVerifiedVias()
-  return (
-    <AttributeList
-      rows={[
-        {
-          label: t(($) => $.contacts.emailAddress),
-          value: verification
-            ? t(($) => $.contacts.emailVerified, {
-                how: vias[verification.via],
-                at: formatDateTime(verification.verifiedAt),
-              })
-            : t(($) => $.contacts.emailNotVerified),
-        },
-      ]}
-    />
-  )
+  const describe = () => {
+    if (!verification) {
+      return t(($) => $.contacts.emailNotVerified)
+    }
+    if (verification.captured) {
+      return t(($) => $.contacts.capturedOnly)
+    }
+    return t(($) => $.contacts.emailVerified, {
+      how: vias[verification.via],
+      at: formatDateTime(verification.verifiedAt),
+    })
+  }
+  return <AttributeList rows={[{ label: t(($) => $.contacts.emailAddress), value: describe() }]} />
 }
 
 // EmailState is the address's one status, and in its popover why it holds.

@@ -73,7 +73,9 @@ func TestALateDoubleOptInIsRecordedAsChangingNothing(t *testing.T) {
 	target := linktarget.Confirmation{
 		WorkspaceID: fixtures.InitechID, ContactID: fixtures.ContactInitechLeftID, Destination: fixtures.ContactInitechLeftEmail,
 	}
-	err := followed.RecordConfirmation(t.Context(), s, target, env.ConfirmationProof(t, target))
+	err := env.Bus.WithinScopedTx(t.Context(), events.Ingest(s), func(ts *ent.Scoped) error {
+		return followed.RecordConfirmationIn(t.Context(), ts, target, env.ConfirmationProof(t, target))
+	})
 
 	require.NoError(t, err)
 	history := env.Unscoped.Event.Query().Where(

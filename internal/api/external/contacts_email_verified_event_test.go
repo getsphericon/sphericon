@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/jobs"
+	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/createdvia"
@@ -108,6 +109,41 @@ func TestAStrongerProofOfAVerifiedAddressRecordsNothing(t *testing.T) {
 	recorded := verifications(t, env, res.Contact.ID)
 
 	assert.Equal(t, []string{"vouched@verified.example.com connection"}, recorded)
+}
+
+// The person's press of Confirm verifies the address and records it once. A press in a Captured message
+// makes no Verified address (ADR 0058), so it records nothing, and the real proof after it does.
+func TestThePressOfConfirmRecordsTheEventUnlessItWasCaptured(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := relocationClient(t, env)
+	const address = "press@verified.example.com"
+	id := createContactOf(t, c, address, false)
+	link := linktarget.Confirmation{Destination: address, WorkspaceID: fixtures.StarkID, ContactID: id}
+	capturedLink := link
+	capturedLink.Captured = true
+
+	pressConfirm(t, env, capturedLink)
+	afterCaptured := verifications(t, env, id)
+	pressConfirm(t, env, link)
+	pressConfirm(t, env, link)
+	pressConfirm(t, env, capturedLink)
+	afterReal := verifications(t, env, id)
+
+	assert.Empty(t, afterCaptured)
+	assert.Equal(t, []string{address + " person"}, afterReal)
+}
+
+func TestTheServersWordAfterACapturedPressRecordsTheEvent(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := relocationClient(t, env)
+	const address = "press@verified.example.com"
+	id := createContactOf(t, c, address, false)
+
+	pressConfirm(t, env, linktarget.Confirmation{Destination: address, WorkspaceID: fixtures.StarkID, ContactID: id, Captured: true})
+	setEmailVerified(t, c, id, address, true)
+	recorded := verifications(t, env, id)
+
+	assert.Equal(t, []string{address + " server"}, recorded)
 }
 
 func TestTheContactsHistoryShowsHowTheAddressWasVerified(t *testing.T) {

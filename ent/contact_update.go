@@ -167,6 +167,20 @@ func (_u *ContactUpdate) ClearEmailVerifiedVia() *ContactUpdate {
 	return _u
 }
 
+// SetEmailVerifiedCaptured sets the "email_verified_captured" field.
+func (_u *ContactUpdate) SetEmailVerifiedCaptured(v bool) *ContactUpdate {
+	_u.mutation.SetEmailVerifiedCaptured(v)
+	return _u
+}
+
+// SetNillableEmailVerifiedCaptured sets the "email_verified_captured" field if the given value is not nil.
+func (_u *ContactUpdate) SetNillableEmailVerifiedCaptured(v *bool) *ContactUpdate {
+	if v != nil {
+		_u.SetEmailVerifiedCaptured(*v)
+	}
+	return _u
+}
+
 // SetPhone sets the "phone" field.
 func (_u *ContactUpdate) SetPhone(v string) *ContactUpdate {
 	_u.mutation.SetPhone(v)
@@ -727,6 +741,9 @@ func (_u *ContactUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if _u.mutation.EmailVerifiedViaCleared() {
 		_spec.ClearField(contact.FieldEmailVerifiedVia, field.TypeEnum)
 	}
+	if value, ok := _u.mutation.EmailVerifiedCaptured(); ok {
+		_spec.SetField(contact.FieldEmailVerifiedCaptured, field.TypeBool, value)
+	}
 	if value, ok := _u.mutation.Phone(); ok {
 		_spec.SetField(contact.FieldPhone, field.TypeString, value)
 	}
@@ -1249,6 +1266,20 @@ func (_u *ContactUpdateOne) SetNillableEmailVerifiedVia(v *emailverifiedvia.Via)
 // ClearEmailVerifiedVia clears the value of the "email_verified_via" field.
 func (_u *ContactUpdateOne) ClearEmailVerifiedVia() *ContactUpdateOne {
 	_u.mutation.ClearEmailVerifiedVia()
+	return _u
+}
+
+// SetEmailVerifiedCaptured sets the "email_verified_captured" field.
+func (_u *ContactUpdateOne) SetEmailVerifiedCaptured(v bool) *ContactUpdateOne {
+	_u.mutation.SetEmailVerifiedCaptured(v)
+	return _u
+}
+
+// SetNillableEmailVerifiedCaptured sets the "email_verified_captured" field if the given value is not nil.
+func (_u *ContactUpdateOne) SetNillableEmailVerifiedCaptured(v *bool) *ContactUpdateOne {
+	if v != nil {
+		_u.SetEmailVerifiedCaptured(*v)
+	}
 	return _u
 }
 
@@ -1841,6 +1872,9 @@ func (_u *ContactUpdateOne) sqlSave(ctx context.Context) (_node *Contact, err er
 	}
 	if _u.mutation.EmailVerifiedViaCleared() {
 		_spec.ClearField(contact.FieldEmailVerifiedVia, field.TypeEnum)
+	}
+	if value, ok := _u.mutation.EmailVerifiedCaptured(); ok {
+		_spec.SetField(contact.FieldEmailVerifiedCaptured, field.TypeBool, value)
 	}
 	if value, ok := _u.mutation.Phone(); ok {
 		_spec.SetField(contact.FieldPhone, field.TypeString, value)

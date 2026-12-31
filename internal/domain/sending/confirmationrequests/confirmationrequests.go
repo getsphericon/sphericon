@@ -23,7 +23,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/confirmation"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
@@ -49,7 +49,7 @@ type Status string
 const (
 	// Accepted: the confirmation email is on its way.
 	Accepted Status = "accepted"
-	// Confirmed: the address already holds a Confirmation, and gets no email.
+	// Confirmed: the address is verified and holds a Confirmation, and gets no email.
 	Confirmed Status = "confirmed"
 )
 
@@ -79,26 +79,27 @@ type Budget interface {
 
 // Module decides Confirmation requests and sends their emails.
 type Module struct {
-	bus           *events.Bus
-	budget        Budget
-	out           *outboundmessages.Module
-	eligibility   *eligibility.Module
-	confirmations *confirmations.Module
-	optOuts       *unsubscribes.Module
-	now           func() time.Time
+	bus         *events.Bus
+	budget      Budget
+	out         *outboundmessages.Module
+	eligibility *eligibility.Module
+	contacts    *contacts.Module
+	optOuts     *unsubscribes.Module
+	now         func() time.Time
 }
 
 // New builds the module over the bus its requests queue their jobs through, the budget that limits
-// them, Outbound send, Confirmation recording and the Instance clock.
-func New(bus *events.Bus, budget Budget, out *outboundmessages.Module, records *confirmations.Module, optOuts *unsubscribes.Module, now func() time.Time) *Module {
-	return &Module{bus: bus, budget: budget, out: out, eligibility: eligibility.New(), confirmations: records, optOuts: optOuts, now: now}
+// them, Outbound send, the Contacts whose return it records, the opt-outs and the Instance clock.
+func New(bus *events.Bus, budget Budget, out *outboundmessages.Module, people *contacts.Module, optOuts *unsubscribes.Module, now func() time.Time) *Module {
+	return &Module{bus: bus, budget: budget, out: out, eligibility: eligibility.New(), contacts: people, optOuts: optOuts, now: now}
 }
 
 // AskByWorkspace is a Confirmation request a Member, the API or MCP makes for the Contact
 // contactID. It is refused while the Workspace has no confirmation email set up, for a Contact with
 // no address, and for an address that is suppressed or opted out of everything, naming which; one
-// over the limit is a *ratelimit.WaitError. An address that holds a Confirmation gets nothing and is
-// Confirmed. It works whether or not the Workspace requires confirmed opt-in.
+// over the limit is a *ratelimit.WaitError. A verified address that holds a Confirmation gets nothing
+// and is Confirmed; one that is not verified gets the email, whose link verifies it (ADR
+// 0428). It works whether or not the Workspace requires confirmed opt-in.
 func (m *Module) AskByWorkspace(ctx context.Context, s *ent.Scoped, contactID int64) (Status, error) {
 	if err := m.setUp(ctx, s); err != nil {
 		return "", err
@@ -137,7 +138,7 @@ func (m *Module) AskByWorkspace(ctx context.Context, s *ent.Scoped, contactID in
 	if err != nil {
 		return "", err
 	}
-	if confirmed {
+	if confirmed && isVerified(c) {
 		return Confirmed, nil
 	}
 	refusal, err := m.budget.TakeConfirmation(ctx, s.WorkspaceID(), typed)
@@ -157,7 +158,8 @@ type takeEmail func(ctx context.Context, workspaceID int64, destination emailadd
 // 0013), for the Destination and Contact the link names. Only a Suppression stops it. Its answer
 // says nothing about an address: an address over its limit, suppressed, or no longer the Contact's
 // (the Contact erased or its address changed) gets no email and the answer is Accepted all the same.
-// An address that holds a Confirmation is Confirmed. It is refused only while the Workspace has no
+// An address that holds a Confirmation is Confirmed, unless the link's Contact has it and it is not
+// verified (ADR 0428). It is refused only while the Workspace has no
 // confirmation email set up.
 func (m *Module) AskByPerson(ctx context.Context, s *ent.Scoped, link linktarget.Confirmation) (Status, error) {
 	return m.askByPerson(ctx, s, link, m.budget.TakeLinkConfirmation)
@@ -179,17 +181,15 @@ func (m *Module) askByPerson(ctx context.Context, s *ent.Scoped, link linktarget
 	if err != nil {
 		return "", err
 	}
-	if confirmed && link.FormEngagementConsentAt == 0 {
-		return Confirmed, nil
-	}
 	c, err := s.Contact().Get(ctx, link.ContactID)
-	if ent.IsNotFound(err) {
-		return Accepted, nil
-	}
-	if err != nil {
+	if err != nil && !ent.IsNotFound(err) {
 		return "", fmt.Errorf("confirmation request: read the contact: %w", err)
 	}
-	if lo.FromPtr(c.Email).String() != address {
+	holds := err == nil && lo.FromPtr(c.Email).String() == address
+	if confirmed && link.FormEngagementConsentAt == 0 && (!holds || isVerified(c)) {
+		return Confirmed, nil
+	}
+	if !holds {
 		return Accepted, nil
 	}
 	dec, err := m.eligibility.Check(ctx, s, eligibility.CheckInput{Channel: channels.Email, Destination: address, Mode: eligibility.ConfirmationByPerson()})
@@ -290,6 +290,10 @@ func holdsConfirmation(ctx context.Context, s *ent.Scoped, address string) (bool
 	}
 	return ok, nil
 }
+
+// isVerified reports whether the Contact's address is a Verified address. One verified in a Captured
+// message is not: the person can still be sent the real request.
+func isVerified(c *ent.Contact) bool { return contacts.VerificationOf(c).CountsFor(false) }
 
 // enqueue queues the request's email, under a key of its own.
 func (m *Module) enqueue(ctx context.Context, s *ent.Scoped, by outboundmessages.ConfirmationAsker, target linktarget.Confirmation) error {

@@ -87,7 +87,20 @@ func TestAConfirmationRequestMakesAnUnconfirmedContactMailable(t *testing.T) {
 	assert.Contains(t, after, contactID, "the next Broadcast reaches them")
 }
 
-// An address that holds a Confirmation gets no email, and the answer says it is confirmed.
+// A Contact who consented but whose address is not verified can be sent the confirmation email (ADR
+// 0428), which verifies it.
+func TestAConfirmationRequestReachesAConfirmedAddressThatIsNotVerified(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	res, err := askConfirmation(t, requester(t, env), fixtures.ContactSqConfirmerUnverifiedID)
+	require.NoError(t, err)
+	env.PerformEnqueuedJobs(t, confirmationrequests.SendArgs{})
+
+	assert.Equal(t, &externalapi.ConfirmationRequestResult{Outcome: externalapi.ConfirmationRequestOutcomeSent}, res)
+	assert.Equal(t, []string{fixtures.ContactSqConfirmerUnverifiedEmail}, testhelper.MailRecipients(env.CustomerMail.Messages()))
+}
+
+// A verified address that holds a Confirmation gets no email, and the answer says it is confirmed.
 func TestAConfirmationRequestForAConfirmedAddressSendsNothing(t *testing.T) {
 	env := testhelper.Setup(t)
 

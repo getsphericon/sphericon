@@ -3040,6 +3040,7 @@ func ScopedEntities() []*ScopedEntity {
 				if src.EmailVerifiedVia != nil {
 					b.SetEmailVerifiedVia(*src.EmailVerifiedVia)
 				}
+				b.SetEmailVerifiedCaptured(src.EmailVerifiedCaptured)
 				if src.Phone != nil {
 					b.SetPhone(*src.Phone)
 				}

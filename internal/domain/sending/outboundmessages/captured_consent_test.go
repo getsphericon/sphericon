@@ -13,7 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/consentstamp"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
@@ -39,7 +39,7 @@ func TestACapturedConfirmationCountsOnlyForACapturedSend(t *testing.T) {
 			Destination: fixtures.ContactDomOptInEmail, Captured: captured,
 		}
 		// test writes: the confirmation through its link is the step whose effect on sends the test checks
-		err := testhelper.Module[*confirmations.Module](env).RecordConfirmation(ctx, s, target, env.ConfirmationProof(t, target))
+		err := testhelper.Module[*contacts.Module](env).ConfirmEmail(ctx, s, target, env.ConfirmationProof(t, target))
 		require.NoError(t, err)
 	}
 	audience := func(captured bool) []int64 {
@@ -91,7 +91,7 @@ func TestACapturedSendTakesACapturedConfirmation(t *testing.T) {
 		Destination: fixtures.ContactDomOptInEmail, Captured: true,
 	}
 	// test writes: the captured confirmation is what the send below meets
-	err := testhelper.Module[*confirmations.Module](env).RecordConfirmation(ctx, s, target, env.ConfirmationProof(t, target))
+	err := testhelper.Module[*contacts.Module](env).ConfirmEmail(ctx, s, target, env.ConfirmationProof(t, target))
 	require.NoError(t, err)
 
 	res, err := moduleThrough(env, &keepingSender{confirms: true}).Send(ctx, s, marketing(t, env, "bc:inside", fixtures.ContactDomOptInID))
@@ -112,7 +112,7 @@ func TestACapturedReturnLeavesTheOptOutStandingForADeliveredSend(t *testing.T) {
 			WorkspaceID: fixtures.AcmeID, Channel: channels.Email, Destination: address, Captured: captured,
 		})
 		// test writes: the return through a link is the step whose effect on sends the test checks
-		err := testhelper.Module[*confirmations.Module](env).ReturnFromEverything(t.Context(), s, address, proof)
+		err := testhelper.Module[*contacts.Module](env).ReturnFromEverything(t.Context(), s, address, proof)
 		require.NoError(t, err)
 	}
 	send := func(m *outboundmessages.Module, req outboundmessages.Request) outboundmessages.Result {
