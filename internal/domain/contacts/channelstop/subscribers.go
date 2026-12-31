@@ -89,7 +89,7 @@ func (m *Module) react(ctx context.Context, s *ent.Scoped, env events.Envelope, 
 func (m *Module) start(ctx context.Context, s *ent.Scoped, channel channels.Channel, destination, dedupID string, at time.Time) error {
 	// An erased person's return lifts the opt-out kept by the hash and records no consent.
 	if phone.IsHash(destination) {
-		_, _, err := m.unsubs.LiftStart(ctx, s, unsubscribes.LiftPhoneInput{Channel: channel, Number: destination, At: consentorder.At(at)})
+		_, err := m.unsubs.LiftStart(ctx, s, unsubscribes.LiftPhoneInput{Channel: channel, Number: destination, At: consentorder.At(at)})
 		return err
 	}
 	applied, err := m.confirmations.StartPhoneIn(ctx, s, confirmations.StartPhoneInInput{

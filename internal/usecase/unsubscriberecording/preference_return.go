@@ -7,7 +7,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/preferenceactions"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
-	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
 
@@ -39,9 +38,6 @@ func (u *PreferencePage) offeredReturns(ctx context.Context, s *ent.Scoped, targ
 	}
 	offered := make([]sendingsource.Source, 0, len(sources))
 	for _, choice := range sources {
-		if target.Channel == channels.WhatsApp && choice.Source == sendingsource.Everything() && choice.State == OptedOut {
-			return nil, nil
-		}
 		if !choice.Covered {
 			offered = append(offered, choice.Source)
 		}

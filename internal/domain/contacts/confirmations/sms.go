@@ -181,8 +181,8 @@ func (m *Module) StartPhoneIn(ctx context.Context, s *ent.Scoped, in StartPhoneI
 	if err != nil {
 		return false, err
 	}
-	lift, sources, err := m.unsubs.LiftStart(ctx, s, unsubscribes.LiftPhoneInput{Channel: in.Channel, Number: number, At: in.At})
-	if err != nil || !lift.Admitted && len(sources) == 0 {
+	lift, err := m.unsubs.LiftStart(ctx, s, unsubscribes.LiftPhoneInput{Channel: in.Channel, Number: number, At: in.At})
+	if err != nil || !lift.Admitted && len(lift.Sources) == 0 {
 		return false, err
 	}
 	holder, err := m.holderOf(ctx, s, in.Channel, number)
@@ -200,14 +200,14 @@ func (m *Module) StartPhoneIn(ctx context.Context, s *ent.Scoped, in StartPhoneI
 			return true, err
 		}
 	}
-	if len(sources) == 0 || holder == 0 {
+	if len(lift.Sources) == 0 || holder == 0 {
 		return lift.Admitted, nil
 	}
 	contact, err := s.Contact().Get(ctx, holder)
 	if err != nil {
 		return false, fmt.Errorf("read the resubscribed contact: %w", err)
 	}
-	for _, source := range sources {
+	for _, source := range lift.Sources {
 		if err := m.unsubs.PublishWhatsAppReturn(ctx, s, contact, unsubscribes.WhatsAppReturn{Number: number, Source: source, ObservedAt: in.At.At, Via: events.UnsubscribedByKeyword, DedupID: in.DedupID}); err != nil {
 			return false, err
 		}

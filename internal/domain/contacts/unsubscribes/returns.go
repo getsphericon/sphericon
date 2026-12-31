@@ -81,10 +81,19 @@ func (m *Returns) LiftPreference(ctx context.Context, s *ent.Scoped, in Preferen
 		}
 		// Keep a concurrent WhatsApp STOP or START on one side of the offered-source
 		// check and the lift, in the same Channel-before-source order as LiftStart.
-		if in.Target.Channel == channels.WhatsApp {
+		switch in.Target.Channel {
+		case channels.Email, channels.SMS, channels.Telegram:
+		case channels.WhatsApp:
 			key := consentstamps.Everything(in.Target.Channel, in.Target.Destination)
 			if _, err := m.optOuts.stamps.Hold(ctx, sc, key); err != nil {
 				return err
+			}
+			stopped, err := m.optOuts.OptedOutOfEverything(ctx, sc, in.Target.Channel, in.Target.Destination)
+			if err != nil {
+				return err
+			}
+			if stopped {
+				return ErrPreferenceSourceUnavailable
 			}
 		}
 		holder, err := NewPreferenceHolders().PreferenceContact(ctx, sc, in.Target)

@@ -14,13 +14,24 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
 
+// StartLift reports the Channel decision and all WhatsApp sources actually lifted.
+type StartLift struct {
+	Lift
+	Sources []sendingsource.Source
+}
+
 // LiftStart applies a keyword to the Channel stop and, on WhatsApp, to each
 // source independently. A later refusal on one source never protects another.
 // The returned sources are the WhatsApp Events the caller owes the holder.
-func (m *Module) LiftStart(ctx context.Context, s *ent.Scoped, in LiftPhoneInput) (Lift, []sendingsource.Source, error) {
+func (m *Module) LiftStart(ctx context.Context, s *ent.Scoped, in LiftPhoneInput) (StartLift, error) {
 	channel, err := m.LiftPhone(ctx, s, in)
-	if err != nil || in.Channel != channels.WhatsApp {
-		return channel, nil, err
+	if err != nil {
+		return StartLift{}, err
+	}
+	switch in.Channel {
+	case channels.Email, channels.SMS, channels.Telegram:
+		return StartLift{Lift: channel}, nil
+	case channels.WhatsApp:
 	}
 	var lifted []sendingsource.Source
 	if channel.Lifted {
@@ -32,22 +43,22 @@ func (m *Module) LiftStart(ctx context.Context, s *ent.Scoped, in LiftPhoneInput
 		unsubscribe.SendingSourceNEQ(sendingsource.KindEverything),
 	).Order(unsubscribe.BySendingSource(), unsubscribe.ByAutomationID(), unsubscribe.ByTopicID()).All(ctx)
 	if err != nil {
-		return channel, nil, err
+		return StartLift{}, err
 	}
 	for _, row := range rows {
 		source, err := SourceOf(row)
 		if err != nil {
-			return channel, nil, err
+			return StartLift{}, err
 		}
 		deleted, err := m.liftOne(ctx, s, Key{Channel: in.Channel, Destination: in.Number, Source: source}, in.At)
 		if err != nil {
-			return channel, nil, err
+			return StartLift{}, err
 		}
 		if deleted {
 			lifted = append(lifted, source)
 		}
 	}
-	return channel, lifted, nil
+	return StartLift{Lift: channel, Sources: lifted}, nil
 }
 
 // WhatsAppReturn describes the source a keyword, resume or Preference page restored.
