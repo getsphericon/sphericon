@@ -274,10 +274,16 @@ test.each([
     text: 'Add the “Check your inbox” block to it.',
   },
   {
-    follows: 'no confirmation email',
+    follows: 'no confirmation email and a hidden block',
     afterSubmit: { confirmationEmail: false, checkInbox: true },
     role: 'paragraph',
-    text: 'the visitor is not asked to confirm the address',
+    text: 'so the “Check your inbox” block does not show.',
+  },
+  {
+    follows: 'no confirmation email',
+    afterSubmit: { confirmationEmail: false, checkInbox: false },
+    role: 'paragraph',
+    text: 'the visitor is not asked to confirm the address.',
   },
 ] as const)(
   'the review says that $follows follows a submit and leaves Publish open',

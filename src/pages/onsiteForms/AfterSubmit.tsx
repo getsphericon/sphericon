@@ -34,12 +34,12 @@ export function AfterSubmit({
       </Alert>
     )
   }
+  const unconfirmed = checkInbox
+    ? t(($) => $.onsiteForms.afterSubmit.hidden)
+    : t(($) => $.onsiteForms.afterSubmit.unconfirmed)
   return (
     <Text size="sm">
-      {confirmationEmail
-        ? t(($) => $.onsiteForms.afterSubmit.confirmed)
-        : t(($) => $.onsiteForms.afterSubmit.unconfirmed)}{' '}
-      {link}
+      {confirmationEmail ? t(($) => $.onsiteForms.afterSubmit.confirmed) : unconfirmed} {link}
     </Text>
   )
 }
