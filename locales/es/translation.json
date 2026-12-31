@@ -4860,7 +4860,7 @@
       "confirm": "Declarar",
       "confirmDescription": "Afirmas que las personas de la lista de este espacio de trabajo aceptaron recibir su marketing. Se declara una sola vez y no se puede retirar. No registra consentimiento de ningún contacto en concreto.",
       "confirmTitle": "¿Declarar que tu lista aceptó tu marketing?",
-      "description": "El correo de marketing solo se envía después de que un propietario o administrador declare que las personas de la lista del espacio de trabajo aceptaron recibir su marketing.",
+      "description": "El correo de marketing solo se envía después de que un propietario o administrador declare que las personas de la lista del espacio de trabajo aceptaron recibir su marketing",
       "errorTitle": "No se pudo registrar la declaración",
       "notStated": "Aún sin declarar: el correo de marketing no se puede programar, enviar ni publicar.",
       "saved": "Declaración registrada",

@@ -419,16 +419,18 @@ function MappingForm({ workspaceId, imp }: { workspaceId: string; imp: SiteConta
     state.values.columns.some((column) => column.kind === 'undecided'),
   )
   const asksVerified = useSelector(form.store, (state) => asksWhetherVerified(state.values.columns))
-  const saved = save.data ?? imp
   const addressAt = useSelector(form.store, (state) => addressColumn(state.values.columns))
-  // The answer for the file is about one column of addresses, and is given again for another.
+  // The answer for the file is about one column of addresses, and is given again for another one
+  // chosen here. A form at its defaults shows the saved mapping, read again with its own answer.
   const answeredFor = useRef(addressAt)
   useEffect(() => {
     if (answeredFor.current === addressAt) {
       return
     }
     answeredFor.current = addressAt
-    form.setFieldValue('emailVerified', null)
+    if (!form.state.isDefaultValue) {
+      form.setFieldValue('emailVerified', null)
+    }
   }, [addressAt, form])
   const ready =
     (save.data?.progressState ?? imp.progressState) === 'ready' &&
@@ -595,15 +597,15 @@ function MappingForm({ workspaceId, imp }: { workspaceId: string; imp: SiteConta
                 <field.RadioGroupOfField<boolean | null>
                   label={t(($) => $.contactImports.verified.question)}
                   description={
-                    saved.emailVerifiedAnsweredBy !== null &&
-                    field.state.value === saved.mapping.emailVerified &&
-                    addressAt === addressColumn(saved.mapping.columns)
+                    imp.emailVerifiedAnsweredBy !== null &&
+                    field.state.value === imp.mapping.emailVerified &&
+                    addressAt === addressColumn(imp.mapping.columns)
                       ? t(($) => $.contactImports.verified.answeredBy, {
-                          name: saved.emailVerifiedAnsweredBy,
+                          name: imp.emailVerifiedAnsweredBy,
                         })
                       : t(($) => $.contactImports.verified.hint)
                   }
-                  withAsterisk
+                  required
                   toOption={(value) => (value === null ? null : String(value))}
                   fromOption={(option) => option === 'true'}
                 >
