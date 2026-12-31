@@ -256,6 +256,26 @@ func TestExternalContactsExportEmptyMembersAreArrays(t *testing.T) {
 	assert.Equal(t, []string{fixtures.ContactBobEmail + " broadcasts"}, unsubscribed, "bob's broadcasts opt-out belongs to his Destination")
 }
 
+// Both visits have the same Visitor, now bound to Bob. Only one still has no Contact (ADR 0021).
+func TestADataExportLeavesOutTheVisitsOfWhoUsedTheBrowserBefore(t *testing.T) {
+	env := testhelper.Setup(t)
+	token := env.ScopedBearerFor(t, fixtures.SqExportSourceID, apitokens.ScopeContactsExport)
+	c := env.ExternalWithToken(t, token)
+
+	res, err := c.ContactDataExportsCreate(t.Context(), externalapi.ContactDataExportsCreateParams{
+		ContactID: entityIDString(fixtures.ContactSqExportSourceBobID),
+	})
+	require.NoError(t, err)
+	doc, raw, _ := readExport(t, res)
+
+	visits := lo.KeyBy(doc.Events, func(e externalapi.ContactExportEvent) int64 { return testhelper.Key(e.ID) })
+	anonymous, ok := visits[fixtures.EventSqExportSourceAnonymousVisitID]
+	require.True(t, ok, "the anonymous visit belongs in Bob's export")
+	assert.JSONEq(t, `"https://shop.example/anonymous"`, string(anonymous.Properties.Value["url"]))
+	assert.NotContains(t, visits, int64(fixtures.EventSqExportSourceAliceVisitID))
+	assert.NotContains(t, string(raw), "https://shop.example/before")
+}
+
 func TestExternalContactsExportStreamsLargeContacts(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()

@@ -3875,7 +3875,8 @@
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
   attribution_window_days: 5
-# SqExportSource: Export: a Contact with a tracker Visitor and an Event source's Visitor of one anonymousId, an Event on each (contacts_export_source_test of the site and external API).
+# SqExportSource: Data exports for two Visitors with the same anonymousId in different namespaces,
+# and for a browser Alice used before Bob (contacts_export tests of the site and external API).
 - id: 974020 # fixture: SqExportSource
   revision: 1
   name: SqExportSource
