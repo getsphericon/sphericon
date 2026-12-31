@@ -3,6 +3,7 @@ package site_test
 import (
 	"testing"
 
+	"github.com/brianvoe/gofakeit/v7"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -11,19 +12,18 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// A date Trigger (ADR 0126) round-trips through /ui: written on create and read back on the
-// draft, by its kind.
-func TestSiteDateTriggerRoundTrips(t *testing.T) {
+// A date Trigger (ADR 0126) is stored as sent and read on the draft by its kind.
+func TestSiteAutomationsCreateWithADateTrigger(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	trigger := `{"kind":"date","field":{"kind":"birthday"},"recurrence":"yearly","offsetDays":0,"localTime":"10:00"}`
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteAutomationsCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
+	birthday := `{"kind":"date","field":{"kind":"birthday"},"recurrence":"yearly","offsetDays":0,"localTime":"10:00"}`
+	form := fakeNewAutomationForm(gofakeit.New(1))
+	form.Trigger = testhelper.ConditionInput[siteapi.AutomationTriggerInput](t, birthday)
 
-	created, err := c.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{Name: "Birthday",
-		Trigger: testhelper.ConditionInput[siteapi.AutomationTriggerInput](t, trigger)},
-		siteapi.SiteAutomationsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
+	created, err := john.SiteAutomationsCreate(t.Context(), form, params)
+
 	require.NoError(t, err)
-
 	stored := testhelper.JSONOf(t, &created.Draft.Value.Trigger)
-	assert.JSONEq(t, trigger, stored)
+	assert.JSONEq(t, birthday, stored)
 }

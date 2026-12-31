@@ -10902,3 +10902,185 @@
   workspace_id: 3300000
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 2}}'
+# Draftery: today's texts (Omar followed his before its tracking was withdrawn, Pat's went out untracked) and those of 10 days ago.
+- id: 3500001
+  kind: automation
+  idempotency_key: 'automation:3500001:35000050-0000-4000-8000-000000000002'
+  channel: sms
+  destination: '+16175553501'
+  sending_source: automation
+  delivery_state: sent
+  provider_message_id: SMfixture3500001
+  window_zones: one_zone
+  claimed_at: '{{hoursAgo 6}}'
+  sent_at: '{{hoursAgo 6}}'
+  tracked: true
+  tracking_decided_at: '{{hoursAgo 6}}'
+  clicked_at: '{{hoursAgo 5}}'
+  automation_version_number: 1
+  automation_step_id: 35000050-0000-4000-8000-000000000002
+  automation_id: 3500005
+  automation_version_id: 3500006
+  automation_run_id: 3500001
+  contact_id: 3500001
+  workspace_id: 3500000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 3500002
+  kind: automation
+  idempotency_key: 'automation:3500002:35000050-0000-4000-8000-000000000002'
+  channel: sms
+  destination: '+16175553502'
+  sending_source: automation
+  delivery_state: sent
+  provider_message_id: SMfixture3500002
+  window_zones: one_zone
+  claimed_at: '{{hoursAgo 6}}'
+  sent_at: '{{hoursAgo 6}}'
+  tracked: true
+  tracking_decided_at: '{{hoursAgo 6}}'
+  tracking_withdrawn_at: '{{hoursAgo 1}}'
+  clicked_at: '{{hoursAgo 5}}'
+  automation_version_number: 1
+  automation_step_id: 35000050-0000-4000-8000-000000000002
+  automation_id: 3500005
+  automation_version_id: 3500006
+  automation_run_id: 3500002
+  contact_id: 3500002
+  workspace_id: 3500000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 3500003
+  kind: automation
+  idempotency_key: 'automation:3500003:35000050-0000-4000-8000-000000000002'
+  channel: sms
+  destination: '+16175553503'
+  sending_source: automation
+  delivery_state: sent
+  provider_message_id: SMfixture3500003
+  window_zones: one_zone
+  claimed_at: '{{hoursAgo 6}}'
+  sent_at: '{{hoursAgo 6}}'
+  tracked: false
+  tracking_decided_at: '{{hoursAgo 6}}'
+  automation_version_number: 1
+  automation_step_id: 35000050-0000-4000-8000-000000000002
+  automation_id: 3500005
+  automation_version_id: 3500006
+  automation_run_id: 3500003
+  contact_id: 3500003
+  workspace_id: 3500000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 3500004
+  kind: automation
+  idempotency_key: 'automation:3500004:35000050-0000-4000-8000-000000000003'
+  channel: sms
+  destination: '+16175553504'
+  sending_source: automation
+  delivery_state: sent
+  provider_message_id: SMfixture3500004
+  window_zones: one_zone
+  claimed_at: '{{hoursAgo 6}}'
+  sent_at: '{{hoursAgo 6}}'
+  tracked: true
+  tracking_decided_at: '{{hoursAgo 6}}'
+  clicked_at: '{{hoursAgo 5}}'
+  automation_version_number: 1
+  automation_step_id: 35000050-0000-4000-8000-000000000003
+  automation_id: 3500005
+  automation_version_id: 3500006
+  automation_run_id: 3500004
+  contact_id: 3500004
+  workspace_id: 3500000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 3500005
+  kind: automation
+  idempotency_key: 'automation:3500005:35000060-0000-4000-8000-000000000002'
+  channel: sms
+  destination: '+16175553501'
+  sending_source: automation
+  delivery_state: sent
+  provider_message_id: SMfixture3500005
+  window_zones: one_zone
+  claimed_at: '{{daysAgo 10}}'
+  sent_at: '{{daysAgo 10}}'
+  tracked: true
+  tracking_decided_at: '{{daysAgo 10}}'
+  automation_version_number: 1
+  automation_step_id: 35000060-0000-4000-8000-000000000002
+  automation_id: 3500006
+  automation_version_id: 3500007
+  automation_run_id: 3500005
+  contact_id: 3500001
+  workspace_id: 3500000
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 3500006
+  kind: automation
+  idempotency_key: 'automation:3500006:35000060-0000-4000-8000-000000000002'
+  channel: sms
+  destination: '+16175553502'
+  sending_source: automation
+  delivery_state: sent
+  provider_message_id: SMfixture3500006
+  window_zones: one_zone
+  claimed_at: '{{daysAgo 10}}'
+  sent_at: '{{daysAgo 10}}'
+  tracked: true
+  tracking_decided_at: '{{daysAgo 10}}'
+  clicked_at: '{{daysAgo 6}}'
+  automation_version_number: 1
+  automation_step_id: 35000060-0000-4000-8000-000000000002
+  automation_id: 3500006
+  automation_version_id: 3500007
+  automation_run_id: 3500006
+  contact_id: 3500002
+  workspace_id: 3500000
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 3500007
+  kind: automation
+  idempotency_key: 'automation:3500007:35000060-0000-4000-8000-000000000002'
+  channel: sms
+  destination: '+16175553503'
+  sending_source: automation
+  delivery_state: sent
+  provider_message_id: SMfixture3500007
+  window_zones: one_zone
+  claimed_at: '{{daysAgo 10}}'
+  sent_at: '{{daysAgo 10}}'
+  tracked: true
+  tracking_decided_at: '{{daysAgo 10}}'
+  automation_version_number: 1
+  automation_step_id: 35000060-0000-4000-8000-000000000002
+  automation_id: 3500006
+  automation_version_id: 3500007
+  automation_run_id: 3500007
+  contact_id: 3500003
+  workspace_id: 3500000
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 3500008
+  kind: automation
+  idempotency_key: 'automation:3500008:35000060-0000-4000-8000-000000000002'
+  channel: sms
+  destination: '+16175553504'
+  sending_source: automation
+  delivery_state: sent
+  provider_message_id: SMfixture3500008
+  window_zones: one_zone
+  claimed_at: '{{daysAgo 10}}'
+  sent_at: '{{daysAgo 10}}'
+  tracked: true
+  tracking_decided_at: '{{daysAgo 10}}'
+  automation_version_number: 1
+  automation_step_id: 35000060-0000-4000-8000-000000000002
+  automation_id: 3500006
+  automation_version_id: 3500007
+  automation_run_id: 3500008
+  contact_id: 3500004
+  workspace_id: 3500000
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'

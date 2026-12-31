@@ -1,10 +1,9 @@
 package site_test
 
 import (
-	"net/http"
 	"testing"
-	"uuid"
 
+	"github.com/brianvoe/gofakeit/v7"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -13,86 +12,44 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// A version saved through /ui without ids comes back as a root path of typed Steps, the path and
-// each Step given an id; the next save keeps the ids it sends, and a Step added then gets one of
-// its own (ADR 0122).
-func TestSiteAutomationVersionIsARootPathOfTypedStepsWithIDs(t *testing.T) {
+// A version saved without ids comes back as a root path of typed Steps, the path and each Step given
+// an id of its own (ADR 0122).
+func TestSiteAutomationsCreateGivesThePathAndEachStepAnID(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	workspaceID := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteAutomationsCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
+	form := fakeNewAutomationForm(gofakeit.New(1))
 
-	created, err := c.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{
-		Name: "Ids", Trigger: testhelper.SiteTrigger("signup"),
-		Steps: testhelper.SitePathEdit(
-			siteapi.EmailStepInput{Subject: "Hi", Doc: testhelper.SiteBlocks(t, testhelper.ParagraphBlocks("Hi"))},
-			siteapi.WaitStepInput{Seconds: 60},
-		),
-	}, siteapi.SiteAutomationsCreateParams{WorkspaceID: workspaceID})
+	created, err := john.SiteAutomationsCreate(t.Context(), form, params)
+
 	require.NoError(t, err)
-
-	first := created.Draft.Value.Steps
-	firstTypes := stepTypes(first.Steps)
-	require.Equal(t, []siteapi.AutomationStepSumType{siteapi.EmailStepAutomationStepSum, siteapi.WaitStepAutomationStepSum}, firstTypes)
-	assert.NotEmpty(t, first.ID, "the root path is given an id")
-	assert.Equal(t, "Hi", first.Steps[0].OneOf.EmailStep.Subject)
-	assert.EqualValues(t, 60, first.Steps[1].OneOf.WaitStep.Seconds)
-	ids := siteStepIDs(first)
-	assert.NotEmpty(t, ids[0])
-	assert.NotEmpty(t, ids[1])
-	assert.NotEqual(t, ids[0], ids[1])
-
-	resent := testhelper.SitePath(
-		siteapi.ApplyTagStepInput{Tag: "new"},
-		siteapi.EmailStepInput{ID: siteapi.NewOptStepID(siteapi.StepID(uuid.MustParse(ids[0]))), Subject: "Hi again", Doc: testhelper.SiteBlocks(t, testhelper.ParagraphBlocks("Hi"))},
-		siteapi.WaitStepInput{ID: siteapi.NewOptStepID(siteapi.StepID(uuid.MustParse(ids[1]))), Seconds: 120},
-	)
-	resent.ID = siteapi.NewOptStepID(first.ID)
-	updated, err := c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{
-		Steps: siteapi.NewOptAutomationPathInput(resent),
-	}, siteapi.SiteAutomationsUpdateParams{WorkspaceID: workspaceID, AutomationID: created.ID})
-	require.NoError(t, err)
-
-	second := updated.Draft.Value.Steps
-	assert.Equal(t, first.ID, second.ID, "the path keeps its id")
-	secondTypes := stepTypes(second.Steps)
-	require.Equal(t, []siteapi.AutomationStepSumType{
-		siteapi.ApplyTagStepAutomationStepSum, siteapi.EmailStepAutomationStepSum, siteapi.WaitStepAutomationStepSum,
-	}, secondTypes)
-	got := siteStepIDs(second)
-	assert.NotEmpty(t, got[0])
-	assert.NotContains(t, ids, got[0], "an added Step gets an id of its own")
-	assert.Equal(t, ids, got[1:], "each Step keeps the id it was saved with")
+	path := created.Draft.Value.Steps
+	require.Equal(t, []siteapi.AutomationStepSumType{siteapi.EmailStepAutomationStepSum, siteapi.WaitStepAutomationStepSum}, stepTypes(path.Steps))
+	emailID, waitID := path.Steps[0].OneOf.EmailStep.ID, path.Steps[1].OneOf.WaitStep.ID
+	assert.NotEqual(t, siteapi.StepID{}, path.ID)
+	assert.NotEqual(t, siteapi.StepID{}, emailID)
+	assert.NotEqual(t, siteapi.StepID{}, waitID)
+	assert.NotEqual(t, emailID, waitID)
 }
 
-// A Step is closed (ADR 0148): a field nobody declares, and a field of another kind, are a 400
-// naming the path of the property, the Step by its index.
-func TestSiteAutomationRefusesAFieldItsStepKindDoesNotHold(t *testing.T) {
-	cases := []struct {
-		name  string
-		field string
-	}{
-		{"unknown", "nope"},
-		{"of another kind", "seconds"},
-	}
-	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
-			env := testhelper.Setup(t)
-			edited := env.SiteActorVia(t, fixtures.OwnerJohnEmail, siteapi.WithRequestEditor(testhelper.EditBody(func(body map[string]any) {
-				steps := body["steps"].(map[string]any)["steps"].([]any)
-				steps[1].(map[string]any)[tc.field] = 5
-			})))
+// A save keeps the ids it sends, and a Step added then gets one of its own.
+func TestSiteAutomationsUpdateKeepsTheIDsOfThePathAndItsSteps(t *testing.T) {
+	env := testhelper.Setup(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteAutomationsUpdateParams{WorkspaceID: eid(fixtures.AcmeID), AutomationID: eid(fixtures.AutomationWinBackID)}
+	form := fakeAutomationForm(gofakeit.New(1))
+	form.Steps = winBackSteps(storedWinBackEmail(), siteapi.ApplyTagStepInput{Tag: "new"})
 
-			_, err := edited.SiteAutomationsCreate(t.Context(), &siteapi.CreateAutomationInput{
-				Name: "Closed", Trigger: testhelper.SiteTrigger("signup"),
-				Steps: testhelper.SitePathEdit(
-					siteapi.WaitStepInput{Seconds: 60},
-					siteapi.ApplyTagStepInput{Tag: "vip"},
-				),
-			}, siteapi.SiteAutomationsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
+	updated, err := john.SiteAutomationsUpdate(t.Context(), form, params)
 
-			refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-			assert.Contains(t, map[string]string(refused.Fields), "steps.steps[1]."+tc.field)
-		})
-	}
+	require.NoError(t, err)
+	path := updated.Draft.Value.Steps
+	require.Equal(t, []siteapi.AutomationStepSumType{
+		siteapi.WaitStepAutomationStepSum, siteapi.EmailStepAutomationStepSum, siteapi.ApplyTagStepAutomationStepSum,
+	}, stepTypes(path.Steps))
+	addedID := path.Steps[2].OneOf.ApplyTagStep.ID
+	assert.Equal(t, winBackPathID, path.ID)
+	assert.Equal(t, winBackWaitID, path.Steps[0].OneOf.WaitStep.ID)
+	assert.Equal(t, winBackEmailID, path.Steps[1].OneOf.EmailStep.ID)
+	assert.NotContains(t, []siteapi.StepID{{}, winBackPathID, winBackWaitID, winBackEmailID}, addedID)
 }

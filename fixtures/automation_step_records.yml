@@ -2359,3 +2359,76 @@
   skip_reason: unconfirmed
   created_at: '2026-01-02 00:00:00'
   updated_at: '2026-01-02 00:00:00'
+# Draftery: the text each Enrollment sent.
+- id: 3500001
+  run_id: 3500001
+  step_id: 35000050-0000-4000-8000-000000000002
+  reached_at: '{{hoursAgo 6}}'
+  left_at: '{{hoursAgo 6}}'
+  outcome: done
+  workspace_id: 3500000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 3500002
+  run_id: 3500002
+  step_id: 35000050-0000-4000-8000-000000000002
+  reached_at: '{{hoursAgo 6}}'
+  left_at: '{{hoursAgo 6}}'
+  outcome: done
+  workspace_id: 3500000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 3500003
+  run_id: 3500003
+  step_id: 35000050-0000-4000-8000-000000000002
+  reached_at: '{{hoursAgo 6}}'
+  left_at: '{{hoursAgo 6}}'
+  outcome: done
+  workspace_id: 3500000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 3500004
+  run_id: 3500004
+  step_id: 35000050-0000-4000-8000-000000000003
+  reached_at: '{{hoursAgo 6}}'
+  left_at: '{{hoursAgo 6}}'
+  outcome: done
+  workspace_id: 3500000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 3500005
+  run_id: 3500005
+  step_id: 35000060-0000-4000-8000-000000000002
+  reached_at: '{{daysAgo 10}}'
+  left_at: '{{daysAgo 10}}'
+  outcome: done
+  workspace_id: 3500000
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 3500006
+  run_id: 3500006
+  step_id: 35000060-0000-4000-8000-000000000002
+  reached_at: '{{daysAgo 10}}'
+  left_at: '{{daysAgo 10}}'
+  outcome: done
+  workspace_id: 3500000
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 3500007
+  run_id: 3500007
+  step_id: 35000060-0000-4000-8000-000000000002
+  reached_at: '{{daysAgo 10}}'
+  left_at: '{{daysAgo 10}}'
+  outcome: done
+  workspace_id: 3500000
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 3500008
+  run_id: 3500008
+  step_id: 35000060-0000-4000-8000-000000000002
+  reached_at: '{{daysAgo 10}}'
+  left_at: '{{daysAgo 10}}'
+  outcome: done
+  workspace_id: 3500000
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'

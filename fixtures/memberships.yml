@@ -1010,6 +1010,14 @@
   role: owner
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Draftery: Dora as its owner.
+- id: 3500000 # fixture: DrafteryOwnerMembership
+  source: creator
+  user_id: 3500000
+  workspace_id: 3500000
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
 # DmTexter: DomCap1Owner as its owner.
 - id: 955100 # fixture: DmTexterOwnerMembership
   source: creator

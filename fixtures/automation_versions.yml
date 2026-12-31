@@ -2654,6 +2654,87 @@
   updated_at: '2026-01-01 00:00:00'
   entry_policy: once
   cooldown_seconds: 3600
+
+# Draftery: the versions of its Automations.
+- id: 3500001 # fixture: AutomationDrafteryScopedExitVersion
+  automation_id: 3500001
+  trigger_action: order_placed
+  exits: '[{"action":"email.unsubscribed","coversAutomationEmail":true}]'
+  version: 1
+  publication_state: draft
+  steps: '{"id":"35000010-0000-4000-8000-000000000001","steps":[{"id":"35000010-0000-4000-8000-000000000002","type":"end"}]}'
+  workspace_id: 3500000
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 5}}'
+  entry_policy: once
+  cooldown_seconds: 3600
+- id: 3500002 # fixture: AutomationDrafteryOnConfirmedVersion
+  automation_id: 3500002
+  trigger_action: email.confirmed
+  version: 1
+  publication_state: draft
+  steps: '{"id":"35000020-0000-4000-8000-000000000001","steps":[]}'
+  workspace_id: 3500000
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 5}}'
+  entry_policy: once
+  cooldown_seconds: 3600
+- id: 3500003 # fixture: AutomationDrafteryWaitsVersion
+  automation_id: 3500003
+  trigger_action: draftery_waits
+  version: 1
+  publication_state: draft
+  steps: '{"id":"35000030-0000-4000-8000-000000000001","steps":[{"id":"35000030-0000-4000-8000-000000000002","type":"wait_for_event","name":"purchase","timeoutSeconds":259200,"awaits":{"kind":"event","matchers":[{"kind":"customer","action":"order.created","filter":{"kind":"group","combinator":"and","entries":[{"kind":"property","key":"total","test":{"kind":"number","operator":"gt","value":100}}]}}]},"arrived":{"id":"35000030-0000-4000-8000-000000000003","steps":[{"id":"35000030-0000-4000-8000-000000000004","type":"apply_tag","tag":"buyer"}]},"timedOut":{"id":"35000030-0000-4000-8000-000000000005","steps":[]}},{"id":"35000030-0000-4000-8000-000000000006","type":"wait_until","until":{"form":"time_of_day","localTime":"10:00","weekdays":["tuesday"]}},{"id":"35000030-0000-4000-8000-000000000007","type":"wait_until","until":{"form":"date","field":{"kind":"birthday"},"recurrence":"yearly","offsetDays":-3,"localTime":"10:00"}},{"id":"35000030-0000-4000-8000-000000000008","type":"end"}]}'
+  workspace_id: 3500000
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 5}}'
+  entry_policy: once
+  cooldown_seconds: 3600
+- id: 3500004 # fixture: AutomationDrafteryEditedLiveVersion
+  automation_id: 3500004
+  trigger_action: order_paid
+  version: 1
+  publication_state: live
+  steps: '{"id":"35000040-0000-4000-8000-000000000001","steps":[]}'
+  workspace_id: 3500000
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 5}}'
+  entry_policy: once
+  cooldown_seconds: 3600
+- id: 3500005 # fixture: AutomationDrafteryEditedDraftVersion
+  automation_id: 3500004
+  trigger_action: order_paid_again
+  trigger_filter: '{"kind":"group","combinator":"and","entries":[{"kind":"property","key":"status","test":{"kind":"text","operator":"eq","value":"paid"}}]}'
+  version: 2
+  publication_state: draft
+  steps: '{"id":"35000040-0000-4000-8000-000000000001","steps":[{"id":"35000040-0000-4000-8000-000000000002","type":"wait","seconds":60}]}'
+  workspace_id: 3500000
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 5}}'
+  entry_policy: once
+  cooldown_seconds: 3600
+- id: 3500006
+  automation_id: 3500005
+  trigger_action: draftery_cart_3500006
+  version: 1
+  publication_state: live
+  steps: '{"id":"35000050-0000-4000-8000-000000000001","steps":[{"id":"35000050-0000-4000-8000-000000000002","type":"sms","text":"Your cart: https://shop.test/cart"},{"id":"35000050-0000-4000-8000-000000000003","type":"sms","text":"Your cart: https://shop.test/cart"}]}'
+  workspace_id: 3500000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  entry_policy: once
+  cooldown_seconds: 3600
+- id: 3500007
+  automation_id: 3500006
+  trigger_action: draftery_cart_3500007
+  version: 1
+  publication_state: live
+  steps: '{"id":"35000060-0000-4000-8000-000000000001","steps":[{"id":"35000060-0000-4000-8000-000000000002","type":"sms","text":"Your cart: https://shop.test/cart"}]}'
+  workspace_id: 3500000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 947981 # fixture: AutomationReviewMessagesLiveVersion
   automation_id: 947981
   trigger_action: review_hosts_messages

@@ -1128,3 +1128,57 @@
   workspace_id: 439700
   created_at: '2026-03-15 15:00:00'
   updated_at: '2026-03-15 15:00:00'
+# Draftery: the Orders credited to its cart texts; DR-2 keeps the credit of the text withdrawn since, and DR-4 is partly refunded.
+- id: 3500001
+  order_id: DR-1
+  contact_id: 3500001
+  currency: USD
+  automation_id: 3500005
+  credited_version_id: 3500006
+  credited_step_id: 35000050-0000-4000-8000-000000000002
+  credited_click_at: '{{hoursAgo 5}}'
+  credited_message_id: 3500001
+  credited_channel: sms
+  workspace_id: 3500000
+  created_at: '{{hoursAgo 4}}'
+  updated_at: '{{hoursAgo 4}}'
+- id: 3500002
+  order_id: DR-2
+  contact_id: 3500002
+  currency: USD
+  automation_id: 3500005
+  credited_version_id: 3500006
+  credited_step_id: 35000050-0000-4000-8000-000000000002
+  credited_click_at: '{{hoursAgo 5}}'
+  credited_message_id: 3500002
+  credited_tracking_withdrawn_at: '{{hoursAgo 1}}'
+  credited_channel: sms
+  workspace_id: 3500000
+  created_at: '{{hoursAgo 4}}'
+  updated_at: '{{hoursAgo 4}}'
+- id: 3500003
+  order_id: DR-3
+  contact_id: 3500004
+  currency: USD
+  automation_id: 3500005
+  credited_version_id: 3500006
+  credited_step_id: 35000050-0000-4000-8000-000000000003
+  credited_click_at: '{{hoursAgo 5}}'
+  credited_message_id: 3500004
+  credited_channel: sms
+  workspace_id: 3500000
+  created_at: '{{hoursAgo 4}}'
+  updated_at: '{{hoursAgo 4}}'
+- id: 3500004
+  order_id: DR-4
+  contact_id: 3500002
+  currency: USD
+  automation_id: 3500006
+  credited_version_id: 3500007
+  credited_step_id: 35000060-0000-4000-8000-000000000002
+  credited_click_at: '{{daysAgo 6}}'
+  credited_message_id: 3500006
+  credited_channel: sms
+  workspace_id: 3500000
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 5}}'

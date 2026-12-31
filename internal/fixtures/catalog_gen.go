@@ -617,6 +617,40 @@ const (
 	AutomationDoomedWinBackName = "Win-back"
 	// AutomationDoomedWinBackVersionID is from fixtures/automation_versions.
 	AutomationDoomedWinBackVersionID = 902100
+	// AutomationDrafteryCartID is from fixtures/automations.
+	AutomationDrafteryCartID = 3500005
+	// AutomationDrafteryCartName is from fixtures/automations.
+	AutomationDrafteryCartName = "Cart with a withdrawn text"
+	// AutomationDrafteryCartRefundedID is from fixtures/automations.
+	AutomationDrafteryCartRefundedID = 3500006
+	// AutomationDrafteryCartRefundedName is from fixtures/automations.
+	AutomationDrafteryCartRefundedName = "Cart ten days ago"
+	// AutomationDrafteryEditedDraftVersionID is from fixtures/automation_versions.
+	AutomationDrafteryEditedDraftVersionID = 3500005
+	// AutomationDrafteryEditedID is from fixtures/automations.
+	AutomationDrafteryEditedID = 3500004
+	// AutomationDrafteryEditedLiveVersionID is from fixtures/automation_versions.
+	AutomationDrafteryEditedLiveVersionID = 3500004
+	// AutomationDrafteryEditedName is from fixtures/automations.
+	AutomationDrafteryEditedName = "Paid orders"
+	// AutomationDrafteryOnConfirmedID is from fixtures/automations.
+	AutomationDrafteryOnConfirmedID = 3500002
+	// AutomationDrafteryOnConfirmedName is from fixtures/automations.
+	AutomationDrafteryOnConfirmedName = "When email consent is confirmed"
+	// AutomationDrafteryOnConfirmedVersionID is from fixtures/automation_versions.
+	AutomationDrafteryOnConfirmedVersionID = 3500002
+	// AutomationDrafteryScopedExitID is from fixtures/automations.
+	AutomationDrafteryScopedExitID = 3500001
+	// AutomationDrafteryScopedExitName is from fixtures/automations.
+	AutomationDrafteryScopedExitName = "Order follow-up"
+	// AutomationDrafteryScopedExitVersionID is from fixtures/automation_versions.
+	AutomationDrafteryScopedExitVersionID = 3500001
+	// AutomationDrafteryWaitsID is from fixtures/automations.
+	AutomationDrafteryWaitsID = 3500003
+	// AutomationDrafteryWaitsName is from fixtures/automations.
+	AutomationDrafteryWaitsName = "Every wait"
+	// AutomationDrafteryWaitsVersionID is from fixtures/automation_versions.
+	AutomationDrafteryWaitsVersionID = 3500003
 	// AutomationDuffActiveID is from fixtures/automations.
 	AutomationDuffActiveID = 7701
 	// AutomationDuffActiveName is from fixtures/automations.
@@ -6611,6 +6645,22 @@ const (
 	ContactDoomedEmail = "contact@doomed.example.com"
 	// ContactDoomedID is from fixtures/contacts.
 	ContactDoomedID = 902100
+	// ContactDrafteryNiaID is from fixtures/contacts.
+	ContactDrafteryNiaID = 3500001
+	// ContactDrafteryNiaPhone is from fixtures/contacts.
+	ContactDrafteryNiaPhone = "+16175553501"
+	// ContactDrafteryOmarID is from fixtures/contacts.
+	ContactDrafteryOmarID = 3500002
+	// ContactDrafteryOmarPhone is from fixtures/contacts.
+	ContactDrafteryOmarPhone = "+16175553502"
+	// ContactDrafteryPatID is from fixtures/contacts.
+	ContactDrafteryPatID = 3500003
+	// ContactDrafteryPatPhone is from fixtures/contacts.
+	ContactDrafteryPatPhone = "+16175553503"
+	// ContactDrafteryQuinnID is from fixtures/contacts.
+	ContactDrafteryQuinnID = 3500004
+	// ContactDrafteryQuinnPhone is from fixtures/contacts.
+	ContactDrafteryQuinnPhone = "+16175553504"
 	// ContactDualingMemberEmail is from fixtures/contacts.
 	ContactDualingMemberEmail = "member@dualing.test"
 	// ContactDualingMemberID is from fixtures/contacts.
@@ -9159,6 +9209,22 @@ const (
 	DraftArmingOwnerName = "Owner"
 	// DraftArmingOwnerPassword is from fixtures/users.
 	DraftArmingOwnerPassword = "password"
+	// DrafteryCollectKey is from fixtures/workspaces.
+	DrafteryCollectKey = "omck_test_draftery_collect_key"
+	// DrafteryID is from fixtures/workspaces.
+	DrafteryID = 3500000
+	// DrafteryName is from fixtures/workspaces.
+	DrafteryName = "Draftery"
+	// DrafteryOwnerDoraEmail is from fixtures/users.
+	DrafteryOwnerDoraEmail = "dora@draftery.test"
+	// DrafteryOwnerDoraID is from fixtures/users.
+	DrafteryOwnerDoraID = 3500000
+	// DrafteryOwnerDoraName is from fixtures/users.
+	DrafteryOwnerDoraName = "Dora"
+	// DrafteryOwnerDoraPassword is from fixtures/users.
+	DrafteryOwnerDoraPassword = "password"
+	// DrafteryOwnerMembershipID is from fixtures/memberships.
+	DrafteryOwnerMembershipID = 3500000
 	// DualingCollectKey is from fixtures/workspaces.
 	DualingCollectKey = "omck_test_dualing_collect_key"
 	// DualingID is from fixtures/workspaces.

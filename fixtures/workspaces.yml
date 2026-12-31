@@ -3161,7 +3161,7 @@
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
   attribution_window_days: 5
-# Archiving: Integration deletion: an active Automation sends through the default and the one Broadcast is history; read by the site test that archives the Automation and then deletes the Integration.
+# Archiving: Integration deletion: only an archived Automation and a sent Broadcast went through the default; read by the site test that deletes the Integration.
 - id: 947950 # fixture: Archiving
   revision: 1
   name: Archiving
@@ -3173,6 +3173,17 @@
   postal_region: IL
   postal_postal_code: '62701'
   consent_stated_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+# Draftery: Automations in the states the site API's Automation tests start from: drafts not published yet, a live version with a draft above it, and two cart Automations whose texts earned Orders, for the report's revenue. No Automation of it enrolls a Contact.
+- id: 3500000 # fixture: Draftery
+  revision: 1
+  name: Draftery
+  organization_id: 6
+  collect_key: omck_test_draftery_collect_key
+  reporting_currency: USD
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track

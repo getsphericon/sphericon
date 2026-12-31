@@ -8026,3 +8026,36 @@
   workspace_id: 3300001
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Draftery: the four people its cart Automations texted, for the revenue of a withdrawn text and of a refunded Order.
+- id: 3500001 # fixture: ContactDrafteryNia
+  source: manual
+  revision: 1
+  phone: '+16175553501'
+  first_name: Nia
+  workspace_id: 3500000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3500002 # fixture: ContactDrafteryOmar
+  source: manual
+  revision: 1
+  phone: '+16175553502'
+  first_name: Omar
+  workspace_id: 3500000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3500003 # fixture: ContactDrafteryPat
+  source: manual
+  revision: 1
+  phone: '+16175553503'
+  first_name: Pat
+  workspace_id: 3500000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3500004 # fixture: ContactDrafteryQuinn
+  source: manual
+  revision: 1
+  phone: '+16175553504'
+  first_name: Quinn
+  workspace_id: 3500000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
