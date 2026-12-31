@@ -1,6 +1,7 @@
 package sources_test
 
 import (
+	"encoding/json"
 	"net"
 	"net/http"
 	"strconv"
@@ -59,7 +60,7 @@ func TestAnIdentifyOfAnUnknownPersonCreatesItsContactAsAnEventSourceClaim(t *tes
 	assert.Equal(t, "Lovelace", *c.LastName)
 	assert.Equal(t, "GB", *c.Country)
 	assert.Equal(t, "Europe/London", *c.TimeZone)
-	assert.Equal(t, map[string]any{"plan": "pro"}, c.CustomFields, "a trait of a defined Custom field is its value; the others are dropped")
+	assert.Equal(t, map[string]any{"plan": "pro"}, map[string]any(c.CustomFields), "a trait of a defined Custom field is its value; the others are dropped")
 	outcomes := attemptOutcomes(t, env, "segment")
 	assert.Equal(t, []string{"accepted"}, outcomes)
 }
@@ -180,7 +181,7 @@ func TestARudderStackIdentifyWithTraitsOnlyInContextTraitsCreatesItsContactAsASe
 	assert.Equal(t, "en-GB", *c.Locale)
 	assert.Equal(t, "1815-12-10", c.Birthday.Format(time.DateOnly))
 	assert.Equal(t, "https://example.com/ada.png", *c.Avatar)
-	assert.Equal(t, map[string]any{"plan": "pro"}, c.CustomFields)
+	assert.Equal(t, map[string]any{"plan": "pro"}, map[string]any(c.CustomFields))
 }
 
 func TestAnIdentifyWithANonEmptyTraitsTakesItWholeAndNoKeyOfContextTraitsReachesTheContact(t *testing.T) {
@@ -218,7 +219,7 @@ func TestAnIdentifyDeclaresACustomFieldByUseOnlyThroughAServerOnlyEventSource(t 
 		stored    map[string]any
 	}{
 		"not declared": {segmentPath, segmentKey, false, map[string]any{"plan": "pro"}},
-		"declared":     {rudderPath, rudderKey, true, map[string]any{"plan": "pro", "lifetime_value": float64(42)}},
+		"declared":     {rudderPath, rudderKey, true, map[string]any{"plan": "pro", "lifetime_value": json.Number("42")}},
 	} {
 		t.Run(name, func(t *testing.T) {
 			env := setup(t)
@@ -228,7 +229,7 @@ func TestAnIdentifyDeclaresACustomFieldByUseOnlyThroughAServerOnlyEventSource(t 
 			require.NoError(t, err)
 			assert.Equal(t, tc.declared, defined)
 			c := starkContact(t, env, "user-declares")
-			assert.Equal(t, tc.stored, c.CustomFields)
+			assert.Equal(t, tc.stored, map[string]any(c.CustomFields))
 		})
 	}
 }

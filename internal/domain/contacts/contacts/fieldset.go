@@ -11,6 +11,7 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/fieldvalue"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -123,7 +124,7 @@ func (m *Module) writeField(ctx context.Context, s *ent.Scoped, contactID int64,
 	} else {
 		fields[key] = *value
 	}
-	if sameStored(before.CustomFields[key], fields[key]) {
+	if fieldvalue.Same(before.CustomFields[key], fields[key]) {
 		return nil
 	}
 	q := s.Contact().UpdateOneID(contactID).SetCustomFields(fields)
@@ -138,7 +139,7 @@ func (m *Module) writeField(ctx context.Context, s *ent.Scoped, contactID int64,
 // A value equal to the stored one is no edit and is kept unchecked, so a Contact sent back as it was
 // read is taken also when a retype left it a value its field no longer reads.
 func editedFields(ctx context.Context, s *ent.Scoped, stored, edits map[string]any) (map[string]any, error) {
-	changed := lo.OmitBy(edits, func(key string, value any) bool { return sameStored(stored[key], value) })
+	changed := lo.OmitBy(edits, func(key string, value any) bool { return fieldvalue.Same(stored[key], value) })
 	defined, err := fieldTypes(ctx, s, changed)
 	if err != nil {
 		return nil, err

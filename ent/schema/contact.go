@@ -14,6 +14,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailverifiedvia"
+	"github.com/getsphericon/sphericon/internal/vocabulary/exactjson"
 )
 
 type Contact struct {
@@ -104,7 +105,7 @@ func (Contact) Fields() []ent.Field {
 		// Typed Custom field values keyed by the field's machine key. The typed
 		// definitions live in CustomField; values are widened to any to carry
 		// number/bool/datetime, not only strings.
-		field.JSON("custom_fields", map[string]any{}).
+		field.JSON("custom_fields", exactjson.Object{}).
 			Optional(),
 	}
 }

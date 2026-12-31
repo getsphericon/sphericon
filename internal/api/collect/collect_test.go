@@ -1,6 +1,7 @@
 package collect_test
 
 import (
+	"encoding/json"
 	"net/http"
 	"testing"
 	"time"
@@ -69,7 +70,7 @@ func TestCollectIdentifyAndEvents(t *testing.T) {
 		Where(contact.Email("trav@example.com")).Only(ctx)
 	require.NoError(t, err)
 	assert.Equal(t, "pro", ct.CustomFields["plan"])
-	assert.InDelta(t, 3, ct.CustomFields["courses_completed"], 0) // JSON numbers → float64
+	assert.Equal(t, json.Number("3"), ct.CustomFields["courses_completed"])
 	assert.NotContains(t, ct.CustomFields, "visits")
 	assert.Equal(t, int64(fixtures.AcmeID), ct.WorkspaceID) // scoped to the key's workspace
 

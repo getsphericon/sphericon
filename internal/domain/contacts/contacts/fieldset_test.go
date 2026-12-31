@@ -158,7 +158,7 @@ func TestAnEditOfCustomFieldsChangesTheNamedOnesAlone(t *testing.T) {
 	require.NoError(t, err)
 	changes := env.FieldChanges(t)
 
-	assert.Equal(t, map[string]any{"plan": "team", "courses_completed": before.CustomFields["courses_completed"]}, got.CustomFields)
+	assert.Equal(t, map[string]any{"plan": "team", "courses_completed": before.CustomFields["courses_completed"]}, map[string]any(got.CustomFields))
 	assert.Equal(t, []map[string]any{
 		{"key": "is_trial", "value": nil}, {"key": "plan", "value": "team"}, {"key": "signup_source", "value": nil},
 	}, changes)

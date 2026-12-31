@@ -2,7 +2,7 @@ package contacts_test
 
 import (
 	"fmt"
-	"strconv"
+	"math/big"
 	"strings"
 	"testing"
 	"time"
@@ -20,23 +20,31 @@ import (
 // and digits; the other separator is no number.
 func TestANumberReadsWithItsSeparator(t *testing.T) {
 	rapid.Check(t, func(t *rapid.T) {
-		whole := rapid.Int64Range(0, 1_000_000_000).Draw(t, "whole")
-		cents := rapid.IntRange(0, 99).Draw(t, "cents")
+		whole := rapid.Int64Range(0, 9_000_000_000_000_000_000).Draw(t, "whole")
+		fraction := rapid.IntRange(0, 999999999).Draw(t, "fraction")
 		sep := rapid.SampledFrom([]csvimport.DecimalSeparator{csvimport.DecimalPoint, csvimport.DecimalComma}).Draw(t, "sep")
 		sign := rapid.SampledFrom([]string{"", "-", "+"}).Draw(t, "sign")
 		char := map[csvimport.DecimalSeparator]string{csvimport.DecimalPoint: ".", csvimport.DecimalComma: ","}[sep]
-		cell := fmt.Sprintf("%s%d%s%02d", sign, whole, char, cents)
-		want, err := strconv.ParseFloat(strings.Replace(cell, char, ".", 1), 64)
-		require.NoError(t, err)
+		cell := fmt.Sprintf("%s%d%s%09d", sign, whole, char, fraction)
+		want, ok := new(big.Rat).SetString(strings.Replace(cell, char, ".", 1))
+		require.True(t, ok)
 
 		got, reason := contacts.ReadNumber(cell, sep)
 		other := map[csvimport.DecimalSeparator]csvimport.DecimalSeparator{csvimport.DecimalPoint: csvimport.DecimalComma, csvimport.DecimalComma: csvimport.DecimalPoint}[sep]
 		_, otherReason := contacts.ReadNumber(cell, other)
 
 		assert.Empty(t, reason)
-		assert.InDelta(t, want, got, 0)
+		actual, ok := new(big.Rat).SetString(got.String())
+		require.True(t, ok)
+		assert.Equal(t, want.RatString(), actual.RatString())
 		assert.Equal(t, csvimport.ReasonNotNumber, otherReason)
 	})
+}
+
+func TestAnImportedDecimalKeepsItsDigits(t *testing.T) {
+	got, reason := contacts.ReadNumber("+001234567890,123456789", csvimport.DecimalComma)
+	require.Empty(t, reason)
+	assert.Equal(t, "1234567890.123456789", got.String())
 }
 
 func TestTextThatIsNoNumberIsNotRead(t *testing.T) {

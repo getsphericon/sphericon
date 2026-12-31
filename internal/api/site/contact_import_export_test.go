@@ -239,7 +239,7 @@ func TestAnExportsGuardedCellsReadBackAsWritten(t *testing.T) {
 	assert.Equal(t, csvimport.KindCustomField, kinds["customFields.courses_completed"], "the Workspace's own field")
 	assert.Equal(t, customfieldtype.Number, score.Type)
 	require.NotNil(t, ann)
-	assert.Equal(t, map[string]any{"courses_completed": -3.0, "signup_source": "'hello", "score": -1.5}, ann.CustomFields)
+	assert.Equal(t, map[string]any{"courses_completed": json.Number("-3"), "signup_source": "'hello", "score": json.Number("-1.5")}, map[string]any(ann.CustomFields))
 	require.NotNil(t, bob)
 	assert.Equal(t, "=x", bob.CustomFields["signup_source"])
 }
@@ -261,7 +261,7 @@ func TestAnExportsCodesAreProposedAsTextNotNumbers(t *testing.T) {
 
 	assert.Equal(t, map[string]customfieldtype.Type{"zip": customfieldtype.String, "dialling": customfieldtype.String, "score": customfieldtype.Number}, types)
 	require.NotNil(t, ann)
-	assert.Equal(t, map[string]any{"zip": "02134", "dialling": "+44", "score": 0.0}, ann.CustomFields)
+	assert.Equal(t, map[string]any{"zip": "02134", "dialling": "+44", "score": json.Number("0")}, map[string]any(ann.CustomFields))
 }
 
 // The date columns of an export save unchanged: a blank one is proposed in the format the export

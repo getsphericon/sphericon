@@ -2,7 +2,6 @@ package contacts
 
 import (
 	"context"
-	"encoding/json"
 	"reflect"
 	"slices"
 	"time"
@@ -10,6 +9,7 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/fieldvalue"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 )
@@ -22,7 +22,7 @@ import (
 func (m *Module) publishFieldChanges(ctx context.Context, s *ent.Scoped, c *ent.Contact, before map[string]any) error {
 	for _, key := range changedFields(before, c.CustomFields) {
 		if err := m.bus.PublishIn(ctx, s, &contactevents.ContactFieldChanged{
-			WorkspaceID: s.WorkspaceID(), ContactID: c.ID, Email: lo.FromPtr(c.Email).String(), Key: key, Value: storedValue(c.CustomFields[key]),
+			WorkspaceID: s.WorkspaceID(), ContactID: c.ID, Email: lo.FromPtr(c.Email).String(), Key: key, Value: fieldvalue.Stored(c.CustomFields[key]),
 		}); err != nil {
 			return err
 		}
@@ -31,13 +31,13 @@ func (m *Module) publishFieldChanges(ctx context.Context, s *ent.Scoped, c *ent.
 }
 
 // changedFields are the keys of the Custom fields whose value differs between before and after, as
-// stored (sameStored), in order. It is the one change set of a write: enriches asks whether it is
+// stored (fieldvalue.Same), in order. It is the one change set of a write: enriches asks whether it is
 // empty to skip the write, and publishFieldChanges records each key of it.
 func changedFields(before, after map[string]any) []string {
 	keys := lo.Union(lo.Keys(before), lo.Keys(after))
 	slices.Sort(keys)
 	return lo.Filter(keys, func(key string, _ int) bool {
-		return !sameStored(before[key], after[key])
+		return !fieldvalue.Same(before[key], after[key])
 	})
 }
 
@@ -81,26 +81,4 @@ func birthdayValue(birthday *time.Time) *string {
 		return nil
 	}
 	return new(birthday.Format(time.DateOnly))
-}
-
-// sameStored reports whether the two Custom field values are one value as stored (storedValue).
-func sameStored(a, b any) bool { return reflect.DeepEqual(storedValue(a), storedValue(b)) }
-
-// storedValue is a Custom field value as it reads back from the stored JSON, so a value given as
-// 4, 4.0 or json.Number("4") is one value: nil for a value that is absent or null.
-func storedValue(v any) any {
-	switch v.(type) {
-	case nil, string, bool, float64:
-		// Already the form the stored JSON reads back as.
-		return v
-	}
-	raw, err := json.Marshal(v)
-	if err != nil {
-		return v
-	}
-	var out any
-	if err := json.Unmarshal(raw, &out); err != nil {
-		return v
-	}
-	return out
 }

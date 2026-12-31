@@ -105,6 +105,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailverifiedvia"
 	"github.com/getsphericon/sphericon/internal/vocabulary/entrypolicy"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
+	"github.com/getsphericon/sphericon/internal/vocabulary/exactjson"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/httpspec"
 	"github.com/getsphericon/sphericon/internal/vocabulary/imagetype"
@@ -455,6 +456,7 @@ func awaitedEvent(a automationstep.AwaitedEvent) (externalapi.AwaitedEvent, erro
 // goverter:extend optEntityID
 // goverter:extend optStepID
 // goverter:extend jsonObject
+// goverter:extend customFieldValues
 // goverter:extend segmentCondition
 // goverter:extend ruleCondition
 // goverter:extend ruleActions
@@ -3682,3 +3684,5 @@ func nilWinnerVerdict(c Converter, v *winnerverdict.Verdict) externalapi.NilWinn
 func nilWinnerMetric(c Converter, v *winnermetric.Metric) externalapi.NilWinnerMetric {
 	return convert.NilVia[externalapi.NilWinnerMetric](v, c.WinnerMetricToResource)
 }
+
+func customFieldValues(fields exactjson.Object) externalapi.NilJSONObject { return jsonObject(fields) }

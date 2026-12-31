@@ -3,6 +3,7 @@ package contactsexport_test
 import (
 	"bytes"
 	"encoding/csv"
+	"encoding/json"
 	"slices"
 	"strings"
 	"testing"
@@ -12,9 +13,11 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactsexport"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/createdvia"
 )
 
 // session stands for the session token of the request that asks for an export and follows it.
@@ -132,4 +135,18 @@ func TestACellASpreadsheetWouldRunIsNeutralised(t *testing.T) {
 
 	formula := rowOf(t, rows, fixtures.FormulasHyperlinkEmail)
 	assert.Equal(t, `'=HYPERLINK("http://evil.test")`, formula["firstName"])
+}
+
+func TestExportShowsEveryDigitOfANumericField(t *testing.T) {
+	env := testhelper.Setup(t)
+	s := env.DB.Scoped(fixtures.AcmeID)
+	// test writes: the exported values must survive the write and the CSV read unchanged.
+	_, err := testhelper.Module[*contacts.Module](env).Upsert(t.Context(), s, createdvia.API, contacts.UpsertInput{
+		Email: new(fixtures.ContactBobEmail), CustomFields: map[string]any{"crm_id": json.Number("9007199254740993"), "balance": json.Number("1234567890.123456789")},
+	})
+	require.NoError(t, err)
+	rows := export(t, env, s, nil, contactsexport.ColumnEmail, contactsexport.ColumnCustomFields)
+	bob := rowOf(t, rows, fixtures.ContactBobEmail)
+	assert.Equal(t, "9007199254740993", bob["customFields.crm_id"])
+	assert.Equal(t, "1234567890.123456789", bob["customFields.balance"])
 }

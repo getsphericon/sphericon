@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/createdvia"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailverifiedvia"
+	"github.com/getsphericon/sphericon/internal/vocabulary/exactjson"
 )
 
 // Mutation represents an operation that mutates the Contact nodes in the graph.
@@ -39,7 +40,7 @@ type Mutation struct {
 	city                *string
 	avatar              *string
 	created_via         *createdvia.Via
-	custom_fields       *map[string]interface{}
+	custom_fields       *exactjson.Object
 	clearedFields       map[string]struct{}
 	workspace           *int64
 	clearedworkspace    bool
@@ -686,12 +687,12 @@ func (m *Mutation) ResetCreatedVia() {
 }
 
 // SetCustomFields sets the "custom_fields" field.
-func (m *Mutation) SetCustomFields(value map[string]interface{}) {
-	m.custom_fields = &value
+func (m *Mutation) SetCustomFields(e exactjson.Object) {
+	m.custom_fields = &e
 }
 
 // CustomFields returns the value of the "custom_fields" field in the mutation.
-func (m *Mutation) CustomFields() (r map[string]interface{}, exists bool) {
+func (m *Mutation) CustomFields() (r exactjson.Object, exists bool) {
 	v := m.custom_fields
 	if v == nil {
 		return
@@ -1454,7 +1455,7 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		m.SetCreatedVia(v)
 		return nil
 	case FieldCustomFields:
-		v, ok := value.(map[string]interface{})
+		v, ok := value.(exactjson.Object)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}

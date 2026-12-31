@@ -23,6 +23,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/createdvia"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailverifiedvia"
+	"github.com/getsphericon/sphericon/internal/vocabulary/exactjson"
 )
 
 // ContactCreate is the builder for creating a Contact entity.
@@ -289,7 +290,7 @@ func (_c *ContactCreate) SetCreatedVia(v createdvia.Via) *ContactCreate {
 }
 
 // SetCustomFields sets the "custom_fields" field.
-func (_c *ContactCreate) SetCustomFields(v map[string]interface{}) *ContactCreate {
+func (_c *ContactCreate) SetCustomFields(v exactjson.Object) *ContactCreate {
 	_c.mutation.SetCustomFields(v)
 	return _c
 }

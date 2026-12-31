@@ -47,6 +47,10 @@ func TestACustomFieldRendersByItsKey(t *testing.T) {
 		fields    map[string]any
 		tmpl, out string
 	}{
+		"long numbers": {
+			map[string]any{"crm_id": json.Number("9007199254740993"), "balance": json.Number("1234567890.123456789")},
+			"{{ crm_id }}|{{ balance }}", "9007199254740993|1234567890.123456789",
+		},
 		"without dots": {
 			map[string]any{"plan": "pro", "seats": 4.0, "vip": true},
 			"{{ plan }}|{{ seats }}|{{ vip }}", "pro|4|true",
@@ -107,7 +111,7 @@ func TestARenderLeavesTheContactsCustomFieldsAsStored(t *testing.T) {
 	_, err := liquid.Render("{{ plan.tier }} {{ stripe.custom.name }} {{ stripe.custom.tags | join }}", b)
 
 	require.NoError(t, err)
-	assert.Equal(t, stored(), c.CustomFields)
+	assert.Equal(t, stored(), map[string]any(c.CustomFields))
 }
 
 // An imported field reaches the reader of an email through its subject and its body, whether the

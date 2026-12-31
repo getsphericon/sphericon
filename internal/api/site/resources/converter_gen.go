@@ -120,6 +120,7 @@ import (
 	entrypolicy "github.com/getsphericon/sphericon/internal/vocabulary/entrypolicy"
 	erasureprogress "github.com/getsphericon/sphericon/internal/vocabulary/erasureprogress"
 	eventmatcher "github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
+	exactjson "github.com/getsphericon/sphericon/internal/vocabulary/exactjson"
 	holdreason "github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	imagetype "github.com/getsphericon/sphericon/internal/vocabulary/imagetype"
 	importstream "github.com/getsphericon/sphericon/internal/vocabulary/importstream"
@@ -3503,11 +3504,11 @@ func (c *ConverterImpl) ContactCreationToResource(source contacts.Creation) site
 		siteapiSiteCreatedContact.Tags = tagNames((*pPEntTagList))
 	}
 	siteapiSiteCreatedContact.EmailVerification = contactEmailVerification(c, source.Contact)
-	var pMapStringUnknown *map[string]interface{}
+	var pExactjsonObject *exactjson.Object
 	if source.Contact != nil {
-		pMapStringUnknown = &source.Contact.CustomFields
+		pExactjsonObject = &source.Contact.CustomFields
 	}
-	siteapiSiteCreatedContact.CustomFields = c.pMapStringUnknownToSiteapiNilJSONObject(pMapStringUnknown)
+	siteapiSiteCreatedContact.CustomFields = c.pExactjsonObjectToSiteapiNilJSONObject(pExactjsonObject)
 	var pInt642 *int64
 	if source.Contact != nil {
 		pInt642 = &source.Contact.Revision
@@ -4016,11 +4017,11 @@ func (c *ConverterImpl) ContactListItem(source contacts.Listed) site.SiteContact
 		siteapiSiteContactListItem.Tags = tagNames((*pPEntTagList))
 	}
 	siteapiSiteContactListItem.EmailVerification = contactEmailVerification(c, source.Contact)
-	var pMapStringUnknown *map[string]interface{}
+	var pExactjsonObject *exactjson.Object
 	if source.Contact != nil {
-		pMapStringUnknown = &source.Contact.CustomFields
+		pExactjsonObject = &source.Contact.CustomFields
 	}
-	siteapiSiteContactListItem.CustomFields = c.pMapStringUnknownToSiteapiNilJSONObject(pMapStringUnknown)
+	siteapiSiteContactListItem.CustomFields = c.pExactjsonObjectToSiteapiNilJSONObject(pExactjsonObject)
 	var pInt642 *int64
 	if source.Contact != nil {
 		pInt642 = &source.Contact.Revision
@@ -4109,7 +4110,7 @@ func (c *ConverterImpl) ContactToExport(source *ent.Contact) site.ContactExportC
 		siteapiContactExportContact.Birthday = site.NewNilDateFromPtr((*source).Birthday)
 		siteapiContactExportContact.City = site.NewNilStringFromPtr((*source).City)
 		siteapiContactExportContact.Avatar = site.NewNilStringFromPtr((*source).Avatar)
-		siteapiContactExportContact.CustomFields = jsonObject((*source).CustomFields)
+		siteapiContactExportContact.CustomFields = customFieldValues((*source).CustomFields)
 		siteapiContactExportContact.CreatedVia = c.ContactCreatedViaToResource((*source).CreatedVia)
 		siteapiContactExportContact.CreatedAt = timestamp((*source).CreatedAt)
 		siteapiContactExportContact.UpdatedAt = timestamp((*source).UpdatedAt)
@@ -4147,7 +4148,7 @@ func (c *ConverterImpl) ContactToResource(source *ent.Contact) site.SiteContactR
 		}
 		siteapiSiteContactResource.Tags = tagNames((*source).Edges.Tags)
 		siteapiSiteContactResource.EmailVerification = contactEmailVerification(c, source)
-		siteapiSiteContactResource.CustomFields = jsonObject((*source).CustomFields)
+		siteapiSiteContactResource.CustomFields = customFieldValues((*source).CustomFields)
 		siteapiSiteContactResource.Revision = revision((*source).Revision)
 		siteapiSiteContactResource.CreatedAt = timestamp((*source).CreatedAt)
 		siteapiSiteContactResource.UpdatedAt = timestamp((*source).UpdatedAt)
@@ -12087,6 +12088,13 @@ func (c *ConverterImpl) pEntOrganizationToSiteapiSiteNewWorkspaceOrganization(so
 	}
 	return siteapiSiteNewWorkspaceOrganization
 }
+func (c *ConverterImpl) pExactjsonObjectToSiteapiNilJSONObject(source *exactjson.Object) site.NilJSONObject {
+	var siteapiNilJSONObject site.NilJSONObject
+	if source != nil {
+		siteapiNilJSONObject = customFieldValues((*source))
+	}
+	return siteapiNilJSONObject
+}
 func (c *ConverterImpl) pFloat32ToSiteapiOpenRate(source *float32) site.OpenRate {
 	var siteapiOpenRate site.OpenRate
 	if source != nil {
@@ -12107,13 +12115,6 @@ func (c *ConverterImpl) pJsonRawMessageToSiteapiEmailBlockList(source *json.RawM
 		siteapiEmailBlockList = emailBlocks((*source))
 	}
 	return siteapiEmailBlockList
-}
-func (c *ConverterImpl) pMapStringUnknownToSiteapiNilJSONObject(source *map[string]interface{}) site.NilJSONObject {
-	var siteapiNilJSONObject site.NilJSONObject
-	if source != nil {
-		siteapiNilJSONObject = jsonObject((*source))
-	}
-	return siteapiNilJSONObject
 }
 func (c *ConverterImpl) postaladdressCountryToSiteapiPostalAddressCountry(source postaladdress.Country) site.PostalAddressCountry {
 	var siteapiPostalAddressCountry site.PostalAddressCountry
