@@ -105,6 +105,7 @@ func RegisterQueueMetrics(riverDB *sql.DB) (func() error, error) {
 // tick advances the time of the last success. Kinds come from the registry.
 type periodicSuccess struct {
 	river.MiddlewareDefaults
+
 	kinds map[string]bool
 	clock func() time.Time
 	last  metric.Int64Gauge
