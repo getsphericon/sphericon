@@ -12,35 +12,28 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// A Privacy request lookup counts the Captured messages sent to an address, also those kept by an
-// archived Test inbox, and carries no content (the holdings are counts).
-func TestSiteContactsLookupCountsTheCapturedMessagesOfAnAddress(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-
-	got := lookup(t, c, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), fixtures.ContactExportSubjectEmail)
-	assert.Equal(t, int32(1), got.CapturedMessages)
-}
-
 // An address with no Contact and no delivery record, held by a Captured message alone, is still
 // reported as held.
 func TestSiteContactsLookupAddressHeldOnlyByACapturedMessage(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJaneEmail)
+	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
+	params := siteapi.SitePrivacyLookupsCreateParams{WorkspaceID: eid(fixtures.GlobexID)}
+	form := &siteapi.SitePrivacyLookupInput{Address: fixtures.CapturedMessageGlobexWelcomeRecipient}
 
-	got := lookup(t, c, testhelper.EID[siteapi.EntityID](fixtures.GlobexID), fixtures.CapturedMessageGlobexWelcomeRecipient)
-	assert.Equal(t, heldOnEmail(siteapi.SiteContactHoldings{CapturedMessages: 1}), *got)
+	holdings, err := jane.SitePrivacyLookupsCreate(t.Context(), form, params)
+
+	require.NoError(t, err)
+	assert.Equal(t, heldOnEmail(siteapi.SiteContactHoldings{CapturedMessages: 1}), *holdings)
 }
 
 // Deleting a Test inbox stops capturing and keeps what it captured until it expires; only a
 // Workspace deletion removes it sooner.
 func TestDeletingATestInboxKeepsItsCapturedMessages(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJaneEmail)
+	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
+	params := siteapi.SiteIntegrationsDeleteParams{WorkspaceID: eid(fixtures.GlobexID), IntegrationID: eid(fixtures.IntegrationGlobexInboxID)}
 
-	err := c.SiteIntegrationsDelete(t.Context(), siteapi.SiteIntegrationsDeleteParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GlobexID), IntegrationID: idStr(fixtures.IntegrationGlobexInboxID),
-	})
+	err := jane.SiteIntegrationsDelete(t.Context(), params)
 
 	require.NoError(t, err)
 	kept := env.Unscoped.CapturedMessage.Query().Where(capturedmessage.WorkspaceID(fixtures.GlobexID)).IDsX(t.Context())

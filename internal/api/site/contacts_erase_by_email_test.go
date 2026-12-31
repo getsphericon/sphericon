@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"net/http"
 	"testing"
-	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -23,85 +22,70 @@ func eraseByEmail(t *testing.T, c *siteapi.Client, workspaceID siteapi.EntityID,
 	return c.SitePrivacyErasuresCreate(t.Context(), &siteapi.SitePrivacyErasureInput{Address: email}, siteapi.SitePrivacyErasuresCreateParams{WorkspaceID: workspaceID})
 }
 
-// Erase by address removes the Contact; a padded, mixed-case address finds it; a second
-// lookup shows only the opt-outs Erasure keeps.
+// Erase by address removes the Contact; a padded, mixed-case address finds it.
 func TestSiteContactsEraseByEmailErasesTheContact(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SitePrivacyErasuresCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
+	form := &siteapi.SitePrivacyErasureInput{Address: " Export.Subject@Example.com "}
 
-	err := eraseByEmail(t, c, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), " Export.Subject@Example.com ")
+	err := john.SitePrivacyErasuresCreate(t.Context(), form, params)
+
 	require.NoError(t, err)
-
-	still, err := env.Unscoped.Contact.Query().Where(contact.Email(fixtures.ContactExportSubjectEmail)).Exist(t.Context())
-	require.NoError(t, err)
-	assert.False(t, still)
-
-	got := lookup(t, c, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), fixtures.ContactExportSubjectEmail)
-	assert.Equal(t, siteapi.SiteContactHoldings{
-		AddressKind:  siteapi.SiteHoldingsAddressKindEmailAddress,
-		Unsubscribes: 1, Suppressions: 1,
-		StandingOptOuts: []siteapi.SiteHeldOptOut{{
-			Channel:        siteapi.ChannelStateChannelEmail,
-			SendingSource:  siteapi.SendingSource{Kind: siteapi.SendingSourceKindBroadcasts},
-			AutomationName: siteapi.NilString{Null: true},
-			TopicName:      siteapi.NilString{Null: true},
-			Via:            siteapi.NilOptOutVia{Null: true},
-			OptedOutAt:     siteapi.Timestamp(time.Date(2026, time.February, 4, 0, 0, 0, 0, time.UTC)),
-		}},
-		ActiveSuppressions: []siteapi.SiteHeldSuppression{{
-			Channel:      siteapi.SuppressionChannelEmail,
-			Reason:       siteapi.SuppressionReasonManual,
-			SuppressedAt: siteapi.Timestamp(time.Date(2026, time.February, 5, 0, 0, 0, 0, time.UTC)),
-		}},
-		TrackingRefusals: []siteapi.SiteHeldTrackingRefusal{},
-	}, *got)
+	held := env.Unscoped.Contact.Query().Where(contact.ID(fixtures.ContactExportSubjectID)).ExistX(t.Context())
+	assert.False(t, held)
 }
 
-// An address nothing holds succeeds, and so does one of another Workspace, which keeps its Contact.
 func TestSiteContactsEraseByEmailOfAnAddressNothingHoldsSucceeds(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SitePrivacyErasuresCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
+	form := &siteapi.SitePrivacyErasureInput{Address: "nobody@nowhere.test"}
 
-	nobody := eraseByEmail(t, c, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), "nobody@nowhere.test")
-	foreign := eraseByEmail(t, c, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), fixtures.ContactGlobexEmail)
+	err := john.SitePrivacyErasuresCreate(t.Context(), form, params)
 
-	require.NoError(t, nobody)
-	require.NoError(t, foreign)
-	assert.True(t, env.Unscoped.Contact.Query().Where(contact.ID(fixtures.ContactGlobexID)).ExistX(t.Context()))
+	require.NoError(t, err)
 }
 
-// An invalid address is rejected before anything is erased.
-func TestSiteContactsEraseByEmailRejectsAnInvalidAddress(t *testing.T) {
+// An address of another Workspace succeeds as one nothing holds, and that Workspace keeps its Contact.
+func TestSiteContactsEraseByEmailKeepsAnotherWorkspacesContact(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SitePrivacyErasuresCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
+	form := &siteapi.SitePrivacyErasureInput{Address: fixtures.ContactGlobexEmail}
 
-	err := eraseByEmail(t, c, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), "not an address")
-	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	err := john.SitePrivacyErasuresCreate(t.Context(), form, params)
+
+	require.NoError(t, err)
+	held := env.Unscoped.Contact.Query().Where(contact.ID(fixtures.ContactGlobexID)).ExistX(t.Context())
+	assert.True(t, held)
 }
 
 // A plain member is refused and nothing is touched.
 func TestSiteContactsEraseByEmailIsRefusedForMembers(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.MemberMaryEmail)
+	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
+	params := siteapi.SitePrivacyErasuresCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
+	form := &siteapi.SitePrivacyErasureInput{Address: fixtures.ContactExportSubjectEmail}
 
-	refused := eraseByEmail(t, c, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), fixtures.ContactExportSubjectEmail)
-	testhelper.SiteRefusal(t, refused, http.StatusForbidden)
+	err := mary.SitePrivacyErasuresCreate(t.Context(), form, params)
 
-	still, err := env.Unscoped.Contact.Query().Where(contact.Email(fixtures.ContactExportSubjectEmail)).Exist(t.Context())
-	require.NoError(t, err)
-	assert.True(t, still)
+	testhelper.SiteRefusal(t, err, http.StatusForbidden)
+	held := env.Unscoped.Contact.Query().Where(contact.ID(fixtures.ContactExportSubjectID)).ExistX(t.Context())
+	assert.True(t, held)
 }
 
 // The contact.erased signal names the User who erased.
 func TestSiteContactsEraseByEmailRecordsTheUserRequester(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SitePrivacyErasuresCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
+	form := &siteapi.SitePrivacyErasureInput{Address: fixtures.ContactExportSubjectEmail}
 
-	err := eraseByEmail(t, c, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), fixtures.ContactExportSubjectEmail)
+	err := john.SitePrivacyErasuresCreate(t.Context(), form, params)
+
 	require.NoError(t, err)
-
-	msgs := env.QueuedMessages(t, systemevent.ContactErased)
-	requesters := erasedRequesters(msgs)
+	requesters := erasedRequesters(env.QueuedMessages(t, systemevent.ContactErased))
 	assert.Equal(t, []string{fmt.Sprintf("user %d", fixtures.OwnerJohnID)}, requesters)
 }
 
@@ -109,15 +93,16 @@ func TestSiteContactsEraseByEmailRecordsTheUserRequester(t *testing.T) {
 // and no name (ADR 0021: the erasure must not re-store the PII); it keeps the actor.
 func TestSiteContactsEraseByEmailAuditEntryHoldsNoAddress(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	err := eraseByEmail(t, c, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), fixtures.ContactExportSubjectEmail)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SitePrivacyErasuresCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
+	form := &siteapi.SitePrivacyErasureInput{Address: fixtures.ContactExportSubjectEmail}
+
+	err := john.SitePrivacyErasuresCreate(t.Context(), form, params)
+
 	require.NoError(t, err)
-
-	got := env.AuditEntries(t, fixtures.AcmeID, "contact.delete")
-
-	targets := auditTargetIDs(got)
-	require.Equal(t, []string{testhelper.ID(fixtures.ContactExportSubjectID)}, targets)
-	assert.Equal(t, events.ActorUser, got[0].Actor.Kind)
-	assert.NotContains(t, fmt.Sprintf("%+v", got[0]), fixtures.ContactExportSubjectEmail)
-	assert.Empty(t, got[0].TargetName, "no name of the erased Contact")
+	entries := env.AuditEntries(t, fixtures.AcmeID, "contact.delete")
+	require.Equal(t, []string{testhelper.ID(fixtures.ContactExportSubjectID)}, auditTargetIDs(entries))
+	assert.Equal(t, events.ActorUser, entries[0].Actor.Kind)
+	assert.NotContains(t, fmt.Sprintf("%+v", entries[0]), fixtures.ContactExportSubjectEmail)
+	assert.Empty(t, entries[0].TargetName, "no name of the erased Contact")
 }

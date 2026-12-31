@@ -1852,3 +1852,21 @@
   updated_at: '2026-01-01 00:00:00'
   email_verified_at: '2026-01-01 00:00:00'
   email_proven_at: '2026-01-01 00:00:00'
+# Staged.
+- id: 3400000 # fixture: StagedOwner
+  name: Staged owner
+  email: owner@staged.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+# Staged: its admin.
+- id: 3400001 # fixture: StagedAdmin
+  name: Staged admin
+  email: admin@staged.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'

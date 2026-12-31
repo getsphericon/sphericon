@@ -3815,3 +3815,56 @@
   authorization_encrypted: '{{ encrypt "{\"team\":\"example-team\",\"apiKey\":\"fixture-key\"}" }}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Staged.
+- id: 3400000
+  workspace_id: 3400000
+  name: Staged Email account
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: smtp
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3400001
+  workspace_id: 3400000
+  name: Staged Sms account
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: twilio
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000003400001\",\"authToken\":\"fixturestagedtwilioauthtoken\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3400002
+  workspace_id: 3400000
+  name: Staged Telegram account
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: telegram
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"token\":\"3400002:AAfixturetokenstagedbot000000000000\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3400003
+  workspace_id: 3400000
+  name: Staged WhatsApp account
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: meta
+  settings_version: 2
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"accessToken\":\"fixture-meta-token\",\"appId\":\"3400000002\",\"appSecret\":\"fixture-app-secret\",\"verifyToken\":\"fixture-verify-token\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

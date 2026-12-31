@@ -19,31 +19,31 @@ import (
 // Erasure is irreversible, so a plain member is refused and nothing is touched.
 func TestSiteContactsEraseIsRefusedForMembers(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	c := env.SiteActor(t, fixtures.MemberMaryEmail)
+	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
+	params := siteapi.SiteContactsDeleteParams{WorkspaceID: eid(fixtures.AcmeID), ContactID: eid(fixtures.ContactBobID)}
 
-	err := c.SiteContactsDelete(ctx, siteapi.SiteContactsDeleteParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), ContactID: idStr(fixtures.ContactBobID)})
+	err := mary.SiteContactsDelete(t.Context(), params)
+
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
-
-	still, err := env.Unscoped.Contact.Query().Where(contact.ID(fixtures.ContactBobID)).Exist(ctx)
-	require.NoError(t, err)
-	assert.True(t, still)
+	held := env.Unscoped.Contact.Query().Where(contact.ID(fixtures.ContactBobID)).ExistX(t.Context())
+	assert.True(t, held)
 }
 
 // An owner's delete is full Erasure: the Contact is gone and its delivery rows are
 // anonymized, not left behind.
 func TestSiteContactsDeleteByOwnerErases(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteContactsDeleteParams{WorkspaceID: eid(fixtures.AcmeID), ContactID: eid(fixtures.ContactLiamID)}
 
-	err := c.SiteContactsDelete(ctx, siteapi.SiteContactsDeleteParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), ContactID: idStr(fixtures.ContactLiamID)})
-	require.NoError(t, err)
+	err := john.SiteContactsDelete(t.Context(), params)
 
-	msg, err := env.Unscoped.OutboundMessage.Get(ctx, fixtures.OutboundMessageWelcomeID)
 	require.NoError(t, err)
-	assert.Empty(t, msg.Destination, "the delivery record no longer carries the address")
-	assert.Nil(t, msg.ContactID)
+	held := env.Unscoped.Contact.Query().Where(contact.ID(fixtures.ContactLiamID)).ExistX(t.Context())
+	assert.False(t, held)
+	message := env.Unscoped.OutboundMessage.GetX(t.Context(), fixtures.OutboundMessageWelcomeID)
+	assert.Empty(t, message.Destination, "the delivery record no longer carries the address")
+	assert.Nil(t, message.ContactID)
 }
 
 // erasedRequesters are the kind and id of the requester each queued contact.erased names.
@@ -56,12 +56,12 @@ func erasedRequesters(messages []testhelper.QueuedMessage) []string {
 // The contact.erased signal names the User who erased.
 func TestSiteContactsEraseRecordsTheUserRequester(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteContactsDeleteParams{WorkspaceID: eid(fixtures.AcmeID), ContactID: eid(fixtures.ContactLiamID)}
 
-	err := c.SiteContactsDelete(t.Context(), siteapi.SiteContactsDeleteParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), ContactID: idStr(fixtures.ContactLiamID)})
+	err := john.SiteContactsDelete(t.Context(), params)
+
 	require.NoError(t, err)
-
-	msgs := env.QueuedMessages(t, systemevent.ContactErased)
-	requesters := erasedRequesters(msgs)
+	requesters := erasedRequesters(env.QueuedMessages(t, systemevent.ContactErased))
 	assert.Equal(t, []string{fmt.Sprintf("user %d", fixtures.OwnerJohnID)}, requesters)
 }

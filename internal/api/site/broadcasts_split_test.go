@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/brianvoe/gofakeit/v7"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -16,145 +17,173 @@ import (
 
 // A second Variant makes a Split test with the settings' defaults (ADR 0152): a test share of 20
 // percent picked by the click rate after 4 hours, or after 24 hours when picked by revenue.
-func TestSiteASecondVariantMakesASplitTestWithDefaultSettings(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.DuetOwnerEmail)
-	params := siteapi.SiteSMSBroadcastsCreateParams{WorkspaceID: idStr(fixtures.DuetID)}
-	variants := append(testhelper.SiteSMSVariants("A"), testhelper.SiteSMSVariants("B")...)
+func TestSiteBroadcastsCreateMakesASplitTestWithDefaultSettings(t *testing.T) {
+	for name, tc := range map[string]struct {
+		metric   siteapi.OptNilWinnerMetric
+		picked   siteapi.WinnerMetric
+		duration siteapi.SplitTestHours
+	}{
+		"no metric": {siteapi.OptNilWinnerMetric{}, siteapi.WinnerMetricClickRate, 4},
+		"revenue":   {siteapi.NewOptNilWinnerMetric(siteapi.WinnerMetricRevenuePerRecipient), siteapi.WinnerMetricRevenuePerRecipient, 24},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			owner := env.SiteActor(t, fixtures.DuetOwnerEmail)
+			params := siteapi.SiteSMSBroadcastsCreateParams{WorkspaceID: eid(fixtures.DuetID)}
+			form := fakeNewSplitTestForm(gofakeit.New(1))
+			form.WinnerMetric = tc.metric
 
-	// test writes: the two drafts whose settings are read back
-	clicks, err := c.SiteSMSBroadcastsCreate(t.Context(), &siteapi.SiteCreateSMSBroadcastInput{Name: "Clicks", Variants: variants}, params)
-	require.NoError(t, err)
-	// test writes: the draft picked by revenue
-	revenue, err := c.SiteSMSBroadcastsCreate(t.Context(), &siteapi.SiteCreateSMSBroadcastInput{Name: "Revenue", Variants: variants,
-		WinnerMetric: siteapi.NewOptNilWinnerMetric(siteapi.WinnerMetricRevenuePerRecipient)}, params)
-	require.NoError(t, err)
+			created, err := owner.SiteSMSBroadcastsCreate(t.Context(), form, params)
 
-	assert.Equal(t, siteapi.NewNilSplitTestShare(20), clicks.TestShare)
-	assert.Equal(t, siteapi.NewNilWinnerMetric(siteapi.WinnerMetricClickRate), clicks.WinnerMetric)
-	assert.Equal(t, siteapi.NewNilSplitTestHours(4), clicks.TestDuration)
-	assert.Equal(t, siteapi.NewNilSplitTestHours(24), revenue.TestDuration)
-	assert.Equal(t, []string{"A", "B"}, lo.Map(clicks.Variants, func(v siteapi.SiteSMSBroadcastVariant, _ int) string { return v.Text }))
+			require.NoError(t, err)
+			assert.Equal(t, siteapi.NewNilSplitTestShare(20), created.TestShare)
+			assert.Equal(t, siteapi.NewNilWinnerMetric(tc.picked), created.WinnerMetric)
+			assert.Equal(t, siteapi.NewNilSplitTestHours(tc.duration), created.TestDuration)
+			texts := lo.Map(created.Variants, func(v siteapi.SiteSMSBroadcastVariant, _ int) string { return v.Text })
+			assert.Equal(t, []string{form.Variants[0].Text.Value, form.Variants[1].Text.Value}, texts)
+		})
+	}
 }
 
 // A test share under 10 percent is refused, naming `testShare`.
-func TestSiteATestShareOutOfRangeIsRefused(t *testing.T) {
+func TestSiteBroadcastsCreateRefusesATestShareOutOfRange(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActorVia(t, fixtures.DuetOwnerEmail, siteapi.WithRequestEditor(testhelper.EditBody(func(body map[string]any) {
-		body["testShare"] = 5
-	})))
+	owner := env.SiteActor(t, fixtures.DuetOwnerEmail)
+	params := siteapi.SiteSMSBroadcastsCreateParams{WorkspaceID: eid(fixtures.DuetID)}
+	form := fakeNewSplitTestForm(gofakeit.New(1))
+	form.TestShare = siteapi.NewOptNilSplitTestShare(5)
 
-	// test writes: refused
-	_, err := c.SiteSMSBroadcastsCreate(t.Context(), &siteapi.SiteCreateSMSBroadcastInput{Name: "Too small",
-		Variants: append(testhelper.SiteSMSVariants("A"), testhelper.SiteSMSVariants("B")...)},
-		siteapi.SiteSMSBroadcastsCreateParams{WorkspaceID: idStr(fixtures.DuetID)})
+	_, err := owner.SiteSMSBroadcastsCreate(t.Context(), form, params)
 
-	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, map[string]string(refused.Fields), "testShare")
+	refusal := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Contains(t, refusal.Fields, "testShare")
 }
 
 // An SMS Split test counts clicks over tracked links only, so Schedule refuses a Variant whose link
 // tracking is off.
-func TestSiteScheduleRefusesAnSMSSplitTestWithLinkTrackingOff(t *testing.T) {
+func TestSiteBroadcastsScheduleRefusesAnSMSSplitTestWithLinkTrackingOff(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	c := env.SiteActor(t, fixtures.DuetOwnerEmail)
+	owner := env.SiteActor(t, fixtures.DuetOwnerEmail)
+	params := siteapi.SiteBroadcastsScheduleParams{WorkspaceID: eid(fixtures.DuetID), BroadcastID: eid(fixtures.BroadcastDuetTextsUntrackedID)}
+	form := &siteapi.SiteScheduleBroadcastInput{Revision: 1, Schedule: testhelper.SiteMoment(time.Now().Add(48 * time.Hour))}
 
-	// test writes: refused
-	_, err := c.SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{
-		Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, fixtures.BroadcastDuetTextsUntrackedID)),
-		Schedule: testhelper.SiteMoment(time.Now().Add(48 * time.Hour)),
-	}, siteapi.SiteBroadcastsScheduleParams{WorkspaceID: idStr(fixtures.DuetID), BroadcastID: idStr(fixtures.BroadcastDuetTextsUntrackedID)})
+	_, err := owner.SiteBroadcastsSchedule(t.Context(), form, params)
 
-	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, map[string]string(refused.Fields), "variants[1].linkTracking")
+	refusal := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Contains(t, refusal.Fields, "variants[1].linkTracking")
 }
 
 // A Local-time schedule cannot send a test share and then the rest: a 409 naming the Split test.
-func TestSiteScheduleRefusesALocalTimeForASplitTest(t *testing.T) {
+func TestSiteBroadcastsScheduleRefusesALocalTimeForASplitTest(t *testing.T) {
 	now := time.Date(2026, time.November, 10, 12, 0, 0, 0, time.UTC)
 	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return now }))
-	ctx := t.Context()
-	c := env.SiteActor(t, fixtures.DuetOwnerEmail)
-
-	// test writes: refused
-	_, err := c.SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{
-		Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, fixtures.BroadcastDuetDraftID)),
+	owner := env.SiteActor(t, fixtures.DuetOwnerEmail)
+	params := siteapi.SiteBroadcastsScheduleParams{WorkspaceID: eid(fixtures.DuetID), BroadcastID: eid(fixtures.BroadcastDuetDraftID)}
+	form := &siteapi.SiteScheduleBroadcastInput{
+		Revision: 1,
 		Schedule: testhelper.SiteLocalTime(time.Date(2026, time.November, 21, 0, 0, 0, 0, time.UTC), "10:00"),
-	}, siteapi.SiteBroadcastsScheduleParams{WorkspaceID: idStr(fixtures.DuetID), BroadcastID: idStr(fixtures.BroadcastDuetDraftID)})
+	}
 
-	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
-	assert.Contains(t, testhelper.SiteMessage(refused), "split test")
+	_, err := owner.SiteBroadcastsSchedule(t.Context(), form, params)
+
+	refusal := testhelper.SiteRefusal(t, err, http.StatusConflict)
+	assert.Contains(t, testhelper.SiteMessage(refusal), "split test")
 }
 
 // An Order is credited to the Broadcast and to the Variant of the message that was clicked: whoever
 // clicked and bought was sent the second Variant, so the revenue is that one's.
-func TestSiteAnOrderIsCreditedToTheVariantOfTheClickedMessage(t *testing.T) {
+func TestSiteBroadcastsGetCreditsAnOrderToTheVariantOfTheClickedMessage(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.DuetOwnerEmail)
+	owner := env.SiteActor(t, fixtures.DuetOwnerEmail)
+	params := siteapi.SiteSMSBroadcastsGetParams{WorkspaceID: eid(fixtures.DuetID), BroadcastID: eid(fixtures.BroadcastDuetTextedID)}
 
-	read, err := c.SiteSMSBroadcastsGet(t.Context(), siteapi.SiteSMSBroadcastsGetParams{WorkspaceID: idStr(fixtures.DuetID), BroadcastID: idStr(fixtures.BroadcastDuetTextedID)})
+	broadcast, err := owner.SiteSMSBroadcastsGet(t.Context(), params)
 
 	require.NoError(t, err)
-	ids := lo.Map(read.Stats.Variants, func(v siteapi.BroadcastVariantFigures, _ int) int64 { return testhelper.Key(v.VariantID) })
+	ids := lo.Map(broadcast.Stats.Variants, func(v siteapi.BroadcastVariantFigures, _ int) int64 { return testhelper.Key(v.VariantID) })
 	require.Equal(t, []int64{fixtures.BroadcastVariantDuetTextedAID, fixtures.BroadcastVariantDuetTextedBID}, ids)
-	a, b := read.Stats.Variants[0], read.Stats.Variants[1]
-	assert.EqualValues(t, "20.00", read.Stats.Revenue.Amount, "the Broadcast's own")
-	assert.EqualValues(t, "0.00", a.Revenue.Amount)
-	assert.EqualValues(t, "20.00", b.Revenue.Amount)
-	assert.EqualValues(t, 1, b.Revenue.Orders)
-	assert.EqualValues(t, 3, a.SentCount)
-	assert.EqualValues(t, 1, b.SentCount)
-	assert.EqualValues(t, 1, b.ClickedCount)
+	first, second := broadcast.Stats.Variants[0], broadcast.Stats.Variants[1]
+	assert.Equal(t, siteapi.MoneyAmount("20.00"), broadcast.Stats.Revenue.Amount)
+	assert.Equal(t, siteapi.MoneyAmount("0.00"), first.Revenue.Amount)
+	assert.Equal(t, siteapi.MoneyAmount("20.00"), second.Revenue.Amount)
+	assert.Equal(t, int32(1), second.Revenue.Orders)
+	assert.Equal(t, int32(3), first.SentCount)
+	assert.Equal(t, int32(1), second.SentCount)
+	assert.Equal(t, int32(1), second.ClickedCount)
 }
 
 // A read says whether the Winner can be picked now, by the rule the pick itself follows: after the
 // Broadcast was sent too, whatever its test share, until there is a Winner.
-func TestSiteAReadSaysWhetherTheWinnerCanBePicked(t *testing.T) {
+func TestSiteBroadcastsGetSaysWhetherTheWinnerCanBePicked(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	c := env.SiteActor(t, fixtures.DuetOwnerEmail)
-	pickable := func(id int64) bool {
-		b, err := c.SiteEmailBroadcastsGet(ctx, siteapi.SiteEmailBroadcastsGetParams{WorkspaceID: idStr(fixtures.DuetID), BroadcastID: idStr(id)})
-		require.NoError(t, err)
-		return b.WinnerPickable
-	}
-	draft, sending, noRest := pickable(fixtures.BroadcastDuetDraftID), pickable(fixtures.BroadcastDuetTestingID), pickable(fixtures.BroadcastDuetNoRestID)
+	owner := env.SiteActor(t, fixtures.DuetOwnerEmail)
+	for name, tc := range map[string]struct {
+		id       int64
+		pickable bool
+	}{
+		"a draft":       {fixtures.BroadcastDuetDraftID, false},
+		"a sending one": {fixtures.BroadcastDuetTestingID, true},
+		"a sent one":    {fixtures.BroadcastDuetNoRestID, true},
+	} {
+		t.Run(name, func(t *testing.T) {
+			params := siteapi.SiteEmailBroadcastsGetParams{WorkspaceID: eid(fixtures.DuetID), BroadcastID: eid(tc.id)}
 
-	// test writes: the pick under test
-	picked, err := c.SiteBroadcastsPickWinner(ctx, &siteapi.PickBroadcastWinnerInput{VariantID: idStr(fixtures.BroadcastVariantDuetNoRestBID)},
-		siteapi.SiteBroadcastsPickWinnerParams{WorkspaceID: idStr(fixtures.DuetID), BroadcastID: idStr(fixtures.BroadcastDuetNoRestID)})
+			broadcast, err := owner.SiteEmailBroadcastsGet(t.Context(), params)
+
+			require.NoError(t, err)
+			assert.Equal(t, tc.pickable, broadcast.WinnerPickable)
+		})
+	}
+}
+
+func TestSiteBroadcastsGetOffersNoSecondPickOfTheWinner(t *testing.T) {
+	env := testhelper.Setup(t)
+	owner := env.SiteActor(t, fixtures.StagedOwnerEmail)
+	params := siteapi.SiteEmailBroadcastsGetParams{WorkspaceID: eid(fixtures.StagedID), BroadcastID: eid(fixtures.BroadcastStagedSplitPickedID)}
+
+	broadcast, err := owner.SiteEmailBroadcastsGet(t.Context(), params)
 
 	require.NoError(t, err)
-	assert.False(t, draft)
-	assert.True(t, sending)
-	assert.True(t, noRest)
-	assert.Equal(t, siteapi.NewNilEntityID(idStr(fixtures.BroadcastVariantDuetNoRestBID)), picked.WinnerVariantID)
-	assert.False(t, pickable(fixtures.BroadcastDuetNoRestID))
+	assert.Equal(t, siteapi.NewNilEntityID(eid(fixtures.BroadcastVariantStagedSplitWinnerID)), broadcast.WinnerVariantID)
+	assert.False(t, broadcast.WinnerPickable)
+}
+
+func TestSiteBroadcastsPickWinner(t *testing.T) {
+	env := testhelper.Setup(t)
+	owner := env.SiteActor(t, fixtures.DuetOwnerEmail)
+	params := siteapi.SiteBroadcastsPickWinnerParams{WorkspaceID: eid(fixtures.DuetID), BroadcastID: eid(fixtures.BroadcastDuetNoRestID)}
+	form := &siteapi.PickBroadcastWinnerInput{VariantID: eid(fixtures.BroadcastVariantDuetNoRestBID)}
+
+	picked, err := owner.SiteBroadcastsPickWinner(t.Context(), form, params)
+
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.NewNilEntityID(form.VariantID), picked.WinnerVariantID)
 }
 
 // A Broadcast carries the defaults of a Split test's settings, which its editor shows.
-func TestSiteABroadcastCarriesTheDefaultsOfASplitTest(t *testing.T) {
+func TestSiteBroadcastsGetCarriesTheDefaultsOfASplitTest(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.DuetOwnerEmail)
+	owner := env.SiteActor(t, fixtures.DuetOwnerEmail)
+	params := siteapi.SiteEmailBroadcastsGetParams{WorkspaceID: eid(fixtures.DuetID), BroadcastID: eid(fixtures.BroadcastDuetDraftID)}
 
-	read, err := c.SiteEmailBroadcastsGet(t.Context(), siteapi.SiteEmailBroadcastsGetParams{WorkspaceID: idStr(fixtures.DuetID), BroadcastID: idStr(fixtures.BroadcastDuetDraftID)})
+	broadcast, err := owner.SiteEmailBroadcastsGet(t.Context(), params)
 
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.SiteSplitTestDefaults{
 		TestShare: 20, WinnerMetric: siteapi.WinnerMetricClickRate,
 		TestDuration: siteapi.SiteSplitTestDefaultDurations{OnClickRate: 4, OnRevenue: 24},
-	}, read.SplitTestDefaults)
+	}, broadcast.SplitTestDefaults)
 }
 
 // The review of a Split test sets each Variant's group against the size needed to see the lift on the
 // Workspace's recent click rate: 25%, where 20% more needs 1,251 messages (worked out independently).
 // Three Variants on a small audience are warned of. Neither blocks.
-func TestSiteTheReviewOfASplitTestAdvisesOnItsSize(t *testing.T) {
+func TestSiteBroadcastsReviewAdvisesOnTheSizeOfASplitTest(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.DuetOwnerEmail)
+	owner := env.SiteActor(t, fixtures.DuetOwnerEmail)
+	params := siteapi.SiteBroadcastsReviewParams{WorkspaceID: eid(fixtures.DuetID), BroadcastID: eid(fixtures.BroadcastDuetTextsTrioID)}
 
-	review, err := c.SiteBroadcastsReview(t.Context(), siteapi.SiteBroadcastsReviewParams{WorkspaceID: idStr(fixtures.DuetID), BroadcastID: idStr(fixtures.BroadcastDuetTextsTrioID)})
+	review, err := owner.SiteBroadcastsReview(t.Context(), params)
 
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.NewOptSplitTestSampleSize(siteapi.SplitTestSampleSize{PerVariant: 13, Needed: siteapi.NewOptInt32(1251), Lift: 0.2}), review.SampleSize)

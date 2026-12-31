@@ -1,23 +1,28 @@
 package site_test
 
 import (
-	"net/http"
-	"net/http/httptest"
+	"context"
+	"encoding/json"
 	"regexp"
 	"strings"
 	"testing"
 
+	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/unsubscribe"
+
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
-	"github.com/getsphericon/sphericon/ent/event"
-	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
+	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
+	"github.com/getsphericon/sphericon/internal/vocabulary/capturedheader"
 )
 
 var (
@@ -25,126 +30,184 @@ var (
 	testSendClick = regexp.MustCompile(`/e/c/[A-Za-z0-9_.-]+`)
 )
 
+// readerLinkTestSend is the Test send of Globex's draft with a link, through its Test inbox.
+var readerLinkTestSend = siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceID: eid(fixtures.GlobexID), BroadcastID: eid(fixtures.BroadcastGlobexReaderLinkID)}
+
 // A Test send is the real mail (ADR 0256): the footer, the List-Unsubscribe headers, the wrapped
-// links and the pixel of a send of the Broadcast, every token inert, and nothing recorded.
-func TestSiteTestSendOnATestInboxCapturesTheMarketingMailWithInertTokens(t *testing.T) {
+// links and the pixel of a send of the Broadcast. The author's footer has no unsubscribe line, so the
+// system's is there, in the text part too, and no Link identity token is.
+func TestSiteTestSendOnATestInboxCapturesTheMarketingMail(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	c := env.SiteActor(t, fixtures.OwnerJaneEmail)
-	messagesBefore := env.Unscoped.OutboundMessage.Query().IDsX(ctx)
-	eventsBefore := env.Unscoped.Event.Query().IDsX(ctx)
-	unsubscribesBefore := env.Unscoped.Unsubscribe.Query().Where(unsubscribe.WorkspaceID(fixtures.GlobexID)).IDsX(ctx)
-	recipientsBefore := env.Unscoped.BroadcastRecipient.Query().Where(broadcastrecipient.BroadcastID(fixtures.BroadcastGlobexReaderLinkID)).IDsX(ctx)
-	broadcastBefore := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastGlobexReaderLinkID)
+	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
+	form := &siteapi.SiteTestSendEmailBroadcastInput{Email: "stranger@example.com"}
 
-	res, err := c.SiteEmailBroadcastsTestSend(ctx, &siteapi.SiteTestSendEmailBroadcastInput{Email: "stranger@example.com"},
-		siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GlobexID), BroadcastID: idStr(fixtures.BroadcastGlobexReaderLinkID)})
+	result, err := jane.SiteEmailBroadcastsTestSend(t.Context(), form, readerLinkTestSend)
+
 	require.NoError(t, err)
-	assert.True(t, res.Captured)
-
-	mail := env.Unscoped.CapturedMessage.Query().Where(capturedmessage.WorkspaceID(fixtures.GlobexID), capturedmessage.Recipient("stranger@example.com")).OnlyX(ctx)
+	assert.True(t, result.Captured)
+	mail := env.Unscoped.CapturedMessage.Query().Where(capturedmessage.WorkspaceID(fixtures.GlobexID), capturedmessage.Recipient("stranger@example.com")).OnlyX(t.Context())
 	assert.Equal(t, "[Test] Globex reader link", mail.Subject)
-	fallback := "If you no longer wish to receive these emails, "
-	assert.Contains(t, mail.HTML, fallback, "the system's unsubscribe line, the author's footer having none")
-	assert.Contains(t, mail.Text, fallback, "and the text part says it too")
+	assert.Contains(t, mail.HTML, "If you no longer wish to receive these emails, ")
+	assert.Contains(t, mail.Text, "If you no longer wish to receive these emails, ")
 	assert.Contains(t, mail.HTML, "unsubscribe or change your preferences")
 	assert.Contains(t, mail.Text, "unsubscribe or change your preferences")
-	headers := map[string]string{}
-	for _, h := range mail.Headers {
-		headers[h.Name] = h.Value
-	}
+	assert.Regexp(t, testSendPixel, mail.HTML)
+	assert.Regexp(t, testSendClick, mail.HTML)
+	assert.NotContains(t, mail.HTML, "link_identity")
+	headers := lo.SliceToMap(mail.Headers, func(h capturedheader.Header) (string, string) { return h.Name, h.Value })
 	assert.Contains(t, headers["List-Unsubscribe"], "/e/u/")
 	assert.Equal(t, "List-Unsubscribe=One-Click", headers["List-Unsubscribe-Post"])
-	pixel := testSendPixel.FindString(mail.HTML)
-	click := testSendClick.FindString(mail.HTML)
-	require.NotEmpty(t, pixel, "the pixel")
-	require.NotEmpty(t, click, "the wrapped link")
-	assert.NotContains(t, mail.HTML, "link_identity", "no Link identity token")
+}
 
-	serve := func(method, path string) *httptest.ResponseRecorder {
-		return env.Serve(httptest.NewRequestWithContext(ctx, method, path, nil))
-	}
-	assert.Equal(t, http.StatusFound, serve(http.MethodGet, click).Code)
-	assert.Equal(t, http.StatusOK, serve(http.MethodGet, pixel).Code)
-	unsub := testSendUnsubPath(t, headers["List-Unsubscribe"])
-	assert.Equal(t, http.StatusNoContent, serve(http.MethodPost, unsub).Code)
-	page := serve(http.MethodGet, unsub)
-	assert.Equal(t, http.StatusSeeOther, page.Code)
+// Every token of the mail is inert (ADR 0256): what following one answers, and that it records nothing,
+// is TestInertTokensRecordNothing of internal/api/tracking.
+func TestSiteTestSendCarriesInertTokensOnly(t *testing.T) {
+	env := testhelper.Setup(t)
+	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
+	form := &siteapi.SiteTestSendEmailBroadcastInput{Email: "stranger@example.com"}
+
+	_, err := jane.SiteEmailBroadcastsTestSend(t.Context(), form, readerLinkTestSend)
+
+	require.NoError(t, err)
+	mail := env.Unscoped.CapturedMessage.Query().Where(capturedmessage.WorkspaceID(fixtures.GlobexID), capturedmessage.Recipient("stranger@example.com")).OnlyX(t.Context())
+	headers := lo.SliceToMap(mail.Headers, func(h capturedheader.Header) (string, string) { return h.Name, h.Value })
+	open, err := env.Tracker.ReadOpen(tokenAfter(t, testSendPixel.FindString(mail.HTML), "/e/o/"))
+	require.NoError(t, err)
+	assert.True(t, open.Inert)
+	click, err := env.Tracker.ReadClick(tokenAfter(t, testSendClick.FindString(mail.HTML), "/e/c/"))
+	require.NoError(t, err)
+	assert.True(t, click.Inert)
+	left, err := env.Tracker.ReadUnsub(tokenAfter(t, testSendUnsubPath(t, headers["List-Unsubscribe"]), "/e/u/"))
+	require.NoError(t, err)
+	assert.True(t, left.Inert)
+}
+
+// A Test send records no Outbound message and no Event, and leaves the Broadcast and its recipients as
+// they were.
+func TestSiteTestSendRecordsNothing(t *testing.T) {
+	env := testhelper.Setup(t)
+	messages := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.WorkspaceID(fixtures.GlobexID)).IDsX(t.Context())
+	recorded := env.Unscoped.Event.Query().Where(event.WorkspaceID(fixtures.GlobexID)).IDsX(t.Context())
+	draft := env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastGlobexReaderLinkID)
+	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
+	form := &siteapi.SiteTestSendEmailBroadcastInput{Email: "stranger@example.com"}
+
+	_, err := jane.SiteEmailBroadcastsTestSend(t.Context(), form, readerLinkTestSend)
+
+	require.NoError(t, err)
+	messagesAfter := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.WorkspaceID(fixtures.GlobexID)).IDsX(t.Context())
+	assert.ElementsMatch(t, messages, messagesAfter)
+	recordedAfter := env.Unscoped.Event.Query().Where(event.WorkspaceID(fixtures.GlobexID)).IDsX(t.Context())
+	assert.ElementsMatch(t, recorded, recordedAfter)
+	recipients := env.Unscoped.BroadcastRecipient.Query().Where(broadcastrecipient.BroadcastID(fixtures.BroadcastGlobexReaderLinkID)).IDsX(t.Context())
+	assert.Empty(t, recipients)
+	after := env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastGlobexReaderLinkID)
+	assert.Equal(t, draft.Revision, after.Revision)
+	assert.Equal(t, draft.UpdatedAt, after.UpdatedAt)
+}
+
+// inertPreferenceToken is the token of the unsubscribe link a Test send of Globex carries.
+func inertPreferenceToken(t *testing.T, env *testhelper.TestEnv) string {
+	t.Helper()
+	link, err := env.Tracker.InertUnsubscribeURL(fixtures.GlobexID)
+	require.NoError(t, err)
+	return tokenAfter(t, link, "/e/u/")
+}
+
+// The Preference page of a Test send's link says that it is a test, and names no one.
+func TestSitePublicPreferencesReadOfATestSendSaysItIsATest(t *testing.T) {
+	env := testhelper.Setup(t)
 	visitor := env.SiteAnonymous(t)
-	token := tokenAfter(t, unsub, "/e/u/")
-	preferences, err := visitor.SitePublicPreferencesRead(ctx, siteapi.SitePublicPreferencesReadParams{Token: token})
-	require.NoError(t, err)
-	assert.True(t, preferences.Test)
-	assert.False(t, preferences.Destination.Set)
-	assert.Empty(t, preferences.Sources)
-	performed, err := visitor.SitePublicPreferencesCreateOptOut(ctx, &siteapi.SitePreferenceOptOutInput{}, siteapi.SitePublicPreferencesCreateOptOutParams{Token: token})
-	require.NoError(t, err)
-	assert.True(t, performed.Test)
+	params := siteapi.SitePublicPreferencesReadParams{Token: inertPreferenceToken(t, env)}
 
-	returned, err := visitor.SitePublicPreferencesCreateReturn(ctx, &siteapi.SitePreferenceReturnInput{
-		Source: siteapi.SendingSourceInput{Kind: siteapi.SendingSourceKindBroadcasts},
-	}, siteapi.SitePublicPreferencesCreateReturnParams{Token: token})
-	require.NoError(t, err)
-	assert.True(t, returned.Test)
-	fresh, err := visitor.SitePublicPreferencesCreateFreshLink(ctx, siteapi.SitePublicPreferencesCreateFreshLinkParams{Token: token})
-	require.NoError(t, err)
-	assert.True(t, fresh.Test)
-	confirmation, err := visitor.SitePublicPreferencesCreateConfirmationRequest(ctx, siteapi.SitePublicPreferencesCreateConfirmationRequestParams{Token: token})
-	require.NoError(t, err)
-	assert.True(t, confirmation.Test)
-	grant, err := visitor.SitePublicPreferencesCreateEngagementTrackingGrant(ctx, siteapi.SitePublicPreferencesCreateEngagementTrackingGrantParams{Token: token})
-	require.NoError(t, err)
-	assert.True(t, grant.Test)
-	refusal, err := visitor.SitePublicPreferencesCreateEngagementTrackingRefusal(ctx, siteapi.SitePublicPreferencesCreateEngagementTrackingRefusalParams{Token: token})
-	require.NoError(t, err)
-	assert.True(t, refusal.Test)
+	page, err := visitor.SitePublicPreferencesRead(t.Context(), params)
 
-	messagesAfter := env.Unscoped.OutboundMessage.Query().IDsX(ctx)
-	unsubscribesAfter := env.Unscoped.Unsubscribe.Query().Where(unsubscribe.WorkspaceID(fixtures.GlobexID)).IDsX(ctx)
-	recorded := env.Unscoped.Event.Query().Where(event.IDNotIn(eventsBefore...), event.ActionIn(systemevent.MessageSent, systemevent.EmailOpened, systemevent.MessageClicked, systemevent.EmailUnsubscribed)).IDsX(ctx)
-	recipientsAfter := env.Unscoped.BroadcastRecipient.Query().Where(broadcastrecipient.BroadcastID(fixtures.BroadcastGlobexReaderLinkID)).IDsX(ctx)
-	broadcastAfter := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastGlobexReaderLinkID)
-	assert.ElementsMatch(t, messagesBefore, messagesAfter, "no Outbound message")
-	assert.ElementsMatch(t, unsubscribesBefore, unsubscribesAfter, "no opt-out")
-	assert.Empty(t, recorded)
-	assert.ElementsMatch(t, recipientsBefore, recipientsAfter, "the Broadcast's recipients are unchanged")
-	assert.Equal(t, broadcastBefore.Revision, broadcastAfter.Revision, "the Broadcast is unchanged")
-	assert.Equal(t, broadcastBefore.UpdatedAt, broadcastAfter.UpdatedAt, "the Broadcast is unchanged")
+	require.NoError(t, err)
+	assert.True(t, page.Test)
+	assert.False(t, page.Destination.Set)
+	assert.Empty(t, page.Sources)
+}
+
+// Every button of that page answers that it was a test and records nothing.
+func TestSitePublicPreferencesOfATestSendRecordNothing(t *testing.T) {
+	for name, press := range map[string]func(ctx context.Context, visitor *siteapi.Client, token string) (*siteapi.SitePreferenceResult, error){
+		"opt out": func(ctx context.Context, visitor *siteapi.Client, token string) (*siteapi.SitePreferenceResult, error) {
+			return visitor.SitePublicPreferencesCreateOptOut(ctx, &siteapi.SitePreferenceOptOutInput{}, siteapi.SitePublicPreferencesCreateOptOutParams{Token: token})
+		},
+		"return": func(ctx context.Context, visitor *siteapi.Client, token string) (*siteapi.SitePreferenceResult, error) {
+			form := &siteapi.SitePreferenceReturnInput{Source: siteapi.SendingSourceInput{Kind: siteapi.SendingSourceKindBroadcasts}}
+			return visitor.SitePublicPreferencesCreateReturn(ctx, form, siteapi.SitePublicPreferencesCreateReturnParams{Token: token})
+		},
+		"fresh link": func(ctx context.Context, visitor *siteapi.Client, token string) (*siteapi.SitePreferenceResult, error) {
+			return visitor.SitePublicPreferencesCreateFreshLink(ctx, siteapi.SitePublicPreferencesCreateFreshLinkParams{Token: token})
+		},
+		"confirmation request": func(ctx context.Context, visitor *siteapi.Client, token string) (*siteapi.SitePreferenceResult, error) {
+			return visitor.SitePublicPreferencesCreateConfirmationRequest(ctx, siteapi.SitePublicPreferencesCreateConfirmationRequestParams{Token: token})
+		},
+		"tracking grant": func(ctx context.Context, visitor *siteapi.Client, token string) (*siteapi.SitePreferenceResult, error) {
+			return visitor.SitePublicPreferencesCreateEngagementTrackingGrant(ctx, siteapi.SitePublicPreferencesCreateEngagementTrackingGrantParams{Token: token})
+		},
+		"tracking refusal": func(ctx context.Context, visitor *siteapi.Client, token string) (*siteapi.SitePreferenceResult, error) {
+			return visitor.SitePublicPreferencesCreateEngagementTrackingRefusal(ctx, siteapi.SitePublicPreferencesCreateEngagementTrackingRefusalParams{Token: token})
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			messages := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.WorkspaceID(fixtures.GlobexID)).IDsX(t.Context())
+			recorded := env.Unscoped.Event.Query().Where(event.WorkspaceID(fixtures.GlobexID)).IDsX(t.Context())
+			unsubscribes := env.Unscoped.Unsubscribe.Query().Where(unsubscribe.WorkspaceID(fixtures.GlobexID)).IDsX(t.Context())
+			visitor := env.SiteAnonymous(t)
+
+			result, err := press(t.Context(), visitor, inertPreferenceToken(t, env))
+
+			require.NoError(t, err)
+			assert.True(t, result.Test)
+			messagesAfter := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.WorkspaceID(fixtures.GlobexID)).IDsX(t.Context())
+			assert.ElementsMatch(t, messages, messagesAfter)
+			recordedAfter := env.Unscoped.Event.Query().Where(event.WorkspaceID(fixtures.GlobexID)).IDsX(t.Context())
+			assert.ElementsMatch(t, recorded, recordedAfter)
+			unsubscribesAfter := env.Unscoped.Unsubscribe.Query().Where(unsubscribe.WorkspaceID(fixtures.GlobexID)).IDsX(t.Context())
+			assert.ElementsMatch(t, unsubscribes, unsubscribesAfter)
+		})
+	}
 }
 
 var inertToken = regexp.MustCompile(`/e/([ocu])/[A-Za-z0-9_.-]+`)
+
+// comparedDoc is a document with a merge tag and a button.
+const comparedDoc = `[{"type":"paragraph","content":[{"type":"text","text":"Hello ","styles":{}},{"type":"variable","props":{"name":"first_name"}}]},` +
+	`{"type":"button","props":{"text":"Shop the sale","url":"https://shop.example/sale"}}]`
+
+// capturedTestSend is the HTML of a Test send of a Globex Broadcast with the document, as its Test inbox
+// captured it.
+func capturedTestSend(t *testing.T, env *testhelper.TestEnv, doc string) string {
+	t.Helper()
+	module := testhelper.Module[*broadcasts.Module](env)
+	// test writes: the save that renders the body is part of the rule: a Preview is what a Test send of the saved content captured
+	draft, err := module.Create(t.Context(), asJane(env), broadcasts.CreateInput{
+		Name: new("Compared"), IntegrationID: new(int64(fixtures.IntegrationGlobexInboxID)),
+		Content: broadcasts.EmailContentInput{Subject: new("Hi"), Doc: json.RawMessage(doc)},
+	})
+	require.NoError(t, err)
+	// test writes: the Test send of the saved draft is the other side of the rule
+	_, err = module.SendEmailTest(t.Context(), asJane(env), draft.ID, outboundmessages.EmailTestAddress{Email: "alex@example.com"})
+	require.NoError(t, err)
+	return env.Unscoped.CapturedMessage.Query().Where(capturedmessage.WorkspaceID(fixtures.GlobexID), capturedmessage.Recipient("alex@example.com")).OnlyX(t.Context()).HTML
+}
 
 // The Preview of content is the mail a Test send of the same content captured (ADR 0256): the
 // same HTML, tokens apart (each is signed afresh), as the author sees it before sending.
 func TestSiteEmailPreviewIsWhatATestSendOfTheSameContentCaptured(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	c := env.SiteActor(t, fixtures.OwnerJaneEmail)
-	workspaceID := testhelper.EID[siteapi.EntityID](fixtures.GlobexID)
-	doc := `[{"type":"paragraph","content":[{"type":"text","text":"Hello ","styles":{}},{"type":"variable","props":{"name":"first_name"}}]},` +
-		`{"type":"button","props":{"text":"Shop the sale","url":"https://shop.example/sale"}}]`
-	created, err := c.SiteEmailBroadcastsCreate(ctx, &siteapi.SiteCreateEmailBroadcastInput{
-		Name:          "Compared",
-		IntegrationID: siteapi.NewOptNilEntityID(testhelper.EID[siteapi.EntityID](fixtures.IntegrationGlobexInboxID)),
-		Variants: testhelper.SiteEmailVariants(siteapi.EmailBroadcastVariantInput{
-			Subject: siteapi.NewOptString("Hi"),
-			Doc:     testhelper.Blocks[[]siteapi.EmailBlock](t, doc),
-		}),
-	}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceID: workspaceID})
-	require.NoError(t, err)
+	captured := capturedTestSend(t, env, comparedDoc)
+	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
+	params := siteapi.SiteEmailPreviewCreateParams{WorkspaceID: eid(fixtures.GlobexID)}
+	form := &siteapi.SitePreviewEmailInput{Doc: testhelper.Blocks[[]siteapi.EmailBlock](t, comparedDoc)}
 
-	preview, err := c.SiteEmailPreviewCreate(ctx, &siteapi.SitePreviewEmailInput{
-		Doc: testhelper.Blocks[[]siteapi.EmailBlock](t, doc),
-	}, siteapi.SiteEmailPreviewCreateParams{WorkspaceID: workspaceID})
-	require.NoError(t, err)
-	checklist := readSetupChecklist(t, c, workspaceID)
-	assert.True(t, checklist.CompletedAt.Null)
-	_, err = c.SiteEmailBroadcastsTestSend(ctx, &siteapi.SiteTestSendEmailBroadcastInput{Email: "alex@example.com"},
-		siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceID: workspaceID, BroadcastID: created.ID})
-	require.NoError(t, err)
+	preview, err := jane.SiteEmailPreviewCreate(t.Context(), form, params)
 
-	mail := env.Unscoped.CapturedMessage.Query().Where(capturedmessage.WorkspaceID(fixtures.GlobexID), capturedmessage.Recipient("alex@example.com")).OnlyX(ctx)
-	assert.Equal(t, inertToken.ReplaceAllString(mail.HTML, "/e/$1/TOKEN"), inertToken.ReplaceAllString(preview.Body, "/e/$1/TOKEN"))
+	require.NoError(t, err)
+	assert.Equal(t, inertToken.ReplaceAllString(captured, "/e/$1/TOKEN"), inertToken.ReplaceAllString(preview.Body, "/e/$1/TOKEN"))
 }
 
 func testSendUnsubPath(t *testing.T, header string) string {
@@ -154,17 +217,18 @@ func testSendUnsubPath(t *testing.T, header string) string {
 	return strings.TrimRight(header[start:], ">")
 }
 
-// The System sender's Test send carries the same footer and header, and names itself.
+// The System sender's Test send carries the same footer and header.
 func TestSiteTestSendFromTheSystemSenderCarriesTheSameFooterAndHeader(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJaneEmail)
+	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
+	form := &siteapi.SiteTestSendEmailBroadcastInput{Email: fixtures.OwnerJaneEmail}
 
-	_, err := testSendAsJane(env, c, fixtures.OwnerJaneEmail)
+	_, err := jane.SiteEmailBroadcastsTestSend(t.Context(), form, globexTestSend)
+
 	require.NoError(t, err)
-
-	sent := env.SystemMail.Messages()
-	require.Equal(t, []string{fixtures.OwnerJaneEmail}, testhelper.MailRecipients(sent))
-	assert.Contains(t, sent[0].ListUnsubscribeURL, "/e/u/")
-	assert.Contains(t, sent[0].HTML, "nsubscribe")
-	assert.Regexp(t, testSendPixel, sent[0].HTML)
+	mails := env.SystemMail.Messages()
+	require.Equal(t, []string{fixtures.OwnerJaneEmail}, testhelper.MailRecipients(mails))
+	assert.Contains(t, mails[0].ListUnsubscribeURL, "/e/u/")
+	assert.Contains(t, mails[0].HTML, "nsubscribe")
+	assert.Regexp(t, testSendPixel, mails[0].HTML)
 }

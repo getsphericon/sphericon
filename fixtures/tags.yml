@@ -184,3 +184,19 @@
   name_key: vip
   workspace_id: 928200
   created_at: '2026-01-01 00:00:00'
+# Staged: the Tags of a Contact an Automation tagged after its form was read.
+- id: 3400000 # fixture: TagStagedNewsletter
+  name: newsletter
+  name_key: newsletter
+  workspace_id: 3400000
+  created_at: '2026-01-01 00:00:00'
+- id: 3400001 # fixture: TagStagedVip
+  name: vip
+  name_key: vip
+  workspace_id: 3400000
+  created_at: '2026-01-01 00:00:00'
+- id: 3400002 # fixture: TagStagedFromAutomation
+  name: from-automation
+  name_key: from-automation
+  workspace_id: 3400000
+  created_at: '2026-01-01 00:00:00'

@@ -10840,3 +10840,23 @@
   workspace_id: 977700
   created_at: '{{hoursAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+# Staged: the text of StagedSmsSent, with no report yet.
+- id: 3400000 # fixture: OutboundStagedSms
+  kind: broadcast
+  idempotency_key: 'broadcast:3400000'
+  channel: sms
+  destination: '+16175553400'
+  sending_source: broadcasts
+  delivery_state: sent
+  provider_message_id: 'SM00000000000000000000000003400000'
+  window_zones: one_zone
+  claimed_at: '2026-01-01 00:00:00'
+  sent_at: '2026-01-01 00:00:00'
+  tracked: true
+  broadcast_id: 3400008
+  integration_id: 3400001
+  broadcast_recipient_id: 3400000
+  contact_id: 3400000
+  workspace_id: 3400000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

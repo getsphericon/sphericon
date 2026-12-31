@@ -1552,3 +1552,24 @@
   workspace_id: 900620
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Staged.
+- id: 3400000
+  integration_id: 3400000
+  workspace_id: 3400000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3400001
+  integration_id: 3400001
+  workspace_id: 3400000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3400002
+  integration_id: 3400002
+  workspace_id: 3400000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3400003
+  integration_id: 3400003
+  workspace_id: 3400000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

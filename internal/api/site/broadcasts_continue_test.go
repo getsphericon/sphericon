@@ -5,77 +5,75 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
 
-// heldForBounces puts Acme's sending Broadcast in the state the check leaves it in (ADR 0269), whose
-// own tests are the Broadcasts module's.
-func heldForBounces(t *testing.T, env *testhelper.TestEnv) {
-	t.Helper()
-	// test writes: the hold is the state the check leaves, which the Broadcasts module's tests reach through bounces
-	env.Unscoped.Broadcast.UpdateOneID(fixtures.BroadcastSendingID).
-		SetHoldReason(holdreason.HighBounces).SetBounceHeldAt(env.FixturesNow()).ExecX(t.Context())
-}
-
-func continueParams(id int64) siteapi.SiteBroadcastsContinueParams {
-	return siteapi.SiteBroadcastsContinueParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), BroadcastID: testhelper.EID[siteapi.EntityID](id)}
-}
-
-// A member continues a Broadcast held for its bounces: the hold is lifted, the Broadcast keeps
-// when it was held, and the Audit log records who accepted its bounces.
-func TestSiteContinueLiftsTheHoldForBouncesAndIsAudited(t *testing.T) {
+// A member continues a Broadcast held for its bounces (ADR 0269): the hold is lifted, and the Audit
+// log records who accepted its bounces.
+func TestSiteBroadcastsContinueLiftsTheHoldForBouncesAndIsAudited(t *testing.T) {
 	env := testhelper.Setup(t)
-	heldForBounces(t, env)
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	held, err := owner.SiteBroadcastsGet(t.Context(), siteapi.SiteBroadcastsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), BroadcastID: testhelper.EID[siteapi.EntityID](fixtures.BroadcastSendingID)})
-	require.NoError(t, err)
-	assert.Equal(t, siteapi.HoldReasonHighBounces, held.HoldReason.Value)
+	owner := env.SiteActor(t, fixtures.DuetOwnerEmail)
+	params := siteapi.SiteBroadcastsContinueParams{WorkspaceID: eid(fixtures.DuetID), BroadcastID: eid(fixtures.BroadcastDuetHeldID)}
+	form := &siteapi.RevisionInput{Revision: 1}
 
-	b, err := owner.SiteBroadcastsContinue(t.Context(), &siteapi.RevisionInput{Revision: held.Revision}, continueParams(fixtures.BroadcastSendingID))
+	continued, err := owner.SiteBroadcastsContinue(t.Context(), form, params)
 
 	require.NoError(t, err)
-	assert.True(t, b.HoldReason.Null)
-	assert.Equal(t, siteapi.BroadcastSendStateSending, b.SendState)
-	entries := env.AuditEntries(t, fixtures.AcmeID, "broadcast.update")
-	require.NotEmpty(t, entries)
+	assert.True(t, continued.HoldReason.Null)
+	assert.Equal(t, siteapi.BroadcastSendStateSending, continued.SendState)
+	entries := env.AuditEntries(t, fixtures.DuetID, "broadcast.update")
+	require.Equal(t, []auditaction.Action{"broadcast.update"}, lo.Map(entries, func(e *events.AuditEntry, _ int) auditaction.Action { return e.Action }))
 	diff, err := json.Marshal(entries[0].Diff)
 	require.NoError(t, err)
 	assert.Contains(t, string(diff), "bounces_accepted_at")
-	assert.Equal(t, "John", entries[0].Actor.Name, "the Audit entry names who accepted the bounces")
+	assert.Equal(t, fixtures.DuetOwnerName, entries[0].Actor.Name, "the Audit entry names who accepted the bounces")
 }
 
-func TestSiteContinueIsRefusedWithAStaleRevisionAndOnABroadcastNotHeldForItsBounces(t *testing.T) {
+func TestSiteBroadcastsContinueRefusesAStaleRevision(t *testing.T) {
 	env := testhelper.Setup(t)
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	revision := siteapi.Revision(env.BroadcastRevision(t.Context(), t, fixtures.BroadcastSendingID))
+	owner := env.SiteActor(t, fixtures.DuetOwnerEmail)
+	params := siteapi.SiteBroadcastsContinueParams{WorkspaceID: eid(fixtures.DuetID), BroadcastID: eid(fixtures.BroadcastDuetHeldID)}
+	form := &siteapi.RevisionInput{Revision: 1000}
 
-	_, notHeld := owner.SiteBroadcastsContinue(t.Context(), &siteapi.RevisionInput{Revision: revision}, continueParams(fixtures.BroadcastSendingID))
-	heldForBounces(t, env)
-	_, stale := owner.SiteBroadcastsContinue(t.Context(), &siteapi.RevisionInput{Revision: revision + 1000}, continueParams(fixtures.BroadcastSendingID))
+	_, err := owner.SiteBroadcastsContinue(t.Context(), form, params)
 
-	testhelper.SiteRefusal(t, notHeld, http.StatusConflict)
-	testhelper.SiteRefusal(t, stale, http.StatusConflict)
+	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
+	assert.Equal(t, "the broadcast changed since it was opened", refused.Form.Value)
 }
 
-// The Broadcast's page reads how many bounced hard, and Needs attention carries the item with the
-// hard bounces, the messages sent and the Recipients left.
+func TestSiteBroadcastsContinueRefusesABroadcastNotHeldForItsBounces(t *testing.T) {
+	env := testhelper.Setup(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteBroadcastsContinueParams{WorkspaceID: eid(fixtures.AcmeID), BroadcastID: eid(fixtures.BroadcastSendingID)}
+	form := &siteapi.RevisionInput{Revision: 1}
+
+	_, err := john.SiteBroadcastsContinue(t.Context(), form, params)
+
+	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
+	assert.Equal(t, "only a broadcast held for hard bounces or content refusals can be continued", refused.Form.Value)
+}
+
+// Needs attention carries the held Broadcast with the hard bounces, the messages sent and the
+// Recipients left.
 func TestAHoldForBouncesIsAnAttentionItemWithItsFigures(t *testing.T) {
 	env := testhelper.Setup(t)
-	heldForBounces(t, env)
+	owner := env.SiteActor(t, fixtures.DuetOwnerEmail)
+	params := siteapi.SiteAttentionGetParams{WorkspaceID: eid(fixtures.DuetID)}
 
-	items := attentionOf(t, env.SiteActor(t, fixtures.OwnerJohnEmail), testhelper.EID[siteapi.EntityID](fixtures.AcmeID))
+	attention, err := owner.SiteAttentionGet(t.Context(), params)
 
-	item, ok := testhelper.AttentionItemAbout(items, siteapi.AttentionKindBroadcastHeld, fixtures.BroadcastSendingID)
+	require.NoError(t, err)
+	held, ok := testhelper.AttentionItemAbout(attention.Items, siteapi.AttentionKindBroadcastHeld, fixtures.BroadcastDuetHeldID)
 	require.True(t, ok)
-	assert.Equal(t, siteapi.HoldReasonHighBounces, item.HoldReason.Value)
-	figures, ok := item.Bounces.Get()
-	require.True(t, ok, "the item says how many bounced")
-	assert.Zero(t, figures.HardBounces)
-	assert.False(t, item.Since.Null, "it began when it was held")
+	assert.Equal(t, siteapi.HoldReasonHighBounces, held.HoldReason.Value)
+	assert.Equal(t, siteapi.AttentionBounces{HardBounces: 0, Sent: 8, Left: 4}, held.Bounces.Value)
+	assert.False(t, held.Since.Null, "it began when it was held")
 }

@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/brianvoe/gofakeit/v7"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -12,134 +13,143 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/usecase/segmentsaving"
 )
 
-// The frontend creates a draft before its audience is chosen (ADR 0149): it names no Segment,
-// Schedule and the review refuse it under segmentId, and the edit that names the Segment of all
-// contacts lets it be scheduled.
-func TestSiteBroadcastCreatedWithoutAnAudienceIsScheduledOnceChosen(t *testing.T) {
+// The frontend creates a draft before its audience is chosen (ADR 0149).
+func TestSiteBroadcastsCreateWithoutAnAudience(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	created, err := c.SiteEmailBroadcastsCreate(ctx, &siteapi.SiteCreateEmailBroadcastInput{
-		Name:     "Spring news",
-		Variants: testhelper.SiteEmailVariants(siteapi.EmailBroadcastVariantInput{}),
-	}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-	require.NoError(t, err)
-	require.True(t, created.SegmentID.IsNull(), "a create that leaves segmentId out chooses no audience")
-	schedule := func(revision siteapi.Revision) error {
-		_, err := c.SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{
-			Revision: revision,
-			Schedule: testhelper.SiteMoment(time.Now().Add(time.Hour)),
-		}, siteapi.SiteBroadcastsScheduleParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), BroadcastID: created.ID})
-		return err
-	}
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteEmailBroadcastsCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
+	form := fakeNewBroadcastForm(gofakeit.New(1))
+	form.SegmentID = siteapi.OptEntityID{}
 
-	refusedErr := schedule(created.Revision)
-	reviewOfDraft, reviewErr := c.SiteBroadcastsReview(ctx, siteapi.SiteBroadcastsReviewParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), BroadcastID: created.ID})
-	chosen, err := c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, testhelper.Key(created.ID), func(in *siteapi.SiteUpdateEmailBroadcastInput) {
-		in.SegmentID = siteapi.NewNilEntityID(testhelper.EID[siteapi.EntityID](fixtures.SegmentAllContactsAcmeID))
-	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), BroadcastID: created.ID})
-	require.NoError(t, err)
+	created, err := john.SiteEmailBroadcastsCreate(t.Context(), form, params)
 
-	refused := testhelper.SiteRefusal(t, refusedErr, http.StatusBadRequest)
-	assert.Contains(t, testhelper.SiteMessage(refused), "choose the segment the broadcast goes to")
-	assert.Contains(t, map[string]string(refused.Fields), "segmentId", "the refusal is placed on segmentId")
-	require.NoError(t, reviewErr, "the review lists the refusal, it does not answer it")
-	reviewed := reviewOfDraft
-	assert.Equal(t, []siteapi.SiteReviewRefusal{{
-		Message: testhelper.SiteMessage(refused), Field: siteapi.NewOptString("segmentId"),
-	}}, reviewed.Refusals)
-	assert.False(t, reviewed.Recipients.Set, "no audience, no count")
-	require.NoError(t, schedule(chosen.Revision))
+	require.NoError(t, err)
+	assert.True(t, created.SegmentID.Null)
+}
+
+// The edit that names a Segment chooses the audience.
+func TestSiteBroadcastsUpdateChoosesTheAudience(t *testing.T) {
+	env := testhelper.Setup(t)
+	owner := env.SiteActor(t, fixtures.StagedOwnerEmail)
+	params := siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceID: eid(fixtures.StagedID), BroadcastID: eid(fixtures.BroadcastStagedDraftNoAudienceID)}
+	form := fakeBroadcastForm(gofakeit.New(1))
+	form.SegmentID = siteapi.NewNilEntityID(eid(fixtures.SegmentStagedAllID))
+	form.IntegrationID = siteapi.NewNilEntityID(eid(fixtures.IntegrationStagedEmailID))
+
+	chosen, err := owner.SiteEmailBroadcastsUpdate(t.Context(), form, params)
+
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.NewNilEntityID(eid(fixtures.SegmentStagedAllID)), chosen.SegmentID)
 }
 
 // A null segmentId unchooses a draft's audience (ADR 0149, ADR 0203): the editor writes the
-// Broadcast whole, so clearing the audience field clears the Segment, and Schedule then refuses it
-// under segmentId.
-func TestSiteBroadcastAudienceIsUnchosenByANullSegment(t *testing.T) {
+// Broadcast whole, so clearing the audience field clears the Segment.
+func TestSiteBroadcastsUpdateUnchoosesTheAudience(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	params := siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), BroadcastID: idStr(fixtures.BroadcastDraftID)}
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceID: eid(fixtures.AcmeID), BroadcastID: eid(fixtures.BroadcastDraftID)}
+	form := fakeBroadcastForm(gofakeit.New(1))
+	form.SegmentID = siteapi.NilEntityID{Null: true}
 
-	unchosen, err := c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, fixtures.BroadcastDraftID, func(in *siteapi.SiteUpdateEmailBroadcastInput) {
-		require.False(t, in.SegmentID.Null, "the draft has a chosen audience")
-		in.SegmentID = siteapi.NilEntityID{Null: true}
-	}), params)
+	unchosen, err := john.SiteEmailBroadcastsUpdate(t.Context(), form, params)
+
 	require.NoError(t, err)
 	assert.True(t, unchosen.SegmentID.Null)
-
-	_, err = c.SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{
-		Revision: unchosen.Revision,
-		Schedule: testhelper.SiteMoment(time.Now().Add(time.Hour)),
-	}, siteapi.SiteBroadcastsScheduleParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), BroadcastID: params.BroadcastID})
-	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, map[string]string(refused.Fields), "segmentId")
 }
 
-// Schedule answers the Recipients the Broadcast would take at that moment (ADR 0149): the figure
-// the preview gives for its audience on its Channel, which leaves a suppressed Contact out.
-func TestSiteScheduleAnswersTheRecipientsAtThatMoment(t *testing.T) {
+// Schedule refuses a draft with no audience under segmentId.
+func TestSiteBroadcastsScheduleRefusesADraftWithoutAnAudience(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	c := env.SiteActor(t, fixtures.ReachOwnerEmail)
-	preview, err := c.SiteSegmentsPreview(ctx, &siteapi.SitePreviewSegmentInput{
+	owner := env.SiteActor(t, fixtures.StagedOwnerEmail)
+	params := siteapi.SiteBroadcastsScheduleParams{WorkspaceID: eid(fixtures.StagedID), BroadcastID: eid(fixtures.BroadcastStagedDraftNoAudienceID)}
+	form := scheduleForm(testhelper.SiteLocal(time.Now().Add(time.Hour)))
+
+	_, err := owner.SiteBroadcastsSchedule(t.Context(), form, params)
+
+	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Equal(t, siteapi.SiteErrorFields{"segmentId": "choose the segment the broadcast goes to before you send or schedule it"}, refused.Fields)
+}
+
+// The review of a draft with no audience lists the same refusal rather than answer it, and counts no
+// Recipients.
+func TestSiteBroadcastsReviewListsTheMissingAudience(t *testing.T) {
+	env := testhelper.Setup(t)
+	owner := env.SiteActor(t, fixtures.StagedOwnerEmail)
+	params := siteapi.SiteBroadcastsReviewParams{WorkspaceID: eid(fixtures.StagedID), BroadcastID: eid(fixtures.BroadcastStagedDraftNoAudienceID)}
+
+	review, err := owner.SiteBroadcastsReview(t.Context(), params)
+
+	require.NoError(t, err)
+	assert.Equal(t, []siteapi.SiteReviewRefusal{{
+		Message: "choose the segment the broadcast goes to before you send or schedule it", Field: siteapi.NewOptString("segmentId"),
+	}}, review.Refusals)
+	assert.False(t, review.Recipients.Set, "no audience, no count")
+}
+
+// Schedule answers the Recipients the Broadcast would take at that moment (ADR 0149): Reach has two
+// pro Contacts, and the suppressed one is matched but not reached.
+func TestSiteBroadcastsScheduleAnswersTheRecipientsAtThatMoment(t *testing.T) {
+	env := testhelper.Setup(t)
+	owner := env.SiteActor(t, fixtures.ReachOwnerEmail)
+	params := siteapi.SiteBroadcastsScheduleParams{WorkspaceID: eid(fixtures.ReachID), BroadcastID: eid(fixtures.BroadcastReachProDraftID)}
+	form := scheduleForm(testhelper.SiteLocal(time.Now().Add(time.Hour)))
+
+	scheduled, err := owner.SiteBroadcastsSchedule(t.Context(), form, params)
+
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.NewOptInt32(1), scheduled.Recipients)
+	assert.Equal(t, siteapi.NewNilVersionNumber(1), scheduled.SegmentVersion, "it pins the Segment's version")
+}
+
+// The Segment's preview matches both pro Contacts of Reach and reaches the one Schedule answers.
+func TestSiteSegmentsPreviewLeavesASuppressedContactOutOfTheRecipients(t *testing.T) {
+	env := testhelper.Setup(t)
+	owner := env.SiteActor(t, fixtures.ReachOwnerEmail)
+	params := siteapi.SiteSegmentsPreviewParams{WorkspaceID: eid(fixtures.ReachID)}
+	form := &siteapi.SitePreviewSegmentInput{
 		Condition: siteapi.NewOptSegmentConditionInput(testhelper.ConditionInput[siteapi.SegmentConditionInput](t,
 			`{"kind":"group","combinator":"and","entries":[{"kind":"customField","key":"plan","test":{"kind":"text","operator":"eq","value":"pro"}}]}`)),
 		Channel: siteapi.NewOptBroadcastChannel(siteapi.BroadcastChannelEmail),
-	}, siteapi.SiteSegmentsPreviewParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.ReachID)})
-	require.NoError(t, err)
-	require.EqualValues(t, 2, preview.Count, "Reach has two pro Contacts")
-	require.EqualValues(t, 1, preview.Recipients.Value, "the suppressed pro Contact is matched but not reached")
-	id := idStr(fixtures.BroadcastReachProDraftID)
+	}
 
-	scheduled, err := c.SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{
-		Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, fixtures.BroadcastReachProDraftID)),
-		Schedule: testhelper.SiteMoment(time.Now().Add(time.Hour)),
-	}, siteapi.SiteBroadcastsScheduleParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.ReachID), BroadcastID: id})
+	preview, err := owner.SiteSegmentsPreview(t.Context(), form, params)
 
 	require.NoError(t, err)
-	assert.Equal(t, preview.Recipients, scheduled.Recipients)
+	assert.Equal(t, int32(2), preview.Count)
+	assert.Equal(t, int32(1), preview.Recipients.Value)
 }
 
 // Scheduling a scheduled Broadcast again pins the Segment's then latest version (ADR 0316): the
-// Segment's Condition is edited between the two schedules, and the second one answers the new
+// Segment's Condition was edited since the first schedule, and the second one answers the new
 // version and sends to its Contacts, where the first one's version would have sent to others.
-func TestSiteSchedulingAScheduledBroadcastAgainPinsTheSegmentsLatestVersion(t *testing.T) {
+func TestSiteBroadcastsScheduleAgainPinsTheSegmentsLatestVersion(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	workspace := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
-	id := testhelper.EID[siteapi.EntityID](fixtures.BroadcastProSegmentID)
-	schedule := func() *siteapi.SiteBroadcastSummary {
-		t.Helper()
-		// test writes: scheduling through the frontend is the operation under test.
-		scheduled, err := c.SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{
-			Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, fixtures.BroadcastProSegmentID)),
-			Schedule: testhelper.SiteMoment(time.Now().Add(time.Hour)),
-		}, siteapi.SiteBroadcastsScheduleParams{WorkspaceID: workspace, BroadcastID: id})
-		require.NoError(t, err)
-		return scheduled
-	}
-
-	assert.Equal(t, siteapi.NewNilVersionNumber(1), schedule().SegmentVersion)
-	// test writes: the edit of the Segment between the two schedules is the setup of the scenario.
-	_, err := c.SiteSegmentsUpdate(ctx, &siteapi.SiteUpdateSegmentInput{
-		Condition: siteapi.NewOptSegmentConditionInput(testhelper.ConditionInput[siteapi.SegmentConditionInput](t,
+	scheduleAs(t, env, johnInApp, fixtures.BroadcastProSegmentID)
+	// test writes: a second Schedule pins the version the Segment was edited to since the first one
+	_, err := testhelper.Module[*segmentsaving.UseCase](env).Update(t.Context(), actingAs(env, johnInApp), fixtures.SegmentProPlanID, segments.UpdateInput{
+		Condition: patch.Set(testhelper.SegmentCondition(t,
 			`{"kind":"group","combinator":"and","entries":[{"kind":"customField","key":"plan","test":{"kind":"text","operator":"eq","value":"free"}}]}`)),
-	}, siteapi.SiteSegmentsUpdateParams{WorkspaceID: workspace, SegmentID: testhelper.EID[siteapi.EntityID](fixtures.SegmentProPlanID)})
+	})
 	require.NoError(t, err)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteBroadcastsScheduleParams{WorkspaceID: eid(fixtures.AcmeID), BroadcastID: eid(fixtures.BroadcastProSegmentID)}
+	form := scheduleForm(testhelper.SiteLocal(time.Now().Add(time.Hour)))
+	form.Revision = siteapi.Revision(env.BroadcastRevision(t.Context(), t, fixtures.BroadcastProSegmentID))
 
-	assert.Equal(t, siteapi.NewNilVersionNumber(2), schedule().SegmentVersion, "the second schedule pins the version the edit made")
+	scheduled, err := john.SiteBroadcastsSchedule(t.Context(), form, params)
+
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.NewNilVersionNumber(2), scheduled.SegmentVersion)
 	env.DeliverQueuedBroadcasts(t)
-
-	rows, err := env.Unscoped.BroadcastRecipient.Query().
-		Where(broadcastrecipient.BroadcastID(fixtures.BroadcastProSegmentID)).WithContact().All(ctx)
-	require.NoError(t, err)
-	got := lo.Map(rows, func(r *ent.BroadcastRecipient, _ int) string { return lo.FromPtr(r.Edges.Contact.Email).String() })
-	assert.Contains(t, got, fixtures.ContactNoahEmail, "a free Contact matches the version the second schedule pinned")
-	assert.NotContains(t, got, fixtures.ContactLiamEmail, "a pro Contact matches only the version the Broadcast left")
+	rows := env.Unscoped.BroadcastRecipient.Query().Where(broadcastrecipient.BroadcastID(fixtures.BroadcastProSegmentID)).AllX(t.Context())
+	sentTo := lo.Map(rows, func(r *ent.BroadcastRecipient, _ int) int64 { return r.ContactID })
+	assert.Contains(t, sentTo, int64(fixtures.ContactNoahID), "a free Contact matches the version the second schedule pinned")
+	assert.NotContains(t, sentTo, int64(fixtures.ContactLiamID), "a pro Contact matches only the version the Broadcast left")
 }

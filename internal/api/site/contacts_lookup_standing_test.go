@@ -17,32 +17,26 @@ func day(d int) siteapi.Timestamp {
 	return siteapi.Timestamp(time.Date(2026, time.January, d, 0, 0, 0, 0, time.UTC))
 }
 
-// eraseRefuser erases ContactRefuser through the Privacy request's Erasure, leaving the refusals
-// it keeps: its opt-outs, its active Suppressions and its tracking refusals (ADR 0021).
-func eraseRefuser(t *testing.T, c *siteapi.Client) {
-	t.Helper()
-	// test writes: the erasure of the Contact that refused is the operation under test: both callers assert the refusals the lookup still lists after it
-	err := c.SitePrivacyErasuresCreate(t.Context(), &siteapi.SitePrivacyErasureInput{Address: fixtures.ContactRefuserEmail}, siteapi.SitePrivacyErasuresCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.InitechID)})
-	require.NoError(t, err)
-}
-
 // For an erased Contact's address the lookup lists what still stands (ADR 0141): its opt-outs,
 // each with its Sending source, the Automation named even when archived, and how the person
 // stopped; its active Suppression and not the lifted one; and its tracking refusal.
 func TestSiteContactsLookupListsTheRefusalsThatOutliveAnErasure(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
-	eraseRefuser(t, c)
+	owner := env.SiteActor(t, fixtures.StagedOwnerEmail)
+	params := siteapi.SitePrivacyLookupsCreateParams{WorkspaceID: eid(fixtures.StagedID)}
+	form := &siteapi.SitePrivacyLookupInput{Address: "gone@staged.test"}
 
-	got := lookup(t, c, testhelper.EID[siteapi.EntityID](fixtures.InitechID), fixtures.ContactRefuserEmail)
+	holdings, err := owner.SitePrivacyLookupsCreate(t.Context(), form, params)
 
+	require.NoError(t, err)
+	got := inUTC(*holdings)
 	assert.Equal(t, siteapi.SiteHoldingsAddressKindEmailAddress, got.AddressKind)
 	assert.False(t, got.ContactHeld)
 	assert.Equal(t, []siteapi.SiteHeldOptOut{
 		{
 			Channel:        siteapi.ChannelStateChannelEmail,
-			SendingSource:  siteapi.SendingSource{Kind: siteapi.SendingSourceKindAutomation, AutomationID: siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](fixtures.AutomationInitechArchivedID))},
-			AutomationName: siteapi.NewNilString(fixtures.AutomationInitechArchivedName),
+			SendingSource:  siteapi.SendingSource{Kind: siteapi.SendingSourceKindAutomation, AutomationID: siteapi.NewOptEntityID(eid(fixtures.AutomationStagedArchivedID))},
+			AutomationName: siteapi.NewNilString(fixtures.AutomationStagedArchivedName),
 			TopicName:      siteapi.NilString{Null: true},
 			Via:            siteapi.NewNilOptOutVia(siteapi.OptOutViaLink),
 			OptedOutAt:     day(4),
@@ -64,7 +58,7 @@ func TestSiteContactsLookupListsTheRefusalsThatOutliveAnErasure(t *testing.T) {
 	}, got.TrackingRefusals)
 }
 
-// refuserNumber is what a lookup of ContactRefuser's number answers, before its Erasure and after:
+// refuserNumber is what a lookup of a refuser's number answers, erased (Staged) or held (ContactRefuser):
 // the opt-out, the Suppression and the tracking refusal of the number on sms, as counts and as rows.
 var refuserNumber = siteapi.SiteContactHoldings{
 	AddressKind:  siteapi.SiteHoldingsAddressKindPhoneNumber,
@@ -90,24 +84,32 @@ var refuserNumber = siteapi.SiteContactHoldings{
 // hash (ADR 0021), and the answer never carries the number.
 func TestSiteContactsLookupMatchesAnErasedNumberByItsHash(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
-	eraseRefuser(t, c)
+	owner := env.SiteActor(t, fixtures.StagedOwnerEmail)
+	params := siteapi.SitePrivacyLookupsCreateParams{WorkspaceID: eid(fixtures.StagedID)}
+	form := &siteapi.SitePrivacyLookupInput{Address: " +1 (415) 555-0177 "}
 
-	got := lookup(t, c, testhelper.EID[siteapi.EntityID](fixtures.InitechID), " +1 (415) 555-0302 ")
+	holdings, err := owner.SitePrivacyLookupsCreate(t.Context(), form, params)
+
+	require.NoError(t, err)
+	got := inUTC(*holdings)
 	encoded, err := got.MarshalJSON()
 	require.NoError(t, err)
 
 	assert.Equal(t, refuserNumber, *got)
-	assert.NotContains(t, string(encoded), "4155550302")
+	assert.NotContains(t, string(encoded), "4155550177")
 }
 
 // A number a live Contact still holds is matched as it is stored, and the lookup shows that Contact.
 func TestSiteContactsLookupMatchesALiveNumberAsStored(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
+	olga := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
+	params := siteapi.SitePrivacyLookupsCreateParams{WorkspaceID: eid(fixtures.InitechID)}
+	form := &siteapi.SitePrivacyLookupInput{Address: fixtures.ContactRefuserPhone}
 
-	got := lookup(t, c, testhelper.EID[siteapi.EntityID](fixtures.InitechID), fixtures.ContactRefuserPhone)
+	holdings, err := olga.SitePrivacyLookupsCreate(t.Context(), form, params)
 
+	require.NoError(t, err)
+	got := inUTC(*holdings)
 	want := refuserNumber
 	want.ContactHeld = true
 	assert.Equal(t, want, *got)

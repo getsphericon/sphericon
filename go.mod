@@ -11,6 +11,7 @@ require (
 	github.com/altcha-org/altcha-lib-go/v2 v2.5.0
 	github.com/bojanz/address v1.5.0
 	github.com/bojanz/currency v1.5.1
+	github.com/brianvoe/gofakeit/v7 v7.20.9
 	github.com/caarlos0/env/v11 v11.4.2
 	github.com/coreos/go-oidc/v3 v3.22.0
 	github.com/descope/virtualwebauthn v1.0.5

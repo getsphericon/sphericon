@@ -14,33 +14,31 @@ import (
 
 // The frontend takes a scheduled Broadcast back: it is a draft again, with no schedule and no pinned
 // Segment version.
-func TestSiteBroadcastUnscheduleReturnsAScheduledBroadcastToDraft(t *testing.T) {
+func TestSiteBroadcastsUnschedule(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ws := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
-	id := testhelper.EID[siteapi.EntityID](fixtures.BroadcastScheduledID)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteBroadcastsUnscheduleParams{WorkspaceID: eid(fixtures.AcmeID), BroadcastID: eid(fixtures.BroadcastScheduledID)}
 
-	b, err := c.SiteBroadcastsUnschedule(ctx, siteapi.SiteBroadcastsUnscheduleParams{WorkspaceID: ws, BroadcastID: id})
-	require.NoError(t, err)
-	read, err := c.SiteBroadcastsGet(ctx, siteapi.SiteBroadcastsGetParams{WorkspaceID: ws, BroadcastID: id})
-	require.NoError(t, err)
+	draft, err := john.SiteBroadcastsUnschedule(t.Context(), params)
 
-	assert.Equal(t, siteapi.BroadcastSendStateDraft, b.SendState)
-	assert.Equal(t, siteapi.BroadcastSendStateDraft, read.SendState)
-	assert.True(t, read.Schedule.IsNull())
-	assert.True(t, read.SegmentVersion.IsNull())
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.BroadcastSendStateDraft, draft.SendState)
+	assert.True(t, draft.Schedule.Null)
+	assert.True(t, draft.SegmentVersion.Null)
 }
 
 // Only a scheduled Broadcast has a schedule to take back: a draft has none, and a sending one is
 // past taking back, its way out being Cancel (ADR 0150).
-func TestSiteBroadcastUnscheduleRefusesWhatIsNotScheduled(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+func TestSiteBroadcastsUnscheduleRefusesWhatIsNotScheduled(t *testing.T) {
+	for name, id := range map[string]int64{"draft": fixtures.BroadcastDraftID, "sending": fixtures.BroadcastSendingID} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+			params := siteapi.SiteBroadcastsUnscheduleParams{WorkspaceID: eid(fixtures.AcmeID), BroadcastID: eid(id)}
 
-	for _, id := range []int64{fixtures.BroadcastDraftID, fixtures.BroadcastSendingID} {
-		// test writes: the unschedule of a Broadcast that is not scheduled is refused
-		_, err := c.SiteBroadcastsUnschedule(t.Context(), siteapi.SiteBroadcastsUnscheduleParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), BroadcastID: testhelper.EID[siteapi.EntityID](id)})
-		testhelper.SiteRefusal(t, err, http.StatusConflict, "broadcast %d", id)
+			_, err := john.SiteBroadcastsUnschedule(t.Context(), params)
+
+			testhelper.SiteRefusal(t, err, http.StatusConflict)
+		})
 	}
 }

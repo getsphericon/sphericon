@@ -21,18 +21,24 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
-func TestRefreshSendQuotasWorkerFansOutOneJobPerSESConnection(t *testing.T) {
+// SES and Meta report a send quota. Acme and Globex send through SES beside Providers that report none,
+// Staged through Meta beside such ones.
+func TestRefreshSendQuotasWorkerFansOutOneJobPerConnectionWithAQuota(t *testing.T) {
 	e := newRiverEnv(t)
-	ses, err := e.Unscoped.Connection.Query().Where(connection.ProviderID(providers.ID("ses")), connection.HasIntegrationsWith(integration.DiscardedAtIsNil())).IDs(t.Context())
+	workspaces := []int64{fixtures.AcmeID, fixtures.GlobexID, fixtures.StagedID}
+	reporting, err := e.Unscoped.Connection.Query().Where(connection.WorkspaceIDIn(workspaces...),
+		connection.ProviderIDIn(providers.ID("ses"), testhelper.MetaProviderID),
+		connection.HasIntegrationsWith(integration.DiscardedAtIsNil())).IDs(t.Context())
 	require.NoError(t, err)
-	require.NotEmpty(t, ses)
+	require.NotEmpty(t, reporting)
 
 	e.EnqueueJob(t, jobs.RefreshSendQuotasArgs{})
 	e.PerformEnqueuedJobs(t, jobs.RefreshSendQuotasArgs{})
 
 	refreshes := queuedArgs[integrations.RefreshQuotaArgs](t, e.TestEnv, "connection_quota_refresh")
-	refreshed := lo.Map(refreshes, func(args integrations.RefreshQuotaArgs, _ int) int64 { return args.ConnectionID })
-	assert.ElementsMatch(t, ses, refreshed, "SMTP Connections report no quota and are not queued")
+	ours := lo.Filter(refreshes, func(args integrations.RefreshQuotaArgs, _ int) bool { return lo.Contains(workspaces, args.WorkspaceID) })
+	refreshed := lo.Map(ours, func(args integrations.RefreshQuotaArgs, _ int) int64 { return args.ConnectionID })
+	assert.ElementsMatch(t, reporting, refreshed, "a Connection of a Provider that reports no quota is not queued")
 	kinds := lo.Uniq(e.queued(t))
 	assert.ElementsMatch(t, []string{jobs.RefreshSendQuotasArgs{}.Kind(), "connection_quota_refresh"}, kinds)
 }

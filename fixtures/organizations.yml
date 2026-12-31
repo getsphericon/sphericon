@@ -725,3 +725,9 @@
   name: 'ConfirmingControlled Group'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Staged.
+- id: 3400000
+  revision: 1
+  name: 'Staged Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

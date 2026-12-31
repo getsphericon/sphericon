@@ -257,3 +257,13 @@
 - workspace_id: 928200
   contact_id: 928206
   tag_id: 928122
+# Staged.
+- contact_id: 3400000
+  tag_id: 3400000
+  workspace_id: 3400000
+- contact_id: 3400000
+  tag_id: 3400001
+  workspace_id: 3400000
+- contact_id: 3400000
+  tag_id: 3400002
+  workspace_id: 3400000

@@ -6361,3 +6361,22 @@
   require_verified_address: true
   engagement_tracking_default: track
   attribution_window_days: 5
+# Staged: Broadcasts, Segments and Integrations already in the state one API test starts from (internal/api/site):
+# drafts, sending and archived ones of every Channel, content at Telegram's limits and links for the review's hosts. Its
+# clock is New York's.
+- id: 3400000 # fixture: Staged
+  revision: 1
+  name: Staged
+  organization_id: 3400000
+  collect_key: omck_test_staged_collect_key
+  timezone: America/New_York
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
