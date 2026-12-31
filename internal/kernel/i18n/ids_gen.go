@@ -644,10 +644,12 @@ var (
 	ErrorsOnsiteFormArchived                              = ID{key: "errors.onsite_form.archived"}
 	ErrorsOnsiteFormBlock                                 = ID{key: "errors.onsite_form.block"}
 	ErrorsOnsiteFormBlockIds                              = ID{key: "errors.onsite_form.block_ids"}
+	ErrorsOnsiteFormConfirmationDomainNotVerified         = ID{key: "errors.onsite_form.confirmation_domain_not_verified"}
 	ErrorsOnsiteFormConfirmationEmailRequired             = ID{key: "errors.onsite_form.confirmation_email_required"}
 	ErrorsOnsiteFormDocument                              = ID{key: "errors.onsite_form.document"}
 	ErrorsOnsiteFormEmailField                            = ID{key: "errors.onsite_form.email_field"}
 	ErrorsOnsiteFormLiveAsksForEmail                      = ID{key: "errors.onsite_form.live_asks_for_email"}
+	ErrorsOnsiteFormLiveAsksForEmailDomainNotVerified     = ID{key: "errors.onsite_form.live_asks_for_email_domain_not_verified"}
 	ErrorsOnsiteFormNotFound                              = ID{key: "errors.onsite_form.not_found"}
 	ErrorsOnsiteFormNothingToPublish                      = ID{key: "errors.onsite_form.nothing_to_publish"}
 	ErrorsOnsiteFormNothingToRevert                       = ID{key: "errors.onsite_form.nothing_to_revert"}

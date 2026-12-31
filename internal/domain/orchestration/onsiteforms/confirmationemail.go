@@ -7,15 +7,17 @@ import (
 	"github.com/getsphericon/sphericon/ent/onsiteform"
 	"github.com/getsphericon/sphericon/ent/onsiteformversion"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
+	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 )
 
 // While marketing email goes only to a Verified address, a live form that asks for an email sends the
-// confirmation email, so the Workspace has that email set up (ADR 0428). A Publish and the switch of the
-// rule each refuse to break this, both under the Workspace lock. A confirmation email once set up is
-// changed and never cleared, so nothing else can.
+// confirmation email, so the Workspace has that email set up, on a Sending domain that is verified now (ADR
+// 0428): from any other the send is held. A Publish and the switch of the rule each refuse to break this, both
+// under the Workspace lock. A confirmation email once set up is changed and never cleared; its Sending domain
+// can still be deleted or lose its verification under a live form, and Needs attention shows the held sends.
 var (
 	// ErrConfirmationEmailRequired refuses to publish a form that asks for an email.
 	ErrConfirmationEmailRequired = validation.Conflict("onsiteforms: a form that asks for an email needs the confirmation email",
@@ -23,10 +25,34 @@ var (
 	// ErrLiveFormAsksForEmail refuses to turn the verified address rule on, naming such a live form.
 	ErrLiveFormAsksForEmail = validation.Conflict("onsiteforms: a live form that asks for an email needs the confirmation email",
 		i18n.ErrorsOnsiteFormLiveAsksForEmail).Coded(validation.CodeConfirmationEmailRequired)
+	// ErrConfirmationDomainNotVerified and ErrLiveFormDomainNotVerified are the two refusals above for a
+	// confirmation email set up on a domain that is no verified Sending domain now, which they name.
+	ErrConfirmationDomainNotVerified = validation.Conflict("onsiteforms: the confirmation email's domain is not verified",
+		i18n.ErrorsOnsiteFormConfirmationDomainNotVerified).Coded(validation.CodeConfirmationEmailRequired)
+	ErrLiveFormDomainNotVerified = validation.Conflict("onsiteforms: a live form asks for an email and the confirmation email's domain is not verified",
+		i18n.ErrorsOnsiteFormLiveAsksForEmailDomainNotVerified).Coded(validation.CodeConfirmationEmailRequired)
 )
 
+// confirmationSender is whether the confirmation email of a Workspace can go out now.
+type confirmationSender struct {
+	setUp, verified bool
+	// domain is that of the From; "" while the email is not set up.
+	domain string
+}
+
+// readConfirmationSender reads it by the check of the Sending domain that every send makes.
+func readConfirmationSender(ctx context.Context, s *ent.Scoped, ws *ent.Workspace) (confirmationSender, error) {
+	if !workspaces.HasConfirmationEmail(ws) {
+		return confirmationSender{}, nil
+	}
+	from := *ws.ConfirmationFromEmail
+	verified, err := sendingdomains.NewVerification().HasFrom(ctx, s, from)
+	return confirmationSender{setUp: true, verified: verified, domain: from.Domain()}, err
+}
+
 // requireConfirmationEmail refuses with ErrConfirmationEmailRequired a version that asks for an email
-// while the Workspace holds marketing email to a Verified address and has no confirmation email set up.
+// while the Workspace holds marketing email to a Verified address and has no confirmation email set up, and
+// with ErrConfirmationDomainNotVerified while that email cannot go out from its domain.
 func requireConfirmationEmail(ctx context.Context, l *ent.WorkspaceLocked, version *ent.OnsiteFormVersion) error {
 	answers, err := version.Content.Answers()
 	if err != nil || !answers.Email {
@@ -36,17 +62,29 @@ func requireConfirmationEmail(ctx context.Context, l *ent.WorkspaceLocked, versi
 	if err != nil {
 		return err
 	}
-	if ws.RequireVerifiedAddress && !workspaces.HasConfirmationEmail(ws) {
+	if !ws.RequireVerifiedAddress {
+		return nil
+	}
+	sender, err := readConfirmationSender(ctx, l.Scope(), ws)
+	if err != nil || sender.verified {
+		return err
+	}
+	if !sender.setUp {
 		return ErrConfirmationEmailRequired
 	}
-	return nil
+	return ErrConfirmationDomainNotVerified.Args(map[string]any{"Domain": sender.domain})
 }
 
 // CheckVerifiedAddressRule refuses with ErrLiveFormAsksForEmail to turn the verified address rule on
-// while a live form asks for an email and the Workspace has no confirmation email set up.
+// while a live form asks for an email and the Workspace has no confirmation email set up, and with
+// ErrLiveFormDomainNotVerified while that email cannot go out from its domain.
 func (*Module) CheckVerifiedAddressRule(ctx context.Context, l *ent.WorkspaceLocked) error {
 	ws, err := l.Scope().Workspace(ctx)
-	if err != nil || workspaces.HasConfirmationEmail(ws) {
+	if err != nil {
+		return err
+	}
+	sender, err := readConfirmationSender(ctx, l.Scope(), ws)
+	if err != nil || sender.verified {
 		return err
 	}
 	versions, err := liveVersions(l.Scope()).Select(onsiteformversion.FieldOnsiteFormID, onsiteformversion.FieldContent).
@@ -61,7 +99,11 @@ func (*Module) CheckVerifiedAddressRule(ctx context.Context, l *ent.WorkspaceLoc
 			return err
 		}
 		if answers.Email {
-			return ErrLiveFormAsksForEmail.Args(map[string]any{"Form": version.Edges.OnsiteForm.Name})
+			form := version.Edges.OnsiteForm.Name
+			if !sender.setUp {
+				return ErrLiveFormAsksForEmail.Args(map[string]any{"Form": form})
+			}
+			return ErrLiveFormDomainNotVerified.Args(map[string]any{"Form": form, "Domain": sender.domain})
 		}
 	}
 	return nil

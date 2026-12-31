@@ -3982,6 +3982,41 @@
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
   attribution_window_days: 5
+# FormsDomainDeleted: the verified address rule off, and the confirmation email set up on a Sending domain deleted since: its live form that asks for an email holds the rule off (form_confirmation_email_test).
+- id: 974063 # fixture: FormsDomainDeleted
+  revision: 1
+  name: FormsDomainDeleted
+  organization_id: 974010
+  collect_key: omck_test_formsdomaindeleted_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  confirmation_from_email: hello@formsdomaindeleted.test
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+# FormsDomainLost: sends marketing email only to a Verified address, and the confirmation email is set up on a Sending domain that lost its verification since: its draft form that asks for an email is not published (form_confirmation_email_test).
+- id: 974064 # fixture: FormsDomainLost
+  revision: 1
+  name: FormsDomainLost
+  organization_id: 974010
+  collect_key: omck_test_formsdomainlost_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  require_verified_address: true
+  confirmation_from_email: hello@formsdomainlost.test
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
 # SqLists: Lists: pagination and filters over rows no other test adds to: six Broadcasts (two email, one Telegram, three SMS), three webhook endpoints, three active Suppressions and a lifted one, four Images
 # (suppressions_tokens_errors_test, broadcasts_errors_test, broadcasts_channel_test, lists_and_deletes_test, images_test).
 - id: 974040 # fixture: SqLists

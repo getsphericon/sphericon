@@ -2511,7 +2511,7 @@ func (UnimplementedHandler) SiteOnsiteFormsPreview(ctx context.Context, req *Rev
 //
 // Make the approved definition live. While marketing email goes only to a Verified address, a form
 // that asks for an email is refused with 409 `confirmation_email_required` until the confirmation
-// email is set up (ADR 0428).
+// email is set up on a Sending domain that is verified now (ADR 0428).
 //
 // POST /workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/publish
 func (UnimplementedHandler) SiteOnsiteFormsPublish(ctx context.Context, req *RevisionInput, params SiteOnsiteFormsPublishParams) (r *SiteOnsiteFormResource, _ error) {
@@ -4787,8 +4787,9 @@ func (UnimplementedHandler) SiteWorkspacesSetTrackerConsent(ctx context.Context,
 // Set whether marketing email goes only to a Verified address (Owner and Admin, ADR 0428). Only a
 // person changes it, here: neither `/api` nor MCP does. It decides every marketing email sent from
 // then on. Turning it on verifies no address and needs no confirmation email, unless a live On-site
-// form asks for an email: 409 `confirmation_email_required` until that email is set up. Setting the
-// value it has changes nothing. A change is recorded as an Audit entry.
+// form asks for an email: 409 `confirmation_email_required` until that email is set up on a Sending
+// domain that is verified now. Setting the value it has changes nothing. A change is recorded as an
+// Audit entry.
 //
 // PUT /workspaces/{workspaceId}/verified-address-rule
 func (UnimplementedHandler) SiteWorkspacesSetVerifiedAddressRule(ctx context.Context, req *SiteSetVerifiedAddressRuleInput, params SiteWorkspacesSetVerifiedAddressRuleParams) (r *SiteVerifiedAddressRuleResource, _ error) {

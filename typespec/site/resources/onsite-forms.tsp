@@ -326,7 +326,7 @@ interface SiteOnsiteForms {
 
   /** Make the approved definition live. While marketing email goes only to a Verified address, a form
    * that asks for an email is refused with 409 `confirmation_email_required` until the confirmation
-   * email is set up (ADR 0428). */
+   * email is set up on a Sending domain that is verified now (ADR 0428). */
   @action("publish")
   @autoRoute
   @requiresPermissions(#[Permission.onsiteFormsPublish])

@@ -23545,7 +23545,7 @@
     "/workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/publish": {
       "post": {
         "operationId": "SiteOnsiteForms_publish",
-        "description": "Make the approved definition live. While marketing email goes only to a Verified address, a form\nthat asks for an email is refused with 409 `confirmation_email_required` until the confirmation\nemail is set up (ADR 0428).",
+        "description": "Make the approved definition live. While marketing email goes only to a Verified address, a form\nthat asks for an email is refused with 409 `confirmation_email_required` until the confirmation\nemail is set up on a Sending domain that is verified now (ADR 0428).",
         "parameters": [
           {
             "$ref": "#/components/parameters/SiteOnsiteFormResourceKey.workspaceId"
@@ -30251,7 +30251,7 @@
       },
       "put": {
         "operationId": "SiteWorkspaces_setVerifiedAddressRule",
-        "description": "Set whether marketing email goes only to a Verified address (Owner and Admin, ADR 0428). Only a\nperson changes it, here: neither `/api` nor MCP does. It decides every marketing email sent from\nthen on. Turning it on verifies no address and needs no confirmation email, unless a live On-site\nform asks for an email: 409 `confirmation_email_required` until that email is set up. Setting the\nvalue it has changes nothing. A change is recorded as an Audit entry.",
+        "description": "Set whether marketing email goes only to a Verified address (Owner and Admin, ADR 0428). Only a\nperson changes it, here: neither `/api` nor MCP does. It decides every marketing email sent from\nthen on. Turning it on verifies no address and needs no confirmation email, unless a live On-site\nform asks for an email: 409 `confirmation_email_required` until that email is set up on a Sending\ndomain that is verified now. Setting the value it has changes nothing. A change is recorded as an Audit entry.",
         "parameters": [
           {
             "$ref": "#/components/parameters/SiteWorkspaceResourceKey"

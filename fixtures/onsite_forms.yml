@@ -110,6 +110,23 @@
   workspace_id: 974052
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 2}}'
+- id: 974063 # fixture: OnsiteFormFormsDomainDeletedSignup
+  name: Signup
+  format: popup
+  revision: 2
+  activity_state: active
+  activated_at: '{{daysAgo 1}}'
+  workspace_id: 974063
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 974064 # fixture: OnsiteFormFormsDomainLostDraft
+  name: Draft signup
+  format: popup
+  revision: 1
+  activity_state: inactive
+  workspace_id: 974064
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
 
 # Acme and Globex: inactive forms for scoped-client isolation and Audit entry tests.
 - id: 985001

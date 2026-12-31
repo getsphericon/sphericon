@@ -412,6 +412,8 @@
   "errors.onsite_form.schedule_invalid": "La programación de visualización del formulario debe terminar después de empezar.",
   "errors.onsite_form.confirmation_email_required": "configura primero el correo de confirmación: este formulario pide un correo, y el espacio de trabajo envía correos de marketing solo a direcciones verificadas",
   "errors.onsite_form.live_asks_for_email": "configura primero el correo de confirmación: un formulario del sitio activo pide un correo ({{.Form}})",
+  "errors.onsite_form.confirmation_domain_not_verified": "verifica {{.Domain}} o cambia primero la dirección del remitente del correo de confirmación: este formulario pide un correo, y el dominio de esa dirección no es un dominio de envío verificado",
+  "errors.onsite_form.live_asks_for_email_domain_not_verified": "verifica {{.Domain}} o cambia primero la dirección del remitente del correo de confirmación: un formulario del sitio activo pide un correo ({{.Form}}), y el dominio de esa dirección no es un dominio de envío verificado",
   "errors.permission.holds_resolve": "tu rol en este espacio de trabajo no permite resolver una retención de los envíos",
   "errors.permission.workspace_delete": "tu rol en este espacio de trabajo no permite eliminarlo ni restaurarlo",
   "errors.permission.owners_manage": "solo un propietario puede conceder el rol de propietario, cambiar o quitar a un propietario, o restablecer el segundo factor de un propietario",

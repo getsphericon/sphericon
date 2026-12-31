@@ -1035,7 +1035,7 @@ export const useSiteOnsiteFormsPreview = <TError = globalThis.Error & { info?: S
 /**
  * Make the approved definition live. While marketing email goes only to a Verified address, a form
  * that asks for an email is refused with 409 `confirmation_email_required` until the confirmation
- * email is set up (ADR 0428).
+ * email is set up on a Sending domain that is verified now (ADR 0428).
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
@@ -1115,7 +1115,7 @@ workspaceId: string;onsiteFormId: string;data: RevisionInput}
     /**
  * Make the approved definition live. While marketing email goes only to a Verified address, a form
  * that asks for an email is refused with 409 `confirmation_email_required` until the confirmation
- * email is set up (ADR 0428).
+ * email is set up on a Sending domain that is verified now (ADR 0428).
  */
 export const useSiteOnsiteFormsPublish = <TError = globalThis.Error & { info?: SiteError; status?: number },
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteOnsiteFormsPublish>>, TError,SiteOnsiteFormsPublishMutationVariables, TContext>, fetch?: RequestInit}
