@@ -23,8 +23,7 @@ callbacks, so a forged one does harm: whoever can post a bounce can suppress any
   - a **Delivery notice**: a Destination, its Channel (email when it names none), its kind, the
     provider's own status and error code, and the provider's message id when it returns one;
   - an **Inbound message**: Channel, the Destination it came from, its text, the payload of a pressed
-    button, the provider's message id; on email also the address it was sent to, its threading and
-    auto-reply headers, the provider's verdicts and the raw message to forward (ADR 0131);
+    button, the provider's message id. The app receives no email;
   - a **Reachability change**: the person blocked or unblocked the bot, or the account is gone.
 - **The Integration owns its inbound side.** It has its own ingest key, `POST /hooks/{key}` (its
   Ingest hook), and holds the provider's secret or parameters (for SES the topic), encrypted with its
@@ -75,7 +74,8 @@ callbacks, so a forged one does harm: whoever can post a bounce can suppress any
   current Visitor, or through the API; it lapses after 30 days, since a link waits in an inbox for weeks, and a daily
   job deletes the lapsed and the used. The chat binds to whoever the token was issued to, a Contact or a Visitor. A Visitor's
   Binding reaches a Contact only through a proven Identify (ADR 0171). A Start token also rides in a
-  prefilled `START <token>` on SMS and WhatsApp and makes its sender known (ADR 0088).
+  prefilled `START <token>`, on SMS from an On-site form (ADR 0088) and on WhatsApp from a Contact's link, and makes its
+  sender known.
 - **sphericon connects the bot.** Saving a Telegram Integration calls `setWebhook` with the
   Integration's hook URL and a secret token, replacing any webhook the bot had, which the UI says
   first.

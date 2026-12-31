@@ -356,10 +356,9 @@ func (a emailAdapter) prepare(ctx context.Context, s *ent.Scoped, content Conten
 	}
 	from, name := messaging.EffectiveFrom(a.sender, email.FromEmail, email.FromName)
 	as := sendAs{address: from, name: name, sendingDomain: from.Domain()}
-	// The Reply-To a message carries, in order (ADR 0257): its own, which send leaves be; Reply
-	// handling's token address (ADR 0131), when it is built and on for the domain: not yet, so
-	// nothing is read for it here; the Sending domain's default; none. The Test inbox reads the
-	// default too, so its capture shows what a real send carries.
+	// The Reply-To a message carries, in order (ADR 0257): its own, which send leaves be; the
+	// Sending domain's default; none. The Test inbox reads the default too, so its capture shows
+	// what a real send carries.
 	leaves := a.DeliversOutside()
 	domain, err := a.domains.SendSettings(ctx, s, from, leaves)
 	if err != nil {

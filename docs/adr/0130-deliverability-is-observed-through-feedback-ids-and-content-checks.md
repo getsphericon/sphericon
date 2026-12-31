@@ -1,9 +1,9 @@
 ---
-build: [4439, 4440]
+build: [4439]
 terms: [Feedback-ID]
 ---
 
-# Deliverability is observed through Feedback-IDs, Gmail's Postmaster data and content checks
+# Deliverability is observed through Feedback-IDs and content checks
 
 A Workspace sees its deliverability through its own figures: the Complaint rate and the Bounce rate per
 Sending domain (ADR 0011), computed from the Delivery notices its Integrations' Ingest hooks bring back. The
@@ -25,19 +25,13 @@ header itself: the sender sets `a` and `b` through the tags `ses:feedback-id-a` 
 itself and hands SES the raw bytes (ADR 0010), so a header SES adds is not under the Workspace's
 DKIM signature.
 
-The Postmaster Tools API (v2) returns, per domain and day, metrics the caller names, among them
-`SPAM_RATE` and `FEEDBACK_LOOP_SPAM_RATE` for a given identifier, aggregated by the From header's
-domain by default; a separate call returns the domain's compliance status with Gmail's sender
-requirements, `COMPLIANT` or `NEEDS_WORK`, per requirement. The read scope is
-`postmaster.traffic.readonly`.
-
 ## Decision
 
 ### Scope
 
-- **This decision covers the `Feedback-ID` header, Gmail Postmaster Tools and content checks.** The
-  ARF feedback loops arrive by mail, so they belong to inbound mail, decided on its own; complaints
-  that a provider forwards (SES does) already reach Suppression. Seed tests of inbox placement and
+- **This decision covers the `Feedback-ID` header and content checks.** The ARF feedback loops arrive by
+  mail, which the app does not receive; complaints that a provider forwards (SES does) already reach
+  Suppression. Gmail's figures are read by the customer in Postmaster Tools. Seed tests of inbox placement and
   Microsoft SNDS are left out: SNDS reports by IP, and a provider's IPs are shared.
 
 ### Feedback-ID
@@ -61,30 +55,6 @@ requirements, `COMPLIANT` or `NEEDS_WORK`, per requirement. The read scope is
   it. A message that cannot carry the header is still sent: it is an observation aid, unlike the
   unsubscribe headers whose absence fails a send (ADR 0012).
 
-### Gmail Postmaster Tools
-
-- **A Workspace may connect Gmail Postmaster Tools with a Google account, with the read scope
-  only.** Once a day the app reads, for each of its Sending domains that the account may read in
-  Postmaster Tools, what the API returns: the domain's spam rate, the spam rate of each `Feedback-ID`
-  identifier Gmail reports, so per Broadcast and Automation where the volume is enough, and the
-  domain's compliance status.
-- **It is shown beside the Workspace's own figures, labelled as Gmail's and as the whole domain's.**
-  Gmail counts every message with that From domain, the domain's other mail streams included (ADR
-  0012), so it is not the Workspace's own rate. The figures are of the latest day Gmail reported,
-  which is a day or more behind; a day Gmail skipped for low volume shows as no data, never as zero.
-- **Gmail's own verdict is the item of Needs attention**: a compliance status of `NEEDS_WORK`, with
-  the requirement Gmail names. The app sets no threshold of its own on Gmail's figures, and they
-  never hold or stop a send.
-- **The Instance operator configures the Google OAuth client.** Without one, the connection is not
-  offered. The grant is kept encrypted, as an Integration's credentials are.
-- **The connection is a configuration change**: it needs `sending_domains:manage`, it is audited
-  (ADR 0022), and it names the Member who made it. It ends when that Member's Membership ends, and an
-  expired or revoked grant is an item of Needs attention of its own, never figures quietly growing
-  old.
-- **What Gmail reported is stored by day**, per Sending domain and identifier, because it cannot be
-  derived from the app's own Events. It is never deleted by age (ADR 0215), only
-  with its Sending domain. A disconnected account keeps what was read and reads nothing more.
-
 ### Content checks
 
 - **An email is checked against fixed rules, never scored.** The rules that read the message are in
@@ -101,19 +71,13 @@ requirements, `COMPLIANT` or `NEEDS_WORK`, per requirement. The read scope is
 ## Consequences
 
 - Outbound send writes or passes the `Feedback-ID` by route; the Instance gains a SenderId setting.
-- The Workspace gains a Postmaster Tools connection, a daily read and its stored days; the Instance
-  gains the Google OAuth client settings; Needs attention gains Gmail's `NEEDS_WORK` and a lost
-  grant.
 - The email editor, Schedule and Publish gain the content checks.
-- The ARF feedback loops move to the inbound mail decision.
 
 ## Considered options
 
-- **Reading Gmail's reputation.** Postmaster Tools no longer reports it.
-- **A threshold of the app's own on Gmail's rate.** Gmail states its own verdict; a second line
-  would disagree with it.
-- **Holding sends on Gmail's spam rate.** It is a day late and covers Gmail alone; the Workspace's
-  own Complaint rate is what automated decisions read.
+- **Connecting Postmaster Tools and showing its figures.** It asks a Google OAuth client of whoever runs an
+  Instance, for figures that come a day late, for a whole domain and only above a volume. The customer reads them at
+  Google, broken down by the `Feedback-ID`.
 - **A Feedback-ID only on marketing mail.** Transactional mail shares the domain's reputation, and a
   complaint about it is worth seeing apart.
 - **A built-in spam score.** See above; the rules say what to fix, a score does not.

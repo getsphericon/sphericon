@@ -35,8 +35,8 @@ message, and a preview text that repeats the subject wastes the line.
     the zero-width space of the editor's code block, which writes each space of code as U+00A0 U+200D
     U+200B: a U+200B right after U+00A0 U+200D is not listed;
   - a From whose local part is a no-reply word (`noreply`, `no-reply`, `donotreply`, `do-not-reply`),
-    where the message has a From (a Broadcast, an Automation's email step); a Reply-To once there is
-    one to read (ADR 0131).
+    where the message has a From (a Broadcast, an Automation's email step); a Reply-To once the check reads
+    the Sending domain's default (ADR 0257).
 - **A preview text equal to its subject is not checked** until a message has a preview text to
   compare: the editor's document has no field for one and renders none, and a raw HTML body has none
   either, so the rule could never fire.

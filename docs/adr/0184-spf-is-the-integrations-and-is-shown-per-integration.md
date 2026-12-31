@@ -8,8 +8,8 @@ build: [1756, 1757, 1758]
 
 [[0010-sending-domains-native-dkim]] gates sending on DKIM alone and shows SPF and DMARC. SPF was not checked
 anywhere, and the record shown was `v=spf1 include:amazonses.com ~all` on the domain itself whatever carried the
-mail. It did nothing in any case: SPF is checked on the envelope domain (`Return-Path`), which is the provider's
-(ADR 0131), not the Sending domain.
+mail. It did nothing in any case: SPF is checked on the envelope domain (`Return-Path`), which is the provider's,
+not the Sending domain.
 
 An envelope aligned with the Sending domain exists only where the provider is told to use one: Amazon
 SES's custom MAIL FROM is a setting of the SES identity (a subdomain, with an MX record to SES and an
@@ -45,7 +45,7 @@ certain; an aligned envelope meets both.
   degraded when it falls back. An envelope never set is a recommendation on the page, not an item.
 - **The checks run with the daily re-check of ADR 0010.** DKIM stays the one gate: SPF never holds or
   refuses a send.
-- **The Return-Path stays the provider's (ADR 0131)**: an aligned envelope is a subdomain the sender
+- **The Return-Path stays the provider's**: an aligned envelope is a subdomain the sender
   delegates to the provider, which still receives the bounces.
 
 ## Considered options

@@ -5,9 +5,9 @@ reach destination D (the channel-specific address: email, phone, messenger id) i
 
 1. (C, D) in the **Suppression** list → never.
 2. (C, D) **Unsubscribed** from _everything_ → never.
-3. (C, D) **Unsubscribed** from any source that covers the message → never: S itself, all Broadcasts for an
-   issue of a Broadcast series ([[0135-a-broadcast-series-makes-an-ordinary-broadcast-at-each-occurrence]]), and
-   the Topic S belongs to ([[0276-a-topic-is-an-optional-sending-source-over-several-senders]]).
+3. (C, D) **Unsubscribed** from any source that covers the message → never: S itself (`broadcasts` for a Broadcast
+   and for an issue of a Broadcast series), and the Topic its sender belongs to, each checked on its own
+   ([[0276-a-topic-is-an-optional-sending-source-over-several-senders]]).
 4. The Contact is in the Workspace's **Control group** → never
    ([[0163-a-workspaces-control-group-receives-no-marketing]]).
 5. The positive facts the Channel asks for are missing → never: a **Confirmation**
@@ -19,8 +19,8 @@ Transactional messages skip layers 2 to 5 but still respect Suppression. Consent
 opt-out never silences SMS. Targeting is always a Segment; every layer only _subtracts_ from a send.
 
 A sending source is automatic: it _is_ the sender. Each Automation is its own unsubscribe scope, all Broadcasts
-share one ("broadcasts"), inside which each series has a narrower one, plus a reserved "everything" scope. A
-Topic is the one source a Workspace may author, over several senders, and it is optional. The default in-email
+share one ("broadcasts"), a Broadcast series' issues included, plus a reserved "everything" scope. A Topic is
+the one source a Workspace may author, over several senders, and it is optional. The default in-email
 unsubscribe link is scoped to the source; "from everything" is a separate, deliberate action, so a per-source
 unsubscribe never silently loses the whole contact.
 

@@ -27,7 +27,7 @@ to parse.
 ## Decision
 
 - **A leaf is a member of a discriminated union by `kind`**, each kind with typed fields of its own:
-  a Contact attribute, a Tag, Telegram and SMS reachability, a Custom field, a Score, an `event`
+  a Contact attribute, a Tag, Telegram and SMS reachability, a Custom field, an `event`
   count, an `order` test, a property test, the sent-by test of a message's System event (ADR 0180),
   and the test of an Enrollment's own message. Its operators are typed by the value it tests (text,
   number, moment, presence), so a text operator on a number is not a value the type holds.
@@ -54,7 +54,7 @@ to parse.
   types; the editor and MCP are built from the place's type.
 
 - **What depends on data stays a check at save**: a key's form; that a named Tag, Custom field,
-  Score, Broadcast or Automation exists; that a named send Step or Wait for event can come before;
+  Broadcast or Automation exists; that a named send Step or Wait for event can come before;
   that a sent-by test filters a message's System event.
 - **Whether a Condition can be unknown is read from its leaves.** It can when it holds an engagement
   count of `email.opened`, `email.clicked`, `sms.clicked` or `telegram.clicked` (with or without a

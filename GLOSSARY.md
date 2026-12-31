@@ -406,8 +406,8 @@ _Avoid_: TTL, expiry (a Site message's **Expiry** ends it and deletes nothing), 
 analytical or evidentiary Event (every Event is kept)
 
 **Condition**:
-A tree of tests (a combinator over nested groups) on a Contact's fields, custom fields, Tags, past
-Events and **Scores**; when a Rule, a **Branch** or a **Wait for event** evaluates it, on the properties of
+A tree of tests (a combinator over nested groups) on a Contact's fields, custom fields, Tags and past
+Events; when a Rule, a **Branch** or a **Wait for event** evaluates it, on the properties of
 the Event that triggered the Rule or the Enrollment, or that the wait awaits; and in a Branch alone,
 on whether the Enrollment's own messages were opened or clicked. A test of engagement (an open, a
 click) is unknown for a Destination that is not tracked; a Segment or a Rule reads an unknown result
@@ -439,15 +439,6 @@ A **Leaf** that tests one property of an Event, naming whose Event it is (its su
 the triggering Event) and the property's key apart, so a key holding a dot is one key. A test of a list
 holds when one element passes the whole filter it carries.
 _Avoid_: Trigger field, prefixed key
-
-**Score**:
-A named definition of the Workspace whose value for a Contact is computed when it is read, never
-stored: points for the Contact's Events of chosen actions within its window, capped per action, and
-for Conditions on the Contact that hold. Opens and clicks never count. A Condition reads it as a
-number, and the Contact's page shows which component gave how many points. It may have one
-threshold: a rise across it caused by an Event or a write of the Contact records
-`contact.score_reached`; every other change of that state is silent.
-_Avoid_: Lead score (it scores any Contact), rating, points field, engagement score
 
 **Segment**:
 A named, reusable Condition: "which contacts match these conditions", the one targeting
@@ -692,14 +683,14 @@ _Avoid_: Blacklist, denylist, do-not-mail
 **Sending source** (the unsubscribe scope):
 The unit a Contact unsubscribes from. It is automatic: the source _is_ the sender, unless the
 Workspace gathers several senders under a **Topic**, the one source it authors. Each Automation is its own scope (unsubscribing from one drip leaves the
-others untouched); all Broadcasts share one scope ("broadcasts"), inside which each **Broadcast
-series** is a narrower one of its own, so leaving "broadcasts" leaves every series too; and a reserved _everything_
+others untouched); all Broadcasts, the issues of a **Broadcast series** included, share one scope
+("broadcasts"); and a reserved _everything_
 scope is the deliberate "leave entirely" opt-out (kept separate so a per-source unsubscribe
 never silently loses the whole contact). A source only ever _subtracts_ opt-outs from a send
 — it is never a target set ("send to everyone subscribed to source X" is the rejected List
 model leaking back; targeting is always a Segment). The email's footer, written by its author (the
 system adds the link when it is missing), carries one link, to the **Preference page** ("unsubscribe
-or change your preferences"), where an Automation or a Broadcast series is shown by its **Public name**.
+or change your preferences"), where an Automation is shown by its **Public name**.
 _Avoid_: List, mailing list, subscription group
 
 **Topic**:
@@ -710,9 +701,8 @@ person receives it until they leave it, and it is never an audience. It is archi
 _Avoid_: Category, subscription type, list, tag
 
 **Public name**:
-The name the **Preference page** shows a person for an Automation or a **Broadcast series** they
-receive: written for that person, never the Workspace's own name for it, which the page never
-publishes. An Automation that sends cannot be published without one, nor a series created.
+The name the **Preference page** shows a person for an Automation they receive: written for that person, never the Workspace's own name for it, which the page never
+publishes. An Automation that sends cannot be published without one.
 _Avoid_: Display name (the sender's display name is the From name), label
 
 **Unsubscribe** (the record):
@@ -917,7 +907,7 @@ Recipient. An SMS Broadcast needs an SMS Sender in the Workspace to be created a
 **Segment version** that is latest then, so a later edit of the Segment does not change who the Broadcast reaches;
 the pinned version is resolved and **frozen into Recipients at send time**, then filtered per-recipient by
 Send-eligibility. Sends under the
-shared "broadcasts" unsubscribe scope, or its series' scope inside it, which, like every Unsubscribe, is separate per Channel. There is no "active contacts" audience — eligibility is
+shared "broadcasts" unsubscribe scope, or its **Topic**'s, which, like every Unsubscribe, is separate per Channel. There is no "active contacts" audience — eligibility is
 derived, not a contact status. "Audience" is prose for whoever a Broadcast reaches; the thing
 that picks them is always a Segment, and names say Segment.
 _Avoid_: Campaign, newsletter blast, mailshot, email blast
@@ -1201,8 +1191,7 @@ and enrolls nobody while its Enrollments stay.
 _Avoid_: Workflow, flow, journey, drip, campaign
 
 **Automation version**:
-One copy of an Automation's definition: its Trigger, its exit and goal events, whether a reply ends
-an Enrollment (under **Reply handling**), and its Steps (each send step names its own Sender). The **live
+One copy of an Automation's definition: its Trigger, its exit and goal events, and its Steps (each send step names its own Sender). The **live
 version** is the one new Enrollments begin on; the **draft** is a newer version that edits are
 written into, rewritten in place until it is published. A live version is never rewritten, and an
 Enrollment stays on the version it began on. The name belongs to the Automation, not to a version.
@@ -1465,9 +1454,9 @@ _Avoid_: Dry run, simulation
 **Broadcast series**:
 A Versioned definition that makes an ordinary Broadcast, an **issue**, at each occurrence of its
 weekly or monthly schedule in the Workspace time zone, from the content and the **Segment version**
-its live version pinned at Publish. It is its own Sending source. With a feed, an issue carries the items new since the
-last one, and an occurrence with none, or with an unreadable feed, is skipped; so is one while the
-previous issue is still sending.
+its live version pinned at Publish. An issue carries the items of the series' feed that are new since the last one, and
+an occurrence with none, or with an unreadable feed, is skipped; so is one while the previous issue is still
+sending. It sends as any Broadcast does, under "broadcasts" or its **Topic**.
 _Avoid_: Recurring campaign, newsletter, RSS campaign, drip (that is an Automation)
 
 **Template** (email template):
@@ -1586,8 +1575,7 @@ _Avoid_: Dependency, reference, in use
 
 **Definition use**:
 A definition that names a row: a Segment's Condition, the live version or the draft of a kept
-Automation, Rule or Broadcast series, a **Segment version** an armed use pinned, a **Result** of the **Results list**, or a
-**Score**. A row in Definition
+Automation, Rule or Broadcast series, a **Segment version** an armed use pinned, or a **Result** of the **Results list**. A row in Definition
 use is not deleted, nor changed in a way the definition would stop reading (a Custom field's type).
 _Avoid_: Dependency, reference, in use
 
@@ -1829,13 +1817,6 @@ Broadcast or Automation, or a fixed word such as `transactional`) and an opaque 
 written by sphericon or passed to the provider that writes it, never both. Gmail
 reports its rates per identifier in Postmaster Tools, in aggregate and only above a volume.
 _Avoid_: Campaign header, tracking header
-
-**Postmaster data**:
-What Gmail Postmaster Tools reported for a Workspace's Sending domain on a day, read through a
-connected Google account: Gmail's spam rate for the whole domain and per **Feedback-ID**
-identifier, and its compliance status. Shown beside the Workspace's own rates as Gmail's; it never
-holds a send.
-_Avoid_: Reputation (Gmail no longer reports it), Gmail stats
 
 **Content check**:
 A fixed rule an email is checked against before it is sent, by the email lint (images without text, a
@@ -2127,20 +2108,8 @@ retry schedule. During an **Endpoint pause** it waits, and goes when the pause e
 that wait. If the endpoint is disabled before it goes, its delivery is sent once the endpoint is enabled.
 _Avoid_: Replay, resend, retry
 
-**Reply handling**:
-An option of a Sending domain under which its emails carry a `Reply-To` on `reply.<domain>` with the
-Outbound message's reply token (and a Broadcast's or Automation's a `mailto:` unsubscribe there), so
-replies come back through the provider's inbound route. A reply with a valid token is recorded (`email.replied`,
-`email.auto_replied`) and forwarded to the **Reply mailbox**; mail without one is dropped.
-_Avoid_: Reply tracking, inbox, two-way email
-
-**Reply mailbox**:
-The team's address a Sending domain forwards replies to under **Reply handling**: each forward comes
-from the domain, in the person's name, with the person's address as its `Reply-To`.
-_Avoid_: Reply-To address (that is a **Default Reply-To** or a reply token's address), support inbox
-
 **Default Reply-To**:
-The optional `Reply-To` address of a Sending domain, carried by its emails when **Reply handling** is off and the message names none of its own. Under Reply handling the reply token's address comes first; with neither there is none. A Sender, being only the transport, carries none; the **System sender** sets its own from the Instance's configuration. Not the **Reply mailbox**, which is where replies are forwarded to.
+The optional `Reply-To` address of a Sending domain, carried by its emails when the message names none of its own; with neither there is none. A Sender, being only the transport, carries none; the **System sender** sets its own from the Instance's configuration.
 _Avoid_: Reply-To address (unqualified)
 
 **Ingest hook** (inbound provider webhook):
@@ -2186,8 +2155,7 @@ at the level of the address.
 _Avoid_: Delivery failure (delivery and delay are not failures), Bounce event (it also covers complaints)
 
 **Inbound message**:
-What a person sent on a Channel, as one Inbound adapter parsed it (on email, through the provider's inbound
-route, under **Reply handling**): the Channel, the Destination it came from, the chat it came in where the Channel has one (a Telegram chat id), its text, the payload of
+What a person sent on a Channel other than email, as one Inbound adapter parsed it: the Channel, the Destination it came from, the chat it came in where the Channel has one (a Telegram chat id), its text, the payload of
 a button they pressed, and the provider's ids of the message and of the event (the core
 deduplicates on the event id). sphericon reads it for what it means on
 its Channel (a `/start` with a token binds the chat, a STOP keyword opts out) and, from a known
@@ -2206,7 +2174,7 @@ _Avoid_: Status update, opt-out (that is one of its consequences)
 **Start token**:
 The single-use, opaque token sphericon issues so that what a person sends with it is tied to the
 Contact or Visitor it was issued to: a Telegram bot link (`t.me/<bot>?start=<token>`) binds the
-chat that starts with it; a prefilled `START <token>` text on SMS or WhatsApp, from an On-site form,
+chat that starts with it; a prefilled `START <token>` text, on SMS from an On-site form or on WhatsApp from a Contact's link,
 confirms the number and gives it to that Contact or Visitor. Issued by a merge tag in a message, by
 the tracker for the current Visitor, or through the API (for a Contact: `/api` and the Contact
 card's "Copy Telegram link" and "Copy WhatsApp link", a `wa.me` link whose prefilled START gives the
@@ -2563,7 +2531,7 @@ console shows severity by that order alone: blocked, some mail does not go out (
 lost its DKIM record, a Sender whose provider stopped the account, a Broadcast held by a check
 of its own, an active Automation whose email steps a send would hold now, a Workspace without a
 postal address); degraded, mail goes out later, in part or at risk (the **Abuse warning**,
-a `NEEDS_WORK` in **Postmaster data** or a lost Postmaster grant, a spent Send cap or Provider
+a spent Send cap or Provider
 limit, a Broadcast scheduled within a day that the Send cap or its Connection's Provider limit will slow, a provider's probation or
 sandbox, a provider that has not answered an account for an hour while its mail waits, a Sending domain
 without DMARC, a Mailbox provider that rejects a Sending domain's mail (**Sender rejection**), an email Sender with no Inbound adapter, so no bounce or
@@ -2914,9 +2882,8 @@ _Avoid_: Hidden input, tracking parameter
 **Form block**:
 One piece of content in the On-site form editor design (ADR 0094). Blocks include headings,
 text, images, email fields, Questions, Hidden fields, buttons and two columns of blocks. The design lets an author see
-what the site will show and change or hide a block on a phone. Planned opt-in blocks include
-a Telegram start button, a web push button and a prefilled START link for SMS or WhatsApp
-with a QR code on desktop (ADR 0088).
+what the site will show and change or hide a block on a phone. One opt-in block is planned:
+a prefilled START link for SMS, with a QR code on desktop (ADR 0088).
 _Avoid_: Element, widget, component
 
 **Form host**:

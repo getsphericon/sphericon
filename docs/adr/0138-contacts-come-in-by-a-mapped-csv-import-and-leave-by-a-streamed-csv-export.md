@@ -93,7 +93,7 @@ only the Images of a Workspace's image library (ADR 0078).
 
 - **A CSV import starts nothing by default.** Its Events are history, as a Backfill's are
   ([[0044-history-arrives-as-a-backfill-and-a-live-event-never-claims-to-be-old]]): they enroll no one, fire no Rule,
-  record no `contact.score_reached`, end no Enrollment as an exit or goal Event, satisfy no Wait for
+  end no Enrollment as an exit or goal Event, satisfy no Wait for
   event and reach no Webhook endpoint: importing fifty thousand old Contacts must neither send them a
   welcome series nor flood the customer's endpoints.
 - **One history mark on the envelope every Event carries** says so and names the import's job. The consumers read it

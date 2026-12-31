@@ -29,12 +29,11 @@ modelled and stay out.
   handlers stay thin adapters ([[0102-the-core-is-layered-and-an-operation-across-modules-is-a-use-case]]).
 - **Send is a second lock.** The agent authors by default (draft / inactive). A send-class operation is one
   whose declared effect is `send` ([[0182-an-operation-declares-its-effect-and-mcp-hints-follow-it]]): an Email
-  send, a Confirmation request, a Broadcast's Schedule and Unschedule, the Publish of an Automation, a Rule or a
-  Broadcast series, and the cancelling of a series' occurrence
-  ([[0135-a-broadcast-series-makes-an-ordinary-broadcast-at-each-occurrence]]). It needs its own `/api` scope
-  (`emails:send`, `confirmations:send`, `broadcasts:send`, `automations:publish`) **and**, over MCP, the extra
-  `mcp:send` scope; without `mcp:send` it is not even listed. So "AI is an author, not a sender" is opt-in per
-  token, not absolute. Three things stand beside the lock:
+  send, a Confirmation request, a Broadcast's Schedule and Unschedule, and the Publish of an Automation, a Rule
+  or a Broadcast series ([[0135-a-broadcast-series-makes-an-ordinary-broadcast-at-each-occurrence]]). It needs
+  its own `/api` scope (`emails:send`, `confirmations:send`, `broadcasts:send`, `automations:publish`) **and**,
+  over MCP, the extra `mcp:send` scope; without `mcp:send` it is not even listed. So "AI is an author, not a
+  sender" is opt-in per token, not absolute. Three things stand beside the lock:
   - **A person approves what an agent sends**, each time or, for one address, in advance
     ([[0365-a-person-approves-what-an-agent-sends]]).
   - **No write goes around it.** An edit of an active Automation or Rule writes a draft

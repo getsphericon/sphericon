@@ -1,3 +1,7 @@
+---
+build: [4454]
+---
+
 # Phone consent from an On-site form comes from a message the person sends
 
 An On-site form (ADR 0085) posts through the tracker's public collect key, so a submit proves only
@@ -14,9 +18,9 @@ code sent through the customer's SMS Integration (getsphericon/sphericon#954).
   SMS-pumping target (OWASP OAT-003), and Twilio, AWS and Braze bill the sender: the customer, and on
   a self-hosted Instance only the customer. A code is also a message before consent, which ADR 0077
   rules out. ADR 0077 stands: sphericon runs no SMS double opt-in of its own.
-- **The phone writes first.** A form's SMS or WhatsApp element opens an `sms:` or `wa.me` link
-  prefilled with `START <token>` on a phone, and shows the same as a QR code on a desktop, as
-  Klaviyo's tap-to-text and Attentive's Two-Tap do. The token is a Start token (ADR 0254) issued to
+- **The phone writes first.** A form's SMS element opens an `sms:` link prefilled with
+  `START <token>` on a phone, as Klaviyo's tap-to-text and Attentive's Two-Tap do, and shows the same
+  as a QR code on a desktop. The token is a Start token (ADR 0254) issued to
   the current Visitor. Nothing is sent to the number before the person writes. The START records a
   Confirmation with the existing provenance `keyword` and lifts an opt-out, as ADR 0077 already has
   it; a provider that recognises START with trailing text also lifts its own block.
@@ -31,7 +35,7 @@ code sent through the customer's SMS Integration (getsphericon/sphericon#954).
 - **The element names its Integration,** the Channel's default unless the author picks another; it
   must receive inbound messages. Publish is refused (409, ADR 0065) while that
   Integration is disabled, archived or receives no inbound messages. A customer whose provider
-  cannot deliver inbound messages collects no SMS or WhatsApp consent through forms.
+  cannot deliver inbound messages collects no SMS consent through forms.
 - **The confirmation text after opt-in** that CTIA asks for is the provider's START auto-reply where
   it has one (Twilio's Advanced Opt-Out); otherwise the customer's welcome Automation triggered by
   `sms.confirmed` sends it, as a marketing message after consent. sphericon still sends no
@@ -45,9 +49,10 @@ code sent through the customer's SMS Integration (getsphericon/sphericon#954).
   ([[0428-marketing-email-goes-only-to-a-verified-address]]). With that switch off, it sends one only to an
   address that left everything. A form submit never lifts an `everything` Unsubscribe or a Suppression:
   returning through a form always takes the confirmation email.
-- **Web push and Telegram need nothing new:** the push button calls `subscribeToPush()` on the
-  click, the Telegram button opens `t.me` with the Visitor's Start token, and the Binding is the
-  opt-in (ADR 0075, 0254).
+- **SMS is the only Channel a form has a button for.** Meta delivers no marketing template to a US number, so
+  WhatsApp consent from a US form could not be used. A web push or Telegram Binding of an anonymous Visitor
+  reaches no Contact (ADR 0171, 0179), and a popup is shown to anonymous Visitors first. The customer's own page may
+  still call `subscribeToPush()` or open the Telegram start link (ADR 0084).
 - **Bots are slowed by proof-of-work.** Every Form submit carries an invisible proof-of-work solution
   (ALTCHA-style, verified in Go) beside the per-Workspace and per-IP collect limits. A honeypot and a minimum
   fill time answer a caught bot with success, and the limit on confirmation emails to one address also holds
@@ -58,8 +63,6 @@ code sent through the customer's SMS Integration (getsphericon/sphericon#954).
 
 ## Consequences
 
-- Whether a `wa.me` message the person sends counts as a WhatsApp marketing opt-in is not stated
-  by Meta (Klaviyo treats it as one); it is the best option found, not a guarantee. The customer's
-  disclosure and carrier registration need their own counsel.
+- The customer's disclosure and carrier registration need their own counsel.
 - Whether Twilio and other providers treat `START <token>` as START is checked when the SMS
   element is specified.

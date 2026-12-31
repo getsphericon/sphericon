@@ -44,7 +44,7 @@ count with no window reads the whole history.
   refuses an archived Automation (ADR 0100): an Enroll sends new work into the Automation, a filter
   only reads the Events it already left. A save naming one the Workspace does not have is refused. The editor offers the kept ones, and the archived ones on request, marked as archived. A
   Broadcast or Automation is therefore not Definition use and the Removal check does not read it.
-- **A filter that names a Tag, Custom field or Score is Definition use**, as ADR 0133 has it for a
+- **A filter that names a Tag or Custom field is Definition use**, as ADR 0133 has it for a
   matcher: the Removal check reads the filters of a Segment's, a Rule's and an Automation's
   Conditions, so such a definition cannot be removed while a kept one names it, and a Segment never
   turns into "no one" without a word.

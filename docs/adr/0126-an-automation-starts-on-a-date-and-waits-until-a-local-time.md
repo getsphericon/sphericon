@@ -17,7 +17,7 @@ time zone is optional.
 
 ### Scope
 
-- **This decision covers a date Trigger and a Wait until step.** A send repeated on a schedule is a
+- **This decision covers a date Trigger and a Wait until step.** A digest sent on a schedule is a
   Broadcast's concern ([[0135-a-broadcast-series-makes-an-ordinary-broadcast-at-each-occurrence]]):
   through an Automation it would enroll the whole audience every week. Quiet hours for SMS, which law
   sets in some countries, are a guard of Outbound send, not a Step an author may forget

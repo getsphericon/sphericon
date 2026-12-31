@@ -1,5 +1,5 @@
 ---
-build: [3058, 3069, 3070, 3071, 3072, 4448]
+build: [3058, 3069, 3070, 3071, 3072, 4448, 4454]
 ---
 
 # On-site form figures are kept in a daily rollup, and a form takes no attribution
@@ -12,12 +12,11 @@ Automation of a Contact's last human click on any Channel (ADR 0083). Decided in
 
 ## Decisions
 
-- **Figures, as the form tools report them:** views (`shown`), submits, submit rate (submits /
-  views, as Klaviyo and OptinMonster count it), closes, clicks on a URL button, new Contacts the
-  form created, Confirmations it brought per Channel (email double opt-in, SMS and WhatsApp START
-  carrying its token) and web push and Telegram Bindings from its buttons. Per day in the Workspace
-  time zone (ADR 0057), split by device. Unique visitors are not counted. A form shown on purpose
-  (the URL parameter or a draft preview, ADR 0089) records nothing.
+- **Figures, as the form tools report them:** views (`shown`), submits, submit rate (submits / views, as Klaviyo
+  and OptinMonster count it), closes, clicks on a URL button, new Contacts the form created, Confirmations it
+  brought per Channel (email double opt-in, an SMS START carrying its token). Per day in the Workspace time zone
+  (ADR 0057), split by device. Unique visitors are not counted. A form shown on purpose (the URL parameter or a
+  draft preview, ADR 0089) records nothing.
 - **A daily rollup keeps them.** One row per form, version, day and device holds the counters, added to as the
   Events are recorded, and lives as long as the form. It also counts the submits a bot check caught, as `spam`
   and apart from the submits
