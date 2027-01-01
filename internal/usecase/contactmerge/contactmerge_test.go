@@ -2,6 +2,7 @@ package contactmerge_test
 
 import (
 	"testing"
+	"time"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -17,10 +18,12 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/migrate"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
+	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/usecase/contactmerge"
 	"github.com/getsphericon/sphericon/internal/vocabulary/analyticsremovalkind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
@@ -183,4 +186,36 @@ func TestAMergeCarriesADenialWithoutTrackingEvents(t *testing.T) {
 	for _, envelope := range env.QueuedEnvelopes(t) {
 		assert.Contains(t, []string{events.NameAuditEntry, systemevent.ContactMerged}, envelope.Name)
 	}
+}
+
+// A User's deletion holds their row, and erases their Contact under it, while the Merge moves the reference.
+func TestAMergeOfAUsersContactWaitsForTheirDeletionAndHoldsNoContactMeanwhile(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.Committed())
+	uc := testhelper.Module[*contactmerge.UseCase](env)
+	s := env.DB.Scoped(fixtures.ActivityDestinationID)
+	choice := contactmerge.Choice{OtherID: fixtures.ContactActivityRheaID}
+	preview, err := uc.Preview(t.Context(), s, fixtures.ContactActivityCrmHeldID, choice)
+	require.NoError(t, err)
+	merged := make(chan error, 1)
+
+	err = env.Bus.WithinTx(t.Context(), func(tx *ent.Client) error {
+		_, err := testhelper.Module[*users.Module](env).LockIn(t.Context(), tx, fixtures.ActivityRheaID)
+		require.NoError(t, err)
+		go func() {
+			// test writes: the Merge beside the deletion is the operation under test
+			merged <- uc.Merge(t.Context(), s, fixtures.ContactActivityCrmHeldID, contactmerge.Confirmation{
+				Choice: choice, Token: preview.Token, UserID: fixtures.ActivityDestinationOwnerID,
+			})
+		}()
+		require.Eventually(t, func() bool {
+			waiting, err := testhelper.LockWaiters(t.Context(), env.SQLDB)
+			return err == nil && waiting > 0
+		}, 10*time.Second, 10*time.Millisecond, "the merge did not reach the User")
+		// test writes: the Erasure is the step of the deletion that takes the Contact's lock
+		return testhelper.Module[*contacterasure.UseCase](env).EraseOfUsersIn(t.Context(), tx, fixtures.ActivityRheaID)
+	})
+
+	require.NoError(t, err, "the deletion does not deadlock with the merge")
+	refused := testhelper.Receive(t, merged, "the merge ends")
+	require.ErrorIs(t, refused, contactmerge.ErrContactNotFound)
 }

@@ -7047,6 +7047,35 @@
   workspace_id: 922300
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+- id: 1110040 # fixture: ContactActivityTara
+  source: data_source
+  revision: 1
+  subject_id: 'user:4300044'
+  email: tara@activitydestination.test
+  email_verified_at: '2026-01-01 00:00:00'
+  email_verified_via: server
+  first_name: Tara Sametime
+  user_id: 4300044
+  workspace_id: 922300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1110041 # fixture: ContactActivityToby
+  source: data_source
+  revision: 1
+  subject_id: 'user:4300045'
+  first_name: Toby Sametime
+  user_id: 4300045
+  workspace_id: 922300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1110042 # fixture: ContactActivityTobyHolder
+  source: api
+  revision: 1
+  subject_id: 'crm-41'
+  email: toby@activitydestination.test
+  workspace_id: 922300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
 # SegLinesErasure: the buyer of the Order of lines the Erasure leaves (segments_order_lines_test.go).
 - id: 1110010 # fixture: ContactSegLinesErasureBuyer
   source: manual

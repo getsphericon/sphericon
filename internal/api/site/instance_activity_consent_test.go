@@ -13,11 +13,13 @@ import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	staffapi "github.com/getsphericon/sphericon/gen/staff"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signupitems"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
 
@@ -81,26 +83,24 @@ func changeMailingsConsent(t *testing.T, env *testhelper.TestEnv, user *siteapi.
 	env.PerformEnqueuedJobs(t, jobs.InstanceActivityContactArgs{})
 }
 
-func contactEmailConsent(t *testing.T, reader *siteapi.Client, workspaceID int64, id siteapi.EntityID) siteapi.ChannelConsent {
+// emailState is whether the Contact may receive marketing by email, as Send eligibility decides it.
+func emailState(t *testing.T, env *testhelper.TestEnv, contactID int64) eligibility.State {
 	t.Helper()
-	consent, err := reader.SiteContactConsentsGet(t.Context(), siteapi.SiteContactConsentsGetParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](workspaceID), ContactID: id,
-	})
+	c := storedContact(t, env, contactID)
+	states, err := eligibility.New().States(t.Context(), env.DB.Scoped(c.WorkspaceID), []*ent.Contact{c})
 	require.NoError(t, err)
-	email, ok := lo.Find(consent.Channels, func(c siteapi.ChannelConsent) bool { return c.Channel == siteapi.ChannelStateChannelEmail })
-	require.True(t, ok)
-	return email
+	return states[c.ID][channels.Email]
 }
 
 // provedContact is the Contact the proof of the address wrote in the Activity Workspace.
-func provedContact(t *testing.T, env *testhelper.TestEnv, address string) siteapi.EntityID {
+func provedContact(t *testing.T, env *testhelper.TestEnv, address string) int64 {
 	t.Helper()
 	env.PerformEnqueuedJobs(t, jobs.InstanceActivityEventArgs{})
-	return eid(userContact(t, env, fixtures.ActivityDestinationID, userByEmail(t, env, address).ID).ID)
+	return userContact(t, env, fixtures.ActivityDestinationID, userByEmail(t, env, address).ID).ID
 }
 
 // proveAgreeing signs up a User who agreed, proves the address, and returns their Contact.
-func proveAgreeing(t *testing.T, env *testhelper.TestEnv, address string) siteapi.EntityID {
+func proveAgreeing(t *testing.T, env *testhelper.TestEnv, address string) int64 {
 	t.Helper()
 	verifyAgreeing(t, env, "Agreeing User", address)
 	return provedContact(t, env, address)
@@ -136,43 +136,42 @@ func TestAnAutomationOnEmailConfirmedMailsAUserWhoAgreedAndNotOneWhoDidNot(t *te
 // request sequence: the answers a person gives one after another are the rule.
 func TestTakingTheConsentBackUnsubscribesTheContactAndAgreeingAgainReturnsIt(t *testing.T) {
 	env := testhelper.Setup(t)
-	reader := env.SiteActor(t, fixtures.ActivityDestinationOwnerEmail)
 	const address = "changes-their-mind@example.com"
 	id := proveAgreeing(t, env, address)
 	user := env.SiteActor(t, address)
-	agreed := contactEmailConsent(t, reader, fixtures.ActivityDestinationID, id)
+	agreed := emailState(t, env, id)
+	consented := wordingsOf(t, env, address)
 
 	changeMailingsConsent(t, env, user, false)
-	withdrawn := contactEmailConsent(t, reader, fixtures.ActivityDestinationID, id)
+	withdrawn := emailState(t, env, id)
+	afterWithdrawal := wordingsOf(t, env, address)
 	changeMailingsConsent(t, env, user, true)
-	again := contactEmailConsent(t, reader, fixtures.ActivityDestinationID, id)
+	again := emailState(t, env, id)
+	consentedAgain := wordingsOf(t, env, address)
 
-	assert.Equal(t, siteapi.ChannelStateMayReceive, agreed.State)
-	assert.False(t, agreed.Confirmation.Null)
-	assert.Equal(t, siteapi.ChannelStateOptedOut, withdrawn.State)
-	assert.True(t, withdrawn.Confirmation.Null)
-	assert.Equal(t, siteapi.ChannelStateMayReceive, again.State)
-	assert.False(t, again.Confirmation.Null)
+	news := []string{string(currentNewsLine)}
+	assert.Equal(t, eligibility.StateMayReceive, agreed)
+	assert.Equal(t, news, consented)
+	assert.Equal(t, eligibility.StateOptedOut, withdrawn)
+	assert.Empty(t, afterWithdrawal)
+	assert.Equal(t, eligibility.StateMayReceive, again)
+	assert.Equal(t, news, consentedAgain)
 }
 
-// request sequence: the history is read after the Sign-up that gave the consent.
-func TestTheConsentHistoryShowsTheLineAndWhereTheConsentCameFrom(t *testing.T) {
+// request sequence: the consent is stored by the Sign-up and the proof that follows it.
+func TestTheConfirmationKeepsTheLineAndWhereTheConsentCameFrom(t *testing.T) {
 	env := testhelper.Setup(t)
-	reader := env.SiteActor(t, fixtures.ActivityDestinationOwnerEmail)
-	id := proveAgreeing(t, env, "history@example.com")
+	const address = "history@example.com"
 
-	consent := contactEmailConsent(t, reader, fixtures.ActivityDestinationID, id)
+	id := proveAgreeing(t, env, address)
 
-	confirmation, ok := consent.Confirmation.Get()
-	require.True(t, ok)
-	assert.Equal(t, string(currentNewsLine), confirmation.Wording.Value)
-	assert.Equal(t, "Sign-up item operator-news (sign_up_form)", confirmation.Source.Value)
+	rows := confirmationsOf(t, env, fixtures.ActivityDestinationID, address)
+	kept := lo.Map(rows, func(c *ent.Confirmation, _ int) []any { return []any{c.ContactID, c.Wording, c.Source} })
+	assert.Equal(t, [][]any{{new(id), new(string(currentNewsLine)), new("Sign-up item operator-news (sign_up_form)")}}, kept)
 }
 
-// request sequence: what the product says of the consent is read after the proof.
 func TestASubscriberWhoLeavesTheItemUntickedStaysSubscribed(t *testing.T) {
 	env := testhelper.Setup(t)
-	reader := env.SiteActor(t, fixtures.ActivityDestinationOwnerEmail)
 
 	proveSignUp(t, env, fixtures.ActivitySignerID)
 
@@ -181,8 +180,26 @@ func TestASubscriberWhoLeavesTheItemUntickedStaysSubscribed(t *testing.T) {
 	assert.Empty(t, optOuts)
 	consented := wordingsOf(t, env, fixtures.ActivitySignerEmail)
 	assert.Empty(t, consented)
-	shown := contactEmailConsent(t, reader, fixtures.ActivityDestinationID, eid(fixtures.ContactActivitySignerID))
-	assert.Equal(t, siteapi.ChannelStateMayReceive, shown.State)
+	state := emailState(t, env, fixtures.ContactActivitySignerID)
+	assert.Equal(t, eligibility.StateMayReceive, state)
+}
+
+// requireOptedOut checks that the address of the Contact is opted out of everything by the one opt-out
+// that names the Contact, and receives no marketing.
+func requireOptedOut(t *testing.T, env *testhelper.TestEnv, contactID int64, address string) {
+	t.Helper()
+	optOuts := optOutsOf(t, env, address)
+	assert.Equal(t, outOfEverything(contactID), optOuts)
+	requireNoMarketing(t, env, contactID, address)
+}
+
+// requireNoMarketing checks that the address of the Contact holds no Confirmation and is opted out.
+func requireNoMarketing(t *testing.T, env *testhelper.TestEnv, contactID int64, address string) {
+	t.Helper()
+	consented := wordingsOf(t, env, address)
+	assert.Empty(t, consented)
+	state := emailState(t, env, contactID)
+	assert.Equal(t, eligibility.StateOptedOut, state)
 }
 
 // wordingsOf are the wordings of the Confirmations of the address in the Activity Workspace.
@@ -207,20 +224,16 @@ func TestAPersonWhoUnsubscribedAfterAgreeingIsNotSubscribedAgainByALaterFact(t *
 
 	t.Run("after the proof", func(t *testing.T) {
 		env := testhelper.Setup(t)
-		reader := env.SiteActor(t, fixtures.ActivityDestinationOwnerEmail)
 		id := proveAgreeing(t, env, address)
 		unsubscribe(t, env)
 
 		recordFactOf(t, env, userByEmail(t, env, address).ID)
 
-		consent := contactEmailConsent(t, reader, fixtures.ActivityDestinationID, id)
-		assert.Equal(t, siteapi.ChannelStateOptedOut, consent.State)
-		assert.True(t, consent.Confirmation.Null)
+		requireOptedOut(t, env, id, address)
 	})
 
 	t.Run("before the answer is recorded", func(t *testing.T) {
 		env := testhelper.Setup(t)
-		reader := env.SiteActor(t, fixtures.ActivityDestinationOwnerEmail)
 		browser := env.SiteBrowser(t)
 		token := signUpAgreeing(t, env, browser, "Left Early", address)
 		unsubscribe(t, env)
@@ -228,16 +241,15 @@ func TestAPersonWhoUnsubscribedAfterAgreeingIsNotSubscribedAgainByALaterFact(t *
 		verifyIn(t, browser, token, "")
 		id := provedContact(t, env, address)
 
-		consent := contactEmailConsent(t, reader, fixtures.ActivityDestinationID, id)
-		assert.Equal(t, siteapi.ChannelStateOptedOut, consent.State)
-		assert.True(t, consent.Confirmation.Null)
+		optOuts := optOutsOf(t, env, address)
+		assert.Equal(t, outOfEverything(0), optOuts, "it was made while no Contact held the address")
+		requireNoMarketing(t, env, id, address)
 	})
 }
 
 // request sequence: the selection changes between the proof and the withdrawal.
 func TestAfterAnotherWorkspaceIsSelectedTakingTheConsentBackUnsubscribesTheFormerOneToo(t *testing.T) {
 	env := testhelper.Setup(t)
-	reader := env.SiteActor(t, fixtures.ActivityDestinationOwnerEmail)
 	const address = "moved@example.com"
 	id := proveAgreeing(t, env, address)
 	user := env.SiteActor(t, address)
@@ -246,8 +258,7 @@ func TestAfterAnotherWorkspaceIsSelectedTakingTheConsentBackUnsubscribesTheForme
 
 	changeMailingsConsent(t, env, user, false)
 
-	former := contactEmailConsent(t, reader, fixtures.ActivityDestinationID, id)
-	assert.Equal(t, siteapi.ChannelStateOptedOut, former.State)
+	requireOptedOut(t, env, id, address)
 	contacts := env.Unscoped.Contact.Query().Where(contact.UserID(userByEmail(t, env, address).ID)).AllX(t.Context())
 	workspaces := lo.Map(contacts, func(c *ent.Contact, _ int) int64 { return c.WorkspaceID })
 	assert.Equal(t, []int64{fixtures.ActivityDestinationID}, workspaces, "a change of the answer creates no Contact")
@@ -256,17 +267,18 @@ func TestAfterAnotherWorkspaceIsSelectedTakingTheConsentBackUnsubscribesTheForme
 // request sequence: the consent is read after the Sign-up that would have given it.
 func TestWithNoSignUpItemMarkedForMailingsNoConsentIsRecorded(t *testing.T) {
 	env := testhelper.Setup(t)
-	reader := env.SiteActor(t, fixtures.ActivityDestinationOwnerEmail)
+	const address = "unmarked@example.com"
 	// test writes: the instance without a mailings item is the state under test
 	_, err := testhelper.Module[*signupitems.Module](env).Update(t.Context(), fixtures.StaffEnrolledID,
 		signupitems.UpdateInput{ID: fixtures.OperatorNewsID, MailingsConsent: new(false)})
 	require.NoError(t, err)
 
-	id := proveAgreeing(t, env, "unmarked@example.com")
-	consent := contactEmailConsent(t, reader, fixtures.ActivityDestinationID, id)
+	proveAgreeing(t, env, address)
 
-	assert.True(t, consent.Confirmation.Null)
-	assert.Empty(t, consent.OptOuts)
+	consented := wordingsOf(t, env, address)
+	assert.Empty(t, consented)
+	optOuts := optOutsOf(t, env, address)
+	assert.Empty(t, optOuts)
 }
 
 // Ivy agreed as she accepted her Invitation, which proved no address (fixtures/signup_consent_records.yml).
@@ -287,7 +299,6 @@ func TestAnInvitedUserWhoAgreedIsRecordedAsConsentingOnceAPasswordResetProvesThe
 // request sequence: the opt-out after the answers in settings is what the change of address must keep.
 func TestAChangeOfAddressDoesNotSubscribeAgainAPersonWhoUnsubscribedAfterAgreeingInSettings(t *testing.T) {
 	env := testhelper.Setup(t)
-	reader := env.SiteActor(t, fixtures.ActivityDestinationOwnerEmail)
 	external := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.ActivityDestinationID, apitokens.ScopeContactsWrite))
 	const address, next = "agreed-then-left@example.com", "agreed-then-moved@example.com"
 	id := proveAgreeing(t, env, address)
@@ -303,6 +314,5 @@ func TestAChangeOfAddressDoesNotSubscribeAgainAPersonWhoUnsubscribedAfterAgreein
 	confirmNewAddress(t, env, userByEmail(t, env, address).ID, next)
 	followAccountChanges(t, env)
 
-	consent := contactEmailConsent(t, reader, fixtures.ActivityDestinationID, id)
-	assert.Equal(t, siteapi.ChannelStateOptedOut, consent.State)
+	requireOptedOut(t, env, id, next)
 }

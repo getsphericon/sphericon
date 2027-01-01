@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/brianvoe/gofakeit/v7"
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -12,14 +13,17 @@ import (
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events/orchestrationevents"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/unverifieduserprune"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/createdvia"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailverifiedvia"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
 
 // proveSignUp follows the verification link of the fixtures' Unverified User in another browser than
@@ -129,21 +133,37 @@ func TestKeysThatNameTwoContactsTakeNoKeyFromEither(t *testing.T) {
 	})
 }
 
-// optOutsOf are the ids of the opt-outs of the address in the Activity Workspace.
-func optOutsOf(t *testing.T, env *testhelper.TestEnv, address string) []int64 {
+// optOut is what an opt-out of an address stops, and the Contact it names, 0 for none.
+type optOut struct {
+	Channel   channels.Channel
+	Source    sendingsource.Source
+	ContactID int64
+}
+
+// outOfEverything is the one opt-out of an address whose mail is refused whole, naming the Contact.
+func outOfEverything(contactID int64) []optOut {
+	return []optOut{{Channel: channels.Email, Source: sendingsource.Everything(), ContactID: contactID}}
+}
+
+// optOutsOf are the opt-outs of the address in the Activity Workspace.
+func optOutsOf(t *testing.T, env *testhelper.TestEnv, address string) []optOut {
 	t.Helper()
-	ids, err := env.Unscoped.Unsubscribe.Query().
+	rows, err := env.Unscoped.Unsubscribe.Query().
 		Where(unsubscribe.WorkspaceID(fixtures.ActivityDestinationID), unsubscribe.Destination(address)).
-		Order(ent.Asc(unsubscribe.FieldID)).IDs(t.Context())
+		Order(ent.Asc(unsubscribe.FieldID)).All(t.Context())
 	require.NoError(t, err)
-	return ids
+	return lo.Map(rows, func(row *ent.Unsubscribe, _ int) optOut {
+		source, err := unsubscribes.SourceOf(row)
+		require.NoError(t, err)
+		return optOut{Channel: row.Channel, Source: source, ContactID: lo.FromPtr(row.ContactID)}
+	})
 }
 
 func TestDeletingAUserErasesTheContactThatExistedBeforeTheSignUpAndKeepsTheOptOut(t *testing.T) {
 	env := testhelper.Setup(t)
 	perry := env.SiteActorProven(t, fixtures.ActivityPerryEmail)
 	before := optOutsOf(t, env, fixtures.ActivityPerryEmail)
-	require.NotEmpty(t, before)
+	require.Equal(t, outOfEverything(fixtures.ContactActivityPerryID), before)
 
 	_, err := perry.SiteUserDeleteMe(t.Context())
 
@@ -153,7 +173,7 @@ func TestDeletingAUserErasesTheContactThatExistedBeforeTheSignUpAndKeepsTheOptOu
 	_, err = env.Unscoped.Contact.Get(t.Context(), fixtures.ContactActivityPerryID)
 	assert.True(t, ent.IsNotFound(err), "the Contact is erased: %v", err)
 	after := optOutsOf(t, env, fixtures.ActivityPerryEmail)
-	assert.Equal(t, before, after)
+	assert.Equal(t, outOfEverything(0), after)
 }
 
 func TestAMemberEditsAUsersContactAsAnyOther(t *testing.T) {

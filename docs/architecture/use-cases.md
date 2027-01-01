@@ -184,7 +184,9 @@ Contact what the User answers on the Sign-up item marked as consent to the opera
 `confirmations`, `channelstop` and `unsubscribes.Returns`. An answer waits until the User proved the address, and an
 acceptance until the Contact holds it. A withdrawal reaches the proved address whoever holds it. Once an answer reached an
 address the Contact holds, `contacts.Module.UserConsentAppliedIn` keeps its time on the Contact, and it is not applied
-again. Which Contact a User's write goes to is the rule `contacts/stateless/usertarget`.
+again. Which Contact a User's write goes to is the rule `contacts/stateless/usertarget`, asked again once the Contact is
+locked: a Contact that no longer fits fails the job (`contacts.ErrUserTargetChanged`), and its retry chooses anew.
+The User's row is locked before their Contacts, here, in a User's deletion and in a Contact merge that moves the reference.
 
 No `forbid_symbol` names an unchecked operation: that list holds only what the program's builders use (the raw
 client, the ent hooks and guards, the upgrade boundaries, river's workers). They are the Live

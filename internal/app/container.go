@@ -1606,6 +1606,7 @@ var usecasePackage = do.Package(
 				Confirmations: do.MustInvoke[*confirmations.Module](i),
 				Stops:         do.MustInvoke[*channelstop.Module](i),
 				Returns:       do.MustInvoke[*unsubscribes.Returns](i),
+				OptOuts:       do.MustInvoke[*unsubscribes.Module](i),
 			}), nil
 	}),
 	// The withdrawals of tracking (ADR 0120): a refusal's reach-back and the withdrawal by the
@@ -1662,6 +1663,7 @@ var usecasePackage = do.Package(
 			Orders:      do.MustInvoke[*orders.Module](i),
 			Results:     do.MustInvoke[*workspaceresults.Module](i),
 			Contacts:    do.MustInvoke[*contacts.Module](i),
+			Users:       do.MustInvoke[*users.Module](i),
 			Sources:     do.MustInvoke[*contactsources.Module](i),
 			OptOuts:     do.MustInvoke[*unsubscribes.Module](i),
 			Tracking:    do.MustInvoke[*engagementtracking.Module](i),

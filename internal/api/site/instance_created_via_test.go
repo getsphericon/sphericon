@@ -11,16 +11,19 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/createdvia"
 )
 
 // The Instance is no way a Contact comes to be (ADR 0231): what it creates is a Data source's.
-func TestNeitherContractListsTheInstanceAsCreatedVia(t *testing.T) {
-	site := lo.Map(siteapi.ContactCreatedVia("").AllValues(), func(v siteapi.ContactCreatedVia, _ int) string { return string(v) })
-	external := lo.Map(externalapi.ContactCreatedVia("").AllValues(), func(v externalapi.ContactCreatedVia, _ int) string { return string(v) })
+func TestTheInstanceIsNoCreatedViaOfAContractOrOfTheStore(t *testing.T) {
+	const instance = "instance"
+	site := siteapi.ContactCreatedVia("").AllValues()
+	external := externalapi.ContactCreatedVia("").AllValues()
+	stored := createdvia.Vias.Values()
 
-	want := []string{"manual", "api", "tracker", "import", "event_source", "onsite_form", "data_source"}
-	assert.ElementsMatch(t, want, site)
-	assert.ElementsMatch(t, want, external)
+	assert.NotContains(t, site, siteapi.ContactCreatedVia(instance))
+	assert.NotContains(t, external, externalapi.ContactCreatedVia(instance))
+	assert.NotContains(t, stored, instance)
 }
 
 // A User's new Contact is shown in the Data source series and is no sign-up of the window (ADR 0138). The fixture

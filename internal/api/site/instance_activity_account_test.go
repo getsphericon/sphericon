@@ -68,7 +68,7 @@ func TestAConfirmedChangeOfAddressReachesTheContactAndKeepsTheOptOut(t *testing.
 	followAccountChanges(t, env)
 	requireVerifiedAddress(t, storedContact(t, env, fixtures.ContactActivityPerryID), next)
 	optOuts := optOutsOf(t, env, next)
-	assert.NotEmpty(t, optOuts, "an unsubscribed person stays unsubscribed")
+	assert.Equal(t, outOfEverything(fixtures.ContactActivityPerryID), optOuts, "an unsubscribed person stays unsubscribed")
 }
 
 func TestARestoredAddressReachesTheContact(t *testing.T) {

@@ -169,6 +169,22 @@ const (
 	ActivitySignerID = 4300030
 	// ActivitySignerName is from fixtures/users.
 	ActivitySignerName = "Sally Signer"
+	// ActivityTaraEmail is from fixtures/users.
+	ActivityTaraEmail = "tara@activitydestination.test"
+	// ActivityTaraID is from fixtures/users.
+	ActivityTaraID = 4300044
+	// ActivityTaraName is from fixtures/users.
+	ActivityTaraName = "Tara Sametime"
+	// ActivityTaraPassword is from fixtures/users.
+	ActivityTaraPassword = "password"
+	// ActivityTobyEmail is from fixtures/users.
+	ActivityTobyEmail = "toby@activitydestination.test"
+	// ActivityTobyID is from fixtures/users.
+	ActivityTobyID = 4300045
+	// ActivityTobyName is from fixtures/users.
+	ActivityTobyName = "Toby Sametime"
+	// ActivityTobyPassword is from fixtures/users.
+	ActivityTobyPassword = "password"
 	// ActivityTwoKeysEmail is from fixtures/users.
 	ActivityTwoKeysEmail = "two-keys@activitydestination.test"
 	// ActivityTwoKeysID is from fixtures/users.
@@ -8091,6 +8107,16 @@ const (
 	ContactActivitySubscriberEmail = "subscriber@activitydestination.test"
 	// ContactActivitySubscriberID is from fixtures/contacts.
 	ContactActivitySubscriberID = 1110001
+	// ContactActivityTaraEmail is from fixtures/contacts.
+	ContactActivityTaraEmail = "tara@activitydestination.test"
+	// ContactActivityTaraID is from fixtures/contacts.
+	ContactActivityTaraID = 1110040
+	// ContactActivityTobyHolderEmail is from fixtures/contacts.
+	ContactActivityTobyHolderEmail = "toby@activitydestination.test"
+	// ContactActivityTobyHolderID is from fixtures/contacts.
+	ContactActivityTobyHolderID = 1110042
+	// ContactActivityTobyID is from fixtures/contacts.
+	ContactActivityTobyID = 1110041
 	// ContactActivityTwoKeysAddressEmail is from fixtures/contacts.
 	ContactActivityTwoKeysAddressEmail = "two-keys@activitydestination.test"
 	// ContactActivityTwoKeysAddressID is from fixtures/contacts.
@@ -27191,6 +27217,10 @@ const (
 	UnsubscribeActivityBethNextDestination = "beth.next@activitydestination.test"
 	// UnsubscribeActivityBethNextID is from fixtures/unsubscribes.
 	UnsubscribeActivityBethNextID = 4300031
+	// UnsubscribeActivityTobyDestination is from fixtures/unsubscribes.
+	UnsubscribeActivityTobyDestination = "toby@activitydestination.test"
+	// UnsubscribeActivityTobyID is from fixtures/unsubscribes.
+	UnsubscribeActivityTobyID = 4300032
 	// UnsubscribeAutomationJobsWelcomeLeoDestination is from fixtures/unsubscribes.
 	UnsubscribeAutomationJobsWelcomeLeoDestination = "leo.devops@codebasics.dev"
 	// UnsubscribeAutomationJobsWelcomeLeoID is from fixtures/unsubscribes.

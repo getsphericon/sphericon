@@ -51,7 +51,7 @@ func TestAChangeOfAddressDoesNotLiftTheOptOutOfTheNewOne(t *testing.T) {
 	followAccountChanges(t, env)
 	requireVerifiedAddress(t, storedContact(t, env, fixtures.ContactActivityBethID), next)
 	optOuts := optOutsOf(t, env, next)
-	assert.Equal(t, []int64{fixtures.UnsubscribeActivityBethNextID}, optOuts)
+	assert.Equal(t, outOfEverything(0), optOuts)
 }
 
 func TestAnAnswerAppliedToTheContactIsRememberedByItsTime(t *testing.T) {
@@ -84,7 +84,7 @@ func TestAWithdrawalReachesTheProvenAddressAnotherContactHolds(t *testing.T) {
 		changeMailingsConsent(t, env, env.SiteActor(t, fixtures.ActivityHollisEmail), false)
 
 		optOuts := optOutsOf(t, env, fixtures.ActivityHollisEmail)
-		assert.NotEmpty(t, optOuts)
+		assert.Equal(t, outOfEverything(fixtures.ContactActivityHollisHolderID), optOuts)
 		own := storedContact(t, env, fixtures.ContactActivityHollisID)
 		assert.Nil(t, own.UserConsentAppliedAt, "the answer is due for the address the Contact is given later")
 	})
@@ -95,9 +95,9 @@ func TestAWithdrawalReachesTheProvenAddressAnotherContactHolds(t *testing.T) {
 		changeMailingsConsent(t, env, env.SiteActor(t, fixtures.ActivityDoraEmail), false)
 
 		proven := optOutsOf(t, env, fixtures.ActivityDoraEmail)
-		assert.NotEmpty(t, proven)
+		assert.Equal(t, outOfEverything(fixtures.ContactActivityDoraHolderID), proven)
 		own := optOutsOf(t, env, fixtures.ContactActivityDoraEmail)
-		assert.NotEmpty(t, own)
+		assert.Equal(t, outOfEverything(fixtures.ContactActivityDoraID), own)
 		contact := storedContact(t, env, fixtures.ContactActivityDoraID)
 		assert.NotNil(t, contact.UserConsentAppliedAt)
 	})
@@ -113,6 +113,33 @@ func TestAWithdrawalStillDueIsNotRepeatedOverALaterReturn(t *testing.T) {
 	assert.Empty(t, optOuts)
 	superseded := testhelper.Queued[*contactevents.ConsentSuperseded](t, env, systemevent.ContactConsentSuperseded)
 	assert.Empty(t, superseded, "the history of the address's holder takes nothing on each fact")
+}
+
+// Of a return and a withdrawal of the same time the refusal stands, whichever was handled first (ADR 0154).
+func TestAWithdrawalOfTheTimeOfAReturnOptsTheAddressOut(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	recordFactOf(t, env, fixtures.ActivityTaraID)
+
+	optOuts := optOutsOf(t, env, fixtures.ActivityTaraEmail)
+	assert.Equal(t, outOfEverything(fixtures.ContactActivityTaraID), optOuts)
+	contact := storedContact(t, env, fixtures.ContactActivityTaraID)
+	assert.NotNil(t, contact.UserConsentAppliedAt)
+}
+
+// Toby's withdrawal is still due, and the opt-out of its time stands.
+func TestAWithdrawalStillDueLeavesTheOptOutOfItsTimeAsItIs(t *testing.T) {
+	env := testhelper.Setup(t)
+	before, err := env.Unscoped.Unsubscribe.Get(t.Context(), fixtures.UnsubscribeActivityTobyID)
+	require.NoError(t, err)
+
+	recordFactOf(t, env, fixtures.ActivityTobyID)
+
+	after, err := env.Unscoped.Unsubscribe.Get(t.Context(), fixtures.UnsubscribeActivityTobyID)
+	require.NoError(t, err, "the opt-out is not made anew")
+	assert.Equal(t, before.String(), after.String())
+	superseded := testhelper.Queued[*contactevents.ConsentSuperseded](t, env, systemevent.ContactConsentSuperseded)
+	assert.Empty(t, superseded)
 }
 
 // Nadia's Contact has an address somebody else gave it.
@@ -138,7 +165,7 @@ func TestAWithdrawalWaitsForTheProofOfTheAddress(t *testing.T) {
 		require.NoError(t, err)
 		followAccountChanges(t, env)
 		optOuts := optOutsOf(t, env, fixtures.ActivityNadiaEmail)
-		assert.NotEmpty(t, optOuts)
+		assert.Equal(t, outOfEverything(fixtures.ContactActivityNadiaID), optOuts)
 		strangers := optOutsOf(t, env, fixtures.ContactActivityNadiaEmail)
 		assert.Empty(t, strangers)
 	})

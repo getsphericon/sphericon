@@ -21,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking/engagementtrackingunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
+	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/domain/insights/analyticsstore"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/reachbackunchecked"
@@ -61,6 +62,7 @@ type Owners struct {
 	Orders      *orders.Module
 	Results     *workspaceresults.Module
 	Contacts    *contacts.Module
+	Users       *users.Module
 	Sources     *contactsources.Module
 	OptOuts     *unsubscribes.Module
 	Tracking    *engagementtracking.Module

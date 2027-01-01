@@ -25,6 +25,7 @@ type ConsentOwners struct {
 	Confirmations *confirmations.Module
 	Stops         *channelstop.Module
 	Returns       *unsubscribes.Returns
+	OptOuts       *unsubscribes.Module
 }
 
 // writtenContact is a User's Contact as just written, with the User it was written from.
@@ -98,7 +99,7 @@ func (u *UseCase) withdrawIn(ctx context.Context, s *ent.Scoped, in writtenConta
 		addresses = append(addresses, *own)
 	}
 	for _, address := range addresses {
-		settled, err := optOutSettledSince(ctx, s, address.String(), decided)
+		settled, err := u.optOutSettledSince(ctx, s, address.String(), decided)
 		if err != nil {
 			return false, err
 		}
@@ -115,13 +116,20 @@ func (u *UseCase) withdrawIn(ctx context.Context, s *ent.Scoped, in writtenConta
 	return in.Contact.Email != nil, nil
 }
 
-// optOutSettledSince reports whether the opt-out state of the address was last set no earlier than the
-// User decided. A withdrawal that stays due is met on every later fact: recorded again after a return, it
-// would change nothing and add a superseded entry to the Consent history of whoever holds the address.
-func optOutSettledSince(ctx context.Context, s *ent.Scoped, address string, decided time.Time) (bool, error) {
+// optOutSettledSince reports whether the withdrawal the User decided has nothing left to do at the address:
+// its opt-out state was last set later, or at the same time by an opt-out that stands. A return of the same
+// time settles nothing, as the refusal wins a tie (ADR 0154). A withdrawal that stays due is met on every
+// later fact: recorded again after a return, it would change nothing and add a superseded entry to the
+// Consent history of whoever holds the address, and over the opt-out it made, it would undo a return
+// through a captured message.
+func (u *UseCase) optOutSettledSince(ctx context.Context, s *ent.Scoped, address string, decided time.Time) (bool, error) {
 	stamp, err := consentstamps.New().Stamp(ctx, s, consentstamps.Everything(channels.Email, address))
 	if err != nil || stamp == nil {
 		return false, err
 	}
-	return !consentstamps.OccurredAt(stamp, consentstamps.OptOut, time.Time{}).Before(decided), nil
+	set := consentstamps.OccurredAt(stamp, consentstamps.OptOut, time.Time{})
+	if !set.Equal(decided) {
+		return set.After(decided), nil
+	}
+	return u.consent.OptOuts.OptedOutOfEverything(ctx, s, channels.Email, address)
 }

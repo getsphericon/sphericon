@@ -2,6 +2,7 @@ package contacts
 
 import (
 	"context"
+	"errors"
 	"strconv"
 	"time"
 
@@ -23,6 +24,13 @@ var _ = db.Declare(
 // Workspace (ADR 0231).
 const userSubjectPrefix = "user:"
 
+// ErrUserTargetChanged fails a User's write whose Contact was changed between the choice of it and its
+// lock, so that it is no longer the one the User's keys name. The caller's retry chooses anew.
+var ErrUserTargetChanged = errors.New("contacts: the contact chosen for the user changed before it was locked")
+
+// userSubjectID is the subject_id that stands for the User.
+func userSubjectID(userID int64) string { return userSubjectPrefix + strconv.FormatInt(userID, 10) }
+
 // UserContact is one of the Instance's Users as their Contact is written (ADR 0231).
 type UserContact struct {
 	UserID int64
@@ -38,8 +46,9 @@ type UserContact struct {
 // the subject_id `user:<id>`, else to the one that holds the address and no identity of its own, and never
 // to one that refers to another User. A key another Contact holds is left out, and for the address the
 // Result carries WarningKeysNameTwoContacts. The Contact's name becomes the User's, which is one field.
+// It fails with ErrUserTargetChanged when the Contact stopped being that one before it was locked.
 func (m *Module) UpsertUserIn(ctx context.Context, s *ent.Scoped, user UserContact) (Result, error) {
-	subjectID := userSubjectPrefix + strconv.FormatInt(user.UserID, 10)
+	subjectID := userSubjectID(user.UserID)
 	in := UpsertInput{SubjectID: &subjectID, Email: user.ProvenEmail, userID: user.UserID}.Proven(true)
 	if user.ProvenEmail != nil {
 		in.EmailVerified = EmailVerifiedByServer(new(true))
@@ -66,14 +75,7 @@ func userTarget(ctx context.Context, s *ent.Scoped, in UpsertInput) (*ent.Contac
 	if err != nil {
 		return nil, in, false, err
 	}
-	address := emailOf(in.Email)
-	named := lo.Map(rows, func(c *ent.Contact, _ int) usertarget.Named {
-		return usertarget.Named{
-			ID: c.ID, UserID: lo.FromPtr(c.UserID), SubjectID: lo.FromPtr(c.SubjectID),
-			HoldsAddress: address != nil && c.Email != nil && *c.Email == *address,
-		}
-	})
-	choice := usertarget.Choose(usertarget.User{ID: in.userID, SubjectID: *in.SubjectID}, named)
+	choice := in.chooseUserTarget(rows...)
 	if choice.LeavesSubjectID {
 		in.SubjectID = nil
 	}
@@ -82,6 +84,27 @@ func userTarget(ctx context.Context, s *ent.Scoped, in UpsertInput) (*ent.Contac
 	}
 	target, _ := lo.Find(rows, func(c *ent.Contact) bool { return c.ID == choice.ContactID })
 	return target, in, choice.LeavesAddress, nil
+}
+
+// chooseUserTarget is which of rows the write of a User goes to (usertarget.Choose).
+func (in UpsertInput) chooseUserTarget(rows ...*ent.Contact) usertarget.Choice {
+	address := emailOf(in.Email)
+	named := lo.Map(rows, func(c *ent.Contact, _ int) usertarget.Named {
+		return usertarget.Named{
+			ID: c.ID, UserID: lo.FromPtr(c.UserID), SubjectID: lo.FromPtr(c.SubjectID),
+			HoldsAddress: address != nil && c.Email != nil && *c.Email == *address,
+		}
+	})
+	return usertarget.Choose(usertarget.User{ID: in.userID, SubjectID: userSubjectID(in.userID)}, named)
+}
+
+// checkUserTarget is ErrUserTargetChanged when the write is a User's and locked, the Contact chosen for it
+// before its lock, is no longer one it may go to. Any other write passes.
+func (in UpsertInput) checkUserTarget(locked *ent.Contact) error {
+	if in.userID != 0 && in.chooseUserTarget(locked).ContactID != locked.ID {
+		return ErrUserTargetChanged
+	}
+	return nil
 }
 
 // UserConsentAppliedIn keeps on the User's Contact when they gave the answer on the operator's mailings

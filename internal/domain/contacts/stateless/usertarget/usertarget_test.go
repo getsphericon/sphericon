@@ -1,10 +1,14 @@
 package usertarget_test
 
 import (
+	"fmt"
 	"slices"
+	"strconv"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
+	"pgregory.net/rapid"
 
 	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/usertarget"
 )
@@ -46,4 +50,54 @@ func TestChoose(t *testing.T) {
 			assert.Equal(t, tc.want, inReverse, "the order the Contacts are read in decides nothing")
 		})
 	}
+}
+
+// namedContacts draws what one Workspace may answer for the keys of a User's write. The table keeps a User,
+// a subject_id and an address to one Contact each, and a row is read because it has one of the three.
+func namedContacts(user usertarget.User) *rapid.Generator[[]usertarget.Named] {
+	return rapid.Custom(func(t *rapid.T) []usertarget.Named {
+		rows := rapid.SliceOfNDistinct(rapid.Custom(func(t *rapid.T) usertarget.Named {
+			return usertarget.Named{
+				ID:        rapid.Int64Range(1, 9).Draw(t, "id"),
+				UserID:    rapid.SampledFrom([]int64{0, user.ID, user.ID + 1, user.ID + 2}).Draw(t, "user"),
+				SubjectID: rapid.SampledFrom([]string{"", user.SubjectID, "crm-1", "crm-2"}).Draw(t, "subject"),
+			}
+		}), 0, 4, func(c usertarget.Named) int64 { return c.ID }).Draw(t, "rows")
+		rows = lo.UniqBy(rows, func(c usertarget.Named) string {
+			return lo.Ternary(c.UserID == 0, fmt.Sprint("none of ", c.ID), strconv.FormatInt(c.UserID, 10))
+		})
+		rows = lo.UniqBy(rows, func(c usertarget.Named) string { return lo.CoalesceOrEmpty(c.SubjectID, fmt.Sprint("none of ", c.ID)) })
+		holder := rapid.IntRange(-1, len(rows)-1).Draw(t, "the one that holds the address")
+		rows = lo.Map(rows, func(c usertarget.Named, i int) usertarget.Named { c.HoldsAddress = i == holder; return c })
+		return lo.Filter(rows, func(c usertarget.Named, _ int) bool {
+			return c.UserID == user.ID || c.SubjectID == user.SubjectID || c.HoldsAddress
+		})
+	})
+}
+
+func TestTheOrderTheContactsAreReadInDecidesNothing(t *testing.T) {
+	user := usertarget.User{ID: 5, SubjectID: "user:5"}
+	rapid.Check(t, func(t *rapid.T) {
+		named := namedContacts(user).Draw(t, "named")
+		shuffled := rapid.Permutation(named).Draw(t, "shuffled")
+
+		choice := usertarget.Choose(user, named)
+		again := usertarget.Choose(user, shuffled)
+
+		assert.Equal(t, choice, again)
+	})
+}
+
+func TestAContactThatRefersToAnotherUserIsNeverChosen(t *testing.T) {
+	user := usertarget.User{ID: 5, SubjectID: "user:5"}
+	rapid.Check(t, func(t *rapid.T) {
+		named := namedContacts(user).Draw(t, "named")
+
+		choice := usertarget.Choose(user, named)
+
+		others := lo.FilterMap(named, func(c usertarget.Named, _ int) (int64, bool) {
+			return c.ID, c.UserID != 0 && c.UserID != user.ID
+		})
+		assert.NotContains(t, others, choice.ContactID)
+	})
 }

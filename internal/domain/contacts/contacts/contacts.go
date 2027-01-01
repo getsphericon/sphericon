@@ -861,6 +861,9 @@ func (w contactWrite) enrich(ctx context.Context, s *ent.Scoped, id int64, in Up
 	}
 	var left keysLeftOut
 	existing := locked.Contact()
+	if err := in.checkUserTarget(existing); err != nil {
+		return Result{}, err
+	}
 	if in.Claimed {
 		in, typed = in.claimedOver(existing), fillOnlyFields(typed, existing.CustomFields)
 	}

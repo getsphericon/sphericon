@@ -3087,6 +3087,24 @@
   updated_at: '2026-01-01 00:00:00'
   email_verified_at: '2026-01-01 00:00:00'
   email_proven_at: '2026-01-01 00:00:00'
+# Tara and Toby took their answers back at the very time their addresses' opt-out state was last set: Tara's by a return, and
+# Toby's by the opt-out that stands, from which he returned in a captured message alone. Another Contact holds Toby's address.
+- id: 4300044 # fixture: ActivityTara
+  name: Tara Sametime
+  email: tara@activitydestination.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+- id: 4300045 # fixture: ActivityToby
+  name: Toby Sametime
+  email: toby@activitydestination.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
 - id: 4650000 # fixture: ForktonOwnerFern
   name: 'Fern Fork'
   email: 'fern@forkton.test'
