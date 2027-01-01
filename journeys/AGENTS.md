@@ -22,7 +22,8 @@ one to drop. A bug found in production gets a journey only when it passes the sa
   run names the step. Variants and refusals belong to the cheaper tests.
 - The person does everything through the page. Nothing calls the API or the database to prepare or to check; the one
   other source is their mailbox (`mailedLink`, `mail.ts`), and a link is opened as it was mailed.
-- A run makes people and data of its own, with a random part in the name, and deletes nothing: it may run again on
+- A run makes people and data of its own, with a random part in the name (`faker.string`, not
+  a word of its lists, which repeat), and deletes nothing: it may run again on
   the same database. An address is at a name under `localhost`, since a sign-up refuses a domain without mail
   (ADR 0117). This is an exception to review rule 10, as `e2e/` is (ADR 0024).
 - Elements are found by role and accessible name, in English. Waits are Playwright's own (`expect(locator)`,

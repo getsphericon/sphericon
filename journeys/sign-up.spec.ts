@@ -1,5 +1,4 @@
-import { randomUUID } from 'node:crypto'
-
+import { faker } from '@faker-js/faker'
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
@@ -19,9 +18,9 @@ test('a founder signs up and reaches their first workspace', async ({ page, requ
   // A sign-up refuses a domain that accepts no mail, as the host's resolver reads it (ADR 0117). Any name
   // under localhost has an address there, which stands in for a mail exchanger.
   // The first Workspace is named by it.
-  const domain = `founder-${randomUUID().slice(0, 8)}.localhost`
+  const domain = `founder-${faker.string.alphanumeric({ length: 8, casing: 'lower' })}.localhost`
   const email = `ada@${domain}`
-  const password = `journey-${randomUUID()}`
+  const password = faker.internet.password({ length: 20 })
 
   await test.step('sign up', async () => {
     await page.goto('/sign-up')
