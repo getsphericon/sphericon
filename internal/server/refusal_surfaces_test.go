@@ -71,7 +71,7 @@ func TestSiteErrorsBeforeBusinessHandlersUseTheSiteContract(t *testing.T) {
 	assert.Contains(t, unsigned.Header().Get("Content-Type"), "application/json")
 	assert.JSONEq(t, `{"fields":{},"form":"Unauthorized"}`, unsigned.Body.String())
 
-	large := postJSON(t, env, "/ui/session", `{"password":"`+strings.Repeat("x", bodyCap)+`"}`, nil)
+	large := postJSON(t, env, "/ui/session", testhelper.Document(t, map[string]any{"password": strings.Repeat("x", bodyCap)}), nil)
 	assert.Equal(t, http.StatusRequestEntityTooLarge, large.Code)
 	assert.Equal(t, "application/json", large.Header().Get("Content-Type"))
 	assert.JSONEq(t, `{"fields":{},"form":"the request body is larger than the limit of 4096 bytes"}`, large.Body.String())
@@ -282,8 +282,8 @@ func TestAModuleRefusalAnswersByItsKindOnBothSurfaces(t *testing.T) {
 				return err
 			},
 			status: http.StatusBadRequest,
-			want: `{"code":"invalid_request","status":400,"title":"Bad Request","detail":"url must be an absolute http or https URL",` +
-				`"errors":[{"pointer":"/url","code":"invalid_value","detail":"url must be an absolute http or https URL"}]}`,
+			want: `{"code":"invalid_request","status":400,"title":"Bad Request","detail":"url must be an absolute http or https URL",
+				"errors":[{"pointer":"/url","code":"invalid_value","detail":"url must be an absolute http or https URL"}]}`,
 			siteWant: `{"fields":{"url":"url must be an absolute http or https URL"}}`,
 		},
 	}

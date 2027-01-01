@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/assert"
 
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 )
 
 // Whatever body is posted to the hook of an Integration, with none of the credentials its adapter
@@ -39,7 +40,7 @@ func FuzzAnUnverifiedBodyIsNeverTaken(f *testing.F) {
 	f.Fuzz(func(t *testing.T, body string) {
 		env := setupHooks(t)
 		for _, key := range keys {
-			req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/hooks/"+key, strings.NewReader(body))
+			req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, paths.HookEndpoint.Link(key).String(), strings.NewReader(body))
 			rec := env.Serve(req)
 
 			assert.GreaterOrEqual(t, rec.Code, http.StatusBadRequest, key)

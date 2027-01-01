@@ -52,7 +52,13 @@ func TestPopupReportCountsAcceptedFillingsAndKeepsFiguresAfterErasure(t *testing
 	require.NotEmpty(t, version)
 	observe := func(key, visitor, observation, action, step, device string) int {
 		t.Helper()
-		body := fmt.Sprintf(`{"formId":%q,"versionId":%q,"visitorId":%q,"clientEventId":%q,"kind":%q,"step":%q,"device":%q,"context":{"page":"https://example.com/signup"},"sentAt":"2026-01-01T00:00:00Z","occurredAt":"2026-01-01T00:00:00Z"}`, form, version, visitor, observation, action, step, device)
+		body := testhelper.JSONOf(t, &collectapi.OnsiteFormObservationInput{
+			FormID: collectapi.EntityID(form), VersionID: collectapi.EntityID(version), VisitorID: visitor,
+			ClientEventID: collectapi.ClientEventID(observation), Kind: collectapi.OnsiteFormObservationKind(action), Step: step,
+			Device:  collectapi.OnsiteFormObservationDevice(device),
+			Context: collectapi.NewOptFormResponseContext(collectapi.FormResponseContext{Page: collectapi.NewOptString("https://example.com/signup")}),
+			SentAt:  timestamp(t, "2026-01-01T00:00:00Z"), OccurredAt: timestamp(t, "2026-01-01T00:00:00Z"),
+		})
 		return postJSON(t, env, "/collect/onsite-form-observations", body, map[string]string{"x-collect-key": key}).Code
 	}
 	require.Equal(t, http.StatusBadRequest, observe(fixtures.SqConfirmerCollectKey, "popup-viewer-a", "popup-view-a", "shown", string(onsiteformdef.StepSuccess), "mobile"))
@@ -227,7 +233,12 @@ func TestFormObservationsAreDatedByAgeAndReachedStepsAreCountedByStep(t *testing
 	const beforePublication = "2029-01-01T10:00:00Z"
 	observe := func(version siteapi.EntityID, clientEventID, kind, step, device, occurredAt string) int {
 		t.Helper()
-		body := fmt.Sprintf(`{"formId":%q,"versionId":%q,"visitorId":"age-viewer","clientEventId":%q,"kind":%q,"step":%q,"device":%q,"sentAt":%q,"occurredAt":%q}`, form, version, clientEventID, kind, step, device, sentAt, occurredAt)
+		body := testhelper.JSONOf(t, &collectapi.OnsiteFormObservationInput{
+			FormID: collectapi.EntityID(form), VersionID: collectapi.EntityID(version), VisitorID: "age-viewer",
+			ClientEventID: collectapi.ClientEventID(clientEventID), Kind: collectapi.OnsiteFormObservationKind(kind), Step: step,
+			Device: collectapi.OnsiteFormObservationDevice(device),
+			SentAt: timestamp(t, sentAt), OccurredAt: timestamp(t, occurredAt),
+		})
 		return postJSON(t, env, "/collect/onsite-form-observations", body, map[string]string{"x-collect-key": fixtures.GlobexCollectKey}).Code
 	}
 
@@ -346,4 +357,12 @@ func TestFormCapturesNetRevenueOnceOnTheDayAndDeviceOfTheLastSubmit(t *testing.T
 	order("Order Completed", "late", "150", "USD")
 	afterWindow := read()
 	assert.Equal(t, siteapi.MoneyAmount("20.05"), afterWindow.CapturedRevenue)
+}
+
+// timestamp is value, an RFC 3339 moment, as the collect contract holds it.
+func timestamp(t *testing.T, value string) collectapi.Timestamp {
+	t.Helper()
+	moment, err := time.Parse(time.RFC3339, value)
+	require.NoError(t, err)
+	return collectapi.Timestamp(moment)
 }

@@ -34,7 +34,7 @@ func acmeEventsTo(t *testing.T, env *testhelper.TestEnv, address string, where p
 func TestADeliveryToANewDomainIsAtNoProviderUntilTheLookupJobRuns(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return hookClock }),
 		testhelper.WithMailResolver(testhelper.NewMailExchangers(map[string]string{"brand-new.test": "aspmx.l.google.com"})))
-	body := sesEvent("Delivery", "evt_1", `,"delivery":{"recipients":["`+newDomainRecipient+`"]}`)
+	body := sesEvent("Delivery", "evt_1", map[string]any{"delivery": map[string]any{"recipients": []string{newDomainRecipient}}})
 
 	rec := postFeedback(t, env, fixtures.IntegrationAcmeGenericAIngestKey, secretA, body)
 	require.Equal(t, http.StatusOK, rec.Code)

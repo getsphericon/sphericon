@@ -29,15 +29,21 @@ func TestExternalTriggerIsReadBackAsAnEventMatcher(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	c := env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite)
+	written := testhelper.ExternalTrigger("order.completed", testhelper.ConditionInput[externalapi.EventFilterInput](t, paidOrderFilter))
 
 	created, err := c.AutomationsCreate(ctx, &externalapi.CreateAutomationInput{Name: "Paid orders",
-		Trigger: testhelper.ExternalTrigger("order.completed", testhelper.ConditionInput[externalapi.EventFilterInput](t, paidOrderFilter))}, externalapi.AutomationsCreateParams{})
+		Trigger: written}, externalapi.AutomationsCreateParams{})
 	require.NoError(t, err)
 	read, err := c.AutomationsGet(ctx, externalapi.AutomationsGetParams{AutomationID: created.Response.ID})
 	require.NoError(t, err)
 
 	readTrigger := testhelper.JSONOf(t, &read.Response.Draft.Value.Trigger)
-	assert.JSONEq(t, `{"kind":"event","selection":{"kind":"customer","action":"order.completed"},"filter":`+paidOrderFilter+`,"entryPolicy":"once","cooldownHours":1,"enrollmentKey":""}`, readTrigger)
+	want := written.OneOf.EventTriggerInput
+	want.EntryPolicy = externalapi.NewOptEntryPolicy(externalapi.EntryPolicyOnce)
+	want.CooldownHours = externalapi.NewOptEntryCooldownHours(1)
+	want.EnrollmentKey = externalapi.NewOptString("")
+	wantTrigger := testhelper.JSONOf(t, &want)
+	assert.JSONEq(t, wantTrigger, readTrigger)
 }
 
 // A test of the Contact in a filter, and a field the Trigger does not declare, are refused with a

@@ -114,9 +114,14 @@ func TestAnUnknownItemOrAStaleVersionIsRefused(t *testing.T) {
 // empty one, is refused, as the server's own check of a required acceptance not answered at all.
 func TestASignUpWithoutTheAnswersListIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
+	form := func(items []siteapi.SiteSignupItemAnswer) string {
+		return testhelper.JSONOf(t, &siteapi.SiteSignUpInput{
+			Name: "Grace Hopper", Email: "grace@example.com", Password: siteapi.NewOptString(formPassword), SignupItems: items,
+		})
+	}
 	cases := map[string]string{
-		"an omitted list": `{"name":"Grace Hopper","email":"grace@example.com","password":"` + formPassword + `"}`,
-		"an empty list":   `{"name":"Grace Hopper","email":"grace@example.com","password":"` + formPassword + `","signupItems":[]}`,
+		"an omitted list": form(nil),
+		"an empty list":   form([]siteapi.SiteSignupItemAnswer{}),
 	}
 	for name, body := range cases {
 		t.Run(name, func(t *testing.T) {

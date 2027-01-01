@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"strings"
 	"testing"
 	"time"
@@ -18,13 +19,16 @@ import (
 	formsapi "github.com/getsphericon/sphericon/gen/forms"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/applink"
+	"github.com/getsphericon/sphericon/internal/kernel/origin"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
 func TestPublishedOnsiteFormRemainsStableAcrossDraftEdits(t *testing.T) {
 	env := testhelper.Setup(t)
 	workspace := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
-	root := env.AppURL + "/forms/"
+	root := applink.At(paths.Forms).On(origin.Origin(env.AppURL)) + "/"
 	acme := "?key=" + fixtures.AcmeCollectKey
 	request := func(path, etag string) *httptest.ResponseRecorder {
 		req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, root+path, nil)
@@ -232,8 +236,14 @@ func signupFormDocument(firstName bool, permission string) jx.Raw {
 }
 
 func testFormDocument(capture, success string) jx.Raw {
-	return jx.Raw(`{"root":{"props":{"theme":{"background":"#ffffff","text":"#172b4d","accent":"#1459c7","accentText":"#ffffff"},"capture":[` +
-		capture + `],"success":[` + success + `]}}, "content":[]}`)
+	return jx.Raw(lo.Must(json.Marshal(map[string]any{
+		"root": map[string]any{"props": map[string]any{
+			"theme":   map[string]any{"background": "#ffffff", "text": "#172b4d", "accent": "#1459c7", "accentText": "#ffffff"},
+			"capture": json.RawMessage("[" + capture + "]"),
+			"success": json.RawMessage("[" + success + "]"),
+		}},
+		"content": []any{},
+	})))
 }
 
 func TestOnsiteFormPublishRefusesInvalidBlocks(t *testing.T) {
@@ -434,7 +444,7 @@ func TestOnsiteFormScheduleUsesWorkspaceTimeAndRefusesEmptyWindows(t *testing.T)
 	assert.Equal(t, siteapi.SiteOnsiteFormActivityStateActive, editable.ActivityState)
 
 	request := httptest.NewRequestWithContext(t.Context(), http.MethodGet,
-		env.AppURL+"/forms/config?key="+fixtures.GothamCollectKey, nil)
+		applink.At(paths.Forms, "config").With(url.Values{"key": {fixtures.GothamCollectKey}}).On(origin.Origin(env.AppURL)), nil)
 	response := env.Serve(request)
 	require.Equal(t, http.StatusOK, response.Code)
 	var publishedConfig formsapi.FormConfig

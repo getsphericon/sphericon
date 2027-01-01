@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -16,14 +17,27 @@ import (
 )
 
 // treeDoc is a contract whose one write takes a small argument and a tree too large for the list.
-var treeDoc = `{"openapi":"3.2.0","components":{"schemas":{
-  "Tree":{"type":"object","discriminator":{"propertyName":"kind"},"description":"` + strings.Repeat("A tree. ", 2000) + `","properties":{"entries":{"type":"array","items":{"$ref":"#/components/schemas/Tree"}}}},
-  "Label":{"type":"string","maxLength":9}}},
- "paths":{"/trees":{"post":{"operationId":"Trees_create","x-effect":"create","requestBody":{"required":true,"content":{"application/json":{"schema":{
-   "type":"object","required":["label","tree"],"properties":{
-     "label":{"$ref":"#/components/schemas/Label"},
-     "tree":{"allOf":[{"$ref":"#/components/schemas/Tree"}],"description":"What to plant"}}}}}},
-   "responses":{"200":{"description":"ok"}}}}}}`
+var treeDoc = string(lo.Must(json.Marshal(map[string]any{
+	"openapi": "3.2.0",
+	"components": map[string]any{"schemas": map[string]any{
+		"Tree": map[string]any{
+			"type": "object", "discriminator": map[string]any{"propertyName": "kind"},
+			"description": strings.Repeat("A tree. ", 2000),
+			"properties":  map[string]any{"entries": map[string]any{"type": "array", "items": map[string]any{"$ref": "#/components/schemas/Tree"}}},
+		},
+		"Label": map[string]any{"type": "string", "maxLength": 9},
+	}},
+	"paths": map[string]any{"/trees": map[string]any{"post": map[string]any{
+		"operationId": "Trees_create", "x-effect": "create",
+		"requestBody": map[string]any{"required": true, "content": map[string]any{"application/json": map[string]any{"schema": map[string]any{
+			"type": "object", "required": []string{"label", "tree"}, "properties": map[string]any{
+				"label": map[string]any{"$ref": "#/components/schemas/Label"},
+				"tree":  map[string]any{"allOf": []any{map[string]any{"$ref": "#/components/schemas/Tree"}}, "description": "What to plant"},
+			},
+		}}}},
+		"responses": map[string]any{"200": map[string]any{"description": "ok"}},
+	}}},
+})))
 
 func treeSession(t *testing.T, api *stubAPI) *mcp.ClientSession {
 	t.Helper()

@@ -14,6 +14,8 @@ import (
 	staffapi "github.com/getsphericon/sphericon/gen/staff"
 	"github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/applink"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -134,7 +136,7 @@ func TestWithoutALicenseTheEnterpriseRoutesAnswer404AndTheCoreOnesAnswer(t *test
 	h := newHarness(t)
 	cookie := h.signedIn(t, fixtures.StaffEnrolledEmail)
 
-	for _, path := range []string{"/ui-staff/workspaces", "/ui-staff/workspaces/" + testhelper.ID(fixtures.AcmeID), "/ui-staff/workspaces/" + testhelper.ID(fixtures.AcmeID) + "/audit-entries", "/ui-staff/sign-up-survey", "/ui-staff/unknown"} {
+	for _, path := range []string{"/ui-staff/workspaces", applink.At(paths.Staff, "workspaces", testhelper.ID(fixtures.AcmeID)).String(), applink.At(paths.Staff, "workspaces", testhelper.ID(fixtures.AcmeID), "audit-entries").String(), "/ui-staff/sign-up-survey", "/ui-staff/unknown"} {
 		rec := get(t, h.env.Server, path, cookie)
 		assert.Equal(t, http.StatusNotFound, rec.Code, path)
 		assert.NotContains(t, rec.Header().Get("Content-Type"), "text/html", "%s must not fall through to the SPA shell", path)
@@ -152,7 +154,7 @@ func TestWithoutAStaffSecretTheWholeSurfaceIs404(t *testing.T) {
 		assert.NotContains(t, rec.Header().Get("Content-Type"), "text/html", "%s must not fall through to the SPA shell", path)
 	}
 	rec := post(t, h.env.Server, "/ui-staff/session",
-		`{"email":"`+fixtures.StaffEnrolledEmail+`","password":"`+fixtures.StaffEnrolledPassword+`"}`)
+		testhelper.JSONOf(t, &staffapi.StaffLoginInput{Email: fixtures.StaffEnrolledEmail, Password: fixtures.StaffEnrolledPassword}))
 	assert.Equal(t, http.StatusNotFound, rec.Code, "no StaffMember can sign in without the secret")
 }
 

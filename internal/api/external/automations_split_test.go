@@ -1,7 +1,6 @@
 package external_test
 
 import (
-	"fmt"
 	"net/http"
 	"testing"
 	"uuid"
@@ -22,14 +21,14 @@ const (
 	variantStep = "2b7c9e2f-7d3b-4b66-9f8a-4d2e3c5b6f04"
 )
 
-// saveSplit creates an Automation whose root path holds the Split written as doc, then a wait.
-func saveSplit(t *testing.T, c *externalapi.Client, doc string) (*externalapi.AutomationResource, error) {
+// saveSplit creates an Automation whose root path holds the Split given, then a wait.
+func saveSplit(t *testing.T, c *externalapi.Client, split externalapi.SplitStepInput) (*externalapi.AutomationResource, error) {
 	t.Helper()
 	// test writes: saving the split step through /api is the operation under test: every caller asserts the tree it keeps or the refusal of the bounds and weights
 	return testhelper.ResponseOf(c.AutomationsCreate(t.Context(), &externalapi.CreateAutomationInput{
 		Name: "Splits", Trigger: testhelper.ExternalTrigger("signup"),
 		Steps: externalapi.NewOptAutomationPathInput(testhelper.ExternalPath(
-			testhelper.ExternalSplit(t, doc),
+			split,
 			externalapi.WaitStepInput{Seconds: 60},
 		)),
 	}, externalapi.AutomationsCreateParams{}))
@@ -41,14 +40,18 @@ func TestExternalAutomationKeepsASplitsTree(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, stepAuthorScopes...)
 
-	created, err := saveSplit(t, c, `{"id":"`+splitID+`","type":"split","paths":[
-		{"id":"`+variantID+`","weight":40,"steps":[
-			{"id":"`+variantStep+`","type":"apply_tag","tag":"variant"},
-			{"type":"branch","paths":[{"condition":`+vipCondition+`,"steps":[
+	written := testhelper.ExternalSplit(t, `{"type":"split","paths":[
+		{"weight":40,"steps":[
+			{"type":"apply_tag","tag":"variant"},
+			{"type":"branch","paths":[{"condition":{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"vip","operator":"has"}]},"steps":[
 				{"type":"split","paths":[{"weight":1,"steps":[]},{"weight":99,"steps":[]}]}]}],"otherwise":{"steps":[]}},
 			{"type":"split","paths":[{"weight":50,"steps":[{"type":"wait","seconds":5}]},{"weight":50,"steps":[]}]}
 		]},
-		{"id":"`+holdoutID+`","weight":60,"steps":[]}]}`)
+		{"weight":60,"steps":[]}]}`)
+	written.ID, written.Paths[0].ID, written.Paths[1].ID = stepID(splitID), stepID(variantID), stepID(holdoutID)
+	written.Paths[0].Steps[0].OneOf.ApplyTagStepInput.ID = stepID(variantStep)
+
+	created, err := saveSplit(t, c, written)
 	require.NoError(t, err)
 	got, err := c.AutomationsGet(t.Context(), externalapi.AutomationsGetParams{AutomationID: created.ID})
 	require.NoError(t, err)
@@ -79,14 +82,21 @@ func TestExternalAutomationKeepsASplitsTree(t *testing.T) {
 }
 
 // splitPath is a path of a Split of weight, with no Steps.
-func splitPath(weight int) string { return fmt.Sprintf(`{"weight":%d,"steps":[]}`, weight) }
+func splitPath(weight int32) externalapi.SplitPathInput {
+	return externalapi.SplitPathInput{Weight: weight, Steps: []externalapi.SplitPathStepInput{}}
+}
+
+// splitOf is the Split splitID of the paths.
+func splitOf(paths ...externalapi.SplitPathInput) externalapi.SplitStepInput {
+	return externalapi.SplitStepInput{ID: stepID(splitID), Type: externalapi.SplitStepInputTypeSplit, Paths: paths}
+}
 
 // A Split outside a bound of the contract is refused (400), naming the property.
 func TestExternalAutomationRefusesASplitOutsideTheContractsBounds(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, stepAuthorScopes...)
 
-	_, err := saveSplit(t, c, `{"id":"`+splitID+`","type":"split","paths":[`+splitPath(100)+`,`+splitPath(0)+`]}`)
+	_, err := saveSplit(t, c, splitOf(splitPath(100), splitPath(0)))
 
 	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/steps/steps/0/paths/1/weight")
@@ -97,14 +107,16 @@ func TestExternalAutomationRefusesASplitOutsideTheContractsBounds(t *testing.T) 
 func TestExternalAutomationDefaultsAndVersionsASplitsConversionWindow(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, stepAuthorScopes...)
-	two := splitPath(50) + "," + splitPath(50)
+	two := splitOf(splitPath(50), splitPath(50))
+	windowed := two
+	windowed.ConversionWindowDays = externalapi.NewOptInt32(14)
 
-	created, err := saveSplit(t, c, `{"id":"`+splitID+`","type":"split","paths":[`+two+`]}`)
+	created, err := saveSplit(t, c, two)
 	require.NoError(t, err)
 	omitted := created.Draft.Value.Steps.Steps[0].OneOf.SplitStep.ConversionWindowDays
 	updated, err := c.AutomationsUpdate(t.Context(), &externalapi.UpdateAutomationInput{
 		Steps: externalapi.NewOptAutomationPathInput(testhelper.ExternalPath(
-			testhelper.ExternalSplit(t, `{"id":"`+splitID+`","type":"split","conversionWindowDays":14,"paths":[`+two+`]}`),
+			windowed,
 			externalapi.WaitStepInput{Seconds: 60},
 		)),
 	}, externalapi.AutomationsUpdateParams{AutomationID: created.ID, IfMatch: testhelper.ETag(int64(created.Revision))})

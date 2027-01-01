@@ -26,6 +26,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
+	"github.com/getsphericon/sphericon/internal/kernel/pagelinks"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
@@ -634,7 +635,7 @@ func TestAProviderSignInFromAnEndedLinkIsRefusedAndCreatesNothing(t *testing.T) 
 
 	resp := signInFromJoinLink(t, fake, browser, newcomer, fixtures.JoinLinkSoylentEndedToken)
 
-	code := refusalCode(t, resp, "/join/"+fixtures.JoinLinkSoylentEndedToken)
+	code := refusalCode(t, resp, pagelinks.JoinToken(fixtures.JoinLinkSoylentEndedToken).String())
 	assert.Equal(t, signinreason.JoinLinkInvalid, code)
 	exists := userExists(t, env, newcomer.Email)
 	assert.False(t, exists)
@@ -646,7 +647,7 @@ func TestAProviderSignInOfADeactivatedMemberFromTheLinkIsRefused(t *testing.T) {
 
 	resp := signInFromJoinLink(t, fake, browser, livAtGoogle, fixtures.JoinLinkTidewaterMillToken)
 
-	code := refusalCode(t, resp, "/join/"+fixtures.JoinLinkTidewaterMillToken)
+	code := refusalCode(t, resp, pagelinks.JoinToken(fixtures.JoinLinkTidewaterMillToken).String())
 	assert.Equal(t, signinreason.AccessRemoved, code)
 	stored := standingOfMember(t, env, fixtures.TidewaterLivMillMembershipID)
 	assert.Equal(t, "member, deactivated", stored)

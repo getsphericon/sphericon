@@ -5,6 +5,7 @@ import (
 	"crypto/rand"
 	"crypto/sha256"
 	"encoding/hex"
+	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"strconv"
@@ -23,6 +24,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/jobs"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -41,7 +43,7 @@ const (
 
 func postmarkPost(t *testing.T, env *testhelper.TestEnv, key, user, password, body string) *httptest.ResponseRecorder {
 	t.Helper()
-	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/hooks/"+key, strings.NewReader(body))
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, paths.HookEndpoint.Link(key).String(), strings.NewReader(body))
 	if password != "" {
 		req.SetBasicAuth(user, password)
 	}
@@ -62,8 +64,11 @@ func mailgunPostSigned(t *testing.T, env *testhelper.TestEnv, key, signingKey st
 	timestamp := strconv.FormatInt(signedAt.Unix(), 10)
 	mac := hmac.New(sha256.New, []byte(signingKey))
 	mac.Write([]byte(timestamp + token))
-	body := `{"signature":{"token":"` + token + `","timestamp":"` + timestamp + `","signature":"` + hex.EncodeToString(mac.Sum(nil)) + `"},"event-data":` + eventData + `}`
-	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/hooks/"+key, strings.NewReader(body))
+	body := wireJSON(map[string]any{
+		"signature":  map[string]any{"token": token, "timestamp": timestamp, "signature": hex.EncodeToString(mac.Sum(nil))},
+		"event-data": json.RawMessage(eventData),
+	})
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, paths.HookEndpoint.Link(key).String(), strings.NewReader(body))
 	return env.Serve(req)
 }
 
@@ -83,19 +88,26 @@ func deliveryActions(deliveries []sendingevents.MessageDelivery) []string {
 	return lo.Map(deliveries, func(event sendingevents.MessageDelivery, _ int) string { return event.Action })
 }
 
+// postmarkNotice is a Postmark Bounce or SpamComplaint payload, whose ID is a number.
+func postmarkNotice(recordType, id, typeName, email string) map[string]any {
+	return map[string]any{"RecordType": recordType, "ID": json.Number(id), "Type": typeName, "Email": email, "From": "News <hello@Codebasics.dev>"}
+}
+
 func postmarkBody(recordType, id, typeName, email string) string {
-	return `{"RecordType":"` + recordType + `","ID":` + id + `,"Type":"` + typeName + `","Email":"` + email + `","From":"News <hello@Codebasics.dev>"}`
+	return wireJSON(postmarkNotice(recordType, id, typeName, email))
 }
 
 // postmarkBodyFor is a Postmark Bounce or SpamComplaint payload that names the message by
 // Postmark's MessageID.
 func postmarkBodyFor(recordType, id, typeName, email, messageID string) string {
-	return `{"RecordType":"` + recordType + `","ID":` + id + `,"Type":"` + typeName + `","MessageID":"` + messageID + `","Email":"` + email + `","From":"News <hello@Codebasics.dev>"}`
+	notice := postmarkNotice(recordType, id, typeName, email)
+	notice["MessageID"] = messageID
+	return wireJSON(notice)
 }
 
 // postmarkDelivery is a Postmark Delivery payload (it has Recipient and no From).
 func postmarkDelivery(email, messageID string) string {
-	return `{"RecordType":"Delivery","MessageStream":"outbound","MessageID":"` + messageID + `","Recipient":"` + email + `"}`
+	return wireJSON(map[string]any{"RecordType": "Delivery", "MessageStream": "outbound", "MessageID": messageID, "Recipient": email})
 }
 
 func mailgunEvent(event, id, severity, email string) string {
@@ -105,15 +117,23 @@ func mailgunEvent(event, id, severity, email string) string {
 // mailgunEventFor names the message by its Message-ID header, which Mailgun reports without
 // angle brackets (messageID "" leaves the header out).
 func mailgunEventFor(event, id, severity, email, messageID string) string {
-	sev := ""
-	if severity != "" {
-		sev = `"severity":"` + severity + `",`
-	}
-	mid := ""
+	return wireJSON(mailgunData(event, id, severity, email, messageID))
+}
+
+// mailgunData is Mailgun's event-data; severity "" leaves the severity out.
+func mailgunData(event, id, severity, email, messageID string) map[string]any {
+	headers := map[string]any{"from": "News <hello@Codebasics.dev>"}
 	if messageID != "" {
-		mid = `,"message-id":"` + messageID + `"`
+		headers["message-id"] = messageID
 	}
-	return `{"event":"` + event + `","id":"` + id + `",` + sev + `"recipient":"` + email + `","message":{"headers":{"from":"News <hello@Codebasics.dev>"` + mid + `}},"domain":{"name":"codebasics.dev"}}`
+	data := map[string]any{
+		"event": event, "id": id, "recipient": email,
+		"message": map[string]any{"headers": headers}, "domain": map[string]any{"name": "codebasics.dev"},
+	}
+	if severity != "" {
+		data["severity"] = severity
+	}
+	return data
 }
 
 func messageOf(t *testing.T, env *testhelper.TestEnv, id int64) *ent.OutboundMessage {
@@ -308,7 +328,10 @@ func TestPostmarkDeliveryNoticeLinksAndStampsTheMessage(t *testing.T) {
 	env := setupHooks(t)
 	key := fixtures.IntegrationAcmePostmarkIngestKey
 
-	body := `{"RecordType":"Delivery","MessageID":"opaque-postmark-id","Recipient":"` + fixtures.ContactAliceEmail + `","Metadata":{"sphericon-message-id":"pm-msg-alice-1"}}`
+	body := wireJSON(map[string]any{
+		"RecordType": "Delivery", "MessageID": "opaque-postmark-id", "Recipient": fixtures.ContactAliceEmail,
+		"Metadata": map[string]any{"sphericon-message-id": "pm-msg-alice-1"},
+	})
 	delivered := postmarkPost(t, env, key, postmarkUser, postmarkToken, body)
 	require.Equal(t, http.StatusOK, delivered.Code)
 
@@ -438,7 +461,10 @@ func TestPostmarkRecognizesTheMetadataOfATestSend(t *testing.T) {
 	require.NoError(t, err)
 	metadata := wire.GetGenHeader("X-PM-Metadata-Sphericon-Origin")
 	require.Equal(t, []string{"test"}, metadata)
-	body := `{"ID":42,"RecordType":"Bounce","Type":"SoftBounce","Email":"preview@example.com","Metadata":{"sphericon-origin":"` + metadata[0] + `"}}`
+	body := wireJSON(map[string]any{
+		"ID": 42, "RecordType": "Bounce", "Type": "SoftBounce", "Email": "preview@example.com",
+		"Metadata": map[string]any{"sphericon-origin": metadata[0]},
+	})
 	rec := postmarkPost(t, env, fixtures.IntegrationAcmePostmarkIngestKey, postmarkUser, postmarkToken, body)
 	require.Equal(t, http.StatusOK, rec.Code)
 	got := failuresFor(t, env, "preview@example.com")

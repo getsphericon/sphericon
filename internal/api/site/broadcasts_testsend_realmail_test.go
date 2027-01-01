@@ -175,8 +175,8 @@ func TestSitePublicPreferencesOfATestSendRecordNothing(t *testing.T) {
 var inertToken = regexp.MustCompile(`/e/([ocu])/[A-Za-z0-9_.-]+`)
 
 // comparedDoc is a document with a merge tag and a button.
-const comparedDoc = `[{"type":"paragraph","content":[{"type":"text","text":"Hello ","styles":{}},{"type":"variable","props":{"name":"first_name"}}]},` +
-	`{"type":"button","props":{"text":"Shop the sale","url":"https://shop.example/sale"}}]`
+const comparedDoc = `[{"type":"paragraph","content":[{"type":"text","text":"Hello ","styles":{}},{"type":"variable","props":{"name":"first_name"}}]},
+	{"type":"button","props":{"text":"Shop the sale","url":"https://shop.example/sale"}}]`
 
 // capturedTestSend is the HTML of a Test send of a Globex Broadcast with the document, as its Test inbox
 // captured it.

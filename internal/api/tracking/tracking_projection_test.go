@@ -11,6 +11,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -20,7 +21,7 @@ func TestTrackingRecordsItsFactBeforeTheReportProjection(t *testing.T) {
 	tr := env.Tracker
 	token, err := tr.Token(env.Tracked(t, fixtures.OutboundMessageTrackingSampleID))
 	require.NoError(t, err)
-	req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/e/o/"+token, nil)
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, paths.OpenEndpoint.Link(token).String(), nil)
 	w := env.Serve(req)
 	assert.Equal(t, http.StatusOK, w.Code)
 	before := env.Unscoped.OutboundMessage.GetX(t.Context(), fixtures.OutboundMessageTrackingSampleID)

@@ -1,7 +1,6 @@
 package site_test
 
 import (
-	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -19,15 +18,16 @@ import (
 const loginPath = "/ui/session"
 
 // loginBody is the JSON body of the site login operation.
-func loginBody(email, password string) string {
-	return fmt.Sprintf(`{"email":%q,"password":%q}`, email, password)
+func loginBody(t *testing.T, email, password string) string {
+	t.Helper()
+	return testhelper.JSONOf(t, &siteapi.SiteLoginInput{Email: email, Password: password})
 }
 
 // postLogin drives the real login endpoint through the whole server (cookies and
 // headers are only observable on the wire).
 func postLogin(t *testing.T, env *testhelper.TestEnv, email, password string) *httptest.ResponseRecorder {
 	t.Helper()
-	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, loginPath, strings.NewReader(loginBody(email, password)))
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, loginPath, strings.NewReader(loginBody(t, email, password)))
 	req.Header.Set("Content-Type", "application/json")
 	rec := env.Serve(req)
 	return rec

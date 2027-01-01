@@ -39,8 +39,12 @@ func TestSESRefusalFromItsSuppressionListIsADropInBothForms(t *testing.T) {
 				signer := newSNSSigner(t)
 				clock := testhelper.NewClock(hookClock)
 				env := testhelper.Setup(t, testhelper.WithClock(clock.Now), testhelper.WithSNSCertificates(signer))
-				event := `{"eventType":"Bounce","notificationType":"Bounce","mail":{"source":"News <hello@codebasics.dev>","messageId":"m-1"},` +
-					`"bounce":{"bounceType":"Permanent","bounceSubType":"` + subType + `","bouncedRecipients":[{"emailAddress":"` + address + `","status":"5.1.1","diagnosticCode":"` + reason + `"}]}}`
+				event := wireJSON(map[string]any{
+					"eventType": "Bounce", "notificationType": "Bounce",
+					"mail": map[string]any{"source": "News <hello@codebasics.dev>", "messageId": "m-1"},
+					"bounce": sesBounceOf("Permanent", subType,
+						map[string]any{"emailAddress": address, "status": "5.1.1", "diagnosticCode": reason}),
+				})
 
 				code := post(t, env, signer, "evt-1", event)
 				require.Equal(t, http.StatusOK, code)

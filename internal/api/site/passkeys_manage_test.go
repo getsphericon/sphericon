@@ -8,24 +8,27 @@ import (
 	"testing"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/domain/identity/sessions"
-
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	siteapi "github.com/getsphericon/sphericon/gen/site"
 	apiauth "github.com/getsphericon/sphericon/internal/api/auth"
+	"github.com/getsphericon/sphericon/internal/domain/identity/sessions"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/sitelinks"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
 func passkeyPath(id int64) string { return passkeysPath + "/" + testhelper.ID(id) }
 
-func removeBody(password string) string {
-	if password == "" {
-		return `{}`
+func removeBody(t *testing.T, password string) string {
+	t.Helper()
+	input := &siteapi.SitePasskeyRemoveInput{}
+	if password != "" {
+		input.CurrentPassword = siteapi.NewOptString(password)
 	}
-	return `{"currentPassword":"` + password + `"}`
+	return testhelper.JSONOf(t, input)
 }
 
 func TestAUserRenamesAPasskeyAndSeesTheNewNameListed(t *testing.T) {
@@ -55,7 +58,7 @@ func TestAnotherUsersPasskeyCannotBeRenamedOrRemoved(t *testing.T) {
 	session := patSession(t, env)
 
 	renamed := passkeyCall(t, env, http.MethodPatch, passkeyPath(fixtures.PasskeyPegKeyID), session, "", `{"name":"mine now"}`)
-	removed := passkeyCall(t, env, http.MethodDelete, passkeyPath(fixtures.PasskeyPegKeyID), session, "", removeBody(fixtures.PasskeyPatPassword))
+	removed := passkeyCall(t, env, http.MethodDelete, passkeyPath(fixtures.PasskeyPegKeyID), session, "", removeBody(t, fixtures.PasskeyPatPassword))
 
 	assert.Equal(t, http.StatusNotFound, renamed.Code)
 	assert.Equal(t, http.StatusNotFound, removed.Code)
@@ -69,7 +72,7 @@ func TestAUserRemovesAPasskeyWithThePasswordAndOtherSessionsEnd(t *testing.T) {
 	session := patSession(t, env)
 	other := patSession(t, env)
 
-	rec := passkeyCall(t, env, http.MethodDelete, passkeyPath(fixtures.PasskeyPatLaptopID), session, "", removeBody(fixtures.PasskeyPatPassword))
+	rec := passkeyCall(t, env, http.MethodDelete, passkeyPath(fixtures.PasskeyPatLaptopID), session, "", removeBody(t, fixtures.PasskeyPatPassword))
 
 	require.Equal(t, http.StatusNoContent, rec.Code, rec.Body.String())
 	fresh := reissued(t, rec)
@@ -82,7 +85,7 @@ func TestAUserRemovesAPasskeyWithThePasswordAndOtherSessionsEnd(t *testing.T) {
 
 func TestARemovedPasskeyIsNoLongerExcludedFromANewRegistration(t *testing.T) {
 	env := testhelper.Setup(t)
-	removed := passkeyCall(t, env, http.MethodDelete, passkeyPath(fixtures.PasskeyPatLaptopID), patSession(t, env), "", removeBody(fixtures.PasskeyPatPassword))
+	removed := passkeyCall(t, env, http.MethodDelete, passkeyPath(fixtures.PasskeyPatLaptopID), patSession(t, env), "", removeBody(t, fixtures.PasskeyPatPassword))
 	require.Equal(t, http.StatusNoContent, removed.Code, removed.Body.String())
 
 	options, _ := begin(t, env, reissued(t, removed))
@@ -97,7 +100,7 @@ func TestARemovedPasskeyIsNoLongerExcludedFromANewRegistration(t *testing.T) {
 func TestRemovingAPasskeyMailsTheOwner(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	rec := passkeyCall(t, env, http.MethodDelete, passkeyPath(fixtures.PasskeyPatLaptopID), patSession(t, env), "", removeBody(fixtures.PasskeyPatPassword))
+	rec := passkeyCall(t, env, http.MethodDelete, passkeyPath(fixtures.PasskeyPatLaptopID), patSession(t, env), "", removeBody(t, fixtures.PasskeyPatPassword))
 	require.Equal(t, http.StatusNoContent, rec.Code, rec.Body.String())
 
 	sent := env.SystemMail.Messages()
@@ -111,7 +114,7 @@ func TestRemovingAPasskeyIsRefusedWithoutProvingTheUser(t *testing.T) {
 	env := testhelper.Setup(t)
 	session := patSession(t, env)
 
-	rec := passkeyCall(t, env, http.MethodDelete, passkeyPath(fixtures.PasskeyPatLaptopID), session, "", removeBody("not the password"))
+	rec := passkeyCall(t, env, http.MethodDelete, passkeyPath(fixtures.PasskeyPatLaptopID), session, "", removeBody(t, "not the password"))
 
 	assert.Equal(t, http.StatusForbidden, rec.Code)
 	listed := listPasskeys(t, env, session)
@@ -125,7 +128,7 @@ func TestAUserWithNoPasswordAndNoLinkedIdentityCannotRemoveTheirLastPasskey(t *t
 		c.ProviderLogin = jwt.NewNumericDate(time.Now())
 	})
 
-	rec := passkeyCall(t, env, http.MethodDelete, passkeyPath(fixtures.PasskeyPegKeyID), session, "", removeBody(""))
+	rec := passkeyCall(t, env, http.MethodDelete, passkeyPath(fixtures.PasskeyPegKeyID), session, "", removeBody(t, ""))
 
 	assert.Equal(t, http.StatusConflict, rec.Code, rec.Body.String())
 	listed := listPasskeys(t, env, session)
@@ -144,7 +147,7 @@ func TestAUserWithALinkedIdentityAndNoPasswordMayRemoveTheirLastPasskey(t *testi
 	require.NoError(t, err)
 	session = r.signIn(t, newcomer)
 
-	rec := passkeyCall(t, r.env, http.MethodDelete, passkeyPath(numeric), session, "", removeBody(""))
+	rec := passkeyCall(t, r.env, http.MethodDelete, passkeyPath(numeric), session, "", removeBody(t, ""))
 
 	assert.Equal(t, http.StatusNoContent, rec.Code, rec.Body.String())
 	listed := listPasskeys(t, r.env, reissued(t, rec))
@@ -154,7 +157,7 @@ func TestAUserWithALinkedIdentityAndNoPasswordMayRemoveTheirLastPasskey(t *testi
 func TestAUserWithAPasswordMayRemoveTheirOnlyPasskey(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	rec := passkeyCall(t, env, http.MethodDelete, passkeyPath(fixtures.PasskeyPatLaptopID), patSession(t, env), "", removeBody(fixtures.PasskeyPatPassword))
+	rec := passkeyCall(t, env, http.MethodDelete, passkeyPath(fixtures.PasskeyPatLaptopID), patSession(t, env), "", removeBody(t, fixtures.PasskeyPatPassword))
 
 	assert.Equal(t, http.StatusNoContent, rec.Code, rec.Body.String())
 }
@@ -163,7 +166,7 @@ func TestAPasskeyRemovedByItsUserNoLongerSignsAnyoneIn(t *testing.T) {
 	env := testhelper.Setup(t)
 	options, ceremony := beginLogin(t, env)
 	assertion := env.FixturePasskey(t).Assert(options)
-	removed := passkeyCall(t, env, http.MethodDelete, passkeyPath(fixtures.PasskeyPatLaptopID), patSession(t, env), "", removeBody(fixtures.PasskeyPatPassword))
+	removed := passkeyCall(t, env, http.MethodDelete, passkeyPath(fixtures.PasskeyPatLaptopID), patSession(t, env), "", removeBody(t, fixtures.PasskeyPatPassword))
 	require.Equal(t, http.StatusNoContent, removed.Code, removed.Body.String())
 
 	rec := finishLogin(t, env, ceremony, assertion)
@@ -179,7 +182,7 @@ func TestRemovingTheLastPasskeyWeakensTheActingSessionUnderTheRequirement(t *tes
 	c := testhelper.NewClock(time.Date(2026, 6, 9, 12, 0, 0, 0, time.UTC))
 	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
 
-	tags := "/ui/workspaces/" + testhelper.ID(fixtures.KeysID) + "/tags"
+	tags := sitelinks.TagsList(testhelper.ID(fixtures.KeysID)).String()
 	session := env.SiteToken(t, fixtures.KeysOwnerEmail, func(claims *apiauth.SessionClaims) {
 		claims.Method = sessions.MethodPasskey
 	})
@@ -191,7 +194,7 @@ func TestRemovingTheLastPasskeyWeakensTheActingSessionUnderTheRequirement(t *tes
 	}
 	require.Equal(t, http.StatusOK, status(session), "a Passkey session meets the requirement")
 
-	rec := passkeyCall(t, env, http.MethodDelete, passkeyPath(fixtures.PasskeyKeysOwnerKeyID), session, "", removeBody(fixtures.KeysOwnerPassword))
+	rec := passkeyCall(t, env, http.MethodDelete, passkeyPath(fixtures.PasskeyKeysOwnerKeyID), session, "", removeBody(t, fixtures.KeysOwnerPassword))
 	require.Equal(t, http.StatusNoContent, rec.Code, rec.Body.String())
 
 	token := reissued(t, rec)

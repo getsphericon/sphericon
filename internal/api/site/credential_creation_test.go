@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/pagelinks"
 	"github.com/getsphericon/sphericon/internal/kernel/tokenscope"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -121,7 +122,7 @@ func TestTheOwnerIsMailedAboutANewPersonalToken(t *testing.T) {
 	subject, body := lastSystemEmail(t, env)
 	assert.Equal(t, "A personal token was created for your Sphericon account", subject)
 	assert.Contains(t, body, "import script")
-	assert.Contains(t, body, "/workspaces/"+testhelper.ID(fixtures.AcmeID)+"/settings/api-keys")
+	testhelper.TextLinkTo(t, body, pagelinks.WorkspacesWorkspaceIdSettingsApiKeys(testhelper.ID(fixtures.AcmeID)))
 	assert.NotContains(t, body, minted.Token)
 }
 
@@ -146,7 +147,7 @@ func TestThePasswordNoticeSaysThatTokensStayAndRevokesNone(t *testing.T) {
 
 	assert.Equal(t, "Your Sphericon password changed", subject)
 	assert.Contains(t, body, "keep working")
-	assert.Contains(t, body, "/workspaces/"+testhelper.ID(fixtures.AcmeID)+"/settings/api-keys")
+	testhelper.TextLinkTo(t, body, pagelinks.WorkspacesWorkspaceIdSettingsApiKeys(testhelper.ID(fixtures.AcmeID)))
 	works := env.ListContactsWith(t, minted.Token)
 	require.NoError(t, works)
 }

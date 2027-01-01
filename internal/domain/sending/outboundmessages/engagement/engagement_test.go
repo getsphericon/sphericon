@@ -10,6 +10,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages/engagement"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
+	"github.com/getsphericon/sphericon/internal/kernel/origin"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -31,7 +33,7 @@ func clickToken(t *testing.T, env *testhelper.TestEnv, messageID int64, dest str
 	t.Helper()
 	link, err := env.Tracker.ClickURL(env.Tracked(t, messageID), dest)
 	require.NoError(t, err)
-	return link[len(env.Tracker.Origin()+"/e/c/"):]
+	return link[len(paths.ClickEndpoint.Link("").On(origin.Origin(env.Tracker.Origin()))):]
 }
 
 // engagedMessages are the Outbound messages of the engagements, in the order they were published.

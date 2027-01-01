@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 )
 
 // Fixture segment 1 ("Active subscribers", rule) is read by id; the list is
@@ -73,9 +74,9 @@ func TestExternalSegmentsPreviewCountsTheRecipientsOfABroadcast(t *testing.T) {
 	ctx := t.Context()
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.ReachID, apitokens.ScopeContactsRead, apitokens.ScopeSegmentsRead))
 	paying := &externalapi.PreviewSegmentInput{
-		Condition: externalapi.NewOptSegmentConditionInput(testhelper.ConditionInput[externalapi.SegmentConditionInput](t, `{"kind":"group","combinator":"or","entries":[`+
-			`{"kind":"customField","key":"plan","test":{"kind":"text","operator":"eq","value":"pro"}},`+
-			`{"kind":"customField","key":"plan","test":{"kind":"text","operator":"eq","value":"team"}}]}`)),
+		Condition: externalapi.NewOptSegmentConditionInput(testhelper.ConditionInput[externalapi.SegmentConditionInput](t, `{"kind":"group","combinator":"or","entries":[
+			{"kind":"customField","key":"plan","test":{"kind":"text","operator":"eq","value":"pro"}},
+			{"kind":"customField","key":"plan","test":{"kind":"text","operator":"eq","value":"team"}}]}`)),
 		Channel: externalapi.NewOptBroadcastChannel(externalapi.BroadcastChannelEmail),
 	}
 	after, err := c.SegmentsPreview(ctx, paying)
@@ -97,8 +98,7 @@ func TestExternalSegmentsPreviewCountsEvents(t *testing.T) {
 	preview := func(leaf string) (*externalapi.PreviewSegmentResult, error) {
 		t.Helper()
 		// Liam did rule_url three times yesterday.
-		def := `{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"eq","value":"` +
-			fixtures.ContactLiamEmail + `"}},` + leaf + `]}`
+		def := testhelper.GroupOf(t, conditiontree.And, emailIs(t, fixtures.ContactLiamEmail), leaf)
 		res, err := c.SegmentsPreview(t.Context(), &externalapi.PreviewSegmentInput{
 			Condition: externalapi.NewOptSegmentConditionInput(testhelper.ConditionInput[externalapi.SegmentConditionInput](t, def)),
 		})
@@ -168,7 +168,7 @@ func TestExternalSegmentsPreviewFitsNumberAndDateLeavesToTheFieldType(t *testing
 	preview := func(leaf string) error {
 		t.Helper()
 		_, err := c.SegmentsPreview(t.Context(), &externalapi.PreviewSegmentInput{
-			Condition: externalapi.NewOptSegmentConditionInput(testhelper.ConditionInput[externalapi.SegmentConditionInput](t, `{"kind":"group","combinator":"and","entries":[`+leaf+`]}`)),
+			Condition: externalapi.NewOptSegmentConditionInput(testhelper.ConditionInput[externalapi.SegmentConditionInput](t, testhelper.GroupOf(t, conditiontree.And, leaf))),
 		})
 		return err
 	}
@@ -225,8 +225,8 @@ func TestExternalSegmentsTakeTheCanBeTextedCondition(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	c := env.ExternalScoped(t, apitokens.ScopeContactsRead, apitokens.ScopeContactsWrite, apitokens.ScopeSegmentsRead, apitokens.ScopeSegmentsWrite)
-	const def = `{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"eq","value":"` +
-		fixtures.ContactTexterEmail + `"}},{"kind":"channelState","channel":"sms","operator":"is","states":["may_receive"]}]}`
+	def := testhelper.GroupOf(t, conditiontree.And, emailIs(t, fixtures.ContactTexterEmail),
+		`{"kind":"channelState","channel":"sms","operator":"is","states":["may_receive"]}`)
 	preview := func() *externalapi.PreviewSegmentResult {
 		t.Helper()
 		out, err := c.SegmentsPreview(ctx, &externalapi.PreviewSegmentInput{Condition: externalapi.NewOptSegmentConditionInput(testhelper.ConditionInput[externalapi.SegmentConditionInput](t, def))})
@@ -253,10 +253,10 @@ func TestExternalSegmentsPreviewLeavesOutAContactWhoRefusedTracking(t *testing.T
 	c := env.ExternalScoped(t, apitokens.ScopeContactsRead, apitokens.ScopeContactsWrite, apitokens.ScopeSegmentsRead)
 	preview := func(not bool) *externalapi.PreviewSegmentResult {
 		t.Helper()
-		def := `{"kind":"group","combinator":"and","not":` + lo.Ternary(not, "true", "false") +
-			`,"entries":[{"kind":"event","selection":{"kind":"system","action":"message.clicked","channels":["email"]},"operator":"atMost","times":0,"withinDays":90}]}`
+		condition := testhelper.ConditionInput[externalapi.SegmentConditionInput](t, `{"kind":"group","combinator":"and","entries":[{"kind":"event","selection":{"kind":"system","action":"message.clicked","channels":["email"]},"operator":"atMost","times":0,"withinDays":90}]}`)
+		condition.Not = externalapi.NewOptBool(not)
 		res, err := c.SegmentsPreview(t.Context(), &externalapi.PreviewSegmentInput{
-			Condition: externalapi.NewOptSegmentConditionInput(testhelper.ConditionInput[externalapi.SegmentConditionInput](t, def)),
+			Condition: externalapi.NewOptSegmentConditionInput(condition),
 		})
 		require.NoError(t, err)
 		return res
@@ -290,4 +290,15 @@ func TestExternalSegmentsSaveATestOfAnOpen(t *testing.T) {
 	saved := testhelper.JSONOf(t, &created.Response.Condition)
 
 	assert.JSONEq(t, condition, saved)
+}
+
+// emailIs is the Condition leaf that the Contact's email is email.
+func emailIs(t *testing.T, email string) string {
+	t.Helper()
+	return testhelper.JSONOf(t, &externalapi.AttributeLeafInput{
+		Kind: externalapi.AttributeLeafInputKindAttribute, Attribute: externalapi.ContactAttributeEmail,
+		Test: externalapi.AttributeTestInput{OneOf: externalapi.NewTextTestInputAttributeTestInputSum(externalapi.TextTestInput{
+			Kind: externalapi.TextTestInputKindText, Operator: externalapi.TextOperatorEq, Value: email,
+		})},
+	})
 }

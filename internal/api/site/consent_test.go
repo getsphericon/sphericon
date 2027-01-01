@@ -23,6 +23,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
+	"github.com/getsphericon/sphericon/internal/kernel/sitelinks"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -254,7 +255,7 @@ func TestSitePublicPreferencesOptOutOfAnInertLinkRecordsNothing(t *testing.T) {
 // context, so this goes over raw HTTP (an actor has no say over the proxy header).
 func TestSitePublicConfirmationsPerformRecordsClientIP(t *testing.T) {
 	env := testhelper.Setup(t)
-	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/ui/confirmations/"+confirmToken(t, env, aliceConfirms), nil)
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, sitelinks.PublicConfirmationsRead(confirmToken(t, env, aliceConfirms)).String(), nil)
 	req.Header.Set("X-Forwarded-For", "6.6.6.6, 203.0.113.7")
 
 	answer := env.Serve(req)

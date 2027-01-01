@@ -1,6 +1,7 @@
 package external_test
 
 import (
+	"encoding/json"
 	"net/http"
 	"strings"
 	"testing"
@@ -204,7 +205,7 @@ func TestARepeatedOrderFactThatDiffersIsRefusedByTheFieldThatDiffers(t *testing.
 	accepted := eventsNow.Add(-time.Hour)
 	complete := func(at time.Time, total, currency, sku string) error {
 		in := orderEvent("Order Completed", map[string]string{
-			"order_id": `"named-1"`, "total": total, "currency": currency, "products": `[{"sku":` + sku + `}]`,
+			"order_id": `"named-1"`, "total": total, "currency": currency, "products": testhelper.Document(t, []any{map[string]any{"sku": json.RawMessage(sku)}}),
 		})
 		in.OccurredAt = externalapi.NewOptNilTimestamp(externalapi.Timestamp(at))
 		// test writes: an identical repeat is accepted and records nothing, a different one is refused
@@ -213,7 +214,7 @@ func TestARepeatedOrderFactThatDiffersIsRefusedByTheFieldThatDiffers(t *testing.
 	require.NoError(t, complete(accepted, `35`, `"USD"`, `"A"`))
 	require.NoError(t, complete(accepted, `35`, `"USD"`, `"A"`), "an identical repeat")
 	update := func(total, sku string) error {
-		in := orderEvent("Order Updated", map[string]string{"order_id": `"named-1"`, "total": total, "products": `[{"sku":` + sku + `}]`})
+		in := orderEvent("Order Updated", map[string]string{"order_id": `"named-1"`, "total": total, "products": testhelper.Document(t, []any{map[string]any{"sku": json.RawMessage(sku)}})})
 		in.OccurredAt = externalapi.NewOptNilTimestamp(externalapi.Timestamp(accepted))
 		in.ClientEventID = externalapi.NewOptNilClientEventID("named-update")
 		// test writes: the first Update is accepted, a different one under its ID is refused

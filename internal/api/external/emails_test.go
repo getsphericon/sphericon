@@ -77,8 +77,7 @@ func TestExternalEmailsSendATemplateWrittenInEmailBlocks(t *testing.T) {
 		Purpose: externalapi.TemplatePurposeTransactional,
 		Name:    "Code", Subject: externalapi.NewOptString("Your code"),
 		PreviewText: externalapi.NewOptPreviewText("Valid for ten minutes"),
-		Doc: testhelper.Blocks[[]externalapi.EmailBlock](t, `[{"type":"paragraph","content":[`+
-			`{"type":"text","text":"Your code is ","styles":{}},{"type":"variable","props":{"name":"code"}}]}]`),
+		Doc:         testhelper.Blocks[[]externalapi.EmailBlock](t, `[{"type":"paragraph","content":[{"type":"text","text":"Your code is ","styles":{}},{"type":"variable","props":{"name":"code"}}]}]`),
 	}, externalapi.TemplatesCreateParams{})
 	require.NoError(t, err)
 

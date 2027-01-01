@@ -1,6 +1,7 @@
 package site_test
 
 import (
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
@@ -16,6 +17,7 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -140,10 +142,14 @@ func TestRevenueUsesTheSelectedFeedForEachStore(t *testing.T) {
 
 	post := func(store, eventID, action, amount string) {
 		t.Helper()
-		body := fmt.Sprintf(`{"channel":"server","type":"track","event":%q,"messageId":%q,"userId":"alice",
-			"properties":{"order_system":"storefront","order_store":%q,"order_id":"42","currency":"USD","total":%s,"refund_id":"return"}}`,
-			action, eventID, store, amount)
-		req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/sources/segment", strings.NewReader(body))
+		body := testhelper.Document(t, map[string]any{
+			"channel": "server", "type": "track", "event": action, "messageId": eventID, "userId": "alice",
+			"properties": map[string]any{
+				"order_system": "storefront", "order_store": store, "order_id": "42", "currency": "USD",
+				"total": json.Number(amount), "refund_id": "return",
+			},
+		})
+		req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, paths.EventSourceDelivery.Link("segment").String(), strings.NewReader(body))
 		req.Header.Set("Content-Type", "application/json")
 		req.Header.Set("Authorization", "Bearer "+key.Key)
 		rec := env.Serve(req)

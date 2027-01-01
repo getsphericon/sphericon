@@ -6,7 +6,6 @@ import (
 	"net/http"
 	"net/url"
 	"slices"
-	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -89,7 +88,10 @@ func TestStaffCanIssueAnInvitationAndCopyItsLink(t *testing.T) {
 	entries := auditPage(t, inviter, staffapi.StaffInstanceListAuditEntriesParams{
 		Action: staffapi.NewOptString(string(staffapi.InstanceAuditActionInstanceStaffInvitationCreate)),
 	})
-	entry := auditEntryWithDiff(t, entries.Items, `{"id":{"to":`+strconv.FormatInt(testhelper.Key(issued.Invitation.ID), 10)+`},"email":{"to":"invitee@example.com"},"permissions":{"to":[]}}`)
+	entry := auditEntryWithDiff(t, entries.Items, testhelper.Document(t, map[string]any{
+		"id": map[string]any{"to": testhelper.Key(issued.Invitation.ID)}, "email": map[string]any{"to": "invitee@example.com"},
+		"permissions": map[string]any{"to": []string{}},
+	}))
 	assert.Equal(t, testhelper.EID[staffapi.EntityID](fixtures.StaffEnrolledID), entry.Actor.Value.ID)
 	assert.Equal(t, staffapi.InstanceAuditActionInstanceStaffInvitationCreate, entry.Action)
 }
@@ -148,7 +150,7 @@ func TestStaffActivationRefusesABlankCodeUnderItsField(t *testing.T) {
 	attempt, err := h.env.StaffAnonymous(t).StaffActivationCreate(t.Context(), start)
 	require.NoError(t, err)
 
-	rec := post(t, h.env.Server, "/ui-staff/activation-confirmations", `{"challenge":"`+attempt.Challenge+`","code":""}`)
+	rec := post(t, h.env.Server, "/ui-staff/activation-confirmations", testhelper.JSONOf(t, &staffapi.StaffActivationConfirmInput{Challenge: attempt.Challenge, Code: ""}))
 
 	assert.Equal(t, http.StatusBadRequest, rec.Code, rec.Body.String())
 	assert.Contains(t, rec.Body.String(), `"pointer":"/code"`)

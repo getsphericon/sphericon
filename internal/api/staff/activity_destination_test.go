@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
-	"strconv"
 	"testing"
 	"time"
 
@@ -103,15 +102,15 @@ func TestStaffSelectChangesAndClearsActivityDestination(t *testing.T) {
 			assertActivityDestinationCleared(t, c)
 			clearActivityDestination(t, c) // test writes: clearing again adds no audit entry
 
-			fixture := strconv.FormatInt(fixtures.ActivityDestinationID, 10)
-			acme := strconv.FormatInt(fixtures.AcmeID, 10)
-			initech := strconv.FormatInt(fixtures.InitechID, 10)
+			change := func(values map[string]any) string {
+				return activityAuditAction + " " + testhelper.Document(t, map[string]any{"activity_workspace_id": values})
+			}
 			log := activityAudit(t, reader)
 			recorded := diffs(t, log)
 			assert.Equal(t, []string{
-				activityAuditAction + ` {"activity_workspace_id":{"from":` + fixture + `,"to":` + acme + `}}`,
-				activityAuditAction + ` {"activity_workspace_id":{"from":` + acme + `,"to":` + initech + `}}`,
-				activityAuditAction + ` {"activity_workspace_id":{"from":` + initech + `}}`,
+				change(map[string]any{"from": fixtures.ActivityDestinationID, "to": fixtures.AcmeID}),
+				change(map[string]any{"from": fixtures.AcmeID, "to": fixtures.InitechID}),
+				change(map[string]any{"from": fixtures.InitechID}),
 			}, recorded)
 			for _, entry := range log {
 				assert.Equal(t, testhelper.EID[staffapi.EntityID](fixtures.StaffActivityDestinationID), entry.Actor.Value.ID)
@@ -223,10 +222,10 @@ func TestSelectedActivityWorkspaceIsDeletedLikeAnyOtherAndStopsCollection(t *tes
 	require.NoError(t, deleteWorkspaceOf(t.Context(), owner, fixtures.ActivityDestinationID))
 
 	assertActivityDestinationCleared(t, c)
-	selected := strconv.FormatInt(fixtures.ActivityDestinationID, 10)
 	log := activityAudit(t, c)
 	recorded := diffs(t, log)
-	assert.Equal(t, []string{activityAuditAction + ` {"activity_workspace_id":{"from":` + selected + `}}`}, recorded)
+	cleared := activityAuditAction + " " + testhelper.Document(t, map[string]any{"activity_workspace_id": map[string]any{"from": fixtures.ActivityDestinationID}})
+	assert.Equal(t, []string{cleared}, recorded)
 	byInstance := lo.Filter(log, func(e staffapi.StaffInstanceAuditEntryResource, _ int) bool { return !e.Actor.IsSet() })
 	clearing := diffs(t, byInstance)
 	assert.Equal(t, recorded, clearing, "the Instance made the clearing, no Staff member did")

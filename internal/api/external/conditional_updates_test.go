@@ -14,6 +14,9 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/apilinks"
+	"github.com/getsphericon/sphericon/internal/kernel/applink"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -82,7 +85,7 @@ func assertPreconditions(t *testing.T, env *testhelper.TestEnv, bearer, method, 
 func (r conditionalResource) readETag(t *testing.T, env *testhelper.TestEnv, bearer string) (etag string, body map[string]any) {
 	t.Helper()
 	id := strconv.FormatInt(r.id, 10)
-	rec := send(t, env, bearer, http.MethodGet, "/api/"+r.path+"/"+id, "", nil)
+	rec := send(t, env, bearer, http.MethodGet, applink.At(paths.API, r.path, id).String(), "", nil)
 	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
 	etag = rec.Header().Get("ETag")
 	require.NotEmpty(t, etag, "a read answers the resource's ETag")
@@ -105,7 +108,7 @@ func TestExternalUpdatesAreConditionalMergePatches(t *testing.T) {
 		t.Run(r.name, func(t *testing.T) {
 			env := testhelper.Setup(t)
 			bearer := env.ScopedBearer(t, r.scopes...)
-			path := "/api/" + r.path + "/" + strconv.FormatInt(r.id, 10)
+			path := applink.At(paths.API, r.path, testhelper.ID(r.id)).String()
 			stale, before := r.readETag(t, env, bearer)
 
 			put := send(t, env, bearer, http.MethodPut, path, r.patch, map[string]string{"Content-Type": "application/json", "If-Match": stale})
@@ -132,7 +135,7 @@ func TestExternalUpdatesAreConditionalMergePatches(t *testing.T) {
 func TestExternalUpdatesTakeNoRevisionInTheBody(t *testing.T) {
 	env := testhelper.Setup(t)
 	bearer := env.ScopedBearer(t, apitokens.ScopeTemplatesRead, apitokens.ScopeTemplatesWrite)
-	path := "/api/templates/" + strconv.FormatInt(fixtures.TemplateWelcomeID, 10)
+	path := apilinks.TemplatesGet(testhelper.ID(fixtures.TemplateWelcomeID)).String()
 	read := send(t, env, bearer, http.MethodGet, path, "", nil)
 
 	rec := send(t, env, bearer, http.MethodPatch, path, `{"subject":"Patched","revision":999}`,
@@ -157,7 +160,7 @@ func TestExternalPublishAndRevertAreConditionalOnIfMatch(t *testing.T) {
 			t.Run(c.name+" "+action, func(t *testing.T) {
 				env := testhelper.Setup(t)
 				bearer := env.ScopedBearer(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite, apitokens.ScopeAutomationsPublish)
-				base := "/api/" + c.path + "/" + strconv.FormatInt(c.id, 10)
+				base := applink.At(paths.API, c.path, testhelper.ID(c.id)).String()
 				read := send(t, env, bearer, http.MethodGet, base, "", nil)
 				stale := read.Header().Get("ETag")
 				require.NotEmpty(t, stale)
@@ -165,7 +168,7 @@ func TestExternalPublishAndRevertAreConditionalOnIfMatch(t *testing.T) {
 					map[string]string{"Content-Type": mergePatch, "If-Match": stale})
 				require.Equal(t, http.StatusOK, moved.Code, moved.Body.String())
 
-				assertPreconditions(t, env, bearer, http.MethodPost, base+"/"+action, "", nil, stale)
+				assertPreconditions(t, env, bearer, http.MethodPost, applink.At(base, action).String(), "", nil, stale)
 			})
 		}
 	}

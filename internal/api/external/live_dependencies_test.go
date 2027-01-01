@@ -10,6 +10,8 @@ import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/applink"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -57,7 +59,7 @@ func TestExternalWireRefusalsPreserveProblemDetails(t *testing.T) {
 	assert.Equal(t, []any{map[string]any{"pointer": "/name", "code": "required", "detail": "field required"}}, bad["errors"])
 
 	tagWriter := env.ScopedBearer(t, apitokens.ScopeContactsWrite, apitokens.ScopeIntegrationsWrite, apitokens.ScopeSendingDomainsWrite)
-	conflict := send(t, env, tagWriter, http.MethodDelete, "/api/tags/"+string(entityIDString(fixtures.TagVipID)), "", nil)
+	conflict := send(t, env, tagWriter, http.MethodDelete, applink.At(paths.API, "tags", string(entityIDString(fixtures.TagVipID))).String(), "", nil)
 	assert.Equal(t, http.StatusConflict, conflict.Code)
 	assert.Equal(t, "application/problem+json", conflict.Header().Get("Content-Type"))
 	assert.NotEmpty(t, conflict.Header().Get("Sphericon-Version"))

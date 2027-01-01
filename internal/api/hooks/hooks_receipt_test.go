@@ -27,13 +27,13 @@ func TestIntegrationDetailShowsTheLatestAcceptedNoticeReceipt(t *testing.T) {
 	}
 	assert.True(t, receipt(fixtures.IntegrationAcmeGenericAID).Null)
 
-	body := sesEvent("Delivery", "received", `,"delivery":{"recipients":["receipt@example.com"]}`)
+	body := sesEvent("Delivery", "received", map[string]any{"delivery": map[string]any{"recipients": []string{"receipt@example.com"}}})
 	bad := postFeedback(t, env, fixtures.IntegrationAcmeGenericAIngestKey, secretB, body)
 	assert.Equal(t, http.StatusForbidden, bad.Code)
-	ignored := postFeedback(t, env, fixtures.IntegrationAcmeGenericAIngestKey, secretA, sesEvent("Open", "ignored", ""))
+	ignored := postFeedback(t, env, fixtures.IntegrationAcmeGenericAIngestKey, secretA, sesEvent("Open", "ignored", nil))
 	assert.Equal(t, http.StatusOK, ignored.Code)
 	invalidDestination := postFeedback(t, env, fixtures.IntegrationAcmeGenericAIngestKey, secretA,
-		sesEvent("Delivery", "invalid-address", `,"delivery":{"recipients":["no-at-sign"]}`))
+		sesEvent("Delivery", "invalid-address", map[string]any{"delivery": map[string]any{"recipients": []string{"no-at-sign"}}}))
 	assert.Equal(t, http.StatusInternalServerError, invalidDestination.Code)
 	assert.True(t, receipt(fixtures.IntegrationAcmeGenericAID).Null)
 
@@ -52,7 +52,7 @@ func TestIntegrationDetailShowsTheLatestAcceptedNoticeReceipt(t *testing.T) {
 
 	clock.Advance(time.Hour)
 	malformed := postFeedback(t, env, fixtures.IntegrationAcmeGenericAIngestKey, secretA,
-		sesEvent("Delivery", "invalid", `,"delivery":{"recipients":["still-invalid"]}`))
+		sesEvent("Delivery", "invalid", map[string]any{"delivery": map[string]any{"recipients": []string{"still-invalid"}}}))
 	require.Equal(t, http.StatusInternalServerError, malformed.Code)
 	assert.WithinDuration(t, hookClock.Add(time.Hour), time.Time(receipt(fixtures.IntegrationAcmeGenericAID).Value), 0)
 }

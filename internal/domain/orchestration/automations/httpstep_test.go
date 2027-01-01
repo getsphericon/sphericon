@@ -93,7 +93,7 @@ func TestSavingRefusesAnHTTPStepThatCannotBeSent(t *testing.T) {
 	noBody.Body = ""
 	longURL := httpStep("https://hooks.example.com/" + strings.Repeat("a", 2048))
 	bigBody := httpStep("https://hooks.example.com/x")
-	bigBody.Body = `{"a":"` + strings.Repeat("a", 64<<10) + `"}`
+	bigBody.Body = testhelper.Document(t, map[string]any{"a": strings.Repeat("a", 64<<10)})
 	notHTTP := httpStep("ftp://hooks.example.com/x")
 	noURL := httpStep("")
 	tooMany := make([]automationstep.Payload, 11)

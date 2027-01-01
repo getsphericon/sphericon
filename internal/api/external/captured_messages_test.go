@@ -13,7 +13,7 @@ import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/kernel/paths"
+	"github.com/getsphericon/sphericon/internal/kernel/apilinks"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -87,7 +87,7 @@ func TestExternalCapturedMessagesHaveNoAllAddress(t *testing.T) {
 	env := testhelper.Setup(t)
 	bearer := env.ScopedBearerFor(t, fixtures.GlobexID, apitokens.ScopeCapturedMessagesRead, apitokens.ScopeCapturedMessagesWrite)
 	c := env.ExternalWithToken(t, bearer)
-	req := httptest.NewRequestWithContext(t.Context(), http.MethodDelete, paths.API+"/captured-messages/all", nil)
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodDelete, apilinks.CapturedMessagesGet("all").String(), nil)
 	req.Header.Set("Authorization", "Bearer "+bearer)
 
 	rec := env.Serve(req)

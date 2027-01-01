@@ -14,7 +14,10 @@ import (
 	"github.com/getsphericon/sphericon/ent/workspace"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/applink"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
+	"github.com/getsphericon/sphericon/internal/kernel/origin"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
@@ -143,7 +146,7 @@ func TestSiteWorkspacesListExposesInstallationOrigins(t *testing.T) {
 		configure             func(c *config.Config)
 		api, tracker, theForm string
 	}{
-		"one host": {func(*config.Config) {}, appURL + "/api", appURL, appURL},
+		"one host": {func(*config.Config) {}, applink.At(paths.API).On(origin.Origin(appURL)), appURL, appURL},
 		"a host for each": {func(c *config.Config) {
 			c.APIURL, c.TrackerURL, c.FormURL = "https://api.sphericon.example", "https://t.sphericon.example", "https://forms.sphericon.example"
 		}, "https://api.sphericon.example", "https://t.sphericon.example", "https://forms.sphericon.example"},

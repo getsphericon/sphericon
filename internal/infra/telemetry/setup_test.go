@@ -20,7 +20,10 @@ import (
 
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/internal/infra/telemetry"
+	"github.com/getsphericon/sphericon/internal/kernel/applink"
 	"github.com/getsphericon/sphericon/internal/kernel/buildinfo"
+	"github.com/getsphericon/sphericon/internal/kernel/origin"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -180,7 +183,7 @@ func TestDocumentedOTelConfigExportsTracesAndMetrics(t *testing.T) {
 
 	t.Run("Prometheus scrape", func(t *testing.T) {
 		base := serveMetrics(t)
-		code, body := testhelper.HTTPGet(t, base+"/metrics")
+		code, body := testhelper.HTTPGet(t, applink.At(paths.Metrics).On(origin.Origin(base)))
 		assert.Equal(t, http.StatusOK, code)
 		assert.Contains(t, body, "sphericon_build_info")
 	})

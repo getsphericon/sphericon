@@ -14,7 +14,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
+	"github.com/getsphericon/sphericon/internal/kernel/applink"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -159,7 +161,7 @@ func TestTheStaffJobQueueDoesNotExposeWorkspacePayloads(t *testing.T) {
 	assert.Contains(t, list.Body.String(), job.Kind())
 	assert.NotContains(t, list.Body.String(), "private-delivery-id")
 
-	detail := jobsUI(t, h.env.Server, reader, http.MethodGet, "/ui-staff/job-queue/jobs/"+id)
+	detail := jobsUI(t, h.env.Server, reader, http.MethodGet, applink.At(paths.Staff, "job-queue", "jobs", id).String())
 	require.Equal(t, http.StatusOK, detail.Code, detail.Body.String())
 	assert.Contains(t, detail.Body.String(), job.Kind())
 	assert.NotContains(t, detail.Body.String(), "private-delivery-id")

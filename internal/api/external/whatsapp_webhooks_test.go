@@ -2,7 +2,7 @@ package external_test
 
 import (
 	"bytes"
-	"fmt"
+	"encoding/json"
 	"log/slog"
 	"net/http"
 	"strconv"
@@ -30,20 +30,40 @@ func inMinutes(minutes int) string {
 	return strconv.FormatInt(time.Now().Add(time.Duration(minutes)*time.Minute).Unix(), 10)
 }
 
+// webhookJSON is a provider's webhook as Meta writes it.
+func webhookJSON(v any) string { return string(lo.Must(json.Marshal(v))) }
+
 // messagesWebhook is a `messages` webhook of the first number holding the value's members.
-func messagesWebhook(members string) string {
-	return `{"object":"whatsapp_business_account","entry":[{"id":"2000000001","changes":[{"field":"messages","value":{` +
-		`"messaging_product":"whatsapp","metadata":{"phone_number_id":"` + firstWhatsAppNumber + `"},` + members + `}}]}]}`
+func messagesWebhook(members map[string]any) string {
+	return webhookJSON(map[string]any{
+		"object": "whatsapp_business_account",
+		"entry": []any{map[string]any{"id": "2000000001", "changes": []any{map[string]any{"field": "messages", "value": lo.Assign(map[string]any{
+			"messaging_product": "whatsapp", "metadata": map[string]any{"phone_number_id": firstWhatsAppNumber},
+		}, members)}}}},
+	})
 }
 
-func statusWebhook(id, status, extra string) string {
-	return messagesWebhook(fmt.Sprintf(`"statuses":[{"id":%q,"status":%q,"timestamp":%q,"recipient_id":%q%s}]`,
-		id, status, inMinutes(1), whatsAppRecipient[1:], extra))
+// messageFrom is a webhook of the one message given.
+func messageFrom(message map[string]any) string {
+	return messagesWebhook(map[string]any{"messages": []any{message}})
+}
+
+// metaError is the members of a failed status that name its cause.
+func metaError(code int, title string) map[string]any {
+	return map[string]any{"errors": []any{map[string]any{"code": code, "title": title}}}
+}
+
+// statusWebhook is a webhook of one status of the message id, with the extra members given.
+func statusWebhook(id, status string, extra map[string]any) string {
+	return messagesWebhook(map[string]any{"statuses": []any{lo.Assign(map[string]any{
+		"id": id, "status": status, "timestamp": inMinutes(1), "recipient_id": whatsAppRecipient[1:],
+	}, extra)}})
 }
 
 func textWebhook(id, text, at string) string {
-	return messagesWebhook(fmt.Sprintf(`"messages":[{"from":%q,"id":%q,"timestamp":%q,"type":"text","text":{"body":%q}}]`,
-		whatsAppRecipient[1:], id, at, text))
+	return messageFrom(map[string]any{
+		"from": whatsAppRecipient[1:], "id": id, "timestamp": at, "type": "text", "text": map[string]any{"body": text},
+	})
 }
 
 func (e whatsAppEnv) deliver(t *testing.T, body string) int {
@@ -64,7 +84,7 @@ func TestExternalWhatsAppStatusesStampTheMessage(t *testing.T) {
 	env := confirmedWhatsApp(t)
 	sent := env.send(t, "one", env.first, plainTemplate())
 
-	reports := []string{statusWebhook("wamid.fixture-1", "delivered", ""), statusWebhook("wamid.fixture-1", "read", "")}
+	reports := []string{statusWebhook("wamid.fixture-1", "delivered", nil), statusWebhook("wamid.fixture-1", "read", nil)}
 	codes := []int{env.deliver(t, reports[0]), env.deliver(t, reports[1])}
 	message, err := env.Unscoped.OutboundMessage.Get(t.Context(), sent.MessageID)
 	require.NoError(t, err)
@@ -85,7 +105,7 @@ func TestExternalWhatsAppAFailedStatusIsUndeliveredWithMetasCode(t *testing.T) {
 	env := confirmedWhatsApp(t)
 	sent := env.send(t, "one", env.first, plainTemplate())
 
-	failed := statusWebhook("wamid.fixture-1", "failed", `,"errors":[{"code":131050,"title":"stopped"}]`)
+	failed := statusWebhook("wamid.fixture-1", "failed", metaError(131050, "stopped"))
 
 	code := env.deliver(t, failed)
 	repeated := env.deliver(t, failed)
@@ -106,9 +126,9 @@ func TestExternalWhatsAppAFailedStatusHoldsWhatItConcerns(t *testing.T) {
 	env.send(t, "locked", env.first, plainTemplate())
 	env.send(t, "token", env.first, plainTemplate())
 
-	lockedCode := env.deliver(t, statusWebhook("wamid.fixture-1", "failed", `,"errors":[{"code":131031,"title":"locked"}]`))
+	lockedCode := env.deliver(t, statusWebhook("wamid.fixture-1", "failed", metaError(131031, "locked")))
 	lockedFirst, lockedSecond := env.integration(t, env.first), env.integration(t, env.second)
-	tokenCode := env.deliver(t, statusWebhook("wamid.fixture-2", "failed", `,"errors":[{"code":190,"title":"expired"}]`))
+	tokenCode := env.deliver(t, statusWebhook("wamid.fixture-2", "failed", metaError(190, "expired")))
 	second := env.integration(t, env.second)
 
 	assert.Equal(t, []int{http.StatusOK, http.StatusOK}, []int{lockedCode, tokenCode})
@@ -127,8 +147,8 @@ func TestExternalWhatsAppAFailedStatusTellsTheOwnersOnce(t *testing.T) {
 	env.send(t, "locked", env.first, plainTemplate())
 	env.send(t, "token", env.first, plainTemplate())
 	first := env.integration(t, env.first).Name
-	locked := statusWebhook("wamid.fixture-1", "failed", `,"errors":[{"code":131031,"title":"locked"}]`)
-	token := statusWebhook("wamid.fixture-2", "failed", `,"errors":[{"code":190,"title":"expired"}]`)
+	locked := statusWebhook("wamid.fixture-1", "failed", metaError(131031, "locked"))
+	token := statusWebhook("wamid.fixture-2", "failed", metaError(190, "expired"))
 	connection, err := env.DB.Scoped(fixtures.AcmeID).Connection().Get(t.Context(), testhelper.Key(env.connection))
 	require.NoError(t, err)
 
@@ -155,7 +175,7 @@ func TestExternalWhatsAppRefusesABadSignature(t *testing.T) {
 	sent := env.send(t, "one", env.first, plainTemplate())
 	hook := env.integration(t, env.first).HookURL
 
-	res := env.PostMetaWebhook(t, hook, "another-secret", statusWebhook("wamid.fixture-1", "delivered", ""))
+	res := env.PostMetaWebhook(t, hook, "another-secret", statusWebhook("wamid.fixture-1", "delivered", nil))
 
 	message, err := env.Unscoped.OutboundMessage.Get(t.Context(), sent.MessageID)
 	require.NoError(t, err)
@@ -164,8 +184,10 @@ func TestExternalWhatsAppRefusesABadSignature(t *testing.T) {
 }
 
 func TestExternalWhatsAppStopAndStartChangeTheConsent(t *testing.T) {
-	button := messagesWebhook(fmt.Sprintf(`"messages":[{"from":%q,"id":"wamid.button","timestamp":%q,"type":"button","button":{"payload":"Stop promotions","text":"Stop promotions"}}]`,
-		whatsAppRecipient[1:], inMinutes(1)))
+	button := messageFrom(map[string]any{
+		"from": whatsAppRecipient[1:], "id": "wamid.button", "timestamp": inMinutes(1), "type": "button",
+		"button": map[string]any{"payload": "Stop promotions", "text": "Stop promotions"},
+	})
 	for name, stop := range map[string]struct{ body, via string }{
 		"the STOP keyword":   {textWebhook("wamid.stop", "Stop", inMinutes(1)), events.UnsubscribedByKeyword},
 		"the opt-out button": {button, events.UnsubscribedByButton},
@@ -189,7 +211,9 @@ func TestExternalWhatsAppStopAndStartChangeTheConsent(t *testing.T) {
 
 func TestExternalWhatsAppRecordsAReplyOfAKnownNumberOnly(t *testing.T) {
 	env := confirmedWhatsApp(t)
-	stranger := messagesWebhook(`"messages":[{"from":"13125550000","id":"wamid.stranger","timestamp":"` + inMinutes(1) + `","type":"text","text":{"body":"Who is this?"}}]`)
+	stranger := messageFrom(map[string]any{
+		"from": "13125550000", "id": "wamid.stranger", "timestamp": inMinutes(1), "type": "text", "text": map[string]any{"body": "Who is this?"},
+	})
 	before, err := env.Unscoped.Contact.Query().IDs(t.Context())
 	require.NoError(t, err)
 
@@ -208,8 +232,12 @@ func TestExternalWhatsAppRecordsAReplyOfAKnownNumberOnly(t *testing.T) {
 // An unreadable part is lost: Meta would only send the same body again.
 func TestExternalWhatsAppAppliesTheReadablePartOfAWebhook(t *testing.T) {
 	env := confirmedWhatsApp(t)
-	body := messagesWebhook(fmt.Sprintf(`"statuses":[{"id":"wamid.other","status":"delivered","timestamp":"soon"}],"messages":[{"from":%q,"id":"wamid.readable","timestamp":%q,"type":"text","text":{"body":"Hi"}}]`,
-		whatsAppRecipient[1:], inMinutes(1)))
+	body := messagesWebhook(map[string]any{
+		"statuses": []any{map[string]any{"id": "wamid.other", "status": "delivered", "timestamp": "soon"}},
+		"messages": []any{map[string]any{
+			"from": whatsAppRecipient[1:], "id": "wamid.readable", "timestamp": inMinutes(1), "type": "text", "text": map[string]any{"body": "Hi"},
+		}},
+	})
 	logged := captureLog(t)
 
 	code := env.deliver(t, body)
@@ -254,7 +282,7 @@ func TestExternalWhatsAppALateStoppedStatusLeavesANewerStart(t *testing.T) {
 	env.send(t, "one", env.first, plainTemplate())
 
 	startCode := env.deliver(t, textWebhook("wamid.start", "START", inMinutes(1)))
-	lateCode := env.deliver(t, statusWebhook("wamid.fixture-1", "failed", `,"errors":[{"code":131050,"title":"stopped"}]`))
+	lateCode := env.deliver(t, statusWebhook("wamid.fixture-1", "failed", metaError(131050, "stopped")))
 
 	stopped := env.StoredEvents(t, systemevent.WhatsappUnsubscribed)
 	assert.Equal(t, []int{http.StatusOK, http.StatusOK}, []int{startCode, lateCode})

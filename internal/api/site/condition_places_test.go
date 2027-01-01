@@ -12,6 +12,7 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 )
 
 // A Condition of each place (ADR 0181), as a client writes it: every kind of leaf and test the place
@@ -114,8 +115,8 @@ func TestSiteConditionRefusesWhatItsPlaceDoesNotAdmitByItsPath(t *testing.T) {
 		},
 		{
 			"a property test of the awaited Event in an Event filter",
-			`{"kind":"event","selection":{"kind":"customer","action":"order.created"},"operator":"atLeast","times":1,"filter":{"kind":"group","combinator":"and","entries":[` +
-				`{"kind":"property","of":{"kind":"awaited","name":"purchase"},"key":"total","test":{"kind":"number","operator":"gt","value":100}}]}}`,
+			`{"kind":"event","selection":{"kind":"customer","action":"order.created"},"operator":"atLeast","times":1,"filter":{"kind":"group","combinator":"and","entries":[
+				{"kind":"property","of":{"kind":"awaited","name":"purchase"},"key":"total","test":{"kind":"number","operator":"gt","value":100}}]}}`,
 			"condition.entries[1].entries[1].filter.entries[0].of",
 		},
 		{
@@ -214,7 +215,12 @@ func TestSiteConditionTestsEveryContactAttribute(t *testing.T) {
 	for _, attribute := range siteapi.ContactAttribute("").AllValues() {
 		_, err := c.SiteSegmentsPreview(t.Context(), &siteapi.SitePreviewSegmentInput{
 			Condition: siteapi.NewOptSegmentConditionInput(testhelper.ConditionInput[siteapi.SegmentConditionInput](t,
-				`{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"`+string(attribute)+`","test":{"kind":"presence","operator":"set"}}]}`)),
+				testhelper.GroupOf(t, conditiontree.And, testhelper.JSONOf(t, &siteapi.AttributeLeafInput{
+					Kind: siteapi.AttributeLeafInputKindAttribute, Attribute: attribute,
+					Test: siteapi.AttributeTestInput{OneOf: siteapi.NewPresenceTestInputAttributeTestInputSum(siteapi.PresenceTestInput{
+						Kind: siteapi.PresenceTestInputKindPresence, Operator: siteapi.PresenceOperatorSet,
+					})},
+				})))),
 		}, siteapi.SiteSegmentsPreviewParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 
 		require.NoError(t, err, attribute)

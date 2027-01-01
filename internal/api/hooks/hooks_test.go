@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/testhelper/metricstest"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
@@ -42,6 +43,9 @@ func postFeedback(t *testing.T, env *testhelper.TestEnv, key, secret, body strin
 	t.Helper()
 	return postEvent(t, env, key, "hook", secret, body)
 }
+
+// wireJSON is v as the JSON a Provider sends.
+func wireJSON(v any) string { return string(lo.Must(json.Marshal(v))) }
 
 func failureBody(id, destination string, hard bool) string {
 	return feedbackBounce(id, destination, "", "", hard)
@@ -120,7 +124,7 @@ func TestHookRefusesAnUnsignedOrUnreadableRequest(t *testing.T) {
 	env := setupHooks(t)
 	key := fixtures.IntegrationAcmeGenericAIngestKey
 
-	unsigned := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/hooks/"+key, strings.NewReader(failureBody("evt_1", "a@example.com", true)))
+	unsigned := httptest.NewRequestWithContext(t.Context(), http.MethodPost, paths.HookEndpoint.Link(key).String(), strings.NewReader(failureBody("evt_1", "a@example.com", true)))
 	rec := env.Serve(unsigned)
 	assert.Equal(t, http.StatusForbidden, rec.Code)
 
@@ -137,7 +141,7 @@ func TestHookRefusesAnUnsignedOrUnreadableRequest(t *testing.T) {
 func TestHookAcceptsAValidRequestWithNothingToHandle(t *testing.T) {
 	env := setupHooks(t)
 
-	rec := postFeedback(t, env, fixtures.IntegrationAcmeGenericAIngestKey, secretA, sesEvent("Open", "ignored", ""))
+	rec := postFeedback(t, env, fixtures.IntegrationAcmeGenericAIngestKey, secretA, sesEvent("Open", "ignored", nil))
 
 	assert.Equal(t, http.StatusOK, rec.Code)
 	queued := env.QueuedEvents(t, deliveryNames...)
@@ -387,7 +391,7 @@ func TestEveryReadOfAnIntegrationCarriesItsHookURL(t *testing.T) {
 
 	got, err := c.IntegrationsGet(t.Context(), externalapi.IntegrationsGetParams{IntegrationID: testhelper.EID[externalapi.EntityID](fixtures.IntegrationAcmeGenericAID)})
 	require.NoError(t, err)
-	assert.True(t, strings.HasSuffix(got.Response.HookURL, "/hooks/"+fixtures.IntegrationAcmeGenericAIngestKey), got.Response.HookURL)
+	assert.True(t, strings.HasSuffix(got.Response.HookURL, paths.HookEndpoint.Link(fixtures.IntegrationAcmeGenericAIngestKey).String()), got.Response.HookURL)
 	assert.Equal(t, "eventPublishing", got.Response.Inbound.Value.Adapter, "the Integration reads with SES event publishing")
 
 	list, err := c.IntegrationsList(t.Context(), externalapi.IntegrationsListParams{})

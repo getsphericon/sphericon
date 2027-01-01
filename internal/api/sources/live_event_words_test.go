@@ -1,11 +1,11 @@
 package sources_test
 
 import (
+	"encoding/json"
 	"fmt"
 	"maps"
 	"net/http"
 	"slices"
-	"strings"
 	"testing"
 
 	providerexec "github.com/getsphericon/integrations"
@@ -54,8 +54,8 @@ func liveReasons(t *testing.T, env *testhelper.TestEnv) []string {
 // A batch over the limit is refused by the Segment adapter itself, which answers the sender in
 // English; Live events word its code with the limit (ADR 0381).
 func TestABatchOverTheLimitReadsInTheInstancesLanguageInLiveEvents(t *testing.T) {
-	items := strings.Repeat(`{"type":"track","userId":"user-1","event":"Seen","messageId":"m"},`, providerexec.MaxEventSourceOperations)
-	body := `{"batch":[` + items + `{"type":"track","userId":"user-1","event":"Seen","messageId":"m"}]}`
+	item := map[string]any{"type": "track", "userId": "user-1", "event": "Seen", "messageId": "m"}
+	body := testhelper.Document(t, map[string]any{"batch": slices.Repeat([]any{item}, providerexec.MaxEventSourceOperations+1)})
 	env := setup(t, testhelper.WithLocale(t, "es"))
 
 	rec := deliver(t, env, delivery{path: segmentPath, key: segmentKey, body: body})
@@ -78,7 +78,7 @@ func TestARefusedAndAnIgnoredMessageOfABatchReadInTheInstancesLanguage(t *testin
 	groupCall := i18n.TIn(i18n.Spanish, i18n.ErrorsLiveGroupCall, nil)
 	cases := map[string]struct{ path, refused string }{
 		"live":            {segmentPath, rejectedInSpanish(badTime)},
-		"a test delivery": {segmentPath + "/test", badTime.In(i18n.Spanish)},
+		"a test delivery": {segmentTestPath, badTime.In(i18n.Spanish)},
 	}
 	for name, c := range cases {
 		t.Run(name, func(t *testing.T) {
@@ -114,9 +114,9 @@ func TestAMessageWithAnUnreadableTimestampAndNoMessageIDNamesTheTimestamp(t *tes
 	said := badTime.In(i18n.Spanish)
 	cases := map[string]struct{ path, body, reason, answered string }{
 		"live": {segmentPath, message, said, refusedForTime},
-		"live, in a batch": {segmentPath, `{"batch":[` + message + `]}`,
+		"live, in a batch": {segmentPath, testhelper.Document(t, map[string]any{"batch": []json.RawMessage{json.RawMessage(message)}}),
 			rejectedInSpanish(badTime), refusedForTime},
-		"a test delivery": {segmentPath + "/test", message, said,
+		"a test delivery": {segmentTestPath, message, said,
 			"the event was refused: No sample messages could be parsed"},
 	}
 	for name, c := range cases {
@@ -238,7 +238,7 @@ func TestEveryCodeOfTheContractReadsInEachLanguage(t *testing.T) {
 		t.Run(locale, func(t *testing.T) {
 			env := stubbed(t, locale, results)
 
-			rec := deliver(t, env, delivery{path: segmentPath + "/test", key: segmentKey, body: "{}"})
+			rec := deliver(t, env, delivery{path: segmentTestPath, key: segmentKey, body: "{}"})
 
 			require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
 			reasons := liveReasons(t, env)
@@ -266,7 +266,7 @@ func TestARefusalTheAppCannotWordShowsTheAdaptersReason(t *testing.T) {
 	}
 	env := stubbed(t, "es", results)
 
-	rec := deliver(t, env, delivery{path: segmentPath + "/test", key: segmentKey, body: "{}"})
+	rec := deliver(t, env, delivery{path: segmentTestPath, key: segmentKey, body: "{}"})
 
 	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
 	reasons := liveReasons(t, env)
@@ -284,11 +284,11 @@ func TestAnAdaptersRefusalReadsInTheInstancesLanguage(t *testing.T) {
 	)
 	cases := map[string]struct{ path, body, reason, answered string }{
 		"not JSON":           {segmentPath, `{"type":`, notJSON, "the event was refused: the body is not valid JSON"},
-		"not JSON, a sample": {segmentPath + "/test", `{"type":`, notJSON, noSamples},
+		"not JSON, a sample": {segmentTestPath, `{"type":`, notJSON, noSamples},
 		"no messageId": {segmentPath, noID,
 			rejectedInSpanish(needsID),
 			"the event was refused: messageId is required: supply a stable ID and reuse it on retries"},
-		"no messageId, a sample": {segmentPath + "/test", noID,
+		"no messageId, a sample": {segmentTestPath, noID,
 			needsID.In(i18n.Spanish), noSamples},
 	}
 	for name, c := range cases {

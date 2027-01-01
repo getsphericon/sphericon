@@ -1,7 +1,9 @@
 package emailrender_test
 
 import (
+	"fmt"
 	"html"
+	"net/url"
 	"strings"
 	"testing"
 
@@ -105,11 +107,13 @@ func TestLintWarnsOnAReservedHostWhateverItsSubdomains(t *testing.T) {
 		base := rapid.SampledFrom(reserved).Draw(t, "reserved")
 		host := strings.Join(append(labels, base), ".")
 
-		report := emailrender.Lint(emailrender.Message{Subject: "Hi", Body: `<a href="https://` + host + `/p">Go</a>`})
+		page := (&url.URL{Scheme: "https", Host: host, Path: "/p"}).String()
+
+		report := emailrender.Lint(emailrender.Message{Subject: "Hi", Body: fmt.Sprintf(`<a href="%s">Go</a>`, page)})
 		found := reservedHosts(report)
 
 		links := lo.Map(found, func(f emailrender.Finding, _ int) string { return f.Detail })
-		assert.Equal(t, []string{"https://" + host + "/p"}, links)
+		assert.Equal(t, []string{page}, links)
 	})
 }
 

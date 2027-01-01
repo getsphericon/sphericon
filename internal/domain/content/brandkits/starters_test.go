@@ -25,9 +25,9 @@ func brandedKit() brandkits.Kit {
 	k.WebsiteURL = "https://acme.co/shop"
 	k.ButtonTextColor = "#fefefe"
 	k.ButtonRadius = 12
-	k.Footer = json.RawMessage(`[{"type":"paragraph","content":[{"type":"text","text":"Acme Inc, 1 Main St","styles":{}}]},` +
-		`{"type":"paragraph","content":[{"type":"link","href":"{{ unsubscribe_url }}","content":[{"type":"text","text":"Leave","styles":{}}]},` +
-		`{"type":"variable","props":{"name":"postal_address"}}]}]`)
+	k.Footer = json.RawMessage(`[{"type":"paragraph","content":[{"type":"text","text":"Acme Inc, 1 Main St","styles":{}}]},
+		{"type":"paragraph","content":[{"type":"link","href":"{{ unsubscribe_url }}","content":[{"type":"text","text":"Leave","styles":{}}]},
+		{"type":"variable","props":{"name":"postal_address"}}]}]`)
 	return k
 }
 

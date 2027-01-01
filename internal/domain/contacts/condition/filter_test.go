@@ -421,7 +421,8 @@ func TestALineFilterRefusesWhatALineHasNoValueFor(t *testing.T) {
 	for name, c := range cases {
 		t.Run(name, func(t *testing.T) {
 			var f conditiontree.LineFilter
-			require.NoError(t, json.Unmarshal([]byte(`{"kind":"group","combinator":"and","entries":[`+c.entry+`]}`), &f))
+			doc := testhelper.GroupOf(t, conditiontree.And, c.entry)
+			require.NoError(t, json.Unmarshal([]byte(doc), &f))
 
 			_, err := condition.CompileLineFilter(f)
 

@@ -18,10 +18,14 @@ import (
 	"go.opentelemetry.io/otel/trace"
 
 	"github.com/getsphericon/sphericon/config"
+	collectapi "github.com/getsphericon/sphericon/gen/collect"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/apilinks"
+	"github.com/getsphericon/sphericon/internal/kernel/applink"
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
+	"github.com/getsphericon/sphericon/internal/kernel/sitelinks"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/testhelper/metricstest"
 )
@@ -63,7 +67,7 @@ func TestTheEdgeMeasuresARefusalUnderTheInstancesAddressAndSkipsTheProbes(t *tes
 	require.Equal(t, http.StatusOK, probe.Code)
 	afterProbe := metricstest.ScrapeMetrics(t)
 	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, collectIdentify,
-		strings.NewReader(`{"visitorId":"`+strings.Repeat("x", 100)+`"}`))
+		strings.NewReader(testhelper.JSONOf(t, &collectapi.CollectIdentifyInput{VisitorID: strings.Repeat("x", 100)})))
 	req.Host = "links.tenant.example:8443"
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("X-Collect-Key", fixtures.AcmeCollectKey)
@@ -93,7 +97,7 @@ func TestSpansHoldNoCredentialOfTheRequestURL(t *testing.T) {
 	for _, target := range []string{
 		paths.Hooks + "secret-credential",
 		paths.LinkUnsubscribe + "secret-credential",
-		paths.Site + "/join-links/secret-credential",
+		applink.At(paths.Site, "join-links", "secret-credential").String(),
 		"/preferences?token=secret-credential",
 	} {
 		env.Serve(httptest.NewRequestWithContext(t.Context(), http.MethodGet, target, nil))
@@ -119,7 +123,7 @@ func TestSpansHoldNoCredentialOfTheRequestURL(t *testing.T) {
 	assert.ElementsMatch(t, []string{
 		paths.Hooks + "{redacted}",
 		paths.LinkUnsubscribe + "{redacted}",
-		paths.Site + "/join-links/{redacted}",
+		"/ui/join-links/{redacted}",
 		"/preferences",
 	}, recordedPaths)
 	assert.Contains(t, values, "url.query={redacted}")
@@ -132,16 +136,16 @@ func TestTheEdgeNamesARequestByItsRoute(t *testing.T) {
 	spans := testhelper.RecordSpans(t)
 	env := testhelper.Setup(t)
 	requests := []struct{ method, target, name string }{
-		{http.MethodGet, paths.Site + "/workspaces/1/contacts", "GET /ui/workspaces/{workspaceId}/contacts"},
-		{http.MethodGet, paths.API + "/contacts", "GET /api/contacts"},
-		{http.MethodPost, paths.Collect + "/events", "POST /collect/events"},
-		{http.MethodGet, env.AppURL + paths.Forms + "/config", "GET /forms/config"},
-		{http.MethodGet, paths.Staff + "/me", "GET /ui-staff/me"},
+		{http.MethodGet, sitelinks.ContactsList("1").String(), "GET /ui/workspaces/{workspaceId}/contacts"},
+		{http.MethodGet, apilinks.ContactsList().String(), "GET /api/contacts"},
+		{http.MethodPost, applink.At(paths.Collect, "events").String(), "POST /collect/events"},
+		{http.MethodGet, applink.At(paths.Forms, "config").On(origin.Origin(env.AppURL)), "GET /forms/config"},
+		{http.MethodGet, applink.At(paths.Staff, "me").String(), "GET /ui-staff/me"},
 		{http.MethodGet, paths.Hooks + "missing", "GET /hooks/{key}"},
 		{http.MethodGet, paths.Media + "missing", "GET /media/{key}"},
 		{http.MethodGet, paths.LinkUnsubscribe + "missing", "GET /e/u/{token}"},
-		{http.MethodGet, paths.Site + "/no-such-route", "GET /ui/"},
-		{http.MethodGet, paths.Staff + "/no-such-route", "GET /ui-staff/"},
+		{http.MethodGet, applink.At(paths.Site, "no-such-route").String(), "GET /ui/"},
+		{http.MethodGet, applink.At(paths.Staff, "no-such-route").String(), "GET /ui-staff/"},
 		{http.MethodGet, "/preferences", "GET /"},
 	}
 	for _, request := range requests {
@@ -161,7 +165,7 @@ func TestTheEdgeMeasuresARequestUnderItsRoute(t *testing.T) {
 	metricstest.StartMetrics(t)
 	env := testhelper.Setup(t)
 
-	rec := env.Serve(httptest.NewRequestWithContext(t.Context(), http.MethodGet, paths.API+"/contacts", nil))
+	rec := env.Serve(httptest.NewRequestWithContext(t.Context(), http.MethodGet, apilinks.ContactsList().String(), nil))
 
 	require.Equal(t, http.StatusUnauthorized, rec.Code)
 	measured := metricstest.ScrapeMetrics(t).Value(t, "http_server_request_duration_seconds", map[string]string{

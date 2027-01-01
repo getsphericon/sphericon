@@ -19,6 +19,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/infra/httptelemetry"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/kernel/applink"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -89,7 +90,7 @@ func TestGetMeTracesTheBotRequestWithoutItsToken(t *testing.T) {
 	require.Equal(t, v1.CheckState_CHECK_STATE_AVAILABLE, report.GetAccess())
 
 	hit := testhelper.Receive(t, received, "Telegram received the bot lookup")
-	assert.Equal(t, "/bot"+token+"/getMe", hit.path)
+	assert.Equal(t, applink.At("/", "bot"+token, "getMe").String(), hit.path)
 	span := testhelper.SpanByRemote(t, recorder, hit.remote)
 	executorSpan := testhelper.RequireClientSpan(t, recorder, span.Parent().WithRemote(true), parent.SpanContext())
 	assert.Equal(t, trace.SpanKindClient, span.SpanKind())

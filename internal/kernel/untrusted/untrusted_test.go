@@ -146,13 +146,20 @@ func TestWrapLeavesNullAndUnknownFieldsAsTheyAre(t *testing.T) {
 
 func TestWrapJSONRewritesTheTextKeepingNumbersAndMarkup(t *testing.T) {
 	schema := object(map[string]*openapi3.SchemaRef{"firstName": marked(), "score": plain()})
+	// The exact bytes are the fact under test: markup and a long number written unescaped.
+	// ast-grep-ignore: no-json-joined-in-go-tests
 	text := []byte(`{"firstName":"<b>` + injection + `</b>","score":12345678901234567890}`)
 
 	got, err := untrusted.WrapJSON(text, schema)
 
 	require.NoError(t, err)
 	out := string(got)
-	assert.JSONEq(t, `{"firstName":{"untrusted_data":"<b>`+injection+`</b>"},"score":12345678901234567890}`, out)
+	want, err := json.Marshal(map[string]any{
+		"firstName": map[string]any{"untrusted_data": "<b>" + injection + "</b>"},
+		"score":     json.Number("12345678901234567890"),
+	})
+	require.NoError(t, err)
+	assert.JSONEq(t, string(want), out)
 	assert.Contains(t, out, `"<b>`, "markup is not escaped")
 	assert.NotContains(t, out, "\n", "no trailing newline")
 }

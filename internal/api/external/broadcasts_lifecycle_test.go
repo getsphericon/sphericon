@@ -12,6 +12,8 @@ import (
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/applink"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -43,7 +45,7 @@ func channelDrafts(t *testing.T, env *testhelper.TestEnv, bearer string) map[str
 	drafts := map[string][2]string{}
 	for _, channel := range broadcastChannels() {
 		id := strconv.FormatInt(channelDraftFixtures[channel], 10)
-		read := send(t, env, bearer, http.MethodGet, "/api/"+string(channel)+"-broadcasts/"+id, "", nil)
+		read := send(t, env, bearer, http.MethodGet, applink.At(paths.API, string(channel)+"-broadcasts", id).String(), "", nil)
 		require.Equal(t, http.StatusOK, read.Code, read.Body.String())
 		drafts[string(channel)] = [2]string{id, read.Header().Get("ETag")}
 	}
@@ -66,28 +68,28 @@ func TestExternalBroadcastLifecycleRunsAtItsChannelsAddress(t *testing.T) {
 	bearer := env.ScopedBearer(t, broadcastWrite...)
 	for channel, draft := range channelDrafts(t, env, bearer) {
 		t.Run(channel, func(t *testing.T) {
-			own := "/api/" + channel + "-broadcasts/" + draft[0]
+			own := applink.At(paths.API, channel+"-broadcasts", draft[0]).String()
 			state := func(rec *httptest.ResponseRecorder, body map[string]any, want string) {
 				t.Helper()
 				assert.Equal(t, want, body["sendState"])
 				assert.NotEmpty(t, rec.Header().Get("ETag"))
 			}
 
-			at := time.Now().Add(time.Hour).UTC().Format(time.RFC3339)
-			scheduled := send(t, env, bearer, http.MethodPost, own+"/schedule", `{"schedule":{"kind":"moment","at":"`+at+`"}}`,
+			at := testhelper.JSONOf(t, &externalapi.ScheduleBroadcastInput{Schedule: testhelper.ExternalMoment(time.Now().Add(time.Hour))})
+			scheduled := send(t, env, bearer, http.MethodPost, applink.At(own, "schedule").String(), at,
 				map[string]string{"Content-Type": jsonType, "If-Match": draft[1]})
 			require.Equal(t, http.StatusOK, scheduled.Code, scheduled.Body.String())
 			state(scheduled, bodyOf(t, scheduled), "scheduled")
 
-			stale := send(t, env, bearer, http.MethodPost, own+"/schedule", `{"schedule":{"kind":"moment","at":"`+at+`"}}`,
+			stale := send(t, env, bearer, http.MethodPost, applink.At(own, "schedule").String(), at,
 				map[string]string{"Content-Type": jsonType, "If-Match": draft[1]})
 			assert.Equal(t, http.StatusPreconditionFailed, stale.Code, "Schedule names the Revision it approves: %s", stale.Body.String())
 
-			unscheduled := send(t, env, bearer, http.MethodPost, own+"/unschedule", "", nil)
+			unscheduled := send(t, env, bearer, http.MethodPost, applink.At(own, "unschedule").String(), "", nil)
 			require.Equal(t, http.StatusOK, unscheduled.Code, unscheduled.Body.String())
 			state(unscheduled, bodyOf(t, unscheduled), "draft")
 
-			archived := send(t, env, bearer, http.MethodPost, own+"/archive", "", nil)
+			archived := send(t, env, bearer, http.MethodPost, applink.At(own, "archive").String(), "", nil)
 			require.Equal(t, http.StatusOK, archived.Code, archived.Body.String())
 			archivedAt := bodyOf(t, archived)["archivedAt"]
 			assert.NotNil(t, archivedAt)
@@ -98,12 +100,12 @@ func TestExternalBroadcastLifecycleRunsAtItsChannelsAddress(t *testing.T) {
 			assert.Equal(t, channel, readBody["channel"])
 			assert.NotNil(t, readBody["archivedAt"], "an archived Broadcast is still read at its address")
 
-			unarchived := send(t, env, bearer, http.MethodPost, own+"/unarchive", "", nil)
+			unarchived := send(t, env, bearer, http.MethodPost, applink.At(own, "unarchive").String(), "", nil)
 			require.Equal(t, http.StatusOK, unarchived.Code, unarchived.Body.String())
 			restoredAt := bodyOf(t, unarchived)["archivedAt"]
 			assert.Nil(t, restoredAt)
 
-			notSending := send(t, env, bearer, http.MethodPost, own+"/cancel", "", nil)
+			notSending := send(t, env, bearer, http.MethodPost, applink.At(own, "cancel").String(), "", nil)
 			assert.Equal(t, http.StatusConflict, notSending.Code, "only a sending Broadcast is cancelled: %s", notSending.Body.String())
 		})
 	}
@@ -115,7 +117,7 @@ func TestExternalSendingBroadcastIsCancelledAtItsChannelsAddress(t *testing.T) {
 	bearer := env.ScopedBearer(t, authorScopes...)
 	id := strconv.FormatInt(fixtures.BroadcastSendingID, 10)
 
-	cancelled := send(t, env, bearer, http.MethodPost, "/api/email-broadcasts/"+id+"/cancel", "", nil)
+	cancelled := send(t, env, bearer, http.MethodPost, applink.At(paths.API, "email-broadcasts", id, "cancel").String(), "", nil)
 
 	require.Equal(t, http.StatusOK, cancelled.Code, cancelled.Body.String())
 	cancelledBody := bodyOf(t, cancelled)
@@ -128,19 +130,19 @@ func TestExternalBroadcastLifecycleOfAnotherChannelIsNotFound(t *testing.T) {
 	env := testhelper.Setup(t)
 	bearer := env.ScopedBearer(t, broadcastWrite...)
 	drafts := channelDrafts(t, env, bearer)
-	schedule := `{"schedule":{"kind":"moment","at":"` + time.Now().Add(time.Hour).UTC().Format(time.RFC3339) + `"}}`
+	schedule := testhelper.JSONOf(t, &externalapi.ScheduleBroadcastInput{Schedule: testhelper.ExternalMoment(time.Now().Add(time.Hour))})
 
 	for channel, draft := range drafts {
 		for _, other := range otherChannels(channel) {
 			for _, action := range []string{"schedule", "unschedule", "cancel", "archive", "unarchive"} {
-				rec := send(t, env, bearer, http.MethodPost, "/api/"+other+"-broadcasts/"+draft[0]+"/"+action, schedule,
+				rec := send(t, env, bearer, http.MethodPost, applink.At(paths.API, other+"-broadcasts", draft[0], action).String(), schedule,
 					map[string]string{"Content-Type": jsonType, "If-Match": draft[1]})
 				assert.Equal(t, http.StatusNotFound, rec.Code, "%s Broadcast, %s at /%s-broadcasts: %s", channel, action, other, rec.Body.String())
 			}
-			read := send(t, env, bearer, http.MethodGet, "/api/"+other+"-broadcasts/"+draft[0], "", nil)
+			read := send(t, env, bearer, http.MethodGet, applink.At(paths.API, other+"-broadcasts", draft[0]).String(), "", nil)
 			assert.Equal(t, http.StatusNotFound, read.Code, "%s Broadcast read at /%s-broadcasts", channel, other)
 		}
-		after := send(t, env, bearer, http.MethodGet, "/api/"+channel+"-broadcasts/"+draft[0], "", nil)
+		after := send(t, env, bearer, http.MethodGet, applink.At(paths.API, channel+"-broadcasts", draft[0]).String(), "", nil)
 		require.Equal(t, http.StatusOK, after.Code, after.Body.String())
 		assert.Equal(t, draft[1], after.Header().Get("ETag"), "no refused call changed the Broadcast")
 		afterBody := bodyOf(t, after)
@@ -157,7 +159,7 @@ func TestExternalBroadcastLifecycleScheduleNeedsTheSendScope(t *testing.T) {
 
 	for channel, draft := range drafts {
 		for _, action := range []string{"schedule", "unschedule"} {
-			rec := send(t, env, authoring, http.MethodPost, "/api/"+channel+"-broadcasts/"+draft[0]+"/"+action, `{"schedule":{"kind":"moment","at":"2099-01-01T00:00:00Z"}}`,
+			rec := send(t, env, authoring, http.MethodPost, applink.At(paths.API, channel+"-broadcasts", draft[0], action).String(), `{"schedule":{"kind":"moment","at":"2099-01-01T00:00:00Z"}}`,
 				map[string]string{"Content-Type": jsonType, "If-Match": draft[1]})
 			assert.Equal(t, http.StatusForbidden, rec.Code, "%s %s: %s", channel, action, rec.Body.String())
 			assert.Contains(t, rec.Body.String(), "broadcasts:send")

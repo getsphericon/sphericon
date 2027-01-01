@@ -62,8 +62,8 @@ func TestSiteAutomationsCreateRendersAnEmailStep(t *testing.T) {
 	email := fakeAutomationEmailStep(gofakeit.New(1))
 	email.PreviewText = siteapi.NewOptPreviewText("Your first lesson is ready")
 	email.Style = siteapi.NewOptMessageStyleInput(siteapi.MessageStyleInput(springStyle))
-	email.Doc = testhelper.SiteBlocks(t, `[{"type":"heading","props":{"level":2},"content":[{"type":"text","text":"Hello ","styles":{}},{"type":"variable","props":{"name":"first_name"}}]},`+
-		`{"type":"paragraph","content":[{"type":"text","text":"You signed up for ","styles":{}},{"type":"variable","props":{"name":"event.properties.plan"}}]}]`)
+	email.Doc = testhelper.SiteBlocks(t, `[{"type":"heading","props":{"level":2},"content":[{"type":"text","text":"Hello ","styles":{}},{"type":"variable","props":{"name":"first_name"}}]},
+		{"type":"paragraph","content":[{"type":"text","text":"You signed up for ","styles":{}},{"type":"variable","props":{"name":"event.properties.plan"}}]}]`)
 	form := fakeNewAutomationForm(gofakeit.New(1))
 	form.Steps = testhelper.SitePathEdit(email)
 

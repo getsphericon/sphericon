@@ -21,6 +21,7 @@ import (
 	externalproblem "github.com/getsphericon/sphericon/internal/api/problem/external"
 	"github.com/getsphericon/sphericon/internal/api/problem/response"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 )
 
 // A request body is the client's bytes, and the path of a property it fails at is read from the
@@ -155,6 +156,15 @@ func reaches(value any, segments []string) bool {
 	return false
 }
 
+// segmentBody is the body of a Segment create with condition, its name first as a client writes it.
+func segmentBody(t *testing.T, name, condition string) string {
+	t.Helper()
+	return testhelper.Document(t, struct {
+		Name      string          `json:"name"`
+		Condition json.RawMessage `json:"condition"`
+	}{name, json.RawMessage(condition)})
+}
+
 // A body nested deeper than the item search may decode it again for is still refused, and its
 // field error names the keys alone: the work a refused request costs is bounded.
 func TestAFailureNestedPastTheSearchNamesItsKeys(t *testing.T) {
@@ -162,14 +172,16 @@ func TestAFailureNestedPastTheSearchNamesItsKeys(t *testing.T) {
 	condition := `{"kind":"tag","bogus":true}`
 	path := "bogus"
 	for range depth {
-		condition = `{"kind":"group","combinator":"and","entries":[` + condition + `]}`
+		condition = testhelper.GroupOf(t, conditiontree.And, condition)
 		path = "entries/" + path
 	}
-	body := `{"name":"x","condition":` + condition + `}`
+	body := segmentBody(t, "x", condition)
 
 	status, fields := answerTo(segmentCreate, body)
 
 	assert.Equal(t, http.StatusBadRequest, status)
+	// A JSON Pointer, not an address.
+	// ast-grep-ignore: no-url-joined-in-go-tests
 	assert.Equal(t, map[string][]string{"/condition/" + path: {response.UnknownProperty}}, fields)
 }
 
@@ -179,14 +191,16 @@ func TestAFailureNestedWithinTheSearchNamesEveryItem(t *testing.T) {
 	condition := `{"kind":"tag","bogus":true}`
 	path := "bogus"
 	for range depth {
-		condition = `{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"v","operator":"has"},` + condition + `]}`
+		condition = testhelper.GroupOf(t, conditiontree.And, `{"kind":"tag","name":"v","operator":"has"}`, condition)
 		path = "entries/1/" + path
 	}
-	body := `{"name":"x","condition":` + condition + `}`
+	body := segmentBody(t, "x", condition)
 
 	status, fields := answerTo(segmentCreate, body)
 
 	assert.Equal(t, http.StatusBadRequest, status)
+	// A JSON Pointer, not an address.
+	// ast-grep-ignore: no-url-joined-in-go-tests
 	assert.Equal(t, map[string][]string{"/condition/" + path: {response.UnknownProperty}}, fields)
 }
 
@@ -216,13 +230,15 @@ func TestAValueOutsideTheContractNamesItsPath(t *testing.T) {
 
 // An answer names the first refused properties of a body with many, so its size is bounded.
 func TestABodyWithManyRefusedValuesNamesTheFirstOfThem(t *testing.T) {
-	bad := strings.TrimSuffix(strings.Repeat(`{"kind":"tag","name":"v","operator":"nope"},`, 80), ",")
+	bad := slices.Repeat([]string{`{"kind":"tag","name":"v","operator":"nope"}`}, 80)
 
-	status, fields := answerTo(segmentCreate, `{"name":"x","condition":{"kind":"group","combinator":"and","entries":[`+bad+`]}}`)
+	status, fields := answerTo(segmentCreate, segmentBody(t, "x", testhelper.GroupOf(t, conditiontree.And, bad...)))
 
 	assert.Equal(t, http.StatusBadRequest, status)
 	want := map[string][]string{}
 	for i := range 50 {
+		// A JSON Pointer, not an address.
+		// ast-grep-ignore: no-url-joined-in-go-tests
 		want["/condition/entries/"+strconv.Itoa(i)+"/operator"] = []string{"invalid value: nope"}
 	}
 	assert.Equal(t, want, fields)
@@ -234,13 +250,15 @@ func TestAFailureInALargeBodyNamesItsKeysOnceTheSearchHasReadEnough(t *testing.T
 	condition := `{"kind":"tag","bogus":true}`
 	path := "bogus"
 	for range 10 {
-		condition = `{"kind":"group","combinator":"and","entries":[` + condition + `]}`
+		condition = testhelper.GroupOf(t, conditiontree.And, condition)
 		path = "entries/" + path
 	}
-	body := `{"name":"` + strings.Repeat("x", 4<<20) + `","condition":` + condition + `}`
+	body := segmentBody(t, strings.Repeat("x", 4<<20), condition)
 
 	status, fields := answerTo(segmentCreate, body)
 
 	assert.Equal(t, http.StatusBadRequest, status)
+	// A JSON Pointer, not an address.
+	// ast-grep-ignore: no-url-joined-in-go-tests
 	assert.Equal(t, map[string][]string{"/condition/" + path: {response.UnknownProperty}}, fields)
 }

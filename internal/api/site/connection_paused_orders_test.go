@@ -108,7 +108,7 @@ func TestSiteConnectionsResumeProcessesWhatWaited(t *testing.T) {
 func (s *liveStore) reconciled(t *testing.T) {
 	t.Helper()
 	s.resume(t)
-	s.changed = []string{s.listed("42", "99.00", fixtures.ContactStorefrontDanEmail), s.listed("43", "7.00", fixtures.ContactStorefrontEliEmail)}
+	s.changed = []string{s.listed(t, "42", "99.00", fixtures.ContactStorefrontDanEmail), s.listed(t, "43", "7.00", fixtures.ContactStorefrontEliEmail)}
 	s.clock.Advance(time.Hour + 6*time.Minute)
 	s.env.ReconcileStreams(t, jobs.ProcessBusinessEventDeliveryArgs{}, jobs.OrderEventArgs{}, jobs.EvaluateTriggerArgs{})
 }

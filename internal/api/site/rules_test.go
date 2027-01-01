@@ -18,6 +18,7 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -72,10 +73,10 @@ func ruleEdit(t *testing.T, c *siteapi.Client, id siteapi.EntityID) siteapi.Site
 	return testhelper.Resend[siteapi.SiteUpdateRuleInput](t, read)
 }
 
-// ruleConditionOf is a Rule's Condition of the entries, each written as JSON.
-func ruleConditionOf(t *testing.T, entries string) siteapi.RuleConditionInput {
+// ruleConditionOf is a Rule's Condition of the one entry, written as JSON.
+func ruleConditionOf(t *testing.T, entry string) siteapi.RuleConditionInput {
 	t.Helper()
-	return testhelper.ConditionInput[siteapi.RuleConditionInput](t, `{"kind":"group","combinator":"and","entries":[`+entries+`]}`)
+	return testhelper.ConditionInput[siteapi.RuleConditionInput](t, testhelper.GroupOf(t, conditiontree.And, entry))
 }
 
 // storedRule is what a refused or an accepted write leaves of a Rule: its name, its activity state and the
@@ -264,9 +265,10 @@ func TestSiteRulesCreateTakesACondition(t *testing.T) {
 
 			require.NoError(t, err)
 			saved := testhelper.JSONOf(t, &created.Draft.Value.Condition)
-			assert.JSONEq(t, `{"kind":"group","combinator":"and","entries":[`+entry+`]}`, saved)
+			group := testhelper.GroupOf(t, conditiontree.And, entry)
+			assert.JSONEq(t, group, saved)
 			stored := definedRuleOf(t, env, testhelper.Key(created.ID))
-			want := jsonValue(t, `{"kind":"group","combinator":"and","entries":[`+entry+`]}`)
+			want := jsonValue(t, group)
 			assert.Equal(t, want, stored.Versions[0].Condition)
 		})
 	}

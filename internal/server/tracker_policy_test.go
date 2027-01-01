@@ -3,6 +3,7 @@ package server_test
 import (
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -10,6 +11,8 @@ import (
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/applink"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -18,8 +21,8 @@ func TestTrackerConsentSettingChangesOnlyTheOwnersWorkspace(t *testing.T) {
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	acme := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 	params := siteapi.SiteWorkspacesSetTrackerConsentParams{WorkspaceID: acme}
-	acmeConfig := "/forms/config?key=" + fixtures.AcmeCollectKey
-	globexConfig := "/forms/config?key=" + fixtures.GlobexCollectKey
+	acmeConfig := applink.At(paths.Forms, "config").With(url.Values{"key": {fixtures.AcmeCollectKey}}).String()
+	globexConfig := applink.At(paths.Forms, "config").With(url.Values{"key": {fixtures.GlobexCollectKey}}).String()
 
 	view, err := owner.SiteWorkspacesGetTrackerConsent(t.Context(), siteapi.SiteWorkspacesGetTrackerConsentParams{WorkspaceID: acme})
 	require.NoError(t, err)

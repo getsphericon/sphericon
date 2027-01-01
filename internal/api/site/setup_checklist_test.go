@@ -1,7 +1,6 @@
 package site_test
 
 import (
-	"fmt"
 	"net"
 	"net/http"
 	"net/http/httptest"
@@ -21,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/jobs"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -207,8 +207,10 @@ func TestSiteSetupChecklistStaysCompleteAfterDeliveryBounce(t *testing.T) {
 
 	sends := env.CustomerMail.Messages()
 	require.NotEmpty(t, sends)
-	body := fmt.Sprintf(`{"RecordType":"Bounce","ID":3009,"Type":"HardBounce","Email":%q,"MessageID":"<test-1@sphericon.test>"}`, sends[0].To)
-	req := httptest.NewRequestWithContext(ctx, http.MethodPost, "/hooks/"+fixtures.IntegrationAcmePostmarkIngestKey, strings.NewReader(body))
+	body := testhelper.Document(t, map[string]any{
+		"RecordType": "Bounce", "ID": 3009, "Type": "HardBounce", "Email": sends[0].To, "MessageID": "<test-1@sphericon.test>",
+	})
+	req := httptest.NewRequestWithContext(ctx, http.MethodPost, paths.HookEndpoint.Link(fixtures.IntegrationAcmePostmarkIngestKey).String(), strings.NewReader(body))
 	req.SetBasicAuth("postmark-user", "postmark-test-token-"+"0123456789")
 	require.Equal(t, http.StatusOK, env.Serve(req).Code)
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
@@ -264,10 +266,10 @@ func TestSiteSetupChecklistCompletesOnAutomationAcceptanceForAnEventSuppliedReci
 		siteapi.SiteEventSourcesAddInputParams{WorkspaceID: workspace, Platform: "segment"})
 	require.NoError(t, err)
 	const recipient = "new-recipient@example.com"
-	const event = `{
-		"type":"track", "channel":"server", "userId":"new-recipient", "messageId":"first-event",
-		"event":"active_reach", "context":{"traits":{"email":"` + recipient + `"}}
-	}`
+	event := testhelper.Document(t, map[string]any{
+		"type": "track", "channel": "server", "userId": "new-recipient", "messageId": "first-event",
+		"event": "active_reach", "context": map[string]any{"traits": map[string]any{"email": recipient}},
+	})
 	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/sources/segment", strings.NewReader(event))
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("Authorization", "Bearer "+key.Key)

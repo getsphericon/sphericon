@@ -20,6 +20,8 @@ import (
 	"google.golang.org/protobuf/types/known/durationpb"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/kernel/origin"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 )
 
 // SMSProviderID is the catalog's SMS Provider the fixture SMS Integrations send through. A test
@@ -229,7 +231,7 @@ type SMSSender struct {
 
 // SMSSender is the fixture SMS Integration id, whose hook has the ingest key.
 func (env *TestEnv) SMSSender(id int64, ingestKey string) SMSSender {
-	return SMSSender{ID: EID[siteapi.EntityID](id), HookURL: env.AppURL + "/hooks/" + ingestKey}
+	return SMSSender{ID: EID[siteapi.EntityID](id), HookURL: paths.HookEndpoint.Link(ingestKey).On(origin.Origin(env.AppURL))}
 }
 
 // SMSCallback is a callback posted to a hook: Reply is what the adapter reads it into. SignedFor

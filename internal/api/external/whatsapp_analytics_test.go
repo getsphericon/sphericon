@@ -33,7 +33,7 @@ func TestAWhatsAppReadOfABroadcastReachesEveryReport(t *testing.T) {
 	id := draftWhatsApp(t.Context(), t, env, c, springSaleContent())
 	sendWhatsApp(t, env, c, id)
 
-	code := env.deliver(t, statusWebhook("wamid.fixture-1", "read", ""))
+	code := env.deliver(t, statusWebhook("wamid.fixture-1", "read", nil))
 
 	require.Equal(t, http.StatusOK, code)
 	broadcast, err := c.WhatsappBroadcastsReport(t.Context(), externalapi.WhatsappBroadcastsReportParams{BroadcastID: id})
@@ -66,13 +66,13 @@ func TestAWhatsAppReadOfABroadcastReachesEveryReport(t *testing.T) {
 // An Automation step's figures hold the messages read and those Meta did not deliver.
 func TestAnAutomationWhatsAppStepReportsReadsAndUndelivered(t *testing.T) {
 	for status, tc := range map[string]struct {
-		extra string
+		extra map[string]any
 		want  externalapi.AutomationWhatsAppFigures
 	}{
 		"read": {want: externalapi.AutomationWhatsAppFigures{
 			Channel: externalapi.AutomationWhatsAppFiguresChannelWhatsapp, Delivered: 1, Read: 1,
 		}},
-		"failed": {extra: `,"errors":[{"code":131049,"title":"limit"}]`, want: externalapi.AutomationWhatsAppFigures{
+		"failed": {extra: metaError(131049, "limit"), want: externalapi.AutomationWhatsAppFigures{
 			Channel: externalapi.AutomationWhatsAppFiguresChannelWhatsapp, Undelivered: 1,
 		}},
 	} {

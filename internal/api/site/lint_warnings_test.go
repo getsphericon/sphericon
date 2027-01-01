@@ -187,10 +187,13 @@ func TestSiteAutomationSaveReturnsTheWarningsOfEachEmailStep(t *testing.T) {
 			siteapi.EmailStepInput{ID: siteapi.NewOptStepID(siteapi.StepID(uuid.MustParse(warned))), Subject: "Hi", Doc: testhelper.SiteBlocks(t, withFooter(testhelper.ParagraphBlocks(hiddenText)))},
 			siteapi.WaitStepInput{Seconds: 3600},
 			siteapi.EmailStepInput{ID: siteapi.NewOptStepID(siteapi.StepID(uuid.MustParse(clean))), Subject: "Again", Doc: testhelper.SiteBlocks(t, withFooter(testhelper.ParagraphBlocks("Hi")))},
-			testhelper.SiteSplit(t, `{"type":"split","paths":[`+
-				`{"weight":50,"steps":[{"type":"email","id":"`+nested+`","subject":"A","doc":`+
-				`[{"type":"paragraph","content":[{"type":"text","text":"Gi\u2060ft","styles":{}}]},`+footerParagraph+`]}]},`+
-				`{"weight":50,"steps":[]}]}`),
+			siteapi.SplitStepInput{Paths: []siteapi.SplitPathInput{
+				{Weight: 50, Steps: []siteapi.SplitPathStepInput{{OneOf: siteapi.NewEmailStepInputSplitPathStepInputSum(siteapi.EmailStepInput{
+					ID: siteapi.NewOptStepID(siteapi.StepID(uuid.MustParse(nested))), Subject: "A",
+					Doc: testhelper.SiteBlocks(t, withFooter(`[{"type":"paragraph","content":[{"type":"text","text":"Gi\u2060ft","styles":{}}]}]`)),
+				})}}},
+				{Weight: 50, Steps: []siteapi.SplitPathStepInput{}},
+			}},
 		),
 	}, siteapi.SiteAutomationsCreateParams{WorkspaceID: ws})
 	require.NoError(t, err)

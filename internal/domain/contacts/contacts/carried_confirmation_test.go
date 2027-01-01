@@ -19,9 +19,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
+	"github.com/getsphericon/sphericon/internal/kernel/applink"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/createdvia"
@@ -180,7 +182,7 @@ func TestADoubleOptInAtTheNewAddressReplacesTheCarriedConfirmation(t *testing.T)
 	require.NoError(t, err)
 	_, token, ok := strings.Cut(link, "/e/confirm/")
 	require.True(t, ok)
-	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/ui/confirmations/"+token, nil)
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, applink.At(paths.Site, "confirmations", token).String(), nil)
 	req.RemoteAddr = "203.0.113.10:12345"
 
 	// test writes: the person following the confirmation link is the operation under test

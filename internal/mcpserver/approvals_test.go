@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
+	"github.com/getsphericon/sphericon/internal/kernel/pagelinks"
 	"github.com/getsphericon/sphericon/internal/mcpserver"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
@@ -84,7 +85,7 @@ func TestSchedulingABroadcastAsksAPerson(t *testing.T) {
 	require.Equal(t, []string{"An agent asks to schedule the email broadcast “Summer sale teaser”."}, approver.acts())
 	question := approver.asked[0]
 	assert.Regexp(t, `\nRecipients now: \d+\. Time: 1 January 2099, 0\d:00 \(\S+\)\n`, question)
-	assert.Contains(t, question, "/email-broadcasts/"+testhelper.ID(fixtures.BroadcastDraftID)+"/edit")
+	assert.Contains(t, question, pagelinks.WorkspacesWorkspaceIdEmailBroadcastsBroadcastIdEdit(testhelper.ID(fixtures.AcmeID), testhelper.ID(fixtures.BroadcastDraftID)).String())
 	state := draftState(t, env)
 	assert.Equal(t, sendstate.Scheduled, state)
 }
@@ -114,7 +115,7 @@ func TestAClientThatCannotAskSchedulesNothing(t *testing.T) {
 	res := call(t, s, "email_broadcasts_schedule", scheduleDraft(t, env))
 
 	assert.True(t, res.IsError)
-	assert.Contains(t, res.Text, "/email-broadcasts/"+testhelper.ID(fixtures.BroadcastDraftID)+"/edit")
+	assert.Contains(t, res.Text, pagelinks.WorkspacesWorkspaceIdEmailBroadcastsBroadcastIdEdit(testhelper.ID(fixtures.AcmeID), testhelper.ID(fixtures.BroadcastDraftID)).String())
 	state := draftState(t, env)
 	assert.Equal(t, sendstate.Draft, state)
 }

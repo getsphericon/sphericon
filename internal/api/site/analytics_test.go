@@ -2,7 +2,6 @@ package site_test
 
 import (
 	"encoding/json"
-	"fmt"
 	"net/http"
 	"testing"
 	"time"
@@ -13,6 +12,7 @@ import (
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/sitelinks"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -105,7 +105,7 @@ func sentDays(series []siteapi.SiteAnalyticsChannelPoint) map[string]int32 {
 // rates, which are the email report's. The body is read as JSON, as a client gets it.
 func TestSiteAnalyticsOverviewAnswersNoEmailBlockAndNoDeliverability(t *testing.T) {
 	env := testhelper.Setup(t)
-	path := fmt.Sprintf("/ui/workspaces/%d/analytics/overview", fixtures.AcmeID)
+	path := sitelinks.AnalyticsOverview(testhelper.ID(fixtures.AcmeID)).String()
 
 	status, response := siteGet(t, env, fixtures.OwnerJohnEmail, path)
 

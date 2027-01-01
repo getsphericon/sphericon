@@ -1,7 +1,6 @@
 package external_test
 
 import (
-	"fmt"
 	"net/http"
 	"net/url"
 	"strings"
@@ -51,8 +50,9 @@ func (e whatsAppEnv) startText(t *testing.T, contactID int64) string {
 
 // textFrom is a message the number sends to the first business number.
 func textFrom(number, body string) string {
-	return messagesWebhook(fmt.Sprintf(`"messages":[{"from":%q,"id":%q,"timestamp":%q,"type":"text","text":{"body":%q}}]`,
-		number[1:], "wamid.start"+number, inMinutes(1), body))
+	return messageFrom(map[string]any{
+		"from": number[1:], "id": "wamid.start" + number, "timestamp": inMinutes(1), "type": "text", "text": map[string]any{"body": body},
+	})
 }
 
 // confirmationOf is the one Confirmation of number.

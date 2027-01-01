@@ -23,7 +23,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactsexport"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/applink"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
@@ -74,7 +76,7 @@ func TestSiteContactCsvExportsCreateAnswersWithTheLink(t *testing.T) {
 	link, err := john.SiteContactCsvExportsCreate(t.Context(), form, params)
 
 	require.NoError(t, err)
-	assert.Equal(t, "/ui/workspaces/"+testhelper.ID(fixtures.AcmeID)+"/csv-exports", path.Dir(link.URL))
+	assert.Equal(t, applink.At(paths.Site, "workspaces", testhelper.ID(fixtures.AcmeID), "csv-exports").String(), path.Dir(link.URL))
 	recorded := env.AuditEntries(t, fixtures.AcmeID, auditaction.ContactExport)
 	assert.Empty(t, recorded)
 }

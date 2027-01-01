@@ -26,6 +26,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/jobs"
+	"github.com/getsphericon/sphericon/internal/kernel/origin"
+	"github.com/getsphericon/sphericon/internal/kernel/pagelinks"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
 )
@@ -215,7 +217,7 @@ func TestAProviderSilentForAnHourIsToldToEveryOwnerOnce(t *testing.T) {
 	want := c.silentSubject(t, "Doomed")
 	assert.Equal(t, []string{want, want}, subjects(msgs))
 	assert.Contains(t, msgs[0].Text, "goes out by itself once it answers")
-	assert.Contains(t, msgs[0].Text, c.env.AppURL+"/workspaces/")
+	assert.Contains(t, msgs[0].Text, pagelinks.WorkspacesWorkspaceId("").On(origin.Origin(c.env.AppURL)))
 }
 
 func TestOnlyOwnersAreToldOfASilence(t *testing.T) {

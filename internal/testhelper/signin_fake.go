@@ -24,6 +24,8 @@ import (
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/internal/app"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signinprovider"
+	"github.com/getsphericon/sphericon/internal/kernel/applink"
+	"github.com/getsphericon/sphericon/internal/kernel/origin"
 )
 
 // SigninIdentity is who the fake provider says the person is: the subject, the email and
@@ -105,15 +107,20 @@ func (f *FakeSignin) Credentials() config.SigninCredentials {
 	return config.SigninCredentials{ClientID: f.ClientID, ClientSecret: f.ClientSecret}
 }
 
+// at is the absolute address of the fake's endpoint.
+func (f *FakeSignin) at(endpoint string) string {
+	return applink.At(endpoint).On(origin.Origin(f.Server.URL))
+}
+
 // GitHubEndpoints points the registry's GitHub entry at the fake: plain OAuth2, with the
 // account and its emails read from the API.
 func (f *FakeSignin) GitHubEndpoints() signinprovider.Endpoints {
-	return signinprovider.Endpoints{AuthURL: f.Server.URL + "/authorize", TokenURL: f.Server.URL + "/token", APIURL: f.Server.URL}
+	return signinprovider.Endpoints{AuthURL: f.at("/authorize"), TokenURL: f.at("/token"), APIURL: f.Server.URL}
 }
 
 // Endpoints points the registry's Google entry at the fake.
 func (f *FakeSignin) Endpoints() signinprovider.Endpoints {
-	return signinprovider.Endpoints{AuthURL: f.Server.URL + "/authorize", TokenURL: f.Server.URL + "/token", Issuer: f.Server.URL, JWKSURL: f.Server.URL + "/keys"}
+	return signinprovider.Endpoints{AuthURL: f.at("/authorize"), TokenURL: f.at("/token"), Issuer: f.Server.URL, JWKSURL: f.at("/keys")}
 }
 
 // Authorize is the person consenting at the provider: it takes the authorization URL `start`
@@ -143,7 +150,7 @@ func (f *FakeSignin) authRequest(t *testing.T, authURL string) url.Values {
 	t.Helper()
 	u, err := url.Parse(authURL)
 	require.NoError(t, err)
-	require.Equal(t, f.Server.URL+"/authorize", u.Scheme+"://"+u.Host+u.Path, "the browser was not sent to the fake provider")
+	require.Equal(t, f.at("/authorize"), u.Scheme+"://"+u.Host+u.Path, "the browser was not sent to the fake provider")
 	q := u.Query()
 	require.Equal(t, f.ClientID, q.Get("client_id"))
 	require.Equal(t, "code", q.Get("response_type"))

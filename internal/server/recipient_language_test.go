@@ -15,8 +15,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/sending/preferencerequests"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/applink"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
+	"github.com/getsphericon/sphericon/internal/kernel/origin"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
@@ -80,7 +83,7 @@ func TestAFormsEmailRefusalIsInTheBrowsersLanguage(t *testing.T) {
 	for name, c := range cases {
 		t.Run(name, func(t *testing.T) {
 			body := formSubmission(t, env, formID, version, fixtures.SqConfirmerCollectKey, c.filling, displayedFormAnswers("", c.email), false)
-			req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, env.AppURL+"/forms/submissions", bytes.NewReader(body))
+			req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, applink.At(paths.Forms, "submissions").On(origin.Origin(env.AppURL)), bytes.NewReader(body))
 			req.Header.Set("Content-Type", "application/json")
 			req.Header.Set("Accept-Language", "es")
 
@@ -143,7 +146,7 @@ func TestAnExpiredPreferenceLinkAnswersInTheBrowsersLanguage(t *testing.T) {
 	require.True(t, found, link)
 	clock.Advance(8 * 24 * time.Hour)
 
-	response := recipientGet(t, env, "/e/u/"+token, "es")
+	response := recipientGet(t, env, paths.UnsubscribeEndpoint.Link(token).String(), "es")
 
 	require.Equal(t, http.StatusGone, response.Code, response.Body.String())
 	expired := i18n.TIn(i18n.Spanish, i18n.ErrorsTrackingLinkExpired, nil)

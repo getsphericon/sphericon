@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -34,7 +35,7 @@ func TestASegmentOnTheEmailTrackingConsentListsWhoRefused(t *testing.T) {
 	refused := segmentMembers(t, env, c, "Refused", `{"kind":"engagementTracking","channel":"email","test":{"kind":"text","operator":"eq","value":"denied"}}`)
 	const notSet = `{"kind":"engagementTracking","channel":"email","test":{"kind":"presence","operator":"notSet"}}`
 	unset := segmentMembers(t, env, c, "Unset", notSet)
-	liam := segmentMembers(t, env, c, "Liam unset", `{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"eq","value":"`+fixtures.ContactLiamEmail+`"}},`+notSet)
+	liam := segmentMembers(t, env, c, "Liam unset", emailIs(t, fixtures.ContactLiamEmail), notSet)
 
 	assert.Equal(t, []string{fixtures.ContactAliceEmail}, refused)
 	assert.Equal(t, []string{fixtures.ContactLiamEmail}, liam)
@@ -42,20 +43,19 @@ func TestASegmentOnTheEmailTrackingConsentListsWhoRefused(t *testing.T) {
 	assert.NotContains(t, unset, fixtures.ContactBobEmail)
 }
 
-// segmentMembers creates through /api the Segment name of the leaves (JSON objects joined by
-// commas) and lists the emails of its Contacts as a member reads them.
-func segmentMembers(t *testing.T, env *testhelper.TestEnv, c *externalapi.Client, name, leaves string) []string {
+// segmentMembers creates through /api the Segment name of the leaves (each a JSON object) and lists the emails of its Contacts as a member reads them.
+func segmentMembers(t *testing.T, env *testhelper.TestEnv, c *externalapi.Client, name string, leaves ...string) []string {
 	t.Helper()
-	return segmentMembersIn(t, env, c, fixtures.OwnerJohnEmail, fixtures.AcmeID, name, leaves)
+	return segmentMembersIn(t, env, c, fixtures.OwnerJohnEmail, fixtures.AcmeID, name, leaves...)
 }
 
 // segmentMembersIn is segmentMembers for the Workspace ws, whose Owner with email lists the Contacts.
-func segmentMembersIn(t *testing.T, env *testhelper.TestEnv, c *externalapi.Client, ownerEmail string, ws int64, name, leaves string) []string {
+func segmentMembersIn(t *testing.T, env *testhelper.TestEnv, c *externalapi.Client, ownerEmail string, ws int64, name string, leaves ...string) []string {
 	t.Helper()
 	// test writes: the Segment creation through /api is the operation under test: its callers assert the members the condition selects
 	segment, err := c.SegmentsCreate(t.Context(), &externalapi.CreateSegmentInput{
 		Name:      externalapi.Name(name),
-		Condition: testhelper.ConditionInput[externalapi.SegmentConditionInput](t, `{"kind":"group","combinator":"and","entries":[`+leaves+`]}`),
+		Condition: testhelper.ConditionInput[externalapi.SegmentConditionInput](t, testhelper.GroupOf(t, conditiontree.And, leaves...)),
 	}, externalapi.SegmentsCreateParams{})
 	require.NoError(t, err)
 	members, err := env.SiteActor(t, ownerEmail).SiteSegmentContactsList(t.Context(), siteapi.SiteSegmentContactsListParams{

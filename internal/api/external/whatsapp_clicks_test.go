@@ -21,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/orderrecording"
+	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 	"github.com/getsphericon/sphericon/libs/whatsapp"
 )
@@ -229,8 +230,15 @@ func TestExternalRuleMayChooseWhatsAppClicks(t *testing.T) {
 	env := testhelper.Setup(t)
 	author := env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite)
 	selection := `{"kind":"system","action":"message.clicked","channels":["whatsapp"]}`
-	var trigger externalapi.RuleTriggerEventInput
-	require.NoError(t, trigger.UnmarshalJSON([]byte(`{"selection":`+selection+`}`)))
+	var started externalapi.RuleEventSelectionInput
+	require.NoError(t, started.UnmarshalJSON([]byte(selection)))
+	var counted externalapi.EventCountSelectionInput
+	require.NoError(t, counted.UnmarshalJSON([]byte(selection)))
+	trigger := externalapi.RuleTriggerEventInput{Selection: started}
+	clickedTwice := testhelper.JSONOf(t, &externalapi.EventLeafInput{
+		Kind: externalapi.EventLeafInputKindEvent, Selection: counted,
+		Operator: externalapi.EventCountOperatorAtLeast, Times: 2, WithinDays: externalapi.NewOptInt32(7),
+	})
 
 	// test writes: saving the Rule is what checks its selections.
 	_, err := author.RulesCreate(t.Context(), &externalapi.CreateRuleInput{
@@ -238,7 +246,7 @@ func TestExternalRuleMayChooseWhatsAppClicks(t *testing.T) {
 		TriggerEvents: []externalapi.RuleTriggerEventInput{trigger},
 		Actions:       []externalapi.RuleActionInput{applyTagAction("clicker")},
 		Condition: externalapi.NewOptRuleConditionInput(testhelper.ConditionInput[externalapi.RuleConditionInput](t,
-			`{"kind":"group","combinator":"and","entries":[{"kind":"event","selection":`+selection+`,"operator":"atLeast","times":2,"withinDays":7}]}`)),
+			testhelper.GroupOf(t, conditiontree.And, clickedTwice))),
 	}, externalapi.RulesCreateParams{})
 
 	require.NoError(t, err)

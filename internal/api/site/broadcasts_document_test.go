@@ -26,8 +26,8 @@ func TestSiteBroadcastsCreateRendersTheBodyFromTheDocument(t *testing.T) {
 	form.Variants[0].PreviewText = siteapi.NewOptPreviewText("Our spring sale starts today")
 	form.Variants[0].Style = siteapi.NewOptMessageStyleInput(siteapi.MessageStyleInput(springStyle))
 	form.Variants[0].Doc = testhelper.Blocks[[]siteapi.EmailBlock](t,
-		`[{"type":"heading","props":{"level":2},"content":[{"type":"text","text":"Hello ","styles":{}},{"type":"variable","props":{"name":"first_name"}}]},`+
-			`{"type":"button","props":{"text":"Shop the sale","url":"https://shop.example/?ref={{ email }}"}}]`)
+		`[{"type":"heading","props":{"level":2},"content":[{"type":"text","text":"Hello ","styles":{}},{"type":"variable","props":{"name":"first_name"}}]},
+			{"type":"button","props":{"text":"Shop the sale","url":"https://shop.example/?ref={{ email }}"}}]`)
 
 	created, err := john.SiteEmailBroadcastsCreate(t.Context(), form, params)
 

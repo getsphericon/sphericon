@@ -5,8 +5,10 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
+	"uuid"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/require"
@@ -49,7 +51,7 @@ const (
 // ("" for a path that sends nothing).
 type pathSpec struct {
 	id     string
-	weight int
+	weight int32
 	mail   string
 }
 
@@ -92,13 +94,14 @@ func newAcmeSplitOf(t *testing.T, spec splitSpec) *acmeSplit {
 	clock.Set(env.FixturesNow())
 	w := &acmeSplit{env: env, clock: clock, owner: env.SiteActor(t, fixtures.OwnerJohnEmail), spec: spec}
 	ws := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
-	paths := lo.Map(spec.paths, func(p pathSpec, _ int) string { return p.json(spec.wait) })
+	splitPaths := lo.Map(spec.paths, func(p pathSpec, _ int) siteapi.SplitPathInput { return p.input(t, spec.wait) })
 	in := &siteapi.CreateAutomationInput{
 		PublicName: siteapi.NewOptName("Experiment updates"),
 		Name:       "Cart split",
 		Trigger:    testhelper.SiteTrigger("cart_left"),
-		Steps: testhelper.SitePathEdit(testhelper.SiteSplit(t, `{"id":"`+variantSplit+`","type":"split","paths":[`+
-			lo.Reduce(paths[1:], func(all, p string, _ int) string { return all + "," + p }, paths[0])+`]}`)),
+		Steps: testhelper.SitePathEdit(siteapi.SplitStepInput{
+			ID: siteapi.NewOptStepID(siteapi.StepID(uuid.MustParse(variantSplit))), Paths: splitPaths,
+		}),
 	}
 	if spec.goal != "" {
 		in.GoalEvent = siteapi.NewOptNilEventMatcherInput(testhelper.SiteMatcher(spec.goal))
@@ -111,15 +114,19 @@ func newAcmeSplitOf(t *testing.T, spec splitSpec) *acmeSplit {
 	return w
 }
 
-func (p pathSpec) json(wait bool) string {
-	steps := ""
+func (p pathSpec) input(t *testing.T, wait bool) siteapi.SplitPathInput {
+	t.Helper()
+	steps := []siteapi.SplitPathStepInput{}
 	if wait {
-		steps = `{"type":"wait","seconds":2592000}`
+		steps = []siteapi.SplitPathStepInput{{OneOf: siteapi.NewWaitStepInputSplitPathStepInputSum(siteapi.WaitStepInput{Seconds: 2592000})}}
 	}
 	if p.mail != "" {
-		steps = `{"id":"` + p.mail + `","type":"email","subject":"Your cart waits","doc":[{"type":"paragraph","content":[{"type":"text","text":"Your cart waits","styles":{}}]},` + footerParagraph + `]}`
+		steps = []siteapi.SplitPathStepInput{{OneOf: siteapi.NewEmailStepInputSplitPathStepInputSum(siteapi.EmailStepInput{
+			ID: siteapi.NewOptStepID(siteapi.StepID(uuid.MustParse(p.mail))), Subject: "Your cart waits",
+			Doc: testhelper.SiteBlocks(t, withFooter(testhelper.ParagraphBlocks("Your cart waits"))),
+		})}}
 	}
-	return fmt.Sprintf(`{"id":"%s","weight":%d,"steps":[%s]}`, p.id, p.weight, steps)
+	return siteapi.SplitPathInput{ID: siteapi.NewOptStepID(siteapi.StepID(uuid.MustParse(p.id))), Weight: p.weight, Steps: steps}
 }
 
 // publish publishes the Owner's draft of the Automation as a new live version.
@@ -134,7 +141,7 @@ func (w *acmeSplit) publish(t *testing.T) {
 // split is the Split as the hash reads it: the paths' ids and weights.
 func (w *acmeSplit) split() automationstep.Split {
 	return automationstep.Split{Paths: lo.Map(w.spec.paths, func(p pathSpec, _ int) automationstep.SplitPath {
-		return automationstep.SplitPath{ID: automationstep.MustParseID(p.id), Weight: p.weight}
+		return automationstep.SplitPath{ID: automationstep.MustParseID(p.id), Weight: int(p.weight)}
 	})}
 }
 
@@ -248,7 +255,7 @@ func (w *acmeSplit) follow(t *testing.T, emails []string) {
 		sent := w.env.Unscoped.OutboundMessage.Query().Where(outboundmessage.Destination(email), outboundmessage.AutomationID(testhelper.Key(w.id))).OnlyX(t.Context())
 		link, err := w.env.Tracker.ClickURL(w.env.Tracked(t, sent.ID), cartLink)
 		require.NoError(t, err)
-		req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/e/c/"+link[len(w.env.Tracker.Origin()+"/e/c/"):], nil)
+		req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, strings.TrimPrefix(link, w.env.Tracker.Origin()), nil)
 		req.Header.Set("User-Agent", personBrowser)
 		req.Header.Set("X-Forwarded-For", "192.0.2.10")
 		// test writes: a person following the link of their email is the click the figures count

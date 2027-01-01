@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/pagelinks"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/signinreason"
 )
@@ -38,7 +39,7 @@ func TestSigninAnInvitationRevokedBeforeTheUserIsWrittenCreatesNobodyOnAClosedIn
 
 	resp := signInToAcceptHolding(t, fake, env.NewRedirectBrowser(t), newcomer, fixtures.InvitationAcmeNinaToken)
 
-	code := refusalCode(t, resp, "/invitations/"+fixtures.InvitationAcmeNinaToken)
+	code := refusalCode(t, resp, pagelinks.InvitationsToken(fixtures.InvitationAcmeNinaToken).String())
 	assert.Equal(t, signinreason.InvitationInvalid, code)
 	exists := userExists(t, env, newcomer.Email)
 	require.False(t, exists)

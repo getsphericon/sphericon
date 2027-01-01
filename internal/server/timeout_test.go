@@ -13,7 +13,9 @@ import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/applink"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
+	"github.com/getsphericon/sphericon/internal/kernel/sitelinks"
 	"github.com/getsphericon/sphericon/internal/server"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -87,8 +89,8 @@ func TestTheUploadOfAnImportMovesItsReadDeadline(t *testing.T) {
 			return rec.readDeadline
 		}
 
-		upload := post("/ui/workspaces/" + testhelper.ID(fixtures.AcmeID) + "/contact-imports")
-		other := post("/ui/workspaces/" + testhelper.ID(fixtures.AcmeID) + "/contacts")
+		upload := post(applink.At(paths.Site, "workspaces", testhelper.ID(fixtures.AcmeID), "contact-imports").String())
+		other := post(sitelinks.ContactsList(testhelper.ID(fixtures.AcmeID)).String())
 
 		assert.Greater(t, upload.Sub(at), 7*time.Minute)
 		assert.True(t, other.IsZero(), "another request keeps the server's ReadTimeout")

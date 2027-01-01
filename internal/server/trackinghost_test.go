@@ -10,18 +10,20 @@ import (
 	"testing"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
-
 	"entgo.io/ent"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
+	"github.com/getsphericon/sphericon/internal/kernel/origin"
+	"github.com/getsphericon/sphericon/internal/kernel/pagelinks"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
@@ -113,7 +115,7 @@ func TestTrackingHostScopesLinkPathsToItsWorkspace(t *testing.T) {
 		})
 		require.NoError(t, err)
 		_, token, _ := strings.Cut(full, "/e/u/")
-		return "/e/u/" + token
+		return paths.UnsubscribeEndpoint.Link(token).String()
 	}
 	own := unsubFor(fixtures.UmbrellaID)
 
@@ -122,7 +124,7 @@ func TestTrackingHostScopesLinkPathsToItsWorkspace(t *testing.T) {
 	page, err := url.Parse(resp.Header().Get("Location"))
 	require.NoError(t, err)
 	assert.Equal(t, http.StatusSeeOther, resp.Code)
-	assert.Equal(t, env.AppURL+"/preferences", page.Scheme+"://"+page.Host+page.Path)
+	assert.Equal(t, pagelinks.Preferences().On(origin.Origin(env.AppURL)), page.Scheme+"://"+page.Host+page.Path)
 	assert.Equal(t, strings.TrimPrefix(own, "/e/u/"), page.Query().Get("token"))
 
 	// The one-click POST opts the destination out in the host's Workspace.
@@ -144,20 +146,20 @@ func TestTrackingHostScopesLinkPathsToItsWorkspace(t *testing.T) {
 	confirmURL, err := tr.ConfirmURL(linktarget.Confirmation{Destination: "pat@umbrella.test", WorkspaceID: fixtures.UmbrellaID, ContactID: 1})
 	require.NoError(t, err)
 	_, ctoken, _ := strings.Cut(confirmURL, "/e/confirm/")
-	resp = hostReq(env, http.MethodGet, host, "/e/confirm/"+ctoken)
+	resp = hostReq(env, http.MethodGet, host, paths.ConfirmEndpoint.Link(ctoken).String())
 	assert.Equal(t, http.StatusSeeOther, resp.Code)
-	assert.True(t, strings.HasPrefix(resp.Header().Get("Location"), env.AppURL+"/confirm?token="))
+	assert.True(t, strings.HasPrefix(resp.Header().Get("Location"), pagelinks.Confirm().With(url.Values{"token": {""}}).On(origin.Origin(env.AppURL))))
 
 	// Open and click of a recipient of another Workspace are a 404.
 	rtoken, err := tr.Token(env.Tracked(t, fixtures.OutboundMessageTrackingSampleID))
 	require.NoError(t, err)
-	assert.Equal(t, http.StatusNotFound, hostReq(env, http.MethodGet, host, "/e/o/"+rtoken).Code)
+	assert.Equal(t, http.StatusNotFound, hostReq(env, http.MethodGet, host, paths.OpenEndpoint.Link(rtoken).String()).Code)
 	clickLink, err := tr.ClickURL(env.Tracked(t, fixtures.OutboundMessageTrackingSampleID), "https://example.com")
 	require.NoError(t, err)
 	_, ctok, _ := strings.Cut(clickLink, "/e/c/")
-	assert.Equal(t, http.StatusNotFound, hostReq(env, http.MethodGet, host, "/e/c/"+ctok).Code)
+	assert.Equal(t, http.StatusNotFound, hostReq(env, http.MethodGet, host, paths.ClickEndpoint.Link(ctok).String()).Code)
 	// On the Instance's own host the same recipient still works.
-	assert.Equal(t, http.StatusFound, hostReq(env, http.MethodGet, "", "/e/c/"+ctok).Code)
+	assert.Equal(t, http.StatusFound, hostReq(env, http.MethodGet, "", paths.ClickEndpoint.Link(ctok).String()).Code)
 
 	// Everything else is a 404: the SPA, the API prefixes, sign-in, probes.
 	for _, p := range []string{"/", "/login", "/ui/workspaces", "/api/contacts", "/mcp", "/healthz", "/ui-staff/me"} {
@@ -279,7 +281,7 @@ func TestTrackingHostHeaderIsTrustedFromTheConfiguredRanges(t *testing.T) {
 // link that is not there is.
 func TestAShortLinkIsServedOnlyToItsOwnWorkspacesHosts(t *testing.T) {
 	env := testhelper.Setup(t)
-	path := "/c/" + env.Unscoped.TrackedLink.GetX(t.Context(), fixtures.TrackedLinkAcmeID).Token
+	path := paths.ShortLinkEndpoint.Link(env.Unscoped.TrackedLink.GetX(t.Context(), fixtures.TrackedLinkAcmeID).Token).String()
 
 	own := hostReq(env, http.MethodGet, "", path)
 	assert.Equal(t, http.StatusFound, own.Code)
@@ -297,7 +299,7 @@ func TestAShortLinkIsServedOnlyToItsOwnWorkspacesHosts(t *testing.T) {
 func TestAShortLinkOfAnOldMessageRedirects(t *testing.T) {
 	later := time.Now().Add(1000 * 24 * time.Hour)
 	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return later }))
-	path := "/c/" + env.Unscoped.TrackedLink.GetX(t.Context(), fixtures.TrackedLinkAcmeID).Token
+	path := paths.ShortLinkEndpoint.Link(env.Unscoped.TrackedLink.GetX(t.Context(), fixtures.TrackedLinkAcmeID).Token).String()
 
 	resp := hostReq(env, http.MethodGet, "", path)
 
@@ -314,7 +316,7 @@ func TestAnEmailLinkOfNoMessageStillRedirects(t *testing.T) {
 	require.NoError(t, err)
 	_, token, _ := strings.Cut(link, "/e/c/")
 
-	resp := hostReq(env, http.MethodGet, fixtures.TrackingDomainServingHost, "/e/c/"+token)
+	resp := hostReq(env, http.MethodGet, fixtures.TrackingDomainServingHost, paths.ClickEndpoint.Link(token).String())
 	assert.Equal(t, http.StatusFound, resp.Code)
 	assert.Equal(t, "https://example.com/old", resp.Header().Get("Location"))
 	queued := env.QueuedEnvelopes(t)

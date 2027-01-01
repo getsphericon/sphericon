@@ -3,7 +3,7 @@ package integrations_test
 import (
 	"context"
 	"errors"
-	"fmt"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -20,6 +20,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/kernel/origin"
+	"github.com/getsphericon/sphericon/internal/kernel/pagelinks"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/testhelper/metricstest"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
@@ -108,7 +110,7 @@ func TestAStoppedAccountIsToldOnceToTheOwners(t *testing.T) {
 	assert.Equal(t, "Action required: "+name+" stopped sending in Acme", msgs[0].Subject)
 	assert.Contains(t, msgs[0].Text, "The provider has paused sending from this account")
 	assert.Contains(t, msgs[0].Text, "Resolve the issue with the provider")
-	assert.Contains(t, msgs[0].Text, env.AppURL+"/workspaces/1/settings/sending-providers/ses/accounts/")
+	assert.Contains(t, msgs[0].Text, pagelinks.WorkspacesWorkspaceIdSettingsSendingProvidersProviderIdAccountsAccountId("1", "ses", "").On(origin.Origin(env.AppURL)))
 }
 
 func TestARefusalOfTheCredentialsIsToldOnce(t *testing.T) {
@@ -370,7 +372,7 @@ func TestTheLinkOfADataSourceIsToItsPageAmongTheIntegrations(t *testing.T) {
 
 	msgs := env.SystemMail.Messages()
 	require.Equal(t, []string{fixtures.OwnerJohnEmail}, testhelper.MailRecipients(msgs))
-	assert.Contains(t, msgs[0].Text, env.AppURL+"/workspaces/1/settings/integrations/shopify/connections/985002\n")
+	assert.Contains(t, msgs[0].Text, pagelinks.WorkspacesWorkspaceIdSettingsIntegrationsProviderIdConnectionsConnectionId("1", "shopify", "985002").On(origin.Origin(env.AppURL))+"\n")
 }
 
 func TestTheLinkOfAnAdPlatformIsToItsPageAmongTheIntegrations(t *testing.T) {
@@ -382,7 +384,7 @@ func TestTheLinkOfAnAdPlatformIsToItsPageAmongTheIntegrations(t *testing.T) {
 	msgs := env.SystemMail.Messages()
 	to := testhelper.MailRecipients(msgs)
 	require.ElementsMatch(t, []string{fixtures.DoomedOwnerEmail, fixtures.DoomedCoOwnerEmail}, to)
-	assert.Contains(t, msgs[0].Text, env.AppURL+"/workspaces/902100/settings/integrations/fixture-ad-platform/connections/4062001\n")
+	assert.Contains(t, msgs[0].Text, pagelinks.WorkspacesWorkspaceIdSettingsIntegrationsProviderIdConnectionsConnectionId("902100", "fixture-ad-platform", "4062001").On(origin.Origin(env.AppURL))+"\n")
 }
 
 // roleless lists the Ad platform with no role at all, as one whose only Capability the app does not
@@ -407,7 +409,7 @@ func TestTheLinkOfAnAccountWithNoRoleIsToItsPageAmongTheIntegrations(t *testing.
 
 	msgs := env.SystemMail.Messages()
 	require.NotEmpty(t, msgs)
-	assert.Contains(t, msgs[0].Text, env.AppURL+"/workspaces/902100/settings/integrations/fixture-ad-platform/connections/4062001\n")
+	assert.Contains(t, msgs[0].Text, pagelinks.WorkspacesWorkspaceIdSettingsIntegrationsProviderIdConnectionsConnectionId("902100", "fixture-ad-platform", "4062001").On(origin.Origin(env.AppURL))+"\n")
 }
 
 // The catalog says nothing of a Provider it no longer lists, so the page is by the Connection's own
@@ -421,8 +423,8 @@ func TestTheLinkOfAnAccountWhoseProviderIsNotListedIsByItsSenders(t *testing.T) 
 	judged(t, env, doomed, fixtures.ConnectionDoomedAdsID, unreadable)
 
 	texts := strings.Join(lo.Map(env.SystemMail.Messages(), func(m messaging.EmailMessage, _ int) string { return m.Text }), "\n")
-	assert.Contains(t, texts, fmt.Sprintf("%s/workspaces/1/settings/sending-providers/ses/accounts/%d\n", env.AppURL, sending))
-	assert.Contains(t, texts, env.AppURL+"/workspaces/902100/settings/integrations/fixture-ad-platform/connections/4062001\n")
+	assert.Contains(t, texts, pagelinks.WorkspacesWorkspaceIdSettingsSendingProvidersProviderIdAccountsAccountId("1", "ses", strconv.FormatInt(sending, 10)).On(origin.Origin(env.AppURL))+"\n")
+	assert.Contains(t, texts, pagelinks.WorkspacesWorkspaceIdSettingsIntegrationsProviderIdConnectionsConnectionId("902100", "fixture-ad-platform", "4062001").On(origin.Origin(env.AppURL))+"\n")
 }
 
 func TestAConnectionThatSendsNothingIsNotSaidToHaveStoppedSending(t *testing.T) {

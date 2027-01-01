@@ -12,12 +12,14 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/applink"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
 func ask(t *testing.T, h http.Handler, domain string) int {
 	t.Helper()
-	req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/tls/ask?domain="+url.QueryEscape(domain), nil)
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, applink.At(paths.TLSAsk).With(url.Values{"domain": {domain}}).String(), nil)
 	w := httptest.NewRecorder()
 	h.ServeHTTP(w, req)
 	return w.Code
@@ -62,7 +64,7 @@ func TestTLSAskIsNotOnThePublicMux(t *testing.T) {
 		w := env.Serve(httptest.NewRequestWithContext(t.Context(), http.MethodGet, target, nil))
 		return w
 	}
-	asked, unknown := serve("/tls/ask?domain="+url.QueryEscape(host)), serve("/definitely-unknown")
+	asked, unknown := serve(applink.At(paths.TLSAsk).With(url.Values{"domain": {host}}).String()), serve("/definitely-unknown")
 	assert.Equal(t, unknown.Code, asked.Code)
 	assert.Equal(t, unknown.Body.String(), asked.Body.String())
 }

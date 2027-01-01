@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/jobs"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -46,11 +47,11 @@ func smsShortPaths(t *testing.T, env *testhelper.TestEnv) []string {
 	sids := lo.Map(sent, func(m testhelper.Text, _ int) string { return m.ID })
 	require.Equal(t, []string{sent[0].ID}, sids, "the Provider got only one text")
 	links := smsShortLink.FindAllStringSubmatch(sent[0].Body, -1)
-	paths := make([]string, 0, len(links))
+	short := make([]string, 0, len(links))
 	for _, m := range links {
-		paths = append(paths, m[1])
+		short = append(short, m[1])
 	}
-	return paths
+	return short
 }
 
 // trackedLinksOf are the tracked links of the Outbound messages the predicate selects, oldest first.
@@ -61,7 +62,7 @@ func trackedLinksOf(t *testing.T, env *testhelper.TestEnv, messages predicate.Ou
 
 // shortPathsOf are the `/c/<token>` paths of the links, in their order.
 func shortPathsOf(links []*ent.TrackedLink) []string {
-	return lo.Map(links, func(link *ent.TrackedLink, _ int) string { return "/c/" + link.Token })
+	return lo.Map(links, func(link *ent.TrackedLink, _ int) string { return paths.ShortLinkEndpoint.Link(link.Token).String() })
 }
 
 // destinationsOf are the URLs the links stand for, in their order.
@@ -89,13 +90,13 @@ func TestAnSMSBroadcastsLinksGoOutAsShortTrackedLinksAndAPersonsClickIsRecorded(
 	body := sent[0].Body
 	assert.NotContains(t, body, "shop.test", "no link goes out as written")
 	assert.Contains(t, body, "/e/u/", "the opt-out link goes straight to the unsubscribe page")
-	paths := smsShortPaths(t, env)
+	short := smsShortPaths(t, env)
 	tracked := trackedLinksOf(t, env, outboundmessage.BroadcastID(id))
 	trackedPaths := shortPathsOf(tracked)
-	require.Equal(t, trackedPaths, paths)
+	require.Equal(t, trackedPaths, short)
 	trackedURLs := destinationsOf(tracked)
 	require.Equal(t, []string{smsOffer, smsCart}, trackedURLs)
-	assert.NotEqual(t, paths[0], paths[1])
+	assert.NotEqual(t, short[0], short[1])
 	linkLength, err := testhelper.Module[*outboundmessages.Module](env).ShortLinkLength(ctx, env.DB.Scoped(fixtures.LacunaID))
 	require.NoError(t, err)
 	links := smsShortLink.FindAllString(body, -1)
@@ -108,14 +109,14 @@ func TestAnSMSBroadcastsLinksGoOutAsShortTrackedLinksAndAPersonsClickIsRecorded(
 	}
 
 	for _, preview := range []string{whatsAppUA, iMessageUA} {
-		resp := follow(t, env, paths[0], preview)
+		resp := follow(t, env, short[0], preview)
 		assert.Equal(t, http.StatusFound, resp.Code, "a preview fetch is redirected like anyone")
 		assert.Equal(t, smsOffer, resp.Header().Get("Location"))
 	}
 	clickedAfterPreviews := clicked()
 	assert.False(t, clickedAfterPreviews, "a preview fetch sets no rollup")
 
-	resp := follow(t, env, paths[1], browserUA)
+	resp := follow(t, env, short[1], browserUA)
 
 	assert.Equal(t, http.StatusFound, resp.Code)
 	assert.Equal(t, smsCart, resp.Header().Get("Location"))
@@ -215,21 +216,21 @@ func TestAnSMSStepsLinkClickRecordsTheAutomationAndTriggersAnother(t *testing.T)
 	sender := int64(fixtures.AutomationJobsSMSCartID)
 	queueStep(t, env, fixtures.AutomationRunJobsSMSCartConfirmedID)
 	runSteps(t, env)
-	paths := smsShortPaths(t, env)
+	short := smsShortPaths(t, env)
 	tracked := trackedLinksOf(t, env, outboundmessage.AutomationRunID(fixtures.AutomationRunJobsSMSCartConfirmedID))
 	trackedPaths := shortPathsOf(tracked)
-	require.Equal(t, trackedPaths, paths)
+	require.Equal(t, trackedPaths, short)
 	trackedURLs := destinationsOf(tracked)
 	require.Equal(t, []string{smsCart}, trackedURLs)
 	consume := func() []*ent.Event {
 		return triggersOn(t, env, systemevent.MessageClicked)
 	}
 
-	follow(t, env, paths[0], whatsAppUA)
+	follow(t, env, short[0], whatsAppUA)
 	previewTriggers := consume()
 	assert.Empty(t, previewTriggers, "the preview fetch starts nothing")
 
-	follow(t, env, paths[0], browserUA)
+	follow(t, env, short[0], browserUA)
 	triggers := consume()
 	triggered := contactsOf(triggers)
 	require.Equal(t, []int64{fixtures.ContactTexterConfirmedID}, triggered)

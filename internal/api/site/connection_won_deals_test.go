@@ -571,11 +571,11 @@ func TestTheOrderOfADealIsOfWhomItsCallbackIdentifies(t *testing.T) {
 		of      *int64
 	}{
 		"known": {
-			`{"email":"` + dealPerson + `","firstName":"` + strings.Repeat("a", 300) + `"}`,
+			testhelper.Document(t, map[string]any{"email": dealPerson, "firstName": strings.Repeat("a", 300)}),
 			siteapi.BusinessEventDeliveryOutcomeApplied, new(int64(fixtures.ContactDealerDanID)),
 		},
 		"verified": {
-			`{"email":"` + dealPerson + `","emailVerified":true}`, siteapi.BusinessEventDeliveryOutcomeApplied, new(int64(fixtures.ContactDealerDanID)),
+			testhelper.Document(t, map[string]any{"email": dealPerson, "emailVerified": true}), siteapi.BusinessEventDeliveryOutcomeApplied, new(int64(fixtures.ContactDealerDanID)),
 		},
 		"refused": {`{"email":"not an address","firstName":"Dan"}`, siteapi.BusinessEventDeliveryOutcomeInvalid, nil},
 	} {

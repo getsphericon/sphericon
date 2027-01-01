@@ -3,6 +3,7 @@ package server_test
 import (
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"strings"
 	"testing"
 
@@ -11,6 +12,9 @@ import (
 
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/applink"
+	"github.com/getsphericon/sphericon/internal/kernel/origin"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -18,7 +22,7 @@ func TestTrackerScriptServed(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	rec := httptest.NewRecorder()
-	req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, env.AppURL+"/t.js", nil)
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, applink.At("/t.js").On(origin.Origin(env.AppURL)), nil)
 	env.Server.ServeHTTP(rec, req)
 
 	require.Equal(t, http.StatusOK, rec.Code)
@@ -35,7 +39,7 @@ func TestTrackerScriptServedOnConfiguredFormHost(t *testing.T) {
 		c.TrackerURL = "https://" + trackerHost
 	}))
 
-	req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "https://"+formHost+"/t.js", nil)
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, applink.At("/t.js").On(origin.Origin("https://"+formHost)), nil)
 	req.Header.Set("Origin", "https://customer.example")
 	res := env.Serve(req)
 	require.Equal(t, http.StatusOK, res.Code)
@@ -44,7 +48,7 @@ func TestTrackerScriptServedOnConfiguredFormHost(t *testing.T) {
 	assert.NotEmpty(t, res.Body.Bytes())
 
 	assert.Equal(t, http.StatusNotFound, hostReq(env, http.MethodGet, trackerHost, "/t.js").Code)
-	req = httptest.NewRequestWithContext(t.Context(), http.MethodGet, env.AppURL+"/t.js", nil)
+	req = httptest.NewRequestWithContext(t.Context(), http.MethodGet, applink.At("/t.js").On(origin.Origin(env.AppURL)), nil)
 	assert.Equal(t, http.StatusNotFound, env.Serve(req).Code)
 }
 
@@ -75,7 +79,7 @@ func TestTrackerConfigurationIsPublicOnTheFormHost(t *testing.T) {
 		c.FormURL = "https://" + formHost
 		c.TrackerURL = "https://" + trackerHost
 	}))
-	path := "/forms/config?key=" + fixtures.AcmeCollectKey
+	path := applink.At(paths.Forms, "config").With(url.Values{"key": {fixtures.AcmeCollectKey}}).String()
 	req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "https://"+formHost+path, nil)
 	req.Header.Set("Origin", "https://customer.example.com")
 	result := env.Serve(req)

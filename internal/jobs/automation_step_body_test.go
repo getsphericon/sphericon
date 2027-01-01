@@ -23,8 +23,8 @@ func TestAnAutomationEmailStepSendsItsRenderedBodyWithItsPreheader(t *testing.T)
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
 	m := testhelper.Module[*automations.Module](env)
-	doc := `[{"type":"heading","props":{"level":1},"content":[{"type":"text","text":"Welcome, ","styles":{}},{"type":"variable","props":{"name":"first_name"}}]},` +
-		`{"type":"paragraph","content":[{"type":"text","text":"Your first lesson is ready.","styles":{}}]}]`
+	doc := `[{"type":"heading","props":{"level":1},"content":[{"type":"text","text":"Welcome, ","styles":{}},{"type":"variable","props":{"name":"first_name"}}]},
+		{"type":"paragraph","content":[{"type":"text","text":"Your first lesson is ready.","styles":{}}]}]`
 	// test writes: the Automation's save renders the step's body from its content, which is the operation under test.
 	created, err := m.Create(ctx, s, automations.CreateInput{
 		PublicName: new("Welcome messages"),

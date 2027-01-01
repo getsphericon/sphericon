@@ -18,12 +18,12 @@ import (
 // A stored path is written with each Step's id and kind beside the fields of its kind only, and
 // read back as it was.
 func TestAStoredPathRoundTripsWithItsIDsAndKinds(t *testing.T) {
-	stored := `{"id":"5b0c6a52-4f0e-4f65-9a70-0d4a1c0e1a01","steps":[` +
-		`{"id":"5b0c6a52-4f0e-4f65-9a70-0d4a1c0e1a02","type":"email","subject":"Hi","body":"<p>Hi</p>","integrationId":7},` +
-		`{"id":"5b0c6a52-4f0e-4f65-9a70-0d4a1c0e1a03","type":"wait","seconds":60},` +
-		`{"id":"5b0c6a52-4f0e-4f65-9a70-0d4a1c0e1a04","type":"apply_tag","tag":"vip"},` +
-		`{"id":"5b0c6a52-4f0e-4f65-9a70-0d4a1c0e1a05","type":"http","name":"notify","url":"sealed","body":"{}",` +
-		`"headers":[{"name":"Authorization","value":"sealed-h"}],"secret":"sealed-s"}]}`
+	stored := `{"id":"5b0c6a52-4f0e-4f65-9a70-0d4a1c0e1a01","steps":[
+		{"id":"5b0c6a52-4f0e-4f65-9a70-0d4a1c0e1a02","type":"email","subject":"Hi","body":"<p>Hi</p>","integrationId":7},
+		{"id":"5b0c6a52-4f0e-4f65-9a70-0d4a1c0e1a03","type":"wait","seconds":60},
+		{"id":"5b0c6a52-4f0e-4f65-9a70-0d4a1c0e1a04","type":"apply_tag","tag":"vip"},
+		{"id":"5b0c6a52-4f0e-4f65-9a70-0d4a1c0e1a05","type":"http","name":"notify","url":"sealed","body":"{}",
+		"headers":[{"name":"Authorization","value":"sealed-h"}],"secret":"sealed-s"}]}`
 	var p automationstep.Path
 	require.NoError(t, json.Unmarshal([]byte(stored), &p))
 
@@ -153,8 +153,8 @@ func TestAStoredSetFieldAndNotifyRoundTripAndRefuseAnotherKindsField(t *testing.
 // A Wait until is stored with its moment as a union by form (ADR 0126): the time-of-day form keeps
 // its local time and weekdays, and reads back as it was.
 func TestAStoredWaitUntilRoundTripsWithItsForm(t *testing.T) {
-	stored := `{"id":"5b0c6a52-4f0e-4f65-9a70-0d4a1c0e1a03","type":"wait_until",` +
-		`"until":{"form":"time_of_day","localTime":"09:00","weekdays":["monday","friday"]}}`
+	stored := `{"id":"5b0c6a52-4f0e-4f65-9a70-0d4a1c0e1a03","type":"wait_until",
+		"until":{"form":"time_of_day","localTime":"09:00","weekdays":["monday","friday"]}}`
 	var st automationstep.Step
 	require.NoError(t, json.Unmarshal([]byte(stored), &st))
 
@@ -178,7 +178,13 @@ func TestAStoredWaitUntilRefusesAnUnknownFormOrField(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			var st automationstep.Step
-			err := json.Unmarshal([]byte(`{"id":"5b0c6a52-4f0e-4f65-9a70-0d4a1c0e1a03","type":"wait_until","until":`+c.until+`}`), &st)
+			doc, err := json.Marshal(struct {
+				ID    string          `json:"id"`
+				Type  string          `json:"type"`
+				Until json.RawMessage `json:"until"`
+			}{"5b0c6a52-4f0e-4f65-9a70-0d4a1c0e1a03", "wait_until", json.RawMessage(c.until)})
+			require.NoError(t, err)
+			err = json.Unmarshal(doc, &st)
 			assert.ErrorContains(t, err, c.want)
 		})
 	}
@@ -187,8 +193,8 @@ func TestAStoredWaitUntilRefusesAnUnknownFormOrField(t *testing.T) {
 // A Wait until's date form is stored as the date Trigger's model beside its form (ADR 0126): the
 // field by its kind, the recurrence, the offset and the local time, and reads back as it was.
 func TestAStoredWaitUntilOnADateRoundTripsWithItsField(t *testing.T) {
-	stored := `{"id":"5b0c6a52-4f0e-4f65-9a70-0d4a1c0e1a04","type":"wait_until",` +
-		`"until":{"form":"date","field":{"kind":"customField","key":"trial_ends_at"},"recurrence":"once","offsetDays":-3,"localTime":"10:00"}}`
+	stored := `{"id":"5b0c6a52-4f0e-4f65-9a70-0d4a1c0e1a04","type":"wait_until",
+		"until":{"form":"date","field":{"kind":"customField","key":"trial_ends_at"},"recurrence":"once","offsetDays":-3,"localTime":"10:00"}}`
 	var st automationstep.Step
 	require.NoError(t, json.Unmarshal([]byte(stored), &st))
 
@@ -205,8 +211,8 @@ func TestAStoredWaitUntilOnADateRoundTripsWithItsField(t *testing.T) {
 // The date form is closed as the time-of-day form is: a field it does not hold is refused.
 func TestAStoredWaitUntilOnADateRefusesAnUnknownField(t *testing.T) {
 	var st automationstep.Step
-	err := json.Unmarshal([]byte(`{"id":"5b0c6a52-4f0e-4f65-9a70-0d4a1c0e1a04","type":"wait_until","until":`+
-		`{"form":"date","field":{"kind":"birthday"},"recurrence":"yearly","offsetDays":0,"localTime":"10:00","weekdays":[]}}`), &st)
+	err := json.Unmarshal([]byte(`{"id":"5b0c6a52-4f0e-4f65-9a70-0d4a1c0e1a04","type":"wait_until","until":
+		{"form":"date","field":{"kind":"birthday"},"recurrence":"yearly","offsetDays":0,"localTime":"10:00","weekdays":[]}}`), &st)
 
 	assert.ErrorContains(t, err, `unknown field "weekdays"`)
 }

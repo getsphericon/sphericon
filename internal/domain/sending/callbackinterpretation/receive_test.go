@@ -3,7 +3,6 @@ package callbackinterpretation_test
 import (
 	"net/http"
 	"net/http/httptest"
-	"strconv"
 	"testing"
 	"time"
 
@@ -19,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/inboundfacts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -37,8 +37,12 @@ func receiver(env *testhelper.TestEnv) *callbackinterpretation.Receiver {
 
 func bounce(t *testing.T, key, secret, dest string) inboundfacts.Callback {
 	t.Helper()
-	body := []byte(`{"id":"evt_1","source":"aws.ses","detail":{"eventType":"Bounce","mail":{"source":"hello@codebasics.dev","messageId":"m-1"},"bounce":{"bounceType":"Permanent","bouncedRecipients":[{"emailAddress":` + strconv.Quote(dest) + `}]}}}`)
-	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/hooks/"+key, nil)
+	body := []byte(testhelper.Document(t, map[string]any{"id": "evt_1", "source": "aws.ses", "detail": map[string]any{
+		"eventType": "Bounce",
+		"mail":      map[string]any{"source": "hello@codebasics.dev", "messageId": "m-1"},
+		"bounce":    map[string]any{"bounceType": "Permanent", "bouncedRecipients": []any{map[string]any{"emailAddress": dest}}},
+	}}))
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, paths.HookEndpoint.Link(key).String(), nil)
 	req.SetBasicAuth("hook", secret)
 	return inboundfacts.Callback{Key: key, Method: http.MethodPost, Header: req.Header, Body: body}
 }

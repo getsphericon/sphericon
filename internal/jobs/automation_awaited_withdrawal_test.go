@@ -15,6 +15,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/jobs"
+	"github.com/getsphericon/sphericon/internal/kernel/origin"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/trackingwithdrawal"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
@@ -53,7 +55,7 @@ func recordClick(t *testing.T, env *testhelper.TestEnv, messageID int64) {
 	link, err := env.Tracker.ClickURL(env.Tracked(t, messageID), "https://example.com/offer")
 	require.NoError(t, err)
 	hit := engagement.Hit{UserAgent: browserUA, Address: "192.0.2.10", MayRecord: func() bool { return true }}
-	token := link[len(env.Tracker.Origin()+"/e/c/"):]
+	token := link[len(paths.ClickEndpoint.Link("").On(origin.Origin(env.Tracker.Origin()))):]
 	_, err = testhelper.Module[*engagement.Recorder](env).Click(t.Context(), token, hit)
 	require.NoError(t, err)
 }

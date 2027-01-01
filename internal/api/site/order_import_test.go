@@ -114,7 +114,7 @@ func (f *orderImportFixture) replyOrders(t *testing.T, shop string, variables ma
 	}
 	at := f.importedAt.Format(time.RFC3339)
 	_, _ = fmt.Fprintf(response, `{"data":{"orders":{"nodes":[%s],"pageInfo":{"hasNextPage":%t,"endCursor":"saved-page"}}}}`,
-		shopifyOrderNode("42", at, at, fixtures.ContactCappedDanEmail, "19.00"), next)
+		shopifyOrderNode(t, "42", at, at, fixtures.ContactCappedDanEmail, "19.00"), next)
 }
 
 func connectShopifyImport(t *testing.T, owner *siteapi.Client, workspace siteapi.EntityID, provider, shop string, id siteapi.OptEntityID) *siteapi.ConnectionResource {
@@ -241,7 +241,7 @@ func TestSiteOrderImportResumesAndCountsEachStoreOnce(t *testing.T) {
 			revenue := revenueOf(t, owner, workspace, siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d))
 			assert.EqualValues(t, "46.00", revenue.Current.Total)
 			assert.EqualValues(t, 3, revenue.Current.Orders)
-			matches := previewCountIn(t, owner, fixtures.CappedID, orderCount("atLeast", 2, within(7)))
+			matches := previewCountIn(t, owner, fixtures.CappedID, orderCount(t, siteapi.EventCountOperatorAtLeast, 2, within(7)))
 			assert.EqualValues(t, 1, matches)
 			enrollments := shopifyEnrollments(t, owner, workspace)
 			assert.Equal(t, []siteapi.EntityID{testhelper.EID[siteapi.EntityID](fixtures.ContactCappedDanID)}, enrollments)

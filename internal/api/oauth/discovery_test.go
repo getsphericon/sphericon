@@ -11,6 +11,9 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
+	"github.com/getsphericon/sphericon/internal/kernel/applink"
+	"github.com/getsphericon/sphericon/internal/kernel/origin"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -61,15 +64,15 @@ func TestDiscoveryDocuments(t *testing.T) {
 		"/.well-known/oauth-protected-resource",
 	} {
 		prm := getJSON(t, env, path)
-		assert.Equal(t, base+"/mcp", prm["resource"], path)
+		assert.Equal(t, applink.At(paths.MCP).On(origin.Origin(base)), prm["resource"], path)
 		assert.Equal(t, []any{base}, prm["authorization_servers"], path)
 	}
 
 	as := getJSON(t, env, "/.well-known/oauth-authorization-server")
 	assert.Equal(t, base, as["issuer"])
-	assert.Equal(t, base+"/oauth/authorize", as["authorization_endpoint"])
-	assert.Equal(t, base+"/oauth/token", as["token_endpoint"])
-	assert.Equal(t, base+"/oauth/register", as["registration_endpoint"])
+	assert.Equal(t, applink.At(paths.OAuth, "authorize").On(origin.Origin(base)), as["authorization_endpoint"])
+	assert.Equal(t, applink.At(paths.OAuth, "token").On(origin.Origin(base)), as["token_endpoint"])
+	assert.Equal(t, applink.At(paths.OAuth, "register").On(origin.Origin(base)), as["registration_endpoint"])
 	assert.Equal(t, []any{"code"}, as["response_types_supported"])
 	assert.Equal(t, []any{"authorization_code", "refresh_token"}, as["grant_types_supported"])
 	assert.Equal(t, []any{"S256"}, as["code_challenge_methods_supported"])
@@ -86,14 +89,14 @@ func TestSplitHostDiscovery(t *testing.T) {
 		"/.well-known/oauth-protected-resource",
 	} {
 		prm := getJSON(t, env, path)
-		assert.Equal(t, splitMCPURL+"/mcp", prm["resource"], path)
+		assert.Equal(t, applink.At(paths.MCP).On(splitMCPURL), prm["resource"], path)
 		assert.Equal(t, []any{issuer}, prm["authorization_servers"], path)
 	}
 
 	as := getJSON(t, env, "/.well-known/oauth-authorization-server")
 	assert.Equal(t, issuer, as["issuer"])
-	assert.Equal(t, issuer+"/oauth/authorize", as["authorization_endpoint"])
-	assert.Equal(t, issuer+"/oauth/token", as["token_endpoint"])
+	assert.Equal(t, applink.At(paths.OAuth, "authorize").On(origin.Origin(issuer)), as["authorization_endpoint"])
+	assert.Equal(t, applink.At(paths.OAuth, "token").On(origin.Origin(issuer)), as["token_endpoint"])
 }
 
 func TestSplitHostChallengeNamesTheMCPHost(t *testing.T) {

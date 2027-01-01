@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"slices"
 	"testing"
 
@@ -13,7 +14,9 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/applink"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/server"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -60,8 +63,8 @@ func TestTheJobQueueProxyKeepsTheAllowlistedFieldsAndNothingElse(t *testing.T) {
 	t.Cleanup(stop)
 	require.NoError(t, ui.Start(ctx))
 
-	list := serve(t, ui, "/ui-staff/jobs/api/jobs?state=available&ids="+id)
-	detail := serve(t, ui, "/ui-staff/jobs/api/jobs/"+id)
+	list := serve(t, ui, applink.At(paths.StaffJobs, "api", "jobs").With(url.Values{"state": {"available"}, "ids": {id}}).String())
+	detail := serve(t, ui, applink.At(paths.StaffJobs, "api", "jobs", id).String())
 	for name, response := range map[string]*httptest.ResponseRecorder{"list": list, "detail": detail} {
 		require.Equal(t, http.StatusOK, response.Code, name+": "+response.Body.String())
 		for _, leaked := range []string{

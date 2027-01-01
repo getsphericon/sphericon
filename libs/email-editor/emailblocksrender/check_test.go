@@ -44,10 +44,22 @@ func requireRefused(t *testing.T, tc refusal) {
 	assert.Contains(t, field.Reason, tc.reason)
 }
 
-// inParagraph is a document of one paragraph, "p1", under a heading, "h1", holding content.
-func inParagraph(content string) []byte {
-	return []byte(`[{"id":"h1","type":"heading","props":{"level":1},"content":[],"children":[` +
-		`{"id":"p1","type":"paragraph","props":{},"content":[` + content + `],"children":[]}]}]`)
+// block is one block of a document, its content given as JSON.
+type block struct {
+	ID       string            `json:"id"`
+	Type     string            `json:"type"`
+	Props    map[string]any    `json:"props"`
+	Content  []json.RawMessage `json:"content"`
+	Children []block           `json:"children,omitempty"`
+}
+
+// inParagraph is a document of one paragraph, "p1", under a heading, "h1", holding the contents.
+func inParagraph(contents ...string) []byte {
+	raw := lo.Map(contents, func(content string, _ int) json.RawMessage { return json.RawMessage(content) })
+	return lo.Must(json.Marshal([]block{{
+		ID: "h1", Type: "heading", Props: map[string]any{"level": 1}, Content: []json.RawMessage{},
+		Children: []block{{ID: "p1", Type: "paragraph", Props: map[string]any{}, Content: raw, Children: []block{}}},
+	}}))
 }
 
 // refusal is a document Check refuses for one reason, at one place.
@@ -243,12 +255,12 @@ func TestCheckRefusesWithThePathAndTheReason(t *testing.T) {
 
 // Every violation is named, in the document's order and then the style's.
 func TestCheckReturnsEveryViolation(t *testing.T) {
-	doc := []byte(`[{"id":"b1","type":"heading","props":{"level":5},"content":[]},` +
-		`{"id":"b2","type":"paragraph","props":{},"content":[{"type":"variable","props":{"name":"a | safe"}}]},` +
-		`{"id":"b3","type":"paragraph","props":{"textColor":"teal"}},` +
-		`{"id":"b4","type":"paragraph"},{"id":"b5","type":"paragraph"},{"id":"b6","type":"paragraph"},` +
-		`{"id":"b7","type":"paragraph"},{"id":"b8","type":"paragraph"},{"id":"b9","type":"paragraph"},` +
-		`{"id":"b10","type":"paragraph"},{"id":"b11","type":"heading","props":{"level":0}}]`)
+	doc := []byte(`[{"id":"b1","type":"heading","props":{"level":5},"content":[]},
+		{"id":"b2","type":"paragraph","props":{},"content":[{"type":"variable","props":{"name":"a | safe"}}]},
+		{"id":"b3","type":"paragraph","props":{"textColor":"teal"}},
+		{"id":"b4","type":"paragraph"},{"id":"b5","type":"paragraph"},{"id":"b6","type":"paragraph"},
+		{"id":"b7","type":"paragraph"},{"id":"b8","type":"paragraph"},{"id":"b9","type":"paragraph"},
+		{"id":"b10","type":"paragraph"},{"id":"b11","type":"heading","props":{"level":0}}]`)
 
 	err := emailblocksrender.Check(doc, emailblocks.Style{
 		BackgroundColor: "white", TextColor: "#111827", AccentColor: "#2563eb", ButtonTextColor: "#ffffff",
@@ -317,10 +329,18 @@ var styleRefusals = []struct {
 func TestCheckHoldsTheDocumentToTheLimits(t *testing.T) {
 	paragraph := `{"type":"paragraph","content":[{"type":"text","text":"x","styles":{}}]}`
 	nestedDoc := func(depth int) string {
-		return strings.Repeat(`[{"type":"paragraph","children":`, depth) + "[]" + strings.Repeat("}]", depth)
+		type nested struct {
+			Type     string   `json:"type"`
+			Children []nested `json:"children"`
+		}
+		doc := []nested{}
+		for range depth {
+			doc = []nested{{Type: "paragraph", Children: doc}}
+		}
+		return string(lo.Must(json.Marshal(doc)))
 	}
 	cases := []refusal{
-		{"too large", `[{"type":"paragraph","content":[{"type":"text","text":"` + strings.Repeat("a", 300<<10) + `"}]}]`, "doc", "bytes and the limit is"},
+		{"too large", string(placed(t, textPlaces["a text"].doc, strings.Repeat("a", 300<<10))), "doc", "bytes and the limit is"},
 		{"too deep", nestedDoc(30), "doc" + strings.Repeat("[0].children", 24) + "[0]", "nests deeper than 24 levels"},
 		{"too many nodes", "[" + strings.Repeat(paragraph+",", 1600) + paragraph + "]", "doc", "more than 3000 blocks and inline content"},
 		{"absurdly deep JSON", strings.Repeat("[", 100000), "doc", "not valid JSON"},
@@ -340,8 +360,8 @@ func TestCheckTakesTheDefaultsBlockNoteFillsIn(t *testing.T) {
 
 // A link or a button may hold Liquid, which runs at send: in its query, or as its whole address.
 func TestCheckTakesLiquidInAnAddress(t *testing.T) {
-	doc := inParagraph(`{"type":"link","href":"https://shop.test/?ref={{ email | url_encode }}","content":[]},` +
-		`{"type":"link","href":"{{ cta_url }}","content":[]},{"type":"link","href":"mailto:help@shop.test","content":[]},` +
+	doc := inParagraph(`{"type":"link","href":"https://shop.test/?ref={{ email | url_encode }}","content":[]}`,
+		`{"type":"link","href":"{{ cta_url }}","content":[]}`, `{"type":"link","href":"mailto:help@shop.test","content":[]}`,
 		`{"type":"variable","props":{"name":"event.properties.plan-name"}}`)
 
 	err := emailblocksrender.Check(doc, style)
@@ -353,7 +373,7 @@ func TestCheckTakesLiquidInAnAddress(t *testing.T) {
 func TestAVariableNameTheCheckTakesIsOneLiquidReads(t *testing.T) {
 	for _, name := range []string{"first_name", "event.action", "awaited.signup.action", "event.properties.plan-name", "_x"} {
 		t.Run(name, func(t *testing.T) {
-			doc := inParagraph(`{"type":"variable","props":{"name":"` + name + `"}}`)
+			doc := inParagraph(string(lo.Must(json.Marshal(map[string]any{"type": "variable", "props": map[string]any{"name": name}}))))
 			require.NoError(t, emailblocksrender.Check(doc, style))
 
 			out, err := liquid.Render("{{ "+name+" }}", map[string]any{})
@@ -380,22 +400,19 @@ func TestCheckTakesTheAddressesOfTheSharedTable(t *testing.T) {
 	require.NotEmpty(t, table.Cases)
 	for _, c := range table.Cases {
 		t.Run(c.Name, func(t *testing.T) {
-			address, err := json.Marshal(c.Address)
-			require.NoError(t, err)
-
-			err = emailblocksrender.Check(documentWithAddress(c.Kind, string(address)), style)
+			err := emailblocksrender.Check(documentWithAddress(c.Kind, c.Address), style)
 
 			assert.Equal(t, c.OK, err == nil, "refused as %v", err)
 		})
 	}
 }
 
-// documentWithAddress is a document of one link, or of one image, at the JSON string address.
+// documentWithAddress is a document of one link, or of one image, at the address.
 func documentWithAddress(kind, address string) []byte {
 	if kind == "image" {
-		return []byte(`[{"id":"b1","type":"image","props":{"url":` + address + `}}]`)
+		return lo.Must(json.Marshal([]map[string]any{{"id": "b1", "type": "image", "props": map[string]any{"url": address}}}))
 	}
-	return inParagraph(`{"type":"link","href":` + address + `,"content":[]}`)
+	return inParagraph(string(lo.Must(json.Marshal(map[string]any{"type": "link", "href": address, "content": []any{}}))))
 }
 
 // Every text of a document: where a variable is inserted instead of Liquid typed in (ADR 0391).

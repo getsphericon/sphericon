@@ -1,8 +1,8 @@
 package site_test
 
 import (
+	"encoding/json"
 	"net/http"
-	"strconv"
 	"testing"
 	"time"
 
@@ -13,6 +13,7 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 )
 
 // The Event filter of an event test (ADR 0153): in Dunder, the Newsletter's /pricing link was
@@ -20,14 +21,27 @@ import (
 // by DunderPromoClicker and in an archived Broadcast by DunderArchivedClicker; three Orders were
 // completed, paid, pending and with no status.
 
+// filteredEventTest is an event test of at least one Event of the selection, narrowed by window and filter.
+func filteredEventTest(t *testing.T, selection string, window siteapi.OptInt32, filter siteapi.OptEventFilterInput) string {
+	t.Helper()
+	return testhelper.JSONOf(t, &siteapi.EventLeafInput{
+		Kind:      siteapi.EventLeafInputKindEvent,
+		Selection: testhelper.ConditionInput[siteapi.EventCountSelectionInput](t, selection),
+		Operator:  siteapi.EventCountOperatorAtLeast, Times: 1, WithinDays: window, Filter: filter,
+	})
+}
+
 // happened is an event test: an Event of the selection whose filter has the entries, at least once.
-func happened(selection, filterEntries string) string {
-	return `{"kind":"event","selection":` + selection + `,"operator":"atLeast","times":1,"filter":{"kind":"group","combinator":"and","entries":[` + filterEntries + `]}}`
+func happened(t *testing.T, selection string, filterEntries ...string) string {
+	t.Helper()
+	filter := testhelper.ConditionInput[siteapi.EventFilterInput](t, testhelper.GroupOf(t, conditiontree.And, filterEntries...))
+	return filteredEventTest(t, selection, siteapi.OptInt32{}, siteapi.NewOptEventFilterInput(filter))
 }
 
 const (
 	clickedEmail   = `{"kind":"system","action":"message.clicked","channels":["email"]}`
 	sentEmail      = `{"kind":"system","action":"message.sent","channels":["email"]}`
+	openedEmail    = `{"kind":"system","action":"email.opened","channels":["email"]}`
 	completedOrder = `{"kind":"customer","action":"order.completed"}`
 
 	pricingLink = `{"kind":"property","key":"url","test":{"kind":"text","operator":"contains","value":"/PRICING"}}`
@@ -35,13 +49,17 @@ const (
 )
 
 // sentBy is an Event filter's test that the message was sent by the Broadcast or the Automation.
-func sentBy(sender string, id int64) string {
-	return `{"kind":"sentBy","sender":"` + sender + `","id":"` + strconv.FormatInt(id, 10) + `"}`
+func sentBy(t *testing.T, sender siteapi.MessageSender, id int64) string {
+	t.Helper()
+	return testhelper.JSONOf(t, &siteapi.SentByLeafInput{Kind: siteapi.SentByLeafInputKindSentBy, Sender: sender, ID: idStr(id)})
 }
 
 // negated is a group that holds where the leaf does not.
-func negated(leaf string) string {
-	return `{"kind":"group","combinator":"and","not":true,"entries":[` + leaf + `]}`
+func negated(t *testing.T, leaf string) string {
+	t.Helper()
+	return testhelper.Document(t, conditiontree.Group{
+		Kind: conditiontree.KindGroup, Combinator: conditiontree.And, Not: true, Entries: []json.RawMessage{json.RawMessage(leaf)},
+	})
 }
 
 // The Contacts an Event filter matches, as the preview shows them.
@@ -55,23 +73,23 @@ func TestSiteSegmentsPreviewFiltersTheEventsItCounts(t *testing.T) {
 		emails []string
 	}{
 		"one link of one Broadcast, not another link of it nor the link in the Promo": {
-			happened(clickedEmail, sentBy("broadcast", fixtures.BroadcastDunderNewsletterID)+","+pricingLink),
+			happened(t, clickedEmail, sentBy(t, siteapi.MessageSenderBroadcast, fixtures.BroadcastDunderNewsletterID), pricingLink),
 			[]string{fixtures.DunderPricingClickerEmail},
 		},
 		"every link of one Broadcast": {
-			happened(clickedEmail, sentBy("broadcast", fixtures.BroadcastDunderNewsletterID)),
+			happened(t, clickedEmail, sentBy(t, siteapi.MessageSenderBroadcast, fixtures.BroadcastDunderNewsletterID)),
 			[]string{fixtures.DunderPricingClickerEmail, fixtures.DunderBlogClickerEmail},
 		},
 		"a link of an archived Broadcast, which keeps its Events": {
-			happened(clickedEmail, sentBy("broadcast", fixtures.BroadcastDunderArchivedID)+","+pricingLink),
+			happened(t, clickedEmail, sentBy(t, siteapi.MessageSenderBroadcast, fixtures.BroadcastDunderArchivedID), pricingLink),
 			[]string{fixtures.DunderArchivedClickerEmail},
 		},
 		"Orders whose property passes": {
-			happened(completedOrder, paidStatus),
+			happened(t, completedOrder, paidStatus),
 			[]string{fixtures.DunderPaidBuyerEmail},
 		},
 		"Orders whose property does not pass: one without the property fails the test, so the negation holds for it": {
-			happened(completedOrder, negated(paidStatus)),
+			happened(t, completedOrder, negated(t, paidStatus)),
 			[]string{fixtures.DunderPendingBuyerEmail, fixtures.DunderStatuslessBuyerEmail},
 		},
 	} {
@@ -119,7 +137,7 @@ func TestSiteNewSegmentNamesABroadcast(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			form := fakeNewSegmentForm(t, gofakeit.New(1))
-			form.Condition = oneLeaf(t, happened(clickedEmail, sentBy("broadcast", broadcastID)))
+			form.Condition = oneLeaf(t, happened(t, clickedEmail, sentBy(t, siteapi.MessageSenderBroadcast, broadcastID)))
 
 			created, err := dwight.SiteSegmentsCreate(t.Context(), form, params)
 
@@ -138,9 +156,9 @@ func TestSiteSegmentRefusesASenderItCannotName(t *testing.T) {
 	params := siteapi.SiteSegmentsCreateParams{WorkspaceID: eid(fixtures.DunderID)}
 
 	for name, leaf := range map[string]string{
-		"a Broadcast of another Workspace": happened(clickedEmail, sentBy("broadcast", fixtures.BroadcastArchivedID)),
-		"an unknown Automation":            happened(sentEmail, sentBy("automation", 999999)),
-		"an action no message sends":       happened(completedOrder, sentBy("broadcast", fixtures.BroadcastDunderNewsletterID)),
+		"a Broadcast of another Workspace": happened(t, clickedEmail, sentBy(t, siteapi.MessageSenderBroadcast, fixtures.BroadcastArchivedID)),
+		"an unknown Automation":            happened(t, sentEmail, sentBy(t, siteapi.MessageSenderAutomation, 999999)),
+		"an action no message sends":       happened(t, completedOrder, sentBy(t, siteapi.MessageSenderBroadcast, fixtures.BroadcastDunderNewsletterID)),
 	} {
 		t.Run(name, func(t *testing.T) {
 			form := fakeNewSegmentForm(t, gofakeit.New(1))
@@ -162,7 +180,7 @@ func TestSiteSegmentUpdateRefusesASenderItCannotName(t *testing.T) {
 	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	params := siteapi.SiteSegmentsUpdateParams{WorkspaceID: eid(fixtures.AcmeID), SegmentID: eid(fixtures.SegmentProPlanID)}
 	form := fakeSegmentForm(t, gofakeit.New(1))
-	form.Condition = siteapi.NewOptSegmentConditionInput(oneLeaf(t, happened(clickedEmail, sentBy("broadcast", fixtures.BroadcastDunderNewsletterID))))
+	form.Condition = siteapi.NewOptSegmentConditionInput(oneLeaf(t, happened(t, clickedEmail, sentBy(t, siteapi.MessageSenderBroadcast, fixtures.BroadcastDunderNewsletterID))))
 
 	_, err := john.SiteSegmentsUpdate(t.Context(), form, params)
 
@@ -212,15 +230,15 @@ func TestSiteSegmentMatchesAnOpen500DaysOld(t *testing.T) {
 	params := siteapi.SiteSegmentsPreviewParams{WorkspaceID: eid(fixtures.InitechID)}
 
 	for name, tc := range map[string]struct {
-		window string
+		window siteapi.OptInt32
 		emails []string
 	}{
-		"ever":                              {``, []string{fixtures.ContactErasableEmail}},
-		"in a window that reaches the open": {`,"withinDays":600`, []string{fixtures.ContactErasableEmail}},
-		"in a window that starts after it":  {`,"withinDays":400`, []string{}},
+		"ever":                              {siteapi.OptInt32{}, []string{fixtures.ContactErasableEmail}},
+		"in a window that reaches the open": {within(600), []string{fixtures.ContactErasableEmail}},
+		"in a window that starts after it":  {within(400), []string{}},
 	} {
 		t.Run(name, func(t *testing.T) {
-			form := previewForm(t, `{"kind":"event","selection":{"kind":"system","action":"email.opened","channels":["email"]},"operator":"atLeast","times":1`+tc.window+`}`)
+			form := previewForm(t, filteredEventTest(t, openedEmail, tc.window, siteapi.OptEventFilterInput{}))
 
 			preview, err := owen.SiteSegmentsPreview(t.Context(), form, params)
 
@@ -235,7 +253,7 @@ func newRuleForm(t *testing.T, leaf string) *siteapi.SiteCreateRuleInput {
 	t.Helper()
 	return &siteapi.SiteCreateRuleInput{
 		Name: siteapi.NewOptName("Clickers"), TriggerEvents: testhelper.RuleTriggerInputs[siteapi.RuleTriggerEventInput](t, "signed_up"),
-		Condition: siteapi.NewOptRuleConditionInput(testhelper.ConditionInput[siteapi.RuleConditionInput](t, `{"kind":"group","combinator":"and","entries":[`+leaf+`]}`)),
+		Condition: siteapi.NewOptRuleConditionInput(testhelper.ConditionInput[siteapi.RuleConditionInput](t, testhelper.GroupOf(t, conditiontree.And, leaf))),
 		Actions:   []siteapi.SiteRuleActionInput{tagAction(siteapi.RuleActionTypeApplyTag, "clicker")},
 	}
 }
@@ -243,7 +261,7 @@ func newRuleForm(t *testing.T, leaf string) *siteapi.SiteCreateRuleInput {
 // newAutomationForm is a form of an Automation started by the action of a message the Broadcast sent.
 func newAutomationForm(t *testing.T, action string, broadcastID int64) *siteapi.CreateAutomationInput {
 	t.Helper()
-	filter := testhelper.ConditionInput[siteapi.EventFilterInput](t, `{"kind":"group","combinator":"and","entries":[`+sentBy("broadcast", broadcastID)+`]}`)
+	filter := testhelper.ConditionInput[siteapi.EventFilterInput](t, testhelper.GroupOf(t, conditiontree.And, sentBy(t, siteapi.MessageSenderBroadcast, broadcastID)))
 	return &siteapi.CreateAutomationInput{Name: "Clicked the newsletter", Trigger: testhelper.SiteTrigger(action, filter)}
 }
 
@@ -253,7 +271,7 @@ func TestSiteRuleNamesTheBroadcastThatSentAMessage(t *testing.T) {
 	env := testhelper.Setup(t)
 	dwight := env.SiteActor(t, fixtures.DunderOwnerDwightEmail)
 	params := siteapi.SiteRulesCreateParams{WorkspaceID: eid(fixtures.DunderID)}
-	form := newRuleForm(t, happened(clickedEmail, sentBy("broadcast", fixtures.BroadcastDunderNewsletterID)+","+pricingLink))
+	form := newRuleForm(t, happened(t, clickedEmail, sentBy(t, siteapi.MessageSenderBroadcast, fixtures.BroadcastDunderNewsletterID), pricingLink))
 
 	_, err := dwight.SiteRulesCreate(t.Context(), form, params)
 
@@ -275,7 +293,7 @@ func TestSiteRuleRefusesABroadcastOfAnotherWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
 	dwight := env.SiteActor(t, fixtures.DunderOwnerDwightEmail)
 	params := siteapi.SiteRulesCreateParams{WorkspaceID: eid(fixtures.DunderID)}
-	form := newRuleForm(t, happened(clickedEmail, sentBy("broadcast", fixtures.BroadcastArchivedID)))
+	form := newRuleForm(t, happened(t, clickedEmail, sentBy(t, siteapi.MessageSenderBroadcast, fixtures.BroadcastArchivedID)))
 
 	_, err := dwight.SiteRulesCreate(t.Context(), form, params)
 
@@ -310,14 +328,14 @@ func TestSiteSegmentLeavesOutAFilteredClickOfAnUntrackedAddress(t *testing.T) {
 	env := testhelper.Setup(t)
 	ross := env.SiteActor(t, fixtures.SegRefusedOwnerEmail)
 	params := siteapi.SiteSegmentsPreviewParams{WorkspaceID: eid(fixtures.SegRefusedID)}
-	clicked := happened(clickedEmail, sentBy("broadcast", fixtures.BroadcastRefusedNewsID)+","+pricingLink)
+	clicked := happened(t, clickedEmail, sentBy(t, siteapi.MessageSenderBroadcast, fixtures.BroadcastRefusedNewsID), pricingLink)
 
 	for name, tc := range map[string]struct {
 		leaf    string
 		matched string
 	}{
 		"the click":    {clicked, fixtures.ContactRefusedTrackedEmail},
-		"its negation": {negated(clicked), fixtures.ContactRefusedIdleEmail},
+		"its negation": {negated(t, clicked), fixtures.ContactRefusedIdleEmail},
 	} {
 		t.Run(name, func(t *testing.T) {
 			preview, err := ross.SiteSegmentsPreview(t.Context(), previewForm(t, tc.leaf), params)

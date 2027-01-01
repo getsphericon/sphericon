@@ -2,7 +2,6 @@ package emailaddress_test
 
 import (
 	"encoding/json"
-	"strconv"
 	"strings"
 	"testing"
 
@@ -104,7 +103,9 @@ func TestAnAddressInJSONIsParsedAndRoundTrips(t *testing.T) {
 		var read struct {
 			From emailaddress.Address `json:"from"`
 		}
-		require.NoError(rt, json.Unmarshal([]byte(`{"from":`+strconv.Quote(typed)+`}`), &read))
+		sent, err := json.Marshal(map[string]string{"from": typed})
+		require.NoError(rt, err)
+		require.NoError(rt, json.Unmarshal(sent, &read))
 		require.Equal(rt, want, read.From)
 
 		written, err := json.Marshal(read)

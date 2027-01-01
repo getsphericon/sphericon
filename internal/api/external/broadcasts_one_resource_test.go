@@ -10,8 +10,12 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/apilinks"
+	"github.com/getsphericon/sphericon/internal/kernel/applink"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 )
@@ -44,43 +48,43 @@ func TestExternalBroadcastOfEveryChannelIsCreatedReadUpdatedAtItsOwnAddressAndSc
 	bot := env.AcmeTelegram(t)
 	sms := env.SMSSender(fixtures.IntegrationAcmeSmsID, fixtures.IntegrationAcmeSmsIngestKey)
 	bearer := env.ScopedBearer(t, broadcastWrite...)
-	segment := strconv.FormatInt(fixtures.SegmentAllContactsAcmeID, 10)
+	segment := externalapi.NewOptEntityID(externalapi.EntityID(testhelper.ID(fixtures.SegmentAllContactsAcmeID)))
 	cases := []struct {
 		channel, create, patch, field, want string
 	}{
-		{"email", `{"name":"Spring","segmentId":"` + segment + `","variants":[{"channel":"email","subject":"Hello"}]}`,
+		{"email", testhelper.JSONOf(t, &externalapi.CreateEmailBroadcastInput{Name: "Spring", SegmentID: segment, Variants: []externalapi.EmailBroadcastVariantInput{{Channel: externalapi.EmailBroadcastVariantInputChannelEmail, Subject: externalapi.NewOptString("Hello")}}}),
 			`{"name":"Spring v2","variants":[{"channel":"email","subject":"Edited"}]}`, "subject", "Edited"},
-		{"sms", `{"name":"Flash","segmentId":"` + segment + `","integrationId":"` + strconv.FormatInt(testhelper.Key(sms.ID), 10) + `","variants":[{"channel":"sms","text":"Hi"}]}`,
+		{"sms", testhelper.JSONOf(t, &externalapi.CreateSMSBroadcastInput{Name: "Flash", SegmentID: segment, IntegrationID: externalapi.NewOptNilEntityID(externalapi.EntityID(sms.ID)), Variants: []externalapi.SMSBroadcastVariantInput{{Channel: externalapi.SMSBroadcastVariantInputChannelSMS, Text: externalapi.NewOptString("Hi")}}}),
 			`{"name":"Flash v2","variants":[{"channel":"sms","text":"Edited"}]}`, "text", "Edited"},
-		{"telegram", `{"name":"News","segmentId":"` + segment + `","integrationId":"` + strconv.FormatInt(testhelper.Key(bot.Integration.ID), 10) + `","variants":[{"channel":"telegram","text":"Hi"}]}`,
+		{"telegram", testhelper.JSONOf(t, &externalapi.CreateTelegramBroadcastInput{Name: "News", SegmentID: segment, IntegrationID: externalapi.NewOptNilEntityID(externalapi.EntityID(bot.Integration.ID)), Variants: []externalapi.TelegramBroadcastVariantInput{{Channel: externalapi.TelegramBroadcastVariantInputChannelTelegram, Text: externalapi.NewOptString("Hi")}}}),
 			`{"name":"News v2","variants":[{"channel":"telegram","text":"Edited"}]}`, "text", "Edited"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.channel, func(t *testing.T) {
-			own := "/api/" + tc.channel + "-broadcasts"
+			own := applink.At(paths.API, tc.channel+"-broadcasts").String()
 			created := send(t, env, bearer, http.MethodPost, own, tc.create, map[string]string{"Content-Type": jsonType})
 			require.Equal(t, http.StatusCreated, created.Code, created.Body.String())
 			made := bodyOf(t, created)
 			id := made["id"].(string)
 			assert.Equal(t, tc.channel, made["channel"])
-			assert.Equal(t, own+"/"+id, created.Header().Get("Location"))
+			assert.Equal(t, applink.At(own, id).String(), created.Header().Get("Location"))
 			assert.NotEmpty(t, created.Header().Get("ETag"))
 
-			read := send(t, env, bearer, http.MethodGet, own+"/"+id, "", nil)
+			read := send(t, env, bearer, http.MethodGet, applink.At(own, id).String(), "", nil)
 			require.Equal(t, http.StatusOK, read.Code, read.Body.String())
 			assert.Equal(t, created.Header().Get("ETag"), read.Header().Get("ETag"))
 			readBody := bodyOf(t, read)
 			assert.Equal(t, tc.channel, readBody["channel"])
 
-			patched := send(t, env, bearer, http.MethodPatch, own+"/"+id, tc.patch,
+			patched := send(t, env, bearer, http.MethodPatch, applink.At(own, id).String(), tc.patch,
 				map[string]string{"Content-Type": mergePatch, "If-Match": read.Header().Get("ETag")})
 			require.Equal(t, http.StatusOK, patched.Code, patched.Body.String())
 			after := bodyOf(t, patched)
 			assert.Equal(t, tc.want, after["variants"].([]any)[0].(map[string]any)[tc.field])
 			assert.NotEqual(t, read.Header().Get("ETag"), patched.Header().Get("ETag"), "a write moves the Revision")
 
-			scheduled := send(t, env, bearer, http.MethodPost, own+"/"+id+"/schedule",
-				`{"schedule":{"kind":"moment","at":"`+time.Now().Add(time.Hour).UTC().Format(time.RFC3339)+`"}}`,
+			scheduled := send(t, env, bearer, http.MethodPost, applink.At(own, id, "schedule").String(),
+				testhelper.JSONOf(t, &externalapi.ScheduleBroadcastInput{Schedule: testhelper.ExternalMoment(time.Now().Add(time.Hour))}),
 				map[string]string{"Content-Type": jsonType, "If-Match": patched.Header().Get("ETag")})
 			require.Equal(t, http.StatusOK, scheduled.Code, scheduled.Body.String())
 			scheduledBody := bodyOf(t, scheduled)
@@ -115,13 +119,13 @@ func TestExternalBroadcastUpdateOfAnotherChannelIsNotFound(t *testing.T) {
 	env := testhelper.Setup(t)
 	bearer := env.ScopedBearer(t, broadcastWrite...)
 	id := strconv.FormatInt(fixtures.BroadcastDraftID, 10)
-	read := send(t, env, bearer, http.MethodGet, "/api/email-broadcasts/"+id, "", nil)
+	read := send(t, env, bearer, http.MethodGet, apilinks.EmailBroadcastsGet(id).String(), "", nil)
 	require.Equal(t, http.StatusOK, read.Code, read.Body.String())
 
-	rec := send(t, env, bearer, http.MethodPatch, "/api/sms-broadcasts/"+id, `{"name":"Renamed"}`,
+	rec := send(t, env, bearer, http.MethodPatch, apilinks.SMSBroadcastsGet(id).String(), `{"name":"Renamed"}`,
 		map[string]string{"Content-Type": mergePatch, "If-Match": read.Header().Get("ETag")})
 	assert.Equal(t, http.StatusNotFound, rec.Code, rec.Body.String())
-	telegramRead := send(t, env, bearer, http.MethodGet, "/api/telegram-broadcasts/"+id, "", nil)
+	telegramRead := send(t, env, bearer, http.MethodGet, apilinks.TelegramBroadcastsGet(id).String(), "", nil)
 	assert.Equal(t, http.StatusNotFound, telegramRead.Code)
 
 	assert.Equal(t, fixtures.BroadcastDraftName, env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastDraftID).Name)
@@ -133,19 +137,19 @@ func TestExternalBroadcastWritesAreConditionalOnIfMatch(t *testing.T) {
 	env := testhelper.Setup(t)
 	bearer := env.ScopedBearer(t, broadcastWrite...)
 	id := strconv.FormatInt(fixtures.BroadcastDraftID, 10)
-	stale := send(t, env, bearer, http.MethodGet, "/api/email-broadcasts/"+id, "", nil).Header().Get("ETag")
+	stale := send(t, env, bearer, http.MethodGet, apilinks.EmailBroadcastsGet(id).String(), "", nil).Header().Get("ETag")
 	// Another writer moves the Broadcast after the read.
-	moved := send(t, env, bearer, http.MethodPatch, "/api/email-broadcasts/"+id, `{"name":"Moved"}`,
+	moved := send(t, env, bearer, http.MethodPatch, apilinks.EmailBroadcastsGet(id).String(), `{"name":"Moved"}`,
 		map[string]string{"Content-Type": mergePatch, "If-Match": stale})
 	require.Equal(t, http.StatusOK, moved.Code, moved.Body.String())
 	segment := strconv.FormatInt(fixtures.SegmentAllContactsAcmeID, 10)
-	at := `{"schedule":{"kind":"moment","at":"` + time.Now().Add(time.Hour).UTC().Format(time.RFC3339) + `"}}`
+	at := testhelper.JSONOf(t, &externalapi.ScheduleBroadcastInput{Schedule: testhelper.ExternalMoment(time.Now().Add(time.Hour))})
 	writes := []struct {
 		name, method, path, body, contentType string
 	}{
-		{"update", http.MethodPatch, "/api/email-broadcasts/" + id, `{"name":"Nope"}`, mergePatch},
-		{"schedule", http.MethodPost, "/api/email-broadcasts/" + id + "/schedule", at, jsonType},
-		{"segment", http.MethodPut, "/api/email-broadcasts/" + id + "/segment", `{"segmentId":"` + segment + `"}`, jsonType},
+		{"update", http.MethodPatch, apilinks.EmailBroadcastsGet(id).String(), `{"name":"Nope"}`, mergePatch},
+		{"schedule", http.MethodPost, applink.At(paths.API, "email-broadcasts", id, "schedule").String(), at, jsonType},
+		{"segment", http.MethodPut, applink.At(paths.API, "email-broadcasts", id, "segment").String(), testhelper.JSONOf(t, &externalapi.SetBroadcastSegmentInput{SegmentID: externalapi.EntityID(segment)}), jsonType},
 	}
 
 	for _, w := range writes {
@@ -160,15 +164,15 @@ func TestExternalBroadcastScheduleRefusesWhatIsNotAMoment(t *testing.T) {
 	env := testhelper.Setup(t)
 	bearer := env.ScopedBearer(t, broadcastWrite...)
 	id := strconv.FormatInt(fixtures.BroadcastDraftID, 10)
-	etag := send(t, env, bearer, http.MethodGet, "/api/email-broadcasts/"+id, "", nil).Header().Get("ETag")
+	etag := send(t, env, bearer, http.MethodGet, apilinks.EmailBroadcastsGet(id).String(), "", nil).Header().Get("ETag")
 	soon := time.Now().Add(time.Hour).UTC().Format(time.RFC3339)
 
 	for name, body := range map[string]string{
-		"the old scheduledAt": `{"scheduledAt":"` + soon + `"}`,
-		"an unknown kind":     `{"schedule":{"kind":"daily","at":"` + soon + `"}}`,
+		"the old scheduledAt": testhelper.Document(t, map[string]any{"scheduledAt": soon}),
+		"an unknown kind":     testhelper.Document(t, map[string]any{"schedule": map[string]any{"kind": "daily", "at": soon}}),
 		"a moment without at": `{"schedule":{"kind":"moment"}}`,
 	} {
-		res := send(t, env, bearer, http.MethodPost, "/api/email-broadcasts/"+id+"/schedule", body,
+		res := send(t, env, bearer, http.MethodPost, applink.At(paths.API, "email-broadcasts", id, "schedule").String(), body,
 			map[string]string{"Content-Type": jsonType, "If-Match": etag})
 
 		assert.Equal(t, http.StatusBadRequest, res.Code, name+": "+res.Body.String())
@@ -181,11 +185,11 @@ func TestExternalBroadcastMergePatchKeepsAbsentAndClearsNull(t *testing.T) {
 	env := testhelper.Setup(t)
 	bearer := env.ScopedBearer(t, broadcastWrite...)
 	id := strconv.FormatInt(fixtures.BroadcastProSegmentID, 10)
-	read := send(t, env, bearer, http.MethodGet, "/api/email-broadcasts/"+id, "", nil)
+	read := send(t, env, bearer, http.MethodGet, apilinks.EmailBroadcastsGet(id).String(), "", nil)
 	before := bodyOf(t, read)
 	require.NotNil(t, before["segmentId"])
 
-	patched := send(t, env, bearer, http.MethodPatch, "/api/email-broadcasts/"+id, `{"name":"Renamed"}`,
+	patched := send(t, env, bearer, http.MethodPatch, apilinks.EmailBroadcastsGet(id).String(), `{"name":"Renamed"}`,
 		map[string]string{"Content-Type": mergePatch, "If-Match": read.Header().Get("ETag")})
 
 	require.Equal(t, http.StatusOK, patched.Code, patched.Body.String())

@@ -30,6 +30,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/testhelper/metricstest"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
@@ -105,7 +106,7 @@ func (s *snsSigner) notification(t *testing.T, id, message string) string {
 
 func postSNS(t *testing.T, env *testhelper.TestEnv, key, body string) *httptest.ResponseRecorder {
 	t.Helper()
-	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/hooks/"+key, strings.NewReader(body))
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, paths.HookEndpoint.Link(key).String(), strings.NewReader(body))
 	req.Header.Set("Content-Type", "text/plain; charset=UTF-8")
 	return env.Serve(req)
 }
@@ -356,8 +357,10 @@ func setupPreviewHooks(t *testing.T, opts ...testhelper.Option) (*testhelper.Tes
 func TestSESRecognizesTheReceiptOfATestSendWithoutHeadersOrTags(t *testing.T) {
 	const address = "in-flight@example.com"
 	signer := newSNSSigner(t)
-	body := signer.notification(t, "in-flight", `{"notificationType":"Bounce","mail":{"messageId":"<test-1@sphericon.test>"},`+
-		`"bounce":{"bounceType":"Transient","bounceSubType":"General","bouncedRecipients":[{"emailAddress":"`+address+`"}]}}`)
+	body := signer.notification(t, "in-flight", wireJSON(map[string]any{
+		"notificationType": "Bounce", "mail": map[string]any{"messageId": "<test-1@sphericon.test>"},
+		"bounce": sesBounceOf("Transient", "General", sesRecipient(address)),
+	}))
 	var env *testhelper.TestEnv
 	var earlyStatus int
 	env, _ = setupPreviewHooks(t, testhelper.Committed(), testhelper.WithSNSCertificates(signer),

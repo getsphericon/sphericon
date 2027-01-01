@@ -22,8 +22,10 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/api/oauth"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/applink"
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/kernel/tokenscope"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -445,7 +447,7 @@ func TestStandardMCPClientConnectsThroughOAuth(t *testing.T) {
 	require.NoError(t, err)
 
 	transport := &mcp.StreamableClientTransport{
-		Endpoint:             appURL(t) + "/mcp",
+		Endpoint:             applink.At(paths.MCP).On(origin.Origin(appURL(t))),
 		HTTPClient:           httpClient,
 		OAuthHandler:         handler,
 		DisableStandaloneSSE: true,

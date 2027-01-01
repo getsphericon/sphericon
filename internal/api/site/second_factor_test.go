@@ -74,21 +74,29 @@ type enrollmentRes struct {
 func (s *secondFactorEnv) start(t *testing.T, session string) enrollmentRes {
 	t.Helper()
 	var e enrollmentRes
-	code, _ := s.send(t, http.MethodPost, "/ui/me/second-factor/enrollment", session, johnPassword, &e)
+	code, _ := s.send(t, http.MethodPost, "/ui/me/second-factor/enrollment", session, startBody(t, fixtures.OwnerJohnPassword), &e)
 	require.Equal(t, http.StatusOK, code)
 	return e
 }
 
-// johnPassword is the body proving John's password.
-var johnPassword = `{"currentPassword":"` + fixtures.OwnerJohnPassword + `"}`
+// startBody is a request to start an enrollment with password.
+func startBody(t *testing.T, password string) string {
+	t.Helper()
+	return testhelper.JSONOf(t, &siteapi.SiteSecondFactorStartInput{CurrentPassword: siteapi.NewOptString(password)})
+}
 
-// samPassword is the body proving Sam's password; Sam has an active Second factor
-// (fixtures.SamSecondFactorTotpSecret) and an unused Recovery code.
-var samPassword = `{"currentPassword":"` + fixtures.SecondFactorSamPassword + `"}`
+// confirmBody is a confirmation request with password and code.
+func confirmBody(t *testing.T, id, password, code string) string {
+	t.Helper()
+	return testhelper.JSONOf(t, &siteapi.SiteSecondFactorConfirmInput{
+		EnrollmentID: siteapi.EntityID(id), CurrentPassword: siteapi.NewOptString(password), Code: code,
+	})
+}
 
-// confirmBody is a confirmation request with John's password and code.
-func confirmBody(id, code string) string {
-	return `{"currentPassword":"` + fixtures.OwnerJohnPassword + `","enrollmentId":"` + id + `","code":"` + code + `"}`
+// codeBody is a request that proves both password and code.
+func codeBody(t *testing.T, password, code string) string {
+	t.Helper()
+	return testhelper.JSONOf(t, &siteapi.SiteSecondFactorDisableInput{CurrentPassword: siteapi.NewOptString(password), Code: code})
 }
 
 type recoveryCodesRes struct {
@@ -102,7 +110,7 @@ func (s *secondFactorEnv) enroll(t *testing.T, session string) (secret string, c
 	e := s.start(t, session)
 	var rc recoveryCodesRes
 	status, fresh := s.send(t, http.MethodPost, "/ui/me/second-factor/enrollment/confirm", session,
-		confirmBody(e.EnrollmentID, s.code(t, e.Secret)), &rc)
+		confirmBody(t, e.EnrollmentID, fixtures.OwnerJohnPassword, s.code(t, e.Secret)), &rc)
 	require.Equal(t, http.StatusOK, status)
 	require.NotEmpty(t, fresh)
 	return e.Secret, rc.Codes, fresh
@@ -121,7 +129,7 @@ func TestEnrollmentIsPendingUntilConfirmedWithAValidCode(t *testing.T) {
 	assert.Equal(t, factorStatus{Pending: true}, pending, "an unconfirmed secret is not a Second factor")
 
 	status, fresh := s.send(t, http.MethodPost, "/ui/me/second-factor/enrollment/confirm", acting,
-		confirmBody(e.EnrollmentID, wrong(s.code(t, e.Secret))), nil)
+		confirmBody(t, e.EnrollmentID, fixtures.OwnerJohnPassword, wrong(s.code(t, e.Secret))), nil)
 	assert.Equal(t, http.StatusBadRequest, status, "a wrong code")
 	assert.Empty(t, fresh)
 	afterWrong := s.status(t, acting)
@@ -131,7 +139,7 @@ func TestEnrollmentIsPendingUntilConfirmedWithAValidCode(t *testing.T) {
 
 	var rc recoveryCodesRes
 	status, fresh = s.send(t, http.MethodPost, "/ui/me/second-factor/enrollment/confirm", acting,
-		confirmBody(e.EnrollmentID, s.code(t, e.Secret)), &rc)
+		confirmBody(t, e.EnrollmentID, fixtures.OwnerJohnPassword, s.code(t, e.Secret)), &rc)
 	require.Equal(t, http.StatusOK, status)
 	stored := storedRecoveryCodeHashes(t, s.env, fixtures.OwnerJohnID)
 	shown := recoveryCodeHashes(rc.Codes)
@@ -156,16 +164,16 @@ func TestEnrollmentRequiresThePasswordOnBothSteps(t *testing.T) {
 	s := newSecondFactorEnv(t)
 	other := s.env.SiteToken(t, fixtures.OwnerJohnEmail, nil)
 	acting := s.env.SiteToken(t, fixtures.OwnerJohnEmail, nil)
-	wrongPassword := `{"currentPassword":"wrong-password"}`
+	const wrongPassword = "wrong-password"
 
-	status, _ := s.send(t, http.MethodPost, "/ui/me/second-factor/enrollment", acting, wrongPassword, nil)
+	status, _ := s.send(t, http.MethodPost, "/ui/me/second-factor/enrollment", acting, startBody(t, wrongPassword), nil)
 	assert.Equal(t, http.StatusForbidden, status, "starting with a wrong password")
 	nothingPending := s.status(t, acting)
 	assert.Equal(t, factorStatus{}, nothingPending, "nothing pending")
 
 	e := s.start(t, acting)
 	status, fresh := s.send(t, http.MethodPost, "/ui/me/second-factor/enrollment/confirm", acting,
-		`{"currentPassword":"wrong-password","enrollmentId":"`+e.EnrollmentID+`","code":"`+s.code(t, e.Secret)+`"}`, nil)
+		confirmBody(t, e.EnrollmentID, wrongPassword, s.code(t, e.Secret)), nil)
 	assert.Equal(t, http.StatusForbidden, status, "confirming with a wrong password")
 	assert.Empty(t, fresh)
 	stillPending := s.status(t, acting)
@@ -195,14 +203,14 @@ func wrong(c string) string {
 func (s *secondFactorEnv) disable(t *testing.T, session, password, code string) (status int, raw string) {
 	t.Helper()
 	return s.send(t, http.MethodDelete, "/ui/me/second-factor", session,
-		`{"currentPassword":"`+password+`","code":"`+code+`"}`, nil)
+		codeBody(t, password, code), nil)
 }
 
 func (s *secondFactorEnv) regenerate(t *testing.T, session, password, code string) (status int, codes []string, raw string) {
 	t.Helper()
 	var rc recoveryCodesRes
 	status, fresh := s.send(t, http.MethodPost, "/ui/me/second-factor/recovery-codes", session,
-		`{"currentPassword":"`+password+`","code":"`+code+`"}`, &rc)
+		codeBody(t, password, code), &rc)
 	return status, rc.Codes, fresh
 }
 
@@ -210,7 +218,7 @@ func TestAnActiveSecondFactorCannotBeReplacedByStartingAgain(t *testing.T) {
 	s := newSecondFactorEnv(t)
 	session := s.env.SiteToken(t, fixtures.SecondFactorSamEmail, nil)
 
-	status, _ := s.send(t, http.MethodPost, "/ui/me/second-factor/enrollment", session, samPassword, nil)
+	status, _ := s.send(t, http.MethodPost, "/ui/me/second-factor/enrollment", session, startBody(t, fixtures.SecondFactorSamPassword), nil)
 	assert.Equal(t, http.StatusConflict, status)
 	factor := s.status(t, session)
 	assert.True(t, factor.Enabled)

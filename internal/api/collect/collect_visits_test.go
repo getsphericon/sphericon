@@ -2,7 +2,6 @@ package collect_test
 
 import (
 	"encoding/json"
-	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -126,20 +125,25 @@ func TestAVisitAfterAPauseIsStoredThoughAnEventCameJustBefore(t *testing.T) {
 // Live events show a call as it came, for a day. The addresses of a visit are cleared there as well,
 // also of one that is refused and of a call that does not match the contract.
 func TestLiveEventsKeepAVisitWithoutTheRestOfItsAddresses(t *testing.T) {
-	const visit = `{"visitorId":"v-visit","clientEventId":"visit-1","action":%q,"properties":{"url":%q,"referrer":"https://mail.example/inbox?q=ann@example.com","note":"ann@example.com"}}`
 	kept := map[string]any{"url": "https://shop.example/", "referrer": "https://mail.example/inbox", "utm_source": "news"}
 	for name, tc := range map[string]struct {
-		action, url, others string
-		want                any
+		action, url string
+		// others are the events of the call beside the visit.
+		others []any
+		want   any
 	}{
 		"stored":                      {action: "visit.started", url: "https://shop.example/?token=t0ken&utm_source=news", want: kept},
 		"refused for its address":     {action: "visit.started", url: "/?token=t0ken"},
 		"refused for its action":      {action: " Visit.Started", url: "https://shop.example/?token=t0ken&utm_source=news", want: kept},
-		"in a call that is not valid": {action: "visit.started", url: "https://shop.example/?token=t0ken&utm_source=news", others: `,{"action":17}`, want: kept},
+		"in a call that is not valid": {action: "visit.started", url: "https://shop.example/?token=t0ken&utm_source=news", others: []any{map[string]any{"action": 17}}, want: kept},
 	} {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
-			body := `{"sentAt":"2026-01-01T00:00:00Z","events":[` + fmt.Sprintf(visit, tc.action, tc.url) + tc.others + `]}`
+			events := append([]any{map[string]any{
+				"visitorId": visitingBrowser, "clientEventId": "visit-1", "action": tc.action,
+				"properties": map[string]any{"url": tc.url, "referrer": "https://mail.example/inbox?q=ann@example.com", "note": "ann@example.com"},
+			}}, tc.others...)
+			body := testhelper.Document(t, map[string]any{"sentAt": "2026-01-01T00:00:00Z", "events": events})
 			req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/collect/events", strings.NewReader(body))
 			req.Header.Set("Content-Type", "application/json")
 			req.Header.Set("X-Collect-Key", fixtures.AcmeCollectKey)

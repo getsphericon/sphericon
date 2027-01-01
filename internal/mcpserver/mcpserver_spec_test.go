@@ -21,6 +21,7 @@ import (
 	apiauth "github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
 	"github.com/getsphericon/sphericon/internal/mcpserver"
+	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
 // specDoc is a small OpenAPI document exercising every argument shape the
@@ -271,7 +272,7 @@ func TestSpecResultsPassThroughWhenNotMarkable(t *testing.T) {
 
 func TestProjectRefusesInvalidSpecs(t *testing.T) {
 	op := func(paths string) []byte {
-		return []byte(`{"components":{"parameters":{}},"paths":` + paths + `}`)
+		return []byte(testhelper.Document(t, map[string]any{"components": map[string]any{"parameters": map[string]any{}}, "paths": json.RawMessage(paths)}))
 	}
 	for name, c := range map[string]struct {
 		spec []byte

@@ -15,18 +15,15 @@ import (
 
 // storedWait is a stored root path whose second Step is a Wait for event on an order.created over
 // 100 or any call.booked, for a Contact tagged `vip`, with a send in its arrived path and a tag in its timed out path, followed by an email both rejoin on.
-const storedWait = `{"id":"6a0c6a52-4f0e-4f65-9a70-0d4a1c0e1a01","steps":[` +
-	`{"id":"6a0c6a52-4f0e-4f65-9a70-0d4a1c0e1a02","type":"wait","seconds":60},` +
-	`{"id":"6a0c6a52-4f0e-4f65-9a70-0d4a1c0e1a03","type":"wait_for_event","name":"purchase","timeoutSeconds":259200,` +
-	`"awaits":{"kind":"event","matchers":[` + orderOver100 + `,{"action":"call.booked"}],` +
-	`"condition":{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"vip","operator":"has"}]}},` +
-	`"arrived":{"id":"6a0c6a52-4f0e-4f65-9a70-0d4a1c0e1a04","steps":[{"id":"6a0c6a52-4f0e-4f65-9a70-0d4a1c0e1a05","type":"email","subject":"Thanks","body":"<p>Thanks</p>"}]},` +
-	`"timedOut":{"id":"6a0c6a52-4f0e-4f65-9a70-0d4a1c0e1a06","steps":[{"id":"6a0c6a52-4f0e-4f65-9a70-0d4a1c0e1a07","type":"apply_tag","tag":"lapsed"}]}},` +
-	`{"id":"6a0c6a52-4f0e-4f65-9a70-0d4a1c0e1a08","type":"email","subject":"Next","body":"<p>Next</p>"}]}`
-
-// orderOver100 is the Event matcher of an order.created whose total is over 100.
-const orderOver100 = `{"action":"order.created","filter":{"kind":"group","combinator":"and","entries":[` +
-	`{"kind":"property","key":"total","test":{"kind":"number","operator":"gt","value":100}}]}}`
+const storedWait = `{"id":"6a0c6a52-4f0e-4f65-9a70-0d4a1c0e1a01","steps":[
+	{"id":"6a0c6a52-4f0e-4f65-9a70-0d4a1c0e1a02","type":"wait","seconds":60},
+	{"id":"6a0c6a52-4f0e-4f65-9a70-0d4a1c0e1a03","type":"wait_for_event","name":"purchase","timeoutSeconds":259200,
+	"awaits":{"kind":"event","matchers":[{"action":"order.created","filter":{"kind":"group","combinator":"and","entries":[
+	{"kind":"property","key":"total","test":{"kind":"number","operator":"gt","value":100}}]}},{"action":"call.booked"}],
+	"condition":{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"vip","operator":"has"}]}},
+	"arrived":{"id":"6a0c6a52-4f0e-4f65-9a70-0d4a1c0e1a04","steps":[{"id":"6a0c6a52-4f0e-4f65-9a70-0d4a1c0e1a05","type":"email","subject":"Thanks","body":"<p>Thanks</p>"}]},
+	"timedOut":{"id":"6a0c6a52-4f0e-4f65-9a70-0d4a1c0e1a06","steps":[{"id":"6a0c6a52-4f0e-4f65-9a70-0d4a1c0e1a07","type":"apply_tag","tag":"lapsed"}]}},
+	{"id":"6a0c6a52-4f0e-4f65-9a70-0d4a1c0e1a08","type":"email","subject":"Next","body":"<p>Next</p>"}]}`
 
 // A Wait for event is stored with its name, its timeout, what it awaits by kind and its two paths,
 // and read back as it was; the walker visits its arrived path, then its timed out path, then the
@@ -91,13 +88,13 @@ func TestAStoredWaitForEventRefusesAFieldItDoesNotHold(t *testing.T) {
 
 // storedMessageWait is a stored root path of an email, then a Wait for event on an open of its
 // message, whose unknown path tags the Contact.
-const storedMessageWait = `{"id":"6a0c6a52-4f0e-4f65-9a70-0d4a1c0e1b01","steps":[` +
-	`{"id":"6a0c6a52-4f0e-4f65-9a70-0d4a1c0e1b02","type":"email","subject":"Welcome","body":"<p>Hello</p>"},` +
-	`{"id":"6a0c6a52-4f0e-4f65-9a70-0d4a1c0e1b03","type":"wait_for_event","name":"welcome_open","timeoutSeconds":172800,` +
-	`"awaits":{"kind":"message","step":"6a0c6a52-4f0e-4f65-9a70-0d4a1c0e1b02","engagement":"opened"},` +
-	`"arrived":{"id":"6a0c6a52-4f0e-4f65-9a70-0d4a1c0e1b04","steps":[]},` +
-	`"timedOut":{"id":"6a0c6a52-4f0e-4f65-9a70-0d4a1c0e1b05","steps":[]},` +
-	`"unknown":{"id":"6a0c6a52-4f0e-4f65-9a70-0d4a1c0e1b06","steps":[{"id":"6a0c6a52-4f0e-4f65-9a70-0d4a1c0e1b07","type":"apply_tag","tag":"untracked"}]}}]}`
+const storedMessageWait = `{"id":"6a0c6a52-4f0e-4f65-9a70-0d4a1c0e1b01","steps":[
+	{"id":"6a0c6a52-4f0e-4f65-9a70-0d4a1c0e1b02","type":"email","subject":"Welcome","body":"<p>Hello</p>"},
+	{"id":"6a0c6a52-4f0e-4f65-9a70-0d4a1c0e1b03","type":"wait_for_event","name":"welcome_open","timeoutSeconds":172800,
+	"awaits":{"kind":"message","step":"6a0c6a52-4f0e-4f65-9a70-0d4a1c0e1b02","engagement":"opened"},
+	"arrived":{"id":"6a0c6a52-4f0e-4f65-9a70-0d4a1c0e1b04","steps":[]},
+	"timedOut":{"id":"6a0c6a52-4f0e-4f65-9a70-0d4a1c0e1b05","steps":[]},
+	"unknown":{"id":"6a0c6a52-4f0e-4f65-9a70-0d4a1c0e1b06","steps":[{"id":"6a0c6a52-4f0e-4f65-9a70-0d4a1c0e1b07","type":"apply_tag","tag":"untracked"}]}}]}`
 
 // A Wait for event on an open of a message is stored with the send Step it names, opened or
 // clicked, and its unknown path, read back as it was; the walker visits its unknown path last and

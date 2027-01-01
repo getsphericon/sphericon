@@ -3,6 +3,7 @@ package telegramtest_test
 import (
 	"encoding/json"
 	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -19,6 +20,8 @@ import (
 	"gopkg.in/dnaeon/go-vcr.v4/pkg/recorder"
 
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/kernel/applink"
+	"github.com/getsphericon/sphericon/internal/kernel/origin"
 )
 
 // The recorded tests run the provider against answers of the real Bot API, kept in
@@ -82,13 +85,13 @@ func recorded(t *testing.T) recording {
 }
 
 // releaseRecordedWebhook cleans up the webhook when recording against the Bot API.
-func releaseRecordedWebhook(t *testing.T, r recording, url string) {
+func releaseRecordedWebhook(t *testing.T, r recording, hookURL string) {
 	t.Helper()
 	if os.Getenv("SPHERICON_TELEGRAM_RECORD") == "1" {
 		reply, err := r.executor.ConfigureHook(t.Context(), &v1.ConfigureHookRequest{
 			Account: &v1.Account{ProviderId: provider.ID, SettingsVersion: 1, Access: providerexec.ByCredentials(map[string]string{"token": r.token})},
 			Action:  v1.HookAction_HOOK_ACTION_RELEASE,
-			Url:     url,
+			Url:     hookURL,
 		})
 		require.NoError(t, err)
 		require.Equal(t, v1.IssueKind_ISSUE_KIND_UNSPECIFIED, reply.GetIssue().GetKind())
@@ -109,13 +112,13 @@ type secret struct {
 func learnSecrets(t *testing.T, token, chatID string) (bot, []secret) {
 	t.Helper()
 	var me bot
-	call(t, token, "getMe", &me)
+	call(t, token, "getMe", nil, &me)
 	var chat struct {
 		FirstName string `json:"first_name"`
 		LastName  string `json:"last_name"`
 		Username  string `json:"username"`
 	}
-	call(t, token, "getChat?chat_id="+chatID, &chat)
+	call(t, token, "getChat", url.Values{"chat_id": {chatID}}, &chat)
 	out := []secret{literal(token, fakeToken), number(strconv.FormatInt(me.ID, 10), fakeBotID), number(chatID, fakeChatID)}
 	for _, v := range [][2]string{
 		{me.Username, fakeBotUsername}, {me.FirstName, fakeBotName},
@@ -147,12 +150,12 @@ func number(value, fake string) secret {
 func (s secret) apply(v string) string { return s.pattern.ReplaceAllString(v, s.replacement) }
 
 // call is one Bot API call of the recording's own, never recorded.
-func call(t *testing.T, token, method string, result any) {
+func call(t *testing.T, token, method string, query url.Values, result any) {
 	t.Helper()
-	req, err := http.NewRequestWithContext(t.Context(), http.MethodGet, provider.DefaultAPIURL+"/bot"+token+"/"+method, http.NoBody)
+	req, err := http.NewRequestWithContext(t.Context(), http.MethodGet, applink.At("/", "bot"+token, method).With(query).On(origin.Origin(provider.DefaultAPIURL)), http.NoBody)
 	require.NoError(t, err)
 	resp, err := http.DefaultClient.Do(req)
-	require.NoError(t, err, "call %s", strings.SplitN(method, "?", 2)[0])
+	require.NoError(t, err, "call %s", method)
 	defer func() { _ = resp.Body.Close() }()
 	var answer struct {
 		OK     bool            `json:"ok"`

@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages/engagement"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
@@ -112,7 +113,7 @@ func clickLink(t *testing.T, env *testhelper.TestEnv, messageID int64) {
 	link, err := env.Tracker.ClickURL(env.Tracked(t, messageID), "https://dest.test/welcome")
 	require.NoError(t, err)
 	_, token, _ := strings.Cut(link, "/e/c/")
-	resp := follow(t, env, "/e/c/"+token, browserUA)
+	resp := follow(t, env, paths.ClickEndpoint.Link(token).String(), browserUA)
 	require.Equal(t, http.StatusFound, resp.Code)
 }
 
@@ -354,10 +355,10 @@ func TestTheReportCountsTheUnknownPathOfAWaitForAnOpen(t *testing.T) {
 	standingOn(t, env, auto, fixtures.ContactJcTrackDeniedID)
 
 	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(acceptingSender())))
-	paths := pathFigures(t, env, auto)
+	figures := pathFigures(t, env, auto)
 
 	assert.Equal(t, []externalapi.AutomationPathFigures{
 		{StepID: externalapi.StepID(wait.step.ID), PathID: externalapi.StepID(wait.timedOut), Enrollments: 1},
 		{StepID: externalapi.StepID(wait.step.ID), PathID: externalapi.StepID(wait.unknown), Enrollments: 1},
-	}, paths)
+	}, figures)
 }

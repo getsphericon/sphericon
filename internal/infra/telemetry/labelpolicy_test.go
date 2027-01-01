@@ -27,9 +27,12 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/infra/telemetry"
 	"github.com/getsphericon/sphericon/internal/jobs"
+	"github.com/getsphericon/sphericon/internal/kernel/applink"
 	"github.com/getsphericon/sphericon/internal/kernel/buildinfo"
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
+	"github.com/getsphericon/sphericon/internal/kernel/origin"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -65,7 +68,7 @@ func TestMetricsExpositionCarriesNoTenantLabels(t *testing.T) {
 
 	runJob(t, env, cfg, srv.Addr(), contactEmail)
 
-	code, body := testhelper.HTTPGet(t, "http://"+srv.Addr()+"/metrics")
+	code, body := testhelper.HTTPGet(t, applink.At(paths.Metrics).On(origin.Origin("http://"+srv.Addr())))
 	require.Equal(t, http.StatusOK, code)
 
 	// Proof that the instrumented paths ran: their metrics are in the exposition.
@@ -141,6 +144,6 @@ func runJob(t *testing.T, env *testhelper.TestEnv, cfg *config.Config, srvAddr, 
 // exposes reports whether the live exposition at addr contains substr.
 func exposes(t *testing.T, addr, substr string) bool {
 	t.Helper()
-	code, body, err := testhelper.TryHTTPGet(t.Context(), "http://"+addr+"/metrics")
+	code, body, err := testhelper.TryHTTPGet(t.Context(), applink.At(paths.Metrics).On(origin.Origin("http://"+addr)))
 	return err == nil && code == http.StatusOK && strings.Contains(body, substr)
 }

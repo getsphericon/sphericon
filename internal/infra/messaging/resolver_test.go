@@ -2,7 +2,6 @@ package messaging_test
 
 import (
 	"context"
-	"fmt"
 	"testing"
 	"time"
 
@@ -116,7 +115,7 @@ func resolved(t *testing.T, provider providers.ID, sender messaging.EmailSender)
 	builtIn := messaging.WithBuiltIn(func(*ent.Scoped, int64, messaging.GenericSenderConfig) (messaging.EmailSender, error) {
 		return sender, nil
 	})
-	row := stored(t, cipher, channels.Email, fmt.Sprintf(`{"providerId":%q}`, provider))
+	row := stored(t, cipher, channels.Email, testhelper.Document(t, map[string]any{"providerId": provider}))
 	built, err := messaging.NewResolver(cipher, running(t, executor), noAccount, builtIn).EmailSender(t.Context(), nil, row)
 	require.NoError(t, err)
 	return built

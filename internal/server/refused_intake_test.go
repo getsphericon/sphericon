@@ -1,8 +1,9 @@
 package server_test
 
 import (
+	"encoding/json"
 	"net/http"
-	"strings"
+	"slices"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -30,7 +31,7 @@ func refused(t *testing.T, channel string) (received, invalid float64) {
 func TestCallsRefusedBeforeTheHandlerAreCountedAsInvalid(t *testing.T) {
 	event := `{"subjectId":"s-1","action":"Plan Viewed"}`
 	batch := func(n int) string {
-		return `{"events":[` + strings.TrimSuffix(strings.Repeat(event+",", n), ",") + `]}`
+		return testhelper.Document(t, map[string]any{"events": slices.Repeat([]json.RawMessage{json.RawMessage(event)}, n)})
 	}
 	collectKey := map[string]string{"x-collect-key": fixtures.AcmeCollectKey}
 	for name, tc := range map[string]struct {
@@ -70,7 +71,7 @@ func TestARefusedCallWithAnIdempotencyKeyCountsEveryEvent(t *testing.T) {
 	env := testhelper.Setup(t)
 	metricstest.StartMetrics(t)
 	event := `{"subjectId":"s-1","action":"Plan Viewed"}`
-	body := `{"events":[` + strings.TrimSuffix(strings.Repeat(event+",", eventrecordingbounds.EventBatchMaxItems+1), ",") + `]}`
+	body := testhelper.Document(t, map[string]any{"events": slices.Repeat([]json.RawMessage{json.RawMessage(event)}, eventrecordingbounds.EventBatchMaxItems+1)})
 
 	rec := postJSON(t, env, "/api/events", body, map[string]string{
 		"Authorization":   "Bearer " + env.ScopedBearer(t, apitokens.ScopeEventsWrite),

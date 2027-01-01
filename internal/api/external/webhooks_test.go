@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events/orchestrationevents"
+	"github.com/getsphericon/sphericon/internal/kernel/apilinks"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -80,9 +81,9 @@ func TestExternalWebhooksNeverReturnSecrets(t *testing.T) {
 		headers                  map[string]string
 	}{
 		{"list", http.MethodGet, "/api/webhooks", "", jsonHeaders},
-		{"get", http.MethodGet, "/api/webhooks/" + testhelper.ID(fixtures.WebhookCodebasicsID), "", jsonHeaders},
+		{"get", http.MethodGet, apilinks.WebhooksGet(testhelper.ID(fixtures.WebhookCodebasicsID)).String(), "", jsonHeaders},
 		{"create", http.MethodPost, "/api/webhooks", `{"url":"https://example.com/h"}`, jsonHeaders},
-		{"update", http.MethodPatch, "/api/webhooks/" + testhelper.ID(fixtures.WebhookCodebasicsID), `{"enabled":false}`, patchHeaders},
+		{"update", http.MethodPatch, apilinks.WebhooksGet(testhelper.ID(fixtures.WebhookCodebasicsID)).String(), `{"enabled":false}`, patchHeaders},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {

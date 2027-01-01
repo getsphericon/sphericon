@@ -17,6 +17,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/jobs"
+	"github.com/getsphericon/sphericon/internal/kernel/origin"
+	"github.com/getsphericon/sphericon/internal/kernel/pagelinks"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -58,7 +60,7 @@ func TestSecondFactorReminderIsSentOnceADayBeforeTheDeadline(t *testing.T) {
 	assert.Contains(t, msgs[0].Subject, "One day left")
 	assert.Contains(t, msgs[0].Subject, "Umbrella")
 	assert.Contains(t, msgs[0].Text, ritaDeadline.UTC().Format("2006-01-02 15:04 UTC"))
-	assert.Contains(t, msgs[0].Text, env.AppURL+"/account/security")
+	assert.Contains(t, msgs[0].Text, pagelinks.AccountSecurity().On(origin.Origin(env.AppURL)))
 
 	remind(t, env, ritaDeadline.Add(-22*time.Hour))
 	remind(t, env, ritaDeadline.Add(-time.Hour))
@@ -120,5 +122,5 @@ func TestAPasskeyHolderWithoutASecondFactorIsRemindedAndToldBothWaysOut(t *testi
 	require.Equal(t, []string{"One day left to set up two-factor authentication for " + fixtures.KeysName}, patReminders,
 		"Keys' owner holds a Passkey and no Second factor: her password sessions are withheld")
 	assert.Contains(t, pat[0].Text, "Passkey")
-	assert.Contains(t, pat[0].Text, env.AppURL+"/account/security")
+	assert.Contains(t, pat[0].Text, pagelinks.AccountSecurity().On(origin.Origin(env.AppURL)))
 }

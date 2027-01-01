@@ -26,11 +26,11 @@ import (
 
 // bounces is a SendGrid callback of a hard bounce of each recipient.
 func bounces(recipients []string) string {
-	facts := lo.Map(recipients, func(address string, i int) string {
+	facts := lo.Map(recipients, func(address string, i int) map[string]any {
 		id := strconv.Itoa(i)
-		return `{"sg_event_id":"sg-` + id + `","email":"` + address + `","smtp-id":"<m` + id + `@umbrella.test>","event":"bounce","type":"bounce"}`
+		return map[string]any{"sg_event_id": "sg-" + id, "email": address, "smtp-id": "<m" + id + "@umbrella.test>", "event": "bounce", "type": "bounce"}
 	})
-	return "[" + strings.Join(facts, ",") + "]"
+	return wireJSON(facts)
 }
 
 // bouncedAndSuppressed are the addresses of the recorded bounces and of the Suppressions, sorted,

@@ -12,7 +12,10 @@ import (
 
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/internal/app"
+	"github.com/getsphericon/sphericon/internal/kernel/applink"
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
+	"github.com/getsphericon/sphericon/internal/kernel/origin"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -32,7 +35,7 @@ func serveOnce(t *testing.T) error {
 		ended <- err
 	}()
 	require.Eventually(t, func() bool {
-		return len(ended) > 0 || answers(t, "http://"+ln.Addr().String()+"/healthz")
+		return len(ended) > 0 || answers(t, applink.At(paths.Healthz).On(origin.Origin("http://"+ln.Addr().String())))
 	}, time.Minute, 50*time.Millisecond, "the server neither answers nor refuses to start")
 	stop()
 	return testhelper.Receive(t, ended, "Serve never returned")

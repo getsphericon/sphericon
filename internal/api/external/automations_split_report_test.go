@@ -35,12 +35,13 @@ func TestTheAutomationReportComparesASplitsPathsOnTheGoalRate(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithClock(clock.Now), testhelper.Committed()) // the Steps send through the run fence, which holds a connection beside the send's own
 	clock.Set(env.FixturesNow())
 	c := env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite, apitokens.ScopeAutomationsPublish)
+	split := testhelper.ExternalSplit(t, `{"type":"split","paths":[{"weight":50,"steps":[]},{"weight":50,"steps":[]}]}`)
+	split.ID, split.Paths[0].ID, split.Paths[1].ID = stepID(reportSplit), stepID(reportControl), stepID(reportVariant)
 	// test writes: the shop's integration authoring and publishing the Split and its goal is the Automation whose report is read
 	created, err := testhelper.ResponseOf(c.AutomationsCreate(t.Context(), &externalapi.CreateAutomationInput{
 		Name: "Cart split", Trigger: testhelper.ExternalTrigger("cart_left"),
 		GoalEvent: externalapi.NewOptNilEventMatcherInput(testhelper.ExternalMatcher("bought")),
-		Steps: externalapi.NewOptAutomationPathInput(testhelper.ExternalPath(testhelper.ExternalSplit(t, `{"id":"`+reportSplit+`","type":"split","paths":[
-			{"id":"`+reportControl+`","weight":50,"steps":[]},{"id":"`+reportVariant+`","weight":50,"steps":[]}]}`))),
+		Steps:     externalapi.NewOptAutomationPathInput(testhelper.ExternalPath(split)),
 	}, externalapi.AutomationsCreateParams{}))
 	require.NoError(t, err)
 	// test writes: see above
@@ -60,9 +61,9 @@ func TestTheAutomationReportComparesASplitsPathsOnTheGoalRate(t *testing.T) {
 
 	require.NoError(t, err)
 	require.NotEmpty(t, got.Splits)
-	split := got.Splits[0]
-	assert.EqualValues(t, 7, split.ConversionWindowDays)
-	goal := lo.FindOrElse(split.Comparisons, externalapi.PathComparison{}, func(c externalapi.PathComparison) bool {
+	reported := got.Splits[0]
+	assert.EqualValues(t, 7, reported.ConversionWindowDays)
+	goal := lo.FindOrElse(reported.Comparisons, externalapi.PathComparison{}, func(c externalapi.PathComparison) bool {
 		return c.Path.PathID == externalapi.StepID(automationstep.MustParseID(reportVariant))
 	})
 	assert.Equal(t, externalapi.ComparedFigureGoalRate, goal.Figure)

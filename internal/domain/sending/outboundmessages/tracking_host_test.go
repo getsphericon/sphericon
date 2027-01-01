@@ -22,6 +22,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/kernel/origin"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 )
@@ -81,11 +83,11 @@ func TestServingTrackingDomainCarriesEveryLink(t *testing.T) {
 	msg := sendFrom(t, env, tracked(env, trackingDomains(env)), fixtures.UmbrellaID, "th:serving", fixtures.SendingDomainUmbrellaDomain)
 
 	host := "https://" + fixtures.TrackingDomainServingHost
-	assert.Contains(t, msg.HTML, host+"/e/c/", "click link")
-	assert.Contains(t, msg.HTML, host+"/e/o/", "open pixel")
-	assert.Contains(t, msg.HTML, host+"/e/u/", "unsubscribe footer")
+	assert.Contains(t, msg.HTML, paths.ClickEndpoint.Link("").On(origin.Origin(host)), "click link")
+	assert.Contains(t, msg.HTML, paths.OpenEndpoint.Link("").On(origin.Origin(host)), "open pixel")
+	assert.Contains(t, msg.HTML, paths.UnsubscribeEndpoint.Link("").On(origin.Origin(host)), "unsubscribe footer")
 	assert.NotContains(t, msg.HTML, "http://local")
-	assert.Contains(t, msg.ListUnsubscribeURL, host+"/e/u/")
+	assert.Contains(t, msg.ListUnsubscribeURL, paths.UnsubscribeEndpoint.Link("").On(origin.Origin(host)))
 }
 
 func TestNonServingOrDisabledTrackingUsesInstanceHost(t *testing.T) {

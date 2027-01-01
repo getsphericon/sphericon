@@ -15,15 +15,19 @@ func TestExternalAutomationKeepsListFiltersOnExitGoalAndWaitMatchers(t *testing.
 	c := env.ExternalScoped(t, stepAuthorScopes...)
 	ctx := t.Context()
 	filter := testhelper.ConditionInput[externalapi.EventFilterInput](t, paidOrderFilter)
-	wait := `{"type":"wait_for_event","name":"purchase","timeoutSeconds":60,
-		"awaits":{"kind":"event","matchers":[{"selection":{"kind":"customer","action":"order.completed"},"filter":` + paidOrderFilter + `}]},
-		"arrived":{"steps":[]},"timedOut":{"steps":[]}}`
+	wait := testhelper.ExternalWaitForEvent(t, `{"type":"wait_for_event","name":"purchase","timeoutSeconds":60,
+		"awaits":{"kind":"event","matchers":[{"selection":{"kind":"customer","action":"order.completed"}}]},
+		"arrived":{"steps":[]},"timedOut":{"steps":[]}}`)
+	purchases := wait.Awaits.OneOf.AwaitedEventInput.Matchers
+	purchases[0].Filter = externalapi.NewOptEventFilterInput(filter)
+	exit := testhelper.ExternalExitMatcher("order.cancelled", filter)
+	paid := testhelper.ExternalMatcher("order.paid", filter)
 
 	created, err := c.AutomationsCreate(ctx, &externalapi.CreateAutomationInput{
 		Name: "Purchase matchers", Trigger: testhelper.ExternalTrigger("order.placed"),
-		ExitEvents: []externalapi.AutomationExitMatcherInput{testhelper.ExternalExitMatcher("order.cancelled", filter)},
-		GoalEvent:  externalapi.NewOptNilEventMatcherInput(testhelper.ExternalMatcher("order.paid", filter)),
-		Steps:      externalapi.NewOptAutomationPathInput(testhelper.ExternalPath(testhelper.ExternalWaitForEvent(t, wait))),
+		ExitEvents: []externalapi.AutomationExitMatcherInput{exit},
+		GoalEvent:  externalapi.NewOptNilEventMatcherInput(paid),
+		Steps:      externalapi.NewOptAutomationPathInput(testhelper.ExternalPath(wait)),
 	}, externalapi.AutomationsCreateParams{})
 	require.NoError(t, err)
 
@@ -37,7 +41,10 @@ func TestExternalAutomationKeepsListFiltersOnExitGoalAndWaitMatchers(t *testing.
 	require.Equal(t, []externalapi.AutomationStepSumType{externalapi.WaitForEventStepAutomationStepSum}, types)
 	matchers := draft.Steps.Steps[0].OneOf.WaitForEventStep.Awaits.OneOf.AwaitedEvent.Matchers
 	awaited := testhelper.JSONOfEach(t, matchers)
-	assert.JSONEq(t, `[{"selection":{"kind":"customer","action":"order.cancelled"},"filter":`+paidOrderFilter+`}]`, exits)
-	assert.JSONEq(t, `{"selection":{"kind":"customer","action":"order.paid"},"filter":`+paidOrderFilter+`}`, goal)
-	assert.JSONEq(t, `[{"selection":{"kind":"customer","action":"order.completed"},"filter":`+paidOrderFilter+`}]`, awaited)
+	wantExits := testhelper.JSONOfEach(t, []externalapi.AutomationExitMatcherInput{exit})
+	wantGoal := testhelper.JSONOf(t, &paid)
+	wantAwaited := testhelper.JSONOfEach(t, purchases)
+	assert.JSONEq(t, wantExits, exits)
+	assert.JSONEq(t, wantGoal, goal)
+	assert.JSONEq(t, wantAwaited, awaited)
 }

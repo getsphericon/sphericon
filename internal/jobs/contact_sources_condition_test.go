@@ -1,6 +1,7 @@
 package jobs_test
 
 import (
+	"encoding/json"
 	"strconv"
 	"testing"
 	"time"
@@ -18,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 )
 
 // "Last source is paid search and has no Order": Alice, who has Orders, and Carol come by the same
@@ -90,7 +92,7 @@ func TestARuleOnALeadReadsTheSourceOfThatLead(t *testing.T) {
 				Name:          siteapi.NewOptName("Spring leads"),
 				TriggerEvents: testhelper.RuleTriggerInputs[siteapi.RuleTriggerEventInput](t, visitsource.ActionLead),
 				Condition: siteapi.NewOptRuleConditionInput(testhelper.ConditionInput[siteapi.RuleConditionInput](t,
-					`{"kind":"group","combinator":"and","entries":[`+lastCampaignIsSpring+`]}`)),
+					testhelper.GroupOf(t, conditiontree.And, lastCampaignIsSpring))),
 				Actions: []siteapi.SiteRuleActionInput{{Type: siteapi.RuleActionTypeApplyTag, Tag: siteapi.NewOptString("spring-lead")}},
 			}, siteapi.SiteRulesCreateParams{WorkspaceID: workspace})
 			require.NoError(t, err)
@@ -120,10 +122,16 @@ func TestAWaitForEventReadsTheSourceOfTheEventThatArrives(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	workspace := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
-	wait := `{"type":"wait_for_event","name":"lead","timeoutSeconds":3600,` +
-		`"awaits":{"kind":"event","matchers":[{"selection":{"kind":"customer","action":"` + visitsource.ActionLead + `"}}],` +
-		`"condition":{"kind":"group","combinator":"and","entries":[` + lastCampaignIsSpring + `]}},` +
-		`"arrived":{"steps":[{"type":"apply_tag","tag":"spring-lead"}]},"timedOut":{"steps":[]}}`
+	wait := testhelper.Document(t, map[string]any{
+		"type": "wait_for_event", "name": "lead", "timeoutSeconds": 3600,
+		"awaits": map[string]any{
+			"kind":      "event",
+			"matchers":  []any{map[string]any{"selection": map[string]any{"kind": "customer", "action": visitsource.ActionLead}}},
+			"condition": json.RawMessage(testhelper.GroupOf(t, conditiontree.And, lastCampaignIsSpring)),
+		},
+		"arrived":  map[string]any{"steps": []any{map[string]any{"type": "apply_tag", "tag": "spring-lead"}}},
+		"timedOut": map[string]any{"steps": []any{}},
+	})
 	// test writes: saving a Wait for event of a Condition on the Sources and running it is the operation under test
 	created, err := c.SiteAutomationsCreate(t.Context(), &siteapi.CreateAutomationInput{
 		Name: "Waits for a lead", Trigger: testhelper.SiteTrigger("cart_left"),

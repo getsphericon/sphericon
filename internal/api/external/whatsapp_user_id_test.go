@@ -1,7 +1,6 @@
 package external_test
 
 import (
-	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -37,37 +36,41 @@ const (
 
 // deliveredToUser is the delivered status of the first send, which names the person's user id.
 func deliveredToUser(userID string) string {
-	return statusWebhook("wamid.fixture-1", "delivered", fmt.Sprintf(`,"recipient_user_id":%q`, userID))
+	return statusWebhook("wamid.fixture-1", "delivered", map[string]any{"recipient_user_id": userID})
 }
 
 // textByUserID is a message that comes without the sender's number (ADR 0155).
 func textByUserID(id, userID, text, at string) string {
-	return messagesWebhook(fmt.Sprintf(`"messages":[{"from_user_id":%q,"id":%q,"timestamp":%q,"type":"text","text":{"body":%q}}]`,
-		userID, id, at, text))
+	return messageFrom(map[string]any{
+		"from_user_id": userID, "id": id, "timestamp": at, "type": "text", "text": map[string]any{"body": text},
+	})
 }
 
 // textWithBoth is a message that carries the sender's number and user id.
 func textWithBoth(id, number, userID, text, at string) string {
-	return messagesWebhook(fmt.Sprintf(`"messages":[{"from":%q,"from_user_id":%q,"id":%q,"timestamp":%q,"type":"text","text":{"body":%q}}]`,
-		number[1:], userID, id, at, text))
+	return messageFrom(map[string]any{
+		"from": number[1:], "from_user_id": userID, "id": id, "timestamp": at, "type": "text", "text": map[string]any{"body": text},
+	})
 }
 
 func preferenceByUserID(userID, choice, at string) string {
-	return fmt.Sprintf(`{"field":"user_preferences","value":{"messaging_product":"whatsapp","metadata":{"phone_number_id":%q},`+
-		`"user_preferences":[{"user_id":%q,"category":"marketing_messages","value":%q,"timestamp":%q}]}}`,
-		firstWhatsAppNumber, userID, choice, at)
+	return userPreferences(firstWhatsAppNumber, map[string]any{"user_id": userID}, choice, at)
 }
 
 func numberChangedWebhook(id string) string {
-	return messagesWebhook(fmt.Sprintf(`"messages":[{"from":%q,"id":%q,"timestamp":%q,"type":"system","system":{`+
-		`"type":"user_changed_number","wa_id":%q,"user_id":%q,"previous_user_id":%q}}]`,
-		whatsAppRecipient[1:], id, inMinutes(1), whatsAppNewNumber[1:], whatsAppNewUserID, whatsAppUserID))
+	return messageFrom(map[string]any{
+		"from": whatsAppRecipient[1:], "id": id, "timestamp": inMinutes(1), "type": "system", "system": map[string]any{
+			"type": "user_changed_number", "wa_id": whatsAppNewNumber[1:], "user_id": whatsAppNewUserID, "previous_user_id": whatsAppUserID,
+		},
+	})
 }
 
 func userIDChangedWebhook(id string) string {
-	return messagesWebhook(fmt.Sprintf(`"messages":[{"id":%q,"timestamp":%q,"type":"system","system":{`+
-		`"type":"user_changed_user_id","user_id":%q,"previous_user_id":%q}}]`,
-		id, inMinutes(1), whatsAppNewUserID, whatsAppUserID))
+	return messageFrom(map[string]any{
+		"id": id, "timestamp": inMinutes(1), "type": "system", "system": map[string]any{
+			"type": "user_changed_user_id", "user_id": whatsAppNewUserID, "previous_user_id": whatsAppUserID,
+		},
+	})
 }
 
 // keyedWhatsApp is confirmedWhatsApp whose recipient's user id is learned from a delivered status.

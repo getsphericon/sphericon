@@ -19,6 +19,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
+	"github.com/getsphericon/sphericon/internal/kernel/applink"
+	"github.com/getsphericon/sphericon/internal/kernel/origin"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -309,7 +312,7 @@ func TestAPreviewCarriesTheVerifiedAddressSwitch(t *testing.T) {
 			require.NoError(t, err)
 			body, err := json.Marshal(map[string]string{"key": tc.key, "token": link.Token})
 			require.NoError(t, err)
-			req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, env.AppURL+"/forms/preview", bytes.NewReader(body))
+			req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, applink.At(paths.Forms, "preview").On(origin.Origin(env.AppURL)), bytes.NewReader(body))
 			req.Header.Set("Content-Type", "application/json")
 
 			response := env.Serve(req)

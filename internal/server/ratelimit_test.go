@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/telemetry"
 	"github.com/getsphericon/sphericon/internal/kernel/buildinfo"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -129,7 +130,7 @@ func TestAZeroLimitNeverThrottles(t *testing.T) {
 
 func TestOperationalEndpointsAreNeverLimited(t *testing.T) {
 	env := testhelper.Setup(t, withHumanLimit(1))
-	for _, path := range []string{"/healthz", "/readyz", "/metrics", "/hooks/" + fixtures.IntegrationAcmeSesIngestKey} {
+	for _, path := range []string{"/healthz", "/readyz", "/metrics", paths.HookEndpoint.Link(fixtures.IntegrationAcmeSesIngestKey).String()} {
 		for range 5 {
 			req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, path, nil)
 			rec := env.Serve(req)

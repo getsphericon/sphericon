@@ -40,10 +40,12 @@ func TestARenderThatDoesTooMuchWorkFails(t *testing.T) {
 		"a chain of filters in a loop": double + `{% for i in (1..1000) %}{% if s == "" %}{% endif %}{% assign n = s` +
 			strings.Repeat(" | upcase | downcase", 100) + ` | size %}{% endfor %}`,
 		"a long body that writes nothing": `{% for i in (1..1000) %}` + strings.Repeat("{{ none }}", 5000) + `{% endfor %}`,
-		"a tag longer than a tag may be":  `{{ "` + strings.Repeat("a", liquid.MaxTagBytes) + `" | size }}`,
-		"tags never closed":               strings.Repeat("{% a {{x}}", 2000),
-		"outputs never closed":            strings.Repeat("{{{% a %}", 2000),
-		"tags that seem closed":           strings.Repeat("{% a %%}{{x}}", 2000),
+		// A Liquid output tag, not JSON: its length is the fact under test.
+		// ast-grep-ignore: no-json-joined-in-go-tests
+		"a tag longer than a tag may be": `{{ "` + strings.Repeat("a", liquid.MaxTagBytes) + `" | size }}`,
+		"tags never closed":              strings.Repeat("{% a {{x}}", 2000),
+		"outputs never closed":           strings.Repeat("{{{% a %}", 2000),
+		"tags that seem closed":          strings.Repeat("{% a %%}{{x}}", 2000),
 	} {
 		t.Run(name, func(t *testing.T) {
 			_, err := liquid.RenderHTML(tmpl, map[string]any{"n": 3})

@@ -2,16 +2,14 @@ package site_test
 
 import (
 	"crypto/rand"
-	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
 	"time"
 
-	"github.com/shopspring/decimal"
-
 	"github.com/samber/lo"
+	"github.com/shopspring/decimal"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -303,8 +301,10 @@ func TestFinancialSourceTimesWithinOneMicrosecondOrderHeldAndLiveCorrections(t *
 	// The generated Go client formats timestamps to whole seconds. Send the shop's original
 	// RFC 3339 timestamps to exercise all the fractional digits accepted by the endpoint.
 	update := func(id string, offset time.Duration, total int) {
-		body := fmt.Sprintf(`{"events":[{"clientEventId":%q,"subjectId":"alice","action":"Order Updated","occurredAt":%q,"properties":{"order_id":"A-1","total":%d}}]}`,
-			id, at.Add(offset).Format(time.RFC3339Nano), total)
+		body := testhelper.Document(t, map[string]any{"events": []any{map[string]any{
+			"clientEventId": id, "subjectId": "alice", "action": "Order Updated", "occurredAt": at.Add(offset).Format(time.RFC3339Nano),
+			"properties": map[string]any{"order_id": "A-1", "total": total},
+		}}})
 		req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/api/events", strings.NewReader(body))
 		req.Header.Set("Authorization", "Bearer "+bearer)
 		req.Header.Set("Content-Type", "application/json")

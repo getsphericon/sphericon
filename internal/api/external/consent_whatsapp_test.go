@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -122,8 +123,11 @@ func TestWhatsAppChannelStateConditions(t *testing.T) {
 	c := env.ExternalScoped(t, apitokens.ScopeContactsRead, apitokens.ScopeContactsWrite, apitokens.ScopeSegmentsRead)
 	count := func(operator, state string) int64 {
 		t.Helper()
-		def := `{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"eq","value":"` +
-			fixtures.ContactTexterEmail + `"}},{"kind":"channelState","channel":"whatsapp","operator":"` + operator + `","states":["` + state + `"]}]}`
+		states := testhelper.JSONOf(t, &externalapi.ChannelStateLeafInput{
+			Kind: externalapi.ChannelStateLeafInputKindChannelState, Channel: externalapi.ChannelStateChannelWhatsapp,
+			Operator: externalapi.ChannelStateOperator(operator), States: []externalapi.ChannelState{externalapi.ChannelState(state)},
+		})
+		def := testhelper.GroupOf(t, conditiontree.And, emailIs(t, fixtures.ContactTexterEmail), states)
 		out, err := c.SegmentsPreview(ctx, &externalapi.PreviewSegmentInput{Condition: externalapi.NewOptSegmentConditionInput(testhelper.ConditionInput[externalapi.SegmentConditionInput](t, def))})
 		require.NoError(t, err)
 		return int64(out.Count)

@@ -2,8 +2,6 @@ package site_test
 
 import (
 	"net/http"
-	"strconv"
-	"strings"
 	"testing"
 	"time"
 
@@ -19,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 )
 
 // The line filter of an order test (ADR 0162, ADR 0180): the shop's Events carry `products`, the
@@ -27,42 +26,67 @@ import (
 // a Workspace of their own (SegLines... in workspaces.yml); the tests of how the Events change the
 // lines record them on SegLinesSku's Alice.
 
+// lineTest is a property leaf of a line's key.
+func lineTest(t *testing.T, key siteapi.LineKey, test siteapi.PropertyTestInputSum) string {
+	t.Helper()
+	return testhelper.JSONOf(t, &siteapi.LineFilterPropertyLeafInput{
+		Kind: siteapi.LineFilterPropertyLeafInputKindProperty, Key: key, Test: siteapi.PropertyTestInput{OneOf: test},
+	})
+}
+
 // lineText is a property test of a line's key by a text test.
-func lineText(key, operator, value string) string {
-	return `{"kind":"property","key":"` + key + `","test":{"kind":"text","operator":"` + operator + `","value":"` + value + `"}}`
+func lineText(t *testing.T, key siteapi.LineKey, operator siteapi.TextOperator, value string) string {
+	t.Helper()
+	return lineTest(t, key, siteapi.NewTextTestInputPropertyTestInputSum(siteapi.TextTestInput{Kind: siteapi.TextTestInputKindText, Operator: operator, Value: value}))
 }
 
 // lineNumber is a property test of a line's key by a number test.
-func lineNumber(key, operator string, value int) string {
-	return `{"kind":"property","key":"` + key + `","test":{"kind":"number","operator":"` + operator + `","value":` + strconv.Itoa(value) + `}}`
+func lineNumber(t *testing.T, key siteapi.LineKey, operator siteapi.NumberOperator, value float64) string {
+	t.Helper()
+	return lineTest(t, key, siteapi.NewNumberTestInputPropertyTestInputSum(siteapi.NumberTestInput{Kind: siteapi.NumberTestInputKindNumber, Operator: operator, Value: value}))
 }
 
-// lineGroup is a line filter of the entries, joined by combinator.
-func lineGroup(combinator string, entries ...string) string {
-	joined := strings.Join(entries, ",")
-	return `{"kind":"group","combinator":"` + combinator + `","entries":[` + joined + `]}`
+// withLine is an order test narrowed by the line filter.
+func withLine(t *testing.T, filter string) siteapi.OptLineFilterInput {
+	t.Helper()
+	return siteapi.NewOptLineFilterInput(testhelper.ConditionInput[siteapi.LineFilterInput](t, filter))
+}
+
+// withSku is an order test narrowed to the Orders holding a line of the sku.
+func withSku(t *testing.T, sku string) siteapi.OptLineFilterInput {
+	t.Helper()
+	return withLine(t, testhelper.GroupOf(t, conditiontree.And, lineText(t, "sku", siteapi.TextOperatorEq, sku)))
 }
 
 // orderWithLine is an order test of a count of at least one Order, narrowed by the line filter.
-func orderWithLine(filter string) string {
-	return `{"kind":"order","test":{"measure":"count","operator":"atLeast","times":1,"line":` + filter + `}}`
+func orderWithLine(t *testing.T, line siteapi.OptLineFilterInput) string {
+	t.Helper()
+	return orderTest(t, siteapi.NewOrderCountTestInputOrderTestInputSum(siteapi.OrderCountTestInput{
+		Measure: siteapi.OrderCountTestInputMeasureCount, Operator: siteapi.EventCountOperatorAtLeast, Times: 1, Line: line,
+	}))
 }
 
 // orderWithSku is an order test of at least one Order holding a line of the sku.
-func orderWithSku(sku string) string {
-	return orderWithLine(lineGroup("and", lineText("sku", "eq", sku)))
+func orderWithSku(t *testing.T, sku string) string {
+	t.Helper()
+	return orderWithLine(t, withSku(t, sku))
 }
 
-// orderRevenueWithSku is an order test of the revenue in USD of the Orders holding a line of the sku.
-func orderRevenueWithSku(operator, amount, sku string) string {
-	return `{"kind":"order","test":{"measure":"revenue","operator":"` + operator + `","amount":"` + amount +
-		`","currency":"USD","line":` + lineGroup("and", lineText("sku", "eq", sku)) + `}}`
+// orderRevenueWithSku is an order test of a least revenue in USD of the Orders holding a line of the sku.
+func orderRevenueWithSku(t *testing.T, amount, sku string) string {
+	t.Helper()
+	return orderTest(t, siteapi.NewOrderRevenueTestInputOrderTestInputSum(siteapi.OrderRevenueTestInput{
+		Measure: siteapi.OrderRevenueTestInputMeasureRevenue, Operator: siteapi.EventCountOperatorAtLeast,
+		Amount: amount, Currency: "USD", Line: withSku(t, sku),
+	}))
 }
 
 // lastOrderWithSku is an order test of the last Order holding a line of the sku, in the last days.
-func lastOrderWithSku(days int, sku string) string {
-	return `{"kind":"order","test":{"measure":"last","when":{"kind":"withinLast","days":` + strconv.Itoa(days) + `},"line":` +
-		lineGroup("and", lineText("sku", "eq", sku)) + `}}`
+func lastOrderWithSku(t *testing.T, days int32, sku string) string {
+	t.Helper()
+	return orderTest(t, siteapi.NewOrderLastTestInputOrderTestInputSum(siteapi.OrderLastTestInput{
+		Measure: siteapi.OrderLastTestInputMeasureLast, When: siteapi.OrderLastWhenInput{OneOf: lastWithin(days)}, Line: withSku(t, sku),
+	}))
 }
 
 func TestALineFilterMatchesTheOrdersWithAMatchingLine(t *testing.T) {
@@ -75,23 +99,23 @@ func TestALineFilterMatchesTheOrdersWithAMatchingLine(t *testing.T) {
 		count       int32
 	}{
 		// Alice's live Order holds X and Y; Bob's holds Y and Z and is cancelled.
-		"a sku of a live Order, not of the cancelled one": {fixtures.SegLinesSkuMemberEmail, fixtures.SegLinesSkuID, orderWithSku("Y"), 1},
-		"a sku of a cancelled Order alone":                {fixtures.SegLinesSkuMemberEmail, fixtures.SegLinesSkuID, orderWithSku("Z"), 0},
+		"a sku of a live Order, not of the cancelled one": {fixtures.SegLinesSkuMemberEmail, fixtures.SegLinesSkuID, orderWithSku(t, "Y"), 1},
+		"a sku of a cancelled Order alone":                {fixtures.SegLinesSkuMemberEmail, fixtures.SegLinesSkuID, orderWithSku(t, "Z"), 0},
 
 		// An empty filter holds for every line, and there is none.
-		"an Order without lines has no line at all": {fixtures.SegLinesNoneMemberEmail, fixtures.SegLinesNoneID, orderWithLine(lineGroup("and")), 0},
-		"an Order without lines has none but Y":     {fixtures.SegLinesNoneMemberEmail, fixtures.SegLinesNoneID, orderWithLine(lineGroup("and", lineText("sku", "neq", "Y"))), 0},
-		"an Order without lines still counts":       {fixtures.SegLinesNoneMemberEmail, fixtures.SegLinesNoneID, orderCount("atLeast", 2, ""), 1},
+		"an Order without lines has no line at all": {fixtures.SegLinesNoneMemberEmail, fixtures.SegLinesNoneID, orderWithLine(t, withLine(t, testhelper.GroupOf(t, conditiontree.And))), 0},
+		"an Order without lines has none but Y":     {fixtures.SegLinesNoneMemberEmail, fixtures.SegLinesNoneID, orderWithLine(t, withLine(t, testhelper.GroupOf(t, conditiontree.And, lineText(t, "sku", siteapi.TextOperatorNeq, "Y")))), 0},
+		"an Order without lines still counts":       {fixtures.SegLinesNoneMemberEmail, fixtures.SegLinesNoneID, orderCount(t, siteapi.EventCountOperatorAtLeast, 2, siteapi.OptInt32{}), 1},
 
 		// 100 and 50 are the whole Orders that hold Y, not the line prices; the Order of Z alone is 400.
-		"the whole net revenue of the Orders with Y": {fixtures.SegLinesRevenueMemberEmail, fixtures.SegLinesRevenueID, orderRevenueWithSku("atLeast", "150.00", "Y"), 1},
-		"no revenue of the Order without Y":          {fixtures.SegLinesRevenueMemberEmail, fixtures.SegLinesRevenueID, orderRevenueWithSku("atLeast", "150.01", "Y"), 0},
-		"the revenue of the Order with Z":            {fixtures.SegLinesRevenueMemberEmail, fixtures.SegLinesRevenueID, orderRevenueWithSku("atLeast", "400.00", "Z"), 1},
+		"the whole net revenue of the Orders with Y": {fixtures.SegLinesRevenueMemberEmail, fixtures.SegLinesRevenueID, orderRevenueWithSku(t, "150.00", "Y"), 1},
+		"no revenue of the Order without Y":          {fixtures.SegLinesRevenueMemberEmail, fixtures.SegLinesRevenueID, orderRevenueWithSku(t, "150.01", "Y"), 0},
+		"the revenue of the Order with Z":            {fixtures.SegLinesRevenueMemberEmail, fixtures.SegLinesRevenueID, orderRevenueWithSku(t, "400.00", "Z"), 1},
 
 		// The Order of Y was placed 5 days ago and the one of Z yesterday.
-		"the last Order with Y":                    {fixtures.SegLinesLastMemberEmail, fixtures.SegLinesLastID, lastOrderWithSku(10, "Y"), 1},
-		"no Order with Y since, though one with Z": {fixtures.SegLinesLastMemberEmail, fixtures.SegLinesLastID, lastOrderWithSku(3, "Y"), 0},
-		"the last Order with Z":                    {fixtures.SegLinesLastMemberEmail, fixtures.SegLinesLastID, lastOrderWithSku(3, "Z"), 1},
+		"the last Order with Y":                    {fixtures.SegLinesLastMemberEmail, fixtures.SegLinesLastID, lastOrderWithSku(t, 10, "Y"), 1},
+		"no Order with Y since, though one with Z": {fixtures.SegLinesLastMemberEmail, fixtures.SegLinesLastID, lastOrderWithSku(t, 3, "Y"), 0},
+		"the last Order with Z":                    {fixtures.SegLinesLastMemberEmail, fixtures.SegLinesLastID, lastOrderWithSku(t, 3, "Z"), 1},
 	} {
 		t.Run(name, func(t *testing.T) {
 			member := env.SiteActor(t, tc.member)
@@ -116,20 +140,20 @@ func TestALineFilterMatchesTheAttributesOfALine(t *testing.T) {
 		filter string
 		count  int32
 	}{
-		"a brand":                            {lineGroup("and", lineText("brand", "eq", "Acme")), 1},
-		"a variant":                          {lineGroup("and", lineText("variant", "eq", "XL")), 1},
-		"a variant set":                      {lineGroup("and", `{"kind":"property","key":"variant","test":{"kind":"presence","operator":"set"}}`), 1},
-		"a category":                         {lineGroup("and", lineText("category", "beginsWith", "Ha")), 1},
-		"a quantity":                         {lineGroup("and", lineNumber("quantity", "gte", 3)), 1},
-		"a quantity no line has":             {lineGroup("and", lineNumber("quantity", "gt", 3)), 0},
-		"a price":                            {lineGroup("and", lineNumber("price", "lt", 10)), 1},
-		"a price no line has":                {lineGroup("and", lineNumber("price", "gt", 25)), 0},
-		"a brand and a price of two lines":   {lineGroup("and", lineText("brand", "eq", "Acme"), lineNumber("price", "lt", 10)), 0},
-		"a variant and a brand of two lines": {lineGroup("and", lineText("variant", "eq", "XL"), lineText("brand", "eq", "Other")), 0},
-		"one of two tests":                   {lineGroup("or", lineText("brand", "eq", "Nope"), lineNumber("price", "lt", 10)), 1},
+		"a brand":                            {testhelper.GroupOf(t, conditiontree.And, lineText(t, "brand", siteapi.TextOperatorEq, "Acme")), 1},
+		"a variant":                          {testhelper.GroupOf(t, conditiontree.And, lineText(t, "variant", siteapi.TextOperatorEq, "XL")), 1},
+		"a variant set":                      {testhelper.GroupOf(t, conditiontree.And, `{"kind":"property","key":"variant","test":{"kind":"presence","operator":"set"}}`), 1},
+		"a category":                         {testhelper.GroupOf(t, conditiontree.And, lineText(t, "category", siteapi.TextOperatorBeginsWith, "Ha")), 1},
+		"a quantity":                         {testhelper.GroupOf(t, conditiontree.And, lineNumber(t, "quantity", siteapi.NumberOperatorGte, 3)), 1},
+		"a quantity no line has":             {testhelper.GroupOf(t, conditiontree.And, lineNumber(t, "quantity", siteapi.NumberOperatorGt, 3)), 0},
+		"a price":                            {testhelper.GroupOf(t, conditiontree.And, lineNumber(t, "price", siteapi.NumberOperatorLt, 10)), 1},
+		"a price no line has":                {testhelper.GroupOf(t, conditiontree.And, lineNumber(t, "price", siteapi.NumberOperatorGt, 25)), 0},
+		"a brand and a price of two lines":   {testhelper.GroupOf(t, conditiontree.And, lineText(t, "brand", siteapi.TextOperatorEq, "Acme"), lineNumber(t, "price", siteapi.NumberOperatorLt, 10)), 0},
+		"a variant and a brand of two lines": {testhelper.GroupOf(t, conditiontree.And, lineText(t, "variant", siteapi.TextOperatorEq, "XL"), lineText(t, "brand", siteapi.TextOperatorEq, "Other")), 0},
+		"one of two tests":                   {testhelper.GroupOf(t, conditiontree.Or, lineText(t, "brand", siteapi.TextOperatorEq, "Nope"), lineNumber(t, "price", siteapi.NumberOperatorLt, 10)), 1},
 	} {
 		t.Run(name, func(t *testing.T) {
-			preview, err := member.SiteSegmentsPreview(t.Context(), previewForm(t, orderWithLine(tc.filter)), params)
+			preview, err := member.SiteSegmentsPreview(t.Context(), previewForm(t, orderWithLine(t, withLine(t, tc.filter))), params)
 
 			require.NoError(t, err)
 			assert.Equal(t, tc.count, preview.Count)
@@ -173,7 +197,7 @@ func TestTheLinesOfAnOrderFollowItsLatestUpdate(t *testing.T) {
 		"the product of the late, older update": {"C", 0},
 	} {
 		t.Run(name, func(t *testing.T) {
-			preview, err := member.SiteSegmentsPreview(t.Context(), previewForm(t, orderWithSku(tc.sku)), params)
+			preview, err := member.SiteSegmentsPreview(t.Context(), previewForm(t, orderWithSku(t, tc.sku)), params)
 
 			require.NoError(t, err)
 			assert.Equal(t, tc.count, preview.Count)
@@ -188,7 +212,7 @@ func TestARefundLeavesTheLinesOfAnOrder(t *testing.T) {
 	recordOrderEvent(t, env, "refunded", noonDaysAgo(1), "Order Refunded", map[string]any{"order_id": "LN-1", "refund_id": "rf-1", "total": 100.0})
 	params := siteapi.SiteSegmentsPreviewParams{WorkspaceID: eid(fixtures.SegLinesSkuID)}
 
-	preview, err := member.SiteSegmentsPreview(t.Context(), previewForm(t, orderWithSku("Y")), params)
+	preview, err := member.SiteSegmentsPreview(t.Context(), previewForm(t, orderWithSku(t, "Y")), params)
 
 	require.NoError(t, err)
 	assert.Equal(t, int32(1), preview.Count)
@@ -203,8 +227,8 @@ func TestAMalformedProductIsSkippedAndTheOrderRecorded(t *testing.T) {
 	params := siteapi.SiteSegmentsPreviewParams{WorkspaceID: eid(fixtures.SegLinesSkuID)}
 
 	for name, leaf := range map[string]string{
-		"its product matches":              orderWithSku("M"),
-		"it counts beside the two she had": orderCount("atLeast", 3, ""),
+		"its product matches":              orderWithSku(t, "M"),
+		"it counts beside the two she had": orderCount(t, siteapi.EventCountOperatorAtLeast, 3, siteapi.OptInt32{}),
 	} {
 		t.Run(name, func(t *testing.T) {
 			preview, err := member.SiteSegmentsPreview(t.Context(), previewForm(t, leaf), params)
@@ -220,7 +244,7 @@ func TestASaveTakesALineFilter(t *testing.T) {
 	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
 	params := siteapi.SiteSegmentsCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
 	form := fakeNewSegmentForm(t, gofakeit.New(1))
-	form.Condition = oneLeaf(t, orderWithSku("Y"))
+	form.Condition = oneLeaf(t, orderWithSku(t, "Y"))
 
 	created, err := mary.SiteSegmentsCreate(t.Context(), form, params)
 
@@ -236,12 +260,12 @@ func TestASaveRefusesALineFilterOnAKeyALineNeverKeeps(t *testing.T) {
 	params := siteapi.SiteSegmentsCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
 
 	for name, filter := range map[string]string{
-		"at the top": lineGroup("and", lineText("url", "eq", "https://example.com/mug")),
-		"nested":     lineGroup("and", lineGroup("or", lineText("sku", "eq", "Y"), lineText("coupon", "eq", "SECRET"))),
+		"at the top": testhelper.GroupOf(t, conditiontree.And, lineText(t, "url", siteapi.TextOperatorEq, "https://example.com/mug")),
+		"nested":     testhelper.GroupOf(t, conditiontree.And, testhelper.GroupOf(t, conditiontree.Or, lineText(t, "sku", siteapi.TextOperatorEq, "Y"), lineText(t, "coupon", siteapi.TextOperatorEq, "SECRET"))),
 	} {
 		t.Run(name, func(t *testing.T) {
 			form := fakeNewSegmentForm(t, gofakeit.New(1))
-			form.Condition = oneLeaf(t, orderWithLine(filter))
+			form.Condition = oneLeaf(t, orderWithLine(t, withLine(t, filter)))
 
 			_, err := mary.SiteSegmentsCreate(t.Context(), form, params)
 

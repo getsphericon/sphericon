@@ -243,7 +243,7 @@ func TestAPostThatOnlyReadsTakesNoKey(t *testing.T) {
 	bearer := env.ScopedBearer(t, apitokens.ScopeTemplatesRead)
 
 	for _, subject := range []string{"one", "two"} {
-		rec := send(t, env, bearer, http.MethodPost, "/api/email-lint-reports", `{"subject":"`+subject+`","doc":[]}`, map[string]string{"Content-Type": jsonType, "Idempotency-Key": "lint-1"})
+		rec := send(t, env, bearer, http.MethodPost, "/api/email-lint-reports", testhelper.JSONOf(t, &externalapi.LintEmailInput{Subject: externalapi.NewOptString(subject), Doc: []externalapi.EmailBlock{}}), map[string]string{"Content-Type": jsonType, "Idempotency-Key": "lint-1"})
 
 		assert.Equal(t, http.StatusOK, rec.Code, "the same key with another body is no refusal on a read")
 	}

@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 )
 
 // writeFields writes one Contact of Acme whose custom fields are the raw JSON values by key, through
@@ -57,7 +58,7 @@ func previewDuff(t *testing.T, c *siteapi.Client, leaf string) int32 {
 // previewIn is the count the Segment preview of the Workspace gives for the leaf.
 func previewIn(t *testing.T, c *siteapi.Client, workspaceID int64, leaf string) int32 {
 	t.Helper()
-	def := `{"kind":"group","combinator":"and","entries":[` + leaf + `]}`
+	def := testhelper.GroupOf(t, conditiontree.And, leaf)
 	// test writes: the Segment preview is the operation under test: every caller asserts the count its date leaf reads in the Workspace's time zone
 	res, err := c.SiteSegmentsPreview(t.Context(), &siteapi.SitePreviewSegmentInput{
 		Condition: siteapi.NewOptSegmentConditionInput(testhelper.ConditionInput[siteapi.SegmentConditionInput](t, def)),

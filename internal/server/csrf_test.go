@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -18,7 +19,7 @@ import (
 // with an optional Sec-Fetch-Site (actors cannot set it or expose the cookies).
 func loginWithFetchSite(t *testing.T, env *testhelper.TestEnv, fetchSite string) *httptest.ResponseRecorder {
 	t.Helper()
-	body := `{"email":"` + fixtures.OwnerJohnEmail + `","password":"` + fixtures.OwnerJohnPassword + `"}`
+	body := testhelper.JSONOf(t, &siteapi.SiteLoginInput{Email: fixtures.OwnerJohnEmail, Password: fixtures.OwnerJohnPassword})
 	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/ui/session", strings.NewReader(body))
 	req.Header.Set("Content-Type", "application/json")
 	if fetchSite != "" {

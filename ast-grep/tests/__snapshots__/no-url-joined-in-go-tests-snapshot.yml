@@ -1,0 +1,90 @@
+id: no-url-joined-in-go-tests
+snapshots:
+  '"/api/contacts/" + id':
+    labels:
+      - source: '"/api/contacts/" + id'
+        style: primary
+        start: 0
+        end: 21
+      - source: +
+        style: secondary
+        start: 17
+        end: 18
+      - source: '"/api/contacts/"'
+        style: secondary
+        start: 0
+        end: 16
+  '"/api/contacts/" + id + "/tags"':
+    labels:
+      - source: '"/api/contacts/" + id + "/tags"'
+        style: primary
+        start: 0
+        end: 31
+      - source: +
+        style: secondary
+        start: 22
+        end: 23
+      - source: '"/tags"'
+        style: secondary
+        start: 24
+        end: 31
+  '"https://example.com/hook?token=" + token':
+    labels:
+      - source: '"https://example.com/hook?token=" + token'
+        style: primary
+        start: 0
+        end: 41
+      - source: +
+        style: secondary
+        start: 34
+        end: 35
+      - source: '"https://example.com/hook?token="'
+        style: secondary
+        start: 0
+        end: 33
+  env.AppURL + "/sign-in":
+    labels:
+      - source: env.AppURL + "/sign-in"
+        style: primary
+        start: 0
+        end: 23
+      - source: +
+        style: secondary
+        start: 11
+        end: 12
+      - source: '"/sign-in"'
+        style: secondary
+        start: 13
+        end: 23
+  'fmt.Sprintf("/ui/workspaces/%d/tags", id)':
+    labels:
+      - source: fmt.Sprintf("/ui/workspaces/%d/tags", id)
+        style: primary
+        start: 0
+        end: 41
+      - source: fmt.Sprintf
+        style: secondary
+        start: 0
+        end: 11
+      - source: '"/ui/workspaces/%d/tags"'
+        style: secondary
+        start: 12
+        end: 36
+      - source: '"/ui/workspaces/%d/tags"'
+        style: secondary
+        start: 12
+        end: 36
+  "func cases() {\n  t.Run(mode, func(t *testing.T) { get(t, \"/api/contacts/\"+id) })\n}\n":
+    labels:
+      - source: '"/api/contacts/"+id'
+        style: primary
+        start: 57
+        end: 76
+      - source: +
+        style: secondary
+        start: 73
+        end: 74
+      - source: '"/api/contacts/"'
+        style: secondary
+        start: 57
+        end: 73

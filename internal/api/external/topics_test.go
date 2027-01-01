@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/apilinks"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
@@ -102,7 +103,7 @@ func TestExternalNoRouteDeletesATopic(t *testing.T) {
 	env := testhelper.Setup(t)
 	bearer := env.ScopedBearer(t, apitokens.ScopeTopicsRead, apitokens.ScopeTopicsWrite)
 
-	rec := send(t, env, bearer, http.MethodDelete, "/api/topics/"+string(entityIDString(fixtures.TopicPromotionsID)), "", nil)
+	rec := send(t, env, bearer, http.MethodDelete, apilinks.TopicsGet(string(entityIDString(fixtures.TopicPromotionsID))).String(), "", nil)
 
 	assert.Contains(t, []int{http.StatusNotFound, http.StatusMethodNotAllowed}, rec.Code)
 	c := env.ExternalScoped(t, apitokens.ScopeTopicsRead)

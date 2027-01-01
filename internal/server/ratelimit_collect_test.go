@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -83,7 +84,13 @@ func TestCollectAnswers429ForOneIPOverItsLimitWhileOthersAreServed(t *testing.T)
 	assert.Equal(t, "application/problem+json", rec.Header().Get("Content-Type"))
 	retryAfter := rec.Header().Get("Retry-After")
 	require.NotEmpty(t, retryAfter)
-	assert.JSONEq(t, `{"code":"rate_limited","title":"Too Many Requests","status":429,"detail":"rate limit exceeded, retry later","retryAfter":`+retryAfter+`}`, rec.Body.String())
+	seconds, err := strconv.Atoi(retryAfter)
+	require.NoError(t, err)
+	want := testhelper.Document(t, map[string]any{
+		"code": "rate_limited", "title": "Too Many Requests", "status": http.StatusTooManyRequests,
+		"detail": "rate limit exceeded, retry later", "retryAfter": seconds,
+	})
+	assert.JSONEq(t, want, rec.Body.String())
 
 	other := postCollect(t, env, collectReq{key: fixtures.AcmeCollectKey, ip: "203.0.113.61"})
 	assert.Equal(t, http.StatusOK, other.Code)
@@ -123,7 +130,7 @@ func TestCrossOrigin429And413CarryCORSHeaders(t *testing.T) {
 	assert.Contains(t, limited.Header().Get("Access-Control-Expose-Headers"), "Retry-After")
 
 	big := postCollect(t, env, collectReq{path: collectIdentify, key: fixtures.GlobexCollectKey, origin: pageOrigin,
-		body: `{"visitorId":"` + strings.Repeat("x", 100) + `"}`})
+		body: testhelper.JSONOf(t, &collectapi.CollectIdentifyInput{VisitorID: strings.Repeat("x", 100)})})
 	require.Equal(t, http.StatusRequestEntityTooLarge, big.Code)
 	assert.Equal(t, pageOrigin, big.Header().Get("Access-Control-Allow-Origin"))
 }
@@ -133,11 +140,11 @@ func TestABatchOrAnIdentifyOverItsCapGets413(t *testing.T) {
 		c.BodyLimits.CollectEvent = 200
 		c.BodyLimits.Collect = 600
 	}))
-	pad := `"` + strings.Repeat("x", 600) + `"`
+	pad := strings.Repeat("x", 600)
 
-	batch := postCollect(t, env, collectReq{key: fixtures.AcmeCollectKey, body: `{"sentAt":"2026-01-01T00:00:00Z","events":[],"pad":` + pad + `}`})
+	batch := postCollect(t, env, collectReq{key: fixtures.AcmeCollectKey, body: testhelper.Document(t, map[string]any{"sentAt": "2026-01-01T00:00:00Z", "events": []any{}, "pad": pad})})
 	// A single identify body is one event-sized payload.
-	identify := postCollect(t, env, collectReq{path: collectIdentify, key: fixtures.AcmeCollectKey, body: `{"visitorId":"v1","traits":{"p":` + pad + `}}`})
+	identify := postCollect(t, env, collectReq{path: collectIdentify, key: fixtures.AcmeCollectKey, body: testhelper.Document(t, map[string]any{"visitorId": "v1", "traits": map[string]any{"p": pad}})})
 
 	for _, refused := range []*httptest.ResponseRecorder{batch, identify} {
 		require.Equal(t, http.StatusRequestEntityTooLarge, refused.Code)
@@ -155,12 +162,13 @@ func TestAnEventOverItsCapIsRefusedAloneInItsBatch(t *testing.T) {
 	const eventCap = 200
 	env := testhelper.Setup(t, testhelper.WithConfig(func(c *config.Config) { c.BodyLimits.CollectEvent = eventCap }))
 	event := func(id string, size int) string {
-		head := `{"visitorId":"v1","action":"viewed","clientEventId":"` + id + `","properties":{"p":""}}`
+		head := testhelper.Document(t, map[string]any{"visitorId": "v1", "action": "viewed", "clientEventId": id, "properties": map[string]any{"p": ""}})
 		return strings.Replace(head, `"p":"`, `"p":"`+strings.Repeat("x", size-len(head)), 1)
 	}
 
-	rec := postCollect(t, env, collectReq{key: fixtures.AcmeCollectKey, body: `{"sentAt":"2026-01-01T00:00:00Z","events":[` +
-		event("a", eventCap) + `,` + event("b", eventCap+1) + `,` + event("c", eventCap) + `]}`})
+	rec := postCollect(t, env, collectReq{key: fixtures.AcmeCollectKey, body: testhelper.Document(t, map[string]any{"sentAt": "2026-01-01T00:00:00Z", "events": []json.RawMessage{
+		json.RawMessage(event("a", eventCap)), json.RawMessage(event("b", eventCap+1)), json.RawMessage(event("c", eventCap)),
+	}})})
 
 	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
 	var answer collectapi.CollectEventsResult

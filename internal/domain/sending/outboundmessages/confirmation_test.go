@@ -12,13 +12,15 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/origin"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/messagekind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 )
 
 // confirmLink finds the confirmation link in a rendered message.
-var confirmLink = regexp.MustCompile(regexp.QuoteMeta(trackingBase+"/e/confirm/") + `([A-Za-z0-9_\-.]+)`)
+var confirmLink = regexp.MustCompile(regexp.QuoteMeta(paths.ConfirmEndpoint.Link("").On(origin.Origin(trackingBase))) + `([A-Za-z0-9_\-.]+)`)
 
 // acmeConfirmation is the confirmation email Acme sets up, its texts holding what Liquid and HTML
 // would read as their own.
@@ -57,7 +59,7 @@ func TestConfirmationEmailCarriesItsLinkAndNothingOfMarketing(t *testing.T) {
 	assert.Contains(t, msg.Text, "100 Market Street\r\nSpringfield, IL 62701\r\nUnited States")
 	assert.Contains(t, msg.HTML, "#1a73e8", "the Brand kit's accent")
 	assert.Empty(t, msg.ListUnsubscribeURL)
-	for _, link := range []string{trackingBase + "/e/o/", trackingBase + "/e/c/", trackingBase + "/e/u/"} {
+	for _, link := range []string{paths.OpenEndpoint.Link("").On(origin.Origin(trackingBase)), paths.ClickEndpoint.Link("").On(origin.Origin(trackingBase)), paths.UnsubscribeEndpoint.Link("").On(origin.Origin(trackingBase))} {
 		assert.NotContains(t, msg.HTML, link, "no pixel, rewritten link or unsubscribe link")
 	}
 	require.Regexp(t, confirmLink, msg.HTML, "the Confirm button carries the link")

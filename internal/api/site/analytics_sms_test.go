@@ -1,7 +1,6 @@
 package site_test
 
 import (
-	"fmt"
 	"net/http"
 	"testing"
 	"time"
@@ -12,6 +11,8 @@ import (
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/applink"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -46,7 +47,7 @@ func TestSiteAnalyticsSmsMapsTheModule(t *testing.T) {
 // A report is a path of its own per Channel, so a Channel the app does not know has none.
 func TestSiteAnalyticsOfAnUnknownChannelIsNotFound(t *testing.T) {
 	env := testhelper.Setup(t)
-	path := fmt.Sprintf("/ui/workspaces/%d/analytics/web-push", fixtures.AcmeID)
+	path := applink.At(paths.Site, "workspaces", testhelper.ID(fixtures.AcmeID), "analytics", "web-push").String()
 
 	status, _ := siteGet(t, env, fixtures.OwnerJohnEmail, path)
 

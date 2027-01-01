@@ -1,13 +1,13 @@
 package external_test
 
 import (
-	"fmt"
+	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
-	"strings"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -21,14 +21,27 @@ import (
 
 // appWebhook is a webhook of the Meta app holding the changes.
 func appWebhook(changes ...string) string {
-	return `{"object":"whatsapp_business_account","entry":[{"id":"2000000001","changes":[` + strings.Join(changes, ",") + `]}]}`
+	return webhookJSON(map[string]any{
+		"object": "whatsapp_business_account",
+		"entry": []any{map[string]any{
+			"id":      "2000000001",
+			"changes": lo.Map(changes, func(change string, _ int) json.RawMessage { return json.RawMessage(change) }),
+		}},
+	})
 }
 
 // preferenceChange is the recipient's choice about the marketing of the number.
 func preferenceChange(number, choice, at string) string {
-	return fmt.Sprintf(`{"field":"user_preferences","value":{"messaging_product":"whatsapp","metadata":{"phone_number_id":%q},`+
-		`"user_preferences":[{"wa_id":%q,"category":"marketing_messages","value":%q,"timestamp":%q}]}}`,
-		number, whatsAppRecipient[1:], choice, at)
+	return userPreferences(number, map[string]any{"wa_id": whatsAppRecipient[1:]}, choice, at)
+}
+
+// userPreferences is the change telling the choice of the person, named by the members of who,
+// about the marketing of the number.
+func userPreferences(number string, who map[string]any, choice, at string) string {
+	return webhookJSON(map[string]any{"field": "user_preferences", "value": map[string]any{
+		"messaging_product": "whatsapp", "metadata": map[string]any{"phone_number_id": number},
+		"user_preferences": []any{lo.Assign(who, map[string]any{"category": "marketing_messages", "value": choice, "timestamp": at})},
+	}})
 }
 
 func (e whatsAppEnv) deliverToApp(t *testing.T, changes ...string) int {
@@ -135,9 +148,10 @@ func TestExternalWhatsAppStopAndResumeAtTheAppsAddressChangeTheConsent(t *testin
 func TestExternalWhatsAppHandsEachChangeToItsNumber(t *testing.T) {
 	env := confirmedWhatsApp(t)
 	sent := env.send(t, "one", env.second, plainTemplate())
-	status := fmt.Sprintf(`{"field":"messages","value":{"messaging_product":"whatsapp","metadata":{"phone_number_id":%q},`+
-		`"statuses":[{"id":"wamid.fixture-1","status":"delivered","timestamp":%q,"recipient_id":%q}]}}`,
-		secondWhatsAppNumber, inMinutes(1), whatsAppRecipient[1:])
+	status := webhookJSON(map[string]any{"field": "messages", "value": map[string]any{
+		"messaging_product": "whatsapp", "metadata": map[string]any{"phone_number_id": secondWhatsAppNumber},
+		"statuses": []any{map[string]any{"id": "wamid.fixture-1", "status": "delivered", "timestamp": inMinutes(1), "recipient_id": whatsAppRecipient[1:]}},
+	}})
 
 	code := env.deliverToApp(t, status, preferenceChange("9999999999", "stop", inMinutes(1)))
 

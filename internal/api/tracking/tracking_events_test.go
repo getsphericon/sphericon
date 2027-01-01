@@ -2,6 +2,7 @@ package tracking_test
 
 import (
 	"net/http"
+	"strings"
 	"testing"
 	"time"
 
@@ -13,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/jobs"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -29,7 +31,7 @@ func openPath(t *testing.T, env *testhelper.TestEnv, messageID int64) string {
 	t.Helper()
 	token, err := env.Tracker.Token(env.Tracked(t, messageID))
 	require.NoError(t, err)
-	return "/e/o/" + token
+	return paths.OpenEndpoint.Link(token).String()
 }
 
 func linkClicks(t *testing.T, env *testhelper.TestEnv) map[string]int32 {
@@ -98,7 +100,7 @@ func TestEveryClickIsAnEventWithItsURLAndTheReportListsTheLinks(t *testing.T) {
 	for _, dest := range []string{linkA, linkA, linkB} {
 		link, err := env.Tracker.ClickURL(env.Tracked(t, fixtures.OutboundMessageTrackingSampleID), dest)
 		require.NoError(t, err)
-		resp := trackingGet(t, env, "/e/c/"+link[len(env.Tracker.Origin()+"/e/c/"):])
+		resp := trackingGet(t, env, strings.TrimPrefix(link, env.Tracker.Origin()))
 		assert.Equal(t, http.StatusFound, resp.Code)
 		assert.Equal(t, dest, resp.Header().Get("Location"))
 	}

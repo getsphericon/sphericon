@@ -56,7 +56,7 @@ func TestASuffixFilledByItsPlatformIsAPaidVisitOfTheCampaign(t *testing.T) {
 			tt := tests[link.ID]
 			for _, source := range tt.sources {
 				filled := strings.NewReplacer(append(tt.placeholders, "{{site_source_name}}", source)...).Replace(link.Suffix)
-				entry, ok := visitstart.Read("https://shop.example/pricing?"+filled, tt.referrer)
+				entry, ok := visitstart.Read(shopPage(filled), tt.referrer)
 				require.True(t, ok)
 
 				got, ok := visitsource.OfVisit(entry, nil, nil)
@@ -70,13 +70,18 @@ func TestASuffixFilledByItsPlatformIsAPaidVisitOfTheCampaign(t *testing.T) {
 	}
 }
 
+// shopPage is a landing page of a shop with the query as a platform wrote it, unescaped.
+func shopPage(query string) string {
+	return (&url.URL{Scheme: "https", Host: "shop.example", Path: "/pricing", RawQuery: query}).String()
+}
+
 // A name a platform left unescaped cuts off what follows it, so the id comes before the name.
 func TestTheCampaignIDSurvivesANameLeftUnescaped(t *testing.T) {
 	ids := strings.NewReplacer("{campaignid}", "120", "{CampaignId}", "120", "__CAMPAIGN_ID__", "120", "{{campaign.id}}", "120")
 	names := strings.NewReplacer("{_campaignname}", "A #1 & more", "{Campaign}", "A #1 & more",
 		"__CAMPAIGN_NAME__", "A #1 & more", "{{campaign.name}}", "A #1 & more", "{{site_source_name}}", "fb")
 	for _, link := range adlinks.All() {
-		entry, ok := visitstart.Read("https://shop.example/pricing?"+names.Replace(ids.Replace(link.Suffix)), "")
+		entry, ok := visitstart.Read(shopPage(names.Replace(ids.Replace(link.Suffix))), "")
 		require.True(t, ok)
 		assert.Equal(t, "120", entry.Campaign["utm_id"], link.ID)
 	}

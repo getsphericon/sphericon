@@ -38,22 +38,33 @@ type standingOrder struct {
 	refunds                                                  []string // amounts; the refund's id is its place
 }
 
-func (o standingOrder) node() string {
+func (o standingOrder) node(t *testing.T) string {
+	t.Helper()
 	currency := cmp.Or(o.currency, "USD")
-	cancelled := ""
-	if o.cancelledAt != "" {
-		cancelled = fmt.Sprintf(`"cancelledAt":%q,`, o.cancelledAt)
+	money := func(amount string) map[string]any {
+		return map[string]any{"shopMoney": map[string]any{"amount": amount, "currencyCode": currency}}
 	}
-	refunds := lo.Map(o.refunds, func(total string, i int) string {
-		return fmt.Sprintf(`{"id":"gid://shopify/Refund/%s%d","createdAt":%q,"transactions":{"nodes":[`+
-			`{"kind":"REFUND","status":"SUCCESS","amountSet":{"shopMoney":{"amount":%q,"currencyCode":%q}}}]},`+
-			`"refundLineItems":{"nodes":[]}}`, o.id, i+1, o.updatedAt, total, currency)
+	refunds := lo.Map(o.refunds, func(total string, i int) map[string]any {
+		return map[string]any{
+			"id": fmt.Sprintf("gid://shopify/Refund/%s%d", o.id, i+1), "createdAt": o.updatedAt,
+			"transactions":    map[string]any{"nodes": []any{map[string]any{"kind": "REFUND", "status": "SUCCESS", "amountSet": money(total)}}},
+			"refundLineItems": map[string]any{"nodes": []any{}},
+		}
 	})
-	return fmt.Sprintf(`{"id":"gid://shopify/Order/%s","processedAt":%q,"updatedAt":%q,%s"displayFinancialStatus":"PAID","email":%q,`+
-		`"totalReceivedSet":{"shopMoney":{"amount":%q,"currencyCode":%q}},"lineItems":{"nodes":[{"id":"gid://shopify/LineItem/1",`+
-		`"title":%q,"sku":"STP-1","currentQuantity":1,"originalUnitPriceSet":{"shopMoney":{"amount":"5.00","currencyCode":%q}}}]},"refunds":[%s]}`,
-		o.id, o.processedAt, o.updatedAt, cancelled, cmp.Or(o.email, fixtures.ContactCappedDanEmail), o.total, currency,
-		o.lineName, currency, strings.Join(refunds, ","))
+	node := map[string]any{
+		"id": "gid://shopify/Order/" + o.id, "processedAt": o.processedAt, "updatedAt": o.updatedAt,
+		"displayFinancialStatus": "PAID", "email": cmp.Or(o.email, fixtures.ContactCappedDanEmail),
+		"totalReceivedSet": money(o.total),
+		"lineItems": map[string]any{"nodes": []any{map[string]any{
+			"id": "gid://shopify/LineItem/1", "title": o.lineName, "sku": "STP-1", "currentQuantity": 1,
+			"originalUnitPriceSet": money("5.00"),
+		}}},
+		"refunds": refunds,
+	}
+	if o.cancelledAt != "" {
+		node["cancelledAt"] = o.cancelledAt
+	}
+	return testhelper.Document(t, node)
 }
 
 // standingStore answers for the orders a test says stand in the store now.
@@ -84,11 +95,11 @@ func (s *standingStore) reply(t *testing.T, req *http.Request) (*http.Response, 
 	switch {
 	case strings.Contains(operation.Query, "query Order("):
 		id, _ := operation.Variables["id"].(string)
-		_, err = fmt.Fprintf(response, `{"data":{"order":%s}}`, s.orders[strings.TrimPrefix(id, "gid://shopify/Order/")].node())
+		_, err = fmt.Fprintf(response, `{"data":{"order":%s}}`, s.orders[strings.TrimPrefix(id, "gid://shopify/Order/")].node(t))
 	case strings.Contains(operation.Query, "currentAppInstallation"):
 		return storeAccessScopeResponse(response)
 	case strings.Contains(operation.Query, "query Orders"):
-		nodes := lo.MapToSlice(s.orders, func(_ string, o standingOrder) string { return o.node() })
+		nodes := lo.MapToSlice(s.orders, func(_ string, o standingOrder) string { return o.node(t) })
 		_, err = fmt.Fprintf(response, `{"data":{"orders":{"nodes":[%s],"pageInfo":{"hasNextPage":false}}}}`, strings.Join(nodes, ","))
 	default:
 		_, err = s.webhooks.Reply(response, operation.Query, operation.Variables)

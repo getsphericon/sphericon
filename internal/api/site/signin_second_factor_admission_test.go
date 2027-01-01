@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/membership"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/pagelinks"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/signinreason"
 )
@@ -60,7 +61,7 @@ func TestSigninWithASecondFactorAnInvitationIsAcceptedOnlyAfterTheSecondStep(t *
 
 	challengeOf(t, resp)
 	page := pageAfterSecondStep(t, resp)
-	assert.Equal(t, "/invitations/"+token, page)
+	assert.Equal(t, pagelinks.InvitationsToken(token).String(), page)
 	before := samRoles(t, env, fixtures.InitechID)
 	assert.Empty(t, before, "no Membership before the second step")
 	pending := pendingInvitationIDs(t, env, fixtures.SecondFactorSamEmail)
@@ -101,7 +102,7 @@ func TestSigninWithASecondFactorAJoinLinkJoinsOnlyAfterTheSecondStep(t *testing.
 
 	challengeOf(t, resp)
 	page := pageAfterSecondStep(t, resp)
-	assert.Equal(t, "/join/"+token, page)
+	assert.Equal(t, pagelinks.JoinToken(token).String(), page)
 	before := samRoles(t, env, fixtures.AcmeID)
 	assert.Empty(t, before, "no Membership before the second step")
 
@@ -121,6 +122,6 @@ func TestSigninAnInvitationForAnotherAccountIsRefusedBeforeItsSecondFactorIsAske
 
 	resp := signInToAcceptHolding(t, fake, env.NewRedirectBrowser(t), oscars, fixtures.InvitationAcmeOscarToken)
 
-	reason := refusalCode(t, resp, "/invitations/"+fixtures.InvitationAcmeOscarToken)
+	reason := refusalCode(t, resp, pagelinks.InvitationsToken(fixtures.InvitationAcmeOscarToken).String())
 	assert.Equal(t, signinreason.InvitationEmailMismatch, reason)
 }

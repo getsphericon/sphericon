@@ -85,8 +85,8 @@ func TestAnImageKeepsItsWidthInTheEmailCappedAtTheRoom(t *testing.T) {
 
 // A recipient who has the value reads it, one who has not reads the fallback, both escaped at send.
 func TestAVariableWithAFallbackRendersTheValueOrTheFallback(t *testing.T) {
-	doc := []byte(`[{"type":"paragraph","content":[{"type":"text","text":"Hi ","styles":{}},` +
-		`{"type":"variable","props":{"name":"first_name","fallback":"<you> & O'Neil | % :"}}]}]`)
+	doc := []byte(`[{"type":"paragraph","content":[{"type":"text","text":"Hi ","styles":{}},
+		{"type":"variable","props":{"name":"first_name","fallback":"<you> & O'Neil | % :"}}]}]`)
 	body, err := emailblocksrender.Render(doc, style, "")
 	require.NoError(t, err)
 
@@ -101,10 +101,10 @@ func TestAVariableWithAFallbackRendersTheValueOrTheFallback(t *testing.T) {
 
 // Two texts side by side, or a text before a variable, make no tag: what was typed is what arrives.
 func TestBracesOfAdjacentTextsReachTheRecipientAsTyped(t *testing.T) {
-	doc := []byte(`[{"type":"paragraph","content":[` +
-		`{"type":"text","text":"a {","styles":{}},{"type":"text","text":"{ first_name }} b {","styles":{}},` +
-		`{"type":"variable","props":{"name":"first_name"}},{"type":"text","text":" {","styles":{}},` +
-		`{"type":"text","text":"% if a %}","styles":{}}]}]`)
+	doc := []byte(`[{"type":"paragraph","content":[
+		{"type":"text","text":"a {","styles":{}},{"type":"text","text":"{ first_name }} b {","styles":{}},
+		{"type":"variable","props":{"name":"first_name"}},{"type":"text","text":" {","styles":{}},
+		{"type":"text","text":"% if a %}","styles":{}}]}]`)
 	body, err := emailblocksrender.Render(doc, style, "")
 	require.NoError(t, err)
 

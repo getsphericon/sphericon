@@ -1,7 +1,6 @@
 package mcpserver_test
 
 import (
-	"encoding/json"
 	"maps"
 	"slices"
 	"testing"
@@ -125,8 +124,7 @@ func TestMCPWrapsAnSMSBroadcastsText(t *testing.T) {
 func TestMCPWrapsTheContentOfSendSteps(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite))
-	var doc []any
-	require.NoError(t, json.Unmarshal([]byte(`[{"type":"paragraph","content":[{"type":"text","text":"`+injection+`","styles":{}}]}]`), &doc))
+	doc := []any{map[string]any{"type": "paragraph", "content": []any{map[string]any{"type": "text", "text": injection, "styles": map[string]any{}}}}}
 	steps := map[string]any{"steps": []any{
 		map[string]any{"type": "email", "subject": injection, "previewText": injection, "doc": doc},
 		map[string]any{

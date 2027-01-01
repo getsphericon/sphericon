@@ -13,6 +13,7 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 )
 
 // previewed is the emails of the Contacts a preview shows.
@@ -43,7 +44,12 @@ func TestSiteSegmentsPreviewCountsMatchingContacts(t *testing.T) {
 	env := testhelper.Setup(t)
 	dwight := env.SiteActor(t, fixtures.DunderOwnerDwightEmail)
 	params := siteapi.SiteSegmentsPreviewParams{WorkspaceID: eid(fixtures.DunderID)}
-	monthAgo := time.Now().AddDate(0, 0, -30).UTC().Format(time.DateOnly)
+	beforeAMonthAgo := testhelper.JSONOf(t, &siteapi.CustomFieldLeafInput{
+		Kind: siteapi.CustomFieldLeafInputKindCustomField, Key: "renews_at",
+		Test: siteapi.CustomFieldTestInput{OneOf: siteapi.NewMomentTestInputCustomFieldTestInputSum(siteapi.MomentTestInput{
+			Kind: siteapi.MomentTestInputKindMoment, Operator: siteapi.MomentOperatorBefore, Day: time.Now().AddDate(0, 0, -30).UTC(),
+		})},
+	})
 
 	for name, tc := range map[string]struct {
 		leaf  string
@@ -53,11 +59,11 @@ func TestSiteSegmentsPreviewCountsMatchingContacts(t *testing.T) {
 		"a number equal to the text":   {`{"kind":"customField","key":"seats","test":{"kind":"text","operator":"eq","value":"12"}}`, 1},
 		"the number written otherwise": {`{"kind":"customField","key":"seats","test":{"kind":"text","operator":"eq","value":"12.0"}}`, 1},
 		"another number":               {`{"kind":"customField","key":"seats","test":{"kind":"text","operator":"eq","value":"13"}}`, 0},
-		"the nine Contacts but the one with the number": {negated(`{"kind":"customField","key":"seats","test":{"kind":"text","operator":"eq","value":"12"}}`), 8},
+		"the nine Contacts but the one with the number": {negated(t, `{"kind":"customField","key":"seats","test":{"kind":"text","operator":"eq","value":"12"}}`), 8},
 		"at least a number":                             {`{"kind":"customField","key":"seats","test":{"kind":"number","operator":"gte","value":10}}`, 1},
 		"more than the number":                          {`{"kind":"customField","key":"seats","test":{"kind":"number","operator":"gt","value":12}}`, 0},
 		"in the last days":                              {`{"kind":"customField","key":"renews_at","test":{"kind":"withinLast","days":7}}`, 1},
-		"before a day":                                  {`{"kind":"customField","key":"renews_at","test":{"kind":"moment","operator":"before","day":"` + monthAgo + `"}}`, 0},
+		"before a day":                                  {beforeAMonthAgo, 0},
 		"an Event once":                                 {`{"kind":"event","selection":{"kind":"customer","action":"signed_up"},"operator":"atLeast","times":1,"withinDays":30}`, 1},
 		"one Event is not two":                          {`{"kind":"event","selection":{"kind":"customer","action":"signed_up"},"operator":"atLeast","times":2,"withinDays":30}`, 0},
 	} {
@@ -82,8 +88,8 @@ func TestSiteSegmentsPreviewRefusesATestThatDoesNotFit(t *testing.T) {
 			"condition.entries[0].entries[0].selection",
 		},
 		"a number test of a text property": {
-			`{"kind":"event","selection":{"kind":"system","action":"contact.tagged","channels":[]},"operator":"atLeast","times":1,"filter":{"kind":"group","combinator":"and","entries":[` +
-				`{"kind":"group","combinator":"or","not":true,"entries":[{"kind":"property","key":"tag","test":{"kind":"number","operator":"gt","value":2}}]}]}}`,
+			`{"kind":"event","selection":{"kind":"system","action":"contact.tagged","channels":[]},"operator":"atLeast","times":1,"filter":{"kind":"group","combinator":"and","entries":[
+{"kind":"group","combinator":"or","not":true,"entries":[{"kind":"property","key":"tag","test":{"kind":"number","operator":"gt","value":2}}]}]}}`,
 			"condition.entries[0].filter.entries[0].entries[0].test",
 		},
 		"a Channel the action has no Events of": {
@@ -153,7 +159,8 @@ func TestSiteSegmentsStoreTheTestsAsSent(t *testing.T) {
 
 			require.NoError(t, err)
 			stored := testhelper.JSONOf(t, &created.Condition)
-			assert.JSONEq(t, `{"kind":"group","combinator":"and","entries":[`+leaf+`]}`, stored)
+			sent := testhelper.GroupOf(t, conditiontree.And, leaf)
+			assert.JSONEq(t, sent, stored)
 		})
 	}
 }
@@ -261,7 +268,7 @@ func TestSiteSegmentsPreviewReportsTheContactsLeftOutForUnknownEngagement(t *tes
 		count, unknown int32
 	}{
 		"opened nothing":          {openedNothing, 1, 2},
-		"its negation":            {negated(openedNothing), 0, 2},
+		"its negation":            {negated(t, openedNothing), 0, 2},
 		"a test of no engagement": {`{"kind":"attribute","attribute":"email","test":{"kind":"presence","operator":"set"}}`, 2, 0},
 	} {
 		t.Run(name, func(t *testing.T) {

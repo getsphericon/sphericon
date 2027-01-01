@@ -138,7 +138,7 @@ func TestARetryAfterALostAnswerReturnsTheSameMessageWithOneProviderCall(t *testi
 func TestARetryWhileTheFirstSendHoldsTheKeyAnswers409(t *testing.T) {
 	env := testhelper.Setup(t)
 	bearer := env.ScopedBearer(t, apitokens.ScopeEmailsSend)
-	body := fmt.Sprintf(`{"template_id":%q,"destination":"busy@example.com"}`, templateID(variablesTemplate(env.Unscoped)))
+	body := testhelper.JSONOf(t, &externalapi.SendTransactionalEmailInput{TemplateID: templateID(variablesTemplate(env.Unscoped)), Destination: "busy@example.com"})
 	keys := testhelper.Module[*idempotencykeys.Module](env)
 	tokenID, err := env.Unscoped.APIToken.Query().Where(apitoken.Prefix(credentials.APIToken.Parse(bearer).Prefix)).OnlyID(t.Context())
 	require.NoError(t, err)

@@ -12,12 +12,13 @@ import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/apilinks"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
 func TestExternalConnectionReadScopesAndRedaction(t *testing.T) {
 	env := testhelper.Setup(t)
-	path := "/api/connections/" + string(entityIDString(fixtures.ConnectionAcmeVonageID))
+	path := apilinks.ConnectionsGet(string(entityIDString(fixtures.ConnectionAcmeVonageID))).String()
 	get := func(bearer string) *httptest.ResponseRecorder {
 		req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, path, nil)
 		req.Header.Set("Authorization", "Bearer "+bearer)

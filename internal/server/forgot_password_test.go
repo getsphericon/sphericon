@@ -11,6 +11,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
+	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -23,7 +24,7 @@ const (
 
 func forgot(t *testing.T, env *testhelper.TestEnv, email string) *httptest.ResponseRecorder {
 	t.Helper()
-	return postJSON(t, env, forgotPath, `{"email":"`+email+`"}`, nil)
+	return postJSON(t, env, forgotPath, testhelper.JSONOf(t, &siteapi.SiteForgotPasswordInput{Email: siteapi.EmailAddress(email)}), nil)
 }
 
 func forgotEnv(t *testing.T, perAddress, perIP int) *testhelper.TestEnv {

@@ -1,0 +1,62 @@
+id: no-json-joined-in-go-tests
+snapshots:
+  '`[{"kind":"tag"},` + leaf + `]`':
+    labels:
+      - source: '`[{"kind":"tag"},` + leaf + `]`'
+        style: primary
+        start: 0
+        end: 31
+      - source: +
+        style: secondary
+        start: 26
+        end: 27
+      - source: '`[{"kind":"tag"},`'
+        style: secondary
+        start: 0
+        end: 18
+  '`{"email":"` + email + `"}`':
+    labels:
+      - source: '`{"email":"` + email + `"}`'
+        style: primary
+        start: 0
+        end: 27
+      - source: +
+        style: secondary
+        start: 21
+        end: 22
+      - source: '`{"email":"`'
+        style: secondary
+        start: 0
+        end: 12
+  'fmt.Sprintf(`{"currentPassword":%q}`, password)':
+    labels:
+      - source: fmt.Sprintf(`{"currentPassword":%q}`, password)
+        style: primary
+        start: 0
+        end: 47
+      - source: fmt.Sprintf
+        style: secondary
+        start: 0
+        end: 11
+      - source: '`{"currentPassword":%q}`'
+        style: secondary
+        start: 12
+        end: 36
+      - source: '`{"currentPassword":%q}`'
+        style: secondary
+        start: 12
+        end: 36
+  'same := got == `{"value":"` + value + `"}`':
+    labels:
+      - source: '`{"value":"` + value + `"}`'
+        style: primary
+        start: 15
+        end: 42
+      - source: +
+        style: secondary
+        start: 36
+        end: 37
+      - source: '`{"value":"`'
+        style: secondary
+        start: 15
+        end: 27

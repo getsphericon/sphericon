@@ -10,6 +10,7 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/createdvia"
 )
 
@@ -34,9 +35,21 @@ func TestSiteSegmentsPreviewTestsWhatAContactWasCreatedVia(t *testing.T) {
 			env := testhelper.Setup(t)
 			rhea := env.SiteActor(t, fixtures.ContactRecordsOwnerRheaEmail)
 			params := siteapi.SiteSegmentsPreviewParams{WorkspaceID: eid(fixtures.ContactRecordsID)}
-			condition := `{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"eq","value":"` + fixtures.ContactRecordsNoraEmail + `"}},` +
-				`{"kind":"event","selection":{"kind":"system","action":"contact.created","channels":[]},"operator":"atLeast","times":1,"filter":{"kind":"group","combinator":"and","entries":[` +
-				`{"kind":"property","key":"createdVia","test":{"kind":"text","operator":"eq","value":"` + via + `"}}]}}]}`
+			condition := testhelper.GroupOf(t, conditiontree.And,
+				testhelper.JSONOf(t, &siteapi.AttributeLeafInput{
+					Kind: siteapi.AttributeLeafInputKindAttribute, Attribute: siteapi.ContactAttributeEmail,
+					Test: siteapi.AttributeTestInput{OneOf: siteapi.NewTextTestInputAttributeTestInputSum(siteapi.TextTestInput{
+						Kind: siteapi.TextTestInputKindText, Operator: siteapi.TextOperatorEq, Value: fixtures.ContactRecordsNoraEmail,
+					})},
+				}),
+				testhelper.JSONOf(t, &siteapi.EventLeafInput{
+					Kind: siteapi.EventLeafInputKindEvent,
+					Selection: siteapi.EventCountSelectionInput{OneOf: siteapi.NewCountSystemEventSelectionInputEventCountSelectionInputSum(siteapi.CountSystemEventSelectionInput{
+						Kind: siteapi.CountSystemEventSelectionInputKindSystem, Action: siteapi.CountSystemEventActionContactCreated, Channels: []siteapi.ChannelStateChannel{},
+					})},
+					Operator: siteapi.EventCountOperatorAtLeast, Times: 1,
+					Filter: siteapi.NewOptEventFilterInput(propertyIs("createdVia", via)),
+				}))
 			form := &siteapi.SitePreviewSegmentInput{
 				Condition: siteapi.NewOptSegmentConditionInput(testhelper.ConditionInput[siteapi.SegmentConditionInput](t, condition)),
 			}

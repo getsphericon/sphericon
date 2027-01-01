@@ -1,0 +1,11 @@
+id: no-json-joined-in-go-tests
+valid:
+  - 'testhelper.JSONOf(t, &siteapi.SiteSecondFactorStartInput{})'
+  - 'send(t, `{"name":"Renamed"}`)'
+  - '`{{ name }}` + text'
+  - 'same := got == `{"value":"a+b"}`'
+invalid:
+  - '`{"email":"` + email + `"}`'
+  - '`[{"kind":"tag"},` + leaf + `]`'
+  - 'fmt.Sprintf(`{"currentPassword":%q}`, password)'
+  - 'same := got == `{"value":"` + value + `"}`'

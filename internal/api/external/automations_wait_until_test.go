@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"slices"
 	"testing"
+	"uuid"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -17,19 +18,28 @@ import (
 // The id a Wait until of these tests is written with.
 const waitUntilID = "6c1f3a2e-8d4b-4e5f-9a7c-1b2d3e4f5a01"
 
-// nextWorkdayAtNine is "the next weekday at 9:00" as a client writes it (ADR 0126).
-const nextWorkdayAtNine = `{"id":"` + waitUntilID + `","type":"wait_until",` +
-	`"until":{"form":"time_of_day","localTime":"09:00","weekdays":["monday","tuesday","wednesday","thursday","friday"]}}`
+// stepID is the id a client writes a Step or a path with.
+func stepID(id string) externalapi.OptStepID {
+	return externalapi.NewOptStepID(externalapi.StepID(uuid.MustParse(id)))
+}
 
-// saveWaitUntil creates an Automation whose root path holds the Wait until written as doc, then
+// nextWorkdayAtNine is "the next weekday at 9:00" as a client writes it (ADR 0126).
+func nextWorkdayAtNine(t *testing.T) externalapi.WaitUntilStepInput {
+	t.Helper()
+	step := testhelper.ExternalWaitUntil(t, `{"type":"wait_until","until":{"form":"time_of_day","localTime":"09:00","weekdays":["monday","tuesday","wednesday","thursday","friday"]}}`)
+	step.ID = stepID(waitUntilID)
+	return step
+}
+
+// saveWaitUntil creates an Automation whose root path holds the Wait until given, then
 // an email, through the client c.
-func saveWaitUntil(t *testing.T, c *externalapi.Client, doc string) (*externalapi.AutomationResource, error) {
+func saveWaitUntil(t *testing.T, c *externalapi.Client, step externalapi.WaitUntilStepInput) (*externalapi.AutomationResource, error) {
 	t.Helper()
 	// test writes: saving the wait-until step through /api is the operation under test: every caller asserts the refusal of what the contract does not allow
 	return testhelper.ResponseOf(c.AutomationsCreate(t.Context(), &externalapi.CreateAutomationInput{
 		Name: "Mornings", Trigger: testhelper.ExternalTrigger("signup"),
 		Steps: externalapi.NewOptAutomationPathInput(testhelper.ExternalPath(
-			testhelper.ExternalWaitUntil(t, doc),
+			step,
 			externalapi.EmailStepInput{Subject: "Good morning", Doc: testhelper.ExternalBlocks(t, testhelper.ParagraphBlocks("Good morning"))},
 		)),
 	}, externalapi.AutomationsCreateParams{}))
@@ -41,12 +51,12 @@ func saveWaitUntil(t *testing.T, c *externalapi.Client, doc string) (*externalap
 func TestExternalAutomationKeepsAWaitUntil(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, stepAuthorScopes...)
-	everyDay := `{"type":"split","paths":[{"weight":50,"steps":[` +
-		`{"type":"wait_until","until":{"form":"time_of_day","localTime":"18:30"}}]},{"weight":50,"steps":[]}]}`
+	everyDay := `{"type":"split","paths":[{"weight":50,"steps":[{"type":"wait_until","until":{"form":"time_of_day","localTime":"18:30"}}]},{"weight":50,"steps":[]}]}`
+	written := nextWorkdayAtNine(t)
 	created, err := c.AutomationsCreate(t.Context(), &externalapi.CreateAutomationInput{
 		Name: "Mornings", Trigger: testhelper.ExternalTrigger("signup"),
 		Steps: externalapi.NewOptAutomationPathInput(testhelper.ExternalPath(
-			testhelper.ExternalWaitUntil(t, nextWorkdayAtNine),
+			written,
 			testhelper.ExternalSplit(t, everyDay),
 		)),
 	}, externalapi.AutomationsCreateParams{})
@@ -59,7 +69,8 @@ func TestExternalAutomationKeepsAWaitUntil(t *testing.T) {
 	types := stepTypes(steps)
 	require.Equal(t, []externalapi.AutomationStepSumType{externalapi.WaitUntilStepAutomationStepSum, externalapi.SplitStepAutomationStepSum}, types)
 	waitUntil := testhelper.JSONOf(t, &steps[0].OneOf.WaitUntilStep)
-	assert.JSONEq(t, nextWorkdayAtNine, waitUntil)
+	want := testhelper.JSONOf(t, &written)
+	assert.JSONEq(t, want, waitUntil)
 	nested := steps[1].OneOf.SplitStep.Paths[0].Steps
 	nestedTypes := splitPathStepTypes(nested)
 	require.Equal(t, []externalapi.SplitPathStepSumType{externalapi.WaitUntilStepSplitPathStepSum}, nestedTypes, "a Wait until in a Split's path")
@@ -72,8 +83,10 @@ func TestExternalAutomationRefusesAWaitUntilWithARepeatedWeekday(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, stepAuthorScopes...)
 
-	_, err := saveWaitUntil(t, c, `{"id":"`+waitUntilID+`","type":"wait_until",`+
-		`"until":{"form":"time_of_day","localTime":"09:00","weekdays":["monday","monday"]}}`)
+	repeated := testhelper.ExternalWaitUntil(t, `{"type":"wait_until","until":{"form":"time_of_day","localTime":"09:00","weekdays":["monday","monday"]}}`)
+	repeated.ID = stepID(waitUntilID)
+
+	_, err := saveWaitUntil(t, c, repeated)
 
 	detail := refusedNaming(t, err, waitUntilID, "wait_until")
 	assert.Contains(t, detail, "repeated weekday")
@@ -97,7 +110,7 @@ func TestExternalAutomationRefusesAWaitUntilOutsideTheContract(t *testing.T) {
 				tc.edit(step["until"].(map[string]any))
 			})))
 
-			_, err := saveWaitUntil(t, edited, nextWorkdayAtNine)
+			_, err := saveWaitUntil(t, edited, nextWorkdayAtNine(t))
 
 			refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 			assert.Equal(t, []string{tc.path}, slices.Collect(maps.Keys(testhelper.FieldDetails(refused.Errors))))

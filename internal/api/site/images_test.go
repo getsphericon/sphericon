@@ -11,7 +11,6 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
-	"regexp"
 	"testing"
 
 	"github.com/samber/lo"
@@ -140,7 +139,7 @@ func TestAnUploadedPictureIsServedAtItsAddress(t *testing.T) {
 
 			// The address is the Instance's image route and a random key with the type's extension:
 			// no Workspace id and no file name.
-			assert.Regexp(t, `^`+regexp.QuoteMeta(env.AppURL)+`/media/[0-9a-f]{32}\.`+tc.ext+`$`, img.URL)
+			assert.Regexp(t, mediaPrefix(env.AppURL)+`[0-9a-f]{32}\.`+tc.ext+`$`, img.URL)
 			assert.Equal(t, tc.typ, img.Type)
 			assert.Equal(t, http.StatusOK, res.status)
 			assert.Equal(t, tc.file, res.body)
@@ -169,8 +168,8 @@ func TestAPictureOverTheDefaultBodyCapIsStored(t *testing.T) {
 func TestAnUnknownAddressIsNotFound(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	unknown := fetch(t, env, env.AppURL+"/media/0123456789abcdef0123456789abcdef.png")
-	malformed := fetch(t, env, env.AppURL+"/media/..%2Fsecret.png")
+	unknown := fetch(t, env, onAppRoute(env, "0123456789abcdef0123456789abcdef.png"))
+	malformed := fetch(t, env, onAppRoute(env, "../secret.png"))
 
 	assert.Equal(t, http.StatusNotFound, unknown.status)
 	assert.Equal(t, http.StatusNotFound, malformed.status)

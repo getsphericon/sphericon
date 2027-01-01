@@ -5,7 +5,7 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
-	"strconv"
+	"strings"
 	"testing"
 
 	"github.com/samber/lo"
@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -52,7 +53,7 @@ func clickPathTo(t *testing.T, env *testhelper.TestEnv, messageID int64, dest st
 	t.Helper()
 	link, err := env.Tracker.ClickURL(env.Tracked(t, messageID), dest)
 	require.NoError(t, err)
-	return "/e/c/" + link[len(env.Tracker.Origin()+"/e/c/"):]
+	return strings.TrimPrefix(link, env.Tracker.Origin())
 }
 
 func onlyEngagement(t *testing.T, env *testhelper.TestEnv, name string) *sendingevents.EmailEngagement {
@@ -200,11 +201,22 @@ func TestAutomationReportsCountRepeatedMachineAndHumanOpensSeparately(t *testing
 func TestAMachineOpenOrClickIsNoMatchOfASegmentCondition(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	const alice = `{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"eq","value":"` + fixtures.ContactAliceEmail + `"}}`
-	matching := func(action, channels string, times int) int32 {
+	alice := testhelper.JSONOf(t, &siteapi.AttributeLeafInput{
+		Kind: siteapi.AttributeLeafInputKindAttribute, Attribute: siteapi.ContactAttributeEmail,
+		Test: siteapi.AttributeTestInput{OneOf: siteapi.NewTextTestInputAttributeTestInputSum(siteapi.TextTestInput{
+			Kind: siteapi.TextTestInputKindText, Operator: siteapi.TextOperatorEq, Value: fixtures.ContactAliceEmail,
+		})},
+	})
+	matching := func(action string, channels []siteapi.ChannelStateChannel, times int32) int32 {
 		t.Helper()
-		def := `{"kind":"group","combinator":"and","entries":[` + alice +
-			`,{"kind":"event","selection":{"kind":"system","action":"` + action + `","channels":` + channels + `},"operator":"atLeast","times":` + strconv.Itoa(times) + `}]}`
+		event := testhelper.JSONOf(t, &siteapi.EventLeafInput{
+			Kind: siteapi.EventLeafInputKindEvent,
+			Selection: siteapi.EventCountSelectionInput{OneOf: siteapi.NewCountSystemEventSelectionInputEventCountSelectionInputSum(siteapi.CountSystemEventSelectionInput{
+				Kind: siteapi.CountSystemEventSelectionInputKindSystem, Action: siteapi.CountSystemEventAction(action), Channels: channels,
+			})},
+			Operator: siteapi.EventCountOperatorAtLeast, Times: times,
+		})
+		def := testhelper.GroupOf(t, conditiontree.And, alice, event)
 		// test writes: the Segment preview is a read over POST that stores nothing; its count of matches is what the test asserts
 		out, err := c.SiteSegmentsPreview(t.Context(), &siteapi.SitePreviewSegmentInput{
 			Condition: siteapi.NewOptSegmentConditionInput(testhelper.ConditionInput[siteapi.SegmentConditionInput](t, def)),
@@ -214,21 +226,24 @@ func TestAMachineOpenOrClickIsNoMatchOfASegmentCondition(t *testing.T) {
 		return res.Count
 	}
 
+	email := []siteapi.ChannelStateChannel{siteapi.ChannelStateChannelEmail}
+	others := []siteapi.ChannelStateChannel{siteapi.ChannelStateChannelSMS, siteapi.ChannelStateChannelTelegram}
+	every := append([]siteapi.ChannelStateChannel{siteapi.ChannelStateChannelEmail}, others...)
 	hit(t, env, openPath(t, env, fixtures.OutboundMessageTrackingSampleID), scannerUA, personAddr)
 	hit(t, env, clickPathTo(t, env, fixtures.OutboundMessageTrackingSampleID, linkA), scannerUA, personAddr)
-	assert.Zero(t, matching(systemevent.EmailOpened, `["email"]`, 1), "a machine open is no open")
-	assert.Zero(t, matching(systemevent.MessageClicked, `["email"]`, 1), "a machine click is no click")
+	assert.Zero(t, matching(systemevent.EmailOpened, email, 1), "a machine open is no open")
+	assert.Zero(t, matching(systemevent.MessageClicked, email, 1), "a machine click is no click")
 
 	hit(t, env, openPath(t, env, fixtures.OutboundMessageTrackingSampleID), personUA, personAddr)
 	hit(t, env, clickPathTo(t, env, fixtures.OutboundMessageTrackingSampleID, linkB), personUA, personAddr)
-	assert.EqualValues(t, 1, matching(systemevent.EmailOpened, `["email"]`, 1))
-	assert.EqualValues(t, 1, matching(systemevent.MessageClicked, `["email"]`, 1))
-	assert.EqualValues(t, 1, matching(systemevent.MessageClicked, `["email","sms","telegram"]`, 1))
-	assert.Zero(t, matching(systemevent.MessageClicked, `["sms","telegram"]`, 1))
+	assert.EqualValues(t, 1, matching(systemevent.EmailOpened, email, 1))
+	assert.EqualValues(t, 1, matching(systemevent.MessageClicked, email, 1))
+	assert.EqualValues(t, 1, matching(systemevent.MessageClicked, every, 1))
+	assert.Zero(t, matching(systemevent.MessageClicked, others, 1))
 
-	assert.Zero(t, matching(systemevent.MessageClicked, `["email","sms","telegram"]`, 2), "only one human click so far")
+	assert.Zero(t, matching(systemevent.MessageClicked, every, 2), "only one human click so far")
 	hit(t, env, clickPathTo(t, env, fixtures.OutboundMessageTrackingSampleID, linkB), personUA, personAddr)
-	assert.EqualValues(t, 1, matching(systemevent.MessageClicked, `["email","sms","telegram"]`, 2), "repeat human clicks are independent")
+	assert.EqualValues(t, 1, matching(systemevent.MessageClicked, every, 2), "repeat human clicks are independent")
 }
 
 func TestTheEventListLeavesOutMachineEventsUnlessAskedFor(t *testing.T) {

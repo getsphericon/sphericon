@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -28,13 +29,19 @@ import (
 const (
 	segmentKey  = "omes_starksegment_stark-segment-secret-0000000000000000000"
 	rudderKey   = "omes_starkrudders_stark-rudderstack-secret-000000000000000"
-	segmentPath = "/sources/segment"
-	rudderPath  = "/sources/rudderstack"
 	strangerIP  = "203.0.113.77"
 	problemType = "application/problem+json"
 )
 
 var intakeNow = time.Date(2026, 12, 11, 12, 0, 0, 0, time.UTC)
+
+// The addresses of the Segment and RudderStack Event sources.
+var (
+	segmentPath         = paths.EventSourceDelivery.Link("segment").String()
+	segmentTestPath     = paths.EventSourceTestDelivery.Link("segment").String()
+	segmentTestAuthPath = paths.EventSourceTestAuth.Link("segment").String()
+	rudderPath          = paths.EventSourceDelivery.Link("rudderstack").String()
+)
 
 func setup(t *testing.T, opts ...testhelper.Option) *testhelper.TestEnv {
 	t.Helper()
@@ -241,8 +248,8 @@ func TestOverTheEventSourcesBudgetAnswers429WithRetryAfterAndNotTheAPIsBudget(t 
 	const limit = 2
 	env := setup(t, testhelper.WithRateLimits(config.RateLimits{EventSource: limit, APIPerMinute: 1000}))
 	for _, message := range []delivery{
-		{path: segmentPath + "/test-auth", key: segmentKey},
-		{path: segmentPath + "/test", key: segmentKey, body: recorded(t, "segment", "track_server")},
+		{path: segmentTestAuthPath, key: segmentKey},
+		{path: segmentTestPath, key: segmentKey, body: recorded(t, "segment", "track_server")},
 	} {
 		rec := deliver(t, env, message)
 		require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())

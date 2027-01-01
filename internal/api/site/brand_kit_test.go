@@ -6,7 +6,6 @@ import (
 	"maps"
 	"net/http"
 	"slices"
-	"strconv"
 	"strings"
 	"testing"
 
@@ -41,10 +40,7 @@ func brandKitInput() *siteapi.SiteSaveBrandKitInput {
 
 // footerOf is a footer of one paragraph of text, as the frontend sends it.
 func footerOf(text string) []siteapi.EmailBlock {
-	return []siteapi.EmailBlock{{
-		"type":    jx.Raw(`"paragraph"`),
-		"content": jx.Raw(`[{"type":"text","text":` + strconv.Quote(text) + `,"styles":{}}]`),
-	}}
+	return testhelper.ParagraphDocument[[]siteapi.EmailBlock](text)
 }
 
 // saveBrandKit saves in as the Brand kit of the Workspace.

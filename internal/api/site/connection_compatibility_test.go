@@ -2,6 +2,7 @@ package site_test
 
 import (
 	"context"
+	"encoding/json"
 	"net/http"
 	"path/filepath"
 	"slices"
@@ -423,9 +424,9 @@ func TestProviderExecutorSwitchStopsAConnectionTheAdapterCannotUse(t *testing.T)
 type keyedEmail struct {
 	*integrationstest.Email
 
-	key string
-	mu  *sync.Mutex
-	to  *[]string
+	keyPattern string
+	mu         *sync.Mutex
+	to         *[]string
 }
 
 func (p keyedEmail) Provider() providerexec.Provider {
@@ -437,7 +438,10 @@ func (p keyedEmail) Provider() providerexec.Provider {
 
 func (p keyedEmail) Manifest() *v1.ProviderManifest {
 	manifest := p.Email.Manifest()
-	manifest.AccountSchemaJson = `{"type":"object","required":["key"],"properties":{"key":{"type":"string","writeOnly":true` + p.key + `}}}`
+	manifest.AccountSchemaJson = string(lo.Must(json.Marshal(map[string]any{
+		"type": "object", "required": []string{"key"},
+		"properties": map[string]any{"key": map[string]any{"type": "string", "writeOnly": true, "pattern": p.keyPattern}},
+	})))
 	return manifest
 }
 
@@ -465,7 +469,7 @@ type refusing struct {
 func newRefusing(t *testing.T, execution string) *refusing {
 	t.Helper()
 	r := &refusing{adapter: keyedEmail{
-		Email: integrationstest.NewEmail(stoppingProviderID, mailboxSchema, false), key: `,"pattern":"^good-"`, mu: &sync.Mutex{}, to: &[]string{},
+		Email: integrationstest.NewEmail(stoppingProviderID, mailboxSchema, false), keyPattern: "^good-", mu: &sync.Mutex{}, to: &[]string{},
 	}}
 	registry := integrationexecutor.NewRegistry()
 	require.NoError(t, registry.Register(r.adapter.Provider()))

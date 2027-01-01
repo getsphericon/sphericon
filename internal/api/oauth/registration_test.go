@@ -14,6 +14,10 @@ import (
 	"golang.org/x/oauth2"
 
 	"github.com/getsphericon/sphericon/ent/oauthclient"
+	"github.com/getsphericon/sphericon/internal/kernel/applink"
+	"github.com/getsphericon/sphericon/internal/kernel/origin"
+	"github.com/getsphericon/sphericon/internal/kernel/pagelinks"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -108,7 +112,7 @@ func authorizeQuery(extra url.Values) url.Values {
 
 func authorize(t *testing.T, env *testhelper.TestEnv, q url.Values) *httptest.ResponseRecorder {
 	t.Helper()
-	return env.Serve(httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/oauth/authorize?"+q.Encode(), nil))
+	return env.Serve(httptest.NewRequestWithContext(t.Context(), http.MethodGet, applink.At(paths.OAuth, "authorize").With(q).String(), nil))
 }
 
 func TestAuthorizeHandsOffToTheConsentScreen(t *testing.T) {
@@ -121,7 +125,7 @@ func TestAuthorizeHandsOffToTheConsentScreen(t *testing.T) {
 	loc, err := url.Parse(rec.Header().Get("Location"))
 	require.NoError(t, err)
 	base := appURL(t)
-	assert.Equal(t, base+"/oauth/consent", loc.Scheme+"://"+loc.Host+loc.Path)
+	assert.Equal(t, pagelinks.OauthConsent().On(origin.Origin(base)), loc.Scheme+"://"+loc.Host+loc.Path)
 
 	assert.Equal(t, q, loc.Query(), "the SPA gets the original authorization request")
 }

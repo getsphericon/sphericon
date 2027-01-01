@@ -2,6 +2,7 @@ package webhook_test
 
 import (
 	"net/http"
+	"net/url"
 	"testing"
 	"time"
 
@@ -16,6 +17,8 @@ import (
 	"go.opentelemetry.io/otel/trace"
 
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
+	"github.com/getsphericon/sphericon/internal/kernel/applink"
+	"github.com/getsphericon/sphericon/internal/kernel/origin"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -35,13 +38,13 @@ func TestAllowlistedWebhookTracesDeliveryWithoutRecordingItsURL(t *testing.T) {
 		w.WriteHeader(http.StatusAccepted)
 	})
 	client := webhook.NewClientAllowing(2*time.Second, allow)
-	const queryOnWire = "token=webhook-secret&sig=another-secret"
-	err := webhook.Post(ctx, client, webhook.Call{URL: srv.URL + "/hook?" + queryOnWire, Body: []byte("{}")})
+	query := url.Values{"token": {"webhook-secret"}, "sig": {"another-secret"}}
+	err := webhook.Post(ctx, client, webhook.Call{URL: applink.At("/hook").With(query).On(origin.Origin(srv.URL)), Body: []byte("{}")})
 	require.NoError(t, err)
 
 	hit := testhelper.Receive(t, received, "the webhook receiver received the delivery")
 	clientSpan := testhelper.RequireClientSpan(t, recorder, hit.remote, parent.SpanContext())
-	assert.Equal(t, queryOnWire, hit.query)
+	assert.Equal(t, query.Encode(), hit.query)
 	assert.NotContains(t, testhelper.AttrKeys(clientSpan), attribute.Key("url.full"))
 	testhelper.OtelhttpMetric(t, reader, "http.client.request.duration")
 }
@@ -51,7 +54,7 @@ func TestGuardedWebhookTracesRefusedDialWithoutRecordingItsURL(t *testing.T) {
 	ctx, parent := testhelper.TracedParent(t, "deliver webhook")
 
 	srv, _ := receiver(t, http.NotFound)
-	err := webhook.Post(ctx, webhook.NewClient(2*time.Second), webhook.Call{URL: srv.URL + "/hook?token=webhook-secret", Body: []byte("{}")})
+	err := webhook.Post(ctx, webhook.NewClient(2*time.Second), webhook.Call{URL: applink.At("/hook").With(url.Values{"token": {"webhook-secret"}}).On(origin.Origin(srv.URL)), Body: []byte("{}")})
 	require.ErrorContains(t, err, "not found in allowlist")
 
 	span, ok := lo.Find(recorder.Ended(), func(span sdktrace.ReadOnlySpan) bool {

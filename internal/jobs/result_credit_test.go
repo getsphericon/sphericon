@@ -25,6 +25,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailverifiedvia"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -368,7 +369,7 @@ func TestTheTableOfLinksCountsEachResultByTheLinkFollowedLast(t *testing.T) {
 		link, err := env.Tracker.ClickURL(env.Tracked(t, fixtures.OutboundMessageTrackingSampleID), url)
 		require.NoError(t, err)
 		_, token, _ := strings.Cut(link, "/e/c/")
-		resp := follow(t, env, "/e/c/"+token, browserUA)
+		resp := follow(t, env, paths.ClickEndpoint.Link(token).String(), browserUA)
 		require.Equal(t, http.StatusFound, resp.Code)
 	}
 	// Recorded without working the Automations they start: the credit is the subject.

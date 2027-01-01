@@ -3,6 +3,7 @@ package tracking_test
 import (
 	"net/http"
 	"strconv"
+	"strings"
 	"testing"
 	"time"
 
@@ -51,7 +52,7 @@ func TestAutomationOpensAndClicksAreEventsCarryingTheAutomation(t *testing.T) {
 	assert.Equal(t, http.StatusOK, opened.Code)
 	link, err := env.Tracker.ClickURL(env.Tracked(t, fixtures.OutboundMessageAutomationTrackedID), linkA)
 	require.NoError(t, err)
-	resp := trackingGet(t, env, "/e/c/"+link[len(env.Tracker.Origin()+"/e/c/"):])
+	resp := trackingGet(t, env, strings.TrimPrefix(link, env.Tracker.Origin()))
 	assert.Equal(t, http.StatusFound, resp.Code)
 	assert.Equal(t, linkA, resp.Header().Get("Location"))
 
@@ -132,7 +133,7 @@ func TestAutomationReportShowsOpensClicksAndTheLinkTable(t *testing.T) {
 	for _, dest := range []string{linkA, linkA, linkB} {
 		link, err := env.Tracker.ClickURL(env.Tracked(t, id), dest)
 		require.NoError(t, err)
-		trackingGet(t, env, "/e/c/"+link[len(env.Tracker.Origin()+"/e/c/"):])
+		trackingGet(t, env, strings.TrimPrefix(link, env.Tracker.Origin()))
 	}
 	// The mail of another Automation is not this one's figure.
 	trackingGet(t, env, openPath(t, env, fixtures.OutboundMessageAutomationOnOpenID))

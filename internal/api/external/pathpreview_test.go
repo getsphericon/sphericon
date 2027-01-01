@@ -25,6 +25,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 )
 
 func TestExternalPathPreviewShowsTheSendEligibilityVerdict(t *testing.T) {
@@ -95,12 +96,24 @@ func TestExternalDraftPreviewAndEnrollmentTakeTheSameBranchAndSplit(t *testing.T
 	reader := env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeContactsRead)
 	emailID := uuid.MustParse(variantStep)
 	unknownPath := uuid.MustParse(nestedID)
-	branch := testhelper.ExternalBranch(t, `{"type":"branch","paths":[
-		{"id":"`+vipPathID+`","condition":`+freePlanCondition+`,"steps":[]},
-		{"id":"`+otherwiseID+`","condition":{"kind":"group","combinator":"and","entries":[
-			{"kind":"stepMessage","step":"`+emailID.String()+`","engagement":"opened"}]},"steps":[]}],
-		"otherwise":{"steps":[]},"unknown":{"id":"`+unknownPath.String()+`","steps":[]}}`)
-	split := testhelper.ExternalSplit(t, `{"type":"split","paths":[`+splitPath(50)+`,`+splitPath(50)+`]}`)
+	opened := testhelper.JSONOf(t, &externalapi.StepMessageLeafInput{
+		Kind: externalapi.StepMessageLeafInputKindStepMessage, Step: externalapi.StepID(emailID), Engagement: externalapi.MessageEngagementOpened,
+	})
+	branch := externalapi.BranchStepInput{
+		Type: externalapi.BranchStepInputTypeBranch,
+		Paths: []externalapi.BranchPathInput{
+			{ID: stepID(vipPathID), Condition: testhelper.ConditionInput[externalapi.BranchConditionInput](t, freePlanCondition), Steps: []externalapi.PathStepInput{}},
+			{ID: stepID(otherwiseID), Condition: testhelper.ConditionInput[externalapi.BranchConditionInput](t, testhelper.GroupOf(t, conditiontree.And, opened)), Steps: []externalapi.PathStepInput{}},
+		},
+		Otherwise: externalapi.AutomationPathInput{Steps: []externalapi.AutomationStepInput{}},
+		Unknown: externalapi.NewOptAutomationPathInput(externalapi.AutomationPathInput{
+			ID: externalapi.NewOptStepID(externalapi.StepID(unknownPath)), Steps: []externalapi.AutomationStepInput{},
+		}),
+	}
+	split := externalapi.SplitStepInput{
+		Type:  externalapi.SplitStepInputTypeSplit,
+		Paths: []externalapi.SplitPathInput{splitPath(50), splitPath(50)},
+	}
 	// test writes: the previewed draft will be published and run to compare its decisions with a real Enrollment.
 	draft, err := writer.AutomationsCreate(ctx, &externalapi.CreateAutomationInput{
 		Name:       "Preview compared with an Enrollment",

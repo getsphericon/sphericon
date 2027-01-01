@@ -3,7 +3,6 @@ package site_test
 import (
 	"bytes"
 	"context"
-	"fmt"
 	"mime"
 	"mime/multipart"
 	"net/http"
@@ -45,7 +44,11 @@ func TestSiteProviderEmailJourney(t *testing.T) {
 	} {
 		t.Run(scenario.mode+"/"+scenario.id, func(t *testing.T) {
 			address, name := scenario.addressField, scenario.nameField
-			schema := fmt.Sprintf(`{"type":"object","required":[%[1]q],"x-identity":[%[1]q],"x-sender-name":%[2]q,"properties":{%[1]q:{"type":"string"},%[2]q:{"type":"string"}}}`, address, name)
+			text := map[string]any{"type": "string"}
+			schema := testhelper.Document(t, map[string]any{
+				"type": "object", "required": []string{address}, "x-identity": []string{address}, "x-sender-name": name,
+				"properties": map[string]any{address: text, name: text},
+			})
 			provider := integrationstest.NewEmail(scenario.id, schema, scenario.mode == "embedded")
 			env := testhelper.Setup(t, journeyExecution(t, provider, scenario.mode), testhelper.WorkspaceMailThroughExecutor())
 			emailJourney(t, env, provider, address, name)

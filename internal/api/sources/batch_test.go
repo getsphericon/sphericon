@@ -1,6 +1,7 @@
 package sources_test
 
 import (
+	"encoding/json"
 	"net/http"
 	"slices"
 	"strings"
@@ -78,7 +79,10 @@ func TestAWhollyInvalidBatchAnswers400WithItsFirstRefusal(t *testing.T) {
 func TestAnEventSourceBatchChecksOperationAndByteBoundaries(t *testing.T) {
 	const item = `{"type":"group","userId":"user-1"}`
 	const maxBytes = 1 << 20
-	atCountLimit := `{"batch":[` + strings.Repeat(item+",", 99) + item + `]}`
+	batchOf := func(n int) string {
+		return testhelper.Document(t, map[string]any{"batch": slices.Repeat([]json.RawMessage{json.RawMessage(item)}, n)})
+	}
+	atCountLimit := batchOf(100)
 	atByteLimit := atCountLimit + strings.Repeat(" ", maxBytes-len(atCountLimit))
 
 	t.Run("at both limits", func(t *testing.T) {
@@ -94,7 +98,7 @@ func TestAnEventSourceBatchChecksOperationAndByteBoundaries(t *testing.T) {
 	})
 	t.Run("over the operation limit", func(t *testing.T) {
 		env := setup(t)
-		overCountLimit := `{"batch":[` + strings.Repeat(item+",", 100) + item + `]}`
+		overCountLimit := batchOf(101)
 		rec := deliver(t, env, delivery{path: segmentPath, key: segmentKey, body: overCountLimit})
 		require.Equal(t, http.StatusBadRequest, rec.Code, rec.Body.String())
 		detail := problemOf(t, rec)

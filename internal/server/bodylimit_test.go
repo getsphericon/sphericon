@@ -1,7 +1,6 @@
 package server_test
 
 import (
-	"encoding/base64"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -10,8 +9,10 @@ import (
 	"github.com/stretchr/testify/assert"
 
 	"github.com/getsphericon/sphericon/config"
+	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -19,7 +20,7 @@ import (
 // public collect surface (own, smaller caps) and on the authenticated API.
 func TestOversizedBodiesAreRejectedThroughTheRealServer(t *testing.T) {
 	env := testhelper.Setup(t)
-	pad := func(n int) string { return `{"pad":"` + strings.Repeat("a", n) + `"}` }
+	pad := func(n int) string { return testhelper.Document(t, map[string]any{"pad": strings.Repeat("a", n)}) }
 	post := func(path, body string, headers map[string]string) *httptest.ResponseRecorder {
 		return postJSON(t, env, path, body, headers)
 	}
@@ -42,8 +43,10 @@ func TestATransactionalSendTakesABodyOfFiles(t *testing.T) {
 	env := testhelper.Setup(t)
 	auth := map[string]string{"Authorization": "Bearer " + env.ScopedBearer(t, apitokens.ScopeEmailsSend)}
 	body := func(size int) string {
-		return `{"templateId":"` + testhelper.ID(fixtures.TemplateWithVariablesID) + `","destination":"a@example.com","attachments":[{"filename":"a.pdf","content":"` +
-			base64.StdEncoding.EncodeToString(make([]byte, size)) + `"}]}`
+		return testhelper.JSONOf(t, &externalapi.SendTransactionalEmailInput{
+			TemplateID: testhelper.EID[externalapi.EntityID](fixtures.TemplateWithVariablesID), Destination: "a@example.com",
+			Attachments: []externalapi.EmailAttachmentInput{{Filename: "a.pdf", Content: make([]byte, size)}},
+		})
 	}
 
 	largest := postJSON(t, env, "/api/emails", body(2<<20), auth)
@@ -75,7 +78,7 @@ func jsonRPCPing(pad int) string {
 // problem and is refused while the body is read, before any signature check.
 func TestSESHookOversizedBodyIsRejected(t *testing.T) {
 	env := testhelper.Setup(t, withSmallBodyCap())
-	rec := postJSON(t, env, "/hooks/"+fixtures.IntegrationAcmeSesIngestKey, `{"Message":"`+strings.Repeat("a", bodyCap)+`"}`, nil)
+	rec := postJSON(t, env, paths.HookEndpoint.Link(fixtures.IntegrationAcmeSesIngestKey).String(), testhelper.Document(t, map[string]any{"Message": strings.Repeat("a", bodyCap)}), nil)
 	assert.Equal(t, http.StatusRequestEntityTooLarge, rec.Code)
 	assert.Equal(t, "application/problem+json", rec.Header().Get("Content-Type"))
 }

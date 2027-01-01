@@ -248,7 +248,10 @@ func TestSiteConnectionsUpdateIsRefusedAtTheSettingThatIsWrong(t *testing.T) {
 			require.Equal(t, []string{string(params.ConnectionID)}, auditTargetIDs(failures))
 			diff, err := json.Marshal(failures[0].Diff)
 			require.NoError(t, err)
-			assert.JSONEq(t, `{"operation":{"to":"rotateAuthorization"},"issue":{"to":"`+string(tc.recorded)+`"}}`, string(diff))
+			want := testhelper.Document(t, map[string]any{
+				"operation": map[string]any{"to": "rotateAuthorization"}, "issue": map[string]any{"to": tc.recorded},
+			})
+			assert.JSONEq(t, want, string(diff))
 		})
 	}
 }
