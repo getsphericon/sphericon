@@ -216,3 +216,452 @@
   revision: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Tidewater: the imports and the reconciliations of its Connections. What is due is due in an hour.
+- id: 4600000
+  workspace_id: 4600000
+  connection_id: 4600000
+  stream_id: closures
+  display_name: Ticket closures
+  settings: '{"SyncMode":"backfill","Parameters":{}}'
+  import_state: idle
+  progress: '{}'
+  revision: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600001
+  workspace_id: 4600000
+  connection_id: 4600001
+  stream_id: closures
+  display_name: Ticket closures
+  settings: '{"SyncMode":"backfill","Parameters":{}}'
+  import_state: in_progress
+  progress: '{"StartedAt":"{{isoDaysAgo 0}}"}'
+  revision: 1
+  import_started_at: '{{hoursAgo 2}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600002
+  workspace_id: 4600000
+  connection_id: 4600002
+  stream_id: closures
+  display_name: Ticket closures
+  settings: '{"SyncMode":"backfill","Parameters":{}}'
+  import_state: in_progress
+  progress: '{"Created":1,"StartedAt":"{{isoDaysAgo 0}}"}'
+  revision: 1
+  import_started_at: '{{hoursAgo 2}}'
+  checkpoint: '\x00ff2a'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600003
+  workspace_id: 4600000
+  connection_id: 4600003
+  stream_id: closures
+  display_name: Ticket closures
+  settings: '{"SyncMode":"backfill","Parameters":{}}'
+  import_state: in_progress
+  progress: '{"Created":1,"StartedAt":"{{isoDaysAgo 0}}","Failures":7}'
+  revision: 1
+  import_started_at: '{{hoursAgo 2}}'
+  checkpoint: '\x00ff2a'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600004
+  workspace_id: 4600000
+  connection_id: 4600004
+  stream_id: closures
+  display_name: Ticket closures
+  settings: '{"SyncMode":"backfill","Parameters":{}}'
+  import_state: paused
+  progress: '{"Created":1,"StartedAt":"{{isoDaysAgo 0}}"}'
+  revision: 1
+  import_started_at: '{{hoursAgo 2}}'
+  checkpoint: '\x00ff2a'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600005
+  workspace_id: 4600000
+  connection_id: 4600005
+  stream_id: closures
+  display_name: Ticket closures
+  settings: '{"SyncMode":"backfill","Parameters":{}}'
+  import_state: failed
+  progress: '{"Created":1,"StartedAt":"{{isoDaysAgo 0}}","Failures":8}'
+  revision: 1
+  import_started_at: '{{hoursAgo 2}}'
+  checkpoint: '\x00ff2a'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600006
+  workspace_id: 4600000
+  connection_id: 4600006
+  stream_id: closures
+  display_name: Ticket closures
+  settings: '{"SyncMode":"backfill","Parameters":{}}'
+  import_state: complete
+  progress: '{"Created":2,"Skipped":2,"StartedAt":"{{isoDaysAgo 0}}"}'
+  revision: 1
+  import_started_at: '{{hoursAgo 2}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600007
+  workspace_id: 4600000
+  connection_id: 4600007
+  stream_id: closures
+  display_name: Ticket closures
+  settings: '{"SyncMode":"backfill","Parameters":{}}'
+  import_state: in_progress
+  progress: '{"Created":1,"StartedAt":"{{isoDaysAgo 0}}"}'
+  revision: 1
+  import_started_at: '{{hoursAgo 2}}'
+  checkpoint: '\x00ff2a'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600008
+  workspace_id: 4600000
+  connection_id: 4600008
+  stream_id: closures
+  display_name: Ticket closures
+  settings: '{"SyncMode":"backfill","Parameters":{}}'
+  import_state: in_progress
+  progress: '{"Created":1,"StartedAt":"{{isoDaysAgo 0}}"}'
+  revision: 1
+  import_started_at: '{{hoursAgo 2}}'
+  checkpoint: '\x00ff2a'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600010
+  workspace_id: 4600000
+  connection_id: 4600010
+  stream_id: closures
+  display_name: Ticket closures
+  settings: '{"SyncMode":"backfill","Parameters":{}}'
+  import_state: in_progress
+  progress: '{"Created":1,"StartedAt":"{{isoDaysAgo 0}}"}'
+  revision: 1
+  checkpoint: '\x00ff2a'
+  import_started_at: '{{hoursAgo 2}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600011
+  workspace_id: 4600000
+  connection_id: 4600011
+  stream_id: closures
+  display_name: Ticket closures
+  settings: '{"SyncMode":"backfill","Parameters":{}}'
+  import_state: in_progress
+  progress: '{"Created":1,"StartedAt":"{{isoDaysAgo 0}}"}'
+  revision: 1
+  checkpoint: '\x00ff2a'
+  import_started_at: '{{hoursAgo 2}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600012
+  workspace_id: 4600000
+  connection_id: 4600010
+  stream_id: replies
+  display_name: Ticket replies
+  settings: '{"SyncMode":"backfill","Parameters":{}}'
+  import_state: in_progress
+  progress: '{"StartedAt":"{{isoDaysAgo 0}}"}'
+  revision: 1
+  import_started_at: '{{hoursAgo 2}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Never due by itself: the tests of other Workspaces sweep the instance with the provider of this feed.
+- id: 4600020
+  workspace_id: 4600000
+  connection_id: 4600020
+  stream_id: people
+  display_name: People
+  settings: '{"Mode":"all","SyncMode":"all","Parameters":{}}'
+  import_state: complete
+  progress: '{"Created":0,"StartedAt":"2026-01-01T00:00:00Z"}'
+  revision: 1
+  import_started_at: '2026-01-01 00:00:00'
+  reconciliation: '{"From":"2026-01-01T00:00:00Z","Since":"2026-01-01T00:00:00Z"}'
+  reconcile_at: '{{daysAhead 365}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Due in a year: the tests of other Workspaces sweep the instance without the providers of these feeds, and the
+# tests that read them stand their clock there.
+- id: 4600013
+  workspace_id: 4600000
+  connection_id: 4600013
+  stream_id: closures
+  display_name: Ticket closures
+  settings: '{"SyncMode":"backfill","Parameters":{}}'
+  import_state: complete
+  progress: '{"Created":0,"StartedAt":"2026-01-01T00:00:00Z"}'
+  revision: 1
+  import_started_at: '2026-01-01 00:00:00'
+  reconciliation: '{"From":"2026-01-01T00:00:00Z","Since":"2026-01-01T00:00:00Z"}'
+  reconcile_at: '{{daysAhead 365}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600030
+  workspace_id: 4600000
+  connection_id: 4600030
+  stream_id: history
+  display_name: History
+  settings: '{"SyncMode":"all","Parameters":{}}'
+  import_state: complete
+  progress: '{"Created":0,"StartedAt":"2026-01-01T00:00:00Z"}'
+  revision: 1
+  import_started_at: '2026-01-01 00:00:00'
+  reconciliation: '{"From":"2026-01-01T00:00:00Z","Since":"2026-01-01T00:00:00Z"}'
+  reconcile_at: '{{daysAhead 365}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600031
+  workspace_id: 4600000
+  connection_id: 4600031
+  stream_id: history
+  display_name: History
+  settings: '{"SyncMode":"all","Parameters":{}}'
+  import_state: complete
+  progress: '{"Created":0,"StartedAt":"2026-01-01T00:00:00Z"}'
+  revision: 1
+  import_started_at: '2026-01-01 00:00:00'
+  reconciliation: '{"From":"2026-01-01T00:00:00Z","Since":"2026-01-01T00:00:00Z"}'
+  reconcile_at: '{{daysAhead 365}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600050
+  workspace_id: 4600000
+  connection_id: 4600050
+  stream_id: customers
+  display_name: Customers
+  settings: '{"Mode":"manual","SyncMode":"manual","Parameters":{},"Fields":["email","firstName","shopify.custom.loyalty"]}'
+  import_state: in_progress
+  progress: '{"StartedAt":"{{isoDaysAgo 0}}"}'
+  revision: 1
+  import_started_at: '{{hoursAgo 2}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600051
+  workspace_id: 4600000
+  connection_id: 4600051
+  stream_id: customers
+  display_name: Customers
+  settings: '{"Mode":"all","SyncMode":"all","Parameters":{},"Fields":[]}'
+  import_state: in_progress
+  progress: '{"StartedAt":"{{isoDaysAgo 0}}"}'
+  revision: 1
+  import_started_at: '{{hoursAgo 2}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600060
+  workspace_id: 4600000
+  connection_id: 4600060
+  stream_id: people
+  display_name: People
+  settings: '{"Mode":"all","SyncMode":"backfill","Parameters":{"group":"members"}}'
+  import_state: idle
+  progress: '{}'
+  revision: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600061
+  workspace_id: 4600000
+  connection_id: 4600061
+  stream_id: people
+  display_name: People
+  settings: '{"Mode":"all","SyncMode":"backfill","Parameters":{"group":"members"}}'
+  import_state: in_progress
+  progress: '{"StartedAt":"{{isoDaysAgo 0}}"}'
+  revision: 1
+  import_started_at: '{{hoursAgo 2}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Letterbox.
+- id: 4600210
+  workspace_id: 4600200
+  connection_id: 4600210
+  stream_id: people
+  display_name: People
+  settings: '{"Mode":"all","SyncMode":"backfill","Parameters":{"group":"members"}}'
+  import_state: in_progress
+  progress: '{"StartedAt":"{{isoDaysAgo 0}}"}'
+  revision: 1
+  import_started_at: '{{hoursAgo 2}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600211
+  workspace_id: 4600200
+  connection_id: 4600211
+  stream_id: people
+  display_name: People
+  settings: '{"Mode":"all","SyncMode":"backfill","Parameters":{"group":"members"}}'
+  import_state: in_progress
+  progress: '{"StartedAt":"{{isoDaysAgo 0}}"}'
+  revision: 1
+  import_started_at: '{{hoursAgo 2}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600212
+  workspace_id: 4600200
+  connection_id: 4600212
+  stream_id: people
+  display_name: People
+  settings: '{"Mode":"all","SyncMode":"backfill","Parameters":{"group":"members"}}'
+  import_state: in_progress
+  progress: '{"StartedAt":"{{isoDaysAgo 0}}"}'
+  revision: 1
+  import_started_at: '{{hoursAgo 2}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600220
+  workspace_id: 4600200
+  connection_id: 4600220
+  stream_id: people
+  display_name: People
+  settings: '{"Mode":"all","SyncMode":"backfill","Parameters":{"group":"members"}}'
+  import_state: in_progress
+  progress: '{"StartedAt":"{{isoDaysAgo 0}}"}'
+  revision: 1
+  import_started_at: '{{hoursAgo 2}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Ledgerline: the streams of its desks.
+- id: 4600800
+  workspace_id: 4600800
+  connection_id: 4600800
+  stream_id: closures
+  display_name: Ticket closures
+  settings: '{"SyncMode":"backfill","Parameters":{}}'
+  import_state: in_progress
+  progress: '{"Created":5,"StartedAt":"{{isoDaysAgo 0}}"}'
+  revision: 1
+  checkpoint: '\x00ff2a'
+  import_started_at: '{{hoursAgo 2}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600801
+  workspace_id: 4600800
+  connection_id: 4600801
+  stream_id: closures
+  display_name: Ticket closures
+  settings: '{"SyncMode":"backfill","Parameters":{}}'
+  import_state: failed
+  progress: '{"StartedAt":"{{isoDaysAgo 0}}","Failures":8}'
+  revision: 1
+  import_started_at: '{{hoursAgo 2}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600802
+  workspace_id: 4600800
+  connection_id: 4600802
+  stream_id: closures
+  display_name: Ticket closures
+  settings: '{"SyncMode":"backfill","Parameters":{}}'
+  import_state: paused
+  progress: '{"Created":1,"StartedAt":"{{isoDaysAgo 0}}"}'
+  revision: 1
+  checkpoint: '\x00ff2a'
+  import_started_at: '{{daysAgo 45}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600803
+  workspace_id: 4600800
+  connection_id: 4600803
+  stream_id: closures
+  display_name: Ticket closures
+  settings: '{"SyncMode":"backfill","Parameters":{}}'
+  import_state: in_progress
+  progress: '{"StartedAt":"{{isoDaysAgo 0}}"}'
+  revision: 1
+  import_started_at: '{{hoursAgo 2}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600804
+  workspace_id: 4600800
+  connection_id: 4600804
+  stream_id: closures
+  display_name: Ticket closures
+  settings: '{"SyncMode":"backfill","Parameters":{}}'
+  import_state: complete
+  progress: '{"Created":2,"Skipped":2,"StartedAt":"{{isoDaysAgo 0}}"}'
+  revision: 1
+  import_started_at: '{{daysAgo 2}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600805
+  workspace_id: 4600800
+  connection_id: 4600805
+  stream_id: orders
+  display_name: Paid orders
+  settings: '{"SyncMode":"backfill","Parameters":{}}'
+  import_state: in_progress
+  progress: '{"StartedAt":"{{isoDaysAgo 0}}"}'
+  revision: 1
+  import_started_at: '{{hoursAgo 2}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600806
+  workspace_id: 4600800
+  connection_id: 4600806
+  stream_id: closures
+  display_name: Ticket closures
+  settings: '{"SyncMode":"backfill","Parameters":{}}'
+  import_state: in_progress
+  progress: '{"Created":1,"StartedAt":"{{isoDaysAgo 0}}","Failures":2}'
+  revision: 1
+  checkpoint: '\x00ff2a'
+  import_started_at: '{{hoursAgo 2}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600807
+  workspace_id: 4600800
+  connection_id: 4600807
+  stream_id: customers
+  display_name: Customers
+  settings: '{"Mode":"all","SyncMode":"all","Parameters":{}}'
+  import_state: in_progress
+  progress: '{"StartedAt":"{{isoDaysAgo 0}}"}'
+  revision: 1
+  import_started_at: '{{hoursAgo 2}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Due in a year: the tests of other Workspaces sweep the instance with the provider of these feeds.
+- id: 4600810
+  workspace_id: 4600800
+  connection_id: 4600810
+  stream_id: people
+  display_name: People
+  settings: '{"Mode":"all","SyncMode":"all","Parameters":{}}'
+  import_state: complete
+  progress: '{"StartedAt":"2026-01-01T00:00:00Z"}'
+  revision: 1
+  import_started_at: '2026-01-01 00:00:00'
+  reconciliation: '{"From":"2026-01-01T00:00:00Z","Since":"2026-01-01T00:00:00Z"}'
+  reconcile_at: '{{daysAhead 365}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600811
+  workspace_id: 4600800
+  connection_id: 4600811
+  stream_id: people
+  display_name: People
+  settings: '{"Mode":"all","SyncMode":"all","Parameters":{}}'
+  import_state: complete
+  progress: '{"StartedAt":"2026-01-01T00:00:00Z"}'
+  revision: 1
+  import_started_at: '2026-01-01 00:00:00'
+  reconciliation: '{"From":"2026-01-01T00:00:00Z","Since":"2026-01-01T00:00:00Z","Failures":1}'
+  reconcile_at: '{{daysAhead 365}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600852
+  workspace_id: 4600800
+  connection_id: 4600852
+  stream_id: people
+  display_name: People
+  settings: '{"Mode":"all","SyncMode":"all","Parameters":{}}'
+  import_state: paused
+  progress: '{"Created":1,"StartedAt":"{{isoDaysAgo 0}}"}'
+  revision: 1
+  checkpoint: '\x00ff2a'
+  import_started_at: '{{hoursAgo 2}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

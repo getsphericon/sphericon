@@ -38,16 +38,6 @@ func postLogin(t *testing.T, env *testhelper.TestEnv, email, password string) *h
 	return rec
 }
 
-// sessionCookie returns the "JWT" cookie set on the response, or nil.
-func sessionCookie(resp *http.Response) *http.Cookie {
-	for _, c := range resp.Cookies() {
-		if c.Name == "JWT" {
-			return c
-		}
-	}
-	return nil
-}
-
 func TestSiteLoginStartsASession(t *testing.T) {
 	cfg, err := config.Load(config.EnvTest)
 	require.NoError(t, err)

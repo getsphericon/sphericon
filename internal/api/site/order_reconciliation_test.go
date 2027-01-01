@@ -152,12 +152,12 @@ func TestTheReconciliationOfALinkedStreamIsOneRun(t *testing.T) {
 	runs, err := wanda.SiteStreamImportsListSyncRuns(t.Context(), params)
 
 	require.NoError(t, err)
-	require.Equal(t, []ran{
-		reconciliationRun(siteapi.SyncRunStateSucceeded, siteapi.StreamImportProgress{Processed: 2, Skipped: 2}),
-	}, ranOf(runs.Items))
-	assert.Equal(t, siteapi.NewOptSyncRunSkippedRecord(siteapi.SyncRunSkippedRecord{
-		ID: "orders-second-without-currency", Reason: siteapi.SyncRunSkipReasonDataInvalid,
-	}), runs.Items[0].LastSkipped)
+	listed := listedRuns(runs.Items)
+	assert.Equal(t, []listedRun{{
+		Kind: siteapi.SyncRunKindReconciliation, RunState: siteapi.SyncRunStateSucceeded, Ended: true,
+		Counts:  siteapi.StreamImportProgress{Processed: 2, Skipped: 2},
+		Skipped: siteapi.NewOptSyncRunSkippedRecord(siteapi.SyncRunSkippedRecord{ID: "orders-second-without-currency", Reason: siteapi.SyncRunSkipReasonDataInvalid}),
+	}}, listed)
 }
 
 // The sync mode of the linked streams reads one region, which its import has to name.

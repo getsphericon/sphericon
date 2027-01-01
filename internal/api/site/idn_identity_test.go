@@ -74,7 +74,7 @@ func TestSiteAnAddressOnTheUnicodeFormOfAVerifiedJoinDomainJoinsTheWorkspace(t *
 		Name: "New Colleague", Email: "newbie@münchen.test", Password: joinerPassword, SignupItems: testhelper.RequiredAnswers(),
 	})
 	require.NoError(t, err)
-	_, mail := lastSystemEmail(t, env)
+	mail := lastSystemEmail(t, env)
 	form := &siteapi.SiteVerifyEmailInput{
 		Token: tokenFromEmail(t, mail), Password: siteapi.NewOptString(joinerPassword), SignupItems: testhelper.RequiredSignupAnswers(),
 	}

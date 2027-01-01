@@ -429,3 +429,12 @@
   expires_at: '{{daysAhead 7}}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+# Iris is invited to Larch and holds a pending sign-up begun from the Invitation (pending_signups.yml).
+- id: 4300000 # fixture: InvitationLarchIris
+  organization_id: 4300000
+  email: iris.larch@gmail.com
+  token_hash: '{{ secretHash "inv_fixture_token_larchiris" }}'
+  invited_by: 4300000
+  expires_at: '{{daysAhead 7}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'

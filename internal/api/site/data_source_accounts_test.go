@@ -5,8 +5,10 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/brianvoe/gofakeit/v7"
 	integrationexecutor "github.com/getsphericon/integrations/executor"
 	"github.com/getsphericon/integrations/integrationstest"
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -15,89 +17,110 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-func TestSiteDataSourceAccountUsesDeclaredCredentials(t *testing.T) {
-	for _, mode := range []string{"embedded", "grpc"} {
-		t.Run(mode, func(t *testing.T) {
-			source := integrationstest.AccountFeed{}
-			registry := integrationexecutor.NewRegistry()
-			require.NoError(t, registry.Register(source.Provider()))
-			require.NoError(t, registry.Register(integrationstest.AccountFeed{AccountFree: true}.Provider()))
-			env := testhelper.Setup(t, testhelper.WithProviderExecutor(connectionCheckExecutor(t, registry, mode)))
-			owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-			workspace := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
-			ctx := t.Context()
-			catalog, err := owner.SiteConnectionsCatalog(ctx, siteapi.SiteConnectionsCatalogParams{WorkspaceID: workspace})
-			require.NoError(t, err)
-			require.Equal(t, []string{"fixture-account-feed", "fixture-manual-feed"}, providerCatalogIDs(catalog))
-			entry, manual := catalog[0], catalog[1]
-			assert.Empty(t, manual.AccountSchema)
-			assert.False(t, manual.CanAuthorizeAccount.Or(false))
-			assert.True(t, manual.CanCreateConnection.Or(false))
-			require.Equal(t, siteapi.ProviderSetupAccountSchema, entry.Setup)
-			require.True(t, entry.CanAuthorizeAccount.Or(false))
-			assert.Contains(t, entry.AccountSchema, `"team"`)
-			assert.Contains(t, entry.AccountSchema, `"writeOnly":true`)
-			assert.NotContains(t, entry.AccountSchema, "fixture-key")
+func accountFeedEnv(t *testing.T, mode string) *testhelper.TestEnv {
+	t.Helper()
+	registry := integrationexecutor.NewRegistry()
+	require.NoError(t, registry.Register(integrationstest.AccountFeed{}.Provider()))
+	require.NoError(t, registry.Register(integrationstest.AccountFeed{AccountFree: true}.Provider()))
+	return testhelper.Setup(t, testhelper.WithProviderExecutor(connectionCheckExecutor(t, registry, mode)))
+}
 
-			input := &siteapi.SiteCreateConnectionInput{
-				ProviderID: entry.ProviderID, Name: "Support desk",
-				Authorization: siteapi.ConnectionSettings{"apiKey": "fixture-key"},
-			}
-			params := siteapi.SiteConnectionsCreateParams{WorkspaceID: workspace}
-			_, err = owner.SiteConnectionsCreate(ctx, input, params)
-			testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-			member := env.SiteActor(t, fixtures.MemberMaryEmail)
-			_, err = member.SiteConnectionsCreate(ctx, input, params)
-			testhelper.SiteRefusal(t, err, http.StatusForbidden)
-			input.Authorization["team"] = "denied"
-			_, err = owner.SiteConnectionsCreate(ctx, input, params)
-			testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-			// test writes: the Connection must use the unfamiliar source's declared account credentials.
-			input.Authorization["team"] = "example-team"
-			optionPage, err := owner.SiteConnectionsPreviewAccountOptions(ctx, &siteapi.PreviewAccountOptionsInput{
-				ProviderID:    input.ProviderID,
-				Authorization: input.Authorization,
-				Lookup: siteapi.AccountOptionsLookup{
-					Field:        "region",
-					Dependencies: siteapi.NewOptIntegrationOptionDependencies(siteapi.IntegrationOptionDependencies{"team": "example-team"}),
-				},
-			}, siteapi.SiteConnectionsPreviewAccountOptionsParams{WorkspaceID: workspace})
+// The form of an account is the schema of its adapter, which marks a secret and shows none.
+func TestSiteConnectionsCatalogShowsTheFormOfAnAccountAndNoSecret(t *testing.T) {
+	for _, mode := range executionModes {
+		t.Run(mode, func(t *testing.T) {
+			env := accountFeedEnv(t, mode)
+			john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+
+			catalog, err := john.SiteConnectionsCatalog(t.Context(), siteapi.SiteConnectionsCatalogParams{WorkspaceID: eid(fixtures.AcmeID)})
+
 			require.NoError(t, err)
-			assert.Equal(t, []siteapi.ConnectionOption{{Value: "north", Label: "North"}}, optionPage.Options)
-			input.Authorization["region"] = "unauthorized"
-			_, err = owner.SiteConnectionsCreate(ctx, input, params)
-			testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-			input.Authorization["region"] = "north"
-			row, err := owner.SiteConnectionsCreate(ctx, input, params)
+			schemas := lo.SliceToMap(catalog, func(entry siteapi.SiteProviderCatalogEntry) (string, string) {
+				return entry.ProviderID, entry.AccountSchema
+			})
+			assert.Empty(t, schemas["fixture-manual-feed"])
+			schema := schemas["fixture-account-feed"]
+			assert.Contains(t, schema, `"team"`)
+			assert.Contains(t, schema, `"writeOnly":true`)
+			assert.NotContains(t, schema, "fixture-key")
+		})
+	}
+}
+
+// The settings of a new account are judged as a whole before one is made.
+func TestSiteConnectionsCreateRefusesTheSettingsOfAnAccount(t *testing.T) {
+	for name, settings := range map[string]siteapi.ConnectionSettings{
+		"without its team":                  {"apiKey": "fixture-key"},
+		"of a team the key does not open":   {"apiKey": "fixture-key", "team": "denied"},
+		"with a region the account has not": {"apiKey": "fixture-key", "team": "example-team", "region": "unauthorized"},
+	} {
+		for _, mode := range executionModes {
+			t.Run(name+" "+mode, func(t *testing.T) {
+				env := accountFeedEnv(t, mode)
+				john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+				form := fakeNewSourceForm(gofakeit.New(1), "fixture-account-feed", settings)
+
+				_, err := john.SiteConnectionsCreate(t.Context(), form, siteapi.SiteConnectionsCreateParams{WorkspaceID: eid(fixtures.AcmeID)})
+
+				testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+				made := accountsNamed(t, env, fixtures.AcmeID, string(form.Name))
+				assert.Empty(t, made)
+			})
+		}
+	}
+}
+
+func TestSiteConnectionsCreateOfADataSourceIsRefusedToAMember(t *testing.T) {
+	env := accountFeedEnv(t, "embedded")
+	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
+	form := fakeNewSourceForm(gofakeit.New(1), "fixture-account-feed", siteapi.ConnectionSettings{"apiKey": "fixture-key", "team": "example-team"})
+
+	_, err := mary.SiteConnectionsCreate(t.Context(), form, siteapi.SiteConnectionsCreateParams{WorkspaceID: eid(fixtures.AcmeID)})
+
+	testhelper.SiteRefusal(t, err, http.StatusForbidden)
+	made := accountsNamed(t, env, fixtures.AcmeID, string(form.Name))
+	assert.Empty(t, made)
+}
+
+func TestSiteConnectionsCreateAnswersWithNoSecret(t *testing.T) {
+	for _, mode := range executionModes {
+		t.Run(mode, func(t *testing.T) {
+			env := accountFeedEnv(t, mode)
+			john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+			form := fakeNewSourceForm(gofakeit.New(1), "fixture-account-feed",
+				siteapi.ConnectionSettings{"apiKey": "fixture-key", "team": "example-team", "region": "north"})
+
+			account, err := john.SiteConnectionsCreate(t.Context(), form, siteapi.SiteConnectionsCreateParams{WorkspaceID: eid(fixtures.AcmeID)})
+
 			require.NoError(t, err)
-			report, err := owner.SiteConnectionsCheck(ctx, siteapi.SiteConnectionsCheckParams{WorkspaceID: workspace, ConnectionID: row.ID})
+			encoded, err := json.Marshal(account)
+			require.NoError(t, err)
+			assert.NotContains(t, string(encoded), "fixture-key")
+			assert.Equal(t, form.Name, account.Name)
+			made := accountsNamed(t, env, fixtures.AcmeID, string(form.Name))
+			require.Equal(t, []siteapi.EntityID{account.ID}, lo.Map(made, func(id int64, _ int) siteapi.EntityID { return eid(id) }))
+			stored := storedAccountOf(t, env, made[0])
+			assert.Equal(t, storedAccount{string(form.Name), "fixture-account-feed", form.Authorization}, stored)
+		})
+	}
+}
+
+// The check says of each stream whether the account may read it.
+func TestSiteConnectionsCheckTellsTheStreamsTheAccountMayNotRead(t *testing.T) {
+	for _, mode := range executionModes {
+		t.Run(mode, func(t *testing.T) {
+			env := accountFeedEnv(t, mode)
+			owner := env.SiteActor(t, fixtures.HarborOwnerEmail)
+			params := siteapi.SiteConnectionsCheckParams{WorkspaceID: eid(fixtures.HarborID), ConnectionID: eid(fixtures.ConnectionHarborFeedID)}
+
+			report, err := owner.SiteConnectionsCheck(t.Context(), params)
+
 			require.NoError(t, err)
 			assert.Equal(t, siteapi.ConnectionCheckStateAvailable, report.Access)
 			assert.Equal(t, []siteapi.ConnectionResourceAccess{{
 				ID: "people", Availability: siteapi.ConnectionCheckStateUnavailable,
 				Issue: siteapi.NewOptConnectionCheckIssue(siteapi.ConnectionCheckIssuePermissionDenied),
 			}}, report.ImportStreams)
-
-			updateParams := siteapi.SiteConnectionsUpdateParams{WorkspaceID: workspace, ConnectionID: row.ID}
-			replacement := &siteapi.SiteUpdateConnectionInput{
-				Name:          row.Name,
-				Authorization: siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"team": "other-team"}),
-			}
-			_, err = owner.SiteConnectionsUpdate(ctx, replacement, updateParams)
-			testhelper.SiteRefusal(t, err, http.StatusConflict)
-			replacement.Authorization = siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"apiKey": "fixture-new-key"})
-			reauthorized, err := owner.SiteConnectionsUpdate(ctx, replacement, updateParams)
-			require.NoError(t, err)
-			assert.Equal(t, row.ID, reauthorized.ID)
-
-			unbound, err := owner.SiteConnectionsCreate(ctx, &siteapi.SiteCreateConnectionInput{
-				ProviderID: manual.ProviderID, Name: "Manual feed", Authorization: siteapi.ConnectionSettings{},
-			}, params)
-			require.NoError(t, err)
-			assert.False(t, unbound.CanChangeAuthorization)
-			encoded, err := json.Marshal(row)
-			require.NoError(t, err)
-			assert.NotContains(t, string(encoded), "fixture-key")
 		})
 	}
 }

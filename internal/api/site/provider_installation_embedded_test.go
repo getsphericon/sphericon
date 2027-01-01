@@ -30,9 +30,13 @@ func TestSiteEmbeddedProviderInstallation(t *testing.T) {
 		env := testhelper.Setup(t, testhelper.WorkspaceMailThroughExecutor())
 		assertInstalledProviderSends(t, env)
 	})
-	t.Run("event source", func(t *testing.T) {
+	t.Run("event source is offered", func(t *testing.T) {
 		env := testhelper.Setup(t)
-		eventSourceJourney(t, env)
+		assertEventFeedIsOffered(t, env)
+	})
+	t.Run("event source records a message", func(t *testing.T) {
+		env := testhelper.Setup(t)
+		assertEventFeedRecordsAMessage(t, env, "tidefeedback", fixtures.EventInputTidewaterFeedBackendID)
 	})
 	t.Run("support desk is offered", func(t *testing.T) {
 		env := testhelper.Setup(t)

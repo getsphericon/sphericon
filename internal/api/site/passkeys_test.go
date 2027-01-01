@@ -5,9 +5,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"net/http"
-	"net/http/httptest"
 	"net/url"
-	"strings"
 	"testing"
 	"time"
 
@@ -32,56 +30,6 @@ const (
 	passkeyFinishPath     = "/ui/me/passkeys"
 	passkeyCeremonyCookie = "PASSKEY"
 )
-
-// passkeyCall is one request of a Passkey ceremony: the session cookie and, when set, the ceremony cookie.
-func passkeyCall(t *testing.T, env *testhelper.TestEnv, method, path, session, ceremony, body string) *httptest.ResponseRecorder {
-	t.Helper()
-	req := httptest.NewRequestWithContext(t.Context(), method, path, strings.NewReader(body))
-	req.Header.Set("Content-Type", "application/json")
-	req.AddCookie(testhelper.RequestCookie("JWT", session))
-	req.AddCookie(testhelper.RequestCookie(passkeyCeremonyCookie, ceremony))
-	rec := env.Serve(req)
-	return rec
-}
-
-// ceremonyCookie is the value of the ceremony cookie a response sets.
-func ceremonyCookie(t *testing.T, rec *httptest.ResponseRecorder) *http.Cookie {
-	t.Helper()
-	res := rec.Result()
-	defer func() { require.NoError(t, res.Body.Close()) }()
-	cookies := res.Cookies()
-	for _, c := range cookies {
-		if c.Name == passkeyCeremonyCookie {
-			return c
-		}
-	}
-	require.Fail(t, "no ceremony cookie")
-	return nil
-}
-
-// begin starts a registration and returns the creation options and the ceremony cookie value.
-func begin(t *testing.T, env *testhelper.TestEnv, session string) (options []byte, ceremony string) {
-	t.Helper()
-	rec := passkeyCall(t, env, http.MethodPost, passkeyBeginPath, session, "", "")
-	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
-	var res struct {
-		Options json.RawMessage `json:"options"`
-	}
-	require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &res))
-	return res.Options, ceremonyCookie(t, rec).Value
-}
-
-// finishBody is the finish request: the proof, the name and the authenticator's response.
-func finishBody(t *testing.T, password, name string, credential []byte) string {
-	t.Helper()
-	body := map[string]any{"name": name, "credential": json.RawMessage(credential)}
-	if password != "" {
-		body["currentPassword"] = password
-	}
-	raw, err := json.Marshal(body)
-	require.NoError(t, err)
-	return string(raw)
-}
 
 // passkeyModule begins the ceremonies a test finishes: a begun ceremony is stored nowhere, it travels in
 // the ceremony cookie.

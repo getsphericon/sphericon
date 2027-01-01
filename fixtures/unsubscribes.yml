@@ -1120,3 +1120,28 @@
   workspace_id: 4200500
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Letterbox.
+- id: 4600200
+  channel: email
+  destination: withdrawn@letterbox.test
+  sending_source: everything
+  contact_id: 4600203
+  workspace_id: 4600200
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 4600201
+  channel: email
+  destination: wordwithdrawn@letterbox.test
+  sending_source: everything
+  contact_id: 4600212
+  workspace_id: 4600200
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 4600202
+  channel: email
+  destination: promisedwithdrawn@letterbox.test
+  sending_source: everything
+  contact_id: 4600216
+  workspace_id: 4600200
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'

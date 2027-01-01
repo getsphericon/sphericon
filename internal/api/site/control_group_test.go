@@ -10,6 +10,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/controlgroupperiod"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -17,138 +19,158 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
 
-// The Control group (ADR 0163) as the frontend turns it on, changes and resets it.
+// The Control group (ADR 0163) as the frontend turns it on, changes and resets it. Acme's group ran in
+// January at 5% and is off; Controlled's runs at 5% for five days.
 
-func controlGroup(t *testing.T, c *siteapi.Client) *siteapi.SiteControlGroupResource {
+// heldPeriod is a stored period of a Control group: its share and whether it runs.
+type heldPeriod struct {
+	Share   int
+	Running bool
+}
+
+// heldPeriods are the periods of the Workspace's Control group, the newest first.
+func heldPeriods(t *testing.T, env *testhelper.TestEnv, workspaceID int64) []heldPeriod {
 	t.Helper()
-	got, err := c.SiteWorkspacesGetControlGroup(t.Context(), siteapi.SiteWorkspacesGetControlGroupParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
+	rows, err := env.DB.Scoped(workspaceID).ControlGroupPeriod().Query().Order(ent.Desc(controlgroupperiod.FieldStartedAt)).All(t.Context())
 	require.NoError(t, err)
-	return got
+	return lo.Map(rows, func(p *ent.ControlGroupPeriod, _ int) heldPeriod {
+		return heldPeriod{Share: p.Share, Running: p.EndedAt == nil}
+	})
 }
 
-// updateControlGroup changes Acme's Control group.
-func updateControlGroup(t *testing.T, c *siteapi.Client, in siteapi.SiteUpdateControlGroupInput) (*siteapi.SiteControlGroupResource, error) {
-	t.Helper()
-	// test writes: the Control group update is the operation under test: every caller asserts the periods it opens, its refusal or that it changes nothing
-	return c.SiteWorkspacesUpdateControlGroup(t.Context(), &in, siteapi.SiteWorkspacesUpdateControlGroupParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-}
-
-func controlGroupReport(t *testing.T, c *siteapi.Client) []siteapi.ControlGroupPeriodReport {
-	t.Helper()
-	got, err := c.SiteWorkspacesGetControlGroupReport(t.Context(), siteapi.SiteWorkspacesGetControlGroupReportParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-	require.NoError(t, err)
-	return got.Periods
-}
-
-// januaryStart is when Acme's fixture period of January started.
-const januaryStart = "2026-01-01T00:00:00Z"
-
-// periodStarts are the start times of a report's periods, in their order.
-func periodStarts(periods []siteapi.ControlGroupPeriodReport) []string {
-	return lo.Map(periods, func(p siteapi.ControlGroupPeriodReport, _ int) string { return startOf(p.StartedAt) })
-}
-
-func startOf(at siteapi.Timestamp) string { return time.Time(at).UTC().Format(time.RFC3339) }
-
-// Acme's group ran in January at 5% and is off: its period stays in the report.
-func TestAnOffControlGroupKeepsItsLastShareAndItsPeriods(t *testing.T) {
+// An off group keeps its last share, and every member reads it.
+func TestAnOffControlGroupKeepsItsLastShare(t *testing.T) {
 	env := testhelper.Setup(t)
-	member := env.SiteActor(t, fixtures.MemberMaryEmail)
+	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
+	params := siteapi.SiteWorkspacesGetControlGroupParams{WorkspaceID: eid(fixtures.AcmeID)}
 
-	got := controlGroup(t, member)
-	periods := controlGroupReport(t, member)
+	group, err := mary.SiteWorkspacesGetControlGroup(t.Context(), params)
 
-	assert.False(t, got.Enabled)
-	assert.Equal(t, siteapi.ControlGroupShare(5), got.Share)
-	assert.True(t, got.StartedAt.Null)
-	starts := periodStarts(periods)
-	require.Equal(t, []string{januaryStart}, starts)
-	assert.False(t, periods[0].EndedAt.Null, "January ended")
+	require.NoError(t, err)
+	assert.False(t, group.Enabled)
+	assert.Equal(t, siteapi.ControlGroupShare(5), group.Share)
+	assert.True(t, group.StartedAt.Null)
 }
 
-// Turning the group on starts a period every member sees, and records who did it.
+// An ended period stays in the report, which every member reads.
+func TestTheReportOfAnOffControlGroupKeepsItsPeriods(t *testing.T) {
+	env := testhelper.Setup(t)
+	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
+	params := siteapi.SiteWorkspacesGetControlGroupReportParams{WorkspaceID: eid(fixtures.AcmeID)}
+
+	report, err := mary.SiteWorkspacesGetControlGroupReport(t.Context(), params)
+
+	require.NoError(t, err)
+	started := lo.Map(report.Periods, func(p siteapi.ControlGroupPeriodReport, _ int) time.Time { return time.Time(p.StartedAt).UTC() })
+	require.Equal(t, []time.Time{time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)}, started)
+	endedAt := time.Time(report.Periods[0].EndedAt.Value).UTC()
+	assert.Equal(t, time.Date(2026, 2, 1, 0, 0, 0, 0, time.UTC), endedAt)
+	assert.Equal(t, siteapi.ControlGroupShare(5), report.Periods[0].Share)
+}
+
+// Turning the group on starts a period beside January's, and records who did it.
 func TestAnAdminTurnsTheControlGroupOn(t *testing.T) {
 	env := testhelper.Setup(t)
-	admin := env.SiteActor(t, fixtures.AdminAliceEmail)
+	alice := env.SiteActor(t, fixtures.AdminAliceEmail)
+	params := siteapi.SiteWorkspacesUpdateControlGroupParams{WorkspaceID: eid(fixtures.AcmeID)}
+	form := &siteapi.SiteUpdateControlGroupInput{Enabled: siteapi.NewOptBool(true), Share: siteapi.NewOptControlGroupShare(10)}
 
-	updated, err := updateControlGroup(t, admin, siteapi.SiteUpdateControlGroupInput{Enabled: siteapi.NewOptBool(true), Share: siteapi.NewOptControlGroupShare(10)})
+	group, err := alice.SiteWorkspacesUpdateControlGroup(t.Context(), form, params)
+
 	require.NoError(t, err)
-
-	assert.True(t, updated.Enabled)
-	assert.Equal(t, siteapi.ControlGroupShare(10), updated.Share)
-	assert.False(t, updated.StartedAt.Null)
-	periods := controlGroupReport(t, env.SiteActor(t, fixtures.MemberMaryEmail))
-	starts := periodStarts(periods)
-	require.Equal(t, []string{startOf(updated.StartedAt.Value), januaryStart}, starts, "the new period and January's")
-	assert.True(t, periods[0].EndedAt.Null, "the period runs")
-	assert.Equal(t, siteapi.ControlGroupShare(10), periods[0].Share)
+	assert.True(t, group.Enabled)
+	assert.Equal(t, siteapi.ControlGroupShare(10), group.Share)
+	assert.False(t, group.StartedAt.Null)
+	periods := heldPeriods(t, env, fixtures.AcmeID)
+	assert.Equal(t, []heldPeriod{{Share: 10, Running: true}, {Share: 5}}, periods)
 	entries := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
-	entry, found := lo.Find(entries, func(e *events.AuditEntry) bool { return e.Action == auditaction.WorkspaceControlGroupChange })
-	require.True(t, found)
-	diff, err := json.Marshal(lo.OmitByKeys(entry.Diff, []string{"control_group_period"}))
+	actions := auditActions(entries)
+	require.Equal(t, []auditaction.Action{auditaction.WorkspaceControlGroupChange}, actions)
+	assert.Equal(t, testhelper.ID(fixtures.AdminAliceID), entries[0].Actor.ID)
+	assert.Contains(t, entries[0].Diff, "control_group_period", "a new period is named")
+	diff, err := json.Marshal(lo.OmitByKeys(entries[0].Diff, []string{"control_group_period"}))
 	require.NoError(t, err)
 	assert.JSONEq(t, `{"control_group_enabled":{"from":false,"to":true},"control_group_share":{"from":5,"to":10}}`, string(diff))
-	assert.Contains(t, entry.Diff, "control_group_period", "a new period is named")
 }
 
-// A reset, a new share and turning the group off each end the running period, which stays in the
-// report; the first two start the next one.
-func TestEveryNewGroupIsAPeriodOfItsOwn(t *testing.T) {
-	env := testhelper.Setup(t)
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	steps := []siteapi.SiteUpdateControlGroupInput{
-		{Enabled: siteapi.NewOptBool(true)},
-		{Reset: siteapi.NewOptBool(true)},
-		{Share: siteapi.NewOptControlGroupShare(20)},
-		{Enabled: siteapi.NewOptBool(false)},
+// A reset, a new share and turning the group off each end the running period, which stays; the first two
+// start the next one.
+func TestEveryNewControlGroupIsAPeriodOfItsOwn(t *testing.T) {
+	for name, tc := range map[string]struct {
+		form        siteapi.SiteUpdateControlGroupInput
+		wantEnabled bool
+		wantShare   siteapi.ControlGroupShare
+		wantPeriods []heldPeriod
+	}{
+		"reset":     {siteapi.SiteUpdateControlGroupInput{Reset: siteapi.NewOptBool(true)}, true, 5, []heldPeriod{{Share: 5, Running: true}, {Share: 5}}},
+		"new share": {siteapi.SiteUpdateControlGroupInput{Share: siteapi.NewOptControlGroupShare(20)}, true, 20, []heldPeriod{{Share: 20, Running: true}, {Share: 5}}},
+		"off":       {siteapi.SiteUpdateControlGroupInput{Enabled: siteapi.NewOptBool(false)}, false, 5, []heldPeriod{{Share: 5}}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			owner := env.SiteActor(t, fixtures.ControlledOwnerEmail)
+			params := siteapi.SiteWorkspacesUpdateControlGroupParams{WorkspaceID: eid(fixtures.ControlledID)}
+
+			group, err := owner.SiteWorkspacesUpdateControlGroup(t.Context(), &tc.form, params)
+
+			require.NoError(t, err)
+			assert.Equal(t, tc.wantEnabled, group.Enabled)
+			assert.Equal(t, tc.wantShare, group.Share)
+			assert.Equal(t, !tc.wantEnabled, group.StartedAt.Null)
+			periods := heldPeriods(t, env, fixtures.ControlledID)
+			assert.Equal(t, tc.wantPeriods, periods)
+		})
 	}
-	for _, in := range steps {
-		_, err := updateControlGroup(t, owner, in)
-		require.NoError(t, err)
-	}
-
-	got := controlGroup(t, owner)
-	periods := controlGroupReport(t, owner)
-
-	assert.False(t, got.Enabled)
-	assert.Equal(t, siteapi.ControlGroupShare(20), got.Share, "an off group keeps its last share")
-	assert.Equal(t, []siteapi.ControlGroupShare{20, 5, 5, 5}, lo.Map(periods, func(p siteapi.ControlGroupPeriodReport, _ int) siteapi.ControlGroupShare { return p.Share }), "newest first, January's last")
-	assert.Equal(t, []bool{false, false, false, false}, lo.Map(periods, func(p siteapi.ControlGroupPeriodReport, _ int) bool { return p.EndedAt.Null }), "every period ended")
 }
 
-// A change that changes nothing starts no period and records nothing.
-func TestTurningOnAGroupThatIsOnChangesNothing(t *testing.T) {
+// A change that changes nothing starts no period, moves no revision and records nothing.
+func TestTurningOnAControlGroupThatIsOnChangesNothing(t *testing.T) {
 	env := testhelper.Setup(t)
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	first, err := updateControlGroup(t, owner, siteapi.SiteUpdateControlGroupInput{Enabled: siteapi.NewOptBool(true)})
-	require.NoError(t, err)
+	owner := env.SiteActor(t, fixtures.ControlledOwnerEmail)
+	params := siteapi.SiteWorkspacesUpdateControlGroupParams{WorkspaceID: eid(fixtures.ControlledID)}
+	form := &siteapi.SiteUpdateControlGroupInput{Enabled: siteapi.NewOptBool(true), Share: siteapi.NewOptControlGroupShare(5)}
 
-	again, err := updateControlGroup(t, owner, siteapi.SiteUpdateControlGroupInput{Enabled: siteapi.NewOptBool(true), Share: siteapi.NewOptControlGroupShare(5)})
-	require.NoError(t, err)
+	group, err := owner.SiteWorkspacesUpdateControlGroup(t.Context(), form, params)
 
-	periods := controlGroupReport(t, owner)
-	assert.Equal(t, first.StartedAt, again.StartedAt)
-	assert.Equal(t, first.Revision, again.Revision)
-	starts := periodStarts(periods)
-	assert.Equal(t, []string{startOf(first.StartedAt.Value), januaryStart}, starts, "one new period beside January's")
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.Revision(1), group.Revision)
+	startedAt := time.Time(group.StartedAt.Value).UTC()
+	assert.Equal(t, env.FixturesNow().AddDate(0, 0, -5).UTC().Truncate(time.Second), startedAt.Truncate(time.Second))
+	periods := heldPeriods(t, env, fixtures.ControlledID)
+	assert.Equal(t, []heldPeriod{{Share: 5, Running: true}}, periods)
+	entries := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
+	assert.Empty(t, entries)
 }
 
+// An off group has no share to change and no group to draw anew, a change that turns the group off and
+// resets it contradicts itself, and the group is an Admin's to change.
 func TestTheControlGroupRefusesWhatItCannotDo(t *testing.T) {
-	env := testhelper.Setup(t)
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	off, running := []heldPeriod{{Share: 5}}, []heldPeriod{{Share: 5, Running: true}}
+	for name, tc := range map[string]struct {
+		email       string
+		workspaceID int64
+		form        siteapi.SiteUpdateControlGroupInput
+		want        int
+		wantPeriods []heldPeriod
+	}{
+		"reset of an off group":     {fixtures.OwnerJohnEmail, fixtures.AcmeID, siteapi.SiteUpdateControlGroupInput{Reset: siteapi.NewOptBool(true)}, http.StatusConflict, off},
+		"new share of an off group": {fixtures.OwnerJohnEmail, fixtures.AcmeID, siteapi.SiteUpdateControlGroupInput{Share: siteapi.NewOptControlGroupShare(10)}, http.StatusConflict, off},
+		"on by a Member":            {fixtures.MemberMaryEmail, fixtures.AcmeID, siteapi.SiteUpdateControlGroupInput{Enabled: siteapi.NewOptBool(true)}, http.StatusForbidden, off},
+		"off and reset": {
+			fixtures.ControlledOwnerEmail, fixtures.ControlledID,
+			siteapi.SiteUpdateControlGroupInput{Enabled: siteapi.NewOptBool(false), Reset: siteapi.NewOptBool(true)}, http.StatusBadRequest, running,
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			actor := env.SiteActor(t, tc.email)
+			params := siteapi.SiteWorkspacesUpdateControlGroupParams{WorkspaceID: eid(tc.workspaceID)}
 
-	_, resetOff := updateControlGroup(t, owner, siteapi.SiteUpdateControlGroupInput{Reset: siteapi.NewOptBool(true)})
-	_, shareOff := updateControlGroup(t, owner, siteapi.SiteUpdateControlGroupInput{Share: siteapi.NewOptControlGroupShare(10)})
-	_, member := updateControlGroup(t, env.SiteActor(t, fixtures.MemberMaryEmail), siteapi.SiteUpdateControlGroupInput{Enabled: siteapi.NewOptBool(true)})
-	_, err := updateControlGroup(t, owner, siteapi.SiteUpdateControlGroupInput{Enabled: siteapi.NewOptBool(true)})
-	require.NoError(t, err)
-	_, offAndReset := updateControlGroup(t, owner, siteapi.SiteUpdateControlGroupInput{Enabled: siteapi.NewOptBool(false), Reset: siteapi.NewOptBool(true)})
+			_, err := actor.SiteWorkspacesUpdateControlGroup(t.Context(), &tc.form, params)
 
-	testhelper.SiteRefusal(t, resetOff, http.StatusConflict)
-	testhelper.SiteRefusal(t, shareOff, http.StatusConflict)
-	testhelper.SiteRefusal(t, member, http.StatusForbidden)
-	testhelper.SiteRefusal(t, offAndReset, http.StatusBadRequest)
-	after := controlGroup(t, owner)
-	assert.True(t, after.Enabled, "the contradicting change did not turn it off")
-	assert.Equal(t, siteapi.ControlGroupShare(5), after.Share, "the refused share was not taken")
+			testhelper.SiteRefusal(t, err, tc.want)
+			periods := heldPeriods(t, env, tc.workspaceID)
+			assert.Equal(t, tc.wantPeriods, periods)
+		})
+	}
 }

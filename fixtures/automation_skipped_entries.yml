@@ -933,3 +933,615 @@
     created_at: '{{daysAgo 14}}',
     updated_at: '{{daysAgo 14}}',
   }
+# Muffled: Automations named after where their ten matches came from, and after what the last publication did to their Trigger.
+- id: 4600800
+  workspace_id: 4600820
+  automation_id: 4600820
+  trigger_version_id: 4600820
+  contact_id: 4600820
+  source_id: fixture:muffled-0
+  reason: once
+  occurred_at: '{{daysAgo 14}}'
+  created_at: '{{daysAgo 14}}'
+  updated_at: '{{daysAgo 14}}'
+- id: 4600801
+  workspace_id: 4600820
+  automation_id: 4600820
+  trigger_version_id: 4600820
+  contact_id: 4600820
+  source_id: fixture:muffled-1
+  reason: once
+  occurred_at: '{{daysAgo 14}}'
+  created_at: '{{daysAgo 14}}'
+  updated_at: '{{daysAgo 14}}'
+- id: 4600802
+  workspace_id: 4600820
+  automation_id: 4600820
+  trigger_version_id: 4600820
+  contact_id: 4600820
+  source_id: fixture:muffled-2
+  reason: once
+  occurred_at: '{{daysAgo 14}}'
+  created_at: '{{daysAgo 14}}'
+  updated_at: '{{daysAgo 14}}'
+- id: 4600803
+  workspace_id: 4600820
+  automation_id: 4600820
+  trigger_version_id: 4600820
+  contact_id: 4600820
+  source_id: fixture:muffled-3
+  reason: once
+  occurred_at: '{{daysAgo 14}}'
+  created_at: '{{daysAgo 14}}'
+  updated_at: '{{daysAgo 14}}'
+- id: 4600804
+  workspace_id: 4600820
+  automation_id: 4600820
+  trigger_version_id: 4600820
+  contact_id: 4600820
+  source_id: fixture:muffled-4
+  reason: once
+  occurred_at: '{{daysAgo 14}}'
+  created_at: '{{daysAgo 14}}'
+  updated_at: '{{daysAgo 14}}'
+- id: 4600805
+  workspace_id: 4600820
+  automation_id: 4600820
+  trigger_version_id: 4600820
+  contact_id: 4600820
+  source_id: fixture:muffled-5
+  reason: once
+  occurred_at: '{{daysAgo 14}}'
+  created_at: '{{daysAgo 14}}'
+  updated_at: '{{daysAgo 14}}'
+- id: 4600806
+  workspace_id: 4600820
+  automation_id: 4600820
+  trigger_version_id: 4600820
+  contact_id: 4600820
+  source_id: fixture:muffled-6
+  reason: once
+  occurred_at: '{{daysAgo 14}}'
+  created_at: '{{daysAgo 14}}'
+  updated_at: '{{daysAgo 14}}'
+- id: 4600807
+  workspace_id: 4600820
+  automation_id: 4600820
+  trigger_version_id: 4600820
+  contact_id: 4600820
+  source_id: fixture:muffled-7
+  reason: once
+  occurred_at: '{{daysAgo 14}}'
+  created_at: '{{daysAgo 14}}'
+  updated_at: '{{daysAgo 14}}'
+- id: 4600808
+  workspace_id: 4600820
+  automation_id: 4600820
+  trigger_version_id: 4600820
+  contact_id: 4600820
+  source_id: fixture:muffled-8
+  reason: once
+  occurred_at: '{{daysAgo 14}}'
+  created_at: '{{daysAgo 14}}'
+  updated_at: '{{daysAgo 14}}'
+- id: 4600809
+  workspace_id: 4600820
+  automation_id: 4600820
+  trigger_version_id: 4600820
+  contact_id: 4600820
+  source_id: fixture:muffled-9
+  reason: once
+  occurred_at: '{{daysAgo 14}}'
+  created_at: '{{daysAgo 14}}'
+  updated_at: '{{daysAgo 14}}'
+- id: 4600810
+  workspace_id: 4600820
+  automation_id: 4600821
+  trigger_version_id: 4600821
+  contact_id: 4600820
+  source_id: fixture:muffled-1
+  reason: once
+  occurred_at: '{{daysAgo 14}}'
+  created_at: '{{daysAgo 14}}'
+  updated_at: '{{daysAgo 14}}'
+- id: 4600811
+  workspace_id: 4600820
+  automation_id: 4600821
+  trigger_version_id: 4600821
+  contact_id: 4600820
+  source_id: fixture:muffled-2
+  reason: once
+  occurred_at: '{{daysAgo 14}}'
+  created_at: '{{daysAgo 14}}'
+  updated_at: '{{daysAgo 14}}'
+- id: 4600812
+  workspace_id: 4600820
+  automation_id: 4600821
+  trigger_version_id: 4600821
+  contact_id: 4600820
+  source_id: fixture:muffled-3
+  reason: once
+  occurred_at: '{{daysAgo 14}}'
+  created_at: '{{daysAgo 14}}'
+  updated_at: '{{daysAgo 14}}'
+- id: 4600813
+  workspace_id: 4600820
+  automation_id: 4600821
+  trigger_version_id: 4600821
+  contact_id: 4600820
+  source_id: fixture:muffled-4
+  reason: once
+  occurred_at: '{{daysAgo 14}}'
+  created_at: '{{daysAgo 14}}'
+  updated_at: '{{daysAgo 14}}'
+- id: 4600814
+  workspace_id: 4600820
+  automation_id: 4600821
+  trigger_version_id: 4600821
+  contact_id: 4600820
+  source_id: fixture:muffled-5
+  reason: once
+  occurred_at: '{{daysAgo 14}}'
+  created_at: '{{daysAgo 14}}'
+  updated_at: '{{daysAgo 14}}'
+- id: 4600815
+  workspace_id: 4600820
+  automation_id: 4600821
+  trigger_version_id: 4600821
+  contact_id: 4600820
+  source_id: fixture:muffled-6
+  reason: once
+  occurred_at: '{{daysAgo 14}}'
+  created_at: '{{daysAgo 14}}'
+  updated_at: '{{daysAgo 14}}'
+- id: 4600816
+  workspace_id: 4600820
+  automation_id: 4600821
+  trigger_version_id: 4600821
+  contact_id: 4600820
+  source_id: fixture:muffled-7
+  reason: once
+  occurred_at: '{{daysAgo 14}}'
+  created_at: '{{daysAgo 14}}'
+  updated_at: '{{daysAgo 14}}'
+- id: 4600817
+  workspace_id: 4600820
+  automation_id: 4600821
+  trigger_version_id: 4600821
+  contact_id: 4600820
+  source_id: fixture:muffled-8
+  reason: once
+  occurred_at: '{{daysAgo 14}}'
+  created_at: '{{daysAgo 14}}'
+  updated_at: '{{daysAgo 14}}'
+- id: 4600818
+  workspace_id: 4600820
+  automation_id: 4600821
+  trigger_version_id: 4600821
+  contact_id: 4600820
+  source_id: fixture:muffled-9
+  reason: once
+  occurred_at: '{{daysAgo 14}}'
+  created_at: '{{daysAgo 14}}'
+  updated_at: '{{daysAgo 14}}'
+- id: 4600819
+  workspace_id: 4600820
+  automation_id: 4600821
+  trigger_version_id: 4600821
+  contact_id: 4600820
+  source_id: fixture:muffled-10
+  reason: once
+  occurred_at: '{{daysAgo 14}}'
+  created_at: '{{daysAgo 14}}'
+  updated_at: '{{daysAgo 14}}'
+- id: 4600820
+  workspace_id: 4600820
+  automation_id: 4600822
+  trigger_version_id: 4600922
+  contact_id: 4600820
+  source_id: fixture:muffled-kept-0
+  reason: once
+  occurred_at: '{{daysAgo 14}}'
+  created_at: '{{daysAgo 14}}'
+  updated_at: '{{daysAgo 14}}'
+- id: 4600821
+  workspace_id: 4600820
+  automation_id: 4600822
+  trigger_version_id: 4600922
+  contact_id: 4600820
+  source_id: fixture:muffled-kept-1
+  reason: once
+  occurred_at: '{{daysAgo 14}}'
+  created_at: '{{daysAgo 14}}'
+  updated_at: '{{daysAgo 14}}'
+- id: 4600822
+  workspace_id: 4600820
+  automation_id: 4600822
+  trigger_version_id: 4600922
+  contact_id: 4600820
+  source_id: fixture:muffled-kept-2
+  reason: once
+  occurred_at: '{{daysAgo 14}}'
+  created_at: '{{daysAgo 14}}'
+  updated_at: '{{daysAgo 14}}'
+- id: 4600823
+  workspace_id: 4600820
+  automation_id: 4600822
+  trigger_version_id: 4600922
+  contact_id: 4600820
+  source_id: fixture:muffled-kept-3
+  reason: once
+  occurred_at: '{{daysAgo 14}}'
+  created_at: '{{daysAgo 14}}'
+  updated_at: '{{daysAgo 14}}'
+- id: 4600824
+  workspace_id: 4600820
+  automation_id: 4600822
+  trigger_version_id: 4600922
+  contact_id: 4600820
+  source_id: fixture:muffled-kept-4
+  reason: once
+  occurred_at: '{{daysAgo 14}}'
+  created_at: '{{daysAgo 14}}'
+  updated_at: '{{daysAgo 14}}'
+- id: 4600825
+  workspace_id: 4600820
+  automation_id: 4600822
+  trigger_version_id: 4600922
+  contact_id: 4600820
+  source_id: fixture:muffled-kept-5
+  reason: once
+  occurred_at: '{{daysAgo 14}}'
+  created_at: '{{daysAgo 14}}'
+  updated_at: '{{daysAgo 14}}'
+- id: 4600826
+  workspace_id: 4600820
+  automation_id: 4600822
+  trigger_version_id: 4600922
+  contact_id: 4600820
+  source_id: fixture:muffled-kept-6
+  reason: once
+  occurred_at: '{{daysAgo 14}}'
+  created_at: '{{daysAgo 14}}'
+  updated_at: '{{daysAgo 14}}'
+- id: 4600827
+  workspace_id: 4600820
+  automation_id: 4600822
+  trigger_version_id: 4600922
+  contact_id: 4600820
+  source_id: fixture:muffled-kept-7
+  reason: once
+  occurred_at: '{{daysAgo 14}}'
+  created_at: '{{daysAgo 14}}'
+  updated_at: '{{daysAgo 14}}'
+- id: 4600828
+  workspace_id: 4600820
+  automation_id: 4600822
+  trigger_version_id: 4600922
+  contact_id: 4600820
+  source_id: fixture:muffled-kept-8
+  reason: once
+  occurred_at: '{{daysAgo 14}}'
+  created_at: '{{daysAgo 14}}'
+  updated_at: '{{daysAgo 14}}'
+- id: 4600829
+  workspace_id: 4600820
+  automation_id: 4600822
+  trigger_version_id: 4600922
+  contact_id: 4600820
+  source_id: fixture:muffled-kept-9
+  reason: once
+  occurred_at: '{{daysAgo 14}}'
+  created_at: '{{daysAgo 14}}'
+  updated_at: '{{daysAgo 14}}'
+- id: 4600830
+  workspace_id: 4600820
+  automation_id: 4600823
+  trigger_version_id: 4600923
+  contact_id: 4600820
+  source_id: fixture:muffled-earlier-0
+  reason: once
+  occurred_at: '{{daysAgo 14}}'
+  created_at: '{{daysAgo 14}}'
+  updated_at: '{{daysAgo 14}}'
+- id: 4600831
+  workspace_id: 4600820
+  automation_id: 4600823
+  trigger_version_id: 4600923
+  contact_id: 4600820
+  source_id: fixture:muffled-earlier-1
+  reason: once
+  occurred_at: '{{daysAgo 14}}'
+  created_at: '{{daysAgo 14}}'
+  updated_at: '{{daysAgo 14}}'
+- id: 4600832
+  workspace_id: 4600820
+  automation_id: 4600823
+  trigger_version_id: 4600923
+  contact_id: 4600820
+  source_id: fixture:muffled-earlier-2
+  reason: once
+  occurred_at: '{{daysAgo 14}}'
+  created_at: '{{daysAgo 14}}'
+  updated_at: '{{daysAgo 14}}'
+- id: 4600833
+  workspace_id: 4600820
+  automation_id: 4600823
+  trigger_version_id: 4600923
+  contact_id: 4600820
+  source_id: fixture:muffled-earlier-3
+  reason: once
+  occurred_at: '{{daysAgo 14}}'
+  created_at: '{{daysAgo 14}}'
+  updated_at: '{{daysAgo 14}}'
+- id: 4600834
+  workspace_id: 4600820
+  automation_id: 4600823
+  trigger_version_id: 4600923
+  contact_id: 4600820
+  source_id: fixture:muffled-earlier-4
+  reason: once
+  occurred_at: '{{daysAgo 14}}'
+  created_at: '{{daysAgo 14}}'
+  updated_at: '{{daysAgo 14}}'
+- id: 4600835
+  workspace_id: 4600820
+  automation_id: 4600823
+  trigger_version_id: 4600923
+  contact_id: 4600820
+  source_id: fixture:muffled-earlier-5
+  reason: once
+  occurred_at: '{{daysAgo 14}}'
+  created_at: '{{daysAgo 14}}'
+  updated_at: '{{daysAgo 14}}'
+- id: 4600836
+  workspace_id: 4600820
+  automation_id: 4600823
+  trigger_version_id: 4600923
+  contact_id: 4600820
+  source_id: fixture:muffled-earlier-6
+  reason: once
+  occurred_at: '{{daysAgo 14}}'
+  created_at: '{{daysAgo 14}}'
+  updated_at: '{{daysAgo 14}}'
+- id: 4600837
+  workspace_id: 4600820
+  automation_id: 4600823
+  trigger_version_id: 4600923
+  contact_id: 4600820
+  source_id: fixture:muffled-earlier-7
+  reason: once
+  occurred_at: '{{daysAgo 14}}'
+  created_at: '{{daysAgo 14}}'
+  updated_at: '{{daysAgo 14}}'
+- id: 4600838
+  workspace_id: 4600820
+  automation_id: 4600823
+  trigger_version_id: 4600923
+  contact_id: 4600820
+  source_id: fixture:muffled-earlier-8
+  reason: once
+  occurred_at: '{{daysAgo 14}}'
+  created_at: '{{daysAgo 14}}'
+  updated_at: '{{daysAgo 14}}'
+- id: 4600839
+  workspace_id: 4600820
+  automation_id: 4600823
+  trigger_version_id: 4600923
+  contact_id: 4600820
+  source_id: fixture:muffled-earlier-9
+  reason: once
+  occurred_at: '{{daysAgo 14}}'
+  created_at: '{{daysAgo 14}}'
+  updated_at: '{{daysAgo 14}}'
+# Stirred: an Automation that still waits for its next match, and one that had it.
+- id: 4600840
+  workspace_id: 4600830
+  automation_id: 4600830
+  trigger_version_id: 4600830
+  contact_id: 4600830
+  source_id: fixture:stirred-0
+  reason: once
+  occurred_at: '{{daysAgo 14}}'
+  created_at: '{{daysAgo 14}}'
+  updated_at: '{{daysAgo 14}}'
+- id: 4600841
+  workspace_id: 4600830
+  automation_id: 4600830
+  trigger_version_id: 4600830
+  contact_id: 4600830
+  source_id: fixture:stirred-1
+  reason: once
+  occurred_at: '{{daysAgo 14}}'
+  created_at: '{{daysAgo 14}}'
+  updated_at: '{{daysAgo 14}}'
+- id: 4600842
+  workspace_id: 4600830
+  automation_id: 4600830
+  trigger_version_id: 4600830
+  contact_id: 4600830
+  source_id: fixture:stirred-2
+  reason: once
+  occurred_at: '{{daysAgo 14}}'
+  created_at: '{{daysAgo 14}}'
+  updated_at: '{{daysAgo 14}}'
+- id: 4600843
+  workspace_id: 4600830
+  automation_id: 4600830
+  trigger_version_id: 4600830
+  contact_id: 4600830
+  source_id: fixture:stirred-3
+  reason: once
+  occurred_at: '{{daysAgo 14}}'
+  created_at: '{{daysAgo 14}}'
+  updated_at: '{{daysAgo 14}}'
+- id: 4600844
+  workspace_id: 4600830
+  automation_id: 4600830
+  trigger_version_id: 4600830
+  contact_id: 4600830
+  source_id: fixture:stirred-4
+  reason: once
+  occurred_at: '{{daysAgo 14}}'
+  created_at: '{{daysAgo 14}}'
+  updated_at: '{{daysAgo 14}}'
+- id: 4600845
+  workspace_id: 4600830
+  automation_id: 4600830
+  trigger_version_id: 4600830
+  contact_id: 4600830
+  source_id: fixture:stirred-5
+  reason: once
+  occurred_at: '{{daysAgo 14}}'
+  created_at: '{{daysAgo 14}}'
+  updated_at: '{{daysAgo 14}}'
+- id: 4600846
+  workspace_id: 4600830
+  automation_id: 4600830
+  trigger_version_id: 4600830
+  contact_id: 4600830
+  source_id: fixture:stirred-6
+  reason: once
+  occurred_at: '{{daysAgo 14}}'
+  created_at: '{{daysAgo 14}}'
+  updated_at: '{{daysAgo 14}}'
+- id: 4600847
+  workspace_id: 4600830
+  automation_id: 4600830
+  trigger_version_id: 4600830
+  contact_id: 4600830
+  source_id: fixture:stirred-7
+  reason: once
+  occurred_at: '{{daysAgo 14}}'
+  created_at: '{{daysAgo 14}}'
+  updated_at: '{{daysAgo 14}}'
+- id: 4600848
+  workspace_id: 4600830
+  automation_id: 4600830
+  trigger_version_id: 4600830
+  contact_id: 4600830
+  source_id: fixture:stirred-8
+  reason: once
+  occurred_at: '{{daysAgo 14}}'
+  created_at: '{{daysAgo 14}}'
+  updated_at: '{{daysAgo 14}}'
+- id: 4600849
+  workspace_id: 4600830
+  automation_id: 4600830
+  trigger_version_id: 4600830
+  contact_id: 4600830
+  source_id: fixture:stirred-9
+  reason: once
+  occurred_at: '{{daysAgo 14}}'
+  created_at: '{{daysAgo 14}}'
+  updated_at: '{{daysAgo 14}}'
+- id: 4600850
+  workspace_id: 4600830
+  automation_id: 4600831
+  trigger_version_id: 4600831
+  contact_id: 4600830
+  source_id: fixture:stirred-0
+  reason: once
+  occurred_at: '{{daysAgo 14}}'
+  created_at: '{{daysAgo 14}}'
+  updated_at: '{{daysAgo 14}}'
+- id: 4600851
+  workspace_id: 4600830
+  automation_id: 4600831
+  trigger_version_id: 4600831
+  contact_id: 4600830
+  source_id: fixture:stirred-1
+  reason: once
+  occurred_at: '{{daysAgo 14}}'
+  created_at: '{{daysAgo 14}}'
+  updated_at: '{{daysAgo 14}}'
+- id: 4600852
+  workspace_id: 4600830
+  automation_id: 4600831
+  trigger_version_id: 4600831
+  contact_id: 4600830
+  source_id: fixture:stirred-2
+  reason: once
+  occurred_at: '{{daysAgo 14}}'
+  created_at: '{{daysAgo 14}}'
+  updated_at: '{{daysAgo 14}}'
+- id: 4600853
+  workspace_id: 4600830
+  automation_id: 4600831
+  trigger_version_id: 4600831
+  contact_id: 4600830
+  source_id: fixture:stirred-3
+  reason: once
+  occurred_at: '{{daysAgo 14}}'
+  created_at: '{{daysAgo 14}}'
+  updated_at: '{{daysAgo 14}}'
+- id: 4600854
+  workspace_id: 4600830
+  automation_id: 4600831
+  trigger_version_id: 4600831
+  contact_id: 4600830
+  source_id: fixture:stirred-4
+  reason: once
+  occurred_at: '{{daysAgo 14}}'
+  created_at: '{{daysAgo 14}}'
+  updated_at: '{{daysAgo 14}}'
+- id: 4600855
+  workspace_id: 4600830
+  automation_id: 4600831
+  trigger_version_id: 4600831
+  contact_id: 4600830
+  source_id: fixture:stirred-5
+  reason: once
+  occurred_at: '{{daysAgo 14}}'
+  created_at: '{{daysAgo 14}}'
+  updated_at: '{{daysAgo 14}}'
+- id: 4600856
+  workspace_id: 4600830
+  automation_id: 4600831
+  trigger_version_id: 4600831
+  contact_id: 4600830
+  source_id: fixture:stirred-6
+  reason: once
+  occurred_at: '{{daysAgo 14}}'
+  created_at: '{{daysAgo 14}}'
+  updated_at: '{{daysAgo 14}}'
+- id: 4600857
+  workspace_id: 4600830
+  automation_id: 4600831
+  trigger_version_id: 4600831
+  contact_id: 4600830
+  source_id: fixture:stirred-7
+  reason: once
+  occurred_at: '{{daysAgo 14}}'
+  created_at: '{{daysAgo 14}}'
+  updated_at: '{{daysAgo 14}}'
+- id: 4600858
+  workspace_id: 4600830
+  automation_id: 4600831
+  trigger_version_id: 4600831
+  contact_id: 4600830
+  source_id: fixture:stirred-8
+  reason: once
+  occurred_at: '{{daysAgo 14}}'
+  created_at: '{{daysAgo 14}}'
+  updated_at: '{{daysAgo 14}}'
+- id: 4600859
+  workspace_id: 4600830
+  automation_id: 4600831
+  trigger_version_id: 4600831
+  contact_id: 4600830
+  source_id: fixture:stirred-9
+  reason: once
+  occurred_at: '{{daysAgo 14}}'
+  created_at: '{{daysAgo 14}}'
+  updated_at: '{{daysAgo 14}}'
+- id: 4600860
+  workspace_id: 4600830
+  automation_id: 4600831
+  trigger_version_id: 4600831
+  contact_id: 4600830
+  source_id: fixture:stirredmatched-recent
+  reason: once
+  occurred_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'

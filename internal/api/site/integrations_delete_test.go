@@ -22,13 +22,6 @@ func integrationIDs(items []siteapi.SiteIntegrationResource) []int64 {
 	return lo.Map(items, func(i siteapi.SiteIntegrationResource, _ int) int64 { return testhelper.Key(i.ID) })
 }
 
-// deleteIntegrationOf deletes the Integration id of the Workspace as c: nil, or the refusal.
-func deleteIntegrationOf(t *testing.T, c *siteapi.Client, ws siteapi.EntityID, id int64) error {
-	t.Helper()
-	// test writes: the Integration delete is the operation under test: every caller asserts its refusal while live work uses it or the archive when only history does
-	return c.SiteIntegrationsDelete(t.Context(), siteapi.SiteIntegrationsDeleteParams{WorkspaceID: ws, IntegrationID: idStr(id)})
-}
-
 // A deleted Integration is discarded, not removed (ADR 0049), and the delete is recorded in the
 // Audit log with its actor.
 func TestSiteIntegrationsDelete(t *testing.T) {

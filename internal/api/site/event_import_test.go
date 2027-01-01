@@ -103,12 +103,6 @@ func recordedClosures(t *testing.T, env *testhelper.TestEnv) map[any][]int64 {
 		})
 }
 
-func closureTickets(history []siteapi.SiteEventResource) []string {
-	return lo.Map(history, func(event siteapi.SiteEventResource, _ int) string {
-		return string(event.Properties.Value["ticket"])
-	})
-}
-
 func TestTicketClosureDeliveriesAreVerifiedByTheSecretOfTheirAddress(t *testing.T) {
 	const pending = businesseventprocessing.Pending
 	for name, tt := range map[string]struct {

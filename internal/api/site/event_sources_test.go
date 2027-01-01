@@ -26,33 +26,6 @@ import (
 
 func acme() siteapi.EntityID { return testhelper.EID[siteapi.EntityID](fixtures.AcmeID) }
 
-// issueKey opens access to a Website input.
-func issueKey(t *testing.T, c *siteapi.Client, platform string) *siteapi.SiteEventSourceKeyResponse {
-	t.Helper()
-	listed := listEventSources(t, c)
-	for i := range listed {
-		source := &listed[i]
-		if source.Platform == platform && source.InputName == "Website" {
-			// test writes: reissuing is the operation under test and callers check the Key or resulting access.
-			res, err := c.SiteEventSourcesCreateKey(t.Context(), siteapi.SiteEventSourcesCreateKeyParams{WorkspaceID: acme(), InputID: source.InputID})
-			require.NoError(t, err)
-			return res
-		}
-	}
-	// test writes: first connection is the operation under test and callers check the Key or resulting access.
-	res, err := c.SiteEventSourcesAddInput(t.Context(), &siteapi.SiteCreateEventSourceInput{Name: "Website"},
-		siteapi.SiteEventSourcesAddInputParams{WorkspaceID: acme(), Platform: platform})
-	require.NoError(t, err)
-	return res
-}
-
-func listEventSources(t *testing.T, c *siteapi.Client) []siteapi.SiteEventSourceResource {
-	t.Helper()
-	list, err := c.SiteEventSourcesList(t.Context(), siteapi.SiteEventSourcesListParams{WorkspaceID: acme()})
-	require.NoError(t, err)
-	return list
-}
-
 // eventInputKey is the value of the EventInputs Key of the prefix (fixtures/event_source_keys.yml).
 func eventInputKey(prefix string) string {
 	return credentials.EventSourceKey.Value(prefix, "event-inputs-"+prefix+"-secret00000000")

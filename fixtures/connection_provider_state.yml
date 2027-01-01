@@ -2993,3 +2993,416 @@
   provider_sandbox: false
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Bouncegate.
+- id: 4655000
+  connection_id: 4655000
+  workspace_id: 4655000
+  provider_sandbox: false
+  created_at: '{{daysAgo 180}}'
+  updated_at: '{{daysAgo 180}}'
+# Greenlight.
+- id: 4657000
+  connection_id: 4657000
+  workspace_id: 4657000
+  provider_sandbox: false
+  created_at: '{{daysAgo 180}}'
+  updated_at: '{{daysAgo 180}}'
+# Deskside.
+- id: 4656000
+  connection_id: 4656000
+  provider_sandbox: false
+  workspace_id: 4656000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4656001
+  connection_id: 4656001
+  provider_sandbox: false
+  workspace_id: 4656000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4656002
+  connection_id: 4656002
+  provider_sandbox: false
+  workspace_id: 4656000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4656003
+  connection_id: 4656003
+  provider_sandbox: false
+  workspace_id: 4656000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4656004
+  connection_id: 4656004
+  provider_sandbox: false
+  workspace_id: 4656000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4656005
+  connection_id: 4656005
+  provider_sandbox: false
+  workspace_id: 4656000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4656006
+  connection_id: 4656006
+  provider_sandbox: false
+  workspace_id: 4656000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4658000
+  connection_id: 4658000
+  workspace_id: 4658000
+  provider_sandbox: false
+  created_at: '{{daysAgo 180}}'
+  updated_at: '{{daysAgo 180}}'
+- id: 4658001
+  connection_id: 4658001
+  workspace_id: 4658000
+  provider_sandbox: false
+  created_at: '{{daysAgo 180}}'
+  updated_at: '{{daysAgo 180}}'
+- id: 4658002
+  connection_id: 4658002
+  workspace_id: 4658000
+  provider_sandbox: false
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4659000
+  connection_id: 4659000
+  workspace_id: 4659000
+  provider_sandbox: false
+  created_at: '{{daysAgo 180}}'
+  updated_at: '{{daysAgo 180}}'
+- id: 4600000
+  connection_id: 4600000
+  workspace_id: 4600000
+  provider_sandbox: false
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600001
+  connection_id: 4600001
+  workspace_id: 4600000
+  provider_sandbox: false
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600002
+  connection_id: 4600002
+  workspace_id: 4600000
+  provider_sandbox: false
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600003
+  connection_id: 4600003
+  workspace_id: 4600000
+  provider_sandbox: false
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600004
+  connection_id: 4600004
+  workspace_id: 4600000
+  provider_sandbox: false
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600005
+  connection_id: 4600005
+  workspace_id: 4600000
+  provider_sandbox: false
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600006
+  connection_id: 4600006
+  workspace_id: 4600000
+  provider_sandbox: false
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600007
+  connection_id: 4600007
+  workspace_id: 4600000
+  provider_sandbox: false
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600008
+  connection_id: 4600008
+  workspace_id: 4600000
+  provider_sandbox: false
+  settings_fault: unreadable
+  settings_stopped_at: '{{daysAgo 1}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600010
+  connection_id: 4600010
+  workspace_id: 4600000
+  provider_sandbox: false
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600011
+  connection_id: 4600011
+  workspace_id: 4600000
+  provider_sandbox: false
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600020
+  connection_id: 4600020
+  workspace_id: 4600000
+  provider_sandbox: false
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600013
+  connection_id: 4600013
+  workspace_id: 4600000
+  provider_sandbox: false
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600030
+  connection_id: 4600030
+  workspace_id: 4600000
+  provider_sandbox: false
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600031
+  connection_id: 4600031
+  workspace_id: 4600000
+  provider_sandbox: false
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600032
+  connection_id: 4600032
+  workspace_id: 4600000
+  provider_sandbox: false
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600033
+  connection_id: 4600033
+  workspace_id: 4600000
+  provider_sandbox: false
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600034
+  connection_id: 4600034
+  workspace_id: 4600000
+  provider_sandbox: false
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600040
+  connection_id: 4600040
+  workspace_id: 4600000
+  provider_sandbox: false
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600041
+  connection_id: 4600041
+  workspace_id: 4600000
+  provider_sandbox: false
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600042
+  connection_id: 4600042
+  workspace_id: 4600000
+  provider_sandbox: false
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600050
+  connection_id: 4600050
+  workspace_id: 4600000
+  provider_sandbox: false
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600051
+  connection_id: 4600051
+  workspace_id: 4600000
+  provider_sandbox: false
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600052
+  connection_id: 4600052
+  workspace_id: 4600000
+  provider_sandbox: false
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600060
+  connection_id: 4600060
+  workspace_id: 4600000
+  provider_sandbox: false
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600061
+  connection_id: 4600061
+  workspace_id: 4600000
+  provider_sandbox: false
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600062
+  connection_id: 4600062
+  workspace_id: 4600000
+  provider_sandbox: false
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600070
+  connection_id: 4600070
+  workspace_id: 4600000
+  provider_sandbox: false
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600071
+  connection_id: 4600071
+  workspace_id: 4600000
+  provider_sandbox: false
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600072
+  connection_id: 4600072
+  workspace_id: 4600000
+  provider_sandbox: false
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600100
+  connection_id: 4600100
+  workspace_id: 4600100
+  provider_sandbox: false
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600210
+  connection_id: 4600210
+  workspace_id: 4600200
+  provider_sandbox: false
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600211
+  connection_id: 4600211
+  workspace_id: 4600200
+  provider_sandbox: false
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600212
+  connection_id: 4600212
+  workspace_id: 4600200
+  provider_sandbox: false
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600213
+  connection_id: 4600213
+  workspace_id: 4600200
+  provider_sandbox: false
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600214
+  connection_id: 4600214
+  workspace_id: 4600200
+  provider_sandbox: false
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600215
+  connection_id: 4600215
+  workspace_id: 4600200
+  provider_sandbox: false
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600216
+  connection_id: 4600216
+  workspace_id: 4600200
+  provider_sandbox: false
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600217
+  connection_id: 4600217
+  workspace_id: 4600200
+  provider_sandbox: false
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600220
+  connection_id: 4600220
+  workspace_id: 4600200
+  provider_sandbox: false
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600218
+  connection_id: 4600218
+  workspace_id: 4600200
+  provider_sandbox: false
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600219
+  connection_id: 4600219
+  workspace_id: 4600200
+  provider_sandbox: false
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600800
+  connection_id: 4600800
+  workspace_id: 4600800
+  provider_sandbox: false
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600801
+  connection_id: 4600801
+  workspace_id: 4600800
+  provider_sandbox: false
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600802
+  connection_id: 4600802
+  workspace_id: 4600800
+  provider_sandbox: false
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600803
+  connection_id: 4600803
+  workspace_id: 4600800
+  provider_sandbox: false
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600804
+  connection_id: 4600804
+  workspace_id: 4600800
+  provider_sandbox: false
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600805
+  connection_id: 4600805
+  workspace_id: 4600800
+  provider_sandbox: false
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600806
+  connection_id: 4600806
+  workspace_id: 4600800
+  provider_sandbox: false
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600807
+  connection_id: 4600807
+  workspace_id: 4600800
+  provider_sandbox: false
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600810
+  connection_id: 4600810
+  workspace_id: 4600800
+  provider_sandbox: false
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600811
+  connection_id: 4600811
+  workspace_id: 4600800
+  provider_sandbox: false
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600850
+  connection_id: 4600850
+  workspace_id: 4600200
+  provider_sandbox: false
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600852
+  connection_id: 4600852
+  workspace_id: 4600800
+  provider_sandbox: false
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600860
+  connection_id: 4600860
+  workspace_id: 4600860
+  provider_sandbox: false
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

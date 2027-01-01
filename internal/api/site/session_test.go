@@ -3,7 +3,6 @@ package site_test
 import (
 	"context"
 	"net/http"
-	"net/http/httptest"
 	"testing"
 	"time"
 
@@ -17,16 +16,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
-
-// workspacesStatus answers the status of a protected site request carrying the
-// session cookie.
-func workspacesStatus(t *testing.T, env *testhelper.TestEnv, session string) int {
-	t.Helper()
-	req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/ui/workspaces", nil)
-	req.AddCookie(testhelper.RequestCookie("JWT", session))
-	rec := env.Serve(req)
-	return rec.Code
-}
 
 func TestSiteSessionOpensTheFrontendUntilItsLifetimeEnds(t *testing.T) {
 	clock := testhelper.NewClock(time.Now())

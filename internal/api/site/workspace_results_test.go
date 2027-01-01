@@ -34,16 +34,6 @@ func systemSelection(action siteapi.WorkspaceResultAction) siteapi.WorkspaceResu
 	return siteapi.WorkspaceResultSelectionInput{OneOf: siteapi.NewWorkspaceResultSystemSelectionInputWorkspaceResultSelectionInputSum(siteapi.WorkspaceResultSystemSelectionInput{Action: action})}
 }
 
-func addResult(t *testing.T, c *siteapi.Client, workspace int64, in *siteapi.SiteWorkspaceResultInput) (siteapi.EntityID, error) {
-	t.Helper()
-	// test writes: the callers check the Result this adds, or its refusal
-	created, err := c.SiteWorkspaceResultsCreate(t.Context(), in, siteapi.SiteWorkspaceResultsCreateParams{WorkspaceID: eid(workspace)})
-	if err != nil {
-		return "", err
-	}
-	return created.ID, nil
-}
-
 // storedResults are the names of the Workspace's Results, in their order.
 func storedResults(t *testing.T, env *testhelper.TestEnv, workspaceID int64) []string {
 	t.Helper()

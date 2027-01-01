@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/tools/analyzers/foreignrefusal"
 	"github.com/getsphericon/sphericon/tools/analyzers/handmapper"
 	"github.com/getsphericon/sphericon/tools/analyzers/nowriter"
+	"github.com/getsphericon/sphericon/tools/analyzers/onerequest"
 	"github.com/getsphericon/sphericon/tools/analyzers/rawsql"
 	"github.com/getsphericon/sphericon/tools/analyzers/statemoment"
 	"github.com/getsphericon/sphericon/tools/analyzers/testwrites"
@@ -37,7 +38,7 @@ type Plugin struct {
 
 // New builds the plugin; it takes no settings.
 func New(any) (register.LinterPlugin, error) {
-	return Plugin{analyzers: []*analysis.Analyzer{rawsql.Analyzer, handmapper.Analyzer, entityaccess.Analyzer, statemoment.Analyzer, testwrites.Analyzer, callshape.Analyzer, nowriter.Analyzer, driverops.Analyzer, foreignrefusal.Analyzer, entityupdate.Analyzer, closedenum.Analyzer, weakassert.Analyzer, contextapi.Analyzer}}, nil
+	return Plugin{analyzers: []*analysis.Analyzer{rawsql.Analyzer, handmapper.Analyzer, entityaccess.Analyzer, statemoment.Analyzer, testwrites.Analyzer, callshape.Analyzer, nowriter.Analyzer, driverops.Analyzer, foreignrefusal.Analyzer, entityupdate.Analyzer, closedenum.Analyzer, weakassert.Analyzer, contextapi.Analyzer, onerequest.Analyzer}}, nil
 }
 
 // BuildAnalyzers returns the checks registered for this linter.

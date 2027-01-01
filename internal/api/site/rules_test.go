@@ -64,15 +64,6 @@ func actionEdit(in siteapi.SiteRuleActionInput) siteapi.SiteRuleActionEdit {
 	}
 }
 
-// ruleEdit is a Rule's update as the frontend sends it (ADR 0206): the Acme Rule as read, whose name
-// and definition a test changes before it sends it.
-func ruleEdit(t *testing.T, c *siteapi.Client, id siteapi.EntityID) siteapi.SiteUpdateRuleInput {
-	t.Helper()
-	read, err := c.SiteRulesGet(t.Context(), siteapi.SiteRulesGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), RuleID: id})
-	require.NoError(t, err)
-	return testhelper.Resend[siteapi.SiteUpdateRuleInput](t, read)
-}
-
 // ruleConditionOf is a Rule's Condition of the one entry, written as JSON.
 func ruleConditionOf(t *testing.T, entry string) siteapi.RuleConditionInput {
 	t.Helper()

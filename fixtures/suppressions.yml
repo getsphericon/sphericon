@@ -590,3 +590,11 @@
   workspace_id: 4200500
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+- id: 4600001
+  channel: email
+  destination: bounced@tidewater.test
+  reason: bounce
+  contact_id: 4600001
+  workspace_id: 4600000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

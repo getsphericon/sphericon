@@ -17,7 +17,6 @@ import (
 	"google.golang.org/protobuf/proto"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/businesseventdelivery"
 	"github.com/getsphericon/sphericon/ent/contact"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
@@ -33,11 +32,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
 
-// typedDesk names people as they typed themselves: each reference it resolves is one of typed.
+// typedDesk names people as they typed themselves: the reference it resolves is the typed operations.
 type typedDesk struct {
 	integrationstest.ReferenceSupportDesk
 
-	typed map[string][]typedOperation
+	typed []typedOperation
 }
 
 // typedOperation is one operation a reference resolves to: an Identify of traits, with a phone of its
@@ -60,9 +59,8 @@ func (d typedDesk) ResolveNotification(ctx context.Context, req *v1.ResolveNotif
 	}
 	// The desk's own reply is an Identify and then a Track.
 	identify, track := reply.GetOperations().GetItems()[0], reply.GetOperations().GetItems()[1]
-	id := req.GetReference().GetId()
-	items := make([]*v1.EventSourceResult, 0, len(d.typed[id]))
-	for _, operation := range d.typed[id] {
+	items := make([]*v1.EventSourceResult, 0, len(d.typed))
+	for _, operation := range d.typed {
 		if operation.traits == nil {
 			item := proto.CloneOf(track)
 			item.Email, item.Phone = operation.email, operation.phone
@@ -70,7 +68,7 @@ func (d typedDesk) ResolveNotification(ctx context.Context, req *v1.ResolveNotif
 			continue
 		}
 		item := proto.CloneOf(identify)
-		item.UserId = id
+		item.UserId = req.GetReference().GetId()
 		item.Phone = operation.phone
 		traits, err := json.Marshal(operation.traits)
 		if err != nil {
@@ -83,43 +81,34 @@ func (d typedDesk) ResolveNotification(ctx context.Context, req *v1.ResolveNotif
 	return reply, nil
 }
 
-type typedDeliveries struct {
-	env        *testhelper.TestEnv
-	owner      *siteapi.Client
-	connection siteapi.EntityID
-	deliver    func(id string)
+// newTypedDelivery is Tidewater, whose desk has the delivery of one reference queued: it resolves to typed.
+func newTypedDelivery(t *testing.T, typed ...typedOperation) *tideEnv {
+	t.Helper()
+	occurredAt := time.Now().UTC().Truncate(time.Second).Add(-time.Minute)
+	desk := typedDesk{OccurredAt: occurredAt, typed: typed}
+	env := newTideEnv(t, testhelper.WithEmbeddedProvider(desk.Provider()))
+	env.EnqueueJob(t, jobs.ProcessBusinessEventDeliveryArgs{WorkspaceID: fixtures.TidewaterID, EventID: fixtures.BusinessEventDeliveryTidewaterReferenceID})
+	return env
 }
 
-func newTypedDeliveries(t *testing.T, typed map[string][]typedOperation) typedDeliveries {
+// typedDelivery is the stored delivery of the reference.
+func (e *tideEnv) typedDelivery(t *testing.T) *ent.BusinessEventDelivery {
 	t.Helper()
-	desk := typedDesk{integrationstest.ReferenceSupportDesk{OccurredAt: time.Now().UTC().Truncate(time.Second).Add(-time.Minute)}, typed}
-	env := testhelper.Setup(t, testhelper.WithEmbeddedProvider(desk.Provider()))
-	owner, connection, deliver := notifiedDesk(t, env)
-	return typedDeliveries{env: env, owner: owner, connection: connection, deliver: deliver}
-}
-
-// newest is the Connection's latest delivery as /ui lists it.
-func (d typedDeliveries) newest(t *testing.T) siteapi.BusinessEventDelivery {
-	t.Helper()
-	page, err := d.owner.SiteConnectionsListBusinessEventDeliveries(t.Context(),
-		siteapi.SiteConnectionsListBusinessEventDeliveriesParams{WorkspaceID: acme(), ConnectionID: d.connection})
+	row, err := e.Unscoped.BusinessEventDelivery.Get(t.Context(), fixtures.BusinessEventDeliveryTidewaterReferenceID)
 	require.NoError(t, err)
-	require.NotEmpty(t, page.Items)
-	return page.Items[0]
+	return row
 }
 
-func (d typedDeliveries) process(t *testing.T, id string) siteapi.BusinessEventDelivery {
+func (e *tideEnv) contactOf(t *testing.T, email string) *ent.Contact {
 	t.Helper()
-	d.deliver(id)
-	d.env.PerformEnqueuedJobs(t, jobs.ProcessBusinessEventDeliveryArgs{})
-	return d.newest(t)
-}
-
-func (d typedDeliveries) contact(t *testing.T, email string) *ent.Contact {
-	t.Helper()
-	person, err := d.env.Unscoped.Contact.Query().Where(contact.WorkspaceID(fixtures.AcmeID), contact.Email(emailaddress.Address(email))).Only(t.Context())
+	person, err := e.Unscoped.Contact.Query().Where(contact.WorkspaceID(fixtures.TidewaterID), contact.Email(emailaddress.Address(email))).Only(t.Context())
 	require.NoError(t, err)
 	return person
+}
+
+// acceptedOperation is an operation that was accepted without what leftOut names.
+func acceptedOperation(kind businesseventprocessing.OperationKind, leftOut ...businesseventprocessing.LeftOut) businesseventprocessing.Operation {
+	return businesseventprocessing.Operation{Kind: kind, Outcome: businesseventprocessing.OperationAccepted, LeftOut: leftOut}
 }
 
 // invalidTraits is every core attribute with a value that is none of it.
@@ -132,120 +121,103 @@ func invalidTraits() map[string]any {
 	}
 }
 
+// A settled delivery keeps the names of what its claims left out, and no value that was left out is in its row.
 func TestABusinessEventDeliveryNamesWhatItsClaimsLeftOut(t *testing.T) {
 	traits := invalidTraits()
 	traits[fieldname.Email], traits[fieldname.Phone] = "left-out@example.com", "call me left out"
-	d := newTypedDeliveries(t, map[string][]typedOperation{"left-out": {{traits: traits}}})
+	env := newTypedDelivery(t, typedOperation{traits: traits})
 
-	delivery := d.process(t, "left-out")
+	env.PerformEnqueuedJobs(t, jobs.ProcessBusinessEventDeliveryArgs{})
 
-	named := []siteapi.BusinessOperationLeftOut{
-		siteapi.BusinessOperationLeftOutPhone, siteapi.BusinessOperationLeftOutAvatar, siteapi.BusinessOperationLeftOutBirthday,
-		siteapi.BusinessOperationLeftOutCity, siteapi.BusinessOperationLeftOutCountry, siteapi.BusinessOperationLeftOutFirstName,
-		siteapi.BusinessOperationLeftOutLastName, siteapi.BusinessOperationLeftOutLocale, siteapi.BusinessOperationLeftOutTimeZone,
-	}
-	assert.Equal(t, siteapi.BusinessEventDeliveryOutcomeApplied, delivery.Outcome)
-	assert.Equal(t, []siteapi.BusinessOperation{
-		{Kind: siteapi.BusinessOperationKindIdentify, Outcome: siteapi.BusinessOperationOutcomeAccepted, LeftOut: named},
-	}, delivery.Operations)
-	person := d.contact(t, "left-out@example.com")
-	assert.Nil(t, person.Phone)
-	assert.Nil(t, person.Birthday)
-	assert.Nil(t, person.Country)
-
-	external := d.env.ExternalScoped(t, apitokens.ScopeIntegrationsWrite)
-	got, err := external.BusinessEventDeliveriesGet(t.Context(), externalapi.BusinessEventDeliveriesGetParams{
-		BusinessEventDeliveryID: externalapi.EntityID(delivery.ID),
-	})
-	require.NoError(t, err)
-	wantExternal := lo.Map(named, func(name siteapi.BusinessOperationLeftOut, _ int) externalapi.BusinessOperationLeftOut {
-		return externalapi.BusinessOperationLeftOut(name)
-	})
-	assert.Equal(t, []externalapi.BusinessOperation{
-		{Kind: externalapi.BusinessOperationKindIdentify, Outcome: externalapi.BusinessOperationOutcomeAccepted, LeftOut: wantExternal},
-	}, got.Operations)
-
-	// The settled delivery keeps names only: no value that was left out is in its row.
-	row, err := d.env.Unscoped.BusinessEventDelivery.Query().
-		Where(businesseventdelivery.ID(testhelper.Key(delivery.ID))).Only(t.Context())
-	require.NoError(t, err)
-	assert.Nil(t, row.NormalizedDelivery)
-	assert.Empty(t, row.NotificationFactsEncrypted)
-	assert.Empty(t, row.PersonDigests)
-	assert.Equal(t, []businesseventprocessing.Operation{{
-		Kind: businesseventprocessing.Identify, Outcome: businesseventprocessing.OperationAccepted,
-		LeftOut: lo.Map(named, func(name siteapi.BusinessOperationLeftOut, _ int) businesseventprocessing.LeftOut {
-			return businesseventprocessing.LeftOut(name)
-		}),
-	}}, row.Operations)
-	stored := row.String()
+	delivery := env.typedDelivery(t)
+	assert.Equal(t, businesseventprocessing.Applied, delivery.ProcessingState)
+	assert.Equal(t, []businesseventprocessing.Operation{acceptedOperation(businesseventprocessing.Identify,
+		"phone", "avatar", "birthday", "city", "country", "firstName", "lastName", "locale", "timeZone")}, delivery.Operations)
+	assert.Nil(t, delivery.NormalizedDelivery)
+	assert.Empty(t, delivery.NotificationFactsEncrypted)
+	assert.Empty(t, delivery.PersonDigests)
+	stored := delivery.String()
 	for _, value := range []string{"call me", "left out", "Left Out", "Left/Out", "left-out.png", "13 May"} {
 		assert.NotContains(t, stored, value)
 	}
+	person := env.contactOf(t, "left-out@example.com")
+	assert.Nil(t, person.Phone)
+	assert.Nil(t, person.Birthday)
+	assert.Nil(t, person.Country)
+}
+
+func TestSiteBusinessEventDeliveriesNameWhatWasLeftOut(t *testing.T) {
+	env := testhelper.Setup(t)
+	owner := env.SiteActor(t, fixtures.TidewaterOwnerEmail)
+	params := siteapi.SiteConnectionsListBusinessEventDeliveriesParams{WorkspaceID: eid(fixtures.TidewaterID), ConnectionID: eid(fixtures.ConnectionTidewaterFinishedDeskID)}
+
+	page, err := owner.SiteConnectionsListBusinessEventDeliveries(t.Context(), params)
+
+	require.NoError(t, err)
+	outcomes := lo.Map(page.Items, func(item siteapi.BusinessEventDelivery, _ int) siteapi.BusinessEventDeliveryOutcome {
+		return item.Outcome
+	})
+	require.Equal(t, []siteapi.BusinessEventDeliveryOutcome{siteapi.BusinessEventDeliveryOutcomeApplied}, outcomes)
+	assert.Equal(t, []siteapi.BusinessOperation{{
+		Kind: siteapi.BusinessOperationKindIdentify, Outcome: siteapi.BusinessOperationOutcomeAccepted,
+		LeftOut: []siteapi.BusinessOperationLeftOut{siteapi.BusinessOperationLeftOutPhone, siteapi.BusinessOperationLeftOutTimeZone},
+	}}, page.Items[0].Operations)
+}
+
+func TestExternalBusinessEventDeliveryNamesWhatWasLeftOut(t *testing.T) {
+	env := testhelper.Setup(t)
+	client := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.TidewaterID, apitokens.ScopeContactsImport, apitokens.ScopeEventsWrite, apitokens.ScopeIntegrationsWrite))
+	params := externalapi.BusinessEventDeliveriesGetParams{BusinessEventDeliveryID: externalapi.EntityID(testhelper.ID(fixtures.BusinessEventDeliveryTidewaterLeftOutID))}
+
+	delivery, err := client.BusinessEventDeliveriesGet(t.Context(), params)
+
+	require.NoError(t, err)
+	assert.Equal(t, []externalapi.BusinessOperation{{
+		Kind: externalapi.BusinessOperationKindIdentify, Outcome: externalapi.BusinessOperationOutcomeAccepted,
+		LeftOut: []externalapi.BusinessOperationLeftOut{externalapi.BusinessOperationLeftOutPhone, externalapi.BusinessOperationLeftOutTimeZone},
+	}}, delivery.Operations)
 }
 
 // An unreadable phone does not cost the person the rest (ADR 0356).
 func TestAnIdentifyKeepsThePersonWhosePhoneCannotBeRead(t *testing.T) {
-	d := newTypedDeliveries(t, map[string][]typedOperation{"typed": {
-		{traits: map[string]any{
-			fieldname.Email: "typed-phone@example.com", fieldname.FirstName: "Ada", fieldname.LastName: "Byron", fieldname.Phone: "call me",
-		}},
+	env := newTypedDelivery(t, typedOperation{traits: map[string]any{
+		fieldname.Email: "typed-phone@example.com", fieldname.FirstName: "Ada", fieldname.LastName: "Byron", fieldname.Phone: "call me",
 	}})
 
-	delivery := d.process(t, "typed")
+	env.PerformEnqueuedJobs(t, jobs.ProcessBusinessEventDeliveryArgs{})
 
-	assert.Equal(t, []siteapi.BusinessOperation{{
-		Kind: siteapi.BusinessOperationKindIdentify, Outcome: siteapi.BusinessOperationOutcomeAccepted,
-		LeftOut: []siteapi.BusinessOperationLeftOut{siteapi.BusinessOperationLeftOutPhone},
-	}}, delivery.Operations)
-	person := d.contact(t, "typed-phone@example.com")
+	delivery := env.typedDelivery(t)
+	assert.Equal(t, []businesseventprocessing.Operation{acceptedOperation(businesseventprocessing.Identify, "phone")}, delivery.Operations)
+	person := env.contactOf(t, "typed-phone@example.com")
 	assert.Equal(t, new("Ada"), person.FirstName)
 	assert.Equal(t, new("Byron"), person.LastName)
 	assert.Nil(t, person.Phone)
 }
 
-// A number is not guessed into a phone: without a "+" and a country code it names nobody for certain.
-func TestAnIdentifyNamesAPhoneThatIsNotText(t *testing.T) {
-	d := newTypedDeliveries(t, map[string][]typedOperation{"numbered": {
-		{traits: map[string]any{fieldname.Email: "numbered-phone@example.com", fieldname.Phone: 14155550100}},
-	}})
+// A number is not guessed into a phone: without a "+" and a country code it names nobody for certain. An
+// event's own phone is used over such a trait, and a null one names nothing.
+func TestAnIdentifyTakesOnlyAPhoneThatIsText(t *testing.T) {
+	const email = "typed-phone@example.com"
+	for name, tt := range map[string]struct {
+		operation typedOperation
+		leftOut   []businesseventprocessing.LeftOut
+		phone     *string
+	}{
+		"a number":                        {typedOperation{traits: map[string]any{fieldname.Email: email, fieldname.Phone: 14155550100}}, []businesseventprocessing.LeftOut{"phone"}, nil},
+		"null":                            {typedOperation{traits: map[string]any{fieldname.Email: email, fieldname.Phone: nil}}, nil, nil},
+		"a number beside the event's own": {typedOperation{traits: map[string]any{fieldname.Email: email, fieldname.Phone: 14155550100}, phone: "+14155550166"}, nil, new("+14155550166")},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := newTypedDelivery(t, tt.operation)
 
-	delivery := d.process(t, "numbered")
+			env.PerformEnqueuedJobs(t, jobs.ProcessBusinessEventDeliveryArgs{})
 
-	assert.Equal(t, []siteapi.BusinessOperation{{
-		Kind: siteapi.BusinessOperationKindIdentify, Outcome: siteapi.BusinessOperationOutcomeAccepted,
-		LeftOut: []siteapi.BusinessOperationLeftOut{siteapi.BusinessOperationLeftOutPhone},
-	}}, delivery.Operations)
-	person := d.contact(t, "numbered-phone@example.com")
-	assert.Nil(t, person.Phone)
-}
-
-func TestANullPhoneTraitNamesNothing(t *testing.T) {
-	d := newTypedDeliveries(t, map[string][]typedOperation{"null": {
-		{traits: map[string]any{fieldname.Email: "null-phone@example.com", fieldname.Phone: nil}},
-	}})
-
-	delivery := d.process(t, "null")
-
-	assert.Equal(t, []siteapi.BusinessOperation{
-		{Kind: siteapi.BusinessOperationKindIdentify, Outcome: siteapi.BusinessOperationOutcomeAccepted},
-	}, delivery.Operations)
-	person := d.contact(t, "null-phone@example.com")
-	assert.Nil(t, person.Phone)
-}
-
-func TestAnEventsOwnPhoneIsUsedOverAPhoneTraitThatIsNotText(t *testing.T) {
-	d := newTypedDeliveries(t, map[string][]typedOperation{"own": {
-		{traits: map[string]any{fieldname.Email: "own-phone@example.com", fieldname.Phone: 14155550100}, phone: "+14155550166"},
-	}})
-
-	delivery := d.process(t, "own")
-
-	assert.Equal(t, []siteapi.BusinessOperation{
-		{Kind: siteapi.BusinessOperationKindIdentify, Outcome: siteapi.BusinessOperationOutcomeAccepted},
-	}, delivery.Operations)
-	person := d.contact(t, "own-phone@example.com")
-	assert.Equal(t, new("+14155550166"), person.Phone)
+			delivery := env.typedDelivery(t)
+			assert.Equal(t, []businesseventprocessing.Operation{acceptedOperation(businesseventprocessing.Identify, tt.leftOut...)}, delivery.Operations)
+			person := env.contactOf(t, email)
+			assert.Equal(t, tt.phone, person.Phone)
+		})
+	}
 }
 
 // A dropped trait's name is cast to a LeftOut, which each contract's converter maps and panics on a
@@ -267,77 +239,62 @@ func TestEveryCoreAttributeCanBeNamedAsLeftOut(t *testing.T) {
 }
 
 func TestATrackNamesThePhoneItsContactWasCreatedWithout(t *testing.T) {
-	d := newTypedDeliveries(t, map[string][]typedOperation{"tracked": {{email: "tracked-phone@example.com", phone: "call me"}}})
+	env := newTypedDelivery(t, typedOperation{email: "tracked-phone@example.com", phone: "call me"})
 
-	delivery := d.process(t, "tracked")
+	env.PerformEnqueuedJobs(t, jobs.ProcessBusinessEventDeliveryArgs{})
 
-	assert.Equal(t, []siteapi.BusinessOperation{{
-		Kind: siteapi.BusinessOperationKindTrack, Outcome: siteapi.BusinessOperationOutcomeAccepted,
-		LeftOut: []siteapi.BusinessOperationLeftOut{siteapi.BusinessOperationLeftOutPhone},
-	}}, delivery.Operations)
-	person := d.contact(t, "tracked-phone@example.com")
+	delivery := env.typedDelivery(t)
+	assert.Equal(t, []businesseventprocessing.Operation{acceptedOperation(businesseventprocessing.Track, "phone")}, delivery.Operations)
+	person := env.contactOf(t, "tracked-phone@example.com")
 	assert.Nil(t, person.Phone)
 }
 
 func TestABusinessEventThatLeftNothingOutNamesNothing(t *testing.T) {
-	d := newTypedDeliveries(t, map[string][]typedOperation{"clean": {
-		{traits: map[string]any{
-			fieldname.Email: "clean@example.com", fieldname.Phone: "+14155550134", fieldname.Country: "DE", fieldname.City: nil, fieldname.FirstName: "",
-		}},
+	env := newTypedDelivery(t, typedOperation{traits: map[string]any{
+		fieldname.Email: "clean@example.com", fieldname.Phone: "+14155550134", fieldname.Country: "DE", fieldname.City: nil, fieldname.FirstName: "",
 	}})
 
-	delivery := d.process(t, "clean")
+	env.PerformEnqueuedJobs(t, jobs.ProcessBusinessEventDeliveryArgs{})
 
-	assert.Equal(t, []siteapi.BusinessOperation{
-		{Kind: siteapi.BusinessOperationKindIdentify, Outcome: siteapi.BusinessOperationOutcomeAccepted},
-	}, delivery.Operations)
+	delivery := env.typedDelivery(t)
+	assert.Equal(t, []businesseventprocessing.Operation{acceptedOperation(businesseventprocessing.Identify)}, delivery.Operations)
+	person := env.contactOf(t, "clean@example.com")
+	assert.Equal(t, new("+14155550134"), person.Phone)
+	assert.Equal(t, new("DE"), person.Country)
 }
 
 // The names are stored with the operation's progress: a later operation that fails and is retried
 // keeps them, once. The Contact has a first name already, and the trait is named all the same.
 func TestTheNamesLeftOutSurviveARetryOfTheDelivery(t *testing.T) {
-	d := newTypedDeliveries(t, map[string][]typedOperation{"retried": {
-		{traits: map[string]any{
-			fieldname.Email: "alice@example.com", fieldname.FirstName: strings.Repeat("x", 300), fieldname.Birthday: "13 May",
-		}},
-		{email: "alice@example.com"},
-	}})
-	named := []siteapi.BusinessOperationLeftOut{siteapi.BusinessOperationLeftOutBirthday, siteapi.BusinessOperationLeftOutFirstName}
+	env := newTypedDelivery(t, typedOperation{traits: map[string]any{
+		fieldname.Email: fixtures.ContactTidewaterReaderEmail, fieldname.FirstName: strings.Repeat("x", 300), fieldname.Birthday: "13 May",
+	}}, typedOperation{email: fixtures.ContactTidewaterReaderEmail})
+	owner := env.SiteActor(t, fixtures.TidewaterOwnerEmail)
+	params := siteapi.SiteConnectionsRetryBusinessEventDeliveryParams{WorkspaceID: eid(fixtures.TidewaterID), BusinessEventDeliveryID: eid(fixtures.BusinessEventDeliveryTidewaterReferenceID)}
+	// The failed attempts come before the retry: what they stored is what the retry has to keep.
+	exhaustDeliveryProcessing(t, env.TestEnv)
+	failed := env.typedDelivery(t)
 
-	d.deliver("retried")
-	exhaustDeliveryProcessing(t, d.env)
+	err := owner.SiteConnectionsRetryBusinessEventDelivery(t.Context(), params)
+	env.PerformEnqueuedJobs(t, jobs.ProcessBusinessEventDeliveryArgs{})
 
-	failed := d.newest(t)
-	require.Equal(t, []siteapi.BusinessOperation{
-		{Kind: siteapi.BusinessOperationKindIdentify, Outcome: siteapi.BusinessOperationOutcomeAccepted, LeftOut: named},
-		{Kind: siteapi.BusinessOperationKindTrack, Outcome: siteapi.BusinessOperationOutcomeFailed},
-	}, failed.Operations)
-
-	// test writes: retry the failed delivery through the Member's control.
-	require.NoError(t, d.owner.SiteConnectionsRetryBusinessEventDelivery(t.Context(),
-		siteapi.SiteConnectionsRetryBusinessEventDeliveryParams{WorkspaceID: acme(), BusinessEventDeliveryID: failed.ID}))
-	d.env.PerformEnqueuedJobs(t, jobs.ProcessBusinessEventDeliveryArgs{})
-
-	retried := d.newest(t)
-	assert.Equal(t, []siteapi.BusinessOperation{
-		{Kind: siteapi.BusinessOperationKindIdentify, Outcome: siteapi.BusinessOperationOutcomeAccepted, LeftOut: named},
-		{Kind: siteapi.BusinessOperationKindTrack, Outcome: siteapi.BusinessOperationOutcomeAccepted},
-	}, retried.Operations)
+	require.NoError(t, err)
+	identified := acceptedOperation(businesseventprocessing.Identify, "birthday", "firstName")
+	assert.Equal(t, []businesseventprocessing.Operation{identified, {Kind: businesseventprocessing.Track, Outcome: businesseventprocessing.OperationFailed}}, failed.Operations)
+	retried := env.typedDelivery(t)
+	assert.Equal(t, []businesseventprocessing.Operation{identified, acceptedOperation(businesseventprocessing.Track)}, retried.Operations)
 }
 
 // ADR 0428: what a service says of a person is a claim, so the Contact it creates has no Verified
 // address, and the word is neither a Custom field nor a trait left out.
 func TestAnIdentifyOfAServiceVerifiesNoAddress(t *testing.T) {
-	d := newTypedDeliveries(t, map[string][]typedOperation{"verified": {
-		{traits: map[string]any{fieldname.Email: "service-verified@example.com", fieldname.EmailVerified: true}},
-	}})
+	env := newTypedDelivery(t, typedOperation{traits: map[string]any{fieldname.Email: "service-verified@example.com", fieldname.EmailVerified: true}})
 
-	delivery := d.process(t, "verified")
+	env.PerformEnqueuedJobs(t, jobs.ProcessBusinessEventDeliveryArgs{})
 
-	assert.Equal(t, []siteapi.BusinessOperation{
-		{Kind: siteapi.BusinessOperationKindIdentify, Outcome: siteapi.BusinessOperationOutcomeAccepted},
-	}, delivery.Operations)
-	person := d.contact(t, "service-verified@example.com")
+	delivery := env.typedDelivery(t)
+	assert.Equal(t, []businesseventprocessing.Operation{acceptedOperation(businesseventprocessing.Identify)}, delivery.Operations)
+	person := env.contactOf(t, "service-verified@example.com")
 	assert.Nil(t, person.EmailVerifiedAt)
-	assert.NotContains(t, person.CustomFields, fieldname.EmailVerified)
+	assert.Empty(t, person.CustomFields)
 }

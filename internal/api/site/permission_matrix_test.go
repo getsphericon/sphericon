@@ -88,9 +88,7 @@ func permissionMatrix(t *testing.T) []guarded {
 var shownOnly = []siteapi.Permission{siteapi.PermissionHoldsResolve}
 
 func TestTheMatrixHasAnOperationForEveryPermission(t *testing.T) {
-	matrix := permissionMatrix(t)
-
-	asked := lo.Map(matrix, func(g guarded, _ int) siteapi.Permission { return g.permission })
+	asked := lo.Map(permissionMatrix(t), func(g guarded, _ int) siteapi.Permission { return g.permission })
 
 	assert.ElementsMatch(t, siteapi.Permission("").AllValues(), append(asked, shownOnly...))
 }
@@ -109,9 +107,10 @@ func TestEveryRoleGetsWhatThePermissionMatrixGrants(t *testing.T) {
 		}
 		for _, c := range cells {
 			t.Run(string(g.permission)+"/"+c.email, func(t *testing.T) {
-				// The Account link is configured, so its operation answers its own.
-				env := accountLinkEnv(t)
+				env := testhelper.Setup(t)
+
 				got := send(t, env, c.email, g.method, g.path, g.body)
+
 				assert.Equal(t, c.want, got)
 			})
 		}
@@ -121,16 +120,22 @@ func TestEveryRoleGetsWhatThePermissionMatrixGrants(t *testing.T) {
 // An operation that declares no Permission is open to every member, and to no one else.
 func TestAnOperationWithoutAPermissionIsOpenToEveryMember(t *testing.T) {
 	env := testhelper.Setup(t)
-	path := acmePath("tags")
 
-	johnGot := send(t, env, fixtures.OwnerJohnEmail, http.MethodGet, path, "")
-	assert.Equal(t, ok, johnGot)
-	aliceGot := send(t, env, fixtures.AdminAliceEmail, http.MethodGet, path, "")
-	assert.Equal(t, ok, aliceGot)
-	maryGot := send(t, env, fixtures.MemberMaryEmail, http.MethodGet, path, "")
-	assert.Equal(t, ok, maryGot)
-	oscarGot := send(t, env, fixtures.OutsiderOscarEmail, http.MethodGet, path, "")
-	assert.Equal(t, noRecord, oscarGot)
+	for name, tc := range map[string]struct {
+		email string
+		want  int
+	}{
+		"an owner":    {fixtures.OwnerJohnEmail, ok},
+		"an admin":    {fixtures.AdminAliceEmail, ok},
+		"a member":    {fixtures.MemberMaryEmail, ok},
+		"an outsider": {fixtures.OutsiderOscarEmail, noRecord},
+	} {
+		t.Run(name, func(t *testing.T) {
+			got := send(t, env, tc.email, http.MethodGet, acmePath("tags"), "")
+
+			assert.Equal(t, tc.want, got)
+		})
+	}
 }
 
 // A Workspace that does not exist, or of which the caller is not a member, answers 404 before
@@ -138,10 +143,16 @@ func TestAnOperationWithoutAPermissionIsOpenToEveryMember(t *testing.T) {
 func TestAnUnknownOrForeignWorkspaceIsNotFoundBeforeAPermissionIsChecked(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	outsiderGot := send(t, env, fixtures.OutsiderOscarEmail, http.MethodGet, acmePath("audit-entries"), "")
-	assert.Equal(t, noRecord, outsiderGot)
-	unknownGot := send(t, env, fixtures.MemberMaryEmail, http.MethodGet, "/ui/workspaces/999999/audit-entries", "")
-	assert.Equal(t, noRecord, unknownGot)
+	for name, tc := range map[string]struct{ email, path string }{
+		"a foreign one":  {fixtures.OutsiderOscarEmail, acmePath("audit-entries")},
+		"an unknown one": {fixtures.MemberMaryEmail, "/ui/workspaces/999999/audit-entries"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			got := send(t, env, tc.email, http.MethodGet, tc.path, "")
+
+			assert.Equal(t, noRecord, got)
+		})
+	}
 }
 
 // send makes the request as the fixture user with the given login email and reads the answer.

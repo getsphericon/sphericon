@@ -414,3 +414,36 @@
   callback_url: 'https://app.example.com/hooks/connections/omik_test_connection4100002'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Tidewater: the subscriptions of the Dropping desk.
+- id: 4600010
+  workspace_id: 4600000
+  connection_id: 4600010
+  topic_id: ticket-closed
+  display_name: Ticket closed
+  parameters: '{"queue":"general"}'
+  asked_parameters: '[{"queue":"general"}]'
+  desired_active: true
+  active: true
+  subscription_state: active
+  verification_settings_encrypted: '{{ encrypt "{\"secret\":\"tidewater-topic-secret\"}" }}'
+  registered_at: '{{daysAgo 1}}'
+  callback_key: tidewater-dropping-ticket-closed
+  callback_url: https://app.example.com/hooks/connections/tidewater-dropping-ticket-closed
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600011
+  workspace_id: 4600000
+  connection_id: 4600010
+  topic_id: ticket-resolved
+  display_name: Ticket resolved
+  parameters: '{}'
+  asked_parameters: '[{}]'
+  desired_active: true
+  active: true
+  subscription_state: active
+  verification_settings_encrypted: '{{ encrypt "{\"secret\":\"tidewater-topic-secret\"}" }}'
+  registered_at: '{{daysAgo 1}}'
+  callback_key: tidewater-dropping-ticket-resolved
+  callback_url: https://app.example.com/hooks/connections/tidewater-dropping-ticket-resolved
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

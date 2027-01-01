@@ -5,40 +5,52 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
-	"net/url"
+	"strings"
 	"sync/atomic"
 	"testing"
 
+	"github.com/brianvoe/gofakeit/v7"
 	providerexec "github.com/getsphericon/integrations"
 	integrationexecutor "github.com/getsphericon/integrations/executor"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
+	"github.com/getsphericon/integrations/integrationstest"
 	"github.com/getsphericon/integrations/providers/shopify"
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
+	"github.com/getsphericon/sphericon/ent/connectionimportstream"
+	"github.com/getsphericon/sphericon/ent/suppression"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/customerimportmode"
+	"github.com/getsphericon/sphericon/internal/vocabulary/exactjson"
+	"github.com/getsphericon/sphericon/internal/vocabulary/importstream"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
-type checkedStore struct {
+// customerStore is a store with one customer, whose address bounced. Its account may read the customers unless
+// closed is set.
+type customerStore struct {
 	remoteStore
 
-	importAllowed atomic.Bool
+	closed bool
+	reads  atomic.Int32
 }
 
-func (s *checkedStore) Provider() providerexec.Provider {
+func (s *customerStore) Provider() providerexec.Provider {
 	provider := s.remoteStore.Provider()
 	provider.Connection = s
 	return provider
 }
 
-func (s *checkedStore) CheckConnection(context.Context, *v1.CheckConnectionRequest) (*v1.CheckConnectionResponse, error) {
-	availability := v1.CheckState_CHECK_STATE_UNAVAILABLE
-	if s.importAllowed.Load() {
-		availability = v1.CheckState_CHECK_STATE_AVAILABLE
+func (s *customerStore) CheckConnection(context.Context, *v1.CheckConnectionRequest) (*v1.CheckConnectionResponse, error) {
+	availability := v1.CheckState_CHECK_STATE_AVAILABLE
+	if s.closed {
+		availability = v1.CheckState_CHECK_STATE_UNAVAILABLE
 	}
 	return &v1.CheckConnectionResponse{
 		Access:        v1.CheckState_CHECK_STATE_AVAILABLE,
@@ -47,140 +59,172 @@ func (s *checkedStore) CheckConnection(context.Context, *v1.CheckConnectionReque
 	}, nil
 }
 
-func TestSiteCustomerImportPreservesSuppressionAndUsesSavedFields(t *testing.T) {
-	for _, provider := range []string{shopify.ID, "examplecommerce"} {
+func (s *customerStore) answer(*http.Request) (*http.Response, error) {
+	s.reads.Add(1)
+	response := httptest.NewRecorder()
+	_, err := fmt.Fprintf(response,
+		`{"data":{"customers":{"nodes":[{"id":"gid://shopify/Customer/42","firstName":"Ada","defaultEmailAddress":{"emailAddress":%q},"metafields":{"nodes":[{"namespace":"custom","key":"loyalty","value":"gold","type":"single_line_text_field"},{"namespace":"custom","key":"region","value":"europe","type":"single_line_text_field"},{"namespace":"custom","key":"refresh_token","value":"fixture-never-import","type":"single_line_text_field"}]}}]}}}`,
+		fixtures.ContactTidewaterSuppressedEmail)
+	return response.Result(), err
+}
+
+// newCustomerStore is Tidewater with the store under provider: Shopify embedded, any other behind the executor.
+func newCustomerStore(t *testing.T, provider string, closed bool) (*tideEnv, *customerStore) {
+	t.Helper()
+	store := &customerStore{closed: closed}
+	store.remoteStore = remoteStore{id: provider, shopify: shopify.New(&http.Client{Transport: connectionCheckTransport(store.answer)})}
+	registry := integrationexecutor.NewRegistry()
+	require.NoError(t, registry.Register(store.Provider()))
+	env := newTideEnv(t, testhelper.WithProviderExecutor(accountCapabilityExecutor(t, registry, provider != shopify.ID)), testhelper.WithConfig(func(cfg *config.Config) {
+		cfg.ProviderOAuthApps = config.ProviderOAuthApps{providers.ID(provider): {ClientID: "fixture-app", ClientSecret: shopifyFixtureSecret}}
+	}))
+	return env, store
+}
+
+func customersOf(connectionID int64) streamImportAt {
+	return streamImportAt{WorkspaceID: eid(fixtures.TidewaterID), ConnectionID: eid(connectionID), StreamID: "customers"}
+}
+
+// customerStores are the stores of Tidewater, one under each adapter.
+var customerStores = map[string]int64{
+	shopify.ID:        fixtures.ConnectionTidewaterChosenCustomersID,
+	"examplecommerce": fixtures.ConnectionTidewaterEverythingCustomersID,
+}
+
+func TestSiteStreamImportsCreatePreviewShowsTheFieldsAndNoSecret(t *testing.T) {
+	for provider, connectionID := range customerStores {
 		t.Run(provider, func(t *testing.T) {
-			var reads atomic.Int32
-			registry := integrationexecutor.NewRegistry()
-			adapter := shopify.New(&http.Client{Transport: connectionCheckTransport(func(req *http.Request) (*http.Response, error) {
-				assert.Equal(t, shopifyFixtureShop, req.URL.Host)
-				response := httptest.NewRecorder()
-				if req.URL.Path == "/admin/oauth/access_token" {
-					_, writeErr := response.WriteString(`{"access_token":"fixture-access","refresh_token":"fixture-refresh","expires_in":3600,"refresh_token_expires_in":7200,"scope":"read_customers,read_orders"}`)
-					require.NoError(t, writeErr)
-					return response.Result(), nil
-				}
-				assert.Equal(t, "/admin/api/2026-10/graphql.json", req.URL.Path)
-				assert.Equal(t, "fixture-access", req.Header.Get("X-Shopify-Access-Token"))
-				firstName, loyalty := "Ada", "gold"
-				read := reads.Add(1)
-				if read > 2 {
-					firstName, loyalty = "Augusta", "platinum"
-				}
-				var newProperty string
-				if read > 3 {
-					newProperty = `,{"namespace":"custom","key":"region","value":"europe","type":"single_line_text_field"}`
-				}
-				_, _ = fmt.Fprintf(response,
-					`{"data":{"customers":{"nodes":[{"id":"gid://shopify/Customer/42","firstName":%q,"defaultEmailAddress":{"emailAddress":%q},"metafields":{"nodes":[{"namespace":"custom","key":"loyalty","value":%q,"type":"single_line_text_field"}%s,{"namespace":"custom","key":"refresh_token","value":"fixture-never-import","type":"single_line_text_field"}]}}]}}}`,
-					firstName, fixtures.ContactBouncedEmail, loyalty, newProperty)
-				return response.Result(), nil
-			})})
-			delegate := remoteStore{id: provider, shopify: adapter}
-			store := &checkedStore{remoteStore: delegate}
-			require.NoError(t, registry.Register(store.Provider()))
-			executor := accountCapabilityExecutor(t, registry, provider != shopify.ID)
-			env := testhelper.Setup(t, testhelper.WithProviderExecutor(executor), testhelper.WithConfig(func(cfg *config.Config) {
-				cfg.ProviderOAuthApps = config.ProviderOAuthApps{providers.ID(provider): {ClientID: "fixture-app", ClientSecret: shopifyFixtureSecret}}
-			}))
-			ctx := t.Context()
-			owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-			other := env.SiteActor(t, fixtures.OwnerJaneEmail)
-			acme := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
-			globex := testhelper.EID[siteapi.EntityID](fixtures.GlobexID)
-			bounced := testhelper.EID[siteapi.EntityID](fixtures.ContactBouncedID)
+			env, _ := newCustomerStore(t, provider, false)
+			owner := env.SiteActor(t, fixtures.TidewaterOwnerEmail)
+			before := env.runsOf(t, connectionID, "customers")
 
-			start, err := owner.SiteConnectionsCreateOAuthAttempt(ctx, &siteapi.SiteStartConnectionOAuthInput{
-				ProviderID: provider, Name: "Customer store", Authorization: siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"shop": shopifyFixtureShop}),
-			}, siteapi.SiteConnectionsCreateOAuthAttemptParams{WorkspaceID: acme})
+			preview, err := owner.SiteStreamImportsCreatePreview(t.Context(), fakeCustomerPageForm(), siteapi.SiteStreamImportsCreatePreviewParams(customersOf(connectionID)))
+
 			require.NoError(t, err)
-			redirect, err := url.Parse(start.AuthorizationURL)
+			custom := lo.Filter(preview.Fields, func(field siteapi.CustomerImportField, _ int) bool { return strings.Contains(field.Key, ".custom.") })
+			assert.ElementsMatch(t, []siteapi.CustomerImportField{
+				{Key: provider + ".custom.loyalty", Example: "gold"}, {Key: provider + ".custom.region", Example: "europe"},
+			}, custom)
+			after := env.runsOf(t, connectionID, "customers")
+			assert.Equal(t, runIDs(before), runIDs(after), "a preview is no synchronization")
+		})
+	}
+}
+
+func TestSiteStreamImportsCreatePreviewDoesNotFindAnotherWorkspacesStore(t *testing.T) {
+	env, store := newCustomerStore(t, shopify.ID, false)
+	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
+	params := siteapi.SiteStreamImportsCreatePreviewParams(customersOf(fixtures.ConnectionTidewaterChosenCustomersID))
+	params.WorkspaceID = eid(fixtures.GlobexID)
+
+	_, err := jane.SiteStreamImportsCreatePreview(t.Context(), fakeCustomerPageForm(), params)
+
+	testhelper.SiteRefusal(t, err, http.StatusNotFound)
+	reads := store.reads.Load()
+	assert.Equal(t, int32(0), reads, "the store is not asked")
+}
+
+// Nobody is imported before a Member has chosen whom and what.
+func TestSiteStreamImportsStartRefusesCustomersNobodyChose(t *testing.T) {
+	env, _ := newCustomerStore(t, shopify.ID, false)
+	owner := env.SiteActor(t, fixtures.TidewaterOwnerEmail)
+
+	_, err := owner.SiteStreamImportsStart(t.Context(), siteapi.SiteStreamImportsStartParams(customersOf(fixtures.ConnectionTidewaterUnimportedCustomersID)))
+
+	testhelper.SiteRefusal(t, err, http.StatusConflict)
+	queued := env.queuedReads(t)
+	assert.Empty(t, queued)
+}
+
+func TestSiteStreamImportsUpdateChoosesTheFieldsOfTheCustomers(t *testing.T) {
+	env, _ := newCustomerStore(t, shopify.ID, false)
+	owner := env.SiteActor(t, fixtures.TidewaterOwnerEmail)
+	form := fakeCustomerImportForm(gofakeit.New(1))
+	form.SyncMode, form.Mode = "manual", siteapi.NewOptCustomerImportMode(siteapi.CustomerImportModeManual)
+	form.Fields = []string{"email", "firstName", "shopify.custom.loyalty"}
+
+	saved, err := owner.SiteStreamImportsUpdate(t.Context(), form, siteapi.SiteStreamImportsUpdateParams(customersOf(fixtures.ConnectionTidewaterUnimportedCustomersID)))
+
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.CustomerImportModeManual, saved.Mode)
+	assert.ElementsMatch(t, []string{"email", "firstName", "shopify.custom.loyalty"}, saved.Fields)
+	assert.Equal(t, siteapi.StreamImportStateIdle, saved.State)
+	row := env.streamRow(t, fixtures.ConnectionTidewaterUnimportedCustomersID, "customers")
+	assert.Equal(t, importstream.Idle, row.ImportState)
+	assert.Equal(t, customerimportmode.Manual, row.Settings.Mode)
+	assert.Equal(t, "manual", row.Settings.SyncMode)
+	assert.ElementsMatch(t, form.Fields, row.Settings.Fields)
+}
+
+func TestSiteStreamImportsUpdateRefusesCustomersTheAccountMayNotRead(t *testing.T) {
+	env, _ := newCustomerStore(t, shopify.ID, true)
+	owner := env.SiteActor(t, fixtures.TidewaterOwnerEmail)
+	form := fakeCustomerImportForm(gofakeit.New(1))
+
+	_, err := owner.SiteStreamImportsUpdate(t.Context(), form, siteapi.SiteStreamImportsUpdateParams(customersOf(fixtures.ConnectionTidewaterUnimportedCustomersID)))
+
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	saved := env.streamsOf(t, fixtures.ConnectionTidewaterUnimportedCustomersID)
+	assert.Empty(t, saved)
+}
+
+// streamsOf are the streams saved of the Connection.
+func (e *tideEnv) streamsOf(t *testing.T, connectionID int64) []string {
+	t.Helper()
+	ids, err := e.Unscoped.ConnectionImportStream.Query().Where(connectionimportstream.ConnectionID(connectionID)).
+		Select(connectionimportstream.FieldStreamID).Strings(t.Context())
+	require.NoError(t, err)
+	return ids
+}
+
+// Changed settings start the import over: what it read was chosen otherwise.
+func TestSiteStreamImportsUpdateStartsTheImportOver(t *testing.T) {
+	env := newTideEnv(t, testhelper.WithEmbeddedProvider((&integrationstest.ChangingFeed{}).Provider()))
+	owner := env.SiteActor(t, fixtures.LedgerlineOwnerEmail)
+	form := fakeCustomerImportForm(gofakeit.New(1))
+	form.SyncMode, form.Mode = "all", siteapi.NewOptCustomerImportMode(siteapi.CustomerImportModeManual)
+	form.Fields = []string{"email"}
+	params := siteapi.SiteStreamImportsUpdateParams{
+		WorkspaceID: eid(fixtures.LedgerlineID), ConnectionID: eid(fixtures.ConnectionLedgerlineHalfwayFeedID), StreamID: integrationstest.ChangingFeedPeople,
+	}
+
+	changed, err := owner.SiteStreamImportsUpdate(t.Context(), form, params)
+
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.StreamImportStateIdle, changed.State)
+	assert.Equal(t, siteapi.StreamImportProgress{}, changed.Progress)
+	row := env.streamRow(t, fixtures.ConnectionLedgerlineHalfwayFeedID, integrationstest.ChangingFeedPeople)
+	assert.Empty(t, row.Checkpoint)
+	assert.Equal(t, importstream.Idle, row.ImportState)
+	assert.Equal(t, []string{"email"}, row.Settings.Fields)
+}
+
+// The chosen fields are imported and no other; with everything chosen, what the store adds later is too. The
+// address stays suppressed.
+func TestACustomerImportUsesTheSavedFieldsAndKeepsTheSuppression(t *testing.T) {
+	for provider, want := range map[string]exactjson.Object{
+		shopify.ID:        {"shopify.custom.loyalty": "gold"},
+		"examplecommerce": {"examplecommerce.custom.loyalty": "gold", "examplecommerce.custom.region": "europe"},
+	} {
+		t.Run(provider, func(t *testing.T) {
+			env, _ := newCustomerStore(t, provider, false)
+			connectionID := customerStores[provider]
+
+			outcome := env.work(t.Context(), connectionID, "customers")
+
+			assert.Equal(t, jobrun.Outcome{}, outcome)
+			row := env.streamRow(t, connectionID, "customers")
+			assert.Equal(t, importstream.Complete, row.ImportState)
+			assert.Equal(t, int64(1), row.Progress.Updated)
+			assert.Equal(t, int64(0), row.Progress.Created)
+			person, err := env.Unscoped.Contact.Get(t.Context(), fixtures.ContactTidewaterSuppressedID)
 			require.NoError(t, err)
-			// test writes: this store obtains its own OAuth credentials and saves the customer import's mode and field selection.
-			account, err := owner.SiteConnectionsCreateOAuthAttemptCompletion(ctx, &siteapi.SiteCompleteConnectionOAuthInput{
-				CallbackQuery: testhelper.ShopifyCallback(t, shopifyFixtureShop, redirect.Query().Get("state")),
-			}, siteapi.SiteConnectionsCreateOAuthAttemptCompletionParams{WorkspaceID: acme})
+			assert.Equal(t, new("Ada"), person.FirstName)
+			assert.Equal(t, want, person.CustomFields)
+			suppressed, err := env.Unscoped.Suppression.Query().Where(suppression.WorkspaceID(fixtures.TidewaterID)).
+				Select(suppression.FieldDestination).Strings(t.Context())
 			require.NoError(t, err)
-
-			pageInput := &siteapi.CustomerImportPageInput{SyncMode: "all", Parameters: siteapi.ImportStreamParameters{}}
-			_, err = other.SiteStreamImportsCreatePreview(ctx, pageInput, siteapi.SiteStreamImportsCreatePreviewParams{WorkspaceID: globex, ConnectionID: account.ID, StreamID: "customers"})
-			testhelper.SiteRefusal(t, err, http.StatusNotFound)
-			assert.Zero(t, reads.Load())
-
-			previewParams := siteapi.SiteStreamImportsCreatePreviewParams{WorkspaceID: acme, ConnectionID: account.ID, StreamID: "customers"}
-			store.importAllowed.Store(true)
-			preview, err := owner.SiteStreamImportsCreatePreview(ctx, pageInput, previewParams)
-			require.NoError(t, err)
-			assert.Contains(t, preview.Fields, siteapi.CustomerImportField{Key: provider + ".custom.loyalty", Example: "gold"})
-			assert.NotContains(t, fmt.Sprint(preview.Fields), "fixture-never-import")
-
-			at := streamImportAt{WorkspaceID: acme, ConnectionID: account.ID, StreamID: "customers"}
-			_, err = owner.SiteStreamImportsStart(ctx, siteapi.SiteStreamImportsStartParams(at))
-			testhelper.SiteRefusal(t, err, http.StatusConflict)
-			settings := &siteapi.SetStreamImportInput{
-				SyncMode: "manual", Parameters: siteapi.ImportStreamParameters{}, Mode: siteapi.NewOptCustomerImportMode(siteapi.CustomerImportModeManual),
-				Fields: []string{"email", "firstName", provider + ".custom.loyalty"},
-			}
-			setParams := siteapi.SiteStreamImportsUpdateParams(at)
-			store.importAllowed.Store(false)
-			_, err = owner.SiteStreamImportsUpdate(ctx, settings, setParams)
-			testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-			now1 := readStreamImport(t, owner, at)
-			assert.Equal(t, siteapi.CustomerImportModeDisabled, now1.Mode)
-			store.importAllowed.Store(true)
-			saved := saveStreamImport(t, owner, at, settings)
-			assert.Equal(t, siteapi.CustomerImportModeManual, saved.Mode)
-			assert.ElementsMatch(t, settings.Fields, saved.Fields)
-			now2 := readStreamImport(t, owner, at)
-			assert.Equal(t, saved, now2)
-			lastSync := func() siteapi.NilTimestamp {
-				t.Helper()
-				rows, err := owner.SiteDataSourcesList(ctx, siteapi.SiteDataSourcesListParams{WorkspaceID: acme})
-				require.NoError(t, err)
-				for _, row := range rows {
-					if row.ProviderID != account.ProviderID {
-						continue
-					}
-					for _, store := range row.ConnectionActivity {
-						if store.ConnectionID == account.ID {
-							return store.LastActivityAt
-						}
-					}
-				}
-				t.Fatal("store missing from Data sources")
-				return siteapi.NilTimestamp{}
-			}
-			assert.True(t, lastSync().Null, "previewing store customers is not a synchronization")
-
-			done := runStreamImport(t, env, owner, at)
-			assert.False(t, lastSync().Null)
-			assert.Equal(t, siteapi.StreamImportStateComplete, done.State)
-			assert.Equal(t, siteapi.StreamImportProgress{Updated: 1}, done.Progress)
-
-			contactParams := siteapi.SiteContactsGetParams{WorkspaceID: acme, ContactID: bounced}
-			first, err := owner.SiteContactsGet(ctx, contactParams)
-			require.NoError(t, err)
-			assert.Equal(t, "Ada", first.FirstName)
-			assert.JSONEq(t, `"gold"`, string(first.CustomFields.Value[provider+".custom.loyalty"]))
-			assert.NotContains(t, first.CustomFields.Value, provider+".custom.region")
-
-			_, err = owner.SiteStreamImportsCreatePreview(ctx, pageInput, previewParams)
-			require.NoError(t, err)
-			changed := saveStreamImport(t, owner, at, &siteapi.SetStreamImportInput{
-				SyncMode: "all", Parameters: siteapi.ImportStreamParameters{}, Mode: siteapi.NewOptCustomerImportMode(siteapi.CustomerImportModeAll), Fields: []string{},
-			})
-			assert.Equal(t, siteapi.StreamImportStateIdle, changed.State, "changed settings start over")
-			done = runStreamImport(t, env, owner, at)
-			assert.Equal(t, siteapi.StreamImportProgress{Updated: 1}, done.Progress)
-
-			updated, err := owner.SiteContactsGet(ctx, contactParams)
-			require.NoError(t, err)
-			assert.Equal(t, "Augusta", updated.FirstName)
-			assert.JSONEq(t, `"platinum"`, string(updated.CustomFields.Value[provider+".custom.loyalty"]))
-			assert.JSONEq(t, `"europe"`, string(updated.CustomFields.Value[provider+".custom.region"]))
-
-			email := siteChannelOf(t, owner, siteapi.SiteContactConsentsGetParams{WorkspaceID: acme, ContactID: bounced}, siteapi.ChannelStateChannelEmail)
-			assert.Equal(t, siteapi.ChannelStateSuppressed, email.State)
+			assert.Equal(t, []string{fixtures.ContactTidewaterSuppressedEmail}, suppressed)
 		})
 	}
 }

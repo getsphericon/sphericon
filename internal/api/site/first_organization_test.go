@@ -4,207 +4,221 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/brianvoe/gofakeit/v7"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/membership"
+	"github.com/getsphericon/sphericon/ent/workspace"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
+	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 )
 
-func namingOffer(t *testing.T, c *siteapi.Client) *siteapi.SiteFirstOrganizationResource {
-	t.Helper()
-	offer, err := c.SiteFirstOrganizationGet(t.Context())
-	require.NoError(t, err)
-	return offer
-}
+// A person who verified their address and joined no Workspace names their Organization (ADR 0411). Grace and Gus are
+// two: her address names a company, his is a free mailbox.
 
-func nameOrganizationOf(t *testing.T, c *siteapi.Client, name string) (*siteapi.SiteFirstWorkspaceResult, error) {
-	t.Helper()
-	// test writes: naming the Organization is the operation under test: every caller asserts what it makes or how it is refused
-	return c.SiteFirstOrganizationCreate(t.Context(), &siteapi.SiteNameOrganizationInput{Name: siteapi.Name(name)})
-}
-
-// nameOrganization answers the naming screen with name and returns the first Workspace's id.
-func nameOrganization(t *testing.T, c *siteapi.Client, name string) siteapi.EntityID {
-	t.Helper()
-	first, err := nameOrganizationOf(t, c, name)
-	require.NoError(t, err)
-	return first.WorkspaceID
-}
-
-// madeWorkspace is what the caller's list shows of one Workspace.
-type madeWorkspace struct {
+// namedWorkspace is a Workspace the User is in, and what it says of them.
+type namedWorkspace struct {
+	ID           int64
 	Name         string
 	Organization string
-	Role         siteapi.SiteMembershipRole
+	Role         memberrole.Role
 }
 
-func madeWorkspaces(t *testing.T, c *siteapi.Client) []madeWorkspace {
+func namedWorkspacesOf(t *testing.T, env *testhelper.TestEnv, userID int64) []namedWorkspace {
 	t.Helper()
-	list, err := c.SiteWorkspacesList(t.Context())
+	held, err := env.Unscoped.Membership.Query().Where(membership.UserID(userID)).
+		WithWorkspace(func(q *ent.WorkspaceQuery) { q.WithOrganization() }).All(t.Context())
 	require.NoError(t, err)
-	return lo.Map(list, func(w siteapi.SiteWorkspaceResource, _ int) madeWorkspace {
-		return madeWorkspace{w.Name, w.Organization.Value.Name, w.Role}
+	return lo.Map(held, func(m *ent.Membership, _ int) namedWorkspace {
+		ws := m.Edges.Workspace
+		return namedWorkspace{ws.ID, ws.Name, ws.Edges.Organization.Name, m.Role}
 	})
 }
 
-func ownedWorkspace(name, organization string) []madeWorkspace {
-	return []madeWorkspace{{name, organization, siteapi.SiteMembershipRoleOwner}}
-}
+// The address offers the company's name, and a free mailbox none. How the person signed up does not matter: Wren has
+// only a provider's accounts.
+func TestSiteFirstOrganizationGetOffersTheNameOfTheCompany(t *testing.T) {
+	for name, tc := range map[string]struct{ email, offered string }{
+		"of a company's address":          {fixtures.UnnamedGraceEmail, "Northwind"},
+		"of a free mailbox":               {fixtures.UnnamedGusEmail, ""},
+		"of a sign-up through a provider": {fixtures.ProviderOnlyWrenEmail, "Larch"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t, testhelper.WithMode(config.ModeSaaS))
+			person := env.SiteActor(t, tc.email)
 
-// askedNothing asserts that the naming screen is not due for c, and that naming is refused.
-func askedNothing(t *testing.T, c *siteapi.Client) {
-	t.Helper()
-	offer := namingOffer(t, c)
-	assert.False(t, offer.Due)
-	_, err := nameOrganizationOf(t, c, "Uninvited")
-	testhelper.SiteRefusal(t, err, http.StatusConflict)
-}
+			offer, err := person.SiteFirstOrganizationGet(t.Context())
 
-// verifiedPerson signs email up, follows the verify link and returns their session.
-func verifiedPerson(t *testing.T, env *testhelper.TestEnv, email string) *siteapi.Client {
-	t.Helper()
-	res := verify(t, env, signUpLink(t, env, "Grace Hopper", email), formPassword)
-	return env.SiteWithToken(t, sessionOf(t, res).Value)
-}
-
-func onSaaS(t *testing.T) *testhelper.TestEnv {
-	t.Helper()
-	return testhelper.Setup(t, testhelper.WithMode(config.ModeSaaS))
-}
-
-func TestASignUpFromACompanyIsOfferedItsNameAndEndsInTheWorkspaceNamedByTheDomain(t *testing.T) {
-	env := onSaaS(t)
-	grace := verifiedPerson(t, env, "grace@mail.northwind.com")
-
-	offer := namingOffer(t, grace)
-	first := nameOrganization(t, grace, "Northwind Traders")
-
-	assert.Equal(t, &siteapi.SiteFirstOrganizationResource{Due: true, Name: "Northwind"}, offer)
-	made := madeWorkspaces(t, grace)
-	assert.Equal(t, ownedWorkspace("northwind.com", "Northwind Traders"), made)
-	ws, err := grace.SiteWorkspacesList(t.Context())
-	require.NoError(t, err)
-	userID := userByEmail(t, env, "grace@mail.northwind.com").ID
-	owners := ownersOf(t, env, testhelper.Key(ws[0].Organization.Value.ID))
-	assert.Equal(t, []int64{userID}, owners)
-	created := env.AuditEntries(t, testhelper.Key(first), auditaction.WorkspaceCreate)
-	targets := auditTargetIDs(created)
-	assert.Equal(t, []string{string(first)}, targets)
-}
-
-func TestASignUpThroughAProviderMeetsTheSameScreen(t *testing.T) {
-	env, fake := signinEnv(t, testhelper.WithMode(config.ModeSaaS))
-	ada := testhelper.SigninIdentity{Subject: "google-subject-of-ada", Email: "ada@northwind.com", EmailVerified: true, HostedDomain: "northwind.com", Name: "Ada"}
-	signInWith(t, fake, env.NewRedirectBrowser(t), ada, "")
-	c := env.SiteActor(t, ada.Email)
-
-	offer := namingOffer(t, c)
-	nameOrganization(t, c, offer.Name)
-
-	assert.True(t, offer.Due)
-	made := madeWorkspaces(t, c)
-	assert.Equal(t, ownedWorkspace("northwind.com", "Northwind"), made)
-}
-
-func TestASignUpFromAFreeMailboxIsOfferedNoName(t *testing.T) {
-	env := onSaaS(t)
-	grace := verifiedPerson(t, env, "grace@gmail.com")
-
-	offer := namingOffer(t, grace)
-	nameOrganization(t, grace, "Grace's shop")
-
-	assert.Equal(t, &siteapi.SiteFirstOrganizationResource{Due: true, Name: ""}, offer)
-	made := madeWorkspaces(t, grace)
-	assert.Equal(t, ownedWorkspace("Grace's shop workspace", "Grace's shop"), made)
-}
-
-func TestAnOrganizationNamedAsTheDomainGetsAWorkspaceWithAnotherName(t *testing.T) {
-	env := onSaaS(t)
-	grace := verifiedPerson(t, env, "grace@northwind.com")
-
-	nameOrganization(t, grace, "northwind.com")
-
-	made := madeWorkspaces(t, grace)
-	assert.Equal(t, ownedWorkspace("northwind.com workspace", "northwind.com"), made)
-}
-
-func TestABlankOrganizationNameIsRefusedAndTheScreenStays(t *testing.T) {
-	env := onSaaS(t)
-	grace := verifiedPerson(t, env, "grace@northwind.com")
-
-	_, err := nameOrganizationOf(t, grace, "  ")
-
-	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	offer := namingOffer(t, grace)
-	assert.True(t, offer.Due)
-}
-
-func TestAPersonWhoLeftTheScreenMeetsItAtTheNextSignInAndARepeatMakesNothingMore(t *testing.T) {
-	env := onSaaS(t)
-	verifiedPerson(t, env, "grace@northwind.com")
-	later := env.SiteActor(t, "grace@northwind.com")
-	offer := namingOffer(t, later)
-	require.True(t, offer.Due)
-
-	first := nameOrganization(t, later, "Northwind")
-	again := nameOrganization(t, later, "Another name")
-
-	assert.Equal(t, first, again)
-	made := madeWorkspaces(t, later)
-	assert.Equal(t, ownedWorkspace("northwind.com", "Northwind"), made)
-}
-
-func TestAnInvitedPersonIsAskedNothing(t *testing.T) {
-	env := onSaaS(t)
-	err := env.SiteAnonymous(t).SitePublicInvitationsAccept(t.Context(),
-		&siteapi.SiteAcceptInvitationInput{Name: siteapi.NewOptUserName("Newcomer"), Password: siteapi.NewOptString(formPassword), SignupItems: testhelper.RequiredSignupAnswers()},
-		siteapi.SitePublicInvitationsAcceptParams{Token: fixtures.InvitationAcmeColleagueToken})
-	require.NoError(t, err)
-	invited := env.SiteActor(t, fixtures.InvitationAcmeColleagueEmail)
-
-	askedNothing(t, invited)
-
-	names := workspaceNamesOf(t, env, fixtures.InvitationAcmeColleagueEmail)
-	assert.Equal(t, []string{fixtures.AcmeName}, names)
-}
-
-func TestOnSelfHostedTheFirstUserNamesTheOrganizationAndTheNextIsAskedOnlyForAWorkspace(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.WithMode(config.ModeSelfHosted), testhelper.WithFirstRun(), testhelper.WithSignUpOpen(),
-		testhelper.WithConfig(func(c *config.Config) { c.RequireEmailVerification = false }))
-	signUp := func(email string) *siteapi.Client {
-		// The first run has no Sign-up items, so the form asks nothing and sends no answers.
-		err := trySignUpAnswering(t, env, "Grace Hopper", email, formPassword, nil)
-		require.NoError(t, err)
-		return env.SiteActor(t, email)
+			require.NoError(t, err)
+			assert.Equal(t, &siteapi.SiteFirstOrganizationResource{Due: true, Name: tc.offered}, offer)
+		})
 	}
-	first := signUp("first@northwind.com")
-	offer := namingOffer(t, first)
-	require.True(t, offer.Due)
-	nameOrganization(t, first, "Northwind")
+}
 
-	second := signUp("second@initech.com")
+// The Workspace is named by the company's domain, by the Organization with a free mailbox, and never as the
+// Organization itself.
+func TestSiteFirstOrganizationCreateMakesTheOrganizationAndItsFirstWorkspace(t *testing.T) {
+	for name, tc := range map[string]struct {
+		email               string
+		userID              int64
+		organization, first string
+	}{
+		"with a company's address":      {fixtures.UnnamedGraceEmail, fixtures.UnnamedGraceID, "Northwind Traders", "northwind.com"},
+		"named as the company's domain": {fixtures.UnnamedGraceEmail, fixtures.UnnamedGraceID, "northwind.com", "northwind.com workspace"},
+		"with a free mailbox":           {fixtures.UnnamedGusEmail, fixtures.UnnamedGusID, "Gus's shop", "Gus's shop workspace"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t, testhelper.WithMode(config.ModeSaaS))
+			person := env.SiteActor(t, tc.email)
+			form := fakeOrganizationNameForm(gofakeit.New(1))
+			form.Name = siteapi.Name(tc.organization)
 
-	askedNothing(t, second)
-	createWorkspace(t, second, "Second brand")
-	made := madeWorkspaces(t, second)
-	assert.Equal(t, ownedWorkspace("Second brand", "Northwind"), made)
+			made, err := person.SiteFirstOrganizationCreate(t.Context(), form)
+
+			require.NoError(t, err)
+			workspaceID := testhelper.Key(made.WorkspaceID)
+			held := namedWorkspacesOf(t, env, tc.userID)
+			assert.Equal(t, []namedWorkspace{{workspaceID, tc.first, tc.organization, memberrole.Owner}}, held)
+			first, err := env.Unscoped.Workspace.Query().Where(workspace.ID(workspaceID)).Only(t.Context())
+			require.NoError(t, err)
+			owners := ownersOf(t, env, *first.OrganizationID)
+			assert.Equal(t, []int64{tc.userID}, owners)
+			created := env.AuditEntries(t, workspaceID, auditaction.WorkspaceCreate)
+			targets := auditTargetIDs(created)
+			assert.Equal(t, []string{string(made.WorkspaceID)}, targets)
+		})
+	}
+}
+
+func TestSiteFirstOrganizationCreateIsRefusedWithABlankName(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithMode(config.ModeSaaS))
+	grace := env.SiteActor(t, fixtures.UnnamedGraceEmail)
+	form := fakeOrganizationNameForm(gofakeit.New(1))
+	form.Name = "  "
+
+	_, err := grace.SiteFirstOrganizationCreate(t.Context(), form)
+
+	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	fields := lo.Keys(refused.Fields)
+	assert.Equal(t, []string{"name"}, fields)
+	held := namedWorkspacesOf(t, env, fixtures.UnnamedGraceID)
+	assert.Empty(t, held)
+}
+
+// A repeat makes nothing more and answers the Workspace the User made before, Lea's Larch.
+func TestSiteFirstOrganizationCreateRepeatedAnswersTheWorkspaceMadeBefore(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithMode(config.ModeSaaS))
+	lea := env.SiteActor(t, fixtures.LarchOwnerLeaEmail)
+
+	again, err := lea.SiteFirstOrganizationCreate(t.Context(), fakeOrganizationNameForm(gofakeit.New(1)))
+
+	require.NoError(t, err)
+	assert.Equal(t, &siteapi.SiteFirstWorkspaceResult{WorkspaceID: eid(fixtures.LarchID)}, again)
+	held := namedWorkspacesOf(t, env, fixtures.LarchOwnerLeaID)
+	assert.Equal(t, []namedWorkspace{{fixtures.LarchID, fixtures.LarchName, fixtures.LarchOrganizationName, memberrole.Owner}}, held)
+}
+
+// notAskedToName are the people who are to name nothing: one whom an Invitation brought into a Workspace, and on
+// selfhosted anyone once the Instance has its Organization.
+var notAskedToName = map[string]struct {
+	mode   config.Mode
+	email  string
+	userID int64
+}{
+	"an invited person":                   {config.ModeSaaS, fixtures.LarchMemberNeilEmail, fixtures.LarchMemberNeilID},
+	"the next person of a selfhosted one": {config.ModeSelfHosted, fixtures.UnnamedGraceEmail, fixtures.UnnamedGraceID},
+}
+
+func TestSiteFirstOrganizationGetAsksNothing(t *testing.T) {
+	for name, tc := range notAskedToName {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t, testhelper.WithMode(tc.mode))
+			person := env.SiteActor(t, tc.email)
+
+			offer, err := person.SiteFirstOrganizationGet(t.Context())
+
+			require.NoError(t, err)
+			assert.Equal(t, &siteapi.SiteFirstOrganizationResource{Due: false}, offer)
+		})
+	}
+}
+
+func TestSiteFirstOrganizationCreateIsRefusedToWhoeverIsNotAsked(t *testing.T) {
+	for name, tc := range notAskedToName {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t, testhelper.WithMode(tc.mode))
+			person := env.SiteActor(t, tc.email)
+			before := namedWorkspacesOf(t, env, tc.userID)
+
+			_, err := person.SiteFirstOrganizationCreate(t.Context(), fakeOrganizationNameForm(gofakeit.New(1)))
+
+			testhelper.SiteRefusal(t, err, http.StatusConflict)
+			held := namedWorkspacesOf(t, env, tc.userID)
+			assert.Equal(t, before, held)
+		})
+	}
+}
+
+// The first run of a selfhosted Instance has Users and no Organization yet.
+func TestSiteFirstOrganizationGetOnSelfHostedAsksTheFirstUser(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithMode(config.ModeSelfHosted), testhelper.WithFirstRunKeeping("users.yml"))
+	grace := env.SiteActor(t, fixtures.UnnamedGraceEmail)
+
+	offer, err := grace.SiteFirstOrganizationGet(t.Context())
+
+	require.NoError(t, err)
+	assert.Equal(t, &siteapi.SiteFirstOrganizationResource{Due: true, Name: "Northwind"}, offer)
+}
+
+// The one Organization of a selfhosted Instance is owned by its first User, John in these rows, whoever names it.
+func TestSiteFirstOrganizationCreateOnSelfHostedNamesTheInstancesOrganization(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithMode(config.ModeSelfHosted), testhelper.WithFirstRunKeeping("users.yml"))
+	grace := env.SiteActor(t, fixtures.UnnamedGraceEmail)
+	form := fakeOrganizationNameForm(gofakeit.New(1))
+	form.Name = "Northwind Traders"
+
+	made, err := grace.SiteFirstOrganizationCreate(t.Context(), form)
+
+	require.NoError(t, err)
+	workspaceID := testhelper.Key(made.WorkspaceID)
+	held := namedWorkspacesOf(t, env, fixtures.UnnamedGraceID)
+	assert.Equal(t, []namedWorkspace{{workspaceID, "northwind.com", "Northwind Traders", memberrole.Owner}}, held)
+	first, err := env.Unscoped.Workspace.Query().Where(workspace.ID(workspaceID)).Only(t.Context())
+	require.NoError(t, err)
+	owners := ownersOf(t, env, *first.OrganizationID)
+	assert.Equal(t, []int64{fixtures.OwnerJohnID}, owners)
+}
+
+// On selfhosted the next person makes a Workspace in the Instance's one Organization, Acme's here.
+func TestSiteWorkspacesCreateOnSelfHostedJoinsTheInstancesOrganization(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithMode(config.ModeSelfHosted))
+	grace := env.SiteActor(t, fixtures.UnnamedGraceEmail)
+	form := fakeWorkspaceForm(gofakeit.New(1))
+
+	created, err := grace.SiteWorkspacesCreate(t.Context(), form)
+
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.SiteMembershipRoleOwner, created.Role)
+	held := namedWorkspacesOf(t, env, fixtures.UnnamedGraceID)
+	assert.Equal(t, []namedWorkspace{{testhelper.Key(created.ID), string(form.Name), fixtures.AcmeOrganizationName, memberrole.Owner}}, held)
 }
 
 func TestTheSurveyStaysDueThroughTheNaming(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.WithMode(config.ModeSaaS), testhelper.WithConfig(func(c *config.Config) { c.SignupSurvey = true }))
-	c := verifiedPerson(t, env, "grace@northwind.com")
-	before := namingOffer(t, c)
-	owed := surveyDue(t, c)
+	env := testhelper.Setup(t, testhelper.WithMode(config.ModeSaaS))
+	gus := env.SiteActor(t, fixtures.UnnamedGusEmail)
+	due := env.User(t, fixtures.UnnamedGusID).SignupSurveyDueAt
+	require.NotNil(t, due)
 
-	nameOrganization(t, c, "Northwind")
+	_, err := gus.SiteFirstOrganizationCreate(t.Context(), fakeOrganizationNameForm(gofakeit.New(1)))
 
-	assert.True(t, before.Due)
-	assert.True(t, owed)
-	still := surveyDue(t, c)
-	assert.True(t, still)
+	require.NoError(t, err)
+	stored := env.User(t, fixtures.UnnamedGusID)
+	assert.Equal(t, due, stored.SignupSurveyDueAt)
 }

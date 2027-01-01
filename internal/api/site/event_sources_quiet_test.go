@@ -1,10 +1,6 @@
 package site_test
 
 import (
-	"fmt"
-	"net/http"
-	"net/http/httptest"
-	"strings"
 	"testing"
 	"time"
 
@@ -21,32 +17,6 @@ import (
 
 // hushedKey is the Key of Hushed's Segment Event source (fixtures/event_sources.yml).
 const hushedKey = "omes_hushedsegmnt_hushed-segment-secret-000000000000000000"
-
-const trackCall = `{"type":"track","event":"Course Started","userId":"quiet-1","messageId":%q}`
-
-// postToSegment posts the call, with the message id, through Hushed's Segment Event source,
-// and requires the status of the answer.
-func postToSegment(t *testing.T, env *testhelper.TestEnv, call, messageID string, status int) {
-	t.Helper()
-	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/sources/segment", strings.NewReader(fmt.Sprintf(call, messageID)))
-	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("Authorization", "Bearer "+hushedKey)
-	rec := env.Serve(req)
-	require.Equal(t, status, rec.Code, rec.Body.String())
-}
-
-func hushed() siteapi.EntityID { return testhelper.EID[siteapi.EntityID](fixtures.HushedID) }
-
-// setupQuiet is the Instance on a clock that stands at the fixtures' present, three days after both
-// Event sources of Hushed last delivered.
-func setupQuiet(t *testing.T) (*testhelper.TestEnv, *testhelper.Clock) {
-	t.Helper()
-	clock := testhelper.NewClock(time.Now())
-	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
-	now := env.FixturesNow().UTC().Truncate(time.Second)
-	clock.Set(now)
-	return env, clock
-}
 
 // quietInput is what a report says of a quiet input.
 type quietInput struct {

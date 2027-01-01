@@ -4,12 +4,14 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/brianvoe/gofakeit/v7"
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/config"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -22,201 +24,177 @@ func loginStatus(t *testing.T, env *testhelper.TestEnv, email, password string) 
 	return rec.Code
 }
 
-func TestSiteUserGetMe(t *testing.T) {
+// A User has no time zone and no Regional format until they choose one.
+func TestSiteUserGetMeAnswersTheProfile(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	me, err := c.SiteUserGetMe(t.Context())
+	me, err := john.SiteUserGetMe(t.Context())
+
 	require.NoError(t, err)
-	assert.Equal(t, "John", me.Name)
+	assert.Equal(t, fixtures.OwnerJohnName, me.Name)
 	assert.Equal(t, siteapi.EmailAddress(fixtures.OwnerJohnEmail), me.Email)
+	assert.True(t, me.Timezone.IsNull())
+	assert.True(t, me.RegionalFormat.IsNull())
 }
 
-func TestSiteUserUpdateMeName(t *testing.T) {
+// The User time zone (ADR 0068) and the Regional format, stored in its canonical spelling, are set
+// through the profile.
+func TestSiteUserUpdateMeSetsTheZoneAndTheFormat(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	form := fakeProfileForm(gofakeit.New(1))
+	form.Name = siteapi.NewOptUserName("Renamed")
+	form.Timezone = siteapi.NewOptNilTimeZoneName("Europe/Berlin")
+	form.RegionalFormat = siteapi.NewOptNilRegionalFormat("de-de")
 
-	res, err := c.SiteUserUpdateMe(ctx, &siteapi.SiteUpdateMeInput{Name: siteapi.NewOptUserName("Renamed")})
-	require.NoError(t, err)
-	updated := res
-	assert.Equal(t, "Renamed", updated.Response.Name)
+	me, err := john.SiteUserUpdateMe(t.Context(), form)
 
-	// The change persists.
-	me, err := c.SiteUserGetMe(ctx)
 	require.NoError(t, err)
-	assert.Equal(t, "Renamed", me.Name)
+	assert.Equal(t, "Renamed", me.Response.Name)
+	assert.Equal(t, siteapi.NewNilTimeZoneName("Europe/Berlin"), me.Response.Timezone)
+	assert.Equal(t, siteapi.NewNilRegionalFormat("de-DE"), me.Response.RegionalFormat)
+	stored := env.DB.User.GetX(t.Context(), fixtures.OwnerJohnID)
+	assert.Equal(t, "Renamed", stored.Name)
+	assert.Equal(t, new("Europe/Berlin"), stored.Timezone)
+	assert.Equal(t, new("de-DE"), stored.RegionalFormat)
 }
 
-func TestSiteUserUpdateMeRejectsBlankName(t *testing.T) {
+func TestSiteUserUpdateMeOfTheNameAloneKeepsTheZoneAndTheFormat(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	neil := env.SiteActor(t, fixtures.LarchMemberNeilEmail)
+	form := fakeProfileForm(gofakeit.New(1))
+	form.Name = siteapi.NewOptUserName("Renamed")
 
-	_, err := c.SiteUserUpdateMe(t.Context(),
-		&siteapi.SiteUpdateMeInput{Name: siteapi.NewOptUserName("   ")})
-	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	me, err := neil.SiteUserUpdateMe(t.Context(), form)
+
+	require.NoError(t, err)
+	assert.Equal(t, "Renamed", me.Response.Name)
+	assert.Equal(t, siteapi.NewNilTimeZoneName("Europe/Berlin"), me.Response.Timezone)
+	assert.Equal(t, siteapi.NewNilRegionalFormat("de-DE"), me.Response.RegionalFormat)
+	stored := env.DB.User.GetX(t.Context(), fixtures.LarchMemberNeilID)
+	assert.Equal(t, new("Europe/Berlin"), stored.Timezone)
+	assert.Equal(t, new("de-DE"), stored.RegionalFormat)
 }
 
-// The User time zone (ADR 0068) is set and cleared through the profile, and a change of the name
-// alone keeps it.
-func TestSiteUserUpdateMeTimezone(t *testing.T) {
+func TestSiteUserUpdateMeClearsTheZoneAndTheFormatWithNull(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
+	neil := env.SiteActor(t, fixtures.LarchMemberNeilEmail)
+	form := &siteapi.SiteUpdateMeInput{
+		Timezone:       siteapi.OptNilTimeZoneName{Set: true, Null: true},
+		RegionalFormat: siteapi.OptNilRegionalFormat{Set: true, Null: true},
+	}
 
-	me, err := c.SiteUserGetMe(ctx)
-	require.NoError(t, err)
-	assert.True(t, me.Timezone.IsNull(), "no zone until the User chooses one")
+	me, err := neil.SiteUserUpdateMe(t.Context(), form)
 
-	_, err = c.SiteUserUpdateMe(ctx, &siteapi.SiteUpdateMeInput{Timezone: siteapi.NewOptNilTimeZoneName("Europe/Berlin")})
 	require.NoError(t, err)
-	_, err = c.SiteUserUpdateMe(ctx, &siteapi.SiteUpdateMeInput{Name: siteapi.NewOptUserName("Renamed")})
-	require.NoError(t, err)
-	me, err = c.SiteUserGetMe(ctx)
-	require.NoError(t, err)
-	zone, ok := me.Timezone.Get()
-	require.True(t, ok)
-	assert.Equal(t, siteapi.TimeZoneName("Europe/Berlin"), zone)
-
-	_, err = c.SiteUserUpdateMe(ctx, &siteapi.SiteUpdateMeInput{Timezone: siteapi.OptNilTimeZoneName{Set: true, Null: true}})
-	require.NoError(t, err)
-	me, err = c.SiteUserGetMe(ctx)
-	require.NoError(t, err)
-	assert.True(t, me.Timezone.IsNull(), "null clears the zone")
+	assert.Equal(t, fixtures.LarchMemberNeilName, me.Response.Name)
+	assert.True(t, me.Response.Timezone.IsNull())
+	assert.True(t, me.Response.RegionalFormat.IsNull())
+	stored := env.DB.User.GetX(t.Context(), fixtures.LarchMemberNeilID)
+	assert.Nil(t, stored.Timezone)
+	assert.Nil(t, stored.RegionalFormat)
 }
 
-func TestSiteUserUpdateMeRejectsUnknownTimezone(t *testing.T) {
+func TestSiteUserUpdateMeIsRefusedAndChangesNothing(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	_, err := c.SiteUserUpdateMe(t.Context(),
-		&siteapi.SiteUpdateMeInput{Timezone: siteapi.NewOptNilTimeZoneName("Mars/Olympus")})
-	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-}
+	for name, tc := range map[string]struct {
+		form   siteapi.SiteUpdateMeInput
+		fields []string
+	}{
+		"with a blank name":           {siteapi.SiteUpdateMeInput{Name: siteapi.NewOptUserName("   ")}, []string{"name"}},
+		"with an unknown time zone":   {siteapi.SiteUpdateMeInput{Timezone: siteapi.NewOptNilTimeZoneName("Mars/Olympus")}, []string{"timezone"}},
+		"with a malformed format tag": {siteapi.SiteUpdateMeInput{RegionalFormat: siteapi.NewOptNilRegionalFormat("xx-??")}, []string{"regionalFormat"}},
+		"with a format of words":      {siteapi.SiteUpdateMeInput{RegionalFormat: siteapi.NewOptNilRegionalFormat("not a tag")}, []string{"regionalFormat"}},
+		"with a blank format":         {siteapi.SiteUpdateMeInput{RegionalFormat: siteapi.NewOptNilRegionalFormat("   ")}, []string{"regionalFormat"}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			neil := env.SiteActor(t, fixtures.LarchMemberNeilEmail)
 
-// The Regional format is set, stored in its canonical spelling and cleared through the profile, and
-// a change of the name alone keeps it.
-func TestSiteUserUpdateMeRegionalFormat(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
+			_, err := neil.SiteUserUpdateMe(t.Context(), &tc.form)
 
-	me, err := c.SiteUserGetMe(ctx)
-	require.NoError(t, err)
-	assert.True(t, me.RegionalFormat.IsNull(), "no format until the User chooses one")
-
-	_, err = c.SiteUserUpdateMe(ctx, &siteapi.SiteUpdateMeInput{RegionalFormat: siteapi.NewOptNilRegionalFormat("de-de")})
-	require.NoError(t, err)
-	_, err = c.SiteUserUpdateMe(ctx, &siteapi.SiteUpdateMeInput{Name: siteapi.NewOptUserName("Renamed")})
-	require.NoError(t, err)
-	me, err = c.SiteUserGetMe(ctx)
-	require.NoError(t, err)
-	format, ok := me.RegionalFormat.Get()
-	require.True(t, ok)
-	assert.Equal(t, siteapi.RegionalFormat("de-DE"), format, "stored in the canonical spelling, kept by an unrelated change")
-
-	_, err = c.SiteUserUpdateMe(ctx, &siteapi.SiteUpdateMeInput{RegionalFormat: siteapi.OptNilRegionalFormat{Set: true, Null: true}})
-	require.NoError(t, err)
-	me, err = c.SiteUserGetMe(ctx)
-	require.NoError(t, err)
-	assert.True(t, me.RegionalFormat.IsNull(), "null clears the format")
-}
-
-func TestSiteUserUpdateMeRejectsMalformedRegionalFormat(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-
-	for _, tag := range []string{"xx-??", "not a tag", "   "} {
-		t.Run(tag, func(t *testing.T) {
-			_, err := c.SiteUserUpdateMe(ctx, &siteapi.SiteUpdateMeInput{RegionalFormat: siteapi.NewOptNilRegionalFormat(siteapi.RegionalFormat(tag))})
-			testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+			refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+			fields := lo.Keys(refused.Fields)
+			assert.Equal(t, tc.fields, fields)
+			stored := env.DB.User.GetX(t.Context(), fixtures.LarchMemberNeilID)
+			assert.Equal(t, fixtures.LarchMemberNeilName, stored.Name)
+			assert.Equal(t, new("Europe/Berlin"), stored.Timezone)
+			assert.Equal(t, new("de-DE"), stored.RegionalFormat)
 		})
 	}
-	me, err := c.SiteUserGetMe(ctx)
-	require.NoError(t, err)
-	assert.True(t, me.RegionalFormat.IsNull(), "a refused tag stores nothing")
 }
 
-func TestSiteUserUpdateMePasswordWrongCurrent(t *testing.T) {
+func TestSiteUserUpdateMeChangesThePassword(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	form := fakeProfilePasswordForm(gofakeit.New(1), fixtures.OwnerJohnPassword)
+	form.NewPassword = siteapi.NewOptString("newsecret123")
 
-	_, err := c.SiteUserUpdateMe(t.Context(), &siteapi.SiteUpdateMeInput{
-		CurrentPassword: siteapi.NewOptString("wrong"),
-		NewPassword:     siteapi.NewOptString("newsecret123"),
-	})
+	_, err := john.SiteUserUpdateMe(t.Context(), form)
+
+	require.NoError(t, err)
+	stored := env.DB.User.GetX(t.Context(), fixtures.OwnerJohnID)
+	opensWithTheNew := credentials.VerifyPassword(stored.PasswordHash, "newsecret123")
+	assert.True(t, opensWithTheNew)
+	opensWithTheOld := credentials.VerifyPassword(stored.PasswordHash, fixtures.OwnerJohnPassword)
+	assert.False(t, opensWithTheOld)
+}
+
+// A wrong current password counts against the login budget, as a wrong password at login does.
+func TestSiteUserUpdateMeWithAWrongCurrentPasswordIsRefusedAndCounted(t *testing.T) {
+	env := testhelper.Setup(t, loginBudget)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	form := fakeProfilePasswordForm(gofakeit.New(1), "wrong")
+
+	_, err := john.SiteUserUpdateMe(t.Context(), form)
+
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
-
-	// Original password still works.
-	status := loginStatus(t, env, fixtures.OwnerJohnEmail, fixtures.OwnerJohnPassword)
-	assert.Equal(t, http.StatusOK, status)
+	stored := env.DB.User.GetX(t.Context(), fixtures.OwnerJohnID)
+	opensWithTheOld := credentials.VerifyPassword(stored.PasswordHash, fixtures.OwnerJohnPassword)
+	assert.True(t, opensWithTheOld)
+	counted := failuresOf(t, env, fixtures.OwnerJohnEmail)
+	assert.Equal(t, []int{1}, counted)
 }
 
-func TestSiteUserUpdateMePasswordChange(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+func TestSiteUserEmailChangesCreateWithAWrongCurrentPasswordIsRefusedAndCounted(t *testing.T) {
+	env := testhelper.Setup(t, loginBudget)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	form := fakeProfileEmailForm(gofakeit.New(1), "wrong")
+	form.NewEmail = "new-john@gmail.com"
 
-	_, err := c.SiteUserUpdateMe(t.Context(), &siteapi.SiteUpdateMeInput{
-		CurrentPassword: siteapi.NewOptString(fixtures.OwnerJohnPassword),
-		NewPassword:     siteapi.NewOptString("newsecret123"),
-	})
-	require.NoError(t, err)
+	err := john.SiteUserEmailChangesCreate(t.Context(), form)
 
-	// The new password works; the old one no longer does.
-	newStatus := loginStatus(t, env, fixtures.OwnerJohnEmail, "newsecret123")
-	assert.Equal(t, http.StatusOK, newStatus)
-	oldStatus := loginStatus(t, env, fixtures.OwnerJohnEmail, fixtures.OwnerJohnPassword)
-	assert.Equal(t, http.StatusUnauthorized, oldStatus)
+	testhelper.SiteRefusal(t, err, http.StatusForbidden)
+	mail := env.SystemMail.Messages()
+	assert.Empty(t, mail)
+	counted := failuresOf(t, env, fixtures.OwnerJohnEmail)
+	assert.Equal(t, []int{1}, counted)
 }
 
-func TestSiteUserUpdateMeWrongCurrentPasswordsAreThrottled(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.WithRateLimits(config.RateLimits{LoginFailures: 3}))
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	for range 3 {
-		_, err := c.SiteUserUpdateMe(t.Context(), &siteapi.SiteUpdateMeInput{
-			CurrentPassword: siteapi.NewOptString("wrong"),
-			NewPassword:     siteapi.NewOptString("newsecret123"),
-		})
-		testhelper.SiteRefusal(t, err, http.StatusForbidden)
-	}
+// Vic's failures are past the budget: while the delay runs even the right password is refused.
+func TestSiteUserUpdateMeOfThePasswordWaitsForTheLoginThrottle(t *testing.T) {
+	env := testhelper.SetupAtFixturesNow(t, loginBudget)
+	vic := env.SiteActor(t, fixtures.ThrottledVicEmail)
+	form := fakeProfilePasswordForm(gofakeit.New(1), fixtures.ThrottledVicPassword)
 
-	_, err := c.SiteUserUpdateMe(t.Context(), &siteapi.SiteUpdateMeInput{
-		CurrentPassword: siteapi.NewOptString(fixtures.OwnerJohnPassword),
-		NewPassword:     siteapi.NewOptString("newsecret123"),
-	})
-
-	testhelper.SiteRefusal(t, err, http.StatusTooManyRequests, "while the delay runs even the right password is refused")
-}
-
-func TestSiteUserEmailChangesCreateWrongCurrentPasswordsAreThrottled(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.WithRateLimits(config.RateLimits{LoginFailures: 3}))
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	for range 3 {
-		err := c.SiteUserEmailChangesCreate(t.Context(), &siteapi.SiteEmailChangeInput{
-			NewEmail: "new-john@gmail.com", CurrentPassword: "wrong",
-		})
-		testhelper.SiteRefusal(t, err, http.StatusForbidden)
-	}
-
-	err := c.SiteUserEmailChangesCreate(t.Context(), &siteapi.SiteEmailChangeInput{
-		NewEmail: "new-john@gmail.com", CurrentPassword: fixtures.OwnerJohnPassword,
-	})
+	_, err := vic.SiteUserUpdateMe(t.Context(), form)
 
 	testhelper.SiteRefusal(t, err, http.StatusTooManyRequests)
+	stored := env.DB.User.GetX(t.Context(), fixtures.ThrottledVicID)
+	opensWithTheOld := credentials.VerifyPassword(stored.PasswordHash, fixtures.ThrottledVicPassword)
+	assert.True(t, opensWithTheOld)
 }
 
-func TestAWrongCurrentPasswordOnTheProfileCountsAgainstTheLoginBudget(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.WithRateLimits(config.RateLimits{LoginFailures: 3}))
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	for range 3 {
-		_, err := c.SiteUserUpdateMe(t.Context(), &siteapi.SiteUpdateMeInput{
-			CurrentPassword: siteapi.NewOptString("wrong"),
-			NewPassword:     siteapi.NewOptString("newsecret123"),
-		})
-		testhelper.SiteRefusal(t, err, http.StatusForbidden)
-	}
+func TestSiteUserEmailChangesCreateWaitsForTheLoginThrottle(t *testing.T) {
+	env := testhelper.SetupAtFixturesNow(t, loginBudget)
+	vic := env.SiteActor(t, fixtures.ThrottledVicEmail)
+	form := fakeProfileEmailForm(gofakeit.New(1), fixtures.ThrottledVicPassword)
+	form.NewEmail = "new-vic@gmail.com"
 
-	status := loginStatus(t, env, fixtures.OwnerJohnEmail, fixtures.OwnerJohnPassword)
-	assert.Equal(t, http.StatusTooManyRequests, status)
+	err := vic.SiteUserEmailChangesCreate(t.Context(), form)
+
+	testhelper.SiteRefusal(t, err, http.StatusTooManyRequests)
+	mail := env.SystemMail.Messages()
+	assert.Empty(t, mail)
 }

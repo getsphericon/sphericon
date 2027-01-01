@@ -6711,3 +6711,1011 @@
   external_account: adspend-mixed
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Bouncegate.
+- id: 4655000
+  workspace_id: 4655000
+  name: ses fixture account
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: ses
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIABOUNCEGATE\",\"secretAccessKey\":\"fixture-secret\"}" }}'
+  created_at: '{{daysAgo 180}}'
+  updated_at: '{{daysAgo 180}}'
+# Greenlight.
+- id: 4657000
+  workspace_id: 4657000
+  name: smtp fixture account
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: smtp
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
+  created_at: '{{daysAgo 180}}'
+  updated_at: '{{daysAgo 180}}'
+# Deskside: each desk signs its callbacks with the secret desk-fixture-secret.
+- id: 4656000 # fixture: ConnectionDesksideLive
+  name: 'Live desk'
+  workspace_id: 4656000
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: 'fixture-support-desk'
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"apiKey\":\"desk-key\"}" }}'
+  provider_account_id: 'desk-42'
+  reception_key: 'deskside-live'
+  reception_verification_encrypted: '{{ encrypt "{\"verification\":{\"secret\":\"desk-fixture-secret\"}}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4656001 # fixture: ConnectionDesksidePaused
+  name: 'Paused desk'
+  workspace_id: 4656000
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  paused: true
+  provider_id: 'fixture-support-desk'
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"apiKey\":\"desk-key\"}" }}'
+  provider_account_id: 'desk-42'
+  reception_key: 'deskside-paused'
+  reception_verification_encrypted: '{{ encrypt "{\"verification\":{\"secret\":\"desk-fixture-secret\"}}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4656002 # fixture: ConnectionDesksideNotified
+  name: 'Notified desk'
+  workspace_id: 4656000
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  paused: true
+  provider_id: 'fixture-support-desk'
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"apiKey\":\"desk-key\"}" }}'
+  provider_account_id: 'desk-42'
+  reception_key: 'deskside-notified'
+  reception_verification_encrypted: '{{ encrypt "{\"verification\":{\"secret\":\"desk-fixture-secret\"}}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4656003 # fixture: ConnectionDesksideFailed
+  name: 'Failed desk'
+  workspace_id: 4656000
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: 'fixture-support-desk'
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"apiKey\":\"desk-key\"}" }}'
+  provider_account_id: 'desk-42'
+  reception_key: 'deskside-failed'
+  reception_verification_encrypted: '{{ encrypt "{\"verification\":{\"secret\":\"desk-fixture-secret\"}}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4656004 # fixture: ConnectionDesksideNews
+  name: 'Lead forms (news)'
+  workspace_id: 4656000
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: 'fixture-support-desk'
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"apiKey\":\"desk-key\"}" }}'
+  provider_account_id: 'desk-42'
+  reception_key: 'deskside-news'
+  reception_verification_encrypted: '{{ encrypt "{\"verification\":{\"secret\":\"desk-fixture-secret\"},\"consentQuestions\":{\"account-form\":\"news\"}}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4656005 # fixture: ConnectionDesksideRequired
+  name: 'Lead forms (required)'
+  workspace_id: 4656000
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: 'fixture-support-desk'
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"apiKey\":\"desk-key\"}" }}'
+  provider_account_id: 'desk-42'
+  reception_key: 'deskside-required'
+  reception_verification_encrypted: '{{ encrypt "{\"verification\":{\"secret\":\"desk-fixture-secret\"},\"consentQuestions\":{\"account-form\":\"required\"}}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4656006 # fixture: ConnectionDesksideUnset
+  name: 'Lead forms (no question)'
+  workspace_id: 4656000
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: 'fixture-support-desk'
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"apiKey\":\"desk-key\"}" }}'
+  provider_account_id: 'desk-42'
+  reception_key: 'deskside-unset'
+  reception_verification_encrypted: '{{ encrypt "{\"verification\":{\"secret\":\"desk-fixture-secret\"}}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Kickoff.
+- id: 4658000
+  workspace_id: 4658000
+  name: smtp fixture account
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: smtp
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
+  created_at: '{{daysAgo 180}}'
+  updated_at: '{{daysAgo 180}}'
+- id: 4658001
+  workspace_id: 4658000
+  name: postmark fixture account
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: postmark
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"messageType\":\"broadcast\",\"port\":\"587\",\"username\":\"fixture-user\",\"password\":\"fixture-pass\"}" }}'
+  created_at: '{{daysAgo 180}}'
+  updated_at: '{{daysAgo 180}}'
+- id: 4658002
+  workspace_id: 4658000
+  name: Kickoff SMS
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-sms-hook
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"apiKey\":\"kickoff-sms\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4659000
+  workspace_id: 4659000
+  name: smtp fixture account
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: smtp
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
+  created_at: '{{daysAgo 180}}'
+  updated_at: '{{daysAgo 180}}'
+# Tidewater: the support desk, named after where its import of ticket closures stands. Halfway has read the first of two pages.
+- id: 4600000 # fixture: ConnectionTidewaterIdleDesk
+  workspace_id: 4600000
+  name: Idle desk
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-support-desk
+  provider_account_id: desk-42
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"apiKey\":\"desk-key\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600001 # fixture: ConnectionTidewaterStartedDesk
+  workspace_id: 4600000
+  name: Started desk
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-support-desk
+  provider_account_id: desk-42
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"apiKey\":\"desk-key\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600002 # fixture: ConnectionTidewaterHalfwayDesk
+  workspace_id: 4600000
+  name: Halfway desk
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-support-desk
+  provider_account_id: desk-42
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"apiKey\":\"desk-key\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600003 # fixture: ConnectionTidewaterFailingDesk
+  workspace_id: 4600000
+  name: Failing desk
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-support-desk
+  provider_account_id: desk-42
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"apiKey\":\"desk-key\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600004 # fixture: ConnectionTidewaterHaltedDesk
+  workspace_id: 4600000
+  name: Halted desk
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-support-desk
+  provider_account_id: desk-42
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"apiKey\":\"desk-key\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600005 # fixture: ConnectionTidewaterGivenUpDesk
+  workspace_id: 4600000
+  name: GivenUp desk
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-support-desk
+  provider_account_id: desk-42
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"apiKey\":\"desk-key\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600006 # fixture: ConnectionTidewaterFinishedDesk
+  workspace_id: 4600000
+  name: Finished desk
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-support-desk
+  provider_account_id: desk-42
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"apiKey\":\"desk-key\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600007 # fixture: ConnectionTidewaterRestingDesk
+  workspace_id: 4600000
+  name: Resting desk
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  paused: true
+  provider_id: fixture-support-desk
+  provider_account_id: desk-42
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"apiKey\":\"desk-key\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600008 # fixture: ConnectionTidewaterUnreadableDesk
+  workspace_id: 4600000
+  name: Unreadable desk
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-support-desk
+  provider_account_id: desk-42
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"apiKey\":\"desk-key\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Tidewater: two desks that send email too, whose closures a release of the adapter offers no more: Dropped has met that release.
+- id: 4600010 # fixture: ConnectionTidewaterDroppingDesk
+  workspace_id: 4600000
+  name: Dropping desk
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  reception_key: tidewater-dropping
+  provider_id: fixture-support-desk
+  provider_account_id: desk-42
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"apiKey\":\"desk-key\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600011 # fixture: ConnectionTidewaterDroppedDesk
+  workspace_id: 4600000
+  name: Dropped desk
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  reception_key: tidewater-dropped
+  provider_id: fixture-support-desk
+  provider_account_id: desk-42
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"apiKey\":\"desk-key\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Tidewater: a feed whose people are due to be reconciled.
+- id: 4600020 # fixture: ConnectionTidewaterFeed
+  workspace_id: 4600000
+  name: Feed
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-changing-feed
+  provider_account_id: team-42
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"team\":\"example-team\",\"apiKey\":\"fixture-key\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Tidewater: a desk whose closures are due to be reconciled.
+- id: 4600013 # fixture: ConnectionTidewaterReconciledDesk
+  workspace_id: 4600000
+  name: Reconciled desk
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-support-desk
+  provider_account_id: desk-42
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"apiKey\":\"desk-key\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Tidewater: accounts with keys of their own, named after the token the keys brought: in force, expired, expired with none to
+# refresh it, and one that takes the place of a refused token a day after the load.
+- id: 4600030 # fixture: ConnectionTidewaterKeyed
+  workspace_id: 4600000
+  name: Keyed
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-keyed-feed
+  provider_account_id: example-client
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"clientId\":\"example-client\",\"clientSecret\":\"fixture-secret\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600031 # fixture: ConnectionTidewaterKeyedExpired
+  workspace_id: 4600000
+  name: Keyed Expired
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-keyed-feed
+  provider_account_id: example-client
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"clientId\":\"example-client\",\"clientSecret\":\"fixture-secret\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600032 # fixture: ConnectionTidewaterKeyedSpent
+  workspace_id: 4600000
+  name: Keyed Spent
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-keyed-feed
+  provider_account_id: example-client
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"clientId\":\"example-client\",\"clientSecret\":\"fixture-secret\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600033 # fixture: ConnectionTidewaterKeyedReplaced
+  workspace_id: 4600000
+  name: Keyed Replaced
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-keyed-feed
+  provider_account_id: example-client
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"clientId\":\"example-client\",\"clientSecret\":\"fixture-secret\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Tidewater: an Ad platform whose one audience is turned off.
+- id: 4600034 # fixture: ConnectionTidewaterAds
+  workspace_id: 4600000
+  name: Ads
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-ad-platform
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"AccessToken\":\"fixture-ad-access\",\"RefreshToken\":\"fixture-ad-refresh\",\"ExpiresAt\":\"2100-01-01T00:00:00Z\",\"RefreshExpiresAt\":\"2100-01-01T00:00:00Z\",\"GrantedScopes\":null}" }}'
+  external_account: act_42
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Tidewater: stores whose authorization expired. What was refreshed of the Overtaken one came from another authorization, the Abandoned
+# one has a refresh that never ended, and the access of the Leaving one is being given back.
+- id: 4600040 # fixture: ConnectionTidewaterOvertakenStore
+  workspace_id: 4600000
+  name: Overtaken store
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: example-commerce
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"AccessToken\":\"fixture-access\",\"RefreshToken\":\"fixture-refresh\",\"ExpiresAt\":\"2026-01-01T00:00:00Z\",\"RefreshExpiresAt\":\"2100-01-01T00:00:00Z\",\"GrantedScopes\":[\"read_customers\"],\"Settings\":{\"zone\":\"example-zone\",\"accessKey\":\"example-access-key\"}}" }}'
+  external_account: tidewater-overtaken.myshopify.com
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600041 # fixture: ConnectionTidewaterAbandonedStore
+  workspace_id: 4600000
+  name: Abandoned store
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: example-commerce
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"AccessToken\":\"fixture-access\",\"RefreshToken\":\"fixture-refresh\",\"ExpiresAt\":\"2026-01-01T00:00:00Z\",\"RefreshExpiresAt\":\"2100-01-01T00:00:00Z\",\"GrantedScopes\":[\"read_customers\"],\"Settings\":{\"zone\":\"example-zone\",\"accessKey\":\"example-access-key\"}}" }}'
+  external_account: tidewater-abandoned.myshopify.com
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600042 # fixture: ConnectionTidewaterLeavingStore
+  workspace_id: 4600000
+  name: Leaving store
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  reception_key: tidewater-leaving
+  provider_id: example-commerce
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"AccessToken\":\"fixture-access\",\"RefreshToken\":\"fixture-refresh\",\"ExpiresAt\":\"2100-01-01T00:00:00Z\",\"RefreshExpiresAt\":\"2100-01-01T00:00:00Z\",\"GrantedScopes\":[\"read_customers\"],\"Settings\":{\"zone\":\"example-zone\",\"accessKey\":\"example-access-key\"}}" }}'
+  external_account: tidewater-leaving.myshopify.com
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Tidewater: stores with customers: one that imports chosen fields, one that imports everything, and one that imports nobody.
+- id: 4600050 # fixture: ConnectionTidewaterChosenCustomers
+  workspace_id: 4600000
+  name: Chosen customers
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: shopify
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"AccessToken\":\"fixture-access\",\"RefreshToken\":\"fixture-refresh\",\"ExpiresAt\":\"2100-01-01T00:00:00Z\",\"RefreshExpiresAt\":\"2100-01-01T00:00:00Z\",\"GrantedScopes\":[\"read_customers\",\"read_orders\"]}" }}'
+  external_account: tidewater-chosen.myshopify.com
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600051 # fixture: ConnectionTidewaterEverythingCustomers
+  workspace_id: 4600000
+  name: Everything customers
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: examplecommerce
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"AccessToken\":\"fixture-access\",\"RefreshToken\":\"fixture-refresh\",\"ExpiresAt\":\"2100-01-01T00:00:00Z\",\"RefreshExpiresAt\":\"2100-01-01T00:00:00Z\",\"GrantedScopes\":[\"read_customers\",\"read_orders\"]}" }}'
+  external_account: tidewater-everything.myshopify.com
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600052 # fixture: ConnectionTidewaterUnimportedCustomers
+  workspace_id: 4600000
+  name: Unimported customers
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: shopify
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"AccessToken\":\"fixture-access\",\"RefreshToken\":\"fixture-refresh\",\"ExpiresAt\":\"2100-01-01T00:00:00Z\",\"RefreshExpiresAt\":\"2100-01-01T00:00:00Z\",\"GrantedScopes\":[\"read_customers\",\"read_orders\"]}" }}'
+  external_account: tidewater-unimported.myshopify.com
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Tidewater: a directory of people, set up to be imported, being imported, and not set up.
+- id: 4600060 # fixture: ConnectionTidewaterDirectory
+  workspace_id: 4600000
+  name: Directory
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-customer-feed
+  provider_account_id: team-42
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"team\":\"example-team\",\"apiKey\":\"fixture-key\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600061 # fixture: ConnectionTidewaterReadingDirectory
+  workspace_id: 4600000
+  name: ReadingDirectory
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-customer-feed
+  provider_account_id: team-42
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"team\":\"example-team\",\"apiKey\":\"fixture-key\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600062 # fixture: ConnectionTidewaterNewDirectory
+  workspace_id: 4600000
+  name: NewDirectory
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-customer-feed
+  provider_account_id: team-42
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"team\":\"example-team\",\"apiKey\":\"fixture-key\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Tidewater: desks that send callbacks: one with no account, one whose callbacks nobody can verify yet, and one that sends references.
+- id: 4600070 # fixture: ConnectionTidewaterForms
+  workspace_id: 4600000
+  name: Ticket forms
+  managed: false
+  can_change_authorization: false
+  can_set_pause: true
+  can_delete: true
+  reception_key: tidewater-forms
+  reception_verification_encrypted: '{{ encrypt "{\"verification\":{\"secret\":\"desk-fixture-secret\"}}" }}'
+  provider_id: fixture-support-desk
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600071 # fixture: ConnectionTidewaterUnverifiedForms
+  workspace_id: 4600000
+  name: Unverified forms
+  managed: false
+  can_change_authorization: false
+  can_set_pause: true
+  can_delete: true
+  reception_key: tidewater-unverified
+  provider_id: fixture-support-desk
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600072 # fixture: ConnectionTidewaterReferences
+  workspace_id: 4600000
+  name: Ticket references
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  reception_key: tidewater-references
+  reception_verification_encrypted: '{{ encrypt "{\"verification\":{\"secret\":\"desk-fixture-secret\"}}" }}'
+  provider_id: fixture-support-desk
+  provider_account_id: desk-42
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"apiKey\":\"desk-key\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600100 # fixture: ConnectionBindery
+  workspace_id: 4600100
+  name: Bindery account
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-versioned-mail
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"server\":\"eu\",\"key\":\"first-key\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Letterbox. Ended and Promised are between the setting and its job.
+- id: 4600210 # fixture: ConnectionLetterboxUnvouched
+  workspace_id: 4600200
+  name: Unvouched
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-customer-feed
+  provider_account_id: team-42
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"team\":\"example-team\",\"apiKey\":\"fixture-key\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600211 # fixture: ConnectionLetterboxVouched
+  workspace_id: 4600200
+  name: Vouched
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  subscribers_vouched_since: '{{daysAgo 9}}'
+  provider_id: fixture-customer-feed
+  provider_account_id: team-42
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"team\":\"example-team\",\"apiKey\":\"fixture-key\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600212 # fixture: ConnectionLetterboxAlsoVouched
+  workspace_id: 4600200
+  name: AlsoVouched
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  subscribers_vouched_since: '{{daysAgo 9}}'
+  provider_id: fixture-customer-feed
+  provider_account_id: team-42
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"team\":\"example-team\",\"apiKey\":\"fixture-key\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600213 # fixture: ConnectionLetterboxEnded
+  workspace_id: 4600200
+  name: Ended
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-customer-feed
+  provider_account_id: team-42
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"team\":\"example-team\",\"apiKey\":\"fixture-key\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600214 # fixture: ConnectionLetterboxPromised
+  workspace_id: 4600200
+  name: Promised
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  subscribers_vouched_since: '{{daysAgo 9}}'
+  provider_id: fixture-customer-feed
+  provider_account_id: team-42
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"team\":\"example-team\",\"apiKey\":\"fixture-key\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600215 # fixture: ConnectionLetterboxParting
+  workspace_id: 4600200
+  name: Parting
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  subscribers_vouched_since: '{{daysAgo 9}}'
+  paused: true
+  provider_id: fixture-customer-feed
+  provider_account_id: team-42
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"team\":\"example-team\",\"apiKey\":\"fixture-key\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600216 # fixture: ConnectionLetterboxMany
+  workspace_id: 4600200
+  name: Many
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  subscribers_vouched_since: '{{daysAgo 9}}'
+  provider_id: fixture-customer-feed
+  provider_account_id: team-42
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"team\":\"example-team\",\"apiKey\":\"fixture-key\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600217 # fixture: ConnectionLetterboxManyEnded
+  workspace_id: 4600200
+  name: ManyEnded
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-customer-feed
+  provider_account_id: team-42
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"team\":\"example-team\",\"apiKey\":\"fixture-key\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600220 # fixture: ConnectionLetterboxRereading
+  workspace_id: 4600200
+  name: Rereading
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-customer-feed
+  provider_account_id: team-42
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"team\":\"example-team\",\"apiKey\":\"fixture-key\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600218 # fixture: ConnectionLetterboxForm
+  workspace_id: 4600200
+  name: Form
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  reception_key: letterbox-form
+  reception_verification_encrypted: '{{ encrypt "{\"verification\":{\"secret\":\"desk-fixture-secret\"},\"consentQuestions\":{\"ticket-form\":\"news\"}}" }}'
+  subscribers_vouched_since: '{{daysAgo 9}}'
+  provider_id: fixture-support-desk
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600219 # fixture: ConnectionLetterboxUnvouchedForm
+  workspace_id: 4600200
+  name: UnvouchedForm
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  reception_key: letterbox-unvouchedform
+  reception_verification_encrypted: '{{ encrypt "{\"verification\":{\"secret\":\"desk-fixture-secret\"},\"consentQuestions\":{\"ticket-form\":\"news\"}}" }}'
+  provider_id: fixture-support-desk
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Ledgerline: desks named after their runs: one of every state, one for every failure, and two that ended 40 and 20 days ago
+# before one that still waits.
+- id: 4600800 # fixture: ConnectionLedgerlineHistory
+  workspace_id: 4600800
+  name: History desk
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-support-desk
+  provider_account_id: desk-42
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"apiKey\":\"desk-key\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600801 # fixture: ConnectionLedgerlineRefused
+  workspace_id: 4600800
+  name: Refused desk
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-support-desk
+  provider_account_id: desk-42
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"apiKey\":\"desk-key\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600802 # fixture: ConnectionLedgerlineAged
+  workspace_id: 4600800
+  name: Aged desk
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-support-desk
+  provider_account_id: desk-42
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"apiKey\":\"desk-key\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Ledgerline: a desk whose closures were read whole, and are read again.
+- id: 4600803 # fixture: ConnectionLedgerlineReread
+  workspace_id: 4600800
+  name: Reread desk
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-support-desk
+  provider_account_id: desk-42
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"apiKey\":\"desk-key\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Ledgerline: a deleted desk, whose runs wait for its removal.
+- id: 4600804 # fixture: ConnectionLedgerlineDeleted
+  workspace_id: 4600800
+  name: Deleted desk
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  discarded_at: '{{daysAgo 1}}'
+  provider_id: fixture-support-desk
+  provider_account_id: desk-42
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"apiKey\":\"desk-key\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Ledgerline: a desk whose paid orders are being read.
+- id: 4600805 # fixture: ConnectionLedgerlineOrders
+  workspace_id: 4600800
+  name: Orders desk
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-support-desk
+  provider_account_id: desk-42
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"apiKey\":\"desk-key\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Ledgerline: a desk whose last reads of the second page failed.
+- id: 4600806 # fixture: ConnectionLedgerlineRecovering
+  workspace_id: 4600800
+  name: Recovering desk
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-support-desk
+  provider_account_id: desk-42
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"apiKey\":\"desk-key\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Ledgerline: a store whose customers are being read with a token that has expired.
+- id: 4600807 # fixture: ConnectionLedgerlineStore
+  workspace_id: 4600800
+  name: Store
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: example-commerce
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"AccessToken\":\"fixture-access\",\"RefreshToken\":\"fixture-refresh\",\"ExpiresAt\":\"2026-01-01T00:00:00Z\",\"RefreshExpiresAt\":\"2100-01-01T00:00:00Z\",\"GrantedScopes\":[\"read_customers\"],\"Settings\":{\"zone\":\"example-zone\",\"accessKey\":\"example-access-key\"}}" }}'
+  external_account: ledgerline.myshopify.com
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Ledgerline: feeds whose last reconciliation found nothing, and failed.
+- id: 4600810 # fixture: ConnectionLedgerlineQuietFeed
+  workspace_id: 4600800
+  name: Quiet feed
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-changing-feed
+  provider_account_id: team-42
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"team\":\"example-team\",\"apiKey\":\"fixture-key\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600811 # fixture: ConnectionLedgerlineBrokenFeed
+  workspace_id: 4600800
+  name: Broken feed
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-changing-feed
+  provider_account_id: team-42
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"team\":\"example-team\",\"apiKey\":\"fixture-key\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Letterbox: deleted, before the job that takes its word back.
+- id: 4600850 # fixture: ConnectionLetterboxDeleted
+  workspace_id: 4600200
+  name: Deleted
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  discarded_at: '{{daysAgo 1}}'
+  subscribers_vouched_since: '{{daysAgo 9}}'
+  provider_id: fixture-customer-feed
+  provider_account_id: team-42
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"team\":\"example-team\",\"apiKey\":\"fixture-key\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Ledgerline: a feed whose import is paused halfway.
+- id: 4600852 # fixture: ConnectionLedgerlineHalfwayFeed
+  workspace_id: 4600800
+  name: Halfway feed
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-changing-feed
+  provider_account_id: team-42
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"team\":\"example-team\",\"apiKey\":\"fixture-key\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Doorbell.
+- id: 4600860 # fixture: ConnectionDoorbellDesk
+  workspace_id: 4600860
+  name: Desk
+  managed: false
+  can_change_authorization: false
+  can_set_pause: true
+  can_delete: true
+  reception_key: doorbell-desk
+  provider_id: fixture-support-desk
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

@@ -29,54 +29,12 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
 
-// deleteUserInput is what a test proves a User with before deleting: the password, or the token of
-// the mailed link, and the Second factor code. Email is the frontend dialog's typed address, which
-// the server no longer reads.
-type deleteUserInput struct {
-	Email           string
-	CurrentPassword siteapi.OptString
-	Token           siteapi.OptString
-	Code            siteapi.OptString
-}
-
 // proofCookieToken is the session token a proof's Set-Cookie carries.
 func proofCookieToken(t *testing.T, setCookie string) string {
 	t.Helper()
 	cookie, err := http.ParseSetCookie(setCookie)
 	require.NoError(t, err)
 	return cookie.Value
-}
-
-// proveUser proves the User of c with the password or the mailed link that in holds and answers the client of
-// the session reissued with the proof (ADR 0176).
-func proveUser(t *testing.T, env *testhelper.TestEnv, c *siteapi.Client, in *deleteUserInput) (*siteapi.Client, error) {
-	t.Helper()
-	if in.Token.Set {
-		// test writes: the proof is the step a deletion needs, whose refusals the callers assert
-		res, err := c.SiteUserDeletionLinkProofsCreate(t.Context(), &siteapi.SiteDeletionLinkProofInput{Token: in.Token.Value, Code: in.Code})
-		if err != nil {
-			return nil, err
-		}
-		return env.SiteWithToken(t, proofCookieToken(t, res.SetCookie)), nil
-	}
-	// test writes: the proof is the step a deletion needs, whose refusals the callers assert
-	res, err := c.SiteUserPasswordProofsCreate(t.Context(), &siteapi.SitePasswordProofInput{CurrentPassword: in.CurrentPassword.Value, Code: in.Code})
-	if err != nil {
-		return nil, err
-	}
-	return env.SiteWithToken(t, proofCookieToken(t, res.SetCookie)), nil
-}
-
-// deleteUser proves the User of c, then deletes them with the session that holds the proof.
-func deleteUser(t *testing.T, env *testhelper.TestEnv, c *siteapi.Client, in *deleteUserInput) error {
-	t.Helper()
-	proven, err := proveUser(t, env, c, in)
-	if err != nil {
-		return err
-	}
-	// test writes: the user deletion is the operation under test: every caller asserts its refusal or the state it leaves
-	_, err = proven.SiteUserDeleteMe(t.Context())
-	return err
 }
 
 func userExists(t *testing.T, env *testhelper.TestEnv, email string) bool {

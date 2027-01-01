@@ -125,3 +125,9 @@
   template_id: 3904700
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Bindery.
+- id: 4600100
+  workspace_id: 4600100
+  template_id: 4600100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

@@ -163,6 +163,18 @@
   updated_at: '2026-01-01 00:00:00'
   api_version: "RAW='2026-12-10'"
 
+# Sam's Personal token in Umbrella: what a proven User set up (ADR 0170).
+- id: 4770000 # fixture: UmbrellaSamPersonalToken
+  name: sync script
+  prefix: umbsampers01
+  secret_hash: '{{secretHash "umbrella-sam-personal-secret-00000000000"}}'
+  scopes: '["contacts:read"]'
+  workspace_id: 4
+  membership_id: 12
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
+
 # A Personal token of Lou, Deactivated in Initech (workspace 3), that was never revoked: her
 # Membership alone refuses it (ADR 0354).
 - id: 7603 # fixture: InitechLapsedLouPersonalToken
@@ -4113,3 +4125,198 @@
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   api_version: "RAW='2026-12-10'"
+# Larch: the token its API client reads the Workspace with.
+- id: 4300000 # fixture: LarchToken
+  name: Larch reader
+  prefix: larchreader1
+  secret_hash: '{{secretHash "larch-reader-token-secret-00000000000000"}}'
+  scopes: '["contacts:read"]'
+  workspace_id: 4300000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
+- id: 4300003 # fixture: LarchWriterToken
+  name: Larch writer
+  prefix: larchwriter1
+  secret_hash: '{{secretHash "larch-writer-token-secret-00000000000000"}}'
+  scopes: '["contacts:write"]'
+  workspace_id: 4300000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
+# Neil minted his Personal token as an admin and is a member now, who may not read webhooks. Sage's ended with her
+# Deactivation.
+- id: 4300001 # fixture: LarchNeilPersonalToken
+  name: hooks script
+  prefix: larchneilper
+  secret_hash: '{{secretHash "larch-neil-personal-secret-0000000000000"}}'
+  scopes: '["webhooks:read","contacts:read"]'
+  workspace_id: 4300000
+  membership_id: 4300001
+  created_at: '2026-01-06 00:00:00'
+  updated_at: '2026-01-06 00:00:00'
+  api_version: "RAW='2026-12-10'"
+- id: 4300002 # fixture: LarchSagePersonalToken
+  name: old script
+  prefix: larchsagpers
+  secret_hash: '{{secretHash "larch-sage-personal-secret-0000000000000"}}'
+  scopes: '["contacts:read"]'
+  workspace_id: 4300000
+  membership_id: 4300004
+  revoked_at: '{{daysAgo 2}}'
+  created_at: '2026-01-06 00:00:00'
+  updated_at: '2026-01-06 00:00:00'
+  api_version: "RAW='2026-12-10'"
+# Ash revoked this one and is still an active admin: nothing but the revocation ends it.
+- id: 4300004 # fixture: LarchAshRevokedPersonalToken
+  name: retired script
+  prefix: larchashpers
+  secret_hash: '{{secretHash "larch-ash-personal-secret-00000000000000"}}'
+  scopes: '["contacts:read"]'
+  workspace_id: 4300000
+  membership_id: 4300002
+  revoked_at: '{{daysAgo 2}}'
+  created_at: '2026-01-06 00:00:00'
+  updated_at: '2026-01-06 00:00:00'
+  api_version: "RAW='2026-12-10'"
+# Kit's own credentials in ArmedBearer: Kit has a Passkey, so its Two-factor requirement withholds neither.
+- id: 4300020 # fixture: ArmedBearerKitPersonalToken
+  name: kit script
+  prefix: armedkitpers
+  secret_hash: '{{secretHash "armed-bearer-kit-personal-secret-0000000"}}'
+  scopes: '["contacts:read"]'
+  workspace_id: 900830
+  membership_id: 4300020
+  created_at: '2026-01-06 00:00:00'
+  updated_at: '2026-01-06 00:00:00'
+  api_version: "RAW='2026-12-10'"
+- id: 4300021 # fixture: ArmedBearerKitAgentConnection
+  name: Fixture Connector
+  prefix: armedkitconn
+  secret_hash: '{{secretHash "armed-bearer-kit-connection-secret-00000"}}'
+  scopes: '["contacts:read"]'
+  workspace_id: 900830
+  membership_id: 4300020
+  oauth_client_id: 1
+  expires_at: '{{daysAhead 1}}'
+  created_at: '2026-01-06 00:00:00'
+  updated_at: '2026-01-06 00:00:00'
+  api_version: "RAW='2026-12-10'"
+# Minted in Sid's account before he proved his address.
+- id: 4300030 # fixture: AlderSquatterPersonalToken
+  name: squatter script
+  prefix: aldersquapat
+  secret_hash: '{{secretHash "alder-squatter-personal-secret-000000000"}}'
+  scopes: '["contacts:read"]'
+  workspace_id: 4300001
+  membership_id: 4300006
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
+- id: 4300031 # fixture: AlderSquatterAgentConnection
+  name: Fixture Connector
+  prefix: aldersquacon
+  secret_hash: '{{secretHash "alder-squatter-connection-secret-0000000"}}'
+  scopes: '["contacts:read"]'
+  workspace_id: 4300001
+  membership_id: 4300006
+  oauth_client_id: 1
+  expires_at: '{{daysAhead 1}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
+# key: [4650000, "", 0, "", ["automations:read"]]
+- id: 949500
+  name: 'scoped automations:read'
+  prefix: 'sc0000949500'
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000949500"}}'
+  scopes: '["automations:read"]'
+  workspace_id: 4650000
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# key: [4658000, "", 0, "", ["emails:send"]]
+- id: 949501
+  name: 'scoped emails:send'
+  prefix: 'sc0000949501'
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000949501"}}'
+  scopes: '["emails:send"]'
+  workspace_id: 4658000
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Tidewater: the tokens that read and use its desk over the external API.
+- id: 945000 # key: [4600000, "", 0, "", ["attention:read"]]
+  name: scoped attention:read
+  prefix: sc0000945000
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000945000"}}'
+  scopes: '["attention:read"]'
+  workspace_id: 4600000
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 945001 # key: [4600000, "", 0, "", ["emails:send"]]
+  name: scoped emails:send
+  prefix: sc0000945001
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000945001"}}'
+  scopes: '["emails:send"]'
+  workspace_id: 4600000
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 945002 # key: [4600000, "", 0, "", ["contacts:import", "events:write", "integrations:write"]]
+  name: scoped contacts:import events:write integrations:write
+  prefix: sc0000945002
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000945002"}}'
+  scopes: '["contacts:import", "events:write", "integrations:write"]'
+  workspace_id: 4600000
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Bindery: the token that sends its receipt.
+- id: 945003
+  name: scoped emails:send
+  prefix: sc0000945003
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000945003"}}'
+  scopes: '["emails:send"]'
+  workspace_id: 4600100
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Letterbox.
+- id: 945004
+  name: scoped contacts:write
+  prefix: sc0000945004
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000945004"}}'
+  scopes: '["contacts:write"]'
+  workspace_id: 4600200
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 945005
+  name: scoped integrations:read
+  prefix: sc0000945005
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000945005"}}'
+  scopes: '["integrations:read"]'
+  workspace_id: 4600200
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 945006
+  name: scoped attention:read
+  prefix: sc0000945006
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000945006"}}'
+  scopes: '["attention:read"]'
+  workspace_id: 4600820
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 945007
+  name: scoped attention:read
+  prefix: sc0000945007
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000945007"}}'
+  scopes: '["attention:read"]'
+  workspace_id: 4600830
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

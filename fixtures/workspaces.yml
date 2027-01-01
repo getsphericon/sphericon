@@ -8149,3 +8149,301 @@
   attribution_window_days: 5
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Larch: the Workspace of the tests of the people of a Workspace (identity) that need a state of their own. It has
+# Link identity tokens on for one site.
+- id: 4300000 # fixture: Larch
+  revision: 1
+  name: Larch
+  organization_id: 4300000
+  collect_key: omck_test_larch_collect_key
+  retention_days: 30
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  link_identity_enabled: true
+  link_identity_hosts: '["shop.larch.test"]'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+# Alder is Sid's alone, whose address was never proven: a squatter who knew his password set up the ways into his
+# account that its first proof drops (ADR 0170).
+- id: 4300001 # fixture: Alder
+  revision: 1
+  name: Alder
+  organization_id: 4300001
+  collect_key: omck_test_alder_collect_key
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+# Forkton: a Split in each state its report tells apart, each of an Automation of its own (automation_split_*_test). Every Split has the same path and step ids.
+- id: 4650000 # fixture: Forkton
+  revision: 1
+  name: 'Forkton'
+  organization_id: 4650000
+  collect_key: 'omck_test_forkton_collect_key'
+  postal_country: 'US'
+  postal_line1: '100 Market Street'
+  postal_locality: 'Springfield'
+  postal_region: 'IL'
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: 'track'
+  attribution_window_days: 5
+  reporting_currency: 'USD'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Forkless: a Split and a running Control group, with no Result in its list (automation_split_results_test, control_group_results_test).
+- id: 4650001 # fixture: Forkless
+  revision: 1
+  name: 'Forkless'
+  organization_id: 4650000
+  collect_key: 'omck_test_forkless_collect_key'
+  postal_country: 'US'
+  postal_line1: '100 Market Street'
+  postal_locality: 'Springfield'
+  postal_region: 'IL'
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: 'track'
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Halfheld: a Control group period that ended and a running one, each of which holds ContactHalfheldMember back and not ContactHalfheldOutsider, and four Results out of the order of their ids (control_group_results_test).
+- id: 4653000 # fixture: Halfheld
+  revision: 1
+  name: 'Halfheld'
+  organization_id: 4650000
+  collect_key: 'omck_test_halfheld_collect_key'
+  postal_country: 'US'
+  postal_line1: '100 Market Street'
+  postal_locality: 'Springfield'
+  postal_region: 'IL'
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: 'track'
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Heldready: the upgrade left the verified address rule off, and its confirmation email is set up since (verified_address_rule_test of the site API).
+- id: 4654000 # fixture: Heldready
+  revision: 1
+  name: 'Heldready'
+  organization_id: 4650000
+  collect_key: 'omck_test_heldready_collect_key'
+  postal_country: 'US'
+  postal_line1: '100 Market Street'
+  postal_locality: 'Springfield'
+  postal_region: 'IL'
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: 'track'
+  attribution_window_days: 5
+  verified_address_rule_held_back_at: '2026-02-01 00:00:00'
+  confirmation_from_email: 'hello@heldready.test'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Bouncegate: marketing email was armed a day ago, and SES rejects the mail of its domain for a broken envelope: a draft and a scheduled Broadcast from it (attention_envelope_test, marketing_email_arming_test).
+- id: 4655000 # fixture: Bouncegate
+  revision: 1
+  name: 'Bouncegate'
+  organization_id: 4650000
+  collect_key: 'omck_test_bouncegate_collect_key'
+  postal_country: 'US'
+  postal_line1: '100 Market Street'
+  postal_locality: 'Springfield'
+  postal_region: 'IL'
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: 'track'
+  attribution_window_days: 5
+  second_factor_required_at: '{{daysAgo 1}}'
+  marketing_email_armed_at: '{{daysAgo 1}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Greenlight: its confirmation email has a button label and a closing line of its own (confirmation_requests_test, confirmation_email_test).
+- id: 4657000 # fixture: Greenlight
+  revision: 1
+  name: 'Greenlight'
+  organization_id: 4650000
+  collect_key: 'omck_test_greenlight_collect_key'
+  postal_country: 'US'
+  postal_line1: '100 Market Street'
+  postal_locality: 'Springfield'
+  postal_region: 'IL'
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: 'track'
+  attribution_window_days: 5
+  confirmation_from_email: 'hello@mail.greenlight.test'
+  confirmation_button_label: 'Yes, sign me up ☃'
+  confirmation_closing: 'Not you, Zoé? Do nothing.'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Deskside: support desks whose callbacks carry Notification references or the answers of a form (notification_facts_test, notification_reference_test, account_consent_test). One desk keeps no delivery, two are paused over a waiting one, one holds the failed and the settled.
+- id: 4656000 # fixture: Deskside
+  revision: 1
+  name: 'Deskside'
+  organization_id: 4650000
+  collect_key: 'omck_test_deskside_collect_key'
+  postal_country: 'US'
+  postal_line1: '100 Market Street'
+  postal_locality: 'Springfield'
+  postal_region: 'IL'
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: 'track'
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Kickoff: completed the Setup, and can send again: an SMTP sender, a Postmark one whose email may bounce, and an SMS sender that takes no callback (setup_checklist_test, callback_setup_test).
+- id: 4658000 # fixture: Kickoff
+  revision: 1
+  name: 'Kickoff'
+  organization_id: 4650000
+  collect_key: 'omck_test_kickoff_collect_key'
+  postal_country: 'US'
+  postal_line1: '100 Market Street'
+  postal_locality: 'Springfield'
+  postal_region: 'IL'
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: 'track'
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Firsthail: has sent nothing and has the verified address rule off: its Segment Event source starts the one live Automation, which emails (setup_checklist_test). The plaintext of the Key is omes_firsthailseg_<secret>.
+- id: 4659000 # fixture: Firsthail
+  revision: 1
+  name: 'Firsthail'
+  organization_id: 4650000
+  collect_key: 'omck_test_firsthail_collect_key'
+  postal_country: 'US'
+  postal_line1: '100 Market Street'
+  postal_locality: 'Springfield'
+  postal_region: 'IL'
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: 'track'
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Tidewater: one Connection for each state an import, a reconciliation, an authorization or a reception may be in, each run or
+# asked once by a test of internal/api/site. Its made-up Providers are registered by those tests alone.
+- id: 4600000 # fixture: Tidewater
+  revision: 1
+  name: Tidewater
+  organization_id: 4600000
+  collect_key: omck_test_tidewater_collect_key
+  postal_country: US
+  postal_line1: '100 Market Street'
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Bindery: a newsletter with two readers, sent through an account of the versioned mail.
+- id: 4600100 # fixture: Bindery
+  revision: 1
+  name: Bindery
+  organization_id: 4600100
+  collect_key: omck_test_bindery_collect_key
+  postal_country: US
+  postal_line1: '100 Market Street'
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Letterbox: Connections whose services name subscribers (ADR 0428), by what an Owner said of each. A Contact is named after
+# the state its address is in, and its Connection after its setting.
+- id: 4600200 # fixture: Letterbox
+  revision: 1
+  name: Letterbox
+  organization_id: 4600200
+  collect_key: omck_test_letterbox_collect_key
+  postal_country: US
+  postal_line1: '100 Market Street'
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Ledgerline: one Connection for each state the Sync runs of a stream may be in, read or moved once by a test of
+# internal/api/site. Its made-up Providers are registered by those tests alone.
+- id: 4600800 # fixture: Ledgerline
+  revision: 1
+  name: Ledgerline
+  organization_id: 4600800
+  collect_key: omck_test_ledgerline_collect_key
+  postal_country: US
+  postal_line1: '100 Market Street'
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Muffled: a Segment Event source with two quiet inputs and a busy one, and Automations whose Triggers stopped matching.
+- id: 4600820 # fixture: Muffled
+  revision: 1
+  name: Muffled
+  organization_id: 4600820
+  collect_key: omck_test_muffled_collect_key
+  postal_country: US
+  postal_line1: '100 Market Street'
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Stirred: a Segment Event source with a quiet input beside one that delivers again, and Automations both fed.
+- id: 4600830 # fixture: Stirred
+  revision: 1
+  name: Stirred
+  organization_id: 4600830
+  collect_key: omck_test_stirred_collect_key
+  postal_country: US
+  postal_line1: '100 Market Street'
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Doorbell: its one Connection is a desk whose callbacks nobody can verify yet.
+- id: 4600860 # fixture: Doorbell
+  revision: 1
+  name: Doorbell
+  organization_id: 4600860
+  collect_key: omck_test_doorbell_collect_key
+  postal_country: US
+  postal_line1: '100 Market Street'
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

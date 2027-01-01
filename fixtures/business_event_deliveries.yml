@@ -261,3 +261,90 @@
   processing_state: pending
   created_at: '{{daysAgo 38}}'
   updated_at: '{{daysAgo 38}}'
+# Deskside: the deliveries of Notification references (businesseventintake). escalated@example.com is no Contact's address; each key is the one the intake gives the reference (businesseventdeliveries.Key).
+- id: 4656000 # fixture: BusinessEventDeliveryDesksideWaiting
+  workspace_id: 4656000
+  connection_id: 4656001
+  delivery_key: 'reference:paid:fd54d2adbf9c0476d133d307309e47adb69d45ddc9bf98de0806cb0669cd0fc9'
+  normalized_delivery: '\x1a2a0a107469636b65742d657363616c61746564120234321a12657363616c6174696f6e2d77616974696e67'
+  notification_facts_encrypted: '{{ encryptAt "business_event_deliveries.notification_facts_encrypted:4656000:4656001:reference:paid:fd54d2adbf9c0476d133d307309e47adb69d45ddc9bf98de0806cb0669cd0fc9" "\"3{\"priority\":\"high\",\"email\":\"escalated@example.com\"}*\x17\x12\x15escalated@example.com" }}'
+  person_digests: '["fce820776fca02170a4f0cf6233088be9f450a2cb820d1e7b70cb3afe366c45f"]'
+  processing_state: 'pending'
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
+- id: 4656001 # fixture: BusinessEventDeliveryDesksideMissing
+  workspace_id: 4656000
+  connection_id: 4656002
+  delivery_key: 'reference:paid:ad9649b237ccfb8a8adf71098ac5047e4a1750d24e0e22fc464954fa9edf6ae1'
+  normalized_delivery: '\x1a2a0a0d7469636b65742d636c6f73656412076d697373696e671a1064656c69766572792d6d697373696e67'
+  processing_state: 'pending'
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
+- id: 4656002 # fixture: BusinessEventDeliveryDesksideUnread
+  workspace_id: 4656000
+  connection_id: 4656003
+  delivery_key: 'reference:paid:014bc386bcde09ef5d31a2d08b4b653ac255b3a3c77babacc0a3583f652fcdfb'
+  normalized_delivery: '\x1a290a107469636b65742d657363616c61746564120234321a11657363616c6174696f6e2d6661696c6564'
+  notification_facts_encrypted: '{{ encryptAt "business_event_deliveries.notification_facts_encrypted:4656000:4656003:reference:paid:014bc386bcde09ef5d31a2d08b4b653ac255b3a3c77babacc0a3583f652fcdfb" "\"3{\"priority\":\"high\",\"email\":\"escalated@example.com\"}*\x17\x12\x15escalated@example.com" }}'
+  person_digests: '["fce820776fca02170a4f0cf6233088be9f450a2cb820d1e7b70cb3afe366c45f"]'
+  processing_state: 'failed'
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
+# Resolved to the desk's own id of the person, desk-user-7: the digests keep whom the reference was about.
+- id: 4656003 # fixture: BusinessEventDeliveryDesksideResolved
+  workspace_id: 4656000
+  connection_id: 4656003
+  delivery_key: 'reference:paid:fe0eb32396ec8ec82ba9fb40bf20d79c9f38ee87a4aa54b924b8eba2379afaf4'
+  normalized_delivery: '\x0a6308011213657363616c6174696f6e2d7265736f6c7665641a0b6465736b2d757365722d372a06088095dcca0632350a105469636b657420457363616c6174656412217b227072696f72697479223a2268696768222c227469636b6574223a223432227d1213657363616c6174696f6e2d7265736f6c766564'
+  operations: '[{"Kind":"track","Outcome":"failed"}]'
+  person_digests: '["8c8418ffba2c9d0f659c6c85cf3a0c81c0cd33c9ea55e13f1952b954b5eec312", "fce820776fca02170a4f0cf6233088be9f450a2cb820d1e7b70cb3afe366c45f"]'
+  processing_state: 'failed'
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
+# Received 31 days ago, and never read since.
+- id: 4656004 # fixture: BusinessEventDeliveryDesksideCurrent
+  workspace_id: 4656000
+  connection_id: 4656003
+  delivery_key: 'reference:paid:0b063742fef615bd64eecfa053c215a766af2433eb7f83a4fe951d0c9e8699cc'
+  normalized_delivery: '\x1a2a0a0d7469636b65742d636c6f736564120763757272656e741a1064656c69766572792d63757272656e74'
+  processing_state: 'failed'
+  created_at: '{{daysAgo 31}}'
+  updated_at: '{{daysAgo 31}}'
+# Read, and recorded up to its Track.
+- id: 4656005 # fixture: BusinessEventDeliveryDesksidePartial
+  workspace_id: 4656000
+  connection_id: 4656003
+  delivery_key: 'reference:paid:fab9d8bbc3e2c1da8114a35e60726d9c0a5f5dba4f15cbb1e44e417401f88ab9'
+  normalized_delivery: '\x0a4c0802120763757272656e741a136e6f74696669636174696f6e2d706572736f6e2a06088095dcca063a220a207b22656d61696c223a22636c6f736564406465736b736964652e74657374227d0a420801120763757272656e742a06088095dcca066a060880b8e1ca0632250a0d5469636b657420436c6f73656412147b227374617465223a2272656f70656e6564227d121064656c69766572792d7061727469616c'
+  operations: '[{"Kind":"identify","Outcome":"accepted"},{"Kind":"track","Outcome":"failed","PropertiesAsOf":"2026-01-03T00:00:00Z"}]'
+  person_digests: '["496ce9e488a69b6a83a3eb2882204ce91046c0b53a38312523b288a70647c9ff", "6d4660172765b85febef4ca419394b97d6d18198f7b047b7487c481fadb081f0"]'
+  processing_state: 'failed'
+  identified_contact: 4656000
+  created_at: '{{daysAgo 31}}'
+  updated_at: '{{daysAgo 31}}'
+- id: 4656006 # fixture: BusinessEventDeliveryDesksideErased
+  workspace_id: 4656000
+  connection_id: 4656003
+  delivery_key: 'reference:paid:019fd7574b74c8ae963e42d29d66c2beda27108721459f68ee85ab3a6a82b0f4'
+  operations: '[{"Kind":"other","Outcome":"ignored","Reason":"erased"}]'
+  processing_state: 'ignored'
+  settled_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
+# Tidewater: a reference nobody has read yet, {kind: ticket-closed, id: typed, delivery: delivery-typed}.
+- id: 4600072 # fixture: BusinessEventDeliveryTidewaterReference
+  workspace_id: 4600000
+  connection_id: 4600072
+  delivery_key: delivery-typed
+  normalized_delivery: '\x1a260a0d7469636b65742d636c6f736564120574797065641a0e64656c69766572792d7479706564'
+  processing_state: pending
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 4600006 # fixture: BusinessEventDeliveryTidewaterLeftOut
+  workspace_id: 4600000
+  connection_id: 4600006
+  delivery_key: delivery-left-out
+  operations: '[{"Kind":"identify","Outcome":"accepted","LeftOut":["phone","timeZone"]}]'
+  processing_state: applied
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'

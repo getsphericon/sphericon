@@ -7,27 +7,45 @@ import (
 	"testing"
 	"time"
 
+	"github.com/brianvoe/gofakeit/v7"
 	"github.com/riverqueue/river/rivertype"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
+	"github.com/getsphericon/sphericon/ent/authattempt"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/throttle"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/testhelper/metricstest"
+	"github.com/getsphericon/sphericon/internal/vocabulary/attemptkind"
 )
 
-func requestVerificationNotice(t *testing.T, browser *siteapi.Client, address string) {
+// The verification Notice is the mail a Sign-up asks for. Its delivery is a job's, so each test sends one Sign-up and
+// works its jobs while the operator's sender answers as the test says.
+
+// verificationDelivery is the first attempt to deliver the Notice of a Sign-up of address, with the sender answering
+// with the error.
+func verificationDelivery(t *testing.T, env *testhelper.TestEnv, address string, answer error) {
 	t.Helper()
-	// test writes: the sign-up that queues the verification notice is the operation under test: every caller asserts the notice it queues or the alert
-	_, err := browser.SiteAuthSignUpsCreate(t.Context(), &siteapi.SiteSignUpInput{
-		Name: "Grace Hopper", Email: siteapi.EmailAddress(address), Password: siteapi.NewOptString(formPassword),
-		SignupItems: testhelper.RequiredSignupAnswers(),
-	})
+	env.SystemMail.SetErr(answer)
+	form := fakePeopleSignUpForm(gofakeit.New(1))
+	form.Email = siteapi.EmailAddress(address)
+	// test writes: the Sign-up that queues the Notice is the operation under test: every caller asserts what becomes of the Notice
+	_, err := env.SiteAnonymous(t).SiteAuthSignUpsCreate(t.Context(), form)
 	require.NoError(t, err)
+	env.TryPerformEnqueuedJobs(t, jobs.NoticeEventArgs{}, jobs.SendNoticeArgs{})
+}
+
+// retryVerificationDelivery makes River's scheduled attempt due now, so a test does not depend on its wall-clock
+// backoff, and works it with the sender answering with the error.
+func retryVerificationDelivery(t *testing.T, env *testhelper.TestEnv, answer error) {
+	t.Helper()
+	env.SystemMail.SetErr(answer)
+	env.RetryJobs(t, jobs.SendNoticeArgs{})
+	env.TryPerformEnqueuedJobs(t, jobs.SendNoticeArgs{})
 }
 
 func verificationNoticeJob(t *testing.T, env *testhelper.TestEnv, address string) *rivertype.JobRow {
@@ -43,20 +61,18 @@ func verificationNoticeJob(t *testing.T, env *testhelper.TestEnv, address string
 	return rows[index]
 }
 
+// The send ends, and nothing keeps it for an operator to requeue: the metric is what alerts them.
 func TestVerificationNoticeAlertsOperatorWhenSenderConfigurationBlocksDelivery(t *testing.T) {
 	metricstest.StartMetrics(t)
 	env := testhelper.Setup(t)
-	address := "verification-sender-failure@example.com"
-	env.SystemMail.SetErr(fmt.Errorf("%w: the relay rejected its credentials", messaging.ErrRefused))
 
-	requestVerificationNotice(t, env.SiteBrowser(t), address)
-	env.TryPerformEnqueuedJobs(t, jobs.NoticeEventArgs{}, jobs.SendNoticeArgs{})
+	verificationDelivery(t, env, "verification-sender-failure@example.com", fmt.Errorf("%w: the relay rejected its credentials", messaging.ErrRefused))
 
-	// The send ends: nothing keeps it for an operator to requeue.
-	job := verificationNoticeJob(t, env, address)
+	job := verificationNoticeJob(t, env, "verification-sender-failure@example.com")
 	assert.Equal(t, rivertype.JobStateCancelled, job.State)
 	var metadata map[string]any
-	require.NoError(t, json.Unmarshal(job.Metadata, &metadata))
+	err := json.Unmarshal(job.Metadata, &metadata)
+	require.NoError(t, err)
 	assert.NotContains(t, metadata, "verification_notice_failure")
 	scrape := metricstest.ScrapeMetrics(t)
 	failures := scrape.Value(t, "verification_notice_sender_configuration_failures_total", nil)
@@ -69,8 +85,7 @@ func TestVerificationNoticeIsNotQueuedWithoutASystemSenderButAlertsTheOperator(t
 		cfg.SystemEmailProvider, cfg.SystemEmailCredentials = "", ""
 	}))
 
-	requestVerificationNotice(t, env.SiteBrowser(t), "verification-no-sender@example.com")
-	env.TryPerformEnqueuedJobs(t, jobs.NoticeEventArgs{}, jobs.SendNoticeArgs{})
+	verificationDelivery(t, env, "verification-no-sender@example.com", nil)
 
 	sends := env.JobRowsOf(t, jobs.SendNoticeArgs{}.Kind())
 	assert.Empty(t, sends)
@@ -81,97 +96,65 @@ func TestVerificationNoticeIsNotQueuedWithoutASystemSenderButAlertsTheOperator(t
 
 func TestVerificationNoticeStopsForPermanentRecipientRefusal(t *testing.T) {
 	env := testhelper.Setup(t)
-	address := "verification-recipient-refused@example.com"
-	env.SystemMail.SetErr(fmt.Errorf("%w: mailbox unavailable", messaging.ErrMessageRefused))
 
-	requestVerificationNotice(t, env.SiteBrowser(t), address)
-	env.TryPerformEnqueuedJobs(t, jobs.NoticeEventArgs{}, jobs.SendNoticeArgs{})
+	verificationDelivery(t, env, "verification-recipient-refused@example.com", fmt.Errorf("%w: mailbox unavailable", messaging.ErrMessageRefused))
 
-	job := verificationNoticeJob(t, env, address)
+	job := verificationNoticeJob(t, env, "verification-recipient-refused@example.com")
 	assert.Equal(t, rivertype.JobStateCancelled, job.State)
 }
 
-func TestVerificationNoticeIsNotRetriedOnceThePersonMayAskAgain(t *testing.T) {
-	clock := testhelper.NewClock(time.Now())
-	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
-	address := "verification-late@example.com"
-	env.SystemMail.SetErr(messaging.ErrBusy)
-	requestVerificationNotice(t, env.SiteBrowser(t), address)
-	env.TryPerformEnqueuedJobs(t, jobs.NoticeEventArgs{}, jobs.SendNoticeArgs{})
-	queued := verificationNoticeJob(t, env, address)
-	require.Equal(t, rivertype.JobStateRetryable, queued.State)
+func TestVerificationNoticeWaitsForARetryWhileTheSenderIsBusy(t *testing.T) {
+	env := testhelper.Setup(t)
 
-	clock.Advance(throttle.VerificationInterval)
-	env.RetryJobs(t, jobs.SendNoticeArgs{})
-	env.TryPerformEnqueuedJobs(t, jobs.SendNoticeArgs{})
-	ended := verificationNoticeJob(t, env, address)
-	assert.Equal(t, rivertype.JobStateCancelled, ended.State)
+	verificationDelivery(t, env, "verification-busy@example.com", messaging.ErrBusy)
 
-	// The provider recovers, and nothing sends the Notice later.
-	env.SystemMail.SetErr(nil)
-	env.RetryJobs(t, jobs.SendNoticeArgs{})
-	env.TryPerformEnqueuedJobs(t, jobs.SendNoticeArgs{})
-	assert.Empty(t, env.SystemMail.To(address))
+	job := verificationNoticeJob(t, env, "verification-busy@example.com")
+	assert.Equal(t, rivertype.JobStateRetryable, job.State)
+	mail := env.SystemMail.To("verification-busy@example.com")
+	assert.Empty(t, mail)
 }
 
-// A link whose request the person may repeat by now is not sent, even when the provider recovers
-// before the attempt that finds it late.
+// A link whose request the person may repeat by now is not sent: the attempt that finds it late ends it, whether the
+// sender is still busy or has recovered.
 func TestVerificationNoticeIsNotSentOnceThePersonMayAskAgain(t *testing.T) {
-	clock := testhelper.NewClock(time.Now())
-	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
-	address := "verification-expired@example.com"
-	env.SystemMail.SetErr(messaging.ErrBusy)
-	requestVerificationNotice(t, env.SiteBrowser(t), address)
-	env.TryPerformEnqueuedJobs(t, jobs.NoticeEventArgs{}, jobs.SendNoticeArgs{})
-	queued := verificationNoticeJob(t, env, address)
-	require.Equal(t, rivertype.JobStateRetryable, queued.State)
+	for name, answer := range map[string]error{
+		"with the sender still busy": messaging.ErrBusy,
+		"with the sender recovered":  nil,
+	} {
+		t.Run(name, func(t *testing.T) {
+			clock := testhelper.NewClock(time.Now())
+			env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
+			verificationDelivery(t, env, "verification-late@example.com", messaging.ErrBusy)
+			clock.Advance(throttle.VerificationInterval)
 
-	clock.Advance(throttle.VerificationInterval)
-	env.SystemMail.SetErr(nil)
-	env.RetryJobs(t, jobs.SendNoticeArgs{})
-	env.TryPerformEnqueuedJobs(t, jobs.SendNoticeArgs{})
+			retryVerificationDelivery(t, env, answer)
 
-	assert.Empty(t, env.SystemMail.To(address))
-	ended := verificationNoticeJob(t, env, address)
-	assert.Equal(t, rivertype.JobStateCancelled, ended.State)
+			ended := verificationNoticeJob(t, env, "verification-late@example.com")
+			assert.Equal(t, rivertype.JobStateCancelled, ended.State)
+			mail := env.SystemMail.To("verification-late@example.com")
+			assert.Empty(t, mail)
+		})
+	}
 }
 
+// The retry delivers the link of the first attempt, and spends none of the address's requests: the Sign-up counted one.
 func TestVerificationNoticeRetriesTheOriginalLinkWithoutSpendingARequest(t *testing.T) {
-	clock := testhelper.NewClock(time.Now())
-	env := testhelper.Setup(t, testhelper.WithClock(clock.Now), testhelper.WithRateLimits(config.RateLimits{ForgotAddress: 3}))
-	address := "verification-retry@example.com"
-	browser := env.SiteBrowser(t)
-	env.SystemMail.SetErr(messaging.ErrBusy)
-	requestVerificationNotice(t, browser, address)
-	env.TryPerformEnqueuedJobs(t, jobs.NoticeEventArgs{}, jobs.SendNoticeArgs{})
-
-	job := verificationNoticeJob(t, env, address)
-	require.Equal(t, rivertype.JobStateRetryable, job.State)
+	env := testhelper.Setup(t, testhelper.WithRateLimits(config.RateLimits{ForgotAddress: 3}))
+	verificationDelivery(t, env, "verification-retry@example.com", messaging.ErrBusy)
+	job := verificationNoticeJob(t, env, "verification-retry@example.com")
 	var queued jobs.SendNoticeArgs
-	require.NoError(t, json.Unmarshal(job.EncodedArgs, &queued))
-	env.SystemMail.SetErr(nil)
-	// Make River's scheduled attempt due now so the test does not depend on wall-clock backoff.
-	env.RetryJobs(t, jobs.SendNoticeArgs{})
-	env.PerformEnqueuedJobs(t, jobs.SendNoticeArgs{})
+	err := json.Unmarshal(job.EncodedArgs, &queued)
+	require.NoError(t, err)
 
-	messages := env.SystemMail.To(address)
-	require.Equal(t, []noticeHeader{{address, "Verify your Sphericon email"}}, noticeHeaders(messages))
-	assert.Equal(t, queued.Text, messages[0].Text)
-	verifyIn(t, browser, tokenFromEmail(t, messages[0].Text), "")
+	retryVerificationDelivery(t, env, nil)
 
-	// The original request spent the first slot. There are still two slots at the
-	// default limit of three. Verified addresses use the same slots for their Notices.
-	for range 2 {
-		clock.Advance(time.Minute)
-		requestVerificationNotice(t, browser, address)
-	}
-	messages = env.SystemMail.To(address)
-	require.Equal(t, []noticeHeader{
-		{address, "Verify your Sphericon email"},
-		{address, "Welcome to Sphericon"},
-		{address, "Someone tried to use your email on Sphericon"},
-		{address, "Someone tried to use your email on Sphericon"},
-	}, noticeHeaders(messages))
+	mail := env.SystemMail.To("verification-retry@example.com")
+	headers := noticeHeaders(mail)
+	require.Equal(t, []noticeHeader{{"verification-retry@example.com", "Verify your Sphericon email"}}, headers)
+	assert.Equal(t, queued.Text, mail[0].Text)
+	counted, err := env.DB.AuthAttempt.Query().Where(authattempt.Email("verification-retry@example.com"), authattempt.KindEQ(attemptkind.SignUp)).Only(t.Context())
+	require.NoError(t, err)
+	assert.Equal(t, 1, counted.Failures)
 }
 
 func tryResendVerification(t *testing.T, browser *siteapi.Client, address string) (*siteapi.SiteVerificationRequestAccepted, error) {

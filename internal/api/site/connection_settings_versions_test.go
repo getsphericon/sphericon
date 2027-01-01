@@ -24,7 +24,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
 
 const versionedSenderAddress = "news@mail.acme.com"
@@ -71,21 +70,6 @@ func (a *versionedApps) app(written uint32) *integrationstest.VersionedMail {
 	adapter := integrationstest.NewVersionedMail(written)
 	a.run(adapter.Provider())
 	return adapter
-}
-
-// connect adds an account of Acme and its default sender through the app that writes version 1, for the
-// test of the executors that sends Acme's own Broadcast.
-func (a *versionedApps) connect(name string) siteapi.EntityID {
-	a.t.Helper()
-	sender := senderOf(integrationstest.VersionedMailProviderID, channels.Email,
-		map[string]string{"from": versionedSenderAddress, "byline": "Acme Gazette", "pool": "shared"})
-	sender.IsDefault = true
-	// test writes: a state no row of Acme may hold, the default account of the test of the executors' copies.
-	account, err := testhelper.Module[*integrations.Module](a.env).CreateAccount(a.t.Context(), a.env.DB.Scoped(fixtures.AcmeID), connections.CreateInput{
-		ProviderID: integrationstest.VersionedMailProviderID, Name: name, Authorization: map[string]string{"server": "eu", "key": "first-key"},
-	}, sender)
-	require.NoError(a.t, err)
-	return eid(account.Connection.ID)
 }
 
 // sender is a stored sender of the Workspace, read through the app that runs.

@@ -33,7 +33,7 @@ const confirmationPage = "/sign-in/confirm"
 // mailedToken is the token of the confirmation link mailed last.
 func mailedToken(t *testing.T, env *testhelper.TestEnv) string {
 	t.Helper()
-	_, body := lastSystemEmail(t, env)
+	body := lastSystemEmail(t, env)
 	require.Contains(t, body, confirmationPage+"?token=")
 	return tokenFromEmail(t, body)
 }

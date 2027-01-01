@@ -50,11 +50,6 @@ func makeJoinLink(t *testing.T, c *siteapi.Client, workspace siteapi.EntityID, n
 	return link, linkURL[strings.LastIndex(linkURL, "/")+1:]
 }
 
-func ownerClient(t *testing.T, env *testhelper.TestEnv) *siteapi.Client {
-	t.Helper()
-	return env.SiteActor(t, fixtures.OwnerJohnEmail)
-}
-
 // joinSignUp signs a new person up from a Join link, from a browser that is not kept.
 func joinSignUp(t *testing.T, env *testhelper.TestEnv, token, email string) error {
 	t.Helper()
@@ -69,7 +64,7 @@ func joinSignUp(t *testing.T, env *testhelper.TestEnv, token, email string) erro
 // verifyJoiner follows the last verification mail's link and returns the person's session.
 func verifyJoiner(t *testing.T, env *testhelper.TestEnv) signedUp {
 	t.Helper()
-	_, body := lastSystemEmail(t, env)
+	body := lastSystemEmail(t, env)
 	// test writes: the verify link is when the Membership of a join by link is made, the operation under test
 	ok, err := env.SiteAnonymous(t).SiteAuthEmailVerificationsCreate(t.Context(), &siteapi.SiteVerifyEmailInput{
 		Token: tokenFromEmail(t, body), Password: siteapi.NewOptString(formPassword), SignupItems: testhelper.RequiredSignupAnswers(),
@@ -98,22 +93,6 @@ func workspaceNamesOf(t *testing.T, env *testhelper.TestEnv, email string) []str
 		All(t.Context())
 	require.NoError(t, err)
 	return lo.Map(members, func(m *ent.Membership, _ int) string { return m.Edges.Workspace.Name })
-}
-
-func membershipOf(t *testing.T, c *siteapi.Client, userEmail string) siteapi.SiteMembershipResource {
-	t.Helper()
-	members, err := c.SiteMembershipsList(t.Context(), siteapi.SiteMembershipsListParams{WorkspaceID: acmeID})
-	require.NoError(t, err)
-	found, ok := lo.Find(members, func(m siteapi.SiteMembershipResource) bool { return string(m.Email) == userEmail })
-	require.True(t, ok, "the member %s is listed", userEmail)
-	return found
-}
-
-func deactivate(t *testing.T, c *siteapi.Client, m siteapi.SiteMembershipResource) {
-	t.Helper()
-	// test writes: the Deactivation is the operation under test of every caller
-	_, err := c.SiteMembershipsDeactivate(t.Context(), siteapi.SiteMembershipsDeactivateParams{WorkspaceID: acmeID, MembershipID: m.ID})
-	require.NoError(t, err)
 }
 
 func actorKindsOf(entries []*events.AuditEntry) []string {

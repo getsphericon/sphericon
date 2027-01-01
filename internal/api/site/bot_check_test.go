@@ -1,12 +1,11 @@
 package site_test
 
 import (
-	"encoding/json"
+	"errors"
 	"net/http"
-	"net/http/httptest"
-	"strings"
 	"testing"
 
+	"github.com/brianvoe/gofakeit/v7"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -24,13 +23,6 @@ const (
 	botCheckUnavailableMessage = "the bot check could not be made right now: try again in a moment"
 )
 
-func botCheckMessage(t *testing.T, raw []byte) string {
-	t.Helper()
-	var reply siteapi.SiteError
-	require.NoError(t, json.Unmarshal(raw, &reply))
-	return reply.Form.Value
-}
-
 // guardedEnv is an Instance with the operator's Turnstile keys set, pointed at a fake siteverify.
 func guardedEnv(t *testing.T, opts ...testhelper.Option) (*testhelper.TestEnv, *testhelper.FakeTurnstile) {
 	t.Helper()
@@ -39,40 +31,70 @@ func guardedEnv(t *testing.T, opts ...testhelper.Option) (*testhelper.TestEnv, *
 	return testhelper.Setup(t, opts...), fake
 }
 
-// signUpWithToken is a password Sign-up carrying a bot-check token ("" sends none).
-func signUpWithToken(t *testing.T, env *testhelper.TestEnv, email, token string) *httptest.ResponseRecorder {
-	t.Helper()
-	body := map[string]any{"name": "Grace Hopper", "email": email, "password": formPassword, "signupItems": testhelper.RequiredSignupAnswers()}
-	if token != "" {
-		body["turnstileToken"] = token
-	}
-	raw, err := json.Marshal(body)
-	require.NoError(t, err)
-	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/ui/sign-ups", strings.NewReader(string(raw)))
-	req.Header.Set("Content-Type", "application/json")
-	return env.Serve(req)
-}
-
 func nobodyHolds(t *testing.T, env *testhelper.TestEnv, email string) {
 	t.Helper()
 	exists, err := env.DB.User.Query().Where(entuser.Email(emailaddress.Address(email))).Exist(t.Context())
 	require.NoError(t, err)
 	assert.False(t, exists, "a refused bot check writes nothing")
-	assert.Empty(t, env.SystemMail.Messages(), "and mails nothing")
+	mail := env.SystemMail.Messages()
+	assert.Empty(t, mail, "and mails nothing")
 }
 
+// botCheckedSignUpForm is a Sign-up carrying a bot-check token, "" for none.
+func botCheckedSignUpForm(token string) *siteapi.SiteSignUpInput {
+	form := fakePeopleSignUpForm(gofakeit.New(1))
+	form.TurnstileToken = siteapi.OptString{Value: token, Set: token != ""}
+	return form
+}
+
+// botCheckedMail is one of the two other guarded requests: the address whose mail it sends and the action its token
+// is made for.
+type botCheckedMail struct {
+	email, action string
+	send          func(t *testing.T, env *testhelper.TestEnv, email string, token siteapi.OptString) error
+}
+
+// botCheckedMails are the resend of the verification mail and the password recovery.
+var botCheckedMails = map[string]botCheckedMail{
+	"verification resend": {fixtures.FreshUnverifiedUserEmail, "verification_resend", func(t *testing.T, env *testhelper.TestEnv, email string, token siteapi.OptString) error {
+		t.Helper()
+		form := &siteapi.SiteResendVerificationInput{Email: siteapi.EmailAddress(email), TurnstileToken: token}
+		// test writes: the resend is the operation under test: every caller asserts whether it is accepted and mails
+		_, err := env.SiteAnonymous(t).SiteAuthVerificationEmailsCreate(t.Context(), form)
+		return err
+	}},
+	"password recovery": {fixtures.OwnerJohnEmail, "password_recovery", func(t *testing.T, env *testhelper.TestEnv, email string, token siteapi.OptString) error {
+		t.Helper()
+		form := &siteapi.SiteForgotPasswordInput{Email: siteapi.EmailAddress(email), TurnstileToken: token}
+		// test writes: the recovery is the operation under test: every caller asserts whether it is accepted and mails
+		return env.SiteAnonymous(t).SiteAuthPasswordResetsCreate(t.Context(), form)
+	}},
+}
+
+// retryAfterOf is the Retry-After header a refusal carries.
+func retryAfterOf(t *testing.T, err error) siteapi.OptInt32 {
+	t.Helper()
+	refusal, ok := errors.AsType[*siteapi.SiteErrorStatusCodeWithHeaders](err)
+	require.True(t, ok)
+	return refusal.RetryAfter
+}
+
+// The fake refuses a request with the wrong secret or without an idempotency key, so an accepted Sign-up is one that
+// sent them.
 func TestASignUpWithAPassedBotCheckIsAccepted(t *testing.T) {
 	env, fake := guardedEnv(t)
+	form := botCheckedSignUpForm(fake.Pass("sign_up"))
 
-	rec := signUpWithToken(t, env, "grace@example.com", fake.Pass("sign_up"))
+	_, err := env.SiteAnonymous(t).SiteAuthSignUpsCreate(t.Context(), form)
 
-	// The fake refuses a request with the wrong secret or without the caller's address or an
-	// idempotency key, so an accepted Sign-up is one that sent them.
-	require.Equal(t, http.StatusAccepted, rec.Code, rec.Body.String())
+	require.NoError(t, err)
+	made := userExists(t, env, string(form.Email))
+	assert.True(t, made)
 }
 
-func TestASignUpWhoseBotCheckFailsAnswersBotCheckFailedAndWritesNothing(t *testing.T) {
+func TestASignUpWhoseBotCheckFailsIsRefusedAndWritesNothing(t *testing.T) {
 	env, fake := guardedEnv(t)
+
 	for name, token := range map[string]string{
 		"no token":     "",
 		"refused":      "forged-token",
@@ -80,107 +102,108 @@ func TestASignUpWhoseBotCheckFailsAnswersBotCheckFailedAndWritesNothing(t *testi
 		"wrong host":   fake.PassOnHost("sign_up", "other.example"),
 	} {
 		t.Run(name, func(t *testing.T) {
-			rec := signUpWithToken(t, env, "grace@example.com", token)
+			form := botCheckedSignUpForm(token)
 
-			require.Equal(t, http.StatusBadRequest, rec.Code, rec.Body.String())
-			message := botCheckMessage(t, rec.Body.Bytes())
-			assert.Equal(t, botCheckFailedMessage, message)
-			nobodyHolds(t, env, "grace@example.com")
+			_, err := env.SiteAnonymous(t).SiteAuthSignUpsCreate(t.Context(), form)
+
+			refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+			assert.Equal(t, botCheckFailedMessage, refused.Form.Value)
+			nobodyHolds(t, env, string(form.Email))
 		})
 	}
 }
 
+// A disposable address is not told to a visitor who failed the check.
 func TestTheBotCheckRunsBeforeTheAddressCheck(t *testing.T) {
 	env, _ := guardedEnv(t)
+	form := botCheckedSignUpForm("")
+	form.Email = "bot@mailinator.com"
 
-	rec := signUpWithToken(t, env, "bot@mailinator.com", "")
+	_, err := env.SiteAnonymous(t).SiteAuthSignUpsCreate(t.Context(), form)
 
-	message := botCheckMessage(t, rec.Body.Bytes())
-	assert.Equal(t, botCheckFailedMessage, message, "a disposable address is not told to a visitor who failed the check")
+	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Equal(t, botCheckFailedMessage, refused.Form.Value)
+	assert.Empty(t, refused.Fields)
 }
 
-func TestASignUpWhenTheVendorDoesNotAnswerIsRefusedWithRetryAfter(t *testing.T) {
-	cases := map[string]func(*testhelper.FakeTurnstile){
-		"silence":   func(f *testhelper.FakeTurnstile) { f.Down() },
-		"a 5xx":     func(f *testhelper.FakeTurnstile) { f.Failing(http.StatusBadGateway) },
-		"an outage": func(f *testhelper.FakeTurnstile) { f.Failing(http.StatusInternalServerError) },
-	}
-	for name, break_ := range cases {
+// The operator's secret key wrong is no fault of the visitor and nothing they can mend: the answer is the retryable
+// "unavailable" too, and the operator reads why in the log.
+func TestASignUpWhenTheVendorCannotSayIsRefusedWithRetryAfter(t *testing.T) {
+	for name, breakVendor := range map[string]func(*testhelper.FakeTurnstile){
+		"silence":                     func(f *testhelper.FakeTurnstile) { f.Down() },
+		"a bad gateway":               func(f *testhelper.FakeTurnstile) { f.Failing(http.StatusBadGateway) },
+		"an outage":                   func(f *testhelper.FakeTurnstile) { f.Failing(http.StatusInternalServerError) },
+		"the operator's wrong secret": func(f *testhelper.FakeTurnstile) { f.SecretKey = "another-secret" },
+	} {
 		t.Run(name, func(t *testing.T) {
 			env, fake := guardedEnv(t)
-			token := fake.Pass("sign_up")
-			break_(fake)
+			form := botCheckedSignUpForm(fake.Pass("sign_up"))
+			breakVendor(fake)
 
-			rec := signUpWithToken(t, env, "grace@example.com", token)
+			_, err := env.SiteAnonymous(t).SiteAuthSignUpsCreate(t.Context(), form)
 
-			require.Equal(t, http.StatusServiceUnavailable, rec.Code, rec.Body.String())
-			message := botCheckMessage(t, rec.Body.Bytes())
-			assert.Equal(t, botCheckUnavailableMessage, message)
-			assert.NotEmpty(t, rec.Header().Get("Retry-After"))
-			nobodyHolds(t, env, "grace@example.com")
+			refused := testhelper.SiteRefusal(t, err, http.StatusServiceUnavailable)
+			assert.Equal(t, botCheckUnavailableMessage, refused.Form.Value)
+			retryAfter := retryAfterOf(t, err)
+			assert.Equal(t, siteapi.NewOptInt32(10), retryAfter)
+			nobodyHolds(t, env, string(form.Email))
 		})
 	}
 }
 
 // A 4xx from the vendor refuses the token, as a 200 with the same reason does: the visitor is told
 // the check failed, not that the vendor is down.
-func TestASignUpWhoseTokenTheVendorRefusesWithA4xxAnswersBotCheckFailed(t *testing.T) {
+func TestASignUpWhoseTokenTheVendorRefusesWithA4xxIsRefusedAsFailed(t *testing.T) {
 	env, fake := guardedEnv(t)
-	token := fake.Pass("sign_up")
+	form := botCheckedSignUpForm(fake.Pass("sign_up"))
 	fake.Rejecting(http.StatusBadRequest)
 
-	rec := signUpWithToken(t, env, "grace@example.com", token)
+	_, err := env.SiteAnonymous(t).SiteAuthSignUpsCreate(t.Context(), form)
 
-	require.Equal(t, http.StatusBadRequest, rec.Code, rec.Body.String())
-	message := botCheckMessage(t, rec.Body.Bytes())
-	assert.Equal(t, botCheckFailedMessage, message)
-	nobodyHolds(t, env, "grace@example.com")
+	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Equal(t, botCheckFailedMessage, refused.Form.Value)
+	nobodyHolds(t, env, string(form.Email))
 }
 
-// The operator's secret key wrong is no fault of the visitor and nothing they can mend: the answer
-// is the retryable "unavailable", and the operator reads why in the log.
-func TestASignUpWhenTheOperatorsSecretIsWrongIsRefusedAsUnavailable(t *testing.T) {
-	env, fake := guardedEnv(t)
-	token := fake.Pass("sign_up")
-	fake.SecretKey = "another-secret"
-
-	rec := signUpWithToken(t, env, "grace@example.com", token)
-
-	require.Equal(t, http.StatusServiceUnavailable, rec.Code, rec.Body.String())
-	message := botCheckMessage(t, rec.Body.Bytes())
-	assert.Equal(t, botCheckUnavailableMessage, message)
-	nobodyHolds(t, env, "grace@example.com")
-}
-
-func TestAProviderSignUpAndALoginTakeNoBotCheck(t *testing.T) {
+// With the vendor down, a request that asked it would be refused as unavailable.
+func TestAProviderSignUpTakesNoBotCheck(t *testing.T) {
 	signin := testhelper.NewFakeSignin(t)
-	turnstile := testhelper.NewFakeTurnstile(t)
-	env := testhelper.Setup(t, testhelper.WithMode(config.ModeSaaS), testhelper.WithSignin(signin), testhelper.WithTurnstile(turnstile))
-	b := env.NewRedirectBrowser(t)
-	who := testhelper.SigninIdentity{Subject: "google-subject-of-dan", Email: "dan@example.com", EmailVerified: true, HostedDomain: "example.com", Name: "Dan"}
-
-	// With the vendor down, a request that asked it would be refused as unavailable.
+	env, turnstile := guardedEnv(t, testhelper.WithSignin(signin), testhelper.WithFirstRunKeeping("users.yml"))
 	turnstile.Down()
+	dan := testhelper.SigninIdentity{Subject: "google-subject-of-dan", Email: "dan@example.com", EmailVerified: true, HostedDomain: "example.com", Name: "Dan"}
+	params := peopleProviderReturn(t, env, signin, dan)
 
-	resp := signInWith(t, signin, b, who, "")
-	require.Equal(t, "/", resp.Header.Get("Location"))
-	rec := postLogin(t, env, who.Email, "wrong-password-1")
+	landed, err := env.SiteAnonymous(t).SiteAuthSignInProviderCallback(t.Context(), params)
 
-	assert.Equal(t, http.StatusUnauthorized, rec.Code)
+	require.NoError(t, err)
+	assert.Equal(t, "/", landed.Location)
+	made := userExists(t, env, dan.Email)
+	assert.True(t, made)
+}
+
+func TestALoginTakesNoBotCheck(t *testing.T) {
+	env, turnstile := guardedEnv(t)
+	turnstile.Down()
+	form := &siteapi.SiteLoginInput{Email: fixtures.OwnerJohnEmail, Password: fixtures.OwnerJohnPassword}
+
+	result, err := env.SiteAnonymous(t).SiteAuthSessionCreate(t.Context(), form)
+
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.SiteLoginOutcomeSession, result.Response.Outcome)
 }
 
 func TestWithoutKeysASignUpIsNotChecked(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithMode(config.ModeSaaS))
+	form := botCheckedSignUpForm("")
 
-	rec := signUpWithToken(t, env, "grace@example.com", "")
+	_, err := env.SiteAnonymous(t).SiteAuthSignUpsCreate(t.Context(), form)
 
-	require.Equal(t, http.StatusAccepted, rec.Code, rec.Body.String())
-	providers, err := env.SiteAnonymous(t).SiteAuthSignInProvidersList(t.Context())
 	require.NoError(t, err)
-	assert.False(t, providers.TurnstileSiteKey.Set, "no key is handed to the page")
+	made := userExists(t, env, string(form.Email))
+	assert.True(t, made)
 }
 
-func TestThePublicAnswerCarriesTheSiteKeyWhenTheKeysAreSet(t *testing.T) {
+func TestSiteAuthSignInProvidersListHandsThePageTheSiteKey(t *testing.T) {
 	env, fake := guardedEnv(t)
 
 	providers, err := env.SiteAnonymous(t).SiteAuthSignInProvidersList(t.Context())
@@ -189,138 +212,133 @@ func TestThePublicAnswerCarriesTheSiteKeyWhenTheKeysAreSet(t *testing.T) {
 	assert.Equal(t, siteapi.NewOptString(fake.SiteKey), providers.TurnstileSiteKey)
 }
 
-func TestTheBotCheckCountersCarryEachOutcome(t *testing.T) {
-	metricstest.StartMetrics(t)
-	env, fake := guardedEnv(t)
+func TestSiteAuthSignInProvidersListHandsThePageNoSiteKeyWithoutTheKeys(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithMode(config.ModeSaaS))
 
-	signUpWithToken(t, env, "a@example.com", fake.Pass("sign_up"))
-	signUpWithToken(t, env, "b@example.com", "forged")
-	signUpWithToken(t, env, "c@example.com", "")
-	fake.Down()
-	signUpWithToken(t, env, "d@example.com", fake.Pass("sign_up"))
+	providers, err := env.SiteAnonymous(t).SiteAuthSignInProvidersList(t.Context())
 
-	scrape := metricstest.ScrapeMetrics(t)
-	for outcome, want := range map[string]float64{"passed": 1, "refused": 2, "unavailable": 1} {
-		got := scrape.Value(t, "bot_check_total", map[string]string{"request": "sign_up", "outcome": outcome})
-		assert.InDelta(t, want, got, 0, outcome)
-	}
-}
-
-// guardedRequest is one of the two other guarded requests: its path, the address whose mail it
-// would send, the action its token is made for, and whether it answers a silent 202.
-type guardedRequest struct {
-	path, email string
-	action      string
-}
-
-var otherGuardedRequests = map[string]guardedRequest{
-	"verification resend": {path: "/ui/verification-emails", email: fixtures.FreshUnverifiedUserEmail, action: "verification_resend"},
-	"password recovery":   {path: "/ui/password-resets", email: fixtures.OwnerJohnEmail, action: "password_recovery"},
-}
-
-func (g guardedRequest) send(t *testing.T, env *testhelper.TestEnv, token string) *httptest.ResponseRecorder {
-	t.Helper()
-	body := map[string]any{"email": g.email}
-	if token != "" {
-		body["turnstileToken"] = token
-	}
-	raw, err := json.Marshal(body)
 	require.NoError(t, err)
-	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, g.path, strings.NewReader(string(raw)))
-	req.Header.Set("Content-Type", "application/json")
-	return env.Serve(req)
+	assert.False(t, providers.TurnstileSiteKey.Set)
 }
 
-func TestTheResendAndTheRecoveryWithAPassedBotCheckAreAcceptedAndMail(t *testing.T) {
-	for name, g := range otherGuardedRequests {
+// The count is what an operator watches: each outcome is a label of its own, and a missing token is a refused one.
+func TestTheBotCheckCountsTheOutcomeOfASignUp(t *testing.T) {
+	passed := func(f *testhelper.FakeTurnstile) string { return f.Pass("sign_up") }
+
+	for name, tc := range map[string]struct {
+		token    func(*testhelper.FakeTurnstile) string
+		outcome  string
+		accepted bool
+	}{
+		"passed":   {passed, "passed", true},
+		"forged":   {func(*testhelper.FakeTurnstile) string { return "forged" }, "refused", false},
+		"no token": {func(*testhelper.FakeTurnstile) string { return "" }, "refused", false},
+		"no answer": {func(f *testhelper.FakeTurnstile) string {
+			f.Down()
+			return passed(f)
+		}, "unavailable", false},
+	} {
 		t.Run(name, func(t *testing.T) {
+			metricstest.StartMetrics(t)
 			env, fake := guardedEnv(t)
+			form := botCheckedSignUpForm(tc.token(fake))
 
-			rec := g.send(t, env, fake.Pass(g.action))
+			_, err := env.SiteAnonymous(t).SiteAuthSignUpsCreate(t.Context(), form)
 
-			require.Equal(t, http.StatusAccepted, rec.Code, rec.Body.String())
-			assert.Equal(t, []string{g.email}, testhelper.MailRecipients(env.SystemMail.Messages()))
+			accepted := err == nil
+			assert.Equal(t, tc.accepted, accepted)
+			scrape := metricstest.ScrapeMetrics(t)
+			counted := scrape.Value(t, "bot_check_total", map[string]string{"request": "sign_up", "outcome": tc.outcome})
+			assert.InDelta(t, 1, counted, 0)
 		})
 	}
 }
 
-func TestTheResendAndTheRecoveryWhoseBotCheckFailsAnswerBotCheckFailedAndMailNothing(t *testing.T) {
-	for name, g := range otherGuardedRequests {
+func TestTheResendAndTheRecoveryWithAPassedBotCheckMailAndAreCounted(t *testing.T) {
+	for name, guarded := range botCheckedMails {
 		t.Run(name, func(t *testing.T) {
+			metricstest.StartMetrics(t)
 			env, fake := guardedEnv(t)
-			for reason, token := range map[string]string{
-				"no token":     "",
-				"refused":      "forged-token",
-				"wrong action": fake.Pass("sign_up"),
-				"wrong host":   fake.PassOnHost(g.action, "other.example"),
-			} {
-				rec := g.send(t, env, token)
+			token := siteapi.NewOptString(fake.Pass(guarded.action))
 
-				require.Equal(t, http.StatusBadRequest, rec.Code, "%s: %s", reason, rec.Body.String())
-				message := botCheckMessage(t, rec.Body.Bytes())
-				assert.Equal(t, botCheckFailedMessage, message, reason)
-				assert.Empty(t, env.SystemMail.Messages(), reason)
-			}
+			err := guarded.send(t, env, guarded.email, token)
+
+			require.NoError(t, err)
+			mail := env.SystemMail.Messages()
+			recipients := testhelper.MailRecipients(mail)
+			assert.Equal(t, []string{guarded.email}, recipients)
+			scrape := metricstest.ScrapeMetrics(t)
+			counted := scrape.Value(t, "bot_check_total", map[string]string{"request": guarded.action, "outcome": "passed"})
+			assert.InDelta(t, 1, counted, 0)
 		})
 	}
 }
 
-func TestAnotherRequestsTokenIsRefusedOnTheResendAndTheRecovery(t *testing.T) {
-	env, fake := guardedEnv(t)
-	resend, recovery := otherGuardedRequests["verification resend"], otherGuardedRequests["password recovery"]
+// A token made for another guarded request is refused as one made for a Sign-up is.
+func TestTheResendAndTheRecoveryWhoseBotCheckFailsAreRefusedMailNothingAndAreCounted(t *testing.T) {
+	for name, guarded := range botCheckedMails {
+		for reason, token := range map[string]func(*testhelper.FakeTurnstile) string{
+			"no token":     func(*testhelper.FakeTurnstile) string { return "" },
+			"refused":      func(*testhelper.FakeTurnstile) string { return "forged-token" },
+			"of a Sign-up": func(f *testhelper.FakeTurnstile) string { return f.Pass("sign_up") },
+			"of the other": func(f *testhelper.FakeTurnstile) string { return f.Pass(otherBotCheckedAction[guarded.action]) },
+			"wrong host":   func(f *testhelper.FakeTurnstile) string { return f.PassOnHost(guarded.action, "other.example") },
+		} {
+			t.Run(name+", "+reason, func(t *testing.T) {
+				metricstest.StartMetrics(t)
+				env, fake := guardedEnv(t)
+				value := token(fake)
 
-	resendRec := resend.send(t, env, fake.Pass("password_recovery"))
-	recoveryRec := recovery.send(t, env, fake.Pass("verification_resend"))
+				err := guarded.send(t, env, guarded.email, siteapi.OptString{Value: value, Set: value != ""})
 
-	assert.Equal(t, http.StatusBadRequest, resendRec.Code)
-	assert.Equal(t, http.StatusBadRequest, recoveryRec.Code)
+				refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+				assert.Equal(t, botCheckFailedMessage, refused.Form.Value)
+				mail := env.SystemMail.Messages()
+				assert.Empty(t, mail)
+				scrape := metricstest.ScrapeMetrics(t)
+				counted := scrape.Value(t, "bot_check_total", map[string]string{"request": guarded.action, "outcome": "refused"})
+				assert.InDelta(t, 1, counted, 0)
+			})
+		}
+	}
+}
+
+// otherBotCheckedAction is the action of the other of botCheckedMails.
+var otherBotCheckedAction = map[string]string{
+	"verification_resend": "password_recovery",
+	"password_recovery":   "verification_resend",
 }
 
 func TestTheResendAndTheRecoveryWhenTheVendorDoesNotAnswerAreRefusedWithRetryAfter(t *testing.T) {
-	for name, g := range otherGuardedRequests {
+	for name, guarded := range botCheckedMails {
 		t.Run(name, func(t *testing.T) {
 			env, fake := guardedEnv(t)
-			token := fake.Pass(g.action)
+			token := siteapi.NewOptString(fake.Pass(guarded.action))
 			fake.Down()
 
-			rec := g.send(t, env, token)
+			err := guarded.send(t, env, guarded.email, token)
 
-			require.Equal(t, http.StatusServiceUnavailable, rec.Code, rec.Body.String())
-			message := botCheckMessage(t, rec.Body.Bytes())
-			assert.Equal(t, botCheckUnavailableMessage, message)
-			assert.NotEmpty(t, rec.Header().Get("Retry-After"))
-			assert.Empty(t, env.SystemMail.Messages())
+			refused := testhelper.SiteRefusal(t, err, http.StatusServiceUnavailable)
+			assert.Equal(t, botCheckUnavailableMessage, refused.Form.Value)
+			retryAfter := retryAfterOf(t, err)
+			assert.Equal(t, siteapi.NewOptInt32(10), retryAfter)
+			mail := env.SystemMail.Messages()
+			assert.Empty(t, mail)
 		})
 	}
 }
 
 func TestWithoutKeysTheResendAndTheRecoveryAreNotChecked(t *testing.T) {
-	for name, g := range otherGuardedRequests {
+	for name, guarded := range botCheckedMails {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t, testhelper.WithMode(config.ModeSaaS))
 
-			rec := g.send(t, env, "")
+			err := guarded.send(t, env, guarded.email, siteapi.OptString{})
 
-			require.Equal(t, http.StatusAccepted, rec.Code, rec.Body.String())
-			assert.Equal(t, []string{g.email}, testhelper.MailRecipients(env.SystemMail.Messages()))
+			require.NoError(t, err)
+			mail := env.SystemMail.Messages()
+			recipients := testhelper.MailRecipients(mail)
+			assert.Equal(t, []string{guarded.email}, recipients)
 		})
-	}
-}
-
-func TestTheBotCheckCountersCarryTheResendAndTheRecovery(t *testing.T) {
-	metricstest.StartMetrics(t)
-	env, fake := guardedEnv(t)
-
-	for _, g := range otherGuardedRequests {
-		g.send(t, env, fake.Pass(g.action))
-		g.send(t, env, "")
-	}
-
-	scrape := metricstest.ScrapeMetrics(t)
-	for _, g := range otherGuardedRequests {
-		for outcome, want := range map[string]float64{"passed": 1, "refused": 1} {
-			got := scrape.Value(t, "bot_check_total", map[string]string{"request": g.action, "outcome": outcome})
-			assert.InDelta(t, want, got, 0, g.action+" "+outcome)
-		}
 	}
 }

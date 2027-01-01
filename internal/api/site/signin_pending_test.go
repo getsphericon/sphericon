@@ -1,9 +1,7 @@
 package site_test
 
 import (
-	"encoding/json"
 	"net/http"
-	"net/url"
 	"testing"
 	"time"
 
@@ -17,7 +15,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/signinprovider"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/kernel/applink"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/consentdecision"
 )
@@ -29,26 +26,6 @@ const (
 	signinPendingPage = "/sign-up/pending"
 	signinPendingAPI  = "/ui/pending-sign-up"
 )
-
-// pendingToken is the signed reference of the screen a callback held pending landed on.
-func pendingToken(t *testing.T, resp testhelper.Reply) string {
-	t.Helper()
-	require.Equal(t, http.StatusFound, resp.StatusCode)
-	u, err := url.Parse(resp.Header.Get("Location"))
-	require.NoError(t, err)
-	require.Equal(t, signinPendingPage, u.Path)
-	token := u.Query().Get("token")
-	require.NotEmpty(t, token)
-	return token
-}
-
-// submitPending posts the answers of the screen, as the browser that landed on it.
-func submitPending(t *testing.T, b *testhelper.RedirectBrowser, token string, answers ...siteapi.SiteSignupItemAnswer) testhelper.Reply {
-	t.Helper()
-	body, err := json.Marshal(siteapi.SiteSigninPendingSubmitInput{Token: token, SignupItems: answers})
-	require.NoError(t, err)
-	return b.PostJSON(t, applink.At(signinPendingAPI, "accept").String(), string(body))
-}
 
 // signinPendingReference is the signed reference the screen of the pending sign-up carries.
 func signinPendingReference(t *testing.T, env *testhelper.TestEnv, id int64) string {

@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
-	"net/url"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -20,6 +19,8 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
+	"github.com/getsphericon/sphericon/ent/connectionsystemstate"
+	"github.com/getsphericon/sphericon/ent/connectiontopicsubscription"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
@@ -69,99 +70,50 @@ func (g *heldGrants) OAuth(ctx context.Context, req *v1.OAuthRequest) (*v1.OAuth
 	return response, err
 }
 
-// grantDesk is a Workspace that connects one store through OAuth, on a database whose transactions
-// meet.
-type grantDesk struct {
-	t       *testing.T
-	env     *testhelper.TestEnv
-	owner   *siteapi.Client
-	clock   *testhelper.Clock
-	store   *heldGrants
-	account siteapi.EntityID
+// grantStore is the example store, which can keep back its answers, over the stores of Tradepost and Tidewater.
+type grantStore struct {
+	*tideEnv
+
+	store *heldGrants
 }
 
-func newGrantDesk(t *testing.T, reply func(*testing.T, *http.Request) (*http.Response, error), wrap ...func(providerexec.Executor) providerexec.Executor) *grantDesk {
+func newGrantStore(t *testing.T, reply func(*testing.T, *http.Request) (*http.Response, error), deprecated bool) *grantStore {
 	t.Helper()
-	store := &heldGrants{shopify: shopify.New(&http.Client{Transport: connectionCheckTransport(func(req *http.Request) (*http.Response, error) {
-		return reply(t, req)
-	})})}
+	store := &heldGrants{shopify: settingsStore{remoteStore{id: commerceProviderID, shopify: shopify.New(&http.Client{Transport: connectionCheckTransport(func(req *http.Request) (*http.Response, error) {
+		// The store's script knows one shop, and each account here is of a shop of its own.
+		scripted := req.Clone(req.Context())
+		scripted.URL.Host = shopifyFixtureShop
+		return reply(t, scripted)
+	})})}}.Provider()}
 	registry := integrationexecutor.NewRegistry()
 	require.NoError(t, registry.Register(store.Provider()))
-	clock := testhelper.NewClock(time.Now())
-	executor := providerexec.Executor(registry)
-	for _, around := range wrap {
-		executor = around(executor)
-	}
-	env := testhelper.Setup(t, testhelper.Committed(), testhelper.WithClock(clock.Now), testhelper.WithProviderExecutor(executor),
+	env := newTideEnv(t, testhelper.Committed(), testhelper.WithProviderExecutor(deprecatedProviders{Executor: registry, deprecated: deprecated}),
 		testhelper.WithConfig(func(cfg *config.Config) {
 			cfg.AppURL = origin.HTTPS("app.example.com")
-			cfg.ProviderOAuthApps = config.ProviderOAuthApps{"shopify": {ClientID: "fixture-app", ClientSecret: shopifyFixtureSecret}}
+			cfg.ProviderOAuthApps = config.ProviderOAuthApps{commerceProviderID: {ClientID: "fixture-app", ClientSecret: shopifyFixtureSecret}}
 		}))
-	return &grantDesk{t: t, env: env, owner: env.SiteActor(t, fixtures.OwnerJohnEmail), clock: clock, store: store}
+	return &grantStore{tideEnv: env, store: store}
 }
 
-// authorize goes through the authorization of the store as actor: of the account once there is one.
-func (d *grantDesk) authorize(ctx context.Context, actor *siteapi.Client, workspace, account siteapi.EntityID) (*siteapi.ConnectionResource, error) {
-	d.t.Helper()
-	input := &siteapi.SiteStartConnectionOAuthInput{ProviderID: "shopify", Name: "Store account", Authorization: siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"shop": shopifyFixtureShop})}
-	if account != "" {
-		input = &siteapi.SiteStartConnectionOAuthInput{ProviderID: "shopify", ConnectionID: siteapi.NewOptEntityID(account)}
-	}
-	// test writes: the authorization of a store is the operation under test.
-	start, err := actor.SiteConnectionsCreateOAuthAttempt(ctx, input, siteapi.SiteConnectionsCreateOAuthAttemptParams{WorkspaceID: workspace})
-	if err != nil {
-		return nil, err
-	}
-	target, err := url.Parse(start.AuthorizationURL)
-	if err != nil {
-		return nil, err
-	}
-	// test writes: the exchange of the code is the operation under test.
-	return actor.SiteConnectionsCreateOAuthAttemptCompletion(ctx,
-		&siteapi.SiteCompleteConnectionOAuthInput{CallbackQuery: testhelper.ShopifyCallback(d.t, shopifyFixtureShop, target.Query().Get("state"))},
-		siteapi.SiteConnectionsCreateOAuthAttemptCompletionParams{WorkspaceID: workspace})
-}
-
-func (d *grantDesk) connect() {
-	d.t.Helper()
-	row, err := d.authorize(d.t.Context(), d.owner, acme(), d.account)
-	require.NoError(d.t, err)
-	d.account = row.ID
-}
-
-func (d *grantDesk) check(ctx context.Context) (siteapi.ConnectionCheckState, error) {
-	// test writes: the check refreshes the grant, which is the operation under test.
-	report, err := d.owner.SiteConnectionsCheck(ctx, siteapi.SiteConnectionsCheckParams{WorkspaceID: acme(), ConnectionID: d.account})
-	if err != nil {
-		return "", err
-	}
-	return report.Access, nil
-}
-
-func (d *grantDesk) requireAvailable() {
-	d.t.Helper()
-	access, err := d.check(d.t.Context())
-	require.NoError(d.t, err)
-	require.Equal(d.t, siteapi.ConnectionCheckStateAvailable, access)
-}
-
-func (d *grantDesk) revoke(ctx context.Context) error {
-	// test writes: giving the store's access back is the operation under test.
-	return d.owner.SiteConnectionsDeleteAuthorization(ctx,
-		siteapi.SiteConnectionsDeleteAuthorizationParams{WorkspaceID: acme(), ConnectionID: d.account})
+// lease is the change of the grant in flight, "" with none.
+func (g *grantStore) lease(t *testing.T, connectionID int64) string {
+	t.Helper()
+	state, err := g.Unscoped.ConnectionSystemState.Query().Where(connectionsystemstate.ConnectionID(connectionID)).Only(t.Context())
+	require.NoError(t, err)
+	return state.GrantOperation
 }
 
 // whileHeld runs change in the background and during while the store's answer to it is kept back,
 // then lets the answer go and returns how the change ended.
-func (d *grantDesk) whileHeld(change func() error, during func()) error {
-	d.t.Helper()
-	answer := d.store.holdNext()
+func (g *grantStore) whileHeld(t *testing.T, change func() error, during func()) error {
+	t.Helper()
+	answer := g.store.holdNext()
 	done := make(chan error, 1)
 	go func() { done <- change() }()
 	select {
 	case <-answer.arrived:
 	case err := <-done:
-		require.FailNow(d.t, "the change ended before the store was asked", "%v", err)
+		require.FailNow(t, "the change ended before the store was asked", "%v", err)
 	}
 	func() {
 		defer close(answer.released)
@@ -170,49 +122,64 @@ func (d *grantDesk) whileHeld(change func() error, during func()) error {
 	return <-done
 }
 
-// What the app writes of a grant for itself is no edit of the Connection: a token refresh moves no
-// Revision and leaves no Audit entry, unlike a Member's new authorization.
+var (
+	expiredStore   = siteapi.SiteConnectionsCheckParams{WorkspaceID: eid(fixtures.TradepostID), ConnectionID: eid(fixtures.ConnectionTradepostExpiredID)}
+	abandonedStore = keyedAt(fixtures.ConnectionTidewaterAbandonedStoreID)
+)
+
+// What the app writes of a grant for itself is no edit of the Connection: a token refresh moves no Revision
+// and leaves no Audit entry.
 func TestSiteATokenRefreshIsNoEditOfTheConnection(t *testing.T) {
-	d := newGrantDesk(t, (&storeOAuthFixture{}).reply)
-	d.connect()
-	read := func() int64 {
-		details, err := d.owner.SiteConnectionsGet(t.Context(), siteapi.SiteConnectionsGetParams{WorkspaceID: acme(), ConnectionID: d.account})
-		require.NoError(t, err)
-		return int64(details.Revision)
-	}
-	connected := read()
+	fixture := &storeOAuthFixture{}
+	env := newGrantStore(t, fixture.reply, false)
+	owner := env.SiteActor(t, fixtures.TradepostOwnerEmail)
+	before, err := env.Unscoped.Connection.Get(t.Context(), fixtures.ConnectionTradepostExpiredID)
+	require.NoError(t, err)
 
-	d.clock.Advance(time.Hour)
-	d.requireAvailable()
-	assert.Equal(t, connected, read())
-	edits := d.env.AuditEntries(t, testhelper.Key(acme()), "connection.update")
+	report, err := owner.SiteConnectionsCheck(t.Context(), expiredStore)
+
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.ConnectionCheckStateAvailable, report.Access)
+	sent := fixture.refreshedWith()
+	assert.Equal(t, []string{"fixture-refresh"}, sent)
+	grant := env.storedGrant(t, fixtures.ConnectionTradepostExpiredID)
+	assert.Equal(t, "fixture-renewed-access", grant.AccessToken)
+	after, err := env.Unscoped.Connection.Get(t.Context(), fixtures.ConnectionTradepostExpiredID)
+	require.NoError(t, err)
+	assert.Equal(t, before.Revision, after.Revision)
+	edits := env.AuditEntries(t, fixtures.TradepostID, "connection.update")
 	assert.Empty(t, edits)
+}
 
-	d.connect()
-	assert.Greater(t, read(), connected)
-	updates := d.env.AuditEntries(t, testhelper.Key(acme()), "connection.update")
-	require.Equal(t, []string{string(d.account)}, auditTargetIDs(updates))
-	diff, err := json.Marshal(updates[0].Diff)
+// A Member's new authorization is one.
+func TestSiteANewAuthorizationIsAnEditOfTheConnection(t *testing.T) {
+	env := newGrantStore(t, (&storeOAuthFixture{}).reply, false)
+	owner := env.SiteActor(t, fixtures.TradepostOwnerEmail)
+	before, err := env.Unscoped.Connection.Get(t.Context(), fixtures.ConnectionTradepostID)
+	require.NoError(t, err)
+	params := siteapi.SiteConnectionsCreateOAuthAttemptCompletionParams{WorkspaceID: eid(fixtures.TradepostID)}
+	form := &siteapi.SiteCompleteConnectionOAuthInput{CallbackQuery: testhelper.ShopifyCallback(t, tradepostShop, "tradepost-again-state")}
+
+	authorized, err := owner.SiteConnectionsCreateOAuthAttemptCompletion(t.Context(), form, params)
+
+	require.NoError(t, err)
+	assert.Equal(t, eid(fixtures.ConnectionTradepostID), authorized.ID)
+	assert.Equal(t, before.Revision+1, int64(authorized.Revision))
+	edits := env.AuditEntries(t, fixtures.TradepostID, "connection.update")
+	targets := auditTargetIDs(edits)
+	require.Equal(t, []string{string(authorized.ID)}, targets)
+	diff, err := json.Marshal(edits[0].Diff)
 	require.NoError(t, err)
 	assert.JSONEq(t, `{"authorization_encrypted":"changed"}`, string(diff))
 }
 
-// numberedGrants is a store that numbers the tokens it issues and keeps the last refresh token used.
-type numberedGrants struct {
-	issued    atomic.Int32
-	refreshed atomic.Value
-}
+// numberedGrants is a store that numbers the tokens it issues.
+type numberedGrants struct{ issued atomic.Int32 }
 
 func (g *numberedGrants) reply(t *testing.T, req *http.Request) (*http.Response, error) {
 	t.Helper()
 	answer := `{"data":{"currentAppInstallation":{"accessScopes":[{"handle":"read_customers"}]}}}`
 	if req.URL.Path == "/admin/oauth/access_token" {
-		if err := req.ParseForm(); err != nil {
-			return nil, err
-		}
-		if token := req.PostForm.Get("refresh_token"); token != "" {
-			g.refreshed.Store(token)
-		}
 		n := g.issued.Add(1)
 		answer = testhelper.Document(t, map[string]any{
 			"access_token": fmt.Sprintf("access-%d", n), "refresh_token": fmt.Sprintf("refresh-%d", n),
@@ -227,116 +194,141 @@ func (g *numberedGrants) reply(t *testing.T, req *http.Request) (*http.Response,
 // A release that knows no system state replaces the authorization on the row alone (ADR 0368), so a
 // refresh kept beside it serves only the authorization it came from.
 func TestSiteARefreshedGrantServesOnlyTheAuthorizationItCameFrom(t *testing.T) {
-	store := &numberedGrants{}
-	d := newGrantDesk(t, store.reply)
-	d.connect()
-	id := testhelper.Key(d.account)
-	first, err := d.env.Unscoped.Connection.Get(t.Context(), id)
-	require.NoError(t, err)
-	d.connect()
-	d.clock.Advance(time.Hour)
-	d.requireAvailable()
-	require.Equal(t, "refresh-2", store.refreshed.Load())
+	fixture := &storeOAuthFixture{}
+	env := newGrantStore(t, fixture.reply, false)
+	owner := env.SiteActor(t, fixtures.TidewaterOwnerEmail)
 
-	// test writes: the last release puts an authorization on the row and leaves the system state.
-	err = d.env.Unscoped.Connection.UpdateOneID(id).SetAuthorizationEncrypted(first.AuthorizationEncrypted).Exec(t.Context())
-	require.NoError(t, err)
-	d.requireAvailable()
+	report, err := owner.SiteConnectionsCheck(t.Context(), keyedAt(fixtures.ConnectionTidewaterOvertakenStoreID))
 
-	assert.Equal(t, "refresh-1", store.refreshed.Load())
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.ConnectionCheckStateAvailable, report.Access)
+	sent := fixture.refreshedWith()
+	assert.Equal(t, []string{"fixture-refresh"}, sent, "the token of the other authorization is in force, and is not used")
+	grant := env.storedGrant(t, fixtures.ConnectionTidewaterOvertakenStoreID)
+	assert.Equal(t, "fixture-renewed-access", grant.AccessToken)
 }
 
 // The tokens of a refresh are kept also when nobody waits for them any more: the old ones may be gone.
 func TestSiteARefreshOutlivesTheRequestThatNeededIt(t *testing.T) {
-	fixture := &storeOAuthFixture{}
-	d := newGrantDesk(t, fixture.reply)
-	d.connect()
-	d.clock.Advance(time.Hour)
-
+	env := newGrantStore(t, (&storeOAuthFixture{}).reply, false)
+	owner := env.SiteActor(t, fixtures.TidewaterOwnerEmail)
 	ctx, leave := context.WithCancel(t.Context())
-	err := d.whileHeld(func() error { _, err := d.check(ctx); return err }, leave)
+
+	err := env.whileHeld(t, func() error { _, err := owner.SiteConnectionsCheck(ctx, abandonedStore); return err }, leave)
+
 	t.Logf("the abandoned check ended with: %v", err)
-	d.requireAvailable()
-	assert.EqualValues(t, 1, fixture.refreshes.Load())
+	grant := env.storedGrant(t, fixtures.ConnectionTidewaterAbandonedStoreID)
+	assert.Equal(t, "fixture-renewed-access", grant.AccessToken)
+	lease := env.lease(t, fixtures.ConnectionTidewaterAbandonedStoreID)
+	assert.Empty(t, lease)
 }
 
-// A refresh whose process stopped keeps others away for its lease only, and its late answer does not
-// replace the grant of the one that took over.
+// A refresh whose process stopped keeps others away for its lease only.
 func TestSiteARefreshTakesOverALapsedOne(t *testing.T) {
 	fixture := &storeOAuthFixture{}
-	d := newGrantDesk(t, fixture.reply)
-	d.connect()
-	d.clock.Advance(time.Hour)
+	env := newGrantStore(t, fixture.reply, false)
+	owner := env.SiteActor(t, fixtures.TidewaterOwnerEmail)
 
-	err := d.whileHeld(func() error { _, err := d.check(t.Context()); return err }, func() {
-		d.clock.Advance(time.Minute + time.Second)
-		d.requireAvailable()
-	})
+	report, err := owner.SiteConnectionsCheck(t.Context(), abandonedStore)
+
 	require.NoError(t, err)
-	d.requireAvailable()
-	assert.EqualValues(t, 2, fixture.refreshes.Load())
+	assert.Equal(t, siteapi.ConnectionCheckStateAvailable, report.Access)
+	sent := fixture.refreshedWith()
+	assert.Equal(t, []string{"fixture-refresh"}, sent)
+	grant := env.storedGrant(t, fixtures.ConnectionTidewaterAbandonedStoreID)
+	assert.Equal(t, "fixture-renewed-access", grant.AccessToken)
+	lease := env.lease(t, fixtures.ConnectionTidewaterAbandonedStoreID)
+	assert.Empty(t, lease)
+}
+
+// The late answer to a refresh does not replace the grant of the one that took over.
+func TestSiteALateRefreshLeavesTheGrantOfTheOneThatTookOver(t *testing.T) {
+	env := newGrantStore(t, (&numberedGrants{}).reply, false)
+	owner := env.SiteActor(t, fixtures.TidewaterOwnerEmail)
+	check := func() error {
+		// test writes: a sequence under test, two checks that refresh the same grant
+		_, err := owner.SiteConnectionsCheck(t.Context(), abandonedStore)
+		return err
+	}
+
+	err := env.whileHeld(t, check, func() {
+		env.clock.Advance(time.Minute + time.Second)
+		tookOver := check()
+		require.NoError(t, tookOver)
+	})
+
+	require.NoError(t, err)
+	grant := env.storedGrant(t, fixtures.ConnectionTidewaterAbandonedStoreID)
+	assert.Equal(t, "access-2", grant.AccessToken)
 }
 
 // A revocation the store does not do leaves the grant as it is, with the tokens it was refreshed to.
 func TestSiteARefusedRevocationKeepsTheRefreshedGrant(t *testing.T) {
-	fixture := &storeOAuthFixture{}
-	d := newGrantDesk(t, fixture.reply)
-	d.connect()
-	d.clock.Advance(time.Hour)
-	d.store.revocation.Store(&v1.OAuthResponse{Issue: &v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_TEMPORARILY_UNAVAILABLE}})
+	env := newGrantStore(t, (&storeOAuthFixture{}).reply, false)
+	env.store.revocation.Store(&v1.OAuthResponse{Issue: &v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_TEMPORARILY_UNAVAILABLE}})
+	owner := env.SiteActor(t, fixtures.TidewaterOwnerEmail)
+	before, err := env.Unscoped.Connection.Get(t.Context(), fixtures.ConnectionTidewaterAbandonedStoreID)
+	require.NoError(t, err)
 
-	testhelper.SiteRefusal(t, d.revoke(t.Context()), http.StatusServiceUnavailable)
-	d.requireAvailable()
-	assert.EqualValues(t, 1, fixture.refreshes.Load())
+	err = owner.SiteConnectionsDeleteAuthorization(t.Context(), siteapi.SiteConnectionsDeleteAuthorizationParams(abandonedStore))
+
+	testhelper.SiteRefusal(t, err, http.StatusServiceUnavailable)
+	after, err := env.Unscoped.Connection.Get(t.Context(), fixtures.ConnectionTidewaterAbandonedStoreID)
+	require.NoError(t, err)
+	assert.Equal(t, before.AuthorizationEncrypted, after.AuthorizationEncrypted)
+	grant := env.storedGrant(t, fixtures.ConnectionTidewaterAbandonedStoreID)
+	assert.Equal(t, "fixture-renewed-access", grant.AccessToken)
 }
 
-// The code of a store that is connected already is not exchanged: new tokens could end those of the
-// Workspace that has it.
-func TestSiteAStoreConnectedElsewhereIsRefusedBeforeItsCodeIsUsed(t *testing.T) {
-	fixture := &storeOAuthFixture{}
-	d := newGrantDesk(t, fixture.reply)
-	d.connect()
+// Giving the access back holds the grant until the store has answered, which keeps every other change of it away.
+func TestSiteARevocationHoldsTheGrantUntilTheStoreAnswers(t *testing.T) {
+	env := newGrantStore(t, (&storeOAuthFixture{}).reply, false)
+	env.store.revocation.Store(&v1.OAuthResponse{})
+	owner := env.SiteActor(t, fixtures.TradepostOwnerEmail)
+	params := siteapi.SiteConnectionsDeleteAuthorizationParams{WorkspaceID: eid(fixtures.TradepostID), ConnectionID: eid(fixtures.ConnectionTradepostID)}
+	var held string
 
-	_, err := d.authorize(t.Context(), d.env.SiteActor(t, fixtures.OwnerJaneEmail), testhelper.EID[siteapi.EntityID](fixtures.GlobexID), "")
-	testhelper.SiteRefusal(t, err, http.StatusConflict)
-	assert.EqualValues(t, 1, fixture.exchanges.Load())
+	err := env.whileHeld(t, func() error { return owner.SiteConnectionsDeleteAuthorization(t.Context(), params) },
+		func() { held = env.lease(t, fixtures.ConnectionTradepostID) })
+
+	require.NoError(t, err)
+	assert.NotEmpty(t, held)
+	left := env.lease(t, fixtures.ConnectionTradepostID)
+	assert.Empty(t, left)
+	row, err := env.Unscoped.Connection.Get(t.Context(), fixtures.ConnectionTradepostID)
+	require.NoError(t, err)
+	assert.Empty(t, row.AuthorizationEncrypted)
 }
 
 // A subscription asked for while the access is given back is refused: it would outlive the grant
 // that can end it.
 func TestSiteNoSubscriptionStartsWhileTheAccessIsRevoked(t *testing.T) {
-	d := newGrantDesk(t, (&orderImportFixture{}).reply)
-	d.connect()
-	d.store.revocation.Store(&v1.OAuthResponse{})
-	params := siteapi.SiteConnectionsPutTopicSubscriptionParams{WorkspaceID: acme(), ConnectionID: d.account, TopicID: "orders"}
-
-	err := d.whileHeld(func() error { return d.revoke(t.Context()) }, func() {
-		ctx, cancel := context.WithTimeout(t.Context(), 25*time.Second)
-		defer cancel()
-		// test writes: the subscription that must not start.
-		_, err := d.owner.SiteConnectionsPutTopicSubscription(ctx,
-			&siteapi.SiteTopicSubscriptionChange{Active: true, Parameters: siteapi.ConnectionSettings{}}, params)
-		testhelper.SiteRefusal(t, err, http.StatusServiceUnavailable)
-	})
-	require.NoError(t, err)
-	topics, err := d.owner.SiteConnectionsListTopicSubscriptions(t.Context(),
-		siteapi.SiteConnectionsListTopicSubscriptionsParams{WorkspaceID: acme(), ConnectionID: d.account})
-	require.NoError(t, err)
-	for _, topic := range topics {
-		assert.Equal(t, siteapi.TopicSubscriptionStateInactive, topic.State)
+	env := newGrantStore(t, (&orderImportFixture{}).reply, false)
+	owner := env.SiteActor(t, fixtures.TidewaterOwnerEmail)
+	params := siteapi.SiteConnectionsPutTopicSubscriptionParams{
+		WorkspaceID: eid(fixtures.TidewaterID), ConnectionID: eid(fixtures.ConnectionTidewaterLeavingStoreID), TopicID: "orders",
 	}
+	form := &siteapi.SiteTopicSubscriptionChange{Active: true, Parameters: siteapi.ConnectionSettings{}}
+
+	_, err := owner.SiteConnectionsPutTopicSubscription(t.Context(), form, params)
+
+	testhelper.SiteRefusal(t, err, http.StatusServiceUnavailable)
+	active, err := env.Unscoped.ConnectionTopicSubscription.Query().
+		Where(connectiontopicsubscription.ConnectionID(fixtures.ConnectionTidewaterLeavingStoreID), connectiontopicsubscription.Active(true)).IDs(t.Context())
+	require.NoError(t, err)
+	assert.Empty(t, active)
 }
 
-// deprecatedProviders is an executor whose manifests can turn deprecated, which leaves no OAuth setup.
+// deprecatedProviders is an executor whose manifests may all be deprecated, which leaves no OAuth setup.
 type deprecatedProviders struct {
 	providerexec.Executor
 
-	deprecated *atomic.Bool
+	deprecated bool
 }
 
 func (p deprecatedProviders) ListProviders(ctx context.Context) ([]*v1.ProviderManifest, error) {
 	manifests, err := p.Executor.ListProviders(ctx)
-	if p.deprecated.Load() {
+	if p.deprecated {
 		for _, manifest := range manifests {
 			manifest.Maturity = v1.Maturity_MATURITY_DEPRECATED
 		}
@@ -346,22 +338,22 @@ func (p deprecatedProviders) ListProviders(ctx context.Context) ([]*v1.ProviderM
 
 // The frontend offers the check of an authorized account (canCheck), so one that cannot refresh its grant
 // for want of the Provider's OAuth setup says it could not ask.
-func TestSiteCheckOfAnExpiredGrantWithoutOAuthSetupIsNotRefused(t *testing.T) {
-	deprecated := &atomic.Bool{}
-	d := newGrantDesk(t, (&storeOAuthFixture{}).reply, func(executor providerexec.Executor) providerexec.Executor {
-		return deprecatedProviders{Executor: executor, deprecated: deprecated}
-	})
-	d.connect()
-	d.clock.Advance(time.Hour)
-	deprecated.Store(true)
-	// The catalog asks the executor anew.
-	_, err := d.owner.SiteConnectionsCatalog(t.Context(), siteapi.SiteConnectionsCatalogParams{WorkspaceID: acme()})
-	require.NoError(t, err)
+func TestSiteAnExpiredGrantWithoutOAuthSetupCanBeChecked(t *testing.T) {
+	env := newGrantStore(t, (&storeOAuthFixture{}).reply, true)
+	owner := env.SiteActor(t, fixtures.TradepostOwnerEmail)
 
-	read, err := d.owner.SiteConnectionsGet(t.Context(), siteapi.SiteConnectionsGetParams{WorkspaceID: acme(), ConnectionID: d.account})
+	account, err := owner.SiteConnectionsGet(t.Context(), siteapi.SiteConnectionsGetParams(expiredStore))
+
 	require.NoError(t, err)
-	assert.True(t, read.CanCheck)
-	access, err := d.check(t.Context())
+	assert.True(t, account.CanCheck)
+}
+
+func TestSiteCheckOfAnExpiredGrantWithoutOAuthSetupIsNotRefused(t *testing.T) {
+	env := newGrantStore(t, (&storeOAuthFixture{}).reply, true)
+	owner := env.SiteActor(t, fixtures.TradepostOwnerEmail)
+
+	report, err := owner.SiteConnectionsCheck(t.Context(), expiredStore)
+
 	require.NoError(t, err)
-	assert.Equal(t, siteapi.ConnectionCheckStateUnknown, access)
+	assert.Equal(t, siteapi.ConnectionCheckStateUnknown, report.Access)
 }

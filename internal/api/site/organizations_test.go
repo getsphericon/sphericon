@@ -21,14 +21,6 @@ import (
 	orgrole "github.com/getsphericon/sphericon/internal/vocabulary/organizationrole"
 )
 
-func createWorkspace(t *testing.T, c *siteapi.Client, name string) *siteapi.SiteWorkspaceResource {
-	t.Helper()
-	// test writes: the creation is the operation under test: every caller asserts where the Workspace went
-	ws, err := c.SiteWorkspacesCreate(t.Context(), &siteapi.SiteCreateWorkspaceInput{Name: siteapi.Name(name)})
-	require.NoError(t, err)
-	return ws
-}
-
 // ownersOf are the ids of the Organization Owners of the Organization id, read from the table: no
 // operation answers them yet.
 func ownersOf(t *testing.T, env *testhelper.TestEnv, id int64) []int64 {

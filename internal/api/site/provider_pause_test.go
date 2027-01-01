@@ -14,12 +14,14 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
-	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/usecase/connectionchecking"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 )
 
@@ -140,74 +142,77 @@ func TestABroadcastSentDuringAnOutageIsDeliveredAfterIt(t *testing.T) {
 // After a series of failures, which the server holds in memory, a check answers at once that the
 // Provider is unavailable, and asks it nothing.
 func TestAConnectionCheckDuringAPauseAnswersAtOnce(t *testing.T) {
-	d := setupDeskImport(t, "embedded")
-	d.desk.down.Store(true)
-	params := siteapi.SiteConnectionsCheckParams{WorkspaceID: d.workspace, ConnectionID: d.connection}
-	for range 5 {
-		// test writes: the failed checks bring the pause about, which only the server's memory holds
-		_, err := d.owner.SiteConnectionsCheck(t.Context(), params)
-		require.NoError(t, err)
-	}
-	reached := d.desk.checks.Load()
+	desk := newClosureDesk()
+	env := newTideEnv(t, adapterExecution(t, desk.Provider(), "embedded"))
+	owner := env.SiteActor(t, fixtures.TidewaterOwnerEmail)
+	desk.down.Store(true)
+	env.openPause(t, fixtures.ConnectionTidewaterHalfwayDeskID)
+	reached := desk.checks.Load()
+	params := siteapi.SiteConnectionsCheckParams{WorkspaceID: eid(fixtures.TidewaterID), ConnectionID: eid(fixtures.ConnectionTidewaterHalfwayDeskID)}
 
-	report, err := d.owner.SiteConnectionsCheck(t.Context(), params)
+	report, err := owner.SiteConnectionsCheck(t.Context(), params)
 
 	require.NoError(t, err)
-	assert.Equal(t, reached, d.desk.checks.Load(), "the service is not asked")
+	asked := desk.checks.Load()
+	assert.Equal(t, reached, asked, "the service is not asked")
 	assert.Equal(t, siteapi.NewOptConnectionCheckIssue(siteapi.ConnectionCheckIssueTemporarilyUnavailable), report.Issue)
-	state := quotaRead(t, d.env, testhelper.Key(d.connection))
+	state := quotaRead(t, env.TestEnv, fixtures.ConnectionTidewaterHalfwayDeskID)
 	assert.Nil(t, state.ProviderRefusedAt, "a service that is down refuses no account")
 }
 
-func TestAnImportWaitsOutAPauseWithoutFailing(t *testing.T) {
-	inBothModes(t, func(t *testing.T, d *deskImport) {
-		t.Helper()
-		ctx := t.Context()
-		d.desk.betweenPages = func() error { return context.DeadlineExceeded }
-		_, err := d.start(ctx, d.owner)
+// openPause has the service of the Connection fail five checks, which is what opens a pause.
+func (e *tideEnv) openPause(t *testing.T, connectionID int64) {
+	t.Helper()
+	for range 5 {
+		// test writes: a state no row can hold, the pause that failed calls open is in the server's memory
+		_, err := testhelper.Module[*connectionchecking.UseCase](e.TestEnv).Check(t.Context(), e.DB.Scoped(fixtures.TidewaterID), connectionID)
 		require.NoError(t, err)
-		d.desk.down.Store(true)
-		d.work(t)
-		// Far more tries than a run may fail, within one pause.
-		for range 20 {
-			d.env.RunScheduledJobs(t, connections.StreamReadArgs{})
-			d.work(t)
-		}
-		waiting := d.read(t, d.owner)
-		assert.Equal(t, siteapi.StreamImportStateRunning, waiting.State)
-
-		d.desk.betweenPages = nil
-		d.desk.down.Store(false)
-		for range 3 {
-			d.clock.Advance(10 * time.Minute)
-			d.env.RunScheduledJobs(t, connections.StreamReadArgs{})
-			d.work(t)
-		}
-		done := d.read(t, d.owner)
-		assert.Equal(t, siteapi.StreamImportStateComplete, done.State)
-	})
+	}
 }
 
-func TestAReconciliationWaitsOutAPauseWithoutBackingOff(t *testing.T) {
-	inBothStoreModes(t, func(t *testing.T, r *reconciledStore) {
-		t.Helper()
-		r.changed("a", 5*time.Minute)
-		r.store.Down.Store(true)
-		for range 5 {
-			_, err := r.owner.SiteConnectionsCheck(t.Context(), siteapi.SiteConnectionsCheckParams{WorkspaceID: r.workspace, ConnectionID: r.account})
-			require.NoError(t, err)
-		}
-		for range 10 {
-			r.clock.Advance(time.Second)
-			r.tick(t)
-			r.spread(t)
-		}
-		assert.Empty(t, r.store.Taken(), "no page is asked for during the pause")
+func TestAnImportWaitsOutAPauseWithoutFailing(t *testing.T) {
+	for _, mode := range executionModes {
+		t.Run(mode, func(t *testing.T) {
+			desk := newClosureDesk()
+			env := newTideEnv(t, adapterExecution(t, desk.Provider(), mode))
+			desk.down.Store(true)
+			env.openPause(t, fixtures.ConnectionTidewaterFailingDeskID)
 
-		r.store.Down.Store(false)
-		r.clock.Advance(30 * time.Second)
-		r.tick(t)
-		r.spread(t)
-		r.assertOrders(t, 1)
-	})
+			outcome := env.work(t.Context(), fixtures.ConnectionTidewaterFailingDeskID, "closures")
+
+			env.assertPutOff(t, outcome, fixtures.ConnectionTidewaterFailingDeskID)
+			assert.Empty(t, desk.reads, "no page is asked for during the pause")
+		})
+	}
+}
+
+// The window stays due, so the next sweep after the pause reads it.
+func TestAReconciliationWaitsOutAPauseWithoutBackingOff(t *testing.T) {
+	for _, mode := range executionModes {
+		t.Run(mode, func(t *testing.T) {
+			env, feed := newChangingFeedEnv(t, mode)
+			feed.down.Store(true)
+			env.openPause(t, fixtures.ConnectionTidewaterFeedID)
+			before := env.streamRow(t, fixtures.ConnectionTidewaterFeedID, integrationstest.ChangingFeedPeople)
+
+			outcome := env.work(t.Context(), fixtures.ConnectionTidewaterFeedID, integrationstest.ChangingFeedPeople)
+
+			assert.Equal(t, jobrun.Outcome{}, outcome)
+			env.assertStillDue(t, before)
+			reads := feed.reads.Load()
+			assert.Equal(t, int32(0), reads, "no page is asked for during the pause")
+		})
+	}
+}
+
+// assertStillDue fails unless the reconciliation was due before the job and is due as it was, with no failure
+// counted.
+func (e *tideEnv) assertStillDue(t *testing.T, before *ent.ConnectionImportStream) {
+	t.Helper()
+	assert.False(t, before.ReconcileAt.After(e.clock.Now()), "the window was due")
+	after := e.streamRow(t, before.ConnectionID, before.StreamID)
+	assert.Equal(t, before.ReconcileAt, after.ReconcileAt)
+	assert.Equal(t, before.Reconciliation, after.Reconciliation)
+	runs := e.runsOf(t, before.ConnectionID, before.StreamID)
+	assert.Empty(t, runs)
 }

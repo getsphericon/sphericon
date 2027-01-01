@@ -120,24 +120,6 @@ func (f *orderImportFixture) replyOrders(t *testing.T, shop string, variables ma
 		shopifyOrderNode(t, "42", at, at, fixtures.ContactCappedDanEmail, "19.00"), next)
 }
 
-func connectShopifyImport(t *testing.T, owner *siteapi.Client, workspace siteapi.EntityID, provider, shop string, id siteapi.OptEntityID) *siteapi.ConnectionResource {
-	t.Helper()
-	ctx := t.Context()
-	// test writes: start the OAuth authorization whose completed Connection owns the import.
-	start, err := owner.SiteConnectionsCreateOAuthAttempt(ctx, &siteapi.SiteStartConnectionOAuthInput{
-		ProviderID: provider, Name: shop, Authorization: siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"shop": shop}), ConnectionID: id,
-	}, siteapi.SiteConnectionsCreateOAuthAttemptParams{WorkspaceID: workspace})
-	require.NoError(t, err)
-	redirect, err := url.Parse(start.AuthorizationURL)
-	require.NoError(t, err)
-	// test writes: a store authorizes its historical order import.
-	account, err := owner.SiteConnectionsCreateOAuthAttemptCompletion(ctx, &siteapi.SiteCompleteConnectionOAuthInput{
-		CallbackQuery: testhelper.ShopifyCallback(t, shop, redirect.Query().Get("state")),
-	}, siteapi.SiteConnectionsCreateOAuthAttemptCompletionParams{WorkspaceID: workspace})
-	require.NoError(t, err)
-	return account
-}
-
 // takingsStore is the first store of Takings Stores with its past orders to import. Its orders come in two pages, and the
 // second is out of reach the first time it is asked for. The second store has one page.
 type takingsStore struct {

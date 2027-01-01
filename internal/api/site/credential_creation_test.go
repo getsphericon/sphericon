@@ -4,11 +4,11 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/brianvoe/gofakeit/v7"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent/apitoken"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
@@ -19,185 +19,179 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/pagelinks"
 	"github.com/getsphericon/sphericon/internal/kernel/tokenscope"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 )
 
 // Making a credential that acts as the User takes a proof of identity and is mailed to them (ADR
 // 0382).
 
-func TestMintingAPersonalTokenTakesTheProofOfIdentity(t *testing.T) {
+func TestSitePersonalTokensCreateTakesTheProofOfIdentity(t *testing.T) {
+	env := testhelper.Setup(t)
+	params := siteapi.SitePersonalTokensCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
+
 	for name, tc := range map[string]struct {
 		password siteapi.OptString
-		refused  int
+		status   int
+		message  string
 	}{
-		"none":             {refused: http.StatusBadRequest},
-		"a wrong password": {password: siteapi.NewOptString("not-the-password"), refused: http.StatusForbidden},
+		"which is missing": {siteapi.OptString{}, http.StatusBadRequest, "current password is required"},
+		"which is wrong":   {siteapi.NewOptString("not-the-password"), http.StatusForbidden, "current password is incorrect"},
 	} {
 		t.Run(name, func(t *testing.T) {
-			env := testhelper.Setup(t)
+			john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+			form := fakePersonalTokenForm(gofakeit.New(1), "")
+			form.Name = "unproven"
+			form.CurrentPassword = tc.password
 
-			// test writes: minting without the proof is the operation under test: its refusal is asserted
-			_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SitePersonalTokensCreate(t.Context(),
-				&siteapi.SiteCreatePersonalTokenInput{Name: "unproven", Scopes: []siteapi.PersonalScope{siteapi.PersonalScopeContactsRead}, CurrentPassword: tc.password},
-				siteapi.SitePersonalTokensCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
+			_, err := john.SitePersonalTokensCreate(t.Context(), form, params)
 
-			testhelper.SiteRefusal(t, err, tc.refused)
-			stored, err := env.Unscoped.APIToken.Query().Where(apitoken.Name("unproven")).Exist(t.Context())
-			require.NoError(t, err)
-			assert.False(t, stored)
-			assert.Empty(t, env.SystemMail.Messages())
+			refused := testhelper.SiteRefusal(t, err, tc.status)
+			message := testhelper.SiteMessage(refused)
+			assert.Equal(t, tc.message, message)
+			stored := personalTokensNamed(t, env, fixtures.AcmeOwnerMembershipID, "unproven")
+			assert.Empty(t, stored)
+			mail := env.SystemMail.Messages()
+			assert.Empty(t, mail)
 		})
 	}
 }
 
-// A password change that lands after the proof and before the write refuses the token.
-func TestAProofGivenBeforeAPasswordChangeMintsNothing(t *testing.T) {
-	env := testhelper.Setup(t)
-	proven := env.User(t, fixtures.OwnerJohnID)
-	// test writes: the password changes between the read of the User and the mint
-	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteUserUpdateMe(t.Context(), &siteapi.SiteUpdateMeInput{
-		CurrentPassword: siteapi.NewOptString(fixtures.OwnerJohnPassword),
-		NewPassword:     siteapi.NewOptString("changed-meanwhile-1"),
-	})
-	require.NoError(t, err)
-	caller, err := env.Unscoped.Membership.Get(t.Context(), fixtures.AcmeOwnerMembershipID)
-	require.NoError(t, err)
-
-	// test writes: the mint on the outdated proof is the operation under test: its refusal is asserted
-	_, err = testhelper.Module[*apitokens.Module](env).MintPersonal(t.Context(), env.Unscoped.Scoped(fixtures.AcmeID), caller, apitokens.PersonalInput{
-		Name: "outdated", Scopes: []tokenscope.PersonalScope{tokenscope.PersonalScopeContactsRead},
-		User: proven, Proof: users.IdentityProof{Password: fixtures.OwnerJohnPassword},
-	})
-
-	require.ErrorIs(t, err, users.ErrSessionEnded)
-}
-
-// A Personal token is minted only for a Membership that has access where the token is written.
-func TestAMembershipWithoutAccessMintsNothing(t *testing.T) {
-	env := testhelper.Setup(t)
-	proven := env.User(t, fixtures.AcmeDomainJoinerDeactivatedID)
-	caller, err := env.Unscoped.Membership.Get(t.Context(), fixtures.AcmeDomainJoinerDeactivatedMembershipID)
-	require.NoError(t, err)
-
-	// test writes: the mint for a Deactivated member is the operation under test: its refusal is asserted
-	_, err = testhelper.Module[*apitokens.Module](env).MintPersonal(t.Context(), env.Unscoped.Scoped(fixtures.AcmeID), caller, apitokens.PersonalInput{
-		Name: "no access", Scopes: []tokenscope.PersonalScope{tokenscope.PersonalScopeContactsRead},
-		User: proven, Proof: users.IdentityProof{Password: fixtures.AcmeDomainJoinerDeactivatedPassword},
-	})
-
-	require.ErrorIs(t, err, workspaces.ErrNotFound)
-	stored, err := env.Unscoped.APIToken.Query().Where(apitoken.Name("no access")).Exist(t.Context())
-	require.NoError(t, err)
-	assert.False(t, stored)
-}
-
-// The scopes are bounded by the Role as it stands where the token is written.
-func TestAPersonalTokenIsBoundedByTheStoredRole(t *testing.T) {
-	env := testhelper.Setup(t)
-	proven := env.User(t, fixtures.AdminAliceID)
-	caller, err := env.Unscoped.Membership.Get(t.Context(), fixtures.AcmeAdminMembershipID)
-	require.NoError(t, err)
-	// test writes: the Role is lowered between the read of the Membership and the mint
-	_, err = env.SiteActor(t, fixtures.OwnerJohnEmail).SiteMembershipsUpdate(t.Context(),
-		&siteapi.SiteUpdateMembershipInput{Role: siteapi.SiteMembershipRoleMember},
-		siteapi.SiteMembershipsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), MembershipID: idStr(fixtures.AcmeAdminMembershipID)})
-	require.NoError(t, err)
-
-	// test writes: the mint on the outdated Role is the operation under test: its refusal is asserted
-	_, err = testhelper.Module[*apitokens.Module](env).MintPersonal(t.Context(), env.Unscoped.Scoped(fixtures.AcmeID), caller, apitokens.PersonalInput{
-		Name: "lowered meanwhile", Scopes: []tokenscope.PersonalScope{tokenscope.PersonalScopeWebhooksRead},
-		User: proven, Proof: users.IdentityProof{Password: fixtures.AdminAlicePassword},
-	})
-
-	require.ErrorIs(t, err, memberships.Refusal(memberships.PermWebhooksManage))
-	stored, err := env.Unscoped.APIToken.Query().Where(apitoken.Name("lowered meanwhile")).Exist(t.Context())
-	require.NoError(t, err)
-	assert.False(t, stored)
-}
-
-func TestTheOwnerIsMailedAboutANewPersonalToken(t *testing.T) {
+// What changed between the read of the User and of their Membership and the write of the token refuses the mint:
+// no request can stand in that gap, so the test hands the module what the request had read.
+func TestMintPersonalIsRefusedOnWhatChangedSinceTheRead(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	minted := mintedPersonal(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), siteapi.PersonalScopeContactsRead)
+	for name, tc := range map[string]struct {
+		userID, membershipID int64
+		password             string
+		epochsBehind         int64
+		readRole             memberrole.Role
+		scope                tokenscope.PersonalScope
+		refused              error
+	}{
+		// Every change of a password moves the session epoch.
+		"a password changed":   {fixtures.OwnerJohnID, fixtures.AcmeOwnerMembershipID, fixtures.OwnerJohnPassword, 1, memberrole.Owner, tokenscope.PersonalScopeContactsRead, users.ErrSessionEnded},
+		"a Membership ended":   {fixtures.AcmeDomainJoinerDeactivatedID, fixtures.AcmeDomainJoinerDeactivatedMembershipID, fixtures.AcmeDomainJoinerDeactivatedPassword, 0, memberrole.Member, tokenscope.PersonalScopeContactsRead, workspaces.ErrNotFound},
+		"the Role was lowered": {fixtures.MemberMaryID, fixtures.AcmeMemberMembershipID, fixtures.MemberMaryPassword, 0, memberrole.Admin, tokenscope.PersonalScopeWebhooksRead, memberships.Refusal(memberships.PermWebhooksManage)},
+	} {
+		t.Run(name, func(t *testing.T) {
+			proven := env.User(t, tc.userID)
+			proven.SessionEpoch -= tc.epochsBehind
+			caller, err := env.Unscoped.Membership.Get(t.Context(), tc.membershipID)
+			require.NoError(t, err)
+			caller.Role = tc.readRole
+			// The Membership was read while it stood.
+			caller.DeactivatedAt = nil
+			in := apitokens.PersonalInput{
+				Name: "outdated", Scopes: []tokenscope.PersonalScope{tc.scope}, User: proven, Proof: users.IdentityProof{Password: tc.password},
+			}
 
-	subject, body := lastSystemEmail(t, env)
-	assert.Equal(t, "A personal token was created for your Sphericon account", subject)
-	assert.Contains(t, body, "import script")
-	testhelper.TextLinkTo(t, body, pagelinks.WorkspacesWorkspaceIdSettingsApiKeys(testhelper.ID(fixtures.AcmeID)))
-	assert.NotContains(t, body, minted.Token)
+			// test writes: the mint on the outdated read is the operation under test: its refusal is asserted
+			_, err = testhelper.Module[*apitokens.Module](env).MintPersonal(t.Context(), env.Unscoped.Scoped(fixtures.AcmeID), caller, in)
+
+			require.ErrorIs(t, err, tc.refused)
+			stored := personalTokensNamed(t, env, tc.membershipID, "outdated")
+			assert.Empty(t, stored)
+		})
+	}
 }
 
-// passwordNotice changes John's password and returns the mail about it.
-func passwordNotice(t *testing.T, env *testhelper.TestEnv) (subject, body string) {
-	t.Helper()
-	// test writes: the password change is the operation under test: its Notice is asserted
-	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteUserUpdateMe(t.Context(), &siteapi.SiteUpdateMeInput{
-		CurrentPassword: siteapi.NewOptString(fixtures.OwnerJohnPassword),
-		NewPassword:     siteapi.NewOptString("changed-password-1"),
-	})
+func TestSitePersonalTokensCreateMailsTheOwnerOfTheToken(t *testing.T) {
+	env := testhelper.Setup(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SitePersonalTokensCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
+	form := fakePersonalTokenForm(gofakeit.New(1), fixtures.OwnerJohnPassword)
+	form.Name = "import script"
+
+	minted, err := john.SitePersonalTokensCreate(t.Context(), form, params)
+
 	require.NoError(t, err)
-	return lastSystemEmail(t, env)
+	mail := env.SystemMail.Messages()
+	recipients := testhelper.MailRecipients(mail)
+	require.Equal(t, []string{fixtures.OwnerJohnEmail}, recipients)
+	assert.Equal(t, "A personal token was created for your Sphericon account", mail[0].Subject)
+	assert.Contains(t, mail[0].Text, "import script")
+	assert.Contains(t, mail[0].Text, pagelinks.WorkspacesWorkspaceIdSettingsApiKeys(testhelper.ID(fixtures.AcmeID)).String())
+	assert.NotContains(t, mail[0].Text, minted.Token)
 }
 
+// A password change ends the sessions and no credential: its Notice says so and where they are.
 func TestThePasswordNoticeSaysThatTokensStayAndRevokesNone(t *testing.T) {
 	env := testhelper.Setup(t)
-	acme := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
-	minted := mintedPersonal(t, env, fixtures.OwnerJohnEmail, acme, siteapi.PersonalScopeContactsRead)
+	mel := env.SiteActor(t, fixtures.VehementMemberMelEmail)
+	form := fakeProfilePasswordForm(gofakeit.New(1), fixtures.VehementMemberMelPassword)
 
-	subject, body := passwordNotice(t, env)
+	_, err := mel.SiteUserUpdateMe(t.Context(), form)
 
-	assert.Equal(t, "Your Sphericon password changed", subject)
-	assert.Contains(t, body, "keep working")
-	testhelper.TextLinkTo(t, body, pagelinks.WorkspacesWorkspaceIdSettingsApiKeys(testhelper.ID(fixtures.AcmeID)))
-	works := env.ListContactsWith(t, minted.Token)
-	require.NoError(t, works)
+	require.NoError(t, err)
+	mail := env.SystemMail.Messages()
+	recipients := testhelper.MailRecipients(mail)
+	require.Equal(t, []string{fixtures.VehementMemberMelEmail}, recipients)
+	assert.Equal(t, "Your Sphericon password changed", mail[0].Subject)
+	assert.Contains(t, mail[0].Text, "keep working")
+	assert.Contains(t, mail[0].Text, pagelinks.WorkspacesWorkspaceIdSettingsApiKeys(testhelper.ID(fixtures.VehementID)).String())
+	revoked := personalTokenRevoked(t, env, fixtures.VehementMemberPersonalTokenID)
+	assert.False(t, revoked)
 }
 
-func TestThePasswordNoticeOfAUserWithNoCredentialSaysNothingOfThem(t *testing.T) {
+// A revoked credential does not keep working: Ash has one, and no other.
+func TestThePasswordNoticeOfAUserWithOnlyARevokedCredentialSaysNothingOfThem(t *testing.T) {
 	env := testhelper.Setup(t)
-	// test writes: John's fixture credentials, if any, are revoked so that he holds none
-	revoked := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteUserCredentialsDelete(t.Context())
-	require.NoError(t, revoked)
+	ash := env.SiteActor(t, fixtures.LarchAdminAshEmail)
+	form := fakeProfilePasswordForm(gofakeit.New(1), fixtures.LarchAdminAshPassword)
 
-	subject, body := passwordNotice(t, env)
+	_, err := ash.SiteUserUpdateMe(t.Context(), form)
 
-	assert.Equal(t, "Your Sphericon password changed", subject)
-	assert.NotContains(t, body, "keep working")
-	assert.NotContains(t, body, "/settings/api-keys")
+	require.NoError(t, err)
+	mail := env.SystemMail.Messages()
+	recipients := testhelper.MailRecipients(mail)
+	require.Equal(t, []string{fixtures.LarchAdminAshEmail}, recipients)
+	assert.Equal(t, "Your Sphericon password changed", mail[0].Subject)
+	assert.NotContains(t, mail[0].Text, "keep working")
+	assert.NotContains(t, mail[0].Text, "/settings/api-keys")
 }
 
 // Revoking all ends the caller's Personal tokens, records each as a single revocation is recorded,
 // takes no proof and leaves everyone else's.
-func TestAUserRevokesAllOfTheirCredentialsAtOnce(t *testing.T) {
+func TestSiteUserCredentialsDeleteRevokesEveryCredentialOfTheCaller(t *testing.T) {
 	env := testhelper.Setup(t)
-	vehement := testhelper.EID[siteapi.EntityID](fixtures.VehementID)
 	mel := env.SiteActor(t, fixtures.VehementMemberMelEmail)
 
 	err := mel.SiteUserCredentialsDelete(t.Context())
+
 	require.NoError(t, err)
-
-	melsAfter := env.ListContactsWith(t, melsToken)
-	testhelper.ExternalRefusal(t, melsAfter, http.StatusUnauthorized)
-	adasAfter := env.ListContactsWith(t, adasToken)
-	require.NoError(t, adasAfter)
-	listed := personalTokensOf(t, env, fixtures.VehementMemberMelEmail, vehement)
-	assert.Empty(t, listed)
-	recorded := lo.Filter(testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry), func(entry *events.AuditEntry, _ int) bool {
-		return entry.TargetID == testhelper.ID(fixtures.VehementMemberPersonalTokenID)
+	mels := personalTokenRevoked(t, env, fixtures.VehementMemberPersonalTokenID)
+	assert.True(t, mels)
+	adas := personalTokenRevoked(t, env, fixtures.VehementAdminPersonalTokenID)
+	assert.False(t, adas)
+	entries := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
+	recorded := lo.Map(entries, func(entry *events.AuditEntry, _ int) lo.Tuple2[string, string] {
+		return lo.T2(entry.TargetID, entry.Actor.ID)
 	})
-	actors := lo.Map(recorded, func(entry *events.AuditEntry, _ int) string { return entry.Actor.ID })
-	assert.Equal(t, []string{testhelper.ID(fixtures.VehementMemberMelID)}, actors)
-
-	// With nothing left it still succeeds.
-	again := mel.SiteUserCredentialsDelete(t.Context())
-	require.NoError(t, again)
+	assert.ElementsMatch(t, []lo.Tuple2[string, string]{
+		lo.T2(testhelper.ID(fixtures.VehementMemberPersonalTokenID), testhelper.ID(fixtures.VehementMemberMelID)),
+		lo.T2(testhelper.ID(fixtures.VehementMemberAgentConnectionID), testhelper.ID(fixtures.VehementMemberMelID)),
+	}, recorded)
 }
 
-func TestRevokingAllTakesASession(t *testing.T) {
+func TestSiteUserCredentialsDeleteWithNothingLeftSucceeds(t *testing.T) {
 	env := testhelper.Setup(t)
+	ash := env.SiteActor(t, fixtures.LarchAdminAshEmail)
 
-	err := env.SiteAnonymous(t).SiteUserCredentialsDelete(t.Context())
+	err := ash.SiteUserCredentialsDelete(t.Context())
 
-	require.ErrorContains(t, err, "code 401")
-	works := env.ListContactsWith(t, melsToken)
-	require.NoError(t, works)
+	require.NoError(t, err)
+	entries := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
+	assert.Empty(t, entries)
+}
+
+func TestSiteUserCredentialsDeleteTakesASession(t *testing.T) {
+	env := testhelper.Setup(t)
+	anonymous := env.SiteAnonymous(t)
+
+	err := anonymous.SiteUserCredentialsDelete(t.Context())
+
+	testhelper.SiteRefusal(t, err, http.StatusUnauthorized)
+	revoked := personalTokenRevoked(t, env, fixtures.VehementMemberPersonalTokenID)
+	assert.False(t, revoked)
 }

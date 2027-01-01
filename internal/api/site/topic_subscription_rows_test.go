@@ -261,10 +261,6 @@ type heldAnswer struct {
 	arrived, released chan struct{}
 }
 
-// subscriptionReceptionSecret signs the deliveries of a desk whose secret a Member entered
-// (dropped_function_test.go).
-const subscriptionReceptionSecret = "desk-secret"
-
 // managedSupportDeskExecution runs the support desk in the process.
 func managedSupportDeskExecution(t *testing.T, provider *integrationstest.ManagedSupportDesk) testhelper.Option {
 	t.Helper()

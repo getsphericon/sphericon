@@ -101,3 +101,47 @@
   refreshed_authorization_encrypted: '{{ encrypt "{\"AccessToken\":\"an-ended-token\",\"ExpiresAt\":\"2100-01-01T00:00:00Z\",\"RefreshOf\":\"062a2d0ff8dd2199accc52de4479079a0dd7edafe44c70c1adb700445f6af03d\"}" }}'
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+- id: 4600030
+  connection_id: 4600030
+  workspace_id: 4600000
+  refreshed_authorization_encrypted: '{{ encrypt "{\"AccessToken\":\"fixture-access-1\",\"RefreshToken\":\"fixture-refresh-1\",\"RefreshExpiresAt\":\"2100-01-01T00:00:00Z\",\"ExpiresAt\":\"2100-01-01T00:00:00Z\",\"RefreshOf\":\"062a2d0ff8dd2199accc52de4479079a0dd7edafe44c70c1adb700445f6af03d\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600031
+  connection_id: 4600031
+  workspace_id: 4600000
+  refreshed_authorization_encrypted: '{{ encrypt "{\"AccessToken\":\"fixture-access-1\",\"RefreshToken\":\"fixture-refresh-1\",\"RefreshExpiresAt\":\"2100-01-01T00:00:00Z\",\"ExpiresAt\":\"2026-01-01T00:00:00Z\",\"RefreshOf\":\"062a2d0ff8dd2199accc52de4479079a0dd7edafe44c70c1adb700445f6af03d\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600032
+  connection_id: 4600032
+  workspace_id: 4600000
+  refreshed_authorization_encrypted: '{{ encrypt "{\"AccessToken\":\"fixture-access-1\",\"ExpiresAt\":\"2026-01-01T00:00:00Z\",\"RefreshOf\":\"062a2d0ff8dd2199accc52de4479079a0dd7edafe44c70c1adb700445f6af03d\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600033
+  connection_id: 4600033
+  workspace_id: 4600000
+  refreshed_authorization_encrypted: '{{ encrypt (printf "{\"AccessToken\":\"fixture-access-1\",\"ExpiresAt\":\"2100-01-01T00:00:00Z\",\"RefreshOf\":\"062a2d0ff8dd2199accc52de4479079a0dd7edafe44c70c1adb700445f6af03d\",\"ReplacedAt\":\"%s\"}" (isoDaysAhead 1)) }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600040
+  connection_id: 4600040
+  workspace_id: 4600000
+  refreshed_authorization_encrypted: '{{ encrypt "{\"AccessToken\":\"another-access\",\"RefreshToken\":\"another-refresh\",\"ExpiresAt\":\"2100-01-01T00:00:00Z\",\"RefreshExpiresAt\":\"2100-01-01T00:00:00Z\",\"GrantedScopes\":[\"read_customers\"],\"Settings\":{\"zone\":\"example-zone\",\"accessKey\":\"example-access-key\"},\"RefreshOf\":\"0000000000000000000000000000000000000000000000000000000000000000\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600041
+  connection_id: 4600041
+  workspace_id: 4600000
+  grant_operation: an-abandoned-refresh
+  grant_lease_ends_at: '{{hoursAgo 1}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600042
+  connection_id: 4600042
+  workspace_id: 4600000
+  grant_operation: a-revocation
+  grant_lease_ends_at: '{{daysAhead 1}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

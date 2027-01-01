@@ -11,16 +11,26 @@ import (
 	providerexec "github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/integrationstest"
+	"github.com/riverqueue/river"
+	"github.com/riverqueue/river/rivertype"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/connectionimportstream"
+	"github.com/getsphericon/sphericon/ent/connectionsyncrun"
+	"github.com/getsphericon/sphericon/ent/event"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/jobs"
+	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/importstream"
+	"github.com/getsphericon/sphericon/internal/vocabulary/syncrun"
 )
 
 // hookedDesk is the support desk whose second history page a test meets before it is read: the
@@ -75,374 +85,6 @@ func (d *hookedDesk) ReadImportPage(ctx context.Context, req *v1.ReadImportPageR
 	return d.LifecycleSupportDesk.ReadImportPage(ctx, req)
 }
 
-// deskImport is a configured, never started import of the desk's ticket closures.
-type deskImport struct {
-	env        *testhelper.TestEnv
-	desk       *hookedDesk
-	clock      *testhelper.Clock
-	owner      *siteapi.Client
-	workspace  siteapi.EntityID
-	connection siteapi.EntityID
-}
-
-func setupDeskImport(t *testing.T, mode string) *deskImport {
-	t.Helper()
-	return setupImportOf(t, mode, (*hookedDesk).Provider)
-}
-
-// setupImportOf is setupDeskImport over the adapter wrap makes of the desk.
-func setupImportOf(t *testing.T, mode string, wrap func(*hookedDesk) providerexec.Provider) *deskImport {
-	t.Helper()
-	desk := &hookedDesk{LifecycleSupportDesk: &integrationstest.LifecycleSupportDesk{PersonEmail: fixtures.ContactAliceEmail}}
-	adapter := wrap(desk)
-	execution := testhelper.WithEmbeddedProvider(adapter)
-	if mode == "grpc" {
-		execution = testhelper.ConfiguredProviderExecution(t, adapter)
-	}
-	clock := testhelper.NewClock(time.Now())
-	env := testhelper.Setup(t, execution, testhelper.WithClock(clock.Now), supportDeskJourneyFixtures())
-	d := &deskImport{env: env, desk: desk, clock: clock, owner: env.SiteActor(t, fixtures.OwnerJohnEmail), workspace: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)}
-	// test writes: authorize the desk the test imports from.
-	account, err := d.owner.SiteConnectionsCreate(t.Context(), &siteapi.SiteCreateConnectionInput{
-		ProviderID: integrationstest.SupportDeskProviderID, Name: "Support desk", Authorization: siteapi.ConnectionSettings{"apiKey": "desk-key"},
-	}, siteapi.SiteConnectionsCreateParams{WorkspaceID: d.workspace})
-	require.NoError(t, err)
-	d.connection = account.ID
-	// test writes: configure the stream the test imports.
-	saved, err := d.owner.SiteStreamImportsUpdate(t.Context(), &siteapi.SetStreamImportInput{
-		SyncMode: "backfill", Parameters: siteapi.ImportStreamParameters{},
-	}, siteapi.SiteStreamImportsUpdateParams{WorkspaceID: d.workspace, ConnectionID: d.connection, StreamID: "closures"})
-	require.NoError(t, err)
-	require.Equal(t, siteapi.StreamImportStateIdle, saved.State)
-	return d
-}
-
-func (d *deskImport) read(t *testing.T, client *siteapi.Client) *siteapi.StreamImport {
-	t.Helper()
-	run, err := client.SiteStreamImportsGet(t.Context(), siteapi.SiteStreamImportsGetParams{WorkspaceID: d.workspace, ConnectionID: d.connection, StreamID: "closures"})
-	require.NoError(t, err)
-	return run
-}
-
-func (d *deskImport) start(ctx context.Context, client *siteapi.Client) (*siteapi.StreamImport, error) {
-	// test writes: the run is the operation under test.
-	return client.SiteStreamImportsStart(ctx, siteapi.SiteStreamImportsStartParams{WorkspaceID: d.workspace, ConnectionID: d.connection, StreamID: "closures"})
-}
-
-func (d *deskImport) pause(ctx context.Context, client *siteapi.Client) (*siteapi.StreamImport, error) {
-	// test writes: the run is the operation under test.
-	return client.SiteStreamImportsPause(ctx, siteapi.SiteStreamImportsPauseParams{WorkspaceID: d.workspace, ConnectionID: d.connection, StreamID: "closures"})
-}
-
-func (d *deskImport) resume(ctx context.Context, client *siteapi.Client) (*siteapi.StreamImport, error) {
-	// test writes: the run is the operation under test.
-	return client.SiteStreamImportsResume(ctx, siteapi.SiteStreamImportsResumeParams{WorkspaceID: d.workspace, ConnectionID: d.connection, StreamID: "closures"})
-}
-
-// work runs the queued imports until none waits to run at once.
-func (d *deskImport) work(t *testing.T) {
-	t.Helper()
-	d.env.PerformEnqueuedJobs(t, connections.StreamReadArgs{})
-}
-
-func (d *deskImport) assertRecordedOnce(t *testing.T) {
-	t.Helper()
-	history, err := d.owner.SiteEventsList(t.Context(), siteapi.SiteEventsListParams{WorkspaceID: d.workspace, Action: siteapi.NewOptString("Ticket Closed")})
-	require.NoError(t, err)
-	assert.ElementsMatch(t, []string{`"old-a"`, `"old-b"`}, closureTickets(history.Items))
-}
-
-func inBothModes(t *testing.T, test func(t *testing.T, d *deskImport)) {
-	t.Helper()
-	for _, mode := range []string{"embedded", "grpc"} {
-		t.Run(mode, func(t *testing.T) { test(t, setupDeskImport(t, mode)) })
-	}
-}
-
-func TestSiteStreamImportRunsInTheBackground(t *testing.T) {
-	inBothModes(t, func(t *testing.T, d *deskImport) {
-		t.Helper()
-		ctx := t.Context()
-		member := d.env.SiteActor(t, fixtures.MemberMaryEmail)
-		_, err := d.start(ctx, member)
-		testhelper.SiteRefusal(t, err, http.StatusForbidden)
-
-		started, err := d.start(ctx, d.owner)
-		require.NoError(t, err)
-		assert.Equal(t, siteapi.StreamImportStateRunning, started.State)
-		_, err = d.start(ctx, d.owner)
-		testhelper.SiteRefusal(t, err, http.StatusConflict)
-		now1 := d.read(t, member)
-		assert.Equal(t, siteapi.StreamImportStateRunning, now1.State, "a Member without the Permission sees the run")
-		_, err = d.pause(ctx, member)
-		testhelper.SiteRefusal(t, err, http.StatusForbidden)
-		_, err = d.resume(ctx, member)
-		testhelper.SiteRefusal(t, err, http.StatusForbidden)
-
-		d.work(t)
-		done := d.read(t, member)
-		assert.Equal(t, siteapi.StreamImportStateComplete, done.State)
-		assert.Equal(t, siteapi.StreamImportProgress{Created: 2, Skipped: 2}, done.Progress)
-		d.assertRecordedOnce(t)
-		_, err = d.resume(ctx, d.owner)
-		testhelper.SiteRefusal(t, err, http.StatusConflict)
-
-		again, err := d.start(ctx, d.owner)
-		require.NoError(t, err)
-		assert.Equal(t, siteapi.StreamImportProgress{}, again.Progress, "a new run starts from the beginning")
-		d.work(t)
-		now2 := d.read(t, d.owner)
-		assert.Equal(t, siteapi.StreamImportProgress{Skipped: 4}, now2.Progress)
-		d.assertRecordedOnce(t)
-	})
-}
-
-func TestSiteStreamImportRetriesFromTheCommittedPage(t *testing.T) {
-	inBothModes(t, func(t *testing.T, d *deskImport) {
-		t.Helper()
-		var down atomic.Bool
-		down.Store(true)
-		d.desk.betweenPages = func() error {
-			if down.Load() {
-				return errors.New("desk outage")
-			}
-			return nil
-		}
-		_, err := d.start(t.Context(), d.owner)
-		require.NoError(t, err)
-		d.work(t)
-		waiting := d.read(t, d.owner)
-		assert.Equal(t, siteapi.StreamImportStateRunning, waiting.State)
-		assert.EqualValues(t, 1, waiting.Progress.Created)
-
-		down.Store(false)
-		d.env.RunScheduledJobs(t, connections.StreamReadArgs{})
-		d.work(t)
-		now3 := d.read(t, d.owner)
-		assert.Equal(t, siteapi.StreamImportStateComplete, now3.State)
-		d.assertRecordedOnce(t)
-	})
-}
-
-func TestSiteStreamImportFailsAfterRepeatedFailuresAndResumes(t *testing.T) {
-	inBothModes(t, func(t *testing.T, d *deskImport) {
-		t.Helper()
-		down := true
-		d.desk.betweenPages = func() error {
-			if down {
-				return errors.New("desk outage")
-			}
-			return nil
-		}
-		_, err := d.start(t.Context(), d.owner)
-		require.NoError(t, err)
-		d.work(t)
-		for range 7 {
-			d.env.RunScheduledJobs(t, connections.StreamReadArgs{})
-			d.work(t)
-		}
-		failed := d.read(t, d.owner)
-		require.Equal(t, siteapi.StreamImportStateFailed, failed.State)
-		assert.EqualValues(t, 1, failed.Progress.Created)
-
-		down = false
-		resumed, err := d.resume(t.Context(), d.owner)
-		require.NoError(t, err)
-		assert.Equal(t, siteapi.StreamImportStateRunning, resumed.State)
-		d.work(t)
-		now4 := d.read(t, d.owner)
-		assert.Equal(t, siteapi.StreamImportStateComplete, now4.State)
-		d.assertRecordedOnce(t)
-	})
-}
-
-func TestSiteStreamImportContinuesPastItsTimeLimit(t *testing.T) {
-	inBothModes(t, func(t *testing.T, d *deskImport) {
-		t.Helper()
-		d.desk.betweenPages = func() error {
-			d.clock.Advance(time.Hour)
-			return nil
-		}
-		_, err := d.start(t.Context(), d.owner)
-		require.NoError(t, err)
-		d.work(t)
-		now5 := d.read(t, d.owner)
-		assert.Equal(t, siteapi.StreamImportStateComplete, now5.State)
-		d.assertRecordedOnce(t)
-	})
-}
-
-func TestSiteStreamImportPausesAndResumes(t *testing.T) {
-	inBothModes(t, func(t *testing.T, d *deskImport) {
-		t.Helper()
-		ctx := context.WithoutCancel(t.Context())
-		d.desk.betweenPages = func() error {
-			d.desk.betweenPages = nil
-			// test writes: a Member pauses while the second page is being read.
-			_, err := d.pause(ctx, d.owner)
-			assert.NoError(t, err)
-			return nil
-		}
-		_, err := d.start(ctx, d.owner)
-		require.NoError(t, err)
-		d.work(t)
-		paused := d.read(t, d.owner)
-		assert.Equal(t, siteapi.StreamImportStatePaused, paused.State)
-		assert.EqualValues(t, 1, paused.Progress.Created, "the page read while pausing moves nothing")
-
-		_, err = d.resume(ctx, d.owner)
-		require.NoError(t, err)
-		d.work(t)
-		done := d.read(t, d.owner)
-		assert.Equal(t, siteapi.StreamImportStateComplete, done.State)
-		assert.Equal(t, siteapi.StreamImportProgress{Created: 2, Skipped: 2}, done.Progress)
-		d.assertRecordedOnce(t)
-	})
-}
-
-func TestSiteStreamImportFollowsItsConnectionsPause(t *testing.T) {
-	inBothModes(t, func(t *testing.T, d *deskImport) {
-		t.Helper()
-		ctx := context.WithoutCancel(t.Context())
-		d.desk.betweenPages = func() error {
-			d.desk.betweenPages = nil
-			// test writes: a Member pauses the Connection while the second page is being read.
-			_, err := d.owner.SiteConnectionsPause(ctx, siteapi.SiteConnectionsPauseParams{WorkspaceID: d.workspace, ConnectionID: d.connection})
-			assert.NoError(t, err)
-			return nil
-		}
-		_, err := d.start(ctx, d.owner)
-		require.NoError(t, err)
-		d.work(t)
-		paused := d.read(t, d.owner)
-		assert.Equal(t, siteapi.StreamImportStatePaused, paused.State)
-		assert.EqualValues(t, 1, paused.Progress.Created)
-		_, err = d.resume(ctx, d.owner)
-		testhelper.SiteRefusal(t, err, http.StatusConflict)
-		_, err = d.start(ctx, d.owner)
-		testhelper.SiteRefusal(t, err, http.StatusConflict)
-
-		_, err = d.owner.SiteConnectionsResume(ctx, siteapi.SiteConnectionsResumeParams{WorkspaceID: d.workspace, ConnectionID: d.connection})
-		require.NoError(t, err)
-		d.env.EnqueueJob(t, jobs.SweepStreamImportsArgs{})
-		d.env.PerformEnqueuedJobs(t, jobs.SweepStreamImportsArgs{}, connections.StreamReadArgs{})
-		now6 := d.read(t, d.owner)
-		assert.Equal(t, siteapi.StreamImportStateComplete, now6.State)
-		d.assertRecordedOnce(t)
-	})
-}
-
-// A Connection whose settings cannot be read stops alone (ADR 0349): its run waits, as a paused
-// Connection's does, and goes on once the settings read again.
-func TestSiteStreamImportWaitsForAStoppedConnection(t *testing.T) {
-	inBothModes(t, func(t *testing.T, d *deskImport) {
-		t.Helper()
-		ctx := context.WithoutCancel(t.Context())
-		keyset, err := secrets.GenerateKeysetBase64()
-		require.NoError(t, err)
-		lost, err := secrets.NewCipher(keyset)
-		require.NoError(t, err)
-		judge := func(cipher *secrets.Cipher) {
-			// test writes: the background job of an Instance, with the key the settings open for or another.
-			review(ctx, t, d.env, cipher, testhelper.RunningOnly(t, d.desk.Manifest()))
-		}
-		d.desk.betweenPages = func() error {
-			d.desk.betweenPages = nil
-			judge(lost)
-			return nil
-		}
-		_, err = d.start(ctx, d.owner)
-		require.NoError(t, err)
-		d.work(t)
-		waiting := d.read(t, d.owner)
-		assert.Equal(t, siteapi.StreamImportStatePaused, waiting.State)
-		assert.EqualValues(t, 1, waiting.Progress.Created)
-		_, err = d.start(ctx, d.owner)
-		testhelper.SiteRefusal(t, err, http.StatusConflict)
-		_, err = d.resume(ctx, d.owner)
-		testhelper.SiteRefusal(t, err, http.StatusConflict)
-		d.env.EnqueueJob(t, jobs.SweepStreamImportsArgs{})
-		d.env.PerformEnqueuedJobs(t, jobs.SweepStreamImportsArgs{}, connections.StreamReadArgs{})
-		held := d.read(t, d.owner)
-		assert.Equal(t, waiting, held)
-
-		judge(d.env.Cipher)
-		d.env.EnqueueJob(t, jobs.SweepStreamImportsArgs{})
-		d.env.PerformEnqueuedJobs(t, jobs.SweepStreamImportsArgs{}, connections.StreamReadArgs{})
-		done := d.read(t, d.owner)
-		assert.Equal(t, siteapi.StreamImportStateComplete, done.State)
-		d.assertRecordedOnce(t)
-	})
-}
-
-// A resume reads at once, though a try of the paused run still waits for its retry.
-func TestSiteStreamImportResumedReadsAtOnce(t *testing.T) {
-	inBothModes(t, func(t *testing.T, d *deskImport) {
-		t.Helper()
-		ctx := t.Context()
-		var down atomic.Bool
-		down.Store(true)
-		d.desk.betweenPages = func() error {
-			if down.Load() {
-				return errors.New("desk outage")
-			}
-			return nil
-		}
-		_, err := d.start(ctx, d.owner)
-		require.NoError(t, err)
-		d.work(t)
-		_, err = d.pause(ctx, d.owner)
-		require.NoError(t, err)
-		down.Store(false)
-
-		_, err = d.resume(ctx, d.owner)
-		require.NoError(t, err)
-		d.work(t)
-
-		done := d.read(t, d.owner)
-		assert.Equal(t, siteapi.StreamImportStateComplete, done.State)
-	})
-}
-
-// A service that throttles the account, or a read of it, has the import wait: nothing is counted
-// against the run, however long it lasts (ADR 0351).
-func TestSiteStreamImportWaitsOutAThrottle(t *testing.T) {
-	inBothModes(t, func(t *testing.T, d *deskImport) {
-		t.Helper()
-		var throttled atomic.Bool
-		throttled.Store(true)
-		d.desk.betweenPages = func() error {
-			if throttled.Load() {
-				return errThrottledPage
-			}
-			return nil
-		}
-		_, err := d.start(t.Context(), d.owner)
-		require.NoError(t, err)
-		d.work(t)
-		for i := range 20 {
-			// The reads are throttled first, then the check before them too.
-			d.desk.throttled.Store(i >= 10)
-			d.env.RunScheduledJobs(t, connections.StreamReadArgs{})
-			d.work(t)
-		}
-		waiting := d.read(t, d.owner)
-		assert.Equal(t, siteapi.StreamImportStateRunning, waiting.State)
-		runs := syncRuns(t, d.owner, streamImportAt{WorkspaceID: d.workspace, ConnectionID: d.connection, StreamID: "closures"})
-		results := lo.Map(runs, func(r siteapi.SyncRun, _ int) siteapi.SyncRunState { return r.RunState })
-		assert.Equal(t, []siteapi.SyncRunState{siteapi.SyncRunStateRunning}, results)
-
-		throttled.Store(false)
-		d.desk.throttled.Store(false)
-		d.env.RunScheduledJobs(t, connections.StreamReadArgs{})
-		d.work(t)
-
-		done := d.read(t, d.owner)
-		assert.Equal(t, siteapi.StreamImportStateComplete, done.State)
-		d.assertRecordedOnce(t)
-	})
-}
-
 // streamImportAt is the address of one stream's import, as the site operations take it.
 type streamImportAt = siteapi.SiteStreamImportsGetParams
 
@@ -455,27 +97,513 @@ func saveStreamImport(t *testing.T, client *siteapi.Client, at streamImportAt, i
 	return saved
 }
 
-// runImport starts the import at, works the queued imports and reads where the run stands.
-func runStreamImport(t *testing.T, env *testhelper.TestEnv, client *siteapi.Client, at streamImportAt) *siteapi.StreamImport {
-	t.Helper()
-	// test writes: start the run whose effects the test asserts.
-	_, err := client.SiteStreamImportsStart(t.Context(), siteapi.SiteStreamImportsStartParams(at))
-	require.NoError(t, err)
-	env.PerformEnqueuedJobs(t, connections.StreamReadArgs{})
-	return readStreamImport(t, client, at)
+// tideEnv is the app over the Workspace Tidewater, which has one Connection for each state an import, a
+// reconciliation or an authorization may be in. Its clock stands half an hour after what the fixtures have due.
+type tideEnv struct {
+	*testhelper.TestEnv
+
+	clock *testhelper.Clock
 }
 
-// retryImport works the imports waiting to be tried again and reads where the run at stands.
-func retryStreamImport(t *testing.T, env *testhelper.TestEnv, client *siteapi.Client, at streamImportAt) *siteapi.StreamImport {
+func newTideEnv(t *testing.T, opts ...testhelper.Option) *tideEnv {
 	t.Helper()
-	env.RunScheduledJobs(t, connections.StreamReadArgs{})
-	env.PerformEnqueuedJobs(t, connections.StreamReadArgs{})
-	return readStreamImport(t, client, at)
+	clock := testhelper.NewClock(time.Now())
+	env := testhelper.Setup(t, append([]testhelper.Option{testhelper.WithClock(clock.Now)}, opts...)...)
+	clock.Set(env.FixturesNow().Add(90 * time.Minute))
+	return &tideEnv{TestEnv: env, clock: clock}
 }
 
-func readStreamImport(t *testing.T, client *siteapi.Client, at streamImportAt) *siteapi.StreamImport {
+// work runs the job of the stream once, for a minute at most.
+func (e *tideEnv) work(ctx context.Context, connectionID int64, stream string) jobrun.Outcome {
+	return e.workIn(ctx, fixtures.TidewaterID, connectionID, stream)
+}
+
+// workIn is work for a stream of another Workspace.
+func (e *tideEnv) workIn(ctx context.Context, workspaceID, connectionID int64, stream string) jobrun.Outcome {
+	queue := connections.StreamReadArgs{}.InsertOpts().Queue
+	ctx = providerexecutor.InWorkers(ctx, queue, jobs.Queues()[queue].MaxWorkers)
+	// test writes: the job is the operation under test
+	return testhelper.Module[*connections.Module](e.TestEnv).WorkStream(ctx, e.DB.Scoped(workspaceID),
+		connections.ImportTarget{ConnectionID: connectionID, StreamID: stream}, e.clock.Now().Add(time.Minute))
+}
+
+func (e *tideEnv) streamRow(t *testing.T, connectionID int64, stream string) *ent.ConnectionImportStream {
 	t.Helper()
-	run, err := client.SiteStreamImportsGet(t.Context(), at)
+	row, err := e.Unscoped.ConnectionImportStream.Query().
+		Where(connectionimportstream.ConnectionID(connectionID), connectionimportstream.StreamID(stream)).Only(t.Context())
 	require.NoError(t, err)
-	return run
+	return row
+}
+
+// runsOf are the Sync runs of the stream, oldest first.
+func (e *tideEnv) runsOf(t *testing.T, connectionID int64, stream string) []*ent.ConnectionSyncRun {
+	t.Helper()
+	rows, err := e.Unscoped.ConnectionSyncRun.Query().
+		Where(connectionsyncrun.ConnectionID(connectionID), connectionsyncrun.StreamID(stream)).
+		Order(ent.Asc(connectionsyncrun.FieldID)).All(t.Context())
+	require.NoError(t, err)
+	return rows
+}
+
+// tickets are the tickets of the closures recorded in Tidewater.
+func (e *tideEnv) tickets(t *testing.T) []any {
+	t.Helper()
+	rows, err := e.Unscoped.Event.Query().Where(event.WorkspaceID(fixtures.TidewaterID), event.Action("Ticket Closed")).All(t.Context())
+	require.NoError(t, err)
+	return lo.Map(rows, func(row *ent.Event, _ int) any { return row.Properties["ticket"] })
+}
+
+// closureDesk is the support desk of Tidewater, which tells where each read of its closures started.
+type closureDesk struct {
+	*hookedDesk
+
+	reads []string
+}
+
+func newClosureDesk() *closureDesk {
+	return &closureDesk{hookedDesk: &hookedDesk{LifecycleSupportDesk: &integrationstest.LifecycleSupportDesk{PersonEmail: fixtures.ContactTidewaterReaderEmail}}}
+}
+
+func (d *closureDesk) Provider() providerexec.Provider {
+	provider := d.hookedDesk.Provider()
+	provider.ImportStreams = d
+	return provider
+}
+
+func (d *closureDesk) ReadImportPage(ctx context.Context, req *v1.ReadImportPageRequest) (*v1.ReadImportPageResponse, error) {
+	d.reads = append(d.reads, string(req.GetCheckpoint()))
+	return d.hookedDesk.ReadImportPage(ctx, req)
+}
+
+// secondPage is where the history of the desk goes on after its first page.
+const secondPage = "\x00\xff\x2a"
+
+// executionModes are the ways the app reaches an adapter.
+var executionModes = []string{"embedded", "grpc"}
+
+func adapterExecution(t *testing.T, provider providerexec.Provider, mode string) testhelper.Option {
+	t.Helper()
+	if mode == "grpc" {
+		return testhelper.ConfiguredProviderExecution(t, provider)
+	}
+	return testhelper.WithEmbeddedProvider(provider)
+}
+
+func closuresOf(connectionID int64) streamImportAt {
+	return streamImportAt{WorkspaceID: eid(fixtures.TidewaterID), ConnectionID: eid(connectionID), StreamID: "closures"}
+}
+
+// queuedReads are the Connections whose streams wait for a worker.
+func (e *tideEnv) queuedReads(t *testing.T) []int64 {
+	t.Helper()
+	return lo.Map(e.JobsOf(t, connections.StreamReadArgs{}.Kind()), func(args map[string]any, _ int) int64 {
+		return int64(args["connection_id"].(float64))
+	})
+}
+
+// A start reads the history from its beginning, also of an import that ended or was given up.
+func TestSiteStreamImportsStart(t *testing.T) {
+	for name, connectionID := range map[string]int64{
+		"before its first run": fixtures.ConnectionTidewaterIdleDeskID,
+		"read to its end":      fixtures.ConnectionTidewaterFinishedDeskID,
+		"on hold":              fixtures.ConnectionTidewaterHaltedDeskID,
+		"given up":             fixtures.ConnectionTidewaterGivenUpDeskID,
+	} {
+		for _, mode := range executionModes {
+			t.Run(name+" "+mode, func(t *testing.T) {
+				env := newTideEnv(t, adapterExecution(t, newClosureDesk().Provider(), mode))
+				owner := env.SiteActor(t, fixtures.TidewaterOwnerEmail)
+
+				started, err := owner.SiteStreamImportsStart(t.Context(), siteapi.SiteStreamImportsStartParams(closuresOf(connectionID)))
+
+				require.NoError(t, err)
+				assert.Equal(t, siteapi.StreamImportStateRunning, started.State)
+				assert.Equal(t, siteapi.StreamImportProgress{}, started.Progress)
+				row := env.streamRow(t, connectionID, "closures")
+				assert.Empty(t, row.Checkpoint)
+				queued := env.queuedReads(t)
+				assert.Equal(t, []int64{connectionID}, queued)
+			})
+		}
+	}
+}
+
+// A Member without the Permission sees a run and moves none.
+func TestSiteStreamImportsAreMovedByWhoManagesIntegrations(t *testing.T) {
+	type move func(ctx context.Context, member *siteapi.Client, at streamImportAt) error
+	for name, tc := range map[string]struct {
+		connectionID int64
+		move         move
+	}{
+		"start": {fixtures.ConnectionTidewaterIdleDeskID, func(ctx context.Context, member *siteapi.Client, at streamImportAt) error {
+			_, err := member.SiteStreamImportsStart(ctx, siteapi.SiteStreamImportsStartParams(at))
+			return err
+		}},
+		"pause": {fixtures.ConnectionTidewaterHalfwayDeskID, func(ctx context.Context, member *siteapi.Client, at streamImportAt) error {
+			_, err := member.SiteStreamImportsPause(ctx, siteapi.SiteStreamImportsPauseParams(at))
+			return err
+		}},
+		"resume": {fixtures.ConnectionTidewaterHaltedDeskID, func(ctx context.Context, member *siteapi.Client, at streamImportAt) error {
+			_, err := member.SiteStreamImportsResume(ctx, siteapi.SiteStreamImportsResumeParams(at))
+			return err
+		}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := newTideEnv(t, testhelper.WithEmbeddedProvider(newClosureDesk().Provider()))
+			member := env.SiteActor(t, fixtures.TidewaterMemberEmail)
+			before := env.streamRow(t, tc.connectionID, "closures")
+
+			err := tc.move(t.Context(), member, closuresOf(tc.connectionID))
+
+			testhelper.SiteRefusal(t, err, http.StatusForbidden)
+			after := env.streamRow(t, tc.connectionID, "closures")
+			assert.Equal(t, before.ImportState, after.ImportState)
+			assert.Equal(t, before.Revision, after.Revision)
+		})
+	}
+}
+
+// An import that runs is not started beside itself, and one of a held Connection waits for it: paused by a
+// Member, or stopped since its settings cannot be read (ADR 0349).
+func TestSiteStreamImportsStartIsRefused(t *testing.T) {
+	for name, connectionID := range map[string]int64{
+		"while it runs":          fixtures.ConnectionTidewaterHalfwayDeskID,
+		"of a paused Connection": fixtures.ConnectionTidewaterRestingDeskID,
+		"of a stopped one":       fixtures.ConnectionTidewaterUnreadableDeskID,
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := newTideEnv(t, testhelper.WithEmbeddedProvider(newClosureDesk().Provider()))
+			owner := env.SiteActor(t, fixtures.TidewaterOwnerEmail)
+			before := env.streamRow(t, connectionID, "closures")
+
+			_, err := owner.SiteStreamImportsStart(t.Context(), siteapi.SiteStreamImportsStartParams(closuresOf(connectionID)))
+
+			testhelper.SiteRefusal(t, err, http.StatusConflict)
+			after := env.streamRow(t, connectionID, "closures")
+			assert.Equal(t, before.Checkpoint, after.Checkpoint)
+			assert.Equal(t, before.Revision, after.Revision)
+		})
+	}
+}
+
+func TestSiteStreamImportsPauseKeepsThePosition(t *testing.T) {
+	env := newTideEnv(t, testhelper.WithEmbeddedProvider(newClosureDesk().Provider()))
+	owner := env.SiteActor(t, fixtures.TidewaterOwnerEmail)
+
+	paused, err := owner.SiteStreamImportsPause(t.Context(), siteapi.SiteStreamImportsPauseParams(closuresOf(fixtures.ConnectionTidewaterHalfwayDeskID)))
+
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.StreamImportStatePaused, paused.State)
+	assert.Equal(t, siteapi.StreamImportProgress{Created: 1}, paused.Progress)
+	row := env.streamRow(t, fixtures.ConnectionTidewaterHalfwayDeskID, "closures")
+	assert.Equal(t, secondPage, string(row.Checkpoint))
+}
+
+func TestSiteStreamImportsResumeGoesOnFromThePosition(t *testing.T) {
+	for name, connectionID := range map[string]int64{
+		"paused": fixtures.ConnectionTidewaterHaltedDeskID,
+		"failed": fixtures.ConnectionTidewaterGivenUpDeskID,
+	} {
+		for _, mode := range executionModes {
+			t.Run(name+" "+mode, func(t *testing.T) {
+				env := newTideEnv(t, adapterExecution(t, newClosureDesk().Provider(), mode))
+				owner := env.SiteActor(t, fixtures.TidewaterOwnerEmail)
+
+				resumed, err := owner.SiteStreamImportsResume(t.Context(), siteapi.SiteStreamImportsResumeParams(closuresOf(connectionID)))
+
+				require.NoError(t, err)
+				assert.Equal(t, siteapi.StreamImportStateRunning, resumed.State)
+				assert.Equal(t, siteapi.StreamImportProgress{Created: 1}, resumed.Progress)
+				row := env.streamRow(t, connectionID, "closures")
+				assert.Equal(t, secondPage, string(row.Checkpoint))
+				assert.Zero(t, row.Progress.Failures, "the failures before are not counted against it")
+				queued := env.queuedReads(t)
+				assert.Equal(t, []int64{connectionID}, queued)
+			})
+		}
+	}
+}
+
+func TestSiteStreamImportsResumeIsRefused(t *testing.T) {
+	for name, connectionID := range map[string]int64{
+		"with nothing to resume": fixtures.ConnectionTidewaterFinishedDeskID,
+		"of a paused Connection": fixtures.ConnectionTidewaterRestingDeskID,
+		"of a stopped one":       fixtures.ConnectionTidewaterUnreadableDeskID,
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := newTideEnv(t, testhelper.WithEmbeddedProvider(newClosureDesk().Provider()))
+			owner := env.SiteActor(t, fixtures.TidewaterOwnerEmail)
+			before := env.streamRow(t, connectionID, "closures")
+
+			_, err := owner.SiteStreamImportsResume(t.Context(), siteapi.SiteStreamImportsResumeParams(closuresOf(connectionID)))
+
+			testhelper.SiteRefusal(t, err, http.StatusConflict)
+			after := env.streamRow(t, connectionID, "closures")
+			assert.Equal(t, before.ImportState, after.ImportState)
+			assert.Equal(t, before.Revision, after.Revision)
+		})
+	}
+}
+
+// A resume reads at once, though a try of the paused run still waits for its retry.
+func TestSiteStreamImportsResumeReadsAtOnce(t *testing.T) {
+	env := newTideEnv(t, testhelper.WithEmbeddedProvider(newClosureDesk().Provider()))
+	// test writes: no fixture holds a queued job, and the one that waits is what the resume must overtake
+	_, err := testhelper.RiverClientOn(t, env.SQLDB).Insert(t.Context(), connections.StreamReadArgs{
+		WorkspaceID: fixtures.TidewaterID, ConnectionID: fixtures.ConnectionTidewaterHaltedDeskID, StreamID: "closures",
+	}, &river.InsertOpts{ScheduledAt: time.Now().Add(time.Hour)})
+	require.NoError(t, err)
+	owner := env.SiteActor(t, fixtures.TidewaterOwnerEmail)
+
+	_, err = owner.SiteStreamImportsResume(t.Context(), siteapi.SiteStreamImportsResumeParams(closuresOf(fixtures.ConnectionTidewaterHaltedDeskID)))
+
+	require.NoError(t, err)
+	waiting := lo.Map(env.JobRowsOf(t, connections.StreamReadArgs{}.Kind()), func(row *rivertype.JobRow, _ int) bool {
+		return row.ScheduledAt.After(time.Now().Add(time.Minute))
+	})
+	assert.Equal(t, []bool{false}, waiting)
+}
+
+// The import of a held Connection reads as paused, which it is until the Connection goes on.
+func TestSiteStreamImportsGetSaysWhereARunStands(t *testing.T) {
+	for name, tc := range map[string]struct {
+		connectionID int64
+		want         siteapi.StreamImportState
+	}{
+		"running":                {fixtures.ConnectionTidewaterHalfwayDeskID, siteapi.StreamImportStateRunning},
+		"of a paused Connection": {fixtures.ConnectionTidewaterRestingDeskID, siteapi.StreamImportStatePaused},
+		"of a stopped one":       {fixtures.ConnectionTidewaterUnreadableDeskID, siteapi.StreamImportStatePaused},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := newTideEnv(t, testhelper.WithEmbeddedProvider(newClosureDesk().Provider()))
+			member := env.SiteActor(t, fixtures.TidewaterMemberEmail)
+
+			read, err := member.SiteStreamImportsGet(t.Context(), closuresOf(tc.connectionID))
+
+			require.NoError(t, err)
+			assert.Equal(t, tc.want, read.State)
+			assert.Equal(t, siteapi.StreamImportProgress{Created: 1}, read.Progress)
+		})
+	}
+}
+
+// The second page of the history holds one closure of the first again, and one of a person nobody knows.
+func TestAStreamImportReadsTheHistoryToItsEnd(t *testing.T) {
+	for _, mode := range executionModes {
+		t.Run(mode, func(t *testing.T) {
+			desk := newClosureDesk()
+			env := newTideEnv(t, adapterExecution(t, desk.Provider(), mode))
+
+			outcome := env.work(t.Context(), fixtures.ConnectionTidewaterStartedDeskID, "closures")
+
+			assert.Equal(t, jobrun.Outcome{}, outcome)
+			assert.Equal(t, []string{"", secondPage}, desk.reads)
+			row := env.streamRow(t, fixtures.ConnectionTidewaterStartedDeskID, "closures")
+			assert.Equal(t, importstream.Complete, row.ImportState)
+			assert.Equal(t, int64(2), row.Progress.Created)
+			assert.Equal(t, int64(2), row.Progress.Skipped)
+			tickets := env.tickets(t)
+			assert.ElementsMatch(t, []any{"old-a", "old-b"}, tickets)
+		})
+	}
+}
+
+func TestAStreamImportGoesOnFromTheCommittedPage(t *testing.T) {
+	for _, mode := range executionModes {
+		t.Run(mode, func(t *testing.T) {
+			desk := newClosureDesk()
+			env := newTideEnv(t, adapterExecution(t, desk.Provider(), mode))
+
+			outcome := env.work(t.Context(), fixtures.ConnectionTidewaterHalfwayDeskID, "closures")
+
+			assert.Equal(t, jobrun.Outcome{}, outcome)
+			assert.Equal(t, []string{secondPage}, desk.reads)
+			row := env.streamRow(t, fixtures.ConnectionTidewaterHalfwayDeskID, "closures")
+			assert.Equal(t, importstream.Complete, row.ImportState)
+		})
+	}
+}
+
+// A failed read keeps what was read and is tried again, until eight in a row give the run up.
+func TestAStreamImportCountsAFailedRead(t *testing.T) {
+	for name, tc := range map[string]struct {
+		connectionID int64
+		outcome      jobrun.Outcome
+		state        importstream.Phase
+		failures     int
+	}{
+		"the first": {fixtures.ConnectionTidewaterHalfwayDeskID, jobrun.Outcome{Wait: 10 * time.Second}, importstream.InProgress, 1},
+		"the last":  {fixtures.ConnectionTidewaterFailingDeskID, jobrun.Outcome{}, importstream.Failed, 8},
+	} {
+		for _, mode := range executionModes {
+			t.Run(name+" "+mode, func(t *testing.T) {
+				desk := newClosureDesk()
+				desk.betweenPages = func() error { return errors.New("desk outage") }
+				env := newTideEnv(t, adapterExecution(t, desk.Provider(), mode))
+
+				outcome := env.work(t.Context(), tc.connectionID, "closures")
+
+				assert.Equal(t, tc.outcome, outcome)
+				row := env.streamRow(t, tc.connectionID, "closures")
+				assert.Equal(t, tc.state, row.ImportState)
+				assert.Equal(t, tc.failures, row.Progress.Failures)
+				assert.Equal(t, int64(1), row.Progress.Created)
+				assert.Equal(t, secondPage, string(row.Checkpoint))
+			})
+		}
+	}
+}
+
+// A run past the time of its job yields after the page it has read, and its next try goes on.
+func TestAStreamImportYieldsAtItsTimeLimit(t *testing.T) {
+	desk := newClosureDesk()
+	env := newTideEnv(t, testhelper.WithEmbeddedProvider(desk.Provider()))
+	target := connections.ImportTarget{ConnectionID: fixtures.ConnectionTidewaterStartedDeskID, StreamID: "closures"}
+
+	// test writes: the job is the operation under test
+	outcome := testhelper.Module[*connections.Module](env.TestEnv).WorkStream(t.Context(), env.DB.Scoped(fixtures.TidewaterID), target, env.clock.Now())
+
+	assert.Equal(t, jobrun.Outcome{Yield: true}, outcome)
+	assert.Equal(t, []string{""}, desk.reads)
+	row := env.streamRow(t, fixtures.ConnectionTidewaterStartedDeskID, "closures")
+	assert.Equal(t, importstream.InProgress, row.ImportState)
+	assert.Equal(t, secondPage, string(row.Checkpoint))
+}
+
+// The page that is being read while the import or its Connection is held moves nothing.
+func TestAPageReadWhileItsImportIsHeldIsDropped(t *testing.T) {
+	const desk = fixtures.ConnectionTidewaterHalfwayDeskID
+	for name, tc := range map[string]struct {
+		hold  func(ctx context.Context, owner *siteapi.Client) error
+		state importstream.Phase
+	}{
+		"the import is paused": {func(ctx context.Context, owner *siteapi.Client) error {
+			_, err := owner.SiteStreamImportsPause(ctx, siteapi.SiteStreamImportsPauseParams(closuresOf(desk)))
+			return err
+		}, importstream.Paused},
+		"its Connection is paused": {func(ctx context.Context, owner *siteapi.Client) error {
+			_, err := owner.SiteConnectionsPause(ctx, siteapi.SiteConnectionsPauseParams{WorkspaceID: eid(fixtures.TidewaterID), ConnectionID: eid(desk)})
+			return err
+		}, importstream.InProgress},
+	} {
+		for _, mode := range executionModes {
+			t.Run(name+" "+mode, func(t *testing.T) {
+				adapter := newClosureDesk()
+				env := newTideEnv(t, adapterExecution(t, adapter.Provider(), mode))
+				owner := env.SiteActor(t, fixtures.TidewaterOwnerEmail)
+				ctx := context.WithoutCancel(t.Context())
+				// test writes: the hold arrives while the page is read, which is the rule under test
+				adapter.betweenPages = func() error { return tc.hold(ctx, owner) }
+
+				outcome := env.work(t.Context(), desk, "closures")
+
+				assert.Equal(t, jobrun.Outcome{}, outcome)
+				assert.Equal(t, []string{secondPage}, adapter.reads)
+				row := env.streamRow(t, desk, "closures")
+				assert.Equal(t, tc.state, row.ImportState)
+				assert.Equal(t, int64(1), row.Progress.Created)
+				assert.Equal(t, secondPage, string(row.Checkpoint))
+				runs := storedRuns(env.runsOf(t, desk, "closures"))
+				assert.Equal(t, []storedRun{{Kind: syncrun.Import, State: syncrun.Running, Counts: runCounts{Created: 1}}}, runs)
+				tickets := env.tickets(t)
+				assert.Empty(t, tickets)
+			})
+		}
+	}
+}
+
+// A Connection whose settings turn out unreadable stops alone (ADR 0349): its page is dropped as a paused
+// Connection's is, and the import keeps its position.
+func TestAPageReadWhileTheSettingsBecomeUnreadableIsDropped(t *testing.T) {
+	const connectionID = fixtures.ConnectionTidewaterHalfwayDeskID
+	keyset, err := secrets.GenerateKeysetBase64()
+	require.NoError(t, err)
+	lost, err := secrets.NewCipher(keyset)
+	require.NoError(t, err)
+	desk := newClosureDesk()
+	env := newTideEnv(t, testhelper.WithEmbeddedProvider(desk.Provider()))
+	ctx := context.WithoutCancel(t.Context())
+	desk.betweenPages = func() error {
+		review(ctx, t, env.TestEnv, lost, testhelper.RunningOnly(t, desk.Manifest()))
+		return nil
+	}
+
+	outcome := env.work(t.Context(), connectionID, "closures")
+
+	assert.Equal(t, jobrun.Outcome{}, outcome)
+	row := env.streamRow(t, connectionID, "closures")
+	assert.Equal(t, importstream.InProgress, row.ImportState)
+	assert.Equal(t, int64(1), row.Progress.Created)
+	assert.Equal(t, secondPage, string(row.Checkpoint))
+	tickets := env.tickets(t)
+	assert.Empty(t, tickets)
+}
+
+func TestAStreamImportOfAHeldConnectionReadsNothing(t *testing.T) {
+	for name, connectionID := range map[string]int64{
+		"paused":  fixtures.ConnectionTidewaterRestingDeskID,
+		"stopped": fixtures.ConnectionTidewaterUnreadableDeskID,
+	} {
+		t.Run(name, func(t *testing.T) {
+			desk := newClosureDesk()
+			env := newTideEnv(t, testhelper.WithEmbeddedProvider(desk.Provider()))
+			before := env.streamRow(t, connectionID, "closures")
+
+			outcome := env.work(t.Context(), connectionID, "closures")
+
+			assert.Equal(t, jobrun.Outcome{}, outcome)
+			assert.Empty(t, desk.reads)
+			after := env.streamRow(t, connectionID, "closures")
+			assert.Equal(t, before.Revision, after.Revision)
+		})
+	}
+}
+
+// The sweep queues every import that runs, so one goes on once its Connection is no longer held.
+func TestTheSweepQueuesTheImportsThatMayRun(t *testing.T) {
+	env := newTideEnv(t, testhelper.WithEmbeddedProvider(newClosureDesk().Provider()))
+	env.EnqueueJob(t, jobs.SweepStreamImportsArgs{})
+
+	env.PerformEnqueuedJobs(t, jobs.SweepStreamImportsArgs{})
+
+	desks := lo.Filter(env.queuedReads(t), func(id int64, _ int) bool {
+		return id >= fixtures.ConnectionTidewaterIdleDeskID && id <= fixtures.ConnectionTidewaterUnreadableDeskID
+	})
+	assert.ElementsMatch(t, []int64{
+		fixtures.ConnectionTidewaterStartedDeskID, fixtures.ConnectionTidewaterHalfwayDeskID, fixtures.ConnectionTidewaterFailingDeskID,
+	}, desks)
+}
+
+// A service that throttles the account, or a read of it, has the import wait: nothing is counted
+// against the run, which here has one failure left (ADR 0351).
+func TestAStreamImportWaitsOutAThrottle(t *testing.T) {
+	const connectionID = fixtures.ConnectionTidewaterFailingDeskID
+	for name, throttle := range map[string]func(*closureDesk){
+		"of the read":            func(d *closureDesk) { d.betweenPages = func() error { return errThrottledPage } },
+		"of the check before it": func(d *closureDesk) { d.throttled.Store(true) },
+	} {
+		for _, mode := range executionModes {
+			t.Run(name+" "+mode, func(t *testing.T) {
+				desk := newClosureDesk()
+				throttle(desk)
+				env := newTideEnv(t, adapterExecution(t, desk.Provider(), mode))
+
+				outcome := env.work(t.Context(), connectionID, "closures")
+
+				env.assertPutOff(t, outcome, connectionID)
+			})
+		}
+	}
+}
+
+// assertPutOff fails unless the job waits and its run, which has one failure left, counts none for it.
+func (e *tideEnv) assertPutOff(t *testing.T, outcome jobrun.Outcome, connectionID int64) {
+	t.Helper()
+	require.NoError(t, outcome.Err)
+	assert.Positive(t, outcome.Wait)
+	row := e.streamRow(t, connectionID, "closures")
+	assert.Equal(t, importstream.InProgress, row.ImportState)
+	assert.Equal(t, 7, row.Progress.Failures)
+	runs := lo.Map(e.runsOf(t, connectionID, "closures"), func(run *ent.ConnectionSyncRun, _ int) syncrun.State { return run.RunState })
+	assert.Equal(t, []syncrun.State{syncrun.Running}, runs)
 }

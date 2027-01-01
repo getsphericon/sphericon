@@ -1,9 +1,6 @@
 package site_test
 
 import (
-	"io"
-	"net/http/httptest"
-	"strings"
 	"testing"
 
 	"github.com/brianvoe/gofakeit/v7"
@@ -16,25 +13,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
-
-// sendWithSession sends a JSON site request carrying the session cookie (none
-// when empty) and returns the recorded response.
-func sendWithSession(t *testing.T, env *testhelper.TestEnv, method, path, session, body string) *httptest.ResponseRecorder {
-	t.Helper()
-	var rd io.Reader
-	if body != "" {
-		rd = strings.NewReader(body)
-	}
-	req := httptest.NewRequestWithContext(t.Context(), method, path, rd)
-	if body != "" {
-		req.Header.Set("Content-Type", "application/json")
-	}
-	if session != "" {
-		req.AddCookie(testhelper.RequestCookie("JWT", session))
-	}
-	rec := env.Serve(req)
-	return rec
-}
 
 // Every token carries the session epoch it was issued under, and only the stored one opens the frontend
 // (TestSiteSessionRefusesATokenOfAnEarlierEpoch): a change that moves it ends every earlier session,

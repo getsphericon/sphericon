@@ -165,3 +165,450 @@
   started_at: '{{hoursAgo 1}}'
   created_at: '{{hoursAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+- id: 4600001
+  workspace_id: 4600000
+  connection_id: 4600001
+  stream_id: closures
+  kind: import
+  run_state: running
+  started_at: '{{hoursAgo 2}}'
+  processed: 0
+  created: 0
+  created_at: '{{hoursAgo 2}}'
+  updated_at: '{{hoursAgo 2}}'
+- id: 4600002
+  workspace_id: 4600000
+  connection_id: 4600002
+  stream_id: closures
+  kind: import
+  run_state: running
+  started_at: '{{hoursAgo 2}}'
+  processed: 0
+  created: 1
+  created_at: '{{hoursAgo 2}}'
+  updated_at: '{{hoursAgo 2}}'
+- id: 4600003
+  workspace_id: 4600000
+  connection_id: 4600003
+  stream_id: closures
+  kind: import
+  run_state: running
+  started_at: '{{hoursAgo 2}}'
+  processed: 0
+  created: 1
+  created_at: '{{hoursAgo 2}}'
+  updated_at: '{{hoursAgo 2}}'
+- id: 4600004
+  workspace_id: 4600000
+  connection_id: 4600004
+  stream_id: closures
+  kind: import
+  run_state: running
+  started_at: '{{hoursAgo 2}}'
+  processed: 0
+  created: 1
+  created_at: '{{hoursAgo 2}}'
+  updated_at: '{{hoursAgo 2}}'
+- id: 4600005
+  workspace_id: 4600000
+  connection_id: 4600005
+  stream_id: closures
+  kind: import
+  run_state: failed
+  started_at: '{{hoursAgo 2}}'
+  processed: 0
+  created: 1
+  finished_at: '{{hoursAgo 1}}'
+  error_code: service_unavailable
+  created_at: '{{hoursAgo 2}}'
+  updated_at: '{{hoursAgo 2}}'
+- id: 4600006
+  workspace_id: 4600000
+  connection_id: 4600006
+  stream_id: closures
+  kind: import
+  run_state: succeeded
+  started_at: '{{hoursAgo 2}}'
+  processed: 0
+  created: 2
+  finished_at: '{{hoursAgo 1}}'
+  created_at: '{{hoursAgo 2}}'
+  updated_at: '{{hoursAgo 2}}'
+- id: 4600007
+  workspace_id: 4600000
+  connection_id: 4600007
+  stream_id: closures
+  kind: import
+  run_state: running
+  started_at: '{{hoursAgo 2}}'
+  processed: 0
+  created: 1
+  created_at: '{{hoursAgo 2}}'
+  updated_at: '{{hoursAgo 2}}'
+- id: 4600008
+  workspace_id: 4600000
+  connection_id: 4600008
+  stream_id: closures
+  kind: import
+  run_state: running
+  started_at: '{{hoursAgo 2}}'
+  processed: 0
+  created: 1
+  created_at: '{{hoursAgo 2}}'
+  updated_at: '{{hoursAgo 2}}'
+- id: 4600010
+  workspace_id: 4600000
+  connection_id: 4600010
+  stream_id: closures
+  kind: import
+  run_state: running
+  started_at: '{{hoursAgo 2}}'
+  processed: 0
+  created: 1
+  created_at: '{{hoursAgo 2}}'
+  updated_at: '{{hoursAgo 2}}'
+- id: 4600011
+  workspace_id: 4600000
+  connection_id: 4600011
+  stream_id: closures
+  kind: import
+  run_state: failed
+  started_at: '{{hoursAgo 2}}'
+  processed: 0
+  created: 1
+  finished_at: '{{hoursAgo 1}}'
+  error_code: stream_unsupported
+  created_at: '{{hoursAgo 2}}'
+  updated_at: '{{hoursAgo 2}}'
+- id: 4600012
+  workspace_id: 4600000
+  connection_id: 4600010
+  stream_id: replies
+  kind: import
+  run_state: running
+  started_at: '{{hoursAgo 2}}'
+  created_at: '{{hoursAgo 2}}'
+  updated_at: '{{hoursAgo 2}}'
+- id: 4600050
+  workspace_id: 4600000
+  connection_id: 4600050
+  stream_id: customers
+  kind: import
+  run_state: running
+  started_at: '{{hoursAgo 2}}'
+  created_at: '{{hoursAgo 2}}'
+  updated_at: '{{hoursAgo 2}}'
+- id: 4600051
+  workspace_id: 4600000
+  connection_id: 4600051
+  stream_id: customers
+  kind: import
+  run_state: running
+  started_at: '{{hoursAgo 2}}'
+  created_at: '{{hoursAgo 2}}'
+  updated_at: '{{hoursAgo 2}}'
+- id: 4600061
+  workspace_id: 4600000
+  connection_id: 4600061
+  stream_id: people
+  kind: import
+  run_state: running
+  started_at: '{{hoursAgo 2}}'
+  created_at: '{{hoursAgo 2}}'
+  updated_at: '{{hoursAgo 2}}'
+# Ledgerline: the runs of the History desk, oldest first.
+- id: 4600800
+  workspace_id: 4600800
+  connection_id: 4600800
+  stream_id: closures
+  kind: import
+  run_state: succeeded
+  started_at: '{{daysAgo 9}}'
+  created: 3
+  updated: 1
+  skipped: 1
+  skipped_record_id: ticket-9
+  skip_reason: data_invalid
+  finished_at: '{{daysAgo 8}}'
+  created_at: '{{daysAgo 9}}'
+  updated_at: '{{daysAgo 9}}'
+- id: 4600801
+  workspace_id: 4600800
+  connection_id: 4600800
+  stream_id: closures
+  kind: import
+  run_state: stopped
+  started_at: '{{daysAgo 7}}'
+  created: 1
+  finished_at: '{{daysAgo 7}}'
+  created_at: '{{daysAgo 7}}'
+  updated_at: '{{daysAgo 7}}'
+- id: 4600802
+  workspace_id: 4600800
+  connection_id: 4600800
+  stream_id: closures
+  kind: import
+  run_state: failed
+  started_at: '{{daysAgo 6}}'
+  created: 2
+  error_code: service_unavailable
+  finished_at: '{{daysAgo 6}}'
+  created_at: '{{daysAgo 6}}'
+  updated_at: '{{daysAgo 6}}'
+- id: 4600803
+  workspace_id: 4600800
+  connection_id: 4600800
+  stream_id: closures
+  kind: reconciliation
+  run_state: succeeded
+  started_at: '{{daysAgo 5}}'
+  updated: 2
+  finished_at: '{{daysAgo 5}}'
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 5}}'
+- id: 4600804
+  workspace_id: 4600800
+  connection_id: 4600800
+  stream_id: closures
+  kind: reconciliation
+  run_state: failed
+  started_at: '{{daysAgo 4}}'
+  error_code: permission_denied
+  finished_at: '{{daysAgo 3}}'
+  created_at: '{{daysAgo 4}}'
+  updated_at: '{{daysAgo 4}}'
+- id: 4600805
+  workspace_id: 4600800
+  connection_id: 4600800
+  stream_id: closures
+  kind: import
+  run_state: running
+  started_at: '{{hoursAgo 2}}'
+  created: 5
+  error_code: service_unavailable
+  created_at: '{{hoursAgo 2}}'
+  updated_at: '{{hoursAgo 2}}'
+# Ledgerline: a run that failed for every reason a stream may.
+- id: 4600810
+  workspace_id: 4600800
+  connection_id: 4600801
+  stream_id: closures
+  kind: import
+  run_state: failed
+  started_at: '{{daysAgo 9}}'
+  error_code: authorization_rejected
+  finished_at: '{{daysAgo 9}}'
+  created_at: '{{daysAgo 9}}'
+  updated_at: '{{daysAgo 9}}'
+- id: 4600811
+  workspace_id: 4600800
+  connection_id: 4600801
+  stream_id: closures
+  kind: import
+  run_state: failed
+  started_at: '{{daysAgo 8}}'
+  error_code: permission_denied
+  finished_at: '{{daysAgo 8}}'
+  created_at: '{{daysAgo 8}}'
+  updated_at: '{{daysAgo 8}}'
+- id: 4600812
+  workspace_id: 4600800
+  connection_id: 4600801
+  stream_id: closures
+  kind: import
+  run_state: failed
+  started_at: '{{daysAgo 7}}'
+  error_code: setup_required
+  finished_at: '{{daysAgo 7}}'
+  created_at: '{{daysAgo 7}}'
+  updated_at: '{{daysAgo 7}}'
+- id: 4600813
+  workspace_id: 4600800
+  connection_id: 4600801
+  stream_id: closures
+  kind: import
+  run_state: failed
+  started_at: '{{daysAgo 6}}'
+  error_code: settings_rejected
+  finished_at: '{{daysAgo 6}}'
+  created_at: '{{daysAgo 6}}'
+  updated_at: '{{daysAgo 6}}'
+- id: 4600814
+  workspace_id: 4600800
+  connection_id: 4600801
+  stream_id: closures
+  kind: import
+  run_state: failed
+  started_at: '{{daysAgo 5}}'
+  error_code: records_rejected
+  finished_at: '{{daysAgo 5}}'
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 5}}'
+- id: 4600815
+  workspace_id: 4600800
+  connection_id: 4600801
+  stream_id: closures
+  kind: import
+  run_state: failed
+  started_at: '{{daysAgo 4}}'
+  error_code: stream_unsupported
+  finished_at: '{{daysAgo 4}}'
+  created_at: '{{daysAgo 4}}'
+  updated_at: '{{daysAgo 4}}'
+- id: 4600816
+  workspace_id: 4600800
+  connection_id: 4600801
+  stream_id: closures
+  kind: import
+  run_state: failed
+  started_at: '{{daysAgo 3}}'
+  error_code: service_unavailable
+  finished_at: '{{daysAgo 3}}'
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 4600817
+  workspace_id: 4600800
+  connection_id: 4600801
+  stream_id: closures
+  kind: import
+  run_state: failed
+  started_at: '{{daysAgo 2}}'
+  error_code: request_refused
+  finished_at: '{{daysAgo 2}}'
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
+# Ledgerline: the runs of the Aged desk, the last of which goes on since before the first ended.
+- id: 4600820 # fixture: SyncRunLedgerlineAgedExpired
+  workspace_id: 4600800
+  connection_id: 4600802
+  stream_id: closures
+  kind: import
+  run_state: succeeded
+  started_at: '{{daysAgo 41}}'
+  created: 2
+  finished_at: '{{daysAgo 40}}'
+  created_at: '{{daysAgo 41}}'
+  updated_at: '{{daysAgo 41}}'
+- id: 4600821 # fixture: SyncRunLedgerlineAgedRecent
+  workspace_id: 4600800
+  connection_id: 4600802
+  stream_id: closures
+  kind: import
+  run_state: succeeded
+  started_at: '{{daysAgo 21}}'
+  created: 2
+  finished_at: '{{daysAgo 20}}'
+  created_at: '{{daysAgo 21}}'
+  updated_at: '{{daysAgo 21}}'
+- id: 4600822 # fixture: SyncRunLedgerlineAgedRunning
+  workspace_id: 4600800
+  connection_id: 4600802
+  stream_id: closures
+  kind: import
+  run_state: running
+  started_at: '{{daysAgo 45}}'
+  created: 1
+  created_at: '{{daysAgo 45}}'
+  updated_at: '{{daysAgo 45}}'
+- id: 4600830
+  workspace_id: 4600800
+  connection_id: 4600803
+  stream_id: closures
+  kind: import
+  run_state: succeeded
+  started_at: '{{daysAgo 1}}'
+  created: 2
+  skipped: 2
+  finished_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 4600831
+  workspace_id: 4600800
+  connection_id: 4600803
+  stream_id: closures
+  kind: import
+  run_state: running
+  started_at: '{{hoursAgo 2}}'
+  created_at: '{{hoursAgo 2}}'
+  updated_at: '{{hoursAgo 2}}'
+- id: 4600832
+  workspace_id: 4600800
+  connection_id: 4600804
+  stream_id: closures
+  kind: import
+  run_state: succeeded
+  started_at: '{{daysAgo 2}}'
+  created: 2
+  finished_at: '{{daysAgo 2}}'
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
+- id: 4600833
+  workspace_id: 4600800
+  connection_id: 4600805
+  stream_id: orders
+  kind: import
+  run_state: running
+  started_at: '{{hoursAgo 2}}'
+  created_at: '{{hoursAgo 2}}'
+  updated_at: '{{hoursAgo 2}}'
+- id: 4600834
+  workspace_id: 4600800
+  connection_id: 4600806
+  stream_id: closures
+  kind: import
+  run_state: running
+  started_at: '{{hoursAgo 2}}'
+  created: 1
+  error_code: service_unavailable
+  created_at: '{{hoursAgo 2}}'
+  updated_at: '{{hoursAgo 2}}'
+- id: 4600835
+  workspace_id: 4600800
+  connection_id: 4600807
+  stream_id: customers
+  kind: import
+  run_state: running
+  started_at: '{{hoursAgo 2}}'
+  created_at: '{{hoursAgo 2}}'
+  updated_at: '{{hoursAgo 2}}'
+- id: 4600840
+  workspace_id: 4600800
+  connection_id: 4600810
+  stream_id: people
+  kind: import
+  run_state: succeeded
+  started_at: '{{daysAgo 3}}'
+  finished_at: '{{daysAgo 3}}'
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 4600841
+  workspace_id: 4600800
+  connection_id: 4600810
+  stream_id: people
+  kind: reconciliation
+  run_state: succeeded
+  started_at: '{{daysAgo 1}}'
+  finished_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 4600842
+  workspace_id: 4600800
+  connection_id: 4600811
+  stream_id: people
+  kind: import
+  run_state: succeeded
+  started_at: '{{daysAgo 3}}'
+  finished_at: '{{daysAgo 3}}'
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 4600843
+  workspace_id: 4600800
+  connection_id: 4600811
+  stream_id: people
+  kind: reconciliation
+  run_state: failed
+  started_at: '{{daysAgo 1}}'
+  error_code: service_unavailable
+  finished_at: '{{hoursAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'

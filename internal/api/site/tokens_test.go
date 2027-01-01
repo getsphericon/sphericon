@@ -4,11 +4,12 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/brianvoe/gofakeit/v7"
 	"github.com/samber/lo"
-
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/apitoken"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -16,98 +17,117 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-func TestSiteTokensCreateListRevoke(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
+func TestSiteTokensCreateAnswersTheTokenOnce(t *testing.T) {
+	for name, email := range map[string]string{
+		"to an owner": fixtures.OwnerJohnEmail,
+		"to an admin": fixtures.AdminAliceEmail,
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			actor := env.SiteActor(t, email)
+			params := siteapi.SiteTokensCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
+			form := fakeAPITokenForm(gofakeit.New(1))
+			form.Name = "CI"
 
-	// Create returns the full secret once.
-	created, err := c.SiteTokensCreate(ctx,
-		&siteapi.SiteCreateTokenInput{Name: "CI", Scopes: []siteapi.APITokenScope{siteapi.APITokenScopeContactsRead}},
-		siteapi.SiteTokensCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-	require.NoError(t, err)
-	resp := created
-	assert.NotEmpty(t, resp.Token)
-	assert.NotNil(t, credentials.APIToken.Parse(resp.Token), "returned a well-formed token value")
-	assert.Equal(t, "CI", resp.Resource.Name)
+			made, err := actor.SiteTokensCreate(t.Context(), form, params)
 
-	// The new token is persisted and live (selected from the DB by its public prefix).
-	row, err := env.Unscoped.APIToken.Query().Where(apitoken.Prefix(resp.Resource.Prefix)).Only(ctx)
-	require.NoError(t, err)
-	assert.Nil(t, row.RevokedAt, "freshly created token is not revoked")
-
-	// Revoke the new token; the row is then marked revoked (a soft delete).
-	err = c.SiteTokensDelete(ctx, siteapi.SiteTokensDeleteParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
-		TokenID:     resp.Resource.ID,
-	})
-	require.NoError(t, err)
-
-	revoked, err := env.Unscoped.APIToken.Query().Where(apitoken.Prefix(resp.Resource.Prefix)).Only(ctx)
-	require.NoError(t, err)
-	assert.NotNil(t, revoked.RevokedAt, "revoked token carries a revoked_at timestamp")
+			require.NoError(t, err)
+			assert.Equal(t, "CI", made.Resource.Name)
+			assert.Equal(t, form.Scopes, made.Resource.Scopes)
+			stored, err := env.Unscoped.APIToken.Get(t.Context(), testhelper.Key(made.Resource.ID))
+			require.NoError(t, err)
+			value := credentials.APIToken.Parse(made.Token)
+			require.NotNil(t, value)
+			assert.Equal(t, stored.Prefix, value.Prefix)
+			assert.Nil(t, stored.RevokedAt)
+		})
+	}
 }
 
 func TestSiteTokensListIsInCreationOrderAndKeepsRevoked(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.SxTokensOwnerEmail)
-	ctx := t.Context()
+	owner := env.SiteActor(t, fixtures.SxTokensOwnerEmail)
+	params := siteapi.SiteTokensListParams{WorkspaceID: eid(fixtures.SxTokensID)}
 
-	list, err := c.SiteTokensList(ctx, siteapi.SiteTokensListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.SxTokensID)})
+	tokens, err := owner.SiteTokensList(t.Context(), params)
+
 	require.NoError(t, err)
-	got := lo.Map(list, func(it siteapi.SiteAPITokenResource, _ int) int64 { return testhelper.Key(it.ID) })
-
-	assert.Equal(t, []int64{fixtures.SxTokensAnchorID, fixtures.SxTokensProductionID, fixtures.SxTokensRevokedID, fixtures.SxTokensExpiredID}, got,
-		"the Workspace's own tokens in creation order, the revoked one kept")
+	ids := lo.Map(tokens, func(token siteapi.SiteAPITokenResource, _ int) siteapi.EntityID { return token.ID })
+	assert.Equal(t, []siteapi.EntityID{
+		eid(fixtures.SxTokensAnchorID), eid(fixtures.SxTokensProductionID), eid(fixtures.SxTokensRevokedID), eid(fixtures.SxTokensExpiredID),
+	}, ids)
 }
 
-func TestSiteTokensWorkspaceNotFound(t *testing.T) {
+func TestSiteTokensListOfAForeignWorkspaceIsNotFound(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteTokensListParams{WorkspaceID: eid(fixtures.SxTokensID)}
 
-	_, err := c.SiteTokensList(t.Context(), siteapi.SiteTokensListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](999999)})
+	_, err := john.SiteTokensList(t.Context(), params)
+
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }
 
-func TestSiteTokensNeedAnOwnerOrAdmin(t *testing.T) {
+func TestSiteTokensUpdateRenamesWithoutTheSpacesAround(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.MemberMaryEmail)
-	ctx := t.Context()
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteTokensUpdateParams{WorkspaceID: eid(fixtures.AcmeID), TokenID: eid(fixtures.ProductionTokenID)}
+	form := fakeAPITokenUpdateForm(gofakeit.New(1))
+	form.Name = "  Deploys "
 
-	_, err := c.SiteTokensCreate(ctx,
-		&siteapi.SiteCreateTokenInput{Name: "sneaky", Scopes: []siteapi.APITokenScope{siteapi.APITokenScopeContactsWrite}},
-		siteapi.SiteTokensCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-	testhelper.SiteRefusal(t, err, http.StatusForbidden)
+	token, err := john.SiteTokensUpdate(t.Context(), form, params)
 
-	tok := env.Unscoped.APIToken.Query().FirstX(ctx)
-	err = c.SiteTokensDelete(ctx, siteapi.SiteTokensDeleteParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), TokenID: testhelper.EID[siteapi.EntityID](tok.ID)})
-	testhelper.SiteRefusal(t, err, http.StatusForbidden)
-
-	_, err = env.SiteActor(t, fixtures.AdminAliceEmail).SiteTokensCreate(ctx,
-		&siteapi.SiteCreateTokenInput{Name: "ci", Scopes: []siteapi.APITokenScope{siteapi.APITokenScopeContactsRead}},
-		siteapi.SiteTokensCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	require.NoError(t, err)
+	assert.Equal(t, "Deploys", token.Name)
+	stored, err := env.Unscoped.APIToken.Get(t.Context(), fixtures.ProductionTokenID)
+	require.NoError(t, err)
+	assert.Equal(t, "Deploys", stored.Name)
 }
 
-func TestSiteTokensRename(t *testing.T) {
+func TestSiteTokensUpdateIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
 
-	params := siteapi.SiteTokensUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), TokenID: testhelper.EID[siteapi.EntityID](fixtures.ProductionTokenID)}
+	for name, tc := range map[string]struct {
+		email   string
+		tokenID int64
+		stored  string
+		name    siteapi.Name
+		status  int
+		fields  []string
+	}{
+		"with a blank name":  {fixtures.OwnerJohnEmail, fixtures.ProductionTokenID, fixtures.ProductionTokenName, " ", http.StatusBadRequest, []string{"name"}},
+		"of a revoked token": {fixtures.OwnerJohnEmail, fixtures.RevokedTokenID, fixtures.RevokedTokenName, "late", http.StatusNotFound, []string{}},
+		"to a member":        {fixtures.MemberMaryEmail, fixtures.ProductionTokenID, fixtures.ProductionTokenName, "mine", http.StatusForbidden, []string{}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			actor := env.SiteActor(t, tc.email)
+			params := siteapi.SiteTokensUpdateParams{WorkspaceID: eid(fixtures.AcmeID), TokenID: eid(tc.tokenID)}
+			form := fakeAPITokenUpdateForm(gofakeit.New(1))
+			form.Name = tc.name
 
-	renamed, err := c.SiteTokensUpdate(ctx, &siteapi.SiteUpdateTokenInput{Name: "  Deploys "}, params)
-	require.NoError(t, err)
-	res := renamed
-	assert.Equal(t, "Deploys", res.Name)
+			_, err := actor.SiteTokensUpdate(t.Context(), form, params)
 
-	_, err = c.SiteTokensUpdate(ctx, &siteapi.SiteUpdateTokenInput{Name: " "}, params)
-	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+			refused := testhelper.SiteRefusal(t, err, tc.status)
+			fields := lo.Keys(refused.Fields)
+			assert.Equal(t, tc.fields, fields)
+			stored, err := env.Unscoped.APIToken.Get(t.Context(), tc.tokenID)
+			require.NoError(t, err)
+			assert.Equal(t, tc.stored, stored.Name)
+		})
+	}
+}
 
-	_, err = c.SiteTokensUpdate(ctx, &siteapi.SiteUpdateTokenInput{Name: "late"},
-		siteapi.SiteTokensUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), TokenID: testhelper.EID[siteapi.EntityID](fixtures.RevokedTokenID)})
-	testhelper.SiteRefusal(t, err, http.StatusNotFound, "a revoked token cannot be renamed")
+func TestSiteTokensCreateByAMemberMakesNoToken(t *testing.T) {
+	env := testhelper.Setup(t)
+	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
+	params := siteapi.SiteTokensCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
+	form := fakeAPITokenForm(gofakeit.New(1))
+	form.Name = "sneaky"
 
-	_, err = env.SiteActor(t, fixtures.MemberMaryEmail).SiteTokensUpdate(ctx, &siteapi.SiteUpdateTokenInput{Name: "x"}, params)
+	_, err := mary.SiteTokensCreate(t.Context(), form, params)
+
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
+	made, err := env.Unscoped.APIToken.Query().Where(apitoken.WorkspaceID(fixtures.AcmeID), apitoken.Name("sneaky")).All(t.Context())
+	require.NoError(t, err)
+	assert.Equal(t, []*ent.APIToken{}, made)
 }

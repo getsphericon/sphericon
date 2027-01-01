@@ -1,14 +1,16 @@
 package site_test
 
 import (
-	"encoding/json"
 	"testing"
 
+	"github.com/brianvoe/gofakeit/v7"
 	"github.com/go-faster/jx"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/emailtemplate"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -18,87 +20,162 @@ import (
 )
 
 // Content and audience entities emit entries with a diff, a name snapshot and the User.
-func TestSiteContentChangesAreAudited(t *testing.T) {
+
+func TestSiteTemplatesCreateIsAudited(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
+	params := siteapi.SiteTemplatesCreateParams{WorkspaceID: eid(fixtures.GlobexID)}
+	form := fakeNewEmailTemplateForm(gofakeit.New(1))
+	form.Name = "Audited template"
 
-	created, err := c.SiteTemplatesCreate(ctx,
-		&siteapi.SiteCreateTemplateInput{Purpose: siteapi.TemplatePurposeMarketing, Name: "Audited template", Subject: siteapi.NewOptString("Hi")},
-		siteapi.SiteTemplatesCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-	require.NoError(t, err)
-	tmplID := created.ID
+	created, err := jane.SiteTemplatesCreate(t.Context(), form, params)
 
-	_, err = c.SiteTemplatesUpdate(ctx, &siteapi.SiteUpdateTemplateInput{Subject: siteapi.NewOptString("Hello")},
-		siteapi.SiteTemplatesUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), TemplateID: tmplID})
 	require.NoError(t, err)
-	err = c.SiteTemplatesDelete(ctx, siteapi.SiteTemplatesDeleteParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), TemplateID: tmplID})
-	require.NoError(t, err)
+	entry := onlyAuditEntry(t, env, fixtures.GlobexID, auditaction.TemplateCreate)
+	assert.Equal(t, string(created.ID), entry.TargetID)
+	assert.Equal(t, "Audited template", entry.TargetName)
+	assert.Equal(t, events.ActorUser, entry.Actor.Kind)
+	assert.Equal(t, testhelper.ID(fixtures.OwnerJaneID), entry.Actor.ID)
+}
 
-	_, err = c.SiteSegmentsCreate(ctx, &siteapi.CreateSegmentInput{Name: "Audited segment", Condition: testhelper.ConditionInput[siteapi.SegmentConditionInput](t, `{"kind":"group","combinator":"and","entries":[]}`)},
-		siteapi.SiteSegmentsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-	require.NoError(t, err)
+func TestSiteTemplatesUpdateIsAuditedWithWhatChanged(t *testing.T) {
+	env := testhelper.Setup(t)
+	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
+	params := siteapi.SiteTemplatesUpdateParams{WorkspaceID: eid(fixtures.GlobexID), TemplateID: eid(fixtures.TemplateGlobexID)}
+	form := &siteapi.SiteUpdateTemplateInput{Subject: siteapi.NewOptString("Hello")}
 
-	byAction := map[auditaction.Action]*events.AuditEntry{}
-	for _, e := range testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry) {
-		byAction[e.Action] = e
-	}
-	require.Contains(t, byAction, auditaction.Action("template.create"))
-	assert.Equal(t, "Audited template", byAction["template.create"].TargetName)
-	assert.Equal(t, events.ActorUser, byAction["template.create"].Actor.Kind)
-	require.Contains(t, byAction, auditaction.Action("template.update"))
-	assert.Equal(t, map[string]any{"subject": map[string]any{"from": "Hi", "to": "Hello"}}, byAction["template.update"].Diff)
-	require.Contains(t, byAction, auditaction.Action("template.delete"))
-	require.Contains(t, byAction, auditaction.Action("segment.create"))
-	assert.Equal(t, "Audited segment", byAction["segment.create"].TargetName)
+	_, err := jane.SiteTemplatesUpdate(t.Context(), form, params)
+
+	require.NoError(t, err)
+	entry := onlyAuditEntry(t, env, fixtures.GlobexID, auditaction.TemplateUpdate)
+	assert.Equal(t, testhelper.ID(fixtures.TemplateGlobexID), entry.TargetID)
+	assert.Equal(t, map[string]any{emailtemplate.FieldSubject: events.Change("Globex", "Hello")}, entry.Diff)
+}
+
+func TestSiteTemplatesDeleteIsAudited(t *testing.T) {
+	env := testhelper.Setup(t)
+	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
+	params := siteapi.SiteTemplatesDeleteParams{WorkspaceID: eid(fixtures.GlobexID), TemplateID: eid(fixtures.TemplateGlobexID)}
+
+	err := jane.SiteTemplatesDelete(t.Context(), params)
+
+	require.NoError(t, err)
+	entry := onlyAuditEntry(t, env, fixtures.GlobexID, auditaction.TemplateDelete)
+	assert.Equal(t, testhelper.ID(fixtures.TemplateGlobexID), entry.TargetID)
+	assert.Equal(t, "Globex template", entry.TargetName)
+}
+
+func TestSiteSegmentsCreateIsAudited(t *testing.T) {
+	env := testhelper.Setup(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteSegmentsCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
+	form := fakeNewSegmentForm(t, gofakeit.New(1))
+	form.Name = "Audited segment"
+
+	created, err := john.SiteSegmentsCreate(t.Context(), form, params)
+
+	require.NoError(t, err)
+	entry := onlyAuditEntry(t, env, fixtures.AcmeID, auditaction.SegmentCreate)
+	assert.Equal(t, string(created.ID), entry.TargetID)
+	assert.Equal(t, "Audited segment", entry.TargetName)
 }
 
 // A Contact entry holds the id and the names of changed fields, never a value.
-func TestSiteContactChangesCarryNamesOnly(t *testing.T) {
+
+func TestSiteContactsCreateIsAuditedByFieldNamesOnly(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	mel := env.SiteActor(t, fixtures.VehementMemberMelEmail)
+	params := siteapi.SiteContactsCreateParams{WorkspaceID: eid(fixtures.VehementID)}
+	form := fakeNewContactForm(gofakeit.New(1))
+	form.Email = siteapi.NewOptString("leak.check@example.org")
+	form.FirstName = siteapi.NewOptString("Leakyname")
 
-	const email, first, secret = "leak.check@example.org", "Leakyname", "custom-secret-value"
-	created, err := c.SiteContactsCreate(ctx, &siteapi.SiteCreateContactInput{Email: siteapi.NewOptString(email), FirstName: siteapi.NewOptString(first)}, siteapi.SiteContactsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
+	created, err := mel.SiteContactsCreate(t.Context(), form, params)
+
 	require.NoError(t, err)
-	id := created.ID
+	entry := onlyAuditEntry(t, env, fixtures.VehementID, auditaction.ContactCreate)
+	assert.Equal(t, string(created.ID), entry.TargetID)
+	assert.Empty(t, entry.TargetName)
+	// A creation names every field of the Contact, set or not.
+	assert.Equal(t, changedFields(
+		contact.FieldAvatar, contact.FieldBirthday, contact.FieldCity, contact.FieldCountry, "created_via",
+		contact.FieldCustomFields, contact.FieldEmail, contact.FieldEmailVerifiedAt, contact.FieldEmailVerifiedCaptured, contact.FieldEmailVerifiedConnectionID,
+		contact.FieldEmailVerifiedVia, contact.FieldFirstName, contact.FieldLastName, contact.FieldLocale, contact.FieldPhone,
+		contact.FieldSubjectID, contact.FieldTimeZone, contact.FieldUserID,
+	), entry.Diff)
+	log := auditedText(t, env)
+	assert.NotContains(t, log, "example.org")
+	assert.NotContains(t, log, "Leakyname")
+}
 
-	body := testhelper.SiteContactEdit(ctx, t, c, fixtures.AcmeID, testhelper.Key(id), func(in *siteapi.SiteUpdateContactInput) {
-		in.LastName = "Lastleak"
-	})
-	_, err = c.SiteContactsUpdate(ctx, body, siteapi.SiteContactsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), ContactID: id})
-	require.NoError(t, err)
-	// The site API writes no custom fields (ADR 0203): the external API does.
-	// test writes: the external API's custom-field update is the change whose audit entry carries names only
-	_, err = env.ExternalAnchor(t).ContactsUpdate(ctx, &externalapi.UpdateContactInput{
+// changedFields is the diff of an entry that says which fields changed and not what they hold.
+func changedFields(names ...string) map[string]any {
+	return lo.SliceToMap(names, func(name string) (string, any) { return name, "changed" })
+}
 
-		CustomFields: externalapi.NewOptNilJSONObject(externalapi.JSONObject{"plan": jx.Raw(`"` + secret + `"`)}),
-	}, externalapi.ContactsUpdateParams{ContactID: externalapi.EntityID(id), IfMatch: testhelper.ETag(env.ContactRevision(ctx, t, testhelper.Key(id)))})
-	require.NoError(t, err)
-	err = c.SiteContactsDelete(ctx, siteapi.SiteContactsDeleteParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), ContactID: id})
-	require.NoError(t, err)
+// The site API writes no custom fields (ADR 0203): the external API does.
+func TestContactsUpdateIsAuditedByFieldNamesOnly(t *testing.T) {
+	for name, tc := range map[string]struct {
+		form *externalapi.UpdateContactInput
+		diff map[string]any
+	}{
+		"a last name":    {&externalapi.UpdateContactInput{LastName: externalapi.NewOptNilContactName("leak-value")}, map[string]any{"last_name": "changed"}},
+		"a custom field": {&externalapi.UpdateContactInput{CustomFields: externalapi.NewOptNilJSONObject(externalapi.JSONObject{"plan": jx.Raw(`"leak-value"`)})}, map[string]any{"custom_fields": "changed"}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			mel := env.ExternalWithToken(t, melsToken)
+			revision := env.ContactRevision(t.Context(), t, fixtures.ContactVehementVicID)
+			params := externalapi.ContactsUpdateParams{ContactID: testhelper.EID[externalapi.EntityID](fixtures.ContactVehementVicID), IfMatch: testhelper.ETag(revision)}
 
-	contactEntries := lo.Filter(testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry), func(e *events.AuditEntry, _ int) bool {
-		return e.TargetType == "contact"
-	})
-	contactActions := auditActions(contactEntries)
-	require.Equal(t, []auditaction.Action{"contact.create", "contact.update", "contact.update", "contact.delete"}, contactActions)
-	assert.Equal(t, "changed", contactEntries[0].Diff["email"])
-	assert.Equal(t, "changed", contactEntries[0].Diff["first_name"])
-	assert.Equal(t, map[string]any{"last_name": "changed"}, contactEntries[1].Diff)
-	assert.Equal(t, map[string]any{"custom_fields": "changed"}, contactEntries[2].Diff)
+			// test writes: the edit through the external API is the operation under test: its entry is asserted
+			_, err := mel.ContactsUpdate(t.Context(), tc.form, params)
 
-	for _, e := range contactEntries {
-		assert.Equal(t, string(id), e.TargetID)
-		assert.Empty(t, e.TargetName)
-		raw, err := json.Marshal(e)
-		require.NoError(t, err)
-		for _, leak := range []string{email, first, "Lastleak", secret, "example.org"} {
-			assert.NotContains(t, string(raw), leak)
-		}
-		for _, v := range e.Diff {
-			assert.Equal(t, "changed", v, "a Contact diff names fields and carries no value")
-		}
+			require.NoError(t, err)
+			entry := onlyAuditEntry(t, env, fixtures.VehementID, auditaction.ContactUpdate)
+			assert.Equal(t, testhelper.ID(fixtures.ContactVehementVicID), entry.TargetID)
+			assert.Empty(t, entry.TargetName)
+			assert.Equal(t, tc.diff, entry.Diff)
+			log := auditedText(t, env)
+			assert.NotContains(t, log, "leak-value")
+		})
 	}
+}
+
+func TestSiteContactsUpdateIsAuditedByFieldNamesOnly(t *testing.T) {
+	env := testhelper.Setup(t)
+	mel := env.SiteActor(t, fixtures.VehementMemberMelEmail)
+	params := siteapi.SiteContactsUpdateParams{WorkspaceID: eid(fixtures.VehementID), ContactID: eid(fixtures.ContactVehementVicID)}
+	form := fakeContactForm(gofakeit.New(1))
+	form.LastName = "Lastleak"
+
+	_, err := mel.SiteContactsUpdate(t.Context(), form, params)
+
+	require.NoError(t, err)
+	entry := onlyAuditEntry(t, env, fixtures.VehementID, auditaction.ContactUpdate)
+	assert.Equal(t, testhelper.ID(fixtures.ContactVehementVicID), entry.TargetID)
+	assert.Empty(t, entry.TargetName)
+	assert.Equal(t, changedFields(
+		contact.FieldEmail, contact.FieldFirstName, contact.FieldLastName, contact.FieldCity, contact.FieldTimeZone,
+		contact.FieldCountry, contact.FieldBirthday,
+	), entry.Diff)
+	log := auditedText(t, env)
+	assert.NotContains(t, log, "Lastleak")
+	assert.NotContains(t, log, fixtures.ContactVehementVicEmail)
+}
+
+func TestSiteContactsDeleteIsAuditedWithoutTheContactsData(t *testing.T) {
+	env := testhelper.Setup(t)
+	ada := env.SiteActor(t, fixtures.VehementAdminAdaEmail)
+	params := siteapi.SiteContactsDeleteParams{WorkspaceID: eid(fixtures.VehementID), ContactID: eid(fixtures.ContactVehementVicID)}
+
+	err := ada.SiteContactsDelete(t.Context(), params)
+
+	require.NoError(t, err)
+	entry := onlyAuditEntry(t, env, fixtures.VehementID, auditaction.ContactDelete)
+	assert.Equal(t, testhelper.ID(fixtures.ContactVehementVicID), entry.TargetID)
+	assert.Empty(t, entry.TargetName)
+	log := auditedText(t, env)
+	assert.NotContains(t, log, fixtures.ContactVehementVicEmail)
+	assert.NotContains(t, log, `"Vic"`)
 }

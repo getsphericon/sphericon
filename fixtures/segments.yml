@@ -1655,3 +1655,35 @@
   condition: '{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"email","test":{"kind":"presence","operator":"set"}}]}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Bouncegate.
+- id: 4655000 # fixture: SegmentBouncegateAll
+  revision: 1
+  version: 1
+  name: All contacts
+  workspace_id: 4655000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4650000 # fixture: SegmentForktonEveryLeaf
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"contains","value":"@acme.test"}},{"kind":"attribute","attribute":"phone","test":{"kind":"presence","operator":"set"}},{"kind":"birthday","test":{"kind":"moment","operator":"before","day":"2000-01-02"}},{"kind":"tag","name":"vip","operator":"has"},{"kind":"group","combinator":"or","not":true,"entries":[{"kind":"channelState","channel":"telegram","operator":"is","states":["none"]},{"kind":"channelState","channel":"sms","operator":"isNot","states":["may_receive","needs_confirmation"]},{"kind":"engagementTracking","channel":"telegram","test":{"kind":"presence","operator":"notSet"}},{"kind":"engagementTracking","channel":"email","test":{"kind":"text","operator":"eq","value":"denied"}},{"kind":"customField","key":"courses_completed","test":{"kind":"number","operator":"gte","value":2.5}},{"kind":"customField","key":"plan","test":{"kind":"presence","operator":"set"}},{"kind":"birthday","test":{"kind":"withinLast","days":30}}]},{"kind":"event","selection":{"kind":"customer","action":"order.placed"},"operator":"atLeast","times":2,"withinDays":7},{"kind":"order","test":{"measure":"count","operator":"atMost","times":0,"withinDays":90}},{"kind":"order","test":{"measure":"last","when":{"kind":"moment","operator":"before","day":"2000-01-02"}}},{"kind":"order","test":{"measure":"last","when":{"kind":"withinLast","days":30}}}]}'
+  name: 'Every leaf'
+  revision: 1
+  version: 1
+  workspace_id: 4650000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600000 # fixture: SegmentTidewaterReaders
+  revision: 1
+  version: 1
+  name: Readers
+  workspace_id: 4600000
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"email","test":{"kind":"presence","operator":"set"}}]}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Bindery.
+- id: 4600100 # fixture: SegmentBinderyAll
+  revision: 1
+  version: 1
+  name: All contacts
+  workspace_id: 4600100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

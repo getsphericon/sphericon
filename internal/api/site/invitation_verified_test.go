@@ -28,6 +28,16 @@ func isMemberOfAcme(t *testing.T, env *testhelper.TestEnv, email string) bool {
 	return ok
 }
 
+// acmeRoleOf is the role the User of the address has in Acme.
+func acmeRoleOf(t *testing.T, env *testhelper.TestEnv, email string) string {
+	t.Helper()
+	u, err := env.DB.User.Query().Where(user.Email(emailaddress.Address(email))).Only(t.Context())
+	require.NoError(t, err)
+	m, err := env.Unscoped.Membership.Query().Where(membership.UserID(u.ID), membership.WorkspaceID(fixtures.AcmeID)).Only(t.Context())
+	require.NoError(t, err)
+	return string(m.Role)
+}
+
 // Oscar is Verified, so only his own session accepts the Invitation to his address.
 func TestSitePublicInvitationsAcceptOfAVerifiedUserNeedsTheirSession(t *testing.T) {
 	env := testhelper.Setup(t)

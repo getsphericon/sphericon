@@ -10238,3 +10238,1019 @@
   properties: '{"url":"https://feedtalk.test/","utm_source":"tiktok","utm_campaign":"__CAMPAIGN_NAME__","utm_term":"{keyword}","utm_content":"{{"{{ad.name}}"}}"}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# The Instance activity of Avery and Uma, and an ordinary Event on Avery's Internal Contact.
+- id: 4300000 # fixture: EventActivityAveryStarted
+  workspace_id: 4300000
+  contact_id: 4300001
+  action: instance_activity.signup_started
+  source_id: 'event.collected:instance:4300000:instance_activity.signup_started:4300007'
+  occurred_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+- id: 4300001 # fixture: EventActivityAveryFieldChanged
+  workspace_id: 4300000
+  contact_id: 4300001
+  action: contact.field_changed
+  occurred_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+- id: 4300002 # fixture: EventActivityAveryConfirmed
+  workspace_id: 4300001
+  contact_id: 4300002
+  action: instance_activity.email_confirmed
+  source_id: 'event.collected:instance:4300001:instance_activity.email_confirmed:4300007'
+  occurred_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+- id: 4300003 # fixture: EventActivityUmaStarted
+  workspace_id: 4300000
+  contact_id: 4300003
+  action: instance_activity.signup_started
+  source_id: 'event.collected:instance:4300000:instance_activity.signup_started:4300008'
+  occurred_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+- id: 4300004 # fixture: EventLarchOrdinary
+  workspace_id: 4300000
+  contact_id: 4300004
+  action: contact.field_changed
+  occurred_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+# ActivityDestination: a customer's Events that named, before it happened, the client event id of Uma's proof.
+- id: 4300005 # fixture: EventActivityForgedInstance
+  workspace_id: 922300
+  subject_id: someone
+  action: custom
+  source_id: 'event.collected:api:922300:instance:instance_activity.email_confirmed:4300008'
+  occurred_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+- id: 4300006 # fixture: EventActivityForgedBare
+  workspace_id: 922300
+  subject_id: someone
+  action: custom
+  source_id: 'event.collected:api:922300:instance_activity.email_confirmed:4300008'
+  occurred_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+# Forkton: 110 Enrollments on each of three paths; 25, 60 and 26 of them bought a day later.
+# {{range $i := seq 4650100 4650124}}
+- id: '{{$i}}'
+  contact_id: '{{$i}}'
+  action: 'bought'
+  workspace_id: 4650000
+  linked_on_recording: true
+  occurred_at: '{{hoursAgo 168}}'
+  created_at: '{{hoursAgo 168}}'
+  updated_at: '{{hoursAgo 168}}'
+# {{end}}
+# {{range $i := seq 4650210 4650269}}
+- id: '{{$i}}'
+  contact_id: '{{$i}}'
+  action: 'bought'
+  workspace_id: 4650000
+  linked_on_recording: true
+  occurred_at: '{{hoursAgo 168}}'
+  created_at: '{{hoursAgo 168}}'
+  updated_at: '{{hoursAgo 168}}'
+# {{end}}
+# {{range $i := seq 4650320 4650345}}
+- id: '{{$i}}'
+  contact_id: '{{$i}}'
+  action: 'bought'
+  workspace_id: 4650000
+  linked_on_recording: true
+  occurred_at: '{{hoursAgo 168}}'
+  created_at: '{{hoursAgo 168}}'
+  updated_at: '{{hoursAgo 168}}'
+# {{end}}
+# Forkton: 110 tracked emails on each of two paths; 12 and 60 of them clicked, with 10 and 45 Orders credited.
+# {{range $i := seq 4650500 4650511}}
+- id: '{{$i}}'
+  contact_id: '{{$i}}'
+  email: 'shopper-{{$i}}@forkton.test'
+  action: 'message.clicked'
+  url: 'https://shop.test/cart'
+  automation_id: 4650001
+  automation_version_id: 4650001
+  automation_step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000c1'
+  properties: '{"channel": "email", "machine": false, "url": "https://shop.test/cart", "automationId": 4650001, "automationStepId": "7a1c3e5f-2b4d-4f60-8a1b-0000000000c1", "automationVersion": 1, "outboundMessageId": {{$i}}}'
+  workspace_id: 4650000
+  linked_on_recording: true
+  occurred_at: '{{hoursAgo 191}}'
+  created_at: '{{hoursAgo 191}}'
+  updated_at: '{{hoursAgo 191}}'
+# {{end}}
+# {{range $i := seq 4650610 4650669}}
+- id: '{{$i}}'
+  contact_id: '{{$i}}'
+  email: 'shopper-{{$i}}@forkton.test'
+  action: 'message.clicked'
+  url: 'https://shop.test/cart'
+  automation_id: 4650001
+  automation_version_id: 4650001
+  automation_step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000c2'
+  properties: '{"channel": "email", "machine": false, "url": "https://shop.test/cart", "automationId": 4650001, "automationStepId": "7a1c3e5f-2b4d-4f60-8a1b-0000000000c2", "automationVersion": 1, "outboundMessageId": {{$i}}}'
+  workspace_id: 4650000
+  linked_on_recording: true
+  occurred_at: '{{hoursAgo 191}}'
+  created_at: '{{hoursAgo 191}}'
+  updated_at: '{{hoursAgo 191}}'
+# {{end}}
+# Forkton: the Order Completed of each buyer of the two emails.
+- id: 4650900
+  contact_id: 4650500
+  action: 'Order Completed'
+  workspace_id: 4650000
+  linked_on_recording: true
+  occurred_at: '{{hoursAgo 190}}'
+  created_at: '{{hoursAgo 190}}'
+  updated_at: '{{hoursAgo 190}}'
+- id: 4650901
+  contact_id: 4650501
+  action: 'Order Completed'
+  workspace_id: 4650000
+  linked_on_recording: true
+  occurred_at: '{{hoursAgo 190}}'
+  created_at: '{{hoursAgo 190}}'
+  updated_at: '{{hoursAgo 190}}'
+- id: 4650902
+  contact_id: 4650502
+  action: 'Order Completed'
+  workspace_id: 4650000
+  linked_on_recording: true
+  occurred_at: '{{hoursAgo 190}}'
+  created_at: '{{hoursAgo 190}}'
+  updated_at: '{{hoursAgo 190}}'
+- id: 4650903
+  contact_id: 4650503
+  action: 'Order Completed'
+  workspace_id: 4650000
+  linked_on_recording: true
+  occurred_at: '{{hoursAgo 190}}'
+  created_at: '{{hoursAgo 190}}'
+  updated_at: '{{hoursAgo 190}}'
+- id: 4650904
+  contact_id: 4650504
+  action: 'Order Completed'
+  workspace_id: 4650000
+  linked_on_recording: true
+  occurred_at: '{{hoursAgo 190}}'
+  created_at: '{{hoursAgo 190}}'
+  updated_at: '{{hoursAgo 190}}'
+- id: 4650905
+  contact_id: 4650505
+  action: 'Order Completed'
+  workspace_id: 4650000
+  linked_on_recording: true
+  occurred_at: '{{hoursAgo 190}}'
+  created_at: '{{hoursAgo 190}}'
+  updated_at: '{{hoursAgo 190}}'
+- id: 4650906
+  contact_id: 4650506
+  action: 'Order Completed'
+  workspace_id: 4650000
+  linked_on_recording: true
+  occurred_at: '{{hoursAgo 190}}'
+  created_at: '{{hoursAgo 190}}'
+  updated_at: '{{hoursAgo 190}}'
+- id: 4650907
+  contact_id: 4650507
+  action: 'Order Completed'
+  workspace_id: 4650000
+  linked_on_recording: true
+  occurred_at: '{{hoursAgo 190}}'
+  created_at: '{{hoursAgo 190}}'
+  updated_at: '{{hoursAgo 190}}'
+- id: 4650908
+  contact_id: 4650508
+  action: 'Order Completed'
+  workspace_id: 4650000
+  linked_on_recording: true
+  occurred_at: '{{hoursAgo 190}}'
+  created_at: '{{hoursAgo 190}}'
+  updated_at: '{{hoursAgo 190}}'
+- id: 4650909
+  contact_id: 4650509
+  action: 'Order Completed'
+  workspace_id: 4650000
+  linked_on_recording: true
+  occurred_at: '{{hoursAgo 190}}'
+  created_at: '{{hoursAgo 190}}'
+  updated_at: '{{hoursAgo 190}}'
+- id: 4650910
+  contact_id: 4650610
+  action: 'Order Completed'
+  workspace_id: 4650000
+  linked_on_recording: true
+  occurred_at: '{{hoursAgo 190}}'
+  created_at: '{{hoursAgo 190}}'
+  updated_at: '{{hoursAgo 190}}'
+- id: 4650911
+  contact_id: 4650611
+  action: 'Order Completed'
+  workspace_id: 4650000
+  linked_on_recording: true
+  occurred_at: '{{hoursAgo 190}}'
+  created_at: '{{hoursAgo 190}}'
+  updated_at: '{{hoursAgo 190}}'
+- id: 4650912
+  contact_id: 4650612
+  action: 'Order Completed'
+  workspace_id: 4650000
+  linked_on_recording: true
+  occurred_at: '{{hoursAgo 190}}'
+  created_at: '{{hoursAgo 190}}'
+  updated_at: '{{hoursAgo 190}}'
+- id: 4650913
+  contact_id: 4650613
+  action: 'Order Completed'
+  workspace_id: 4650000
+  linked_on_recording: true
+  occurred_at: '{{hoursAgo 190}}'
+  created_at: '{{hoursAgo 190}}'
+  updated_at: '{{hoursAgo 190}}'
+- id: 4650914
+  contact_id: 4650614
+  action: 'Order Completed'
+  workspace_id: 4650000
+  linked_on_recording: true
+  occurred_at: '{{hoursAgo 190}}'
+  created_at: '{{hoursAgo 190}}'
+  updated_at: '{{hoursAgo 190}}'
+- id: 4650915
+  contact_id: 4650615
+  action: 'Order Completed'
+  workspace_id: 4650000
+  linked_on_recording: true
+  occurred_at: '{{hoursAgo 190}}'
+  created_at: '{{hoursAgo 190}}'
+  updated_at: '{{hoursAgo 190}}'
+- id: 4650916
+  contact_id: 4650616
+  action: 'Order Completed'
+  workspace_id: 4650000
+  linked_on_recording: true
+  occurred_at: '{{hoursAgo 190}}'
+  created_at: '{{hoursAgo 190}}'
+  updated_at: '{{hoursAgo 190}}'
+- id: 4650917
+  contact_id: 4650617
+  action: 'Order Completed'
+  workspace_id: 4650000
+  linked_on_recording: true
+  occurred_at: '{{hoursAgo 190}}'
+  created_at: '{{hoursAgo 190}}'
+  updated_at: '{{hoursAgo 190}}'
+- id: 4650918
+  contact_id: 4650618
+  action: 'Order Completed'
+  workspace_id: 4650000
+  linked_on_recording: true
+  occurred_at: '{{hoursAgo 190}}'
+  created_at: '{{hoursAgo 190}}'
+  updated_at: '{{hoursAgo 190}}'
+- id: 4650919
+  contact_id: 4650619
+  action: 'Order Completed'
+  workspace_id: 4650000
+  linked_on_recording: true
+  occurred_at: '{{hoursAgo 190}}'
+  created_at: '{{hoursAgo 190}}'
+  updated_at: '{{hoursAgo 190}}'
+- id: 4650920
+  contact_id: 4650620
+  action: 'Order Completed'
+  workspace_id: 4650000
+  linked_on_recording: true
+  occurred_at: '{{hoursAgo 190}}'
+  created_at: '{{hoursAgo 190}}'
+  updated_at: '{{hoursAgo 190}}'
+- id: 4650921
+  contact_id: 4650621
+  action: 'Order Completed'
+  workspace_id: 4650000
+  linked_on_recording: true
+  occurred_at: '{{hoursAgo 190}}'
+  created_at: '{{hoursAgo 190}}'
+  updated_at: '{{hoursAgo 190}}'
+- id: 4650922
+  contact_id: 4650622
+  action: 'Order Completed'
+  workspace_id: 4650000
+  linked_on_recording: true
+  occurred_at: '{{hoursAgo 190}}'
+  created_at: '{{hoursAgo 190}}'
+  updated_at: '{{hoursAgo 190}}'
+- id: 4650923
+  contact_id: 4650623
+  action: 'Order Completed'
+  workspace_id: 4650000
+  linked_on_recording: true
+  occurred_at: '{{hoursAgo 190}}'
+  created_at: '{{hoursAgo 190}}'
+  updated_at: '{{hoursAgo 190}}'
+- id: 4650924
+  contact_id: 4650624
+  action: 'Order Completed'
+  workspace_id: 4650000
+  linked_on_recording: true
+  occurred_at: '{{hoursAgo 190}}'
+  created_at: '{{hoursAgo 190}}'
+  updated_at: '{{hoursAgo 190}}'
+- id: 4650925
+  contact_id: 4650625
+  action: 'Order Completed'
+  workspace_id: 4650000
+  linked_on_recording: true
+  occurred_at: '{{hoursAgo 190}}'
+  created_at: '{{hoursAgo 190}}'
+  updated_at: '{{hoursAgo 190}}'
+- id: 4650926
+  contact_id: 4650626
+  action: 'Order Completed'
+  workspace_id: 4650000
+  linked_on_recording: true
+  occurred_at: '{{hoursAgo 190}}'
+  created_at: '{{hoursAgo 190}}'
+  updated_at: '{{hoursAgo 190}}'
+- id: 4650927
+  contact_id: 4650627
+  action: 'Order Completed'
+  workspace_id: 4650000
+  linked_on_recording: true
+  occurred_at: '{{hoursAgo 190}}'
+  created_at: '{{hoursAgo 190}}'
+  updated_at: '{{hoursAgo 190}}'
+- id: 4650928
+  contact_id: 4650628
+  action: 'Order Completed'
+  workspace_id: 4650000
+  linked_on_recording: true
+  occurred_at: '{{hoursAgo 190}}'
+  created_at: '{{hoursAgo 190}}'
+  updated_at: '{{hoursAgo 190}}'
+- id: 4650929
+  contact_id: 4650629
+  action: 'Order Completed'
+  workspace_id: 4650000
+  linked_on_recording: true
+  occurred_at: '{{hoursAgo 190}}'
+  created_at: '{{hoursAgo 190}}'
+  updated_at: '{{hoursAgo 190}}'
+- id: 4650930
+  contact_id: 4650630
+  action: 'Order Completed'
+  workspace_id: 4650000
+  linked_on_recording: true
+  occurred_at: '{{hoursAgo 190}}'
+  created_at: '{{hoursAgo 190}}'
+  updated_at: '{{hoursAgo 190}}'
+- id: 4650931
+  contact_id: 4650631
+  action: 'Order Completed'
+  workspace_id: 4650000
+  linked_on_recording: true
+  occurred_at: '{{hoursAgo 190}}'
+  created_at: '{{hoursAgo 190}}'
+  updated_at: '{{hoursAgo 190}}'
+- id: 4650932
+  contact_id: 4650632
+  action: 'Order Completed'
+  workspace_id: 4650000
+  linked_on_recording: true
+  occurred_at: '{{hoursAgo 190}}'
+  created_at: '{{hoursAgo 190}}'
+  updated_at: '{{hoursAgo 190}}'
+- id: 4650933
+  contact_id: 4650633
+  action: 'Order Completed'
+  workspace_id: 4650000
+  linked_on_recording: true
+  occurred_at: '{{hoursAgo 190}}'
+  created_at: '{{hoursAgo 190}}'
+  updated_at: '{{hoursAgo 190}}'
+- id: 4650934
+  contact_id: 4650634
+  action: 'Order Completed'
+  workspace_id: 4650000
+  linked_on_recording: true
+  occurred_at: '{{hoursAgo 190}}'
+  created_at: '{{hoursAgo 190}}'
+  updated_at: '{{hoursAgo 190}}'
+- id: 4650935
+  contact_id: 4650635
+  action: 'Order Completed'
+  workspace_id: 4650000
+  linked_on_recording: true
+  occurred_at: '{{hoursAgo 190}}'
+  created_at: '{{hoursAgo 190}}'
+  updated_at: '{{hoursAgo 190}}'
+- id: 4650936
+  contact_id: 4650636
+  action: 'Order Completed'
+  workspace_id: 4650000
+  linked_on_recording: true
+  occurred_at: '{{hoursAgo 190}}'
+  created_at: '{{hoursAgo 190}}'
+  updated_at: '{{hoursAgo 190}}'
+- id: 4650937
+  contact_id: 4650637
+  action: 'Order Completed'
+  workspace_id: 4650000
+  linked_on_recording: true
+  occurred_at: '{{hoursAgo 190}}'
+  created_at: '{{hoursAgo 190}}'
+  updated_at: '{{hoursAgo 190}}'
+- id: 4650938
+  contact_id: 4650638
+  action: 'Order Completed'
+  workspace_id: 4650000
+  linked_on_recording: true
+  occurred_at: '{{hoursAgo 190}}'
+  created_at: '{{hoursAgo 190}}'
+  updated_at: '{{hoursAgo 190}}'
+- id: 4650939
+  contact_id: 4650639
+  action: 'Order Completed'
+  workspace_id: 4650000
+  linked_on_recording: true
+  occurred_at: '{{hoursAgo 190}}'
+  created_at: '{{hoursAgo 190}}'
+  updated_at: '{{hoursAgo 190}}'
+- id: 4650940
+  contact_id: 4650640
+  action: 'Order Completed'
+  workspace_id: 4650000
+  linked_on_recording: true
+  occurred_at: '{{hoursAgo 190}}'
+  created_at: '{{hoursAgo 190}}'
+  updated_at: '{{hoursAgo 190}}'
+- id: 4650941
+  contact_id: 4650641
+  action: 'Order Completed'
+  workspace_id: 4650000
+  linked_on_recording: true
+  occurred_at: '{{hoursAgo 190}}'
+  created_at: '{{hoursAgo 190}}'
+  updated_at: '{{hoursAgo 190}}'
+- id: 4650942
+  contact_id: 4650642
+  action: 'Order Completed'
+  workspace_id: 4650000
+  linked_on_recording: true
+  occurred_at: '{{hoursAgo 190}}'
+  created_at: '{{hoursAgo 190}}'
+  updated_at: '{{hoursAgo 190}}'
+- id: 4650943
+  contact_id: 4650643
+  action: 'Order Completed'
+  workspace_id: 4650000
+  linked_on_recording: true
+  occurred_at: '{{hoursAgo 190}}'
+  created_at: '{{hoursAgo 190}}'
+  updated_at: '{{hoursAgo 190}}'
+- id: 4650944
+  contact_id: 4650644
+  action: 'Order Completed'
+  workspace_id: 4650000
+  linked_on_recording: true
+  occurred_at: '{{hoursAgo 190}}'
+  created_at: '{{hoursAgo 190}}'
+  updated_at: '{{hoursAgo 190}}'
+- id: 4650945
+  contact_id: 4650645
+  action: 'Order Completed'
+  workspace_id: 4650000
+  linked_on_recording: true
+  occurred_at: '{{hoursAgo 190}}'
+  created_at: '{{hoursAgo 190}}'
+  updated_at: '{{hoursAgo 190}}'
+- id: 4650946
+  contact_id: 4650646
+  action: 'Order Completed'
+  workspace_id: 4650000
+  linked_on_recording: true
+  occurred_at: '{{hoursAgo 190}}'
+  created_at: '{{hoursAgo 190}}'
+  updated_at: '{{hoursAgo 190}}'
+- id: 4650947
+  contact_id: 4650647
+  action: 'Order Completed'
+  workspace_id: 4650000
+  linked_on_recording: true
+  occurred_at: '{{hoursAgo 190}}'
+  created_at: '{{hoursAgo 190}}'
+  updated_at: '{{hoursAgo 190}}'
+- id: 4650948
+  contact_id: 4650648
+  action: 'Order Completed'
+  workspace_id: 4650000
+  linked_on_recording: true
+  occurred_at: '{{hoursAgo 190}}'
+  created_at: '{{hoursAgo 190}}'
+  updated_at: '{{hoursAgo 190}}'
+- id: 4650949
+  contact_id: 4650649
+  action: 'Order Completed'
+  workspace_id: 4650000
+  linked_on_recording: true
+  occurred_at: '{{hoursAgo 190}}'
+  created_at: '{{hoursAgo 190}}'
+  updated_at: '{{hoursAgo 190}}'
+# Forkton: the few Enrollments of each of its other Splits.
+- id: 4651000
+  contact_id: 4650800
+  action: 'bought'
+  workspace_id: 4650000
+  linked_on_recording: true
+  occurred_at: '{{hoursAgo 168}}'
+  created_at: '{{hoursAgo 168}}'
+  updated_at: '{{hoursAgo 168}}'
+- id: 4651001
+  contact_id: 4650804
+  action: 'bought'
+  workspace_id: 4650000
+  linked_on_recording: true
+  occurred_at: '{{hoursAgo 168}}'
+  created_at: '{{hoursAgo 168}}'
+  updated_at: '{{hoursAgo 168}}'
+- id: 4651002
+  contact_id: 4650805
+  action: 'bought'
+  workspace_id: 4650000
+  linked_on_recording: true
+  occurred_at: '{{hoursAgo 168}}'
+  created_at: '{{hoursAgo 168}}'
+  updated_at: '{{hoursAgo 168}}'
+- id: 4651003
+  contact_id: 4650803
+  action: 'bought'
+  workspace_id: 4650000
+  linked_on_recording: true
+  occurred_at: '{{hoursAgo 96}}'
+  created_at: '{{hoursAgo 96}}'
+  updated_at: '{{hoursAgo 96}}'
+- id: 4651004
+  contact_id: 4650807
+  action: 'bought'
+  workspace_id: 4650000
+  linked_on_recording: true
+  occurred_at: '{{hoursAgo 96}}'
+  created_at: '{{hoursAgo 96}}'
+  updated_at: '{{hoursAgo 96}}'
+- id: 4651005
+  contact_id: 4650801
+  action: 'bought'
+  workspace_id: 4650000
+  linked_on_recording: true
+  occurred_at: '{{hoursAgo 1}}'
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 4651006
+  contact_id: 4650809
+  action: 'bought'
+  workspace_id: 4650000
+  linked_on_recording: true
+  occurred_at: '{{hoursAgo 168}}'
+  backfill: true
+  created_at: '{{hoursAgo 168}}'
+  updated_at: '{{hoursAgo 168}}'
+- id: 4651007
+  contact_id: 4650810
+  action: 'bought'
+  workspace_id: 4650000
+  linked_on_recording: true
+  occurred_at: '{{hoursAgo 168}}'
+  created_at: '{{hoursAgo 168}}'
+  updated_at: '{{hoursAgo 168}}'
+- id: 4651008
+  contact_id: 4650811
+  action: 'bought'
+  workspace_id: 4650000
+  linked_on_recording: true
+  occurred_at: '{{hoursAgo 168}}'
+  created_at: '{{hoursAgo 168}}'
+  updated_at: '{{hoursAgo 168}}'
+- id: 4651009
+  visitor_id: 'forkton-visitor'
+  contact_id: 4650813
+  action: 'Order Completed'
+  workspace_id: 4650000
+  linked_on_recording: true
+  occurred_at: '{{hoursAgo 168}}'
+  created_at: '{{hoursAgo 168}}'
+  updated_at: '{{hoursAgo 168}}'
+- id: 4651010
+  visitor_id: 'forkton-visitor'
+  contact_id: 4650813
+  action: 'Trial Started'
+  workspace_id: 4650000
+  linked_on_recording: true
+  occurred_at: '{{hoursAgo 168}}'
+  created_at: '{{hoursAgo 168}}'
+  updated_at: '{{hoursAgo 168}}'
+- id: 4651011
+  contact_id: 4650818
+  action: 'Trial Started'
+  workspace_id: 4650000
+  linked_on_recording: true
+  occurred_at: '{{hoursAgo 168}}'
+  created_at: '{{hoursAgo 168}}'
+  updated_at: '{{hoursAgo 168}}'
+- id: 4651012
+  contact_id: 4650819
+  action: 'Trial Started'
+  workspace_id: 4650000
+  linked_on_recording: true
+  occurred_at: '{{hoursAgo 168}}'
+  created_at: '{{hoursAgo 168}}'
+  updated_at: '{{hoursAgo 168}}'
+- id: 4651013
+  contact_id: 4650820
+  action: 'Trial Started'
+  workspace_id: 4650000
+  linked_on_recording: true
+  occurred_at: '{{hoursAgo 168}}'
+  created_at: '{{hoursAgo 168}}'
+  updated_at: '{{hoursAgo 168}}'
+- id: 4651014
+  contact_id: 4650822
+  action: 'Trial Started'
+  workspace_id: 4650000
+  linked_on_recording: true
+  occurred_at: '{{hoursAgo 168}}'
+  created_at: '{{hoursAgo 168}}'
+  updated_at: '{{hoursAgo 168}}'
+- id: 4651015
+  contact_id: 4650832
+  action: 'Trial Started'
+  workspace_id: 4650000
+  linked_on_recording: true
+  occurred_at: '{{hoursAgo 168}}'
+  created_at: '{{hoursAgo 168}}'
+  updated_at: '{{hoursAgo 168}}'
+- id: 4651016
+  contact_id: 4650833
+  action: 'Trial Started'
+  workspace_id: 4650000
+  linked_on_recording: true
+  occurred_at: '{{hoursAgo 168}}'
+  created_at: '{{hoursAgo 168}}'
+  updated_at: '{{hoursAgo 168}}'
+- id: 4651017
+  contact_id: 4650835
+  action: 'Trial Started'
+  workspace_id: 4650000
+  linked_on_recording: true
+  occurred_at: '{{hoursAgo 168}}'
+  created_at: '{{hoursAgo 168}}'
+  updated_at: '{{hoursAgo 168}}'
+- id: 4651018
+  contact_id: 4650835
+  action: 'Trial Started'
+  workspace_id: 4650000
+  linked_on_recording: true
+  occurred_at: '{{hoursAgo 168}}'
+  created_at: '{{hoursAgo 168}}'
+  updated_at: '{{hoursAgo 168}}'
+- id: 4651019
+  contact_id: 4650835
+  action: 'Trial Started'
+  workspace_id: 4650000
+  linked_on_recording: true
+  occurred_at: '{{hoursAgo 168}}'
+  created_at: '{{hoursAgo 168}}'
+  updated_at: '{{hoursAgo 168}}'
+- id: 4651020
+  contact_id: 4650840
+  action: 'Trial Started'
+  workspace_id: 4650000
+  linked_on_recording: true
+  occurred_at: '{{hoursAgo 168}}'
+  created_at: '{{hoursAgo 168}}'
+  updated_at: '{{hoursAgo 168}}'
+- id: 4651021
+  contact_id: 4650841
+  action: 'Trial Started'
+  workspace_id: 4650000
+  linked_on_recording: true
+  occurred_at: '{{hoursAgo 168}}'
+  created_at: '{{hoursAgo 168}}'
+  updated_at: '{{hoursAgo 168}}'
+- id: 4651022
+  contact_id: 4650836
+  action: 'Trial Started'
+  workspace_id: 4650000
+  linked_on_recording: true
+  occurred_at: '{{hoursAgo 1}}'
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 4651023
+  contact_id: 4650838
+  action: 'Trial Started'
+  workspace_id: 4650000
+  linked_on_recording: true
+  occurred_at: '{{hoursAgo 168}}'
+  backfill: true
+  created_at: '{{hoursAgo 168}}'
+  updated_at: '{{hoursAgo 168}}'
+- id: 4651024
+  contact_id: 4650839
+  action: 'Trial Started'
+  workspace_id: 4650000
+  linked_on_recording: true
+  occurred_at: '{{hoursAgo 96}}'
+  created_at: '{{hoursAgo 96}}'
+  updated_at: '{{hoursAgo 96}}'
+- id: 4651025
+  contact_id: 4650843
+  action: 'message.clicked'
+  workspace_id: 4650000
+  linked_on_recording: true
+  occurred_at: '{{hoursAgo 191}}'
+  email: 'shopper-4650843@forkton.test'
+  url: 'https://shop.test/cart'
+  automation_id: 4650010
+  automation_version_id: 4650010
+  automation_step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000c1'
+  properties: '{"channel": "email", "machine": false, "url": "https://shop.test/cart", "automationId": 4650010, "automationStepId": "7a1c3e5f-2b4d-4f60-8a1b-0000000000c1", "automationVersion": 1, "outboundMessageId": 4650843}'
+  created_at: '{{hoursAgo 191}}'
+  updated_at: '{{hoursAgo 191}}'
+- id: 4651026
+  contact_id: 4650849
+  action: 'message.clicked'
+  workspace_id: 4650000
+  linked_on_recording: true
+  occurred_at: '{{hoursAgo 191}}'
+  email: 'shopper-4650849@forkton.test'
+  url: 'https://shop.test/cart'
+  automation_id: 4650011
+  automation_version_id: 4650011
+  automation_step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000c1'
+  properties: '{"channel": "email", "machine": false, "url": "https://shop.test/cart", "automationId": 4650011, "automationStepId": "7a1c3e5f-2b4d-4f60-8a1b-0000000000c1", "automationVersion": 1, "outboundMessageId": 4650849}'
+  created_at: '{{hoursAgo 191}}'
+  updated_at: '{{hoursAgo 191}}'
+# Halfheld: inside and outside the periods, loaded as history, and of the tracker.
+- id: 4653000
+  contact_id: 4653000
+  action: 'Demo Asked'
+  workspace_id: 4653000
+  occurred_at: '{{hoursAgo 144}}'
+  created_at: '{{hoursAgo 144}}'
+  updated_at: '{{hoursAgo 144}}'
+- id: 4653001
+  contact_id: 4653000
+  action: 'Trial Started'
+  workspace_id: 4653000
+  occurred_at: '{{hoursAgo 24}}'
+  backfill: true
+  created_at: '{{hoursAgo 24}}'
+  updated_at: '{{hoursAgo 24}}'
+- id: 4653002
+  contact_id: 4653001
+  action: 'Trial Started'
+  workspace_id: 4653000
+  occurred_at: '{{hoursAgo 288}}'
+  backfill: true
+  created_at: '{{hoursAgo 288}}'
+  updated_at: '{{hoursAgo 288}}'
+- id: 4653003
+  visitor_id: 'halfheld-device'
+  contact_id: 4653001
+  action: 'Call Booked'
+  workspace_id: 4653000
+  occurred_at: '{{hoursAgo 48}}'
+  created_at: '{{hoursAgo 48}}'
+  updated_at: '{{hoursAgo 48}}'
+- id: 4653004
+  visitor_id: 'halfheld-stranger'
+  action: 'Call Booked'
+  workspace_id: 4653000
+  occurred_at: '{{hoursAgo 48}}'
+  created_at: '{{hoursAgo 48}}'
+  updated_at: '{{hoursAgo 48}}'
+- id: 4653005
+  visitor_id: 'halfheld-device'
+  contact_id: 4653001
+  action: 'Order Completed'
+  workspace_id: 4653000
+  occurred_at: '{{hoursAgo 48}}'
+  created_at: '{{hoursAgo 48}}'
+  updated_at: '{{hoursAgo 48}}'
+- id: 4653006
+  contact_id: 4653000
+  action: 'Order Completed'
+  workspace_id: 4653000
+  occurred_at: '{{hoursAgo 24}}'
+  created_at: '{{hoursAgo 24}}'
+  updated_at: '{{hoursAgo 24}}'
+# Ledgerline: the closures the Reread desk brought the first time.
+- id: 4600800
+  workspace_id: 4600800
+  contact_id: 4600800
+  source_id: event.collected:history:fixture-support-desk:desk-42:closures:4600800:history-one
+  action: Ticket Closed
+  properties: '{"ticket":"old-a"}'
+  occurred_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+- id: 4600801
+  workspace_id: 4600800
+  contact_id: 4600800
+  source_id: event.collected:history:fixture-support-desk:desk-42:closures:4600800:history-two
+  action: Ticket Closed
+  properties: '{"ticket":"old-b"}'
+  occurred_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+# Muffled: what its Automations matched. Server sent the first nine, Default the tenth, and the last names no input.
+- id: 4600820
+  workspace_id: 4600820
+  contact_id: 4600820
+  event_source_id: 4600820
+  event_source_input_id: 4600821
+  source_id: fixture:muffled-0
+  action: source_onboarding
+  occurred_at: '{{daysAgo 14}}'
+  created_at: '{{daysAgo 14}}'
+- id: 4600821
+  workspace_id: 4600820
+  contact_id: 4600820
+  event_source_id: 4600820
+  event_source_input_id: 4600821
+  source_id: fixture:muffled-1
+  action: source_onboarding
+  occurred_at: '{{daysAgo 14}}'
+  created_at: '{{daysAgo 14}}'
+- id: 4600822
+  workspace_id: 4600820
+  contact_id: 4600820
+  event_source_id: 4600820
+  event_source_input_id: 4600821
+  source_id: fixture:muffled-2
+  action: source_onboarding
+  occurred_at: '{{daysAgo 14}}'
+  created_at: '{{daysAgo 14}}'
+- id: 4600823
+  workspace_id: 4600820
+  contact_id: 4600820
+  event_source_id: 4600820
+  event_source_input_id: 4600821
+  source_id: fixture:muffled-3
+  action: source_onboarding
+  occurred_at: '{{daysAgo 14}}'
+  created_at: '{{daysAgo 14}}'
+- id: 4600824
+  workspace_id: 4600820
+  contact_id: 4600820
+  event_source_id: 4600820
+  event_source_input_id: 4600821
+  source_id: fixture:muffled-4
+  action: source_onboarding
+  occurred_at: '{{daysAgo 14}}'
+  created_at: '{{daysAgo 14}}'
+- id: 4600825
+  workspace_id: 4600820
+  contact_id: 4600820
+  event_source_id: 4600820
+  event_source_input_id: 4600821
+  source_id: fixture:muffled-5
+  action: source_onboarding
+  occurred_at: '{{daysAgo 14}}'
+  created_at: '{{daysAgo 14}}'
+- id: 4600826
+  workspace_id: 4600820
+  contact_id: 4600820
+  event_source_id: 4600820
+  event_source_input_id: 4600821
+  source_id: fixture:muffled-6
+  action: source_onboarding
+  occurred_at: '{{daysAgo 14}}'
+  created_at: '{{daysAgo 14}}'
+- id: 4600827
+  workspace_id: 4600820
+  contact_id: 4600820
+  event_source_id: 4600820
+  event_source_input_id: 4600821
+  source_id: fixture:muffled-7
+  action: source_onboarding
+  occurred_at: '{{daysAgo 14}}'
+  created_at: '{{daysAgo 14}}'
+- id: 4600828
+  workspace_id: 4600820
+  contact_id: 4600820
+  event_source_id: 4600820
+  event_source_input_id: 4600821
+  source_id: fixture:muffled-8
+  action: source_onboarding
+  occurred_at: '{{daysAgo 14}}'
+  created_at: '{{daysAgo 14}}'
+- id: 4600829
+  workspace_id: 4600820
+  contact_id: 4600820
+  event_source_id: 4600820
+  event_source_input_id: 4600820
+  source_id: fixture:muffled-9
+  action: source_onboarding
+  occurred_at: '{{daysAgo 14}}'
+  created_at: '{{daysAgo 14}}'
+- id: 4600830
+  workspace_id: 4600820
+  contact_id: 4600820
+  event_source_id: 4600820
+  source_id: fixture:muffled-10
+  action: source_onboarding
+  occurred_at: '{{daysAgo 14}}'
+  created_at: '{{daysAgo 14}}'
+# Stirred: what its Automations matched. Server sent the first nine, Default the tenth, and the last names no input.
+- id: 4600835
+  workspace_id: 4600830
+  contact_id: 4600830
+  event_source_id: 4600830
+  event_source_input_id: 4600831
+  source_id: fixture:stirred-0
+  action: source_onboarding
+  occurred_at: '{{daysAgo 14}}'
+  created_at: '{{daysAgo 14}}'
+- id: 4600836
+  workspace_id: 4600830
+  contact_id: 4600830
+  event_source_id: 4600830
+  event_source_input_id: 4600831
+  source_id: fixture:stirred-1
+  action: source_onboarding
+  occurred_at: '{{daysAgo 14}}'
+  created_at: '{{daysAgo 14}}'
+- id: 4600837
+  workspace_id: 4600830
+  contact_id: 4600830
+  event_source_id: 4600830
+  event_source_input_id: 4600831
+  source_id: fixture:stirred-2
+  action: source_onboarding
+  occurred_at: '{{daysAgo 14}}'
+  created_at: '{{daysAgo 14}}'
+- id: 4600838
+  workspace_id: 4600830
+  contact_id: 4600830
+  event_source_id: 4600830
+  event_source_input_id: 4600831
+  source_id: fixture:stirred-3
+  action: source_onboarding
+  occurred_at: '{{daysAgo 14}}'
+  created_at: '{{daysAgo 14}}'
+- id: 4600839
+  workspace_id: 4600830
+  contact_id: 4600830
+  event_source_id: 4600830
+  event_source_input_id: 4600831
+  source_id: fixture:stirred-4
+  action: source_onboarding
+  occurred_at: '{{daysAgo 14}}'
+  created_at: '{{daysAgo 14}}'
+- id: 4600840
+  workspace_id: 4600830
+  contact_id: 4600830
+  event_source_id: 4600830
+  event_source_input_id: 4600831
+  source_id: fixture:stirred-5
+  action: source_onboarding
+  occurred_at: '{{daysAgo 14}}'
+  created_at: '{{daysAgo 14}}'
+- id: 4600841
+  workspace_id: 4600830
+  contact_id: 4600830
+  event_source_id: 4600830
+  event_source_input_id: 4600831
+  source_id: fixture:stirred-6
+  action: source_onboarding
+  occurred_at: '{{daysAgo 14}}'
+  created_at: '{{daysAgo 14}}'
+- id: 4600842
+  workspace_id: 4600830
+  contact_id: 4600830
+  event_source_id: 4600830
+  event_source_input_id: 4600831
+  source_id: fixture:stirred-7
+  action: source_onboarding
+  occurred_at: '{{daysAgo 14}}'
+  created_at: '{{daysAgo 14}}'
+- id: 4600843
+  workspace_id: 4600830
+  contact_id: 4600830
+  event_source_id: 4600830
+  event_source_input_id: 4600831
+  source_id: fixture:stirred-8
+  action: source_onboarding
+  occurred_at: '{{daysAgo 14}}'
+  created_at: '{{daysAgo 14}}'
+- id: 4600844
+  workspace_id: 4600830
+  contact_id: 4600830
+  event_source_id: 4600830
+  event_source_input_id: 4600830
+  source_id: fixture:stirred-9
+  action: source_onboarding
+  occurred_at: '{{daysAgo 14}}'
+  created_at: '{{daysAgo 14}}'
+- id: 4600845
+  workspace_id: 4600830
+  contact_id: 4600830
+  event_source_id: 4600830
+  source_id: fixture:stirred-10
+  action: source_onboarding
+  occurred_at: '{{daysAgo 14}}'
+  created_at: '{{daysAgo 14}}'

@@ -246,6 +246,19 @@
     updated_at: '{{daysAgo 1}}',
   }
 
+# Emma's Enrollment in Notify Slack did not fail: what the failure filter and the Contact search leave out.
+- {
+    id: 4740001, # fixture: AutomationRunNotifySlackEmma
+    automation_id: 105,
+    version_id: 105,
+    contact_id: 101,
+    ordinal: 1,
+    workspace_id: 1,
+    progress_state: completed,
+    created_at: '{{daysAgo 4}}',
+    updated_at: '{{daysAgo 4}}',
+  }
+
 # Globex (workspace 2): Pat enrolled in the Globex automation.
 - {
     id: 900,
@@ -1385,6 +1398,19 @@
     began_at: '{{daysAgo 1}}',
     created_at: '{{daysAgo 1}}',
     updated_at: '{{daysAgo 1}}',
+  }
+# The Enrollment that left the Automation no longer active: it holds nothing it sends through.
+- {
+    id: 4300000,
+    automation_id: 7404,
+    version_id: 7406,
+    contact_id: 7400,
+    ordinal: 1,
+    workspace_id: 83,
+    progress_state: exited,
+    current_step_id: '738351ae-a313-58c2-b089-d0f7acfd12d5',
+    created_at: '{{daysAgo 12}}',
+    updated_at: '{{daysAgo 11}}',
   }
 # Failed this week (two) and eight days ago (one) in the welcome; this week in the archived one.
 - {
@@ -4782,3 +4808,648 @@
   ended_at: '{{daysAgo 10}}'
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+# Forkton: 110 Enrollments on each of three paths; 25, 60 and 26 of them bought a day later.
+# {{range $i := seq 4650100 4650429}}
+- id: '{{$i}}'
+  automation_id: 4650000
+  version_id: 4650000
+  contact_id: '{{$i}}'
+  ordinal: 1
+  progress_state: 'completed'
+  began_at: '{{hoursAgo 192}}'
+  ended_at: '{{hoursAgo 192}}'
+  workspace_id: 4650000
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+# {{end}}
+# Forkton: 110 tracked emails on each of two paths; 12 and 60 of them clicked, with 10 and 45 Orders credited.
+# {{range $i := seq 4650500 4650719}}
+- id: '{{$i}}'
+  automation_id: 4650001
+  version_id: 4650001
+  contact_id: '{{$i}}'
+  ordinal: 1
+  progress_state: 'completed'
+  began_at: '{{hoursAgo 192}}'
+  ended_at: '{{hoursAgo 192}}'
+  workspace_id: 4650000
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+# {{end}}
+# Forkton: the few Enrollments of each of its other Splits.
+- id: 4650800
+  automation_id: 4650002
+  version_id: 4650002
+  contact_id: 4650800
+  ordinal: 1
+  progress_state: 'completed'
+  began_at: '{{hoursAgo 192}}'
+  workspace_id: 4650000
+  ended_at: '{{hoursAgo 192}}'
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650801
+  automation_id: 4650002
+  version_id: 4650002
+  contact_id: 4650801
+  ordinal: 1
+  progress_state: 'completed'
+  began_at: '{{hoursAgo 192}}'
+  workspace_id: 4650000
+  ended_at: '{{hoursAgo 192}}'
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650802
+  automation_id: 4650002
+  version_id: 4650002
+  contact_id: 4650802
+  ordinal: 1
+  progress_state: 'completed'
+  began_at: '{{hoursAgo 192}}'
+  workspace_id: 4650000
+  ended_at: '{{hoursAgo 192}}'
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650803
+  automation_id: 4650002
+  version_id: 4650002
+  contact_id: 4650803
+  ordinal: 1
+  progress_state: 'completed'
+  began_at: '{{hoursAgo 120}}'
+  workspace_id: 4650000
+  ended_at: '{{hoursAgo 120}}'
+  created_at: '{{hoursAgo 120}}'
+  updated_at: '{{hoursAgo 120}}'
+- id: 4650804
+  automation_id: 4650002
+  version_id: 4650002
+  contact_id: 4650804
+  ordinal: 1
+  progress_state: 'completed'
+  began_at: '{{hoursAgo 192}}'
+  workspace_id: 4650000
+  ended_at: '{{hoursAgo 192}}'
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650805
+  automation_id: 4650002
+  version_id: 4650002
+  contact_id: 4650805
+  ordinal: 1
+  progress_state: 'completed'
+  began_at: '{{hoursAgo 192}}'
+  workspace_id: 4650000
+  ended_at: '{{hoursAgo 192}}'
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650806
+  automation_id: 4650002
+  version_id: 4650002
+  contact_id: 4650806
+  ordinal: 1
+  progress_state: 'completed'
+  began_at: '{{hoursAgo 192}}'
+  workspace_id: 4650000
+  ended_at: '{{hoursAgo 192}}'
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650807
+  automation_id: 4650002
+  version_id: 4650002
+  contact_id: 4650807
+  ordinal: 1
+  progress_state: 'completed'
+  began_at: '{{hoursAgo 120}}'
+  workspace_id: 4650000
+  ended_at: '{{hoursAgo 120}}'
+  created_at: '{{hoursAgo 120}}'
+  updated_at: '{{hoursAgo 120}}'
+- id: 4650808
+  automation_id: 4650002
+  version_id: 4650002
+  contact_id: 4650808
+  ordinal: 1
+  progress_state: 'completed'
+  began_at: '{{hoursAgo 192}}'
+  workspace_id: 4650000
+  ended_at: '{{hoursAgo 192}}'
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650809
+  automation_id: 4650003
+  version_id: 4650003
+  contact_id: 4650809
+  ordinal: 1
+  progress_state: 'completed'
+  began_at: '{{hoursAgo 192}}'
+  workspace_id: 4650000
+  ended_at: '{{hoursAgo 192}}'
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650810
+  automation_id: 4650003
+  version_id: 4650003
+  contact_id: 4650810
+  ordinal: 1
+  progress_state: 'completed'
+  began_at: '{{hoursAgo 192}}'
+  workspace_id: 4650000
+  ended_at: '{{hoursAgo 192}}'
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650811
+  automation_id: 4650004
+  version_id: 4650004
+  contact_id: 4650811
+  ordinal: 1
+  progress_state: 'exited'
+  began_at: '{{hoursAgo 192}}'
+  workspace_id: 4650000
+  ended_at: '{{hoursAgo 180}}'
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650812
+  automation_id: 4650004
+  version_id: 4650004
+  contact_id: 4650812
+  ordinal: 1
+  progress_state: 'exited'
+  began_at: '{{hoursAgo 192}}'
+  workspace_id: 4650000
+  ended_at: '{{hoursAgo 180}}'
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650813
+  automation_id: 4650005
+  version_id: 4650005
+  contact_id: 4650813
+  ordinal: 1
+  progress_state: 'completed'
+  began_at: '{{hoursAgo 192}}'
+  workspace_id: 4650000
+  ended_at: '{{hoursAgo 192}}'
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650814
+  automation_id: 4650006
+  version_id: 4650006
+  contact_id: 4650814
+  ordinal: 1
+  progress_state: 'completed'
+  began_at: '{{hoursAgo 192}}'
+  workspace_id: 4650000
+  ended_at: '{{hoursAgo 192}}'
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650815
+  automation_id: 4650006
+  version_id: 4650006
+  contact_id: 4650815
+  ordinal: 1
+  progress_state: 'completed'
+  began_at: '{{hoursAgo 192}}'
+  workspace_id: 4650000
+  ended_at: '{{hoursAgo 192}}'
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650816
+  automation_id: 4650006
+  version_id: 4650006
+  contact_id: 4650816
+  ordinal: 1
+  progress_state: 'completed'
+  began_at: '{{hoursAgo 192}}'
+  workspace_id: 4650000
+  ended_at: '{{hoursAgo 192}}'
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650817
+  automation_id: 4650006
+  version_id: 4650006
+  contact_id: 4650817
+  ordinal: 1
+  progress_state: 'completed'
+  began_at: '{{hoursAgo 192}}'
+  workspace_id: 4650000
+  ended_at: '{{hoursAgo 192}}'
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650818
+  automation_id: 4650006
+  version_id: 4650006
+  contact_id: 4650818
+  ordinal: 1
+  progress_state: 'completed'
+  began_at: '{{hoursAgo 192}}'
+  workspace_id: 4650000
+  ended_at: '{{hoursAgo 192}}'
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650819
+  automation_id: 4650006
+  version_id: 4650006
+  contact_id: 4650819
+  ordinal: 1
+  progress_state: 'completed'
+  began_at: '{{hoursAgo 192}}'
+  workspace_id: 4650000
+  ended_at: '{{hoursAgo 192}}'
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650820
+  automation_id: 4650006
+  version_id: 4650006
+  contact_id: 4650820
+  ordinal: 1
+  progress_state: 'completed'
+  began_at: '{{hoursAgo 192}}'
+  workspace_id: 4650000
+  ended_at: '{{hoursAgo 192}}'
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650821
+  automation_id: 4650006
+  version_id: 4650006
+  contact_id: 4650821
+  ordinal: 1
+  progress_state: 'completed'
+  began_at: '{{hoursAgo 192}}'
+  workspace_id: 4650000
+  ended_at: '{{hoursAgo 192}}'
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650822
+  automation_id: 4650006
+  version_id: 4650006
+  contact_id: 4650822
+  ordinal: 1
+  progress_state: 'completed'
+  began_at: '{{hoursAgo 192}}'
+  workspace_id: 4650000
+  ended_at: '{{hoursAgo 192}}'
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650823
+  automation_id: 4650006
+  version_id: 4650006
+  contact_id: 4650823
+  ordinal: 1
+  progress_state: 'completed'
+  began_at: '{{hoursAgo 192}}'
+  workspace_id: 4650000
+  ended_at: '{{hoursAgo 192}}'
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650824
+  automation_id: 4650006
+  version_id: 4650006
+  contact_id: 4650824
+  ordinal: 1
+  progress_state: 'completed'
+  began_at: '{{hoursAgo 192}}'
+  workspace_id: 4650000
+  ended_at: '{{hoursAgo 192}}'
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650825
+  automation_id: 4650006
+  version_id: 4650006
+  contact_id: 4650825
+  ordinal: 1
+  progress_state: 'completed'
+  began_at: '{{hoursAgo 192}}'
+  workspace_id: 4650000
+  ended_at: '{{hoursAgo 192}}'
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650826
+  automation_id: 4650007
+  version_id: 4650007
+  contact_id: 4650826
+  ordinal: 1
+  progress_state: 'completed'
+  began_at: '{{hoursAgo 192}}'
+  workspace_id: 4650000
+  ended_at: '{{hoursAgo 192}}'
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650827
+  automation_id: 4650007
+  version_id: 4650007
+  contact_id: 4650827
+  ordinal: 1
+  progress_state: 'completed'
+  began_at: '{{hoursAgo 192}}'
+  workspace_id: 4650000
+  ended_at: '{{hoursAgo 192}}'
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650828
+  automation_id: 4650007
+  version_id: 4650007
+  contact_id: 4650828
+  ordinal: 1
+  progress_state: 'completed'
+  began_at: '{{hoursAgo 192}}'
+  workspace_id: 4650000
+  ended_at: '{{hoursAgo 192}}'
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650829
+  automation_id: 4650008
+  version_id: 4650008
+  contact_id: 4650829
+  ordinal: 1
+  progress_state: 'completed'
+  began_at: '{{hoursAgo 192}}'
+  workspace_id: 4650000
+  ended_at: '{{hoursAgo 192}}'
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650830
+  automation_id: 4650008
+  version_id: 4650008
+  contact_id: 4650830
+  ordinal: 1
+  progress_state: 'completed'
+  began_at: '{{hoursAgo 192}}'
+  workspace_id: 4650000
+  ended_at: '{{hoursAgo 192}}'
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650831
+  automation_id: 4650008
+  version_id: 4650008
+  contact_id: 4650831
+  ordinal: 1
+  progress_state: 'completed'
+  began_at: '{{hoursAgo 192}}'
+  workspace_id: 4650000
+  ended_at: '{{hoursAgo 192}}'
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650832
+  automation_id: 4650008
+  version_id: 4650008
+  contact_id: 4650832
+  ordinal: 1
+  progress_state: 'completed'
+  began_at: '{{hoursAgo 192}}'
+  workspace_id: 4650000
+  ended_at: '{{hoursAgo 192}}'
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650833
+  automation_id: 4650008
+  version_id: 4650008
+  contact_id: 4650833
+  ordinal: 1
+  progress_state: 'completed'
+  began_at: '{{hoursAgo 192}}'
+  workspace_id: 4650000
+  ended_at: '{{hoursAgo 192}}'
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650834
+  automation_id: 4650008
+  version_id: 4650008
+  contact_id: 4650834
+  ordinal: 1
+  progress_state: 'completed'
+  began_at: '{{hoursAgo 192}}'
+  workspace_id: 4650000
+  ended_at: '{{hoursAgo 192}}'
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650835
+  automation_id: 4650009
+  version_id: 4650009
+  contact_id: 4650835
+  ordinal: 1
+  progress_state: 'completed'
+  began_at: '{{hoursAgo 192}}'
+  workspace_id: 4650000
+  ended_at: '{{hoursAgo 192}}'
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650836
+  automation_id: 4650009
+  version_id: 4650009
+  contact_id: 4650836
+  ordinal: 1
+  progress_state: 'completed'
+  began_at: '{{hoursAgo 192}}'
+  workspace_id: 4650000
+  ended_at: '{{hoursAgo 192}}'
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650837
+  automation_id: 4650009
+  version_id: 4650009
+  contact_id: 4650837
+  ordinal: 1
+  progress_state: 'completed'
+  began_at: '{{hoursAgo 192}}'
+  workspace_id: 4650000
+  ended_at: '{{hoursAgo 192}}'
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650838
+  automation_id: 4650009
+  version_id: 4650009
+  contact_id: 4650838
+  ordinal: 1
+  progress_state: 'completed'
+  began_at: '{{hoursAgo 192}}'
+  workspace_id: 4650000
+  ended_at: '{{hoursAgo 192}}'
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650839
+  automation_id: 4650009
+  version_id: 4650009
+  contact_id: 4650839
+  ordinal: 1
+  progress_state: 'completed'
+  began_at: '{{hoursAgo 120}}'
+  workspace_id: 4650000
+  ended_at: '{{hoursAgo 120}}'
+  created_at: '{{hoursAgo 120}}'
+  updated_at: '{{hoursAgo 120}}'
+- id: 4650840
+  automation_id: 4650009
+  version_id: 4650009
+  contact_id: 4650840
+  ordinal: 1
+  progress_state: 'completed'
+  began_at: '{{hoursAgo 192}}'
+  workspace_id: 4650000
+  ended_at: '{{hoursAgo 192}}'
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650841
+  automation_id: 4650009
+  version_id: 4650009
+  contact_id: 4650841
+  ordinal: 1
+  progress_state: 'completed'
+  began_at: '{{hoursAgo 192}}'
+  workspace_id: 4650000
+  ended_at: '{{hoursAgo 192}}'
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650842
+  automation_id: 4650009
+  version_id: 4650009
+  contact_id: 4650842
+  ordinal: 1
+  progress_state: 'completed'
+  began_at: '{{hoursAgo 192}}'
+  workspace_id: 4650000
+  ended_at: '{{hoursAgo 192}}'
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650843
+  automation_id: 4650010
+  version_id: 4650010
+  contact_id: 4650843
+  ordinal: 1
+  progress_state: 'completed'
+  began_at: '{{hoursAgo 192}}'
+  workspace_id: 4650000
+  ended_at: '{{hoursAgo 192}}'
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650844
+  automation_id: 4650010
+  version_id: 4650010
+  contact_id: 4650844
+  ordinal: 1
+  progress_state: 'completed'
+  began_at: '{{hoursAgo 192}}'
+  workspace_id: 4650000
+  ended_at: '{{hoursAgo 192}}'
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650845
+  automation_id: 4650010
+  version_id: 4650010
+  contact_id: 4650845
+  ordinal: 1
+  progress_state: 'completed'
+  began_at: '{{hoursAgo 192}}'
+  workspace_id: 4650000
+  ended_at: '{{hoursAgo 192}}'
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650846
+  automation_id: 4650010
+  version_id: 4650010
+  contact_id: 4650846
+  ordinal: 1
+  progress_state: 'completed'
+  began_at: '{{hoursAgo 192}}'
+  workspace_id: 4650000
+  ended_at: '{{hoursAgo 192}}'
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650847
+  automation_id: 4650010
+  version_id: 4650010
+  contact_id: 4650847
+  ordinal: 1
+  progress_state: 'completed'
+  began_at: '{{hoursAgo 192}}'
+  workspace_id: 4650000
+  ended_at: '{{hoursAgo 192}}'
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650848
+  automation_id: 4650010
+  version_id: 4650010
+  contact_id: 4650848
+  ordinal: 1
+  progress_state: 'completed'
+  began_at: '{{hoursAgo 192}}'
+  workspace_id: 4650000
+  ended_at: '{{hoursAgo 192}}'
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650849
+  automation_id: 4650011
+  version_id: 4650011
+  contact_id: 4650849
+  ordinal: 1
+  progress_state: 'completed'
+  began_at: '{{hoursAgo 192}}'
+  workspace_id: 4650000
+  ended_at: '{{hoursAgo 192}}'
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650850
+  automation_id: 4650011
+  version_id: 4650011
+  contact_id: 4650850
+  ordinal: 1
+  progress_state: 'completed'
+  began_at: '{{hoursAgo 192}}'
+  workspace_id: 4650000
+  ended_at: '{{hoursAgo 192}}'
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650851
+  automation_id: 4650011
+  version_id: 4650011
+  contact_id: 4650851
+  ordinal: 1
+  progress_state: 'completed'
+  began_at: '{{hoursAgo 192}}'
+  workspace_id: 4650000
+  ended_at: '{{hoursAgo 192}}'
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650852
+  automation_id: 4650011
+  version_id: 4650011
+  contact_id: 4650852
+  ordinal: 1
+  progress_state: 'completed'
+  began_at: '{{hoursAgo 192}}'
+  workspace_id: 4650000
+  ended_at: '{{hoursAgo 192}}'
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650853
+  automation_id: 4650011
+  version_id: 4650011
+  contact_id: 4650853
+  ordinal: 1
+  progress_state: 'completed'
+  began_at: '{{hoursAgo 192}}'
+  workspace_id: 4650000
+  ended_at: '{{hoursAgo 192}}'
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650854
+  automation_id: 4650011
+  version_id: 4650011
+  contact_id: 4650854
+  ordinal: 1
+  progress_state: 'completed'
+  began_at: '{{hoursAgo 192}}'
+  workspace_id: 4650000
+  ended_at: '{{hoursAgo 192}}'
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650855
+  automation_id: 4650011
+  version_id: 4650011
+  contact_id: 4650855
+  ordinal: 1
+  progress_state: 'completed'
+  began_at: '{{hoursAgo 192}}'
+  workspace_id: 4650000
+  ended_at: '{{hoursAgo 192}}'
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'

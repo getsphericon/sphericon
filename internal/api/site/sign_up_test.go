@@ -44,7 +44,7 @@ func signUpIn(t *testing.T, env *testhelper.TestEnv, browser *siteapi.Client, na
 		SignupItems: testhelper.RequiredSignupAnswers(),
 	})
 	require.NoError(t, err)
-	_, body := lastSystemEmail(t, env)
+	body := lastSystemEmail(t, env)
 	return tokenFromEmail(t, body)
 }
 
@@ -93,17 +93,6 @@ func signUpAndVerify(t *testing.T, env *testhelper.TestEnv, name, email, passwor
 	verify(t, env, signUpLink(t, env, name, email), password)
 }
 
-// signUpWithPassword drives the Sign-up of an install with the gate off.
-func signUpWithPassword(t *testing.T, env *testhelper.TestEnv, name, email, password string) {
-	t.Helper()
-	// test writes: the sign-up with a password is the operation under test: every caller asserts the account it makes or the refusal of the address
-	_, err := env.SiteAnonymous(t).SiteAuthSignUpsCreate(t.Context(), &siteapi.SiteSignUpInput{
-		Name: siteapi.UserName(name), Email: siteapi.EmailAddress(email), Password: siteapi.NewOptString(password),
-		SignupItems: testhelper.RequiredSignupAnswers(),
-	})
-	require.NoError(t, err)
-}
-
 // trySignUpWithPassword is signUpWithPassword for a test that expects the refusal.
 func trySignUpWithPassword(t *testing.T, env *testhelper.TestEnv, name, email, password string) error {
 	t.Helper()
@@ -132,13 +121,6 @@ func resend(t *testing.T, env *testhelper.TestEnv, email string) error {
 	_, err := env.SiteAnonymous(t).SiteAuthVerificationEmailsCreate(t.Context(),
 		&siteapi.SiteResendVerificationInput{Email: siteapi.EmailAddress(email)})
 	return err
-}
-
-func sessionOf(t *testing.T, res *siteapi.SiteVerifyEmailResultHeaders) *http.Cookie {
-	t.Helper()
-	cookie, err := http.ParseSetCookie(res.SetCookie)
-	require.NoError(t, err)
-	return cookie
 }
 
 // signupMemberships are the ids of the User's Memberships.

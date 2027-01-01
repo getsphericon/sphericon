@@ -444,3 +444,85 @@
   sent_people: 4
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Tidewater: audiences of its keyed accounts, one of an account whose token takes the place of another a day after the load, and one to be removed.
+- id: 4600030 # fixture: AdAudienceTidewaterKeyed
+  workspace_id: 4600000
+  connection_id: 4600030
+  segment_id: 4600000
+  segment_version_id: 4600000
+  name: Tidewater keyed
+  wanted_state: 'on'
+  platform_state: ready
+  people_sent: 4
+  revision: 0
+  call_state: answered
+  stated_by: 4600000
+  stated_at: '2026-01-01 00:00:00'
+  external_id: '1'
+  next_sync_at: '{{hoursAhead 1}}'
+  last_list_at: '{{daysAgo 1}}'
+  sent_at: '{{daysAgo 1}}'
+  sent_people: 4
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600033 # fixture: AdAudienceTidewaterReplaced
+  workspace_id: 4600000
+  connection_id: 4600033
+  segment_id: 4600000
+  segment_version_id: 4600000
+  name: Tidewater replaced
+  wanted_state: 'on'
+  platform_state: ready
+  people_sent: 4
+  revision: 0
+  call_state: answered
+  stated_by: 4600000
+  stated_at: '2026-01-01 00:00:00'
+  external_id: '1'
+  next_sync_at: '{{hoursAhead 1}}'
+  last_list_at: '{{daysAgo 1}}'
+  sent_at: '{{daysAgo 1}}'
+  sent_people: 4
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600031 # fixture: AdAudienceTidewaterLeaving
+  workspace_id: 4600000
+  connection_id: 4600031
+  segment_id: 4600000
+  segment_version_id: 4600000
+  name: Tidewater leaving
+  wanted_state: removed
+  platform_state: ready
+  people_sent: 4
+  revision: 0
+  call_state: answered
+  stated_by: 4600000
+  stated_at: '2026-01-01 00:00:00'
+  external_id: '1'
+  next_sync_at: '{{hoursAhead 1}}'
+  last_list_at: '{{daysAgo 1}}'
+  sent_at: '{{daysAgo 1}}'
+  sent_people: 4
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Tidewater: an audience of its Ad platform that is turned off, whose removal waits a year.
+- id: 4600850
+  workspace_id: 4600000
+  connection_id: 4600034
+  segment_id: 4600000
+  segment_version_id: 4600000
+  name: Tidewater off
+  wanted_state: removed
+  platform_state: ready
+  people_sent: 4
+  revision: 0
+  call_state: answered
+  stated_by: 4600000
+  stated_at: '2026-01-01 00:00:00'
+  external_id: '1'
+  next_sync_at: '{{daysAhead 365}}'
+  last_list_at: '{{daysAgo 1}}'
+  sent_at: '{{daysAgo 1}}'
+  sent_people: 4
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

@@ -97,14 +97,6 @@ func movementsOf(t *testing.T, env *testhelper.TestEnv, orderRow *ent.Order) []s
 	})
 }
 
-// revenueOf is the revenue overview of the Workspace with the public id ws.
-func revenueOf(t *testing.T, c *siteapi.Client, ws siteapi.EntityID, rng siteapi.OptSiteAnalyticsRange) *siteapi.SiteAnalyticsRevenue {
-	t.Helper()
-	got, err := c.SiteAnalyticsRevenue(t.Context(), siteapi.SiteAnalyticsRevenueParams{WorkspaceID: ws, Range: rng})
-	require.NoError(t, err)
-	return got
-}
-
 // Mercado's Orders are of 3 and of 10 days ago, 20.00 and 7.25. The range is 30 Report days until another is asked for.
 func TestTheRevenueCoversTheRange(t *testing.T) {
 	for name, tc := range map[string]struct {
