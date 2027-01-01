@@ -13,9 +13,10 @@ import {
 import { getSiteUserGetMeMockHandler } from '../../generated/site-orval/site-user/site-user.msw.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { siteUser } from '../../test/payloads.ts'
-import { appShell, renderApp } from '../../test/renderWithRouter.tsx'
+import { appShell, renderApp, renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { settingOf } from '../../test/settings.ts'
 import { worker } from '../../test/worker.ts'
+import { DeleteOrganization } from './DeleteOrganization.tsx'
 
 const GENERAL = '/organizations/10/general'
 
@@ -60,7 +61,7 @@ function deletable(standing: Partial<SiteOrganizationDeletion> = {}) {
 async function startDeletion() {
   const { screen } = await renderApp(GENERAL)
   await screen.getByRole('button', { name: 'Delete organization' }).click()
-  return { screen, dialog: screen.getByRole('dialog') }
+  return { dialog: screen.getByRole('dialog') }
 }
 
 test('an installation that keeps its organization shows no deletion', async () => {
@@ -81,7 +82,12 @@ test('deletes the organization once its name is typed, naming the workspaces it 
       return new HttpResponse(null, { status: 204 })
     }),
   )
-  const { screen, dialog } = await startDeletion()
+  // Alone in the test: a deletion leaves for the home, whose reads are not this test's.
+  const { screen, router } = await renderWithRouter(
+    <DeleteOrganization organizationId="10" name="Acme Group" />,
+  )
+  await screen.getByRole('button', { name: 'Delete organization' }).click()
+  const dialog = screen.getByRole('dialog')
   await expect.element(dialog.getByText(/can no longer be restored: Acme Labs\./)).toBeVisible()
   await expectAccessible()
 
@@ -92,6 +98,7 @@ test('deletes the organization once its name is typed, naming the workspaces it 
   await confirm.click()
 
   await expect.element(screen.getByText('Organization deleted')).toBeVisible()
+  await expect.poll(() => router.state.location.pathname).toBe('/')
   expect(deleted).toEqual(['10'])
 })
 

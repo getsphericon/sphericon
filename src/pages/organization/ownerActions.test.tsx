@@ -9,13 +9,15 @@ import {
 } from '../../generated/site-orval/site-organization-owners/site-organization-owners.msw.ts'
 import { getSiteOrganizationPeopleListMockHandler } from '../../generated/site-orval/site-organization-people/site-organization-people.msw.ts'
 import { getSiteUserGetMeMockHandler } from '../../generated/site-orval/site-user/site-user.msw.ts'
+import { Route as peopleRoute } from '../../routes/organizations/$organizationId/people.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { siteUser } from '../../test/payloads.ts'
-import { appShell, renderApp } from '../../test/renderWithRouter.tsx'
+import { renderWithRouter } from '../../test/renderWithRouter.tsx'
+import { routeMount } from '../../test/routeMount.ts'
 import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
+import { OrganizationPeoplePage } from './people.tsx'
 
-const PEOPLE = '/organizations/10/people'
 const bakery = { id: '1', name: 'Bakery', deletedAt: null }
 
 const person = ({
@@ -51,7 +53,6 @@ beforeEach(() => {
   asked = []
   const people = [self, tess, devon, olga]
   worker.use(
-    ...appShell(),
     getSiteUserGetMeMockHandler({
       ...me,
       organizations: [
@@ -84,7 +85,10 @@ beforeEach(() => {
 })
 
 async function openRow(email: string) {
-  const app = await renderApp(PEOPLE)
+  const app = await renderWithRouter(
+    <OrganizationPeoplePage />,
+    routeMount(peopleRoute, { organizationId: '10' }),
+  )
   const row = app.screen.getByRole('row').filter({ hasText: email })
   await row.getByRole('button', { name: 'More actions' }).click()
   return app
@@ -112,7 +116,7 @@ test('handing the organization over to a workspace owner is confirmed and leaves
 
   await dialog.getByRole('button', { name: 'Hand over' }).click()
 
-  await expect.poll(() => router.state.location.pathname).not.toContain('/organizations/')
+  await expect.poll(() => router.state.location.pathname).toBe('/')
   expect(asked).toEqual(['hand over 12'])
 })
 
