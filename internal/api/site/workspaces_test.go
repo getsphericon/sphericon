@@ -239,8 +239,8 @@ func TestSiteWorkspacesCreateStartsWithTheVerifiedAddressRuleOn(t *testing.T) {
 	created, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteWorkspacesCreate(t.Context(), &siteapi.SiteCreateWorkspaceInput{Name: "Second Brand"})
 
 	require.NoError(t, err)
-	workspace := env.Unscoped.Workspace.GetX(t.Context(), testhelper.Key(created.ID))
-	assert.True(t, workspace.RequireVerifiedAddress)
+	stored := env.Unscoped.Workspace.GetX(t.Context(), testhelper.Key(created.ID))
+	assert.True(t, stored.RequireVerifiedAddress)
 }
 
 func TestSiteWorkspacesCreateAllowsTwoWorkspacesWithOneName(t *testing.T) {
