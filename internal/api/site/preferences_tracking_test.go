@@ -81,7 +81,7 @@ func TestTrackingGrantFromSMSRequiresAMessageSentInTheLastSevenDays(t *testing.T
 func TestHowTheTrackingGrantIsOfferedDependsOnTheAgeOfTheEmailLink(t *testing.T) {
 	clock := testhelper.NewClock(time.Now())
 	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
-	msg := env.Unscoped.OutboundMessage.GetX(t.Context(), fixtures.OutboundMessageSqConfirmerLeftID)
+	msg := env.Unscoped.OutboundMessage.GetX(t.Context(), fixtures.OutboundMessageSqConfirmerRefusedTrackingID)
 	token := env.UnsubscribeToken(t, linktarget.Unsubscribe{
 		WorkspaceID: msg.WorkspaceID, Channel: msg.Channel, Destination: msg.Destination,
 		Source: sendingsource.Broadcasts(), OutboundMessageID: msg.ID,

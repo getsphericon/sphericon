@@ -513,10 +513,10 @@
   workspace_id: 3400000
   created_at: '2026-01-07 00:00:00'
   updated_at: '2026-01-07 00:00:00'
-# SqConfirmer: its Contact that left everything refused tracking too (OutboundMessageSqConfirmerLeft).
-- id: 974032
+# SqConfirmer: the refusal of ContactSqConfirmerRefusedTracking.
+- id: 974094
   channel: email
-  destination: left@sqconfirmer.test
+  destination: refused.tracking@sqconfirmer.test
   state: denied
   provenance: manual
   workspace_id: 974030
