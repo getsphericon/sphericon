@@ -9721,3 +9721,38 @@
   workspace_id: 4830003
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Rebuy: Zed has no Order, Pat one and Rex two.
+- id: 4820000 # fixture: ContactRebuyZed
+  source: manual
+  revision: 1
+  email: zed@rebuy.test
+  first_name: Zed
+  workspace_id: 4820000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4820001 # fixture: ContactRebuyPat
+  source: manual
+  revision: 1
+  email: pat@rebuy.test
+  first_name: Pat
+  workspace_id: 4820000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4820002 # fixture: ContactRebuyRex
+  source: manual
+  revision: 1
+  email: rex@rebuy.test
+  first_name: Rex
+  workspace_id: 4820000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Rebuy: a Contact with no email address, whose Automation email is never sent.
+- id: 4820003 # fixture: ContactRebuyNoEmail
+  source: manual
+  revision: 1
+  phone: '+12025550143'
+  first_name: Noa
+  custom_fields: '{"plan": "free"}'
+  workspace_id: 4820000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

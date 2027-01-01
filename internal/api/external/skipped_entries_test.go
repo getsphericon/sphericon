@@ -36,14 +36,20 @@ func TestExternalSkippedEntriesOfAContactAreReadWithAutomationsRead(t *testing.T
 	assert.False(t, newest.FiringID.IsSet())
 }
 
-func TestExternalSkippedEntriesNeedAutomationsReadAndStayInTheWorkspace(t *testing.T) {
+func TestExternalSkippedEntriesNeedAutomationsRead(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	denied := env.ExternalScoped(t, apitokens.ScopeEnrollmentsRead)
+	c := env.ExternalScoped(t, apitokens.ScopeEnrollmentsRead)
+
+	_, err := c.SkippedEntriesList(t.Context(), externalapi.SkippedEntriesListParams{AutomationID: entityIDString(fixtures.AutomationWelcomeSeriesID)})
+
+	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
+}
+
+func TestExternalSkippedEntriesStayInTheWorkspace(t *testing.T) {
+	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeAutomationsRead)
 
-	_, err := denied.SkippedEntriesList(ctx, externalapi.SkippedEntriesListParams{AutomationID: entityIDString(fixtures.AutomationWelcomeSeriesID)})
-	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-	_, err = c.SkippedEntriesList(ctx, externalapi.SkippedEntriesListParams{AutomationID: entityIDString(fixtures.AutomationGlobexID)})
+	_, err := c.SkippedEntriesList(t.Context(), externalapi.SkippedEntriesListParams{AutomationID: entityIDString(fixtures.AutomationGlobexID)})
+
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 }

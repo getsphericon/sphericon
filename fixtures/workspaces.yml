@@ -6134,6 +6134,7 @@
   revision: 1
   name: Surge
   organization_id: 6
+  send_cap: 1333
   collect_key: omck_test_surge_collect_key
   postal_country: US
   postal_line1: 100 Market Street
@@ -8665,6 +8666,36 @@
   postal_region: IL
   postal_postal_code: '62701'
   consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Rebuy: a shop with a Rule on every Order and one on the second, for the Orders sent through the external API
+# (internal/api/external segments_order_test.go).
+- id: 4820000 # fixture: Rebuy
+  revision: 1
+  name: Rebuy
+  organization_id: 6
+  collect_key: omck_test_rebuy_collect_key
+  reporting_currency: USD
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Spendlab: ad spend a script keeps, one campaign with two days, two of one name and one without an id
+# (internal/api/external ad_spend_test.go).
+- id: 4820001 # fixture: Spendlab
+  revision: 1
+  name: Spendlab
+  organization_id: 6
+  collect_key: omck_test_spendlab_collect_key
+  reporting_currency: USD
   engagement_tracking_default: track
   attribution_window_days: 5
   created_at: '2026-01-01 00:00:00'

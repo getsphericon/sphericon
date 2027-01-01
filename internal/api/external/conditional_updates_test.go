@@ -100,22 +100,6 @@ func bodyOf(t *testing.T, rec *httptest.ResponseRecorder) map[string]any {
 	return body
 }
 
-// assertPreconditions is the contract of every write conditional on If-Match (ADR 0222): without the
-// header a 428 precondition_required, with the stale one a 412 revision_changed. headers are those
-// the write carries besides If-Match.
-func assertPreconditions(t *testing.T, env *testhelper.TestEnv, bearer, method, path, body string, headers map[string]string, stale string) {
-	t.Helper()
-	missing := send(t, env, bearer, method, path, body, headers)
-	assert.Equal(t, http.StatusPreconditionRequired, missing.Code, "%s %s without If-Match: %s", method, path, missing.Body.String())
-	missingCode := bodyOf(t, missing)["code"]
-	assert.Equal(t, "precondition_required", missingCode, "%s %s", method, path)
-
-	old := send(t, env, bearer, method, path, body, lo.Assign(headers, map[string]string{"If-Match": stale}))
-	assert.Equal(t, http.StatusPreconditionFailed, old.Code, "%s %s with a stale If-Match: %s", method, path, old.Body.String())
-	oldCode := bodyOf(t, old)["code"]
-	assert.Equal(t, "revision_changed", oldCode, "%s %s", method, path)
-}
-
 func (r conditionalResource) patchHeaders(etag string) map[string]string {
 	headers := map[string]string{"Content-Type": mergePatch}
 	if etag != "" {

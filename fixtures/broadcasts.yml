@@ -5685,3 +5685,132 @@
   workspace_id: 4800014
   created_at: '2026-01-01 11:00:00'
   updated_at: '2026-01-01 11:00:00'
+# Rebuy: a Broadcast scheduled when its Segment was at version 1, a draft to its Segment, edited once itself, and a draft whose audience is still to be chosen.
+- id: 4820000 # fixture: BroadcastRebuyDraft
+  channel: email
+  revision: 2
+  name: Buyers news
+  from_email: hello@mail.rebuy.test
+  send_state: draft
+  segment_id: 4820000
+  workspace_id: 4820000
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 4820001 # fixture: BroadcastRebuyNoAudienceDraft
+  channel: email
+  revision: 1
+  name: News for somebody
+  from_email: hello@mail.rebuy.test
+  send_state: draft
+  workspace_id: 4820000
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 4820003 # fixture: BroadcastRebuyArchivedDraft
+  channel: email
+  revision: 1
+  name: Shelved offer
+  from_email: hello@mail.rebuy.test
+  send_state: draft
+  workspace_id: 4820000
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+  archived_at: '{{hoursAgo 1}}'
+- id: 4820002 # fixture: BroadcastRebuyScheduled
+  channel: email
+  revision: 1
+  name: Thank the buyers
+  from_email: hello@mail.rebuy.test
+  send_state: scheduled
+  scheduled_at: '{{hoursAgo 1}}'
+  segment_id: 4820000
+  segment_version: 1
+  integration_id: 4820000
+  workspace_id: 4820000
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+# Staged: a scheduled Broadcast of each Channel (internal/api/external broadcasts_lifecycle_test.go).
+- id: 4820010 # fixture: BroadcastStagedScheduled
+  channel: email
+  revision: 2
+  name: Staged scheduled email
+  send_state: scheduled
+  scheduled_at: '{{daysAhead 3}}'
+  segment_id: 3400000
+  segment_version: 1
+  workspace_id: 3400000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4820011 # fixture: BroadcastStagedSmsScheduled
+  channel: sms
+  revision: 2
+  name: Staged scheduled SMS
+  send_state: scheduled
+  scheduled_at: '{{daysAhead 3}}'
+  segment_id: 3400000
+  segment_version: 1
+  workspace_id: 3400000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4820012 # fixture: BroadcastStagedTelegramScheduled
+  channel: telegram
+  revision: 2
+  name: Staged scheduled Telegram post
+  send_state: scheduled
+  scheduled_at: '{{daysAhead 3}}'
+  segment_id: 3400000
+  segment_version: 1
+  workspace_id: 3400000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4820013 # fixture: BroadcastStagedWhatsAppScheduled
+  channel: whatsapp
+  revision: 2
+  name: Staged scheduled WhatsApp
+  send_state: scheduled
+  scheduled_at: '{{daysAhead 3}}'
+  segment_id: 3400000
+  segment_version: 1
+  workspace_id: 3400000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Staged: a draft saved once on each Channel but email, whose first Revision is a former one.
+- id: 4820014 # fixture: BroadcastStagedSmsDraftSaved
+  channel: sms
+  revision: 2
+  name: Staged SMS draft saved
+  send_state: draft
+  segment_id: 3400000
+  workspace_id: 3400000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4820015 # fixture: BroadcastStagedTelegramDraftSaved
+  channel: telegram
+  revision: 2
+  name: Staged Telegram draft saved
+  send_state: draft
+  segment_id: 3400000
+  workspace_id: 3400000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4820016 # fixture: BroadcastStagedWhatsAppDraftSaved
+  channel: whatsapp
+  revision: 2
+  name: Staged WhatsApp draft saved
+  send_state: draft
+  segment_id: 3400000
+  workspace_id: 3400000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Rebuy: a sent SMS Broadcast with an unsent Recipient (internal/api/site broadcasts_sms_test.go).
+- id: 4820020 # fixture: BroadcastRebuyTexted
+  channel: sms
+  revision: 1
+  name: Rebuy texts
+  send_state: sent
+  segment_id: 4820000
+  segment_version: 1
+  sending_started_at: '2026-01-01 00:00:00'
+  sent_at: '2026-01-01 00:00:00'
+  workspace_id: 4820000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

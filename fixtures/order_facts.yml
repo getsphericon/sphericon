@@ -1247,3 +1247,40 @@
   workspace_id: 20
   created_at: '{{hoursAgo 18}}'
   updated_at: '{{hoursAgo 18}}'
+# Rebuy: the Order of Pat and the two of Rex.
+- id: 4820000
+  version: 1
+  order_key: '4820000482000048200004820000482000048200004820000482000048200000'
+  kind: completed
+  total: '10.00'
+  currency: USD
+  event_key: '4820000482000048200004820000482000048200004820000482000048200001'
+  occurred_at: '2026-01-01 00:00:00'
+  submicro_nanos: 0
+  workspace_id: 4820000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4820001
+  version: 1
+  order_key: '4820001482000148200014820001482000148200014820001482000148200010'
+  kind: completed
+  total: '10.00'
+  currency: USD
+  event_key: '4820001482000148200014820001482000148200014820001482000148200011'
+  occurred_at: '2026-01-01 00:00:00'
+  submicro_nanos: 0
+  workspace_id: 4820000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4820002
+  version: 1
+  order_key: '4820002482000248200024820002482000248200024820002482000248200020'
+  kind: completed
+  total: '10.00'
+  currency: USD
+  event_key: '4820002482000248200024820002482000248200024820002482000248200021'
+  occurred_at: '2026-01-01 00:00:00'
+  submicro_nanos: 0
+  workspace_id: 4820000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

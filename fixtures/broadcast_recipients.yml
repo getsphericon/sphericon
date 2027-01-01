@@ -3725,3 +3725,22 @@
   workspace_id: 4800014
   created_at: '2026-01-01 11:00:00'
   updated_at: '2026-01-01 11:00:00'
+# Rebuy: RebuyTexted's Recipients, Zed delivered, Pat sent and Rex skipped.
+- id: 4820020 # fixture: BroadcastRecipientRebuyTextedZed
+  broadcast_id: 4820020
+  contact_id: 4820000
+  workspace_id: 4820000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4820021 # fixture: BroadcastRecipientRebuyTextedPat
+  broadcast_id: 4820020
+  contact_id: 4820001
+  workspace_id: 4820000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4820022 # fixture: BroadcastRecipientRebuyTextedRex
+  broadcast_id: 4820020
+  contact_id: 4820002
+  workspace_id: 4820000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

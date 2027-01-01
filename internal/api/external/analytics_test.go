@@ -41,18 +41,18 @@ func TestExternalAnalyticsOverviewHasARowPerChannelWithItsOwnFigures(t *testing.
 		rows[string(row.OneOf.Type)] = row.OneOf
 	}
 	email := rows[string(externalapi.AnalyticsEmailRowAnalyticsChannelSum)].AnalyticsEmailRow
-	assert.EqualValues(t, 7, email.Current.Sent)
+	assert.Equal(t, int32(7), email.Current.Sent)
 	assert.Equal(t, externalapi.AnalyticsSurfaces{Broadcast: 1, Automation: 5, Transactional: 1}, email.Current.Surfaces)
 	assert.Equal(t, externalapi.AnalyticsClickCohort{Tracked: 6, Clicked: 1, ClickRate: float32(1) / 6}, email.Current.Cohort)
 	assert.Equal(t, externalapi.OpenCount{Value: 1, Confidence: externalapi.FigureConfidenceLow}, email.Current.Opened)
-	assert.EqualValues(t, 1, email.Current.Unsubscribed)
+	assert.Equal(t, int32(1), email.Current.Unsubscribed)
 	assert.Nil(t, email.Series)
 	sms := rows[string(externalapi.AnalyticsSMSRowAnalyticsChannelSum)].AnalyticsSMSRow
-	assert.EqualValues(t, 6, sms.Current.Sent)
-	assert.EqualValues(t, 1, sms.Previous.Sent)
+	assert.Equal(t, int32(6), sms.Current.Sent)
+	assert.Equal(t, int32(1), sms.Previous.Sent)
 	telegram := rows[string(externalapi.AnalyticsTelegramRowAnalyticsChannelSum)].AnalyticsTelegramRow
-	assert.EqualValues(t, 5, telegram.Current.Sent)
-	assert.EqualValues(t, 1, telegram.Current.Unsubscribed)
+	assert.Equal(t, int32(5), telegram.Current.Sent)
+	assert.Equal(t, int32(1), telegram.Current.Unsubscribed)
 }
 
 func TestExternalAnalyticsOverviewIsOfTheLastThirtyDaysByDefault(t *testing.T) {
@@ -81,33 +81,51 @@ func TestExternalAnalyticsOverviewHasASeriesByTheIntervalAsked(t *testing.T) {
 	email, found := lo.Find(overview.Channels, func(row externalapi.AnalyticsChannel) bool { return row.OneOf.IsAnalyticsEmailRow() })
 	require.True(t, found, "no email row")
 	series := email.OneOf.AnalyticsEmailRow.Series
-	assert.EqualValues(t, 7, lo.SumBy(series, func(p externalapi.AnalyticsEmailFigures) int32 { return p.Sent }))
+	assert.Equal(t, int32(7), lo.SumBy(series, func(p externalapi.AnalyticsEmailFigures) int32 { return p.Sent }))
 }
 
 func TestExternalAnalyticsOverviewRefusesAPeriodItCannotRead(t *testing.T) {
-	env, c := analyticsClient(t, fixtures.EmporiumID)
-	today := env.FixturesNow().UTC()
-	yearAgo := externalapi.NewOptDate(today.AddDate(0, 0, -365))
-	refused := map[string]struct {
-		params externalapi.AnalyticsOverviewGetParams
-		field  string
+	for name, tc := range map[string]struct {
+		// from and to are days counted from the fixtures' today; nil leaves the end out.
+		from, to *int
+		interval externalapi.OptAnalyticsInterval
+		field    string
 	}{
-		"ends after today":      {externalapi.AnalyticsOverviewGetParams{To: externalapi.NewOptDate(today.AddDate(0, 0, 1))}, "to"},
-		"begins after it ends":  {externalapi.AnalyticsOverviewGetParams{From: externalapi.NewOptDate(today), To: externalapi.NewOptDate(today.AddDate(0, 0, -1))}, "from"},
-		"longer than 366 days":  {externalapi.AnalyticsOverviewGetParams{From: externalapi.NewOptDate(today.AddDate(0, 0, -366))}, "from"},
-		"a year of single days": {externalapi.AnalyticsOverviewGetParams{From: yearAgo, Interval: externalapi.NewOptAnalyticsInterval(externalapi.AnalyticsIntervalDay)}, "interval"},
-	}
-	for name, tc := range refused {
+		"ends after today":      {to: new(1), field: "to"},
+		"begins after it ends":  {from: new(0), to: new(-1), field: "from"},
+		"longer than 366 days":  {from: new(-366), field: "from"},
+		"a year of single days": {from: new(-365), interval: externalapi.NewOptAnalyticsInterval(externalapi.AnalyticsIntervalDay), field: "interval"},
+	} {
 		t.Run(name, func(t *testing.T) {
-			_, err := c.AnalyticsOverviewGet(t.Context(), tc.params)
+			env, c := analyticsClient(t, fixtures.EmporiumID)
+			day := func(offset *int) (d externalapi.OptDate) {
+				if offset != nil {
+					d.SetTo(env.FixturesNow().UTC().AddDate(0, 0, *offset))
+				}
+				return d
+			}
+			params := externalapi.AnalyticsOverviewGetParams{From: day(tc.from), To: day(tc.to), Interval: tc.interval}
+
+			_, err := c.AnalyticsOverviewGet(t.Context(), params)
 
 			problem := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 			assert.Contains(t, testhelper.FieldDetails(problem.Errors), "/"+tc.field)
 		})
 	}
+}
 
-	_, err := c.AnalyticsOverviewGet(t.Context(), externalapi.AnalyticsOverviewGetParams{From: yearAgo, Interval: externalapi.NewOptAnalyticsInterval(externalapi.AnalyticsIntervalMonth)})
+// A year is read by months, not by days.
+func TestExternalAnalyticsOverviewReadsAYearByMonths(t *testing.T) {
+	env, c := analyticsClient(t, fixtures.EmporiumID)
+	params := externalapi.AnalyticsOverviewGetParams{
+		From:     externalapi.NewOptDate(env.FixturesNow().UTC().AddDate(0, 0, -365)),
+		Interval: externalapi.NewOptAnalyticsInterval(externalapi.AnalyticsIntervalMonth),
+	}
+
+	got, err := c.AnalyticsOverviewGet(t.Context(), params)
+
 	require.NoError(t, err)
+	assert.Equal(t, testhelper.TrailingDays(env.FixturesNow().UTC(), 366)[0], got.Period.From)
 }
 
 func TestExternalAnalyticsOverviewNeedsItsScope(t *testing.T) {
@@ -132,17 +150,36 @@ func TestTheExternalAPIReadsTheAdLinks(t *testing.T) {
 }
 
 // The report of campaigns tells what was spent and what was earned, so it takes the scope of each (ADR 0427).
-func TestExternalReportOfCampaignsNeedsTheScopesOfSpendAndOfAnalytics(t *testing.T) {
-	env := testhelper.Setup(t)
+func TestExternalReportOfCampaignsIsRefusedWithoutTheScopeOfSpend(t *testing.T) {
+	_, c := analyticsClient(t, fixtures.AdstockID)
 
-	_, err := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.AdstockID, apitokens.ScopeAnalyticsRead)).
-		AnalyticsCampaignsList(t.Context(), externalapi.AnalyticsCampaignsListParams{})
+	_, err := c.AnalyticsCampaignsList(t.Context(), externalapi.AnalyticsCampaignsListParams{})
+
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
+}
 
-	report, err := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.AdstockID, apitokens.ScopeAdSpendRead, apitokens.ScopeAnalyticsRead)).
-		AnalyticsCampaignsList(t.Context(), externalapi.AnalyticsCampaignsListParams{})
+func TestExternalReportOfCampaignsIsReadWithTheScopesOfSpendAndOfAnalytics(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.AdstockID, apitokens.ScopeAdSpendRead, apitokens.ScopeAnalyticsRead))
+
+	report, err := c.AnalyticsCampaignsList(t.Context(), externalapi.AnalyticsCampaignsListParams{})
+
 	require.NoError(t, err)
-	assert.EqualValues(t, 30, report.AdWindowDays)
+	assert.Equal(t, int32(30), report.AdWindowDays)
+}
+
+// Of Mercado's two Orders of the range, 20.00 is credited to its Broadcast and 7.25 to none.
+func TestExternalAnalyticsOverviewCountsTheAttributedOrders(t *testing.T) {
+	_, client := analyticsClient(t, fixtures.MercadoID)
+
+	got, err := client.AnalyticsOverviewGet(t.Context(), externalapi.AnalyticsOverviewGetParams{})
+
+	require.NoError(t, err)
+	current := got.Revenue.Current
+	assert.Equal(t, externalapi.MoneyAmount("27.25"), current.Revenue)
+	assert.Equal(t, externalapi.MoneyAmount("20.00"), current.AttributedRevenue)
+	assert.Equal(t, int32(2), current.Orders)
+	assert.Equal(t, int32(1), current.AttributedOrders)
 }
 
 // Scanned's two machine opens of the last 30 days are rows (fixtures/events.yml).

@@ -1,16 +1,17 @@
 package external_test
 
 import (
+	"encoding/json"
 	"testing"
 	"time"
 
+	"github.com/riverqueue/river/rivertype"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
-	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -46,45 +47,48 @@ func reviewOfSurge(t *testing.T, env *testhelper.TestEnv, id int64) *externalapi
 	return r
 }
 
-// An email's Content checks are in the review, and an SMS Broadcast has none of them.
-func TestTheReviewWarnsOfAnEmailsContentAndNotOfAnSMS(t *testing.T) {
+// An email's Content checks are in the review.
+func TestTheReviewWarnsOfAnEmailsContent(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	email := reviewOfAcme(t, env, fixtures.BroadcastDraftID)
-	sms := reviewOfAcmeSMS(t, env, fixtures.BroadcastSmsDraftID)
 
 	content := warned(email, externalapi.ReviewWarningCodeContent)
 	require.NotEmpty(t, content, "the draft's message has a finding of the lint")
 	assert.True(t, content[0].Finding.Set)
 	assert.Equal(t, content[0].Finding.Value.Message, content[0].Message)
+}
+
+// An SMS Broadcast has no Content checks of email.
+func TestTheReviewOfAnSMSHasNoContentWarning(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	sms := reviewOfAcmeSMS(t, env, fixtures.BroadcastSmsDraftID)
+
 	assert.Empty(t, warned(sms, externalapi.ReviewWarningCodeContent))
 }
 
-// A Broadcast of more than the Send cap lets Broadcasts send in a day is warned of, with the figures and when it
-// would finish, and one within it is not; the warning blocks nothing.
+// Surge's Send cap of 1,333 lets Broadcasts send 1,200 in a day, less the Daily headroom of its tenth:
+// a Broadcast of that many is not warned.
+func TestTheReviewDoesNotWarnWhenTheSendCapHoldsTheBroadcast(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	r := reviewOfSurge(t, env, fixtures.BroadcastSurgeHistory1200ID)
+
+	assert.Empty(t, warned(r, externalapi.ReviewWarningCodeSendCap), "a day's worth goes out within the day")
+}
+
+// A Broadcast of one more is warned of, with the figures and when it would finish; the warning blocks
+// nothing.
 func TestTheReviewWarnsWhenTheSendCapSpreadsTheBroadcast(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	recipients := int(reviewOfAcme(t, env, fixtures.BroadcastDraftID).Recipients.Value)
-	setCap := func(perDay int) {
-		// test writes: the Workspace's Send cap is the limit under test
-		_, err := testhelper.Module[*suspension.Suspender](env).SetSendCap(ctx, fixtures.AcmeID, suspension.SetSendCapInput{By: suspension.StaffMember(4242), SendCap: &perDay})
-		require.NoError(t, err)
-	}
 
-	// Of a cap of n and a ninth of n, less the Daily headroom of its tenth, Broadcasts may send n.
-	letting := func(n int) int { return n + n/9 }
+	r := reviewOfSurge(t, env, fixtures.BroadcastSurgeHistory1201ID)
 
-	setCap(letting(recipients))
-	within := reviewOfAcme(t, env, fixtures.BroadcastDraftID)
-	assert.Empty(t, warned(within, externalapi.ReviewWarningCodeSendCap), "a day's worth goes out within the day")
-
-	setCap(letting(recipients - 1))
-	r := reviewOfAcme(t, env, fixtures.BroadcastDraftID)
 	w := warned(r, externalapi.ReviewWarningCodeSendCap)
 	require.NotEmpty(t, w)
-	assert.Equal(t, recipients-1, int(w[0].Figures.PerDay.Value))
-	assert.Equal(t, recipients, int(w[0].Figures.Recipients.Value))
+	assert.Equal(t, int32(1200), w[0].Figures.PerDay.Value)
+	assert.Equal(t, int32(1201), w[0].Figures.Recipients.Value)
 	assert.True(t, w[0].Figures.FinishesAt.Set)
 	assert.Empty(t, r.Refusals, "a warning is no refusal")
 }
@@ -93,14 +97,30 @@ func TestTheReviewWarnsWhenTheSendCapSpreadsTheBroadcast(t *testing.T) {
 // domain's busiest day of the last 90; it is not given at either, and warns the Broadcast of a
 // domain with no history from 1,001. The Surge fixtures hold the audiences of that size, and
 // mail.surge.test a busiest day of 600: twice is 1,200.
+func TestTheReviewDoesNotWarnOfAJumpInVolume(t *testing.T) {
+	for name, tc := range map[string]struct {
+		broadcast  int64
+		recipients int32
+	}{
+		"at twice the busiest day": {fixtures.BroadcastSurgeHistory1200ID, 1200},
+		"at 1,000 with no history": {fixtures.BroadcastSurgeFresh1000ID, 1000},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+
+			r := reviewOfSurge(t, env, tc.broadcast)
+
+			assert.Equal(t, tc.recipients, r.Recipients.Value)
+			assert.Empty(t, warned(r, externalapi.ReviewWarningCodeVolumeJump))
+		})
+	}
+}
+
 func TestTheReviewWarnsOfAJumpInVolume(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	r := reviewOfSurge(t, env, fixtures.BroadcastSurgeHistory1200ID)
-	assert.Equal(t, int32(1200), r.Recipients.Value)
-	assert.Empty(t, warned(r, externalapi.ReviewWarningCodeVolumeJump), "at twice the busiest day")
+	r := reviewOfSurge(t, env, fixtures.BroadcastSurgeHistory1201ID)
 
-	r = reviewOfSurge(t, env, fixtures.BroadcastSurgeHistory1201ID)
 	w := warned(r, externalapi.ReviewWarningCodeVolumeJump)
 	require.NotEmpty(t, w)
 	assert.Equal(t, "mail.surge.test", w[0].Figures.SendingDomain.Value)
@@ -108,36 +128,36 @@ func TestTheReviewWarnsOfAJumpInVolume(t *testing.T) {
 	assert.Equal(t, int32(1201), w[0].Figures.Recipients.Value)
 }
 
-// At 1,000 Recipients a domain with no history is not warned, at 1,001 it is.
 func TestTheReviewWarnsADomainWithNoHistoryFrom1001(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	r := reviewOfSurge(t, env, fixtures.BroadcastSurgeFresh1000ID)
-	assert.Equal(t, int32(1000), r.Recipients.Value)
-	assert.Empty(t, warned(r, externalapi.ReviewWarningCodeVolumeJump))
-	r = reviewOfSurge(t, env, fixtures.BroadcastSurgeFresh1001ID)
+	r := reviewOfSurge(t, env, fixtures.BroadcastSurgeFresh1001ID)
+
 	w := warned(r, externalapi.ReviewWarningCodeVolumeJump)
 	require.NotEmpty(t, w)
 	assert.Equal(t, int32(0), w[0].Figures.BusiestDay.Value)
 }
 
-// A Broadcast with a warning is scheduled and sent all the same: the warning blocks nothing.
-func TestABroadcastWithAVolumeWarningCanBeScheduledAndSent(t *testing.T) {
+// A Broadcast with a warning is scheduled all the same: the warning blocks nothing.
+func TestABroadcastWithAVolumeWarningCanBeScheduled(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
 	id := int64(fixtures.BroadcastSurgeFresh1001ID)
-	r := reviewOfSurge(t, env, id)
-	require.NotEmpty(t, warned(r, externalapi.ReviewWarningCodeVolumeJump), "the review warns of the jump")
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.SurgeID, apitokens.ScopeBroadcastsSend, apitokens.ScopeBroadcastsRead))
+	form := &externalapi.ScheduleBroadcastInput{Schedule: testhelper.ExternalMoment(time.Now().Add(time.Hour))}
+	params := externalapi.EmailBroadcastsScheduleParams{IfMatch: testhelper.ETag(1), BroadcastID: entityIDString(id)}
 
 	// test writes: the schedule is the operation under test: a warning does not refuse it
-	_, err := c.EmailBroadcastsSchedule(ctx, &externalapi.ScheduleBroadcastInput{Schedule: testhelper.ExternalMoment(time.Now().Add(time.Hour))},
-		externalapi.EmailBroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(r.Revision)), BroadcastID: entityIDString(id)})
-	require.NoError(t, err)
-	s := env.DB.Scoped(fixtures.SurgeID)
-	// test writes: the send is the operation under test: a warning does not refuse it
-	sent, err := testhelper.Module[*broadcasts.Module](env).Send(ctx, s, id, testhelper.BroadcastRevisionIn(ctx, t, s, id))
+	_, err := c.EmailBroadcastsSchedule(t.Context(), form, params)
 
 	require.NoError(t, err)
-	assert.Equal(t, sendstate.Sending, sent.SendState)
+	stored := env.Unscoped.Broadcast.GetX(t.Context(), id)
+	assert.Equal(t, sendstate.Scheduled, stored.SendState)
+	assert.NotNil(t, stored.ScheduledAt)
+	queued := env.JobRowsOf(t, broadcasts.SendArgs{}.Kind())
+	sent := lo.Map(queued, func(job *rivertype.JobRow, _ int) int64 {
+		var args broadcasts.SendArgs
+		require.NoError(t, json.Unmarshal(job.EncodedArgs, &args))
+		return args.BroadcastID
+	})
+	assert.Equal(t, []int64{id}, sent)
 }

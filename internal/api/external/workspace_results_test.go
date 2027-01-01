@@ -1,14 +1,16 @@
 package external_test
 
 import (
-	"fmt"
 	"net/http"
 	"testing"
 
+	"github.com/brianvoe/gofakeit/v7"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/workspaceresult"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -24,167 +26,319 @@ func resultInput(name, action string) *externalapi.CreateWorkspaceResultInput {
 	}}
 }
 
-func resultsClient(t *testing.T, env *testhelper.TestEnv) *externalapi.Client {
-	t.Helper()
-	return env.ExternalScoped(t, apitokens.ScopeResultsRead, apitokens.ScopeResultsWrite)
+// fakeExternalResultForm is a new Result filled from faker.
+func fakeExternalResultForm(faker *gofakeit.Faker) *externalapi.CreateWorkspaceResultInput {
+	return resultInput(faker.ProductName(), faker.Regex("[a-z]{8}_done"))
 }
 
-// unlistedResultsClient is resultsClient of Initech, whose fixtures hold no Result, for a test that
-// reads the whole list.
-func unlistedResultsClient(t *testing.T, env *testhelper.TestEnv) *externalapi.Client {
+// millResults is the script of Tidewater's Mill, whose fixtures list Trial and then Call.
+func millResults(t *testing.T, env *testhelper.TestEnv) *externalapi.Client {
 	t.Helper()
-	return env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.InitechID, apitokens.ScopeResultsRead, apitokens.ScopeResultsWrite))
+	return env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.TidewaterMillID, apitokens.ScopeResultsRead, apitokens.ScopeResultsWrite))
 }
 
-func listedResultNames(t *testing.T, c *externalapi.Client) []string {
+// listedResults are the names of the Workspace's Results as stored, in the list's order.
+func listedResults(t *testing.T, env *testhelper.TestEnv, workspaceID int64) []string {
 	t.Helper()
+	rows, err := env.Unscoped.WorkspaceResult.Query().Where(workspaceresult.WorkspaceID(workspaceID)).
+		Order(ent.Asc(workspaceresult.FieldPosition), ent.Asc(workspaceresult.FieldID)).All(t.Context())
+	require.NoError(t, err)
+	return lo.Map(rows, func(r *ent.WorkspaceResult, _ int) string { return r.Name })
+}
+
+// storedResultAction is the customer action the stored Result counts.
+func storedResultAction(t *testing.T, env *testhelper.TestEnv, id int64) string {
+	t.Helper()
+	row, err := env.Unscoped.WorkspaceResult.Get(t.Context(), id)
+	require.NoError(t, err)
+	return testhelper.Document(t, row.Matcher)
+}
+
+func TestExternalTheResultsListIsTheWorkspacesOwnInItsOrder(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := millResults(t, env)
+
 	list, err := c.WorkspaceResultsList(t.Context())
+
 	require.NoError(t, err)
-	return lo.Map(list.Items, func(r externalapi.WorkspaceResultResource, _ int) string { return r.Name })
+	names := lo.Map(list.Items, func(r externalapi.WorkspaceResultResource, _ int) string { return r.Name })
+	assert.Equal(t, []string{"Trial", "Call"}, names)
 }
 
-// Another Workspace's Result is not found: not listed, read, changed or removed.
-func TestExternalAResultOfAnotherWorkspaceIsNotFound(t *testing.T) {
+func TestExternalAResultOfAnotherWorkspaceIsNotRead(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := resultsClient(t, env)
-	ctx := t.Context()
-	id := entityIDString(fixtures.WorkspaceResultGlobexID)
+	c := millResults(t, env)
+	params := externalapi.WorkspaceResultsGetParams{ResultID: entityIDString(fixtures.WorkspaceResultGlobexID)}
 
-	_, err := c.WorkspaceResultsGet(ctx, externalapi.WorkspaceResultsGetParams{ResultID: id})
+	_, err := c.WorkspaceResultsGet(t.Context(), params)
+
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
-	_, err = c.WorkspaceResultsUpdate(ctx, &externalapi.UpdateWorkspaceResultInput{Name: externalapi.NewOptName("pwned")},
-		externalapi.WorkspaceResultsUpdateParams{ResultID: id, IfMatch: testhelper.ETag(1)})
-	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
-	err = c.WorkspaceResultsDelete(ctx, externalapi.WorkspaceResultsDeleteParams{ResultID: id})
-	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
-	names := listedResultNames(t, c)
-	assert.NotContains(t, names, "Globex only result")
 }
 
-func TestExternalTheResultsListIsKeptInItsOrder(t *testing.T) {
+func TestExternalAResultOfAnotherWorkspaceIsNotChanged(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := unlistedResultsClient(t, env)
-	ctx := t.Context()
+	c := millResults(t, env)
+	form := &externalapi.UpdateWorkspaceResultInput{Name: externalapi.NewOptName("pwned")}
+	params := externalapi.WorkspaceResultsUpdateParams{ResultID: entityIDString(fixtures.WorkspaceResultGlobexID), IfMatch: testhelper.ETag(1)}
 
-	trial, err := c.WorkspaceResultsCreate(ctx, resultInput("Trial", "Trial Started"), externalapi.WorkspaceResultsCreateParams{})
-	require.NoError(t, err)
-	call, err := c.WorkspaceResultsCreate(ctx, resultInput("Call", "Call Booked"), externalapi.WorkspaceResultsCreateParams{})
-	require.NoError(t, err)
-	added := listedResultNames(t, c)
-	assert.Equal(t, []string{"Trial", "Call"}, added)
+	_, err := c.WorkspaceResultsUpdate(t.Context(), form, params)
 
-	require.NoError(t, c.WorkspaceResultsReorder(ctx, &externalapi.ReorderWorkspaceResultsInput{Ids: []externalapi.EntityID{call.Response.ID, trial.Response.ID}}, externalapi.WorkspaceResultsReorderParams{}))
-	reordered := listedResultNames(t, c)
-	assert.Equal(t, []string{"Call", "Trial"}, reordered)
+	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
+	stored := env.Unscoped.WorkspaceResult.GetX(t.Context(), fixtures.WorkspaceResultGlobexID)
+	assert.Equal(t, "Globex only result", stored.Name)
+	assert.Equal(t, int64(1), stored.Revision)
+}
 
-	// A new name keeps the matcher. The move changed the Result, so the edit names what is read after it.
-	moved, err := c.WorkspaceResultsGet(ctx, externalapi.WorkspaceResultsGetParams{ResultID: call.Response.ID})
+func TestExternalAResultOfAnotherWorkspaceIsNotDeleted(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := millResults(t, env)
+	params := externalapi.WorkspaceResultsDeleteParams{ResultID: entityIDString(fixtures.WorkspaceResultGlobexID)}
+
+	err := c.WorkspaceResultsDelete(t.Context(), params)
+
+	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
+	kept, err := env.Unscoped.WorkspaceResult.Query().Where(workspaceresult.ID(fixtures.WorkspaceResultGlobexID)).Exist(t.Context())
 	require.NoError(t, err)
-	params := externalapi.WorkspaceResultsUpdateParams{ResultID: call.Response.ID, IfMatch: moved.ETag}
-	renamed, err := c.WorkspaceResultsUpdate(ctx, &externalapi.UpdateWorkspaceResultInput{Name: externalapi.NewOptName("Demo")}, params)
+	assert.True(t, kept)
+}
+
+func TestExternalANewResultIsListedLast(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := millResults(t, env)
+	form := fakeExternalResultForm(gofakeit.New(1))
+
+	created, err := c.WorkspaceResultsCreate(t.Context(), form, externalapi.WorkspaceResultsCreateParams{})
+
 	require.NoError(t, err)
-	assert.NotEqual(t, moved.ETag, renamed.ETag)
-	read, err := c.WorkspaceResultsGet(ctx, externalapi.WorkspaceResultsGetParams{ResultID: call.Response.ID})
-	require.NoError(t, err)
-	assert.Equal(t, "Demo", read.Response.Name)
-	selection, ok := read.Response.Matcher.Selection.OneOf.GetCustomerEventSelection()
+	stored := env.Unscoped.WorkspaceResult.GetX(t.Context(), testhelper.Key(created.Response.ID))
+	assert.Equal(t, testhelper.ETag(stored.Revision), created.ETag)
+	names := listedResults(t, env, fixtures.TidewaterMillID)
+	assert.Equal(t, []string{"Trial", "Call", string(form.Name)}, names)
+	sent := testhelper.JSONOf(t, &form.Matcher.Selection.OneOf)
+	answered := testhelper.JSONOf(t, &created.Response.Matcher.Selection.OneOf)
+	assert.JSONEq(t, sent, answered)
+	selection, ok := form.Matcher.Selection.OneOf.GetCustomerEventSelectionInput()
 	require.True(t, ok)
-	assert.Equal(t, "Call Booked", selection.Action)
+	action := storedResultAction(t, env, stored.ID)
+	written := testhelper.JSONOf(t, &externalapi.CustomerEventSelection{Kind: externalapi.CustomerEventSelectionKindCustomer, Action: selection.Action})
+	assert.JSONEq(t, written, action)
+}
 
-	// An edit made on the Result as it was before the rename is refused.
-	changed := resultInput("", "Demo Held").Matcher
-	_, err = c.WorkspaceResultsUpdate(ctx, &externalapi.UpdateWorkspaceResultInput{Matcher: externalapi.NewOptResultMatcherInput(changed)}, params)
-	testhelper.ExternalRefusal(t, err, http.StatusPreconditionFailed)
-	params.IfMatch = renamed.ETag
-	updated, err := c.WorkspaceResultsUpdate(ctx, &externalapi.UpdateWorkspaceResultInput{Matcher: externalapi.NewOptResultMatcherInput(changed)}, params)
+// A move changes the Result, so an edit after it names a new revision.
+func TestExternalTheResultsAreReordered(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := millResults(t, env)
+	form := &externalapi.ReorderWorkspaceResultsInput{Ids: []externalapi.EntityID{
+		entityIDString(fixtures.WorkspaceResultMillCallID), entityIDString(fixtures.WorkspaceResultMillTrialID),
+	}}
+
+	err := c.WorkspaceResultsReorder(t.Context(), form, externalapi.WorkspaceResultsReorderParams{})
+
 	require.NoError(t, err)
-	selection, ok = updated.Response.Matcher.Selection.OneOf.GetCustomerEventSelection()
+	names := listedResults(t, env, fixtures.TidewaterMillID)
+	assert.Equal(t, []string{"Call", "Trial"}, names)
+	moved := env.Unscoped.WorkspaceResult.GetX(t.Context(), fixtures.WorkspaceResultMillCallID)
+	assert.Equal(t, int64(2), moved.Revision)
+}
+
+func TestExternalARenamedResultKeepsItsMatcher(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := millResults(t, env)
+	form := &externalapi.UpdateWorkspaceResultInput{Name: externalapi.NewOptName("Demo")}
+	params := externalapi.WorkspaceResultsUpdateParams{ResultID: entityIDString(fixtures.WorkspaceResultMillCallID), IfMatch: testhelper.ETag(1)}
+
+	renamed, err := c.WorkspaceResultsUpdate(t.Context(), form, params)
+
+	require.NoError(t, err)
+	stored := env.Unscoped.WorkspaceResult.GetX(t.Context(), fixtures.WorkspaceResultMillCallID)
+	assert.Equal(t, "Demo", stored.Name)
+	assert.Equal(t, int64(2), stored.Revision)
+	assert.Equal(t, testhelper.ETag(stored.Revision), renamed.ETag)
+	action := storedResultAction(t, env, stored.ID)
+	kept := testhelper.JSONOf(t, &externalapi.CustomerEventSelection{Kind: externalapi.CustomerEventSelectionKindCustomer, Action: "Call Booked"})
+	assert.JSONEq(t, kept, action)
+}
+
+func TestExternalAResultCountsWhatItsNewMatcherNames(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := millResults(t, env)
+	form := &externalapi.UpdateWorkspaceResultInput{Matcher: externalapi.NewOptResultMatcherInput(resultInput("", "Demo Held").Matcher)}
+	params := externalapi.WorkspaceResultsUpdateParams{ResultID: entityIDString(fixtures.WorkspaceResultMillCallID), IfMatch: testhelper.ETag(1)}
+
+	updated, err := c.WorkspaceResultsUpdate(t.Context(), form, params)
+
+	require.NoError(t, err)
+	selection, ok := updated.Response.Matcher.Selection.OneOf.GetCustomerEventSelection()
 	require.True(t, ok)
 	assert.Equal(t, "Demo Held", selection.Action)
+	action := storedResultAction(t, env, fixtures.WorkspaceResultMillCallID)
+	kept := testhelper.JSONOf(t, &externalapi.CustomerEventSelection{Kind: externalapi.CustomerEventSelectionKindCustomer, Action: "Demo Held"})
+	assert.JSONEq(t, kept, action)
+}
 
-	require.NoError(t, c.WorkspaceResultsDelete(ctx, externalapi.WorkspaceResultsDeleteParams{ResultID: trial.Response.ID}))
-	left := listedResultNames(t, c)
-	assert.Equal(t, []string{"Demo"}, left)
+// The Result was renamed once, so the ETag of revision 1 is what an earlier read held.
+func TestExternalAResultUpdateOnAStaleRevisionIsRefused(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.SpendlabID, apitokens.ScopeResultsWrite))
+	form := &externalapi.UpdateWorkspaceResultInput{
+		Name: externalapi.NewOptName("Demo"), Matcher: externalapi.NewOptResultMatcherInput(resultInput("", "Demo Held").Matcher),
+	}
+	params := externalapi.WorkspaceResultsUpdateParams{ResultID: entityIDString(fixtures.WorkspaceResultSpendlabRenamedID), IfMatch: testhelper.ETag(1)}
+
+	_, err := c.WorkspaceResultsUpdate(t.Context(), form, params)
+
+	testhelper.ExternalRefusal(t, err, http.StatusPreconditionFailed)
+	stored := env.Unscoped.WorkspaceResult.GetX(t.Context(), fixtures.WorkspaceResultSpendlabRenamedID)
+	assert.Equal(t, "Renamed trial", stored.Name)
+	assert.Equal(t, int64(2), stored.Revision)
+	action := storedResultAction(t, env, stored.ID)
+	kept := testhelper.JSONOf(t, &externalapi.CustomerEventSelection{Kind: externalapi.CustomerEventSelectionKindCustomer, Action: "Trial Started"})
+	assert.JSONEq(t, kept, action)
+}
+
+func TestExternalAResultIsDeleted(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := millResults(t, env)
+	params := externalapi.WorkspaceResultsDeleteParams{ResultID: entityIDString(fixtures.WorkspaceResultMillTrialID)}
+
+	err := c.WorkspaceResultsDelete(t.Context(), params)
+
+	require.NoError(t, err)
+	names := listedResults(t, env, fixtures.TidewaterMillID)
+	assert.Equal(t, []string{"Call"}, names)
 }
 
 func TestExternalAResultIsRefusedAsInTheFrontend(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := unlistedResultsClient(t, env)
-	ctx := t.Context()
-	create := func(in *externalapi.CreateWorkspaceResultInput) error {
-		// test writes: the callers check the refusal of this create
-		_, err := c.WorkspaceResultsCreate(ctx, in, externalapi.WorkspaceResultsCreateParams{})
-		return err
-	}
-	trial, err := c.WorkspaceResultsCreate(ctx, resultInput("Trial", "Trial Started"), externalapi.WorkspaceResultsCreateParams{})
-	require.NoError(t, err)
-
 	click := resultInput("Clicks", "")
 	click.Matcher.Selection.OneOf = externalapi.NewWorkspaceResultSystemSelectionInputWorkspaceResultSelectionInputSum(
 		externalapi.WorkspaceResultSystemSelectionInput{Action: externalapi.WorkspaceResultAction("message.clicked")})
-	for _, tc := range []struct {
-		name   string
-		in     *externalapi.CreateWorkspaceResultInput
+	for name, tc := range map[string]struct {
+		form   *externalapi.CreateWorkspaceResultInput
 		status int
 		field  string
 	}{
-		{"a name already listed", resultInput("Trial", "Call Booked"), http.StatusConflict, "name"},
-		{"a blank name", resultInput("  ", "Call Booked"), http.StatusBadRequest, "name"},
-		{"a click", click, http.StatusBadRequest, "matcher.selection.action"},
+		"a name already listed": {resultInput("Trial", "Call Booked"), http.StatusConflict, "name"},
+		"a blank name":          {resultInput("  ", "Call Booked"), http.StatusBadRequest, "name"},
+		"a click":               {click, http.StatusBadRequest, "matcher.selection.action"},
 	} {
-		t.Run(tc.name, func(t *testing.T) {
-			refusal := testhelper.ExternalRefusal(t, create(tc.in), tc.status)
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			c := millResults(t, env)
+
+			_, err := c.WorkspaceResultsCreate(t.Context(), tc.form, externalapi.WorkspaceResultsCreateParams{})
+
+			refusal := testhelper.ExternalRefusal(t, err, tc.status)
 			assert.Contains(t, testhelper.FieldDetails(refusal.Errors), testhelper.FieldPointer(tc.field), "%+v", refusal)
+			names := listedResults(t, env, fixtures.TidewaterMillID)
+			assert.Equal(t, []string{"Trial", "Call"}, names)
 		})
 	}
+}
 
-	// A new order names every Result of the list once.
-	err = c.WorkspaceResultsReorder(ctx, &externalapi.ReorderWorkspaceResultsInput{Ids: []externalapi.EntityID{trial.Response.ID, trial.Response.ID}}, externalapi.WorkspaceResultsReorderParams{})
+// A new order names every Result of the list once.
+func TestExternalAnOrderThatNamesAResultTwiceIsRefused(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := millResults(t, env)
+	trial := entityIDString(fixtures.WorkspaceResultMillTrialID)
+	form := &externalapi.ReorderWorkspaceResultsInput{Ids: []externalapi.EntityID{trial, trial}}
+
+	err := c.WorkspaceResultsReorder(t.Context(), form, externalapi.WorkspaceResultsReorderParams{})
+
 	testhelper.ExternalRefusal(t, err, http.StatusConflict)
+	names := listedResults(t, env, fixtures.TidewaterMillID)
+	assert.Equal(t, []string{"Trial", "Call"}, names)
+}
 
-	others := lo.Times(19, func(i int) string { return fmt.Sprintf("Result %d", i) })
-	for _, name := range others {
-		require.NoError(t, create(resultInput(name, "Trial Started")))
-	}
-	testhelper.ExternalRefusal(t, create(resultInput("One too many", "Trial Started")), http.StatusConflict)
-	kept := listedResultNames(t, c)
-	assert.Equal(t, append([]string{"Trial"}, others...), kept)
+// A list holds twenty Results, and Forge's is full.
+func TestExternalAResultBeyondTheTwentiethIsRefused(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.TidewaterForgeID, apitokens.ScopeResultsWrite))
+	form := fakeExternalResultForm(gofakeit.New(1))
+	full := listedResults(t, env, fixtures.TidewaterForgeID)
+
+	_, err := c.WorkspaceResultsCreate(t.Context(), form, externalapi.WorkspaceResultsCreateParams{})
+
+	testhelper.ExternalRefusal(t, err, http.StatusConflict)
+	names := listedResults(t, env, fixtures.TidewaterForgeID)
+	assert.Equal(t, full, names)
+}
+
+func suggestedActions(items []externalapi.ResultMatcher) []string {
+	return lo.FilterMap(items, func(m externalapi.ResultMatcher, _ int) (string, bool) {
+		s, ok := m.Selection.OneOf.GetCustomerEventSelection()
+		return s.Action, ok
+	})
 }
 
 func TestExternalTheGoalsOfAutomationsAreSuggestedAsResults(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := resultsClient(t, env)
-	suggested := func() []string {
-		t.Helper()
-		res, err := c.WorkspaceResultsSuggestions(t.Context())
-		require.NoError(t, err)
-		return lo.FilterMap(res.Items, func(m externalapi.ResultMatcher, _ int) (string, bool) {
-			s, ok := m.Selection.OneOf.GetCustomerEventSelection()
-			return s.Action, ok
-		})
-	}
-	require.Contains(t, suggested(), "payment_succeeded")
+	c := env.ExternalScoped(t, apitokens.ScopeResultsRead)
 
-	_, err := c.WorkspaceResultsCreate(t.Context(), resultInput("Paid", "payment_succeeded"), externalapi.WorkspaceResultsCreateParams{})
+	res, err := c.WorkspaceResultsSuggestions(t.Context())
+
 	require.NoError(t, err)
-
-	assert.NotContains(t, suggested(), "payment_succeeded")
+	actions := suggestedActions(res.Items)
+	assert.Contains(t, actions, "payment_succeeded")
 }
 
-func TestExternalEachWriteOfAResultIsAuditedUnderTheToken(t *testing.T) {
+// Kiln's list holds kiln_paid, one goal of its Automation: only the other, kiln_renewed, is suggested.
+func TestExternalAGoalAlreadyListedIsNotSuggested(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := resultsClient(t, env)
-	ctx := t.Context()
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.TidewaterKilnID, apitokens.ScopeResultsRead))
 
-	created, err := c.WorkspaceResultsCreate(ctx, resultInput("Trial", "Trial Started"), externalapi.WorkspaceResultsCreateParams{})
-	require.NoError(t, err)
-	_, err = c.WorkspaceResultsUpdate(ctx, &externalapi.UpdateWorkspaceResultInput{Name: externalapi.NewOptName("Demo")},
-		externalapi.WorkspaceResultsUpdateParams{ResultID: created.Response.ID, IfMatch: created.ETag})
-	require.NoError(t, err)
-	require.NoError(t, c.WorkspaceResultsDelete(ctx, externalapi.WorkspaceResultsDeleteParams{ResultID: created.Response.ID}))
+	res, err := c.WorkspaceResultsSuggestions(t.Context())
 
-	got := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
-	actions := lo.Map(got, func(e *events.AuditEntry, _ int) auditaction.Action { return e.Action })
-	assert.Equal(t, []auditaction.Action{"workspace_result.create", "workspace_result.update", "workspace_result.delete"}, actions)
-	assert.Equal(t, events.ActorAPIToken, got[0].Actor.Kind)
+	require.NoError(t, err)
+	actions := suggestedActions(res.Items)
+	assert.Equal(t, []string{"kiln_renewed"}, actions)
+}
+
+func TestExternalACreatedResultIsAuditedUnderTheToken(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := millResults(t, env)
+	form := fakeExternalResultForm(gofakeit.New(1))
+
+	_, err := c.WorkspaceResultsCreate(t.Context(), form, externalapi.WorkspaceResultsCreateParams{})
+
+	require.NoError(t, err)
+	audited := resultAudit(t, env)
+	assert.Equal(t, []resultAuditLine{{auditaction.Action("workspace_result.create"), events.ActorAPIToken}}, audited)
+}
+
+func TestExternalAnUpdatedResultIsAuditedUnderTheToken(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := millResults(t, env)
+	form := &externalapi.UpdateWorkspaceResultInput{Name: externalapi.NewOptName("Demo")}
+	params := externalapi.WorkspaceResultsUpdateParams{ResultID: entityIDString(fixtures.WorkspaceResultMillCallID), IfMatch: testhelper.ETag(1)}
+
+	_, err := c.WorkspaceResultsUpdate(t.Context(), form, params)
+
+	require.NoError(t, err)
+	audited := resultAudit(t, env)
+	assert.Equal(t, []resultAuditLine{{auditaction.Action("workspace_result.update"), events.ActorAPIToken}}, audited)
+}
+
+func TestExternalADeletedResultIsAuditedUnderTheToken(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := millResults(t, env)
+	params := externalapi.WorkspaceResultsDeleteParams{ResultID: entityIDString(fixtures.WorkspaceResultMillCallID)}
+
+	err := c.WorkspaceResultsDelete(t.Context(), params)
+
+	require.NoError(t, err)
+	audited := resultAudit(t, env)
+	assert.Equal(t, []resultAuditLine{{auditaction.Action("workspace_result.delete"), events.ActorAPIToken}}, audited)
+}
+
+// resultAuditLine is one audit entry of a write of a Result.
+type resultAuditLine struct {
+	Action auditaction.Action
+	Actor  string
+}
+
+func resultAudit(t *testing.T, env *testhelper.TestEnv) []resultAuditLine {
+	t.Helper()
+	return lo.Map(testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry), func(e *events.AuditEntry, _ int) resultAuditLine {
+		return resultAuditLine{e.Action, e.Actor.Kind}
+	})
 }

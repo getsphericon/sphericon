@@ -2,8 +2,9 @@ package external_test
 
 import (
 	"bytes"
-	"image"
+	picture "image"
 	"image/png"
+	"io"
 	"maps"
 	"net/http"
 	"net/http/httptest"
@@ -15,9 +16,13 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
+	"github.com/getsphericon/sphericon/ent/idempotencykey"
+	"github.com/getsphericon/sphericon/ent/image"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
+	"github.com/getsphericon/sphericon/internal/domain/content/images"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -25,7 +30,7 @@ import (
 func pngFile(t *testing.T, w int) []byte {
 	t.Helper()
 	var buf bytes.Buffer
-	require.NoError(t, png.Encode(&buf, image.NewRGBA(image.Rect(0, 0, w, w))))
+	require.NoError(t, png.Encode(&buf, picture.NewRGBA(picture.Rect(0, 0, w, w))))
 	return buf.Bytes()
 }
 
@@ -38,50 +43,50 @@ func upload(t *testing.T, env *testhelper.TestEnv, file []byte, headers map[stri
 	return send(t, env, bearer, http.MethodPost, "/api/images", string(file), with)
 }
 
-// acmeLibrary is the ids of the Images in Acme's library, newest first.
-func acmeLibrary(t *testing.T, env *testhelper.TestEnv) []externalapi.EntityID {
+// storedImages is the ids of the Images Acme has stored.
+func storedImages(t *testing.T, env *testhelper.TestEnv) []int64 {
 	t.Helper()
-	page, err := env.ExternalScoped(t, apitokens.ScopeTemplatesRead).ImagesList(t.Context(), externalapi.ImagesListParams{})
+	ids, err := env.Unscoped.Image.Query().Where(image.WorkspaceID(fixtures.AcmeID)).IDs(t.Context())
 	require.NoError(t, err)
-	return lo.Map(page.Items, func(it externalapi.ImageResource, _ int) externalapi.EntityID { return it.ID })
+	return ids
 }
 
-// A picture uploaded over /api joins the library the frontend shows, first as the newest, names no
-// uploader, and is served as it is at its address with no session.
-func TestExternalAnUploadedPictureJoinsTheLibraryAndIsServed(t *testing.T) {
+// A picture uploaded over /api joins the library the frontend shows: the answer names the stored
+// Image and its address, the storage holds the bytes sent, and it names no uploader. The library's
+// order and the serving of a stored picture at its address with no session are internal/api/site
+// images_test.go's.
+func TestExternalAnUploadedPictureJoinsTheLibrary(t *testing.T) {
 	env := testhelper.Setup(t)
 	file := pngFile(t, 4)
 
 	rec := upload(t, env, file, nil)
+
 	require.Equal(t, http.StatusCreated, rec.Code, rec.Body.String())
 	body := bodyOf(t, rec)
-	id := externalapi.EntityID(body["id"].(string))
-	library := acmeLibrary(t, env)
-	stored, err := env.Unscoped.Image.Get(t.Context(), testhelper.Key(id))
-	require.NoError(t, err)
-	served := env.Serve(httptest.NewRequestWithContext(t.Context(), http.MethodGet, body["url"].(string), nil))
-
-	assert.Equal(t, []externalapi.EntityID{id, entityIDString(fixtures.ImageAcmeLogoID)}, library)
+	stored := env.Unscoped.Image.Query().Where(image.WorkspaceID(fixtures.AcmeID), image.IDNEQ(fixtures.ImageAcmeLogoID)).OnlyX(t.Context())
+	assert.Equal(t, testhelper.ID(stored.ID), body["id"])
+	assert.Equal(t, stored.URL, body["url"])
 	assert.Equal(t, "png", body["type"])
 	assert.Nil(t, stored.MembershipID)
-	assert.Equal(t, http.StatusOK, served.Code)
-	assert.Equal(t, file, served.Body.Bytes())
+	blob, err := testhelper.Module[*images.Module](env).Open(t.Context(), stored.Key)
+	require.NoError(t, err)
+	defer cleanup.Close(blob.Body, "stored image")
+	held, err := io.ReadAll(blob.Body)
+	require.NoError(t, err)
+	assert.Equal(t, file, held)
 }
 
-// A retry under the same Idempotency-Key answers the first upload and stores nothing again.
-func TestExternalARepeatedUploadStoresOnePicture(t *testing.T) {
+// An upload under an Idempotency-Key keeps its answer, which a retry replays without storing again
+// (idempotency_test.go).
+func TestExternalAnUploadKeepsItsAnswerUnderTheIdempotencyKey(t *testing.T) {
 	env := testhelper.Setup(t)
-	file, key := pngFile(t, 4), map[string]string{"Idempotency-Key": "logo-2026"}
 
-	first := upload(t, env, file, key)
-	again := upload(t, env, file, key)
-	library := acmeLibrary(t, env)
+	rec := upload(t, env, pngFile(t, 4), map[string]string{"Idempotency-Key": "logo-2026"})
 
-	require.Equal(t, http.StatusCreated, first.Code, first.Body.String())
-	assert.Equal(t, http.StatusCreated, again.Code)
-	assert.JSONEq(t, first.Body.String(), again.Body.String())
-	uploaded := externalapi.EntityID(bodyOf(t, first)["id"].(string))
-	assert.Equal(t, []externalapi.EntityID{uploaded, entityIDString(fixtures.ImageAcmeLogoID)}, library)
+	require.Equal(t, http.StatusCreated, rec.Code, rec.Body.String())
+	row := env.Unscoped.IdempotencyKey.Query().Where(idempotencykey.Key("logo-2026")).OnlyX(t.Context())
+	assert.Equal(t, new(http.StatusCreated), row.ResponseStatus)
+	assert.JSONEq(t, rec.Body.String(), string(row.ResponseBody))
 }
 
 // What is no picture, a picture over the limit and one an Instance cannot store are refused, and the
@@ -100,11 +105,12 @@ func TestExternalAnUploadIsRefused(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			rec := upload(t, tc.env, tc.file, nil)
-			library := acmeLibrary(t, tc.env)
+
+			library := storedImages(t, tc.env)
 
 			assert.Equal(t, tc.status, rec.Code, rec.Body.String())
 			assert.True(t, strings.HasPrefix(rec.Header().Get("Content-Type"), "application/problem+json"))
-			assert.Equal(t, []externalapi.EntityID{entityIDString(fixtures.ImageAcmeLogoID)}, library)
+			assert.Equal(t, []int64{fixtures.ImageAcmeLogoID}, library)
 		})
 	}
 }
@@ -113,19 +119,45 @@ func TestExternalAnUploadIsRefused(t *testing.T) {
 func TestExternalAPictureOverTheDefaultBodyCapIsStored(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithConfig(func(c *config.Config) { c.BodyLimits.Default = 64 }))
 
-	rec := upload(t, env, pngFile(t, 64), nil)
+	file := pngFile(t, 64)
 
-	assert.Equal(t, http.StatusCreated, rec.Code, rec.Body.String())
+	rec := upload(t, env, file, nil)
+
+	require.Equal(t, http.StatusCreated, rec.Code, rec.Body.String())
+	var created externalapi.ImageResource
+	require.NoError(t, created.UnmarshalJSON(rec.Body.Bytes()))
+	stored := env.Unscoped.Image.GetX(t.Context(), testhelper.Key(created.ID))
+	sent := int64(len(file))
+	assert.Equal(t, sent, stored.Size)
+}
+
+// The library is listed newest first: Rebuy's newer picture is the one with the higher id.
+func TestExternalImagesAreListedNewestFirst(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.RebuyID, apitokens.ScopeTemplatesRead))
+
+	page, err := c.ImagesList(t.Context(), externalapi.ImagesListParams{})
+
+	require.NoError(t, err)
+	ids := lo.Map(page.Items, func(img externalapi.ImageResource, _ int) externalapi.EntityID { return img.ID })
+	assert.Equal(t, []externalapi.EntityID{entityIDString(fixtures.ImageRebuyNewerID), entityIDString(fixtures.ImageRebuyOlderID)}, ids)
+}
+
+func TestExternalAnImageIsReadByItsID(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeTemplatesRead)
+
+	own, err := c.ImagesGet(t.Context(), externalapi.ImagesGetParams{ImageID: entityIDString(fixtures.ImageAcmeLogoID)})
+
+	require.NoError(t, err)
+	assert.Equal(t, fixtures.ImageAcmeLogoURL, own.URL)
 }
 
 func TestExternalAnImageOfAnotherWorkspaceIsNotFound(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeTemplatesRead)
 
-	own, err := c.ImagesGet(t.Context(), externalapi.ImagesGetParams{ImageID: entityIDString(fixtures.ImageAcmeLogoID)})
-	require.NoError(t, err)
-	_, foreign := c.ImagesGet(t.Context(), externalapi.ImagesGetParams{ImageID: entityIDString(fixtures.ImageGlobexLogoID)})
+	_, err := c.ImagesGet(t.Context(), externalapi.ImagesGetParams{ImageID: entityIDString(fixtures.ImageGlobexLogoID)})
 
-	assert.Equal(t, fixtures.ImageAcmeLogoURL, own.URL)
-	testhelper.ExternalRefusal(t, foreign, http.StatusNotFound)
+	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 }

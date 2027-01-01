@@ -42,10 +42,10 @@ func TestExternalAChangeOfTheWinnerMetricTakesItsDefaultDuration(t *testing.T) {
 	env := testhelper.Setup(t)
 	bearer := env.ScopedBearerFor(t, fixtures.DuetID, apitokens.ScopeBroadcastsRead, apitokens.ScopeBroadcastsWrite)
 	address := apilinks.EmailBroadcastsGet(testhelper.ID(fixtures.BroadcastDuetDraftID)).String()
-	read := send(t, env, bearer, http.MethodGet, address, "", nil)
+	revision := storedBroadcast(t, env, fixtures.BroadcastDuetDraftID).Revision
+	headers := map[string]string{"Content-Type": mergePatch, "If-Match": testhelper.ETag(revision)}
 
-	rec := send(t, env, bearer, http.MethodPatch, address, `{"winnerMetric":"revenue_per_recipient"}`,
-		map[string]string{"Content-Type": mergePatch, "If-Match": read.Header().Get("ETag")})
+	rec := send(t, env, bearer, http.MethodPatch, address, `{"winnerMetric":"revenue_per_recipient"}`, headers)
 
 	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
 	stored := env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastDuetDraftID)

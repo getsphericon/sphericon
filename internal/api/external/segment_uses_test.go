@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -17,27 +18,41 @@ import (
 // Broadcast of the Segment's fixture pinned version 1 while the Segment is at version 2, and a
 // Segment nothing armed uses has none.
 func TestExternalSegmentUsesNameTheArmedUsesWithTheirPinnedVersion(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, apitokens.ScopeSegmentsRead)
-
-	uses, err := c.SegmentUsesList(t.Context(), externalapi.SegmentUsesListParams{SegmentID: entityIDString(fixtures.SegmentRenewalAudienceID)})
-	require.NoError(t, err)
 	type shown struct {
 		ID      externalapi.EntityID
 		Kind    externalapi.UsedByKind
 		Name    string
 		Version int
 	}
-	got := make([]shown, 0, len(uses.Items))
-	for _, use := range uses.Items {
-		got = append(got, shown{use.ID, use.Kind, string(use.Name), int(use.SegmentVersion)})
+	for name, tc := range map[string]struct {
+		segmentID int64
+		uses      []shown
+	}{
+		"a scheduled Broadcast pins it": {fixtures.SegmentRenewalAudienceID,
+			[]shown{{entityIDString(fixtures.BroadcastScheduledRenewalID), externalapi.UsedByKindBroadcast, "Renewal reminder", 1}}},
+		"nothing armed uses it": {fixtures.SegmentActiveID, []shown{}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			c := env.ExternalScoped(t, apitokens.ScopeSegmentsRead)
+
+			uses, err := c.SegmentUsesList(t.Context(), externalapi.SegmentUsesListParams{SegmentID: entityIDString(tc.segmentID)})
+
+			require.NoError(t, err)
+			got := lo.Map(uses.Items, func(use externalapi.SegmentUse, _ int) shown {
+				return shown{use.ID, use.Kind, string(use.Name), int(use.SegmentVersion)}
+			})
+			assert.Equal(t, tc.uses, got)
+		})
 	}
-	assert.Equal(t, []shown{{entityIDString(fixtures.BroadcastScheduledRenewalID), externalapi.UsedByKindBroadcast, "Renewal reminder", 1}}, got)
+}
 
-	none, err := c.SegmentUsesList(t.Context(), externalapi.SegmentUsesListParams{SegmentID: entityIDString(fixtures.SegmentActiveID)})
-	require.NoError(t, err)
-	assert.Empty(t, none.Items)
+// A Segment of another Workspace is not found, not one that nothing uses.
+func TestExternalSegmentUsesOfAnotherWorkspacesSegmentAreNotFound(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeSegmentsRead)
 
-	_, err = c.SegmentUsesList(t.Context(), externalapi.SegmentUsesListParams{SegmentID: entityIDString(999999)})
+	_, err := c.SegmentUsesList(t.Context(), externalapi.SegmentUsesListParams{SegmentID: entityIDString(fixtures.SegmentGlobexID)})
+
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 }

@@ -389,6 +389,8 @@ const (
 	AdSpendGlobexID = 900
 	// AdSpendLaunchFirstDayID is from fixtures/ad_spend.
 	AdSpendLaunchFirstDayID = 1
+	// AdSpendLaunchSecondDayID is from fixtures/ad_spend.
+	AdSpendLaunchSecondDayID = 2
 	// AdSpendLoadAcmeID is from fixtures/ad_spend_loads.
 	AdSpendLoadAcmeID = 1
 	// AdSpendLoadAdundoDeactivatedID is from fixtures/ad_spend_loads.
@@ -445,6 +447,16 @@ const (
 	AdSpendReadingGlobexID = 900
 	// AdSpendReadingInRazedAllID is from fixtures/ad_spend_readings.
 	AdSpendReadingInRazedAllID = 985000
+	// AdSpendSpendlabBrandFirstDayID is from fixtures/ad_spend.
+	AdSpendSpendlabBrandFirstDayID = 4820000
+	// AdSpendSpendlabBrandSecondDayID is from fixtures/ad_spend.
+	AdSpendSpendlabBrandSecondDayID = 4820001
+	// AdSpendSpendlabByNameID is from fixtures/ad_spend.
+	AdSpendSpendlabByNameID = 4820004
+	// AdSpendSpendlabTwinOneID is from fixtures/ad_spend.
+	AdSpendSpendlabTwinOneID = 4820002
+	// AdSpendSpendlabTwinTwoID is from fixtures/ad_spend.
+	AdSpendSpendlabTwinTwoID = 4820003
 	// AdbarredCollectKey is from fixtures/workspaces.
 	AdbarredCollectKey = "omck_test_adbarred_collect_key"
 	// AdbarredID is from fixtures/workspaces.
@@ -2855,6 +2867,12 @@ const (
 	AutomationReaderMailOnOpenID = 4800040
 	// AutomationReaderMailOnOpenName is from fixtures/automations.
 	AutomationReaderMailOnOpenName = "Enrolled by an open"
+	// AutomationRebuyPreviewParityID is from fixtures/automations.
+	AutomationRebuyPreviewParityID = 4820000
+	// AutomationRebuyPreviewParityName is from fixtures/automations.
+	AutomationRebuyPreviewParityName = "Preview parity"
+	// AutomationRebuyPreviewParityVersionID is from fixtures/automation_versions.
+	AutomationRebuyPreviewParityVersionID = 4820000
 	// AutomationRenewalNoticeID is from fixtures/automations.
 	AutomationRenewalNoticeID = 1714
 	// AutomationRenewalNoticeName is from fixtures/automations.
@@ -3307,6 +3325,8 @@ const (
 	AutomationRunQuahogHookSignedID = 7650
 	// AutomationRunQuahogHookUnsignedID is from fixtures/automation_runs.
 	AutomationRunQuahogHookUnsignedID = 7652
+	// AutomationRunRebuyRecordedID is from fixtures/automation_runs.
+	AutomationRunRebuyRecordedID = 4820000
 	// AutomationRunRecoveryActiveID is from fixtures/automation_runs.
 	AutomationRunRecoveryActiveID = 7500
 	// AutomationRunRenewalNoticeAliceID is from fixtures/automation_runs.
@@ -5425,6 +5445,26 @@ const (
 	BroadcastReaderMailID = 1000400
 	// BroadcastReaderMailName is from fixtures/broadcasts.
 	BroadcastReaderMailName = "ReaderMail news"
+	// BroadcastRebuyArchivedDraftID is from fixtures/broadcasts.
+	BroadcastRebuyArchivedDraftID = 4820003
+	// BroadcastRebuyArchivedDraftName is from fixtures/broadcasts.
+	BroadcastRebuyArchivedDraftName = "Shelved offer"
+	// BroadcastRebuyDraftID is from fixtures/broadcasts.
+	BroadcastRebuyDraftID = 4820000
+	// BroadcastRebuyDraftName is from fixtures/broadcasts.
+	BroadcastRebuyDraftName = "Buyers news"
+	// BroadcastRebuyNoAudienceDraftID is from fixtures/broadcasts.
+	BroadcastRebuyNoAudienceDraftID = 4820001
+	// BroadcastRebuyNoAudienceDraftName is from fixtures/broadcasts.
+	BroadcastRebuyNoAudienceDraftName = "News for somebody"
+	// BroadcastRebuyScheduledID is from fixtures/broadcasts.
+	BroadcastRebuyScheduledID = 4820002
+	// BroadcastRebuyScheduledName is from fixtures/broadcasts.
+	BroadcastRebuyScheduledName = "Thank the buyers"
+	// BroadcastRebuyTextedID is from fixtures/broadcasts.
+	BroadcastRebuyTextedID = 4820020
+	// BroadcastRebuyTextedName is from fixtures/broadcasts.
+	BroadcastRebuyTextedName = "Rebuy texts"
 	// BroadcastRecentSendsID is from fixtures/broadcasts.
 	BroadcastRecentSendsID = 7343
 	// BroadcastRecentSendsName is from fixtures/broadcasts.
@@ -5501,6 +5541,12 @@ const (
 	BroadcastRecipientParkedCarolID = 5712
 	// BroadcastRecipientRazedID is from fixtures/broadcast_recipients.
 	BroadcastRecipientRazedID = 902200
+	// BroadcastRecipientRebuyTextedPatID is from fixtures/broadcast_recipients.
+	BroadcastRecipientRebuyTextedPatID = 4820021
+	// BroadcastRecipientRebuyTextedRexID is from fixtures/broadcast_recipients.
+	BroadcastRecipientRebuyTextedRexID = 4820022
+	// BroadcastRecipientRebuyTextedZedID is from fixtures/broadcast_recipients.
+	BroadcastRecipientRebuyTextedZedID = 4820020
 	// BroadcastRecipientSentID is from fixtures/broadcast_recipients.
 	BroadcastRecipientSentID = 1000
 	// BroadcastRecipientSmsContentHoldBelowCountImmediateID is from fixtures/broadcast_recipients.
@@ -5741,6 +5787,10 @@ const (
 	BroadcastStagedEmailSendingID = 3400012
 	// BroadcastStagedEmailSendingName is from fixtures/broadcasts.
 	BroadcastStagedEmailSendingName = "Staged email sending"
+	// BroadcastStagedScheduledID is from fixtures/broadcasts.
+	BroadcastStagedScheduledID = 4820010
+	// BroadcastStagedScheduledName is from fixtures/broadcasts.
+	BroadcastStagedScheduledName = "Staged scheduled email"
 	// BroadcastStagedSmsDraftArchivedID is from fixtures/broadcasts.
 	BroadcastStagedSmsDraftArchivedID = 3400016
 	// BroadcastStagedSmsDraftArchivedName is from fixtures/broadcasts.
@@ -5749,10 +5799,18 @@ const (
 	BroadcastStagedSmsDraftID = 3400009
 	// BroadcastStagedSmsDraftName is from fixtures/broadcasts.
 	BroadcastStagedSmsDraftName = "Staged SMS draft"
+	// BroadcastStagedSmsDraftSavedID is from fixtures/broadcasts.
+	BroadcastStagedSmsDraftSavedID = 4820014
+	// BroadcastStagedSmsDraftSavedName is from fixtures/broadcasts.
+	BroadcastStagedSmsDraftSavedName = "Staged SMS draft saved"
 	// BroadcastStagedSmsLinksID is from fixtures/broadcasts.
 	BroadcastStagedSmsLinksID = 3400019
 	// BroadcastStagedSmsLinksName is from fixtures/broadcasts.
 	BroadcastStagedSmsLinksName = "Staged SMS with links"
+	// BroadcastStagedSmsScheduledID is from fixtures/broadcasts.
+	BroadcastStagedSmsScheduledID = 4820011
+	// BroadcastStagedSmsScheduledName is from fixtures/broadcasts.
+	BroadcastStagedSmsScheduledName = "Staged scheduled SMS"
 	// BroadcastStagedSmsSendingID is from fixtures/broadcasts.
 	BroadcastStagedSmsSendingID = 3400013
 	// BroadcastStagedSmsSendingName is from fixtures/broadcasts.
@@ -5785,6 +5843,10 @@ const (
 	BroadcastStagedTelegramDraftID = 3400010
 	// BroadcastStagedTelegramDraftName is from fixtures/broadcasts.
 	BroadcastStagedTelegramDraftName = "Staged Telegram draft"
+	// BroadcastStagedTelegramDraftSavedID is from fixtures/broadcasts.
+	BroadcastStagedTelegramDraftSavedID = 4820015
+	// BroadcastStagedTelegramDraftSavedName is from fixtures/broadcasts.
+	BroadcastStagedTelegramDraftSavedName = "Staged Telegram draft saved"
 	// BroadcastStagedTelegramImageAloneID is from fixtures/broadcasts.
 	BroadcastStagedTelegramImageAloneID = 3400024
 	// BroadcastStagedTelegramImageAloneName is from fixtures/broadcasts.
@@ -5801,6 +5863,10 @@ const (
 	BroadcastStagedTelegramLongestTextID = 3400022
 	// BroadcastStagedTelegramLongestTextName is from fixtures/broadcasts.
 	BroadcastStagedTelegramLongestTextName = "Staged longest text"
+	// BroadcastStagedTelegramScheduledID is from fixtures/broadcasts.
+	BroadcastStagedTelegramScheduledID = 4820012
+	// BroadcastStagedTelegramScheduledName is from fixtures/broadcasts.
+	BroadcastStagedTelegramScheduledName = "Staged scheduled Telegram post"
 	// BroadcastStagedTelegramSendingID is from fixtures/broadcasts.
 	BroadcastStagedTelegramSendingID = 3400014
 	// BroadcastStagedTelegramSendingName is from fixtures/broadcasts.
@@ -5817,6 +5883,14 @@ const (
 	BroadcastStagedWhatsAppDraftID = 3400011
 	// BroadcastStagedWhatsAppDraftName is from fixtures/broadcasts.
 	BroadcastStagedWhatsAppDraftName = "Staged WhatsApp draft"
+	// BroadcastStagedWhatsAppDraftSavedID is from fixtures/broadcasts.
+	BroadcastStagedWhatsAppDraftSavedID = 4820016
+	// BroadcastStagedWhatsAppDraftSavedName is from fixtures/broadcasts.
+	BroadcastStagedWhatsAppDraftSavedName = "Staged WhatsApp draft saved"
+	// BroadcastStagedWhatsAppScheduledID is from fixtures/broadcasts.
+	BroadcastStagedWhatsAppScheduledID = 4820013
+	// BroadcastStagedWhatsAppScheduledName is from fixtures/broadcasts.
+	BroadcastStagedWhatsAppScheduledName = "Staged scheduled WhatsApp"
 	// BroadcastStagedWhatsAppSendingID is from fixtures/broadcasts.
 	BroadcastStagedWhatsAppSendingID = 3400015
 	// BroadcastStagedWhatsAppSendingName is from fixtures/broadcasts.
@@ -7739,6 +7813,10 @@ const (
 	ConnectionReadersMembersID = 4411001
 	// ConnectionReadersMembersName is from fixtures/connections.
 	ConnectionReadersMembersName = "Members"
+	// ConnectionRebuySmtpID is from fixtures/connections.
+	ConnectionRebuySmtpID = 4820000
+	// ConnectionRebuySmtpName is from fixtures/connections.
+	ConnectionRebuySmtpName = "smtp fixture account"
 	// ConnectionRelayBusyStoreID is from fixtures/connections.
 	ConnectionRelayBusyStoreID = 4830003
 	// ConnectionRelayBusyStoreName is from fixtures/connections.
@@ -10579,6 +10657,22 @@ const (
 	ContactRebornAgainID = 1070011
 	// ContactRebornAgainPhone is from fixtures/contacts.
 	ContactRebornAgainPhone = "+14155550830"
+	// ContactRebuyNoEmailID is from fixtures/contacts.
+	ContactRebuyNoEmailID = 4820003
+	// ContactRebuyNoEmailPhone is from fixtures/contacts.
+	ContactRebuyNoEmailPhone = "+12025550143"
+	// ContactRebuyPatEmail is from fixtures/contacts.
+	ContactRebuyPatEmail = "pat@rebuy.test"
+	// ContactRebuyPatID is from fixtures/contacts.
+	ContactRebuyPatID = 4820001
+	// ContactRebuyRexEmail is from fixtures/contacts.
+	ContactRebuyRexEmail = "rex@rebuy.test"
+	// ContactRebuyRexID is from fixtures/contacts.
+	ContactRebuyRexID = 4820002
+	// ContactRebuyZedEmail is from fixtures/contacts.
+	ContactRebuyZedEmail = "zed@rebuy.test"
+	// ContactRebuyZedID is from fixtures/contacts.
+	ContactRebuyZedID = 4820000
 	// ContactRecordsAdminGretaEmail is from fixtures/users.
 	ContactRecordsAdminGretaEmail = "greta@xn--bcher-kva.de"
 	// ContactRecordsAdminGretaID is from fixtures/users.
@@ -11439,6 +11533,12 @@ const (
 	CustomFieldReachPlanKey = "plan"
 	// CustomFieldReachPlanName is from fixtures/custom_fields.
 	CustomFieldReachPlanName = "Plan"
+	// CustomFieldRebuyPlanID is from fixtures/custom_fields.
+	CustomFieldRebuyPlanID = 4820000
+	// CustomFieldRebuyPlanKey is from fixtures/custom_fields.
+	CustomFieldRebuyPlanKey = "plan"
+	// CustomFieldRebuyPlanName is from fixtures/custom_fields.
+	CustomFieldRebuyPlanName = "Plan"
 	// CustomFieldRereadID is from fixtures/custom_fields.
 	CustomFieldRereadID = 4500000
 	// CustomFieldRereadKey is from fixtures/custom_fields.
@@ -15271,6 +15371,18 @@ const (
 	ImageRazedBannerKey = "5c1d3e7f9a0b2c4d6e8f0a1b3c5d7e9f.png"
 	// ImageRazedBannerURL is from fixtures/images.
 	ImageRazedBannerURL = "http://localhost:3000/media/5c1d3e7f9a0b2c4d6e8f0a1b3c5d7e9f.png"
+	// ImageRebuyNewerID is from fixtures/images.
+	ImageRebuyNewerID = 4820001
+	// ImageRebuyNewerKey is from fixtures/images.
+	ImageRebuyNewerKey = "8b1d2f3a4c5e6b7a89d2e3f4a5b6c7d8.png"
+	// ImageRebuyNewerURL is from fixtures/images.
+	ImageRebuyNewerURL = "http://localhost:3000/media/8b1d2f3a4c5e6b7a89d2e3f4a5b6c7d8.png"
+	// ImageRebuyOlderID is from fixtures/images.
+	ImageRebuyOlderID = 4820000
+	// ImageRebuyOlderKey is from fixtures/images.
+	ImageRebuyOlderKey = "7a0c1e2f3b4d5a6978c1d2e3f4a5b6c7.png"
+	// ImageRebuyOlderURL is from fixtures/images.
+	ImageRebuyOlderURL = "http://localhost:3000/media/7a0c1e2f3b4d5a6978c1d2e3f4a5b6c7.png"
 	// ImageSqListsFirstID is from fixtures/images.
 	ImageSqListsFirstID = 974040
 	// ImageSqListsFirstKey is from fixtures/images.
@@ -17377,6 +17489,12 @@ const (
 	IntegrationReachDefaultIngestKey = "omik_test_integrationreachdefault"
 	// IntegrationReachDefaultName is from fixtures/integrations.
 	IntegrationReachDefaultName = "Reach SMTP"
+	// IntegrationRebuyDefaultID is from fixtures/integrations.
+	IntegrationRebuyDefaultID = 4820000
+	// IntegrationRebuyDefaultIngestKey is from fixtures/integrations.
+	IntegrationRebuyDefaultIngestKey = "omik_test_integrationrebuydefault"
+	// IntegrationRebuyDefaultName is from fixtures/integrations.
+	IntegrationRebuyDefaultName = "Rebuy SMTP"
 	// IntegrationRefusedDefaultID is from fixtures/integrations.
 	IntegrationRefusedDefaultID = 980040
 	// IntegrationRefusedDefaultIngestKey is from fixtures/integrations.
@@ -20905,6 +21023,22 @@ const (
 	OutboundMessageReaderMailReaderDestination = "reader@readermail.test"
 	// OutboundMessageReaderMailReaderID is from fixtures/outbound_messages.
 	OutboundMessageReaderMailReaderID = 1000400
+	// OutboundMessageRebuyNoContactTrackedDestination is from fixtures/outbound_messages.
+	OutboundMessageRebuyNoContactTrackedDestination = "nobody@rebuy.test"
+	// OutboundMessageRebuyNoContactTrackedID is from fixtures/outbound_messages.
+	OutboundMessageRebuyNoContactTrackedID = 4820000
+	// OutboundMessageRebuyTextedPatDestination is from fixtures/outbound_messages.
+	OutboundMessageRebuyTextedPatDestination = "+12025550151"
+	// OutboundMessageRebuyTextedPatID is from fixtures/outbound_messages.
+	OutboundMessageRebuyTextedPatID = 4820021
+	// OutboundMessageRebuyTextedRexDestination is from fixtures/outbound_messages.
+	OutboundMessageRebuyTextedRexDestination = "+12025550152"
+	// OutboundMessageRebuyTextedRexID is from fixtures/outbound_messages.
+	OutboundMessageRebuyTextedRexID = 4820022
+	// OutboundMessageRebuyTextedZedDestination is from fixtures/outbound_messages.
+	OutboundMessageRebuyTextedZedDestination = "+12025550150"
+	// OutboundMessageRebuyTextedZedID is from fixtures/outbound_messages.
+	OutboundMessageRebuyTextedZedID = 4820020
 	// OutboundMessageScannedClickerDestination is from fixtures/outbound_messages.
 	OutboundMessageScannedClickerDestination = "clicker@scanned.test"
 	// OutboundMessageScannedClickerID is from fixtures/outbound_messages.
@@ -22011,6 +22145,20 @@ const (
 	RebornID = 1070011
 	// RebornName is from fixtures/workspaces.
 	RebornName = "Reborn"
+	// RebuyCollectKey is from fixtures/workspaces.
+	RebuyCollectKey = "omck_test_rebuy_collect_key"
+	// RebuyID is from fixtures/workspaces.
+	RebuyID = 4820000
+	// RebuyName is from fixtures/workspaces.
+	RebuyName = "Rebuy"
+	// RebuyOwnerEmail is from fixtures/users.
+	RebuyOwnerEmail = "robin@rebuy.test"
+	// RebuyOwnerID is from fixtures/users.
+	RebuyOwnerID = 4820000
+	// RebuyOwnerName is from fixtures/users.
+	RebuyOwnerName = "Robin"
+	// RebuyOwnerPassword is from fixtures/users.
+	RebuyOwnerPassword = "password"
 	// RecipientDomainFreshDomain is from fixtures/recipient_domains.
 	RecipientDomainFreshDomain = "fresh.test"
 	// RecipientDomainFreshID is from fixtures/recipient_domains.
@@ -22339,6 +22487,10 @@ const (
 	RuleEnrollmentCompletedName = "Tag a Contact who completed an Automation"
 	// RuleEnrollmentCompletedVersionID is from fixtures/rule_versions.
 	RuleEnrollmentCompletedVersionID = 7400
+	// RuleEveryOrderID is from fixtures/rules.
+	RuleEveryOrderID = 4820000
+	// RuleEveryOrderName is from fixtures/rules.
+	RuleEveryOrderName = "Every order"
 	// RuleFailThenTagID is from fixtures/rules.
 	RuleFailThenTagID = 104
 	// RuleFailThenTagName is from fixtures/rules.
@@ -22571,6 +22723,10 @@ const (
 	RuleRecordOptOutID = 948100
 	// RuleRecordOptOutName is from fixtures/rules.
 	RuleRecordOptOutName = "Record an opt-out"
+	// RuleRepeatBuyerID is from fixtures/rules.
+	RuleRepeatBuyerID = 4820001
+	// RuleRepeatBuyerName is from fixtures/rules.
+	RuleRepeatBuyerName = "Repeat buyer"
 	// RuleRereadDraftVersionID is from fixtures/rule_versions.
 	RuleRereadDraftVersionID = 4500000
 	// RuleRereadID is from fixtures/rules.
@@ -23683,6 +23839,10 @@ const (
 	SegmentReaderMailAllID = 1000400
 	// SegmentReaderMailAllName is from fixtures/segments.
 	SegmentReaderMailAllName = "All contacts"
+	// SegmentRebuyBuyersID is from fixtures/segments.
+	SegmentRebuyBuyersID = 4820000
+	// SegmentRebuyBuyersName is from fixtures/segments.
+	SegmentRebuyBuyersName = "Repeat buyers"
 	// SegmentRenewalAudienceID is from fixtures/segments.
 	SegmentRenewalAudienceID = 107
 	// SegmentRenewalAudienceName is from fixtures/segments.
@@ -24405,6 +24565,14 @@ const (
 	SendingDomainReachDomain = "mail.reach.test"
 	// SendingDomainReachID is from fixtures/sending_domains.
 	SendingDomainReachID = 904000
+	// SendingDomainRebuyDomain is from fixtures/sending_domains.
+	SendingDomainRebuyDomain = "mail.rebuy.test"
+	// SendingDomainRebuyID is from fixtures/sending_domains.
+	SendingDomainRebuyID = 4820000
+	// SendingDomainRebuySenderDomain is from fixtures/sending_domains.
+	SendingDomainRebuySenderDomain = "codebasics.dev"
+	// SendingDomainRebuySenderID is from fixtures/sending_domains.
+	SendingDomainRebuySenderID = 4820001
 	// SendingDomainRefusedDomain is from fixtures/sending_domains.
 	SendingDomainRefusedDomain = "mail.refused.test"
 	// SendingDomainRefusedID is from fixtures/sending_domains.
@@ -24987,6 +25155,20 @@ const (
 	SoylentID = 6
 	// SoylentName is from fixtures/workspaces.
 	SoylentName = "Soylent"
+	// SpendlabCollectKey is from fixtures/workspaces.
+	SpendlabCollectKey = "omck_test_spendlab_collect_key"
+	// SpendlabID is from fixtures/workspaces.
+	SpendlabID = 4820001
+	// SpendlabName is from fixtures/workspaces.
+	SpendlabName = "Spendlab"
+	// SpendlabOwnerEmail is from fixtures/users.
+	SpendlabOwnerEmail = "sam@spendlab.test"
+	// SpendlabOwnerID is from fixtures/users.
+	SpendlabOwnerID = 4820001
+	// SpendlabOwnerName is from fixtures/users.
+	SpendlabOwnerName = "Sam"
+	// SpendlabOwnerPassword is from fixtures/users.
+	SpendlabOwnerPassword = "password"
 	// SpentCollectKey is from fixtures/workspaces.
 	SpentCollectKey = "omck_test_spent_collect_key"
 	// SpentID is from fixtures/workspaces.
@@ -26315,6 +26497,10 @@ const (
 	TagPeopleDeskOddNameID = 4810000
 	// TagPeopleDeskOddNameName is from fixtures/tags.
 	TagPeopleDeskOddNameName = "plan / pro?"
+	// TagRebuyBuyerID is from fixtures/tags.
+	TagRebuyBuyerID = 4820000
+	// TagRebuyBuyerName is from fixtures/tags.
+	TagRebuyBuyerName = "buyer"
 	// TagRenewalDueID is from fixtures/tags.
 	TagRenewalDueID = 4
 	// TagRenewalDueName is from fixtures/tags.
@@ -26631,6 +26817,12 @@ const (
 	TemplateQuillWarnedName = "Warned"
 	// TemplateQuillWarnedSubject is from fixtures/email_templates.
 	TemplateQuillWarnedSubject = "Hi"
+	// TemplateRebuyBlocksCodeID is from fixtures/email_templates.
+	TemplateRebuyBlocksCodeID = 4820000
+	// TemplateRebuyBlocksCodeName is from fixtures/email_templates.
+	TemplateRebuyBlocksCodeName = "Code"
+	// TemplateRebuyBlocksCodeSubject is from fixtures/email_templates.
+	TemplateRebuyBlocksCodeSubject = "Your code"
 	// TemplateReceiptID is from fixtures/email_templates.
 	TemplateReceiptID = 3
 	// TemplateReceiptName is from fixtures/email_templates.
@@ -26703,6 +26895,12 @@ const (
 	TemplateWarnedName = "Warned"
 	// TemplateWarnedSubject is from fixtures/email_templates.
 	TemplateWarnedSubject = "Hi"
+	// TemplateWeeklyDigestID is from fixtures/email_templates.
+	TemplateWeeklyDigestID = 2
+	// TemplateWeeklyDigestName is from fixtures/email_templates.
+	TemplateWeeklyDigestName = "Weekly digest"
+	// TemplateWeeklyDigestSubject is from fixtures/email_templates.
+	TemplateWeeklyDigestSubject = "Your weekly learning digest"
 	// TemplateWeeklyReceiptID is from fixtures/email_templates.
 	TemplateWeeklyReceiptID = 3201100
 	// TemplateWeeklyReceiptName is from fixtures/email_templates.
@@ -29151,6 +29349,14 @@ const (
 	WorkspaceResultHalfheldTrialID = 4653000
 	// WorkspaceResultHalfheldTrialName is from fixtures/workspace_results.
 	WorkspaceResultHalfheldTrialName = "Trial Started"
+	// WorkspaceResultHoldoutCallID is from fixtures/workspace_results.
+	WorkspaceResultHoldoutCallID = 4820001
+	// WorkspaceResultHoldoutCallName is from fixtures/workspace_results.
+	WorkspaceResultHoldoutCallName = "Call"
+	// WorkspaceResultHoldoutTrialID is from fixtures/workspace_results.
+	WorkspaceResultHoldoutTrialID = 4820000
+	// WorkspaceResultHoldoutTrialName is from fixtures/workspace_results.
+	WorkspaceResultHoldoutTrialName = "Trial"
 	// WorkspaceResultKilnPaidID is from fixtures/workspace_results.
 	WorkspaceResultKilnPaidID = 3600012
 	// WorkspaceResultKilnPaidName is from fixtures/workspace_results.
@@ -29175,6 +29381,10 @@ const (
 	WorkspaceResultPeopleDeskRevisedID = 4810000
 	// WorkspaceResultPeopleDeskRevisedName is from fixtures/workspace_results.
 	WorkspaceResultPeopleDeskRevisedName = "Revised"
+	// WorkspaceResultSpendlabRenamedID is from fixtures/workspace_results.
+	WorkspaceResultSpendlabRenamedID = 4820002
+	// WorkspaceResultSpendlabRenamedName is from fixtures/workspace_results.
+	WorkspaceResultSpendlabRenamedName = "Renamed trial"
 	// WrenGoogleIdentityID is from fixtures/user_identities.
 	WrenGoogleIdentityID = 4300000
 	// WrenGoogleIdentityProvider is from fixtures/user_identities.

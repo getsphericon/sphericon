@@ -559,3 +559,20 @@
   workspace_id: 4650000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Rebuy: a Rule on every Order and one on the second.
+- id: 4820000 # fixture: RuleEveryOrder
+  revision: 1
+  name: Every order
+  activity_state: active
+  activated_at: '2026-01-01 00:00:00'
+  workspace_id: 4820000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4820001 # fixture: RuleRepeatBuyer
+  revision: 1
+  name: Repeat buyer
+  activity_state: active
+  activated_at: '2026-01-01 00:00:00'
+  workspace_id: 4820000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

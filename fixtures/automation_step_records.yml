@@ -3072,3 +3072,25 @@
   reached_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+# Rebuy: the Set field wrote silver, and the Branch took the Path of a Condition it could not decide.
+- id: 4820000
+  run_id: 4820000
+  workspace_id: 4820000
+  step_id: 'b379b3c8-8433-4a33-834e-b14a23a79175'
+  reached_at: '2026-01-01 00:00:00'
+  left_at: '2026-01-01 00:00:00'
+  outcome: done
+  effect: '{"fieldValue": {"value": "silver"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4820001
+  run_id: 4820000
+  workspace_id: 4820000
+  step_id: '86a86209-1c21-4413-b905-09d39f857e32'
+  reached_at: '2026-01-01 00:00:00'
+  left_at: '2026-01-01 00:00:00'
+  outcome: path
+  path_id: '1a6b8d1e-6c2a-4a55-8f7e-3c1d2b4a5e05'
+  path_outcomes: '{"1a6b8d1e-6c2a-4a55-8f7e-3c1d2b4a5e02": "false", "1a6b8d1e-6c2a-4a55-8f7e-3c1d2b4a5e03": "unknown"}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

@@ -4,10 +4,12 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/brianvoe/gofakeit/v7"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/emailtemplate"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -18,145 +20,286 @@ func entityIDString(id int64) externalapi.EntityID {
 	return testhelper.EID[externalapi.EntityID](id)
 }
 
-func TestExternalTemplatesCRUD(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, apitokens.ScopeTemplatesRead, apitokens.ScopeTemplatesWrite)
-	ctx := t.Context()
-
-	page, err := c.TemplatesList(ctx, externalapi.TemplatesListParams{})
-	require.NoError(t, err)
-	names := map[string]bool{}
-	for _, it := range page.Items {
-		names[it.Name] = true
-	}
-	assert.True(t, names["Welcome"], "fixture template 1 is listed")
-
-	tpl, err := c.TemplatesGet(ctx, externalapi.TemplatesGetParams{TemplateID: entityIDString(fixtures.TemplateWelcomeID)})
-	require.NoError(t, err)
-	assert.Equal(t, "Welcome", tpl.Response.Name)
-	assert.Contains(t, tpl.Response.Body, "Start your first course today.", "the body is the render of the document")
-
-	res, err := c.TemplatesCreate(ctx, &externalapi.CreateTemplateInput{
+// fakeExternalNewTemplateForm is a valid form of a new marketing Template filled from faker.
+func fakeExternalNewTemplateForm(faker *gofakeit.Faker) *externalapi.CreateTemplateInput {
+	return &externalapi.CreateTemplateInput{
 		Purpose: externalapi.TemplatePurposeMarketing,
-		Name:    "Win-back",
-		Subject: externalapi.NewOptString("We miss you"),
-	}, externalapi.TemplatesCreateParams{})
-	require.NoError(t, err)
-	assert.Equal(t, "We miss you", res.Response.Subject)
-
-	updated, err := c.TemplatesUpdate(ctx, &externalapi.UpdateTemplateInput{Name: externalapi.NewOptName("Win-back v2")},
-		externalapi.TemplatesUpdateParams{TemplateID: res.Response.ID, IfMatch: testhelper.ETag(int64(res.Response.Revision))})
-	require.NoError(t, err)
-	assert.Equal(t, "Win-back v2", updated.Response.Name)
-	assert.Equal(t, "We miss you", updated.Response.Subject, "unset fields are kept")
-
-	err = c.TemplatesDelete(ctx, externalapi.TemplatesDeleteParams{TemplateID: res.Response.ID})
-	require.NoError(t, err)
-
-	_, err = c.TemplatesGet(ctx, externalapi.TemplatesGetParams{TemplateID: res.Response.ID})
-	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
-}
-
-func TestExternalTemplatesScopes(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-
-	_, err := env.ExternalAnonymous(t).TemplatesList(ctx, externalapi.TemplatesListParams{})
-	testhelper.ExternalRefusal(t, err, http.StatusUnauthorized)
-
-	// A contacts-only token reaches no template operation.
-	other := env.ExternalScoped(t, apitokens.ScopeContactsRead, apitokens.ScopeContactsWrite)
-	_, err = other.TemplatesList(ctx, externalapi.TemplatesListParams{})
-	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-
-	// Read-only token cannot write.
-	ro := env.ExternalScoped(t, apitokens.ScopeTemplatesRead)
-	_, err = ro.TemplatesGet(ctx, externalapi.TemplatesGetParams{TemplateID: entityIDString(fixtures.TemplateWelcomeID)})
-	require.NoError(t, err)
-
-	_, err = ro.TemplatesCreate(ctx, &externalapi.CreateTemplateInput{Purpose: externalapi.TemplatePurposeMarketing, Name: "x"}, externalapi.TemplatesCreateParams{})
-	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-	_, err = ro.TemplatesUpdate(ctx, &externalapi.UpdateTemplateInput{}, externalapi.TemplatesUpdateParams{TemplateID: entityIDString(fixtures.TemplateWelcomeID), IfMatch: testhelper.ETag(int64(1))})
-	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-	err = ro.TemplatesDelete(ctx, externalapi.TemplatesDeleteParams{TemplateID: entityIDString(fixtures.TemplateWelcomeID)})
-	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-}
-
-func TestExternalTemplatesAreWorkspaceScoped(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-
-	id := entityIDString(fixtures.TemplateGlobexID)
-
-	c := env.ExternalScoped(t, apitokens.ScopeTemplatesRead, apitokens.ScopeTemplatesWrite)
-
-	list, err := c.TemplatesList(ctx, externalapi.TemplatesListParams{})
-	require.NoError(t, err)
-	for _, it := range list.Items {
-		assert.NotEqual(t, fixtures.TemplateGlobexName, it.Name)
+		Name:    externalapi.Name(faker.ProductName()),
+		Subject: externalapi.NewOptString(faker.ProductName()),
 	}
-	_, err = c.TemplatesGet(ctx, externalapi.TemplatesGetParams{TemplateID: id})
-	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
-	_, err = c.TemplatesUpdate(ctx, &externalapi.UpdateTemplateInput{Name: externalapi.NewOptName("hijack")}, externalapi.TemplatesUpdateParams{TemplateID: id, IfMatch: testhelper.ETag(int64(1))})
-	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
-	err = c.TemplatesDelete(ctx, externalapi.TemplatesDeleteParams{TemplateID: id})
-	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 }
 
-// A Template is made with a purpose (ADR 0255), and the one it is made with is the one it keeps.
-func TestExternalTemplatesAreMadeWithAPurpose(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, apitokens.ScopeTemplatesRead, apitokens.ScopeTemplatesWrite)
-	ctx := t.Context()
+func templateSummaryIDs(items []externalapi.TemplateSummary) []externalapi.EntityID {
+	return lo.Map(items, func(it externalapi.TemplateSummary, _ int) externalapi.EntityID { return it.ID })
+}
 
-	for _, purpose := range []externalapi.TemplatePurpose{externalapi.TemplatePurposeMarketing, externalapi.TemplatePurposeTransactional} {
-		created, err := c.TemplatesCreate(ctx, &externalapi.CreateTemplateInput{Name: externalapi.Name("A " + string(purpose)), Purpose: purpose}, externalapi.TemplatesCreateParams{})
-		require.NoError(t, err)
-		assert.Equal(t, purpose, created.Response.Purpose)
-	}
+// acmeTemplateNames are the names of the Templates Acme holds.
+func acmeTemplateNames(t *testing.T, env *testhelper.TestEnv) []string {
+	t.Helper()
+	names, err := env.Unscoped.EmailTemplate.Query().
+		Where(emailtemplate.WorkspaceID(fixtures.AcmeID)).Select(emailtemplate.FieldName).Strings(t.Context())
+	require.NoError(t, err)
+	return names
+}
+
+// The list holds the Workspace's own Templates, none of Globex's.
+func TestExternalTemplatesList(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeTemplatesRead)
+
+	page, err := c.TemplatesList(t.Context(), externalapi.TemplatesListParams{PageSize: externalapi.NewOptInt32(100)})
+
+	require.NoError(t, err)
+	listed := templateSummaryIDs(page.Items)
+	assert.ElementsMatch(t, []externalapi.EntityID{
+		entityIDString(fixtures.TemplateWelcomeID), entityIDString(fixtures.TemplateWeeklyDigestID), entityIDString(fixtures.TemplateReceiptID),
+		entityIDString(fixtures.TemplateAuthoredID), entityIDString(fixtures.TemplateWithVariablesID),
+		entityIDString(fixtures.TemplateBrokenSubjectID), entityIDString(fixtures.TemplateWithLinkID),
+		entityIDString(fixtures.TemplateReviewHostsID),
+	}, listed)
 }
 
 // The list filters by purpose (ADR 0255).
 func TestExternalTemplatesListByPurpose(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeTemplatesRead)
+	params := externalapi.TemplatesListParams{Purpose: []externalapi.TemplatePurpose{externalapi.TemplatePurposeTransactional}}
 
-	list, err := c.TemplatesList(t.Context(), externalapi.TemplatesListParams{
-		Purpose: []externalapi.TemplatePurpose{externalapi.TemplatePurposeTransactional},
-	})
+	list, err := c.TemplatesList(t.Context(), params)
 
 	require.NoError(t, err)
-	ids := lo.Map(list.Items, func(it externalapi.TemplateSummary, _ int) externalapi.EntityID { return it.ID })
-	assert.Contains(t, ids, entityIDString(fixtures.TemplateWithVariablesID))
-	assert.NotContains(t, ids, entityIDString(fixtures.TemplateWelcomeID))
+	listed := templateSummaryIDs(list.Items)
+	assert.ElementsMatch(t, []externalapi.EntityID{
+		entityIDString(fixtures.TemplateReceiptID), entityIDString(fixtures.TemplateWithVariablesID),
+		entityIDString(fixtures.TemplateBrokenSubjectID), entityIDString(fixtures.TemplateWithLinkID),
+		entityIDString(fixtures.TemplateReviewHostsID),
+	}, listed)
+}
+
+func TestExternalTemplatesGet(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeTemplatesRead)
+
+	tpl, err := c.TemplatesGet(t.Context(), externalapi.TemplatesGetParams{TemplateID: entityIDString(fixtures.TemplateWelcomeID)})
+
+	require.NoError(t, err)
+	assert.Equal(t, "Welcome", tpl.Response.Name)
+	assert.Contains(t, tpl.Response.Body, "Start your first course today.", "the body is the render of the document")
+}
+
+func TestExternalTemplatesCreate(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeTemplatesWrite)
+	form := fakeExternalNewTemplateForm(gofakeit.New(1))
+
+	created, err := c.TemplatesCreate(t.Context(), form, externalapi.TemplatesCreateParams{})
+
+	require.NoError(t, err)
+	assert.Equal(t, form.Subject.Value, created.Response.Subject)
+	stored, err := env.Unscoped.EmailTemplate.Get(t.Context(), testhelper.Key(created.Response.ID))
+	require.NoError(t, err)
+	assert.Equal(t, int64(fixtures.AcmeID), stored.WorkspaceID)
+	assert.Equal(t, string(form.Name), stored.Name)
+	assert.Equal(t, form.Subject.Value, stored.Subject)
+	assert.Equal(t, string(form.Purpose), string(stored.Purpose))
+	assert.Equal(t, testhelper.ETag(stored.Revision), created.ETag)
+}
+
+// A Template is made with a purpose (ADR 0255), and the one it is made with is the one it keeps.
+func TestExternalTemplatesAreMadeWithAPurpose(t *testing.T) {
+	for name, purpose := range map[string]externalapi.TemplatePurpose{
+		"for a mailing":        externalapi.TemplatePurposeMarketing,
+		"for a single message": externalapi.TemplatePurposeTransactional,
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			c := env.ExternalScoped(t, apitokens.ScopeTemplatesWrite)
+			form := fakeExternalNewTemplateForm(gofakeit.New(1))
+			form.Purpose = purpose
+
+			created, err := c.TemplatesCreate(t.Context(), form, externalapi.TemplatesCreateParams{})
+
+			require.NoError(t, err)
+			assert.Equal(t, purpose, created.Response.Purpose)
+			stored, err := env.Unscoped.EmailTemplate.Get(t.Context(), testhelper.Key(created.Response.ID))
+			require.NoError(t, err)
+			assert.Equal(t, string(purpose), string(stored.Purpose))
+		})
+	}
+}
+
+func TestExternalTemplatesUpdateKeepsWhatItDoesNotName(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeTemplatesWrite)
+	params := externalapi.TemplatesUpdateParams{TemplateID: entityIDString(fixtures.TemplateWelcomeID), IfMatch: testhelper.ETag(1)}
+	form := &externalapi.UpdateTemplateInput{Name: externalapi.NewOptName("Win-back v2")}
+
+	updated, err := c.TemplatesUpdate(t.Context(), form, params)
+
+	require.NoError(t, err)
+	assert.Equal(t, "Win-back v2", updated.Response.Name)
+	assert.Equal(t, "Welcome to CodeBasics \U0001F44B", updated.Response.Subject)
+	stored, err := env.Unscoped.EmailTemplate.Get(t.Context(), fixtures.TemplateWelcomeID)
+	require.NoError(t, err)
+	assert.Equal(t, "Win-back v2", stored.Name)
+	assert.Equal(t, "Welcome to CodeBasics \U0001F44B", stored.Subject)
+	assert.Equal(t, testhelper.ETag(stored.Revision), updated.ETag)
+}
+
+func TestExternalTemplatesDelete(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeTemplatesWrite)
+
+	err := c.TemplatesDelete(t.Context(), externalapi.TemplatesDeleteParams{TemplateID: entityIDString(fixtures.TemplateAuthoredID)})
+
+	require.NoError(t, err)
+	kept, err := env.Unscoped.EmailTemplate.Query().Where(emailtemplate.ID(fixtures.TemplateAuthoredID)).Exist(t.Context())
+	require.NoError(t, err)
+	assert.False(t, kept)
+}
+
+func TestExternalTemplatesNeedTheirScope(t *testing.T) {
+	welcome := entityIDString(fixtures.TemplateWelcomeID)
+	for name, tc := range map[string]struct {
+		scope  apitokens.Scope
+		status int
+		call   func(*testing.T, *externalapi.Client) error
+	}{
+		"reading with contacts scopes": {apitokens.ScopeContactsRead, http.StatusForbidden, func(t *testing.T, c *externalapi.Client) error {
+			t.Helper()
+			_, err := c.TemplatesList(t.Context(), externalapi.TemplatesListParams{})
+			return err
+		}},
+		"creating by a reader": {apitokens.ScopeTemplatesRead, http.StatusForbidden, func(t *testing.T, c *externalapi.Client) error {
+			t.Helper()
+			_, err := c.TemplatesCreate(t.Context(), fakeExternalNewTemplateForm(gofakeit.New(1)), externalapi.TemplatesCreateParams{})
+			return err
+		}},
+		"editing by a reader": {apitokens.ScopeTemplatesRead, http.StatusForbidden, func(t *testing.T, c *externalapi.Client) error {
+			t.Helper()
+			_, err := c.TemplatesUpdate(t.Context(), &externalapi.UpdateTemplateInput{Name: externalapi.NewOptName("hijack")},
+				externalapi.TemplatesUpdateParams{TemplateID: welcome, IfMatch: testhelper.ETag(1)})
+			return err
+		}},
+		"deleting by a reader": {apitokens.ScopeTemplatesRead, http.StatusForbidden, func(t *testing.T, c *externalapi.Client) error {
+			t.Helper()
+			return c.TemplatesDelete(t.Context(), externalapi.TemplatesDeleteParams{TemplateID: welcome})
+		}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			c := env.ExternalScoped(t, tc.scope)
+			before := acmeTemplateNames(t, env)
+
+			err := tc.call(t, c)
+
+			testhelper.ExternalRefusal(t, err, tc.status)
+			kept := acmeTemplateNames(t, env)
+			assert.ElementsMatch(t, before, kept)
+		})
+	}
+}
+
+func TestExternalTemplatesNeedAToken(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalAnonymous(t)
+
+	_, err := c.TemplatesList(t.Context(), externalapi.TemplatesListParams{})
+
+	testhelper.ExternalRefusal(t, err, http.StatusUnauthorized)
+}
+
+func TestExternalTemplatesAreWorkspaceScoped(t *testing.T) {
+	foreign := entityIDString(fixtures.TemplateGlobexID)
+	for name, call := range map[string]func(*testing.T, *externalapi.Client) error{
+		"reading": func(t *testing.T, c *externalapi.Client) error {
+			t.Helper()
+			_, err := c.TemplatesGet(t.Context(), externalapi.TemplatesGetParams{TemplateID: foreign})
+			return err
+		},
+		"editing": func(t *testing.T, c *externalapi.Client) error {
+			t.Helper()
+			_, err := c.TemplatesUpdate(t.Context(), &externalapi.UpdateTemplateInput{Name: externalapi.NewOptName("hijack")},
+				externalapi.TemplatesUpdateParams{TemplateID: foreign, IfMatch: testhelper.ETag(1)})
+			return err
+		},
+		"deleting": func(t *testing.T, c *externalapi.Client) error {
+			t.Helper()
+			return c.TemplatesDelete(t.Context(), externalapi.TemplatesDeleteParams{TemplateID: foreign})
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			c := env.ExternalScoped(t, apitokens.ScopeTemplatesRead, apitokens.ScopeTemplatesWrite)
+
+			err := call(t, c)
+
+			testhelper.ExternalRefusal(t, err, http.StatusNotFound)
+			kept, err := env.Unscoped.EmailTemplate.Get(t.Context(), fixtures.TemplateGlobexID)
+			require.NoError(t, err)
+			assert.Equal(t, fixtures.TemplateGlobexName, kept.Name)
+		})
+	}
 }
 
 // A transactional Template has no footer, so a footer tag in it is refused on the field that holds
-// it; a marketing Template accepts both (ADR 0255).
+// it (ADR 0255).
 func TestExternalTransactionalTemplateRefusesTheFootersTagsOnTheirField(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, apitokens.ScopeTemplatesRead, apitokens.ScopeTemplatesWrite)
-	ctx := t.Context()
+	for _, tag := range []string{"unsubscribe_url", "postal_address", "postal_address_line"} {
+		t.Run(tag, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			c := env.ExternalScoped(t, apitokens.ScopeTemplatesWrite)
+			form := fakeExternalNewTemplateForm(gofakeit.New(1))
+			form.Purpose = externalapi.TemplatePurposeTransactional
+			form.Doc = testhelper.Blocks[[]externalapi.EmailBlock](t, testhelper.VariableBlocks("Thanks ", tag))
+			before := acmeTemplateNames(t, env)
 
-	for _, name := range []string{"unsubscribe_url", "postal_address", "postal_address_line"} {
-		tag := "{{ " + name + " }}"
-		_, err := c.TemplatesCreate(ctx, &externalapi.CreateTemplateInput{
-			Purpose: externalapi.TemplatePurposeTransactional, Name: externalapi.Name("Receipt " + tag),
-			Doc: testhelper.Blocks[[]externalapi.EmailBlock](t, testhelper.VariableBlocks("Thanks ", name)),
-		}, externalapi.TemplatesCreateParams{})
-		refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest, tag)
-		assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/doc", tag)
+			_, err := c.TemplatesCreate(t.Context(), form, externalapi.TemplatesCreateParams{})
 
-		_, err = c.TemplatesCreate(ctx, &externalapi.CreateTemplateInput{
-			Purpose: externalapi.TemplatePurposeMarketing, Name: externalapi.Name("Campaign " + tag),
-			Doc: testhelper.Blocks[[]externalapi.EmailBlock](t, testhelper.VariableBlocks("Hi ", name)),
-		}, externalapi.TemplatesCreateParams{})
-		require.NoError(t, err, tag)
+			refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
+			assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/doc")
+			kept := acmeTemplateNames(t, env)
+			assert.ElementsMatch(t, before, kept)
+		})
 	}
+}
 
-	_, err := c.TemplatesUpdate(ctx, &externalapi.UpdateTemplateInput{
+// A marketing Template accepts the footer tags a transactional one refuses.
+func TestExternalMarketingTemplateAcceptsTheFootersTags(t *testing.T) {
+	for _, tag := range []string{"unsubscribe_url", "postal_address", "postal_address_line"} {
+		t.Run(tag, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			c := env.ExternalScoped(t, apitokens.ScopeTemplatesWrite)
+			form := fakeExternalNewTemplateForm(gofakeit.New(1))
+			doc := testhelper.VariableBlocks("Hi ", tag)
+			form.Doc = testhelper.Blocks[[]externalapi.EmailBlock](t, doc)
+
+			created, err := c.TemplatesCreate(t.Context(), form, externalapi.TemplatesCreateParams{})
+
+			require.NoError(t, err)
+			assert.Equal(t, externalapi.TemplatePurposeMarketing, created.Response.Purpose)
+			stored := env.Unscoped.EmailTemplate.GetX(t.Context(), testhelper.Key(created.Response.ID))
+			assert.JSONEq(t, doc, string(stored.Doc))
+		})
+	}
+}
+
+func TestExternalTransactionalTemplateUpdateRefusesTheFootersTags(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeTemplatesWrite)
+	params := externalapi.TemplatesUpdateParams{TemplateID: entityIDString(fixtures.TemplateWithVariablesID), IfMatch: testhelper.ETag(1)}
+	form := &externalapi.UpdateTemplateInput{
 		Doc: testhelper.Blocks[[]externalapi.EmailBlock](t, testhelper.VariableBlocks("Thanks ", "unsubscribe_url")),
-	}, externalapi.TemplatesUpdateParams{TemplateID: entityIDString(fixtures.TemplateWithVariablesID), IfMatch: testhelper.ETag(int64(1))})
+	}
+	before, err := env.Unscoped.EmailTemplate.Get(t.Context(), fixtures.TemplateWithVariablesID)
+	require.NoError(t, err)
+
+	_, err = c.TemplatesUpdate(t.Context(), form, params)
+
 	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/doc")
+	kept, err := env.Unscoped.EmailTemplate.Get(t.Context(), fixtures.TemplateWithVariablesID)
+	require.NoError(t, err)
+	assert.Equal(t, before.Doc, kept.Doc)
+	assert.Equal(t, before.Body, kept.Body)
 }

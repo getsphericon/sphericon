@@ -2,11 +2,10 @@ package external_test
 
 import (
 	"net/http"
-	"strconv"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/require"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
@@ -16,47 +15,143 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
+// channelResource is the address of Acme's draft on the Channel, or of the same id at the resource of
+// another Channel, at suffix.
+func channelResource(resource, draft externalapi.BroadcastChannel, suffix string) string {
+	return applink.At(paths.API, string(resource)+"-broadcasts", testhelper.ID(channelDraftFixtures[draft]), suffix).String()
+}
+
+// elsewhereOf is a Channel other than the given one.
+func elsewhereOf(channel externalapi.BroadcastChannel) externalapi.BroadcastChannel {
+	return externalapi.BroadcastChannel(otherChannels(string(channel))[0])
+}
+
 // A Broadcast's report, review and Segment are read and written at its Channel's own resource,
-// /api/<channel>-broadcasts/{broadcastId} (ADR 0344), with the scopes and the If-Match rules the flat
-// operations have, and a Broadcast addressed through another Channel's resource is a 404.
-func TestExternalBroadcastReportReviewAndSegmentAreAtEachChannelsResource(t *testing.T) {
-	env := testhelper.Setup(t)
-	env.AcmeTelegram(t)
-	bearer := env.ScopedBearer(t, broadcastWrite...)
-	readOnly := env.ScopedBearer(t, apitokens.ScopeBroadcastsRead)
-	segment := strconv.FormatInt(fixtures.SegmentAllContactsAcmeID, 10)
+// /api/<channel>-broadcasts/{broadcastId} (ADR 0344), with the scopes the flat operations have.
+func TestExternalBroadcastReportReviewAndSegmentAreReadAtEachChannelsResource(t *testing.T) {
 	for _, channel := range broadcastChannels() {
-		tc := struct{ channel, other string }{string(channel), otherChannels(string(channel))[0]}
-		t.Run(tc.channel, func(t *testing.T) {
-			id := strconv.FormatInt(channelDraftFixtures[channel], 10)
-			at := applink.At(paths.API, tc.channel+"-broadcasts", id).String()
-			elsewhere := applink.At(paths.API, tc.other+"-broadcasts", id).String()
+		for _, suffix := range []string{"report", "review", "segment"} {
+			t.Run(suffix+" of "+string(channel), func(t *testing.T) {
+				env := testhelper.Setup(t)
+				readOnly := env.ScopedBearer(t, apitokens.ScopeBroadcastsRead)
+				url := channelResource(channel, channel, suffix)
 
-			for _, suffix := range []string{"report", "review", "segment"} {
-				ok := send(t, env, readOnly, http.MethodGet, applink.At(at, suffix).String(), "", nil)
-				assert.Equal(t, http.StatusOK, ok.Code, suffix+": "+ok.Body.String())
-				missing := send(t, env, readOnly, http.MethodGet, applink.At(elsewhere, suffix).String(), "", nil)
-				assert.Equal(t, http.StatusNotFound, missing.Code, suffix+" through another Channel: "+missing.Body.String())
-			}
+				rec := send(t, env, readOnly, http.MethodGet, url, "", nil)
 
-			etag := send(t, env, bearer, http.MethodGet, applink.At(at, "segment").String(), "", nil).Header().Get("ETag")
-			set := testhelper.JSONOf(t, &externalapi.SetBroadcastSegmentInput{SegmentID: externalapi.EntityID(segment)})
-			assertPreconditions(t, env, bearer, http.MethodPut, applink.At(at, "segment").String(), set, map[string]string{"Content-Type": jsonType}, `"999999"`)
-			denied := send(t, env, readOnly, http.MethodPut, applink.At(at, "segment").String(), set, map[string]string{"Content-Type": jsonType, "If-Match": etag})
-			assert.Equal(t, http.StatusForbidden, denied.Code, denied.Body.String())
-			wrong := send(t, env, bearer, http.MethodPut, applink.At(elsewhere, "segment").String(), set, map[string]string{"Content-Type": jsonType, "If-Match": etag})
-			assert.Equal(t, http.StatusNotFound, wrong.Code, wrong.Body.String())
+				assert.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+			})
+		}
+	}
+}
 
-			put := send(t, env, bearer, http.MethodPut, applink.At(at, "segment").String(), set, map[string]string{"Content-Type": jsonType, "If-Match": etag})
-			require.Equal(t, http.StatusOK, put.Code, put.Body.String())
-			chosen := bodyOf(t, put)
-			assert.NotNil(t, chosen["segment"])
+// A Broadcast addressed through another Channel's resource is a 404, and is left as it was.
+func TestExternalBroadcastReportReviewAndSegmentAreNotFoundAtAnotherChannelsResource(t *testing.T) {
+	requests := map[string]struct{ method, suffix, body string }{
+		"report read":    {http.MethodGet, "report", ""},
+		"review read":    {http.MethodGet, "review", ""},
+		"segment read":   {http.MethodGet, "segment", ""},
+		"segment set":    {http.MethodPut, "segment", testhelper.JSONOf(t, &externalapi.SetBroadcastSegmentInput{SegmentID: proSegment})},
+		"segment remove": {http.MethodDelete, "segment", ""},
+	}
+	for _, channel := range broadcastChannels() {
+		for name, request := range requests {
+			t.Run(name+" of "+string(channel), func(t *testing.T) {
+				env := testhelper.Setup(t)
+				bearer := env.ScopedBearer(t, broadcastWrite...)
+				url := channelResource(elsewhereOf(channel), channel, request.suffix)
+				headers := map[string]string{"Content-Type": jsonType, "If-Match": testhelper.ETag(1)}
+				before := storedBroadcast(t, env, channelDraftFixtures[channel]).String()
 
-			assertPreconditions(t, env, bearer, http.MethodDelete, applink.At(at, "segment").String(), "", nil, `"999999"`)
-			wrongDelete := send(t, env, bearer, http.MethodDelete, applink.At(elsewhere, "segment").String(), "", map[string]string{"If-Match": put.Header().Get("ETag")})
-			assert.Equal(t, http.StatusNotFound, wrongDelete.Code, wrongDelete.Body.String())
-			deleted := send(t, env, bearer, http.MethodDelete, applink.At(at, "segment").String(), "", map[string]string{"If-Match": put.Header().Get("ETag")})
-			assert.Equal(t, http.StatusNoContent, deleted.Code, deleted.Body.String())
+				rec := send(t, env, bearer, request.method, url, request.body, headers)
+
+				assert.Equal(t, http.StatusNotFound, rec.Code, rec.Body.String())
+				after := storedBroadcast(t, env, channelDraftFixtures[channel]).String()
+				assert.Equal(t, before, after)
+			})
+		}
+	}
+}
+
+func TestExternalBroadcastSegmentIsRemovedAtEachChannelsResource(t *testing.T) {
+	for _, channel := range broadcastChannels() {
+		t.Run(string(channel), func(t *testing.T) {
+			env := testhelper.Setup(t)
+			bearer := env.ScopedBearer(t, broadcastWrite...)
+			url := channelResource(channel, channel, "segment")
+
+			rec := send(t, env, bearer, http.MethodDelete, url, "", map[string]string{"If-Match": testhelper.ETag(1)})
+
+			assert.Equal(t, http.StatusNoContent, rec.Code, rec.Body.String())
+			stored := storedBroadcast(t, env, channelDraftFixtures[channel])
+			assert.Nil(t, stored.SegmentID)
 		})
+	}
+}
+
+// The Segment writes take the If-Match rules of the flat operations, and the write scope.
+func TestExternalBroadcastSegmentWriteIsRefusedAtEachChannelsResource(t *testing.T) {
+	set := testhelper.JSONOf(t, &externalapi.SetBroadcastSegmentInput{SegmentID: proSegment})
+	refusals := map[string]struct {
+		method, body string
+		scopes       []apitokens.Scope
+		ifMatch      map[string]string
+		status       int
+	}{
+		"set without If-Match":     {http.MethodPut, set, broadcastWrite, nil, http.StatusPreconditionRequired},
+		"set with the read scope":  {http.MethodPut, set, []apitokens.Scope{apitokens.ScopeBroadcastsRead}, map[string]string{"If-Match": testhelper.ETag(1)}, http.StatusForbidden},
+		"removal without If-Match": {http.MethodDelete, "", broadcastWrite, nil, http.StatusPreconditionRequired},
+	}
+	for _, channel := range broadcastChannels() {
+		for name, tc := range refusals {
+			t.Run(name+" of "+string(channel), func(t *testing.T) {
+				env := testhelper.Setup(t)
+				bearer := env.ScopedBearer(t, tc.scopes...)
+				url := channelResource(channel, channel, "segment")
+				headers := lo.Assign(map[string]string{"Content-Type": jsonType}, tc.ifMatch)
+				before := storedBroadcast(t, env, channelDraftFixtures[channel]).String()
+
+				rec := send(t, env, bearer, tc.method, url, tc.body, headers)
+
+				assert.Equal(t, tc.status, rec.Code, rec.Body.String())
+				after := storedBroadcast(t, env, channelDraftFixtures[channel]).String()
+				assert.Equal(t, before, after)
+			})
+		}
+	}
+}
+
+// A Segment write names a former Revision in vain: each of Staged's saved drafts was at Revision 1
+// before its one save.
+func TestExternalBroadcastSegmentWriteOnAFormerRevisionIsRefusedAtEachChannelsResource(t *testing.T) {
+	segment := externalapi.EntityID(testhelper.ID(fixtures.SegmentStagedAllID))
+	writes := map[string]struct{ method, body string }{
+		"set":     {http.MethodPut, testhelper.JSONOf(t, &externalapi.SetBroadcastSegmentInput{SegmentID: segment})},
+		"removal": {http.MethodDelete, ""},
+	}
+	saved := map[string]struct {
+		path string
+		id   int64
+	}{
+		"an email Broadcast":   {"email-broadcasts", fixtures.BroadcastStagedDraftSavedID},
+		"an SMS Broadcast":     {"sms-broadcasts", fixtures.BroadcastStagedSmsDraftSavedID},
+		"a Telegram post":      {"telegram-broadcasts", fixtures.BroadcastStagedTelegramDraftSavedID},
+		"a WhatsApp Broadcast": {"whatsapp-broadcasts", fixtures.BroadcastStagedWhatsAppDraftSavedID},
+	}
+	for lane, broadcast := range saved {
+		for name, write := range writes {
+			t.Run(name+" of "+lane, func(t *testing.T) {
+				env := testhelper.Setup(t)
+				bearer := env.ScopedBearerFor(t, fixtures.StagedID, broadcastWrite...)
+				url := applink.At(paths.API, broadcast.path, testhelper.ID(broadcast.id), "segment").String()
+				headers := map[string]string{"Content-Type": jsonType, "If-Match": testhelper.ETag(1)}
+				before := storedBroadcast(t, env, broadcast.id).String()
+
+				rec := send(t, env, bearer, write.method, url, write.body, headers)
+
+				assert.Equal(t, http.StatusPreconditionFailed, rec.Code, rec.Body.String())
+				after := storedBroadcast(t, env, broadcast.id).String()
+				assert.Equal(t, before, after)
+			})
+		}
 	}
 }
