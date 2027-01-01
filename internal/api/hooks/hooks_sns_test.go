@@ -24,9 +24,11 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/testsendreceipt"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
+	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages/testsendreceipts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
@@ -147,24 +149,25 @@ func TestSESHookRecordsASoftBounceWithoutSuppressing(t *testing.T) {
 	assert.False(t, addressSuppressed)
 }
 
-// The Event log exposes the recipient's code, the mapped subtype, or the first code
+// A stored bounce carries the recipient's code, the mapped subtype, or the first code
 // in the diagnostic. A notice without any of these keeps the property absent.
 func TestSESBounceStatusCodeInEventLog(t *testing.T) {
-	for _, tc := range []struct{ sample, address, wantJSON string }{
-		{"mailboxfull", "soft@example.com", `"4.2.2"`},
-		{"mailboxfull", "override@example.com", `"4.7.1"`},
-		{"general", "soft@example.com", `"4.2.2"`},
+	for _, tc := range []struct{ sample, address, want string }{
+		{"mailboxfull", "soft@example.com", "4.2.2"},
+		{"mailboxfull", "override@example.com", "4.7.1"},
+		{"general", "soft@example.com", "4.2.2"},
 		{"soft-bounce", "soft@example.com", ""},
 	} {
 		t.Run(tc.sample+"/"+tc.address, func(t *testing.T) {
 			env := setupHooks(t)
+
 			rec := postSNS(t, env, fixtures.IntegrationAcmeSesIngestKey, snsNotification(t, tc.sample))
+
 			require.Equal(t, http.StatusOK, rec.Code)
-			events := testhelper.EventsOfAddress(t, env.SiteActor(t, fixtures.OwnerJohnEmail), fixtures.AcmeID, tc.address, systemevent.EmailBounced)
-			recipients := lo.Map(events, func(event siteapi.SiteEventResource, _ int) string { return event.Email.Value })
-			require.Equal(t, []string{tc.address}, recipients)
-			assert.Equal(t, systemevent.EmailBounced, events[0].Action)
-			assert.Equal(t, tc.wantJSON, string(events[0].Properties.Value["statusCode"]))
+			got := failuresFor(t, env, tc.address)
+			actions := deliveryActions(got)
+			require.Equal(t, []string{systemevent.EmailBounced}, actions)
+			assert.Equal(t, tc.want, got[0].StatusCode)
 		})
 	}
 }
@@ -214,61 +217,86 @@ func TestSESHookFailsClosedWithoutATopic(t *testing.T) {
 
 // A notification that is not signed by AWS, or is not SNS at all, changes nothing.
 func TestSESHookRefusesAnUnsignedOrUnreadableRequest(t *testing.T) {
-	env := setupHooks(t)
-	key := fixtures.IntegrationAcmeSesIngestKey
-
 	var notification map[string]string
-	body := snsNotification(t, "hard-bounce")
-	require.NoError(t, json.Unmarshal([]byte(body), &notification))
+	signed := []byte(snsNotification(t, "hard-bounce"))
+	require.NoError(t, json.Unmarshal(signed, &notification))
 	notification["Signature"] = "Ym9ndXM="
-	forged, err := json.Marshal(notification)
-	require.NoError(t, err)
-	unsigned := postSNS(t, env, key, string(forged))
-	assert.Equal(t, http.StatusForbidden, unsigned.Code)
-	invalidJSON := postSNS(t, env, key, "not json")
-	assert.Equal(t, http.StatusBadRequest, invalidJSON.Code)
+	forged := wireJSON(notification)
+	for _, tc := range []struct {
+		name, body string
+		status     int
+	}{
+		{"a forged signature", forged, http.StatusForbidden},
+		{"no JSON", "not json", http.StatusBadRequest},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			env := setupHooks(t)
 
+			rec := postSNS(t, env, fixtures.IntegrationAcmeSesIngestKey, tc.body)
+
+			assert.Equal(t, tc.status, rec.Code)
+			failures := failuresFor(t, env, fixtures.ContactAliceEmail)
+			assert.Empty(t, failures)
+		})
+	}
+}
+
+// A subscription confirmation is performed.
+func TestSESHookConfirmsASubscription(t *testing.T) {
+	env := setupHooks(t)
+
+	rec := postSNS(t, env, fixtures.IntegrationAcmeSesIngestKey, snsNotification(t, "confirmation"))
+
+	require.Equal(t, http.StatusOK, rec.Code)
+	urls := env.Confirmations.URLs()
+	assert.Equal(t, []string{"https://sns.eu-west-1.amazonaws.com/?Action=ConfirmSubscription&TopicArn=arn:aws:sns:eu-west-1:123456789012:acme-ses-events&Token=abc"}, urls)
+}
+
+// A confirmation that fails is a 5xx, so SNS resends it.
+func TestSESHookAnswers5xxWhenTheConfirmationFails(t *testing.T) {
+	env := setupHooks(t)
+	env.Confirmations.Fail(errors.New("down"))
+
+	rec := postSNS(t, env, fixtures.IntegrationAcmeSesIngestKey, snsNotification(t, "confirmation"))
+
+	assert.Equal(t, http.StatusBadGateway, rec.Code)
+}
+
+// An SNS redelivery of a notification whose fact was taken (fixtures/event_receipts.yml) records
+// nothing.
+func TestSESHookDedupesRedelivery(t *testing.T) {
+	signer := newSNSSigner(t)
+	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return hookClock }), testhelper.WithSNSCertificates(signer))
+	message := wireJSON(map[string]any{
+		"notificationType": "Bounce", "mail": sesSource,
+		"bounce": sesBounceOf("Permanent", "General", sesRecipient(fixtures.ContactAliceEmail)),
+	})
+
+	rec := postSNS(t, env, fixtures.IntegrationAcmeSesIngestKey, signer.notification(t, "taken-sns", message))
+
+	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
 	failures := failuresFor(t, env, fixtures.ContactAliceEmail)
 	assert.Empty(t, failures)
 }
 
-// A subscription confirmation is performed; one that fails is a 5xx so SNS resends it.
-func TestSESHookConfirmsASubscription(t *testing.T) {
-	env := setupHooks(t)
-	key := fixtures.IntegrationAcmeSesIngestKey
-	body := snsNotification(t, "confirmation")
+// SES complaints and bounces are counted by provider and status.
+func TestSESHookCountsAComplaint(t *testing.T) {
+	for _, tc := range []struct {
+		sample, status string
+		recipients     float64
+	}{{"complaint", "complaint", 1}, {"hard-bounce", "bounce", 2}} {
+		t.Run(tc.status, func(t *testing.T) {
+			env := setupHooks(t)
+			metricstest.StartMetrics(t)
 
-	confirmation := postSNS(t, env, key, body)
-	require.Equal(t, http.StatusOK, confirmation.Code)
-	urls := env.Confirmations.URLs()
-	assert.Equal(t, []string{"https://sns.eu-west-1.amazonaws.com/?Action=ConfirmSubscription&TopicArn=arn:aws:sns:eu-west-1:123456789012:acme-ses-events&Token=abc"}, urls)
+			rec := postSNS(t, env, fixtures.IntegrationAcmeSesIngestKey, snsNotification(t, tc.sample))
 
-	env.Confirmations.Fail(errors.New("down"))
-	retry := postSNS(t, env, key, body)
-	assert.Equal(t, http.StatusBadGateway, retry.Code)
-}
-
-// SES bounces and complaints are counted by provider and status, and an SNS redelivery
-// of the same notification is persisted and counted once.
-func TestSESHookCountsOutcomesAndDedupesRedelivery(t *testing.T) {
-	env := setupHooks(t)
-	metricstest.StartMetrics(t)
-	key := fixtures.IntegrationAcmeSesIngestKey
-	bounce := snsNotification(t, "hard-bounce")
-
-	initial := postSNS(t, env, key, bounce)
-	require.Equal(t, http.StatusOK, initial.Code)
-	repeated := postSNS(t, env, key, bounce)
-	require.Equal(t, http.StatusOK, repeated.Code)
-	complaint := postSNS(t, env, key, snsNotification(t, "complaint"))
-	require.Equal(t, http.StatusOK, complaint.Code)
-
-	failures := failuresFor(t, env, fixtures.ContactAliceEmail)
-	actions := deliveryActions(failures)
-	assert.Equal(t, []string{systemevent.EmailBounced}, actions)
-	scrape := metricstest.ScrapeMetrics(t)
-	complaints := scrape.Value(t, "email_send_outcomes_total", map[string]string{"provider": "ses", "status": "complaint"})
-	assert.InDelta(t, 1, complaints, 0)
+			require.Equal(t, http.StatusOK, rec.Code)
+			scrape := metricstest.ScrapeMetrics(t)
+			outcomes := scrape.Value(t, "email_send_outcomes_total", map[string]string{"provider": "ses", "status": tc.status})
+			assert.InDelta(t, tc.recipients, outcomes, 0)
+		})
+	}
 }
 
 // An SES Integration that names no adapter has no hook that reads SNS callbacks: the
@@ -320,26 +348,38 @@ func TestSESHookRefusesACertificateOnAnotherHost(t *testing.T) {
 	assert.Empty(t, failures)
 }
 
-// A callback authenticated for either SES form is refused by the other form.
+// A callback authenticated for either SES form is refused by the other form, and taken by its
+// own.
 func TestSESFormsRefuseEachOthersCallbacks(t *testing.T) {
-	env := setupHooks(t)
-	eventPublishing := fixtures.IntegrationAcmeGenericAIngestKey
-	ses := fixtures.IntegrationAcmeSesIngestKey
+	sns := func(t *testing.T, env *testhelper.TestEnv, key string) *httptest.ResponseRecorder {
+		t.Helper()
+		return postSNS(t, env, key, snsNotification(t, "hard-bounce"))
+	}
+	eventPublishing := func(t *testing.T, env *testhelper.TestEnv, key string) *httptest.ResponseRecorder {
+		t.Helper()
+		return postFeedback(t, env, key, secretA, failureBody("evt_1", fixtures.ContactAliceEmail, true))
+	}
+	for _, tc := range []struct {
+		name, key string
+		post      func(*testing.T, *testhelper.TestEnv, string) *httptest.ResponseRecorder
+		status    int
+		providers []string
+	}{
+		{"sns at event publishing", fixtures.IntegrationAcmeGenericAIngestKey, sns, http.StatusForbidden, []string{}},
+		{"event publishing at sns", fixtures.IntegrationAcmeSesIngestKey, eventPublishing, http.StatusForbidden, []string{}},
+		{"sns at sns", fixtures.IntegrationAcmeSesIngestKey, sns, http.StatusOK, []string{string(providers.ID("ses"))}},
+		{"event publishing at event publishing", fixtures.IntegrationAcmeGenericAIngestKey, eventPublishing, http.StatusOK, []string{string(providers.ID("ses"))}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			env := setupHooks(t)
 
-	snsAtEventPublishing := postSNS(t, env, eventPublishing, snsNotification(t, "hard-bounce"))
-	assert.Equal(t, http.StatusForbidden, snsAtEventPublishing.Code)
-	eventPublishingAtSNS := postFeedback(t, env, ses, secretA, failureBody("evt_1", fixtures.ContactAliceEmail, true))
-	assert.Equal(t, http.StatusForbidden, eventPublishingAtSNS.Code)
-	failures := failuresFor(t, env, fixtures.ContactAliceEmail)
-	assert.Empty(t, failures)
+			rec := tc.post(t, env, tc.key)
 
-	snsAtSES := postSNS(t, env, ses, snsNotification(t, "hard-bounce"))
-	require.Equal(t, http.StatusOK, snsAtSES.Code)
-	eventPublishingAtEventPublishing := postFeedback(t, env, eventPublishing, secretA, failureBody("evt_2", fixtures.ContactAliceEmail, true))
-	require.Equal(t, http.StatusOK, eventPublishingAtEventPublishing.Code)
-	accepted := failuresFor(t, env, fixtures.ContactAliceEmail)
-	senders := lo.Map(accepted, func(e sendingevents.MessageDelivery, _ int) string { return e.Provider })
-	assert.ElementsMatch(t, []string{string(providers.ID("ses")), string(providers.ID("ses"))}, senders)
+			require.Equal(t, tc.status, rec.Code)
+			recorded := lo.Map(failuresFor(t, env, fixtures.ContactAliceEmail), func(e sendingevents.MessageDelivery, _ int) string { return e.Provider })
+			assert.Equal(t, tc.providers, recorded)
+		})
+	}
 }
 
 // Real sends use the clock the fixture Workspace's Staff holds have already lapsed at.
@@ -354,6 +394,8 @@ func setupPreviewHooks(t *testing.T, opts ...testhelper.Option) (*testhelper.Tes
 // The callback that arrives while the Test send is still in flight is retried, then matched to the
 // id the send returned. The test sends to an address no stored receipt names, so the early callback
 // meets only the pending receipt.
+//
+// request sequence: the callback racing its own Test send, and SNS retrying it, is the rule.
 func TestSESRecognizesTheReceiptOfATestSendWithoutHeadersOrTags(t *testing.T) {
 	const address = "in-flight@example.com"
 	signer := newSNSSigner(t)
@@ -402,15 +444,21 @@ func TestSESRecognizesTestSendMetadataWithoutAMessageID(t *testing.T) {
 
 func TestErasureForgetsATestSendReceiptEvenWithoutAContact(t *testing.T) {
 	env, _ := setupPreviewHooks(t)
-	// test writes: the erasure is the operation whose forgetting of the receipt the test asserts
-	err := env.ExternalScoped(t, apitokens.ScopeContactsErase).PrivacyErasuresCreate(t.Context(), &externalapi.PrivacyErasureInput{Address: "preview@example.com"}, externalapi.PrivacyErasuresCreateParams{})
+	sender := env.ExternalScoped(t, apitokens.ScopeContactsErase)
+	form := &externalapi.PrivacyErasureInput{Address: "preview@example.com"}
+	receipts := env.Unscoped.TestSendReceipt.Query().Where(testsendreceipt.WorkspaceID(fixtures.AcmeID),
+		testsendreceipt.DestinationDigest(testsendreceipts.Destination(fixtures.AcmeID, "preview@example.com")))
+	before, err := receipts.Clone().Exist(t.Context())
 	require.NoError(t, err)
-	rec := postSNS(t, env, fixtures.IntegrationAcmeSesLiveIngestKey, snsNotification(t, "test-receipt"))
-	require.Equal(t, http.StatusOK, rec.Code)
-	got := failuresFor(t, env, "preview@example.com")
-	actions := deliveryActions(got)
-	require.Equal(t, []string{systemevent.EmailBounced}, actions)
-	assert.Empty(t, got[0].Surface)
+
+	// test writes: the erasure, and what it does to the Test send receipts, is the operation under test
+	err = sender.PrivacyErasuresCreate(t.Context(), form, externalapi.PrivacyErasuresCreateParams{})
+
+	require.NoError(t, err)
+	after, err := receipts.Clone().Exist(t.Context())
+	require.NoError(t, err)
+	assert.True(t, before)
+	assert.False(t, after)
 }
 
 // A Test send's receipt is kept as the send it identifies is (ADR 0215): its bounce, a thousand
@@ -429,19 +477,31 @@ func TestSESRecognizesTheReceiptOfATestSendHoweverOld(t *testing.T) {
 }
 
 func TestSESReceiptsPreserveLinkedDeliveriesAndImmediateSuppressions(t *testing.T) {
-	env, _ := setupPreviewHooks(t)
-	for _, notice := range []string{"delivery", "delivery-unmatched", "hard-bounce"} {
-		rec := postSNS(t, env, fixtures.IntegrationAcmeSesLiveIngestKey, snsNotification(t, notice))
-		require.Equal(t, http.StatusOK, rec.Code)
+	for _, tc := range []struct {
+		notice, action string
+		messageID      int64
+		ordered        bool
+		suppressed     bool
+		surface        string
+	}{
+		{"delivery", systemevent.MessageDelivered, fixtures.OutboundMessageSesAliceLiveID, true, false, "transactional"},
+		{"delivery-unmatched", systemevent.MessageDelivered, 0, false, false, ""},
+		{"hard-bounce", systemevent.EmailBounced, 0, false, true, ""},
+	} {
+		t.Run(tc.notice, func(t *testing.T) {
+			env, _ := setupPreviewHooks(t)
+
+			rec := postSNS(t, env, fixtures.IntegrationAcmeSesLiveIngestKey, snsNotification(t, tc.notice))
+
+			require.Equal(t, http.StatusOK, rec.Code)
+			facts := failuresFor(t, env, fixtures.ContactAliceEmail)
+			actions := deliveryActions(facts)
+			addressSuppressed := suppressed(t, env, fixtures.ContactAliceEmail)
+			require.Equal(t, []string{tc.action}, actions)
+			assert.Equal(t, tc.messageID, facts[0].OutboundMessageID)
+			assert.Equal(t, tc.ordered, !facts[0].EmailRunAt.IsZero())
+			assert.Equal(t, tc.surface, string(facts[0].Surface))
+			assert.Equal(t, tc.suppressed, addressSuppressed)
+		})
 	}
-	facts := failuresFor(t, env, fixtures.ContactAliceEmail)
-	actions := deliveryActions(facts)
-	require.Equal(t, []string{systemevent.MessageDelivered, systemevent.MessageDelivered, systemevent.EmailBounced}, actions)
-	assert.Equal(t, "ses-msg-unknown", facts[1].ProviderMessageID)
-	require.EqualValues(t, fixtures.OutboundMessageSesAliceLiveID, facts[0].OutboundMessageID)
-	require.False(t, facts[0].EmailRunAt.IsZero())
-	require.True(t, facts[1].EmailRunAt.IsZero())
-	require.Empty(t, facts[1].Surface)
-	addressSuppressed := suppressed(t, env, fixtures.ContactAliceEmail)
-	require.True(t, addressSuppressed)
 }

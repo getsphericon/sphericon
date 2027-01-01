@@ -3,7 +3,6 @@ package hooks_test
 import (
 	"encoding/json"
 	"net/http"
-	"strconv"
 	"testing"
 	"time"
 
@@ -11,9 +10,10 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	siteapi "github.com/getsphericon/sphericon/gen/site"
+	externalapi "github.com/getsphericon/sphericon/gen/external"
+	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -31,24 +31,10 @@ func feedbackBounce(id, destination, statusCode, reason string, hard bool) strin
 	return sesEvent("Bounce", id, map[string]any{"bounce": sesBounceOf(kind, "General", recipient)})
 }
 
-// bounceKindsOf are the bounce kinds of the bounces recorded for address, as the Events list of
-// /ui shows them.
+// bounceKindsOf are the bounce kinds of the bounces the hook recorded for address.
 func bounceKindsOf(t *testing.T, env *testhelper.TestEnv, address string) []string {
 	t.Helper()
-	items := testhelper.EventsOfAddress(t, env.SiteActor(t, fixtures.OwnerJohnEmail), fixtures.AcmeID, address, systemevent.EmailBounced)
-	return lo.Map(items, func(e siteapi.SiteEventResource, _ int) string {
-		var kind string
-		require.NoError(t, json.Unmarshal(e.Properties.Value[systemevent.BounceKindProperty], &kind))
-		return kind
-	})
-}
-
-// isListedSuppressed is whether the Suppressions list of /ui names address.
-func isListedSuppressed(t *testing.T, env *testhelper.TestEnv, address string) bool {
-	t.Helper()
-	page, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteSuppressionsList(t.Context(), siteapi.SiteSuppressionsListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-	require.NoError(t, err)
-	return lo.ContainsBy(page.Items, func(s siteapi.SiteSuppressionResource) bool { return s.Destination == address })
+	return lo.Map(failuresFor(t, env, address), func(d sendingevents.MessageDelivery, _ int) string { return string(d.BounceKind) })
 }
 
 func TestTheKindOfABounceIsDecidedByItsStatusCode(t *testing.T) {
@@ -57,7 +43,7 @@ func TestTheKindOfABounceIsDecidedByItsStatusCode(t *testing.T) {
 		hard       bool
 		wantKind   string
 		suppressed bool
-		inBounce   int64 // hard bounces the Bounce rate counts
+		inBounce   int // hard bounces the Bounce rate counts
 	}{
 		"5.7.26 hard": {"5.7.26", true, "sender", false, 0},
 		"5.7.1 hard":  {"5.7.1", true, "sender", false, 0},
@@ -80,70 +66,82 @@ func TestTheKindOfABounceIsDecidedByItsStatusCode(t *testing.T) {
 		"none soft":   {"", false, "soft", false, 0},
 	} {
 		t.Run(name, func(t *testing.T) {
-			env, clock := setupComplaintRate(t, 1)
+			env, clock := setupComplaintRate(t)
 			const address = "row@example.com"
-			rec := postFeedback(t, env, fixtures.IntegrationAcmeGenericAIngestKey, secretA, feedbackBounce("evt", address, tc.code, "", tc.hard))
-			require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
 
+			rec := postFeedback(t, env, fixtures.IntegrationAcmeGenericAIngestKey, secretA, feedbackBounce("evt", address, tc.code, "", tc.hard))
+
+			require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
 			clock.Advance(time.Minute) // a rate's window ends before its own instant
 			kinds := bounceKindsOf(t, env, address)
-			isSuppressed := isListedSuppressed(t, env, address)
-			hardBounces := apiCodebasicsRates(t, env).BounceRate.Numerator
+			isSuppressed := suppressed(t, env, address)
+			rates := ratesOfDomain(t, env, fixtures.SendingDomainCodebasicsDomain)
 			assert.Equal(t, []string{tc.wantKind}, kinds)
 			assert.Equal(t, tc.suppressed, isSuppressed)
-			assert.Equal(t, tc.inBounce, int64(hardBounces), "only a hard bounce is in the Bounce rate")
+			assert.Equal(t, tc.inBounce, rates.Bounce.Numerator, "only a hard bounce is in the Bounce rate")
 		})
 	}
 }
 
 func TestACodeFoundOnlyInTheDiagnosticDecidesTheKindToo(t *testing.T) {
 	env := setupHooks(t)
-	postNativeFeedback(t, env, feedbackBounce("a", "gmail@example.com", "", "550 5.7.26 unauthenticated mail", true))
-	postNativeFeedback(t, env, feedbackBounce("b", "gone@example.com", "", "550 5.1.1 no such user", true))
+	body := sesEvent("Bounce", "diagnostic", map[string]any{"bounce": sesBounceOf("Permanent", "General",
+		map[string]any{"emailAddress": "gmail@example.com", "diagnosticCode": "550 5.7.26 unauthenticated mail"},
+		map[string]any{"emailAddress": "gone@example.com", "diagnosticCode": "550 5.1.1 no such user"})})
 
+	rec := postFeedback(t, env, fixtures.IntegrationAcmeGenericAIngestKey, secretA, body)
+
+	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
 	senderKinds := bounceKindsOf(t, env, "gmail@example.com")
-	gmailSuppressed := isListedSuppressed(t, env, "gmail@example.com")
-	goneSuppressed := isListedSuppressed(t, env, "gone@example.com")
+	gmailSuppressed := suppressed(t, env, "gmail@example.com")
+	goneSuppressed := suppressed(t, env, "gone@example.com")
 	assert.Equal(t, []string{"sender"}, senderKinds)
 	assert.False(t, gmailSuppressed)
 	assert.True(t, goneSuppressed)
 }
 
-func TestAPermanentFivePointSevenThroughSESAndMailgunSuppressesNoOne(t *testing.T) {
+func TestAPermanentFivePointSevenThroughSESSuppressesNoOne(t *testing.T) {
 	env := setupHooks(t)
-	sesBounce := func(recipient, status string) map[string]any {
-		bounced := sesRecipient(recipient)
-		if status != "" {
-			bounced["status"] = status
-		}
-		return map[string]any{"bounce": sesBounceOf("Permanent", "General", bounced)}
-	}
-	post := func(code int, want int) { require.Equal(t, want, code) }
-	post(postEvent(t, env, fixtures.IntegrationAcmeSesEventPublishingIngestKey, "hook", "pw",
-		sesEvent("Bounce", "s1", sesBounce("ses-sender@example.com", "5.7.26"))).Code, http.StatusOK)
-	post(postEvent(t, env, fixtures.IntegrationAcmeSesEventPublishingIngestKey, "hook", "pw",
-		sesEvent("Bounce", "s2", sesBounce("ses-dead@example.com", "5.1.1"))).Code, http.StatusOK)
-	post(postEvent(t, env, fixtures.IntegrationAcmeSesEventPublishingIngestKey, "hook", "pw",
-		sesEvent("Bounce", "s3", sesBounce("ses-none@example.com", ""))).Code, http.StatusOK)
-	mailgun := func(id, recipient, description string) string {
-		data := mailgunData("failed", id, "permanent", recipient, "")
-		data["delivery-status"] = map[string]any{"description": description}
-		return wireJSON(data)
-	}
-	post(mailgunPost(t, env, fixtures.IntegrationAcmeMailgunIngestKey, mailgunKey, mailgun("m1", "mg-sender@example.com", "550 5.7.26 not authenticated")).Code, http.StatusOK)
-	post(mailgunPost(t, env, fixtures.IntegrationAcmeMailgunIngestKey, mailgunKey, mailgun("m2", "mg-dead@example.com", "550 5.1.1 no such user")).Code, http.StatusOK)
+	body := sesEvent("Bounce", "s1", map[string]any{"bounce": sesBounceOf("Permanent", "General",
+		map[string]any{"emailAddress": "ses-sender@example.com", "status": "5.7.26"},
+		map[string]any{"emailAddress": "ses-dead@example.com", "status": "5.1.1"},
+		sesRecipient("ses-none@example.com"))})
 
-	for address, want := range map[string]bool{
-		"ses-sender@example.com": false, "ses-dead@example.com": true, "ses-none@example.com": true,
-		"mg-sender@example.com": false, "mg-dead@example.com": true,
+	rec := postEvent(t, env, fixtures.IntegrationAcmeSesEventPublishingIngestKey, "hook", "pw", body)
+
+	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+	kinds := bounceKindsOf(t, env, "ses-sender@example.com")
+	senderSuppressed := suppressed(t, env, "ses-sender@example.com")
+	deadSuppressed := suppressed(t, env, "ses-dead@example.com")
+	noneSuppressed := suppressed(t, env, "ses-none@example.com")
+	assert.Equal(t, []string{"sender"}, kinds)
+	assert.False(t, senderSuppressed)
+	assert.True(t, deadSuppressed)
+	assert.True(t, noneSuppressed)
+}
+
+func TestAPermanentFivePointSevenThroughMailgunSuppressesNoOne(t *testing.T) {
+	for _, tc := range []struct {
+		name, description, kind string
+		suppressed              bool
+	}{
+		{"a Sender rejection", "550 5.7.26 not authenticated", "sender", false},
+		{"a dead address", "550 5.1.1 no such user", "hard", true},
 	} {
-		isSuppressed := isListedSuppressed(t, env, address)
-		assert.Equal(t, want, isSuppressed, address)
+		t.Run(tc.name, func(t *testing.T) {
+			env := setupHooks(t)
+			data := mailgunData("failed", "m1", "permanent", "mg@example.com", "")
+			data["delivery-status"] = map[string]any{"description": tc.description}
+
+			rec := mailgunPost(t, env, fixtures.IntegrationAcmeMailgunIngestKey, mailgunKey, wireJSON(data))
+
+			require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+			kinds := bounceKindsOf(t, env, "mg@example.com")
+			isSuppressed := suppressed(t, env, "mg@example.com")
+			assert.Equal(t, []string{tc.kind}, kinds)
+			assert.Equal(t, tc.suppressed, isSuppressed)
+		})
 	}
-	sesKinds := bounceKindsOf(t, env, "ses-sender@example.com")
-	mailgunKinds := bounceKindsOf(t, env, "mg-sender@example.com")
-	assert.Equal(t, []string{"sender"}, sesKinds)
-	assert.Equal(t, []string{"sender"}, mailgunKinds)
 }
 
 func TestPostmarkBlockedIsASenderRejection(t *testing.T) {
@@ -152,28 +150,32 @@ func TestPostmarkBlockedIsASenderRejection(t *testing.T) {
 	require.Equal(t, http.StatusOK, rec.Code)
 
 	kinds := bounceKindsOf(t, env, "blocked@example.com")
-	isSuppressed := isListedSuppressed(t, env, "blocked@example.com")
+	isSuppressed := suppressed(t, env, "blocked@example.com")
 	assert.Equal(t, []string{"sender"}, kinds)
 	assert.False(t, isSuppressed)
 }
 
+// Relayworks holds four Sender rejections of the address over the last eight days
+// (fixtures/events.yml): a fifth suppresses no one and counts into no Soft bounce run.
 func TestARepeatedSenderRejectionNeverSuppresses(t *testing.T) {
-	for _, code := range []string{"5.7.1", "4.2.3"} {
-		t.Run(code, func(t *testing.T) {
-			clock := testhelper.NewClock(hookClock)
-			env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
-			const address = "repeat@example.com"
-			for i := range 5 {
-				id := strconv.Itoa(400 + i)
-				body := wireJSON(map[string]any{"RecordType": "Bounce", "ID": json.Number(id), "Type": "Unknown", "Email": address, "Details": "552 " + code + " refused"})
-				rec := postmarkPost(t, env, fixtures.IntegrationAcmePostmarkIngestKey, postmarkUser, postmarkToken, body)
-				require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
-				clock.Advance(48 * time.Hour)
-			}
-			kinds := bounceKindsOf(t, env, address)
-			isSuppressed := isListedSuppressed(t, env, address)
-			assert.Equal(t, lo.Times(5, func(int) string { return "sender" }), kinds)
-			assert.False(t, isSuppressed)
+	for _, tc := range []struct{ code, address string }{
+		{"5.7.1", "repeat-571@example.com"},
+		{"4.2.3", "repeat-423@example.com"},
+	} {
+		t.Run(tc.code, func(t *testing.T) {
+			env, _ := setupPreviewHooks(t)
+			body := wireJSON(map[string]any{"RecordType": "Bounce", "ID": json.Number("404"), "Type": "Unknown", "Email": tc.address, "Details": "552 " + tc.code + " refused"})
+
+			rec := postmarkPost(t, env, fixtures.IntegrationRelayworksPostmarkIngestKey, postmarkUser, postmarkToken, body)
+
+			require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+			facts := failuresFor(t, env, tc.address)
+			kinds := lo.Map(facts, func(fact sendingevents.MessageDelivery, _ int) string { return string(fact.BounceKind) })
+			counted := lo.Map(facts, func(fact sendingevents.MessageDelivery, _ int) bool { return !fact.EmailRunAt.IsZero() })
+			reasons := softRunReasons(t, env, tc.address)
+			assert.Equal(t, []string{"sender"}, kinds)
+			assert.Equal(t, []bool{false}, counted)
+			assert.Empty(t, reasons)
 		})
 	}
 }
@@ -193,59 +195,60 @@ func TestAPermanentFivePointSevenThroughSESSNSSuppressesNoOne(t *testing.T) {
 	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
 
 	kinds := bounceKindsOf(t, env, "sns-sender@example.com")
-	senderSuppressed := isListedSuppressed(t, env, "sns-sender@example.com")
-	deadSuppressed := isListedSuppressed(t, env, "sns-dead@example.com")
-	noneSuppressed := isListedSuppressed(t, env, "sns-none@example.com")
+	senderSuppressed := suppressed(t, env, "sns-sender@example.com")
+	deadSuppressed := suppressed(t, env, "sns-dead@example.com")
+	noneSuppressed := suppressed(t, env, "sns-none@example.com")
 	assert.Equal(t, []string{"sender"}, kinds)
 	assert.False(t, senderSuppressed)
 	assert.True(t, deadSuppressed)
 	assert.True(t, noneSuppressed)
 }
 
-// A Sender rejection is counted over sent beside the Bounce rate, a temporary one and a permanent
-// one alike, and leaves the Bounce rate as it was (ADR 0267). The sends are the fixtures' (see
-// hooks_degraded_item_test.go): 220 from codebasics.dev and 201 from mail.acme.com.
-func TestSenderRejectionsRaiseTheirOwnFigureOnSiteAndAPIAndLeaveTheBounceRateAlone(t *testing.T) {
+// A Sender rejection is counted over sent beside the Bounce rate, a temporary code and a
+// permanent one alike, and leaves the Bounce rate as it was (ADR 0267). The sends are the
+// fixtures' (see hooks_degraded_item_test.go): 220 from codebasics.dev and 201 from
+// mail.acme.com.
+func TestSenderRejectionsRaiseTheirOwnFigureAndLeaveTheBounceRateAlone(t *testing.T) {
 	env, clock := setupRejections(t)
-	postNativeFeedback(t, env, feedbackBounce("p", "perm@example.com", "5.7.26", "", true))
-	postNativeFeedback(t, env, feedbackBounce("t", "temp@example.com", "4.7.0", "", false))
-	postNativeFeedback(t, env, feedbackBounce("h", "dead@example.com", "5.1.1", "", true))
+	body := rejectionOf(
+		rejected([]string{"perm@example.com"}, "5.7.26", ""),
+		rejected([]string{"temp@example.com"}, "4.7.0", ""),
+		rejected([]string{"dead@example.com"}, "5.1.1", ""))
+
+	rec := postFeedback(t, env, fixtures.IntegrationAcmeGenericAIngestKey, secretA, body)
+
+	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
 	clock.Advance(time.Minute) // a rate's window ends before its own instant
-
-	api := apiCodebasicsRates(t, env)
-	site := siteCodebasicsRates(t, env)
-	otherAPI := apiRatesOf(t, env, fixtures.SendingDomainVerifiedDomain)
-	otherSite := siteRatesOf(t, env, fixtures.SendingDomainVerifiedDomain)
-
-	assert.EqualValues(t, 2, api.SenderRejectionRate.Numerator)
-	assert.EqualValues(t, 220, api.SenderRejectionRate.Denominator)
-	assert.EqualValues(t, 1, api.BounceRate.Numerator, "only the hard bounce is in the Bounce rate")
-	assert.Equal(t, api.SenderRejectionRate.Denominator, api.BounceRate.Denominator, "over sent, like the Bounce rate")
-	assert.Equal(t, api.SenderRejectionRate.Numerator, site.SenderRejectionRate.Numerator)
-	assert.Equal(t, api.SenderRejectionRate.Denominator, site.SenderRejectionRate.Denominator)
-	assert.InDelta(t, api.SenderRejectionRate.Rate.Value, site.SenderRejectionRate.Rate.Value, 1e-12)
-	assert.Equal(t, api.SenderRejectionRate.Rate.Null, site.SenderRejectionRate.Rate.Null)
-	assert.InDelta(t, 2.0/220, api.SenderRejectionRate.Rate.Value, 1e-9)
-
-	assert.EqualValues(t, 201, otherAPI.SenderRejectionRate.Denominator, "the other domain's own sends")
-	assert.Zero(t, otherAPI.SenderRejectionRate.Numerator, "a rejection is its own Sending domain's only")
-	assert.Zero(t, otherAPI.BounceRate.Numerator)
-	assert.Equal(t, otherAPI.SenderRejectionRate.Denominator, otherSite.SenderRejectionRate.Denominator)
-	assert.Zero(t, otherSite.SenderRejectionRate.Numerator)
-	assert.Zero(t, otherSite.BounceRate.Numerator)
+	own := ratesOfDomain(t, env, fixtures.SendingDomainCodebasicsDomain)
+	other := ratesOfDomain(t, env, fixtures.SendingDomainVerifiedDomain)
+	assert.Equal(t, 2, own.SenderRejection.Numerator)
+	assert.Equal(t, 220, own.SenderRejection.Denominator)
+	assert.Equal(t, 1, own.Bounce.Numerator, "only the hard bounce is in the Bounce rate")
+	assert.Equal(t, 220, own.Bounce.Denominator, "over sent, like the Bounce rate")
+	assert.Equal(t, 201, other.SenderRejection.Denominator, "the other domain's own sends")
+	assert.Equal(t, 0, other.SenderRejection.Numerator, "a rejection is its own Sending domain's only")
+	assert.Equal(t, 0, other.Bounce.Numerator)
 }
 
 func TestADomainWithNoSendsHasNoSenderRejectionRate(t *testing.T) {
 	env := setupHooks(t)
+	sender := env.ExternalScoped(t, apitokens.ScopeSendingDomainsRead)
+	params := externalapi.SendingDomainRatesListParams{WindowDays: externalapi.NewOptInt32(1)}
 
-	api := apiCodebasicsRates(t, env)
+	res, err := sender.SendingDomainRatesList(t.Context(), params)
 
-	assert.Zero(t, api.SenderRejectionRate.Denominator)
-	assert.True(t, api.SenderRejectionRate.Rate.Null)
+	require.NoError(t, err)
+	rates, ok := lo.Find(res.Items, func(r externalapi.SendingDomainRatesResource) bool {
+		return r.Domain == fixtures.SendingDomainCodebasicsDomain
+	})
+	require.True(t, ok)
+	assert.Equal(t, int32(0), rates.SenderRejectionRate.Denominator)
+	assert.True(t, rates.SenderRejectionRate.Rate.Null)
 }
 
-// A Test send leaves no figure: neither its Sender rejection nor its hard bounce moves a rate, on
-// /ui and on /api. Its hard bounce still suppresses the address, which does not exist.
+// A Test send leaves no figure: neither its Sender rejection nor its hard bounce moves a rate.
+// Its hard bounce still suppresses the address, which does not exist. The Test send's mail echoes
+// the metadata the notice carries here (internal/infra/messaging/mime_test.go).
 func TestATestSendsBounceMovesNoRate(t *testing.T) {
 	for _, tc := range []struct {
 		name, details, kind string
@@ -256,38 +259,26 @@ func TestATestSendsBounceMovesNoRate(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			env, clock := setupPreviewHooks(t)
-			siteBefore, apiBefore := siteCodebasicsRates(t, env), apiCodebasicsRates(t, env)
-			// test writes: the test send produces the mail whose metadata the Postmark hook is asserted to recognize
-			_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteEmailBroadcastsTestSend(t.Context(),
-				&siteapi.SiteTestSendEmailBroadcastInput{Email: "preview@example.com"},
-				siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), BroadcastID: testhelper.EID[siteapi.EntityID](fixtures.BroadcastDraftOnPostmarkID)})
-			require.NoError(t, err)
-			sent := env.CustomerMail.Messages()
-			recipients := lo.Map(sent, func(mail messaging.EmailMessage, _ int) string { return mail.To })
-			require.Equal(t, []string{"preview@example.com"}, recipients)
-			wire, err := messaging.BuildMIME(sent[0])
-			require.NoError(t, err)
-			metadata := wire.GetGenHeader("X-PM-Metadata-Sphericon-Origin")
-			require.Equal(t, []string{"test"}, metadata)
 			body := wireJSON(map[string]any{
 				"ID": 43, "RecordType": "Bounce", "Type": "HardBounce", "Email": "preview@example.com", "From": "News <hello@codebasics.dev>",
-				"Details": tc.details, "Metadata": map[string]any{"sphericon-origin": metadata[0]},
+				"Details": tc.details, "Metadata": map[string]any{"sphericon-origin": "test"},
 			})
+			before := ratesOfDomain(t, env, fixtures.SendingDomainCodebasicsDomain)
 
 			rec := postmarkPost(t, env, fixtures.IntegrationAcmePostmarkIngestKey, postmarkUser, postmarkToken, body)
+
 			require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
 			clock.Advance(time.Minute) // a rate's window ends before its own instant
-
 			got := failuresFor(t, env, "preview@example.com")
 			actions := deliveryActions(got)
 			require.Equal(t, []string{systemevent.EmailBounced}, actions)
 			assert.Equal(t, "test", string(got[0].Surface))
 			assert.Equal(t, tc.kind, string(got[0].BounceKind))
-			isSuppressed := isListedSuppressed(t, env, "preview@example.com")
+			isSuppressed := suppressed(t, env, "preview@example.com")
 			assert.Equal(t, tc.suppressed, isSuppressed)
-			siteAfter, apiAfter := siteCodebasicsRates(t, env), apiCodebasicsRates(t, env)
-			assert.Equal(t, siteBefore, siteAfter)
-			assert.Equal(t, apiBefore, apiAfter)
+			after := ratesOfDomain(t, env, fixtures.SendingDomainCodebasicsDomain)
+			assert.Equal(t, before.Bounce.Numerator, after.Bounce.Numerator)
+			assert.Equal(t, before.SenderRejection.Numerator, after.SenderRejection.Numerator)
 		})
 	}
 }

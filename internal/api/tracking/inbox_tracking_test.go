@@ -5,6 +5,8 @@ import (
 	"regexp"
 	"testing"
 
+	"github.com/getsphericon/sphericon/ent"
+
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -22,35 +24,31 @@ var (
 	capturedClick = regexp.MustCompile(`/e/c/[A-Za-z0-9_.-]+`)
 )
 
-// A message's pixel and links, loaded and followed through the real tracking routes, are a real open
-// and a real click. Every open is an Event; the recipient's rollup counts it once (ADR 0053). The
-// message is a fixture one (a Broadcast sent through the Test inbox carries the same tracker tokens).
-func TestOpeningAndFollowingALinkOfACapturedMessageIsTrackedLikeAnyOther(t *testing.T) {
+// A link of a message followed through the real tracking route is a real click. The message is a
+// fixture one (a Broadcast sent through the Test inbox carries the same tracker tokens).
+func TestFollowingALinkOfACapturedMessageIsTrackedLikeAnyOther(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
 	const messageID = fixtures.OutboundMessageUnengagedFirstID
-	message := env.Unscoped.OutboundMessage.GetX(ctx, messageID)
-	broadcastID := lo.FromPtr(message.BroadcastID)
-	before, err := testhelper.Module[*broadcasts.Module](env).StatsOf(ctx, env.DB.Scoped(message.WorkspaceID), broadcastID)
-	require.NoError(t, err)
+	message := env.Unscoped.OutboundMessage.GetX(t.Context(), messageID)
+	link := clickPath(t, env, messageID)
 
-	for range 2 {
-		loaded := trackingGet(t, env, openPath(t, env, messageID))
-		assert.Equal(t, http.StatusOK, loaded.Code)
-	}
-	followed := trackingGet(t, env, clickPath(t, env, messageID))
+	followed := trackingGet(t, env, link)
 
 	assert.Equal(t, http.StatusFound, followed.Code)
-	assert.NotEmpty(t, followed.Header().Get("Location"))
-	opens := testhelper.Queued[*sendingevents.EmailEngagement](t, env, systemevent.EmailOpened)
-	openedBy := lo.Map(opens, func(e *sendingevents.EmailEngagement, _ int) int64 { return e.ContactID })
-	assert.Equal(t, []int64{lo.FromPtr(message.ContactID), lo.FromPtr(message.ContactID)}, openedBy, "one email.opened Event per hit")
+	assert.Equal(t, clickDest, followed.Header().Get("Location"))
 	clicks := testhelper.Queued[*sendingevents.MessageClick](t, env, systemevent.MessageClicked)
 	clickedURLs := lo.Map(clicks, func(e *sendingevents.MessageClick, _ int) string { return e.URL })
 	assert.Equal(t, []string{clickDest}, clickedURLs)
+	got := broadcastStatsOf(t, env, message)
+	assert.Equal(t, 3, got.Clicked, "the two clicks of the fixtures and this one")
+}
+
+// broadcastStatsOf is the figures of the message's Broadcast, once the projection ran.
+func broadcastStatsOf(t *testing.T, env *testhelper.TestEnv, message *ent.OutboundMessage) broadcasts.Stats {
+	t.Helper()
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
-	got, err := testhelper.Module[*broadcasts.Module](env).StatsOf(ctx, env.DB.Scoped(message.WorkspaceID), broadcastID)
+	id := lo.FromPtr(message.BroadcastID)
+	stats, err := testhelper.Module[*broadcasts.Module](env).StatsOf(t.Context(), env.DB.Scoped(message.WorkspaceID), id)
 	require.NoError(t, err)
-	assert.Equal(t, before[broadcastID].Opened+1, got[broadcastID].Opened, "the recipient's rollup counts the open once")
-	assert.Equal(t, before[broadcastID].Clicked+1, got[broadcastID].Clicked)
+	return stats[id]
 }

@@ -3,11 +3,12 @@ package tracking_test
 import (
 	"testing"
 
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
+
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
-	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
@@ -19,15 +20,13 @@ import (
 // recorded of its earlier messages are gone from the reports and a Broadcast's figures, the
 // messages count as untracked, and an Order credited through one of their clicks has no credit.
 
-// readerBroadcast is the ReaderMail Broadcast's figures as its Owner reads them, once the stamps'
-// projection ran.
-func readerBroadcast(t *testing.T, env *testhelper.TestEnv) siteapi.SiteEmailBroadcastFigures {
+// readerBroadcast is the ReaderMail Broadcast's report, once the stamps' projection ran.
+func readerBroadcast(t *testing.T, env *testhelper.TestEnv) broadcasts.Report {
 	t.Helper()
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
-	rhea := env.SiteActor(t, fixtures.ReaderMailOwnerEmail)
-	b, err := rhea.SiteEmailBroadcastsGet(t.Context(), siteapi.SiteEmailBroadcastsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.ReaderMailID), BroadcastID: testhelper.EID[siteapi.EntityID](fixtures.BroadcastReaderMailID)})
+	report, err := testhelper.Module[*broadcasts.Views](env).Report(t.Context(), env.DB.Scoped(fixtures.ReaderMailID), fixtures.BroadcastReaderMailID)
 	require.NoError(t, err)
-	return b.Stats
+	return report
 }
 
 // refuseReader records the reader's refusal of tracking through /api and works the reach-back it
@@ -49,23 +48,22 @@ func refuseReader(t *testing.T, env *testhelper.TestEnv) {
 func TestARefusalDeletesTheOpensClicksAndCreditOfTheDestinationsEarlierEmail(t *testing.T) {
 	env := testhelper.Setup(t)
 	before := readerBroadcast(t, env)
-	emailBefore := emailReportOf(t, env, fixtures.ReaderMailOwnerEmail, fixtures.ReaderMailID).Current
-	require.Equal(t, int32(1), before.OpenedCount.Value, "the open was counted")
-	require.Equal(t, int32(1), before.ClickedCount)
-	require.Equal(t, int32(1), before.Revenue.Orders, "the Order was credited through the click")
+	emailBefore := emailReportOf(t, env, fixtures.ReaderMailID).Current
+	require.Equal(t, 1, *before.Opened, "the open was counted")
+	require.Equal(t, 1, before.Clicked)
+	require.Equal(t, 1, before.Revenue.Orders, "the Order was credited through the click")
 
 	refuseReader(t, env)
 
 	after := readerBroadcast(t, env)
-	emailAfter := emailReportOf(t, env, fixtures.ReaderMailOwnerEmail, fixtures.ReaderMailID).Current
-	assert.Zero(t, after.OpenedCount.Value, "the open is gone")
-	assert.Zero(t, after.ClickedCount, "the click is gone")
-	assert.Equal(t, before.UntrackedCount+1, after.UntrackedCount, "the message counts as untracked")
+	emailAfter := emailReportOf(t, env, fixtures.ReaderMailID).Current
+	assert.Zero(t, *after.Opened, "the open is gone")
+	assert.Zero(t, after.Clicked, "the click is gone")
+	assert.Equal(t, before.Untracked+1, after.Untracked, "the message counts as untracked")
 	assert.Zero(t, after.Revenue.Orders, "the Order has no credit")
-	assert.Equal(t, emailBefore.Opened.Value-1, emailAfter.Opened.Value, "the report lost the open")
-	assert.Equal(t, emailBefore.Cohort.Clicked-1, emailAfter.Cohort.Clicked, "and the click")
-	assert.Equal(t, emailBefore.Cohort.Tracked-1, emailAfter.Cohort.Tracked, "the message left the rates' cohort")
-	assert.Equal(t, emailBefore.Cohort.Untracked+1, emailAfter.Cohort.Untracked, "and is counted beside it")
+	// opens, clicked, tracked and untracked: the refusal takes the reader's message out of all but the last.
+	assert.Equal(t, []int{2, 1, 2, 0}, []int{emailBefore.Opened, emailBefore.Cohort.Clicked, emailBefore.Cohort.Tracked, emailBefore.Cohort.Untracked})
+	assert.Equal(t, []int{1, 0, 1, 1}, []int{emailAfter.Opened, emailAfter.Cohort.Clicked, emailAfter.Cohort.Tracked, emailAfter.Cohort.Untracked})
 }
 
 // The reach-back is idempotent: working it a second time, as a retry or a repeated refusal does,
@@ -74,7 +72,7 @@ func TestARefusalsReachBackTwiceChangesNothingMore(t *testing.T) {
 	env := testhelper.Setup(t)
 	refuseReader(t, env)
 	once := readerBroadcast(t, env)
-	emailOnce := emailReportOf(t, env, fixtures.ReaderMailOwnerEmail, fixtures.ReaderMailID).Current
+	emailOnce := emailReportOf(t, env, fixtures.ReaderMailID).Current
 
 	env.EnqueueJob(t, jobs.TrackingWithdrawalArgs{
 		WorkspaceID: fixtures.ReaderMailID, Channel: channels.Email, Destination: fixtures.ContactReaderMailReaderEmail,
@@ -82,33 +80,31 @@ func TestARefusalsReachBackTwiceChangesNothingMore(t *testing.T) {
 	env.PerformEnqueuedJobs(t, jobs.TrackingWithdrawalArgs{})
 
 	twice := readerBroadcast(t, env)
-	emailTwice := emailReportOf(t, env, fixtures.ReaderMailOwnerEmail, fixtures.ReaderMailID).Current
+	emailTwice := emailReportOf(t, env, fixtures.ReaderMailID).Current
 	assert.Equal(t, once, twice)
 	assert.Equal(t, emailOnce, emailTwice)
 }
 
-// What the open did stays (ADR 0120): the Enrollment the open started in an Automation triggered by
-// opens keeps its place in the Automation's results, while the open itself leaves the report.
+// What the open did stays (ADR 0120): the Enrollment an open started in an Automation triggered by
+// opens keeps its place in the Automation's results, while the open itself leaves the report. The
+// open and the Enrollment are rows of ReaderMail.
 func TestARefusalKeepsTheEnrollmentItsDestinationsOpenStarted(t *testing.T) {
 	env := testhelper.Setup(t)
-	const message = fixtures.OutboundMessageAutomationOnOpenID
-	trackingGet(t, env, openPath(t, env, message))
-	env.PerformEnqueuedJobs(t, jobs.EvaluateTriggerArgs{})
-	before := automationReport(t, env, fixtures.AutomationOnOpenID)
-	emailBefore := automationEmailFigures(t, before)
-	require.EqualValues(t, 1, emailBefore.Opens.Value, "the open was counted")
-	require.EqualValues(t, 1, before.Results.Current.Entered, "the open enrolled the Contact")
+	before := automationReport(t, env, fixtures.ReaderMailID, fixtures.AutomationReaderMailOnOpenID)
+	counted := automationEmailFigures(t, before)
+	require.Equal(t, 1, counted.Opens, "the open is counted")
+	require.Equal(t, 1, before.Results.Current.Entered, "the open enrolled the Contact")
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.ReaderMailID, apitokens.ScopeContactsWrite))
 
-	acme := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.AcmeID, apitokens.ScopeContactsWrite))
 	// test writes: the refusal recorded through /api is the operation whose effect on the report the test asserts
-	_, err := testhelper.RecordTracking(t.Context(), acme, externalapi.EngagementTrackingStateDenied, &externalapi.RecordEngagementTrackingInput{
-		Channel: externalapi.EngagementTrackingChannelEmail, Destination: "alice.automation@example.com",
+	_, err := testhelper.RecordTracking(t.Context(), c, externalapi.EngagementTrackingStateDenied, &externalapi.RecordEngagementTrackingInput{
+		Channel: externalapi.EngagementTrackingChannelEmail, Destination: "enrolled@readermail.test",
 	})
+
 	require.NoError(t, err)
 	env.PerformEnqueuedJobs(t, jobs.TrackingWithdrawalArgs{})
-
-	after := automationReport(t, env, fixtures.AutomationOnOpenID)
-	emailAfter := automationEmailFigures(t, after)
-	assert.Zero(t, emailAfter.Opens.Value, "the open is gone")
+	after := automationReport(t, env, fixtures.ReaderMailID, fixtures.AutomationReaderMailOnOpenID)
+	left := automationEmailFigures(t, after)
+	assert.Zero(t, left.Opens, "the open is gone")
 	assert.Equal(t, before.Results.Current.Entered, after.Results.Current.Entered, "the Enrollment stays")
 }

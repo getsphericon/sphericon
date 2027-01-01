@@ -2,15 +2,15 @@ package tracking_test
 
 import (
 	"net/http"
-	"strings"
 	"testing"
 	"time"
+
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/jobs"
@@ -34,84 +34,93 @@ func openPath(t *testing.T, env *testhelper.TestEnv, messageID int64) string {
 	return paths.OpenEndpoint.Link(token).String()
 }
 
-func linkClicks(t *testing.T, env *testhelper.TestEnv) map[string]int32 {
+func linkClicks(t *testing.T, env *testhelper.TestEnv) map[string]int {
 	t.Helper()
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	res, err := c.SiteBroadcastLinksList(t.Context(), siteapi.SiteBroadcastLinksListParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
-		BroadcastID: testhelper.EID[siteapi.EntityID](fixtures.BroadcastSentUntrackedID),
-	})
+	links, err := testhelper.Module[*broadcasts.Views](env).LinkClicksOf(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastSentUntrackedID)
 	require.NoError(t, err)
-	list := res
-	out := map[string]int32{}
-	for _, l := range list.Items {
-		out[l.URL] = l.Clicks
+	out := map[string]int{}
+	for _, l := range links {
+		out[l.URL] = l.Clicks.Clicks
 	}
 	return out
 }
 
+// engagedStats are the figures of the Broadcast, once the projection ran.
+func engagedStats(t *testing.T, env *testhelper.TestEnv, broadcastID int64) broadcasts.Stats {
+	t.Helper()
+	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
+	stats, err := testhelper.Module[*broadcasts.Module](env).StatsOf(t.Context(), env.DB.Scoped(fixtures.EngagedID), broadcastID)
+	require.NoError(t, err)
+	return stats[broadcastID]
+}
+
+// Every open is an Event, while the recipient's rollup is stamped and counted once: an open of a
+// message already opened.
 func TestEveryOpenIsAnEventAndTheRollupIsStampedOnce(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	path := openPath(t, env, fixtures.OutboundMessageTrackingSampleID)
+	pixel := openPath(t, env, fixtures.OutboundMessageEngagedOpenedID)
 
-	for range 3 {
-		rec := trackingGet(t, env, path)
-		assert.Equal(t, http.StatusOK, rec.Code)
-	}
+	rec := trackingGet(t, env, pixel)
 
-	opened := testhelper.Queued[*sendingevents.EmailEngagement](t, env, systemevent.EmailOpened)
-	messageIDs := lo.Map(opened, func(e *sendingevents.EmailEngagement, _ int) int64 { return e.OutboundMessageID })
-	sample := int64(fixtures.OutboundMessageTrackingSampleID)
-	require.Equal(t, []int64{sample, sample, sample}, messageIDs, "one email.opened Event per open")
-	for _, got := range opened {
-		assert.EqualValues(t, fixtures.BroadcastSentUntrackedID, got.BroadcastID)
-	}
-	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
-	require.NotNil(t, env.Unscoped.OutboundMessage.GetX(ctx, fixtures.OutboundMessageTrackingSampleID).OpenedAt)
-	stats := figures(t, env, fixtures.BroadcastSentUntrackedID)
+	assert.Equal(t, http.StatusOK, rec.Code)
+	opens := testhelper.Queued[*sendingevents.EmailEngagement](t, env, systemevent.EmailOpened)
+	opened := lo.Map(opens, func(e *sendingevents.EmailEngagement, _ int) [2]int64 {
+		return [2]int64{e.OutboundMessageID, e.BroadcastID}
+	})
+	assert.Equal(t, [][2]int64{{fixtures.OutboundMessageEngagedOpenedID, fixtures.BroadcastEngagedOpenedID}}, opened, "one email.opened Event per open")
+	stats := engagedStats(t, env, fixtures.BroadcastEngagedOpenedID)
 	assert.Equal(t, 1, stats.Opened, "unique opens count the recipient once")
+	message := env.Unscoped.OutboundMessage.GetX(t.Context(), fixtures.OutboundMessageEngagedOpenedID)
+	require.NotNil(t, message.OpenedAt)
+	assert.True(t, stampedAt.Equal(*message.OpenedAt), "the first open's stamp stays")
 }
 
 // The first open and the first click are stamped at the Instance clock's time, not the wall's.
-func TestOpenAndClickAreStampedAtTheInstanceClock(t *testing.T) {
+func TestAnOpenIsStampedAtTheInstanceClock(t *testing.T) {
 	at := time.Now().Add(time.Hour)
 	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return at }))
-	ctx := t.Context()
-	openAt := openPath(t, env, fixtures.OutboundMessageTrackingSampleID)
-	clickAt := clickPathTo(t, env, fixtures.OutboundMessageTrackingSampleID, linkA)
+	pixel := openPath(t, env, fixtures.OutboundMessageTrackingSampleID)
 
-	opened := trackingGet(t, env, openAt)
-	clicked := trackingGet(t, env, clickAt)
+	opened := trackingGet(t, env, pixel)
 
 	require.Equal(t, http.StatusOK, opened.Code)
+	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
+	msg := env.Unscoped.OutboundMessage.GetX(t.Context(), fixtures.OutboundMessageTrackingSampleID)
+	require.NotNil(t, msg.OpenedAt)
+	assert.WithinDuration(t, at, *msg.OpenedAt, time.Microsecond, "opened at the Instance clock")
+}
+
+func TestAClickIsStampedAtTheInstanceClock(t *testing.T) {
+	at := time.Now().Add(time.Hour)
+	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return at }))
+	link := clickPathTo(t, env, fixtures.OutboundMessageTrackingSampleID, linkA)
+
+	clicked := trackingGet(t, env, link)
+
 	require.Equal(t, http.StatusFound, clicked.Code)
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
-	msg := env.Unscoped.OutboundMessage.GetX(ctx, fixtures.OutboundMessageTrackingSampleID)
-	require.NotNil(t, msg.OpenedAt)
+	msg := env.Unscoped.OutboundMessage.GetX(t.Context(), fixtures.OutboundMessageTrackingSampleID)
 	require.NotNil(t, msg.ClickedAt)
-	assert.WithinDuration(t, at, *msg.OpenedAt, time.Microsecond, "opened at the Instance clock")
 	assert.WithinDuration(t, at, *msg.ClickedAt, time.Microsecond, "clicked at the Instance clock")
 }
 
+// Every click is an Event with its URL, the report lists the links, and the recipient counts once:
+// a click of another link by a recipient who already clicked.
 func TestEveryClickIsAnEventWithItsURLAndTheReportListsTheLinks(t *testing.T) {
 	env := testhelper.Setup(t)
+	link := clickPathTo(t, env, fixtures.OutboundMessageEngagedClickedID, linkB)
 
-	for _, dest := range []string{linkA, linkA, linkB} {
-		link, err := env.Tracker.ClickURL(env.Tracked(t, fixtures.OutboundMessageTrackingSampleID), dest)
-		require.NoError(t, err)
-		resp := trackingGet(t, env, strings.TrimPrefix(link, env.Tracker.Origin()))
-		assert.Equal(t, http.StatusFound, resp.Code)
-		assert.Equal(t, dest, resp.Header().Get("Location"))
-	}
+	resp := trackingGet(t, env, link)
 
-	clicked := testhelper.Queued[*sendingevents.MessageClick](t, env, systemevent.MessageClicked)
-	clickedURLs := lo.Map(clicked, func(e *sendingevents.MessageClick, _ int) string { return e.URL })
-	require.Equal(t, []string{linkA, linkA, linkB}, clickedURLs, "one message.clicked Event per click")
-	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
-	stats := figures(t, env, fixtures.BroadcastSentUntrackedID)
+	assert.Equal(t, http.StatusFound, resp.Code)
+	assert.Equal(t, linkB, resp.Header().Get("Location"))
+	clicks := testhelper.Queued[*sendingevents.MessageClick](t, env, systemevent.MessageClicked)
+	clickedURLs := lo.Map(clicks, func(e *sendingevents.MessageClick, _ int) string { return e.URL })
+	assert.Equal(t, []string{linkB}, clickedURLs, "one message.clicked Event per click")
+	stats := engagedStats(t, env, fixtures.BroadcastEngagedClickedID)
 	assert.Equal(t, 1, stats.Clicked, "unique clicks count the recipient once")
-
-	perLink := linkClicks(t, env)
-	assert.Equal(t, map[string]int32{linkA: 2, linkB: 1}, perLink)
+	links, err := testhelper.Module[*broadcasts.Views](env).LinkClicksOf(t.Context(), env.DB.Scoped(fixtures.EngagedID), fixtures.BroadcastEngagedClickedID)
+	require.NoError(t, err)
+	perLink := lo.SliceToMap(links, func(l broadcasts.LinkFigures) (string, int) { return l.URL, l.Clicks.Clicks })
+	assert.Equal(t, map[string]int{linkA: 1, linkB: 1}, perLink)
 }

@@ -3,6 +3,7 @@ package sources_test
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -98,6 +99,20 @@ func deliverSegmentOK(t *testing.T, env *testhelper.TestEnv, message string) {
 	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
 }
 
+// batchOf is the messages as one batch, which the source takes in their order.
+func batchOf(t *testing.T, messages ...string) string {
+	t.Helper()
+	items := lo.Map(messages, func(m string, _ int) json.RawMessage { return json.RawMessage(m) })
+	return testhelper.Document(t, map[string]any{"batch": items})
+}
+
+// segmentBatch delivers the recorded Segment messages to the Segment source as one batch.
+func segmentBatch(t *testing.T, env *testhelper.TestEnv, names ...string) {
+	t.Helper()
+	messages := lo.Map(names, func(name string, _ int) string { return recorded(t, "segment", name) })
+	deliverOK(t, env, delivery{path: segmentPath, key: segmentKey, body: batchOf(t, messages...)})
+}
+
 // storedEvents is the time and properties of each Event of action Stark has, in order, each on the
 // Contact user-1 names.
 func storedEvents(t *testing.T, env *testhelper.TestEnv, action string) []string {
@@ -168,51 +183,58 @@ func TestAMessageWithoutATimestampTakesItsOriginalTimestamp(t *testing.T) {
 	assert.Equal(t, []string{`2026-12-11T09:15:00Z {"format":"csv"}`}, stored)
 }
 
-func TestTheSameMessageIdRecordsOneEventAndAnswersSuccessBothTimes(t *testing.T) {
-	env := setup(t)
-	body := recorded(t, "segment", "track_server")
-
-	first := deliver(t, env, delivery{path: segmentPath, key: segmentKey, body: body})
-	second := deliver(t, env, delivery{path: segmentPath, key: segmentKey, body: body})
-
-	assert.Equal(t, http.StatusOK, first.Code)
-	assert.Equal(t, http.StatusOK, second.Code)
-	stored := storedEvents(t, env, "Subscription Renewed")
-	outcomes := attemptOutcomes(t, env, "segment")
-	assert.Equal(t, []string{`2026-12-11T11:30:00Z {"plan":"pro","seats":3}`}, stored)
-	assert.Equal(t, []string{"duplicate", "accepted"}, outcomes)
+// takenTrack is a track of the message id the Segment source has already taken (a receipt of
+// fixtures/event_receipts.yml).
+func takenTrack(t *testing.T) string {
+	t.Helper()
+	return testhelper.Document(t, map[string]any{
+		"type": "track", "messageId": "taken-1", "userId": "user-ada", "event": "Subscription Renewed", "timestamp": "2026-12-11T11:30:00Z",
+	})
 }
 
+func TestTheSameMessageIdRecordsOneEventAndAnswersSuccessBothTimes(t *testing.T) {
+	env := setup(t)
+
+	rec := deliver(t, env, delivery{path: segmentPath, key: segmentKey, body: takenTrack(t)})
+
+	assert.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+	stored := storedEvents(t, env, "Subscription Renewed")
+	outcomes := attemptOutcomes(t, env, "segment")
+	assert.Empty(t, stored, "the repeat records nothing")
+	assert.Equal(t, []string{"duplicate"}, outcomes)
+}
+
+// The message id the Segment source has taken is new to the RudderStack one.
 func TestAMessageIdIsDedupedInTheNamespaceOfItsOwnEventSource(t *testing.T) {
 	env := setup(t)
 
-	rudder := delivery{path: rudderPath, key: rudderKey, body: recorded(t, "rudderstack", "track_same_message_id")}
-	for range 2 {
-		deliverSegmentOK(t, env, "track_server")
-		deliverOK(t, env, rudder)
-	}
-	renewed := storedEvents(t, env, "Subscription Renewed")
-	paid := storedEvents(t, env, "Invoice Paid")
-	assert.Equal(t, []string{`2026-12-11T11:30:00Z {"plan":"pro","seats":3}`}, renewed)
-	assert.Equal(t, []string{`2026-12-11T11:30:00Z {"amount":4200}`}, paid)
+	deliverOK(t, env, delivery{path: rudderPath, key: rudderKey, body: takenTrack(t)})
+
+	outcomes := attemptOutcomes(t, env, "rudderstack")
+	stored, err := env.DB.Scoped(fixtures.StarkID).Event().Query().Where(event.Action("Subscription Renewed")).All(t.Context())
+	require.NoError(t, err)
+	actions := lo.Map(stored, func(e *ent.Event, _ int) string { return e.Action })
+	assert.Equal(t, []string{"accepted"}, outcomes)
+	assert.Equal(t, []string{"Subscription Renewed"}, actions)
 }
 
 func TestAKeyThatDoesNotMatchAnswers401(t *testing.T) {
-	env := setup(t)
-	body := recorded(t, "segment", "track_server")
-
 	for name, key := range map[string]string{
 		"none":                    "",
 		"not a key":               "nope",
 		"the right prefix":        "omes_starksegment_stark-segment-secret-1111111111111111111",
 		"the key of the platform": rudderKey,
 	} {
-		rec := deliver(t, env, delivery{path: segmentPath, key: key, body: body})
+		t.Run(name, func(t *testing.T) {
+			env := setup(t)
 
-		assert.Equal(t, http.StatusUnauthorized, rec.Code, name)
+			rec := deliver(t, env, delivery{path: segmentPath, key: key, body: recorded(t, "segment", "track_server")})
+
+			assert.Equal(t, http.StatusUnauthorized, rec.Code)
+			stored := storedEvents(t, env, "Subscription Renewed")
+			assert.Empty(t, stored)
+		})
 	}
-	stored := storedEvents(t, env, "Subscription Renewed")
-	assert.Empty(t, stored)
 }
 
 func TestARevokedKeyAnswers401(t *testing.T) {
@@ -225,8 +247,38 @@ func TestARevokedKeyAnswers401(t *testing.T) {
 	rec := deliverSegment(t, env, "track_server")
 
 	assert.Equal(t, http.StatusUnauthorized, rec.Code)
+	stored := storedEvents(t, env, "Subscription Renewed")
+	assert.Empty(t, stored)
 }
 
+// A second key of Stark's Segment source expires on 2026-06-01 at noon: it is good until that instant and not from it.
+func TestAKeyIsGoodUntilItExpires(t *testing.T) {
+	expiry := time.Date(2026, 6, 1, 12, 0, 0, 0, time.UTC)
+	const key = "omes_starkexpires_stark-expiring-secret-000000000000000000"
+	for _, tc := range []struct {
+		name string
+		at   time.Time
+		want int
+		kept []string
+	}{
+		{"a second before", expiry.Add(-time.Second), http.StatusOK, []string{"Subscription Renewed"}},
+		{"at the instant", expiry, http.StatusUnauthorized, nil},
+		{"a second after", expiry.Add(time.Second), http.StatusUnauthorized, nil},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return tc.at }))
+
+			rec := deliver(t, env, delivery{path: segmentPath, key: key, body: recorded(t, "segment", "track_server")})
+
+			assert.Equal(t, tc.want, rec.Code, rec.Body.String())
+			kept, err := env.DB.Scoped(fixtures.StarkID).Event().Query().Where(event.Action("Subscription Renewed")).Select(event.FieldAction).Strings(t.Context())
+			require.NoError(t, err)
+			assert.ElementsMatch(t, tc.kept, kept)
+		})
+	}
+}
+
+// request sequence: the failures of one address add up to the block the later requests meet.
 func TestRepeatedWrongKeysFromOneAddressAreBlockedBeforeTheKeyIsRead(t *testing.T) {
 	env := setup(t, testhelper.WithRateLimits(config.RateLimits{FailedAuth: 3}))
 	body := recorded(t, "segment", "track_server")
@@ -244,6 +296,7 @@ func TestRepeatedWrongKeysFromOneAddressAreBlockedBeforeTheKeyIsRead(t *testing.
 	assert.Equal(t, http.StatusOK, elsewhere.Code)
 }
 
+// request sequence: the deliveries before it spend the budget the last one is refused for.
 func TestOverTheEventSourcesBudgetAnswers429WithRetryAfterAndNotTheAPIsBudget(t *testing.T) {
 	const limit = 2
 	env := setup(t, testhelper.WithRateLimits(config.RateLimits{EventSource: limit, APIPerMinute: 1000}))
@@ -295,29 +348,34 @@ func TestAnOrderCompletedIsAnEventUnderItsOwnName(t *testing.T) {
 }
 
 func TestEveryRequestIsAnAttemptUnderItsPlatformAndNoRowHoldsTheKey(t *testing.T) {
-	env := setup(t)
 	leaky := strings.Replace(recorded(t, "segment", "track_server"), `"plan": "pro"`, `"plan": "`+segmentKey+`"`, 1)
-	deliver(t, env, delivery{path: segmentPath, key: segmentKey, body: leaky})
-	deliver(t, env, delivery{path: rudderPath, key: rudderKey, body: recorded(t, "rudderstack", "track_server")})
-	deliver(t, env, delivery{path: rudderPath, key: rudderKey, body: `{"type":"track","event":"x"}`})
+	for name, tc := range map[string]struct {
+		d       delivery
+		attempt string
+	}{
+		"a Key in the body": {delivery{path: segmentPath, key: segmentKey, body: leaky},
+			"segment|Subscription Renewed|node-5a3e9c21-8d17-4c6b-b0a4-91e3f7d2c5aa|user-1"},
+		"a track": {delivery{path: rudderPath, key: rudderKey, body: recorded(t, "rudderstack", "track_server")},
+			"rudderstack|Invoice Paid|go-3c8e1a5d-7f24-4b90-a6d3-1e5c9b7f2a48|user-1"},
+		"a refused message": {delivery{path: rudderPath, key: rudderKey, body: `{"type":"track","event":"x"}`},
+			"rudderstack|||"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := setup(t)
 
-	rows, err := env.DB.Scoped(fixtures.StarkID).TrackingAttempt().Query().Order(ent.Asc(trackingattempt.FieldID)).All(t.Context())
-	require.NoError(t, err)
+			deliver(t, env, tc.d)
 
-	sources := lo.Map(rows, func(r *ent.TrackingAttempt, _ int) string {
-		return r.Source
-	})
-	for _, r := range rows {
-		stored := r.String()
-		assert.NotContains(t, stored, "stark-segment-secret")
-		assert.NotContains(t, stored, "stark-rudderstack-secret")
+			rows, err := env.DB.Scoped(fixtures.StarkID).TrackingAttempt().Query().All(t.Context())
+			require.NoError(t, err)
+			attempts := lo.Map(rows, func(r *ent.TrackingAttempt, _ int) string {
+				return strings.Join([]string{r.Source, r.Action, r.ClientEventID, r.SubjectID}, "|")
+			})
+			stored := fmt.Sprint(rows)
+			assert.Equal(t, []string{tc.attempt}, attempts)
+			assert.NotContains(t, stored, "stark-segment-secret")
+			assert.NotContains(t, stored, "stark-rudderstack-secret")
+		})
 	}
-	require.Equal(t, []string{
-		"segment", "rudderstack", "rudderstack",
-	}, sources)
-	assert.Equal(t, "Subscription Renewed", rows[0].Action)
-	assert.Equal(t, "node-5a3e9c21-8d17-4c6b-b0a4-91e3f7d2c5aa", rows[0].ClientEventID)
-	assert.Equal(t, "user-1", rows[0].SubjectID)
 }
 
 func TestAnEventSourceAuthenticatesBeforeResolvingAnUnavailableAdapter(t *testing.T) {
@@ -325,19 +383,21 @@ func TestAnEventSourceAuthenticatesBeforeResolvingAnUnavailableAdapter(t *testin
 		{"segment", segmentPath, segmentKey, "Subscription Renewed"},
 		{"rudderstack", rudderPath, rudderKey, "Invoice Paid"},
 	} {
-		t.Run(platform.name, func(t *testing.T) {
-			env := setup(t, testhelper.WithConfig(func(c *config.Config) {
-				c.ProviderExecution = config.ProviderExecution{Allowed: []string{"vonage"}}
-			}))
-			body := recorded(t, platform.name, "track_server")
+		t.Run(platform.name+" untrusted", func(t *testing.T) {
+			env := setup(t, withoutEventSourceAdapters)
 
-			untrusted := deliver(t, env, delivery{path: platform.path, key: "invalid", body: body})
-			unavailable := deliver(t, env, delivery{path: platform.path, key: platform.key, body: body})
+			rec := deliver(t, env, delivery{path: platform.path, key: "invalid", body: recorded(t, platform.name, "track_server")})
 
-			require.Equal(t, http.StatusUnauthorized, untrusted.Code, untrusted.Body.String())
-			require.Equal(t, http.StatusServiceUnavailable, unavailable.Code, unavailable.Body.String())
-			assert.NotEmpty(t, unavailable.Header().Get("Retry-After"))
-			detail := problemOf(t, unavailable)
+			require.Equal(t, http.StatusUnauthorized, rec.Code, rec.Body.String())
+		})
+		t.Run(platform.name+" trusted", func(t *testing.T) {
+			env := setup(t, withoutEventSourceAdapters)
+
+			rec := deliver(t, env, delivery{path: platform.path, key: platform.key, body: recorded(t, platform.name, "track_server")})
+
+			require.Equal(t, http.StatusServiceUnavailable, rec.Code, rec.Body.String())
+			assert.NotEmpty(t, rec.Header().Get("Retry-After"))
+			detail := problemOf(t, rec)
 			outcomes := attemptOutcomes(t, env, platform.name)
 			stored := storedEvents(t, env, platform.action)
 			assert.Equal(t, "Event source adapter unavailable", detail)
@@ -346,3 +406,8 @@ func TestAnEventSourceAuthenticatesBeforeResolvingAnUnavailableAdapter(t *testin
 		})
 	}
 }
+
+// withoutEventSourceAdapters is an Instance that may execute no Event source's adapter.
+var withoutEventSourceAdapters = testhelper.WithConfig(func(c *config.Config) {
+	c.ProviderExecution = config.ProviderExecution{Allowed: []string{"vonage"}}
+})

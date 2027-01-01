@@ -67,109 +67,128 @@ func postEvent(t *testing.T, env *testhelper.TestEnv, key, user, pass, body stri
 var bounceExtra = map[string]any{"bounce": sesBounceOf("Permanent", "General", sesRecipient("alice@example.com"))}
 
 func TestSESEventPublishingHookRecordsWhatTheSNSFormWould(t *testing.T) {
-	env := setupHooks(t)
-	key := fixtures.IntegrationAcmeSesEventPublishingIngestKey
+	for _, tc := range []struct {
+		name, eventType, address, action string
+		detail                           map[string]any
+		suppressed                       bool
+	}{
+		{"a hard bounce suppresses", "Bounce", "alice@example.com", systemevent.EmailBounced, bounceExtra, true},
+		{"a complaint suppresses", "Complaint", "carol@example.com", systemevent.EmailComplained,
+			map[string]any{"complaint": map[string]any{"complainedRecipients": []any{sesRecipient("carol@example.com")}}}, true},
+		{"a delivery", "Delivery", "dave@example.com", systemevent.MessageDelivered,
+			map[string]any{"delivery": map[string]any{"recipients": []string{"dave@example.com"}}}, false},
+		{"a delay", "DeliveryDelay", "erin@example.com", systemevent.EmailDelayed,
+			map[string]any{"deliveryDelay": map[string]any{"delayType": "MailboxFull", "delayedRecipients": []any{sesRecipient("erin@example.com")}}}, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			env := setupHooks(t)
 
-	statuses := []int{
-		postEvent(t, env, key, "hook", "pw", sesEvent("Bounce", "e1", bounceExtra)).Code,
-		postEvent(t, env, key, "hook", "pw", sesEvent("Complaint", "e2", map[string]any{"complaint": map[string]any{"complainedRecipients": []any{sesRecipient("carol@example.com")}}})).Code,
-		postEvent(t, env, key, "hook", "pw", sesEvent("Delivery", "e3", map[string]any{"delivery": map[string]any{"recipients": []string{"dave@example.com"}}})).Code,
-		postEvent(t, env, key, "hook", "pw", sesEvent("DeliveryDelay", "e4", map[string]any{"deliveryDelay": map[string]any{"delayType": "MailboxFull", "delayedRecipients": []any{sesRecipient("erin@example.com")}}})).Code,
-		postEvent(t, env, key, "hook", "pw", sesEvent("Reject", "e5", map[string]any{"reject": map[string]any{"reason": "Bad content"}})).Code,
+			rec := postEvent(t, env, fixtures.IntegrationAcmeSesEventPublishingIngestKey, "hook", "pw", sesEvent(tc.eventType, "e1", tc.detail))
+
+			assert.Equal(t, http.StatusOK, rec.Code)
+			actions := deliveryActions(failuresFor(t, env, tc.address))
+			isSuppressed := suppressed(t, env, tc.address)
+			assert.Equal(t, []string{tc.action}, actions)
+			assert.Equal(t, tc.suppressed, isSuppressed)
+		})
 	}
-
-	assert.Equal(t, []int{200, 200, 200, 200, 200}, statuses)
-	bounced := deliveryActions(failuresFor(t, env, "alice@example.com"))
-	complained := deliveryActions(failuresFor(t, env, "carol@example.com"))
-	delivered := deliveryActions(failuresFor(t, env, "dave@example.com"))
-	delayed := deliveryActions(failuresFor(t, env, "erin@example.com"))
-	aliceSuppressed := suppressed(t, env, "alice@example.com")
-	carolSuppressed := suppressed(t, env, "carol@example.com")
-	assert.Equal(t, []string{systemevent.EmailBounced}, bounced)
-	assert.Equal(t, []string{systemevent.EmailComplained}, complained)
-	assert.Equal(t, []string{systemevent.MessageDelivered}, delivered)
-	assert.Equal(t, []string{systemevent.EmailDelayed}, delayed)
-	assert.True(t, aliceSuppressed, "a hard bounce suppresses")
-	assert.True(t, carolSuppressed, "a complaint suppresses")
 }
 
 func TestSESEventPublishingHookAnswers2xxAndRecordsNothingForOtherEvents(t *testing.T) {
-	env := setupHooks(t)
-	key := fixtures.IntegrationAcmeSesEventPublishingIngestKey
+	for eventType, detail := range map[string]map[string]any{
+		"Send":         nil,
+		"Open":         {"open": map[string]any{"ipAddress": "1.2.3.4"}},
+		"Click":        {"click": map[string]any{"link": "https://example.com"}},
+		"Subscription": nil,
+	} {
+		t.Run(eventType, func(t *testing.T) {
+			env := setupHooks(t)
 
-	statuses := []int{
-		postEvent(t, env, key, "hook", "pw", sesEvent("Send", "o1", nil)).Code,
-		postEvent(t, env, key, "hook", "pw", sesEvent("Open", "o2", map[string]any{"open": map[string]any{"ipAddress": "1.2.3.4"}})).Code,
-		postEvent(t, env, key, "hook", "pw", sesEvent("Click", "o3", map[string]any{"click": map[string]any{"link": "https://example.com"}})).Code,
-		postEvent(t, env, key, "hook", "pw", sesEvent("Subscription", "o4", nil)).Code,
+			rec := postEvent(t, env, fixtures.IntegrationAcmeSesEventPublishingIngestKey, "hook", "pw", sesEvent(eventType, "o1", detail))
+
+			assert.Equal(t, http.StatusOK, rec.Code)
+			recorded := testhelper.Queued[*sendingevents.MessageDelivery](t, env, deliveryNames...)
+			assert.Empty(t, recorded)
+		})
 	}
-
-	assert.Equal(t, []int{200, 200, 200, 200}, statuses)
-	recorded := testhelper.Queued[*sendingevents.MessageDelivery](t, env, deliveryNames...)
-	assert.Empty(t, recorded)
 }
 
 func TestSESEventPublishingHookRefusesBadCredentialsAndBodies(t *testing.T) {
-	env := setupHooks(t)
-	key := fixtures.IntegrationAcmeSesEventPublishingIngestKey
 	good := sesEvent("Bounce", "e1", bounceExtra)
+	for _, tc := range []struct {
+		name, user, pass, body string
+		status                 int
+	}{
+		{"no credentials", "", "", good, http.StatusForbidden},
+		{"wrong password", "hook", "wrong", good, http.StatusForbidden},
+		{"wrong user", "other", "pw", good, http.StatusForbidden},
+		{"no envelope", "hook", "pw", `{"eventType":"Bounce","mail":{}}`, http.StatusBadRequest},
+		{"not JSON", "hook", "pw", `nope`, http.StatusBadRequest},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			env := setupHooks(t)
 
-	statuses := map[string]int{
-		"no credentials": postEvent(t, env, key, "", "", good).Code,
-		"wrong password": postEvent(t, env, key, "hook", "wrong", good).Code,
-		"wrong user":     postEvent(t, env, key, "other", "pw", good).Code,
-		"no envelope":    postEvent(t, env, key, "hook", "pw", `{"eventType":"Bounce","mail":{}}`).Code,
-		"not JSON":       postEvent(t, env, key, "hook", "pw", `nope`).Code,
+			rec := postEvent(t, env, fixtures.IntegrationAcmeSesEventPublishingIngestKey, tc.user, tc.pass, tc.body)
+
+			assert.Equal(t, tc.status, rec.Code)
+			recorded := testhelper.Queued[*sendingevents.MessageDelivery](t, env, deliveryNames...)
+			assert.Empty(t, recorded)
+		})
 	}
-
-	assert.Equal(t, map[string]int{
-		"no credentials": http.StatusForbidden, "wrong password": http.StatusForbidden, "wrong user": http.StatusForbidden,
-		"no envelope": http.StatusBadRequest, "not JSON": http.StatusBadRequest,
-	}, statuses)
-	recorded := testhelper.Queued[*sendingevents.MessageDelivery](t, env, deliveryNames...)
-	assert.Empty(t, recorded)
 }
 
+// A redelivered event, whose receipt is taken (fixtures/event_receipts.yml), records nothing.
 func TestSESEventPublishingHookRecordsARedeliveredEventOnce(t *testing.T) {
 	for mode, options := range map[string][]testhelper.Option{
 		"embedded": nil, "remote": {testhelper.RemoteProviderExecution()},
 	} {
 		t.Run(mode, func(t *testing.T) {
 			env := testhelper.Setup(t, options...)
-			body := sesEvent("Bounce", "same", bounceExtra)
+			body := sesEvent("Bounce", "taken-bounce", bounceExtra)
 
-			first := postEvent(t, env, fixtures.IntegrationAcmeSesEventPublishingIngestKey, "hook", "pw", body)
-			second := postEvent(t, env, fixtures.IntegrationAcmeSesEventPublishingIngestKey, "hook", "pw", body)
+			rec := postEvent(t, env, fixtures.IntegrationAcmeSesEventPublishingIngestKey, "hook", "pw", body)
 
-			assert.Equal(t, http.StatusOK, first.Code)
-			assert.Equal(t, http.StatusOK, second.Code)
-			bounced := deliveryActions(failuresFor(t, env, "alice@example.com"))
-			assert.Equal(t, []string{systemevent.EmailBounced}, bounced)
+			assert.Equal(t, http.StatusOK, rec.Code)
+			bounced := failuresFor(t, env, "alice@example.com")
+			assert.Empty(t, bounced)
 		})
 	}
 }
 
 func TestSESEventPublishingHookAcceptsBothPasswordsWhileRotating(t *testing.T) {
-	env := setupHooks(t)
-	key := fixtures.IntegrationAcmeSesEventPublishingRotatingIngestKey
+	for _, tc := range []struct {
+		password string
+		status   int
+	}{{"pw-new", http.StatusOK}, {"pw-old", http.StatusOK}, {"pw", http.StatusForbidden}} {
+		t.Run(tc.password, func(t *testing.T) {
+			env := setupHooks(t)
 
-	statuses := []int{
-		postEvent(t, env, key, "hook", "pw-new", sesEvent("Send", "a", nil)).Code,
-		postEvent(t, env, key, "hook", "pw-old", sesEvent("Send", "b", nil)).Code,
-		postEvent(t, env, key, "hook", "pw", sesEvent("Send", "c", nil)).Code,
+			rec := postEvent(t, env, fixtures.IntegrationAcmeSesEventPublishingRotatingIngestKey, "hook", tc.password, sesEvent("Send", "a", nil))
+
+			assert.Equal(t, tc.status, rec.Code)
+		})
 	}
-
-	assert.Equal(t, []int{http.StatusOK, http.StatusOK, http.StatusForbidden}, statuses)
 }
 
 func TestSESHooksRefuseTheOtherFormsBody(t *testing.T) {
-	env := setupHooks(t)
+	t.Run("an SNS envelope is no EventBridge event", func(t *testing.T) {
+		env := setupHooks(t)
 
-	sns := postEvent(t, env, fixtures.IntegrationAcmeSesEventPublishingIngestKey, "hook", "pw", snsNotification(t, "hard-bounce"))
-	raw := postSNS(t, env, fixtures.IntegrationAcmeSesIngestKey, sesEvent("Bounce", "e1", bounceExtra))
+		rec := postEvent(t, env, fixtures.IntegrationAcmeSesEventPublishingIngestKey, "hook", "pw", snsNotification(t, "hard-bounce"))
 
-	assert.Equal(t, http.StatusBadRequest, sns.Code, "an SNS envelope is no EventBridge event")
-	assert.Equal(t, http.StatusForbidden, raw.Code, "a raw event is no signed SNS message")
+		assert.Equal(t, http.StatusBadRequest, rec.Code)
+		queued := queuedNames(t, env)
+		assert.Empty(t, queued)
+	})
+	t.Run("a raw event is no signed SNS message", func(t *testing.T) {
+		env := setupHooks(t)
+
+		rec := postSNS(t, env, fixtures.IntegrationAcmeSesIngestKey, sesEvent("Bounce", "e1", bounceExtra))
+
+		assert.Equal(t, http.StatusForbidden, rec.Code)
+		queued := queuedNames(t, env)
+		assert.Empty(t, queued)
+	})
 }
 
 // notice is what a Delivery notice records of an event, without the ids that name where it came
@@ -226,61 +245,67 @@ func TestSESEventPublishingHookRecordsTheSameNoticesAsTheSNSFormForTheSameEvent(
 }
 
 func TestSESEventPublishingHookRecordsARenderingFailureAndARejectAsDrops(t *testing.T) {
-	env := setupHooks(t)
-	key := fixtures.IntegrationAcmeSesEventPublishingIngestKey
-	rendering := eventBridge("r1", `{"eventType":"Rendering Failure","mail":{"source":"hello@codebasics.dev","destination":["bob@example.com","cy@example.com"]},"failure":{"errorMessage":"Missing variable: name"}}`)
-	reject := eventBridge("r2", `{"eventType":"Reject","mail":{"source":"hello@codebasics.dev","destination":["dee@example.com"]},"reject":{"reason":"Bad content"}}`)
+	for _, tc := range []struct {
+		name, event string
+		want        []notice
+	}{
+		{"a rendering failure", `{"eventType":"Rendering Failure","mail":{"source":"hello@codebasics.dev","destination":["bob@example.com","cy@example.com"]},"failure":{"errorMessage":"Missing variable: name"}}`,
+			[]notice{
+				{"bob@example.com", systemevent.EmailDropped, "", "", "Missing variable: name", "codebasics.dev", "ses"},
+				{"cy@example.com", systemevent.EmailDropped, "", "", "Missing variable: name", "codebasics.dev", "ses"},
+			}},
+		{"a reject", `{"eventType":"Reject","mail":{"source":"hello@codebasics.dev","destination":["dee@example.com"]},"reject":{"reason":"Bad content"}}`,
+			[]notice{{"dee@example.com", systemevent.EmailDropped, "", "", "Bad content", "codebasics.dev", "ses"}}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			env := setupHooks(t)
 
-	failure := postEvent(t, env, key, "hook", "pw", rendering)
-	rejected := postEvent(t, env, key, "hook", "pw", reject)
+			rec := postEvent(t, env, fixtures.IntegrationAcmeSesEventPublishingIngestKey, "hook", "pw", eventBridge("r1", tc.event))
 
-	require.Equal(t, http.StatusOK, failure.Code)
-	require.Equal(t, http.StatusOK, rejected.Code)
-	recorded := noticesOf(t, env)
-	assert.Equal(t, []notice{
-		{"bob@example.com", systemevent.EmailDropped, "", "", "Missing variable: name", "codebasics.dev", "ses"},
-		{"cy@example.com", systemevent.EmailDropped, "", "", "Missing variable: name", "codebasics.dev", "ses"},
-		{"dee@example.com", systemevent.EmailDropped, "", "", "Bad content", "codebasics.dev", "ses"},
-	}, recorded)
+			require.Equal(t, http.StatusOK, rec.Code)
+			recorded := noticesOf(t, env)
+			assert.Equal(t, tc.want, recorded)
+		})
+	}
 }
 
 func TestSESEventPublishingHookReadsATransientBouncesSubTypeAsItsStatusCode(t *testing.T) {
-	env := setupHooks(t)
-	key := fixtures.IntegrationAcmeSesEventPublishingIngestKey
-	transient := func(id, subType, address string) string {
-		return eventBridge(id, wireJSON(map[string]any{"eventType": "Bounce", "mail": sesSource, "bounce": sesBounceOf("Transient", subType, sesRecipient(address))}))
-	}
+	for _, tc := range []struct{ subType, code, kind string }{
+		{"MailboxFull", "4.2.2", "soft"},
+		{"MessageTooLarge", "4.3.4", "sender"},
+		{"ContentRejected", "4.6.0", "sender"},
+		{"General", "", "soft"},
+	} {
+		t.Run(tc.subType, func(t *testing.T) {
+			env := setupHooks(t)
+			body := eventBridge("t1", wireJSON(map[string]any{"eventType": "Bounce", "mail": sesSource, "bounce": sesBounceOf("Transient", tc.subType, sesRecipient("full@example.com"))}))
 
-	statuses := []int{
-		postEvent(t, env, key, "hook", "pw", transient("t1", "MailboxFull", "full@example.com")).Code,
-		postEvent(t, env, key, "hook", "pw", transient("t2", "MessageTooLarge", "large@example.com")).Code,
-		postEvent(t, env, key, "hook", "pw", transient("t3", "ContentRejected", "content@example.com")).Code,
-		postEvent(t, env, key, "hook", "pw", transient("t4", "General", "general@example.com")).Code,
-	}
+			rec := postEvent(t, env, fixtures.IntegrationAcmeSesEventPublishingIngestKey, "hook", "pw", body)
 
-	require.Equal(t, []int{200, 200, 200, 200}, statuses)
-	recorded := noticesOf(t, env)
-	codes := lo.Map(recorded, func(n notice, _ int) string { return n.StatusCode })
-	kinds := lo.Map(recorded, func(n notice, _ int) string { return n.BounceKind })
-	assert.Equal(t, []string{"4.2.2", "4.3.4", "4.6.0", ""}, codes)
-	assert.Equal(t, []string{"soft", "sender", "sender", "soft"}, kinds)
-	addressSuppressed := suppressed(t, env, "full@example.com")
-	assert.False(t, addressSuppressed, "a transient bounce never suppresses")
+			require.Equal(t, http.StatusOK, rec.Code)
+			recorded := noticesOf(t, env)
+			codes := lo.Map(recorded, func(n notice, _ int) string { return n.StatusCode })
+			kinds := lo.Map(recorded, func(n notice, _ int) string { return n.BounceKind })
+			addressSuppressed := suppressed(t, env, "full@example.com")
+			assert.Equal(t, []string{tc.code}, codes)
+			assert.Equal(t, []string{tc.kind}, kinds)
+			assert.False(t, addressSuppressed, "a transient bounce never suppresses")
+		})
+	}
 }
 
+// A callback is deduplicated per recipient: the first recipient's receipt is taken
+// (fixtures/event_receipts.yml), so the redelivery records the others alone, one notice each.
 func TestSESEventPublishingHookRecordsOneNoticePerRecipientOnceAcrossRedeliveries(t *testing.T) {
 	env := setupHooks(t)
-	key := fixtures.IntegrationAcmeSesEventPublishingIngestKey
-	body := eventBridge("two", `{"eventType":"Bounce","mail":{"source":"hello@codebasics.dev"},"bounce":{"bounceType":"Permanent","bounceSubType":"General","bouncedRecipients":[{"emailAddress":"a@example.com"},{"emailAddress":"b@example.com"}]}}`)
+	body := eventBridge("two", `{"eventType":"Bounce","mail":{"source":"hello@codebasics.dev"},"bounce":{"bounceType":"Permanent","bounceSubType":"General","bouncedRecipients":[{"emailAddress":"a@example.com"},{"emailAddress":"b@example.com"},{"emailAddress":"c@example.com"}]}}`)
 
-	first := postEvent(t, env, key, "hook", "pw", body)
-	second := postEvent(t, env, key, "hook", "pw", body)
+	rec := postEvent(t, env, fixtures.IntegrationAcmeSesEventPublishingIngestKey, "hook", "pw", body)
 
-	require.Equal(t, http.StatusOK, first.Code)
-	require.Equal(t, http.StatusOK, second.Code)
+	require.Equal(t, http.StatusOK, rec.Code)
 	recorded := testhelper.Queued[*sendingevents.MessageDelivery](t, env, deliveryNames...)
 	recipients := lo.Map(recorded, func(e *sendingevents.MessageDelivery, _ int) string { return e.Email })
-	assert.Equal(t, []string{"a@example.com", "b@example.com"}, recipients, "one notice per recipient, none again for the redelivery")
+	assert.ElementsMatch(t, []string{"b@example.com", "c@example.com"}, recipients)
 }
 
 func TestSESEventPublishingHookRecognizesATestSendByTagOrHeaderWithoutAMessageID(t *testing.T) {
@@ -341,23 +366,24 @@ func TestSESEventPublishingHookLeavesTheMessageAloneOnANoticeOfACopy(t *testing.
 	}
 }
 
-func TestSESEventPublishingHookAcceptsOnlyTheNewPasswordOnceTheOldOneIsRetired(t *testing.T) {
+// Retiring leaves the hook the new password alone to check a callback against.
+func TestRetiringASecretKeepsTheNewPasswordAlone(t *testing.T) {
 	env := setupHooks(t)
-	key := fixtures.IntegrationAcmeSesEventPublishingRotatingIngestKey
 	c := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite)
-
-	before := []int{
-		postEvent(t, env, key, "hook", "pw-new", sesEvent("Send", "a", nil)).Code,
-		postEvent(t, env, key, "hook", "pw-old", sesEvent("Send", "b", nil)).Code,
+	id := int64(fixtures.IntegrationAcmeSesEventPublishingRotatingID)
+	params := externalapi.IntegrationsUpdateParams{
+		IntegrationID: testhelper.EID[externalapi.EntityID](id), IfMatch: testhelper.ETag(env.IntegrationRevision(t.Context(), t, id)),
 	}
-	updateIntegration(t, c, fixtures.IntegrationAcmeSesEventPublishingRotatingID, &externalapi.UpdateIntegrationInput{RetireSecrets: externalapi.NewOptBool(true)})
-	after := []int{
-		postEvent(t, env, key, "hook", "pw-new", sesEvent("Send", "c", nil)).Code,
-		postEvent(t, env, key, "hook", "pw-old", sesEvent("Send", "d", nil)).Code,
-	}
+	form := &externalapi.UpdateIntegrationInput{RetireSecrets: externalapi.NewOptBool(true)}
 
-	assert.Equal(t, []int{http.StatusOK, http.StatusOK}, before)
-	assert.Equal(t, []int{http.StatusOK, http.StatusForbidden}, after)
+	// test writes: retiring the previous topic is the operation under test
+	res, err := c.IntegrationsUpdate(t.Context(), form, params)
+
+	require.NoError(t, err)
+	retiring := retiringOf(t, &res.Response)
+	stored := inboundSettingsOf(t, env, id)
+	assert.Empty(t, retiring)
+	assert.JSONEq(t, `{"values":{"user":"hook"},"secrets":{"password":{"current":"pw-new"}}}`, stored)
 }
 
 func TestSESEventPublishingHookStillSuppressesOtherPermanentBounces(t *testing.T) {

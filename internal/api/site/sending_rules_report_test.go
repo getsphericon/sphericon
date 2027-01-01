@@ -107,3 +107,16 @@ func TestTheAutomationReportCountsEachStepsSkippedByReasonAndItsWaitingByCause(t
 
 // holdingEmailStepID is the id of the email Step of AutomationHolding's version (fixtures/automation_versions.yml).
 const holdingEmailStepID = "1c7f087b-436d-5b5a-b11e-da4433bba846"
+
+// Two machine opens of Engaged's Automation are rows (fixtures/events.yml).
+func TestTheAutomationReportCountsMachineOpens(t *testing.T) {
+	env := testhelper.Setup(t)
+	owner := env.SiteActor(t, fixtures.RelayworksOwnerEmail)
+	params := siteapi.SiteAutomationReportsGetParams{WorkspaceID: eid(fixtures.EngagedID), AutomationID: eid(fixtures.AutomationEngagedSeparateID)}
+
+	report, err := owner.SiteAutomationReportsGet(t.Context(), params)
+
+	require.NoError(t, err)
+	require.NotEmpty(t, report.Channels)
+	assert.Equal(t, int32(2), report.Channels[0].OneOf.AutomationEmailFigures.MachineOpens.Value)
+}

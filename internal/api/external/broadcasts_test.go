@@ -409,3 +409,15 @@ func TestExternalBroadcastCancelRefusesWhatIsNotSending(t *testing.T) {
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 	assert.Equal(t, sendstate.Draft, env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID).SendState)
 }
+
+// Machines opened two messages of Scanned's Broadcast (fixtures/events.yml).
+func TestExternalEmailBroadcastReportCountsMachineOpens(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.ScannedID, apitokens.ScopeBroadcastsRead))
+	params := externalapi.EmailBroadcastsReportParams{BroadcastID: testhelper.EID[externalapi.EntityID](fixtures.BroadcastScannedID)}
+
+	report, err := c.EmailBroadcastsReport(t.Context(), params)
+
+	require.NoError(t, err)
+	assert.Equal(t, int32(2), report.MachineOpenedCount.Value.Value)
+}

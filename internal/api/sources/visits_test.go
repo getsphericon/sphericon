@@ -35,12 +35,10 @@ var (
 	namedPerson     = map[string]any{"userId": "user-1"}
 )
 
-// deliverMessages delivers each message to the Segment source, in order.
+// deliverMessages delivers the messages to the Segment source as one batch, in order.
 func deliverMessages(t *testing.T, env *testhelper.TestEnv, messages ...string) {
 	t.Helper()
-	for _, message := range messages {
-		deliverOK(t, env, delivery{path: segmentPath, key: segmentKey, body: message})
-	}
+	deliverOK(t, env, delivery{path: segmentPath, key: segmentKey, body: batchOf(t, messages...)})
 }
 
 // visits is "<time> <properties>" of each visit of the Workspace, in the order they happened.

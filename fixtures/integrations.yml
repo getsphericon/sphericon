@@ -5252,3 +5252,74 @@
   workspace_id: 4600100
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Relayworks: Integrations whose state the Ingest hook's tests start from (internal/api/hooks).
+- id: 4800000 # fixture: IntegrationRelayworksDefault
+  revision: 1
+  ingest_key: omik_test_integrationrelayworksdefault
+  name: Relayworks SMTP
+  channel: email
+  connection_id: 4800000
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@relayworks.test\"},\"address\":\"hello@relayworks.test\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 4800000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4800001 # fixture: IntegrationRelayworksPostmark
+  revision: 1
+  ingest_key: omik_test_integrationrelayworkspostmark
+  name: Relayworks Postmark
+  channel: email
+  connection_id: 4800001
+  config_encrypted: '{{ encrypt "{\"providerId\":\"postmark\",\"channel\":\"email\",\"values\":{\"from\":\"hello@relayworks.test\"},\"address\":\"hello@relayworks.test\"}" }}'
+  inbound_adapter: postmark
+  inbound_settings_encrypted: '{{ encrypt "{\"values\":{\"user\":\"postmark-user\"},\"secrets\":{\"password\":{\"current\":\"postmark-test-token-0123456789\"}}}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 4800000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Its last Delivery notice arrived the day before the hook tests' clock.
+- id: 4800002 # fixture: IntegrationRelayworksNoticed
+  revision: 1
+  ingest_key: omik_test_integrationrelayworksnoticed
+  name: Relayworks noticed
+  channel: email
+  connection_id: 4800002
+  config_encrypted: '{{ encrypt "{\"providerId\":\"ses\",\"channel\":\"email\",\"values\":{\"from\":\"hello@relayworks.test\"},\"address\":\"hello@relayworks.test\"}" }}'
+  inbound_adapter: eventPublishing
+  inbound_settings_encrypted: '{{ encrypt "{\"values\":{\"user\":\"hook\"},\"secrets\":{\"password\":{\"current\":\"secret-A0123456789\"}}}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 4800000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Its Key rotation of the hook tests' clock keeps the previous key for a day (integration_key_rotations.yml).
+- id: 4800003 # fixture: IntegrationRelayworksRotating
+  revision: 1
+  ingest_key: omik_test_integrationrelayworksrotating
+  name: Relayworks rotating
+  channel: email
+  connection_id: 4800002
+  config_encrypted: '{{ encrypt "{\"providerId\":\"ses\",\"channel\":\"email\",\"values\":{\"from\":\"hello@relayworks.test\"},\"address\":\"hello@relayworks.test\"}" }}'
+  inbound_adapter: eventPublishing
+  inbound_settings_encrypted: '{{ encrypt "{\"values\":{\"user\":\"hook\"},\"secrets\":{\"password\":{\"current\":\"secret-A0123456789\"}}}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 4800000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4800004 # fixture: IntegrationRelayworksSns
+  revision: 1
+  ingest_key: omik_test_integrationrelaywokssns
+  name: Relayworks SES notifications
+  channel: email
+  connection_id: 4800002
+  config_encrypted: '{{ encrypt "{\"providerId\":\"ses\",\"channel\":\"email\",\"values\":{\"from\":\"hello@relayworks.test\"},\"address\":\"hello@relayworks.test\"}" }}'
+  inbound_adapter: sns
+  inbound_settings_encrypted: '{{ encrypt "{\"values\":{\"topic\":\"arn:aws:sns:eu-west-1:123456789012:acme-ses-events\"}}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 4800000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

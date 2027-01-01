@@ -3,51 +3,69 @@ package tracking_test
 import (
 	"testing"
 
+	"github.com/getsphericon/sphericon/internal/kernel/reportday"
+	"github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
+
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-func TestAnalyticsCountsMachineOpenedMessagesBesideHumanOpens(t *testing.T) {
+// scannedHours are the opens by hour of Scanned's last 30 days.
+func scannedHours(t *testing.T, env *testhelper.TestEnv) *analyticsreport.OpensByHour {
+	t.Helper()
+	report, err := testhelper.Module[*analyticsreport.UseCase](env).OpensByHour(t.Context(), env.DB.Scoped(fixtures.ScannedID), reportday.Last(30))
+	require.NoError(t, err)
+	return report
+}
+
+// scannedEmail is Scanned's email report of the last 30 days, once the projection ran.
+func scannedEmail(t *testing.T, env *testhelper.TestEnv) *analyticsreport.EmailReport {
+	t.Helper()
+	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
+	report, err := testhelper.Module[*analyticsreport.UseCase](env).Email(t.Context(), env.DB.Scoped(fixtures.ScannedID), reportday.Last(30))
+	require.NoError(t, err)
+	return report
+}
+
+// Scanned's rows are machine opens of two messages of a Broadcast, of a transactional message and
+// of one sent outside both periods: only the two of the send cohort are counted, and they are no
+// opens, on the analytics report and on the Broadcast's.
+func TestMachineOpensOfTheSendCohortAreCountedBesideNoOpens(t *testing.T) {
 	env := testhelper.Setup(t)
-	client := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	email := func() *siteapi.SiteAnalyticsEmailReport {
-		t.Helper()
-		report, err := client.SiteAnalyticsEmailReport(t.Context(), siteapi.SiteAnalyticsEmailReportParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-		require.NoError(t, err)
-		return report
-	}
-	hours := func() *siteapi.SiteAnalyticsOpensByHour {
-		t.Helper()
-		report, err := client.SiteAnalyticsOpensByHour(t.Context(), siteapi.SiteAnalyticsOpensByHourParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-		require.NoError(t, err)
-		return report
-	}
-	before, beforeHours := email(), hours()
-	first := openPath(t, env, fixtures.OutboundMessageUnengagedFirstID)
-	hit(t, env, first, scannerUA, personAddr)
-	hit(t, env, first, personUA, relayAddr)
-	hit(t, env, openPath(t, env, fixtures.OutboundMessageUnengagedSecondID), scannerUA, personAddr)
-	hit(t, env, openPath(t, env, fixtures.OutboundMessageWelcomeID), scannerUA, personAddr)        // transactional
-	hit(t, env, openPath(t, env, fixtures.OutboundMessageTrackingSampleID), scannerUA, personAddr) // outside both periods
-	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
 
-	after, afterHours := email(), hours()
-	want := before.Current
-	want.MachineOpened = siteapi.OpenCount{Value: 2, Confidence: siteapi.FigureConfidenceLow}
-	assert.Equal(t, want, after.Current, "only the distinct machine-opened messages in the send cohort change")
-	assert.Equal(t, before.Previous, after.Previous)
-	assert.Equal(t, before.Timeseries, after.Timeseries)
-	assert.Equal(t, beforeHours, afterHours)
+	email := scannedEmail(t, env)
 
-	wantOpened := before.Current.Opened.Value + 1
-	hit(t, env, first, personUA, personAddr)
-	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
-	both := email()
-	assert.Equal(t, want.MachineOpened, both.Current.MachineOpened)
-	assert.Equal(t, wantOpened, both.Current.Opened.Value)
+	hours := scannedHours(t, env)
+	report := broadcastReport(t, env)
+	opened := lo.SumBy(email.Series, func(p analyticsreport.EmailPoint) int { return p.Opened })
+	assert.Equal(t, 2, email.Current.MachineOpened)
+	assert.Zero(t, email.Current.Opened)
+	assert.Zero(t, email.Previous.MachineOpened)
+	assert.Zero(t, opened)
+	assert.Zero(t, hours.Total)
+	assert.Equal(t, new(2), report.MachineOpenedCount)
+	assert.Equal(t, new(0), report.Opened)
+	assert.Equal(t, new(float32(0)), report.OpenRate)
+}
+
+// A person's open of a message a machine already opened counts once as an open, and the message
+// stays one machine-opened message.
+func TestAPersonsOpenCountsBesideTheMachinesOfTheSameMessage(t *testing.T) {
+	env := testhelper.Setup(t)
+	pixel := openPath(t, env, fixtures.OutboundMessageScannedFirstID)
+
+	hit(t, env, pixel, personUA, personAddr)
+
+	email := scannedEmail(t, env)
+	report := broadcastReport(t, env)
+	assert.Equal(t, 2, email.Current.MachineOpened)
+	assert.Equal(t, 1, email.Current.Opened)
+	assert.Equal(t, new(2), report.MachineOpenedCount)
+	assert.Equal(t, new(1), report.Opened)
+	assert.Equal(t, new(float32(0.5)), report.OpenRate)
 }

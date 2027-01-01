@@ -5,11 +5,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -47,26 +45,17 @@ func TestSESRefusalFromItsSuppressionListIsADropInBothForms(t *testing.T) {
 				})
 
 				code := post(t, env, signer, "evt-1", event)
+
 				require.Equal(t, http.StatusOK, code)
 				clock.Advance(time.Minute)
-
-				owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-				workspace := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
-				events := testhelper.EventsOfAddress(t, owner, fixtures.AcmeID, address, systemevent.EmailDropped)
-				dropped := lo.Map(events, func(e siteapi.SiteEventResource, _ int) string { return e.Action })
-				require.Equal(t, []string{systemevent.EmailDropped}, dropped)
-				assert.JSONEq(t, `"`+reason+`"`, string(events[0].Properties.Value["reason"]))
-				suppressions, err := owner.SiteSuppressionsList(t.Context(), siteapi.SiteSuppressionsListParams{WorkspaceID: workspace})
-				require.NoError(t, err)
-				listed := lo.ContainsBy(suppressions.Items, func(s siteapi.SiteSuppressionResource) bool { return s.Destination == address })
+				got := failuresFor(t, env, address)
+				actions := deliveryActions(got)
+				require.Equal(t, []string{systemevent.EmailDropped}, actions)
+				assert.Equal(t, reason, got[0].Reason)
+				listed := suppressed(t, env, address)
 				assert.False(t, listed)
-				report, err := owner.SiteAnalyticsDeliverability(t.Context(), siteapi.SiteAnalyticsDeliverabilityParams{WorkspaceID: workspace})
-				require.NoError(t, err)
-				for _, d := range report.Domains {
-					assert.Zero(t, d.BounceRate.Numerator, d.Domain)
-				}
-				apiBounces := apiCodebasicsRates(t, env).BounceRate.Numerator
-				assert.Zero(t, apiBounces)
+				rates := ratesOfDomain(t, env, fixtures.SendingDomainCodebasicsDomain)
+				assert.Equal(t, 0, rates.Bounce.Numerator)
 			})
 		}
 	}

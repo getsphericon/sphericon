@@ -2,15 +2,18 @@ package tracking_test
 
 import (
 	"testing"
+	"time"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -18,105 +21,109 @@ import (
 // A default turned to dont_track withdraws the tracking of the messages already sent to every
 // Destination without a granted, and deletes nothing (ADR 0120): they leave the rates, their
 // recorded opens stay. A default turned back to track restores nothing and applies to the messages
-// rendered from then on.
+// rendered from then on. Each test starts from the rows a turn left, in a Workspace of its own.
 
-// withdraw works the queued withdrawals of tracking, as the job runner does.
-func withdraw(t *testing.T, env *testhelper.TestEnv) {
+// withdraw works the withdrawal the turn of the Workspace's default at `turned` queued, as the job
+// runner does.
+func withdraw(t *testing.T, env *testhelper.TestEnv, workspaceID int64, turned time.Time) {
 	t.Helper()
+	env.EnqueueJob(t, outboundmessages.WithdrawUngrantedArgs{WorkspaceID: workspaceID, Before: turned})
 	env.PerformEnqueuedJobs(t, outboundmessages.WithdrawUngrantedArgs{})
 }
 
-// opensOf lists the opens recorded of address in the shop's Workspace, as its Owner reads the Events.
-func opensOf(t *testing.T, env *testhelper.TestEnv, shop consentShop, address string) []siteapi.SiteEventResource {
+// setDefault sets the Workspace's Engagement tracking default through /ui, as its Owner does.
+func setDefault(t *testing.T, env *testhelper.TestEnv, workspaceID int64, d siteapi.EngagementTrackingDecision) {
 	t.Helper()
-	owner := env.SiteActor(t, shop.owner)
-	return testhelper.EventsOfAddress(t, owner, shop.workspace, address, string(systemevent.EmailOpened))
+	owner := env.SiteActor(t, fixtures.RelayworksOwnerEmail)
+	// test writes: changing the Workspace default is the operation whose effect on the messages the test asserts
+	_, err := owner.SiteWorkspacesSetEngagementTrackingDefault(t.Context(), &siteapi.SiteSetEngagementTrackingDefaultInput{
+		EngagementTrackingDefault: d,
+	}, siteapi.SiteWorkspacesSetEngagementTrackingDefaultParams{WorkspaceID: testhelper.EID[siteapi.EntityID](workspaceID)})
+	require.NoError(t, err)
 }
 
-// Messages sent under track, then the default turned to dont_track: the message of the Destination
-// with no consent counts as untracked in the report, the one of the Destination that granted stays
-// tracked, and the open recorded of the withdrawn message is still there.
+// recordedOpen is an email.opened as it is stored.
+type recordedOpen struct {
+	id          int64
+	destination string
+	machine     bool
+}
+
+// Turned is under dont_track, its messages sent and opened under track: the message of the
+// Destination with no consent counts as untracked in the report, the one of the Destination that
+// granted stays tracked, and the opens recorded of the withdrawn message are still there.
 func TestADefaultTurnedToDontTrackWithdrawsTheMessagesOfDestinationsWithoutAGrant(t *testing.T) {
 	env := testhelper.Setup(t)
-	html := sendToReader(t, env, withdrawShop)
-	trackingGet(t, env, capturedPixel.FindString(html))
-	usagePixel := openPath(t, env, fixtures.OutboundMessageSqWithdrawUsageID)
-	trackingGet(t, env, usagePixel)
-	hit(t, env, usagePixel, scannerUA, personAddr)
-	machineOpened := emailOf(t, env, withdrawShop).Current.MachineOpened.Value
-	require.EqualValues(t, 1, machineOpened)
-	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
 
-	setDefaultOf(t, env, withdrawShop, siteapi.EngagementTrackingDecisionDontTrack)
-	withdraw(t, env)
+	withdraw(t, env, fixtures.TurnedID, env.FixturesNow())
 
-	email := emailOf(t, env, withdrawShop).Current
-	assert.Equal(t, int32(1), email.Cohort.Tracked, "the granted reader's message stays tracked")
-	assert.Equal(t, int32(1), email.Cohort.Untracked, "the usage message is withdrawn")
-	assert.Equal(t, int32(1), email.Opened.Value, "the rates count the tracked message's open")
-	assert.Equal(t, siteapi.OpenCount{Confidence: siteapi.FigureConfidenceLow}, email.MachineOpened, "a withdrawn message leaves the machine count too")
-	kept := opensOf(t, env, withdrawShop, fixtures.OutboundMessageSqWithdrawUsageDestination)
-	keptFor := lo.Map(kept, func(e siteapi.SiteEventResource, _ int) string { return e.Email.Value })
-	assert.Equal(t, []string{fixtures.OutboundMessageSqWithdrawUsageDestination}, keptFor, "the open recorded of the withdrawn message is kept")
+	email := emailReportOf(t, env, fixtures.TurnedID).Current
+	withdrawn := env.Unscoped.OutboundMessage.Query().
+		Where(outboundmessage.WorkspaceID(fixtures.TurnedID), outboundmessage.TrackingWithdrawnAtNotNil()).IDsX(t.Context())
+	assert.Equal(t, []int64{fixtures.OutboundMessageTurnedUsageID}, withdrawn)
+	assert.Equal(t, 1, email.Cohort.Tracked, "the granted reader's message stays tracked")
+	assert.Equal(t, 1, email.Cohort.Untracked, "the usage message is withdrawn")
+	assert.Equal(t, 1, email.Opened, "the rates count the tracked message's open")
+	assert.Zero(t, email.MachineOpened, "a withdrawn message leaves the machine count too")
+	kept, err := env.Unscoped.Event.Query().Where(event.WorkspaceID(fixtures.TurnedID), event.Action(systemevent.EmailOpened)).All(t.Context())
+	require.NoError(t, err)
+	opens := lo.Map(kept, func(e *ent.Event, _ int) recordedOpen {
+		return recordedOpen{e.ID, lo.FromPtr(e.Email).String(), e.Machine}
+	})
+	assert.ElementsMatch(t, []recordedOpen{
+		{fixtures.EventTurnedHumanOpenID, fixtures.OutboundMessageTurnedUsageDestination, false},
+		{fixtures.EventTurnedMachineOpenID, fixtures.OutboundMessageTurnedUsageDestination, true},
+	}, opens, "the opens recorded of the withdrawn message are kept")
 }
 
 // A default turned back to track gives no message its tracking back.
 func TestADefaultTurnedBackToTrackRestoresNothing(t *testing.T) {
 	env := testhelper.Setup(t)
-	setGlobexDefault(t, env, siteapi.EngagementTrackingDecisionDontTrack)
-	withdraw(t, env)
 
-	setGlobexDefault(t, env, siteapi.EngagementTrackingDecisionTrack)
-	withdraw(t, env)
+	setDefault(t, env, fixtures.TurnedBackID, siteapi.EngagementTrackingDecisionTrack)
 
-	email := globexEmail(t, env).Current
+	env.PerformEnqueuedJobs(t, outboundmessages.WithdrawUngrantedArgs{})
+	email := emailReportOf(t, env, fixtures.TurnedBackID).Current
 	assert.Zero(t, email.Cohort.Tracked)
-	assert.Equal(t, int32(1), email.Cohort.Untracked, "the usage message stays withdrawn")
+	assert.Equal(t, 1, email.Cohort.Untracked, "the usage message stays withdrawn")
 }
 
-// A message sent after the default was turned back to track is tracked, even when the withdrawal of
-// the earlier turn to dont_track runs only after it: the withdrawal reaches only what was there
-// when the default was turned.
+// The withdrawal of a turn that runs after the default was turned back to track reaches only what
+// was there when the default was turned: a message sent since stays tracked.
 func TestAMessageSentAfterTheDefaultTurnedBackToTrackIsTracked(t *testing.T) {
 	env := testhelper.Setup(t)
-	setGlobexDefault(t, env, siteapi.EngagementTrackingDecisionDontTrack)
-	setGlobexDefault(t, env, siteapi.EngagementTrackingDecisionTrack)
-	html := sendToReader(t, env, globexShop)
-	require.NotEmpty(t, capturedPixel.FindString(html), "the new message went out tracked")
 
-	withdraw(t, env)
+	withdraw(t, env, fixtures.QueuedID, env.FixturesNow().Add(-48*time.Hour))
 
-	email := globexEmail(t, env).Current
-	assert.Equal(t, int32(1), email.Cohort.Tracked, "the reader's new message is tracked")
-	assert.Equal(t, int32(1), email.Cohort.Untracked, "the usage message, sent before the turn, is withdrawn")
+	email := emailReportOf(t, env, fixtures.QueuedID).Current
+	assert.Equal(t, 1, email.Cohort.Tracked, "the message sent after the turn is tracked")
+	assert.Equal(t, 1, email.Cohort.Untracked, "the message sent before it is withdrawn")
 }
 
-// Turning the default to dont_track again withdraws nothing more than the first turn did.
+// Restored has been through one turn to dont_track and back: turning it again withdraws nothing
+// more than the first turn did.
 func TestTurningTheDefaultToDontTrackAgainWithdrawsNothingMore(t *testing.T) {
 	env := testhelper.Setup(t)
-	sendToReader(t, env, withdrawShop)
-	setDefaultOf(t, env, withdrawShop, siteapi.EngagementTrackingDecisionDontTrack)
-	withdraw(t, env)
-	once := emailOf(t, env, withdrawShop).Current
 
-	setDefaultOf(t, env, withdrawShop, siteapi.EngagementTrackingDecisionTrack)
-	setDefaultOf(t, env, withdrawShop, siteapi.EngagementTrackingDecisionDontTrack)
-	withdraw(t, env)
-	twice := emailOf(t, env, withdrawShop).Current
+	setDefault(t, env, fixtures.RestoredID, siteapi.EngagementTrackingDecisionDontTrack)
 
-	assert.Equal(t, int32(1), once.Cohort.Untracked)
-	assert.Equal(t, once.Cohort.Tracked, twice.Cohort.Tracked)
-	assert.Equal(t, once.Cohort.Untracked, twice.Cohort.Untracked)
+	queued := env.JobRowsOf(t, outboundmessages.WithdrawUngrantedArgs{}.Kind())
+	require.NotEmpty(t, queued, "the turn queues a withdrawal")
+	env.PerformEnqueuedJobs(t, outboundmessages.WithdrawUngrantedArgs{})
+	email := emailReportOf(t, env, fixtures.RestoredID).Current
+	assert.Equal(t, 1, email.Cohort.Tracked)
+	assert.Equal(t, 1, email.Cohort.Untracked)
 }
 
 // An open that arrives after the default turned to dont_track, before its withdrawal reached the
 // message, records nothing: the recording reads the live default.
 func TestAnOpenBeforeTheWithdrawalReachesTheMessageRecordsNothing(t *testing.T) {
 	env := testhelper.Setup(t)
-	setGlobexDefault(t, env, siteapi.EngagementTrackingDecisionDontTrack)
+	pixel := openPath(t, env, fixtures.OutboundMessageTurnedUsageID)
 
-	trackingGet(t, env, openPath(t, env, fixtures.OutboundMessageGlobexUsageID))
+	opened := trackingGet(t, env, pixel)
 
+	require.Equal(t, 200, opened.Code)
 	opens := env.QueuedEvents(t, systemevent.EmailOpened)
 	assert.Empty(t, opens, "no open is recorded")
 }

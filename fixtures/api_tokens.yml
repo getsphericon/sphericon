@@ -3442,6 +3442,42 @@
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   api_version: "RAW='2026-12-10'"
+- id: 948992 # key: [4800015, "", 0, "", ["analytics:read"]]
+  name: 'scoped scanned analytics:read'
+  prefix: sc0000948992
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000948992"}}'
+  scopes: '["analytics:read"]'
+  workspace_id: 4800015
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
+- id: 948993 # key: [4800015, "", 0, "", ["broadcasts:read"]]
+  name: 'scoped scanned broadcasts:read'
+  prefix: sc0000948993
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000948993"}}'
+  scopes: '["broadcasts:read"]'
+  workspace_id: 4800015
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
+- id: 948994 # key: [4800016, "", 0, "", ["automations:read"]]
+  name: 'scoped engaged automations:read'
+  prefix: sc0000948994
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000948994"}}'
+  scopes: '["automations:read"]'
+  workspace_id: 4800016
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
+- id: 948995 # key: [7, "", 0, "", ["sending_domains:read"]]
+  name: 'scoped vandelay sending_domains:read'
+  prefix: sc0000948995
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000948995"}}'
+  scopes: '["sending_domains:read"]'
+  workspace_id: 7
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
 - id: 949960 # key: [1, "", 0, "", ["results:read"]]
   name: 'scoped results:read'
   prefix: 'sc0000949960'

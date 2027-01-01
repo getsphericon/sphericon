@@ -728,3 +728,8 @@
   organization_id: 4600860
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Relayworks: Integrations whose state the Ingest hook's tests start from (internal/api/hooks).
+- id: 4800000
+  organization_id: 4800000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

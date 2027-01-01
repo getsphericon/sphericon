@@ -34,17 +34,19 @@ func FuzzAnUnverifiedBodyIsNeverTaken(f *testing.F) {
 		`{"url":"https://example.com","reply":{"smsUpdates":{"updates":[{"eventId":"1","text":"STOP"}]}}}`,
 		`{"update_id":1,"message":{"message_id":1,"chat":{"id":42,"type":"private"},"from":{"id":42},"text":"/stop"}}`,
 	}
-	for _, seed := range seeds {
-		f.Add(seed)
-	}
-	f.Fuzz(func(t *testing.T, body string) {
-		env := setupHooks(t)
-		for _, key := range keys {
-			req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, paths.HookEndpoint.Link(key).String(), strings.NewReader(body))
-			rec := env.Serve(req)
-
-			assert.GreaterOrEqual(t, rec.Code, http.StatusBadRequest, key)
-			assert.Less(t, rec.Code, http.StatusInternalServerError, key)
+	for adapter := range keys {
+		for _, seed := range seeds {
+			f.Add(uint(adapter), seed)
 		}
+	}
+	f.Fuzz(func(t *testing.T, adapter uint, body string) {
+		env := setupHooks(t)
+		key := keys[adapter%uint(len(keys))]
+		req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, paths.HookEndpoint.Link(key).String(), strings.NewReader(body))
+
+		rec := env.Serve(req)
+
+		assert.GreaterOrEqual(t, rec.Code, http.StatusBadRequest, key)
+		assert.Less(t, rec.Code, http.StatusInternalServerError, key)
 	})
 }

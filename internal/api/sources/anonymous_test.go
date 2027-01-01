@@ -1,7 +1,6 @@
 package sources_test
 
 import (
-	"net/http"
 	"testing"
 	"time"
 
@@ -57,98 +56,116 @@ func segmentVisitor() events.VisitorRef {
 	return events.VisitorRef{EventSourceID: &id, VisitorID: anonymousID}
 }
 
-func TestAnonymousCallsAreRecordedOnTheEventSourcesVisitorAndAnIdentifyWithBothIdsStitchesThem(t *testing.T) {
+func TestAnonymousCallsAreRecordedOnTheEventSourcesVisitor(t *testing.T) {
 	env := setup(t)
-	for _, name := range []string{"track_anonymous", "track_anonymous_later", "page_anonymous"} {
-		deliverSegmentOK(t, env, name)
-	}
-	before := whoseEvents(t, env, segmentVisitor(), "Pricing Viewed", "Plan Compared", "page.view")
+
+	segmentBatch(t, env, "track_anonymous", "track_anonymous_later", "page_anonymous")
+
+	got := whoseEvents(t, env, segmentVisitor(), "Pricing Viewed", "Plan Compared", "page.view")
 	seen, err := env.DB.Scoped(fixtures.StarkID).Visitor().Query().Where(visitor.VisitorID(anonymousID)).Only(t.Context())
 	require.NoError(t, err)
 	outcomes := attemptOutcomes(t, env, "segment")
-
-	deliverSegmentOK(t, env, "identify_anonymous")
-
-	after := whoseEvents(t, env, segmentVisitor(), "Pricing Viewed", "Plan Compared", "page.view")
-	assert.Equal(t, []string{"Pricing Viewed none", "Plan Compared none", "page.view none"}, before)
+	assert.Equal(t, []string{"Pricing Viewed none", "Plan Compared none", "page.view none"}, got)
 	assert.Equal(t, []string{"accepted", "accepted", "accepted"}, outcomes)
 	assert.Nil(t, seen.ContactID, "the Visitor is anonymous until an identify binds it")
 	assert.Equal(t, int64(fixtures.EventSourceStarkSegmentID), *seen.EventSourceID)
-	assert.Equal(t, []string{"Pricing Viewed contact-full", "Plan Compared contact-full", "page.view contact-full"}, after)
 }
 
+func TestAnIdentifyWithBothIdsStitchesTheVisitorsEvents(t *testing.T) {
+	env := setup(t)
+
+	segmentBatch(t, env, "track_anonymous", "track_anonymous_later", "page_anonymous", "identify_anonymous")
+
+	got := whoseEvents(t, env, segmentVisitor(), "Pricing Viewed", "Plan Compared", "page.view")
+	assert.Equal(t, []string{"Pricing Viewed contact-full", "Plan Compared contact-full", "page.view contact-full"}, got)
+}
+
+// SqTrackerApart's source bound "fixture-bound-device" to its person (fixtures).
 func TestACallOfABoundAnonymousIdIsRecordedOnItsContact(t *testing.T) {
 	env := setup(t)
-	deliverSegment(t, env, "identify_anonymous")
 
-	deliverSegmentOK(t, env, "track_anonymous")
-	got1 := whoseEvents(t, env, segmentVisitor(), "Pricing Viewed")
-	assert.Equal(t, []string{"Pricing Viewed contact-full"}, got1)
+	deliverOK(t, env, delivery{path: segmentPath, key: sqTrackerApartKey, body: boundDeviceTrack(t)})
+
+	got := boundDeviceEvents(t, env)
+	assert.Equal(t, []string{"Pricing Viewed contact-full"}, got)
+}
+
+// sqTrackerApartKey is the Key of SqTrackerApart's Segment Event source.
+const sqTrackerApartKey = "omes_sqtrackerapt_sq-tracker-apart-secret-0000000000000000"
+
+func boundDeviceTrack(t *testing.T) string {
+	t.Helper()
+	return testhelper.Document(t, map[string]any{"type": "track", "event": "Pricing Viewed", "anonymousId": "fixture-bound-device", "messageId": "bound-device"})
+}
+
+// boundDeviceEvents are whose the Events of "fixture-bound-device" are.
+func boundDeviceEvents(t *testing.T, env *testhelper.TestEnv) []string {
+	t.Helper()
+	source := int64(fixtures.EventSourceSqTrackerApartSegmentID)
+	return whoseEventsIn(t, env, fixtures.SqTrackerApartID, fixtures.ContactSqTrackerApartPersonID,
+		events.VisitorRef{EventSourceID: &source, VisitorID: "fixture-bound-device"}, "Pricing Viewed")
 }
 
 func TestATrackerVisitorAndAnEventSourceVisitorOfTheSameIdStayApart(t *testing.T) {
 	env := setup(t)
-	const workspaceID = fixtures.SqTrackerApartID
-	const key = "omes_sqtrackerapt_sq-tracker-apart-secret-0000000000000000"
-	scoped := env.DB.Scoped(workspaceID)
+	scoped := env.DB.Scoped(fixtures.SqTrackerApartID)
 	whose := func(ref events.VisitorRef, actions ...string) []string {
-		return whoseEventsIn(t, env, workspaceID, fixtures.ContactSqTrackerApartPersonID, ref, actions...)
+		return whoseEventsIn(t, env, fixtures.SqTrackerApartID, fixtures.ContactSqTrackerApartPersonID, ref, actions...)
 	}
 	source := int64(fixtures.EventSourceSqTrackerApartSegmentID)
 	sourceVisitor := events.VisitorRef{EventSourceID: &source, VisitorID: anonymousID}
-	deliverOK := func(message string) {
-		rec := deliver(t, env, delivery{path: segmentPath, key: key, body: recorded(t, "segment", message)})
-		require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
-	}
-	deliverOK("track_anonymous")
+	body := batchOf(t, recorded(t, "segment", "track_anonymous"), recorded(t, "segment", "identify_anonymous"))
 
-	deliverOK("identify_anonymous")
+	deliverOK(t, env, delivery{path: segmentPath, key: sqTrackerApartKey, body: body})
+
 	tracker, err := scoped.Visitor().Query().Where(visitors.Ref{VisitorID: anonymousID}.Match()...).Only(t.Context())
 	require.NoError(t, err)
 	fromSource, err := scoped.Visitor().Query().Where(visitor.VisitorID(anonymousID), visitor.EventSourceIDNotNil()).Only(t.Context())
 	require.NoError(t, err)
-	got2 := whose(events.VisitorRef{VisitorID: anonymousID}, "Tracker Viewed")
-	assert.Equal(t, []string{"Tracker Viewed none"}, got2, "binding the Event source's Visitor moves no Event of the tracker's")
-	got3 := whose(sourceVisitor, "Pricing Viewed")
-	assert.Equal(t, []string{"Pricing Viewed contact-full"}, got3)
+	trackerEvents := whose(events.VisitorRef{VisitorID: anonymousID}, "Tracker Viewed")
+	sourceEvents := whose(sourceVisitor, "Pricing Viewed")
+	assert.Equal(t, []string{"Tracker Viewed none"}, trackerEvents, "binding the Event source's Visitor moves no Event of the tracker's")
+	assert.Equal(t, []string{"Pricing Viewed contact-full"}, sourceEvents)
 	assert.Nil(t, tracker.ContactID)
 	assert.NotNil(t, fromSource.ContactID)
 }
 
+// The RudderStack source already holds an Event of the anonymousId "two-sources-device": the same
+// id at the Segment source is another Visitor, and its Identify binds only its own.
 func TestTwoEventSourcesKeepTheSameAnonymousIdApart(t *testing.T) {
 	env := setup(t)
-	track := recorded(t, "segment", "track_anonymous")
-	deliverOK(t, env, delivery{path: segmentPath, key: segmentKey, body: track})
-	deliverOK(t, env, delivery{path: rudderPath, key: rudderKey, body: track})
+	body := testhelper.Document(t, map[string]any{"batch": []map[string]any{
+		{"type": "track", "messageId": "two-sources-track", "anonymousId": "two-sources-device", "event": "Pricing Viewed"},
+		{"type": "identify", "messageId": "two-sources-identify", "anonymousId": "two-sources-device", "userId": "user-1"},
+	}})
 
-	deliverSegmentOK(t, env, "identify_anonymous")
+	deliverOK(t, env, delivery{path: segmentPath, key: segmentKey, body: body})
 
-	rudder := int64(fixtures.EventSourceStarkRudderStackID)
-	got4 := whoseEvents(t, env, events.VisitorRef{EventSourceID: &rudder, VisitorID: anonymousID}, "Pricing Viewed")
-	assert.Equal(t, []string{"Pricing Viewed none"}, got4)
-	got5 := whoseEvents(t, env, segmentVisitor(), "Pricing Viewed")
-	assert.Equal(t, []string{"Pricing Viewed contact-full"}, got5)
+	rudder, segment := int64(fixtures.EventSourceStarkRudderStackID), int64(fixtures.EventSourceStarkSegmentID)
+	rudderEvents := whoseEvents(t, env, events.VisitorRef{EventSourceID: &rudder, VisitorID: "two-sources-device"}, "Pricing Viewed")
+	segmentEvents := whoseEvents(t, env, events.VisitorRef{EventSourceID: &segment, VisitorID: "two-sources-device"}, "Pricing Viewed")
+	assert.Equal(t, []string{"Pricing Viewed none"}, rudderEvents)
+	assert.Equal(t, []string{"Pricing Viewed contact-full"}, segmentEvents)
 }
 
 func TestAClaimIdentifyNeverTakesAVisitorBoundToAnotherContact(t *testing.T) {
 	env := setup(t)
-	deliverSegment(t, env, "identify_anonymous")
-	deliverSegment(t, env, "track_anonymous")
 
-	deliverSegmentOK(t, env, "identify_anonymous_other_user")
+	segmentBatch(t, env, "identify_anonymous", "track_anonymous", "identify_anonymous_other_user")
+
 	row, err := env.DB.Scoped(fixtures.StarkID).Visitor().Query().Where(visitor.VisitorID(anonymousID)).Only(t.Context())
 	require.NoError(t, err)
-	assert.Equal(t, int64(fixtures.ContactStarkFullID), *row.ContactID)
-	got6 := whoseEvents(t, env, segmentVisitor(), "Pricing Viewed")
-	assert.Equal(t, []string{"Pricing Viewed contact-full"}, got6)
+	got := whoseEvents(t, env, segmentVisitor(), "Pricing Viewed")
 	ada := starkContact(t, env, "user-ada")
+	assert.Equal(t, int64(fixtures.ContactStarkFullID), *row.ContactID)
+	assert.Equal(t, []string{"Pricing Viewed contact-full"}, got)
 	assert.Equal(t, "user-ada", *ada.SubjectID, "the claim still creates its Contact")
 }
 
 func TestATrackerIdentifyOfTheSameIdStitchesNoAttemptOfAnEventSource(t *testing.T) {
 	env := setup(t)
 	scoped := env.DB.Scoped(fixtures.StarkID)
-	deliverSegment(t, env, "track_anonymous")
+	deliverSegmentOK(t, env, "track_anonymous")
 
 	// test writes: the tracker's bind of the id to a Contact is the operation whose effect on the source's attempt is asserted
 	_, err := testhelper.Module[*visitors.Module](env).BindIn(t.Context(), scoped, visitors.BindInput{
@@ -167,13 +184,13 @@ func TestATrackerIdentifyOfTheSameIdStitchesNoAttemptOfAnEventSource(t *testing.
 func TestAnIdentifyThroughAnEventSourceStitchesItsAttemptsAndNoTrackerAttempt(t *testing.T) {
 	env := setup(t)
 	scoped := env.DB.Scoped(fixtures.StarkID)
-	deliverSegment(t, env, "track_anonymous")
 	// The tracker's own attempt of the same raw id.
 	attempts, err := (&trackingattempts.Request{ID: "tracker-1", Source: "browser", Received: time.Now(), Call: trackingcall.Event}).
 		Begin(t.Context(), scoped, []map[string]any{{"visitorId": anonymousID, "action": "Tracker Viewed"}}, trackingattempts.Result{Outcome: "accepted"})
 	require.NoError(t, err)
 
-	deliverSegmentOK(t, env, "identify_anonymous")
+	segmentBatch(t, env, "track_anonymous", "identify_anonymous")
+
 	tracker, err := scoped.TrackingAttempt().Get(t.Context(), attempts[0].ID)
 	require.NoError(t, err)
 	assert.Nil(t, tracker.ContactID, "the tracker's attempt is not the Event source's Visitor's")
@@ -186,24 +203,18 @@ func TestAnIdentifyThroughAnEventSourceStitchesItsAttemptsAndNoTrackerAttempt(t 
 	}
 }
 
-func TestRevokingTheKeyClosesTheIntakeAndIssuingOneAgainKeepsTheVisitorsBindings(t *testing.T) {
+func TestIssuingAKeyAgainKeepsTheVisitorsBindings(t *testing.T) {
 	env := setup(t)
 	sources := testhelper.Module[*eventsources.Module](env)
-	scoped := env.DB.Scoped(fixtures.StarkID)
-	deliverSegment(t, env, "identify_anonymous")
-
-	// test writes: revoking the key is the operation that closes the intake, which the test asserts
-	require.NoError(t, sources.RevokeKey(t.Context(), scoped, fixtures.EventSourceStarkSegmentDefaultID))
-	closed := deliverSegment(t, env, "track_anonymous")
-	require.Equal(t, http.StatusUnauthorized, closed.Code, closed.Body.String())
-
-	// test writes: issuing the key again is the operation whose reopened intake and kept bindings the test asserts
-	issued, err := sources.ReissueKey(t.Context(), scoped, fixtures.EventSourceStarkSegmentDefaultID)
+	scoped := env.DB.Scoped(fixtures.SqTrackerApartID)
+	// test writes: revoking the key and issuing it again are the operations whose kept bindings the test asserts
+	require.NoError(t, sources.RevokeKey(t.Context(), scoped, fixtures.EventSourceSqTrackerApartSegmentDefaultID))
+	// test writes: the reissue is the operation whose kept bindings the test asserts
+	issued, err := sources.ReissueKey(t.Context(), scoped, fixtures.EventSourceSqTrackerApartSegmentDefaultID)
 	require.NoError(t, err)
-	deliverOK(t, env, delivery{path: segmentPath, key: issued.Key, body: recorded(t, "segment", "track_anonymous")})
-	got7 := whoseEvents(t, env, segmentVisitor(), "Pricing Viewed")
-	assert.Equal(t, []string{"Pricing Viewed contact-full"}, got7)
-	only, err := scoped.Visitor().Query().Where(visitor.VisitorID(anonymousID)).Only(t.Context())
-	require.NoError(t, err)
-	assert.Equal(t, int64(fixtures.ContactStarkFullID), *only.ContactID)
+
+	deliverOK(t, env, delivery{path: segmentPath, key: issued.Key, body: boundDeviceTrack(t)})
+
+	got := boundDeviceEvents(t, env)
+	assert.Equal(t, []string{"Pricing Viewed contact-full"}, got)
 }

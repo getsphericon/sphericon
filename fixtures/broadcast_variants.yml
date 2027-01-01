@@ -5807,3 +5807,121 @@
   link_tracking: true
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 2}}'
+# The email of each sent Broadcast of the tracking tests (internal/api/tracking).
+- id: 4800010
+  workspace_id: 4800010
+  broadcast_id: 4800010
+  position: 0
+  subject: News
+  from_name: News
+  body: '<p>News.</p>'
+  doc: '[{"type":"paragraph","content":[{"type":"text","text":"News.","styles":{}}]}]'
+  style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
+  link_preview: true
+  link_tracking: true
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4800011
+  workspace_id: 4800011
+  broadcast_id: 4800011
+  position: 0
+  subject: News
+  from_name: News
+  body: '<p>News.</p>'
+  doc: '[{"type":"paragraph","content":[{"type":"text","text":"News.","styles":{}}]}]'
+  style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
+  link_preview: true
+  link_tracking: true
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4800012
+  workspace_id: 4800012
+  broadcast_id: 4800012
+  position: 0
+  subject: News
+  from_name: News
+  body: '<p>News.</p>'
+  doc: '[{"type":"paragraph","content":[{"type":"text","text":"News.","styles":{}}]}]'
+  style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
+  link_preview: true
+  link_tracking: true
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4800013
+  workspace_id: 4800013
+  broadcast_id: 4800013
+  position: 0
+  subject: News
+  from_name: News
+  body: '<p>News.</p>'
+  doc: '[{"type":"paragraph","content":[{"type":"text","text":"News.","styles":{}}]}]'
+  style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
+  link_preview: true
+  link_tracking: true
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4800015
+  workspace_id: 4800015
+  broadcast_id: 4800015
+  position: 0
+  subject: News
+  from_name: News
+  body: '<p>News.</p>'
+  doc: '[{"type":"paragraph","content":[{"type":"text","text":"News.","styles":{}}]}]'
+  style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
+  link_preview: true
+  link_tracking: true
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4800016
+  workspace_id: 4800015
+  broadcast_id: 4800016
+  position: 0
+  subject: News
+  from_name: News
+  body: '<p>News.</p>'
+  doc: '[{"type":"paragraph","content":[{"type":"text","text":"News.","styles":{}}]}]'
+  style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
+  link_preview: true
+  link_tracking: true
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4800017
+  workspace_id: 4800016
+  broadcast_id: 4800017
+  position: 0
+  subject: News
+  from_name: News
+  body: '<p>News.</p>'
+  doc: '[{"type":"paragraph","content":[{"type":"text","text":"News.","styles":{}}]}]'
+  style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
+  link_preview: true
+  link_tracking: true
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4800018
+  workspace_id: 4800016
+  broadcast_id: 4800018
+  position: 0
+  subject: News
+  from_name: News
+  body: '<p>News.</p>'
+  doc: '[{"type":"paragraph","content":[{"type":"text","text":"News.","styles":{}}]}]'
+  style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
+  link_preview: true
+  link_tracking: true
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4800019
+  workspace_id: 4800014
+  broadcast_id: 4800019
+  position: 0
+  subject: News
+  from_name: News
+  body: '<p>News.</p>'
+  doc: '[{"type":"paragraph","content":[{"type":"text","text":"News.","styles":{}}]}]'
+  style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
+  link_preview: true
+  link_tracking: true
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

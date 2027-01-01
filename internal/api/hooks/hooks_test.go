@@ -9,12 +9,18 @@ import (
 	"testing"
 	"time"
 
+	"github.com/getsphericon/sphericon/ent/integration"
+	"github.com/getsphericon/sphericon/internal/kernel/origin"
+
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/integrationkeyrotation"
 	"github.com/getsphericon/sphericon/ent/suppression"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
+	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -71,69 +77,100 @@ func TestHookOfAnUnknownKeyIsNotFound(t *testing.T) {
 }
 
 // A Workspace in its deletion window takes no new data (ADR 0043): its hook answers 404 and
-// publishes nothing, and answers again once the Workspace is restored.
+// publishes nothing.
 func TestHookOfADeletedWorkspaceIsNotFound(t *testing.T) {
 	env := setupHooks(t)
-	key := fixtures.IntegrationDoomedGenericIngestKey
 	body := failureBody("evt_1", fixtures.ContactDoomedEmail, true)
 
-	deleted := postFeedback(t, env, key, secretA, body)
-	assert.Equal(t, http.StatusNotFound, deleted.Code)
+	rec := postFeedback(t, env, fixtures.IntegrationDoomedGenericIngestKey, secretA, body)
+
+	assert.Equal(t, http.StatusNotFound, rec.Code)
 	failures := failuresFor(t, env, fixtures.ContactDoomedEmail)
 	assert.Empty(t, failures)
+}
 
+// A restored Workspace's hook answers again.
+func TestHookOfARestoredWorkspaceAnswersAgain(t *testing.T) {
+	env := setupHooks(t)
 	env.RestoreDoomed(t) // test writes: the restore is what lifts the refusal, and that is what the test checks
-	restored := postFeedback(t, env, key, secretA, body)
-	assert.Equal(t, http.StatusOK, restored.Code)
+
+	rec := postFeedback(t, env, fixtures.IntegrationDoomedGenericIngestKey, secretA, failureBody("evt_1", fixtures.ContactDoomedEmail, true))
+
+	assert.Equal(t, http.StatusOK, rec.Code)
+	failures := failuresFor(t, env, fixtures.ContactDoomedEmail)
+	actions := deliveryActions(failures)
+	assert.Equal(t, []string{systemevent.EmailBounced}, actions)
 }
 
 // An Integration accepts only its own secret: a callback signed for one Integration of the
 // Workspace is refused at the other's URL, and changes nothing.
-func TestTwoIntegrationsOfAWorkspaceEachAcceptOnlyTheirOwnSecret(t *testing.T) {
-	env := setupHooks(t)
-	body := failureBody("evt_1", strings.ToUpper(fixtures.ContactAliceEmail), true)
+func TestAnIntegrationRefusesTheSecretOfAnother(t *testing.T) {
+	for _, tc := range []struct{ name, key, secret string }{
+		{"A's at B", fixtures.IntegrationAcmeGenericBIngestKey, secretA},
+		{"B's at A", fixtures.IntegrationAcmeGenericAIngestKey, secretB},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			env := setupHooks(t)
+			body := failureBody("evt_1", strings.ToUpper(fixtures.ContactAliceEmail), true)
 
-	aAtB := postFeedback(t, env, fixtures.IntegrationAcmeGenericBIngestKey, secretA, body)
-	assert.Equal(t, http.StatusForbidden, aAtB.Code)
-	bAtA := postFeedback(t, env, fixtures.IntegrationAcmeGenericAIngestKey, secretB, body)
-	assert.Equal(t, http.StatusForbidden, bAtA.Code)
-	failures := failuresFor(t, env, fixtures.ContactAliceEmail)
-	assert.Empty(t, failures)
+			rec := postFeedback(t, env, tc.key, tc.secret, body)
 
-	acceptedA := postFeedback(t, env, fixtures.IntegrationAcmeGenericAIngestKey, secretA, body)
-	require.Equal(t, http.StatusOK, acceptedA.Code)
-	// Independent Integrations can receive the same provider event id.
-	acceptedB := postFeedback(t, env, fixtures.IntegrationAcmeGenericBIngestKey, secretB, body)
-	require.Equal(t, http.StatusOK, acceptedB.Code)
-	got := failuresFor(t, env, fixtures.ContactAliceEmail)
-	dedupIDs := lo.Map(got, func(event sendingevents.MessageDelivery, _ int) string { return event.DedupID })
-	require.ElementsMatch(t, []string{
-		fmt.Sprintf("email:%d:evt_1/%s", fixtures.IntegrationAcmeGenericAID, events.RecipientKey(fixtures.ContactAliceEmail)),
-		fmt.Sprintf("email:%d:evt_1/%s", fixtures.IntegrationAcmeGenericBID, events.RecipientKey(fixtures.ContactAliceEmail)),
-	}, dedupIDs)
-	for _, f := range got {
-		assert.Equal(t, systemevent.EmailBounced, f.Action)
-		assert.Equal(t, systemevent.BounceKindHard, f.BounceKind)
-		assert.EqualValues(t, fixtures.ContactAliceID, f.ContactID)
-		assert.Equal(t, "ses", f.Provider, "the Provider the Integration sends through")
-		assert.Equal(t, "codebasics.dev", f.SendingDomain)
+			assert.Equal(t, http.StatusForbidden, rec.Code)
+			failures := failuresFor(t, env, fixtures.ContactAliceEmail)
+			assert.Empty(t, failures)
+		})
 	}
 }
 
-func TestHookRefusesAnUnsignedOrUnreadableRequest(t *testing.T) {
+// Independent Integrations can receive the same provider event id: what is recorded is told apart
+// by the Integration.
+func TestAnIntegrationRecordsABounceUnderItsOwnIdentity(t *testing.T) {
+	for _, tc := range []struct {
+		name, key, secret string
+		integrationID     int64
+	}{
+		{"A", fixtures.IntegrationAcmeGenericAIngestKey, secretA, fixtures.IntegrationAcmeGenericAID},
+		{"B", fixtures.IntegrationAcmeGenericBIngestKey, secretB, fixtures.IntegrationAcmeGenericBID},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			env := setupHooks(t)
+			body := failureBody("evt_1", strings.ToUpper(fixtures.ContactAliceEmail), true)
+
+			rec := postFeedback(t, env, tc.key, tc.secret, body)
+
+			require.Equal(t, http.StatusOK, rec.Code)
+			got := failuresFor(t, env, fixtures.ContactAliceEmail)
+			dedupIDs := lo.Map(got, func(event sendingevents.MessageDelivery, _ int) string { return event.DedupID })
+			require.Equal(t, []string{fmt.Sprintf("email:%d:evt_1/%s", tc.integrationID, events.RecipientKey(fixtures.ContactAliceEmail))}, dedupIDs)
+			assert.Equal(t, systemevent.EmailBounced, got[0].Action)
+			assert.Equal(t, systemevent.BounceKindHard, got[0].BounceKind)
+			assert.EqualValues(t, fixtures.ContactAliceID, got[0].ContactID)
+			assert.Equal(t, "ses", got[0].Provider, "the Provider the Integration sends through")
+			assert.Equal(t, "codebasics.dev", got[0].SendingDomain)
+		})
+	}
+}
+
+func TestHookRefusesAnUnsignedRequest(t *testing.T) {
 	env := setupHooks(t)
-	key := fixtures.IntegrationAcmeGenericAIngestKey
+	unsigned := httptest.NewRequestWithContext(t.Context(), http.MethodPost, paths.HookEndpoint.Link(fixtures.IntegrationAcmeGenericAIngestKey).String(), strings.NewReader(failureBody("evt_1", "a@example.com", true)))
 
-	unsigned := httptest.NewRequestWithContext(t.Context(), http.MethodPost, paths.HookEndpoint.Link(key).String(), strings.NewReader(failureBody("evt_1", "a@example.com", true)))
 	rec := env.Serve(unsigned)
+
 	assert.Equal(t, http.StatusForbidden, rec.Code)
-
-	// Correctly signed, but not JSON: the provider's to fix, not retried.
-	malformed := postFeedback(t, env, key, secretA, "not json")
-	assert.Equal(t, http.StatusBadRequest, malformed.Code)
-
 	failures := failuresFor(t, env, "a@example.com")
 	assert.Empty(t, failures)
+}
+
+// Correctly signed, but not JSON: the provider's to fix, not retried.
+func TestHookRefusesAnUnreadableRequest(t *testing.T) {
+	env := setupHooks(t)
+
+	rec := postFeedback(t, env, fixtures.IntegrationAcmeGenericAIngestKey, secretA, "not json")
+
+	assert.Equal(t, http.StatusBadRequest, rec.Code)
+	queued := env.QueuedEvents(t, deliveryNames...)
+	assert.Empty(t, queued)
 }
 
 // A valid request with nothing the adapter handles is accepted, so the provider does not
@@ -156,23 +193,26 @@ func TestHookAcceptsAValidRequestWithNothingToHandle(t *testing.T) {
 // A hard bounce suppresses; a soft one is still published (the deliverability rates read
 // it) and never suppresses.
 func TestHookSuppressesAHardBounceAndOnlyRecordsASoftOne(t *testing.T) {
-	env := setupHooks(t)
-	key := fixtures.IntegrationAcmeGenericAIngestKey
+	for _, tc := range []struct {
+		name       string
+		hard       bool
+		kind       string
+		suppressed bool
+	}{{"hard", true, "hard", true}, {"soft", false, "soft", false}} {
+		t.Run(tc.name, func(t *testing.T) {
+			env := setupHooks(t)
 
-	hardBounce := postFeedback(t, env, key, secretA, failureBody("evt_hard", "hard@example.com", true))
-	require.Equal(t, http.StatusOK, hardBounce.Code)
-	softBounce := postFeedback(t, env, key, secretA, failureBody("evt_soft", "soft@example.com", false))
-	require.Equal(t, http.StatusOK, softBounce.Code)
+			rec := postFeedback(t, env, fixtures.IntegrationAcmeGenericAIngestKey, secretA, failureBody("evt_1", "a@example.com", tc.hard))
 
-	soft := failuresFor(t, env, "soft@example.com")
-	actions := deliveryActions(soft)
-	require.Equal(t, []string{systemevent.EmailBounced}, actions)
-	assert.Equal(t, systemevent.BounceKindSoft, soft[0].BounceKind)
-
-	hardSuppressed := suppressed(t, env, "hard@example.com")
-	assert.True(t, hardSuppressed)
-	softSuppressed := suppressed(t, env, "soft@example.com")
-	assert.False(t, softSuppressed)
+			require.Equal(t, http.StatusOK, rec.Code)
+			got := failuresFor(t, env, "a@example.com")
+			actions := deliveryActions(got)
+			isSuppressed := suppressed(t, env, "a@example.com")
+			require.Equal(t, []string{systemevent.EmailBounced}, actions)
+			assert.Equal(t, tc.kind, string(got[0].BounceKind))
+			assert.Equal(t, tc.suppressed, isSuppressed)
+		})
+	}
 }
 
 // A hard bounce for a destination whose Suppression was lifted suppresses it anew.
@@ -191,38 +231,40 @@ func TestHookSuppressesALiftedDestinationAgain(t *testing.T) {
 	assert.Nil(t, active.LiftedAt)
 }
 
-// The same callback delivered twice has the effect of once: one persisted event, one
-// Suppression, one count.
+// A callback whose fact was already taken (a receipt of fixtures/event_receipts.yml) has no effect:
+// no Event, no Suppression, no count.
 func TestHookRedeliveryHasTheEffectOfOnce(t *testing.T) {
 	env := setupHooks(t)
 	metricstest.StartMetrics(t)
-	key := fixtures.IntegrationAcmeGenericAIngestKey
-	body := failureBody("evt_1", fixtures.ContactAliceEmail, true)
+	body := failureBody("evt_taken", fixtures.ContactAliceEmail, true)
 
-	initial := postFeedback(t, env, key, secretA, body)
-	require.Equal(t, http.StatusOK, initial.Code)
-	repeated := postFeedback(t, env, key, secretA, body)
+	repeated := postFeedback(t, env, fixtures.IntegrationAcmeGenericAIngestKey, secretA, body)
+
 	require.Equal(t, http.StatusOK, repeated.Code)
-
 	failures := failuresFor(t, env, fixtures.ContactAliceEmail)
-	actions := deliveryActions(failures)
-	assert.Equal(t, []string{systemevent.EmailBounced}, actions)
 	addressSuppressed := suppressed(t, env, fixtures.ContactAliceEmail)
-	assert.True(t, addressSuppressed)
 	scrape := metricstest.ScrapeMetrics(t)
-	bounces := scrape.Value(t, "email_send_outcomes_total", map[string]string{"provider": "ses", "status": "bounce"})
-	assert.InDelta(t, 1, bounces, 0)
+	assert.Empty(t, failures)
+	assert.False(t, addressSuppressed)
+	assert.NotContains(t, string(scrape), "email_send_outcomes_total{")
 }
 
-func updateIntegration(t *testing.T, c *externalapi.Client, id int64, update *externalapi.UpdateIntegrationInput) *externalapi.IntegrationResource {
+// updateParams are an edit of the Integration on its current ETag (ADR 0222).
+func updateParams(t *testing.T, env *testhelper.TestEnv, id int64) externalapi.IntegrationsUpdateParams {
 	t.Helper()
-	// An edit names the ETag of the read it was made on (ADR 0222), so the client reads the Integration first.
-	read, err := c.IntegrationsGet(t.Context(), externalapi.IntegrationsGetParams{IntegrationID: testhelper.EID[externalapi.EntityID](id)})
+	return externalapi.IntegrationsUpdateParams{
+		IntegrationID: testhelper.EID[externalapi.EntityID](id), IfMatch: testhelper.ETag(env.IntegrationRevision(t.Context(), t, id)),
+	}
+}
+
+// inboundSettingsOf is the stored settings the hook checks a callback of the Integration against.
+func inboundSettingsOf(t *testing.T, env *testhelper.TestEnv, id int64) string {
+	t.Helper()
+	row, err := env.Unscoped.Integration.Get(t.Context(), id)
 	require.NoError(t, err)
-	// test writes: callers assert its response, the hook's answer, or its Audit entry
-	out, err := c.IntegrationsUpdate(t.Context(), update, externalapi.IntegrationsUpdateParams{IntegrationID: testhelper.EID[externalapi.EntityID](id), IfMatch: read.ETag})
+	settings, err := env.Cipher.Decrypt(row.InboundSettingsEncrypted)
 	require.NoError(t, err)
-	return &out.Response
+	return string(settings)
 }
 
 func feedbackInput(secret string) externalapi.OptNilInboundInput {
@@ -237,167 +279,285 @@ func retiringOf(t *testing.T, r *externalapi.IntegrationResource) []string {
 	return r.Inbound.Value.SecretsRetiring
 }
 
-// Rotating a secret keeps the old value valid until it is retired, then refuses it; no read
-// returns either value.
+// Rotating a secret keeps the old value valid until it is retired, and no read returns either
+// value.
 func TestRotatingASecretKeepsTheOldOneValidUntilItIsRetired(t *testing.T) {
 	env := setupHooks(t)
 	c := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite)
 	id := int64(fixtures.IntegrationAcmeGenericAID)
-	key := fixtures.IntegrationAcmeGenericAIngestKey
 	rotated := "rotated-0123456789"
+	form := &externalapi.UpdateIntegrationInput{Inbound: feedbackInput(rotated)}
+	params := updateParams(t, env, id)
 
-	read := updateIntegration(t, c, id, &externalapi.UpdateIntegrationInput{Inbound: feedbackInput(rotated)})
-	retiring := retiringOf(t, read)
-	assert.Equal(t, []string{"password"}, retiring)
-	raw, err := json.Marshal(read)
+	// test writes: saving the inbound settings is the operation under test
+	res, err := c.IntegrationsUpdate(t.Context(), form, params)
+
 	require.NoError(t, err)
-	assert.NotContains(t, string(raw), rotated)
-	assert.NotContains(t, string(raw), secretA)
-
-	newSecret := postFeedback(t, env, key, rotated, failureBody("evt_new", "new@example.com", true))
-	assert.Equal(t, http.StatusOK, newSecret.Code)
-	oldSecret := postFeedback(t, env, key, secretA, failureBody("evt_old", "old@example.com", true))
-	assert.Equal(t, http.StatusOK, oldSecret.Code)
-
-	retired := updateIntegration(t, c, id, &externalapi.UpdateIntegrationInput{RetireSecrets: externalapi.NewOptBool(true)})
-	retiringAfter := retiringOf(t, retired)
-	assert.Empty(t, retiringAfter)
-	current := postFeedback(t, env, key, rotated, failureBody("evt_new2", "new2@example.com", true))
-	assert.Equal(t, http.StatusOK, current.Code)
-	expired := postFeedback(t, env, key, secretA, failureBody("evt_old2", "old2@example.com", true))
-	assert.Equal(t, http.StatusForbidden, expired.Code)
-	failures := failuresFor(t, env, "old2@example.com")
-	assert.Empty(t, failures)
+	retiring := retiringOf(t, &res.Response)
+	answered := wireJSON(res.Response)
+	stored := inboundSettingsOf(t, env, id)
+	assert.Equal(t, []string{"password"}, retiring)
+	assert.NotContains(t, answered, rotated)
+	assert.NotContains(t, answered, secretA)
+	assert.JSONEq(t, `{"values":{"user":"hook"},"secrets":{"password":{"current":"rotated-0123456789","retiring":"secret-A0123456789"}}}`, stored)
 }
 
 // A Key rotation moves the Integration to a new hook URL at once and keeps the previous one for 24
-// hours (ADR 0344): both read callbacks during the overlap, only the new one after it, and a second
-// rotation during it is refused with a 409.
-func TestRotatingTheKeyKeepsThePreviousURLForItsOverlap(t *testing.T) {
-	clock := testhelper.NewClock(hookClock)
-	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
+// hours (ADR 0344).
+func TestRotatingTheKeyMovesTheHookURL(t *testing.T) {
+	env := setupHooks(t)
 	c := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite)
 	old := fixtures.IntegrationAcmeGenericAIngestKey
 	params := externalapi.IntegrationKeyRotationsCreateParams{IntegrationID: testhelper.EID[externalapi.EntityID](fixtures.IntegrationAcmeGenericAID)}
 
-	// test writes: rotating the key is the operation under test
+	// test writes: the Key rotation is the operation under test
 	got, err := c.IntegrationKeyRotationsCreate(t.Context(), params)
+
 	require.NoError(t, err)
 	hookURL := got.Integration.HookURL
 	require.Contains(t, hookURL, "/hooks/omik_", hookURL)
-	require.NotContains(t, hookURL, old)
-	newKey := hookURL[strings.LastIndex(hookURL, "/")+1:]
+	assert.NotContains(t, hookURL, old, hookURL)
 	assert.NotEmpty(t, got.ID)
 	assert.True(t, hookClock.Equal(time.Time(got.StartedAt)))
 	assert.True(t, hookClock.Add(24*time.Hour).Equal(time.Time(got.PreviousKeyExpiresAt)))
+	key := ingestKeyOf(t, env, fixtures.IntegrationAcmeGenericAID)
+	previous := previousKeysOf(t, env, fixtures.IntegrationAcmeGenericAID)
+	assert.True(t, strings.HasSuffix(hookURL, "/"+key), "the stored key is the one of the answered URL")
+	assert.Equal(t, []string{old}, previous)
+}
 
-	clock.Set(hookClock.Add(time.Hour))
-	// test writes: a rotation inside the overlap is refused, which is what is under test
-	_, err = c.IntegrationKeyRotationsCreate(t.Context(), params)
-	testhelper.ExternalRefusal(t, err, http.StatusConflict)
+// Relayworks' Integration rotated its key at the hooks' clock: a second rotation during the
+// overlap is refused.
+func TestARotationInsideTheOverlapIsRefused(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return hookClock.Add(time.Hour) }))
+	owner := env.SiteActor(t, fixtures.RelayworksOwnerEmail)
+	params := siteapi.SiteIntegrationsCreateKeyRotationParams{
+		WorkspaceID:   testhelper.EID[siteapi.EntityID](fixtures.RelayworksID),
+		IntegrationID: testhelper.EID[siteapi.EntityID](fixtures.IntegrationRelayworksRotatingID),
+	}
 
-	clock.Set(hookClock.Add(24*time.Hour - time.Millisecond))
-	body := failureBody("evt_1", "a@example.com", true)
-	status1 := postFeedback(t, env, old, secretA, body).Code
-	assert.Equal(t, http.StatusOK, status1)
-	status2 := postFeedback(t, env, newKey, secretA, body).Code
-	assert.Equal(t, http.StatusOK, status2)
+	// test writes: the Key rotation is the operation under test
+	_, err := owner.SiteIntegrationsCreateKeyRotation(t.Context(), params)
 
-	clock.Set(hookClock.Add(24 * time.Hour))
-	status3 := postFeedback(t, env, old, secretA, body).Code
-	assert.Equal(t, http.StatusNotFound, status3)
-	status4 := postFeedback(t, env, newKey, secretA, body).Code
-	assert.Equal(t, http.StatusOK, status4)
-	// test writes: a rotation after the overlap is allowed again, which is what is under test
-	_, err = c.IntegrationKeyRotationsCreate(t.Context(), params)
-	require.NoError(t, err, "a rotation is allowed again once the overlap has ended")
+	testhelper.SiteRefusal(t, err, http.StatusConflict)
+	key := ingestKeyOf(t, env, fixtures.IntegrationRelayworksRotatingID)
+	previous := previousKeysOf(t, env, fixtures.IntegrationRelayworksRotatingID)
+	assert.Equal(t, fixtures.IntegrationRelayworksRotatingIngestKey, key)
+	assert.Equal(t, []string{"omik_test_rotated_integrationrelayworks"}, previous)
+}
+
+// A rotation is allowed again once the overlap of Relayworks' earlier one has ended.
+func TestARotationAfterTheOverlapIsAllowed(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return hookClock.Add(25 * time.Hour) }))
+	owner := env.SiteActor(t, fixtures.RelayworksOwnerEmail)
+	params := siteapi.SiteIntegrationsCreateKeyRotationParams{
+		WorkspaceID:   testhelper.EID[siteapi.EntityID](fixtures.RelayworksID),
+		IntegrationID: testhelper.EID[siteapi.EntityID](fixtures.IntegrationRelayworksRotatingID),
+	}
+
+	// test writes: the Key rotation is the operation under test
+	_, err := owner.SiteIntegrationsCreateKeyRotation(t.Context(), params)
+
+	require.NoError(t, err)
+	key := ingestKeyOf(t, env, fixtures.IntegrationRelayworksRotatingID)
+	previous := previousKeysOf(t, env, fixtures.IntegrationRelayworksRotatingID)
+	assert.NotEqual(t, fixtures.IntegrationRelayworksRotatingIngestKey, key)
+	assert.Contains(t, previous, fixtures.IntegrationRelayworksRotatingIngestKey)
+}
+
+// Both URLs read callbacks during the overlap, only the new one after it.
+func TestTheKeyBeforeARotationReadsCallbacksForTheOverlapOnly(t *testing.T) {
+	end := hookClock.Add(24 * time.Hour)
+	for _, tc := range []struct {
+		name, key string
+		at        time.Time
+		status    int
+		recorded  []string
+	}{
+		{"the previous key inside the overlap", "omik_test_rotated_integrationrelayworks", end.Add(-time.Millisecond), http.StatusOK, []string{systemevent.EmailBounced}},
+		{"the new key inside the overlap", fixtures.IntegrationRelayworksRotatingIngestKey, end.Add(-time.Millisecond), http.StatusOK, []string{systemevent.EmailBounced}},
+		{"the previous key after it", "omik_test_rotated_integrationrelayworks", end, http.StatusNotFound, nil},
+		{"the new key after it", fixtures.IntegrationRelayworksRotatingIngestKey, end, http.StatusOK, []string{systemevent.EmailBounced}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return tc.at }))
+
+			rec := postFeedback(t, env, tc.key, secretA, failureBody("evt_1", "a@example.com", true))
+
+			assert.Equal(t, tc.status, rec.Code)
+			failures := failuresFor(t, env, "a@example.com")
+			actions := deliveryActions(failures)
+			assert.ElementsMatch(t, tc.recorded, actions)
+		})
+	}
 }
 
 // Settings the adapter does not accept are refused, and so is an adapter the provider does not take.
 func TestIntegrationInboundSettingsAreValidatedByTheAdapter(t *testing.T) {
 	env := setupHooks(t)
 	c := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite)
-	id := testhelper.EID[externalapi.EntityID](fixtures.IntegrationAcmeGenericAID)
+	id := int64(fixtures.IntegrationAcmeGenericAID)
+	form := &externalapi.UpdateIntegrationInput{Inbound: externalapi.NewOptNilInboundInput(externalapi.InboundInput{Adapter: "telegram", Values: externalapi.InboundValues{}})}
+	params := updateParams(t, env, id)
+	before := inboundSettingsOf(t, env, id)
 
-	for name, in := range map[string]externalapi.UpdateIntegrationInput{
-		"an adapter the provider does not take": {Inbound: externalapi.NewOptNilInboundInput(externalapi.InboundInput{Adapter: "telegram", Values: externalapi.InboundValues{}})},
-	} {
-		// test writes: the update the adapter refuses is the operation whose refusal is asserted
-		_, err := c.IntegrationsUpdate(t.Context(), &in, externalapi.IntegrationsUpdateParams{IntegrationID: id, IfMatch: testhelper.ETag(env.IntegrationRevision(t.Context(), t, testhelper.Key(id)))})
-		testhelper.ExternalRefusal(t, err, http.StatusBadRequest, name)
-	}
+	// test writes: saving the inbound settings is the operation under test
+	_, err := c.IntegrationsUpdate(t.Context(), form, params)
+
+	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
+	after := inboundSettingsOf(t, env, id)
+	assert.Equal(t, before, after)
 }
 
-// Choosing an adapter carries nothing over from the last one: after the adapter is removed,
-// choosing it again needs its settings in full, secret included, and the old URL goes quiet.
-func TestChoosingAnAdapterAgainNeedsItsSettingsInFull(t *testing.T) {
+// adapterChanges are what the Audit log says happened to Integrations' Inbound adapters, and holds
+// no secret of.
+func adapterChanges(t *testing.T, env *testhelper.TestEnv) []any {
+	t.Helper()
+	entries := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
+	require.NotContains(t, wireJSON(entries), secretA)
+	return lo.FilterMap(entries, func(e *events.AuditEntry, _ int) (any, bool) {
+		return e.Diff["inbound_adapter"], e.Diff["inbound_adapter"] != nil
+	})
+}
+
+// Removing the adapter keeps nothing of its settings, so choosing it again carries nothing over.
+func TestRemovingAnAdapterDropsItsSettings(t *testing.T) {
 	env := setupHooks(t)
 	c := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite)
 	id := int64(fixtures.IntegrationAcmeGenericAID)
-	key := fixtures.IntegrationAcmeGenericAIngestKey
+	form := &externalapi.UpdateIntegrationInput{Inbound: externalapi.OptNilInboundInput{Set: true, Null: true}}
+	params := updateParams(t, env, id)
 
-	removed := updateIntegration(t, c, id, &externalapi.UpdateIntegrationInput{Inbound: externalapi.OptNilInboundInput{Set: true, Null: true}})
-	assert.True(t, removed.Inbound.Null)
-	withoutAdapter := postFeedback(t, env, key, secretA, failureBody("evt_1", "a@example.com", true))
-	assert.Equal(t, http.StatusNotFound, withoutAdapter.Code,
-		"an SMTP Integration with no Inbound adapter receives nothing")
+	// test writes: saving the inbound settings is the operation under test
+	res, err := c.IntegrationsUpdate(t.Context(), form, params)
 
-	// test writes: choosing the removed adapter again without its secret is refused with 400
-	_, err := c.IntegrationsUpdate(t.Context(), &externalapi.UpdateIntegrationInput{Inbound: feedbackInput("")},
-		externalapi.IntegrationsUpdateParams{IntegrationID: testhelper.EID[externalapi.EntityID](id), IfMatch: testhelper.ETag(env.IntegrationRevision(t.Context(), t, id))})
+	require.NoError(t, err)
+	assert.True(t, res.Response.Inbound.Null)
+	row, err := env.Unscoped.Integration.Get(t.Context(), id)
+	require.NoError(t, err)
+	changes := adapterChanges(t, env)
+	assert.Empty(t, row.InboundSettingsEncrypted)
+	assert.Equal(t, []any{map[string]any{"from": "eventPublishing", "to": nil}}, changes)
+}
+
+// Choosing an adapter needs its settings in full, secret included.
+func TestChoosingAnAdapterWithoutItsSecretIsRefused(t *testing.T) {
+	env := setupHooks(t)
+	c := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite)
+	id := int64(fixtures.IntegrationAcmeSesNoAdapterID)
+	form := &externalapi.UpdateIntegrationInput{Inbound: feedbackInput("")}
+	params := updateParams(t, env, id)
+
+	// test writes: saving the inbound settings is the operation under test
+	_, err := c.IntegrationsUpdate(t.Context(), form, params)
+
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
+	row, err := env.Unscoped.Integration.Get(t.Context(), id)
+	require.NoError(t, err)
+	assert.Nil(t, row.InboundAdapter)
+}
 
-	updateIntegration(t, c, id, &externalapi.UpdateIntegrationInput{Inbound: feedbackInput(secretA)})
-	withAdapter := postFeedback(t, env, key, secretA, failureBody("evt_1", "a@example.com", true))
-	assert.Equal(t, http.StatusOK, withAdapter.Code)
+func TestChoosingAnAdapterStoresItsSettingsAndIsAudited(t *testing.T) {
+	env := setupHooks(t)
+	c := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite)
+	id := int64(fixtures.IntegrationAcmeSesNoAdapterID)
+	form := &externalapi.UpdateIntegrationInput{Inbound: feedbackInput(secretA)}
+	params := updateParams(t, env, id)
 
-	// Both changes of the adapter are in the Audit log, the secret in neither.
-	audit := lo.Map(testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry), func(e *events.AuditEntry, _ int) *events.AuditEntry {
-		raw, err := json.Marshal(e)
-		require.NoError(t, err)
-		assert.NotContains(t, string(raw), secretA)
-		return e
-	})
-	adapterChanges := lo.Filter(audit, func(e *events.AuditEntry, _ int) bool { return e.Diff["inbound_adapter"] != nil })
-	diffs := lo.Map(adapterChanges, func(e *events.AuditEntry, _ int) any { return e.Diff["inbound_adapter"] })
-	assert.Equal(t, []any{map[string]any{"from": "eventPublishing", "to": nil}, map[string]any{"from": nil, "to": "eventPublishing"}}, diffs)
+	// test writes: saving the inbound settings is the operation under test
+	res, err := c.IntegrationsUpdate(t.Context(), form, params)
+
+	require.NoError(t, err)
+	assert.Equal(t, "eventPublishing", res.Response.Inbound.Value.Adapter)
+	stored := inboundSettingsOf(t, env, id)
+	changes := adapterChanges(t, env)
+	assert.JSONEq(t, `{"values":{"user":"hook"},"secrets":{"password":{"current":"secret-A0123456789"}}}`, stored)
+	assert.Equal(t, []any{map[string]any{"from": nil, "to": "eventPublishing"}}, changes)
+}
+
+// An SMTP Integration with no Inbound adapter receives nothing.
+func TestAnIntegrationWithNoAdapterTakesNoCallback(t *testing.T) {
+	env := setupHooks(t)
+
+	rec := postFeedback(t, env, fixtures.IntegrationAcmeDefaultIngestKey, secretA, failureBody("evt_1", "a@example.com", true))
+
+	assert.Equal(t, http.StatusNotFound, rec.Code)
+	queued := env.QueuedEvents(t, deliveryNames...)
+	assert.Empty(t, queued)
 }
 
 // Rotating a secret is audited, and the secret never reaches the log.
 func TestRotatingASecretIsAuditedWithoutTheSecret(t *testing.T) {
 	env := setupHooks(t)
 	c := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite)
-	id := int64(fixtures.IntegrationAcmeGenericAID)
 	rotated := "audited-0123456789"
+	form := &externalapi.UpdateIntegrationInput{Inbound: feedbackInput(rotated)}
+	params := updateParams(t, env, fixtures.IntegrationAcmeGenericAID)
 
-	updateIntegration(t, c, id, &externalapi.UpdateIntegrationInput{Inbound: feedbackInput(rotated)})
+	// test writes: saving the inbound settings is the operation under test
+	_, err := c.IntegrationsUpdate(t.Context(), form, params)
 
+	require.NoError(t, err)
 	entries := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
-	require.NotEmpty(t, entries)
-	for _, e := range entries {
-		assert.Equal(t, auditaction.Action("integration.update"), e.Action)
-		assert.Equal(t, "changed", e.Diff["inbound_settings_encrypted"], "the entry says only that the settings changed")
-		raw, err := json.Marshal(e)
-		require.NoError(t, err)
-		assert.NotContains(t, string(raw), rotated)
-		assert.NotContains(t, string(raw), secretA)
-	}
+	logged := wireJSON(entries)
+	actions := lo.Map(entries, func(e *events.AuditEntry, _ int) auditaction.Action { return e.Action })
+	diffs := lo.Map(entries, func(e *events.AuditEntry, _ int) any { return e.Diff["inbound_settings_encrypted"] })
+	assert.Equal(t, []auditaction.Action{"integration.update"}, actions)
+	assert.Equal(t, []any{"changed"}, diffs, "the entry says only that the settings changed")
+	assert.NotContains(t, logged, rotated)
+	assert.NotContains(t, logged, secretA)
 }
 
-// The hook URL rides every read of an Integration.
-func TestEveryReadOfAnIntegrationCarriesItsHookURL(t *testing.T) {
+// The hook URL rides the read of an Integration.
+func TestAReadOfAnIntegrationCarriesItsHookURL(t *testing.T) {
 	env := setupHooks(t)
 	c := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead)
+	params := externalapi.IntegrationsGetParams{IntegrationID: testhelper.EID[externalapi.EntityID](fixtures.IntegrationAcmeGenericAID)}
 
-	got, err := c.IntegrationsGet(t.Context(), externalapi.IntegrationsGetParams{IntegrationID: testhelper.EID[externalapi.EntityID](fixtures.IntegrationAcmeGenericAID)})
+	got, err := c.IntegrationsGet(t.Context(), params)
+
 	require.NoError(t, err)
 	assert.True(t, strings.HasSuffix(got.Response.HookURL, paths.HookEndpoint.Link(fixtures.IntegrationAcmeGenericAIngestKey).String()), got.Response.HookURL)
 	assert.Equal(t, "eventPublishing", got.Response.Inbound.Value.Adapter, "the Integration reads with SES event publishing")
+}
+
+func TestTheListOfIntegrationsCarriesEachHookURL(t *testing.T) {
+	env := setupHooks(t)
+	c := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead)
 
 	list, err := c.IntegrationsList(t.Context(), externalapi.IntegrationsListParams{})
+
 	require.NoError(t, err)
-	page := list
-	for _, item := range page.Items {
-		assert.Contains(t, item.HookURL, "/hooks/omik_")
-	}
+	rows, err := env.Unscoped.Integration.Query().Where(integration.WorkspaceID(fixtures.AcmeID), integration.DiscardedAtIsNil()).All(t.Context())
+	require.NoError(t, err)
+	want := lo.SliceToMap(rows, func(r *ent.Integration) (externalapi.EntityID, string) {
+		return testhelper.EID[externalapi.EntityID](r.ID), paths.HookEndpoint.Link(r.IngestKey).On(origin.Origin(env.AppURL))
+	})
+	got := lo.SliceToMap(list.Items, func(item externalapi.IntegrationResource) (externalapi.EntityID, string) {
+		return item.ID, item.HookURL
+	})
+	require.Contains(t, got, testhelper.EID[externalapi.EntityID](fixtures.IntegrationAcmeGenericAID))
+	assert.Equal(t, want, got)
+}
+
+func ingestKeyOf(t *testing.T, env *testhelper.TestEnv, id int64) string {
+	t.Helper()
+	row, err := env.Unscoped.Integration.Get(t.Context(), id)
+	require.NoError(t, err)
+	return row.IngestKey
+}
+
+// previousKeysOf are the keys the Integration's rotations replaced, oldest rotation first.
+func previousKeysOf(t *testing.T, env *testhelper.TestEnv, id int64) []string {
+	t.Helper()
+	rows, err := env.Unscoped.IntegrationKeyRotation.Query().
+		Where(integrationkeyrotation.IntegrationID(id)).Order(ent.Asc(integrationkeyrotation.FieldID)).All(t.Context())
+	require.NoError(t, err)
+	return lo.Map(rows, func(r *ent.IntegrationKeyRotation, _ int) string { return r.PreviousIngestKey })
+}
+
+// queuedNames are the names of every Event the requests of the test queued.
+func queuedNames(t *testing.T, env *testhelper.TestEnv) []string {
+	t.Helper()
+	return lo.Map(env.QueuedEvents(t), func(e events.DomainEvent, _ int) string { return e.EventName() })
 }

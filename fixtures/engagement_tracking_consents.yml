@@ -530,3 +530,27 @@
   workspace_id: 4400200
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+- id: 4800010
+  channel: email
+  destination: reader@turned.test
+  state: granted
+  provenance: manual
+  workspace_id: 4800010
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4800012
+  channel: email
+  destination: reader@restored.test
+  state: granted
+  provenance: manual
+  workspace_id: 4800011
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4800030
+  channel: email
+  destination: refused@sqlinkid.test
+  state: denied
+  provenance: manual
+  workspace_id: 1060020
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

@@ -184,3 +184,18 @@ func TestExternalComplaintRateIsUndefinedUnderItsFloorWhileTheBounceRateIsDefine
 	require.False(t, mail.BounceRate.Rate.Null)
 	assert.InDelta(t, 1.0/8.0, mail.BounceRate.Rate.Value, 1e-9)
 }
+
+// Of the 880 emails mail.vandelay.test sent in the last 90 days, 26 were refused as Sender rejections
+// and none hard bounced (fixtures/events.yml).
+func TestExternalSendingDomainRatesCarryTheSenderRejectionRate(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.VandelayID, apitokens.ScopeSendingDomainsRead))
+	params := externalapi.SendingDomainRatesListParams{WindowDays: externalapi.NewOptInt32(90)}
+
+	res, err := c.SendingDomainRatesList(t.Context(), params)
+
+	require.NoError(t, err)
+	rates := ratesByDomain(t, res)[fixtures.SendingDomainVandelayDomain]
+	assert.Equal(t, int32(26), rates.SenderRejectionRate.Numerator)
+	assert.Equal(t, int32(880), rates.SenderRejectionRate.Denominator, "over all the domain sent in the window")
+}

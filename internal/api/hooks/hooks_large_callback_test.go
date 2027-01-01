@@ -74,6 +74,8 @@ func failBounceOf(env *testhelper.TestEnv, address string) (pass func()) {
 
 // A large callback is recorded in parts (ADR 0389): what a failed try kept is not recorded again
 // when the Provider sends the callback again, and a 200 means every bounce is kept.
+//
+// request sequence: the Provider sending the callback again is the rule.
 func TestTheBouncesOfALargeCallbackAreRecordedOnceEachAcrossRepeats(t *testing.T) {
 	env := setupHooks(t)
 	recipients := factRecipients(bouncesOfThreeParts)

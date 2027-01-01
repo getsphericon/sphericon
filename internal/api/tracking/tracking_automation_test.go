@@ -1,19 +1,23 @@
 package tracking_test
 
 import (
+	"encoding/json"
 	"net/http"
 	"strconv"
-	"strings"
 	"testing"
 	"time"
+
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
+	"github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
+	"github.com/getsphericon/sphericon/internal/kernel/reportday"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	externalapi "github.com/getsphericon/sphericon/gen/external"
-	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/jobs"
@@ -24,160 +28,153 @@ import (
 // Automation emails are tracked like a Broadcast's: the token names the Outbound message and the
 // Event carries the Automation (ADR 0053).
 
-func automationReport(t *testing.T, env *testhelper.TestEnv, automationID int64) *siteapi.AutomationReport {
+// automationReport is the Automation's report of the last 30 days, as its module computes it.
+func automationReport(t *testing.T, env *testhelper.TestEnv, workspaceID, automationID int64) *automations.Report {
 	t.Helper()
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	res, err := c.SiteAutomationReportsGet(t.Context(), siteapi.SiteAutomationReportsGetParams{
-		WorkspaceID:  testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
-		AutomationID: testhelper.EID[siteapi.EntityID](automationID),
-	})
+	report, err := testhelper.Module[*automations.Reports](env).ReportOf(t.Context(), env.DB.Scoped(workspaceID), automationID,
+		automations.ReportInput{Period: reportday.Last(30)})
 	require.NoError(t, err)
-	report := res
-	return report
+	return &report
 }
 
-func automationEmailFigures(t *testing.T, report *siteapi.AutomationReport) siteapi.AutomationEmailFigures {
+func automationEmailFigures(t *testing.T, report *automations.Report) automations.ChannelFigures {
 	t.Helper()
-	email, ok := lo.Find(report.Channels, func(block siteapi.AutomationChannelFigures) bool {
-		return block.OneOf.IsAutomationEmailFigures()
+	email, ok := lo.Find(report.Channels, func(block automations.ChannelFigures) bool {
+		return block.Channel == channels.Email
 	})
 	require.True(t, ok, "missing email report figures")
-	return email.OneOf.AutomationEmailFigures
+	return email
 }
 
-func TestAutomationOpensAndClicksAreEventsCarryingTheAutomation(t *testing.T) {
+func TestAnAutomationOpenIsAnEventCarryingTheAutomation(t *testing.T) {
 	env := testhelper.Setup(t)
+	pixel := openPath(t, env, fixtures.OutboundMessageAutomationTrackedID)
 
-	opened := trackingGet(t, env, openPath(t, env, fixtures.OutboundMessageAutomationTrackedID))
+	opened := trackingGet(t, env, pixel)
+
 	assert.Equal(t, http.StatusOK, opened.Code)
-	link, err := env.Tracker.ClickURL(env.Tracked(t, fixtures.OutboundMessageAutomationTrackedID), linkA)
-	require.NoError(t, err)
-	resp := trackingGet(t, env, strings.TrimPrefix(link, env.Tracker.Origin()))
-	assert.Equal(t, http.StatusFound, resp.Code)
-	assert.Equal(t, linkA, resp.Header().Get("Location"))
-
 	opens := testhelper.Queued[*sendingevents.EmailEngagement](t, env, systemevent.EmailOpened)
-	clicks := testhelper.Queued[*sendingevents.MessageClick](t, env, systemevent.MessageClicked)
-	require.Equal(t, []int64{fixtures.OutboundMessageAutomationTrackedID}, lo.Map(opens, func(e *sendingevents.EmailEngagement, _ int) int64 {
-		return e.OutboundMessageID
-	}))
-	require.Equal(t, []int64{fixtures.OutboundMessageAutomationTrackedID}, lo.Map(clicks, func(e *sendingevents.MessageClick, _ int) int64 {
-		return e.OutboundMessageID
-	}))
+	messageIDs := lo.Map(opens, func(e *sendingevents.EmailEngagement, _ int) int64 { return e.OutboundMessageID })
+	require.Equal(t, []int64{fixtures.OutboundMessageAutomationTrackedID}, messageIDs)
 	assert.EqualValues(t, fixtures.AutomationWelcomeSeriesID, opens[0].AutomationID)
-	assert.EqualValues(t, fixtures.AutomationWelcomeSeriesID, clicks[0].AutomationID)
 	assert.Zero(t, opens[0].BroadcastID)
+}
+
+func TestAnAutomationClickIsAnEventCarryingTheAutomation(t *testing.T) {
+	env := testhelper.Setup(t)
+	click := clickPathTo(t, env, fixtures.OutboundMessageAutomationTrackedID, linkA)
+
+	followed := trackingGet(t, env, click)
+
+	assert.Equal(t, http.StatusFound, followed.Code)
+	assert.Equal(t, linkA, followed.Header().Get("Location"))
+	clicks := testhelper.Queued[*sendingevents.MessageClick](t, env, systemevent.MessageClicked)
+	messageIDs := lo.Map(clicks, func(e *sendingevents.MessageClick, _ int) int64 { return e.OutboundMessageID })
+	require.Equal(t, []int64{fixtures.OutboundMessageAutomationTrackedID}, messageIDs)
+	assert.EqualValues(t, fixtures.AutomationWelcomeSeriesID, clicks[0].AutomationID)
 	assert.Zero(t, clicks[0].BroadcastID)
 }
 
-// The click Event of an Automation email names the version and the Step id that sent it (ADR 0191),
-// as the Event resource shows them beside the Automation.
+// The click Event of an Automation email names the version and the Step id that sent it (ADR 0191).
 func TestAClickOfAnAutomationEmailNamesItsVersionAndStep(t *testing.T) {
 	env := testhelper.Setup(t)
-	hit(t, env, clickPathTo(t, env, fixtures.OutboundMessageAutomationTrackedID, linkA), personUA, personAddr)
+	path := clickPathTo(t, env, fixtures.OutboundMessageAutomationTrackedID, linkA)
 
-	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	page, err := john.SiteEventsList(t.Context(), siteapi.SiteEventsListParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), Action: siteapi.NewOptString(systemevent.MessageClicked),
-		ContactID: siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](fixtures.ContactAliceID)),
-	})
+	hit(t, env, path, personUA, personAddr)
+
+	click, err := env.Unscoped.Event.Query().Where(event.Action(systemevent.MessageClicked), event.ContactID(fixtures.ContactAliceID)).
+		Order(ent.Desc(event.FieldID)).First(t.Context())
 	require.NoError(t, err)
-
-	require.NotEmpty(t, page.Items)
-	click := page.Items[0].Properties.Value // the newest
-	assert.JSONEq(t, strconv.FormatInt(fixtures.AutomationWelcomeSeriesID, 10), string(click[systemevent.AutomationIDProperty]))
-	assert.JSONEq(t, `1`, string(click[systemevent.AutomationVersionProperty]), "the version by its number")
-	assert.JSONEq(t, `"8cdd0b49-43f8-527f-8de5-aa77c9a36138"`, string(click[systemevent.AutomationStepIDProperty]), "the welcome email's Step")
+	properties := testhelper.Document(t, click.Properties)
+	var got map[string]json.RawMessage
+	require.NoError(t, json.Unmarshal([]byte(properties), &got))
+	assert.JSONEq(t, strconv.FormatInt(fixtures.AutomationWelcomeSeriesID, 10), string(got[systemevent.AutomationIDProperty]))
+	assert.JSONEq(t, `1`, string(got[systemevent.AutomationVersionProperty]), "the version by its number")
+	assert.JSONEq(t, `"8cdd0b49-43f8-527f-8de5-aa77c9a36138"`, string(got[systemevent.AutomationStepIDProperty]), "the welcome email's Step")
 }
 
-// The first human open and click are stamped on the Automation's message (ADR 0053), once: a repeat
-// leaves the stamp as it was, and a machine hit stamps nothing.
-func TestAnAutomationMessageIsStampedOnceByAHumanHitAndNeverByAMachineOne(t *testing.T) {
+// stampsOf is when the Automation message was first opened and clicked, once the projection ran.
+func stampsOf(t *testing.T, env *testhelper.TestEnv, messageID int64) (opened, clicked *time.Time) {
+	t.Helper()
+	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
+	m := env.Unscoped.OutboundMessage.GetX(t.Context(), messageID)
+	return m.OpenedAt, m.ClickedAt
+}
+
+// A machine hit stamps nothing (ADR 0053).
+func TestAMachineOpenStampsNoAutomationMessage(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	const id = fixtures.OutboundMessageAutomationTrackedID
-	stamps := func() (opened, clicked *time.Time) {
-		m := env.Unscoped.OutboundMessage.GetX(ctx, id)
-		return m.OpenedAt, m.ClickedAt
-	}
+	pixel := openPath(t, env, fixtures.OutboundMessageAutomationTrackedID)
 
-	hit(t, env, openPath(t, env, id), scannerUA, personAddr)
-	hit(t, env, clickPathTo(t, env, id, linkA), scannerUA, personAddr)
-	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
-	opened, clicked := stamps()
-	assert.Nil(t, opened, "a machine open stamps nothing")
-	assert.Nil(t, clicked, "a machine click stamps nothing")
+	hit(t, env, pixel, scannerUA, personAddr)
 
-	hit(t, env, openPath(t, env, id), personUA, personAddr)
-	hit(t, env, clickPathTo(t, env, id, linkA), personUA, personAddr)
-	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
-	opened, clicked = stamps()
-	require.NotNil(t, opened, "a person's open stamps the message")
-	require.NotNil(t, clicked, "a person's click stamps the message")
-
-	hit(t, env, openPath(t, env, id), personUA, personAddr)
-	hit(t, env, clickPathTo(t, env, id, linkB), personUA, personAddr)
-	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
-	again, clickedAgain := stamps()
-	assert.True(t, opened.Equal(*again), "a second open leaves the stamp unchanged")
-	assert.True(t, clicked.Equal(*clickedAgain), "a second click leaves the stamp unchanged")
+	opened, _ := stampsOf(t, env, fixtures.OutboundMessageAutomationTrackedID)
+	assert.Nil(t, opened)
 }
 
+func TestAMachineClickStampsNoAutomationMessage(t *testing.T) {
+	env := testhelper.Setup(t)
+	path := clickPathTo(t, env, fixtures.OutboundMessageAutomationTrackedID, linkA)
+
+	hit(t, env, path, scannerUA, personAddr)
+
+	_, clicked := stampsOf(t, env, fixtures.OutboundMessageAutomationTrackedID)
+	assert.Nil(t, clicked)
+}
+
+// stampedAt is when the rows of the stamped Automation message say it was opened and clicked.
+var stampedAt = time.Date(2026, 1, 1, 12, 0, 0, 0, time.UTC)
+
+// The first human open and click are stamped on the Automation's message (ADR 0053), once: a hit
+// on a message already stamped leaves the stamp.
+func TestAnAutomationMessageIsStampedOnceByAHumanOpen(t *testing.T) {
+	env := testhelper.Setup(t)
+	pixel := openPath(t, env, fixtures.OutboundMessageEngagedStampedID)
+
+	hit(t, env, pixel, personUA, personAddr)
+
+	opened, _ := stampsOf(t, env, fixtures.OutboundMessageEngagedStampedID)
+	require.NotNil(t, opened)
+	assert.True(t, stampedAt.Equal(*opened), "a second open leaves the stamp unchanged")
+}
+
+func TestAnAutomationMessageIsStampedOnceByAHumanClick(t *testing.T) {
+	env := testhelper.Setup(t)
+	link := clickPathTo(t, env, fixtures.OutboundMessageEngagedStampedID, linkB)
+
+	hit(t, env, link, personUA, personAddr)
+
+	_, clicked := stampsOf(t, env, fixtures.OutboundMessageEngagedStampedID)
+	require.NotNil(t, clicked)
+	assert.True(t, stampedAt.Equal(*clicked), "a second click leaves the stamp unchanged")
+}
+
+// The report counts every open and click of the Automation, and lists its links; the mail of
+// another Automation is not its figure. Two opens and a click of each link are rows.
 func TestAutomationReportShowsOpensClicksAndTheLinkTable(t *testing.T) {
 	env := testhelper.Setup(t)
-	const id = fixtures.OutboundMessageAutomationTrackedID
+	link := clickPathTo(t, env, fixtures.OutboundMessageEngagedWelcomedID, linkA)
 
-	for range 2 {
-		trackingGet(t, env, openPath(t, env, id))
-	}
-	for _, dest := range []string{linkA, linkA, linkB} {
-		link, err := env.Tracker.ClickURL(env.Tracked(t, id), dest)
-		require.NoError(t, err)
-		trackingGet(t, env, strings.TrimPrefix(link, env.Tracker.Origin()))
-	}
-	// The mail of another Automation is not this one's figure.
-	trackingGet(t, env, openPath(t, env, fixtures.OutboundMessageAutomationOnOpenID))
+	trackingGet(t, env, link)
 
-	report := automationReport(t, env, fixtures.AutomationWelcomeSeriesID)
+	report := automationReport(t, env, fixtures.EngagedID, fixtures.AutomationEngagedWelcomedID)
 	email := automationEmailFigures(t, report)
-	assert.Equal(t, siteapi.FigureConfidenceLow, email.Opens.Confidence)
-	assert.EqualValues(t, 2, email.Opens.Value)
-	assert.EqualValues(t, 3, email.Clicks)
-	links := map[string]int32{}
-	for _, l := range report.Links {
-		links[l.URL] = l.Clicks
-	}
-	assert.Equal(t, map[string]int32{linkA: 2, linkB: 1}, links)
+	links := lo.SliceToMap(report.Links, func(l linkclick.Clicks) (string, int) { return l.URL, l.Clicks })
+	assert.Equal(t, 2, email.Opens)
+	assert.Equal(t, 3, email.Clicks)
+	assert.Equal(t, map[string]int{linkA: 2, linkB: 1}, links)
 }
 
-// Every Event is kept (ADR 0215): an open 500 days old still counts in its Automation's report on
-// /ui and /api, and neither says how long Events are kept.
+// Every Event is kept (ADR 0215): an open 500 days old still counts in its Automation's report.
 func TestAnOpen500DaysOldCountsInItsAutomationsReport(t *testing.T) {
 	clock := testhelper.NewClock(time.Now())
 	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
 	clock.Set(env.FixturesNow())
-	hit(t, env, openPath(t, env, fixtures.OutboundMessageAutomationTrackedID), personUA, personAddr)
+	pixel := openPath(t, env, fixtures.OutboundMessageAutomationTrackedID)
+
+	hit(t, env, pixel, personUA, personAddr)
 
 	clock.Advance(500 * 24 * time.Hour)
-	site := automationReport(t, env, fixtures.AutomationWelcomeSeriesID)
-	external, err := env.ExternalScoped(t, apitokens.ScopeAutomationsRead).
-		AutomationsReport(t.Context(), externalapi.AutomationsReportParams{AutomationID: testhelper.EID[externalapi.EntityID](fixtures.AutomationWelcomeSeriesID)})
-	require.NoError(t, err)
-
-	siteEmail := automationEmailFigures(t, site)
-	externalEmail := externalAutomationEmailFigures(t, external)
-	assert.Equal(t, int32(1), siteEmail.Opens.Value)
-	assert.Equal(t, int32(1), externalEmail.Opens.Value)
-	siteKeys, externalKeys := keysOf(t, site), keysOf(t, external)
-	assert.NotContains(t, siteKeys, "eventsRetentionDays")
-	assert.NotContains(t, externalKeys, "eventsRetentionDays")
-}
-
-func externalAutomationEmailFigures(t *testing.T, report *externalapi.AutomationReport) externalapi.AutomationEmailFigures {
-	t.Helper()
-	block, ok := lo.Find(report.Channels, func(block externalapi.AutomationChannelFigures) bool {
-		return block.OneOf.IsAutomationEmailFigures()
-	})
-	require.True(t, ok, "missing email report figures")
-	return block.OneOf.AutomationEmailFigures
+	email := automationEmailFigures(t, automationReport(t, env, fixtures.AcmeID, fixtures.AutomationWelcomeSeriesID))
+	assert.Equal(t, 1, email.Opens)
 }

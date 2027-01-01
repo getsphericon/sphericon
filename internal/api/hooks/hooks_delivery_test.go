@@ -68,93 +68,115 @@ func TestSESDeliveryNoticeLinksAndStampsTheMessage(t *testing.T) {
 	assert.Nil(t, m.ComplainedAt)
 }
 
-// A redelivered notice persists one Event and changes nothing on the message; so does a
-// later notice of the same kind: the first stamp stays.
-func TestSESDeliveryStampIsSetOnce(t *testing.T) {
-	clock := testhelper.NewClock(hookClock)
-	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
-	first := hookClock
+// OutboundMessageHookDelivered was delivered a day before the hooks' clock: a later notice of the
+// same kind is an Event of its own, and the first stamp stays.
+func TestALaterDeliveryNoticeKeepsTheFirstStamp(t *testing.T) {
+	env := setupHooks(t)
+	body := sesEvent("Delivery", "delivered-again", map[string]any{
+		"delivery": map[string]any{"recipients": []string{fixtures.ContactAliceEmail}},
+	})
 
-	postNotice(t, env, "delivery")
-	clock.Advance(time.Hour)
-	postNotice(t, env, "delivery")
+	rec := postFeedback(t, env, fixtures.IntegrationAcmeGenericAIngestKey, secretA, body)
 
-	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
-	m := sesAliceMessage(t, env)
-	require.NotNil(t, m.DeliveredAt)
-	assert.True(t, first.Equal(*m.DeliveredAt), "the first stamp is never replaced")
+	require.Equal(t, http.StatusOK, rec.Code)
 	got := failuresFor(t, env, fixtures.ContactAliceEmail)
-	actions := deliveryActions(got)
-	assert.Equal(t, []string{systemevent.MessageDelivered}, actions)
+	messages := lo.Map(got, func(d sendingevents.MessageDelivery, _ int) int64 { return d.OutboundMessageID })
+	require.Equal(t, []int64{fixtures.OutboundMessageHookDeliveredID}, messages)
+	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
+	m, err := env.Unscoped.OutboundMessage.Get(t.Context(), fixtures.OutboundMessageHookDeliveredID)
+	require.NoError(t, err)
+	require.NotNil(t, m.DeliveredAt)
+	assert.True(t, hookClock.Add(-24*time.Hour).Equal(*m.DeliveredAt), "the first stamp is never replaced: %s", m.DeliveredAt)
 }
 
 // A delay and a drop are Events with a reason, linked to the message, and stamp nothing.
 func TestSESDelayAndDropAreEventsWithAReasonAndStampNothing(t *testing.T) {
-	env := setupHooks(t)
+	for _, tc := range []struct{ sample, action, reason string }{
+		{"delay", systemevent.EmailDelayed, "smtp; 451 4.7.1 try again later"},
+		{"drop", systemevent.EmailDropped, "Bad content"},
+	} {
+		t.Run(tc.sample, func(t *testing.T) {
+			env := setupHooks(t)
 
-	postNotice(t, env, "delay")
-	postNotice(t, env, "drop")
+			rec := postSNS(t, env, fixtures.IntegrationAcmeSesIngestKey, snsNotification(t, tc.sample))
 
-	got := failuresFor(t, env, fixtures.ContactAliceEmail)
-	actions := deliveryActions(got)
-	require.ElementsMatch(t, []string{systemevent.EmailDelayed, systemevent.EmailDropped}, actions)
-	byAction := lo.KeyBy(got, func(ev sendingevents.MessageDelivery) string { return ev.Action })
-	assert.Equal(t, "smtp; 451 4.7.1 try again later", byAction[systemevent.EmailDelayed].Reason)
-	assert.Equal(t, "Bad content", byAction[systemevent.EmailDropped].Reason)
-	for _, ev := range byAction {
-		assert.EqualValues(t, fixtures.OutboundMessageSesAliceID, ev.OutboundMessageID)
+			require.Equal(t, http.StatusOK, rec.Code)
+			got := failuresFor(t, env, fixtures.ContactAliceEmail)
+			actions := deliveryActions(got)
+			require.Equal(t, []string{tc.action}, actions)
+			assert.Equal(t, tc.reason, got[0].Reason)
+			assert.EqualValues(t, fixtures.OutboundMessageSesAliceID, got[0].OutboundMessageID)
+			env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
+			m := sesAliceMessage(t, env)
+			assert.Nil(t, m.DeliveredAt)
+			assert.Nil(t, m.BouncedAt)
+			assert.Nil(t, m.ComplainedAt)
+		})
 	}
-	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
-	m := sesAliceMessage(t, env)
-	assert.Nil(t, m.DeliveredAt)
-	assert.Nil(t, m.BouncedAt)
-	assert.Nil(t, m.ComplainedAt)
 }
 
-// A notice that names no message of ours keeps working at the level of the address.
+// A notice that names no message of ours keeps working at the level of the address: a hard
+// bounce still suppresses.
 func TestSESNoticeWithoutAMatchingMessageStaysAtTheAddress(t *testing.T) {
-	env := setupHooks(t)
+	for _, tc := range []struct {
+		sample, action, providerMessageID string
+		suppressed                        bool
+	}{
+		{"delivery-unmatched", systemevent.MessageDelivered, "ses-msg-unknown", false},
+		{"hard-bounce", systemevent.EmailBounced, "", true},
+	} {
+		t.Run(tc.sample, func(t *testing.T) {
+			env := setupHooks(t)
 
-	postNotice(t, env, "delivery-unmatched")
-	rec := postSNS(t, env, fixtures.IntegrationAcmeSesIngestKey, snsNotification(t, "hard-bounce"))
-	require.Equal(t, http.StatusOK, rec.Code)
+			rec := postSNS(t, env, fixtures.IntegrationAcmeSesIngestKey, snsNotification(t, tc.sample))
 
-	got := failuresFor(t, env, fixtures.ContactAliceEmail)
-	actions := deliveryActions(got)
-	require.Equal(t, []string{systemevent.MessageDelivered, systemevent.EmailBounced}, actions)
-	for _, ev := range got {
-		assert.Zero(t, ev.OutboundMessageID)
+			require.Equal(t, http.StatusOK, rec.Code)
+			got := failuresFor(t, env, fixtures.ContactAliceEmail)
+			actions := deliveryActions(got)
+			require.Equal(t, []string{tc.action}, actions)
+			assert.Zero(t, got[0].OutboundMessageID)
+			assert.Equal(t, tc.providerMessageID, got[0].ProviderMessageID)
+			env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
+			m := sesAliceMessage(t, env)
+			active := suppressed(t, env, fixtures.ContactAliceEmail)
+			assert.Nil(t, m.DeliveredAt)
+			assert.Nil(t, m.BouncedAt)
+			assert.Equal(t, tc.suppressed, active)
+		})
 	}
-	assert.Equal(t, "ses-msg-unknown", got[0].ProviderMessageID)
-	m := sesAliceMessage(t, env)
-	assert.Nil(t, m.DeliveredAt)
-	active := suppressed(t, env, fixtures.ContactAliceEmail)
-	assert.True(t, active, "the hard bounce still suppresses")
 }
 
-// A hard bounce stamps the message as bounced and a complaint stamps it as
-// complained, both still suppress.
-func TestSESBounceAndComplaintStampTheirKindAndSuppress(t *testing.T) {
+// A hard bounce stamps the message as bounced, and suppresses.
+func TestSESBounceStampsTheMessageAndSuppresses(t *testing.T) {
 	env := setupHooks(t)
 
 	postNotice(t, env, "bounce-for-message")
+
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
 	m := sesAliceMessage(t, env)
+	bounces := failuresFor(t, env, fixtures.ContactAliceEmail)
+	actions := deliveryActions(bounces)
+	active := suppressed(t, env, fixtures.ContactAliceEmail)
 	require.NotNil(t, m.BouncedAt)
 	assert.Nil(t, m.ComplainedAt)
 	assert.Nil(t, m.DeliveredAt)
-	bounces := failuresFor(t, env, fixtures.ContactAliceEmail)
-	actions := deliveryActions(bounces)
 	require.Equal(t, []string{systemevent.EmailBounced}, actions)
 	assert.Equal(t, "smtp; 550 5.1.1 user unknown", bounces[0].Reason)
 	assert.Equal(t, systemevent.BounceKindHard, bounces[0].BounceKind)
+	assert.True(t, active)
+}
+
+// A complaint stamps the message as complained, and suppresses.
+func TestSESComplaintStampsTheMessageAndSuppresses(t *testing.T) {
+	env := setupHooks(t)
 
 	postNotice(t, env, "complaint-for-message")
-	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
-	complained := sesAliceMessage(t, env)
-	assert.NotNil(t, complained.ComplainedAt)
 
+	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
+	m := sesAliceMessage(t, env)
 	active := suppressed(t, env, fixtures.ContactAliceEmail)
+	assert.NotNil(t, m.ComplainedAt)
+	assert.Nil(t, m.BouncedAt)
 	assert.True(t, active)
 }
 
@@ -172,14 +194,19 @@ func TestABounceIsDeliveredAsTheSystems(t *testing.T) {
 
 // Delivery, delay, drop and a soft bounce never suppress.
 func TestSESOnlyHardBouncesAndComplaintsSuppress(t *testing.T) {
-	env := setupHooks(t)
+	for _, tc := range []struct{ sample, address string }{
+		{"delivery", fixtures.ContactAliceEmail},
+		{"delay", fixtures.ContactAliceEmail},
+		{"drop", fixtures.ContactAliceEmail},
+		{"soft-bounce", "soft@example.com"},
+	} {
+		t.Run(tc.sample, func(t *testing.T) {
+			env := setupHooks(t)
 
-	for _, name := range []string{"delivery", "delay", "drop", "soft-bounce"} {
-		postNotice(t, env, name)
+			postNotice(t, env, tc.sample)
+
+			active := suppressed(t, env, tc.address)
+			assert.False(t, active)
+		})
 	}
-
-	aliceSuppressed := suppressed(t, env, fixtures.ContactAliceEmail)
-	assert.False(t, aliceSuppressed)
-	softSuppressed := suppressed(t, env, "soft@example.com")
-	assert.False(t, softSuppressed)
 }

@@ -138,3 +138,15 @@ func TestSiteEmailBroadcastsTestSendDoesNotFindAnotherChannel(t *testing.T) {
 		})
 	}
 }
+
+// Machines opened two messages of Scanned's Broadcast (fixtures/events.yml).
+func TestSiteEmailBroadcastsGetReportsMachineOpens(t *testing.T) {
+	env := testhelper.Setup(t)
+	owner := env.SiteActor(t, fixtures.RelayworksOwnerEmail)
+	params := siteapi.SiteEmailBroadcastsGetParams{WorkspaceID: eid(fixtures.ScannedID), BroadcastID: eid(fixtures.BroadcastScannedID)}
+
+	broadcast, err := owner.SiteEmailBroadcastsGet(t.Context(), params)
+
+	require.NoError(t, err)
+	assert.Equal(t, int32(2), broadcast.Stats.MachineOpenedCount.Value)
+}

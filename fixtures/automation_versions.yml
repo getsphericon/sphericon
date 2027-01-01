@@ -6,7 +6,6 @@
 # the path gives (an Automation's root and each position the same in all its versions, an HTTP
 # step's ULID as a UUID); HTML bodies are kept attribute-free for clean JSON. Onboarding
 # drip (106) has two versions, with Enrollments on both.
-
 - id: 100 # fixture: AutomationWelcomeSeriesVersion
   automation_id: 100
   trigger_action: signup
@@ -32,7 +31,6 @@
   updated_at: '{{daysAgo 20}}'
   entry_policy: once
   cooldown_seconds: 3600
-
 - id: 101 # fixture: AutomationCourseCompletionVersion
   automation_id: 101
   trigger_action: course_completed
@@ -44,7 +42,6 @@
   updated_at: '{{daysAgo 75}}'
   entry_policy: once
   cooldown_seconds: 3600
-
 - id: 102 # fixture: AutomationWinBackVersion
   automation_id: 102
   trigger_action: subscription_cancelled
@@ -56,7 +53,6 @@
   updated_at: '{{daysAgo 30}}'
   entry_policy: once
   cooldown_seconds: 3600
-
 - id: 103 # fixture: AutomationHoldDemoVersion
   automation_id: 103
   trigger_action: hold_demo
@@ -96,7 +92,6 @@
   updated_at: '{{daysAgo 3}}'
   entry_policy: once
   cooldown_seconds: 3600
-
 - id: 104 # fixture: AutomationTagOnEngagementVersion
   automation_id: 104
   trigger_action: tag_demo
@@ -108,7 +103,6 @@
   updated_at: '{{daysAgo 5}}'
   entry_policy: once
   cooldown_seconds: 3600
-
 - id: 105 # fixture: AutomationNotifySlackVersion
   automation_id: 105
   trigger_action: http_demo
@@ -120,7 +114,6 @@
   updated_at: '{{daysAgo 3}}'
   entry_policy: once
   cooldown_seconds: 3600
-
 - id: 106 # fixture: AutomationOnboardingDripVersion1
   automation_id: 106
   trigger_action: onboarding_drip
@@ -132,7 +125,6 @@
   updated_at: '{{daysAgo 40}}'
   entry_policy: once
   cooldown_seconds: 3600
-
 - id: 1060 # fixture: AutomationOnboardingDripVersion2
   automation_id: 106
   trigger_action: onboarding_drip
@@ -158,7 +150,6 @@
   updated_at: '{{daysAgo 60}}'
   entry_policy: once
   cooldown_seconds: 3600
-
 - id: 108 # fixture: AutomationPaymentRecoveryVersion
   automation_id: 108
   trigger_action: payment_failed
@@ -172,7 +163,6 @@
   updated_at: '{{daysAgo 12}}'
   entry_policy: once
   cooldown_seconds: 3600
-
 - id: 15540 # fixture: AutomationRepeatPurchaseVersion
   automation_id: 15540
   trigger_action: repeat_purchase_made
@@ -185,7 +175,6 @@
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
-
 - id: 15550 # fixture: AutomationOrderSeriesVersion
   automation_id: 15550
   trigger_action: order_series_placed
@@ -199,7 +188,6 @@
   updated_at: '{{daysAgo 3}}'
   entry_policy: once
   cooldown_seconds: 3600
-
 - id: 900
   automation_id: 900
   trigger_action: globex_trigger
@@ -211,7 +199,6 @@
   updated_at: '2026-01-02 00:00:00'
   entry_policy: once
   cooldown_seconds: 3600
-
 - id: 901
   automation_id: 900
   trigger_action: globex_trigger
@@ -223,7 +210,6 @@
   updated_at: '2026-01-01 00:00:00'
   entry_policy: once
   cooldown_seconds: 3600
-
 - id: 300 # fixture: AutomationInitechVersion
   automation_id: 300
   trigger_action: initech_signup
@@ -235,7 +221,6 @@
   updated_at: '2026-01-01 00:00:00'
   entry_policy: once
   cooldown_seconds: 3600
-
 - id: 301 # fixture: AutomationInitechHTTPVersion
   automation_id: 301
   trigger_action: initech_hook
@@ -247,7 +232,6 @@
   updated_at: '2026-01-01 00:00:00'
   entry_policy: once
   cooldown_seconds: 3600
-
 - id: 302 # fixture: AutomationInitechArchivedVersion
   automation_id: 302
   trigger_action: initech_retired
@@ -261,7 +245,6 @@
   cooldown_seconds: 3600
 
 # The steps of the job tests' automations (automation_versions rows of internal/jobs scenarios).
-
 - id: 5560 # fixture: AutomationJobsGreetingVersion
   automation_id: 5560
   trigger_action: job_greeting
@@ -273,7 +256,6 @@
   updated_at: '{{daysAgo 12}}'
   entry_policy: once
   cooldown_seconds: 3600
-
 - id: 5561 # fixture: AutomationJobsSingleEmailVersion
   automation_id: 5561
   trigger_action: job_single_email
@@ -285,7 +267,6 @@
   updated_at: '{{daysAgo 12}}'
   entry_policy: once
   cooldown_seconds: 3600
-
 - id: 5569 # fixture: AutomationJobsArchivedVersion
   automation_id: 5569
   trigger_action: job_archived
@@ -297,7 +278,6 @@
   updated_at: '{{daysAgo 12}}'
   entry_policy: once
   cooldown_seconds: 3600
-
 - id: 5562 # fixture: AutomationJobsWaitFirstVersion
   automation_id: 5562
   trigger_action: job_wait_first
@@ -323,7 +303,6 @@
   updated_at: '{{daysAgo 12}}'
   entry_policy: once
   cooldown_seconds: 3600
-
 - id: 55633 # fixture: AutomationJobsEmptyVersion
   automation_id: 5563
   trigger_action: job_branches
@@ -335,7 +314,6 @@
   updated_at: '{{daysAgo 12}}'
   entry_policy: once
   cooldown_seconds: 3600
-
 - id: 55634 # fixture: AutomationJobsBrokenTemplateVersion
   automation_id: 5563
   trigger_action: job_branches
@@ -347,7 +325,6 @@
   updated_at: '{{daysAgo 12}}'
   entry_policy: once
   cooldown_seconds: 3600
-
 - id: 5564 # fixture: AutomationJobsEditableVersion
   automation_id: 5564
   trigger_action: job_editable
@@ -359,7 +336,6 @@
   updated_at: '{{daysAgo 12}}'
   entry_policy: once
   cooldown_seconds: 3600
-
 - id: 5565 # fixture: AutomationJobsSystemTagVersion
   automation_id: 5565
   trigger_action: job_system_tag
@@ -371,7 +347,6 @@
   updated_at: '{{daysAgo 12}}'
   entry_policy: once
   cooldown_seconds: 3600
-
 - id: 5566
   automation_id: 5566
   trigger_action: job_greeting
@@ -383,7 +358,6 @@
   updated_at: '{{daysAgo 12}}'
   entry_policy: once
   cooldown_seconds: 3600
-
 - id: 7320 # fixture: AutomationRetiredGreetingVersion
   automation_id: 7320
   trigger_action: retired_greeting
@@ -395,7 +369,6 @@
   updated_at: '{{daysAgo 12}}'
   entry_policy: once
   cooldown_seconds: 3600
-
 - id: 5567 # fixture: AutomationJobsTagWithExitVersion
   automation_id: 5567
   trigger_action: job_tag_exit
@@ -544,7 +517,6 @@
   updated_at: '{{hoursAgo 120}}'
   entry_policy: once
   cooldown_seconds: 3600
-
 - id: 5570 # fixture: AutomationOnOpenVersion
   automation_id: 5570
   trigger_action: 'email.opened'
@@ -556,7 +528,6 @@
   updated_at: '{{daysAgo 12}}'
   entry_policy: once
   cooldown_seconds: 3600
-
 - id: 6100 # fixture: AutomationGothamResultsVersion
   automation_id: 6100
   trigger_action: gotham_results_trigger
@@ -569,7 +540,6 @@
   updated_at: '2026-01-01 00:00:00'
   entry_policy: once
   cooldown_seconds: 3600
-
 - id: 5580 # fixture: AutomationHTTPExecutionVersion
   automation_id: 5580
   trigger_action: http_execution
@@ -581,7 +551,6 @@
   updated_at: '{{daysAgo 3}}'
   entry_policy: once
   cooldown_seconds: 3600
-
 - id: 5581 # fixture: AutomationHTTPBelowAWaitVersion
   automation_id: 5581
   trigger_action: http_below_a_wait
@@ -593,7 +562,6 @@
   updated_at: '{{daysAgo 3}}'
   entry_policy: once
   cooldown_seconds: 3600
-
 - id: 7310 # fixture: AutomationSealedDraftVersion
   automation_id: 7310
   trigger_action: sealed_draft
@@ -941,7 +909,6 @@
   updated_at: '{{daysAgo 12}}'
   entry_policy: once
   cooldown_seconds: 3600
-
 - id: 7200
   automation_id: 7200
   trigger_action: emporium_revenue_trigger
@@ -1362,7 +1329,6 @@
   updated_at: '2026-01-01 00:00:00'
   entry_policy: once
   cooldown_seconds: 3600
-
 - id: 25001
   automation_id: 25001
   trigger_action: workshop_completed
@@ -3958,7 +3924,6 @@
   updated_at: '{{daysAgo 10}}'
   entry_policy: once
   cooldown_seconds: 3600
-
 - id: 922101 # fixture: AutomationJlTgBobThenEmailVersion
   automation_id: 922101
   trigger_action: jl_tg_then_email
@@ -4222,7 +4187,6 @@
   updated_at: '{{daysAgo 12}}'
   entry_policy: once
   cooldown_seconds: 3600
-
 - id: 1010001 # fixture: AutomationJobsSingleEmailBobVersion
   automation_id: 1010001
   trigger_action: job_single_email_bob
@@ -4551,7 +4515,6 @@
   updated_at: '{{daysAgo 10}}'
   entry_policy: once
   cooldown_seconds: 3600
-
 - id: 938299
   automation_id: 938299
   trigger_action: list_test_started
@@ -4824,7 +4787,6 @@
   updated_at: '{{daysAgo 1}}'
   entry_policy: once
   cooldown_seconds: 3600
-
 - id: 904700
   automation_id: 904700
   trigger_action: quiet_onboarding
@@ -4836,7 +4798,6 @@
   entry_policy: once
   cooldown_seconds: 3600
   steps: '{"id":"83e22f4f-2d81-4000-8000-000000904700","steps":[]}'
-
 - id: 904701
   automation_id: 904701
   trigger_action: source_onboarding
@@ -4848,7 +4809,6 @@
   entry_policy: once
   cooldown_seconds: 3600
   steps: '{"id":"83e22f4f-2d81-4000-8000-000000904701","steps":[]}'
-
 - id: 904702
   automation_id: 904702
   trigger_action: source_onboarding
@@ -4860,7 +4820,6 @@
   entry_policy: once
   cooldown_seconds: 3600
   steps: '{"id":"83e22f4f-2d81-4000-8000-000000904702","steps":[]}'
-
 - id: 904703
   automation_id: 904703
   trigger_action: source_onboarding
@@ -4872,7 +4831,6 @@
   entry_policy: once
   cooldown_seconds: 3600
   steps: '{"id":"83e22f4f-2d81-4000-8000-000000904703","steps":[]}'
-
 - id: 904704
   automation_id: 904704
   trigger_action: source_onboarding
@@ -4884,7 +4842,6 @@
   entry_policy: once
   cooldown_seconds: 3600
   steps: '{"id":"83e22f4f-2d81-4000-8000-000000904704","steps":[]}'
-
 - id: 904705
   automation_id: 904705
   trigger_action: source_onboarding
@@ -4896,7 +4853,6 @@
   entry_policy: once
   cooldown_seconds: 3600
   steps: '{"id":"83e22f4f-2d81-4000-8000-000000904705","steps":[]}'
-
 - id: 904706
   automation_id: 904706
   trigger_date: '{"field":{"kind":"birthday"},"recurrence":"yearly","offsetDays":0,"localTime":"10:00"}'
@@ -4909,7 +4865,6 @@
   entry_policy: once
   cooldown_seconds: 3600
   steps: '{"id":"83e22f4f-2d81-4000-8000-000000904706","steps":[]}'
-
 - id: 940001
   automation_id: 940001
   trigger_action: ''
@@ -5558,3 +5513,80 @@
   steps: '{"id":"83e22f4f-2d81-4000-8000-000004600831","steps":[]}'
   created_at: '{{daysAgo 60}}'
   updated_at: '{{daysAgo 60}}'
+- id: 4800015
+  automation_id: 4800015
+  trigger_action: tracking_rows_4800015
+  version: 1
+  publication_state: live
+  steps: '{"id":"00000000-0000-4000-8000-000004800015","steps":[]}'
+  workspace_id: 4800016
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  entry_policy: once
+  cooldown_seconds: 3600
+- id: 4800016
+  automation_id: 4800016
+  trigger_action: tracking_rows_4800016
+  version: 1
+  publication_state: live
+  steps: '{"id":"00000000-0000-4000-8000-000004800016","steps":[]}'
+  workspace_id: 4800016
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  entry_policy: once
+  cooldown_seconds: 3600
+- id: 4800017
+  automation_id: 4800017
+  trigger_action: tracking_rows_4800017
+  version: 1
+  publication_state: live
+  steps: '{"id":"00000000-0000-4000-8000-000004800017","steps":[]}'
+  workspace_id: 4800016
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  entry_policy: once
+  cooldown_seconds: 3600
+- id: 4800040
+  automation_id: 4800040
+  trigger_action: email.opened
+  version: 1
+  publication_state: live
+  steps: '{"id":"00000000-0000-4000-8000-000004800040","steps":[]}'
+  workspace_id: 1000400
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  entry_policy: once
+  cooldown_seconds: 3600
+- id: 4800050
+  automation_id: 4800050
+  trigger_action: tracking_rows_4800050
+  version: 1
+  publication_state: live
+  steps: '{"id":"00000000-0000-4000-8000-000004800050","steps":[{"id":"00000000-0000-4000-8000-000004800000","type":"wait","seconds":86400}]}'
+  workspace_id: 4800014
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  entry_policy: once
+  cooldown_seconds: 3600
+- id: 4800051
+  automation_id: 4800051
+  trigger_action: tracking_rows_4800051
+  version: 1
+  publication_state: live
+  steps: '{"id":"00000000-0000-4000-8000-000004800051","steps":[]}'
+  workspace_id: 4800014
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  entry_policy: once
+  cooldown_seconds: 3600
+- id: 4800052
+  automation_id: 4800052
+  trigger_action: tracking_rows_4800052
+  version: 1
+  publication_state: live
+  steps: '{"id":"00000000-0000-4000-8000-000004800052","steps":[{"id":"00000000-0000-4000-8000-000004800000","type":"wait","seconds":86400}]}'
+  workspace_id: 4800014
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  entry_policy: once
+  cooldown_seconds: 3600
