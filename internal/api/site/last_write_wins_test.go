@@ -172,13 +172,13 @@ func TestSiteAutomationsUpdateOnAnOldRevisionWritesOverANewerOne(t *testing.T) {
 	assert.Equal(t, "Second", updated.Name)
 }
 
-// The first save of a Brand kit carries the revision of the defaults it read.
+// The first save of a Brand kit carries the revision of the defaults it read, the first.
 func TestSiteBrandKitSaveOnTheRevisionOfTheDefaultsSavesTheKit(t *testing.T) {
 	env := testhelper.Setup(t)
 	art := env.SiteActor(t, fixtures.VandelayOwnerArtEmail)
 	params := siteapi.SiteBrandKitSaveParams{WorkspaceID: eid(fixtures.VandelayID)}
 	form := brandKitInput()
-	form.Revision = asRead(0)
+	form.Revision = asRead(1)
 
 	kit, err := art.SiteBrandKitSave(t.Context(), form, params)
 
