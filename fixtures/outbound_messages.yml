@@ -11908,3 +11908,63 @@
   workspace_id: 4800014
   created_at: '2026-01-01 11:00:00'
   updated_at: '2026-01-01 11:00:00'
+# Rebuy: a tracked Transactional email to an address that is no Contact's.
+- id: 4820000 # fixture: OutboundMessageRebuyNoContactTracked
+  kind: transactional
+  idempotency_key: 'transactional:rebuy-no-contact'
+  channel: email
+  destination: nobody@rebuy.test
+  template_id: 4820000
+  delivery_state: sent
+  tracked: true
+  sending_domain: mail.rebuy.test
+  provider_message_id: '<fixture-4820000@rebuy.test>'
+  sent_at: '2026-02-03 11:00:00'
+  claimed_at: '2026-02-03 11:00:00'
+  workspace_id: 4820000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Rebuy: the three texts of RebuyTexted.
+- id: 4820020 # fixture: OutboundMessageRebuyTextedZed
+  kind: broadcast
+  idempotency_key: 'broadcast:rebuy-texted-4820000'
+  channel: sms
+  destination: '+12025550150'
+  broadcast_id: 4820020
+  broadcast_recipient_id: 4820020
+  contact_id: 4820000
+  delivery_state: sent
+  claimed_at: '2026-01-01 00:00:00'
+  sent_at: '2026-01-01 00:00:00'
+  delivered_at: '2026-01-01 00:01:00'
+  workspace_id: 4820000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4820021 # fixture: OutboundMessageRebuyTextedPat
+  kind: broadcast
+  idempotency_key: 'broadcast:rebuy-texted-4820001'
+  channel: sms
+  destination: '+12025550151'
+  broadcast_id: 4820020
+  broadcast_recipient_id: 4820021
+  contact_id: 4820001
+  delivery_state: sent
+  claimed_at: '2026-01-01 00:00:00'
+  sent_at: '2026-01-01 00:00:00'
+  workspace_id: 4820000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4820022 # fixture: OutboundMessageRebuyTextedRex
+  kind: broadcast
+  idempotency_key: 'broadcast:rebuy-texted-4820002'
+  channel: sms
+  destination: '+12025550152'
+  broadcast_id: 4820020
+  broadcast_recipient_id: 4820022
+  contact_id: 4820002
+  delivery_state: skipped
+  skipped_reason: suppressed
+  claimed_at: '2026-01-01 00:00:00'
+  workspace_id: 4820000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

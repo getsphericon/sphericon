@@ -13,67 +13,91 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 )
 
-func listedSegmentIDs(t *testing.T, c *externalapi.Client, archived bool) []externalapi.EntityID {
-	t.Helper()
-	list, err := c.SegmentsList(t.Context(), externalapi.SegmentsListParams{
-		PageSize: externalapi.NewOptInt32(100),
-		Archived: externalapi.NewOptBool(archived),
-	})
-	require.NoError(t, err)
-	return lo.Map(list.Items, func(s externalapi.SegmentSummary, _ int) externalapi.EntityID { return s.ID })
-}
-
-// /api archives, lists and restores a Segment.
-func TestExternalSegmentsArchiveAndRestore(t *testing.T) {
+// A draft is not Live use (ADR 0099): /api archives a Segment only a draft names.
+func TestExternalSegmentsArchive(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, apitokens.ScopeSegmentsWrite, apitokens.ScopeSegmentsRead)
-	ctx := t.Context()
+	c := env.ExternalScoped(t, apitokens.ScopeSegmentsWrite)
 
-	id := entityIDString(fixtures.SegmentRetiredID)
-	archived, err := c.SegmentsArchive(ctx, externalapi.SegmentsArchiveParams{SegmentID: id})
+	archived, err := c.SegmentsArchive(t.Context(), externalapi.SegmentsArchiveParams{SegmentID: entityIDString(fixtures.SegmentProPlanID)})
+
 	require.NoError(t, err)
 	assert.False(t, archived.Response.ArchivedAt.IsNull())
-	live := listedSegmentIDs(t, c, false)
-	assert.NotContains(t, live, id)
-	archivedIDs := listedSegmentIDs(t, c, true)
-	assert.Contains(t, archivedIDs, id)
-
-	_, err = c.SegmentsGet(ctx, externalapi.SegmentsGetParams{SegmentID: id})
+	stored, err := env.Unscoped.Segment.Get(t.Context(), fixtures.SegmentProPlanID)
 	require.NoError(t, err)
+	assert.NotNil(t, stored.ArchivedAt)
+}
 
-	restored, err := c.SegmentsUnarchive(ctx, externalapi.SegmentsUnarchiveParams{SegmentID: id})
+// Fixtures: SegmentArchived is the one archived Segment of Acme.
+func TestExternalSegmentsListTellsArchivedFromLive(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeSegmentsRead)
+	params := externalapi.SegmentsListParams{PageSize: externalapi.NewOptInt32(100), Archived: externalapi.NewOptBool(true)}
+
+	list, err := c.SegmentsList(t.Context(), params)
+
+	require.NoError(t, err)
+	listed := lo.Map(list.Items, func(s externalapi.SegmentSummary, _ int) externalapi.EntityID { return s.ID })
+	assert.Equal(t, []externalapi.EntityID{entityIDString(fixtures.SegmentArchivedID)}, listed)
+}
+
+func TestExternalSegmentsAnArchivedOneIsStillRead(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeSegmentsRead)
+
+	read, err := c.SegmentsGet(t.Context(), externalapi.SegmentsGetParams{SegmentID: entityIDString(fixtures.SegmentArchivedID)})
+
+	require.NoError(t, err)
+	assert.False(t, read.Response.ArchivedAt.IsNull())
+}
+
+func TestExternalSegmentsUnarchive(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeSegmentsWrite)
+
+	restored, err := c.SegmentsUnarchive(t.Context(), externalapi.SegmentsUnarchiveParams{SegmentID: entityIDString(fixtures.SegmentArchivedID)})
+
 	require.NoError(t, err)
 	assert.True(t, restored.Response.ArchivedAt.IsNull())
-	relisted := listedSegmentIDs(t, c, false)
-	assert.Contains(t, relisted, id)
+	stored, err := env.Unscoped.Segment.Get(t.Context(), fixtures.SegmentArchivedID)
+	require.NoError(t, err)
+	assert.Nil(t, stored.ArchivedAt)
 }
 
-// A draft is not Live use (ADR 0099): /api archives a Segment only a draft names, and scheduling
-// that draft is then refused with 400 naming the Segment.
-func TestExternalSegmentOnlyADraftNamesIsArchivedAndTheDraftIsNotScheduled(t *testing.T) {
+// Scheduling a draft that names an archived Segment is refused with 400 naming the Segment.
+func TestExternalDraftOfAnArchivedSegmentIsNotScheduled(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, apitokens.ScopeSegmentsWrite, apitokens.ScopeBroadcastsSend)
-	ctx := t.Context()
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.StagedID, apitokens.ScopeBroadcastsSend))
+	form := &externalapi.ScheduleBroadcastInput{Schedule: testhelper.ExternalMoment(time.Now().Add(time.Hour))}
+	params := externalapi.EmailBroadcastsScheduleParams{BroadcastID: entityIDString(fixtures.BroadcastStagedDraftArchivedSegmentID), IfMatch: testhelper.ETag(1)}
 
-	archived, err := c.SegmentsArchive(ctx, externalapi.SegmentsArchiveParams{SegmentID: entityIDString(fixtures.SegmentProPlanID)})
-	require.NoError(t, err)
-	_, err = c.EmailBroadcastsSchedule(ctx, &externalapi.ScheduleBroadcastInput{Schedule: testhelper.ExternalMoment(time.Now().Add(time.Hour))},
-		externalapi.EmailBroadcastsScheduleParams{IfMatch: testhelper.ETag(env.BroadcastRevision(ctx, t, fixtures.BroadcastProSegmentID)), BroadcastID: entityIDString(fixtures.BroadcastProSegmentID)})
+	_, err := c.EmailBroadcastsSchedule(t.Context(), form, params)
 
-	assert.False(t, archived.Response.ArchivedAt.IsNull())
 	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, refused.Detail.Value, fixtures.SegmentProPlanName)
+	named, err := env.Unscoped.Segment.Get(t.Context(), 3400001)
+	require.NoError(t, err)
+	assert.Contains(t, refused.Detail.Value, named.Name)
+	stored, err := env.Unscoped.Broadcast.Get(t.Context(), fixtures.BroadcastStagedDraftArchivedSegmentID)
+	require.NoError(t, err)
+	assert.Equal(t, sendstate.Draft, stored.SendState)
+	assert.Nil(t, stored.ScheduledAt)
+	assertNoSendJobQueued(t, env)
 }
 
 // An archived Segment is read-only to /api until it is unarchived (ADR 0100).
 func TestExternalArchivedSegmentIsReadOnly(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeSegmentsWrite)
+	form := &externalapi.UpdateSegmentInput{Name: externalapi.NewOptName("Renamed")}
+	params := externalapi.SegmentsUpdateParams{SegmentID: entityIDString(fixtures.SegmentArchivedID), IfMatch: testhelper.ETag(1)}
 
-	_, err := c.SegmentsUpdate(t.Context(), &externalapi.UpdateSegmentInput{Name: externalapi.NewOptName("Renamed")},
-		externalapi.SegmentsUpdateParams{SegmentID: entityIDString(fixtures.SegmentArchivedID), IfMatch: testhelper.ETag(env.SegmentRevision(t.Context(), t, fixtures.SegmentArchivedID))})
+	_, err := c.SegmentsUpdate(t.Context(), form, params)
 
 	testhelper.ExternalRefusal(t, err, http.StatusConflict)
+	stored, err := env.Unscoped.Segment.Get(t.Context(), fixtures.SegmentArchivedID)
+	require.NoError(t, err)
+	assert.Equal(t, "Archived audience", stored.Name)
+	assert.Equal(t, int64(1), stored.Revision)
 }

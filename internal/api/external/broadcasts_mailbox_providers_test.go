@@ -46,26 +46,42 @@ func emptyRow(p externalapi.MailboxProvider, complaintRate externalapi.NilRateTr
 	return providerRow(p, undefined, undefined, undefined, 0, complaintRate)
 }
 
-func providerMixReport(t *testing.T, c *externalapi.Client) *externalapi.BroadcastReport {
+// gothamSplit is the rows of BroadcastGothamProviderMix once the lookup job has run.
+func gothamSplit() []externalapi.MailboxProviderFigures {
+	return []externalapi.MailboxProviderFigures{
+		providerRow(externalapi.MailboxProviderGmail, triple(1, 2, 0.5), triple(1, 2, 0.5), triple(1, 1, 1), 0, silent),
+		emptyRow(externalapi.MailboxProviderMicrosoftConsumer, externalapi.NewNilRateTriple(undefined)),
+		emptyRow(externalapi.MailboxProviderMicrosoft365, silent),
+		providerRow(externalapi.MailboxProviderYahoo, triple(1, 1, 1), triple(0, 1, 0), triple(0, 1, 0), 1,
+			externalapi.NewNilRateTriple(triple(1, 1, 1))),
+		emptyRow(externalapi.MailboxProviderIcloud, silent),
+		emptyRow(externalapi.MailboxProviderOther, silent),
+		{
+			Provider:  externalapi.NilMailboxProvider{Null: true},
+			Delivered: triple(1, 1, 1), Bounced: triple(0, 1, 0), Clicked: triple(0, 1, 0),
+			ComplainedCount: 0, ComplaintRate: silent,
+		},
+	}
+}
+
+// gothamReport is the parameters of the report of BroadcastGothamProviderMix.
+var gothamReport = externalapi.EmailBroadcastsReportParams{BroadcastID: entityIDString(fixtures.BroadcastGothamProviderMixID)}
+
+func gothamReader(t *testing.T, env *testhelper.TestEnv) *externalapi.Client {
 	t.Helper()
-	r, err := c.EmailBroadcastsReport(t.Context(), externalapi.EmailBroadcastsReportParams{BroadcastID: entityIDString(fixtures.BroadcastGothamProviderMixID)})
-	require.NoError(t, err)
-	return r
+	return env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.GothamID, apitokens.ScopeBroadcastsRead))
 }
 
 // A Broadcast's report splits its messages by the Mailbox provider of their recipient domain (ADR
-// 0185): until the lookup job has run every domain is in the row of the domains not yet looked up,
-// and after it the Google-hosted and Yahoo-hosted messages move to their providers' rows. The
-// complaint rate shows only on the rows of the providers that report complaints, and the rows add
-// up to the report's own counts.
-func TestExternalBroadcastReportSplitsByMailboxProvider(t *testing.T) {
+// 0185): until the lookup job has run every domain is in the row of the domains not yet looked up. The
+// complaint rate shows only on the rows of the providers that report complaints.
+func TestExternalBroadcastReportHoldsEveryDomainAsNotLookedUpBeforeTheLookup(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithMailResolver(providerMixExchangers()))
-	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.GothamID, apitokens.ScopeBroadcastsRead))
+	c := gothamReader(t, env)
 
-	before := providerMixReport(t, c)
-	env.LookUpMailboxProviders(t)
-	after := providerMixReport(t, c)
+	got, err := c.EmailBroadcastsReport(t.Context(), gothamReport)
 
+	require.NoError(t, err)
 	reporting := externalapi.NewNilRateTriple(undefined)
 	assert.Equal(t, []externalapi.MailboxProviderFigures{
 		emptyRow(externalapi.MailboxProviderGmail, silent),
@@ -79,22 +95,21 @@ func TestExternalBroadcastReportSplitsByMailboxProvider(t *testing.T) {
 			Delivered: triple(3, 4, 0.75), Bounced: triple(1, 4, 0.25), Clicked: triple(1, 3, 1.0/3),
 			ComplainedCount: 1, ComplaintRate: silent,
 		},
-	}, before.MailboxProviders)
-	assert.Equal(t, []externalapi.MailboxProviderFigures{
-		providerRow(externalapi.MailboxProviderGmail, triple(1, 2, 0.5), triple(1, 2, 0.5), triple(1, 1, 1), 0, silent),
-		emptyRow(externalapi.MailboxProviderMicrosoftConsumer, reporting),
-		emptyRow(externalapi.MailboxProviderMicrosoft365, silent),
-		providerRow(externalapi.MailboxProviderYahoo, triple(1, 1, 1), triple(0, 1, 0), triple(0, 1, 0), 1,
-			externalapi.NewNilRateTriple(triple(1, 1, 1))),
-		emptyRow(externalapi.MailboxProviderIcloud, silent),
-		emptyRow(externalapi.MailboxProviderOther, silent),
-		{
-			Provider:  externalapi.NilMailboxProvider{Null: true},
-			Delivered: triple(1, 1, 1), Bounced: triple(0, 1, 0), Clicked: triple(0, 1, 0),
-			ComplainedCount: 0, ComplaintRate: silent,
-		},
-	}, after.MailboxProviders)
-	totals := []int32{after.SentCount, after.DeliveredCount.Value, after.BouncedCount.Value, after.ComplainedCount.Value, after.ClickedCount}
+	}, got.MailboxProviders)
+}
+
+// After the lookup the Google-hosted and Yahoo-hosted messages move to their providers' rows, and the
+// rows add up to the report's own counts.
+func TestExternalBroadcastReportSplitsByMailboxProvider(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithMailResolver(providerMixExchangers()))
+	c := gothamReader(t, env)
+	env.LookUpMailboxProviders(t)
+
+	got, err := c.EmailBroadcastsReport(t.Context(), gothamReport)
+
+	require.NoError(t, err)
+	assert.Equal(t, gothamSplit(), got.MailboxProviders)
+	totals := []int32{got.SentCount, got.DeliveredCount.Value, got.BouncedCount.Value, got.ComplainedCount.Value, got.ClickedCount}
 	assert.Equal(t, []int32{4, 3, 1, 1, 1}, totals, "sent, delivered, bounced, complained and clicked: what the rows add up to")
 }
 
@@ -103,31 +118,38 @@ func TestExternalBroadcastReportSplitsByMailboxProvider(t *testing.T) {
 func TestExternalBroadcastReportSplitsByMailboxProviderAtAnyAge(t *testing.T) {
 	clock := testhelper.NewClock(time.Now())
 	env := testhelper.Setup(t, testhelper.WithMailResolver(providerMixExchangers()), testhelper.WithClock(clock.Now))
-	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.GothamID, apitokens.ScopeBroadcastsRead))
+	c := gothamReader(t, env)
 	env.LookUpMailboxProviders(t)
-
-	fresh := providerMixReport(t, c)
 	clock.Advance(1000 * 24 * time.Hour)
-	old := providerMixReport(t, c)
 
-	require.NotEmpty(t, fresh.MailboxProviders)
-	assert.Equal(t, fresh.MailboxProviders, old.MailboxProviders)
+	got, err := c.EmailBroadcastsReport(t.Context(), gothamReport)
+
+	require.NoError(t, err)
+	assert.Equal(t, gothamSplit(), got.MailboxProviders)
 }
 
-// Off email there is no domain to split by: the report has no provider rows. An email Broadcast
-// that sent nothing has a row per provider and one for the domains not yet looked up, each over
-// nothing.
+// Off email there is no domain to split by: the report has no provider rows.
 func TestExternalBroadcastReportHasNoProviderRowsOffEmail(t *testing.T) {
 	env := testhelper.Setup(t)
-	sms := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.LacunaID, apitokens.ScopeBroadcastsRead))
-	acme := env.ExternalScoped(t, apitokens.ScopeBroadcastsRead)
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.LacunaID, apitokens.ScopeBroadcastsRead))
+	params := externalapi.SMSBroadcastsReportParams{BroadcastID: entityIDString(fixtures.BroadcastLacunaSmsHelloID)}
 
-	text, err := sms.SMSBroadcastsReport(t.Context(), externalapi.SMSBroadcastsReportParams{BroadcastID: entityIDString(fixtures.BroadcastLacunaSmsHelloID)})
-	require.NoError(t, err)
-	nothing, err := acme.EmailBroadcastsReport(t.Context(), externalapi.EmailBroadcastsReportParams{BroadcastID: entityIDString(fixtures.BroadcastSentViaArchivedIntegrationID)})
-	require.NoError(t, err)
+	got, err := c.SMSBroadcastsReport(t.Context(), params)
 
-	assert.Nil(t, text.MailboxProviders)
+	require.NoError(t, err)
+	assert.Nil(t, got.MailboxProviders)
+}
+
+// An email Broadcast that sent nothing has a row per provider and one for the domains not yet looked up,
+// each over nothing.
+func TestExternalBroadcastReportThatSentNothingHasEmptyProviderRows(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeBroadcastsRead)
+	params := externalapi.EmailBroadcastsReportParams{BroadcastID: entityIDString(fixtures.BroadcastSentViaArchivedIntegrationID)}
+
+	got, err := c.EmailBroadcastsReport(t.Context(), params)
+
+	require.NoError(t, err)
 	reporting := externalapi.NewNilRateTriple(undefined)
 	assert.Equal(t, []externalapi.MailboxProviderFigures{
 		emptyRow(externalapi.MailboxProviderGmail, silent),
@@ -140,5 +162,5 @@ func TestExternalBroadcastReportHasNoProviderRowsOffEmail(t *testing.T) {
 			Provider:  externalapi.NilMailboxProvider{Null: true},
 			Delivered: undefined, Bounced: undefined, Clicked: undefined, ComplaintRate: silent,
 		},
-	}, nothing.MailboxProviders)
+	}, got.MailboxProviders)
 }

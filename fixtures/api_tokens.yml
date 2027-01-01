@@ -4875,3 +4875,287 @@
   api_version: "RAW='2026-12-10'"
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Quill: a conditional write through the external API (internal/api/external templates_revision_test.go).
+- id: 948210
+  name: scoped templates:write
+  prefix: sc0000948210
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000948210"}}'
+  scopes: '["templates:write"]'
+  workspace_id: 4400000
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Reread: a conditional write through the external API (internal/api/external templates_revision_test.go).
+- id: 948211
+  name: scoped automations:write
+  prefix: sc0000948211
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000948211"}}'
+  scopes: '["automations:write"]'
+  workspace_id: 4500000
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# TrackOff: a preview of a count of clicks (internal/api/external segments_test.go).
+- id: 948212
+  name: scoped contacts:read segments:read
+  prefix: sc0000948212
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000948212"}}'
+  scopes: '["contacts:read", "segments:read"]'
+  workspace_id: 995000
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# SegmentStates: an edit on a stale revision (internal/api/external segments_versions_test.go).
+- id: 948213
+  name: scoped segments:write
+  prefix: sc0000948213
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000948213"}}'
+  scopes: '["segments:write"]'
+  workspace_id: 3100000
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Rebuy: the shop that sends Orders (internal/api/external segments_order_test.go).
+- id: 948214
+  name: scoped events:write
+  prefix: sc0000948214
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000948214"}}'
+  scopes: '["events:write"]'
+  workspace_id: 4820000
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Rebuy: a preview over the number of Orders (internal/api/external segments_order_test.go).
+- id: 948215
+  name: scoped contacts:read segments:read
+  prefix: sc0000948215
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000948215"}}'
+  scopes: '["contacts:read", "segments:read"]'
+  workspace_id: 4820000
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# SegRevenue: a preview over revenue (internal/api/external segments_order_test.go).
+- id: 948216
+  name: scoped contacts:read segments:read
+  prefix: sc0000948216
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000948216"}}'
+  scopes: '["contacts:read", "segments:read"]'
+  workspace_id: 1110021
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Staged: a schedule of a draft that names an archived Segment (internal/api/external segments_archive_test.go).
+- id: 948217
+  name: scoped broadcasts:send
+  prefix: sc0000948217
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000948217"}}'
+  scopes: '["broadcasts:send"]'
+  workspace_id: 3400000
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Vantage: a preview of who can be texted (internal/api/external segments_test.go).
+- id: 948218
+  name: scoped contacts:read segments:read
+  prefix: sc0000948218
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000948218"}}'
+  scopes: '["contacts:read", "segments:read"]'
+  workspace_id: 2232
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Spendlab: a script that keeps ad spend (ad_spend_test.go).
+- id: 948219
+  name: scoped ad_spend:read ad_spend:write
+  prefix: sc0000948219
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000948219"}}'
+  scopes: '["ad_spend:read", "ad_spend:write"]'
+  workspace_id: 4820001
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Adspend: a script that runs readings of ad spend (ad_spend_readings_test.go).
+- id: 948220
+  name: scoped integrations:read integrations:write ad_spend:read ad_spend:write
+  prefix: sc0000948220
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000948220"}}'
+  scopes: '["integrations:read", "integrations:write", "ad_spend:read", "ad_spend:write"]'
+  workspace_id: 4201000
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Adspend: a script with no scope of ad spend (ad_spend_readings_test.go).
+- id: 948221
+  name: scoped integrations:read integrations:write
+  prefix: sc0000948221
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000948221"}}'
+  scopes: '["integrations:read", "integrations:write"]'
+  workspace_id: 4201000
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Tidewater Mill: a script that keeps its two Results (workspace_results_test.go).
+- id: 948222
+  name: scoped results:read results:write
+  prefix: sc0000948222
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000948222"}}'
+  scopes: '["results:read", "results:write"]'
+  workspace_id: 3600000
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Tidewater Forge: a script that adds to a full list of Results (workspace_results_test.go).
+- id: 948223
+  name: scoped results:write
+  prefix: sc0000948223
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000948223"}}'
+  scopes: '["results:write"]'
+  workspace_id: 3600001
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Tidewater Kiln: a script that reads the suggested Results (workspace_results_test.go).
+- id: 948224
+  name: scoped results:read
+  prefix: sc0000948224
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000948224"}}'
+  scopes: '["results:read"]'
+  workspace_id: 3600002
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Spendlab: a script that edits a Result (workspace_results_test.go).
+- id: 948225
+  name: scoped results:write
+  prefix: sc0000948225
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000948225"}}'
+  scopes: '["results:write"]'
+  workspace_id: 4820001
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Feedlab: a script that runs its Warehouse feeds (internal/api/external warehouse_feeds_test.go).
+- id: 948226
+  name: scoped integrations:write
+  prefix: sc0000948226
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000948226"}}'
+  scopes: '["integrations:write"]'
+  workspace_id: 4202000
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Feedlab: a script that reads its Warehouse feeds (warehouse_feeds_test.go).
+- id: 948227
+  name: scoped integrations:read
+  prefix: sc0000948227
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000948227"}}'
+  scopes: '["integrations:read"]'
+  workspace_id: 4202000
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Rebuy: a script that drafts and schedules Broadcasts (internal/api/external broadcasts_audience_test.go).
+- id: 948228
+  name: scoped broadcasts:read broadcasts:write broadcasts:send
+  prefix: sc0000948228
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000948228"}}'
+  scopes: '["broadcasts:read", "broadcasts:write", "broadcasts:send"]'
+  workspace_id: 4820000
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Rebuy: a script that deletes its Tags (broadcasts_audience_test.go).
+- id: 948229
+  name: scoped contacts:write
+  prefix: sc0000948229
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000948229"}}'
+  scopes: '["contacts:write"]'
+  workspace_id: 4820000
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Staged: a Broadcast's whole lifecycle (broadcasts_lifecycle_test.go).
+- id: 948230
+  name: scoped broadcasts:read broadcasts:write broadcasts:send
+  prefix: sc0000948230
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000948230"}}'
+  scopes: '["broadcasts:read", "broadcasts:write", "broadcasts:send"]'
+  workspace_id: 3400000
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# TextScheduled: an Integration a scheduled SMS Broadcast sends through (broadcasts_sms_test.go).
+- id: 948231
+  name: scoped integrations:read integrations:write
+  prefix: sc0000948231
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000948231"}}'
+  scopes: '["integrations:read", "integrations:write"]'
+  workspace_id: 1020004
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# BcZoned: unschedule of a Local-time schedule (broadcasts_local_time_test.go).
+- id: 948232
+  name: scoped broadcasts:read broadcasts:send
+  prefix: sc0000948232
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000948232"}}'
+  scopes: '["broadcasts:read", "broadcasts:send"]'
+  workspace_id: 920700
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 948233
+  name: scoped emails:send
+  prefix: sc0000948233
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000948233"}}'
+  scopes: '["emails:send"]'
+  workspace_id: 4820000
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 948234
+  name: scoped automations:read contacts:read
+  prefix: sc0000948234
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000948234"}}'
+  scopes: '["automations:read", "contacts:read"]'
+  workspace_id: 4820000
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 948235
+  name: scoped enrollments:read contacts:read
+  prefix: sc0000948235
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000948235"}}'
+  scopes: '["enrollments:read", "contacts:read"]'
+  workspace_id: 4820000
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 948236
+  name: scoped templates:read
+  prefix: sc0000948236
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000948236"}}'
+  scopes: '["templates:read"]'
+  workspace_id: 4820000
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 948237
+  name: scoped analytics:read
+  prefix: sc0000948237
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000948237"}}'
+  scopes: '["analytics:read"]'
+  workspace_id: 77
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 948238
+  name: scoped integrations:write
+  prefix: sc0000948238
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000948238"}}'
+  scopes: '["integrations:write"]'
+  workspace_id: 4820000
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

@@ -8,83 +8,120 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/broadcast"
+	"github.com/getsphericon/sphericon/ent/predicate"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-func listedBroadcastIDs(t *testing.T, c *externalapi.Client, archived bool) []externalapi.EntityID {
-	t.Helper()
-	list, err := c.BroadcastsList(t.Context(), externalapi.BroadcastsListParams{
-		PageSize: externalapi.NewOptInt32(100),
-		Archived: externalapi.NewOptBool(archived),
-	})
-	require.NoError(t, err)
-	return lo.Map(list.Items, func(b externalapi.BroadcastSummary, _ int) externalapi.EntityID { return b.ID })
+// A sent and a draft Broadcast are archived; a scheduled one is refused with 409.
+func TestExternalBroadcastIsArchived(t *testing.T) {
+	for name, id := range map[string]int64{"a sent one": fixtures.BroadcastSentID, "a draft": fixtures.BroadcastDraftID} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			c := env.ExternalScoped(t, authorScopes...)
+
+			archived, err := c.EmailBroadcastsArchive(t.Context(), externalapi.EmailBroadcastsArchiveParams{BroadcastID: entityIDString(id)})
+
+			require.NoError(t, err)
+			assert.False(t, archived.Response.ArchivedAt.IsNull())
+			stored := storedBroadcast(t, env, id)
+			assert.NotNil(t, stored.ArchivedAt)
+			// The new Revision is the ETag, so the next conditional write needs no read (ADR 0222).
+			assert.Equal(t, testhelper.ETag(stored.Revision), archived.ETag)
+		})
+	}
 }
 
-// A sent broadcast is archived and restored through /api; the list hides it by default and
-// shows it with archived=true. A draft is archived too; a scheduled one is refused with 409.
-func TestExternalBroadcastsArchiveAndRestore(t *testing.T) {
+func TestExternalAScheduledBroadcastIsNotArchived(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, authorScopes...)
-	ctx := t.Context()
 
-	archived, err := c.EmailBroadcastsArchive(ctx, externalapi.EmailBroadcastsArchiveParams{BroadcastID: sentBroadcast})
+	_, err := c.EmailBroadcastsArchive(t.Context(), externalapi.EmailBroadcastsArchiveParams{BroadcastID: schedBroadcast})
+
+	testhelper.ExternalRefusal(t, err, http.StatusConflict)
+	stored := storedBroadcast(t, env, fixtures.BroadcastScheduledID)
+	assert.Nil(t, stored.ArchivedAt)
+}
+
+// The list hides archived Broadcasts by default and shows them alone with archived=true.
+func TestExternalBroadcastsListByArchived(t *testing.T) {
+	for name, tc := range map[string]struct {
+		archived bool
+		state    predicate.Broadcast
+		listed   int64
+	}{
+		"live":     {false, broadcast.ArchivedAtIsNil(), fixtures.BroadcastSentID},
+		"archived": {true, broadcast.ArchivedAtNotNil(), fixtures.BroadcastArchivedID},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			c := env.ExternalScoped(t, authorScopes...)
+			params := externalapi.BroadcastsListParams{PageSize: externalapi.NewOptInt32(100), Archived: externalapi.NewOptBool(tc.archived)}
+			want := env.Unscoped.Broadcast.Query().Where(broadcast.WorkspaceID(fixtures.AcmeID), tc.state).IDsX(t.Context())
+
+			list, err := c.BroadcastsList(t.Context(), params)
+
+			require.NoError(t, err)
+			ids := lo.Map(list.Items, func(b externalapi.BroadcastSummary, _ int) int64 { return testhelper.Key(b.ID) })
+			assert.ElementsMatch(t, want, ids)
+			assert.Contains(t, ids, tc.listed)
+		})
+	}
+}
+
+// An archived Broadcast keeps its report.
+func TestExternalBroadcastReportOfAnArchivedBroadcast(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, authorScopes...)
+	params := externalapi.EmailBroadcastsReportParams{BroadcastID: entityIDString(fixtures.BroadcastArchivedID)}
+
+	report, err := c.EmailBroadcastsReport(t.Context(), params)
+
 	require.NoError(t, err)
-	assert.False(t, archived.Response.ArchivedAt.IsNull())
+	assert.Equal(t, int32(2), report.RecipientsTotal)
+}
 
-	live := listedBroadcastIDs(t, c, false)
-	assert.NotContains(t, live, sentBroadcast)
-	archivedIDs := listedBroadcastIDs(t, c, true)
-	assert.Contains(t, archivedIDs, sentBroadcast)
+func TestExternalBroadcastIsUnarchived(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, authorScopes...)
+	params := externalapi.EmailBroadcastsUnarchiveParams{BroadcastID: entityIDString(fixtures.BroadcastArchivedID)}
 
-	sr, err := c.EmailBroadcastsReport(ctx, externalapi.EmailBroadcastsReportParams{BroadcastID: sentBroadcast})
-	require.NoError(t, err)
-	assert.EqualValues(t, 11, sr.RecipientsTotal)
+	restored, err := c.EmailBroadcastsUnarchive(t.Context(), params)
 
-	restored, err := c.EmailBroadcastsUnarchive(ctx, externalapi.EmailBroadcastsUnarchiveParams{BroadcastID: sentBroadcast})
 	require.NoError(t, err)
 	assert.True(t, restored.Response.ArchivedAt.IsNull())
-	relisted := listedBroadcastIDs(t, c, false)
-	assert.Contains(t, relisted, sentBroadcast)
-
-	_, err = c.EmailBroadcastsArchive(ctx, externalapi.EmailBroadcastsArchiveParams{BroadcastID: draftBroadcast})
-	require.NoError(t, err)
-	_, err = c.EmailBroadcastsArchive(ctx, externalapi.EmailBroadcastsArchiveParams{BroadcastID: schedBroadcast})
-	testhelper.ExternalRefusal(t, err, http.StatusConflict)
+	stored := storedBroadcast(t, env, fixtures.BroadcastArchivedID)
+	assert.Nil(t, stored.ArchivedAt)
 }
 
-// A write that answers a broadcast answers its new Revision as the ETag, the one a read of it then
-// answers, so the next conditional write names it without a read in between (ADR 0222).
-func TestExternalBroadcastWritesAnswerTheirNewRevisionAsTheETag(t *testing.T) {
+// An archived draft is read-only until it is unarchived.
+func TestExternalAnArchivedDraftBroadcastIsNotEdited(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, authorScopes...)
-	ctx := t.Context()
+	c := rebuyBroadcasts(t, env)
+	form := &externalapi.UpdateEmailBroadcastInput{Name: externalapi.NewOptName("Renamed")}
+	params := externalapi.EmailBroadcastsUpdateParams{BroadcastID: entityIDString(fixtures.BroadcastRebuyArchivedDraftID), IfMatch: testhelper.ETag(1)}
+	before := storedBroadcast(t, env, fixtures.BroadcastRebuyArchivedDraftID).String()
 
-	archived, err := c.EmailBroadcastsArchive(ctx, externalapi.EmailBroadcastsArchiveParams{BroadcastID: draftBroadcast})
-	require.NoError(t, err)
-	read, err := c.EmailBroadcastsGet(ctx, externalapi.EmailBroadcastsGetParams{BroadcastID: draftBroadcast})
-	require.NoError(t, err)
+	// test writes: the refusal of the edit is under test
+	_, err := testhelper.UpdateEmailBroadcast(t.Context(), c, form, params)
 
-	assert.Equal(t, read.ETag, archived.ETag)
+	testhelper.ExternalRefusal(t, err, http.StatusConflict)
+	after := storedBroadcast(t, env, fixtures.BroadcastRebuyArchivedDraftID).String()
+	assert.Equal(t, before, after)
 }
 
-// An archived draft is read-only through /api until it is unarchived: an edit and a change of
-// its Segment answer 409.
-func TestExternalAnArchivedDraftBroadcastIsReadOnly(t *testing.T) {
+func TestExternalAnArchivedDraftBroadcastGetsNoSegment(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, authorScopes...)
-	ctx := t.Context()
-	_, err := c.EmailBroadcastsArchive(ctx, externalapi.EmailBroadcastsArchiveParams{BroadcastID: draftBroadcast})
-	require.NoError(t, err)
+	c := rebuyBroadcasts(t, env)
+	form := &externalapi.SetBroadcastSegmentInput{SegmentID: entityIDString(fixtures.SegmentRebuyBuyersID)}
+	params := externalapi.EmailBroadcastsSetSegmentParams{BroadcastID: entityIDString(fixtures.BroadcastRebuyArchivedDraftID), IfMatch: testhelper.ETag(1)}
+	before := storedBroadcast(t, env, fixtures.BroadcastRebuyArchivedDraftID).String()
 
-	// test writes: the update over /api is the operation under test: an archived Broadcast refuses the edit
-	_, err = testhelper.UpdateEmailBroadcast(ctx, c, &externalapi.UpdateEmailBroadcastInput{Name: externalapi.NewOptName("Renamed")},
-		externalapi.EmailBroadcastsUpdateParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(draftBroadcast))))), BroadcastID: draftBroadcast})
-	testhelper.ExternalRefusal(t, err, http.StatusConflict)
+	_, err := c.EmailBroadcastsSetSegment(t.Context(), form, params)
 
-	_, err = c.EmailBroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{SegmentID: entityIDString(fixtures.SegmentAllContactsAcmeID)},
-		externalapi.EmailBroadcastsSetSegmentParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(draftBroadcast))))), BroadcastID: draftBroadcast})
 	testhelper.ExternalRefusal(t, err, http.StatusConflict)
+	after := storedBroadcast(t, env, fixtures.BroadcastRebuyArchivedDraftID).String()
+	assert.Equal(t, before, after)
 }

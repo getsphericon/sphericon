@@ -1994,3 +1994,25 @@
   workspace_id: 4650000
   created_at: '{{hoursAgo 190}}'
   updated_at: '{{hoursAgo 190}}'
+# Rebuy: the Order of Pat and the two of Rex.
+- id: 4820000
+  order_id: 'RB-1'
+  contact_id: 4820001
+  currency: USD
+  workspace_id: 4820000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4820001
+  order_id: 'RB-2'
+  contact_id: 4820002
+  currency: USD
+  workspace_id: 4820000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4820002
+  order_id: 'RB-3'
+  contact_id: 4820002
+  currency: USD
+  workspace_id: 4820000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

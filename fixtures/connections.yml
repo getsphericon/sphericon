@@ -7873,3 +7873,17 @@
   authorization_encrypted: '{{ encrypt "{\"team\":\"example-team\",\"apiKey\":\"fixture-key\"}" }}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Rebuy: its SMTP account.
+- id: 4820000 # fixture: ConnectionRebuySmtp
+  workspace_id: 4820000
+  name: smtp fixture account
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: smtp
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

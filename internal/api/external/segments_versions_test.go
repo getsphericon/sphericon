@@ -8,73 +8,141 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/segmentversion"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-const (
-	extVersionFirst  = `{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"first","operator":"has"}]}`
-	extVersionSecond = `{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"second","operator":"has"}]}`
-)
+const extVersionSecond = `{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"second","operator":"has"}]}`
 
 func extVersionNumbers(items []externalapi.SegmentVersionResource) []externalapi.VersionNumber {
 	return lo.Map(items, func(v externalapi.SegmentVersionResource, _ int) externalapi.VersionNumber { return v.Number })
 }
 
-// /api makes a version for each save that changes the Condition, lists the versions newest first by
-// page number (ADR 0342) and reads one by number; a rename makes none and still moves the Revision, and an edit on a
-// stale Revision is refused as before (ADR 0316).
-func TestExternalSegmentVersions(t *testing.T) {
+// storedSegmentVersions are the version numbers stored for the Segment, oldest first.
+func storedSegmentVersions(t *testing.T, env *testhelper.TestEnv, segmentID int64) []int {
+	t.Helper()
+	versions, err := env.Unscoped.SegmentVersion.Query().Where(segmentversion.SegmentID(segmentID)).Order(ent.Asc(segmentversion.FieldNumber)).All(t.Context())
+	require.NoError(t, err)
+	return lo.Map(versions, func(v *ent.SegmentVersion, _ int) int { return int(v.Number) })
+}
+
+// /api makes a version for each save that changes the Condition (ADR 0316).
+func TestExternalSegmentsAChangeOfTheConditionMakesAVersion(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, apitokens.ScopeSegmentsWrite, apitokens.ScopeSegmentsRead)
-	ctx := t.Context()
-	created, err := c.SegmentsCreate(ctx, &externalapi.CreateSegmentInput{
-		Name: "Versioned", Condition: testhelper.ConditionInput[externalapi.SegmentConditionInput](t, extVersionFirst),
-	}, externalapi.SegmentsCreateParams{})
-	require.NoError(t, err)
-	segment := created.Response
-	changed, err := c.SegmentsUpdate(ctx, &externalapi.UpdateSegmentInput{
-		Condition: externalapi.NewOptSegmentConditionInput(testhelper.ConditionInput[externalapi.SegmentConditionInput](t, extVersionSecond)),
-	}, externalapi.SegmentsUpdateParams{SegmentID: segment.ID, IfMatch: testhelper.ETag(int64(segment.Revision))})
-	require.NoError(t, err)
-	renamed, err := c.SegmentsUpdate(ctx, &externalapi.UpdateSegmentInput{Name: externalapi.NewOptName("Renamed")},
-		externalapi.SegmentsUpdateParams{SegmentID: segment.ID, IfMatch: testhelper.ETag(int64(changed.Response.Revision))})
-	require.NoError(t, err)
-	_, stale := c.SegmentsUpdate(ctx, &externalapi.UpdateSegmentInput{Name: externalapi.NewOptName("Stale")},
-		externalapi.SegmentsUpdateParams{SegmentID: segment.ID, IfMatch: testhelper.ETag(int64(segment.Revision))})
+	c := env.ExternalScoped(t, apitokens.ScopeSegmentsWrite)
+	params := externalapi.SegmentsUpdateParams{SegmentID: entityIDString(fixtures.SegmentActiveID), IfMatch: testhelper.ETag(1)}
+	form := &externalapi.UpdateSegmentInput{Condition: externalapi.NewOptSegmentConditionInput(testhelper.ConditionInput[externalapi.SegmentConditionInput](t, extVersionSecond))}
 
-	list, err := c.SegmentVersionsList(ctx, externalapi.SegmentVersionsListParams{SegmentID: segment.ID, PageSize: externalapi.NewOptInt32(1)})
-	require.NoError(t, err)
-	next, err := c.SegmentVersionsList(ctx, externalapi.SegmentVersionsListParams{SegmentID: segment.ID, PageSize: externalapi.NewOptInt32(1), Page: externalapi.NewOptInt32(2)})
-	require.NoError(t, err)
-	one, err := c.SegmentVersionsGet(ctx, externalapi.SegmentVersionsGetParams{SegmentID: segment.ID, SegmentVersionNumber: 1})
-	require.NoError(t, err)
+	changed, err := c.SegmentsUpdate(t.Context(), form, params)
 
-	assert.EqualValues(t, 1, segment.Version)
-	assert.EqualValues(t, 2, changed.Response.Version)
-	assert.EqualValues(t, 2, renamed.Response.Version)
-	assert.Greater(t, renamed.Response.Revision, changed.Response.Revision, "weak assert: a rename moves the Revision")
-	testhelper.ExternalRefusal(t, stale, http.StatusPreconditionFailed)
-	assert.Equal(t, []externalapi.VersionNumber{2}, extVersionNumbers(list.Items))
-	assert.Equal(t, []externalapi.VersionNumber{1}, extVersionNumbers(next.Items))
-	assert.Equal(t, int32(2), list.TotalItems, "the totals count every version")
-	assert.Equal(t, int32(2), list.TotalPages)
-	want1 := testhelper.Document(t, segment.Condition)
-	got1 := testhelper.Document(t, one.Condition)
-	assert.JSONEq(t, want1, got1)
+	require.NoError(t, err)
+	assert.Equal(t, externalapi.VersionNumber(2), changed.Response.Version)
+	stored := env.Unscoped.Segment.GetX(t.Context(), fixtures.SegmentActiveID)
+	assert.Equal(t, testhelper.ETag(stored.Revision), changed.ETag)
+	second := env.Unscoped.SegmentVersion.Query().
+		Where(segmentversion.SegmentID(fixtures.SegmentActiveID), segmentversion.Number(2)).OnlyX(t.Context())
+	kept := testhelper.JSONOf(t, &changed.Response.Condition)
+	assert.JSONEq(t, extVersionSecond, kept)
+	written := testhelper.Document(t, second.Condition)
+	assert.JSONEq(t, extVersionSecond, written)
+}
+
+// A rename makes no version and still moves the Revision.
+func TestExternalSegmentsARenameMakesNoVersion(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeSegmentsWrite)
+	params := externalapi.SegmentsUpdateParams{SegmentID: entityIDString(fixtures.SegmentRenewalAudienceID), IfMatch: testhelper.ETag(2)}
+	form := &externalapi.UpdateSegmentInput{Name: externalapi.NewOptName("Renamed")}
+
+	renamed, err := c.SegmentsUpdate(t.Context(), form, params)
+
+	require.NoError(t, err)
+	assert.Equal(t, externalapi.VersionNumber(2), renamed.Response.Version)
+	assert.Equal(t, externalapi.Revision(3), renamed.Response.Revision)
+	versions := storedSegmentVersions(t, env, fixtures.SegmentRenewalAudienceID)
+	assert.Equal(t, []int{1, 2}, versions)
+	stored := env.Unscoped.Segment.GetX(t.Context(), fixtures.SegmentRenewalAudienceID)
+	assert.Equal(t, testhelper.ETag(stored.Revision), renamed.ETag)
+}
+
+// An edit on a stale Revision is refused (ADR 0316). The fixture Segment is at revision 3.
+func TestExternalSegmentsUpdateOnAStaleRevisionIsRefused(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.SegStatesID, apitokens.ScopeSegmentsWrite))
+	params := externalapi.SegmentsUpdateParams{SegmentID: entityIDString(fixtures.SegmentStatesAuthoredID), IfMatch: testhelper.ETag(2)}
+	form := &externalapi.UpdateSegmentInput{Name: externalapi.NewOptName("Stale")}
+
+	_, err := c.SegmentsUpdate(t.Context(), form, params)
+
+	refused := testhelper.ExternalRefusal(t, err, http.StatusPreconditionFailed)
+	assert.Equal(t, externalapi.ProblemCodeRevisionChanged, refused.Code)
+	stored, err := env.Unscoped.Segment.Get(t.Context(), fixtures.SegmentStatesAuthoredID)
+	require.NoError(t, err)
+	assert.Equal(t, "Written by three", stored.Name)
+	assert.Equal(t, int64(3), stored.Revision)
+}
+
+// The versions are listed newest first by page number (ADR 0342), and the totals count every one.
+func TestExternalSegmentVersionsList(t *testing.T) {
+	for name, tc := range map[string]struct {
+		page    int32
+		numbers []externalapi.VersionNumber
+	}{
+		"the first page": {1, []externalapi.VersionNumber{2}},
+		"the next one":   {2, []externalapi.VersionNumber{1}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			c := env.ExternalScoped(t, apitokens.ScopeSegmentsRead)
+			params := externalapi.SegmentVersionsListParams{
+				SegmentID: entityIDString(fixtures.SegmentRenewalAudienceID), PageSize: externalapi.NewOptInt32(1), Page: externalapi.NewOptInt32(tc.page),
+			}
+
+			list, err := c.SegmentVersionsList(t.Context(), params)
+
+			require.NoError(t, err)
+			numbers := extVersionNumbers(list.Items)
+			assert.Equal(t, tc.numbers, numbers)
+			assert.Equal(t, int32(2), list.TotalItems)
+			assert.Equal(t, int32(2), list.TotalPages)
+		})
+	}
+}
+
+// A version is read by number: version 1 holds the Condition the Segment had then.
+func TestExternalSegmentVersionsGet(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeSegmentsRead)
+	params := externalapi.SegmentVersionsGetParams{SegmentID: entityIDString(fixtures.SegmentRenewalAudienceID), SegmentVersionNumber: 1}
+
+	version, err := c.SegmentVersionsGet(t.Context(), params)
+
+	require.NoError(t, err)
+	read := testhelper.JSONOf(t, &version.Condition)
+	assert.JSONEq(t, `{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"renewal-due","operator":"has"}]}`, read)
 }
 
 // A version of another Workspace's Segment is not found, and the read needs the Segment read scope.
-func TestExternalSegmentVersionOfAnotherWorkspaceIsNotFound(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, apitokens.ScopeSegmentsRead)
+func TestExternalSegmentVersionsGetIsRefused(t *testing.T) {
+	for name, tc := range map[string]struct {
+		scope     apitokens.Scope
+		segmentID int64
+		status    int
+	}{
+		"another Workspace's Segment": {apitokens.ScopeSegmentsRead, fixtures.SegmentGlobexID, http.StatusNotFound},
+		"without the scope":           {apitokens.ScopeContactsRead, fixtures.SegmentRenewalAudienceID, http.StatusForbidden},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			c := env.ExternalScoped(t, tc.scope)
 
-	_, err := c.SegmentVersionsGet(t.Context(), externalapi.SegmentVersionsGetParams{SegmentID: entityIDString(fixtures.SegmentGlobexID), SegmentVersionNumber: 1})
-	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
+			_, err := c.SegmentVersionsGet(t.Context(), externalapi.SegmentVersionsGetParams{SegmentID: entityIDString(tc.segmentID), SegmentVersionNumber: 1})
 
-	noScope := env.ExternalScoped(t, apitokens.ScopeContactsRead)
-	_, err = noScope.SegmentVersionsGet(t.Context(), externalapi.SegmentVersionsGetParams{SegmentID: entityIDString(fixtures.SegmentProPlanID), SegmentVersionNumber: 1})
-	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
+			testhelper.ExternalRefusal(t, err, tc.status)
+		})
+	}
 }

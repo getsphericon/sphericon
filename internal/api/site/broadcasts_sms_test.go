@@ -415,3 +415,19 @@ func TestSiteBroadcastsScheduleAnSMSBroadcast(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.BroadcastSendStateScheduled, scheduled.SendState)
 }
+
+// The delivered rate is of the texts sent, not of the Recipients: of Rebuy's three, one is delivered,
+// one sent with no receipt yet and one skipped.
+func TestSiteSMSBroadcastsGetRatesDeliveryOverTheSentTexts(t *testing.T) {
+	env := testhelper.Setup(t)
+	owner := env.SiteActor(t, fixtures.RebuyOwnerEmail)
+	params := siteapi.SiteSMSBroadcastsGetParams{WorkspaceID: eid(fixtures.RebuyID), BroadcastID: eid(fixtures.BroadcastRebuyTextedID)}
+
+	read, err := owner.SiteSMSBroadcastsGet(t.Context(), params)
+
+	require.NoError(t, err)
+	assert.Equal(t, int32(3), read.Stats.RecipientsTotal)
+	assert.Equal(t, int32(2), read.Stats.SentCount)
+	assert.Equal(t, int32(1), read.Stats.DeliveredCount)
+	assert.InDelta(t, 0.5, read.Stats.DeliveryRate, 0.001)
+}

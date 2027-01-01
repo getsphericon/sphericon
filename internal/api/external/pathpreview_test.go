@@ -15,6 +15,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationrun"
+	"github.com/getsphericon/sphericon/ent/automationsteprecord"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
@@ -25,6 +26,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 )
 
@@ -89,70 +91,28 @@ func TestExternalPathPreviewMakesNoHTTPCallAndWritesNothing(t *testing.T) {
 	assert.Zero(t, observedCalls)
 }
 
-func TestExternalDraftPreviewAndEnrollmentTakeTheSameBranchAndSplit(t *testing.T) {
+// The preview of a Contact's path takes the Branch and the Split its Enrollment then takes. Fixtures:
+// Rebuy's AutomationRebuyPreviewParity, an email, a Set field, a Branch and a Split.
+func TestExternalPreviewAndEnrollmentTakeTheSameBranchAndSplit(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	writer := env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite, apitokens.ScopeAutomationsPublish)
-	reader := env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeContactsRead)
-	emailID := uuid.MustParse(variantStep)
-	unknownPath := uuid.MustParse(nestedID)
-	opened := testhelper.JSONOf(t, &externalapi.StepMessageLeafInput{
-		Kind: externalapi.StepMessageLeafInputKindStepMessage, Step: externalapi.StepID(emailID), Engagement: externalapi.MessageEngagementOpened,
-	})
-	branch := externalapi.BranchStepInput{
-		Type: externalapi.BranchStepInputTypeBranch,
-		Paths: []externalapi.BranchPathInput{
-			{ID: stepID(vipPathID), Condition: testhelper.ConditionInput[externalapi.BranchConditionInput](t, freePlanCondition), Steps: []externalapi.PathStepInput{}},
-			{ID: stepID(otherwiseID), Condition: testhelper.ConditionInput[externalapi.BranchConditionInput](t, testhelper.GroupOf(t, conditiontree.And, opened)), Steps: []externalapi.PathStepInput{}},
-		},
-		Otherwise: externalapi.AutomationPathInput{Steps: []externalapi.AutomationStepInput{}},
-		Unknown: externalapi.NewOptAutomationPathInput(externalapi.AutomationPathInput{
-			ID: externalapi.NewOptStepID(externalapi.StepID(unknownPath)), Steps: []externalapi.AutomationStepInput{},
-		}),
-	}
-	split := externalapi.SplitStepInput{
-		Type:  externalapi.SplitStepInputTypeSplit,
-		Paths: []externalapi.SplitPathInput{splitPath(50), splitPath(50)},
-	}
-	// test writes: the previewed draft will be published and run to compare its decisions with a real Enrollment.
-	draft, err := writer.AutomationsCreate(ctx, &externalapi.CreateAutomationInput{
-		Name:       "Preview compared with an Enrollment",
-		PublicName: externalapi.NewOptName("Preview parity"),
-		Trigger:    testhelper.ExternalTrigger("preview_parity"),
-		Steps: externalapi.NewOptAutomationPathInput(testhelper.ExternalPath(
-			externalapi.EmailStepInput{ID: externalapi.NewOptStepID(externalapi.StepID(emailID)), Subject: "Hello", Doc: testhelper.ExternalBlocks(t, testhelper.ParagraphBlocks("Hello"))},
-			externalapi.SetFieldStepInput{
-				Field: "plan",
-				Value: externalapi.SetFieldStepValueInput{
-					OneOf: externalapi.NewSetFieldLiteralInputSetFieldStepValueInputSum(externalapi.SetFieldLiteralInput{
-						Kind: externalapi.SetFieldLiteralInputKindLiteral, Value: []byte(`"silver"`),
-					}),
-				},
-			},
-			branch, split,
-		)),
-	}, externalapi.AutomationsCreateParams{})
-	require.NoError(t, err)
-	id := draft.Response.ID
-	contact := int64(fixtures.ContactUnsubscribedEverythingID)
-	preview, err := reader.AutomationPathPreviewsPreview(ctx, &externalapi.PathPreviewInput{
-		ContactID: entityIDString(contact), Version: externalapi.PathPreviewVersionDraft,
-	}, externalapi.AutomationPathPreviewsPreviewParams{AutomationID: id})
+	reader := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.RebuyID, apitokens.ScopeAutomationsRead, apitokens.ScopeContactsRead))
+	contact := int64(fixtures.ContactRebuyNoEmailID)
+	form := &externalapi.PathPreviewInput{ContactID: entityIDString(contact), Version: externalapi.PathPreviewVersionLive}
+	params := externalapi.AutomationPathPreviewsPreviewParams{AutomationID: entityIDString(fixtures.AutomationRebuyPreviewParityID)}
+
+	preview, err := reader.AutomationPathPreviewsPreview(ctx, form, params)
+
 	require.NoError(t, err)
 	previewKinds := lo.Map(preview.Steps, func(step externalapi.PathPreviewStep, _ int) externalapi.AutomationStepKind { return step.Kind })
 	require.Equal(t, []externalapi.AutomationStepKind{externalapi.AutomationStepKindEmail, externalapi.AutomationStepKindSetField, externalapi.AutomationStepKindBranch, externalapi.AutomationStepKindSplit}, previewKinds)
+	assert.Equal(t, externalapi.NewOptStepID(externalapi.StepID(uuid.MustParse(nestedID))), preview.Steps[2].PathID)
+	assert.Equal(t, externalapi.PathPreviewStepBranchOutcomes{vipPathID: externalapi.ConditionTruthFalse, otherwiseID: externalapi.ConditionTruthUnknown}, preview.Steps[2].BranchOutcomes.Or(nil))
+	untouched := env.Unscoped.Contact.GetX(ctx, contact)
+	assert.Equal(t, "free", untouched.CustomFields["plan"], "previewing Set field does not write its value")
 
-	ws := env.DB.Scoped(fixtures.AcmeID)
-	before, err := ws.Contact().Get(ctx, contact)
-	require.NoError(t, err)
-	plan := before.CustomFields["plan"]
-	assert.Equal(t, "free", plan, "previewing Set field does not write its value")
-
-	// test writes: publish and execute the same version to observe the real Branch and Split.
-	_, err = writer.AutomationsPublish(ctx, externalapi.AutomationsPublishParams{
-		AutomationID: id, IfMatch: testhelper.ETag(env.AutomationRevision(ctx, t, testhelper.Key(id))),
-	})
-	require.NoError(t, err)
+	// The Enrollment of the same Contact, run by the worker, not by a request.
+	ws := env.DB.Scoped(fixtures.RebuyID)
 	// Unfenced on purpose: this test rides the rolled-back env, where the real fence's second
 	// connection would starve the send's own (see FenceOn); the fence is covered by the fence tests.
 	unfenced := func(ctx context.Context, _ *ent.Scoped, _ int64, effect automations.Effect) error {
@@ -160,29 +120,44 @@ func TestExternalDraftPreviewAndEnrollmentTakeTheSameBranchAndSplit(t *testing.T
 	}
 	stepper := automations.NewStepExecution(env.Bus, testhelper.Module[*outboundmessages.Module](env), automations.NewStepEffects(testhelper.Module[*contacts.Module](env), testhelper.Module[*notifies.Module](env), nil), unfenced, time.Now)
 	// test writes: the real trigger enters the Contact whose Branch and Split the preview predicts.
-	occurrence := testhelper.PublishedAutomationOccurrence(t.Context(), t, env, ws.WorkspaceID(), automations.OnEventInput{
+	occurrence := testhelper.PublishedAutomationOccurrence(ctx, t, env, ws.WorkspaceID(), automations.OnEventInput{
 		ContactID: contact, Event: automations.Event{Action: "preview_parity", OccurredAt: time.Now()},
 	})
 	// test writes: execute the Trigger whose actual path is compared with the preview.
 	require.NoError(t, stepper.OnEvent(ctx, ws, occurrence))
 	env.RunQueuedSteps(t, stepper)
 
-	enrollments := env.ExternalScoped(t, apitokens.ScopeContactsRead, apitokens.ScopeEnrollmentsRead)
-	runs, err := enrollments.EnrollmentsList(ctx, externalapi.EnrollmentsListParams{AutomationID: id})
+	records := env.Unscoped.AutomationStepRecord.Query().
+		Where(automationsteprecord.WorkspaceID(fixtures.RebuyID), automationsteprecord.RunIDNEQ(fixtures.AutomationRunRebuyRecordedID)).Order(ent.Asc(automationsteprecord.FieldID)).AllX(ctx)
+	walked := lo.Map(preview.Steps, func(step externalapi.PathPreviewStep, _ int) string { return uuid.UUID(step.StepID).String() })
+	run := lo.Map(records, func(r *ent.AutomationStepRecord, _ int) string { return r.StepID.String() })
+	require.Equal(t, walked, run)
+	require.NotNil(t, records[2].PathID)
+	require.NotNil(t, records[3].PathID)
+	assert.Equal(t, uuid.UUID(preview.Steps[2].PathID.Value).String(), records[2].PathID.String())
+	assert.Equal(t, uuid.UUID(preview.Steps[3].PathID.Value).String(), records[3].PathID.String())
+	require.NotNil(t, records[1].Effect)
+	assert.Equal(t, map[string]any{"value": "silver"}, records[1].Effect.FieldValue)
+	outcomes := lo.MapEntries(records[2].PathOutcomes, func(id automationstep.ID, truth conditiontree.Truth) (string, conditiontree.Truth) {
+		return id.String(), truth
+	})
+	assert.Equal(t, map[string]conditiontree.Truth{vipPathID: conditiontree.TruthFalse, otherwiseID: conditiontree.TruthUnknown}, outcomes)
+}
+
+// The timeline of an Enrollment shows what its Set field wrote and how its Branch was decided.
+// Fixtures: Zed's recorded Enrollment in AutomationRebuyPreviewParity.
+func TestExternalTimelineShowsTheWrittenFieldAndTheBranchOutcomes(t *testing.T) {
+	env := testhelper.Setup(t)
+	reader := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.RebuyID, apitokens.ScopeEnrollmentsRead, apitokens.ScopeContactsRead))
+	params := externalapi.EnrollmentsTimelineParams{EnrollmentID: entityIDString(fixtures.AutomationRunRebuyRecordedID)}
+
+	got, err := reader.EnrollmentsTimeline(t.Context(), params)
+
 	require.NoError(t, err)
-	run, found := lo.Find(runs.Items, func(run externalapi.EnrollmentResource) bool { return run.ContactID == entityIDString(contact) })
-	require.True(t, found)
-	record, err := enrollments.EnrollmentsTimeline(ctx, externalapi.EnrollmentsTimelineParams{EnrollmentID: run.ID})
-	require.NoError(t, err)
-	timeline := record.Timeline
-	actualKinds := lo.Map(timeline, func(step externalapi.EnrollmentTimelineStep, _ int) externalapi.AutomationStepKind { return step.Kind })
-	require.Equal(t, previewKinds, actualKinds)
-	assert.Equal(t, externalapi.NewOptStepID(externalapi.StepID(unknownPath)), timeline[2].PathID)
-	assert.Equal(t, externalapi.EnrollmentTimelineStepBranchOutcomes{vipPathID: externalapi.ConditionTruthFalse, otherwiseID: externalapi.ConditionTruthUnknown}, timeline[2].BranchOutcomes.Or(nil))
-	assert.Equal(t, map[string]externalapi.ConditionTruth(timeline[2].BranchOutcomes.Or(nil)), map[string]externalapi.ConditionTruth(preview.Steps[2].BranchOutcomes.Or(nil)))
-	assert.Equal(t, timeline[2].PathID, preview.Steps[2].PathID)
-	require.True(t, timeline[3].PathID.Set)
-	assert.Equal(t, timeline[3].PathID, preview.Steps[3].PathID)
-	field := timeline[1].FieldValue.Or(nil)
+	kinds := lo.Map(got.Timeline, func(step externalapi.EnrollmentTimelineStep, _ int) externalapi.AutomationStepKind { return step.Kind })
+	require.Equal(t, []externalapi.AutomationStepKind{externalapi.AutomationStepKindSetField, externalapi.AutomationStepKindBranch}, kinds)
+	field := got.Timeline[0].FieldValue.Or(nil)
 	assert.JSONEq(t, `"silver"`, string(field["value"]))
+	assert.Equal(t, externalapi.NewOptStepID(externalapi.StepID(uuid.MustParse(nestedID))), got.Timeline[1].PathID)
+	assert.Equal(t, externalapi.EnrollmentTimelineStepBranchOutcomes{vipPathID: externalapi.ConditionTruthFalse, otherwiseID: externalapi.ConditionTruthUnknown}, got.Timeline[1].BranchOutcomes.Or(nil))
 }

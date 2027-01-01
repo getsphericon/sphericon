@@ -271,3 +271,9 @@
   name_key: 'plan / pro?'
   workspace_id: 4810000
   created_at: '2026-01-01 00:00:00'
+# Rebuy: the Tag the first version of its Segment asks for.
+- id: 4820000 # fixture: TagRebuyBuyer
+  name: buyer
+  name_key: buyer
+  workspace_id: 4820000
+  created_at: '2026-01-01 00:00:00'

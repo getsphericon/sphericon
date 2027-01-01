@@ -9,8 +9,10 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	entrule "github.com/getsphericon/sphericon/ent/rule"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
+	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -52,49 +54,98 @@ const (
 	]}`
 )
 
-// A Segment's and a Rule's Condition are each stored as sent and read back in the same shape, a
-// Rule's in its draft version too.
-func TestExternalConditionOfEachPlaceIsReadBackAsSent(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	c := env.ExternalScoped(t, apitokens.ScopeSegmentsRead, apitokens.ScopeSegmentsWrite, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite)
-	segment := testhelper.ConditionInput[externalapi.SegmentConditionInput](t, segmentConditionOfEveryLeaf)
-	rule := testhelper.ConditionInput[externalapi.RuleConditionInput](t, ruleConditionOfEveryLeaf)
+// storedDraftRuleCondition is the Condition of the Rule's draft as stored, as a document.
+func storedDraftRuleCondition(t *testing.T, env *testhelper.TestEnv, ruleID int64) string {
+	t.Helper()
+	row, err := env.Unscoped.Rule.Query().Where(entrule.ID(ruleID)).WithLiveAndDraftVersions().Only(t.Context())
+	require.NoError(t, err)
+	return testhelper.Document(t, row.DraftVersion().Condition)
+}
 
-	created, err := c.SegmentsCreate(ctx, &externalapi.CreateSegmentInput{Name: "Every leaf", Condition: segment}, externalapi.SegmentsCreateParams{})
+// A Segment's and a Rule's Condition are each stored as sent and answered in the same shape, a
+// Rule's in its draft version.
+func TestExternalSegmentsCreateTakesAConditionOfEveryLeaf(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeSegmentsWrite)
+	form := &externalapi.CreateSegmentInput{Name: "Every leaf", Condition: testhelper.ConditionInput[externalapi.SegmentConditionInput](t, segmentConditionOfEveryLeaf)}
+
+	created, err := c.SegmentsCreate(t.Context(), form, externalapi.SegmentsCreateParams{})
+
 	require.NoError(t, err)
-	updated, err := c.SegmentsUpdate(ctx, &externalapi.UpdateSegmentInput{Condition: externalapi.NewOptSegmentConditionInput(segment)},
-		externalapi.SegmentsUpdateParams{SegmentID: created.Response.ID, IfMatch: testhelper.ETag(int64(created.Response.Revision))})
+	answered := testhelper.JSONOf(t, &created.Response.Condition)
+	assert.JSONEq(t, segmentConditionOfEveryLeaf, answered)
+	stored := env.Unscoped.Segment.GetX(t.Context(), testhelper.Key(created.Response.ID))
+	kept := testhelper.Document(t, stored.Condition)
+	assert.JSONEq(t, segmentConditionOfEveryLeaf, kept)
+}
+
+func TestExternalSegmentsUpdateTakesAConditionOfEveryLeaf(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeSegmentsWrite)
+	form := &externalapi.UpdateSegmentInput{Condition: externalapi.NewOptSegmentConditionInput(
+		testhelper.ConditionInput[externalapi.SegmentConditionInput](t, segmentConditionOfEveryLeaf))}
+	params := externalapi.SegmentsUpdateParams{SegmentID: entityIDString(fixtures.SegmentActiveID), IfMatch: testhelper.ETag(1)}
+
+	updated, err := c.SegmentsUpdate(t.Context(), form, params)
+
 	require.NoError(t, err)
-	readSegment, err := c.SegmentsGet(ctx, externalapi.SegmentsGetParams{SegmentID: created.Response.ID})
+	answered := testhelper.JSONOf(t, &updated.Response.Condition)
+	assert.JSONEq(t, segmentConditionOfEveryLeaf, answered)
+	stored := env.Unscoped.Segment.GetX(t.Context(), fixtures.SegmentActiveID)
+	kept := testhelper.Document(t, stored.Condition)
+	assert.JSONEq(t, segmentConditionOfEveryLeaf, kept)
+}
+
+// A Rule's Condition is read back in the shape a client writes it. RuleVipOnly asks for the Tag vip.
+func TestExternalRulesGetAnswersTheConditionInTheShapeItIsWritten(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeAutomationsRead)
+
+	rule, err := c.RulesGet(t.Context(), externalapi.RulesGetParams{RuleID: entityIDString(fixtures.RuleVipOnlyID)})
+
 	require.NoError(t, err)
-	ruled, err := c.RulesCreate(ctx, &externalapi.CreateRuleInput{
+	live, ok := rule.Response.Live.Get()
+	require.True(t, ok)
+	answered := testhelper.JSONOf(t, &live.Condition)
+	assert.JSONEq(t, `{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"vip","operator":"has"}]}`, answered)
+}
+
+func TestExternalRulesCreateTakesAConditionOfEveryLeaf(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeAutomationsWrite)
+	form := &externalapi.CreateRuleInput{
 		Name: "Every leaf", TriggerEvents: testhelper.RuleTriggerInputs[externalapi.RuleTriggerEventInput](t, "checkout"),
 		Actions:   []externalapi.RuleActionInput{applyTagAction("x")},
-		Condition: externalapi.NewOptRuleConditionInput(rule),
-	}, externalapi.RulesCreateParams{})
-	require.NoError(t, err)
-	updatedRule, err := c.RulesUpdate(ctx, &externalapi.UpdateRuleInput{Condition: externalapi.NewOptRuleConditionInput(rule)},
-		externalapi.RulesUpdateParams{RuleID: ruled.Response.ID, IfMatch: testhelper.ETag(int64(ruled.Response.Revision))})
-	require.NoError(t, err)
-	readRule, err := c.RulesGet(ctx, externalapi.RulesGetParams{RuleID: ruled.Response.ID})
-	require.NoError(t, err)
-	createdDraft, _ := ruled.Response.Draft.Get()
-	updatedDraft, _ := updatedRule.Response.Draft.Get()
-	readDraft, _ := readRule.Response.Draft.Get()
+		Condition: externalapi.NewOptRuleConditionInput(testhelper.ConditionInput[externalapi.RuleConditionInput](t, ruleConditionOfEveryLeaf)),
+	}
 
-	createdCondition := testhelper.JSONOf(t, &created.Response.Condition)
-	assert.JSONEq(t, segmentConditionOfEveryLeaf, createdCondition)
-	updatedCondition := testhelper.JSONOf(t, &updated.Response.Condition)
-	assert.JSONEq(t, segmentConditionOfEveryLeaf, updatedCondition)
-	readSegmentCondition := testhelper.JSONOf(t, &readSegment.Response.Condition)
-	assert.JSONEq(t, segmentConditionOfEveryLeaf, readSegmentCondition)
-	createdDraftCondition := testhelper.JSONOf(t, &createdDraft.Condition)
-	assert.JSONEq(t, ruleConditionOfEveryLeaf, createdDraftCondition)
-	updatedDraftCondition := testhelper.JSONOf(t, &updatedDraft.Condition)
-	assert.JSONEq(t, ruleConditionOfEveryLeaf, updatedDraftCondition)
-	readDraftCondition := testhelper.JSONOf(t, &readDraft.Condition)
-	assert.JSONEq(t, ruleConditionOfEveryLeaf, readDraftCondition)
+	ruled, err := c.RulesCreate(t.Context(), form, externalapi.RulesCreateParams{})
+
+	require.NoError(t, err)
+	draft, ok := ruled.Response.Draft.Get()
+	require.True(t, ok)
+	answered := testhelper.JSONOf(t, &draft.Condition)
+	assert.JSONEq(t, ruleConditionOfEveryLeaf, answered)
+	kept := storedDraftRuleCondition(t, env, testhelper.Key(ruled.Response.ID))
+	assert.JSONEq(t, ruleConditionOfEveryLeaf, kept)
+}
+
+func TestExternalRulesUpdateTakesAConditionOfEveryLeaf(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeAutomationsWrite)
+	params := externalapi.RulesUpdateParams{RuleID: entityIDString(fixtures.RuleTagClickedID), IfMatch: testhelper.ETag(1)}
+	form := &externalapi.UpdateRuleInput{Condition: externalapi.NewOptRuleConditionInput(
+		testhelper.ConditionInput[externalapi.RuleConditionInput](t, ruleConditionOfEveryLeaf))}
+
+	updated, err := c.RulesUpdate(t.Context(), form, params)
+
+	require.NoError(t, err)
+	draft, ok := updated.Response.Draft.Get()
+	require.True(t, ok)
+	answered := testhelper.JSONOf(t, &draft.Condition)
+	assert.JSONEq(t, ruleConditionOfEveryLeaf, answered)
+	kept := storedDraftRuleCondition(t, env, fixtures.RuleTagClickedID)
+	assert.JSONEq(t, ruleConditionOfEveryLeaf, kept)
 }
 
 // A leaf a place does not admit, or a test a leaf does not take, has no value in the place's type:

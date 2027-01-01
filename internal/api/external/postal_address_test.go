@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 )
 
 // An agent reads the Workspace's postal address before it arms marketing email (ADR 0156): it
@@ -25,18 +26,28 @@ func TestExternalWorkspaceCarriesItsPostalAddress(t *testing.T) {
 	assert.Equal(t, "100 Market Street", ws.PostalAddress.Value.Line1)
 }
 
+func TestExternalWorkspaceWithoutAPostalAddressShowsTheGap(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	ws := workspaceOfID(t, env, fixtures.PostlessID)
+
+	assert.True(t, ws.PostalAddress.Null)
+}
+
 func TestExternalSchedulingAnEmailBroadcastWithoutAPostalAddressIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.PostlessID, apitokens.ScopeBroadcastsSend))
+	form := &externalapi.ScheduleBroadcastInput{Schedule: testhelper.ExternalMoment(time.Now().Add(time.Hour))}
+	params := externalapi.EmailBroadcastsScheduleParams{BroadcastID: entityIDString(fixtures.BroadcastPostlessDraftID), IfMatch: testhelper.ETag(1)}
 
-	_, err := c.EmailBroadcastsSchedule(t.Context(), &externalapi.ScheduleBroadcastInput{
-		Schedule: testhelper.ExternalMoment(time.Now().Add(time.Hour)),
-	}, externalapi.EmailBroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(t.Context(), t, int64(fixtures.BroadcastPostlessDraftID))))), BroadcastID: testhelper.EID[externalapi.EntityID](fixtures.BroadcastPostlessDraftID)})
+	_, err := c.EmailBroadcastsSchedule(t.Context(), form, params)
 
 	refused := testhelper.ExternalRefusal(t, err, http.StatusConflict)
 	assert.Equal(t, externalapi.ProblemCodePostalAddressRequired, refused.Code)
-	res, err := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.PostlessID, apitokens.ScopeContactsRead)).WorkspaceGet(t.Context())
+	stored, err := env.Unscoped.Broadcast.Get(t.Context(), fixtures.BroadcastPostlessDraftID)
 	require.NoError(t, err)
-	read := &res.Response
-	assert.True(t, read.PostalAddress.Null, "the agent sees the gap the refusal names")
+	assert.Equal(t, sendstate.Draft, stored.SendState)
+	assert.Nil(t, stored.ScheduledAt)
+	assert.Equal(t, int64(1), stored.Revision)
+	assertNoSendJobQueued(t, env)
 }

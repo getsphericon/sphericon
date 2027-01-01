@@ -7,8 +7,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/brandkit"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
-	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -42,13 +42,17 @@ func TestExternalEmailBroadcastCreateWithoutContentTakesEmailsDefaults(t *testin
 	created, err := testhelper.CreateEmailBroadcast(t.Context(), c, &externalapi.CreateEmailBroadcastInput{Name: "Spring"})
 
 	require.NoError(t, err)
-	kit, err := env.ExternalScoped(t, apitokens.ScopeTemplatesRead).BrandKitGet(t.Context())
-	require.NoError(t, err)
+	kit := env.Unscoped.BrandKit.Query().Where(brandkit.WorkspaceID(fixtures.AcmeID)).OnlyX(t.Context())
+	style := externalapi.MessageStyle{
+		BackgroundColor: externalapi.HexColor(kit.BackgroundColor), TextColor: externalapi.HexColor(kit.TextColor),
+		AccentColor: externalapi.HexColor(kit.AccentColor), ButtonTextColor: externalapi.HexColor(kit.ButtonTextColor),
+		HeadingFont: externalapi.FontFamily(kit.HeadingFont), BodyFont: externalapi.FontFamily(kit.BodyFont), ButtonRadius: 4,
+	}
 	require.NotEmpty(t, created.Response.Variants)
 	assert.Equal(t, []externalapi.EmailBroadcastVariant{{
 		ID:       created.Response.Variants[0].ID,
 		Channel:  externalapi.EmailBroadcastVariantChannelEmail,
-		Style:    testhelper.ExternalKitStyle(&kit.Response),
+		Style:    style,
 		FromName: externalapi.NilString{Null: true},
 	}}, created.Response.Variants)
 	assert.True(t, created.Response.FromEmail.Null)

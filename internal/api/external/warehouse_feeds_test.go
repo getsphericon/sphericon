@@ -10,202 +10,285 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/warehousefeed"
+	"github.com/getsphericon/sphericon/ent/warehousefeedtable"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
-	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
-	"github.com/getsphericon/sphericon/internal/domain/insights/warehousefeeds"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/warehousefeedstate"
 )
 
-const feedDatabase = "reports"
-
-// connectReports connects the customer's database to Acme.
-func connectReports(t *testing.T, client *externalapi.Client) externalapi.EntityID {
+// Each test starts from one feed of Feedlab (fixtures/warehouse_feeds.yml).
+func newExternalFeedEnv(t *testing.T) *testhelper.TestEnv {
 	t.Helper()
-	// test writes: a Connection's settings are sealed by the operation, so no fixture row has them
-	account, err := client.ConnectionsCreate(t.Context(), &externalapi.CreateConnectionInput{
-		ProviderID: integrationstest.WarehouseID, Name: "Reports",
-		Authorization: externalapi.ConnectionSettings{"database": feedDatabase, "password": "fixture-warehouse-password"},
-	}, externalapi.ConnectionsCreateParams{})
-	require.NoError(t, err)
-	return account.Response.ID
+	return testhelper.Setup(t, testhelper.WithEmbeddedProvider((&integrationstest.Warehouse{}).Provider()))
 }
 
-// feedOperation is one change of a feed, through the API and as the frontend makes it.
-type feedOperation struct {
-	name     string
-	script   func(ctx context.Context, client *externalapi.Client) (*externalapi.WarehouseFeed, error)
-	frontend func(ctx context.Context, client *siteapi.Client) (*siteapi.SiteWarehouseFeed, error)
+// feedlabClient is the script of Feedlab with the scope alone.
+func feedlabClient(t *testing.T, env *testhelper.TestEnv, scope apitokens.Scope) *externalapi.Client {
+	t.Helper()
+	return env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.FeedlabID, scope))
 }
 
-// feedOperations are all of them, in an order a Connection without a feed takes.
-func feedOperations(id externalapi.EntityID) []feedOperation {
-	workspace, connection := testhelper.EID[siteapi.EntityID](fixtures.AcmeID), siteapi.EntityID(id)
-	return []feedOperation{
-		{"turn on", func(ctx context.Context, client *externalapi.Client) (*externalapi.WarehouseFeed, error) {
-			// test writes: each change of a feed is the operation under test: what it answers or its refusal is asserted
+// externalFeedChange makes the change of that name to the feed of the Connection.
+func externalFeedChange(ctx context.Context, client *externalapi.Client, name string, connectionID int64) (*externalapi.WarehouseFeed, error) {
+	id := entityIDString(connectionID)
+	changes := map[string]func() (*externalapi.WarehouseFeed, error){
+		"turn on": func() (*externalapi.WarehouseFeed, error) {
+			// test writes: each change of a feed is the operation under test
 			return client.WarehouseFeedsTurnOn(ctx, &externalapi.TurnOnWarehouseFeedInput{Interval: externalapi.WarehouseFeedInterval3h}, externalapi.WarehouseFeedsTurnOnParams{ConnectionID: id})
-		}, func(ctx context.Context, client *siteapi.Client) (*siteapi.SiteWarehouseFeed, error) {
-			// test writes: each change of a feed is the operation under test: what it answers or its refusal is asserted
-			return client.SiteWarehouseFeedsTurnOn(ctx, &siteapi.SiteTurnOnWarehouseFeedInput{Interval: siteapi.SiteWarehouseFeedInterval3h}, siteapi.SiteWarehouseFeedsTurnOnParams{WorkspaceID: workspace, ConnectionID: connection})
-		}},
-		{"load now", func(ctx context.Context, client *externalapi.Client) (*externalapi.WarehouseFeed, error) {
-			// test writes: each change of a feed is the operation under test: what it answers or its refusal is asserted
+		},
+		"load now": func() (*externalapi.WarehouseFeed, error) {
+			// test writes: each change of a feed is the operation under test
 			return client.WarehouseFeedsLoad(ctx, externalapi.WarehouseFeedsLoadParams{ConnectionID: id})
-		}, func(ctx context.Context, client *siteapi.Client) (*siteapi.SiteWarehouseFeed, error) {
-			// test writes: each change of a feed is the operation under test: what it answers or its refusal is asserted
-			return client.SiteWarehouseFeedsLoad(ctx, siteapi.SiteWarehouseFeedsLoadParams{WorkspaceID: workspace, ConnectionID: connection})
-		}},
-		{"change the interval", func(ctx context.Context, client *externalapi.Client) (*externalapi.WarehouseFeed, error) {
-			// test writes: each change of a feed is the operation under test: what it answers or its refusal is asserted
+		},
+		"change the interval": func() (*externalapi.WarehouseFeed, error) {
+			// test writes: each change of a feed is the operation under test
 			return client.WarehouseFeedsUpdate(ctx, &externalapi.UpdateWarehouseFeedInput{Interval: externalapi.WarehouseFeedInterval30m}, externalapi.WarehouseFeedsUpdateParams{ConnectionID: id})
-		}, func(ctx context.Context, client *siteapi.Client) (*siteapi.SiteWarehouseFeed, error) {
-			// test writes: each change of a feed is the operation under test: what it answers or its refusal is asserted
-			return client.SiteWarehouseFeedsUpdate(ctx, &siteapi.SiteUpdateWarehouseFeedInput{Interval: siteapi.SiteWarehouseFeedInterval30m}, siteapi.SiteWarehouseFeedsUpdateParams{WorkspaceID: workspace, ConnectionID: connection})
-		}},
-		{"pause", func(ctx context.Context, client *externalapi.Client) (*externalapi.WarehouseFeed, error) {
-			// test writes: each change of a feed is the operation under test: what it answers or its refusal is asserted
+		},
+		"pause": func() (*externalapi.WarehouseFeed, error) {
+			// test writes: each change of a feed is the operation under test
 			return client.WarehouseFeedsPause(ctx, externalapi.WarehouseFeedsPauseParams{ConnectionID: id})
-		}, func(ctx context.Context, client *siteapi.Client) (*siteapi.SiteWarehouseFeed, error) {
-			// test writes: each change of a feed is the operation under test: what it answers or its refusal is asserted
-			return client.SiteWarehouseFeedsPause(ctx, siteapi.SiteWarehouseFeedsPauseParams{WorkspaceID: workspace, ConnectionID: connection})
-		}},
-		{"resume", func(ctx context.Context, client *externalapi.Client) (*externalapi.WarehouseFeed, error) {
-			// test writes: each change of a feed is the operation under test: what it answers or its refusal is asserted
+		},
+		"resume": func() (*externalapi.WarehouseFeed, error) {
+			// test writes: each change of a feed is the operation under test
 			return client.WarehouseFeedsResume(ctx, externalapi.WarehouseFeedsResumeParams{ConnectionID: id})
-		}, func(ctx context.Context, client *siteapi.Client) (*siteapi.SiteWarehouseFeed, error) {
-			// test writes: each change of a feed is the operation under test: what it answers or its refusal is asserted
-			return client.SiteWarehouseFeedsResume(ctx, siteapi.SiteWarehouseFeedsResumeParams{WorkspaceID: workspace, ConnectionID: connection})
-		}},
-		{"start over", func(ctx context.Context, client *externalapi.Client) (*externalapi.WarehouseFeed, error) {
-			// test writes: each change of a feed is the operation under test: what it answers or its refusal is asserted
+		},
+		"start over": func() (*externalapi.WarehouseFeed, error) {
+			// test writes: each change of a feed is the operation under test
 			return client.WarehouseFeedsStartOver(ctx, externalapi.WarehouseFeedsStartOverParams{ConnectionID: id})
-		}, func(ctx context.Context, client *siteapi.Client) (*siteapi.SiteWarehouseFeed, error) {
-			// test writes: each change of a feed is the operation under test: what it answers or its refusal is asserted
-			return client.SiteWarehouseFeedsStartOver(ctx, siteapi.SiteWarehouseFeedsStartOverParams{WorkspaceID: workspace, ConnectionID: connection})
-		}},
-		{"turn off", func(ctx context.Context, client *externalapi.Client) (*externalapi.WarehouseFeed, error) {
-			// test writes: each change of a feed is the operation under test: what it answers or its refusal is asserted
+		},
+		"turn off": func() (*externalapi.WarehouseFeed, error) {
+			// test writes: each change of a feed is the operation under test
 			return client.WarehouseFeedsTurnOff(ctx, externalapi.WarehouseFeedsTurnOffParams{ConnectionID: id})
-		}, func(ctx context.Context, client *siteapi.Client) (*siteapi.SiteWarehouseFeed, error) {
-			// test writes: each change of a feed is the operation under test: what it answers or its refusal is asserted
-			return client.SiteWarehouseFeedsTurnOff(ctx, siteapi.SiteWarehouseFeedsTurnOffParams{WorkspaceID: workspace, ConnectionID: connection})
-		}},
+		},
 	}
+	return changes[name]()
 }
 
-func TestAScriptRunsAWarehouseFeed(t *testing.T) {
-	database := &integrationstest.Warehouse{}
-	env := testhelper.Setup(t, testhelper.Committed(), testhelper.WithEmbeddedProvider(database.Provider()))
-	ctx := t.Context()
-	writer, reader := env.ExternalScoped(t, apitokens.ScopeIntegrationsWrite), env.ExternalScoped(t, apitokens.ScopeIntegrationsRead)
-	connection := connectReports(t, writer)
-	read := func() externalapi.NilWarehouseFeedSettings {
-		state, err := reader.WarehouseFeedsGet(ctx, externalapi.WarehouseFeedsGetParams{ConnectionID: connection})
-		require.NoError(t, err)
-		return state.Feed
-	}
-	assert.True(t, read().Null)
-
-	answered := map[string]func(feed externalapi.NilWarehouseFeedSettings){
-		"turn on": func(feed externalapi.NilWarehouseFeedSettings) {
-			assert.True(t, feed.Value.Loading)
-			assert.Equal(t, externalapi.WarehouseFeedInterval3h, feed.Value.Interval)
-		},
-		"load now": func(feed externalapi.NilWarehouseFeedSettings) {
-			assert.True(t, feed.Value.Loading)
-		},
-		"change the interval": func(feed externalapi.NilWarehouseFeedSettings) {
-			assert.Equal(t, externalapi.WarehouseFeedInterval30m, feed.Value.Interval)
-		},
-		"pause": func(feed externalapi.NilWarehouseFeedSettings) {
-			assert.Equal(t, externalapi.WarehouseFeedStatePaused, feed.Value.State)
-		},
-		"resume": func(feed externalapi.NilWarehouseFeedSettings) {
-			assert.Equal(t, externalapi.WarehouseFeedStateRunning, feed.Value.State)
-		},
-		"start over": func(feed externalapi.NilWarehouseFeedSettings) {
-			for _, table := range feed.Value.Tables {
-				assert.Equal(t, externalapi.WarehouseFeedLoadStateAgain, table.State, table.Name)
-				assert.Equal(t, externalapi.WarehouseFeedStartOverReasonByHand, table.StartOverReason.Value, table.Name)
-			}
-		},
-		"turn off": func(feed externalapi.NilWarehouseFeedSettings) {
-			assert.True(t, feed.Null)
-			assert.NotEmpty(t, database.Database(feedDatabase).Rows("events"), "the customer keeps the tables")
-		},
-	}
-	loaded := map[string]func(){
-		"turn on": func() {
-			assert.NotEmpty(t, database.Database(feedDatabase).Rows("events"))
-		},
-		"load now": func() {
-			runs, err := writer.WarehouseFeedsListSyncRuns(ctx, externalapi.WarehouseFeedsListSyncRunsParams{ConnectionID: connection, Table: externalapi.WarehouseFeedTableNameEvents})
-			require.NoError(t, err)
-			latest, found := lo.First(runs.Items)
-			require.True(t, found)
-			assert.Equal(t, externalapi.SyncRunKindWarehouseFeed, latest.Kind)
-			assert.Equal(t, externalapi.SyncRunStateSucceeded, latest.RunState)
-		},
-		"start over": func() {
-			for _, table := range read().Value.Tables {
-				assert.Equal(t, externalapi.WarehouseFeedLoadStateFollowing, table.State, table.Name)
-				assert.True(t, table.StartOverReason.Null, table.Name)
-			}
-		},
-	}
-	for _, operation := range feedOperations(connection) {
-		_, err := operation.script(ctx, reader)
-		testhelper.ExternalRefusal(t, err, http.StatusForbidden, operation.name)
-
-		// test writes: the operation under test, on the feed the one before it left
-		changed, err := operation.script(ctx, writer)
-		require.NoError(t, err, operation.name)
-		assert.Equal(t, changed.Feed, read(), operation.name)
-		answered[operation.name](changed.Feed)
-		env.PerformEnqueuedJobs(t, warehousefeeds.LoadArgs{})
-		assert.False(t, read().Value.Loading, operation.name)
-		lo.ValueOr(loaded, operation.name, func() {})()
-	}
-}
-
-func TestAScriptIsRefusedAWarehouseFeedAsAMemberIs(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.WithEmbeddedProvider((&integrationstest.Warehouse{}).Provider()))
-	ctx := t.Context()
-	client, owner := env.ExternalScoped(t, apitokens.ScopeIntegrationsWrite), env.SiteActor(t, fixtures.OwnerJohnEmail)
-	connection := connectReports(t, client)
-	operations := map[string]feedOperation{}
-	for _, operation := range feedOperations(connection) {
-		operations[operation.name] = operation
-	}
-	refused := func(name string) {
-		_, err := operations[name].script(ctx, client)
-		problem := testhelper.ExternalRefusal(t, err, http.StatusConflict, name)
-		_, err = operations[name].frontend(ctx, owner)
-		page := testhelper.SiteRefusal(t, err, http.StatusConflict, name)
-		assert.NotEmpty(t, problem.Detail.Value, name)
-		assert.Equal(t, testhelper.SiteMessage(page), problem.Detail.Value, name)
-	}
-	do := func(name string) {
-		// test writes: the state whose refusals are the subject
-		_, err := operations[name].script(ctx, client)
-		require.NoError(t, err, name)
-	}
-
-	for _, name := range []string{"load now", "change the interval", "pause", "resume", "start over", "turn off"} {
-		refused(name)
-	}
-	do("turn on")
-	refused("turn on")
-	do("pause")
-	refused("load now")
-	refused("start over")
-	do("resume")
-	// test writes: a paused Connection, whose feed is paused with it
-	_, err := client.ConnectionsPause(ctx, externalapi.ConnectionsPauseParams{ConnectionID: connection})
+// storedExternalFeed is the feed stored of the Connection as its state and interval, and every table of it.
+func storedExternalFeed(t *testing.T, env *testhelper.TestEnv, connectionID int64) []string {
+	t.Helper()
+	feeds, err := env.Unscoped.WarehouseFeed.Query().Where(warehousefeed.ConnectionID(connectionID)).All(t.Context())
 	require.NoError(t, err)
-	refused("load now")
-	refused("start over")
-	refused("resume")
+	return lo.FlatMap(feeds, func(feed *ent.WarehouseFeed, _ int) []string {
+		tables, err := env.Unscoped.WarehouseFeedTable.Query().Where(warehousefeedtable.FeedID(feed.ID)).
+			Order(ent.Asc(warehousefeedtable.FieldID)).All(t.Context())
+		require.NoError(t, err)
+		return append([]string{string(feed.FeedState) + " " + string(feed.LoadInterval)},
+			lo.Map(tables, func(table *ent.WarehouseFeedTable, _ int) string { return table.String() })...)
+	})
+}
+
+func TestExternalWarehouseFeedsGetOfAConnectionWithoutAFeed(t *testing.T) {
+	env := newExternalFeedEnv(t)
+	c := feedlabClient(t, env, apitokens.ScopeIntegrationsRead)
+	params := externalapi.WarehouseFeedsGetParams{ConnectionID: entityIDString(fixtures.ConnectionFeedlabBareID)}
+
+	got, err := c.WarehouseFeedsGet(t.Context(), params)
+
+	require.NoError(t, err)
+	assert.True(t, got.Feed.Null)
+}
+
+func TestExternalWarehouseFeedsGetReadsTheFeed(t *testing.T) {
+	env := newExternalFeedEnv(t)
+	c := feedlabClient(t, env, apitokens.ScopeIntegrationsRead)
+	params := externalapi.WarehouseFeedsGetParams{ConnectionID: entityIDString(fixtures.ConnectionFeedlabPausedID)}
+
+	got, err := c.WarehouseFeedsGet(t.Context(), params)
+
+	require.NoError(t, err)
+	assert.Equal(t, externalapi.WarehouseFeedStatePaused, got.Feed.Value.State)
+	assert.Equal(t, externalapi.WarehouseFeedInterval3h, got.Feed.Value.Interval)
+}
+
+func TestExternalWarehouseFeedsTurnOnStartsAFeed(t *testing.T) {
+	env := newExternalFeedEnv(t)
+	c := feedlabClient(t, env, apitokens.ScopeIntegrationsWrite)
+
+	changed, err := externalFeedChange(t.Context(), c, "turn on", fixtures.ConnectionFeedlabBareID)
+
+	require.NoError(t, err)
+	assert.True(t, changed.Feed.Value.Loading)
+	assert.Equal(t, externalapi.WarehouseFeedInterval3h, changed.Feed.Value.Interval)
+	stored := env.Unscoped.WarehouseFeed.Query().Where(warehousefeed.ConnectionID(fixtures.ConnectionFeedlabBareID)).OnlyX(t.Context())
+	assert.Equal(t, warehousefeedstate.FeedRunning, stored.FeedState)
+	assert.Equal(t, warehousefeedstate.Every3Hours, stored.LoadInterval)
+}
+
+func TestExternalWarehouseFeedsLoadAsksForALoadNow(t *testing.T) {
+	env := newExternalFeedEnv(t)
+	c := feedlabClient(t, env, apitokens.ScopeIntegrationsWrite)
+
+	changed, err := externalFeedChange(t.Context(), c, "load now", fixtures.ConnectionFeedlabRestingID)
+
+	require.NoError(t, err)
+	assert.True(t, changed.Feed.Value.Loading)
+	tables := env.Unscoped.WarehouseFeedTable.Query().Where(warehousefeedtable.FeedID(fixtures.WarehouseFeedFeedlabRestingID)).AllX(t.Context())
+	asked := lo.Map(tables, func(table *ent.WarehouseFeedTable, _ int) bool { return table.ExtraLoadAt != nil })
+	assert.Equal(t, []bool{true, true}, asked)
+}
+
+func TestExternalWarehouseFeedsUpdateChangesTheInterval(t *testing.T) {
+	env := newExternalFeedEnv(t)
+	c := feedlabClient(t, env, apitokens.ScopeIntegrationsWrite)
+
+	changed, err := externalFeedChange(t.Context(), c, "change the interval", fixtures.ConnectionFeedlabRestingID)
+
+	require.NoError(t, err)
+	assert.Equal(t, externalapi.WarehouseFeedInterval30m, changed.Feed.Value.Interval)
+	stored := env.Unscoped.WarehouseFeed.GetX(t.Context(), fixtures.WarehouseFeedFeedlabRestingID)
+	assert.Equal(t, warehousefeedstate.Every30Minutes, stored.LoadInterval)
+}
+
+func TestExternalWarehouseFeedsPauseHoldsTheFeed(t *testing.T) {
+	env := newExternalFeedEnv(t)
+	c := feedlabClient(t, env, apitokens.ScopeIntegrationsWrite)
+
+	changed, err := externalFeedChange(t.Context(), c, "pause", fixtures.ConnectionFeedlabRestingID)
+
+	require.NoError(t, err)
+	assert.Equal(t, externalapi.WarehouseFeedStatePaused, changed.Feed.Value.State)
+	stored := env.Unscoped.WarehouseFeed.GetX(t.Context(), fixtures.WarehouseFeedFeedlabRestingID)
+	assert.Equal(t, warehousefeedstate.FeedPaused, stored.FeedState)
+}
+
+func TestExternalWarehouseFeedsResumeRunsTheFeedAgain(t *testing.T) {
+	env := newExternalFeedEnv(t)
+	c := feedlabClient(t, env, apitokens.ScopeIntegrationsWrite)
+
+	changed, err := externalFeedChange(t.Context(), c, "resume", fixtures.ConnectionFeedlabPausedID)
+
+	require.NoError(t, err)
+	assert.Equal(t, externalapi.WarehouseFeedStateRunning, changed.Feed.Value.State)
+	stored := env.Unscoped.WarehouseFeed.GetX(t.Context(), fixtures.WarehouseFeedFeedlabPausedID)
+	assert.Equal(t, warehousefeedstate.FeedRunning, stored.FeedState)
+}
+
+func TestExternalWarehouseFeedsStartOverReadsEveryTableAgain(t *testing.T) {
+	env := newExternalFeedEnv(t)
+	c := feedlabClient(t, env, apitokens.ScopeIntegrationsWrite)
+
+	changed, err := externalFeedChange(t.Context(), c, "start over", fixtures.ConnectionFeedlabRestingID)
+
+	require.NoError(t, err)
+	states := lo.Map(changed.Feed.Value.Tables, func(table externalapi.WarehouseFeedTable, _ int) lo.Tuple2[externalapi.WarehouseFeedLoadState, externalapi.WarehouseFeedStartOverReason] {
+		return lo.T2(table.State, table.StartOverReason.Value)
+	})
+	again := lo.T2(externalapi.WarehouseFeedLoadStateAgain, externalapi.WarehouseFeedStartOverReasonByHand)
+	assert.Equal(t, []lo.Tuple2[externalapi.WarehouseFeedLoadState, externalapi.WarehouseFeedStartOverReason]{again, again}, states)
+	tables := env.Unscoped.WarehouseFeedTable.Query().Where(warehousefeedtable.FeedID(fixtures.WarehouseFeedFeedlabRestingID)).AllX(t.Context())
+	reasons := lo.Map(tables, func(table *ent.WarehouseFeedTable, _ int) string { return string(lo.FromPtr(table.StartOverReason)) })
+	assert.Equal(t, []string{"by_hand", "by_hand"}, reasons)
+}
+
+func TestExternalWarehouseFeedsTurnOffEndsTheFeed(t *testing.T) {
+	env := newExternalFeedEnv(t)
+	c := feedlabClient(t, env, apitokens.ScopeIntegrationsWrite)
+
+	changed, err := externalFeedChange(t.Context(), c, "turn off", fixtures.ConnectionFeedlabRestingID)
+
+	require.NoError(t, err)
+	assert.True(t, changed.Feed.Null)
+	stored := env.Unscoped.WarehouseFeed.GetX(t.Context(), fixtures.WarehouseFeedFeedlabRestingID)
+	assert.Equal(t, warehousefeedstate.FeedOff, stored.FeedState)
+}
+
+func TestExternalWarehouseFeedsListSyncRunsShowsTheLoadsOfATable(t *testing.T) {
+	env := newExternalFeedEnv(t)
+	c := feedlabClient(t, env, apitokens.ScopeIntegrationsWrite)
+	params := externalapi.WarehouseFeedsListSyncRunsParams{
+		ConnectionID: entityIDString(fixtures.ConnectionFeedlabRestingID), Table: externalapi.WarehouseFeedTableNameEvents,
+	}
+
+	runs, err := c.WarehouseFeedsListSyncRuns(t.Context(), params)
+
+	require.NoError(t, err)
+	shown := lo.Map(runs.Items, func(r externalapi.SyncRun, _ int) lo.Tuple3[externalapi.EntityID, externalapi.SyncRunKind, externalapi.SyncRunState] {
+		return lo.T3(r.ID, r.Kind, r.RunState)
+	})
+	assert.Equal(t, []lo.Tuple3[externalapi.EntityID, externalapi.SyncRunKind, externalapi.SyncRunState]{
+		lo.T3(entityIDString(fixtures.SyncRunFeedlabThirdID), externalapi.SyncRunKindWarehouseFeed, externalapi.SyncRunStateSucceeded),
+		lo.T3(entityIDString(fixtures.SyncRunFeedlabSecondID), externalapi.SyncRunKindWarehouseFeed, externalapi.SyncRunStateFailed),
+		lo.T3(entityIDString(fixtures.SyncRunFeedlabFirstID), externalapi.SyncRunKindWarehouseFeed, externalapi.SyncRunStateSucceeded),
+	}, shown)
+}
+
+// A token that only reads integrations changes no feed.
+func TestExternalAWarehouseFeedIsNotChangedByATokenThatOnlyReads(t *testing.T) {
+	for name, connection := range map[string]int64{
+		"turn on": fixtures.ConnectionFeedlabBareID, "load now": fixtures.ConnectionFeedlabRestingID,
+		"change the interval": fixtures.ConnectionFeedlabRestingID, "pause": fixtures.ConnectionFeedlabRestingID,
+		"resume": fixtures.ConnectionFeedlabPausedID, "start over": fixtures.ConnectionFeedlabRestingID,
+		"turn off": fixtures.ConnectionFeedlabRestingID,
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := newExternalFeedEnv(t)
+			c := feedlabClient(t, env, apitokens.ScopeIntegrationsRead)
+			before := storedExternalFeed(t, env, connection)
+
+			_, err := externalFeedChange(t.Context(), c, name, connection)
+
+			testhelper.ExternalRefusal(t, err, http.StatusForbidden)
+			after := storedExternalFeed(t, env, connection)
+			assert.Equal(t, before, after)
+		})
+	}
+}
+
+// A script is told what a Member is (the frontend's messages are in warehouse_feed_operations_test.go).
+func TestExternalAWarehouseFeedRefusesAChangeItCannotTake(t *testing.T) {
+	const (
+		on         = "The feed is already turned on in this connection"
+		off        = "The feed is not turned on in this connection"
+		paused     = "The feed is paused: resume it first"
+		connection = "The connection is paused: resume it first"
+	)
+	for name, tc := range map[string]struct {
+		change     string
+		connection int64
+		want       string
+	}{
+		"load without a feed":                        {"load now", fixtures.ConnectionFeedlabBareID, off},
+		"change the interval without a feed":         {"change the interval", fixtures.ConnectionFeedlabBareID, off},
+		"pause without a feed":                       {"pause", fixtures.ConnectionFeedlabBareID, off},
+		"resume without a feed":                      {"resume", fixtures.ConnectionFeedlabBareID, off},
+		"start over without a feed":                  {"start over", fixtures.ConnectionFeedlabBareID, off},
+		"turn off without a feed":                    {"turn off", fixtures.ConnectionFeedlabBareID, off},
+		"turn on a feed that is on":                  {"turn on", fixtures.ConnectionFeedlabRestingID, on},
+		"load a paused feed":                         {"load now", fixtures.ConnectionFeedlabPausedID, paused},
+		"start a paused feed over":                   {"start over", fixtures.ConnectionFeedlabPausedID, paused},
+		"load the feed of a paused Connection":       {"load now", fixtures.ConnectionFeedlabHeldID, connection},
+		"start over the feed of a paused Connection": {"start over", fixtures.ConnectionFeedlabHeldID, connection},
+		"resume the feed of a paused Connection":     {"resume", fixtures.ConnectionFeedlabHeldID, connection},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := newExternalFeedEnv(t)
+			c := feedlabClient(t, env, apitokens.ScopeIntegrationsWrite)
+			before := storedExternalFeed(t, env, tc.connection)
+
+			_, err := externalFeedChange(t.Context(), c, tc.change, tc.connection)
+
+			problem := testhelper.ExternalRefusal(t, err, http.StatusConflict)
+			assert.Equal(t, tc.want, problem.Detail.Value)
+			after := storedExternalFeed(t, env, tc.connection)
+			assert.Equal(t, before, after)
+		})
+	}
+}
+
+// A Connection whose provider takes no feed, Rebuy's SMTP one, has none turned on.
+func TestExternalAWarehouseFeedIsNotTurnedOnForAProviderWithoutOne(t *testing.T) {
+	env := newExternalFeedEnv(t)
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.RebuyID, apitokens.ScopeIntegrationsWrite))
+
+	_, err := externalFeedChange(t.Context(), c, "turn on", fixtures.ConnectionRebuySmtpID)
+
+	problem := testhelper.ExternalRefusal(t, err, http.StatusConflict)
+	assert.Equal(t, "This connection cannot take a warehouse feed", problem.Detail.Value)
+	stored := storedExternalFeed(t, env, fixtures.ConnectionRebuySmtpID)
+	assert.Empty(t, stored)
 }

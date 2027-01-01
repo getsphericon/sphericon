@@ -13,41 +13,38 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// /api refuses a stale If-Match: a 412 revision_changed, nothing written (ADR 0222).
+// /api refuses a stale If-Match: a 412 revision_changed, nothing written (ADR 0222). The fixture
+// Template is at revision 3, so the ETag of revision 2 is what an earlier read held.
 func TestExternalTemplateUpdateOnAStaleRevisionIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, apitokens.ScopeTemplatesRead, apitokens.ScopeTemplatesWrite)
-	ctx := t.Context()
-	id := entityIDString(fixtures.TemplateWelcomeID)
-	read, err := c.TemplatesGet(ctx, externalapi.TemplatesGetParams{TemplateID: id})
-	require.NoError(t, err)
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.QuillID, apitokens.ScopeTemplatesWrite))
+	params := externalapi.TemplatesUpdateParams{TemplateID: entityIDString(fixtures.TemplateQuillCoauthoredID), IfMatch: testhelper.ETag(2)}
+	form := &externalapi.UpdateTemplateInput{Subject: externalapi.NewOptString("Second")}
 
-	first, err := c.TemplatesUpdate(ctx, &externalapi.UpdateTemplateInput{Subject: externalapi.NewOptString("First")}, externalapi.TemplatesUpdateParams{TemplateID: id, IfMatch: testhelper.ETag(int64(read.Response.Revision))})
-	require.NoError(t, err)
-	_, err = c.TemplatesUpdate(ctx, &externalapi.UpdateTemplateInput{Subject: externalapi.NewOptString("Second")}, externalapi.TemplatesUpdateParams{TemplateID: id, IfMatch: testhelper.ETag(int64(read.Response.Revision))})
+	_, err := c.TemplatesUpdate(t.Context(), form, params)
 
 	refused := testhelper.ExternalRefusal(t, err, http.StatusPreconditionFailed)
 	assert.Equal(t, externalapi.ProblemCodeRevisionChanged, refused.Code)
-	stored := env.Unscoped.EmailTemplate.GetX(ctx, fixtures.TemplateWelcomeID)
-	assert.Equal(t, "First", stored.Subject)
-	assert.EqualValues(t, first.Response.Revision, stored.Revision)
+	stored, err := env.Unscoped.EmailTemplate.Get(t.Context(), fixtures.TemplateQuillCoauthoredID)
+	require.NoError(t, err)
+	assert.Equal(t, "Ours", stored.Subject)
+	assert.Equal(t, int64(3), stored.Revision)
 }
 
-// /api's edit of a Rule's draft compares the ETag it names in If-Match (ADR 0222): a second edit made
-// on the ETag the first read is a 412 revision_changed, and the Rule keeps the first's name.
+// /api's edit of a Rule's draft compares the ETag it names in If-Match (ADR 0222): an edit made on
+// the ETag of an earlier revision is a 412 revision_changed, and the Rule keeps its name.
 func TestExternalRuleUpdateOnAStaleRevisionIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite)
-	ctx := t.Context()
-	id := int64(fixtures.RuleTagClickedID)
-	params := externalapi.RulesUpdateParams{RuleID: entityIDString(id), IfMatch: testhelper.ETag(env.RuleRevision(ctx, t, id))}
-	_, err := c.RulesUpdate(ctx, &externalapi.UpdateRuleInput{Name: externalapi.NewOptName("First")}, params)
-	require.NoError(t, err)
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.RereadID, apitokens.ScopeAutomationsWrite))
+	params := externalapi.RulesUpdateParams{RuleID: entityIDString(fixtures.RuleRereadID), IfMatch: testhelper.ETag(1)}
+	form := &externalapi.UpdateRuleInput{Name: externalapi.NewOptName("Second")}
 
-	_, err = c.RulesUpdate(ctx, &externalapi.UpdateRuleInput{Name: externalapi.NewOptName("Second")}, params)
+	_, err := c.RulesUpdate(t.Context(), form, params)
 
 	refused := testhelper.ExternalRefusal(t, err, http.StatusPreconditionFailed)
 	assert.Equal(t, externalapi.ProblemCodeRevisionChanged, refused.Code)
-	stored := env.Unscoped.Rule.GetX(ctx, id)
+	stored, err := env.Unscoped.Rule.Get(t.Context(), fixtures.RuleRereadID)
+	require.NoError(t, err)
 	assert.Equal(t, "First", stored.Name)
+	assert.Equal(t, int64(2), stored.Revision)
 }

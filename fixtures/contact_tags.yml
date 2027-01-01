@@ -302,3 +302,10 @@
 - workspace_id: 4810000
   contact_id: 4810000
   tag_id: 4810000
+# Rebuy: Pat and Rex are buyers.
+- workspace_id: 4820000
+  contact_id: 4820001
+  tag_id: 4820000
+- workspace_id: 4820000
+  contact_id: 4820002
+  tag_id: 4820000

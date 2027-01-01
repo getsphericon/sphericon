@@ -11,7 +11,7 @@
   workspace_id: 1
   created_at: '2026-03-04 00:00:00'
   updated_at: '2026-03-04 00:00:00'
-- id: 2
+- id: 2 # fixture: AdSpendLaunchSecondDay
   origin: manual
   account_id: ''
   campaign_id: ''
@@ -976,3 +976,69 @@
   workspace_id: 4201000
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+# Spendlab: the spend its script keeps (internal/api/external ad_spend_test.go).
+- id: 4820000 # fixture: AdSpendSpendlabBrandFirstDay
+  origin: api
+  account_id: '123-456-7890'
+  campaign_id: '17'
+  campaign_name: 'Brand'
+  day: '2026-03-01'
+  currency: USD
+  spend: '1'
+  impressions: 100
+  clicks: 5
+  workspace_id: 4820001
+  created_at: '2026-03-04 00:00:00'
+  updated_at: '2026-03-04 00:00:00'
+- id: 4820001 # fixture: AdSpendSpendlabBrandSecondDay
+  origin: api
+  account_id: '123-456-7890'
+  campaign_id: '17'
+  campaign_name: 'Brand'
+  day: '2026-03-02'
+  currency: USD
+  spend: '11'
+  impressions: 100
+  clicks: 5
+  workspace_id: 4820001
+  created_at: '2026-03-04 00:00:00'
+  updated_at: '2026-03-04 00:00:00'
+- id: 4820002 # fixture: AdSpendSpendlabTwinOne
+  origin: api
+  account_id: '123-456-7890'
+  campaign_id: '21'
+  campaign_name: 'Twin'
+  day: '2026-03-01'
+  currency: USD
+  spend: '1'
+  impressions: 100
+  clicks: 5
+  workspace_id: 4820001
+  created_at: '2026-03-04 00:00:00'
+  updated_at: '2026-03-04 00:00:00'
+- id: 4820003 # fixture: AdSpendSpendlabTwinTwo
+  origin: api
+  account_id: '123-456-7890'
+  campaign_id: '22'
+  campaign_name: 'Twin'
+  day: '2026-03-01'
+  currency: USD
+  spend: '2'
+  impressions: 100
+  clicks: 5
+  workspace_id: 4820001
+  created_at: '2026-03-04 00:00:00'
+  updated_at: '2026-03-04 00:00:00'
+- id: 4820004 # fixture: AdSpendSpendlabByName
+  origin: api
+  account_id: '123-456-7890'
+  campaign_id: ''
+  campaign_name: 'Search'
+  day: '2026-03-01'
+  currency: USD
+  spend: '4'
+  impressions: 100
+  clicks: 5
+  workspace_id: 4820001
+  created_at: '2026-03-04 00:00:00'
+  updated_at: '2026-03-04 00:00:00'

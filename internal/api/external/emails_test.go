@@ -1,10 +1,8 @@
 package external_test
 
 import (
-	"cmp"
 	"context"
 	"net/http"
-	"slices"
 	"testing"
 	"time"
 
@@ -14,7 +12,9 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/idempotencykey"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/predicate"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -71,22 +71,15 @@ func TestExternalEmailsSend(t *testing.T) {
 // the preview text is the body's preheader, which the text part of the send leaves out.
 func TestExternalEmailsSendATemplateWrittenInEmailBlocks(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, apitokens.ScopeTemplatesWrite, apitokens.ScopeEmailsSend)
-	ctx := t.Context()
-	tmpl, err := c.TemplatesCreate(ctx, &externalapi.CreateTemplateInput{
-		Purpose: externalapi.TemplatePurposeTransactional,
-		Name:    "Code", Subject: externalapi.NewOptString("Your code"),
-		PreviewText: externalapi.NewOptPreviewText("Valid for ten minutes"),
-		Doc:         testhelper.Blocks[[]externalapi.EmailBlock](t, `[{"type":"paragraph","content":[{"type":"text","text":"Your code is ","styles":{}},{"type":"variable","props":{"name":"code"}}]}]`),
-	}, externalapi.TemplatesCreateParams{})
-	require.NoError(t, err)
-
-	_, err = c.EmailsSend(ctx, &externalapi.SendTransactionalEmailInput{
-		TemplateID: tmpl.Response.ID, Destination: "customer@example.com",
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.RebuyID, apitokens.ScopeEmailsSend))
+	input := &externalapi.SendTransactionalEmailInput{
+		TemplateID: entityIDString(fixtures.TemplateRebuyBlocksCodeID), Destination: "customer@example.com",
 		Variables: externalapi.NewOptJSONObject(externalapi.JSONObject{"code": jx.Raw(`"482913"`)}),
-	}, externalapi.EmailsSendParams{})
-	require.NoError(t, err)
+	}
 
+	_, err := c.EmailsSend(t.Context(), input, externalapi.EmailsSendParams{})
+
+	require.NoError(t, err)
 	msgs := env.CustomerMail.Messages()
 	sent := lo.Map(msgs, func(m messaging.EmailMessage, _ int) string { return m.Subject })
 	require.Equal(t, []string{"Your code"}, sent)
@@ -133,6 +126,9 @@ func TestExternalEmailsSendSuppressed(t *testing.T) {
 	}, externalapi.EmailsSendParams{})
 	require.NoError(t, err)
 	assert.Equal(t, externalapi.MessageDeliveryStateSkipped, res.DeliveryState)
+	assert.Equal(t, externalapi.SkippedReasonSuppressed, res.SkippedReason.Value)
+	stored := env.Unscoped.OutboundMessage.GetX(ctx, testhelper.Key(res.ID))
+	assert.Equal(t, deliverystate.Skipped, stored.DeliveryState)
 	assert.Empty(t, env.CustomerMail.Messages(), "suppressed destination is not sent to")
 }
 
@@ -214,35 +210,25 @@ func TestExternalEmailsSendRecordsTrace(t *testing.T) {
 	env.QueuedOne(t, systemevent.MessageSent, map[string]any{"email": fixtures.ContactAliceEmail})
 }
 
-// A repeated Idempotency-Key replays the original outcome without a second send.
-func TestExternalEmailsSendIdempotentReplay(t *testing.T) {
+// A send under an Idempotency-Key keeps its answer, which a repeat of the request replays without a
+// second send (idempotency_test.go).
+func TestExternalEmailsSendKeepsItsAnswerUnderTheIdempotencyKey(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeEmailsSend)
-	ctx := t.Context()
-	tmpl := variablesTemplate(env.Unscoped)
+	input := &externalapi.SendTransactionalEmailInput{TemplateID: templateID(variablesTemplate(env.Unscoped)), Destination: "once@example.com"}
+	params := externalapi.EmailsSendParams{IdempotencyKey: externalapi.NewOptString("key-1")}
 
-	send := func() *externalapi.MessageResource {
-		res, err := c.EmailsSend(ctx, &externalapi.SendTransactionalEmailInput{
-			TemplateID:  templateID(tmpl),
-			Destination: "once@example.com",
-		}, externalapi.EmailsSendParams{IdempotencyKey: externalapi.NewOptString("key-1")})
-		require.NoError(t, err)
-		return res
-	}
+	res, err := c.EmailsSend(t.Context(), input, params)
 
-	first := send()
-	second := send()
-
-	assert.Equal(t, first.ID, second.ID, "same key replays the same record")
-	assert.Equal(t, externalapi.MessageDeliveryStateSent, second.DeliveryState)
-	msgs := env.CustomerMail.Messages()
-	recipients := lo.Map(msgs, func(m messaging.EmailMessage, _ int) string { return m.To })
-	assert.Equal(t, []string{"once@example.com"}, recipients, "the email is sent exactly once")
-
-	recorded, err := env.Unscoped.OutboundMessage.Query().
-		Where(outboundmessage.WorkspaceID(fixtures.AcmeID), outboundmessage.Destination("once@example.com")).IDs(ctx)
 	require.NoError(t, err)
-	assert.Equal(t, []int64{testhelper.Key(first.ID)}, recorded, "one record for the key")
+	row := env.Unscoped.IdempotencyKey.Query().Where(idempotencykey.Key("key-1")).OnlyX(t.Context())
+	assert.Equal(t, new(http.StatusAccepted), row.ResponseStatus)
+	var kept externalapi.MessageResource
+	require.NoError(t, kept.UnmarshalJSON(row.ResponseBody))
+	assert.Equal(t, res.ID, kept.ID)
+	recorded := env.Unscoped.OutboundMessage.Query().
+		Where(outboundmessage.WorkspaceID(fixtures.AcmeID), outboundmessage.Destination("once@example.com")).IDsX(t.Context())
+	assert.Equal(t, []int64{testhelper.Key(res.ID)}, recorded)
 }
 
 // A suppressed send still records a row and honors the idempotency key, but emits
@@ -269,80 +255,78 @@ func TestExternalEmailsSendSuppressedRecordsNoEvent(t *testing.T) {
 	assert.Empty(t, sent, "no send happened, so no message.sent")
 }
 
-// A send answers the Message it queued, and the Message reads again by its id with the status its
-// delivery has reached: sent, then delivered, or bounced.
-func TestExternalMessagesGetFollowsTheDeliveryOfASend(t *testing.T) {
+// A sent Message reads by its id with the status its delivery has reached.
+func TestExternalMessagesGetReadsASentMessage(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, apitokens.ScopeEmailsSend, apitokens.ScopeMessagesRead)
-	ctx := t.Context()
-	tmpl := variablesTemplate(env.Unscoped)
+	c := env.ExternalScoped(t, apitokens.ScopeMessagesRead)
+	params := externalapi.MessagesGetParams{MessageID: entityIDString(fixtures.OutboundMessageWelcomeID)}
 
-	sent, err := c.EmailsSend(ctx, &externalapi.SendTransactionalEmailInput{
-		TemplateID: templateID(tmpl), Destination: "follow@example.com",
-	}, externalapi.EmailsSendParams{})
-	require.NoError(t, err)
-	require.Equal(t, externalapi.MessageDeliveryStateSent, sent.DeliveryState)
+	read, err := c.MessagesGet(t.Context(), params)
 
-	read, err := c.MessagesGet(ctx, externalapi.MessagesGetParams{MessageID: sent.ID})
 	require.NoError(t, err)
-	assert.Equal(t, sent.ID, read.ID)
+	assert.Equal(t, params.MessageID, read.ID)
 	assert.Equal(t, externalapi.MessageDeliveryStateSent, read.DeliveryState)
-	assert.Equal(t, "follow@example.com", read.Destination.Value)
-	assert.Equal(t, templateID(tmpl), read.TemplateID.Value)
+	assert.Equal(t, "liam.python@codebasics.dev", read.Destination.Value)
+	assert.Equal(t, entityIDString(fixtures.TemplateWelcomeID), read.TemplateID.Value)
 	assert.False(t, read.SentAt.Null, "the provider accepted it")
 	assert.True(t, read.DeliveredAt.Null)
 }
 
-// A Message the provider confirmed delivered reads delivered, and one that bounced after the delivery
-// reads bounced: a bounce is final.
-func TestExternalMessagesGetFollowsTheDeliveryAndTheBounce(t *testing.T) {
+// A Message the provider confirmed delivered reads delivered.
+func TestExternalMessagesGetReadsADeliveredMessage(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.MailedID, apitokens.ScopeMessagesRead))
-	ctx := t.Context()
+	params := externalapi.MessagesGetParams{MessageID: entityIDString(fixtures.OutboundMessageMailedDeliveredID)}
 
-	delivered, err := c.MessagesGet(ctx, externalapi.MessagesGetParams{MessageID: entityIDString(fixtures.OutboundMessageMailedDeliveredID)})
-	require.NoError(t, err)
-	bounced, err := c.MessagesGet(ctx, externalapi.MessagesGetParams{MessageID: entityIDString(fixtures.OutboundMessageMailedBouncedID)})
-	require.NoError(t, err)
+	delivered, err := c.MessagesGet(t.Context(), params)
 
+	require.NoError(t, err)
 	assert.Equal(t, externalapi.MessageDeliveryStateDelivered, delivered.DeliveryState, "its status moved with the delivery")
 	assert.False(t, delivered.DeliveredAt.Null)
+}
+
+// A bounce after the delivery is final.
+func TestExternalMessagesGetReadsABouncedMessage(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.MailedID, apitokens.ScopeMessagesRead))
+	params := externalapi.MessagesGetParams{MessageID: entityIDString(fixtures.OutboundMessageMailedBouncedID)}
+
+	bounced, err := c.MessagesGet(t.Context(), params)
+
+	require.NoError(t, err)
 	assert.Equal(t, externalapi.MessageDeliveryStateBounced, bounced.DeliveryState, "a bounce is final")
 }
 
-// A suppressed destination answers a skipped Message with the reason.
-func TestExternalMessagesGetReadsASkippedSendWithItsReason(t *testing.T) {
+// A skipped Message reads with the reason, and the Broadcast that asked for it.
+func TestExternalMessagesGetReadsASkippedMessageWithItsReason(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, apitokens.ScopeEmailsSend, apitokens.ScopeMessagesRead)
-	ctx := t.Context()
+	c := env.ExternalScoped(t, apitokens.ScopeMessagesRead)
+	params := externalapi.MessagesGetParams{MessageID: entityIDString(fixtures.OutboundMessageSkippedBroadcastID)}
 
-	sent, err := c.EmailsSend(ctx, &externalapi.SendTransactionalEmailInput{
-		TemplateID: templateID(variablesTemplate(env.Unscoped)), Destination: fixtures.SuppressionGhostBounceDestination,
-	}, externalapi.EmailsSendParams{})
-	require.NoError(t, err)
+	read, err := c.MessagesGet(t.Context(), params)
 
-	read, err := c.MessagesGet(ctx, externalapi.MessagesGetParams{MessageID: sent.ID})
 	require.NoError(t, err)
 	assert.Equal(t, externalapi.MessageDeliveryStateSkipped, read.DeliveryState)
 	assert.Equal(t, externalapi.SkippedReasonSuppressed, read.SkippedReason.Value)
+	assert.Equal(t, entityIDString(fixtures.BroadcastFailedID), read.BroadcastID.Value)
 }
 
 // A Message of another Workspace is not found, and the scope is the read's own.
-func TestExternalMessagesGetOfAnotherWorkspaceIsNotFound(t *testing.T) {
+func TestExternalMessagesGetRefusesAnotherWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	acme := env.ExternalScoped(t, apitokens.ScopeEmailsSend, apitokens.ScopeMessagesRead)
-	sent, err := acme.EmailsSend(ctx, &externalapi.SendTransactionalEmailInput{
-		TemplateID: templateID(variablesTemplate(env.Unscoped)), Destination: "acme-only@example.com",
-	}, externalapi.EmailsSendParams{})
-	require.NoError(t, err)
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.GlobexID, apitokens.ScopeMessagesRead))
 
-	globex := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.GlobexID, apitokens.ScopeMessagesRead))
-	_, err = globex.MessagesGet(ctx, externalapi.MessagesGetParams{MessageID: sent.ID})
+	_, err := c.MessagesGet(t.Context(), externalapi.MessagesGetParams{MessageID: entityIDString(fixtures.OutboundMessageWelcomeID)})
+
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
+}
 
-	sender := env.ExternalScoped(t, apitokens.ScopeEmailsSend)
-	_, err = sender.MessagesGet(ctx, externalapi.MessagesGetParams{MessageID: sent.ID})
+func TestExternalMessagesGetRefusesAnotherScope(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeEmailsSend)
+
+	_, err := c.MessagesGet(t.Context(), externalapi.MessagesGetParams{MessageID: entityIDString(fixtures.OutboundMessageWelcomeID)})
+
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 }
 
@@ -381,29 +365,45 @@ func TestExternalMessagesListForContactSaysWhyABroadcastSkippedIt(t *testing.T) 
 	assert.True(t, skipped.SentAt.Null, "nothing was sent")
 }
 
-// The list is the Contact's own, newest first, and pages by number. Fixtures: Liam's messages in Acme,
-// a Transactional one and Broadcasts' on two Channels among them.
-func TestExternalMessagesListForContactIsNewestFirstAndPages(t *testing.T) {
+// liamMessages is the ids of Liam's messages in Acme, newest first: a Transactional one and Broadcasts'
+// on two Channels among them.
+func liamMessages(t *testing.T, env *testhelper.TestEnv) []int64 {
+	t.Helper()
+	ids, err := env.Unscoped.OutboundMessage.Query().
+		Where(outboundmessage.WorkspaceID(fixtures.AcmeID), outboundmessage.ContactID(fixtures.ContactLiamID)).
+		Order(ent.Desc(outboundmessage.FieldID)).IDs(t.Context())
+	require.NoError(t, err)
+	return ids
+}
+
+// The list is the Contact's own, newest first.
+func TestExternalMessagesListForContactIsNewestFirst(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeMessagesRead)
-	ctx := t.Context()
-	liam := entityIDString(fixtures.ContactLiamID)
+	want := liamMessages(t, env)
 
-	all, err := c.MessagesListForContact(ctx, externalapi.MessagesListForContactParams{ContactID: liam})
-	require.NoError(t, err)
-	second, err := c.MessagesListForContact(ctx, externalapi.MessagesListForContactParams{
-		ContactID: liam, Page: externalapi.NewOptInt32(2), PageSize: externalapi.NewOptInt32(1),
-	})
-	require.NoError(t, err)
+	all, err := c.MessagesListForContact(t.Context(), externalapi.MessagesListForContactParams{ContactID: entityIDString(fixtures.ContactLiamID)})
 
+	require.NoError(t, err)
 	ids := lo.Map(all.Items, func(m externalapi.MessageResource, _ int) int64 { return testhelper.Key(m.ID) })
-	assert.True(t, slices.IsSortedFunc(ids, func(a, b int64) int { return cmp.Compare(b, a) }), "newest first: %v", ids)
+	assert.Equal(t, want, ids)
 	assert.Contains(t, ids, int64(fixtures.OutboundMessageWelcomeID))
-	owners := lo.Uniq(lo.Map(all.Items, func(m externalapi.MessageResource, _ int) externalapi.EntityID { return m.ContactID.Value }))
-	assert.Equal(t, []externalapi.EntityID{liam}, owners, "only the Contact's messages")
-	onSecondPage := lo.Map(second.Items, func(m externalapi.MessageResource, _ int) int64 { return testhelper.Key(m.ID) })
-	assert.Equal(t, ids[1:2], onSecondPage)
-	assert.Equal(t, all.TotalItems, second.TotalPages)
+}
+
+func TestExternalMessagesListForContactPages(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeMessagesRead)
+	params := externalapi.MessagesListForContactParams{
+		ContactID: entityIDString(fixtures.ContactLiamID), Page: externalapi.NewOptInt32(2), PageSize: externalapi.NewOptInt32(1),
+	}
+	want := liamMessages(t, env)
+
+	second, err := c.MessagesListForContact(t.Context(), params)
+
+	require.NoError(t, err)
+	ids := lo.Map(second.Items, func(m externalapi.MessageResource, _ int) int64 { return testhelper.Key(m.ID) })
+	assert.Equal(t, want[1:2], ids)
+	assert.Equal(t, int32(7), second.TotalPages, "Liam has seven messages, one a page")
 }
 
 // An SMS the provider reported undelivered does not read as sent. Fixtures: Gotham's undelivered SMS.
@@ -443,63 +443,93 @@ func TestExternalMessagesGetReadsABroadcastsMessage(t *testing.T) {
 }
 
 // A Contact of another Workspace has no messages to list, and the scope is the messages' own.
-func TestExternalMessagesListForContactRefusesAnotherWorkspaceAndAnotherScope(t *testing.T) {
+func TestExternalMessagesListForContactRefusesAnotherWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
-	params := externalapi.MessagesListForContactParams{ContactID: entityIDString(fixtures.ContactAvaID)}
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.GlobexID, apitokens.ScopeMessagesRead))
 
-	globex := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.GlobexID, apitokens.ScopeMessagesRead))
-	_, err := globex.MessagesListForContact(t.Context(), params)
+	_, err := c.MessagesListForContact(t.Context(), externalapi.MessagesListForContactParams{ContactID: entityIDString(fixtures.ContactAvaID)})
+
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
+}
 
-	contacts := env.ExternalScoped(t, apitokens.ScopeContactsRead)
-	_, err = contacts.MessagesListForContact(t.Context(), params)
+func TestExternalMessagesListForContactRefusesAnotherScope(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeContactsRead)
+
+	_, err := c.MessagesListForContact(t.Context(), externalapi.MessagesListForContactParams{ContactID: entityIDString(fixtures.ContactAvaID)})
+
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 }
 
-// messagesBy is the ids of Gotham's messages the filter keeps, newest first.
-func messagesBy(t *testing.T, c *externalapi.Client, filter externalapi.MessagesListParams) []int64 {
+// gothamMessages is the ids of Gotham's messages the predicates keep, newest first.
+func gothamMessages(t *testing.T, env *testhelper.TestEnv, where ...predicate.OutboundMessage) []int64 {
 	t.Helper()
-	filter.PageSize = externalapi.NewOptInt32(100)
-	page, err := c.MessagesList(t.Context(), filter)
+	ids, err := env.Unscoped.OutboundMessage.Query().
+		Where(append(where, outboundmessage.WorkspaceID(fixtures.GothamID))...).
+		Order(ent.Desc(outboundmessage.FieldID)).IDs(t.Context())
 	require.NoError(t, err)
-	return lo.Map(page.Items, func(m externalapi.MessageResource, _ int) int64 { return testhelper.Key(m.ID) })
+	return ids
 }
 
 // The Workspace's messages of every kind are one list, newest first, and each filter narrows it.
 // Fixtures: Gotham's Broadcast to a mix of providers, the messages of its Automation, and its
 // Transactional ones of April, one of them undelivered.
 func TestExternalMessagesListIsEveryKindNarrowedByItsFilters(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.GothamID, apitokens.ScopeMessagesRead))
-	at := func(day int) externalapi.OptTimestamp {
-		return externalapi.NewOptTimestamp(externalapi.Timestamp(time.Date(2026, 4, day, 0, 0, 0, 0, time.UTC)))
+	at := func(day int) time.Time { return time.Date(2026, 4, day, 0, 0, 0, 0, time.UTC) }
+	after := func(day int) externalapi.OptTimestamp {
+		return externalapi.NewOptTimestamp(externalapi.Timestamp(at(day)))
 	}
 	mix := externalapi.NewOptEntityID(entityIDString(fixtures.BroadcastGothamProviderMixID))
+	state := externalapi.NewOptMessageDeliveryState
+	fixed := func(ids ...int64) func(*testing.T, *testhelper.TestEnv) []int64 {
+		return func(*testing.T, *testhelper.TestEnv) []int64 { return ids }
+	}
+	stored := func(where ...predicate.OutboundMessage) func(*testing.T, *testhelper.TestEnv) []int64 {
+		return func(t *testing.T, env *testhelper.TestEnv) []int64 {
+			t.Helper()
+			return gothamMessages(t, env, where...)
+		}
+	}
+	automated := stored(outboundmessage.KindEQ(messagekind.Automation))
+	for name, tc := range map[string]struct {
+		params externalapi.MessagesListParams
+		want   func(*testing.T, *testhelper.TestEnv) []int64
+	}{
+		"no filter": {externalapi.MessagesListParams{}, stored()},
+		"of a Broadcast": {externalapi.MessagesListParams{BroadcastID: mix}, fixed(fixtures.OutboundMessageGothamNotLookedUpID,
+			fixtures.OutboundMessageGothamYahooComplainedID, fixtures.OutboundMessageGothamGoogleBouncedID, fixtures.OutboundMessageGothamGoogleClickedID)},
+		"of a Broadcast and bounced": {externalapi.MessagesListParams{BroadcastID: mix, DeliveryState: state(externalapi.MessageDeliveryStateBounced)},
+			fixed(fixtures.OutboundMessageGothamGoogleBouncedID)},
+		// Its one Automation sent every automated message.
+		"of an Automation": {externalapi.MessagesListParams{AutomationID: externalapi.NewOptEntityID(entityIDString(fixtures.AutomationGothamResultsID))}, automated},
+		"of a kind":        {externalapi.MessagesListParams{Kind: externalapi.NewOptMessageKind(externalapi.MessageKindAutomation)}, automated},
+		"of a day and undelivered": {externalapi.MessagesListParams{CreatedAfter: after(15), CreatedBefore: after(16), DeliveryState: state(externalapi.MessageDeliveryStateUndelivered)},
+			fixed(fixtures.OutboundMessageGothamUndeliveredID)},
+		"of the days before it": {externalapi.MessagesListParams{CreatedAfter: after(12), CreatedBefore: after(15)},
+			stored(outboundmessage.CreatedAtGT(at(12)), outboundmessage.CreatedAtLT(at(15)))},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.GothamID, apitokens.ScopeMessagesRead))
+			params := tc.params
+			params.PageSize = externalapi.NewOptInt32(100)
+			want := tc.want(t, env)
 
-	all := messagesBy(t, c, externalapi.MessagesListParams{})
-	ofBroadcast := messagesBy(t, c, externalapi.MessagesListParams{BroadcastID: mix})
-	bounced := messagesBy(t, c, externalapi.MessagesListParams{BroadcastID: mix, DeliveryState: externalapi.NewOptMessageDeliveryState(externalapi.MessageDeliveryStateBounced)})
-	ofAutomation := messagesBy(t, c, externalapi.MessagesListParams{AutomationID: externalapi.NewOptEntityID(entityIDString(fixtures.AutomationGothamResultsID))})
-	automated := messagesBy(t, c, externalapi.MessagesListParams{Kind: externalapi.NewOptMessageKind(externalapi.MessageKindAutomation)})
-	undelivered := messagesBy(t, c, externalapi.MessagesListParams{CreatedAfter: at(15), CreatedBefore: at(16), DeliveryState: externalapi.NewOptMessageDeliveryState(externalapi.MessageDeliveryStateUndelivered)})
-	beforeIt := messagesBy(t, c, externalapi.MessagesListParams{CreatedAfter: at(12), CreatedBefore: at(15)})
+			page, err := c.MessagesList(t.Context(), params)
 
-	assert.True(t, slices.IsSortedFunc(all, func(a, b int64) int { return cmp.Compare(b, a) }), "newest first: %v", all)
-	assert.Subset(t, all, slices.Concat(ofBroadcast, ofAutomation, undelivered))
-	assert.NotContains(t, all, int64(fixtures.OutboundMessageWelcomeID), "a message of another Workspace")
-	assert.Equal(t, []int64{fixtures.OutboundMessageGothamNotLookedUpID, fixtures.OutboundMessageGothamYahooComplainedID, fixtures.OutboundMessageGothamGoogleBouncedID, fixtures.OutboundMessageGothamGoogleClickedID}, ofBroadcast)
-	assert.Equal(t, []int64{fixtures.OutboundMessageGothamGoogleBouncedID}, bounced)
-	assert.Contains(t, ofAutomation, int64(fixtures.OutboundMessageGothamAutomatedID))
-	assert.Equal(t, automated, ofAutomation, "its one Automation sent every automated message")
-	assert.Equal(t, []int64{fixtures.OutboundMessageGothamUndeliveredID}, undelivered)
-	assert.Contains(t, beforeIt, int64(fixtures.OutboundMessageGothamMorningBeforeID))
-	assert.NotContains(t, beforeIt, int64(fixtures.OutboundMessageGothamUndeliveredID))
+			require.NoError(t, err)
+			ids := lo.Map(page.Items, func(m externalapi.MessageResource, _ int) int64 { return testhelper.Key(m.ID) })
+			require.NotEmpty(t, ids)
+			assert.Equal(t, want, ids)
+		})
+	}
 }
 
 func TestExternalMessagesListRefusesAnotherScope(t *testing.T) {
 	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeContactsRead)
 
-	_, err := env.ExternalScoped(t, apitokens.ScopeContactsRead).MessagesList(t.Context(), externalapi.MessagesListParams{})
+	_, err := c.MessagesList(t.Context(), externalapi.MessagesListParams{})
 
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 }

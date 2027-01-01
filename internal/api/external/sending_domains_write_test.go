@@ -5,244 +5,414 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/brianvoe/gofakeit/v7"
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/sendingdomain"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
+	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
 
-func createDomain(t *testing.T, c *externalapi.Client, in externalapi.CreateSendingDomainInput) *externalapi.SendingDomainResource {
+// fakeExternalNewSendingDomainForm is a valid form of a new Sending domain filled from faker.
+func fakeExternalNewSendingDomainForm(faker *gofakeit.Faker) *externalapi.CreateSendingDomainInput {
+	return &externalapi.CreateSendingDomainInput{Domain: "mail-" + faker.Regex("[a-z]{10}") + ".example.com"}
+}
+
+// storedSendingDomain is the Sending domain with the id as stored.
+func storedSendingDomain(t *testing.T, env *testhelper.TestEnv, id int64) *ent.SendingDomain {
 	t.Helper()
-	// test writes: the Sending domain creation through /api is the operation under test: both callers assert what it returns or its audit entry
-	created, err := c.SendingDomainsCreate(t.Context(), &in, externalapi.SendingDomainsCreateParams{})
+	row, err := env.Unscoped.SendingDomain.Get(t.Context(), id)
 	require.NoError(t, err)
-	return &created.Response
+	return row
+}
+
+// acmeSendingDomainNames are the domains Acme holds, the deleted ones too.
+func acmeSendingDomainNames(t *testing.T, env *testhelper.TestEnv) []string {
+	t.Helper()
+	names, err := env.Unscoped.SendingDomain.Query().
+		Where(sendingdomain.WorkspaceID(fixtures.AcmeID)).Select(sendingdomain.FieldDomain).Strings(t.Context())
+	require.NoError(t, err)
+	return names
 }
 
 func TestExternalSendingDomainsCreateReturnsRecordsNeverTheKey(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	c := env.ExternalScoped(t, apitokens.ScopeSendingDomainsRead, apitokens.ScopeSendingDomainsWrite)
+	c := env.ExternalScoped(t, apitokens.ScopeSendingDomainsWrite)
+	form := &externalapi.CreateSendingDomainInput{Domain: " Marketing.Example.COM. "}
 
-	created := createDomain(t, c, externalapi.CreateSendingDomainInput{Domain: " Marketing.Example.COM. "})
-	assert.Equal(t, "marketing.example.com", created.Domain)
-	assert.Equal(t, "sphericon", created.DkimSelector)
-	assert.False(t, created.Verified)
-	assert.Equal(t, "sphericon._domainkey.marketing.example.com", created.DkimRecord.Host)
-	assert.Contains(t, created.DkimRecord.Value, "v=DKIM1; k=rsa; p=")
-	assert.Equal(t, "_dmarc.marketing.example.com", created.DmarcRecord.Host)
+	created, err := c.SendingDomainsCreate(t.Context(), form, externalapi.SendingDomainsCreateParams{})
 
-	row, err := env.DB.Scoped(fixtures.AcmeID).SendingDomain().Get(ctx, testhelper.Key(created.ID))
 	require.NoError(t, err)
-	assert.NotContains(t, row.DkimPrivateKeyEncrypted, "PRIVATE KEY", "the key is sealed at rest")
+	domain := created.Response
+	assert.Equal(t, "marketing.example.com", domain.Domain)
+	assert.Equal(t, "sphericon", domain.DkimSelector)
+	assert.False(t, domain.Verified)
+	assert.Equal(t, "sphericon._domainkey.marketing.example.com", domain.DkimRecord.Host)
+	assert.Contains(t, domain.DkimRecord.Value, "v=DKIM1; k=rsa; p=")
+	assert.Equal(t, "_dmarc.marketing.example.com", domain.DmarcRecord.Host)
+	stored := storedSendingDomain(t, env, testhelper.Key(domain.ID))
+	assert.Equal(t, int64(fixtures.AcmeID), stored.WorkspaceID)
+	assert.Equal(t, "marketing.example.com", stored.Domain)
+	assert.Equal(t, "sphericon", stored.DkimSelector)
+	assert.NotContains(t, stored.DkimPrivateKeyEncrypted, "PRIVATE KEY", "the key is sealed at rest")
+	body, err := json.Marshal(domain)
+	require.NoError(t, err)
+	answered := string(body)
+	assert.NotContains(t, answered, "PRIVATE KEY")
+	assert.NotContains(t, answered, stored.DkimPrivateKeyEncrypted)
+}
 
-	get, err := c.SendingDomainsGet(ctx, externalapi.SendingDomainsGetParams{SendingDomainID: created.ID})
+func TestExternalSendingDomainsGetNeverReturnsTheKey(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeSendingDomainsRead)
+	params := externalapi.SendingDomainsGetParams{SendingDomainID: entityIDString(fixtures.SendingDomainVerifiedID)}
+
+	domain, err := c.SendingDomainsGet(t.Context(), params)
+
 	require.NoError(t, err)
-	list, err := c.SendingDomainsList(ctx, externalapi.SendingDomainsListParams{})
+	body, err := json.Marshal(domain)
 	require.NoError(t, err)
-	for name, v := range map[string]any{"create": created, "get": get, "list": list} {
-		body, err := json.Marshal(v)
-		require.NoError(t, err)
-		assert.NotContains(t, string(body), "PRIVATE KEY", name)
-		assert.NotContains(t, string(body), row.DkimPrivateKeyEncrypted, name)
+	answered := string(body)
+	stored := storedSendingDomain(t, env, fixtures.SendingDomainVerifiedID)
+	assert.NotContains(t, answered, "PRIVATE KEY")
+	assert.NotContains(t, answered, stored.DkimPrivateKeyEncrypted)
+}
+
+// The list holds the Workspace's domains that are not deleted, and no key.
+func TestExternalSendingDomainsListNeverReturnsAKeyOrADeletedDomain(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeSendingDomainsRead)
+	params := externalapi.SendingDomainsListParams{PageSize: externalapi.NewOptInt32(100)}
+
+	list, err := c.SendingDomainsList(t.Context(), params)
+
+	require.NoError(t, err)
+	assert.ElementsMatch(t, []string{
+		fixtures.SendingDomainVerifiedDomain, fixtures.SendingDomainUnverifiedDomain, fixtures.SendingDomainCodebasicsDomain,
+		fixtures.SendingDomainLaunchDomain, fixtures.SendingDomainLostDomain,
+	}, lo.Map(list.Items, func(d externalapi.SendingDomainResource, _ int) string { return d.Domain }))
+	body, err := json.Marshal(list)
+	require.NoError(t, err)
+	answered := string(body)
+	stored := storedSendingDomain(t, env, fixtures.SendingDomainVerifiedID)
+	assert.NotContains(t, answered, "PRIVATE KEY")
+	assert.NotContains(t, answered, stored.DkimPrivateKeyEncrypted)
+}
+
+func TestExternalSendingDomainsCreateRefusesWhatCannotBeOne(t *testing.T) {
+	for name, tc := range map[string]struct {
+		domain, selector string
+		status           int
+	}{
+		"words":                        {"not a domain", "sphericon", http.StatusBadRequest},
+		"a single label":               {"localhost", "sphericon", http.StatusBadRequest},
+		"an address":                   {"10.0.0.1", "sphericon", http.StatusBadRequest},
+		"a selector with a space":      {"ok.example.com", "bad selector!", http.StatusBadRequest},
+		"one the Workspace has, cased": {"MAIL.acme.com", "sphericon", http.StatusConflict},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			c := env.ExternalScoped(t, apitokens.ScopeSendingDomainsWrite)
+			form := &externalapi.CreateSendingDomainInput{Domain: tc.domain, DkimSelector: externalapi.NewOptString(tc.selector)}
+			before := acmeSendingDomainNames(t, env)
+
+			_, err := c.SendingDomainsCreate(t.Context(), form, externalapi.SendingDomainsCreateParams{})
+
+			testhelper.ExternalRefusal(t, err, tc.status)
+			kept := acmeSendingDomainNames(t, env)
+			assert.ElementsMatch(t, before, kept)
+		})
 	}
 }
 
-func TestExternalSendingDomainsCreateValidatesAndRefusesDuplicates(t *testing.T) {
+func TestExternalSendingDomainsAnEmptyUpdateKeepsTheVerification(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
 	c := env.ExternalScoped(t, apitokens.ScopeSendingDomainsWrite)
+	params := externalapi.SendingDomainsUpdateParams{SendingDomainID: entityIDString(fixtures.SendingDomainVerifiedID)}
 
-	for _, in := range []externalapi.CreateSendingDomainInput{
-		{Domain: "not a domain"},
-		{Domain: "localhost"},
-		{Domain: "10.0.0.1"},
-		{Domain: "ok.example.com", DkimSelector: externalapi.NewOptString("bad selector!")},
-	} {
-		_, err := c.SendingDomainsCreate(ctx, &in, externalapi.SendingDomainsCreateParams{})
-		testhelper.ExternalRefusal(t, err, http.StatusBadRequest, "%+v", in)
-	}
+	domain, err := c.SendingDomainsUpdate(t.Context(), &externalapi.UpdateSendingDomainInput{}, params)
 
-	_, err := c.SendingDomainsCreate(ctx, &externalapi.CreateSendingDomainInput{Domain: "MAIL.acme.com"}, externalapi.SendingDomainsCreateParams{})
-	testhelper.ExternalRefusal(t, err, http.StatusConflict)
+	require.NoError(t, err)
+	assert.True(t, domain.Verified)
+	assert.Equal(t, externalapi.NewNilEmailAddress("help@mail.acme.com"), domain.DefaultReplyTo, "a body without it keeps it")
+	stored := storedSendingDomain(t, env, fixtures.SendingDomainVerifiedID)
+	verified := sendingdomains.IsVerified(stored)
+	assert.True(t, verified)
+	assert.Equal(t, "sphericon", stored.DkimSelector)
+	assert.Equal(t, new(emailaddress.Address("help@mail.acme.com")), stored.DefaultReplyTo)
 }
 
 func TestExternalSendingDomainsUpdateMovesTheSelectorAndUnverifies(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	c := env.ExternalScoped(t, apitokens.ScopeSendingDomainsRead, apitokens.ScopeSendingDomainsWrite)
-	id := entityIDString(fixtures.SendingDomainVerifiedID)
+	c := env.ExternalScoped(t, apitokens.ScopeSendingDomainsWrite)
+	params := externalapi.SendingDomainsUpdateParams{SendingDomainID: entityIDString(fixtures.SendingDomainVerifiedID)}
+	form := &externalapi.UpdateSendingDomainInput{DkimSelector: externalapi.NewOptString("s2")}
 
-	same, err := c.SendingDomainsUpdate(ctx, &externalapi.UpdateSendingDomainInput{}, externalapi.SendingDomainsUpdateParams{SendingDomainID: id})
+	domain, err := c.SendingDomainsUpdate(t.Context(), form, params)
+
 	require.NoError(t, err)
-	assert.True(t, same.Verified, "an empty update changes nothing")
-
-	updated, err := c.SendingDomainsUpdate(ctx, &externalapi.UpdateSendingDomainInput{DkimSelector: externalapi.NewOptString("s2")}, externalapi.SendingDomainsUpdateParams{SendingDomainID: id})
-	require.NoError(t, err)
-	assert.Equal(t, "s2", updated.DkimSelector)
-	assert.Equal(t, "s2._domainkey.mail.acme.com", updated.DkimRecord.Host)
-	assert.False(t, updated.Verified, "the new record is not published yet")
-	assert.False(t, updated.VerificationLostAt.Null, "the loss is visible in the API")
-	assert.False(t, updated.VerifiedAt.Null, "when it was verified is kept")
-	assert.Equal(t, fixtures.SendingDomainVerifiedDomain, updated.Domain, "the name is immutable")
-
-	_, err = c.SendingDomainsUpdate(ctx, &externalapi.UpdateSendingDomainInput{DkimSelector: externalapi.NewOptString("bad selector!")}, externalapi.SendingDomainsUpdateParams{SendingDomainID: id})
-	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
+	assert.Equal(t, "s2", domain.DkimSelector)
+	assert.Equal(t, "s2._domainkey.mail.acme.com", domain.DkimRecord.Host)
+	assert.False(t, domain.Verified, "the new record is not published yet")
+	assert.False(t, domain.VerificationLostAt.Null, "the loss is visible in the API")
+	assert.False(t, domain.VerifiedAt.Null, "when it was verified is kept")
+	assert.Equal(t, fixtures.SendingDomainVerifiedDomain, domain.Domain, "the name is immutable")
+	stored := storedSendingDomain(t, env, fixtures.SendingDomainVerifiedID)
+	assert.Equal(t, "s2", stored.DkimSelector)
+	verified := sendingdomains.IsVerified(stored)
+	assert.False(t, verified)
 }
 
+func TestExternalSendingDomainsUpdateRefusesABadSelector(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeSendingDomainsWrite)
+	params := externalapi.SendingDomainsUpdateParams{SendingDomainID: entityIDString(fixtures.SendingDomainVerifiedID)}
+	form := &externalapi.UpdateSendingDomainInput{DkimSelector: externalapi.NewOptString("bad selector!")}
+
+	_, err := c.SendingDomainsUpdate(t.Context(), form, params)
+
+	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
+	stored := storedSendingDomain(t, env, fixtures.SendingDomainVerifiedID)
+	assert.Equal(t, "sphericon", stored.DkimSelector)
+	verified := sendingdomains.IsVerified(stored)
+	assert.True(t, verified)
+}
+
+// The caller cannot set verified: the check is live, and the test DNS publishes nothing.
 func TestExternalSendingDomainsVerifyRunsALiveCheckAndReportsIt(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	c := env.ExternalScoped(t, apitokens.ScopeSendingDomainsRead, apitokens.ScopeSendingDomainsWrite)
-	id := entityIDString(fixtures.SendingDomainUnverifiedID)
+	c := env.ExternalScoped(t, apitokens.ScopeSendingDomainsWrite)
+	params := externalapi.SendingDomainsVerifyParams{SendingDomainID: entityIDString(fixtures.SendingDomainUnverifiedID)}
 
-	accepted, err := c.SendingDomainsVerify(ctx, externalapi.SendingDomainsVerifyParams{SendingDomainID: id})
-	require.NoError(t, err)
-	assert.False(t, accepted.Verified, "the test DNS publishes nothing, and the caller cannot set verified")
+	domain, err := c.SendingDomainsVerify(t.Context(), params)
 
-	got, err := c.SendingDomainsGet(ctx, externalapi.SendingDomainsGetParams{SendingDomainID: id})
 	require.NoError(t, err)
-	_, checked := got.LastCheckedAt.Get()
+	assert.False(t, domain.Verified)
+	_, checked := domain.LastCheckedAt.Get()
 	assert.True(t, checked, "the live check ran and is reported")
+	stored := storedSendingDomain(t, env, fixtures.SendingDomainUnverifiedID)
+	assert.NotNil(t, stored.LastCheckedAt)
+	verified := sendingdomains.IsVerified(stored)
+	assert.False(t, verified)
 }
 
 // A Sending domain says when its DMARC record was found, the bulk-ready signal (ADR 0012).
 // Fixtures: mail.acme.com has a DMARC record found; news.acme.com was never checked.
 func TestExternalSendingDomainsSayWhenTheDMARCRecordWasFound(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, apitokens.ScopeSendingDomainsRead)
+	for name, tc := range map[string]struct {
+		id    int64
+		found bool
+	}{
+		"a record was found": {fixtures.SendingDomainVerifiedID, true},
+		"never checked":      {fixtures.SendingDomainUnverifiedID, false},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			c := env.ExternalScoped(t, apitokens.ScopeSendingDomainsRead)
+			params := externalapi.SendingDomainsGetParams{SendingDomainID: entityIDString(tc.id)}
 
-	bulk, err := c.SendingDomainsGet(t.Context(), externalapi.SendingDomainsGetParams{SendingDomainID: entityIDString(fixtures.SendingDomainVerifiedID)})
-	require.NoError(t, err)
-	fresh, err := c.SendingDomainsGet(t.Context(), externalapi.SendingDomainsGetParams{SendingDomainID: entityIDString(fixtures.SendingDomainUnverifiedID)})
-	require.NoError(t, err)
+			domain, err := c.SendingDomainsGet(t.Context(), params)
 
-	_, bulkReady := bulk.DmarcFoundAt.Get()
-	_, freshReady := fresh.DmarcFoundAt.Get()
-	assert.True(t, bulkReady)
-	assert.False(t, freshReady)
-}
-
-func listedSendingDomainIDs(t *testing.T, c *externalapi.Client) []externalapi.EntityID {
-	t.Helper()
-	list, err := c.SendingDomainsList(t.Context(), externalapi.SendingDomainsListParams{PageSize: externalapi.NewOptInt32(100)})
-	require.NoError(t, err)
-	ids := make([]externalapi.EntityID, len(list.Items))
-	for i := range list.Items {
-		ids[i] = list.Items[i].ID
+			require.NoError(t, err)
+			_, found := domain.DmarcFoundAt.Get()
+			assert.Equal(t, tc.found, found)
+		})
 	}
-	return ids
 }
 
-// /api deletes a Sending domain for good: it leaves the list, stays readable by id, and its name is
-// free to add again.
+// /api deletes a Sending domain for good: it leaves the list and stays readable by id.
 func TestExternalSendingDomainsDelete(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	c := env.ExternalScoped(t, apitokens.ScopeSendingDomainsRead, apitokens.ScopeSendingDomainsWrite)
-	id := entityIDString(fixtures.SendingDomainUnverifiedID)
+	c := env.ExternalScoped(t, apitokens.ScopeSendingDomainsWrite)
+	params := externalapi.SendingDomainsDeleteParams{SendingDomainID: entityIDString(fixtures.SendingDomainUnverifiedID)}
 
-	err := c.SendingDomainsDelete(ctx, externalapi.SendingDomainsDeleteParams{SendingDomainID: id})
-	require.NoError(t, err)
-	listed := listedSendingDomainIDs(t, c)
-	assert.NotContains(t, listed, id)
+	err := c.SendingDomainsDelete(t.Context(), params)
 
-	deleted, err := c.SendingDomainsGet(ctx, externalapi.SendingDomainsGetParams{SendingDomainID: id})
 	require.NoError(t, err)
-	assert.False(t, deleted.DiscardedAt.IsNull())
+	stored := storedSendingDomain(t, env, fixtures.SendingDomainUnverifiedID)
+	assert.NotNil(t, stored.DiscardedAt)
+}
 
-	_, err = c.SendingDomainsCreate(ctx, &externalapi.CreateSendingDomainInput{Domain: fixtures.SendingDomainUnverifiedDomain}, externalapi.SendingDomainsCreateParams{})
+func TestExternalSendingDomainsADeletedOneIsStillRead(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeSendingDomainsRead)
+	params := externalapi.SendingDomainsGetParams{SendingDomainID: entityIDString(fixtures.SendingDomainArchivedID)}
+
+	domain, err := c.SendingDomainsGet(t.Context(), params)
+
 	require.NoError(t, err)
+	assert.False(t, domain.DiscardedAt.IsNull())
+	assert.Equal(t, "sphericon", domain.DkimSelector)
+}
+
+func TestExternalSendingDomainsTheNameOfADeletedOneIsFree(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeSendingDomainsWrite)
+	form := fakeExternalNewSendingDomainForm(gofakeit.New(1))
+	form.Domain = fixtures.SendingDomainArchivedDomain
+
+	created, err := c.SendingDomainsCreate(t.Context(), form, externalapi.SendingDomainsCreateParams{})
+
+	require.NoError(t, err)
+	assert.Equal(t, fixtures.SendingDomainArchivedDomain, created.Response.Domain)
+	assert.NotEqual(t, entityIDString(fixtures.SendingDomainArchivedID), created.Response.ID)
+	stored := storedSendingDomain(t, env, testhelper.Key(created.Response.ID))
+	assert.Nil(t, stored.DiscardedAt)
 }
 
 // A deleted Sending domain is read, never changed (ADR 0100): an edit, even an empty or an invalid
-// one, and Verify answer 404, and Get still answers.
+// one, and Verify answer 404.
 func TestExternalSendingDomainsDeletedOneIsReadOnly(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	c := env.ExternalScoped(t, apitokens.ScopeSendingDomainsRead, apitokens.ScopeSendingDomainsWrite)
-	id := entityIDString(fixtures.SendingDomainArchivedID)
-
-	for _, in := range []externalapi.UpdateSendingDomainInput{
-		{DkimSelector: externalapi.NewOptString("s2")},
-		{},
-		{DkimSelector: externalapi.NewOptString("bad selector!")},
+	params := externalapi.SendingDomainsUpdateParams{SendingDomainID: entityIDString(fixtures.SendingDomainArchivedID)}
+	for name, write := range map[string]func(*testing.T, *externalapi.Client) error{
+		"an edit": func(t *testing.T, c *externalapi.Client) error {
+			t.Helper()
+			_, err := c.SendingDomainsUpdate(t.Context(), &externalapi.UpdateSendingDomainInput{DkimSelector: externalapi.NewOptString("s2")}, params)
+			return err
+		},
+		"an empty edit": func(t *testing.T, c *externalapi.Client) error {
+			t.Helper()
+			_, err := c.SendingDomainsUpdate(t.Context(), &externalapi.UpdateSendingDomainInput{}, params)
+			return err
+		},
+		"an invalid edit": func(t *testing.T, c *externalapi.Client) error {
+			t.Helper()
+			_, err := c.SendingDomainsUpdate(t.Context(), &externalapi.UpdateSendingDomainInput{DkimSelector: externalapi.NewOptString("bad selector!")}, params)
+			return err
+		},
+		"a verification": func(t *testing.T, c *externalapi.Client) error {
+			t.Helper()
+			_, err := c.SendingDomainsVerify(t.Context(), externalapi.SendingDomainsVerifyParams{SendingDomainID: params.SendingDomainID})
+			return err
+		},
 	} {
-		_, err := c.SendingDomainsUpdate(ctx, &in, externalapi.SendingDomainsUpdateParams{SendingDomainID: id})
-		testhelper.ExternalRefusal(t, err, http.StatusNotFound)
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			c := env.ExternalScoped(t, apitokens.ScopeSendingDomainsWrite)
+
+			err := write(t, c)
+
+			testhelper.ExternalRefusal(t, err, http.StatusNotFound)
+			stored := storedSendingDomain(t, env, fixtures.SendingDomainArchivedID)
+			assert.Equal(t, "sphericon", stored.DkimSelector)
+			assert.Nil(t, stored.LastCheckedAt, "no check ran")
+		})
 	}
-
-	_, err := c.SendingDomainsVerify(ctx, externalapi.SendingDomainsVerifyParams{SendingDomainID: id})
-	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
-
-	row, err := c.SendingDomainsGet(ctx, externalapi.SendingDomainsGetParams{SendingDomainID: id})
-	require.NoError(t, err)
-	assert.Equal(t, "sphericon", row.DkimSelector, "the refused edit left it as it was")
-	assert.True(t, row.LastCheckedAt.Null, "no check ran")
 }
 
 func TestExternalSendingDomainsStayInTheirWorkspace(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	c := env.ExternalScoped(t, apitokens.ScopeSendingDomainsRead, apitokens.ScopeSendingDomainsWrite)
 	foreign := entityIDString(fixtures.SendingDomainGlobexID)
+	for name, call := range map[string]func(*testing.T, *externalapi.Client) error{
+		"reading": func(t *testing.T, c *externalapi.Client) error {
+			t.Helper()
+			_, err := c.SendingDomainsGet(t.Context(), externalapi.SendingDomainsGetParams{SendingDomainID: foreign})
+			return err
+		},
+		"editing": func(t *testing.T, c *externalapi.Client) error {
+			t.Helper()
+			_, err := c.SendingDomainsUpdate(t.Context(), &externalapi.UpdateSendingDomainInput{DkimSelector: externalapi.NewOptString("s2")},
+				externalapi.SendingDomainsUpdateParams{SendingDomainID: foreign})
+			return err
+		},
+		"verifying": func(t *testing.T, c *externalapi.Client) error {
+			t.Helper()
+			_, err := c.SendingDomainsVerify(t.Context(), externalapi.SendingDomainsVerifyParams{SendingDomainID: foreign})
+			return err
+		},
+		"deleting": func(t *testing.T, c *externalapi.Client) error {
+			t.Helper()
+			return c.SendingDomainsDelete(t.Context(), externalapi.SendingDomainsDeleteParams{SendingDomainID: foreign})
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			c := env.ExternalScoped(t, apitokens.ScopeSendingDomainsWrite, apitokens.ScopeSendingDomainsRead)
+			before := storedSendingDomain(t, env, fixtures.SendingDomainGlobexID)
 
-	_, err := c.SendingDomainsGet(ctx, externalapi.SendingDomainsGetParams{SendingDomainID: foreign})
-	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
+			err := call(t, c)
 
-	_, err = c.SendingDomainsUpdate(ctx, &externalapi.UpdateSendingDomainInput{DkimSelector: externalapi.NewOptString("s2")}, externalapi.SendingDomainsUpdateParams{SendingDomainID: foreign})
-	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
-
-	_, err = c.SendingDomainsVerify(ctx, externalapi.SendingDomainsVerifyParams{SendingDomainID: foreign})
-	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
-
-	err = c.SendingDomainsDelete(ctx, externalapi.SendingDomainsDeleteParams{SendingDomainID: foreign})
-	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
-
-	kept, err := env.DB.Scoped(fixtures.GlobexID).SendingDomain().Query().IDs(ctx)
-	require.NoError(t, err)
-	assert.Equal(t, []int64{fixtures.SendingDomainGlobexID}, kept, "the foreign row survives")
+			testhelper.ExternalRefusal(t, err, http.StatusNotFound)
+			kept := storedSendingDomain(t, env, fixtures.SendingDomainGlobexID)
+			assert.Equal(t, before.DkimSelector, kept.DkimSelector)
+			assert.Equal(t, before.LastCheckedAt, kept.LastCheckedAt)
+			assert.Nil(t, kept.DiscardedAt)
+		})
+	}
 }
 
-// The default Reply-To (ADR 0257) is set and read back on create and update, cleared by a null, kept
-// by a body that leaves it out, refused when it is no bare address, and never moves the verification.
-func TestExternalSendingDomainsDefaultReplyTo(t *testing.T) {
+// The default Reply-To (ADR 0257) is stored lowercased on create.
+func TestExternalSendingDomainsCreateTakesADefaultReplyTo(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	c := env.ExternalScoped(t, apitokens.ScopeSendingDomainsRead, apitokens.ScopeSendingDomainsWrite)
+	c := env.ExternalScoped(t, apitokens.ScopeSendingDomainsWrite)
+	form := fakeExternalNewSendingDomainForm(gofakeit.New(1))
+	form.DefaultReplyTo = externalapi.NewOptNilEmailAddress("Help@Example.com")
 
-	created := createDomain(t, c, externalapi.CreateSendingDomainInput{
-		Domain: "replies.example.com", DefaultReplyTo: externalapi.NewOptNilEmailAddress("Help@Example.com"),
-	})
-	assert.Equal(t, externalapi.NewNilEmailAddress("help@example.com"), created.DefaultReplyTo)
+	created, err := c.SendingDomainsCreate(t.Context(), form, externalapi.SendingDomainsCreateParams{})
 
-	id := entityIDString(fixtures.SendingDomainVerifiedID)
-	params := externalapi.SendingDomainsUpdateParams{SendingDomainID: id}
-	set, err := c.SendingDomainsUpdate(ctx, &externalapi.UpdateSendingDomainInput{
-		DefaultReplyTo: externalapi.NewOptNilEmailAddress("team@example.com"),
-	}, params)
 	require.NoError(t, err)
-	assert.Equal(t, externalapi.NewNilEmailAddress("team@example.com"), set.DefaultReplyTo)
-	assert.True(t, set.Verified, "a verified domain stays verified")
-	assert.True(t, set.VerificationLostAt.Null)
+	assert.Equal(t, externalapi.NewNilEmailAddress("help@example.com"), created.Response.DefaultReplyTo)
+	stored := storedSendingDomain(t, env, testhelper.Key(created.Response.ID))
+	assert.Equal(t, form.Domain, stored.Domain)
+	assert.Equal(t, new(emailaddress.Address("help@example.com")), stored.DefaultReplyTo)
+}
 
-	kept, err := c.SendingDomainsUpdate(ctx, &externalapi.UpdateSendingDomainInput{}, params)
+// A new default Reply-To never moves the verification.
+func TestExternalSendingDomainsUpdateSetsTheDefaultReplyTo(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeSendingDomainsWrite)
+	params := externalapi.SendingDomainsUpdateParams{SendingDomainID: entityIDString(fixtures.SendingDomainVerifiedID)}
+	form := &externalapi.UpdateSendingDomainInput{DefaultReplyTo: externalapi.NewOptNilEmailAddress("team@example.com")}
+
+	domain, err := c.SendingDomainsUpdate(t.Context(), form, params)
+
 	require.NoError(t, err)
-	assert.Equal(t, set.DefaultReplyTo, kept.DefaultReplyTo)
+	assert.Equal(t, externalapi.NewNilEmailAddress("team@example.com"), domain.DefaultReplyTo)
+	assert.True(t, domain.Verified, "a verified domain stays verified")
+	assert.True(t, domain.VerificationLostAt.Null)
+	stored := storedSendingDomain(t, env, fixtures.SendingDomainVerifiedID)
+	assert.Equal(t, new(emailaddress.Address("team@example.com")), stored.DefaultReplyTo)
+	verified := sendingdomains.IsVerified(stored)
+	assert.True(t, verified)
+}
 
-	var nullReplyTo externalapi.OptNilEmailAddress
-	nullReplyTo.SetToNull()
-	cleared, err := c.SendingDomainsUpdate(ctx, &externalapi.UpdateSendingDomainInput{DefaultReplyTo: nullReplyTo}, params)
+func TestExternalSendingDomainsUpdateClearsTheDefaultReplyTo(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeSendingDomainsWrite)
+	params := externalapi.SendingDomainsUpdateParams{SendingDomainID: entityIDString(fixtures.SendingDomainVerifiedID)}
+	var null externalapi.OptNilEmailAddress
+	null.SetToNull()
+
+	domain, err := c.SendingDomainsUpdate(t.Context(), &externalapi.UpdateSendingDomainInput{DefaultReplyTo: null}, params)
+
 	require.NoError(t, err)
-	assert.True(t, cleared.DefaultReplyTo.IsNull())
+	assert.True(t, domain.DefaultReplyTo.IsNull())
+	stored := storedSendingDomain(t, env, fixtures.SendingDomainVerifiedID)
+	assert.Nil(t, stored.DefaultReplyTo)
+}
 
-	for _, bad := range []string{"not an address", "Help Desk <help@example.com>"} {
-		_, err = c.SendingDomainsUpdate(ctx, &externalapi.UpdateSendingDomainInput{
-			DefaultReplyTo: externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(bad)),
-		}, params)
-		testhelper.ExternalRefusal(t, err, http.StatusBadRequest, "%q", bad)
+func TestExternalSendingDomainsUpdateRefusesAReplyToThatIsNoBareAddress(t *testing.T) {
+	for name, address := range map[string]externalapi.EmailAddress{
+		"words":          "not an address",
+		"a display name": "Help Desk <help@example.com>",
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			c := env.ExternalScoped(t, apitokens.ScopeSendingDomainsWrite)
+			params := externalapi.SendingDomainsUpdateParams{SendingDomainID: entityIDString(fixtures.SendingDomainVerifiedID)}
+			form := &externalapi.UpdateSendingDomainInput{DefaultReplyTo: externalapi.NewOptNilEmailAddress(address)}
+
+			_, err := c.SendingDomainsUpdate(t.Context(), form, params)
+
+			testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
+			stored := storedSendingDomain(t, env, fixtures.SendingDomainVerifiedID)
+			assert.Equal(t, new(emailaddress.Address("help@mail.acme.com")), stored.DefaultReplyTo)
+		})
 	}
 }

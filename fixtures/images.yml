@@ -85,3 +85,22 @@
   workspace_id: 974040
   created_at: '{{daysAgo 4}}'
   updated_at: '{{daysAgo 4}}'
+# Rebuy: two pictures, the one with the higher id the newer.
+- id: 4820000 # fixture: ImageRebuyOlder
+  membership_id: 4820000
+  type: png
+  size: 69
+  key: 7a0c1e2f3b4d5a6978c1d2e3f4a5b6c7.png
+  url: http://localhost:3000/media/7a0c1e2f3b4d5a6978c1d2e3f4a5b6c7.png
+  workspace_id: 4820000
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
+- id: 4820001 # fixture: ImageRebuyNewer
+  membership_id: 4820000
+  type: png
+  size: 69
+  key: 8b1d2f3a4c5e6b7a89d2e3f4a5b6c7d8.png
+  url: http://localhost:3000/media/8b1d2f3a4c5e6b7a89d2e3f4a5b6c7d8.png
+  workspace_id: 4820000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
