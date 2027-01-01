@@ -31,3 +31,24 @@
   response_headers: '{"Location":["/api/contacts/1"]}'
   api_token_id: 909750
   workspace_id: 985000
+# PeopleDesk's token that writes Contacts: a key kept with a finished answer, and one past its lifetime.
+- id: 4810000 # fixture: IdempotencyKeyPeopleDesk
+  api_token_id: 948100
+  key: peopledesk-kept
+  request_hash: fixture-request-hash
+  completed_at: '{{daysAgo 0}}'
+  response_status: 201
+  response_headers: '{"Location": ["/api/contacts/4810000"]}'
+  workspace_id: 4810000
+  created_at: '{{daysAgo 0}}'
+  updated_at: '{{daysAgo 0}}'
+- id: 4810001 # fixture: IdempotencyKeyPeopleDeskDayOld
+  api_token_id: 948100
+  key: peopledesk-day-old
+  request_hash: fixture-request-hash
+  completed_at: '{{daysAgo 2}}'
+  response_status: 201
+  response_headers: '{"Location": ["/api/contacts/4810000"]}'
+  workspace_id: 4810000
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'

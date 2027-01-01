@@ -7,7 +7,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
@@ -19,37 +18,44 @@ import (
 )
 
 // One address typed with a Unicode domain and with its ASCII form is one Contact (ADR 0244).
-func TestExternalAContactOnAnInternationalizedDomainIsOneContactWhicheverFormIsTyped(t *testing.T) {
+func TestExternalAContactOnAnInternationalizedDomainIsStoredInItsASCIIForm(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
 	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
 
-	_, err := c.ContactsCreate(ctx, &externalapi.CreateContactInput{Email: externalapi.NewOptNilEmailAddress("Anna@bücher.de")}, externalapi.ContactsCreateParams{})
+	_, err := c.ContactsCreate(t.Context(), &externalapi.CreateContactInput{Email: externalapi.NewOptNilEmailAddress("Anna@bücher.de")}, externalapi.ContactsCreateParams{})
+
 	require.NoError(t, err)
-	_, err = c.ContactsBatchUpsert(ctx, &externalapi.UpsertContactsInput{Contacts: []externalapi.UpsertContactInput{{
-		Email:     externalapi.NewOptNilEmailAddress("anna@xn--bcher-kva.de"),
+	emails := env.Unscoped.Contact.Query().Where(contact.WorkspaceID(fixtures.AcmeID), contact.EmailContains("anna@")).Select(contact.FieldEmail).StringsX(t.Context())
+	assert.Equal(t, []string{"anna@xn--bcher-kva.de"}, emails)
+}
+
+// PeopleDesk holds anna@xn--bcher-kva.de: the Unicode form names that Contact.
+func TestExternalAContactOnAnInternationalizedDomainIsOneContactWhicheverFormIsTyped(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.PeopleDeskID, apitokens.ScopeContactsWrite))
+
+	res, err := c.ContactsBatchUpsert(t.Context(), &externalapi.UpsertContactsInput{Contacts: []externalapi.UpsertContactInput{{
+		Email:     externalapi.NewOptNilEmailAddress("Anna@bücher.de"),
 		FirstName: externalapi.NewOptNilContactName("Anna"),
 	}}}, externalapi.ContactsBatchUpsertParams{})
-	require.NoError(t, err)
 
-	rows, err := env.Unscoped.Contact.Query().Where(contact.WorkspaceID(fixtures.AcmeID), contact.EmailContains("anna@")).All(ctx)
 	require.NoError(t, err)
-	emails := lo.Map(rows, func(c *ent.Contact, _ int) string { return lo.FromPtr(c.Email).String() })
-	firstNames := lo.Map(rows, func(c *ent.Contact, _ int) string { return lo.FromPtr(c.FirstName) })
-	assert.Equal(t, []string{"anna@xn--bcher-kva.de"}, emails)
-	assert.Equal(t, []string{"Anna"}, firstNames)
+	statuses := contactStatuses(res)
+	assert.Equal(t, []externalapi.ContactBatchStatus{externalapi.ContactBatchStatusUpdated}, statuses)
+	assert.Equal(t, entityIDString(fixtures.ContactPeopleDeskAnnaID), res.Results[0].ContactID.Value)
+	stored := env.Unscoped.Contact.GetX(t.Context(), fixtures.ContactPeopleDeskAnnaID)
+	assert.Equal(t, "Anna", lo.FromPtr(stored.FirstName))
 }
 
 // An opt-out recorded for one form of an address holds for a send to the other (ADR 0244).
 func TestExternalAnOptOutHoldsWhicheverFormOfTheAddressIsSentTo(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
 	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite, apitokens.ScopeSuppressionsWrite)
 
-	_, err := c.UnsubscribesCreate(ctx, &externalapi.CreateUnsubscribeInput{Destination: "Anna@bücher.de", SendingSource: testhelper.SendingSourceIn(sendingsource.Broadcasts())}, externalapi.UnsubscribesCreateParams{})
+	_, err := c.UnsubscribesCreate(t.Context(), &externalapi.CreateUnsubscribeInput{Destination: "Anna@bücher.de", SendingSource: testhelper.SendingSourceIn(sendingsource.Broadcasts())}, externalapi.UnsubscribesCreateParams{})
 	require.NoError(t, err)
 
-	verdict, err := eligibility.New().Check(ctx, env.DB.Scoped(fixtures.AcmeID), eligibility.CheckInput{Channel: channels.Email, Destination: "anna@xn--bcher-kva.de", Mode: eligibility.Marketing(sendingsource.Broadcasts())})
+	verdict, err := eligibility.New().Check(t.Context(), env.DB.Scoped(fixtures.AcmeID), eligibility.CheckInput{Channel: channels.Email, Destination: "anna@xn--bcher-kva.de", Mode: eligibility.Marketing(sendingsource.Broadcasts())})
 	require.NoError(t, err)
 	assert.False(t, verdict.Eligible)
 }

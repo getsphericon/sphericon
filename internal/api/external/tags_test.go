@@ -9,6 +9,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/contact"
+	enttag "github.com/getsphericon/sphericon/ent/tag"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
@@ -20,126 +22,235 @@ func tagNames(items []externalapi.TagResource) []string {
 	return lo.Map(items, func(t externalapi.TagResource, _ int) string { return t.Name })
 }
 
-// Fixtures: tag "vip" on contacts 1 and 3, "newsletter" on contact 1, "unused" on
-// nobody; contact 2 has none.
-func TestExternalTagsListAndPerContact(t *testing.T) {
+func TestExternalTagsList(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, apitokens.ScopeContactsRead)
-	ctx := t.Context()
+	api := env.ExternalScoped(t, apitokens.ScopeContactsRead)
+	params := externalapi.TagsListParams{}
 
-	listed, err := c.TagsList(ctx, externalapi.TagsListParams{})
+	page, err := api.TagsList(t.Context(), params)
+
 	require.NoError(t, err)
-	assert.ElementsMatch(t, []string{"newsletter", "renewal-due", "unused", "vip"}, tagNames(listed.Items))
+	assert.Equal(t, []string{"vip", "newsletter", "unused", "renewal-due"}, tagNames(page.Items))
+}
 
-	contactTags, err := c.TagsListForContact(ctx, externalapi.TagsListForContactParams{ContactID: entityIDString(fixtures.ContactAliceID)})
+// Fixtures: Alice carries "newsletter" and "vip".
+func TestExternalTagsListForContact(t *testing.T) {
+	env := testhelper.Setup(t)
+	api := env.ExternalScoped(t, apitokens.ScopeContactsRead)
+	params := externalapi.TagsListForContactParams{ContactID: entityIDString(fixtures.ContactAliceID)}
+
+	page, err := api.TagsListForContact(t.Context(), params)
+
 	require.NoError(t, err)
-	assert.ElementsMatch(t, []string{"newsletter", "vip"}, tagNames(contactTags.Items))
+	assert.Equal(t, []string{"newsletter", "vip"}, tagNames(page.Items))
+}
 
-	_, err = c.TagsListForContact(ctx, externalapi.TagsListForContactParams{ContactID: entityIDString(999999)})
+func TestExternalTagsListForContactRefusesAForeignContact(t *testing.T) {
+	env := testhelper.Setup(t)
+	api := env.ExternalScoped(t, apitokens.ScopeContactsRead)
+	params := externalapi.TagsListForContactParams{ContactID: entityIDString(fixtures.ContactGlobexID)}
+
+	_, err := api.TagsListForContact(t.Context(), params)
+
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 }
 
-// /api and /ui answer the same Tags in the same order for the same page (ADR 0342): both read the
-// module's one list.
-func TestExternalTagsListIsInTheOrderOfTheFrontend(t *testing.T) {
-	env := testhelper.Setup(t)
-	api := env.ExternalScoped(t, apitokens.ScopeContactsRead)
-	frontend := env.SiteActor(t, fixtures.OwnerJohnEmail)
+// The pages of Acme's Tags, two Tags each. /api and /ui answer the same Tags in the same order for the
+// same page (ADR 0342): both surfaces are held to this one table.
+var acmeTagPages = map[string]struct {
+	page  int32
+	names []string
+}{
+	"first page":  {page: 1, names: []string{"vip", "newsletter"}},
+	"second page": {page: 2, names: []string{"unused", "renewal-due"}},
+	"past it":     {page: 3, names: []string{}},
+}
 
-	for _, page := range []int32{1, 2, 3} {
-		fromAPI, err := api.TagsList(t.Context(), externalapi.TagsListParams{Page: externalapi.NewOptInt32(page), PageSize: externalapi.NewOptInt32(2)})
-		require.NoError(t, err)
-		fromFrontend, err := frontend.SiteTagsList(t.Context(), siteapi.SiteTagsListParams{
-			WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
-			Page:        siteapi.NewOptInt32(page), PageSize: siteapi.NewOptInt32(2),
+func TestExternalTagsListPages(t *testing.T) {
+	for name, tt := range acmeTagPages {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			api := env.ExternalScoped(t, apitokens.ScopeContactsRead)
+			params := externalapi.TagsListParams{Page: externalapi.NewOptInt32(tt.page), PageSize: externalapi.NewOptInt32(2)}
+
+			page, err := api.TagsList(t.Context(), params)
+
+			require.NoError(t, err)
+			assert.Equal(t, tt.names, tagNames(page.Items))
+			assert.Equal(t, int32(4), page.TotalItems)
+			assert.Equal(t, int32(2), page.TotalPages)
 		})
-		require.NoError(t, err)
-
-		assert.Equal(t, tagNames(fromAPI.Items), lo.Map(fromFrontend.Items, func(t siteapi.SiteTagResource, _ int) string { return t.Name }), "page %d", page)
-		assert.Equal(t, int(fromFrontend.TotalItems), int(fromAPI.TotalItems))
-		assert.Equal(t, int(fromFrontend.TotalPages), int(fromAPI.TotalPages))
 	}
 }
 
-// The Tags of a Contact are in the order of the frontend too (ADR 0342): both read the module's one list.
-func TestExternalContactTagsListIsInTheOrderOfTheFrontend(t *testing.T) {
+func TestExternalTagsListPagesOfTheFrontend(t *testing.T) {
+	for name, tt := range acmeTagPages {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+			params := siteapi.SiteTagsListParams{
+				WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
+				Page:        siteapi.NewOptInt32(tt.page), PageSize: siteapi.NewOptInt32(2),
+			}
+
+			page, err := john.SiteTagsList(t.Context(), params)
+
+			require.NoError(t, err)
+			names := lo.Map(page.Items, func(t siteapi.SiteTagResource, _ int) string { return t.Name })
+			assert.Equal(t, tt.names, names)
+			assert.Equal(t, int32(4), page.TotalItems)
+			assert.Equal(t, int32(2), page.TotalPages)
+		})
+	}
+}
+
+// The Tags of a Contact are in the order of the frontend too (ADR 0342).
+func TestExternalContactTagsListPage(t *testing.T) {
 	env := testhelper.Setup(t)
 	api := env.ExternalScoped(t, apitokens.ScopeContactsRead)
-	frontend := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := externalapi.TagsListForContactParams{ContactID: entityIDString(fixtures.ContactAliceID), PageSize: externalapi.NewOptInt32(1)}
 
-	fromAPI, err := api.TagsListForContact(t.Context(), externalapi.TagsListForContactParams{ContactID: entityIDString(fixtures.ContactAliceID), PageSize: externalapi.NewOptInt32(1)})
-	require.NoError(t, err)
-	fromFrontend, err := frontend.SiteTagsListForContact(t.Context(), siteapi.SiteTagsListForContactParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), ContactID: testhelper.EID[siteapi.EntityID](fixtures.ContactAliceID), PageSize: siteapi.NewOptInt32(1),
-	})
-	require.NoError(t, err)
+	page, err := api.TagsListForContact(t.Context(), params)
 
-	assert.Equal(t, tagNames(fromAPI.Items), lo.Map(fromFrontend.Items, func(t siteapi.SiteTagResource, _ int) string { return t.Name }))
-	assert.Equal(t, int(fromFrontend.TotalItems), int(fromAPI.TotalItems))
-	assert.Equal(t, int(fromFrontend.TotalPages), int(fromAPI.TotalPages))
+	require.NoError(t, err)
+	assert.Equal(t, []string{"newsletter"}, tagNames(page.Items))
+	assert.Equal(t, int32(2), page.TotalItems)
+	assert.Equal(t, int32(2), page.TotalPages)
 }
 
-func TestExternalTagsApplyAndRemove(t *testing.T) {
+func TestExternalContactTagsListPageOfTheFrontend(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, apitokens.ScopeContactsRead, apitokens.ScopeContactsWrite)
-	ctx := t.Context()
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteTagsListForContactParams{
+		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
+		ContactID:   testhelper.EID[siteapi.EntityID](fixtures.ContactAliceID),
+		PageSize:    siteapi.NewOptInt32(1),
+	}
 
-	// First use creates the Tag and applies it.
-	tag, err := c.TagsApply(ctx, &externalapi.ApplyTagInput{Name: "churn-risk"}, externalapi.TagsApplyParams{ContactID: entityIDString(fixtures.ContactBobID)})
+	page, err := john.SiteTagsListForContact(t.Context(), params)
+
+	require.NoError(t, err)
+	names := lo.Map(page.Items, func(t siteapi.SiteTagResource, _ int) string { return t.Name })
+	assert.Equal(t, []string{"newsletter"}, names)
+	assert.Equal(t, int32(2), page.TotalItems)
+	assert.Equal(t, int32(2), page.TotalPages)
+}
+
+// The first use of a name creates the Tag and applies it.
+func TestExternalTagsApplyCreatesTheTag(t *testing.T) {
+	env := testhelper.Setup(t)
+	api := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
+	params := externalapi.TagsApplyParams{ContactID: entityIDString(fixtures.ContactBobID)}
+	form := &externalapi.ApplyTagInput{Name: "churn-risk"}
+
+	tag, err := api.TagsApply(t.Context(), form, params)
+
 	require.NoError(t, err)
 	assert.Equal(t, "churn-risk", tag.Name)
-
-	mine, err := c.TagsListForContact(ctx, externalapi.TagsListForContactParams{ContactID: entityIDString(fixtures.ContactBobID)})
+	catalogued, err := env.Unscoped.Tag.Query().Where(enttag.WorkspaceID(fixtures.AcmeID), enttag.Name("churn-risk")).OnlyID(t.Context())
 	require.NoError(t, err)
-	assert.Equal(t, []string{"churn-risk"}, tagNames(mine.Items))
-
-	// The new Tag is in the workspace catalogue.
-	all, err := c.TagsList(ctx, externalapi.TagsListParams{})
-	require.NoError(t, err)
-	assert.Contains(t, tagNames(all.Items), "churn-risk")
-
-	// Removed by the Tag's id, the Tag leaves the Contact and stays in the catalogue.
-	err = c.TagsRemove(ctx, externalapi.TagsRemoveParams{ContactID: entityIDString(fixtures.ContactBobID), TagID: tag.ID})
-	require.NoError(t, err)
-
-	mine, err = c.TagsListForContact(ctx, externalapi.TagsListForContactParams{ContactID: entityIDString(fixtures.ContactBobID)})
-	require.NoError(t, err)
-	assert.Empty(t, mine.Items)
-	all, err = c.TagsList(ctx, externalapi.TagsListParams{})
-	require.NoError(t, err)
-	assert.Contains(t, tagNames(all.Items), "churn-risk", "removing a Tag from a Contact keeps it in the Workspace")
-
-	// A name no path could carry is still removed by its id.
-	odd, err := c.TagsApply(ctx, &externalapi.ApplyTagInput{Name: "plan / pro?"}, externalapi.TagsApplyParams{ContactID: entityIDString(fixtures.ContactBobID)})
-	require.NoError(t, err)
-	err = c.TagsRemove(ctx, externalapi.TagsRemoveParams{ContactID: entityIDString(fixtures.ContactBobID), TagID: odd.ID})
-	require.NoError(t, err)
-	mine, err = c.TagsListForContact(ctx, externalapi.TagsListForContactParams{ContactID: entityIDString(fixtures.ContactBobID)})
-	require.NoError(t, err)
-	assert.Empty(t, mine.Items)
-
-	// Removing a Tag the Contact does not have changes nothing.
-	err = c.TagsRemove(ctx, externalapi.TagsRemoveParams{ContactID: entityIDString(fixtures.ContactBobID), TagID: tag.ID})
-	require.NoError(t, err)
-
-	// Unknown contact and blank name.
-	_, err = c.TagsApply(ctx, &externalapi.ApplyTagInput{Name: "x"}, externalapi.TagsApplyParams{ContactID: entityIDString(999999)})
-	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
-	_, err = c.TagsApply(ctx, &externalapi.ApplyTagInput{Name: "  "}, externalapi.TagsApplyParams{ContactID: entityIDString(fixtures.ContactBobID)})
-	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
+	assert.Equal(t, testhelper.Key(tag.ID), catalogued)
+	applied := contactTagNames(t, env, fixtures.ContactBobID)
+	assert.Equal(t, []string{string(form.Name)}, applied)
 }
 
+// A Tag removed from a Contact stays in the Workspace's catalogue.
+func TestExternalTagsRemove(t *testing.T) {
+	env := testhelper.Setup(t)
+	api := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
+	params := externalapi.TagsRemoveParams{
+		ContactID: entityIDString(fixtures.ContactAliceID),
+		TagID:     testhelper.EID[externalapi.EntityID](fixtures.TagVipID),
+	}
+
+	err := api.TagsRemove(t.Context(), params)
+
+	require.NoError(t, err)
+	kept := contactTagNames(t, env, fixtures.ContactAliceID)
+	assert.Equal(t, []string{"newsletter"}, kept)
+	catalogued, err := env.Unscoped.Tag.Query().Where(enttag.ID(fixtures.TagVipID)).Exist(t.Context())
+	require.NoError(t, err)
+	assert.True(t, catalogued)
+}
+
+// A name no path could carry is removed by the Tag's id.
+func TestExternalTagsRemoveOfANameNoPathCouldCarry(t *testing.T) {
+	env := testhelper.Setup(t)
+	api := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.PeopleDeskID, apitokens.ScopeContactsWrite))
+	params := externalapi.TagsRemoveParams{
+		ContactID: entityIDString(fixtures.ContactPeopleDeskPatID),
+		TagID:     testhelper.EID[externalapi.EntityID](fixtures.TagPeopleDeskOddNameID),
+	}
+
+	err := api.TagsRemove(t.Context(), params)
+
+	require.NoError(t, err)
+	kept := contactTagNames(t, env, fixtures.ContactPeopleDeskPatID)
+	assert.Empty(t, kept)
+}
+
+// Removing a Tag the Contact does not carry changes nothing.
+func TestExternalTagsRemoveOfATagTheContactDoesNotCarry(t *testing.T) {
+	env := testhelper.Setup(t)
+	api := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
+	params := externalapi.TagsRemoveParams{
+		ContactID: entityIDString(fixtures.ContactAliceID),
+		TagID:     testhelper.EID[externalapi.EntityID](fixtures.TagUnusedID),
+	}
+
+	err := api.TagsRemove(t.Context(), params)
+
+	require.NoError(t, err)
+	kept := contactTagNames(t, env, fixtures.ContactAliceID)
+	assert.Equal(t, []string{"newsletter", "vip"}, kept)
+}
+
+func TestExternalTagsApplyRefusesABlankName(t *testing.T) {
+	env := testhelper.Setup(t)
+	api := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
+	params := externalapi.TagsApplyParams{ContactID: entityIDString(fixtures.ContactBobID)}
+	form := &externalapi.ApplyTagInput{Name: "  "}
+
+	_, err := api.TagsApply(t.Context(), form, params)
+
+	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
+	applied := contactTagNames(t, env, fixtures.ContactBobID)
+	assert.Empty(t, applied)
+	catalogue := env.Unscoped.Tag.Query().Where(enttag.WorkspaceID(fixtures.AcmeID)).Order(enttag.ByName()).Select(enttag.FieldName).StringsX(t.Context())
+	assert.Equal(t, []string{"newsletter", "renewal-due", "unused", "vip"}, catalogue)
+}
+
+// A refused apply creates no Tag.
 func TestExternalTagsApplyRefusesAForeignContact(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, apitokens.ScopeContactsRead, apitokens.ScopeContactsWrite)
-	ctx := t.Context()
+	api := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
+	params := externalapi.TagsApplyParams{ContactID: entityIDString(fixtures.ContactGlobexID)}
+	form := &externalapi.ApplyTagInput{Name: "brand-new"}
 
-	_, err := c.TagsApply(ctx, &externalapi.ApplyTagInput{Name: "brand-new"}, externalapi.TagsApplyParams{ContactID: entityIDString(fixtures.ContactGlobexID)})
+	_, err := api.TagsApply(t.Context(), form, params)
+
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
-
-	all, err := c.TagsList(ctx, externalapi.TagsListParams{})
+	created, err := env.Unscoped.Tag.Query().Where(enttag.Name(string(form.Name))).Exist(t.Context())
 	require.NoError(t, err)
-	assert.NotContains(t, tagNames(all.Items), "brand-new", "a refused apply creates no Tag")
+	assert.False(t, created)
+}
+
+// A Tag the Workspace does not hold, unknown or another Workspace's, is not found when it is
+// removed from a Contact.
+func TestExternalTagsRemoveOfATagOutsideTheWorkspaceIsNotFound(t *testing.T) {
+	for name, id := range map[string]int64{"unknown": 999999, "of another Workspace": fixtures.TagGlobexID} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			api := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
+			params := externalapi.TagsRemoveParams{ContactID: entityIDString(fixtures.ContactAliceID), TagID: testhelper.EID[externalapi.EntityID](id)}
+
+			err := api.TagsRemove(t.Context(), params)
+
+			testhelper.ExternalRefusal(t, err, http.StatusNotFound)
+			kept := contactTagNames(t, env, fixtures.ContactAliceID)
+			assert.Equal(t, []string{"newsletter", "vip"}, kept)
+		})
+	}
 }
 
 // tagIDNamed is the id of the Workspace's Tag with the name, read through the API.
@@ -152,20 +263,12 @@ func tagIDNamed(ctx context.Context, t *testing.T, c *externalapi.Client, name s
 	return tag.ID
 }
 
-// A Tag the Workspace does not hold, unknown or another Workspace's, is not found when it is
-// removed from a Contact.
-func TestExternalTagsRemoveOfATagOutsideTheWorkspaceIsNotFound(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	c := env.ExternalScoped(t, apitokens.ScopeContactsRead, apitokens.ScopeContactsWrite)
-	foreign := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.GlobexID, apitokens.ScopeContactsRead, apitokens.ScopeContactsWrite))
-	globexTag, err := foreign.TagsApply(ctx, &externalapi.ApplyTagInput{Name: "globex-only"}, externalapi.TagsApplyParams{ContactID: entityIDString(fixtures.ContactGlobexID)})
+// contactTagNames is the stored Tags of the Contact, by name.
+func contactTagNames(t *testing.T, env *testhelper.TestEnv, contactID int64) []string {
+	t.Helper()
+	names, err := env.Unscoped.Tag.Query().
+		Where(enttag.HasContactsWith(contact.ID(contactID))).
+		Order(enttag.ByName()).Select(enttag.FieldName).Strings(t.Context())
 	require.NoError(t, err)
-
-	for name, id := range map[string]externalapi.EntityID{"unknown": testhelper.EID[externalapi.EntityID](999999), "foreign": globexTag.ID} {
-		t.Run(name, func(t *testing.T) {
-			err := c.TagsRemove(ctx, externalapi.TagsRemoveParams{ContactID: entityIDString(fixtures.ContactAliceID), TagID: id})
-			testhelper.ExternalRefusal(t, err, http.StatusNotFound)
-		})
-	}
+	return names
 }

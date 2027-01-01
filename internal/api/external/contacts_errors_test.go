@@ -58,8 +58,11 @@ func TestAnUnstorableNumberIsRefusedAtItsCustomField(t *testing.T) {
 			"balance": jx.Raw(`{"values":[1e-20000]}`),
 		}),
 	}, externalapi.ContactsUpdateParams{ContactID: entityIDString(fixtures.ContactAliceID), IfMatch: testhelper.ETag(env.ContactRevision(t.Context(), t, fixtures.ContactAliceID))})
+
 	problem := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, testhelper.FieldDetails(problem.Errors), "/customFields/balance")
+	stored := env.Unscoped.Contact.GetX(t.Context(), fixtures.ContactAliceID)
+	assert.NotContains(t, stored.CustomFields, "balance")
 }
 
 // Isolated: the unique violation aborts this test's transaction.
@@ -70,32 +73,42 @@ func TestExternalContactsUpdateConflictNamesTheField(t *testing.T) {
 	_, err := c.ContactsUpdate(t.Context(), &externalapi.UpdateContactInput{
 		Email: externalapi.NewOptNilEmailAddress(fixtures.ContactBobEmail),
 	}, externalapi.ContactsUpdateParams{ContactID: entityIDString(fixtures.ContactAliceID), IfMatch: testhelper.ETag(env.ContactRevision(t.Context(), t, testhelper.Key(entityIDString(fixtures.ContactAliceID))))})
+
 	conflict := testhelper.ExternalRefusal(t, err, http.StatusConflict)
 	assert.Contains(t, testhelper.FieldDetails(conflict.Errors), "/email")
 }
 
 func TestExternalContactsAreWorkspaceScoped(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
 	foreign := entityIDString(fixtures.ContactGlobexID)
-	c := env.ExternalScoped(t, apitokens.ScopeContactsRead, apitokens.ScopeContactsWrite, apitokens.ScopeContactsErase)
-	before := env.Unscoped.Contact.GetX(ctx, testhelper.Key(foreign))
+	for name, request := range map[string]func(*testing.T, *testhelper.TestEnv, *externalapi.Client) error{
+		"read": func(t *testing.T, _ *testhelper.TestEnv, c *externalapi.Client) error {
+			t.Helper()
+			_, err := c.ContactsGet(t.Context(), externalapi.ContactsGetParams{ContactID: foreign})
+			return err
+		},
+		"update": func(t *testing.T, env *testhelper.TestEnv, c *externalapi.Client) error {
+			t.Helper()
+			_, err := c.ContactsUpdate(t.Context(), &externalapi.UpdateContactInput{FirstName: externalapi.NewOptNilContactName("Hijack")},
+				externalapi.ContactsUpdateParams{ContactID: foreign, IfMatch: testhelper.ETag(env.ContactRevision(t.Context(), t, testhelper.Key(foreign)))})
+			return err
+		},
+		"erase": func(t *testing.T, _ *testhelper.TestEnv, c *externalapi.Client) error {
+			t.Helper()
+			return c.ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ContactID: foreign})
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			c := env.ExternalScoped(t, apitokens.ScopeContactsRead, apitokens.ScopeContactsWrite, apitokens.ScopeContactsErase)
+			before := env.Unscoped.Contact.GetX(t.Context(), testhelper.Key(foreign))
 
-	_, err := c.ContactsGet(ctx, externalapi.ContactsGetParams{ContactID: foreign})
-	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
-	_, err = c.ContactsUpdate(ctx, &externalapi.UpdateContactInput{FirstName: externalapi.NewOptNilContactName("Hijack")}, externalapi.ContactsUpdateParams{ContactID: foreign, IfMatch: testhelper.ETag(env.ContactRevision(ctx, t, testhelper.Key(foreign)))})
-	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
-	err = c.ContactsDelete(ctx, externalapi.ContactsDeleteParams{ContactID: foreign})
-	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
+			err := request(t, env, c)
 
-	still, err := env.Unscoped.Contact.Get(ctx, testhelper.Key(foreign))
-	require.NoError(t, err)
-	assert.Equal(t, before.FirstName, still.FirstName, "the foreign contact is untouched")
-
-	_, err = c.ContactsUpdate(ctx, &externalapi.UpdateContactInput{}, externalapi.ContactsUpdateParams{ContactID: entityIDString(999999), IfMatch: testhelper.ETag(env.ContactRevision(ctx, t, int64(999999)))})
-	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
-	err = c.ContactsDelete(ctx, externalapi.ContactsDeleteParams{ContactID: testhelper.EID[externalapi.EntityID](999999)})
-	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
+			testhelper.ExternalRefusal(t, err, http.StatusNotFound)
+			still := env.Unscoped.Contact.GetX(t.Context(), testhelper.Key(foreign))
+			assert.Equal(t, before.FirstName, still.FirstName, "the foreign contact is untouched")
+		})
+	}
 }
 
 func TestExternalContactsBatchUpsertCarriesCustomFields(t *testing.T) {

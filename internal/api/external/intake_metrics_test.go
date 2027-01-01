@@ -3,6 +3,7 @@ package external_test
 import (
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -61,26 +62,59 @@ func TestABackfillOfTheExternalAPIIsCountedWritten(t *testing.T) {
 	assert.InDelta(t, 1, value("ingest_events_written_total", apiDoor), 0)
 }
 
-// A Contact the API creates, edits and erases is counted under the origin api, and an edit that
-// changes nothing counts no write.
+// contactWrites are the counted Contact writes of the origin api, by operation.
+func contactWrites(value func(string, map[string]string) float64) map[string]float64 {
+	return lo.SliceToMap([]string{"created", "updated", "erased", "merged"}, func(op string) (string, float64) {
+		return op, value("contacts_writes_total", map[string]string{"op": op, "origin": "api"})
+	})
+}
+
+// A Contact the API creates, edits and erases is counted under the origin api, and no other.
 func TestContactWritesOfTheExternalAPIAreCountedByOperation(t *testing.T) {
-	env := testhelper.Setup(t)
-	metricstest.StartMetrics(t)
-	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite, apitokens.ScopeContactsErase)
-	ctx := t.Context()
+	bob := entityIDString(fixtures.ContactBobID)
+	for name, tc := range map[string]struct {
+		write func(*testing.T, *testhelper.TestEnv, *externalapi.Client) error
+		want  map[string]float64
+	}{
+		"a create": {
+			write: func(t *testing.T, _ *testhelper.TestEnv, c *externalapi.Client) error {
+				t.Helper()
+				_, err := c.ContactsCreate(t.Context(), &externalapi.CreateContactInput{Email: externalapi.NewOptNilEmailAddress("new-person@example.com")},
+					externalapi.ContactsCreateParams{})
+				return err
+			},
+			want: map[string]float64{"created": 1, "updated": 0, "erased": 0, "merged": 0},
+		},
+		"an edit": {
+			write: func(t *testing.T, env *testhelper.TestEnv, c *externalapi.Client) error {
+				t.Helper()
+				_, err := c.ContactsUpdate(t.Context(), &externalapi.UpdateContactInput{FirstName: externalapi.NewOptNilContactName("Renamed")},
+					externalapi.ContactsUpdateParams{ContactID: bob, IfMatch: testhelper.ETag(env.ContactRevision(t.Context(), t, fixtures.ContactBobID))})
+				return err
+			},
+			want: map[string]float64{"created": 0, "updated": 1, "erased": 0, "merged": 0},
+		},
+		"an erasure": {
+			write: func(t *testing.T, _ *testhelper.TestEnv, c *externalapi.Client) error {
+				t.Helper()
+				return c.ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ContactID: bob})
+			},
+			want: map[string]float64{"created": 0, "updated": 0, "erased": 1, "merged": 0},
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			metricstest.StartMetrics(t)
+			c := env.ExternalScoped(t, apitokens.ScopeContactsWrite, apitokens.ScopeContactsErase)
 
-	created, err := c.ContactsCreate(ctx, &externalapi.CreateContactInput{Email: externalapi.NewOptNilEmailAddress("new-person@example.com")}, externalapi.ContactsCreateParams{})
-	require.NoError(t, err)
-	_, err = c.ContactsUpdate(ctx, &externalapi.UpdateContactInput{FirstName: externalapi.NewOptNilContactName("Renamed")},
-		externalapi.ContactsUpdateParams{ContactID: entityIDString(fixtures.ContactBobID), IfMatch: testhelper.ETag(env.ContactRevision(ctx, t, testhelper.Key(entityIDString(fixtures.ContactBobID))))})
-	require.NoError(t, err)
-	err = c.ContactsDelete(ctx, externalapi.ContactsDeleteParams{ContactID: created.Response.ID})
-	require.NoError(t, err)
+			err := tc.write(t, env, c)
 
-	value := metricstest.ScrapeMetrics(t).Reader(t)
-	for op, want := range map[string]float64{"created": 1, "updated": 1, "erased": 1, "merged": 0} {
-		got := value("contacts_writes_total", map[string]string{"op": op, "origin": "api"})
-		assert.InDelta(t, want, got, 0, op)
+			require.NoError(t, err)
+			value := metricstest.ScrapeMetrics(t).Reader(t)
+			counted := contactWrites(value)
+			assert.Equal(t, tc.want, counted)
+			manual := value("contacts_writes_total", map[string]string{"op": "created", "origin": "manual"})
+			assert.Zero(t, manual)
+		})
 	}
-	assert.Zero(t, value("contacts_writes_total", map[string]string{"op": "created", "origin": "manual"}))
 }

@@ -3193,3 +3193,20 @@
   role: member
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+- id: 4810000 # fixture: PeopleDeskOwnerMembership
+  source: creator
+  user_id: 4810000
+  workspace_id: 4810000
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# PeopleDesk: the leaver, whom the Owner Deactivated.
+- id: 4810001 # fixture: PeopleDeskLeaverMembership
+  source: invitation
+  user_id: 4810001
+  workspace_id: 4810000
+  role: member
+  deactivated_at: '{{daysAgo 1}}'
+  deactivated_by: 4810000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

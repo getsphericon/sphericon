@@ -56,6 +56,7 @@ func TestSiteEventsList(t *testing.T) {
 		eid(fixtures.EventEventLogClickID), eid(fixtures.EventEventLogErasedClickID), eid(fixtures.EventEventLogErasedTelegramClickID),
 		eid(fixtures.EventEventLogNamelessClickID), eid(fixtures.EventEventLogBouncedID), eid(fixtures.EventEventLogCreatedID),
 		eid(fixtures.EventEventLogTrialAnonymousID), eid(fixtures.EventEventLogTrialAgainID), eid(fixtures.EventEventLogTrialID),
+		eid(fixtures.EventEventLogVerifiedID),
 	}, eventIDs(log.Items))
 }
 
@@ -86,6 +87,8 @@ func TestSiteEventsListTypesTheSystemEvents(t *testing.T) {
 		facts[eid(fixtures.EventEventLogBouncedID)])
 	assert.JSONEq(t, `{"action":"contact.created","channel":null,"properties":{"createdVia":"api"}}`,
 		facts[eid(fixtures.EventEventLogCreatedID)])
+	assert.JSONEq(t, `{"action":"email.verified","channel":"email","properties":{"via":"server"}}`,
+		facts[eid(fixtures.EventEventLogVerifiedID)])
 }
 
 func TestSiteEventsListFilters(t *testing.T) {
@@ -137,7 +140,7 @@ func TestSiteEventsActions(t *testing.T) {
 	result, err := lea.SiteEventsActions(t.Context(), params)
 
 	require.NoError(t, err)
-	assert.Equal(t, []string{"contact.created", "email.bounced", "message.clicked", "trial_extended"}, result.Actions)
+	assert.Equal(t, []string{"contact.created", "email.bounced", "email.verified", "message.clicked", "trial_extended"}, result.Actions)
 }
 
 func TestSiteEventsActionsIsClosedToAnotherWorkspacesMember(t *testing.T) {

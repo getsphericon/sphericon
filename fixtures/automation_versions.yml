@@ -5590,3 +5590,26 @@
   updated_at: '2026-01-01 00:00:00'
   entry_policy: once
   cooldown_seconds: 3600
+# PeopleDesk's two Automations.
+- id: 4810000
+  automation_id: 4810000
+  trigger_action: email.verified
+  version: 1
+  publication_state: live
+  steps: '{"id":"7b1c1f0e-3a55-5d0b-9f43-0d6d3a0f4810","steps":[{"id":"2f8f2a1c-6b0e-5c0a-8d2e-4a1e8c9b4810","type":"apply_tag","tag":"welcomed"}]}'
+  workspace_id: 4810000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  entry_policy: once
+  cooldown_seconds: 3600
+- id: 4810001
+  automation_id: 4810001
+  trigger_action: authored.signup
+  version: 1
+  publication_state: draft
+  steps: '{"id":"27d0aab4-da6a-4c0d-8d0b-4adbad738112","steps":[{"body":"\u003c!DOCTYPE html\u003e\n\u003chtml xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\"\u003e\n\u003chead\u003e\n\u003cmeta charset=\"utf-8\"\u003e\n\u003cmeta name=\"viewport\" content=\"width=device-width, initial-scale=1\"\u003e\n\u003cmeta name=\"x-apple-disable-message-reformatting\"\u003e\n\u003cmeta name=\"color-scheme\" content=\"light\"\u003e\n\u003cmeta name=\"supported-color-schemes\" content=\"light\"\u003e\n\u003ctitle\u003e\u003c/title\u003e\n\u003c/head\u003e\n\u003cbody style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\"\u003e\n\u003cdiv style=\"display:none;overflow:hidden;line-height:1px;opacity:0;max-height:0;max-width:0;mso-hide:all\"\u003eA gift inside ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌\u003c/div\u003e\n\u003ctable role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"\u003e\u003ctr\u003e\u003ctd align=\"center\" style=\"padding:24px 0\"\u003e\n\u003c!--[if mso]\u003e\u003ctable role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"\u003e\u003ctr\u003e\u003ctd\u003e\u003c![endif]--\u003e\n\u003ctable role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\"\u003e\n\u003ctr\u003e\u003ctd style=\"padding:0 24px;font-family:Arial, sans-serif;color:#202124;font-size:16px;line-height:1.5\"\u003e\u003cp style=\"margin:0 0 12px\"\u003eHello {{`{{ first_name }}`}}\u003c/p\u003e\u003c/td\u003e\u003c/tr\u003e\n\u003c/table\u003e\n\u003c!--[if mso]\u003e\u003c/td\u003e\u003c/tr\u003e\u003c/table\u003e\u003c![endif]--\u003e\n\u003c/td\u003e\u003c/tr\u003e\u003c/table\u003e\n\u003c/body\u003e\n\u003c/html\u003e\n","doc":[{"type":"paragraph","content":[{"text":"Hello ","type":"text","styles":{}},{"type":"variable","props":{"name":"first_name"}}]}],"id":"179592fd-3c70-442b-9af7-500350ded77c","previewText":"A gift inside","style":{"backgroundColor":"#ffffff","textColor":"#202124","accentColor":"#1a73e8","buttonTextColor":"#ffffff","headingFont":"Arial, sans-serif","bodyFont":"Arial, sans-serif","buttonRadius":4},"subject":"Hi","type":"email"}]}'
+  workspace_id: 4810000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  entry_policy: once
+  cooldown_seconds: 3600

@@ -191,3 +191,11 @@
   workspace_id: 4800014
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# PeopleDesk: a definition changed once, so a Revision read before that is an old one (internal/api/external
+# conditional_updates_test.go).
+- id: 4810000 # fixture: TopicPeopleDeskRevised
+  revision: 2
+  name: Revised
+  workspace_id: 4810000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

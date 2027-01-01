@@ -29,19 +29,47 @@ func TestExternalContactsEraseByEmailErasesTheContact(t *testing.T) {
 
 // The scope is needed, and an address nothing holds, or only another Workspace, succeeds.
 func TestExternalPrivacyErasureNeedsTheScopeAndNoKnownAddress(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	c := initechClient(t, env, "contacts:erase")
+	for name, tc := range map[string]struct {
+		client   func(*testing.T, *testhelper.TestEnv) *externalapi.Client
+		address  string
+		answered func(*testing.T, error)
+	}{
+		"an address nothing holds succeeds": {
+			func(t *testing.T, env *testhelper.TestEnv) *externalapi.Client {
+				t.Helper()
+				return initechClient(t, env, "contacts:erase")
+			}, "nobody@initech.test", acceptedEvent,
+		},
+		"a token without the erase scope is refused": {
+			func(t *testing.T, env *testhelper.TestEnv) *externalapi.Client {
+				t.Helper()
+				return initechClient(t, env, "contacts:write")
+			}, fixtures.ContactErasableEmail, forbidden,
+		},
+		"another Workspace's token succeeds and the Contact stays": {
+			func(t *testing.T, env *testhelper.TestEnv) *externalapi.Client {
+				t.Helper()
+				return env.ExternalScoped(t, apitokens.ScopeContactsErase)
+			}, fixtures.ContactErasableEmail, acceptedEvent,
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			c := tc.client(t, env)
 
-	err := c.PrivacyErasuresCreate(ctx, &externalapi.PrivacyErasureInput{Address: "nobody@initech.test"}, externalapi.PrivacyErasuresCreateParams{})
-	require.NoError(t, err)
+			err := c.PrivacyErasuresCreate(t.Context(), &externalapi.PrivacyErasureInput{Address: tc.address}, externalapi.PrivacyErasuresCreateParams{})
 
-	err = initechClient(t, env, "contacts:write").PrivacyErasuresCreate(ctx, &externalapi.PrivacyErasureInput{Address: fixtures.ContactErasableEmail}, externalapi.PrivacyErasuresCreateParams{})
+			tc.answered(t, err)
+			kept := env.Unscoped.Contact.Query().Where(contact.ID(fixtures.ContactErasableID)).ExistX(t.Context())
+			assert.True(t, kept)
+		})
+	}
+}
+
+// forbidden requires the refusal of a token without the scope.
+func forbidden(t *testing.T, err error) {
+	t.Helper()
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-
-	err = env.ExternalScoped(t, apitokens.ScopeContactsErase).PrivacyErasuresCreate(ctx, &externalapi.PrivacyErasureInput{Address: fixtures.ContactErasableEmail}, externalapi.PrivacyErasuresCreateParams{})
-	require.NoError(t, err)
-	assert.True(t, env.Unscoped.Contact.Query().Where(contact.ID(fixtures.ContactErasableID)).ExistX(ctx), "another Workspace's Contact stays")
 }
 
 // A visitor bound to a Contact erases that Contact, by the same rules as by id.

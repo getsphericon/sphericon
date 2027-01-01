@@ -56,3 +56,9 @@
   receipt_key: 42fb9a943c928ee8893a5cd63c3feca1e8ac10df5dbf77e508505d0490ef11a0
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+# PeopleDesk's load took the Event with client event id "warned-unknown" already: the digest of
+# [4810000, "event.collected", "api:4810000:warned-unknown"].
+- id: 4810000
+  receipt_key: 97ea49b5015f1d12616b745ab8d01259cf74afcc657b221742ddad3dfe87478d
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'

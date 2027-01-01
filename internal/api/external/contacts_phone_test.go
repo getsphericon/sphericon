@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/contact"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -65,13 +66,15 @@ func TestExternalContactsUpdateReadsALocalPhoneWithTheCountryItSets(t *testing.T
 	assert.Equal(t, "+79991234567", got.Response.Phone.Value)
 }
 
-func TestExternalContactsRefuseAPhoneThatIsNoNumber(t *testing.T) {
-	cases := []struct{ name, phone string }{
-		{"not a number", "call me maybe"},
-		{"local, and the Contact has no country", "415 555 0100"},
-		{"with an extension", "+1 415 555 0100 ext. 12"},
-	}
-	for _, tc := range cases {
+// unusablePhones are texts that are no phone number a Contact can store.
+var unusablePhones = []struct{ name, phone string }{
+	{"not a number", "call me maybe"},
+	{"local, and the Contact has no country", "415 555 0100"},
+	{"with an extension", "+1 415 555 0100 ext. 12"},
+}
+
+func TestExternalContactsCreateRefusesAPhoneThatIsNoNumber(t *testing.T) {
+	for _, tc := range unusablePhones {
 		t.Run(tc.name, func(t *testing.T) {
 			env := testhelper.Setup(t)
 			c := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
@@ -80,13 +83,29 @@ func TestExternalContactsRefuseAPhoneThatIsNoNumber(t *testing.T) {
 				Email: externalapi.NewOptNilEmailAddress("bad.phone@example.com"),
 				Phone: externalapi.NewOptNilString(tc.phone),
 			}, externalapi.ContactsCreateParams{})
+
 			refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 			assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/phone")
+			stored, err := env.Unscoped.Contact.Query().Where(contact.Email("bad.phone@example.com")).Exist(t.Context())
+			require.NoError(t, err)
+			assert.False(t, stored)
+		})
+	}
+}
 
-			_, err = c.ContactsUpdate(t.Context(), &externalapi.UpdateContactInput{
-				Phone: externalapi.NewOptNilString(tc.phone),
-			}, externalapi.ContactsUpdateParams{ContactID: entityIDString(fixtures.ContactAliceID), IfMatch: testhelper.ETag(env.ContactRevision(t.Context(), t, testhelper.Key(entityIDString(fixtures.ContactAliceID))))})
+func TestExternalContactsUpdateRefusesAPhoneThatIsNoNumber(t *testing.T) {
+	for _, tc := range unusablePhones {
+		t.Run(tc.name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			c := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
+			before := env.Unscoped.Contact.GetX(t.Context(), fixtures.ContactAliceID)
+
+			_, err := c.ContactsUpdate(t.Context(), &externalapi.UpdateContactInput{Phone: externalapi.NewOptNilString(tc.phone)},
+				externalapi.ContactsUpdateParams{ContactID: entityIDString(fixtures.ContactAliceID), IfMatch: testhelper.ETag(before.Revision)})
+
 			testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
+			stored := env.Unscoped.Contact.GetX(t.Context(), fixtures.ContactAliceID)
+			assert.Equal(t, before.Phone, stored.Phone)
 		})
 	}
 }

@@ -3267,3 +3267,20 @@
   updated_at: '2026-01-01 00:00:00'
   email_verified_at: '2026-01-01 00:00:00'
   email_proven_at: '2026-01-01 00:00:00'
+- id: 4810000 # fixture: PeopleDeskOwner
+  name: PeopleDesk owner
+  email: owner@peopledesk.test
+  password_hash: '{{argonHash "password"}}'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# PeopleDesk: someone already Deactivated there.
+- id: 4810001 # fixture: PeopleDeskLeaver
+  name: PeopleDesk leaver
+  email: leaver@peopledesk.test
+  password_hash: '{{argonHash "password"}}'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

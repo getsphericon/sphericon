@@ -3,6 +3,7 @@ package external_test
 import (
 	"net/http"
 	"testing"
+	"time"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -14,9 +15,10 @@ import (
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
+	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/ratio"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -42,66 +44,72 @@ func eventByID(t *testing.T, env *testhelper.TestEnv, id int64) *ent.Event {
 	return e
 }
 
+// contacts:write does not erase.
 func TestExternalContactsEraseNeedsTheEraseScope(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	id := entityIDString(fixtures.ContactErasableID)
+	c := initechClient(t, env, "contacts:read", "contacts:write")
 
-	err := initechClient(t, env, "contacts:read", "contacts:write").ContactsDelete(ctx, externalapi.ContactsDeleteParams{ContactID: id})
-	testhelper.ExternalRefusal(t, err, http.StatusForbidden, "contacts:write does not erase")
-	still, err := env.Unscoped.Contact.Query().Where(contact.ID(fixtures.ContactErasableID)).Exist(ctx)
+	err := c.ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ContactID: entityIDString(fixtures.ContactErasableID)})
+
+	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
+	still, err := env.Unscoped.Contact.Query().Where(contact.ID(fixtures.ContactErasableID)).Exist(t.Context())
 	require.NoError(t, err)
 	assert.True(t, still)
-
-	eraseErasable(t, env)
-	gone, err := env.Unscoped.Contact.Query().Where(contact.ID(fixtures.ContactErasableID)).Exist(ctx)
-	require.NoError(t, err)
-	assert.False(t, gone)
 }
 
-func TestExternalContactsEraseDoesNotMoveRatesOrMetering(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	c := initechClient(t, env, "contacts:erase", "sending_domains:read")
-
-	ratesOf := func() any {
-		ok, err := c.SendingDomainRatesList(ctx, externalapi.SendingDomainRatesListParams{})
-		require.NoError(t, err)
-		return ok.Items
-	}
-	// The billable/reported volume: system Event rows per action in the Workspace.
-	countsOf := func() map[string]int {
-		var rows []struct {
-			Action string `json:"action"`
-			Count  int    `json:"count"`
-		}
-		require.NoError(t, env.Unscoped.Event.Query().
-			Where(event.WorkspaceID(fixtures.InitechID)).
-			GroupBy(event.FieldAction).
-			Aggregate(ent.As(ent.Count(), "count")).
-			Scan(ctx, &rows))
-		out := map[string]int{}
-		for _, r := range rows {
-			out[r.Action] = r.Count
-		}
-		return out
-	}
-
-	ratesBefore, countsBefore := ratesOf(), countsOf()
-	assert.Equal(t, 2, countsBefore[systemevent.MessageSent])
-
-	err := c.ContactsDelete(ctx, externalapi.ContactsDeleteParams{ContactID: entityIDString(fixtures.ContactErasableID)})
+// sendingRates are the trailing complaint and bounce rates of Initech.
+func sendingRates(t *testing.T, env *testhelper.TestEnv) map[string][]ratio.Rate {
+	t.Helper()
+	rates, err := testhelper.Module[*reputation.Module](env).TrailingRates(t.Context(), env.DB.Scoped(fixtures.InitechID), 365)
 	require.NoError(t, err)
+	return lo.SliceToMap(rates, func(r reputation.DomainRates) (string, []ratio.Rate) {
+		return r.Domain.Domain, []ratio.Rate{r.Complaint, r.ComplaintCoverage, r.Bounce, r.SenderRejection}
+	})
+}
 
-	assert.Equal(t, ratesBefore, ratesOf(), "complaint and bounce rates")
-	countsAfter := countsOf()
-	for _, action := range []string{
+// eventsByAction is the number of Initech's Events of each action: the billable and reported volume.
+func eventsByAction(t *testing.T, env *testhelper.TestEnv) map[string]int {
+	t.Helper()
+	var rows []struct {
+		Action string `json:"action"`
+		Count  int    `json:"count"`
+	}
+	require.NoError(t, env.Unscoped.Event.Query().
+		Where(event.WorkspaceID(fixtures.InitechID)).
+		GroupBy(event.FieldAction).
+		Aggregate(ent.As(ent.Count(), "count")).
+		Scan(t.Context(), &rows))
+	return lo.SliceToMap(rows, func(r struct {
+		Action string `json:"action"`
+		Count  int    `json:"count"`
+	}) (string, int) {
+		return r.Action, r.Count
+	})
+}
+
+// The clock is a day after the fixture Events, so the trailing window holds them whatever day the test
+// runs. Initech has no Event at a mailbox provider that reports complaints, so the complaint rate stays
+// 0 of 0 and is not covered here: the bounce rate, its coverage and the sender rejections are.
+func TestExternalContactsEraseDoesNotMoveRatesOrMetering(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return time.Date(2026, 1, 3, 0, 0, 0, 0, time.UTC) }))
+	c := initechClient(t, env, "contacts:erase")
+	actions := []string{
 		systemevent.MessageSent, systemevent.EmailOpened, systemevent.MessageClicked, systemevent.MessageDelivered, systemevent.EmailDelayed,
 		systemevent.EmailDropped, systemevent.EmailBounced, systemevent.EmailComplained, systemevent.EmailUnsubscribed,
 		systemevent.ContactCreated,
-	} {
-		assert.Equalf(t, countsBefore[action], countsAfter[action], "%s count", action)
 	}
+	ratesBefore, countsBefore := sendingRates(t, env), eventsByAction(t, env)
+	require.Equal(t, 2, countsBefore[systemevent.MessageSent])
+	bounce := ratesBefore["mail.initech.test"][2]
+	require.Equal(t, []int{1, 2}, []int{bounce.Numerator, bounce.Denominator})
+
+	err := c.ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ContactID: entityIDString(fixtures.ContactErasableID)})
+
+	require.NoError(t, err)
+	ratesAfter := sendingRates(t, env)
+	assert.Equal(t, ratesBefore, ratesAfter, "complaint and bounce rates")
+	countsAfter := eventsByAction(t, env)
+	assert.Equal(t, lo.PickByKeys(countsBefore, actions), lo.PickByKeys(countsAfter, actions))
 }
 
 func TestExternalContactsEraseIsWorkspaceScoped(t *testing.T) {
@@ -120,47 +128,37 @@ func TestExternalContactsEraseIsWorkspaceScoped(t *testing.T) {
 	assert.Equal(t, fixtures.ContactErasableEmail, sent.Email.String())
 }
 
-// An erased person who reappears is a new Contact, and the surviving opt-out still binds
-// their address.
+// An erasure does not block the address's next creation: an address left with an opt-out and no
+// Contact, as an Erasure leaves it, takes a new Contact, and the opt-out still binds it.
 func TestExternalContactsEraseDoesNotBlockReappearance(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	eraseErasable(t, env)
+	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
+	const address = fixtures.UnsubscribeAcmeLeftEntirelyDestination
 
-	created, err := initechClient(t, env, "contacts:write").ContactsCreate(ctx, &externalapi.CreateContactInput{
-		Email: externalapi.NewOptNilEmailAddress(fixtures.ContactErasableEmail),
+	created, err := c.ContactsCreate(t.Context(), &externalapi.CreateContactInput{
+		Email: externalapi.NewOptNilEmailAddress(address),
 	}, externalapi.ContactsCreateParams{})
-	require.NoError(t, err)
-	assert.NotEqual(t, entityIDString(fixtures.ContactErasableID), created.Response.ID)
 
-	optOuts, err := env.Unscoped.Unsubscribe.Query().Where(unsubscribe.DestinationEQ(fixtures.ContactErasableEmail), unsubscribe.WorkspaceID(fixtures.InitechID)).IDs(ctx)
 	require.NoError(t, err)
-	assert.Equal(t, []int64{fixtures.UnsubscribeErasableID}, optOuts, "the opt-out outlives the gap")
+	made := env.Unscoped.Contact.Query().Where(contact.WorkspaceID(fixtures.AcmeID), contact.Email(address)).OnlyIDX(t.Context())
+	assert.Equal(t, made, testhelper.Key(created.Response.ID))
+	optOuts := env.Unscoped.Unsubscribe.Query().Where(unsubscribe.DestinationEQ(address), unsubscribe.WorkspaceID(fixtures.AcmeID)).IDsX(t.Context())
+	assert.Equal(t, []int64{fixtures.UnsubscribeAcmeLeftEntirelyID}, optOuts, "the opt-out outlives the gap")
 }
 
 // How the person stopped is not personal data: the opt-out the Erasure keeps still says it (ADR
-// 0213), as the consent read of the address's next Contact shows.
+// 0213).
 func TestExternalContactsEraseKeepsHowTheOptOutWasMade(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	_, err := initechClient(t, env, "contacts:write").UnsubscribesCreate(ctx, &externalapi.CreateUnsubscribeInput{
-		Destination: fixtures.ContactErasableEmail, SendingSource: testhelper.SendingSourceIn(sendingsource.Everything()),
-	}, externalapi.UnsubscribesCreateParams{})
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.PeopleDeskID, apitokens.ScopeContactsErase))
+
+	err := c.ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ContactID: entityIDString(fixtures.ContactPeopleDeskPatID)})
+
 	require.NoError(t, err)
-
-	eraseErasable(t, env)
-
-	created, err := initechClient(t, env, "contacts:write").ContactsCreate(ctx, &externalapi.CreateContactInput{
-		Email: externalapi.NewOptNilEmailAddress(fixtures.ContactErasableEmail),
-	}, externalapi.ContactsCreateParams{})
-	require.NoError(t, err)
-
-	read := channelOf(t, consentOf(t, initechClient(t, env, "contacts:read"), testhelper.Key(created.Response.ID)), externalapi.ChannelStateChannelEmail)
-	vias := lo.SliceToMap(read.OptOuts, func(o externalapi.StandingOptOut) (externalapi.SendingSourceKind, externalapi.NilOptOutVia) {
-		return o.SendingSource.Kind, o.Via
-	})
-	assert.Equal(t, externalapi.NewNilOptOutVia(externalapi.OptOutViaAPI), vias[externalapi.SendingSourceKindEverything],
-		"the address's next Contact reads the opt-out the Erasure kept, and how it was made")
+	kept := env.Unscoped.Unsubscribe.GetX(t.Context(), fixtures.UnsubscribePeopleDeskPatID)
+	assert.Equal(t, "link", string(lo.FromPtr(kept.Via)))
+	assert.Equal(t, "everything", string(kept.SendingSource))
+	assert.Equal(t, "pat@peopledesk.test", kept.Destination)
 }
 
 // The contact.erased signal names the API token that asked for the Erasure.

@@ -27,85 +27,88 @@ var (
 	createdUnproven  = []externalapi.ContactCreateWarning{externalapi.ContactCreateWarningEmailNotVerified}
 )
 
-func TestExternalCreateWarnsOfAnAddressItLeavesNotVerified(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := relocationClient(t, env)
-	create := func(in externalapi.CreateContactInput) []externalapi.ContactCreateWarning {
-		// test writes: the create is the operation under test
-		made, err := c.ContactsCreate(t.Context(), &in, externalapi.ContactsCreateParams{})
-		require.NoError(t, err)
-		return made.Response.Warnings
-	}
-
-	silent := create(externalapi.CreateContactInput{Email: externalapi.NewOptNilEmailAddress("silent@verified.example.com")})
-	denied := create(externalapi.CreateContactInput{
-		Email: externalapi.NewOptNilEmailAddress("denied@verified.example.com"), EmailVerified: externalapi.NewOptBool(false),
-	})
-	verified := create(externalapi.CreateContactInput{
-		Email: externalapi.NewOptNilEmailAddress("said@verified.example.com"), EmailVerified: externalapi.NewOptBool(true),
-	})
-	noAddress := create(externalapi.CreateContactInput{SubjectID: externalapi.NewOptNilString("no-address")})
-
-	assert.Equal(t, createdUnproven, silent)
-	assert.Equal(t, createdUnproven, denied)
-	assert.Equal(t, []externalapi.ContactCreateWarning{}, verified)
-	assert.Equal(t, []externalapi.ContactCreateWarning{}, noAddress)
+// createWarnings creates the Contact and returns what the answer warns of.
+func createWarnings(t *testing.T, c *externalapi.Client, in *externalapi.CreateContactInput) externalapi.CreatedContact {
+	t.Helper()
+	// test writes: the create is the operation under test
+	made, err := c.ContactsCreate(t.Context(), in, externalapi.ContactsCreateParams{})
+	require.NoError(t, err)
+	return made.Response
 }
 
-func TestExternalBatchWarnsOfANewAddressItLeavesNotVerified(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := relocationClient(t, env)
+func TestExternalCreateWarnsOfAnAddressItLeavesNotVerified(t *testing.T) {
+	email := externalapi.NewOptNilEmailAddress
+	for name, tc := range map[string]struct {
+		form externalapi.CreateContactInput
+		want []externalapi.ContactCreateWarning
+	}{
+		"silent":     {externalapi.CreateContactInput{Email: email("silent@verified.example.com")}, createdUnproven},
+		"denied":     {externalapi.CreateContactInput{Email: email("denied@verified.example.com"), EmailVerified: externalapi.NewOptBool(false)}, createdUnproven},
+		"verified":   {externalapi.CreateContactInput{Email: email("said@verified.example.com"), EmailVerified: externalapi.NewOptBool(true)}, []externalapi.ContactCreateWarning{}},
+		"no address": {externalapi.CreateContactInput{SubjectID: externalapi.NewOptNilString("no-address")}, []externalapi.ContactCreateWarning{}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			c := relocationClient(t, env)
 
-	created := upsertOne(t, c, &externalapi.UpsertContactInput{Email: externalapi.NewOptNilEmailAddress("silent@verified.example.com")})
-	consented := upsertOne(t, c, &externalapi.UpsertContactInput{
-		Email: externalapi.NewOptNilEmailAddress("consented@verified.example.com"), EmailConsent: emailConsentAt(time.Time{}),
-	})
-	filled := upsertOne(t, c, &externalapi.UpsertContactInput{
-		Phone: externalapi.NewOptNilString(fixtures.ContactStarkPhoneOnlyPhone), Email: externalapi.NewOptNilEmailAddress("filled@verified.example.com"),
-	})
-	replaced := upsertOne(t, c, &externalapi.UpsertContactInput{
-		SubjectID: externalapi.NewOptNilString("verified-1"), Email: externalapi.NewOptNilEmailAddress("moved@verified.example.com"),
-	})
-	verified := upsertOne(t, c, &externalapi.UpsertContactInput{
-		Email: externalapi.NewOptNilEmailAddress("said@verified.example.com"), EmailVerified: externalapi.NewOptBool(true),
-	})
+			created := createWarnings(t, c, &tc.form)
 
-	assert.Equal(t, externalapi.ContactBatchStatusCreated, created.Status)
-	assert.Equal(t, batchNotVerified, created.Warnings)
-	assert.Equal(t, batchNotVerified, consented.Warnings, "a consent verifies no address")
-	assert.Equal(t, externalapi.ContactBatchStatusUpdated, filled.Status)
-	assert.Equal(t, batchNotVerified, filled.Warnings)
-	assert.Equal(t, batchNotVerified, replaced.Warnings)
-	assert.Empty(t, verified.Warnings)
+			assert.Equal(t, tc.want, created.Warnings)
+		})
+	}
 }
 
 // Only a new address is news: a repeated sync of an address the Contact holds is not warned of again,
 // and neither is one that brings no address.
-func TestExternalBatchDoesNotWarnOfAnAddressTheContactHolds(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := relocationClient(t, env)
+func TestExternalBatchWarnsOfANewAddressItLeavesNotVerified(t *testing.T) {
+	created, updated := externalapi.ContactBatchStatusCreated, externalapi.ContactBatchStatusUpdated
+	email := func(address string) externalapi.OptNilEmailAddress {
+		return externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(address))
+	}
+	subject := externalapi.NewOptNilString
+	for name, tc := range map[string]struct {
+		item     externalapi.UpsertContactInput
+		status   externalapi.ContactBatchStatus
+		warnings []externalapi.ContactBatchWarning
+	}{
+		"a new Contact": {externalapi.UpsertContactInput{Email: email("silent@verified.example.com")}, created, batchNotVerified},
+		"a consent verifies no address": {
+			externalapi.UpsertContactInput{Email: email("consented@verified.example.com"), EmailConsent: emailConsentAt(time.Time{})},
+			created, batchNotVerified,
+		},
+		"an address filled in": {
+			externalapi.UpsertContactInput{Phone: externalapi.NewOptNilString(fixtures.ContactStarkPhoneOnlyPhone), Email: email("filled@verified.example.com")},
+			updated, batchNotVerified,
+		},
+		"an address replaced": {externalapi.UpsertContactInput{SubjectID: subject("verified-1"), Email: email("moved@verified.example.com")}, updated, batchNotVerified},
+		"a verified address": {
+			externalapi.UpsertContactInput{Email: email("said@verified.example.com"), EmailVerified: externalapi.NewOptBool(true)},
+			created, nil,
+		},
+		"an address the Contact holds": {externalapi.UpsertContactInput{SubjectID: subject("replace-1"), Email: email(fixtures.ContactReplace1Email)}, updated, nil},
+		"no address":                   {externalapi.UpsertContactInput{SubjectID: subject("no-address")}, created, nil},
+		"an address not taken": {
+			externalapi.UpsertContactInput{Phone: externalapi.NewOptNilString(fixtures.ContactReplace1Phone), Email: email("another@verified.example.com")},
+			updated, nil,
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			c := relocationClient(t, env)
 
-	again := upsertOne(t, c, &externalapi.UpsertContactInput{
-		SubjectID: externalapi.NewOptNilString("replace-1"), Email: externalapi.NewOptNilEmailAddress(fixtures.ContactReplace1Email),
-	})
-	noAddress := upsertOne(t, c, &externalapi.UpsertContactInput{SubjectID: externalapi.NewOptNilString("no-address")})
-	notTaken := upsertOne(t, c, &externalapi.UpsertContactInput{
-		Phone: externalapi.NewOptNilString(fixtures.ContactReplace1Phone), Email: externalapi.NewOptNilEmailAddress("another@verified.example.com"),
-	})
+			result := upsertOne(t, c, &tc.item)
 
-	assert.Equal(t, externalapi.ContactBatchStatusUpdated, again.Status)
-	assert.Empty(t, again.Warnings)
-	assert.Equal(t, externalapi.ContactBatchStatusCreated, noAddress.Status)
-	assert.Empty(t, noAddress.Warnings)
-	assert.Equal(t, externalapi.ContactBatchStatusUpdated, notTaken.Status)
-	assert.Empty(t, notTaken.Warnings)
+			assert.Equal(t, tc.status, result.Status)
+			assert.ElementsMatch(t, tc.warnings, result.Warnings)
+		})
+	}
 }
 
 // The warning is a fact of the write: the Workspace's switch changes who is mailed, not what is said.
+// PeopleDesk has the rule off.
 func TestExternalWarnsOfAnUnverifiedAddressWithTheRuleOffToo(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
-	setVerifiedAddressRule(t, env, false)
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.PeopleDeskID, apitokens.ScopeContactsWrite))
 
 	created := upsertOne(t, c, &externalapi.UpsertContactInput{Email: externalapi.NewOptNilEmailAddress("silent@verified.example.com")})
 
@@ -115,24 +118,26 @@ func TestExternalWarnsOfAnUnverifiedAddressWithTheRuleOffToo(t *testing.T) {
 
 // A likely typo of the address is told as the batch tells it (ADR 0238), with the address it meant.
 func TestExternalCreateWarnsOfALikelyTypo(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := relocationClient(t, env)
-	create := func(email externalapi.EmailAddress) externalapi.CreatedContact {
-		// test writes: the create is the operation under test
-		made, err := c.ContactsCreate(t.Context(), &externalapi.CreateContactInput{
-			Email: externalapi.NewOptNilEmailAddress(email), EmailVerified: externalapi.NewOptBool(true),
-		}, externalapi.ContactsCreateParams{})
-		require.NoError(t, err)
-		return made.Response
+	for name, tc := range map[string]struct {
+		address   externalapi.EmailAddress
+		warnings  []externalapi.ContactCreateWarning
+		suggested externalapi.NilEmailAddress
+	}{
+		"a typo": {"jane@gmial.com", []externalapi.ContactCreateWarning{externalapi.ContactCreateWarningEmailTypo}, externalapi.NewNilEmailAddress("jane@gmail.com")},
+		"fine":   {"jane@verified.example.com", []externalapi.ContactCreateWarning{}, externalapi.NilEmailAddress{Null: true}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			c := relocationClient(t, env)
+
+			created := createWarnings(t, c, &externalapi.CreateContactInput{
+				Email: externalapi.NewOptNilEmailAddress(tc.address), EmailVerified: externalapi.NewOptBool(true),
+			})
+
+			assert.Equal(t, tc.warnings, created.Warnings)
+			assert.Equal(t, tc.suggested, created.SuggestedEmail)
+		})
 	}
-
-	typo := create("jane@gmial.com")
-	fine := create("jane@verified.example.com")
-
-	assert.Equal(t, []externalapi.ContactCreateWarning{externalapi.ContactCreateWarningEmailTypo}, typo.Warnings)
-	assert.Equal(t, externalapi.NewNilEmailAddress("jane@gmail.com"), typo.SuggestedEmail)
-	assert.Equal(t, []externalapi.ContactCreateWarning{}, fine.Warnings)
-	assert.True(t, fine.SuggestedEmail.IsNull())
 }
 
 // A PATCH that changes the address answers the Contact alone: `emailVerified` says it, and no warning does.
@@ -157,10 +162,9 @@ func TestExternalUpdateCarriesNoWarning(t *testing.T) {
 // after the person's registration, it verifies the address.
 func TestExternalVerifyAddressExample(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := relocationClient(t, env)
 	body, err := os.ReadFile("../../../src/examples/verify-address.json")
 	require.NoError(t, err)
-	before := readContact(t, c, fixtures.ContactVerifySampleID)
+	before := storedContact(t, env, fixtures.ContactVerifySampleID)
 
 	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/api/contacts/batch", bytes.NewReader(body))
 	req.Header.Set("Content-Type", "application/json")
@@ -168,8 +172,8 @@ func TestExternalVerifyAddressExample(t *testing.T) {
 	// test writes: the example is the operation under test
 	res := env.Serve(req)
 	require.Equal(t, http.StatusOK, res.Code, res.Body.String())
-	after := readContact(t, c, fixtures.ContactVerifySampleID)
 
-	assert.False(t, before.EmailVerified)
-	assert.True(t, after.EmailVerified)
+	assert.Nil(t, before.EmailVerifiedAt)
+	after := storedContact(t, env, fixtures.ContactVerifySampleID)
+	assert.NotNil(t, after.EmailVerifiedAt)
 }

@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/visitor"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
@@ -16,37 +17,41 @@ import (
 )
 
 // An anonymous Segment or RudderStack Visitor is erased by its anonymousId once the request names the
-// namespace; the tracker's Visitor of the same text is another Visitor and stays (ADR 0236).
+// namespace; the tracker's Visitor of the same text is another Visitor and stays (ADR 0236). The
+// namespace defaults to the tracker's.
 func TestExternalContactErasureByAVisitorIDNamesTheNamespaceOfThePlatform(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	scoped := env.DB.Scoped(fixtures.VisitorNamespacesID)
 	rudder := int64(fixtures.EventSourceVisitorNamespacesRudderStackID)
 	const sameID = fixtures.EventVisitorNamespacesPlatformViewedVisitorID
-	client := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.VisitorNamespacesID, apitokens.ScopeContactsErase))
-	erase := func(namespace string) error {
-		params := externalapi.VisitorsDeleteParams{VisitorID: sameID}
-		if namespace != "" {
-			params.VisitorNamespace = externalapi.NewOptString(namespace)
-		}
-		return client.VisitorsDelete(ctx, params)
+	for name, tc := range map[string]struct {
+		namespace externalapi.OptString
+		left      []*int64
+		actions   []string
+	}{
+		"a platform with no Event source erases nothing": {
+			externalapi.NewOptString("segment"), []*int64{nil, &rudder}, []string{"Platform Viewed", "Tracker Viewed"},
+		},
+		"the platform's Visitor alone is erased": {
+			externalapi.NewOptString("rudderstack"), []*int64{nil}, []string{"Tracker Viewed"},
+		},
+		"without a namespace the tracker's Visitor is erased": {
+			externalapi.OptString{}, []*int64{&rudder}, []string{"Platform Viewed"},
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			scoped := env.DB.Scoped(fixtures.VisitorNamespacesID)
+			client := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.VisitorNamespacesID, apitokens.ScopeContactsErase))
+
+			err := client.VisitorsDelete(t.Context(), externalapi.VisitorsDeleteParams{VisitorID: sameID, VisitorNamespace: tc.namespace})
+
+			require.NoError(t, err)
+			rows, err := scoped.Visitor().Query().Where(visitor.VisitorID(sameID)).All(t.Context())
+			require.NoError(t, err)
+			left := lo.Map(rows, func(v *ent.Visitor, _ int) *int64 { return v.EventSourceID })
+			assert.ElementsMatch(t, tc.left, left)
+			actions, err := scoped.Event().Query().Where(event.ActionIn("Platform Viewed", "Tracker Viewed")).Order(event.ByAction()).Select(event.FieldAction).Strings(t.Context())
+			require.NoError(t, err)
+			assert.Equal(t, tc.actions, actions)
+		})
 	}
-	namespacesLeft := func() []*int64 {
-		rows, err := scoped.Visitor().Query().Where(visitor.VisitorID(sameID)).All(ctx)
-		require.NoError(t, err)
-		return lo.Map(rows, func(v *ent.Visitor, _ int) *int64 { return v.EventSourceID })
-	}
-
-	require.NoError(t, erase("segment"))
-	assert.ElementsMatch(t, []*int64{nil, &rudder}, namespacesLeft(), "the Workspace has no Segment Event source: nothing is erased")
-
-	require.NoError(t, erase("rudderstack"))
-	assert.Equal(t, []*int64{nil}, namespacesLeft(), "only the RudderStack Visitor is erased")
-	actions, err := scoped.Event().Query().Select("action").Strings(ctx)
-	require.NoError(t, err)
-	assert.Contains(t, actions, "Tracker Viewed")
-	assert.NotContains(t, actions, "Platform Viewed")
-
-	require.NoError(t, erase(""), "the namespace defaults to the tracker's")
-	assert.Empty(t, namespacesLeft())
 }

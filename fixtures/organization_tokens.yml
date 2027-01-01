@@ -81,3 +81,148 @@
   expires_at: '{{daysAhead 1}}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+# PeopleDesk: a live token with a pending Invitation it sent, a revoked one and an expired one.
+- id: 4810000 # fixture: OrganizationTokenPeopleDesk
+  organization_id: 4810000
+  name: joiners
+  prefix: 'ot0004810000'
+  secret_hash: '{{ secretHash "organization-token-secret-00000004810000" }}'
+  scopes: '["workspaces:read","workspaces:write","people:read","people:write"]'
+  api_version: "RAW='2026-12-10'"
+  created_by_id: 4810000
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 5}}'
+- id: 4810001 # fixture: OrganizationTokenPeopleDeskRevoked
+  organization_id: 4810000
+  name: former
+  prefix: 'ot0004810001'
+  secret_hash: '{{ secretHash "organization-token-secret-00000004810001" }}'
+  scopes: '["workspaces:read"]'
+  api_version: "RAW='2026-12-10'"
+  created_by_id: 4810000
+  revoked_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 4810002 # fixture: OrganizationTokenPeopleDeskExpired
+  organization_id: 4810000
+  name: summer
+  prefix: 'ot0004810002'
+  secret_hash: '{{ secretHash "organization-token-secret-00000004810002" }}'
+  scopes: '["workspaces:read"]'
+  api_version: "RAW='2026-12-10'"
+  created_by_id: 4810000
+  expires_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 5}}'
+# The people of the external API (internal/api/external): live tokens that provision and invite.
+- id: 4810010 # fixture: OrganizationTokenAcmeProvisioning
+  organization_id: 1
+  name: provisioning
+  prefix: 'ot0004810010'
+  secret_hash: '{{ secretHash "organization-token-secret-00000004810010" }}'
+  scopes: '["workspaces:write"]'
+  api_version: "RAW='2026-12-10'"
+  created_by_id: 1
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 5}}'
+- id: 4810011 # fixture: OrganizationTokenAcmeReading
+  organization_id: 1
+  name: provisioning
+  prefix: 'ot0004810011'
+  secret_hash: '{{ secretHash "organization-token-secret-00000004810011" }}'
+  scopes: '["workspaces:read"]'
+  api_version: "RAW='2026-12-10'"
+  created_by_id: 1
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 5}}'
+- id: 4810012 # fixture: OrganizationTokenAcmeReadingAndWriting
+  organization_id: 1
+  name: provisioning
+  prefix: 'ot0004810012'
+  secret_hash: '{{ secretHash "organization-token-secret-00000004810012" }}'
+  scopes: '["workspaces:read","workspaces:write"]'
+  api_version: "RAW='2026-12-10'"
+  created_by_id: 1
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 5}}'
+- id: 4810013 # fixture: OrganizationTokenAcmePax
+  organization_id: 1
+  name: provisioning
+  prefix: 'ot0004810013'
+  secret_hash: '{{ secretHash "organization-token-secret-00000004810013" }}'
+  scopes: '["workspaces:write"]'
+  api_version: "RAW='2026-12-10'"
+  created_by_id: 23
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 5}}'
+- id: 4810014 # fixture: OrganizationTokenAcmeFormerOwner
+  organization_id: 1
+  name: provisioning
+  prefix: 'ot0004810014'
+  secret_hash: '{{ secretHash "organization-token-secret-00000004810014" }}'
+  scopes: '["workspaces:write"]'
+  api_version: "RAW='2026-12-10'"
+  created_by_id: 22
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 5}}'
+- id: 4810020 # fixture: OrganizationTokenHarborReading
+  organization_id: 1330000
+  name: joiners
+  prefix: 'ot0004810020'
+  secret_hash: '{{ secretHash "organization-token-secret-00000004810020" }}'
+  scopes: '["people:read"]'
+  api_version: "RAW='2026-12-10'"
+  created_by_id: 1330000
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 5}}'
+- id: 4810021 # fixture: OrganizationTokenHarborWriting
+  organization_id: 1330000
+  name: joiners
+  prefix: 'ot0004810021'
+  secret_hash: '{{ secretHash "organization-token-secret-00000004810021" }}'
+  scopes: '["people:write"]'
+  api_version: "RAW='2026-12-10'"
+  created_by_id: 1330000
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 5}}'
+- id: 4810022 # fixture: OrganizationTokenHarborReadingAndWriting
+  organization_id: 1330000
+  name: joiners
+  prefix: 'ot0004810022'
+  secret_hash: '{{ secretHash "organization-token-secret-00000004810022" }}'
+  scopes: '["people:read","people:write"]'
+  api_version: "RAW='2026-12-10'"
+  created_by_id: 1330000
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 5}}'
+- id: 4810023 # fixture: OrganizationTokenHarborAllButPeopleRead
+  organization_id: 1330000
+  name: joiners
+  prefix: 'ot0004810023'
+  secret_hash: '{{ secretHash "organization-token-secret-00000004810023" }}'
+  scopes: '["workspaces:read","workspaces:write","people:write"]'
+  api_version: "RAW='2026-12-10'"
+  created_by_id: 1330000
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 5}}'
+- id: 4810024 # fixture: OrganizationTokenHarborExpiring
+  organization_id: 1330000
+  name: expiring
+  prefix: 'ot0004810024'
+  secret_hash: '{{ secretHash "organization-token-secret-00000004810024" }}'
+  scopes: '["people:write"]'
+  api_version: "RAW='2026-12-10'"
+  created_by_id: 1330000
+  expires_at: '{{daysAhead 1}}'
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 5}}'
+- id: 4810030 # fixture: OrganizationTokenTidewaterJoiners
+  organization_id: 3600000
+  name: joiners
+  prefix: 'ot0004810030'
+  secret_hash: '{{ secretHash "organization-token-secret-00000004810030" }}'
+  scopes: '["people:write"]'
+  api_version: "RAW='2026-12-10'"
+  created_by_id: 3600000
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 5}}'

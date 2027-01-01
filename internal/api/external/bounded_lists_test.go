@@ -36,15 +36,27 @@ func TestExternalBoundedListsAnswerEveryItemInOneResponse(t *testing.T) {
 
 // The Results list is capped, so it and the suggestions for it answer in one response.
 func TestExternalTheResultsListAnswersInOneResponse(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, apitokens.ScopeResultsRead)
+	for name, list := range map[string]func(*testing.T, *externalapi.Client){
+		"the list": func(t *testing.T, c *externalapi.Client) {
+			t.Helper()
+			res, err := c.WorkspaceResultsList(t.Context())
+			require.NoError(t, err)
+			assertOnlyItems(t, res)
+		},
+		"the suggestions": func(t *testing.T, c *externalapi.Client) {
+			t.Helper()
+			res, err := c.WorkspaceResultsSuggestions(t.Context())
+			require.NoError(t, err)
+			assertOnlyItems(t, res)
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			c := env.ExternalScoped(t, apitokens.ScopeResultsRead)
 
-	list, err := c.WorkspaceResultsList(t.Context())
-	require.NoError(t, err)
-	assertOnlyItems(t, list)
-	suggestions, err := c.WorkspaceResultsSuggestions(t.Context())
-	require.NoError(t, err)
-	assertOnlyItems(t, suggestions)
+			list(t, c)
+		})
+	}
 }
 
 func assertOnlyItems(t *testing.T, body json.Marshaler) {

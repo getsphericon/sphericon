@@ -1,9 +1,7 @@
 package external_test
 
 import (
-	"context"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
@@ -11,7 +9,6 @@ import (
 	"regexp"
 	"slices"
 	"strings"
-	"sync/atomic"
 	"testing"
 	"time"
 
@@ -20,64 +17,89 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/hook"
+	"github.com/getsphericon/sphericon/ent/apitoken"
+	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/membership"
-	entorganizationrole "github.com/getsphericon/sphericon/ent/organizationrole"
 	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
-	"github.com/getsphericon/sphericon/internal/domain/identity/idempotencykeys"
+	"github.com/getsphericon/sphericon/internal/domain/identity/organizations"
+	"github.com/getsphericon/sphericon/internal/domain/identity/organizationtokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/applink"
+	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	role "github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
+	orgrole "github.com/getsphericon/sphericon/internal/vocabulary/organizationrole"
 )
 
 const (
-	workspacesRead  = siteapi.OrganizationTokenScopeWorkspacesRead
-	workspacesWrite = siteapi.OrganizationTokenScopeWorkspacesWrite
+	workspacesRead  = string(siteapi.OrganizationTokenScopeWorkspacesRead)
+	workspacesWrite = string(siteapi.OrganizationTokenScopeWorkspacesWrite)
 )
 
-// organizationToken makes an Organization token in the frontend, as the Organization Owner email.
-func organizationToken(t *testing.T, env *testhelper.TestEnv, email string, organizationID int64, in siteapi.SiteCreateOrganizationTokenInput) *siteapi.SiteCreateOrganizationTokenResponse {
+// mintOrganizationToken makes the Organization token of the Organization Owner ownerID.
+func mintOrganizationToken(t *testing.T, env *testhelper.TestEnv, ownerID, organizationID int64, in organizationtokens.Input) organizationtokens.Minted {
 	t.Helper()
-	// test writes: the token is made as a person makes it
-	made, err := env.SiteActor(t, email).SiteOrganizationTokensCreate(t.Context(), &in, siteapi.SiteOrganizationTokensCreateParams{
-		OrganizationID: testhelper.EID[siteapi.EntityID](organizationID),
-	})
+	owner := organizations.Caller{
+		OrganizationID: organizationID, UserID: ownerID, Role: orgrole.Owner,
+		Actor: events.SessionActor(ownerID, "Owner"),
+	}
+	// test writes: a credential minted by the test itself
+	minted, err := testhelper.Module[*organizationtokens.Module](env).Mint(t.Context(), owner, in)
 	require.NoError(t, err)
-	return made
+	return minted
 }
 
-// acmeToken is the secret of an Organization token of Acme's Organization made by email.
-func acmeToken(t *testing.T, env *testhelper.TestEnv, email string, scopes ...siteapi.OrganizationTokenScope) string {
+// acmeToken is the secret of an Organization token of Acme's Organization made by the Owner email.
+func acmeToken(t *testing.T, env *testhelper.TestEnv, email string, scopes ...string) string {
 	t.Helper()
-	return organizationToken(t, env, email, fixtures.AcmeOrganizationID, siteapi.SiteCreateOrganizationTokenInput{Name: "provisioning", Scopes: scopes}).Token
+	address, err := emailaddress.Parse(email)
+	require.NoError(t, err)
+	ownerID := env.Unscoped.User.Query().Where(user.EmailEqualFold(address)).OnlyIDX(t.Context())
+	return mintOrganizationToken(t, env, ownerID, fixtures.AcmeOrganizationID, organizationtokens.Input{Name: "provisioning", Scopes: scopes}).Value
 }
 
-func createOrganizationWorkspace(t *testing.T, c *externalapi.Client, organizationID int64, in externalapi.CreateOrganizationWorkspaceInput, key ...string) (*externalapi.CreatedOrganizationWorkspace, error) {
+// peopleDeskBearer is a client bearing the Organization token of PeopleDesk's Organization that has the
+// fixture prefix and secret.
+func peopleDeskBearer(t *testing.T, env *testhelper.TestEnv, prefix, secret string) *externalapi.Client {
 	t.Helper()
-	params := externalapi.OrganizationWorkspacesCreateParams{OrganizationID: testhelper.EID[externalapi.EntityID](organizationID)}
+	return env.ExternalWithToken(t, credentials.OrganizationToken.Value(prefix, secret))
+}
+
+// workspaceInput is the body that creates the Organization's Workspace name.
+func workspaceInput(name string) *externalapi.CreateOrganizationWorkspaceInput {
+	return &externalapi.CreateOrganizationWorkspaceInput{Name: externalapi.Name(name)}
+}
+
+// withAPIToken asks for an API token with the scopes beside the Workspace.
+func withAPIToken(in *externalapi.CreateOrganizationWorkspaceInput, scopes ...externalapi.APITokenScope) *externalapi.CreateOrganizationWorkspaceInput {
+	in.APIToken = externalapi.NewOptCreateAPITokenInput(externalapi.CreateAPITokenInput{Name: "first", Scopes: scopes})
+	return in
+}
+
+func acmeWorkspaces(key ...string) externalapi.OrganizationWorkspacesCreateParams {
+	params := externalapi.OrganizationWorkspacesCreateParams{OrganizationID: testhelper.EID[externalapi.EntityID](fixtures.AcmeOrganizationID)}
 	if len(key) > 0 {
 		params.IdempotencyKey = externalapi.NewOptString(key[0])
 	}
-	// test writes: the creation is the operation under test: every caller asserts its outcome
-	res, err := c.OrganizationWorkspacesCreate(t.Context(), &in, params)
-	if err != nil {
-		return nil, err
-	}
-	return &res.Response, nil
+	return params
 }
 
-func organizationWorkspaceNames(t *testing.T, c *externalapi.Client, organizationID int64) []string {
+// workspacesOf are the names of the stored Workspaces of the Organization.
+func workspacesOf(t *testing.T, env *testhelper.TestEnv, organizationID int64) []string {
 	t.Helper()
-	page, err := c.OrganizationWorkspacesList(t.Context(), externalapi.OrganizationWorkspacesListParams{OrganizationID: testhelper.EID[externalapi.EntityID](organizationID)})
+	names, err := env.Unscoped.Workspace.Query().Where(workspace.OrganizationID(organizationID)).
+		Order(ent.Asc(workspace.FieldID)).Select(workspace.FieldName).Strings(t.Context())
 	require.NoError(t, err)
-	return lo.Map(page.Items, func(w externalapi.OrganizationWorkspaceResource, _ int) string { return w.Name })
+	return names
 }
 
 // ownersOfWorkspaceNamed are the addresses of the Owners of the Workspace called name.
@@ -90,71 +112,72 @@ func ownersOfWorkspaceNamed(t *testing.T, env *testhelper.TestEnv, name string) 
 	})
 }
 
-func stripOrganizationOwner(t *testing.T, env *testhelper.TestEnv, userID int64) {
-	t.Helper()
-	env.Feed(t, func(tx *ent.Client) error {
-		// test writes: the role as it stands after another Owner took it away
-		_, err := tx.OrganizationRole.Delete().
-			Where(entorganizationrole.OrganizationID(fixtures.AcmeOrganizationID), entorganizationrole.UserID(userID)).Exec(t.Context())
-		return err
-	})
-}
-
+// The secret of the API token answered beside the new Workspace verifies against a token of that
+// Workspace, and everything recorded there is the Organization token's doing.
 func TestAnOrganizationTokenCreatesAWorkspaceWithAnAPITokenThatWorksThereAlone(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.ExternalWithToken(t, acmeToken(t, env, fixtures.OwnerJohnEmail, workspacesWrite))
+	provisioner := env.ExternalWithToken(t, credentials.OrganizationToken.Value(fixtures.OrganizationTokenAcmeProvisioningPrefix, fixtures.OrganizationTokenAcmeProvisioningSecret))
+	form := withAPIToken(workspaceInput("Provisioned"), externalapi.APITokenScopeContactsRead, externalapi.APITokenScopeContactsWrite)
 
-	created, err := createOrganizationWorkspace(t, c, fixtures.AcmeOrganizationID, externalapi.CreateOrganizationWorkspaceInput{
-		Name: "Provisioned",
-		APIToken: externalapi.NewOptCreateAPITokenInput(externalapi.CreateAPITokenInput{
-			Name:   "first",
-			Scopes: []externalapi.APITokenScope{externalapi.APITokenScopeContactsRead, externalapi.APITokenScopeContactsWrite},
-		}),
-	})
+	created, err := provisioner.OrganizationWorkspacesCreate(t.Context(), form, acmeWorkspaces())
 
 	require.NoError(t, err)
-	minted, ok := created.APIToken.Get()
+	minted, ok := created.Response.APIToken.Get()
 	require.True(t, ok)
-	// Read before the API token is used: everything recorded so far is what the Organization token did.
-	id := env.Unscoped.Workspace.Query().Where(workspace.Name("Provisioned")).OnlyIDX(t.Context())
-	entries := env.AuditEntries(t, id)
-	ws := env.ExternalWithToken(t, minted.Token)
-	own, err := ws.WorkspaceGet(t.Context())
-	require.NoError(t, err)
-	assert.Equal(t, "Provisioned", own.Response.Name)
-	_, err = ws.ContactsCreate(t.Context(), newContact("new@example.com"), externalapi.ContactsCreateParams{})
-	require.NoError(t, err)
-	inAcme := contactsWith(t, env, "new@example.com")
-	assert.Empty(t, inAcme, "the Contact is the new Workspace's, not Acme's")
+	made := env.Unscoped.Workspace.Query().Where(workspace.Name("Provisioned")).OnlyX(t.Context())
+	assert.Equal(t, new(int64(fixtures.AcmeOrganizationID)), made.OrganizationID)
+	assert.Equal(t, made.ID, testhelper.Key(created.Response.ID))
+	parsed := credentials.APIToken.Parse(minted.Token)
+	require.NotNil(t, parsed)
+	row := env.Unscoped.APIToken.Query().Where(apitoken.Prefix(parsed.Prefix)).OnlyX(t.Context())
+	assert.Equal(t, made.ID, row.WorkspaceID)
+	assert.Equal(t, row.ID, testhelper.Key(minted.TokenInfo.ID))
+	assert.Equal(t, "first", row.Name)
+	assert.Equal(t, []string{"contacts:read", "contacts:write"}, row.Scopes)
+	verified := credentials.VerifySecret(parsed.Secret, row.SecretHash)
+	assert.True(t, verified)
+	entries := env.AuditEntries(t, made.ID)
 	actors := lo.Uniq(lo.Map(entries, func(e *events.AuditEntry, _ int) string { return e.Actor.Kind }))
 	assert.Equal(t, []string{events.ActorOrganizationToken}, actors)
 }
 
-func TestTheNewWorkspacesOwnerIsTheOneNamedOrElseTheMakerThenTheOldestOwner(t *testing.T) {
-	env := testhelper.Setup(t)
-	byPax := env.ExternalWithToken(t, acmeToken(t, env, fixtures.ProviderOnlyPaxEmail, workspacesWrite))
-	create := func(in externalapi.CreateOrganizationWorkspaceInput) {
-		t.Helper()
-		_, err := createOrganizationWorkspace(t, byPax, fixtures.AcmeOrganizationID, in)
-		require.NoError(t, err)
+// The new Workspace's Owner is the one named, or else the maker of the token.
+func TestTheNewWorkspacesOwnerIsTheOneNamedOrElseTheMaker(t *testing.T) {
+	for name, tc := range map[string]struct {
+		named externalapi.OptEmailAddress
+		want  string
+	}{
+		"named": {named: externalapi.NewOptEmailAddress(fixtures.OwnerJohnEmail), want: fixtures.OwnerJohnEmail},
+		"maker": {want: fixtures.ProviderOnlyPaxEmail},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			byPax := env.ExternalWithToken(t, credentials.OrganizationToken.Value(fixtures.OrganizationTokenAcmePaxPrefix, fixtures.OrganizationTokenAcmePaxSecret))
+			form := workspaceInput("Owned")
+			form.OwnerEmail = tc.named
+
+			_, err := byPax.OrganizationWorkspacesCreate(t.Context(), form, acmeWorkspaces())
+
+			require.NoError(t, err)
+			owners := ownersOfWorkspaceNamed(t, env, "Owned")
+			assert.Equal(t, []string{tc.want}, owners)
+		})
 	}
+}
 
-	create(externalapi.CreateOrganizationWorkspaceInput{Name: "Named", OwnerEmail: externalapi.NewOptEmailAddress(fixtures.OwnerJohnEmail)})
-	create(externalapi.CreateOrganizationWorkspaceInput{Name: "Maker's"})
-	stripOrganizationOwner(t, env, fixtures.ProviderOnlyPaxID)
-	create(externalapi.CreateOrganizationWorkspaceInput{Name: "Oldest's"})
+// The token's maker is the Billing member now, no Owner.
+func TestTheNewWorkspacesOwnerIsTheOldestOwnerOnceTheMakerIsNone(t *testing.T) {
+	env := testhelper.Setup(t)
+	byFormerOwner := env.ExternalWithToken(t, credentials.OrganizationToken.Value(fixtures.OrganizationTokenAcmeFormerOwnerPrefix, fixtures.OrganizationTokenAcmeFormerOwnerSecret))
 
-	named, makers, fallback := ownersOfWorkspaceNamed(t, env, "Named"), ownersOfWorkspaceNamed(t, env, "Maker's"), ownersOfWorkspaceNamed(t, env, "Oldest's")
-	assert.Equal(t, []string{fixtures.OwnerJohnEmail}, named)
-	assert.Equal(t, []string{fixtures.ProviderOnlyPaxEmail}, makers)
-	assert.Equal(t, []string{fixtures.OwnerJohnEmail}, fallback)
+	_, err := byFormerOwner.OrganizationWorkspacesCreate(t.Context(), workspaceInput("Oldest's"), acmeWorkspaces())
+
+	require.NoError(t, err)
+	owners := ownersOfWorkspaceNamed(t, env, "Oldest's")
+	assert.Equal(t, []string{fixtures.OwnerJohnEmail}, owners)
 }
 
 func TestNamingAPersonWhoIsNoOrganizationOwnerIsRefused(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.ExternalWithToken(t, acmeToken(t, env, fixtures.OwnerJohnEmail, workspacesRead, workspacesWrite))
-	before := organizationWorkspaceNames(t, c, fixtures.AcmeOrganizationID)
-
 	for name, email := range map[string]string{
 		"a Workspace's member":   fixtures.MemberMaryEmail,
 		"a Billing member":       fixtures.ProviderOnlyPiaEmail,
@@ -162,77 +185,112 @@ func TestNamingAPersonWhoIsNoOrganizationOwnerIsRefused(t *testing.T) {
 		"nobody":                 "nobody@example.com",
 	} {
 		t.Run(name, func(t *testing.T) {
-			_, err := createOrganizationWorkspace(t, c, fixtures.AcmeOrganizationID, externalapi.CreateOrganizationWorkspaceInput{
-				Name: "Refused", OwnerEmail: externalapi.NewOptEmailAddress(externalapi.EmailAddress(email)),
-			})
+			env := testhelper.Setup(t)
+			provisioner := env.ExternalWithToken(t, credentials.OrganizationToken.Value(fixtures.OrganizationTokenAcmeProvisioningPrefix, fixtures.OrganizationTokenAcmeProvisioningSecret))
+			form := workspaceInput("Refused")
+			form.OwnerEmail = externalapi.NewOptEmailAddress(externalapi.EmailAddress(email))
+
+			_, err := provisioner.OrganizationWorkspacesCreate(t.Context(), form, acmeWorkspaces())
 
 			problem := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 			fields := lo.Map(problem.Errors, func(e externalapi.FieldProblem, _ int) string { return e.Pointer })
 			assert.Equal(t, []string{"/ownerEmail"}, fields)
+			names := workspacesOf(t, env, fixtures.AcmeOrganizationID)
+			assert.Equal(t, []string{"Acme"}, names)
 		})
 	}
-	after := organizationWorkspaceNames(t, c, fixtures.AcmeOrganizationID)
-	assert.Equal(t, before, after)
 }
 
 func TestTheAskedForAPITokenNeverCarriesThePersistentApproval(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.ExternalWithToken(t, acmeToken(t, env, fixtures.OwnerJohnEmail, workspacesRead, workspacesWrite))
-	before := organizationWorkspaceNames(t, c, fixtures.AcmeOrganizationID)
+	provisioner := env.ExternalWithToken(t, credentials.OrganizationToken.Value(fixtures.OrganizationTokenAcmeProvisioningPrefix, fixtures.OrganizationTokenAcmeProvisioningSecret))
+	form := withAPIToken(workspaceInput("Refused"), externalapi.APITokenScopeMcpPersistentApproval)
 
-	_, err := createOrganizationWorkspace(t, c, fixtures.AcmeOrganizationID, externalapi.CreateOrganizationWorkspaceInput{
-		Name: "Refused",
-		APIToken: externalapi.NewOptCreateAPITokenInput(externalapi.CreateAPITokenInput{
-			Name: "first", Scopes: []externalapi.APITokenScope{externalapi.APITokenScopeMcpPersistentApproval},
-		}),
-	})
+	_, err := provisioner.OrganizationWorkspacesCreate(t.Context(), form, acmeWorkspaces())
 
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
-	after := organizationWorkspaceNames(t, c, fixtures.AcmeOrganizationID)
-	assert.Equal(t, before, after, "no Workspace is left behind")
+	names := workspacesOf(t, env, fixtures.AcmeOrganizationID)
+	assert.Equal(t, []string{"Acme"}, names, "no Workspace is left behind")
 }
 
-func TestATokenWithoutTheWritingScopeListsAndCreatesNothing(t *testing.T) {
+func TestATokenWithoutTheWritingScopeCreatesNothing(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.ExternalWithToken(t, acmeToken(t, env, fixtures.OwnerJohnEmail, workspacesRead))
+	reader := env.ExternalWithToken(t, credentials.OrganizationToken.Value(fixtures.OrganizationTokenAcmeReadingPrefix, fixtures.OrganizationTokenAcmeReadingSecret))
 
-	_, err := createOrganizationWorkspace(t, c, fixtures.AcmeOrganizationID, externalapi.CreateOrganizationWorkspaceInput{Name: "Refused"})
+	_, err := reader.OrganizationWorkspacesCreate(t.Context(), workspaceInput("Refused"), acmeWorkspaces())
 
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-	names := organizationWorkspaceNames(t, c, fixtures.AcmeOrganizationID)
+	names := workspacesOf(t, env, fixtures.AcmeOrganizationID)
 	assert.Equal(t, []string{"Acme"}, names)
 }
 
-func TestAnExpiredAndARevokedOrganizationTokenAreRefused(t *testing.T) {
-	clock := testhelper.NewClock(time.Now())
-	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
-	expiring := organizationToken(t, env, fixtures.OwnerJohnEmail, fixtures.AcmeOrganizationID, siteapi.SiteCreateOrganizationTokenInput{
-		Name: "expiring", Scopes: []siteapi.OrganizationTokenScope{workspacesRead},
-		ExpiresAt: siteapi.NewOptNilTimestamp(siteapi.Timestamp(clock.Now().Add(time.Hour))),
-	})
-	revoked := organizationToken(t, env, fixtures.OwnerJohnEmail, fixtures.AcmeOrganizationID, siteapi.SiteCreateOrganizationTokenInput{
-		Name: "revoked", Scopes: []siteapi.OrganizationTokenScope{workspacesRead},
-	})
-	organizationWorkspaceNames(t, env.ExternalWithToken(t, expiring.Token), fixtures.AcmeOrganizationID)
-	organizationWorkspaceNames(t, env.ExternalWithToken(t, revoked.Token), fixtures.AcmeOrganizationID)
+func TestATokenWithTheReadingScopeListsTheOrganizationsWorkspaces(t *testing.T) {
+	env := testhelper.Setup(t)
+	reader := env.ExternalWithToken(t, credentials.OrganizationToken.Value(fixtures.OrganizationTokenAcmeReadingPrefix, fixtures.OrganizationTokenAcmeReadingSecret))
+	params := externalapi.OrganizationWorkspacesListParams{OrganizationID: testhelper.EID[externalapi.EntityID](fixtures.AcmeOrganizationID)}
 
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	// test writes: the revocation is the transition under test
-	err := owner.SiteOrganizationTokensRevoke(t.Context(), siteapi.SiteOrganizationTokensRevokeParams{
-		OrganizationID: testhelper.EID[siteapi.EntityID](fixtures.AcmeOrganizationID), TokenID: revoked.Resource.ID,
-	})
+	page, err := reader.OrganizationWorkspacesList(t.Context(), params)
+
 	require.NoError(t, err)
-	clock.Advance(2 * time.Hour)
+	names := lo.Map(page.Items, func(w externalapi.OrganizationWorkspaceResource, _ int) string { return w.Name })
+	assert.Equal(t, []string{"Acme"}, names)
+}
 
-	for _, secret := range []string{expiring.Token, revoked.Token} {
-		_, err := env.ExternalWithToken(t, secret).OrganizationWorkspacesList(t.Context(), externalapi.OrganizationWorkspacesListParams{
-			OrganizationID: testhelper.EID[externalapi.EntityID](fixtures.AcmeOrganizationID),
+// A revoked and an expired token are refused; the live one of the same Organization is the control of
+// TestALiveOrganizationTokenListsItsWorkspaces.
+func TestAnExpiredAndARevokedOrganizationTokenAreRefused(t *testing.T) {
+	for name, tc := range map[string]struct{ prefix, secret string }{
+		"revoked": {fixtures.OrganizationTokenPeopleDeskRevokedPrefix, fixtures.OrganizationTokenPeopleDeskRevokedSecret},
+		"expired": {fixtures.OrganizationTokenPeopleDeskExpiredPrefix, fixtures.OrganizationTokenPeopleDeskExpiredSecret},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			caller := peopleDeskBearer(t, env, tc.prefix, tc.secret)
+			params := externalapi.OrganizationWorkspacesListParams{OrganizationID: testhelper.EID[externalapi.EntityID](fixtures.PeopleDeskOrganizationID)}
+
+			_, err := caller.OrganizationWorkspacesList(t.Context(), params)
+
+			testhelper.ExternalRefusal(t, err, http.StatusUnauthorized)
 		})
-		testhelper.ExternalRefusal(t, err, http.StatusUnauthorized)
 	}
-	entries := env.OrganizationAuditEntries(t, fixtures.AcmeOrganizationID, "organization_token.create", "organization_token.revoke")
-	assert.Equal(t, []string{"organization_token.create", "organization_token.create", "organization_token.revoke"},
-		lo.Map(entries, func(e *ent.OrganizationAuditEntry, _ int) string { return e.Action }))
+}
+
+func TestALiveOrganizationTokenListsItsWorkspaces(t *testing.T) {
+	env := testhelper.Setup(t)
+	caller := peopleDeskBearer(t, env, fixtures.OrganizationTokenPeopleDeskPrefix, fixtures.OrganizationTokenPeopleDeskSecret)
+	params := externalapi.OrganizationWorkspacesListParams{OrganizationID: testhelper.EID[externalapi.EntityID](fixtures.PeopleDeskOrganizationID)}
+
+	page, err := caller.OrganizationWorkspacesList(t.Context(), params)
+
+	require.NoError(t, err)
+	names := lo.Map(page.Items, func(w externalapi.OrganizationWorkspaceResource, _ int) string { return w.Name })
+	assert.Equal(t, []string{"PeopleDesk"}, names)
+}
+
+// Revoking a token in the frontend ends the pending Invitations it sent, and records both.
+func TestRevokingTheTokenEndsItsPendingInvitations(t *testing.T) {
+	env := testhelper.Setup(t)
+	owner := env.SiteActor(t, fixtures.PeopleDeskOwnerEmail)
+	params := siteapi.SiteOrganizationTokensRevokeParams{
+		OrganizationID: testhelper.EID[siteapi.EntityID](fixtures.PeopleDeskOrganizationID),
+		TokenID:        testhelper.EID[siteapi.EntityID](fixtures.OrganizationTokenPeopleDeskID),
+	}
+
+	// test writes: the write by another surface is a step of the rule under test
+	err := owner.SiteOrganizationTokensRevoke(t.Context(), params)
+
+	require.NoError(t, err)
+	token := env.Unscoped.OrganizationToken.GetX(t.Context(), fixtures.OrganizationTokenPeopleDeskID)
+	assert.NotNil(t, token.RevokedAt)
+	pending, err := env.Unscoped.Invitation.Query().Where(invitation.ID(fixtures.InvitationPeopleDeskByTokenID)).Exist(t.Context())
+	require.NoError(t, err)
+	assert.False(t, pending)
+	revoked := env.AuditEntries(t, fixtures.PeopleDeskID, auditaction.InvitationRevoke)
+	targets := lo.Map(revoked, func(e *events.AuditEntry, _ int) string { return e.TargetID })
+	assert.Equal(t, []string{testhelper.ID(fixtures.InvitationPeopleDeskByTokenID)}, targets)
+	entries := env.OrganizationAuditEntries(t, fixtures.PeopleDeskOrganizationID)
+	actions := lo.Map(entries, func(e *ent.OrganizationAuditEntry, _ int) string { return e.Action })
+	assert.Equal(t, []string{"organization_token.revoke"}, actions)
 }
 
 // externalOperations are the operations of the contract that take a Bearer token, each as a request
@@ -288,132 +346,169 @@ func refusalOf(t *testing.T, env *testhelper.TestEnv, req *http.Request, bearer 
 	return fmt.Sprintf("%d %s", res.StatusCode, problem.Code)
 }
 
-// The walk is over the contract, so an operation added to it is held to the same.
-func TestEveryOperationRefusesTheOtherKindOfCredential(t *testing.T) {
+// The walk is over the contract, so an operation added to it is held to the same: an Organization token
+// is refused by every operation of a Workspace.
+func TestEveryOperationOfAWorkspaceRefusesAnOrganizationToken(t *testing.T) {
 	env := testhelper.Setup(t)
-	organization := acmeToken(t, env, fixtures.OwnerJohnEmail, workspacesRead, workspacesWrite)
-	api := env.ScopedBearer(t, apitokens.ScopeContactsRead)
-	all := externalOperations(t)
-	ofOrganization := lo.PickBy(all, func(_ string, req *http.Request) bool { return strings.HasPrefix(req.URL.Path, "/api/organizations/") })
-	ofWorkspace := lo.OmitByKeys(all, lo.Keys(ofOrganization))
+	organization := credentials.OrganizationToken.Value(fixtures.OrganizationTokenPeopleDeskPrefix, fixtures.OrganizationTokenPeopleDeskSecret)
 
-	refused := lo.MapValues(ofWorkspace, func(req *http.Request, _ string) string { return refusalOf(t, env, req, organization) })
-	assert.Equal(t, lo.MapValues(ofWorkspace, func(*http.Request, string) string {
-		return fmt.Sprintf("%d %s", http.StatusForbidden, validation.CodeAPITokenRequired)
-	}), refused)
-	refused = lo.MapValues(ofOrganization, func(req *http.Request, _ string) string { return refusalOf(t, env, req, api) })
-	assert.Equal(t, lo.MapValues(ofOrganization, func(*http.Request, string) string {
-		return fmt.Sprintf("%d %s", http.StatusForbidden, validation.CodeOrganizationTokenRequired)
-	}), refused)
-	// What an Organization token reaches: no token of an existing Workspace, no deletion, no Billing.
+	for name, req := range lo.OmitBy(externalOperations(t), ofOrganization) {
+		t.Run(name, func(t *testing.T) {
+			refused := refusalOf(t, env, req, organization)
+
+			assert.Equal(t, fmt.Sprintf("%d %s", http.StatusForbidden, validation.CodeAPITokenRequired), refused)
+		})
+	}
+}
+
+func TestEveryOperationOfAnOrganizationRefusesAnAPIToken(t *testing.T) {
+	env := testhelper.Setup(t)
+	api := env.ScopedBearer(t, apitokens.ScopeContactsRead)
+
+	for name, req := range lo.PickBy(externalOperations(t), ofOrganization) {
+		t.Run(name, func(t *testing.T) {
+			refused := refusalOf(t, env, req, api)
+
+			assert.Equal(t, fmt.Sprintf("%d %s", http.StatusForbidden, validation.CodeOrganizationTokenRequired), refused)
+		})
+	}
+}
+
+// What an Organization token reaches: no token of an existing Workspace, no deletion, no Billing.
+func TestAnOrganizationTokenReachesOnlyWorkspacesAndPeople(t *testing.T) {
+	reached := lo.PickBy(externalOperations(t), ofOrganization)
+
 	assert.ElementsMatch(t, []string{
 		"OrganizationWorkspaces_list", "OrganizationWorkspaces_create", "OrganizationWorkspaces_get", "OrganizationWorkspaces_update",
 		"OrganizationPeople_list", "OrganizationPeople_invite", "OrganizationPeople_changeRole", "OrganizationPeople_deactivate",
-	}, lo.Keys(ofOrganization))
+	}, lo.Keys(reached))
+}
+
+// ofOrganization tells an operation of an Organization from one of a Workspace.
+func ofOrganization(_ string, req *http.Request) bool {
+	return strings.HasPrefix(req.URL.Path, "/api/organizations/")
+}
+
+// postAsPeopleDesk is a raw POST of PeopleDesk's Organization token under a key: the fixture keys hold the
+// hash of these bytes.
+func postAsPeopleDesk(t *testing.T, env *testhelper.TestEnv, operation, key, body string) *httptest.ResponseRecorder {
+	t.Helper()
+	bearer := credentials.OrganizationToken.Value(fixtures.OrganizationTokenPeopleDeskPrefix, fixtures.OrganizationTokenPeopleDeskSecret)
+	path := applink.At(paths.API, "organizations", testhelper.ID(fixtures.PeopleDeskOrganizationID), operation).String()
+	return send(t, env, bearer, http.MethodPost, path, body, map[string]string{"Content-Type": jsonType, "Idempotency-Key": key})
 }
 
 func TestARepeatedIdempotencyKeyCreatesOneWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.ExternalWithToken(t, acmeToken(t, env, fixtures.OwnerJohnEmail, workspacesRead, workspacesWrite))
-	in := externalapi.CreateOrganizationWorkspaceInput{Name: "Once"}
 
-	first, err := createOrganizationWorkspace(t, c, fixtures.AcmeOrganizationID, in, "provision-1")
-	require.NoError(t, err)
-	second, err := createOrganizationWorkspace(t, c, fixtures.AcmeOrganizationID, in, "provision-1")
-	require.NoError(t, err)
+	rec := postAsPeopleDesk(t, env, "workspaces", fixtures.OrganizationIdempotencyKeyFinishedKey, `{"name":"Once"}`)
 
-	assert.Equal(t, first.ID, second.ID)
-	names := organizationWorkspaceNames(t, c, fixtures.AcmeOrganizationID)
-	assert.Equal(t, []string{"Acme", "Once"}, names)
+	require.Equal(t, http.StatusCreated, rec.Code, rec.Body.String())
+	assert.Equal(t, "true", rec.Header().Get("Idempotent-Replayed"))
+	assert.JSONEq(t, `{"id":"4810000","name":"PeopleDesk","apiToken":null}`, rec.Body.String())
+	names := workspacesOf(t, env, fixtures.PeopleDeskOrganizationID)
+	assert.Equal(t, []string{"PeopleDesk"}, names)
 }
 
 // A retry after the Workspace was made and its answer lost makes no second one (ADR 0245). The API
 // token's secret was kept nowhere, so the retry answers the Workspace without it.
 func TestARetryAfterALostAnswerFindsTheWorkspaceTheFirstAttemptMade(t *testing.T) {
-	clock := testhelper.NewClock(time.Date(2027, 3, 1, 12, 0, 0, 0, time.UTC))
-	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
-	c := env.ExternalWithToken(t, acmeToken(t, env, fixtures.OwnerJohnEmail, workspacesRead, workspacesWrite))
-	in := externalapi.CreateOrganizationWorkspaceInput{
-		Name: "Once",
-		APIToken: externalapi.NewOptCreateAPITokenInput(externalapi.CreateAPITokenInput{
-			Name: "First", Scopes: []externalapi.APITokenScope{externalapi.APITokenScopeContactsRead},
-		}),
-	}
-	// The answer is lost: the key's completion fails after the creation.
-	var losing atomic.Bool
-	losing.Store(true)
-	env.Unscoped.OrganizationIdempotencyKey.Use(func(next ent.Mutator) ent.Mutator {
-		return hook.OrganizationIdempotencyKeyFunc(func(ctx context.Context, m *ent.OrganizationIdempotencyKeyMutation) (ent.Value, error) {
-			if _, completing := m.CompletedAt(); completing && losing.Load() {
-				return nil, errors.New("the database went away")
-			}
-			return next.Mutate(ctx, m)
-		})
-	})
+	env := testhelper.Setup(t)
 
-	first, err := createOrganizationWorkspace(t, c, fixtures.AcmeOrganizationID, in, "lost-1")
-	require.NoError(t, err)
-	losing.Store(false)
-	clock.Advance(idempotencykeys.Lease + time.Second)
-	retry, err := createOrganizationWorkspace(t, c, fixtures.AcmeOrganizationID, in, "lost-1")
-	require.NoError(t, err)
+	rec := postAsPeopleDesk(t, env, "workspaces", fixtures.OrganizationIdempotencyKeyMadeWorkspaceKey,
+		`{"name":"PeopleDesk","apiToken":{"name":"first","scopes":["contacts:read"]}}`)
 
-	assert.Equal(t, first.ID, retry.ID)
-	assert.False(t, first.APIToken.IsNull())
-	assert.True(t, retry.APIToken.IsNull(), "a secret is answered once")
-	names := organizationWorkspaceNames(t, c, fixtures.AcmeOrganizationID)
-	assert.Equal(t, []string{"Acme", "Once"}, names)
+	require.Equal(t, http.StatusCreated, rec.Code, rec.Body.String())
+	answer := testhelper.JSONFieldsOf(t, rec.Body.String())
+	assert.JSONEq(t, `"4810000"`, string(answer["id"]))
+	assert.JSONEq(t, `null`, string(answer["apiToken"]), "a secret is answered once")
+	names := workspacesOf(t, env, fixtures.PeopleDeskOrganizationID)
+	assert.Equal(t, []string{"PeopleDesk"}, names)
 }
 
 func TestAnOrganizationTokenReachesNoWorkspaceOfAnotherOrganization(t *testing.T) {
-	env := testhelper.Setup(t)
-	acme := env.ExternalWithToken(t, acmeToken(t, env, fixtures.OwnerJohnEmail, workspacesRead, workspacesWrite))
-	globex := testhelper.EID[externalapi.EntityID](fixtures.GlobexOrganizationID)
+	acmeOrganization := testhelper.EID[externalapi.EntityID](fixtures.AcmeOrganizationID)
+	globexOrganization := testhelper.EID[externalapi.EntityID](fixtures.GlobexOrganizationID)
+	globex := testhelper.EID[externalapi.EntityID](fixtures.GlobexID)
+	for name, call := range map[string]func(*testing.T, *externalapi.Client) error{
+		"list of another Organization": func(t *testing.T, c *externalapi.Client) error {
+			t.Helper()
+			_, err := c.OrganizationWorkspacesList(t.Context(), externalapi.OrganizationWorkspacesListParams{OrganizationID: globexOrganization})
+			return err
+		},
+		"create in another Organization": func(t *testing.T, c *externalapi.Client) error {
+			t.Helper()
+			_, err := c.OrganizationWorkspacesCreate(t.Context(), workspaceInput("Intruder"),
+				externalapi.OrganizationWorkspacesCreateParams{OrganizationID: globexOrganization})
+			return err
+		},
+		"read of another Organization's Workspace": func(t *testing.T, c *externalapi.Client) error {
+			t.Helper()
+			_, err := c.OrganizationWorkspacesGet(t.Context(), externalapi.OrganizationWorkspacesGetParams{OrganizationID: acmeOrganization, WorkspaceID: globex})
+			return err
+		},
+		"rename of another Organization's Workspace": func(t *testing.T, c *externalapi.Client) error {
+			t.Helper()
+			// test writes: the rename is the operation under test: it is refused
+			_, err := c.OrganizationWorkspacesUpdate(t.Context(), &externalapi.UpdateOrganizationWorkspaceInput{Name: "Taken"},
+				externalapi.OrganizationWorkspacesUpdateParams{OrganizationID: acmeOrganization, WorkspaceID: globex, IfMatch: testhelper.ETag(1)})
+			return err
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			acme := env.ExternalWithToken(t, credentials.OrganizationToken.Value(fixtures.OrganizationTokenAcmeReadingAndWritingPrefix, fixtures.OrganizationTokenAcmeReadingAndWritingSecret))
 
-	_, err := acme.OrganizationWorkspacesList(t.Context(), externalapi.OrganizationWorkspacesListParams{OrganizationID: globex})
-	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
-	_, err = createOrganizationWorkspace(t, acme, fixtures.GlobexOrganizationID, externalapi.CreateOrganizationWorkspaceInput{Name: "Intruder"})
-	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
-	_, err = acme.OrganizationWorkspacesGet(t.Context(), externalapi.OrganizationWorkspacesGetParams{
-		OrganizationID: testhelper.EID[externalapi.EntityID](fixtures.AcmeOrganizationID),
-		WorkspaceID:    testhelper.EID[externalapi.EntityID](fixtures.GlobexID),
-	})
-	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
-	_, err = acme.OrganizationWorkspacesUpdate(t.Context(), &externalapi.UpdateOrganizationWorkspaceInput{Name: "Taken"}, externalapi.OrganizationWorkspacesUpdateParams{
-		OrganizationID: testhelper.EID[externalapi.EntityID](fixtures.AcmeOrganizationID),
-		WorkspaceID:    testhelper.EID[externalapi.EntityID](fixtures.GlobexID),
-		IfMatch:        testhelper.ETag(1),
-	})
-	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
+			err := call(t, acme)
+
+			testhelper.ExternalRefusal(t, err, http.StatusNotFound)
+			names := workspacesOf(t, env, fixtures.GlobexOrganizationID)
+			assert.Equal(t, []string{"Globex"}, names)
+		})
+	}
 }
 
-func TestAnOrganizationTokenRenamesAWorkspaceAndTheAuditLogNamesIt(t *testing.T) {
+func TestAnOrganizationTokenReadsAWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.ExternalWithToken(t, acmeToken(t, env, fixtures.OwnerJohnEmail, workspacesRead, workspacesWrite))
-
-	read, err := c.OrganizationWorkspacesGet(t.Context(), externalapi.OrganizationWorkspacesGetParams{
+	reader := env.ExternalWithToken(t, credentials.OrganizationToken.Value(fixtures.OrganizationTokenAcmeReadingPrefix, fixtures.OrganizationTokenAcmeReadingSecret))
+	params := externalapi.OrganizationWorkspacesGetParams{
 		OrganizationID: testhelper.EID[externalapi.EntityID](fixtures.AcmeOrganizationID),
 		WorkspaceID:    testhelper.EID[externalapi.EntityID](fixtures.AcmeID),
-	})
+	}
+
+	read, err := reader.OrganizationWorkspacesGet(t.Context(), params)
+
 	require.NoError(t, err)
+	assert.Equal(t, "Acme", read.Response.Name)
+	stored := env.Unscoped.Workspace.GetX(t.Context(), fixtures.AcmeID)
+	assert.Equal(t, testhelper.ETag(stored.Revision), read.ETag)
+}
 
-	renamed, err := c.OrganizationWorkspacesUpdate(t.Context(), &externalapi.UpdateOrganizationWorkspaceInput{Name: "Acme Renamed"}, externalapi.OrganizationWorkspacesUpdateParams{
+// The rename is recorded with the token as its actor, and the token's last use with it.
+func TestAnOrganizationTokenRenamesAWorkspaceAndTheAuditLogNamesIt(t *testing.T) {
+	clock := testhelper.NewClock(time.Now().UTC().Truncate(time.Second))
+	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
+	provisioner := env.ExternalWithToken(t, credentials.OrganizationToken.Value(fixtures.OrganizationTokenAcmeProvisioningPrefix, fixtures.OrganizationTokenAcmeProvisioningSecret))
+	form := &externalapi.UpdateOrganizationWorkspaceInput{Name: "Acme Renamed"}
+	params := externalapi.OrganizationWorkspacesUpdateParams{
 		OrganizationID: testhelper.EID[externalapi.EntityID](fixtures.AcmeOrganizationID),
 		WorkspaceID:    testhelper.EID[externalapi.EntityID](fixtures.AcmeID),
-		IfMatch:        read.ETag,
-	})
+		IfMatch:        testhelper.ETag(1),
+	}
+
+	// test writes: the rename is the operation under test
+	renamed, err := provisioner.OrganizationWorkspacesUpdate(t.Context(), form, params)
 
 	require.NoError(t, err)
 	assert.Equal(t, "Acme Renamed", renamed.Response.Name)
-	entries := env.AuditEntries(t, fixtures.AcmeID, "workspace.update")
+	names := workspacesOf(t, env, fixtures.AcmeOrganizationID)
+	assert.Equal(t, []string{"Acme Renamed"}, names)
+	stored := env.Unscoped.Workspace.GetX(t.Context(), fixtures.AcmeID)
+	assert.Equal(t, testhelper.ETag(stored.Revision), renamed.ETag, "the next rename takes the revision answered")
+	entries := env.AuditEntries(t, fixtures.AcmeID, auditaction.WorkspaceUpdate)
 	actors := lo.Map(entries, func(e *events.AuditEntry, _ int) string { return fmt.Sprintf("%s %s", e.Actor.Kind, e.Actor.Name) })
 	assert.Equal(t, []string{"organization_token provisioning"}, actors)
-	list, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteOrganizationTokensList(t.Context(), siteapi.SiteOrganizationTokensListParams{
-		OrganizationID: testhelper.EID[siteapi.EntityID](fixtures.AcmeOrganizationID),
-	})
-	require.NoError(t, err)
-	unused := lo.FilterMap(list, func(token siteapi.SiteOrganizationTokenResource, _ int) (string, bool) {
-		return token.Name, token.LastUsedAt.Null
-	})
-	assert.Empty(t, unused, "the token's last use is recorded")
+	used := env.Unscoped.OrganizationToken.GetX(t.Context(), fixtures.OrganizationTokenAcmeProvisioningID)
+	require.NotNil(t, used.LastUsedAt)
+	assert.True(t, used.LastUsedAt.Equal(clock.Now()))
 }

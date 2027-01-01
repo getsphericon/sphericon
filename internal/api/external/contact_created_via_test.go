@@ -14,21 +14,30 @@ import (
 )
 
 func TestContactsCreatedThroughTheExternalAPICarryTheAPISource(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
-	ctx := t.Context()
+	for name, create := range map[string]func(*testing.T, *externalapi.Client, externalapi.EmailAddress) error{
+		"one create": func(t *testing.T, c *externalapi.Client, address externalapi.EmailAddress) error {
+			t.Helper()
+			_, err := c.ContactsCreate(t.Context(), &externalapi.CreateContactInput{Email: externalapi.NewOptNilEmailAddress(address)}, externalapi.ContactsCreateParams{})
+			return err
+		},
+		"a batch upsert": func(t *testing.T, c *externalapi.Client, address externalapi.EmailAddress) error {
+			t.Helper()
+			_, err := c.ContactsBatchUpsert(t.Context(), &externalapi.UpsertContactsInput{
+				Contacts: []externalapi.UpsertContactInput{{Email: externalapi.NewOptNilEmailAddress(address)}},
+			}, externalapi.ContactsBatchUpsertParams{})
+			return err
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			c := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
 
-	_, err := c.ContactsCreate(ctx, &externalapi.CreateContactInput{Email: externalapi.NewOptNilEmailAddress("source-single@example.com")}, externalapi.ContactsCreateParams{})
-	require.NoError(t, err)
-	_, err = c.ContactsBatchUpsert(ctx, &externalapi.UpsertContactsInput{
-		Contacts: []externalapi.UpsertContactInput{{Email: externalapi.NewOptNilEmailAddress("source-batch@example.com")}},
-	}, externalapi.ContactsBatchUpsertParams{})
-	require.NoError(t, err)
+			err := create(t, c, "source@example.com")
 
-	single, err := env.Unscoped.Contact.Query().Where(contact.Email("source-single@example.com")).Only(ctx)
-	require.NoError(t, err)
-	batch, err := env.Unscoped.Contact.Query().Where(contact.Email("source-batch@example.com")).Only(ctx)
-	require.NoError(t, err)
-	assert.Equal(t, createdvia.API, single.CreatedVia)
-	assert.Equal(t, createdvia.API, batch.CreatedVia)
+			require.NoError(t, err)
+			stored, err := env.Unscoped.Contact.Query().Where(contact.Email("source@example.com")).Only(t.Context())
+			require.NoError(t, err)
+			assert.Equal(t, createdvia.API, stored.CreatedVia)
+		})
+	}
 }

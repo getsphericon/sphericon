@@ -438,3 +438,13 @@
   expires_at: '{{daysAhead 7}}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+# PeopleDesk: sent with its live Organization token.
+- id: 4810000 # fixture: InvitationPeopleDeskByToken
+  organization_id: 4810000
+  source: token
+  organization_token_id: 4810000
+  email: newhand@peopledesk.test
+  token_hash: '{{ secretHash "inv_fixture_token_peopledesk_by_token" }}'
+  expires_at: '{{daysAhead 7}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
