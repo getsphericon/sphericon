@@ -32,7 +32,7 @@ never to trigger a resend, a sunset or a suppression on opens.
   figure the name would miss is renamed rather than excused: the opens-by-hour report's total is `opens`.
 - **Machine opens are counted beside the human ones** in a Broadcast's and an Automation's report and in the
   analytics, from the Events: they still count in no rate (ADR 0053). No column keeps the count, and it is
-  always known, since no Event is deleted by age (ADR 0215).
+  always known, since the Events of a message are kept at any age (ADR 0215).
 - **A machine open is counted in the unit of the human figure beside it.** A Broadcast's figures and
   the analytics' Engagement rates count the messages of their cohort with at least one machine open;
   a message opened by a machine and by the person is in both counts. An Automation's report counts

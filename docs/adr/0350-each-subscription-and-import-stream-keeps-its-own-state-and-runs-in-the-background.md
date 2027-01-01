@@ -36,7 +36,7 @@ console page stays open or an API client keeps calling. And a Member has to see 
   without such a read is imported again by a Member. A change of a stream's settings begins its window
   anew, so a page read under the old settings never moves the position of the new ones.
 - **Each run is recorded.** A Sync run keeps its start, end, result, counts and a safe error code for 30
-  days after it ends, as a receipt does ([[0215-facts-are-never-deleted-by-age]]). It holds no
+  days after it ends, as a receipt does ([[0215-facts-are-kept-and-a-visitor-nobody-identified-is-forgotten]]). It holds no
   credentials, and of the imported data only the id of a record it skipped.
   - An import's run lasts from a start to the import's end: its jobs, pauses and retries are that run,
     and a resume of a failed import goes on in it. A new start or changed settings stop it.

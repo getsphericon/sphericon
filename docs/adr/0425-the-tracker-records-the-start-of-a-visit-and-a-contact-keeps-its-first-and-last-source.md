@@ -139,4 +139,5 @@ Building it settled the following:
   through another site's redirect. A click by a mail scanner starts no visit of the person, and a forwarded link's visit is of somebody else.
 - A visit of a Transactional message is an `email` or what its address says: it is of no Broadcast or Automation.
 - A person who refuses tracking has the source `unknown`, and nothing tries to guess it.
-- Multi-touch models can be added later over the same Events ([[0215-facts-are-never-deleted-by-age]]).
+- Multi-touch models can be added later over the same Events
+  ([[0215-facts-are-kept-and-a-visitor-nobody-identified-is-forgotten]]).

@@ -53,7 +53,7 @@ every event name and a column for every property, and cannot delete a person.
 - **It is in the core.** One company needs it for its own reports, and it takes one repository and one release. By the
   rule of [[0014-open-core-boundary]] it stays there.
 - **Rows go straight from Postgres to the database**, with no bucket between where the database allows it. Postgres
-  keeps every fact ([[0215-facts-are-never-deleted-by-age]]), so a lost batch is read again. An adapter whose database
+  keeps every fact ([[0215-facts-are-kept-and-a-visitor-nobody-identified-is-forgotten]]), so a lost batch is read again. An adapter whose database
   loads only from a bucket asks for one in its own settings.
 - **The interval** is chosen from 30 minutes to a day, as in RudderStack, and is 3 hours by default.
 - **The connection check does the real operations** in the customer's database, with tables of its own: it creates a

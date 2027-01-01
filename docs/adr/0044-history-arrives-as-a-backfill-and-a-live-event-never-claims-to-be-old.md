@@ -42,7 +42,7 @@ reconciled stream reads is live from the start of the stream's first import on
 
 ## Consequences
 
-- A Backfilled history is kept like any other: no Event is deleted by age (ADR 0215).
+- A Backfilled history is kept like any other (ADR 0215).
 - A backfilled Event whose subject matches no Contact is stored anonymously and is not linked later: load
   the Contacts first.
 - Past engagement (opens, clicks) of an earlier provider cannot be backfilled as `email.*` Events.
