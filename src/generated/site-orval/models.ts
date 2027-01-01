@@ -888,9 +888,29 @@ export interface Author {
 }
 
 /**
- * Write-only account settings. Field names come from the installed Provider manifest.
+ * The fields of a Connection that are not secrets, by the property names of the Provider's schema.
  */
 export interface ConnectionSettings {[key: string]: string}
+
+/**
+ * A secret of a Provider's schema: a field it marks `writeOnly`.
+ */
+export type ProviderSecret = string;
+
+/**
+ * The secrets among a Provider's fields, by the property names of its schema: the ones it marks `writeOnly`. No read shows them, and one left out or blank on an edit keeps the saved one.
+ */
+export interface ProviderSecrets {[key: string]: ProviderSecret}
+
+/**
+ * The access to a Provider's account: every field of the Provider's account schema, its secrets apart. A refused field is reported where it was sent: `authorization.values.<property>` or `authorization.secrets.<property>`.
+ */
+export interface ConnectionAuthorizationInput {
+  /** The fields that are not secrets. An edit keeps what is left out. */
+  values?: ConnectionSettings;
+  /** The secrets, the fields the schema marks `writeOnly`. A secret among the `values` is refused. */
+  secrets?: ProviderSecrets;
+}
 
 /**
  * The account half of a new Connection: its name, Provider and authorization.
@@ -898,7 +918,7 @@ export interface ConnectionSettings {[key: string]: string}
 export interface AuthorizeConnectionInput {
   name: Name;
   providerId: string;
-  authorization: ConnectionSettings;
+  authorization: ConnectionAuthorizationInput;
 }
 
 /**
@@ -7862,6 +7882,11 @@ export interface ConsentEvidence {
 }
 
 /**
+ * The consent question picked in each form of the service: its ID by the ID of the form.
+ */
+export interface ConsentQuestionSelection {[key: string]: string}
+
+/**
  * A Topic the consent read names, archived or not
  */
 export interface ConsentTopic {
@@ -9635,7 +9660,7 @@ export const GenericConfigInputKind = {
 } as const;
 
 /**
- * The values of a sender's fields, by the property names of the Provider's use schema.
+ * The fields of a sender that are not secrets, by the property names of the Provider's use schema.
  */
 export interface SenderValues {[key: string]: string}
 
@@ -9650,8 +9675,10 @@ export interface GenericConfigInput {
   connectionId?: EntityId;
   /** The Channel the sender sends on. */
   channel: IntegrationChannel;
-  /** The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`. A read leaves out the secrets (`writeOnly` in the schema); an edit that leaves one blank keeps the saved one. */
+  /** The sender's fields that are not secrets, each a string, as the use schema for the Channel's Capability describes them. A refused one is reported at `config.values.<property>`. */
   values: SenderValues;
+  /** The sender's secrets, the fields the use schema marks `writeOnly`. An edit that leaves one out or blank keeps the saved one. A refused one is reported at `config.secrets.<property>`, and a secret among the `values` is refused. */
+  secrets?: ProviderSecrets;
 }
 
 /**
@@ -9660,7 +9687,7 @@ export interface GenericConfigInput {
 export type CreateIntegrationConfigInput = GenericConfigInput;
 
 /**
- * The value of each field of an Inbound adapter, by the property names of the adapter's schema in the provider catalog; a secret is a field the schema marks `writeOnly`
+ * The fields of an Inbound adapter that are not secrets, by the property names of the adapter's schema in the provider catalog
  */
 export interface InboundValues {[key: string]: string}
 
@@ -9670,7 +9697,10 @@ export interface InboundValues {[key: string]: string}
 export interface InboundInput {
   /** The adapter's name, as the Provider's manifest in the provider catalog lists it */
   adapter: string;
+  /** The fields that are not secrets */
   values: InboundValues;
+  /** The secrets, the fields the adapter's schema marks `writeOnly`. A secret among the `values` is refused */
+  secrets?: ProviderSecrets;
 }
 
 /**
@@ -10408,7 +10438,7 @@ export const EditableGenericSenderSettingsKind = {
 } as const;
 
 /**
- * The values of a sender's fields, by the property names of the Provider's use schema.
+ * The fields of a sender that are not secrets, by the property names of the Provider's use schema.
  */
 export interface SiteSenderValues {[key: string]: string}
 
@@ -10420,7 +10450,7 @@ export interface EditableGenericSenderSettings {
   connectionId?: EntityId;
   /** The Channel the sender sends on. */
   channel: IntegrationChannel;
-  /** The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`. A read leaves out the secrets (`writeOnly` in the schema); an edit that leaves one blank keeps the saved one. */
+  /** The sender's fields that are not secrets, each a string, as the use schema for the Channel's Capability describes them. A refused one is reported at `config.values.<property>`. */
   values: SiteSenderValues;
 }
 
@@ -11273,8 +11303,10 @@ export interface FirstSenderGenericConfig {
   providerId: string;
   /** The Channel the sender sends on. */
   channel: IntegrationChannel;
-  /** The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`. A read leaves out the secrets (`writeOnly` in the schema); an edit that leaves one blank keeps the saved one. */
+  /** The sender's fields that are not secrets, each a string, as the use schema for the Channel's Capability describes them. A refused one is reported at `config.values.<property>`. */
   values: SiteSenderValues;
+  /** The sender's secrets, the fields the use schema marks `writeOnly`. An edit that leaves one out or blank keeps the saved one. A refused one is reported at `config.secrets.<property>`, and a secret among the `values` is refused. */
+  secrets?: ProviderSecrets;
 }
 
 /**
@@ -11407,7 +11439,7 @@ export interface GenericAttachmentSettings {
   providerId: string;
   /** The Channel the sender sends on. */
   channel: IntegrationChannel;
-  /** The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`. A read leaves out the secrets (`writeOnly` in the schema); an edit that leaves one blank keeps the saved one. */
+  /** The sender's fields that are not secrets, each a string, as the use schema for the Channel's Capability describes them. A refused one is reported at `config.values.<property>`. */
   values: SiteSenderValues;
 }
 
@@ -11429,7 +11461,7 @@ export interface GenericConfig {
   connectionId?: EntityId;
   /** The Channel the sender sends on. */
   channel: IntegrationChannel;
-  /** The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`. A read leaves out the secrets (`writeOnly` in the schema); an edit that leaves one blank keeps the saved one. */
+  /** The sender's fields that are not secrets, each a string, as the use schema for the Channel's Capability describes them. A refused one is reported at `config.values.<property>`. */
   values: SenderValues;
   /** The address the sender is shown by: the value of the use schema's field annotated `x-identity`. */
   address: string;
@@ -12630,7 +12662,7 @@ export interface PostalAddressInput {
 
 export interface PreviewAccountOptionsInput {
   providerId: string;
-  authorization: ConnectionSettings;
+  authorization: ConnectionAuthorizationInput;
   lookup: AccountOptionsLookup;
 }
 
@@ -12639,7 +12671,7 @@ export interface PreviewAccountOptionsInput {
  */
 export interface PreviewSenderOptionsInput {
   providerId: string;
-  authorization: ConnectionSettings;
+  authorization: ConnectionAuthorizationInput;
   lookup: ConnectionOptionsInput;
 }
 
@@ -12787,6 +12819,11 @@ export interface RecordOptOutAction {
   /** What the Contact leaves */
   sendingSource: SendingSource;
 }
+
+/**
+ * A single-use code that stands in for a TOTP code
+ */
+export type RecoveryCode = string;
 
 /**
  * A BCP 47 tag, with its region, that a User picks for how the app shows dates, times and
@@ -17039,7 +17076,7 @@ export interface SiteCreateBroadcastFields {
 export interface SiteCreateConnectionInput {
   name: Name;
   providerId: string;
-  authorization: ConnectionSettings;
+  authorization: ConnectionAuthorizationInput;
   sender?: FirstSenderInput;
 }
 
@@ -17146,8 +17183,10 @@ export interface SiteGenericConfigInput {
   connectionId?: EntityId;
   /** The Channel the sender sends on. */
   channel: IntegrationChannel;
-  /** The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`. A read leaves out the secrets (`writeOnly` in the schema); an edit that leaves one blank keeps the saved one. */
+  /** The sender's fields that are not secrets, each a string, as the use schema for the Channel's Capability describes them. A refused one is reported at `config.values.<property>`. */
   values: SiteSenderValues;
+  /** The sender's secrets, the fields the use schema marks `writeOnly`. An edit that leaves one out or blank keeps the saved one. A refused one is reported at `config.secrets.<property>`, and a secret among the `values` is refused. */
+  secrets?: ProviderSecrets;
 }
 
 /**
@@ -17156,12 +17195,15 @@ export interface SiteGenericConfigInput {
 export type SiteCreateIntegrationConfigInput = SiteGenericConfigInput;
 
 /**
- * The Inbound adapter as the frontend writes it: what the read shows, its secrets blank (ADR 0206), which an update takes as keeping the saved ones. What only a read shows (which secrets are set or rotating) is taken back and ignored
+ * The Inbound adapter as the frontend writes it: what the read shows, which names no secret (ADR 0206): an update keeps the saved one of each it leaves out. What only a read shows (which secrets are set or rotating) is taken back and ignored
  */
 export interface SiteInboundInput {
   /** The adapter's name, as the Provider's manifest in the provider catalog lists it */
   adapter: string;
+  /** The fields that are not secrets */
   values: InboundValues;
+  /** The secrets, the fields the adapter's schema marks `writeOnly`. A secret among the `values` is refused */
+  secrets?: ProviderSecrets;
   /** The resource's `secretsSet` as read: taken and ignored */
   secretsSet?: unknown;
   /** The resource's `secretsRetiring` as read: taken and ignored */
@@ -19289,7 +19331,7 @@ export interface SiteGenericConfig {
   connectionId?: EntityId;
   /** The Channel the sender sends on. */
   channel: IntegrationChannel;
-  /** The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`. A read leaves out the secrets (`writeOnly` in the schema); an edit that leaves one blank keeps the saved one. */
+  /** The sender's fields that are not secrets, each a string, as the use schema for the Channel's Capability describes them. A refused one is reported at `config.values.<property>`. */
   values: SiteSenderValues;
   /** The address the sender is shown by: the value of the use schema's field annotated `x-identity`. */
   address: string;
@@ -19450,7 +19492,7 @@ export interface SiteIntegrationResource {
   builtIn: boolean;
   /** Whether a Member should look at this sender (ADR 0305), as the server decides it: its Provider refused the authorization, its settings or its Provider limit carry a warning, or a setup step is not done (the Sending domain of its From unverified, the business details of marketing email missing, delivery notifications not set up). A disabled sender asks for no setup. */
   needsAttention: boolean;
-  /** Provider config, its secrets blank */
+  /** Provider config, without its secrets */
   config: SiteIntegrationConfig;
   /** What is wrong with this sender's settings, by code and property; the caller words it. Empty when nothing is. */
   warnings: SenderWarning[];
@@ -21339,16 +21381,18 @@ export interface SiteReception {
   /** Whether the verification settings were saved. */
   configured: boolean;
   /** The saved verification settings without the secrets, which are never shown. */
-  settings: ConnectionSettings;
+  values: ConnectionSettings;
   /** Selected consent question IDs keyed by form ID. */
-  consentQuestions: ConnectionSettings;
+  consentQuestions: ConsentQuestionSelection;
 }
 
 export interface SiteReceptionInput {
-  /** The verification settings. A secret that is left out stays as saved. */
-  settings: ConnectionSettings;
+  /** The verification settings that are not secrets. */
+  values: ConnectionSettings;
+  /** The verification secrets. One that is left out stays as saved. */
+  secrets?: ProviderSecrets;
   /** Selected consent question IDs keyed by form ID. Omit a form to collect no consent from it. */
-  consentQuestions: ConnectionSettings;
+  consentQuestions: ConsentQuestionSelection;
 }
 
 /**
@@ -21369,7 +21413,7 @@ export interface SiteRecordEngagementTrackingInput {
  */
 export interface SiteRecoveryCodes {
   /** Single-use codes, each one usable in place of a TOTP code */
-  codes: string[];
+  codes: RecoveryCode[];
 }
 
 /**
@@ -22705,7 +22749,7 @@ export interface SiteStartConnectionOAuthInput {
      * The settings the Provider's OAuth flow starts from, under the names of its account schema, the one
      * that identifies the account among them. A Connection authorized again keeps what is left out.
      */
-  authorization?: ConnectionSettings;
+  authorization?: ConnectionAuthorizationInput;
   connectionId?: EntityId;
 }
 
@@ -23025,6 +23069,11 @@ export interface SiteTopicResource {
   updatedAt: Timestamp;
 }
 
+/**
+ * The settings of a topic, by the property names of its `parametersSchema`. None of them is a secret.
+ */
+export interface TopicParameters {[key: string]: string}
+
 export type TopicSubscriptionState = typeof TopicSubscriptionState[keyof typeof TopicSubscriptionState];
 
 
@@ -23042,7 +23091,7 @@ export interface SiteTopicSubscription {
   id: string;
   displayName: string;
   parametersSchema: string;
-  parameters: ConnectionSettings;
+  parameters: TopicParameters;
   state: TopicSubscriptionState;
   active: boolean;
   desiredActive: boolean;
@@ -23058,7 +23107,7 @@ export interface SiteTopicSubscription {
 
 export interface SiteTopicSubscriptionChange {
   active: boolean;
-  parameters: ConnectionSettings;
+  parameters: TopicParameters;
 }
 
 /**
@@ -23242,7 +23291,7 @@ export interface SiteUpdateConfirmationEmailInput {
  */
 export interface SiteUpdateConnectionInput {
   name: Name;
-  authorization?: ConnectionSettings;
+  authorization?: ConnectionAuthorizationInput;
   /** Provider limit: most messages per second (1 to 10 000) for every Integration through the Connection together; null clears the limit, omit to keep */
   maxPerSecond?: MaxPerSecond | null;
   /** Provider limit: most messages per rolling 24 hours (1 to 100 000 000) for every Integration through the Connection together; null clears the limit, omit to keep */
@@ -25441,7 +25490,7 @@ export interface UpdateAutomationInput {
  */
 export interface UpdateConnectionInput {
   name: Name;
-  authorization?: ConnectionSettings;
+  authorization?: ConnectionAuthorizationInput;
   /** Provider limit: most messages per second (1 to 10 000) for every Integration through the Connection together; null clears the limit, omit to keep */
   maxPerSecond?: MaxPerSecond | null;
   /** Provider limit: most messages per rolling 24 hours (1 to 100 000 000) for every Integration through the Connection together; null clears the limit, omit to keep */

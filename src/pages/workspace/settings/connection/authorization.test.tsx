@@ -66,7 +66,7 @@ test('authorizing again asks for several settings and shows a refusal under its 
   const sent = serveStarts(
     () =>
       siteRefusal(400, {
-        fields: { 'authorization.zone': 'No such zone' },
+        fields: { 'authorization.values.zone': 'No such zone' },
         form: 'Check the form',
       }),
     redirect,
@@ -103,9 +103,8 @@ test('authorizing again asks for several settings and shows a refusal under its 
       providerId: 'shopify',
       connectionId: authorized.id,
       authorization: {
-        shop: 'north.example.com',
-        zone: 'south',
-        accessKey: 'example-access-key',
+        values: { shop: 'north.example.com', zone: 'south' },
+        secrets: { accessKey: 'example-access-key' },
       },
     })
 })

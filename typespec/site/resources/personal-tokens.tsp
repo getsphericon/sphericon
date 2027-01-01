@@ -63,7 +63,9 @@ model SiteCreatePersonalTokenInput {
 
 /** Personal token creation result: `token` is the full secret, shown only once */
 model SiteCreatePersonalTokenResponse {
+  @secret
   token: string;
+
   resource: SitePersonalTokenResource;
 }
 

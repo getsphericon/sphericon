@@ -46,6 +46,7 @@ model SiteAccountLinkResource {
   /** Signed token (a JWT, EdDSA) naming the user (`sub`), the Organization (`organization_id`) and
    * the role in it (`role`, `owner` or `billing_member`); it expires within minutes. Verify it with
    * the key set published at /.well-known/jwks.json. */
+  @secret
   token: string;
 
   /** When the token expires */

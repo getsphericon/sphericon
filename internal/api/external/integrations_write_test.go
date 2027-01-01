@@ -288,7 +288,7 @@ func TestExternalSESConnectionRefusesAChangeOfEndpoint(t *testing.T) {
 	env := testhelper.Setup(t)
 	manager := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.SesSetMissingID, apitokens.ScopeIntegrationsWrite))
 	form := &externalapi.UpdateConnectionInput{
-		Name: "Endpoint account", Authorization: externalapi.NewOptConnectionSettings(externalapi.ConnectionSettings{"endpoint": "https://other.example.com"}),
+		Name: "Endpoint account", Authorization: externalapi.NewOptConnectionAuthorizationInput(testhelper.ExternalAccess(map[string]string{"endpoint": "https://other.example.com"}, nil)),
 	}
 	params := externalapi.ConnectionsUpdateParams{ConnectionID: entityIDString(fixtures.ConnectionSesSetMissingEndpointID), IfMatch: testhelper.ETag(1)}
 	before := env.Unscoped.Connection.GetX(t.Context(), fixtures.ConnectionSesSetMissingEndpointID)
@@ -308,7 +308,7 @@ func TestExternalConnectionCreateRequiresAProviderID(t *testing.T) {
 
 	_, err := c.ConnectionsCreate(t.Context(), &externalapi.CreateConnectionInput{
 		Name: "No provider", ProviderID: "vonage",
-		Authorization: externalapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret"},
+		Authorization: testhelper.ExternalAccess(nil, map[string]string{"apiKey": "fixture-key", "apiSecret": "fixture-secret"}),
 		Sender:        firstSenderOf("vonage", externalapi.IntegrationChannelSMS, externalapi.SenderValues{"from": "Acme"}),
 	}, externalapi.ConnectionsCreateParams{})
 

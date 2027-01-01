@@ -27,6 +27,7 @@ model StaffLoginInput {
   email: string;
 
   @minLength(1)
+  @secret
   password: string;
 }
 
@@ -42,9 +43,11 @@ enum StaffLoginOutcome {
 /** A TOTP secret awaiting its first confirming code */
 model StaffEnrolment {
   /** Base32 key */
+  @secret
   secret: string;
 
   /** otpauth:// URI, which the page shows as a QR code */
+  @secret
   uri: string;
 }
 
@@ -52,6 +55,7 @@ model StaffLoginResult {
   outcome: StaffLoginOutcome;
 
   /** The signed challenge for one successful second step, bound to the Staff member. */
+  @secret
   challenge: string;
 
   /** How long the second-step challenge is valid, in seconds. */
@@ -63,16 +67,19 @@ model StaffLoginResult {
 
 /** The second login step: the challenge from the password step and a TOTP code */
 model StaffSecondFactorInput {
+  @secret
   challenge: string;
 
   /** A current TOTP code from the authenticator app */
   @minLength(1)
+  @secret
   code: string;
 }
 
 /** A current TOTP code from the Staff member's authenticator app. */
 model StaffReconfirmTOTPInput {
   @minLength(1)
+  @secret
   code: string;
 }
 
@@ -105,7 +112,7 @@ namespace StaffSession {
         @statusCode statusCode: 200;
 
         /** The Staff member session cookie */
-        @header("Set-Cookie") setCookie: string;
+        @header("Set-Cookie") @secret setCookie: string;
 
         @body body: StaffResource;
       }
@@ -120,7 +127,7 @@ namespace StaffSession {
   op totpConfirmationCreate(@body body: StaffReconfirmTOTPInput):
     | {
         @statusCode statusCode: 204;
-        @header("Set-Cookie") setCookie: string;
+        @header("Set-Cookie") @secret setCookie: string;
       }
     | Problem;
 
@@ -139,31 +146,41 @@ namespace StaffSession {
 }
 
 model StaffChangePasswordInput {
+  @secret
   currentPassword: string;
+
+  @secret
   newPassword: string;
 
   /** A fresh code from the current authenticator app */
   @minLength(1)
+  @secret
   code: string;
 }
 
 model StaffAuthenticatorReplacement {
   /** A short-lived challenge for this Staff member and this replacement key */
+  @secret
   challenge: string;
 
   enrolment: StaffEnrolment;
 }
 
 model StaffReplaceAuthenticatorInput {
+  @secret
   challenge: string;
+
+  @secret
   currentPassword: string;
 
   /** A fresh code from the current authenticator app */
   @minLength(1)
+  @secret
   code: string;
 
   /** A code from the replacement authenticator app */
   @minLength(1)
+  @secret
   newCode: string;
 }
 

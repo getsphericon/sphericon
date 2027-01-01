@@ -30,9 +30,9 @@ func TestProvisionManagedRefusesADeletedWorkspace(t *testing.T) {
 	input := integrations.ManagedInput{
 		Channel: channels.SMS,
 		Sender:  map[string]string{"from": sender},
-		Account: connections.ManagedInput{CreateInput: connections.CreateInput{
+		Account: connections.ManagedInput{
 			Name: account, ProviderID: testhelper.FixtureSMSHookProviderID, Authorization: map[string]string{"apiKey": "key"},
-		}},
+		},
 	}
 	stored := func(s *scoped.Scoped) (accounts []*ent.Connection, senders []*ent.Integration) {
 		accounts, err := s.Connection().Query().Where(connection.Name(account)).All(ctx)

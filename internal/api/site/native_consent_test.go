@@ -104,14 +104,14 @@ func TestSiteConnectionsPutReceptionKeepsTheConsentQuestion(t *testing.T) {
 			rhea := env.SiteActor(t, fixtures.ContactRecordsOwnerRheaEmail)
 			params := siteapi.SiteConnectionsPutReceptionParams{WorkspaceID: eid(fixtures.ContactRecordsID), ConnectionID: eid(fixtures.ConnectionContactRecordsDeskRequiredID)}
 			form := &siteapi.SiteReceptionInput{
-				Settings:         siteapi.ConnectionSettings{"secret": ticketSecret},
-				ConsentQuestions: siteapi.ConnectionSettings{"ticket-form": "news"},
+				Values: siteapi.ConnectionSettings{}, Secrets: testhelper.SiteSecrets(map[string]string{"secret": ticketSecret}),
+				ConsentQuestions: siteapi.ConsentQuestionSelection{"ticket-form": "news"},
 			}
 
 			reception, err := rhea.SiteConnectionsPutReception(t.Context(), form, params)
 
 			require.NoError(t, err)
-			assert.Equal(t, siteapi.ConnectionSettings{"ticket-form": "news"}, reception.ConsentQuestions)
+			assert.Equal(t, siteapi.ConsentQuestionSelection{"ticket-form": "news"}, reception.ConsentQuestions)
 		})
 	}
 }

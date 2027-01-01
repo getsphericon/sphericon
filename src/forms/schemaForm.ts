@@ -2,16 +2,34 @@ import type { FormRef } from '@rjsf/core'
 import { createSchemaUtils, ERRORS_KEY } from '@rjsf/utils'
 import type { ErrorSchema, RJSFSchema, RJSFValidationError, UiSchema } from '@rjsf/utils'
 import validator from '@rjsf/validator-ajv8/2020'
-import { compact, omit } from 'es-toolkit'
+import { compact, omit, partition } from 'es-toolkit'
 import { useState } from 'react'
 import * as z from 'zod'
 
+import type { ConnectionAuthorizationInput } from '../generated/site-orval/models.ts'
 import type { Refusal } from './refusals.ts'
 
-// What a Provider's schema form (SchemaField) holds and shows (ADR 0307).
+// What a Provider's schema form (SchemaForm) holds and shows (ADR 0307).
 
-// The settings the form's field holds: a Provider's settings are all strings.
+// The settings a schema describes, as RJSF draws them: a Provider's settings are all strings.
 export type Values = Record<string, string>
+
+// The settings as the contract carries them: the secrets, which the schema marks `writeOnly`, apart
+// from the rest. RJSF draws and checks them as one object, so a rule may span both. A sender's, an
+// adapter's and a reception's settings have the shape of an account's.
+export type Settings = ConnectionAuthorizationInput
+
+export function joined({ values, secrets }: Settings): Values {
+  return { ...values, ...secrets }
+}
+
+export function split(schema: RJSFSchema, settings: Values) {
+  const [secrets, values] = partition(Object.entries(settings), ([name]) => {
+    const property = schema.properties?.[name]
+    return typeof property === 'object' && property.writeOnly === true
+  })
+  return { values: Object.fromEntries(values), secrets: Object.fromEntries(secrets) }
+}
 
 // What RJSF holds: it types the data it draws as it finds it, and the uiSchema by the data's keys.
 export type Data = Record<string, unknown>
@@ -53,6 +71,12 @@ export function schemaDefaults(text: string): Values {
     editing: undefined,
   })
   return stringsOf(createSchemaUtils({ validator }, schema).getDefaultFormState(schema))
+}
+
+// What a form of settings with secrets starts from, as the contract carries them: no secret takes a
+// default (partSchema).
+export function settingsDefaults(text: string) {
+  return { values: schemaDefaults(text), secrets: {} }
 }
 
 // What a form that changes an account holds back: its secrets and fields start blank and none is
@@ -138,7 +162,7 @@ export function partSchema({
   }
 }
 
-// The key `uiSchemaOf` gives a field with `x-options`, under which `SchemaField` registers its widget.
+// The key `uiSchemaOf` gives a field with `x-options`, under which `SchemaForm` registers its widget.
 export const OPTIONS_WIDGET = 'options'
 
 // The look of the form is made from the schema, never written per Provider: RJSF does not read

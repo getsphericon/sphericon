@@ -13,6 +13,7 @@ model CollectLinkIdentityInput {
   /** The token of the `sph_lit` query parameter a tracked link's click added to the address */
   @minLength(1)
   @maxLength(4096)
+  @secret
   token: string;
 }
 

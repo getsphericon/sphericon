@@ -111,7 +111,7 @@ func New(deps Deps) *Module {
 type CreateInput struct {
 	Name          string
 	ProviderID    providers.ID
-	Authorization map[string]string
+	Authorization providercatalog.Fields
 }
 
 func (m *Module) Create(ctx context.Context, s *scoped.Scoped, input CreateInput) (Account, error) {
@@ -135,7 +135,9 @@ type preparedCreate struct {
 	provider        providers.ID
 	settingsVersion int32
 	setup           providercatalog.Setup
-	check           CheckReport
+	// authorization is the settings the account is made with, sealed in sealed.
+	authorization map[string]string
+	check         CheckReport
 	// token is the sealed token the keys of a keyed account brought.
 	token string
 	// identity is what names the account across the Instance when its Provider takes one sender per
@@ -154,35 +156,44 @@ func identityKey(provider providers.ID, identity string) int64 {
 	return postgres.DestinationKey("provider-account", 0, string(provider), identity)
 }
 
-// sealAccount validates and seals a new account, whoever vouches for its credentials.
-func (m *Module) sealAccount(ctx context.Context, input CreateInput) (preparedCreate, error) {
-	name, err := validation.Name(input.Name)
+// sealAccount validates and seals a new account, whoever vouches for its credentials: authorization
+// is what its setup makes of the settings given.
+func (m *Module) sealAccount(ctx context.Context, name string, provider providers.ID, authorizationOf func(providercatalog.Setup) (map[string]string, error)) (preparedCreate, error) {
+	name, err := validation.Name(name)
 	if err != nil {
 		return preparedCreate{}, err
 	}
-	setup, err := m.catalog.AccountSetup(ctx, input.ProviderID)
+	setup, err := m.catalog.AccountSetup(ctx, provider)
 	if err != nil {
 		return preparedCreate{}, err
 	}
-	sealed, err := m.sealSettings(setup, input.Authorization)
+	authorization, err := authorizationOf(setup)
 	if err != nil {
 		return preparedCreate{}, err
 	}
-	prepared := preparedCreate{name: name, provider: input.ProviderID, sealed: sealed, settingsVersion: narrow.Int32(int64(setup.Version)), setup: setup}
+	sealed, err := m.sealSettings(setup, authorization)
+	if err != nil {
+		return preparedCreate{}, err
+	}
+	prepared := preparedCreate{
+		name: name, provider: provider, sealed: sealed, settingsVersion: narrow.Int32(int64(setup.Version)), setup: setup, authorization: authorization,
+	}
 	if exclusive(setup) {
-		prepared.identity = setup.Account.IdentityValue(input.Authorization)
+		prepared.identity = setup.Account.IdentityValue(authorization)
 	}
 	return prepared, nil
 }
 
 // prepareCreate is sealAccount for credentials the Provider is asked about.
 func (m *Module) prepareCreate(ctx context.Context, input CreateInput) (preparedCreate, error) {
-	prepared, err := m.sealAccount(ctx, input)
+	prepared, err := m.sealAccount(ctx, input.Name, input.ProviderID, func(setup providercatalog.Setup) (map[string]string, error) {
+		return setup.JoinAccount(input.Authorization)
+	})
 	if err != nil {
 		return preparedCreate{}, err
 	}
 	// Outside any transaction: the Provider is asked before the account is written.
-	report, err := m.checkNewAuthorization(ctx, newAccount(prepared.setup, input.Authorization))
+	report, err := m.checkNewAuthorization(ctx, newAccount(prepared.setup, prepared.authorization))
 	if err != nil {
 		return preparedCreate{}, err
 	}
@@ -321,7 +332,7 @@ type UpdateInput struct {
 	// last write wins (a frontend's write, ADR 0205).
 	Revision      *int64
 	Name          string
-	Authorization map[string]string
+	Authorization providercatalog.Fields
 	MaxPerSecond  patch.Field[int]
 	MaxPerDay     patch.Field[int]
 	// CountWonDeals turns "Count won deals as Orders" on or off (ADR 0426); nil keeps it.
@@ -383,9 +394,7 @@ func (m *Module) PrepareUpdate(ctx context.Context, s *scoped.Scoped, id int64, 
 			return nil, err
 		}
 	}
-	changes := maps.Clone(input.Authorization)
-	maps.DeleteFunc(changes, func(_ string, value string) bool { return value == "" })
-	if len(changes) == 0 {
+	if input.Authorization.Blank() {
 		return &PreparedUpdate{id: id, revision: input.Revision, name: name, maxPerSecond: input.MaxPerSecond, maxPerDay: input.MaxPerDay, countWonDeals: input.CountWonDeals, vouchForSubscribers: input.VouchForSubscribers}, nil
 	}
 	current, err := readAccount(ctx, s, id, false)
@@ -399,6 +408,12 @@ func (m *Module) PrepareUpdate(ctx context.Context, s *scoped.Scoped, id int64, 
 	if err != nil {
 		return nil, err
 	}
+	changes, err := setup.JoinAccount(input.Authorization)
+	if err != nil {
+		return nil, err
+	}
+	// A blank field keeps the saved one.
+	maps.DeleteFunc(changes, func(_ string, value string) bool { return value == "" })
 	state, err := readState(ctx, s, id)
 	if err != nil {
 		return nil, err

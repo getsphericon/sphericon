@@ -18,6 +18,7 @@ import (
 
 	"github.com/getsphericon/integrations/providers/meta"
 
+	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/libs/whatsapp"
 )
 
@@ -91,9 +92,12 @@ func (f *FakeMeta) url() string { return "http://" + f.server.Listener.Addr().St
 
 // Account is the authorization of a Meta app with the access token given, the settings a Connection
 // is made with. The fake serves from the first call, which every request of a test follows.
-func (f *FakeMeta) Account(token string) map[string]string {
+func (f *FakeMeta) Account(token string) externalapi.ConnectionAuthorizationInput {
 	f.start.Do(f.server.Start)
-	return map[string]string{"accessToken": token, "appId": "1000000001", "appSecret": MetaAppSecret, "verifyToken": "fixture-verify-token"}
+	return ExternalAccess(
+		map[string]string{"appId": "1000000001"},
+		map[string]string{"accessToken": token, "appSecret": MetaAppSecret, "verifyToken": "fixture-verify-token"},
+	)
 }
 
 // SetNumber sets what Meta reports of the number.

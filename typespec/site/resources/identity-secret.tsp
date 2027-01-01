@@ -8,6 +8,7 @@ namespace Sphericon;
  * an identify from its site proves who is signed in. Owners and admins only */
 model SiteIdentitySecretResource {
   /** The secret; absent until an owner or admin generates one */
+  @secret
   secret?: string;
 }
 

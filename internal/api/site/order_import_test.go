@@ -24,6 +24,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/connectionimportstream"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
+	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
@@ -186,7 +187,7 @@ func (s *takingsStore) authorizedAgain(t *testing.T) {
 	wanda := s.env.Bus.Act(s.scope(), events.Actor{Kind: events.ActorUser, ID: testhelper.ID(int64(fixtures.TakingsOwnerWandaID))})
 	// test writes: a sequence under test, the authorization that falls between two pages of the import.
 	address, err := module.StartOAuth(t.Context(), wanda, connections.OAuthStartInput{
-		ProviderID: shopify.ID, Name: "Takings store", Authorization: map[string]string{"shop": s.shop}, ConnectionID: s.account,
+		ProviderID: shopify.ID, Name: "Takings store", Authorization: providercatalog.Fields{Values: map[string]string{"shop": s.shop}}, ConnectionID: s.account,
 	})
 	require.NoError(t, err)
 	redirect, err := url.Parse(address)

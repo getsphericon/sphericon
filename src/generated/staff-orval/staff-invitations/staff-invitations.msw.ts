@@ -33,9 +33,9 @@ import type {
 
 export const getStaffInvitationsListResponseMock = (overrideResponse: Partial<Extract<StaffInvitationList, object>> = {}): StaffInvitationList => ({items: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getStaffInvitationResourceMock() })), ...overrideResponse})
 
-export const getStaffInvitationsCreateResponseMock = (overrideResponse: Partial<Extract<StaffInvitationIssued, object>> = {}): StaffInvitationIssued => ({invitation: { ...getStaffInvitationResourceMock() }, delivery: getStaffInvitationDeliveryMock(), ...(faker.datatype.boolean() ? {activationUrl: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...overrideResponse})
+export const getStaffInvitationsCreateResponseMock = (overrideResponse: Partial<Extract<StaffInvitationIssued, object>> = {}): StaffInvitationIssued => ({invitation: { ...getStaffInvitationResourceMock() }, delivery: getStaffInvitationDeliveryMock(), ...(faker.datatype.boolean() ? {activationUrl: faker.internet.password()} : {}), ...overrideResponse})
 
-export const getStaffInvitationsReissueResponseMock = (overrideResponse: Partial<Extract<StaffInvitationIssued, object>> = {}): StaffInvitationIssued => ({invitation: { ...getStaffInvitationResourceMock() }, delivery: getStaffInvitationDeliveryMock(), ...(faker.datatype.boolean() ? {activationUrl: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...overrideResponse})
+export const getStaffInvitationsReissueResponseMock = (overrideResponse: Partial<Extract<StaffInvitationIssued, object>> = {}): StaffInvitationIssued => ({invitation: { ...getStaffInvitationResourceMock() }, delivery: getStaffInvitationDeliveryMock(), ...(faker.datatype.boolean() ? {activationUrl: faker.internet.password()} : {}), ...overrideResponse})
 
 
 export const getStaffInvitationsListMockHandler = (overrideResponse?: StaffInvitationList | ((info: Parameters<HttpResponseResolver>[0]) => Promise<StaffInvitationList> | StaffInvitationList), options?: RequestHandlerOptions) => {

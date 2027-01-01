@@ -963,7 +963,7 @@ type Handler interface {
 	SiteConnectionsPreviewSenderOptions(ctx context.Context, req *PreviewSenderOptionsInput, params SiteConnectionsPreviewSenderOptionsParams) (*ConnectionOptionsPage, error)
 	// SiteConnectionsPutReception implements SiteConnections_putReception operation.
 	//
-	// Save the write-only settings needed to verify direct callbacks. A field left out stays as saved.
+	// Save the settings needed to verify direct callbacks. A secret left out stays as saved.
 	//
 	// PUT /workspaces/{workspaceId}/connections/{connectionId}/reception
 	SiteConnectionsPutReception(ctx context.Context, req *SiteReceptionInput, params SiteConnectionsPutReceptionParams) (*SiteReception, error)

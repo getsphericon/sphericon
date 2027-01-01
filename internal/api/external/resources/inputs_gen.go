@@ -29,6 +29,7 @@ import (
 	connections "github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	integrations "github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	outboundmessages "github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
+	providercatalog "github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	sendingdomains "github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	events "github.com/getsphericon/sphericon/internal/infra/events"
 	eventlogpage "github.com/getsphericon/sphericon/internal/infra/events/eventlogpage"
@@ -718,12 +719,18 @@ func (c *InputsImpl) ConfirmationEvidence(source external.CreateConfirmationInpu
 	confirmationsEvidence.OccurredAt = timestampIn(source.OccurredAt)
 	return confirmationsEvidence
 }
+func (c *InputsImpl) ConnectionAuthorization(source external.ConnectionAuthorizationInput) providercatalog.Fields {
+	var providercatalogFields providercatalog.Fields
+	providercatalogFields.Values = c.externalapiConnectionSettingsToMapStringString(source.Values.Value)
+	providercatalogFields.Secrets = providerSecrets(source.Secrets)
+	return providercatalogFields
+}
 func (c *InputsImpl) ConnectionCreate(source *external.CreateConnectionInput) connections.CreateInput {
 	var connectionsCreateInput connections.CreateInput
 	if source != nil {
 		connectionsCreateInput.Name = string((*source).Name)
 		connectionsCreateInput.ProviderID = providerIDIn((*source).ProviderID)
-		connectionsCreateInput.Authorization = c.externalapiConnectionSettingsToMapStringString((*source).Authorization)
+		connectionsCreateInput.Authorization = c.ConnectionAuthorization((*source).Authorization)
 	}
 	return connectionsCreateInput
 }
@@ -747,7 +754,7 @@ func (c *InputsImpl) ConnectionUpdate(source *external.UpdateConnectionInput, co
 		}
 		connectionsUpdateInput.Revision = pInt64
 		connectionsUpdateInput.Name = string((*source).Name)
-		connectionsUpdateInput.Authorization = c.externalapiConnectionSettingsToMapStringString((*source).Authorization.Value)
+		connectionsUpdateInput.Authorization = c.ConnectionAuthorization((*source).Authorization.Value)
 		connectionsUpdateInput.MaxPerSecond = maxPerSecondPatch((*source).MaxPerSecond)
 		connectionsUpdateInput.MaxPerDay = maxPerDayPatch((*source).MaxPerDay)
 		connectionsUpdateInput.CountWonDeals = boolPtrIn((*source).CountWonDeals)

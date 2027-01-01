@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
+	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
@@ -509,7 +510,7 @@ func replaceCredentialsDuringTheRead(t *testing.T, env *testhelper.TestEnv, s *s
 		require.NoError(t, err)
 		// test writes: the save of new credentials while the old ones are read is the operation under test
 		_, err = testhelper.Module[*integrations.Module](env).UpdateConnection(t.Context(), s, id,
-			connections.UpdateInput{Name: conn.Name, Authorization: map[string]string{"secretAccessKey": "replaced"}})
+			connections.UpdateInput{Name: conn.Name, Authorization: providercatalog.Fields{Secrets: map[string]string{"secretAccessKey": "replaced"}}})
 		require.NoError(t, err)
 	})
 }

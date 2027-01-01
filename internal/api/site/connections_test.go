@@ -42,7 +42,7 @@ func TestSiteConnectionsCreate(t *testing.T) {
 	assert.NotContains(t, string(encoded), "fixture-key")
 	assert.NotContains(t, string(encoded), "fixture-secret")
 	stored := storedAccountOf(t, env, testhelper.Key(created.ID))
-	assert.Equal(t, storedAccount{string(form.Name), "vonage", map[string]string(form.Authorization)}, stored)
+	assert.Equal(t, storedAccount{string(form.Name), "vonage", map[string]string{"apiKey": "fixture-key", "apiSecret": "fixture-secret"}}, stored)
 }
 
 func TestSiteConnectionsGet(t *testing.T) {
@@ -219,7 +219,7 @@ func TestSiteConnectionsUpdateRefusesTheAuthorizationOfAManagedAccount(t *testin
 	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
 	params := siteapi.SiteConnectionsUpdateParams{WorkspaceID: eid(fixtures.GlobexID), ConnectionID: eid(fixtures.ConnectionGlobexVonageID)}
 	form := fakeConnectionForm(gofakeit.New(1))
-	form.Authorization = siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"apiSecret": "replacement"})
+	form.Authorization = siteapi.NewOptConnectionAuthorizationInput(testhelper.SiteAccess(nil, map[string]string{"apiSecret": "replacement"}))
 
 	_, err := jane.SiteConnectionsUpdate(t.Context(), form, params)
 

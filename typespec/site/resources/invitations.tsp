@@ -75,6 +75,7 @@ model SiteSkippedInvitation {
 /** An Invitation created or renewed, with its one-time accept link */
 model SiteIssuedInvitation {
   /** The one-time accept link, shown only now: an email is also sent best-effort. */
+  @secret
   inviteUrl: string;
 
   resource: SiteInvitationResource;
@@ -171,6 +172,8 @@ model SiteInvitationLookupResult {
  * follows the User, so nothing is asked again (ADR 0062). */
 model SiteAcceptInvitationInput {
   name?: UserName;
+
+  @secret
   password?: string;
 
   /** The answers to the Sign-up items in effect, read only when the accept sets up the account
@@ -192,7 +195,7 @@ namespace SitePublicInvitations {
   @get
   @route("/{token}")
   @rateLimited("human")
-  op lookup(@path token: string):
+  op lookup(@path @secret token: string):
     | {
         @statusCode statusCode: 200;
         @body body: SiteInvitationLookupResult;
@@ -206,7 +209,8 @@ namespace SitePublicInvitations {
   @post
   @route("/{token}/accept")
   @rateLimited("human")
-  op accept(@path token: string, @body body: SiteAcceptInvitationInput):
-    | OkResponse
-    | SiteErrorResponse;
+  op accept(
+    @path @secret token: string,
+    @body body: SiteAcceptInvitationInput,
+  ): OkResponse | SiteErrorResponse;
 }

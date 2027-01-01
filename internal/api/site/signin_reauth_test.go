@@ -105,7 +105,7 @@ func TestReauthAFreshProviderLoginRegeneratesTheRecoveryCodes(t *testing.T) {
 
 	require.NoError(t, err)
 	stored := storedRecoveryCodeHashes(t, env, fixtures.SignetProviderGwenID)
-	shown := recoveryCodeHashes(issued.Response.Codes)
+	shown := recoveryCodeHashes(shownRecoveryCodes(issued.Response))
 	assert.ElementsMatch(t, stored, shown)
 }
 

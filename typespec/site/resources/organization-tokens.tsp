@@ -41,7 +41,9 @@ model SiteCreateOrganizationTokenInput {
 
 /** Creation result — `token` is the full secret, shown only once */
 model SiteCreateOrganizationTokenResponse {
+  @secret
   token: string;
+
   resource: SiteOrganizationTokenResource;
 }
 

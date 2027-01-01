@@ -297,7 +297,7 @@ func TestSiteConnectionsPutTopicSubscriptionOfAStore(t *testing.T) {
 			s := newLiveStore(t, mode, unsubscribedStore)
 			owner := s.env.SiteActor(t, s.owner)
 			params := siteapi.SiteConnectionsPutTopicSubscriptionParams{WorkspaceID: eid(s.workspace), ConnectionID: eid(s.account), TopicID: "orders"}
-			form := &siteapi.SiteTopicSubscriptionChange{Active: true, Parameters: siteapi.ConnectionSettings{}}
+			form := &siteapi.SiteTopicSubscriptionChange{Active: true, Parameters: siteapi.TopicParameters{}}
 
 			subscription, err := owner.SiteConnectionsPutTopicSubscription(t.Context(), form, params)
 
@@ -320,7 +320,7 @@ func TestSiteConnectionsPutTopicSubscriptionWhoseAnswerIsLost(t *testing.T) {
 			s.loseAnswer = true
 			owner := s.env.SiteActor(t, s.owner)
 			params := siteapi.SiteConnectionsPutTopicSubscriptionParams{WorkspaceID: eid(s.workspace), ConnectionID: eid(s.account), TopicID: "orders"}
-			form := &siteapi.SiteTopicSubscriptionChange{Active: true, Parameters: siteapi.ConnectionSettings{}}
+			form := &siteapi.SiteTopicSubscriptionChange{Active: true, Parameters: siteapi.TopicParameters{}}
 
 			subscription, err := owner.SiteConnectionsPutTopicSubscription(t.Context(), form, params)
 
@@ -340,7 +340,7 @@ func TestSiteConnectionsPutTopicSubscriptionCompletesALostOne(t *testing.T) {
 	s := newLiveStore(t, "embedded", halfStore)
 	owner := s.env.SiteActor(t, s.owner)
 	params := siteapi.SiteConnectionsPutTopicSubscriptionParams{WorkspaceID: eid(s.workspace), ConnectionID: eid(s.account), TopicID: "orders"}
-	form := &siteapi.SiteTopicSubscriptionChange{Active: true, Parameters: siteapi.ConnectionSettings{}}
+	form := &siteapi.SiteTopicSubscriptionChange{Active: true, Parameters: siteapi.TopicParameters{}}
 
 	subscription, err := owner.SiteConnectionsPutTopicSubscription(t.Context(), form, params)
 
@@ -357,7 +357,7 @@ func TestSiteConnectionsPutTopicSubscriptionReleasesTheStore(t *testing.T) {
 	s := newLiveStore(t, "embedded", listeningStore)
 	owner := s.env.SiteActor(t, s.owner)
 	params := siteapi.SiteConnectionsPutTopicSubscriptionParams{WorkspaceID: eid(s.workspace), ConnectionID: eid(s.account), TopicID: "orders"}
-	form := &siteapi.SiteTopicSubscriptionChange{Parameters: siteapi.ConnectionSettings{}}
+	form := &siteapi.SiteTopicSubscriptionChange{Parameters: siteapi.TopicParameters{}}
 
 	subscription, err := owner.SiteConnectionsPutTopicSubscription(t.Context(), form, params)
 
@@ -372,7 +372,7 @@ func TestSiteConnectionsPutTopicSubscriptionRefusesAnotherWorkspacesStore(t *tes
 	s := newLiveStore(t, "embedded", unsubscribedStore)
 	jane := s.env.SiteActor(t, fixtures.OwnerJaneEmail)
 	params := siteapi.SiteConnectionsPutTopicSubscriptionParams{WorkspaceID: eid(fixtures.GlobexID), ConnectionID: eid(s.account), TopicID: "orders"}
-	form := &siteapi.SiteTopicSubscriptionChange{Active: true, Parameters: siteapi.ConnectionSettings{}}
+	form := &siteapi.SiteTopicSubscriptionChange{Active: true, Parameters: siteapi.TopicParameters{}}
 
 	_, err := jane.SiteConnectionsPutTopicSubscription(t.Context(), form, params)
 

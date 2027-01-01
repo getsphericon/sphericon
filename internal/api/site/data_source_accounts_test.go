@@ -49,10 +49,10 @@ func TestSiteConnectionsCatalogShowsTheFormOfAnAccountAndNoSecret(t *testing.T) 
 
 // The settings of a new account are judged as a whole before one is made.
 func TestSiteConnectionsCreateRefusesTheSettingsOfAnAccount(t *testing.T) {
-	for name, settings := range map[string]siteapi.ConnectionSettings{
-		"without its team":                  {"apiKey": "fixture-key"},
-		"of a team the key does not open":   {"apiKey": "fixture-key", "team": "denied"},
-		"with a region the account has not": {"apiKey": "fixture-key", "team": "example-team", "region": "unauthorized"},
+	for name, settings := range map[string]siteapi.ConnectionAuthorizationInput{
+		"without its team":                  testhelper.SiteAccess(nil, map[string]string{"apiKey": "fixture-key"}),
+		"of a team the key does not open":   testhelper.SiteAccess(map[string]string{"team": "denied"}, map[string]string{"apiKey": "fixture-key"}),
+		"with a region the account has not": testhelper.SiteAccess(map[string]string{"team": "example-team", "region": "unauthorized"}, map[string]string{"apiKey": "fixture-key"}),
 	} {
 		for _, mode := range executionModes {
 			t.Run(name+" "+mode, func(t *testing.T) {
@@ -73,7 +73,7 @@ func TestSiteConnectionsCreateRefusesTheSettingsOfAnAccount(t *testing.T) {
 func TestSiteConnectionsCreateOfADataSourceIsRefusedToAMember(t *testing.T) {
 	env := accountFeedEnv(t, "embedded")
 	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
-	form := fakeNewSourceForm(gofakeit.New(1), "fixture-account-feed", siteapi.ConnectionSettings{"apiKey": "fixture-key", "team": "example-team"})
+	form := fakeNewSourceForm(gofakeit.New(1), "fixture-account-feed", testhelper.SiteAccess(map[string]string{"team": "example-team"}, map[string]string{"apiKey": "fixture-key"}))
 
 	_, err := mary.SiteConnectionsCreate(t.Context(), form, siteapi.SiteConnectionsCreateParams{WorkspaceID: eid(fixtures.AcmeID)})
 
@@ -88,7 +88,7 @@ func TestSiteConnectionsCreateAnswersWithNoSecret(t *testing.T) {
 			env := accountFeedEnv(t, mode)
 			john := env.SiteActor(t, fixtures.OwnerJohnEmail)
 			form := fakeNewSourceForm(gofakeit.New(1), "fixture-account-feed",
-				siteapi.ConnectionSettings{"apiKey": "fixture-key", "team": "example-team", "region": "north"})
+				testhelper.SiteAccess(map[string]string{"team": "example-team", "region": "north"}, map[string]string{"apiKey": "fixture-key"}))
 
 			account, err := john.SiteConnectionsCreate(t.Context(), form, siteapi.SiteConnectionsCreateParams{WorkspaceID: eid(fixtures.AcmeID)})
 
@@ -100,7 +100,8 @@ func TestSiteConnectionsCreateAnswersWithNoSecret(t *testing.T) {
 			made := accountsNamed(t, env, fixtures.AcmeID, string(form.Name))
 			require.Equal(t, []siteapi.EntityID{account.ID}, lo.Map(made, func(id int64, _ int) siteapi.EntityID { return eid(id) }))
 			stored := storedAccountOf(t, env, made[0])
-			assert.Equal(t, storedAccount{string(form.Name), "fixture-account-feed", form.Authorization}, stored)
+			assert.Equal(t, storedAccount{string(form.Name), "fixture-account-feed",
+				map[string]string{"team": "example-team", "region": "north", "apiKey": "fixture-key"}}, stored)
 		})
 	}
 }

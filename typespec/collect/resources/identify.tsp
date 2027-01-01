@@ -67,6 +67,7 @@ scalar IdentifySubjectId extends string;
 
 /** An identity token, a JWT the site's server signs; its length caps only what the server reads */
 @maxLength(4096)
+@secret
 scalar IdentityToken extends string;
 
 @maxLength(64)

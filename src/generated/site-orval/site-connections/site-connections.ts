@@ -3596,7 +3596,7 @@ export const getSiteConnectionsPutReceptionUrl = (workspaceId: string,
 }
 
 /**
- * Save the write-only settings needed to verify direct callbacks. A field left out stays as saved.
+ * Save the settings needed to verify direct callbacks. A secret left out stays as saved.
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
@@ -3673,7 +3673,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
    */
 workspaceId: string;connectionId: string;data: SiteReceptionInput}
 
-    /** Save the write-only settings needed to verify direct callbacks. A field left out stays as saved. */
+    /** Save the settings needed to verify direct callbacks. A secret left out stays as saved. */
 export const useSiteConnectionsPutReception = <TError = globalThis.Error & { info?: SiteError; status?: number },
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteConnectionsPutReception>>, TError,SiteConnectionsPutReceptionMutationVariables, TContext>, fetch?: RequestInit}
  , queryClient?: QueryClient): UseMutationResult<

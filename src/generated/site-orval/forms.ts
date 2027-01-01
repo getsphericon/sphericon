@@ -402,15 +402,33 @@ export const Author = zod.object({
 export type Author = zod.input<typeof Author>;
 export type AuthorOutput = zod.output<typeof Author>;
 
-export const ConnectionSettings = zod.record(zod.string(), zod.string()).describe('Write-only account settings. Field names come from the installed Provider manifest.');
+export const ConnectionSettings = zod.record(zod.string(), zod.string()).describe('The fields of a Connection that are not secrets, by the property names of the Provider\'s schema.');
 
 export type ConnectionSettings = zod.input<typeof ConnectionSettings>;
 export type ConnectionSettingsOutput = zod.output<typeof ConnectionSettings>;
 
+export const ProviderSecret = zod.string().describe('A secret of a Provider\'s schema: a field it marks `writeOnly`.');
+
+export type ProviderSecret = zod.input<typeof ProviderSecret>;
+export type ProviderSecretOutput = zod.output<typeof ProviderSecret>;
+
+export const ProviderSecrets = zod.record(zod.string(), ProviderSecret).describe('The secrets among a Provider\'s fields, by the property names of its schema: the ones it marks `writeOnly`. No read shows them, and one left out or blank on an edit keeps the saved one.');
+
+export type ProviderSecrets = zod.input<typeof ProviderSecrets>;
+export type ProviderSecretsOutput = zod.output<typeof ProviderSecrets>;
+
+export const ConnectionAuthorizationInput = zod.object({
+  "values": ConnectionSettings.exactOptional().describe('The fields that are not secrets. An edit keeps what is left out.'),
+  "secrets": ProviderSecrets.exactOptional().describe('The secrets, the fields the schema marks `writeOnly`. A secret among the `values` is refused.')
+}).describe('The access to a Provider\'s account: every field of the Provider\'s account schema, its secrets apart. A refused field is reported where it was sent: `authorization.values.<property>` or `authorization.secrets.<property>`.');
+
+export type ConnectionAuthorizationInput = zod.input<typeof ConnectionAuthorizationInput>;
+export type ConnectionAuthorizationInputOutput = zod.output<typeof ConnectionAuthorizationInput>;
+
 export const AuthorizeConnectionInput = zod.object({
   "name": Name,
   "providerId": zod.string(),
-  "authorization": ConnectionSettings
+  "authorization": ConnectionAuthorizationInput
 }).describe('The account half of a new Connection: its name, Provider and authorization.');
 
 export type AuthorizeConnectionInput = zod.input<typeof AuthorizeConnectionInput>;
@@ -4576,6 +4594,11 @@ export const ConsentEvidence = zod.object({
 export type ConsentEvidence = zod.input<typeof ConsentEvidence>;
 export type ConsentEvidenceOutput = zod.output<typeof ConsentEvidence>;
 
+export const ConsentQuestionSelection = zod.record(zod.string(), zod.string()).describe('The consent question picked in each form of the service: its ID by the ID of the form.');
+
+export type ConsentQuestionSelection = zod.input<typeof ConsentQuestionSelection>;
+export type ConsentQuestionSelectionOutput = zod.output<typeof ConsentQuestionSelection>;
+
 export const ConsentTopic = zod.object({
   "id": EntityId.describe('The Topic'),
   "name": zod.string().describe('Its name')
@@ -5582,7 +5605,7 @@ export const CreateContactInput = zod.object({
 export type CreateContactInput = zod.input<typeof CreateContactInput>;
 export type CreateContactInputOutput = zod.output<typeof CreateContactInput>;
 
-export const SenderValues = zod.record(zod.string(), zod.string()).describe('The values of a sender\'s fields, by the property names of the Provider\'s use schema.');
+export const SenderValues = zod.record(zod.string(), zod.string()).describe('The fields of a sender that are not secrets, by the property names of the Provider\'s use schema.');
 
 export type SenderValues = zod.input<typeof SenderValues>;
 export type SenderValuesOutput = zod.output<typeof SenderValues>;
@@ -5592,7 +5615,8 @@ export const GenericConfigInput = zod.object({
   "providerId": zod.string().describe('The Provider\'s id, as the provider catalog names it.'),
   "connectionId": EntityId.exactOptional().describe('The Connection the sender sends through.'),
   "channel": IntegrationChannel.describe('The Channel the sender sends on.'),
-  "values": SenderValues.describe('The sender\'s fields, each a string, as the use schema for the Channel\'s Capability describes them. A refused value is reported at `config.values.<property>`. A read leaves out the secrets (`writeOnly` in the schema); an edit that leaves one blank keeps the saved one.')
+  "values": SenderValues.describe('The sender\'s fields that are not secrets, each a string, as the use schema for the Channel\'s Capability describes them. A refused one is reported at `config.values.<property>`.'),
+  "secrets": ProviderSecrets.exactOptional().describe('The sender\'s secrets, the fields the use schema marks `writeOnly`. An edit that leaves one out or blank keeps the saved one. A refused one is reported at `config.secrets.<property>`, and a secret among the `values` is refused.')
 }).describe('A sender of any Provider: the Channel, the Connection it sends through and string values checked against the Provider\'s use schema for the Channel\'s Capability (ADR 0319).');
 
 export type GenericConfigInput = zod.input<typeof GenericConfigInput>;
@@ -5603,14 +5627,15 @@ export const CreateIntegrationConfigInput = GenericConfigInput.describe('Sender 
 export type CreateIntegrationConfigInput = zod.input<typeof CreateIntegrationConfigInput>;
 export type CreateIntegrationConfigInputOutput = zod.output<typeof CreateIntegrationConfigInput>;
 
-export const InboundValues = zod.record(zod.string(), zod.string()).describe('The value of each field of an Inbound adapter, by the property names of the adapter\'s schema in the provider catalog; a secret is a field the schema marks `writeOnly`');
+export const InboundValues = zod.record(zod.string(), zod.string()).describe('The fields of an Inbound adapter that are not secrets, by the property names of the adapter\'s schema in the provider catalog');
 
 export type InboundValues = zod.input<typeof InboundValues>;
 export type InboundValuesOutput = zod.output<typeof InboundValues>;
 
 export const InboundInput = zod.object({
   "adapter": zod.string().describe('The adapter\'s name, as the Provider\'s manifest in the provider catalog lists it'),
-  "values": InboundValues
+  "values": InboundValues.describe('The fields that are not secrets'),
+  "secrets": ProviderSecrets.exactOptional().describe('The secrets, the fields the adapter\'s schema marks `writeOnly`. A secret among the `values` is refused')
 }).describe('The Inbound adapter to read provider callbacks with, and its settings. Changing the adapter requires its settings in full: no secret carries over. A blank secret stays as saved; a new value rotates it');
 
 export type InboundInput = zod.input<typeof InboundInput>;
@@ -5720,7 +5745,7 @@ export type EnrollActionInputOutput = zod.output<typeof EnrollActionInput>;
 export const SigningSecretRegExp = new RegExp('^(?:whsec_)?(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=|[A-Za-z0-9+/]{4})$');
 
 
-export const SigningSecret = zod.string().regex(SigningSecretRegExp).describe('A Standard Webhooks signing secret: a non-empty base64 key, usually prefixed `whsec_`, such as\n`whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw`.');
+export const SigningSecret = zod.stringFormat('password', SigningSecretRegExp).describe('A Standard Webhooks signing secret: a non-empty base64 key, usually prefixed `whsec_`, such as\n`whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw`.');
 
 export type SigningSecret = zod.input<typeof SigningSecret>;
 export type SigningSecretOutput = zod.output<typeof SigningSecret>;
@@ -6076,7 +6101,7 @@ export const DryRunRuleInput = zod.object({
 export type DryRunRuleInput = zod.input<typeof DryRunRuleInput>;
 export type DryRunRuleInputOutput = zod.output<typeof DryRunRuleInput>;
 
-export const SiteSenderValues = zod.record(zod.string(), zod.string()).describe('The values of a sender\'s fields, by the property names of the Provider\'s use schema.');
+export const SiteSenderValues = zod.record(zod.string(), zod.string()).describe('The fields of a sender that are not secrets, by the property names of the Provider\'s use schema.');
 
 export type SiteSenderValues = zod.input<typeof SiteSenderValues>;
 export type SiteSenderValuesOutput = zod.output<typeof SiteSenderValues>;
@@ -6086,7 +6111,7 @@ export const EditableGenericSenderSettings = zod.object({
   "providerId": zod.string().describe('The Provider\'s id, as the provider catalog names it.'),
   "connectionId": EntityId.exactOptional().describe('The Connection the sender sends through; omitted for a Built-in provider.'),
   "channel": IntegrationChannel.describe('The Channel the sender sends on.'),
-  "values": SiteSenderValues.describe('The sender\'s fields, each a string, as the use schema for the Channel\'s Capability describes them. A refused value is reported at `config.values.<property>`. A read leaves out the secrets (`writeOnly` in the schema); an edit that leaves one blank keeps the saved one.')
+  "values": SiteSenderValues.describe('The sender\'s fields that are not secrets, each a string, as the use schema for the Channel\'s Capability describes them. A refused one is reported at `config.values.<property>`.')
 });
 
 export type EditableGenericSenderSettings = zod.input<typeof EditableGenericSenderSettings>;
@@ -6583,7 +6608,8 @@ export const FirstSenderGenericConfig = zod.object({
   "kind": zod.enum(['generic']),
   "providerId": zod.string().describe('The Provider\'s id, as the provider catalog names it.'),
   "channel": IntegrationChannel.describe('The Channel the sender sends on.'),
-  "values": SiteSenderValues.describe('The sender\'s fields, each a string, as the use schema for the Channel\'s Capability describes them. A refused value is reported at `config.values.<property>`. A read leaves out the secrets (`writeOnly` in the schema); an edit that leaves one blank keeps the saved one.')
+  "values": SiteSenderValues.describe('The sender\'s fields that are not secrets, each a string, as the use schema for the Channel\'s Capability describes them. A refused one is reported at `config.values.<property>`.'),
+  "secrets": ProviderSecrets.exactOptional().describe('The sender\'s secrets, the fields the use schema marks `writeOnly`. An edit that leaves one out or blank keeps the saved one. A refused one is reported at `config.secrets.<property>`, and a secret among the `values` is refused.')
 }).describe('The template for omitting properties.');
 
 export type FirstSenderGenericConfig = zod.input<typeof FirstSenderGenericConfig>;
@@ -6692,7 +6718,7 @@ export const GenericAttachmentSettings = zod.object({
   "kind": zod.enum(['generic']),
   "providerId": zod.string().describe('The Provider\'s id, as the provider catalog names it.'),
   "channel": IntegrationChannel.describe('The Channel the sender sends on.'),
-  "values": SiteSenderValues.describe('The sender\'s fields, each a string, as the use schema for the Channel\'s Capability describes them. A refused value is reported at `config.values.<property>`. A read leaves out the secrets (`writeOnly` in the schema); an edit that leaves one blank keeps the saved one.')
+  "values": SiteSenderValues.describe('The sender\'s fields that are not secrets, each a string, as the use schema for the Channel\'s Capability describes them. A refused one is reported at `config.values.<property>`.')
 });
 
 export type GenericAttachmentSettings = zod.input<typeof GenericAttachmentSettings>;
@@ -6703,7 +6729,7 @@ export const GenericConfig = zod.object({
   "providerId": zod.string().describe('The Provider\'s id, as the provider catalog names it.'),
   "connectionId": EntityId.exactOptional().describe('The Connection the sender sends through.'),
   "channel": IntegrationChannel.describe('The Channel the sender sends on.'),
-  "values": SenderValues.describe('The sender\'s fields, each a string, as the use schema for the Channel\'s Capability describes them. A refused value is reported at `config.values.<property>`. A read leaves out the secrets (`writeOnly` in the schema); an edit that leaves one blank keeps the saved one.'),
+  "values": SenderValues.describe('The sender\'s fields that are not secrets, each a string, as the use schema for the Channel\'s Capability describes them. A refused one is reported at `config.values.<property>`.'),
   "address": zod.string().describe('The address the sender is shown by: the value of the use schema\'s field annotated `x-identity`.'),
   "callbackSetup": CallbackSetup.exactOptional().describe('How an SMS or a WhatsApp sender\'s callbacks reach the Integration\'s hook; absent for a sender of\nanother Channel.'),
   "verifyToken": zod.string().exactOptional().describe('The token to paste into the Provider beside `hookUrl`, where the Provider asks for one; present\nonly while `callbackSetup` is `manual`.')
@@ -7442,7 +7468,7 @@ export type PostalAddressInputOutput = zod.output<typeof PostalAddressInput>;
 
 export const PreviewAccountOptionsInput = zod.object({
   "providerId": zod.string(),
-  "authorization": ConnectionSettings,
+  "authorization": ConnectionAuthorizationInput,
   "lookup": AccountOptionsLookup
 });
 
@@ -7461,7 +7487,7 @@ export type PreviewHttpSamplesOutput = zod.output<typeof PreviewHttpSamples>;
 
 export const PreviewSenderOptionsInput = zod.object({
   "providerId": zod.string(),
-  "authorization": ConnectionSettings,
+  "authorization": ConnectionAuthorizationInput,
   "lookup": ConnectionOptionsInput
 }).describe('The access of an account that is not saved yet, and what to look up with it.');
 
@@ -7540,6 +7566,11 @@ export const RecordOptOutAction = zod.object({
 
 export type RecordOptOutAction = zod.input<typeof RecordOptOutAction>;
 export type RecordOptOutActionOutput = zod.output<typeof RecordOptOutAction>;
+
+export const RecoveryCode = zod.string().describe('A single-use code that stands in for a TOTP code');
+
+export type RecoveryCode = zod.input<typeof RecoveryCode>;
+export type RecoveryCodeOutput = zod.output<typeof RecoveryCode>;
 
 export const RegionalFormatMax = 35;
 
@@ -10261,7 +10292,7 @@ export type SiteCreateBroadcastFieldsOutput = zod.output<typeof SiteCreateBroadc
 export const SiteCreateConnectionInput = zod.object({
   "name": Name,
   "providerId": zod.string(),
-  "authorization": ConnectionSettings,
+  "authorization": ConnectionAuthorizationInput,
   "sender": FirstSenderInput.exactOptional()
 }).describe('Authorize a Provider account and save its first sender in one write. A refused authorization answers 400 with a field error under `/authorization`, a refused sender one under `/sender`, and nothing is saved. An account that sends nothing (a store, an event source) takes no sender.');
 
@@ -10342,7 +10373,8 @@ export const SiteGenericConfigInput = zod.object({
   "providerId": zod.string().describe('The Provider\'s id, as the provider catalog names it.'),
   "connectionId": EntityId.exactOptional().describe('The Connection the sender sends through; omitted for a Built-in provider.'),
   "channel": IntegrationChannel.describe('The Channel the sender sends on.'),
-  "values": SiteSenderValues.describe('The sender\'s fields, each a string, as the use schema for the Channel\'s Capability describes them. A refused value is reported at `config.values.<property>`. A read leaves out the secrets (`writeOnly` in the schema); an edit that leaves one blank keeps the saved one.')
+  "values": SiteSenderValues.describe('The sender\'s fields that are not secrets, each a string, as the use schema for the Channel\'s Capability describes them. A refused one is reported at `config.values.<property>`.'),
+  "secrets": ProviderSecrets.exactOptional().describe('The sender\'s secrets, the fields the use schema marks `writeOnly`. An edit that leaves one out or blank keeps the saved one. A refused one is reported at `config.secrets.<property>`, and a secret among the `values` is refused.')
 }).describe('A sender of any Provider as the frontend writes it: the Channel, the Connection (absent for a Built-in provider) and string values checked against the Provider\'s use schema for the Channel\'s Capability (ADR 0319).');
 
 export type SiteGenericConfigInput = zod.input<typeof SiteGenericConfigInput>;
@@ -10355,10 +10387,11 @@ export type SiteCreateIntegrationConfigInputOutput = zod.output<typeof SiteCreat
 
 export const SiteInboundInput = zod.object({
   "adapter": zod.string().describe('The adapter\'s name, as the Provider\'s manifest in the provider catalog lists it'),
-  "values": InboundValues,
+  "values": InboundValues.describe('The fields that are not secrets'),
+  "secrets": ProviderSecrets.exactOptional().describe('The secrets, the fields the adapter\'s schema marks `writeOnly`. A secret among the `values` is refused'),
   "secretsSet": zod.unknown().exactOptional().describe('The resource\'s `secretsSet` as read: taken and ignored'),
   "secretsRetiring": zod.unknown().exactOptional().describe('The resource\'s `secretsRetiring` as read: taken and ignored')
-}).describe('The Inbound adapter as the frontend writes it: what the read shows, its secrets blank (ADR 0206), which an update takes as keeping the saved ones. What only a read shows (which secrets are set or rotating) is taken back and ignored');
+}).describe('The Inbound adapter as the frontend writes it: what the read shows, which names no secret (ADR 0206): an update keeps the saved one of each it leaves out. What only a read shows (which secrets are set or rotating) is taken back and ignored');
 
 export type SiteInboundInput = zod.input<typeof SiteInboundInput>;
 export type SiteInboundInputOutput = zod.output<typeof SiteInboundInput>;
@@ -11695,7 +11728,7 @@ export const SiteGenericConfig = zod.object({
   "providerId": zod.string().describe('The Provider\'s id, as the provider catalog names it.'),
   "connectionId": EntityId.exactOptional().describe('The Connection the sender sends through; omitted for a Built-in provider.'),
   "channel": IntegrationChannel.describe('The Channel the sender sends on.'),
-  "values": SiteSenderValues.describe('The sender\'s fields, each a string, as the use schema for the Channel\'s Capability describes them. A refused value is reported at `config.values.<property>`. A read leaves out the secrets (`writeOnly` in the schema); an edit that leaves one blank keeps the saved one.'),
+  "values": SiteSenderValues.describe('The sender\'s fields that are not secrets, each a string, as the use schema for the Channel\'s Capability describes them. A refused one is reported at `config.values.<property>`.'),
   "address": zod.string().describe('The address the sender is shown by: the value of the use schema\'s field annotated `x-identity`.'),
   "callbackSetup": CallbackSetup.exactOptional().describe('How an SMS or a WhatsApp sender\'s callbacks reach the Integration\'s hook; absent for a sender of\nanother Channel.'),
   "verifyToken": zod.string().exactOptional().describe('The token to paste into the Provider beside `hookUrl`, where the Provider asks for one; present\nonly while `callbackSetup` is `manual`.'),
@@ -11803,7 +11836,7 @@ export const SiteIntegrationResource = zod.object({
   "throughputPerSecond": zod.union([zod.int(),zod.null()]).describe('The messages a second the Provider takes through this sender, its own Provider limit under its Connection\'s (ADR 0403), as the Provider reports it; null when it reports none. Nobody sets it by hand.'),
   "builtIn": zod.boolean().describe('True when this sender\'s Provider is a Built-in provider (a sender of one has no Connection): the Provider\'s own flag, as its manifest sets it.'),
   "needsAttention": zod.boolean().describe('Whether a Member should look at this sender (ADR 0305), as the server decides it: its Provider refused the authorization, its settings or its Provider limit carry a warning, or a setup step is not done (the Sending domain of its From unverified, the business details of marketing email missing, delivery notifications not set up). A disabled sender asks for no setup.'),
-  "config": SiteIntegrationConfig.describe('Provider config, its secrets blank'),
+  "config": SiteIntegrationConfig.describe('Provider config, without its secrets'),
   "warnings": zod.array(SenderWarning).describe('What is wrong with this sender\'s settings, by code and property; the caller words it. Empty when nothing is.'),
   "editableSettings": EditableSenderSettings.exactOptional().describe('Current sender settings in the save operation\'s shape, when this Member may edit them.'),
   "attachmentSettings": SenderAttachmentSettings.exactOptional().describe('Initial sender settings when the Member must explicitly attach a Connection.'),
@@ -13064,16 +13097,17 @@ export type SiteRecentActivityOutput = zod.output<typeof SiteRecentActivity>;
 export const SiteReception = zod.object({
   "address": zod.union([zod.string(),zod.null()]).describe('The receiving address. A Connection has it from its creation; one made by an earlier release has\nnone until its verification settings are saved.'),
   "configured": zod.boolean().describe('Whether the verification settings were saved.'),
-  "settings": ConnectionSettings.describe('The saved verification settings without the secrets, which are never shown.'),
-  "consentQuestions": ConnectionSettings.describe('Selected consent question IDs keyed by form ID.')
+  "values": ConnectionSettings.describe('The saved verification settings without the secrets, which are never shown.'),
+  "consentQuestions": ConsentQuestionSelection.describe('Selected consent question IDs keyed by form ID.')
 }).describe('The event reception of this Connection.');
 
 export type SiteReception = zod.input<typeof SiteReception>;
 export type SiteReceptionOutput = zod.output<typeof SiteReception>;
 
 export const SiteReceptionInput = zod.object({
-  "settings": ConnectionSettings.describe('The verification settings. A secret that is left out stays as saved.'),
-  "consentQuestions": ConnectionSettings.describe('Selected consent question IDs keyed by form ID. Omit a form to collect no consent from it.')
+  "values": ConnectionSettings.describe('The verification settings that are not secrets.'),
+  "secrets": ProviderSecrets.exactOptional().describe('The verification secrets. One that is left out stays as saved.'),
+  "consentQuestions": ConsentQuestionSelection.describe('Selected consent question IDs keyed by form ID. Omit a form to collect no consent from it.')
 });
 
 export type SiteReceptionInput = zod.input<typeof SiteReceptionInput>;
@@ -13092,7 +13126,7 @@ export type SiteRecordEngagementTrackingInput = zod.input<typeof SiteRecordEngag
 export type SiteRecordEngagementTrackingInputOutput = zod.output<typeof SiteRecordEngagementTrackingInput>;
 
 export const SiteRecoveryCodes = zod.object({
-  "codes": zod.array(zod.string()).describe('Single-use codes, each one usable in place of a TOTP code')
+  "codes": zod.array(RecoveryCode).describe('Single-use codes, each one usable in place of a TOTP code')
 }).describe('A fresh set of Recovery codes. They are shown only in this response.');
 
 export type SiteRecoveryCodes = zod.input<typeof SiteRecoveryCodes>;
@@ -13936,7 +13970,7 @@ export type SiteSmsLengthLimitOutput = zod.output<typeof SiteSmsLengthLimit>;
 export const SiteStartConnectionOAuthInput = zod.object({
   "providerId": zod.string(),
   "name": zod.string(),
-  "authorization": ConnectionSettings.exactOptional().describe('The settings the Provider\'s OAuth flow starts from, under the names of its account schema, the one\nthat identifies the account among them. A Connection authorized again keeps what is left out.'),
+  "authorization": ConnectionAuthorizationInput.exactOptional().describe('The settings the Provider\'s OAuth flow starts from, under the names of its account schema, the one\nthat identifies the account among them. A Connection authorized again keeps what is left out.'),
   "connectionId": EntityId.exactOptional()
 }).describe('Start a new Provider authorization or reauthorize a Connection.');
 
@@ -14151,6 +14185,11 @@ export const SiteTopicResource = zod.object({
 export type SiteTopicResource = zod.input<typeof SiteTopicResource>;
 export type SiteTopicResourceOutput = zod.output<typeof SiteTopicResource>;
 
+export const TopicParameters = zod.record(zod.string(), zod.string()).describe('The settings of a topic, by the property names of its `parametersSchema`. None of them is a secret.');
+
+export type TopicParameters = zod.input<typeof TopicParameters>;
+export type TopicParametersOutput = zod.output<typeof TopicParameters>;
+
 export const TopicSubscriptionState = zod.enum(['inactive', 'active', 'pending', 'failed']);
 
 export type TopicSubscriptionState = zod.input<typeof TopicSubscriptionState>;
@@ -14160,7 +14199,7 @@ export const SiteTopicSubscription = zod.object({
   "id": zod.string(),
   "displayName": zod.string(),
   "parametersSchema": zod.string(),
-  "parameters": ConnectionSettings,
+  "parameters": TopicParameters,
   "state": TopicSubscriptionState,
   "active": zod.boolean(),
   "desiredActive": zod.boolean(),
@@ -14175,7 +14214,7 @@ export type SiteTopicSubscriptionOutput = zod.output<typeof SiteTopicSubscriptio
 
 export const SiteTopicSubscriptionChange = zod.object({
   "active": zod.boolean(),
-  "parameters": ConnectionSettings
+  "parameters": TopicParameters
 });
 
 export type SiteTopicSubscriptionChange = zod.input<typeof SiteTopicSubscriptionChange>;
@@ -14296,7 +14335,7 @@ export type SiteUpdateConfirmationEmailInputOutput = zod.output<typeof SiteUpdat
 
 export const SiteUpdateConnectionInput = zod.object({
   "name": Name,
-  "authorization": ConnectionSettings.exactOptional(),
+  "authorization": ConnectionAuthorizationInput.exactOptional(),
   "maxPerSecond": zod.union([MaxPerSecond,zod.null()]).exactOptional().describe('Provider limit: most messages per second (1 to 10 000) for every Integration through the Connection together; null clears the limit, omit to keep'),
   "maxPerDay": zod.union([MaxPerDay,zod.null()]).exactOptional().describe('Provider limit: most messages per rolling 24 hours (1 to 100 000 000) for every Integration through the Connection together; null clears the limit, omit to keep'),
   "countWonDeals": zod.boolean().exactOptional().describe('Count the deals won in this CRM from now on as Orders, which messages may then be credited with; one that leaves Won cancels its Order. False makes no more of them and removes none; omit to keep. True is refused for a Provider that reports no won deals'),
@@ -15486,7 +15525,7 @@ export type UpdateAutomationInputOutput = zod.output<typeof UpdateAutomationInpu
 
 export const UpdateConnectionInput = zod.object({
   "name": Name,
-  "authorization": ConnectionSettings.exactOptional(),
+  "authorization": ConnectionAuthorizationInput.exactOptional(),
   "maxPerSecond": zod.union([MaxPerSecond,zod.null()]).exactOptional().describe('Provider limit: most messages per second (1 to 10 000) for every Integration through the Connection together; null clears the limit, omit to keep'),
   "maxPerDay": zod.union([MaxPerDay,zod.null()]).exactOptional().describe('Provider limit: most messages per rolling 24 hours (1 to 100 000 000) for every Integration through the Connection together; null clears the limit, omit to keep'),
   "countWonDeals": zod.boolean().exactOptional().describe('Count the deals won in this CRM from now on as Orders, which messages may then be credited with; one that leaves Won cancels its Order. False makes no more of them and removes none; omit to keep. True is refused for a Provider that reports no won deals'),
@@ -18680,7 +18719,7 @@ export const SiteConnectionsGetReceptionResponse = SiteReception
 
 
 /**
- * Save the write-only settings needed to verify direct callbacks. A field left out stays as saved.
+ * Save the settings needed to verify direct callbacks. A secret left out stays as saved.
  */
 export const SiteConnectionsPutReceptionParams = zod.object({
   "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),

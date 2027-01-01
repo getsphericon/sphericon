@@ -909,7 +909,8 @@ func TestMCPIntegrationsAreManagedWithoutLeakingSecrets(t *testing.T) {
 	assert.True(t, denied.IsError, "integrations:write is required")
 
 	account := senderConnection(t, s, "smtp", map[string]any{
-		"host": "smtp.example.com", "port": "587", "username": "mailer", "password": "mcp-secret-pw",
+		"values":  map[string]any{"host": "smtp.example.com", "port": "587", "username": "mailer"},
+		"secrets": map[string]any{"password": "mcp-secret-pw"},
 	})
 	res := call(t, s, "integrations_create", map[string]any{
 		"name": "Agent SMTP",

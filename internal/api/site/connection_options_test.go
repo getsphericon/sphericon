@@ -245,7 +245,7 @@ func directoryEnv(t *testing.T) *testhelper.TestEnv {
 
 // directoryForm is the form of a new account of the directory with its first sender.
 func directoryForm(values siteapi.SiteSenderValues) *siteapi.SiteCreateConnectionInput {
-	form := fakeNewSourceForm(gofakeit.New(1), directoryProviderID, siteapi.ConnectionSettings{"passphrase": "directory-key"})
+	form := fakeNewSourceForm(gofakeit.New(1), directoryProviderID, testhelper.SiteAccess(nil, map[string]string{"passphrase": "directory-key"}))
 	form.Sender = firstSenderOf(directoryProviderID, siteapi.IntegrationChannelEmail, values)
 	return form
 }

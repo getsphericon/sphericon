@@ -38,7 +38,7 @@ func TestSiteConnectionsUpdateRestoresAnAccountOfAVersionNoLongerRead(t *testing
 			owner := apps.env.SiteActor(t, fixtures.GazetteOwnerEmail)
 			params := siteapi.SiteConnectionsUpdateParams{WorkspaceID: eid(fixtures.GazetteID), ConnectionID: eid(fixtures.ConnectionGazetteStoppedID)}
 			form := fakeConnectionForm(gofakeit.New(1))
-			form.Authorization = siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"server": "eu", "apiKey": "second-key"})
+			form.Authorization = siteapi.NewOptConnectionAuthorizationInput(testhelper.SiteAccess(map[string]string{"server": "eu"}, map[string]string{"apiKey": "second-key"}))
 
 			updated, err := owner.SiteConnectionsUpdate(t.Context(), form, params)
 

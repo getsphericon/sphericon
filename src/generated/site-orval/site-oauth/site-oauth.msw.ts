@@ -39,9 +39,9 @@ export const getSiteOAuthDescribeResponseMock = (overrideResponse: Partial<Extra
         [faker.string.alphanumeric(5)]: getPermissionMock()
       }, organizationScopes: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => (getOrganizationTokenScopeMock())), ...overrideResponse})
 
-export const getSiteOAuthConsentResponseMock = (overrideResponse: Partial<Extract<SiteOAuthDecisionResult, object>> = {}): SiteOAuthDecisionResult => ({redirectUrl: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
+export const getSiteOAuthConsentResponseMock = (overrideResponse: Partial<Extract<SiteOAuthDecisionResult, object>> = {}): SiteOAuthDecisionResult => ({redirectUrl: faker.internet.password(), ...overrideResponse})
 
-export const getSiteOAuthDenialsCreateResponseMock = (overrideResponse: Partial<Extract<SiteOAuthDecisionResult, object>> = {}): SiteOAuthDecisionResult => ({redirectUrl: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
+export const getSiteOAuthDenialsCreateResponseMock = (overrideResponse: Partial<Extract<SiteOAuthDecisionResult, object>> = {}): SiteOAuthDecisionResult => ({redirectUrl: faker.internet.password(), ...overrideResponse})
 
 
 export const getSiteOAuthDescribeMockHandler = (overrideResponse?: SiteOAuthAuthorizationRequest | ((info: Parameters<HttpResponseResolver>[0]) => Promise<SiteOAuthAuthorizationRequest> | SiteOAuthAuthorizationRequest), options?: RequestHandlerOptions) => {

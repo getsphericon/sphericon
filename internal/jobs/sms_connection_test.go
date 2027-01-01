@@ -30,7 +30,7 @@ func TestSMSConnectionClaimsSenderAndAppliesSTOP(t *testing.T) {
 				t.Helper()
 				// test writes: authorize the account of the route under test, saved with its first sender.
 				row, err := actor.SiteConnectionsCreate(ctx, &siteapi.SiteCreateConnectionInput{
-					Name: "SMS fixture", ProviderID: testhelper.SMSProviderID, Authorization: testhelper.SMSAccount(),
+					Name: "SMS fixture", ProviderID: testhelper.SMSProviderID, Authorization: testhelper.SiteAccess(testhelper.SMSAccount()),
 					Sender: firstSenderOf(testhelper.SMSProviderID, siteapi.IntegrationChannelSMS, siteapi.SiteSenderValues{"from": sender, "senderKind": "number"}),
 				}, siteapi.SiteConnectionsCreateParams{WorkspaceID: scope})
 				if err != nil {

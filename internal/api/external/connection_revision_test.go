@@ -50,7 +50,7 @@ func TestExternalConnectionAuthorizationIsAuditedOnlyAsChanged(t *testing.T) {
 	const replacement = "replaced-fixture-password"
 	form := &externalapi.UpdateConnectionInput{
 		Name:          "Acme relay",
-		Authorization: externalapi.NewOptConnectionSettings(externalapi.ConnectionSettings{"password": replacement}),
+		Authorization: externalapi.NewOptConnectionAuthorizationInput(testhelper.ExternalAccess(nil, map[string]string{"password": replacement})),
 	}
 	params := externalapi.ConnectionsUpdateParams{ConnectionID: entityIDString(fixtures.ConnectionAcmeSmtpID), IfMatch: testhelper.ETag(1)}
 	before := env.Unscoped.Connection.GetX(t.Context(), fixtures.ConnectionAcmeSmtpID)

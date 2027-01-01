@@ -1043,7 +1043,7 @@ type Invoker interface {
 	SiteConnectionsPreviewSenderOptions(ctx context.Context, request *PreviewSenderOptionsInput, params SiteConnectionsPreviewSenderOptionsParams, options ...RequestOption) (*ConnectionOptionsPage, error)
 	// SiteConnectionsPutReception invokes SiteConnections_putReception operation.
 	//
-	// Save the write-only settings needed to verify direct callbacks. A field left out stays as saved.
+	// Save the settings needed to verify direct callbacks. A secret left out stays as saved.
 	//
 	// PUT /workspaces/{workspaceId}/connections/{connectionId}/reception
 	SiteConnectionsPutReception(ctx context.Context, request *SiteReceptionInput, params SiteConnectionsPutReceptionParams, options ...RequestOption) (*SiteReception, error)
@@ -27093,7 +27093,7 @@ func (c *Client) sendSiteConnectionsPreviewSenderOptions(ctx context.Context, re
 
 // SiteConnectionsPutReception invokes SiteConnections_putReception operation.
 //
-// Save the write-only settings needed to verify direct callbacks. A field left out stays as saved.
+// Save the settings needed to verify direct callbacks. A secret left out stays as saved.
 //
 // PUT /workspaces/{workspaceId}/connections/{connectionId}/reception
 func (c *Client) SiteConnectionsPutReception(ctx context.Context, request *SiteReceptionInput, params SiteConnectionsPutReceptionParams, options ...RequestOption) (*SiteReception, error) {

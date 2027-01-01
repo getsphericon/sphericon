@@ -77,11 +77,9 @@ func managedAccountCommand(p Program) *cli.Command {
 				Sender:    cmd.StringMap(flagSenderSetting),
 				IsDefault: cmd.Bool(flagDefault),
 				Account: connections.ManagedInput{
-					CreateInput: connections.CreateInput{
-						Name:          cmd.StringArg(flagConnectionName),
-						ProviderID:    providers.ID(cmd.StringArg(flagProvider)),
-						Authorization: authorization,
-					},
+					Name:          cmd.StringArg(flagConnectionName),
+					ProviderID:    providers.ID(cmd.StringArg(flagProvider)),
+					Authorization: authorization,
 					Controls: connections.MemberControls{
 						ChangeAuthorization: cmd.Bool(flagAllowRotation),
 						SetPause:            cmd.Bool(flagAllowPause),

@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
+	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -33,7 +34,7 @@ func TestAccountsRunsTheSameQueriesForOneConnectionAndTwenty(t *testing.T) {
 		// test writes: the number of Connections is what is under test.
 		_, err := accounts.Create(t.Context(), s, connections.CreateInput{
 			Name: names[len(names)-1], ProviderID: "vonage",
-			Authorization: map[string]string{"apiKey": fmt.Sprintf("key-%d", i), "apiSecret": "example-secret"},
+			Authorization: providercatalog.Fields{Secrets: map[string]string{"apiKey": fmt.Sprintf("key-%d", i), "apiSecret": "example-secret"}},
 		})
 		require.NoError(t, err)
 	}

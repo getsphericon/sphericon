@@ -5,7 +5,6 @@ import (
 	"crypto/rand"
 	"errors"
 	"fmt"
-	"maps"
 	"net/url"
 	"slices"
 	"strings"
@@ -51,7 +50,7 @@ var (
 // Connection keeps what of them is left out.
 type OAuthStartInput struct {
 	ProviderID    providers.ID
-	Authorization map[string]string
+	Authorization providercatalog.Fields
 	Name          string
 	ConnectionID  int64
 }
@@ -91,11 +90,15 @@ func (m *Module) StartOAuth(ctx context.Context, s *scoped.Scoped, input OAuthSt
 	if s.Actor().Kind != scoped.ActorUser || s.Actor().ID == "" {
 		return "", errOAuthCallback
 	}
-	previouslyGranted, err := m.prepareOAuthAccount(ctx, s, config, &input)
+	authorization, err := config.JoinAuthorization(input.Authorization)
 	if err != nil {
 		return "", err
 	}
-	account, settings, err := config.SplitAuthorization(input.Authorization)
+	previouslyGranted, err := m.prepareOAuthAccount(ctx, s, config, &input, authorization)
+	if err != nil {
+		return "", err
+	}
+	account, settings, err := config.SplitAuthorization(authorization)
 	if err != nil {
 		return "", err
 	}
@@ -610,16 +613,12 @@ func mayRevoke(ctx context.Context, s *scoped.Scoped, row *ent.Connection) (bool
 	return row.AuthorizationEncrypted != "", nil
 }
 
-// prepareOAuthAccount completes input with what is stored of the Connection it authorizes again,
-// whose account it may not change, and returns the scopes to ask for once more.
-func (m *Module) prepareOAuthAccount(ctx context.Context, s *scoped.Scoped, config providercatalog.OAuthSettings, input *OAuthStartInput) ([]string, error) {
+// prepareOAuthAccount completes input and its settings, values, with what is stored of the Connection
+// it authorizes again, whose account it may not change, and returns the scopes to ask for once more.
+func (m *Module) prepareOAuthAccount(ctx context.Context, s *scoped.Scoped, config providercatalog.OAuthSettings, input *OAuthStartInput, values map[string]string) ([]string, error) {
 	identity := config.AccountProperty()
-	values := maps.Clone(input.Authorization)
-	if values == nil {
-		values = map[string]string{}
-	}
 	account := strings.TrimSpace(values[identity])
-	values[identity], input.Authorization = account, values
+	values[identity] = account
 	if input.ConnectionID == 0 {
 		name, err := validation.Name(input.Name)
 		if err != nil {
@@ -647,10 +646,12 @@ func (m *Module) prepareOAuthAccount(ctx context.Context, s *scoped.Scoped, conf
 	if err != nil {
 		return nil, err
 	}
-	merged := make(map[string]string, len(auth.Settings)+len(values))
-	maps.Copy(merged, auth.Settings)
-	maps.Copy(merged, values)
-	input.Authorization = merged
+	for name, value := range auth.Settings {
+		given, ok := values[name]
+		if !ok || (given == "" && config.AccountSchema().IsSecret(name)) {
+			values[name] = value
+		}
+	}
 	if config.Manifest.GetOauth().GetSupportsIncrementalScopes() {
 		return auth.GrantedScopes, nil
 	}

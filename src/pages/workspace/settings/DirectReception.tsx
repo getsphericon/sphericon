@@ -9,7 +9,7 @@ import { FormActions } from '../../../forms/FormActions.tsx'
 import { refusedBy, refusalsAt, refusalsUnder } from '../../../forms/refusals.ts'
 import type { Refused } from '../../../forms/refusals.ts'
 import { SaveForm } from '../../../forms/SaveForm.tsx'
-import { parseSchema, schemaDefaults, useSchemaParts } from '../../../forms/schemaForm.ts'
+import { parseSchema, settingsDefaults, useSchemaParts } from '../../../forms/schemaForm.ts'
 import { useAppForm } from '../../../forms/useAppForm.ts'
 import { SiteReceptionInput as zSiteReceptionInput } from '../../../generated/site-orval/forms.ts'
 import type {
@@ -112,20 +112,21 @@ function ReceptionForm({
   const setup = useSchemaParts()
   // Once saved, a secret left blank keeps its stored value, so nothing has to be typed again.
   const saved = reception.configured
-  const form = useAppForm({
-    defaultValues: {
-      settings: saved ? reception.settings : schemaDefaults(settingsSchema),
-      // A pick of an account's form stays though the form is no longer listed.
-      consentQuestions: accountConsentForms
-        ? reception.consentQuestions
-        : Object.fromEntries(
-            Object.entries(reception.consentQuestions).filter(([formId, questionId]) =>
-              consentForms
-                .find(({ id }) => id === formId)
-                ?.questions.some(({ id }) => id === questionId),
-            ),
+  const defaultValues: SiteReceptionInput = {
+    ...(saved ? { values: reception.values, secrets: {} } : settingsDefaults(settingsSchema)),
+    // A pick of an account's form stays though the form is no longer listed.
+    consentQuestions: accountConsentForms
+      ? reception.consentQuestions
+      : Object.fromEntries(
+          Object.entries(reception.consentQuestions).filter(([formId, questionId]) =>
+            consentForms
+              .find(({ id }) => id === formId)
+              ?.questions.some(({ id }) => id === questionId),
           ),
-    },
+        ),
+  }
+  const form = useAppForm({
+    defaultValues,
     validators: {
       onDynamic: zSiteReceptionInput,
       onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
@@ -153,9 +154,10 @@ function ReceptionForm({
     <SaveForm form={form} pending={save.isPending}>
       <Stack>
         {settingsSchema && (
-          <form.AppField name="settings" validators={setup.validators}>
+          <form.AppField name="values" validators={setup.validators}>
             {(field) => (
-              <field.SchemaField
+              <field.SettingsField
+                secrets="secrets"
                 schema={settingsSchema}
                 parts={setup.parts}
                 editing={

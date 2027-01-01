@@ -400,7 +400,7 @@ func TestSiteAChangeOfADroppedFunctionIsRefused(t *testing.T) {
 			return err
 		},
 		"subscribe": func(ctx context.Context, owner *siteapi.Client) error {
-			form := &siteapi.SiteTopicSubscriptionChange{Active: true, Parameters: siteapi.ConnectionSettings{"queue": "priority"}}
+			form := &siteapi.SiteTopicSubscriptionChange{Active: true, Parameters: siteapi.TopicParameters{"queue": "priority"}}
 			_, err := owner.SiteConnectionsPutTopicSubscription(ctx, form, droppingTopic)
 			return err
 		},
@@ -465,7 +465,7 @@ func TestSiteTheSubscriptionOfADroppedTopicCanBeRemoved(t *testing.T) {
 		t.Helper()
 		env := newDeskRelease(t, execution, drops("closures", "ticket-closed"))
 		owner := env.SiteActor(t, fixtures.TidewaterOwnerEmail)
-		form := &siteapi.SiteTopicSubscriptionChange{Parameters: siteapi.ConnectionSettings{}}
+		form := &siteapi.SiteTopicSubscriptionChange{Parameters: siteapi.TopicParameters{}}
 
 		removed, err := owner.SiteConnectionsPutTopicSubscription(t.Context(), form, droppingTopic)
 
@@ -520,7 +520,7 @@ func TestSiteParametersATopicNoLongerAcceptsAreRefused(t *testing.T) {
 		t.Helper()
 		env := newDeskRelease(t, execution, narrowQueue)
 		owner := env.SiteActor(t, fixtures.TidewaterOwnerEmail)
-		form := &siteapi.SiteTopicSubscriptionChange{Active: true, Parameters: siteapi.ConnectionSettings{"queue": "general"}}
+		form := &siteapi.SiteTopicSubscriptionChange{Active: true, Parameters: siteapi.TopicParameters{"queue": "general"}}
 		before := env.droppingState(t)
 
 		_, err := owner.SiteConnectionsPutTopicSubscription(t.Context(), form, droppingTopic)
@@ -564,7 +564,7 @@ func TestSiteAChangedSubscriptionKeepsTheNameOfItsRelease(t *testing.T) {
 		t.Helper()
 		env := newDeskRelease(t, execution, renames)
 		owner := env.SiteActor(t, fixtures.TidewaterOwnerEmail)
-		form := &siteapi.SiteTopicSubscriptionChange{Active: true, Parameters: siteapi.ConnectionSettings{"queue": "priority"}}
+		form := &siteapi.SiteTopicSubscriptionChange{Active: true, Parameters: siteapi.TopicParameters{"queue": "priority"}}
 
 		_, err := owner.SiteConnectionsPutTopicSubscription(t.Context(), form, droppingTopic)
 

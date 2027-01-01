@@ -235,7 +235,7 @@ func TestAnEmailProviderRefusalHoldsTheBroadcastInsteadOfEndingItsRecipients(t *
 	// test writes: authorize the relay that the next write uses to recover the held sender.
 	connection, err := owner.SiteConnectionsCreate(ctx, &siteapi.SiteCreateConnectionInput{
 		Name: "SMTP relay", ProviderID: "smtp",
-		Authorization: siteapi.ConnectionSettings{"host": "smtp.example.com", "port": "587"},
+		Authorization: testhelper.SiteAccess(map[string]string{"host": "smtp.example.com", "port": "587"}, nil),
 		Sender:        firstSenderOf("smtp", siteapi.IntegrationChannelEmail, siteapi.SiteSenderValues{"from": "relay@codebasics.dev"}),
 	}, siteapi.SiteConnectionsCreateParams{WorkspaceID: workspace})
 	require.NoError(t, err)

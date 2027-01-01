@@ -23,9 +23,9 @@ import type {
 } from '../models.ts';
 
 
-export const getSiteIdentitySecretGetResponseMock = (overrideResponse: Partial<Extract<SiteIdentitySecretResource, object>> = {}): SiteIdentitySecretResource => ({...(faker.datatype.boolean() ? {secret: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...overrideResponse})
+export const getSiteIdentitySecretGetResponseMock = (overrideResponse: Partial<Extract<SiteIdentitySecretResource, object>> = {}): SiteIdentitySecretResource => ({...(faker.datatype.boolean() ? {secret: faker.internet.password()} : {}), ...overrideResponse})
 
-export const getSiteIdentitySecretRegenerateResponseMock = (overrideResponse: Partial<Extract<SiteIdentitySecretResource, object>> = {}): SiteIdentitySecretResource => ({...(faker.datatype.boolean() ? {secret: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...overrideResponse})
+export const getSiteIdentitySecretRegenerateResponseMock = (overrideResponse: Partial<Extract<SiteIdentitySecretResource, object>> = {}): SiteIdentitySecretResource => ({...(faker.datatype.boolean() ? {secret: faker.internet.password()} : {}), ...overrideResponse})
 
 
 export const getSiteIdentitySecretGetMockHandler = (overrideResponse?: SiteIdentitySecretResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteIdentitySecretResource> | SiteIdentitySecretResource), options?: RequestHandlerOptions) => {

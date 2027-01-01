@@ -139,7 +139,9 @@ test('keeps blank credentials on edit and requires new credentials on creation',
     .toBeVisible()
   await edit.getByLabelText(/^Name/).fill('Renamed account')
   await edit.getByRole('button', { name: 'Save changes' }).click()
-  await expect.poll(() => updated).toEqual([{ name: 'Renamed account', authorization: {} }])
+  await expect
+    .poll(() => updated)
+    .toEqual([{ name: 'Renamed account', authorization: { values: {}, secrets: {} } }])
   await expect.element(screen.getByText('Renamed account')).toBeVisible()
 
   await screen.getByRole('link', { name: 'Add account' }).first().click()

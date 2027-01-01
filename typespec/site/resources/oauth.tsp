@@ -84,6 +84,7 @@ model SiteOAuthDenialInput {
 
 /** Where to send the user's browser next (back to the client, with a code or an error) */
 model SiteOAuthDecisionResult {
+  @secret
   redirectUrl: string;
 }
 

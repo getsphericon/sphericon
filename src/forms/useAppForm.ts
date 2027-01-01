@@ -28,7 +28,7 @@ import {
 } from './fields.tsx'
 import { fieldContext, formContext } from './formContext.ts'
 import { LeaveGuard } from './LeaveGuard.tsx'
-import { SchemaField } from './SchemaField.tsx'
+import { AuthorizationField, SchemaField, SettingsField } from './SchemaField.tsx'
 
 // The frontend's form (ADR 0205): TanStack Form's createFormHook with the Mantine inputs bound once,
 // so a page renders `<form.AppField name="email">{(field) => <field.TextField label=… />}</form.AppField>`
@@ -61,6 +61,8 @@ const {
     AutocompleteField,
     SelectOfField,
     SchemaField,
+    AuthorizationField,
+    SettingsField,
     MultiSelectField,
     TagsField,
     DateField,

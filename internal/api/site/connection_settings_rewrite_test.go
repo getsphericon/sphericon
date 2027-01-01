@@ -186,7 +186,7 @@ func TestSettingsSweepKeepsAnEditSavedMeanwhile(t *testing.T) {
 		"authorization": {func(a *versionedApps) error {
 			// test writes: a sequence under test, an edit in the middle of the job's rewrite.
 			_, err := testhelper.Module[*integrations.Module](a.env).UpdateConnection(a.t.Context(), scoped.New(a.env.DB, fixtures.GazetteID), fixtures.ConnectionGazetteID,
-				connections.UpdateInput{Name: "Gazette account", Authorization: map[string]string{"apiKey": "second-key"}})
+				connections.UpdateInput{Name: "Gazette account", Authorization: providercatalog.Fields{Secrets: map[string]string{"apiKey": "second-key"}}})
 			return err
 		}, "second-key", "Acme Gazette"},
 		"sender": {func(a *versionedApps) error {

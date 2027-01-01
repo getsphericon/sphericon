@@ -13,6 +13,7 @@ model SiteRuleHttpHeader {
   name: string;
 
   /** Header value: blank on a read, and a blank value written keeps the stored value of the header with this name */
+  @secret
   value: string;
 }
 
@@ -22,6 +23,7 @@ model SiteRuleHttpHeaderInput {
   name: string;
 
   /** Header value; blank keeps the stored value of the header with this name */
+  @secret
   value: string;
 }
 
@@ -87,6 +89,7 @@ model SiteRuleActionFields {
   id: string = "";
 
   /** URL to POST to (http): up to 2 KiB, http or https. A secret: reads blank, and blank keeps the stored URL. */
+  @secret
   url: string = "";
 
   /** Up to 5 request headers (http) */
@@ -97,6 +100,7 @@ model SiteRuleActionFields {
   body: string = "";
 
   /** Signing secret (http): when set, the request is signed with Standard Webhooks; a base64 key, optionally prefixed `whsec_`. Reads blank, and blank keeps the stored secret. */
+  @secret
   secret: string = "";
 
   /** Remove the signing secret on save (http); false on a read */

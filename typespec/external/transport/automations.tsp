@@ -26,6 +26,7 @@ model AutomationHttpHeader {
   name: string;
 
   /** Header value: blank on a read */
+  @secret
   value: string;
 }
 
@@ -35,6 +36,7 @@ model AutomationHttpHeaderInput {
   name: string;
 
   /** Header value. Omitted or blank, the header keeps the stored value of the header with this name. */
+  @secret
   value?: string;
 }
 
@@ -411,12 +413,14 @@ model HttpStep {
   body: string;
 
   /** Hook URL to POST to: a secret, blank on a read */
+  @secret
   url: string;
 
   /** The request headers, each with its value blank */
   headers: AutomationHttpHeader[];
 
   /** Signing secret: a secret, blank on a read */
+  @secret
   secret: string;
 
   /** Whether a signing secret is stored */
@@ -439,6 +443,7 @@ model HttpStepInput {
   body: string;
 
   /** Hook URL to POST to, trimmed. Omitted or blank, an edited Step keeps the stored URL. Up to 2 KiB, http or https. */
+  @secret
   url?: string;
 
   /** Up to 5 request headers */
@@ -446,6 +451,7 @@ model HttpStepInput {
   headers?: AutomationHttpHeaderInput[];
 
   /** Signing secret, a Standard Webhooks key (base64, optionally prefixed `whsec_`): when set, the request is signed with Standard Webhooks. Omitted or blank, an edited Step keeps the stored secret. */
+  @secret
   secret?: string;
 
   /** Remove the signing secret on save */

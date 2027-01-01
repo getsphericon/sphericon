@@ -782,6 +782,8 @@ var (
 	ErrorsProviderSettingInvalid                          = ID{key: "errors.provider_setting_invalid"}
 	ErrorsProviderSettingLookedUp                         = ID{key: "errors.provider_setting_looked_up"}
 	ErrorsProviderSettingNotOffered                       = ID{key: "errors.provider_setting_not_offered"}
+	ErrorsProviderSettingNotSecret                        = ID{key: "errors.provider_setting_not_secret"}
+	ErrorsProviderSettingSecret                           = ID{key: "errors.provider_setting_secret"}
 	ErrorsProviderSettingsDoNotFit                        = ID{key: "errors.provider_settings_do_not_fit"}
 	ErrorsProviderSettingsInvalid                         = ID{key: "errors.provider_settings_invalid"}
 	ErrorsProviderSetupUnsupported                        = ID{key: "errors.provider_setup_unsupported"}

@@ -210,6 +210,7 @@ model WebhookSecretRotation {
   previousSecretExpiresAt: Timestamp;
 
   /** The new signing secret. It is shown once: no read returns it afterwards. */
+  @secret
   secret: string;
 }
 

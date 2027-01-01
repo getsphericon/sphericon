@@ -59,13 +59,13 @@ func TestSiteConnectionsCreateSavesTheFirstSender(t *testing.T) {
 // A refusal of the authorization or of the sender is reported at its field and saves neither.
 func TestSiteConnectionsCreateRefusedSavesNeitherTheAccountNorItsSender(t *testing.T) {
 	for name, tc := range map[string]struct {
-		authorization siteapi.ConnectionSettings
+		authorization siteapi.ConnectionAuthorizationInput
 		sender        siteapi.OptFirstSenderInput
 		field         string
 	}{
-		"the authorization": {siteapi.ConnectionSettings{}, firstSender(siteapi.SiteSenderValues{"from": "hello@example.com"}), "authorization.apiKey"},
-		"the sender":        {siteapi.ConnectionSettings{"apiKey": "fixture-key"}, firstSender(siteapi.SiteSenderValues{"from": ""}), "sender.config.values.from"},
-		"no sender":         {siteapi.ConnectionSettings{"apiKey": "fixture-key"}, siteapi.OptFirstSenderInput{}, "sender"},
+		"the authorization": {testhelper.SiteAccess(nil, nil), firstSender(siteapi.SiteSenderValues{"from": "hello@example.com"}), "authorization.secrets.apiKey"},
+		"the sender":        {testhelper.SiteAccess(nil, map[string]string{"apiKey": "fixture-key"}), firstSender(siteapi.SiteSenderValues{"from": ""}), "sender.config.values.from"},
+		"no sender":         {testhelper.SiteAccess(nil, map[string]string{"apiKey": "fixture-key"}), siteapi.OptFirstSenderInput{}, "sender"},
 	} {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t, testhelper.WithProviderExecutor(testhelper.FixtureSendingExecutor(t)))
@@ -95,14 +95,14 @@ func TestSiteConnectionsPreviewSenderOptionsChecksTheAccess(t *testing.T) {
 	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	params := siteapi.SiteConnectionsPreviewSenderOptionsParams{WorkspaceID: eid(fixtures.AcmeID)}
 	form := &siteapi.PreviewSenderOptionsInput{
-		ProviderID: testhelper.FixtureSendingProviderID, Authorization: siteapi.ConnectionSettings{},
+		ProviderID: testhelper.FixtureSendingProviderID, Authorization: testhelper.SiteAccess(nil, nil),
 		Lookup: siteapi.ConnectionOptionsInput{Channel: siteapi.IntegrationChannelEmail, Field: "from"},
 	}
 
 	_, err := john.SiteConnectionsPreviewSenderOptions(t.Context(), form, params)
 
 	refusal := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, refusal.Fields, "authorization.apiKey")
+	assert.Contains(t, refusal.Fields, "authorization.secrets.apiKey")
 	saved := env.Unscoped.Connection.Query().
 		Where(connection.WorkspaceID(fixtures.AcmeID), connection.ProviderID(testhelper.FixtureSendingProviderID)).IDsX(t.Context())
 	assert.Empty(t, saved)

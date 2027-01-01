@@ -152,13 +152,13 @@ export const getSignupItemKindMock = (): SignupItemKind => (faker.helpers.arrayE
 
 export const getSignupItemLineMock = (): SignupItemLine => (faker.string.alpha({length: {min: 1, max: 1000}}))
 
-export const getStaffActivationConfirmInputMock = (overrideResponse: Partial<StaffActivationConfirmInput> = {}): StaffActivationConfirmInput => ({challenge: faker.string.alpha({length: {min: 10, max: 20}}), code: faker.string.alpha({length: {min: 1, max: 20}}), ...overrideResponse})
+export const getStaffActivationConfirmInputMock = (overrideResponse: Partial<StaffActivationConfirmInput> = {}): StaffActivationConfirmInput => ({challenge: faker.internet.password(), code: faker.internet.password(), ...overrideResponse})
 
-export const getStaffActivationStartInputMock = (overrideResponse: Partial<StaffActivationStartInput> = {}): StaffActivationStartInput => ({token: faker.string.alpha({length: {min: 10, max: 20}}), password: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
+export const getStaffActivationStartInputMock = (overrideResponse: Partial<StaffActivationStartInput> = {}): StaffActivationStartInput => ({token: faker.internet.password(), password: faker.internet.password(), ...overrideResponse})
 
-export const getStaffEnrolmentMock = (overrideResponse: Partial<StaffEnrolment> = {}): StaffEnrolment => ({secret: faker.string.alpha({length: {min: 10, max: 20}}), uri: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
+export const getStaffEnrolmentMock = (overrideResponse: Partial<StaffEnrolment> = {}): StaffEnrolment => ({secret: faker.internet.password(), uri: faker.internet.password(), ...overrideResponse})
 
-export const getStaffActivationStartResultMock = (overrideResponse: Partial<StaffActivationStartResult> = {}): StaffActivationStartResult => ({challenge: faker.string.alpha({length: {min: 10, max: 20}}), enrolment: { ...getStaffEnrolmentMock() }, ...overrideResponse})
+export const getStaffActivationStartResultMock = (overrideResponse: Partial<StaffActivationStartResult> = {}): StaffActivationStartResult => ({challenge: faker.internet.password(), enrolment: { ...getStaffEnrolmentMock() }, ...overrideResponse})
 
 export const getStaffActivityWorkspaceMock = (overrideResponse: Partial<StaffActivityWorkspace> = {}): StaffActivityWorkspace => ({id: getEntityIdMock(), name: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
 
@@ -168,9 +168,9 @@ export const getStaffActivityDestinationInputMock = (overrideResponse: Partial<S
 
 export const getStaffActivityWorkspaceListMock = (overrideResponse: Partial<StaffActivityWorkspaceList> = {}): StaffActivityWorkspaceList => ({items: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getStaffActivityWorkspaceMock() })), ...overrideResponse})
 
-export const getStaffAuthenticatorReplacementMock = (overrideResponse: Partial<StaffAuthenticatorReplacement> = {}): StaffAuthenticatorReplacement => ({challenge: faker.string.alpha({length: {min: 10, max: 20}}), enrolment: { ...getStaffEnrolmentMock() }, ...overrideResponse})
+export const getStaffAuthenticatorReplacementMock = (overrideResponse: Partial<StaffAuthenticatorReplacement> = {}): StaffAuthenticatorReplacement => ({challenge: faker.internet.password(), enrolment: { ...getStaffEnrolmentMock() }, ...overrideResponse})
 
-export const getStaffChangePasswordInputMock = (overrideResponse: Partial<StaffChangePasswordInput> = {}): StaffChangePasswordInput => ({currentPassword: faker.string.alpha({length: {min: 10, max: 20}}), newPassword: faker.string.alpha({length: {min: 10, max: 20}}), code: faker.string.alpha({length: {min: 1, max: 20}}), ...overrideResponse})
+export const getStaffChangePasswordInputMock = (overrideResponse: Partial<StaffChangePasswordInput> = {}): StaffChangePasswordInput => ({currentPassword: faker.internet.password(), newPassword: faker.internet.password(), code: faker.internet.password(), ...overrideResponse})
 
 export const getStaffDefaultSendCapMock = (overrideResponse: Partial<StaffDefaultSendCap> = {}): StaffDefaultSendCap => ({perDay: faker.helpers.arrayElement([getMaxPerDayMock(),null,]), ...overrideResponse})
 
@@ -210,9 +210,9 @@ export const getStaffInvitationInputMock = (overrideResponse: Partial<StaffInvit
 
 export const getStaffInvitationResourceMock = (overrideResponse: Partial<StaffInvitationResource> = {}): StaffInvitationResource => ({id: getEntityIdMock(), email: getEmailAddressMock(), permissions: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => (getStaffPermissionMock())), expiresAt: getTimestampMock(), deliveryState: getStaffInvitationDeliveryStateMock(), ...overrideResponse})
 
-export const getStaffInvitationIssuedMock = (overrideResponse: Partial<StaffInvitationIssued> = {}): StaffInvitationIssued => ({invitation: { ...getStaffInvitationResourceMock() }, delivery: getStaffInvitationDeliveryMock(), ...(faker.datatype.boolean() ? {activationUrl: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...overrideResponse})
+export const getStaffInvitationIssuedMock = (overrideResponse: Partial<StaffInvitationIssued> = {}): StaffInvitationIssued => ({invitation: { ...getStaffInvitationResourceMock() }, delivery: getStaffInvitationDeliveryMock(), ...(faker.datatype.boolean() ? {activationUrl: faker.internet.password()} : {}), ...overrideResponse})
 
-export const getStaffInvitationLinkInputMock = (overrideResponse: Partial<StaffInvitationLinkInput> = {}): StaffInvitationLinkInput => ({token: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
+export const getStaffInvitationLinkInputMock = (overrideResponse: Partial<StaffInvitationLinkInput> = {}): StaffInvitationLinkInput => ({token: faker.internet.password(), ...overrideResponse})
 
 export const getStaffInvitationListMock = (overrideResponse: Partial<StaffInvitationList> = {}): StaffInvitationList => ({items: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getStaffInvitationResourceMock() })), ...overrideResponse})
 
@@ -232,11 +232,11 @@ export const getStaffLicenseFeatureMock = (): StaffLicenseFeature => (faker.help
 
 export const getStaffLicenseMock = (overrideResponse: Partial<StaffLicense> = {}): StaffLicense => ({features: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => (getStaffLicenseFeatureMock())), ...(faker.datatype.boolean() ? {expiredAt: getTimestampMock()} : {}), ...overrideResponse})
 
-export const getStaffLoginInputMock = (overrideResponse: Partial<StaffLoginInput> = {}): StaffLoginInput => ({email: faker.string.alpha({length: {min: 1, max: 20}}), password: faker.string.alpha({length: {min: 1, max: 20}}), ...overrideResponse})
+export const getStaffLoginInputMock = (overrideResponse: Partial<StaffLoginInput> = {}): StaffLoginInput => ({email: faker.string.alpha({length: {min: 1, max: 20}}), password: faker.internet.password(), ...overrideResponse})
 
 export const getStaffLoginOutcomeMock = (): StaffLoginOutcome => (faker.helpers.arrayElement(['challenge','enrolment'] as const))
 
-export const getStaffLoginResultMock = (overrideResponse: Partial<StaffLoginResult> = {}): StaffLoginResult => ({outcome: getStaffLoginOutcomeMock(), challenge: faker.string.alpha({length: {min: 10, max: 20}}), challengeLifetimeSeconds: faker.number.int(), ...(faker.datatype.boolean() ? {enrolment: { ...getStaffEnrolmentMock() }} : {}), ...overrideResponse})
+export const getStaffLoginResultMock = (overrideResponse: Partial<StaffLoginResult> = {}): StaffLoginResult => ({outcome: getStaffLoginOutcomeMock(), challenge: faker.internet.password(), challengeLifetimeSeconds: faker.number.int(), ...(faker.datatype.boolean() ? {enrolment: { ...getStaffEnrolmentMock() }} : {}), ...overrideResponse})
 
 export const getStaffMeResourceMock = (): StaffMeResource => ({...{...{ ...getStaffResourceMock() },}, permissions: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => (getStaffPermissionMock())), ...(faker.datatype.boolean() ? {totpConfirmedAt: getTimestampMock()} : {})})
 
@@ -244,11 +244,11 @@ export const getStaffMemberResourceMock = (): StaffMemberResource => ({...{...{ 
 
 export const getStaffMemberListMock = (overrideResponse: Partial<StaffMemberList> = {}): StaffMemberList => ({items: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getStaffMemberResourceMock() })), ...overrideResponse})
 
-export const getStaffReconfirmTOTPInputMock = (overrideResponse: Partial<StaffReconfirmTOTPInput> = {}): StaffReconfirmTOTPInput => ({code: faker.string.alpha({length: {min: 1, max: 20}}), ...overrideResponse})
+export const getStaffReconfirmTOTPInputMock = (overrideResponse: Partial<StaffReconfirmTOTPInput> = {}): StaffReconfirmTOTPInput => ({code: faker.internet.password(), ...overrideResponse})
 
-export const getStaffReplaceAuthenticatorInputMock = (overrideResponse: Partial<StaffReplaceAuthenticatorInput> = {}): StaffReplaceAuthenticatorInput => ({challenge: faker.string.alpha({length: {min: 10, max: 20}}), currentPassword: faker.string.alpha({length: {min: 10, max: 20}}), code: faker.string.alpha({length: {min: 1, max: 20}}), newCode: faker.string.alpha({length: {min: 1, max: 20}}), ...overrideResponse})
+export const getStaffReplaceAuthenticatorInputMock = (overrideResponse: Partial<StaffReplaceAuthenticatorInput> = {}): StaffReplaceAuthenticatorInput => ({challenge: faker.internet.password(), currentPassword: faker.internet.password(), code: faker.internet.password(), newCode: faker.internet.password(), ...overrideResponse})
 
-export const getStaffSecondFactorInputMock = (overrideResponse: Partial<StaffSecondFactorInput> = {}): StaffSecondFactorInput => ({challenge: faker.string.alpha({length: {min: 10, max: 20}}), code: faker.string.alpha({length: {min: 1, max: 20}}), ...overrideResponse})
+export const getStaffSecondFactorInputMock = (overrideResponse: Partial<StaffSecondFactorInput> = {}): StaffSecondFactorInput => ({challenge: faker.internet.password(), code: faker.internet.password(), ...overrideResponse})
 
 export const getStaffSignupItemInputMock = (overrideResponse: Partial<StaffSignupItemInput> = {}): StaffSignupItemInput => ({key: getSignupItemKeyMock(), line: getSignupItemLineMock(), kind: getSignupItemKindMock(), ...(faker.datatype.boolean() ? {mailingsConsent: faker.datatype.boolean()} : {}), ...overrideResponse})
 

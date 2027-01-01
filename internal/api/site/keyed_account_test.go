@@ -98,7 +98,7 @@ func keyedAt(connectionID int64) siteapi.SiteConnectionsCheckParams {
 }
 
 func fakeNewKeyedForm(faker *gofakeit.Faker, secret string) *siteapi.SiteCreateConnectionInput {
-	return fakeNewSourceForm(faker, integrationstest.KeyedFeedID, siteapi.ConnectionSettings{"clientId": integrationstest.KeyedFeedClientID, "clientSecret": secret})
+	return fakeNewSourceForm(faker, integrationstest.KeyedFeedID, testhelper.SiteAccess(map[string]string{"clientId": integrationstest.KeyedFeedClientID}, map[string]string{"clientSecret": secret}))
 }
 
 // The reads of an account with keys share its token, and an expired one is refreshed, which a limit of one
@@ -239,7 +239,7 @@ func TestACheckSaysWhyTheKeysBringNoToken(t *testing.T) {
 
 func replacedSecret(secret string) *siteapi.SiteUpdateConnectionInput {
 	form := fakeConnectionForm(gofakeit.New(1))
-	form.Authorization = siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"clientSecret": secret})
+	form.Authorization = siteapi.NewOptConnectionAuthorizationInput(testhelper.SiteAccess(nil, map[string]string{"clientSecret": secret}))
 	return form
 }
 
@@ -370,7 +370,7 @@ var unreadableAccount = siteapi.SiteConnectionsUpdateParams{
 
 func unreadableKeys(clientID string) *siteapi.SiteUpdateConnectionInput {
 	form := fakeConnectionForm(gofakeit.New(1))
-	form.Authorization = siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"clientId": clientID, "clientSecret": integrationstest.KeyedFeedClientSecret})
+	form.Authorization = siteapi.NewOptConnectionAuthorizationInput(testhelper.SiteAccess(map[string]string{"clientId": clientID}, map[string]string{"clientSecret": integrationstest.KeyedFeedClientSecret}))
 	return form
 }
 

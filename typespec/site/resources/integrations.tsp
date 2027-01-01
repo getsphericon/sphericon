@@ -4,7 +4,7 @@ using TypeSpec.Rest.Resource;
 
 namespace Sphericon;
 
-/** The values of a sender's fields, by the property names of the Provider's use schema. */
+/** The fields of a sender that are not secrets, by the property names of the Provider's use schema. */
 @openMap
 model SiteSenderValues is Record<string>;
 
@@ -22,13 +22,16 @@ model SiteGenericConfigInput {
   /** The Channel the sender sends on. */
   channel: IntegrationChannel;
 
-  /** The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`. A read leaves out the secrets (`writeOnly` in the schema); an edit that leaves one blank keeps the saved one. */
+  /** The sender's fields that are not secrets, each a string, as the use schema for the Channel's Capability describes them. A refused one is reported at `config.values.<property>`. */
   values: SiteSenderValues;
+
+  /** The sender's secrets, the fields the use schema marks `writeOnly`. An edit that leaves one out or blank keeps the saved one. A refused one is reported at `config.secrets.<property>`, and a secret among the `values` is refused. */
+  secrets?: ProviderSecrets;
 }
 
 /** A sender of any Provider as the frontend reads it. */
 model SiteGenericConfig {
-  ...SiteGenericConfigInput;
+  ...OmitProperties<SiteGenericConfigInput, "secrets">;
 
   /** The address the sender is shown by: the value of the use schema's field annotated `x-identity`. */
   address: string;
@@ -43,6 +46,7 @@ model SiteGenericConfig {
    * The token to paste into the Provider beside `hookUrl`, where the Provider asks for one; present
    * only while `callbackSetup` is `manual`.
    */
+  @secret
   verifyToken?: string;
 
   /** The Callback setup of the Connection's own address, where the Provider also posts to it; absent elsewhere. */
@@ -57,6 +61,7 @@ model SiteAccountCallback {
   url?: string;
 
   /** The verify token to paste beside it; present only while `setup` is `manual`. */
+  @secret
   verifyToken?: string;
 }
 
@@ -78,7 +83,7 @@ union SiteCreateIntegrationConfigInput {
   generic: SiteGenericConfigInput,
 }
 
-/** The Inbound adapter as the frontend writes it: what the read shows, its secrets blank (ADR 0206), which an update takes as keeping the saved ones. What only a read shows (which secrets are set or rotating) is taken back and ignored */
+/** The Inbound adapter as the frontend writes it: what the read shows, which names no secret (ADR 0206): an update keeps the saved one of each it leaves out. What only a read shows (which secrets are set or rotating) is taken back and ignored */
 @takesTheRead(InboundResource)
 model SiteInboundInput {
   ...InboundInput;
@@ -117,7 +122,7 @@ model SiteSaveIntegrationCredentialsInput {
 }
 
 model EditableGenericSenderSettings {
-  ...SiteGenericConfigInput;
+  ...OmitProperties<SiteGenericConfigInput, "secrets">;
 }
 
 @discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
@@ -130,7 +135,7 @@ model EditableSenderSettings {
 }
 
 model GenericAttachmentSettings {
-  ...FirstSenderGenericConfig;
+  ...OmitProperties<FirstSenderGenericConfig, "secrets">;
 }
 
 @discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
@@ -204,7 +209,7 @@ model SiteIntegrationResource {
   /** Whether a Member should look at this sender (ADR 0305), as the server decides it: its Provider refused the authorization, its settings or its Provider limit carry a warning, or a setup step is not done (the Sending domain of its From unverified, the business details of marketing email missing, delivery notifications not set up). A disabled sender asks for no setup. */
   needsAttention: boolean;
 
-  /** Provider config, its secrets blank */
+  /** Provider config, without its secrets */
   config: SiteIntegrationConfig;
 
   /** What is wrong with this sender's settings, by code and property; the caller words it. Empty when nothing is. */

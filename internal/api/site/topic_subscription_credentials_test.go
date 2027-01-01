@@ -19,6 +19,7 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
+	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
@@ -37,7 +38,7 @@ func TestSiteAReplacedKeyMakesTheTopicSubscriptionsDue(t *testing.T) {
 			ivy := env.SiteActor(t, fixtures.TopicDeskOwnerEmail)
 			params := siteapi.SiteConnectionsUpdateParams{WorkspaceID: eid(fixtures.TopicDeskID), ConnectionID: eid(connectionID)}
 			form := fakeTopicDeskForm(gofakeit.New(1))
-			form.Authorization = siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"apiKey": "second-key"})
+			form.Authorization = siteapi.NewOptConnectionAuthorizationInput(testhelper.SiteAccess(nil, map[string]string{"apiKey": "second-key"}))
 
 			// test writes: the edit of the account is the operation under test.
 			_, err := ivy.SiteConnectionsUpdate(t.Context(), form, params)
@@ -58,7 +59,7 @@ func TestSiteANewAuthorizationIsCheckedForTheAccountOfTheConnection(t *testing.T
 	ivy := env.SiteActor(t, fixtures.TopicDeskOwnerEmail)
 	params := siteapi.SiteConnectionsUpdateParams{WorkspaceID: eid(fixtures.TopicDeskID), ConnectionID: eid(fixtures.ConnectionTopicDeskFreshID)}
 	form := fakeTopicDeskForm(gofakeit.New(1))
-	form.Authorization = siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"apiKey": "desk-key"})
+	form.Authorization = siteapi.NewOptConnectionAuthorizationInput(testhelper.SiteAccess(nil, map[string]string{"apiKey": "desk-key"}))
 
 	// test writes: the edit of the account is the operation under test.
 	updated, err := ivy.SiteConnectionsUpdate(t.Context(), form, params)
@@ -108,7 +109,7 @@ func replaceTopicDeskKey(t *testing.T, env *testhelper.TestEnv, desk *topicDesk,
 	desk.key = "second-key"
 	// test writes: a sequence under test: the key is replaced while the service is asked with the old one.
 	_, err := testhelper.Module[*integrations.Module](env).UpdateConnection(t.Context(), actAsIvy(env), connectionID,
-		connections.UpdateInput{Name: "Desk", Authorization: map[string]string{"apiKey": "second-key"}})
+		connections.UpdateInput{Name: "Desk", Authorization: providercatalog.Fields{Secrets: map[string]string{"apiKey": "second-key"}}})
 	return err
 }
 

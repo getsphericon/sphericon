@@ -99,7 +99,7 @@ namespace SiteIdentities {
         @statusCode statusCode: 204;
 
         /** The acting session reissued under the new session epoch */
-        @header("Set-Cookie") setCookie: string;
+        @header("Set-Cookie") @secret setCookie: string;
       }
     | SiteErrorResponse;
 }

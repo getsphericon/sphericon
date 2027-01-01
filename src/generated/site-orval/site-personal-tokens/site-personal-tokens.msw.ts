@@ -35,7 +35,7 @@ export const getSitePersonalTokensGrantableScopesResponseMock = (overrideRespons
 
 export const getSitePersonalTokensListResponseMock = (overrideResponse?: SitePersonalTokenResource[]): SitePersonalTokenResource[] => (overrideResponse ?? Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSitePersonalTokenResourceMock() })))
 
-export const getSitePersonalTokensCreateResponseMock = (overrideResponse: Partial<Extract<SiteCreatePersonalTokenResponse, object>> = {}): SiteCreatePersonalTokenResponse => ({token: faker.string.alpha({length: {min: 10, max: 20}}), resource: { ...getSitePersonalTokenResourceMock() }, ...overrideResponse})
+export const getSitePersonalTokensCreateResponseMock = (overrideResponse: Partial<Extract<SiteCreatePersonalTokenResponse, object>> = {}): SiteCreatePersonalTokenResponse => ({token: faker.internet.password(), resource: { ...getSitePersonalTokenResourceMock() }, ...overrideResponse})
 
 
 export const getSitePersonalTokensGrantableScopesMockHandler = (overrideResponse?: PersonalScope[] | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<PersonalScope[]> | PersonalScope[]), options?: RequestHandlerOptions) => {

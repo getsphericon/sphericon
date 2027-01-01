@@ -26402,7 +26402,7 @@ func (s *Server) handleSiteConnectionsPreviewSenderOptionsRequest(args [1]string
 
 // handleSiteConnectionsPutReceptionRequest handles SiteConnections_putReception operation.
 //
-// Save the write-only settings needed to verify direct callbacks. A field left out stays as saved.
+// Save the settings needed to verify direct callbacks. A secret left out stays as saved.
 //
 // PUT /workspaces/{workspaceId}/connections/{connectionId}/reception
 func (s *Server) handleSiteConnectionsPutReceptionRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {

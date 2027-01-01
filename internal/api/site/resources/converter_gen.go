@@ -8334,9 +8334,19 @@ func (c *ConverterImpl) ReceptionToResource(source connections.Reception) site.S
 	var siteapiSiteReception site.SiteReception
 	siteapiSiteReception.Address = site.NewNilStringFromPtr(source.Address)
 	siteapiSiteReception.Configured = source.Configured
-	siteapiSiteReception.Settings = c.mapStringStringToSiteapiConnectionSettings(source.Settings)
-	siteapiSiteReception.ConsentQuestions = c.mapStringStringToSiteapiConnectionSettings(source.ConsentQuestions)
+	siteapiSiteReception.Values = c.mapStringStringToSiteapiConnectionSettings(source.Settings)
+	siteapiSiteReception.ConsentQuestions = c.mapStringStringToSiteapiConsentQuestionSelection(source.ConsentQuestions)
 	return siteapiSiteReception
+}
+func (c *ConverterImpl) RecoveryCodesToResource(source *secondfactors.CodesIssued) site.SiteRecoveryCodes {
+	var siteapiSiteRecoveryCodes site.SiteRecoveryCodes
+	if source != nil {
+		siteapiSiteRecoveryCodes.Codes = make([]site.RecoveryCode, len((*source).RecoveryCodes))
+		for i := 0; i < len((*source).RecoveryCodes); i++ {
+			siteapiSiteRecoveryCodes.Codes[i] = site.RecoveryCode((*source).RecoveryCodes[i])
+		}
+	}
+	return siteapiSiteRecoveryCodes
 }
 func (c *ConverterImpl) RemoveTagStepToResource(source automations.TagView) site.RemoveTagStep {
 	var siteapiRemoveTagStep site.RemoveTagStep
@@ -10705,7 +10715,7 @@ func (c *ConverterImpl) TopicSubscriptionToResource(source connections.TopicSubs
 	siteapiSiteTopicSubscription.ID = source.ID
 	siteapiSiteTopicSubscription.DisplayName = source.DisplayName
 	siteapiSiteTopicSubscription.ParametersSchema = source.ParametersSchema
-	siteapiSiteTopicSubscription.Parameters = c.mapStringStringToSiteapiConnectionSettings(source.Parameters)
+	siteapiSiteTopicSubscription.Parameters = c.mapStringStringToSiteapiTopicParameters(source.Parameters)
 	siteapiSiteTopicSubscription.State = site.TopicSubscriptionState(source.State)
 	siteapiSiteTopicSubscription.Active = source.Active
 	siteapiSiteTopicSubscription.DesiredActive = source.DesiredActive
@@ -12385,6 +12395,16 @@ func (c *ConverterImpl) mapStringStringToSiteapiConnectionSettings(source map[st
 	}
 	return siteapiConnectionSettings
 }
+func (c *ConverterImpl) mapStringStringToSiteapiConsentQuestionSelection(source map[string]string) site.ConsentQuestionSelection {
+	var siteapiConsentQuestionSelection site.ConsentQuestionSelection
+	if source != nil {
+		siteapiConsentQuestionSelection = make(site.ConsentQuestionSelection, len(source))
+		for key, value := range source {
+			siteapiConsentQuestionSelection[key] = value
+		}
+	}
+	return siteapiConsentQuestionSelection
+}
 func (c *ConverterImpl) mapStringStringToSiteapiImportStreamParameters(source map[string]string) site.ImportStreamParameters {
 	var siteapiImportStreamParameters site.ImportStreamParameters
 	if source != nil {
@@ -12404,6 +12424,16 @@ func (c *ConverterImpl) mapStringStringToSiteapiSiteSenderValues(source map[stri
 		}
 	}
 	return siteapiSiteSenderValues
+}
+func (c *ConverterImpl) mapStringStringToSiteapiTopicParameters(source map[string]string) site.TopicParameters {
+	var siteapiTopicParameters site.TopicParameters
+	if source != nil {
+		siteapiTopicParameters = make(site.TopicParameters, len(source))
+		for key, value := range source {
+			siteapiTopicParameters[key] = value
+		}
+	}
+	return siteapiTopicParameters
 }
 func (c *ConverterImpl) messagingWhatsAppTemplateButtonToSiteapiWhatsAppTemplateButton(source messaging.WhatsAppTemplateButton) site.WhatsAppTemplateButton {
 	var siteapiWhatsAppTemplateButton site.WhatsAppTemplateButton

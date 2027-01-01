@@ -27,22 +27,21 @@ type Settings struct {
 func (s Settings) IsZero() bool { return s.Adapter == "" }
 
 // Input is the Inbound adapter a write names: its name and the value of each of its fields as
-// they were typed, a secret too (a blank one keeps the saved secret).
+// they were typed, the secrets, which the adapter's schema marks `writeOnly`, apart (a blank one keeps
+// the saved secret).
 type Input struct {
 	Adapter inboundadapter.Adapter
 	Values  map[string]string
+	Secrets map[string]string
 }
 
-// Of builds the settings a write names; secret says which fields the adapter's schema marks
-// `writeOnly`. A secret is carried as it was typed, as the one current value (Over then rotates it).
-func Of(in Input, secret func(name string) bool) Settings {
+// Of builds the settings a write names. A secret is carried as it was typed, as the one current value
+// (Over then rotates it).
+func Of(in Input) Settings {
 	s := Settings{Adapter: in.Adapter, Values: map[string]string{}, Secrets: map[string]Secret{}}
-	for name, value := range in.Values {
-		if secret(name) {
-			s.Secrets[name] = NewSecret(value)
-		} else {
-			s.Values[name] = value
-		}
+	maps.Copy(s.Values, in.Values)
+	for name, value := range in.Secrets {
+		s.Secrets[name] = NewSecret(value)
 	}
 	return s
 }

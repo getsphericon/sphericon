@@ -61,7 +61,7 @@ func TestSiteConnectionsCreateRefusesCredentialsTheProviderRejects(t *testing.T)
 	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	params := siteapi.SiteConnectionsCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
 	form := fakeNewConnectionForm(gofakeit.New(1))
-	form.Authorization = siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "wrong-secret"}
+	form.Authorization = testhelper.SiteAccess(nil, map[string]string{"apiKey": "fixture-key", "apiSecret": "wrong-secret"})
 
 	_, err := john.SiteConnectionsCreate(t.Context(), form, params)
 
@@ -94,7 +94,7 @@ func TestSiteConnectionsCreateSavesWhenTheCheckIsNotAnAnswerAboutTheCredentials(
 			require.NoError(t, err)
 			assert.Equal(t, form.Name, created.Name)
 			stored := storedAccountOf(t, env, testhelper.Key(created.ID))
-			assert.Equal(t, storedAccount{string(form.Name), "vonage", map[string]string(form.Authorization)}, stored)
+			assert.Equal(t, storedAccount{string(form.Name), "vonage", map[string]string{"apiKey": "fixture-key", "apiSecret": "fixture-secret"}}, stored)
 		})
 	}
 }
@@ -151,7 +151,7 @@ func TestSiteConnectionsUpdateReplacesTheAuthorizationTheProviderAccepts(t *test
 	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	params := siteapi.SiteConnectionsUpdateParams{WorkspaceID: eid(fixtures.AcmeID), ConnectionID: eid(fixtures.ConnectionAcmeVonageID)}
 	form := fakeConnectionForm(gofakeit.New(1))
-	form.Authorization = siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"apiKey": "", "apiSecret": "rotated-secret"})
+	form.Authorization = siteapi.NewOptConnectionAuthorizationInput(testhelper.SiteAccess(nil, map[string]string{"apiKey": "", "apiSecret": "rotated-secret"}))
 
 	updated, err := john.SiteConnectionsUpdate(t.Context(), form, params)
 
@@ -166,11 +166,11 @@ func TestSiteConnectionsUpdateReplacesTheAuthorizationTheProviderAccepts(t *test
 // Rejected credentials and those of another account replace nothing, the name included.
 func TestSiteConnectionsUpdateRefusedKeepsTheAccount(t *testing.T) {
 	for name, tc := range map[string]struct {
-		authorization siteapi.ConnectionSettings
+		authorization siteapi.ConnectionAuthorizationInput
 		status        int
 	}{
-		"rejected credentials": {siteapi.ConnectionSettings{"apiSecret": "wrong-secret"}, http.StatusBadRequest},
-		"another account":      {siteapi.ConnectionSettings{"apiKey": "another-account", "apiSecret": "another-secret"}, http.StatusConflict},
+		"rejected credentials": {testhelper.SiteAccess(nil, map[string]string{"apiSecret": "wrong-secret"}), http.StatusBadRequest},
+		"another account":      {testhelper.SiteAccess(nil, map[string]string{"apiKey": "another-account", "apiSecret": "another-secret"}), http.StatusConflict},
 	} {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t, testhelper.WithProviderExecutor(newVerdictExecutor(t)))
@@ -178,7 +178,7 @@ func TestSiteConnectionsUpdateRefusedKeepsTheAccount(t *testing.T) {
 			john := env.SiteActor(t, fixtures.OwnerJohnEmail)
 			params := siteapi.SiteConnectionsUpdateParams{WorkspaceID: eid(fixtures.AcmeID), ConnectionID: eid(fixtures.ConnectionAcmeVonageID)}
 			form := fakeConnectionForm(gofakeit.New(1))
-			form.Authorization = siteapi.NewOptConnectionSettings(tc.authorization)
+			form.Authorization = siteapi.NewOptConnectionAuthorizationInput(tc.authorization)
 
 			_, err := john.SiteConnectionsUpdate(t.Context(), form, params)
 
@@ -197,7 +197,7 @@ func TestSiteConnectionsUpdateSavesWhenTheCheckOfNewCredentialsDoesNotAnswer(t *
 	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	params := siteapi.SiteConnectionsUpdateParams{WorkspaceID: eid(fixtures.AcmeID), ConnectionID: eid(fixtures.ConnectionAcmeVonageID)}
 	form := fakeConnectionForm(gofakeit.New(1))
-	form.Authorization = siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"apiSecret": "rotated-secret"})
+	form.Authorization = siteapi.NewOptConnectionAuthorizationInput(testhelper.SiteAccess(nil, map[string]string{"apiSecret": "rotated-secret"}))
 
 	updated, err := john.SiteConnectionsUpdate(t.Context(), form, params)
 
@@ -209,9 +209,9 @@ func TestSiteConnectionsUpdateSavesWhenTheCheckOfNewCredentialsDoesNotAnswer(t *
 
 // A rename sends no credentials, so a check that refuses everything has nothing to refuse.
 func TestSiteConnectionsUpdateRenamesWhileEveryCheckIsRefused(t *testing.T) {
-	for name, authorization := range map[string]siteapi.OptConnectionSettings{
+	for name, authorization := range map[string]siteapi.OptConnectionAuthorizationInput{
 		"no credentials":    {},
-		"blank credentials": siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"apiKey": "", "apiSecret": ""}),
+		"blank credentials": siteapi.NewOptConnectionAuthorizationInput(testhelper.SiteAccess(nil, map[string]string{"apiKey": "", "apiSecret": ""})),
 	} {
 		t.Run(name, func(t *testing.T) {
 			executor := newVerdictExecutor(t)

@@ -264,6 +264,8 @@ model NotModifiedResponse {
 /** A temporary draft reference and the Workspace collect key from the page. */
 model FormPreviewInput {
   key: string;
+
+  @secret
   token: string;
 }
 

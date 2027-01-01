@@ -34,7 +34,7 @@ import type {
 
 export const getSiteOrganizationInvitationsCreateResponseMock = (overrideResponse: Partial<Extract<SiteCreateOrganizationInvitationsResponse, object>> = {}): SiteCreateOrganizationInvitationsResponse => ({invitations: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteIssuedOrganizationInvitationMock() })), skipped: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteSkippedOrganizationInvitationMock() })), ...overrideResponse})
 
-export const getSiteOrganizationInvitationsResendResponseMock = (overrideResponse: Partial<Extract<SiteIssuedOrganizationInvitation, object>> = {}): SiteIssuedOrganizationInvitation => ({id: getEntityIdMock(), email: getEmailAddressMock(), inviteUrl: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
+export const getSiteOrganizationInvitationsResendResponseMock = (overrideResponse: Partial<Extract<SiteIssuedOrganizationInvitation, object>> = {}): SiteIssuedOrganizationInvitation => ({id: getEntityIdMock(), email: getEmailAddressMock(), inviteUrl: faker.internet.password(), ...overrideResponse})
 
 
 export const getSiteOrganizationInvitationsCreateMockHandler = (overrideResponse?: SiteCreateOrganizationInvitationsResponse | ((info: Parameters<HttpResponseResolver<{ organizationId: string }, SiteCreateOrganizationInvitationInput>>[0]) => Promise<SiteCreateOrganizationInvitationsResponse> | SiteCreateOrganizationInvitationsResponse), options?: RequestHandlerOptions) => {

@@ -68,7 +68,7 @@ beforeEach(() => {
     getSiteConnectionsGetReceptionMockHandler({
       address: null,
       configured: false,
-      settings: {},
+      values: {},
       consentQuestions: {},
     }),
     getSiteDataSourcesListMockHandler([]),

@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next'
 import { placeRefusals, submitRefusal } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
-import { schemaDefaults, useSchemaParts } from '../../forms/schemaForm.ts'
+import { settingsDefaults, useSchemaParts } from '../../forms/schemaForm.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import { SiteCreateConnectionInput as zSiteCreateConnectionInput } from '../../generated/site-orval/forms.ts'
 import type {
@@ -49,7 +49,7 @@ function blankSenderOn(
       kind: 'generic',
       providerId: provider.providerId,
       channel,
-      values: schemaDefaults(senderUseSchema(provider, channel)),
+      ...settingsDefaults(senderUseSchema(provider, channel)),
     },
   }
 }
@@ -86,7 +86,7 @@ export function NewAccountForm({
 
   const defaultValues: NewAccountValues = {
     name: accountNameFor(provider.displayName, accountNames),
-    authorization: schemaDefaults(accountSchema),
+    authorization: settingsDefaults(accountSchema),
     // The page draws this form only for a Provider that has a Channel to send on.
     sender: blankSenderOn(provider, channel ?? 'email'),
   }
@@ -192,7 +192,7 @@ export function NewAccountForm({
             <Stack>
               <form.AppField name="authorization" validators={access.validators}>
                 {(field) => (
-                  <field.SchemaField
+                  <field.AuthorizationField
                     schema={accountSchema}
                     parts={access.parts}
                     names={sections.main}
@@ -212,7 +212,7 @@ export function NewAccountForm({
                 {sections.advanced.length > 0 && (
                   <form.AppField name="authorization" validators={access.validators}>
                     {(field) => (
-                      <field.SchemaField
+                      <field.AuthorizationField
                         schema={accountSchema}
                         parts={access.parts}
                         names={sections.advanced}
@@ -247,8 +247,9 @@ export function NewAccountForm({
               {channel !== undefined && (
                 <form.AppField name="sender.config.values" validators={sender.validators}>
                   {(field) => (
-                    <field.SchemaField
+                    <field.SettingsField
                       key={channel}
+                      secrets="sender.config.secrets"
                       schema={senderUseSchema(provider, channel)}
                       parts={sender.parts}
                       connection={

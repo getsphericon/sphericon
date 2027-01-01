@@ -19,8 +19,8 @@ import (
 
 const acmeTopic = "arn:aws:sns:eu-west-1:123456789012:acme-ses-events"
 
-func inboundOf(adapter string, values map[string]string) siteapi.SiteInboundInput {
-	return siteapi.SiteInboundInput{Adapter: adapter, Values: siteapi.InboundValues(values)}
+func inboundOf(adapter string, values, secrets map[string]string) siteapi.SiteInboundInput {
+	return siteapi.SiteInboundInput{Adapter: adapter, Values: siteapi.InboundValues(values), Secrets: testhelper.SiteSecrets(secrets)}
 }
 
 func createWith(in siteapi.SiteInboundInput) siteapi.OptNilSiteInboundInput {
@@ -67,19 +67,19 @@ func storedInbound(t *testing.T, env *testhelper.TestEnv, id int64) (adapter, se
 }
 
 func snsInbound(topic string) siteapi.OptNilSiteInboundInput {
-	return createWith(inboundOf("sns", map[string]string{"topic": topic}))
+	return createWith(inboundOf("sns", map[string]string{"topic": topic}, nil))
 }
 
 func eventPublishingInbound(user, secret string) siteapi.OptNilSiteInboundInput {
-	return createWith(inboundOf("eventPublishing", map[string]string{"user": user, "password": secret}))
+	return createWith(inboundOf("eventPublishing", map[string]string{"user": user}, map[string]string{"password": secret}))
 }
 
 func postmarkInbound(user, secret string) siteapi.OptNilSiteInboundInput {
-	return createWith(inboundOf("postmark", map[string]string{"user": user, "password": secret}))
+	return createWith(inboundOf("postmark", map[string]string{"user": user}, map[string]string{"password": secret}))
 }
 
 func mailgunInbound(signingKey string) siteapi.OptNilSiteInboundInput {
-	return createWith(inboundOf("mailgun", map[string]string{"signingKey": signingKey}))
+	return createWith(inboundOf("mailgun", nil, map[string]string{"signingKey": signingKey}))
 }
 
 // A sender is read with the adapter it was given: its settings, and of a secret only that it is set.
@@ -145,13 +145,19 @@ func TestSiteIntegrationsCreateRefusesAnAdapterAtItsField(t *testing.T) {
 		"SNS without a topic":                 {ses, snsInbound(""), "inbound.values.topic"},
 		"SNS with a topic that is no ARN":     {ses, snsInbound("not-an-arn"), "inbound.values.topic"},
 		"event publishing without a user":     {ses, eventPublishingInbound("", "pw"), "inbound.values.user"},
-		"event publishing without a password": {ses, eventPublishingInbound("hook", ""), "inbound.values.password"},
-		"Postmark without a password":         {postmark, postmarkInbound("pm-user", ""), "inbound.values.password"},
-		"Mailgun without a signing key":       {mailgun, mailgunInbound(""), "inbound.values.signingKey"},
-		"SES with Postmark's":                 {ses, postmarkInbound("pm-user", "pm-password"), "inbound.adapter"},
-		"SES with Mailgun's":                  {ses, mailgunInbound("key"), "inbound.adapter"},
-		"a relay with Telegram's":             {smtp, createWith(inboundOf("telegram", nil)), "inbound.adapter"},
-		"the Test inbox with any":             {inboxInput(), snsInbound(acmeTopic), "inbound.adapter"},
+		"event publishing without a password": {ses, eventPublishingInbound("hook", ""), "inbound.secrets.password"},
+		"event publishing with its password among the values": {
+			ses, createWith(inboundOf("eventPublishing", map[string]string{"user": "hook", "password": "pw"}, nil)), "inbound.values.password",
+		},
+		"event publishing with its user among the secrets": {
+			ses, createWith(inboundOf("eventPublishing", nil, map[string]string{"user": "hook", "password": "pw"})), "inbound.secrets.user",
+		},
+		"Postmark without a password":   {postmark, postmarkInbound("pm-user", ""), "inbound.secrets.password"},
+		"Mailgun without a signing key": {mailgun, mailgunInbound(""), "inbound.secrets.signingKey"},
+		"SES with Postmark's":           {ses, postmarkInbound("pm-user", "pm-password"), "inbound.adapter"},
+		"SES with Mailgun's":            {ses, mailgunInbound("key"), "inbound.adapter"},
+		"a relay with Telegram's":       {smtp, createWith(inboundOf("telegram", nil, nil)), "inbound.adapter"},
+		"the Test inbox with any":       {inboxInput(), snsInbound(acmeTopic), "inbound.adapter"},
 	} {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
@@ -241,7 +247,7 @@ func TestSiteChangingTheAdapterCarriesNoSecretOver(t *testing.T) {
 			_, err := cora.SiteIntegrationsUpdate(t.Context(), form, params)
 
 			refusal := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-			assert.Contains(t, refusal.Fields, "inbound.values.password")
+			assert.Contains(t, refusal.Fields, "inbound.secrets.password")
 			stored, err := env.Unscoped.Integration.Get(t.Context(), tc.id)
 			require.NoError(t, err)
 			assert.Equal(t, tc.adapter, string(*stored.InboundAdapter))

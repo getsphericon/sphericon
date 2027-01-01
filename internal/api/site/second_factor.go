@@ -68,7 +68,7 @@ func (h *Handlers) recoveryCodes(ctx context.Context, issued *secondfactors.Code
 	if err != nil {
 		return nil, err
 	}
-	return &siteapi.SiteRecoveryCodesHeaders{SetCookie: cookie.String(), Response: siteapi.SiteRecoveryCodes{Codes: issued.RecoveryCodes}}, nil
+	return &siteapi.SiteRecoveryCodesHeaders{SetCookie: cookie.String(), Response: mapper.RecoveryCodesToResource(issued)}, nil
 }
 
 // SiteSecondFactorDisable removes the Second factor after the password and a

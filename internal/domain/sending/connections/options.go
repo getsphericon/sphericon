@@ -3,6 +3,7 @@ package connections
 import (
 	"context"
 	"errors"
+	"maps"
 	"slices"
 
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
@@ -34,17 +35,17 @@ type ValidateSelectionsInput struct {
 // ValidateSelections rechecks each selected resource against the account and the current values
 // of its declared dependencies. Exact checks never include search or a page token.
 func (m *Module) ValidateSelections(ctx context.Context, account OpenedAccount, in ValidateSelectionsInput) error {
-	return m.validateSelections(ctx, account, in, fieldname.Config, fieldname.Values)
+	return m.validateSelections(ctx, account, in, fieldname.Config)
 }
 
-func (m *Module) validateSelections(ctx context.Context, account OpenedAccount, in ValidateSelectionsInput, path ...string) error {
+func (m *Module) validateSelections(ctx context.Context, account OpenedAccount, in ValidateSelectionsInput, parent string) error {
 	schema, values := in.Schema, in.Values
 	for _, name := range schema.SelectedOptions(values) {
 		source := schema.Properties[name].Options
 		dependencies := make(map[string]string, len(source.DependsOn))
 		for _, dependency := range source.DependsOn {
 			if values[dependency] == "" {
-				return underSettingPath(schema.Refuse(dependency, i18n.ErrorsIntegrationFieldRequired), path)
+				return schema.Refuse(dependency, i18n.ErrorsIntegrationFieldRequired).Under(parent)
 			}
 			dependencies[dependency] = values[dependency]
 		}
@@ -56,7 +57,7 @@ func (m *Module) validateSelections(ctx context.Context, account OpenedAccount, 
 		if err != nil || page.NextPageToken != "" || !slices.ContainsFunc(page.Options, func(option providercatalog.ResourceOption) bool {
 			return option.Value == values[name]
 		}) {
-			return underSettingPath(schema.Refuse(name, i18n.ErrorsProviderSettingNotOffered), path)
+			return schema.Refuse(name, i18n.ErrorsProviderSettingNotOffered).Under(parent)
 		}
 	}
 	return nil
@@ -79,7 +80,7 @@ func (m *Module) senderOptions(ctx context.Context, account OpenedAccount, sourc
 
 type PreviewSenderOptionsInput struct {
 	Provider      providers.ID
-	Authorization map[string]string
+	Authorization providercatalog.Fields
 	Lookup        SenderOptionsInput
 }
 
@@ -89,10 +90,14 @@ func (m *Module) PreviewSenderOptions(ctx context.Context, in PreviewSenderOptio
 	if err != nil {
 		return providercatalog.OptionsPage{}, err
 	}
-	if err := setup.ValidateAccount(in.Authorization); err != nil {
+	authorization, err := setup.JoinAccount(in.Authorization)
+	if err != nil {
 		return providercatalog.OptionsPage{}, err
 	}
-	account := OpenedAccount{Provider: in.Provider, Version: setup.Version, Setup: setup, Authorization: in.Authorization}
+	if err := setup.ValidateAccount(authorization); err != nil {
+		return providercatalog.OptionsPage{}, err
+	}
+	account := OpenedAccount{Provider: in.Provider, Version: setup.Version, Setup: setup, Authorization: authorization}
 	return m.lookupSenderOptions(ctx, account, in.Lookup)
 }
 
@@ -123,13 +128,6 @@ func optionSource(schema *providercatalog.Schema, field string, values map[strin
 	return options.Source, dependencies, nil
 }
 
-func underSettingPath(refusal *validation.FieldsError, path []string) *validation.FieldsError {
-	for _, key := range slices.Backward(path) {
-		refusal = refusal.Under(key)
-	}
-	return refusal
-}
-
 // PreviewAccountOptions lists a declared setting using only the current form's account access.
 func (m *Module) PreviewAccountOptions(ctx context.Context, in PreviewSenderOptionsInput) (providercatalog.OptionsPage, error) {
 	setup, err := m.catalog.AccountSetup(ctx, in.Provider)
@@ -144,12 +142,14 @@ func (m *Module) PreviewAccountOptions(ctx context.Context, in PreviewSenderOpti
 		return providercatalog.OptionsPage{}, err
 	}
 	in.Lookup.Dependencies = dependencies
-	authorization := make(map[string]string, len(in.Authorization))
-	for name, value := range in.Authorization {
-		if property, ok := setup.Account.Properties[name]; ok && property.Options == nil && !property.ReadOnly {
-			authorization[name] = value
-		}
+	authorization, err := setup.JoinAccount(in.Authorization)
+	if err != nil {
+		return providercatalog.OptionsPage{}, err
 	}
+	maps.DeleteFunc(authorization, func(name, _ string) bool {
+		property, ok := setup.Account.Properties[name]
+		return !ok || property.Options != nil || property.ReadOnly
+	})
 	account := OpenedAccount{Provider: in.Provider, Version: setup.Version, Setup: setup, Authorization: authorization}
 	return m.senderOptions(ctx, account, source, in.Lookup, "")
 }

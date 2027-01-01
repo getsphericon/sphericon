@@ -9,14 +9,20 @@ import { SaveForm } from '../../../../forms/SaveForm.tsx'
 import {
   optionsOf,
   parseSchema,
-  schemaDefaults,
+  settingsDefaults,
   useSchemaParts,
 } from '../../../../forms/schemaForm.ts'
+import type { Settings } from '../../../../forms/schemaForm.ts'
 import { useAppForm } from '../../../../forms/useAppForm.ts'
 import { SiteCreateConnectionInput } from '../../../../generated/site-orval/forms.ts'
 import type { SiteProviderCatalogEntry } from '../../../../generated/site-orval/models.ts'
 import { useSiteConnectionsCreate } from '../../../../generated/site-orval/site-connections/site-connections.ts'
 import { useMutationFeedback } from '../../../../hooks/useMutationFeedback.ts'
+
+interface AccountValues {
+  name: string
+  authorization: Settings
+}
 
 export function DataSourceConnectionForm({
   workspaceId,
@@ -32,11 +38,12 @@ export function DataSourceConnectionForm({
   const { t } = useTranslation()
   const feedback = useMutationFeedback()
   const schema = useSchemaParts()
+  const defaultValues: AccountValues = {
+    name: provider.displayName,
+    authorization: settingsDefaults(provider.accountSchema),
+  }
   const form = useAppForm({
-    defaultValues: {
-      name: provider.displayName,
-      authorization: schemaDefaults(provider.accountSchema),
-    },
+    defaultValues,
     validators: {
       onDynamic: SiteCreateConnectionInput.pick({ name: true, authorization: true }),
       onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
@@ -53,23 +60,27 @@ export function DataSourceConnectionForm({
         ),
     },
   })
-  async function save(value: { name: string; authorization: Record<string, string> }) {
+  async function save(value: AccountValues) {
     // A callback of the call: it does not run once the dialog is gone.
     await create.mutateAsync(
       { workspaceId, data: { ...value, providerId: provider.providerId } },
       { onSuccess: ({ id }) => onSaved(id) },
     )
   }
-  const values = useSelector(form.store, (state) => state.values.authorization)
+  const access = useSelector(form.store, (state) => state.values.authorization)
   const properties = provider.accountSchema
     ? (parseSchema(provider.accountSchema).properties ?? {})
     : {}
-  const authorization = Object.fromEntries(
-    Object.entries(values).filter(([name]) => {
-      const property = properties[name]
-      return typeof property === 'object' && !optionsOf(property)
-    }),
-  )
+  // What the options are looked up with: not the values that are looked up themselves.
+  const authorization = {
+    ...access,
+    values: Object.fromEntries(
+      Object.entries(access.values ?? {}).filter(([name]) => {
+        const property = properties[name]
+        return typeof property === 'object' && !optionsOf(property)
+      }),
+    ),
+  }
   return (
     <>
       <SaveForm form={form} pending={create.isPending}>
@@ -86,7 +97,7 @@ export function DataSourceConnectionForm({
           {provider.accountSchema && (
             <form.AppField name="authorization" validators={schema.validators}>
               {(field) => (
-                <field.SchemaField
+                <field.AuthorizationField
                   schema={provider.accountSchema}
                   parts={schema.parts}
                   connection={{

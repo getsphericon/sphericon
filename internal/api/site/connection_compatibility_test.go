@@ -633,7 +633,7 @@ func TestSiteConnectionsUpdateReleasesTheBroadcastHeld(t *testing.T) {
 			owner := r.env.SiteActor(t, fixtures.HaltedOwnerEmail)
 			params := siteapi.SiteConnectionsUpdateParams{WorkspaceID: eid(fixtures.HaltedID), ConnectionID: eid(fixtures.ConnectionHaltedID)}
 			form := fakeConnectionForm(gofakeit.New(1))
-			form.Authorization = siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"key": "good-again"})
+			form.Authorization = siteapi.NewOptConnectionAuthorizationInput(testhelper.SiteAccess(nil, map[string]string{"key": "good-again"}))
 
 			updated, err := owner.SiteConnectionsUpdate(t.Context(), form, params)
 

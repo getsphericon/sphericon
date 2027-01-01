@@ -29,8 +29,8 @@ import (
 const newLead = "new-lead@example.com"
 
 // pickedQuestion is the consent question picked on the account's form.
-func pickedQuestion(question string) siteapi.ConnectionSettings {
-	return siteapi.ConnectionSettings{testhelper.AccountFormID: question}
+func pickedQuestion(question string) siteapi.ConsentQuestionSelection {
+	return siteapi.ConsentQuestionSelection{testhelper.AccountFormID: question}
 }
 
 func TestTheConsentFormsOfAnAccountAreListed(t *testing.T) {
@@ -83,7 +83,7 @@ func TestAPickOfAConsentQuestionIsRefused(t *testing.T) {
 				fern := env.SiteActor(t, fixtures.ForktonOwnerFernEmail)
 				saved := storedVerification(t, env, fixtures.ConnectionDesksideNewsID)
 				params := siteapi.SiteConnectionsPutReceptionParams{WorkspaceID: eid(fixtures.DesksideID), ConnectionID: eid(fixtures.ConnectionDesksideNewsID)}
-				form := &siteapi.SiteReceptionInput{Settings: siteapi.ConnectionSettings{}, ConsentQuestions: pickedQuestion(tc.question)}
+				form := &siteapi.SiteReceptionInput{Values: siteapi.ConnectionSettings{}, ConsentQuestions: pickedQuestion(tc.question)}
 
 				_, err := fern.SiteConnectionsPutReception(t.Context(), form, params)
 
@@ -104,7 +104,7 @@ func TestASavedPickOfAConsentQuestionIsKeptInAnOutage(t *testing.T) {
 			env := testhelper.Setup(t, execution(t, desk.Provider()))
 			fern := env.SiteActor(t, fixtures.ForktonOwnerFernEmail)
 			params := siteapi.SiteConnectionsPutReceptionParams{WorkspaceID: eid(fixtures.DesksideID), ConnectionID: eid(fixtures.ConnectionDesksideNewsID)}
-			form := &siteapi.SiteReceptionInput{Settings: siteapi.ConnectionSettings{}, ConsentQuestions: pickedQuestion("news")}
+			form := &siteapi.SiteReceptionInput{Values: siteapi.ConnectionSettings{}, ConsentQuestions: pickedQuestion("news")}
 
 			reception, err := fern.SiteConnectionsPutReception(t.Context(), form, params)
 
@@ -126,7 +126,7 @@ func TestAPickOfAConsentQuestionKeepsTheSecret(t *testing.T) {
 			env := testhelper.Setup(t, execution(t, (&testhelper.AccountFormsDesk{}).Provider()))
 			fern := env.SiteActor(t, fixtures.ForktonOwnerFernEmail)
 			params := siteapi.SiteConnectionsPutReceptionParams{WorkspaceID: eid(fixtures.DesksideID), ConnectionID: eid(fixtures.ConnectionDesksideUnsetID)}
-			form := &siteapi.SiteReceptionInput{Settings: siteapi.ConnectionSettings{}, ConsentQuestions: pickedQuestion("news")}
+			form := &siteapi.SiteReceptionInput{Values: siteapi.ConnectionSettings{}, ConsentQuestions: pickedQuestion("news")}
 
 			_, err := fern.SiteConnectionsPutReception(t.Context(), form, params)
 

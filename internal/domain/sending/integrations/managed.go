@@ -34,10 +34,16 @@ func (m *Module) ProvisionManaged(ctx context.Context, s *scoped.Scoped, in Mana
 	if err != nil {
 		return View{}, err
 	}
+	use, err := m.providerCatalog.SenderUse(ctx, in.Account.ProviderID, in.Channel)
+	if err != nil {
+		return View{}, err
+	}
+	// The operator gives the sender's fields in one set, as the account's.
+	sender := use.Schema.Split(in.Sender)
 	return m.createOnAccount(ctx, s, CreateInput{
 		IsDefault: in.IsDefault,
 		Config: ConfigInput{Generic: &GenericConfig{
-			ProviderID: in.Account.ProviderID, Channel: in.Channel, Values: in.Sender,
+			ProviderID: in.Account.ProviderID, Channel: in.Channel, Values: sender.Values, Secrets: sender.Secrets,
 		}},
 	}, account)
 }

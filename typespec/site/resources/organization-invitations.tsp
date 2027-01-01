@@ -36,6 +36,7 @@ model SiteIssuedOrganizationInvitation {
   email: EmailAddress;
 
   /** The one-time accept link, shown only now: an email is also sent best-effort. */
+  @secret
   inviteUrl: string;
 }
 

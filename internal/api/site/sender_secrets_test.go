@@ -2,6 +2,8 @@ package site_test
 
 import (
 	"context"
+	"encoding/json"
+	"net/http"
 	"testing"
 
 	providerexec "github.com/getsphericon/integrations"
@@ -77,7 +79,8 @@ func TestSiteSenderSecretLeftBlankIsKept(t *testing.T) {
 	env := sealedSenderEnv(t)
 	cora := env.SiteActor(t, fixtures.CourierOwnerEmail)
 	params := siteapi.SiteIntegrationsSaveCredentialsParams{WorkspaceID: eid(fixtures.CourierID), IntegrationID: eid(fixtures.IntegrationCourierSealedID)}
-	config := genericEmailSender(sealedSenderProviderID, eid(fixtures.ConnectionCourierSealedID), "news@mail.courier.test", "label", "Weekly", "signingSecret", "")
+	config := genericEmailSender(sealedSenderProviderID, eid(fixtures.ConnectionCourierSealedID), "news@mail.courier.test", "label", "Weekly")
+	config.Secrets = testhelper.SiteSecrets(map[string]string{"signingSecret": ""})
 	form := &siteapi.SiteSaveIntegrationCredentialsInput{
 		Config: siteapi.SiteIntegrationConfigInput{OneOf: siteapi.NewSiteGenericConfigInputSiteIntegrationConfigInputSum(config)},
 	}
@@ -88,9 +91,68 @@ func TestSiteSenderSecretLeftBlankIsKept(t *testing.T) {
 	saved, isGeneric := sender.Config.OneOf.GetSiteGenericConfig()
 	require.True(t, isGeneric)
 	assert.Equal(t, siteapi.SiteSenderValues{"from": "news@mail.courier.test", "label": "Weekly"}, saved.Values)
+	stored := sealedSenderConfig(t, env)
+	assert.Equal(t, map[string]string{"from": "news@mail.courier.test", "label": "Weekly", "signingSecret": "saved-secret"}, stored)
+}
+
+// A new secret of a sender replaces the saved one and is not in the answer.
+func TestSiteSenderSecretIsReplacedAndNotAnswered(t *testing.T) {
+	env := sealedSenderEnv(t)
+	cora := env.SiteActor(t, fixtures.CourierOwnerEmail)
+	params := siteapi.SiteIntegrationsSaveCredentialsParams{WorkspaceID: eid(fixtures.CourierID), IntegrationID: eid(fixtures.IntegrationCourierSealedID)}
+	config := genericEmailSender(sealedSenderProviderID, eid(fixtures.ConnectionCourierSealedID), "news@mail.courier.test")
+	config.Secrets = testhelper.SiteSecrets(map[string]string{"signingSecret": "rotated-secret"})
+	form := &siteapi.SiteSaveIntegrationCredentialsInput{
+		Config: siteapi.SiteIntegrationConfigInput{OneOf: siteapi.NewSiteGenericConfigInputSiteIntegrationConfigInputSum(config)},
+	}
+
+	sender, err := cora.SiteIntegrationsSaveCredentials(t.Context(), form, params)
+
+	require.NoError(t, err)
+	answer, err := json.Marshal(sender)
+	require.NoError(t, err)
+	assert.NotContains(t, string(answer), "rotated-secret")
+	stored := sealedSenderConfig(t, env)
+	assert.Equal(t, map[string]string{"from": "news@mail.courier.test", "signingSecret": "rotated-secret"}, stored)
+}
+
+// The contract tells a secret from a plain setting, so a field in the wrong map is refused where it is.
+func TestSiteSenderFieldInTheWrongMapIsRefused(t *testing.T) {
+	for name, tc := range map[string]struct {
+		values  siteapi.SiteSenderValues
+		secrets map[string]string
+		field   string
+	}{
+		"a secret among the values": {siteapi.SiteSenderValues{"from": "news@mail.courier.test", "signingSecret": "misplaced"}, nil, "config.values.signingSecret"},
+		"a value among the secrets": {siteapi.SiteSenderValues{"from": "news@mail.courier.test"}, map[string]string{"label": "misplaced"}, "config.secrets.label"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := sealedSenderEnv(t)
+			cora := env.SiteActor(t, fixtures.CourierOwnerEmail)
+			params := siteapi.SiteIntegrationsSaveCredentialsParams{WorkspaceID: eid(fixtures.CourierID), IntegrationID: eid(fixtures.IntegrationCourierSealedID)}
+			config := genericEmailSender(sealedSenderProviderID, eid(fixtures.ConnectionCourierSealedID), "news@mail.courier.test")
+			config.Values, config.Secrets = tc.values, testhelper.SiteSecrets(tc.secrets)
+			form := &siteapi.SiteSaveIntegrationCredentialsInput{
+				Config: siteapi.SiteIntegrationConfigInput{OneOf: siteapi.NewSiteGenericConfigInputSiteIntegrationConfigInputSum(config)},
+			}
+
+			_, err := cora.SiteIntegrationsSaveCredentials(t.Context(), form, params)
+
+			refusal := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+			assert.Equal(t, []string{tc.field}, webhookRefusalFields(refusal.Fields))
+			assert.NotContains(t, testhelper.SiteMessage(refusal), "misplaced")
+			stored := sealedSenderConfig(t, env)
+			assert.Equal(t, map[string]string{"from": "news@mail.courier.test", "signingSecret": "saved-secret"}, stored)
+		})
+	}
+}
+
+// sealedSenderConfig is the stored settings of Courier's sealed sender.
+func sealedSenderConfig(t *testing.T, env *testhelper.TestEnv) map[string]string {
+	t.Helper()
 	stored, err := env.Unscoped.Integration.Get(t.Context(), fixtures.IntegrationCourierSealedID)
 	require.NoError(t, err)
 	opened, err := secrets.OpenJSON[messaging.GenericSenderConfig](env.Cipher, stored.ConfigEncrypted)
 	require.NoError(t, err)
-	assert.Equal(t, map[string]string{"from": "news@mail.courier.test", "label": "Weekly", "signingSecret": "saved-secret"}, opened.Values)
+	return opened.Values
 }

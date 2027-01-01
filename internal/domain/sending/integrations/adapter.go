@@ -223,10 +223,13 @@ func (m *Module) sealAdapter(ctx context.Context, provider providers.ID, stored 
 			return "", err
 		}
 	}
-	merged := inbound.Over(inbound.Of(in, schema.IsSecret), prev)
+	if _, refusal := schema.Join(providercatalog.Fields{Values: in.Values, Secrets: in.Secrets}); refusal != nil {
+		return "", refusal.Under(fieldname.Inbound)
+	}
+	merged := inbound.Over(inbound.Of(in), prev)
 	if err := schema.Validate(merged.Fields()); err != nil {
 		if form, ok := errors.AsType[*validation.FieldsError](err); ok {
-			return "", form.Under(fieldname.Values).Under(fieldname.Inbound)
+			return "", schema.Place(form).Under(fieldname.Inbound)
 		}
 		return "", err
 	}

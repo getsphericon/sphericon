@@ -166,7 +166,7 @@ test('a saved Connection opens on its page, which Back does not leave for the fo
     getSiteConnectionsGetReceptionMockHandler({
       address: null,
       configured: false,
-      settings: {},
+      values: {},
       consentQuestions: {},
     }),
     getSiteConnectionsCreateMockHandler(() => {

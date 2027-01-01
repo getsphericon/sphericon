@@ -31,9 +31,11 @@ model SiteSecondFactorEnrollment {
   enrollmentId: EntityId;
 
   /** The secret as a base32 key, for typing it into the app */
+  @secret
   secret: string;
 
   /** The otpauth:// URI the QR code encodes */
+  @secret
   otpauthUri: string;
 }
 
@@ -42,6 +44,7 @@ model SiteSecondFactorEnrollment {
 alias SiteReauthentication = {
   /** Current password. Left out or blank for a User with no password, who proves a provider or
    * Passkey sign-in of the last few minutes instead (ADR 0048). */
+  @secret
   currentPassword?: string;
 };
 
@@ -59,13 +62,19 @@ model SiteSecondFactorConfirmInput {
 
   /** The current 6-digit TOTP code */
   @minLength(1)
+  @secret
   code: string;
 }
+
+/** A single-use code that stands in for a TOTP code */
+// A scalar because `@secret` on a property does not reach the items of a list.
+@secret
+scalar RecoveryCode extends string;
 
 /** A fresh set of Recovery codes. They are shown only in this response. */
 model SiteRecoveryCodes {
   /** Single-use codes, each one usable in place of a TOTP code */
-  codes: string[];
+  codes: RecoveryCode[];
 }
 
 /** Proof of password (or a fresh provider login or Passkey check) and possession, for regenerating Recovery codes */
@@ -74,6 +83,7 @@ model SiteRecoveryCodesInput {
 
   /** A current TOTP code, or an unused Recovery code */
   @minLength(1)
+  @secret
   code: string;
 }
 
@@ -83,6 +93,7 @@ model SiteSecondFactorDisableInput {
 
   /** A current TOTP code, or an unused Recovery code */
   @minLength(1)
+  @secret
   code: string;
 }
 
@@ -125,7 +136,7 @@ namespace SiteSecondFactor {
         @statusCode statusCode: 200;
 
         /** The acting session reissued under the new session epoch */
-        @header("Set-Cookie") setCookie: string;
+        @header("Set-Cookie") @secret setCookie: string;
 
         @body body: SiteRecoveryCodes;
       }
@@ -143,7 +154,7 @@ namespace SiteSecondFactor {
         @statusCode statusCode: 200;
 
         /** The acting session reissued under the new session epoch */
-        @header("Set-Cookie") setCookie: string;
+        @header("Set-Cookie") @secret setCookie: string;
 
         @body body: SiteRecoveryCodes;
       }
@@ -159,7 +170,7 @@ namespace SiteSecondFactor {
         @statusCode statusCode: 204;
 
         /** The acting session reissued under the new session epoch */
-        @header("Set-Cookie") setCookie: string;
+        @header("Set-Cookie") @secret setCookie: string;
       }
     | SiteErrorResponse;
 }

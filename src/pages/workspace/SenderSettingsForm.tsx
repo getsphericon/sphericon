@@ -45,8 +45,10 @@ export function SenderSettingsForm({
   const generic = values.config
   const entry = useProviderCatalogEntry(workspaceId, generic.providerId)
   const schemaParts = useSchemaParts()
+  // No read shows a sender's secrets, and one left blank keeps the stored one.
+  const defaultValues: CredentialsValues = { config: { ...generic, secrets: {} } }
   const form = useAppForm({
-    defaultValues: values,
+    defaultValues,
     validators: {
       onDynamic: zSiteSaveIntegrationCredentialsInput,
       onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
@@ -103,7 +105,8 @@ export function SenderSettingsForm({
           {entry && (
             <form.AppField name="config.values" validators={schemaParts.validators}>
               {(field) => (
-                <field.SchemaField
+                <field.SettingsField
+                  secrets="config.secrets"
                   schema={senderUseSchema(entry, generic.channel)}
                   parts={schemaParts.parts}
                   connection={

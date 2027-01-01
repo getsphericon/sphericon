@@ -326,7 +326,7 @@ func createVonageSenders(t *testing.T, actor *siteapi.Client, workspace siteapi.
 	connection, err := actor.SiteConnectionsCreate(ctx, &siteapi.SiteCreateConnectionInput{
 		ProviderID:    "vonage",
 		Name:          "Shared SMS account",
-		Authorization: siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret"},
+		Authorization: testhelper.SiteAccess(nil, map[string]string{"apiKey": "fixture-key", "apiSecret": "fixture-secret"}),
 		Sender:        smsFirstSender("vonage", primary),
 	}, siteapi.SiteConnectionsCreateParams{WorkspaceID: workspace})
 	require.NoError(t, err)

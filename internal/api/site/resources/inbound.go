@@ -40,7 +40,7 @@ func valuesOf(values map[string]string) map[string]string {
 // inboundUpdateIn is the settings an update names: a blank secret is carried over from the saved
 // settings when they are of the same adapter (inbound.Over).
 func inboundUpdateIn(_ Inputs, in *siteapi.SiteInboundInput) inbound.Input {
-	return inbound.Input{Adapter: inboundadapter.Adapter(in.Adapter), Values: maps.Clone(in.Values)}
+	return inbound.Input{Adapter: inboundadapter.Adapter(in.Adapter), Values: maps.Clone(in.Values), Secrets: providerSecrets(in.Secrets)}
 }
 
 // inboundPtrIn is the settings a create names, the zero value for none.

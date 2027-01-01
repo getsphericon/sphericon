@@ -48,7 +48,9 @@ model CreateApiTokenInput {
 
 @example(#{ token: "sph_live_xxxxxxxxxxxxxxxx", tokenInfo: ExampleApiToken })
 model CreateApiTokenResponse {
+  @secret
   token: string;
+
   tokenInfo: ApiTokenInfo;
 }
 

@@ -197,7 +197,7 @@ func TestSiteATopicSubscriptionIsNotChangedWhileAnotherChangeIsInFlight(t *testi
 	env := setupTopicDesk(t, desk)
 	ivy := env.SiteActor(t, fixtures.TopicDeskOwnerEmail)
 	params := closedTopicOf(fixtures.ConnectionTopicDeskChangingID)
-	form := &siteapi.SiteTopicSubscriptionChange{Active: false, Parameters: siteapi.ConnectionSettings{}}
+	form := &siteapi.SiteTopicSubscriptionChange{Active: false, Parameters: siteapi.TopicParameters{}}
 
 	// test writes: the change of the subscription is the operation under test.
 	_, err := ivy.SiteConnectionsPutTopicSubscription(t.Context(), form, params)
@@ -225,7 +225,7 @@ func TestSiteATopicSubscriptionChangeTakesOverALapsedOne(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.TopicSubscriptionStateActive, changed.State)
-	assert.Equal(t, siteapi.ConnectionSettings{"queue": "priority"}, changed.Parameters)
+	assert.Equal(t, siteapi.TopicParameters{"queue": "priority"}, changed.Parameters)
 	told := desk.toldQueues()
 	assert.Equal(t, [][]string{{"general"}}, told)
 	stored := storedTopic(t, env, fixtures.ConnectionTopicDeskStoppedID, "closed")

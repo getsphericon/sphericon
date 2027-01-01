@@ -337,6 +337,8 @@
   "errors.provider_setting_format": "{{.Field}} debe tener un formato {{.Format}} válido",
   "errors.provider_setting_invalid": "{{.Field}} no es un valor que admita este proveedor",
   "errors.provider_setting_looked_up": "{{.Field}} es lo que encuentra esta búsqueda: no lo incluyas en lo que envías",
+  "errors.provider_setting_secret": "{{.Field}} es un secreto: envíalo en `secrets`, no en `values`",
+  "errors.provider_setting_not_secret": "{{.Field}} no es un secreto: envíalo en `values`, no en `secrets`",
   "errors.provider_settings_do_not_fit": "Estos ajustes no son compatibles entre sí: revisa cada uno según las instrucciones del proveedor",
   "errors.provider_setup_unsupported": "Esta versión de Sphericon no puede configurar el proveedor instalado.",
   "errors.contact_import_not_found": "importación no encontrada",

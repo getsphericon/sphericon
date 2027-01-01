@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next'
 import * as z from 'zod'
 
 import {
+  ConnectionAuthorizationInput as zConnectionAuthorizationInput,
   ConnectionOptionsInput as zConnectionOptionsInput,
   IntegrationChannel as zIntegrationChannel,
 } from '../generated/site-orval/forms.ts'
@@ -18,9 +19,9 @@ import {
   siteConnectionsSenderOptions,
 } from '../generated/site-orval/site-connections/site-connections.ts'
 import { optionsOf } from './schemaForm.ts'
-import type { Values } from './schemaForm.ts'
+import type { Settings, Values } from './schemaForm.ts'
 
-// What `SchemaField` gives a widget through RJSF's `formContext`: the Connection whose options are
+// What `SchemaForm` gives a widget through RJSF's `formContext`: the Connection whose options are
 // listed, and the values of the object the form holds, which the options depend on.
 export interface OptionsContext {
   workspaceId: string
@@ -34,7 +35,7 @@ export interface OptionsContext {
 // stored (Add account's second step).
 interface Access {
   providerId: string
-  authorization: Values
+  authorization: Settings
 }
 
 // Whose access the options are listed with: a saved Connection's, or an unsaved account's.
@@ -48,12 +49,12 @@ const optionsContext = z.object({
   channel: zIntegrationChannel.optional(),
   connectionId: z.string(),
   access: z
-    .object({ providerId: z.string(), authorization: z.record(z.string(), z.string()) })
+    .object({ providerId: z.string(), authorization: zConnectionAuthorizationInput })
     .optional(),
   values: z.record(z.string(), z.string()),
 })
 
-// Set by SchemaField for every form that registers this widget.
+// Set by SchemaForm for every form that registers this widget.
 function contextOf(formContext: unknown): OptionsContext {
   return optionsContext.parse(formContext)
 }

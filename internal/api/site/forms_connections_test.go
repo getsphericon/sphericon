@@ -12,7 +12,7 @@ func fakeNewConnectionForm(faker *gofakeit.Faker) *siteapi.SiteCreateConnectionI
 	return &siteapi.SiteCreateConnectionInput{
 		ProviderID:    "vonage",
 		Name:          siteapi.Name(faker.Company()),
-		Authorization: siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret"},
+		Authorization: testhelper.SiteAccess(nil, map[string]string{"apiKey": "fixture-key", "apiSecret": "fixture-secret"}),
 		Sender:        smsFirstSender("vonage"),
 	}
 }
@@ -23,13 +23,13 @@ func fakeNewFixtureConnectionForm(faker *gofakeit.Faker) *siteapi.SiteCreateConn
 	return &siteapi.SiteCreateConnectionInput{
 		ProviderID:    testhelper.FixtureSendingProviderID,
 		Name:          siteapi.Name(faker.Company()),
-		Authorization: siteapi.ConnectionSettings{"apiKey": "fixture-key"},
+		Authorization: testhelper.SiteAccess(nil, map[string]string{"apiKey": "fixture-key"}),
 		Sender:        firstSender(siteapi.SiteSenderValues{"from": "hello@example.com"}),
 	}
 }
 
 // fakeNewSourceForm is a valid form of a new account of a Provider that sends nothing, filled from faker.
-func fakeNewSourceForm(faker *gofakeit.Faker, provider string, settings siteapi.ConnectionSettings) *siteapi.SiteCreateConnectionInput {
+func fakeNewSourceForm(faker *gofakeit.Faker, provider string, settings siteapi.ConnectionAuthorizationInput) *siteapi.SiteCreateConnectionInput {
 	return &siteapi.SiteCreateConnectionInput{ProviderID: provider, Name: siteapi.Name(faker.Company()), Authorization: settings}
 }
 
@@ -47,8 +47,8 @@ func fakeNewSenderForm(faker *gofakeit.Faker, config siteapi.SiteGenericConfigIn
 }
 
 // fakeNewOAuthForm is a valid form of an authorization of a new account of the Provider, named from faker.
-func fakeNewOAuthForm(faker *gofakeit.Faker, provider string, settings siteapi.ConnectionSettings) *siteapi.SiteStartConnectionOAuthInput {
+func fakeNewOAuthForm(faker *gofakeit.Faker, provider string, settings siteapi.ConnectionAuthorizationInput) *siteapi.SiteStartConnectionOAuthInput {
 	return &siteapi.SiteStartConnectionOAuthInput{
-		ProviderID: provider, Name: faker.Company(), Authorization: siteapi.NewOptConnectionSettings(settings),
+		ProviderID: provider, Name: faker.Company(), Authorization: siteapi.NewOptConnectionAuthorizationInput(settings),
 	}
 }

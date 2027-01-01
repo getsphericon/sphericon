@@ -655,7 +655,7 @@ func readManifest(manifest *integrationv1.ProviderManifest) manifestReading {
 		}
 	}
 	for _, topic := range manifest.GetDataSource().GetSubscriptionTopics() {
-		if _, err := parseUseSchema(topic.GetParametersSchemaJson()); err != nil {
+		if _, err := parseTopicSchema(topic.GetParametersSchemaJson()); err != nil {
 			useErrs = append(useErrs, err)
 		}
 	}

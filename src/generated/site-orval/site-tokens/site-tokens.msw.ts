@@ -35,7 +35,7 @@ import type {
 
 export const getSiteTokensListResponseMock = (overrideResponse?: SiteApiTokenResource[]): SiteApiTokenResource[] => (overrideResponse ?? Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteApiTokenResourceMock() })))
 
-export const getSiteTokensCreateResponseMock = (overrideResponse: Partial<Extract<SiteCreateTokenResponse, object>> = {}): SiteCreateTokenResponse => ({token: faker.string.alpha({length: {min: 10, max: 20}}), resource: { ...getSiteApiTokenResourceMock() }, ...overrideResponse})
+export const getSiteTokensCreateResponseMock = (overrideResponse: Partial<Extract<SiteCreateTokenResponse, object>> = {}): SiteCreateTokenResponse => ({token: faker.internet.password(), resource: { ...getSiteApiTokenResourceMock() }, ...overrideResponse})
 
 export const getSiteTokensUpdateResponseMock = (overrideResponse: Partial<Extract<SiteApiTokenResource, object>> = {}): SiteApiTokenResource => ({id: getEntityIdMock(), name: faker.string.alpha({length: {min: 10, max: 20}}), prefix: faker.string.alpha({length: {min: 10, max: 20}}), scopes: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => (getApiTokenScopeMock())), lastUsedAt: faker.helpers.arrayElement([getTimestampMock(),null,]), expiresAt: faker.helpers.arrayElement([getTimestampMock(),null,]), revokedAt: faker.helpers.arrayElement([getTimestampMock(),null,]), createdAt: getTimestampMock(), ...overrideResponse})
 

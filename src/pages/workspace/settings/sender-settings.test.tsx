@@ -208,7 +208,13 @@ test('chooses the Postmark adapter and sends its user name and password', async 
   await expect
     .poll(() => bodies)
     .toEqual([
-      { inbound: { adapter: 'postmark', values: { user: 'pm-user', password: 'pm-password' } } },
+      {
+        inbound: {
+          adapter: 'postmark',
+          values: { user: 'pm-user' },
+          secrets: { password: 'pm-password' },
+        },
+      },
     ])
   await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
 })
@@ -228,7 +234,7 @@ test('a saved adapter shows its values and keeps its stored secret when left bla
   await expect
     .poll(() => bodies)
     // The saved adapter is sent as it was read, its secret blank: the server keeps the stored one.
-    .toEqual([{ inbound: { adapter: 'postmark', values: { user: 'pm-user-2' } } }])
+    .toEqual([{ inbound: { adapter: 'postmark', values: { user: 'pm-user-2' }, secrets: {} } }])
 })
 
 test('changing the adapter starts the new one blank, with nothing carried over', async () => {

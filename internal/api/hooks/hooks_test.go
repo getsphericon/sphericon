@@ -269,7 +269,8 @@ func inboundSettingsOf(t *testing.T, env *testhelper.TestEnv, id int64) string {
 
 func feedbackInput(secret string) externalapi.OptNilInboundInput {
 	return externalapi.NewOptNilInboundInput(externalapi.InboundInput{
-		Adapter: "eventPublishing", Values: externalapi.InboundValues{"user": "hook", "password": secret},
+		Adapter: "eventPublishing", Values: externalapi.InboundValues{"user": "hook"},
+		Secrets: testhelper.ExternalSecrets(map[string]string{"password": secret}),
 	})
 }
 

@@ -228,7 +228,7 @@ namespace SitePasskeys {
         @statusCode statusCode: 204;
 
         /** The acting session reissued with the check */
-        @header("Set-Cookie") setCookie: string;
+        @header("Set-Cookie") @secret setCookie: string;
       }
     | SiteErrorResponse;
 
@@ -256,7 +256,7 @@ namespace SitePasskeys {
         @statusCode statusCode: 204;
 
         /** The acting session reissued under the new session epoch */
-        @header("Set-Cookie") setCookie: string;
+        @header("Set-Cookie") @secret setCookie: string;
       }
     | SiteErrorResponse;
 }

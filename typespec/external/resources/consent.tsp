@@ -300,6 +300,7 @@ model CreatePreferenceLinkInput {
 })
 model PreferenceLinkResource {
   /** The link to put behind your button. The token is shown only here: treat the link as a secret until it lapses. */
+  @secret
   url: string;
 
   /** When the link stops opening the page, 24 hours after it is made */

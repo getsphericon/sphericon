@@ -33,7 +33,7 @@ export const stepSchemas = {
       url: z.string(),
       headers: z.array(zAutomationHttpHeader),
       body: z.string(),
-      secret: z.union([z.literal(''), zSigningSecret]),
+      secret: z.string(),
     })
     .superRefine((draft, context) => {
       // An empty input is a missing value: the zod error map (src/i18n.ts) says so.
@@ -44,6 +44,14 @@ export const stepSchemas = {
           code: 'custom',
           path: ['name'],
           message: i18n.t(($) => $.automations.httpNameFormat),
+        })
+      }
+      // Worded here: the generated format is named `password`, so zod would say "Invalid password".
+      if (draft.secret !== '' && !zSigningSecret.safeParse(draft.secret).success) {
+        context.addIssue({
+          code: 'custom',
+          path: ['secret'],
+          message: i18n.t(($) => $.automations.httpSecretFormat),
         })
       }
       if (!draft.stored && draft.url.trim() === '') {

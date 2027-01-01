@@ -210,6 +210,7 @@ test('changes a sender in its modal at its own address, with its status, default
           connectionId: account.id,
           channel: 'email',
           values: { from: 'hello@example.com' },
+          secrets: {},
         },
       },
     ])

@@ -197,7 +197,7 @@ func saveTelegramTokenExternal(t *testing.T, env *testhelper.TestEnv, bot testhe
 	require.True(t, ok)
 	// test writes: the bot's saved token replaces the one of its own Connection, which lifts the credential hold.
 	return c.ConnectionsUpdate(ctx, &externalapi.UpdateConnectionInput{
-		Name: externalapi.Name(row.Name), Authorization: externalapi.NewOptConnectionSettings(externalapi.ConnectionSettings{"token": bot.Token}),
+		Name: externalapi.Name(row.Name), Authorization: externalapi.NewOptConnectionAuthorizationInput(testhelper.ExternalAccess(nil, map[string]string{"token": bot.Token})),
 	}, externalapi.ConnectionsUpdateParams{ConnectionID: externalapi.EntityID(cfg.ConnectionID.Value),
 		IfMatch: testhelper.ETag(env.ConnectionRevision(ctx, t, testhelper.Key(cfg.ConnectionID.Value)))})
 }

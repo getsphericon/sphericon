@@ -121,8 +121,8 @@ func newCommerce(t *testing.T, mode string) *commerce {
 }
 
 // storeSettings are what the form asks of the shop.
-func storeSettings(shop string) siteapi.ConnectionSettings {
-	return siteapi.ConnectionSettings{"shop": shop, "zone": "example-zone", "accessKey": "example-access-key"}
+func storeSettings(shop string) siteapi.ConnectionAuthorizationInput {
+	return testhelper.SiteAccess(map[string]string{"shop": shop, "zone": "example-zone"}, map[string]string{"accessKey": "example-access-key"})
 }
 
 func TestSiteConnectionsCreateOAuthAttempt(t *testing.T) {
@@ -153,30 +153,40 @@ func TestSiteConnectionsCreateOAuthAttempt(t *testing.T) {
 	}
 }
 
+// An account authorized again keeps what of its settings is left out, and a secret left blank.
 func TestSiteConnectionsCreateOAuthAttemptOfAConnectedAccount(t *testing.T) {
-	c := newCommerce(t, "embedded")
-	owner := c.env.SiteActor(t, fixtures.TradepostOwnerEmail)
-	params := siteapi.SiteConnectionsCreateOAuthAttemptParams{WorkspaceID: eid(fixtures.TradepostID)}
-	form := &siteapi.SiteStartConnectionOAuthInput{ProviderID: commerceProviderID, ConnectionID: siteapi.NewOptEntityID(eid(fixtures.ConnectionTradepostID))}
+	for name, settings := range map[string]siteapi.OptConnectionAuthorizationInput{
+		"with nothing typed":    {},
+		"with the secret blank": siteapi.NewOptConnectionAuthorizationInput(testhelper.SiteAccess(nil, map[string]string{"accessKey": ""})),
+	} {
+		t.Run(name, func(t *testing.T) {
+			c := newCommerce(t, "embedded")
+			owner := c.env.SiteActor(t, fixtures.TradepostOwnerEmail)
+			params := siteapi.SiteConnectionsCreateOAuthAttemptParams{WorkspaceID: eid(fixtures.TradepostID)}
+			form := &siteapi.SiteStartConnectionOAuthInput{
+				ProviderID: commerceProviderID, ConnectionID: siteapi.NewOptEntityID(eid(fixtures.ConnectionTradepostID)), Authorization: settings,
+			}
 
-	start, err := owner.SiteConnectionsCreateOAuthAttempt(t.Context(), form, params)
+			start, err := owner.SiteConnectionsCreateOAuthAttempt(t.Context(), form, params)
 
-	require.NoError(t, err)
-	authorization, err := url.Parse(start.AuthorizationURL)
-	require.NoError(t, err)
-	assert.Equal(t, tradepostShop, authorization.Host)
-	assert.Regexp(t, `^3203000\.3203001\.[A-Z2-7]+\.example-commerce$`, authorization.Query().Get("state"))
-	hash := credentials.HashSecret(authorization.Query().Get("state"))
-	stored := c.env.Unscoped.ProviderOAuthAttempt.Query().Where(provideroauthattempt.StateHash(hash)).OnlyX(t.Context())
-	assert.Equal(t, int64(fixtures.TradepostID), stored.WorkspaceID)
-	assert.Equal(t, testhelper.ID(fixtures.TradepostOwnerID), stored.ActorID)
+			require.NoError(t, err)
+			authorization, err := url.Parse(start.AuthorizationURL)
+			require.NoError(t, err)
+			assert.Equal(t, tradepostShop, authorization.Host)
+			assert.Regexp(t, `^3203000\.3203001\.[A-Z2-7]+\.example-commerce$`, authorization.Query().Get("state"))
+			hash := credentials.HashSecret(authorization.Query().Get("state"))
+			stored := c.env.Unscoped.ProviderOAuthAttempt.Query().Where(provideroauthattempt.StateHash(hash)).OnlyX(t.Context())
+			assert.Equal(t, int64(fixtures.TradepostID), stored.WorkspaceID)
+			assert.Equal(t, testhelper.ID(fixtures.TradepostOwnerID), stored.ActorID)
+		})
+	}
 }
 
 func TestSiteConnectionsCreateOAuthAttemptRefusesAnotherStoreForTheAccount(t *testing.T) {
 	c := newCommerce(t, "embedded")
 	owner := c.env.SiteActor(t, fixtures.TradepostOwnerEmail)
 	params := siteapi.SiteConnectionsCreateOAuthAttemptParams{WorkspaceID: eid(fixtures.TradepostID)}
-	form := fakeNewOAuthForm(gofakeit.New(1), commerceProviderID, siteapi.ConnectionSettings{"shop": "different.myshopify.com"})
+	form := fakeNewOAuthForm(gofakeit.New(1), commerceProviderID, testhelper.SiteAccess(map[string]string{"shop": "different.myshopify.com"}, nil))
 	form.ConnectionID = siteapi.NewOptEntityID(eid(fixtures.ConnectionTradepostID))
 
 	_, err := owner.SiteConnectionsCreateOAuthAttempt(t.Context(), form, params)

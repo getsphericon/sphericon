@@ -7005,7 +7005,7 @@ func (c *ConverterImpl) TopicSubscriptionToResource(source connections.TopicSubs
 	externalapiTopicSubscription.ID = source.ID
 	externalapiTopicSubscription.DisplayName = source.DisplayName
 	externalapiTopicSubscription.ParametersSchema = source.ParametersSchema
-	externalapiTopicSubscription.Parameters = c.mapStringStringToExternalapiConnectionSettings(source.Parameters)
+	externalapiTopicSubscription.Parameters = c.mapStringStringToExternalapiTopicParameters(source.Parameters)
 	externalapiTopicSubscription.State = external.TopicSubscriptionState(source.State)
 	externalapiTopicSubscription.Active = source.Active
 	externalapiTopicSubscription.DesiredActive = source.DesiredActive
@@ -8251,16 +8251,6 @@ func (c *ConverterImpl) linkclickClicksToExternalapiLinkClicks(source linkclick.
 	externalapiLinkClicks.Clicks = count(source.Clicks)
 	return externalapiLinkClicks
 }
-func (c *ConverterImpl) mapStringStringToExternalapiConnectionSettings(source map[string]string) external.ConnectionSettings {
-	var externalapiConnectionSettings external.ConnectionSettings
-	if source != nil {
-		externalapiConnectionSettings = make(external.ConnectionSettings, len(source))
-		for key, value := range source {
-			externalapiConnectionSettings[key] = value
-		}
-	}
-	return externalapiConnectionSettings
-}
 func (c *ConverterImpl) mapStringStringToExternalapiImportStreamParameters(source map[string]string) external.ImportStreamParameters {
 	var externalapiImportStreamParameters external.ImportStreamParameters
 	if source != nil {
@@ -8280,6 +8270,16 @@ func (c *ConverterImpl) mapStringStringToExternalapiSenderValues(source map[stri
 		}
 	}
 	return externalapiSenderValues
+}
+func (c *ConverterImpl) mapStringStringToExternalapiTopicParameters(source map[string]string) external.TopicParameters {
+	var externalapiTopicParameters external.TopicParameters
+	if source != nil {
+		externalapiTopicParameters = make(external.TopicParameters, len(source))
+		for key, value := range source {
+			externalapiTopicParameters[key] = value
+		}
+	}
+	return externalapiTopicParameters
 }
 func (c *ConverterImpl) messagingWhatsAppTemplateButtonToExternalapiWhatsAppTemplateButton(source messaging.WhatsAppTemplateButton) external.WhatsAppTemplateButton {
 	var externalapiWhatsAppTemplateButton external.WhatsAppTemplateButton

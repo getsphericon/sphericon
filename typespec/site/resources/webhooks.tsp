@@ -40,6 +40,7 @@ model SiteWebhookEndpointResource {
   url: string;
 
   /** HMAC signing secret (receivers verify the webhook-id, webhook-timestamp and webhook-signature headers, the Standard Webhooks scheme) */
+  @secret
   secret: string;
 
   /** Event selections. An empty filter receives all ordinary live Workspace Events. Operational Events always require explicit selection. */

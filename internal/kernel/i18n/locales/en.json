@@ -335,6 +335,8 @@
   "errors.provider_setting_format": "{{.Field}} must be a valid {{.Format}}",
   "errors.provider_setting_invalid": "{{.Field}} is not a value this Provider takes",
   "errors.provider_setting_looked_up": "{{.Field}} is what this lookup finds: leave it out of what you send",
+  "errors.provider_setting_secret": "{{.Field}} is a secret: send it in `secrets`, not in `values`",
+  "errors.provider_setting_not_secret": "{{.Field}} is not a secret: send it in `values`, not in `secrets`",
   "errors.provider_settings_do_not_fit": "These settings do not fit together: check each against the Provider's instructions",
   "errors.provider_setup_unsupported": "This version of Sphericon cannot set up the installed Provider.",
   "errors.contact_import_not_found": "import not found",

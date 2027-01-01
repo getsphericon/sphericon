@@ -152,14 +152,14 @@ func hookedAdapterRule(takes []providercatalog.InboundAdapter) (adapterRule, err
 	}
 	name := inboundadapter.Adapter(takes[0].Name)
 	return adapterRule{fixed: name, generate: func() inbound.Input {
-		values := map[string]string{}
+		generated := map[string]string{}
 		for field := range schema.Properties {
 			if schema.IsSecret(field) {
 				// rand.Text is base32: letters and digits, which every provider that echoes a secret takes.
-				values[field] = rand.Text() + rand.Text()
+				generated[field] = rand.Text() + rand.Text()
 			}
 		}
-		return inbound.Input{Adapter: name, Values: values}
+		return inbound.Input{Adapter: name, Secrets: generated}
 	}}, nil
 }
 
@@ -330,7 +330,7 @@ func (h hooked) connect(ctx context.Context, m *Module, s *scoped.Scoped, accoun
 		}
 	}
 	hook := m.hookOf(account, h.channel, stored.Values, *c.key)
-	hook.Secret, hook.DiscardPending = c.settings.Values[h.secret], previousKey == ""
+	hook.Secret, hook.DiscardPending = c.settings.Secrets[h.secret], previousKey == ""
 	if previousKey != "" {
 		hook.PreviousURL = m.hookURL(previousKey)
 	}

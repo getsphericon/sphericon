@@ -50,7 +50,9 @@ model SiteUpdateTokenInput {
 
 /** Token creation result — `token` is the full secret, shown only once */
 model SiteCreateTokenResponse {
+  @secret
   token: string;
+
   resource: SiteApiTokenResource;
 }
 

@@ -15991,6 +15991,37 @@ func (s *ConnectionAccountBalance) SetCurrency(val string) {
 	s.Currency = val
 }
 
+// The access to a Provider's account: every field of the Provider's account schema, its secrets apart.
+// A refused field is reported where it was sent: `authorization.values.<property>` or
+// `authorization.secrets.<property>`.
+// Ref: #/components/schemas/ConnectionAuthorizationInput
+type ConnectionAuthorizationInput struct {
+	// The fields that are not secrets. An edit keeps what is left out.
+	Values OptConnectionSettings `json:"values"`
+	// The secrets, the fields the schema marks `writeOnly`. A secret among the `values` is refused.
+	Secrets OptProviderSecrets `json:"secrets"`
+}
+
+// GetValues returns the value of Values.
+func (s *ConnectionAuthorizationInput) GetValues() OptConnectionSettings {
+	return s.Values
+}
+
+// GetSecrets returns the value of Secrets.
+func (s *ConnectionAuthorizationInput) GetSecrets() OptProviderSecrets {
+	return s.Secrets
+}
+
+// SetValues sets the value of Values.
+func (s *ConnectionAuthorizationInput) SetValues(val OptConnectionSettings) {
+	s.Values = val
+}
+
+// SetSecrets sets the value of Secrets.
+func (s *ConnectionAuthorizationInput) SetSecrets(val OptProviderSecrets) {
+	s.Secrets = val
+}
+
 // Account checks are independent of stored activation state.
 // Ref: #/components/schemas/ConnectionCheck
 type ConnectionCheck struct {
@@ -17415,7 +17446,7 @@ func (s *ConnectionSenderCheck) SetPerDay(val NilInt32) {
 	s.PerDay = val
 }
 
-// Write-only account settings. Field names come from the installed Provider manifest.
+// The fields of a Connection that are not secrets, by the property names of the Provider's schema.
 // Ref: #/components/schemas/ConnectionSettings
 type ConnectionSettings map[string]string
 
@@ -18332,6 +18363,19 @@ func (s *ConsentHistoryKind) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
+}
+
+// The consent question picked in each form of the service: its ID by the ID of the form.
+// Ref: #/components/schemas/ConsentQuestionSelection
+type ConsentQuestionSelection map[string]string
+
+func (s *ConsentQuestionSelection) init() ConsentQuestionSelection {
+	m := *s
+	if m == nil {
+		m = map[string]string{}
+		*s = m
+	}
+	return m
 }
 
 // How a person returned to a Sending source.
@@ -28617,9 +28661,8 @@ type EditableGenericSenderSettings struct {
 	ConnectionID OptEntityID `json:"connectionId"`
 	// The Channel the sender sends on.
 	Channel IntegrationChannel `json:"channel"`
-	// The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A
-	// refused value is reported at `config.values.<property>`. A read leaves out the secrets (`writeOnly`
-	// in the schema); an edit that leaves one blank keeps the saved one.
+	// The sender's fields that are not secrets, each a string, as the use schema for the Channel's
+	// Capability describes them. A refused one is reported at `config.values.<property>`.
 	Values SiteSenderValues `json:"values"`
 }
 
@@ -36013,10 +36056,13 @@ type FirstSenderGenericConfig struct {
 	ProviderID string `json:"providerId"`
 	// The Channel the sender sends on.
 	Channel IntegrationChannel `json:"channel"`
-	// The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A
-	// refused value is reported at `config.values.<property>`. A read leaves out the secrets (`writeOnly`
-	// in the schema); an edit that leaves one blank keeps the saved one.
+	// The sender's fields that are not secrets, each a string, as the use schema for the Channel's
+	// Capability describes them. A refused one is reported at `config.values.<property>`.
 	Values SiteSenderValues `json:"values"`
+	// The sender's secrets, the fields the use schema marks `writeOnly`. An edit that leaves one out or
+	// blank keeps the saved one. A refused one is reported at `config.secrets.<property>`, and a secret
+	// among the `values` is refused.
+	Secrets OptProviderSecrets `json:"secrets"`
 }
 
 // GetKind returns the value of Kind.
@@ -36039,6 +36085,11 @@ func (s *FirstSenderGenericConfig) GetValues() SiteSenderValues {
 	return s.Values
 }
 
+// GetSecrets returns the value of Secrets.
+func (s *FirstSenderGenericConfig) GetSecrets() OptProviderSecrets {
+	return s.Secrets
+}
+
 // SetKind sets the value of Kind.
 func (s *FirstSenderGenericConfig) SetKind(val FirstSenderGenericConfigKind) {
 	s.Kind = val
@@ -36057,6 +36108,11 @@ func (s *FirstSenderGenericConfig) SetChannel(val IntegrationChannel) {
 // SetValues sets the value of Values.
 func (s *FirstSenderGenericConfig) SetValues(val SiteSenderValues) {
 	s.Values = val
+}
+
+// SetSecrets sets the value of Secrets.
+func (s *FirstSenderGenericConfig) SetSecrets(val OptProviderSecrets) {
+	s.Secrets = val
 }
 
 type FirstSenderGenericConfigKind string
@@ -36456,9 +36512,8 @@ type GenericAttachmentSettings struct {
 	ProviderID string `json:"providerId"`
 	// The Channel the sender sends on.
 	Channel IntegrationChannel `json:"channel"`
-	// The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A
-	// refused value is reported at `config.values.<property>`. A read leaves out the secrets (`writeOnly`
-	// in the schema); an edit that leaves one blank keeps the saved one.
+	// The sender's fields that are not secrets, each a string, as the use schema for the Channel's
+	// Capability describes them. A refused one is reported at `config.values.<property>`.
 	Values SiteSenderValues `json:"values"`
 }
 
@@ -37744,8 +37799,8 @@ func (s *InboundResource) SetSecretsRetiring(val []string) {
 	s.SecretsRetiring = val
 }
 
-// The value of each field of an Inbound adapter, by the property names of the adapter's schema in the
-// provider catalog; a secret is a field the schema marks `writeOnly`.
+// The fields of an Inbound adapter that are not secrets, by the property names of the adapter's schema
+// in the provider catalog.
 // Ref: #/components/schemas/InboundValues
 type InboundValues map[string]string
 
@@ -53675,6 +53730,71 @@ func (o OptConnectionAccountBalance) Ptr() *ConnectionAccountBalance {
 	return &v
 }
 
+// NewOptConnectionAuthorizationInput returns new OptConnectionAuthorizationInput with value set to v.
+func NewOptConnectionAuthorizationInput(v ConnectionAuthorizationInput) OptConnectionAuthorizationInput {
+	return OptConnectionAuthorizationInput{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptConnectionAuthorizationInput is optional ConnectionAuthorizationInput.
+type OptConnectionAuthorizationInput struct {
+	Value ConnectionAuthorizationInput
+	Set   bool
+}
+
+// IsSet returns true if OptConnectionAuthorizationInput was set.
+func (o OptConnectionAuthorizationInput) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptConnectionAuthorizationInput) Reset() {
+	var v ConnectionAuthorizationInput
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptConnectionAuthorizationInput) SetTo(v ConnectionAuthorizationInput) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptConnectionAuthorizationInput) Get() (v ConnectionAuthorizationInput, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptConnectionAuthorizationInput) Or(d ConnectionAuthorizationInput) ConnectionAuthorizationInput {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptConnectionAuthorizationInputFromPtr returns new OptConnectionAuthorizationInput with value set to *v.
+//
+// A nil v is not set.
+func NewOptConnectionAuthorizationInputFromPtr(v *ConnectionAuthorizationInput) OptConnectionAuthorizationInput {
+	if v == nil {
+		return OptConnectionAuthorizationInput{}
+	}
+	return NewOptConnectionAuthorizationInput(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptConnectionAuthorizationInput) Ptr() *ConnectionAuthorizationInput {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptConnectionCheckIssue returns new OptConnectionCheckIssue with value set to v.
 func NewOptConnectionCheckIssue(v ConnectionCheckIssue) OptConnectionCheckIssue {
 	return OptConnectionCheckIssue{
@@ -59421,6 +59541,71 @@ func NewOptProviderMaturityFromPtr(v *ProviderMaturity) OptProviderMaturity {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
 func (o OptProviderMaturity) Ptr() *ProviderMaturity {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptProviderSecrets returns new OptProviderSecrets with value set to v.
+func NewOptProviderSecrets(v ProviderSecrets) OptProviderSecrets {
+	return OptProviderSecrets{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptProviderSecrets is optional ProviderSecrets.
+type OptProviderSecrets struct {
+	Value ProviderSecrets
+	Set   bool
+}
+
+// IsSet returns true if OptProviderSecrets was set.
+func (o OptProviderSecrets) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptProviderSecrets) Reset() {
+	var v ProviderSecrets
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptProviderSecrets) SetTo(v ProviderSecrets) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptProviderSecrets) Get() (v ProviderSecrets, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptProviderSecrets) Or(d ProviderSecrets) ProviderSecrets {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptProviderSecretsFromPtr returns new OptProviderSecrets with value set to *v.
+//
+// A nil v is not set.
+func NewOptProviderSecretsFromPtr(v *ProviderSecrets) OptProviderSecrets {
+	if v == nil {
+		return OptProviderSecrets{}
+	}
+	return NewOptProviderSecrets(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptProviderSecrets) Ptr() *ProviderSecrets {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -68903,9 +69088,9 @@ func (s *PresenceTestKind) UnmarshalText(data []byte) error {
 
 // Ref: #/components/schemas/PreviewAccountOptionsInput
 type PreviewAccountOptionsInput struct {
-	ProviderID    string               `json:"providerId"`
-	Authorization ConnectionSettings   `json:"authorization"`
-	Lookup        AccountOptionsLookup `json:"lookup"`
+	ProviderID    string                       `json:"providerId"`
+	Authorization ConnectionAuthorizationInput `json:"authorization"`
+	Lookup        AccountOptionsLookup         `json:"lookup"`
 }
 
 // GetProviderID returns the value of ProviderID.
@@ -68914,7 +69099,7 @@ func (s *PreviewAccountOptionsInput) GetProviderID() string {
 }
 
 // GetAuthorization returns the value of Authorization.
-func (s *PreviewAccountOptionsInput) GetAuthorization() ConnectionSettings {
+func (s *PreviewAccountOptionsInput) GetAuthorization() ConnectionAuthorizationInput {
 	return s.Authorization
 }
 
@@ -68929,7 +69114,7 @@ func (s *PreviewAccountOptionsInput) SetProviderID(val string) {
 }
 
 // SetAuthorization sets the value of Authorization.
-func (s *PreviewAccountOptionsInput) SetAuthorization(val ConnectionSettings) {
+func (s *PreviewAccountOptionsInput) SetAuthorization(val ConnectionAuthorizationInput) {
 	s.Authorization = val
 }
 
@@ -69040,9 +69225,9 @@ func (s *PreviewSendVerdict) UnmarshalText(data []byte) error {
 // The access of an account that is not saved yet, and what to look up with it.
 // Ref: #/components/schemas/PreviewSenderOptionsInput
 type PreviewSenderOptionsInput struct {
-	ProviderID    string                 `json:"providerId"`
-	Authorization ConnectionSettings     `json:"authorization"`
-	Lookup        ConnectionOptionsInput `json:"lookup"`
+	ProviderID    string                       `json:"providerId"`
+	Authorization ConnectionAuthorizationInput `json:"authorization"`
+	Lookup        ConnectionOptionsInput       `json:"lookup"`
 }
 
 // GetProviderID returns the value of ProviderID.
@@ -69051,7 +69236,7 @@ func (s *PreviewSenderOptionsInput) GetProviderID() string {
 }
 
 // GetAuthorization returns the value of Authorization.
-func (s *PreviewSenderOptionsInput) GetAuthorization() ConnectionSettings {
+func (s *PreviewSenderOptionsInput) GetAuthorization() ConnectionAuthorizationInput {
 	return s.Authorization
 }
 
@@ -69066,7 +69251,7 @@ func (s *PreviewSenderOptionsInput) SetProviderID(val string) {
 }
 
 // SetAuthorization sets the value of Authorization.
-func (s *PreviewSenderOptionsInput) SetAuthorization(val ConnectionSettings) {
+func (s *PreviewSenderOptionsInput) SetAuthorization(val ConnectionAuthorizationInput) {
 	s.Authorization = val
 }
 
@@ -69803,6 +69988,22 @@ func (s *ProviderSchemaProblem) UnmarshalText(data []byte) error {
 	}
 }
 
+type ProviderSecret string
+
+// The secrets among a Provider's fields, by the property names of its schema: the ones it marks
+// `writeOnly`. No read shows them, and one left out or blank on an edit keeps the saved one.
+// Ref: #/components/schemas/ProviderSecrets
+type ProviderSecrets map[string]ProviderSecret
+
+func (s *ProviderSecrets) init() ProviderSecrets {
+	m := *s
+	if m == nil {
+		m = map[string]ProviderSecret{}
+		*s = m
+	}
+	return m
+}
+
 // How many senders one account of a Provider takes.
 // Ref: #/components/schemas/ProviderSendersPerAccount
 type ProviderSendersPerAccount string
@@ -70332,6 +70533,8 @@ func (s *RecordOptOutStepType) UnmarshalText(data []byte) error {
 		return errors.Errorf("invalid value: %q", data)
 	}
 }
+
+type RecoveryCode string
 
 type RegionalFormat string
 
@@ -89939,10 +90142,10 @@ func (s *SiteControlGroupResource) SetRevision(val Revision) {
 // saved. An account that sends nothing (a store, an event source) takes no sender.
 // Ref: #/components/schemas/SiteCreateConnectionInput
 type SiteCreateConnectionInput struct {
-	Name          Name                `json:"name"`
-	ProviderID    string              `json:"providerId"`
-	Authorization ConnectionSettings  `json:"authorization"`
-	Sender        OptFirstSenderInput `json:"sender"`
+	Name          Name                         `json:"name"`
+	ProviderID    string                       `json:"providerId"`
+	Authorization ConnectionAuthorizationInput `json:"authorization"`
+	Sender        OptFirstSenderInput          `json:"sender"`
 }
 
 // GetName returns the value of Name.
@@ -89956,7 +90159,7 @@ func (s *SiteCreateConnectionInput) GetProviderID() string {
 }
 
 // GetAuthorization returns the value of Authorization.
-func (s *SiteCreateConnectionInput) GetAuthorization() ConnectionSettings {
+func (s *SiteCreateConnectionInput) GetAuthorization() ConnectionAuthorizationInput {
 	return s.Authorization
 }
 
@@ -89976,7 +90179,7 @@ func (s *SiteCreateConnectionInput) SetProviderID(val string) {
 }
 
 // SetAuthorization sets the value of Authorization.
-func (s *SiteCreateConnectionInput) SetAuthorization(val ConnectionSettings) {
+func (s *SiteCreateConnectionInput) SetAuthorization(val ConnectionAuthorizationInput) {
 	s.Authorization = val
 }
 
@@ -95098,9 +95301,8 @@ type SiteGenericConfig struct {
 	ConnectionID OptEntityID `json:"connectionId"`
 	// The Channel the sender sends on.
 	Channel IntegrationChannel `json:"channel"`
-	// The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A
-	// refused value is reported at `config.values.<property>`. A read leaves out the secrets (`writeOnly`
-	// in the schema); an edit that leaves one blank keeps the saved one.
+	// The sender's fields that are not secrets, each a string, as the use schema for the Channel's
+	// Capability describes them. A refused one is reported at `config.values.<property>`.
 	Values SiteSenderValues `json:"values"`
 	// The address the sender is shown by: the value of the use schema's field annotated `x-identity`.
 	Address string `json:"address"`
@@ -95217,10 +95419,13 @@ type SiteGenericConfigInput struct {
 	ConnectionID OptEntityID `json:"connectionId"`
 	// The Channel the sender sends on.
 	Channel IntegrationChannel `json:"channel"`
-	// The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A
-	// refused value is reported at `config.values.<property>`. A read leaves out the secrets (`writeOnly`
-	// in the schema); an edit that leaves one blank keeps the saved one.
+	// The sender's fields that are not secrets, each a string, as the use schema for the Channel's
+	// Capability describes them. A refused one is reported at `config.values.<property>`.
 	Values SiteSenderValues `json:"values"`
+	// The sender's secrets, the fields the use schema marks `writeOnly`. An edit that leaves one out or
+	// blank keeps the saved one. A refused one is reported at `config.secrets.<property>`, and a secret
+	// among the `values` is refused.
+	Secrets OptProviderSecrets `json:"secrets"`
 }
 
 // GetKind returns the value of Kind.
@@ -95248,6 +95453,11 @@ func (s *SiteGenericConfigInput) GetValues() SiteSenderValues {
 	return s.Values
 }
 
+// GetSecrets returns the value of Secrets.
+func (s *SiteGenericConfigInput) GetSecrets() OptProviderSecrets {
+	return s.Secrets
+}
+
 // SetKind sets the value of Kind.
 func (s *SiteGenericConfigInput) SetKind(val SiteGenericConfigInputKind) {
 	s.Kind = val
@@ -95271,6 +95481,11 @@ func (s *SiteGenericConfigInput) SetChannel(val IntegrationChannel) {
 // SetValues sets the value of Values.
 func (s *SiteGenericConfigInput) SetValues(val SiteSenderValues) {
 	s.Values = val
+}
+
+// SetSecrets sets the value of Secrets.
+func (s *SiteGenericConfigInput) SetSecrets(val OptProviderSecrets) {
+	s.Secrets = val
 }
 
 type SiteGenericConfigInputKind string
@@ -95922,14 +96137,18 @@ func (s *SiteImportStreamReader) UnmarshalText(data []byte) error {
 	}
 }
 
-// The Inbound adapter as the frontend writes it: what the read shows, its secrets blank (ADR 0206),
-// which an update takes as keeping the saved ones. What only a read shows (which secrets are set or
-// rotating) is taken back and ignored.
+// The Inbound adapter as the frontend writes it: what the read shows, which names no secret (ADR
+// 0206): an update keeps the saved one of each it leaves out. What only a read shows (which secrets
+// are set or rotating) is taken back and ignored.
 // Ref: #/components/schemas/SiteInboundInput
 type SiteInboundInput struct {
 	// The adapter's name, as the Provider's manifest in the provider catalog lists it.
-	Adapter string        `json:"adapter"`
-	Values  InboundValues `json:"values"`
+	Adapter string `json:"adapter"`
+	// The fields that are not secrets.
+	Values InboundValues `json:"values"`
+	// The secrets, the fields the adapter's schema marks `writeOnly`. A secret among the `values` is
+	// refused.
+	Secrets OptProviderSecrets `json:"secrets"`
 	// The resource's `secretsSet` as read: taken and ignored.
 	SecretsSet jx.Raw `json:"secretsSet"`
 	// The resource's `secretsRetiring` as read: taken and ignored.
@@ -95944,6 +96163,11 @@ func (s *SiteInboundInput) GetAdapter() string {
 // GetValues returns the value of Values.
 func (s *SiteInboundInput) GetValues() InboundValues {
 	return s.Values
+}
+
+// GetSecrets returns the value of Secrets.
+func (s *SiteInboundInput) GetSecrets() OptProviderSecrets {
+	return s.Secrets
 }
 
 // GetSecretsSet returns the value of SecretsSet.
@@ -95964,6 +96188,11 @@ func (s *SiteInboundInput) SetAdapter(val string) {
 // SetValues sets the value of Values.
 func (s *SiteInboundInput) SetValues(val InboundValues) {
 	s.Values = val
+}
+
+// SetSecrets sets the value of Secrets.
+func (s *SiteInboundInput) SetSecrets(val OptProviderSecrets) {
+	s.Secrets = val
 }
 
 // SetSecretsSet sets the value of SecretsSet.
@@ -96225,7 +96454,7 @@ type SiteIntegrationResource struct {
 	// not done (the Sending domain of its From unverified, the business details of marketing email
 	// missing, delivery notifications not set up). A disabled sender asks for no setup.
 	NeedsAttention bool `json:"needsAttention"`
-	// Provider config, its secrets blank.
+	// Provider config, without its secrets.
 	Config SiteIntegrationConfig `json:"config"`
 	// What is wrong with this sender's settings, by code and property; the caller words it. Empty when
 	// nothing is.
@@ -104931,9 +105160,9 @@ type SiteReception struct {
 	// Whether the verification settings were saved.
 	Configured bool `json:"configured"`
 	// The saved verification settings without the secrets, which are never shown.
-	Settings ConnectionSettings `json:"settings"`
+	Values ConnectionSettings `json:"values"`
 	// Selected consent question IDs keyed by form ID.
-	ConsentQuestions ConnectionSettings `json:"consentQuestions"`
+	ConsentQuestions ConsentQuestionSelection `json:"consentQuestions"`
 }
 
 // GetAddress returns the value of Address.
@@ -104946,13 +105175,13 @@ func (s *SiteReception) GetConfigured() bool {
 	return s.Configured
 }
 
-// GetSettings returns the value of Settings.
-func (s *SiteReception) GetSettings() ConnectionSettings {
-	return s.Settings
+// GetValues returns the value of Values.
+func (s *SiteReception) GetValues() ConnectionSettings {
+	return s.Values
 }
 
 // GetConsentQuestions returns the value of ConsentQuestions.
-func (s *SiteReception) GetConsentQuestions() ConnectionSettings {
+func (s *SiteReception) GetConsentQuestions() ConsentQuestionSelection {
 	return s.ConsentQuestions
 }
 
@@ -104966,41 +105195,53 @@ func (s *SiteReception) SetConfigured(val bool) {
 	s.Configured = val
 }
 
-// SetSettings sets the value of Settings.
-func (s *SiteReception) SetSettings(val ConnectionSettings) {
-	s.Settings = val
+// SetValues sets the value of Values.
+func (s *SiteReception) SetValues(val ConnectionSettings) {
+	s.Values = val
 }
 
 // SetConsentQuestions sets the value of ConsentQuestions.
-func (s *SiteReception) SetConsentQuestions(val ConnectionSettings) {
+func (s *SiteReception) SetConsentQuestions(val ConsentQuestionSelection) {
 	s.ConsentQuestions = val
 }
 
 // Ref: #/components/schemas/SiteReceptionInput
 type SiteReceptionInput struct {
-	// The verification settings. A secret that is left out stays as saved.
-	Settings ConnectionSettings `json:"settings"`
+	// The verification settings that are not secrets.
+	Values ConnectionSettings `json:"values"`
+	// The verification secrets. One that is left out stays as saved.
+	Secrets OptProviderSecrets `json:"secrets"`
 	// Selected consent question IDs keyed by form ID. Omit a form to collect no consent from it.
-	ConsentQuestions ConnectionSettings `json:"consentQuestions"`
+	ConsentQuestions ConsentQuestionSelection `json:"consentQuestions"`
 }
 
-// GetSettings returns the value of Settings.
-func (s *SiteReceptionInput) GetSettings() ConnectionSettings {
-	return s.Settings
+// GetValues returns the value of Values.
+func (s *SiteReceptionInput) GetValues() ConnectionSettings {
+	return s.Values
+}
+
+// GetSecrets returns the value of Secrets.
+func (s *SiteReceptionInput) GetSecrets() OptProviderSecrets {
+	return s.Secrets
 }
 
 // GetConsentQuestions returns the value of ConsentQuestions.
-func (s *SiteReceptionInput) GetConsentQuestions() ConnectionSettings {
+func (s *SiteReceptionInput) GetConsentQuestions() ConsentQuestionSelection {
 	return s.ConsentQuestions
 }
 
-// SetSettings sets the value of Settings.
-func (s *SiteReceptionInput) SetSettings(val ConnectionSettings) {
-	s.Settings = val
+// SetValues sets the value of Values.
+func (s *SiteReceptionInput) SetValues(val ConnectionSettings) {
+	s.Values = val
+}
+
+// SetSecrets sets the value of Secrets.
+func (s *SiteReceptionInput) SetSecrets(val OptProviderSecrets) {
+	s.Secrets = val
 }
 
 // SetConsentQuestions sets the value of ConsentQuestions.
-func (s *SiteReceptionInput) SetConsentQuestions(val ConnectionSettings) {
+func (s *SiteReceptionInput) SetConsentQuestions(val ConsentQuestionSelection) {
 	s.ConsentQuestions = val
 }
 
@@ -105039,16 +105280,16 @@ func (s *SiteRecordEngagementTrackingInput) SetDestination(val string) {
 // Ref: #/components/schemas/SiteRecoveryCodes
 type SiteRecoveryCodes struct {
 	// Single-use codes, each one usable in place of a TOTP code.
-	Codes []string `json:"codes"`
+	Codes []RecoveryCode `json:"codes"`
 }
 
 // GetCodes returns the value of Codes.
-func (s *SiteRecoveryCodes) GetCodes() []string {
+func (s *SiteRecoveryCodes) GetCodes() []RecoveryCode {
 	return s.Codes
 }
 
 // SetCodes sets the value of Codes.
-func (s *SiteRecoveryCodes) SetCodes(val []string) {
+func (s *SiteRecoveryCodes) SetCodes(val []RecoveryCode) {
 	s.Codes = val
 }
 
@@ -108861,7 +109102,7 @@ func (s *SiteSegmentsSort) UnmarshalText(data []byte) error {
 	}
 }
 
-// The values of a sender's fields, by the property names of the Provider's use schema.
+// The fields of a sender that are not secrets, by the property names of the Provider's use schema.
 // Ref: #/components/schemas/SiteSenderValues
 type SiteSenderValues map[string]string
 
@@ -110624,8 +110865,8 @@ type SiteStartConnectionOAuthInput struct {
 	Name       string `json:"name"`
 	// The settings the Provider's OAuth flow starts from, under the names of its account schema, the one
 	// that identifies the account among them. A Connection authorized again keeps what is left out.
-	Authorization OptConnectionSettings `json:"authorization"`
-	ConnectionID  OptEntityID           `json:"connectionId"`
+	Authorization OptConnectionAuthorizationInput `json:"authorization"`
+	ConnectionID  OptEntityID                     `json:"connectionId"`
 }
 
 // GetProviderID returns the value of ProviderID.
@@ -110639,7 +110880,7 @@ func (s *SiteStartConnectionOAuthInput) GetName() string {
 }
 
 // GetAuthorization returns the value of Authorization.
-func (s *SiteStartConnectionOAuthInput) GetAuthorization() OptConnectionSettings {
+func (s *SiteStartConnectionOAuthInput) GetAuthorization() OptConnectionAuthorizationInput {
 	return s.Authorization
 }
 
@@ -110659,7 +110900,7 @@ func (s *SiteStartConnectionOAuthInput) SetName(val string) {
 }
 
 // SetAuthorization sets the value of Authorization.
-func (s *SiteStartConnectionOAuthInput) SetAuthorization(val OptConnectionSettings) {
+func (s *SiteStartConnectionOAuthInput) SetAuthorization(val OptConnectionAuthorizationInput) {
 	s.Authorization = val
 }
 
@@ -112471,7 +112712,7 @@ type SiteTopicSubscription struct {
 	ID               string                  `json:"id"`
 	DisplayName      string                  `json:"displayName"`
 	ParametersSchema string                  `json:"parametersSchema"`
-	Parameters       ConnectionSettings      `json:"parameters"`
+	Parameters       TopicParameters         `json:"parameters"`
 	State            TopicSubscriptionState  `json:"state"`
 	Active           bool                    `json:"active"`
 	DesiredActive    bool                    `json:"desiredActive"`
@@ -112499,7 +112740,7 @@ func (s *SiteTopicSubscription) GetParametersSchema() string {
 }
 
 // GetParameters returns the value of Parameters.
-func (s *SiteTopicSubscription) GetParameters() ConnectionSettings {
+func (s *SiteTopicSubscription) GetParameters() TopicParameters {
 	return s.Parameters
 }
 
@@ -112554,7 +112795,7 @@ func (s *SiteTopicSubscription) SetParametersSchema(val string) {
 }
 
 // SetParameters sets the value of Parameters.
-func (s *SiteTopicSubscription) SetParameters(val ConnectionSettings) {
+func (s *SiteTopicSubscription) SetParameters(val TopicParameters) {
 	s.Parameters = val
 }
 
@@ -112595,8 +112836,8 @@ func (s *SiteTopicSubscription) SetOffered(val bool) {
 
 // Ref: #/components/schemas/SiteTopicSubscriptionChange
 type SiteTopicSubscriptionChange struct {
-	Active     bool               `json:"active"`
-	Parameters ConnectionSettings `json:"parameters"`
+	Active     bool            `json:"active"`
+	Parameters TopicParameters `json:"parameters"`
 }
 
 // GetActive returns the value of Active.
@@ -112605,7 +112846,7 @@ func (s *SiteTopicSubscriptionChange) GetActive() bool {
 }
 
 // GetParameters returns the value of Parameters.
-func (s *SiteTopicSubscriptionChange) GetParameters() ConnectionSettings {
+func (s *SiteTopicSubscriptionChange) GetParameters() TopicParameters {
 	return s.Parameters
 }
 
@@ -112615,7 +112856,7 @@ func (s *SiteTopicSubscriptionChange) SetActive(val bool) {
 }
 
 // SetParameters sets the value of Parameters.
-func (s *SiteTopicSubscriptionChange) SetParameters(val ConnectionSettings) {
+func (s *SiteTopicSubscriptionChange) SetParameters(val TopicParameters) {
 	s.Parameters = val
 }
 
@@ -113549,8 +113790,8 @@ func (s *SiteUpdateConfirmationEmailInput) SetRevision(val jx.Raw) {
 // read's other members are taken and ignored (ADR 0206).
 // Ref: #/components/schemas/SiteUpdateConnectionInput
 type SiteUpdateConnectionInput struct {
-	Name          Name                  `json:"name"`
-	Authorization OptConnectionSettings `json:"authorization"`
+	Name          Name                            `json:"name"`
+	Authorization OptConnectionAuthorizationInput `json:"authorization"`
 	// Provider limit: most messages per second (1 to 10 000) for every Integration through the Connection
 	// together; null clears the limit, omit to keep.
 	MaxPerSecond OptNilMaxPerSecond `json:"maxPerSecond"`
@@ -113620,7 +113861,7 @@ func (s *SiteUpdateConnectionInput) GetName() Name {
 }
 
 // GetAuthorization returns the value of Authorization.
-func (s *SiteUpdateConnectionInput) GetAuthorization() OptConnectionSettings {
+func (s *SiteUpdateConnectionInput) GetAuthorization() OptConnectionAuthorizationInput {
 	return s.Authorization
 }
 
@@ -113765,7 +114006,7 @@ func (s *SiteUpdateConnectionInput) SetName(val Name) {
 }
 
 // SetAuthorization sets the value of Authorization.
-func (s *SiteUpdateConnectionInput) SetAuthorization(val OptConnectionSettings) {
+func (s *SiteUpdateConnectionInput) SetAuthorization(val OptConnectionAuthorizationInput) {
 	s.Authorization = val
 }
 
@@ -129377,6 +129618,19 @@ func (s *TextTestKind) UnmarshalText(data []byte) error {
 type TimeZoneName string
 
 type Timestamp time.Time
+
+// The settings of a topic, by the property names of its `parametersSchema`. None of them is a secret.
+// Ref: #/components/schemas/TopicParameters
+type TopicParameters map[string]string
+
+func (s *TopicParameters) init() TopicParameters {
+	m := *s
+	if m == nil {
+		m = map[string]string{}
+		*s = m
+	}
+	return m
+}
 
 // Ref: #/components/schemas/TopicSubscriptionState
 type TopicSubscriptionState string

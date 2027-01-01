@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
+	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/hookownership"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
@@ -67,7 +68,7 @@ func (h hookEnv) create(t *testing.T, apiKey, value string, enabled bool) (conne
 	t.Helper()
 	// test writes: the account and its sender are what the operation under test acts on
 	return h.module.CreateAccount(t.Context(), h.acme,
-		connections.CreateInput{Name: apiKey, ProviderID: h.provider, Authorization: map[string]string{"apiKey": apiKey}},
+		connections.CreateInput{Name: apiKey, ProviderID: h.provider, Authorization: providercatalog.Fields{Secrets: map[string]string{"apiKey": apiKey}}},
 		&integrations.CreateInput{Name: value, Config: h.sender(nil, value), Enabled: &enabled})
 }
 
@@ -278,7 +279,7 @@ func TestASaveIsRefusedWhenTheSenderChangedWhileItsHookWasAsked(t *testing.T) {
 		h.hooks.OnNextConfigure(func() {
 			// test writes: the secret the Provider was told is replaced while it is asked
 			_, meanwhile = h.module.Update(soon(t), h.acme, row.ID, integrations.UpdateInput{
-				Inbound: patch.Set(inbound.Input{Adapter: "fixture-hook", Values: map[string]string{"secret": "replaced"}}),
+				Inbound: patch.Set(inbound.Input{Adapter: "fixture-hook", Secrets: map[string]string{"secret": "replaced"}}),
 			})
 		})
 
@@ -306,7 +307,7 @@ func TestASaveIsRefusedWhenTheSenderChangedWhileItsHookWasAsked(t *testing.T) {
 func TestASaveIsRefusedWhenTheAccountChangedWhileTheHookWasAsked(t *testing.T) {
 	replace := func(t *testing.T, h hookEnv, id int64) error {
 		t.Helper()
-		_, err := h.module.UpdateConnection(soon(t), h.acme, id, connections.UpdateInput{Name: "key", Authorization: map[string]string{"apiKey": "key", "token": "replaced"}})
+		_, err := h.module.UpdateConnection(soon(t), h.acme, id, connections.UpdateInput{Name: "key", Authorization: providercatalog.Fields{Secrets: map[string]string{"apiKey": "key", "token": "replaced"}}})
 		return err
 	}
 
