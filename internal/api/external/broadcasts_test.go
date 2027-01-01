@@ -2,6 +2,7 @@ package external_test
 
 import (
 	"context"
+	"encoding/json"
 	"net/http"
 	"testing"
 	"time"
@@ -431,7 +432,11 @@ func TestExternalBroadcastIsScheduledWithTheSendScope(t *testing.T) {
 	assert.True(t, at.Equal(lo.FromPtr(stored.ScheduledAt)))
 	assert.Equal(t, testhelper.ETag(stored.Revision), scheduled.ETag)
 	starts := lo.Map(env.JobSchedules(t, broadcasts.SendArgs{}.Kind()), func(start time.Time, _ int) time.Time { return start.UTC() })
-	assert.Equal(t, []time.Time{at}, starts, "one send job, due at the schedule")
+	require.Equal(t, []time.Time{at}, starts, "one send job, due at the schedule")
+	var args broadcasts.SendArgs
+	queued := env.JobRowsOf(t, args.Kind())
+	require.NoError(t, json.Unmarshal(queued[0].EncodedArgs, &args))
+	assert.True(t, at.Equal(lo.FromPtr(args.ScheduledAt)), "the job names the time it was queued for")
 }
 
 func TestExternalBroadcastIsUnscheduledWithTheSendScope(t *testing.T) {

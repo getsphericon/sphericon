@@ -35,6 +35,7 @@ func TestSiteBroadcastsArchive(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
 			john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+			before := env.Unscoped.Broadcast.GetX(t.Context(), tc.id)
 			params := siteapi.SiteBroadcastsArchiveParams{WorkspaceID: eid(fixtures.AcmeID), BroadcastID: eid(tc.id)}
 
 			archived, err := john.SiteBroadcastsArchive(t.Context(), params)
@@ -42,6 +43,9 @@ func TestSiteBroadcastsArchive(t *testing.T) {
 			require.NoError(t, err)
 			assert.False(t, archived.ArchivedAt.Null)
 			assert.Equal(t, tc.state, archived.SendState)
+			stored := env.Unscoped.Broadcast.GetX(t.Context(), tc.id)
+			assert.NotNil(t, stored.ArchivedAt)
+			assert.Equal(t, before.SendState, stored.SendState)
 		})
 	}
 }
