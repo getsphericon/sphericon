@@ -113,6 +113,9 @@ func TestABroadcastMailsAnUnverifiedAddressWithTheRuleOff(t *testing.T) {
 
 // The send asks again: the rule turned on after a Broadcast froze its recipients skips the unverified
 // one, with the reason.
+//
+// request sequence: the rule turned on between the freeze of the recipients and their delivery is
+// the rule under test. A queued delivery is a job of the queue, which no fixture holds.
 func TestABroadcastUnderWaySkipsAnUnverifiedAddressOnceTheRuleIsOn(t *testing.T) {
 	env := testhelper.Setup(t)
 	const id = int64(fixtures.BroadcastDraftID)

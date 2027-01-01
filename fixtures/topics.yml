@@ -199,3 +199,37 @@
   workspace_id: 4810000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+- id: 4840001 # fixture: TopicOptlineOffers
+  revision: 1
+  name: Offers
+  workspace_id: 4840000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4840002 # fixture: TopicOptlineDigest
+  revision: 1
+  name: Digest
+  workspace_id: 4840000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4840003 # fixture: TopicOptlineArchived
+  revision: 1
+  name: Old news
+  workspace_id: 4840000
+  archived_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Optline: an archived Topic whose name its kept Offers has since taken.
+- id: 4840004 # fixture: TopicOptlineRenamedAway
+  revision: 1
+  name: Offers
+  workspace_id: 4840000
+  archived_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Optline: a Topic renamed once, so a writer may still hold its first revision.
+- id: 4840090 # fixture: TopicOptlineTwiceNamed
+  revision: 2
+  name: Service news
+  workspace_id: 4840000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

@@ -11968,3 +11968,364 @@
   workspace_id: 4820000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+- id: 4840000 # fixture: OutboundMessageOptlineMailed
+  kind: broadcast
+  sending_source: broadcasts
+  idempotency_key: 'broadcast:4840000'
+  channel: email
+  destination: mailed@optline.test
+  contact_id: 4840014
+  broadcast_id: 4840000
+  broadcast_recipient_id: 4840000
+  delivery_state: sent
+  tracked: true
+  sending_domain: mail.optline.test
+  sent_at: '2026-01-01 00:00:00'
+  claimed_at: '2026-01-01 00:00:00'
+  workspace_id: 4840000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Chatline's sent Broadcast through its first number: Tess's message is sent, Dana's is delivered and Frank's failed.
+- id: 4841001 # fixture: OutboundMessageChatlineSent
+  kind: broadcast
+  idempotency_key: 'broadcast:4841000:1'
+  channel: whatsapp
+  destination: '+14155554810'
+  sending_source: broadcasts
+  contact_id: 4841001
+  broadcast_id: 4841000
+  delivery_state: sent
+  provider_message_id: wamid.chat-1
+  integration_id: 4841001
+  accepted_connection_id: 4841000
+  claimed_at: '2026-03-01 10:00:00'
+  handed_over_at: '2026-03-01 10:00:00'
+  sent_at: '2026-03-01 10:00:00'
+  attempt: 1
+  whatsapp_template_name: spring_sale
+  whatsapp_template_language: en_US
+  tracked: true
+  tracking_decided_at: '2026-03-01 10:00:00'
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841002 # fixture: OutboundMessageChatlineDelivered
+  kind: broadcast
+  idempotency_key: 'broadcast:4841000:2'
+  channel: whatsapp
+  destination: '+14155554833'
+  sending_source: broadcasts
+  contact_id: 4841003
+  broadcast_id: 4841000
+  delivery_state: sent
+  provider_message_id: wamid.chat-2
+  integration_id: 4841001
+  accepted_connection_id: 4841000
+  claimed_at: '2026-03-01 10:00:00'
+  handed_over_at: '2026-03-01 10:00:00'
+  sent_at: '2026-03-01 10:00:00'
+  attempt: 1
+  whatsapp_template_name: spring_sale
+  whatsapp_template_language: en_US
+  tracked: true
+  tracking_decided_at: '2026-03-01 10:00:00'
+  workspace_id: 4841000
+  read_at: '2026-03-01 11:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841003 # fixture: OutboundMessageChatlineUndelivered
+  kind: broadcast
+  idempotency_key: 'broadcast:4841000:3'
+  channel: whatsapp
+  destination: '+14155554836'
+  sending_source: broadcasts
+  contact_id: 4841005
+  broadcast_id: 4841000
+  delivery_state: sent
+  provider_message_id: wamid.chat-3
+  integration_id: 4841001
+  accepted_connection_id: 4841000
+  claimed_at: '2026-03-01 10:00:00'
+  handed_over_at: '2026-03-01 10:00:00'
+  sent_at: '2026-03-01 10:00:00'
+  attempt: 1
+  whatsapp_template_name: spring_sale
+  whatsapp_template_language: en_US
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  undelivered_at: '2026-03-01 10:00:00'
+# Chatline: a message through its second number.
+- id: 4841004 # fixture: OutboundMessageChatlineSecondNumber
+  kind: broadcast
+  idempotency_key: 'broadcast:4841000:4'
+  channel: whatsapp
+  destination: '+14155554812'
+  sending_source: broadcasts
+  contact_id: 4841004
+  broadcast_id: 4841000
+  delivery_state: sent
+  provider_message_id: wamid.chat-4
+  integration_id: 4841002
+  accepted_connection_id: 4841000
+  claimed_at: '2026-03-01 10:00:00'
+  handed_over_at: '2026-03-01 10:00:00'
+  sent_at: '2026-03-01 10:00:00'
+  attempt: 1
+  whatsapp_template_name: spring_sale
+  whatsapp_template_language: en_US
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Chatline: people who left by a link of a message, or started again.
+- id: 4841005 # fixture: OutboundMessageChatlineLeft
+  kind: broadcast
+  idempotency_key: 'broadcast:4841000:5'
+  channel: whatsapp
+  destination: '+14155554890'
+  sending_source: broadcasts
+  contact_id: 4841011
+  broadcast_id: 4841000
+  delivery_state: sent
+  provider_message_id: wamid.chat-5
+  integration_id: 4841001
+  accepted_connection_id: 4841000
+  claimed_at: '{{daysAgo 1}}'
+  handed_over_at: '{{daysAgo 1}}'
+  sent_at: '{{daysAgo 1}}'
+  attempt: 1
+  whatsapp_template_name: spring_sale
+  whatsapp_template_language: en_US
+  workspace_id: 4841000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 4841006 # fixture: OutboundMessageChatlineLeftLong
+  kind: broadcast
+  idempotency_key: 'broadcast:4841000:6'
+  channel: whatsapp
+  destination: '+14155554891'
+  sending_source: broadcasts
+  contact_id: 4841012
+  broadcast_id: 4841000
+  delivery_state: sent
+  provider_message_id: wamid.chat-6
+  integration_id: 4841001
+  accepted_connection_id: 4841000
+  claimed_at: '{{daysAgo 9}}'
+  handed_over_at: '{{daysAgo 9}}'
+  sent_at: '{{daysAgo 9}}'
+  attempt: 1
+  whatsapp_template_name: spring_sale
+  whatsapp_template_language: en_US
+  workspace_id: 4841000
+  created_at: '{{daysAgo 9}}'
+  updated_at: '{{daysAgo 9}}'
+- id: 4841007 # fixture: OutboundMessageChatlineLeftBoth
+  kind: broadcast
+  idempotency_key: 'broadcast:4841000:7'
+  channel: whatsapp
+  destination: '+14155554892'
+  sending_source: broadcasts
+  contact_id: 4841013
+  broadcast_id: 4841000
+  delivery_state: sent
+  provider_message_id: wamid.chat-7
+  integration_id: 4841001
+  accepted_connection_id: 4841000
+  claimed_at: '{{daysAgo 1}}'
+  handed_over_at: '{{daysAgo 1}}'
+  sent_at: '{{daysAgo 1}}'
+  attempt: 1
+  whatsapp_template_name: spring_sale
+  whatsapp_template_language: en_US
+  workspace_id: 4841000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 4841008 # fixture: OutboundMessageChatlineRestarted
+  kind: broadcast
+  idempotency_key: 'broadcast:4841000:8'
+  channel: whatsapp
+  destination: '+14155554893'
+  sending_source: broadcasts
+  contact_id: 4841014
+  broadcast_id: 4841000
+  delivery_state: sent
+  provider_message_id: wamid.chat-8
+  integration_id: 4841001
+  accepted_connection_id: 4841000
+  claimed_at: '{{daysAgo 9}}'
+  handed_over_at: '{{daysAgo 9}}'
+  sent_at: '{{daysAgo 9}}'
+  attempt: 1
+  whatsapp_template_name: spring_sale
+  whatsapp_template_language: en_US
+  workspace_id: 4841000
+  created_at: '{{daysAgo 9}}'
+  updated_at: '{{daysAgo 9}}'
+- id: 4841009 # fixture: OutboundMessageChatlineAutomation
+  kind: automation
+  sending_source: automation
+  idempotency_key: 'automation:4841002:1aedf358-2b41-4027-9e92-47cd7794583e'
+  channel: whatsapp
+  destination: '+14155554810'
+  contact_id: 4841001
+  automation_id: 4841002
+  automation_run_id: 4841002
+  automation_version_id: 4841002
+  automation_version_number: 1
+  automation_step_id: '1aedf358-2b41-4027-9e92-47cd7794583e'
+  delivery_state: sent
+  provider_message_id: wamid.chat-9
+  integration_id: 4841001
+  accepted_connection_id: 4841000
+  claimed_at: '2026-03-01 10:00:00'
+  handed_over_at: '2026-03-01 10:00:00'
+  sent_at: '2026-03-01 10:00:00'
+  attempt: 1
+  whatsapp_template_name: spring_sale
+  whatsapp_template_language: en_US
+  workspace_id: 4841000
+  read_at: '2026-03-01 11:00:00'
+  created_at: '2026-03-01 10:00:00'
+  updated_at: '2026-03-01 10:00:00'
+- id: 4841010 # fixture: OutboundMessageChatlineAutomationUndelivered
+  kind: automation
+  sending_source: automation
+  idempotency_key: 'automation:4841003:6ed75b19-2258-4bd9-8a34-19d2125dcd47'
+  channel: whatsapp
+  destination: '+14155554836'
+  contact_id: 4841005
+  automation_id: 4841009
+  automation_run_id: 4841003
+  automation_version_id: 4841009
+  automation_version_number: 1
+  automation_step_id: '6ed75b19-2258-4bd9-8a34-19d2125dcd47'
+  delivery_state: sent
+  provider_message_id: wamid.chat-10
+  integration_id: 4841001
+  accepted_connection_id: 4841000
+  claimed_at: '2026-03-01 10:00:00'
+  handed_over_at: '2026-03-01 10:00:00'
+  sent_at: '2026-03-01 10:00:00'
+  undelivered_at: '2026-03-01 10:00:00'
+  attempt: 1
+  whatsapp_template_name: spring_sale
+  whatsapp_template_language: en_US
+  workspace_id: 4841000
+  created_at: '2026-03-01 10:00:00'
+  updated_at: '2026-03-01 10:00:00'
+# Chatline: delivered, and not yet read.
+- id: 4841011 # fixture: OutboundMessageChatlineDeliveredUnread
+  kind: transactional
+  idempotency_key: 'transactional:4841011'
+  channel: whatsapp
+  destination: '+14155554833'
+  contact_id: 4841003
+  delivery_state: sent
+  provider_message_id: wamid.chat-11
+  integration_id: 4841001
+  accepted_connection_id: 4841000
+  claimed_at: '2026-03-01 10:00:00'
+  handed_over_at: '2026-03-01 10:00:00'
+  sent_at: '2026-03-01 10:00:00'
+  attempt: 1
+  whatsapp_template_name: spring_sale
+  whatsapp_template_language: en_US
+  workspace_id: 4841000
+  delivered_at: '2026-03-01 10:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Nightfall: a message sent to a bare number, naming no Contact.
+- id: 4842001 # fixture: OutboundMessageNightfallBare
+  kind: transactional
+  idempotency_key: 'transactional:4842001'
+  channel: whatsapp
+  destination: '+14155554810'
+  delivery_state: sent
+  provider_message_id: wamid.night-1
+  integration_id: 4842001
+  accepted_connection_id: 4842000
+  claimed_at: '2026-03-01 10:00:00'
+  handed_over_at: '2026-03-01 10:00:00'
+  sent_at: '2026-03-01 10:00:00'
+  attempt: 1
+  whatsapp_template_name: spring_sale
+  whatsapp_template_language: en_US
+  workspace_id: 4842000
+  tracked: true
+  tracking_decided_at: '2026-03-01 10:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Chatline: messages sent that Meta may still report on.
+- id: 4841013 # fixture: OutboundMessageChatlineSentOld
+  kind: automation
+  sending_source: automation
+  idempotency_key: 'automation:4841016:3f1f0f5a-0f4e-4d3e-9a43-000000000001'
+  channel: whatsapp
+  destination: '+14155554810'
+  contact_id: 4841001
+  automation_id: 4841016
+  automation_run_id: 4841016
+  automation_version_id: 4841016
+  automation_version_number: 1
+  automation_step_id: '3f1f0f5a-0f4e-4d3e-9a43-000000000001'
+  delivery_state: sent
+  provider_message_id: wamid.chat-13
+  integration_id: 4841001
+  accepted_connection_id: 4841000
+  claimed_at: '2026-03-01 10:00:00'
+  handed_over_at: '2026-03-01 10:00:00'
+  sent_at: '2026-03-01 10:00:00'
+  attempt: 1
+  whatsapp_template_name: spring_sale
+  whatsapp_template_language: en_US
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841014 # fixture: OutboundMessageChatlineSentCurrent
+  kind: automation
+  sending_source: automation
+  idempotency_key: 'automation:4841017:3f1f0f5a-0f4e-4d3e-9a43-000000000001'
+  channel: whatsapp
+  destination: '+14155554810'
+  contact_id: 4841001
+  automation_id: 4841017
+  automation_run_id: 4841017
+  automation_version_id: 4841017
+  automation_version_number: 1
+  automation_step_id: '3f1f0f5a-0f4e-4d3e-9a43-000000000001'
+  delivery_state: sent
+  provider_message_id: wamid.chat-14
+  integration_id: 4841001
+  accepted_connection_id: 4841000
+  claimed_at: '2026-03-01 10:00:00'
+  handed_over_at: '2026-03-01 10:00:00'
+  sent_at: '2026-03-01 10:00:00'
+  attempt: 1
+  whatsapp_template_name: spring_sale
+  whatsapp_template_language: en_US
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841012 # fixture: OutboundMessageChatlineSending
+  kind: broadcast
+  idempotency_key: 'broadcast:4841013'
+  channel: whatsapp
+  destination: '+14155554810'
+  sending_source: broadcasts
+  contact_id: 4841001
+  broadcast_id: 4841013
+  broadcast_recipient_id: 4841013
+  delivery_state: sent
+  provider_message_id: wamid.chat-12
+  integration_id: 4841001
+  accepted_connection_id: 4841000
+  claimed_at: '2026-03-01 10:00:00'
+  handed_over_at: '2026-03-01 10:00:00'
+  sent_at: '2026-03-01 10:00:00'
+  attempt: 1
+  whatsapp_template_name: spring_sale
+  whatsapp_template_language: en_US
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

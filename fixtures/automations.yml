@@ -4008,3 +4008,164 @@
   workspace_id: 4820000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+- id: 4840000 # fixture: AutomationOptlineWelcome
+  revision: 1
+  name: Welcome
+  activity_state: active
+  workspace_id: 4840000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Chatline: a published WhatsApp Automation.
+- id: 4841001 # fixture: AutomationChatlineMixed
+  revision: 1
+  name: Mixed
+  public_name: Offers
+  activity_state: active
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Chatline: a published WhatsApp Automation.
+- id: 4841002 # fixture: AutomationChatlineLink
+  revision: 1
+  name: Link
+  public_name: Offers
+  activity_state: active
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Chatline: a published WhatsApp Automation.
+- id: 4841003 # fixture: AutomationChatlineReplied
+  revision: 1
+  name: Replied
+  public_name: Offers
+  activity_state: active
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Chatline: a draft WhatsApp Automation.
+- id: 4841004 # fixture: AutomationChatlineTwoStepsDraft
+  revision: 1
+  name: Two steps
+  public_name: Offers
+  activity_state: inactive
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Chatline: a draft WhatsApp Automation.
+- id: 4841005 # fixture: AutomationChatlinePausedDraft
+  revision: 1
+  name: Paused
+  public_name: Offers
+  activity_state: inactive
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Chatline: a draft WhatsApp Automation.
+- id: 4841006 # fixture: AutomationChatlineUnmappedDraft
+  revision: 1
+  name: Unmapped
+  public_name: Offers
+  activity_state: inactive
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Chatline: a draft WhatsApp Automation.
+- id: 4841007 # fixture: AutomationChatlineUnchosenDraft
+  revision: 1
+  name: Unchosen
+  public_name: Offers
+  activity_state: inactive
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Chatline: a draft WhatsApp Automation.
+- id: 4841008 # fixture: AutomationChatlineDeliveredDraft
+  revision: 1
+  name: Delivered
+  public_name: Offers
+  activity_state: inactive
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Chatline: a published WhatsApp Automation whose message was not delivered.
+- id: 4841009 # fixture: AutomationChatlineBounced
+  revision: 1
+  name: Bounced
+  public_name: Offers
+  activity_state: active
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Chatline: Automations whose WhatsApp templates Meta holds, or has held.
+- id: 4841010 # fixture: AutomationChatlineTwoNumbers
+  revision: 1
+  name: TwoNumbers
+  public_name: Offers
+  activity_state: active
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841011 # fixture: AutomationChatlineHeld
+  revision: 1
+  name: Held
+  public_name: Offers
+  activity_state: active
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841012 # fixture: AutomationChatlineStopped
+  revision: 1
+  name: Stopped
+  public_name: Offers
+  activity_state: active
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841013 # fixture: AutomationChatlineRepicked
+  revision: 1
+  name: Repicked
+  public_name: Offers
+  activity_state: active
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841014 # fixture: AutomationChatlineSingle
+  revision: 1
+  name: Single
+  public_name: Offers
+  activity_state: active
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841015 # fixture: AutomationChatlineSingleHeld
+  revision: 1
+  name: SingleHeld
+  public_name: Offers
+  activity_state: active
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841016 # fixture: AutomationChatlineSentOld
+  revision: 1
+  name: SentOld
+  public_name: Offers
+  activity_state: active
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841017 # fixture: AutomationChatlineSentCurrent
+  revision: 1
+  name: SentCurrent
+  public_name: Offers
+  activity_state: active
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841018 # fixture: AutomationChatlineLockedDraft
+  revision: 1
+  name: LockedDraft
+  public_name: Offers
+  activity_state: inactive
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

@@ -3,8 +3,8 @@ package external_test
 import (
 	"fmt"
 	"net/http"
-	"net/url"
 	"strconv"
+	"strings"
 	"testing"
 	"time"
 
@@ -13,34 +13,23 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/binding"
+	"github.com/getsphericon/sphericon/ent/starttoken"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
-// issue issues a start link for the Contact on the bot (the default bot when it is nil) and
-// returns the token in it and the resource.
-func issue(t *testing.T, c *externalapi.Client, contactID int64, integrationID *int64) (string, *externalapi.TelegramStartLinkResource) {
-	t.Helper()
-	in := &externalapi.IssueTelegramStartLinkInput{}
-	if integrationID != nil {
-		in.IntegrationID = externalapi.NewOptNilEntityID(entityIDString(*integrationID))
-	}
-	// test writes: issuing the Telegram start link through /api is the operation under test: every caller asserts the link, its use, its lapse or the chat it binds
-	link, err := c.TelegramStartLinksIssue(t.Context(), in, externalapi.TelegramStartLinksIssueParams{ContactID: entityIDString(contactID)})
-	require.NoError(t, err)
-	u, err := url.Parse(link.URL)
-	require.NoError(t, err)
-	return u.Query().Get("start"), link
-}
-
-// onBot names the bot a link is issued for.
-func onBot(bot testhelper.TelegramBot) *int64 {
-	id := testhelper.Key(bot.Integration.ID)
-	return &id
-}
+// The plaintexts of the fixture Start tokens (fixtures/start_tokens.yml): Liam's on Acme's bot, open,
+// lapsed and used, and the open one of ContactJtTelegramErasable on bot A of JtTelegram.
+const (
+	acmeOpenStartToken    = "fixture-start-token-open"
+	acmeLapsedStartToken  = "fixture-start-token-lapsed"
+	acmeUsedStartToken    = "fixture-start-token-used-open"
+	jtTelegramOpenStarter = "fixture-start-token-jttelegram-erasable"
+)
 
 func bindingsOf(t *testing.T, env *testhelper.TestEnv, destination string) []string {
 	t.Helper()
@@ -57,81 +46,110 @@ func telegramContactIDs(queued []testhelper.QueuedMessage) []string {
 	return lo.Map(queued, func(m testhelper.QueuedMessage, _ int) string { return fmt.Sprint(m.Data["contactId"]) })
 }
 
+// A start link names the bot that is asked for, the default one when none is, holds a token Telegram
+// takes as a start parameter, and lapses after thirty days. Only the token's hash is kept.
+func TestAStartLinkIsIssuedForItsBot(t *testing.T) {
+	for name, tc := range map[string]struct {
+		integrationID externalapi.OptNilEntityID
+		bot           int64
+		username      string
+	}{
+		"the default bot": {externalapi.OptNilEntityID{}, fixtures.IntegrationAcmeTelegramID, testhelper.AcmeTelegramUsername},
+		"a named bot":     {externalapi.NewOptNilEntityID(entityIDString(fixtures.IntegrationAcmeSecondTelegramID)), fixtures.IntegrationAcmeSecondTelegramID, testhelper.AcmeSecondTelegramUsername},
+	} {
+		t.Run(name, func(t *testing.T) {
+			now := time.Date(2026, 3, 1, 12, 0, 0, 0, time.UTC)
+			env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return now }))
+			c := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
+
+			link, err := c.TelegramStartLinksIssue(t.Context(), &externalapi.IssueTelegramStartLinkInput{IntegrationID: tc.integrationID},
+				externalapi.TelegramStartLinksIssueParams{ContactID: entityIDString(fixtures.ContactBobID)})
+
+			require.NoError(t, err)
+			assert.Equal(t, now.Add(30*24*time.Hour), time.Time(link.ExpiresAt).UTC())
+			token, found := strings.CutPrefix(link.URL, "https://t.me/"+tc.username+"?start=")
+			require.True(t, found, link.URL)
+			assert.Regexp(t, `^[A-Za-z0-9_-]{1,64}$`, token)
+			kept, err := env.DB.Scoped(fixtures.AcmeID).StartToken().Query().
+				Where(starttoken.TokenHash(credentials.HashSecret(token))).Only(t.Context())
+			require.NoError(t, err)
+			assert.Equal(t, fmt.Sprintf("contact:%d bot:%d", fixtures.ContactBobID, tc.bot), fmt.Sprintf("contact:%d bot:%d", lo.FromPtr(kept.ContactID), kept.IntegrationID))
+			assert.Equal(t, time.Time(link.ExpiresAt).UTC(), kept.ExpiresAt.UTC())
+		})
+	}
+}
+
 func TestAStartLinkBindsTheChatToItsContact(t *testing.T) {
 	env := testhelper.Setup(t)
 	bot := env.AcmeTelegram(t)
-	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
+	update := testhelper.TelegramMessage(900, 555, "/start "+acmeOpenStartToken)
 
-	token, link := issue(t, c, fixtures.ContactBobID, onBot(bot))
-	posted := env.PostTelegramUpdate(t, bot, testhelper.TelegramMessage(900, 555, "/start "+token))
-	redelivered := env.PostTelegramUpdate(t, bot, testhelper.TelegramMessage(900, 555, "/start "+token))
+	posted := env.PostTelegramUpdate(t, bot, update)
 
-	assert.Equal(t, "https://t.me/"+testhelper.AcmeTelegramUsername+"?start="+token, link.URL)
-	assert.Regexp(t, `^[A-Za-z0-9_-]{1,64}$`, token)
 	assert.Equal(t, http.StatusOK, posted.Code)
-	assert.Equal(t, http.StatusOK, redelivered.Code)
 	bindings := bindingsOf(t, env, "555")
-	assert.Equal(t, []string{fmt.Sprintf("contact:%d", fixtures.ContactBobID)}, bindings)
+	assert.Equal(t, []string{fmt.Sprintf("contact:%d", fixtures.ContactLiamID)}, bindings)
 	bound := env.QueuedMatching(t, systemevent.TelegramBound, map[string]any{"integrationId": bot.Integration.ID})
 	boundContacts := telegramContactIDs(bound)
-	assert.Equal(t, []string{strconv.Itoa(fixtures.ContactBobID)}, boundContacts, "a redelivered update records nothing more")
+	assert.Equal(t, []string{strconv.Itoa(fixtures.ContactLiamID)}, boundContacts)
 }
 
-func TestAStartLinkUsesTheDefaultBotWhenNoneIsNamed(t *testing.T) {
+// Liam's chat is bound and its token used: the update delivered again records nothing more.
+func TestARedeliveredStartRecordsNothingMore(t *testing.T) {
 	env := testhelper.Setup(t)
 	bot := env.AcmeTelegram(t)
-	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite, apitokens.ScopeIntegrationsWrite)
-	_, err := c.IntegrationsUpdate(t.Context(), &externalapi.UpdateIntegrationInput{IsDefault: externalapi.NewOptBool(true)},
-		externalapi.IntegrationsUpdateParams{IntegrationID: externalapi.EntityID(bot.Integration.ID), IfMatch: testhelper.ETag(env.IntegrationRevision(t.Context(), t, testhelper.Key(externalapi.EntityID(bot.Integration.ID))))})
-	require.NoError(t, err)
+	before := bindingsOf(t, env, "70001")
 
-	_, link := issue(t, c, fixtures.ContactBobID, nil)
+	redelivered := env.PostTelegramUpdate(t, bot, testhelper.TelegramMessage(900, 70001, "/start "+acmeUsedStartToken))
 
-	assert.Contains(t, link.URL, "https://t.me/"+testhelper.AcmeTelegramUsername+"?start=")
-}
-
-func TestAStartLinkLapsesAfterThirtyDays(t *testing.T) {
-	now := time.Date(2026, 3, 1, 12, 0, 0, 0, time.UTC)
-	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return now }))
-	bot := env.AcmeTelegram(t)
-	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
-	token, link := issue(t, c, fixtures.ContactBobID, onBot(bot))
-	assert.WithinDuration(t, now.Add(30*24*time.Hour), time.Time(link.ExpiresAt), time.Second)
-
-	now = now.Add(30*24*time.Hour + time.Minute)
-	env.PostTelegramUpdate(t, bot, testhelper.TelegramMessage(901, 556, "/start "+token))
-
-	bindings := bindingsOf(t, env, "556")
-	assert.Empty(t, bindings)
+	assert.Equal(t, http.StatusOK, redelivered.Code)
+	after := bindingsOf(t, env, "70001")
+	assert.Contains(t, before, fmt.Sprintf("contact:%d", fixtures.ContactLiamID))
+	assert.ElementsMatch(t, before, after)
 	bound := env.QueuedMatching(t, systemevent.TelegramBound, nil)
 	assert.Empty(t, bound)
 }
 
-func TestAStartLinkWorksOnce(t *testing.T) {
-	env := testhelper.Setup(t)
-	bot := env.AcmeTelegram(t)
-	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
-	token, _ := issue(t, c, fixtures.ContactBobID, onBot(bot))
+// A token that has lapsed or been used, a bare `/start`, an unknown token and a start in a group bind
+// nothing; the bot is answered all the same.
+func TestAStartBindsNothing(t *testing.T) {
+	inGroup := func(t *testing.T) string {
+		t.Helper()
+		return testhelper.Document(t, map[string]any{"update_id": 907, "message": map[string]any{
+			"message_id": 1, "date": 1767225600, "chat": map[string]any{"id": -1001, "type": "supergroup"},
+			"from": map[string]any{"id": 561, "is_bot": false}, "text": "/start " + acmeOpenStartToken,
+		}})
+	}
+	message := func(text string) func(t *testing.T) string {
+		return func(*testing.T) string { return testhelper.TelegramMessage(905, 561, text) }
+	}
+	for name, update := range map[string]func(t *testing.T) string{
+		"a lapsed token":  message("/start " + acmeLapsedStartToken),
+		"a used token":    message("/start " + acmeUsedStartToken),
+		"a bare start":    message("/start"),
+		"no token at all": message("/start not-a-token"),
+		"in a group":      inGroup,
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			bot := env.AcmeTelegram(t)
 
-	env.PostTelegramUpdate(t, bot, testhelper.TelegramMessage(902, 557, "/start "+token))
-	env.PostTelegramUpdate(t, bot, testhelper.TelegramMessage(903, 558, "/start "+token))
+			posted := env.PostTelegramUpdate(t, bot, update(t))
 
-	bindings := bindingsOf(t, env, "558")
-	assert.Empty(t, bindings, "the second chat to use the token binds nothing")
-	bound := env.QueuedMatching(t, systemevent.TelegramBound, nil)
-	boundContacts := telegramContactIDs(bound)
-	assert.Equal(t, []string{strconv.Itoa(fixtures.ContactBobID)}, boundContacts)
+			assert.Equal(t, http.StatusOK, posted.Code)
+			bindings := bindingsOf(t, env, "561")
+			assert.Empty(t, bindings)
+			bound := env.QueuedMatching(t, systemevent.TelegramBound, nil)
+			assert.Empty(t, bound)
+		})
+	}
 }
 
 func TestAnotherBotsStartLinkBindsNothing(t *testing.T) {
 	env := testhelper.Setup(t)
-	first := env.AcmeTelegram(t)
 	second := env.AcmeSecondTelegram(t)
-	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
-	firstID := testhelper.Key(first.Integration.ID)
-	token, _ := issue(t, c, fixtures.ContactBobID, &firstID)
 
-	env.PostTelegramUpdate(t, second, testhelper.TelegramMessage(904, 559, "/start "+token))
+	env.PostTelegramUpdate(t, second, testhelper.TelegramMessage(904, 559, "/start "+acmeOpenStartToken))
 
 	bindings := bindingsOf(t, env, "559")
 	assert.Empty(t, bindings)
@@ -139,91 +157,59 @@ func TestAnotherBotsStartLinkBindsNothing(t *testing.T) {
 	assert.Empty(t, bound)
 }
 
-func TestABareStartBindsNothing(t *testing.T) {
-	env := testhelper.Setup(t)
-	bot := env.AcmeTelegram(t)
-
-	env.PostTelegramUpdate(t, bot, testhelper.TelegramMessage(905, 560, "/start"))
-	env.PostTelegramUpdate(t, bot, testhelper.TelegramMessage(906, 560, "/start not-a-token"))
-
-	bindings := bindingsOf(t, env, "560")
-	assert.Empty(t, bindings)
-	bound := env.QueuedMatching(t, systemevent.TelegramBound, nil)
-	assert.Empty(t, bound)
-}
-
-func TestAStartInAGroupBindsNothing(t *testing.T) {
-	env := testhelper.Setup(t)
-	bot := env.AcmeTelegram(t)
-	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
-	token, _ := issue(t, c, fixtures.ContactBobID, onBot(bot))
-	inGroup := testhelper.Document(t, map[string]any{"update_id": 907, "message": map[string]any{
-		"message_id": 1, "date": 1767225600, "chat": map[string]any{"id": -1001, "type": "supergroup"},
-		"from": map[string]any{"id": 561, "is_bot": false}, "text": "/start " + token,
-	}})
-
-	posted := env.PostTelegramUpdate(t, bot, inGroup)
-
-	assert.Equal(t, http.StatusOK, posted.Code)
-	bindings := bindingsOf(t, env, "561")
-	assert.Empty(t, bindings)
-	bound := env.QueuedMatching(t, systemevent.TelegramBound, nil)
-	assert.Empty(t, bound)
-}
-
+// The chat of Liam on JtTelegram's bot A starts with another Contact's token and moves to it.
 func TestAChatThatStartsWithAnotherContactsTokenMovesToThatContact(t *testing.T) {
 	env := testhelper.Setup(t)
-	bot := env.AcmeTelegram(t)
-	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
-	bobs, _ := issue(t, c, fixtures.ContactBobID, onBot(bot))
-	carols, _ := issue(t, c, fixtures.ContactCarolID, onBot(bot))
+	bot := env.JtTelegram(t)
 
-	env.PostTelegramUpdate(t, bot, testhelper.TelegramMessage(908, 562, "/start "+bobs))
-	env.PostTelegramUpdate(t, bot, testhelper.TelegramMessage(909, 562, "/start "+carols))
+	env.PostTelegramUpdate(t, bot, testhelper.TelegramMessage(908, 70001, "/start "+jtTelegramOpenStarter))
 
-	bindings := bindingsOf(t, env, "562")
-	assert.Equal(t, []string{fmt.Sprintf("contact:%d", fixtures.ContactCarolID)}, bindings)
+	chat, err := env.DB.Scoped(fixtures.JtTelegramID).Binding().Query().
+		Where(binding.Destination(fixtures.BindingJtTelegramLiamDestination), binding.IntegrationID(fixtures.IntegrationJtTelegramBotAID)).Only(t.Context())
+	require.NoError(t, err)
+	assert.Equal(t, new(int64(fixtures.ContactJtTelegramErasableID)), chat.ContactID)
 	unbound := env.QueuedMatching(t, systemevent.TelegramUnbound, nil)
 	unboundContacts := telegramContactIDs(unbound)
-	assert.Equal(t, []string{strconv.Itoa(fixtures.ContactBobID)}, unboundContacts, "the old Contact is told")
+	assert.Equal(t, []string{strconv.Itoa(fixtures.ContactJtTelegramLiamID)}, unboundContacts, "the old Contact is told")
 	assert.Equal(t, "moved", unbound[0].Data["via"], "the chat moved to another Contact")
 	bound := env.QueuedMatching(t, systemevent.TelegramBound, nil)
 	boundContacts := telegramContactIDs(bound)
-	assert.Equal(t, []string{strconv.Itoa(fixtures.ContactBobID), strconv.Itoa(fixtures.ContactCarolID)}, boundContacts)
+	assert.Equal(t, []string{strconv.Itoa(fixtures.ContactJtTelegramErasableID)}, boundContacts)
 }
 
 // The command is read in any case, as `/stop` and a bare `/start` are; the token keeps its own.
 func TestAStartLinkBindsWhateverTheCaseOfTheCommand(t *testing.T) {
 	env := testhelper.Setup(t)
 	bot := env.AcmeTelegram(t)
-	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
-	token, _ := issue(t, c, fixtures.ContactBobID, onBot(bot))
 
-	env.PostTelegramUpdate(t, bot, testhelper.TelegramMessage(910, 563, "/START "+token))
+	env.PostTelegramUpdate(t, bot, testhelper.TelegramMessage(910, 563, "/START "+acmeOpenStartToken))
 
 	bindings := bindingsOf(t, env, "563")
-	assert.Equal(t, []string{fmt.Sprintf("contact:%d", fixtures.ContactBobID)}, bindings)
+	assert.Equal(t, []string{fmt.Sprintf("contact:%d", fixtures.ContactLiamID)}, bindings)
 }
 
 // Nobot has a Telegram bot and no default one.
 func TestStartLinkRefusals(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.NobotID, apitokens.ScopeContactsWrite))
-	issueOn := func(contactID int64, integrationID *int64) error {
-		in := &externalapi.IssueTelegramStartLinkInput{}
-		if integrationID != nil {
-			in.IntegrationID = externalapi.NewOptNilEntityID(entityIDString(*integrationID))
-		}
-		_, err := c.TelegramStartLinksIssue(t.Context(), in, externalapi.TelegramStartLinksIssueParams{ContactID: entityIDString(contactID)})
-		return err
+	for name, tc := range map[string]struct {
+		contactID     int64
+		integrationID externalapi.OptNilEntityID
+		status        int
+	}{
+		"no default Telegram sender": {fixtures.ContactNobotID, externalapi.OptNilEntityID{}, http.StatusBadRequest},
+		"an email sender is no bot":  {fixtures.ContactNobotID, externalapi.NewOptNilEntityID(entityIDString(fixtures.IntegrationNobotDefaultID)), http.StatusBadRequest},
+		"no such Contact":            {999999, externalapi.OptNilEntityID{}, http.StatusNotFound},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.NobotID, apitokens.ScopeContactsWrite))
+
+			_, err := c.TelegramStartLinksIssue(t.Context(), &externalapi.IssueTelegramStartLinkInput{IntegrationID: tc.integrationID},
+				externalapi.TelegramStartLinksIssueParams{ContactID: entityIDString(tc.contactID)})
+
+			testhelper.ExternalRefusal(t, err, tc.status)
+			issued, err := env.DB.Scoped(fixtures.NobotID).StartToken().Query().IDs(t.Context())
+			require.NoError(t, err)
+			assert.Empty(t, issued)
+		})
 	}
-	email := int64(fixtures.IntegrationNobotDefaultID)
-
-	noBot := issueOn(fixtures.ContactNobotID, nil)
-	notABot := issueOn(fixtures.ContactNobotID, &email)
-	noContact := issueOn(999999, nil)
-
-	testhelper.ExternalRefusal(t, noBot, http.StatusBadRequest, "no default Telegram sender")
-	testhelper.ExternalRefusal(t, notABot, http.StatusBadRequest, "an email sender is no bot")
-	testhelper.ExternalRefusal(t, noContact, http.StatusNotFound)
 }

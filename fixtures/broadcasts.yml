@@ -5790,3 +5790,183 @@
   workspace_id: 4820000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+- id: 4840000 # fixture: BroadcastOptline
+  channel: email
+  revision: 1
+  name: Optline newsletter
+  from_email: hello@mail.optline.test
+  send_state: sent
+  sending_started_at: '2026-01-01 00:00:00'
+  sent_at: '2026-01-01 00:00:00'
+  workspace_id: 4840000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Chatline's sent Broadcast through its first number: Tess's message is sent, Dana's is delivered and Frank's failed.
+- id: 4841000 # fixture: BroadcastChatlineSent
+  channel: whatsapp
+  revision: 3
+  name: Spring sale
+  segment_id: 4841000
+  segment_version: 1
+  integration_id: 4841001
+  send_state: sent
+  sending_started_at: '2026-03-01 10:00:00'
+  sent_at: '2026-03-01 10:00:00'
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Chatline: a draft WhatsApp Broadcast through its second number.
+- id: 4841002 # fixture: BroadcastChatlineSecondNumberDraft
+  channel: whatsapp
+  revision: 1
+  name: Autumn sale
+  segment_id: 4841000
+  integration_id: 4841002
+  send_state: draft
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Chatline: a draft WhatsApp Broadcast of a template the account has not.
+- id: 4841003 # fixture: BroadcastChatlineGoneDraft
+  channel: whatsapp
+  revision: 1
+  name: Autumn sale
+  segment_id: 4841000
+  integration_id: 4841001
+  send_state: draft
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Chatline: a draft WhatsApp Broadcast of a paused template.
+- id: 4841004 # fixture: BroadcastChatlinePausedDraft
+  channel: whatsapp
+  revision: 1
+  name: Autumn sale
+  segment_id: 4841000
+  integration_id: 4841001
+  send_state: draft
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Chatline: a draft WhatsApp Broadcast of a utility template.
+- id: 4841005 # fixture: BroadcastChatlineUtilityDraft
+  channel: whatsapp
+  revision: 1
+  name: Autumn sale
+  segment_id: 4841000
+  integration_id: 4841001
+  send_state: draft
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Chatline: a draft WhatsApp Broadcast with no value for the placeholder.
+- id: 4841006 # fixture: BroadcastChatlineUnmappedDraft
+  channel: whatsapp
+  revision: 1
+  name: Autumn sale
+  segment_id: 4841000
+  integration_id: 4841001
+  send_state: draft
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Chatline: a draft WhatsApp Broadcast with no template picked.
+- id: 4841007 # fixture: BroadcastChatlineUnchosenDraft
+  channel: whatsapp
+  revision: 1
+  name: Autumn sale
+  segment_id: 4841000
+  integration_id: 4841001
+  send_state: draft
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Chatline: a draft WhatsApp Broadcast holding the button address the template had.
+- id: 4841008 # fixture: BroadcastChatlineStaleDraft
+  channel: whatsapp
+  revision: 1
+  name: Autumn sale
+  segment_id: 4841000
+  integration_id: 4841001
+  send_state: draft
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Chatline: a draft WhatsApp Broadcast to all its contacts through its first number.
+- id: 4841001 # fixture: BroadcastChatlineDraft
+  channel: whatsapp
+  revision: 1
+  name: Autumn sale
+  segment_id: 4841000
+  integration_id: 4841001
+  send_state: draft
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Nightfall: a Workspace whose WhatsApp goes out from 8:00 to 20:00.
+- id: 4842001 # fixture: BroadcastNightfallDraft
+  channel: whatsapp
+  revision: 1
+  name: Autumn sale
+  segment_id: 4842000
+  integration_id: 4842001
+  send_state: draft
+  workspace_id: 4842000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Chatline: Broadcasts on their way, three held for their template.
+- id: 4841010 # fixture: BroadcastChatlineHeldWaiting
+  channel: whatsapp
+  revision: 5
+  name: HeldWaiting sale
+  segment_id: 4841000
+  segment_version: 1
+  integration_id: 4841001
+  send_state: sending
+  hold_reason: template_unavailable
+  sending_started_at: '2026-03-11 19:00:00'
+  last_scheduled_at: '2026-03-11 19:00:00'
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841011 # fixture: BroadcastChatlineHeldStopped
+  channel: whatsapp
+  revision: 5
+  name: HeldStopped sale
+  segment_id: 4841000
+  segment_version: 1
+  integration_id: 4841001
+  send_state: sending
+  hold_reason: template_unavailable
+  sending_started_at: '2026-03-11 19:00:00'
+  last_scheduled_at: '2026-03-11 19:00:00'
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841012 # fixture: BroadcastChatlineHeldDisabled
+  channel: whatsapp
+  revision: 5
+  name: HeldDisabled sale
+  segment_id: 4841000
+  segment_version: 1
+  integration_id: 4841004
+  send_state: sending
+  hold_reason: template_unavailable
+  sending_started_at: '2026-03-11 19:00:00'
+  last_scheduled_at: '2026-03-11 19:00:00'
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841013 # fixture: BroadcastChatlineSending
+  channel: whatsapp
+  revision: 5
+  name: Sending sale
+  segment_id: 4841000
+  segment_version: 1
+  integration_id: 4841001
+  send_state: sending
+  sending_started_at: '2026-03-11 19:00:00'
+  last_scheduled_at: '2026-03-11 19:00:00'
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

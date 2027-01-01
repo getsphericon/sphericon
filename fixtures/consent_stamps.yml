@@ -276,3 +276,71 @@
   workspace_id: 4810000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+- id: 4840001
+  channel: email
+  destination: tracking-granted@optline.test
+  sending_source: everything
+  opt_out_occurred_at: '2026-03-10 12:00:00'
+  engagement_tracking_occurred_at: '2026-03-10 12:00:00'
+  workspace_id: 4840000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4840002
+  channel: email
+  destination: tracking-denied@optline.test
+  sending_source: everything
+  engagement_tracking_occurred_at: '2026-03-10 12:00:00'
+  workspace_id: 4840000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Chatline: people who left by a link of a message, or started again.
+- id: 4841011
+  channel: whatsapp
+  destination: 4a99a82499deb807495bf46b2ecf556b49464f2acf0ff3fd14105ef3ead600bb
+  sending_source: broadcasts
+  opt_out_occurred_at: '{{daysAgo 1}}'
+  workspace_id: 4841000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 4841012
+  channel: whatsapp
+  destination: d163a2f149ff375ac38133b194b2e90fed92196ef0b2a3663656586ac2efc730
+  sending_source: broadcasts
+  opt_out_occurred_at: '{{daysAgo 9}}'
+  workspace_id: 4841000
+  created_at: '{{daysAgo 9}}'
+  updated_at: '{{daysAgo 9}}'
+- id: 4841013
+  channel: whatsapp
+  destination: 74361f2924beb79733ad3cae7bfdc8a130414745f1624eb7432f88478ce30742
+  sending_source: broadcasts
+  opt_out_occurred_at: '{{daysAgo 1}}'
+  workspace_id: 4841000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 4841014
+  channel: whatsapp
+  destination: 74361f2924beb79733ad3cae7bfdc8a130414745f1624eb7432f88478ce30742
+  sending_source: everything
+  opt_out_occurred_at: '{{daysAgo 1}}'
+  workspace_id: 4841000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 4841015
+  channel: whatsapp
+  destination: dfe541cf5cad360510a3bbbce7a6f952b636223ae4991f5b3a0f0b1bc84cc94b
+  sending_source: everything
+  whatsapp_start_occurred_at: '{{daysAgo 1}}'
+  opt_out_occurred_at: '{{daysAgo 1}}'
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Optline: its stamp.
+- id: 4840030
+  channel: email
+  destination: tracking-replayed@optline.test
+  sending_source: everything
+  engagement_tracking_occurred_at: '2026-03-10 12:00:00'
+  workspace_id: 4840000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

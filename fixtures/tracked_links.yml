@@ -738,3 +738,32 @@
   workspace_id: 3374000
   created_at: '2026-01-02 00:00:00'
   updated_at: '2026-01-02 00:00:00'
+# Chatline: short links of its WhatsApp messages, the last of no message (a Test send).
+- id: 4841001 # fixture: TrackedLinkChatlineSent
+  outbound_message_id: 4841001
+  token: 'chatlinksnt'
+  url: 'https://shop.example.com/offer'
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841002 # fixture: TrackedLinkChatlineRefused
+  outbound_message_id: 4841002
+  token: 'chatlinkref'
+  url: 'https://shop.example.com/offer'
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841003 # fixture: TrackedLinkChatlineNoMessage
+  token: 'chatlinktst'
+  url: 'https://shop.example.com/offer'
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Nightfall: the short link of a message to a bare number.
+- id: 4842001 # fixture: TrackedLinkNightfallBare
+  outbound_message_id: 4842001
+  token: 'nightfallbr'
+  url: 'https://shop.example.com/offer'
+  workspace_id: 4842000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

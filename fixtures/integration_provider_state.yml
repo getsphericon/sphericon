@@ -2099,3 +2099,58 @@
   workspace_id: 4820000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+- id: 4841001
+  integration_id: 4841001
+  workspace_id: 4841000
+  provider_max_per_second: 80
+  provider_max_per_day: 1000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841002
+  integration_id: 4841002
+  workspace_id: 4841000
+  numberless_message_at: '{{daysAgo 1}}'
+  provider_max_per_second: 1000
+  provider_max_per_day: 10000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841003
+  integration_id: 4841003
+  workspace_id: 4841000
+  provider_max_per_second: 80
+  provider_max_per_day: 1000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841005
+  integration_id: 4841005
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841004
+  integration_id: 4841004
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841006
+  integration_id: 4841006
+  workspace_id: 4841000
+  provider_max_per_second: 80
+  provider_max_per_day: 1000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841007
+  integration_id: 4841007
+  workspace_id: 4841000
+  provider_max_per_second: 80
+  provider_max_per_day: 1000
+  provider_refused_at: '2026-03-01 10:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Nightfall: a Workspace whose WhatsApp goes out from 8:00 to 20:00.
+- id: 4842001
+  integration_id: 4842001
+  workspace_id: 4842000
+  provider_max_per_second: 80
+  provider_max_per_day: 1000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

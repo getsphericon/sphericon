@@ -3,6 +3,7 @@ package external_test
 import (
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"regexp"
 	"strings"
 	"testing"
@@ -13,6 +14,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/order"
+	"github.com/getsphericon/sphericon/ent/trackedlink"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
@@ -32,7 +34,7 @@ const (
 	whatsAppNews    = "https://shop.example.com/news"
 )
 
-// trackingBase is the root of the Instance's host, which Acme's links go out on.
+// trackingBase is the root of the Instance's host, which Chatline's links go out on.
 func (e whatsAppEnv) trackingBase() string {
 	return strings.TrimSuffix(e.Tracker.ShortURL(""), "c/")
 }
@@ -74,88 +76,131 @@ func (e whatsAppEnv) follow(t *testing.T, path string) *httptest.ResponseRecorde
 	return e.Serve(req)
 }
 
-// sendToTexter is one marketing send of a Broadcast to the Contact of the recipient's number.
-func (e whatsAppEnv) sendToTexter(t *testing.T, content outboundmessages.WhatsAppContent) {
+// sendTo is one tracked marketing send of a Broadcast to a Contact of Chatline's at its number.
+func (e whatsAppEnv) sendTo(t *testing.T, contactID int64, phone string, content outboundmessages.WhatsAppContent) int64 {
 	t.Helper()
-	s := e.DB.Scoped(fixtures.AcmeID)
-	contact, err := s.Contact().Get(t.Context(), fixtures.ContactTexterID)
+	s := e.DB.Scoped(fixtures.ChatlineID)
+	contact, err := s.Contact().Get(t.Context(), contactID)
 	require.NoError(t, err)
 	id := testhelper.Key(string(e.first))
 	// test writes: the send is the operation under test.
 	res, err := testhelper.Module[*outboundmessages.Module](e.TestEnv).Send(t.Context(), s, outboundmessages.Request{
-		Ref: outboundmessages.BroadcastRef{BroadcastID: fixtures.BroadcastDraftID},
-		Key: "linked", Destination: whatsAppRecipient, Contact: contact, Content: content, IntegrationID: &id, Track: true,
+		Ref: outboundmessages.BroadcastRef{BroadcastID: fixtures.BroadcastChatlineSentID},
+		Key: "linked", Destination: phone, Contact: contact, Content: content, IntegrationID: &id, Track: true,
 	})
 	require.NoError(t, err)
 	require.Equal(t, outboundmessages.Sent, res.Outcome, "%+v", res)
+	return res.MessageID
 }
 
-func TestWhatsAppLinksAreTrackedAndAClickCreditsALaterOrder(t *testing.T) {
-	env := confirmedWhatsApp(t)
-	env.sendToTexter(t, env.linkedTemplate())
+// messagesOfLinks are the Outbound messages the short links of the body belong to, in its order.
+func (e whatsAppEnv) messagesOfLinks(t *testing.T) []int64 {
+	t.Helper()
+	return lo.Map(shortPaths(e.sentBody(t)), func(path string, _ int) int64 {
+		row, err := e.Unscoped.TrackedLink.Query().Where(trackedlink.Token(strings.TrimPrefix(path, "/c/"))).Only(t.Context())
+		require.NoError(t, err)
+		return lo.FromPtr(row.OutboundMessageID)
+	})
+}
+
+// linksOfBody are the URLs the short links of the body stand for, in its order.
+func (e whatsAppEnv) linksOfBody(t *testing.T) []string {
+	t.Helper()
+	return lo.Map(shortPaths(e.sentBody(t)), func(path string, _ int) string {
+		row, err := e.Unscoped.TrackedLink.Query().Where(trackedlink.Token(strings.TrimPrefix(path, "/c/"))).Only(t.Context())
+		require.NoError(t, err)
+		return row.URL
+	})
+}
+
+func TestWhatsAppLinksGoOutAsShortLinksOfTheMessage(t *testing.T) {
+	env := chatline(t)
+
+	sent := env.sendTo(t, fixtures.ContactChatlineTessID, fixtures.ContactChatlineTessPhone, env.linkedTemplate())
+
 	body := env.sentBody(t)
 	assert.NotContains(t, body, whatsAppOffer)
 	assert.NotContains(t, body, whatsAppProduct)
+	urls := env.linksOfBody(t)
+	assert.Equal(t, []string{whatsAppNews, whatsAppOffer, whatsAppProduct}, urls)
+	linked := env.messagesOfLinks(t)
+	assert.Equal(t, []int64{sent, sent, sent}, linked)
+}
 
-	followed := lo.Map(shortPaths(body), func(path string, _ int) string { return env.follow(t, path).Header().Get("Location") })
+// A number that refused Engagement tracking gets its links as written; the button's URL is on the
+// tracking host, so its suffix still has to be a short link.
+func TestWhatsAppLinksOfANumberThatRefusedTrackingGoOutAsWritten(t *testing.T) {
+	env := chatline(t)
 
-	require.Equal(t, []string{whatsAppNews, whatsAppOffer, whatsAppProduct}, followed)
-	clicks := testhelper.Queued[*sendingevents.MessageClick](t, env.TestEnv, systemevent.MessageClicked)
-	recorded := lo.Map(clicks, func(c *sendingevents.MessageClick, _ int) string {
-		return string(c.Channel) + " " + c.Destination + " " + c.URL
-	})
-	require.Equal(t, []string{
-		"whatsapp " + whatsAppRecipient + " " + whatsAppNews,
-		"whatsapp " + whatsAppRecipient + " " + whatsAppOffer,
-		"whatsapp " + whatsAppRecipient + " " + whatsAppProduct,
-	}, recorded)
+	sent := env.sendTo(t, fixtures.ContactChatlineDanaID, fixtures.ContactChatlineDanaPhone, env.linkedTemplate())
 
-	s := env.DB.Scoped(fixtures.AcmeID)
+	body := env.sentBody(t)
+	assert.Contains(t, body, "Read "+whatsAppOffer+".")
+	urls := env.linksOfBody(t)
+	assert.Equal(t, []string{whatsAppProduct}, urls)
+	linked := env.messagesOfLinks(t)
+	assert.Equal(t, []int64{sent}, linked)
+}
+
+// A short link redirects in every case; the click is recorded only of a message that is tracked, to
+// a number that has not refused since.
+func TestAFollowedWhatsAppLinkRecordsItsClick(t *testing.T) {
+	for name, tc := range map[string]struct {
+		token  string
+		clicks []string
+	}{
+		"of a tracked message":      {"chatlinksnt", []string{"whatsapp " + fixtures.ContactChatlineTessPhone + " https://shop.example.com/offer"}},
+		"of a number that refused":  {"chatlinkref", []string{}},
+		"of no message (Test send)": {"chatlinktst", []string{}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := chatline(t)
+
+			short, err := url.Parse(env.Tracker.ShortURL(tc.token))
+			require.NoError(t, err)
+
+			res := env.follow(t, short.Path)
+
+			clicks := testhelper.Queued[*sendingevents.MessageClick](t, env.TestEnv, systemevent.MessageClicked)
+			recorded := lo.Map(clicks, func(c *sendingevents.MessageClick, _ int) string {
+				return string(c.Channel) + " " + c.Destination + " " + c.URL
+			})
+			assert.Equal(t, "https://shop.example.com/offer", res.Header().Get("Location"))
+			assert.Equal(t, tc.clicks, recorded)
+		})
+	}
+}
+
+// Recording an Order reads the Contact's last click for its credit.
+func TestAWhatsAppClickCreditsALaterOrder(t *testing.T) {
+	env := chatline(t)
+	s := env.DB.Scoped(fixtures.ChatlineID)
 	completed := orders.OrderEvent{
 		Action:     orders.ActionCompleted,
 		Properties: map[string]any{"order_id": "wa-1", "total": 20.0, "currency": "USD"},
-		ContactID:  fixtures.ContactTexterID, OccurredAt: time.Now(), EventID: "completed-wa-1",
+		ContactID:  fixtures.ContactChatlineTessID, OccurredAt: time.Now(), EventID: "completed-wa-1",
 	}
 	useCase := testhelper.Module[*orderrecording.UseCase](env.TestEnv)
 	// test writes: recording the Order is what reads the click for its credit.
 	require.NoError(t, useCase.Prepare(t.Context(), s, completed))
+
 	// test writes: recording the Order is what reads the click for its credit.
 	require.NoError(t, useCase.Record(t.Context(), s, completed))
+
 	credited, err := s.Order().Query().Where(order.OrderID("wa-1")).Only(t.Context())
 	require.NoError(t, err)
-	require.NotNil(t, credited.BroadcastID)
-	assert.EqualValues(t, fixtures.BroadcastDraftID, *credited.BroadcastID)
-}
-
-func TestWhatsAppLinksOfANumberThatRefusedTrackingRecordNothing(t *testing.T) {
-	env := confirmedWhatsApp(t)
-	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
-	// test writes: the number's refusal of tracking is what the send reads.
-	_, err := c.EngagementTrackingRefusalsCreate(t.Context(), &externalapi.RecordEngagementTrackingInput{
-		Channel: externalapi.EngagementTrackingChannelWhatsapp, Destination: whatsAppRecipient,
-	}, externalapi.EngagementTrackingRefusalsCreateParams{})
-	require.NoError(t, err)
-
-	env.sendToTexter(t, env.linkedTemplate())
-
-	body := env.sentBody(t)
-	assert.Contains(t, body, "Read "+whatsAppOffer+".")
-	// The button's URL is on the tracking host, so its suffix still has to be a short link.
-	followed := lo.Map(shortPaths(body), func(path string, _ int) string { return env.follow(t, path).Header().Get("Location") })
-	require.Equal(t, []string{whatsAppProduct}, followed)
-	clicks := env.QueuedMatching(t, systemevent.MessageClicked, nil)
-	assert.Empty(t, clicks)
+	assert.Equal(t, new(int64(fixtures.BroadcastChatlineSentID)), credited.BroadcastID)
 }
 
 func TestWhatsAppFixedAndOffHostLinksGoOutAsWritten(t *testing.T) {
-	env := confirmedWhatsApp(t)
+	env := chatline(t)
 	content := plainTemplate()
 	content.Buttons = []outboundmessages.WhatsAppButton{
 		{Index: 0, URL: "https://shop.example.com/{{1}}", Suffix: whatsAppProduct},
 		{Index: 1, URL: env.trackingBase() + "{{1}}", Suffix: "spring"},
 	}
 
-	env.sendToTexter(t, content)
+	env.sendTo(t, fixtures.ContactChatlineTessID, fixtures.ContactChatlineTessPhone, content)
 
 	body := env.sentBody(t)
 	assert.Contains(t, body, whatsAppProduct)
@@ -165,43 +210,39 @@ func TestWhatsAppFixedAndOffHostLinksGoOutAsWritten(t *testing.T) {
 }
 
 // A Test send goes out in the form a real send has; its links belong to no message.
-func TestWhatsAppTestSendShowsTheShortLinksAndTheirClicksRecordNothing(t *testing.T) {
-	env := connectWhatsApp(t)
-	out := testhelper.Module[*outboundmessages.Module](env.TestEnv)
+func TestWhatsAppTestSendWritesShortLinksOfNoMessage(t *testing.T) {
+	env := chatline(t)
 	id := testhelper.Key(string(env.first))
 
 	// test writes: the Test send is the operation under test.
-	err := out.SendWhatsAppTest(t.Context(), env.DB.Scoped(fixtures.AcmeID), outboundmessages.SendWhatsAppTestInput{
-		Content: env.linkedTemplate(), Phone: whatsAppRecipient, IntegrationID: &id,
+	err := testhelper.Module[*outboundmessages.Module](env.TestEnv).SendWhatsAppTest(t.Context(), env.DB.Scoped(fixtures.ChatlineID), outboundmessages.SendWhatsAppTestInput{
+		Content: env.linkedTemplate(), Phone: fixtures.ContactChatlineTessPhone, IntegrationID: &id,
 	})
 
 	require.NoError(t, err)
-	followed := lo.Map(shortPaths(env.sentBody(t)), func(path string, _ int) string { return env.follow(t, path).Header().Get("Location") })
-	require.Equal(t, []string{whatsAppNews, whatsAppOffer, whatsAppProduct}, followed)
-	clicks := env.QueuedMatching(t, systemevent.MessageClicked, nil)
-	assert.Empty(t, clicks)
+	urls := env.linksOfBody(t)
+	assert.Equal(t, []string{whatsAppNews, whatsAppOffer, whatsAppProduct}, urls)
+	tokens := lo.Map(shortPaths(env.sentBody(t)), func(path string, _ int) string { return strings.TrimPrefix(path, "/c/") })
+	ofAMessage := env.Unscoped.TrackedLink.Query().Where(trackedlink.TokenIn(tokens...), trackedlink.OutboundMessageIDNotNil()).AllX(t.Context())
+	assert.Empty(t, ofAMessage)
 }
 
 // A send to a bare number names no Contact: its links go with the number's Erasure.
 func TestExternalErasureDeletesTheShortLinksOfAWhatsAppMessageToTheNumber(t *testing.T) {
-	env := confirmedWhatsApp(t)
-	res := env.send(t, "bare", env.first, env.linkedTemplate())
-	require.Equal(t, outboundmessages.Sent, res.Outcome, "%+v", res)
-	paths := shortPaths(env.sentBody(t))
-	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite, apitokens.ScopeContactsErase)
+	env := chatline(t)
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.NightfallID, apitokens.ScopeContactsWrite, apitokens.ScopeContactsErase))
 
 	// test writes: the Erasure is the operation under test.
-	err := c.ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ContactID: entityIDString(fixtures.ContactTexterID)})
+	err := c.ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ContactID: entityIDString(fixtures.ContactNightfallTessID)})
 
 	require.NoError(t, err)
 	env.PerformEnqueuedJobs(t)
-	codes := lo.Map(paths, func(path string, _ int) int { return env.follow(t, path).Code })
-	assert.NotEmpty(t, codes)
-	assert.Subset(t, []int{http.StatusNotFound}, codes)
+	left := env.Unscoped.TrackedLink.Query().Where(trackedlink.OutboundMessageID(fixtures.OutboundMessageNightfallBareID)).AllX(t.Context())
+	assert.Empty(t, left)
 }
 
 func TestExternalWhatsAppTemplatesSayWhichButtonSuffixesAreTracked(t *testing.T) {
-	env := connectWhatsApp(t)
+	env := chatline(t)
 	base := env.trackingBase()
 	template := marketingTemplate("spring_sale")
 	button := func(url string) whatsapp.Button {

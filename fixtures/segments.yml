@@ -1698,3 +1698,19 @@
   workspace_id: 4820000
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+# Chatline: a Meta app with two numbers connected and its people, for the WhatsApp tests of internal/api/external.
+- id: 4841000 # fixture: SegmentAllContactsChatline
+  revision: 1
+  version: 1
+  name: All contacts
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Nightfall: a Workspace whose WhatsApp goes out from 8:00 to 20:00.
+- id: 4842000 # fixture: SegmentAllContactsNightfall
+  revision: 1
+  version: 1
+  name: All contacts
+  workspace_id: 4842000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

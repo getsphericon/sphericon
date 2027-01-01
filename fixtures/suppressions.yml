@@ -607,3 +607,17 @@
   workspace_id: 4830000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+- id: 4840001 # fixture: SuppressionOptlineBoth
+  channel: email
+  destination: both-left@optline.test
+  reason: manual
+  workspace_id: 4840000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4840002 # fixture: SuppressionOptlineLeft
+  channel: email
+  destination: suppressed-left@optline.test
+  reason: manual
+  workspace_id: 4840000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

@@ -3311,3 +3311,19 @@
   email_proven_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+- id: 4840000 # fixture: OptlineOwner
+  name: Optline owner
+  email: owner@optline.test
+  password_hash: '{{argonHash "password"}}'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841000 # fixture: ChatlineOwner
+  name: Chatline owner
+  email: owner@chatline.test
+  password_hash: '{{argonHash "password"}}'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

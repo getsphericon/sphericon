@@ -20,3 +20,70 @@
   workspace_id: 985000
   created_at: '2026-02-01 00:00:00'
   updated_at: '2026-02-01 00:00:00'
+# Chatline: the ways a WhatsApp user id stands (ADR 0154, ADR 0155).
+- id: 4841001 # fixture: WhatsAppUserKeyChatlineTess
+  whatsapp_user_id: US.48410000000000000001
+  destination: '+14155554810'
+  contact_id: 4841001
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841002 # fixture: WhatsAppUserKeyChatlineWaitingUnkeyed
+  whatsapp_user_id: US.48410000000000000002
+  waiting: '[{"kind":"stop","via":"keyword","at":"2026-03-01T10:00:00Z","dedupId":"whatsapp:4841001:wamid.waiting2"}]'
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841003 # fixture: WhatsAppUserKeyChatlineFrankMoved
+  whatsapp_user_id: US.48410000000000000003
+  destination: '+12195555359'
+  contact_id: 4841005
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841004 # fixture: WhatsAppUserKeyChatlineWaitingContact
+  whatsapp_user_id: US.48410000000000000004
+  contact_id: 4841009
+  waiting: '[{"kind":"stop","via":"keyword","at":"2026-03-01T10:00:00Z","dedupId":"whatsapp:4841001:wamid.waiting4"}]'
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841005 # fixture: WhatsAppUserKeyChatlineSilent
+  whatsapp_user_id: US.48410000000000000005
+  contact_id: 4841010
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841006 # fixture: WhatsAppUserKeyChatlineErased
+  whatsapp_user_id: US.48410000000000000006
+  destination: 'f8d95068f2b0813e5a381966a186e737264c2859a400866e2b9c2f2d43e1f634'
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841007 # fixture: WhatsAppUserKeyChatlineButtonStopped
+  whatsapp_user_id: US.48410000000000000007
+  destination: '+14155554870'
+  contact_id: 4841007
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841008 # fixture: WhatsAppUserKeyChatlineStopped
+  whatsapp_user_id: US.48410000000000000008
+  destination: '+14155554860'
+  contact_id: 4841006
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841010 # fixture: WhatsAppUserKeyChatlineErasedReturned
+  whatsapp_user_id: US.48410000000000000010
+  destination: '685c4ce750bddae701add2dd289336f85fd680a1860403ea61249fad2eef144d'
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841011 # fixture: WhatsAppUserKeyChatlineMovedStopped
+  whatsapp_user_id: US.48410000000000000011
+  destination: '+12195555360'
+  contact_id: 4841008
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

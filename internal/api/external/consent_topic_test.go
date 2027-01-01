@@ -20,58 +20,86 @@ import (
 )
 
 // A Topic of the Workspace is a Sending source an email address opts out of, archived or not (ADR
-// 0276): the consent read names it with the Topic's name, the Channel state stays may_receive, and
-// repeating the opt-out records and publishes nothing new.
-func TestExternalUnsubscribesCreateRecordsATopicAndRepeatingItRecordsNothing(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, apitokens.ScopeContactsRead, apitokens.ScopeContactsWrite)
-	ctx := t.Context()
-	input := func(id int64) *externalapi.CreateUnsubscribeInput {
-		return &externalapi.CreateUnsubscribeInput{
-			Destination: fixtures.ContactAliceEmail, SendingSource: testhelper.SendingSourceIn(sendingsource.Topic(id)),
-		}
+// 0276), and email.unsubscribed names it.
+func TestExternalUnsubscribesCreateRecordsATopic(t *testing.T) {
+	for name, id := range map[string]int64{"kept": fixtures.TopicPromotionsID, "archived": fixtures.TopicArchivedID} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			c := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
+
+			created, err := c.UnsubscribesCreate(t.Context(), &externalapi.CreateUnsubscribeInput{
+				Destination: fixtures.ContactAliceEmail, SendingSource: testhelper.SendingSourceIn(sendingsource.Topic(id)),
+			}, externalapi.UnsubscribesCreateParams{})
+
+			require.NoError(t, err)
+			assert.Equal(t, externalapi.SendingSourceKindTopic, created.Response.SendingSource.Kind)
+			assert.Equal(t, entityIDString(id), created.Response.SendingSource.TopicID.Value)
+			row, err := env.DB.Scoped(fixtures.AcmeID).Unsubscribe().Get(t.Context(), testhelper.Key(created.Response.ID))
+			require.NoError(t, err)
+			assert.Equal(t, id, lo.FromPtr(row.TopicID))
+			published := testhelper.Queued[*contactevents.EmailUnsubscribed](t, env, systemevent.EmailUnsubscribed)
+			topics := lo.Map(published, func(e *contactevents.EmailUnsubscribed, _ int) int64 { return e.TopicID })
+			assert.Equal(t, []int64{id}, topics)
+		})
 	}
+}
 
-	first, err := c.UnsubscribesCreate(ctx, input(fixtures.TopicPromotionsID), externalapi.UnsubscribesCreateParams{})
-	require.NoError(t, err)
-	assert.Equal(t, externalapi.SendingSourceKindTopic, first.Response.SendingSource.Kind)
-	assert.Equal(t, entityIDString(fixtures.TopicPromotionsID), first.Response.SendingSource.TopicID.Value)
-	_, err = c.UnsubscribesCreate(ctx, input(fixtures.TopicPromotionsID), externalapi.UnsubscribesCreateParams{})
-	require.NoError(t, err)
-	_, err = c.UnsubscribesCreate(ctx, input(fixtures.TopicArchivedID), externalapi.UnsubscribesCreateParams{})
-	require.NoError(t, err, "an archived Topic is accepted")
+// Repeating the opt-out of a Topic records and publishes nothing new.
+func TestExternalUnsubscribesCreateRepeatedForATopicRecordsNothing(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := optline(t, env, apitokens.ScopeContactsWrite)
 
-	rows, err := env.Unscoped.Unsubscribe.Query().Where(unsubscribe.DestinationEQ(fixtures.ContactAliceEmail)).All(ctx)
-	require.NoError(t, err)
-	stored := lo.Map(rows, func(r *ent.Unsubscribe, _ int) int64 { return lo.FromPtr(r.TopicID) })
-	assert.ElementsMatch(t, []int64{fixtures.TopicPromotionsID, fixtures.TopicArchivedID}, stored, "the repeat wrote no row")
-	published := testhelper.Queued[*contactevents.EmailUnsubscribed](t, env, systemevent.EmailUnsubscribed)
-	topics := lo.Map(published, func(e *contactevents.EmailUnsubscribed, _ int) int64 { return e.TopicID })
-	assert.ElementsMatch(t, []int64{fixtures.TopicPromotionsID, fixtures.TopicArchivedID}, topics, "once per Topic, each naming it")
+	_, err := c.UnsubscribesCreate(t.Context(), &externalapi.CreateUnsubscribeInput{
+		Destination:   fixtures.ContactOptlineTopicLeftEmail,
+		SendingSource: testhelper.SendingSourceIn(sendingsource.Topic(fixtures.TopicOptlineOffersID)),
+	}, externalapi.UnsubscribesCreateParams{})
 
-	read := consentOf(t, c, fixtures.ContactAliceID)
+	require.NoError(t, err)
+	rows, err := env.DB.Scoped(fixtures.OptlineID).Unsubscribe().Query().
+		Where(unsubscribe.DestinationEQ(fixtures.ContactOptlineTopicLeftEmail)).All(t.Context())
+	require.NoError(t, err)
+	left := lo.Map(rows, func(r *ent.Unsubscribe, _ int) int64 { return lo.FromPtr(r.TopicID) })
+	assert.ElementsMatch(t, []int64{fixtures.TopicOptlineOffersID, fixtures.TopicOptlineArchivedID}, left)
+	published := env.QueuedMessages(t, systemevent.EmailUnsubscribed)
+	assert.Empty(t, published)
+}
+
+// The consent read names each Topic left, and the Channel state stays may_receive.
+func TestExternalTheConsentReadNamesTheTopicsLeft(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := optline(t, env, apitokens.ScopeContactsRead)
+
+	read, err := c.ContactConsentsGet(t.Context(), externalapi.ContactConsentsGetParams{ContactID: entityIDString(fixtures.ContactOptlineTopicLeftID)})
+
+	require.NoError(t, err)
 	email := channelOf(t, read, externalapi.ChannelStateChannelEmail)
 	assert.Equal(t, externalapi.ChannelStateMayReceive, email.State)
 	named := lo.Map(read.Topics, func(topic externalapi.ConsentTopic, _ int) string { return topic.Name })
-	assert.ElementsMatch(t, []string{fixtures.TopicPromotionsName, fixtures.TopicArchivedName}, named)
+	assert.ElementsMatch(t, []string{fixtures.TopicOptlineOffersName, fixtures.TopicOptlineArchivedName}, named)
 }
 
-// A Topic of another Workspace, or one that does not exist, is refused, and SMS takes everything only.
-func TestExternalUnsubscribesCreateRefusesATopicOfAnotherWorkspace(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
-	for _, id := range []int64{fixtures.TopicGlobexID, 999999} {
-		_, err := c.UnsubscribesCreate(t.Context(), &externalapi.CreateUnsubscribeInput{
-			Destination: fixtures.ContactAliceEmail, SendingSource: testhelper.SendingSourceIn(sendingsource.Topic(id)),
-		}, externalapi.UnsubscribesCreateParams{})
-		testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
+// A Topic of another Workspace or one that does not exist is refused, and SMS takes everything only.
+func TestExternalUnsubscribesCreateRefusesATopic(t *testing.T) {
+	topicOf := func(id int64) externalapi.OptSendingSourceInput {
+		return testhelper.SendingSourceIn(sendingsource.Topic(id))
 	}
-	_, err := c.UnsubscribesCreate(t.Context(), &externalapi.CreateUnsubscribeInput{
-		Channel:     externalapi.NewOptConsentChannel(externalapi.ConsentChannelSMS),
-		Destination: "+14155550132", SendingSource: testhelper.SendingSourceIn(sendingsource.Topic(fixtures.TopicPromotionsID)),
-	}, externalapi.UnsubscribesCreateParams{})
-	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
-	written, err := env.Unscoped.Unsubscribe.Query().Where(unsubscribe.DestinationEQ(fixtures.ContactAliceEmail)).IDs(t.Context())
-	require.NoError(t, err)
-	assert.Empty(t, written)
+	for name, form := range map[string]*externalapi.CreateUnsubscribeInput{
+		"of another Workspace": {Destination: fixtures.ContactAliceEmail, SendingSource: topicOf(fixtures.TopicGlobexID)},
+		"that does not exist":  {Destination: fixtures.ContactAliceEmail, SendingSource: topicOf(999999)},
+		"on sms": {
+			Channel:     externalapi.NewOptConsentChannel(externalapi.ConsentChannelSMS),
+			Destination: "+14155550132", SendingSource: topicOf(fixtures.TopicPromotionsID),
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			c := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
+
+			_, err := c.UnsubscribesCreate(t.Context(), form, externalapi.UnsubscribesCreateParams{})
+
+			testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
+			written := standingOptOuts(t, env, fixtures.AcmeID, form.Destination)
+			assert.Empty(t, written)
+		})
+	}
 }

@@ -3736,3 +3736,118 @@
   workspace_id: 4820000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+- id: 4840000 # fixture: BroadcastRecipientOptlineMailed
+  broadcast_id: 4840000
+  contact_id: 4840014
+  workspace_id: 4840000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Chatline's sent Broadcast through its first number: Tess's message is sent, Dana's is delivered and Frank's failed.
+- id: 4841001
+  broadcast_id: 4841000
+  contact_id: 4841001
+  variant_id: 4841000
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841002
+  broadcast_id: 4841000
+  contact_id: 4841003
+  variant_id: 4841000
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841003
+  broadcast_id: 4841000
+  contact_id: 4841005
+  variant_id: 4841000
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841004
+  broadcast_id: 4841000
+  contact_id: 4841004
+  variant_id: 4841000
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Chatline: people who left by a link of a message, or started again.
+- id: 4841005
+  broadcast_id: 4841000
+  contact_id: 4841011
+  variant_id: 4841000
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841006
+  broadcast_id: 4841000
+  contact_id: 4841012
+  variant_id: 4841000
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841007
+  broadcast_id: 4841000
+  contact_id: 4841013
+  variant_id: 4841000
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841008
+  broadcast_id: 4841000
+  contact_id: 4841014
+  variant_id: 4841000
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Chatline: the Recipients of the Broadcasts on their way.
+- id: 4841011
+  broadcast_id: 4841011
+  contact_id: 4841001
+  variant_id: 4841011
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841012
+  broadcast_id: 4841012
+  contact_id: 4841001
+  variant_id: 4841012
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841013
+  broadcast_id: 4841013
+  contact_id: 4841001
+  variant_id: 4841013
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841014
+  broadcast_id: 4841013
+  contact_id: 4841003
+  variant_id: 4841013
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Chatline: the Recipients the held Broadcast has still to send to, whose jobs the hold snoozed.
+- id: 4841090
+  broadcast_id: 4841010
+  contact_id: 4841001
+  variant_id: 4841010
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841091
+  broadcast_id: 4841010
+  contact_id: 4841003
+  variant_id: 4841010
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841092
+  broadcast_id: 4841010
+  contact_id: 4841005
+  variant_id: 4841010
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

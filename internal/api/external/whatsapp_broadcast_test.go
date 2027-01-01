@@ -1,37 +1,32 @@
 package external_test
 
 import (
-	"context"
 	"encoding/json"
 	"fmt"
 	"net/http"
 	"regexp"
+	"strconv"
+	"strings"
 	"testing"
 	"time"
+
+	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 	"github.com/getsphericon/sphericon/libs/whatsapp"
 )
-
-// whatsAppBroadcasts is the WhatsApp env whose recipient is confirmed and whose account holds the
-// spring_sale template, with a client that writes and schedules Broadcasts.
-func whatsAppBroadcasts(t *testing.T, opts ...testhelper.Option) (whatsAppEnv, *externalapi.Client) {
-	t.Helper()
-	env := confirmedWhatsApp(t, opts...)
-	env.Meta.SetTemplates("2000000001", marketingTemplate("spring_sale"))
-	c := env.ExternalScoped(t, apitokens.ScopeBroadcastsRead, apitokens.ScopeBroadcastsWrite, apitokens.ScopeBroadcastsSend)
-	return env, c
-}
 
 // springSaleContent is a full set of values for marketingTemplate.
 func springSaleContent() externalapi.WhatsAppContent {
@@ -53,46 +48,40 @@ func (e whatsAppEnv) marketingRecipients(t *testing.T) []string {
 	})
 }
 
-// draftWhatsApp creates a WhatsApp Broadcast to all of Acme's contacts through the first number.
-func draftWhatsApp(ctx context.Context, t *testing.T, env whatsAppEnv, c *externalapi.Client, content externalapi.WhatsAppContent) externalapi.EntityID {
-	t.Helper()
-	// test writes: the create is the write under test.
-	made, err := c.WhatsappBroadcastsCreate(ctx, &externalapi.CreateWhatsAppBroadcastInput{
-		Name:          "Spring sale",
-		IntegrationID: externalapi.NewOptNilEntityID(env.first),
-		SegmentID:     externalapi.NewOptEntityID(entityIDString(fixtures.SegmentAllContactsAcmeID)),
-		Variants: []externalapi.WhatsAppBroadcastVariantInput{{
-			Channel: externalapi.WhatsAppBroadcastVariantInputChannelWhatsapp, Content: externalapi.NewOptWhatsAppContent(content),
-		}},
-	}, externalapi.WhatsappBroadcastsCreateParams{})
-	require.NoError(t, err)
-	return made.Response.ID
+// chatConfirmed are the numbers of Chatline's confirmed contacts, whom a Broadcast to all reaches.
+func chatConfirmed() []string {
+	return []string{fixtures.ContactChatlineTessPhone, fixtures.ContactChatlineDanaPhone, fixtures.ContactChatlineFrankPhone}
 }
 
-// scheduleWhatsApp schedules the Broadcast an hour from now, on the revision it has.
-func scheduleWhatsApp(ctx context.Context, t *testing.T, env whatsAppEnv, c *externalapi.Client, id externalapi.EntityID) error {
+// deliverBroadcast sends the fixture draft now and works its jobs.
+func (e whatsAppEnv) deliverBroadcast(t *testing.T, id int64) {
 	t.Helper()
-	// test writes: the schedule is the write under test.
-	_, err := c.WhatsappBroadcastsSchedule(ctx, &externalapi.ScheduleBroadcastInput{Schedule: testhelper.ExternalMoment(time.Now().Add(time.Hour))},
-		externalapi.WhatsappBroadcastsScheduleParams{IfMatch: testhelper.ETag(env.BroadcastRevision(ctx, t, testhelper.Key(id))), BroadcastID: id})
-	return err
+	// test writes: the delivery is the write under test.
+	err := e.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](e.TestEnv), id)
+	require.NoError(t, err)
+}
+
+// outcomesOf are how the Broadcast's messages ended: the state and, of a skipped one, its reason.
+func (e whatsAppEnv) outcomesOf(t *testing.T, id int64) []string {
+	t.Helper()
+	rows := e.Unscoped.OutboundMessage.Query().Where(outboundmessage.BroadcastID(id)).AllX(t.Context())
+	return lo.Map(rows, func(m *ent.OutboundMessage, _ int) string {
+		return strings.TrimSpace(fmt.Sprintf("%s %s", m.DeliveryState, lo.FromPtr(m.SkippedReason)))
+	})
 }
 
 // The all-contacts segment holds contacts with a phone and no WhatsApp Confirmation: only the
-// confirmed number is frozen and sent to.
+// confirmed numbers are frozen and sent to.
 func TestAWhatsAppBroadcastSendsOnlyToConfirmedNumbers(t *testing.T) {
-	env, c := whatsAppBroadcasts(t)
-	ctx := t.Context()
-	id := draftWhatsApp(ctx, t, env, c, springSaleContent())
+	env := chatline(t)
+	env.Meta.SetTemplates("2000000001", marketingTemplate("spring_sale"))
 
-	report := sendWhatsApp(t, env, c, id)
+	env.deliverBroadcast(t, fixtures.BroadcastChatlineDraftID)
 
 	recipients := env.marketingRecipients(t)
-	require.Equal(t, []string{whatsAppRecipient}, recipients)
-	body := env.sentBody(t)
-	assert.Contains(t, body, `{"type":"text","text":"`)
-	assert.Equal(t, int32(1), report.RecipientsTotal)
-	assert.Equal(t, int32(1), report.SentCount)
+	outcomes := env.outcomesOf(t, fixtures.BroadcastChatlineDraftID)
+	assert.ElementsMatch(t, chatConfirmed(), recipients)
+	assert.Equal(t, []string{"sent", "sent", "sent"}, outcomes)
 }
 
 // executionModes are the two ways a Provider request is carried out.
@@ -100,290 +89,228 @@ func executionModes() map[string][]testhelper.Option {
 	return map[string][]testhelper.Option{"embedded": nil, "remote": {testhelper.RemoteProviderExecution()}}
 }
 
-// sendWhatsApp sends the draft now, delivers it and answers its report.
-func sendWhatsApp(t *testing.T, env whatsAppEnv, c *externalapi.Client, id externalapi.EntityID) *externalapi.BroadcastReport {
-	t.Helper()
-	// test writes: the delivery is the write under test.
-	err := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env.TestEnv), testhelper.Key(id))
-	require.NoError(t, err)
-	report, err := c.WhatsappBroadcastsReport(t.Context(), externalapi.WhatsappBroadcastsReportParams{BroadcastID: id})
-	require.NoError(t, err)
-	return report
-}
-
-// Meta's two refusals of a marketing message: a person who stopped marketing (131050) is opted out
-// of the Channel and Skipped, and the portfolio's per-person limit (131049) fails the one message,
-// with neither an opt-out nor a retry. An answer that never comes leaves it Unconfirmed.
+// Meta's answers of a marketing message: a person who stopped marketing (131050) is Skipped and opted
+// out, the portfolio's per-person limit (131049) fails the one message, with neither an opt-out nor a
+// retry, and an answer that never comes leaves it Unconfirmed.
 func TestAWhatsAppBroadcastRecordsWhatMetaAnswers(t *testing.T) {
 	for mode, opts := range executionModes() {
 		t.Run(mode, func(t *testing.T) {
-			t.Run("sent", func(t *testing.T) {
-				env, c := whatsAppBroadcasts(t, opts...)
+			for name, tc := range map[string]struct {
+				refuses []int
+				breaks  []string
+				outcome string
+				stopped []string
+			}{
+				"sent":              {outcome: "sent"},
+				"marketing stopped": {refuses: []int{131050}, outcome: "skipped unsubscribed_everything", stopped: chatConfirmed()},
+				"portfolio limit":   {refuses: []int{131049}, outcome: "failed"},
+				"lost response":     {breaks: []string{chatFirstNumber}, outcome: "unconfirmed"},
+			} {
+				t.Run(name, func(t *testing.T) {
+					env := chatline(t, opts...)
+					env.Meta.SetTemplates("2000000001", marketingTemplate("spring_sale"))
+					lo.ForEach(tc.refuses, func(code, _ int) { env.Meta.Refuse(chatFirstNumber, code) })
+					lo.ForEach(tc.breaks, func(number string, _ int) { env.Meta.Break(number) })
 
-				report := sendWhatsApp(t, env, c, draftWhatsApp(t.Context(), t, env, c, springSaleContent()))
+					env.deliverBroadcast(t, fixtures.BroadcastChatlineDraftID)
 
-				assert.Equal(t, int32(1), report.SentCount)
-				recipients := env.marketingRecipients(t)
-				assert.Equal(t, []string{whatsAppRecipient}, recipients)
-			})
-			t.Run("marketing stopped", func(t *testing.T) {
-				env, c := whatsAppBroadcasts(t, opts...)
-				env.Meta.Refuse(firstWhatsAppNumber, 131050)
-				id := draftWhatsApp(t.Context(), t, env, c, springSaleContent())
-
-				report := sendWhatsApp(t, env, c, id)
-
-				assert.Equal(t, int32(1), report.SkippedCount)
-				env.PerformEnqueuedJobs(t)
-				env.QueuedOne(t, systemevent.WhatsappUnsubscribed, map[string]any{
-					"phone": whatsAppRecipient, "via": "refused_send", "scope": "everything",
+					env.PerformEnqueuedJobs(t)
+					recipients := env.marketingRecipients(t)
+					outcomes := env.outcomesOf(t, fixtures.BroadcastChatlineDraftID)
+					stopped := lo.Map(env.QueuedMatching(t, systemevent.WhatsappUnsubscribed, map[string]any{"via": "refused_send", "scope": "everything"}),
+						func(m testhelper.QueuedMessage, _ int) string { return fmt.Sprint(m.Data["phone"]) })
+					assert.ElementsMatch(t, chatConfirmed(), recipients, "no message is sent again")
+					assert.Equal(t, []string{tc.outcome, tc.outcome, tc.outcome}, outcomes)
+					assert.ElementsMatch(t, tc.stopped, stopped)
 				})
-			})
-			t.Run("portfolio limit", func(t *testing.T) {
-				env, c := whatsAppBroadcasts(t, opts...)
-				env.Meta.Refuse(firstWhatsAppNumber, 131049)
-
-				report := sendWhatsApp(t, env, c, draftWhatsApp(t.Context(), t, env, c, springSaleContent()))
-
-				assert.Equal(t, int32(1), report.FailedCount)
-				recipients := env.marketingRecipients(t)
-				assert.Equal(t, []string{whatsAppRecipient}, recipients, "the message is not sent again")
-				stopped := env.QueuedMatching(t, systemevent.WhatsappUnsubscribed, nil)
-				assert.Empty(t, stopped)
-			})
-			t.Run("lost response", func(t *testing.T) {
-				env, c := whatsAppBroadcasts(t, opts...)
-				env.Meta.Break(firstWhatsAppNumber)
-
-				report := sendWhatsApp(t, env, c, draftWhatsApp(t.Context(), t, env, c, springSaleContent()))
-
-				assert.Equal(t, int32(1), report.UnconfirmedCount)
-				recipients := env.marketingRecipients(t)
-				assert.Equal(t, []string{whatsAppRecipient}, recipients, "a send that may have gone out is not repeated")
-			})
+			}
 		})
 	}
 }
 
 // Schedule refuses a template that could not be sent, and leaves the Broadcast a draft.
 func TestScheduleRefusesAWhatsAppTemplateThatCannotBeSent(t *testing.T) {
-	paused, utility := marketingTemplate("paused_sale"), marketingTemplate("receipt")
-	paused.Status = whatsapp.StatusPaused
-	utility.Category = whatsapp.CategoryUtility
-	named := func(name string) externalapi.WhatsAppContent {
-		content := springSaleContent()
-		content.TemplateName = name
-		return content
-	}
-	unmapped := springSaleContent()
-	unmapped.Body = nil
-	// The content holds the button's URL as the template had it when it was picked.
-	moved := marketingTemplate("moved_sale")
-	moved.Components = append(moved.Components, whatsapp.Component{
-		Type: whatsapp.ComponentButtons, Buttons: []whatsapp.Button{{Type: whatsapp.ButtonURL, Text: "Shop", URL: "https://shop.example.com/new/{{1}}"}},
-	})
-	stale := named("moved_sale")
-	stale.Buttons = []externalapi.WhatsAppButtonValue{{Index: 0, URL: "https://shop.example.com/old/{{1}}", Suffix: "spring"}}
+	for name, tc := range map[string]struct {
+		broadcast int64
+		says      string
+	}{
+		"missing":       {fixtures.BroadcastChatlineGoneDraftID, "not in the WhatsApp account"},
+		"not approved":  {fixtures.BroadcastChatlinePausedDraftID, "has not approved"},
+		"not marketing": {fixtures.BroadcastChatlineUtilityDraftID, "marketing category"},
+		"unmapped":      {fixtures.BroadcastChatlineUnmappedDraftID, "do not match the template"},
+		"not chosen":    {fixtures.BroadcastChatlineUnchosenDraftID, "pick the template"},
+		"stale URL":     {fixtures.BroadcastChatlineStaleDraftID, "do not match the template"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := chatline(t)
+			paused, utility := marketingTemplate("paused_sale"), marketingTemplate("receipt")
+			paused.Status = whatsapp.StatusPaused
+			utility.Category = whatsapp.CategoryUtility
+			// The content holds the button's URL as the template had it when it was picked.
+			moved := marketingTemplate("moved_sale")
+			moved.Components = append(moved.Components, whatsapp.Component{
+				Type: whatsapp.ComponentButtons, Buttons: []whatsapp.Button{{Type: whatsapp.ButtonURL, Text: "Shop", URL: "https://shop.example.com/new/{{1}}"}},
+			})
+			env.Meta.SetTemplates("2000000001", marketingTemplate("spring_sale"), paused, utility, moved)
 
-	env, c := whatsAppBroadcasts(t)
-	// The button's address is on the tracking domain, and no unsubscribe link begins with it.
+			// test writes: the schedule is the write under test: it is refused.
+			_, err := env.c.WhatsappBroadcastsSchedule(t.Context(), &externalapi.ScheduleBroadcastInput{Schedule: testhelper.ExternalMoment(time.Now().Add(time.Hour))},
+				externalapi.WhatsappBroadcastsScheduleParams{IfMatch: testhelper.ETag(1), BroadcastID: testhelper.EID[externalapi.EntityID](tc.broadcast)})
+
+			problem := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
+			assert.Contains(t, fmt.Sprintf("%+v", problem), tc.says)
+			kept := env.Unscoped.Broadcast.GetX(t.Context(), tc.broadcast)
+			assert.Equal(t, "draft 1", fmt.Sprintf("%s %d", kept.SendState, kept.Revision))
+			assert.Nil(t, kept.ScheduledAt)
+		})
+	}
+}
+
+// A button on the Tracking host takes no unsubscribe link after its address: Schedule refuses it.
+//
+// request sequence: the button's URL holds the test Instance's tracking origin, which no fixture can
+// name, so the draft is saved first.
+func TestScheduleRefusesAnUnsubscribeLinkOnATrackingHostButton(t *testing.T) {
+	env := chatline(t)
 	clicks := env.trackingBase() + "c/{{1}}"
 	tracked := marketingTemplate("tracked_sale")
 	tracked.Components = append(tracked.Components, whatsapp.Component{
 		Type: whatsapp.ComponentButtons, Buttons: []whatsapp.Button{{Type: whatsapp.ButtonURL, Text: "Stop", URL: clicks}},
 	})
-	broken := named("tracked_sale")
+	env.Meta.SetTemplates("2000000001", tracked)
+	broken := springSaleContent()
+	broken.TemplateName = "tracked_sale"
 	broken.Buttons = []externalapi.WhatsAppButtonValue{{Index: 0, URL: clicks, Suffix: "{{ unsubscribe_url }}"}}
-	env.Meta.SetTemplates("2000000001", marketingTemplate("spring_sale"), paused, utility, moved, tracked)
-	for name, refused := range map[string]struct {
-		content externalapi.WhatsAppContent
-		says    string
-	}{
-		"missing":       {named("gone_sale"), "not in the WhatsApp account"},
-		"not approved":  {named("paused_sale"), "has not approved"},
-		"not marketing": {named("receipt"), "marketing category"},
-		"unmapped":      {unmapped, "do not match the template"},
-		"not chosen":    {externalapi.WhatsAppContent{}, "pick the template"},
-		"stale URL":     {stale, "do not match the template"},
-		"broken link":   {broken, "cannot go into this button"},
-	} {
-		t.Run(name, func(t *testing.T) {
-			id := draftWhatsApp(t.Context(), t, env, c, refused.content)
+	// test writes: the draft whose button holds the tracking origin
+	made, err := env.c.WhatsappBroadcastsCreate(t.Context(), &externalapi.CreateWhatsAppBroadcastInput{
+		Name:          "Spring sale",
+		IntegrationID: externalapi.NewOptNilEntityID(env.first),
+		SegmentID:     externalapi.NewOptEntityID(entityIDString(fixtures.SegmentAllContactsChatlineID)),
+		Variants: []externalapi.WhatsAppBroadcastVariantInput{{
+			Channel: externalapi.WhatsAppBroadcastVariantInputChannelWhatsapp, Content: externalapi.NewOptWhatsAppContent(broken),
+		}},
+	}, externalapi.WhatsappBroadcastsCreateParams{})
+	require.NoError(t, err)
 
-			err := scheduleWhatsApp(t.Context(), t, env, c, id)
+	// test writes: the schedule is the write under test: it is refused.
+	_, err = env.c.WhatsappBroadcastsSchedule(t.Context(), &externalapi.ScheduleBroadcastInput{Schedule: testhelper.ExternalMoment(time.Now().Add(time.Hour))},
+		externalapi.WhatsappBroadcastsScheduleParams{IfMatch: testhelper.ETag(1), BroadcastID: made.Response.ID})
 
-			problem := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
-			assert.Contains(t, fmt.Sprintf("%+v", problem), refused.says)
-			got, err := c.WhatsappBroadcastsGet(t.Context(), externalapi.WhatsappBroadcastsGetParams{BroadcastID: id})
-			require.NoError(t, err)
-			assert.Equal(t, externalapi.BroadcastSendStateDraft, got.Response.SendState)
-		})
-	}
+	problem := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
+	assert.Contains(t, fmt.Sprintf("%+v", problem), "cannot go into this button")
+	id, err := strconv.ParseInt(string(made.Response.ID), 10, 64)
+	require.NoError(t, err)
+	kept := env.Unscoped.Broadcast.GetX(t.Context(), id)
+	assert.Equal(t, "draft 1", fmt.Sprintf("%s %d", kept.SendState, kept.Revision))
+	assert.Nil(t, kept.ScheduledAt)
 }
 
-// A Broadcast whose time comes outside the default Sending window sends nothing then: its Recipient
-// stays pending, to be queued again when the window opens (ADR 0398).
+// A Broadcast whose time comes outside the Sending window sends nothing then: its Recipients stay
+// pending, to be queued again when the window opens (ADR 0398).
 func TestAWhatsAppBroadcastWaitsForItsSendingWindow(t *testing.T) {
 	// The recipient's number is in San Francisco.
 	zone, err := time.LoadLocation("America/Los_Angeles")
 	require.NoError(t, err)
 	for hour, want := range map[int]struct {
 		sentTo  []string
-		pending int32
-	}{3: {[]string{}, 1}, 9: {[]string{whatsAppRecipient}, 0}} {
+		pending []int64
+	}{3: {[]string{}, []int64{fixtures.ContactNightfallTessID}}, 9: {[]string{fixtures.ContactNightfallTessPhone}, []int64{}}} {
 		t.Run(fmt.Sprintf("at %d:00", hour), func(t *testing.T) {
-			clock := testhelper.NewClock(time.Now())
-			env, c := whatsAppBroadcasts(t, testhelper.WithClock(clock.Now))
-			ctx := t.Context()
-			open := siteapi.SendingWindowDayInput{Open: true, Opens: "08:00", Closes: "20:00"}
-			env.replaceSendingRules(t, nil, []siteapi.SendingWindowInput{{
-				Channel: siteapi.SendingWindowChannelWhatsapp, Country: siteapi.NilCountryCode{Null: true},
-				Days: siteapi.SendingWindowWeekInput{Monday: open, Tuesday: open, Wednesday: open, Thursday: open, Friday: open, Saturday: open, Sunday: open},
-			}})
-			id := draftWhatsApp(ctx, t, env, c, springSaleContent())
-			err := scheduleWhatsApp(ctx, t, env, c, id)
-			require.NoError(t, err)
-			day := time.Now().In(zone).AddDate(0, 0, 2)
-			clock.Set(time.Date(day.Year(), day.Month(), day.Day(), hour, 0, 0, 0, zone))
+			// A week after the message the fixtures counted against Nightfall's Frequency cap.
+			now := time.Date(2026, 3, 18, hour, 0, 0, 0, zone)
+			env := chatline(t, testhelper.WithClock(func() time.Time { return now }))
+			env.Meta.SetTemplates("2000000001", marketingTemplate("spring_sale"))
 
-			env.DeliverQueuedBroadcasts(t)
+			env.deliverBroadcast(t, fixtures.BroadcastNightfallDraftID)
 
-			report, err := c.WhatsappBroadcastsReport(ctx, externalapi.WhatsappBroadcastsReportParams{BroadcastID: id})
-			require.NoError(t, err)
-			assert.Equal(t, want.pending, report.PendingCount)
 			recipients := env.marketingRecipients(t)
-			assert.Equal(t, want.sentTo, recipients)
+			waiting := env.Unscoped.BroadcastRecipient.Query().
+				Where(broadcastrecipient.BroadcastID(fixtures.BroadcastNightfallDraftID), broadcasts.Pending()).AllX(t.Context())
+			pending := lo.Map(waiting, func(r *ent.BroadcastRecipient, _ int) int64 { return r.ContactID })
+			assert.ElementsMatch(t, want.sentTo, recipients)
+			assert.ElementsMatch(t, want.pending, pending)
 		})
 	}
 }
 
+// Nightfall allows a person one marketing WhatsApp a day, and counted one to Tess an hour ago.
 func TestAWhatsAppBroadcastSkipsANumberOverItsFrequencyCap(t *testing.T) {
-	clock := testhelper.NewClock(time.Now())
-	env, c := whatsAppBroadcasts(t, testhelper.WithClock(clock.Now))
-	ctx := t.Context()
-	env.replaceSendingRules(t, []siteapi.FrequencyCapInput{{
-		Channel: siteapi.FrequencyCapChannelWhatsapp, Country: siteapi.NilCountryCode{Null: true},
-		MaxMessages:   siteapi.NewNilFrequencyCapMaxMessages(1),
-		PeriodMinutes: siteapi.NewNilFrequencyCapPeriodMinutes(1440),
-	}}, nil)
-	first := sendWhatsApp(t, env, c, draftWhatsApp(ctx, t, env, c, springSaleContent()))
-	require.Equal(t, int32(1), first.SentCount)
-	clock.Advance(10 * time.Minute)
+	now := time.Date(2026, 3, 11, 20, 0, 0, 0, time.UTC)
+	env := chatline(t, testhelper.WithClock(func() time.Time { return now }))
+	env.Meta.SetTemplates("2000000001", marketingTemplate("spring_sale"))
 
-	second := sendWhatsApp(t, env, c, draftWhatsApp(ctx, t, env, c, springSaleContent()))
+	env.deliverBroadcast(t, fixtures.BroadcastNightfallDraftID)
 
-	assert.Equal(t, int32(1), second.SkippedCount)
-	recipients := env.marketingRecipients(t)
-	assert.Equal(t, []string{whatsAppRecipient}, recipients)
+	outcomes := env.outcomesOf(t, fixtures.BroadcastNightfallDraftID)
+	sends := env.marketingSends()
+	assert.Equal(t, []string{"skipped frequency_cap"}, outcomes)
+	assert.Empty(t, sends)
 }
 
-// replaceSendingRules replaces Acme's sending rules; a Channel left out has no cap and no window.
-func (e whatsAppEnv) replaceSendingRules(t *testing.T, caps []siteapi.FrequencyCapInput, windows []siteapi.SendingWindowInput) {
-	t.Helper()
-	// test writes: the rules the send is to meet are the Workspace's own choice, which no fixture can
-	// make for this test alone.
-	_, err := e.SiteActor(t, fixtures.OwnerJohnEmail).SiteWorkspacesReplaceSendingRules(t.Context(), &siteapi.SiteReplaceSendingRulesInput{
-		FrequencyCaps: append([]siteapi.FrequencyCapInput{}, caps...), SendingWindows: append([]siteapi.SendingWindowInput{}, windows...),
-	}, siteapi.SiteWorkspacesReplaceSendingRulesParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-	require.NoError(t, err)
-}
-
-// liftMessagingLimit gives both numbers no 24-hour limit and reads it.
-func (e whatsAppEnv) liftMessagingLimit(t *testing.T) {
-	t.Helper()
-	e.Meta.SetNumber(firstWhatsAppNumber, testhelper.MetaNumber{Status: "CONNECTED", Throughput: "STANDARD", MessagingLimit: "TIER_UNLIMITED"})
-	e.Meta.SetNumber(secondWhatsAppNumber, testhelper.MetaNumber{Status: "CONNECTED", Throughput: "HIGH", MessagingLimit: "TIER_UNLIMITED"})
-	e.refreshQuota(t)
-}
-
-// The plan times the estimate of its end by the number's throughput: standard is 80 a second.
-func TestAWhatsAppBroadcastIsPacedByItsNumbersThroughput(t *testing.T) {
-	clock := testhelper.NewClock(time.Now())
-	env, c := whatsAppBroadcasts(t, testhelper.WithClock(clock.Now))
-	ctx := t.Context()
-	consents := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
-	for _, number := range []string{fixtures.ContactTexterConfirmedPhone, fixtures.ContactTexterOptedOutPhone} {
-		// test writes: two more confirmed numbers, so that the plan has two gaps; a fixture Confirmation
-		// would put them in the audience of every WhatsApp Broadcast of the tests.
-		_, err := consents.ConfirmationsCreate(ctx, whatsAppConsent(number), externalapi.ConfirmationsCreateParams{})
-		require.NoError(t, err)
-	}
-	id := draftWhatsApp(ctx, t, env, c, springSaleContent())
-	err := scheduleWhatsApp(ctx, t, env, c, id)
-	require.NoError(t, err)
-	// Past the schedule: a plan queues the sends due within seconds.
-	clock.Advance(2 * time.Hour)
-
-	env.PlanQueuedBroadcastsThrough(t, testhelper.Module[*outboundmessages.Module](env.TestEnv))
-
-	last := env.Unscoped.Broadcast.GetX(ctx, testhelper.Key(id)).LastScheduledAt
-	require.NotNil(t, last)
-	assert.WithinDuration(t, clock.Now().Add(2*time.Second/80), *last, time.Millisecond)
-}
-
-// Two numbers of one Connection are two streams: standard is 80 a second, high 1,000.
+// The plan times the estimate of each Broadcast's end by its own number's throughput: standard is 80 a
+// second, high 1,000.
 func TestTwoWhatsAppNumbersAreEachPacedByTheirOwnThroughput(t *testing.T) {
-	clock := testhelper.NewClock(time.Now())
-	env, c := whatsAppBroadcasts(t, testhelper.WithClock(clock.Now))
-	ctx := t.Context()
-	consents := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
-	for _, number := range []string{fixtures.ContactTexterConfirmedPhone, fixtures.ContactTexterOptedOutPhone} {
-		// test writes: two more confirmed numbers, so that each plan has two gaps.
-		_, err := consents.ConfirmationsCreate(ctx, whatsAppConsent(number), externalapi.ConfirmationsCreateParams{})
-		require.NoError(t, err)
-	}
-	throughSecond := env
-	throughSecond.first = env.second
-	standard := draftWhatsApp(ctx, t, env, c, springSaleContent())
-	high := draftWhatsApp(ctx, t, throughSecond, c, springSaleContent())
-	for _, id := range []externalapi.EntityID{standard, high} {
-		err := scheduleWhatsApp(ctx, t, env, c, id)
-		require.NoError(t, err)
-	}
-	// Past the schedules: a plan queues the sends due within seconds.
-	clock.Advance(2 * time.Hour)
+	for name, tc := range map[string]struct {
+		broadcast int64
+		step      time.Duration
+	}{
+		"standard": {fixtures.BroadcastChatlineDraftID, time.Second / 80},
+		"high":     {fixtures.BroadcastChatlineSecondNumberDraftID, time.Second / 1000},
+	} {
+		t.Run(name, func(t *testing.T) {
+			now := time.Date(2026, 3, 11, 20, 0, 0, 0, time.UTC)
+			env := chatline(t, testhelper.WithClock(func() time.Time { return now }))
+			env.Meta.SetTemplates("2000000001", marketingTemplate("spring_sale"))
+			// test writes: the Send whose plan is under test.
+			_, err := testhelper.Module[*broadcasts.Module](env.TestEnv).Send(t.Context(), env.DB.Scoped(fixtures.ChatlineID), tc.broadcast, 1)
+			require.NoError(t, err)
 
-	env.PlanQueuedBroadcastsThrough(t, testhelper.Module[*outboundmessages.Module](env.TestEnv))
+			env.PlanQueuedBroadcastsThrough(t, testhelper.Module[*outboundmessages.Module](env.TestEnv))
 
-	// The last of each Broadcast's three sends is expected two of its own number's steps after the first.
-	for id, step := range map[externalapi.EntityID]time.Duration{standard: time.Second / 80, high: time.Second / 1000} {
-		paced := env.Unscoped.Broadcast.GetX(ctx, testhelper.Key(id)).LastScheduledAt
-		require.NotNil(t, paced)
-		assert.WithinDuration(t, clock.Now().Add(2*step), *paced, time.Millisecond/2)
+			// The last of the three sends is expected two of the number's steps after the first.
+			last := env.Unscoped.Broadcast.GetX(t.Context(), tc.broadcast).LastScheduledAt
+			require.NotNil(t, last)
+			assert.WithinDuration(t, now.Add(2*tc.step), *last, tc.step/10)
+		})
 	}
 }
 
 // `{{ unsubscribe_url }}` reaches Meta whole in a body variable and as the rest of a URL button's
-// address, and leaving by it stops the number's Broadcasts, not the Channel.
-func TestAWhatsAppBroadcastsUnsubscribeLinkStopsItsSourceAlone(t *testing.T) {
-	env, c := whatsAppBroadcasts(t)
-	ctx := t.Context()
+// address, as the link of the Broadcast's number.
+func TestAWhatsAppBroadcastSendsItsUnsubscribeLink(t *testing.T) {
+	env := chatline(t)
 	base := env.trackingBase()
-	template := marketingTemplate("spring_sale")
-	template.Components = append(template.Components, whatsapp.Component{
-		Type: whatsapp.ComponentButtons, Buttons: []whatsapp.Button{{Type: whatsapp.ButtonURL, Text: "Stop", URL: base + "{{1}}"}},
+
+	res := env.send(t, "link", env.first, outboundmessages.WhatsAppContent{
+		TemplateName: "spring_sale", TemplateLanguage: "en_US",
+		Body:    []outboundmessages.WhatsAppVariable{{Placeholder: "1", Value: "{{ unsubscribe_url }}"}},
+		Buttons: []outboundmessages.WhatsAppButton{{Index: 0, URL: base + "{{1}}", Suffix: "{{ unsubscribe_url }}"}},
 	})
-	env.Meta.SetTemplates("2000000001", template)
-	content := springSaleContent()
-	content.Body[0].Value = "{{ unsubscribe_url }}"
-	content.Buttons = []externalapi.WhatsAppButtonValue{{Index: 0, URL: base + "{{1}}", Suffix: "{{ unsubscribe_url }}"}}
-	id := draftWhatsApp(ctx, t, env, c, content)
 
-	sendWhatsApp(t, env, c, id)
-
+	require.Equal(t, outboundmessages.Sent, res.Outcome, "%+v", res)
 	body := env.sentBody(t)
 	found := regexp.MustCompile(`e/u/([A-Za-z0-9._~-]+)`).FindAllStringSubmatch(body, -1)
 	require.NotEmpty(t, found, body)
 	token := found[0][1]
 	assert.Contains(t, body, `"text":"`+base+`e/u/`+token+`"`, "the body holds the whole link")
 	assert.Contains(t, body, `"text":"e/u/`+token+`"`, "the button holds what follows the template's address")
+	target, err := env.Tracker.DecodeUnsub(token)
+	require.NoError(t, err)
+	assert.Equal(t, fmt.Sprintf("%d %s broadcasts", fixtures.ChatlineID, fixtures.ContactChatlineTessPhone),
+		fmt.Sprintf("%d %s %s", target.WorkspaceID, target.Destination, target.Source))
+}
+
+// Leaving by a Broadcast's link stops the number's Broadcasts, not the Channel.
+func TestAWhatsAppBroadcastsUnsubscribeLinkStopsItsSourceAlone(t *testing.T) {
+	env := chatline(t)
+	token := linkOf(t, env, fixtures.ContactChatlineTessID, fixtures.OutboundMessageChatlineSentID, fixtures.ContactChatlineTessPhone)
 
 	// test writes: leaving on the Preference page is the operation under test.
-	_, err := env.SiteAnonymous(t).SitePublicPreferencesCreateOptOut(ctx, &siteapi.SitePreferenceOptOutInput{},
+	_, err := env.SiteAnonymous(t).SitePublicPreferencesCreateOptOut(t.Context(), &siteapi.SitePreferenceOptOutInput{},
 		siteapi.SitePublicPreferencesCreateOptOutParams{Token: token})
 
 	require.NoError(t, err)
 	env.QueuedOne(t, systemevent.WhatsappUnsubscribed, map[string]any{
-		"phone": whatsAppRecipient, "via": "link", "scope": "broadcasts", "broadcastId": testhelper.Key(id),
+		"phone": fixtures.ContactChatlineTessPhone, "via": "link", "scope": "broadcasts", "broadcastId": fixtures.BroadcastChatlineSentID,
 	})
 }

@@ -73,3 +73,37 @@
   workspace_id: 919400
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+# Chatline: links issued for its first number.
+- id: 4841001 # fixture: StartTokenChatlineBob
+  integration_id: 4841001
+  contact_id: 4841002
+  token_hash: '{{ secretHash "chatline-start-bob" }}'
+  expires_at: '2099-01-01 00:00:00'
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841002 # fixture: StartTokenChatlineLapsed
+  integration_id: 4841001
+  contact_id: 4841002
+  token_hash: '{{ secretHash "chatline-start-lapsed" }}'
+  expires_at: '2026-01-31 00:00:00'
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841003 # fixture: StartTokenChatlineTess
+  integration_id: 4841001
+  contact_id: 4841001
+  token_hash: '{{ secretHash "chatline-start-tess" }}'
+  expires_at: '2099-01-01 00:00:00'
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841004 # fixture: StartTokenChatlineUsed
+  integration_id: 4841001
+  contact_id: 4841002
+  token_hash: '{{ secretHash "chatline-start-used" }}'
+  expires_at: '2099-01-01 00:00:00'
+  used_at: '2026-03-01 00:00:00'
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

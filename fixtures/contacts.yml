@@ -9739,3 +9739,357 @@
   workspace_id: 4820000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+- id: 4840001 # fixture: ContactOptlineServerLeft
+  source: manual
+  revision: 1
+  email: server-left@optline.test
+  email_verified_at: '2026-01-01 00:00:00'
+  email_verified_via: person
+  workspace_id: 4840000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4840002 # fixture: ContactOptlineLinkLeft
+  source: manual
+  revision: 1
+  email: link-left@optline.test
+  email_verified_at: '2026-01-01 00:00:00'
+  email_verified_via: person
+  workspace_id: 4840000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4840003 # fixture: ContactOptlineOneClickLeft
+  source: manual
+  revision: 1
+  email: one-click-left@optline.test
+  email_verified_at: '2026-01-01 00:00:00'
+  email_verified_via: person
+  workspace_id: 4840000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4840004 # fixture: ContactOptlineHandLeft
+  source: manual
+  revision: 1
+  email: hand-left@optline.test
+  email_verified_at: '2026-01-01 00:00:00'
+  email_verified_via: person
+  workspace_id: 4840000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4840005 # fixture: ContactOptlineImportLeft
+  source: manual
+  revision: 1
+  email: import-left@optline.test
+  email_verified_at: '2026-01-01 00:00:00'
+  email_verified_via: person
+  workspace_id: 4840000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4840006 # fixture: ContactOptlineTopicLeft
+  source: manual
+  revision: 1
+  email: topic-left@optline.test
+  email_verified_at: '2026-01-01 00:00:00'
+  email_verified_via: person
+  workspace_id: 4840000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4840007 # fixture: ContactOptlineBothLeft
+  source: manual
+  revision: 1
+  email: both-left@optline.test
+  email_verified_at: '2026-01-01 00:00:00'
+  email_verified_via: person
+  workspace_id: 4840000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4840008 # fixture: ContactOptlineSuppressedLeft
+  source: manual
+  revision: 1
+  email: suppressed-left@optline.test
+  email_verified_at: '2026-01-01 00:00:00'
+  email_verified_via: person
+  workspace_id: 4840000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4840009 # fixture: ContactOptlineReturned
+  source: manual
+  revision: 1
+  email: returned@optline.test
+  email_verified_at: '2026-01-01 00:00:00'
+  email_verified_via: person
+  workspace_id: 4840000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4840011 # fixture: ContactOptlineWhatsAppConfirmed
+  source: manual
+  revision: 1
+  email: whatsapp-confirmed@optline.test
+  phone: '+14155554011'
+  workspace_id: 4840000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4840012 # fixture: ContactOptlineWhatsAppLeft
+  source: manual
+  revision: 1
+  email: whatsapp-left@optline.test
+  phone: '+14155554012'
+  workspace_id: 4840000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4840013 # fixture: ContactOptlineAutomationLeft
+  source: manual
+  revision: 1
+  email: automation-left@optline.test
+  email_verified_at: '2026-01-01 00:00:00'
+  email_verified_via: person
+  workspace_id: 4840000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4840014 # fixture: ContactOptlineMailed
+  source: manual
+  revision: 1
+  email: mailed@optline.test
+  email_verified_at: '2026-01-01 00:00:00'
+  email_verified_via: person
+  workspace_id: 4840000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4840015 # fixture: ContactOptlineWhatsAppUnconfirmed
+  source: manual
+  revision: 1
+  email: whatsapp-unconfirmed@optline.test
+  email_verified_at: '2026-01-01 00:00:00'
+  email_verified_via: person
+  phone: '+14155554015'
+  workspace_id: 4840000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4840016 # fixture: ContactOptlineNameOnly
+  source: manual
+  revision: 1
+  workspace_id: 4840000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4840017 # fixture: ContactOptlineCleared
+  source: manual
+  revision: 1
+  workspace_id: 4840000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4840018 # fixture: ContactOptlineTextLeft
+  source: manual
+  revision: 1
+  phone: '+14155554022'
+  workspace_id: 4840000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4840020 # fixture: ContactOptlineTrackingGranted
+  source: manual
+  revision: 1
+  email: tracking-granted@optline.test
+  email_verified_at: '2026-01-01 00:00:00'
+  email_verified_via: person
+  workspace_id: 4840000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4840021 # fixture: ContactOptlineTrackingDenied
+  source: manual
+  revision: 1
+  email: tracking-denied@optline.test
+  email_verified_at: '2026-01-01 00:00:00'
+  email_verified_via: person
+  workspace_id: 4840000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4840022 # fixture: ContactOptlineTrackingPhoneDenied
+  source: manual
+  revision: 1
+  phone: '+14155554031'
+  workspace_id: 4840000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4840023 # fixture: ContactOptlineTrackingPhoneGranted
+  source: manual
+  revision: 1
+  phone: '+14155554032'
+  workspace_id: 4840000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4840024 # fixture: ContactOptlineTrackingEarlyDenied
+  source: manual
+  revision: 1
+  email: tracking-early-no@optline.test
+  email_verified_at: '2026-01-01 00:00:00'
+  email_verified_via: person
+  workspace_id: 4840000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4840025 # fixture: ContactOptlineTrackingEarlyGranted
+  source: manual
+  revision: 1
+  email: tracking-early-yes@optline.test
+  email_verified_at: '2026-01-01 00:00:00'
+  email_verified_via: person
+  workspace_id: 4840000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4840026 # fixture: ContactOptlineEverythingStands
+  source: manual
+  revision: 1
+  email: everything-stands@optline.test
+  email_verified_at: '2026-01-01 00:00:00'
+  email_verified_via: person
+  workspace_id: 4840000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841001 # fixture: ContactChatlineTess
+  source: manual
+  revision: 1
+  email: tess@chatline.test
+  phone: '+14155554810'
+  first_name: Tess
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841002 # fixture: ContactChatlineBob
+  source: manual
+  revision: 1
+  email: bob@chatline.test
+  email_verified_at: '2026-01-01 00:00:00'
+  email_verified_via: person
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841003 # fixture: ContactChatlineDana
+  source: manual
+  revision: 1
+  email: dana@chatline.test
+  email_verified_at: '2026-01-01 00:00:00'
+  email_verified_via: person
+  phone: '+14155554833'
+  first_name: Dana
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841004 # fixture: ContactChatlineUma
+  source: manual
+  revision: 1
+  email: uma@chatline.test
+  phone: '+14155554812'
+  first_name: Uma
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841005 # fixture: ContactChatlineFrank
+  source: manual
+  revision: 1
+  phone: '+14155554836'
+  first_name: Frank
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841006 # fixture: ContactChatlineStopped
+  source: manual
+  revision: 1
+  phone: '+14155554860'
+  first_name: Sam
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841007 # fixture: ContactChatlineButtonStopped
+  source: manual
+  revision: 1
+  phone: '+14155554870'
+  first_name: Bea
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841008 # fixture: ContactChatlineMoved
+  source: manual
+  revision: 1
+  phone: '+14155554880'
+  first_name: Mo
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841009 # fixture: ContactChatlineWaiting
+  source: manual
+  revision: 1
+  phone: '+14155554881'
+  first_name: Wes
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841010 # fixture: ContactChatlineSilent
+  source: manual
+  revision: 1
+  phone: '+14155554882'
+  first_name: Sid
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Chatline: people who left by a link of a message, or started again.
+- id: 4841011 # fixture: ContactChatlineLeft
+  source: manual
+  revision: 1
+  phone: '+14155554890'
+  first_name: Left
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841012 # fixture: ContactChatlineLeftLong
+  source: manual
+  revision: 1
+  phone: '+14155554891'
+  first_name: LeftLong
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841013 # fixture: ContactChatlineLeftBoth
+  source: manual
+  revision: 1
+  phone: '+14155554892'
+  first_name: LeftBoth
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841014 # fixture: ContactChatlineRestarted
+  source: manual
+  revision: 1
+  phone: '+14155554893'
+  first_name: Restarted
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Chatline: a number with no WhatsApp Confirmation and a verified address.
+- id: 4841015 # fixture: ContactChatlineUnconfirmed
+  source: manual
+  revision: 1
+  email: unconfirmed@chatline.test
+  email_verified_at: '2026-01-01 00:00:00'
+  email_verified_via: person
+  phone: '+14155554894'
+  first_name: Nina
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Nightfall: a Workspace whose WhatsApp goes out from 8:00 to 20:00.
+- id: 4842001 # fixture: ContactNightfallTess
+  source: manual
+  revision: 1
+  email: tess@nightfall.test
+  phone: '+14155554810'
+  first_name: Tess
+  workspace_id: 4842000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Optline: granted tracking, with an older grant already in its history.
+- id: 4840030 # fixture: ContactOptlineTrackingReplayed
+  source: manual
+  revision: 1
+  email: tracking-replayed@optline.test
+  email_verified_at: '2026-01-01 00:00:00'
+  email_verified_via: person
+  workspace_id: 4840000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

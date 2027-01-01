@@ -59,6 +59,7 @@ const harness = tier.Module + "internal/testhelper"
 var packages = []string{
 	tier.Module + "internal/api/auth",
 	tier.Module + "internal/api/collect",
+	tier.Module + "internal/api/external",
 	tier.Module + "internal/api/hooks",
 	tier.Module + "internal/api/oauth",
 	tier.Module + "internal/api/site",

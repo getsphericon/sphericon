@@ -62,3 +62,9 @@
   receipt_key: 97ea49b5015f1d12616b745ab8d01259cf74afcc657b221742ddad3dfe87478d
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+# Optline: the superseded grant of an hour before the standing consent of tracking-replayed@optline.test,
+# already taken. The key is the digest of [4840000, the event name, the observation's own key].
+- id: 4840001
+  receipt_key: 5b1f40182411bbad3dab35afe637d47967865f187539b4f7324a5ddec9d7e15b
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

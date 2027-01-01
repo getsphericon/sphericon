@@ -186,7 +186,7 @@ func TestATestSendOfAnSMSBroadcastShowsTheShortLinksAndTheirClicksRecordNothing(
 	assert.Empty(t, smsClicked, "a Test send's click records nothing")
 	messages := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.BroadcastID(id)).IDsX(ctx)
 	assert.Empty(t, messages, "a Test send records no message")
-	unattached := env.Unscoped.TrackedLink.Query().Where(trackedlink.OutboundMessageIDIsNil()).AllX(ctx)
+	unattached := s.TrackedLink().Query().Where(trackedlink.OutboundMessageIDIsNil()).AllX(ctx)
 	unattachedPaths := shortPathsOf(unattached)
 	assert.Equal(t, []string{path}, unattachedPaths)
 }

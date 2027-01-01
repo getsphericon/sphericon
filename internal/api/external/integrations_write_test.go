@@ -33,17 +33,6 @@ func firstSenderOf(provider string, channel externalapi.IntegrationChannel, valu
 	})
 }
 
-// sendersOf lists the Integrations that send through the Connection.
-func sendersOf(ctx context.Context, t *testing.T, c *externalapi.Client, connection externalapi.EntityID) []externalapi.IntegrationResource {
-	t.Helper()
-	list, err := c.IntegrationsList(ctx, externalapi.IntegrationsListParams{})
-	require.NoError(t, err)
-	return lo.Filter(list.Items, func(row externalapi.IntegrationResource, _ int) bool {
-		cfg, ok := row.Config.OneOf.GetGenericConfig()
-		return ok && cfg.ConnectionID.Or("") == connection
-	})
-}
-
 // genericSender is a generic email sender of the Provider provider, sending through the Connection
 // id with the from address and the extra values (name, value, ...) of the use schema.
 func genericSender(provider string, id externalapi.EntityID, from string, extra ...string) externalapi.GenericConfigInput {

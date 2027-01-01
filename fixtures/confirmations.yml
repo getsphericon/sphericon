@@ -1639,3 +1639,70 @@
   workspace_id: 4600200
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+- id: 4840001 # fixture: ConfirmationOptlineWhatsApp
+  channel: whatsapp
+  destination: '+14155554011'
+  provenance: imported
+  wording: 'Yes, send me offers from Optline.'
+  source: 'checkout form'
+  brand: 'Optline'
+  contact_id: 4840011
+  workspace_id: 4840000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4840002 # fixture: ConfirmationOptlineSms
+  channel: sms
+  destination: '+14155554021'
+  provenance: imported
+  wording: 'Yes, send me offers from Optline.'
+  source: 'checkout form'
+  brand: 'Optline'
+  contact_id: 4840011
+  workspace_id: 4840000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841001 # fixture: ConfirmationChatlineTess
+  channel: whatsapp
+  destination: '+14155554810'
+  provenance: imported
+  wording: Yes, send me offers from Chatline on WhatsApp.
+  source: checkout form
+  brand: Chatline
+  contact_id: 4841001
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841002 # fixture: ConfirmationChatlineDana
+  channel: whatsapp
+  destination: '+14155554833'
+  provenance: imported
+  wording: Yes, send me offers from Chatline on WhatsApp.
+  source: checkout form
+  brand: Chatline
+  contact_id: 4841003
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841003 # fixture: ConfirmationChatlineFrank
+  channel: whatsapp
+  destination: '+14155554836'
+  provenance: imported
+  wording: Yes, send me offers from Chatline on WhatsApp.
+  source: checkout form
+  brand: Chatline
+  contact_id: 4841005
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Nightfall: a Workspace whose WhatsApp goes out from 8:00 to 20:00.
+- id: 4842001 # fixture: ConfirmationNightfallTess
+  channel: whatsapp
+  destination: '+14155554810'
+  provenance: imported
+  wording: Yes, send me offers from Nightfall on WhatsApp.
+  source: checkout form
+  brand: Nightfall
+  contact_id: 4842001
+  workspace_id: 4842000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

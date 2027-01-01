@@ -8,10 +8,12 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/contact"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
-	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/phone"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -24,75 +26,75 @@ func channelTracking(channel externalapi.EngagementTrackingChannel, destination 
 	return &externalapi.RecordEngagementTrackingInput{Channel: channel, Destination: destination}
 }
 
+// provenancesOf are the provenances of the Contact's Events of the action.
+func provenancesOf(t *testing.T, env *testhelper.TestEnv, contactID int64, action string) []any {
+	t.Helper()
+	return lo.FilterMap(env.StoredEvents(t, action), func(e *ent.Event, _ int) (any, bool) {
+		return e.Properties["provenance"], lo.FromPtr(e.ContactID) == contactID
+	})
+}
+
 // A refusal of a Contact's phone through /api is the consent of its SMS Destination, and its
 // Event is in the Contact's history; its email keeps its own.
 func TestARefusalOfTrackingOfAPhoneIsTheContactsSMSConsent(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite, apitokens.ScopeContactsRead)
+	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
 
-	recordedAnswer, err := recordTracking(t.Context(), c, externalapi.EngagementTrackingStateDenied, channelTracking(externalapi.EngagementTrackingChannelSMS, "+1 415 555 0810"))
+	recorded, err := c.EngagementTrackingRefusalsCreate(t.Context(), channelTracking(externalapi.EngagementTrackingChannelSMS, "+1 415 555 0810"), externalapi.EngagementTrackingRefusalsCreateParams{})
 
 	require.NoError(t, err)
-	recorded := recordedAnswer.Response
-	assert.Equal(t, fixtures.ContactTexterPhone, recorded.Consent.Destination, "the number in E.164")
-	sms := trackingOn(t, c, fixtures.ContactTexterID, externalapi.EngagementTrackingChannelSMS)
-	assert.Equal(t, fixtures.ContactTexterPhone, sms.Destination)
-	assert.Equal(t, externalapi.EngagementTrackingReadingDenied, sms.State)
-	assert.Equal(t, externalapi.EngagementTrackingDecisionDontTrack, sms.Effective)
-	email := emailTracking(t, c, fixtures.ContactTexterID)
-	assert.Equal(t, externalapi.EngagementTrackingReadingDefault, email.State, "each Destination keeps its own choice")
-	denied := activity(t, env, fixtures.ContactTexterID, systemevent.SmsEngagementTrackingDenied)
-	deniedProvenances := lo.Map(denied, func(e siteapi.SiteEventResource, _ int) string { return string(e.Properties.Value["provenance"]) })
-	assert.Equal(t, []string{`"imported"`}, deniedProvenances, "the refusal the API recorded, imported")
+	assert.Equal(t, fixtures.ContactTexterPhone, recorded.Response.Consent.Destination, "the number in E.164")
+	sms := storedTracking(t, env, fixtures.AcmeID, fixtures.ContactTexterPhone)
+	assert.Equal(t, []string{"sms denied imported"}, sms)
+	email := storedTracking(t, env, fixtures.AcmeID, fixtures.ContactTexterEmail)
+	assert.Empty(t, email, "each Destination keeps its own choice")
+	provenances := provenancesOf(t, env, fixtures.ContactTexterID, systemevent.SmsEngagementTrackingDenied)
+	assert.Equal(t, []any{"imported"}, provenances)
 }
 
 // A refusal of a Telegram user id is the consent of the chat of the Contact Bound to it, and its
 // Event is in that Contact's history.
 func TestARefusalOfTrackingOfATelegramUserIsTheContactsChatConsent(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite, apitokens.ScopeContactsRead)
+	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
 
-	_, err := recordTracking(t.Context(), c, externalapi.EngagementTrackingStateDenied, channelTracking(externalapi.EngagementTrackingChannelTelegram, fixtures.BindingLiamDestination))
+	_, err := c.EngagementTrackingRefusalsCreate(t.Context(), channelTracking(externalapi.EngagementTrackingChannelTelegram, fixtures.BindingLiamDestination), externalapi.EngagementTrackingRefusalsCreateParams{})
 
 	require.NoError(t, err)
-	chat := trackingOn(t, c, fixtures.ContactLiamID, externalapi.EngagementTrackingChannelTelegram)
-	assert.Equal(t, fixtures.BindingLiamDestination, chat.Destination)
-	assert.Equal(t, externalapi.EngagementTrackingReadingDenied, chat.State)
-	assert.Equal(t, externalapi.EngagementTrackingProvenanceImported, chat.Provenance.Value)
-	denied := activity(t, env, fixtures.ContactLiamID, systemevent.TelegramEngagementTrackingDenied)
-	deniedProvenances := lo.Map(denied, func(e siteapi.SiteEventResource, _ int) string { return string(e.Properties.Value["provenance"]) })
-	assert.Equal(t, []string{`"imported"`}, deniedProvenances, "the refusal the API recorded, imported")
+	stored := storedTracking(t, env, fixtures.AcmeID, fixtures.BindingLiamDestination)
+	assert.Equal(t, []string{"telegram denied imported"}, stored)
+	provenances := provenancesOf(t, env, fixtures.ContactLiamID, systemevent.TelegramEngagementTrackingDenied)
+	assert.Equal(t, []any{"imported"}, provenances)
 }
 
 // Only the person lifts a refusal, on SMS and Telegram as on email.
 func TestAGrantOverARefusalOfAPhoneOrAChatIsAConflict(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite, apitokens.ScopeContactsRead)
-	destinations := map[externalapi.EngagementTrackingChannel]string{
-		externalapi.EngagementTrackingChannelSMS:      fixtures.ContactTexterPhone,
-		externalapi.EngagementTrackingChannelTelegram: fixtures.BindingLiamDestination,
-	}
-	for channel, destination := range destinations {
-		_, err := recordTracking(t.Context(), c, externalapi.EngagementTrackingStateDenied, channelTracking(channel, destination))
-		require.NoError(t, err)
-	}
+	for name, tc := range map[string]struct {
+		channel     externalapi.EngagementTrackingChannel
+		destination string
+		stored      []string
+	}{
+		"a phone": {externalapi.EngagementTrackingChannelSMS, fixtures.ContactOptlineTrackingPhoneDeniedPhone, []string{"sms denied imported"}},
+		"a chat":  {externalapi.EngagementTrackingChannelTelegram, "74840001", []string{"telegram denied imported"}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			c := optline(t, env, apitokens.ScopeContactsWrite)
 
-	_, onSMS := recordTracking(t.Context(), c, externalapi.EngagementTrackingStateGranted, channelTracking(externalapi.EngagementTrackingChannelSMS, fixtures.ContactTexterPhone))
-	_, onTelegram := recordTracking(t.Context(), c, externalapi.EngagementTrackingStateGranted, channelTracking(externalapi.EngagementTrackingChannelTelegram, fixtures.BindingLiamDestination))
+			_, err := c.EngagementTrackingGrantsCreate(t.Context(), channelTracking(tc.channel, tc.destination), externalapi.EngagementTrackingGrantsCreateParams{})
 
-	testhelper.ExternalRefusal(t, onSMS, http.StatusConflict)
-	testhelper.ExternalRefusal(t, onTelegram, http.StatusConflict)
-	sms := trackingOn(t, c, fixtures.ContactTexterID, externalapi.EngagementTrackingChannelSMS)
-	chat := trackingOn(t, c, fixtures.ContactLiamID, externalapi.EngagementTrackingChannelTelegram)
-	assert.Equal(t, externalapi.EngagementTrackingReadingDenied, sms.State)
-	assert.Equal(t, externalapi.EngagementTrackingReadingDenied, chat.State)
+			testhelper.ExternalRefusal(t, err, http.StatusConflict)
+			stored := storedTracking(t, env, fixtures.OptlineID, tc.destination)
+			assert.Equal(t, tc.stored, stored)
+		})
+	}
 }
 
 // A contact upsert item may carry the consent of its phone; one that carries it without a phone
 // fails alone.
 func TestABatchUpsertRecordsTheTrackingConsentOfItsPhone(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite, apitokens.ScopeContactsRead)
+	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
 	refusal := externalapi.NewOptContactEngagementTrackingInput(externalapi.ContactEngagementTrackingInput{
 		SMS: externalapi.NewOptEngagementTrackingObservationInput(externalapi.EngagementTrackingObservationInput{State: externalapi.EngagementTrackingStateDenied}),
 	})
@@ -106,39 +108,36 @@ func TestABatchUpsertRecordsTheTrackingConsentOfItsPhone(t *testing.T) {
 	statuses := lo.Map(out.Results, func(r externalapi.ContactBatchItemResult, _ int) externalapi.ContactBatchStatus { return r.Status })
 	assert.Equal(t, []externalapi.ContactBatchStatus{externalapi.ContactBatchStatusCreated, externalapi.ContactBatchStatusFailed}, statuses)
 	assert.Equal(t, "the contact has no phone", out.Results[1].Error.Value.Detail.Or(""))
-	read := trackingOn(t, c, testhelper.Key(out.Results[0].ContactID.Value), externalapi.EngagementTrackingChannelSMS)
-	assert.Equal(t, "+14155550833", read.Destination)
-	assert.Equal(t, externalapi.EngagementTrackingReadingDenied, read.State)
-	assert.Equal(t, externalapi.EngagementTrackingProvenanceImported, read.Provenance.Value)
-}
-
-// phoneRecordedThenRecreated records state for a new Contact of number, erases the Contact,
-// creates it again and reads its SMS consent.
-func phoneRecordedThenRecreated(t *testing.T, c *externalapi.Client, number string, state externalapi.EngagementTrackingState) externalapi.EngagementTrackingReading {
-	t.Helper()
-	// test writes: recording a decision, deleting the Contact and creating it again through /api is the operation under test: the caller asserts the refusal an erasure keeps and the grant it drops
-	first, err := c.ContactsCreate(t.Context(), &externalapi.CreateContactInput{Phone: externalapi.NewOptNilString(number)}, externalapi.ContactsCreateParams{})
+	created, err := env.DB.Scoped(fixtures.AcmeID).Contact().Query().Where(contact.PhoneEQ("+14155550833")).OnlyID(t.Context())
 	require.NoError(t, err)
-	// test writes: recording a decision, deleting the Contact and creating it again through /api is the operation under test: the caller asserts the refusal an erasure keeps and the grant it drops
-	_, err = recordTracking(t.Context(), c, state, channelTracking(externalapi.EngagementTrackingChannelSMS, number))
-	require.NoError(t, err)
-	// test writes: recording a decision, deleting the Contact and creating it again through /api is the operation under test: the caller asserts the refusal an erasure keeps and the grant it drops
-	require.NoError(t, c.ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ContactID: first.Response.ID}))
-	// test writes: recording a decision, deleting the Contact and creating it again through /api is the operation under test: the caller asserts the refusal an erasure keeps and the grant it drops
-	again, err := c.ContactsCreate(t.Context(), &externalapi.CreateContactInput{Phone: externalapi.NewOptNilString(number)}, externalapi.ContactsCreateParams{})
-	require.NoError(t, err)
-	return trackingOn(t, c, testhelper.Key(again.Response.ID), externalapi.EngagementTrackingChannelSMS).State
+	assert.Equal(t, testhelper.Key(out.Results[0].ContactID.Value), created, "the item answers the Contact it created")
+	stored := storedTracking(t, env, fixtures.AcmeID, "+14155550833")
+	assert.Equal(t, []string{"sms denied imported"}, stored)
 }
 
 // Erasure keeps a refusal of a number (by its hash, as it keeps an opt-out), so a Contact made
 // again with the number is still not tracked, and drops a grant, so it follows the default.
 func TestErasureKeepsARefusalOfTrackingOfANumberAndDropsAGrant(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite, apitokens.ScopeContactsRead, apitokens.ScopeContactsErase)
+	for name, tc := range map[string]struct {
+		contact int64
+		number  string
+		kept    []string
+	}{
+		"a refusal": {fixtures.ContactOptlineTrackingPhoneDeniedID, fixtures.ContactOptlineTrackingPhoneDeniedPhone, []string{"sms denied imported"}},
+		"a grant":   {fixtures.ContactOptlineTrackingPhoneGrantedID, fixtures.ContactOptlineTrackingPhoneGrantedPhone, []string{}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			c := optline(t, env, apitokens.ScopeContactsErase)
 
-	refused := phoneRecordedThenRecreated(t, c, "+14155550841", externalapi.EngagementTrackingStateDenied)
-	granted := phoneRecordedThenRecreated(t, c, "+14155550842", externalapi.EngagementTrackingStateGranted)
+			err := c.ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ContactID: entityIDString(tc.contact)})
 
-	assert.Equal(t, externalapi.EngagementTrackingReadingDenied, refused)
-	assert.Equal(t, externalapi.EngagementTrackingReadingDefault, granted)
+			require.NoError(t, err)
+			env.PerformEnqueuedJobs(t)
+			byNumber := storedTracking(t, env, fixtures.OptlineID, tc.number)
+			assert.Empty(t, byNumber)
+			hashed := storedTracking(t, env, fixtures.OptlineID, phone.Hash(tc.number))
+			assert.Equal(t, tc.kept, hashed)
+		})
+	}
 }

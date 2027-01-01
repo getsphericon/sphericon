@@ -35,3 +35,73 @@
   workspace_id: 985000
   created_at: '2026-01-02 00:00:00'
   updated_at: '2026-01-02 00:00:00'
+# Chatline: sources held for their template.
+- id: 4841010
+  broadcast_id: 4841010
+  integration_id: 4841001
+  template_name: spring_sale
+  template_language: en_US
+  retry_at: '2026-03-11 20:00:00'
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841011
+  broadcast_id: 4841011
+  integration_id: 4841001
+  template_name: spring_sale
+  template_language: en_US
+  retry_at: '2026-03-11 20:00:00'
+  stopped_at: '2026-03-11 19:00:00'
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841012
+  broadcast_id: 4841012
+  integration_id: 4841004
+  template_name: spring_sale
+  template_language: en_US
+  retry_at: '2026-03-11 20:00:00'
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841013
+  automation_id: 4841011
+  step_id: '3f1f0f5a-0f4e-4d3e-9a43-000000000002'
+  integration_id: 4841002
+  template_name: spring_sale
+  template_language: en_US
+  retry_at: '2026-03-11 20:00:00'
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841014
+  automation_id: 4841012
+  step_id: '3f1f0f5a-0f4e-4d3e-9a43-000000000002'
+  integration_id: 4841002
+  template_name: spring_sale
+  template_language: en_US
+  retry_at: '2026-03-11 20:00:00'
+  stopped_at: '2026-03-11 19:00:00'
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841015
+  automation_id: 4841013
+  step_id: '3f1f0f5a-0f4e-4d3e-9a43-000000000002'
+  integration_id: 4841002
+  template_name: spring_sale
+  template_language: en_US
+  retry_at: '2026-03-11 20:00:00'
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841016
+  automation_id: 4841015
+  step_id: '3f1f0f5a-0f4e-4d3e-9a43-000000000001'
+  integration_id: 4841001
+  template_name: spring_sale
+  template_language: en_US
+  retry_at: '2026-03-11 20:00:00'
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

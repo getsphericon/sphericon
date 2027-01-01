@@ -2,6 +2,7 @@ package external_test
 
 import (
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"os"
 	"strings"
@@ -11,6 +12,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
@@ -27,7 +29,13 @@ import (
 
 func eligible(t *testing.T, env *testhelper.TestEnv, dest string, mode eligibility.Mode) eligibility.Decision {
 	t.Helper()
-	d, err := eligibility.New().Check(t.Context(), env.DB.Scoped(fixtures.AcmeID), eligibility.CheckInput{Channel: channels.Email, Destination: dest, Mode: mode})
+	return eligibleIn(t, env, fixtures.AcmeID, channels.Email, dest, mode)
+}
+
+// eligibleIn is Send eligibility of a Destination in the Workspace.
+func eligibleIn(t *testing.T, env *testhelper.TestEnv, workspaceID int64, channel channels.Channel, dest string, mode eligibility.Mode) eligibility.Decision {
+	t.Helper()
+	d, err := eligibility.New().Check(t.Context(), env.DB.Scoped(workspaceID), eligibility.CheckInput{Channel: channel, Destination: dest, Mode: mode})
 	require.NoError(t, err)
 	return d
 }
@@ -47,6 +55,9 @@ func TestExternalSuppressionsCreateNarrowsEligibility(t *testing.T) {
 	created := createdAnswer.Response
 	assert.Equal(t, fixtures.ContactAliceEmail, created.Destination)
 	assert.Equal(t, externalapi.SuppressionReasonManual, created.Reason)
+	row, err := env.DB.Scoped(fixtures.AcmeID).Suppression().Query().Where(suppression.DestinationEQ(fixtures.ContactAliceEmail)).Only(t.Context())
+	require.NoError(t, err)
+	assert.Equal(t, entityIDString(row.ID), created.ID, "the answer names the row it stored")
 
 	broadcasts := eligible(t, env, fixtures.ContactAliceEmail, eligibility.Marketing(sendingsource.Broadcasts()))
 	assert.Equal(t, skipreason.Suppressed, broadcasts.Reason)
@@ -66,6 +77,12 @@ func TestExternalSuppressionsCreateSuppressesANumberOnSMS(t *testing.T) {
 	created := createdAnswer.Response
 	assert.Equal(t, externalapi.SuppressionChannelSMS, created.Channel)
 	assert.Equal(t, "+14155550132", created.Destination)
+	rows, err := env.DB.Scoped(fixtures.AcmeID).Suppression().Query().Where(suppression.DestinationEQ("+14155550132")).All(t.Context())
+	require.NoError(t, err)
+	stored := lo.Map(rows, func(r *ent.Suppression, _ int) string {
+		return fmt.Sprintf("%s %s %s", entityIDString(r.ID), r.Channel, r.Reason)
+	})
+	assert.Equal(t, []string{fmt.Sprintf("%s sms manual", created.ID)}, stored)
 }
 
 // Fixture suppression SuppressionGhostBounce (a bounce) already exists: adding it
@@ -81,6 +98,23 @@ func TestExternalSuppressionsCreateIsIdempotent(t *testing.T) {
 	kept, err := env.Unscoped.Suppression.Query().Where(suppression.DestinationEQ(fixtures.SuppressionGhostBounceDestination)).IDs(t.Context())
 	require.NoError(t, err)
 	assert.Equal(t, []int64{fixtures.SuppressionGhostBounceID}, kept, "the fixture Suppression, and no second one")
+}
+
+// optline is a client of the Optline Workspace (fixtures/workspaces.yml), whose Contacts stand in one
+// consent state each.
+func optline(t *testing.T, env *testhelper.TestEnv, scope apitokens.Scope) *externalapi.Client {
+	t.Helper()
+	return env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.OptlineID, scope))
+}
+
+// standingOptOuts are the stored opt-outs of the address in the Workspace, as "source via".
+func standingOptOuts(t *testing.T, env *testhelper.TestEnv, workspaceID int64, destination string) []string {
+	t.Helper()
+	rows, err := env.DB.Scoped(workspaceID).Unsubscribe().Query().Where(unsubscribe.DestinationEQ(destination)).All(t.Context())
+	require.NoError(t, err)
+	return lo.Map(rows, func(r *ent.Unsubscribe, _ int) string {
+		return string(r.SendingSource) + " " + string(lo.FromPtr(r.Via))
+	})
 }
 
 // An email unsubscribe of the broadcasts source: alice leaves broadcasts but remains eligible for
@@ -108,52 +142,71 @@ func TestExternalUnsubscribesCreateOfBroadcasts(t *testing.T) {
 // On email the Sending source has no default (ADR 0277): a request without one is refused, the
 // problem names `sendingSource`, and nothing is recorded.
 func TestExternalUnsubscribesCreateOnEmailRequiresASource(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
 	for name, channel := range map[string]externalapi.OptConsentChannel{
 		"channel omitted": {},
 		"channel email":   externalapi.NewOptConsentChannel(externalapi.ConsentChannelEmail),
 	} {
-		_, err := c.UnsubscribesCreate(t.Context(), &externalapi.CreateUnsubscribeInput{
-			Channel: channel, Destination: fixtures.ContactAliceEmail,
-		}, externalapi.UnsubscribesCreateParams{})
-		refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest, name)
-		assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/sendingSource", name)
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			c := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
+
+			_, err := c.UnsubscribesCreate(t.Context(), &externalapi.CreateUnsubscribeInput{
+				Channel: channel, Destination: fixtures.ContactAliceEmail,
+			}, externalapi.UnsubscribesCreateParams{})
+
+			refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
+			assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/sendingSource")
+			written := standingOptOuts(t, env, fixtures.AcmeID, fixtures.ContactAliceEmail)
+			assert.Empty(t, written)
+		})
 	}
-	written, err := env.Unscoped.Unsubscribe.Query().Where(unsubscribe.DestinationEQ(fixtures.ContactAliceEmail)).IDs(t.Context())
-	require.NoError(t, err)
-	assert.Empty(t, written)
 }
 
-func TestExternalUnsubscribesCreateEverythingAndIdempotent(t *testing.T) {
+// An opt-out of everything stops an Automation's messages too.
+func TestExternalUnsubscribesCreateEverything(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
-	in := &externalapi.CreateUnsubscribeInput{
-		Destination:   fixtures.ContactAliceEmail,
-		SendingSource: testhelper.SendingSourceIn(sendingsource.Everything()),
-	}
-	for range 2 {
-		_, err := c.UnsubscribesCreate(t.Context(), in, externalapi.UnsubscribesCreateParams{})
-		require.NoError(t, err)
-	}
-	sources, err := env.Unscoped.Unsubscribe.Query().Where(unsubscribe.DestinationEQ(fixtures.ContactAliceEmail)).Select(unsubscribe.FieldSendingSource).Strings(t.Context())
+
+	created, err := c.UnsubscribesCreate(t.Context(), &externalapi.CreateUnsubscribeInput{
+		Destination: fixtures.ContactAliceEmail, SendingSource: testhelper.SendingSourceIn(sendingsource.Everything()),
+	}, externalapi.UnsubscribesCreateParams{})
+
 	require.NoError(t, err)
-	assert.Equal(t, []string{string(sendingsource.KindEverything)}, sources)
+	row, err := env.DB.Scoped(fixtures.AcmeID).Unsubscribe().Query().Where(unsubscribe.DestinationEQ(fixtures.ContactAliceEmail)).Only(t.Context())
+	require.NoError(t, err)
+	assert.Equal(t, entityIDString(row.ID), created.Response.ID, "the answer names the row it stored")
+	assert.Equal(t, sendingsource.KindEverything, row.SendingSource)
 	welcomeSeries := eligible(t, env, fixtures.ContactAliceEmail, eligibility.Marketing(sendingsource.Automation(fixtures.AutomationWelcomeSeriesID)))
 	assert.False(t, welcomeSeries.Eligible)
 }
 
-// An opt-out an API token records is `api`, in the consent read and on email.unsubscribed (ADR 0270).
+// Repeating an opt-out that stands records and publishes nothing.
+func TestExternalUnsubscribesCreateRepeatedRecordsNothing(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := optline(t, env, apitokens.ScopeContactsWrite)
+
+	repeated, err := c.UnsubscribesCreate(t.Context(), &externalapi.CreateUnsubscribeInput{
+		Destination: fixtures.ContactOptlineSuppressedLeftEmail, SendingSource: testhelper.SendingSourceIn(sendingsource.Everything()),
+	}, externalapi.UnsubscribesCreateParams{})
+
+	require.NoError(t, err)
+	assert.Equal(t, entityIDString(fixtures.UnsubscribeOptlineSuppressedEverythingID), repeated.Response.ID)
+	standing := standingOptOuts(t, env, fixtures.OptlineID, fixtures.ContactOptlineSuppressedLeftEmail)
+	assert.Equal(t, []string{"everything api"}, standing)
+	published := env.QueuedMessages(t, systemevent.EmailUnsubscribed)
+	assert.Empty(t, published)
+}
+
+// An opt-out an API token records is `api`, on the row and on email.unsubscribed (ADR 0270).
 func TestExternalUnsubscribesCreateIsRecordedAsAPI(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
 
 	_, err := c.UnsubscribesCreate(t.Context(), &externalapi.CreateUnsubscribeInput{Destination: fixtures.ContactAliceEmail, SendingSource: testhelper.SendingSourceIn(sendingsource.Broadcasts())}, externalapi.UnsubscribesCreateParams{})
-	require.NoError(t, err)
 
-	read := channelOf(t, consentOf(t, env.ExternalScoped(t, apitokens.ScopeContactsRead), fixtures.ContactAliceID), externalapi.ChannelStateChannelEmail)
-	assert.Equal(t, []externalapi.NilOptOutVia{externalapi.NewNilOptOutVia(externalapi.OptOutViaAPI)},
-		lo.Map(read.OptOuts, func(o externalapi.StandingOptOut, _ int) externalapi.NilOptOutVia { return o.Via }))
+	require.NoError(t, err)
+	standing := standingOptOuts(t, env, fixtures.AcmeID, fixtures.ContactAliceEmail)
+	assert.Equal(t, []string{"broadcasts api"}, standing)
 	unsubscribed := env.QueuedMessages(t, systemevent.EmailUnsubscribed)
 	vias := lo.Map(unsubscribed, func(m testhelper.QueuedMessage, _ int) any { return m.Data["via"] })
 	assert.Equal(t, []any{events.UnsubscribedByAPI}, vias)
@@ -183,8 +236,6 @@ func TestExternalUnsubscribesCreateAutomationSource(t *testing.T) {
 // A source of no Automation, an `automation` source without its Automation and another kind with
 // one are refused, and nothing is written.
 func TestExternalUnsubscribesCreateRejectsUnknownSource(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
 	welcome := externalapi.NewOptEntityID(entityIDString(fixtures.AutomationWelcomeSeriesID))
 	for name, src := range map[string]externalapi.SendingSourceInput{
 		"no such automation":     {Kind: externalapi.SendingSourceKindAutomation, AutomationID: externalapi.NewOptEntityID(entityIDString(999999))},
@@ -192,25 +243,43 @@ func TestExternalUnsubscribesCreateRejectsUnknownSource(t *testing.T) {
 		"broadcasts with one":    {Kind: externalapi.SendingSourceKindBroadcasts, AutomationID: welcome},
 		"everything with one":    {Kind: externalapi.SendingSourceKindEverything, AutomationID: welcome},
 	} {
-		_, err := c.UnsubscribesCreate(t.Context(), &externalapi.CreateUnsubscribeInput{
-			Destination: fixtures.ContactAliceEmail, SendingSource: externalapi.NewOptSendingSourceInput(src),
-		}, externalapi.UnsubscribesCreateParams{})
-		testhelper.ExternalRefusal(t, err, http.StatusBadRequest, name)
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			c := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
+
+			_, err := c.UnsubscribesCreate(t.Context(), &externalapi.CreateUnsubscribeInput{
+				Destination: fixtures.ContactAliceEmail, SendingSource: externalapi.NewOptSendingSourceInput(src),
+			}, externalapi.UnsubscribesCreateParams{})
+
+			testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
+			written := standingOptOuts(t, env, fixtures.AcmeID, fixtures.ContactAliceEmail)
+			assert.Empty(t, written)
+		})
 	}
-	written, err := env.Unscoped.Unsubscribe.Query().Where(unsubscribe.DestinationEQ(fixtures.ContactAliceEmail)).IDs(t.Context())
-	require.NoError(t, err)
-	assert.Empty(t, written)
 }
 
-func TestExternalConsentRequiresWriteScope(t *testing.T) {
+// Suppressing needs a write scope: reading Contacts is not enough.
+func TestExternalSuppressionsCreateRequiresAWriteScope(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeContactsRead)
+
 	_, err := c.SuppressionsCreate(t.Context(), &externalapi.CreateSuppressionInput{Destination: fixtures.ContactAliceEmail}, externalapi.SuppressionsCreateParams{})
+
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-	_, err = c.UnsubscribesCreate(t.Context(), &externalapi.CreateUnsubscribeInput{Destination: fixtures.ContactAliceEmail, SendingSource: testhelper.SendingSourceIn(sendingsource.Broadcasts())}, externalapi.UnsubscribesCreateParams{})
+	transactional := eligible(t, env, fixtures.ContactAliceEmail, eligibility.Transactional())
+	assert.True(t, transactional.Eligible)
+}
+
+// Recording an opt-out needs contacts:write.
+func TestExternalUnsubscribesCreateRequiresAWriteScope(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeContactsRead)
+
+	_, err := c.UnsubscribesCreate(t.Context(), &externalapi.CreateUnsubscribeInput{Destination: fixtures.ContactAliceEmail, SendingSource: testhelper.SendingSourceIn(sendingsource.Broadcasts())}, externalapi.UnsubscribesCreateParams{})
+
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-	broadcasts := eligible(t, env, fixtures.ContactAliceEmail, eligibility.Marketing(sendingsource.Broadcasts()))
-	assert.True(t, broadcasts.Eligible)
+	written := standingOptOuts(t, env, fixtures.AcmeID, fixtures.ContactAliceEmail)
+	assert.Empty(t, written)
 }
 
 // Adding a Suppression is a scope of its own, as on /ui it is a Permission of its own (ADR

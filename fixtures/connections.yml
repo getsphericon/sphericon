@@ -7887,3 +7887,91 @@
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Chatline: a Meta app with two numbers connected and its people, for the WhatsApp tests of internal/api/external.
+- id: 4841000 # fixture: ConnectionChatline
+  workspace_id: 4841000
+  name: Meta app
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: meta
+  settings_version: 2
+  revision: 1
+  reception_key: omik_test_chatline_app
+  authorization_encrypted: '{{ encrypt "{\"accessToken\":\"fixture-meta-token\",\"appId\":\"1000000001\",\"appSecret\":\"fixture-app-secret\",\"verifyToken\":\"fixture-verify-token\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841003
+  workspace_id: 4841000
+  name: Another Meta app
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: meta
+  settings_version: 2
+  revision: 1
+  reception_key: omik_test_chatline_other_app
+  authorization_encrypted: '{{ encrypt "{\"accessToken\":\"fixture-meta-token-two\",\"appId\":\"1000000002\",\"appSecret\":\"fixture-app-secret\",\"verifyToken\":\"fixture-verify-token\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Chatline: its email sender.
+- id: 4841004
+  workspace_id: 4841000
+  name: smtp account
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: smtp
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt (printf "{\"host\":\"127.0.0.1\",\"port\":\"%d\"}" mailpitPort) }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Chatline: a Meta app that no Integration sends through.
+- id: 4841005 # fixture: ConnectionChatlineUnused
+  workspace_id: 4841000
+  name: Unused
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: meta
+  settings_version: 2
+  revision: 1
+  reception_key: omik_test_chatline_unused_app
+  authorization_encrypted: '{{ encrypt "{\"accessToken\":\"fixture-meta-token-unused\",\"appId\":\"1000000005\",\"appSecret\":\"fixture-app-secret\",\"verifyToken\":\"fixture-verify-token\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Chatline: a Meta app whose token Meta refused.
+- id: 4841006 # fixture: ConnectionChatlineRefused
+  workspace_id: 4841000
+  name: Refused
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: meta
+  settings_version: 2
+  revision: 1
+  reception_key: omik_test_chatline_refused_app
+  authorization_encrypted: '{{ encrypt "{\"accessToken\":\"fixture-meta-token-refused\",\"appId\":\"1000000006\",\"appSecret\":\"fixture-app-secret\",\"verifyToken\":\"fixture-verify-token\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Nightfall: a Workspace whose WhatsApp goes out from 8:00 to 20:00.
+- id: 4842000 # fixture: ConnectionNightfall
+  workspace_id: 4842000
+  name: Meta app
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: meta
+  settings_version: 2
+  revision: 1
+  reception_key: omik_test_nightfall_app
+  authorization_encrypted: '{{ encrypt "{\"accessToken\":\"fixture-meta-token\",\"appId\":\"1000000042\",\"appSecret\":\"fixture-app-secret\",\"verifyToken\":\"fixture-verify-token\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

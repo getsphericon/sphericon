@@ -3,11 +3,14 @@ package external_test
 import (
 	"net/http"
 	"testing"
+	"time"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/topic"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -17,85 +20,174 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
 
-func listedTopicNames(t *testing.T, c *externalapi.Client, archived bool) []string {
+// topicNames are the names of the Topics in the Workspace's rows, kept or archived.
+func topicNames(t *testing.T, env *testhelper.TestEnv, archived bool) []string {
 	t.Helper()
-	list, err := c.TopicsList(t.Context(), externalapi.TopicsListParams{
-		PageSize: externalapi.NewOptInt32(100),
-		Archived: externalapi.NewOptBool(archived),
-	})
+	rows, err := env.DB.Scoped(fixtures.AcmeID).Topic().QueryWithArchived().Where(lo.Ternary(archived, topic.ArchivedAtNotNil(), topic.ArchivedAtIsNil())).All(t.Context())
 	require.NoError(t, err)
-	return lo.Map(list.Items, func(s externalapi.TopicResource, _ int) string { return s.Name })
+	return lo.Map(rows, func(r *ent.Topic, _ int) string { return r.Name })
 }
 
-// assertListed asserts that the list of kept Topics, or with archived of the archived ones, holds the
-// name; assertNotListed that it does not.
-func assertListed(t *testing.T, c *externalapi.Client, archived bool, name string, msgAndArgs ...any) {
+// topicsWriter is a client that reads and writes Acme's Topics.
+func topicsWriter(t *testing.T, env *testhelper.TestEnv) *externalapi.Client {
 	t.Helper()
-	names := listedTopicNames(t, c, archived)
-	assert.Contains(t, names, name, msgAndArgs...)
+	return env.ExternalScoped(t, apitokens.ScopeTopicsRead, apitokens.ScopeTopicsWrite)
 }
 
-func assertNotListed(t *testing.T, c *externalapi.Client, archived bool, name string, msgAndArgs ...any) {
-	t.Helper()
-	names := listedTopicNames(t, c, archived)
-	assert.NotContains(t, names, name, msgAndArgs...)
-}
-
-// /api creates, reads, renames on its revision, archives and restores a Topic, and lists the kept
-// ones or the archived ones.
-func TestExternalTopicsAreCreatedRenamedArchivedAndRestored(t *testing.T) {
+func TestExternalTopicsCreate(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, apitokens.ScopeTopicsRead, apitokens.ScopeTopicsWrite)
-	ctx := t.Context()
+	c := topicsWriter(t, env)
 
-	created, err := c.TopicsCreate(ctx, &externalapi.CreateTopicInput{Name: "Receipts"}, externalapi.TopicsCreateParams{})
+	created, err := c.TopicsCreate(t.Context(), &externalapi.CreateTopicInput{Name: "Receipts"}, externalapi.TopicsCreateParams{})
+
 	require.NoError(t, err)
 	assert.Equal(t, "Receipts", created.Response.Name)
 	assert.Equal(t, testhelper.ETag(int64(created.Response.Revision)), created.ETag)
-	assertListed(t, c, false, "Receipts")
-
-	read, err := c.TopicsGet(ctx, externalapi.TopicsGetParams{TopicID: created.Response.ID})
+	row, err := env.DB.Scoped(fixtures.AcmeID).Topic().Get(t.Context(), testhelper.Key(created.Response.ID))
 	require.NoError(t, err)
-	assert.Equal(t, "Receipts", read.Response.Name)
-
-	renamed, err := c.TopicsUpdate(ctx, &externalapi.UpdateTopicInput{Name: externalapi.NewOptName("Invoices")},
-		externalapi.TopicsUpdateParams{TopicID: created.Response.ID, IfMatch: read.ETag})
-	require.NoError(t, err)
-	assert.Equal(t, "Invoices", renamed.Response.Name)
-
-	_, err = c.TopicsUpdate(ctx, &externalapi.UpdateTopicInput{Name: externalapi.NewOptName("Stale")},
-		externalapi.TopicsUpdateParams{TopicID: created.Response.ID, IfMatch: read.ETag})
-	testhelper.ExternalRefusal(t, err, http.StatusPreconditionFailed)
-
-	archived, err := c.TopicsArchive(ctx, externalapi.TopicsArchiveParams{TopicID: created.Response.ID})
-	require.NoError(t, err)
-	assert.False(t, archived.Response.ArchivedAt.IsNull())
-	assertNotListed(t, c, false, "Invoices")
-	assertListed(t, c, true, "Invoices")
-
-	restored, err := c.TopicsUnarchive(ctx, externalapi.TopicsUnarchiveParams{TopicID: created.Response.ID})
-	require.NoError(t, err)
-	assert.True(t, restored.Response.ArchivedAt.IsNull())
-	assertListed(t, c, false, "Invoices")
+	assert.Equal(t, "Receipts", row.Name)
+	assert.Equal(t, int64(created.Response.Revision), row.Revision)
 }
 
-// A name is unique among the Topics that are not archived; an archived Topic's name is free, and its
-// restore is refused once another Topic has it, naming the name.
+func TestExternalTopicsGet(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeTopicsRead)
+
+	read, err := c.TopicsGet(t.Context(), externalapi.TopicsGetParams{TopicID: entityIDString(fixtures.TopicPromotionsID)})
+
+	require.NoError(t, err)
+	assert.Equal(t, fixtures.TopicPromotionsName, read.Response.Name)
+	assert.Equal(t, testhelper.ETag(int64(read.Response.Revision)), read.ETag)
+}
+
+// The list holds the Workspace's Topics, kept or archived, oldest first, and no other Workspace's.
+func TestExternalTopicsList(t *testing.T) {
+	for name, tc := range map[string]struct {
+		archived bool
+		want     []externalapi.EntityID
+	}{
+		"kept": {false, []externalapi.EntityID{
+			entityIDString(fixtures.TopicOptlineOffersID), entityIDString(fixtures.TopicOptlineDigestID), entityIDString(fixtures.TopicOptlineTwiceNamedID),
+		}},
+		"archived": {true, []externalapi.EntityID{
+			entityIDString(fixtures.TopicOptlineArchivedID), entityIDString(fixtures.TopicOptlineRenamedAwayID),
+		}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.OptlineID, apitokens.ScopeTopicsRead))
+
+			list, err := c.TopicsList(t.Context(), externalapi.TopicsListParams{
+				PageSize: externalapi.NewOptInt32(100), Archived: externalapi.NewOptBool(tc.archived),
+			})
+
+			require.NoError(t, err)
+			ids := lo.Map(list.Items, func(s externalapi.TopicResource, _ int) externalapi.EntityID { return s.ID })
+			assert.Equal(t, tc.want, ids)
+		})
+	}
+}
+
+// A rename is taken on the current revision only.
+func TestExternalTopicsRename(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := topicsWriter(t, env)
+
+	renamed, err := c.TopicsUpdate(t.Context(), &externalapi.UpdateTopicInput{Name: externalapi.NewOptName("Invoices")},
+		externalapi.TopicsUpdateParams{TopicID: entityIDString(fixtures.TopicPromotionsID), IfMatch: testhelper.ETag(1)})
+
+	require.NoError(t, err)
+	assert.Equal(t, "Invoices", renamed.Response.Name)
+	row, err := env.DB.Scoped(fixtures.AcmeID).Topic().Get(t.Context(), fixtures.TopicPromotionsID)
+	require.NoError(t, err)
+	assert.Equal(t, "Invoices", row.Name)
+	assert.Equal(t, int64(renamed.Response.Revision), row.Revision)
+}
+
+func TestExternalTopicsRenameOnAStaleRevisionIsRefused(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.OptlineID, apitokens.ScopeTopicsWrite))
+
+	_, err := c.TopicsUpdate(t.Context(), &externalapi.UpdateTopicInput{Name: externalapi.NewOptName("Stale")},
+		externalapi.TopicsUpdateParams{TopicID: entityIDString(fixtures.TopicOptlineTwiceNamedID), IfMatch: testhelper.ETag(1)})
+
+	testhelper.ExternalRefusal(t, err, http.StatusPreconditionFailed)
+	row, err := env.DB.Scoped(fixtures.OptlineID).Topic().Get(t.Context(), fixtures.TopicOptlineTwiceNamedID)
+	require.NoError(t, err)
+	assert.Equal(t, fixtures.TopicOptlineTwiceNamedName, row.Name)
+}
+
+func TestExternalTopicsArchive(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := topicsWriter(t, env)
+
+	archived, err := c.TopicsArchive(t.Context(), externalapi.TopicsArchiveParams{TopicID: entityIDString(fixtures.TopicPromotionsID)})
+
+	require.NoError(t, err)
+	row, err := env.DB.Scoped(fixtures.AcmeID).Topic().QueryWithArchived().Where(topic.ID(fixtures.TopicPromotionsID)).Only(t.Context())
+	require.NoError(t, err)
+	require.NotNil(t, row.ArchivedAt)
+	assert.Equal(t, row.ArchivedAt.UTC().Truncate(time.Second), time.Time(archived.Response.ArchivedAt.Value).UTC(), "the answer is in whole seconds")
+	kept := topicNames(t, env, false)
+	assert.NotContains(t, kept, fixtures.TopicPromotionsName)
+}
+
+func TestExternalTopicsRestore(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.OptlineID, apitokens.ScopeTopicsWrite))
+
+	restored, err := c.TopicsUnarchive(t.Context(), externalapi.TopicsUnarchiveParams{TopicID: entityIDString(fixtures.TopicOptlineArchivedID)})
+
+	require.NoError(t, err)
+	assert.True(t, restored.Response.ArchivedAt.IsNull())
+	row, err := env.DB.Scoped(fixtures.OptlineID).Topic().Get(t.Context(), fixtures.TopicOptlineArchivedID)
+	require.NoError(t, err)
+	assert.Nil(t, row.ArchivedAt)
+}
+
+// A name is unique among the Topics that are not archived.
 func TestExternalATopicNameIsUniqueAmongTheTopicsThatAreNotArchived(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, apitokens.ScopeTopicsRead, apitokens.ScopeTopicsWrite)
-	ctx := t.Context()
+	c := topicsWriter(t, env)
+	before := topicNames(t, env, false)
 
-	_, err := c.TopicsCreate(ctx, &externalapi.CreateTopicInput{Name: fixtures.TopicPromotionsName}, externalapi.TopicsCreateParams{})
+	_, err := c.TopicsCreate(t.Context(), &externalapi.CreateTopicInput{Name: fixtures.TopicPromotionsName}, externalapi.TopicsCreateParams{})
+
 	conflict := testhelper.ExternalRefusal(t, err, http.StatusConflict)
 	assert.Contains(t, conflict.Detail.Value, fixtures.TopicPromotionsName)
+	after := topicNames(t, env, false)
+	assert.ElementsMatch(t, before, after)
+}
 
-	_, err = c.TopicsCreate(ctx, &externalapi.CreateTopicInput{Name: fixtures.TopicArchivedName}, externalapi.TopicsCreateParams{})
-	require.NoError(t, err, "an archived Topic leaves its name free")
+// An archived Topic leaves its name free.
+func TestExternalAnArchivedTopicsNameIsFree(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := topicsWriter(t, env)
 
-	_, err = c.TopicsUnarchive(ctx, externalapi.TopicsUnarchiveParams{TopicID: entityIDString(fixtures.TopicArchivedID)})
-	conflict = testhelper.ExternalRefusal(t, err, http.StatusConflict)
-	assert.Contains(t, conflict.Detail.Value, fixtures.TopicArchivedName)
+	created, err := c.TopicsCreate(t.Context(), &externalapi.CreateTopicInput{Name: fixtures.TopicArchivedName}, externalapi.TopicsCreateParams{})
+
+	require.NoError(t, err)
+	row := env.Unscoped.Topic.GetX(t.Context(), testhelper.Key(created.Response.ID))
+	assert.Equal(t, fixtures.TopicArchivedName, row.Name)
+	assert.Nil(t, row.ArchivedAt)
+	archived := env.Unscoped.Topic.GetX(t.Context(), fixtures.TopicArchivedID)
+	assert.NotEqual(t, archived.ID, row.ID, "a Topic of its own, not the archived one restored")
+	assert.NotNil(t, archived.ArchivedAt)
+}
+
+// The restore of an archived Topic is refused once another Topic has its name, naming the name.
+// Optline's archived Topic takes the name of its kept one.
+func TestExternalARestoreIsRefusedWhenTheNameIsTaken(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.OptlineID, apitokens.ScopeTopicsWrite))
+
+	_, err := c.TopicsUnarchive(t.Context(), externalapi.TopicsUnarchiveParams{TopicID: entityIDString(fixtures.TopicOptlineRenamedAwayID)})
+
+	conflict := testhelper.ExternalRefusal(t, err, http.StatusConflict)
+	assert.Contains(t, conflict.Detail.Value, fixtures.TopicOptlineOffersName)
+	row, err := env.DB.Scoped(fixtures.OptlineID).Topic().QueryWithArchived().Where(topic.ID(fixtures.TopicOptlineRenamedAwayID)).Only(t.Context())
+	require.NoError(t, err)
+	assert.NotNil(t, row.ArchivedAt)
 }
 
 // No surface deletes a Topic: the route answers that it does not take the method, and the Topic stays.
@@ -106,50 +198,87 @@ func TestExternalNoRouteDeletesATopic(t *testing.T) {
 	rec := send(t, env, bearer, http.MethodDelete, apilinks.TopicsGet(string(entityIDString(fixtures.TopicPromotionsID))).String(), "", nil)
 
 	assert.Contains(t, []int{http.StatusNotFound, http.StatusMethodNotAllowed}, rec.Code)
-	c := env.ExternalScoped(t, apitokens.ScopeTopicsRead)
-	assertListed(t, c, false, fixtures.TopicPromotionsName)
+	kept := topicNames(t, env, false)
+	assert.Contains(t, kept, fixtures.TopicPromotionsName)
 }
 
-// Another Workspace's Topic is not found: not listed, read, renamed, archived or restored.
+// Another Workspace's Topic is not found: not read, renamed, archived or restored.
 func TestExternalATopicOfAnotherWorkspaceIsNotFound(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	c := env.ExternalScoped(t, apitokens.ScopeTopicsRead, apitokens.ScopeTopicsWrite)
 	id := entityIDString(fixtures.TopicGlobexID)
+	for name, call := range map[string]func(c *externalapi.Client) error{
+		"read": func(c *externalapi.Client) error {
+			_, err := c.TopicsGet(t.Context(), externalapi.TopicsGetParams{TopicID: id})
+			return err
+		},
+		"rename": func(c *externalapi.Client) error {
+			_, err := c.TopicsUpdate(t.Context(), &externalapi.UpdateTopicInput{Name: externalapi.NewOptName("pwned")}, externalapi.TopicsUpdateParams{TopicID: id, IfMatch: testhelper.ETag(1)})
+			return err
+		},
+		"archive": func(c *externalapi.Client) error {
+			_, err := c.TopicsArchive(t.Context(), externalapi.TopicsArchiveParams{TopicID: id})
+			return err
+		},
+		"restore": func(c *externalapi.Client) error {
+			_, err := c.TopicsUnarchive(t.Context(), externalapi.TopicsUnarchiveParams{TopicID: id})
+			return err
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			c := topicsWriter(t, env)
+			before, err := env.Unscoped.Topic.Get(t.Context(), fixtures.TopicGlobexID)
+			require.NoError(t, err)
 
-	_, err := c.TopicsGet(ctx, externalapi.TopicsGetParams{TopicID: id})
-	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
-	_, err = c.TopicsUpdate(ctx, &externalapi.UpdateTopicInput{Name: externalapi.NewOptName("pwned")}, externalapi.TopicsUpdateParams{TopicID: id, IfMatch: testhelper.ETag(1)})
-	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
-	_, err = c.TopicsArchive(ctx, externalapi.TopicsArchiveParams{TopicID: id})
-	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
-	_, err = c.TopicsUnarchive(ctx, externalapi.TopicsUnarchiveParams{TopicID: id})
-	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
-	list, err := c.TopicsList(ctx, externalapi.TopicsListParams{})
-	require.NoError(t, err)
-	for _, topic := range list.Items {
-		assert.NotEqual(t, id, topic.ID, "another tenant's topic leaked")
+			err = call(c)
+
+			testhelper.ExternalRefusal(t, err, http.StatusNotFound)
+			after, err := env.Unscoped.Topic.Get(t.Context(), fixtures.TopicGlobexID)
+			require.NoError(t, err)
+			assert.Equal(t, before.String(), after.String())
+		})
 	}
 }
 
 // Each write is audited under the token.
 func TestExternalEachTopicWriteIsAuditedUnderTheToken(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, apitokens.ScopeTopicsRead, apitokens.ScopeTopicsWrite)
-	ctx := t.Context()
+	promotions := entityIDString(fixtures.TopicPromotionsID)
+	for name, tc := range map[string]struct {
+		action auditaction.Action
+		target string
+		write  func(c *externalapi.Client) error
+	}{
+		"create": {"topic.create", "Receipts", func(c *externalapi.Client) error {
+			_, err := c.TopicsCreate(t.Context(), &externalapi.CreateTopicInput{Name: "Receipts"}, externalapi.TopicsCreateParams{})
+			return err
+		}},
+		"rename": {"topic.update", "Invoices", func(c *externalapi.Client) error {
+			_, err := c.TopicsUpdate(t.Context(), &externalapi.UpdateTopicInput{Name: externalapi.NewOptName("Invoices")}, externalapi.TopicsUpdateParams{TopicID: promotions, IfMatch: testhelper.ETag(1)})
+			return err
+		}},
+		"archive": {"topic.archive", fixtures.TopicPromotionsName, func(c *externalapi.Client) error {
+			_, err := c.TopicsArchive(t.Context(), externalapi.TopicsArchiveParams{TopicID: promotions})
+			return err
+		}},
+		"restore": {"topic.unarchive", fixtures.TopicArchivedName, func(c *externalapi.Client) error {
+			_, err := c.TopicsUnarchive(t.Context(), externalapi.TopicsUnarchiveParams{TopicID: entityIDString(fixtures.TopicArchivedID)})
+			return err
+		}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			c := topicsWriter(t, env)
 
-	created, err := c.TopicsCreate(ctx, &externalapi.CreateTopicInput{Name: "Receipts"}, externalapi.TopicsCreateParams{})
-	require.NoError(t, err)
-	_, err = c.TopicsUpdate(ctx, &externalapi.UpdateTopicInput{Name: externalapi.NewOptName("Invoices")}, externalapi.TopicsUpdateParams{TopicID: created.Response.ID, IfMatch: created.ETag})
-	require.NoError(t, err)
-	_, err = c.TopicsArchive(ctx, externalapi.TopicsArchiveParams{TopicID: created.Response.ID})
-	require.NoError(t, err)
-	_, err = c.TopicsUnarchive(ctx, externalapi.TopicsUnarchiveParams{TopicID: created.Response.ID})
-	require.NoError(t, err)
+			err := tc.write(c)
 
-	got := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
-	actions := lo.Map(got, func(e *events.AuditEntry, _ int) auditaction.Action { return e.Action })
-	assert.Equal(t, []auditaction.Action{"topic.create", "topic.update", "topic.archive", "topic.unarchive"}, actions)
-	assert.Equal(t, events.ActorAPIToken, got[0].Actor.Kind)
-	assert.Equal(t, "Receipts", got[0].TargetName)
+			require.NoError(t, err)
+			got := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
+			type audited struct {
+				action auditaction.Action
+				actor  string
+				target string
+			}
+			assert.Equal(t, []audited{{tc.action, events.ActorAPIToken, tc.target}},
+				lo.Map(got, func(e *events.AuditEntry, _ int) audited { return audited{e.Action, e.Actor.Kind, e.TargetName} }))
+		})
+	}
 }
