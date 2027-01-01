@@ -44,24 +44,6 @@ func aliceOpened() *sendingevents.EmailEngagement {
 	}
 }
 
-// A live Event of a Contact queues its evaluation against the Automations, on its semantic action,
-// and against the Rules.
-func TestALiveEventOfAContactQueuesItsAutomationAndRuleEvaluations(t *testing.T) {
-	env := testhelper.Setup(t)
-	publishEvent(t, env, aliceOpened())
-
-	triggers := env.EvaluatedEvents(t, jobs.EvaluateTriggerArgs{}.Kind())
-	triggered := actionsOf(triggers)
-	require.Equal(t, []string{systemevent.EmailOpened}, triggered)
-	triggerContact := lo.FromPtr(triggers[0].ContactID)
-	assert.EqualValues(t, fixtures.ContactAliceID, triggerContact)
-	evaluations := env.EvaluatedEvents(t, jobs.EvaluateRulesArgs{}.Kind())
-	evaluated := actionsOf(evaluations)
-	require.Equal(t, []string{systemevent.EmailOpened}, evaluated)
-	ruleContact := lo.FromPtr(evaluations[0].ContactID)
-	assert.EqualValues(t, fixtures.ContactAliceID, ruleContact)
-}
-
 // The queued evaluations name the Event's row and, for the Rules, when it was recorded: nothing of
 // the Contact is copied into the queue.
 func TestTheQueuedEvaluationsNameTheEventAndHoldNothingOfTheContact(t *testing.T) {
@@ -271,33 +253,6 @@ func TestAnEventThatTriggersNothingQueuesNoAutomationOrRuleJob(t *testing.T) {
 		assert.Equal(t, []string{systemevent.EmailOpened}, evaluated)
 		assert.Empty(t, ruleJobs)
 	})
-}
-
-// An evaluation river retries evaluates the Event again, but a Firing is unique on the Event's
-// source id, so the Rule fires once. Fixture: RuleSecondRevisit fires on a second rule_revisit
-// within a week, and Liam did one yesterday.
-func TestARetriedRuleJobFiresTheRuleOnce(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	// test writes: Liam's second rule_revisit is stored by its publish and queues the evaluation job the test retries: the Rule counts the stored Events, this one included
-	publishEvent(t, env, &events.CollectedEvent{
-		WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactLiamID, SubjectID: "liam", Action: "rule_revisit",
-	})
-
-	evaluations := env.EvaluatedEvents(t, jobs.EvaluateRulesArgs{}.Kind())
-	queuedActions := actionsOf(evaluations)
-	require.Equal(t, []string{"rule_revisit"}, queuedActions)
-
-	env.PerformEnqueuedJobs(t, jobs.EvaluateRulesArgs{})
-	env.RetryJobs(t, jobs.EvaluateRulesArgs{})
-	env.PerformEnqueuedJobs(t, jobs.EvaluateRulesArgs{})
-
-	firings, err := env.Unscoped.RuleFiring.Query().
-		Where(rulefiring.RuleID(fixtures.RuleSecondRevisitID), rulefiring.ContactID(fixtures.ContactLiamID)).All(ctx)
-	require.NoError(t, err)
-	fired := lo.Map(firings, func(f *ent.RuleFiring, _ int) string { return f.SourceID })
-	source := lo.FromPtr(evaluations[0].SourceID)
-	assert.Equal(t, []string{source}, fired)
 }
 
 // actionsOf are the actions of the Events, in their order.

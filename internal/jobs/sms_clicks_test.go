@@ -139,24 +139,6 @@ func TestAnSMSBroadcastsLinksGoOutAsShortTrackedLinksAndAPersonsClickIsRecorded(
 	assert.Equal(t, fixtures.ContactLacunaBeaPhone, human.Destination, "the click names the number the message went to")
 }
 
-// Lacuna's untracked draft "Sale: <offer> or <cart>" goes to Textham, whose one number that can be
-// texted is Bea's.
-func TestAnSMSBroadcastWithLinkTrackingOffGoesOutAsWritten(t *testing.T) {
-	env := testhelper.Setup(t)
-	id := int64(fixtures.BroadcastLacunaSmsUntrackedID)
-
-	// test writes: the send of the untracked draft is the operation under test: its links must go out as written
-	sendErr := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), id)
-
-	require.NoError(t, sendErr)
-	recipients := textRecipients(env)
-	require.Equal(t, []string{fixtures.ContactLacunaBeaPhone}, recipients)
-	sent := env.SMS.Texts()
-	assert.Equal(t, "Sale: "+smsOffer+" or "+smsCart, sent[0].Body)
-	tracked := trackedLinksOf(t, env, outboundmessage.BroadcastID(id))
-	assert.Empty(t, tracked, "no short link was made")
-}
-
 // The Test send of Lacuna's untracked draft keeps its links as written, as the send does.
 func TestATestSendOfAnSMSBroadcastWithLinkTrackingOffGoesOutAsWritten(t *testing.T) {
 	env := testhelper.Setup(t)

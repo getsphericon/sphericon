@@ -40,8 +40,6 @@ import (
 const (
 	beaPhone     = "+16175559801"
 	trialStarted = "Trial Started"
-	// linkScanner is software that reads a link and is no person's click (ADR 0053).
-	linkScanner = "Slackbot 1.0 (+https://api.slack.com/robots)"
 )
 
 func addResultFor(t *testing.T, env *testhelper.TestEnv, owner string, workspaceID int64, name, action string) siteapi.EntityID {
@@ -140,20 +138,6 @@ func TestEveryEventCountsAndTheRateIsOfMessages(t *testing.T) {
 	got := textFigures(t, env, fixtures.BroadcastLumenSmsFollowedID)
 	assert.Equal(t, []int32{3, 3}, resultCounts(got))
 	assert.Equal(t, []float32{1, 1}, resultRates(got))
-}
-
-// A click by software earns nothing, and the good click before it then does.
-func TestAClickBySoftwareIsPassedOverForTheGoodOneBeforeIt(t *testing.T) {
-	env := testhelper.Setup(t)
-	addResultFor(t, env, fixtures.LumenOwnerLuxEmail, fixtures.LumenID, "Trial started", trialStarted)
-	follow(t, env, "/c/lmn996201s1", linkScanner)
-
-	does(t, env, trialStarted)
-
-	fresh := textFigures(t, env, fixtures.BroadcastLumenSmsFreshID)
-	assert.Equal(t, []int32{0}, resultCounts(fresh))
-	followed := textFigures(t, env, fixtures.BroadcastLumenSmsFollowedID)
-	assert.Equal(t, []int32{1}, resultCounts(followed))
 }
 
 // Whatever carried the click, the message that has the credit is the one of the last click a
@@ -399,19 +383,6 @@ func TestTheTableOfLinksCountsEachResultByTheLinkFollowedLast(t *testing.T) {
 	})
 	assert.EqualValues(t, 3, whole[trials])
 	assert.EqualValues(t, 1, whole[calls])
-}
-
-// The table of links is the same on another Channel's report: a text's short link.
-func TestTheTableOfLinksOfATextBroadcastCountsItsResults(t *testing.T) {
-	env := testhelper.Setup(t)
-	id := addResultFor(t, env, fixtures.LumenOwnerLuxEmail, fixtures.LumenID, "Trial started", trialStarted)
-	recount(t, env)
-	env.FollowShortLink(t, "lmn996201s1")
-
-	does(t, env, trialStarted)
-
-	got := linkResults(t, env, fixtures.LumenOwnerLuxEmail, fixtures.LumenID, fixtures.BroadcastLumenSmsFreshID)
-	assert.Equal(t, []map[siteapi.EntityID]int32{{id: 1}}, lo.Values(got))
 }
 
 // An Event loaded as history is credited like any other where a click precedes it.

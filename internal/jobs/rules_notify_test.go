@@ -267,8 +267,8 @@ func TestANotifyRunsForAContactWhoRefusedTheWorkspacesMail(t *testing.T) {
 	env := testhelper.Setup(t)
 	notifyRule(t, env, notifyMembers[:1], "hello")
 
-	// Dora unsubscribed from the Workspace's mail in the fixtures; the Notice is not the Workspace's mail.
-	f := fireNotify(t, env, fixtures.ContactAliceID, "evt-1", nil)
+	// Scarlett unsubscribed from everything in the fixtures; the Notice is not the Workspace's mail.
+	f := fireNotify(t, env, fixtures.ContactUnsubscribedEverythingID, "evt-1", nil)
 
 	assert.Equal(t, ruleaction.Succeeded, f.Results[0].Status)
 	assert.Equal(t, []string{ownerAddress}, recipients(env))

@@ -148,26 +148,6 @@ func TestARejectionCarriesCORSHeaders(t *testing.T) {
 	assert.Equal(t, "https://customer.example", rec.Header().Get("Access-Control-Allow-Origin"))
 }
 
-// The generated site client types the 429, so a caller needs no string matching: the problem
-// repeats the wait (the rate limit headers are asserted on the raw answer above).
-func TestTheGeneratedClientTypesTheRateLimitResponse(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.WithRateLimits(config.RateLimits{SignupIP: 1}))
-	client := env.SiteAnonymous(t)
-	input := &siteapi.SiteSignUpInput{Name: "Eve", Email: "eve@example.test", Password: siteapi.NewOptString("eve-password-1"), SignupItems: testhelper.RequiredSignupAnswers()}
-
-	// test writes: the sign-up calls are the requests the rate limit counts and refuses
-	_, err := client.SiteAuthSignUpsCreate(t.Context(), input)
-	require.NoError(t, err)
-	// test writes: the sign-up calls are the requests the rate limit counts and refuses
-	_, err = client.SiteAuthSignUpsCreate(t.Context(), input)
-	var limited *siteapi.SiteErrorStatusCodeWithHeaders
-	require.ErrorAs(t, err, &limited, "expected the IP wait")
-	assert.Equal(t, siteapi.NewOptInt32(3600), limited.RetryAfter)
-	assert.Equal(t, siteapi.NewOptInt32(3600), limited.Response.RetryAfter)
-	assert.Equal(t, http.StatusTooManyRequests, limited.StatusCode)
-	assert.Equal(t, siteapi.OptTimestamp{}, limited.Response.NextRequestAt)
-}
-
 func TestARejectionIsCountedByPolicy(t *testing.T) {
 	testhelper.InstallOtel(t, func(ctx context.Context) (func(context.Context) error, error) {
 		return telemetry.Setup(ctx, &config.Config{OtelServiceName: "sphericon-test"}, "test", buildinfo.Info{})

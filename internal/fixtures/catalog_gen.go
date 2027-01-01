@@ -3307,8 +3307,6 @@ const (
 	AutomationRunPgRecoveryEventDanaID = 1080150
 	// AutomationRunPgRecoveryNoEventDoraID is from fixtures/automation_runs.
 	AutomationRunPgRecoveryNoEventDoraID = 1080151
-	// AutomationRunPgRecoveryPiaID is from fixtures/automation_runs.
-	AutomationRunPgRecoveryPiaID = 1020003
 	// AutomationRunPublishEditableBobID is from fixtures/automation_runs.
 	AutomationRunPublishEditableBobID = 1080141
 	// AutomationRunPublishGreetingCarolID is from fixtures/automation_runs.
@@ -5053,10 +5051,6 @@ const (
 	BroadcastInitechSendingSoloID = 302
 	// BroadcastInitechSendingSoloName is from fixtures/broadcasts.
 	BroadcastInitechSendingSoloName = "Initech reminder"
-	// BroadcastJcCapGreetingID is from fixtures/broadcasts.
-	BroadcastJcCapGreetingID = 919700
-	// BroadcastJcCapGreetingName is from fixtures/broadcasts.
-	BroadcastJcCapGreetingName = "Jc cap greeting"
 	// BroadcastJcCapNewsID is from fixtures/broadcasts.
 	BroadcastJcCapNewsID = 928230
 	// BroadcastJcCapNewsName is from fixtures/broadcasts.
@@ -5257,10 +5251,6 @@ const (
 	BroadcastMutedDraftID = 903200
 	// BroadcastMutedDraftName is from fixtures/broadcasts.
 	BroadcastMutedDraftName = "Muted draft"
-	// BroadcastMutedUID is from fixtures/broadcasts.
-	BroadcastMutedUID = 903203
-	// BroadcastMutedUName is from fixtures/broadcasts.
-	BroadcastMutedUName = "Muted U"
 	// BroadcastNextdayAllID is from fixtures/broadcasts.
 	BroadcastNextdayAllID = 977401
 	// BroadcastNextdayAllName is from fixtures/broadcasts.
@@ -9957,10 +9947,6 @@ const (
 	ContactMutedCarolEmail = "carol@muted.example.com"
 	// ContactMutedCarolID is from fixtures/contacts.
 	ContactMutedCarolID = 903212
-	// ContactMutedUnaEmail is from fixtures/contacts.
-	ContactMutedUnaEmail = "una@muted.example.com"
-	// ContactMutedUnaID is from fixtures/contacts.
-	ContactMutedUnaID = 903213
 	// ContactNextdayAnnEmail is from fixtures/contacts.
 	ContactNextdayAnnEmail = "ann@nextday.example.com"
 	// ContactNextdayAnnID is from fixtures/contacts.
@@ -10501,10 +10487,6 @@ const (
 	ContactPayGoalDoraEmail = "dora@paygoal.example"
 	// ContactPayGoalDoraID is from fixtures/contacts.
 	ContactPayGoalDoraID = 1080151
-	// ContactPayGoalPiaEmail is from fixtures/contacts.
-	ContactPayGoalPiaEmail = "pia@paygoal.example"
-	// ContactPayGoalPiaID is from fixtures/contacts.
-	ContactPayGoalPiaID = 1020006
 	// ContactPaymentFailedEmail is from fixtures/contacts.
 	ContactPaymentFailedEmail = "payment.failed@codebasics.dev"
 	// ContactPaymentFailedID is from fixtures/contacts.
@@ -23687,10 +23669,6 @@ const (
 	SegmentHistoricAllID = 947900
 	// SegmentHistoricAllName is from fixtures/segments.
 	SegmentHistoricAllName = "All contacts"
-	// SegmentJcCapAllID is from fixtures/segments.
-	SegmentJcCapAllID = 919700
-	// SegmentJcCapAllName is from fixtures/segments.
-	SegmentJcCapAllName = "All contacts"
 	// SegmentJcWindowAllID is from fixtures/segments.
 	SegmentJcWindowAllID = 928030
 	// SegmentJcWindowAllName is from fixtures/segments.
@@ -28209,10 +28187,6 @@ const (
 	UnsubscribeLeavingBroadcastsDestination = "left@leaving.test"
 	// UnsubscribeLeavingBroadcastsID is from fixtures/unsubscribes.
 	UnsubscribeLeavingBroadcastsID = 4800004
-	// UnsubscribeMutedUnaDestination is from fixtures/unsubscribes.
-	UnsubscribeMutedUnaDestination = "una@muted.example.com"
-	// UnsubscribeMutedUnaID is from fixtures/unsubscribes.
-	UnsubscribeMutedUnaID = 903201
 	// UnsubscribeOptinBroadcastOptOutDestination is from fixtures/unsubscribes.
 	UnsubscribeOptinBroadcastOptOutDestination = "bcast@optin.test"
 	// UnsubscribeOptinBroadcastOptOutID is from fixtures/unsubscribes.

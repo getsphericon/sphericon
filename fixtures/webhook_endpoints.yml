@@ -350,7 +350,7 @@
   workspace_id: 985000
   api_version: "RAW='2026-12-10'"
 # JcPostlessObserved's endpoint, subscribed to the Needs attention changes before the test starts:
-# TestAWorkspaceAlreadyWithoutAPostalAddressDeliversItOnTheNextRun (internal/jobs) reads what it receives.
+# TestAMissingPostalAddressDeliversTheWorkspace (internal/jobs) reads what it receives.
 - id: 928000 # fixture: WebhookJcPostlessObserved
   revision: 1
   url: https://postless-observed.test/webhooks/sphericon

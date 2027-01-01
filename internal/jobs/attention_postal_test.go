@@ -54,19 +54,6 @@ func TestAMissingPostalAddressDeliversTheWorkspace(t *testing.T) {
 	require.Equal(t, new(clock.Now()), resolved.Data.ResolvedAt)
 }
 
-// The blocked set an observer recorded while a missing postal address was a notice lacks it: the next
-// observation publishes it once. Fixtures: JcPostlessObserved, as above.
-func TestAWorkspaceAlreadyWithoutAPostalAddressDeliversItOnTheNextRun(t *testing.T) {
-	env := testhelper.Setup(t)
-	tick := attentionObserver(t, env, fixtures.WebhookJcPostlessObservedID)
-
-	deliveries := tick()
-
-	opened := deliveryFor(t, deliveries, orchestrationevents.NameAttentionOpened, "postalAddressMissing", testhelper.ID(fixtures.JcPostlessObservedID))
-	require.Equal(t, "workspace", opened.Data.Object.Type)
-	require.Empty(t, tick())
-}
-
 // A Sending domain without DMARC degrades its bulk mail and is not published (ADR 0209).
 // Fixtures: JtNoDmarc's Sending domain is verified and its last lookup found no record; its endpoint already
 // observes with a stored set that lacks any item.

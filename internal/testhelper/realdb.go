@@ -1,13 +1,10 @@
 package testhelper
 
 import (
-	"bytes"
 	"context"
 	"crypto/rand"
 	"database/sql"
-	"encoding/binary"
 	"fmt"
-	"hash/fnv"
 	"net/url"
 	"os/exec"
 	"strings"
@@ -22,7 +19,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
-	"github.com/getsphericon/sphericon/internal/infra/postgres"
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
 )
 
@@ -253,29 +249,6 @@ func openBaseline() (baselineHandle, error) {
 		return baselineHandle{}, err
 	}
 	return baselineHandle{name: name, url: dsn, shared: shared, lease: leased}, nil
-}
-
-// BaselineLeaseHeld tells whether this process still holds the lease of the worker its RealDB
-// clones are made from: the advisory lock dbcleaner takes on the worker's name (the FNV-64a of
-// "worker:<name>", split by the server into its class and object ids), which the server drops
-// with the session that took it. A test of the harness asks it after a garbage collection.
-func BaselineLeaseHeld(t *testing.T) bool {
-	t.Helper()
-	base := baselineDB(t)
-	admin, err := sql.Open("pgx", base.shared)
-	require.NoError(t, err)
-	defer cleanup.Close(admin, "BaselineLeaseHeld admin")
-
-	// dbcleaner takes the lease as an advisory lock on the shared database, keyed by the FNV-64a
-	// hash of "worker:<name>" read as a signed bigint (its key derivation is unexported).
-	h := fnv.New64a()
-	_, err = h.Write([]byte("worker:" + base.name))
-	require.NoError(t, err)
-	var key int64
-	require.NoError(t, binary.Read(bytes.NewReader(h.Sum(nil)), binary.BigEndian, &key))
-	holders, err := postgres.LockHolders(t.Context(), admin, key, 0)
-	require.NoError(t, err)
-	return len(holders) > 0
 }
 
 // dropDatabase drops the database name, closing the sessions still connected to it.

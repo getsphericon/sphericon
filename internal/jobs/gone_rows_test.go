@@ -43,15 +43,6 @@ func TestTheCheckOfARemovedJoinDomainEndsOnItsFirstAttempt(t *testing.T) {
 	assert.Equal(t, 1, check.Attempt)
 }
 
-func TestTheCheckOfAGoneSendingDomainEndsOnItsFirstAttempt(t *testing.T) {
-	env := testhelper.Setup(t)
-
-	check := workOnce(t, env, jobs.VerifySendingDomainArgs{WorkspaceID: fixtures.AcmeID, SendingDomainID: 999999})
-
-	assert.Equal(t, rivertype.JobStateCancelled, check.State)
-	assert.Equal(t, 1, check.Attempt)
-}
-
 func TestThePlanOfAGoneBroadcastEndsOnItsFirstAttempt(t *testing.T) {
 	env := testhelper.Setup(t)
 

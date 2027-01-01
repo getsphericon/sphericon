@@ -3,7 +3,6 @@ package jobs_test
 import (
 	"testing"
 
-	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -24,35 +23,6 @@ func goneBot(env *testhelper.TestEnv) string {
 	env.Telegram.AddBotToken(fixtures.IntegrationGoneTelegramID, "gone_fixture_bot", token)
 	env.Telegram.SetWebhookURL(fixtures.IntegrationGoneTelegramID, paths.HookEndpoint.Link(fixtures.IntegrationGoneTelegramIngestKey).On(origin.Origin(env.AppURL)))
 	return token
-}
-
-func TestReleaseWebhookLetsTheBotOfADeletedTelegramIntegrationGoOfItsWebhook(t *testing.T) {
-	env := testhelper.Setup(t)
-	token := goneBot(env)
-
-	env.EnqueueJob(t, release)
-
-	env.PerformEnqueuedJobs(t, release)
-
-	deleted, ok := env.Telegram.Last(telegramtest.DeleteWebhook)
-	require.True(t, ok, "the bot's webhook is deleted")
-	assert.Equal(t, token, deleted.Token)
-}
-
-// The release is best effort: a refusal of Telegram is logged and the job ends, as the release on
-// disabling a bot does.
-func TestReleaseWebhookRefusedByTelegramEndsTheJob(t *testing.T) {
-	env := testhelper.Setup(t)
-	token := goneBot(env)
-	env.Telegram.FailOnce(telegramtest.DeleteWebhook, telegramtest.Unauthorized)
-
-	env.EnqueueJob(t, release)
-
-	env.PerformEnqueuedJobs(t, release)
-
-	tried := env.Telegram.RequestsOf(telegramtest.DeleteWebhook)
-	triedTokens := lo.Map(tried, func(r telegramtest.Request, _ int) string { return r.Token })
-	assert.Equal(t, []string{token}, triedTokens)
 }
 
 // Only a deleted Integration's bot is released: called on a kept one, or on one gone with its

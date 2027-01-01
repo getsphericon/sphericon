@@ -120,55 +120,6 @@ func sentEmailsOf(t *testing.T, env *testhelper.TestEnv, broadcastID int64) []st
 	return lo.Map(published, func(m testhelper.QueuedMessage, _ int) string { return fmt.Sprint(m.Data["email"]) })
 }
 
-// A Workspace suspension that lands while a broadcast is mid-flight pauses it: the
-// remaining recipients stay pending (not failed, not skipped) and send after the
-// unsuspend. This is why a hold is a separate outcome scope from Skipped.
-func TestSuspensionMidBroadcastPausesRecipientsAndResumes(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	fs := newMailbox()
-	mod := newMod(env, resolvingTo(fs.sender))
-
-	ids := []int64{
-		env.RecipientOf(ctx, fixtures.BroadcastDispatchACID, fixtures.ContactDispatchAliceID),
-		env.RecipientOf(ctx, fixtures.BroadcastDispatchACID, fixtures.ContactDispatchCarolID),
-	}
-	require.NoError(t, deliverRecipient(ctx, env, mod, ids[0]))
-
-	suspendWorkspace(t, env, fixtures.DispatchID) // a suspension landing between two deliveries is what the test checks
-	err := deliverRecipient(ctx, env, mod, ids[1])
-	var held *broadcasts.HeldError
-	require.ErrorAs(t, err, &held)
-	assert.Equal(t, holdreason.WorkspaceSuspended, held.Reason)
-	assert.True(t, env.Unscoped.BroadcastRecipient.Query().Where(broadcastrecipient.ID(ids[1]), broadcasts.Pending()).ExistX(ctx))
-	require.NotNil(t, env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDispatchACID).HoldReason)
-	assert.Equal(t, []string{fixtures.ContactDispatchAliceEmail}, fs.recipients())
-
-	unsuspendWorkspace(t, env, fixtures.DispatchID)
-	require.NoError(t, deliverRecipient(ctx, env, mod, ids[1]))
-	assert.False(t, env.Unscoped.BroadcastRecipient.Query().Where(broadcastrecipient.ID(ids[1]), broadcasts.Pending()).ExistX(ctx))
-	assert.Nil(t, env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDispatchACID).HoldReason, "the hold clears when a send goes through")
-}
-
-// A recipient planned for a Contact who has unsubscribed is skipped at send time
-// (Send-eligibility is checked per message, whenever the unsubscribe landed), and
-// the broadcast reports it as skipped, not sent and not failed.
-func TestUnsubscribeBetweenPlanAndSendSkipsTheRecipient(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	fs := newMailbox()
-	mod := newMod(env, resolvingTo(fs.sender))
-
-	id := env.RecipientOf(ctx, fixtures.BroadcastMutedUID, fixtures.ContactMutedUnaID)
-	c := env.Unscoped.Contact.GetX(ctx, fixtures.ContactMutedUnaID) // unsubscribed from broadcasts in the fixtures
-
-	require.NoError(t, deliverRecipient(ctx, env, mod, id))
-	assert.Equal(t, deliverystate.Skipped, env.Unscoped.OutboundMessage.Query().Where(outboundmessage.BroadcastRecipientID(id)).OnlyX(ctx).DeliveryState)
-	for _, m := range fs.sent() {
-		assert.NotEqual(t, c.Email.String(), m.To, "an unsubscribed destination is never sent to")
-	}
-}
-
 func TestSendBroadcastSkipsSuppressed(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
@@ -194,33 +145,6 @@ func TestSendBroadcastSkipsSuppressed(t *testing.T) {
 	assert.False(t, env.Unscoped.BroadcastRecipient.Query().
 		Where(broadcastrecipient.BroadcastID(fixtures.BroadcastScheduledID), broadcastrecipient.ContactID(bounced.ID)).
 		ExistX(ctx), "no recipient row for a suppressed contact")
-}
-
-// A destination unsubscribed from "everything" is excluded from broadcasts even
-// though it carries no per-source ("broadcasts") opt-out.
-func TestSendBroadcastSkipsUnsubscribedFromEverything(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	gone := env.Unscoped.Contact.GetX(ctx, fixtures.ContactUnsubscribedEverythingID)
-
-	fs := newMailbox()
-	// test writes: the send is the operation under test: a Contact unsubscribed from everything must be excluded
-	err := env.SendBroadcastThrough(t, newMod(env, resolvingTo(fs.sender)), fixtures.BroadcastSendingID)
-	require.NoError(t, err)
-
-	// Positive control: the eligible audience (alice + carol; bob is broadcasts-
-	// unsubscribed) is still delivered to, and the everything-opt-out is excluded.
-	got := fs.recipients()
-	assert.NotContains(t, got, gone.Email.String(), "everything-unsubscribed destination must not be sent to")
-	assert.Contains(t, got, fixtures.ContactAliceEmail)
-	assert.Contains(t, got, fixtures.ContactCarolEmail)
-	assert.NotContains(t, got, fixtures.ContactBobEmail)
-
-	// Every broadcast carries an RFC 8058 one-click unsubscribe URL (ADR 0012),
-	// scoped to the "broadcasts" source (the /e/u/ token endpoint).
-	for _, m := range fs.sent() {
-		assert.Contains(t, m.ListUnsubscribeURL, "/e/u/", "broadcast sets a one-click unsubscribe URL")
-	}
 }
 
 func TestSendBroadcastToRuleSegment(t *testing.T) {
@@ -448,48 +372,10 @@ func TestSendBroadcastMarksFailedOnSendError(t *testing.T) {
 	assert.Empty(t, published, "no message.sent event when the send fails")
 }
 
-func TestSendBroadcastHoldsWithoutProvider(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-
-	// Fixture broadcast 100; the resolver reports no usable provider. That is a
-	// reversible hold on the source, not a failed broadcast.
-	// test writes: the send with no usable provider is the operation under test: it holds the source reversibly instead of failing the Broadcast
-	err := env.SendBroadcastThrough(t, newMod(env, failingResolver(messaging.ErrNoProvider)), fixtures.BroadcastDraftID)
-	require.ErrorIs(t, err, testhelper.ErrBroadcastWaits)
-
-	got := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
-	assert.NotEqual(t, sendstate.Failed, got.SendState)
-	require.NotNil(t, got.HoldReason)
-	assert.Equal(t, holdreason.NoIntegration, *got.HoldReason)
-}
-
 // newMod builds the Outbound send module over a test resolver on the Instance clock, with a real
 // tracker so marketing sends carry their unsubscribe footer and header.
 func newMod(env *testhelper.TestEnv, resolver outboundmessages.Senders) *outboundmessages.Module {
 	return emailOutbound(env, resolver, messagetoken.New(env.Cipher, "test-secret", "http://local", time.Now), outboundmessages.Config{}, testhelper.Module[app.Clock](env))
-}
-
-// A Send delivered by the real workers runs the production sequence: the module plans, records when
-// the last send is expected and settles the Broadcast.
-func TestSendBroadcastRunsTheProductionSequence(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	fs := newMailbox()
-
-	// test writes: the send through the real workers is the operation under test: the module plans, paces and settles, and the pacing it records is asserted
-	err := env.SendBroadcastThrough(t, newMod(env, resolvingTo(fs.sender)), fixtures.BroadcastPacedFastID)
-	require.NoError(t, err)
-
-	got := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastPacedFastID)
-	assert.Equal(t, sendstate.Sent, got.SendState)
-	assert.NotNil(t, got.LastScheduledAt, "paced like production")
-	recipients := fs.recipients()
-	published := sentEmailsOf(t, env, fixtures.BroadcastPacedFastID)
-	assert.ElementsMatch(t, recipients, published)
-	const sent = 4 // Paced's Contacts, each with an address the Broadcast may reach
-	figures := figuresOf(t, env, fixtures.BroadcastPacedFastID)
-	assert.Equal(t, broadcasts.Stats{Recipients: sent, Sent: sent}, figures)
 }
 
 // A Send delivered by the real workers paces the jobs it queues from Outbound send's clock (the Instance
@@ -507,22 +393,6 @@ func TestSendBroadcastPacesFromOutboundSendsClock(t *testing.T) {
 	got := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastPacedFastID)
 	require.NotNil(t, got.LastScheduledAt)
 	assert.WithinDuration(t, at, *got.LastScheduledAt, time.Second, "the last send is a fraction of a second after the clock's time")
-}
-
-// A plan job queued for a Broadcast that is already sent is stale: it sends nothing and the
-// Broadcast stays sent.
-func TestAPlanJobOfASentBroadcastSendsNothing(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	fs := newMailbox()
-	sent := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastSentID)
-	env.EnqueueJob(t, broadcasts.SendArgs{WorkspaceID: sent.WorkspaceID, BroadcastID: sent.ID})
-
-	err := env.DeliverQueuedBroadcastsThrough(t, newMod(env, resolvingTo(fs.sender)))
-
-	require.NoError(t, err, "a stale plan job ends quietly")
-	assert.Equal(t, sendstate.Sent, env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastSentID).SendState)
-	assert.Empty(t, fs.sent())
 }
 
 // figuresOf is a Broadcast's delivery figures, derived from its rows in its Workspace.

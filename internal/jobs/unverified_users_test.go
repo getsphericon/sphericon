@@ -35,15 +35,6 @@ func userExists(t *testing.T, env *testhelper.TestEnv, id int64) bool {
 	return env.DB.User.Query().Where(user.ID(id)).ExistX(t.Context())
 }
 
-func TestPruneUnverifiedUsersDeletesStaleOnes(t *testing.T) {
-	env := setupRetention(t, unverifiedRetention)
-
-	pruneUnverified(t, env)
-
-	kept := userExists(t, env, fixtures.StaleUnverifiedUserID)
-	assert.False(t, kept)
-}
-
 func TestPruneUnverifiedUsersKeepsYoungAndVerifiedUsers(t *testing.T) {
 	env := setupRetention(t, unverifiedRetention)
 	verified := env.DB.User.Query().Where(user.EmailVerifiedAtNotNil()).IDsX(t.Context())

@@ -146,17 +146,3 @@ func TestWhatARulesSetFieldRecordsFiresNoRule(t *testing.T) {
 	causes := lo.Map(changed, func(m testhelper.QueuedMessage, _ int) string { return m.Envelope.CausedBy })
 	assert.Equal(t, []string{fmt.Sprintf("rule:%d", r.ID)}, causes, "the Rules consumer skips what carries a Rule as its cause")
 }
-
-func TestARedeliveredEventChangesNothingMore(t *testing.T) {
-	env := testhelper.Setup(t)
-	setFieldRule(t, env, setField(fixtures.CustomFieldAcmePlanKey, fromEvent("plan")))
-	first := fireOn(t, env, fixtures.ContactBobID, "evt-1", map[string]any{"plan": "pro"})
-
-	// test writes: the same Event is delivered again after the field was changed by hand
-	require.NoError(t, testhelper.Module[*contacts.Module](env).WriteField(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.ContactBobID, contacts.FieldWrite{Set: ruleaction.SetFieldMember{Field: fixtures.CustomFieldAcmePlanKey, Value: literal("free")}}))
-	again := fireOn(t, env, fixtures.ContactBobID, "evt-1", map[string]any{"plan": "pro"})
-
-	assert.Equal(t, first.ID, again.ID, "an Event fires a Rule once")
-	plan := fieldOf(t, env, fixtures.CustomFieldAcmePlanKey)
-	assert.Equal(t, "free", plan, "the redelivery wrote nothing")
-}

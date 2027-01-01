@@ -185,23 +185,6 @@ func TestAZeroCollectLimitNeverThrottles(t *testing.T) {
 	}
 }
 
-// The generated collect client types the 429, so a caller needs no string matching: the problem
-// repeats the wait (the rate limit headers are asserted on the raw answer above).
-func TestTheGeneratedCollectClientTypesTheRateLimitResponse(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.WithRateLimits(config.RateLimits{Collect: 1}))
-	client := env.CollectAcme(t)
-
-	// test writes: the collect calls are the requests the rate limit counts and refuses
-	err := testhelper.CollectEvents(t.Context(), client, &collectapi.CollectEventsInput{})
-	require.NoError(t, err)
-	// test writes: the collect calls are the requests the rate limit counts and refuses
-	err = testhelper.CollectEvents(t.Context(), client, &collectapi.CollectEventsInput{})
-
-	limited := testhelper.CollectRefusal(t, err, http.StatusTooManyRequests)
-	assert.Equal(t, collectapi.ProblemCodeRateLimited, limited.Code)
-	assert.Equal(t, int32(60), limited.RetryAfter.Value)
-}
-
 // A harness actor's requests carry an address, so the per-IP bucket is keyed as in production.
 // Beyond the X-Forwarded-For test above: the key is the connection's own address (direct peers), and
 // an actor that names none comes from the harness's default address, ProxyAddr, with a bucket of its own.

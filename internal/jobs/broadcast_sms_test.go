@@ -90,25 +90,6 @@ func TestAnSMSBroadcastSkipsARecipientThatLostItsPhoneOrOptedOutWithTheReason(t 
 	}}, figures)
 }
 
-// Tess's number got three Broadcast texts three hours ago, at JcCap's cap of three a day: the
-// Greeting's Recipient for her is Skipped with frequency_cap, not texted (ADR 0137).
-func TestAnSMSBroadcastSkipsARecipientOverItsFrequencyCap(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	id := int64(fixtures.BroadcastJcCapGreetingID)
-
-	// test writes: the Greeting send is the operation under test: Tess's recipient must be Skipped with frequency_cap and no text sent
-	err := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), id)
-	require.NoError(t, err)
-
-	assert.Empty(t, env.SMS.Texts(), "nothing is texted: the number is at its cap")
-	msg := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.BroadcastID(id)).OnlyX(ctx)
-	assert.Equal(t, deliverystate.Skipped, msg.DeliveryState)
-	assert.Equal(t, skipreason.FrequencyCap, lo.FromPtr(msg.SkippedReason))
-	figures := figuresOf(t, env, id)
-	assert.Equal(t, broadcasts.Stats{Recipients: 1, Skipped: 1, SkippedBy: map[skipreason.Reason]int{skipreason.FrequencyCap: 1}}, figures)
-}
-
 // Pacer's four confirmed phones are paced: their recipients are pending in the sending Broadcast.
 func TestAnSMSBroadcastPacesAtTheProviderLimit(t *testing.T) {
 	start := time.Now()

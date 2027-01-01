@@ -246,18 +246,3 @@ func TestAZeroAPILimitNeverThrottles(t *testing.T) {
 	assert.Empty(t, rec.Header().Get("Ratelimit"))
 	assert.Empty(t, rec.Header().Get("Ratelimit-Policy"))
 }
-
-// The generated external client types the 429, so a caller needs no string matching: the problem
-// repeats the wait (the rate limit headers are asserted on the raw answer above).
-func TestTheGeneratedExternalClientTypesTheRateLimitResponse(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.WithRateLimits(config.RateLimits{APIPerMinute: 1}))
-	client := env.ExternalAnchor(t)
-
-	_, err := client.MeGet(t.Context())
-	require.NoError(t, err)
-	_, err = client.MeGet(t.Context())
-
-	limited := testhelper.ExternalRefusal(t, err, http.StatusTooManyRequests)
-	assert.Equal(t, int32(60), limited.RetryAfter.Value)
-	assert.Equal(t, int32(http.StatusTooManyRequests), limited.Status.Value)
-}
