@@ -4806,6 +4806,7 @@
 - id: 3100140 # fixture: ContactErasingInterruptedBen
   source: manual
   revision: 1
+  subject_id: interrupted-ben
   email: ben@erasinginterrupted.test
   first_name: Ben
   workspace_id: 3100140
@@ -4814,6 +4815,7 @@
 - id: 3100141 # fixture: ContactErasingInterruptedCal
   source: manual
   revision: 1
+  subject_id: interrupted-cal
   email: cal@erasinginterrupted.test
   first_name: Cal
   workspace_id: 3100140
@@ -8057,5 +8059,13 @@
   phone: '+16175553504'
   first_name: Quinn
   workspace_id: 3500000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4500000 # fixture: ContactReread
+  source: manual
+  revision: 2
+  email: ann@reread.test
+  first_name: Ann
+  workspace_id: 4500000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'

@@ -1760,3 +1760,9 @@
   provider_sandbox: false
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+- id: 4500000
+  connection_id: 4500000
+  workspace_id: 4500000
+  provider_sandbox: false
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

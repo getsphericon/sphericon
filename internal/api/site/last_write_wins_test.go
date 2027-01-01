@@ -16,8 +16,8 @@ import (
 
 // A frontend write names no revision (ADR 0205): a body that is the resource as a form read it
 // carries the revision read (ADR 0206), and the server compares none of it, so the write goes over
-// whatever revision the resource is at and the last write wins. The body of each test below carries a
-// revision before the stored one, as a form read before somebody else's save, and its write goes through.
+// whatever revision the resource is at and the last write wins. The rows of the Workspace Reread are at their
+// second revision, and each body below carries the first, as a form read before somebody else's save.
 
 // asRead is a revision as a body that is the resource as read carries it.
 func asRead[R ~int | ~int64](revision R) jx.Raw {
@@ -27,12 +27,11 @@ func asRead[R ~int | ~int64](revision R) jx.Raw {
 // A Workspace setting, edited on the scope's own row (Scoped.EditWorkspaceAt).
 func TestSiteWorkspacesUpdateOnAnOldRevisionWritesOverANewerOne(t *testing.T) {
 	env := testhelper.Setup(t)
-	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	read := env.WorkspaceRevision(t.Context(), t, fixtures.AcmeID) - 1
-	params := siteapi.SiteWorkspacesUpdateParams{WorkspaceID: eid(fixtures.AcmeID)}
-	form := &siteapi.SiteUpdateWorkspaceInput{Name: "Acme", Timezone: siteapi.NewOptTimeZoneName("Asia/Tokyo"), Revision: asRead(read)}
+	rita := env.SiteActor(t, fixtures.RereadOwnerEmail)
+	params := siteapi.SiteWorkspacesUpdateParams{WorkspaceID: eid(fixtures.RereadID)}
+	form := &siteapi.SiteUpdateWorkspaceInput{Name: fixtures.RereadName, Timezone: siteapi.NewOptTimeZoneName("Asia/Tokyo"), Revision: asRead(1)}
 
-	updated, err := john.SiteWorkspacesUpdate(t.Context(), form, params)
+	updated, err := rita.SiteWorkspacesUpdate(t.Context(), form, params)
 
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.TimeZoneName("Asia/Tokyo"), updated.Workspace.Timezone)
@@ -41,12 +40,11 @@ func TestSiteWorkspacesUpdateOnAnOldRevisionWritesOverANewerOne(t *testing.T) {
 // A setting of the Workspace, one of its singletons.
 func TestSiteWorkspacesSetVerifiedAddressRuleOnAnOldRevisionWritesOverANewerOne(t *testing.T) {
 	env := testhelper.Setup(t)
-	olga := env.SiteActor(t, fixtures.OptinOwnerOlgaEmail)
-	read := env.WorkspaceRevision(t.Context(), t, fixtures.OptinID) - 1
-	params := siteapi.SiteWorkspacesSetVerifiedAddressRuleParams{WorkspaceID: eid(fixtures.OptinID)}
-	form := &siteapi.SiteSetVerifiedAddressRuleInput{Revision: asRead(read), RequireVerifiedAddress: true}
+	rita := env.SiteActor(t, fixtures.RereadOwnerEmail)
+	params := siteapi.SiteWorkspacesSetVerifiedAddressRuleParams{WorkspaceID: eid(fixtures.RereadID)}
+	form := &siteapi.SiteSetVerifiedAddressRuleInput{Revision: asRead(1), RequireVerifiedAddress: true}
 
-	rule, err := olga.SiteWorkspacesSetVerifiedAddressRule(t.Context(), form, params)
+	rule, err := rita.SiteWorkspacesSetVerifiedAddressRule(t.Context(), form, params)
 
 	require.NoError(t, err)
 	assert.True(t, rule.RequireVerifiedAddress)
@@ -55,29 +53,27 @@ func TestSiteWorkspacesSetVerifiedAddressRuleOnAnOldRevisionWritesOverANewerOne(
 // An edit of a Custom field, one of an entity (EditAt).
 func TestSiteCustomFieldsUpdateOnAnOldRevisionWritesOverANewerOne(t *testing.T) {
 	env := testhelper.Setup(t)
-	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	plan := env.Unscoped.CustomField.GetX(t.Context(), fixtures.CustomFieldAcmePlanID)
-	params := siteapi.SiteCustomFieldsUpdateParams{WorkspaceID: eid(fixtures.AcmeID), CustomFieldID: eid(fixtures.CustomFieldAcmePlanID)}
-	form := &siteapi.SiteUpdateCustomFieldInput{Revision: asRead(plan.Revision - 1), Name: siteapi.NewOptName("Second")}
+	rita := env.SiteActor(t, fixtures.RereadOwnerEmail)
+	params := siteapi.SiteCustomFieldsUpdateParams{WorkspaceID: eid(fixtures.RereadID), CustomFieldID: eid(fixtures.CustomFieldRereadID)}
+	form := &siteapi.SiteUpdateCustomFieldInput{Revision: asRead(1), Name: siteapi.NewOptName("Second")}
 
-	updated, err := john.SiteCustomFieldsUpdate(t.Context(), form, params)
+	updated, err := rita.SiteCustomFieldsUpdate(t.Context(), form, params)
 
 	require.NoError(t, err)
 	assert.Equal(t, "Second", updated.Name)
-	assert.Equal(t, siteapi.Revision(plan.Revision+1), updated.Revision)
+	assert.Equal(t, siteapi.Revision(3), updated.Revision)
 }
 
 // An edit of a Webhook that turns it off too, which the endpoint's health machine moves.
 func TestSiteWebhooksUpdateOnAnOldRevisionWritesOverANewerOne(t *testing.T) {
 	env := testhelper.Setup(t)
-	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	read := env.WebhookRevision(t.Context(), t, fixtures.WebhookCodebasicsID) - 1
-	params := siteapi.SiteWebhooksUpdateParams{WorkspaceID: eid(fixtures.AcmeID), WebhookID: eid(fixtures.WebhookCodebasicsID)}
+	rita := env.SiteActor(t, fixtures.RereadOwnerEmail)
+	params := siteapi.SiteWebhooksUpdateParams{WorkspaceID: eid(fixtures.RereadID), WebhookID: eid(fixtures.WebhookRereadID)}
 	form := &siteapi.SiteUpdateWebhookInput{
-		Revision: asRead(read), URL: siteapi.NewOptString("https://hooks.example.com/second"), Enabled: siteapi.NewOptBool(false),
+		Revision: asRead(1), URL: siteapi.NewOptString("https://hooks.example.com/second"), Enabled: siteapi.NewOptBool(false),
 	}
 
-	updated, err := john.SiteWebhooksUpdate(t.Context(), form, params)
+	updated, err := rita.SiteWebhooksUpdate(t.Context(), form, params)
 
 	require.NoError(t, err)
 	assert.Equal(t, "https://hooks.example.com/second", updated.URL)
@@ -87,12 +83,11 @@ func TestSiteWebhooksUpdateOnAnOldRevisionWritesOverANewerOne(t *testing.T) {
 // An edit of an Integration, which asks the provider about the new settings.
 func TestSiteIntegrationsUpdateOnAnOldRevisionWritesOverANewerOne(t *testing.T) {
 	env := testhelper.Setup(t)
-	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	read := env.IntegrationRevision(t.Context(), t, fixtures.IntegrationAcmeSesID) - 1
-	params := siteapi.SiteIntegrationsUpdateParams{WorkspaceID: eid(fixtures.AcmeID), IntegrationID: eid(fixtures.IntegrationAcmeSesID)}
-	form := &siteapi.SiteUpdateIntegrationInput{Revision: asRead(read), Name: siteapi.NewOptName("Second")}
+	rita := env.SiteActor(t, fixtures.RereadOwnerEmail)
+	params := siteapi.SiteIntegrationsUpdateParams{WorkspaceID: eid(fixtures.RereadID), IntegrationID: eid(fixtures.IntegrationRereadID)}
+	form := &siteapi.SiteUpdateIntegrationInput{Revision: asRead(1), Name: siteapi.NewOptName("Second")}
 
-	updated, err := john.SiteIntegrationsUpdate(t.Context(), form, params)
+	updated, err := rita.SiteIntegrationsUpdate(t.Context(), form, params)
 
 	require.NoError(t, err)
 	assert.Equal(t, "Second", updated.Name)
@@ -101,14 +96,13 @@ func TestSiteIntegrationsUpdateOnAnOldRevisionWritesOverANewerOne(t *testing.T) 
 // An edit of a Contact, written under the Contact's lock.
 func TestSiteContactsUpdateOnAnOldRevisionWritesOverANewerOne(t *testing.T) {
 	env := testhelper.Setup(t)
-	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	read := env.ContactRevision(t.Context(), t, fixtures.ContactAliceID) - 1
-	params := siteapi.SiteContactsUpdateParams{WorkspaceID: eid(fixtures.AcmeID), ContactID: eid(fixtures.ContactAliceID)}
+	rita := env.SiteActor(t, fixtures.RereadOwnerEmail)
+	params := siteapi.SiteContactsUpdateParams{WorkspaceID: eid(fixtures.RereadID), ContactID: eid(fixtures.ContactRereadID)}
 	form := fakeContactForm(gofakeit.New(1))
 	form.City = "Second City"
-	form.Revision = asRead(read)
+	form.Revision = asRead(1)
 
-	updated, err := john.SiteContactsUpdate(t.Context(), form, params)
+	updated, err := rita.SiteContactsUpdate(t.Context(), form, params)
 
 	require.NoError(t, err)
 	assert.Equal(t, "Second City", updated.City)
@@ -117,14 +111,16 @@ func TestSiteContactsUpdateOnAnOldRevisionWritesOverANewerOne(t *testing.T) {
 // An edit of a draft Broadcast, conditioned on its being a draft.
 func TestSiteEmailBroadcastsUpdateOnAnOldRevisionWritesOverANewerOne(t *testing.T) {
 	env := testhelper.Setup(t)
-	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	read := env.BroadcastRevision(t.Context(), t, fixtures.BroadcastDraftID) - 1
-	params := siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceID: eid(fixtures.AcmeID), BroadcastID: eid(fixtures.BroadcastDraftID)}
+	rita := env.SiteActor(t, fixtures.RereadOwnerEmail)
+	params := siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceID: eid(fixtures.RereadID), BroadcastID: eid(fixtures.BroadcastRereadID)}
 	form := fakeBroadcastForm(gofakeit.New(1))
 	form.Name = "Second"
-	form.Revision = asRead(read)
+	form.SegmentID = siteapi.NilEntityID{Null: true}
+	form.IntegrationID = siteapi.NilEntityID{Null: true}
+	form.FromEmail = "hello@reread.test"
+	form.Revision = asRead(1)
 
-	updated, err := john.SiteEmailBroadcastsUpdate(t.Context(), form, params)
+	updated, err := rita.SiteEmailBroadcastsUpdate(t.Context(), form, params)
 
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.Name("Second"), updated.Name)
@@ -133,18 +129,17 @@ func TestSiteEmailBroadcastsUpdateOnAnOldRevisionWritesOverANewerOne(t *testing.
 // An edit of a Rule's draft, the move of a Versioned definition.
 func TestSiteRulesUpdateOnAnOldRevisionWritesOverANewerOne(t *testing.T) {
 	env := testhelper.Setup(t)
-	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	read := env.RuleRevision(t.Context(), t, fixtures.RuleTagClickedID) - 1
-	params := siteapi.SiteRulesUpdateParams{WorkspaceID: eid(fixtures.AcmeID), RuleID: eid(fixtures.RuleTagClickedID)}
+	rita := env.SiteActor(t, fixtures.RereadOwnerEmail)
+	params := siteapi.SiteRulesUpdateParams{WorkspaceID: eid(fixtures.RereadID), RuleID: eid(fixtures.RuleRereadID)}
 	form := &siteapi.SiteUpdateRuleInput{
 		Name:          "Second",
 		TriggerEvents: testhelper.RuleTriggerInputs[siteapi.RuleTriggerEventInput](t, "rule_click", "rule_tap"),
 		Condition:     testhelper.ConditionInput[siteapi.RuleConditionInput](t, vipCondition),
 		Actions:       []siteapi.SiteRuleActionEdit{actionEdit(tagAction(siteapi.RuleActionTypeApplyTag, "clicker"))},
-		Revision:      asRead(read),
+		Revision:      asRead(1),
 	}
 
-	updated, err := john.SiteRulesUpdate(t.Context(), form, params)
+	updated, err := rita.SiteRulesUpdate(t.Context(), form, params)
 
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.Name("Second"), updated.Name)
@@ -167,12 +162,11 @@ func TestSiteRulesRevertNeedsNoRevision(t *testing.T) {
 // An edit of an Automation, a Versioned definition too.
 func TestSiteAutomationsUpdateOnAnOldRevisionWritesOverANewerOne(t *testing.T) {
 	env := testhelper.Setup(t)
-	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	read := env.AutomationRevision(t.Context(), t, fixtures.AutomationWelcomeSeriesID) - 1
-	params := siteapi.SiteAutomationsUpdateParams{WorkspaceID: eid(fixtures.AcmeID), AutomationID: eid(fixtures.AutomationWelcomeSeriesID)}
-	form := &siteapi.SiteUpdateAutomationInput{Revision: asRead(read), Name: siteapi.NewOptName("Second")}
+	rita := env.SiteActor(t, fixtures.RereadOwnerEmail)
+	params := siteapi.SiteAutomationsUpdateParams{WorkspaceID: eid(fixtures.RereadID), AutomationID: eid(fixtures.AutomationRereadID)}
+	form := &siteapi.SiteUpdateAutomationInput{Revision: asRead(1), Name: siteapi.NewOptName("Second")}
 
-	updated, err := john.SiteAutomationsUpdate(t.Context(), form, params)
+	updated, err := rita.SiteAutomationsUpdate(t.Context(), form, params)
 
 	require.NoError(t, err)
 	assert.Equal(t, "Second", updated.Name)

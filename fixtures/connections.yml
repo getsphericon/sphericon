@@ -3914,3 +3914,16 @@
   reception_verification_encrypted: '{{ encrypt "{\"verification\":{\"secret\":\"desk-fixture-secret\"},\"consentQuestions\":{\"ticket-form\":\"required\"}}" }}'
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+- id: 4500000 # fixture: ConnectionReread
+  workspace_id: 4500000
+  name: Mail account
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: ses
+  settings_version: 1
+  revision: 2
+  authorization_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAEXAMPLE\",\"secretAccessKey\":\"fixture-secret\"}" }}'
+  created_at: '{{daysAgo 180}}'
+  updated_at: '{{daysAgo 180}}'

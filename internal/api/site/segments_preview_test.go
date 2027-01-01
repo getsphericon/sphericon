@@ -21,19 +21,19 @@ func previewed(res *siteapi.SitePreviewSegmentResult) []string {
 }
 
 // The preview shows who matches before the Condition is saved: the first five, ascending by id. The
-// count is of every match, not of the ones shown.
+// count is of every match, not of the ones shown: Dunder has nine Contacts.
 func TestSiteSegmentsPreviewAnswersTheFirstMatchingContacts(t *testing.T) {
 	env := testhelper.Setup(t)
-	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	params := siteapi.SiteSegmentsPreviewParams{WorkspaceID: eid(fixtures.AcmeID)}
+	dwight := env.SiteActor(t, fixtures.DunderOwnerDwightEmail)
+	params := siteapi.SiteSegmentsPreviewParams{WorkspaceID: eid(fixtures.DunderID)}
 
-	preview, err := john.SiteSegmentsPreview(t.Context(), &siteapi.SitePreviewSegmentInput{}, params)
+	preview, err := dwight.SiteSegmentsPreview(t.Context(), &siteapi.SitePreviewSegmentInput{}, params)
 
 	require.NoError(t, err)
 	assert.Equal(t, []string{
-		fixtures.ContactAliceEmail, fixtures.ContactBobEmail, fixtures.ContactCarolEmail, fixtures.ContactLiamEmail, fixtures.ContactEmmaEmail,
+		fixtures.DunderPreviewTargetEmail, fixtures.DunderEventPreviewEmail, fixtures.DunderPricingClickerEmail, fixtures.DunderBlogClickerEmail, fixtures.DunderPromoClickerEmail,
 	}, previewed(preview))
-	assert.Equal(t, int32(44), preview.Count)
+	assert.Equal(t, int32(9), preview.Count)
 }
 
 // The tests of a Custom field and of an Event, in Dunder: DunderPreviewTarget is on the plan

@@ -24,7 +24,10 @@ func TestSiteAutomationsCreateKeepsATriggerOfNoChosenChannel(t *testing.T) {
 	created, err := john.SiteAutomationsCreate(t.Context(), form, params)
 
 	require.NoError(t, err)
-	assert.Empty(t, created.Draft.Value.Trigger.OneOf.EventTrigger.Selection.OneOf.AutomationStartSystemSelection.Channels)
+	selection := created.Draft.Value.Trigger.OneOf.EventTrigger.Selection.OneOf
+	require.True(t, selection.IsAutomationStartSystemSelection())
+	assert.Equal(t, systemevent.EmailConfirmed, string(selection.AutomationStartSystemSelection.Action))
+	assert.Empty(t, selection.AutomationStartSystemSelection.Channels)
 }
 
 // Publish freezes the Channels the choice stands for on the live version.

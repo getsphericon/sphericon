@@ -151,13 +151,13 @@ func TestArchivingASegmentIsNoAuthorsWrite(t *testing.T) {
 
 func TestUnarchivingASegmentIsNoAuthorsWrite(t *testing.T) {
 	env := testhelper.Setup(t)
-	alice := env.SiteActor(t, fixtures.AdminAliceEmail)
-	params := siteapi.SiteSegmentsUnarchiveParams{WorkspaceID: eid(fixtures.AcmeID), SegmentID: eid(fixtures.SegmentArchivedID)}
+	rita := env.SiteActor(t, fixtures.RereadOwnerEmail)
+	params := siteapi.SiteSegmentsUnarchiveParams{WorkspaceID: eid(fixtures.RereadID), SegmentID: eid(fixtures.SegmentRereadArchivedID)}
 
-	restored, err := alice.SiteSegmentsUnarchive(t.Context(), params)
+	restored, err := rita.SiteSegmentsUnarchive(t.Context(), params)
 
 	require.NoError(t, err)
-	assert.Empty(t, restored.Authors)
+	assert.Equal(t, []shown{shownJohn}, shownList(restored.Authors))
 }
 
 // The review of a Broadcast sent to a Segment names who last changed the Segment: a User, then an

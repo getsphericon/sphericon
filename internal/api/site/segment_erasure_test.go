@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"strconv"
 	"testing"
 
 	"github.com/samber/lo"
@@ -225,9 +226,12 @@ func TestRetriedSegmentErasureRecordsOneOutcome(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.SiteContactErasureStateCompleted, finished.Job.Value.ProgressState)
 	assert.Equal(t, int32(3), finished.Job.Value.Erased)
-	requesters := erasedRequesters(env.QueuedMessages(t, systemevent.ContactErased))
+	announced := env.QueuedMessages(t, systemevent.ContactErased)
+	requesters := erasedRequesters(announced)
+	subjects := lo.Map(announced, func(m testhelper.QueuedMessage, _ int) any { return m.Data["subjectId"] })
 	byOlive := fmt.Sprintf("user %d", fixtures.ErasingInterruptedOwnerID)
-	assert.Equal(t, []string{byOlive, byOlive}, requesters, "the two Contacts left, and not the one erased before")
+	assert.Equal(t, []string{byOlive, byOlive}, requesters)
+	assert.ElementsMatch(t, []any{"interrupted-ben", "interrupted-cal"}, subjects, "the two Contacts left, and not the one erased before")
 	audit := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
 	assert.Equal(t, []auditaction.Action{auditaction.SegmentErasure}, auditActions(audit))
 	entries := erasureAudit(t, env)
@@ -266,15 +270,21 @@ func TestSegmentErasureKeepsTheRefusalsOfAnErasedAddress(t *testing.T) {
 	assert.Equal(t, int32(1), held.Suppressions)
 }
 
-// A Webhook endpoint hears of each Contact a Bulk erasure erased.
+// A Webhook endpoint hears of each Contact a Bulk erasure erased: Erin by the subject ID the Contact has,
+// and Ben, who has none, by the id of the Contact.
 func TestSegmentErasureIsDeliveredToTheWebhook(t *testing.T) {
-	var received []string
+	var erased []string
 	receiver := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		var message struct {
 			Type string `json:"type"`
+			Data struct {
+				SubjectID string `json:"subjectId"`
+			} `json:"data"`
 		}
 		assert.NoError(t, json.NewDecoder(r.Body).Decode(&message))
-		received = append(received, message.Type)
+		if message.Type == systemevent.ContactErased {
+			erased = append(erased, message.Data.SubjectID)
+		}
 		w.WriteHeader(http.StatusNoContent)
 	}))
 	t.Cleanup(receiver.Close)
@@ -285,8 +295,7 @@ func TestSegmentErasureIsDeliveredToTheWebhook(t *testing.T) {
 
 	require.NoError(t, err)
 	env.PerformEnqueuedJobs(t, bulkerasure.RunArgs{}, jobs.WebhookEventArgs{}, webhookendpoints.DeliverArgs{})
-	erased := lo.Filter(received, func(name string, _ int) bool { return name == systemevent.ContactErased })
-	assert.Equal(t, []string{systemevent.ContactErased, systemevent.ContactErased}, erased)
+	assert.ElementsMatch(t, []string{"user-erin-300", strconv.Itoa(fixtures.ContactBystanderID)}, erased)
 }
 
 // A job erases the Contacts after the request that asked for it, so a Webhook endpoint hears of each as a
