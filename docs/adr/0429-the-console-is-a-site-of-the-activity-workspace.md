@@ -67,6 +67,8 @@ Workspace, and this decision adds only what such a site has to settle for itself
 
 - People who refuse have Instance activity and the Source `unknown`, so reports by campaign cover only those who agreed.
 - A person who signs up and never proves the address stays an anonymous Visitor.
+- A User who came by an Invitation, and whose address another Contact holds by the time it is proved, stays apart from that
+  Contact (ADR 0231). The earlier visits and their Source stay there until a Member merges the two.
 - The data lives on the Instance it describes, and fails with it. It does not replace the monitoring of the Instance.
 - A site on another registrable domain needs its Visitor carried over (getsphericon/sphericon#4530). On the same one the
   cookie is shared already ([[0359-the-visitor-cookie-is-the-sites-not-the-hosts]]).
