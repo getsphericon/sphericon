@@ -58,7 +58,7 @@ func channelDrafts() map[string]channelDraft {
 	email, sms := entityIDString(fixtures.BroadcastDraftID), entityIDString(fixtures.BroadcastSmsDraftID)
 	telegram, whatsapp := entityIDString(fixtures.BroadcastTelegramDraftID), entityIDString(fixtures.BroadcastWhatsAppDraftID)
 	return map[string]channelDraft{
-		"email": {
+		"an email Broadcast": {
 			id: fixtures.BroadcastDraftID,
 			read: func(ctx context.Context, c *externalapi.Client) (string, any, error) {
 				got, err := c.EmailBroadcastsGet(ctx, externalapi.EmailBroadcastsGetParams{BroadcastID: email})
@@ -75,7 +75,7 @@ func channelDrafts() map[string]channelDraft {
 				return c.EmailBroadcastsReview(ctx, externalapi.EmailBroadcastsReviewParams{BroadcastID: email})
 			},
 		},
-		"sms": {
+		"an SMS Broadcast": {
 			id: fixtures.BroadcastSmsDraftID,
 			read: func(ctx context.Context, c *externalapi.Client) (string, any, error) {
 				got, err := c.SMSBroadcastsGet(ctx, externalapi.SMSBroadcastsGetParams{BroadcastID: sms})
@@ -92,7 +92,7 @@ func channelDrafts() map[string]channelDraft {
 				return c.SMSBroadcastsReview(ctx, externalapi.SMSBroadcastsReviewParams{BroadcastID: sms})
 			},
 		},
-		"telegram": {
+		"a Telegram post": {
 			id: fixtures.BroadcastTelegramDraftID,
 			read: func(ctx context.Context, c *externalapi.Client) (string, any, error) {
 				got, err := c.TelegramBroadcastsGet(ctx, externalapi.TelegramBroadcastsGetParams{BroadcastID: telegram})
@@ -109,7 +109,7 @@ func channelDrafts() map[string]channelDraft {
 				return c.TelegramBroadcastsReview(ctx, externalapi.TelegramBroadcastsReviewParams{BroadcastID: telegram})
 			},
 		},
-		"whatsapp": {
+		"a WhatsApp Broadcast": {
 			id: fixtures.BroadcastWhatsAppDraftID,
 			read: func(ctx context.Context, c *externalapi.Client) (string, any, error) {
 				got, err := c.WhatsappBroadcastsGet(ctx, externalapi.WhatsappBroadcastsGetParams{BroadcastID: whatsapp})
