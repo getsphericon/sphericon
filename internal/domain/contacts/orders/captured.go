@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/order"
 	"github.com/getsphericon/sphericon/ent/ordermovement"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/capturedrevenue"
 	"github.com/getsphericon/sphericon/internal/kernel/money"
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderfactkind"
@@ -26,7 +27,7 @@ type Captured struct {
 
 // CapturedAfter assigns each Order to the last matching Event before its completion, within
 // the current Attribution window. Only the Events, not the refunds, are bounded by the report.
-func (r *Revenues) CapturedAfter(ctx context.Context, s *ent.Scoped, matching predicate.Event) ([]Captured, error) {
+func (r *Revenues) CapturedAfter(ctx context.Context, s *scoped.Scoped, matching predicate.Event) ([]Captured, error) {
 	ws, err := s.Workspace(ctx)
 	if err != nil || ws.ReportingCurrency == nil {
 		return nil, err

@@ -5,6 +5,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/workspaceresults"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -16,7 +17,7 @@ func TestAResultDoesNotTakeAListedName(t *testing.T) {
 	results := testhelper.Module[*workspaceresults.Module](env)
 
 	// test writes: the create is the operation under test
-	_, err := results.Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), workspaceresults.CreateInput{
+	_, err := results.Create(t.Context(), scoped.New(env.DB, fixtures.AcmeID), workspaceresults.CreateInput{
 		Name:    fixtures.WorkspaceResultAcmeName,
 		Matcher: eventmatcher.Matcher{Kind: eventmatcher.SelectionCustomer, Action: "Trial Started"},
 	})

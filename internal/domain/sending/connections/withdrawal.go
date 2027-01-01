@@ -7,15 +7,16 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
 // Withdrawal reads the Connections an Instance operator needs to review before withdrawing a Provider.
 type Withdrawal struct {
-	client *ent.Unscoped
+	client *scoped.Unscoped
 }
 
-func NewWithdrawal(client *ent.Unscoped) *Withdrawal {
+func NewWithdrawal(client *scoped.Unscoped) *Withdrawal {
 	return &Withdrawal{client: client}
 }
 

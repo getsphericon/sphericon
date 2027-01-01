@@ -14,6 +14,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/integration"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/stateless/places"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
@@ -69,7 +70,7 @@ func NewAccounts() *Accounts { return &Accounts{seen: map[Route]Account{}} }
 
 // Of is the sending account r goes through. A route with none that sends has a name of its own: its
 // sends are held.
-func (a *Accounts) Of(ctx context.Context, s *ent.Scoped, r Route) (Account, error) {
+func (a *Accounts) Of(ctx context.Context, s *scoped.Scoped, r Route) (Account, error) {
 	if found, ok := a.seen[r]; ok {
 		return found, nil
 	}
@@ -84,7 +85,7 @@ func (a *Accounts) Of(ctx context.Context, s *ent.Scoped, r Route) (Account, err
 // RoutesOf is every route that goes through account: each of its Integrations by its id, and as
 // the default of its Channel where it is that. None for an account of no Integration, whose routes name
 // ones that do not send.
-func (a *Accounts) RoutesOf(ctx context.Context, s *ent.Scoped, account Account) ([]Route, error) {
+func (a *Accounts) RoutesOf(ctx context.Context, s *scoped.Scoped, account Account) ([]Route, error) {
 	if account.Integration == nil {
 		return nil, nil
 	}
@@ -111,7 +112,7 @@ func (a *Accounts) RoutesOf(ctx context.Context, s *ent.Scoped, account Account)
 	}), nil
 }
 
-func accountOf(ctx context.Context, s *ent.Scoped, r Route) (Account, error) {
+func accountOf(ctx context.Context, s *scoped.Scoped, r Route) (Account, error) {
 	integ, err := integrations.NewRoutes().ForSend(ctx, s, r.Channel, lo.EmptyableToPtr(r.Integration))
 	if errors.Is(err, messaging.ErrNoProvider) {
 		return Account{Name: fmt.Sprintf("channel/%s", r.Channel), Window: places.PerAccount}, nil

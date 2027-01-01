@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/orchestrationevents"
@@ -35,7 +36,7 @@ func NewSubscriptions(bus *events.Bus, now func() time.Time) *Subscriptions {
 // names no Event receives ordinary live Events. An operational event requires explicit selection. An
 // endpoint that names the API token that made the change is not among them, whatever its filter (ADR 0420):
 // the choice is made here, before a delivery is kept, so what it leaves out counts and waits nowhere.
-func (*Subscriptions) Subscribed(ctx context.Context, s *ent.Scoped, delivery events.WebhookDelivery) ([]*ent.WebhookEndpoint, error) {
+func (*Subscriptions) Subscribed(ctx context.Context, s *scoped.Scoped, delivery events.WebhookDelivery) ([]*ent.WebhookEndpoint, error) {
 	endpoints, err := hearing(s.WebhookEndpoint().Query().Where(webhookendpoint.DisabledAtIsNil()), delivery.ChangeSource).All(ctx)
 	if err != nil {
 		return nil, err
@@ -72,6 +73,6 @@ func AttentionSubscriber() predicate.WebhookEndpoint {
 }
 
 // SubscribesToAttention reports whether this Workspace observes blocked items (ADR 0187).
-func (*Module) SubscribesToAttention(ctx context.Context, s *ent.Scoped) (bool, error) {
+func (*Module) SubscribesToAttention(ctx context.Context, s *scoped.Scoped) (bool, error) {
 	return s.WebhookEndpoint().Query().Where(AttentionSubscriber()).Exist(ctx)
 }

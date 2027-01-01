@@ -8,6 +8,7 @@ import (
 
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ent/apitoken"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -40,7 +41,7 @@ func TestASpentBootstrapMintsNoMore(t *testing.T) {
 	minted, err := b.Mint(t.Context(), "boot-secret", apitokens.Input{Name: "first"})
 	require.NoError(t, err)
 	// test writes: the revocation is what the spend must outlive
-	require.NoError(t, testhelper.Module[*apitokens.Module](env).Revoke(t.Context(), env.DB.Scoped(fixtures.AcmeID), minted.Token.ID))
+	require.NoError(t, testhelper.Module[*apitokens.Module](env).Revoke(t.Context(), scoped.New(env.DB, fixtures.AcmeID), minted.Token.ID))
 
 	_, again := b.Mint(t.Context(), "boot-secret", apitokens.Input{Name: "second"})
 	_, wrong := b.Mint(t.Context(), "another", apitokens.Input{Name: "second"})

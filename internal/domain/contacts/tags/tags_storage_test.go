@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/app"
 	"github.com/getsphericon/sphericon/internal/app/entclient"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
@@ -34,7 +35,7 @@ func TestStorageFailuresSurfaceAsErrors(t *testing.T) {
 	m := tags.New()
 	c := contacts.New(bus, m, confirmations.New(bus, unsubscribes.New(bus), time.Now), unsubscribes.New(bus), nil, time.Now)
 	ctx := t.Context()
-	wsID := client.Scoped(fixtures.AcmeID)
+	wsID := scoped.New(client, fixtures.AcmeID)
 
 	_, err := m.List(ctx, wsID, "", pagination.Params{Page: 1, PageSize: 10})
 	require.ErrorContains(t, err, "database is closed")

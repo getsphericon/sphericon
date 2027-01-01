@@ -13,6 +13,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/analyticsremoval"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/insights/analyticsstore"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/db"
@@ -40,7 +41,7 @@ func TestEventsOrdersAndMovementsCarryTheTransactionThatWroteThem(t *testing.T) 
 	insert, err := env.DB.Tx(ctx)
 	require.NoError(t, err)
 	inserted := writingTransaction(t, insert)
-	s := insert.Client().Scoped(fixtures.AcmeID)
+	s := scoped.New(insert.Client(), fixtures.AcmeID)
 	// test writes: the rows whose stamp is the subject
 	e, err := s.Event().Create().SetAction("page.viewed").Save(ctx)
 	require.NoError(t, err)
@@ -60,7 +61,7 @@ func TestEventsOrdersAndMovementsCarryTheTransactionThatWroteThem(t *testing.T) 
 	require.NoError(t, err)
 	updated := writingTransaction(t, update)
 	require.NotEqual(t, inserted, updated)
-	s = update.Client().Scoped(fixtures.AcmeID)
+	s = scoped.New(update.Client(), fixtures.AcmeID)
 	// test writes: the updates whose stamp is the subject
 	require.NoError(t, s.Event().UpdateOneID(e.ID).SetVisitorID("visitor-1").Exec(ctx))
 	// test writes: the Order update whose stamp is the subject
@@ -90,7 +91,7 @@ func TestARemovalIsRecordedWithTheTransactionThatCommittedIt(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.Committed())
 	module := testhelper.Module[*analyticsstore.Module](env)
 
-	require.NoError(t, env.Bus.WithinScopedTx(t.Context(), env.DB.Scoped(fixtures.AcmeID), func(ts *ent.Scoped) error {
+	require.NoError(t, env.Bus.WithinScopedTx(t.Context(), scoped.New(env.DB, fixtures.AcmeID), func(ts *scoped.Scoped) error {
 		return module.RecordContact(t.Context(), ts, 42)
 	}))
 
@@ -104,7 +105,7 @@ func TestAWorkspaceRemovalNamesNoSubject(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.Committed())
 	module := testhelper.Module[*analyticsstore.Module](env)
 
-	require.NoError(t, env.Bus.WithinScopedTx(t.Context(), env.DB.Scoped(fixtures.AcmeID), func(ts *ent.Scoped) error {
+	require.NoError(t, env.Bus.WithinScopedTx(t.Context(), scoped.New(env.DB, fixtures.AcmeID), func(ts *scoped.Scoped) error {
 		return module.RecordWorkspace(t.Context(), ts)
 	}))
 
@@ -116,7 +117,7 @@ func TestARolledBackRemovalLeavesNone(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.Committed())
 	module := testhelper.Module[*analyticsstore.Module](env)
 
-	err := env.Bus.WithinScopedTx(t.Context(), env.DB.Scoped(fixtures.AcmeID), func(ts *ent.Scoped) error {
+	err := env.Bus.WithinScopedTx(t.Context(), scoped.New(env.DB, fixtures.AcmeID), func(ts *scoped.Scoped) error {
 		if err := module.RecordContact(t.Context(), ts, 42); err != nil {
 			return err
 		}

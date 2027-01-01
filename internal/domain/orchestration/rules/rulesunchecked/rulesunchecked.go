@@ -8,8 +8,8 @@ package rulesunchecked
 import (
 	"context"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/kernel/forgotten"
 )
 
@@ -22,7 +22,7 @@ func New() *Module { return &Module{} }
 
 // Forget takes values out of the copies kept for the Contacts of contactIDs. The Firings stay and go
 // on with what is left. Run it inside the Erasure's transaction.
-func (m *Module) Forget(ctx context.Context, s *ent.Scoped, contactIDs []int64, values forgotten.Values) error {
+func (m *Module) Forget(ctx context.Context, s *scoped.Scoped, contactIDs []int64, values forgotten.Values) error {
 	if len(contactIDs) == 0 {
 		return nil
 	}

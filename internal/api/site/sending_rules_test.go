@@ -13,6 +13,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	frequencycaprow "github.com/getsphericon/sphericon/ent/frequencycap"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	sendingwindowrow "github.com/getsphericon/sphericon/ent/sendingwindow"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
@@ -44,13 +45,13 @@ func openDaily(start, end int) []window.OpenHours {
 // assertAcmeSendingRulesUntouched checks that Acme's sending rules are the fixtures' and that no change of them is audited.
 func assertAcmeSendingRulesUntouched(t *testing.T, env *testhelper.TestEnv) {
 	t.Helper()
-	stored, err := testhelper.Module[*sendingrules.Module](env).Rules(t.Context(), env.DB.Scoped(fixtures.AcmeID))
+	stored, err := testhelper.Module[*sendingrules.Module](env).Rules(t.Context(), scoped.New(env.DB, fixtures.AcmeID))
 	require.NoError(t, err)
 	assert.Equal(t, []frequencycap.Setting{smsDefaultCapStored}, stored.FrequencyCaps)
 	allDay := openDaily(0, 1440)
 	assert.Equal(t, []sendingwindow.Setting{{Channel: channels.SMS, Hours: allDay}, {Channel: channels.WhatsApp, Hours: allDay}}, stored.SendingWindows)
 	// The module answers the default cap where no row is stored, so the fixture's row is read itself.
-	row, err := env.DB.Scoped(fixtures.AcmeID).FrequencyCap().Get(t.Context(), fixtures.FrequencyCapAcmeSMSID)
+	row, err := scoped.New(env.DB, fixtures.AcmeID).FrequencyCap().Get(t.Context(), fixtures.FrequencyCapAcmeSMSID)
 	require.NoError(t, err)
 	kept := frequencycap.Setting{Channel: row.Channel, Country: row.Country, MaxMessages: row.MaxMessages, PeriodMinutes: row.PeriodMinutes}
 	assert.Equal(t, smsDefaultCapStored, kept)
@@ -147,7 +148,7 @@ func TestAWorkspaceCreatedNowHasTheDefaultCapAndWindows(t *testing.T) {
 	created, err := john.SiteWorkspacesCreate(t.Context(), form)
 
 	require.NoError(t, err)
-	stored, err := testhelper.Module[*sendingrules.Module](env).Rules(t.Context(), env.DB.Scoped(testhelper.Key(created.ID)))
+	stored, err := testhelper.Module[*sendingrules.Module](env).Rules(t.Context(), scoped.New(env.DB, testhelper.Key(created.ID)))
 	require.NoError(t, err)
 	assert.Equal(t, []frequencycap.Setting{smsDefaultCapStored}, stored.FrequencyCaps)
 	defaultHours := openDaily(480, 1200)
@@ -186,7 +187,7 @@ func TestAnOwnerReplacesTheSendingRulesAndTheChangeIsAudited(t *testing.T) {
 	assert.Equal(t, []siteapi.FrequencyCap{emailCap, smsDefaultCap, noGermanCap, americanCap}, rules.FrequencyCaps)
 	// WhatsApp, which the replacement leaves out, is open all day.
 	assert.Equal(t, []siteapi.SiteSendingWindow{smsDefaultWindow, americanWindow, onWhatsApp(acmeWindow)}, rules.SendingWindows)
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	caps, err := acme.FrequencyCap().Query().Where(frequencycaprow.CountryNotNil()).Order(frequencycaprow.ByCountry()).All(t.Context())
 	require.NoError(t, err)
 	countryCaps := lo.Map(caps, func(c *ent.FrequencyCap, _ int) frequencycap.Setting {
@@ -293,7 +294,7 @@ func TestAReplacementOnAnOldRevisionIsWritten(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.Equal(t, []siteapi.FrequencyCap{siteapi.FrequencyCap(form.FrequencyCaps[0])}, rules.FrequencyCaps)
-	stored, err := testhelper.Module[*sendingrules.Module](env).Rules(t.Context(), env.DB.Scoped(fixtures.AcmeID))
+	stored, err := testhelper.Module[*sendingrules.Module](env).Rules(t.Context(), scoped.New(env.DB, fixtures.AcmeID))
 	require.NoError(t, err)
 	sent := form.FrequencyCaps[0]
 	assert.Equal(t, []frequencycap.Setting{{Channel: channels.SMS, MaxMessages: new(int(sent.MaxMessages.Value)), PeriodMinutes: new(int(sent.PeriodMinutes.Value))}}, stored.FrequencyCaps)
@@ -384,7 +385,7 @@ func TestAWindowOpenToMidnightKeepsAClosedDayAsItReads(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.Equal(t, []siteapi.SiteSendingWindow{nightly, onWhatsApp(acmeWindow)}, rules.SendingWindows)
-	stored, err := testhelper.Module[*sendingrules.Module](env).Rules(t.Context(), env.DB.Scoped(fixtures.AcmeID))
+	stored, err := testhelper.Module[*sendingrules.Module](env).Rules(t.Context(), scoped.New(env.DB, fixtures.AcmeID))
 	require.NoError(t, err)
 	evenings := openDaily(18*60, 24*60)[:len(workdays)]
 	assert.Equal(t, []sendingwindow.Setting{{Channel: channels.SMS, Hours: evenings}, {Channel: channels.WhatsApp, Hours: openDaily(0, 24*60)}}, stored.SendingWindows)

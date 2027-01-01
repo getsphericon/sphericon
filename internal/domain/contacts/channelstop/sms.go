@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
@@ -43,7 +44,7 @@ var ErrWhatsAppSource = validation.RefuseField(fieldname.SendingSource, "consent
 // stopped. via is how the person stopped, which the Contact card shows, and at when: a stop older
 // than the number's opt-out state is superseded and changes nothing (ADR 0154). Run it inside the
 // transaction s is bound to.
-func (m *Module) stopPhone(ctx context.Context, s *ent.Scoped, channel channels.Channel, number string, via unsubscribevia.Via, at consentorder.Occurrence) (unsubscribes.Change, error) {
+func (m *Module) stopPhone(ctx context.Context, s *scoped.Scoped, channel channels.Channel, number string, via unsubscribevia.Via, at consentorder.Occurrence) (unsubscribes.Change, error) {
 	change, err := m.unsubs.AddPhone(ctx, s, unsubscribes.AddPhoneInput{Channel: channel, Number: number, Via: via, At: at})
 	if err != nil || change.ID == 0 {
 		return change, err
@@ -71,7 +72,7 @@ type phoneStop struct {
 // the consent standing changes nothing and is recorded as contact.consent_superseded; a new one
 // records the opt-out, the Contact's sms.unsubscribed or whatsapp.unsubscribed and, for a link of a text, the Broadcast's or
 // Automation's count. Run it inside the transaction s is bound to.
-func (m *Module) recordPhoneStop(ctx context.Context, s *ent.Scoped, stop phoneStop) error {
+func (m *Module) recordPhoneStop(ctx context.Context, s *scoped.Scoped, stop phoneStop) error {
 	// A stop through the WhatsApp user id of an erased person names the number's hash alone (ADR
 	// 0155): the opt-out is kept by it, and there is no Contact to tell.
 	if phone.IsHash(stop.Phone) {
@@ -142,7 +143,7 @@ func (m *Module) recordPhoneStop(ctx context.Context, s *ent.Scoped, stop phoneS
 // only on the Event of the Contact the text was sent to: a number that has moved to another Contact
 // since records that Contact's opt-out, naming none. A STOP, a refused send or an opt-out by hand
 // names none either.
-func (m *Module) publishPhoneUnsubscribed(ctx context.Context, s *ent.Scoped, stop phoneStop, number string, optOutID int64) error {
+func (m *Module) publishPhoneUnsubscribed(ctx context.Context, s *scoped.Scoped, stop phoneStop, number string, optOutID int64) error {
 	c, err := contactlock.New().Reference(ctx, s, contact.Phone(number))
 	if ent.IsNotFound(err) {
 		return nil
@@ -226,7 +227,7 @@ func AcceptsHand(channel channels.Channel, source sendingsource.Source, via stri
 
 // Unsubscribe records an opt-out that reached the Workspace by another route on channel
 // (EmailUnsubscribe, SMSUnsubscribe, TelegramUnsubscribe, WhatsAppUnsubscribe).
-func (m *Module) Unsubscribe(ctx context.Context, s *ent.Scoped, channel channels.Channel, in HandStop) (*ent.Unsubscribe, error) {
+func (m *Module) Unsubscribe(ctx context.Context, s *scoped.Scoped, channel channels.Channel, in HandStop) (*ent.Unsubscribe, error) {
 	switch channel {
 	case channels.Email:
 		return m.EmailUnsubscribe(ctx, s, in)
@@ -244,13 +245,13 @@ func (m *Module) Unsubscribe(ctx context.Context, s *ent.Scoped, channel channel
 // gets no more texts, whichever sender. Such an opt-out is Channel-wide, so only the `everything`
 // source is accepted. Idempotent. The stop is the module's own fact: it is applied here, as the
 // Telegram twin's is, and publishes the Contact's events, not the channel's observation.
-func (m *Module) SMSUnsubscribe(ctx context.Context, s *ent.Scoped, in HandStop) (*ent.Unsubscribe, error) {
+func (m *Module) SMSUnsubscribe(ctx context.Context, s *scoped.Scoped, in HandStop) (*ent.Unsubscribe, error) {
 	return m.phoneUnsubscribe(ctx, s, channels.SMS, in, ErrSMSSource)
 }
 
 // WhatsAppUnsubscribe records a WhatsApp opt-out that reached the Workspace by another route: the
 // number gets no more WhatsApp messages from the Workspace. It is SMSUnsubscribe on whatsapp.
-func (m *Module) WhatsAppUnsubscribe(ctx context.Context, s *ent.Scoped, in HandStop) (*ent.Unsubscribe, error) {
+func (m *Module) WhatsAppUnsubscribe(ctx context.Context, s *scoped.Scoped, in HandStop) (*ent.Unsubscribe, error) {
 	return m.phoneUnsubscribe(ctx, s, channels.WhatsApp, in, ErrWhatsAppSource)
 }
 
@@ -267,14 +268,14 @@ type LinkStop struct {
 // StopWhatsAppByLink records the WhatsApp opt-out of a followed link, of the source the person
 // chose (the one way a WhatsApp opt-out is narrower than everything), naming the
 // message's Broadcast or Automation (ADR 0115). Run it inside the transaction s is bound to.
-func (m *Module) StopWhatsAppByLink(ctx context.Context, s *ent.Scoped, in LinkStop) error {
+func (m *Module) StopWhatsAppByLink(ctx context.Context, s *scoped.Scoped, in LinkStop) error {
 	return m.recordPhoneStop(ctx, s, phoneStop{
 		Channel: channels.WhatsApp, Source: in.Source, Phone: in.Destination, Via: events.UnsubscribedByLink, At: in.At,
 		OutboundMessageID: in.OutboundMessageID, ContactID: in.ContactID, BroadcastID: in.BroadcastID, AutomationID: in.AutomationID,
 	})
 }
 
-func (m *Module) phoneUnsubscribe(ctx context.Context, s *ent.Scoped, channel channels.Channel, in HandStop, narrower error) (*ent.Unsubscribe, error) {
+func (m *Module) phoneUnsubscribe(ctx context.Context, s *scoped.Scoped, channel channels.Channel, in HandStop, narrower error) (*ent.Unsubscribe, error) {
 	number, err := unsubscribes.Destination(channel, in.Destination)
 	if err != nil {
 		return nil, err
@@ -283,7 +284,7 @@ func (m *Module) phoneUnsubscribe(ctx context.Context, s *ent.Scoped, channel ch
 		return nil, narrower
 	}
 	stop := phoneStop{Channel: channel, Phone: number, Via: in.Via, At: in.occurredAt(m.now)}
-	if err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+	if err := m.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		return m.recordPhoneStop(ctx, ts, stop)
 	}); err != nil {
 		return nil, err

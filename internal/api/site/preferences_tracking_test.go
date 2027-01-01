@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/preferencerequests"
@@ -151,7 +152,7 @@ func TestTheLinkOfAnOldEmailMailsAFreshLinkToItsAddress(t *testing.T) {
 	mailed := path.Base(testhelper.LinkTo(t, mail[0].HTML, paths.UnsubscribeEndpoint.Link("")).Path)
 	read, err := link.env.Tracker.ReadPreference(mailed)
 	require.NoError(t, err)
-	proof, err := testhelper.Module[*outboundmessages.Module](link.env).PreferenceProof(t.Context(), link.env.DB.Scoped(link.target.WorkspaceID), read, link.target.Destination)
+	proof, err := testhelper.Module[*outboundmessages.Module](link.env).PreferenceProof(t.Context(), scoped.New(link.env.DB, link.target.WorkspaceID), read, link.target.Destination)
 	require.NoError(t, err)
 	proves := proof.Matches(link.target.WorkspaceID, link.target.Channel, link.target.Destination)
 	assert.True(t, proves)
@@ -177,6 +178,6 @@ func TestAFreshLinkGrantsTracking(t *testing.T) {
 // trackingConsentOf is the Engagement tracking consent recorded for the address of the link.
 func trackingConsentOf(t *testing.T, link recentLink) trackingconsent.State {
 	t.Helper()
-	return link.env.DB.Scoped(link.target.WorkspaceID).EngagementTrackingConsent().Query().
+	return scoped.New(link.env.DB, link.target.WorkspaceID).EngagementTrackingConsent().Query().
 		Where(engagementtrackingconsent.Destination(link.target.Destination)).OnlyX(t.Context()).State
 }

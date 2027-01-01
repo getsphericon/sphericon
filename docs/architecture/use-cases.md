@@ -49,7 +49,7 @@ A use case package can expose [several role types](modules.md#shapes-under-the-c
 each with its own constructor. The wiring in `internal/app/container.go` builds each type from
 what it needs (the bus, the Instance clock) and hands it to drivers through their `Deps`
 (the job runner's included: the Workspace erase job calls `workspacedeletion`). A use case takes the
-`*ent.Scoped` its driver built, opens the transaction the domain modules it calls join (taking the
+`*scoped.Scoped` its driver built, opens the transaction the domain modules it calls join (taking the
 Workspace lock where ADR 0099 requires it, so a removal that runs the Removal check opens it with
 `WithinWorkspaceLockTx`, as `tagdeletion` and `customfieldretyping` do; `contacterasure` opens `WithinScopedTx`, takes no Workspace lock and locks the unsettled Business event deliveries that name the subject (`businesseventdeliveriesunchecked.Module.Hold`, ADR 0337), then the Contact through `contactlock` (it changes the rows and leaves the job queue alone: a job queued or running when it commits runs, and its worker loads the Contact first and sends nothing about one that is gone, ADR 0021); `unsubscriberecording` opens one `WithinScopedTx` for the opt-out, any Telegram link exit and anonymous attribution work), reads them, and changes their rows only through their functions
 (Erasure calls an erase function of each owner, from its `<module>unchecked` subpackage: `eventsunchecked.Module.EraseSubject`, `trackingattemptsunchecked.Module.EraseSubject`, `visitorsunchecked.Module.EraseSubject`, `outboundmessagesunchecked.Module.AnonymizeContact`, `confirmationsunchecked.Module.EraseNumber`, `unsubscribesunchecked.Module.EraseSMS` and the rest, then `contactsunchecked.Module.DeleteIn`, whose foreign keys delete or detach the Contact's other rows; an unsubscribe records the opt-out with its contacts effects through `channelstop`, `StopEmail` or `StopEmailByHand` then `PublishEmailStop` on email and `StopTelegramByLink` then `PublishTelegramStop` on Telegram, calls `automations.Module.Exit` for an Automation-scoped Telegram link and publishes anonymous attribution for the Broadcast consumer; the grammar of its sending source is `eligibility.CheckSource`, and whether the Automation it names exists is asked of `automations`).
@@ -60,14 +60,14 @@ isolates the use cases (`isolated`: none imports another; a piece two of them ne
 the domain module that owns it, or into an unchecked package when it composes unchecked operations,
 below), lets only the drivers and the wiring import one (`allow_importers`)
 and forbids it the raw client. The exception is a use case whose rows belong to no Workspace
-when it starts, so there is no `*ent.Scoped` to take. Such a use case holds the
+when it starts, so there is no `*scoped.Scoped` to take. Such a use case holds the
 raw client, opens the raw transaction its modules' `...In(ctx, tx, ...)` functions join and is
 in the closed list of [Workspace scoping](workspace-scoping.md); easement names it in the `allow_in`
 of `ent.Client` (`internal/usecase/workspacedeletion/*.go`), and it stays an isolated `usecase`
 like the others.
 Such use cases are the deletion cycle of a Workspace
 (`internal/usecase/workspacedeletion`), which erases the Workspaces past their window, which have no scope yet, one
-table at a time, each batch of listed ids deleted by itself through `*ent.Scoped`, an Edition's tables included (ADR 0110: the one writer of a Workspace-owned table besides its owner,
+table at a time, each batch of listed ids deleted by itself through `*scoped.Scoped`, an Edition's tables included (ADR 0110: the one writer of a Workspace-owned table besides its owner,
 [Table ownership](modules.md#table-ownership)), and moves the
 Workspace row on through
 `TombstoneIn` (the table of the cycle's moves is `workspaces.DeletionCycle`), with every

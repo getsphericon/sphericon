@@ -7,8 +7,8 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/eventreceipt"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 )
 
@@ -16,7 +16,7 @@ import (
 // its handler calls the owners of the affected rows through the same transaction scope.
 type Subscriber struct {
 	Wants  func(Envelope, DomainEvent) bool
-	Handle func(context.Context, *ent.Scoped, Envelope, DomainEvent) error
+	Handle func(context.Context, *scoped.Scoped, Envelope, DomainEvent) error
 }
 
 // UseSubscribers registers synchronous reactions at composition time, before publication starts.
@@ -49,7 +49,7 @@ func (p *txPublisher) react(ctx context.Context, env Envelope, ev DomainEvent) e
 	ctx = Handling(ctx, env)
 	for _, subscriber := range p.bus.subscribers {
 		if subscriber.Wants(env, ev) {
-			s := p.client.Scoped(env.WorkspaceID)
+			s := scoped.New(p.client, env.WorkspaceID)
 			if err := subscriber.Handle(ctx, s, env, ev); err != nil {
 				return fmt.Errorf("react to %q: %w", env.Name, err)
 			}

@@ -16,6 +16,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -65,7 +66,7 @@ func failBounceOf(env *testhelper.TestEnv, address string) (pass func()) {
 			delivery, ok := ev.(*sendingevents.MessageDelivery)
 			return ok && delivery.Email == address && failing.Load()
 		},
-		Handle: func(context.Context, *ent.Scoped, events.Envelope, events.DomainEvent) error {
+		Handle: func(context.Context, *scoped.Scoped, events.Envelope, events.DomainEvent) error {
 			return errors.New("the bounce cannot be recorded")
 		},
 	})

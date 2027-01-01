@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -21,7 +22,7 @@ import (
 func createSESWithSet(t *testing.T, env *testhelper.TestEnv, set string) integrations.View {
 	t.Helper()
 	// test writes: Create is the save that asks the Provider whether the setting exists
-	v, err := testhelper.Module[*integrations.Module](env).Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), integrations.CreateInput{
+	v, err := testhelper.Module[*integrations.Module](env).Create(t.Context(), scoped.New(env.DB, fixtures.AcmeID), integrations.CreateInput{
 		Name:   "Marketing",
 		Config: emailSender(providers.ID("ses"), fixtures.ConnectionAcmeSesID, "news@acme.test", "configurationSet", set),
 	})
@@ -46,13 +47,13 @@ func TestASettingTheProviderDoesNotKnowSavesWithAWarning(t *testing.T) {
 	v := createSESWithSet(t, env, "marketing")
 
 	assert.Equal(t, want, v.Config.Generic.Warnings)
-	got, err := testhelper.Module[*integrations.Module](env).View(t.Context(), env.DB.Scoped(fixtures.AcmeID), v.Row.ID)
+	got, err := testhelper.Module[*integrations.Module](env).View(t.Context(), scoped.New(env.DB, fixtures.AcmeID), v.Row.ID)
 	require.NoError(t, err)
 	assert.Equal(t, want, got.Config.Generic.Warnings, "the warning stays until a save finds the setting")
 
 	env.SES.SetConfigurationSetMissing(false)
 	require.NoError(t, editConfig(env, fixtures.AcmeID, v.Row.ID, emailSender(providers.ID("ses"), fixtures.ConnectionAcmeSesID, "news@acme.test", "configurationSet", "marketing")))
-	got, err = testhelper.Module[*integrations.Module](env).View(t.Context(), env.DB.Scoped(fixtures.AcmeID), v.Row.ID)
+	got, err = testhelper.Module[*integrations.Module](env).View(t.Context(), scoped.New(env.DB, fixtures.AcmeID), v.Row.ID)
 	require.NoError(t, err)
 	assert.Empty(t, got.Config.Generic.Warnings, "a save that finds the setting lifts the warning")
 }
@@ -73,7 +74,7 @@ func TestAnEditWithoutTheSettingClearsIt(t *testing.T) {
 
 	require.NoError(t, editConfig(env, fixtures.SesSetMissingID, id, emailSender(providers.ID("ses"), fixtures.ConnectionSesSetMissingID, "news@acme.test")))
 
-	got, err := testhelper.Module[*integrations.Module](env).View(t.Context(), env.DB.Scoped(fixtures.SesSetMissingID), id)
+	got, err := testhelper.Module[*integrations.Module](env).View(t.Context(), scoped.New(env.DB, fixtures.SesSetMissingID), id)
 	require.NoError(t, err)
 	assert.NotContains(t, got.Config.Generic.Values, "configurationSet", "the account's default pool sends again")
 	assert.Empty(t, got.Config.Generic.Warnings)

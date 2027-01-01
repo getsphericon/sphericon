@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/invitedaddress"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/domain/identity/organizations"
@@ -250,7 +251,7 @@ func (m *Module) planIn(ctx context.Context, tx events.InTx, c organizations.Cal
 
 // replacedBy is what issuing invite takes from the pending Invitations of its address whose links
 // still work.
-func (m *Module) replacedBy(ctx context.Context, u *ent.Unscoped, invite PlannedInvite) ([]ReplacedInvitation, error) {
+func (m *Module) replacedBy(ctx context.Context, u *scoped.Unscoped, invite PlannedInvite) ([]ReplacedInvitation, error) {
 	ids := lo.Map(invite.Places, func(p Place, _ int) int64 { return p.WorkspaceID })
 	held, err := pendingOf(u, invite.Email, ids).Where(invitation.ExpiresAtGT(m.now())).All(ctx)
 	if err != nil {
@@ -265,7 +266,7 @@ func (m *Module) replacedBy(ctx context.Context, u *ent.Unscoped, invite Planned
 // organizationIssuance is how c invites from the Organization: a person by their role, a token by
 // itself, for no longer than it lasts. An agent connection invites as a token does: its expiry is
 // that of an access token, which a refresh moves, so it bounds nothing (ADR 0412).
-func (m *Module) organizationIssuance(ctx context.Context, u *ent.Unscoped, c organizations.Caller) (issuance, error) {
+func (m *Module) organizationIssuance(ctx context.Context, u *scoped.Unscoped, c organizations.Caller) (issuance, error) {
 	out := issuance{module: m, actor: c.Actor, source: invitationsource.Organization, organizationID: c.OrganizationID, invitedBy: c.UserID}
 	if c.TokenID == 0 {
 		return out, nil
@@ -510,7 +511,7 @@ func (m *Module) withinLocks(ctx context.Context, c organizations.Caller, ids []
 // ownerIn is the access across Workspaces on tx for a caller who is still an Organization Owner,
 // whose role it holds against a removal until the transaction ends. It holds the Organization
 // against its deletion first (RequireOwnerIn), so before any Invitation's row.
-func (m *Module) ownerIn(ctx context.Context, tx events.InTx, c organizations.Caller) (*ent.Unscoped, error) {
+func (m *Module) ownerIn(ctx context.Context, tx events.InTx, c organizations.Caller) (*scoped.Unscoped, error) {
 	u, err := m.bus.UnscopedIn(tx)
 	if err != nil {
 		return nil, err
@@ -520,7 +521,7 @@ func (m *Module) ownerIn(ctx context.Context, tx events.InTx, c organizations.Ca
 
 // ofOrganization is the pending Invitation id of the Organization with its Places, its row locked
 // when lock is set, and the Organization's Workspaces that are not erased.
-func (m *Module) ofOrganization(ctx context.Context, u *ent.Unscoped, organizationID, id int64, lock bool) (map[int64]*ent.Workspace, *ent.Invitation, error) {
+func (m *Module) ofOrganization(ctx context.Context, u *scoped.Unscoped, organizationID, id int64, lock bool) (map[int64]*ent.Workspace, *ent.Invitation, error) {
 	found, err := u.Workspace.Query().
 		Where(workspace.OrganizationID(organizationID), workspace.ErasedAtIsNil()).
 		All(ctx)

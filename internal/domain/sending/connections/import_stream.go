@@ -11,6 +11,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/domain/sending/syncedrecords"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -35,8 +36,8 @@ func customerSelection(binding AccountBinding, stream *v1.ImportStream, settings
 	return syncedrecords.SelectFields(binding.ProviderID(), settings)
 }
 
-func (m *Module) saveImportSettings(ctx context.Context, s *ent.Scoped, id int64, binding AccountBinding, streamID string, nextSettings importstream.Settings) error {
-	return m.bus.WithinWorkspaceLockTx(ctx, s, func(lock *ent.WorkspaceLocked) error {
+func (m *Module) saveImportSettings(ctx context.Context, s *scoped.Scoped, id int64, binding AccountBinding, streamID string, nextSettings importstream.Settings) error {
+	return m.bus.WithinWorkspaceLockTx(ctx, s, func(lock *scoped.WorkspaceLocked) error {
 		_, saved, err := m.readImportStream(ctx, lock.Scope(), id, streamID)
 		if err != nil {
 			return err
@@ -82,7 +83,7 @@ func auditedSettings(settings importstream.Settings) any {
 // endChangedStream stops the import's run of a stream whose settings changed, and ends the
 // reconciliation of one the change disabled. A window read under the old settings starts over, from
 // where it began, under the new ones.
-func (m *Module) endChangedStream(ctx context.Context, s *ent.Scoped, target ImportTarget, disabled bool) error {
+func (m *Module) endChangedStream(ctx context.Context, s *scoped.Scoped, target ImportTarget, disabled bool) error {
 	if err := stopRun(ctx, s, target, syncrun.Import, m.now()); err != nil {
 		return err
 	}
@@ -108,7 +109,7 @@ func (m *Module) endChangedStream(ctx context.Context, s *ent.Scoped, target Imp
 	return stopRun(ctx, s, target, syncrun.Reconciliation, m.now())
 }
 
-func (m *Module) readImportConnection(ctx context.Context, s *ent.Scoped, id int64) (*ent.Connection, error) {
+func (m *Module) readImportConnection(ctx context.Context, s *scoped.Scoped, id int64) (*ent.Connection, error) {
 	return readConnection(ctx, s, id, []string{
 		connection.FieldID, connection.FieldProviderID, connection.FieldSettingsVersion, connection.FieldPaused,
 		connection.FieldAuthorizationEncrypted,
@@ -116,7 +117,7 @@ func (m *Module) readImportConnection(ctx context.Context, s *ent.Scoped, id int
 }
 
 // readImportStream is the Connection an import reads through and what is kept of one of its streams.
-func (m *Module) readImportStream(ctx context.Context, s *ent.Scoped, id int64, streamID string) (*ent.Connection, importstream.State, error) {
+func (m *Module) readImportStream(ctx context.Context, s *scoped.Scoped, id int64, streamID string) (*ent.Connection, importstream.State, error) {
 	row, err := m.readImportConnection(ctx, s, id)
 	if err != nil {
 		return nil, importstream.State{}, err
@@ -167,7 +168,7 @@ type importStep struct {
 }
 
 // readStep reads the page at the step's position and prepares its records.
-func (m *Module) readStep(ctx context.Context, s *ent.Scoped, row *ent.Connection, step *importStep) error {
+func (m *Module) readStep(ctx context.Context, s *scoped.Scoped, row *ent.Connection, step *importStep) error {
 	window, initialCutoff, err := m.importWindow(ctx, s, row.ID, step.access.stream, &step.next)
 	if err != nil {
 		return err
@@ -193,7 +194,7 @@ func (m *Module) readStep(ctx context.Context, s *ent.Scoped, row *ent.Connectio
 // importLiveSince is from when an Event the import reads is live (ADR 0399): the moment the
 // reconciliations of its stream go by, or will after this first import. It is nil of any other stream,
 // whose import brings history.
-func importLiveSince(ctx context.Context, s *ent.Scoped, step *importStep) (*time.Time, error) {
+func importLiveSince(ctx context.Context, s *scoped.Scoped, step *importStep) (*time.Time, error) {
 	stream := step.access.stream
 	if stream.GetReader() != v1.ImportReader_IMPORT_READER_EVENTS || !reconciledByItself(stream) {
 		return nil, nil
@@ -203,11 +204,11 @@ func importLiveSince(ctx context.Context, s *ent.Scoped, step *importStep) (*tim
 
 // commitStep commits a step's records, counts and position together. A page read before another write of the stream is dropped; so is, with
 // errImportUnavailable, one read before the Connection was paused or authorized anew.
-func (m *Module) commitStep(ctx context.Context, s *ent.Scoped, step *importStep) (phase importstream.Phase, wait time.Duration, err error) {
+func (m *Module) commitStep(ctx context.Context, s *scoped.Scoped, step *importStep) (phase importstream.Phase, wait time.Duration, err error) {
 	id, streamID := step.target.ConnectionID, step.target.StreamID
 	binding, next := step.access.account, step.next
 	phase = step.saved.Phase
-	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(lock *ent.WorkspaceLocked) error {
+	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(lock *scoped.WorkspaceLocked) error {
 		ts := lock.Scope()
 		current, actual, err := m.readImportStream(ctx, ts, id, streamID)
 		if err != nil {
@@ -275,7 +276,7 @@ type streamUpdate struct {
 
 // saveStreamIn saves a stream's settings and position while the account they were read under is
 // still the Connection's and it is not paused.
-func (m *Module) saveStreamIn(ctx context.Context, lock *ent.WorkspaceLocked, connectionID int64, binding AccountBinding, change streamUpdate) error {
+func (m *Module) saveStreamIn(ctx context.Context, lock *scoped.WorkspaceLocked, connectionID int64, binding AccountBinding, change streamUpdate) error {
 	s := lock.Scope()
 	// The lock an update of the row takes, so no change of the account passes under the write.
 	_, err := s.Connection().Query().Where(
@@ -297,7 +298,7 @@ func (m *Module) saveStreamIn(ctx context.Context, lock *ent.WorkspaceLocked, co
 	return m.writeStoreSync(ctx, s, connectionID)
 }
 
-func (m *Module) importWindow(ctx context.Context, s *ent.Scoped, id int64, stream *v1.ImportStream, next *importstream.State) (window *v1.ImportReadWindow, initialCutoff bool, err error) {
+func (m *Module) importWindow(ctx context.Context, s *scoped.Scoped, id int64, stream *v1.ImportStream, next *importstream.State) (window *v1.ImportReadWindow, initialCutoff bool, err error) {
 	if stream.GetReader() != v1.ImportReader_IMPORT_READER_ORDERS {
 		return nil, false, nil
 	}

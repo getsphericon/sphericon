@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/mailboxproviders"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -35,7 +36,7 @@ func waynesExchangers() *testhelper.MailExchangers {
 // provider join an Event to its recipient domain's record through these predicates.
 func waynesEvents(t *testing.T, env *testhelper.TestEnv, where predicate.Event) []int64 {
 	t.Helper()
-	ids, err := env.DB.Scoped(fixtures.WayneID).Event().Query().Where(where).Order(ent.Asc(event.FieldID)).IDs(t.Context())
+	ids, err := scoped.New(env.DB, fixtures.WayneID).Event().Query().Where(where).Order(ent.Asc(event.FieldID)).IDs(t.Context())
 	require.NoError(t, err)
 	return ids
 }
@@ -133,7 +134,7 @@ func TestAMessageIsSplitAtTheProviderItsDeliveryNamed(t *testing.T) {
 
 	clock.Set(env.FixturesNow().Add(-19 * time.Hour))
 	env.LookUpMailboxProviders(t)
-	rows, err := mailboxproviders.NewSplit().Of(t.Context(), env.DB.Scoped(fixtures.GothamID), message)
+	rows, err := mailboxproviders.NewSplit().Of(t.Context(), scoped.New(env.DB, fixtures.GothamID), message)
 	require.NoError(t, err)
 
 	sent := make([]int, 0, len(rows))
@@ -201,7 +202,7 @@ func TestAnUnconfirmedMessageIsItsOwnFigureAndEntersNoRate(t *testing.T) {
 	env := testhelper.Setup(t)
 	month21 := outboundmessage.IdempotencyKeyHasPrefix("meter:month21-")
 
-	rows, err := mailboxproviders.NewSplit().Of(t.Context(), env.DB.Scoped(fixtures.MeterID), month21)
+	rows, err := mailboxproviders.NewSplit().Of(t.Context(), scoped.New(env.DB, fixtures.MeterID), month21)
 
 	require.NoError(t, err)
 	notLookedUp := rows[len(rows)-1]

@@ -6,6 +6,7 @@ import (
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerhook"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/hookownership"
@@ -51,7 +52,7 @@ func smsHookRefusal(account connections.OpenedAccount, values map[string]string,
 // repointSMSCallback moves a registered sender to the hook of the new key before the key changes;
 // a refusal keeps the old key. A sender the app did not register is not touched: its hook URL is
 // shown to paste again.
-func (m *Module) repointSMSCallback(ctx context.Context, s *ent.Scoped, row *ent.Integration, key string) (*string, *hookRegistration, error) {
+func (m *Module) repointSMSCallback(ctx context.Context, s *scoped.Scoped, row *ent.Integration, key string) (*string, *hookRegistration, error) {
 	if row.ConnectionID == nil {
 		return nil, nil, nil
 	}
@@ -82,7 +83,7 @@ func (m *Module) repointSMSCallback(ctx context.Context, s *ent.Scoped, row *ent
 // changes, when it is an SMS sender, whose Provider takes an address without asking it. A WhatsApp
 // number moves once the key is saved (moveNumberCallback), and any other generic sender is not
 // pointed by the app.
-func (m *Module) repointGeneric(ctx context.Context, s *ent.Scoped, row *ent.Integration, key string) (*string, *hookRegistration, error) {
+func (m *Module) repointGeneric(ctx context.Context, s *scoped.Scoped, row *ent.Integration, key string) (*string, *hookRegistration, error) {
 	switch row.Channel {
 	case channels.SMS:
 		return m.repointSMSCallback(ctx, s, row, key)

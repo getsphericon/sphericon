@@ -7,6 +7,7 @@ import (
 	"github.com/riverqueue/river"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactsources"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 )
@@ -30,7 +31,7 @@ func NewContactSourcesWorker(client *ent.Client, sources *contactsources.Module)
 }
 
 func (w *ContactSourcesWorker) Work(ctx context.Context, job *river.Job[contactsources.FindArgs]) error {
-	return w.sources.FindEach(ctx, w.ent.Scoped(job.Args.WorkspaceID), job.Args)
+	return w.sources.FindEach(ctx, scoped.New(w.ent, job.Args.WorkspaceID), job.Args)
 }
 
 // allContactSourcesTry is how long a try over all of a Workspace's Contacts goes on before it queues the
@@ -59,5 +60,5 @@ func (w *AllContactSourcesWorker) Timeout(*river.Job[contactsources.FindAllArgs]
 }
 
 func (w *AllContactSourcesWorker) Work(ctx context.Context, job *river.Job[contactsources.FindAllArgs]) error {
-	return w.sources.FindAll(ctx, w.ent.Scoped(job.Args.WorkspaceID), job.Args, w.now().Add(allContactSourcesTry))
+	return w.sources.FindAll(ctx, scoped.New(w.ent, job.Args.WorkspaceID), job.Args, w.now().Add(allContactSourcesTry))
 }

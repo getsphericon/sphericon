@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	entsuppression "github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/suppressions"
@@ -27,7 +28,7 @@ func TestAddNormalizesAndSuppressesInEligibility(t *testing.T) {
 	env := testhelper.Setup(t)
 	registry := testhelper.Module[*suppressions.Module](env)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 
 	got, err := registry.AddManual(ctx, s, channels.Email, "  Blocked@Example.COM ")
 	require.NoError(t, err)
@@ -44,7 +45,7 @@ func TestAddIsIdempotentAndKeepsTheFirstReason(t *testing.T) {
 	env := testhelper.Setup(t)
 	registry := testhelper.Module[*suppressions.Module](env)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 
 	got, err := registry.AddManual(ctx, s, channels.Email, fixtures.SuppressionGhostBounceDestination)
 	require.NoError(t, err)
@@ -55,7 +56,7 @@ func TestAddIsIdempotentAndKeepsTheFirstReason(t *testing.T) {
 func TestAddRefusesABlankDestination(t *testing.T) {
 	env := testhelper.Setup(t)
 	registry := testhelper.Module[*suppressions.Module](env)
-	err := registry.Add(t.Context(), env.DB.Scoped(fixtures.AcmeID), suppressions.Entry{Destination: "   ", Reason: suppressionfact.Manual})
+	err := registry.Add(t.Context(), scoped.New(env.DB, fixtures.AcmeID), suppressions.Entry{Destination: "   ", Reason: suppressionfact.Manual})
 	assert.ErrorIs(t, err, suppressions.ErrDestinationEmpty)
 }
 
@@ -66,7 +67,7 @@ func TestAddRefusesADestinationLongerThanTheContract(t *testing.T) {
 	registry := testhelper.Module[*suppressions.Module](env)
 	long := strings.Repeat("a", 321)
 
-	err := registry.Add(t.Context(), env.DB.Scoped(fixtures.AcmeID), suppressions.Entry{
+	err := registry.Add(t.Context(), scoped.New(env.DB, fixtures.AcmeID), suppressions.Entry{
 		Channel: channels.Telegram, Destination: long, Reason: suppressionfact.Manual,
 	})
 
@@ -78,11 +79,11 @@ func TestAddIsWorkspaceScoped(t *testing.T) {
 	registry := testhelper.Module[*suppressions.Module](env)
 	ctx := t.Context()
 
-	got, err := registry.AddManual(ctx, env.DB.Scoped(fixtures.GlobexID), channels.Email, fixtures.ContactAliceEmail)
+	got, err := registry.AddManual(ctx, scoped.New(env.DB, fixtures.GlobexID), channels.Email, fixtures.ContactAliceEmail)
 	require.NoError(t, err)
 	assert.Equal(t, int64(fixtures.GlobexID), got.WorkspaceID)
 
-	leaked, err := env.DB.Scoped(fixtures.AcmeID).Suppression().Query().
+	leaked, err := scoped.New(env.DB, fixtures.AcmeID).Suppression().Query().
 		Where(entsuppression.DestinationEQ(fixtures.ContactAliceEmail)).Exist(ctx)
 	require.NoError(t, err)
 	assert.False(t, leaked)
@@ -92,7 +93,7 @@ func TestListPagesNewestFirst(t *testing.T) {
 	env := testhelper.Setup(t)
 	registry := testhelper.Module[*suppressions.Module](env)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 
 	all, err := registry.List(ctx, s, pagination.Params{Page: 1, PageSize: 100}, suppressions.ListFilter{})
 	require.NoError(t, err)
@@ -110,7 +111,7 @@ func TestRemoveLiftsAndReportsAMissingOrLiftedRow(t *testing.T) {
 	env := testhelper.Setup(t)
 	registry := testhelper.Module[*suppressions.Module](env)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 
 	added, err := registry.AddManual(ctx, s, channels.Email, "gone@example.com")
 	require.NoError(t, err)
@@ -146,7 +147,7 @@ func TestAManualSMSSuppressionStoresTheNumberInE164(t *testing.T) {
 	env := testhelper.Setup(t)
 	registry := testhelper.Module[*suppressions.Module](env)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 
 	got, err := registry.AddManual(ctx, s, channels.SMS, " +1 (415) 555-0132 ")
 	require.NoError(t, err)

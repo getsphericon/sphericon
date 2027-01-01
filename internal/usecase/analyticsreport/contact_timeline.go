@@ -5,8 +5,8 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 )
@@ -23,7 +23,7 @@ type ContactTimelinePoint struct {
 }
 
 // ContactTimeline reads all matching Events in the window independently of the paged log.
-func (m *UseCase) ContactTimeline(ctx context.Context, s *ent.Scoped, contactID int64, includeMachine bool) (*ContactTimeline, error) {
+func (m *UseCase) ContactTimeline(ctx context.Context, s *scoped.Scoped, contactID int64, includeMachine bool) (*ContactTimeline, error) {
 	days, err := m.days(ctx, s, reportday.Last(30))
 	if err != nil {
 		return nil, err

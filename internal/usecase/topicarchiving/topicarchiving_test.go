@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/automation"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -21,7 +22,7 @@ import (
 func TestATopicOfAnActiveAutomationIsNotArchivedAndTheRefusalNamesIt(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	u := testhelper.Module[*topicarchiving.UseCase](env)
 	active := env.Unscoped.Automation.Query().Where(automation.WorkspaceID(fixtures.AcmeID), automation.ActivityStateEQ(definitionstate.ActivityStateActive)).FirstX(ctx)
 	// test writes: the Update under test: it gives the active Automation the Topic that is archived
@@ -49,7 +50,7 @@ func TestATopicOfAnActiveAutomationIsNotArchivedAndTheRefusalNamesIt(t *testing.
 func TestATopicOfAScheduledBroadcastIsNotArchivedAndTheRefusalNamesIt(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	// test writes: the scheduled Broadcast belongs to the Topic: the archive refusal is the behaviour under test
 	env.Unscoped.Broadcast.UpdateOneID(fixtures.BroadcastScheduledID).SetTopicID(fixtures.TopicPromotionsID).ExecX(ctx)
 

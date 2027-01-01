@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -118,7 +119,7 @@ func TestABranchReadsTheSources(t *testing.T) {
 		branchOf(sourceDetail("last", "campaignName", text("eq", "Spring Sale"))),
 	}
 
-	got, err := condition.New(time.Now).Outcomes(t.Context(), env.DB.Scoped(fixtures.OscorpID), condition.OutcomesInput{ContactID: fixtures.OscorpAnnaID, Conditions: conds})
+	got, err := condition.New(time.Now).Outcomes(t.Context(), scoped.New(env.DB, fixtures.OscorpID), condition.OutcomesInput{ContactID: fixtures.OscorpAnnaID, Conditions: conds})
 
 	require.NoError(t, err)
 	assert.Equal(t, []conditiontree.Truth{conditiontree.TruthTrue, conditiontree.TruthFalse, conditiontree.TruthTrue}, got)

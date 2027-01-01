@@ -6,6 +6,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -71,7 +72,7 @@ func version(t *testing.T, rest ...automationstep.Step) automationstep.Path {
 func saveVersion(t *testing.T, env *testhelper.TestEnv, steps automationstep.Path) error {
 	t.Helper()
 	// test writes: the Create under test: it checks the message tests of a Branch against the send Steps before it
-	_, err := testhelper.Module[*automations.Module](env).Create(t.Context(), env.DB.Scoped(fixtures.AcmeID),
+	_, err := testhelper.Module[*automations.Module](env).Create(t.Context(), scoped.New(env.DB, fixtures.AcmeID),
 		automations.CreateInput{Name: "Message tests", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: "signed_up"}}, Steps: &steps})
 	return err
 }
@@ -130,7 +131,7 @@ func TestABranchsMessageTestNamesASendStepThatCanComeBeforeIt(t *testing.T) {
 func TestABranchTestingAMessageIsPublishedOnlyWithItsUnknownPath(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	m := testhelper.Module[*automations.Module](env)
 	branch := testingBranch(messageTest(t, emailID, conditiontree.MessageOpened))
 	b := branch.Payload.(automationstep.Branch)

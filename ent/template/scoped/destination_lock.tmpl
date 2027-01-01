@@ -4,10 +4,14 @@ transaction-scoped advisory locks of the Destinations a claim is written for, so
 and its Frequency cap count cannot be called without them. The bus (internal/infra/events) is the one
 caller of LockDestinations, first in its transaction (forbidigo).
 */}}
-{{ define "scoped_destination_lock" }}
-{{ template "header" $ }}
+{{ define "scoped/destination_lock" }}
+{{ template "header" extend $ "Package" "scoped" }}
 
-import "context"
+import (
+	"context"
+
+	"{{ $.Config.Package }}"
+)
 
 // DestinationLocked is the Workspace-scoped client of a transaction that holds the locks of the
 // Destinations a message is claimed for (ADR 0178): each one a Frequency cap holds, and none where
@@ -21,10 +25,10 @@ type DestinationLocked struct {
 
 // The scope that holds the locks belongs to its Workspace, as the scope does.
 const (
-	TypeOf_DestinationLocked        = TypeOther
+	TypeOf_DestinationLocked        = ent.TypeOther
 	EntityOf_DestinationLocked      = "{{ (tenant).Name }}"
-	RoleOf_DestinationLocked_Scope  = RoleNone
-	RoleOf_Scoped_LockDestinations  = RoleNone
+	RoleOf_DestinationLocked_Scope  = ent.RoleNone
+	RoleOf_Scoped_LockDestinations  = ent.RoleNone
 )
 
 // Scope returns the transaction's scope, for a call that needs no lock of its own (the locks stay
@@ -35,7 +39,7 @@ func (l *DestinationLocked) Scope() *Scoped { return l.lockedScope }
 // on tx, the client of the transaction s is bound to, and returns the scope that stands for them once
 // they are held. The locks last as long as that transaction, so s is bound to one: the events bus,
 // its one caller, calls it first in its own and supplies lock (internal/infra/postgres.LockTx).
-func (s *Scoped) LockDestinations(ctx context.Context, lock func(ctx context.Context, tx *Client, workspaceID int64) error) (*DestinationLocked, error) {
+func (s *Scoped) LockDestinations(ctx context.Context, lock func(ctx context.Context, tx *ent.Client, workspaceID int64) error) (*DestinationLocked, error) {
 	if err := lock(ctx, s.c, s.ws); err != nil {
 		return nil, err
 	}

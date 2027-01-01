@@ -21,6 +21,7 @@ import (
 
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	apiauth "github.com/getsphericon/sphericon/internal/api/auth"
 	apicollect "github.com/getsphericon/sphericon/internal/api/collect"
@@ -277,7 +278,7 @@ type SecretReencryption func(ctx context.Context) ([]secrets.Count, error)
 
 // SecretSweeps are the columns of stored secrets the core's owners hold, on the raw client and the Unscoped, in the
 // order SecretReencryption sweeps them before the Edition's.
-func SecretSweeps(client *ent.Client, u *ent.Unscoped) []secrets.Sweep {
+func SecretSweeps(client *ent.Client, u *scoped.Unscoped) []secrets.Sweep {
 	return slices.Concat(
 		connections.SecretSweeps(u), integrations.SecretSweeps(u), webhookendpoints.SecretSweeps(u), sendingdomains.SecretSweeps(u),
 		secondfactors.SecretSweeps(client), staffmembers.SecretSweeps(client), automations.SecretSweeps(u), rules.SecretSweeps(u),
@@ -456,8 +457,8 @@ var infraPackage = do.Package(
 	}),
 	// The same client reaching every entity with no Workspace up front: what the secret sweeps, the
 	// expiry and due jobs and the lookups by a key take (ADR 0242).
-	do.Lazy(func(i do.Injector) (*ent.Unscoped, error) {
-		return ent.NewUnscoped(do.MustInvoke[*ent.Client](i)), nil
+	do.Lazy(func(i do.Injector) (*scoped.Unscoped, error) {
+		return scoped.NewUnscoped(do.MustInvoke[*ent.Client](i)), nil
 	}),
 	// The development schema guard's view of the migrations the database has not run (ADR 0033):
 	// one per process, so a migration run from the error page clears what SchemaGuard cached.
@@ -478,7 +479,7 @@ var infraPackage = do.Package(
 		cfg := do.MustInvoke[*config.Config](i)
 		return messaging.NewResolver(do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[providerexecutor.Providers](i), integrations.SendAuthorization(accounts.AuthorizeToSend),
 			messaging.WithFeedback(messaging.NewFeedback(cfg.FeedbackSenderID, cfg.JWTSecret)),
-			messaging.WithBuiltIn(func(s *ent.Scoped, id int64, config messaging.GenericSenderConfig) (messaging.EmailSender, error) {
+			messaging.WithBuiltIn(func(s *scoped.Scoped, id int64, config messaging.GenericSenderConfig) (messaging.EmailSender, error) {
 				return inbox.NewSender(config, captured.Capturer(s, id))
 			}),
 			messaging.WithSealedConfig(do.MustInvoke[*integrations.Module](i).SealedConfig)), nil
@@ -579,7 +580,7 @@ var infraPackage = do.Package(
 		audit := do.MustInvoke[*auditlog.Log](i)
 		return jobs.Deps{
 			Ent:                   do.MustInvoke[*ent.Client](i),
-			Unscoped:              do.MustInvoke[*ent.Unscoped](i),
+			Unscoped:              do.MustInvoke[*scoped.Unscoped](i),
 			Broadcasts:            do.MustInvoke[*broadcasts.Module](i),
 			BroadcastDelivery:     do.MustInvoke[*broadcasts.Delivery](i),
 			ConfirmationRequests:  do.MustInvoke[*confirmationrequests.Module](i),
@@ -680,7 +681,7 @@ var infraPackage = do.Package(
 	// `sphericon encryption-key reencrypt`: the cipher sweeps each owner's columns of stored secrets
 	// on the raw client, in this order, under its primary key.
 	do.Lazy(func(i do.Injector) (SecretReencryption, error) {
-		sweeps := SecretSweeps(do.MustInvoke[*ent.Client](i), do.MustInvoke[*ent.Unscoped](i))
+		sweeps := SecretSweeps(do.MustInvoke[*ent.Client](i), do.MustInvoke[*scoped.Unscoped](i))
 		cipher := do.MustInvoke[*secrets.Cipher](i)
 		return func(ctx context.Context) ([]secrets.Count, error) { return cipher.Reencrypt(ctx, sweeps...) }, nil
 	}),
@@ -740,15 +741,15 @@ var identityPackage = do.Package(
 	// The Memberships (ADR 0102): the lookup of a Workspace's scope and the changes of a Role, and
 	// the creation of a Workspace with its Owner, with the Send cap its caller hands it.
 	do.Lazy(func(i do.Injector) (*memberships.Module, error) {
-		return memberships.New(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*workspaces.Module](i), do.MustInvoke[Clock](i)), nil
+		return memberships.New(do.MustInvoke[*scoped.Unscoped](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*workspaces.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
 	// The Organizations (ADR 0411): the one a new Workspace goes to, and the step that places those
 	// that have none.
 	do.Lazy(func(i do.Injector) (*organizationpeople.Module, error) {
-		return organizationpeople.New(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[Clock](i)), nil
+		return organizationpeople.New(do.MustInvoke[*scoped.Unscoped](i), do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*organizations.Module, error) {
-		return organizations.New(do.MustInvoke[*config.Config](i).Mode, do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*events.Bus](i), organizations.Modules{
+		return organizations.New(do.MustInvoke[*config.Config](i).Mode, do.MustInvoke[*scoped.Unscoped](i), do.MustInvoke[*events.Bus](i), organizations.Modules{
 			Keys:       do.MustInvoke[*idempotencykeys.Module](i),
 			Workspaces: do.MustInvoke[*workspaces.Module](i), Memberships: do.MustInvoke[*memberships.Module](i),
 			DefaultSendCap: do.MustInvoke[*suspension.DefaultSendCap](i),
@@ -774,7 +775,7 @@ var identityPackage = do.Package(
 	}),
 	// The Organization tokens (ADR 0412).
 	do.Lazy(func(i do.Injector) (*organizationtokens.Module, error) {
-		return organizationtokens.New(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*organizations.Module](i), do.MustInvoke[*oauthclients.Module](i), do.MustInvoke[Clock](i)), nil
+		return organizationtokens.New(do.MustInvoke[*scoped.Unscoped](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*organizations.Module](i), do.MustInvoke[*oauthclients.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
 	// The Users (ADR 0102), over the raw client. A step that asks for the current password proves it
 	// through the login module's prove path, over the Users' Login throttle (ADR 0025).
@@ -909,11 +910,11 @@ var identityPackage = do.Package(
 	}),
 	// The Join link (ADR 0317): its lookup by token takes the Unscoped, its token the cipher.
 	do.Lazy(func(i do.Injector) (*joinlinks.Module, error) {
-		return joinlinks.New(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*memberships.Module](i), do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[Clock](i)), nil
+		return joinlinks.New(do.MustInvoke[*scoped.Unscoped](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*memberships.Module](i), do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[Clock](i)), nil
 	}),
 	// The Invitations (ADR 0102): their lookup by token takes the Unscoped.
 	do.Lazy(func(i do.Injector) (*invitations.Module, error) {
-		return invitations.New(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*events.Bus](i), invitations.Modules{
+		return invitations.New(do.MustInvoke[*scoped.Unscoped](i), do.MustInvoke[*events.Bus](i), invitations.Modules{
 			Members:       do.MustInvoke[*memberships.Module](i),
 			Organizations: do.MustInvoke[*organizations.Module](i),
 			Keys:          do.MustInvoke[*idempotencykeys.Module](i),
@@ -962,12 +963,12 @@ var identityPackage = do.Package(
 	}),
 	do.Lazy(func(i do.Injector) (*eventsources.Module, error) {
 		catalog := do.MustInvoke[*providercatalog.Module](i)
-		return eventsources.New(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i), func(ctx context.Context, platform eventsources.Platform) error {
+		return eventsources.New(do.MustInvoke[*scoped.Unscoped](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i), func(ctx context.Context, platform eventsources.Platform) error {
 			return catalog.RequireEventSource(ctx, providers.ID(platform))
 		}), nil
 	}),
 	do.Lazy(func(i do.Injector) (*joindomains.Module, error) {
-		return joindomains.New(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[domainname.TXTLookup](i), do.MustInvoke[Clock](i)), nil
+		return joindomains.New(do.MustInvoke[*scoped.Unscoped](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[domainname.TXTLookup](i), do.MustInvoke[Clock](i)), nil
 	}),
 	// OAuth 2.1 for MCP connectors (ADR 0016).
 	do.Lazy(func(i do.Injector) (*oauthclients.Module, error) {
@@ -981,7 +982,7 @@ var identityPackage = do.Package(
 	// The tokens whose request names no Workspace yet: an Agent connection the token endpoint exchanges a
 	// code or a refresh token for.
 	do.Lazy(func(i do.Injector) (*apitokens.Module, error) {
-		return apitokens.New(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*oauthclients.Module](i),
+		return apitokens.New(do.MustInvoke[*scoped.Unscoped](i), do.MustInvoke[*oauthclients.Module](i),
 			do.MustInvoke[*admission.Module](i), do.MustInvoke[*users.Profile](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i)), nil
 	}),
 	// The Instance's first token, minted by its bootstrap token (ADR 0373).
@@ -990,7 +991,7 @@ var identityPackage = do.Package(
 	}),
 	// The Idempotency-Keys of the external API (ADR 0222).
 	do.Lazy(func(i do.Injector) (*idempotencykeys.Module, error) {
-		return idempotencykeys.New(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[Clock](i)), nil
+		return idempotencykeys.New(do.MustInvoke[*scoped.Unscoped](i), do.MustInvoke[Clock](i)), nil
 	}),
 	// The Sign-in providers the Instance enabled (ADR 0048).
 	do.Lazy(func(i do.Injector) (*signinprovider.Providers, error) {
@@ -1162,13 +1163,13 @@ var sendingPackage = do.Package(
 	// always count.
 	do.Lazy(func(i do.Injector) (*holds.Holds, error) {
 		staff := do.MustInvoke[EditionGrant](i).Has(instancestates.LicenseStaff)
-		return holds.New(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*organizations.Module](i), func() bool { return staff }, do.MustInvoke[Clock](i)), nil
+		return holds.New(do.MustInvoke[*scoped.Unscoped](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*organizations.Module](i), func() bool { return staff }, do.MustInvoke[Clock](i)), nil
 	}),
 	// The Workspaces' Tracking domains (ADR 0071): their CNAMEs are checked against the configured
 	// edge host, and the feature is off while SPHERICON_TRACKING_CNAME_TARGET is unset (ADR 0038).
 	do.Lazy(func(i do.Injector) (*trackingdomains.Module, error) {
 		cfg := do.MustInvoke[*config.Config](i)
-		client := do.MustInvoke[*ent.Unscoped](i)
+		client := do.MustInvoke[*scoped.Unscoped](i)
 		var checker *trackingdomains.Checker
 		if cfg.TrackingCNAMETarget != "" {
 			checker = &trackingdomains.Checker{
@@ -1204,7 +1205,7 @@ var sendingPackage = do.Package(
 	// The Mailbox providers of the recipient domains (ADR 0185), looked up by their jobs through the
 	// host's resolver, the one the Contact intake's address check reads.
 	do.Lazy(func(i do.Injector) (*mailboxproviders.Module, error) {
-		return mailboxproviders.New(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[addresscheck.Resolver](i).LookupMX,
+		return mailboxproviders.New(do.MustInvoke[*scoped.Unscoped](i), do.MustInvoke[addresscheck.Resolver](i).LookupMX,
 			do.MustInvoke[Clock](i)), nil
 	}),
 	// The split of the email messages by the Mailbox provider of their recipient domain (ADR 0185),
@@ -1226,7 +1227,7 @@ var sendingPackage = do.Package(
 	// The Provider limit's reads (ADR 0067): an Integration's 24-hour usage and what its
 	// limits count, at the Instance clock.
 	do.Lazy(func(i do.Injector) (*providerlimit.Module, error) {
-		return providerlimit.New(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[Clock](i)), nil
+		return providerlimit.New(do.MustInvoke[*scoped.Unscoped](i), do.MustInvoke[Clock](i)), nil
 	}),
 	// The Frequency cap (ADR 0137, ADR 0178): the lock and the count every marketing claim is written
 	// under.
@@ -1307,7 +1308,7 @@ var sendingPackage = do.Package(
 		return catalog, nil
 	}),
 	do.Lazy(func(i do.Injector) (*connections.Withdrawal, error) {
-		return connections.NewWithdrawal(do.MustInvoke[*ent.Unscoped](i)), nil
+		return connections.NewWithdrawal(do.MustInvoke[*scoped.Unscoped](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*connectionsubscribers.Module, error) {
 		return connectionsubscribers.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*contacts.Module](i), do.MustInvoke[Clock](i)), nil
@@ -1355,7 +1356,7 @@ var sendingPackage = do.Package(
 		return integrations.NewConnectionNotices(do.MustInvoke[*connections.Module](i), do.MustInvoke[*integrations.Attention](i), do.MustInvoke[*providercatalog.Module](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*sendingdomains.RecheckSchedule, error) {
-		return sendingdomains.NewRecheckSchedule(do.MustInvoke[*ent.Unscoped](i)), nil
+		return sendingdomains.NewRecheckSchedule(do.MustInvoke[*scoped.Unscoped](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*sendingdomains.Module, error) {
 		return sendingdomains.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[domainname.TXTLookup](i), do.MustInvoke[domainname.MXLookup](i), do.MustInvoke[*integrations.EmailProvider](i), do.MustInvoke[Clock](i)), nil
@@ -1369,25 +1370,25 @@ var sendingPackage = do.Package(
 	// an ingest key to its Integration and Workspace before any scope exists, so it holds the raw
 	// client.
 	do.Lazy(func(i do.Injector) (*callbackinterpretation.Receiver, error) {
-		return callbackinterpretation.NewReceiver(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*integrations.Ingest](i),
+		return callbackinterpretation.NewReceiver(do.MustInvoke[*scoped.Unscoped](i), do.MustInvoke[*integrations.Ingest](i),
 			do.MustInvoke[*callbackinterpretation.Module](i), do.MustInvoke[Clock](i), do.MustInvoke[providerexecutor.Providers](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*businesseventdeliveries.Module, error) {
-		return businesseventdeliveries.New(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i), do.MustInvoke[*secrets.Cipher](i)), nil
+		return businesseventdeliveries.New(do.MustInvoke[*scoped.Unscoped](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i), do.MustInvoke[*secrets.Cipher](i)), nil
 	}),
 	// The intake of Business events finds the Connection a callback names before any scope exists, so it
 	// holds the raw client as well.
 	do.Lazy(func(i do.Injector) (*businesseventintake.Module, error) {
-		return businesseventintake.New(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*businesseventdeliveries.Module](i),
+		return businesseventintake.New(do.MustInvoke[*scoped.Unscoped](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*businesseventdeliveries.Module](i),
 			do.MustInvoke[*connections.Module](i), do.MustInvoke[*eventrecording.Module](i), do.MustInvoke[providerexecutor.Providers](i)), nil
 	}),
 	// The opens and clicks of the Outbound messages (ADR 0053): a token names a message before any
 	// scope exists, so it holds the Unscoped.
 	do.Lazy(func(i do.Injector) (*engagement.Recorder, error) {
-		return engagement.New(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*messagetoken.Tracker](i), do.MustInvoke[*engagement.Recording](i)), nil
+		return engagement.New(do.MustInvoke[*scoped.Unscoped](i), do.MustInvoke[*messagetoken.Tracker](i), do.MustInvoke[*engagement.Recording](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*engagement.Recording, error) {
-		return engagement.NewRecording(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*contacts.Module](i), do.MustInvoke[*engagementtracking.Module](i),
+		return engagement.NewRecording(do.MustInvoke[*scoped.Unscoped](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*contacts.Module](i), do.MustInvoke[*engagementtracking.Module](i),
 			do.MustInvoke[*privaterelayranges.Detector](i), do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*reputation.Module, error) {
@@ -1487,7 +1488,7 @@ var orchestrationPackage = do.Package(
 	// exit of its Enrollment on the Unscoped.
 	do.Lazy(func(i do.Injector) (*automations.StepExecution, error) {
 		return automations.NewStepExecution(do.MustInvoke[*events.Bus](i), do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*automations.StepEffects](i),
-			automations.FenceOn(do.MustInvoke[*ent.Unscoped](i)), do.MustInvoke[Clock](i)), nil
+			automations.FenceOn(do.MustInvoke[*scoped.Unscoped](i)), do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*automations.StepEffects, error) {
 		return automations.NewStepEffects(do.MustInvoke[*contacts.Module](i), do.MustInvoke[*notifies.Module](i),
@@ -1528,12 +1529,12 @@ var insightsPackage = do.Package(
 	}),
 	// The Analytics store's removals and their pruning (ADR 0347).
 	do.Lazy(func(i do.Injector) (*analyticsstore.Pruner, error) {
-		return analyticsstore.NewPruner(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[Clock](i)), nil
+		return analyticsstore.NewPruner(do.MustInvoke[*scoped.Unscoped](i), do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*warehousefeeds.Module, error) {
 		return warehousefeeds.New(warehousefeeds.Deps{
 			Bus: do.MustInvoke[*events.Bus](i), Now: do.MustInvoke[Clock](i), Connections: do.MustInvoke[*connections.Module](i),
-			Catalog: do.MustInvoke[*providercatalog.Module](i), Removals: analyticsstore.NewRemovals(do.MustInvoke[*ent.Unscoped](i)),
+			Catalog: do.MustInvoke[*providercatalog.Module](i), Removals: analyticsstore.NewRemovals(do.MustInvoke[*scoped.Unscoped](i)),
 			Executor: do.MustInvoke[providerexecutor.Providers](i),
 		}), nil
 	}),
@@ -1558,18 +1559,18 @@ var instancePackage = do.Package(
 		return instancestates.EnvironmentOf(cfg, do.MustInvoke[buildinfo.Info](i), grant.LapsedAt, grant.Features), nil
 	}),
 	do.Lazy(func(i do.Injector) (*instancestates.Settings, error) {
-		return instancestates.NewSettings(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[instancestates.Environment](i), do.MustInvoke[Clock](i),
+		return instancestates.NewSettings(do.MustInvoke[*scoped.Unscoped](i), do.MustInvoke[instancestates.Environment](i), do.MustInvoke[Clock](i),
 			do.MustInvoke[*suspension.DefaultSendCap](i), do.MustInvoke[*signupswitch.Module](i), do.MustInvoke[*instanceauditentries.Log](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*instancestates.EncryptionKey, error) {
-		return instancestates.NewEncryptionKey(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*secrets.Cipher](i)), nil
+		return instancestates.NewEncryptionKey(do.MustInvoke[*scoped.Unscoped](i), do.MustInvoke[*secrets.Cipher](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*instancestates.Releases, error) {
 		source, err := releasehost.NewGitHub(do.MustInvoke[*config.Config](i).GitHubAPIURL)
 		if err != nil {
 			return nil, err
 		}
-		return instancestates.NewReleases(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[instancestates.Environment](i),
+		return instancestates.NewReleases(do.MustInvoke[*scoped.Unscoped](i), do.MustInvoke[instancestates.Environment](i),
 			do.MustInvoke[Clock](i), source, slog.Default()), nil
 	}),
 	do.Lazy(func(i do.Injector) (*instancestates.Telemetry, error) {
@@ -1578,11 +1579,11 @@ var instancePackage = do.Package(
 			return nil, err
 		}
 		host := instancestates.HostOf(do.MustInvoke[buildinfo.Info](i).Version, do.MustInvoke[EditionGrant](i).Licensed)
-		return instancestates.NewTelemetry(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[instancestates.Environment](i),
+		return instancestates.NewTelemetry(do.MustInvoke[*scoped.Unscoped](i), do.MustInvoke[instancestates.Environment](i),
 			do.MustInvoke[Clock](i), host, receiver, slog.Default()), nil
 	}),
 	do.Lazy(func(i do.Injector) (*instancestates.Activity, error) {
-		return instancestates.NewActivity(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[Clock](i), do.MustInvoke[*instanceauditentries.Log](i)), nil
+		return instancestates.NewActivity(do.MustInvoke[*scoped.Unscoped](i), do.MustInvoke[Clock](i), do.MustInvoke[*instanceauditentries.Log](i)), nil
 	}),
 )
 
@@ -1786,11 +1787,11 @@ var usecasePackage = do.Package(
 		cfg := do.MustInvoke[*config.Config](i)
 		evidence := marketingarmingupgrade.NewArmingEvidence(do.MustInvoke[*automations.Module](i),
 			do.MustInvoke[*broadcasts.Module](i), do.MustInvoke[EditionParts](i).Audit)
-		return marketingarmingupgrade.New(cfg.Mode, do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*events.Bus](i),
+		return marketingarmingupgrade.New(cfg.Mode, do.MustInvoke[*scoped.Unscoped](i), do.MustInvoke[*events.Bus](i),
 			do.MustInvoke[*workspaces.Module](i), evidence), nil
 	}),
 	do.Lazy(func(i do.Injector) (*deliverabilitywarning.UseCase, error) {
-		return deliverabilitywarning.New(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*reputation.Module](i), do.MustInvoke[*workspaces.Module](i)), nil
+		return deliverabilitywarning.New(do.MustInvoke[*scoped.Unscoped](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*reputation.Module](i), do.MustInvoke[*workspaces.Module](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*connectionview.UseCase, error) {
 		return connectionview.New(do.MustInvoke[*connections.Module](i), do.MustInvoke[*integrations.Module](i), do.MustInvoke[*warehousefeeds.Module](i), do.MustInvoke[*adspendreadings.Module](i)), nil
@@ -1888,7 +1889,7 @@ var surfacesPackage = do.Package(
 	// The Bearer-token handler of /api and of /mcp, which rides the same token auth: one, so
 	// both meet the same Two-factor requirement and the same clock.
 	do.Lazy(func(i do.Injector) (*apiauth.ExternalSecurityHandler, error) {
-		return server.ExternalSecurity(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*apiexternal.Deps](i)), nil
+		return server.ExternalSecurity(do.MustInvoke[*scoped.Unscoped](i), do.MustInvoke[*apiexternal.Deps](i)), nil
 	}),
 	// The external (/api) ogen server; the MCP surface dispatches through it.
 	do.Lazy(func(i do.Injector) (*server.ExternalAPI, error) {

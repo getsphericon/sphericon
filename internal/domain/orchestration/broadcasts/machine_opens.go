@@ -9,6 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -22,7 +23,7 @@ type MachineOpens struct {
 	MachineOpenedCount *int
 }
 
-func (m *Module) machineOpens(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (MachineOpens, error) {
+func (m *Module) machineOpens(ctx context.Context, s *scoped.Scoped, b *ent.Broadcast) (MachineOpens, error) {
 	var out MachineOpens
 	switch b.Channel {
 	case channels.SMS, channels.WhatsApp, channels.Telegram:

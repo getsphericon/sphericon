@@ -8,7 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/app"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
@@ -49,7 +49,7 @@ func (env *TestEnv) ConfirmationProof(t *testing.T, target linktarget.Confirmati
 }
 
 // PreferenceProof follows a fresh link so a direct module test can prove possession of its Destination.
-func (env *TestEnv) PreferenceProof(t *testing.T, s *ent.Scoped, target linktarget.Preference) destinationproof.Proof {
+func (env *TestEnv) PreferenceProof(t *testing.T, s *scoped.Scoped, target linktarget.Preference) destinationproof.Proof {
 	t.Helper()
 	link, err := env.Tracker.PreferenceURL(target)
 	require.NoError(t, err)

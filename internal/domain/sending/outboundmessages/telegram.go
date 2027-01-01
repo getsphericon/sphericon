@@ -14,6 +14,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/binding"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
@@ -56,14 +57,14 @@ func (TelegramContent) Channel() channels.Channel { return channels.Telegram }
 // TelegramBots builds the bot a Telegram Integration is, for the Integration a Send route resolved.
 // *messaging.Resolver satisfies it.
 type TelegramBots interface {
-	TelegramBot(ctx context.Context, s *ent.Scoped, integ *ent.Integration) (messaging.TelegramBot, error)
+	TelegramBot(ctx context.Context, s *scoped.Scoped, integ *ent.Integration) (messaging.TelegramBot, error)
 }
 
 // telegramChannel is Telegram's part of the Outbound send: the renderer of the text and the adapter
 // over the Integration's bot. The Contact's Bindings on the routed Integration are its Destinations.
 type telegramChannel struct{ m *Module }
 
-func (telegramChannel) adapter(ctx context.Context, s *ent.Scoped, routes *Routing, integ *ent.Integration) (Adapter, error) {
+func (telegramChannel) adapter(ctx context.Context, s *scoped.Scoped, routes *Routing, integ *ent.Integration) (Adapter, error) {
 	if routes.bots == nil {
 		return nil, messaging.ErrNoProvider
 	}
@@ -77,7 +78,7 @@ func (telegramChannel) adapter(ctx context.Context, s *ent.Scoped, routes *Routi
 // targets are the Bindings the Contact has on the routed Integration, oldest first: the message goes
 // to each chat, each passing Send-eligibility on its own. A Visitor's Binding is no Contact's
 // (ADR 0171).
-func (telegramChannel) targets(ctx context.Context, s *ent.Scoped, req Request, route Route, _ string) ([]target, error) {
+func (telegramChannel) targets(ctx context.Context, s *scoped.Scoped, req Request, route Route, _ string) ([]target, error) {
 	contactID := req.contactID()
 	if contactID == 0 {
 		return nil, nil
@@ -127,7 +128,7 @@ func (telegramChannel) tracks(req Request) bool { return req.Track }
 // render renders the text for one recipient. A text that does not render, renders to nothing or is
 // over the limit once rendered (1024 with an image, 4096 without) is the message's own failure, the
 // same on every attempt.
-func (c telegramChannel) render(ctx context.Context, s *ent.Scoped, in rendering, tracked bool) (any, error) {
+func (c telegramChannel) render(ctx context.Context, s *scoped.Scoped, in rendering, tracked bool) (any, error) {
 	req, messageID := in.req, in.messageID
 	if req.Kind() == messagekind.Preference {
 		return c.m.renderPreferenceTelegram(ctx, s, in)
@@ -183,7 +184,7 @@ func (c telegramChannel) render(ctx context.Context, s *ent.Scoped, in rendering
 // linkTracker is the Tracker the links of one Telegram or SMS message are built on, resolved once
 // so that they all land on one host: nil when neither tracking nor the text's `unsubscribe_url`
 // needs one, or the Instance has none.
-func (m *Links) linkTracker(ctx context.Context, s *ent.Scoped, in rendering, text string, tracked bool) (*messagetoken.Tracker, error) {
+func (m *Links) linkTracker(ctx context.Context, s *scoped.Scoped, in rendering, text string, tracked bool) (*messagetoken.Tracker, error) {
 	unsubscribes := !in.req.source().IsZero() && emailrender.UsedFooterTags(text).Unsubscribe
 	if m.tracker == nil || !tracked && !unsubscribes {
 		return nil, nil
@@ -218,7 +219,7 @@ type telegramAdapter struct{ bot messaging.TelegramBot }
 // DeliversOutside: a bot's messages reach Telegram.
 func (telegramAdapter) DeliversOutside() bool { return true }
 
-func (telegramAdapter) prepare(_ context.Context, _ *ent.Scoped, content Content) (sendAs, holdreason.Reason, error) {
+func (telegramAdapter) prepare(_ context.Context, _ *scoped.Scoped, content Content) (sendAs, holdreason.Reason, error) {
 	if _, err := telegramContentOf(content); err != nil {
 		return sendAs{}, "", err
 	}
@@ -275,7 +276,7 @@ func (telegramAdapter) classify(err error) error {
 
 // unreachable removes the Binding of a chat Telegram no longer reaches, and records telegram.unbound:
 // the chat is no Destination any more.
-func (c telegramChannel) unreachable(ctx context.Context, s *ent.Scoped, call *send, to target, messageID int64) (skipreason.Reason, error) {
+func (c telegramChannel) unreachable(ctx context.Context, s *scoped.Scoped, call *send, to target, messageID int64) (skipreason.Reason, error) {
 	gone := bindings.Removal{Destination: to.dest, DedupKey: fmt.Sprintf("%s:gone:%d:%s", systemevent.TelegramUnbound, messageID, to.dest)}
 	if err := c.m.chats.Remove(ctx, s, call.g.route.Integration.ID, gone); err != nil {
 		return "", err
@@ -286,7 +287,7 @@ func (c telegramChannel) unreachable(ctx context.Context, s *ent.Scoped, call *s
 // optedOut records that the user of the target blocked the bot: the same Channel-wide opt-out and
 // telegram.unsubscribed as the update Telegram sends for it (ADR 0077), attributed to the message
 // that found out.
-func (c telegramChannel) optedOut(ctx context.Context, s *ent.Scoped, integrationID int64, stop stopObservation) error {
+func (c telegramChannel) optedOut(ctx context.Context, s *scoped.Scoped, integrationID int64, stop stopObservation) error {
 	msg, to := stop.msg, stop.to
 	contactID, err := contactlock.New().Referenced(ctx, s, lo.FromPtr(msg.ContactID))
 	if err != nil {
@@ -335,7 +336,7 @@ type CallsPerContactInput struct {
 // is one; on Telegram one per Binding the Contact has on the routed Integration (targets). A
 // Binding that turns out ineligible at send time still counts, so the estimate errs on the slow
 // side. It is at least one: a Contact with no Binding left makes none, but is still paced.
-func (m *Module) CallsPerContact(ctx context.Context, s *ent.Scoped, in CallsPerContactInput) ([]int, error) {
+func (m *Module) CallsPerContact(ctx context.Context, s *scoped.Scoped, in CallsPerContactInput) ([]int, error) {
 	ch, route, contactIDs := in.Channel, in.Route, in.ContactIDs
 	calls := make([]int, len(contactIDs))
 	for i := range calls {

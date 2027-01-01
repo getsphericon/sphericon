@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -27,7 +28,7 @@ func TestAnIdentifyWithAnInvalidLocaleIsAcceptedAndLiveEventsNamesWhatWasLeftOut
 
 			c := starkContact(t, env, "user-kz")
 			assert.Nil(t, c.Locale)
-			attempt, err := env.DB.Scoped(fixtures.StarkID).TrackingAttempt().Query().Where(trackingattempt.SubjectID("user-kz")).Only(t.Context())
+			attempt, err := scoped.New(env.DB, fixtures.StarkID).TrackingAttempt().Query().Where(trackingattempt.SubjectID("user-kz")).Only(t.Context())
 			require.NoError(t, err)
 			assert.Equal(t, "accepted", attempt.Outcome)
 			assert.Equal(t, `Stored, with a warning: locale left out: got "kz", expected a BCP 47 language tag`, attempt.Reason)
@@ -53,7 +54,7 @@ func TestAReplacedPhonesConsentAndATraitLeftOutAreBothToldOfInLiveEvents(t *test
 
 	deliverOK(t, env, delivery{path: rudderPath, key: rudderKey, body: identifyOf(t, "vouch-1", map[string]any{"traits": map[string]any{"phone": "+14155559997", "locale": "kz"}})})
 
-	attempt, err := env.DB.Scoped(fixtures.StarkID).TrackingAttempt().Query().Where(trackingattempt.SubjectID("vouch-1")).Only(t.Context())
+	attempt, err := scoped.New(env.DB, fixtures.StarkID).TrackingAttempt().Query().Where(trackingattempt.SubjectID("vouch-1")).Only(t.Context())
 	require.NoError(t, err)
 	assert.Contains(t, attempt.Reason, "consent to texts")
 	assert.Contains(t, attempt.Reason, `locale left out: got "kz"`)
@@ -66,7 +67,7 @@ func TestAnEventSourcesAttemptShowsAValueLeftOutWholeInItsPayload(t *testing.T) 
 
 	deliverOK(t, env, delivery{path: segmentPath, key: segmentKey, body: identifyOf(t, "user-long", map[string]any{"traits": map[string]any{"firstName": long, "city": "London"}})})
 
-	attempt, err := env.DB.Scoped(fixtures.StarkID).TrackingAttempt().Query().Where(trackingattempt.SubjectID("user-long")).Only(t.Context())
+	attempt, err := scoped.New(env.DB, fixtures.StarkID).TrackingAttempt().Query().Where(trackingattempt.SubjectID("user-long")).Only(t.Context())
 	require.NoError(t, err)
 	assert.NotContains(t, attempt.Reason, long)
 	assert.Equal(t, map[string]any{"firstName": long}, attempt.Payload["traits"])
@@ -86,7 +87,7 @@ func TestAnIdentifyWithAPhoneThatIsNotTextIsAcceptedAndLiveEventsNamesThePhone(t
 
 			c := starkContact(t, env, "user-numbered")
 			assert.Nil(t, c.Phone)
-			attempt, err := env.DB.Scoped(fixtures.StarkID).TrackingAttempt().Query().Where(trackingattempt.SubjectID("user-numbered")).Only(t.Context())
+			attempt, err := scoped.New(env.DB, fixtures.StarkID).TrackingAttempt().Query().Where(trackingattempt.SubjectID("user-numbered")).Only(t.Context())
 			require.NoError(t, err)
 			assert.Equal(t, "accepted", attempt.Outcome)
 			assert.Equal(t, "Stored, with a warning: the phone was left out, since it is no phone number or lacks its country code", attempt.Reason)
@@ -101,7 +102,7 @@ func TestAnIdentifyWithANullPhoneNamesNothingInLiveEvents(t *testing.T) {
 
 	c := starkContact(t, env, "user-null")
 	assert.Nil(t, c.Phone)
-	attempt, err := env.DB.Scoped(fixtures.StarkID).TrackingAttempt().Query().Where(trackingattempt.SubjectID("user-null")).Only(t.Context())
+	attempt, err := scoped.New(env.DB, fixtures.StarkID).TrackingAttempt().Query().Where(trackingattempt.SubjectID("user-null")).Only(t.Context())
 	require.NoError(t, err)
 	assert.Equal(t, "accepted", attempt.Outcome)
 	assert.Empty(t, attempt.Reason)

@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/hook"
 	"github.com/getsphericon/sphericon/ent/joindomain"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/dnstest"
 	"github.com/getsphericon/sphericon/internal/domain/identity/joindomains"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -30,8 +31,8 @@ func setup(t *testing.T) (*testhelper.TestEnv, *joindomains.Module, *dnstest.Zon
 	return env, joindomains.New(env.Unscoped, env.Bus, zone.LookupTXT, time.Now), zone
 }
 
-func acting(env *testhelper.TestEnv, workspaceID int64) *ent.Scoped {
-	return env.Bus.Act(env.DB.Scoped(workspaceID), events.Actor{Kind: events.ActorUser, ID: "1", Name: "Owner"})
+func acting(env *testhelper.TestEnv, workspaceID int64) *scoped.Scoped {
+	return env.Bus.Act(scoped.New(env.DB, workspaceID), events.Actor{Kind: events.ActorUser, ID: "1", Name: "Owner"})
 }
 
 // A domain the Workspace already has is refused by joindomain_workspace_id_domain, and the
@@ -80,7 +81,7 @@ func TestRecheckLeavesAVerificationMadeSinceItsRead(t *testing.T) {
 	})
 	m = joindomains.New(env.Unscoped, env.Bus, lookup, time.Now)
 
-	flipped, err := m.Recheck(t.Context(), env.DB.Scoped(acme.WorkspaceID), acme.ID)
+	flipped, err := m.Recheck(t.Context(), scoped.New(env.DB, acme.WorkspaceID), acme.ID)
 
 	require.NoError(t, err)
 	assert.False(t, flipped, "the stale Recheck reverts nothing")
@@ -244,7 +245,7 @@ func handedOverAndBack(ctx context.Context, t *testing.T, env *testhelper.TestEn
 func revertedAndVerifiedAgain(ctx context.Context, t *testing.T, env *testhelper.TestEnv, zone *dnstest.Zone, m *joindomains.Module, acme *ent.JoinDomain) error {
 	t.Helper()
 	// test writes: Recheck is the operation under test: the caller asserts the domain is unverified after it and verifies again
-	if _, err := m.Recheck(ctx, env.DB.Scoped(acme.WorkspaceID), acme.ID); err != nil {
+	if _, err := m.Recheck(ctx, scoped.New(env.DB, acme.WorkspaceID), acme.ID); err != nil {
 		return err
 	}
 	record := joindomains.RecordOf(acme)
@@ -307,7 +308,7 @@ func TestRecheckTheResolverFailsStampsTheAttempt(t *testing.T) {
 	fail := func(context.Context, string) ([]string, error) { return nil, errors.New("servfail") }
 	m := joindomains.New(env.Unscoped, env.Bus, fail, func() time.Time { return now })
 
-	lost, err := m.Recheck(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.JoinDomainAcmeHeldID)
+	lost, err := m.Recheck(t.Context(), scoped.New(env.DB, fixtures.AcmeID), fixtures.JoinDomainAcmeHeldID)
 
 	require.ErrorContains(t, err, "servfail")
 	assert.False(t, lost)
@@ -321,7 +322,7 @@ func TestRecheckTheResolverFailsStampsTheAttempt(t *testing.T) {
 func TestRecheckOfAPendingDomainChangesNothing(t *testing.T) {
 	env, m, _ := setup(t)
 
-	lost, err := m.Recheck(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.JoinDomainPendingID)
+	lost, err := m.Recheck(t.Context(), scoped.New(env.DB, fixtures.AcmeID), fixtures.JoinDomainPendingID)
 
 	require.NoError(t, err)
 	assert.False(t, lost)

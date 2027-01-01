@@ -8,6 +8,7 @@ import (
 	"slices"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactconsent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/topics"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
@@ -140,7 +141,7 @@ const (
 )
 
 // ReadPreferences uses a verified link and its Workspace's scope. An inert link has no recipient data.
-func (u *PreferencePage) ReadPreferences(ctx context.Context, s *ent.Scoped, link messagetoken.UnsubLink) (PreferenceView, error) {
+func (u *PreferencePage) ReadPreferences(ctx context.Context, s *scoped.Scoped, link messagetoken.UnsubLink) (PreferenceView, error) {
 	if err := workspaces.NewErasures().RequirePreferenceWorkspace(ctx, s); err != nil {
 		return PreferenceView{}, preferenceRefusal(err)
 	}
@@ -224,7 +225,7 @@ var errPreferenceSourceUnavailable = validation.InvalidReference("preference pag
 
 // optOutPreference validates a selection against this Destination's sources and records the choice with its
 // signed message attribution. A zero selection is the link's first action.
-func (u *PreferencePage) optOutPreference(ctx context.Context, s *ent.Scoped, link messagetoken.UnsubLink, selection sendingsource.Source) error {
+func (u *PreferencePage) optOutPreference(ctx context.Context, s *scoped.Scoped, link messagetoken.UnsubLink, selection sendingsource.Source) error {
 	target := link.Target()
 	if selection.IsZero() {
 		selection = firstSource(target)
@@ -274,7 +275,7 @@ func channelStop(channel channels.Channel) *ChannelStop {
 // archived (a Topic is offered whether or not a message was sent under it, and never on SMS, whose
 // opt-out is Channel-wide), the Automations and Everything. An Automation of a listed Topic carries
 // it, and is Covered while the Topic stands opted out.
-func (u *PreferencePage) sources(ctx context.Context, s *ent.Scoped, target linktarget.Unsubscribe, optOuts []*ent.Unsubscribe) ([]PreferenceSource, error) {
+func (u *PreferencePage) sources(ctx context.Context, s *scoped.Scoped, target linktarget.Unsubscribe, optOuts []*ent.Unsubscribe) ([]PreferenceSource, error) {
 	history, err := outboundmessages.NewMessages().DestinationHistory(ctx, s, target.Channel, target.Destination)
 	if err != nil {
 		return nil, err
@@ -353,7 +354,7 @@ func (u *PreferencePage) sources(ctx context.Context, s *ent.Scoped, target link
 }
 
 // withLinkTopic adds the Topic the link names to the kept ones when it is archived, in id order.
-func (u *PreferencePage) withLinkTopic(ctx context.Context, s *ent.Scoped, kept []*ent.Topic, source sendingsource.Source) ([]*ent.Topic, error) {
+func (u *PreferencePage) withLinkTopic(ctx context.Context, s *scoped.Scoped, kept []*ent.Topic, source sendingsource.Source) ([]*ent.Topic, error) {
 	id, ok := source.TopicID()
 	if !ok || slices.ContainsFunc(kept, func(t *ent.Topic) bool { return t.ID == id }) {
 		return kept, nil

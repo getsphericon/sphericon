@@ -8,6 +8,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/businesseventdelivery"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/deliveryperson"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/vocabulary/businesseventprocessing"
@@ -40,7 +41,7 @@ type Arrival struct {
 
 // KeepIn keeps a delivery that arrived, waiting, and queues it unless its Connection is paused. One already kept
 // changes nothing. Under the Workspace lock, a pause or a resume of the Connection comes wholly before it or after.
-func (m *Module) KeepIn(ctx context.Context, l *ent.WorkspaceLocked, arrival Arrival) error {
+func (m *Module) KeepIn(ctx context.Context, l *scoped.WorkspaceLocked, arrival Arrival) error {
 	ts := l.Scope()
 	create := ts.BusinessEventDelivery().Create().SetConnectionID(arrival.ConnectionID).SetDeliveryKey(arrival.Key).
 		SetNormalizedDelivery(arrival.Body).SetOperations(arrival.Operations).SetProcessingState(businesseventprocessing.Pending)
@@ -67,14 +68,14 @@ func (m *Module) KeepIn(ctx context.Context, l *ent.WorkspaceLocked, arrival Arr
 }
 
 // Pending reads a delivery that waits, nil when it waits no more.
-func (m *Module) Pending(ctx context.Context, s *ent.Scoped, id int64) (*ent.BusinessEventDelivery, error) {
+func (m *Module) Pending(ctx context.Context, s *scoped.Scoped, id int64) (*ent.BusinessEventDelivery, error) {
 	return onePending(ctx, s.BusinessEventDelivery().Query(), id)
 }
 
 // HoldPendingIn is Pending holding the delivery to the end of the transaction, for one
 // that changes it. The delivery is locked before any Contact, here as in an Erasure
 // (businesseventdeliveriesunchecked.Module.Hold), so the two take turns and never wait in a cycle.
-func (m *Module) HoldPendingIn(ctx context.Context, ts *ent.Scoped, id int64) (*ent.BusinessEventDelivery, error) {
+func (m *Module) HoldPendingIn(ctx context.Context, ts *scoped.Scoped, id int64) (*ent.BusinessEventDelivery, error) {
 	return onePending(ctx, ts.BusinessEventDelivery().Query().ForUpdate(), id)
 }
 
@@ -88,7 +89,7 @@ func onePending(ctx context.Context, query *ent.BusinessEventDeliveryQuery, id i
 
 // SaveProgressIn stores where the operations of the delivery stand, with the Contact its last Identify was recorded
 // as, 0 for none, in the transaction that recorded them.
-func (m *Module) SaveProgressIn(ctx context.Context, ts *ent.Scoped, delivery *ent.BusinessEventDelivery, identified int64) error {
+func (m *Module) SaveProgressIn(ctx context.Context, ts *scoped.Scoped, delivery *ent.BusinessEventDelivery, identified int64) error {
 	update := ts.BusinessEventDelivery().UpdateOneID(delivery.ID).SetOperations(delivery.Operations)
 	if identified == 0 {
 		update.ClearIdentifiedContact()
@@ -107,7 +108,7 @@ type Resolution struct {
 }
 
 // SaveResolutionIn stores what the reference the delivery kept resolved to, before any operation of it is attempted.
-func (m *Module) SaveResolutionIn(ctx context.Context, ts *ent.Scoped, delivery *ent.BusinessEventDelivery, resolution Resolution) error {
+func (m *Module) SaveResolutionIn(ctx context.Context, ts *scoped.Scoped, delivery *ent.BusinessEventDelivery, resolution Resolution) error {
 	update := ts.BusinessEventDelivery().UpdateOneID(delivery.ID).SetOperations(resolution.Operations)
 	if resolution.Body != nil {
 		update.SetNormalizedDelivery(resolution.Body).ClearNotificationFactsEncrypted()
@@ -123,8 +124,8 @@ func (m *Module) SaveResolutionIn(ctx context.Context, ts *ent.Scoped, delivery 
 // MarkFailed records that the last attempt at the operation in attemptedPosition, or at resolving a Notification
 // reference (UnresolvedPosition), failed: the delivery waits for a Member's Retry or Discard. A delivery that
 // moved on meanwhile is left as it is.
-func (m *Module) MarkFailed(ctx context.Context, s *ent.Scoped, eventID int64, attemptedPosition int) error {
-	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
+func (m *Module) MarkFailed(ctx context.Context, s *scoped.Scoped, eventID int64, attemptedPosition int) error {
+	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *scoped.WorkspaceLocked) error {
 		ts := l.Scope()
 		event, err := m.HoldPendingIn(ctx, ts, eventID)
 		if err != nil || event == nil {

@@ -5,6 +5,7 @@ import (
 	"fmt"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
@@ -22,11 +23,11 @@ type preferenceRef struct {
 	language i18n.Language
 }
 
-func (preferenceRef) Kind() messagekind.Kind                    { return messagekind.Preference }
-func (preferenceRef) stampIDs(*ent.OutboundMessageScopedCreate) {}
-func (preferenceRef) owners() (broadcastID, automationID int64) { return 0, 0 }
-func (preferenceRef) check() error                              { return nil }
-func (preferenceRef) mode() eligibility.Mode                    { return eligibility.Preference() }
+func (preferenceRef) Kind() messagekind.Kind                       { return messagekind.Preference }
+func (preferenceRef) stampIDs(*scoped.OutboundMessageScopedCreate) {}
+func (preferenceRef) owners() (broadcastID, automationID int64)    { return 0, 0 }
+func (preferenceRef) check() error                                 { return nil }
+func (preferenceRef) mode() eligibility.Mode                       { return eligibility.Preference() }
 
 // PreferenceKey is the key of the message of the Preference page request named request.
 func PreferenceKey(request string) string { return "preference:" + request }
@@ -62,7 +63,7 @@ func Preference(m PreferenceMessage) Request {
 	return req
 }
 
-func (m *Module) preferenceURL(ctx context.Context, s *ent.Scoped, in rendering) (string, error) {
+func (m *Module) preferenceURL(ctx context.Context, s *scoped.Scoped, in rendering) (string, error) {
 	req, dest := in.req, in.dest
 	tr, err := m.trackerFor(ctx, s)
 	if err != nil {
@@ -81,7 +82,7 @@ func (m *Module) preferenceURL(ctx context.Context, s *ent.Scoped, in rendering)
 
 // NarrowingLink is the link a customer's server gets for the Preference page of an email address
 // (ADR 0278), on the Workspace's Tracking domain as its messages' links are, and when it expires.
-func (m *Module) NarrowingLink(ctx context.Context, s *ent.Scoped, raw string) (messagetoken.NarrowingLink, error) {
+func (m *Module) NarrowingLink(ctx context.Context, s *scoped.Scoped, raw string) (messagetoken.NarrowingLink, error) {
 	address, err := unsubscribes.EmailDestination(raw)
 	if err != nil {
 		return messagetoken.NarrowingLink{}, err
@@ -97,7 +98,7 @@ func (m *Module) NarrowingLink(ctx context.Context, s *ent.Scoped, raw string) (
 	return link, nil
 }
 
-func (m *Module) renderPreferenceEmail(ctx context.Context, s *ent.Scoped, in rendering) (messaging.EmailMessage, error) {
+func (m *Module) renderPreferenceEmail(ctx context.Context, s *scoped.Scoped, in rendering) (messaging.EmailMessage, error) {
 	content, err := emailContentOf(in.req.Content)
 	if err != nil {
 		return messaging.EmailMessage{}, err
@@ -115,7 +116,7 @@ func (m *Module) renderPreferenceEmail(ctx context.Context, s *ent.Scoped, in re
 	return renderLinkEmail(ctx, s, content.Subject, frame)
 }
 
-func (m *Module) renderPreferenceTelegram(ctx context.Context, s *ent.Scoped, in rendering) (telegramMessage, error) {
+func (m *Module) renderPreferenceTelegram(ctx context.Context, s *scoped.Scoped, in rendering) (telegramMessage, error) {
 	url, err := m.preferenceURL(ctx, s, in)
 	if err != nil {
 		return telegramMessage{}, err
@@ -136,7 +137,7 @@ func preferenceLanguage(req Request) i18n.Language {
 
 // PreferenceBot reads the bot of the verified link, taking the oldest current Binding only after
 // the message that supplied the link is gone.
-func (m *Module) PreferenceBot(ctx context.Context, s *ent.Scoped, target linktarget.Unsubscribe, link messagetoken.UnsubLink) (int64, error) {
+func (m *Module) PreferenceBot(ctx context.Context, s *scoped.Scoped, target linktarget.Unsubscribe, link messagetoken.UnsubLink) (int64, error) {
 	if link.Fresh() {
 		return link.IntegrationID(), nil
 	}

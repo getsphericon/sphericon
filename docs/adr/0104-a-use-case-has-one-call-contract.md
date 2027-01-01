@@ -34,7 +34,7 @@ A caller had to learn each package's shape anew, and a reviewer could check none
     the use case declares is an interface the wiring fills.
   - Value types are allowed: an input, a result, a port's argument, a job's args.
 - **A method takes `ctx`, then the scope, then at most two required arguments.**
-  - The scope is the `*ent.Scoped` of the Workspace the operation acts in.
+  - The scope is the `*scoped.Scoped` of the Workspace the operation acts in.
   - An operation that belongs to no Workspace when it starts takes no scope argument. Its use case holds the raw
     client from its constructor (a closed list, in [Workspace scoping](../architecture/workspace-scoping.md)),
     because a driver holds no raw client to pass. A method that joins its caller's transaction would take that
@@ -42,7 +42,7 @@ A caller had to learn each package's shape anew, and a reviewer could check none
   - A third argument, or any optional one, goes into a typed `XInput` struct named after the method.
 - **The actor is part of the input. The clock is a dependency.**
   - An operation audited through its Workspace scope gets who acts from that scope: the driver
-    builds the `*ent.Scoped` with its actor (`As`, ADR 0022), and the scope is part of the input.
+    builds the `*scoped.Scoped` with its actor (`As`, ADR 0022), and the scope is part of the input.
     Any other operation takes the actor as one of its required arguments or as a field of its
     `XInput`.
   - The time comes from the Instance clock (`app.Clock`), which the wiring gives to `New`. No
@@ -83,7 +83,7 @@ A caller had to learn each package's shape anew, and a reviewer could check none
   two different moments.
 - **The raw client as an argument of a cross-Workspace operation.** A driver holds no raw client
   (`docs/architecture/workspace-scoping.md`), so it could not pass one. The use cases that need one hold it.
-- **An ast-grep rule.** The checks need types (`*ent.Scoped`, `error`, `io.Writer`), so the rule
+- **An ast-grep rule.** The checks need types (`*scoped.Scoped`, `error`, `io.Writer`), so the rule
   is an analyzer of our own.
 - **One `UseCase` per package.** We did this and dropped it: the constructor took the union of what all the
   operations of the package need, up to 16 parameters in one package, where eight of its dependencies were used

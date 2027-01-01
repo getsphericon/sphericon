@@ -8,7 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
@@ -25,11 +25,11 @@ func TestAnotherWriteTakesTheWorkspaceLockWhileTheProviderIsAsked(t *testing.T) 
 	env.SES.OnAccountCheck(func() {
 		ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
 		defer cancel()
-		locked = env.Bus.WithinWorkspaceLockTx(ctx, env.DB.Scoped(fixtures.AcmeID), func(*ent.WorkspaceLocked) error { return nil })
+		locked = env.Bus.WithinWorkspaceLockTx(ctx, scoped.New(env.DB, fixtures.AcmeID), func(*scoped.WorkspaceLocked) error { return nil })
 	})
 
 	// test writes: Create is the save that asks the Provider about the account
-	_, err := testhelper.Module[*integrations.Module](env).Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), integrations.CreateInput{
+	_, err := testhelper.Module[*integrations.Module](env).Create(t.Context(), scoped.New(env.DB, fixtures.AcmeID), integrations.CreateInput{
 		Name:   "Marketing",
 		Config: emailSender(providers.ID("ses"), fixtures.ConnectionAcmeSesID, "news@acme.test"),
 	})
@@ -41,7 +41,7 @@ func TestAnotherWriteTakesTheWorkspaceLockWhileTheProviderIsAsked(t *testing.T) 
 func TestAnEditIsRefusedWhenTheSenderChangedWhileTheProviderWasAsked(t *testing.T) {
 	env := testhelper.Setup(t)
 	module := testhelper.Module[*integrations.Module](env)
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	// test writes: a disabled sender is what the edit under test enables, which asks the Provider
 	created, err := module.Create(t.Context(), acme, integrations.CreateInput{
 		Name:    "Marketing",

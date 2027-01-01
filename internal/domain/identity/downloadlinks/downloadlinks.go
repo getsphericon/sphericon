@@ -14,6 +14,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/downloadlink"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -71,7 +72,7 @@ type Link struct {
 // Issue stores a link in the Workspace of s and returns its token, which is shown once: only its
 // hash is kept. The Workspace's links that lapsed go with it, so a link never followed lasts until
 // the next one is issued.
-func (m *Module) Issue(ctx context.Context, s *ent.Scoped, in IssueInput) (Link, error) {
+func (m *Module) Issue(ctx context.Context, s *scoped.Scoped, in IssueInput) (Link, error) {
 	if in.Session == "" {
 		return Link{}, errors.New("issue download link: no session")
 	}
@@ -111,7 +112,7 @@ type FollowInput struct {
 // by one conditional write, so of two follows only one finds it; any other link is ErrLinkInvalid.
 // Run inside the transaction that records what the download does, so a failure there leaves the
 // link standing.
-func (m *Module) Follow(ctx context.Context, s *ent.Scoped, in FollowInput, payload any) error {
+func (m *Module) Follow(ctx context.Context, s *scoped.Scoped, in FollowInput, payload any) error {
 	if in.Token == "" || in.Session == "" {
 		return ErrLinkInvalid
 	}

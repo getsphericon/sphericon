@@ -8,6 +8,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/automationversion"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/httpcall"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
@@ -21,7 +22,7 @@ import (
 // every edit of a version moves (ADR 0169): a rewrite that loses to an edit reads the version again.
 // They read and write through the access across Workspaces, and use it for nothing else
 // (docs/architecture/workspace-scoping.md, Workspace scoping).
-func SecretSweeps(c *ent.Unscoped) []secrets.Sweep {
+func SecretSweeps(c *scoped.Unscoped) []secrets.Sweep {
 	return []secrets.Sweep{{
 		Column: automationversion.Table + "." + automationversion.FieldSteps,
 		Page: func(ctx context.Context, after int64, n int) ([]secrets.Stored, error) {
@@ -35,7 +36,7 @@ func SecretSweeps(c *ent.Unscoped) []secrets.Sweep {
 }
 
 // guardedSteps is the steps of the Automation version id, written on its Automation's revision.
-func guardedSteps(c *ent.Unscoped, id int64) secrets.Guarded[automationstep.Path] {
+func guardedSteps(c *scoped.Unscoped, id int64) secrets.Guarded[automationstep.Path] {
 	var owner, workspace int64
 	return secrets.Guarded[automationstep.Path]{
 		// The Automation is read first: an edit between the two reads leaves an older revision with
@@ -63,7 +64,7 @@ func guardedSteps(c *ent.Unscoped, id int64) secrets.Guarded[automationstep.Path
 		// back the secrets it read: the write takes the lock or leaves the version to the next run,
 		// and under it lands only while the Automation has the revision read.
 		Write: func(ctx context.Context, steps automationstep.Path, revision int64) (bool, error) {
-			return events.TryWithinWorkspaceLockTx(ctx, c, workspace, func(u *ent.Unscoped) (bool, error) {
+			return events.TryWithinWorkspaceLockTx(ctx, c, workspace, func(u *scoped.Unscoped) (bool, error) {
 				held, err := u.Automation.Query().Where(automation.ID(owner), automation.Revision(revision)).Exist(ctx)
 				if err != nil || !held {
 					return false, err

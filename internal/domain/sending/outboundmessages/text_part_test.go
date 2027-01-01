@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
@@ -37,7 +38,7 @@ func sendUmbrella(t *testing.T, env *testhelper.TestEnv, req outboundmessages.Re
 	req.Content = outboundmessages.EmailContent{Subject: "News", Body: textPartBody, FromEmail: "news@" + fixtures.SendingDomainUmbrellaDomain}
 	req.Variables = map[string]any{"name": "Grace"}
 	// test writes: Send is the operation under test: every caller asserts the message it sends
-	res, err := newModule(env).Send(t.Context(), env.DB.Scoped(fixtures.UmbrellaID), req)
+	res, err := newModule(env).Send(t.Context(), scoped.New(env.DB, fixtures.UmbrellaID), req)
 	require.NoError(t, err)
 	require.Equal(t, outboundmessages.Sent, res.Outcome)
 	msgs := env.CustomerMail.Messages()

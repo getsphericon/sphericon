@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	entadspend "github.com/getsphericon/sphericon/ent/adspend"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/kernel/batch"
 	"github.com/getsphericon/sphericon/internal/vocabulary/adspendorigin"
 	"github.com/getsphericon/sphericon/internal/vocabulary/adspendoverlap"
@@ -92,7 +93,7 @@ func refuseRepeated(items []batch.Item[checked]) []batch.Item[checked] {
 
 // near are the rows held for the campaigns of rows, by their ids and their names, around their days:
 // only what names each of them.
-func near(ctx context.Context, s *ent.Scoped, rows []checked, where ...predicate.AdSpend) ([]*ent.AdSpend, error) {
+func near(ctx context.Context, s *scoped.Scoped, rows []checked, where ...predicate.AdSpend) ([]*ent.AdSpend, error) {
 	rows = slices.SortedFunc(slices.Values(rows), func(a, b checked) int { return a.Day.Compare(b.Day) })
 	found := map[int64]*ent.AdSpend{}
 	for chunk := range slices.Chunk(rows, writeChunk) {
@@ -168,7 +169,7 @@ func (h held) settle(items []batch.Item[checked]) []batch.Item[checked] {
 // adopt makes the rows held under a name alone those of the campaign that comes with an id and that
 // name. Such a row takes the id and keeps its own, for the rows to be written over it; it goes when the
 // campaign has a row of the day already.
-func (h held) adopt(ctx context.Context, ts *ent.Scoped, rows []checked) error {
+func (h held) adopt(ctx context.Context, ts *scoped.Scoped, rows []checked) error {
 	taking, doubled := map[string][]int64{}, []int64{}
 	for i := range rows {
 		r := &rows[i]

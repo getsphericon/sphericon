@@ -6,7 +6,7 @@ import (
 
 	"github.com/riverqueue/river"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/insights/warehousefeeds"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/jobs/jobextension"
@@ -40,11 +40,11 @@ func (w *SweepWarehouseFeedsWorker) Work(ctx context.Context, _ *river.Job[Sweep
 type LoadWarehouseTableWorker struct {
 	river.WorkerDefaults[warehousefeeds.LoadArgs]
 
-	unscoped *ent.Unscoped
+	unscoped *scoped.Unscoped
 	feeds    *warehousefeeds.Module
 }
 
-func NewLoadWarehouseTableWorker(unscoped *ent.Unscoped, feeds *warehousefeeds.Module) *LoadWarehouseTableWorker {
+func NewLoadWarehouseTableWorker(unscoped *scoped.Unscoped, feeds *warehousefeeds.Module) *LoadWarehouseTableWorker {
 	return &LoadWarehouseTableWorker{unscoped: unscoped, feeds: feeds}
 }
 
@@ -62,11 +62,11 @@ func (w *LoadWarehouseTableWorker) Work(ctx context.Context, job *river.Job[ware
 type ConnectionAuthorizedWorker struct {
 	river.WorkerDefaults[connections.AuthorizedArgs]
 
-	unscoped *ent.Unscoped
+	unscoped *scoped.Unscoped
 	resuming *connectionresuming.UseCase
 }
 
-func NewConnectionAuthorizedWorker(unscoped *ent.Unscoped, resuming *connectionresuming.UseCase) *ConnectionAuthorizedWorker {
+func NewConnectionAuthorizedWorker(unscoped *scoped.Unscoped, resuming *connectionresuming.UseCase) *ConnectionAuthorizedWorker {
 	return &ConnectionAuthorizedWorker{unscoped: unscoped, resuming: resuming}
 }
 

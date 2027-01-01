@@ -5,6 +5,7 @@ import (
 	"errors"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 )
@@ -35,7 +36,7 @@ func (a ConsentAsked) Required(ws *ent.Workspace) bool {
 // stating again writes nothing and records no Audit entry. The write is conditioned on no statement,
 // so of two made at once the second changes nothing. It records no Confirmation and changes no
 // Contact. The first statement is the Workspace's `workspace.update` Audit entry.
-func (m *Module) StateConsent(ctx context.Context, s *ent.Scoped, userID int64) (*ent.Workspace, error) {
+func (m *Module) StateConsent(ctx context.Context, s *scoped.Scoped, userID int64) (*ent.Workspace, error) {
 	now := m.now()
 	var after *ent.Workspace
 	err := lifecycle.Latch(ctx, func(ctx context.Context) (bool, error) {

@@ -9,8 +9,8 @@ import (
 	"github.com/oklog/ulid/v2"
 	"github.com/samber/lo"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/orderfactidentity"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/eventintake"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -35,7 +35,7 @@ func LockKey(workspaceID int64) int64 { return postgres.WorkspaceKey("orders", w
 // intake of a batch with an order fact takes it before its first write, a Contact's included, so
 // the lock precedes every item's identity and Contact writes; AcceptIn takes it again for its own
 // item, which waits for nothing.
-func (m *Module) LockIntake(ctx context.Context, s *ent.Scoped) error {
+func (m *Module) LockIntake(ctx context.Context, s *scoped.Scoped) error {
 	if err := m.bus.LockIn(ctx, s, LockKey(s.WorkspaceID())); err != nil {
 		return fmt.Errorf("lock the orders of the Workspace for intake: %w", err)
 	}
@@ -49,7 +49,7 @@ func (m *Module) LockIntake(ctx context.Context, s *ent.Scoped) error {
 // published, for what the intake completes it with; an error from it refuses the Event. It reports
 // whether the Event was ignored: an order Event of a feed the Workspace does not take succeeds, and
 // nothing records it, now or before.
-func (m *Module) AcceptIn(ctx context.Context, s *ent.Scoped, ev *events.CollectedEvent, prepare func(context.Context) error) (bool, error) {
+func (m *Module) AcceptIn(ctx context.Context, s *scoped.Scoped, ev *events.CollectedEvent, prepare func(context.Context) error) (bool, error) {
 	if !Reports(ev) {
 		return false, m.ordinary(ctx, s, ev, prepare)
 	}
@@ -86,7 +86,7 @@ func (m *Module) AcceptIn(ctx context.Context, s *ent.Scoped, ev *events.Collect
 			at = ev.OccurredAt.Format(time.RFC3339Nano)
 		}
 		linesDigest := lo.EmptyableToPtr(input.boundLinesDigest)
-		var bindings []*ent.OrderFactIdentityScopedCreate
+		var bindings []*scoped.OrderFactIdentityScopedCreate
 		for _, key := range input.keys {
 			if !input.seen[key] {
 				binding := s.OrderFactIdentity().Create().SetIdentityKey(key).SetFingerprint(input.fingerprint).
@@ -110,7 +110,7 @@ func (m *Module) AcceptIn(ctx context.Context, s *ent.Scoped, ev *events.Collect
 
 // An ordinary Event keeps its receipt deduplication unless that client ID already names a
 // financial fact. Waiting on the receipt before the lookup also observes a racing acceptance.
-func (m *Module) ordinary(ctx context.Context, s *ent.Scoped, ev *events.CollectedEvent, prepare func(context.Context) error) error {
+func (m *Module) ordinary(ctx context.Context, s *scoped.Scoped, ev *events.CollectedEvent, prepare func(context.Context) error) error {
 	return eventintake.Refusal(m.bus.ReserveAndPublishIn(ctx, s, ev, func(ctx context.Context, available bool) (bool, error) {
 		if ev.DedupID != "" {
 			key := eventIdentityKey(s.WorkspaceID(), ev.DedupID)

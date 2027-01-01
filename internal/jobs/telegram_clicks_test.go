@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/trackedlink"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
@@ -210,7 +211,7 @@ func TestTelegramsLinkPreviewFetcherIsMachineEngagementAndAPersonSetsTheRollupAn
 	assert.True(t, clicked(), "a person's click sets the recipient's rollup")
 	figures = figuresOf(t, env, id)
 	assert.Equal(t, 1, figures.Clicked)
-	report, err := testhelper.Module[*broadcasts.Views](env).Report(ctx, env.DB.Scoped(fixtures.LumenID), id)
+	report, err := testhelper.Module[*broadcasts.Views](env).Report(ctx, scoped.New(env.DB, fixtures.LumenID), id)
 	require.NoError(t, err)
 	assert.Equal(t, 1, report.Clicked, "the Telegram report shows clicked")
 	assert.Nil(t, report.Opened)

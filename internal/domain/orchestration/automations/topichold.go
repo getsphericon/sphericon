@@ -7,8 +7,8 @@ import (
 	entsql "entgo.io/ent/dialect/sql"
 	"github.com/samber/lo"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automation"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -26,8 +26,8 @@ import (
 // included: those hold the row while they wait for the Enrollments' fence (FenceOn), which the
 // sending step holds, and a lock they conflicted with would wait for them while they wait for the
 // step.
-func holdsTopic(automationID, topicID int64, channel channels.Channel) func(context.Context, *ent.Scoped) error {
-	return func(ctx context.Context, s *ent.Scoped) error {
+func holdsTopic(automationID, topicID int64, channel channels.Channel) func(context.Context, *scoped.Scoped) error {
+	return func(ctx context.Context, s *scoped.Scoped) error {
 		a, err := s.Automation().QueryWithArchived().Where(automation.ID(automationID)).
 			ForShare(func(o *entsql.LockOptions) { o.Strength = entsql.LockKeyShare }).
 			Select(automation.FieldTopicID).Only(ctx)

@@ -7,6 +7,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/emailverification"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -27,8 +28,8 @@ import (
 // same. A repeated press changes nothing while the address stays verified; once the customer's server took
 // that back, it verifies the address again. s is the scope of the link's Workspace; the writes go through it
 // as the ingest actor (never audited), since no membership or API token stands behind them.
-func (m *Module) ConfirmEmail(ctx context.Context, s *ent.Scoped, target linktarget.Confirmation, proof destinationproof.Proof) error {
-	return m.bus.WithinScopedTx(ctx, events.Ingest(s), func(ts *ent.Scoped) error {
+func (m *Module) ConfirmEmail(ctx context.Context, s *scoped.Scoped, target linktarget.Confirmation, proof destinationproof.Proof) error {
+	return m.bus.WithinScopedTx(ctx, events.Ingest(s), func(ts *scoped.Scoped) error {
 		// Before the consent of the address, the order a change of the address takes the two in (Update).
 		holder, err := m.locks.Lock(ctx, ts, target.ContactID)
 		if err != nil && !ent.IsNotFound(err) {
@@ -44,7 +45,7 @@ func (m *Module) ConfirmEmail(ctx context.Context, s *ent.Scoped, target linktar
 // ReturnFromEverything is the return of the Contact who holds email from a standing opt-out of
 // everything, made on the Preference page on fresh proof (ADR 0121): it records what ConfirmEmail does.
 // Nothing is recorded when no Contact holds the address or no such opt-out stands.
-func (m *Module) ReturnFromEverything(ctx context.Context, s *ent.Scoped, email string, proof destinationproof.Proof) error {
+func (m *Module) ReturnFromEverything(ctx context.Context, s *scoped.Scoped, email string, proof destinationproof.Proof) error {
 	address, err := emailaddress.Parse(email)
 	if errors.Is(err, emailaddress.ErrRequired) {
 		return nil
@@ -55,7 +56,7 @@ func (m *Module) ReturnFromEverything(ctx context.Context, s *ent.Scoped, email 
 	if err := proof.Require(s.WorkspaceID(), channels.Email, address.String()); err != nil {
 		return err
 	}
-	return m.bus.WithinScopedTx(ctx, events.Ingest(s), func(ts *ent.Scoped) error {
+	return m.bus.WithinScopedTx(ctx, events.Ingest(s), func(ts *scoped.Scoped) error {
 		holder, err := m.lockHolder(ctx, ts, address)
 		if ent.IsNotFound(err) {
 			return nil
@@ -74,7 +75,7 @@ func (m *Module) ReturnFromEverything(ctx context.Context, s *ent.Scoped, email 
 // lockHolder locks the Contact that holds address. It is found first and locked by its id, so that no
 // weaker lock is held while waiting; one that lost the address meanwhile proves nothing by it
 // (verifyByPerson).
-func (m *Module) lockHolder(ctx context.Context, s *ent.Scoped, address emailaddress.Address) (contactlock.Locked, error) {
+func (m *Module) lockHolder(ctx context.Context, s *scoped.Scoped, address emailaddress.Address) (contactlock.Locked, error) {
 	id, err := s.Contact().Query().Where(contact.Email(address)).OnlyID(ctx)
 	if err != nil {
 		return contactlock.Locked{}, err
@@ -86,7 +87,7 @@ func (m *Module) lockHolder(ctx context.Context, s *ent.Scoped, address emailadd
 // verifies no other address (ErrEmailVerifiedNamesNoEmail), but refuses nothing: it writes nothing
 // where the locked Contact is gone or holds another address, or where the address is verified by a proof
 // this one does not replace (emailverification.After).
-func (m *Module) verifyByPerson(ctx context.Context, s *ent.Scoped, holder contactlock.Locked, named *emailaddress.Address, proof destinationproof.Proof) error {
+func (m *Module) verifyByPerson(ctx context.Context, s *scoped.Scoped, holder contactlock.Locked, named *emailaddress.Address, proof destinationproof.Proof) error {
 	before := holder.Contact()
 	if before == nil || named == nil || !optional.Equal(before.Email, named) {
 		return nil

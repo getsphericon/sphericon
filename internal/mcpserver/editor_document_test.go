@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/emailtemplate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
@@ -132,7 +133,7 @@ func TestMCPAgentCopiesAStarterTemplateAndEditsItsDocument(t *testing.T) {
 func TestMCPInvalidAndHostileDocumentsAreRefusedAndStoreNothing(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeTemplatesRead, apitokens.ScopeTemplatesWrite, apitokens.ScopeBroadcastsWrite))
-	workspace := env.DB.Scoped(fixtures.AcmeID)
+	workspace := scoped.New(env.DB, fixtures.AcmeID)
 
 	hostile := []any{map[string]any{
 		"type": "paragraph",
@@ -175,7 +176,7 @@ func TestADraftAnAgentWroteIsSentByAPerson(t *testing.T) {
 		"variants": []any{map[string]any{"channel": "email", "subject": "Lunch", "doc": doc}},
 	})
 	require.False(t, res.IsError, res.Text)
-	draft := env.DB.Scoped(fixtures.AcmeID).Broadcast().Query().Where(broadcast.Name("Agent draft")).OnlyX(t.Context())
+	draft := scoped.New(env.DB, fixtures.AcmeID).Broadcast().Query().Where(broadcast.Name("Agent draft")).OnlyX(t.Context())
 	// test writes: the send by a person is the operation under test
 	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteBroadcastsSend(t.Context(),
 		&siteapi.RevisionInput{Revision: siteapi.Revision(draft.Revision)},

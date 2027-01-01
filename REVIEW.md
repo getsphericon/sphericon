@@ -3,7 +3,7 @@
 The concepts a change is reviewed against, the ones asked for again and again in review. This file
 is the one home of every rule it lists: `CODING_STANDARDS.md` holds how the repo does things
 (mechanics, tools, conventions) and does not restate a rule from here. A rule about a concrete type,
-package or tool (`*ent.Scoped`, `goleak`, how a name is spelled) belongs in `CODING_STANDARDS.md`
+package or tool (`*scoped.Scoped`, `goleak`, how a name is spelled) belongs in `CODING_STANDARDS.md`
 or `AGENTS.md`.
 
 ## Enforcement

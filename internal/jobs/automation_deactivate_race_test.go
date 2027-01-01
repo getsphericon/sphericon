@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -21,7 +22,7 @@ func TestAStepJobOfAnEnrollmentDeactivateEndedSendsNothing(t *testing.T) {
 	runID := int64(fixtures.AutomationRunPublishGreetingCarolID)
 	queueStep(t, env, runID)
 	// test writes: the Deactivate is the operation under test: the queued step job must find the Enrollment ended
-	_, err := testhelper.Module[*automations.Module](env).Deactivate(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.AutomationJeGreetingDraftedID)
+	_, err := testhelper.Module[*automations.Module](env).Deactivate(ctx, scoped.New(env.DB, fixtures.AcmeID), fixtures.AutomationJeGreetingDraftedID)
 	require.NoError(t, err)
 	fs := newMailbox()
 

@@ -13,6 +13,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
@@ -129,7 +130,7 @@ func TestSiteSenderAddedDuringARewriteIsRewrittenToo(t *testing.T) {
 				sender, account := senderOf(integrationstest.VersionedMailProviderID, channels.Email, olderLetters), int64(fixtures.ConnectionGazetteID)
 				sender.Config.Generic.ConnectionID = &account
 				// test writes: a sequence under test, a sender saved in the middle of the job's rewrite.
-				added, saved = testhelper.Module[*integrations.Module](apps.env).Create(t.Context(), apps.env.DB.Scoped(fixtures.GazetteID), *sender)
+				added, saved = testhelper.Module[*integrations.Module](apps.env).Create(t.Context(), scoped.New(apps.env.DB, fixtures.GazetteID), *sender)
 				apps.active.Router = newer
 				return nil, nil
 			}

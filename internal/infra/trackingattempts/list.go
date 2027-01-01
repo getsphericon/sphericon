@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/vocabulary/trackingcall"
@@ -18,7 +19,7 @@ type Filter struct {
 }
 
 // List returns a page of the attempts still within their Retention, the newest first.
-func List(ctx context.Context, s *ent.Scoped, now time.Time, f Filter, p pagination.Params) (pagination.Page[*ent.TrackingAttempt], error) {
+func List(ctx context.Context, s *scoped.Scoped, now time.Time, f Filter, p pagination.Params) (pagination.Page[*ent.TrackingAttempt], error) {
 	q := s.TrackingAttempt().Query().Where(trackingattempt.CreatedAtGTE(now.Add(-Retention))).Order(ent.Desc(trackingattempt.FieldCreatedAt, trackingattempt.FieldID))
 	if f.Source != "" {
 		q.Where(trackingattempt.Source(f.Source))

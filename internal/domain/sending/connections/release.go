@@ -6,6 +6,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
@@ -33,7 +34,7 @@ func (m *Module) Released(ctx context.Context, args ReleaseAccountCallbackArgs) 
 
 // queueCallbackRelease queues the release of the account's own callback address of the Connection id,
 // which is about to be deleted. Only one the app has set up, or told a person to paste, has one.
-func (m *Module) queueCallbackRelease(ctx context.Context, l *ent.WorkspaceLocked, id int64) error {
+func (m *Module) queueCallbackRelease(ctx context.Context, l *scoped.WorkspaceLocked, id int64) error {
 	scope := l.Scope()
 	asked, err := scope.ConnectionProviderState().Query().
 		Where(connectionproviderstate.ConnectionID(id), connectionproviderstate.AccountCallbackNotNil()).Exist(ctx)

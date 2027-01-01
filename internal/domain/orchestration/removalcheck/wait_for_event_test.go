@@ -5,7 +5,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/removalcheck"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -17,7 +17,7 @@ import (
 // draft, is in Definition use (ADR 0124, ADR 0133): its removal is refused, naming the Automations.
 func TestATagAWaitForEventNamesIsRefusedNamingTheAutomation(t *testing.T) {
 	env := testhelper.Setup(t)
-	refused := underLock(t, env, fixtures.DefinitionsID, func(s *ent.WorkspaceLocked) error {
+	refused := underLock(t, env, fixtures.DefinitionsID, func(s *scoped.WorkspaceLocked) error {
 		return testhelper.Module[*removalcheck.Module](env).Tag(t.Context(), s, fixtures.TagDefinitionsWaitName)
 	})
 
@@ -32,10 +32,10 @@ func TestATagAWaitForEventNamesIsRefusedNamingTheAutomation(t *testing.T) {
 // held against any retype.
 func TestACustomFieldAWaitForEventNamesHoldsItsType(t *testing.T) {
 	env := testhelper.Setup(t)
-	toText := underLock(t, env, fixtures.DefinitionsID, func(s *ent.WorkspaceLocked) error {
+	toText := underLock(t, env, fixtures.DefinitionsID, func(s *scoped.WorkspaceLocked) error {
 		return testhelper.Module[*removalcheck.Module](env).CustomFieldRetype(t.Context(), s, fixtures.CustomFieldDefinitionsWaitPlanKey, customfieldtype.String)
 	})
-	toNumber := underLock(t, env, fixtures.DefinitionsID, func(s *ent.WorkspaceLocked) error {
+	toNumber := underLock(t, env, fixtures.DefinitionsID, func(s *scoped.WorkspaceLocked) error {
 		return testhelper.Module[*removalcheck.Module](env).CustomFieldRetype(t.Context(), s, fixtures.CustomFieldDefinitionsWaitPlanKey, customfieldtype.Datetime)
 	})
 

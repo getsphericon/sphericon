@@ -12,7 +12,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactsexport"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -25,7 +25,7 @@ const session = "a session token"
 
 // export asks for the export of the Workspace's Contacts, or a Segment's, follows its link and reads
 // the file.
-func export(t *testing.T, env *testhelper.TestEnv, s *ent.Scoped, segmentID *int64, cols ...contactsexport.Column) [][]string {
+func export(t *testing.T, env *testhelper.TestEnv, s *scoped.Scoped, segmentID *int64, cols ...contactsexport.Column) [][]string {
 	t.Helper()
 	m := testhelper.Module[*contactsexport.Module](env)
 	// test writes: Link is the operation under test: every caller asserts the file the link opens, its columns and its rows
@@ -60,7 +60,7 @@ func rowOf(t *testing.T, rows [][]string, email string) map[string]string {
 func TestAChannelIsSixColumnsOfItsState(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	rows := export(t, env, env.DB.Scoped(fixtures.TyrellID), nil, contactsexport.ColumnEmail, contactsexport.ColumnSMSChannel)
+	rows := export(t, env, scoped.New(env.DB, fixtures.TyrellID), nil, contactsexport.ColumnEmail, contactsexport.ColumnSMSChannel)
 
 	assert.Equal(t, []string{
 		"email", "emailVerified", "sms.state", "sms.optedOutScopes", "sms.optedOutAt", "sms.suppressionReason", "sms.confirmation", "sms.confirmedAt",
@@ -77,7 +77,7 @@ func TestAChannelIsSixColumnsOfItsState(t *testing.T) {
 // and its scope and the time it stopped stand beside it.
 func TestADestinationOptedOutAndSuppressedShowsBoth(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.DomOverlapID)
+	s := scoped.New(env.DB, fixtures.DomOverlapID)
 
 	rows := export(t, env, s, nil, contactsexport.ColumnEmail, contactsexport.ColumnEmailChannel)
 
@@ -103,7 +103,7 @@ func TestADestinationOptedOutAndSuppressedShowsBoth(t *testing.T) {
 func TestAContactWithoutADestinationHasEmptyChannelCells(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	rows := export(t, env, env.DB.Scoped(fixtures.TyrellID), nil, contactsexport.ColumnEmail, contactsexport.ColumnSMSChannel)
+	rows := export(t, env, scoped.New(env.DB, fixtures.TyrellID), nil, contactsexport.ColumnEmail, contactsexport.ColumnSMSChannel)
 
 	phoneless := rowOf(t, rows, fixtures.TyrellMatrixSuppressedEmail)
 	assert.Equal(t, map[string]string{
@@ -123,7 +123,7 @@ func TestASegmentsExportHoldsItsMembers(t *testing.T) {
 	env := testhelper.Setup(t)
 	segment := int64(fixtures.SegmentTyrellTextableID)
 
-	rows := export(t, env, env.DB.Scoped(fixtures.TyrellID), &segment, contactsexport.ColumnEmail)
+	rows := export(t, env, scoped.New(env.DB, fixtures.TyrellID), &segment, contactsexport.ColumnEmail)
 
 	assert.Equal(t, [][]string{{"email", "emailVerified"}, {fixtures.TyrellMatrixConfirmedEmail, "false"}}, rows)
 }
@@ -131,7 +131,7 @@ func TestASegmentsExportHoldsItsMembers(t *testing.T) {
 // A cell a spreadsheet would run is written with a leading apostrophe.
 func TestACellASpreadsheetWouldRunIsNeutralised(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.DomFormulasID)
+	s := scoped.New(env.DB, fixtures.DomFormulasID)
 
 	rows := export(t, env, s, nil, contactsexport.ColumnEmail, contactsexport.ColumnFirstName)
 
@@ -141,7 +141,7 @@ func TestACellASpreadsheetWouldRunIsNeutralised(t *testing.T) {
 
 func TestExportShowsEveryDigitOfANumericField(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	// test writes: the exported values must survive the write and the CSV read unchanged.
 	_, err := testhelper.Module[*contacts.Module](env).Upsert(t.Context(), s, createdvia.API, contacts.UpsertInput{
 		Email: new(fixtures.ContactBobEmail), CustomFields: map[string]any{"crm_id": json.Number("9007199254740993"), "balance": json.Number("1234567890.123456789")},

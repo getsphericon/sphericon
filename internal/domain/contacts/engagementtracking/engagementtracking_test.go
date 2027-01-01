@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -23,7 +24,7 @@ var trio = []int64{fixtures.TrackOffAliceID, fixtures.TrackOffBobID, fixtures.Tr
 // trioWhere is the Contacts of the trio the predicate keeps.
 func trioWhere(t *testing.T, env *testhelper.TestEnv, where func(channels.Channel, engagementtracking.Decision, string) func(*sql.Selector), d engagementtracking.Decision) []int64 {
 	t.Helper()
-	ids, err := env.DB.Scoped(fixtures.TrackOffID).Contact().Query().
+	ids, err := scoped.New(env.DB, fixtures.TrackOffID).Contact().Query().
 		Where(contact.IDIn(trio...), predicate.Contact(where(channels.Email, d, contact.FieldEmail))).
 		IDs(t.Context())
 	require.NoError(t, err)
@@ -53,7 +54,7 @@ func TestTheSQLFormTracksOnlyAGrantUnderDontTrack(t *testing.T) {
 func TestTheEffectiveConsentOfOneDestinationFollowsTheDefault(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*engagementtracking.Module](env)
-	s := env.DB.Scoped(fixtures.TrackOffID)
+	s := scoped.New(env.DB, fixtures.TrackOffID)
 
 	liam, err := m.Of(t.Context(), s, channels.Email, fixtures.TrackOffLiamEmail)
 	require.NoError(t, err)
@@ -68,7 +69,7 @@ func TestTheEffectiveConsentOfOneDestinationFollowsTheDefault(t *testing.T) {
 func TestOnlyARecordedRefusalIsRefusedWhateverTheDefault(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*engagementtracking.Module](env)
-	s := env.DB.Scoped(fixtures.TrackOffID)
+	s := scoped.New(env.DB, fixtures.TrackOffID)
 
 	alice, err := m.Refused(t.Context(), s, channels.Email, fixtures.TrackOffAliceEmail)
 	require.NoError(t, err)
@@ -90,7 +91,7 @@ func TestARefusalOfAnErasedNumberHoldsInTheSQLFormAsForOneDestination(t *testing
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	number := fixtures.ContactRebornAgainPhone
-	s := env.DB.Scoped(fixtures.RebornID)
+	s := scoped.New(env.DB, fixtures.RebornID)
 
 	one, err := testhelper.Module[*engagementtracking.Module](env).Of(ctx, s, channels.SMS, number)
 	require.NoError(t, err)

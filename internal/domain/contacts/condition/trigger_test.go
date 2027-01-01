@@ -10,8 +10,8 @@ import (
 	"github.com/stretchr/testify/require"
 	"pgregory.net/rapid"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -21,7 +21,7 @@ import (
 
 // triggerMatches reports whether g, compiled as a Rule's Condition against props, holds for the
 // Contact.
-func triggerMatches(t require.TestingT, s *ent.Scoped, g conditiontree.Rule, props map[string]any, id int64) bool {
+func triggerMatches(t require.TestingT, s *scoped.Scoped, g conditiontree.Rule, props map[string]any, id int64) bool {
 	ctx := context.Background()
 	p, err := condition.New(time.Now).RulePredicate(ctx, s, g, props)
 	require.NoError(t, err)
@@ -32,7 +32,7 @@ func triggerMatches(t require.TestingT, s *ent.Scoped, g conditiontree.Rule, pro
 
 func TestPropertyTestHoldsForAStringOfThatKey(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 
 	holds := triggerMatches(t, s, ruleOf(property("amount", text("eq", "10"))), map[string]any{"amount": "10"}, fixtures.ContactAliceID)
 
@@ -42,7 +42,7 @@ func TestPropertyTestHoldsForAStringOfThatKey(t *testing.T) {
 // A property that is missing, or not a string, passes no test that needs one.
 func TestPropertyTestIsFalseForAMissingKeyOrAnotherType(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	notStrings := []map[string]any{
 		{"other": "10"}, nil, {"amount": 10}, {"amount": true},
 		{"amount": map[string]any{"v": "10"}}, {"amount": []any{"10"}}, {"amount": nil},
@@ -62,7 +62,7 @@ func TestPropertyTestIsFalseForAMissingKeyOrAnotherType(t *testing.T) {
 
 func TestPropertyNotSetMeansAnExplicitNullNotAMissingKey(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	notSet := ruleOf(property("amount", presence("notSet")))
 
 	explicitNull := triggerMatches(t, s, notSet, map[string]any{"amount": nil}, fixtures.ContactAliceID)
@@ -74,7 +74,7 @@ func TestPropertyNotSetMeansAnExplicitNullNotAMissingKey(t *testing.T) {
 
 func TestPropertyTestFoldsIntoTheRestOfTheTree(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.OscorpID)
+	s := scoped.New(env.DB, fixtures.OscorpID)
 	anna := env.Unscoped.Contact.Query().Where(contact.Email(fixtures.OscorpAnnaEmail)).OnlyX(t.Context()).ID
 	props := map[string]any{"url": "https://x.test/pricing"}
 	hit := property("url", text("contains", "pricing"))
@@ -103,7 +103,7 @@ func TestPropertyTestFoldsIntoTheRestOfTheTree(t *testing.T) {
 func TestARulesPropertyTestTakesAnyKey(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 
 	_, anyKey := condition.New(time.Now).RulePredicate(ctx, s, ruleOf(property("amount", text("eq", "10"))), nil)
 	_, noKey := condition.New(time.Now).RulePredicate(ctx, s, ruleOf(property("", text("eq", "10"))), nil)

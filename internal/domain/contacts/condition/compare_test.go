@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -152,7 +153,7 @@ func TestADayIsReadInTheWorkspaceTimeZone(t *testing.T) {
 // A collected Event keeps its numbers as json.Number; a stored one decodes them to float64.
 func TestPropertyNumberTestReadsEitherDecodingOfANumber(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	atLeastNine := ruleOf(property("score", number("gte", 9)))
 
 	collected := triggerMatches(t, s, atLeastNine, map[string]any{"score": json.Number("9.5")}, fixtures.ContactAliceID)
@@ -177,7 +178,7 @@ func TestCompileRefusesANumberTestThatDoesNotFit(t *testing.T) {
 		"a datetime field": {seenAt, `of type datetime takes no number test "gt"`},
 		"an unknown field": {"nobody", "unknown custom field"},
 	} {
-		_, err := condition.New(time.Now).Compile(t.Context(), env.DB.Scoped(fixtures.WonkaID), segmentOf(customField(tc.key, number("gt", 1))))
+		_, err := condition.New(time.Now).Compile(t.Context(), scoped.New(env.DB, fixtures.WonkaID), segmentOf(customField(tc.key, number("gt", 1))))
 		require.ErrorContains(t, err, tc.msg, name)
 		assert.Contains(t, err.Error(), "entry 0", "%s: the error names the offending entry", name)
 	}
@@ -216,7 +217,7 @@ func TestCompileRefusesAMomentTestThatDoesNotFit(t *testing.T) {
 		"a window of no days":       {customField(seenAt, withinLast(0)), "days must be at least 1"},
 		"a window of negative days": {customField(seenAt, withinLast(-1)), "days must be at least 1"},
 	} {
-		_, err := condition.New(time.Now).Compile(t.Context(), env.DB.Scoped(fixtures.WonkaID), segmentOf(tc.leaf))
+		_, err := condition.New(time.Now).Compile(t.Context(), scoped.New(env.DB, fixtures.WonkaID), segmentOf(tc.leaf))
 		require.ErrorContains(t, err, tc.msg, name)
 		assert.Contains(t, err.Error(), "entry 0", "%s: the error names the offending entry", name)
 	}
@@ -237,7 +238,7 @@ func TestCompileRefusesATestOperatorThatDoesNotFitTheCustomFieldType(t *testing.
 		"beginsWith on a string": {customField(fixtures.CustomFieldWonkaPlanKey, text("beginsWith", "p")), `takes no text test "beginsWith"`},
 		"not set on a number":    {customField(score, presence("notSet")), `takes no presence test "notSet"`},
 	} {
-		_, err := condition.New(time.Now).Compile(t.Context(), env.DB.Scoped(fixtures.WonkaID), segmentOf(tc.leaf))
+		_, err := condition.New(time.Now).Compile(t.Context(), scoped.New(env.DB, fixtures.WonkaID), segmentOf(tc.leaf))
 		require.ErrorContains(t, err, tc.msg, name)
 	}
 }
@@ -255,7 +256,7 @@ func TestEveryListedTestCompiles(t *testing.T) {
 
 	for typ, key := range keys {
 		for _, test := range listedTests(typ, condition.CustomFieldTests(typ)) {
-			_, err := condition.New(time.Now).Compile(t.Context(), env.DB.Scoped(fixtures.WonkaID), segmentOf(customField(key, test)))
+			_, err := condition.New(time.Now).Compile(t.Context(), scoped.New(env.DB, fixtures.WonkaID), segmentOf(customField(key, test)))
 			require.NoError(t, err, "%v on %s", test, typ)
 		}
 	}
@@ -358,11 +359,11 @@ func TestCompileRefusesAnOperandTheCustomFieldTypeDoesNotRead(t *testing.T) {
 		"yes on a boolean":     customField(active, text("eq", "yes")),
 		"1 on a boolean":       customField(active, text("neq", "1")),
 	} {
-		_, err := condition.New(time.Now).Compile(t.Context(), env.DB.Scoped(fixtures.WonkaID), segmentOf(l))
+		_, err := condition.New(time.Now).Compile(t.Context(), scoped.New(env.DB, fixtures.WonkaID), segmentOf(l))
 		require.ErrorIs(t, err, condition.ErrInvalid, name)
 	}
-	_, err := condition.New(time.Now).Compile(t.Context(), env.DB.Scoped(fixtures.WonkaID), segmentOf(customField(score, text("eq", "ten"))))
+	_, err := condition.New(time.Now).Compile(t.Context(), scoped.New(env.DB, fixtures.WonkaID), segmentOf(customField(score, text("eq", "ten"))))
 	require.EqualError(t, err, `entry 0: custom field "score" of type number reads no operand "ten" of its text test "eq"`)
-	_, err = condition.New(time.Now).Compile(t.Context(), env.DB.Scoped(fixtures.WonkaID), segmentOf(customField(score, text("neq", "ten"))))
+	_, err = condition.New(time.Now).Compile(t.Context(), scoped.New(env.DB, fixtures.WonkaID), segmentOf(customField(score, text("neq", "ten"))))
 	assert.EqualError(t, err, `entry 0: custom field "score" of type number reads no operand "ten" of its text test "neq"`)
 }

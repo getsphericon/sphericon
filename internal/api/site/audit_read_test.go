@@ -12,6 +12,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/app"
 	"github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
@@ -34,15 +35,15 @@ type storedAudit struct {
 func (storedAudit) Licensed() bool          { return true }
 func (storedAudit) RetentionLicensed() bool { return true }
 
-func (a storedAudit) List(_ context.Context, _ *ent.Scoped, _ events.AuditFilter, p pagination.Params) (pagination.Page[*ent.AuditEntry], error) {
+func (a storedAudit) List(_ context.Context, _ *scoped.Scoped, _ events.AuditFilter, p pagination.Params) (pagination.Page[*ent.AuditEntry], error) {
 	return pagination.NewPage([]*ent.AuditEntry{a.entry}, p, 1), nil
 }
 
-func (a storedAudit) Facets(context.Context, *ent.Scoped) (auditlog.Facets, error) {
+func (a storedAudit) Facets(context.Context, *scoped.Scoped) (auditlog.Facets, error) {
 	return auditlog.Facets{Actors: []auditlog.Actor{auditlog.StaffActor()}, Actions: []auditaction.Action{a.entry.Action}, TargetTypes: []string{a.entry.TargetType}}, nil
 }
 
-func (a storedAudit) Export(context.Context, *ent.Scoped, events.AuditFilter) (iter.Seq2[[]byte, error], error) {
+func (a storedAudit) Export(context.Context, *scoped.Scoped, events.AuditFilter) (iter.Seq2[[]byte, error], error) {
 	return func(yield func([]byte, error) bool) {
 		_ = yield([]byte("action\n"), nil) && yield([]byte(a.entry.Action+"\n"), nil)
 	}, nil

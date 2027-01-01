@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/apitoken"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
@@ -20,7 +21,7 @@ func TestMintStoresAHashedTokenAndReturnsTheValueOnce(t *testing.T) {
 	env := testhelper.Setup(t)
 	tokens := testhelper.Module[*apitokens.Module](env)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	expires := time.Now().Add(time.Hour)
 
 	got, err := tokens.Mint(ctx, s, apitokens.Input{
@@ -44,7 +45,7 @@ func TestMintRefusesABlankNameAndUnknownScopes(t *testing.T) {
 	env := testhelper.Setup(t)
 	tokens := testhelper.Module[*apitokens.Module](env)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 
 	_, err := tokens.Mint(ctx, s, apitokens.Input{Name: "  ", Scopes: []string{"contacts:read"}})
 	require.ErrorIs(t, err, validation.ErrNameBlank)
@@ -60,7 +61,7 @@ func TestMintWithinNeverGrantsAScopeTheMinterLacks(t *testing.T) {
 	env := testhelper.Setup(t)
 	tokens := testhelper.Module[*apitokens.Module](env)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	minter := apitokens.Minter{Scopes: []string{"tokens:write", "contacts:read"}}
 
 	ok, err := tokens.MintWithin(ctx, s, minter, apitokens.Input{Name: "child", Scopes: []string{"contacts:read"}})
@@ -81,7 +82,7 @@ func TestMintWithinNeverGrantsAScopeTheMinterLacks(t *testing.T) {
 func TestMintWithinNeverOutlivesTheMinter(t *testing.T) {
 	env := testhelper.Setup(t)
 	tokens := testhelper.Module[*apitokens.Module](env)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	ends := time.Now().Add(24 * time.Hour)
 	minter := apitokens.Minter{Scopes: []string{"tokens:write"}, ExpiresAt: &ends}
 	mint := func(expires *time.Time) error {
@@ -102,13 +103,13 @@ func TestRevokeRetiresOnceAndIsWorkspaceScoped(t *testing.T) {
 	env := testhelper.Setup(t)
 	tokens := testhelper.Module[*apitokens.Module](env)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 
 	minted, err := tokens.Mint(ctx, s, apitokens.Input{Name: "short-lived", Scopes: []string{"contacts:read"}})
 	require.NoError(t, err)
 	id := minted.Token.ID
 
-	require.ErrorIs(t, tokens.Revoke(ctx, env.DB.Scoped(fixtures.GlobexID), id), apitokens.ErrNotFound,
+	require.ErrorIs(t, tokens.Revoke(ctx, scoped.New(env.DB, fixtures.GlobexID), id), apitokens.ErrNotFound,
 		"another Workspace cannot revoke it")
 
 	require.NoError(t, tokens.Revoke(ctx, s, id))

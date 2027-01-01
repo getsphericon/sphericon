@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -55,7 +56,7 @@ func New() *Module { return &Module{} }
 // ByLink counts the click Events of every Channel that owner narrows to (the Events of one
 // Broadcast or Automation) within the span, by link, most clicked first. Every click is an Event, so these are
 // repeat counts.
-func (m *Module) ByLink(ctx context.Context, s *ent.Scoped, in Between, owner predicate.Event) ([]Clicks, error) {
+func (m *Module) ByLink(ctx context.Context, s *scoped.Scoped, in Between, owner predicate.Event) ([]Clicks, error) {
 	rows := []Clicks{}
 	err := clicks(s, in, owner).
 		Modify(func(sel *sql.Selector) {
@@ -70,7 +71,7 @@ func (m *Module) ByLink(ctx context.Context, s *ent.Scoped, in Between, owner pr
 // ByOwner counts the human click Events of every Channel over the whole Workspace within the
 // span, by link and by the Broadcast or Automation that carried it, most clicked first. A click that
 // carries neither (a Transactional send) belongs to no report and is left out.
-func (m *Module) ByOwner(ctx context.Context, s *ent.Scoped, in Between) ([]OwnerClicks, error) {
+func (m *Module) ByOwner(ctx context.Context, s *scoped.Scoped, in Between) ([]OwnerClicks, error) {
 	var rows []struct {
 		URL          string `json:"url"`
 		BroadcastID  *int64 `json:"broadcast_id"`
@@ -107,7 +108,7 @@ func Total(links []Clicks) int {
 }
 
 // clicks is the human click Events inside the span that owner narrows to.
-func clicks(s *ent.Scoped, in Between, owner predicate.Event) *ent.EventQuery {
+func clicks(s *scoped.Scoped, in Between, owner predicate.Event) *ent.EventQuery {
 	q := s.Event().Query().Where(event.Action(systemevent.MessageClicked), events.HumanOnly(), owner)
 	if in != (Between{}) {
 		q.Where(event.OccurredAtGTE(in.Since), event.OccurredAtLT(in.Until))

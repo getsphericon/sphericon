@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/workspaceresults"
@@ -29,7 +30,7 @@ func resultsAt(t *testing.T, env *testhelper.TestEnv, workspaceID, id int64, p r
 	m := automations.NewReports(automations.ReportSources{
 		Clicks: linkclick.New(), Revenues: testhelper.Module[*orders.Revenues](env), Results: testhelper.Module[*workspaceresults.Module](env),
 	}, testhelper.Module[*events.Bus](env), func() time.Time { return now })
-	report, err := m.ReportOf(t.Context(), env.DB.Scoped(workspaceID), id, automations.ReportInput{Period: p})
+	report, err := m.ReportOf(t.Context(), scoped.New(env.DB, workspaceID), id, automations.ReportInput{Period: p})
 	require.NoError(t, err)
 	return report.Results
 }
@@ -135,7 +136,7 @@ func TestResultsOfAnotherWorkspacesAutomationAreNotFound(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*automations.Reports](env)
 
-	_, err := m.ReportOf(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.AutomationGothamResultsID, automations.ReportInput{Period: reportday.Last(7)})
+	_, err := m.ReportOf(t.Context(), scoped.New(env.DB, fixtures.AcmeID), fixtures.AutomationGothamResultsID, automations.ReportInput{Period: reportday.Last(7)})
 
 	require.ErrorIs(t, err, automations.ErrNotFound)
 }

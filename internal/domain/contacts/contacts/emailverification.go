@@ -7,6 +7,7 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/emailverification"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
@@ -99,7 +100,7 @@ func (m *Module) verification(before *ent.Contact, email, named *emailaddress.Ad
 // publishVerified records email.verified when the write that turned before into after made its
 // address a Verified address (emailverification.Became). before is nil for a new Contact, whose
 // Event says it is one (events.OfNewContact): a bulk load then asks for no Result credit of it.
-func (m *Module) publishVerified(ctx context.Context, s *ent.Scoped, before, after *ent.Contact) error {
+func (m *Module) publishVerified(ctx context.Context, s *scoped.Scoped, before, after *ent.Contact) error {
 	var standing *emailverification.Verification
 	newAddress := true
 	if before == nil {
@@ -127,7 +128,7 @@ func leavesUnverified(before, after *ent.Contact) bool {
 }
 
 // createVerification sets the fact on a new Contact.
-func createVerification(q *ent.ContactScopedCreate, v *emailverification.Verification) {
+func createVerification(q *scoped.ContactScopedCreate, v *emailverification.Verification) {
 	if v == nil {
 		return
 	}

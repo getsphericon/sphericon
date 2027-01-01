@@ -4,7 +4,7 @@ package channelstopunchecked
 import (
 	"context"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop/internal/automationstop"
 )
@@ -18,6 +18,6 @@ type Module struct {
 func New(stops *channelstop.Module) *Module { return &Module{stops: stops} }
 
 // RecordAutomationEmail records a hand opt-out after its Automation source has been checked.
-func (m *Module) RecordAutomationEmail(ctx context.Context, s *ent.Scoped, in channelstop.HandStop) error {
+func (m *Module) RecordAutomationEmail(ctx context.Context, s *scoped.Scoped, in channelstop.HandStop) error {
 	return m.stops.RecordAutomationEmailByHand(ctx, s, in, automationstop.AfterValidation(in.Source))
 }

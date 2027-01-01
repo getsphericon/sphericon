@@ -23,6 +23,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/testsendreceipt"
 	"github.com/getsphericon/sphericon/ent/trackedlink"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
@@ -55,7 +56,7 @@ func New(messages *outboundmessages.Module, now func() time.Time) *Module {
 // anonymous rows (AnonymizeContact, AnonymizeDestinations), which clear the contact_id and the
 // number the links are found by, so this runs before them. A Test send's links name no message and
 // carry only sample data: they are not the person's.
-func (m *Module) EraseShortLinks(ctx context.Context, s *ent.Scoped, contactID int64, phone string) error {
+func (m *Module) EraseShortLinks(ctx context.Context, s *scoped.Scoped, contactID int64, phone string) error {
 	var of []predicate.OutboundMessage
 	if contactID != 0 {
 		of = append(of, outboundmessage.ContactID(contactID))
@@ -80,7 +81,7 @@ func textsTo(phone string) predicate.OutboundMessage {
 // status and timing, so reports keep their totals, but no longer name anyone. Its SMS messages
 // first forget what they hold besides their destination (forgetTexts); phone is the
 // subject's number, "" when it has none.
-func (m *Module) AnonymizeContact(ctx context.Context, s *ent.Scoped, contactID int64, phone string) error {
+func (m *Module) AnonymizeContact(ctx context.Context, s *scoped.Scoped, contactID int64, phone string) error {
 	if err := forgetTexts(ctx, s, contactID, phone); err != nil {
 		return err
 	}
@@ -90,7 +91,7 @@ func (m *Module) AnonymizeContact(ctx context.Context, s *ent.Scoped, contactID 
 // AnonymizeDestinations turns the delivery records to the subject's addresses and phone number
 // into anonymous rows like AnonymizeContact: a transactional send to the address may never have
 // had a Contact, so it is found by destination.
-func (m *Module) AnonymizeDestinations(ctx context.Context, s *ent.Scoped, destinations []string) error {
+func (m *Module) AnonymizeDestinations(ctx context.Context, s *scoped.Scoped, destinations []string) error {
 	if len(destinations) == 0 {
 		return nil
 	}
@@ -104,7 +105,7 @@ func (m *Module) AnonymizeDestinations(ctx context.Context, s *ent.Scoped, desti
 }
 
 // anonymize clears from the delivery records which matches everything that names a person.
-func anonymize(ctx context.Context, s *ent.Scoped, which predicate.OutboundMessage) error {
+func anonymize(ctx context.Context, s *scoped.Scoped, which predicate.OutboundMessage) error {
 	_, err := s.OutboundMessage().Update().Where(which).
 		ClearContactID().ClearDestination().ClearDestinations().ClearSubject().Save(ctx)
 	return err
@@ -114,7 +115,7 @@ func anonymize(ctx context.Context, s *ent.Scoped, which predicate.OutboundMessa
 // provider's reference, which names the message, its number and its text in the
 // provider's log. A delivery report that arrives later finds no message and records nothing. It runs
 // before the rows lose the Contact and the number they are found by.
-func forgetTexts(ctx context.Context, s *ent.Scoped, contactID int64, phone string) error {
+func forgetTexts(ctx context.Context, s *scoped.Scoped, contactID int64, phone string) error {
 	var texts []predicate.OutboundMessage
 	if contactID != 0 {
 		texts = append(texts, outboundmessage.And(outboundmessage.ChannelEQ(channels.SMS), outboundmessage.ContactID(contactID)))
@@ -147,7 +148,7 @@ type WithdrawalBatch struct {
 // status (a claimed one renders untracked on its retry), and returns every message it took,
 // withdrawn now or before, as it was before the batch. Run it inside a bus transaction; the
 // next batch starts after the last id returned, and a batch shorter than in.Limit is the last.
-func (m *Module) WithdrawTracking(ctx context.Context, s *ent.Scoped, in WithdrawalBatch) ([]*ent.OutboundMessage, error) {
+func (m *Module) WithdrawTracking(ctx context.Context, s *scoped.Scoped, in WithdrawalBatch) ([]*ent.OutboundMessage, error) {
 	taken, err := s.OutboundMessage().Query().
 		Where(in.Messages, outboundmessage.IDGT(in.After)).
 		Order(outboundmessage.ByID()).
@@ -194,7 +195,7 @@ type UngrantedPage struct {
 // is read as it stands now: a Destination granted before the withdrawal reaches its messages keeps
 // them tracked, and one granted after gets nothing back. It returns the messages it withdrew, in id
 // order; fewer than in.Limit means none is left.
-func (m *Module) WithdrawUngrantedIn(ctx context.Context, ts *ent.Scoped, in UngrantedPage) ([]*ent.OutboundMessage, error) {
+func (m *Module) WithdrawUngrantedIn(ctx context.Context, ts *scoped.Scoped, in UngrantedPage) ([]*ent.OutboundMessage, error) {
 	return m.WithdrawTracking(ctx, ts, WithdrawalBatch{
 		Messages: outboundmessage.And(outboundmessages.TrackedMessages(),
 			outboundmessage.CreatedAtLTE(in.Before), m.messages.Ungranted()),

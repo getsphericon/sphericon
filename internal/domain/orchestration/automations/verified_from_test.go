@@ -6,6 +6,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -19,7 +20,7 @@ import (
 func TestAnActiveAutomationWhoseFromLeavesItsDomainStillWaitsOnTheHold(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.LapsedID)
+	s := scoped.New(env.DB, fixtures.LapsedID)
 	m := testhelper.Module[*automations.Module](env)
 
 	held := cannotSend(t, env, fixtures.LapsedID)

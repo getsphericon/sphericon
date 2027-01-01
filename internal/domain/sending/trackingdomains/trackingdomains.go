@@ -36,6 +36,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/trackingdomain"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackinghostchanges"
@@ -113,14 +114,14 @@ type Config struct {
 
 // Module holds the shared collaborators; it is stateless otherwise.
 type Module struct {
-	client   *ent.Unscoped
+	client   *scoped.Unscoped
 	bus      *events.Bus
 	check    *Checker
 	ownHosts []string
 	now      func() time.Time
 }
 
-func New(client *ent.Unscoped, bus *events.Bus, cfg Config) *Module {
+func New(client *scoped.Unscoped, bus *events.Bus, cfg Config) *Module {
 	now := cfg.Now
 	if now == nil {
 		panic("trackingdomains: Config.Now is required: the module reads the Instance clock")
@@ -196,7 +197,7 @@ func newOwnershipToken() string {
 
 // List returns the Workspace's Tracking domains: the current one, the replacement, then the
 // retired ones, each group by id.
-func (m *Module) List(ctx context.Context, s *ent.Scoped) ([]View, error) {
+func (m *Module) List(ctx context.Context, s *scoped.Scoped) ([]View, error) {
 	rows, err := s.TrackingDomain().Query().Order(ent.Asc(trackingdomain.FieldID)).All(ctx)
 	if err != nil {
 		return nil, err
@@ -220,7 +221,7 @@ func rotationRank(r trackinghost.RotationState) int {
 }
 
 // Get returns the Workspace's Tracking domain with the id; an unknown id is ErrNotFound.
-func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (View, error) {
+func (m *Module) Get(ctx context.Context, s *scoped.Scoped, id int64) (View, error) {
 	row, err := m.get(ctx, s, id)
 	if err != nil {
 		return View{}, err
@@ -229,7 +230,7 @@ func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (View, error)
 }
 
 // get is the row of the Tracking domain with the id.
-func (m *Module) get(ctx context.Context, s *ent.Scoped, id int64) (*ent.TrackingDomain, error) {
+func (m *Module) get(ctx context.Context, s *scoped.Scoped, id int64) (*ent.TrackingDomain, error) {
 	row, err := s.TrackingDomain().Get(ctx, id)
 	return row, db.NotFoundAs(err, ErrNotFound)
 }
@@ -242,7 +243,7 @@ func inUse() predicate.TrackingDomain {
 // ServingHost is the host the Workspace's new mail and snippet are built on: the current Tracking
 // domain while it serves, "" otherwise (the Instance's hosts are used then), and always "" while the
 // Instance offers no Tracking domains.
-func (m *Module) ServingHost(ctx context.Context, s *ent.Scoped) (string, error) {
+func (m *Module) ServingHost(ctx context.Context, s *scoped.Scoped) (string, error) {
 	if m.check == nil {
 		return "", nil
 	}
@@ -324,7 +325,7 @@ func CanonicalHost(raw string) (string, bool) {
 // already uses is returned as it is; a retired one is brought back in the same way as a new one,
 // keeping its state, so a host that still serves takes over at once. It returns the row of host.
 // The host is read trimmed: spaces alone are no host.
-func (m *Module) Set(ctx context.Context, s *ent.Scoped, raw string) (View, error) {
+func (m *Module) Set(ctx context.Context, s *scoped.Scoped, raw string) (View, error) {
 	row, err := m.set(ctx, s, raw)
 	if err != nil {
 		return View{}, err
@@ -333,7 +334,7 @@ func (m *Module) Set(ctx context.Context, s *ent.Scoped, raw string) (View, erro
 }
 
 // set is Set before the row becomes a View.
-func (m *Module) set(ctx context.Context, s *ent.Scoped, raw string) (*ent.TrackingDomain, error) {
+func (m *Module) set(ctx context.Context, s *scoped.Scoped, raw string) (*ent.TrackingDomain, error) {
 	if m.check == nil {
 		return nil, ErrOff
 	}
@@ -349,7 +350,7 @@ func (m *Module) set(ctx context.Context, s *ent.Scoped, raw string) (*ent.Track
 		return nil, ErrOwnHost
 	}
 	var row *ent.TrackingDomain
-	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked) error {
+	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(wl *scoped.WorkspaceLocked) error {
 		ts := wl.Scope()
 		rows, err := ts.TrackingDomain().Query().All(ctx)
 		if err != nil {
@@ -403,8 +404,8 @@ func (m *Module) set(ctx context.Context, s *ent.Scoped, raw string) (*ent.Track
 // it served, deleted otherwise) and a pending replacement becomes current; a replacement is
 // cancelled; a retired host is forgotten, so links sent on it stop working. An unknown id is
 // ErrNotFound.
-func (m *Module) Remove(ctx context.Context, s *ent.Scoped, id int64) error {
-	return m.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked) error {
+func (m *Module) Remove(ctx context.Context, s *scoped.Scoped, id int64) error {
+	return m.bus.WithinWorkspaceLockTx(ctx, s, func(wl *scoped.WorkspaceLocked) error {
 		ts := wl.Scope()
 		row, err := m.get(ctx, ts, id)
 		if err != nil {
@@ -429,7 +430,7 @@ func (m *Module) Remove(ctx context.Context, s *ent.Scoped, id int64) error {
 
 // stepDown takes a current host out of use: retired when it served and is still verified, so the
 // links sent on it keep working, deleted otherwise.
-func (m *Module) stepDown(ctx context.Context, ts *ent.Scoped, row *ent.TrackingDomain) error {
+func (m *Module) stepDown(ctx context.Context, ts *scoped.Scoped, row *ent.TrackingDomain) error {
 	if row.ServedAt != nil && trackinghostchanges.Serves(row) {
 		return rotationMachine(ts, row).FireCtx(ctx, trackinghost.Retired)
 	}
@@ -439,7 +440,7 @@ func (m *Module) stepDown(ctx context.Context, ts *ent.Scoped, row *ent.Tracking
 // promote makes a serving replacement the current host, stepping the current one down, and returns
 // the new current row. Replacing a current host publishes sendingevents.TrackingDomainReplaced in the
 // transaction of ts, which tells the Owners.
-func (m *Module) promote(ctx context.Context, ts *ent.Scoped, rep *ent.TrackingDomain) (*ent.TrackingDomain, error) {
+func (m *Module) promote(ctx context.Context, ts *scoped.Scoped, rep *ent.TrackingDomain) (*ent.TrackingDomain, error) {
 	replaced, err := ts.TrackingDomain().Query().Where(trackingdomain.RotationStateEQ(trackinghost.Current)).Only(ctx)
 	if err != nil && !ent.IsNotFound(err) {
 		return nil, err
@@ -463,7 +464,7 @@ func (m *Module) promote(ctx context.Context, ts *ent.Scoped, rep *ent.TrackingD
 
 // Verify checks the Workspace's Tracking domain now, as the recheck job does, and returns it as
 // the check left it (a retired host whose CNAME is gone is ErrNotFound afterwards).
-func (m *Module) Verify(ctx context.Context, s *ent.Scoped, id int64) (View, error) {
+func (m *Module) Verify(ctx context.Context, s *scoped.Scoped, id int64) (View, error) {
 	if m.check == nil {
 		return View{}, ErrOff
 	}
@@ -479,7 +480,7 @@ func (m *Module) Verify(ctx context.Context, s *ent.Scoped, id int64) (View, err
 
 // Recheck is the job's check of one Tracking domain by id, read through the scope of the Workspace
 // the job names. A row gone meanwhile, or another Workspace's, is no error.
-func (m *Module) Recheck(ctx context.Context, s *ent.Scoped, id int64) error {
+func (m *Module) Recheck(ctx context.Context, s *scoped.Scoped, id int64) error {
 	if m.check == nil {
 		return nil
 	}
@@ -510,7 +511,7 @@ func (m *Module) Due(ctx context.Context, limit int) ([]*ent.TrackingDomain, err
 // gone, it is deleted and the Owners are told. A current or replacement host moves through the
 // states (ADR 0038); a replacement that reaches serving takes over. A stale answer (the row moved
 // meanwhile) and a host another Workspace holds are not errors: retrying cannot change them.
-func (m *Module) checkRow(ctx context.Context, s *ent.Scoped, row *ent.TrackingDomain) error {
+func (m *Module) checkRow(ctx context.Context, s *scoped.Scoped, row *ent.TrackingDomain) error {
 	if row.RotationState == trackinghost.Retired {
 		return m.checkRetired(ctx, s, row)
 	}
@@ -525,7 +526,7 @@ func (m *Module) checkRow(ctx context.Context, s *ent.Scoped, row *ent.TrackingD
 		return err
 	}
 	now := m.now()
-	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked) error {
+	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(wl *scoped.WorkspaceLocked) error {
 		ts := wl.Scope()
 		if !moves {
 			return ts.TrackingDomain().UpdateOneID(row.ID).SetCheckedAt(now).ClearReason().Exec(ctx)
@@ -567,7 +568,7 @@ func (m *Module) checkRow(ctx context.Context, s *ent.Scoped, row *ent.TrackingD
 // checkRetired keeps a retired host while its CNAME reaches the edge and its TXT names this
 // Workspace, and deletes it once either does not, publishing sendingevents.TrackingDomainRemoved, which
 // tells the Owners. A failed probe does not end it: DNS does (ADR 0071, ADR 0173).
-func (m *Module) checkRetired(ctx context.Context, s *ent.Scoped, row *ent.TrackingDomain) error {
+func (m *Module) checkRetired(ctx context.Context, s *scoped.Scoped, row *ent.TrackingDomain) error {
 	ok, err := m.check.held(ctx, row)
 	if err != nil {
 		return m.unanswered(ctx, s, row, err)
@@ -577,7 +578,7 @@ func (m *Module) checkRetired(ctx context.Context, s *ent.Scoped, row *ent.Track
 		return ent.MaskNotFound(s.TrackingDomain().UpdateOneID(row.ID).
 			Where(trackingdomain.RotationStateEQ(trackinghost.Retired)).SetCheckedAt(m.now()).Exec(ctx))
 	}
-	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+	return m.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		gone, err := ts.TrackingDomain().Delete().
 			Where(trackingdomain.ID(row.ID), trackingdomain.RotationStateEQ(trackinghost.Retired)).Exec(ctx)
 		if err != nil || gone == 0 {
@@ -590,7 +591,7 @@ func (m *Module) checkRetired(ctx context.Context, s *ent.Scoped, row *ent.Track
 // unanswered records a check the resolver failed and returns that failure. The row keeps its state,
 // and the attempt moves it to the back of Due's order, so hosts whose DNS does not answer cannot
 // hold back the recheck of the others.
-func (m *Module) unanswered(ctx context.Context, s *ent.Scoped, row *ent.TrackingDomain, failure error) error {
+func (m *Module) unanswered(ctx context.Context, s *scoped.Scoped, row *ent.TrackingDomain, failure error) error {
 	// A not-found means the row was deleted meanwhile.
 	stamp := ent.MaskNotFound(s.TrackingDomain().UpdateOneID(row.ID).SetCheckedAt(m.now()).Exec(ctx))
 	return errors.Join(failure, stamp)
@@ -734,7 +735,7 @@ func servingTable(row *ent.TrackingDomain, storage lifecycle.Storage[trackinghos
 
 // servingMachine is servingTable written through ts: a compare-and-swap from the state the check read,
 // which stamps served_at the first time the host serves.
-func servingMachine(ts *ent.Scoped, row *ent.TrackingDomain, now time.Time) *stateless.StateMachine {
+func servingMachine(ts *scoped.Scoped, row *ent.TrackingDomain, now time.Time) *stateless.StateMachine {
 	return servingTable(row, lifecycle.Storage[trackinghost.ServingState]{
 		Write: func(ctx context.Context, from, to trackinghost.ServingState) (bool, error) {
 			upd := ts.TrackingDomain().Update().
@@ -752,7 +753,7 @@ func servingMachine(ts *ent.Scoped, row *ent.TrackingDomain, now time.Time) *sta
 // rotationMachine is the rotation state's lifecycle (ADR 0046, ADR 0071). A trigger is the rotation state it moves to: a
 // current host is retired, a replacement becomes current, and a retired host is brought back as
 // current or replacement. Deleting a row is not a move.
-func rotationMachine(ts *ent.Scoped, row *ent.TrackingDomain) *stateless.StateMachine {
+func rotationMachine(ts *scoped.Scoped, row *ent.TrackingDomain) *stateless.StateMachine {
 	m := lifecycle.New(lifecycle.Storage[trackinghost.RotationState]{
 		Read: func(context.Context) (trackinghost.RotationState, error) { return row.RotationState, nil },
 		Write: func(ctx context.Context, from, to trackinghost.RotationState) (bool, error) {

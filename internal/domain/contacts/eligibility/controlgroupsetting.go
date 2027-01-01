@@ -8,6 +8,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/controlgroupperiod"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -72,7 +73,7 @@ type ControlGroup struct {
 }
 
 // ControlGroup reads the scoped Workspace's Control group with its revision.
-func (m *ControlGroups) ControlGroup(ctx context.Context, s *ent.Scoped) (ControlGroup, error) {
+func (m *ControlGroups) ControlGroup(ctx context.Context, s *scoped.Scoped) (ControlGroup, error) {
 	ws, err := s.Workspace(ctx)
 	if err != nil {
 		return ControlGroup{}, err
@@ -104,13 +105,13 @@ type SetControlGroupInput struct {
 // edit of the Workspace's settings is: a change moves the Workspace's revision and is recorded as
 // one `workspace.control_group_change` Audit entry of the scope's actor; one that changes nothing
 // writes and records nothing, and is still refused on a stale revision (ErrRevisionChanged).
-func (m *ControlGroups) SetControlGroup(ctx context.Context, s *ent.Scoped, in SetControlGroupInput) (ControlGroup, error) {
+func (m *ControlGroups) SetControlGroup(ctx context.Context, s *scoped.Scoped, in SetControlGroupInput) (ControlGroup, error) {
 	if in.Share != nil {
 		if err := validation.Range(fieldname.Share, *in.Share, controlgroupperiodbounds.ControlGroupShareMin, controlgroupperiodbounds.ControlGroupShareMax); err != nil {
 			return ControlGroup{}, err
 		}
 	}
-	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+	err := m.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		before, err := groupOf(ctx, ts)
 		if err != nil {
 			return err
@@ -171,7 +172,7 @@ func (m *ControlGroups) SetControlGroup(ctx context.Context, s *ent.Scoped, in S
 
 // endOpenPeriod ends the scoped Workspace's open Control group period at now, on ts, the transaction
 // of the change that ends it.
-func endOpenPeriod(ctx context.Context, ts *ent.Scoped, now time.Time) error {
+func endOpenPeriod(ctx context.Context, ts *scoped.Scoped, now time.Time) error {
 	return lifecycle.Latch(ctx, func(ctx context.Context) (bool, error) {
 		n, err := ts.ControlGroupPeriod().Update().
 			Where(controlgroupperiod.EndedAtIsNil()).
@@ -183,7 +184,7 @@ func endOpenPeriod(ctx context.Context, ts *ent.Scoped, now time.Time) error {
 
 // groupOf reads the scoped Workspace's Control group from its periods: on while one is open,
 // at the share of the latest.
-func groupOf(ctx context.Context, s *ent.Scoped) (ControlGroup, error) {
+func groupOf(ctx context.Context, s *scoped.Scoped) (ControlGroup, error) {
 	latest, err := s.ControlGroupPeriod().Query().
 		Order(ent.Desc(controlgroupperiod.FieldStartedAt), ent.Desc(controlgroupperiod.FieldID)).
 		First(ctx)

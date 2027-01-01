@@ -8,6 +8,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/suppressions"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
@@ -30,7 +31,7 @@ type email struct {
 }
 
 // NoticeLockKeys locks the address the notice names.
-func (email) NoticeLockKeys(_ context.Context, s *ent.Scoped, _ int64, n *inboundfacts.DeliveryNotice) ([]int64, error) {
+func (email) NoticeLockKeys(_ context.Context, s *scoped.Scoped, _ int64, n *inboundfacts.DeliveryNotice) ([]int64, error) {
 	return []int64{suppressions.DestinationLockKey(s, channels.Email, n.Destination)}, nil
 }
 

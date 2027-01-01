@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	collectapi "github.com/getsphericon/sphericon/gen/collect"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -64,9 +65,9 @@ func TestCollectIdentifySaysInLiveEventsWhichTraitsItLeftOut(t *testing.T) {
 			})
 
 			require.NoError(t, err)
-			created := env.DB.Scoped(fixtures.AcmeID).Contact().Query().Where(contact.Email("traits@example.com")).OnlyX(t.Context())
+			created := scoped.New(env.DB, fixtures.AcmeID).Contact().Query().Where(contact.Email("traits@example.com")).OnlyX(t.Context())
 			assert.Equal(t, tc.locale, created.Locale)
-			attempt := env.DB.Scoped(fixtures.AcmeID).TrackingAttempt().Query().Where(trackingattempt.VisitorID("dev-traits")).OnlyX(t.Context())
+			attempt := scoped.New(env.DB, fixtures.AcmeID).TrackingAttempt().Query().Where(trackingattempt.VisitorID("dev-traits")).OnlyX(t.Context())
 			assert.Equal(t, "accepted", attempt.Outcome)
 			assert.Equal(t, tc.reason, attempt.Reason)
 		})

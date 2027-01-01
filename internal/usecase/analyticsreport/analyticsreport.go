@@ -26,6 +26,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactsources"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
@@ -88,7 +89,7 @@ func New(m Modules, now func() time.Time) *UseCase {
 
 // days is the Report days of p for the Workspace behind s, read in its time zone; every report of
 // the frontend cuts its window here.
-func (m *UseCase) days(ctx context.Context, s *ent.Scoped, p reportday.Period) (reportday.Window, error) {
+func (m *UseCase) days(ctx context.Context, s *scoped.Scoped, p reportday.Period) (reportday.Window, error) {
 	ws, err := s.Workspace(ctx)
 	if err != nil {
 		return reportday.Window{}, err
@@ -98,9 +99,9 @@ func (m *UseCase) days(ctx context.Context, s *ent.Scoped, p reportday.Period) (
 
 // readOver runs read over the Report days of p, every query of it in one snapshot: a year is read
 // several times faster there, each query planned for its own values (events.Bus.WithinSnapshotTx).
-func readOver[T any](ctx context.Context, m *UseCase, s *ent.Scoped, p reportday.Period, read func(context.Context, *ent.Scoped, reportday.Window) (T, error)) (T, error) {
+func readOver[T any](ctx context.Context, m *UseCase, s *scoped.Scoped, p reportday.Period, read func(context.Context, *scoped.Scoped, reportday.Window) (T, error)) (T, error) {
 	var report T
-	err := m.bus.WithinSnapshotTx(ctx, s, func(ts *ent.Scoped) error {
+	err := m.bus.WithinSnapshotTx(ctx, s, func(ts *scoped.Scoped) error {
 		days, err := m.days(ctx, ts, p)
 		if err != nil {
 			return err
@@ -133,14 +134,14 @@ func handedOverIn(since, until time.Time) predicate.OutboundMessage {
 
 // machineOpenedCount counts each message of email's send cohort once, however many machine opens
 // it has, for each period of days in one read over both.
-func machineOpenedCount(ctx context.Context, s *ent.Scoped, days reportday.Window) (pair[int], error) {
+func machineOpenedCount(ctx context.Context, s *scoped.Scoped, days reportday.Window) (pair[int], error) {
 	byDay, err := machineOpenedByDay(ctx, s, days.WithPrevious())
 	return pairOf(days, byDay, sum), err
 }
 
 // machineOpenedByDay counts them by the Report day the message was sent. An open can arrive after
 // the period in which the message was sent.
-func machineOpenedByDay(ctx context.Context, s *ent.Scoped, w reportday.Window) (map[string]int, error) {
+func machineOpenedByDay(ctx context.Context, s *scoped.Scoped, w reportday.Window) (map[string]int, error) {
 	log := sql.Table(event.Table)
 	opened := sql.SelectExpr(events.MessageIDExpr(log.C(event.FieldProperties))).From(log).Where(sql.And(
 		sql.EQ(log.C(event.FieldWorkspaceID), s.WorkspaceID()),
@@ -162,7 +163,7 @@ func machineOpenedByDay(ctx context.Context, s *ent.Scoped, w reportday.Window) 
 	return lo.SliceToMap(rows, func(r dayRow) (string, int) { return r.Day, r.Count }), err
 }
 
-func automationCounts(ctx context.Context, s *ent.Scoped) (Automations, error) {
+func automationCounts(ctx context.Context, s *scoped.Scoped) (Automations, error) {
 	var automationsByState []struct {
 		ActivityState definitionstate.ActivityState `json:"activity_state"`
 		Count         int                           `json:"count"`

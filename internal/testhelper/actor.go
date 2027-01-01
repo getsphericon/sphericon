@@ -23,6 +23,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/rule"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/user"
 	collectapi "github.com/getsphericon/sphericon/gen/collect"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
@@ -518,14 +519,14 @@ func (env *TestEnv) WorkspaceRevision(ctx context.Context, tb testing.TB, worksp
 
 // AutomationRevisionIn is AutomationRevision read through the scope s, for a test with no TestEnv
 // at hand.
-func AutomationRevisionIn(ctx context.Context, tb testing.TB, s *ent.Scoped, id int64) int64 {
+func AutomationRevisionIn(ctx context.Context, tb testing.TB, s *scoped.Scoped, id int64) int64 {
 	tb.Helper()
 	a, err := s.Automation().QueryWithArchived().Where(automation.ID(id)).Only(ctx)
 	return revisionOr1(tb, err, func() int64 { return a.Revision })
 }
 
 // RuleRevisionIn is RuleRevision read through the scope s, for a test with no TestEnv at hand.
-func RuleRevisionIn(ctx context.Context, tb testing.TB, s *ent.Scoped, id int64) int64 {
+func RuleRevisionIn(ctx context.Context, tb testing.TB, s *scoped.Scoped, id int64) int64 {
 	tb.Helper()
 	r, err := s.Rule().QueryWithDiscarded().Where(rule.ID(id)).Only(ctx)
 	return revisionOr1(tb, err, func() int64 { return r.Revision })
@@ -533,21 +534,21 @@ func RuleRevisionIn(ctx context.Context, tb testing.TB, s *ent.Scoped, id int64)
 
 // BroadcastRevisionIn is BroadcastRevision read through the scope s, for a test with no TestEnv at
 // hand.
-func BroadcastRevisionIn(ctx context.Context, tb testing.TB, s *ent.Scoped, id int64) int64 {
+func BroadcastRevisionIn(ctx context.Context, tb testing.TB, s *scoped.Scoped, id int64) int64 {
 	tb.Helper()
 	b, err := s.Broadcast().QueryWithArchived().Where(broadcast.ID(id)).Only(ctx)
 	return revisionOr1(tb, err, func() int64 { return b.Revision })
 }
 
 // ContactRevisionIn is ContactRevision read through the scope s, for a test with no TestEnv at hand.
-func ContactRevisionIn(ctx context.Context, tb testing.TB, s *ent.Scoped, id int64) int64 {
+func ContactRevisionIn(ctx context.Context, tb testing.TB, s *scoped.Scoped, id int64) int64 {
 	tb.Helper()
 	c, err := s.Contact().Get(ctx, id)
 	return revisionOr1(tb, err, func() int64 { return c.Revision })
 }
 
 // WebhookRevisionIn is WebhookRevision read through the scope s, for a test with no TestEnv at hand.
-func WebhookRevisionIn(ctx context.Context, tb testing.TB, s *ent.Scoped, id int64) int64 {
+func WebhookRevisionIn(ctx context.Context, tb testing.TB, s *scoped.Scoped, id int64) int64 {
 	tb.Helper()
 	v, err := s.WebhookEndpoint().Get(ctx, id)
 	return revisionOr1(tb, err, func() int64 { return v.Revision })
@@ -555,7 +556,7 @@ func WebhookRevisionIn(ctx context.Context, tb testing.TB, s *ent.Scoped, id int
 
 // IntegrationRevisionIn is IntegrationRevision read through the scope s, for a test with no TestEnv
 // at hand.
-func IntegrationRevisionIn(ctx context.Context, tb testing.TB, s *ent.Scoped, id int64) int64 {
+func IntegrationRevisionIn(ctx context.Context, tb testing.TB, s *scoped.Scoped, id int64) int64 {
 	tb.Helper()
 	v, err := s.Integration().QueryWithDiscarded().Where(integration.ID(id)).Only(ctx)
 	return revisionOr1(tb, err, func() int64 { return v.Revision })

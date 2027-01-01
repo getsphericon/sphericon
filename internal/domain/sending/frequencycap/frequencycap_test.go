@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -33,7 +34,7 @@ func TestTheRowOfACountryHoldsItsNumbersAndTheChannelsTheOthers(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
 
-			got, err := testhelper.Module[*frequencycap.Module](env).Probe(t.Context(), env.DB.Scoped(tc.workspace),
+			got, err := testhelper.Module[*frequencycap.Module](env).Probe(t.Context(), scoped.New(env.DB, tc.workspace),
 				frequencycap.ProbeInput{Channel: channels.SMS, Destinations: []string{berlinNumber, bostonNumber}, At: env.FixturesNow()})
 
 			require.NoError(t, err)

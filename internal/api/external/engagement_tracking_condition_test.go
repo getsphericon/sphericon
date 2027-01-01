@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contacttag"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
@@ -63,7 +64,7 @@ func TestARuleOnARefusalOfTrackingFiresWhenOneIsRecorded(t *testing.T) {
 
 	require.NoError(t, err)
 	env.PerformEnqueuedJobs(t, jobs.EvaluateRulesArgs{}, rules.ActionsArgs{})
-	tags, err := env.DB.Scoped(fixtures.OptlineID).ContactTag().Query().
+	tags, err := scoped.New(env.DB, fixtures.OptlineID).ContactTag().Query().
 		Where(contacttag.ContactID(fixtures.ContactOptlineServerLeftID)).WithTag().All(t.Context())
 	require.NoError(t, err)
 	assert.Equal(t, []string{"refused-tracking"}, lo.Map(tags, func(ct *ent.ContactTag, _ int) string { return ct.Edges.Tag.Name }))

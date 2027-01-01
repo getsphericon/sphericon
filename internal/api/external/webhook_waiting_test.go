@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/webhookdelivery"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
@@ -39,9 +40,9 @@ func (h *webhookRedeliveriesHarness) publish(email string) int64 {
 // edit changes the endpoint of the id, as its owner does.
 func (h *webhookRedeliveriesHarness) edit(id externalapi.EntityID, in webhookendpoints.UpdateInput) {
 	h.t.Helper()
-	in.Guard = func(context.Context, *ent.WorkspaceLocked) error { return nil }
+	in.Guard = func(context.Context, *scoped.WorkspaceLocked) error { return nil }
 	// test writes: the owner's edit, part of the order of events whose deliveries are under test.
-	_, err := testhelper.Module[*webhookendpoints.Module](h.env).Update(h.t.Context(), h.env.DB.Scoped(h.workspace), testhelper.Key(id), in)
+	_, err := testhelper.Module[*webhookendpoints.Module](h.env).Update(h.t.Context(), scoped.New(h.env.DB, h.workspace), testhelper.Key(id), in)
 	require.NoError(h.t, err)
 }
 
@@ -427,7 +428,7 @@ func pausedThenEnabled(t *testing.T) (h *webhookRedeliveriesHarness, requeue fun
 	return h, func() error {
 		// test writes: the Requeue is the operation under test, run beside another one
 		return testhelper.Module[*webhookendpoints.Module](h.env).
-			Requeue(context.WithoutCancel(t.Context()), h.env.DB.Scoped(h.workspace), args, webhookendpoints.RequeueBatch).Err
+			Requeue(context.WithoutCancel(t.Context()), scoped.New(h.env.DB, h.workspace), args, webhookendpoints.RequeueBatch).Err
 	}
 }
 

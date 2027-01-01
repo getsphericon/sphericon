@@ -19,6 +19,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	entvisitor "github.com/getsphericon/sphericon/ent/visitor"
 	collectapi "github.com/getsphericon/sphericon/gen/collect"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
@@ -130,7 +131,7 @@ func TestABranchAfterAFormReadsTheSourcesTheFormIdentified(t *testing.T) {
 	env.PerformEnqueuedJobs(t, jobs.EvaluateTriggerArgs{})
 	env.RunQueuedSteps(t, env.Steps())
 
-	person, err := env.DB.Scoped(fixtures.AcmeID).Contact().Query().Where(contact.Email(email)).WithTags().Only(ctx)
+	person, err := scoped.New(env.DB, fixtures.AcmeID).Contact().Query().Where(contact.Email(email)).WithTags().Only(ctx)
 	require.NoError(t, err)
 	assert.Equal(t, []string{"came-by-ad"}, lo.Map(person.Edges.Tags, func(tg *ent.Tag, _ int) string { return tg.Name }))
 }
@@ -159,7 +160,7 @@ func TestFormHostAnswersASubmitWithTheHoneypotFilledAsAcceptedAndCountsItAsSpam(
 	require.Equal(t, http.StatusOK, caught.Code, caught.Body.String())
 	assert.JSONEq(t, `{"outcome":"accepted"}`, caught.Body.String())
 
-	s := env.DB.Scoped(fixtures.SqConfirmerID)
+	s := scoped.New(env.DB, fixtures.SqConfirmerID)
 	created, err := s.Contact().Query().Where(contact.Email(email)).Exist(ctx)
 	require.NoError(t, err)
 	assert.False(t, created)
@@ -217,7 +218,7 @@ func TestFormHostCatchesASubmitSentSoonerThanAPersonCanFillTheForm(t *testing.T)
 	caught := submitAfter(1999*time.Millisecond, "filled-too-quickly", quick)
 	require.Equal(t, http.StatusOK, caught.Code, caught.Body.String())
 	assert.JSONEq(t, `{"outcome":"accepted"}`, caught.Body.String())
-	s := env.DB.Scoped(fixtures.SqConfirmerID)
+	s := scoped.New(env.DB, fixtures.SqConfirmerID)
 	created, err := s.Contact().Query().Where(contact.Email(quick)).Exist(t.Context())
 	require.NoError(t, err)
 	assert.False(t, created)
@@ -435,7 +436,7 @@ func TestFormHostAcceptsTheDisplayedVersionOnce(t *testing.T) {
 
 	tracking := testhelper.Module[*engagementtracking.Module](env)
 	for _, email := range []string{"deadline@closed.example", "expired@closed.example", "after-edit@closed.example", "archived@closed.example", "restored-old@closed.example", "restored-live@closed.example"} {
-		permission, err := tracking.Of(t.Context(), env.DB.Scoped(fixtures.AcmeID), channels.Email, email)
+		permission, err := tracking.Of(t.Context(), scoped.New(env.DB, fixtures.AcmeID), channels.Email, email)
 		require.NoError(t, err)
 		assert.Equal(t, engagementtracking.ReadingDefault, permission.State, email)
 	}

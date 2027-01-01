@@ -8,9 +8,9 @@ package capturedmessagesunchecked
 import (
 	"context"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/capturedmessages"
 )
 
@@ -25,7 +25,7 @@ func New() *Module { return &Module{} }
 // messages addressed or copied to the subject's addresses. They hold the rendered mail, so unlike a delivery
 // record there is nothing to keep. Those kept by an archived Test inbox go too. Run it inside the
 // Erasure's transaction.
-func (m *Module) EraseTo(ctx context.Context, s *ent.Scoped, contactID int64, destinations []string) error {
+func (m *Module) EraseTo(ctx context.Context, s *scoped.Scoped, contactID int64, destinations []string) error {
 	if contactID != 0 {
 		// An Outbound message may have moved to the survivor of a merge. A captured
 		// copy at its previous address belongs to the survivor through that message.

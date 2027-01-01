@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -19,7 +20,7 @@ import (
 
 func overLimits(t *testing.T, env *testhelper.TestEnv, workspaceID int64, sendCap *int) []broadcasts.OverLimit {
 	t.Helper()
-	over, err := testhelper.Module[*broadcasts.Module](env).ScheduledOverLimits(t.Context(), env.DB.Scoped(workspaceID), sendCap)
+	over, err := testhelper.Module[*broadcasts.Module](env).ScheduledOverLimits(t.Context(), scoped.New(env.DB, workspaceID), sendCap)
 	require.NoError(t, err)
 	return over
 }
@@ -33,7 +34,7 @@ func limitWarnings(t *testing.T, env *testhelper.TestEnv, workspaceID, id int64)
 // limitWarningsAt is limitWarnings of a review that takes a planned start, nil for none.
 func limitWarningsAt(t *testing.T, env *testhelper.TestEnv, workspaceID, id int64, planned broadcasts.Schedule) []broadcasts.Warning {
 	t.Helper()
-	review, err := testhelper.Module[*broadcasts.Module](env).Review(t.Context(), env.DB.Scoped(workspaceID), id, broadcasts.ReviewInput{Planned: planned})
+	review, err := testhelper.Module[*broadcasts.Module](env).Review(t.Context(), scoped.New(env.DB, workspaceID), id, broadcasts.ReviewInput{Planned: planned})
 	require.NoError(t, err)
 	return lo.Filter(review.Warnings, func(w broadcasts.Warning, _ int) bool {
 		return w.Code == broadcasts.WarningSendCap || w.Code == broadcasts.WarningProviderLimit
@@ -109,7 +110,7 @@ func TestTheReviewDoesNotWarnOfAProviderLimitTheBroadcastFits(t *testing.T) {
 func TestTheReviewsEndIsTheProgressEstimateAtTheStart(t *testing.T) {
 	env := testhelper.SetupAtFixturesNow(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.DaycapID)
+	s := scoped.New(env.DB, fixtures.DaycapID)
 	m := testhelper.Module[*broadcasts.Module](env)
 	warnings := limitWarnings(t, env, fixtures.DaycapID, fixtures.BroadcastDaycapDraftID)
 	require.Equal(t, []broadcasts.WarningCode{broadcasts.WarningProviderLimit}, codes(warnings))

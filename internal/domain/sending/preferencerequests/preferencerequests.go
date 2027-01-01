@@ -12,6 +12,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
@@ -62,11 +63,11 @@ type PageRequest struct {
 
 // Ask queues one fresh link for the Destination of a verified Preference page link from a message. A
 // recipient who cannot receive the link for any reason still gets the same answer.
-func (m *Module) Ask(ctx context.Context, s *ent.Scoped, in PageRequest) error {
+func (m *Module) Ask(ctx context.Context, s *scoped.Scoped, in PageRequest) error {
 	return m.ask(ctx, s, in, m.budget.TakeLinkConfirmation)
 }
 
-func (m *Module) ask(ctx context.Context, s *ent.Scoped, in PageRequest, email takeEmail) error {
+func (m *Module) ask(ctx context.Context, s *scoped.Scoped, in PageRequest, email takeEmail) error {
 	target := in.Target
 	recipient, availability, err := evaluate(ctx, s, target)
 	if err != nil || availability != Available {
@@ -76,7 +77,7 @@ func (m *Module) ask(ctx context.Context, s *ent.Scoped, in PageRequest, email t
 	if err != nil || refusal.Wait > 0 {
 		return err
 	}
-	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+	return m.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		contactID, err := contactlock.New().Referenced(ctx, ts, recipient.contact.ID)
 		if err != nil || contactID == 0 {
 			return err
@@ -111,12 +112,12 @@ const (
 )
 
 // AvailableFor reads the same deliverability decision Ask uses, without taking from the budget.
-func (m *Module) AvailableFor(ctx context.Context, s *ent.Scoped, target linktarget.Preference) (Availability, error) {
+func (m *Module) AvailableFor(ctx context.Context, s *scoped.Scoped, target linktarget.Preference) (Availability, error) {
 	_, availability, err := evaluate(ctx, s, target)
 	return availability, err
 }
 
-func evaluate(ctx context.Context, s *ent.Scoped, target linktarget.Preference) (recipient, Availability, error) {
+func evaluate(ctx context.Context, s *scoped.Scoped, target linktarget.Preference) (recipient, Availability, error) {
 	decision, err := eligibility.New().Check(ctx, s, eligibility.CheckInput{
 		Channel: target.Channel, Destination: target.Destination, Mode: eligibility.Preference(),
 	})
@@ -148,7 +149,7 @@ type recipient struct {
 	workspace *ent.Workspace
 }
 
-func resolve(ctx context.Context, s *ent.Scoped, target linktarget.Preference) (recipient, Availability, error) {
+func resolve(ctx context.Context, s *scoped.Scoped, target linktarget.Preference) (recipient, Availability, error) {
 	switch target.Channel {
 	case channels.Email:
 		ws, err := s.Workspace(ctx)
@@ -206,7 +207,7 @@ var (
 
 // Deliver rechecks the Contact, Destination and sender, then delivers through the Outbound send. When
 // they no longer stand it sends nothing and ends what an earlier attempt left (EndQueued).
-func (m *Module) Deliver(ctx context.Context, s *ent.Scoped, args SendArgs, attempt jobrun.Attempt) jobrun.Outcome {
+func (m *Module) Deliver(ctx context.Context, s *scoped.Scoped, args SendArgs, attempt jobrun.Attempt) jobrun.Outcome {
 	target := linktarget.Preference{
 		WorkspaceID: s.WorkspaceID(), Channel: args.Channel, Destination: args.Destination, IntegrationID: args.IntegrationID,
 	}

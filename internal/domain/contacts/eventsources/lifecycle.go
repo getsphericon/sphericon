@@ -5,12 +5,13 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/eventsourceinput"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 )
 
 // SetEnabled changes admission of new deliveries without changing any credential.
-func (m *Module) SetEnabled(ctx context.Context, s *ent.Scoped, inputID int64, enabled bool) error {
-	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
+func (m *Module) SetEnabled(ctx context.Context, s *scoped.Scoped, inputID int64, enabled bool) error {
+	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *scoped.WorkspaceLocked) error {
 		err := l.Scope().EventSourceInput().UpdateOneID(inputID).
 			Where(eventsourceinput.ArchivedAtIsNil()).SetEnabled(enabled).Exec(ctx)
 		if !ent.IsNotFound(err) {
@@ -28,8 +29,8 @@ func (m *Module) SetEnabled(ctx context.Context, s *ent.Scoped, inputID int64, e
 }
 
 // Archive removes the input from use and revokes all its Keys in the same transaction.
-func (m *Module) Archive(ctx context.Context, s *ent.Scoped, inputID int64) error {
-	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
+func (m *Module) Archive(ctx context.Context, s *scoped.Scoped, inputID int64) error {
+	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *scoped.WorkspaceLocked) error {
 		ts := l.Scope()
 		if err := ts.EventSourceInput().Archive(ctx, inputID, m.now()); err != nil {
 			return db.NotFoundAs(err, ErrNotFound)
@@ -39,8 +40,8 @@ func (m *Module) Archive(ctx context.Context, s *ent.Scoped, inputID int64) erro
 }
 
 // Unarchive restores the input and its history. A new Key must be issued separately.
-func (m *Module) Unarchive(ctx context.Context, s *ent.Scoped, inputID int64) error {
-	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
+func (m *Module) Unarchive(ctx context.Context, s *scoped.Scoped, inputID int64) error {
+	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *scoped.WorkspaceLocked) error {
 		inputs := l.Scope().EventSourceInput()
 		found, err := inputs.QueryWithArchived().Where(eventsourceinput.ID(inputID)).Exist(ctx)
 		if err != nil {

@@ -9,6 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/customfield"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -21,7 +22,7 @@ import (
 
 func starkByEmail(t *testing.T, env *testhelper.TestEnv, address string) *ent.Contact {
 	t.Helper()
-	c, err := env.DB.Scoped(fixtures.StarkID).Contact().Query().Where(contact.Email(emailaddress.Address(address))).Only(t.Context())
+	c, err := scoped.New(env.DB, fixtures.StarkID).Contact().Query().Where(contact.Email(emailaddress.Address(address))).Only(t.Context())
 	require.NoError(t, err)
 	return c
 }
@@ -44,7 +45,7 @@ func assertNotVerified(t *testing.T, env *testhelper.TestEnv, address string) {
 func assertNoVerifiedCustomField(t *testing.T, env *testhelper.TestEnv, c *ent.Contact) {
 	t.Helper()
 	assert.NotContains(t, c.CustomFields, "emailVerified")
-	declared, err := env.DB.Scoped(fixtures.StarkID).CustomField().Query().Where(customfield.Key("emailVerified")).Exist(t.Context())
+	declared, err := scoped.New(env.DB, fixtures.StarkID).CustomField().Query().Where(customfield.Key("emailVerified")).Exist(t.Context())
 	require.NoError(t, err)
 	assert.False(t, declared)
 }
@@ -115,7 +116,7 @@ func TestAServerOnlyIdentifyVerifiesNoAddressItDoesNotName(t *testing.T) {
 	deliverOK(t, env, delivery{path: rudderPath, key: rudderKey, body: identifyOf(t, "mover-1", map[string]any{"traits": map[string]any{"emailVerified": true}})})
 
 	assertNotVerified(t, env, fixtures.ContactStarkMoverEmail)
-	attempt, err := env.DB.Scoped(fixtures.StarkID).TrackingAttempt().Query().Where(trackingattempt.SubjectID("mover-1")).Only(t.Context())
+	attempt, err := scoped.New(env.DB, fixtures.StarkID).TrackingAttempt().Query().Where(trackingattempt.SubjectID("mover-1")).Only(t.Context())
 	require.NoError(t, err)
 	assert.Equal(t, "Stored, with a warning: emailVerified left out: got true, expected an email trait beside it", attempt.Reason)
 }
@@ -182,7 +183,7 @@ func TestAnEmailVerifiedTraitThatIsNoBooleanVerifiesNothingAndLiveEventsSaysSo(t
 	assertNotVerified(t, env, fixtures.ContactStarkMoverEmail)
 	c := starkByEmail(t, env, fixtures.ContactStarkMoverEmail)
 	assertNoVerifiedCustomField(t, env, c)
-	attempt, err := env.DB.Scoped(fixtures.StarkID).TrackingAttempt().Query().Where(trackingattempt.SubjectID("mover-1")).Only(t.Context())
+	attempt, err := scoped.New(env.DB, fixtures.StarkID).TrackingAttempt().Query().Where(trackingattempt.SubjectID("mover-1")).Only(t.Context())
 	require.NoError(t, err)
 	assert.Equal(t, `Stored, with a warning: emailVerified left out: got "true", expected true or false`, attempt.Reason)
 	assert.Equal(t, map[string]any{"emailVerified": "true"}, attempt.Payload["traits"])

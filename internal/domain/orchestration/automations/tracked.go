@@ -7,6 +7,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/infra/aggregates"
@@ -30,7 +31,7 @@ type trackedSends struct {
 // history (ADR 0215), those of them that match where (a window of sends) when it is given, when the
 // last of them was sent and how many a person clicked: a message's clicked_at is its earliest human
 // click, a machine's never stamping it (outboundmessages.ObservationOf), so each counts once.
-func trackedOf(ctx context.Context, s *ent.Scoped, id int64, where ...predicate.OutboundMessage) (trackedSends, error) {
+func trackedOf(ctx context.Context, s *scoped.Scoped, id int64, where ...predicate.OutboundMessage) (trackedSends, error) {
 	var rows []struct {
 		VersionID int64             `json:"automation_version_id"`
 		StepID    automationstep.ID `json:"automation_step_id"`

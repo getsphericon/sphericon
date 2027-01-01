@@ -12,6 +12,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -36,7 +37,7 @@ func fromEvent(key string) ruleaction.Value {
 func setFieldRule(t *testing.T, env *testhelper.TestEnv, actions ...ruleaction.Action) *ent.Rule {
 	t.Helper()
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	m := testhelper.Module[*rules.Module](env)
 	// test writes: the Rule under test is made and published through the module that owns it
 	r, err := m.Create(ctx, s, rules.CreateInput{Name: "Set the plan", TriggerEvents: testhelper.RuleMatchers("plan_chosen"), Actions: actions})
@@ -52,7 +53,7 @@ func setFieldRule(t *testing.T, env *testhelper.TestEnv, actions ...ruleaction.A
 func fireOn(t *testing.T, env *testhelper.TestEnv, contactID int64, sourceID string, properties map[string]any) *ent.RuleFiring {
 	t.Helper()
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	m := testhelper.Module[*rules.Module](env)
 	// test writes: evaluating the Event and running the Actions, as the two jobs do, is the step under test
 	fired, err := m.Evaluate(ctx, s, rules.Event{ContactID: contactID, Action: "plan_chosen", SourceID: sourceID, RecordedAt: time.Now().Add(time.Minute), Properties: properties})
@@ -67,7 +68,7 @@ func fireOn(t *testing.T, env *testhelper.TestEnv, contactID int64, sourceID str
 
 func fieldOf(t *testing.T, env *testhelper.TestEnv, key string) any {
 	t.Helper()
-	c, err := testhelper.Module[*contacts.Module](env).Get(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.ContactBobID)
+	c, err := testhelper.Module[*contacts.Module](env).Get(t.Context(), scoped.New(env.DB, fixtures.AcmeID), fixtures.ContactBobID)
 	require.NoError(t, err)
 	return c.CustomFields[key]
 }

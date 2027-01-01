@@ -12,8 +12,8 @@ import (
 	"golang.org/x/time/rate"
 	"pgregory.net/rapid"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connectionlimiter"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/ratebucket"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -145,7 +145,7 @@ func drawLimits(t *rapid.T) (limits providerlimit.Limits, sendCap *int) {
 // limiterRun drives the limiter and the model side by side: each exported method is an action of
 // the state machine rapid draws.
 type limiterRun struct {
-	s      *ent.Scoped
+	s      *scoped.Scoped
 	within providerlimit.Tx
 	model  *limitsModel
 	now    time.Time
@@ -277,7 +277,7 @@ func (*limiterRun) Check(*rapid.T) {}
 // a denied one reports the model's wait, after which it is granted.
 func TestTheLimitsFollowTheModel(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	start := time.Date(2026, 1, 1, 12, 0, 0, 0, time.UTC)
 
 	rapid.Check(t, func(t *rapid.T) {

@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -63,7 +64,7 @@ func (ct *cappedTexter) broadcastTexts(t *testing.T, n int) {
 	for range n {
 		ct.texted++
 		// test writes: each Broadcast text takes a place in the cap's window beside the three fixture places: a test sends them to assert what the places the cap counts do to the next Broadcast and Automation sends, which fixture places cannot show because the sends are what takes them
-		res, err := testhelper.Module[*outboundmessages.Module](ct.env).Send(t.Context(), ct.env.DB.Scoped(fixtures.JcCapID), outboundmessages.Request{
+		res, err := testhelper.Module[*outboundmessages.Module](ct.env).Send(t.Context(), scoped.New(ct.env.DB, fixtures.JcCapID), outboundmessages.Request{
 			Ref: outboundmessages.BroadcastRef{BroadcastID: fixtures.BroadcastJcCapNewsID}, Key: fmt.Sprintf("cap:broadcast:%d", ct.texted),
 			Destination: *c.Phone, Contact: c, Content: outboundmessages.SMSContent{Text: "Sale"}, IntegrationID: &id,
 		})

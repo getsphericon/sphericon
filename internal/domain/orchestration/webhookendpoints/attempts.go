@@ -6,6 +6,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/webhookattempt"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/internal/infra/db"
@@ -23,7 +24,7 @@ type AttemptsInput struct {
 
 // Attempts lists the attempts made to one endpoint within their retention, newest first by id, of
 // the outcome when one is given (ADR 0345). An unknown endpoint is ErrNotFound.
-func (m *Module) Attempts(ctx context.Context, s *ent.Scoped, id int64, in AttemptsInput) (pagination.Page[*ent.WebhookAttempt], error) {
+func (m *Module) Attempts(ctx context.Context, s *scoped.Scoped, id int64, in AttemptsInput) (pagination.Page[*ent.WebhookAttempt], error) {
 	known, err := s.WebhookEndpoint().Query().Where(webhookendpoint.ID(id)).Exist(ctx)
 	if err != nil {
 		return pagination.Page[*ent.WebhookAttempt]{}, err
@@ -39,7 +40,7 @@ func (m *Module) Attempts(ctx context.Context, s *ent.Scoped, id int64, in Attem
 }
 
 // Attempt reads one attempt within its retention. One older, or unknown, is ErrAttemptNotFound.
-func (m *Module) Attempt(ctx context.Context, s *ent.Scoped, id int64) (*ent.WebhookAttempt, error) {
+func (m *Module) Attempt(ctx context.Context, s *scoped.Scoped, id int64) (*ent.WebhookAttempt, error) {
 	a, err := s.WebhookAttempt().Query().Where(webhookattempt.ID(id), m.keptAttempt()).Only(ctx)
 	if err != nil {
 		return nil, db.NotFoundAs(err, ErrAttemptNotFound)
@@ -66,7 +67,7 @@ func outcomeOf(o webhookattemptoutcome.Outcome) predicate.WebhookAttempt {
 
 // PruneAttempts deletes the Webhook attempts of every Workspace kept past Retention, a batch at a
 // time, and returns how many it deleted: a diagnostic record, which states no fact.
-func (m *Module) PruneAttempts(ctx context.Context, unscoped *ent.Unscoped, batchSize int) (int, error) {
+func (m *Module) PruneAttempts(ctx context.Context, unscoped *scoped.Unscoped, batchSize int) (int, error) {
 	batch := db.BatchBy(batchSize, webhookattempt.FieldCreatedAt, webhookattempt.CreatedAtLT(m.now().Add(-Retention)))
 	deleted, err := drain.Batches(batchSize, func() (int, error) {
 		return unscoped.WebhookAttempt.Delete().Where(batch).Exec(ctx)

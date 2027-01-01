@@ -11,6 +11,7 @@ import (
 	providerexec "github.com/getsphericon/integrations"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
 	"github.com/getsphericon/sphericon/internal/infra/eventintake"
 	"github.com/getsphericon/sphericon/internal/infra/intakemetrics"
@@ -56,7 +57,7 @@ var errNormalization = validation.Unavailable("event source normalization unavai
 // leaving an attempt row for each. A request with at least one accepted or ignored message
 // answers without refusal; a wholly invalid one refuses (Answer.Refusal or the error); a temporary
 // failure interrupts processing and is returned for a retry.
-func (u *Module) Receive(ctx context.Context, s *ent.Scoped, req Request) (Answer, error) {
+func (u *Module) Receive(ctx context.Context, s *scoped.Scoped, req Request) (Answer, error) {
 	if err := eventsources.CheckDelivery(req.Input); err != nil {
 		return Answer{}, err
 	}

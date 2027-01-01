@@ -8,6 +8,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/connectiontopicsubscription"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/connectionstatus"
@@ -18,7 +19,7 @@ import (
 // statusFacts is what the status of each Connection of rows is decided from, and its troubles, by its
 // id. rows are read with their provider state; catalog says which are Data sources. The facts that
 // cost a query are read once for all of them, so a list of 20 costs what a list of 1 does.
-func (m *Module) statusFacts(ctx context.Context, s *ent.Scoped, catalog []providercatalog.Entry, rows []*ent.Connection) (map[int64]connectionstatus.Facts, error) {
+func (m *Module) statusFacts(ctx context.Context, s *scoped.Scoped, catalog []providercatalog.Entry, rows []*ent.Connection) (map[int64]connectionstatus.Facts, error) {
 	ids := lo.Map(rows, func(row *ent.Connection, _ int) int64 { return row.ID })
 	// The sealed values are read apart: a read of an account selects its metadata only.
 	sealed, err := s.Connection().Query().Where(connection.IDIn(ids...)).

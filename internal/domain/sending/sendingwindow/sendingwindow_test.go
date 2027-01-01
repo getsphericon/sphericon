@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingwindow"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/sendpolicy"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -23,7 +24,7 @@ const (
 
 func globexSMS(t *testing.T, env *testhelper.TestEnv) sendpolicy.WindowRule {
 	t.Helper()
-	rule, err := sendingwindow.New().Rule(t.Context(), env.DB.Scoped(fixtures.GlobexID), channels.SMS)
+	rule, err := sendingwindow.New().Rule(t.Context(), scoped.New(env.DB, fixtures.GlobexID), channels.SMS)
 	require.NoError(t, err)
 	return rule
 }
@@ -51,7 +52,7 @@ func TestACountrysWindowOutranksTheChannelsForItsNumbers(t *testing.T) {
 // No law sets hours for email: no window holds it.
 func TestAChannelWithNoWindowIsOpenAtEveryMoment(t *testing.T) {
 	env := testhelper.Setup(t)
-	rule, err := sendingwindow.New().Rule(t.Context(), env.DB.Scoped(fixtures.GlobexID), channels.Email)
+	rule, err := sendingwindow.New().Rule(t.Context(), scoped.New(env.DB, fixtures.GlobexID), channels.Email)
 	require.NoError(t, err)
 
 	j := judge(t, rule, "ada@example.com", nil, time.Date(2027, time.January, 16, 3, 0, 0, 0, time.UTC))

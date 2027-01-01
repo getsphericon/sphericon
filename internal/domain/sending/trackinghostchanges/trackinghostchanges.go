@@ -24,6 +24,7 @@ import (
 
 	entclient "github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/trackingdomain"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/postgres"
@@ -72,7 +73,7 @@ func logChange(next ent.Mutator) ent.Mutator {
 			return next.Mutate(ctx, m)
 		}
 		c := mu.Client()
-		u := entclient.NewUnscoped(c)
+		u := scoped.NewUnscoped(c)
 		if mu.Op().Is(ent.OpCreate) {
 			v, err := next.Mutate(ctx, m)
 			if err != nil {

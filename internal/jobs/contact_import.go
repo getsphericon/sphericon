@@ -6,7 +6,7 @@ import (
 
 	"github.com/riverqueue/river"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactimports"
 )
 
@@ -20,14 +20,14 @@ const contactImportTry = 20 * time.Minute
 type RunContactImportWorker struct {
 	river.WorkerDefaults[contactimports.RunArgs]
 
-	ent     *ent.Unscoped
+	ent     *scoped.Unscoped
 	imports *contactimports.Module
 	now     func() time.Time
 }
 
 // NewRunContactImportWorker builds the worker that runs an import through imports, its tries
 // timed by now.
-func NewRunContactImportWorker(unscoped *ent.Unscoped, imports *contactimports.Module, now func() time.Time) *RunContactImportWorker {
+func NewRunContactImportWorker(unscoped *scoped.Unscoped, imports *contactimports.Module, now func() time.Time) *RunContactImportWorker {
 	return &RunContactImportWorker{ent: unscoped, imports: imports, now: now}
 }
 

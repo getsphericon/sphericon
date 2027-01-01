@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/organizationoauthrefreshtoken"
 	"github.com/getsphericon/sphericon/ent/organizationtoken"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
@@ -366,7 +367,7 @@ func (m *Module) revokeGrant(ctx context.Context, id int64, revoked func(tx even
 
 // newRefreshToken stores a fresh refresh token of the connection tokenID, valid from now, and
 // returns its plaintext.
-func newRefreshToken(ctx context.Context, u *ent.Unscoped, tokenID int64, now time.Time) (string, error) {
+func newRefreshToken(ctx context.Context, u *scoped.Unscoped, tokenID int64, now time.Time) (string, error) {
 	plain := credentials.GenerateTokenSecret()
 	_, err := u.OrganizationOAuthRefreshToken.Create().
 		SetTokenHash(credentials.HashSecret(plain)).

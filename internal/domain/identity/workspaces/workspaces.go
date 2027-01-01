@@ -24,6 +24,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/ent/workspacestanding"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -77,8 +78,8 @@ func (m *Module) OldestLiveID(ctx context.Context, client *ent.Client) (int64, e
 // LinkScope is the scoped client of the Workspace a sealed unsubscribe or confirmation link
 // names: the Workspace comes from the token (no membership or API token stands behind it), so its writes
 // are the ingest actor's, never audited.
-func (m *Module) LinkScope(workspaceID int64) *ent.Scoped {
-	return events.Ingest(m.client.Scoped(workspaceID))
+func (m *Module) LinkScope(workspaceID int64) *scoped.Scoped {
+	return events.Ingest(scoped.New(m.client, workspaceID))
 }
 
 // ErrInvalidCollectKey is the refusal of a collect key that is empty, unknown, of a Workspace that
@@ -89,7 +90,7 @@ var ErrInvalidCollectKey = validation.Unauthorized("workspaces: invalid collect 
 // it and the Workspace's tracker consent setting, which the public On-site form config reports.
 type CollectKeyScope struct {
 	WorkspaceID           int64
-	Scoped                *ent.Scoped
+	Scoped                *scoped.Scoped
 	RequireTrackerConsent bool
 }
 
@@ -113,7 +114,7 @@ func (m *Module) ResolveCollectKey(ctx context.Context, key string, host int64) 
 	if host != 0 && host != ws.ID {
 		return CollectKeyScope{}, ErrInvalidCollectKey
 	}
-	return CollectKeyScope{WorkspaceID: ws.ID, Scoped: m.client.Scoped(ws.ID), RequireTrackerConsent: ws.RequireTrackerConsent}, nil
+	return CollectKeyScope{WorkspaceID: ws.ID, Scoped: scoped.New(m.client, ws.ID), RequireTrackerConsent: ws.RequireTrackerConsent}, nil
 }
 
 // HasPostalAddress checks presence alone, so updated format data never disarms a Workspace.
@@ -141,7 +142,7 @@ func PostalAddress(ws *ent.Workspace) *postaladdress.Address {
 // SetAuditRetention sets (or, with nil, clears) the number of days the Audit log is
 // kept (the EE advanced-retention window, ADR 0014). A number of days outside the contract's
 // bounds (workspacebounds.RetentionDays) is refused. It is an edit made on revision, as every edit of its settings is (ADR 0119).
-func (m *Module) SetAuditRetention(ctx context.Context, s *ent.Scoped, revision *int64, days *int) (*ent.Workspace, error) {
+func (m *Module) SetAuditRetention(ctx context.Context, s *scoped.Scoped, revision *int64, days *int) (*ent.Workspace, error) {
 	if days != nil {
 		if err := validation.Range(fieldname.RetentionDays, *days, workspacebounds.RetentionDaysMin, workspacebounds.RetentionDaysMax); err != nil {
 			return nil, err
@@ -159,7 +160,7 @@ func (m *Module) SetAuditRetention(ctx context.Context, s *ent.Scoped, revision 
 // SetTimezone sets the Workspace time zone (ADR 0057). A name the zone database does not know is
 // refused with ErrUnknownZone. It is an edit made on revision, as
 // every edit of its settings is (ADR 0119).
-func (m *Module) SetTimezone(ctx context.Context, s *ent.Scoped, revision *int64, name string) (*ent.Workspace, error) {
+func (m *Module) SetTimezone(ctx context.Context, s *scoped.Scoped, revision *int64, name string) (*ent.Workspace, error) {
 	if err := CheckZone(name); err != nil {
 		return nil, err
 	}
@@ -170,7 +171,7 @@ func (m *Module) SetTimezone(ctx context.Context, s *ent.Scoped, revision *int64
 // Destination with no Engagement tracking consent recorded is tracked. A value outside the two is
 // refused with ErrEngagementTrackingDefault. It is an edit made on revision, as every edit of its
 // settings is (ADR 0119); setting the value it has writes nothing.
-func (m *Module) SetEngagementTrackingDefault(ctx context.Context, s *ent.Scoped, revision *int64, d trackingdecision.Decision) (*ent.Workspace, error) {
+func (m *Module) SetEngagementTrackingDefault(ctx context.Context, s *scoped.Scoped, revision *int64, d trackingdecision.Decision) (*ent.Workspace, error) {
 	if workspace.EngagementTrackingDefaultValidator(d) != nil {
 		return nil, ErrEngagementTrackingDefault
 	}
@@ -178,7 +179,7 @@ func (m *Module) SetEngagementTrackingDefault(ctx context.Context, s *ent.Scoped
 }
 
 // SetTrackerConsent sets whether the browser tracker requires an explicit grant (ADR 0296).
-func (m *Module) SetTrackerConsent(ctx context.Context, s *ent.Scoped, revision *int64, required bool) (*ent.Workspace, error) {
+func (m *Module) SetTrackerConsent(ctx context.Context, s *scoped.Scoped, revision *int64, required bool) (*ent.Workspace, error) {
 	return edit(s, revision).SetRequireTrackerConsent(required).Save(ctx)
 }
 
@@ -194,7 +195,7 @@ type SetLinkIdentityInput struct {
 // that is not a domain name is refused with ErrLinkIdentityHost, and the switch on with no host with
 // ErrLinkIdentityHostRequired. It is an edit made on revision, as every edit of its settings is (ADR
 // 0119).
-func (m *Module) SetLinkIdentity(ctx context.Context, s *ent.Scoped, revision *int64, in SetLinkIdentityInput) (*ent.Workspace, error) {
+func (m *Module) SetLinkIdentity(ctx context.Context, s *scoped.Scoped, revision *int64, in SetLinkIdentityInput) (*ent.Workspace, error) {
 	hosts, err := hostnames(in.Hosts, hostList{Field: fieldname.LinkIdentityHosts, Max: workspacebounds.LinkIdentityHostsMaxItems, Refusal: ErrLinkIdentityHost})
 	if err != nil {
 		return nil, err
@@ -209,7 +210,7 @@ func (m *Module) SetLinkIdentity(ctx context.Context, s *ent.Scoped, revision *i
 // that are never a Source of a Contact (ADR 0425), beside the built-in ones. Each is normalized as a Sending domain is
 // (domainname.Normalize) and kept once, in the order given; one that is not a domain name is refused
 // with ErrExcludedReferrer. It is an edit made on revision, as every edit of its settings is (ADR 0119).
-func (m *Module) SetExcludedReferrers(ctx context.Context, s *ent.Scoped, revision *int64, raw []string) (*ent.Workspace, error) {
+func (m *Module) SetExcludedReferrers(ctx context.Context, s *scoped.Scoped, revision *int64, raw []string) (*ent.Workspace, error) {
 	hosts, err := hostnames(raw, hostList{Field: fieldname.ExcludedReferrers, Max: workspacebounds.ExcludedReferrersMaxItems, Refusal: ErrExcludedReferrer})
 	if err != nil {
 		return nil, err
@@ -301,7 +302,7 @@ type SetRevenueSettingsInput struct {
 // outside ISO 4217 with ErrUnknownCurrency, and a window outside the contract's bounds
 // (workspacebounds.AttributionWindowDays, workspacebounds.AdWindowDays) too.
 // It is an edit made on in.Revision, as every edit of its settings is (ADR 0119): one that names neither writes nothing.
-func (m *Module) SetRevenueSettings(ctx context.Context, s *ent.Scoped, in SetRevenueSettingsInput) (*ent.Workspace, error) {
+func (m *Module) SetRevenueSettings(ctx context.Context, s *scoped.Scoped, in SetRevenueSettingsInput) (*ent.Workspace, error) {
 	code, windowDays := in.ReportingCurrency, in.AttributionWindowDays
 	if windowDays != nil {
 		if err := validation.Range(fieldname.AttributionWindowDays, *windowDays,
@@ -341,7 +342,7 @@ func (m *Module) SetRevenueSettings(ctx context.Context, s *ent.Scoped, in SetRe
 // Workspace's `workspace.update` Audit entry by the system, in a transaction of its own (the orders
 // subscriber calls it before it opens the Event's), and the write, conditioned on no currency, makes
 // the first of two Orders read at once win. code is a currency the order Event check has accepted.
-func (m *Module) AdoptReportingCurrency(ctx context.Context, s *ent.Scoped, code string) error {
+func (m *Module) AdoptReportingCurrency(ctx context.Context, s *scoped.Scoped, code string) error {
 	system := m.bus.Act(s, events.Actor{Kind: events.ActorSystem})
 	_, err := system.UpdateWorkspace().Where(workspace.ReportingCurrencyIsNil()).SetReportingCurrency(code).Save(ctx)
 	if ent.IsNotFound(err) {
@@ -351,7 +352,7 @@ func (m *Module) AdoptReportingCurrency(ctx context.Context, s *ent.Scoped, code
 }
 
 // SetupCompletedAt is when the scoped Workspace completed setup, nil until then (ADR 0298).
-func (m *Module) SetupCompletedAt(ctx context.Context, s *ent.Scoped) (*time.Time, error) {
+func (m *Module) SetupCompletedAt(ctx context.Context, s *scoped.Scoped) (*time.Time, error) {
 	standing, err := standingIn(ctx, m.client, s.WorkspaceID())
 	if err != nil {
 		return nil, err
@@ -361,7 +362,7 @@ func (m *Module) SetupCompletedAt(ctx context.Context, s *ent.Scoped) (*time.Tim
 
 // MarkSetupCompleteIn latches the Workspace's completion, in the transaction of the fact that
 // completes it (ADR 0298). Which fact that is belongs to the Setup checklist.
-func (*Module) MarkSetupCompleteIn(ctx context.Context, s *ent.Scoped, at time.Time) error {
+func (*Module) MarkSetupCompleteIn(ctx context.Context, s *scoped.Scoped, at time.Time) error {
 	err := lifecycle.Latch(ctx, func(ctx context.Context) (bool, error) {
 		n, err := s.UpdateWorkspaceStanding().
 			Where(workspacestanding.SetupCompletedAtIsNil()).
@@ -391,10 +392,10 @@ type SetSecondFactorRequirementInput struct {
 // as every edit of its settings is (ADR 0119); lifting it names none (nil): it is the one operation a member withheld by the
 // requirement may still perform, and it takes away a demand rather than writing over anything an
 // editor shows. A frontend's switch may name none too, and the last write wins (ADR 0205).
-func (m *Module) SetSecondFactorRequirement(ctx context.Context, s *ent.Scoped, in SetSecondFactorRequirementInput) (*ent.Workspace, error) {
+func (m *Module) SetSecondFactorRequirement(ctx context.Context, s *scoped.Scoped, in SetSecondFactorRequirementInput) (*ent.Workspace, error) {
 	now := m.now()
 	var updated *ent.Workspace
-	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
+	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *scoped.WorkspaceLocked) error {
 		ts := l.Scope()
 		before, err := ts.Workspace(ctx)
 		if err != nil {
@@ -430,7 +431,7 @@ var ErrRevisionChanged = validation.Conflict("workspaces: workspace changed sinc
 // edit: it writes nothing when nothing changes, and is refused with ErrRevisionChanged when the
 // Workspace has moved past revision. A nil revision names none, and the last write wins (a
 // frontend's write, ADR 0205).
-func edit(s *ent.Scoped, revision *int64) *ent.WorkspaceScopedUpdateOne {
+func edit(s *scoped.Scoped, revision *int64) *scoped.WorkspaceScopedUpdateOne {
 	return s.EditWorkspaceAt(revision).Refusing(ErrNotFound, ErrRevisionChanged)
 }
 
@@ -439,19 +440,19 @@ func edit(s *ent.Scoped, revision *int64) *ent.WorkspaceScopedUpdateOne {
 // form read before the change is refused as for any other of its settings (ErrRevisionChanged,
 // ErrNotFound). It moves the Workspace's revision by touching it, and answers the Workspace row,
 // for the Audit entry the caller records.
-func (m *Module) EditSettingsIn(ctx context.Context, ts *ent.Scoped, revision *int64) (*ent.Workspace, error) {
+func (m *Module) EditSettingsIn(ctx context.Context, ts *scoped.Scoped, revision *int64) (*ent.Workspace, error) {
 	return edit(ts, revision).SetUpdatedAt(m.now()).Save(ctx)
 }
 
 // CheckSettingsRevisionIn is EditSettingsIn for a change that changes nothing: the revision is only
 // checked, and not moved.
-func (m *Module) CheckSettingsRevisionIn(ctx context.Context, ts *ent.Scoped, revision *int64) error {
+func (m *Module) CheckSettingsRevisionIn(ctx context.Context, ts *scoped.Scoped, revision *int64) error {
 	_, err := edit(ts, revision).Save(ctx)
 	return err
 }
 
 // Get is the scoped Workspace's own row.
-func (m *Module) Get(ctx context.Context, s *ent.Scoped) (*ent.Workspace, error) {
+func (m *Module) Get(ctx context.Context, s *scoped.Scoped) (*ent.Workspace, error) {
 	return s.Workspace(ctx)
 }
 
@@ -544,9 +545,9 @@ type SetDomainJoinInput struct {
 // (NotifyMe), which Notice delivery reads when a person joins (ADR 0317). A save while it is on, and
 // switching it off, keep both: the member told stops the notices by turning it off and on again
 // (ADR 0317). The Workspace lock the transaction takes makes the read of the switch current.
-func (m *Module) SetDomainJoin(ctx context.Context, s *ent.Scoped, revision *int64, in SetDomainJoinInput) (*ent.Workspace, error) {
+func (m *Module) SetDomainJoin(ctx context.Context, s *scoped.Scoped, revision *int64, in SetDomainJoinInput) (*ent.Workspace, error) {
 	var saved *ent.Workspace
-	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
+	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *scoped.WorkspaceLocked) error {
 		ts := l.Scope()
 		current, err := ts.Workspace(ctx)
 		if err != nil {

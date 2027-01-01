@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -16,7 +17,7 @@ import (
 func TestOwnersAreTheOwnerMembershipsWithTheirUsers(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	owners, err := testhelper.Module[*memberships.Module](env).Owners(t.Context(), env.DB.Scoped(fixtures.InitechID))
+	owners, err := testhelper.Module[*memberships.Module](env).Owners(t.Context(), scoped.New(env.DB, fixtures.InitechID))
 	require.NoError(t, err)
 
 	emails := lo.Map(owners, func(m *ent.Membership, _ int) string { return m.Edges.User.Email.String() })

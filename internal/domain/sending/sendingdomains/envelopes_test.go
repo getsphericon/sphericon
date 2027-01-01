@@ -11,6 +11,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/dnstest"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -116,7 +117,7 @@ func TestAReadHeldBackKeepsTheEnvelopeLastRead(t *testing.T) {
 func TestAKeptTestInboxHasNoEnvelope(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	v, err := testhelper.Module[*sendingdomains.Module](env).Get(t.Context(), env.DB.Scoped(fixtures.GlobexID), fixtures.SendingDomainGlobexID)
+	v, err := testhelper.Module[*sendingdomains.Module](env).Get(t.Context(), scoped.New(env.DB, fixtures.GlobexID), fixtures.SendingDomainGlobexID)
 	require.NoError(t, err)
 
 	require.NotEmpty(t, v.Envelopes, "Globex's other email Integrations have envelopes")
@@ -157,7 +158,7 @@ func TestCustomEnvelopeChecksEachDNSRecord(t *testing.T) {
 
 func TestRecommendedEnvelopeAvoidsTrackingHost(t *testing.T) {
 	env := testhelper.Setup(t)
-	view, err := testhelper.Module[*sendingdomains.Module](env).Verify(t.Context(), env.DB.Scoped(fixtures.GlobexID), fixtures.SendingDomainGlobexID)
+	view, err := testhelper.Module[*sendingdomains.Module](env).Verify(t.Context(), scoped.New(env.DB, fixtures.GlobexID), fixtures.SendingDomainGlobexID)
 	require.NoError(t, err)
 
 	e := envelopeAt(t, view, fixtures.IntegrationGlobexSesNoTopicID)

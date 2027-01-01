@@ -11,6 +11,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/onsiteformversion"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
@@ -56,7 +57,7 @@ type Module struct {
 
 func New(bus *events.Bus, hosts *knownhosts.Module, segmentStore *segments.Module, revenues *orders.Revenues, cipher *secrets.Cipher, now func() time.Time) *Module {
 	approval := versioneddefinition.NewApproval[ent.OnsiteForm, ent.OnsiteFormVersion](
-		func(s *ent.Scoped) versioneddefinition.Authors { return s.OnsiteFormAuthor() },
+		func(s *scoped.Scoped) versioneddefinition.Authors { return s.OnsiteFormAuthor() },
 		formHosts, hosts, now,
 	)
 	life := versioneddefinition.New(bus, versioned{now: now, segments: segmentStore}, approval, versioneddefinition.Errors{
@@ -90,12 +91,12 @@ type CreateInput struct {
 	Definition Definition
 }
 
-func (m *Module) Create(ctx context.Context, s *ent.Scoped, input CreateInput) (*ent.OnsiteForm, error) {
+func (m *Module) Create(ctx context.Context, s *scoped.Scoped, input CreateInput) (*ent.OnsiteForm, error) {
 	name, err := validation.Name(input.Name)
 	if err != nil {
 		return nil, err
 	}
-	create := func(ctx context.Context, ts *ent.Scoped) (int64, error) {
+	create := func(ctx context.Context, ts *scoped.Scoped) (int64, error) {
 		form, err := ts.OnsiteForm().Create().SetName(name).SetFormat(input.Format).SetActivityState(definitionstate.ActivityStateInactive).Save(ctx)
 		if err != nil {
 			return 0, err
@@ -111,7 +112,7 @@ type UpdateInput struct {
 	Definition Definition
 }
 
-func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, input UpdateInput) (*ent.OnsiteForm, error) {
+func (m *Module) Update(ctx context.Context, s *scoped.Scoped, id int64, input UpdateInput) (*ent.OnsiteForm, error) {
 	name, err := validation.Name(input.Name)
 	if err != nil {
 		return nil, err
@@ -119,7 +120,7 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, input Upda
 	return m.life.Edit(ctx, s, id, versioneddefinition.EditInput[ent.OnsiteForm, ent.OnsiteFormVersion, Definition]{Name: &name, Edit: input.Definition})
 }
 
-func (m *Module) Publish(ctx context.Context, s *ent.Scoped, id, revision int64) (*ent.OnsiteForm, error) {
+func (m *Module) Publish(ctx context.Context, s *scoped.Scoped, id, revision int64) (*ent.OnsiteForm, error) {
 	return m.life.Publish(ctx, s, id, revision)
 }
 
@@ -132,7 +133,7 @@ type Review struct {
 }
 
 // Review reads the Authors, hosts and Revision of the saved version a Publish would approve.
-func (m *Module) Review(ctx context.Context, s *ent.Scoped, id int64) (Review, error) {
+func (m *Module) Review(ctx context.Context, s *scoped.Scoped, id int64) (Review, error) {
 	result, err := m.life.Review(ctx, s, id)
 	if err != nil {
 		return Review{}, err
@@ -142,19 +143,19 @@ func (m *Module) Review(ctx context.Context, s *ent.Scoped, id int64) (Review, e
 }
 
 // Revert drops the saved draft and its pending approvals while leaving the live version in place.
-func (m *Module) Revert(ctx context.Context, s *ent.Scoped, id, revision int64) (*ent.OnsiteForm, error) {
+func (m *Module) Revert(ctx context.Context, s *scoped.Scoped, id, revision int64) (*ent.OnsiteForm, error) {
 	return m.life.Revert(ctx, s, id, &revision)
 }
 
-func (m *Module) Deactivate(ctx context.Context, s *ent.Scoped, id int64) (*ent.OnsiteForm, error) {
+func (m *Module) Deactivate(ctx context.Context, s *scoped.Scoped, id int64) (*ent.OnsiteForm, error) {
 	return m.life.Deactivate(ctx, s, id)
 }
 
-func (m *Module) Archive(ctx context.Context, s *ent.Scoped, id int64) (*ent.OnsiteForm, error) {
+func (m *Module) Archive(ctx context.Context, s *scoped.Scoped, id int64) (*ent.OnsiteForm, error) {
 	return m.life.Archive(ctx, s, id)
 }
 
-func (m *Module) Unarchive(ctx context.Context, s *ent.Scoped, id int64) (*ent.OnsiteForm, error) {
+func (m *Module) Unarchive(ctx context.Context, s *scoped.Scoped, id int64) (*ent.OnsiteForm, error) {
 	return m.life.Unarchive(ctx, s, id)
 }
 
@@ -163,11 +164,11 @@ type versioned struct {
 	segments *segments.Module
 }
 
-func (versioned) Store(s *ent.Scoped) ent.VersionedStore[ent.OnsiteForm, ent.OnsiteFormVersion] {
+func (versioned) Store(s *scoped.Scoped) scoped.VersionedStore[ent.OnsiteForm, ent.OnsiteFormVersion] {
 	return s.OnsiteForm().VersionedStore()
 }
 
-func (v versioned) Merge(ctx context.Context, l *ent.WorkspaceLocked, _ *ent.OnsiteFormVersion, in Definition) (Definition, error) {
+func (v versioned) Merge(ctx context.Context, l *scoped.WorkspaceLocked, _ *ent.OnsiteFormVersion, in Definition) (Definition, error) {
 	if err := validation.Range(fieldname.Definition+"."+fieldname.DelaySeconds, int(in.DisplayRules.DelaySeconds), onsiteformsbounds.DelaySecondsMin, onsiteformsbounds.DelaySecondsMax); err != nil {
 		return Definition{}, err
 	}
@@ -212,7 +213,7 @@ func (versioned) Equal(v *ent.OnsiteFormVersion, def Definition) bool {
 	return v.Content.Equal(def.Content) && v.DisplayRules == def.DisplayRules && v.Audience == def.Audience && optional.Equal(v.SegmentID, def.SegmentID)
 }
 
-func (versioned) Write(ctx context.Context, l *ent.WorkspaceLocked, id int64, number int, draft *ent.OnsiteFormVersion, def Definition) (int64, error) {
+func (versioned) Write(ctx context.Context, l *scoped.WorkspaceLocked, id int64, number int, draft *ent.OnsiteFormVersion, def Definition) (int64, error) {
 	if draft != nil {
 		write := l.OnsiteFormVersion().UpdateOneID(draft.ID).
 			SetContent(def.Content).SetDisplayRules(def.DisplayRules).SetAudience(def.Audience)
@@ -245,7 +246,7 @@ var issueMessages = map[onsiteformdef.Reason]i18n.ID{
 	onsiteformdef.ReasonSuccess:      i18n.ErrorsOnsiteFormSuccess,
 }
 
-func (versioned) Publishable(ctx context.Context, l *ent.WorkspaceLocked, form *ent.OnsiteForm, version *ent.OnsiteFormVersion) error {
+func (versioned) Publishable(ctx context.Context, l *scoped.WorkspaceLocked, form *ent.OnsiteForm, version *ent.OnsiteFormVersion) error {
 	issue, err := version.Content.Check(form.Format.RequiresSignup())
 	if err != nil {
 		return err
@@ -261,7 +262,7 @@ func (versioned) Publishable(ctx context.Context, l *ent.WorkspaceLocked, form *
 	return validation.RefuseField(field, "onsiteforms: invalid document", issueMessages[issue.Reason])
 }
 
-func (versioned) Archivable(ctx context.Context, l *ent.WorkspaceLocked, form *ent.OnsiteForm) error {
+func (versioned) Archivable(ctx context.Context, l *scoped.WorkspaceLocked, form *ent.OnsiteForm) error {
 	// Revoke every grace period in the archive transaction so a restore cannot reopen one.
 	_, err := l.OnsiteFormVersion().Update().
 		Where(onsiteformversion.OnsiteFormID(form.ID), onsiteformversion.CompletionDeadlineNotNil()).
@@ -269,7 +270,7 @@ func (versioned) Archivable(ctx context.Context, l *ent.WorkspaceLocked, form *e
 	return err
 }
 
-func (v versioned) Published(ctx context.Context, l *ent.WorkspaceLocked, version, previousLive *ent.OnsiteFormVersion, wasActive bool) error {
+func (v versioned) Published(ctx context.Context, l *scoped.WorkspaceLocked, version, previousLive *ent.OnsiteFormVersion, wasActive bool) error {
 	now := v.now()
 	if wasActive && previousLive != nil && previousLive.ID != version.ID {
 		if err := l.OnsiteFormVersion().UpdateOneID(previousLive.ID).SetCompletionDeadline(now.Add(completionWindow)).Exec(ctx); err != nil {
@@ -292,7 +293,7 @@ func (v versioned) Published(ctx context.Context, l *ent.WorkspaceLocked, versio
 	return write.Exec(ctx)
 }
 
-func (v versioned) Deactivated(ctx context.Context, l *ent.WorkspaceLocked, liveID int64) error {
+func (v versioned) Deactivated(ctx context.Context, l *scoped.WorkspaceLocked, liveID int64) error {
 	return l.OnsiteFormVersion().UpdateOneID(liveID).SetCompletionDeadline(v.now().Add(completionWindow)).Exec(ctx)
 }
 

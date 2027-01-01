@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/idempotencykey"
 	"github.com/getsphericon/sphericon/ent/organizationidempotencykey"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/idempotencykeysbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/drain"
@@ -67,12 +68,12 @@ type Answer struct {
 
 // Module keeps the keys.
 type Module struct {
-	ent *ent.Unscoped
+	ent *scoped.Unscoped
 	now func() time.Time
 }
 
 // New builds the module over the Instance clock.
-func New(unscoped *ent.Unscoped, now func() time.Time) *Module {
+func New(unscoped *scoped.Unscoped, now func() time.Time) *Module {
 	if now == nil {
 		panic("idempotencykeys: the Instance clock is required")
 	}
@@ -101,7 +102,7 @@ type Outcome struct {
 //
 // req.TokenID is an API token of the Workspace of s; an Organization token's request is
 // RunOfOrganization's.
-func (m *Module) Run(ctx context.Context, s *ent.Scoped, req Request, run func(context.Context) (Answer, bool)) (Outcome, error) {
+func (m *Module) Run(ctx context.Context, s *scoped.Scoped, req Request, run func(context.Context) (Answer, bool)) (Outcome, error) {
 	// The row's id is the operation's (ADR 0245), which the writes of a Workspace find their own by.
 	return m.once(ctx, workspaceKeys{s: s, tokenID: req.TokenID}, req, func(ctx context.Context, id int64) (Answer, bool) {
 		return run(operation.With(ctx, id))
@@ -229,7 +230,7 @@ func (m *Module) begin(ctx context.Context, k keys, req Request) (attempt, *Answ
 // MadeWorkspace is the Workspace the request of the Organization key row id already made, or nil.
 // It holds the row until the transaction of unscoped ends, so two attempts of one key take turns
 // and the second finds what the first made (ADR 0245).
-func (m *Module) MadeWorkspace(ctx context.Context, unscoped *ent.Unscoped, id int64) (*int64, error) {
+func (m *Module) MadeWorkspace(ctx context.Context, unscoped *scoped.Unscoped, id int64) (*int64, error) {
 	row, err := unscoped.OrganizationIdempotencyKey.Query().Where(organizationidempotencykey.ID(id)).ForUpdate().Only(ctx)
 	if err != nil {
 		return nil, err
@@ -239,13 +240,13 @@ func (m *Module) MadeWorkspace(ctx context.Context, unscoped *ent.Unscoped, id i
 
 // KeepWorkspace records, in the transaction that made it, the Workspace the request of the key row
 // id made.
-func (m *Module) KeepWorkspace(ctx context.Context, unscoped *ent.Unscoped, id, workspaceID int64) error {
+func (m *Module) KeepWorkspace(ctx context.Context, unscoped *scoped.Unscoped, id, workspaceID int64) error {
 	return unscoped.OrganizationIdempotencyKey.UpdateOneID(id).SetMadeWorkspaceID(workspaceID).Exec(ctx)
 }
 
 // MadeInvitations is what the request of the Organization key row id already invited, as
 // KeepInvitations stored it, or nil.
-func (m *Module) MadeInvitations(ctx context.Context, unscoped *ent.Unscoped, id int64) ([]byte, error) {
+func (m *Module) MadeInvitations(ctx context.Context, unscoped *scoped.Unscoped, id int64) ([]byte, error) {
 	row, err := unscoped.OrganizationIdempotencyKey.Query().Where(organizationidempotencykey.ID(id)).ForUpdate().Only(ctx)
 	if err != nil {
 		return nil, err
@@ -255,7 +256,7 @@ func (m *Module) MadeInvitations(ctx context.Context, unscoped *ent.Unscoped, id
 
 // KeepInvitations stores what the request of the Organization key row id invited, on the
 // transaction that did.
-func (m *Module) KeepInvitations(ctx context.Context, unscoped *ent.Unscoped, id int64, made []byte) error {
+func (m *Module) KeepInvitations(ctx context.Context, unscoped *scoped.Unscoped, id int64, made []byte) error {
 	return unscoped.OrganizationIdempotencyKey.UpdateOneID(id).SetMadeInvitations(made).Exec(ctx)
 }
 

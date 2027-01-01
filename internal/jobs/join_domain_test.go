@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/dnstest"
 	"github.com/getsphericon/sphericon/internal/domain/identity/joindomains"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -45,7 +46,7 @@ func TestVerifyJoinDomainWorkerKeepsADomainWhoseRecordIsStillPublished(t *testin
 	assert.NotNil(t, row.VerifiedAt, "a published record keeps the domain verified")
 	assert.WithinDuration(t, time.Now(), *row.LastCheckedAt, time.Minute)
 	assert.Empty(t, env.SystemMail.Messages())
-	kept := env.DB.Scoped(fixtures.JtJoinID).Membership().Query().IDsX(ctx)
+	kept := scoped.New(env.DB, fixtures.JtJoinID).Membership().Query().IDsX(ctx)
 	assert.ElementsMatch(t, jtJoinMembers, kept)
 }
 
@@ -67,7 +68,7 @@ func TestVerifyJoinDomainWorkerRevertsADomainWhoseRecordIsGoneAndMailsTheOwnersO
 	require.Equal(t, []string{fixtures.JtJoinOwnerEmail}, mailedTo, "one mail per loss")
 	assert.Equal(t, "Action required: join domain "+fixtures.JoinDomainJtJoinVerifiedDomain+" is no longer verified", msgs[0].Subject)
 	assert.Contains(t, msgs[0].Text, joinRecord)
-	kept := env.DB.Scoped(fixtures.JtJoinID).Membership().Query().IDsX(ctx)
+	kept := scoped.New(env.DB, fixtures.JtJoinID).Membership().Query().IDsX(ctx)
 	assert.ElementsMatch(t, jtJoinMembers, kept, "Memberships stay")
 }
 

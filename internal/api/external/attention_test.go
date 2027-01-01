@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/sending/callbackinterpretation"
@@ -131,7 +132,7 @@ func TestAttentionGetShowsTheRateBehindTheDeliverabilityWarning(t *testing.T) {
 func TestAttentionGetShowsTheHardBouncesOfABroadcastHeldForThem(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.BouncedID)
+	s := scoped.New(env.DB, fixtures.BouncedID)
 	integration, err := s.Integration().Get(ctx, fixtures.IntegrationBouncedDefaultID)
 	require.NoError(t, err)
 	recipients := env.Unscoped.BroadcastRecipient.Query().Where(broadcastrecipient.BroadcastID(fixtures.BroadcastBouncedSmallID)).Order(ent.Asc(broadcastrecipient.FieldID)).AllX(ctx)

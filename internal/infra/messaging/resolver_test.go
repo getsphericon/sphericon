@@ -12,6 +12,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
@@ -40,12 +41,12 @@ func TestResolverEmailSender(t *testing.T) {
 	ctx := t.Context()
 
 	// The account's authorization is another module's (ADR 0319): the Resolver takes it as given.
-	authorize := func(context.Context, *ent.Scoped, int64) (messaging.AccountAuthorization, error) {
+	authorize := func(context.Context, *scoped.Scoped, int64) (messaging.AccountAuthorization, error) {
 		return messaging.AccountAuthorization{Account: &v1.Account{ProviderId: "smtp", Access: providerexec.ByCredentials(nil)}}, nil
 	}
 	resolver := messaging.NewResolver(env.Cipher, running(t, integrationexecutor.NewRegistry()), authorize)
 
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	integ, err := integrations.NewRoutes().ForSend(ctx, s, channels.Email, nil)
 	require.NoError(t, err)
 
@@ -59,7 +60,7 @@ func TestResolverNoDefault(t *testing.T) {
 	env := testhelper.Setup(t)
 	resolver := messaging.NewResolver(newTestCipher(t), running(t, integrationexecutor.NewRegistry()), noAccount)
 
-	_, err := resolver.EmailSender(t.Context(), env.DB.Scoped(fixtures.GlobexID), nil)
+	_, err := resolver.EmailSender(t.Context(), scoped.New(env.DB, fixtures.GlobexID), nil)
 	require.ErrorIs(t, err, messaging.ErrNoProvider)
 }
 
@@ -69,7 +70,7 @@ func TestResolverNoDefault(t *testing.T) {
 func TestResolverTellsAConfigurationThatBuildsNoSender(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	integ, err := integrations.NewRoutes().ForSend(ctx, s, channels.Email, nil)
 	require.NoError(t, err)
 	unreadable, err := env.Cipher.Encrypt([]byte("not a configuration"))
@@ -84,7 +85,7 @@ func TestResolverTellsAConfigurationThatBuildsNoSender(t *testing.T) {
 }
 
 // noAccount is the authorization of a test whose senders send through no account.
-func noAccount(context.Context, *ent.Scoped, int64) (messaging.AccountAuthorization, error) {
+func noAccount(context.Context, *scoped.Scoped, int64) (messaging.AccountAuthorization, error) {
 	return messaging.AccountAuthorization{}, nil
 }
 
@@ -112,7 +113,7 @@ func resolved(t *testing.T, provider providers.ID, sender messaging.EmailSender)
 	adapter.Manifest.ProviderId = string(provider)
 	executor := integrationexecutor.NewRegistry()
 	require.NoError(t, executor.Register(adapter))
-	builtIn := messaging.WithBuiltIn(func(*ent.Scoped, int64, messaging.GenericSenderConfig) (messaging.EmailSender, error) {
+	builtIn := messaging.WithBuiltIn(func(*scoped.Scoped, int64, messaging.GenericSenderConfig) (messaging.EmailSender, error) {
 		return sender, nil
 	})
 	row := stored(t, cipher, channels.Email, testhelper.Document(t, map[string]any{"providerId": provider}))
@@ -126,7 +127,7 @@ func TestResolverBuildsTheBuiltInProviderSenderWithNoConnection(t *testing.T) {
 	executor := integrationexecutor.NewRegistry()
 	require.NoError(t, executor.Register(inbox.Adapter()))
 	row := stored(t, cipher, channels.Email, `{"providerId":"inbox","values":{"from":"news@example.com"}}`)
-	builtIn := messaging.WithBuiltIn(func(_ *ent.Scoped, _ int64, config messaging.GenericSenderConfig) (messaging.EmailSender, error) {
+	builtIn := messaging.WithBuiltIn(func(_ *scoped.Scoped, _ int64, config messaging.GenericSenderConfig) (messaging.EmailSender, error) {
 		return inbox.NewSender(config, nil)
 	})
 
@@ -162,7 +163,7 @@ func TestResolverRefusesANumberSavedWithoutItsAddress(t *testing.T) {
 	cipher := newTestCipher(t)
 	row := stored(t, cipher, channels.SMS, `{"providerId":"vonage"}`)
 	row.ConnectionID = new(int64(1))
-	account := func(context.Context, *ent.Scoped, int64) (messaging.AccountAuthorization, error) {
+	account := func(context.Context, *scoped.Scoped, int64) (messaging.AccountAuthorization, error) {
 		return messaging.AccountAuthorization{Account: &v1.Account{ProviderId: "vonage", Access: providerexec.ByCredentials(nil)}}, nil
 	}
 

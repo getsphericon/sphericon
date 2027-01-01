@@ -8,6 +8,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/sendingdomain"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains/domaincheck"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
@@ -31,7 +32,7 @@ type Verification struct{}
 func NewVerification() *Verification { return &Verification{} }
 
 // HasFrom reports whether the From address belongs to a verified Sending domain in the Workspace.
-func (*Verification) HasFrom(ctx context.Context, s *ent.Scoped, from emailaddress.Address) (bool, error) {
+func (*Verification) HasFrom(ctx context.Context, s *scoped.Scoped, from emailaddress.Address) (bool, error) {
 	return domaincheck.New().HasFrom(ctx, s, from)
 }
 
@@ -47,7 +48,7 @@ type SendSettings struct {
 // exactly, its default Reply-To and, withKey, its opened DKIM key. A From without a verified domain
 // has neither. The send path reads it once per message and asks for the key only when the message
 // leaves the Instance.
-func (m *Module) SendSettings(ctx context.Context, s *ent.Scoped, from emailaddress.Address, withKey bool) (SendSettings, error) {
+func (m *Module) SendSettings(ctx context.Context, s *scoped.Scoped, from emailaddress.Address, withKey bool) (SendSettings, error) {
 	row, err := verifiedRow(ctx, s, from)
 	if err != nil || row == nil {
 		return SendSettings{}, err
@@ -72,14 +73,14 @@ func (m *Module) SendSettings(ctx context.Context, s *ent.Scoped, from emailaddr
 }
 
 // DKIMKey is the DKIM key of SendSettings, nil for a From without a verified domain.
-func (m *Module) DKIMKey(ctx context.Context, s *ent.Scoped, from emailaddress.Address) (*messaging.DKIMKey, error) {
+func (m *Module) DKIMKey(ctx context.Context, s *scoped.Scoped, from emailaddress.Address) (*messaging.DKIMKey, error) {
 	settings, err := m.SendSettings(ctx, s, from, true)
 	return settings.DKIMKey, err
 }
 
 // verifiedRow is the Workspace's verified Sending domain matching the From address exactly, nil
 // when the From has none.
-func verifiedRow(ctx context.Context, s *ent.Scoped, from emailaddress.Address) (*ent.SendingDomain, error) {
+func verifiedRow(ctx context.Context, s *scoped.Scoped, from emailaddress.Address) (*ent.SendingDomain, error) {
 	domain := from.Domain()
 	if domain == "" {
 		return nil, nil

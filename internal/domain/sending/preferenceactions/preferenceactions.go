@@ -6,7 +6,7 @@ import (
 	"context"
 	"unicode/utf8"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
@@ -54,7 +54,7 @@ type FreshLink struct {
 }
 
 // Describe reads the identity and the available fresh-link action of the current Destination.
-func (m *Module) Describe(ctx context.Context, s *ent.Scoped, in LinkInput) (Description, error) {
+func (m *Module) Describe(ctx context.Context, s *scoped.Scoped, in LinkInput) (Description, error) {
 	held, err := m.destinations.Holds(ctx, s, in.Target)
 	if err != nil {
 		return Description{}, err
@@ -104,7 +104,7 @@ type LinkInput struct {
 }
 
 // Request asks for mail or a Telegram message when the link itself cannot prove possession.
-func (m *Module) Request(ctx context.Context, s *ent.Scoped, in LinkInput, confirmation bool) error {
+func (m *Module) Request(ctx context.Context, s *scoped.Scoped, in LinkInput, confirmation bool) error {
 	if confirmation {
 		return m.requests.AskFromPreference(ctx, s, confirmationrequests.PreferenceInput{Link: in.Link, Target: in.Target, Proof: in.Proof})
 	}
@@ -112,7 +112,7 @@ func (m *Module) Request(ctx context.Context, s *ent.Scoped, in LinkInput, confi
 }
 
 // RecordTracking applies a refusal or a proven grant from a live Preference link.
-func (m *Module) RecordTracking(ctx context.Context, s *ent.Scoped, in LinkInput, grant bool) error {
+func (m *Module) RecordTracking(ctx context.Context, s *scoped.Scoped, in LinkInput, grant bool) error {
 	if grant {
 		return m.tracking.GrantFromPreference(ctx, s, in.Target, in.Proof)
 	}
@@ -122,11 +122,11 @@ func (m *Module) RecordTracking(ctx context.Context, s *ent.Scoped, in LinkInput
 // ReturnChoice identifies the source the recipient chose and the source choices on their page.
 type ReturnChoice struct {
 	Source  sendingsource.Source
-	Offered func(context.Context, *ent.Scoped) ([]sendingsource.Source, error)
+	Offered func(context.Context, *scoped.Scoped) ([]sendingsource.Source, error)
 }
 
 // Return restores email confirmation for everything or lifts a single source's opt-out.
-func (m *Module) Return(ctx context.Context, s *ent.Scoped, in LinkInput, choice ReturnChoice) error {
+func (m *Module) Return(ctx context.Context, s *scoped.Scoped, in LinkInput, choice ReturnChoice) error {
 	if choice.Source == sendingsource.Everything() {
 		return m.requests.ReturnFromEverything(ctx, s, in.Target, in.Proof)
 	}
@@ -134,7 +134,7 @@ func (m *Module) Return(ctx context.Context, s *ent.Scoped, in LinkInput, choice
 		Target:  in.Target,
 		Source:  choice.Source,
 		Offered: choice.Offered,
-		ResolveIntegration: func(ctx context.Context, sc *ent.Scoped) (int64, error) {
+		ResolveIntegration: func(ctx context.Context, sc *scoped.Scoped) (int64, error) {
 			return m.out.PreferenceBot(ctx, sc, in.Target, in.Link)
 		},
 	}, in.Proof)

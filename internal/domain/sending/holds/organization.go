@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	entorganizationhold "github.com/getsphericon/sphericon/ent/organizationhold"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	entworkspace "github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -57,7 +58,7 @@ func (h *Holds) SetOnOrganization(ctx context.Context, in SetOnOrganizationInput
 	}
 	start := now.UTC().Truncate(time.Microsecond)
 	var change OrganizationChange
-	err := h.bus.WithinUnscopedTx(ctx, func(u *ent.Unscoped) error {
+	err := h.bus.WithinUnscopedTx(ctx, func(u *scoped.Unscoped) error {
 		// A deletion in flight is waited for: no hold is left on a tombstone.
 		if err := h.organizations.HoldIn(ctx, u, in.OrganizationID); err != nil {
 			return err
@@ -124,7 +125,7 @@ func (h *Holds) SetOnOrganization(ctx context.Context, in SetOnOrganizationInput
 // Workspaces stay.
 func (h *Holds) ClearOnOrganization(ctx context.Context, in ClearOnOrganizationInput) (OrganizationChange, error) {
 	var change OrganizationChange
-	err := h.bus.WithinUnscopedTx(ctx, func(u *ent.Unscoped) error {
+	err := h.bus.WithinUnscopedTx(ctx, func(u *scoped.Unscoped) error {
 		existing, err := u.OrganizationHold.Query().
 			Where(entorganizationhold.OrganizationID(in.OrganizationID), entorganizationhold.Key(in.Hold.Key), organizationOwnedBy(in.Hold.StaffMemberID)).
 			ForUpdate().Only(ctx)
@@ -179,7 +180,7 @@ type organizationAudit struct {
 
 // recordInWorkspaces writes the Audit entry of a change of an Organization's hold in every live
 // Workspace of it, as a hold on the Workspace is recorded.
-func (h *Holds) recordInWorkspaces(ctx context.Context, u *ent.Unscoped, change organizationAudit) error {
+func (h *Holds) recordInWorkspaces(ctx context.Context, u *scoped.Unscoped, change organizationAudit) error {
 	before, after := change.before, change.after
 	target := lo.CoalesceOrEmpty(after, before)
 	workspaces, err := u.Workspace.Query().
@@ -196,7 +197,7 @@ func (h *Holds) recordInWorkspaces(ctx context.Context, u *ent.Unscoped, change 
 	if after != nil {
 		is = auditFields(after)
 	}
-	diff := ent.AuditDiff(was, is, map[string]bool{entorganizationhold.FieldStaffMemberID: true})
+	diff := scoped.AuditDiff(was, is, map[string]bool{entorganizationhold.FieldStaffMemberID: true})
 	for _, id := range workspaces {
 		if err := h.bus.RecordAuditIn(ctx, u, &events.AuditEntry{
 			WorkspaceID: id,

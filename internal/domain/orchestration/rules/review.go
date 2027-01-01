@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/vocabulary/authortable"
@@ -21,7 +22,7 @@ type Review = versioneddefinition.Review
 // Review reads the review of the Rule id's draft; ErrNotFound for an unknown id. It refuses what a
 // Publish of the Rule would refuse, with the same error and field (ADR 0203), so the confirmation of
 // the Publish never opens for a draft that cannot be published.
-func (m *Module) Review(ctx context.Context, s *ent.Scoped, id int64) (Review, error) {
+func (m *Module) Review(ctx context.Context, s *scoped.Scoped, id int64) (Review, error) {
 	result, err := m.life.Review(ctx, s, id)
 	return result.Review, err
 }
@@ -29,7 +30,7 @@ func (m *Module) Review(ctx context.Context, s *ent.Scoped, id int64) (Review, e
 // approvalOf is how a Publish of the module's Rules approves what it makes live (ADR 0132).
 func approvalOf(m *Module) *versioneddefinition.Approval[ent.Rule, ent.RuleVersion] {
 	return versioneddefinition.NewApproval[ent.Rule, ent.RuleVersion](
-		func(s *ent.Scoped) versioneddefinition.Authors { return s.RuleAuthor() },
+		func(s *scoped.Scoped) versioneddefinition.Authors { return s.RuleAuthor() },
 		m.hostsOf, m.hosts, m.now,
 	)
 }

@@ -7,7 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -32,7 +32,7 @@ func TestContactWritesFromTheFrontendAreCountedUnderTheManualOrigin(t *testing.T
 	env := testhelper.Setup(t)
 	metricstest.StartMetrics(t)
 	m := testhelper.Module[*contacts.Module](env)
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	ctx := t.Context()
 
 	// test writes: the Contact's creation and edit are the operations under test
@@ -55,7 +55,7 @@ func TestAnImportCountsItsContactWritesUnderTheImportOrigin(t *testing.T) {
 	metricstest.StartMetrics(t)
 	m := testhelper.Module[*contacts.Intake](env)
 
-	out, err := m.Import(t.Context(), env.DB.Scoped(fixtures.AcmeID), contacts.ImportInput{
+	out, err := m.Import(t.Context(), scoped.New(env.DB, fixtures.AcmeID), contacts.ImportInput{
 		Cause: events.Import(7),
 		Rows: []contacts.IntakeInput{
 			{Email: new("imported-one@example.com")},
@@ -78,7 +78,7 @@ func TestAUsersContactIsCountedCreatedByTheInstance(t *testing.T) {
 	metricstest.StartMetrics(t)
 
 	var written contacts.Result
-	err := env.Bus.WithinScopedTx(t.Context(), env.DB.Scoped(fixtures.AcmeID), func(ts *ent.Scoped) (err error) {
+	err := env.Bus.WithinScopedTx(t.Context(), scoped.New(env.DB, fixtures.AcmeID), func(ts *scoped.Scoped) (err error) {
 		written, err = testhelper.Module[*contacts.Module](env).UpsertUserIn(t.Context(), ts,
 			contacts.UserContact{UserID: fixtures.OwnerJohnID, Name: fixtures.OwnerJohnName})
 		return err
@@ -96,7 +96,7 @@ func TestAnEditThatIsRolledBackCountsNoContactWrite(t *testing.T) {
 	env := testhelper.Setup(t)
 	metricstest.StartMetrics(t)
 	m := testhelper.Module[*contacts.Module](env)
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	ctx := t.Context()
 
 	// test writes: the edit that fails after the Contact's row is written is the operation under test
@@ -115,7 +115,7 @@ func TestAnEditWithoutAnOriginIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*contacts.Module](env)
 
-	_, err := m.Update(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.ContactAliceID, contacts.UpdateInput{FirstName: patch.Set("Renamed")})
+	_, err := m.Update(t.Context(), scoped.New(env.DB, fixtures.AcmeID), fixtures.ContactAliceID, contacts.UpdateInput{FirstName: patch.Set("Renamed")})
 
 	require.ErrorContains(t, err, "names the origin it came through")
 }

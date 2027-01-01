@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/segment"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
@@ -33,10 +34,10 @@ func TestCreateRejectsInvalidDefinition(t *testing.T) {
 	ctx := t.Context()
 
 	// test writes: the refused Create is the operation under test
-	_, err := save.Create(ctx, env.DB.Scoped(fixtures.AcmeID), segments.CreateInput{Name: "Bad", Condition: new(testhelper.SegmentCondition(t, badCondition))})
+	_, err := save.Create(ctx, scoped.New(env.DB, fixtures.AcmeID), segments.CreateInput{Name: "Bad", Condition: new(testhelper.SegmentCondition(t, badCondition))})
 	require.ErrorIs(t, err, segments.ErrInvalidCondition)
 
-	persisted, err := env.DB.Scoped(fixtures.AcmeID).Segment().Query().Where(segment.Name("Bad")).Exist(ctx)
+	persisted, err := scoped.New(env.DB, fixtures.AcmeID).Segment().Query().Where(segment.Name("Bad")).Exist(ctx)
 	require.NoError(t, err)
 	assert.False(t, persisted, "nothing persisted")
 }
@@ -50,7 +51,7 @@ func TestCreateRefusesAWindowOfNoDays(t *testing.T) {
 		{"kind":"event","selection":{"kind":"customer","action":"signup"},"operator":"atLeast","times":1,"withinDays":0}]}`
 
 	// test writes: the refused Create is the operation under test
-	_, err := save.Create(ctx, env.DB.Scoped(fixtures.AcmeID), segments.CreateInput{Name: "No days", Condition: new(testhelper.SegmentCondition(t, def))})
+	_, err := save.Create(ctx, scoped.New(env.DB, fixtures.AcmeID), segments.CreateInput{Name: "No days", Condition: new(testhelper.SegmentCondition(t, def))})
 
 	require.ErrorIs(t, err, segments.ErrInvalidCondition)
 	assert.Contains(t, validation.Message(err), "withinDays must be at least 1")
@@ -63,17 +64,17 @@ func TestCreateAcceptsValidAndEmptyDefinition(t *testing.T) {
 
 	def := `{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"contains","value":"x"}}]}`
 	// test writes: Create saving a valid condition as given is the operation under test
-	s, err := save.Create(ctx, env.DB.Scoped(fixtures.AcmeID), segments.CreateInput{Name: "Good", Condition: new(testhelper.SegmentCondition(t, def))})
+	s, err := save.Create(ctx, scoped.New(env.DB, fixtures.AcmeID), segments.CreateInput{Name: "Good", Condition: new(testhelper.SegmentCondition(t, def))})
 	require.NoError(t, err)
 	assert.EqualValues(t, fixtures.AcmeID, s.WorkspaceID)
 	saved := testhelper.Document(t, s.Condition)
 	assert.JSONEq(t, def, saved)
 
 	// test writes: Create saving an empty group is the operation under test
-	_, err = save.Create(ctx, env.DB.Scoped(fixtures.AcmeID), segments.CreateInput{Name: "Empty", Condition: &conditiontree.Segment{Group: conditiontree.Empty()}})
+	_, err = save.Create(ctx, scoped.New(env.DB, fixtures.AcmeID), segments.CreateInput{Name: "Empty", Condition: &conditiontree.Segment{Group: conditiontree.Empty()}})
 	require.NoError(t, err)
 	// test writes: Create saving no condition is the operation under test
-	_, err = save.Create(ctx, env.DB.Scoped(fixtures.AcmeID), segments.CreateInput{Name: "Nil"})
+	_, err = save.Create(ctx, scoped.New(env.DB, fixtures.AcmeID), segments.CreateInput{Name: "Nil"})
 	require.NoError(t, err)
 }
 
@@ -83,12 +84,12 @@ func TestUpdateValidatesLikeCreate(t *testing.T) {
 	ctx := t.Context()
 
 	// test writes: the update with an invalid condition is the operation under test: it must be refused
-	_, err := save.Update(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.SegmentProPlanID, segments.UpdateInput{Revision: new(env.SegmentRevision(ctx, t, fixtures.SegmentProPlanID)), Condition: patch.Set(testhelper.SegmentCondition(t, badCondition))})
+	_, err := save.Update(ctx, scoped.New(env.DB, fixtures.AcmeID), fixtures.SegmentProPlanID, segments.UpdateInput{Revision: new(env.SegmentRevision(ctx, t, fixtures.SegmentProPlanID)), Condition: patch.Set(testhelper.SegmentCondition(t, badCondition))})
 	require.ErrorIs(t, err, segments.ErrInvalidCondition)
 
 	// An invalid definition is rejected and leaves the row untouched.
 	// test writes: the update with an invalid condition is the operation under test: it must be refused and leave the row
-	_, err = save.Update(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.SegmentProPlanID, segments.UpdateInput{Revision: new(env.SegmentRevision(ctx, t, fixtures.SegmentProPlanID)), Condition: patch.Set(testhelper.SegmentCondition(t, badCondition))})
+	_, err = save.Update(ctx, scoped.New(env.DB, fixtures.AcmeID), fixtures.SegmentProPlanID, segments.UpdateInput{Revision: new(env.SegmentRevision(ctx, t, fixtures.SegmentProPlanID)), Condition: patch.Set(testhelper.SegmentCondition(t, badCondition))})
 	require.ErrorIs(t, err, segments.ErrInvalidCondition)
 	s, err := env.Unscoped.Segment.Get(ctx, fixtures.SegmentProPlanID)
 	require.NoError(t, err)
@@ -96,7 +97,7 @@ func TestUpdateValidatesLikeCreate(t *testing.T) {
 	assert.NotEqual(t, bad, s.Condition)
 
 	// test writes: the valid update is the operation under test: it must succeed like the create
-	got, err := save.Update(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.SegmentProPlanID, segments.UpdateInput{Revision: new(env.SegmentRevision(ctx, t, fixtures.SegmentProPlanID)), Name: patch.Set("Renamed")})
+	got, err := save.Update(ctx, scoped.New(env.DB, fixtures.AcmeID), fixtures.SegmentProPlanID, segments.UpdateInput{Revision: new(env.SegmentRevision(ctx, t, fixtures.SegmentProPlanID)), Name: patch.Set("Renamed")})
 	require.NoError(t, err)
 	assert.Equal(t, "Renamed", got.Name)
 }
@@ -106,7 +107,7 @@ func TestUpdateIsWorkspaceScoped(t *testing.T) {
 	save := testhelper.Module[*segmentsaving.UseCase](env)
 
 	// test writes: the update from another Workspace is the operation under test: it must not find the Segment
-	_, err := save.Update(t.Context(), env.DB.Scoped(fixtures.GlobexID), fixtures.SegmentProPlanID, segments.UpdateInput{Revision: new(int64(1)), Name: patch.Set("x")})
+	_, err := save.Update(t.Context(), scoped.New(env.DB, fixtures.GlobexID), fixtures.SegmentProPlanID, segments.UpdateInput{Revision: new(int64(1)), Name: patch.Set("x")})
 	require.ErrorIs(t, err, segments.ErrNotFound)
 }
 
@@ -115,7 +116,7 @@ func TestPreviewAndCountAgree(t *testing.T) {
 	m := testhelper.Module[*segments.Module](env)
 	ctx := t.Context()
 
-	ws := env.DB.Scoped(fixtures.DuffID)
+	ws := scoped.New(env.DB, fixtures.DuffID)
 	stored, err := env.Unscoped.Segment.Get(ctx, fixtures.SegmentDuffEndsSoonID)
 	require.NoError(t, err)
 	pred, err := condition.New(time.Now).Compile(ctx, ws, stored.Condition)
@@ -141,7 +142,7 @@ func TestPreviewAndCountReportTheContactsLeftOutForUnknownEngagement(t *testing.
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*segments.Module](env)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.MassiveID)
+	s := scoped.New(env.DB, fixtures.MassiveID)
 	stored, err := s.Segment().Get(ctx, fixtures.SegmentMassiveUnengagedID)
 	require.NoError(t, err)
 	before, err := m.Count(ctx, s, fixtures.SegmentMassiveUnengagedID)
@@ -167,13 +168,13 @@ func TestPreviewAndCountErrors(t *testing.T) {
 	m := testhelper.Module[*segments.Module](env)
 	ctx := t.Context()
 
-	_, err := m.Preview(ctx, env.DB.Scoped(fixtures.AcmeID), segments.PreviewInput{Condition: new(testhelper.SegmentCondition(t, badCondition))})
+	_, err := m.Preview(ctx, scoped.New(env.DB, fixtures.AcmeID), segments.PreviewInput{Condition: new(testhelper.SegmentCondition(t, badCondition))})
 	require.ErrorIs(t, err, segments.ErrInvalidCondition)
 
-	_, err = m.Preview(ctx, env.DB.Scoped(fixtures.AcmeID), segments.PreviewInput{Condition: new(testhelper.SegmentCondition(t, badCondition)), Channel: new(channels.Email)})
+	_, err = m.Preview(ctx, scoped.New(env.DB, fixtures.AcmeID), segments.PreviewInput{Condition: new(testhelper.SegmentCondition(t, badCondition)), Channel: new(channels.Email)})
 	require.ErrorIs(t, err, segments.ErrInvalidCondition, "a Channel asked for changes nothing about a bad condition")
 
-	_, err = m.Count(ctx, env.DB.Scoped(fixtures.GlobexID), fixtures.SegmentProPlanID)
+	_, err = m.Count(ctx, scoped.New(env.DB, fixtures.GlobexID), fixtures.SegmentProPlanID)
 	require.ErrorIs(t, err, segments.ErrNotFound)
 }
 
@@ -184,7 +185,7 @@ func TestPreviewCountsTheRecipientsOfABroadcastOnTheChannel(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*segments.Module](env)
 	ctx := t.Context()
-	ws := env.DB.Scoped(fixtures.DuffID)
+	ws := scoped.New(env.DB, fixtures.DuffID)
 
 	preview, err := m.Preview(ctx, ws, segments.PreviewInput{
 		Channel: new(channels.Telegram), IntegrationID: fixtures.IntegrationDuffTelegramID,
@@ -203,7 +204,7 @@ func TestASegmentOfContactsThatCanBeTextedCountsAndListsThem(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*segments.Module](env)
 	ctx := t.Context()
-	ws := env.DB.Scoped(fixtures.TyrellID)
+	ws := scoped.New(env.DB, fixtures.TyrellID)
 	listed := func(id int64) (int, []int64) {
 		t.Helper()
 		count, err := m.Count(ctx, ws, id)

@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/scoped"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -69,7 +70,7 @@ func TestTheConsentReadShowsAConfirmedWhatsAppNumber(t *testing.T) {
 // whatsAppDecision is Send eligibility of a number on whatsapp for a Broadcast in Acme.
 func whatsAppDecision(t *testing.T, env *testhelper.TestEnv, number string) eligibility.Decision {
 	t.Helper()
-	d, err := eligibility.New().Check(t.Context(), env.DB.Scoped(fixtures.AcmeID), eligibility.CheckInput{Channel: channels.WhatsApp, Destination: number, Mode: eligibility.Marketing(sendingsource.Broadcasts())})
+	d, err := eligibility.New().Check(t.Context(), scoped.New(env.DB, fixtures.AcmeID), eligibility.CheckInput{Channel: channels.WhatsApp, Destination: number, Mode: eligibility.Marketing(sendingsource.Broadcasts())})
 	require.NoError(t, err)
 	return d
 }
@@ -205,7 +206,7 @@ func TestAnErasureKeepsAWhatsAppOptOut(t *testing.T) {
 	env.PerformEnqueuedJobs(t)
 	decision := eligibleIn(t, env, fixtures.OptlineID, channels.WhatsApp, number, eligibility.Marketing(sendingsource.Broadcasts()))
 	assert.Equal(t, skipreason.UnsubscribedEverything, decision.Reason)
-	held, err := env.DB.Scoped(fixtures.OptlineID).Contact().Query().Where(contact.PhoneEQ(number)).Exist(t.Context())
+	held, err := scoped.New(env.DB, fixtures.OptlineID).Contact().Query().Where(contact.PhoneEQ(number)).Exist(t.Context())
 	require.NoError(t, err)
 	assert.False(t, held, "the number is erased")
 }

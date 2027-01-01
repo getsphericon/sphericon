@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/hook"
 	"github.com/getsphericon/sphericon/ent/membership"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/internal/domain/identity/invitations"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
@@ -74,7 +75,7 @@ func TestAcceptInvitationToleratesAMembershipInsertedFirst(t *testing.T) {
 
 	require.NoError(t, err)
 	oscar := env.DB.User.Query().Where(user.EmailEqualFold(fixtures.OutsiderOscarEmail)).OnlyX(t.Context())
-	joined, err := env.DB.Scoped(fixtures.AcmeID).Membership().Query().Where(membership.UserID(oscar.ID)).Only(t.Context())
+	joined, err := scoped.New(env.DB, fixtures.AcmeID).Membership().Query().Where(membership.UserID(oscar.ID)).Only(t.Context())
 	require.NoError(t, err)
 	assert.Equal(t, memberrole.Admin, joined.Role)
 }
@@ -105,7 +106,7 @@ func TestAnAcceptedInvitationKeepsNoAddress(t *testing.T) {
 	env := testhelper.Setup(t)
 	acc := testhelper.Module[*users.InvitedAccounts](env)
 	// test writes: the offer's own Audit entry is asserted to name no address, and its acceptance to keep none
-	issued, err := testhelper.Module[*invitations.Module](env).Invite(t.Context(), env.DB.Scoped(fixtures.AcmeID), events.Actor{Kind: events.ActorUser},
+	issued, err := testhelper.Module[*invitations.Module](env).Invite(t.Context(), scoped.New(env.DB, fixtures.AcmeID), events.Actor{Kind: events.ActorUser},
 		invitations.InviteInput{Emails: []string{fixtures.OutsiderOscarEmail}, Role: memberrole.InvitedMember, InvitedBy: fixtures.OwnerJohnID})
 	require.NoError(t, err)
 	inv := issued.Issued[0].Invitation
@@ -129,7 +130,7 @@ func TestAnInvitationReissuedSinceItWasReadIsNotAccepted(t *testing.T) {
 	acc := testhelper.Module[*users.InvitedAccounts](env)
 	read := env.Unscoped.Invitation.GetX(t.Context(), fixtures.InvitationAcmeOscarID)
 	// test writes: the resend is what ends the link the acceptance below was read with
-	_, err := testhelper.Module[*invitations.Module](env).Resend(t.Context(), env.DB.Scoped(fixtures.AcmeID), events.Actor{Kind: events.ActorSystem},
+	_, err := testhelper.Module[*invitations.Module](env).Resend(t.Context(), scoped.New(env.DB, fixtures.AcmeID), events.Actor{Kind: events.ActorSystem},
 		invitations.ResendInput{ID: read.ID, InvitedBy: fixtures.OwnerJohnID})
 	require.NoError(t, err)
 

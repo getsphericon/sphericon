@@ -8,6 +8,7 @@ import (
 	"context"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/content/emailtemplates"
 	"github.com/getsphericon/sphericon/internal/domain/sending/templateuse"
 )
@@ -25,7 +26,7 @@ func New(templates *emailtemplates.Module, uses *templateuse.Module) *UseCase {
 }
 
 // Update is emailtemplates.Module.Update, refused first as templateuse.Module.RefuseEdit says.
-func (u *UseCase) Update(ctx context.Context, s *ent.Scoped, id int64, in emailtemplates.UpdateInput) (*ent.EmailTemplate, error) {
+func (u *UseCase) Update(ctx context.Context, s *scoped.Scoped, id int64, in emailtemplates.UpdateInput) (*ent.EmailTemplate, error) {
 	if err := u.uses.RefuseEdit(ctx, s, id); err != nil {
 		return nil, err
 	}

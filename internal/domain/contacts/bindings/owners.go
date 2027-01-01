@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/binding"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/vocabulary/bindingchannel"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -34,7 +35,7 @@ func NewOwners(bus *events.Bus, now func() time.Time) *Owners {
 // Identify has just bound to it, and records each Binding's bound event on its Channel
 // (BoundAction). Run it inside a transaction of the bus that s is bound to. A Visitor with no
 // Binding hands over nothing, so a repeated Identify records nothing.
-func (o *Owners) HandOver(ctx context.Context, s *ent.Scoped, vis *ent.Visitor, to *ent.Contact) error {
+func (o *Owners) HandOver(ctx context.Context, s *scoped.Scoped, vis *ent.Visitor, to *ent.Contact) error {
 	rows, err := s.Binding().Query().Where(binding.VisitorID(vis.ID)).Order(binding.ByID()).All(ctx)
 	if err != nil {
 		return fmt.Errorf("list visitor bindings: %w", err)

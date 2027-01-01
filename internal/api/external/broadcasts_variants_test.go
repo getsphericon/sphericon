@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/broadcast"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -27,7 +28,7 @@ func TestExternalBroadcastRefusesANinthVariant(t *testing.T) {
 
 	rec := send(t, env, bearer, http.MethodPost, "/api/sms-broadcasts", testhelper.JSONOf(t, &externalapi.CreateSMSBroadcastInput{Name: "Nine variants", Variants: slices.Repeat([]externalapi.SMSBroadcastVariantInput{variant}, 9)}),
 		map[string]string{"Content-Type": "application/json"})
-	stored := env.DB.Scoped(fixtures.AcmeID).Broadcast().Query().Where(broadcast.Name("Nine variants")).ExistX(ctx)
+	stored := scoped.New(env.DB, fixtures.AcmeID).Broadcast().Query().Where(broadcast.Name("Nine variants")).ExistX(ctx)
 
 	refused := pointers(t, rec)
 

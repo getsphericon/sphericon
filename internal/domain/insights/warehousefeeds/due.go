@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/warehousefeed"
 	"github.com/getsphericon/sphericon/ent/warehousefeedtable"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
@@ -30,7 +31,7 @@ func (m *Module) Due(ctx context.Context) ([]LoadArgs, error) {
 		return nil, err
 	}
 	var out []LoadArgs
-	err := m.bus.WithinUnscopedTx(ctx, func(u *ent.Unscoped) error {
+	err := m.bus.WithinUnscopedTx(ctx, func(u *scoped.Unscoped) error {
 		rows, err := u.WarehouseFeedTable.Query().
 			Where(m.due(), loadable()).
 			Order(ent.Asc(warehousefeedtable.FieldNextLoadAt, warehousefeedtable.FieldID)).
@@ -62,8 +63,8 @@ func (m *Module) takeUp(ctx context.Context) error {
 		)...),
 	)
 	var feeds []*ent.WarehouseFeed
-	scopes := map[int64]*ent.Scoped{}
-	err := m.bus.WithinUnscopedTx(ctx, func(u *ent.Unscoped) error {
+	scopes := map[int64]*scoped.Scoped{}
+	err := m.bus.WithinUnscopedTx(ctx, func(u *scoped.Unscoped) error {
 		var err error
 		feeds, err = u.WarehouseFeed.Query().Where(behind).Order(ent.Asc(warehousefeed.FieldID)).All(ctx)
 		for _, feed := range feeds {
@@ -91,8 +92,8 @@ func (m *Module) takeUp(ctx context.Context) error {
 	return nil
 }
 
-func (m *Module) takeUpFeed(ctx context.Context, s *ent.Scoped, which predicate.WarehouseFeed, from beginning) error {
-	return m.bus.WithinWorkspaceLockTx(ctx, s, func(lock *ent.WorkspaceLocked) error {
+func (m *Module) takeUpFeed(ctx context.Context, s *scoped.Scoped, which predicate.WarehouseFeed, from beginning) error {
+	return m.bus.WithinWorkspaceLockTx(ctx, s, func(lock *scoped.WorkspaceLocked) error {
 		ts := lock.Scope()
 		feed, err := ts.WarehouseFeed().Query().Where(which).WithTables().Only(ctx)
 		if err != nil {
@@ -130,7 +131,7 @@ func lacksColumns() predicate.WarehouseFeedTable {
 }
 
 // enqueue has the loads of the tables made now, those among them that are due.
-func (m *Module) enqueue(ctx context.Context, s *ent.Scoped, tableIDs ...int64) error {
+func (m *Module) enqueue(ctx context.Context, s *scoped.Scoped, tableIDs ...int64) error {
 	jobs, err := m.jobsAfterRunning(ctx, s, lo.Map(tableIDs, func(id int64, _ int) LoadArgs {
 		return LoadArgs{WorkspaceID: s.WorkspaceID(), TableID: id}
 	}))
@@ -214,7 +215,7 @@ const tablesAtOnce = 2
 // callNext has the tables of the feed that wait for their turn called, now that the call of row has ended, those
 // that waited longest first. It is as many as are loaded at once, since two calls may end together and name the same
 // ones; one that finds no place goes on waiting.
-func (m *Module) callNext(ctx context.Context, s *ent.Scoped, row *ent.WarehouseFeedTable) error {
+func (m *Module) callNext(ctx context.Context, s *scoped.Scoped, row *ent.WarehouseFeedTable) error {
 	ids, err := s.WarehouseFeedTable().Query().
 		Where(warehousefeedtable.FeedID(row.FeedID), warehousefeedtable.IDNEQ(row.ID), m.due(), loadable()).
 		Order(ent.Asc(warehousefeedtable.FieldNextLoadAt, warehousefeedtable.FieldID)).Limit(tablesAtOnce).IDs(ctx)

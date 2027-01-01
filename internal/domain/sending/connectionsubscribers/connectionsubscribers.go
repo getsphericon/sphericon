@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/connectionsubscriber"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/subscriberstanding"
 	"github.com/getsphericon/sphericon/internal/infra/db"
@@ -51,7 +52,7 @@ type Covered map[emailaddress.Address]int64
 
 // CoveredIn reads which of the addresses a word for the Connection id is about, before the Contacts and the
 // consent of what the service says are written (Report.Before). What is no address is about nobody.
-func (m *Module) CoveredIn(ctx context.Context, s *ent.Scoped, id int64, emails []string) (Covered, error) {
+func (m *Module) CoveredIn(ctx context.Context, s *scoped.Scoped, id int64, emails []string) (Covered, error) {
 	addresses := lo.FilterMap(emails, func(email string, _ int) (emailaddress.Address, bool) {
 		address, err := emailaddress.Parse(email)
 		return address, err == nil
@@ -79,7 +80,7 @@ type Report struct {
 //
 // It runs in the transaction s is bound to, which holds the Workspace lock, so a change of the setting
 // sees either the rows of this one or is seen by it. The Events of the addresses are of the cause of ctx.
-func (m *Module) RecordIn(ctx context.Context, s *ent.Scoped, id int64, report Report) error {
+func (m *Module) RecordIn(ctx context.Context, s *scoped.Scoped, id int64, report Report) error {
 	if len(report.Sayings) == 0 {
 		return nil
 	}
@@ -113,7 +114,7 @@ func (m *Module) RecordIn(ctx context.Context, s *ent.Scoped, id int64, report R
 // Connection to the same store verifies again, and so does a record that stops and starts naming the person
 // subscribed. A false given before the first read does not outweigh the click. A record that moves to an address
 // another record's row holds loses the click it had read (subscriberstanding.After).
-func (m *Module) verifyClicked(ctx context.Context, s *ent.Scoped, id int64, sayings []subscriberstanding.Saying) error {
+func (m *Module) verifyClicked(ctx context.Context, s *scoped.Scoped, id int64, sayings []subscriberstanding.Saying) error {
 	clicks := subscriberstanding.Clicks(sayings)
 	if len(clicks) == 0 {
 		return nil
@@ -140,7 +141,7 @@ func (m *Module) verifyClicked(ctx context.Context, s *ent.Scoped, id int64, say
 
 // keep brings the rows of the addresses in line with the sayings (subscriberstanding.After) and returns the
 // addresses that are subscribed. The Workspace lock leaves no other writer.
-func (m *Module) keep(ctx context.Context, s *ent.Scoped, id int64, sayings []subscriberstanding.Saying) ([]emailaddress.Address, error) {
+func (m *Module) keep(ctx context.Context, s *scoped.Scoped, id int64, sayings []subscriberstanding.Saying) ([]emailaddress.Address, error) {
 	// The answers to forms have no record.
 	records := lo.FilterMap(sayings, func(say subscriberstanding.Saying, _ int) (string, bool) { return say.Record, say.Record != "" })
 	rows, err := s.ConnectionSubscriber().Query().Where(connectionsubscriber.ConnectionID(id), connectionsubscriber.Or(
@@ -179,7 +180,7 @@ func (m *Module) keep(ctx context.Context, s *ent.Scoped, id int64, sayings []su
 			return nil, err
 		}
 	}
-	return subscribed, s.ConnectionSubscriber().CreateBulk(lo.MapToSlice(now, func(email emailaddress.Address, added subscriberstanding.Standing) *ent.ConnectionSubscriberScopedCreate {
+	return subscribed, s.ConnectionSubscriber().CreateBulk(lo.MapToSlice(now, func(email emailaddress.Address, added subscriberstanding.Standing) *scoped.ConnectionSubscriberScopedCreate {
 		return s.ConnectionSubscriber().Create().SetConnectionID(id).SetEmail(email).SetRecord(added.Record).SetContactID(added.ContactID).
 			SetNillableEmailProvenAt(lo.EmptyableToPtr(added.ClickRead))
 	})...).Exec(ctx)
@@ -195,13 +196,13 @@ type Told struct {
 
 // ApplyingIn reports whether a job still brings the addresses of the Connection id in line with its setting,
 // as the bus transaction s is bound to sees it. A job that failed for good is over.
-func (m *Module) ApplyingIn(ctx context.Context, s *ent.Scoped, id int64) (bool, error) {
+func (m *Module) ApplyingIn(ctx context.Context, s *scoped.Scoped, id int64) (bool, error) {
 	return m.bus.UnfinishedIn(ctx, s, SettleArgs{}.Kind(), map[string]any{jobkind.WorkspaceArg: s.WorkspaceID(), settleConnectionArg: id})
 }
 
 // Unread reports whether an address holds a consent that the service named source brought and that the
 // Connection id has no subscriber for.
-func (m *Module) Unread(ctx context.Context, s *ent.Scoped, id int64, source string) (bool, error) {
+func (m *Module) Unread(ctx context.Context, s *scoped.Scoped, id int64, source string) (bool, error) {
 	return s.Confirmation().Query().Where(
 		confirmation.ChannelEQ(channels.Email), confirmation.Source(source), confirmation.Captured(false),
 		func(sel *sql.Selector) {
@@ -221,12 +222,12 @@ func (m *Module) Unread(ctx context.Context, s *ent.Scoped, id int64, source str
 }
 
 // Any reports whether the Connection id brought a subscriber whose consent is recorded.
-func (m *Module) Any(ctx context.Context, s *ent.Scoped, id int64) (bool, error) {
+func (m *Module) Any(ctx context.Context, s *scoped.Scoped, id int64) (bool, error) {
 	return s.ConnectionSubscriber().Query().Where(connectionsubscriber.ConnectionID(id), covered()).Exist(ctx)
 }
 
 // Read is what a Member is told of the subscribers of the Connection id, nil when it brought none.
-func (m *Module) Read(ctx context.Context, s *ent.Scoped, id int64) (*Told, error) {
+func (m *Module) Read(ctx context.Context, s *scoped.Scoped, id int64) (*Told, error) {
 	brought, err := m.Any(ctx, s, id)
 	if err != nil || !brought {
 		return nil, err
@@ -266,26 +267,26 @@ func (SettleArgs) Kind() string { return "connection_subscribers_settle" }
 
 // QueueSettleIn queues the job for the Connection id, whose setting the transaction s is bound to turned
 // on or off, or which it deleted.
-func (m *Module) QueueSettleIn(ctx context.Context, s *ent.Scoped, id int64, on bool) error {
+func (m *Module) QueueSettleIn(ctx context.Context, s *scoped.Scoped, id int64, on bool) error {
 	return m.bus.EnqueueIn(ctx, s, SettleArgs{WorkspaceID: s.WorkspaceID(), ConnectionID: id, On: on}, nil)
 }
 
 // Settle runs the job: up to its budget of batches, each in a transaction of its own, and then queues
 // the rest. A run that stopped half way is run again from its start and passes over what is done.
-func (m *Module) Settle(ctx context.Context, s *ent.Scoped, args SettleArgs) error {
+func (m *Module) Settle(ctx context.Context, s *scoped.Scoped, args SettleArgs) error {
 	for range settleBudget {
 		more, err := m.settleBatch(ctx, s, &args)
 		if err != nil || !more {
 			return err
 		}
 	}
-	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error { return m.bus.EnqueueIn(ctx, ts, args, nil) })
+	return m.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error { return m.bus.EnqueueIn(ctx, ts, args, nil) })
 }
 
 // settleBatch does one batch and says whether more may be left. It reads the setting under the Workspace
 // lock: a job whose setting was changed again does nothing, since that change queued its own.
-func (m *Module) settleBatch(ctx context.Context, s *ent.Scoped, args *SettleArgs) (more bool, err error) {
-	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
+func (m *Module) settleBatch(ctx context.Context, s *scoped.Scoped, args *SettleArgs) (more bool, err error) {
+	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(l *scoped.WorkspaceLocked) error {
 		ts := l.Scope()
 		vouched, err := vouchedFor(ctx, ts, args.ConnectionID)
 		if err != nil || vouched != args.On {
@@ -303,7 +304,7 @@ func (m *Module) settleBatch(ctx context.Context, s *ent.Scoped, args *SettleArg
 
 // verifyBatch verifies the next subscribers. They came before somebody vouched for them, so their Events
 // are history, which starts nothing (ADR 0044).
-func (m *Module) verifyBatch(ctx context.Context, s *ent.Scoped, args *SettleArgs) (bool, error) {
+func (m *Module) verifyBatch(ctx context.Context, s *scoped.Scoped, args *SettleArgs) (bool, error) {
 	rows, err := s.ConnectionSubscriber().Query().
 		Where(connectionsubscriber.ConnectionID(args.ConnectionID), connectionsubscriber.IDGT(args.After), covered(unverified())).
 		Order(ent.Asc(connectionsubscriber.FieldID)).Limit(settleBatch).All(ctx)
@@ -321,7 +322,7 @@ func (m *Module) verifyBatch(ctx context.Context, s *ent.Scoped, args *SettleArg
 // whose address another Connection brought, for which somebody still vouches, rests on that one. When
 // none is left, the subscribers of a deleted Connection go. Every batch either changes a Contact, which
 // then rests on the word no more, or passes over those it read, so the job ends.
-func (m *Module) withdrawBatch(ctx context.Context, s *ent.Scoped, args *SettleArgs) (bool, error) {
+func (m *Module) withdrawBatch(ctx context.Context, s *scoped.Scoped, args *SettleArgs) (bool, error) {
 	id := args.ConnectionID
 	// The release before this one writes another proof and leaves the Connection's id, which then says
 	// nothing (ADR 0368).
@@ -354,7 +355,7 @@ func (m *Module) withdrawBatch(ctx context.Context, s *ent.Scoped, args *SettleA
 
 // dropDeleted deletes the next subscribers of the Connection id if it is deleted, and says whether more
 // may be left.
-func dropDeleted(ctx context.Context, s *ent.Scoped, id int64) (bool, error) {
+func dropDeleted(ctx context.Context, s *scoped.Scoped, id int64) (bool, error) {
 	kept, err := s.Connection().Query().Where(connection.ID(id)).Exist(ctx)
 	if err != nil || kept {
 		return false, err
@@ -370,7 +371,7 @@ func dropDeleted(ctx context.Context, s *ent.Scoped, id int64) (bool, error) {
 
 // vouchedFor reports whether somebody vouches for the subscribers of the Connection id. Nobody does for
 // a deleted one's; a paused one keeps its setting.
-func vouchedFor(ctx context.Context, s *ent.Scoped, id int64) (bool, error) {
+func vouchedFor(ctx context.Context, s *scoped.Scoped, id int64) (bool, error) {
 	return s.Connection().Query().Where(connection.ID(id), connection.SubscribersVouchedSinceNotNil()).Exist(ctx)
 }
 

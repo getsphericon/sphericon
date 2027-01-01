@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/consentstamp"
 	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -29,7 +30,7 @@ const texter = fixtures.ContactTexterPhone
 
 func smsConsent(t *testing.T, env *testhelper.TestEnv) confirmations.ContactSMS {
 	t.Helper()
-	consent, err := testhelper.Module[*confirmations.Module](env).ReadContactSMS(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.ContactTexterID)
+	consent, err := testhelper.Module[*confirmations.Module](env).ReadContactSMS(t.Context(), scoped.New(env.DB, fixtures.AcmeID), fixtures.ContactTexterID)
 	require.NoError(t, err)
 	return consent
 }

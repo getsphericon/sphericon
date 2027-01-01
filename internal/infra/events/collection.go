@@ -4,8 +4,8 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/intakemetrics"
 )
 
@@ -21,7 +21,7 @@ type reservableEvent interface {
 // transaction to finish. prepare does the intake's own work between the two (checks, writes,
 // completing the Event) and returns whether to publish; an Event whose identity is taken is never
 // published. An Event without an external ID has no identity to reserve.
-func (b *Bus) ReserveAndPublishIn(ctx context.Context, s *ent.Scoped, ev reservableEvent, prepare func(ctx context.Context, available bool) (publish bool, err error)) error {
+func (b *Bus) ReserveAndPublishIn(ctx context.Context, s *scoped.Scoped, ev reservableEvent, prepare func(ctx context.Context, available bool) (publish bool, err error)) error {
 	pub, err := b.publisherOf(s)
 	if err != nil {
 		return err

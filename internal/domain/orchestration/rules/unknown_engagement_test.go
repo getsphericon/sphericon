@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies"
@@ -22,7 +23,7 @@ import (
 // tracking.
 func TestARuleWithAnEngagementCountDoesNotFireForAnUntrackedContact(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.MassiveID)
+	s := scoped.New(env.DB, fixtures.MassiveID)
 	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), testhelper.Module[*notifies.Module](env), time.Now)
 	checkIn := func(sourceID string) []int64 {
 		t.Helper()

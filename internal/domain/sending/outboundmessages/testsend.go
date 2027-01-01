@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/messagesurface"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/ratelimit"
@@ -92,7 +93,7 @@ type BroadcastTest struct {
 // Refused Test send is ErrHeld or ErrTestRefused made With the reason worded by Detail, and content
 // that does not render is emailrender.ErrInvalidContent with its reason, so every surface answers a
 // refused preview the same way; a Broadcast of another Channel is ErrNoTestSend.
-func (m *Module) SendEmailBroadcastTest(ctx context.Context, s *ent.Scoped, b BroadcastTest, to EmailTestAddress) (Result, error) {
+func (m *Module) SendEmailBroadcastTest(ctx context.Context, s *scoped.Scoped, b BroadcastTest, to EmailTestAddress) (Result, error) {
 	content, ok := b.Content.(EmailContent)
 	if !ok {
 		return Result{}, ErrNoTestSend
@@ -127,7 +128,7 @@ type SMSTestAddress struct {
 // author to preview it, through its Integration: ErrTestPhoneInvalid unless to.Phone is a number
 // with its country code, and ErrTestOtherPhone when to.EmailOnly is set (ADR 0132). It is held and
 // refused as SendEmailBroadcastTest is; a Broadcast of another Channel is ErrNoTestSend.
-func (m *Module) SendSMSBroadcastTest(ctx context.Context, s *ent.Scoped, b BroadcastTest, to SMSTestAddress) error {
+func (m *Module) SendSMSBroadcastTest(ctx context.Context, s *scoped.Scoped, b BroadcastTest, to SMSTestAddress) error {
 	content, ok := b.Content.(SMSContent)
 	if !ok {
 		return ErrNoTestSend
@@ -151,7 +152,7 @@ func (m *Module) SendSMSBroadcastTest(ctx context.Context, s *ent.Scoped, b Broa
 // provider is read as it came, never classified: it holds nothing, defers nothing and suppresses no
 // number, it is the author's ErrTestRefused, with the provider's words when it gave any
 // (providerRefusal). Content that does not render is emailrender.ErrInvalidContent.
-func (m *Module) sendPhoneTest(ctx context.Context, s *ent.Scoped, content Content, to string, integrationID *int64) error {
+func (m *Module) sendPhoneTest(ctx context.Context, s *scoped.Scoped, content Content, to string, integrationID *int64) error {
 	ws, err := workspace(ctx, s)
 	if err != nil {
 		return err
@@ -210,7 +211,7 @@ func testVariables(email string) map[string]any {
 
 // SendEmailSetupTest tries the selected email Integration: a Test send of fixed content, with no
 // draft, written in the Workspace's Brand kit as it is now.
-func (m *Module) SendEmailSetupTest(ctx context.Context, s *ent.Scoped, integrationID int64, to string) (Result, error) {
+func (m *Module) SendEmailSetupTest(ctx context.Context, s *scoped.Scoped, integrationID int64, to string) (Result, error) {
 	kit, err := brandkits.New().Get(ctx, s)
 	if err != nil {
 		return Result{}, fmt.Errorf("outbound: the brand of a setup test: %w", err)
@@ -227,7 +228,7 @@ func (m *Module) SendEmailSetupTest(ctx context.Context, s *ent.Scoped, integrat
 	})
 }
 
-func (m *Module) sendEmailTest(ctx context.Context, s *ent.Scoped, req TestRequest) (Result, error) {
+func (m *Module) sendEmailTest(ctx context.Context, s *scoped.Scoped, req TestRequest) (Result, error) {
 	res, err := m.SendTest(ctx, s, req)
 	if err != nil {
 		return Result{}, err
@@ -260,7 +261,7 @@ func (m *Module) sendEmailTest(ctx context.Context, s *ent.Scoped, req TestReque
 // made: the error is a *ratelimit.WaitError that says when a slot frees. A route that keeps its mail (a Test inbox) takes the Test send itself and
 // the Result is Captured; a named Integration that cannot send holds it (no_integration). The
 // route is resolved once and decides both: no other module decides which sender a Test send uses.
-func (m *Module) SendTest(ctx context.Context, s *ent.Scoped, req TestRequest) (Result, error) {
+func (m *Module) SendTest(ctx context.Context, s *scoped.Scoped, req TestRequest) (Result, error) {
 	ws, err := workspace(ctx, s)
 	if err != nil {
 		return Result{}, err
@@ -312,7 +313,7 @@ func (m *Module) SendTest(ctx context.Context, s *ent.Scoped, req TestRequest) (
 // route that keeps its mail takes the Test send itself, so it is captured; a named Integration that
 // cannot send is no reason for the System sender, and the gate holds the Test send as it holds a
 // real one.
-func (m *Module) systemStandsIn(ctx context.Context, s *ent.Scoped, route Route, integrationID *int64) (bool, error) {
+func (m *Module) systemStandsIn(ctx context.Context, s *scoped.Scoped, route Route, integrationID *int64) (bool, error) {
 	anyVerified, err := s.SendingDomain().Query().Where(sendingdomains.Verified()).Exist(ctx)
 	if err != nil {
 		return false, fmt.Errorf("outbound: check sending domains: %w", err)
@@ -340,7 +341,7 @@ func failedContent(err error) (Result, error) {
 // fallback lines, the one-click List-Unsubscribe, the wrapped links and the open pixel, every token
 // inert, and the text part made from the final HTML. It adds no Link identity token, which names a
 // Contact it has not. The Test send and the Preview share it with the send's own render.
-func (m *Module) renderForShow(ctx context.Context, s *ent.Scoped, ws *ent.Workspace, content EmailContent, variables map[string]any, to string) (messaging.EmailMessage, error) {
+func (m *Module) renderForShow(ctx context.Context, s *scoped.Scoped, ws *ent.Workspace, content EmailContent, variables map[string]any, to string) (messaging.EmailMessage, error) {
 	return m.renderEmail(ctx, s, rendering{req: Request{inert: true, Content: content, Variables: variables, Ref: BroadcastRef{}}, dest: to, ws: ws}, true)
 }
 
@@ -349,7 +350,7 @@ func (m *Module) renderForShow(ctx context.Context, s *ent.Scoped, ws *ent.Works
 // address of a Test send. The subject is content's as written (a Test send adds its prefix). It
 // writes nothing, issues no live token and sends nothing. Content that does not render is
 // emailrender.ErrInvalidContent with its reason, as a Test send's is.
-func (m *Module) RenderForShow(ctx context.Context, s *ent.Scoped, content EmailContent) (messaging.EmailMessage, error) {
+func (m *Module) RenderForShow(ctx context.Context, s *scoped.Scoped, content EmailContent) (messaging.EmailMessage, error) {
 	ws, err := workspace(ctx, s)
 	if err != nil {
 		return messaging.EmailMessage{}, err
@@ -369,7 +370,7 @@ func (m *Module) RenderForShow(ctx context.Context, s *ent.Scoped, content Email
 // fix, so it is ErrTestRefused, as an SMS Test send's is; the cause, which may name the network the
 // server is in, stays in the error for the log and out of the refusal's message. A failure of the
 // System sender is the Instance's and is returned as the error it is, and so is a cancelled request.
-func (m *TestDelivery) sendTestMessage(ctx context.Context, s *ent.Scoped, route Route, as sendAs, msg messaging.EmailMessage, to string) (Result, error) {
+func (m *TestDelivery) sendTestMessage(ctx context.Context, s *scoped.Scoped, route Route, as sendAs, msg messaging.EmailMessage, to string) (Result, error) {
 	var pending *ent.TestSendReceipt
 	if route.DeliversOutside() && route.Integration != nil {
 		row, err := s.TestSendReceipt().Create().SetIntegrationID(route.Integration.ID).
@@ -402,14 +403,14 @@ var testNotTaken = i18n.Msg(i18n.ReasonsTestNotTaken, nil)
 
 // askingUser is the User a Test send is asked for by: the scope's actor when it is a User. Any other
 // actor (an API token, MCP's Agent connection) is no User a Test send from the System sender may go to.
-func askingUser(s *ent.Scoped) (int64, bool) {
+func askingUser(s *scoped.Scoped) (int64, bool) {
 	id, err := events.UserOf(s.Actor())
 	return id, err == nil && id != 0
 }
 
 // sendTestFromSystem is the Test send of a Workspace with no verified Sending domain, past the
 // Workspace freeze, asked for by the User userID.
-func (m *Module) sendTestFromSystem(ctx context.Context, s *ent.Scoped, ws *ent.Workspace, req TestRequest, userID int64) (Result, error) {
+func (m *Module) sendTestFromSystem(ctx context.Context, s *scoped.Scoped, ws *ent.Workspace, req TestRequest, userID int64) (Result, error) {
 	asker, err := m.users.User(ctx, userID)
 	if err != nil {
 		return Result{}, fmt.Errorf("outbound: the user who asks for a test send: %w", err)
@@ -452,7 +453,7 @@ func (m *Module) sendTestFromSystem(ctx context.Context, s *ent.Scoped, ws *ent.
 // the Brand kit's style when it names none, shown as a marketing send renders it (ADR 0256): the
 // footer and its fallback lines, the wrapped links and the pixel, every token inert. A document or
 // style the Email blocks refuse is the save's refusal. It writes nothing.
-func (m *Module) PreviewEmail(ctx context.Context, s *ent.Scoped, in brandkits.PreviewInput) (string, error) {
+func (m *Module) PreviewEmail(ctx context.Context, s *scoped.Scoped, in brandkits.PreviewInput) (string, error) {
 	body, err := brandkits.New().Preview(ctx, s, in)
 	if err != nil {
 		return "", err

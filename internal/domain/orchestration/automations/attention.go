@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/automationrun"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
@@ -37,7 +38,7 @@ type Unsendable struct {
 // depends only on the step's Channel and the Integration it names (or that Channel's default), and
 // the send path is asked once per such pair, not once per step. Nothing stores when a route began
 // to hold. The Automation list reads the same answer for its page (holdsOf).
-func (m *Module) CannotSend(ctx context.Context, s *ent.Scoped, ws *ent.Workspace) ([]Unsendable, error) {
+func (m *Module) CannotSend(ctx context.Context, s *scoped.Scoped, ws *ent.Workspace) ([]Unsendable, error) {
 	live, err := s.Automation().Query().
 		Where(automation.ActivityStateEQ(definitionstate.ActivityStateActive), automation.HasLiveVersion()).
 		WithLiveVersion().
@@ -52,7 +53,7 @@ func (m *Module) CannotSend(ctx context.Context, s *ent.Scoped, ws *ent.Workspac
 // unsendable is CannotSend's answer for the active Automations as, each with its live version loaded;
 // one without a send step is never in it. A Hold of the Send route ranks above the template Hold of a
 // step: the send path decides it first.
-func (m *Module) unsendable(ctx context.Context, s *ent.Scoped, ws *ent.Workspace, as []*ent.Automation) ([]Unsendable, error) {
+func (m *Module) unsendable(ctx context.Context, s *scoped.Scoped, ws *ent.Workspace, as []*ent.Automation) ([]Unsendable, error) {
 	templates, err := m.out.AutomationTemplateHolds(ctx, s, lo.Map(as, func(a *ent.Automation, _ int) int64 { return a.ID }))
 	if err != nil {
 		return nil, err
@@ -94,7 +95,7 @@ type routeHolds struct {
 }
 
 // of is the reason of its own source that holds the route of the step st, "" for none.
-func (r routeHolds) of(ctx context.Context, s *ent.Scoped, st *SendStep) (holdreason.Reason, error) {
+func (r routeHolds) of(ctx context.Context, s *scoped.Scoped, st *SendStep) (holdreason.Reason, error) {
 	key := st.route()
 	hold, asked := r.holdOf[key]
 	if !asked {
@@ -137,7 +138,7 @@ type failedGroup struct {
 // failedRunsQuery is the Enrollments that failed at or after since, of the kept Automations only:
 // an archived Automation has none (ADR 0099). Needs attention reads all of them; the Automation
 // list narrows the query to its page.
-func failedRunsQuery(s *ent.Scoped, since time.Time) *ent.AutomationRunQuery {
+func failedRunsQuery(s *scoped.Scoped, since time.Time) *ent.AutomationRunQuery {
 	return s.AutomationRun().Query().
 		Where(
 			automationrun.ProgressStateEQ(runstate.ProgressStateFailed),
@@ -159,7 +160,7 @@ func failedGroups(ctx context.Context, q *ent.AutomationRunQuery) ([]failedGroup
 // FailedRunsSince reads, per kept Automation, the runs that failed at or after since, counted and
 // dated by the first of them. An archived Automation's failed runs are left out (ADR 0099), as an
 // archived Broadcast's failure asks for no attention.
-func (m *Module) FailedRunsSince(ctx context.Context, s *ent.Scoped, since time.Time) ([]FailedRuns, error) {
+func (m *Module) FailedRunsSince(ctx context.Context, s *scoped.Scoped, since time.Time) ([]FailedRuns, error) {
 	groups, err := failedGroups(ctx, failedRunsQuery(s, since))
 	if err != nil || len(groups) == 0 {
 		return nil, err

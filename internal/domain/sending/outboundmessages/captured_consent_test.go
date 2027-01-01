@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/confirmation"
 	"github.com/getsphericon/sphericon/ent/consentstamp"
 	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
@@ -31,7 +32,7 @@ import (
 func TestACapturedClickCountsOnlyForACapturedSend(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.DomOptInID)
+	s := scoped.New(env.DB, fixtures.DomOptInID)
 	confirm := func(captured bool) {
 		t.Helper()
 		target := linktarget.Confirmation{
@@ -85,7 +86,7 @@ func TestACapturedClickCountsOnlyForACapturedSend(t *testing.T) {
 func TestACapturedSendTakesACapturedConfirmation(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.DomOptInID)
+	s := scoped.New(env.DB, fixtures.DomOptInID)
 	target := linktarget.Confirmation{
 		WorkspaceID: fixtures.DomOptInID, ContactID: fixtures.ContactDomOptInID,
 		Destination: fixtures.ContactDomOptInEmail, Captured: true,
@@ -104,7 +105,7 @@ func TestACapturedSendTakesACapturedConfirmation(t *testing.T) {
 // standing for every send that delivers outside, whatever makes the send (ADR 0058).
 func TestACapturedReturnLeavesTheOptOutStandingForADeliveredSend(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	const address = fixtures.ContactUnsubscribedEverythingEmail
 	returnBy := func(captured bool) {
 		t.Helper()
@@ -182,7 +183,7 @@ func TestACapturedReturnLeavesTheOptOutStandingForADeliveredSend(t *testing.T) {
 func TestACapturedTrackingGrantTracksCapturedSendsAlone(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.JcNoTrackID)
+	s := scoped.New(env.DB, fixtures.JcNoTrackID)
 	target := linktarget.Unsubscribe{
 		WorkspaceID: fixtures.JcNoTrackID, Channel: channels.Email,
 		Destination: fixtures.ContactJcNoTrackAliceEmail, Captured: true,

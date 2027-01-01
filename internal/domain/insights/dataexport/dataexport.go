@@ -27,6 +27,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/ent/tag"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
@@ -83,12 +84,12 @@ type OpenInput struct {
 // a `contact.export` Audit entry of the scope's actor, naming the Contact, before any chunk too
 // (ADR 0022, ADR 0138). The Contact and every member are read through s, so nothing outside the
 // Workspace can appear.
-func (e *Exporter) Open(ctx context.Context, s *ent.Scoped, in OpenInput) (Download, error) {
+func (e *Exporter) Open(ctx context.Context, s *scoped.Scoped, in OpenInput) (Download, error) {
 	c, err := find(ctx, s, in.ID, in.Email)
 	if err != nil {
 		return Download{}, err
 	}
-	err = e.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+	err = e.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		return e.bus.RecordAuditIn(ctx, ts, &events.AuditEntry{
 			WorkspaceID: ts.WorkspaceID(),
 			Actor:       ts.Actor(),
@@ -104,7 +105,7 @@ func (e *Exporter) Open(ctx context.Context, s *ent.Scoped, in OpenInput) (Downl
 }
 
 // find resolves the Contact to export.
-func find(ctx context.Context, s *ent.Scoped, id *int64, email *string) (*ent.Contact, error) {
+func find(ctx context.Context, s *scoped.Scoped, id *int64, email *string) (*ent.Contact, error) {
 	if (id == nil) == (email == nil) {
 		return nil, ErrIdentifier
 	}
@@ -124,7 +125,7 @@ func find(ctx context.Context, s *ent.Scoped, id *int64, email *string) (*ent.Co
 }
 
 // chunks yields the export of c.
-func chunks(ctx context.Context, s *ent.Scoped, m Mapper, c *ent.Contact) iter.Seq2[[]byte, error] {
+func chunks(ctx context.Context, s *scoped.Scoped, m Mapper, c *ent.Contact) iter.Seq2[[]byte, error] {
 	return func(yield func([]byte, error) bool) {
 		err := export(ctx, s, m, &streamWriter{yield: yield}, c)
 		if err != nil && !errors.Is(err, errStopped) {
@@ -133,7 +134,7 @@ func chunks(ctx context.Context, s *ent.Scoped, m Mapper, c *ent.Contact) iter.S
 	}
 }
 
-func export(ctx context.Context, s *ent.Scoped, m Mapper, sw *streamWriter, c *ent.Contact) error {
+func export(ctx context.Context, s *scoped.Scoped, m Mapper, sw *streamWriter, c *ent.Contact) error {
 	visitors, err := s.Visitor().Query().Where(visitor.ContactID(c.ID)).WithEventSource().Order(ent.Asc(visitor.FieldID)).All(ctx)
 	if err != nil {
 		return err

@@ -9,6 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/onsiteform"
 	"github.com/getsphericon/sphericon/ent/onsiteformversion"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
@@ -45,7 +46,7 @@ type PublicContent struct {
 	Content onsiteformdef.Content
 }
 
-func (*Module) PublicList(ctx context.Context, s *ent.Scoped) ([]PublicForm, error) {
+func (*Module) PublicList(ctx context.Context, s *scoped.Scoped) ([]PublicForm, error) {
 	versions, err := liveVersions(s).
 		Select(onsiteformversion.FieldOnsiteFormID, onsiteformversion.FieldPublishedAt, onsiteformversion.FieldAudience, onsiteformversion.FieldDisplayRules).
 		WithOnsiteForm(func(q *ent.OnsiteFormQuery) { q.Select(onsiteform.FieldFormat) }).
@@ -85,7 +86,7 @@ func (*Module) PublicList(ctx context.Context, s *ent.Scoped) ([]PublicForm, err
 	return forms, nil
 }
 
-func (*Module) PublicVersion(ctx context.Context, s *ent.Scoped, id, version int64) (PublicContent, error) {
+func (*Module) PublicVersion(ctx context.Context, s *scoped.Scoped, id, version int64) (PublicContent, error) {
 	row, err := liveVersions(s).Where(onsiteformversion.ID(version), onsiteformversion.OnsiteFormID(id)).
 		Select(onsiteformversion.FieldContent).Only(ctx)
 	if err != nil {
@@ -94,7 +95,7 @@ func (*Module) PublicVersion(ctx context.Context, s *ent.Scoped, id, version int
 	return PublicContent{ID: convert.ID[string](id), Version: convert.ID[string](version), Content: row.Content}, nil
 }
 
-func liveVersions(s *ent.Scoped) *ent.OnsiteFormVersionQuery {
+func liveVersions(s *scoped.Scoped) *ent.OnsiteFormVersionQuery {
 	return s.OnsiteFormVersion().Query().Where(
 		onsiteformversion.PublicationStateEQ(definitionstate.PublicationStateLive),
 		onsiteformversion.PublishedAtNotNil(),

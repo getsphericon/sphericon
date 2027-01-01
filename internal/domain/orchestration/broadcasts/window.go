@@ -6,6 +6,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/stateless/localdue"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -54,7 +55,7 @@ type OutsideWindow struct {
 // not held, so it counts in neither. A Channel no window holds (email, Telegram) holds none. A
 // Condition that does not compile is ErrAudienceUncountable, a Segment or version that is not there
 // the refusal of the Segments module.
-func (m *Module) OutsideWindow(ctx context.Context, s *ent.Scoped, in WindowInput) (OutsideWindow, error) {
+func (m *Module) OutsideWindow(ctx context.Context, s *scoped.Scoped, in WindowInput) (OutsideWindow, error) {
 	// The schedule is read before the Channel is weighed: a value that names no moment is refused on
 	// every Channel, one no window holds too.
 	at := m.now()

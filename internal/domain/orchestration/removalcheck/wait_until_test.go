@@ -5,7 +5,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/removalcheck"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -18,7 +18,7 @@ import (
 // would never come.
 func TestACustomFieldAWaitUntilNamesIsRefusedARetypeNamingTheAutomation(t *testing.T) {
 	env := testhelper.Setup(t)
-	refused := underLock(t, env, fixtures.DefinitionsID, func(s *ent.WorkspaceLocked) error {
+	refused := underLock(t, env, fixtures.DefinitionsID, func(s *scoped.WorkspaceLocked) error {
 		return testhelper.Module[*removalcheck.Module](env).CustomFieldRetype(t.Context(), s, fixtures.CustomFieldDefinitionsWaitUntilAtKey, customfieldtype.String)
 	})
 

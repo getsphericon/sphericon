@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
@@ -34,7 +35,7 @@ func ContentHoldSubscriber() events.Subscriber {
 			_, ok := ev.(*sendingevents.SmsBroadcastContentChanged)
 			return ok
 		},
-		Handle: func(ctx context.Context, s *ent.Scoped, _ events.Envelope, ev events.DomainEvent) error {
+		Handle: func(ctx context.Context, s *scoped.Scoped, _ events.Envelope, ev events.DomainEvent) error {
 			e, ok := ev.(*sendingevents.SmsBroadcastContentChanged)
 			if !ok {
 				return nil
@@ -44,7 +45,7 @@ func ContentHoldSubscriber() events.Subscriber {
 	}
 }
 
-func holdOnContentRefusal(ctx context.Context, s *ent.Scoped, id int64, at time.Time) error {
+func holdOnContentRefusal(ctx context.Context, s *scoped.Scoped, id int64, at time.Time) error {
 	_, err := s.Broadcast().Query().
 		Where(broadcast.ID(id), broadcast.ChannelEQ(channels.SMS), broadcast.SendStateEQ(sendstate.Sending),
 			broadcast.ContentAcceptedAtIsNil(), noReviewHold()).
@@ -96,14 +97,14 @@ func notHandedOver() predicate.BroadcastRecipient {
 }
 
 // reviewHoldBeforeDecision locks against the Hold until the pending recipient is decided or handed over.
-func reviewHoldBeforeDecision(row *ent.Broadcast) func(context.Context, *ent.Scoped) (*outboundmessages.Result, error) {
+func reviewHoldBeforeDecision(row *ent.Broadcast) func(context.Context, *scoped.Scoped) (*outboundmessages.Result, error) {
 	switch row.Channel {
 	case channels.Telegram:
 		return nil
 	case channels.SMS, channels.WhatsApp, channels.Email:
 	}
 	id := row.ID
-	return func(ctx context.Context, s *ent.Scoped) (*outboundmessages.Result, error) {
+	return func(ctx context.Context, s *scoped.Scoped) (*outboundmessages.Result, error) {
 		b, err := lockForReview(ctx, s, id)
 		if err != nil {
 			return nil, err
@@ -126,7 +127,7 @@ func heldForContent(b *ent.Broadcast) bool {
 
 // A shared lock lets concurrent sends proceed together but excludes a Hold
 // until the claim or hand-over commits.
-func lockForReview(ctx context.Context, s *ent.Scoped, id int64) (*ent.Broadcast, error) {
+func lockForReview(ctx context.Context, s *scoped.Scoped, id int64) (*ent.Broadcast, error) {
 	b, err := s.Broadcast().QueryWithArchived().Where(broadcast.ID(id)).
 		ForShare().
 		Select(broadcast.FieldID, broadcast.FieldHoldReason, broadcast.FieldContentHeldAt, broadcast.FieldBounceHeldAt, broadcast.FieldSendState).Only(ctx)

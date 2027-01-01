@@ -7,6 +7,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop/internal/automationstop"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
@@ -68,7 +69,7 @@ func (d EmailStopped) ContactID() int64 { return d.stop.ContactID }
 // twice. An opt-out older than the address's opt-out state (a later return stands, ADR 0154)
 // changes nothing and is recorded as contact.consent_superseded for the Contact holding the address. Run it
 // inside the bus transaction s is bound to.
-func (m *Module) StopEmail(ctx context.Context, s *ent.Scoped, st EmailStop) (EmailStopped, error) {
+func (m *Module) StopEmail(ctx context.Context, s *scoped.Scoped, st EmailStop) (EmailStopped, error) {
 	via, err := viaOf(st.Via)
 	if err != nil {
 		return EmailStopped{}, err
@@ -101,7 +102,7 @@ func (m *Module) StopEmail(ctx context.Context, s *ent.Scoped, st EmailStop) (Em
 // PublishEmailStop records email.unsubscribed for an opt-out StopEmail wrote, with how and when it
 // was made, the ids it names and the Automation of an Automation's source; one that wrote nothing
 // records nothing. Run it inside the bus transaction of the stop.
-func (m *Module) PublishEmailStop(ctx context.Context, s *ent.Scoped, d EmailStopped) error {
+func (m *Module) PublishEmailStop(ctx context.Context, s *scoped.Scoped, d EmailStopped) error {
 	if !d.recorded {
 		return nil
 	}
@@ -122,7 +123,7 @@ func (m *Module) PublishEmailStop(ctx context.Context, s *ent.Scoped, d EmailSto
 // than a link in a message (by hand or brought by an import): of the address in, attributed to the
 // Contact whose address it is, if any, and to no message. The zero time is now. Run it inside the
 // bus transaction s is bound to, and PublishEmailStop after it.
-func (m *Module) stopEmailByHand(ctx context.Context, s *ent.Scoped, in HandStop) (EmailStopped, error) {
+func (m *Module) stopEmailByHand(ctx context.Context, s *scoped.Scoped, in HandStop) (EmailStopped, error) {
 	dest, err := unsubscribes.EmailDestination(in.Destination)
 	if err != nil {
 		return EmailStopped{}, err
@@ -140,7 +141,7 @@ func (m *Module) stopEmailByHand(ctx context.Context, s *ent.Scoped, in HandStop
 // `broadcasts` or a Topic. The unsubscribe use case validates an Automation source before
 // recording it. A Workspace being erased records nothing. It returns the opt-out, not found when none stands: one
 // older than the address's return changes nothing (ADR 0154). Idempotent.
-func (m *Module) EmailUnsubscribe(ctx context.Context, s *ent.Scoped, in HandStop) (*ent.Unsubscribe, error) {
+func (m *Module) EmailUnsubscribe(ctx context.Context, s *scoped.Scoped, in HandStop) (*ent.Unsubscribe, error) {
 	dest, err := unsubscribes.EmailDestination(in.Destination)
 	if err != nil {
 		return nil, err
@@ -153,7 +154,7 @@ func (m *Module) EmailUnsubscribe(ctx context.Context, s *ent.Scoped, in HandSto
 
 // RecordEmailByHand records an email opt-out from the source allowed by EmailUnsubscribe, at the
 // Instance's current time. It does not read the row back.
-func (m *Module) RecordEmailByHand(ctx context.Context, s *ent.Scoped, in HandStop) error {
+func (m *Module) RecordEmailByHand(ctx context.Context, s *scoped.Scoped, in HandStop) error {
 	in.At = m.now()
 	return m.recordOrdinaryEmailStop(ctx, s, in)
 }
@@ -161,7 +162,7 @@ func (m *Module) RecordEmailByHand(ctx context.Context, s *ent.Scoped, in HandSt
 // EmailUnsubscribeIn is EmailUnsubscribe inside the bus transaction ts is bound to, for a caller that
 // writes the Contact in the same transaction: one of its own would wait for the rows ts holds. It
 // does not read the row back.
-func (m *Module) EmailUnsubscribeIn(ctx context.Context, ts *ent.Scoped, in HandStop) error {
+func (m *Module) EmailUnsubscribeIn(ctx context.Context, ts *scoped.Scoped, in HandStop) error {
 	if err := m.checkOrdinaryEmailStop(ctx, ts, in); err != nil {
 		return err
 	}
@@ -171,7 +172,7 @@ func (m *Module) EmailUnsubscribeIn(ctx context.Context, ts *ent.Scoped, in Hand
 // UnsubscribedInStoreIn is EmailUnsubscribeIn for what the store (a Provider and its account) says
 // of the address. A zero in.At is a store that says no time: it opts out only if the store did not
 // say so the last time (ADR 0384).
-func (m *Module) UnsubscribedInStoreIn(ctx context.Context, ts *ent.Scoped, in HandStop, store string) error {
+func (m *Module) UnsubscribedInStoreIn(ctx context.Context, ts *scoped.Scoped, in HandStop, store string) error {
 	key, erased, err := m.storeKey(ctx, ts, in.Destination)
 	if err != nil || erased {
 		return err
@@ -185,7 +186,7 @@ func (m *Module) UnsubscribedInStoreIn(ctx context.Context, ts *ent.Scoped, in H
 
 // NotRefusedInStoreIn keeps that the store does not say the address refuses, so its next refusal
 // counts. Many stores never say that a person is subscribed. It changes no consent. Run it inside the bus transaction ts is bound to.
-func (m *Module) NotRefusedInStoreIn(ctx context.Context, ts *ent.Scoped, destination, store string) error {
+func (m *Module) NotRefusedInStoreIn(ctx context.Context, ts *scoped.Scoped, destination, store string) error {
 	key, erased, err := m.storeKey(ctx, ts, destination)
 	if err != nil || erased {
 		return err
@@ -195,7 +196,7 @@ func (m *Module) NotRefusedInStoreIn(ctx context.Context, ts *ent.Scoped, destin
 
 // storeKey is the stamp that keeps what stores say of destination, and whether the Workspace is
 // being erased, which records nothing.
-func (m *Module) storeKey(ctx context.Context, ts *ent.Scoped, destination string) (consentstamps.Key, bool, error) {
+func (m *Module) storeKey(ctx context.Context, ts *scoped.Scoped, destination string) (consentstamps.Key, bool, error) {
 	dest, err := unsubscribes.EmailDestination(destination)
 	if err != nil {
 		return consentstamps.Key{}, false, err
@@ -204,7 +205,7 @@ func (m *Module) storeKey(ctx context.Context, ts *ent.Scoped, destination strin
 	return consentstamps.Everything(channels.Email, dest.String()), erased, err
 }
 
-func (m *Module) recordOrdinaryEmailStop(ctx context.Context, s *ent.Scoped, in HandStop) error {
+func (m *Module) recordOrdinaryEmailStop(ctx context.Context, s *scoped.Scoped, in HandStop) error {
 	if err := m.checkOrdinaryEmailStop(ctx, s, in); err != nil {
 		return err
 	}
@@ -212,7 +213,7 @@ func (m *Module) recordOrdinaryEmailStop(ctx context.Context, s *ent.Scoped, in 
 }
 
 // checkOrdinaryEmailStop refuses a source EmailUnsubscribe does not take and an unknown Topic.
-func (m *Module) checkOrdinaryEmailStop(ctx context.Context, s *ent.Scoped, in HandStop) error {
+func (m *Module) checkOrdinaryEmailStop(ctx context.Context, s *scoped.Scoped, in HandStop) error {
 	if !AcceptsHand(channels.Email, in.Source, in.Via) {
 		return fmt.Errorf("channelstop: an email opt-out by another route is of everything, broadcasts or a topic, not %q", in.Source.String())
 	}
@@ -224,7 +225,7 @@ var ErrUnknownTopic = validation.RefuseField(fieldname.SendingSource, "consent: 
 
 // RequireHandTopic checks that a Topic source belongs to the Workspace. An archived Topic still
 // accepts an opt-out.
-func (m *Module) RequireHandTopic(ctx context.Context, s *ent.Scoped, source sendingsource.Source) error {
+func (m *Module) RequireHandTopic(ctx context.Context, s *scoped.Scoped, source sendingsource.Source) error {
 	topicID, isTopic := source.TopicID()
 	if !isTopic {
 		return nil
@@ -241,7 +242,7 @@ func (m *Module) RequireHandTopic(ctx context.Context, s *ent.Scoped, source sen
 
 // RecordAutomationEmailByHand records the checked Automation's email opt-out. Only the unchecked
 // subpackage can supply a checked Automation source, after the use case validates it.
-func (m *Module) RecordAutomationEmailByHand(ctx context.Context, s *ent.Scoped, in HandStop, checked automationstop.Checked) error {
+func (m *Module) RecordAutomationEmailByHand(ctx context.Context, s *scoped.Scoped, in HandStop, checked automationstop.Checked) error {
 	in.Source = checked.SourceFor(in.Source)
 	if err := validation.RequireSendingSource(in.Source); err != nil {
 		return err
@@ -250,14 +251,14 @@ func (m *Module) RecordAutomationEmailByHand(ctx context.Context, s *ent.Scoped,
 	return m.recordEmailHand(ctx, s, in)
 }
 
-func (m *Module) recordEmailHand(ctx context.Context, s *ent.Scoped, in HandStop) error {
-	return m.bus.WithinScopedTx(ctx, events.Ingest(s), func(ts *ent.Scoped) error {
+func (m *Module) recordEmailHand(ctx context.Context, s *scoped.Scoped, in HandStop) error {
+	return m.bus.WithinScopedTx(ctx, events.Ingest(s), func(ts *scoped.Scoped) error {
 		return m.recordEmailHandIn(ctx, ts, in)
 	})
 }
 
 // recordEmailHandIn is recordEmailHand inside the bus transaction ts is bound to.
-func (m *Module) recordEmailHandIn(ctx context.Context, ts *ent.Scoped, in HandStop) error {
+func (m *Module) recordEmailHandIn(ctx context.Context, ts *scoped.Scoped, in HandStop) error {
 	erased, err := workspaces.NewErasures().Erased(ctx, ts)
 	if err != nil || erased {
 		return err

@@ -5,7 +5,7 @@
 // on how a credential is stored, what is refused or what is shown. Deleting one is the use case
 // internal/usecase/integrationdeletion, which checks its Live use first (ADR 0102).
 //
-// Handlers hand in a *ent.Scoped and domain-typed input (not their DTOs) and get back
+// Handlers hand in a *scoped.Scoped and domain-typed input (not their DTOs) and get back
 // the View or a domain error: a validation refusal (a 400), ErrDefaultConflict (a 409), or
 // ErrNotFound for an unknown id.
 package integrations
@@ -28,6 +28,7 @@ import (
 	entconnection "github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
@@ -134,7 +135,7 @@ func New(bus *events.Bus, cipher *secrets.Cipher, accounts *connections.Module, 
 
 // SealedConfig is the sealed settings of the Integration id as they stand now, a deleted one's
 // among them: what a send reads again when its account was rewritten beside it (ADR 0349).
-func (m *Module) SealedConfig(ctx context.Context, s *ent.Scoped, id int64) (string, error) {
+func (m *Module) SealedConfig(ctx context.Context, s *scoped.Scoped, id int64) (string, error) {
 	row, err := s.Integration().QueryWithDiscarded().Where(integration.ID(id)).Select(integration.FieldConfigEncrypted).Only(ctx)
 	if err != nil {
 		return "", err
@@ -144,11 +145,11 @@ func (m *Module) SealedConfig(ctx context.Context, s *ent.Scoped, id int64) (str
 
 // Get returns one Integration of the Workspace, with its provider state (ADR 0168). An unknown id
 // is ErrNotFound.
-func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (*ent.Integration, error) {
+func (m *Module) Get(ctx context.Context, s *scoped.Scoped, id int64) (*ent.Integration, error) {
 	return get(ctx, s, id)
 }
 
-func get(ctx context.Context, s *ent.Scoped, id int64) (*ent.Integration, error) {
+func get(ctx context.Context, s *scoped.Scoped, id int64) (*ent.Integration, error) {
 	row, err := withStateByID(ctx, s, id)
 	if err != nil {
 		return nil, db.NotFoundAs(err, ErrNotFound)
@@ -158,7 +159,7 @@ func get(ctx context.Context, s *ent.Scoped, id int64) (*ent.Integration, error)
 
 // editable returns the Integration of the id for its owner to change. A deleted one is read, never
 // changed (ADR 0100): it is ErrNotFound, as an unknown id is.
-func (m *Module) editable(ctx context.Context, s *ent.Scoped, id int64) (*ent.Integration, error) {
+func (m *Module) editable(ctx context.Context, s *scoped.Scoped, id int64) (*ent.Integration, error) {
 	row, err := m.Get(ctx, s, id)
 	if err != nil {
 		return nil, err
@@ -204,18 +205,18 @@ type UpdateInput struct {
 }
 
 // Create validates and stores an Integration, sealing its credentials, and answers its View.
-func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (View, error) {
+func (m *Module) Create(ctx context.Context, s *scoped.Scoped, in CreateInput) (View, error) {
 	return m.create(ctx, s, in, nil)
 }
 
 // createOnAccount stores the sender with the account it sends through, which the same transaction
 // inserts.
-func (m *Module) createOnAccount(ctx context.Context, s *ent.Scoped, in CreateInput, account *connections.PreparedAccount) (View, error) {
+func (m *Module) createOnAccount(ctx context.Context, s *scoped.Scoped, in CreateInput, account *connections.PreparedAccount) (View, error) {
 	in.Config = withPendingAccount(in.Config, account)
 	return m.create(ctx, s, in, account)
 }
 
-func (m *Module) create(ctx context.Context, s *ent.Scoped, in CreateInput, account *connections.PreparedAccount) (View, error) {
+func (m *Module) create(ctx context.Context, s *scoped.Scoped, in CreateInput, account *connections.PreparedAccount) (View, error) {
 	if account == nil {
 		if _, err := m.rewriteAccount(ctx, s, senderConnection(&in.Config)); err != nil {
 			return View{}, err
@@ -275,7 +276,7 @@ func (m *Module) create(ctx context.Context, s *ent.Scoped, in CreateInput, acco
 	}
 
 	var row *ent.Integration
-	insert := func(ts *ent.Scoped, resolveDefault func() (bool, error)) error {
+	insert := func(ts *scoped.Scoped, resolveDefault func() (bool, error)) error {
 		if err := m.refuseSenderOn(ctx, ts, use, senderConnection(&in.Config), 0); err != nil {
 			return err
 		}
@@ -340,11 +341,11 @@ type senderWrite struct {
 
 // writeSender holds the Workspace lock while choosing the default and committing the sender.
 // A sender of a Built-in provider that does not request the default needs only its own transaction.
-func (m *Module) writeSender(ctx context.Context, s *ent.Scoped, plan senderWrite, insert func(*ent.Scoped, func() (bool, error)) error) error {
+func (m *Module) writeSender(ctx context.Context, s *scoped.Scoped, plan senderWrite, insert func(*scoped.Scoped, func() (bool, error)) error) error {
 	if plan.input.IsDefault || !plan.builtIn {
 		// Choose the first Integration under the same Workspace lock that serializes new defaults
 		// with promotions and deletions (ADR 0108).
-		return m.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked) error {
+		return m.bus.WithinWorkspaceLockTx(ctx, s, func(wl *scoped.WorkspaceLocked) error {
 			if plan.account != nil {
 				account, err := m.connections.InsertAccount(ctx, wl, plan.account)
 				if err != nil {
@@ -368,13 +369,13 @@ func (m *Module) writeSender(ctx context.Context, s *ent.Scoped, plan senderWrit
 			})
 		})
 	}
-	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+	return m.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		return insert(ts, func() (bool, error) { return false, nil })
 	})
 }
 
 // requireSealedVersion is requireAccountVersion for a config an edit writes, none where it writes none.
-func (m *Module) requireSealedVersion(ctx context.Context, s *ent.Scoped, account *int64, sealed *string) error {
+func (m *Module) requireSealedVersion(ctx context.Context, s *scoped.Scoped, account *int64, sealed *string) error {
 	if sealed == nil {
 		return nil
 	}
@@ -389,7 +390,7 @@ func (m *Module) requireSealedVersion(ctx context.Context, s *ent.Scoped, accoun
 // Integration's, is ErrNotFound. An edit made on a revision the Integration has moved past is
 // ErrRevisionChanged (ADR 0119): refused before a provider is asked anything about new
 // credentials, and again by the write, which is conditional on it.
-func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateInput) (View, error) {
+func (m *Module) Update(ctx context.Context, s *scoped.Scoped, id int64, in UpdateInput) (View, error) {
 	row, err := m.editableRevision(ctx, s, id, in.Revision)
 	if err != nil {
 		return View{}, err
@@ -431,7 +432,7 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 	// reads under the lock. A deletion that holds it first leaves no row to edit.
 	var updated *ent.Integration
 	promote, _ := in.IsDefault.Get()
-	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked) error {
+	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(wl *scoped.WorkspaceLocked) error {
 		// Reload under the Workspace lock so key and webhook state describe the same revision.
 		var err error
 		row, err = m.editableRevision(ctx, wl.Scope(), id, in.Revision)
@@ -463,7 +464,7 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 		if err := m.requireSealedVersion(ctx, wl.Scope(), cmp.Or(connectionID, row.ConnectionID), sealed); err != nil {
 			return err
 		}
-		updated, err = m.saveEdit(ctx, wl, row, in.Revision, promote, func(upd *ent.IntegrationScopedUpdateOne) {
+		updated, err = m.saveEdit(ctx, wl, row, in.Revision, promote, func(upd *scoped.IntegrationScopedUpdateOne) {
 			applyEdit(upd, in, name, sealed, inb)
 			optional.Set(connectionID, upd.SetConnectionID)
 		})
@@ -501,7 +502,7 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 // rewriteBeforeEdit brings the stored settings of the account an edit of row writes to its current
 // version, and answers the sender and the revision the edit is then made on: the rewrite moves both
 // the config and the revision of the sender the caller read.
-func (m *Module) rewriteBeforeEdit(ctx context.Context, s *ent.Scoped, row *ent.Integration, account, revision *int64) (*ent.Integration, *int64, error) {
+func (m *Module) rewriteBeforeEdit(ctx context.Context, s *scoped.Scoped, row *ent.Integration, account, revision *int64) (*ent.Integration, *int64, error) {
 	moved, err := m.rewriteAccount(ctx, s, account)
 	if err != nil || !slices.Contains(moved, row.ID) {
 		return row, revision, err
@@ -513,7 +514,7 @@ func (m *Module) rewriteBeforeEdit(ctx context.Context, s *ent.Scoped, row *ent.
 	return row, revision, err
 }
 
-func (m *Module) editableRevision(ctx context.Context, s *ent.Scoped, id int64, revision *int64) (*ent.Integration, error) {
+func (m *Module) editableRevision(ctx context.Context, s *scoped.Scoped, id int64, revision *int64) (*ent.Integration, error) {
 	row, err := m.editable(ctx, s, id)
 	if err != nil {
 		return nil, err
@@ -524,7 +525,7 @@ func (m *Module) editableRevision(ctx context.Context, s *ent.Scoped, id int64, 
 	return row, nil
 }
 
-func (m *Module) checkSenderActivation(ctx context.Context, s *ent.Scoped, row *ent.Integration, in UpdateInput) error {
+func (m *Module) checkSenderActivation(ctx context.Context, s *scoped.Scoped, row *ent.Integration, in UpdateInput) error {
 	enabled := in.Enabled.Or(row.Enabled)
 	if !enabled {
 		return nil
@@ -541,7 +542,7 @@ func (m *Module) checkSenderActivation(ctx context.Context, s *ent.Scoped, row *
 
 // requireNewSender refuses a new enabled sender whose account does not offer its Channel: an account
 // the same write inserts answers from what was read to prepare it, any other is asked.
-func (m *Module) requireNewSender(ctx context.Context, s *ent.Scoped, channel channels.Channel, id *int64, account *connections.PreparedAccount) error {
+func (m *Module) requireNewSender(ctx context.Context, s *scoped.Scoped, channel channels.Channel, id *int64, account *connections.PreparedAccount) error {
 	field := validation.Nested(fieldname.Config, fieldname.ConnectionID)
 	if account == nil {
 		return m.requireSenderCapability(ctx, s, channel, id, field)
@@ -569,7 +570,7 @@ type askedEdit struct {
 // askAboutEdit asks the Provider every question the edit of row raises, the registration of its hook
 // among them, so a slow answer holds up no other write of the Workspace; requireStillAsked compares
 // what it was asked about under the lock.
-func (m *Module) askAboutEdit(ctx context.Context, s *ent.Scoped, kind providerKind, row *ent.Integration, in UpdateInput) (askedEdit, error) {
+func (m *Module) askAboutEdit(ctx context.Context, s *scoped.Scoped, kind providerKind, row *ent.Integration, in UpdateInput) (askedEdit, error) {
 	var asked askedEdit
 	// Refused before the Provider is asked anything, and again under the lock (editSender).
 	if err := m.refuseMovedSender(ctx, s, row, in.Config.Ptr()); err != nil {
@@ -598,7 +599,7 @@ func (m *Module) askAboutEdit(ctx context.Context, s *ent.Scoped, kind providerK
 }
 
 // askToReconnect registers the hook of an edit that enables the sender or moves it to another account.
-func (m *Module) askToReconnect(ctx context.Context, s *ent.Scoped, h hooked, row *ent.Integration, in UpdateInput, asked askedEdit) (askedEdit, error) {
+func (m *Module) askToReconnect(ctx context.Context, s *scoped.Scoped, h hooked, row *ent.Integration, in UpdateInput, asked askedEdit) (askedEdit, error) {
 	connectionID, _, connects := h.connects(row, in)
 	if !connects {
 		return asked, nil
@@ -613,14 +614,14 @@ func (m *Module) askToReconnect(ctx context.Context, s *ent.Scoped, h hooked, ro
 
 // requireStillAsked is ErrRevisionChanged when the sender or its account is no longer what the
 // Provider was asked about.
-func (m *Module) requireStillAsked(ctx context.Context, s *ent.Scoped, asked askedEdit, row *ent.Integration) error {
+func (m *Module) requireStillAsked(ctx context.Context, s *scoped.Scoped, asked askedEdit, row *ent.Integration) error {
 	if asked.read != nil && !sameSender(asked.read, row) {
 		return ErrRevisionChanged
 	}
 	return m.requireSameAccount(ctx, s, asked.basis)
 }
 
-func (m *Module) requireSenderCapability(ctx context.Context, s *ent.Scoped, channel channels.Channel, id *int64, field string) error {
+func (m *Module) requireSenderCapability(ctx context.Context, s *scoped.Scoped, channel channels.Channel, id *int64, field string) error {
 	if id == nil {
 		return nil
 	}
@@ -652,7 +653,7 @@ func sameSender(read, now *ent.Integration) bool {
 // accountBasis is the authorization of the account id as it stands when the Provider is about to be
 // asked about it, for requireSameAccount to compare when the answer is saved. It is nil for no
 // account, and for one that opens no authorization: there is nothing to ask with.
-func (m *Module) accountBasis(ctx context.Context, s *ent.Scoped, id *int64) (*connections.OpenedAccount, error) {
+func (m *Module) accountBasis(ctx context.Context, s *scoped.Scoped, id *int64) (*connections.OpenedAccount, error) {
 	if id == nil {
 		return nil, nil
 	}
@@ -668,7 +669,7 @@ func (m *Module) accountBasis(ctx context.Context, s *ent.Scoped, id *int64) (*c
 
 // requireSameAccount is ErrRevisionChanged when the account's authorization is no longer the one
 // basis holds, so an answer about other credentials is not saved.
-func (m *Module) requireSameAccount(ctx context.Context, s *ent.Scoped, basis *connections.OpenedAccount) error {
+func (m *Module) requireSameAccount(ctx context.Context, s *scoped.Scoped, basis *connections.OpenedAccount) error {
 	if basis == nil {
 		return nil
 	}
@@ -688,7 +689,7 @@ func (m *Module) requireSameAccount(ctx context.Context, s *ent.Scoped, basis *c
 // The write is made on revision (ADR 0119), and its miss is told at the write: a Delete that landed
 // meanwhile leaves no row to edit (ErrNotFound), and a write since the edit was read is
 // ErrRevisionChanged; a nil revision names none, and the last write wins (ADR 0205).
-func (m *Module) saveEdit(ctx context.Context, wl *ent.WorkspaceLocked, row *ent.Integration, revision *int64, promote bool, apply func(*ent.IntegrationScopedUpdateOne)) (*ent.Integration, error) {
+func (m *Module) saveEdit(ctx context.Context, wl *scoped.WorkspaceLocked, row *ent.Integration, revision *int64, promote bool, apply func(*scoped.IntegrationScopedUpdateOne)) (*ent.Integration, error) {
 	if promote {
 		if err := clearDefault(ctx, wl, row.Channel, row.ID); err != nil {
 			return nil, err
@@ -710,14 +711,14 @@ func (m *Module) saveEdit(ctx context.Context, wl *ent.WorkspaceLocked, row *ent
 
 // withStateByID reads the Integration id of the scope, deleted or not, with its provider state (ADR
 // 0168).
-func withStateByID(ctx context.Context, s *ent.Scoped, id int64) (*ent.Integration, error) {
+func withStateByID(ctx context.Context, s *scoped.Scoped, id int64) (*ent.Integration, error) {
 	return s.Integration().QueryWithDiscarded().Where(integration.ID(id)).WithProviderState().
 		WithConnection(func(q *ent.ConnectionQuery) { q.WithProviderState() }).Only(ctx)
 }
 
 // withState is the query of the scope's kept Integrations, each with its provider state (ADR 0168)
 // and the Connection it sends through with its own (ADR 0327).
-func withState(s *ent.Scoped) *ent.IntegrationQuery {
+func withState(s *scoped.Scoped) *ent.IntegrationQuery {
 	return s.Integration().Query().WithProviderState().WithConnection(func(q *ent.ConnectionQuery) { q.WithProviderState() })
 }
 
@@ -725,7 +726,7 @@ func withState(s *ent.Scoped) *ent.IntegrationQuery {
 // per-second side of what the provider reports (ADR 0023, ADR 0327): a provider just connected
 // again is held to its own rate. It stores nothing for a sender with no Connection or a provider
 // that names no rate this way.
-func (m *Module) reportRate(ctx context.Context, s *ent.Scoped, connectionID *int64, perSecond *int) error {
+func (m *Module) reportRate(ctx context.Context, s *scoped.Scoped, connectionID *int64, perSecond *int) error {
 	if connectionID == nil || perSecond == nil {
 		return nil
 	}
@@ -742,7 +743,7 @@ func refuseDiscarded(row *ent.Integration) error {
 
 // sealEditedConfig validates an edited provider config and seals it, nil when the edit sends
 // none.
-func (m *Module) sealEditedConfig(ctx context.Context, scope *ent.Scoped, row *ent.Integration, cfg *ConfigInput) (*string, error) {
+func (m *Module) sealEditedConfig(ctx context.Context, scope *scoped.Scoped, row *ent.Integration, cfg *ConfigInput) (*string, error) {
 	if cfg == nil {
 		return nil, nil
 	}
@@ -773,7 +774,7 @@ func (m *Module) sealEditedConfig(ctx context.Context, scope *ent.Scoped, row *e
 
 // applyEdit sets on upd what an Update changes: the validated name, the sealed config, the inbound
 // side and the plain settings the edit names.
-func applyEdit(upd *ent.IntegrationScopedUpdateOne, in UpdateInput, name, sealed *string, inb inboundSide) {
+func applyEdit(upd *scoped.IntegrationScopedUpdateOne, in UpdateInput, name, sealed *string, inb inboundSide) {
 	if name != nil {
 		upd.SetName(*name)
 	}
@@ -801,7 +802,7 @@ func refuse(field string, key i18n.ID, args map[string]any) error {
 // through on q, the transaction of the save, when its provider can report one (SES), so the lookup
 // is queued iff the save commits. Providers without a quota, and senders with no Connection, are
 // skipped.
-func (m *Module) discoverQuota(ctx context.Context, s *ent.Scoped, row *ent.Integration) error {
+func (m *Module) discoverQuota(ctx context.Context, s *scoped.Scoped, row *ent.Integration) error {
 	if row.ConnectionID == nil || !m.reportsQuota(ctx, row) {
 		return nil
 	}
@@ -810,7 +811,7 @@ func (m *Module) discoverQuota(ctx context.Context, s *ent.Scoped, row *ent.Inte
 
 // discoverAccountQuota is discoverQuota for a Connection whose credentials were just saved, which
 // has the readings of the old ones cleared (ADR 0327).
-func (m *Module) discoverAccountQuota(ctx context.Context, s *ent.Scoped, row *ent.Connection) error {
+func (m *Module) discoverAccountQuota(ctx context.Context, s *scoped.Scoped, row *ent.Connection) error {
 	if !slices.Contains(m.providerCatalog.PeriodicQuotaProviders(ctx), row.ProviderID) {
 		return nil
 	}
@@ -826,7 +827,7 @@ func (m *Module) reportsQuota(ctx context.Context, row *ent.Integration) bool {
 
 // clearDefault unsets the channel's default Integration unless it is promoted, the one about to be
 // made default (0 for a new one), under the Workspace's lock the promotion needs (ADR 0108).
-func clearDefault(ctx context.Context, l *ent.WorkspaceLocked, channel channels.Channel, promoted int64) error {
+func clearDefault(ctx context.Context, l *scoped.WorkspaceLocked, channel channels.Channel, promoted int64) error {
 	_, err := l.Integration().Update().
 		Where(integration.ChannelEQ(channel), integration.IsDefault(true), integration.IDNEQ(promoted)).
 		SetIsDefault(false).
@@ -836,7 +837,7 @@ func clearDefault(ctx context.Context, l *ent.WorkspaceLocked, channel channels.
 
 // marshal validates the sender's config, derives its Channel, and returns the cleartext JSON to
 // seal, its text trimmed.
-func (m *Module) marshal(ctx context.Context, s *ent.Scoped, in ConfigInput) (channels.Channel, []byte, error) {
+func (m *Module) marshal(ctx context.Context, s *scoped.Scoped, in ConfigInput) (channels.Channel, []byte, error) {
 	if in.Generic == nil {
 		return "", nil, configError(i18n.Msg(i18n.ErrorsIntegrationProviderUnsupported, nil))
 	}
@@ -851,7 +852,7 @@ func defaultName(c RedactedConfig) string {
 // prepareDefault chooses the Channel's first Integration or a requested default, and clears any
 // previous default in the same locked transaction. A Built-in provider's sender is the default only
 // when asked (ADR 0058, ADR 0319).
-func prepareDefault(ctx context.Context, wl *ent.WorkspaceLocked, builtIn bool, channel channels.Channel, asked bool) (bool, error) {
+func prepareDefault(ctx context.Context, wl *scoped.WorkspaceLocked, builtIn bool, channel channels.Channel, asked bool) (bool, error) {
 	if !asked && !builtIn {
 		// A Built-in provider's sender is not the default by itself, so it does not keep the first
 		// real sender of the Channel from being one (ADR 0319).
@@ -915,7 +916,7 @@ func senderConnection(in *ConfigInput) *int64 {
 // connectNewSender asks the Provider to point itself at a new sender, before the save: account is the
 // one the save inserts, nil for a sender of a saved Connection. It answers the settings to store and
 // what takes the registration back.
-func (m *Module) connectNewSender(ctx context.Context, s *ent.Scoped, h *hooked, config ConfigInput, c connection, account *connections.PreparedAccount) (plaintext []byte, hook *hookRegistration, err error) {
+func (m *Module) connectNewSender(ctx context.Context, s *scoped.Scoped, h *hooked, config ConfigInput, c connection, account *connections.PreparedAccount) (plaintext []byte, hook *hookRegistration, err error) {
 	byNumber := config.Generic != nil && config.Generic.Channel.KeepsCallbackSetup()
 	if (h == nil && !byNumber) || (h != nil && !c.enabled) || (account == nil && c.connectionID == nil) {
 		return c.plaintext, nil, nil
@@ -950,7 +951,7 @@ func (m *Module) connectNewSender(ctx context.Context, s *ent.Scoped, h *hooked,
 
 // askToSetCallbacks prepares the phone number an edit writes the config of: an SMS number's
 // callbacks are set now, a WhatsApp number's once it is saved (setWhatsAppCallbacks).
-func (m *Module) askToSetCallbacks(ctx context.Context, s *ent.Scoped, row *ent.Integration, cfg *ConfigInput, asked askedEdit) (askedEdit, error) {
+func (m *Module) askToSetCallbacks(ctx context.Context, s *scoped.Scoped, row *ent.Integration, cfg *ConfigInput, asked askedEdit) (askedEdit, error) {
 	connectionID := senderConnection(cfg)
 	if connectionID == nil || cfg.Generic == nil || !cfg.Generic.Channel.KeepsCallbackSetup() || asked.sealed == nil {
 		return asked, nil
@@ -986,7 +987,7 @@ func (m *Module) askToSetCallbacks(ctx context.Context, s *ent.Scoped, row *ent.
 	return asked, nil
 }
 
-func (m *Module) editSender(ctx context.Context, scope *ent.Scoped, row *ent.Integration, cfg *ConfigInput, asked askedEdit) (*int64, error) {
+func (m *Module) editSender(ctx context.Context, scope *scoped.Scoped, row *ent.Integration, cfg *ConfigInput, asked askedEdit) (*int64, error) {
 	if err := m.refuseMovedSender(ctx, scope, row, cfg); err != nil {
 		return nil, err
 	}
@@ -1011,7 +1012,7 @@ func (m *Module) editSender(ctx context.Context, scope *ent.Scoped, row *ent.Int
 	return senderConnection(cfg), nil
 }
 
-func saveNewSender(ctx context.Context, ts *ent.Scoped, create *ent.IntegrationScopedCreate) (*ent.Integration, error) {
+func saveNewSender(ctx context.Context, ts *scoped.Scoped, create *scoped.IntegrationScopedCreate) (*ent.Integration, error) {
 	var row *ent.Integration
 	if err := constraints.Write(ctx, ts, func() (err error) {
 		row, err = create.Save(ctx)
@@ -1035,7 +1036,7 @@ func saveNewSender(ctx context.Context, ts *ent.Scoped, create *ent.IntegrationS
 // Connection answers by: one that is created, or moved there (except is its id, 0 for a new one). A
 // sender of a Built-in provider has no account. That the Provider is available is SenderUse's
 // refusal, which comes first.
-func (m *Module) refuseSenderOn(ctx context.Context, s *ent.Scoped, use providercatalog.SenderUse, connectionID *int64, except int64) error {
+func (m *Module) refuseSenderOn(ctx context.Context, s *scoped.Scoped, use providercatalog.SenderUse, connectionID *int64, except int64) error {
 	if connectionID == nil {
 		return nil
 	}
@@ -1065,7 +1066,7 @@ func (m *Module) refuseSenderOn(ctx context.Context, s *ent.Scoped, use provider
 
 // refuseMovedSender is refuseSenderOn for an edit of row whose config names another account. One
 // that leaves the sender on its account is not refused, also when that account is paused.
-func (m *Module) refuseMovedSender(ctx context.Context, s *ent.Scoped, row *ent.Integration, cfg *ConfigInput) error {
+func (m *Module) refuseMovedSender(ctx context.Context, s *scoped.Scoped, row *ent.Integration, cfg *ConfigInput) error {
 	connectionID := senderConnection(cfg)
 	if !movesTo(row, connectionID) {
 		return nil
@@ -1083,7 +1084,7 @@ func movesTo(row *ent.Integration, connectionID *int64) bool {
 }
 
 // hasSender reports whether the account has a sender other than except.
-func hasSender(ctx context.Context, s *ent.Scoped, connectionID, except int64) (bool, error) {
+func hasSender(ctx context.Context, s *scoped.Scoped, connectionID, except int64) (bool, error) {
 	return s.Integration().Query().Where(integration.ConnectionIDEQ(connectionID), integration.IDNEQ(except)).Exist(ctx)
 }
 
@@ -1096,7 +1097,7 @@ var ErrFromNotVerified = validation.RefuseField(fieldname.Config, "integrations:
 
 // checkFrom checks the saved config while the write can still roll back. Only a
 // promotion or a changed address moves use. A Test inbox needs no Sending domain.
-func (m *Module) checkFrom(ctx context.Context, l *ent.WorkspaceLocked, before, after *ent.Integration) error {
+func (m *Module) checkFrom(ctx context.Context, l *scoped.WorkspaceLocked, before, after *ent.Integration) error {
 	switch after.Channel {
 	case channels.SMS, channels.Telegram, channels.WhatsApp:
 		return nil
@@ -1125,7 +1126,7 @@ func (m *Module) checkFrom(ctx context.Context, l *ent.WorkspaceLocked, before, 
 	return requireFrom(ctx, l, next.Address, after.Name)
 }
 
-func requireFrom(ctx context.Context, l *ent.WorkspaceLocked, address, name string) error {
+func requireFrom(ctx context.Context, l *scoped.WorkspaceLocked, address, name string) error {
 	from, err := emailaddress.Parse(address)
 	if err != nil {
 		return err

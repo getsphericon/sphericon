@@ -7,6 +7,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/consentorder"
@@ -24,7 +25,7 @@ import (
 // It is recorded as every other stop of the number is: the Confirmation goes with it, the Contact
 // gets whatsapp.unsubscribed, and a stop older than the number's opt-out state changes nothing
 // (ADR 0154).
-func (m *Module) stopWhatsApp(ctx context.Context, s *ent.Scoped, stop *sendingevents.WhatsAppStopObserved, at time.Time) error {
+func (m *Module) stopWhatsApp(ctx context.Context, s *scoped.Scoped, stop *sendingevents.WhatsAppStopObserved, at time.Time) error {
 	return m.recordPhoneStop(ctx, s, phoneStop{Channel: channels.WhatsApp, Phone: stop.Phone, Via: stop.Via, DedupID: stop.DedupID, At: at})
 }
 
@@ -32,7 +33,7 @@ func (m *Module) stopWhatsApp(ctx context.Context, s *ent.Scoped, stop *sendinge
 // It is read as a START is, in the order it occurred (ADR 0154), but records no Confirmation: the
 // control says nothing of consent (ADR 0077). A lifted opt-out of a Contact's number is its
 // whatsapp.resubscribed.
-func (m *Module) resumeWhatsApp(ctx context.Context, s *ent.Scoped, resume *sendingevents.WhatsAppResumeObserved, at time.Time) error {
+func (m *Module) resumeWhatsApp(ctx context.Context, s *scoped.Scoped, resume *sendingevents.WhatsAppResumeObserved, at time.Time) error {
 	if phone.IsHash(resume.Phone) {
 		_, err := m.unsubs.LiftPhone(ctx, s, unsubscribes.LiftPhoneInput{Channel: channels.WhatsApp, Number: resume.Phone, At: consentorder.At(at)})
 		return err

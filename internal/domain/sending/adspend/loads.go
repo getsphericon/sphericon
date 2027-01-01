@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	entadspend "github.com/getsphericon/sphericon/ent/adspend"
 	"github.com/getsphericon/sphericon/ent/adspendload"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -50,7 +51,7 @@ type Load struct {
 
 // ListLoads is one page of the loads of files, the latest first. A file that was loaded before the loads were kept has
 // none.
-func (m *Module) ListLoads(ctx context.Context, s *ent.Scoped, p pagination.Params) (pagination.Page[Load], error) {
+func (m *Module) ListLoads(ctx context.Context, s *scoped.Scoped, p pagination.Params) (pagination.Page[Load], error) {
 	page, err := pagination.List(ctx, p, s.AdSpendLoad().Query().
 		WithMembership(func(q *ent.MembershipQuery) { q.WithUser() }).
 		Order(ent.Desc(adspendload.FieldID)))
@@ -77,7 +78,7 @@ func (m *Module) ListLoads(ctx context.Context, s *ent.Scoped, p pagination.Para
 // remains are the rows that are still a load's.
 type remains struct{ rows, replaced int }
 
-func leftOf(ctx context.Context, s *ent.Scoped, loads []int64) (map[int64]remains, error) {
+func leftOf(ctx context.Context, s *scoped.Scoped, loads []int64) (map[int64]remains, error) {
 	var counted []struct {
 		Load     int64 `json:"ad_spend_load_id"`
 		Replaced bool  `json:"replaced_earlier"`
@@ -107,8 +108,8 @@ func leftOf(ctx context.Context, s *ent.Scoped, loads []int64) (map[int64]remain
 // log. The values those rows had replaced do not come back. The person confirmed how many rows go: a load that has
 // another number left by then, or none, is ErrLoadChanged. Since a load only loses rows, the same number is the same
 // rows. An unknown id is ErrLoadNotFound.
-func (m *Module) UndoLoad(ctx context.Context, s *ent.Scoped, id int64, confirmedRows int) error {
-	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+func (m *Module) UndoLoad(ctx context.Context, s *scoped.Scoped, id int64, confirmedRows int) error {
+	return m.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		if err := m.takeTurn(ctx, ts); err != nil {
 			return err
 		}

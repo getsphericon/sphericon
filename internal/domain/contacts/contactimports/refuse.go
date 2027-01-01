@@ -7,6 +7,7 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
@@ -75,7 +76,7 @@ func (b batchRun) refuse(ctx context.Context, t *tally, r readRecord, item batch
 // reason, or an opt-out of its scope `via: imported` at the time it occurred with its effects
 // (channelstop), which changes nothing and leaves no opt-out to read back when it is older than the
 // Destination's return (ADR 0154).
-func (b batchRun) record(ctx context.Context, s *ent.Scoped, f refusalFact, dest string, contactID int64) (bool, error) {
+func (b batchRun) record(ctx context.Context, s *scoped.Scoped, f refusalFact, dest string, contactID int64) (bool, error) {
 	if f.refusal == csvimport.RefusalSuppression {
 		err := b.m.suppressions.Add(ctx, s, suppressions.Entry{Channel: f.channel, Destination: dest, Reason: suppressionfact.Manual, Origin: suppressionfact.OriginImported, ContactID: contactID})
 		return err == nil, err

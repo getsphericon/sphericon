@@ -11,6 +11,7 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/sendingdomainenvelope"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
@@ -65,7 +66,7 @@ func newView(d *ent.SendingDomain, envelopes []Envelope) View {
 }
 
 // viewsOf is the View of each of doms, their envelopes read at once.
-func (m *Module) viewsOf(ctx context.Context, s *ent.Scoped, doms []*ent.SendingDomain) ([]View, error) {
+func (m *Module) viewsOf(ctx context.Context, s *scoped.Scoped, doms []*ent.SendingDomain) ([]View, error) {
 	envelopes, err := m.envelopes(ctx, s, doms)
 	if err != nil {
 		return nil, err
@@ -78,7 +79,7 @@ func (m *Module) viewsOf(ctx context.Context, s *ent.Scoped, doms []*ent.Sending
 }
 
 // viewOf is the View of dom.
-func (m *Module) viewOf(ctx context.Context, s *ent.Scoped, dom *ent.SendingDomain) (View, error) {
+func (m *Module) viewOf(ctx context.Context, s *scoped.Scoped, dom *ent.SendingDomain) (View, error) {
 	views, err := m.viewsOf(ctx, s, []*ent.SendingDomain{dom})
 	if err != nil {
 		return View{}, err
@@ -88,7 +89,7 @@ func (m *Module) viewOf(ctx context.Context, s *ent.Scoped, dom *ent.SendingDoma
 
 // envelopes returns the envelopes of each of doms, keyed by Sending domain id: one per email
 // Integration of the Workspace, the Test inbox excepted, in the order of their ids.
-func (m *Module) envelopes(ctx context.Context, s *ent.Scoped, doms []*ent.SendingDomain) (map[int64][]Envelope, error) {
+func (m *Module) envelopes(ctx context.Context, s *scoped.Scoped, doms []*ent.SendingDomain) (map[int64][]Envelope, error) {
 	out := make(map[int64][]Envelope, len(doms))
 	if len(doms) == 0 {
 		return out, nil
@@ -162,7 +163,7 @@ func envelopeOf(integ integrations.EnvelopeIntegration, row *ent.SendingDomainEn
 
 // envelopesToRead returns the email Integrations of the domain's Workspace whose provider keeps an
 // envelope to read (ADR 0184). A failure to list them is logged and leaves none.
-func (m *Module) envelopesToRead(ctx context.Context, s *ent.Scoped, dom *ent.SendingDomain) []int64 {
+func (m *Module) envelopesToRead(ctx context.Context, s *scoped.Scoped, dom *ent.SendingDomain) []int64 {
 	integs, err := m.integrations.EnvelopeIntegrations(ctx, s)
 	if err != nil {
 		slog.WarnContext(ctx, "sending domain envelopes not read",
@@ -179,7 +180,7 @@ func (m *Module) envelopesToRead(ctx context.Context, s *ent.Scoped, dom *ent.Se
 // (providerexecutor.Postponed) says nothing of the envelope: the last read stays and the error is
 // returned, so the job is put off (ADR 0351). A domain deleted meanwhile, and an Integration that is
 // gone or keeps no envelope, are left alone; an unknown domain is ErrNotFound.
-func (m *Module) ReadEnvelope(ctx context.Context, s *ent.Scoped, domainID, integrationID int64) error {
+func (m *Module) ReadEnvelope(ctx context.Context, s *scoped.Scoped, domainID, integrationID int64) error {
 	dom, err := m.row(ctx, s, domainID)
 	if err != nil {
 		return err
@@ -249,7 +250,7 @@ type envelopeReading struct {
 
 // record stores what a read of the domain's envelope at the Integration found, replacing
 // the last read whole: a custom MAIL FROM's columns are cleared by a read that found none.
-func (e envelopeReading) record(ctx context.Context, s *ent.Scoped, domainID, integrationID int64, now time.Time) error {
+func (e envelopeReading) record(ctx context.Context, s *scoped.Scoped, domainID, integrationID int64, now time.Time) error {
 	create := s.SendingDomainEnvelope().Create().
 		SetSendingDomainID(domainID).
 		SetIntegrationID(integrationID).
@@ -270,7 +271,7 @@ func (e envelopeReading) record(ctx context.Context, s *ent.Scoped, domainID, in
 	}
 	return create.
 		OnConflictColumns(sendingdomainenvelope.FieldWorkspaceID, sendingdomainenvelope.FieldSendingDomainID, sendingdomainenvelope.FieldIntegrationID).
-		Update(func(u *ent.SendingDomainEnvelopeScopedUpsert) {
+		Update(func(u *scoped.SendingDomainEnvelopeScopedUpsert) {
 			u.UpdateState().
 				UpdateRecordHost().
 				UpdateMxExchanger().

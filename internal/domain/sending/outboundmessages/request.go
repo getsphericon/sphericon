@@ -10,6 +10,7 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
@@ -28,7 +29,7 @@ type Waited struct {
 }
 
 // stamp writes the wait onto a new claim: none for a send that has not waited.
-func (w Waited) stamp(c *ent.OutboundMessageScopedCreate) {
+func (w Waited) stamp(c *scoped.OutboundMessageScopedCreate) {
 	if w.Since.IsZero() {
 		return
 	}
@@ -37,7 +38,7 @@ func (w Waited) stamp(c *ent.OutboundMessageScopedCreate) {
 
 // restamp writes the wait onto a claim an attempt takes over: the Request's, which may have waited
 // since the claim was made.
-func (w Waited) restamp(u *ent.OutboundMessageScopedUpdate) {
+func (w Waited) restamp(u *scoped.OutboundMessageScopedUpdate) {
 	if w.Since.IsZero() {
 		u.ClearDeferredSince().ClearDeferralCause()
 		return

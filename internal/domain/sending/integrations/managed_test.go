@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/integration"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
@@ -33,7 +34,7 @@ func TestProvisionManagedRefusesADeletedWorkspace(t *testing.T) {
 			Name: account, ProviderID: testhelper.FixtureSMSHookProviderID, Authorization: map[string]string{"apiKey": "key"},
 		}},
 	}
-	stored := func(s *ent.Scoped) (accounts []*ent.Connection, senders []*ent.Integration) {
+	stored := func(s *scoped.Scoped) (accounts []*ent.Connection, senders []*ent.Integration) {
 		accounts, err := s.Connection().Query().Where(connection.Name(account)).All(ctx)
 		require.NoError(t, err)
 		senders, err = s.Integration().Query().Where(integration.Name(sender)).All(ctx)
@@ -41,7 +42,7 @@ func TestProvisionManagedRefusesADeletedWorkspace(t *testing.T) {
 		return accounts, senders
 	}
 
-	doomed := env.DB.Scoped(fixtures.DoomedID)
+	doomed := scoped.New(env.DB, fixtures.DoomedID)
 	// test writes: the operation under test
 	_, err := module.ProvisionManaged(ctx, doomed, input)
 	require.ErrorIs(t, err, workspaces.ErrNotFound)
@@ -50,7 +51,7 @@ func TestProvisionManagedRefusesADeletedWorkspace(t *testing.T) {
 	assert.Empty(t, senders)
 
 	// The same input is stored for a live Workspace, so the refusal is of the deletion alone.
-	lacuna := env.DB.Scoped(fixtures.LacunaID)
+	lacuna := scoped.New(env.DB, fixtures.LacunaID)
 	// test writes: the operation under test
 	view, err := module.ProvisionManaged(ctx, lacuna, input)
 	require.NoError(t, err)

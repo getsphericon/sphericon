@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -42,7 +43,7 @@ func TestAnErasureDropsTheTrackingGrantOfAChat(t *testing.T) {
 	err := erase(t, env, fixtures.TrackErasureID, contacterasure.Identifier{ContactID: fixtures.TrackErasureLiaID})
 	require.NoError(t, err)
 
-	after, err := testhelper.Module[*engagementtracking.Module](env).Of(ctx, env.DB.Scoped(fixtures.TrackErasureID), channels.Telegram, fixtures.BindingTrackErasureLiaDestination)
+	after, err := testhelper.Module[*engagementtracking.Module](env).Of(ctx, scoped.New(env.DB, fixtures.TrackErasureID), channels.Telegram, fixtures.BindingTrackErasureLiaDestination)
 	require.NoError(t, err)
 	assert.Equal(t, engagementtracking.ReadingDefault, after.State)
 }

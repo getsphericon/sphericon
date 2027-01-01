@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -49,7 +50,7 @@ type DryRun struct {
 // the Contact's data now) and reports what would happen. It writes nothing and runs nothing: no Firing, no job, no Action. Unlike a
 // real firing it ignores the Rule's status and activation time, so an inactive Rule can be tried.
 // A deleted Rule acts on nothing, so it is not found here.
-func (m *Module) DryRun(ctx context.Context, s *ent.Scoped, ruleID, eventID int64) (DryRun, error) {
+func (m *Module) DryRun(ctx context.Context, s *scoped.Scoped, ruleID, eventID int64) (DryRun, error) {
 	r, err := m.Get(ctx, s, ruleID)
 	if err != nil {
 		return DryRun{}, err

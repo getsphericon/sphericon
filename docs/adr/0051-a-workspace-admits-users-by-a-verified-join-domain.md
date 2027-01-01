@@ -54,7 +54,7 @@ door, and this lands in the core for good.
   the actor, the joiner as the target and the domain and Role in the diff. The switch is an explicit
   `workspace.update` entry with a `domain_join_enabled` diff, like the Two-factor requirement.
   The Join domain rows are Audited entities.
-- **Scoping (ADR 0017).** The join builds a `*ent.Scoped` for a Workspace the User has no session
+- **Scoping (ADR 0017).** The join builds a `*scoped.Scoped` for a Workspace the User has no session
   in, right after the Join domain row named it: an entry of the closed list in
   `docs/architecture/workspace-scoping.md`. The Instance-wide lookup of a domain to its verified row runs before
   any scope exists, so the module of the Join domains is on the raw-client list.

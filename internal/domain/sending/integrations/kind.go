@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 )
 
@@ -40,5 +41,5 @@ type connection struct {
 type configEdit struct {
 	sealed      *string
 	connected   bool
-	afterCommit func(ctx context.Context, s *ent.Scoped, saved *ent.Integration)
+	afterCommit func(ctx context.Context, s *scoped.Scoped, saved *ent.Integration)
 }

@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/customfield"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/fieldvalue"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
@@ -34,7 +35,7 @@ var ErrCustomFieldType = validation.RefuseField(fieldname.CustomFields, "contact
 // checkFieldTypes refuses a value of kv whose Custom field the Workspace has and whose type does not
 // read it (ErrCustomFieldType, naming the first such field by key). A key the Workspace has no field
 // of is declared by its use (EnsureCustomFields), typed from its value.
-func checkFieldTypes(ctx context.Context, s *ent.Scoped, kv map[string]any) error {
+func checkFieldTypes(ctx context.Context, s *scoped.Scoped, kv map[string]any) error {
 	defined, err := fieldTypes(ctx, s, kv)
 	if err != nil {
 		return err
@@ -43,7 +44,7 @@ func checkFieldTypes(ctx context.Context, s *ent.Scoped, kv map[string]any) erro
 }
 
 // fieldTypes are the types of the Custom fields the Workspace has of kv's keys, by key.
-func fieldTypes(ctx context.Context, s *ent.Scoped, kv map[string]any) (map[string]customfieldtype.Type, error) {
+func fieldTypes(ctx context.Context, s *scoped.Scoped, kv map[string]any) (map[string]customfieldtype.Type, error) {
 	if len(kv) == 0 {
 		return nil, nil
 	}
@@ -86,7 +87,7 @@ func refuseFieldTypes(kv map[string]any, defined map[string]customfieldtype.Type
 // field's type is false on it. A person changes the type (the use case
 // internal/usecase/customfieldretyping). A key that names a core attribute or an alias key is
 // refused (ADR 0072).
-func (m *Module) EnsureCustomFields(ctx context.Context, s *ent.Scoped, kv map[string]any) (map[string]any, error) {
+func (m *Module) EnsureCustomFields(ctx context.Context, s *scoped.Scoped, kv map[string]any) (map[string]any, error) {
 	defined, err := fieldTypes(ctx, s, kv)
 	if err != nil {
 		return nil, err
@@ -97,7 +98,7 @@ func (m *Module) EnsureCustomFields(ctx context.Context, s *ent.Scoped, kv map[s
 // ensureFields is EnsureCustomFields over the types the Workspace has of kv's keys (fieldTypes):
 // only the keys not defined yet are inserted, so an ingest of known keys reads once and writes
 // nothing, rather than an insert per key that only conflicts.
-func ensureFields(ctx context.Context, s *ent.Scoped, kv map[string]any, defined map[string]customfieldtype.Type) (map[string]any, error) {
+func ensureFields(ctx context.Context, s *scoped.Scoped, kv map[string]any, defined map[string]customfieldtype.Type) (map[string]any, error) {
 	if len(kv) == 0 {
 		return nil, nil
 	}
@@ -187,25 +188,25 @@ type CustomFieldUpdateInput struct {
 
 // CustomField returns the Custom field with the given id, ErrCustomFieldNotFound when the Workspace
 // has none.
-func (m *Module) CustomField(ctx context.Context, s *ent.Scoped, id int64) (*ent.CustomField, error) {
+func (m *Module) CustomField(ctx context.Context, s *scoped.Scoped, id int64) (*ent.CustomField, error) {
 	field, err := s.CustomField().Get(ctx, id)
 	return field, db.NotFoundAs(err, ErrCustomFieldNotFound)
 }
 
 // CustomFieldsList returns one page of the Workspace's Custom fields, ascending by id, the one
 // list /api reads (ADR 0342). The frontend reads the whole catalogue, CustomFields.
-func (m *Module) CustomFieldsList(ctx context.Context, s *ent.Scoped, p pagination.Params) (pagination.Page[*ent.CustomField], error) {
+func (m *Module) CustomFieldsList(ctx context.Context, s *scoped.Scoped, p pagination.Params) (pagination.Page[*ent.CustomField], error) {
 	return pagination.List(ctx, p, s.CustomField().Query().Order(ent.Asc(customfield.FieldID)))
 }
 
 // CustomFields returns the Workspace's whole Custom field catalogue, ascending by key. The site's
 // Workspace settings read it whole; the external API reads CustomFieldsPage.
-func (m *Module) CustomFields(ctx context.Context, s *ent.Scoped) ([]*ent.CustomField, error) {
+func (m *Module) CustomFields(ctx context.Context, s *scoped.Scoped) ([]*ent.CustomField, error) {
 	return s.CustomField().Query().Order(ent.Asc(customfield.FieldKey)).All(ctx)
 }
 
 // HasCustomField reports whether the Workspace's Custom field catalogue has a field of the key.
-func (m *Module) HasCustomField(ctx context.Context, s *ent.Scoped, key string) (bool, error) {
+func (m *Module) HasCustomField(ctx context.Context, s *scoped.Scoped, key string) (bool, error) {
 	ok, err := s.CustomField().Query().Where(customfield.Key(key)).Exist(ctx)
 	if err != nil {
 		return false, fmt.Errorf("look up custom field %q: %w", key, err)
@@ -215,7 +216,7 @@ func (m *Module) HasCustomField(ctx context.Context, s *ent.Scoped, key string) 
 
 // CustomFieldByKey returns the Workspace's Custom field of the key, nil when its catalogue has
 // none.
-func (m *Module) CustomFieldByKey(ctx context.Context, s *ent.Scoped, key string) (*ent.CustomField, error) {
+func (m *Module) CustomFieldByKey(ctx context.Context, s *scoped.Scoped, key string) (*ent.CustomField, error) {
 	field, err := s.CustomField().Query().Where(customfield.Key(key)).Only(ctx)
 	if ent.IsNotFound(err) {
 		return nil, nil
@@ -228,7 +229,7 @@ func (m *Module) CustomFieldByKey(ctx context.Context, s *ent.Scoped, key string
 
 // CustomFieldsByKey returns the Workspace's Custom fields of the keys, keyed by key: a key the
 // catalogue has no field of is not a key.
-func (m *Module) CustomFieldsByKey(ctx context.Context, s *ent.Scoped, keys []string) (map[string]*ent.CustomField, error) {
+func (m *Module) CustomFieldsByKey(ctx context.Context, s *scoped.Scoped, keys []string) (map[string]*ent.CustomField, error) {
 	byKey := map[string]*ent.CustomField{}
 	if len(keys) == 0 {
 		return byKey, nil
@@ -307,7 +308,7 @@ func ReadJSONType(t customfieldtype.Type) (string, bool) {
 // UnreadCount is how many of the Workspace's Contacts hold a stored value for the field that a
 // Custom field of type t does not read (TypeReads, ADR 0247): what a retype to t leaves out of
 // the field's tests. A missing key and a JSON null are no value, and are not counted.
-func (m *Module) UnreadCount(ctx context.Context, s *ent.Scoped, id int64, t customfieldtype.Type) (UnreadCount, error) {
+func (m *Module) UnreadCount(ctx context.Context, s *scoped.Scoped, id int64, t customfieldtype.Type) (UnreadCount, error) {
 	field, err := m.CustomField(ctx, s, id)
 	if err != nil {
 		return UnreadCount{}, err
@@ -322,7 +323,7 @@ type UnreadCount struct {
 	Count int
 }
 
-func unreadCount(ctx context.Context, s *ent.Scoped, field *ent.CustomField, t customfieldtype.Type) (int, error) {
+func unreadCount(ctx context.Context, s *scoped.Scoped, field *ent.CustomField, t customfieldtype.Type) (int, error) {
 	read, ok := ReadJSONType(t)
 	if !ok {
 		return 0, fmt.Errorf("count unread values of %q: no type %q", field.Key, t)

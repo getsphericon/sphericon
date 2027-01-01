@@ -12,6 +12,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -52,7 +53,7 @@ func TestInternalFactRunsItsSubscriberOnceAndRollsBackFailedConsumption(t *testi
 			_, ok := ev.(*internalObservation)
 			return ok
 		},
-		Handle: func(ctx context.Context, s *ent.Scoped, _ events.Envelope, _ events.DomainEvent) error {
+		Handle: func(ctx context.Context, s *scoped.Scoped, _ events.Envelope, _ events.DomainEvent) error {
 			// test writes: the subscriber's change must commit or roll back with publication
 			if err := s.Contact().UpdateOneID(fixtures.ContactAliceID).SetFirstName("Observed").Exec(ctx); err != nil {
 				return err
@@ -92,7 +93,7 @@ func TestFailedSMSReactionRollsBackConsentReceiptAndJobsEvenIfCallerIgnoresTheEr
 			_, ok := ev.(*sendingevents.SmsStopObserved)
 			return ok
 		},
-		Handle: func(context.Context, *ent.Scoped, events.Envelope, events.DomainEvent) error {
+		Handle: func(context.Context, *scoped.Scoped, events.Envelope, events.DomainEvent) error {
 			if fail {
 				return boom
 			}
@@ -105,7 +106,7 @@ func TestFailedSMSReactionRollsBackConsentReceiptAndJobsEvenIfCallerIgnoresTheEr
 		return nil
 	})
 	require.ErrorIs(t, err, boom)
-	consent, err := testhelper.Module[*confirmations.Module](env).ReadContactSMS(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.ContactTexterID)
+	consent, err := testhelper.Module[*confirmations.Module](env).ReadContactSMS(t.Context(), scoped.New(env.DB, fixtures.AcmeID), fixtures.ContactTexterID)
 	require.NoError(t, err)
 	require.NotNil(t, consent.Confirmation)
 	assert.Nil(t, consent.OptOut)
@@ -113,7 +114,7 @@ func TestFailedSMSReactionRollsBackConsentReceiptAndJobsEvenIfCallerIgnoresTheEr
 	assert.Empty(t, before)
 	fail = false
 	require.NoError(t, env.Bus.Publish(t.Context(), fact))
-	consent, err = testhelper.Module[*confirmations.Module](env).ReadContactSMS(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.ContactTexterID)
+	consent, err = testhelper.Module[*confirmations.Module](env).ReadContactSMS(t.Context(), scoped.New(env.DB, fixtures.AcmeID), fixtures.ContactTexterID)
 	require.NoError(t, err)
 	assert.Nil(t, consent.Confirmation)
 	require.NotNil(t, consent.OptOut)
@@ -127,7 +128,7 @@ func TestDistinctSemanticFactsMayShareAnExternalSource(t *testing.T) {
 	source := "one-external-source"
 	require.NoError(t, env.Bus.Publish(t.Context(), &sendingevents.SmsStopObserved{WorkspaceID: fixtures.AcmeID, Phone: fixtures.ContactTexterPhone, Via: events.UnsubscribedByKeyword, DedupID: source}))
 	require.NoError(t, env.Bus.Publish(t.Context(), &sendingevents.SmsStartObserved{WorkspaceID: fixtures.AcmeID, Phone: fixtures.ContactTexterPhone, DedupID: source}))
-	consent, err := testhelper.Module[*confirmations.Module](env).ReadContactSMS(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.ContactTexterID)
+	consent, err := testhelper.Module[*confirmations.Module](env).ReadContactSMS(t.Context(), scoped.New(env.DB, fixtures.AcmeID), fixtures.ContactTexterID)
 	require.NoError(t, err)
 	require.NotNil(t, consent.Confirmation)
 	assert.Nil(t, consent.OptOut)
@@ -140,7 +141,7 @@ func TestDistinctProjectedFactsMayShareAnExternalSource(t *testing.T) {
 		require.NoError(t, env.Bus.Publish(t.Context(), fact))
 		require.NoError(t, env.Bus.Publish(t.Context(), fact))
 	}
-	actions := env.DB.Scoped(fixtures.AcmeID).Event().Query().Where(event.SourceIDContains("shared-notification")).Select(event.FieldAction).StringsX(t.Context())
+	actions := scoped.New(env.DB, fixtures.AcmeID).Event().Query().Where(event.SourceIDContains("shared-notification")).Select(event.FieldAction).StringsX(t.Context())
 	expected := []string{systemevent.EmailBounced, systemevent.MessageDelivered}
 	assert.ElementsMatch(t, expected, actions)
 	queued := env.JobsOf(t, jobs.MessageObservationArgs{}.Kind())

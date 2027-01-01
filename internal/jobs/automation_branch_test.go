@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventrecording"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -30,7 +31,7 @@ func standingOn(t *testing.T, env *testhelper.TestEnv, automationID, contactID i
 func tagContact(t *testing.T, env *testhelper.TestEnv, ws, contactID int64, name string) {
 	t.Helper()
 	// test writes: the Tag applied after the Branch took its path is the late change the redelivery test must survive: a fresh decision would now take another path
-	_, err := testhelper.Module[*contacts.Module](env).ApplyTag(t.Context(), env.DB.Scoped(ws), contactID, name)
+	_, err := testhelper.Module[*contacts.Module](env).ApplyTag(t.Context(), scoped.New(env.DB, ws), contactID, name)
 	require.NoError(t, err)
 }
 
@@ -94,7 +95,7 @@ func TestABranchReadsAPurchaseRecordedDuringTheWaitBeforeIt(t *testing.T) {
 	runID := standingOn(t, env, auto, fixtures.ContactJcTrackAliceID)
 
 	// test writes: the purchase recorded while the Enrollment waits is the change under test: the Branch must read it live.
-	err := testhelper.Module[*eventrecording.Module](env).Record(t.Context(), env.DB.Scoped(fixtures.JcTrackID), []eventrecording.Input{
+	err := testhelper.Module[*eventrecording.Module](env).Record(t.Context(), scoped.New(env.DB, fixtures.JcTrackID), []eventrecording.Input{
 		{SubjectID: "alice-buys", Email: new(fixtures.ContactJcTrackAliceEmail), Action: "bought_during_wait"},
 	})
 	require.NoError(t, err)

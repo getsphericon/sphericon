@@ -13,6 +13,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/onsiteformversion"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	collectapi "github.com/getsphericon/sphericon/gen/collect"
 	formsapi "github.com/getsphericon/sphericon/gen/forms"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/onsiteforms"
@@ -105,7 +106,7 @@ func TestFormAudienceRunsTheSameQueriesForOneSegmentAudienceAndSeveral(t *testin
 		return env.Unscoped.OnsiteFormVersion.Query().Where(onsiteformversion.OnsiteFormID(formID)).OnlyIDX(t.Context())
 	}
 	member, excluded := version(fixtures.OnsiteFormSqConfirmerMemberID), version(fixtures.OnsiteFormSqConfirmerExcludedID)
-	s := env.DB.Scoped(fixtures.SqConfirmerID)
+	s := scoped.New(env.DB, fixtures.SqConfirmerID)
 	forms := testhelper.Module[*onsiteforms.Module](env)
 	n := testhelper.CountQueries(env)
 

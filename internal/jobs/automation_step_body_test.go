@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -21,7 +22,7 @@ import (
 func TestAnAutomationEmailStepSendsItsRenderedBodyWithItsPreheader(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	m := testhelper.Module[*automations.Module](env)
 	doc := `[{"type":"heading","props":{"level":1},"content":[{"type":"text","text":"Welcome, ","styles":{}},{"type":"variable","props":{"name":"first_name"}}]},
 		{"type":"paragraph","content":[{"type":"text","text":"Your first lesson is ready.","styles":{}}]}]`

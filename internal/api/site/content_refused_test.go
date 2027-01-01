@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/emailtemplate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -47,7 +48,7 @@ func TestSiteTemplatesCreateRefusesADocumentThatCannotBeSent(t *testing.T) {
 
 			refusal := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 			assert.Contains(t, testhelper.SiteMessage(refusal), tc.says)
-			stored := env.DB.Scoped(fixtures.AcmeID).EmailTemplate().Query().Where(emailtemplate.Name(string(form.Name))).IDsX(t.Context())
+			stored := scoped.New(env.DB, fixtures.AcmeID).EmailTemplate().Query().Where(emailtemplate.Name(string(form.Name))).IDsX(t.Context())
 			assert.Empty(t, stored)
 		})
 	}
@@ -66,7 +67,7 @@ func TestSiteEmailBroadcastsCreateRefusesADocumentThatCannotBeSent(t *testing.T)
 
 			refusal := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 			assert.Contains(t, testhelper.SiteMessage(refusal), tc.says)
-			stored := env.DB.Scoped(fixtures.AcmeID).Broadcast().Query().Where(broadcast.Name(string(form.Name))).IDsX(t.Context())
+			stored := scoped.New(env.DB, fixtures.AcmeID).Broadcast().Query().Where(broadcast.Name(string(form.Name))).IDsX(t.Context())
 			assert.Empty(t, stored)
 		})
 	}
@@ -85,7 +86,7 @@ func TestSiteAutomationsCreateRefusesADocumentThatCannotBeSent(t *testing.T) {
 
 			refusal := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 			assert.Contains(t, testhelper.SiteMessage(refusal), tc.says)
-			stored := env.DB.Scoped(fixtures.AcmeID).Automation().Query().Where(automation.Name(string(form.Name))).IDsX(t.Context())
+			stored := scoped.New(env.DB, fixtures.AcmeID).Automation().Query().Where(automation.Name(string(form.Name))).IDsX(t.Context())
 			assert.Empty(t, stored)
 		})
 	}

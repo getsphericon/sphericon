@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -126,7 +127,7 @@ func TestTheAwaitedEventInANoticeIsInert(t *testing.T) {
 // that keeps a copy; a save naming another is refused.
 func TestASetFieldNamingNoWaitForEventBeforeItIsRefusedAtSave(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	m := testhelper.Module[*automations.Module](env)
 	save := func(steps ...automationstep.Step) error {
 		// test writes: the Create under test

@@ -9,6 +9,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/money"
@@ -20,7 +21,7 @@ import (
 // followed her Short tracked link and ordered 20.00, refunded 5.00; Ada followed hers and ordered in EUR.
 func TestEveryMessageHasItsRevenueAndOneThatEarnedNothingHasZero(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.PennantID)
+	s := scoped.New(env.DB, fixtures.PennantID)
 	texts := s.OutboundMessage().Query().Where(outboundmessage.BroadcastID(fixtures.BroadcastPennantRefundedID)).
 		Order(outboundmessage.ByID()).AllX(t.Context())
 	texted := lo.Map(texts, func(m *ent.OutboundMessage, _ int) string { return m.Destination })

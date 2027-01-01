@@ -9,6 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 )
@@ -45,7 +46,7 @@ func newLifecycle(storage lifecycle.Storage[deliverystate.State]) *stateless.Sta
 // it matches the row only in the status the machine read AND under fence (the claim token, or
 // for MarkFailed the expired lease), so a stale attempt matches nothing and gets
 // lifecycle.ErrInvalidTransition. set adds the move's other columns.
-func move(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage, fence []predicate.OutboundMessage, trigger stateless.Trigger, set func(*ent.OutboundMessageScopedUpdate)) error {
+func move(ctx context.Context, s *scoped.Scoped, msg *ent.OutboundMessage, fence []predicate.OutboundMessage, trigger stateless.Trigger, set func(*scoped.OutboundMessageScopedUpdate)) error {
 	m := newLifecycle(lifecycle.Storage[deliverystate.State]{
 		Read: func(context.Context) (deliverystate.State, error) { return msg.DeliveryState, nil },
 		Write: func(ctx context.Context, from, to deliverystate.State) (bool, error) {
@@ -63,7 +64,7 @@ func move(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage, fence []
 
 // moveOrStale is move for an attempt that holds the claim: losing the fence means the claim
 // was taken over, which callers report as ErrInProgress.
-func moveOrStale(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage, trigger stateless.Trigger, set func(*ent.OutboundMessageScopedUpdate)) error {
+func moveOrStale(ctx context.Context, s *scoped.Scoped, msg *ent.OutboundMessage, trigger stateless.Trigger, set func(*scoped.OutboundMessageScopedUpdate)) error {
 	err := move(ctx, s, msg, claimFence(msg), trigger, set)
 	if errors.Is(err, lifecycle.ErrInvalidTransition) {
 		return ErrInProgress

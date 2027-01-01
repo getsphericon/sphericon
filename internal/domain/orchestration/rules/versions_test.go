@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
@@ -170,11 +171,11 @@ func TestADraftThatNamesATagUsesIt(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	neverPublished, err := testhelper.UnderWorkspaceLock(t, env.Bus, acme(env), func(l *ent.WorkspaceLocked) ([]*ent.Rule, error) {
+	neverPublished, err := testhelper.UnderWorkspaceLock(t, env.Bus, acme(env), func(l *scoped.WorkspaceLocked) ([]*ent.Rule, error) {
 		return rulesuse.New().UsingTag(ctx, l, "rule-inactive")
 	})
 	require.NoError(t, err)
-	draftOfActive, err := testhelper.UnderWorkspaceLock(t, env.Bus, acme(env), func(l *ent.WorkspaceLocked) ([]*ent.Rule, error) {
+	draftOfActive, err := testhelper.UnderWorkspaceLock(t, env.Bus, acme(env), func(l *scoped.WorkspaceLocked) ([]*ent.Rule, error) {
 		return rulesuse.New().UsingTag(ctx, l, "rule-clicked-v2")
 	})
 	require.NoError(t, err)
@@ -196,7 +197,7 @@ func TestOnlyTheLiveVersionOfAnActiveRuleEnrollsInAnAutomation(t *testing.T) {
 	_, err = m.Update(ctx, acme(env), fixtures.RuleTagClickedID, rules.UpdateInput{Revision: new(testhelper.RuleRevisionIn(ctx, t, acme(env), fixtures.RuleTagClickedID)), Actions: &enroll})
 	require.NoError(t, err)
 
-	using, err := testhelper.UnderWorkspaceLock(t, env.Bus, acme(env), func(l *ent.WorkspaceLocked) ([]*ent.Rule, error) {
+	using, err := testhelper.UnderWorkspaceLock(t, env.Bus, acme(env), func(l *scoped.WorkspaceLocked) ([]*ent.Rule, error) {
 		return m.ActiveEnrollingInto(ctx, l, fixtures.AutomationJobsWaitFirstID)
 	})
 

@@ -24,6 +24,7 @@ import (
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/app"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -86,11 +87,11 @@ func TestSegmentIntakeSwitchesToTheSelectedRemoteExecutor(t *testing.T) {
 	unavailable := postSegment(t, remote, segmentKey, third)
 	require.Equal(t, http.StatusServiceUnavailable, unavailable.Code)
 
-	scoped := client.Scoped(fixtures.StarkID)
-	input, err := scoped.EventSourceInput().Get(t.Context(), fixtures.EventSourceStarkSegmentDefaultID)
+	scope := scoped.New(client, fixtures.StarkID)
+	input, err := scope.EventSourceInput().Get(t.Context(), fixtures.EventSourceStarkSegmentDefaultID)
 	require.NoError(t, err)
 	assert.Equal(t, inputtrust.Claim, input.TrustState)
-	events, err := scoped.Event().Query().Where(event.EventSourceID(input.EventSourceID), event.VisitorID("segment-switch-visitor"), event.Action("Pricing Viewed")).All(t.Context())
+	events, err := scope.Event().Query().Where(event.EventSourceID(input.EventSourceID), event.VisitorID("segment-switch-visitor"), event.Action("Pricing Viewed")).All(t.Context())
 	require.NoError(t, err)
 	properties := make([]string, 0, len(events))
 	for _, recorded := range events {

@@ -6,7 +6,7 @@
 // changes of a Role, removal and Leaving under the Owner invariant. It sits low in identity, above workspaces, so
 // every module can ask a Permission or tell the Owners something.
 //
-// The module takes an *ent.Unscoped: a User's Memberships span Workspaces (the lookup before any
+// The module takes a *scoped.Unscoped: a User's Memberships span Workspaces (the lookup before any
 // scope exists, the list of a User's Workspaces, deleted ones included, the Owners of many
 // Workspaces), and the
 // notice to the Owners scopes to the Workspace it is given.
@@ -22,6 +22,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/membership"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships/access"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
@@ -34,7 +35,7 @@ import (
 
 // Module reads and writes Memberships through the access across Workspaces.
 type Module struct {
-	unscoped   *ent.Unscoped
+	unscoped   *scoped.Unscoped
 	bus        *events.Bus
 	workspaces *workspaces.Module
 	now        func() time.Time
@@ -44,14 +45,14 @@ type Module struct {
 // a removal and Leaving, names the actor of a scope and publishes in the transaction of a client an
 // operation is given (events.Bus.PublishIn), and now is the Instance clock a Second factor reminder
 // is stamped by; ws writes the Workspace a creation with its Owner makes.
-func New(unscoped *ent.Unscoped, bus *events.Bus, ws *workspaces.Module, now func() time.Time) *Module {
+func New(unscoped *scoped.Unscoped, bus *events.Bus, ws *workspaces.Module, now func() time.Time) *Module {
 	return &Module{unscoped: unscoped, bus: bus, workspaces: ws, now: now}
 }
 
 // MemberScope is a User's Membership of a Workspace and the scoped client of that Workspace,
 // acting as the User.
 type MemberScope struct {
-	Scope      *ent.Scoped
+	Scope      *scoped.Scoped
 	Membership *ent.Membership
 }
 
@@ -145,7 +146,7 @@ func (ms *Module) withSoleOwnership(ctx context.Context, ws []*ent.Workspace) ([
 // ScopeOf is the scoped client of a loaded Membership's Workspace, acting as its User
 // (the User edge, when loaded, names the actor) with no credential: the work the server does for
 // the User, such as a Contact import's run. Scope is the User's own session.
-func (ms *Module) ScopeOf(m *ent.Membership) *ent.Scoped {
+func (ms *Module) ScopeOf(m *ent.Membership) *scoped.Scoped {
 	actor := events.Actor{Kind: events.ActorUser, ID: strconv.FormatInt(m.UserID, 10)}
 	if u := m.Edges.User; u != nil {
 		actor.Name = u.Name
@@ -166,7 +167,7 @@ func (ms *Module) OfUser(ctx context.Context, userID int64) ([]*ent.Membership, 
 
 // OfUserIn lists every Membership of the User on the transaction tx, a Workspace in its deletion
 // window included, oldest Workspace first: the Workspaces a step about the User scopes to in turn.
-func (ms *Module) OfUserIn(ctx context.Context, unscoped *ent.Unscoped, userID int64) ([]*ent.Membership, error) {
+func (ms *Module) OfUserIn(ctx context.Context, unscoped *scoped.Unscoped, userID int64) ([]*ent.Membership, error) {
 	return unscoped.Membership.Query().
 		Where(membership.UserID(userID)).
 		Order(ent.Asc(membership.FieldWorkspaceID)).
@@ -175,7 +176,7 @@ func (ms *Module) OfUserIn(ctx context.Context, unscoped *ent.Unscoped, userID i
 
 // Members lists the Memberships of the Workspace s with their Users, oldest first, the Deactivated
 // members after the ones with access (ADR 0318).
-func (ms *Module) Members(ctx context.Context, s *ent.Scoped) ([]*ent.Membership, error) {
+func (ms *Module) Members(ctx context.Context, s *scoped.Scoped) ([]*ent.Membership, error) {
 	return s.Membership().Query().
 		WithUser().
 		Order(access.ActiveFirst(), ent.Asc(membership.FieldID)).
@@ -184,7 +185,7 @@ func (ms *Module) Members(ctx context.Context, s *ent.Scoped) ([]*ent.Membership
 
 // Known is the ids among ids of the Memberships the Workspace s has: who of those a caller names
 // (a Notify's recipients) is still a member with access.
-func (ms *Module) Known(ctx context.Context, s *ent.Scoped, ids []int64) ([]int64, error) {
+func (ms *Module) Known(ctx context.Context, s *scoped.Scoped, ids []int64) ([]int64, error) {
 	return s.Membership().Query().Where(membership.IDIn(ids...), access.Active()).IDs(ctx)
 }
 
@@ -218,7 +219,7 @@ type SecondFactorResetTargetInput struct {
 // Role they hold there as read now (RequireMemberIn), so s is the scope of the reset's transaction:
 // second_factor:manage, and owners:manage for an Owner's, refused as Require refuses them; and nobody resets their own (ErrResetOwnSecondFactor). A target outside the
 // Workspace is ErrMemberNotFound. The member's other Workspaces are SecondFactorResetElsewhereIn's.
-func (ms *Module) SecondFactorResetTarget(ctx context.Context, s *ent.Scoped, in SecondFactorResetTargetInput) (*ent.Membership, error) {
+func (ms *Module) SecondFactorResetTarget(ctx context.Context, s *scoped.Scoped, in SecondFactorResetTargetInput) (*ent.Membership, error) {
 	callerRole, err := ms.RequireMemberIn(ctx, s, in.CallerID, PermSecondFactorManage)
 	if err != nil {
 		return nil, err
@@ -248,7 +249,7 @@ type SecondFactorResetElsewhereInput struct {
 // transaction tx of the reset (ADR 0177): there the caller holds a Membership whose Role passes the
 // rule of one Workspace (resetRight). Otherwise ErrSecondFactorResetElsewhere, whichever Workspace
 // refused.
-func (ms *Module) SecondFactorResetElsewhereIn(ctx context.Context, unscoped *ent.Unscoped, in SecondFactorResetElsewhereInput) error {
+func (ms *Module) SecondFactorResetElsewhereIn(ctx context.Context, unscoped *scoped.Unscoped, in SecondFactorResetElsewhereInput) error {
 	held, err := unscoped.Membership.Query().
 		Where(membership.UserID(in.Target.UserID), access.Active(), membership.HasWorkspaceWith(workspaces.Live())).
 		All(ctx)

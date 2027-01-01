@@ -16,6 +16,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	entsuppression "github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -60,7 +61,7 @@ func TestEmailSuppressionCommitsWithTheNotice(t *testing.T) {
 	publishEvent(t, env, notice(systemevent.EmailBounced, systemevent.BounceKindHard, address))
 	publishEvent(t, env, notice(systemevent.EmailComplained, "", address))
 
-	entry, err := env.DB.Scoped(fixtures.AcmeID).Suppression().Query().Where(entsuppression.Destination(address)).Only(t.Context())
+	entry, err := scoped.New(env.DB, fixtures.AcmeID).Suppression().Query().Where(entsuppression.Destination(address)).Only(t.Context())
 	require.NoError(t, err)
 	assert.Equal(t, suppressionfact.Bounce, entry.Reason)
 }

@@ -6,7 +6,7 @@ import (
 
 	"github.com/samber/lo"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/phone"
 )
@@ -46,7 +46,7 @@ func patchedPhone(in UpdateInput, stored *string) (patch.Field[string], error) {
 // upsertedPhone is the phone an upsert asserts, in E.164. A number without a country code is read
 // with the country the upsert sets, or else with the country of the Contact its other alias keys
 // resolve, so a local number from a door that knows the person another way still lands on them.
-func upsertedPhone(ctx context.Context, s *ent.Scoped, in UpsertInput) (*string, error) {
+func upsertedPhone(ctx context.Context, s *scoped.Scoped, in UpsertInput) (*string, error) {
 	if in.Country.Changes() {
 		return e164(in.Phone, in.Country.Ptr())
 	}

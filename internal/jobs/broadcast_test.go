@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/starttoken"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/app"
@@ -41,14 +42,14 @@ import (
 
 // resolvingTo is the Workspace's email provider lookup answering with sender.
 func resolvingTo(sender messaging.EmailSender) *SendersMock {
-	return &SendersMock{EmailSenderFunc: func(context.Context, *ent.Scoped, *ent.Integration) (messaging.EmailSender, error) {
+	return &SendersMock{EmailSenderFunc: func(context.Context, *scoped.Scoped, *ent.Integration) (messaging.EmailSender, error) {
 		return sender, nil
 	}}
 }
 
 // failingResolver is the provider lookup failing with err (no usable Integration).
 func failingResolver(err error) *SendersMock {
-	return &SendersMock{EmailSenderFunc: func(context.Context, *ent.Scoped, *ent.Integration) (messaging.EmailSender, error) {
+	return &SendersMock{EmailSenderFunc: func(context.Context, *scoped.Scoped, *ent.Integration) (messaging.EmailSender, error) {
 		return nil, err
 	}}
 }
@@ -236,7 +237,7 @@ func TestAnEmailProviderRefusalHoldsTheBroadcastInsteadOfEndingItsRecipients(t *
 
 	require.ErrorIs(t, err, testhelper.ErrBroadcastWaits)
 	assert.Equal(t, holdreason.ProviderRefused, *env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastScheduledID).HoldReason)
-	route, err := mod.Route(ctx, env.DB.Scoped(fixtures.AcmeID), channels.Email, nil)
+	route, err := mod.Route(ctx, scoped.New(env.DB, fixtures.AcmeID), channels.Email, nil)
 	require.NoError(t, err)
 	assert.Equal(t, holdreason.ProviderRefused, route.Hold, "the Integration is held")
 	audience := env.Unscoped.BroadcastRecipient.Query().Where(broadcastrecipient.BroadcastID(fixtures.BroadcastScheduledID)).IDsX(ctx)
@@ -303,7 +304,7 @@ func TestAnEmailProviderRefusalOfTheMessageFailsItAlone(t *testing.T) {
 	b := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastScheduledID)
 	assert.Equal(t, sendstate.Sent, b.SendState)
 	assert.Nil(t, b.HoldReason)
-	route, err := mod.Route(ctx, env.DB.Scoped(fixtures.AcmeID), channels.Email, nil)
+	route, err := mod.Route(ctx, scoped.New(env.DB, fixtures.AcmeID), channels.Email, nil)
 	require.NoError(t, err)
 	assert.Empty(t, route.Hold, "the Integration goes on sending")
 	msgs := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.BroadcastID(fixtures.BroadcastScheduledID)).AllX(ctx)
@@ -400,7 +401,7 @@ func figuresOf(t *testing.T, env *testhelper.TestEnv, broadcastID int64) broadca
 	t.Helper()
 	ctx := t.Context()
 	b := env.Unscoped.Broadcast.GetX(ctx, broadcastID)
-	got, err := testhelper.Module[*broadcasts.Module](env).StatsOf(ctx, env.DB.Scoped(b.WorkspaceID), broadcastID)
+	got, err := testhelper.Module[*broadcasts.Module](env).StatsOf(ctx, scoped.New(env.DB, b.WorkspaceID), broadcastID)
 	require.NoError(t, err)
 	return counts(got[broadcastID])
 }
@@ -414,7 +415,7 @@ func counts(st broadcasts.Stats) broadcasts.Stats {
 }
 
 // stillPending reports whether the recipient's send has not ended (see broadcasts.Pending).
-func stillPending(ctx context.Context, unscoped *ent.Unscoped, recipientID int64) bool {
+func stillPending(ctx context.Context, unscoped *scoped.Unscoped, recipientID int64) bool {
 	return unscoped.BroadcastRecipient.Query().
 		Where(broadcastrecipient.ID(recipientID), broadcasts.Pending()).ExistX(ctx)
 }

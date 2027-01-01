@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/ent/tag"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
@@ -285,7 +286,7 @@ func TestExternalContactsExportStreamsLargeContacts(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	// The fixtures give the Contact more Events than two pages of the keyset reader.
-	stored, err := env.DB.Scoped(fixtures.AcmeID).Event().Query().Where(event.ContactID(fixtures.ContactExportHeavyID)).IDs(ctx)
+	stored, err := scoped.New(env.DB, fixtures.AcmeID).Event().Query().Where(event.ContactID(fixtures.ContactExportHeavyID)).IDs(ctx)
 	require.NoError(t, err)
 
 	c := env.ExternalScoped(t, apitokens.ScopeContactsExport)

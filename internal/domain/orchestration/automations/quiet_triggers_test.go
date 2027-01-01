@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -19,7 +20,7 @@ func TestTheInputsBehindQuietTriggersAreReadInTheSameQueriesForOneTriggerAndSeve
 	clock := testhelper.NewClock(time.Now())
 	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
 	clock.Set(env.FixturesNow())
-	s := env.DB.Scoped(fixtures.HushedID)
+	s := scoped.New(env.DB, fixtures.HushedID)
 	m := testhelper.Module[*automations.Module](env)
 	quiet, err := m.QuietTriggers(t.Context(), s)
 	require.NoError(t, err)

@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/integration"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -91,10 +92,10 @@ func TestSiteMadeUpAccountIsRefusedAtItsFieldPath(t *testing.T) {
 
 			refusal := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 			assert.Contains(t, refusal.Fields, tc.field)
-			accounts, err := env.DB.Scoped(fixtures.OliveID).Connection().Query().IDs(t.Context())
+			accounts, err := scoped.New(env.DB, fixtures.OliveID).Connection().Query().IDs(t.Context())
 			require.NoError(t, err)
 			assert.Empty(t, accounts)
-			senders, err := env.DB.Scoped(fixtures.OliveID).Integration().Query().IDs(t.Context())
+			senders, err := scoped.New(env.DB, fixtures.OliveID).Integration().Query().IDs(t.Context())
 			require.NoError(t, err)
 			assert.Equal(t, []int64{fixtures.IntegrationOliveInboxID}, senders)
 		})

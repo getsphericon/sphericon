@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -39,7 +40,7 @@ func withSenders(env *testhelper.TestEnv, ss senders) *outboundmessages.Module {
 // configured From of the Integration it goes through.
 func TestEmailFromIsTheMessagesOwnElseItsIntegrations(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	m := withSenders(env, senders{sender: configuredFrom{CapturingSender: env.CustomerMail, address: "no-reply@acme.com"}})
 
 	got, err := m.EmailFrom(t.Context(), s, nil, "")
@@ -63,7 +64,7 @@ func TestEmailFromOfAnUnbuildableIntegrationIsNone(t *testing.T) {
 			env := testhelper.Setup(t)
 			m := withSenders(env, senders{err: err})
 
-			got, err := m.EmailFrom(t.Context(), env.DB.Scoped(fixtures.AcmeID), nil, "")
+			got, err := m.EmailFrom(t.Context(), scoped.New(env.DB, fixtures.AcmeID), nil, "")
 
 			require.NoError(t, err)
 			assert.Empty(t, got)
@@ -77,7 +78,7 @@ func TestEmailFromFailsWhenTheSenderFailsOtherwise(t *testing.T) {
 	fault := errors.New("integration 7 of channel \"sms\" sends no email")
 	m := withSenders(env, senders{err: fault})
 
-	_, err := m.EmailFrom(t.Context(), env.DB.Scoped(fixtures.AcmeID), nil, "")
+	_, err := m.EmailFrom(t.Context(), scoped.New(env.DB, fixtures.AcmeID), nil, "")
 
 	require.ErrorIs(t, err, fault)
 }

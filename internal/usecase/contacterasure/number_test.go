@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/trackedlink"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/suppressions"
@@ -100,7 +101,7 @@ func TestAnErasureOfAFormerNumberLeavesTheContactItsEvents(t *testing.T) {
 // The refusals that stood for the number refuse it still, by its hash.
 func TestAnErasureByANumberKeepsRefusingIt(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.UnheldID)
+	s := scoped.New(env.DB, fixtures.UnheldID)
 	check := func() skipreason.Reason {
 		dec, err := eligibility.New().Check(t.Context(), s, eligibility.CheckInput{
 			Channel: channels.SMS, Destination: unheldNumber, Mode: eligibility.Marketing(sendingsource.Broadcasts()),
@@ -175,7 +176,7 @@ func TestAnErasureByANumberWithoutACountryCodeIsRefused(t *testing.T) {
 // refusals.
 func TestALookupOfANumberShowsWhatItsErasureRemoves(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.UnheldID)
+	s := scoped.New(env.DB, fixtures.UnheldID)
 	erasure := testhelper.Module[*contacterasure.UseCase](env)
 
 	before, err := erasure.Lookup(t.Context(), s, unheldNumber)
@@ -196,7 +197,7 @@ func TestALookupOfANumberShowsWhatItsErasureRemoves(t *testing.T) {
 func TestALookupOfTheNumberOfAContactShowsTheContact(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	held, err := testhelper.Module[*contacterasure.UseCase](env).Lookup(t.Context(), env.DB.Scoped(fixtures.InitechID), fixtures.ContactErasablePhone)
+	held, err := testhelper.Module[*contacterasure.UseCase](env).Lookup(t.Context(), scoped.New(env.DB, fixtures.InitechID), fixtures.ContactErasablePhone)
 	require.NoError(t, err)
 
 	assert.True(t, held.ContactHeld)

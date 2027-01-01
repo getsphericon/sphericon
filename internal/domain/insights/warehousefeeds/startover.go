@@ -13,6 +13,7 @@ import (
 	"google.golang.org/protobuf/reflect/protoreflect"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/warehousefeedtable"
 	"github.com/getsphericon/sphericon/internal/domain/insights/analyticsstore"
 	"github.com/getsphericon/sphericon/internal/domain/insights/stateless/feedstartover"
@@ -40,8 +41,8 @@ const everything uint64 = math.MaxInt64
 // StartOver has every table of the feed of the Connection loaded anew, for a Member. One that stopped at a
 // failure is tried again by it, so it is refused where a load asked for now is (LoadNow), but not because every
 // table stopped.
-func (m *Module) StartOver(ctx context.Context, s *ent.Scoped, connectionID int64) (Feed, error) {
-	return m.changeFeed(ctx, s, connectionID, func(ts *ent.Scoped, account *ent.Connection, row *ent.WarehouseFeed) (*change, error) {
+func (m *Module) StartOver(ctx context.Context, s *scoped.Scoped, connectionID int64) (Feed, error) {
+	return m.changeFeed(ctx, s, connectionID, func(ts *scoped.Scoped, account *ent.Connection, row *ent.WarehouseFeed) (*change, error) {
 		if err := requireLoads(ctx, ts, account, row); err != nil {
 			return nil, err
 		}
@@ -62,7 +63,7 @@ func (m *Module) StartOver(ctx context.Context, s *ent.Scoped, connectionID int6
 // startTableOver ends the load under way, so that the rows of the new one are counted from none, and asks for the new
 // one.
 func (m *Module) startTableOver(
-	ctx context.Context, s *ent.Scoped, connectionID int64, table *ent.WarehouseFeedTable, reason warehousefeedstate.StartOverReason,
+	ctx context.Context, s *scoped.Scoped, connectionID int64, table *ent.WarehouseFeedTable, reason warehousefeedstate.StartOverReason,
 ) error {
 	if err := m.connections.StopFeedRun(ctx, s, connections.FeedTable{ConnectionID: connectionID, Table: table.TableName}); err != nil {
 		return err
@@ -73,15 +74,15 @@ func (m *Module) startTableOver(
 // askToStartOver has the next call begin the load anew. A call that was under way keeps its lease, so that
 // nothing it still writes comes after that, and its answer moves nothing. From here on an earlier release leaves the
 // table alone (ours).
-func (m *Module) askToStartOver(ctx context.Context, s *ent.Scoped, table *ent.WarehouseFeedTable, reason warehousefeedstate.StartOverReason) error {
-	err := moveLoad(ctx, s, table, triggerStartOver, func(update *ent.WarehouseFeedTableScopedUpdate) {
+func (m *Module) askToStartOver(ctx context.Context, s *scoped.Scoped, table *ent.WarehouseFeedTable, reason warehousefeedstate.StartOverReason) error {
+	err := moveLoad(ctx, s, table, triggerStartOver, func(update *scoped.WarehouseFeedTableScopedUpdate) {
 		update.SetStartOverReason(feedstartover.Told(table.StartOverReason, reason)).ClearReload().
 			SetColumnsGained(definitionOf(table.TableName).columnsGained)
 	})
 	if err != nil {
 		return err
 	}
-	return m.beginAfresh(ctx, s, table, func(*ent.WarehouseFeedTableScopedUpdateOne) {})
+	return m.beginAfresh(ctx, s, table, func(*scoped.WarehouseFeedTableScopedUpdateOne) {})
 }
 
 // turnOnAgain has the whole history loaded into a table that stands in the customer's database since the feed
@@ -89,25 +90,25 @@ func (m *Module) askToStartOver(ctx context.Context, s *ent.Scoped, table *ent.W
 // the table before its rows are sent again. Where they are not known any more, the first call finds that and
 // loads the table anew (startOverIfDue). A load anew that was under way begins again: the table that stands
 // took no removal since it began. One that lacks columns is loaded anew too. start is the horizon from before.
-func (m *Module) turnOnAgain(ctx context.Context, s *ent.Scoped, table *ent.WarehouseFeedTable, start uint64) error {
+func (m *Module) turnOnAgain(ctx context.Context, s *scoped.Scoped, table *ent.WarehouseFeedTable, start uint64) error {
 	if loadsAnew(table.LoadState) {
 		return m.askToStartOver(ctx, s, table, lo.FromPtrOr(table.StartOverReason, warehousefeedstate.ByHand))
 	}
 	if table.ColumnsGained < definitionOf(table.TableName).columnsGained {
 		return m.askToStartOver(ctx, s, table, warehousefeedstate.ColumnsGained)
 	}
-	if err := moveLoad(ctx, s, table, triggerTurnOn, func(*ent.WarehouseFeedTableScopedUpdate) {}); err != nil {
+	if err := moveLoad(ctx, s, table, triggerTurnOn, func(*scoped.WarehouseFeedTableScopedUpdate) {}); err != nil {
 		return err
 	}
-	return m.beginAfresh(ctx, s, table, func(update *ent.WarehouseFeedTableScopedUpdateOne) {
+	return m.beginAfresh(ctx, s, table, func(update *scoped.WarehouseFeedTableScopedUpdateOne) {
 		update.SetLoadedXid(0).SetLoadedLast(0).SetHistoryXid(start).ClearLastLoadedAt()
 	})
 }
 
 // startOverMissing has a table that the customer dropped loaded anew, since going on would fill a new one with the
 // changes alone. It is no failure, and the load anew begins at once or with the interval (feedstartover.AtOnce).
-func (m *Module) startOverMissing(ctx context.Context, s *ent.Scoped, c *claim) (atOnce bool, err error) {
-	err = m.settle(ctx, s, c, func(ts *ent.Scoped, row *ent.WarehouseFeedTable) error {
+func (m *Module) startOverMissing(ctx context.Context, s *scoped.Scoped, c *claim) (atOnce bool, err error) {
+	err = m.settle(ctx, s, c, func(ts *scoped.Scoped, row *ent.WarehouseFeedTable) error {
 		if err := m.connections.StopFeedRun(ctx, ts, c.table()); err != nil {
 			return err
 		}
@@ -129,7 +130,7 @@ func (m *Module) startOverMissing(ctx context.Context, s *ent.Scoped, c *claim) 
 
 // beginAfresh makes the table due now, forgets its failures and takes it from the job that has it.
 func (m *Module) beginAfresh(
-	ctx context.Context, s *ent.Scoped, table *ent.WarehouseFeedTable, change func(update *ent.WarehouseFeedTableScopedUpdateOne),
+	ctx context.Context, s *scoped.Scoped, table *ent.WarehouseFeedTable, change func(update *scoped.WarehouseFeedTableScopedUpdateOne),
 ) error {
 	if err := m.moveStop(ctx, s, table, triggerGoOn); err != nil {
 		return err
@@ -180,7 +181,7 @@ func atStart[T positions[T]](write T, table warehousefeedstate.Table, from begin
 // startOverIfDue begins the load anew of the claimed table when one was asked for, was lost, or is the only way
 // on (feedstartover.Reason). It is asked before every call, so that a load anew that itself stood still for too
 // long begins again too.
-func (m *Module) startOverIfDue(ctx context.Context, s *ent.Scoped, c *claim) error {
+func (m *Module) startOverIfDue(ctx context.Context, s *scoped.Scoped, c *claim) error {
 	cluster, now := m.cluster(ctx), m.now()
 	counted, err := m.removals.Stamp(ctx)
 	if err != nil {
@@ -207,7 +208,7 @@ func (m *Module) startOverIfDue(ctx context.Context, s *ent.Scoped, c *claim) er
 	if err != nil {
 		return err
 	}
-	err = moveLoad(ctx, s, c.row, triggerStartOver, func(update *ent.WarehouseFeedTableScopedUpdate) {
+	err = moveLoad(ctx, s, c.row, triggerStartOver, func(update *scoped.WarehouseFeedTableScopedUpdate) {
 		update.Where(warehousefeedtable.Operation(c.operation)).
 			SetStartOverReason(feedstartover.Told(c.row.StartOverReason, reason)).SetReload(rand.Text())
 		if c.row.NextLoadAt.After(c.startedAt) {
@@ -281,7 +282,7 @@ func (l *load) part(reload string) *v1.WarehouseReload {
 }
 
 // swap puts the full new table in the place of the present one, and makes the views of target over it.
-func (m *Module) swap(ctx context.Context, s *ent.Scoped, c *claim, target *v1.WarehouseTableTarget) (answer, error) {
+func (m *Module) swap(ctx context.Context, s *scoped.Scoped, c *claim, target *v1.WarehouseTableTarget) (answer, error) {
 	target.Reload = &v1.WarehouseReload{Name: c.row.Reload}
 	ctx, cancel := context.WithTimeout(ctx, callLimit)
 	defer cancel()

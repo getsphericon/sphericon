@@ -5,7 +5,7 @@ build: [4443]
 # A write that arms Live use refuses a row already discarded
 
 ADR 0099 puts a removal's check of Live use and the writes that create Live use under one advisory
-lock of the Workspace, and ADR 0108 makes that lock a type, `*ent.WorkspaceLocked`, which the Removal
+lock of the Workspace, and ADR 0108 makes that lock a type, `*scoped.WorkspaceLocked`, which the Removal
 check, its readers and the arming writes take. Under it, a Broadcast's Schedule already asks its Send
 route whether it can send (`Route.Armable`): a disabled, archived or missing Integration is refused,
 and so is an Automation's Publish with an email step (GLOSSARY "Send route").
@@ -36,7 +36,7 @@ row?"; a write that arms work must ask the reverse, "is every row this work will
   the users of an Integration or a Sending domain from each live object's sends (`LiveSends` and its
   kin, ADR 0099); the arming write asks the same sends, for its object, which Integration and Sending
   domain they use, and checks they are present. A dependency added to what a send uses is then
-  checked on both sides. It takes `*ent.WorkspaceLocked`, so it cannot run outside the lock.
+  checked on both sides. It takes `*scoped.WorkspaceLocked`, so it cannot run outside the lock.
 - **The writes are those ADR 0108 says move Live use, and the Send that was missing**:
   - a Broadcast's Schedule, and its Send, which arms as much as Schedule does and now runs the same
     check;

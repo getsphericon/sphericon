@@ -6,6 +6,7 @@ import (
 	"github.com/riverqueue/river"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
@@ -45,5 +46,5 @@ func NewMessageObservationWorker(client *ent.Client, observations *messageobserv
 	return &MessageObservationWorker{ent: client, observations: observations}
 }
 func (w *MessageObservationWorker) Work(ctx context.Context, job *river.Job[MessageObservationArgs]) error {
-	return w.observations.Record(ctx, w.ent.Scoped(job.Args.WorkspaceID), job.Args.Observation)
+	return w.observations.Record(ctx, scoped.New(w.ent, job.Args.WorkspaceID), job.Args.Observation)
 }

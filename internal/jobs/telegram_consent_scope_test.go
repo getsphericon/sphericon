@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -27,7 +28,7 @@ func TestTelegramObservationIdentityIsIndependentForEachBotAndWorkspace(t *testi
 		require.Equal(t, http.StatusOK, reply.Code)
 	}
 	for _, workspaceID := range []int64{fixtures.AcmeID, fixtures.LacunaID} {
-		stop, err := unsubscribes.New(env.Bus).Get(t.Context(), env.DB.Scoped(workspaceID), unsubscribes.Key{Channel: channels.Telegram, Destination: "4101", Source: sendingsource.Everything()})
+		stop, err := unsubscribes.New(env.Bus).Get(t.Context(), scoped.New(env.DB, workspaceID), unsubscribes.Key{Channel: channels.Telegram, Destination: "4101", Source: sendingsource.Everything()})
 		require.NoError(t, err)
 		assert.NotNil(t, stop)
 	}
@@ -41,7 +42,7 @@ func TestTelegramResumePreservesASourceScopedOptOut(t *testing.T) {
 		reply := env.PostTelegramUpdate(t, bot, update)
 		require.Equal(t, http.StatusOK, reply.Code)
 	}
-	scope := env.DB.Scoped(fixtures.LacunaID)
+	scope := scoped.New(env.DB, fixtures.LacunaID)
 	source, err := unsubscribes.New(env.Bus).Get(t.Context(), scope, unsubscribes.Key{Channel: channels.Telegram, Destination: "77407", Source: sendingsource.Broadcasts()})
 	require.NoError(t, err)
 	assert.NotNil(t, source)

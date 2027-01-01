@@ -18,6 +18,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
@@ -262,7 +263,7 @@ func TestTwoWhatsAppNumbersAreEachPacedByTheirOwnThroughput(t *testing.T) {
 			env := chatline(t, testhelper.WithClock(func() time.Time { return now }))
 			env.Meta.SetTemplates("2000000001", marketingTemplate("spring_sale"))
 			// test writes: the Send whose plan is under test.
-			_, err := testhelper.Module[*broadcasts.Module](env.TestEnv).Send(t.Context(), env.DB.Scoped(fixtures.ChatlineID), tc.broadcast, 1)
+			_, err := testhelper.Module[*broadcasts.Module](env.TestEnv).Send(t.Context(), scoped.New(env.DB, fixtures.ChatlineID), tc.broadcast, 1)
 			require.NoError(t, err)
 
 			env.PlanQueuedBroadcastsThrough(t, testhelper.Module[*outboundmessages.Module](env.TestEnv))

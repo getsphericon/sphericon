@@ -5,7 +5,7 @@ import (
 
 	"github.com/riverqueue/river"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
 )
@@ -16,14 +16,14 @@ import (
 type RunRuleHTTPWorker struct {
 	hookRetries[rules.HTTPArgs]
 
-	ent *ent.Unscoped
+	ent *scoped.Unscoped
 	mod *rules.HTTPExecution
 }
 
 // NewRunRuleHTTPWorker builds the worker that runs a Firing's HTTP Action through the Rules
 // module, which holds the protected HTTP client and the Instance clock, spreading its retries by
 // jitter.
-func NewRunRuleHTTPWorker(unscoped *ent.Unscoped, mod *rules.HTTPExecution, jitter webhook.HookJitter) *RunRuleHTTPWorker {
+func NewRunRuleHTTPWorker(unscoped *scoped.Unscoped, mod *rules.HTTPExecution, jitter webhook.HookJitter) *RunRuleHTTPWorker {
 	return &RunRuleHTTPWorker{jitter: jitter, ent: unscoped, mod: mod}
 }
 

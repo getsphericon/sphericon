@@ -4,7 +4,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings/bindingsunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations/confirmationsunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders/ordersunchecked"
@@ -25,7 +25,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/trackingattempts/trackingattemptsunchecked"
 )
 
-type move func(context.Context, *ent.Scoped, int64, int64) error
+type move func(context.Context, *scoped.Scoped, int64, int64) error
 
 // Each owner moves its references before the Contact is removed. Firings come last:
 // changing their owner also moves the Enrollments they started (ADR 0250).

@@ -14,6 +14,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	entsuppression "github.com/getsphericon/sphericon/ent/suppression"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
@@ -269,7 +270,7 @@ func TestSiteBroadcastsScheduleAfterATestSendTheProviderRefusedTheAccountOf(t *t
 	env := testhelper.Setup(t)
 	env.SMS.RefuseNext(integrationv1.FailureKind_FAILURE_KIND_AUTHENTICATION, 20005)
 	// test writes: that the refused Test send before the Schedule holds nothing is the rule
-	refused := testhelper.Module[*broadcasts.Module](env).SendSMSTest(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastSmsDraftID, outboundmessages.SMSTestAddress{Phone: "+14155550199"})
+	refused := testhelper.Module[*broadcasts.Module](env).SendSMSTest(t.Context(), scoped.New(env.DB, fixtures.AcmeID), fixtures.BroadcastSmsDraftID, outboundmessages.SMSTestAddress{Phone: "+14155550199"})
 	require.ErrorIs(t, refused, outboundmessages.ErrTestRefused)
 	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	params := siteapi.SiteBroadcastsScheduleParams{WorkspaceID: eid(fixtures.AcmeID), BroadcastID: eid(fixtures.BroadcastSmsDraftID)}
@@ -391,7 +392,7 @@ func TestSiteSMSBroadcastsUpdateCountsAnUntrackedLinkAsWritten(t *testing.T) {
 // The Workspace names the limit and the length of its short link, which the editor's counter counts by.
 func TestSiteWorkspacesListNamesWhatTheSMSCounterCountsBy(t *testing.T) {
 	env := testhelper.Setup(t)
-	linkLength, err := testhelper.Module[*outboundmessages.Module](env).ShortLinkLength(t.Context(), env.DB.Scoped(fixtures.AcmeID))
+	linkLength, err := testhelper.Module[*outboundmessages.Module](env).ShortLinkLength(t.Context(), scoped.New(env.DB, fixtures.AcmeID))
 	require.NoError(t, err)
 	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
 

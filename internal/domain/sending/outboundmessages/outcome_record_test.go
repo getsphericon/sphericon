@@ -9,9 +9,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -27,7 +27,7 @@ func TestASkippedSendRecordsItsReasonAndAFailedOneItsFailure(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	m := newModule(env)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 
 	_, err := m.Send(ctx, s, transactional("tx:skip", suppressd))
 	require.NoError(t, err)
@@ -52,13 +52,13 @@ func TestARejectedOutcomePublicationRollsBackTheSkippedSend(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	m := newModule(env)
-	scope := env.DB.Scoped(fixtures.AcmeID)
+	scope := scoped.New(env.DB, fixtures.AcmeID)
 	req := transactional("tx:skip-rollback", suppressd)
 	rejection := errors.New("test rejection of outcome")
 	reject := true
 	env.Bus.UseSubscribers(events.Subscriber{
 		Wants: func(env events.Envelope, _ events.DomainEvent) bool { return env.Name == systemevent.MessageSkipped },
-		Handle: func(context.Context, *ent.Scoped, events.Envelope, events.DomainEvent) error {
+		Handle: func(context.Context, *scoped.Scoped, events.Envelope, events.DomainEvent) error {
 			if reject {
 				return rejection
 			}

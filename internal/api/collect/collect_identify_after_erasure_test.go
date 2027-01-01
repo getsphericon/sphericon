@@ -8,6 +8,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	collectapi "github.com/getsphericon/sphericon/gen/collect"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -49,7 +50,7 @@ func TestCollectIdentifyAfterErasureCreatesAFreshContactStillRefusedByTheSurvivi
 	env := testhelper.Setup(t)
 	identifyAfterErasure(t, env, erasedSuppressedContactID, fixtures.SuppressionErasedReturnDestination)
 
-	transactional, err := eligibility.New().Check(t.Context(), env.DB.Scoped(fixtures.ErasedReturnID),
+	transactional, err := eligibility.New().Check(t.Context(), scoped.New(env.DB, fixtures.ErasedReturnID),
 		eligibility.CheckInput{Channel: "email", Destination: fixtures.SuppressionErasedReturnDestination, Mode: eligibility.Transactional()})
 	require.NoError(t, err)
 	assert.False(t, transactional.Eligible, "the surviving Suppression refuses even a transactional send")
@@ -63,7 +64,7 @@ func TestCollectIdentifyAfterErasureCreatesAFreshContactStillRefusedByTheSurvivi
 	env := testhelper.Setup(t)
 	identifyAfterErasure(t, env, erasedOptedOutContactID, fixtures.UnsubscribeErasedReturnOptedOutDestination)
 
-	broadcasts, err := eligibility.New().Check(t.Context(), env.DB.Scoped(fixtures.ErasedReturnID),
+	broadcasts, err := eligibility.New().Check(t.Context(), scoped.New(env.DB, fixtures.ErasedReturnID),
 		eligibility.CheckInput{Channel: "email", Destination: fixtures.UnsubscribeErasedReturnOptedOutDestination, Mode: eligibility.Marketing(sendingsource.Broadcasts())})
 	require.NoError(t, err)
 	assert.False(t, broadcasts.Eligible, "the surviving Unsubscribe refuses the new Contact")

@@ -6,7 +6,7 @@ import (
 
 	"github.com/riverqueue/river"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/adaudiences"
 	"github.com/getsphericon/sphericon/internal/jobs/jobextension"
 )
@@ -24,12 +24,12 @@ func (SweepAdAudiencesArgs) Kind() string { return "ad_audiences_sweep" }
 type SweepAdAudiencesWorker struct {
 	river.WorkerDefaults[SweepAdAudiencesArgs]
 
-	unscoped  *ent.Unscoped
+	unscoped  *scoped.Unscoped
 	audiences *adaudiences.Module
 	now       func() time.Time
 }
 
-func NewSweepAdAudiencesWorker(unscoped *ent.Unscoped, audiences *adaudiences.Module, now func() time.Time) *SweepAdAudiencesWorker {
+func NewSweepAdAudiencesWorker(unscoped *scoped.Unscoped, audiences *adaudiences.Module, now func() time.Time) *SweepAdAudiencesWorker {
 	return &SweepAdAudiencesWorker{unscoped: unscoped, audiences: audiences, now: now}
 }
 
@@ -46,11 +46,11 @@ func (w *SweepAdAudiencesWorker) Work(ctx context.Context, _ *river.Job[SweepAdA
 type SyncAdAudienceWorker struct {
 	river.WorkerDefaults[adaudiences.SyncArgs]
 
-	unscoped  *ent.Unscoped
+	unscoped  *scoped.Unscoped
 	audiences *adaudiences.Module
 }
 
-func NewSyncAdAudienceWorker(unscoped *ent.Unscoped, audiences *adaudiences.Module) *SyncAdAudienceWorker {
+func NewSyncAdAudienceWorker(unscoped *scoped.Unscoped, audiences *adaudiences.Module) *SyncAdAudienceWorker {
 	return &SyncAdAudienceWorker{unscoped: unscoped, audiences: audiences}
 }
 

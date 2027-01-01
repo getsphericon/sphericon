@@ -6,6 +6,7 @@ import (
 	"github.com/riverqueue/river"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/jobs/jobextension"
 )
@@ -37,13 +38,13 @@ func (RefreshSendQuotasArgs) run(ctx context.Context, d Deps) error {
 type RefreshConnectionQuotaWorker struct {
 	river.WorkerDefaults[integrations.RefreshQuotaArgs]
 
-	ent          *ent.Unscoped
+	ent          *scoped.Unscoped
 	integrations *integrations.EmailProvider
 }
 
 // NewRefreshConnectionQuotaWorker builds the worker that reads one Connection's provider send quota
 // through its module.
-func NewRefreshConnectionQuotaWorker(unscoped *ent.Unscoped, mod *integrations.EmailProvider) *RefreshConnectionQuotaWorker {
+func NewRefreshConnectionQuotaWorker(unscoped *scoped.Unscoped, mod *integrations.EmailProvider) *RefreshConnectionQuotaWorker {
 	return &RefreshConnectionQuotaWorker{ent: unscoped, integrations: mod}
 }
 

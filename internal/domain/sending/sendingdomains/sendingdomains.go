@@ -2,7 +2,7 @@
 // domain validation, DKIM keypair minting and sealing, the selector change rule, and the
 // verified moments a check stores. /ui and /api are thin adapters over it.
 //
-// Handlers hand in a *ent.Scoped and domain-typed input (not their DTOs) and get back
+// Handlers hand in a *scoped.Scoped and domain-typed input (not their DTOs) and get back
 // the row or a domain refusal: ErrInvalidDomain (a 400), ErrAlreadyExists (a
 // 409), or ErrNotFound for an unknown id. The DKIM private key never leaves the module:
 // callers see the public record only, in the View's Records.
@@ -24,6 +24,7 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/sendingdomain"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/infra/db"
@@ -122,7 +123,7 @@ func parseReplyToPatch(f patch.Field[string]) (patch.Field[emailaddress.Address]
 
 // Create validates the domain, mints its DKIM keypair and stores the row with the
 // private key sealed. The View's envelopes are unread until the domain's first check.
-func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (View, error) {
+func (m *Module) Create(ctx context.Context, s *scoped.Scoped, in CreateInput) (View, error) {
 	domain, ok := domainname.Normalize(in.Domain)
 	if !ok {
 		return View{}, ErrInvalidDomain
@@ -155,7 +156,7 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (Vie
 
 	// Inside a scoped transaction, so the change is captured at the scoped client (ADR 0022).
 	var row *ent.SendingDomain
-	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+	err = m.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		return constraints.Write(ctx, ts, func() (err error) {
 			create := ts.SendingDomain().Create().
 				SetDomain(domain).
@@ -180,13 +181,13 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (Vie
 // deleted domain's, is ErrNotFound, whatever the edit. The edit is a compare-and-swap on the domain
 // as read: one that a check moved meanwhile is lifecycle.ErrInvalidTransition (a lost race, 409),
 // never a selector change under a verification nobody checked.
-func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateInput) (View, error) {
+func (m *Module) Update(ctx context.Context, s *scoped.Scoped, id int64, in UpdateInput) (View, error) {
 	defaultReplyTo, err := parseReplyToPatch(in.DefaultReplyTo)
 	if err != nil {
 		return View{}, err
 	}
 	var row *ent.SendingDomain
-	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+	err = m.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		cur, err := m.editable(ctx, ts, id)
 		if err != nil {
 			return err
@@ -218,7 +219,7 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 		if selector == cur.DkimSelector {
 			return nil
 		}
-		setSelector := func(u *ent.SendingDomainScopedUpdate) { u.SetDkimSelector(selector) }
+		setSelector := func(u *scoped.SendingDomainScopedUpdate) { u.SetDkimSelector(selector) }
 		// The published record is under the old selector: a verified domain loses its
 		// verification (DKIMSelectorMoved). The Owner made the edit, so no Owner is told.
 		moved, err := moveDKIM(ctx, ts, cur, DKIMSelectorMoved, m.now(), setSelector)
@@ -280,7 +281,7 @@ func validSelector(raw string) (string, error) {
 
 // editable returns the Sending domain of the id for its owner to change or check. A deleted one is
 // read, never changed (ADR 0100): it is ErrNotFound, as an unknown id is.
-func (m *Module) editable(ctx context.Context, s *ent.Scoped, id int64) (*ent.SendingDomain, error) {
+func (m *Module) editable(ctx context.Context, s *scoped.Scoped, id int64) (*ent.SendingDomain, error) {
 	row, err := m.row(ctx, s, id)
 	if err != nil {
 		return nil, err
@@ -293,7 +294,7 @@ func (m *Module) editable(ctx context.Context, s *ent.Scoped, id int64) (*ent.Se
 
 // Get returns the Sending domain with the id, deleted or not, with its envelopes; an unknown id, or
 // one of another Workspace, is ErrNotFound.
-func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (View, error) {
+func (m *Module) Get(ctx context.Context, s *scoped.Scoped, id int64) (View, error) {
 	row, err := m.row(ctx, s, id)
 	if err != nil {
 		return View{}, err
@@ -303,7 +304,7 @@ func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (View, error)
 
 // row is the Sending domain with the id, deleted or not; an unknown id, or one of another
 // Workspace, is ErrNotFound.
-func (m *Module) row(ctx context.Context, s *ent.Scoped, id int64) (*ent.SendingDomain, error) {
+func (m *Module) row(ctx context.Context, s *scoped.Scoped, id int64) (*ent.SendingDomain, error) {
 	row, err := s.SendingDomain().Get(ctx, id)
 	return row, db.NotFoundAs(err, ErrNotFound)
 }
@@ -317,7 +318,7 @@ type ListFilter struct {
 
 // List returns one page of the Workspace's kept Sending domains, ascending by id, each with its
 // envelopes.
-func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params, filter ListFilter) (pagination.Page[View], error) {
+func (m *Module) List(ctx context.Context, s *scoped.Scoped, p pagination.Params, filter ListFilter) (pagination.Page[View], error) {
 	query := listQuery(s, filter.Search)
 	if filter.Domain != "" {
 		query.Where(sendingdomain.DomainEqualFold(filter.Domain))
@@ -343,7 +344,7 @@ func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params, f
 }
 
 // listQuery is the kept Sending domains a search lets through.
-func listQuery(s *ent.Scoped, search string) *ent.SendingDomainQuery {
+func listQuery(s *scoped.Scoped, search string) *ent.SendingDomainQuery {
 	q := s.SendingDomain().Query()
 	if search != "" {
 		q.Where(sendingdomain.DomainContainsFold(search))

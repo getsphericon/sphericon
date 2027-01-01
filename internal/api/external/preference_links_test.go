@@ -16,6 +16,7 @@ import (
 
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ent/confirmation"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
@@ -35,7 +36,7 @@ import (
 // would have got it, and when it lapses.
 func mintedLink(t *testing.T, env *testhelper.TestEnv, workspaceID int64, email string) (token string, expiresAt time.Time) {
 	t.Helper()
-	made, err := testhelper.Module[*outboundmessages.Module](env).NarrowingLink(t.Context(), env.DB.Scoped(workspaceID), email)
+	made, err := testhelper.Module[*outboundmessages.Module](env).NarrowingLink(t.Context(), scoped.New(env.DB, workspaceID), email)
 	require.NoError(t, err)
 	u, err := url.Parse(made.URL)
 	require.NoError(t, err)
@@ -180,7 +181,7 @@ func TestAReturnFromThePreferenceLinkLiftsNothing(t *testing.T) {
 func TestThePreferenceLinkGrantsNoEngagementTracking(t *testing.T) {
 	env := testhelper.Setup(t)
 	token, _ := mintedLink(t, env, fixtures.AcmeID, fixtures.ContactAliceEmail)
-	consents := env.DB.Scoped(fixtures.AcmeID).EngagementTrackingConsent().Query()
+	consents := scoped.New(env.DB, fixtures.AcmeID).EngagementTrackingConsent().Query()
 	before, err := consents.Clone().IDs(t.Context())
 	require.NoError(t, err)
 
@@ -209,7 +210,7 @@ func TestThePreferenceLinkTakesARequestForTheConfirmationEmail(t *testing.T) {
 	assert.Equal(t, []string{address}, recipients)
 	standing := standingOptOuts(t, env, fixtures.SqConfirmerID, address)
 	assert.Equal(t, []string{"everything "}, standing)
-	confirmations, err := env.DB.Scoped(fixtures.SqConfirmerID).Confirmation().Query().Where(confirmation.DestinationEQ(address)).IDs(t.Context())
+	confirmations, err := scoped.New(env.DB, fixtures.SqConfirmerID).Confirmation().Query().Where(confirmation.DestinationEQ(address)).IDs(t.Context())
 	require.NoError(t, err)
 	assert.Empty(t, confirmations)
 	returned := resubscribedVias(t, env)

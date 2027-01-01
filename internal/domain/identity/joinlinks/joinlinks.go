@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/joinlink"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/infra/db"
@@ -49,7 +50,7 @@ var (
 
 // Module reads and writes Join links.
 type Module struct {
-	unscoped *ent.Unscoped
+	unscoped *scoped.Unscoped
 	bus      *events.Bus
 	members  *memberships.Module
 	cipher   *secrets.Cipher
@@ -57,7 +58,7 @@ type Module struct {
 }
 
 // New builds the module; members reads the creator's right to invite, cipher seals the token at rest and now is the clock a link expires by.
-func New(unscoped *ent.Unscoped, bus *events.Bus, members *memberships.Module, cipher *secrets.Cipher, now func() time.Time) *Module {
+func New(unscoped *scoped.Unscoped, bus *events.Bus, members *memberships.Module, cipher *secrets.Cipher, now func() time.Time) *Module {
 	return &Module{unscoped: unscoped, bus: bus, members: members, cipher: cipher, now: now}
 }
 
@@ -69,7 +70,7 @@ type Link struct {
 }
 
 // Current is the Workspace's Join link while it stands, nil when it has none or its has ended.
-func (m *Module) Current(ctx context.Context, s *ent.Scoped) (*Link, error) {
+func (m *Module) Current(ctx context.Context, s *scoped.Scoped) (*Link, error) {
 	row, err := s.JoinLink().Query().Where(m.unended()).Only(ctx)
 	if ent.IsNotFound(err) {
 		return nil, nil
@@ -94,7 +95,7 @@ type CreateInput struct {
 // Create makes the Workspace's Join link, ending the one it had at once, and records
 // `join_link.create`. The creator's right to invite is read again under the Workspace's lock: one who
 // may no longer invite is refused (ADR 0354).
-func (m *Module) Create(ctx context.Context, s *ent.Scoped, actor events.Actor, in CreateInput) (*Link, error) {
+func (m *Module) Create(ctx context.Context, s *scoped.Scoped, actor events.Actor, in CreateInput) (*Link, error) {
 	// The raw token travels in the link and is sealed at rest; only its hash is looked up by.
 	token := credentials.GenerateTokenSecret()
 	sealed, err := m.cipher.Encrypt([]byte(token))
@@ -104,7 +105,7 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, actor events.Actor, 
 	var made *ent.JoinLink
 	// Under the Workspace's lock, as inviting is: two creates at once take turns, the second ending
 	// the first's link, so the one link per Workspace is never a unique violation.
-	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
+	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(l *scoped.WorkspaceLocked) error {
 		ts := l.Scope()
 		if err := m.members.HoldManagerIn(ctx, ts, in.CreatorID); err != nil {
 			return err
@@ -143,8 +144,8 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, actor events.Actor, 
 
 // Revoke ends the Workspace's Join link and records `join_link.revoke`. ErrNoJoinLink when it has
 // none.
-func (m *Module) Revoke(ctx context.Context, s *ent.Scoped, actor events.Actor) error {
-	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+func (m *Module) Revoke(ctx context.Context, s *scoped.Scoped, actor events.Actor) error {
+	return m.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		ended, err := m.endIn(ctx, ts, actor)
 		if err == nil && !ended {
 			return ErrNoJoinLink
@@ -158,18 +159,18 @@ func (m *Module) Revoke(ctx context.Context, s *ent.Scoped, actor events.Actor) 
 // `join_link.revoke` with the system as the actor, so a link made by someone else stays and nothing
 // is recorded for it. The change that takes the right away (the teammembers and userdeletion use
 // cases) calls it in the same transaction.
-func (m *Module) EndOfCreatorIn(ctx context.Context, ts *ent.Scoped, userID int64) (bool, error) {
+func (m *Module) EndOfCreatorIn(ctx context.Context, ts *scoped.Scoped, userID int64) (bool, error) {
 	return m.endIn(ctx, ts, events.Actor{Kind: events.ActorSystem}, joinlink.CreatedBy(userID))
 }
 
 // HasOfCreatorIn reports whether EndOfCreatorIn would end the Join link now. It locks nothing.
-func (m *Module) HasOfCreatorIn(ctx context.Context, ts *ent.Scoped, userID int64) (bool, error) {
+func (m *Module) HasOfCreatorIn(ctx context.Context, ts *scoped.Scoped, userID int64) (bool, error) {
 	return ts.JoinLink().Query().Where(joinlink.CreatedBy(userID)).Exist(ctx)
 }
 
 // endIn deletes the Workspace's Join link that which admits and records `join_link.revoke` by actor,
 // on the transaction ts is bound to; false, with nothing recorded, when there is none.
-func (m *Module) endIn(ctx context.Context, ts *ent.Scoped, actor events.Actor, which ...predicate.JoinLink) (bool, error) {
+func (m *Module) endIn(ctx context.Context, ts *scoped.Scoped, actor events.Actor, which ...predicate.JoinLink) (bool, error) {
 	row, err := ts.JoinLink().Query().Where(which...).Only(ctx)
 	if ent.IsNotFound(err) {
 		return false, nil
@@ -191,7 +192,7 @@ func (m *Module) endIn(ctx context.Context, ts *ent.Scoped, actor events.Actor, 
 
 // CreatorID is the User who made the Workspace's Join link while it stands. It is nil when the
 // Workspace has none, or it has ended or its creator is gone.
-func (m *Module) CreatorID(ctx context.Context, s *ent.Scoped) (*int64, error) {
+func (m *Module) CreatorID(ctx context.Context, s *scoped.Scoped) (*int64, error) {
 	row, err := s.JoinLink().Query().Where(m.unended()).Only(ctx)
 	if ent.IsNotFound(err) {
 		return nil, nil
@@ -212,7 +213,7 @@ func (m *Module) Standing(ctx context.Context, token string) (*ent.JoinLink, err
 // StandingByID is Standing for the Join link with id, found already, read through u (the
 // Unscoped of the transaction a step of its own runs in). ErrJoinLinkNotFound when it has ended or
 // its Workspace admits nobody.
-func (m *Module) StandingByID(ctx context.Context, u *ent.Unscoped, id int64) (*ent.JoinLink, error) {
+func (m *Module) StandingByID(ctx context.Context, u *scoped.Unscoped, id int64) (*ent.JoinLink, error) {
 	return m.standing(ctx, u, joinlink.ID(id))
 }
 
@@ -220,7 +221,7 @@ func (m *Module) StandingByID(ctx context.Context, u *ent.Unscoped, id int64) (*
 // A revoked or replaced link is a deleted row, so it is no row at all.
 func (m *Module) unended() predicate.JoinLink { return joinlink.ExpiresAtGT(m.now()) }
 
-func (m *Module) standing(ctx context.Context, u *ent.Unscoped, which predicate.JoinLink) (*ent.JoinLink, error) {
+func (m *Module) standing(ctx context.Context, u *scoped.Unscoped, which predicate.JoinLink) (*ent.JoinLink, error) {
 	row, err := u.JoinLink.Query().
 		Where(which, m.unended()).
 		WithWorkspace().
@@ -236,7 +237,7 @@ func (m *Module) standing(ctx context.Context, u *ent.Unscoped, which predicate.
 
 // SecretSweeps are the sealed tokens of every Workspace's Join link, as the Secret re-encryption
 // sweeps them (secrets.Cipher.Reencrypt).
-func SecretSweeps(u *ent.Unscoped) []secrets.Sweep {
+func SecretSweeps(u *scoped.Unscoped) []secrets.Sweep {
 	return []secrets.Sweep{{
 		Column: joinlink.Table + "." + joinlink.FieldTokenEncrypted,
 		Page: func(ctx context.Context, after int64, n int) ([]secrets.Stored, error) {

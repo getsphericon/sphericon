@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/identity/downloadlinks"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -23,7 +24,7 @@ type payload struct {
 func TestALinkIsSpentOnceByItsSessionForItsPurpose(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	links := downloadlinks.New(env.FixturesNow)
 	link, err := links.Issue(ctx, acme, downloadlinks.IssueInput{Purpose: downloadlinks.PurposeImportReport, Session: "session-a", Payload: payload{ImportID: 7}})
 	require.NoError(t, err)
@@ -50,7 +51,7 @@ func TestALinkIsSpentOnceByItsSessionForItsPurpose(t *testing.T) {
 func TestALinkLapses(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	now := env.FixturesNow()
 	links := downloadlinks.New(func() time.Time { return now })
 	link, err := links.Issue(ctx, acme, downloadlinks.IssueInput{Purpose: downloadlinks.PurposeContactsExport, Session: "session-a", Payload: payload{}})

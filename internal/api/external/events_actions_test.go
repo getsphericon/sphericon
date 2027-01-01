@@ -9,6 +9,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -20,7 +21,7 @@ import (
 func TestExternalEventActionsListAnswersEveryActionAscendingInOneResponse(t *testing.T) {
 	env := testhelper.Setup(t)
 	reader := env.ExternalScoped(t, apitokens.ScopeEventsRead)
-	want, err := env.DB.Scoped(fixtures.AcmeID).Event().Query().Order(ent.Asc(event.FieldAction)).GroupBy(event.FieldAction).Strings(t.Context())
+	want, err := scoped.New(env.DB, fixtures.AcmeID).Event().Query().Order(ent.Asc(event.FieldAction)).GroupBy(event.FieldAction).Strings(t.Context())
 	require.NoError(t, err)
 
 	list, err := reader.EventActionsList(t.Context())

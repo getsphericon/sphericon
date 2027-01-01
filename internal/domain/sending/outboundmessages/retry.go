@@ -7,7 +7,7 @@ import (
 	"math/rand/v2"
 	"time"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/sendpolicy"
 	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
@@ -33,7 +33,7 @@ func outliving(ctx context.Context) (context.Context, context.CancelFunc) {
 // SendQueued is one attempt of a job whose whole work is the send of req. A Hold, a Deferral and a
 // live claim of another attempt wait, spending no attempt; a decided message ends the job; any other
 // failure spends the attempt, and the one no attempt follows gives the message up (MarkFailed).
-func (m *Module) SendQueued(ctx context.Context, s *ent.Scoped, req Request, attempt jobrun.Attempt) jobrun.Outcome {
+func (m *Module) SendQueued(ctx context.Context, s *scoped.Scoped, req Request, attempt jobrun.Attempt) jobrun.Outcome {
 	res, err := m.Send(ctx, s, req)
 	if err != nil {
 		return m.AfterFailure(ctx, FailedAttempt{Err: err, Attempt: attempt, OutcomeOf: FailureOutcome, GiveUp: func(ctx context.Context) error {
@@ -60,7 +60,7 @@ type EndQueuedInput struct {
 // one: nothing is sent, and the message an earlier attempt left pending for a retry is given up
 // (MarkFailed), since no other job settles it. A failure to do so is any other failed attempt's
 // (AfterFailure).
-func (m *Module) EndQueued(ctx context.Context, s *ent.Scoped, in EndQueuedInput) jobrun.Outcome {
+func (m *Module) EndQueued(ctx context.Context, s *scoped.Scoped, in EndQueuedInput) jobrun.Outcome {
 	end := func(ctx context.Context) error {
 		_, err := m.MarkFailed(ctx, s, in.Key, in.Cause)
 		return err

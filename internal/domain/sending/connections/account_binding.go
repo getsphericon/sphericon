@@ -11,6 +11,7 @@ import (
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -54,7 +55,7 @@ func StableAccountID(row *ent.Connection) string {
 	return row.ProviderAccountID
 }
 
-func (m *Module) GetAccountBinding(ctx context.Context, s *ent.Scoped, id int64, active bool) (AccountBinding, error) {
+func (m *Module) GetAccountBinding(ctx context.Context, s *scoped.Scoped, id int64, active bool) (AccountBinding, error) {
 	row, err := readConnection(ctx, s, id, bindingFields)
 	if err != nil {
 		return AccountBinding{}, err
@@ -197,7 +198,7 @@ type importAccess struct {
 }
 
 // requireImportStream checks that the selected account can use the declared Import stream.
-func (m *Module) requireImportStream(ctx context.Context, s *ent.Scoped, id int64, streamID string) (importAccess, error) {
+func (m *Module) requireImportStream(ctx context.Context, s *scoped.Scoped, id int64, streamID string) (importAccess, error) {
 	if err := m.requireDeclaredStream(ctx, s, id, streamID); err != nil {
 		return importAccess{}, err
 	}

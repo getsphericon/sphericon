@@ -3,7 +3,7 @@ package app
 import (
 	"context"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 )
 
@@ -12,6 +12,6 @@ import (
 // import them, so the wiring fills its port (ADR 0195).
 type noticeContacts struct{ module *contacts.Module }
 
-func (c noticeContacts) Exists(ctx context.Context, s *ent.Scoped, id int64) (bool, error) {
+func (c noticeContacts) Exists(ctx context.Context, s *scoped.Scoped, id int64) (bool, error) {
 	return c.module.Exists(ctx, s, id)
 }

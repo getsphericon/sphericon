@@ -13,8 +13,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
@@ -32,8 +32,8 @@ import (
 var globexTestSend = siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceID: eid(fixtures.GlobexID), BroadcastID: eid(fixtures.BroadcastGlobexID)}
 
 // asJane is the scope of Globex acting as Jane, as her session does.
-func asJane(env *testhelper.TestEnv) *ent.Scoped {
-	return env.Bus.Act(env.DB.Scoped(fixtures.GlobexID), events.Actor{Kind: events.ActorUser, ID: testhelper.ID(fixtures.OwnerJaneID)})
+func asJane(env *testhelper.TestEnv) *scoped.Scoped {
+	return env.Bus.Act(scoped.New(env.DB, fixtures.GlobexID), events.Actor{Kind: events.ActorUser, ID: testhelper.ID(fixtures.OwnerJaneID)})
 }
 
 // spendJanesHour makes the Test sends from the System sender that Jane may ask for in an hour.
@@ -69,7 +69,7 @@ func TestSiteTestSendWithoutAVerifiedDomainGoesFromTheSystemSender(t *testing.T)
 	assert.ElementsMatch(t, messages, messagesAfter)
 	recordedAfter := env.Unscoped.Event.Query().Where(event.WorkspaceID(fixtures.GlobexID), event.Action(systemevent.MessageSent)).IDsX(t.Context())
 	assert.ElementsMatch(t, sentEvents, recordedAfter)
-	completedAt, err := testhelper.Module[*workspaces.Module](env).SetupCompletedAt(t.Context(), env.DB.Scoped(fixtures.GlobexID))
+	completedAt, err := testhelper.Module[*workspaces.Module](env).SetupCompletedAt(t.Context(), scoped.New(env.DB, fixtures.GlobexID))
 	require.NoError(t, err)
 	assert.Empty(t, completedAt)
 }
@@ -196,7 +196,7 @@ func TestSiteTestSendWithAVerifiedDomainGoesThroughTheWorkspacesIntegration(t *t
 	assert.Equal(t, []string{"anyone@example.com"}, recipients)
 	systemMail := env.SystemMail.Messages()
 	assert.Empty(t, systemMail)
-	completedAt, err := testhelper.Module[*workspaces.Module](env).SetupCompletedAt(t.Context(), env.DB.Scoped(fixtures.AcmeID))
+	completedAt, err := testhelper.Module[*workspaces.Module](env).SetupCompletedAt(t.Context(), scoped.New(env.DB, fixtures.AcmeID))
 	require.NoError(t, err)
 	assert.Empty(t, completedAt)
 }

@@ -6,6 +6,7 @@ import (
 	"errors"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -45,7 +46,7 @@ func renderBody(body string, c *ent.Contact, run *ent.AutomationRun, kept outbou
 
 // DryRun renders a body for a Contact of the Workspace and validates it without
 // calling anything. No Enrollment stands behind it, so its `event`, `awaited` and `http` are empty.
-func (m *Module) DryRun(ctx context.Context, s *ent.Scoped, contactID int64, body string) (DryRunResult, error) {
+func (m *Module) DryRun(ctx context.Context, s *scoped.Scoped, contactID int64, body string) (DryRunResult, error) {
 	c, err := s.Contact().Get(ctx, contactID)
 	if err != nil {
 		return DryRunResult{}, db.NotFoundAs(err, ErrContactNotFound)

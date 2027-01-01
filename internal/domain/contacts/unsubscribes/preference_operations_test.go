@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/destinationproof"
@@ -21,14 +22,14 @@ import (
 func TestPreferenceSourceReturnRequiresAnOfferedSourceAndFreshProof(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	optOuts := testhelper.Module[*unsubscribes.Module](env)
 	key := unsubscribes.Key{Channel: channels.Email, Destination: fixtures.ContactBobEmail, Source: sendingsource.Broadcasts()}
 	returns := testhelper.Module[*unsubscribes.Returns](env)
 	in := unsubscribes.PreferenceSourceReturn{
 		Target:  linktarget.Unsubscribe{WorkspaceID: s.WorkspaceID(), Channel: key.Channel, Destination: key.Destination},
 		Source:  key.Source,
-		Offered: func(context.Context, *ent.Scoped) ([]sendingsource.Source, error) { return nil, nil },
+		Offered: func(context.Context, *scoped.Scoped) ([]sendingsource.Source, error) { return nil, nil },
 	}
 	proof := env.PreferenceProof(t, s, linktarget.Preference{WorkspaceID: s.WorkspaceID(), Channel: key.Channel, Destination: key.Destination})
 
@@ -36,7 +37,7 @@ func TestPreferenceSourceReturnRequiresAnOfferedSourceAndFreshProof(t *testing.T
 		return returns.LiftPreference(ctx, s, in, proof)
 	}
 	require.ErrorIs(t, attempt(in, proof), unsubscribes.ErrPreferenceSourceUnavailable)
-	in.Offered = func(context.Context, *ent.Scoped) ([]sendingsource.Source, error) {
+	in.Offered = func(context.Context, *scoped.Scoped) ([]sendingsource.Source, error) {
 		return []sendingsource.Source{key.Source}, nil
 	}
 	require.ErrorContains(t, attempt(in, destinationproof.Proof{}), "a fresh link is required")
@@ -52,7 +53,7 @@ func TestPreferenceSourceReturnRequiresAnOfferedSourceAndFreshProof(t *testing.T
 func TestPreferenceTelegramReturnNamesTheBotAndHolder(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	scope := env.DB.Scoped(fixtures.LacunaID)
+	scope := scoped.New(env.DB, fixtures.LacunaID)
 	optOuts := testhelper.Module[*unsubscribes.Module](env)
 	optOut, err := optOuts.Read(ctx, scope, fixtures.UnsubscribeLacunaStoppedID)
 	require.NoError(t, err)
@@ -62,10 +63,10 @@ func TestPreferenceTelegramReturnNamesTheBotAndHolder(t *testing.T) {
 	in := unsubscribes.PreferenceSourceReturn{
 		Target: linktarget.Unsubscribe{WorkspaceID: scope.WorkspaceID(), Channel: key.Channel, Destination: key.Destination},
 		Source: key.Source,
-		Offered: func(context.Context, *ent.Scoped) ([]sendingsource.Source, error) {
+		Offered: func(context.Context, *scoped.Scoped) ([]sendingsource.Source, error) {
 			return []sendingsource.Source{key.Source}, nil
 		},
-		ResolveIntegration: func(context.Context, *ent.Scoped) (int64, error) {
+		ResolveIntegration: func(context.Context, *scoped.Scoped) (int64, error) {
 			return fixtures.IntegrationLacunaTelegramID, nil
 		},
 	}

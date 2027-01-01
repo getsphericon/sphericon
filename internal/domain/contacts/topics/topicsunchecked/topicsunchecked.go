@@ -9,6 +9,7 @@ import (
 	"context"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/topics"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 )
@@ -26,7 +27,7 @@ func New(catalogue *topics.Module) *Module { return &Module{catalogue: catalogue
 // use case's Removal check, run before in the same transaction. An archived Topic takes no new
 // sender and leaves the Preference page, and its opt-outs go on stopping messages. A missing Topic
 // is topics.ErrNotFound; archiving an archived one changes nothing.
-func (m *Module) ArchiveIn(ctx context.Context, l *ent.WorkspaceLocked, id int64) (*ent.Topic, error) {
+func (m *Module) ArchiveIn(ctx context.Context, l *scoped.WorkspaceLocked, id int64) (*ent.Topic, error) {
 	ws := l.Scope()
 	row, err := m.catalogue.Get(ctx, ws, id)
 	if err != nil {

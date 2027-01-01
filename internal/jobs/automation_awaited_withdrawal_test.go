@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages/engagement"
@@ -93,7 +94,7 @@ func TestARefusalOfTrackingDeletesTheKeptCopyOfTheDestinationsClick(t *testing.T
 	// test reached later in the run would record the order past it.
 	clock.Set(env.FixturesNow())
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.JcTrackID)
+	s := scoped.New(env.DB, fixtures.JcTrackID)
 	fs := newMailbox()
 	stepper := stepperAt(env, newMod(env, resolvingTo(fs.sender)), clock.Now)
 	welcome := definitionOf(t, env, fixtures.AutomationJbAwaitClickThanksID).Steps[0]

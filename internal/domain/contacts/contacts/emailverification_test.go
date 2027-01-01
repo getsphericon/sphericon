@@ -6,6 +6,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -20,7 +21,7 @@ import (
 func TestAClaimSaysNothingOfTheAddress(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*contacts.Module](env)
-	stark := env.DB.Scoped(fixtures.StarkID)
+	stark := scoped.New(env.DB, fixtures.StarkID)
 	for name, in := range map[string]contacts.UpsertInput{
 		"of a new Contact":             {Email: new("claimed@verified.example.com")},
 		"of a new Contact without one": {SubjectID: new("claimed-1")},
@@ -42,7 +43,7 @@ func TestAClaimSaysNothingOfTheAddress(t *testing.T) {
 func TestAnImportRowSaysNothingOfTheAddressItLeavesOut(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	stark := env.DB.Scoped(fixtures.StarkID)
+	stark := scoped.New(env.DB, fixtures.StarkID)
 
 	out, err := testhelper.Module[*contacts.Intake](env).Import(ctx, stark, contacts.ImportInput{
 		Cause: events.Import(42),

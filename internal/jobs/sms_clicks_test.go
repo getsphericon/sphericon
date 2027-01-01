@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/trackedlink"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
@@ -97,7 +98,7 @@ func TestAnSMSBroadcastsLinksGoOutAsShortTrackedLinksAndAPersonsClickIsRecorded(
 	trackedURLs := destinationsOf(tracked)
 	require.Equal(t, []string{smsOffer, smsCart}, trackedURLs)
 	assert.NotEqual(t, short[0], short[1])
-	linkLength, err := testhelper.Module[*outboundmessages.Module](env).ShortLinkLength(ctx, env.DB.Scoped(fixtures.LacunaID))
+	linkLength, err := testhelper.Module[*outboundmessages.Module](env).ShortLinkLength(ctx, scoped.New(env.DB, fixtures.LacunaID))
 	require.NoError(t, err)
 	links := smsShortLink.FindAllString(body, -1)
 	lengths := lo.Map(links, func(link string, _ int) int { return len(link) })
@@ -123,7 +124,7 @@ func TestAnSMSBroadcastsLinksGoOutAsShortTrackedLinksAndAPersonsClickIsRecorded(
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
 	clickedAfterClick := clicked()
 	assert.True(t, clickedAfterClick, "a person's click sets the recipient's rollup")
-	report, err := testhelper.Module[*broadcasts.Views](env).Report(ctx, env.DB.Scoped(fixtures.LacunaID), id)
+	report, err := testhelper.Module[*broadcasts.Views](env).Report(ctx, scoped.New(env.DB, fixtures.LacunaID), id)
 	require.NoError(t, err)
 	assert.Equal(t, 1, report.Clicked, "the SMS report shows clicked")
 	clicks := testhelper.Queued[*sendingevents.MessageClick](t, env, systemevent.MessageClicked)
@@ -148,7 +149,7 @@ func TestATestSendOfAnSMSBroadcastWithLinkTrackingOffGoesOutAsWritten(t *testing
 	b := outboundmessages.BroadcastTest{Content: outboundmessages.SMSContent{Text: lo.FromPtr(content.Text), NoLinkTracking: !content.LinkTracking}, IntegrationID: stored.IntegrationID}
 
 	// test writes: the test send is the operation under test: its links must go out as written
-	err := testhelper.Module[*outboundmessages.Module](env).SendSMSBroadcastTest(t.Context(), env.DB.Scoped(fixtures.LacunaID), b, outboundmessages.SMSTestAddress{Phone: "+14155550199"})
+	err := testhelper.Module[*outboundmessages.Module](env).SendSMSBroadcastTest(t.Context(), scoped.New(env.DB, fixtures.LacunaID), b, outboundmessages.SMSTestAddress{Phone: "+14155550199"})
 
 	require.NoError(t, err)
 	bodies := lo.Map(env.SMS.Texts(), func(m testhelper.Text, _ int) string { return m.Body })
@@ -159,7 +160,7 @@ func TestATestSendOfAnSMSBroadcastWithLinkTrackingOffGoesOutAsWritten(t *testing
 func TestATestSendOfAnSMSBroadcastShowsTheShortLinksAndTheirClicksRecordNothing(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.LacunaID)
+	s := scoped.New(env.DB, fixtures.LacunaID)
 	id := int64(fixtures.BroadcastLacunaSmsOfferID)
 	stored := env.Unscoped.Broadcast.GetX(ctx, id)
 	content := env.VariantOf(ctx, id)

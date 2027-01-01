@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/consentstamp"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -51,7 +52,7 @@ func refuseTracking(ctx context.Context, c *externalapi.Client, in *externalapi.
 // as "channel state provenance".
 func storedTracking(t *testing.T, env *testhelper.TestEnv, workspaceID int64, destination string) []string {
 	t.Helper()
-	rows, err := env.DB.Scoped(workspaceID).EngagementTrackingConsent().Query().
+	rows, err := scoped.New(env.DB, workspaceID).EngagementTrackingConsent().Query().
 		Where(engagementtrackingconsent.DestinationEQ(destination)).All(t.Context())
 	require.NoError(t, err)
 	return lo.Map(rows, func(r *ent.EngagementTrackingConsent, _ int) string {
@@ -276,7 +277,7 @@ func TestABatchUpsertRecordsTheTrackingConsentOfItsItems(t *testing.T) {
 	statuses := lo.Map(out.Results, func(r externalapi.ContactBatchItemResult, _ int) externalapi.ContactBatchStatus { return r.Status })
 	assert.Equal(t, []externalapi.ContactBatchStatus{externalapi.ContactBatchStatusCreated, externalapi.ContactBatchStatusFailed}, statuses)
 	assert.Equal(t, "the contact has no email", out.Results[1].Error.Value.Detail.Or(""))
-	created, err := env.DB.Scoped(fixtures.AcmeID).Contact().Query().Where(contact.EmailEQ("tracking-no@example.com")).OnlyID(t.Context())
+	created, err := scoped.New(env.DB, fixtures.AcmeID).Contact().Query().Where(contact.EmailEQ("tracking-no@example.com")).OnlyID(t.Context())
 	require.NoError(t, err)
 	assert.Equal(t, testhelper.Key(out.Results[0].ContactID.Value), created, "the item answers the Contact it created")
 	stored := storedTracking(t, env, fixtures.AcmeID, "tracking-no@example.com")
@@ -321,7 +322,7 @@ func TestErasureDropsTheTimeOfAnErasedGrant(t *testing.T) {
 
 	require.NoError(t, err)
 	env.PerformEnqueuedJobs(t)
-	stamps, err := env.DB.Scoped(fixtures.OptlineID).ConsentStamp().Query().
+	stamps, err := scoped.New(env.DB, fixtures.OptlineID).ConsentStamp().Query().
 		Where(consentstamp.DestinationEQ(fixtures.ContactOptlineTrackingGrantedEmail)).All(t.Context())
 	require.NoError(t, err)
 	kept := lo.Map(stamps, func(c *ent.ConsentStamp, _ int) string {
@@ -366,7 +367,7 @@ func TestARefusalDatedInTheFutureAppliesAsOfNow(t *testing.T) {
 	assert.Equal(t, []bool{false}, future, "dated now, not in the future")
 	stored := storedTracking(t, env, fixtures.AcmeID, fixtures.ContactAliceEmail)
 	assert.Equal(t, []string{"email denied imported"}, stored)
-	stamp, err := env.DB.Scoped(fixtures.AcmeID).ConsentStamp().Query().Where(consentstamp.DestinationEQ(fixtures.ContactAliceEmail)).Only(t.Context())
+	stamp, err := scoped.New(env.DB, fixtures.AcmeID).ConsentStamp().Query().Where(consentstamp.DestinationEQ(fixtures.ContactAliceEmail)).Only(t.Context())
 	require.NoError(t, err)
 	stampedAhead := lo.FromPtr(stamp.EngagementTrackingOccurredAt).After(time.Now())
 	assert.False(t, stampedAhead)

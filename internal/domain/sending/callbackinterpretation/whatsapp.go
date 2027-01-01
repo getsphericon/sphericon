@@ -11,6 +11,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
@@ -53,7 +54,7 @@ type whatsApp struct {
 //
 // NoticeLockKeys locks the number of the message the report is about, or the number Meta names
 // when no message has the report's id.
-func (t whatsApp) NoticeLockKeys(ctx context.Context, s *ent.Scoped, integrationID int64, n *inboundfacts.DeliveryNotice) ([]int64, error) {
+func (t whatsApp) NoticeLockKeys(ctx context.Context, s *scoped.Scoped, integrationID int64, n *inboundfacts.DeliveryNotice) ([]int64, error) {
 	destination, err := t.messages.FindPhoneMessageDestination(ctx, s, outboundmessages.FindPhoneMessageInput{
 		Channel: channels.WhatsApp, IntegrationID: integrationID, ProviderMessageID: n.MessageID,
 	})

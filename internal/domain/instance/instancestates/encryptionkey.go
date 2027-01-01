@@ -9,6 +9,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/instancestate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 )
 
@@ -26,12 +27,12 @@ var ErrEncryptionKeyMismatch = errors.New("SPHERICON_ENCRYPTION_KEY is not the k
 // EncryptionKey ties the Encryption key to the database (ADR 0375): the Instance state row keeps a
 // value sealed under the key, which a wrong key does not open.
 type EncryptionKey struct {
-	ent    *ent.Unscoped
+	ent    *scoped.Unscoped
 	cipher *secrets.Cipher
 }
 
 // NewEncryptionKey builds the check of cipher's keyset over the Instance state row.
-func NewEncryptionKey(unscoped *ent.Unscoped, cipher *secrets.Cipher) *EncryptionKey {
+func NewEncryptionKey(unscoped *scoped.Unscoped, cipher *secrets.Cipher) *EncryptionKey {
 	return &EncryptionKey{ent: unscoped, cipher: cipher}
 }
 
@@ -96,7 +97,7 @@ func (k *EncryptionKey) Adopt(ctx context.Context) (bool, error) {
 
 // SecretSweeps cover the check value (secrets.Cipher.Reencrypt): sealed again with the secrets it
 // stands for, it still opens once the older keys are retired.
-func SecretSweeps(u *ent.Unscoped) []secrets.Sweep {
+func SecretSweeps(u *scoped.Unscoped) []secrets.Sweep {
 	return []secrets.Sweep{{
 		Column: instancestate.Table + "." + instancestate.FieldEncryptionKeyCheck,
 		Page: func(ctx context.Context, after int64, n int) ([]secrets.Stored, error) {

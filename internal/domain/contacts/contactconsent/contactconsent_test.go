@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactconsent"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -22,7 +23,7 @@ import (
 func TestATelegramOptOutNamesNoMessageOfAnotherChat(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	consent, err := testhelper.Module[*contactconsent.Module](env).Read(t.Context(), env.DB.Scoped(fixtures.LacunaID), fixtures.ContactLacunaTwoBotsID)
+	consent, err := testhelper.Module[*contactconsent.Module](env).Read(t.Context(), scoped.New(env.DB, fixtures.LacunaID), fixtures.ContactLacunaTwoBotsID)
 
 	require.NoError(t, err)
 	telegram, ok := lo.Find(consent.Channels, func(c contactconsent.Channel) bool { return c.Channel == channels.Telegram })
@@ -37,7 +38,7 @@ func TestATelegramOptOutNamesNoMessageOfAnotherChat(t *testing.T) {
 func TestATelegramEventWithoutABotNamesNoOptOutMessage(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	consent, err := testhelper.Module[*contactconsent.Module](env).Read(t.Context(), env.DB.Scoped(fixtures.LacunaID), fixtures.ContactLacunaBotlessStopID)
+	consent, err := testhelper.Module[*contactconsent.Module](env).Read(t.Context(), scoped.New(env.DB, fixtures.LacunaID), fixtures.ContactLacunaBotlessStopID)
 
 	require.NoError(t, err)
 	telegram, ok := lo.Find(consent.Channels, func(c contactconsent.Channel) bool { return c.Channel == channels.Telegram })
@@ -53,7 +54,7 @@ func TestATelegramEventWithoutABotNamesNoOptOutMessage(t *testing.T) {
 func TestATelegramStopIsInTheHistoryOfItsUser(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	consent, err := testhelper.Module[*contactconsent.Module](env).Read(t.Context(), env.DB.Scoped(fixtures.LacunaID), fixtures.ContactLacunaTwoBotsID)
+	consent, err := testhelper.Module[*contactconsent.Module](env).Read(t.Context(), scoped.New(env.DB, fixtures.LacunaID), fixtures.ContactLacunaTwoBotsID)
 
 	require.NoError(t, err)
 	telegram, ok := lo.Find(consent.Channels, func(c contactconsent.Channel) bool { return c.Channel == channels.Telegram })
@@ -92,7 +93,7 @@ func TestTheConsentReadLoadsTheConsentRowsOnce(t *testing.T) {
 		})
 	}))
 
-	_, err := testhelper.Module[*contactconsent.Module](env).Read(t.Context(), env.DB.Scoped(fixtures.LacunaID), fixtures.ContactLacunaTwoBotsID)
+	_, err := testhelper.Module[*contactconsent.Module](env).Read(t.Context(), scoped.New(env.DB, fixtures.LacunaID), fixtures.ContactLacunaTwoBotsID)
 
 	require.NoError(t, err)
 	assert.EqualValues(t, 1, tracking.Load(), "tracking consents")

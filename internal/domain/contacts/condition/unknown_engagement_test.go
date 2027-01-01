@@ -11,6 +11,7 @@ import (
 	"pgregory.net/rapid"
 
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -47,7 +48,7 @@ type tb interface {
 func judge(t tb, env *testhelper.TestEnv, ws int64, g conditiontree.Segment, among ...int64) verdicts {
 	t.Helper()
 	ctx := context.Background()
-	s := env.DB.Scoped(ws)
+	s := scoped.New(env.DB, ws)
 	m := condition.New(time.Now)
 	matches, err := m.Compile(ctx, s, g)
 	require.NoError(t, err)
@@ -66,7 +67,7 @@ func TestAnEmailEngagementCountIsUnknownUnderDontTrackWithoutAGrant(t *testing.T
 	env := testhelper.Setup(t)
 	ws, ann, bob, cara := int64(fixtures.MassiveCaraGrantedID), int64(fixtures.MassiveCaraGrantedAnnID), int64(fixtures.MassiveCaraGrantedBobID), int64(fixtures.MassiveCaraGrantedCaraID)
 	before := judge(t, env, ws, segmentOf(eventLeaf(systemevent.EmailOpened, "atMost", 1, 0)), ann, bob, cara)
-	massive := env.DB.Scoped(ws)
+	massive := scoped.New(env.DB, ws)
 	w, err := massive.Workspace(t.Context())
 	require.NoError(t, err)
 	// test writes: the turn of the default is the operation under test: the counts are read before and after it

@@ -9,7 +9,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -18,7 +18,7 @@ import (
 // the scoped client's entity name or the error it wrapped.
 func TestAReferenceToAnotherWorkspaceIsA400(t *testing.T) {
 	env := testhelper.Setup(t)
-	failVisitorWrites(env, fmt.Errorf("Segment: %w", ent.ErrNotInWorkspace))
+	failVisitorWrites(env, fmt.Errorf("Segment: %w", scoped.ErrNotInWorkspace))
 
 	rec := postCollect(t, env, collectReq{key: fixtures.AcmeCollectKey})
 

@@ -30,6 +30,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
@@ -221,9 +222,9 @@ type Recorded struct {
 
 // Record records an observation of a Destination's consent in a transaction of its own; see
 // RecordIn.
-func (m *Module) Record(ctx context.Context, s *ent.Scoped, in RecordInput) (Recorded, error) {
+func (m *Module) Record(ctx context.Context, s *scoped.Scoped, in RecordInput) (Recorded, error) {
 	var out Recorded
-	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+	err := m.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		var err error
 		out, err = m.RecordIn(ctx, ts, in)
 		return err
@@ -242,7 +243,7 @@ func (m *Module) Record(ctx context.Context, s *ent.Scoped, in RecordInput) (Rec
 // provenance writes the row and publishes its Channel's Event; one that repeats the consent
 // standing only moves its stamp. Only the Channels open today take one (ErrChannel), and a grant
 // in the future is ErrInFuture.
-func (m *Module) RecordIn(ctx context.Context, s *ent.Scoped, in RecordInput) (Recorded, error) {
+func (m *Module) RecordIn(ctx context.Context, s *scoped.Scoped, in RecordInput) (Recorded, error) {
 	r, err := m.record(ctx, s, in, nil)
 	if err != nil {
 		return Recorded{}, err
@@ -263,7 +264,7 @@ type recorded struct {
 }
 
 // record is RecordIn without reading the consent that results: an import has no use for it.
-func (m *Module) record(ctx context.Context, s *ent.Scoped, in RecordInput, proof *destinationproof.Proof) (recorded, error) {
+func (m *Module) record(ctx context.Context, s *scoped.Scoped, in RecordInput, proof *destinationproof.Proof) (recorded, error) {
 	in, err := m.checked(in)
 	if err != nil {
 		return recorded{}, err
@@ -326,7 +327,7 @@ func (m *Module) record(ctx context.Context, s *ent.Scoped, in RecordInput, proo
 // which it never replaces: a real grant stands as it is, a refusal stays a refusal for every send
 // that delivers outside, and the Destination's consent stamp does not move, so no later decision is
 // ordered against it. proven is the person's own page, without which the Destination needs no holder.
-func (m *Module) recordCaptured(ctx context.Context, s *ent.Scoped, standing *ent.EngagementTrackingConsent, in RecordInput, proven bool) (*ent.EngagementTrackingConsent, error) {
+func (m *Module) recordCaptured(ctx context.Context, s *scoped.Scoped, standing *ent.EngagementTrackingConsent, in RecordInput, proven bool) (*ent.EngagementTrackingConsent, error) {
 	if standing != nil && (standing.CapturedGrant || standing.State == Granted) {
 		return standing, nil
 	}
@@ -406,7 +407,7 @@ func destinationOf(channel channels.Channel, raw string) (string, error) {
 // write sets the consent of in's Destination to in's state and provenance, over standing (nil
 // when none is recorded), and publishes its Channel's Event naming holder, in the transaction s is
 // bound to. The Destination's stamp is held, so nobody else writes the row meanwhile.
-func (m *Module) write(ctx context.Context, s *ent.Scoped, standing *ent.EngagementTrackingConsent, in RecordInput, holder int64) (*ent.EngagementTrackingConsent, error) {
+func (m *Module) write(ctx context.Context, s *scoped.Scoped, standing *ent.EngagementTrackingConsent, in RecordInput, holder int64) (*ent.EngagementTrackingConsent, error) {
 	var (
 		row *ent.EngagementTrackingConsent
 		err error
@@ -443,7 +444,7 @@ func (m *Module) write(ctx context.Context, s *ent.Scoped, standing *ent.Engagem
 
 // publishSuperseded records an observation older than the consent standing as
 // contact.consent_superseded for the Contacts holding its Destination (ADR 0154).
-func (m *Module) publishSuperseded(ctx context.Context, s *ent.Scoped, in RecordInput) error {
+func (m *Module) publishSuperseded(ctx context.Context, s *scoped.Scoped, in RecordInput) error {
 	observation := events.ObservationTrackingGranted
 	if in.State == Denied {
 		observation = events.ObservationTrackingDenied
@@ -466,7 +467,7 @@ func supersededKey(in RecordInput) string {
 // of the transaction (contactlock), 0 when none does. A Telegram user id is held by the
 // Contact of its first Binding, the one Contact the Event names; a Visitor's Binding reaches no
 // Contact (ADR 0171).
-func (m *Module) holderOf(ctx context.Context, s *ent.Scoped, channel channels.Channel, destination string) (int64, error) {
+func (m *Module) holderOf(ctx context.Context, s *scoped.Scoped, channel channels.Channel, destination string) (int64, error) {
 	if column, _ := consentColumn(channel); column != "" {
 		c, err := m.locks.Reference(ctx, s, predicate.Contact(sql.FieldEQ(column, destination)))
 		switch {
@@ -505,13 +506,13 @@ type ContactConsentsOfInput struct {
 // ContactConsentsOf is the consent of each Destination of the Contact: its email address, its phone
 // and its Telegram users. A Contact without any has none. A Destination's row is the one kept by one
 // of its keys (destkey).
-func (m *Module) ContactConsentsOf(ctx context.Context, s *ent.Scoped, in ContactConsentsOfInput) (ContactConsents, error) {
+func (m *Module) ContactConsentsOf(ctx context.Context, s *scoped.Scoped, in ContactConsentsOfInput) (ContactConsents, error) {
 	return m.consentsOf(ctx, s, destinationsOf(in.Contact, in.TelegramUsers), rowsByKey(in.Rows))
 }
 
 // consentsOf is the consent of each of held, from the rows by the Channel and the key each is stored
 // by, under the Workspace's default.
-func (m *Module) consentsOf(ctx context.Context, s *ent.Scoped, held []destination, rows map[destination]*ent.EngagementTrackingConsent) (ContactConsents, error) {
+func (m *Module) consentsOf(ctx context.Context, s *scoped.Scoped, held []destination, rows map[destination]*ent.EngagementTrackingConsent) (ContactConsents, error) {
 	dflt, err := defaultOf(ctx, s)
 	if err != nil {
 		return ContactConsents{}, err
@@ -548,9 +549,9 @@ type MemberInput struct {
 // occurring now, in a transaction of its own, by the rules of RecordIn: a refusal always applies,
 // a grant over a standing `denied` is ErrRefusalStands. A Destination the Contact does not hold is
 // ErrNotTheContacts, and a Contact the Workspace does not have is ErrContactNotFound.
-func (m *Module) RecordByMember(ctx context.Context, s *ent.Scoped, contactID int64, in MemberInput) (Recorded, error) {
+func (m *Module) RecordByMember(ctx context.Context, s *scoped.Scoped, contactID int64, in MemberInput) (Recorded, error) {
 	var out Recorded
-	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+	err := m.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		c, err := contactOf(ctx, ts, contactID)
 		if err != nil {
 			return err
@@ -612,7 +613,7 @@ func destinationsOf(c *ent.Contact, telegramUsers []string) []destination {
 }
 
 // contactOf is the Contact contactID of the Workspace, or ErrContactNotFound.
-func contactOf(ctx context.Context, s *ent.Scoped, contactID int64) (*ent.Contact, error) {
+func contactOf(ctx context.Context, s *scoped.Scoped, contactID int64) (*ent.Contact, error) {
 	c, err := s.Contact().Get(ctx, contactID)
 	if ent.IsNotFound(err) {
 		return nil, ErrContactNotFound
@@ -626,7 +627,7 @@ func contactOf(ctx context.Context, s *ent.Scoped, contactID int64) (*ent.Contac
 // Of is the consent of destination on channel, stored as it is (the Channel's normalized form),
 // and its effective consent under the Workspace's default as it stands now: the one answer for one
 // Destination the send path and the recorder read.
-func (m *Module) Of(ctx context.Context, s *ent.Scoped, channel channels.Channel, destination string) (Consent, error) {
+func (m *Module) Of(ctx context.Context, s *scoped.Scoped, channel channels.Channel, destination string) (Consent, error) {
 	row, err := standingOf(ctx, s, channel, destination)
 	if err != nil {
 		return Consent{}, err
@@ -642,12 +643,12 @@ func (m *Module) Of(ctx context.Context, s *ent.Scoped, channel channels.Channel
 var ErrNotFound = validation.NotFound("engagement tracking: consent not found", i18n.ErrorsEngagementTrackingConsentNotFound)
 
 // List returns one page of the Workspace's recorded consents, newest first by id, the one list /api reads (ADR 0342).
-func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params) (pagination.Page[*ent.EngagementTrackingConsent], error) {
+func (m *Module) List(ctx context.Context, s *scoped.Scoped, p pagination.Params) (pagination.Page[*ent.EngagementTrackingConsent], error) {
 	return pagination.List(ctx, p, s.EngagementTrackingConsent().Query().Order(ent.Desc(engagementtrackingconsent.FieldID)))
 }
 
 // Read returns the recorded consent of the Workspace with the given id; ErrNotFound when it has none.
-func (m *Module) Read(ctx context.Context, s *ent.Scoped, id int64) (*ent.EngagementTrackingConsent, error) {
+func (m *Module) Read(ctx context.Context, s *scoped.Scoped, id int64) (*ent.EngagementTrackingConsent, error) {
 	row, err := s.EngagementTrackingConsent().Get(ctx, id)
 	return row, db.NotFoundAs(err, ErrNotFound)
 }
@@ -655,7 +656,7 @@ func (m *Module) Read(ctx context.Context, s *ent.Scoped, id int64) (*ent.Engage
 // Refused reports whether a refusal of destination's tracking on channel stands, as Of reads its
 // consent: the state recorded alone, which the Workspace's default has no part in, so the default
 // is not read.
-func (m *Module) Refused(ctx context.Context, s *ent.Scoped, channel channels.Channel, destination string) (bool, error) {
+func (m *Module) Refused(ctx context.Context, s *scoped.Scoped, channel channels.Channel, destination string) (bool, error) {
 	row, err := standingOf(ctx, s, channel, destination)
 	if err != nil {
 		return false, err
@@ -702,7 +703,7 @@ type ImportInput struct {
 // ImportIn records the observations an intake row carries for a Contact, as imported, inside the
 // bus transaction s is bound to: one for the email address of a Contact without one is ErrNoEmail,
 // one for the phone of a Contact without one ErrNoPhone, so an import row never drops it silently.
-func (m *Module) ImportIn(ctx context.Context, s *ent.Scoped, in ImportInput) error {
+func (m *Module) ImportIn(ctx context.Context, s *scoped.Scoped, in ImportInput) error {
 	if err := m.importOne(ctx, s, channels.Email, in.Email, in.Observations.Email, ErrNoEmail); err != nil {
 		return err
 	}
@@ -714,7 +715,7 @@ func (m *Module) ImportIn(ctx context.Context, s *ent.Scoped, in ImportInput) er
 
 // importOne records the observation o of destination on channel as imported; none is nothing, and
 // one without a destination is missing.
-func (m *Module) importOne(ctx context.Context, s *ent.Scoped, channel channels.Channel, destination string, o *Observation, missing error) error {
+func (m *Module) importOne(ctx context.Context, s *scoped.Scoped, channel channels.Channel, destination string, o *Observation, missing error) error {
 	if o == nil {
 		return nil
 	}
@@ -742,7 +743,7 @@ func Effective(state *State, dflt Decision) Decision {
 
 // defaultOf is the Engagement tracking default of the Workspace of s, as it stands in the
 // transaction s is bound to.
-func defaultOf(ctx context.Context, s *ent.Scoped) (Decision, error) {
+func defaultOf(ctx context.Context, s *scoped.Scoped) (Decision, error) {
 	ws, err := s.Workspace(ctx)
 	if err != nil {
 		return "", fmt.Errorf("read the engagement tracking default: %w", err)
@@ -834,7 +835,7 @@ func consentOf(channel channels.Channel, destination string, row *ent.Engagement
 // row is the number's or, once the Contact whose phone it was is erased, its hash's
 // (engagementtrackingunchecked), never both: an observation of the number writes the hash's row
 // when one stands, and an Erasure rekeys the number's only where no hash's stands.
-func standingOf(ctx context.Context, s *ent.Scoped, channel channels.Channel, destination string) (*ent.EngagementTrackingConsent, error) {
+func standingOf(ctx context.Context, s *scoped.Scoped, channel channels.Channel, destination string) (*ent.EngagementTrackingConsent, error) {
 	row, err := s.EngagementTrackingConsent().Query().Where(
 		engagementtrackingconsent.ChannelEQ(channel),
 		engagementtrackingconsent.DestinationIn(destkey.Keys(channel, destination)...),

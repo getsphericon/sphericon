@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/senderreading"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
@@ -42,7 +43,7 @@ func readsSenders(channel channels.Channel) bool {
 // CheckConnection is the check of the Connection id with what its Provider says of each sender
 // read on its own (connections.Module.Check, ADR 0403). The readings and the refusals are stored as
 // the periodic read stores them.
-func (m *Module) CheckConnection(ctx context.Context, s *ent.Scoped, id int64, feed connections.FeedWanted) (connections.CheckReport, error) {
+func (m *Module) CheckConnection(ctx context.Context, s *scoped.Scoped, id int64, feed connections.FeedWanted) (connections.CheckReport, error) {
 	report, err := m.connections.Check(ctx, s, id, feed)
 	if err != nil {
 		return report, err
@@ -56,7 +57,7 @@ func (m *Module) CheckConnection(ctx context.Context, s *ent.Scoped, id int64, f
 // the sender, a refusal of the account's credentials on the Connection, and the lowest daily limit
 // among the senders as the Connection's. A Connection with no such sender is left alone. An answer
 // the Provider could not give keeps what was read before.
-func (m *Module) ReadSenders(ctx context.Context, s *ent.Scoped, id int64) ([]connections.SenderCheck, error) {
+func (m *Module) ReadSenders(ctx context.Context, s *scoped.Scoped, id int64) ([]connections.SenderCheck, error) {
 	rows, err := s.Integration().Query().Where(integration.ConnectionID(id)).WithProviderState().
 		Order(ent.Asc(integration.FieldID)).All(ctx)
 	if err != nil {
@@ -149,7 +150,7 @@ func answerOf(report *integrationv1.CheckConnectionResponse) senderreading.Answe
 
 // recordSender stores what was read of one sender; row is the sender, with its provider state, as
 // read before the Provider was asked.
-func (m *Module) recordSender(ctx context.Context, s *ent.Scoped, row *ent.Integration, reading senderreading.Reading) error {
+func (m *Module) recordSender(ctx context.Context, s *scoped.Scoped, row *ent.Integration, reading senderreading.Reading) error {
 	state := row.Edges.ProviderState
 	if reading.SenderRefused {
 		if err := recordSenderRefused(ctx, m.connections, s, row, m.now()); err != nil {
@@ -176,7 +177,7 @@ func (m *Module) recordSender(ctx context.Context, s *ent.Scoped, row *ent.Integ
 
 // recordAccountLimit stores on the Connection id the lowest daily limit its senders were read with
 // (ADR 0403), or, when the Provider did not answer for the account, that the read failed.
-func (m *Module) recordAccountLimit(ctx context.Context, s *ent.Scoped, began *ent.Connection, answered bool) error {
+func (m *Module) recordAccountLimit(ctx context.Context, s *scoped.Scoped, began *ent.Connection, answered bool) error {
 	id := began.ID
 	if !answered {
 		_, err := m.connections.RecordQuotaUnavailable(ctx, s, id, connections.QuotaFailureInput{At: m.now(), Authorization: began.AuthorizationEncrypted})
@@ -200,7 +201,7 @@ func (m *Module) recordAccountLimit(ctx context.Context, s *ent.Scoped, began *e
 
 // saveSender ends what was said of a sender that was just saved (ADR 0403): its refusal, and, when
 // its settings changed, the limits read with the old ones.
-func saveSender(ctx context.Context, s *ent.Scoped, id int64, settingsChanged bool) error {
+func saveSender(ctx context.Context, s *scoped.Scoped, id int64, settingsChanged bool) error {
 	if settingsChanged {
 		if _, err := senderStateOf(s, id).ClearProviderMaxPerSecond().ClearProviderMaxPerDay().Save(ctx); err != nil {
 			return err
@@ -224,8 +225,8 @@ func saveSender(ctx context.Context, s *ent.Scoped, id int64, settingsChanged bo
 // was refused read it, so a refusal that lands after a save of it changes nothing. The state's own
 // writes, a delivery notice's receipt among them, do not stand in its way. A refusal stored is
 // published by accounts, in the transaction that stores it.
-func recordSenderRefused(ctx context.Context, accounts *connections.Module, s *ent.Scoped, sent *ent.Integration, at time.Time) error {
-	return accounts.Within(ctx, s, func(ts *ent.Scoped) error {
+func recordSenderRefused(ctx context.Context, accounts *connections.Module, s *scoped.Scoped, sent *ent.Integration, at time.Time) error {
+	return accounts.Within(ctx, s, func(ts *scoped.Scoped) error {
 		stored, err := writeSenderRefusal(ctx, ts, sent, at)
 		// A sender with no account has no Connection to name, and no page to send its Owners to.
 		if err != nil || !stored || sent.ConnectionID == nil {
@@ -240,7 +241,7 @@ func recordSenderRefused(ctx context.Context, accounts *connections.Module, s *e
 
 // writeSenderRefusal stores the refusal; stored is false when one is already recorded, or the sender
 // was saved since it was read.
-func writeSenderRefusal(ctx context.Context, s *ent.Scoped, sent *ent.Integration, at time.Time) (stored bool, err error) {
+func writeSenderRefusal(ctx context.Context, s *scoped.Scoped, sent *ent.Integration, at time.Time) (stored bool, err error) {
 	read := sent.Edges.ProviderState
 	err = senderRefusalMachine(lifecycle.Storage[senderStanding]{
 		Read: func(context.Context) (senderStanding, error) { return senderStandingOf(read), nil },
@@ -260,7 +261,7 @@ func writeSenderRefusal(ctx context.Context, s *ent.Scoped, sent *ent.Integratio
 	return stored, err
 }
 
-func senderStateOf(s *ent.Scoped, id int64) *ent.IntegrationProviderStateScopedUpdate {
+func senderStateOf(s *scoped.Scoped, id int64) *scoped.IntegrationProviderStateScopedUpdate {
 	return s.IntegrationProviderState().Update().Where(integrationproviderstate.IntegrationID(id))
 }
 

@@ -11,7 +11,7 @@ import (
 
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventrecording"
@@ -58,7 +58,7 @@ type Source struct {
 	// in an import, but of a stream of Events that is reconciled after it (ADR 0399).
 	LiveSince *time.Time
 	// Deals reads, in the transaction that applies a page, whether the won deals of the account are Orders.
-	Deals func(ctx context.Context, ts *ent.Scoped) (*eventrecording.DealOrders, error)
+	Deals func(ctx context.Context, ts *scoped.Scoped) (*eventrecording.DealOrders, error)
 }
 
 // Applied is what the records of a page came to: the run's counts, and the last record skipped, nil
@@ -76,7 +76,7 @@ type SkippedRecord struct {
 }
 
 // Apply applies a page's records in the transaction that saves its position, and adds to applied.
-type Apply func(ctx context.Context, ts *ent.Scoped, applied *Applied) error
+type Apply func(ctx context.Context, ts *scoped.Scoped, applied *Applied) error
 
 // Prepare does what applying the page needs done before its transaction. A record the app
 // refuses, or the adapter could not return, is skipped and counted, and the rest of the page is applied; any other error fails the page.
@@ -93,7 +93,7 @@ func (m *Module) Prepare(ctx context.Context, source Source, page *v1.ReadImport
 
 func (m *Module) applyOrders(source Source, page *v1.ReadImportPageResponse) Apply {
 	origin := orderorigin.Origin{System: string(source.Provider), Store: source.Account}
-	return func(ctx context.Context, ts *ent.Scoped, applied *Applied) error {
+	return func(ctx context.Context, ts *scoped.Scoped, applied *Applied) error {
 		for _, operation := range page.GetOperations() {
 			if record := operation.GetSkipped(); record != nil {
 				applied.skip(record)
@@ -155,7 +155,7 @@ func (m *Module) prepareEvents(ctx context.Context, source Source, page *v1.Read
 		items = append(items, item)
 	}
 	record := m.recording.PrepareSyncedEvents(ctx, items)
-	return func(ctx context.Context, ts *ent.Scoped, applied *Applied) error {
+	return func(ctx context.Context, ts *scoped.Scoped, applied *Applied) error {
 		// next is the item of the next Track: the page's records in their order, so that the last one
 		// skipped is the page's last.
 		next := 0

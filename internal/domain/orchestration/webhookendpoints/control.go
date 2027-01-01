@@ -6,6 +6,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookdisabled"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 )
 
@@ -14,7 +15,7 @@ import (
 // read here. Enable increments the durable generation even when already healthy: it is an explicit
 // reset, it ends the pause of the receiver for every endpoint of its URL, and it queues what waits for the
 // endpoint (Requeue).
-func (m *Module) toggle(ctx context.Context, ts *ent.Scoped, edit *ent.WebhookEndpointScopedUpdateOne, id int64, revision *int64, enabled bool) (*ent.WebhookEndpoint, error) {
+func (m *Module) toggle(ctx context.Context, ts *scoped.Scoped, edit *scoped.WebhookEndpointScopedUpdateOne, id int64, revision *int64, enabled bool) (*ent.WebhookEndpoint, error) {
 	before, err := withHealth(ctx, ts, id)
 	if err != nil {
 		return nil, err

@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/orchestrationevents"
 	"github.com/getsphericon/sphericon/internal/infra/httpcall"
@@ -76,7 +77,7 @@ type DeliverInput struct {
 // the Subscription policy. A disabled endpoint receives nothing: the delivery is parked for it, and the
 // job ends. A delivery is given up once the retry horizon has passed since it was kept; the last
 // attempt's failure is left to end the job as exhausted.
-func (m *Module) Deliver(ctx context.Context, s *ent.Scoped, id int64, in DeliverInput) jobrun.Outcome {
+func (m *Module) Deliver(ctx context.Context, s *scoped.Scoped, id int64, in DeliverInput) jobrun.Outcome {
 	for {
 		sent, err := m.sendKept(ctx, s, id, in.DeliveryID, m.callInTime)
 		if err != nil {
@@ -88,7 +89,7 @@ func (m *Module) Deliver(ctx context.Context, s *ent.Scoped, id int64, in Delive
 		case gone:
 			return jobrun.Outcome{}
 		case unselected:
-			return jobrun.Outcome{Err: m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+			return jobrun.Outcome{Err: m.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 				return moveKept(ctx, ts, id, settle, in.DeliveryID)
 			})}
 		case disabled:
@@ -102,7 +103,7 @@ func (m *Module) Deliver(ctx context.Context, s *ent.Scoped, id int64, in Delive
 }
 
 // endTurn records how the turn of a delivery ended and says what its job does next.
-func (m *Module) endTurn(ctx context.Context, s *ent.Scoped, id int64, sent sentDelivery, attempt jobrun.Attempt) jobrun.Outcome {
+func (m *Module) endTurn(ctx context.Context, s *scoped.Scoped, id int64, sent sentDelivery, attempt jobrun.Attempt) jobrun.Outcome {
 	// An interrupted send says nothing of the endpoint.
 	if interrupted, cause := jobrun.Interrupted(ctx, sent.err); interrupted {
 		return jobrun.Outcome{Err: cause}
@@ -138,8 +139,8 @@ func (m *Module) endTurn(ctx context.Context, s *ent.Scoped, id int64, sent sent
 
 // recordTurn records the outcome of a turn on the endpoint's health, with its attempt and what the
 // delivery waits for from now on.
-func (m *Module) recordTurn(ctx context.Context, s *ent.Scoped, id int64, sent sentDelivery, next waitTrigger) error {
-	return m.recordDelivery(ctx, s, sent.endpoint, sent.err, func(ts *ent.Scoped) error {
+func (m *Module) recordTurn(ctx context.Context, s *scoped.Scoped, id int64, sent sentDelivery, next waitTrigger) error {
+	return m.recordDelivery(ctx, s, sent.endpoint, sent.err, func(ts *scoped.Scoped) error {
 		if err := m.saveAttempts(ctx, ts, sent.attempt(webhookattemptorigin.Schedule)); err != nil {
 			return err
 		}
@@ -207,7 +208,7 @@ func (m *Module) callInTime(ctx context.Context, to httpcall.Receiver, endpoint 
 // an endpoint can change its filter and its URL after fan-out, and Authority judges only the filter it is
 // left with, so the explicit subscription is checked again before a kept one goes to the endpoint's
 // current URL.
-func (m *Module) sendKept(ctx context.Context, s *ent.Scoped, id int64, deliveryID string, call caller) (sentDelivery, error) {
+func (m *Module) sendKept(ctx context.Context, s *scoped.Scoped, id int64, deliveryID string, call caller) (sentDelivery, error) {
 	e, sharing, err := withSharing(ctx, s, id)
 	if err != nil {
 		return sentDelivery{}, err
@@ -247,14 +248,14 @@ func (m *Module) sendKept(ctx context.Context, s *ent.Scoped, id int64, delivery
 // failure run is written beside the endpoint (ADR 0168), so a delivery leaves the endpoint's row,
 // and its revision, as they were; automatic disabling writes the row. Health writes, automatic
 // disabling, its audit and notification event commit together.
-func (m *Module) RecordDelivery(ctx context.Context, s *ent.Scoped, e *ent.WebhookEndpoint, sendErr error) error {
+func (m *Module) RecordDelivery(ctx context.Context, s *scoped.Scoped, e *ent.WebhookEndpoint, sendErr error) error {
 	return m.recordDelivery(ctx, s, e, sendErr, nil)
 }
 
 // A retiring run must take the Workspace lock before its first write, so it restarts in a locked transaction.
 var errDisableNeedsLock = errors.New("webhook disable needs the workspace lock")
 
-func (m *Module) recordDelivery(ctx context.Context, s *ent.Scoped, e *ent.WebhookEndpoint, sendErr error, saveAttempt func(*ent.Scoped) error) error {
+func (m *Module) recordDelivery(ctx context.Context, s *scoped.Scoped, e *ent.WebhookEndpoint, sendErr error, saveAttempt func(*scoped.Scoped) error) error {
 	outcome := HealthChange{Trigger: Succeed, At: m.now()}
 	if sendErr != nil {
 		failure, ok := errors.AsType[*webhook.DeliveryError](sendErr)
@@ -275,8 +276,8 @@ func (m *Module) recordDelivery(ctx context.Context, s *ent.Scoped, e *ent.Webho
 
 // applyHealth writes what outcome changes on the health of the endpoint loaded as e, with the attempt
 // saveAttempt records, in one transaction.
-func (m *Module) applyHealth(ctx context.Context, s *ent.Scoped, e *ent.WebhookEndpoint, outcome HealthChange, saveAttempt func(*ent.Scoped) error) error {
-	record := func(ts *ent.Scoped, locked bool) error {
+func (m *Module) applyHealth(ctx context.Context, s *scoped.Scoped, e *ent.WebhookEndpoint, outcome HealthChange, saveAttempt func(*scoped.Scoped) error) error {
+	record := func(ts *scoped.Scoped, locked bool) error {
 		before, err := withHealth(ctx, ts, e.ID)
 		if ent.IsNotFound(err) {
 			return nil
@@ -302,13 +303,13 @@ func (m *Module) applyHealth(ctx context.Context, s *ent.Scoped, e *ent.WebhookE
 	}
 	s = events.Unaudited(s)
 	return retryHealth(ctx, func() error {
-		err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+		err := m.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 			return record(ts, false)
 		})
 		if !errors.Is(err, errDisableNeedsLock) {
 			return err
 		}
-		return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
+		return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *scoped.WorkspaceLocked) error {
 			return record(l.Scope(), true)
 		})
 	})
@@ -316,8 +317,8 @@ func (m *Module) applyHealth(ctx context.Context, s *ent.Scoped, e *ent.WebhookE
 
 // deliveryWrites are the health writes of a delivery outcome, joining RecordDelivery's transaction:
 // each is the conditional write of the run, held only while the endpoint is as the delivery read it.
-func (m *Module) deliveryWrites(ts *ent.Scoped, before *ent.WebhookEndpoint, change HealthChange) HealthWrites {
-	run := func() *ent.WebhookEndpointHealthScopedUpdate {
+func (m *Module) deliveryWrites(ts *scoped.Scoped, before *ent.WebhookEndpoint, change HealthChange) HealthWrites {
+	run := func() *scoped.WebhookEndpointHealthScopedUpdate {
 		return ts.WebhookEndpointHealth().Update().Where(deliveredRunOf(before)...)
 	}
 	return HealthWrites{

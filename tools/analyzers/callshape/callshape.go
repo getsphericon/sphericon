@@ -239,13 +239,14 @@ func isConstructor(name string) bool {
 	return ok && (rest == "" || ast.IsExported(rest))
 }
 
-// isScope holds for *ent.Scoped, *ent.WorkspaceLocked (the scope that stands for the Workspace lock),
-// *ent.DestinationLocked (the one that stands for the Destination locks), *ent.Unscoped (access
-// across Workspaces, ADR 0242) and *ent.Client.
+// isScope holds for *scoped.Scoped, *scoped.WorkspaceLocked (the scope that stands for the Workspace
+// lock), *scoped.DestinationLocked (the one that stands for the Destination locks), *scoped.Unscoped
+// (access across Workspaces, ADR 0242) and *ent.Client.
 func isScope(t types.Type) bool {
 	ptr, ok := t.(*types.Pointer)
-	return ok && slices.ContainsFunc([]string{"Scoped", "WorkspaceLocked", "DestinationLocked", "Unscoped", "Client"},
-		func(name string) bool { return analysisx.IsNamed(ptr.Elem(), entx.Path, name) })
+	return ok && (analysisx.IsNamed(ptr.Elem(), entx.Path, "Client") ||
+		slices.ContainsFunc([]string{"Scoped", "WorkspaceLocked", "DestinationLocked", "Unscoped"},
+			func(name string) bool { return analysisx.IsNamed(ptr.Elem(), entx.ScopedPath, name) }))
 }
 
 // isClient holds for a dependency that does I/O: a type with a method that takes a context, an

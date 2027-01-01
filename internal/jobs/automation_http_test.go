@@ -21,6 +21,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/httpcall"
@@ -479,7 +480,7 @@ func TestAStepJobExecutedTwiceOnAnHTTPStepQueuesTheCallOnce(t *testing.T) {
 
 	httpStep := h.StepIDAt(t, runID, 0)
 	// test writes: the HTTP step job delivered a second time while the call is in flight is the operation under test: the call must be queued once
-	require.NoError(t, h.stepper().Step(t.Context(), h.DB.Scoped(fixtures.QuahogID), runID, httpStep))
+	require.NoError(t, h.stepper().Step(t.Context(), scoped.New(h.DB, fixtures.QuahogID), runID, httpStep))
 
 	httpJob := stepJob(t, h.TestEnv, runID, 0)
 	httpJobs := h.JobsOf(t, automations.RunHTTPStepArgs{}.Kind())

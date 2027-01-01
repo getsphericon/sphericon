@@ -5,8 +5,8 @@ import (
 	"crypto/sha256"
 	"fmt"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/eventsourceidentify"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/eventintake"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -18,7 +18,7 @@ const identifyRetention = events.ReceiptLifetime
 
 // Identified reports whether a successful Identify still protects its message ID. A fast check
 // before DNS can skip work on ordinary retries. ClaimIdentifyIn decides concurrent deliveries.
-func (m *Module) Identified(ctx context.Context, s *ent.Scoped, inputID int64, messageID string) (bool, error) {
+func (m *Module) Identified(ctx context.Context, s *scoped.Scoped, inputID int64, messageID string) (bool, error) {
 	hash := sha256.Sum256([]byte(messageID))
 	return s.EventSourceIdentify().Query().Where(
 		eventsourceidentify.EventSourceInputID(inputID),
@@ -30,7 +30,7 @@ func (m *Module) Identified(ctx context.Context, s *ent.Scoped, inputID int64, m
 // ClaimIdentifyIn reserves the ID in the same transaction that applies the Identify. Concurrent
 // inserts wait for the unique key, so a rolled-back claim lets the next delivery apply. The delete
 // makes expired IDs reusable even before the scheduled prune.
-func (m *Module) ClaimIdentifyIn(ctx context.Context, s *ent.Scoped, inputID int64, messageID string) (bool, error) {
+func (m *Module) ClaimIdentifyIn(ctx context.Context, s *scoped.Scoped, inputID int64, messageID string) (bool, error) {
 	if err := eventintake.CheckSourceMessageID(messageID); err != nil {
 		return false, err
 	}

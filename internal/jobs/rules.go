@@ -7,7 +7,7 @@ import (
 
 	"github.com/riverqueue/river"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -38,13 +38,13 @@ func (EvaluateRulesArgs) InsertOpts() river.InsertOpts {
 type EvaluateRulesWorker struct {
 	river.WorkerDefaults[EvaluateRulesArgs]
 
-	ent *ent.Unscoped
+	ent *scoped.Unscoped
 	mod *rules.Module
 }
 
 // NewEvaluateRulesWorker builds the worker that hands a stored Event to the Rules
 // (rules.Module.EvaluateOccurrence) over the Unscoped the job entry point scopes from.
-func NewEvaluateRulesWorker(unscoped *ent.Unscoped, mod *rules.Module) *EvaluateRulesWorker {
+func NewEvaluateRulesWorker(unscoped *scoped.Unscoped, mod *rules.Module) *EvaluateRulesWorker {
 	return &EvaluateRulesWorker{ent: unscoped, mod: mod}
 }
 
@@ -59,13 +59,13 @@ func (w *EvaluateRulesWorker) Work(ctx context.Context, job *river.Job[EvaluateR
 type RunRuleActionsWorker struct {
 	river.WorkerDefaults[rules.ActionsArgs]
 
-	ent    *ent.Unscoped
+	ent    *scoped.Unscoped
 	runner *rules.Runner
 }
 
 // NewRunRuleActionsWorker builds the worker that runs the Firings of mod (rules.Runner.Run),
 // enrolling through steps (RuleEnroller) and recording opt-outs through unsubscribes (RuleOptOuter).
-func NewRunRuleActionsWorker(unscoped *ent.Unscoped, mod *rules.Module, steps *automations.StepExecution, unsubscribes *unsubscriberecording.Hand) *RunRuleActionsWorker {
+func NewRunRuleActionsWorker(unscoped *scoped.Unscoped, mod *rules.Module, steps *automations.StepExecution, unsubscribes *unsubscriberecording.Hand) *RunRuleActionsWorker {
 	return &RunRuleActionsWorker{ent: unscoped, runner: rules.NewRunner(mod, RuleEnroller(steps), RuleOptOuter(unsubscribes))}
 }
 
@@ -91,7 +91,7 @@ type ruleEnroller struct {
 	steps *automations.StepExecution
 }
 
-func (e ruleEnroller) Enroll(ctx context.Context, s *ent.Scoped, in rules.EnrollInput) (rules.Enrollment, error) {
+func (e ruleEnroller) Enroll(ctx context.Context, s *scoped.Scoped, in rules.EnrollInput) (rules.Enrollment, error) {
 	// The Automations the chain of the Event the Rule fired on passed through ride in the job's
 	// metadata (events.JobCorrelation): the entry skips one that names the Automation (ADR 0127).
 	made, err := e.steps.EnrollOnRule(ctx, s, automations.EnrollOnRuleInput{
@@ -114,7 +114,7 @@ type ruleOptOuter struct {
 	unsubscribes *unsubscriberecording.Hand
 }
 
-func (o ruleOptOuter) OptOut(ctx context.Context, s *ent.Scoped, in rules.OptOutInput) (rules.OptOutOutcome, error) {
+func (o ruleOptOuter) OptOut(ctx context.Context, s *scoped.Scoped, in rules.OptOutInput) (rules.OptOutOutcome, error) {
 	err := o.unsubscribes.OptOutByAction(ctx, s, unsubscriberecording.ActionOptOutInput{ContactID: in.ContactID, Channel: in.Channel, Source: in.Source})
 	if errors.Is(err, unsubscriberecording.ErrNoDestination) {
 		return rules.OptOutOutcome{NoDestination: true}, nil

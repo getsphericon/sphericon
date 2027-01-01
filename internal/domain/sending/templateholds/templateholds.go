@@ -12,6 +12,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/templatehold"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
@@ -65,7 +66,7 @@ type Module struct{}
 func New() *Module { return &Module{} }
 
 // Of is the hold of the source, nil when it has none.
-func (*Module) Of(ctx context.Context, s *ent.Scoped, src Source) (*ent.TemplateHold, error) {
+func (*Module) Of(ctx context.Context, s *scoped.Scoped, src Source) (*ent.TemplateHold, error) {
 	h, err := s.TemplateHold().Query().Where(src.where()...).Only(ctx)
 	if ent.IsNotFound(err) {
 		return nil, nil
@@ -77,7 +78,7 @@ func (*Module) Of(ctx context.Context, s *ent.Scoped, src Source) (*ent.Template
 }
 
 // OfBroadcasts is the holds of the Broadcasts ids, by Broadcast.
-func (*Module) OfBroadcasts(ctx context.Context, s *ent.Scoped, ids []int64) (map[int64]*ent.TemplateHold, error) {
+func (*Module) OfBroadcasts(ctx context.Context, s *scoped.Scoped, ids []int64) (map[int64]*ent.TemplateHold, error) {
 	out := map[int64]*ent.TemplateHold{}
 	if len(ids) == 0 {
 		return out, nil
@@ -93,7 +94,7 @@ func (*Module) OfBroadcasts(ctx context.Context, s *ent.Scoped, ids []int64) (ma
 }
 
 // OfAutomations is the holds of the Steps of the Automations ids.
-func (*Module) OfAutomations(ctx context.Context, s *ent.Scoped, ids []int64) ([]*ent.TemplateHold, error) {
+func (*Module) OfAutomations(ctx context.Context, s *scoped.Scoped, ids []int64) ([]*ent.TemplateHold, error) {
 	if len(ids) == 0 {
 		return nil, nil
 	}
@@ -112,7 +113,7 @@ type RecordInput struct {
 
 // Record holds the source for the template. A source already held for it keeps its hold, to be
 // retried at in.RetryAt; a hold of another template is replaced.
-func (*Module) Record(ctx context.Context, s *ent.Scoped, src Source, in RecordInput) error {
+func (*Module) Record(ctx context.Context, s *scoped.Scoped, src Source, in RecordInput) error {
 	t := in.Template
 	other := templatehold.Or(
 		templatehold.IntegrationIDNEQ(t.IntegrationID), templatehold.TemplateNameNEQ(t.Name), templatehold.TemplateLanguageNEQ(t.Language))
@@ -129,7 +130,7 @@ func (*Module) Record(ctx context.Context, s *ent.Scoped, src Source, in RecordI
 		conflict = []string{templatehold.FieldWorkspaceID, templatehold.FieldAutomationID, templatehold.FieldStepID}
 	}
 	if err := create.OnConflictColumns(conflict...).
-		Update(func(u *ent.TemplateHoldScopedUpsert) { u.UpdateRetryAt().UpdateUpdatedAt() }).
+		Update(func(u *scoped.TemplateHoldScopedUpsert) { u.UpdateRetryAt().UpdateUpdatedAt() }).
 		Exec(ctx); err != nil {
 		return fmt.Errorf("templateholds: hold the source: %w", err)
 	}
@@ -138,7 +139,7 @@ func (*Module) Record(ctx context.Context, s *ent.Scoped, src Source, in RecordI
 
 // Claim takes the retry of h, which is due, putting the next one off to until. It is false when
 // another send took it first, so one message is retried at a time.
-func (*Module) Claim(ctx context.Context, s *ent.Scoped, h *ent.TemplateHold, until time.Time) (bool, error) {
+func (*Module) Claim(ctx context.Context, s *scoped.Scoped, h *ent.TemplateHold, until time.Time) (bool, error) {
 	n, err := s.TemplateHold().Update().
 		Where(templatehold.ID(h.ID), templatehold.RetryAt(h.RetryAt), templatehold.StoppedAtIsNil()).
 		SetRetryAt(until).
@@ -150,7 +151,7 @@ func (*Module) Claim(ctx context.Context, s *ent.Scoped, h *ent.TemplateHold, un
 }
 
 // GiveBack makes the retry of h due again: the message that claimed it said nothing of the template.
-func (*Module) GiveBack(ctx context.Context, s *ent.Scoped, h *ent.TemplateHold) error {
+func (*Module) GiveBack(ctx context.Context, s *scoped.Scoped, h *ent.TemplateHold) error {
 	if err := s.TemplateHold().Update().Where(templatehold.ID(h.ID)).SetRetryAt(h.RetryAt).Exec(ctx); err != nil {
 		return fmt.Errorf("templateholds: give the retry back: %w", err)
 	}
@@ -158,7 +159,7 @@ func (*Module) GiveBack(ctx context.Context, s *ent.Scoped, h *ent.TemplateHold)
 }
 
 // Stop records that Meta withdrew the template of h for good.
-func (*Module) Stop(ctx context.Context, s *ent.Scoped, h *ent.TemplateHold, at time.Time) error {
+func (*Module) Stop(ctx context.Context, s *scoped.Scoped, h *ent.TemplateHold, at time.Time) error {
 	err := lifecycle.Latch(ctx, func(ctx context.Context) (bool, error) {
 		n, err := s.TemplateHold().Update().Where(templatehold.ID(h.ID), templatehold.StoppedAtIsNil()).SetStoppedAt(at).Save(ctx)
 		return n == 1, err
@@ -170,7 +171,7 @@ func (*Module) Stop(ctx context.Context, s *ent.Scoped, h *ent.TemplateHold, at 
 }
 
 // Lift removes the hold of the source, if it has one.
-func (*Module) Lift(ctx context.Context, s *ent.Scoped, src Source) error {
+func (*Module) Lift(ctx context.Context, s *scoped.Scoped, src Source) error {
 	if _, err := s.TemplateHold().Delete().Where(src.where()...).Exec(ctx); err != nil {
 		return fmt.Errorf("templateholds: lift the hold: %w", err)
 	}

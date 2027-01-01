@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/app/entclient"
 )
 
@@ -27,7 +28,7 @@ func ClosedClient(tb testing.TB) *ent.Client {
 }
 
 // ClosedUnscoped is the access across Workspaces over ClosedDB.
-func ClosedUnscoped(tb testing.TB) *ent.Unscoped {
+func ClosedUnscoped(tb testing.TB) *scoped.Unscoped {
 	tb.Helper()
-	return ent.NewUnscoped(ClosedClient(tb))
+	return scoped.NewUnscoped(ClosedClient(tb))
 }

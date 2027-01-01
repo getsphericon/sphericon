@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
@@ -40,7 +41,7 @@ func NewViews(m *Module) *Views {
 }
 
 // Get returns one Automation of the Workspace with the warnings of its steps.
-func (v *Views) Get(ctx context.Context, s *ent.Scoped, id int64) (EditorView, error) {
+func (v *Views) Get(ctx context.Context, s *scoped.Scoped, id int64) (EditorView, error) {
 	a, err := v.m.Get(ctx, s, id)
 	if err != nil {
 		return EditorView{}, err
@@ -49,7 +50,7 @@ func (v *Views) Get(ctx context.Context, s *ent.Scoped, id int64) (EditorView, e
 }
 
 // Create stores an Automation (Module.Create) and returns it with the warnings of its steps.
-func (v *Views) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (EditorView, error) {
+func (v *Views) Create(ctx context.Context, s *scoped.Scoped, in CreateInput) (EditorView, error) {
 	a, err := v.m.Create(ctx, s, in)
 	if err != nil {
 		return EditorView{}, err
@@ -58,7 +59,7 @@ func (v *Views) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (Edit
 }
 
 // Update applies an edit (Module.Update) and returns the Automation with the warnings of its steps.
-func (v *Views) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateInput) (EditorView, error) {
+func (v *Views) Update(ctx context.Context, s *scoped.Scoped, id int64, in UpdateInput) (EditorView, error) {
 	a, err := v.m.Update(ctx, s, id, in)
 	if err != nil {
 		return EditorView{}, err
@@ -70,7 +71,7 @@ func (v *Views) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateIn
 // version Publish arms. A step's body is stored rendered from its document, so it is linted as it
 // goes out through its Integration (Outbound send's EmailLinter); a step that cannot render was
 // refused by the save.
-func (v *Views) linted(ctx context.Context, s *ent.Scoped, a *ent.Automation) (EditorView, error) {
+func (v *Views) linted(ctx context.Context, s *scoped.Scoped, a *ent.Automation) (EditorView, error) {
 	out := EditorView{Automation: a}
 	held, err := v.m.templateHeldSteps(ctx, s, a)
 	if err != nil {

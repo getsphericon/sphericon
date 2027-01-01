@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
@@ -19,7 +20,7 @@ import (
 )
 
 // contactIn is the fixture Contact of the Workspace with the id.
-func contactIn(t *testing.T, s *ent.Scoped, id int64) *ent.Contact {
+func contactIn(t *testing.T, s *scoped.Scoped, id int64) *ent.Contact {
 	t.Helper()
 	c, err := s.Contact().Get(t.Context(), id)
 	require.NoError(t, err)
@@ -28,7 +29,7 @@ func contactIn(t *testing.T, s *ent.Scoped, id int64) *ent.Contact {
 
 // enrollNow enrolls the Contact in the Automation as a Rule whose Event is no longer stored does:
 // the Enrollment begins now and no Event began it. It reports whether one was made.
-func enrollNow(t *testing.T, env *testhelper.TestEnv, s *ent.Scoped, automationID, contactID int64) (bool, error) {
+func enrollNow(t *testing.T, env *testhelper.TestEnv, s *scoped.Scoped, automationID, contactID int64) (bool, error) {
 	t.Helper()
 	// test writes: EnrollOnRule is the operation under test: every caller asserts whether it enrolled
 	made, err := testhelper.Module[*automations.StepExecution](env).EnrollOnRule(t.Context(), s, automations.EnrollOnRuleInput{AutomationID: automationID, ContactID: contactID})
@@ -45,7 +46,7 @@ func runOf(t *testing.T, env *testhelper.TestEnv, automationID, contactID int64)
 func TestEnrollIsOnceEverPerContactAndAutomation(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	c := contactIn(t, s, fixtures.ContactDanielSqlID)
 
 	enrolled, err := enrollNow(t, env, s, fixtures.AutomationWelcomeSeriesID, c.ID)
@@ -67,7 +68,7 @@ func TestEnrollIsOnceEverPerContactAndAutomation(t *testing.T) {
 func TestExitEndsOnlyAnActiveEnrollmentAndEnrollmentStaysOnceEver(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	runID := int64(fixtures.AutomationRunWelcomeWaitingID) // active, waiting in the Welcome series
 	c := contactIn(t, s, env.Unscoped.AutomationRun.GetX(ctx, runID).ContactID)
 
@@ -93,7 +94,7 @@ func TestExitEndsOnlyAnActiveEnrollmentAndEnrollmentStaysOnceEver(t *testing.T) 
 func TestExitEndsOneEnrollmentOfTheAutomation(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	waiting, err := s.AutomationRun().Get(ctx, fixtures.AutomationRunWelcomeWaitingID)
 	require.NoError(t, err)
 
@@ -115,7 +116,7 @@ func TestExitEndsOneEnrollmentOfTheAutomation(t *testing.T) {
 func TestAStepOfAnExitedEnrollmentLeavesItExited(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	runID := int64(fixtures.AutomationRunWelcomeExitedID)
 	waiting, err := s.AutomationRun().Get(ctx, runID)
 	require.NoError(t, err)
@@ -134,14 +135,14 @@ func TestAStepOfAnExitedEnrollmentLeavesItExited(t *testing.T) {
 
 func TestEnrollRefusesAContactOrAutomationOfAnotherWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
-	acme := env.DB.Scoped(fixtures.AcmeID)
-	globex := env.DB.Scoped(fixtures.GlobexID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
+	globex := scoped.New(env.DB, fixtures.GlobexID)
 	c := contactIn(t, acme, fixtures.ContactDanielSqlID)
 
 	_, err := enrollNow(t, env, globex, fixtures.AutomationGlobexID, c.ID)
-	require.ErrorIs(t, err, ent.ErrNotInWorkspace, "Globex cannot enroll an Acme Contact")
+	require.ErrorIs(t, err, scoped.ErrNotInWorkspace, "Globex cannot enroll an Acme Contact")
 	_, err = enrollNow(t, env, acme, fixtures.AutomationGlobexID, c.ID)
-	assert.ErrorIs(t, err, ent.ErrNotInWorkspace, "Acme cannot enroll into a Globex Automation")
+	assert.ErrorIs(t, err, scoped.ErrNotInWorkspace, "Acme cannot enroll into a Globex Automation")
 }
 
 // A step job that expects the Enrollment elsewhere than it stands (delivered twice, or after a
@@ -149,7 +150,7 @@ func TestEnrollRefusesAContactOrAutomationOfAnotherWorkspace(t *testing.T) {
 func TestAStepJobForAnotherStepLeavesTheEnrollmentWhereItStands(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	runID := int64(fixtures.AutomationRunWelcomeWaitingID)
 	before, err := s.AutomationRun().Get(ctx, runID)
 	require.NoError(t, err)
@@ -172,7 +173,7 @@ func TestAnEventEnrollsOnlyWhileTheAutomationIsActiveOnThatTrigger(t *testing.T)
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*automations.Module](env)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	_, err := m.Update(ctx, s, fixtures.AutomationHoldDemoID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(ctx, t, s, fixtures.AutomationHoldDemoID)), Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: "hold_demo_moved"}}})
 	require.NoError(t, err)
 	_, err = m.Publish(ctx, s, fixtures.AutomationHoldDemoID, testhelper.AutomationRevisionIn(ctx, t, s, fixtures.AutomationHoldDemoID))
@@ -197,7 +198,7 @@ func TestAnEventEnrollsOnlyWhileTheAutomationIsActiveOnThatTrigger(t *testing.T)
 
 func TestRuleCannotEnrollIntoDateTrigger(t *testing.T) {
 	env := testhelper.Setup(t)
-	made, err := enrollNow(t, env, env.DB.Scoped(fixtures.OrDatedID), fixtures.AutomationOrDatedBirthdayID, fixtures.ContactOrDatedLocalID)
+	made, err := enrollNow(t, env, scoped.New(env.DB, fixtures.OrDatedID), fixtures.AutomationOrDatedBirthdayID, fixtures.ContactOrDatedLocalID)
 	require.ErrorIs(t, err, automations.ErrDateTriggerEnrolledInto)
 	assert.False(t, made)
 }
@@ -205,7 +206,7 @@ func TestRuleCannotEnrollIntoDateTrigger(t *testing.T) {
 func TestReportDoesNotCountOldHTTPAsDraftEnroll(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.EnrollingID)
+	s := scoped.New(env.DB, fixtures.EnrollingID)
 	m := testhelper.Module[*automations.Module](env)
 	id := int64(fixtures.AutomationEnrollingCouponID)
 	v := liveVersionOf(t, env, id)

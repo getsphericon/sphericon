@@ -19,6 +19,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/sending/businesseventintake"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/deliveryperson"
@@ -81,7 +82,7 @@ func escalation(delivery string) *v1.VerifyCallbackRequest {
 // escalationRecorded reports whether the escalation of the person became an Event or a Contact.
 func escalationRecorded(t *testing.T, env *testhelper.TestEnv) (escalated, held bool) {
 	t.Helper()
-	s := env.DB.Scoped(fixtures.DesksideID)
+	s := scoped.New(env.DB, fixtures.DesksideID)
 	escalated, err := s.Event().Query().Where(event.Action("Ticket Escalated")).Exist(t.Context())
 	require.NoError(t, err)
 	held, err = s.Contact().Query().Where(contact.Email(escalatedPerson)).Exist(t.Context())
@@ -215,7 +216,7 @@ func TestAnErasureDuringTheReadOfAReferenceDropsTheAnswer(t *testing.T) {
 	var env *testhelper.TestEnv
 	desk.meanwhile = func() {
 		// test writes: the Erasure comes while the desk answers, a moment no row can hold
-		err := testhelper.Module[*contacterasure.UseCase](env).Erase(t.Context(), env.DB.Scoped(fixtures.DesksideID),
+		err := testhelper.Module[*contacterasure.UseCase](env).Erase(t.Context(), scoped.New(env.DB, fixtures.DesksideID),
 			contacterasure.Identifier{Address: new(escalatedPerson)}, contacterasure.Requester{Kind: contactevents.RequestedByUser, ID: fixtures.ForktonOwnerFernID})
 		require.NoError(t, err)
 	}
@@ -254,7 +255,7 @@ func TestAHeldReadOfAReferenceWaitsAndKeepsItsCause(t *testing.T) {
 	states := processingStates(waiting)
 	require.Equal(t, []businesseventprocessing.State{businesseventprocessing.Pending}, states)
 	// test writes: the last attempt of the processing is the operation under test
-	outcome := testhelper.Module[*businesseventintake.Module](env).ProcessEvent(t.Context(), events.Ingest(env.DB.Scoped(fixtures.DesksideID)), waiting[0].ID, jobrun.Attempt{Number: 5, Limit: 5})
+	outcome := testhelper.Module[*businesseventintake.Module](env).ProcessEvent(t.Context(), events.Ingest(scoped.New(env.DB, fixtures.DesksideID)), waiting[0].ID, jobrun.Attempt{Number: 5, Limit: 5})
 	assert.Equal(t, time.Hour, outcome.Wait)
 	throttled := &providerexecutor.ThrottledError{}
 	require.ErrorAs(t, outcome.Err, &throttled)

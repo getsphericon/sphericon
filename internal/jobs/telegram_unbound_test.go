@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
@@ -38,7 +39,7 @@ const unboundVia = `{"kind":"group","combinator":"and","entries":[{"kind":"event
 func TestTelegramUnboundIsCountedByViaAndDeliveredForBothCauses(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	publishEvent(t, env, unbound(fixtures.ContactAliceID, fixtures.ContactAliceEmail, systemevent.TelegramUnboundGone))
 	publishEvent(t, env, unbound(fixtures.ContactBobID, fixtures.ContactBobEmail, systemevent.TelegramUnboundMoved))
 

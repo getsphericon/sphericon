@@ -23,6 +23,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/confirmation"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
@@ -74,7 +75,7 @@ var (
 type Budget interface {
 	TakeConfirmation(ctx context.Context, workspaceID int64, destination emailaddress.Address) (ratelimit.Refusal, error)
 	TakeLinkConfirmation(ctx context.Context, workspaceID int64, destination emailaddress.Address) (ratelimit.Refusal, error)
-	TakeConfirmationIn(ctx context.Context, bus *events.Bus, scope *ent.Scoped, destination emailaddress.Address) (ratelimit.Refusal, error)
+	TakeConfirmationIn(ctx context.Context, bus *events.Bus, scope *scoped.Scoped, destination emailaddress.Address) (ratelimit.Refusal, error)
 }
 
 // Module decides Confirmation requests and sends their emails.
@@ -100,7 +101,7 @@ func New(bus *events.Bus, budget Budget, out *outboundmessages.Module, people *c
 // over the limit is a *ratelimit.WaitError. A verified address that holds a Confirmation gets nothing
 // and is Confirmed; one that is not verified gets the email, whose link verifies it (ADR
 // 0428). It works whether or not the Workspace requires a Verified address.
-func (m *Module) AskByWorkspace(ctx context.Context, s *ent.Scoped, contactID int64) (Status, error) {
+func (m *Module) AskByWorkspace(ctx context.Context, s *scoped.Scoped, contactID int64) (Status, error) {
 	if err := m.setUp(ctx, s); err != nil {
 		return "", err
 	}
@@ -161,12 +162,12 @@ type takeEmail func(ctx context.Context, workspaceID int64, destination emailadd
 // An address that holds a Confirmation is Confirmed, unless the link's Contact has it and it is not
 // verified (ADR 0428). It is refused only while the Workspace has no
 // confirmation email set up.
-func (m *Module) AskByPerson(ctx context.Context, s *ent.Scoped, link linktarget.Confirmation) (Status, error) {
+func (m *Module) AskByPerson(ctx context.Context, s *scoped.Scoped, link linktarget.Confirmation) (Status, error) {
 	return m.askByPerson(ctx, s, link, m.budget.TakeLinkConfirmation)
 }
 
 // askByPerson is AskByPerson under the caps take holds the request to.
-func (m *Module) askByPerson(ctx context.Context, s *ent.Scoped, link linktarget.Confirmation, take takeEmail) (Status, error) {
+func (m *Module) askByPerson(ctx context.Context, s *scoped.Scoped, link linktarget.Confirmation, take takeEmail) (Status, error) {
 	if err := m.setUp(ctx, s); err != nil {
 		return "", err
 	}
@@ -213,7 +214,7 @@ func (m *Module) askByPerson(ctx context.Context, s *ent.Scoped, link linktarget
 // Workspace has that email set up: without it nothing is asked. A
 // Suppression or the per-address budget that holds the email back is not reported, and the visitor
 // receives the same successful response in every case.
-func (m *Module) AskByFormIn(ctx context.Context, s *ent.Scoped, target linktarget.Confirmation) (bool, error) {
+func (m *Module) AskByFormIn(ctx context.Context, s *scoped.Scoped, target linktarget.Confirmation) (bool, error) {
 	if err := m.setUp(ctx, s); err != nil {
 		if errors.Is(err, workspaces.ErrConfirmationEmailRequired) {
 			return false, nil
@@ -251,7 +252,7 @@ var ErrLinkGone = validation.InvalidReference("confirmation request: the link's 
 
 // ReadPage reads what the confirmation page of a link of the Workspace of s shows; expired is the
 // link's own. A Workspace erased since leaves nothing to show.
-func (m *Module) ReadPage(ctx context.Context, s *ent.Scoped, expired bool) (Page, error) {
+func (m *Module) ReadPage(ctx context.Context, s *scoped.Scoped, expired bool) (Page, error) {
 	ws, err := s.Workspace(ctx)
 	if ent.IsNotFound(err) {
 		return Page{}, ErrLinkGone
@@ -270,7 +271,7 @@ func (m *Module) ReadPage(ctx context.Context, s *ent.Scoped, expired bool) (Pag
 }
 
 // setUp refuses a request while the Workspace has no confirmation email set up.
-func (m *Module) setUp(ctx context.Context, s *ent.Scoped) error {
+func (m *Module) setUp(ctx context.Context, s *scoped.Scoped) error {
 	ws, err := s.Workspace(ctx)
 	if err != nil {
 		return fmt.Errorf("confirmation request: read the workspace: %w", err)
@@ -280,7 +281,7 @@ func (m *Module) setUp(ctx context.Context, s *ent.Scoped) error {
 
 // holdsConfirmation reports whether the address holds a Confirmation, whatever its provenance. One
 // given through a Captured message's link is none: the person can still be sent the real request.
-func holdsConfirmation(ctx context.Context, s *ent.Scoped, address string) (bool, error) {
+func holdsConfirmation(ctx context.Context, s *scoped.Scoped, address string) (bool, error) {
 	ok, err := s.Confirmation().Query().Where(
 		confirmation.ChannelEQ(channels.Email),
 		confirmation.DestinationEQ(address),
@@ -297,8 +298,8 @@ func holdsConfirmation(ctx context.Context, s *ent.Scoped, address string) (bool
 func isVerified(c *ent.Contact) bool { return contacts.VerificationOf(c).CountsFor(false) }
 
 // enqueue queues the request's email, under a key of its own.
-func (m *Module) enqueue(ctx context.Context, s *ent.Scoped, by outboundmessages.ConfirmationAsker, target linktarget.Confirmation) error {
-	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+func (m *Module) enqueue(ctx context.Context, s *scoped.Scoped, by outboundmessages.ConfirmationAsker, target linktarget.Confirmation) error {
+	return m.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		return m.bus.EnqueueIn(ctx, ts, job(ts.WorkspaceID(), by, target), nil)
 	})
 }
@@ -344,7 +345,7 @@ var (
 // Contact's address. A Contact gone since the request, one whose address changed since it was asked,
 // or a confirmation email no longer set up, sends nothing and ends what an earlier attempt left
 // (EndQueued). What the send comes to for the job is Outbound send's (SendQueued).
-func (m *Module) Deliver(ctx context.Context, s *ent.Scoped, args SendArgs, attempt jobrun.Attempt) jobrun.Outcome {
+func (m *Module) Deliver(ctx context.Context, s *scoped.Scoped, args SendArgs, attempt jobrun.Attempt) jobrun.Outcome {
 	key := outboundmessages.ConfirmationKey(args.Request)
 	c, err := s.Contact().Get(ctx, args.ContactID)
 	if ent.IsNotFound(err) {

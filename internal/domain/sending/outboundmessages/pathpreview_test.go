@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -48,7 +49,7 @@ func TestAPreviewedStepCarriesAnInertUnsubscribeLink(t *testing.T) {
 			contact := env.Unscoped.Contact.GetX(ctx, run.ContactID)
 			req := automationStep(automation, run, automationstep.MustParseID(c.stepID), c.integrationID, contact, c.content, outboundmessages.Waited{})
 
-			preview, err := newModule(env).PreviewAutomationStep(ctx, env.DB.Scoped(run.WorkspaceID), outboundmessages.PreviewAutomationStepInput{Request: req, At: env.FixturesNow()})
+			preview, err := newModule(env).PreviewAutomationStep(ctx, scoped.New(env.DB, run.WorkspaceID), outboundmessages.PreviewAutomationStepInput{Request: req, At: env.FixturesNow()})
 
 			require.NoError(t, err)
 			shown := lo.FromPtr(preview.Text) + lo.FromPtr(preview.HTML)

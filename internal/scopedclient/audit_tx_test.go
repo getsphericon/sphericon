@@ -12,7 +12,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -25,8 +25,8 @@ var errAfterWrite = errors.New("the transaction fails after the write")
 // its entry are done, so the transaction rolls back.
 type failAfterWrite struct{ bus *events.Bus }
 
-func (o failAfterWrite) WithinAuditTx(ctx context.Context, s *ent.Scoped, fn func(*ent.Scoped) error) error {
-	return o.bus.WithinAuditTx(ctx, s, func(ts *ent.Scoped) error {
+func (o failAfterWrite) WithinAuditTx(ctx context.Context, s *scoped.Scoped, fn func(*scoped.Scoped) error) error {
+	return o.bus.WithinAuditTx(ctx, s, func(ts *scoped.Scoped) error {
 		if err := fn(ts); err != nil {
 			return err
 		}
@@ -43,10 +43,10 @@ func TestAnAuditedWriteRunsInTheTransactionItsOpenerOpens(t *testing.T) {
 	ctx := t.Context()
 	testEnv := testhelper.Setup(t, testhelper.Committed())
 	c, bus := testEnv.DB, testEnv.Bus
-	failing := c.Scoped(acme).As(johnActor, failAfterWrite{bus: bus})
+	failing := scoped.New(c, acme).As(johnActor, failAfterWrite{bus: bus})
 	// actions lists the actions of the entity's queued Audit entries, of the row with the target id
 	// when one is given.
-	actions := func(e *ent.ScopedEntity, target ...string) []auditaction.Action {
+	actions := func(e *scoped.ScopedEntity, target ...string) []auditaction.Action {
 		var out []auditaction.Action
 		for _, env := range testEnv.QueuedEnvelopes(t, events.NameAuditEntry) {
 			var entry events.AuditEntry
@@ -58,8 +58,8 @@ func TestAnAuditedWriteRunsInTheTransactionItsOpenerOpens(t *testing.T) {
 		return out
 	}
 
-	entities := ent.ScopedEntities()
-	audited := lo.Filter(entities, func(e *ent.ScopedEntity, _ int) bool { return len(e.AuditActions) > 0 })
+	entities := scoped.ScopedEntities()
+	audited := lo.Filter(entities, func(e *scoped.ScopedEntity, _ int) bool { return len(e.AuditActions) > 0 })
 	require.NotEmpty(t, audited)
 	// A singleton's create is refused while its Workspace holds the row, so the legs of BrandKit and
 	// IdentitySecret run in Kramerica, which holds none of them; the other entities' legs run in Acme.
@@ -73,7 +73,7 @@ func TestAnAuditedWriteRunsInTheTransactionItsOpenerOpens(t *testing.T) {
 		t.Run(e.Name+" create", func(t *testing.T) {
 			ws := createIn[e.Name]
 			require.NotZero(t, ws, "name the Workspace of the %s create leg", e.Name)
-			own := c.Scoped(ws).As(johnActor, failAfterWrite{bus: bus})
+			own := scoped.New(c, ws).As(johnActor, failAfterWrite{bus: bus})
 			ids, err := e.IDs(ctx, c, ws)
 			require.NoError(t, err)
 			foreign, err := e.IDs(ctx, c, globex)
@@ -81,7 +81,7 @@ func TestAnAuditedWriteRunsInTheTransactionItsOpenerOpens(t *testing.T) {
 			require.NotEmpty(t, foreign, "add a %s fixture row to Globex", e.Name)
 			remap := remapInto(ctx, t, c, entities, ws)
 
-			_, err = e.Replant(ctx, own, foreign[0], ent.ReplantCreate, remap)
+			_, err = e.Replant(ctx, own, foreign[0], scoped.ReplantCreate, remap)
 			require.ErrorIs(t, err, errAfterWrite, "create")
 			after, err := e.IDs(ctx, c, ws)
 			require.NoError(t, err)
@@ -101,7 +101,7 @@ func TestAnAuditedWriteRunsInTheTransactionItsOpenerOpens(t *testing.T) {
 			require.True(t, ok, "add a %s fixture row to Acme that no other row references", e.Name)
 			// A row is compared by its JSON: the entity holds its client's config, which no two reads share.
 			read := func() string {
-				row, err := e.Get(ctx, c.Scoped(acme), id)
+				row, err := e.Get(ctx, scoped.New(c, acme), id)
 				require.NoError(t, err)
 				b, err := json.Marshal(row)
 				require.NoError(t, err)

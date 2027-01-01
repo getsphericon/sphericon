@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/membership"
 	entorganizationrole "github.com/getsphericon/sphericon/ent/organizationrole"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/domain/identity/organizationaudit"
@@ -49,7 +50,7 @@ func (m *Module) InviteBillingMember(ctx context.Context, c organizations.Caller
 		return nil, err
 	}
 	var out *Issued
-	err = m.bus.WithinUnscopedTx(ctx, func(u *ent.Unscoped) error {
+	err = m.bus.WithinUnscopedTx(ctx, func(u *scoped.Unscoped) error {
 		if err := m.organizations.HoldActorIn(ctx, u, c); err != nil {
 			return err
 		}
@@ -95,7 +96,7 @@ func (m *Module) InviteBillingMember(ctx context.Context, c organizations.Caller
 
 // inviteBillingIn mails email an Invitation to be a Billing member, on the transaction of u, which
 // holds the Organization's lock of invited addresses.
-func (m *Module) inviteBillingIn(ctx context.Context, u *ent.Unscoped, c organizations.Caller, email emailaddress.Address) (*Issued, error) {
+func (m *Module) inviteBillingIn(ctx context.Context, u *scoped.Unscoped, c organizations.Caller, email emailaddress.Address) (*Issued, error) {
 	pending, err := u.Invitation.Query().
 		Where(invitation.Email(email), invitation.AcceptedAtIsNil(), BillingOf(c.OrganizationID)).
 		ForUpdate().

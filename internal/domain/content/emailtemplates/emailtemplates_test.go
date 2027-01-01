@@ -11,6 +11,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/emailtemplate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/content/emailtemplates"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
@@ -27,7 +28,7 @@ func TestListIsAscendingByIDAndPaged(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*emailtemplates.Module](env)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 
 	all, err := m.List(ctx, s, pagination.Params{Page: 1, PageSize: 100}, emailtemplates.ListFilter{})
 	require.NoError(t, err)
@@ -53,11 +54,11 @@ func TestGetIsWorkspaceScoped(t *testing.T) {
 	m := testhelper.Module[*emailtemplates.Module](env)
 	ctx := t.Context()
 
-	got, err := m.Get(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.TemplateWelcomeID)
+	got, err := m.Get(ctx, scoped.New(env.DB, fixtures.AcmeID), fixtures.TemplateWelcomeID)
 	require.NoError(t, err)
 	assert.Equal(t, fixtures.TemplateWelcomeName, got.Name)
 
-	_, err = m.Get(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.TemplateGlobexID)
+	_, err = m.Get(ctx, scoped.New(env.DB, fixtures.AcmeID), fixtures.TemplateGlobexID)
 	assert.ErrorIs(t, err, emailtemplates.ErrNotFound)
 }
 
@@ -68,7 +69,7 @@ func TestCreateRefusesAPurposeThatIsNoneOfTheTwo(t *testing.T) {
 	m := testhelper.Module[*emailtemplates.Module](env)
 
 	// test writes: Create is the operation under test: it refuses the purpose and stores nothing
-	_, err := m.Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), emailtemplates.CreateInput{Name: "A newsletter", Purpose: templatepurpose.Purpose("newsletter")})
+	_, err := m.Create(t.Context(), scoped.New(env.DB, fixtures.AcmeID), emailtemplates.CreateInput{Name: "A newsletter", Purpose: templatepurpose.Purpose("newsletter")})
 
 	assert.ErrorIs(t, err, emailtemplates.ErrPurposeUnknown)
 }
@@ -79,7 +80,7 @@ func TestCreateStoresTheTemplate(t *testing.T) {
 	ctx := t.Context()
 
 	// test writes: Create is the operation under test: it stores the Template with the fields given
-	tpl, err := m.Create(ctx, env.DB.Scoped(fixtures.AcmeID), emailtemplates.CreateInput{Name: "New", Purpose: templatepurpose.Marketing, Subject: new("Hi")})
+	tpl, err := m.Create(ctx, scoped.New(env.DB, fixtures.AcmeID), emailtemplates.CreateInput{Name: "New", Purpose: templatepurpose.Marketing, Subject: new("Hi")})
 	require.NoError(t, err)
 	assert.EqualValues(t, fixtures.AcmeID, tpl.WorkspaceID)
 	assert.Equal(t, "Hi", tpl.Subject)
@@ -92,7 +93,7 @@ func TestUpdateRefusesABlankNameAndLeavesTheRow(t *testing.T) {
 			m := testhelper.Module[*emailtemplates.Module](env)
 			ctx := t.Context()
 
-			_, err := m.Update(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.TemplateWelcomeID, emailtemplates.UpdateInput{Name: patch.Set(name)})
+			_, err := m.Update(ctx, scoped.New(env.DB, fixtures.AcmeID), fixtures.TemplateWelcomeID, emailtemplates.UpdateInput{Name: patch.Set(name)})
 			require.ErrorIs(t, err, validation.ErrNameBlank)
 			assert.Equal(t, fixtures.TemplateWelcomeName, env.Unscoped.EmailTemplate.GetX(ctx, fixtures.TemplateWelcomeID).Name)
 		})
@@ -104,12 +105,12 @@ func TestUpdateChangesGivenFieldsOnly(t *testing.T) {
 	m := testhelper.Module[*emailtemplates.Module](env)
 	ctx := t.Context()
 
-	got, err := m.Update(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.TemplateWelcomeID, emailtemplates.UpdateInput{Revision: new(int64(1)), Subject: patch.Set("Changed")})
+	got, err := m.Update(ctx, scoped.New(env.DB, fixtures.AcmeID), fixtures.TemplateWelcomeID, emailtemplates.UpdateInput{Revision: new(int64(1)), Subject: patch.Set("Changed")})
 	require.NoError(t, err)
 	assert.Equal(t, "Changed", got.Subject)
 	assert.Equal(t, fixtures.TemplateWelcomeName, got.Name)
 
-	_, err = m.Update(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.TemplateGlobexID, emailtemplates.UpdateInput{Revision: new(int64(1)), Subject: patch.Set("x")})
+	_, err = m.Update(ctx, scoped.New(env.DB, fixtures.AcmeID), fixtures.TemplateGlobexID, emailtemplates.UpdateInput{Revision: new(int64(1)), Subject: patch.Set("x")})
 	assert.ErrorIs(t, err, emailtemplates.ErrNotFound)
 }
 
@@ -119,7 +120,7 @@ func TestAnUpdateOnARevisionAlreadyMovedPastIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*emailtemplates.Module](env)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	read := env.Unscoped.EmailTemplate.GetX(ctx, fixtures.TemplateWelcomeID)
 
 	first, err := m.Update(ctx, s, read.ID, emailtemplates.UpdateInput{Revision: new(read.Revision), Subject: patch.Set("First")})
@@ -143,7 +144,7 @@ func TestEveryWriteMovesTheRevision(t *testing.T) {
 	// test writes: a write outside the module, which the hook moves the revision of, is the subject
 	env.Unscoped.EmailTemplate.UpdateOneID(before.ID).SetSubject("Elsewhere").ExecX(ctx)
 	// test writes: a bulk update moves it as well
-	_, err := env.DB.Scoped(fixtures.AcmeID).EmailTemplate().Update().Where(emailtemplate.ID(before.ID)).SetSubject("Again").Save(ctx)
+	_, err := scoped.New(env.DB, fixtures.AcmeID).EmailTemplate().Update().Where(emailtemplate.ID(before.ID)).SetSubject("Again").Save(ctx)
 	require.NoError(t, err)
 
 	assert.Equal(t, before.Revision+2, env.Unscoped.EmailTemplate.GetX(ctx, before.ID).Revision)
@@ -153,7 +154,7 @@ func TestEveryWriteMovesTheRevision(t *testing.T) {
 func TestDeleteLeavesTheSentMessageWithoutATemplate(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	require.NoError(t, testhelper.Module[*emailtemplates.Module](env).Delete(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.TemplateWelcomeID))
+	require.NoError(t, testhelper.Module[*emailtemplates.Module](env).Delete(ctx, scoped.New(env.DB, fixtures.AcmeID), fixtures.TemplateWelcomeID))
 
 	msg := env.Unscoped.OutboundMessage.GetX(ctx, fixtures.OutboundMessageWelcomeID)
 	assert.Nil(t, msg.TemplateID)
@@ -165,9 +166,9 @@ func TestDelete(t *testing.T) {
 	m := testhelper.Module[*emailtemplates.Module](env)
 	ctx := t.Context()
 
-	require.NoError(t, m.Delete(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.TemplateWelcomeID))
-	require.ErrorIs(t, m.Delete(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.TemplateWelcomeID), emailtemplates.ErrNotFound)
-	assert.ErrorIs(t, m.Delete(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.TemplateGlobexID), emailtemplates.ErrNotFound)
+	require.NoError(t, m.Delete(ctx, scoped.New(env.DB, fixtures.AcmeID), fixtures.TemplateWelcomeID))
+	require.ErrorIs(t, m.Delete(ctx, scoped.New(env.DB, fixtures.AcmeID), fixtures.TemplateWelcomeID), emailtemplates.ErrNotFound)
+	assert.ErrorIs(t, m.Delete(ctx, scoped.New(env.DB, fixtures.AcmeID), fixtures.TemplateGlobexID), emailtemplates.ErrNotFound)
 }
 
 // hiddenBlocks is a document of Email blocks whose text holds a zero-width space.
@@ -184,7 +185,7 @@ func TestCreateReturnsTheWarningsOfTheRender(t *testing.T) {
 	ctx := t.Context()
 
 	// test writes: Create is the save whose render the warnings come from
-	saved, err := testhelper.Module[*emailtemplates.Views](env).Create(ctx, env.DB.Scoped(fixtures.AcmeID),
+	saved, err := testhelper.Module[*emailtemplates.Views](env).Create(ctx, scoped.New(env.DB, fixtures.AcmeID),
 		emailtemplates.CreateInput{Name: "Warned", Purpose: templatepurpose.Marketing, Subject: new("Hi"), Doc: hiddenBlocks})
 	require.NoError(t, err)
 	assert.Contains(t, codes(saved.Warnings), emailrender.CodeHiddenCharacters)
@@ -197,7 +198,7 @@ func TestUpdateOfTheSubjectAloneLintsTheStoredContent(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	views := testhelper.Module[*emailtemplates.Views](env)
-	s := env.DB.Scoped(fixtures.DomWarnedID)
+	s := scoped.New(env.DB, fixtures.DomWarnedID)
 
 	saved, err := views.Update(ctx, s, fixtures.TemplateWarnedID, emailtemplates.UpdateInput{Subject: patch.Set("Hello")})
 	require.NoError(t, err)
@@ -211,7 +212,7 @@ func TestLintWithoutASave(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	m := testhelper.Module[*emailtemplates.Module](env)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 
 	report, err := m.Lint(ctx, s, emailtemplates.LintInput{Subject: "Hi", Doc: hiddenBlocks})
 	require.NoError(t, err)
@@ -230,7 +231,7 @@ func TestLintWithoutAStyleTakesTheBrandKits(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	m := testhelper.Module[*emailtemplates.Module](env)
-	s := env.DB.Scoped(fixtures.DomPaleKitID)
+	s := scoped.New(env.DB, fixtures.DomPaleKitID)
 	doc := json.RawMessage(`[{"type":"paragraph","content":[{"type":"text","text":"Pale","styles":{}}]}]`)
 	dark := emailblocks.Style{
 		BackgroundColor: "#ffffff", TextColor: "#111827", AccentColor: "#1a73e8", ButtonTextColor: "#ffffff",

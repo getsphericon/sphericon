@@ -5,7 +5,7 @@ package connectionchecking
 import (
 	"context"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/insights/warehousefeeds"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
@@ -23,7 +23,7 @@ func New(senders *integrations.Module, feeds *warehousefeeds.Module) *UseCase {
 }
 
 // Check is integrations.Module.CheckConnection, which asks about the Connection's Warehouse feed when it has one.
-func (u *UseCase) Check(ctx context.Context, s *ent.Scoped, id int64) (connections.CheckReport, error) {
+func (u *UseCase) Check(ctx context.Context, s *scoped.Scoped, id int64) (connections.CheckReport, error) {
 	feed, err := u.feeds.TurnedOn(ctx, s, id)
 	if err != nil {
 		return connections.CheckReport{}, err

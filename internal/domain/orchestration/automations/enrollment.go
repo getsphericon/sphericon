@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
@@ -108,7 +109,7 @@ type origin struct {
 // stored with its source id, bounded as a Rule sees them (events.BoundedProperties). The row is
 // stored before the trigger job is queued (#751); an Event no longer stored (an Erasure removed it)
 // gives no properties.
-func originOf(ctx context.Context, s *ent.Scoped, ev Event) (origin, error) {
+func originOf(ctx context.Context, s *scoped.Scoped, ev Event) (origin, error) {
 	o := origin{Action: ev.Action, OccurredAt: ev.OccurredAt, Cause: eventCause(ev.SourceID), Chain: ev.Chain}
 	stored, err := storedEvent(ctx, s, ev.SourceID)
 	if err != nil || stored == nil {
@@ -124,7 +125,7 @@ func originOf(ctx context.Context, s *ent.Scoped, ev Event) (origin, error) {
 
 // copiedProperties are the properties an Enrollment copies from the stored Event of the id, as its
 // `event` or as an `awaited`: bounded as a Rule sees them, every number with the digits it was sent with.
-func copiedProperties(ctx context.Context, s *ent.Scoped, eventID int64) (map[string]any, error) {
+func copiedProperties(ctx context.Context, s *scoped.Scoped, eventID int64) (map[string]any, error) {
 	properties, err := events.ExactProperties(ctx, s, eventID)
 	if err != nil {
 		return nil, fmt.Errorf("read the properties of the event %d: %w", eventID, err)
@@ -133,7 +134,7 @@ func copiedProperties(ctx context.Context, s *ent.Scoped, eventID int64) (map[st
 }
 
 // storedEvent is the Event stored with sourceID, nil when there is none.
-func storedEvent(ctx context.Context, s *ent.Scoped, sourceID string) (*ent.Event, error) {
+func storedEvent(ctx context.Context, s *scoped.Scoped, sourceID string) (*ent.Event, error) {
 	stored, err := s.Event().Query().Where(event.SourceID(sourceID)).Only(ctx)
 	if ent.IsNotFound(err) {
 		return nil, nil
@@ -172,7 +173,7 @@ func enrollmentTargetSkip(a *ent.Automation) automationstep.SkipReason {
 // The Rule job reads the Automation before it enrolls, so a Deactivate or an Archive may have
 // landed since: under the lock it enrolls nobody and returns ErrInactive unless the Automation is
 // still kept and active (ADR 0099). A newly published date Trigger refuses the Firing too (ADR 0126).
-func (m *StepExecution) enrollOnRule(ctx context.Context, s *ent.Scoped, in EnrollOnRuleInput, now time.Time) (entered, error) {
+func (m *StepExecution) enrollOnRule(ctx context.Context, s *scoped.Scoped, in EnrollOnRuleInput, now time.Time) (entered, error) {
 	automationID, contactID := in.AutomationID, in.ContactID
 	fired, err := storedEvent(ctx, s, in.SourceID)
 	if err != nil {
@@ -204,7 +205,7 @@ func (m *StepExecution) enrollOnRule(ctx context.Context, s *ent.Scoped, in Enro
 // the Automation is still kept, active and its live version's Trigger matches the Event, its
 // action and its filter (matchesEvent): a filter miss is the first entry check, no entry and no
 // skipped entry (ADR 0133).
-func (m *StepExecution) enrollOnTrigger(ctx context.Context, s *ent.Scoped, automationID, contactID int64, o origin) (entered, error) {
+func (m *StepExecution) enrollOnTrigger(ctx context.Context, s *scoped.Scoped, automationID, contactID int64, o origin) (entered, error) {
 	return (entryAttempt{steps: m, automationID: automationID, contactID: contactID}).enroll(ctx, s, o, func(a *ent.Automation, _ *ent.Contact, _ *origin) (bool, error) {
 		live := a.LiveVersion()
 		if !active(a) || live == nil || live.TriggerAction != o.Action {
@@ -259,7 +260,7 @@ type entryAttempt struct {
 // nothing is made, when the entry is refused or its Event or Firing made an Enrollment already (an
 // entry handled again). The Contact's lock is held to the end of the transaction s is
 // bound to.
-func (entry entryAttempt) enroll(ctx context.Context, s *ent.Scoped, o origin, admits func(*ent.Automation, *ent.Contact, *origin) (bool, error)) (entered, error) {
+func (entry entryAttempt) enroll(ctx context.Context, s *scoped.Scoped, o origin, admits func(*ent.Automation, *ent.Contact, *origin) (bool, error)) (entered, error) {
 	m, automationID, contactID := entry.steps, entry.automationID, entry.contactID
 	held, locked, err := m.lockContact(ctx, s, contactID)
 	if err != nil {
@@ -268,13 +269,13 @@ func (entry entryAttempt) enroll(ctx context.Context, s *ent.Scoped, o origin, a
 	if !locked {
 		// Another Workspace's Contact is not in this one: the reference check the Create below
 		// would make says so, so keep that answer.
-		return entered{}, ent.ErrNotInWorkspace
+		return entered{}, scoped.ErrNotInWorkspace
 	}
 	a, err := shareLive(ctx, s, automationID)
 	if ent.IsNotFound(err) {
 		// Another Workspace's Automation is not in this one: the reference check the Create
 		// below would make says so, so keep that answer.
-		return entered{}, ent.ErrNotInWorkspace
+		return entered{}, scoped.ErrNotInWorkspace
 	}
 	if err != nil {
 		return entered{}, err
@@ -369,7 +370,7 @@ func newEnrollmentEvents(bus *events.Bus) enrollmentEvents {
 // Events that end them, and against a tag step's change of its Tags. It comes before any write of
 // an Enrollment in the transaction (the lock order above). false when the Contact is not in the
 // Workspace.
-func (m enrollmentEvents) lockContact(ctx context.Context, s *ent.Scoped, contactID int64) (contactlock.Locked, bool, error) {
+func (m enrollmentEvents) lockContact(ctx context.Context, s *scoped.Scoped, contactID int64) (contactlock.Locked, bool, error) {
 	held, err := m.locks.Lock(ctx, s, contactID)
 	if ent.IsNotFound(err) {
 		return contactlock.Locked{}, false, nil
@@ -388,7 +389,7 @@ type liveShared struct {
 // shareLive share-locks the Automation row, archived or not, and reads its live version under the
 // lock, so the Enrollment never begins on a version that is no longer live. ErrNoVersion when the
 // Automation has none; an ent not-found error when it is not in the Workspace.
-func shareLive(ctx context.Context, s *ent.Scoped, automationID int64) (liveShared, error) {
+func shareLive(ctx context.Context, s *scoped.Scoped, automationID int64) (liveShared, error) {
 	a, err := s.Automation().QueryWithArchived().Where(automation.ID(automationID)).WithLiveVersion().ForShare().Only(ctx)
 	if err != nil {
 		return liveShared{}, err
@@ -413,7 +414,7 @@ type enrollmentStart struct {
 // Enrollment it made already is the answer, and nothing is written (inserted false). The run it
 // returns is what it wrote, with the Contact edge held: the Enrollment's id, Automation, Contact,
 // chain, first Step and due moment, not read back, so a field the database fills is not on it.
-func (start enrollmentStart) begin(ctx context.Context, s *ent.Scoped, o origin, ordinal int, due *time.Time, on automationstep.ID) (begun *ent.AutomationRun, inserted bool, err error) {
+func (start enrollmentStart) begin(ctx context.Context, s *scoped.Scoped, o origin, ordinal int, due *time.Time, on automationstep.ID) (begun *ent.AutomationRun, inserted bool, err error) {
 	a, held := start.live, start.held
 	begun = &ent.AutomationRun{
 		AutomationID: a.row.ID, ContactID: held.Contact().ID, Chain: events.AutomationSet(o.Chain, a.row.ID), ResumeAt: due,
@@ -453,7 +454,7 @@ func (start enrollmentStart) begin(ctx context.Context, s *ent.Scoped, o origin,
 // leaves out loaded history and a machine open or click (ADR 0053); an exit and the goal at the
 // same moment are taken in the order they were recorded, and the Event found ends the Enrollment as
 // endingOf says.
-func endedSince(ctx context.Context, s *ent.Scoped, a *ent.Automation, contactID int64, o origin) (trigger, *ent.Event, error) {
+func endedSince(ctx context.Context, s *scoped.Scoped, a *ent.Automation, contactID int64, o origin) (trigger, *ent.Event, error) {
 	v := a.LiveVersion()
 	exits, goal := ExitsOf(v), v.Goal
 	ending, err := exitPredicates(s.WorkspaceID(), exits, a)
@@ -500,16 +501,16 @@ func endedSince(ctx context.Context, s *ent.Scoped, a *ent.Automation, contactID
 // bound to (events.ErrNotInBusTx for a scope bound to none). It reports whether an active
 // Enrollment was ended; the finished ones are left alone, and so is one another writer moved first.
 // An Enrollment that begins after it is not exited (ADR 0081, ADR 0127).
-func (m *Module) Exit(ctx context.Context, s *ent.Scoped, automationID, contactID int64) (bool, error) {
+func (m *Module) Exit(ctx context.Context, s *scoped.Scoped, automationID, contactID int64) (bool, error) {
 	return m.exit(ctx, s, automationID, contactID, runstate.ExitReasonDirect, "")
 }
 
 // ExitOnTelegramLink stops the Enrollments covered by an Automation-scoped Telegram unsubscribe.
-func (m *Module) ExitOnTelegramLink(ctx context.Context, s *ent.Scoped, automationID, contactID int64) (bool, error) {
+func (m *Module) ExitOnTelegramLink(ctx context.Context, s *scoped.Scoped, automationID, contactID int64) (bool, error) {
 	return m.exit(ctx, s, automationID, contactID, runstate.ExitReasonTelegramLink, systemevent.TelegramUnsubscribed)
 }
 
-func (m *Module) exit(ctx context.Context, s *ent.Scoped, automationID, contactID int64, reason runstate.ExitReason, action string) (bool, error) {
+func (m *Module) exit(ctx context.Context, s *scoped.Scoped, automationID, contactID int64, reason runstate.ExitReason, action string) (bool, error) {
 	runIDs, err := s.AutomationRun().Query().
 		Where(
 			automationrun.AutomationID(automationID),
@@ -550,7 +551,7 @@ const endBatch = 1000
 // for it and finds it here, and one made later finds the Automation inactive. It takes no Contact
 // lock, since the Automation's row comes before the Enrollments' rows here and a Contact's lock
 // before the Automation's in enroll.
-func endActive(ctx context.Context, s *ent.Scoped, bus *events.Bus, automationID int64, now time.Time) (int, error) {
+func endActive(ctx context.Context, s *scoped.Scoped, bus *events.Bus, automationID int64, now time.Time) (int, error) {
 	ended := 0
 	for {
 		runIDs, err := s.AutomationRun().Query().
@@ -573,7 +574,7 @@ func endActive(ctx context.Context, s *ent.Scoped, bus *events.Bus, automationID
 // exitRun ends one Enrollment by run id at now, the caller's clock, and publishes its end with bus
 // in the transaction s is bound to (Bus.PublishIn). lifecycle.ErrInvalidTransition when it is no
 // longer active.
-func (m *Module) exitRun(ctx context.Context, s *ent.Scoped, runID int64, reason runstate.ExitReason, action string) error {
+func (m *Module) exitRun(ctx context.Context, s *scoped.Scoped, runID int64, reason runstate.ExitReason, action string) error {
 	end, err := moved(ctx, s, runID, triggerExit, m.now(), endingDetails(reason, action))
 	if err != nil {
 		return err
@@ -591,7 +592,7 @@ func ScopedEmailExitSubscriber(bus *events.Bus) events.Subscriber {
 			e, ok := ev.(*contactevents.EmailUnsubscribed)
 			return ok && e.ContactID != 0 && !events.IsHistory(env)
 		},
-		Handle: func(ctx context.Context, s *ent.Scoped, env events.Envelope, ev events.DomainEvent) error {
+		Handle: func(ctx context.Context, s *scoped.Scoped, env events.Envelope, ev events.DomainEvent) error {
 			e, _ := ev.(*contactevents.EmailUnsubscribed) // Wants established the type.
 			if env.SendLocked {
 				ctx = events.SendLocked(ctx)
@@ -617,7 +618,7 @@ func ScopedEmailExitSubscriber(bus *events.Bus) events.Subscriber {
 // the Contact first, as making an Enrollment does, so s is bound to a transaction: an Enrollment
 // being made meanwhile is either committed before the active ones are read, or made after this
 // transaction and finds the Event among the stored ones.
-func (m enrollmentEvents) endOnEvent(ctx context.Context, s *ent.Scoped, contactID int64, ev Event, scopedOnly bool) error {
+func (m enrollmentEvents) endOnEvent(ctx context.Context, s *scoped.Scoped, contactID int64, ev Event, scopedOnly bool) error {
 	_, locked, err := m.lockContact(ctx, s, contactID)
 	if err != nil || !locked {
 		return err // a Contact erased since has no Enrollment left to end
@@ -679,7 +680,7 @@ type verdict struct {
 // loaded: none when the Event occurred before the Enrollment began or is the one it began on
 // (begunOnSource), else its version's ending (endingOf), on a keyed Enrollment only when the Event
 // may act on its key value (endsKey).
-func (m enrollmentEvents) endingFor(ctx context.Context, s *ent.Scoped, run *ent.AutomationRun, call endingCall) (by trigger, ended bool, err error) {
+func (m enrollmentEvents) endingFor(ctx context.Context, s *scoped.Scoped, run *ent.AutomationRun, call endingCall) (by trigger, ended bool, err error) {
 	ev := call.event
 	if ev.OccurredAt.Before(run.BeganAt) {
 		return "", false, nil
@@ -724,7 +725,7 @@ type endingMatch struct {
 // the goal (ADR 0133): the one place that order is stated, for an Event handled and for one an
 // Enrollment finds recorded as it is made (endedSince). Only a live occurrence ends one
 // (liveOccurrence), which is asked here, so row need only name the Event.
-func (m endingMatch) endingOf(ctx context.Context, s *ent.Scoped, scopedOnly bool) (trigger, bool, error) {
+func (m endingMatch) endingOf(ctx context.Context, s *scoped.Scoped, scopedOnly bool) (trigger, bool, error) {
 	if scopedOnly {
 		matched, err := m.matchingExit(ctx, s, true)
 		if err != nil || !matched {
@@ -748,7 +749,7 @@ func (m endingMatch) endingOf(ctx context.Context, s *ent.Scoped, scopedOnly boo
 
 // matchingExit is whether an exit of the version matches the Event row names, only those covering
 // the Automation's email when scopedOnly.
-func (m endingMatch) matchingExit(ctx context.Context, s *ent.Scoped, scopedOnly bool) (bool, error) {
+func (m endingMatch) matchingExit(ctx context.Context, s *scoped.Scoped, scopedOnly bool) (bool, error) {
 	exits := lo.Filter(ExitsOf(m.version), func(exit eventmatcher.Matcher, _ int) bool {
 		return exit.Action == m.action && (!scopedOnly || exit.CoversAutomationEmail)
 	})
@@ -791,7 +792,7 @@ func exitScope(m eventmatcher.Matcher, a *ent.Automation) []predicate.Event {
 // triggeredBy lists the active Automations whose live version's Trigger the Event matches (ADR
 // 0065, ADR 0133): the candidates by the action, the hot lookup the action's column serves, then
 // every candidate's filter run on the stored Event in one statement (startsFrom).
-func triggeredBy(ctx context.Context, s *ent.Scoped, ev Event, contactID int64) ([]int64, error) {
+func triggeredBy(ctx context.Context, s *scoped.Scoped, ev Event, contactID int64) ([]int64, error) {
 	candidates, err := s.Automation().Query().
 		Where(
 			automation.ActivityStateEQ(definitionstate.ActivityStateActive),

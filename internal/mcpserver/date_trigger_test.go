@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/automationskippedentry"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -33,7 +34,7 @@ func TestABirthdayWrittenThroughAnAgentConnectionStartsASendOnlyWithMCPSend(t *t
 			clock := testhelper.NewClock(time.Date(2027, time.March, 13, 12, 0, 0, 0, time.UTC))
 			env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
 			ctx := t.Context()
-			acme := env.DB.Scoped(fixtures.AcmeID)
+			acme := scoped.New(env.DB, fixtures.AcmeID)
 			birthday := int64(fixtures.AutomationBirthdayGreetingID)
 			s := env.MCPClient(t, env.AgentConnectionBearer(t, fixtures.OwnerJohnEmail, c.scopes...))
 

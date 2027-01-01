@@ -15,6 +15,7 @@ import (
 
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	staffapi "github.com/getsphericon/sphericon/gen/staff"
 	"github.com/getsphericon/sphericon/internal/dnstest"
@@ -401,7 +402,7 @@ func verifiable(t *testing.T, build func(*testing.T, ...testhelper.Option) *harn
 	t.Helper()
 	zone := dnstest.NewZone(t)
 	h := build(t, append(opts, testhelper.WithTXTLookup(zone.LookupTXT))...)
-	dom, err := h.env.DB.Scoped(fixtures.AcmeID).SendingDomain().Get(t.Context(), fixtures.SendingDomainUnverifiedID)
+	dom, err := scoped.New(h.env.DB, fixtures.AcmeID).SendingDomain().Get(t.Context(), fixtures.SendingDomainUnverifiedID)
 	require.NoError(t, err)
 	zone.PublishTXT(t, verificationRecord, dom.DkimPublicKey)
 	return h, zone, dom.DkimPublicKey
@@ -583,7 +584,7 @@ func TestRolledBackSendingDomainVerificationDoesNotRecordActivity(t *testing.T) 
 	_, err := acme.SiteSendingDomainsVerify(t.Context(), params)
 
 	testhelper.SiteRefusal(t, err, http.StatusInternalServerError)
-	dom, err := h.env.DB.Scoped(fixtures.AcmeID).SendingDomain().Get(t.Context(), fixtures.SendingDomainUnverifiedID)
+	dom, err := scoped.New(h.env.DB, fixtures.AcmeID).SendingDomain().Get(t.Context(), fixtures.SendingDomainUnverifiedID)
 	require.NoError(t, err)
 	assert.Nil(t, dom.VerifiedAt)
 	h.env.PerformEnqueuedJobs(t, jobs.InstanceActivityEventArgs{})

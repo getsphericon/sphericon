@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
@@ -46,7 +47,7 @@ const revenueReadChunk = 10_000
 // RunPickWinner runs the pick at the end of a test window. A job that comes before the end waits for
 // it. One that has nothing to pick is done: the Winner was picked by hand, or the Broadcast was
 // cancelled or has failed. A Hold does not move the pick: the rest is released, and its sends wait.
-func (m *Module) RunPickWinner(ctx context.Context, s *ent.Scoped, args PickWinnerArgs) jobrun.Outcome {
+func (m *Module) RunPickWinner(ctx context.Context, s *scoped.Scoped, args PickWinnerArgs) jobrun.Outcome {
 	b, err := s.Broadcast().QueryWithArchived().Where(broadcast.ID(args.BroadcastID)).Only(ctx)
 	switch {
 	case ent.IsNotFound(err) || err == nil && b.TestEndsAt == nil:
@@ -68,7 +69,7 @@ func (m *Module) RunPickWinner(ctx context.Context, s *ent.Scoped, args PickWinn
 // metric over its tracked messages, the first of equal ones, with the verdict of its one comparison
 // with the runner-up (statistics.ReadOnce). A Broadcast that was sent is marked too: its rest was
 // empty or it had none. It reads an archived Broadcast as any other: the pick is the system's.
-func (m *Module) leader(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (picked, error) {
+func (m *Module) leader(ctx context.Context, s *scoped.Scoped, b *ent.Broadcast) (picked, error) {
 	if err := refusePick(b); err != nil {
 		return picked{}, err
 	}
@@ -94,7 +95,7 @@ func (m *Module) leader(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (p
 // armOf is one Variant as the comparison takes it: its tracked messages, each clicked or not, or
 // each with the revenue of the Orders credited to it, zero for most. A message sent untracked or
 // whose tracking was withdrawn (ADR 0120) is not among them.
-func (m *Module) armOf(ctx context.Context, s *ent.Scoped, broadcastID, variantID int64, metric winnermetric.Metric) (statistics.Arm, error) {
+func (m *Module) armOf(ctx context.Context, s *scoped.Scoped, broadcastID, variantID int64, metric winnermetric.Metric) (statistics.Arm, error) {
 	var arm statistics.Arm
 	switch metric {
 	case winnermetric.ClickRate:

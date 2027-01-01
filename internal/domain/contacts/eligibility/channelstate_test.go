@@ -11,6 +11,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -26,7 +27,7 @@ var everyState = lo.Map(conditiontree.ChannelStates, func(st conditiontree.Chann
 // selected is the ids of the Workspace's Contacts p keeps, in order.
 func selected(t *testing.T, env *testhelper.TestEnv, ws int64, p func(*ent.ContactQuery) *ent.ContactQuery) []int64 {
 	t.Helper()
-	ids, err := p(env.DB.Scoped(ws).Contact().Query()).Order(ent.Asc(contact.FieldID)).IDs(t.Context())
+	ids, err := p(scoped.New(env.DB, ws).Contact().Query()).Order(ent.Asc(contact.FieldID)).IDs(t.Context())
 	require.NoError(t, err)
 	return ids
 }

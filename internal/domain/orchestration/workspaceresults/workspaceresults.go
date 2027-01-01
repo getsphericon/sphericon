@@ -18,6 +18,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automation"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/workspaceresult"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
@@ -83,19 +84,19 @@ func New(bus *events.Bus, conditions *condition.Module, o *orders.Module, revenu
 }
 
 // List returns the Workspace's Results in the list's order.
-func (m *Module) List(ctx context.Context, s *ent.Scoped) ([]*ent.WorkspaceResult, error) {
+func (m *Module) List(ctx context.Context, s *scoped.Scoped) ([]*ent.WorkspaceResult, error) {
 	return ordered(s.WorkspaceResult().Query()).All(ctx)
 }
 
 // Get returns one Result. An unknown id is ErrNotFound.
-func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (*ent.WorkspaceResult, error) {
+func (m *Module) Get(ctx context.Context, s *scoped.Scoped, id int64) (*ent.WorkspaceResult, error) {
 	row, err := s.WorkspaceResult().Query().Where(workspaceresult.ID(id)).WithRecounts().Only(ctx)
 	return row, db.NotFoundAs(err, ErrNotFound)
 }
 
 // Suggestions returns the goals of the kept Automations, live and draft, that may be added to the
 // list, in Automation order, each once: those a Result may name and the list does not hold.
-func (m *Module) Suggestions(ctx context.Context, s *ent.Scoped) ([]eventmatcher.Matcher, error) {
+func (m *Module) Suggestions(ctx context.Context, s *scoped.Scoped) ([]eventmatcher.Matcher, error) {
 	listed, err := m.List(ctx, s)
 	if err != nil {
 		return nil, err
@@ -143,7 +144,7 @@ func checked(matcher eventmatcher.Matcher) (eventmatcher.Matcher, error) {
 }
 
 // checkNames refuses a matcher whose filter names what the Workspace lacks.
-func (m *Module) checkNames(ctx context.Context, s *ent.Scoped, matcher eventmatcher.Matcher) error {
+func (m *Module) checkNames(ctx context.Context, s *scoped.Scoped, matcher eventmatcher.Matcher) error {
 	refused, err := m.checks.Matcher(ctx, s, matcher)
 	if err != nil {
 		return err

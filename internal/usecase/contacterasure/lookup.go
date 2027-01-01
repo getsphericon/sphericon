@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/whatsappuserkey"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/sending/businesseventdeliveries"
@@ -93,7 +94,7 @@ func readAddress(raw string) (email emailaddress.Address, number string, err err
 // messages sent to it, the Business event deliveries that wait or have failed for it, and the
 // Unsubscribes and Suppressions on it; and lists the refusals that stand for it. It reads only
 // through s, so another Workspace's rows never match, and changes nothing.
-func (u *UseCase) Lookup(ctx context.Context, s *ent.Scoped, address string) (Holdings, error) {
+func (u *UseCase) Lookup(ctx context.Context, s *scoped.Scoped, address string) (Holdings, error) {
 	email, number, err := readAddress(address)
 	if err != nil {
 		return Holdings{}, err
@@ -146,7 +147,7 @@ func (u *UseCase) Lookup(ctx context.Context, s *ent.Scoped, address string) (Ho
 
 // whatsAppKeys counts the WhatsApp user id keys of number, "" for an address, and of the Contact c,
 // nil when none holds what was looked up.
-func whatsAppKeys(ctx context.Context, s *ent.Scoped, number string, c *ent.Contact) (int, error) {
+func whatsAppKeys(ctx context.Context, s *scoped.Scoped, number string, c *ent.Contact) (int, error) {
 	var of []predicate.WhatsAppUserKey
 	if number != "" {
 		of = append(of, whatsappuserkey.DestinationIn(destkey.Keys(channels.WhatsApp, number)...))
@@ -163,7 +164,7 @@ func whatsAppKeys(ctx context.Context, s *ent.Scoped, number string, c *ent.Cont
 // standing adds to h the Unsubscribes and Suppressions on destination as counts, and the opt-outs,
 // active Suppressions and tracking refusals that stand for it on channel as rows, matched by every
 // key the rows keep it by (destkey): the consent rows are read once, through their owner.
-func (u *UseCase) standing(ctx context.Context, s *ent.Scoped, h Holdings, channel channels.Channel, destination string) (Holdings, error) {
+func (u *UseCase) standing(ctx context.Context, s *scoped.Scoped, h Holdings, channel channels.Channel, destination string) (Holdings, error) {
 	// Only the Destination's Channel names keys; the others are listed, empty, for every Channel to be named.
 	keys := lo.SliceToMap(channels.All(), func(ch channels.Channel) (channels.Channel, []string) { return ch, nil })
 	keys[channel] = destkey.Keys(channel, destination)

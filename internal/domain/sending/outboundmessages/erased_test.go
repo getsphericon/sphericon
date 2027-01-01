@@ -8,6 +8,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
@@ -22,7 +23,7 @@ import (
 func TestSendToAnErasedContactIsDroppedAtTheChokepoint(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	req := marketing(t, env, "bc:erased", fixtures.ContactAliceID)
 
 	// test writes: the Erasure lands after the Request loaded its Contact: Send drops it and records nothing
@@ -47,7 +48,7 @@ func TestSendToAnErasedContactIsDroppedAtTheChokepoint(t *testing.T) {
 func TestSendToAnErasedContactIdIsRefusedAtTheClaim(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	// the id of a Contact of Acme an Erasure removed: the fixtures hold no row of it
 	const erasedContactID = 7001
 	before := env.CustomerMail.Messages()
@@ -56,7 +57,7 @@ func TestSendToAnErasedContactIdIsRefusedAtTheClaim(t *testing.T) {
 	req.ContactID = erasedContactID
 	_, err := newModule(env).Send(ctx, s, req)
 
-	require.ErrorIs(t, err, ent.ErrNotInWorkspace)
+	require.ErrorIs(t, err, scoped.ErrNotInWorkspace)
 	after := env.CustomerMail.Messages()
 	assert.Equal(t, before, after, "nothing reached the provider")
 	_, err = env.Unscoped.OutboundMessage.Query().Where(outboundmessage.IdempotencyKey("tx:erased-id")).Only(ctx)

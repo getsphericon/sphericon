@@ -1,17 +1,18 @@
 {{/*
-The Authors of the scoped client (ADR 0132, GLOSSARY: Author). A scope carries the Author of its
+The Authors of the scoped client (ADR 0132, GLOSSARY: ent.Author). A scope carries the ent.Author of its
 writes beside its Actor: by default the one the Actor and its credential give (a User in their
 session, a Personal token or the Workspace's API token, an Agent connection), and none for the system,
 Staff, a Service credential or ingest. A write of an entity with schema.Authored fields that
-creates a row or changes one of those fields upserts the Author into the entity's author table
+creates a row or changes one of those fields upserts the ent.Author into the entity's author table
 (schema.AuthorMixin), in the write's transaction (write<N> in scoped.tmpl): one unapproved row per
 distinct author, its last write and its snapshots moved by every later write. Approval (a
 Broadcast's Schedule or Send) is the owner's write of approved_at, never this one.
 */}}
-{{ define "scoped_author" }}
-{{ template "header" $ }}
+{{ define "scoped/author" }}
+{{ template "header" extend $ "Package" "scoped" }}
 
 import (
+	"{{ $.Config.Package }}"
 	"context"
 	"fmt"
 	"reflect"
@@ -27,42 +28,16 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/authortable"
 )
 
-// Author is who wrote a change to an authored object (ADR 0132): a User in the app, an API token
-// (the Workspace's, or a Personal token with its User) or an Agent connection (with its User and its
-// client's self-declared name and host). A User or a token is its row id while it exists, nil once
-// it is gone; the names are snapshots taken at the write. Its zero value (Kind "") is no author.
-type Author struct {
-	Kind       authorkind.Kind
-	UserID     *int64
-	UserName   string
-	TokenID    *int64
-	TokenName  string
-	ClientName string
-	ClientHost string
-}
-
-// AuthorRecord is an Author as an author table keeps it: with its first write since the object was
-// last approved and its last write.
-type AuthorRecord struct {
-	Author
-	FirstWriteAt time.Time
-	LastWriteAt  time.Time
-}
-
 const (
-	TypeOf_Author             = TypeOther
-	EntityOf_Author           = ""
-	TypeOf_AuthorRecord       = TypeOther
-	EntityOf_AuthorRecord     = ""
-	RoleOf_Scoped_WithAuthor  = RoleNone
-	RoleOf_Scoped_Author      = RoleNone
+	RoleOf_Scoped_WithAuthor  = ent.RoleNone
+	RoleOf_Scoped_Author      = ent.RoleNone
 )
 
 // WithAuthor returns the scope with the Author its writes record in place of the one its actor
 // gives: the paths that set an Author of their own (ADR 0139's assistant), and the zero Author (no
 // author) for a write the app makes in a person's request (a Brand kit's starter Templates), and
 // nothing else.
-func (s *Scoped) WithAuthor(a Author) *Scoped {
+func (s *Scoped) WithAuthor(a ent.Author) *Scoped {
 	c := *s
 	c.author = &a
 	return &c
@@ -70,7 +45,7 @@ func (s *Scoped) WithAuthor(a Author) *Scoped {
 
 // Author returns the Author the scope's writes record: the one WithAuthor set, or the one its
 // actor gives. Its zero value is none.
-func (s *Scoped) Author() (Author, error) {
+func (s *Scoped) Author() (ent.Author, error) {
 	if s.author != nil {
 		return *s.author, nil
 	}
@@ -83,30 +58,30 @@ func (s *Scoped) Author() (Author, error) {
 // system, Staff, a Service credential, ingest or a scope
 // with no actor. Every kind of actor and of credential is named: one this does not know is an
 // error, never an Author it falls back to.
-func authorOf(a Actor) (Author, error) {
+func authorOf(a Actor) (ent.Author, error) {
 	switch a.Kind {
 	case ActorUser:
 		return userAuthorOf(a)
 	case ActorAPIToken:
 		tokenID, err := a.RowID()
 		if err != nil {
-			return Author{}, fmt.Errorf("author: %w", err)
+			return ent.Author{}, fmt.Errorf("author: %w", err)
 		}
-		return Author{Kind: authorkind.APIToken, TokenID: &tokenID, TokenName: a.Name}, nil
+		return ent.Author{Kind: authorkind.APIToken, TokenID: &tokenID, TokenName: a.Name}, nil
 	case ActorOrganizationToken, ActorStaff, ActorService, ActorSystem, ActorIngest, "":
-		return Author{}, nil
+		return ent.Author{}, nil
 	default:
-		return Author{}, fmt.Errorf("author: unknown actor kind %q", a.Kind)
+		return ent.Author{}, fmt.Errorf("author: unknown actor kind %q", a.Kind)
 	}
 }
 
 // userAuthorOf is the Author a User actor gives, by the credential they acted with.
-func userAuthorOf(a Actor) (Author, error) {
+func userAuthorOf(a Actor) (ent.Author, error) {
 	userID, err := a.RowID()
 	if err != nil {
-		return Author{}, fmt.Errorf("author: %w", err)
+		return ent.Author{}, fmt.Errorf("author: %w", err)
 	}
-	author := Author{UserID: &userID, UserName: a.Name}
+	author := ent.Author{UserID: &userID, UserName: a.Name}
 	switch a.Credential.Kind {
 	case CredentialSession, "":
 		author.Kind = authorkind.User
@@ -117,13 +92,13 @@ func userAuthorOf(a Actor) (Author, error) {
 		author.Kind = authorkind.AgentConnection
 		author.ClientName, author.ClientHost = a.Credential.ClientName, a.Credential.ClientHost
 	case CredentialAPIToken:
-		return Author{}, fmt.Errorf("author: user %q acts with the Workspace's API token, which acts only as itself", a.ID)
+		return ent.Author{}, fmt.Errorf("author: user %q acts with the Workspace's API token, which acts only as itself", a.ID)
 	default:
-		return Author{}, fmt.Errorf("author: user %q acts with an unknown credential kind %q", a.ID, a.Credential.Kind)
+		return ent.Author{}, fmt.Errorf("author: user %q acts with an unknown credential kind %q", a.ID, a.Credential.Kind)
 	}
 	tokenID, err := a.Credential.TokenRowID()
 	if err != nil {
-		return Author{}, fmt.Errorf("author: %w", err)
+		return ent.Author{}, fmt.Errorf("author: %w", err)
 	}
 	author.TokenID, author.TokenName = &tokenID, a.Credential.TokenName
 	return author, nil
@@ -137,45 +112,13 @@ func snapshot(v string) *string {
 	return &v
 }
 
-// unsnapshot is a stored name as an Author carries it: "" for none.
-func unsnapshot(v *string) string {
-	if v == nil {
-		return ""
-	}
-	return *v
-}
-
-const RoleOf_SegmentVersion_Record = RoleNone
-
-// Record is who made a Segment version as an AuthorRecord, with the version's time as both of its
-// writes (a version is written once, ADR 0316); false for a version nobody wrote (the migration's
-// first version, a job), which has no kind.
-func (e *SegmentVersion) Record() (AuthorRecord, bool) {
-	if e.Kind == nil {
-		return AuthorRecord{}, false
-	}
-	return AuthorRecord{
-		Author: Author{
-			Kind:       *e.Kind,
-			UserID:     e.UserID,
-			UserName:   unsnapshot(e.UserName),
-			TokenID:    e.TokenID,
-			TokenName:  unsnapshot(e.TokenName),
-			ClientName: unsnapshot(e.ClientName),
-			ClientHost: unsnapshot(e.ClientHost),
-		},
-		FirstWriteAt: e.CreatedAt,
-		LastWriteAt:  e.CreatedAt,
-	}, true
-}
-
 {{ range $n := authoredNodes }}
 {{- $N := $n.Name }}
 {{- $p := authorPath $n }}
 
 // authored{{ $N }} reports whether a write of a {{ $N }} records its author: it created the row
 // (before is nil), or changed one of its Authored fields. A delete (after is nil) records none.
-func authored{{ $N }}(before, after *{{ $N }}) bool {
+func authored{{ $N }}(before, after *ent.{{ $N }}) bool {
 	switch {
 	case after == nil:
 		return false
@@ -188,7 +131,7 @@ func authored{{ $N }}(before, after *{{ $N }}) bool {
 
 // authorObject{{ $N }} is the id of the {{ $p.Object.Name }} whose authors a write of the {{ $N }} row
 // records{{ if $p.Hops }}, reached through {{ range $i, $h := $p.Hops }}{{ if $i }}, then {{ end }}{{ $h.From.Name }}.{{ $h.Field.Name }}{{ end }}{{ end }}.
-func (s *Scoped) authorObject{{ $N }}(ctx context.Context, row *{{ $N }}) (int64, error) {
+func (s *Scoped) authorObject{{ $N }}(ctx context.Context, row *ent.{{ $N }}) (int64, error) {
 	{{- if not $p.Hops }}
 	return row.ID, nil
 	{{- else }}
@@ -215,47 +158,22 @@ func (s *Scoped) authorObject{{ $N }}(ctx context.Context, row *{{ $N }}) (int64
 {{- $O := $o.Name }}
 {{- $W := $w.Name }}
 
-// Record is the {{ $W }} as an AuthorRecord: its first write is the row's creation, its last write
-// the row's last update.
-func (e *{{ $W }}) Record() AuthorRecord {
-	return AuthorRecord{
-		Author: Author{
-			Kind:       e.Kind,
-			UserID:     e.UserID,
-			UserName:   unsnapshot(e.UserName),
-			TokenID:    e.TokenID,
-			TokenName:  unsnapshot(e.TokenName),
-			ClientName: unsnapshot(e.ClientName),
-			ClientHost: unsnapshot(e.ClientHost),
-		},
-		FirstWriteAt: e.CreatedAt,
-		LastWriteAt:  e.UpdatedAt,
-	}
-}
-
 const (
-	RoleOf_{{ $W }}_Record = RoleNone
-	RoleOf_{{ $W }}Scoped_Unapproved = RoleRead
-	RoleOf_{{ $W }}Scoped_Approve = RoleStart
-	RoleOf_{{ $W }}Scoped_Disown = RoleStart
+	RoleOf_{{ $W }}Scoped_Unapproved = ent.RoleRead
+	RoleOf_{{ $W }}Scoped_Approve = ent.RoleStart
+	RoleOf_{{ $W }}Scoped_Disown = ent.RoleStart
 )
-
-// {{ $W }}sEarliestFirst orders the {{ $W }} rows by their first write, then by id: the order every
-// list of a {{ $O }}'s authors takes (an eager load's WithAuthors included).
-func {{ $W }}sEarliestFirst(q *{{ $W }}Query) {
-	q.Order(Asc({{ $w.Package }}.FieldCreatedAt), Asc({{ $w.Package }}.FieldID))
-}
 
 // Unapproved reads the authors of the {{ $O }} id that no approval stamped yet, earliest first: who
 // wrote it since it was last approved.
-func (w *{{ $W }}Scoped) Unapproved(ctx context.Context, id int64) ([]AuthorRecord, error) {
+func (w *{{ $W }}Scoped) Unapproved(ctx context.Context, id int64) ([]ent.AuthorRecord, error) {
 	q := w.Query().Where({{ $w.Package }}.{{ $o.Name }}ID(id), {{ $w.Package }}.ApprovedAtIsNil())
-	{{ $W }}sEarliestFirst(q)
+	ent.{{ $W }}sEarliestFirst(q)
 	rows, err := q.All(ctx)
 	if err != nil {
 		return nil, err
 	}
-	out := make([]AuthorRecord, len(rows))
+	out := make([]ent.AuthorRecord, len(rows))
 	for i, r := range rows {
 		out[i] = r.Record()
 	}
@@ -285,7 +203,7 @@ func (w *{{ $W }}Scoped) Disown(ctx context.Context, id int64) error {
 
 // recordAuthor{{ $O }} upserts a into the unapproved {{ $W }} rows of the {{ $O }} id: a new row for
 // an author the {{ $O }} has no unapproved row of, or that row's last write and snapshots moved.
-func (s *Scoped) recordAuthor{{ $O }}(ctx context.Context, a Author, id int64) error {
+func (s *Scoped) recordAuthor{{ $O }}(ctx context.Context, a ent.Author, id int64) error {
 	return s.{{ $W }}().Create().
 		Set{{ $o.Name }}ID(id).
 		SetKind(a.Kind).

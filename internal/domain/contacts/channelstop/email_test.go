@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
@@ -32,7 +33,7 @@ import (
 func TestAnImportedOptOutIsRecordedViaImportedAtItsTime(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	stops := testhelper.Module[*channelstop.Module](env)
 	left := time.Now().UTC().Add(-30 * 24 * time.Hour).Truncate(time.Second)
 
@@ -70,7 +71,7 @@ func TestAnImportedOptOutIsRecordedViaImportedAtItsTime(t *testing.T) {
 func TestChannelStatesReadImportedConsentAndOptOutsAtTheirStatedTimes(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	acme := env.DB.Scoped(fixtures.ImportedConsentID)
+	acme := scoped.New(env.DB, fixtures.ImportedConsentID)
 	stops := testhelper.Module[*channelstop.Module](env)
 	given := time.Date(2026, 3, 1, 9, 30, 0, 0, time.UTC) // when the stamps of ImportedConsent say the consent was given
 	left := given.Add(30 * 24 * time.Hour)
@@ -108,7 +109,7 @@ func TestChannelStatesReadImportedConsentAndOptOutsAtTheirStatedTimes(t *testing
 func TestAnEmailOptOutOlderThanTheReturnChangesNothing(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	initech := env.DB.Scoped(fixtures.InitechID)
+	initech := scoped.New(env.DB, fixtures.InitechID)
 	stops := testhelper.Module[*channelstop.Module](env)
 	left := time.Date(2026, 1, 6, 0, 0, 0, 0, time.UTC)
 
@@ -128,7 +129,7 @@ func TestAnEmailOptOutOlderThanTheReturnChangesNothing(t *testing.T) {
 func TestARepeatedEmailOptOutPublishesNoSecondUnsubscribe(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	stops := testhelper.Module[*channelstop.Module](env)
 	stop := channelstop.HandStop{
 		Destination: fixtures.ContactAliceEmail, Source: sendingsource.Broadcasts(), Via: events.UnsubscribedByManual, At: env.FixturesNow(),

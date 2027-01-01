@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/testsendreceipt"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages/testsendreceipts"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
@@ -24,7 +25,7 @@ const testSendInFlight = 5 * time.Minute
 // finishTestSend replaces the pending receipt with the returned provider reference, or drops
 // it when the send failed. Acceptance without an id leaves evidence of a possible Test send.
 // A concurrent Erasure that deleted it wins.
-func finishTestSend(ctx context.Context, s *ent.Scoped, id int64, providerID string, accepted bool) error {
+func finishTestSend(ctx context.Context, s *scoped.Scoped, id int64, providerID string, accepted bool) error {
 	if !accepted {
 		_, err := s.TestSendReceipt().Delete().Where(testsendreceipt.ID(id), testsendreceipt.ProviderIDDigestIsNil()).Exec(ctx)
 		return err
@@ -51,7 +52,7 @@ const (
 
 // TestSendDestinations are those of addresses a Test send went to through the Integration, read
 // together: for any other address MatchTestSend answers NoTestSend.
-func (m *Module) TestSendDestinations(ctx context.Context, s *ent.Scoped, integrationID int64, addresses []emailaddress.Address) (map[emailaddress.Address]bool, error) {
+func (m *Module) TestSendDestinations(ctx context.Context, s *scoped.Scoped, integrationID int64, addresses []emailaddress.Address) (map[emailaddress.Address]bool, error) {
 	byDigest := make(map[string]emailaddress.Address, len(addresses))
 	for _, address := range addresses {
 		byDigest[testsendreceipts.Destination(s.WorkspaceID(), address.String())] = address
@@ -75,7 +76,7 @@ func (m *Module) TestSendDestinations(ctx context.Context, s *ent.Scoped, integr
 // MatchTestSend resolves provider ids exactly, however old the receipt is: a receipt is kept as
 // the send it identifies is (ADR 0215). A receipt for the same recipient and Integration with a
 // different or missing id can rule out run evidence only.
-func (m *Module) MatchTestSend(ctx context.Context, s *ent.Scoped, ref EmailCallbackReference) (TestSendMatch, error) {
+func (m *Module) MatchTestSend(ctx context.Context, s *scoped.Scoped, ref EmailCallbackReference) (TestSendMatch, error) {
 	receipts := s.TestSendReceipt().Query().Where(testsendreceipt.IntegrationID(ref.IntegrationID),
 		testsendreceipt.DestinationDigest(testsendreceipts.Destination(s.WorkspaceID(), ref.Address.String())))
 	now := m.now()

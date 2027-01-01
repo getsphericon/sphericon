@@ -7,7 +7,7 @@ import (
 
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/infra/eventintake"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -34,7 +34,7 @@ func (d *DealOrders) dealOf(event *v1.EventSourceResult) *v1.EventSourceTrack {
 // LockDealsIn takes the Workspace's Orders lock when an item tells of a deal that may be an Order. A
 // transaction that records several items takes it before the first: an item writes its Contact, and the
 // other order intake paths lock the Orders before one.
-func (m *Module) LockDealsIn(ctx context.Context, ts *ent.Scoped, items []SyncedEvent) error {
+func (m *Module) LockDealsIn(ctx context.Context, ts *scoped.Scoped, items []SyncedEvent) error {
 	if !slices.ContainsFunc(items, func(item SyncedEvent) bool { return item.Deals.dealOf(item.Track) != nil }) {
 		return nil
 	}
@@ -46,7 +46,7 @@ func (m *Module) LockDealsIn(ctx context.Context, ts *ent.Scoped, items []Synced
 // the Order is then of the Contact the Workspace knows, or of nobody. It reports
 // whether an Order was made or cancelled. An Order in another currency stays as it is, with
 // orders.ErrConflictingFact beside what was recorded.
-func (m *Module) recordDeal(ctx context.Context, ts *ent.Scoped, deals *DealOrders, fact ProviderOrder) (changed bool, err error) {
+func (m *Module) recordDeal(ctx context.Context, ts *scoped.Scoped, deals *DealOrders, fact ProviderOrder) (changed bool, err error) {
 	track := deals.dealOf(fact.Delivery.Operation)
 	if track == nil {
 		return false, nil
@@ -71,7 +71,7 @@ func (m *Module) recordDeal(ctx context.Context, ts *ent.Scoped, deals *DealOrde
 	return changed, conflict
 }
 
-func (m *Module) recordWon(ctx context.Context, ts *ent.Scoped, deals *DealOrders, fact ProviderOrder, won *v1.DealWon) (changed bool, conflict, err error) {
+func (m *Module) recordWon(ctx context.Context, ts *scoped.Scoped, deals *DealOrders, fact ProviderOrder, won *v1.DealWon) (changed bool, conflict, err error) {
 	if won.GetWonAt().CheckValid() != nil {
 		return false, nil, eventintake.Reject(i18n.Msg(i18n.ErrorsBusinessTimeInvalid, nil))
 	}
@@ -122,7 +122,7 @@ func statedAt(delivery BusinessEvent) time.Time {
 	return delivery.ReceivedAt
 }
 
-func (m *Module) recordLeft(ctx context.Context, ts *ent.Scoped, deals *DealOrders, fact ProviderOrder, left *v1.DealLeftWon) (bool, error) {
+func (m *Module) recordLeft(ctx context.Context, ts *scoped.Scoped, deals *DealOrders, fact ProviderOrder, left *v1.DealLeftWon) (bool, error) {
 	if left.GetLeftAt().CheckValid() != nil {
 		return false, eventintake.Reject(i18n.Msg(i18n.ErrorsBusinessTimeInvalid, nil))
 	}
@@ -145,7 +145,7 @@ type turn struct {
 
 // cancelWinnings cancels the Orders of the winnings that by ends. One that was cancelled before, by a
 // report or by another way, stays cancelled as it was.
-func (m *Module) cancelWinnings(ctx context.Context, ts *ent.Scoped, deal *orders.Deal, fact ProviderOrder, by turn) (changed bool, err error) {
+func (m *Module) cancelWinnings(ctx context.Context, ts *scoped.Scoped, deal *orders.Deal, fact ProviderOrder, by turn) (changed bool, err error) {
 	winnings, err := deal.OrderedBefore(ctx, by.at, by.left)
 	if err != nil {
 		return false, err

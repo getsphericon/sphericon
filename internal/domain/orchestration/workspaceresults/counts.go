@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/resultcredit"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
@@ -20,7 +21,7 @@ import (
 
 // Occurrences is the Events of the window w that match the Result, credited or not, counted by
 // Report day. It is read from the Events: credits hold only what followed a click.
-func (m *Module) Occurrences(ctx context.Context, s *ent.Scoped, r *ent.WorkspaceResult, w reportday.Window) (map[string]int, error) {
+func (m *Module) Occurrences(ctx context.Context, s *scoped.Scoped, r *ent.WorkspaceResult, w reportday.Window) (map[string]int, error) {
 	match, err := occurrenceOf(s.WorkspaceID(), r)
 	if err != nil {
 		return nil, err
@@ -61,7 +62,7 @@ type CreditDay struct {
 
 // CreditsByDay counts the Result's credits of the window w by the Report day of their Event and the
 // Channel of the clicked message.
-func (m *Module) CreditsByDay(ctx context.Context, s *ent.Scoped, resultID int64, w reportday.Window) ([]CreditDay, error) {
+func (m *Module) CreditsByDay(ctx context.Context, s *scoped.Scoped, resultID int64, w reportday.Window) ([]CreditDay, error) {
 	var rows []CreditDay
 	err := s.ResultCredit().Query().
 		Where(resultcredit.ResultID(resultID), resultcredit.OccurredAtGTE(w.Since), resultcredit.OccurredAtLT(w.Until)).
@@ -89,7 +90,7 @@ type RatedInput struct {
 // RatedMessages counts, by Channel, the sent tracked messages that in.Sent selects with at least one
 // Event of the Result credited to their click, whenever it came: a rate's numerator, over the very
 // messages its denominator counts (ADR 0191).
-func (m *Module) RatedMessages(ctx context.Context, s *ent.Scoped, in RatedInput) (map[channels.Channel]int, error) {
+func (m *Module) RatedMessages(ctx context.Context, s *scoped.Scoped, in RatedInput) (map[channels.Channel]int, error) {
 	var rows []struct {
 		Channel  channels.Channel `json:"channel"`
 		Messages int              `json:"messages"`

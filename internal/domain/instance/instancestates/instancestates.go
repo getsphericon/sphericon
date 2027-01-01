@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/instancestate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signupswitch"
 	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/domain/instance/instanceauditentries"
@@ -175,7 +176,7 @@ type DefaultSendCapChange struct {
 
 // Settings reads and changes the Instance settings available to Staff.
 type Settings struct {
-	ent            *ent.Unscoped
+	ent            *scoped.Unscoped
 	env            Environment
 	now            func() time.Time
 	defaultSendCap *suspension.DefaultSendCap
@@ -184,7 +185,7 @@ type Settings struct {
 }
 
 // NewSettings builds the Instance settings over the Instance clock and audit log.
-func NewSettings(unscoped *ent.Unscoped, env Environment, now func() time.Time, defaultSendCap *suspension.DefaultSendCap,
+func NewSettings(unscoped *scoped.Unscoped, env Environment, now func() time.Time, defaultSendCap *suspension.DefaultSendCap,
 	signUp *signupswitch.Module, audit *instanceauditentries.Log,
 ) *Settings {
 	if now == nil {
@@ -199,7 +200,7 @@ func (m *Settings) Ensure(ctx context.Context) (*ent.InstanceState, error) {
 	return ensureRow(ctx, m.ent)
 }
 
-func ensureRow(ctx context.Context, unscoped *ent.Unscoped) (*ent.InstanceState, error) {
+func ensureRow(ctx context.Context, unscoped *scoped.Unscoped) (*ent.InstanceState, error) {
 	err := unscoped.InstanceState.Create().SetID(stateID).SetTelemetryEnabled(true).OnConflictColumns(instancestate.FieldID).DoNothing().Exec(ctx)
 	_, err = db.Inserted(err)
 	if err != nil {

@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/visitoridentification"
@@ -17,7 +18,7 @@ func TestAContactCreatedByIdentifyIsCreatedViaTheTracker(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	err := testhelper.Module[*visitoridentification.UseCase](env).Identify(ctx, env.DB.Scoped(fixtures.AcmeID), visitoridentification.Input{VisitorID: "dev-via", Email: new("via-tracker@example.com")})
+	err := testhelper.Module[*visitoridentification.UseCase](env).Identify(ctx, scoped.New(env.DB, fixtures.AcmeID), visitoridentification.Input{VisitorID: "dev-via", Email: new("via-tracker@example.com")})
 	require.NoError(t, err)
 
 	created, err := env.Unscoped.Contact.Query().Where(contact.Email("via-tracker@example.com")).Only(ctx)
@@ -29,7 +30,7 @@ func TestIdentifyOfAnExistingContactLeavesItsCreatedVia(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	err := testhelper.Module[*visitoridentification.UseCase](env).Identify(ctx, env.DB.Scoped(fixtures.AcmeID), visitoridentification.Input{VisitorID: "dev-alice", Email: new(fixtures.ContactAliceEmail)})
+	err := testhelper.Module[*visitoridentification.UseCase](env).Identify(ctx, scoped.New(env.DB, fixtures.AcmeID), visitoridentification.Input{VisitorID: "dev-alice", Email: new(fixtures.ContactAliceEmail)})
 	require.NoError(t, err)
 
 	alice, err := env.Unscoped.Contact.Get(ctx, fixtures.ContactAliceID)

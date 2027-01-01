@@ -26,6 +26,7 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactsources"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
@@ -78,12 +79,12 @@ type Refusal struct {
 // (reachbackunchecked.Module.Withdraw), each batch a transaction of its own whose result persists
 // at once. It is idempotent, as the reach-back is, so a second run, or one that resumes a run cut
 // short, changes nothing more.
-func (u *UseCase) Withdraw(ctx context.Context, s *ent.Scoped, r Refusal) error {
+func (u *UseCase) Withdraw(ctx context.Context, s *scoped.Scoped, r Refusal) error {
 	which := outboundmessages.OfDestination(r.Channel, r.Destination)
 	var got reachbackunchecked.Progress
 	for {
 		after := got.Last
-		err := u.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+		err := u.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 			var err error
 			got, err = u.reachBack.Withdraw(ctx, ts, which, after)
 			return err
@@ -121,10 +122,10 @@ type Progress struct {
 // messages' clicks earned in the transaction that withdraws them, and deletes nothing. It is
 // idempotent: a message withdrawn stays so, a mark keeps its first moment, and a run over them
 // again changes nothing more.
-func (u *UseCase) WithdrawUngranted(ctx context.Context, s *ent.Scoped, in Ungranted) (Progress, error) {
+func (u *UseCase) WithdrawUngranted(ctx context.Context, s *scoped.Scoped, in Ungranted) (Progress, error) {
 	out := Progress{Last: in.After, More: true}
 	for range in.Batches {
-		err := u.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+		err := u.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 			taken, err := u.withdrawals.WithdrawUngrantedIn(ctx, ts, outboundmessagesunchecked.UngrantedPage{Before: in.Before, After: out.Last, Limit: in.Limit})
 			if err != nil {
 				return err

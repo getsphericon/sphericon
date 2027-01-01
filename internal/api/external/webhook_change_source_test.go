@@ -12,7 +12,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
@@ -162,7 +162,7 @@ func TestWhatASubscriberPublishesWithinTheRequestHasItsSource(t *testing.T) {
 			_, ok := ev.(*contactevents.ContactCreated)
 			return ok
 		},
-		Handle: func(ctx context.Context, s *ent.Scoped, _ events.Envelope, _ events.DomainEvent) error {
+		Handle: func(ctx context.Context, s *scoped.Scoped, _ events.Envelope, _ events.DomainEvent) error {
 			return env.Bus.PublishIn(ctx, s, &events.CollectedEvent{WorkspaceID: s.WorkspaceID(), Action: reaction})
 		},
 	})

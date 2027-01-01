@@ -9,6 +9,7 @@ import (
 	"github.com/riverqueue/river"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/infra/httpcall"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
@@ -69,7 +70,7 @@ func NewHTTPExecution(rules *Module, client webhook.Doer, receivers *httpcall.Re
 // semantics. A zero jobrun.Outcome means the Action is decided or no longer exists; an Err, with
 // or without a Wait, leaves it Pending, and a final failure is recorded on the Firing (it never
 // Cancels).
-func (h *HTTPExecution) ExecuteHTTP(ctx context.Context, s *ent.Scoped, in ExecuteHTTPInput) jobrun.Outcome {
+func (h *HTTPExecution) ExecuteHTTP(ctx context.Context, s *scoped.Scoped, in ExecuteHTTPInput) jobrun.Outcome {
 	m := h.rules
 	index, attempt := in.Index, in.Attempt
 	f, err := s.RuleFiring().Get(ctx, in.FiringID)

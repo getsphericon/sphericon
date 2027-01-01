@@ -13,6 +13,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/webhookattempt"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
@@ -28,7 +29,7 @@ import (
 // its receiver has half of the queue's workers (ADR 0416): the gate learns the queue from the job.
 func TestADeliveryIsPutOffWhileItsReceiverHasHalfOfTheWorkers(t *testing.T) {
 	env := newRiverEnv(t)
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	receivers := httpcall.NewReceivers(time.Now)
 	receiverURL, allow := newRetryReceiver(t, http.StatusNoContent, "")
 	endpoints := webhookendpoints.New(env.Bus, env.Cipher, nil, toReceiver(receiverURL, webhook.NewClientAllowing(2*time.Second, allow)), receivers, time.Now)

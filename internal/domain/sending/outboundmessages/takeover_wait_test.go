@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -62,7 +63,7 @@ func TestARecipientGivenUpBeforeAClaimKeepsItsWait(t *testing.T) {
 	rec := env.Unscoped.BroadcastRecipient.GetX(ctx, fixtures.BroadcastRecipientDomDeferredID)
 	b := env.Unscoped.Broadcast.GetX(ctx, rec.BroadcastID)
 
-	res, err := newModule(env).FailRecipient(ctx, env.DB.Scoped(fixtures.DomDeferredID), recipientFailure(b, rec, errors.New("content did not render")))
+	res, err := newModule(env).FailRecipient(ctx, scoped.New(env.DB, fixtures.DomDeferredID), recipientFailure(b, rec, errors.New("content did not render")))
 
 	require.NoError(t, err)
 	assert.Equal(t, outboundmessages.Failed, res.Outcome)

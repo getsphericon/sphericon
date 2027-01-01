@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	entcap "github.com/getsphericon/sphericon/ent/frequencycap"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/contactbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/frequencycapbounds"
@@ -91,7 +92,7 @@ func settingOf(r *ent.FrequencyCap) Setting {
 
 // Settings reads the caps of the scoped Workspace in the order Channel then country (the Channel's
 // own row first): its rows, and the Default of each Channel it holds no own row on.
-func (m *Module) Settings(ctx context.Context, s *ent.Scoped) ([]Setting, error) {
+func (m *Module) Settings(ctx context.Context, s *scoped.Scoped) ([]Setting, error) {
 	rows, err := s.FrequencyCap().Query().
 		Order(entcap.ByChannel(), entcap.ByCountry(entsql.OrderNullsFirst())).All(ctx)
 	if err != nil {
@@ -103,11 +104,11 @@ func (m *Module) Settings(ctx context.Context, s *ent.Scoped) ([]Setting, error)
 
 // ReplaceIn deletes the scoped Workspace's caps and writes caps in their place, on ts, the
 // transaction of the replacement. caps are those Check answered.
-func (m *Module) ReplaceIn(ctx context.Context, ts *ent.Scoped, caps []Setting) error {
+func (m *Module) ReplaceIn(ctx context.Context, ts *scoped.Scoped, caps []Setting) error {
 	if _, err := ts.FrequencyCap().Delete().Exec(ctx); err != nil {
 		return fmt.Errorf("delete the frequency caps: %w", err)
 	}
-	creates := lo.Map(caps, func(c Setting, _ int) *ent.FrequencyCapScopedCreate {
+	creates := lo.Map(caps, func(c Setting, _ int) *scoped.FrequencyCapScopedCreate {
 		return ts.FrequencyCap().Create().SetChannel(c.Channel).SetNillableCountry(c.Country).
 			SetNillableMaxMessages(c.MaxMessages).SetNillablePeriodMinutes(c.PeriodMinutes)
 	})

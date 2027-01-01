@@ -9,6 +9,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/instancestate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
@@ -25,13 +26,13 @@ var errActivityWorkspaceNotFound = validation.NotFound("instance: activity desti
 
 // Activity owns the Instance activity destination.
 type Activity struct {
-	ent   *ent.Unscoped
+	ent   *scoped.Unscoped
 	now   func() time.Time
 	audit *instanceauditentries.Log
 }
 
 // NewActivity builds the Instance activity destination operations.
-func NewActivity(unscoped *ent.Unscoped, now func() time.Time, audit *instanceauditentries.Log) *Activity {
+func NewActivity(unscoped *scoped.Unscoped, now func() time.Time, audit *instanceauditentries.Log) *Activity {
 	return &Activity{ent: unscoped, now: now, audit: audit}
 }
 

@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -16,7 +17,7 @@ func TestDKIMKeysVerifiedDomain(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	domains := testhelper.Module[*sendingdomains.Module](env)
-	scope := env.DB.Scoped(fixtures.AcmeID)
+	scope := scoped.New(env.DB, fixtures.AcmeID)
 
 	dk, err := domains.DKIMKey(ctx, scope, "hello@mail.acme.com")
 	require.NoError(t, err)
@@ -27,7 +28,7 @@ func TestDKIMKeysUnverifiedDomain(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	domains := testhelper.Module[*sendingdomains.Module](env)
-	scope := env.DB.Scoped(fixtures.AcmeID)
+	scope := scoped.New(env.DB, fixtures.AcmeID)
 
 	dk, err := domains.DKIMKey(ctx, scope, "hello@news.acme.com")
 	require.NoError(t, err)
@@ -38,12 +39,12 @@ func TestDKIMKeysLostVerification(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	domains := testhelper.Module[*sendingdomains.Module](env)
-	scope := env.DB.Scoped(fixtures.AcmeID)
+	scope := scoped.New(env.DB, fixtures.AcmeID)
 
 	dk, err := domains.DKIMKey(ctx, scope, "hello@"+fixtures.SendingDomainLostDomain)
 	require.NoError(t, err)
 	assert.Nil(t, dk, "a domain whose verification was lost must not be signed")
-	has, err := sendingdomains.NewVerification().HasFrom(ctx, env.DB.Scoped(fixtures.AcmeID), "hello@"+fixtures.SendingDomainLostDomain)
+	has, err := sendingdomains.NewVerification().HasFrom(ctx, scoped.New(env.DB, fixtures.AcmeID), "hello@"+fixtures.SendingDomainLostDomain)
 	require.NoError(t, err)
 	assert.False(t, has)
 }
@@ -52,7 +53,7 @@ func TestDKIMKeysUnknownDomain(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	domains := testhelper.Module[*sendingdomains.Module](env)
-	scope := env.DB.Scoped(fixtures.AcmeID)
+	scope := scoped.New(env.DB, fixtures.AcmeID)
 
 	dk, err := domains.DKIMKey(ctx, scope, "hello@nope.example")
 	require.NoError(t, err)
@@ -64,7 +65,7 @@ func TestDKIMKeysWorkspaceScoped(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	domains := testhelper.Module[*sendingdomains.Module](env)
-	scope := env.DB.Scoped(fixtures.GlobexID)
+	scope := scoped.New(env.DB, fixtures.GlobexID)
 
 	dk, err := domains.DKIMKey(ctx, scope, "hello@mail.acme.com")
 	require.NoError(t, err)
@@ -73,7 +74,7 @@ func TestDKIMKeysWorkspaceScoped(t *testing.T) {
 
 func TestDKIMKeysEmptyDomain(t *testing.T) {
 	env := testhelper.Setup(t)
-	dk, err := testhelper.Module[*sendingdomains.Module](env).DKIMKey(t.Context(), env.DB.Scoped(fixtures.AcmeID), "no-at-sign")
+	dk, err := testhelper.Module[*sendingdomains.Module](env).DKIMKey(t.Context(), scoped.New(env.DB, fixtures.AcmeID), "no-at-sign")
 	require.NoError(t, err)
 	assert.Nil(t, dk)
 }
@@ -82,14 +83,14 @@ func TestDKIMKeysQueryError(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx, cancel := context.WithCancel(t.Context())
 	cancel()
-	_, err := testhelper.Module[*sendingdomains.Module](env).DKIMKey(ctx, env.DB.Scoped(fixtures.AcmeID), "hi@mail.acme.com")
+	_, err := testhelper.Module[*sendingdomains.Module](env).DKIMKey(ctx, scoped.New(env.DB, fixtures.AcmeID), "hi@mail.acme.com")
 	assert.ErrorIs(t, err, context.Canceled)
 }
 
 func TestDKIMKeysBrokenKeyMaterial(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	keyBreak := env.DB.Scoped(fixtures.DomKeyBreakID)
+	keyBreak := scoped.New(env.DB, fixtures.DomKeyBreakID)
 
 	// Ciphertext that does not decrypt under the workspace cipher.
 	// test writes: a stored key that is no ciphertext is the input refused here, and the shared fixtures cannot hold one: the re-encryption tests sweep every sealed column and stop on it
@@ -106,19 +107,19 @@ func TestHasVerifiedSendingDomain(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	ok, err := sendingdomains.NewVerification().HasFrom(ctx, env.DB.Scoped(fixtures.AcmeID), "hi@mail.acme.com")
+	ok, err := sendingdomains.NewVerification().HasFrom(ctx, scoped.New(env.DB, fixtures.AcmeID), "hi@mail.acme.com")
 	require.NoError(t, err)
 	assert.True(t, ok)
 
-	ok, err = sendingdomains.NewVerification().HasFrom(ctx, env.DB.Scoped(fixtures.AcmeID), "hi@news.acme.com")
+	ok, err = sendingdomains.NewVerification().HasFrom(ctx, scoped.New(env.DB, fixtures.AcmeID), "hi@news.acme.com")
 	require.NoError(t, err)
 	assert.False(t, ok, "unverified domain")
 
-	ok, err = sendingdomains.NewVerification().HasFrom(ctx, env.DB.Scoped(fixtures.GlobexID), "hi@mail.acme.com")
+	ok, err = sendingdomains.NewVerification().HasFrom(ctx, scoped.New(env.DB, fixtures.GlobexID), "hi@mail.acme.com")
 	require.NoError(t, err)
 	assert.False(t, ok, "another workspace's domain")
 
-	ok, err = sendingdomains.NewVerification().HasFrom(ctx, env.DB.Scoped(fixtures.AcmeID), "malformed")
+	ok, err = sendingdomains.NewVerification().HasFrom(ctx, scoped.New(env.DB, fixtures.AcmeID), "malformed")
 	require.NoError(t, err)
 	assert.False(t, ok)
 }

@@ -8,6 +8,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/analyticsremoval"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/postgres"
 	"github.com/getsphericon/sphericon/internal/vocabulary/analyticsremovalkind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/tablecolumn"
@@ -15,10 +16,10 @@ import (
 
 // Removals reads the log of removals for a Warehouse feed (ADR 0417). A removal belongs to no Workspace, so
 // it holds the access across them, and every read names the one it is for.
-type Removals struct{ unscoped *ent.Unscoped }
+type Removals struct{ unscoped *scoped.Unscoped }
 
 // NewRemovals builds the reader over the access across Workspaces.
-func NewRemovals(unscoped *ent.Unscoped) *Removals { return &Removals{unscoped: unscoped} }
+func NewRemovals(unscoped *scoped.Unscoped) *Removals { return &Removals{unscoped: unscoped} }
 
 // Mark is a place among what the write stamp orders: the transaction, and the id of the last row of it.
 type Mark struct {
@@ -63,7 +64,7 @@ func (r *Removals) Stamp(ctx context.Context) (uint64, error) {
 }
 
 // List is the removals of the kinds in the span from the Workspace of s, in the order they were written.
-func (r *Removals) List(ctx context.Context, s *ent.Scoped, span Span, kinds []analyticsremovalkind.Kind) ([]*ent.AnalyticsRemoval, error) {
+func (r *Removals) List(ctx context.Context, s *scoped.Scoped, span Span, kinds []analyticsremovalkind.Kind) ([]*ent.AnalyticsRemoval, error) {
 	return r.unscoped.AnalyticsRemoval.Query().
 		Where(analyticsremoval.WorkspaceID(s.WorkspaceID()), analyticsremoval.KindIn(kinds...), Within[predicate.AnalyticsRemoval](span)).
 		Order(ent.Asc(analyticsremoval.FieldWrittenXid, analyticsremoval.FieldID)).

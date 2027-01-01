@@ -8,7 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -35,7 +35,7 @@ func TestATakeoverRestampsTheSourceTheAttemptSendsUnder(t *testing.T) {
 	m := newModule(env)
 	const key = "step-restamp"
 	env.CustomerMail.SetErr(errors.New("down"))
-	_, err := m.Send(ctx, env.DB.Scoped(fixtures.AcmeID), stepUnder(t, env, key, 0))
+	_, err := m.Send(ctx, scoped.New(env.DB, fixtures.AcmeID), stepUnder(t, env, key, 0))
 	require.ErrorContains(t, err, "send: down", "the attempt leaves a released claim")
 	left := byKey(t, env, key)
 	assert.Equal(t, sendingsource.KindAutomation, *left.SendingSource)
@@ -43,7 +43,7 @@ func TestATakeoverRestampsTheSourceTheAttemptSendsUnder(t *testing.T) {
 	env.Unscoped.Automation.UpdateOneID(fixtures.AutomationWelcomeSeriesID).SetTopicID(fixtures.TopicPromotionsID).ExecX(ctx)
 	env.CustomerMail.SetErr(nil)
 
-	res, err := m.Send(ctx, env.DB.Scoped(fixtures.AcmeID), stepUnder(t, env, key, fixtures.TopicPromotionsID))
+	res, err := m.Send(ctx, scoped.New(env.DB, fixtures.AcmeID), stepUnder(t, env, key, fixtures.TopicPromotionsID))
 
 	require.NoError(t, err)
 	assert.Equal(t, outboundmessages.Sent, res.Outcome)
@@ -61,15 +61,15 @@ func TestATakeoverIsRefusedWhenTheSenderMovedSinceTheAttemptReadIt(t *testing.T)
 	m := newModule(env)
 	const key = "step-takeover-moved"
 	env.CustomerMail.SetErr(errors.New("down"))
-	_, err := m.Send(ctx, env.DB.Scoped(fixtures.AcmeID), stepUnder(t, env, key, 0))
+	_, err := m.Send(ctx, scoped.New(env.DB, fixtures.AcmeID), stepUnder(t, env, key, 0))
 	require.ErrorContains(t, err, "send: down", "the attempt leaves a released claim")
 	left := byKey(t, env, key)
 	env.CustomerMail.SetErr(nil)
 	before := env.CustomerMail.Messages()
 	req := stepUnder(t, env, key, 0)
-	req.HoldSource = func(context.Context, *ent.Scoped) error { return outboundmessages.ErrSourceMoved }
+	req.HoldSource = func(context.Context, *scoped.Scoped) error { return outboundmessages.ErrSourceMoved }
 
-	_, err = m.Send(ctx, env.DB.Scoped(fixtures.AcmeID), req)
+	_, err = m.Send(ctx, scoped.New(env.DB, fixtures.AcmeID), req)
 
 	require.ErrorIs(t, err, outboundmessages.ErrSourceMoved)
 	kept := byKey(t, env, key)

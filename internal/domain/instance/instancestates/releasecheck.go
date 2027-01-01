@@ -9,6 +9,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/membership"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/instance/stateless/releasecheck"
@@ -40,7 +41,7 @@ type Release struct {
 
 // Releases checks for newer releases and exposes the cached answer.
 type Releases struct {
-	ent      *ent.Unscoped
+	ent      *scoped.Unscoped
 	policy   releasecheck.Policy
 	now      func() time.Time
 	releases ReleaseSource
@@ -48,7 +49,7 @@ type Releases struct {
 }
 
 // NewReleases builds the Release check. A nil source skips external checks.
-func NewReleases(unscoped *ent.Unscoped, env Environment, now func() time.Time, source ReleaseSource, log *slog.Logger) *Releases {
+func NewReleases(unscoped *scoped.Unscoped, env Environment, now func() time.Time, source ReleaseSource, log *slog.Logger) *Releases {
 	if now == nil {
 		panic("instancestates: the module needs the Instance clock")
 	}

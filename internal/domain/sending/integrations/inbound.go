@@ -7,6 +7,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/integrationkeyrotation"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	"github.com/getsphericon/sphericon/internal/infra/db"
@@ -32,7 +33,7 @@ import (
 // Integration is found, since it still reads the callbacks of mail sent through it (ADR 0049). The
 // key names the Workspace before any scope exists, so this reads on the raw client and uses it for
 // nothing else (docs/architecture/workspace-scoping.md, Workspace scoping). An unknown key is ErrNotFound.
-func (m *Ingest) ByIngestKey(ctx context.Context, c *ent.Unscoped, key string) (*ent.Integration, error) {
+func (m *Ingest) ByIngestKey(ctx context.Context, c *scoped.Unscoped, key string) (*ent.Integration, error) {
 	row, err := c.Integration.Query().
 		Where(
 			integration.Or(
@@ -53,7 +54,7 @@ func (m *Ingest) ByIngestKey(ctx context.Context, c *ent.Unscoped, key string) (
 }
 
 // Get finds the Integration of a callback replayed after it was received.
-func (m *Ingest) Get(ctx context.Context, s *ent.Scoped, id int64) (*ent.Integration, error) {
+func (m *Ingest) Get(ctx context.Context, s *scoped.Scoped, id int64) (*ent.Integration, error) {
 	return get(ctx, s, id)
 }
 
@@ -147,7 +148,7 @@ type KeyRotation struct {
 // since Meta checks the new URL first, and its refusal takes the rotation back (moveNumberCallback). A sender or an account that changed while the
 // Provider was asked is ErrRevisionChanged, and a rotation that is not saved points the Provider back
 // (undoHook). A deleted Integration keeps its key: it is ErrNotFound, as an unknown id is.
-func (m *Module) RotateKey(ctx context.Context, s *ent.Scoped, id int64) (KeyRotation, error) {
+func (m *Module) RotateKey(ctx context.Context, s *scoped.Scoped, id int64) (KeyRotation, error) {
 	key := credentials.GenerateIngestKey()
 	asked, err := m.askToRepoint(ctx, s, id, key)
 	if err != nil {
@@ -156,7 +157,7 @@ func (m *Module) RotateKey(ctx context.Context, s *ent.Scoped, id int64) (KeyRot
 	var row *ent.Integration
 	var rotation KeyRotation
 	var previousKey string
-	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked) error {
+	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(wl *scoped.WorkspaceLocked) error {
 		ts := wl.Scope()
 		return constraints.Write(ctx, ts, func() error {
 			current, err := m.editable(ctx, ts, id)
@@ -213,7 +214,7 @@ func (m *Module) RotateKey(ctx context.Context, s *ent.Scoped, id int64) (KeyRot
 // askToRepoint points the Provider of the Integration id at the hook of key, before the rotation
 // takes the Workspace lock. It names no sender as read for one the app never points a Provider at,
 // which no change meanwhile can refuse.
-func (m *Module) askToRepoint(ctx context.Context, s *ent.Scoped, id int64, key string) (askedEdit, error) {
+func (m *Module) askToRepoint(ctx context.Context, s *scoped.Scoped, id int64, key string) (askedEdit, error) {
 	row, err := m.editable(ctx, s, id)
 	if err != nil {
 		return askedEdit{}, err
@@ -240,7 +241,7 @@ func (m *Module) askToRepoint(ctx context.Context, s *ent.Scoped, id int64, key 
 }
 
 // refuseRunningRotation is errKeyRotationInProgress while the overlap of the last rotation runs.
-func refuseRunningRotation(ctx context.Context, s *ent.Scoped, id int64, now time.Time) error {
+func refuseRunningRotation(ctx context.Context, s *scoped.Scoped, id int64, now time.Time) error {
 	running, err := s.IntegrationKeyRotation().Query().
 		Where(integrationkeyrotation.IntegrationID(id), integrationkeyrotation.PreviousKeyExpiresAtGT(now)).
 		Exist(ctx)

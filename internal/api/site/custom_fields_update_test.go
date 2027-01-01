@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/customfield"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -39,7 +40,7 @@ func TestAContactWriteMakesADatetimeFieldFromAnISODate(t *testing.T) {
 	_, err := server.ContactsCreate(t.Context(), form, externalapi.ContactsCreateParams{})
 
 	require.NoError(t, err)
-	made := env.DB.Scoped(fixtures.AcmeID).CustomField().Query().Where(customfield.KeyHasPrefix("d_")).AllX(t.Context())
+	made := scoped.New(env.DB, fixtures.AcmeID).CustomField().Query().Where(customfield.KeyHasPrefix("d_")).AllX(t.Context())
 	types := lo.SliceToMap(made, func(field *ent.CustomField) (string, customfieldtype.Type) { return field.Key, field.Type })
 	assert.Equal(t, map[string]customfieldtype.Type{
 		"d_zulu": customfieldtype.Datetime, "d_offset": customfieldtype.Datetime,
@@ -89,7 +90,7 @@ func TestChangingATypeRewritesNoStoredValue(t *testing.T) {
 	dan := env.SiteActor(t, fixtures.DuffOwnerDanEmail)
 	params := siteapi.SiteCustomFieldsUpdateParams{WorkspaceID: eid(fixtures.DuffID), CustomFieldID: eid(fixtures.CustomFieldDuffRenewalID)}
 	form := &siteapi.SiteUpdateCustomFieldInput{Type: siteapi.NewOptCustomFieldType(siteapi.CustomFieldTypeDatetime)}
-	contacts := env.DB.Scoped(fixtures.DuffID).Contact()
+	contacts := scoped.New(env.DB, fixtures.DuffID).Contact()
 	before := asText(t, contacts.Query().Order(ent.Asc(contact.FieldID)).AllX(t.Context()))
 
 	updated, err := dan.SiteCustomFieldsUpdate(t.Context(), form, params)

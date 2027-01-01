@@ -20,6 +20,7 @@ import (
 	"github.com/robfig/cron/v3"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bulkerasure"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactimports"
@@ -101,7 +102,7 @@ type Deps struct {
 	Ent *ent.Client
 	// Unscoped is the access across Workspaces the wiring builds once: the workers that scope to the
 	// Workspace their args name and the instance-wide prunes take it (ADR 0242).
-	Unscoped *ent.Unscoped
+	Unscoped *scoped.Unscoped
 	// Broadcasts records an unsubscribe on the Broadcast that sent the message, and
 	// BroadcastDelivery plans and sends a Broadcast, its sends scheduled as RecipientJobs.
 	Broadcasts        *broadcasts.Module

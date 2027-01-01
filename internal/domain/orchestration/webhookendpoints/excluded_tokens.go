@@ -9,6 +9,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/apitoken"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/webhookendpointexcludedtoken"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
@@ -43,7 +44,7 @@ func hearing(q *ent.WebhookEndpointQuery, source events.ChangeSource) *ent.Webho
 
 // excludedTokens is the ids of the API tokens whose changes the endpoint e leaves out, ascending, read
 // from s when e was read without them.
-func excludedTokens(ctx context.Context, s *ent.Scoped, e *ent.WebhookEndpoint) ([]int64, error) {
+func excludedTokens(ctx context.Context, s *scoped.Scoped, e *ent.WebhookEndpoint) ([]int64, error) {
 	if e.Edges.TokenExclusions == nil {
 		return storedTokens(ctx, s, e.ID)
 	}
@@ -51,7 +52,7 @@ func excludedTokens(ctx context.Context, s *ent.Scoped, e *ent.WebhookEndpoint) 
 }
 
 // storedTokens is excludedTokens of the endpoint of the id, read from s.
-func storedTokens(ctx context.Context, s *ent.Scoped, id int64) ([]int64, error) {
+func storedTokens(ctx context.Context, s *scoped.Scoped, id int64) ([]int64, error) {
 	rows, err := s.WebhookEndpointExcludedToken().Query().Where(webhookendpointexcludedtoken.WebhookEndpointID(id)).All(ctx)
 	if err != nil {
 		return nil, err
@@ -66,7 +67,7 @@ func tokenIDs(rows []*ent.WebhookEndpointExcludedToken) []int64 {
 }
 
 // listChanges reports whether an edit that sends a list gives the endpoint of id another one.
-func listChanges(ctx context.Context, s *ent.Scoped, id int64, sent patch.Field[[]int64]) (bool, error) {
+func listChanges(ctx context.Context, s *scoped.Scoped, id int64, sent patch.Field[[]int64]) (bool, error) {
 	to, ok := sent.Get()
 	if !ok {
 		return false, nil
@@ -82,7 +83,7 @@ func listChanges(ctx context.Context, s *ent.Scoped, id int64, sent patch.Field[
 // excludeTokens makes to the endpoint's list and returns the change for the endpoint's Audit entry, nil
 // when the list stays as it was. Only a token the list gains is checked: a revoked one keeps its place
 // until it is taken out. It runs under the Workspace lock, so no other edit of the list runs beside it.
-func excludeTokens(ctx context.Context, l *ent.WorkspaceLocked, e *ent.WebhookEndpoint, to []int64) (*ent.AuditChange, error) {
+func excludeTokens(ctx context.Context, l *scoped.WorkspaceLocked, e *ent.WebhookEndpoint, to []int64) (*scoped.AuditChange, error) {
 	from, err := storedTokens(ctx, l.Scope(), e.ID)
 	if err != nil {
 		return nil, err
@@ -103,24 +104,24 @@ func excludeTokens(ctx context.Context, l *ent.WorkspaceLocked, e *ent.WebhookEn
 		}
 	}
 	if len(added) > 0 {
-		if err := l.WebhookEndpointExcludedToken().CreateBulk(lo.Map(added, func(id int64, _ int) *ent.WebhookEndpointExcludedTokenScopedCreate {
+		if err := l.WebhookEndpointExcludedToken().CreateBulk(lo.Map(added, func(id int64, _ int) *scoped.WebhookEndpointExcludedTokenScopedCreate {
 			return l.WebhookEndpointExcludedToken().Create().SetWebhookEndpointID(e.ID).SetAPITokenID(id)
 		})...).Exec(ctx); err != nil {
 			return nil, err
 		}
 	}
-	return &ent.AuditChange{
+	return &scoped.AuditChange{
 		Action:     auditaction.WebhookEndpointUpdate,
 		TargetType: webhookendpoint.Label,
 		TargetID:   strconv.FormatInt(e.ID, 10),
 		TargetName: urlName(e.URL),
-		Diff:       ent.AuditDiff(map[string]any{excludedTokensField: from}, map[string]any{excludedTokensField: to}, nil),
+		Diff:       scoped.AuditDiff(map[string]any{excludedTokensField: from}, map[string]any{excludedTokensField: to}, nil),
 	}, nil
 }
 
 // addable is ErrExcludedToken unless every one of ids is an API token of the Workspace that is not
 // revoked.
-func addable(ctx context.Context, s *ent.Scoped, ids []int64) error {
+func addable(ctx context.Context, s *scoped.Scoped, ids []int64) error {
 	if len(ids) == 0 {
 		return nil
 	}

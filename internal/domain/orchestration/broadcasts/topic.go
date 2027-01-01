@@ -7,12 +7,13 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/broadcast"
+	"github.com/getsphericon/sphericon/ent/scoped"
 )
 
 // InTopics returns the kept Broadcasts of each of the Topics (ADR 0276), keyed by the Topic's id, in id
 // order: what a Topic's page lists. A Topic with none is not a key. Only the id, name, Channel, send
 // state and Topic are read.
-func (m *Module) InTopics(ctx context.Context, s *ent.Scoped, topicIDs []int64) (map[int64][]*ent.Broadcast, error) {
+func (m *Module) InTopics(ctx context.Context, s *scoped.Scoped, topicIDs []int64) (map[int64][]*ent.Broadcast, error) {
 	if len(topicIDs) == 0 {
 		return map[int64][]*ent.Broadcast{}, nil
 	}

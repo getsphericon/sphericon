@@ -16,6 +16,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/confirmation"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
@@ -63,7 +64,7 @@ var aliceLeaves = linktarget.Unsubscribe{
 // confirmationsOf are the Confirmations of the address in the Workspace.
 func confirmationsOf(t *testing.T, env *testhelper.TestEnv, workspaceID int64, address string) []*ent.Confirmation {
 	t.Helper()
-	rows, err := env.DB.Scoped(workspaceID).Confirmation().Query().Where(confirmation.DestinationEQ(address)).All(t.Context())
+	rows, err := scoped.New(env.DB, workspaceID).Confirmation().Query().Where(confirmation.DestinationEQ(address)).All(t.Context())
 	require.NoError(t, err)
 	return rows
 }
@@ -71,7 +72,7 @@ func confirmationsOf(t *testing.T, env *testhelper.TestEnv, workspaceID int64, a
 // leftSources are the Sending sources the address opted out of in the Workspace.
 func leftSources(t *testing.T, env *testhelper.TestEnv, workspaceID int64, address string) []sendingsource.Kind {
 	t.Helper()
-	rows, err := env.DB.Scoped(workspaceID).Unsubscribe().Query().Where(unsubscribe.DestinationEQ(address)).All(t.Context())
+	rows, err := scoped.New(env.DB, workspaceID).Unsubscribe().Query().Where(unsubscribe.DestinationEQ(address)).All(t.Context())
 	require.NoError(t, err)
 	return lo.Map(rows, func(row *ent.Unsubscribe, _ int) sendingsource.Kind { return row.SendingSource })
 }
@@ -157,7 +158,7 @@ func TestSitePublicPreferencesCreateOptOutRecordsAnOptOutByLink(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.False(t, left.Test, "a live link is no test")
-	recorded, err := env.DB.Scoped(fixtures.AcmeID).Unsubscribe().Query().Where(unsubscribe.DestinationEQ(fixtures.ContactAliceEmail)).Only(t.Context())
+	recorded, err := scoped.New(env.DB, fixtures.AcmeID).Unsubscribe().Query().Where(unsubscribe.DestinationEQ(fixtures.ContactAliceEmail)).Only(t.Context())
 	require.NoError(t, err)
 	assert.Equal(t, sendingsource.KindBroadcasts, recorded.SendingSource)
 	assert.Equal(t, unsubscribevia.Link, *recorded.Via)
@@ -332,7 +333,7 @@ func TestSitePublicConfirmationsPerformOfAnErasedWorkspaceRecordsNothing(t *test
 // reachNextSend is the decision on the next marketing message of the source to Reach's Contact Left.
 func reachNextSend(t *testing.T, env *testhelper.TestEnv, source sendingsource.Source) eligibility.Decision {
 	t.Helper()
-	decision, err := eligibility.New().Check(t.Context(), env.DB.Scoped(fixtures.ReachID), eligibility.CheckInput{
+	decision, err := eligibility.New().Check(t.Context(), scoped.New(env.DB, fixtures.ReachID), eligibility.CheckInput{
 		Channel: channels.Email, Destination: fixtures.ContactReachLeftEmail, Mode: eligibility.Marketing(source),
 	})
 	require.NoError(t, err)
@@ -398,7 +399,7 @@ func (l recentLink) returnAtTheDeadline(t *testing.T) {
 	link, err := l.env.Tracker.ReadPreference(l.env.UnsubscribeToken(t, l.target))
 	require.NoError(t, err)
 	// test writes: a sequence under test: the order of this return and the later request is what decides the outcome
-	_, err = testhelper.Module[*unsubscriberecording.PreferencePage](l.env).ApplyPreference(t.Context(), l.env.DB.Scoped(l.target.WorkspaceID), link,
+	_, err = testhelper.Module[*unsubscriberecording.PreferencePage](l.env).ApplyPreference(t.Context(), scoped.New(l.env.DB, l.target.WorkspaceID), link,
 		unsubscriberecording.PreferenceChange{Action: unsubscriberecording.PreferenceReturn, Source: l.target.Source})
 	require.NoError(t, err)
 }

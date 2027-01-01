@@ -11,6 +11,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
@@ -89,7 +90,7 @@ func TestAnErasureOfAFormerAddressLeavesTheContactItsWaitingOperations(t *testin
 // the person back once its store resumes.
 func TestAWaitingDeliveryDoesNotBringAnErasedContactBack(t *testing.T) {
 	env := testhelper.Setup(t)
-	scope := env.DB.Scoped(fixtures.InitechID)
+	scope := scoped.New(env.DB, fixtures.InitechID)
 
 	eraseErasable(t, env)
 
@@ -120,7 +121,7 @@ func TestAWaitingDeliveryDoesNotBringAnErasedContactBack(t *testing.T) {
 func TestTheLookupCountsTheWaitingDeliveriesThatIdentifyOrTrackTheAddress(t *testing.T) {
 	env := testhelper.Setup(t)
 	erasure := testhelper.Module[*contacterasure.UseCase](env)
-	unheld := env.DB.Scoped(fixtures.UnheldID)
+	unheld := scoped.New(env.DB, fixtures.UnheldID)
 
 	held, err := erasure.Lookup(t.Context(), unheld, unheldAddress)
 	require.NoError(t, err)

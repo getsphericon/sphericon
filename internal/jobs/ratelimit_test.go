@@ -13,6 +13,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
@@ -151,7 +152,7 @@ func TestBroadcastLargerThanTheSendCapStaysSendingAndFinishesAsTheWindowFreesUp(
 
 		conditions := condition.New(mod.Now)
 		detail, err := broadcasts.New(e.Bus, mod, conditions, broadcasts.ArmingOwners{Hosts: testhelper.Module[*knownhosts.Module](e.TestEnv), Rates: testhelper.Module[*reputation.Module](e.TestEnv), Segments: segments.New(e.Bus, conditions, mod.Now)}, mod.Now).
-			Detail(ctx, e.DB.Scoped(fixtures.PacedID), e.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastPacedPlainID))
+			Detail(ctx, scoped.New(e.DB, fixtures.PacedID), e.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastPacedPlainID))
 		require.NoError(t, err)
 		require.NotNil(t, detail.Progress)
 		assert.Equal(t, broadcasts.LimitSendCap, detail.Progress.LimitedBy)
@@ -187,7 +188,7 @@ func TestAutomationStepDefersWhenTransactionalTrafficSpendsTheLimit(t *testing.T
 
 		for _, key := range []string{"tx:1", "tx:2", "tx:3"} {
 			// test writes: the transactional sends are the traffic that spends the Integration's limit: the test asserts the Automation step then defers and sends once when capacity returns
-			res, err := mod.Send(ctx, env.DB.Scoped(fixtures.CappedID), outboundmessages.Request{
+			res, err := mod.Send(ctx, scoped.New(env.DB, fixtures.CappedID), outboundmessages.Request{
 				Ref: outboundmessages.TransactionalRef{}, Key: key, Destination: "a@example.com",
 				Content: outboundmessages.EmailContent{Subject: "Receipt", Body: "<p>Hi</p>"},
 			})

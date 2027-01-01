@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/customfield"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
@@ -31,7 +32,7 @@ func TestUpdateReplacesCustomFieldsAndDeclaresThemTyped(t *testing.T) {
 	m := testhelper.Module[*contacts.Module](env)
 	ctx := t.Context()
 
-	c, err := m.Update(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.ContactAliceID, contacts.UpdateInput{Origin: createdvia.Manual, Revision: new(testhelper.ContactRevisionIn(ctx, t, env.DB.Scoped(fixtures.AcmeID), fixtures.ContactAliceID)),
+	c, err := m.Update(ctx, scoped.New(env.DB, fixtures.AcmeID), fixtures.ContactAliceID, contacts.UpdateInput{Origin: createdvia.Manual, Revision: new(testhelper.ContactRevisionIn(ctx, t, scoped.New(env.DB, fixtures.AcmeID), fixtures.ContactAliceID)),
 		CustomFields: patch.Set(map[string]any{"vip": true, "visits": float64(3), "plan": "pro", "": "ignored"}),
 	})
 	require.NoError(t, err)
@@ -43,7 +44,7 @@ func TestUpdateReplacesCustomFieldsAndDeclaresThemTyped(t *testing.T) {
 	plan := fieldType(t, env, "plan")
 	assert.Equal(t, customfieldtype.String, plan)
 
-	replaced, err := m.Update(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.ContactAliceID, contacts.UpdateInput{Origin: createdvia.Manual, Revision: new(testhelper.ContactRevisionIn(ctx, t, env.DB.Scoped(fixtures.AcmeID), fixtures.ContactAliceID)),
+	replaced, err := m.Update(ctx, scoped.New(env.DB, fixtures.AcmeID), fixtures.ContactAliceID, contacts.UpdateInput{Origin: createdvia.Manual, Revision: new(testhelper.ContactRevisionIn(ctx, t, scoped.New(env.DB, fixtures.AcmeID), fixtures.ContactAliceID)),
 		CustomFields: patch.Set(map[string]any{"plan": "free"}),
 	})
 	require.NoError(t, err)
@@ -55,7 +56,7 @@ func TestUpdateClearsExplicitlyClearedAttributes(t *testing.T) {
 	m := testhelper.Module[*contacts.Module](env)
 	ctx := t.Context()
 
-	cleared, err := m.Update(ctx, env.DB.Scoped(fixtures.StarkID), fixtures.ContactStarkFullID, contacts.UpdateInput{Origin: createdvia.Manual, Revision: new(testhelper.ContactRevisionIn(ctx, t, env.DB.Scoped(fixtures.StarkID), fixtures.ContactStarkFullID)),
+	cleared, err := m.Update(ctx, scoped.New(env.DB, fixtures.StarkID), fixtures.ContactStarkFullID, contacts.UpdateInput{Origin: createdvia.Manual, Revision: new(testhelper.ContactRevisionIn(ctx, t, scoped.New(env.DB, fixtures.StarkID), fixtures.ContactStarkFullID)),
 		SubjectID: patch.Clear[string](), Email: patch.Clear[string](), Phone: patch.Clear[string](),
 		FirstName: patch.Clear[string](), LastName: patch.Clear[string](), TimeZone: patch.Clear[string](),
 		Country: patch.Clear[string](), CustomFields: patch.Clear[map[string]any](),
@@ -79,7 +80,7 @@ func TestCreateAndUpdateSetTheTagsAndReturnTheContactWithThem(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*contacts.Module](env)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 
 	// test writes: Create is the operation under test, with its tags
 	creation, err := m.Create(ctx, s, createdvia.Manual, contacts.CreateInput{
@@ -103,8 +104,8 @@ func TestUpdateKeepsAnAliasKeySetBlank(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*contacts.Module](env)
 
-	c, err := m.Update(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.ContactAliceID,
-		contacts.UpdateInput{Origin: createdvia.Manual, Revision: new(testhelper.ContactRevisionIn(t.Context(), t, env.DB.Scoped(fixtures.AcmeID), fixtures.ContactAliceID)), Email: patch.Set("  ")})
+	c, err := m.Update(t.Context(), scoped.New(env.DB, fixtures.AcmeID), fixtures.ContactAliceID,
+		contacts.UpdateInput{Origin: createdvia.Manual, Revision: new(testhelper.ContactRevisionIn(t.Context(), t, scoped.New(env.DB, fixtures.AcmeID), fixtures.ContactAliceID)), Email: patch.Set("  ")})
 	require.NoError(t, err)
 	assert.Equal(t, fixtures.ContactAliceEmail, lo.FromPtr(c.Email).String())
 }
@@ -118,7 +119,7 @@ func TestUpsertEnrichesAnExistingContactFoundByAnotherKey(t *testing.T) {
 	m := testhelper.Module[*contacts.Module](env)
 	ctx := t.Context()
 
-	res, err := m.Upsert(ctx, env.DB.Scoped(fixtures.StarkID), createdvia.Manual, contacts.UpsertInput{
+	res, err := m.Upsert(ctx, scoped.New(env.DB, fixtures.StarkID), createdvia.Manual, contacts.UpsertInput{
 		Phone: new(fixtures.ContactStarkPhoneOnlyPhone), Email: new("Filled.In@Example.com"), SubjectID: new("sub-9"),
 		CustomFields: map[string]any{"tier": "gold"},
 	})
@@ -129,7 +130,7 @@ func TestUpsertEnrichesAnExistingContactFoundByAnotherKey(t *testing.T) {
 	assert.Equal(t, "sub-9", lo.FromPtr(res.Contact.SubjectID))
 	assert.Equal(t, "gold", res.Contact.CustomFields["tier"])
 
-	again, err := m.Upsert(ctx, env.DB.Scoped(fixtures.StarkID), createdvia.Manual, contacts.UpsertInput{Phone: new(fixtures.ContactStarkPhoneOnlyPhone), CustomFields: map[string]any{"visits": float64(1)}})
+	again, err := m.Upsert(ctx, scoped.New(env.DB, fixtures.StarkID), createdvia.Manual, contacts.UpsertInput{Phone: new(fixtures.ContactStarkPhoneOnlyPhone), CustomFields: map[string]any{"visits": float64(1)}})
 	require.NoError(t, err)
 	assert.Equal(t, map[string]any{"tier": "gold", "visits": json.Number("1")}, map[string]any(again.Contact.CustomFields), "custom fields merge")
 }
@@ -138,7 +139,7 @@ func TestUpsertIsScopedToTheWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*contacts.Module](env)
 
-	res, err := m.Upsert(t.Context(), env.DB.Scoped(fixtures.GlobexID), createdvia.Manual, contacts.UpsertInput{Email: new(fixtures.ContactAliceEmail)})
+	res, err := m.Upsert(t.Context(), scoped.New(env.DB, fixtures.GlobexID), createdvia.Manual, contacts.UpsertInput{Email: new(fixtures.ContactAliceEmail)})
 	require.NoError(t, err)
 	assert.True(t, res.Created, "Acme's Alice is not Globex's contact")
 	assert.NotEqual(t, int64(fixtures.ContactAliceID), res.Contact.ID)
@@ -149,21 +150,21 @@ func TestResolvePrefersSubjectThenEmailThenPhone(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	got, err := testhelper.Module[*contacts.Module](env).Resolve(ctx, env.DB.Scoped(fixtures.AcmeID), contacts.AliasKeys{SubjectID: new(" user:export-subject "), Email: new(fixtures.ContactAliceEmail)})
+	got, err := testhelper.Module[*contacts.Module](env).Resolve(ctx, scoped.New(env.DB, fixtures.AcmeID), contacts.AliasKeys{SubjectID: new(" user:export-subject "), Email: new(fixtures.ContactAliceEmail)})
 	require.NoError(t, err)
 	require.NotNil(t, got)
 	assert.EqualValues(t, fixtures.ContactExportSubjectID, got.ID, "subject_id wins over email")
 
-	got, err = testhelper.Module[*contacts.Module](env).Resolve(ctx, env.DB.Scoped(fixtures.AcmeID), contacts.AliasKeys{SubjectID: new("unknown"), Email: new("nobody@example.com"), Phone: new(fixtures.ContactTexterPhone)})
+	got, err = testhelper.Module[*contacts.Module](env).Resolve(ctx, scoped.New(env.DB, fixtures.AcmeID), contacts.AliasKeys{SubjectID: new("unknown"), Email: new("nobody@example.com"), Phone: new(fixtures.ContactTexterPhone)})
 	require.NoError(t, err)
 	require.NotNil(t, got)
 	assert.EqualValues(t, fixtures.ContactTexterID, got.ID, "falls through to the next key")
 
-	got, err = testhelper.Module[*contacts.Module](env).Resolve(ctx, env.DB.Scoped(fixtures.GlobexID), contacts.AliasKeys{Email: new(fixtures.ContactAliceEmail)})
+	got, err = testhelper.Module[*contacts.Module](env).Resolve(ctx, scoped.New(env.DB, fixtures.GlobexID), contacts.AliasKeys{Email: new(fixtures.ContactAliceEmail)})
 	require.NoError(t, err)
 	assert.Nil(t, got, "another workspace's contact does not resolve")
 
-	got, err = testhelper.Module[*contacts.Module](env).Resolve(ctx, env.DB.Scoped(fixtures.AcmeID), contacts.AliasKeys{})
+	got, err = testhelper.Module[*contacts.Module](env).Resolve(ctx, scoped.New(env.DB, fixtures.AcmeID), contacts.AliasKeys{})
 	require.NoError(t, err)
 	assert.Nil(t, got, "no key resolves nothing")
 }
@@ -173,7 +174,7 @@ func TestEnsureCustomFieldsWithoutValuesDeclaresNothing(t *testing.T) {
 	before, err := env.Unscoped.CustomField.Query().Order(ent.Asc(customfield.FieldID)).IDs(t.Context())
 	require.NoError(t, err)
 
-	typed, err := testhelper.Module[*contacts.Module](env).EnsureCustomFields(t.Context(), env.DB.Scoped(fixtures.AcmeID), nil)
+	typed, err := testhelper.Module[*contacts.Module](env).EnsureCustomFields(t.Context(), scoped.New(env.DB, fixtures.AcmeID), nil)
 	require.NoError(t, err)
 	assert.Nil(t, typed)
 	after, err := env.Unscoped.CustomField.Query().Order(ent.Asc(customfield.FieldID)).IDs(t.Context())

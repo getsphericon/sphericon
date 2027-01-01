@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -21,7 +22,7 @@ var oceanicNow = time.Date(2026, 3, 10, 12, 0, 0, 0, time.UTC)
 func whatsAppOfOceanic(t *testing.T, env *testhelper.TestEnv) *analyticsreport.WhatsAppReport {
 	t.Helper()
 	m := newReport(env, func() time.Time { return oceanicNow })
-	report, err := m.WhatsApp(t.Context(), env.DB.Scoped(fixtures.OceanicID), reportday.Last(7))
+	report, err := m.WhatsApp(t.Context(), scoped.New(env.DB, fixtures.OceanicID), reportday.Last(7))
 	require.NoError(t, err)
 	return report
 }
@@ -84,7 +85,7 @@ func TestTheWhatsAppSeriesIsOnTheDayEachMessageWasSent(t *testing.T) {
 func TestTheOverviewHasAWhatsAppRowOfItsOwn(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	ov, err := newReport(env, func() time.Time { return oceanicNow }).Overview(t.Context(), env.DB.Scoped(fixtures.OceanicID), reportday.Last(7))
+	ov, err := newReport(env, func() time.Time { return oceanicNow }).Overview(t.Context(), scoped.New(env.DB, fixtures.OceanicID), reportday.Last(7))
 
 	require.NoError(t, err)
 	order := rowChannels(ov)
@@ -117,7 +118,7 @@ func TestSubscribedPeopleCountsWhatsAppsOwnConsent(t *testing.T) {
 func TestTheResultsHoldWhatsAppsFigures(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	results, err := newReport(env, func() time.Time { return oceanicNow }).Results(t.Context(), env.DB.Scoped(fixtures.OceanicID), analyticsreport.ResultsInput{Period: reportday.Last(7)})
+	results, err := newReport(env, func() time.Time { return oceanicNow }).Results(t.Context(), scoped.New(env.DB, fixtures.OceanicID), analyticsreport.ResultsInput{Period: reportday.Last(7)})
 
 	require.NoError(t, err)
 	row := resultsRow(t, results, channels.WhatsApp)

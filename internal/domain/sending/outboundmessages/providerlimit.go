@@ -12,6 +12,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/dailylimit"
@@ -61,7 +62,7 @@ func (call *send) pause(ctx context.Context, slot time.Duration) error {
 // stopped the send meanwhile: a Hold, a Cancel of its source that came during the wait and the
 // Send-eligibility of its targets. It returns the targets the message still goes to, or the Result that
 // stops it. A Skipped is not yet recorded on the claim.
-func (call *send) awaitSlot(ctx context.Context, s *ent.Scoped, c claimed, slot time.Duration) ([]target, *Result, error) {
+func (call *send) awaitSlot(ctx context.Context, s *scoped.Scoped, c claimed, slot time.Duration) ([]target, *Result, error) {
 	if err := call.pause(ctx, slot); err != nil {
 		return nil, nil, fmt.Errorf("outbound: wait for a slot: %w", err)
 	}
@@ -102,8 +103,8 @@ func (call *send) awaitSlot(ctx context.Context, s *ent.Scoped, c claimed, slot 
 // drop takes the dropped targets off the claimed message msg, which goes on to kept: their places
 // under the Frequency cap are freed, and the Destinations recorded on the message are kept's, so that
 // it names no chat it never reached. A claim that recorded none keeps none.
-func (call *send) drop(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage, dropped, kept []target) error {
-	return call.m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+func (call *send) drop(ctx context.Context, s *scoped.Scoped, msg *ent.OutboundMessage, dropped, kept []target) error {
+	return call.m.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		for _, t := range dropped {
 			if err := call.m.caps.Uncount(ctx, ts, frequencycap.UncountInput{MessageID: msg.ID, Destination: t.dest}); err != nil {
 				return err
@@ -131,7 +132,7 @@ func (call *send) drop(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMess
 // is never delayed by either, but it is spent from every limit unconditionally, so later marketing
 // sends wait longer.
 // A Broadcast's message leaves the Daily headroom of both free (sendpolicy.Kind.LeavesHeadroom).
-func (m *Claims) reserve(ctx context.Context, s *ent.Scoped, req Request, r Route, ws *ent.Workspace) (providerlimit.Reserved, error) {
+func (m *Claims) reserve(ctx context.Context, s *scoped.Scoped, req Request, r Route, ws *ent.Workspace) (providerlimit.Reserved, error) {
 	res := capacity(r)
 	res.SendCap = m.sendCaps.Of(ws)
 	policy := req.policy()
@@ -197,7 +198,7 @@ func (sp *spending) unsent() []providerlimit.Spent {
 // the slots no call used. It runs once
 // the claim is settled, so that a worker lost in between leaves the count too high and never too low.
 // A failure is logged and changes nothing: the messages stay counted.
-func (m *Claims) giveBack(ctx context.Context, s *ent.Scoped, messageID int64, spent *spending) {
+func (m *Claims) giveBack(ctx context.Context, s *scoped.Scoped, messageID int64, spent *spending) {
 	ctx, cancel := outliving(ctx)
 	defer cancel()
 	if err := m.buckets.GiveBack(ctx, s, spent.unsent()...); err != nil {
@@ -211,7 +212,7 @@ func (m *Claims) giveBack(ctx context.Context, s *ent.Scoped, messageID int64, s
 // first call is made), so the bucket may go negative and later sends wait longer. The Send cap
 // counts messages and is spent once, by reserve. A failed spend is logged and the call goes on:
 // retrying the message would send its first call again.
-func (m *Claims) spendCall(ctx context.Context, s *ent.Scoped, r Route, messageID int64) providerlimit.Spent {
+func (m *Claims) spendCall(ctx context.Context, s *scoped.Scoped, r Route, messageID int64) providerlimit.Spent {
 	if r.Integration == nil {
 		return providerlimit.Spent{}
 	}
@@ -226,7 +227,7 @@ func (m *Claims) spendCall(ctx context.Context, s *ent.Scoped, r Route, messageI
 // over the last 24 hours at the module's clock: what the send path enforces, as its members and
 // agents read it. Nil when none applies (the Workspace has none, or the Instance has no Send caps,
 // whatever is stored), which costs no query.
-func (m *Claims) SendCapStatus(ctx context.Context, s *ent.Scoped, ws *ent.Workspace) (*providerlimit.SendCapStatus, error) {
+func (m *Claims) SendCapStatus(ctx context.Context, s *scoped.Scoped, ws *ent.Workspace) (*providerlimit.SendCapStatus, error) {
 	perDay := m.sendCaps.Of(ws)
 	if perDay == nil {
 		return nil, nil
@@ -275,7 +276,7 @@ type BroadcastQueueInput struct {
 }
 
 // BroadcastQueue is what the Broadcasts of in go out under, with what the limits count.
-func (m *Claims) BroadcastQueue(ctx context.Context, s *ent.Scoped, in BroadcastQueueInput) (dailylimit.Queue, error) {
+func (m *Claims) BroadcastQueue(ctx context.Context, s *scoped.Scoped, in BroadcastQueueInput) (dailylimit.Queue, error) {
 	res := capacity(in.Route)
 	res.SendCap = in.SendCap
 	queue, err := m.limits.Queue(ctx, s, res, in.Elsewhere)

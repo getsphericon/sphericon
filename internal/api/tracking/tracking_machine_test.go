@@ -8,6 +8,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
 	"github.com/getsphericon/sphericon/internal/usecase/segmentpreview"
 
@@ -219,7 +220,7 @@ func matching(t *testing.T, env *testhelper.TestEnv, workspaceID int64, address,
 	var condition conditiontree.Segment
 	group := []byte(testhelper.GroupOf(t, conditiontree.And, alice, leaf))
 	require.NoError(t, json.Unmarshal(group, &condition))
-	counts, err := testhelper.Module[*segmentpreview.UseCase](env).Run(t.Context(), env.DB.Scoped(workspaceID), segmentpreview.Input{Condition: &condition})
+	counts, err := testhelper.Module[*segmentpreview.UseCase](env).Run(t.Context(), scoped.New(env.DB, workspaceID), segmentpreview.Input{Condition: &condition})
 	require.NoError(t, err)
 	return counts.Count
 }

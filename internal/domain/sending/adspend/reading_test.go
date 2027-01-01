@@ -11,6 +11,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	entadspend "github.com/getsphericon/sphericon/ent/adspend"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/adspend"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -45,9 +46,9 @@ func newReads(t *testing.T) reads {
 	}
 }
 
-func (r reads) within(apply func(ts *ent.Scoped, spend *adspend.Module) error) {
+func (r reads) within(apply func(ts *scoped.Scoped, spend *adspend.Module) error) {
 	r.t.Helper()
-	require.NoError(r.t, r.env.Bus.WithinScopedTx(r.t.Context(), r.env.DB.Scoped(fixtures.AcmeID), func(ts *ent.Scoped) error {
+	require.NoError(r.t, r.env.Bus.WithinScopedTx(r.t.Context(), scoped.New(r.env.DB, fixtures.AcmeID), func(ts *scoped.Scoped) error {
 		return apply(ts, testhelper.Module[*adspend.Module](r.env))
 	}))
 }
@@ -58,7 +59,7 @@ func (r reads) keep(of adspend.Reading, amount int64, campaigns ...string) {
 	rows := lo.Map(campaigns, func(campaign string, _ int) adspend.ReadRow {
 		return adspend.ReadRow{CampaignID: campaign, Day: r.day, Currency: "USD", Spend: decimal.NewFromInt(amount), Clicks: &amount}
 	})
-	r.within(func(ts *ent.Scoped, spend *adspend.Module) error {
+	r.within(func(ts *scoped.Scoped, spend *adspend.Module) error {
 		// test writes: the page is the operation under test
 		unsettled, err := spend.KeepPage(r.t.Context(), ts, of, adspend.KeepPageInput{Rows: rows})
 		require.Empty(r.t, unsettled)
@@ -68,7 +69,7 @@ func (r reads) keep(of adspend.Reading, amount int64, campaigns ...string) {
 
 func (r reads) end(of adspend.Reading) {
 	r.t.Helper()
-	r.within(func(ts *ent.Scoped, spend *adspend.Module) error {
+	r.within(func(ts *scoped.Scoped, spend *adspend.Module) error {
 		// test writes: the end of the read is the operation under test
 		return spend.EndPeriod(r.t.Context(), ts, of)
 	})
@@ -77,7 +78,7 @@ func (r reads) end(of adspend.Reading) {
 // spent is what each campaign of the account spent, and its clicks, which are the same number.
 func (r reads) spent() map[string]int64 {
 	r.t.Helper()
-	rows, err := r.env.DB.Scoped(fixtures.AcmeID).AdSpend().Query().Where(entadspend.AccountID(readAccount)).All(r.t.Context())
+	rows, err := scoped.New(r.env.DB, fixtures.AcmeID).AdSpend().Query().Where(entadspend.AccountID(readAccount)).All(r.t.Context())
 	require.NoError(r.t, err)
 	return lo.SliceToMap(rows, func(row *ent.AdSpend) (string, int64) {
 		require.Equal(r.t, row.Spend.IntPart(), lo.FromPtr(row.Clicks))

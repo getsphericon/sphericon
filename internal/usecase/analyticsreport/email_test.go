@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
@@ -18,7 +19,7 @@ import (
 
 func emailAt(t *testing.T, env *testhelper.TestEnv, ws int64, p reportday.Period, now time.Time) *analyticsreport.EmailReport {
 	t.Helper()
-	report, err := newReport(env, func() time.Time { return now }).Email(t.Context(), env.DB.Scoped(ws), p)
+	report, err := newReport(env, func() time.Time { return now }).Email(t.Context(), scoped.New(env.DB, ws), p)
 	require.NoError(t, err)
 	return report
 }
@@ -202,7 +203,7 @@ func TestTheEmailReportSplitsEveryEmailSentBySurface(t *testing.T) {
 func TestAnAutomationEmailIsInTheCohortAndATransactionalOneIsNot(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	mailroom := env.DB.Scoped(fixtures.MailroomID)
+	mailroom := scoped.New(env.DB, fixtures.MailroomID)
 	for _, id := range []int64{fixtures.OutboundMessageMailroomAutomationID, fixtures.OutboundMessageMailroomWelcomeID} {
 		for _, action := range []string{systemevent.EmailOpened, systemevent.MessageClicked} {
 			// test writes: the stamps are the operations under test: the figures count the Automation's and not the Transactional one's

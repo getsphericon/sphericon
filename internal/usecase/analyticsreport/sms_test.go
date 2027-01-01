@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -16,7 +17,7 @@ import (
 
 func smsAt(t *testing.T, env *testhelper.TestEnv, ws int64, p reportday.Period, now time.Time) *analyticsreport.SMSReport {
 	t.Helper()
-	report, err := newReport(env, func() time.Time { return now }).SMS(t.Context(), env.DB.Scoped(ws), p)
+	report, err := newReport(env, func() time.Time { return now }).SMS(t.Context(), scoped.New(env.DB, ws), p)
 	require.NoError(t, err)
 	return report
 }

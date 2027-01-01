@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -36,7 +37,7 @@ func TestAdvertisable(t *testing.T) {
 		"in the Control group":         {fixtures.ControlledID, fixtures.ContactControlledMemberID, false},
 		"outside the Control group":    {fixtures.ControlledID, fixtures.ContactControlledOutsiderID, true},
 	} {
-		listed, err := env.DB.Scoped(tt.workspaceID).Contact().Query().
+		listed, err := scoped.New(env.DB, tt.workspaceID).Contact().Query().
 			Where(contact.ID(tt.contactID), eligibility.Advertisable()).Exist(t.Context())
 		require.NoError(t, err, name)
 		assert.Equal(t, tt.listed, listed, name)

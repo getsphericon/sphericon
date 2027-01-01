@@ -14,6 +14,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies"
@@ -128,7 +129,7 @@ func TestAnExitDuringTheLastAttemptStillSettlesTheMessage(t *testing.T) {
 	send := sender.SendFunc
 	sender.SendFunc = func(ctx context.Context, msg messaging.EmailMessage) (messaging.Receipt, error) {
 		// test writes: the exit while the last attempt is in flight is the operation under test
-		_, err := env.ExitEnrollment(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.AutomationJobsEmailsThenTagID, fixtures.ContactAliceID)
+		_, err := env.ExitEnrollment(ctx, scoped.New(env.DB, fixtures.AcmeID), fixtures.AutomationJobsEmailsThenTagID, fixtures.ContactAliceID)
 		require.NoError(t, err)
 		return send(ctx, msg)
 	}
@@ -162,13 +163,13 @@ func TestARetryAfterAnExitSettlesTheMessage(t *testing.T) {
 // right after it.
 func exitingFence(t *testing.T, env *testhelper.TestEnv, run *ent.AutomationRun, before bool) automations.Fencer {
 	t.Helper()
-	exit := func(ctx context.Context, s *ent.Scoped) {
+	exit := func(ctx context.Context, s *scoped.Scoped) {
 		// test writes: the exit that overtakes the retry is the operation under test: the caller asserts the Enrollment and the message it leaves
 		exited, err := env.ExitEnrollment(ctx, s, run.AutomationID, run.ContactID)
 		require.NoError(t, err)
 		require.True(t, exited)
 	}
-	return func(ctx context.Context, s *ent.Scoped, _ int64, effect automations.Effect) error {
+	return func(ctx context.Context, s *scoped.Scoped, _ int64, effect automations.Effect) error {
 		if before {
 			exit(ctx, s)
 			return lifecycle.ErrInvalidTransition
@@ -234,7 +235,7 @@ func TestALastAttemptOutOfTimeFailsTheEnrollment(t *testing.T) {
 	defer cancel()
 
 	// test writes: the attempt is the operation under test: the Enrollment it leaves is asserted below
-	out := stepperWith(env, newMod(env, resolvingTo(acceptingSender()))).RunQueued(ctx, env.DB.Scoped(fixtures.AcmeID), args, jobrun.Attempt{Number: 1, Limit: 1})
+	out := stepperWith(env, newMod(env, resolvingTo(acceptingSender()))).RunQueued(ctx, scoped.New(env.DB, fixtures.AcmeID), args, jobrun.Attempt{Number: 1, Limit: 1})
 
 	require.ErrorIs(t, out.Err, context.DeadlineExceeded)
 	assert.Zero(t, out.Wait)
@@ -250,7 +251,7 @@ func TestALastAttemptAShutdownInterruptsGivesNothingUp(t *testing.T) {
 	shutDown()
 
 	// test writes: the attempt is the operation under test: the Enrollment it leaves is asserted below
-	out := stepperWith(env, newMod(env, resolvingTo(acceptingSender()))).RunQueued(ctx, env.DB.Scoped(fixtures.AcmeID), args, jobrun.Attempt{Number: 1, Limit: 1})
+	out := stepperWith(env, newMod(env, resolvingTo(acceptingSender()))).RunQueued(ctx, scoped.New(env.DB, fixtures.AcmeID), args, jobrun.Attempt{Number: 1, Limit: 1})
 
 	require.ErrorIs(t, out.Err, context.Canceled)
 	assert.False(t, out.Yield, "the queue puts the job back itself")

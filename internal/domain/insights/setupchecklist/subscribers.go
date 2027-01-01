@@ -3,7 +3,7 @@ package setupchecklist
 import (
 	"context"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
@@ -21,7 +21,7 @@ func Subscribers(ws *workspaces.Module) []events.Subscriber {
 			e, ok := ev.(*sendingevents.MessageOutcome)
 			return ok && e.Action == systemevent.MessageSent && !e.Captured && completesSetup(e.Surface)
 		},
-		Handle: func(ctx context.Context, s *ent.Scoped, env events.Envelope, _ events.DomainEvent) error {
+		Handle: func(ctx context.Context, s *scoped.Scoped, env events.Envelope, _ events.DomainEvent) error {
 			return ws.MarkSetupCompleteIn(ctx, s, env.OccurredAt)
 		},
 	}}

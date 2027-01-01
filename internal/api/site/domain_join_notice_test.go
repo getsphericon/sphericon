@@ -8,8 +8,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/membership"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
@@ -69,7 +69,7 @@ func TestNobodyIsToldOfAJoinWhoseMembershipIsGoneBeforeDelivery(t *testing.T) {
 	_, err := newcomer.SiteAuthEmailVerificationsCreate(t.Context(), form, siteapi.SiteAuthEmailVerificationsCreateParams{})
 
 	require.NoError(t, err)
-	err = env.Bus.WithinScopedTx(t.Context(), env.DB.Scoped(fixtures.JoinderID), func(tx *ent.Scoped) error {
+	err = env.Bus.WithinScopedTx(t.Context(), scoped.New(env.DB, fixtures.JoinderID), func(tx *scoped.Scoped) error {
 		// test writes: the joiner's Membership goes between the join and the Notice's job: the order is the rule under test
 		_, err := tx.Membership().Delete().Where(membership.UserID(fixtures.NewcomerID)).Exec(t.Context())
 		return err

@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/visitors"
 	"github.com/getsphericon/sphericon/internal/infra/eventintake"
@@ -16,7 +17,7 @@ import (
 )
 
 // SourceAdmission rechecks a live request in the transaction that records its Event.
-type SourceAdmission func(context.Context, *ent.Scoped) error
+type SourceAdmission func(context.Context, *scoped.Scoped) error
 
 // SourceDelivery pairs an Event source input with its transaction-time admission check.
 type SourceDelivery struct {
@@ -29,7 +30,7 @@ type SourceDelivery struct {
 // RecordFromSource records a named Event from an Event source. A first Track for an
 // unknown Subject ID claims a Contact in the same transaction as the Event and its
 // receipt. A duplicate skips the Contact write.
-func (m *Module) RecordFromSource(ctx context.Context, s *ent.Scoped, delivery SourceDelivery, in Input) error {
+func (m *Module) RecordFromSource(ctx context.Context, s *scoped.Scoped, delivery SourceDelivery, in Input) error {
 	if err := eventintake.CheckSourceMessageID(in.ClientEventID); err != nil {
 		return err
 	}
@@ -43,7 +44,7 @@ func (m *Module) RecordFromSource(ctx context.Context, s *ent.Scoped, delivery S
 	if err != nil {
 		return err
 	}
-	return m.recordDelivered(ctx, s, delivery, in, func(itemCtx context.Context, ts *ent.Scoped, collected *events.CollectedEvent) error {
+	return m.recordDelivered(ctx, s, delivery, in, func(itemCtx context.Context, ts *scoped.Scoped, collected *events.CollectedEvent) error {
 		if claim != nil {
 			if _, err := m.contacts.UpsertIn(itemCtx, ts, createdvia.EventSource, *claim); err != nil {
 				return err
@@ -62,12 +63,12 @@ func (m *Module) RecordFromSource(ctx context.Context, s *ent.Scoped, delivery S
 // recordDelivered records in, an Event of delivery, in one transaction that rechecks the admission
 // first. complete adds what is the Event's own once its identity is reserved. A new page may start a visit
 // (visitors.StartVisitIn).
-func (m *Module) recordDelivered(ctx context.Context, s *ent.Scoped, delivery SourceDelivery, in Input,
-	complete func(context.Context, *ent.Scoped, *events.CollectedEvent) error,
+func (m *Module) recordDelivered(ctx context.Context, s *scoped.Scoped, delivery SourceDelivery, in Input,
+	complete func(context.Context, *scoped.Scoped, *events.CollectedEvent) error,
 ) error {
 	txCtx, cancel := batch.Commit(ctx)
 	defer cancel()
-	return m.bus.WithinScopedTx(txCtx, s, func(ts *ent.Scoped) error {
+	return m.bus.WithinScopedTx(txCtx, s, func(ts *scoped.Scoped) error {
 		if err := delivery.Admit(ctx, ts); err != nil {
 			return err
 		}
@@ -86,7 +87,7 @@ func (m *Module) recordDelivered(ctx context.Context, s *ent.Scoped, delivery So
 
 // trackContactClaim checks email reachability before the transaction. A Track
 // leaves an existing Subject ID's Contact as it is (ADR 0236).
-func (m *Module) trackContactClaim(ctx context.Context, s *ent.Scoped, in Input) (*contacts.UpsertInput, error) {
+func (m *Module) trackContactClaim(ctx context.Context, s *scoped.Scoped, in Input) (*contacts.UpsertInput, error) {
 	known, err := m.contacts.Resolve(ctx, s, contacts.AliasKeys{SubjectID: &in.SubjectID})
 	if err != nil || known != nil {
 		return nil, err
@@ -112,7 +113,7 @@ type AnonymousInput struct {
 // RecordAnonymous records a new Event and marks its Visitor seen in the same transaction as the
 // receipt. The Event is anonymous until an Identify binds its Visitor to a Contact and stitches it
 // (visitors.BindIn). An Event for an already bound Visitor records on its Contact.
-func (m *Module) RecordAnonymous(ctx context.Context, s *ent.Scoped, delivery SourceDelivery, in AnonymousInput) error {
+func (m *Module) RecordAnonymous(ctx context.Context, s *scoped.Scoped, delivery SourceDelivery, in AnonymousInput) error {
 	if err := eventintake.CheckSourceMessageID(in.ClientEventID); err != nil {
 		return err
 	}
@@ -127,7 +128,7 @@ func (m *Module) RecordAnonymous(ctx context.Context, s *ent.Scoped, delivery So
 	if err := m.validateEvent(input); err != nil {
 		return err
 	}
-	return m.recordDelivered(ctx, s, delivery, input, func(itemCtx context.Context, ts *ent.Scoped, collected *events.CollectedEvent) error {
+	return m.recordDelivered(ctx, s, delivery, input, func(itemCtx context.Context, ts *scoped.Scoped, collected *events.CollectedEvent) error {
 		ref := visitors.Ref{EventSourceID: &delivery.Input.EventSourceID, VisitorID: visitorID}
 		who, err := m.visitors.SeeIn(itemCtx, ts, ref)
 		if err != nil {

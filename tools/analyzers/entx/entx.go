@@ -1,8 +1,9 @@
-// Package entx holds what the analyzers share about the generated ent package: finding the method a
-// selector calls on one of its types, and reading the manifest of roles the generator declares there
-// (ent/template/roles.tmpl): what a type is, the entity it belongs to, the role of a method and the
-// state field a method writes, with the form of that field. Nothing here guesses from a name: a type
-// or a method the manifest does not describe has no kind and no role.
+// Package entx holds what the analyzers share about the generated ent package and the scoped client
+// above it (ent/scoped): finding the method a selector calls on one of their types, and reading the
+// manifest of roles the generator declares beside them (ent/template/roles.tmpl): what a type is, the
+// entity it belongs to, the role of a method and the state field a method writes, with the form of that
+// field. Nothing here guesses from a name: a type or a method the manifest does not describe has no kind
+// and no role.
 package entx
 
 import (
@@ -21,9 +22,13 @@ import (
 // Path is the import path of the generated ent package.
 const Path = "github.com/getsphericon/sphericon/ent"
 
+// ScopedPath is the import path of the generated scoped client, the one package beside ent that
+// declares types of the manifest.
+const ScopedPath = Path + "/scoped"
+
 // Method returns the method a selector names and the named type it is declared on, when that type
-// belongs to the ent package (the raw client, a transaction, a builder, the scoped client or one of
-// its wrappers). The pointer of a pointer receiver is unwrapped.
+// belongs to the ent package (the raw client, a transaction, a builder) or to the scoped client's (a
+// scope or one of its wrappers). The pointer of a pointer receiver is unwrapped.
 func Method(info *types.Info, sel *ast.SelectorExpr) (*types.Func, *types.Named, bool) {
 	fn, ok := info.Uses[sel.Sel].(*types.Func)
 	if !ok || fn.Signature().Recv() == nil {
@@ -33,14 +38,18 @@ func Method(info *types.Info, sel *ast.SelectorExpr) (*types.Func, *types.Named,
 	return fn, named, ok
 }
 
-// Named returns the named type of the ent package t is or points to.
+// Named returns the named type of the ent package, or of the scoped client's, t is or points to.
 func Named(t types.Type) (*types.Named, bool) {
 	named, ok := analysisx.Deref(t).(*types.Named)
-	if !ok || named.Obj().Pkg() == nil || named.Obj().Pkg().Path() != Path {
+	if !ok || named.Obj().Pkg() == nil || !Declares(named.Obj().Pkg().Path()) {
 		return nil, false
 	}
 	return named, true
 }
+
+// Declares reports whether the package at path declares types of the manifest: ent or the scoped
+// client.
+func Declares(path string) bool { return path == Path || path == ScopedPath }
 
 // Chain yields the selector of each call of a receiver chain, outermost first:
 // `a.B().C()` yields `.C` then `.B`. It stops at the first link that is not a method call.
@@ -143,15 +152,31 @@ func value(pkg *types.Package, name string) (string, bool) {
 	return constant.StringVal(c.Val()), true
 }
 
-// word maps the value of an entry to the vocabulary constant of the package that holds it.
+// entOf is the ent package as pkg, ent itself or the scoped client, sees it: the vocabulary of the
+// manifest and the forms of the state fields are declared there alone. The scoped client without it is
+// a broken load, and no answer would read as a manifest that names no role, so it panics.
+func entOf(pkg *types.Package) *types.Package {
+	if pkg.Path() == Path {
+		return pkg
+	}
+	for _, imported := range pkg.Imports() {
+		if imported.Path() == Path {
+			return imported
+		}
+	}
+	panic("entx: " + pkg.Path() + " does not import " + Path)
+}
+
+// word maps the value of an entry of pkg to the vocabulary constant of the ent package that holds it.
 func word[T comparable](pkg *types.Package, entry string, vocabulary map[string]T) T {
 	var zero T
 	v, ok := value(pkg, entry)
 	if !ok {
 		return zero
 	}
+	ent := entOf(pkg)
 	for name, w := range vocabulary {
-		if wv, ok := value(pkg, name); ok && wv == v {
+		if wv, ok := value(ent, name); ok && wv == v {
 			return w
 		}
 	}
@@ -183,9 +208,9 @@ func EdgeReads(fn *types.Func) iter.Seq[string] {
 }
 
 // StateForm is the form the schema declares for the entity's state field (StateForm<Entity><Field>:
-// "machine" or "latch"), or "" for a field of neither form.
-func StateForm(pkg *types.Package, entity, field string) string {
-	form, _ := value(pkg, "StateForm"+entity+field)
+// "machine" or "latch"), or "" for a field of neither form. named is the type the write is made on.
+func StateForm(named *types.Named, entity, field string) string {
+	form, _ := value(entOf(named.Obj().Pkg()), "StateForm"+entity+field)
 	return form
 }
 

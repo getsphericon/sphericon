@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/organization"
 	"github.com/getsphericon/sphericon/ent/organizationtoken"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditactor"
 )
@@ -238,7 +239,7 @@ func (l *Log) Record(ctx context.Context, tx *ent.Client, in RecordInput) error 
 }
 
 // RecordIn is Record for a change made through the access across Workspaces of its transaction.
-func (l *Log) RecordIn(ctx context.Context, u *ent.Unscoped, in RecordInput) error {
+func (l *Log) RecordIn(ctx context.Context, u *scoped.Unscoped, in RecordInput) error {
 	return l.record(ctx, u.OrganizationAuditEntry, in)
 }
 

@@ -5,6 +5,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/integration"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/sendingdomain"
 	"github.com/getsphericon/sphericon/ent/sendingdomainenvelope"
 	"github.com/getsphericon/sphericon/internal/vocabulary/domainname"
@@ -18,7 +19,7 @@ import (
 
 // VerificationLost reads the Workspace's Sending domains that were verified and have lost their
 // verification.
-func (m *Module) VerificationLost(ctx context.Context, s *ent.Scoped) ([]*ent.SendingDomain, error) {
+func (m *Module) VerificationLost(ctx context.Context, s *scoped.Scoped) ([]*ent.SendingDomain, error) {
 	return s.SendingDomain().Query().
 		Where(sendingdomain.VerificationLostAtNotNil()).
 		All(ctx)
@@ -38,7 +39,7 @@ type BrokenEnvelope struct {
 
 // BrokenEnvelopes reads the last check of each kept envelope of a kept Sending domain, in id
 // order. A reported Provider failure or a confirmed missing DNS record makes it broken.
-func (m *Module) BrokenEnvelopes(ctx context.Context, s *ent.Scoped) ([]BrokenEnvelope, error) {
+func (m *Module) BrokenEnvelopes(ctx context.Context, s *scoped.Scoped) ([]BrokenEnvelope, error) {
 	envelopes, err := s.SendingDomainEnvelope().Query().
 		Where(sendingdomainenvelope.StateEQ(sendingenvelope.Custom),
 			sendingdomainenvelope.HasSendingDomainWith(sendingdomain.DiscardedAtIsNil()),
@@ -65,7 +66,7 @@ func (m *Module) BrokenEnvelopes(ctx context.Context, s *ent.Scoped) ([]BrokenEn
 // NotBulkReady reads the verified, kept Sending domains whose last DMARC lookup that answered found
 // no record, in id order. A domain no DMARC lookup has answered for is not judged (its DKIM check
 // says nothing of DMARC), and an unverified one has lost its verification or is not sending yet.
-func (m *Module) NotBulkReady(ctx context.Context, s *ent.Scoped) ([]*ent.SendingDomain, error) {
+func (m *Module) NotBulkReady(ctx context.Context, s *scoped.Scoped) ([]*ent.SendingDomain, error) {
 	return s.SendingDomain().Query().
 		Where(Verified(), sendingdomain.DmarcCheckedAtNotNil(), sendingdomain.DmarcFoundAtIsNil()).
 		Order(ent.Asc(sendingdomain.FieldID)).

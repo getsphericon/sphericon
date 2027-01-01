@@ -6,7 +6,7 @@ import (
 
 	"github.com/riverqueue/river"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/workspaceresults"
 	"github.com/getsphericon/sphericon/internal/jobs/jobextension"
 )
@@ -19,13 +19,13 @@ const resultRecountTry = time.Minute
 type RecountResultWorker struct {
 	river.WorkerDefaults[workspaceresults.RecountArgs]
 
-	ent     *ent.Unscoped
+	ent     *scoped.Unscoped
 	results *workspaceresults.Module
 	now     func() time.Time
 }
 
 // NewRecountResultWorker builds the worker of a run through results, its tries timed by now.
-func NewRecountResultWorker(unscoped *ent.Unscoped, results *workspaceresults.Module, now func() time.Time) *RecountResultWorker {
+func NewRecountResultWorker(unscoped *scoped.Unscoped, results *workspaceresults.Module, now func() time.Time) *RecountResultWorker {
 	return &RecountResultWorker{ent: unscoped, results: results, now: now}
 }
 
@@ -48,17 +48,17 @@ type SweepResultRecountsArgs struct{}
 
 func (SweepResultRecountsArgs) Kind() string { return "result_recounts_sweep" }
 
-// SweepResultRecountsWorker runs the sweep. It is Instance-wide, so it hands the module an
-// *ent.Unscoped.
+// SweepResultRecountsWorker runs the sweep. It is Instance-wide, so it hands the module a
+// *scoped.Unscoped.
 type SweepResultRecountsWorker struct {
 	river.WorkerDefaults[SweepResultRecountsArgs]
 
 	results *workspaceresults.Module
-	ent     *ent.Unscoped
+	ent     *scoped.Unscoped
 }
 
 // NewSweepResultRecountsWorker builds the sweep of the runs of results.
-func NewSweepResultRecountsWorker(results *workspaceresults.Module, unscoped *ent.Unscoped) *SweepResultRecountsWorker {
+func NewSweepResultRecountsWorker(results *workspaceresults.Module, unscoped *scoped.Unscoped) *SweepResultRecountsWorker {
 	return &SweepResultRecountsWorker{results: results, ent: unscoped}
 }
 

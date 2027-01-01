@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/sendingdomain"
 	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -38,7 +39,7 @@ func byDomain(t *testing.T, rates []reputation.DomainRates) map[string]reputatio
 // and 1 complaint; older events fall outside.
 func TestRatesOverTheTrailingWindow(t *testing.T) {
 	env := testhelper.Setup(t)
-	rates, err := ratesOf(1).Rates(t.Context(), env.DB.Scoped(fixtures.AcmeID), reputation.Trailing(7*day, time.Now()))
+	rates, err := ratesOf(1).Rates(t.Context(), scoped.New(env.DB, fixtures.AcmeID), reputation.Trailing(7*day, time.Now()))
 	require.NoError(t, err)
 
 	mail := byDomain(t, rates)["mail.acme.com"]
@@ -61,7 +62,7 @@ func TestRatesOverTheTrailingWindow(t *testing.T) {
 func TestComplaintRateIsUndefinedWithoutDeliveryNotices(t *testing.T) {
 	env := testhelper.Setup(t)
 	w := reputation.Window{Since: time.Now().Add(-39*day - 12*time.Hour), Until: time.Now().Add(-39*day + 12*time.Hour)}
-	rates, err := ratesOf(1).Rates(t.Context(), env.DB.Scoped(fixtures.VandelayID), w)
+	rates, err := ratesOf(1).Rates(t.Context(), scoped.New(env.DB, fixtures.VandelayID), w)
 	require.NoError(t, err)
 
 	mail := byDomain(t, rates)["mail.vandelay.test"]
@@ -78,7 +79,7 @@ func TestComplaintRateIsUndefinedWithoutDeliveryNotices(t *testing.T) {
 // rate over the same window keeps its value: its floor is not the Complaint rate's (ADR 0185).
 func TestUnderItsFloorTheComplaintRateIsUndefinedWhileTheBounceRateIsDefined(t *testing.T) {
 	env := testhelper.Setup(t)
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	w := reputation.Trailing(7*day, time.Now())
 
 	under, err := ratesOf(6).Rates(t.Context(), acme, w)
@@ -117,7 +118,7 @@ func countsOf(r reputation.DomainRates) counts {
 // Events in the trailing 7 days, never another domain's.
 func TestRatesCountEachDomainsOwnEvents(t *testing.T) {
 	env := testhelper.Setup(t)
-	rates, err := ratesOf(1).Rates(t.Context(), env.DB.Scoped(fixtures.AcmeID), reputation.Trailing(7*day, time.Now()))
+	rates, err := ratesOf(1).Rates(t.Context(), scoped.New(env.DB, fixtures.AcmeID), reputation.Trailing(7*day, time.Now()))
 	require.NoError(t, err)
 
 	got := lo.MapValues(byDomain(t, rates), func(r reputation.DomainRates, _ string) counts { return countsOf(r) })
@@ -133,10 +134,10 @@ func TestRatesCountEachDomainsOwnEvents(t *testing.T) {
 
 func TestRatesListsEveryDomainOrderedByIDWithUndefinedRatesForNoTraffic(t *testing.T) {
 	env := testhelper.Setup(t)
-	rates, err := ratesOf(1).Rates(t.Context(), env.DB.Scoped(fixtures.AcmeID), reputation.Trailing(7*day, time.Now()))
+	rates, err := ratesOf(1).Rates(t.Context(), scoped.New(env.DB, fixtures.AcmeID), reputation.Trailing(7*day, time.Now()))
 	require.NoError(t, err)
 
-	want, err := env.DB.Scoped(fixtures.AcmeID).SendingDomain().QueryWithDiscarded().Order(ent.Asc(sendingdomain.FieldID)).IDs(t.Context())
+	want, err := scoped.New(env.DB, fixtures.AcmeID).SendingDomain().QueryWithDiscarded().Order(ent.Asc(sendingdomain.FieldID)).IDs(t.Context())
 	require.NoError(t, err)
 	domainIDs := lo.Map(rates, func(r reputation.DomainRates, _ int) int64 { return r.Domain.ID })
 	require.Equal(t, want, domainIDs, "every Sending domain of the Workspace, ordered by id")
@@ -151,9 +152,9 @@ func TestRatesWindowSelectsByTheEventsOwnTimestamp(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := ratesOf(1)
 
-	narrow, err := m.Rates(t.Context(), env.DB.Scoped(fixtures.AcmeID), reputation.Trailing(7*day, time.Now()))
+	narrow, err := m.Rates(t.Context(), scoped.New(env.DB, fixtures.AcmeID), reputation.Trailing(7*day, time.Now()))
 	require.NoError(t, err)
-	wide, err := m.Rates(t.Context(), env.DB.Scoped(fixtures.AcmeID), reputation.Trailing(365*day, time.Now()))
+	wide, err := m.Rates(t.Context(), scoped.New(env.DB, fixtures.AcmeID), reputation.Trailing(365*day, time.Now()))
 	require.NoError(t, err)
 
 	n, w := byDomain(t, narrow)["mail.acme.com"], byDomain(t, wide)["mail.acme.com"]
@@ -162,7 +163,7 @@ func TestRatesWindowSelectsByTheEventsOwnTimestamp(t *testing.T) {
 
 func TestRatesAreWorkspaceScoped(t *testing.T) {
 	env := testhelper.Setup(t)
-	rates, err := ratesOf(1).Rates(t.Context(), env.DB.Scoped(fixtures.GlobexID), reputation.Trailing(7*day, time.Now()))
+	rates, err := ratesOf(1).Rates(t.Context(), scoped.New(env.DB, fixtures.GlobexID), reputation.Trailing(7*day, time.Now()))
 	require.NoError(t, err)
 	domains := lo.Map(rates, func(r reputation.DomainRates, _ int) string { return r.Domain.Domain })
 	require.Equal(t, []string{"mail.globex.test"}, domains, "only Globex's own domain is listed")
@@ -185,7 +186,7 @@ func TestRatesReportsCountErrors(t *testing.T) {
 				return next.Query(ctx, q)
 			})
 		}))
-		_, err := ratesOf(1).Rates(t.Context(), client.Scoped(fixtures.AcmeID), reputation.Trailing(7*day, time.Now()))
+		_, err := ratesOf(1).Rates(t.Context(), scoped.New(client, fixtures.AcmeID), reputation.Trailing(7*day, time.Now()))
 		assert.ErrorIs(t, err, assert.AnError, "failing event count #%d", n)
 	}
 }
@@ -195,7 +196,7 @@ func TestRatesReportsCountErrors(t *testing.T) {
 func TestTrailingRatesAreRatesOverTheClocksWindow(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := ratesOf(1)
-	scope := env.DB.Scoped(fixtures.AcmeID)
+	scope := scoped.New(env.DB, fixtures.AcmeID)
 
 	trailing, err := m.TrailingRates(t.Context(), scope, 7)
 	require.NoError(t, err)
@@ -219,7 +220,7 @@ func acceptsAll(int, int) bool { return true }
 func TestRejectedByReadsTheCountTheSendsTheCodeAndTheLatestAnswerOfEachProvider(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	got, err := ratesOf(1).RejectedBy(t.Context(), env.DB.Scoped(fixtures.VandelayID), rejectionDay(), acceptsAll)
+	got, err := ratesOf(1).RejectedBy(t.Context(), scoped.New(env.DB, fixtures.VandelayID), rejectionDay(), acceptsAll)
 
 	require.NoError(t, err)
 	type row struct {
@@ -242,7 +243,7 @@ func TestRejectedByLeavesOutTheProvidersTheAcceptanceRefuses(t *testing.T) {
 	env := testhelper.Setup(t)
 	atYahoo := func(rejected, sent int) bool { return rejected == 2 && sent == 10 }
 
-	got, err := ratesOf(1).RejectedBy(t.Context(), env.DB.Scoped(fixtures.VandelayID), rejectionDay(), atYahoo)
+	got, err := ratesOf(1).RejectedBy(t.Context(), scoped.New(env.DB, fixtures.VandelayID), rejectionDay(), atYahoo)
 
 	require.NoError(t, err)
 	providers := lo.Map(got, func(r reputation.Rejections, _ int) mailboxprovider.Provider { return r.Provider })
@@ -253,7 +254,7 @@ func TestRejectedByLeavesOutTheProvidersTheAcceptanceRefuses(t *testing.T) {
 func TestRejectedByIsWorkspaceScoped(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	got, err := ratesOf(1).RejectedBy(t.Context(), env.DB.Scoped(fixtures.AcmeID), rejectionDay(), acceptsAll)
+	got, err := ratesOf(1).RejectedBy(t.Context(), scoped.New(env.DB, fixtures.AcmeID), rejectionDay(), acceptsAll)
 
 	require.NoError(t, err)
 	assert.Empty(t, got)

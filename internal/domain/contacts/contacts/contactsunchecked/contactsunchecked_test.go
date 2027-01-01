@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts/contactsunchecked"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -34,7 +35,7 @@ func update(t *testing.T, env *testhelper.TestEnv, id int64, in contacts.CustomF
 	t.Helper()
 	ctx := t.Context()
 	m := unchecked(env)
-	return env.Bus.WithinWorkspaceLockTx(ctx, env.DB.Scoped(fixtures.AcmeID), func(wl *ent.WorkspaceLocked) error {
+	return env.Bus.WithinWorkspaceLockTx(ctx, scoped.New(env.DB, fixtures.AcmeID), func(wl *scoped.WorkspaceLocked) error {
 		u, err := m.CustomFieldUpdateIn(ctx, wl, id, in)
 		if err != nil {
 			return err
@@ -47,7 +48,7 @@ func update(t *testing.T, env *testhelper.TestEnv, id int64, in contacts.CustomF
 // plan reads Acme's Custom field plan as it is now.
 func plan(t *testing.T, env *testhelper.TestEnv) *ent.CustomField {
 	t.Helper()
-	field, err := testhelper.Module[*contacts.Module](env).CustomField(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.CustomFieldAcmePlanID)
+	field, err := testhelper.Module[*contacts.Module](env).CustomField(t.Context(), scoped.New(env.DB, fixtures.AcmeID), fixtures.CustomFieldAcmePlanID)
 	require.NoError(t, err)
 	return field
 }

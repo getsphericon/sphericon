@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -30,7 +31,7 @@ func telegramVia(id *int64, text string) automationstep.Telegram {
 // Nobot has a Telegram bot and no default one; AutomationNobotWinBack is its draft.
 func TestPublishIsRefusedForATelegramStepThatCannotSend(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.NobotID)
+	s := scoped.New(env.DB, fixtures.NobotID)
 	m := testhelper.Module[*automations.Module](env)
 	email := int64(fixtures.IntegrationNobotDefaultID)
 	cases := map[string]*int64{
@@ -53,7 +54,7 @@ func TestPublishIsRefusedForATelegramStepThatCannotSend(t *testing.T) {
 
 func TestPublishIsRefusedForATextOverTheLimitAsWritten(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	m := testhelper.Module[*automations.Module](env)
 	_, err := m.Update(t.Context(), s, fixtures.AutomationHoldDemoID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(t.Context(), t, s, fixtures.AutomationHoldDemoID)),
 		Steps: steps(telegramVia(nil, strings.Repeat("a", 4097))),
@@ -68,7 +69,7 @@ func TestPublishIsRefusedForATextOverTheLimitAsWritten(t *testing.T) {
 
 func TestATelegramStepNeedsATextThatRenders(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	m := testhelper.Module[*automations.Module](env)
 	_, err := m.Update(t.Context(), s, fixtures.AutomationHoldDemoID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(t.Context(), t, s, fixtures.AutomationHoldDemoID)),
 		Steps: steps(telegramVia(nil, "{% if %}")),
@@ -80,7 +81,7 @@ func TestATelegramStepNeedsATextThatRenders(t *testing.T) {
 // A blank Telegram step is a draft in progress: it saves, and Publish refuses it.
 func TestABlankTelegramStepIsRefusedAtPublish(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	m := testhelper.Module[*automations.Module](env)
 	_, err := m.Update(t.Context(), s, fixtures.AutomationHoldDemoID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(t.Context(), t, s, fixtures.AutomationHoldDemoID)),
 		Steps: steps(telegramVia(nil, "  ")),
@@ -94,7 +95,7 @@ func TestABlankTelegramStepIsRefusedAtPublish(t *testing.T) {
 
 func TestTelegramEventsStartExitAndCompleteButMessageSentDoesNot(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	m := testhelper.Module[*automations.Module](env)
 	goal := systemevent.TelegramReceived
 
@@ -122,7 +123,7 @@ func TestTelegramEventsStartExitAndCompleteButMessageSentDoesNot(t *testing.T) {
 // starts, exits, completes or wakes on it.
 func TestTelegramUnboundStartsExitsCompletesAndWakesNoAutomation(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	m := testhelper.Module[*automations.Module](env)
 	unbound := eventmatcher.Matcher{Action: systemevent.TelegramUnbound}
 	bound := automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: systemevent.TelegramBound}}
@@ -145,7 +146,7 @@ func TestTelegramUnboundStartsExitsCompletesAndWakesNoAutomation(t *testing.T) {
 
 func TestPublishIsRefusedForACaptionOverTheLimitAsWritten(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	m := testhelper.Module[*automations.Module](env)
 	step := telegramVia(nil, strings.Repeat("a", 1025))
 	step.ImageURL = "https://cdn.example.com/a.png"
@@ -162,7 +163,7 @@ func TestPublishIsRefusedForACaptionOverTheLimitAsWritten(t *testing.T) {
 
 func TestATelegramStepRefusesABadImageAndBadButtons(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	m := testhelper.Module[*automations.Module](env)
 	cases := map[string]func(*automationstep.Telegram){
 		"an http image": func(st *automationstep.Telegram) { st.ImageURL = "http://cdn.example.com/a.png" },
@@ -185,7 +186,7 @@ func TestATelegramStepRefusesABadImageAndBadButtons(t *testing.T) {
 // refusals, reported against the field of the Step that holds them.
 func TestATelegramStepRefusesItsBoundsAtTheirFields(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	m := testhelper.Module[*automations.Module](env)
 	cases := map[string]struct {
 		edit  func(*automationstep.Telegram)

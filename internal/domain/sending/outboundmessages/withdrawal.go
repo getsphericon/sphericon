@@ -7,9 +7,9 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqljson"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
 
@@ -37,7 +37,7 @@ func OfDestination(channel channels.Channel, destination string) predicate.Outbo
 // ForgetEngagement clears the opened and clicked stamps of the messages ids names whose tracking was
 // withdrawn: what a refusal deletes of them (ADR 0120). A message still tracked keeps its stamps,
 // so a call on the wrong messages takes nothing.
-func (m *Messages) ForgetEngagement(ctx context.Context, s *ent.Scoped, ids []int64) error {
+func (m *Messages) ForgetEngagement(ctx context.Context, s *scoped.Scoped, ids []int64) error {
 	if len(ids) == 0 {
 		return nil
 	}

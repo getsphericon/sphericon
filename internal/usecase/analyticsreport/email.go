@@ -6,8 +6,8 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/samber/lo"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/aggregates"
 	"github.com/getsphericon/sphericon/internal/kernel/ratio"
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
@@ -51,11 +51,11 @@ type emailRow struct {
 }
 
 // Email computes the email report for the Workspace behind s over the window.
-func (m *UseCase) Email(ctx context.Context, s *ent.Scoped, p reportday.Period) (*EmailReport, error) {
+func (m *UseCase) Email(ctx context.Context, s *scoped.Scoped, p reportday.Period) (*EmailReport, error) {
 	return readOver(ctx, m, s, p, emailIn)
 }
 
-func emailIn(ctx context.Context, s *ent.Scoped, days reportday.Window) (*EmailReport, error) {
+func emailIn(ctx context.Context, s *scoped.Scoped, days reportday.Window) (*EmailReport, error) {
 	hygiene, err := listHygieneIn(ctx, s, days)
 	if err != nil {
 		return nil, err
@@ -76,7 +76,7 @@ func emailIn(ctx context.Context, s *ent.Scoped, days reportday.Window) (*EmailR
 }
 
 // emailCounts is email's rows of w: the shared counts and the cohort's opens.
-func emailCounts(ctx context.Context, s *ent.Scoped, w reportday.Window) ([]emailRow, error) {
+func emailCounts(ctx context.Context, s *scoped.Scoped, w reportday.Window) ([]emailRow, error) {
 	opened := ownCount{alias: "opened", matching: outboundmessage.OpenedAtNotNil(), ofCohort: true}
 	return channelCounts[emailRow](ctx, s, []channels.Channel{channels.Email}, w, opened)
 }
@@ -94,13 +94,13 @@ func (h listHygiene) plus(o listHygiene) listHygiene {
 }
 
 // listHygieneIn is the stamps of each period of days, from one read over both.
-func listHygieneIn(ctx context.Context, s *ent.Scoped, days reportday.Window) (pair[listHygiene], error) {
+func listHygieneIn(ctx context.Context, s *scoped.Scoped, days reportday.Window) (pair[listHygiene], error) {
 	byDay, err := listHygieneByDay(ctx, s, days.WithPrevious())
 	return pairOf(days, byDay, listHygiene.plus), err
 }
 
 // listHygieneByDay reads the stamps by the Report day their email was sent.
-func listHygieneByDay(ctx context.Context, s *ent.Scoped, w reportday.Window) (map[string]listHygiene, error) {
+func listHygieneByDay(ctx context.Context, s *scoped.Scoped, w reportday.Window) (map[string]listHygiene, error) {
 	type dayRow struct {
 		Day        string `sql:"day"`
 		Bounced    int    `sql:"bounced"`

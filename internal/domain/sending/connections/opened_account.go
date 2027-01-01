@@ -9,6 +9,7 @@ import (
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
@@ -39,16 +40,16 @@ type OpenedAccount struct {
 var ErrSettingsUnopened = errors.New("connections: stored settings cannot be opened")
 
 // Authorize opens the account of a Connection, a paused one too.
-func (m *Module) Authorize(ctx context.Context, s *ent.Scoped, id int64) (OpenedAccount, error) {
+func (m *Module) Authorize(ctx context.Context, s *scoped.Scoped, id int64) (OpenedAccount, error) {
 	return m.authorize(ctx, s, id, false)
 }
 
 // AuthorizeToSend is Authorize for a send: a paused Connection is ErrNotFound.
-func (m *Module) AuthorizeToSend(ctx context.Context, s *ent.Scoped, id int64) (OpenedAccount, error) {
+func (m *Module) AuthorizeToSend(ctx context.Context, s *scoped.Scoped, id int64) (OpenedAccount, error) {
 	return m.authorize(ctx, s, id, true)
 }
 
-func (m *Module) authorize(ctx context.Context, s *ent.Scoped, id int64, active bool) (OpenedAccount, error) {
+func (m *Module) authorize(ctx context.Context, s *scoped.Scoped, id int64, active bool) (OpenedAccount, error) {
 	row, err := readAccount(ctx, s, id, active)
 	if err != nil {
 		return OpenedAccount{}, err
@@ -59,9 +60,9 @@ func (m *Module) authorize(ctx context.Context, s *ent.Scoped, id int64, active 
 // AuthorizePrepared is Authorize for an account that is not saved yet, so that its Provider can be
 // asked about its first sender before the transaction that inserts both. An account whose identity
 // another one holds is refused here, before the Provider is asked; the insert checks it again.
-func (m *Module) AuthorizePrepared(ctx context.Context, s *ent.Scoped, p *PreparedAccount) (OpenedAccount, error) {
+func (m *Module) AuthorizePrepared(ctx context.Context, s *scoped.Scoped, p *PreparedAccount) (OpenedAccount, error) {
 	if p.identity != "" {
-		err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+		err := m.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 			return m.refuseClaimed(ctx, ts, p.setup, p.authorization, 0)
 		})
 		if err != nil {

@@ -8,7 +8,7 @@ package membershipsunchecked
 import (
 	"context"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 )
@@ -30,7 +30,7 @@ func New(ms *memberships.Module, bus *events.Bus) *Module {
 // lets the only Owner go too, for User deletion of a Workspace that is in its deletion window
 // (ADR 0050): nobody is left to hand it to, and the Workspace is erased on schedule. The User is the
 // actor of the `membership.delete` Audit entry, published in the bus transaction ts is bound to.
-func (m *Module) LeaveDoomedWorkspaceIn(ctx context.Context, ts *ent.Scoped, userID int64) error {
+func (m *Module) LeaveDoomedWorkspaceIn(ctx context.Context, ts *scoped.Scoped, userID int64) error {
 	self, err := m.memberships.LockSelfIn(ctx, ts, userID)
 	if err != nil {
 		return err

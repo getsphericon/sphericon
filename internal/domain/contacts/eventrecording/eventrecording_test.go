@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventrecording"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
@@ -34,7 +35,7 @@ func TestRecordAttachesEventToExistingContactByAlias(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := newModule(env)
 
-	err := m.Record(t.Context(), env.DB.Scoped(fixtures.AcmeID), []eventrecording.Input{
+	err := m.Record(t.Context(), scoped.New(env.DB, fixtures.AcmeID), []eventrecording.Input{
 		{SubjectID: "s-1", Action: "page_view", Email: new("ALICE@example.com")},
 		{SubjectID: "nobody", Action: "signup", Email: new("nobody@example.com"), Backfill: true, OccurredAt: testNow.Add(-time.Hour)},
 		{Action: "page_view", Email: new("alice@example.com")},
@@ -54,7 +55,7 @@ func TestRecordCarriesPropertiesVerbatim(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := newModule(env)
 
-	require.NoError(t, m.Record(t.Context(), env.DB.Scoped(fixtures.AcmeID), []eventrecording.Input{
+	require.NoError(t, m.Record(t.Context(), scoped.New(env.DB, fixtures.AcmeID), []eventrecording.Input{
 		{SubjectID: "s", Action: "added_to_cart", Properties: map[string]any{"sku": "A1"}},
 	}))
 

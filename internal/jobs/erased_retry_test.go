@@ -12,6 +12,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
@@ -46,7 +47,7 @@ func assertGivenUpErased(t *testing.T, message *ent.OutboundMessage, cause strin
 func eraseDuring(ctx context.Context, t *testing.T, env *testhelper.TestEnv, workspaceID, contactID int64) {
 	t.Helper()
 	// test writes: the Erasure between two attempts, or during one, is the operation under test: every caller asserts the message it leaves is settled
-	require.NoError(t, testhelper.Module[*contacterasure.UseCase](env).Erase(ctx, env.DB.Scoped(workspaceID),
+	require.NoError(t, testhelper.Module[*contacterasure.UseCase](env).Erase(ctx, scoped.New(env.DB, workspaceID),
 		contacterasure.Identifier{ContactID: contactID}, contacterasure.Requester{Kind: contactevents.RequestedByAPIToken}))
 }
 
@@ -116,7 +117,7 @@ func TestAStepAnErasureOvertakesSettlesTheMessage(t *testing.T) {
 	env := testhelper.Setup(t)
 	mailbox := newMailbox()
 	runID := int64(fixtures.AutomationRunJobsEmailsThenTagRetryingID)
-	erasesFirst := func(ctx context.Context, _ *ent.Scoped, _ int64, effect automations.Effect) error {
+	erasesFirst := func(ctx context.Context, _ *scoped.Scoped, _ int64, effect automations.Effect) error {
 		eraseDuring(ctx, t, env, fixtures.AcmeID, fixtures.ContactNoahID)
 		return effect(ctx, nil)
 	}
@@ -135,7 +136,7 @@ func TestARetryOfAConfirmationEmailAfterAnErasureSettlesTheMessage(t *testing.T)
 	requests := confirmationrequests.New(env.Bus, nil, newMod(env, resolvingTo(mailbox.sender)), nil, nil, time.Now)
 
 	// test writes: the retry of the email whose Contact is gone is the operation under test: it must settle the message
-	out := requests.Deliver(t.Context(), env.DB.Scoped(fixtures.SqConfirmerID), confirmationrequests.SendArgs{
+	out := requests.Deliver(t.Context(), scoped.New(env.DB, fixtures.SqConfirmerID), confirmationrequests.SendArgs{
 		WorkspaceID: fixtures.SqConfirmerID, ContactID: missingContactID, AskedBy: outboundmessages.AskedByWorkspace, Request: "erased",
 	}, jobrun.Attempt{Number: 2, Limit: confirmationrequests.Attempts})
 
@@ -151,7 +152,7 @@ func TestARetryOfAPreferenceLinkAfterAnErasureSettlesTheMessage(t *testing.T) {
 	requests := preferencerequests.New(env.Bus, nil, newMod(env, resolvingTo(mailbox.sender)))
 
 	// test writes: the retry of the link whose Contact is gone is the operation under test: it must settle the message
-	out := requests.Deliver(t.Context(), env.DB.Scoped(fixtures.SqConfirmerID), preferencerequests.SendArgs{
+	out := requests.Deliver(t.Context(), scoped.New(env.DB, fixtures.SqConfirmerID), preferencerequests.SendArgs{
 		WorkspaceID: fixtures.SqConfirmerID, ContactID: missingContactID, Request: "erased",
 		Channel: channels.Email, Destination: "erased@example.com",
 	}, jobrun.Attempt{Number: 2, Limit: 10})
@@ -168,7 +169,7 @@ func TestAConfirmationEmailAnErasureOvertakesSettlesTheMessage(t *testing.T) {
 	read := &ent.Contact{ID: missingContactID, WorkspaceID: fixtures.SqConfirmerID}
 
 	// test writes: the retry whose Contact went after it was read is the operation under test: it must settle the message
-	out := newMod(env, resolvingTo(mailbox.sender)).SendQueued(t.Context(), env.DB.Scoped(fixtures.SqConfirmerID),
+	out := newMod(env, resolvingTo(mailbox.sender)).SendQueued(t.Context(), scoped.New(env.DB, fixtures.SqConfirmerID),
 		outboundmessages.Confirmation(outboundmessages.ConfirmationMessage{Request: "erased", Contact: read, AskedBy: outboundmessages.AskedByWorkspace}),
 		jobrun.Attempt{Number: 2, Limit: confirmationrequests.Attempts})
 
@@ -187,7 +188,7 @@ func TestAShutdownWhileSettlingAnErasedConfirmationEmailIsNoFailure(t *testing.T
 	env.Unscoped.OutboundMessage.Intercept(testhelper.Interrupting(shutdown))
 
 	// test writes: the last attempt a shutdown interrupts is the operation under test: it must not end the job
-	out := requests.Deliver(ctx, env.DB.Scoped(fixtures.SqConfirmerID), confirmationrequests.SendArgs{
+	out := requests.Deliver(ctx, scoped.New(env.DB, fixtures.SqConfirmerID), confirmationrequests.SendArgs{
 		WorkspaceID: fixtures.SqConfirmerID, ContactID: missingContactID, AskedBy: outboundmessages.AskedByWorkspace, Request: "erased",
 	}, jobrun.Attempt{Number: confirmationrequests.Attempts, Limit: confirmationrequests.Attempts})
 

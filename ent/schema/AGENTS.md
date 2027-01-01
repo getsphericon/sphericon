@@ -29,7 +29,7 @@
   `WorkspaceMixin` (`broadcast_author.go`), its unique index of unapproved
   rows NULLS NOT DISTINCT (`entsql.IndexNullsNotDistinct()`); the generation refuses one without the other. The scoped client
   records the scope's Author there in the transaction of a write that creates the row or changes an
-  `Authored` field (`ent/template/scoped_author.tmpl`); a lifecycle field is never `Authored`. A
+  `Authored` field (`ent/template/scoped/author.tmpl`); a lifecycle field is never `Authored`. A
   part of an object kept in rows of its own (a Versioned definition's version, a version's child
   rows) is `AuthoredThrough{Edge}` the required unique edge to the entity it belongs to, and records
   its authors in that entity's table (`automation_author.go`).

@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/secondfactors"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
@@ -22,7 +23,7 @@ import (
 func TestOfReadsTheWorkspaceWithItsHolds(t *testing.T) {
 	env, _ := testhelper.SetupInStaffHoldWindow(t)
 
-	sum, err := testhelper.Module[*workspaceview.UseCase](env).Of(t.Context(), env.DB.Scoped(fixtures.AcmeID))
+	sum, err := testhelper.Module[*workspaceview.UseCase](env).Of(t.Context(), scoped.New(env.DB, fixtures.AcmeID))
 
 	require.NoError(t, err)
 	assert.Equal(t, int64(fixtures.AcmeID), sum.Workspace.ID)

@@ -9,6 +9,7 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
@@ -52,7 +53,7 @@ func (EmailContent) Channel() channels.Channel { return channels.Email }
 // leave sphericon (a Test inbox), whose default From reaches no one. The email lint reads it as the
 // message's sender (ADR 0188), and a sender the lint cannot read never fails the save or the review
 // it runs in; any other failure to build the sender is the error.
-func (m *Module) EmailFrom(ctx context.Context, s *ent.Scoped, integrationID *int64, own emailaddress.Address) (emailaddress.Address, error) {
+func (m *Module) EmailFrom(ctx context.Context, s *scoped.Scoped, integrationID *int64, own emailaddress.Address) (emailaddress.Address, error) {
 	if own != "" {
 		return own, nil
 	}
@@ -82,7 +83,7 @@ func (m *Module) EmailFrom(ctx context.Context, s *ent.Scoped, integrationID *in
 // integrationID names (EmailFrom: its own, else the Integration's) checked as its sender. A Broadcast
 // and an Automation's email step are linted by it; a message that cannot render is the report's
 // Error.
-func (m *Module) LintEmail(ctx context.Context, s *ent.Scoped, content EmailContent, integrationID *int64) (emailrender.Report, error) {
+func (m *Module) LintEmail(ctx context.Context, s *scoped.Scoped, content EmailContent, integrationID *int64) (emailrender.Report, error) {
 	return NewEmailLinter(m, s).Lint(ctx, content, integrationID)
 }
 
@@ -90,7 +91,7 @@ func (m *Module) LintEmail(ctx context.Context, s *ent.Scoped, content EmailCont
 // once, and the sender once per Integration and From address. It serves one operation.
 type EmailLinter struct {
 	m      *Module
-	s      *ent.Scoped
+	s      *scoped.Scoped
 	kit    *brandkits.Kit
 	fromOf map[senderChoice]emailaddress.Address
 }
@@ -103,7 +104,7 @@ type senderChoice struct {
 }
 
 // NewEmailLinter returns a linter of the emails of the scope s.
-func NewEmailLinter(m *Module, s *ent.Scoped) *EmailLinter {
+func NewEmailLinter(m *Module, s *scoped.Scoped) *EmailLinter {
 	return &EmailLinter{m: m, s: s, fromOf: map[senderChoice]emailaddress.Address{}}
 }
 
@@ -133,7 +134,7 @@ func (l *EmailLinter) Lint(ctx context.Context, content EmailContent, integratio
 // Integration's EmailSender, which holds the Sending-domain gate and DKIM signing (ADR 0010, 0015).
 type emailChannel struct{ m *Module }
 
-func (emailChannel) adapter(ctx context.Context, s *ent.Scoped, routes *Routing, integ *ent.Integration) (Adapter, error) {
+func (emailChannel) adapter(ctx context.Context, s *scoped.Scoped, routes *Routing, integ *ent.Integration) (Adapter, error) {
 	sender, err := routes.senders.EmailSender(ctx, s, integ)
 	if err != nil {
 		return nil, err
@@ -143,7 +144,7 @@ func (emailChannel) adapter(ctx context.Context, s *ent.Scoped, routes *Routing,
 
 // targets is the Request's Destination, the one address the message goes to; none for a Contact
 // with no email.
-func (emailChannel) targets(_ context.Context, _ *ent.Scoped, _ Request, _ Route, dest string) ([]target, error) {
+func (emailChannel) targets(_ context.Context, _ *scoped.Scoped, _ Request, _ Route, dest string) ([]target, error) {
 	return destinationTarget(dest), nil
 }
 
@@ -157,13 +158,13 @@ func destinationTarget(dest string) []target {
 }
 
 // unreachable: an email address is no Binding, and no email adapter reports one gone.
-func (emailChannel) unreachable(context.Context, *ent.Scoped, *send, target, int64) (skipreason.Reason, error) {
+func (emailChannel) unreachable(context.Context, *scoped.Scoped, *send, target, int64) (skipreason.Reason, error) {
 	return "", nil
 }
 
 // optedOut: no email adapter reports a person's stop at send time; a complaint or an unsubscribe
 // reaches the Workspace by its own path.
-func (emailChannel) optedOut(context.Context, *ent.Scoped, int64, stopObservation) error {
+func (emailChannel) optedOut(context.Context, *scoped.Scoped, int64, stopObservation) error {
 	return nil
 }
 
@@ -171,7 +172,7 @@ func (emailChannel) optedOut(context.Context, *ent.Scoped, int64, stopObservatio
 // asks for a Transactional one.
 func (emailChannel) tracks(req Request) bool { return req.Track }
 
-func (c emailChannel) render(ctx context.Context, s *ent.Scoped, in rendering, tracked bool) (any, error) {
+func (c emailChannel) render(ctx context.Context, s *scoped.Scoped, in rendering, tracked bool) (any, error) {
 	return c.m.renderEmail(ctx, s, in, tracked)
 }
 
@@ -233,7 +234,7 @@ func emailContentOf(content Content) (EmailContent, error) {
 // unsubscribe footer and the one-click header, and the open/click tracking when tracked. A
 // contentError is deterministic for this message, so the caller records it as Failed; any other
 // error is not the message's and is returned to be retried. From and To are the adapter's.
-func (m *Module) renderEmail(ctx context.Context, s *ent.Scoped, in rendering, tracked bool) (messaging.EmailMessage, error) {
+func (m *Module) renderEmail(ctx context.Context, s *scoped.Scoped, in rendering, tracked bool) (messaging.EmailMessage, error) {
 	req, messageID, ws := in.req, in.messageID, in.ws
 	switch req.Kind() {
 	case messagekind.Preference:
@@ -320,7 +321,7 @@ func (m *Module) renderEmail(ctx context.Context, s *ent.Scoped, in rendering, t
 
 // trackerFor is the Tracker a message's links are built on: the Workspace's serving Tracking domain
 // when it has one (ADR 0038), else the Instance's own host. Without a Tracker it is ErrNoTracker.
-func (m *Links) trackerFor(ctx context.Context, s *ent.Scoped) (*messagetoken.Tracker, error) {
+func (m *Links) trackerFor(ctx context.Context, s *scoped.Scoped) (*messagetoken.Tracker, error) {
 	if m.tracker == nil {
 		return nil, ErrNoTracker
 	}
@@ -349,7 +350,7 @@ func (a emailAdapter) DeliversOutside() bool { return messaging.DeliversOutside(
 // signer. Only a sender that delivers outside needs it on a verified Sending domain: nothing a
 // sender that keeps its mail sends can reach anyone under a domain the Workspace does not own
 // (ADR 0058).
-func (a emailAdapter) prepare(ctx context.Context, s *ent.Scoped, content Content) (sendAs, holdreason.Reason, error) {
+func (a emailAdapter) prepare(ctx context.Context, s *scoped.Scoped, content Content) (sendAs, holdreason.Reason, error) {
 	email, err := emailContentOf(content)
 	if err != nil {
 		return sendAs{}, "", err
@@ -405,7 +406,7 @@ func (emailAdapter) classify(err error) error {
 }
 
 // publishConfirmedDelivery records the observation when the provider confirmed delivery on acceptance.
-func (m *Module) publishConfirmedDelivery(ctx context.Context, s *ent.Scoped, f sentFact) error {
+func (m *Module) publishConfirmedDelivery(ctx context.Context, s *scoped.Scoped, f sentFact) error {
 	switch f.req.Channel() {
 	case channels.SMS, channels.WhatsApp, channels.Telegram:
 		return nil

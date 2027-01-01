@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -29,7 +30,7 @@ func TestATriggeredEnrollmentCopiesItsEventsActionAndProperties(t *testing.T) {
 	ev := eventOf(t, env, fixtures.EventPaymentFailedID)
 	in := automations.OnEventInput{ContactID: fixtures.ContactPaymentFailedID, Event: ev}
 
-	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), env.DB.Scoped(fixtures.AcmeID), in))
+	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), scoped.New(env.DB, fixtures.AcmeID), in))
 
 	runs := runsOf(t, env, fixtures.AutomationPaymentRecoveryID, fixtures.ContactPaymentFailedID)
 	sources := runSources(runs)
@@ -46,7 +47,7 @@ func TestAnEventOverTheBoundGivesNoPropertiesToCopy(t *testing.T) {
 		SourceID: eventOf(t, env, fixtures.EventRuleUrlOversizedID).SourceID,
 	}
 
-	_, err := testhelper.Module[*automations.StepExecution](env).EnrollOnRule(t.Context(), env.DB.Scoped(fixtures.AcmeID), in)
+	_, err := testhelper.Module[*automations.StepExecution](env).EnrollOnRule(t.Context(), scoped.New(env.DB, fixtures.AcmeID), in)
 
 	require.NoError(t, err)
 	runs := runsOf(t, env, fixtures.AutomationPaymentRecoveryID, fixtures.ContactPaymentFailedID)
@@ -63,7 +64,7 @@ func TestAnEventWithoutItsTimeIsRefused(t *testing.T) {
 	ev.OccurredAt = time.Time{}
 	in := automations.OnEventInput{ContactID: fixtures.ContactPaymentFailedID, Event: ev}
 
-	err := testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), env.DB.Scoped(fixtures.AcmeID), in)
+	err := testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), scoped.New(env.DB, fixtures.AcmeID), in)
 
 	require.ErrorContains(t, err, "the Event has no occurred_at")
 	runs := runsOf(t, env, fixtures.AutomationPaymentRecoveryID, fixtures.ContactPaymentFailedID)

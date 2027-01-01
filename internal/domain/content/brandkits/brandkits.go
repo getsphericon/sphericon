@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/brandkit"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/brandkitbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
@@ -59,7 +60,7 @@ type Input struct {
 // false. A page or a message that is in the Workspace's brand as it stands (the confirmation email
 // and its page, ADR 0013) reads it live, unlike a message authored under it; the lint of ADR 0040
 // compares a message to its Brand.
-func (m *Module) Get(ctx context.Context, s *ent.Scoped) (Kit, error) {
+func (m *Module) Get(ctx context.Context, s *scoped.Scoped) (Kit, error) {
 	row, err := s.BrandKit().Query().Only(ctx)
 	if ent.IsNotFound(err) {
 		return Defaults(), nil
@@ -73,7 +74,7 @@ func (m *Module) Get(ctx context.Context, s *ent.Scoped) (Kit, error) {
 // StyleOr is the style a message is written with (ADR 0218): style when the write gives one, else
 // the Workspace's Brand kit's as it is now (its defaults while none is saved), which the message
 // then keeps.
-func (m *Module) StyleOr(ctx context.Context, s *ent.Scoped, style *emailblocks.Style) (emailblocks.Style, error) {
+func (m *Module) StyleOr(ctx context.Context, s *scoped.Scoped, style *emailblocks.Style) (emailblocks.Style, error) {
 	if style != nil {
 		return *style, nil
 	}
@@ -98,7 +99,7 @@ type PreviewInput struct {
 // (a Template's, a Broadcast's, a Step's): the same render (emailrender.Build), in the style
 // StyleOr gives. It writes nothing. A document or style the Email blocks refuse is the save's
 // refusal, a *validation.FieldsError naming every violation by its path.
-func (m *Module) Preview(ctx context.Context, s *ent.Scoped, in PreviewInput) (string, error) {
+func (m *Module) Preview(ctx context.Context, s *scoped.Scoped, in PreviewInput) (string, error) {
 	style, err := m.StyleOr(ctx, s, in.Style)
 	if err != nil {
 		return "", err
@@ -148,7 +149,7 @@ var _ = db.Declare(
 // updates the row conditional on its revision: the loser of two first saves made on revision 1
 // finds revision 2 and is ErrRevisionChanged, not a silent overwrite, so only one save is First. A
 // save that names no revision may be the first too, and one a save beat to the row writes over it.
-func (m *Module) SaveIn(ctx context.Context, ts *ent.Scoped, prepared PreparedSave) (SaveResult, error) {
+func (m *Module) SaveIn(ctx context.Context, ts *scoped.Scoped, prepared PreparedSave) (SaveResult, error) {
 	in := prepared.input
 	if in.Revision == nil || *in.Revision == Defaults().Revision {
 		create := ts.BrandKit().Create().

@@ -88,6 +88,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/rulefiring"
 	"github.com/getsphericon/sphericon/ent/ruleversion"
 	"github.com/getsphericon/sphericon/ent/ruleversiontrigger"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/segment"
 	"github.com/getsphericon/sphericon/ent/segmentauthor"
 	"github.com/getsphericon/sphericon/ent/segmenterasure"
@@ -200,7 +201,7 @@ func (m *UseCase) eraseWorkspace(ctx context.Context, id int64) (bool, error) {
 		}
 		// The removal the Analytics store applies to its copy of the Workspace (ADR 0347), in the
 		// transaction that tombstones it.
-		return m.analytics.RecordWorkspace(ctx, tx.Scoped(id))
+		return m.analytics.RecordWorkspace(ctx, scoped.New(tx, id))
 	})
 	return erased, err
 }
@@ -210,7 +211,7 @@ func (m *UseCase) erasePass(ctx context.Context, id int64) (int, error) {
 	// The bus's journal also holds Instance facts, so it has no required Workspace mixin
 	// or scoped table wrapper. Its owner drains this Workspace's history in bounded transactions.
 	total, err := drain.Batches(eraseBatch, func() (int, error) {
-		return m.bus.EraseWorkspaceJournalBatch(ctx, m.client.Scoped(id), eraseBatch)
+		return m.bus.EraseWorkspaceJournalBatch(ctx, scoped.New(m.client, id), eraseBatch)
 	})
 	if err != nil {
 		return total, err
@@ -218,7 +219,7 @@ func (m *UseCase) erasePass(ctx context.Context, id int64) (int, error) {
 	for _, step := range m.eraseSteps() {
 		removed, err := drain.Batches(eraseBatch, func() (int, error) {
 			removed := 0
-			err := m.bus.WithinScopedTx(ctx, m.client.Scoped(id), func(s *ent.Scoped) error {
+			err := m.bus.WithinScopedTx(ctx, scoped.New(m.client, id), func(s *scoped.Scoped) error {
 				rows, err := step.ids(ctx, s, eraseBatch)
 				if err != nil || len(rows) == 0 {
 					return err
@@ -240,8 +241,8 @@ func (m *UseCase) erasePass(ctx context.Context, id int64) (int, error) {
 // to limit of the Workspace's rows, remove deletes those by id and queues the work the commit calls
 // for.
 type eraseStep struct {
-	ids    func(ctx context.Context, s *ent.Scoped, limit int) ([]int64, error)
-	remove func(ctx context.Context, s *ent.Scoped, ids []int64) error
+	ids    func(ctx context.Context, s *scoped.Scoped, limit int) ([]int64, error)
+	remove func(ctx context.Context, s *scoped.Scoped, ids []int64) error
 }
 
 // rowQuery is the scoped Query builder of one entity: the part an erase step needs.
@@ -258,28 +259,28 @@ type rowDelete[D, P any] interface {
 }
 
 // stepOf is the erase step of one entity: table is its scoped wrapper (a method expression such as
-// (*ent.Scoped).Contact), whose Query lists the rows and whose Delete removes the ones idIn names
+// (*scoped.Scoped).Contact), whose Query lists the rows and whose Delete removes the ones idIn names
 // (contact.IDIn).
 func stepOf[W interface {
 	Query() Q
 	Delete() D
-}, Q rowQuery[Q], D rowDelete[D, P], P any](table func(*ent.Scoped) W, idIn func(...int64) P) eraseStep {
-	return eraseStepOf(func(s *ent.Scoped) Q { return table(s).Query() }, func(s *ent.Scoped) D { return table(s).Delete() }, idIn)
+}, Q rowQuery[Q], D rowDelete[D, P], P any](table func(*scoped.Scoped) W, idIn func(...int64) P) eraseStep {
+	return eraseStepOf(func(s *scoped.Scoped) Q { return table(s).Query() }, func(s *scoped.Scoped) D { return table(s).Delete() }, idIn)
 }
 
 // keptStepOf is the erase step of a discardable or an archivable entity (ADR 0100): every names
-// the query that sees its discarded or archived rows too ((*ent.RuleScoped).QueryWithDiscarded,
-// QueryWithArchived), and purge the delete that removes them all ((*ent.RuleScoped).Purge).
-func keptStepOf[W any, Q rowQuery[Q], D rowDelete[D, P], P any](table func(*ent.Scoped) W, every func(W) Q, purge func(W) D, idIn func(...int64) P) eraseStep {
-	return eraseStepOf(func(s *ent.Scoped) Q { return every(table(s)) }, func(s *ent.Scoped) D { return purge(table(s)) }, idIn)
+// the query that sees its discarded or archived rows too ((*scoped.RuleScoped).QueryWithDiscarded,
+// QueryWithArchived), and purge the delete that removes them all ((*scoped.RuleScoped).Purge).
+func keptStepOf[W any, Q rowQuery[Q], D rowDelete[D, P], P any](table func(*scoped.Scoped) W, every func(W) Q, purge func(W) D, idIn func(...int64) P) eraseStep {
+	return eraseStepOf(func(s *scoped.Scoped) Q { return every(table(s)) }, func(s *scoped.Scoped) D { return purge(table(s)) }, idIn)
 }
 
-func eraseStepOf[Q rowQuery[Q], D rowDelete[D, P], P any](query func(*ent.Scoped) Q, remove func(*ent.Scoped) D, idIn func(...int64) P) eraseStep {
+func eraseStepOf[Q rowQuery[Q], D rowDelete[D, P], P any](query func(*scoped.Scoped) Q, remove func(*scoped.Scoped) D, idIn func(...int64) P) eraseStep {
 	return eraseStep{
-		ids: func(ctx context.Context, s *ent.Scoped, limit int) ([]int64, error) {
+		ids: func(ctx context.Context, s *scoped.Scoped, limit int) ([]int64, error) {
 			return query(s).Limit(limit).IDs(ctx)
 		},
-		remove: func(ctx context.Context, s *ent.Scoped, ids []int64) error {
+		remove: func(ctx context.Context, s *scoped.Scoped, ids []int64) error {
 			_, err := remove(s).Where(idIn(ids...)).Exec(ctx)
 			return err
 		},
@@ -291,9 +292,9 @@ func eraseStepOf[Q rowQuery[Q], D rowDelete[D, P], P any](query func(*ent.Scoped
 // call under the transaction's locks and runs iff the batch commits. The job treats a file already
 // gone as deleted, so it is safe to retry.
 func (m *UseCase) imageStep() eraseStep {
-	step := stepOf((*ent.Scoped).Image, image.IDIn)
+	step := stepOf((*scoped.Scoped).Image, image.IDIn)
 	removeRows := step.remove
-	step.remove = func(ctx context.Context, s *ent.Scoped, ids []int64) error {
+	step.remove = func(ctx context.Context, s *scoped.Scoped, ids []int64) error {
 		keys, err := m.images.KeysOf(ctx, s, ids)
 		if err != nil {
 			return err
@@ -311,8 +312,8 @@ func (m *UseCase) imageStep() eraseStep {
 // contactStep is the erase step of the Contacts, which counts the rows it deletes as erased by the
 // Instance, once their batch committed (ADR 0260).
 func contactStep() eraseStep {
-	step := stepOf((*ent.Scoped).Contact, contact.IDIn)
-	step.remove = func(ctx context.Context, s *ent.Scoped, ids []int64) error {
+	step := stepOf((*scoped.Scoped).Contact, contact.IDIn)
+	step.remove = func(ctx context.Context, s *scoped.Scoped, ids []int64) error {
 		deleted, err := s.Contact().Delete().Where(contact.IDIn(ids...)).Exec(ctx)
 		if err != nil {
 			return err
@@ -328,7 +329,7 @@ func contactStep() eraseStep {
 func (m *UseCase) invitationStep() eraseStep {
 	return eraseStep{
 		ids: m.invitations.ToEraseIn,
-		remove: func(ctx context.Context, s *ent.Scoped, ids []int64) error {
+		remove: func(ctx context.Context, s *scoped.Scoped, ids []int64) error {
 			return m.invitations.EraseIn(ctx, s, ids)
 		},
 	}
@@ -336,127 +337,127 @@ func (m *UseCase) invitationStep() eraseStep {
 
 // eraseSteps is every Workspace-owned entity in dependency order (children before the
 // rows they reference): the foreign keys are not cascading. A test checks it covers every
-// entity of ent.ScopedEntities. The erase removes the rows itself, whichever module owns the
+// entity of scoped.ScopedEntities. The erase removes the rows itself, whichever module owns the
 // table (ADR 0110): no rule of an owner governs the rows of a Workspace past its window. It
 // deletes through the client, so the ent hooks run.
 func (m *UseCase) eraseSteps() []eraseStep {
 	return []eraseStep{
-		stepOf((*ent.Scoped).TrackingAttempt, trackingattempt.IDIn),
+		stepOf((*scoped.Scoped).TrackingAttempt, trackingattempt.IDIn),
 		// Before the Results, Contacts, Broadcasts, Automations and versions a credit refers to.
-		stepOf((*ent.Scoped).ResultCredit, resultcredit.IDIn),
-		stepOf((*ent.Scoped).ResultRecount, resultrecount.IDIn),
-		stepOf((*ent.Scoped).AuditEntry, auditentry.IDIn),
-		stepOf((*ent.Scoped).Event, event.IDIn),
-		stepOf((*ent.Scoped).DealTurn, dealturn.IDIn),
-		stepOf((*ent.Scoped).HeldOrderEvent, heldorderevent.IDIn),
-		stepOf((*ent.Scoped).OrderFact, orderfact.IDIn),
-		stepOf((*ent.Scoped).OrderFactIdentity, orderfactidentity.IDIn),
-		stepOf((*ent.Scoped).OrderMovement, ordermovement.IDIn),
-		stepOf((*ent.Scoped).OrderReport, orderreport.IDIn),
-		stepOf((*ent.Scoped).Order, order.IDIn),
-		stepOf((*ent.Scoped).CapturedMessage, capturedmessage.IDIn),
-		stepOf((*ent.Scoped).TestSendReceipt, testsendreceipt.IDIn),
-		stepOf((*ent.Scoped).TrackedLink, trackedlink.IDIn),
-		stepOf((*ent.Scoped).FrequencyCount, frequencycount.IDIn),
-		stepOf((*ent.Scoped).OutboundMessage, outboundmessage.IDIn),
-		stepOf((*ent.Scoped).TemplateHold, templatehold.IDIn),
-		stepOf((*ent.Scoped).BroadcastRecipient, broadcastrecipient.IDIn),
-		stepOf((*ent.Scoped).BroadcastAuthor, broadcastauthor.IDIn),
-		stepOf((*ent.Scoped).BroadcastVariant, broadcastvariant.IDIn),
-		stepOf((*ent.Scoped).SegmentAuthor, segmentauthor.IDIn),
+		stepOf((*scoped.Scoped).ResultCredit, resultcredit.IDIn),
+		stepOf((*scoped.Scoped).ResultRecount, resultrecount.IDIn),
+		stepOf((*scoped.Scoped).AuditEntry, auditentry.IDIn),
+		stepOf((*scoped.Scoped).Event, event.IDIn),
+		stepOf((*scoped.Scoped).DealTurn, dealturn.IDIn),
+		stepOf((*scoped.Scoped).HeldOrderEvent, heldorderevent.IDIn),
+		stepOf((*scoped.Scoped).OrderFact, orderfact.IDIn),
+		stepOf((*scoped.Scoped).OrderFactIdentity, orderfactidentity.IDIn),
+		stepOf((*scoped.Scoped).OrderMovement, ordermovement.IDIn),
+		stepOf((*scoped.Scoped).OrderReport, orderreport.IDIn),
+		stepOf((*scoped.Scoped).Order, order.IDIn),
+		stepOf((*scoped.Scoped).CapturedMessage, capturedmessage.IDIn),
+		stepOf((*scoped.Scoped).TestSendReceipt, testsendreceipt.IDIn),
+		stepOf((*scoped.Scoped).TrackedLink, trackedlink.IDIn),
+		stepOf((*scoped.Scoped).FrequencyCount, frequencycount.IDIn),
+		stepOf((*scoped.Scoped).OutboundMessage, outboundmessage.IDIn),
+		stepOf((*scoped.Scoped).TemplateHold, templatehold.IDIn),
+		stepOf((*scoped.Scoped).BroadcastRecipient, broadcastrecipient.IDIn),
+		stepOf((*scoped.Scoped).BroadcastAuthor, broadcastauthor.IDIn),
+		stepOf((*scoped.Scoped).BroadcastVariant, broadcastvariant.IDIn),
+		stepOf((*scoped.Scoped).SegmentAuthor, segmentauthor.IDIn),
 		// Before the Segment versions they pin. Their lists stay at the platforms (ADR 0402).
-		stepOf((*ent.Scoped).AdAudience, adaudience.IDIn),
+		stepOf((*scoped.Scoped).AdAudience, adaudience.IDIn),
 		// What a Warehouse feed wrote stays in the customer's database (ADR 0417).
-		stepOf((*ent.Scoped).WarehouseFeedTable, warehousefeedtable.IDIn),
-		stepOf((*ent.Scoped).WarehouseFeed, warehousefeed.IDIn),
-		stepOf((*ent.Scoped).SegmentVersion, segmentversion.IDIn),
-		stepOf((*ent.Scoped).SegmentErasureCandidate, segmenterasurecandidate.IDIn),
-		stepOf((*ent.Scoped).SegmentErasure, segmenterasure.IDIn),
-		stepOf((*ent.Scoped).EmailTemplateAuthor, emailtemplateauthor.IDIn),
-		stepOf((*ent.Scoped).AutomationAuthor, automationauthor.IDIn),
-		stepOf((*ent.Scoped).AutomationSkippedEntry, automationskippedentry.IDIn),
-		stepOf((*ent.Scoped).AutomationOccurrenceCursor, automationoccurrencecursor.IDIn),
-		stepOf((*ent.Scoped).Notify, notify.IDIn),
-		stepOf((*ent.Scoped).OnsiteFormAuthor, onsiteformauthor.IDIn),
-		stepOf((*ent.Scoped).OnsiteFormDailyFigures, onsiteformdailyfigures.IDIn),
-		stepOf((*ent.Scoped).OnsiteFormDailyStepFigures, onsiteformdailystepfigures.IDIn),
-		stepOf((*ent.Scoped).OnsiteFormVersion, onsiteformversion.IDIn),
-		keptStepOf((*ent.Scoped).OnsiteForm, (*ent.OnsiteFormScoped).QueryWithArchived, (*ent.OnsiteFormScoped).Purge, onsiteform.IDIn),
-		stepOf((*ent.Scoped).RuleFiring, rulefiring.IDIn),
-		stepOf((*ent.Scoped).RuleAuthor, ruleauthor.IDIn),
-		stepOf((*ent.Scoped).RuleVersionTrigger, ruleversiontrigger.IDIn),
-		stepOf((*ent.Scoped).RuleVersion, ruleversion.IDIn),
-		keptStepOf((*ent.Scoped).Rule, (*ent.RuleScoped).QueryWithDiscarded, (*ent.RuleScoped).Purge, rule.IDIn),
-		stepOf((*ent.Scoped).AutomationStepRecord, automationsteprecord.IDIn),
-		stepOf((*ent.Scoped).AutomationRun, automationrun.IDIn),
-		stepOf((*ent.Scoped).AutomationVersion, automationversion.IDIn),
-		stepOf((*ent.Scoped).Visitor, visitor.IDIn),
-		stepOf((*ent.Scoped).EventSourceIdentify, eventsourceidentify.IDIn),
-		stepOf((*ent.Scoped).EventSourceKey, eventsourcekey.IDIn),
-		keptStepOf((*ent.Scoped).EventSourceInput, (*ent.EventSourceInputScoped).QueryWithArchived, (*ent.EventSourceInputScoped).Purge, eventsourceinput.IDIn),
+		stepOf((*scoped.Scoped).WarehouseFeedTable, warehousefeedtable.IDIn),
+		stepOf((*scoped.Scoped).WarehouseFeed, warehousefeed.IDIn),
+		stepOf((*scoped.Scoped).SegmentVersion, segmentversion.IDIn),
+		stepOf((*scoped.Scoped).SegmentErasureCandidate, segmenterasurecandidate.IDIn),
+		stepOf((*scoped.Scoped).SegmentErasure, segmenterasure.IDIn),
+		stepOf((*scoped.Scoped).EmailTemplateAuthor, emailtemplateauthor.IDIn),
+		stepOf((*scoped.Scoped).AutomationAuthor, automationauthor.IDIn),
+		stepOf((*scoped.Scoped).AutomationSkippedEntry, automationskippedentry.IDIn),
+		stepOf((*scoped.Scoped).AutomationOccurrenceCursor, automationoccurrencecursor.IDIn),
+		stepOf((*scoped.Scoped).Notify, notify.IDIn),
+		stepOf((*scoped.Scoped).OnsiteFormAuthor, onsiteformauthor.IDIn),
+		stepOf((*scoped.Scoped).OnsiteFormDailyFigures, onsiteformdailyfigures.IDIn),
+		stepOf((*scoped.Scoped).OnsiteFormDailyStepFigures, onsiteformdailystepfigures.IDIn),
+		stepOf((*scoped.Scoped).OnsiteFormVersion, onsiteformversion.IDIn),
+		keptStepOf((*scoped.Scoped).OnsiteForm, (*scoped.OnsiteFormScoped).QueryWithArchived, (*scoped.OnsiteFormScoped).Purge, onsiteform.IDIn),
+		stepOf((*scoped.Scoped).RuleFiring, rulefiring.IDIn),
+		stepOf((*scoped.Scoped).RuleAuthor, ruleauthor.IDIn),
+		stepOf((*scoped.Scoped).RuleVersionTrigger, ruleversiontrigger.IDIn),
+		stepOf((*scoped.Scoped).RuleVersion, ruleversion.IDIn),
+		keptStepOf((*scoped.Scoped).Rule, (*scoped.RuleScoped).QueryWithDiscarded, (*scoped.RuleScoped).Purge, rule.IDIn),
+		stepOf((*scoped.Scoped).AutomationStepRecord, automationsteprecord.IDIn),
+		stepOf((*scoped.Scoped).AutomationRun, automationrun.IDIn),
+		stepOf((*scoped.Scoped).AutomationVersion, automationversion.IDIn),
+		stepOf((*scoped.Scoped).Visitor, visitor.IDIn),
+		stepOf((*scoped.Scoped).EventSourceIdentify, eventsourceidentify.IDIn),
+		stepOf((*scoped.Scoped).EventSourceKey, eventsourcekey.IDIn),
+		keptStepOf((*scoped.Scoped).EventSourceInput, (*scoped.EventSourceInputScoped).QueryWithArchived, (*scoped.EventSourceInputScoped).Purge, eventsourceinput.IDIn),
 		// After the rows that refer to their Event source.
-		stepOf((*ent.Scoped).EventSource, eventsource.IDIn),
-		stepOf((*ent.Scoped).Confirmation, confirmation.IDIn),
-		stepOf((*ent.Scoped).Unsubscribe, unsubscribe.IDIn),
-		stepOf((*ent.Scoped).ConsentStamp, consentstamp.IDIn),
-		stepOf((*ent.Scoped).WhatsAppUserKey, whatsappuserkey.IDIn),
-		stepOf((*ent.Scoped).EngagementTrackingConsent, engagementtrackingconsent.IDIn),
-		stepOf((*ent.Scoped).Suppression, suppression.IDIn),
-		stepOf((*ent.Scoped).Usage, usage.IDIn),
-		stepOf((*ent.Scoped).Hold, hold.IDIn),
-		stepOf((*ent.Scoped).ConnectionLimiter, connectionlimiter.IDIn),
-		stepOf((*ent.Scoped).IntegrationLimiter, integrationlimiter.IDIn),
-		stepOf((*ent.Scoped).ConnectionSubscriber, connectionsubscriber.IDIn),
-		stepOf((*ent.Scoped).ConnectionImportStream, connectionimportstream.IDIn),
-		stepOf((*ent.Scoped).ConnectionSyncRun, connectionsyncrun.IDIn),
-		stepOf((*ent.Scoped).ConnectionTopicSubscription, connectiontopicsubscription.IDIn),
-		stepOf((*ent.Scoped).SendCapLimiter, sendcaplimiter.IDIn),
-		stepOf((*ent.Scoped).FrequencyCap, frequencycap.IDIn),
-		stepOf((*ent.Scoped).SendingWindow, sendingwindow.IDIn),
-		stepOf((*ent.Scoped).ControlGroupPeriod, controlgroupperiod.IDIn),
-		stepOf((*ent.Scoped).AttentionItem, attentionitem.IDIn),
-		stepOf((*ent.Scoped).AttentionBaseline, attentionbaseline.IDIn),
-		stepOf((*ent.Scoped).WebhookEndpoint, webhookendpoint.IDIn),
-		stepOf((*ent.Scoped).IdentitySecret, identitysecret.IDIn),
+		stepOf((*scoped.Scoped).EventSource, eventsource.IDIn),
+		stepOf((*scoped.Scoped).Confirmation, confirmation.IDIn),
+		stepOf((*scoped.Scoped).Unsubscribe, unsubscribe.IDIn),
+		stepOf((*scoped.Scoped).ConsentStamp, consentstamp.IDIn),
+		stepOf((*scoped.Scoped).WhatsAppUserKey, whatsappuserkey.IDIn),
+		stepOf((*scoped.Scoped).EngagementTrackingConsent, engagementtrackingconsent.IDIn),
+		stepOf((*scoped.Scoped).Suppression, suppression.IDIn),
+		stepOf((*scoped.Scoped).Usage, usage.IDIn),
+		stepOf((*scoped.Scoped).Hold, hold.IDIn),
+		stepOf((*scoped.Scoped).ConnectionLimiter, connectionlimiter.IDIn),
+		stepOf((*scoped.Scoped).IntegrationLimiter, integrationlimiter.IDIn),
+		stepOf((*scoped.Scoped).ConnectionSubscriber, connectionsubscriber.IDIn),
+		stepOf((*scoped.Scoped).ConnectionImportStream, connectionimportstream.IDIn),
+		stepOf((*scoped.Scoped).ConnectionSyncRun, connectionsyncrun.IDIn),
+		stepOf((*scoped.Scoped).ConnectionTopicSubscription, connectiontopicsubscription.IDIn),
+		stepOf((*scoped.Scoped).SendCapLimiter, sendcaplimiter.IDIn),
+		stepOf((*scoped.Scoped).FrequencyCap, frequencycap.IDIn),
+		stepOf((*scoped.Scoped).SendingWindow, sendingwindow.IDIn),
+		stepOf((*scoped.Scoped).ControlGroupPeriod, controlgroupperiod.IDIn),
+		stepOf((*scoped.Scoped).AttentionItem, attentionitem.IDIn),
+		stepOf((*scoped.Scoped).AttentionBaseline, attentionbaseline.IDIn),
+		stepOf((*scoped.Scoped).WebhookEndpoint, webhookendpoint.IDIn),
+		stepOf((*scoped.Scoped).IdentitySecret, identitysecret.IDIn),
 		// Its part of each Invitation, which may admit to other Workspaces (ADR 0411).
 		m.invitationStep(),
-		stepOf((*ent.Scoped).JoinLink, joinlink.IDIn),
-		stepOf((*ent.Scoped).OAuthCode, oauthcode.IDIn),
-		stepOf((*ent.Scoped).APIToken, apitoken.IDIn),
-		stepOf((*ent.Scoped).DownloadLink, downloadlink.IDIn),
-		stepOf((*ent.Scoped).ContactImportChunk, contactimportchunk.IDIn),
-		stepOf((*ent.Scoped).ContactImportReportRow, contactimportreportrow.IDIn),
-		stepOf((*ent.Scoped).ContactImport, contactimport.IDIn),
+		stepOf((*scoped.Scoped).JoinLink, joinlink.IDIn),
+		stepOf((*scoped.Scoped).OAuthCode, oauthcode.IDIn),
+		stepOf((*scoped.Scoped).APIToken, apitoken.IDIn),
+		stepOf((*scoped.Scoped).DownloadLink, downloadlink.IDIn),
+		stepOf((*scoped.Scoped).ContactImportChunk, contactimportchunk.IDIn),
+		stepOf((*scoped.Scoped).ContactImportReportRow, contactimportreportrow.IDIn),
+		stepOf((*scoped.Scoped).ContactImport, contactimport.IDIn),
 		// The rows of an entry and of a load before it.
-		stepOf((*ent.Scoped).AdSpend, adspend.IDIn),
-		stepOf((*ent.Scoped).AdSpendEntry, adspendentry.IDIn),
-		stepOf((*ent.Scoped).AdSpendLoad, adspendload.IDIn),
-		stepOf((*ent.Scoped).AdSpendReading, adspendreading.IDIn),
+		stepOf((*scoped.Scoped).AdSpend, adspend.IDIn),
+		stepOf((*scoped.Scoped).AdSpendEntry, adspendentry.IDIn),
+		stepOf((*scoped.Scoped).AdSpendLoad, adspendload.IDIn),
+		stepOf((*scoped.Scoped).AdSpendReading, adspendreading.IDIn),
 		m.imageStep(),
 		// Before the Broadcasts and Automations a Source may name.
-		stepOf((*ent.Scoped).ContactSource, contactsource.IDIn),
-		keptStepOf((*ent.Scoped).Broadcast, (*ent.BroadcastScoped).QueryWithArchived, (*ent.BroadcastScoped).Purge, broadcast.IDIn),
-		keptStepOf((*ent.Scoped).Automation, (*ent.AutomationScoped).QueryWithArchived, (*ent.AutomationScoped).Purge, automation.IDIn),
-		keptStepOf((*ent.Scoped).Segment, (*ent.SegmentScoped).QueryWithArchived, (*ent.SegmentScoped).Purge, segment.IDIn),
-		stepOf((*ent.Scoped).WorkspaceResult, workspaceresult.IDIn),
+		stepOf((*scoped.Scoped).ContactSource, contactsource.IDIn),
+		keptStepOf((*scoped.Scoped).Broadcast, (*scoped.BroadcastScoped).QueryWithArchived, (*scoped.BroadcastScoped).Purge, broadcast.IDIn),
+		keptStepOf((*scoped.Scoped).Automation, (*scoped.AutomationScoped).QueryWithArchived, (*scoped.AutomationScoped).Purge, automation.IDIn),
+		keptStepOf((*scoped.Scoped).Segment, (*scoped.SegmentScoped).QueryWithArchived, (*scoped.SegmentScoped).Purge, segment.IDIn),
+		stepOf((*scoped.Scoped).WorkspaceResult, workspaceresult.IDIn),
 		// After the Broadcasts and Automations, which belong to a Topic.
-		keptStepOf((*ent.Scoped).Topic, (*ent.TopicScoped).QueryWithArchived, (*ent.TopicScoped).Purge, topic.IDIn),
-		stepOf((*ent.Scoped).EmailTemplate, emailtemplate.IDIn),
-		stepOf((*ent.Scoped).BrandKit, brandkit.IDIn),
-		stepOf((*ent.Scoped).ContactDate, contactdate.IDIn),
+		keptStepOf((*scoped.Scoped).Topic, (*scoped.TopicScoped).QueryWithArchived, (*scoped.TopicScoped).Purge, topic.IDIn),
+		stepOf((*scoped.Scoped).EmailTemplate, emailtemplate.IDIn),
+		stepOf((*scoped.Scoped).BrandKit, brandkit.IDIn),
+		stepOf((*scoped.Scoped).ContactDate, contactdate.IDIn),
 		contactStep(),
-		stepOf((*ent.Scoped).Tag, tag.IDIn),
-		stepOf((*ent.Scoped).CustomField, customfield.IDIn),
-		stepOf((*ent.Scoped).KnownHost, knownhost.IDIn),
+		stepOf((*scoped.Scoped).Tag, tag.IDIn),
+		stepOf((*scoped.Scoped).CustomField, customfield.IDIn),
+		stepOf((*scoped.Scoped).KnownHost, knownhost.IDIn),
 		// The tracking host change log hook records each released host here.
-		stepOf((*ent.Scoped).TrackingDomain, trackingdomain.IDIn),
-		keptStepOf((*ent.Scoped).SendingDomain, (*ent.SendingDomainScoped).QueryWithDiscarded, (*ent.SendingDomainScoped).Purge, sendingdomain.IDIn),
-		keptStepOf((*ent.Scoped).Integration, (*ent.IntegrationScoped).QueryWithDiscarded, (*ent.IntegrationScoped).Purge, integration.IDIn),
-		stepOf((*ent.Scoped).BusinessEventDelivery, businesseventdelivery.IDIn),
-		stepOf((*ent.Scoped).ProviderOAuthAttempt, provideroauthattempt.IDIn),
-		keptStepOf((*ent.Scoped).Connection, (*ent.ConnectionScoped).QueryWithDiscarded, (*ent.ConnectionScoped).Purge, connection.IDIn),
-		stepOf((*ent.Scoped).JoinDomain, joindomain.IDIn),
+		stepOf((*scoped.Scoped).TrackingDomain, trackingdomain.IDIn),
+		keptStepOf((*scoped.Scoped).SendingDomain, (*scoped.SendingDomainScoped).QueryWithDiscarded, (*scoped.SendingDomainScoped).Purge, sendingdomain.IDIn),
+		keptStepOf((*scoped.Scoped).Integration, (*scoped.IntegrationScoped).QueryWithDiscarded, (*scoped.IntegrationScoped).Purge, integration.IDIn),
+		stepOf((*scoped.Scoped).BusinessEventDelivery, businesseventdelivery.IDIn),
+		stepOf((*scoped.Scoped).ProviderOAuthAttempt, provideroauthattempt.IDIn),
+		keptStepOf((*scoped.Scoped).Connection, (*scoped.ConnectionScoped).QueryWithDiscarded, (*scoped.ConnectionScoped).Purge, connection.IDIn),
+		stepOf((*scoped.Scoped).JoinDomain, joindomain.IDIn),
 		// Owner Memberships last: the owner hook advances the feed as they go.
-		stepOf((*ent.Scoped).Membership, membership.IDIn),
+		stepOf((*scoped.Scoped).Membership, membership.IDIn),
 	}
 }

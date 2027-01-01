@@ -9,6 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/visitstart"
 	"github.com/getsphericon/sphericon/internal/infra/eventintake"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -37,7 +38,7 @@ func (c *collection) recordVisit(ctx context.Context, evt CollectEventInput) err
 		Properties: entry.Properties(), OccurredAt: c.happened(evt.OccurredAt),
 		DedupID: events.DedupKey(events.SourceCollect, c.scoped.WorkspaceID(), evt.ClientEventID),
 	}
-	if err := c.module.bus.WithinScopedTx(ctx, c.scoped, func(ts *ent.Scoped) error {
+	if err := c.module.bus.WithinScopedTx(ctx, c.scoped, func(ts *scoped.Scoped) error {
 		return eventintake.Refusal(c.module.bus.ReserveAndPublishIn(ctx, ts, ev, func(ctx context.Context, available bool) (bool, error) {
 			if !available {
 				trackingintake.Duplicate(ctx)
@@ -73,7 +74,7 @@ func (c *collection) recordVisit(ctx context.Context, evt CollectEventInput) err
 // one, inside the transaction ts is bound to and before page itself is published. The visit is of
 // whom page is and happened with it; ctx carries the cause page is published under. A page without
 // a web address starts none.
-func (m *Module) StartVisitIn(ctx context.Context, ts *ent.Scoped, page *events.CollectedEvent) error {
+func (m *Module) StartVisitIn(ctx context.Context, ts *scoped.Scoped, page *events.CollectedEvent) error {
 	entry, ok := visitstart.ReadProperties(page.Properties)
 	if !ok {
 		return nil
@@ -111,7 +112,7 @@ func (m *Module) StartVisitIn(ctx context.Context, ts *ent.Scoped, page *events.
 // activeSince says whether the browser of the Events theirs matches was active from the time from to
 // the time to without a pause of visitstart.Idle. Each step back is the longest the pause allows, so
 // two of them cover at least that time.
-func activeSince(ctx context.Context, s *ent.Scoped, theirs predicate.Event, from, to time.Time) (bool, error) {
+func activeSince(ctx context.Context, s *scoped.Scoped, theirs predicate.Event, from, to time.Time) (bool, error) {
 	for to.Sub(from) >= visitstart.Idle {
 		// A server may name the Contact too, so of its Events only the pages and those of a Visitor say
 		// that its browser was active.
@@ -133,7 +134,7 @@ func activeSince(ctx context.Context, s *ent.Scoped, theirs predicate.Event, fro
 // visitAround is the visit, of the Events theirs matches, that was on at the time at: the last one
 // started by then, if goesOn says it still was, or else the first one within visitstart.Idle after it,
 // for a client may report out of order. It is nil when there is none.
-func visitAround(ctx context.Context, s *ent.Scoped, theirs predicate.Event, at time.Time, goesOn func(started time.Time) (bool, error)) (*visitstart.Entry, error) {
+func visitAround(ctx context.Context, s *scoped.Scoped, theirs predicate.Event, at time.Time, goesOn func(started time.Time) (bool, error)) (*visitstart.Entry, error) {
 	visits := func() *ent.EventQuery { return s.Event().Query().Where(theirs, event.Action(systemevent.VisitStarted)) }
 	row, err := visits().Where(event.OccurredAtLTE(at)).Order(ent.Desc(event.FieldOccurredAt, event.FieldID)).First(ctx)
 	on := false

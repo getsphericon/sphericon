@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -22,7 +23,7 @@ const (
 func clicksByLink(t *testing.T, p reportday.Period) []analyticsreport.LinkClicks {
 	t.Helper()
 	env := testhelper.Setup(t)
-	links, err := newReport(env, env.FixturesNow).ClicksByLink(t.Context(), env.DB.Scoped(fixtures.EventideID), p)
+	links, err := newReport(env, env.FixturesNow).ClicksByLink(t.Context(), scoped.New(env.DB, fixtures.EventideID), p)
 	require.NoError(t, err)
 	return links
 }
@@ -55,7 +56,7 @@ func TestClicksByLinkSplitsEachLinkByTheBroadcastOrAutomationThatCarriedIt(t *te
 func TestClicksByLinkNameAnArchivedBroadcastAndAutomation(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	links, err := newReport(env, env.FixturesNow).ClicksByLink(t.Context(), env.DB.Scoped(fixtures.InEventideArchivedID), reportday.Last(30))
+	links, err := newReport(env, env.FixturesNow).ClicksByLink(t.Context(), scoped.New(env.DB, fixtures.InEventideArchivedID), reportday.Last(30))
 	require.NoError(t, err)
 
 	require.Equal(t, []string{pricing, docs}, linkURLs(links))
@@ -74,7 +75,7 @@ func TestClicksByLinkCountsOnlyTheWindow(t *testing.T) {
 
 func TestClicksByLinkIsEmptyForAWorkspaceWithoutClicks(t *testing.T) {
 	env := testhelper.Setup(t)
-	links, err := newReport(env, env.FixturesNow).ClicksByLink(t.Context(), env.DB.Scoped(fixtures.MailroomID), reportday.Last(90))
+	links, err := newReport(env, env.FixturesNow).ClicksByLink(t.Context(), scoped.New(env.DB, fixtures.MailroomID), reportday.Last(90))
 	require.NoError(t, err)
 	assert.Empty(t, links)
 }

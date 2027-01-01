@@ -6,6 +6,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
@@ -18,7 +19,7 @@ func TestModuleIsConfinedToTheScopedWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*automations.Module](env)
 	ctx := t.Context()
-	acme, globex := env.DB.Scoped(fixtures.AcmeID), env.DB.Scoped(fixtures.GlobexID)
+	acme, globex := scoped.New(env.DB, fixtures.AcmeID), scoped.New(env.DB, fixtures.GlobexID)
 
 	_, err := m.Get(ctx, acme, fixtures.AutomationGlobexID)
 	require.ErrorIs(t, err, automations.ErrNotFound)

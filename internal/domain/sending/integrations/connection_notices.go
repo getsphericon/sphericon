@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
@@ -49,7 +50,7 @@ type ConnectionNow struct {
 // longer holds, or is of a Connection, or an Integration, that Needs attention does not show. An end
 // is answered for whoever was told of its start, whatever Needs attention shows by now. It records
 // nothing: Told does, as the Notices are queued.
-func (m *ConnectionNotices) Tell(ctx context.Context, s *ent.Scoped, ev events.DomainEvent) (*ConnectionNow, error) {
+func (m *ConnectionNotices) Tell(ctx context.Context, s *scoped.Scoped, ev events.DomainEvent) (*ConnectionNow, error) {
 	switch e := ev.(type) {
 	case *sendingevents.ConnectionSendingStopped:
 		stands, err := m.stopStands(ctx, s, e)
@@ -81,7 +82,7 @@ func (m *ConnectionNotices) Tell(ctx context.Context, s *ent.Scoped, ev events.D
 // Told records, on the transaction s that queues the Notices of ev, that the Owners are told of it,
 // so that its end is told to them, and says whether it still holds: false queues nothing. An event
 // with no end to tell always does.
-func (m *ConnectionNotices) Told(ctx context.Context, s *ent.Scoped, ev events.DomainEvent) (bool, error) {
+func (m *ConnectionNotices) Told(ctx context.Context, s *scoped.Scoped, ev events.DomainEvent) (bool, error) {
 	switch e := ev.(type) {
 	case *sendingevents.ConnectionSendingStopped:
 		// A refusal of one Integration ends with its save, which is not told.
@@ -99,7 +100,7 @@ func (m *ConnectionNotices) Told(ctx context.Context, s *ent.Scoped, ev events.D
 // end answers the Connection c for the end of what its Owners were told of: nil when it is deleted
 // or ended says it is not so any more. A paused Connection sends nothing.
 func (m *ConnectionNotices) end(
-	ctx context.Context, s *ent.Scoped, c sendingevents.Connection, ended func(providerlimit.Standing) bool,
+	ctx context.Context, s *scoped.Scoped, c sendingevents.Connection, ended func(providerlimit.Standing) bool,
 ) (*ConnectionNow, error) {
 	row, err := m.connections.Kept(ctx, s, c.ConnectionID)
 	if err != nil || row == nil || !ended(providerlimit.StandingOf(row)) {
@@ -131,7 +132,7 @@ func holding(reason holdreason.Reason) predicate.ConnectionProviderState {
 	return connectionproviderstate.ConnectionID(0)
 }
 
-func (m *ConnectionNotices) stopStands(ctx context.Context, s *ent.Scoped, e *sendingevents.ConnectionSendingStopped) (bool, error) {
+func (m *ConnectionNotices) stopStands(ctx context.Context, s *scoped.Scoped, e *sendingevents.ConnectionSendingStopped) (bool, error) {
 	if e.IntegrationID != 0 {
 		refused, err := m.attention.Refused(ctx, s)
 		return slices.ContainsFunc(refused, func(row *ent.Integration) bool {
@@ -144,7 +145,7 @@ func (m *ConnectionNotices) stopStands(ctx context.Context, s *ent.Scoped, e *se
 
 // now reads what the event of a change of c does not carry: the page it is looked after on and
 // whether anything sends through it.
-func (m *ConnectionNotices) now(ctx context.Context, s *ent.Scoped, c sendingevents.Connection) (*ConnectionNow, error) {
+func (m *ConnectionNotices) now(ctx context.Context, s *scoped.Scoped, c sendingevents.Connection) (*ConnectionNow, error) {
 	sends, err := m.connections.SendsThrough(ctx, s, c.ConnectionID)
 	if err != nil {
 		return nil, err
@@ -175,7 +176,7 @@ func sameStop(standing, since time.Time) bool {
 }
 
 // standing is the standing of the Connection id, listed false when Needs attention does not show it.
-func (m *ConnectionNotices) standing(ctx context.Context, s *ent.Scoped, id int64) (providerlimit.Standing, bool, error) {
+func (m *ConnectionNotices) standing(ctx context.Context, s *scoped.Scoped, id int64) (providerlimit.Standing, bool, error) {
 	rows, err := m.connections.StandingsOf(ctx, s, id)
 	if err != nil || len(rows) == 0 {
 		return providerlimit.Standing{}, false, err

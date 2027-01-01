@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactconsent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
@@ -27,7 +28,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/unsubscribevia"
 )
 
-func channelOf(t *testing.T, env *testhelper.TestEnv, s *ent.Scoped, id int64, ch channels.Channel) contactconsent.Channel {
+func channelOf(t *testing.T, env *testhelper.TestEnv, s *scoped.Scoped, id int64, ch channels.Channel) contactconsent.Channel {
 	t.Helper()
 	read, err := testhelper.Module[*contactconsent.Module](env).Read(t.Context(), s, id)
 	require.NoError(t, err)
@@ -52,7 +53,7 @@ func viasBySource(c contactconsent.Channel) map[sendingsource.Source]unsubscribe
 func TestAnEmailChangeCarriesTheOldAddressUnsubscribesToTheNewOne(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*contacts.Module](env)
-	s := env.DB.Scoped(fixtures.StarkID)
+	s := scoped.New(env.DB, fixtures.StarkID)
 	ctx := t.Context()
 	id := int64(fixtures.ContactFollowedEmailID)
 	welcome := sendingsource.Automation(fixtures.AutomationStarkRenewalsID)
@@ -93,7 +94,7 @@ func TestAnEmailChangeCarriesTheOldAddressUnsubscribesToTheNewOne(t *testing.T) 
 func TestAPhoneChangeCarriesTheSMSUnsubscribe(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*contacts.Module](env)
-	s := env.DB.Scoped(fixtures.StarkID)
+	s := scoped.New(env.DB, fixtures.StarkID)
 	ctx := t.Context()
 	id := int64(fixtures.ContactFollowedPhoneID)
 
@@ -116,7 +117,7 @@ func TestAPhoneChangeCarriesTheSMSUnsubscribe(t *testing.T) {
 func TestANewDestinationThatOptedOutAlreadyKeepsASingleUnsubscribe(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*contacts.Module](env)
-	s := env.DB.Scoped(fixtures.StarkID)
+	s := scoped.New(env.DB, fixtures.StarkID)
 	ctx := t.Context()
 	id := int64(fixtures.ContactFollowedTwiceID)
 
@@ -131,7 +132,7 @@ func TestANewDestinationThatOptedOutAlreadyKeepsASingleUnsubscribe(t *testing.T)
 func TestFillingOrClearingAnAliasKeyCarriesNothing(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*contacts.Module](env)
-	s := env.DB.Scoped(fixtures.StarkID)
+	s := scoped.New(env.DB, fixtures.StarkID)
 	ctx := t.Context()
 	id := int64(fixtures.ContactFollowedOnlyID)
 
@@ -154,7 +155,7 @@ func TestFillingOrClearingAnAliasKeyCarriesNothing(t *testing.T) {
 func TestAnEmailChangeCarriesATopicOptOutToTheNewAddress(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*contacts.Module](env)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	ctx := t.Context()
 	id := int64(fixtures.ContactAliceID)
 	promotions := sendingsource.Topic(fixtures.TopicPromotionsID)

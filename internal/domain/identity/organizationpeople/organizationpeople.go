@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/membership"
 	entorganizationrole "github.com/getsphericon/sphericon/ent/organizationrole"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/domain/identity/invitations"
@@ -55,12 +56,12 @@ type ListInput struct {
 
 // Module reads the people of Organizations.
 type Module struct {
-	unscoped *ent.Unscoped
+	unscoped *scoped.Unscoped
 	now      func() time.Time
 }
 
 // New builds the module; now says which Invitations are still pending.
-func New(unscoped *ent.Unscoped, now func() time.Time) *Module {
+func New(unscoped *scoped.Unscoped, now func() time.Time) *Module {
 	return &Module{unscoped: unscoped, now: now}
 }
 

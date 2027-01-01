@@ -8,15 +8,15 @@ import (
 
 	"github.com/samber/lo"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/insights/attentionobservation"
 	"github.com/getsphericon/sphericon/internal/infra/events/orchestrationevents"
 )
 
 // Observe compares the current report with the prior observation under the same lock that
 // protects subscription changes. An already queued job may find the last subscriber gone.
-func (m *UseCase) Observe(ctx context.Context, s *ent.Scoped) error {
-	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
+func (m *UseCase) Observe(ctx context.Context, s *scoped.Scoped) error {
+	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *scoped.WorkspaceLocked) error {
 		subscribed, err := m.endpoints.SubscribesToAttention(ctx, l.Scope())
 		if err != nil {
 			return err
@@ -34,7 +34,7 @@ func (m *UseCase) Observe(ctx context.Context, s *ent.Scoped) error {
 
 // blocked is the blocked items of the report and the Workspace's own standing, both read from one
 // read of its row. Only the readers that can yield a blocked item run.
-func (m *UseCase) blocked(ctx context.Context, s *ent.Scoped) ([]attentionobservation.BlockedItem, error) {
+func (m *UseCase) blocked(ctx context.Context, s *scoped.Scoped) ([]attentionobservation.BlockedItem, error) {
 	ws, err := s.Workspace(ctx)
 	if err != nil {
 		return nil, err

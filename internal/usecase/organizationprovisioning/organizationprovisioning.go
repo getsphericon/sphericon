@@ -9,6 +9,7 @@ import (
 	"slices"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/identity/organizations"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
@@ -59,7 +60,7 @@ func (u *UseCase) CreateWorkspace(ctx context.Context, c organizations.Caller, i
 	var created Created
 	ws, err := u.organizations.CreateWorkspaceByToken(ctx, c, organizations.TokenWorkspaceInput{
 		Name: in.Name, OwnerEmail: in.OwnerEmail, MadeByID: in.MadeByID,
-		Also: func(ctx context.Context, s *ent.Scoped) error {
+		Also: func(ctx context.Context, s *scoped.Scoped) error {
 			if in.APIToken == nil {
 				return nil
 			}

@@ -6,7 +6,7 @@ import (
 	"log/slog"
 	"time"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/sendpolicy"
 	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
@@ -18,7 +18,7 @@ import (
 // was queued stays one. A wake of a Continue (args.Resume) or of a pick (args.Release) plans nothing: it
 // schedules the sends of the Recipients the Broadcast has. A delayed job whose schedule was superseded, and a stale job, whose
 // Broadcast is past its plan or back in draft, are done with nothing planned.
-func (d *Delivery) RunQueued(ctx context.Context, s *ent.Scoped, args SendArgs) jobrun.Outcome {
+func (d *Delivery) RunQueued(ctx context.Context, s *scoped.Scoped, args SendArgs) jobrun.Outcome {
 	c := change{trigger: triggerResume}
 	if args.ScheduledAt != nil {
 		// Postgres keeps microseconds; the job payload keeps nanoseconds.
@@ -44,7 +44,7 @@ func (d *Delivery) RunQueued(ctx context.Context, s *ent.Scoped, args SendArgs) 
 // DeliverRecipient runs one attempt at a recipient's send job, and then queues what its account has
 // places for: the job that ends gives its place to the next (ADR 0398). A fill that fails changes
 // nothing of the attempt's outcome: the top-up fills the place.
-func (d *Delivery) DeliverRecipient(ctx context.Context, s *ent.Scoped, args SendRecipientArgs, attempt jobrun.Attempt) jobrun.Outcome {
+func (d *Delivery) DeliverRecipient(ctx context.Context, s *scoped.Scoped, args SendRecipientArgs, attempt jobrun.Attempt) jobrun.Outcome {
 	out := d.attempt(ctx, s, args.RecipientID, attempt)
 	if interrupted, cause := jobrun.Interrupted(ctx, out.Err); interrupted {
 		return jobrun.Outcome{Err: cause}
@@ -61,7 +61,7 @@ func (d *Delivery) DeliverRecipient(ctx context.Context, s *ent.Scoped, args Sen
 // and the job runner ends the job with it (ADR 0107). A recipient whose claim another attempt still
 // holds is not given up: that attempt may yet reach the provider, so the job waits out the lease and
 // gives up then.
-func (d *Delivery) attempt(ctx context.Context, s *ent.Scoped, recipientID int64, attempt jobrun.Attempt) jobrun.Outcome {
+func (d *Delivery) attempt(ctx context.Context, s *scoped.Scoped, recipientID int64, attempt jobrun.Attempt) jobrun.Outcome {
 	err := d.SendRecipient(ctx, s, recipientID)
 	if errors.Is(err, lifecycle.ErrInvalidTransition) {
 		return jobrun.Outcome{} // decided meanwhile: a stale job

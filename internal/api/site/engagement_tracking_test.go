@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -119,7 +120,7 @@ func TestAMemberRecordsARefusalOfTrackingOfAChat(t *testing.T) {
 // trackingConsentsOf are the Channel and state of each consent stored of the Destination in the Workspace.
 func trackingConsentsOf(t *testing.T, env *testhelper.TestEnv, workspaceID int64, destination string) []string {
 	t.Helper()
-	stored, err := env.DB.Scoped(workspaceID).EngagementTrackingConsent().Query().
+	stored, err := scoped.New(env.DB, workspaceID).EngagementTrackingConsent().Query().
 		Where(engagementtrackingconsent.Destination(destination)).All(t.Context())
 	require.NoError(t, err)
 	return lo.Map(stored, func(c *ent.EngagementTrackingConsent, _ int) string { return string(c.Channel) + " " + string(c.State) })

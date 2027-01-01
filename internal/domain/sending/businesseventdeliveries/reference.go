@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/businesseventdelivery"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 )
 
@@ -42,7 +43,7 @@ func (m *Module) OpenReference(delivery *ent.BusinessEventDelivery, reference *v
 
 // SettleErasedIn ends a delivery that waits or has failed, with the operations and in the state an
 // Erasure left it (ForgetPerson).
-func (m *Module) SettleErasedIn(ctx context.Context, ts *ent.Scoped, delivery *ent.BusinessEventDelivery, left Remainder) error {
+func (m *Module) SettleErasedIn(ctx context.Context, ts *scoped.Scoped, delivery *ent.BusinessEventDelivery, left Remainder) error {
 	if err := ts.BusinessEventDelivery().UpdateOneID(delivery.ID).SetOperations(left.Operations).Exec(ctx); err != nil {
 		return err
 	}
@@ -51,7 +52,7 @@ func (m *Module) SettleErasedIn(ctx context.Context, ts *ent.Scoped, delivery *e
 
 // SecretSweeps are the sealed Notification references of every Workspace, as the Secret re-encryption
 // sweeps them: each row is opened and sealed again at its own place.
-func SecretSweeps(c *ent.Unscoped) []secrets.Sweep {
+func SecretSweeps(c *scoped.Unscoped) []secrets.Sweep {
 	return []secrets.Sweep{{
 		Column: businesseventdelivery.Table + "." + businesseventdelivery.FieldNotificationFactsEncrypted,
 		Page: func(ctx context.Context, after int64, n int) ([]secrets.Stored, error) {

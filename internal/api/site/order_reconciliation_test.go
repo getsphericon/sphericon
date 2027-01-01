@@ -17,6 +17,7 @@ import (
 
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ent/connectionimportstream"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
@@ -163,7 +164,7 @@ func TestTheReconciliationOfALinkedStreamIsOneRun(t *testing.T) {
 // The sync mode of the linked streams reads one region, which its import has to name.
 func TestAnImportIsRefusedWithoutAParameterItsSyncModeRequires(t *testing.T) {
 	env, _ := linkedStore(t, "embedded")
-	before := env.DB.Scoped(fixtures.TakingsLinkedID).ConnectionImportStream().Query().Where(connectionimportstream.StreamID("orders")).OnlyX(t.Context())
+	before := scoped.New(env.DB, fixtures.TakingsLinkedID).ConnectionImportStream().Query().Where(connectionimportstream.StreamID("orders")).OnlyX(t.Context())
 	wanda := env.SiteActor(t, fixtures.TakingsOwnerWandaEmail)
 	params := siteapi.SiteStreamImportsUpdateParams{WorkspaceID: eid(fixtures.TakingsLinkedID), ConnectionID: eid(fixtures.ConnectionTakingsLinkedID), StreamID: "orders"}
 	form := &siteapi.SetStreamImportInput{SyncMode: "window", Parameters: siteapi.ImportStreamParameters{}}

@@ -13,6 +13,7 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
@@ -93,7 +94,7 @@ var pageOrder = closedset.Order[channels.Channel]{channels.Email: 0, channels.SM
 
 // Read reads the consent of a Contact of the Workspace on every Channel it has a Destination on, or
 // had one whose consent facts are kept; ErrContactNotFound for a Contact the Workspace does not have.
-func (m *Module) Read(ctx context.Context, s *ent.Scoped, contactID int64) (Consent, error) {
+func (m *Module) Read(ctx context.Context, s *scoped.Scoped, contactID int64) (Consent, error) {
 	c, err := contactOf(ctx, s, contactID)
 	if err != nil {
 		return Consent{}, err
@@ -164,7 +165,7 @@ type Destination struct {
 // Suppression, its Confirmation, every opt-out that stands and its Engagement tracking consent.
 // The rows are the ones Send eligibility matches, on sms by the number or its hash. raw that is no
 // Destination of the Channel is refused as an opt-out's is (unsubscribes.ErrDestinationInvalid).
-func (m *Module) ReadDestination(ctx context.Context, s *ent.Scoped, channel channels.Channel, raw string) (Destination, error) {
+func (m *Module) ReadDestination(ctx context.Context, s *scoped.Scoped, channel channels.Channel, raw string) (Destination, error) {
 	dest, err := unsubscribes.Destination(channel, raw)
 	if err != nil {
 		return Destination{}, err
@@ -192,7 +193,7 @@ func (m *Module) ReadDestination(ctx context.Context, s *ent.Scoped, channel cha
 // Destinations is the Destinations the Contact holds now on ch: its address, its number, or the
 // Telegram user of each of its own chats, in the order the chats were made; ErrContactNotFound for a
 // Contact the Workspace does not have.
-func (m *Module) Destinations(ctx context.Context, s *ent.Scoped, contactID int64, ch channels.Channel) ([]string, error) {
+func (m *Module) Destinations(ctx context.Context, s *scoped.Scoped, contactID int64, ch channels.Channel) ([]string, error) {
 	c, err := contactOf(ctx, s, contactID)
 	if err != nil {
 		return nil, err
@@ -209,7 +210,7 @@ func (m *Module) Destinations(ctx context.Context, s *ent.Scoped, contactID int6
 }
 
 // contactOf reads the Contact; ErrContactNotFound for one the Workspace does not have.
-func contactOf(ctx context.Context, s *ent.Scoped, contactID int64) (*ent.Contact, error) {
+func contactOf(ctx context.Context, s *scoped.Scoped, contactID int64) (*ent.Contact, error) {
 	c, err := s.Contact().Get(ctx, contactID)
 	if ent.IsNotFound(err) {
 		return nil, ErrContactNotFound

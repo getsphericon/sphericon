@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/resultcredit"
 	"github.com/getsphericon/sphericon/ent/resultrecount"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/conditioncheck"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/workspaceresultsbounds"
@@ -36,7 +37,7 @@ type UpdateInput struct {
 // Create adds a Result after the others and starts crediting it over the past (recount.go). It refuses a blank or too long name, a name another Result
 // has (ErrNameTaken), a matcher that is no Result's (ErrInvalidMatcher, ErrUnknownReference) and one
 // more Result than the list holds (ErrListFull).
-func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (*ent.WorkspaceResult, error) {
+func (m *Module) Create(ctx context.Context, s *scoped.Scoped, in CreateInput) (*ent.WorkspaceResult, error) {
 	name, err := validation.Name(in.Name)
 	if err != nil {
 		return nil, err
@@ -46,7 +47,7 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (*en
 		return nil, err
 	}
 	var row *ent.WorkspaceResult
-	err = m.write(ctx, s, func(l *ent.WorkspaceLocked) error {
+	err = m.write(ctx, s, func(l *scoped.WorkspaceLocked) error {
 		if err := m.checkNames(ctx, l.Scope(), matcher); err != nil {
 			return err
 		}
@@ -84,7 +85,7 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (*en
 // is the stored one again is no change of it, and a changed one drops the Result's credits, which
 // were of the old one, and credits the past anew (ADR 0404). A missing Result is ErrNotFound, and one that has
 // moved past the revision named is ErrRevisionChanged.
-func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateInput) (*ent.WorkspaceResult, error) {
+func (m *Module) Update(ctx context.Context, s *scoped.Scoped, id int64, in UpdateInput) (*ent.WorkspaceResult, error) {
 	name, err := validation.NamePatch(in.Name)
 	if err != nil {
 		return nil, err
@@ -96,7 +97,7 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 		}
 	}
 	var row *ent.WorkspaceResult
-	err = m.write(ctx, s, func(l *ent.WorkspaceLocked) error {
+	err = m.write(ctx, s, func(l *scoped.WorkspaceLocked) error {
 		stored, err := m.Get(ctx, l.Scope(), id)
 		if err != nil {
 			return err
@@ -139,7 +140,7 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 // recount drops the Result's credits and its run, which were of the matcher before, and starts the
 // run of the new one. Call it after the Result's row is written: a credit being made and a batch of
 // the run hold it, so they are committed by now and go too.
-func (m *Module) recount(ctx context.Context, l *ent.WorkspaceLocked, resultID int64) error {
+func (m *Module) recount(ctx context.Context, l *scoped.WorkspaceLocked, resultID int64) error {
 	if _, err := l.ResultCredit().Delete().Where(resultcredit.ResultID(resultID)).Exec(ctx); err != nil {
 		return err
 	}
@@ -151,8 +152,8 @@ func (m *Module) recount(ctx context.Context, l *ent.WorkspaceLocked, resultID i
 
 // Reorder puts the list in the order of ids, which names every Result of the list once
 // (ErrOrderChanged otherwise).
-func (m *Module) Reorder(ctx context.Context, s *ent.Scoped, ids []int64) error {
-	return m.write(ctx, s, func(l *ent.WorkspaceLocked) error {
+func (m *Module) Reorder(ctx context.Context, s *scoped.Scoped, ids []int64) error {
+	return m.write(ctx, s, func(l *scoped.WorkspaceLocked) error {
 		listed, err := ordered(l.WorkspaceResult().Query()).All(ctx)
 		if err != nil {
 			return err
@@ -175,8 +176,8 @@ func (m *Module) Reorder(ctx context.Context, s *ent.Scoped, ids []int64) error 
 }
 
 // Delete removes a Result from the list, its credits with it; its Events stay. A missing Result is ErrNotFound.
-func (m *Module) Delete(ctx context.Context, s *ent.Scoped, id int64) error {
-	return m.write(ctx, s, func(l *ent.WorkspaceLocked) error {
+func (m *Module) Delete(ctx context.Context, s *scoped.Scoped, id int64) error {
+	return m.write(ctx, s, func(l *scoped.WorkspaceLocked) error {
 		return db.NotFoundAs(l.WorkspaceResult().DeleteOneID(id).Exec(ctx), ErrNotFound)
 	})
 }
@@ -184,8 +185,8 @@ func (m *Module) Delete(ctx context.Context, s *ent.Scoped, id int64) error {
 // write runs a change of the list in a transaction under the Workspace's lock, which the Removal
 // check takes too, so a Tag or Custom field is not removed while a matcher comes to name it. A job
 // the change queues is queued with it.
-func (m *Module) write(ctx context.Context, s *ent.Scoped, change func(*ent.WorkspaceLocked) error) error {
-	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
+func (m *Module) write(ctx context.Context, s *scoped.Scoped, change func(*scoped.WorkspaceLocked) error) error {
+	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *scoped.WorkspaceLocked) error {
 		return change(l)
 	})
 }

@@ -13,6 +13,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/integration"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -287,7 +288,7 @@ func TestSiteTelegramReconnectedBeforeTheReleaseKeepsItsWebhook(t *testing.T) {
 			registered := webhookURLs(env.Telegram.RequestsOf(telegramtest.SetWebhook))
 			assert.Equal(t, []string{created.HookURL}, registered)
 			// test writes: the release of the deleted Integration's webhook comes after the bot is connected again: the order is the rule under test
-			err = testhelper.Module[*integrations.Module](env).ReleaseWebhook(t.Context(), env.DB.Scoped(fixtures.CourierID), fixtures.IntegrationCourierBotDeletedID)
+			err = testhelper.Module[*integrations.Module](env).ReleaseWebhook(t.Context(), scoped.New(env.DB, fixtures.CourierID), fixtures.IntegrationCourierBotDeletedID)
 			require.NoError(t, err)
 			released := env.Telegram.RequestsOf(telegramtest.DeleteWebhook)
 			assert.Empty(t, released, "the new Integration keeps the bot's webhook")
@@ -344,7 +345,7 @@ func TestSiteTelegramRefusesATokenTelegramDoesNotAccept(t *testing.T) {
 
 			refusal := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 			assert.Contains(t, refusal.Fields, tc.field)
-			saved, err := env.DB.Scoped(fixtures.CourierID).Connection().Query().Where(connection.Name(string(form.Name))).Exist(t.Context())
+			saved, err := scoped.New(env.DB, fixtures.CourierID).Connection().Query().Where(connection.Name(string(form.Name))).Exist(t.Context())
 			require.NoError(t, err)
 			assert.False(t, saved)
 		})
@@ -432,7 +433,7 @@ func TestSiteTelegramRefusesAnotherWorkspacesAccountOfTheSameBot(t *testing.T) {
 				testhelper.SiteRefusal(t, err, http.StatusConflict)
 				registered := env.Telegram.RequestsOf(telegramtest.SetWebhook)
 				assert.Empty(t, registered)
-				saved, err := env.DB.Scoped(fixtures.PapermillID).Connection().Query().Where(connection.Name(string(form.Name))).Exist(t.Context())
+				saved, err := scoped.New(env.DB, fixtures.PapermillID).Connection().Query().Where(connection.Name(string(form.Name))).Exist(t.Context())
 				require.NoError(t, err)
 				assert.False(t, saved)
 			})

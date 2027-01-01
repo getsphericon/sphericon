@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
@@ -18,7 +19,7 @@ import (
 func opensByHourAt(t *testing.T, env *testhelper.TestEnv, ws int64, p reportday.Period, now time.Time) *analyticsreport.OpensByHour {
 	t.Helper()
 	m := newReport(env, func() time.Time { return now })
-	r, err := m.OpensByHour(t.Context(), env.DB.Scoped(ws), p)
+	r, err := m.OpensByHour(t.Context(), scoped.New(env.DB, ws), p)
 	require.NoError(t, err)
 	return r
 }
@@ -60,7 +61,7 @@ func TestAZoneChangeMovesTheSameOpensToAnotherHourAndDay(t *testing.T) {
 
 	// The zone change is the transition under test: the report re-buckets its whole history the moment the zone changes.
 	// test writes: the zone change is the operation under test: it must move the opens to another hour and day
-	_, err := testhelper.Module[*workspaces.Module](env).SetTimezone(t.Context(), env.DB.Scoped(fixtures.GothamID), nil, "UTC")
+	_, err := testhelper.Module[*workspaces.Module](env).SetTimezone(t.Context(), scoped.New(env.DB, fixtures.GothamID), nil, "UTC")
 	require.NoError(t, err)
 	inUTC := opensByHourAt(t, env, fixtures.GothamID, reportday.Last(30), now)
 

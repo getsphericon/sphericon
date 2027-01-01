@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
@@ -38,7 +39,7 @@ import (
 // inTopicOf gives the Automation of the Workspace the Topic, through the Update that does.
 func inTopicOf(t *testing.T, env *testhelper.TestEnv, workspaceID, automationID, topicID int64) {
 	t.Helper()
-	s := env.DB.Scoped(workspaceID)
+	s := scoped.New(env.DB, workspaceID)
 	// test writes: the Update under test: it gives the Automation the Topic its Telegram message is then sent under
 	_, err := testhelper.Module[*automations.Module](env).Update(t.Context(), s, automationID, automations.UpdateInput{
 		Revision: new(testhelper.AutomationRevisionIn(t.Context(), t, s, automationID)), Topic: patch.Set(topicID),

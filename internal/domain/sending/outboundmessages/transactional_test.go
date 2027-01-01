@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -24,7 +25,7 @@ func TestSendTransactionalRefusesARequestThatCannotBeSent(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	m := newModule(env)
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 
 	_, err := m.SendTransactional(ctx, acme, outboundmessages.TransactionalRequest{TemplateID: fixtures.TemplateWithVariablesID, Destination: "  "})
 	require.ErrorIs(t, err, outboundmessages.ErrTransactionalEmptyDestination)
@@ -51,7 +52,7 @@ func TestSendTransactionalSendsTheTemplateToTheNormalizedAddress(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	res, err := newModule(env).SendTransactional(ctx, env.DB.Scoped(fixtures.AcmeID), outboundmessages.TransactionalRequest{
+	res, err := newModule(env).SendTransactional(ctx, scoped.New(env.DB, fixtures.AcmeID), outboundmessages.TransactionalRequest{
 		TemplateID: fixtures.TemplateWithVariablesID, Destination: "  Receipt@Example.com ",
 	})
 	require.NoError(t, err)
@@ -69,7 +70,7 @@ func TestSendTransactionalWithoutAnOperationIsItsOwnSendEveryCall(t *testing.T) 
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	m := newModule(env)
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	req := outboundmessages.TransactionalRequest{TemplateID: fixtures.TemplateWithVariablesID, Destination: "a@example.com"}
 
 	first, err := m.SendTransactional(ctx, acme, req)
@@ -87,7 +88,7 @@ func TestSendTransactionalOfAnOperationFindsTheMessageItsFirstAttemptMade(t *tes
 	env := testhelper.Setup(t)
 	ctx := operation.With(t.Context(), 41)
 	m := newModule(env)
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	req := outboundmessages.TransactionalRequest{TemplateID: fixtures.TemplateWithVariablesID, Destination: "a@example.com"}
 
 	first, err := m.SendTransactional(ctx, acme, req)
@@ -105,7 +106,7 @@ func TestSendTransactionalOfAnOperationFindsTheMessageItsFirstAttemptMade(t *tes
 func TestSendTransactionalOfAnOperationWhoseClaimIsLiveIsInUse(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := operation.With(t.Context(), 42)
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	req := outboundmessages.TransactionalRequest{TemplateID: fixtures.TemplateWithVariablesID, Destination: "a@example.com"}
 	var m *outboundmessages.Module
 	var retryErr error

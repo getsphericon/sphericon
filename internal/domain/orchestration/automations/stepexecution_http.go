@@ -5,6 +5,7 @@ import (
 	"fmt"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/infra/httpcall"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
@@ -41,7 +42,7 @@ type ExecuteHTTPInput struct {
 // call spends an attempt; when no attempt follows it, it ends the Enrollment too
 // (StepExecution.giveUp). The call runs under the Enrollment's exit fence; an accepted request whose
 // advancement fails can be repeated, so external delivery is not exactly-once.
-func (m *HTTPStepExecution) ExecuteHTTP(ctx context.Context, s *ent.Scoped, in ExecuteHTTPInput) jobrun.Outcome {
+func (m *HTTPStepExecution) ExecuteHTTP(ctx context.Context, s *scoped.Scoped, in ExecuteHTTPInput) jobrun.Outcome {
 	out, err := m.attempt(ctx, s, in)
 	if err == nil {
 		return out
@@ -53,7 +54,7 @@ func (m *HTTPStepExecution) ExecuteHTTP(ctx context.Context, s *ent.Scoped, in E
 
 // attempt is the attempt of ExecuteHTTP: the error is a failure of ours around the call, which
 // ExecuteHTTP turns into the Outcome.
-func (m *HTTPStepExecution) attempt(ctx context.Context, s *ent.Scoped, in ExecuteHTTPInput) (jobrun.Outcome, error) {
+func (m *HTTPStepExecution) attempt(ctx context.Context, s *scoped.Scoped, in ExecuteHTTPInput) (jobrun.Outcome, error) {
 	step, attempt := in.StepID, in.Attempt
 	ctx, run, version, err := m.steps.standing(ctx, s, in.RunID, step)
 	if err != nil || run == nil {
@@ -119,7 +120,7 @@ func (m *HTTPStepExecution) attempt(ctx context.Context, s *ent.Scoped, in Execu
 	return m.failHTTP(ctx, s, runPosition{runID: run.ID, step: step}, failureOfDelivery(sendErr), decision.JobOutcome(sendErr))
 }
 
-func (m *HTTPStepExecution) failHTTP(ctx context.Context, s *ent.Scoped, at runPosition, f failure, decision jobrun.Outcome) (jobrun.Outcome, error) {
+func (m *HTTPStepExecution) failHTTP(ctx context.Context, s *scoped.Scoped, at runPosition, f failure, decision jobrun.Outcome) (jobrun.Outcome, error) {
 	if err := quiet(m.steps.failIn(ctx, s, at, f)); err != nil {
 		return jobrun.Outcome{}, err
 	}

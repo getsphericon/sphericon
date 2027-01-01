@@ -19,6 +19,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/webhookdelivery"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
@@ -90,7 +91,7 @@ func (h *webhookRedeliveriesHarness) createBy(tokenID int64, email string) {
 	h.t.Helper()
 	ctx := events.WithChangeSource(h.t.Context(), events.TokenSource(auditcredential.APIToken, tokenID))
 	// test writes: the change whose delivery is under test, which queues it: no row can hold a queued job.
-	_, err := testhelper.Module[*contacts.Module](h.env).Create(ctx, h.env.DB.Scoped(h.workspace), createdvia.API,
+	_, err := testhelper.Module[*contacts.Module](h.env).Create(ctx, scoped.New(h.env.DB, h.workspace), createdvia.API,
 		contacts.CreateInput{Email: new(email)})
 	require.NoError(h.t, err)
 	h.env.PerformEnqueuedJobs(h.t, jobs.WebhookEventArgs{})
@@ -227,7 +228,7 @@ func TestAWebhookLeavesOutWhatASubscriberPublishesWithinTheRequest(t *testing.T)
 					_, ok := ev.(*contactevents.ContactCreated)
 					return ok
 				},
-				Handle: func(ctx context.Context, s *ent.Scoped, _ events.Envelope, _ events.DomainEvent) error {
+				Handle: func(ctx context.Context, s *scoped.Scoped, _ events.Envelope, _ events.DomainEvent) error {
 					return env.Bus.PublishIn(ctx, s, &events.CollectedEvent{WorkspaceID: s.WorkspaceID(), Action: reaction})
 				},
 			})

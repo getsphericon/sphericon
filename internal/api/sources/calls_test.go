@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/order"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/vocabulary/trackingcall"
@@ -52,7 +53,7 @@ func TestAnEventSourceAttemptRecordsItsCallApartFromItsAction(t *testing.T) {
 
 			deliverSegmentOK(t, env, tc.message)
 
-			rows, err := env.DB.Scoped(fixtures.StarkID).TrackingAttempt().Query().All(t.Context())
+			rows, err := scoped.New(env.DB, fixtures.StarkID).TrackingAttempt().Query().All(t.Context())
 			require.NoError(t, err)
 			recorded := lo.Map(rows, func(r *ent.TrackingAttempt, _ int) string { return string(r.Call) + "|" + r.Action })
 			assert.Equal(t, []string{string(tc.call) + "|" + tc.action}, recorded)
@@ -69,12 +70,12 @@ func TestAnIgnoredCallWithoutAMessageIDAnswers200AndShowsAsIgnored(t *testing.T)
 			t.Run(source.platform+" "+message, func(t *testing.T) {
 				env := setup(t)
 
-				before, err := env.DB.Scoped(fixtures.StarkID).Event().Query().IDs(t.Context())
+				before, err := scoped.New(env.DB, fixtures.StarkID).Event().Query().IDs(t.Context())
 				require.NoError(t, err)
 
 				deliverOK(t, env, delivery{path: source.path, key: source.key, body: recorded(t, "segment", message)})
 
-				after, err := env.DB.Scoped(fixtures.StarkID).Event().Query().IDs(t.Context())
+				after, err := scoped.New(env.DB, fixtures.StarkID).Event().Query().IDs(t.Context())
 				require.NoError(t, err)
 				outcomes := attemptOutcomes(t, env, source.platform)
 				assert.ElementsMatch(t, before, after)
@@ -118,7 +119,7 @@ func TestARepeatOfAnOrderCompletedChangesNothing(t *testing.T) {
 	require.Equal(t, http.StatusOK, first.Code, first.Body.String())
 	require.Equal(t, http.StatusOK, second.Code, second.Body.String())
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
-	orders, err := env.DB.Scoped(fixtures.StarkID).Order().Query().Where(order.OrderID("A-7731")).All(t.Context())
+	orders, err := scoped.New(env.DB, fixtures.StarkID).Order().Query().Where(order.OrderID("A-7731")).All(t.Context())
 	require.NoError(t, err)
 	stored := storedEvents(t, env, "Order Completed")
 	outcomes := attemptOutcomes(t, env, "segment")

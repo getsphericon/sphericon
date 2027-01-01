@@ -12,6 +12,7 @@ import (
 	"io"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/content/images"
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
@@ -41,7 +42,7 @@ type Input struct {
 
 // Upload stores the file as a new Image of the Workspace, served at an address on the base the use
 // case chooses (images.Module.Upload, whose refusals it returns).
-func (u *UseCase) Upload(ctx context.Context, s *ent.Scoped, in Input) (*ent.Image, error) {
+func (u *UseCase) Upload(ctx context.Context, s *scoped.Scoped, in Input) (*ent.Image, error) {
 	base, err := u.base(ctx, s)
 	if err != nil {
 		return nil, err
@@ -51,7 +52,7 @@ func (u *UseCase) Upload(ctx context.Context, s *ent.Scoped, in Input) (*ent.Ima
 
 // base is the media origin when set; otherwise the image route on the Workspace's serving Tracking
 // domain, else on the Instance's link origin.
-func (u *UseCase) base(ctx context.Context, s *ent.Scoped) (images.Base, error) {
+func (u *UseCase) base(ctx context.Context, s *scoped.Scoped) (images.Base, error) {
 	if u.media != "" {
 		return images.AtRoot(u.media), nil
 	}

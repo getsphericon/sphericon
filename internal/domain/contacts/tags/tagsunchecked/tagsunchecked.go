@@ -9,6 +9,7 @@ import (
 	"context"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/tags"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 )
@@ -34,7 +35,7 @@ func (d *Deletion) Name() string { return d.tag.Name }
 
 // DeletionIn opens the deletion of the Tag with the id in the transaction l holds the Workspace's
 // lock in. A missing Tag is tags.ErrNotFound.
-func (m *Module) DeletionIn(ctx context.Context, l *ent.WorkspaceLocked, id int64) (*Deletion, error) {
+func (m *Module) DeletionIn(ctx context.Context, l *scoped.WorkspaceLocked, id int64) (*Deletion, error) {
 	tag, err := m.catalogue.Get(ctx, l.Scope(), id)
 	if err != nil {
 		return nil, err
@@ -46,7 +47,7 @@ func (m *Module) DeletionIn(ctx context.Context, l *ent.WorkspaceLocked, id int6
 // has it, without asking whether a Segment, an Automation, a Rule or a Broadcast names it: that is
 // the use case's Removal check, run before in the transaction l holds the lock in, the one d was
 // opened in.
-func (m *Module) ApplyDeletion(ctx context.Context, l *ent.WorkspaceLocked, d *Deletion) error {
+func (m *Module) ApplyDeletion(ctx context.Context, l *scoped.WorkspaceLocked, d *Deletion) error {
 	err := l.Tag().DeleteOneID(d.tag.ID).Exec(ctx)
 	return db.NotFoundAs(err, tags.ErrNotFound)
 }

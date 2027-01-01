@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
@@ -46,7 +47,7 @@ var _ messaging.DefaultFromer = (*fromOf)(nil)
 // fromByIntegration builds each Integration's sender with the From its id names.
 type fromByIntegration map[int64]string
 
-func (f fromByIntegration) EmailSender(_ context.Context, _ *ent.Scoped, integ *ent.Integration) (messaging.EmailSender, error) {
+func (f fromByIntegration) EmailSender(_ context.Context, _ *scoped.Scoped, integ *ent.Integration) (messaging.EmailSender, error) {
 	return fromOf{CapturingSender: &testhelper.CapturingSender{}, address: f[integ.ID]}, nil
 }
 
@@ -70,7 +71,7 @@ func TestViewsWarnOnAnEmailStepWhoseIntegrationSendsFromANoReplyAddress(t *testi
 	v := automations.NewViews(m)
 	mailgun, smtp := int64(fixtures.IntegrationAcmeMailgunID), int64(fixtures.IntegrationAcmeDefaultID)
 	// test writes: the Create under test: its result warns of an email step whose Integration sends from a no-reply address
-	got, err := v.Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), automations.CreateInput{
+	got, err := v.Create(t.Context(), scoped.New(env.DB, fixtures.AcmeID), automations.CreateInput{
 		Name: "Senders", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: "signup"}}, Steps: steps(emailVia(&mailgun), emailVia(&smtp)),
 	})
 	require.NoError(t, err)

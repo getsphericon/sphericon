@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -28,7 +29,7 @@ func (m *WorkspacePolicy) ConsentStatementRequired(ws *ent.Workspace) bool {
 // Integration and must still state that its list consented (ConsentStatementRequired): its
 // marketing email cannot be armed until a person states it (ADR 0268). A Workspace that sends no
 // email is asked for nothing, as for the postal address.
-func (m *WorkspacePolicy) ConsentStatementMissing(ctx context.Context, s *ent.Scoped, ws *ent.Workspace) (bool, error) {
+func (m *WorkspacePolicy) ConsentStatementMissing(ctx context.Context, s *scoped.Scoped, ws *ent.Workspace) (bool, error) {
 	if !m.ConsentStatementRequired(ws) {
 		return false, nil
 	}
@@ -38,7 +39,7 @@ func (m *WorkspacePolicy) ConsentStatementMissing(ctx context.Context, s *ent.Sc
 // RequireConsentStatement refuses to arm marketing email on ch while the Workspace of s must state
 // that its list consented and has not (ErrConsentStatementRequired). Only email is asked: the other
 // Channels are never refused.
-func (m *WorkspacePolicy) RequireConsentStatement(ctx context.Context, s *ent.Scoped, ch channels.Channel) error {
+func (m *WorkspacePolicy) RequireConsentStatement(ctx context.Context, s *scoped.Scoped, ch channels.Channel) error {
 	switch ch {
 	case channels.Email:
 		ws, err := s.Workspace(ctx)
@@ -55,7 +56,7 @@ func (m *WorkspacePolicy) RequireConsentStatement(ctx context.Context, s *ent.Sc
 
 // RecordMarketingArmedIn applies the SaaS policy (ADR 0281) after the caller successfully arms
 // marketing on ch. The consent check runs separately.
-func (m *WorkspacePolicy) RecordMarketingArmedIn(ctx context.Context, l *ent.WorkspaceLocked, ch channels.Channel) error {
+func (m *WorkspacePolicy) RecordMarketingArmedIn(ctx context.Context, l *scoped.WorkspaceLocked, ch channels.Channel) error {
 	if !m.lockTwoFactorOnMarketingArming {
 		return nil
 	}

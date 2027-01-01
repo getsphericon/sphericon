@@ -44,8 +44,8 @@ Two facts about easement bear on the fix:
   - the check moves into the owner, and the write becomes an ordinary checked operation of it;
   - when the state is owned by a module other than the one whose rules govern it, the state moves.
 - **The Workspace erase removes rows directly.** `workspacedeletion` deletes each scoped entity's rows through
-  `*ent.Scoped`, in the order its table keeps (foreign keys first). A test checks that the order covers every
-  entity of `ent.ScopedEntities`.
+  `*scoped.Scoped`, in the order its table keeps (foreign keys first). A test checks that the order covers every
+  entity of `scoped.ScopedEntities`.
   - `entityaccess` names the erase as the one writer of any Workspace-owned table besides its owner.
     The rows of a Workspace past its window have no rule of an owner left to keep.
   - An Edition's tables are scoped entities like the others.

@@ -11,6 +11,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/visitor"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/trackingattempts"
@@ -46,7 +47,7 @@ func TestTrackAndIdentifyWithoutStableMessageIDsAreRefusedBeforeAnyEffect(t *tes
 					after := starkContactIDs(t, env)
 					assert.Contains(t, detail, "messageId is required")
 					assert.Equal(t, before, after)
-					s := env.DB.Scoped(fixtures.StarkID)
+					s := scoped.New(env.DB, fixtures.StarkID)
 					seen, err := s.Visitor().Query().Where(visitor.VisitorID("license-browser")).Exist(t.Context())
 					require.NoError(t, err)
 					assert.False(t, seen)

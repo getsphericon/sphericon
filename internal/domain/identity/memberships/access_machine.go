@@ -8,6 +8,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/membership"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships/access"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 )
@@ -79,7 +80,7 @@ var (
 
 // moveAccess fires m on the access of row in the transaction ts is bound to. A refused move is the
 // refusal the table names, a lost race lifecycle.ErrInvalidTransition.
-func moveAccess(ctx context.Context, ts *ent.Scoped, row *ent.Membership, m accessMove) error {
+func moveAccess(ctx context.Context, ts *scoped.Scoped, row *ent.Membership, m accessMove) error {
 	return accessTable(row, lifecycle.Storage[accessState]{Write: func(ctx context.Context, _, to accessState) (bool, error) {
 		upd := ts.Membership().Update()
 		if to == deactivated {

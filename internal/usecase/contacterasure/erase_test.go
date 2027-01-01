@@ -23,6 +23,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/frequencycount"
 	"github.com/getsphericon/sphericon/ent/hook"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/ent/tag"
 	"github.com/getsphericon/sphericon/ent/trackedlink"
@@ -47,7 +48,7 @@ import (
 func erase(t *testing.T, env *testhelper.TestEnv, workspaceID int64, id contacterasure.Identifier) error {
 	t.Helper()
 	// test writes: Erase is the operation under test: every caller asserts what it erases, keeps or refuses
-	return testhelper.Module[*contacterasure.UseCase](env).Erase(t.Context(), env.DB.Scoped(workspaceID), id, apiRequester)
+	return testhelper.Module[*contacterasure.UseCase](env).Erase(t.Context(), scoped.New(env.DB, workspaceID), id, apiRequester)
 }
 
 // eraseErasable erases ContactErasable by its id.
@@ -82,7 +83,7 @@ func TestAnErasureRemovesThePersonsDataAndKeepsTheFactsAnonymous(t *testing.T) {
 	require.True(t, copies.Clone().ExistX(ctx), "the erasable run holds a copy of its triggering Event")
 	// The Enrollment's Step records, read as the automations module shows them (ADR 0124).
 	enrollment := func() (*ent.AutomationRun, error) {
-		return testhelper.Module[*automations.Module](env).Enrollment(ctx, env.DB.Scoped(fixtures.InitechID), fixtures.AutomationRunErasableID)
+		return testhelper.Module[*automations.Module](env).Enrollment(ctx, scoped.New(env.DB, fixtures.InitechID), fixtures.AutomationRunErasableID)
 	}
 	kept, err := enrollment()
 	require.NoError(t, err)
@@ -517,7 +518,7 @@ func TestAnErasureKeepsTheSuppressionOfANumberByItsHash(t *testing.T) {
 func TestAnErasureRemovesTheContactsSkippedEntries(t *testing.T) {
 	env := testhelper.Setup(t)
 	skipped := func(contactID int64) []int64 {
-		page, err := testhelper.Module[*automations.Module](env).SkippedEntries(t.Context(), env.DB.Scoped(fixtures.InitechID),
+		page, err := testhelper.Module[*automations.Module](env).SkippedEntries(t.Context(), scoped.New(env.DB, fixtures.InitechID),
 			pagination.Params{Page: 1, PageSize: 10}, automations.SkippedEntriesFilter{AutomationID: fixtures.AutomationInitechID, ContactID: contactID})
 		require.NoError(t, err)
 		return lo.Map(page.Items, func(e *ent.AutomationSkippedEntry, _ int) int64 { return e.ID })
@@ -550,7 +551,7 @@ func TestAnErasureRemovesWhatTheEnrollStepsOfTheContactMade(t *testing.T) {
 	target := int64(fixtures.AutomationEnrollTargetID)
 	made := env.Unscoped.AutomationRun.Query().Where(automationrun.AutomationID(target), automationrun.ContactID(uma)).ExistX(ctx)
 	skipped := func() []int64 {
-		page, err := testhelper.Module[*automations.Module](env).SkippedEntries(ctx, env.DB.Scoped(fixtures.EnrollStepID),
+		page, err := testhelper.Module[*automations.Module](env).SkippedEntries(ctx, scoped.New(env.DB, fixtures.EnrollStepID),
 			pagination.Params{Page: 1, PageSize: 10}, automations.SkippedEntriesFilter{AutomationID: target, ContactID: uma})
 		require.NoError(t, err)
 		return lo.Map(page.Items, func(e *ent.AutomationSkippedEntry, _ int) int64 { return e.ID })

@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages/outboundmessagesunchecked"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -23,7 +24,7 @@ func TestTheWithdrawalByTheDefaultReachesAMessageRenderedTrackedNotSentYet(t *te
 	mod := newModule(env)
 	req := marketing(t, env, "withdrawn-before-retry", fixtures.ContactAliceID)
 	req.Track = true
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	env.CustomerMail.SetErr(errors.New("smtp unavailable"))
 	_, err := mod.Send(ctx, s, req)
 	require.ErrorContains(t, err, "smtp unavailable", "the provider failed: the send is retried")

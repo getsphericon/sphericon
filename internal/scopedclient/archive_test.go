@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automation"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -34,7 +35,7 @@ func automationListed(t *testing.T, q *ent.AutomationQuery) bool {
 // An archivable entity has no Delete and no Discard on its scoped wrapper: it is archived and
 // unarchived, and only Purge (Workspace erasure) removes it.
 func TestArchivableEntityHasArchiveAndNoDelete(t *testing.T) {
-	archivable := lo.Filter(ent.ScopedEntities(), func(e *ent.ScopedEntity, _ int) bool { return e.Archivable })
+	archivable := lo.Filter(scoped.ScopedEntities(), func(e *scoped.ScopedEntity, _ int) bool { return e.Archivable })
 	require.Subset(t, names(archivable), []string{"Broadcast", "Automation", "Segment"})
 	for _, e := range archivable {
 		wrapper := e.Wrapper
@@ -54,7 +55,7 @@ func TestArchivableEntityHasArchiveAndNoDelete(t *testing.T) {
 func TestArchiveHidesFromListsAndKeepsByIDReadsAndWrites(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(acme)
+	s := scoped.New(env.DB, acme)
 
 	require.NoError(t, s.Automation().Archive(ctx, keptAutomation, time.Now()))
 
@@ -85,7 +86,7 @@ func TestArchiveHidesFromListsAndKeepsByIDReadsAndWrites(t *testing.T) {
 func TestArchiveIsFencedByPredicatesStateAndWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(acme)
+	s := scoped.New(env.DB, acme)
 
 	fenced := s.Automation().Archive(ctx, keptAutomation, time.Now(), automation.Name("another name"))
 	assert.True(t, ent.IsNotFound(fenced), "a predicate the row does not match fences it")
@@ -108,7 +109,7 @@ func TestArchiveIsFencedByPredicatesStateAndWorkspace(t *testing.T) {
 func TestArchiveAndUnarchiveAreAudited(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.Bus.Act(env.DB.Scoped(acme), johnActor)
+	s := env.Bus.Act(scoped.New(env.DB, acme), johnActor)
 
 	require.NoError(t, s.Automation().Archive(ctx, keptAutomation, time.Now()))
 	require.NoError(t, s.Automation().Unarchive(ctx, keptAutomation))
@@ -119,7 +120,7 @@ func TestArchiveAndUnarchiveAreAudited(t *testing.T) {
 	assert.Equal(t, []auditaction.Action{"automation.archive", "automation.unarchive"}, actions, "unarchiving a kept row records nothing")
 	assert.Contains(t, entries[0].Diff, automation.FieldArchivedAt)
 
-	registered, ok := lo.Find(ent.ScopedEntities(), func(e *ent.ScopedEntity) bool { return e.Name == "Automation" })
+	registered, ok := lo.Find(scoped.ScopedEntities(), func(e *scoped.ScopedEntity) bool { return e.Name == "Automation" })
 	require.True(t, ok)
 	assert.ElementsMatch(t, []auditaction.Action{"automation.create", "automation.update", "automation.delete", "automation.archive", "automation.unarchive", "automation.publish", "automation.revert", "automation.deactivate"}, registered.AuditActions)
 }

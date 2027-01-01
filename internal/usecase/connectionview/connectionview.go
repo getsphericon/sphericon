@@ -7,7 +7,7 @@ import (
 
 	"github.com/samber/lo"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/insights/warehousefeeds"
 	"github.com/getsphericon/sphericon/internal/domain/sending/adspendreadings"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
@@ -30,7 +30,7 @@ func New(accounts *connections.Module, senders *integrations.Module, feeds *ware
 }
 
 // Accounts is connections.Module.Accounts.
-func (u *UseCase) Accounts(ctx context.Context, s *ent.Scoped) ([]connections.Account, error) {
+func (u *UseCase) Accounts(ctx context.Context, s *scoped.Scoped) ([]connections.Account, error) {
 	accounts, err := u.connections.Accounts(ctx, s)
 	if err != nil {
 		return nil, err
@@ -39,7 +39,7 @@ func (u *UseCase) Accounts(ctx context.Context, s *ent.Scoped) ([]connections.Ac
 }
 
 // Page is connections.Module.AccountPage.
-func (u *UseCase) Page(ctx context.Context, s *ent.Scoped, p pagination.Params) (pagination.Page[connections.Account], error) {
+func (u *UseCase) Page(ctx context.Context, s *scoped.Scoped, p pagination.Params) (pagination.Page[connections.Account], error) {
 	page, err := u.connections.AccountPage(ctx, s, p)
 	if err != nil {
 		return page, err
@@ -48,13 +48,13 @@ func (u *UseCase) Page(ctx context.Context, s *ent.Scoped, p pagination.Params) 
 }
 
 // Account is connections.Module.Account.
-func (u *UseCase) Account(ctx context.Context, s *ent.Scoped, id int64) (connections.Account, error) {
+func (u *UseCase) Account(ctx context.Context, s *scoped.Scoped, id int64) (connections.Account, error) {
 	account, err := u.connections.Account(ctx, s, id)
 	return u.told(ctx, s, account, err)
 }
 
 // Details is connections.Module.Details.
-func (u *UseCase) Details(ctx context.Context, s *ent.Scoped, id int64) (connections.Details, error) {
+func (u *UseCase) Details(ctx context.Context, s *scoped.Scoped, id int64) (connections.Details, error) {
 	details, err := u.connections.Details(ctx, s, id)
 	if err != nil {
 		return details, err
@@ -64,24 +64,24 @@ func (u *UseCase) Details(ctx context.Context, s *ent.Scoped, id int64) (connect
 }
 
 // Update is integrations.Module.UpdateConnection.
-func (u *UseCase) Update(ctx context.Context, s *ent.Scoped, id int64, in connections.UpdateInput) (connections.Account, error) {
+func (u *UseCase) Update(ctx context.Context, s *scoped.Scoped, id int64, in connections.UpdateInput) (connections.Account, error) {
 	account, err := u.integrations.UpdateConnection(ctx, s, id, in)
 	return u.told(ctx, s, account, err)
 }
 
 // SetPaused is connections.Module.SetPaused.
-func (u *UseCase) SetPaused(ctx context.Context, s *ent.Scoped, id int64, paused bool) (connections.Account, error) {
+func (u *UseCase) SetPaused(ctx context.Context, s *scoped.Scoped, id int64, paused bool) (connections.Account, error) {
 	account, err := u.connections.SetPaused(ctx, s, id, paused)
 	return u.told(ctx, s, account, err)
 }
 
 // CompleteOAuth is connections.Module.CompleteOAuth.
-func (u *UseCase) CompleteOAuth(ctx context.Context, s *ent.Scoped, callbackQuery string) (connections.Account, error) {
+func (u *UseCase) CompleteOAuth(ctx context.Context, s *scoped.Scoped, callbackQuery string) (connections.Account, error) {
 	account, err := u.connections.CompleteOAuth(ctx, s, callbackQuery)
 	return u.told(ctx, s, account, err)
 }
 
-func (u *UseCase) told(ctx context.Context, s *ent.Scoped, account connections.Account, err error) (connections.Account, error) {
+func (u *UseCase) told(ctx context.Context, s *scoped.Scoped, account connections.Account, err error) (connections.Account, error) {
 	if err != nil {
 		return account, err
 	}
@@ -92,7 +92,7 @@ func (u *UseCase) told(ctx context.Context, s *ent.Scoped, account connections.A
 
 // tell adds to the accounts what a Member has to settle of their Warehouse feeds and of the readings of their ad
 // spend: the same ones that Needs attention tells of.
-func (u *UseCase) tell(ctx context.Context, s *ent.Scoped, accounts []connections.Account) error {
+func (u *UseCase) tell(ctx context.Context, s *scoped.Scoped, accounts []connections.Account) error {
 	failing, err := u.feeds.ListFailing(ctx, s)
 	if err != nil {
 		return err

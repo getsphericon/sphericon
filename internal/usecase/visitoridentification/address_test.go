@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/visitor"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -40,7 +41,7 @@ func TestAProvenIdentifyReplacesTheEmailOfTheContactItsSubjectFindsAndAClaimDoes
 				VisitorID: "dev-address-1", SubjectID: new("address-1"), Email: new("moved.address1@example.com"), IdentityToken: tc.token,
 			}
 
-			require.NoError(t, testhelper.Module[*visitoridentification.UseCase](env).Identify(t.Context(), env.DB.Scoped(fixtures.StarkID), in))
+			require.NoError(t, testhelper.Module[*visitoridentification.UseCase](env).Identify(t.Context(), scoped.New(env.DB, fixtures.StarkID), in))
 
 			got, err := env.Unscoped.Contact.Get(t.Context(), id)
 			require.NoError(t, err)
@@ -54,7 +55,7 @@ func TestAProvenIdentifyWhoseNewAddressAnotherContactHoldsIsStoredWithoutIt(t *t
 	env := testhelper.Setup(t)
 	id := int64(fixtures.ContactAddress2ID)
 
-	err := testhelper.Module[*visitoridentification.UseCase](env).Identify(t.Context(), env.DB.Scoped(fixtures.StarkID), visitoridentification.Input{
+	err := testhelper.Module[*visitoridentification.UseCase](env).Identify(t.Context(), scoped.New(env.DB, fixtures.StarkID), visitoridentification.Input{
 		VisitorID: "dev-address-2", Traits: map[string]any{"firstName": "Kept"},
 		IdentityToken: addressToken(t, jwt.MapClaims{"sub": "address-2", "email": "taken.address2@example.com"}),
 	})

@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/adspendreading"
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
@@ -30,12 +31,12 @@ func (ReadArgs) InsertOpts() river.InsertOpts {
 	return river.InsertOpts{UniqueOpts: jobkind.QueuedOnce(), Queue: jobkind.QueueStreamReads}
 }
 
-func (m *Module) enqueue(ctx context.Context, s *ent.Scoped, id int64) error {
+func (m *Module) enqueue(ctx context.Context, s *scoped.Scoped, id int64) error {
 	return m.bus.EnqueueNowIn(ctx, s, ReadArgs{WorkspaceID: s.WorkspaceID(), ReadingID: id}, nil)
 }
 
 // Due lists, across Workspaces, the jobs of the readings with a page due.
-func (m *Module) Due(ctx context.Context, u *ent.Unscoped) ([]ReadArgs, error) {
+func (m *Module) Due(ctx context.Context, u *scoped.Unscoped) ([]ReadArgs, error) {
 	rows, err := u.AdSpendReading.Query().Where(m.due()).
 		Order(ent.Asc(adspendreading.FieldNextReadAt, adspendreading.FieldID)).
 		Select(adspendreading.FieldID, adspendreading.FieldWorkspaceID).

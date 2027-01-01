@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/automationrun"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
@@ -30,7 +31,7 @@ func TestAnEnrollmentEndedByASendLockedEventEnrollsNoOneElsewhere(t *testing.T) 
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
 			ctx := t.Context()
-			acme := env.DB.Scoped(fixtures.AcmeID)
+			acme := scoped.New(env.DB, fixtures.AcmeID)
 			steps := testhelper.Module[*automations.StepExecution](env)
 			on := func(action string, sendLocked bool) {
 				t.Helper()

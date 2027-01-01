@@ -14,6 +14,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/membership"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/dnstest"
@@ -34,7 +35,7 @@ var kickoffCompleted = time.Date(2026, time.January, 2, 0, 0, 0, 0, time.UTC)
 // TestTheFirstRealSendOfASurfaceThatCountsCompletesTheSetup.
 func setupCompletedAt(t *testing.T, env *testhelper.TestEnv, workspaceID int64) *time.Time {
 	t.Helper()
-	at, err := testhelper.Module[*workspaces.Module](env).SetupCompletedAt(t.Context(), env.DB.Scoped(workspaceID))
+	at, err := testhelper.Module[*workspaces.Module](env).SetupCompletedAt(t.Context(), scoped.New(env.DB, workspaceID))
 	require.NoError(t, err)
 	return momentInUTC(at)
 }

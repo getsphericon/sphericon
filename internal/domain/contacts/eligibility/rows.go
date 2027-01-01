@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/confirmation"
 	"github.com/getsphericon/sphericon/ent/consentstamp"
 	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	entsuppression "github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
@@ -49,7 +50,7 @@ type ConsentRows struct {
 
 // ConsentRows reads, in one query a store, the consent rows kept by one of in's keys on their
 // Channel, and by the Destinations the rows of in.ContactID name.
-func (m *Module) ConsentRows(ctx context.Context, s *ent.Scoped, in RowsInput) (ConsentRows, error) {
+func (m *Module) ConsentRows(ctx context.Context, s *scoped.Scoped, in RowsInput) (ConsentRows, error) {
 	var out ConsentRows
 	if len(lo.Flatten(lo.Values(in.Keys))) == 0 && in.ContactID == 0 {
 		return out, nil

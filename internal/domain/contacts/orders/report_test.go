@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -29,7 +30,7 @@ func TestAReportedLineTakesNamesOnlyFromTheSameProduct(t *testing.T) {
 	env := testhelper.Setup(t)
 	module := testhelper.Module[*orders.Module](env)
 	origin := orderorigin.Origin{System: "woocommerce", Store: "store.example.com"}
-	reported, err := module.Reported(t.Context(), env.DB.Scoped(fixtures.CappedID), origin, "lines-1")
+	reported, err := module.Reported(t.Context(), scoped.New(env.DB, fixtures.CappedID), origin, "lines-1")
 	require.NoError(t, err)
 	at := time.Date(2026, time.January, 1, 10, 0, 0, 0, time.UTC)
 	removed, staying := reportedLine("product-a", "variant-1", "Stapler"), reportedLine("product-c", "", "Folder")

@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -49,7 +50,7 @@ func newStepRun(t *testing.T) *stepRun {
 	return &stepRun{env: env, box: box, clock: clock, steps: stepperAt(env, newMod(env, resolvingTo(box.sender)), clock.Now)}
 }
 
-func (r *stepRun) surge() *ent.Scoped { return r.env.DB.Scoped(fixtures.SurgeID) }
+func (r *stepRun) surge() *scoped.Scoped { return scoped.New(r.env.DB, fixtures.SurgeID) }
 
 // surgeContact is the nth of Surge's Contacts at three.surge.test, and surgeAddress its address.
 func surgeContact(n int) int64 { return 9041001 + int64(n) }

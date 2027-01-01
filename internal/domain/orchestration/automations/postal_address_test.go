@@ -6,6 +6,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
@@ -19,7 +20,7 @@ import (
 // draft waits a week and then sends an email.
 func TestPublishOfAnEmailStepIsRefusedWithoutAPostalAddress(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.PostlessID)
+	s := scoped.New(env.DB, fixtures.PostlessID)
 	m := testhelper.Module[*automations.Module](env)
 
 	_, err := m.Publish(t.Context(), s, fixtures.AutomationPostlessWinBackID, testhelper.AutomationRevisionIn(t.Context(), t, s, fixtures.AutomationPostlessWinBackID))
@@ -37,7 +38,7 @@ func TestPublishOfAnEmailStepIsRefusedWithoutAPostalAddress(t *testing.T) {
 // resume is refused as well. AutomationPostlessInactive is inactive, with no draft, and its live version has one email step.
 func TestResumingAnEmailAutomationIsRefusedWithoutAPostalAddress(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.PostlessID)
+	s := scoped.New(env.DB, fixtures.PostlessID)
 	m := testhelper.Module[*automations.Module](env)
 
 	_, err := m.Publish(t.Context(), s, fixtures.AutomationPostlessInactiveID, testhelper.AutomationRevisionIn(t.Context(), t, s, fixtures.AutomationPostlessInactiveID))
@@ -51,7 +52,7 @@ func TestResumingAnEmailAutomationIsRefusedWithoutAPostalAddress(t *testing.T) {
 // published without it.
 func TestAnSMSOnlyAutomationIsPublishedWithoutAPostalAddress(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.PostlessSmsID)
+	s := scoped.New(env.DB, fixtures.PostlessSmsID)
 	m := testhelper.Module[*automations.Module](env)
 
 	published, err := m.Publish(t.Context(), s, fixtures.AutomationPostlessSmsOnlyID, testhelper.AutomationRevisionIn(t.Context(), t, s, fixtures.AutomationPostlessSmsOnlyID))

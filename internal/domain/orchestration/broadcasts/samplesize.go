@@ -7,6 +7,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/infra/aggregates"
 	"github.com/getsphericon/sphericon/internal/kernel/statistics"
@@ -33,7 +34,7 @@ type SampleSize struct {
 // sampleSizeOf reads the sample size of b, loaded with its Variants, whose test share takes
 // testRecipients: nil when it is no Split test or its audience cannot be counted. The recent click
 // rate is that of the tracked Broadcast messages of b's Channel sent in the last recentClicksDays.
-func (m *Module) sampleSizeOf(ctx context.Context, s *ent.Scoped, b *ent.Broadcast, testRecipients *int) (*SampleSize, error) {
+func (m *Module) sampleSizeOf(ctx context.Context, s *scoped.Scoped, b *ent.Broadcast, testRecipients *int) (*SampleSize, error) {
 	if !isSplitTest(b) || testRecipients == nil {
 		return nil, nil
 	}

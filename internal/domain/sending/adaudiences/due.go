@@ -8,6 +8,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/vocabulary/adaudiencestate"
@@ -19,7 +20,7 @@ type Due struct{ WorkspaceID, AdAudienceID int64 }
 // Due lists, across Workspaces, the audiences whose call is due and no job holds: those of a live
 // Workspace whose Connection takes calls. A suspended Workspace sends no list, and still has a
 // turned-off one deleted.
-func (m *Module) Due(ctx context.Context, u *ent.Unscoped) ([]Due, error) {
+func (m *Module) Due(ctx context.Context, u *scoped.Unscoped) ([]Due, error) {
 	now := m.now()
 	rows, err := u.AdAudience.Query().
 		Where(

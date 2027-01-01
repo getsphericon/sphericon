@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
@@ -28,7 +29,7 @@ const hookURL = "https://hooks.example.com/services/T000/B000/secret-path"
 func newHTTPRule(t *testing.T, env *testhelper.TestEnv, m *rules.Module) (id int64, actionID string) {
 	t.Helper()
 	// test writes: the Create under test: an HTTP Action is stored sealed
-	r, err := m.Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), rules.CreateInput{
+	r, err := m.Create(t.Context(), scoped.New(env.DB, fixtures.AcmeID), rules.CreateInput{
 		Name:          "Call the hook",
 		TriggerEvents: testhelper.RuleMatchers("rule_http"),
 		Actions: []ruleaction.Action{{
@@ -50,7 +51,7 @@ func TestAnHTTPActionIsStoredSealed(t *testing.T) {
 
 	id, _ := newHTTPRule(t, env, m)
 
-	r, err := m.Get(t.Context(), env.DB.Scoped(fixtures.AcmeID), id)
+	r, err := m.Get(t.Context(), scoped.New(env.DB, fixtures.AcmeID), id)
 	require.NoError(t, err)
 	stored := draftOf(t, r).Actions
 	document := testhelper.Document(t, stored)
@@ -78,7 +79,7 @@ func TestEditingAnHTTPActionKeepsWhatIsNotResent(t *testing.T) {
 	const actionID = "01J00000000000000000000001" // the Action of RuleOrRulesHook, whose live version holds the URL, header and secret below
 	env := testhelper.Setup(t)
 	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), testhelper.Module[*notifies.Module](env), time.Now)
-	s := env.DB.Scoped(fixtures.OrRulesID)
+	s := scoped.New(env.DB, fixtures.OrRulesID)
 	id := int64(fixtures.RuleOrRulesHookID)
 
 	// test writes: the Update under test: an edit that resends only the body is a new draft above the live version, which keeps the URL, header and secret
@@ -112,7 +113,7 @@ func TestAnInvalidHTTPActionIsRefused(t *testing.T) {
 	for name, a := range cases {
 		t.Run(name, func(t *testing.T) {
 			// test writes: the Create under test: it refuses an invalid HTTP Action
-			_, err := m.Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), rules.CreateInput{
+			_, err := m.Create(t.Context(), scoped.New(env.DB, fixtures.AcmeID), rules.CreateInput{
 				Name: "Bad", TriggerEvents: testhelper.RuleMatchers("rule_http"), Actions: []ruleaction.Action{a},
 			})
 			assert.ErrorIs(t, err, rules.ErrInvalid)

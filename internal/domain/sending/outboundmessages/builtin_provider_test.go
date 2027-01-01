@@ -4,6 +4,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 
 	"github.com/stretchr/testify/assert"
@@ -30,7 +31,7 @@ func throughResolver(env *testhelper.TestEnv) *outboundmessages.Module {
 func TestBuiltInProvidersSenderSendsWithNoProviderLimit(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := throughResolver(env)
-	s := env.DB.Scoped(fixtures.StrandedID)
+	s := scoped.New(env.DB, fixtures.StrandedID)
 	inbox := int64(fixtures.IntegrationStrandedInboxID)
 
 	route, err := m.Route(t.Context(), s, channels.Email, &inbox)
@@ -51,7 +52,7 @@ func TestBuiltInProvidersSenderSendsWithNoProviderLimit(t *testing.T) {
 func TestSenderOfAProviderThatIsNotBuiltInWithNoConnectionIsHeld(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := throughResolver(env)
-	s := env.DB.Scoped(fixtures.StrandedID)
+	s := scoped.New(env.DB, fixtures.StrandedID)
 
 	route, err := m.Route(t.Context(), s, channels.Email, nil)
 	require.NoError(t, err)

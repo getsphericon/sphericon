@@ -7,7 +7,7 @@ import (
 
 	"github.com/riverqueue/river"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
@@ -41,11 +41,11 @@ const settingsSweepTimeout = 30 * time.Minute
 type SweepConnectionSettingsWorker struct {
 	river.WorkerDefaults[SweepConnectionSettingsArgs]
 
-	unscoped     *ent.Unscoped
+	unscoped     *scoped.Unscoped
 	integrations *integrations.Module
 }
 
-func NewSweepConnectionSettingsWorker(unscoped *ent.Unscoped, senders *integrations.Module) *SweepConnectionSettingsWorker {
+func NewSweepConnectionSettingsWorker(unscoped *scoped.Unscoped, senders *integrations.Module) *SweepConnectionSettingsWorker {
 	return &SweepConnectionSettingsWorker{unscoped: unscoped, integrations: senders}
 }
 

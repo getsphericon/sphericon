@@ -9,6 +9,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
@@ -31,7 +32,7 @@ import (
 // automationReport is the Automation's report of the last 30 days, as its module computes it.
 func automationReport(t *testing.T, env *testhelper.TestEnv, workspaceID, automationID int64) *automations.Report {
 	t.Helper()
-	report, err := testhelper.Module[*automations.Reports](env).ReportOf(t.Context(), env.DB.Scoped(workspaceID), automationID,
+	report, err := testhelper.Module[*automations.Reports](env).ReportOf(t.Context(), scoped.New(env.DB, workspaceID), automationID,
 		automations.ReportInput{Period: reportday.Last(30)})
 	require.NoError(t, err)
 	return &report

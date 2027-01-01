@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	entconnection "github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/integration"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
@@ -36,7 +37,7 @@ import (
 // An error is returned only when the stored config cannot be read or the row cannot be written. A
 // Connection that is gone or has no kept sender (ADR 0099) since the job was queued is nothing to
 // do.
-func (m *EmailProvider) RefreshQuota(ctx context.Context, s *ent.Scoped, id int64) error {
+func (m *EmailProvider) RefreshQuota(ctx context.Context, s *scoped.Scoped, id int64) error {
 	senders, err := s.Integration().Query().Where(integration.ConnectionID(id)).Order(ent.Asc(integration.FieldID)).All(ctx)
 	if err != nil {
 		return err
@@ -96,7 +97,7 @@ func (m *EmailProvider) RefreshQuota(ctx context.Context, s *ent.Scoped, id int6
 
 // RefreshReadings reads what the Provider of the Connection id reports: about each sender that is
 // read on its own (Module.ReadSenders), and the quota of an email account (RefreshQuota).
-func (m *EmailProvider) RefreshReadings(ctx context.Context, s *ent.Scoped, id int64) error {
+func (m *EmailProvider) RefreshReadings(ctx context.Context, s *scoped.Scoped, id int64) error {
 	if _, err := m.senders.ReadSenders(ctx, s, id); err != nil {
 		return err
 	}
@@ -104,7 +105,7 @@ func (m *EmailProvider) RefreshReadings(ctx context.Context, s *ent.Scoped, id i
 }
 
 // quotaReader builds a sender when its provider reports quota.
-func (m *EmailProvider) quotaReader(ctx context.Context, s *ent.Scoped, integ *ent.Integration) (reader messaging.QuotaReader, ok bool, err error) {
+func (m *EmailProvider) quotaReader(ctx context.Context, s *scoped.Scoped, integ *ent.Integration) (reader messaging.QuotaReader, ok bool, err error) {
 	switch integ.Channel {
 	case channels.Email:
 	case channels.SMS, channels.WhatsApp, channels.Telegram:
@@ -163,7 +164,7 @@ func NewStanding(accounts *connections.Module, now func() time.Time) *Standing {
 // integ is read with its Connection's provider state (providerlimit.StateOf), as the send judged
 // it. The refusal is of those credentials only: one that lands after a save replaced them, or
 // after another send recorded it, changes nothing.
-func (p *Standing) RecordRefused(ctx context.Context, s *ent.Scoped, integ *ent.Integration) error {
+func (p *Standing) RecordRefused(ctx context.Context, s *scoped.Scoped, integ *ent.Integration) error {
 	if integ.ConnectionID == nil {
 		return nil // A sender with no account has no credentials to refuse.
 	}
@@ -182,7 +183,7 @@ type HeardInput struct {
 
 // Heard stores what a send heard of its Connection's account (ADR 0327): an answer ends a silence,
 // and a silence of the provider starts or continues one.
-func (p *Standing) Heard(ctx context.Context, s *ent.Scoped, in HeardInput) error {
+func (p *Standing) Heard(ctx context.Context, s *scoped.Scoped, in HeardInput) error {
 	integ, heard, waitingUntil := in.Integration, in.Heard, in.WaitingUntil
 	if integ == nil || integ.ConnectionID == nil {
 		return nil // A sender with no account.
@@ -204,7 +205,7 @@ func (p *Standing) Heard(ctx context.Context, s *ent.Scoped, in HeardInput) erro
 // RecordSenderRefused stores, at the clock, that the provider refused the sender integ alone, which
 // holds its Integration and no other of its Connection until it is saved again (ADR 0403). integ is
 // read with its provider state, as the send judged it.
-func (p *Standing) RecordSenderRefused(ctx context.Context, s *ent.Scoped, integ *ent.Integration) error {
+func (p *Standing) RecordSenderRefused(ctx context.Context, s *scoped.Scoped, integ *ent.Integration) error {
 	if integ.Edges.ProviderState == nil {
 		return fmt.Errorf("integrations: sender %d was read without its provider state", integ.ID)
 	}

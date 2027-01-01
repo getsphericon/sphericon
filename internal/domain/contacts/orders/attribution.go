@@ -8,13 +8,14 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/order"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/vocabulary/lastclick"
 )
 
 // applyCredit writes the Order's credit, the Contact's last click as it was when the Order was
 // recorded (ADR 0064): none for a nil one.
-func applyCredit(c *lastclick.Click, create *ent.OrderScopedCreate) {
+func applyCredit(c *lastclick.Click, create *scoped.OrderScopedCreate) {
 	if c == nil {
 		return
 	}
@@ -41,7 +42,7 @@ type RecordedCredit struct {
 // CreditOf is the credit of the Order the Order Completed with the properties names, nil when there
 // is no such Order (it is not recorded yet, or was not taken) or it has none. It is never looked for
 // again: whatever is credited beside an Order takes this one (ADR 0404).
-func (m *Module) CreditOf(ctx context.Context, s *ent.Scoped, completion map[string]any) (*RecordedCredit, error) {
+func (m *Module) CreditOf(ctx context.Context, s *scoped.Scoped, completion map[string]any) (*RecordedCredit, error) {
 	id, ok := completion[OrderIDProperty].(string)
 	origin, err := originOf(completion)
 	if !ok || err != nil {
@@ -69,14 +70,14 @@ func (m *Module) CreditOf(ctx context.Context, s *ent.Scoped, completion map[str
 
 // HasCredit reports whether the Order of the origin and the order_id, as a FinancialInput names
 // them, has a credit.
-func (m *Module) HasCredit(ctx context.Context, s *ent.Scoped, originKey, orderID string) (bool, error) {
+func (m *Module) HasCredit(ctx context.Context, s *scoped.Scoped, originKey, orderID string) (bool, error) {
 	return s.Order().Query().
 		Where(order.OriginKey(originKey), order.OrderID(orderID), order.CreditedMessageIDNotNil()).
 		Exist(ctx)
 }
 
 // WindowStart is the earliest click eligible to earn an Order placed at orderedAt.
-func (m *Module) WindowStart(ctx context.Context, s *ent.Scoped, orderedAt time.Time) (time.Time, error) {
+func (m *Module) WindowStart(ctx context.Context, s *scoped.Scoped, orderedAt time.Time) (time.Time, error) {
 	w, err := s.Workspace(ctx)
 	if err != nil {
 		return time.Time{}, fmt.Errorf("read the Workspace: %w", err)
@@ -91,7 +92,7 @@ func (m *Module) WindowStart(ctx context.Context, s *ent.Scoped, orderedAt time.
 // the Order is not credited again: the credit is looked for once. Run it in the transaction that
 // holds the messages' rows, so a credit found meanwhile waits for it and finds the message
 // withdrawn.
-func (m *Module) ClearCredits(ctx context.Context, s *ent.Scoped, messageIDs []int64) error {
+func (m *Module) ClearCredits(ctx context.Context, s *scoped.Scoped, messageIDs []int64) error {
 	if len(messageIDs) == 0 {
 		return nil
 	}
@@ -118,7 +119,7 @@ func (m *Module) ClearCredits(ctx context.Context, s *ent.Scoped, messageIDs []i
 // countsPerRecipient). Run it in the transaction that withdraws the messages and holds their rows,
 // so a credit found meanwhile either commits first, and is marked, or waits and finds the message
 // withdrawn. A credit marked before keeps its first moment, and the mark is never cleared.
-func (m *Module) MarkCreditsWithdrawn(ctx context.Context, s *ent.Scoped, messageIDs []int64) error {
+func (m *Module) MarkCreditsWithdrawn(ctx context.Context, s *scoped.Scoped, messageIDs []int64) error {
 	if len(messageIDs) == 0 {
 		return nil
 	}

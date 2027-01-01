@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/handedover"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/infra/aggregates"
@@ -49,7 +50,7 @@ type messageOrigin struct {
 	versionStep automationstep.VersionStep
 }
 
-func channelFiguresOf(ctx context.Context, s *ent.Scoped, id int64) ([]ChannelFigures, map[messageOrigin]ChannelFigures, error) {
+func channelFiguresOf(ctx context.Context, s *scoped.Scoped, id int64) ([]ChannelFigures, map[messageOrigin]ChannelFigures, error) {
 	sent, err := deliveryByOrigin(ctx, s, id)
 	if err != nil {
 		return nil, nil, err
@@ -80,7 +81,7 @@ func channelFiguresOf(ctx context.Context, s *ent.Scoped, id int64) ([]ChannelFi
 
 // deliveryByOrigin uses the retained result and opt-out stamps on sent messages, including those
 // anonymised by an Erasure. Captures do not count as deliveries, even if a result was stamped.
-func deliveryByOrigin(ctx context.Context, s *ent.Scoped, id int64) (map[messageOrigin]ChannelFigures, error) {
+func deliveryByOrigin(ctx context.Context, s *scoped.Scoped, id int64) (map[messageOrigin]ChannelFigures, error) {
 	var rows []struct {
 		Channel      channels.Channel   `json:"channel"`
 		VersionID    *int64             `json:"automation_version_id"`
@@ -130,7 +131,7 @@ func deliveryByOrigin(ctx context.Context, s *ent.Scoped, id int64) (map[message
 
 // addReadAsDelivered adds to the delivered figures of out the messages of the Automation id read with
 // no delivery report before the read.
-func addReadAsDelivered(ctx context.Context, s *ent.Scoped, id int64, out map[messageOrigin]ChannelFigures) error {
+func addReadAsDelivered(ctx context.Context, s *scoped.Scoped, id int64, out map[messageOrigin]ChannelFigures) error {
 	var rows []struct {
 		Channel   channels.Channel   `json:"channel"`
 		VersionID *int64             `json:"automation_version_id"`
@@ -153,7 +154,7 @@ func addReadAsDelivered(ctx context.Context, s *ent.Scoped, id int64, out map[me
 
 // engagementByOrigin counts repeated human clicks and separates human and machine opens using
 // Events. The stamped unique clicked-message figure is computed separately for Split comparisons.
-func engagementByOrigin(ctx context.Context, s *ent.Scoped, id int64) (map[messageOrigin]ChannelFigures, error) {
+func engagementByOrigin(ctx context.Context, s *scoped.Scoped, id int64) (map[messageOrigin]ChannelFigures, error) {
 	var rows []struct {
 		Action    string             `json:"action"`
 		Channel   *string            `json:"occurrence_channel"`

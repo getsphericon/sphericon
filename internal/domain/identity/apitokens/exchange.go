@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/apitoken"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/oauthrefreshtoken"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/identity/admission"
 	"github.com/getsphericon/sphericon/internal/domain/identity/oauthclients"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
@@ -45,12 +46,12 @@ var (
 // Module mints, lists and revokes the tokens of a Workspace in the scope its caller hands it, and
 // issues the tokens whose request names no Workspace scope yet: it exchanges an authorization code
 // or a refresh token for an Agent connection (ADR 0016, ADR 0061), the token endpoint's operations. A code or a refresh
-// token is a secret that names its grant before any Workspace scope exists, so the module holds an
-// *ent.Unscoped (docs/architecture/workspace-scoping.md, Workspace scoping): it opens a
+// token is a secret that names its grant before any Workspace scope exists, so the module holds a
+// *scoped.Unscoped (docs/architecture/workspace-scoping.md, Workspace scoping): it opens a
 // refresh's transaction and scopes the Agent connection's writes to the Workspace the claimed
 // grant names.
 type Module struct {
-	ent     *ent.Unscoped
+	ent     *scoped.Unscoped
 	clients *oauthclients.Module
 	admit   *admission.Module
 	// profile proves the identity of a User who mints a Personal token.
@@ -64,7 +65,7 @@ type Module struct {
 // clients whose codes an exchange claims, the admission of a User's own token (Authenticate), the
 // proof of identity minting a Personal token takes, the bus and the Instance clock, which a token is
 // revoked and expires and an exchange expires by.
-func New(client *ent.Unscoped, clients *oauthclients.Module, admit *admission.Module, profile *users.Profile, bus *events.Bus, now func() time.Time) *Module {
+func New(client *scoped.Unscoped, clients *oauthclients.Module, admit *admission.Module, profile *users.Profile, bus *events.Bus, now func() time.Time) *Module {
 	return &Module{ent: client, clients: clients, admit: admit, profile: profile, bus: bus, now: now}
 }
 
@@ -166,7 +167,7 @@ func (m *Module) Refresh(ctx context.Context, in RefreshInput) (*Issued, error) 
 		return nil, err
 	}
 	var access, next string
-	err = m.inTx(ctx, func(tx *ent.Unscoped) error {
+	err = m.inTx(ctx, func(tx *scoped.Unscoped) error {
 		now := m.now()
 		// Single use: only the request that flips used_at wins.
 		err := lifecycle.Latch(ctx, func(ctx context.Context) (bool, error) {
@@ -213,7 +214,7 @@ func (m *Module) Refresh(ctx context.Context, in RefreshInput) (*Issued, error) 
 // expiresAt, and returns it with its secret: the API token of the approving User's Membership, so
 // it ends with it, named after the client and naming it, which tells it apart from a Personal
 // token. The scopes are the consent's, which oauthclients checked against the User's Role.
-func issueAgentConnection(ctx context.Context, s *ent.Scoped, grant *ent.OAuthCode, expiresAt time.Time) (Minted, error) {
+func issueAgentConnection(ctx context.Context, s *scoped.Scoped, grant *ent.OAuthCode, expiresAt time.Time) (Minted, error) {
 	return mint(ctx, s, newToken{
 		name:        grant.Edges.Client.Name,
 		scopes:      grant.Scopes,
@@ -226,7 +227,7 @@ func issueAgentConnection(ctx context.Context, s *ent.Scoped, grant *ent.OAuthCo
 // rotateAgentConnection gives the active Agent connection token of the Workspace s a fresh secret, scopes
 // and expiry, keeping its row and prefix, and returns its new value; false when it was revoked
 // meanwhile.
-func rotateAgentConnection(ctx context.Context, s *ent.Scoped, token *ent.APIToken, scopes []string, expiresAt time.Time) (value string, rotated bool, err error) {
+func rotateAgentConnection(ctx context.Context, s *scoped.Scoped, token *ent.APIToken, scopes []string, expiresAt time.Time) (value string, rotated bool, err error) {
 	secret := credentials.GenerateTokenSecret()
 	n, err := s.APIToken().Update().
 		Where(apitoken.ID(token.ID), apitoken.RevokedAtIsNil()).
@@ -242,7 +243,7 @@ func rotateAgentConnection(ctx context.Context, s *ent.Scoped, token *ent.APITok
 
 // newRefreshToken stores a fresh refresh token for the grant of the Agent connection apiTokenID on
 // the transaction tx, valid from now, and returns its plaintext. Its client is the grant's.
-func newRefreshToken(ctx context.Context, tx *ent.Unscoped, apiTokenID int64, now time.Time) (string, error) {
+func newRefreshToken(ctx context.Context, tx *scoped.Unscoped, apiTokenID int64, now time.Time) (string, error) {
 	plain := credentials.GenerateTokenSecret()
 	_, err := tx.OAuthRefreshToken.Create().
 		SetTokenHash(credentials.HashSecret(plain)).
@@ -264,7 +265,7 @@ func (m *Module) revokeGrant(ctx context.Context, token *ent.APIToken) error {
 }
 
 // inTx runs fn in a transaction, committing when it returns nil.
-func (m *Module) inTx(ctx context.Context, fn func(tx *ent.Unscoped) error) error {
+func (m *Module) inTx(ctx context.Context, fn func(tx *scoped.Unscoped) error) error {
 	tx, err := m.ent.Tx(ctx)
 	if err != nil {
 		return err

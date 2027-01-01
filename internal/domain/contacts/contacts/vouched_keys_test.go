@@ -7,7 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
@@ -23,8 +23,8 @@ import (
 )
 
 // vouched is the module and the scope of Stark, whose Contacts hold a subjectId, an email and a phone.
-func vouched(env *testhelper.TestEnv) (*contacts.Module, *ent.Scoped) {
-	return testhelper.Module[*contacts.Module](env), env.DB.Scoped(fixtures.StarkID)
+func vouched(env *testhelper.TestEnv) (*contacts.Module, *scoped.Scoped) {
+	return testhelper.Module[*contacts.Module](env), scoped.New(env.DB, fixtures.StarkID)
 }
 
 // ADR 0265: a write the customer's server vouches for replaces the email and the phone of a Contact

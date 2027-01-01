@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/automationversion"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -123,7 +124,7 @@ func TestArchivedAutomationEnrollsNobody(t *testing.T) {
 	})
 
 	// test writes: the Event's evaluation is the operation under test: it enrolls nobody in the archived Automation
-	err := testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, env.DB.Scoped(fixtures.AcmeID), occurrence)
+	err := testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, scoped.New(env.DB, fixtures.AcmeID), occurrence)
 
 	require.NoError(t, err)
 	enrollments := env.Unscoped.AutomationRun.Query().Where(automationrun.AutomationID(fixtures.AutomationJobsArchivedID)).IDsX(ctx)

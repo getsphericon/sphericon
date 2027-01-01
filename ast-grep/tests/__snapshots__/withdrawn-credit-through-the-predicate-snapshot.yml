@@ -10,16 +10,16 @@ snapshots:
         style: secondary
         start: 48
         end: 80
-  "func counted(s *ent.Scoped) *ent.OrderQuery {\n\treturn s.Order().Query().Where(order.CreditedTrackingWithdrawnAtIsNil())\n}\n":
+  "func counted(s *scoped.Scoped) *ent.OrderQuery {\n\treturn s.Order().Query().Where(order.CreditedTrackingWithdrawnAtIsNil())\n}\n":
     labels:
       - source: order.CreditedTrackingWithdrawnAtIsNil
         style: primary
-        start: 78
-        end: 116
+        start: 81
+        end: 119
       - source: CreditedTrackingWithdrawnAtIsNil
         style: secondary
-        start: 84
-        end: 116
+        start: 87
+        end: 119
   "func kept(o *ent.Order) bool { return o.CreditedTrackingWithdrawnAt == nil }\n":
     labels:
       - source: o.CreditedTrackingWithdrawnAt

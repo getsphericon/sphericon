@@ -14,6 +14,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/dnstest"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
@@ -30,7 +31,7 @@ func domains(env *testhelper.TestEnv, lookup domainname.TXTLookup) *sendingdomai
 }
 
 // acme is the scope of the Workspace the checked fixture domains belong to.
-func acme(env *testhelper.TestEnv) *ent.Scoped { return env.DB.Scoped(fixtures.AcmeID) }
+func acme(env *testhelper.TestEnv) *scoped.Scoped { return scoped.New(env.DB, fixtures.AcmeID) }
 
 // dkimLookup reports whether name is a DKIM record's, the lookup a check makes before its DMARC
 // ones.

@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/app"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/onsiteforms"
 	"github.com/getsphericon/sphericon/internal/infra/db"
@@ -52,7 +53,7 @@ func TestTheMigrationTurnsTheVerifiedAddressRuleOnWhereALiveFormAllowsIt(t *test
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			ws := client.Workspace.GetX(t.Context(), tc.id)
-			refused := bus.WithinWorkspaceLockTx(t.Context(), client.Scoped(tc.id), func(l *ent.WorkspaceLocked) error {
+			refused := bus.WithinWorkspaceLockTx(t.Context(), scoped.New(client, tc.id), func(l *scoped.WorkspaceLocked) error {
 				return (&onsiteforms.Module{}).CheckVerifiedAddressRule(t.Context(), l)
 			})
 

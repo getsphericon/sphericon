@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/ent/rule"
 	"github.com/getsphericon/sphericon/ent/ruleversion"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
@@ -62,16 +63,16 @@ type kind struct {
 	// An object of another Workspace.
 	foreign int64
 
-	rename     func(ctx context.Context, s *ent.Scoped, id int64, name string) (view, error)
-	edit       func(ctx context.Context, s *ent.Scoped, id int64, mark string) (view, error)
-	get        func(ctx context.Context, s *ent.Scoped, id int64) (view, error)
-	publish    func(ctx context.Context, s *ent.Scoped, id int64) (view, error)
-	revert     func(ctx context.Context, s *ent.Scoped, id int64) (view, error)
-	deactivate func(ctx context.Context, s *ent.Scoped, id int64) (view, error)
+	rename     func(ctx context.Context, s *scoped.Scoped, id int64, name string) (view, error)
+	edit       func(ctx context.Context, s *scoped.Scoped, id int64, mark string) (view, error)
+	get        func(ctx context.Context, s *scoped.Scoped, id int64) (view, error)
+	publish    func(ctx context.Context, s *scoped.Scoped, id int64) (view, error)
+	revert     func(ctx context.Context, s *scoped.Scoped, id int64) (view, error)
+	deactivate func(ctx context.Context, s *scoped.Scoped, id int64) (view, error)
 	// archive and unarchive are set only for the archivableKinds, discard for the discardableKinds.
-	archive   func(ctx context.Context, s *ent.Scoped, id int64) (view, error)
-	unarchive func(ctx context.Context, s *ent.Scoped, id int64) (view, error)
-	discard   func(ctx context.Context, s *ent.Scoped, id int64) (view, error)
+	archive   func(ctx context.Context, s *scoped.Scoped, id int64) (view, error)
+	unarchive func(ctx context.Context, s *scoped.Scoped, id int64) (view, error)
+	discard   func(ctx context.Context, s *scoped.Scoped, id int64) (view, error)
 	// versions are the numbers of the object's versions, in order.
 	versions func(t *testing.T, id int64) []int
 
@@ -107,35 +108,35 @@ func automationKind(env *testhelper.TestEnv) kind {
 		live:   fixtures.AutomationHoldDemoID, liveMark: "hold_demo",
 		liveWithDraft: fixtures.AutomationWelcomeSeriesID, neverPublished: fixtures.AutomationWinBackID,
 		foreign: fixtures.AutomationGlobexID,
-		rename: func(ctx context.Context, s *ent.Scoped, id int64, name string) (view, error) {
+		rename: func(ctx context.Context, s *scoped.Scoped, id int64, name string) (view, error) {
 			// test writes: the Automation rename is an operation under test of the shared versioned-definition cases: every case asserts the view it leaves or the refusal
 			return automationView(m.Update(ctx, s, id, automations.UpdateInput{Revision: new(automationRevision(ctx, s, id)), Name: &name}))
 		},
-		edit: func(ctx context.Context, s *ent.Scoped, id int64, mark string) (view, error) {
+		edit: func(ctx context.Context, s *scoped.Scoped, id int64, mark string) (view, error) {
 			// test writes: the Automation trigger edit is an operation under test of the shared versioned-definition cases: every case asserts the view it leaves or the refusal
 			return automationView(m.Update(ctx, s, id, automations.UpdateInput{Revision: new(automationRevision(ctx, s, id)), Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: mark}}}))
 		},
-		get: func(ctx context.Context, s *ent.Scoped, id int64) (view, error) {
+		get: func(ctx context.Context, s *scoped.Scoped, id int64) (view, error) {
 			return automationView(m.Get(ctx, s, id))
 		},
-		publish: func(ctx context.Context, s *ent.Scoped, id int64) (view, error) {
+		publish: func(ctx context.Context, s *scoped.Scoped, id int64) (view, error) {
 			// test writes: the Automation publish is the operation under test of the shared versioned-definition cases
 			return automationView(m.Publish(ctx, s, id, automationRevision(ctx, s, id)))
 		},
-		revert: func(ctx context.Context, s *ent.Scoped, id int64) (view, error) {
+		revert: func(ctx context.Context, s *scoped.Scoped, id int64) (view, error) {
 			// test writes: the Automation revert is an operation under test of the shared versioned-definition cases: every case asserts the view it leaves or the refusal
 			return automationView(m.Revert(ctx, s, id, new(automationRevision(ctx, s, id))))
 		},
-		deactivate: func(ctx context.Context, s *ent.Scoped, id int64) (view, error) {
+		deactivate: func(ctx context.Context, s *scoped.Scoped, id int64) (view, error) {
 			// test writes: the Automation deactivate is an operation under test of the shared versioned-definition cases: every case asserts the view it leaves or the refusal
 			off, err := m.Deactivate(ctx, s, id)
 			return automationView(off.Automation, err)
 		},
-		archive: func(ctx context.Context, s *ent.Scoped, id int64) (view, error) {
+		archive: func(ctx context.Context, s *scoped.Scoped, id int64) (view, error) {
 			// test writes: the Automation archive is an operation under test of the shared versioned-definition cases: every case asserts the view it leaves or the refusal
 			return automationView(m.Archive(ctx, s, id))
 		},
-		unarchive: func(ctx context.Context, s *ent.Scoped, id int64) (view, error) {
+		unarchive: func(ctx context.Context, s *scoped.Scoped, id int64) (view, error) {
 			// test writes: the Automation unarchive is an operation under test of the shared versioned-definition cases: every case asserts the view it leaves or the refusal
 			return automationView(m.Unarchive(ctx, s, id))
 		},
@@ -179,31 +180,31 @@ func ruleKind(env *testhelper.TestEnv) kind {
 		live:   fixtures.RuleVipOnlyID, liveMark: "rule_vip",
 		liveWithDraft: fixtures.RuleTagClickedID, neverPublished: fixtures.RuleInactiveID,
 		foreign: fixtures.RuleGlobexID,
-		rename: func(ctx context.Context, s *ent.Scoped, id int64, name string) (view, error) {
+		rename: func(ctx context.Context, s *scoped.Scoped, id int64, name string) (view, error) {
 			// test writes: the Rule rename is an operation under test of the shared versioned-definition cases: every case asserts the view it leaves or the refusal
 			return ruleView(m.Update(ctx, s, id, rules.UpdateInput{Revision: new(ruleRevision(ctx, s, id)), Name: &name}))
 		},
-		edit: func(ctx context.Context, s *ent.Scoped, id int64, mark string) (view, error) {
+		edit: func(ctx context.Context, s *scoped.Scoped, id int64, mark string) (view, error) {
 			// test writes: the Rule trigger edit is an operation under test of the shared versioned-definition cases: every case asserts the view it leaves or the refusal
 			return ruleView(m.Update(ctx, s, id, rules.UpdateInput{Revision: new(ruleRevision(ctx, s, id)), TriggerEvents: new(testhelper.RuleMatchers(mark))}))
 		},
-		get: func(ctx context.Context, s *ent.Scoped, id int64) (view, error) {
+		get: func(ctx context.Context, s *scoped.Scoped, id int64) (view, error) {
 			return ruleView(m.Get(ctx, s, id))
 		},
-		publish: func(ctx context.Context, s *ent.Scoped, id int64) (view, error) {
+		publish: func(ctx context.Context, s *scoped.Scoped, id int64) (view, error) {
 			// test writes: the rule publish is the operation under test of the shared versioned-definition cases
 			return ruleView(m.Publish(ctx, s, id, ruleRevision(ctx, s, id)))
 		},
-		revert: func(ctx context.Context, s *ent.Scoped, id int64) (view, error) {
+		revert: func(ctx context.Context, s *scoped.Scoped, id int64) (view, error) {
 			// test writes: the Rule revert is an operation under test of the shared versioned-definition cases: every case asserts the view it leaves or the refusal
 			return ruleView(m.Revert(ctx, s, id, new(ruleRevision(ctx, s, id))))
 		},
-		deactivate: func(ctx context.Context, s *ent.Scoped, id int64) (view, error) {
+		deactivate: func(ctx context.Context, s *scoped.Scoped, id int64) (view, error) {
 			// test writes: the Rule deactivate is an operation under test of the shared versioned-definition cases: every case asserts the view it leaves or the refusal
 			return ruleView(m.Deactivate(ctx, s, id))
 		},
 		// The live Rule has Firings, so Delete discards it rather than purging it.
-		discard: func(ctx context.Context, s *ent.Scoped, id int64) (view, error) {
+		discard: func(ctx context.Context, s *scoped.Scoped, id int64) (view, error) {
 			// test writes: the Rule delete is an operation under test of the shared versioned-definition cases: every case asserts the view it leaves or the refusal
 			if err := m.Delete(ctx, s, id); err != nil {
 				return view{}, err
@@ -311,7 +312,7 @@ func TestArchiveOfAnotherWorkspacesObjectIsNotFound(t *testing.T) {
 	}
 }
 
-func acme(env *testhelper.TestEnv) *ent.Scoped { return env.DB.Scoped(fixtures.AcmeID) }
+func acme(env *testhelper.TestEnv) *scoped.Scoped { return scoped.New(env.DB, fixtures.AcmeID) }
 
 // #748: an edit of a live object writes a draft above its live version and leaves the live one as
 // it is, so it changes nothing that acts until it is published.
@@ -614,7 +615,7 @@ func TestAnArchivedObjectTakesNoOwnerMove(t *testing.T) {
 
 // automationRevision is the stored revision of the Automation (ADR 0119), as an editor that read it
 // now names it; 1 for one the scope does not see, whose move is refused whatever it names.
-func automationRevision(ctx context.Context, s *ent.Scoped, id int64) int64 {
+func automationRevision(ctx context.Context, s *scoped.Scoped, id int64) int64 {
 	a, err := s.Automation().QueryWithArchived().Where(automation.ID(id)).Only(ctx)
 	if err != nil {
 		return 1
@@ -623,7 +624,7 @@ func automationRevision(ctx context.Context, s *ent.Scoped, id int64) int64 {
 }
 
 // ruleRevision is automationRevision for a Rule.
-func ruleRevision(ctx context.Context, s *ent.Scoped, id int64) int64 {
+func ruleRevision(ctx context.Context, s *scoped.Scoped, id int64) int64 {
 	r, err := s.Rule().QueryWithDiscarded().Where(rule.ID(id)).Only(ctx)
 	if err != nil {
 		return 1

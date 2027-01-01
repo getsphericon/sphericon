@@ -8,8 +8,8 @@ package connectionsubscribersunchecked
 import (
 	"context"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connectionsubscriber"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
 
@@ -21,7 +21,7 @@ func New() *Module { return &Module{} }
 
 // EraseAddresses deletes the subscribers with the subject's addresses, inside the Erasure's transaction
 // that s comes from: a service may have named one with another Contact, which had it before.
-func (m *Module) EraseAddresses(ctx context.Context, s *ent.Scoped, addresses []string) error {
+func (m *Module) EraseAddresses(ctx context.Context, s *scoped.Scoped, addresses []string) error {
 	if len(addresses) == 0 {
 		return nil
 	}
@@ -35,6 +35,6 @@ func (m *Module) EraseAddresses(ctx context.Context, s *ent.Scoped, addresses []
 
 // MergeIn moves what the services said of the merged Contact's addresses to the survivor under both
 // Contact locks (ADR 0128): a word for their Connection follows the address.
-func (m *Module) MergeIn(ctx context.Context, s *ent.Scoped, from, to int64) error {
+func (m *Module) MergeIn(ctx context.Context, s *scoped.Scoped, from, to int64) error {
 	return s.ConnectionSubscriber().Update().Where(connectionsubscriber.ContactID(from)).SetContactID(to).Exec(ctx)
 }

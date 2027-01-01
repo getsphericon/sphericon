@@ -28,7 +28,7 @@ surface, and refused unless declared.
   `owners:manage`, asked when the change touches an owner.
 - **One middleware does the `/site` work of `membershipFor`.** An ogen middleware reads the operation and its
   `workspaceId`, loads the caller's Membership, applies the Two-factor requirement
-  ([[0020-session-expiry-epoch-and-two-step-login]]), checks the declared Permissions and puts the `*ent.Scoped`
+  ([[0020-session-expiry-epoch-and-two-step-login]]), checks the declared Permissions and puts the `*scoped.Scoped`
   (with its actor, [[0022-audit-log-ee-captured-at-scoped-client]]) in the context. The one operation that must
   work while the requirement withholds the caller (switching the requirement off) says so in the contract.
 - **Refusals answer one way.** 401: no credential, or one that is invalid, revoked or expired. 403:

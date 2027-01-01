@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 )
@@ -35,7 +36,7 @@ type Deletion struct {
 // DeletionIn opens the deletion of the Sending domain with the id in the transaction l holds the
 // Workspace's lock in. An unknown id is sendingdomains.ErrNotFound; a deleted domain opens a
 // deletion that is Done.
-func (m *Module) DeletionIn(ctx context.Context, l *ent.WorkspaceLocked, id int64) (*Deletion, error) {
+func (m *Module) DeletionIn(ctx context.Context, l *scoped.WorkspaceLocked, id int64) (*Deletion, error) {
 	row, err := l.SendingDomain().Get(ctx, id)
 	if err != nil {
 		return nil, db.NotFoundAs(err, sendingdomains.ErrNotFound)
@@ -55,7 +56,7 @@ func (d *Deletion) Done() bool { return d.row.DiscardedAt != nil }
 // asking whether work still sends from it: that is the use case's Removal check, run before in the
 // transaction l holds the lock in, the one d was opened in. The record of mail sent from it stays.
 // A deletion that is Done writes nothing.
-func (m *Module) ApplyDeletion(ctx context.Context, l *ent.WorkspaceLocked, d *Deletion) error {
+func (m *Module) ApplyDeletion(ctx context.Context, l *scoped.WorkspaceLocked, d *Deletion) error {
 	if d.Done() {
 		return nil
 	}

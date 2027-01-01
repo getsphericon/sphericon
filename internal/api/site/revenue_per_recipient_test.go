@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -79,7 +80,7 @@ func TestTheCreditOfABroadcastClosesAWindowAfterItsLastText(t *testing.T) {
 func TestAWithdrawnMessageCountsOnNeitherSide(t *testing.T) {
 	env := testhelper.Setup(t)
 	// test writes: a sequence under test, the refusal of tracking after the Order was credited.
-	err := testhelper.Module[*trackingwithdrawal.UseCase](env).Withdraw(t.Context(), env.DB.Scoped(fixtures.PennantID),
+	err := testhelper.Module[*trackingwithdrawal.UseCase](env).Withdraw(t.Context(), scoped.New(env.DB, fixtures.PennantID),
 		trackingwithdrawal.Refusal{Channel: channels.SMS, Destination: fixtures.ContactPennantBeaPhone})
 	require.NoError(t, err)
 	pia := env.SiteActor(t, fixtures.PennantOwnerPiaEmail)
@@ -101,7 +102,7 @@ func TestAWithdrawnMessageCountsOnNeitherSide(t *testing.T) {
 func TestADefaultsWithdrawalTakesACreditedTextOutOfBothSidesAndKeepsTheRevenue(t *testing.T) {
 	env := testhelper.Setup(t)
 	// test writes: a sequence under test, the withdrawal that a default turned off starts, after the Orders were credited.
-	_, err := testhelper.Module[*trackingwithdrawal.UseCase](env).WithdrawUngranted(t.Context(), env.DB.Scoped(fixtures.PennantID),
+	_, err := testhelper.Module[*trackingwithdrawal.UseCase](env).WithdrawUngranted(t.Context(), scoped.New(env.DB, fixtures.PennantID),
 		trackingwithdrawal.Ungranted{Before: env.FixturesNow(), Limit: 100, Batches: 1})
 	require.NoError(t, err)
 	pia := env.SiteActor(t, fixtures.PennantOwnerPiaEmail)

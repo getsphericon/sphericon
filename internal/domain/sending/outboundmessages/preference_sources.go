@@ -4,8 +4,8 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
@@ -21,7 +21,7 @@ type DestinationHistory struct {
 }
 
 // DestinationHistory reads the DestinationHistory of the Destination on this Channel.
-func (m *Messages) DestinationHistory(ctx context.Context, s *ent.Scoped, channel channels.Channel, destination string) (DestinationHistory, error) {
+func (m *Messages) DestinationHistory(ctx context.Context, s *scoped.Scoped, channel channels.Channel, destination string) (DestinationHistory, error) {
 	var rows []struct {
 		SendingSource sendingsource.Kind `json:"sending_source"`
 		AutomationID  *int64             `json:"automation_id"`

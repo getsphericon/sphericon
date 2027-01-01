@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/businesseventdelivery"
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/businesseventprocessing"
@@ -34,7 +35,7 @@ func (ProcessBusinessEventDeliveryArgs) InsertOpts() river.InsertOpts {
 
 // QueueWaitingIn queues the deliveries a paused Connection kept, in order of receipt, in the transaction that
 // resumes it. An Agent connection without mcp:send is refused with ErrSendLocked when there is one to queue.
-func (m *Module) QueueWaitingIn(ctx context.Context, s *ent.Scoped, id int64) error {
+func (m *Module) QueueWaitingIn(ctx context.Context, s *scoped.Scoped, id int64) error {
 	ids, err := waiting(s, id).Order(ent.Asc(businesseventdelivery.FieldID)).IDs(ctx)
 	if err != nil {
 		return err
@@ -51,12 +52,12 @@ func (m *Module) QueueWaitingIn(ctx context.Context, s *ent.Scoped, id int64) er
 }
 
 // CountWaiting counts the deliveries a paused Connection keeps for its resume.
-func (m *Module) CountWaiting(ctx context.Context, s *ent.Scoped, id int64) (int, error) {
+func (m *Module) CountWaiting(ctx context.Context, s *scoped.Scoped, id int64) (int, error) {
 	return waiting(s, id).Count(ctx)
 }
 
 // CountDiscardable counts the deliveries that wait or have failed, which deleting their Connection discards.
-func (m *Module) CountDiscardable(ctx context.Context, s *ent.Scoped, id int64) (int, error) {
+func (m *Module) CountDiscardable(ctx context.Context, s *scoped.Scoped, id int64) (int, error) {
 	return s.BusinessEventDelivery().Query().Where(businesseventdelivery.ConnectionID(id), discardable()).Count(ctx)
 }
 
@@ -71,14 +72,14 @@ func unacknowledged() predicate.BusinessEventDelivery {
 }
 
 // waiting are the Connection's deliveries not processed yet.
-func waiting(s *ent.Scoped, id int64) *ent.BusinessEventDeliveryQuery {
+func waiting(s *scoped.Scoped, id int64) *ent.BusinessEventDeliveryQuery {
 	return s.BusinessEventDelivery().Query().
 		Where(businesseventdelivery.ConnectionID(id), businesseventdelivery.ProcessingStateEQ(businesseventprocessing.Pending))
 }
 
 // Unsettled are the Connections of ids that need a Member: a delivery of theirs failed, or is a Conflict nobody
 // acknowledged.
-func (m *Module) Unsettled(ctx context.Context, s *ent.Scoped, ids []int64) ([]int64, error) {
+func (m *Module) Unsettled(ctx context.Context, s *scoped.Scoped, ids []int64) ([]int64, error) {
 	var unsettled []int64
 	err := s.BusinessEventDelivery().Query().Where(
 		businesseventdelivery.ConnectionIDIn(ids...),
@@ -92,7 +93,7 @@ func (m *Module) Unsettled(ctx context.Context, s *ent.Scoped, ids []int64) ([]i
 
 // LastReceived reads when each Connection's newest delivery arrived, in one query however many there are, by the
 // index over its keys and never aggregating the store's history (ADR 0324): each Connection costs one row.
-func (m *Module) LastReceived(ctx context.Context, s *ent.Scoped, ids []int64) (map[int64]*time.Time, error) {
+func (m *Module) LastReceived(ctx context.Context, s *scoped.Scoped, ids []int64) (map[int64]*time.Time, error) {
 	rows, err := s.BusinessEventDelivery().Query().Where(newestOfEach(ids)).
 		Select(businesseventdelivery.FieldConnectionID, businesseventdelivery.FieldCreatedAt).All(ctx)
 	if err != nil {

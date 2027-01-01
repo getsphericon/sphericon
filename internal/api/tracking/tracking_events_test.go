@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 
 	"github.com/samber/lo"
@@ -36,7 +37,7 @@ func openPath(t *testing.T, env *testhelper.TestEnv, messageID int64) string {
 
 func linkClicks(t *testing.T, env *testhelper.TestEnv) map[string]int {
 	t.Helper()
-	links, err := testhelper.Module[*broadcasts.Views](env).LinkClicksOf(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastSentUntrackedID)
+	links, err := testhelper.Module[*broadcasts.Views](env).LinkClicksOf(t.Context(), scoped.New(env.DB, fixtures.AcmeID), fixtures.BroadcastSentUntrackedID)
 	require.NoError(t, err)
 	out := map[string]int{}
 	for _, l := range links {
@@ -49,7 +50,7 @@ func linkClicks(t *testing.T, env *testhelper.TestEnv) map[string]int {
 func engagedStats(t *testing.T, env *testhelper.TestEnv, broadcastID int64) broadcasts.Stats {
 	t.Helper()
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
-	stats, err := testhelper.Module[*broadcasts.Module](env).StatsOf(t.Context(), env.DB.Scoped(fixtures.EngagedID), broadcastID)
+	stats, err := testhelper.Module[*broadcasts.Module](env).StatsOf(t.Context(), scoped.New(env.DB, fixtures.EngagedID), broadcastID)
 	require.NoError(t, err)
 	return stats[broadcastID]
 }
@@ -119,7 +120,7 @@ func TestEveryClickIsAnEventWithItsURLAndTheReportListsTheLinks(t *testing.T) {
 	assert.Equal(t, []string{linkB}, clickedURLs, "one message.clicked Event per click")
 	stats := engagedStats(t, env, fixtures.BroadcastEngagedClickedID)
 	assert.Equal(t, 1, stats.Clicked, "unique clicks count the recipient once")
-	links, err := testhelper.Module[*broadcasts.Views](env).LinkClicksOf(t.Context(), env.DB.Scoped(fixtures.EngagedID), fixtures.BroadcastEngagedClickedID)
+	links, err := testhelper.Module[*broadcasts.Views](env).LinkClicksOf(t.Context(), scoped.New(env.DB, fixtures.EngagedID), fixtures.BroadcastEngagedClickedID)
 	require.NoError(t, err)
 	perLink := lo.SliceToMap(links, func(l broadcasts.LinkFigures) (string, int) { return l.URL, l.Clicks.Clicks })
 	assert.Equal(t, map[string]int{linkA: 1, linkB: 1}, perLink)

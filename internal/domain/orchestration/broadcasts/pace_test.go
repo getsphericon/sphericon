@@ -9,7 +9,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
@@ -23,7 +23,7 @@ import (
 
 // limitOf sets the Provider limit per second of the Connection the Workspace's sends of ch go
 // through.
-func limitOf(t *testing.T, env *testhelper.TestEnv, s *ent.Scoped, ch channels.Channel, perSecond int) {
+func limitOf(t *testing.T, env *testhelper.TestEnv, s *scoped.Scoped, ch channels.Channel, perSecond int) {
 	t.Helper()
 	integ, err := integrations.NewRoutes().ForSend(t.Context(), s, ch, nil)
 	require.NoError(t, err)
@@ -76,7 +76,7 @@ func TestAnSMSWaitsForItsSlotWithNoTransactionOpen(t *testing.T) {
 		open = append(open, n)
 		return err
 	}))
-	s := env.DB.Scoped(fixtures.PacerID)
+	s := scoped.New(env.DB, fixtures.PacerID)
 	limitOf(t, env, s, channels.SMS, 1)
 	del := testhelper.Module[*broadcasts.Delivery](env)
 	bea := env.RecipientOf(t.Context(), fixtures.BroadcastPacerSmsHelloID, fixtures.ContactPacerBeaID)

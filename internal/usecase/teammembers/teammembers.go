@@ -12,6 +12,7 @@ import (
 	"context"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/identity/invitations"
 	"github.com/getsphericon/sphericon/internal/domain/identity/joinlinks"
@@ -59,7 +60,7 @@ func New(bus *events.Bus, mods Modules) *UseCase {
 }
 
 // List is the Workspace's members, each with whether they made the standing Join link.
-func (u *UseCase) List(ctx context.Context, s *ent.Scoped) ([]Member, error) {
+func (u *UseCase) List(ctx context.Context, s *scoped.Scoped) ([]Member, error) {
 	rows, err := u.memberships.Members(ctx, s)
 	if err != nil {
 		return nil, err
@@ -78,9 +79,9 @@ func (u *UseCase) List(ctx context.Context, s *ent.Scoped) ([]Member, error) {
 // ChangeRole changes the Role of a Membership and, in the same transaction, ends the Invitations and
 // the Join link of a member whose new Role may not invite, and a pending Invitation to them (ADR 0354). See
 // memberships.Module.ChangeRoleIn for the rules and the refusals.
-func (u *UseCase) ChangeRole(ctx context.Context, s *ent.Scoped, caller memberships.Caller, in memberships.ChangeRoleInput) (Member, error) {
+func (u *UseCase) ChangeRole(ctx context.Context, s *scoped.Scoped, caller memberships.Caller, in memberships.ChangeRoleInput) (Member, error) {
 	var changed *ent.Membership
-	err := u.locked(ctx, s, func(ts *ent.Scoped) error {
+	err := u.locked(ctx, s, func(ts *scoped.Scoped) error {
 		m, err := u.memberships.ChangeRoleIn(ctx, ts, caller, in)
 		if err != nil {
 			return err
@@ -100,9 +101,9 @@ func (u *UseCase) ChangeRole(ctx context.Context, s *ent.Scoped, caller membersh
 
 // Reactivate gives a Deactivated Membership its access back. See memberships.Module.Reactivate for
 // the rules and the refusals.
-func (u *UseCase) Reactivate(ctx context.Context, s *ent.Scoped, caller memberships.Caller, targetID int64) (Member, error) {
+func (u *UseCase) Reactivate(ctx context.Context, s *scoped.Scoped, caller memberships.Caller, targetID int64) (Member, error) {
 	var m *ent.Membership
-	err := u.locked(ctx, s, func(ts *ent.Scoped) error {
+	err := u.locked(ctx, s, func(ts *scoped.Scoped) error {
 		var err error
 		m, err = u.memberships.ReactivateIn(ctx, ts, caller, targetID)
 		return err
@@ -126,7 +127,7 @@ func (u *UseCase) ReactivateInOrganization(ctx context.Context, by memberships.O
 	if err != nil {
 		return err
 	}
-	return u.locked(ctx, s, func(ts *ent.Scoped) error {
+	return u.locked(ctx, s, func(ts *scoped.Scoped) error {
 		_, err := u.memberships.ReactivateForOrganizationIn(ctx, ts, by, in.MembershipID)
 		return err
 	})
@@ -137,9 +138,9 @@ func (u *UseCase) ReactivateInOrganization(ctx context.Context, by memberships.O
 // Workspace and ends the Invitations and the Join link they made (ADR 0354), so a refused Deactivation (the only Owner,
 // a missing Permission) revokes nothing. It returns the Membership with its User. See
 // memberships.Module.DeactivateIn for the rules and the refusals.
-func (u *UseCase) Deactivate(ctx context.Context, s *ent.Scoped, caller memberships.Caller, targetID int64) (Member, error) {
+func (u *UseCase) Deactivate(ctx context.Context, s *scoped.Scoped, caller memberships.Caller, targetID int64) (Member, error) {
 	var deactivated *ent.Membership
-	err := u.locked(ctx, s, func(ts *ent.Scoped) error {
+	err := u.locked(ctx, s, func(ts *scoped.Scoped) error {
 		m, err := u.memberships.DeactivateIn(ctx, ts, caller, targetID)
 		if err != nil {
 			return err
@@ -155,8 +156,8 @@ func (u *UseCase) Deactivate(ctx context.Context, s *ent.Scoped, caller membersh
 
 // DeleteForGood deletes a Deactivated Membership and, in the same transaction, ends the Invitations
 // and the Join link they made (ADR 0354). See memberships.Module.DeleteForGoodIn for the rules and the refusals.
-func (u *UseCase) DeleteForGood(ctx context.Context, s *ent.Scoped, caller memberships.Caller, targetID int64) error {
-	return u.locked(ctx, s, func(ts *ent.Scoped) error {
+func (u *UseCase) DeleteForGood(ctx context.Context, s *scoped.Scoped, caller memberships.Caller, targetID int64) error {
+	return u.locked(ctx, s, func(ts *scoped.Scoped) error {
 		target, err := u.memberships.DeleteForGoodIn(ctx, ts, caller, targetID)
 		if err != nil {
 			return err
@@ -169,8 +170,8 @@ func (u *UseCase) DeleteForGood(ctx context.Context, s *ent.Scoped, caller membe
 // Leave removes User userID's own Membership and, in the same transaction, ends the Invitations and
 // the Join link they made (ADR 0354). The only Owner is refused with memberships.ErrOnlyOwnerLeaves. See
 // memberships.Module.LeaveIn for the rules.
-func (u *UseCase) Leave(ctx context.Context, s *ent.Scoped, userID int64) error {
-	err := u.locked(ctx, s, func(ts *ent.Scoped) error {
+func (u *UseCase) Leave(ctx context.Context, s *scoped.Scoped, userID int64) error {
+	err := u.locked(ctx, s, func(ts *scoped.Scoped) error {
 		left, err := u.memberships.LeaveIn(ctx, ts, userID)
 		if err != nil {
 			return err
@@ -182,15 +183,15 @@ func (u *UseCase) Leave(ctx context.Context, s *ent.Scoped, userID int64) error 
 }
 
 // locked runs write in a transaction that holds the Workspace's lock.
-func (u *UseCase) locked(ctx context.Context, s *ent.Scoped, write func(ts *ent.Scoped) error) error {
-	return u.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
+func (u *UseCase) locked(ctx context.Context, s *scoped.Scoped, write func(ts *scoped.Scoped) error) error {
+	return u.bus.WithinWorkspaceLockTx(ctx, s, func(l *scoped.WorkspaceLocked) error {
 		return write(l.Scope())
 	})
 }
 
 // endAccessIn ends what a Deactivation of m, loaded with its User, ends beside the Membership: their
 // Personal tokens and Agent connections in the Workspace, and what they had handed out.
-func (u *UseCase) endAccessIn(ctx context.Context, ts *ent.Scoped, m *ent.Membership) error {
+func (u *UseCase) endAccessIn(ctx context.Context, ts *scoped.Scoped, m *ent.Membership) error {
 	if err := u.tokens.RevokeOfUser(ctx, ts, m.UserID); err != nil {
 		return err
 	}
@@ -214,7 +215,7 @@ func (a Admissions) add(b Admissions) Admissions {
 // endAdmissionsIn ends what the member of m, loaded with its User, who may no longer invite, had
 // handed out: their pending Invitations and their Join link. It ends a pending Invitation to them too,
 // which would give back a Role the change took away (ADR 0354). It answers what ended.
-func (u *UseCase) endAdmissionsIn(ctx context.Context, ts *ent.Scoped, m *ent.Membership) (Admissions, error) {
+func (u *UseCase) endAdmissionsIn(ctx context.Context, ts *scoped.Scoped, m *ent.Membership) (Admissions, error) {
 	sent, err := u.invitations.EndOfInviterIn(ctx, ts, m.UserID)
 	if err != nil {
 		return Admissions{}, err
@@ -231,7 +232,7 @@ func (u *UseCase) endAdmissionsIn(ctx context.Context, ts *ent.Scoped, m *ent.Me
 }
 
 // member is m with whether its member made the standing Join link.
-func (u *UseCase) member(ctx context.Context, s *ent.Scoped, m *ent.Membership) (Member, error) {
+func (u *UseCase) member(ctx context.Context, s *scoped.Scoped, m *ent.Membership) (Member, error) {
 	madeLink, err := u.madeJoinLink(ctx, s)
 	if err != nil {
 		return Member{}, err
@@ -240,7 +241,7 @@ func (u *UseCase) member(ctx context.Context, s *ent.Scoped, m *ent.Membership) 
 }
 
 // madeJoinLink reads who made the standing Join link once and says whether a Membership's member did.
-func (u *UseCase) madeJoinLink(ctx context.Context, s *ent.Scoped) (func(*ent.Membership) bool, error) {
+func (u *UseCase) madeJoinLink(ctx context.Context, s *scoped.Scoped) (func(*ent.Membership) bool, error) {
 	creator, err := u.joinLinks.CreatorID(ctx, s)
 	if err != nil {
 		return nil, err

@@ -16,7 +16,7 @@
 // here and every removal that checks the row sees it. The use cases that remove a checked row
 // (tagdeletion, customfieldretyping, integrationdeletion, sendingdomaindeletion, topicarchiving) call it under the
 // Workspace lock, which every write that moves a use takes too. Its methods and the readers take
-// the scope of that lock, *ent.WorkspaceLocked (ADR 0108), so none of them runs without it.
+// the scope of that lock, *scoped.WorkspaceLocked (ADR 0108), so none of them runs without it.
 package removalcheck
 
 import (
@@ -27,6 +27,7 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments/segmentsuse"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations/automationsuse"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts/broadcastsuse"
@@ -76,7 +77,7 @@ func New(senders *messaging.Resolver, stored *integrations.Module) *Module {
 // Ad audience at work pinned (ADR 0402) and the matcher of a Result of the Results list (ADR 0404). Each names
 // the Tag, not its id, so it would
 // silently stop matching or applying. It returns nil, or a *liveuse.Error naming them in that order.
-func (m *Module) Tag(ctx context.Context, l *ent.WorkspaceLocked, name string) error {
+func (m *Module) Tag(ctx context.Context, l *scoped.WorkspaceLocked, name string) error {
 	segs, err := m.segments.UsingTag(ctx, l, name)
 	if err != nil {
 		return err
@@ -123,7 +124,7 @@ func (m *Module) Tag(ctx context.Context, l *ent.WorkspaceLocked, name string) e
 // has no delete, so a retype is the change that removes the field a filter names: any retype is
 // refused while one does. A leaf every type takes (notNull) does not hold the type. It returns
 // nil, or a *liveuse.Error naming them in that order.
-func (m *Module) CustomFieldRetype(ctx context.Context, l *ent.WorkspaceLocked, key string, t customfieldtype.Type) error {
+func (m *Module) CustomFieldRetype(ctx context.Context, l *scoped.WorkspaceLocked, key string, t customfieldtype.Type) error {
 	segs, err := m.segments.UnfitForCustomFieldType(ctx, l, key, t)
 	if err != nil {
 		return err
@@ -163,7 +164,7 @@ func (m *Module) CustomFieldRetype(ctx context.Context, l *ent.WorkspaceLocked, 
 // Automation that belongs to it, or a scheduled or sending Broadcast. Archiving it would put aside a
 // subject people still receive. It returns nil, or a *liveuse.Error naming them, Automations first,
 // then Broadcasts.
-func (m *Module) Topic(ctx context.Context, l *ent.WorkspaceLocked, id int64) error {
+func (m *Module) Topic(ctx context.Context, l *scoped.WorkspaceLocked, id int64) error {
 	autos, err := m.automations.ActiveInTopic(ctx, l, id)
 	if err != nil {
 		return err
@@ -180,7 +181,7 @@ func (m *Module) Topic(ctx context.Context, l *ent.WorkspaceLocked, id int64) er
 // unfinished Enrollment stands on, whose send goes through it by the resolution a send takes
 // (integrations.Routes.Through): the Integration it names or, naming none, its own Channel's default. It
 // returns nil, or a *liveuse.Error naming that work, Broadcasts first, then Automations.
-func (m *Module) Integration(ctx context.Context, l *ent.WorkspaceLocked, id int64) error {
+func (m *Module) Integration(ctx context.Context, l *scoped.WorkspaceLocked, id int64) error {
 	sends, err := m.liveSends(ctx, l)
 	if err != nil {
 		return err
@@ -195,7 +196,7 @@ func (m *Module) Integration(ctx context.Context, l *ent.WorkspaceLocked, id int
 // carries none), by the resolution a send takes (integrations.Routes.Through, messaging.EffectiveFrom). A
 // live On-site form uses the domain of the confirmation email its submit sends (ADR 0428). It returns nil,
 // or a *liveuse.Error naming that work, Broadcasts first, then Automations, then On-site forms.
-func (m *Module) SendingDomain(ctx context.Context, l *ent.WorkspaceLocked, domain string) error {
+func (m *Module) SendingDomain(ctx context.Context, l *scoped.WorkspaceLocked, domain string) error {
 	sends, err := m.liveSends(ctx, l)
 	if err != nil {
 		return err
@@ -234,7 +235,7 @@ func (m *Module) SendingDomain(ctx context.Context, l *ent.WorkspaceLocked, doma
 // address it keeps once the account is back, so that address is its From. A configuration that
 // builds no sender (messaging.ErrUnusableConfig) sends nothing until it is saved again, with a From
 // of that save: it has none.
-func (m *Module) fromOf(ctx context.Context, s *ent.Scoped, row *ent.Integration) (emailaddress.Address, error) {
+func (m *Module) fromOf(ctx context.Context, s *scoped.Scoped, row *ent.Integration) (emailaddress.Address, error) {
 	sender, err := m.senders.EmailSender(ctx, s, row)
 	if errors.Is(err, messaging.ErrNoProvider) {
 		cfg, err := m.stored.Redact(row)
@@ -259,7 +260,7 @@ func (m *Module) fromOf(ctx context.Context, s *ent.Scoped, row *ent.Integration
 // Enrollment stands on, since it still sends through it. Clearing the address would send them
 // without one. It returns nil, or a *liveuse.Error naming that work, Broadcasts first, then
 // Automations.
-func (m *Module) PostalAddress(ctx context.Context, l *ent.WorkspaceLocked) error {
+func (m *Module) PostalAddress(ctx context.Context, l *scoped.WorkspaceLocked) error {
 	sends, err := m.liveSends(ctx, l)
 	if err != nil {
 		return err
@@ -269,7 +270,7 @@ func (m *Module) PostalAddress(ctx context.Context, l *ent.WorkspaceLocked) erro
 }
 
 // liveSends is the Live use that sends (ADR 0099): the Broadcasts' sends, then the Automations'.
-func (m *Module) liveSends(ctx context.Context, l *ent.WorkspaceLocked) ([]liveuse.Send, error) {
+func (m *Module) liveSends(ctx context.Context, l *scoped.WorkspaceLocked) ([]liveuse.Send, error) {
 	sent, err := m.broadcasts.LiveSends(ctx, l)
 	if err != nil {
 		return nil, err

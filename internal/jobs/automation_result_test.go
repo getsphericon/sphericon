@@ -12,6 +12,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
@@ -158,7 +159,7 @@ func TestAResultAfterTheEnrollmentEndedIsCountedApart(t *testing.T) {
 
 	record(trialStarted, jobs.ResultCreditEventArgs{})
 	// test writes: the end of the Enrollment is the boundary under test
-	exited, err := env.ExitEnrollment(t.Context(), env.DB.Scoped(fixtures.LumenID), automationID, fixtures.ContactLumenBeaID)
+	exited, err := env.ExitEnrollment(t.Context(), scoped.New(env.DB, fixtures.LumenID), automationID, fixtures.ContactLumenBeaID)
 	require.NoError(t, err)
 	require.True(t, exited)
 	record(trialStarted, jobs.ResultCreditEventArgs{})

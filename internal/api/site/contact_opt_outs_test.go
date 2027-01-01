@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
@@ -39,7 +40,7 @@ func optOutParams(workspaceID, contactID int64) siteapi.SiteContactOptOutsCreate
 // Channel: the decision a Broadcast or an Automation step takes before it sends.
 func nextSend(t *testing.T, env *testhelper.TestEnv, ch channels.Channel, destination string, src sendingsource.Source) eligibility.Decision {
 	t.Helper()
-	d, err := eligibility.New().Check(t.Context(), env.DB.Scoped(fixtures.AcmeID), eligibility.CheckInput{
+	d, err := eligibility.New().Check(t.Context(), scoped.New(env.DB, fixtures.AcmeID), eligibility.CheckInput{
 		Channel: ch, Destination: destination, Mode: eligibility.Marketing(src),
 	})
 	require.NoError(t, err)
@@ -49,7 +50,7 @@ func nextSend(t *testing.T, env *testhelper.TestEnv, ch channels.Channel, destin
 // optOutsByHand are the Sending sources of the opt-outs recorded by hand of the Destination on the Channel.
 func optOutsByHand(t *testing.T, env *testhelper.TestEnv, ch channels.Channel, destination string) []sendingsource.Kind {
 	t.Helper()
-	rows, err := env.DB.Scoped(fixtures.AcmeID).Unsubscribe().Query().
+	rows, err := scoped.New(env.DB, fixtures.AcmeID).Unsubscribe().Query().
 		Where(unsubscribe.ChannelEQ(ch), unsubscribe.Destination(destination), unsubscribe.ViaEQ(unsubscribevia.Manual)).All(t.Context())
 	require.NoError(t, err)
 	return lo.Map(rows, func(row *ent.Unsubscribe, _ int) sendingsource.Kind { return row.SendingSource })

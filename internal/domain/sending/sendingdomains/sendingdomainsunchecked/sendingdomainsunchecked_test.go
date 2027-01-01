@@ -8,7 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains/sendingdomainsunchecked"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -17,10 +17,10 @@ import (
 
 // deletion opens the Deletion of the Sending domain id under Acme's lock and runs then on it, in
 // the transaction that holds the lock.
-func deletion(t *testing.T, env *testhelper.TestEnv, id int64, then func(ctx context.Context, l *ent.WorkspaceLocked, d *sendingdomainsunchecked.Deletion) error) error {
+func deletion(t *testing.T, env *testhelper.TestEnv, id int64, then func(ctx context.Context, l *scoped.WorkspaceLocked, d *sendingdomainsunchecked.Deletion) error) error {
 	t.Helper()
 	ctx := t.Context()
-	return env.Bus.WithinWorkspaceLockTx(ctx, env.DB.Scoped(fixtures.AcmeID), func(wl *ent.WorkspaceLocked) error {
+	return env.Bus.WithinWorkspaceLockTx(ctx, scoped.New(env.DB, fixtures.AcmeID), func(wl *scoped.WorkspaceLocked) error {
 		d, err := unchecked.DeletionIn(ctx, wl, id)
 		if err != nil {
 			return err
@@ -37,7 +37,7 @@ func TestApplyingTheDeletionOfAKeptSendingDomainDiscardsIt(t *testing.T) {
 	var domain string
 	var done bool
 
-	err := deletion(t, env, fixtures.SendingDomainVerifiedID, func(ctx context.Context, l *ent.WorkspaceLocked, d *sendingdomainsunchecked.Deletion) error {
+	err := deletion(t, env, fixtures.SendingDomainVerifiedID, func(ctx context.Context, l *scoped.WorkspaceLocked, d *sendingdomainsunchecked.Deletion) error {
 		domain, done = d.Domain(), d.Done()
 		return unchecked.ApplyDeletion(ctx, l, d)
 	})
@@ -45,7 +45,7 @@ func TestApplyingTheDeletionOfAKeptSendingDomainDiscardsIt(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, fixtures.SendingDomainVerifiedDomain, domain, "the Removal check reads the domain the deletion opened")
 	assert.False(t, done)
-	row, err := env.DB.Scoped(fixtures.AcmeID).SendingDomain().Get(t.Context(), fixtures.SendingDomainVerifiedID)
+	row, err := scoped.New(env.DB, fixtures.AcmeID).SendingDomain().Get(t.Context(), fixtures.SendingDomainVerifiedID)
 	require.NoError(t, err)
 	assert.NotNil(t, row.DiscardedAt)
 }
@@ -54,12 +54,12 @@ func TestApplyingTheDeletionOfAKeptSendingDomainDiscardsIt(t *testing.T) {
 // writes nothing.
 func TestTheDeletionOfADeletedSendingDomainIsDone(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	before, err := s.SendingDomain().Get(t.Context(), fixtures.SendingDomainArchivedID)
 	require.NoError(t, err)
 	var done bool
 
-	err = deletion(t, env, fixtures.SendingDomainArchivedID, func(ctx context.Context, l *ent.WorkspaceLocked, d *sendingdomainsunchecked.Deletion) error {
+	err = deletion(t, env, fixtures.SendingDomainArchivedID, func(ctx context.Context, l *scoped.WorkspaceLocked, d *sendingdomainsunchecked.Deletion) error {
 		done = d.Done()
 		return unchecked.ApplyDeletion(ctx, l, d)
 	})
@@ -76,7 +76,7 @@ func TestTheDeletionOfAnUnknownSendingDomainIsNotFound(t *testing.T) {
 	env := testhelper.Setup(t)
 	for name, id := range map[string]int64{"unknown": 999999, "another Workspace's": fixtures.SendingDomainGlobexID} {
 		t.Run(name, func(t *testing.T) {
-			err := deletion(t, env, id, func(context.Context, *ent.WorkspaceLocked, *sendingdomainsunchecked.Deletion) error { return nil })
+			err := deletion(t, env, id, func(context.Context, *scoped.WorkspaceLocked, *sendingdomainsunchecked.Deletion) error { return nil })
 
 			require.ErrorIs(t, err, sendingdomains.ErrNotFound)
 		})

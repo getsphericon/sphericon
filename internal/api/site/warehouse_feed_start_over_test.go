@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/analyticsremoval"
 	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
@@ -287,9 +288,9 @@ func TestWarehouseFeedLoadAnewMissesNothingWrittenWhileItRuns(t *testing.T) {
 	const table = fixtures.WarehouseFeedTableFeedlabAskedEventsID
 	env := newFeedEnv(t, testhelper.Committed())
 	env.gives(t, fixtures.ConnectionFeedlabAskedID, warehousefeedstate.Events, fedEvent(fixtures.EventFeedlabOldID, fixtures.ContactFeedlabTheoID))
-	feedlab := env.DB.Scoped(fixtures.FeedlabID)
+	feedlab := scoped.New(env.DB, fixtures.FeedlabID)
 	var late int64
-	release := env.HoldOpen(t, feedlab, func(ts *ent.Scoped) error {
+	release := env.HoldOpen(t, feedlab, func(ts *scoped.Scoped) error {
 		// test writes: an Event whose transaction the test holds open, which no row can be (a state no row can hold)
 		e, err := ts.Event().Create().SetAction("page.viewed").Save(t.Context())
 		late = lo.FromPtr(e).ID

@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/contenthosts"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -39,13 +40,13 @@ type Content interface {
 type channel interface {
 	// adapter builds the Channel's provider adapter for the Integration a Send route resolved.
 	// integ is the Integration row, never nil. messaging.ErrNoProvider when none can be built.
-	adapter(ctx context.Context, s *ent.Scoped, routes *Routing, integ *ent.Integration) (Adapter, error)
+	adapter(ctx context.Context, s *scoped.Scoped, routes *Routing, integ *ent.Integration) (Adapter, error)
 	// targets resolves where the message goes, read only and before the claim: one target per
 	// Destination the Channel reaches the Request's recipient at. dest is the Request's own normalized
 	// Destination (on email the address, empty for a Contact with none); a Channel of Bindings ignores
 	// it and reads the recipient's Bindings on the route's Integration. None is a Skipped
 	// no_destination.
-	targets(ctx context.Context, s *ent.Scoped, req Request, route Route, dest string) ([]target, error)
+	targets(ctx context.Context, s *scoped.Scoped, req Request, route Route, dest string) ([]target, error)
 	// tracks is whether req's surface asks for its message to be tracked (ADR 0120): the request's
 	// Track, and on a Channel whose content can keep its links as written, that it does not. The
 	// send tracks the message only when the Destination consents too (send.decideTracking).
@@ -54,17 +55,17 @@ type channel interface {
 	// Destination dest, into the message the Channel's adapter sends: tracked (the pixel and the
 	// rewritten links, the Short tracked links) when tracked is true, its links as written otherwise.
 	// A contentError is the message's own and ends the send as Failed; any other error is retried.
-	render(ctx context.Context, s *ent.Scoped, in rendering, tracked bool) (any, error)
+	render(ctx context.Context, s *scoped.Scoped, in rendering, tracked bool) (any, error)
 	// unreachable drops a target the provider said no longer reaches anyone (an unreachableError
 	// its adapter's classify made of a refusal): a Channel of Bindings removes the Binding and records that it is gone, SMS
 	// suppresses the number. skip is the Skipped reason Send-eligibility now gives the target
 	// (no_destination, suppressed). It runs in a transaction of its own, outside the send's claim.
-	unreachable(ctx context.Context, s *ent.Scoped, call *send, to target, messageID int64) (skip skipreason.Reason, err error)
+	unreachable(ctx context.Context, s *scoped.Scoped, call *send, to target, messageID int64) (skip skipreason.Reason, err error)
 	// optedOut records the Channel-wide opt-out of a target whose provider refused the message
 	// because the person stopped at the provider (an optedOutError of classify: a blocked bot, a number
 	// that texted STOP to the sender), attributed to msg, the message that found out (ADR 0077). It
 	// runs in a transaction of its own, outside the send's claim.
-	optedOut(ctx context.Context, s *ent.Scoped, integrationID int64, stop stopObservation) error
+	optedOut(ctx context.Context, s *scoped.Scoped, integrationID int64, stop stopObservation) error
 }
 
 // rendering identifies the message whose content is rendered for a Destination.
@@ -102,7 +103,7 @@ type Adapter interface {
 	DeliversOutside() bool
 	// prepare runs the Channel's own checks of a send of content through the adapter, before
 	// anything is claimed: hold says why it cannot go now, else as is who it goes out as.
-	prepare(ctx context.Context, s *ent.Scoped, content Content) (as sendAs, hold holdreason.Reason, err error)
+	prepare(ctx context.Context, s *scoped.Scoped, content Content) (as sendAs, hold holdreason.Reason, err error)
 	// send hands one message its Channel's renderer made to the provider, for one target. Its error
 	// is the provider's as it came: the Outbound send reads it through classify, a Test send, which
 	// holds, defers and drops nothing, reads it as it is. An origin of a Test send

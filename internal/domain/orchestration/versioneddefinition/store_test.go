@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
@@ -43,7 +44,7 @@ func TestAnArchivableVersionedStoreArchivesInactiveAndNeverDiscards(t *testing.T
 	assert.False(t, kept.Archived)
 	restored.Discarded = true
 	_, err = store.CompareAndSwap(ctx, kept, restored, time.Now(), nil)
-	require.ErrorIs(t, err, ent.ErrNotDiscardable)
+	require.ErrorIs(t, err, scoped.ErrNotDiscardable)
 }
 
 // A stale publication cannot revive an object another writer archived, even though the old

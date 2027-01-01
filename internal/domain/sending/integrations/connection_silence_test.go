@@ -14,8 +14,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/integration"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/identity/noticedelivery"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
@@ -115,7 +115,7 @@ func (r replica) hears(t *testing.T) *providerexecutor.Heard {
 type silence struct {
 	env   *testhelper.TestEnv
 	clock *testClock
-	s     *ent.Scoped
+	s     *scoped.Scoped
 	id    int64
 }
 
@@ -123,7 +123,7 @@ func silenceOf(t *testing.T, workspaceID, integrationID int64, opts ...testhelpe
 	t.Helper()
 	clock := newTestClock()
 	env := testhelper.Setup(t, append(opts, testhelper.WithClock(clock.now))...)
-	return silence{env: env, clock: clock, s: env.DB.Scoped(workspaceID), id: integrationID}
+	return silence{env: env, clock: clock, s: scoped.New(env.DB, workspaceID), id: integrationID}
 }
 
 // send is one send of the replica through the Integration, put off for waits when nothing answered

@@ -9,6 +9,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/integration"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound/smscallback"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
@@ -32,7 +33,7 @@ import (
 // after the sender is saved, since the Provider checks the address before it answers and the address
 // of a new Connection receives only once the Connection is saved. It never refuses the save: a
 // failure is logged, and an address not set is `manual`.
-func (m *Module) setAccountCallbackOf(ctx context.Context, s *ent.Scoped, row *ent.Integration) {
+func (m *Module) setAccountCallbackOf(ctx context.Context, s *scoped.Scoped, row *ent.Integration) {
 	if !postsToAccount(row.Channel) || row.ConnectionID == nil {
 		return
 	}
@@ -53,7 +54,7 @@ func postsToAccount(ch channels.Channel) bool {
 	return false
 }
 
-func (m *Module) setAccountCallback(ctx context.Context, s *ent.Scoped, connectionID int64) error {
+func (m *Module) setAccountCallback(ctx context.Context, s *scoped.Scoped, connectionID int64) error {
 	account, err := m.connections.Authorize(ctx, s, connectionID)
 	if err != nil {
 		return err
@@ -96,7 +97,7 @@ type AccountCallback struct {
 
 // accountCallbackOf is what a read of the sender row shows of the account's address, nil where the
 // Provider has none or was not asked yet. A read never fails for it: what cannot be read is blank.
-func (m *Module) accountCallbackOf(ctx context.Context, s *ent.Scoped, row *ent.Integration) *AccountCallback {
+func (m *Module) accountCallbackOf(ctx context.Context, s *scoped.Scoped, row *ent.Integration) *AccountCallback {
 	account := row.Edges.Connection
 	if !postsToAccount(row.Channel) || account == nil || account.Edges.ProviderState == nil {
 		return nil
@@ -127,7 +128,7 @@ func (m *Module) accountCallbackOf(ctx context.Context, s *ent.Scoped, row *ent.
 // AccountCallbackVerification is what the adapter needs to verify a callback at the address of the
 // Connection row, zero for a Provider whose senders get none there. An account that nothing verifies a callback
 // for is inboundfacts.ErrUnauthentic.
-func (m *Ingest) AccountCallbackVerification(ctx context.Context, s *ent.Scoped, row *ent.Connection) (smscallback.Provider, error) {
+func (m *Ingest) AccountCallbackVerification(ctx context.Context, s *scoped.Scoped, row *ent.Connection) (smscallback.Provider, error) {
 	account, err := m.connections.SenderCallbacksAccount(ctx, s, row.ID, row.ProviderID)
 	if err != nil || account.Provider == "" {
 		return smscallback.Provider{}, err
@@ -142,7 +143,7 @@ func (m *Ingest) AccountCallbackVerification(ctx context.Context, s *ent.Scoped,
 // ByNumber is the Integration of the Connection on the business phone number, among the live ones
 // first: a deleted one still reads the callbacks of what was sent through it. It is ErrNotFound
 // where the Connection has none.
-func (m *Ingest) ByNumber(ctx context.Context, s *ent.Scoped, connectionID int64, number string) (*ent.Integration, error) {
+func (m *Ingest) ByNumber(ctx context.Context, s *scoped.Scoped, connectionID int64, number string) (*ent.Integration, error) {
 	rows, err := s.Integration().QueryWithDiscarded().
 		Where(integration.ConnectionID(connectionID), integration.ChannelEQ(channels.WhatsApp)).
 		Order(integration.ByDiscardedAt(sql.OrderDesc(), sql.OrderNullsFirst())).All(ctx)
@@ -168,7 +169,7 @@ const appIDSetting = "appId"
 // effort: a refusal is logged and not retried. It is the work of the job
 // connections.ReleaseAccountCallbackArgs. An app that a kept Connection of the Instance holds keeps its
 // subscription. The adapter reads the address first and leaves another system's alone.
-func (m *Module) ReleaseAccountCallback(ctx context.Context, u *ent.Unscoped, args connections.ReleaseAccountCallbackArgs) error {
+func (m *Module) ReleaseAccountCallback(ctx context.Context, u *scoped.Unscoped, args connections.ReleaseAccountCallbackArgs) error {
 	kept, err := m.connections.KeptAuthorizations(ctx, u, args.ProviderID)
 	if err != nil {
 		return err

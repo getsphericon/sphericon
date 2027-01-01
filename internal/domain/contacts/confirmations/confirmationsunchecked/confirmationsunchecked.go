@@ -8,8 +8,8 @@ package confirmationsunchecked
 import (
 	"context"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/confirmation"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
 
@@ -24,7 +24,7 @@ func New() *Module { return &Module{} }
 // Confirmations of the Contact's phone name no Contact when it was recorded before any Contact had the number (by the
 // API or a START), so it does not go with the Contact row, whose own Confirmations cascade.
 // Losing it fails safe (re-confirmation). phone is "" for a Contact with no phone.
-func (m *Module) EraseNumber(ctx context.Context, s *ent.Scoped, phone string) error {
+func (m *Module) EraseNumber(ctx context.Context, s *scoped.Scoped, phone string) error {
 	if phone == "" {
 		return nil
 	}

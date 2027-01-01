@@ -11,6 +11,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations/integrationsunchecked"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -21,7 +22,7 @@ import (
 // transaction that holds the lock and queues its jobs.
 type opened struct {
 	m *integrationsunchecked.Module
-	l *ent.WorkspaceLocked
+	l *scoped.WorkspaceLocked
 	d *integrationsunchecked.Deletion
 }
 
@@ -37,7 +38,7 @@ func deletionIn(t *testing.T, env *testhelper.TestEnv, ws, id int64, then func(c
 	t.Helper()
 	ctx := t.Context()
 	m := integrationsunchecked.New(env.Bus, time.Now, testhelper.Module[*integrations.Module](env))
-	return env.Bus.WithinWorkspaceLockTx(ctx, env.DB.Scoped(ws), func(wl *ent.WorkspaceLocked) error {
+	return env.Bus.WithinWorkspaceLockTx(ctx, scoped.New(env.DB, ws), func(wl *scoped.WorkspaceLocked) error {
 		d, err := m.DeletionIn(ctx, wl, id)
 		if err != nil {
 			return err
@@ -54,7 +55,7 @@ func apply(ctx context.Context, o opened) error {
 // integration reads Acme's Integration id as it is now, deleted or not.
 func integration(t *testing.T, env *testhelper.TestEnv, id int64) *ent.Integration {
 	t.Helper()
-	row, err := env.DB.Scoped(fixtures.AcmeID).Integration().Get(t.Context(), id)
+	row, err := scoped.New(env.DB, fixtures.AcmeID).Integration().Get(t.Context(), id)
 	require.NoError(t, err)
 	return row
 }

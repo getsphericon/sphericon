@@ -11,6 +11,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -83,7 +84,7 @@ func reasonsOf(t *testing.T, env *testhelper.TestEnv, automationID, contactID in
 func TestAnEventWithoutTheKeyPropertyRecordsNoEnrollmentKey(t *testing.T) {
 	env := testhelper.Setup(t)
 	automationID := keyedAutomation(entrypolicy.Once)
-	c := contactIn(t, env.DB.Scoped(fixtures.OrScenariosID), fixtures.ContactOrScenariosBeaID)
+	c := contactIn(t, scoped.New(env.DB, fixtures.OrScenariosID), fixtures.ContactOrScenariosBeaID)
 
 	order(t, env, c.ID, orderPlaced, moment(10), map[string]any{"total": 30})
 
@@ -95,7 +96,7 @@ func TestAnEventWithoutTheKeyPropertyRecordsNoEnrollmentKey(t *testing.T) {
 
 func TestKeyedEnrollmentOutcomesPairWhenOrdersEndInReverse(t *testing.T) {
 	env := testhelper.Setup(t)
-	contact := contactIn(t, env.DB.Scoped(fixtures.OrScenariosID), fixtures.ContactOrScenariosBeaID)
+	contact := contactIn(t, scoped.New(env.DB, fixtures.OrScenariosID), fixtures.ContactOrScenariosBeaID)
 	order(t, env, contact.ID, orderPlaced, moment(50), keyed("A"))
 	order(t, env, contact.ID, orderPlaced, moment(40), keyed("B"))
 	order(t, env, contact.ID, orderCancelled, moment(30), keyed("B"))
@@ -130,7 +131,7 @@ func TestKeyedEnrollmentOutcomesPairWhenOrdersEndInReverse(t *testing.T) {
 func TestEachOrderRunsItsOwnEnrollmentAndACancelEndsItsOwnOnly(t *testing.T) {
 	env := testhelper.Setup(t)
 	automationID := keyedAutomation(entrypolicy.Once)
-	c := contactIn(t, env.DB.Scoped(fixtures.OrScenariosID), fixtures.ContactOrScenariosBeaID)
+	c := contactIn(t, scoped.New(env.DB, fixtures.OrScenariosID), fixtures.ContactOrScenariosBeaID)
 	order(t, env, c.ID, orderPlaced, moment(50), keyed("A"))
 	order(t, env, c.ID, orderPlaced, moment(40), keyed("B"))
 	order(t, env, c.ID, orderPlaced, moment(35), keyed("C"))
@@ -154,7 +155,7 @@ func TestEachOrderRunsItsOwnEnrollmentAndACancelEndsItsOwnOnly(t *testing.T) {
 func TestAGoalEventWithTheKeyReachesTheGoalOfItsOwnEnrollmentOnly(t *testing.T) {
 	env := testhelper.Setup(t)
 	automationID := keyedAutomation(entrypolicy.Once)
-	c := contactIn(t, env.DB.Scoped(fixtures.OrScenariosID), fixtures.ContactOrScenariosKeyedHolderID) // holds active Enrollments for orders A and B
+	c := contactIn(t, scoped.New(env.DB, fixtures.OrScenariosID), fixtures.ContactOrScenariosKeyedHolderID) // holds active Enrollments for orders A and B
 
 	order(t, env, c.ID, orderPaid, moment(30), keyed("B"))
 
@@ -167,10 +168,10 @@ func TestAGoalEventWithTheKeyReachesTheGoalOfItsOwnEnrollmentOnly(t *testing.T) 
 func TestExitEndsEveryKeyedEnrollmentOfTheContact(t *testing.T) {
 	env := testhelper.Setup(t)
 	automationID := keyedAutomation(entrypolicy.Once)
-	c := contactIn(t, env.DB.Scoped(fixtures.OrScenariosID), fixtures.ContactOrScenariosKeyedHolderID) // holds active Enrollments for orders A and B
+	c := contactIn(t, scoped.New(env.DB, fixtures.OrScenariosID), fixtures.ContactOrScenariosKeyedHolderID) // holds active Enrollments for orders A and B
 
 	// test writes: the exit is the operation under test: it must end every keyed enrollment of the Contact
-	exited, err := env.ExitEnrollment(t.Context(), env.DB.Scoped(fixtures.OrScenariosID), automationID, c.ID)
+	exited, err := env.ExitEnrollment(t.Context(), scoped.New(env.DB, fixtures.OrScenariosID), automationID, c.ID)
 
 	require.NoError(t, err)
 	assert.True(t, exited)
@@ -183,7 +184,7 @@ func TestExitEndsEveryKeyedEnrollmentOfTheContact(t *testing.T) {
 func TestOnceCountsPerKeyValue(t *testing.T) {
 	env := testhelper.Setup(t)
 	automationID := keyedAutomation(entrypolicy.Once)
-	c := contactIn(t, env.DB.Scoped(fixtures.OrScenariosID), fixtures.ContactOrScenariosBeaID)
+	c := contactIn(t, scoped.New(env.DB, fixtures.OrScenariosID), fixtures.ContactOrScenariosBeaID)
 	order(t, env, c.ID, orderPlaced, moment(50), keyed("A"))
 	order(t, env, c.ID, orderCancelled, moment(40), keyed("A"))
 
@@ -206,7 +207,7 @@ func TestOnceCountsPerKeyValue(t *testing.T) {
 func TestTheEleventhConcurrentOrderRecordsTheCeiling(t *testing.T) {
 	env := testhelper.Setup(t)
 	automationID := keyedAutomation(entrypolicy.Once)
-	c := contactIn(t, env.DB.Scoped(fixtures.OrScenariosID), fixtures.ContactOrScenariosBeaID)
+	c := contactIn(t, scoped.New(env.DB, fixtures.OrScenariosID), fixtures.ContactOrScenariosBeaID)
 	for i := range 10 {
 		order(t, env, c.ID, orderPlaced, moment(100-i), keyed(i))
 	}
@@ -228,7 +229,7 @@ func TestTheEleventhConcurrentOrderRecordsTheCeiling(t *testing.T) {
 func TestANumericKeyIsKeptExactly(t *testing.T) {
 	env := testhelper.Setup(t)
 	automationID := keyedAutomation(entrypolicy.Once)
-	c := contactIn(t, env.DB.Scoped(fixtures.OrScenariosID), fixtures.ContactOrScenariosBeaID)
+	c := contactIn(t, scoped.New(env.DB, fixtures.OrScenariosID), fixtures.ContactOrScenariosBeaID)
 	order(t, env, c.ID, orderPlaced, moment(50), keyed(int64(9007199254740993)))
 	order(t, env, c.ID, orderPlaced, moment(40), keyed(int64(9007199254740992)))
 
@@ -246,7 +247,7 @@ func TestANumericKeyIsKeptExactly(t *testing.T) {
 func TestACancelOfAnotherOrderRecordedBeforeTheEntryDoesNotEndIt(t *testing.T) {
 	env := testhelper.Setup(t)
 	automationID := keyedAutomation(entrypolicy.Once)
-	c := contactIn(t, env.DB.Scoped(fixtures.OrScenariosID), fixtures.ContactOrScenariosBeaID)
+	c := contactIn(t, scoped.New(env.DB, fixtures.OrScenariosID), fixtures.ContactOrScenariosBeaID)
 	order(t, env, c.ID, orderPlaced, moment(50), keyed("A"))
 	order(t, env, c.ID, orderCancelled, moment(30), keyed("A"))
 
@@ -272,7 +273,7 @@ func enrollOnStored(t *testing.T, env *testhelper.TestEnv, automationID, contact
 	stored := env.StoredEvents(t, action)
 	require.NotEmpty(t, stored)
 	// test writes: EnrollOnRule is the operation under test: every caller asserts whether it enrolled
-	made, err := testhelper.Module[*automations.StepExecution](env).EnrollOnRule(t.Context(), env.DB.Scoped(fixtures.OrScenariosID),
+	made, err := testhelper.Module[*automations.StepExecution](env).EnrollOnRule(t.Context(), scoped.New(env.DB, fixtures.OrScenariosID),
 		automations.EnrollOnRuleInput{AutomationID: automationID, ContactID: contactID, FiringID: firingID, SourceID: *stored[len(stored)-1].SourceID})
 	require.NoError(t, err)
 	return made
@@ -283,7 +284,7 @@ func enrollOnStored(t *testing.T, env *testhelper.TestEnv, automationID, contact
 func TestARulesEnrollActionReadsTheKeyFromTheEventTheRuleFiredOn(t *testing.T) {
 	env := testhelper.Setup(t)
 	automationID := keyedAutomation(entrypolicy.Once)
-	c := contactIn(t, env.DB.Scoped(fixtures.OrScenariosID), fixtures.ContactOrScenariosBeaID)
+	c := contactIn(t, scoped.New(env.DB, fixtures.OrScenariosID), fixtures.ContactOrScenariosBeaID)
 	require.NoError(t, env.Bus.Publish(t.Context(), collected(c.ID, "order.reviewed", moment(30), keyed("R"))))
 	made := enrollOnStored(t, env, automationID, c.ID, fixtures.RuleFiringOrScenariosDoneID, "order.reviewed")
 	require.NoError(t, env.Bus.Publish(t.Context(), collected(c.ID, "order.reviewed", moment(20), nil)))
@@ -300,7 +301,7 @@ func TestARulesEnrollActionReadsTheKeyFromTheEventTheRuleFiredOn(t *testing.T) {
 func TestTheEnrollmentKeyIsWrittenWithTheTriggerAndCheckedForForm(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.OrScenariosID)
+	s := scoped.New(env.DB, fixtures.OrScenariosID)
 	m := testhelper.Module[*automations.Module](env)
 	automationID := keyedAutomation(entrypolicy.Once)
 	revision := func() int64 { return testhelper.AutomationRevisionIn(ctx, t, s, automationID) }
@@ -334,14 +335,14 @@ func TestTheEnrollmentKeyIsWrittenWithTheTriggerAndCheckedForForm(t *testing.T) 
 func TestTheReportCountsTheKeyedSkips(t *testing.T) {
 	env := testhelper.Setup(t)
 	automationID := keyedAutomation(entrypolicy.Once)
-	c := contactIn(t, env.DB.Scoped(fixtures.OrScenariosID), fixtures.ContactOrScenariosBeaID)
+	c := contactIn(t, scoped.New(env.DB, fixtures.OrScenariosID), fixtures.ContactOrScenariosBeaID)
 	for i := range 10 {
 		order(t, env, c.ID, orderPlaced, moment(100-i), keyed(i))
 	}
 	order(t, env, c.ID, orderPlaced, moment(50), keyed("eleventh"))
 	order(t, env, c.ID, orderPlaced, moment(40), nil)
 
-	report, err := testhelper.Module[*automations.Reports](env).ReportOf(t.Context(), env.DB.Scoped(fixtures.OrScenariosID), automationID, automations.ReportInput{Period: reportday.Last(7)})
+	report, err := testhelper.Module[*automations.Reports](env).ReportOf(t.Context(), scoped.New(env.DB, fixtures.OrScenariosID), automationID, automations.ReportInput{Period: reportday.Last(7)})
 
 	require.NoError(t, err)
 	current := report.Results.Current
@@ -354,7 +355,7 @@ func TestTheReportCountsTheKeyedSkips(t *testing.T) {
 func TestRemovingKeyKeepsEarlierEnrollmentsInEntryChecks(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.OrScenariosID)
+	s := scoped.New(env.DB, fixtures.OrScenariosID)
 	m := testhelper.Module[*automations.Module](env)
 	id := keyedAutomation(entrypolicy.Once)
 	contact := int64(fixtures.ContactOrScenariosKeyedHolderID)

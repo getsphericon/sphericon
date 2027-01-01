@@ -10,6 +10,7 @@ import (
 	providerexec "github.com/getsphericon/integrations"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound/handler"
@@ -138,7 +139,7 @@ func (m *Module) inboundView(row *ent.Integration) (*InboundView, error) {
 
 // ProviderOf is the Provider an Integration sends through, whose manifest lists the Inbound adapters
 // it takes: the Provider its config names.
-func (m *Ingest) ProviderOf(_ context.Context, _ *ent.Scoped, row *ent.Integration) (providers.ID, error) {
+func (m *Ingest) ProviderOf(_ context.Context, _ *scoped.Scoped, row *ent.Integration) (providers.ID, error) {
 	return providerOf(m.cipher, row)
 }
 

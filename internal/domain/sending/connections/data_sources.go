@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/connectionimportstream"
 	"github.com/getsphericon/sphericon/ent/connectiontopicsubscription"
 	"github.com/getsphericon/sphericon/ent/integration"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/datasourcehealth"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/connectionstatus"
@@ -63,7 +64,7 @@ func storesOf(catalog []providercatalog.Entry) map[providers.ID]connectionstatus
 // ServiceActivity reads safe activity and health facts of the accounts of every service that does not
 // send, whatever it does (ADR 0422). A Provider the catalog no longer lists says nothing of itself: its
 // account is one of these when it has no sender, as connectionpage picks its page.
-func (m *Module) ServiceActivity(ctx context.Context, s *ent.Scoped, catalog []providercatalog.Entry) ([]ConnectionActivity, error) {
+func (m *Module) ServiceActivity(ctx context.Context, s *scoped.Scoped, catalog []providercatalog.Entry) ([]ConnectionActivity, error) {
 	providerID := func(e providercatalog.Entry, _ int) providers.ID { return e.ProviderID }
 	listed := lo.Map(catalog, providerID)
 	sending := lo.Map(lo.Filter(catalog, func(e providercatalog.Entry, _ int) bool { return e.Sends }), providerID)
@@ -125,7 +126,7 @@ type usedConnections struct {
 }
 
 // usedAmong reads usedConnections among connectionIDs, one query each however many there are.
-func usedAmong(ctx context.Context, s *ent.Scoped, connectionIDs []int64) (usedConnections, error) {
+func usedAmong(ctx context.Context, s *scoped.Scoped, connectionIDs []int64) (usedConnections, error) {
 	var topics, imports, adAudiences []int64
 	err := s.ConnectionTopicSubscription().Query().Where(connectiontopicsubscription.ConnectionIDIn(connectionIDs...)).
 		GroupBy(connectiontopicsubscription.FieldConnectionID).Scan(ctx, &topics)
@@ -149,7 +150,7 @@ func usedAmong(ctx context.Context, s *ent.Scoped, connectionIDs []int64) (usedC
 
 // lastAdAudienceLists is when the platform of each Connection was last sent a list of an Ad audience
 // that it processed.
-func lastAdAudienceLists(ctx context.Context, s *ent.Scoped, connectionIDs []int64) (map[int64]*time.Time, error) {
+func lastAdAudienceLists(ctx context.Context, s *scoped.Scoped, connectionIDs []int64) (map[int64]*time.Time, error) {
 	var latest []struct {
 		ConnectionID int64      `json:"connection_id"`
 		LastListAt   *time.Time `json:"last_list_at"`

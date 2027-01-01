@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/hook"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/trackinghostchange"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/domain/content/images"
@@ -63,7 +64,7 @@ func runErase(t *testing.T, env *testhelper.TestEnv, at time.Time) {
 func rowsOf(t *testing.T, env *testhelper.TestEnv, ws int64) map[string][]int64 {
 	t.Helper()
 	rows := map[string][]int64{}
-	for _, e := range ent.ScopedEntities() {
+	for _, e := range scoped.ScopedEntities() {
 		ids, err := e.IDs(t.Context(), env.DB, ws)
 		require.NoError(t, err)
 		rows[e.Name] = ids
@@ -76,7 +77,7 @@ func rowsOf(t *testing.T, env *testhelper.TestEnv, ws int64) map[string][]int64 
 func TestEraseCoversEveryWorkspaceOwnedEntity(t *testing.T) {
 	env := testhelper.Setup(t)
 	before := rowsOf(t, env, fixtures.InRazedAllID)
-	for _, e := range ent.ScopedEntities() {
+	for _, e := range scoped.ScopedEntities() {
 		assert.NotEmptyf(t, before[e.Name], "InRazedAll holds a %s row", e.Name)
 	}
 
@@ -272,7 +273,7 @@ func TestEraseDueRemovesRowsWrittenWhileItDeletes(t *testing.T) {
 // messages before the Broadcast; the other Workspaces keep theirs.
 func TestEraseRemovesABroadcastThatHasSentOutboundMessages(t *testing.T) {
 	env := testhelper.Setup(t)
-	sent := env.DB.Scoped(fixtures.RazedID).OutboundMessage().Query().Where(outboundmessage.BroadcastID(fixtures.BroadcastRazedSentID)).IDsX(t.Context())
+	sent := scoped.New(env.DB, fixtures.RazedID).OutboundMessage().Query().Where(outboundmessage.BroadcastID(fixtures.BroadcastRazedSentID)).IDsX(t.Context())
 	require.ElementsMatch(t, []int64{fixtures.OutboundMessageRazedBroadcastID}, sent)
 	acmeBefore := rowsOf(t, env, fixtures.AcmeID)
 

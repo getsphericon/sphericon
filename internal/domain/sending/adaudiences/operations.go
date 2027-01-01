@@ -8,6 +8,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/adaudience"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/vocabulary/adaudiencestate"
@@ -34,7 +35,7 @@ type TurnOnInput struct {
 // TurnOn keeps a list of the Segment's latest version at the platform of the Connection. It needs
 // the statement, and refuses an archived Segment. An audience being turned off, or one whose list the
 // platform lost, is turned on again in its row.
-func (m *Module) TurnOn(ctx context.Context, s *ent.Scoped, in TurnOnInput) (Audience, error) {
+func (m *Module) TurnOn(ctx context.Context, s *scoped.Scoped, in TurnOnInput) (Audience, error) {
 	if !in.Stated {
 		return Audience{}, ErrStatementRequired
 	}
@@ -43,7 +44,7 @@ func (m *Module) TurnOn(ctx context.Context, s *ent.Scoped, in TurnOnInput) (Aud
 		return Audience{}, err
 	}
 	var id int64
-	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
+	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(l *scoped.WorkspaceLocked) error {
 		ts := l.Scope()
 		seg, version, err := m.statedVersion(ctx, ts, in.SegmentID, in.SegmentVersion)
 		if err != nil {
@@ -102,7 +103,7 @@ func (m *Module) TurnOn(ctx context.Context, s *ent.Scoped, in TurnOnInput) (Aud
 
 // statedVersion is the Segment a statement is about and the id of its version, which must be the
 // latest one of a Segment that is not archived: the statement is about its people.
-func (m *Module) statedVersion(ctx context.Context, s *ent.Scoped, segmentID, number int64) (*ent.Segment, int64, error) {
+func (m *Module) statedVersion(ctx context.Context, s *scoped.Scoped, segmentID, number int64) (*ent.Segment, int64, error) {
 	seg, err := m.segments.Get(ctx, s, segmentID)
 	if err != nil {
 		return nil, 0, err
@@ -121,11 +122,11 @@ func (m *Module) statedVersion(ctx context.Context, s *ent.Scoped, segmentID, nu
 }
 
 // TakeVersion moves the Ad audience to the Segment's latest version, on a new statement.
-func (m *Module) TakeVersion(ctx context.Context, s *ent.Scoped, key Key, statement Statement) (Audience, error) {
+func (m *Module) TakeVersion(ctx context.Context, s *scoped.Scoped, key Key, statement Statement) (Audience, error) {
 	if !statement.Stated {
 		return Audience{}, ErrStatementRequired
 	}
-	return m.change(ctx, s, key, func(ctx context.Context, ts *ent.Scoped, row *ent.AdAudience) (auditaction.Action, error) {
+	return m.change(ctx, s, key, func(ctx context.Context, ts *scoped.Scoped, row *ent.AdAudience) (auditaction.Action, error) {
 		if err := working(row); err != nil {
 			return "", err
 		}
@@ -156,8 +157,8 @@ func working(row *ent.AdAudience) error {
 }
 
 // SyncNow sends the list now, or tries the deletion of a turned-off audience now.
-func (m *Module) SyncNow(ctx context.Context, s *ent.Scoped, key Key) (Audience, error) {
-	return m.change(ctx, s, key, func(ctx context.Context, ts *ent.Scoped, row *ent.AdAudience) (auditaction.Action, error) {
+func (m *Module) SyncNow(ctx context.Context, s *scoped.Scoped, key Key) (Audience, error) {
+	return m.change(ctx, s, key, func(ctx context.Context, ts *scoped.Scoped, row *ent.AdAudience) (auditaction.Action, error) {
 		if row.WantedState == adaudiencestate.WantedOn {
 			if err := working(row); err != nil {
 				return "", err
@@ -172,8 +173,8 @@ func (m *Module) SyncNow(ctx context.Context, s *ent.Scoped, key Key) (Audience,
 
 // change applies one Member's change under the Workspace lock, records the action it names and
 // queues the call it asks for.
-func (m *Module) change(ctx context.Context, s *ent.Scoped, key Key, apply func(context.Context, *ent.Scoped, *ent.AdAudience) (auditaction.Action, error)) (Audience, error) {
-	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
+func (m *Module) change(ctx context.Context, s *scoped.Scoped, key Key, apply func(context.Context, *scoped.Scoped, *ent.AdAudience) (auditaction.Action, error)) (Audience, error) {
+	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *scoped.WorkspaceLocked) error {
 		ts := l.Scope()
 		row, err := readRow(ctx, ts, key)
 		if err != nil {
@@ -202,8 +203,8 @@ func (m *Module) change(ctx context.Context, s *ent.Scoped, key Key, apply func(
 
 // TurnOff has the list deleted at the platform and then the Ad audience. One that never handed a
 // list over is deleted at once: nothing stands at the platform.
-func (m *Module) TurnOff(ctx context.Context, s *ent.Scoped, key Key) error {
-	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
+func (m *Module) TurnOff(ctx context.Context, s *scoped.Scoped, key Key) error {
+	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *scoped.WorkspaceLocked) error {
 		ts := l.Scope()
 		row, err := readRow(ctx, ts, key)
 		if err != nil {
@@ -231,8 +232,8 @@ func (m *Module) TurnOff(ctx context.Context, s *ent.Scoped, key Key) error {
 }
 
 // Leave forgets the Ad audience and leaves its list at the platform.
-func (m *Module) Leave(ctx context.Context, s *ent.Scoped, key Key) error {
-	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
+func (m *Module) Leave(ctx context.Context, s *scoped.Scoped, key Key) error {
+	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *scoped.WorkspaceLocked) error {
 		ts := l.Scope()
 		row, err := readRow(ctx, ts, key)
 		if err != nil {
@@ -251,7 +252,7 @@ const (
 	diffSegmentVersion = "segment_version"
 )
 
-func (m *Module) record(ctx context.Context, s *ent.Scoped, action auditaction.Action, row *ent.AdAudience, version int64) error {
+func (m *Module) record(ctx context.Context, s *scoped.Scoped, action auditaction.Action, row *ent.AdAudience, version int64) error {
 	diff := lo.MapValues(map[string]int64{diffConnection: row.ConnectionID, diffSegment: row.SegmentID, diffSegmentVersion: version},
 		func(v int64, _ string) any { return events.Became(v) })
 	return m.bus.RecordAuditIn(ctx, s, &events.AuditEntry{

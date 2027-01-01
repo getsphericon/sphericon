@@ -13,7 +13,7 @@ build: [2560, 2561, 2562, 2563, 2564, 2565, 2566, 2567, 2568, 2569, 2570]
 ADR 0017 chose a generated scoped client over ent's documented multi-tenancy, privacy policies and
 interceptors that read the Workspace from the context. The project takes a framework's documented
 pattern over a custom one unless a reason the defaults cannot meet is written next to it, and the
-scoped client is the largest custom part of the ent layer: eight templates (`ent/template/scoped*.tmpl`).
+scoped client is the largest custom part of the ent layer: a package of its own (`ent/scoped`, from `ent/template/scoped/*.tmpl`).
 This decision weighs it again, against what changed since: the application has one ent client and
 every transaction is ent's (ADR 0241), and the copies of relations that never change are write-once
 through ent's `Immutable`.
@@ -67,16 +67,16 @@ Three facts shaped it:
   needs one. What needs the caller's Workspace or Actor (the audit, the Author, the locks, the
   Versioned writes) is the scoped client's. A value bound to a `db.Tx` is on an object passed
   explicitly, not in the context.
-- **Raw access to a Workspace-owned entity is a type, `*ent.Unscoped`.** A generated wrapper of the
+- **Raw access to a Workspace-owned entity is a type, `*scoped.Unscoped`.** A generated wrapper of the
   client is the only way to reach a Workspace-owned entity when the Workspace is not known up front:
   a scan across Workspaces, a lookup by a secret that names the Workspace, a job entry that loads the
   row naming it. `*ent.Client` keeps the entities that belong to no Workspace. A check in
   `entityaccess` refuses `<client>.<Entity>` on a `*ent.Client` for every entity `ent.Kinds` marks
-  Workspace-owned, test code included (`internal/testhelper` builds its fixtures on an
-  `*ent.Unscoped`). easement's `forbid_symbol` holds who may hold `ent.Unscoped`, as it holds
+  Workspace-owned, test code included (`internal/testhelper` builds its fixtures on a
+  `*scoped.Unscoped`). easement's `forbid_symbol` holds who may hold `scoped.Unscoped`, as it holds
   `ent.Client` today, and a grant narrower than a package is a signature: only the function that
-  takes `*ent.Unscoped` reaches across Workspaces. A function that knows its Workspace takes the
-  scope. `callshape` accepts `*ent.Unscoped` in the scope's slot, and `underlying.tmpl` gives it the
+  takes `*scoped.Unscoped` reaches across Workspaces. A function that knows its Workspace takes the
+  scope. `callshape` accepts `*scoped.Unscoped` in the scope's slot, and `underlying.tmpl` gives it the
   transaction it runs in, as it gives `Client` and `Scoped`.
 - **The list of raw-client holders is `easement.yml`, described in
   `docs/architecture/workspace-scoping.md`.** ADR 0017's list of packages is superseded by them.

@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/forgotten"
@@ -86,7 +87,7 @@ func (subj Subject) Events() (predicate.Event, bool) {
 // action. An Event that names another Contact, who used the browser or had the phone or the address
 // before, stays that Contact's and loses the phone and the address. Run it inside the Erasure's
 // transaction.
-func (m *Module) EraseSubject(ctx context.Context, s *ent.Scoped, subj Subject) error {
+func (m *Module) EraseSubject(ctx context.Context, s *scoped.Scoped, subj Subject) error {
 	phone, addresses := subj.Phone, subj.emails()
 	match, ok := subj.Events()
 	if !ok {
@@ -142,7 +143,7 @@ func (m *Module) EraseSubject(ctx context.Context, s *ent.Scoped, subj Subject) 
 // deleted or anonymized: another Contact's, of the time it had them. Whatever repeats the value goes
 // with the column that holds it: the subject id, the link, the source id and each property. An Event
 // none of whose properties repeats a value keeps them unwritten.
-func forget(ctx context.Context, s *ent.Scoped, phone string, addresses []emailaddress.Address) error {
+func forget(ctx context.Context, s *scoped.Scoped, phone string, addresses []emailaddress.Address) error {
 	var carrying []predicate.Event
 	if len(addresses) > 0 {
 		carrying = append(carrying, event.EmailIn(addresses...))

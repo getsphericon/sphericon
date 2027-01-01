@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 )
 
 // The Enrollment key (ADR 0165): a version may name a property of its Trigger Event, `order_id`,
@@ -31,7 +32,7 @@ func keyText(sel *entsql.Selector, key string) func(b *entsql.Builder) {
 // keyValueOf is the value of the key the Event stored with sourceID carries, read from its whole
 // stored properties (an Event weighing more than a Rule sees still has its key); nil when it
 // carries none, or no such Event is stored (an Erasure removed it, or none began the entry).
-func keyValueOf(ctx context.Context, s *ent.Scoped, sourceID, key string) (*string, error) {
+func keyValueOf(ctx context.Context, s *scoped.Scoped, sourceID, key string) (*string, error) {
 	if sourceID == "" {
 		return nil, nil
 	}
@@ -62,7 +63,7 @@ func scanKey(ctx context.Context, q interface {
 
 // keyOf is the value of the key an entry carries: the one the stored Event it began on holds, or,
 // for an Enroll step's entry (ADR 0125), the one the copied `event` of the enrolling Enrollment holds.
-func keyOf(ctx context.Context, s *ent.Scoped, o origin, key string) (*string, error) {
+func keyOf(ctx context.Context, s *scoped.Scoped, o origin, key string) (*string, error) {
 	if o.BegunOnRunID == 0 {
 		return keyValueOf(ctx, s, o.BegunOnSourceID, key)
 	}
@@ -97,7 +98,7 @@ func ofKey(key, value string) predicate.Event {
 // keyed version only when the Event carries none of the key or the Enrollment's value (ADR 0165),
 // any other always. values caches the Event's value of each key name read, so one Event is read
 // once per key however many Enrollments it is asked about.
-func endsKey(ctx context.Context, s *ent.Scoped, run *ent.AutomationRun, sourceID string, values map[string]*string) (bool, error) {
+func endsKey(ctx context.Context, s *scoped.Scoped, run *ent.AutomationRun, sourceID string, values map[string]*string) (bool, error) {
 	key := run.Edges.Version.EnrollmentKey
 	if key == nil || run.KeyValue == nil {
 		return true, nil
@@ -115,7 +116,7 @@ func endsKey(ctx context.Context, s *ent.Scoped, run *ent.AutomationRun, sourceI
 }
 
 // previewKey reads a sample Event's key in the same PostgreSQL text form as a stored Event.
-func previewKey(ctx context.Context, s *ent.Scoped, contactID int64, key *string, properties map[string]any) (*string, error) {
+func previewKey(ctx context.Context, s *scoped.Scoped, contactID int64, key *string, properties map[string]any) (*string, error) {
 	if key == nil || properties[*key] == nil {
 		return nil, nil
 	}

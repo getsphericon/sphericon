@@ -13,6 +13,7 @@ import (
 	"github.com/stretchr/testify/require"
 	"golang.org/x/net/idna"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
@@ -51,7 +52,7 @@ func TestAnEmailIntegrationWithAUnicodeDefaultFromSendsTheASCIIFromSigned(t *tes
 	require.NoError(t, err)
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.UmbrellaID)
+	s := scoped.New(env.DB, fixtures.UmbrellaID)
 	stored, err := s.SendingDomain().Get(ctx, fixtures.SendingDomainUmbrellaIDNID)
 	require.NoError(t, err)
 	require.Equal(t, ascii, stored.Domain, "the Sending domain is stored in its ASCII form")

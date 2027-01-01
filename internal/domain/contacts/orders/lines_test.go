@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/order"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -28,7 +29,7 @@ func withProducts(orderID string, total float64, products any) map[string]any {
 // skus reads the lines Souk's Order orderID keeps as their skus, in the order they are kept.
 func (s *soukShop) skus(orderID string) []string {
 	s.t.Helper()
-	ord, err := s.env.DB.Scoped(fixtures.SoukID).Order().Query().Where(order.OrderID(orderID)).Only(s.t.Context())
+	ord, err := scoped.New(s.env.DB, fixtures.SoukID).Order().Query().Where(order.OrderID(orderID)).Only(s.t.Context())
 	require.NoError(s.t, err)
 	skus := make([]string, 0, len(ord.Lines))
 	for _, line := range ord.Lines {
@@ -44,7 +45,7 @@ func TestAnOrderKeepsTheLinesOfItsCompletionInSourceOrderAndOnlyTheKeysOfALine(t
 
 	s.send(1, orders.ActionCompleted, withProducts("L-1", 100, []any{product, map[string]any{"sku": "S1"}}))
 
-	ord, err := s.env.DB.Scoped(fixtures.SoukID).Order().Query().Where(order.OrderID("L-1")).Only(t.Context())
+	ord, err := scoped.New(s.env.DB, fixtures.SoukID).Order().Query().Where(order.OrderID("L-1")).Only(t.Context())
 	require.NoError(t, err)
 	assert.Equal(t, []map[string]any{kept, {"sku": "S1"}}, ord.Lines)
 }

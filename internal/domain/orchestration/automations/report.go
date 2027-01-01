@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/workspaceresults"
@@ -237,9 +238,9 @@ func NewReports(from ReportSources, bus *events.Bus, now func() time.Time) *Repo
 // (message.clicked) that carry the Automation, and the clicks by link, and reads its Results
 // over the period in names. Its Splits are read on the version number in names, the live one when
 // it names none.
-func (m *Reports) ReportOf(ctx context.Context, s *ent.Scoped, id int64, in ReportInput) (Report, error) {
+func (m *Reports) ReportOf(ctx context.Context, s *scoped.Scoped, id int64, in ReportInput) (Report, error) {
 	var report Report
-	err := m.bus.WithinSnapshotTx(ctx, s, func(ts *ent.Scoped) error {
+	err := m.bus.WithinSnapshotTx(ctx, s, func(ts *scoped.Scoped) error {
 		var err error
 		report, err = m.reportOf(ctx, ts, id, in)
 		return err
@@ -247,7 +248,7 @@ func (m *Reports) ReportOf(ctx context.Context, s *ent.Scoped, id int64, in Repo
 	return report, err
 }
 
-func (m *Reports) reportOf(ctx context.Context, s *ent.Scoped, id int64, in ReportInput) (Report, error) {
+func (m *Reports) reportOf(ctx context.Context, s *scoped.Scoped, id int64, in ReportInput) (Report, error) {
 	a, err := getAutomation(ctx, s, id)
 	if err != nil {
 		return Report{}, err
@@ -377,7 +378,7 @@ type stepOutcome struct {
 // their Step records say: done, or skipped with the reason of the one skip_reason column, each
 // counted on the moment the Enrollment left the Step. A record with another outcome (a path taken)
 // counts for neither.
-func outcomesByStep(ctx context.Context, s *ent.Scoped, id int64, w reportday.Window, steps map[automationstep.VersionStep]automationstep.Kind) (map[effectStep]*stepOutcome, error) {
+func outcomesByStep(ctx context.Context, s *scoped.Scoped, id int64, w reportday.Window, steps map[automationstep.VersionStep]automationstep.Kind) (map[effectStep]*stepOutcome, error) {
 	var rows []struct {
 		VersionID int64                      `sql:"version_id"`
 		StepID    automationstep.ID          `sql:"step_id"`
@@ -436,7 +437,7 @@ func (o *stepOutcome) skippedTotal() int {
 // effectsByStep sets the report's EnrollSteps, SetFieldSteps, NotifySteps and OptOutSteps: what the
 // Automation's Steps of those kinds did (ADR 0125), by Step id and, for a skip, its reason, as their
 // Step records say, within the window w. The Steps are those any of the versions holds.
-func effectsByStep(ctx context.Context, s *ent.Scoped, id int64, w reportday.Window, versions []*ent.AutomationVersion, report *Report) error {
+func effectsByStep(ctx context.Context, s *scoped.Scoped, id int64, w reportday.Window, versions []*ent.AutomationVersion, report *Report) error {
 	report.EnrollSteps, report.SetFieldSteps = []EnrollFigures{}, []SetFieldFigures{}
 	report.NotifySteps, report.OptOutSteps = []NotifyFigures{}, []OptOutFigures{}
 	kindOf := map[automationstep.VersionStep]automationstep.Kind{}
@@ -566,7 +567,7 @@ func notifySkipped(by map[automationstep.SkipReason]int) NotifySkipped {
 // 0126), by its Step id and why, as their Step records say: each counted on the moment it left the
 // Step, within the window w. A record left by an end of the Enrollment before its job ran has no
 // outcome and is not counted: the Enrollment never went on.
-func wentOnByStep(ctx context.Context, s *ent.Scoped, id int64, w reportday.Window) ([]WaitUntilFigures, error) {
+func wentOnByStep(ctx context.Context, s *scoped.Scoped, id int64, w reportday.Window) ([]WaitUntilFigures, error) {
 	var rows []struct {
 		StepID automationstep.ID     `sql:"step_id"`
 		WentOn automationstep.WentOn `sql:"went_on"`
@@ -675,7 +676,7 @@ func countsOf(sent map[automationstep.VersionStep]*sentSkipped, k automationstep
 
 // sentByStep counts the Automation's sent and skipped Outbound messages by the version and the
 // Step id that sent them, on every Channel, the skipped ones by their Skipped reason too.
-func sentByStep(ctx context.Context, s *ent.Scoped, id int64) (map[automationstep.VersionStep]*sentSkipped, error) {
+func sentByStep(ctx context.Context, s *scoped.Scoped, id int64) (map[automationstep.VersionStep]*sentSkipped, error) {
 	var rows []struct {
 		Channel       channels.Channel    `json:"channel"`
 		VersionID     int64               `json:"automation_version_id"`
@@ -721,7 +722,7 @@ func sentByStep(ctx context.Context, s *ent.Scoped, id int64) (map[automationste
 // waitingByStep counts into sent the Automation's active Enrollments whose send waits now (ADR
 // 0178), by the version and the Step id they stand on and the cause of the latest Deferral there:
 // the move off the Step and the end of the Enrollment clear it.
-func waitingByStep(ctx context.Context, s *ent.Scoped, id int64, sent map[automationstep.VersionStep]*sentSkipped) error {
+func waitingByStep(ctx context.Context, s *scoped.Scoped, id int64, sent map[automationstep.VersionStep]*sentSkipped) error {
 	var rows []struct {
 		VersionID int64               `json:"version_id"`
 		StepID    automationstep.ID   `json:"current_step_id"`
@@ -849,7 +850,7 @@ type tookAndGoal struct{ took, goal int }
 // pathsTaken counts the Automation's Enrollments by the version they began on and each path a
 // fork sent them down, as their Step records say (ADR 0124), and those of them that reached the
 // goal.
-func pathsTaken(ctx context.Context, s *ent.Scoped, id int64) (map[versionPath]tookAndGoal, error) {
+func pathsTaken(ctx context.Context, s *scoped.Scoped, id int64) (map[versionPath]tookAndGoal, error) {
 	var rows []struct {
 		VersionID     int64                  `sql:"version_id"`
 		StepID        automationstep.ID      `sql:"step_id"`

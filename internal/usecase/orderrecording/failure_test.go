@@ -8,7 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
@@ -24,10 +24,10 @@ func TestAFailureToQueueWhatWaitedKeepsTheRecordingsError(t *testing.T) {
 	delete(refused.Properties, "currency")
 	var asked []bool
 
-	err := testhelper.Module[*orderrecording.UseCase](env).RecordFromEvent(t.Context(), env.DB.Scoped(fixtures.EmporiumID),
+	err := testhelper.Module[*orderrecording.UseCase](env).RecordFromEvent(t.Context(), scoped.New(env.DB, fixtures.EmporiumID),
 		orderrecording.RecordInput{
 			Event: refused, Attempt: jobrun.Attempt{Number: 1, Limit: 3},
-			Queue: func(_ context.Context, _ *ent.Scoped, recorded bool) error {
+			Queue: func(_ context.Context, _ *scoped.Scoped, recorded bool) error {
 				asked = append(asked, recorded)
 				return errors.New("the queue is down")
 			},

@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/hook"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -41,14 +42,14 @@ func cancelsAfter(cancel context.CancelFunc) ent.Hook {
 
 func settledAttempts(t *testing.T, env *testhelper.TestEnv) []*ent.TrackingAttempt {
 	t.Helper()
-	rows, err := env.DB.Scoped(fixtures.StarkID).TrackingAttempt().Query().Where(trackingattempt.ClientEventID("settle-1")).All(t.Context())
+	rows, err := scoped.New(env.DB, fixtures.StarkID).TrackingAttempt().Query().Where(trackingattempt.ClientEventID("settle-1")).All(t.Context())
 	require.NoError(t, err)
 	return rows
 }
 
 func recordedLicenseCheck(t *testing.T, env *testhelper.TestEnv) bool {
 	t.Helper()
-	recorded, err := env.DB.Scoped(fixtures.StarkID).Event().Query().Where(event.Action("License Checked")).Exist(t.Context())
+	recorded, err := scoped.New(env.DB, fixtures.StarkID).Event().Query().Where(event.Action("License Checked")).Exist(t.Context())
 	require.NoError(t, err)
 	return recorded
 }

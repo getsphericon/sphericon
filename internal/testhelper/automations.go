@@ -9,11 +9,12 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationversion"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 )
 
 // LatestSteps are the stored steps of the Automation's newest version.
-func LatestSteps(ctx context.Context, t *testing.T, db *ent.Unscoped, automationID int64) automationstep.Path {
+func LatestSteps(ctx context.Context, t *testing.T, db *scoped.Unscoped, automationID int64) automationstep.Path {
 	t.Helper()
 	v, err := db.AutomationVersion.Query().
 		Where(automationversion.AutomationID(automationID)).

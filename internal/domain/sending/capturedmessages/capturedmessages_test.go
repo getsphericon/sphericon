@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/capturedmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
@@ -23,7 +24,7 @@ func captureOne(t *testing.T, c messaging.Capturer, subject string) {
 
 func TestCapturingKeepsOnlyTheNewestMessagesOfTheWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.GlobexID)
+	s := scoped.New(env.DB, fixtures.GlobexID)
 	c := capturedmessages.New(3, time.Now).Capturer(s, fixtures.IntegrationGlobexInboxID)
 	oldestFirst := func() []string {
 		return s.CapturedMessage().Query().Order(capturedmessage.ByCreatedAt(), capturedmessage.ByID()).
@@ -43,14 +44,16 @@ func TestCapturingKeepsOnlyTheNewestMessagesOfTheWorkspace(t *testing.T) {
 
 func TestCappingOneWorkspaceLeavesAnotherUntouched(t *testing.T) {
 	env := testhelper.Setup(t)
-	umbrellas := func() []int64 { return env.DB.Scoped(fixtures.UmbrellaID).CapturedMessage().Query().IDsX(t.Context()) }
+	umbrellas := func() []int64 {
+		return scoped.New(env.DB, fixtures.UmbrellaID).CapturedMessage().Query().IDsX(t.Context())
+	}
 	other := umbrellas()
 	require.Contains(t, other, int64(fixtures.CapturedMessageUmbrellaID))
-	c := capturedmessages.New(1, time.Now).Capturer(env.DB.Scoped(fixtures.GlobexID), fixtures.IntegrationGlobexInboxID)
+	c := capturedmessages.New(1, time.Now).Capturer(scoped.New(env.DB, fixtures.GlobexID), fixtures.IntegrationGlobexInboxID)
 
 	captureOne(t, c, "only")
 
-	globex := env.DB.Scoped(fixtures.GlobexID).CapturedMessage().Query().Select(capturedmessage.FieldSubject).StringsX(t.Context())
+	globex := scoped.New(env.DB, fixtures.GlobexID).CapturedMessage().Query().Select(capturedmessage.FieldSubject).StringsX(t.Context())
 	assert.Equal(t, []string{"only"}, globex)
 	untouched := umbrellas()
 	assert.ElementsMatch(t, other, untouched)
@@ -113,7 +116,7 @@ func TestPurgeWithAZeroWindowDeletesNothing(t *testing.T) {
 // A Captured message holds its recipient, each visible copy and the reply address, found by the whole address.
 func TestNamingFindsTheRecipientTheCopiesAndTheReplyAddress(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.UmbrellaID)
+	s := scoped.New(env.DB, fixtures.UmbrellaID)
 	naming := func(addresses ...string) []int64 {
 		return s.CapturedMessage().Query().Where(capturedmessages.Naming(addresses...)).IDsX(t.Context())
 	}

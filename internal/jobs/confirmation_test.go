@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -32,7 +33,7 @@ func TestARefusedConfirmationEmailFailsOnTheAttemptThatEndsItsJob(t *testing.T) 
 	requests := confirmationrequests.New(env.Bus, nil, newMod(env, resolvingTo(sender.sender)), nil, nil, time.Now)
 
 	// test writes: delivering the Confirmation request to a refusing sender is the operation under test: the email must fail on the attempt that ends its job
-	out := requests.Deliver(ctx, env.DB.Scoped(fixtures.SqConfirmerID), confirmationrequests.SendArgs{
+	out := requests.Deliver(ctx, scoped.New(env.DB, fixtures.SqConfirmerID), confirmationrequests.SendArgs{
 		WorkspaceID: fixtures.SqConfirmerID, ContactID: fixtures.ContactSqConfirmerAliceID, AskedBy: outboundmessages.AskedByWorkspace, Request: "first",
 		Destination: fixtures.ContactSqConfirmerAliceEmail,
 	}, jobrun.Attempt{Number: 1, Limit: confirmationrequests.Attempts})
@@ -52,7 +53,7 @@ func TestAConfirmationEmailWaitsWhileTheProviderRefusesTheAccount(t *testing.T) 
 	requests := confirmationrequests.New(env.Bus, nil, newMod(env, resolvingTo(sender.sender)), nil, nil, time.Now)
 
 	// test writes: delivering the Confirmation request to a provider refusing the account is the operation under test: the job waits on the hold and the message is not failed
-	out := requests.Deliver(ctx, env.DB.Scoped(fixtures.SqConfirmerID), confirmationrequests.SendArgs{
+	out := requests.Deliver(ctx, scoped.New(env.DB, fixtures.SqConfirmerID), confirmationrequests.SendArgs{
 		WorkspaceID: fixtures.SqConfirmerID, ContactID: fixtures.ContactSqConfirmerAliceID, AskedBy: outboundmessages.AskedByWorkspace, Request: "first",
 		Destination: fixtures.ContactSqConfirmerAliceEmail,
 	}, jobrun.Attempt{Number: 1, Limit: confirmationrequests.Attempts})
@@ -80,12 +81,12 @@ func TestTheLastAttemptOfAConfirmationEmailWaitsOutALiveClaim(t *testing.T) {
 	last := jobrun.Attempt{Number: confirmationrequests.Attempts, Limit: confirmationrequests.Attempts}
 
 	// test writes: delivering the Confirmation request on its last attempt is the operation under test: it must wait while another attempt holds the message
-	out := requests.Deliver(ctx, env.DB.Scoped(fixtures.SqConfirmerID), args, last)
+	out := requests.Deliver(ctx, scoped.New(env.DB, fixtures.SqConfirmerID), args, last)
 
 	assert.Positive(t, out.Wait, "the job waits out the lease")
 	assertSettlesOnceTheLeaseIsOut(t, env, clock, sender, messagekind.Confirmation, func() jobrun.Outcome {
 		// test writes: the attempt after the lease is out is the operation under test: it must settle the message
-		return requests.Deliver(ctx, env.DB.Scoped(fixtures.SqConfirmerID), args, last)
+		return requests.Deliver(ctx, scoped.New(env.DB, fixtures.SqConfirmerID), args, last)
 	})
 }
 
@@ -116,7 +117,7 @@ func TestADeferredConfirmationEmailWaitsByTheRetryPolicy(t *testing.T) {
 	requests := confirmationrequests.New(env.Bus, nil, newMod(env, resolvingTo(sender.sender)), nil, nil, time.Now)
 
 	// test writes: delivering the Confirmation request over the provider's spent quota is the operation under test: the job must wait by the retry policy
-	out := requests.Deliver(t.Context(), env.DB.Scoped(fixtures.SqConfirmerID), confirmationrequests.SendArgs{
+	out := requests.Deliver(t.Context(), scoped.New(env.DB, fixtures.SqConfirmerID), confirmationrequests.SendArgs{
 		WorkspaceID: fixtures.SqConfirmerID, ContactID: fixtures.ContactSqConfirmerAliceID, AskedBy: outboundmessages.AskedByWorkspace, Request: "first",
 		Destination: fixtures.ContactSqConfirmerAliceEmail,
 	}, jobrun.Attempt{Number: 1, Limit: confirmationrequests.Attempts})
@@ -173,7 +174,7 @@ func TestARetryOfAConfirmationEmailNoLongerSentSettlesTheMessage(t *testing.T) {
 			requests := confirmationrequests.New(env.Bus, nil, newMod(env, resolvingTo(mailbox.sender)), nil, nil, time.Now)
 
 			// test writes: the retry that no longer sends is the operation under test: it must settle the message
-			out := requests.Deliver(t.Context(), env.DB.Scoped(c.args.WorkspaceID), c.args, jobrun.Attempt{Number: 2, Limit: confirmationrequests.Attempts})
+			out := requests.Deliver(t.Context(), scoped.New(env.DB, c.args.WorkspaceID), c.args, jobrun.Attempt{Number: 2, Limit: confirmationrequests.Attempts})
 
 			assert.Equal(t, jobrun.Outcome{}, out)
 			assert.Empty(t, mailbox.sent())

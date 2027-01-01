@@ -7,7 +7,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 )
 
@@ -24,7 +24,7 @@ const PreviewStartLink = "https://t.me/your_bot?start=preview"
 // Contact. A message that is no real send (messageID 0: a Test send) gets the placeholder and
 // issues nothing. Each call issues a fresh token, so a render retried after a failed attempt
 // leaves the earlier one to lapse. An error is the storage's, not the message's, and is retried.
-func (m *Module) startLinkBinding(ctx context.Context, s *ent.Scoped, req Request, messageID int64, texts ...string) (map[string]any, error) {
+func (m *Module) startLinkBinding(ctx context.Context, s *scoped.Scoped, req Request, messageID int64, texts ...string) (map[string]any, error) {
 	used := slices.ContainsFunc(texts, func(t string) bool { return strings.Contains(t, StartLinkTag) })
 	if !used {
 		return nil, nil

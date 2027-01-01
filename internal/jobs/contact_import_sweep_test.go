@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent/contactimport"
 	"github.com/getsphericon/sphericon/ent/contactimportreportrow"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactimports"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
@@ -60,7 +61,7 @@ func TestTheSweepDeletesAbandonedUploadsAndOldReports(t *testing.T) {
 // importOf is the import id of the Workspace ws as it stands.
 func importOf(t *testing.T, env *testhelper.TestEnv, ws, id int64) contactimports.View {
 	t.Helper()
-	v, err := testhelper.Module[*contactimports.Module](env).Get(t.Context(), env.DB.Scoped(ws), id)
+	v, err := testhelper.Module[*contactimports.Module](env).Get(t.Context(), scoped.New(env.DB, ws), id)
 	require.NoError(t, err)
 	return v
 }
@@ -88,7 +89,7 @@ func TestARunTheSweepResumedIsCancelled(t *testing.T) {
 
 	sweepContactImports(t, env)
 	// test writes: cancelling after the sweep queued the run again is the operation under test: the resumed run must be cancelled like any running import
-	_, err := testhelper.Module[*contactimports.Module](env).Cancel(t.Context(), env.DB.Scoped(fixtures.JcImportTenID), id)
+	_, err := testhelper.Module[*contactimports.Module](env).Cancel(t.Context(), scoped.New(env.DB, fixtures.JcImportTenID), id)
 	require.NoError(t, err)
 	env.PerformEnqueuedJobs(t, contactimports.RunArgs{})
 

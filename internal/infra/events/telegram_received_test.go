@@ -11,6 +11,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
@@ -56,14 +57,14 @@ func TestAReceivedTextIsCutAtOneKiB(t *testing.T) {
 func TestAMessageFromAnUnknownSenderRecordsNothing(t *testing.T) {
 	env := testhelper.Setup(t)
 	bot := env.AcmeTelegram(t)
-	contacts := env.DB.Scoped(fixtures.AcmeID).Contact().Query().IDsX(t.Context())
+	contacts := scoped.New(env.DB, fixtures.AcmeID).Contact().Query().IDsX(t.Context())
 
 	posted := env.PostTelegramUpdate(t, bot, testhelper.TelegramMessage(3, 9999, "hello?"))
 
 	assert.Equal(t, 200, posted.Code)
 	messages := env.QueuedMessages(t, systemevent.TelegramReceived)
 	assert.Empty(t, messages)
-	after := env.DB.Scoped(fixtures.AcmeID).Contact().Query().IDsX(t.Context())
+	after := scoped.New(env.DB, fixtures.AcmeID).Contact().Query().IDsX(t.Context())
 	assert.ElementsMatch(t, contacts, after, "no Contact is created")
 }
 

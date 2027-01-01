@@ -7,6 +7,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/workspaceresults"
 	"github.com/getsphericon/sphericon/internal/kernel/ratio"
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
@@ -46,8 +47,8 @@ type ResultChannel struct {
 
 // Result reads the Result id of the Workspace behind s over the Report days of p, with a point of
 // its series per step (ADR 0377). An unknown id is workspaceresults.ErrNotFound.
-func (m *UseCase) Result(ctx context.Context, s *ent.Scoped, id int64, p reportday.Period) (*ResultSummary, error) {
-	return readOver(ctx, m, s, p, func(ctx context.Context, s *ent.Scoped, days reportday.Window) (*ResultSummary, error) {
+func (m *UseCase) Result(ctx context.Context, s *scoped.Scoped, id int64, p reportday.Period) (*ResultSummary, error) {
+	return readOver(ctx, m, s, p, func(ctx context.Context, s *scoped.Scoped, days reportday.Window) (*ResultSummary, error) {
 		r, err := m.workspaceResults.Get(ctx, s, id)
 		if err != nil {
 			return nil, err
@@ -58,7 +59,7 @@ func (m *UseCase) Result(ctx context.Context, s *ent.Scoped, id int64, p reportd
 
 // askedResult is the summary of the Result id, or without one of the first of the list; nil while
 // the list is empty.
-func (m *UseCase) askedResult(ctx context.Context, s *ent.Scoped, id *int64, span compared) (*ResultSummary, error) {
+func (m *UseCase) askedResult(ctx context.Context, s *scoped.Scoped, id *int64, span compared) (*ResultSummary, error) {
 	if id != nil {
 		r, err := m.workspaceResults.Get(ctx, s, *id)
 		if err != nil {
@@ -73,7 +74,7 @@ func (m *UseCase) askedResult(ctx context.Context, s *ent.Scoped, id *int64, spa
 	return m.resultSummary(ctx, s, listed[0], span)
 }
 
-func (m *UseCase) resultSummary(ctx context.Context, s *ent.Scoped, r *ent.WorkspaceResult, span compared) (*ResultSummary, error) {
+func (m *UseCase) resultSummary(ctx context.Context, s *scoped.Scoped, r *ent.WorkspaceResult, span compared) (*ResultSummary, error) {
 	both := span.days.WithPrevious()
 	total, err := m.workspaceResults.Occurrences(ctx, s, r, both)
 	if err != nil {
@@ -109,7 +110,7 @@ func (m *UseCase) resultSummary(ctx context.Context, s *ent.Scoped, r *ent.Works
 // Channel is in them as it is in the Channels table (channelRows), or with a credited Event of a
 // message sent before both periods.
 func (m *UseCase) resultChannels(
-	ctx context.Context, s *ent.Scoped, resultID int64, days reportday.Window, credited map[channels.Channel]map[string]int,
+	ctx context.Context, s *scoped.Scoped, resultID int64, days reportday.Window, credited map[channels.Channel]map[string]int,
 ) ([]ResultChannel, error) {
 	live, err := liveChannels(ctx, s)
 	if err != nil {

@@ -6,7 +6,7 @@ import (
 
 	"go.uber.org/goleak"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 )
 
 // A test that leaves a goroutine running fails the package, so a server or worker that does not
@@ -16,4 +16,4 @@ func TestMain(m *testing.M) {
 }
 
 // noGuard is the Guard of a test of the module alone, which has no observation to drop.
-func noGuard(context.Context, *ent.WorkspaceLocked) error { return nil }
+func noGuard(context.Context, *scoped.WorkspaceLocked) error { return nil }

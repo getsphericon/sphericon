@@ -11,8 +11,8 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/internal/kernel/phone"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -31,7 +31,7 @@ func New() *Module { return &Module{} }
 // number) makes the number's own redundant, so that one goes. number is "" for a Contact with no
 // phone. Run it before the Contact row goes, whose foreign key clears the opt-outs' Contact
 // reference.
-func (m *Module) ErasePhone(ctx context.Context, s *ent.Scoped, contactID int64, number string) error {
+func (m *Module) ErasePhone(ctx context.Context, s *scoped.Scoped, contactID int64, number string) error {
 	match := []predicate.Unsubscribe{unsubscribe.ContactID(contactID)}
 	if number != "" {
 		match = append(match, unsubscribe.DestinationEQ(number))
@@ -51,7 +51,7 @@ func (m *Module) ErasePhone(ctx context.Context, s *ent.Scoped, contactID int64,
 	if _, err := s.Unsubscribe().Delete().Where(append(mine, twin)...).Exec(ctx); err != nil {
 		return fmt.Errorf("drop phone opt-outs a hashed one makes redundant: %w", err)
 	}
-	err := s.Unsubscribe().Update().Where(mine...).Modify(func(a *ent.ScopedAssign) {
+	err := s.Unsubscribe().Update().Where(mine...).Modify(func(a *scoped.ScopedAssign) {
 		a.Set(unsubscribe.FieldDestination, phone.HashSQL(func(b *sql.Builder) { b.Ident(unsubscribe.FieldDestination) }))
 	}).Exec(ctx)
 	if err != nil {

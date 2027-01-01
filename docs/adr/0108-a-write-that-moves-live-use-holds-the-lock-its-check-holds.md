@@ -26,7 +26,7 @@ runs:
 Y is left discarded and marked default. Its Channel has no usable default, and a live Broadcast holds. ADR 0099
 rejected exactly this outcome ("No lock").
 
-Nothing in the code told such a write from any other. `WithinWorkspaceLockTx` handed over the same `*ent.Scoped`
+Nothing in the code told such a write from any other. `WithinWorkspaceLockTx` handed over the same `*scoped.Scoped`
 as an unlocked transaction, so a reader of a Live use check, a removal, or a write that moves Live use could not
 see whether the lock was held. The hot paths ADR 0099 leaves to a row lock (a Rule firing, an enrollment) relied
 on the same convention.
@@ -54,7 +54,7 @@ on the same convention.
   Register or Release repairs one at the stored key, but not one at the key of a rotation or a new
   sender that was never saved.
 - **The Workspace lock is a type.**
-  - The bus hands a scope type of its own, `*ent.WorkspaceLocked`, only inside `WithinWorkspaceLockTx`.
+  - The bus hands a scope type of its own, `*scoped.WorkspaceLocked`, only inside `WithinWorkspaceLockTx`.
   - Only that type is accepted by the readers of Live use, the unchecked removals behind a Live use check
     ([[0110-an-unchecked-operation-lives-where-only-a-use-case-can-import-it]]) and the writes that move Live
     use. They are listed in [`docs/architecture/lifecycles.md`](../architecture/lifecycles.md#workspace-lock).

@@ -15,6 +15,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/confirmation"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
@@ -58,12 +59,12 @@ func New(bus *events.Bus, unsubs *unsubscribes.Module, now func() time.Time) *Mo
 var ErrNotFound = validation.NotFound("confirmation: not found", i18n.ErrorsConfirmationNotFound)
 
 // List returns one page of the Workspace's Confirmations, newest first by id, the one list /api reads (ADR 0342).
-func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params) (pagination.Page[*ent.Confirmation], error) {
+func (m *Module) List(ctx context.Context, s *scoped.Scoped, p pagination.Params) (pagination.Page[*ent.Confirmation], error) {
 	return pagination.List(ctx, p, s.Confirmation().Query().Order(ent.Desc(confirmation.FieldID)))
 }
 
 // Read returns the Confirmation of the Workspace with the given id; ErrNotFound when it has none.
-func (m *Module) Read(ctx context.Context, s *ent.Scoped, id int64) (*ent.Confirmation, error) {
+func (m *Module) Read(ctx context.Context, s *scoped.Scoped, id int64) (*ent.Confirmation, error) {
 	row, err := s.Confirmation().Get(ctx, id)
 	return row, db.NotFoundAs(err, ErrNotFound)
 }
@@ -149,7 +150,7 @@ var _ = db.Declare(
 // 0154): provenance is checked first, then time. A captured grant (ADR 0058) is weaker than every
 // other: it writes only where none stands, leaves the consent stamp as it was and is replaced by any
 // proof that is not captured.
-func (m *Module) recordIn(ctx context.Context, s *ent.Scoped, g grant) (bool, error) {
+func (m *Module) recordIn(ctx context.Context, s *scoped.Scoped, g grant) (bool, error) {
 	key := consentstamps.Everything(g.channel, g.destination)
 	held, err := m.stamps.Hold(ctx, s, key)
 	if err != nil {
@@ -239,7 +240,7 @@ func (m *Module) recordIn(ctx context.Context, s *ent.Scoped, g grant) (bool, er
 }
 
 // standingOf reads the Confirmation of destination on channel.
-func standingOf(ctx context.Context, s *ent.Scoped, channel channels.Channel, destination string) (*ent.Confirmation, error) {
+func standingOf(ctx context.Context, s *scoped.Scoped, channel channels.Channel, destination string) (*ent.Confirmation, error) {
 	standing, err := s.Confirmation().Query().Where(
 		confirmation.ChannelEQ(channel),
 		confirmation.DestinationEQ(destination),
@@ -301,7 +302,7 @@ type WithdrawInput struct {
 // Confirmation makes the destination reachable again. The immutable confirmed Event stays as proof
 // ("confirmed at T1, left at T2"). A withdrawal older than the Confirmation standing withdraws
 // nothing (ADR 0154). Run it inside the transaction s is bound to.
-func (m *Module) Withdraw(ctx context.Context, s *ent.Scoped, in WithdrawInput) error {
+func (m *Module) Withdraw(ctx context.Context, s *scoped.Scoped, in WithdrawInput) error {
 	admitted, err := m.stamps.Admit(ctx, s, consentstamps.Observation{
 		Key: consentstamps.Everything(in.Channel, in.Destination), Fact: consentstamps.Confirmation, Occurred: in.At, Refusal: true,
 	})

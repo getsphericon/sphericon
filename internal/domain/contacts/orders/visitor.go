@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/order"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 )
 
@@ -22,7 +23,7 @@ import (
 // by repeating it. The tracker's Visitors have none: their order Events report no Order (Reports), so
 // one that names a guest's order_id gives nothing. An Order that has a Contact keeps it, and the move changes neither its
 // Movements nor its credit: an Order sent with no Contact took none (CanAttribute).
-func (m *Module) AttachVisitorIn(ctx context.Context, s *ent.Scoped, visitor events.VisitorRef, contactID int64) error {
+func (m *Module) AttachVisitorIn(ctx context.Context, s *scoped.Scoped, visitor events.VisitorRef, contactID int64) error {
 	if visitor.EventSourceID == nil {
 		return nil
 	}

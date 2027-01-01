@@ -11,6 +11,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -69,7 +70,7 @@ func TestSiteSendingDomainAdviceDoesNotCountADeliveryNotice(t *testing.T) {
 
 	require.Equal(t, http.StatusOK, accepted.Code)
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
-	detail, err := testhelper.Module[*sendingdomains.Module](env).GetDetail(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.SendingDomainVerifiedID)
+	detail, err := testhelper.Module[*sendingdomains.Module](env).GetDetail(t.Context(), scoped.New(env.DB, fixtures.AcmeID), fixtures.SendingDomainVerifiedID)
 	require.NoError(t, err)
 	assert.False(t, detail.RecommendSeparateMarketingDomain)
 }

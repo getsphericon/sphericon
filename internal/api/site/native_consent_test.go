@@ -13,6 +13,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
@@ -48,7 +49,7 @@ var deskEnvs = map[string]func(t *testing.T) *testhelper.TestEnv{
 // deskAddress is the address that takes the callbacks of the support desk Connection.
 func deskAddress(t *testing.T, env *testhelper.TestEnv, connectionID int64) string {
 	t.Helper()
-	address, err := testhelper.Module[*connections.Module](env).DirectAddress(t.Context(), env.DB.Scoped(fixtures.ContactRecordsID), connectionID, "")
+	address, err := testhelper.Module[*connections.Module](env).DirectAddress(t.Context(), scoped.New(env.DB, fixtures.ContactRecordsID), connectionID, "")
 	require.NoError(t, err)
 	return address
 }
@@ -90,7 +91,7 @@ func leadReach(t *testing.T, env *testhelper.TestEnv) []int {
 	t.Helper()
 	condition := testhelper.SegmentCondition(t,
 		`{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"eq","value":"new-lead@example.com"}}]}`)
-	counts, err := testhelper.Module[*segments.Module](env).Preview(t.Context(), env.DB.Scoped(fixtures.ContactRecordsID),
+	counts, err := testhelper.Module[*segments.Module](env).Preview(t.Context(), scoped.New(env.DB, fixtures.ContactRecordsID),
 		segments.PreviewInput{Condition: &condition, Channel: new(channels.Email)})
 	require.NoError(t, err)
 	return []int{counts.Count, *counts.Recipients}

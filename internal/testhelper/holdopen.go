@@ -7,18 +7,18 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 )
 
 // HoldOpen runs write in a transaction of the bus over the scope s and, once write returns, holds
 // the transaction open and uncommitted until the returned release is called, which commits it. A
 // reader meanwhile sees the database without it, as it does while a write is in flight. An error of
 // write ends the test. The release runs at cleanup if the test does not call it.
-func (env *TestEnv) HoldOpen(tb testing.TB, s *ent.Scoped, write func(ts *ent.Scoped) error) (release func()) {
+func (env *TestEnv) HoldOpen(tb testing.TB, s *scoped.Scoped, write func(ts *scoped.Scoped) error) (release func()) {
 	tb.Helper()
 	env.requireCommitted(tb, "HoldOpen")
 	return holdTx(tb, "the held transaction's write", func(held func() error) error {
-		return env.Bus.WithinScopedTx(context.WithoutCancel(tb.Context()), s, func(ts *ent.Scoped) error {
+		return env.Bus.WithinScopedTx(context.WithoutCancel(tb.Context()), s, func(ts *scoped.Scoped) error {
 			if err := write(ts); err != nil {
 				return err
 			}

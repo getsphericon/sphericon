@@ -8,6 +8,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	entconnection "github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/integration"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound/smscallback"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
@@ -25,7 +26,7 @@ const verifyTokenSetting = "verifyToken"
 // PhoneCallbackVerification opens only the account fields used for callback verification. A sender
 // with a verify token of its own (a WhatsApp number) answers the Provider's check with it, and not
 // with the account's, which is the app's address's.
-func (m *Ingest) PhoneCallbackVerification(ctx context.Context, s *ent.Scoped, row *ent.Integration) (smscallback.Provider, error) {
+func (m *Ingest) PhoneCallbackVerification(ctx context.Context, s *scoped.Scoped, row *ent.Integration) (smscallback.Provider, error) {
 	if row.ConnectionID == nil {
 		return smscallback.Provider{}, nil
 	}
@@ -54,7 +55,7 @@ func (m *Ingest) PhoneCallbackVerification(ctx context.Context, s *ent.Scoped, r
 // Callback setup (ADR 0308), before the save; plaintext is the sender as marshalGeneric made it, and
 // the result what to store, with what takes the registration back. A number another sender has
 // claimed is refused before the Provider is asked; the save claims it (claimSender).
-func (m *Module) prepareSMSSender(ctx context.Context, s *ent.Scoped, id int64, account connections.OpenedAccount, plaintext []byte, key string) ([]byte, *hookRegistration, error) {
+func (m *Module) prepareSMSSender(ctx context.Context, s *scoped.Scoped, id int64, account connections.OpenedAccount, plaintext []byte, key string) ([]byte, *hookRegistration, error) {
 	if err := account.Setup.RequireSMS(); err != nil {
 		return nil, nil, err
 	}
@@ -69,7 +70,7 @@ func (m *Module) prepareSMSSender(ctx context.Context, s *ent.Scoped, id int64, 
 		plaintext, err := json.Marshal(stored)
 		return plaintext, nil, err
 	}
-	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+	err := m.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		return m.claimSMS(ctx, ts, id, account.Provider, stored.Address)
 	})
 	if err != nil {
@@ -93,7 +94,7 @@ func (m *Module) prepareSMSSender(ctx context.Context, s *ent.Scoped, id int64, 
 // claimSender claims, on the transaction that saves it, the number of the sender whose settings
 // plaintext holds: a business phone number (claimNumber), or an SMS number that is an exclusive
 // resource.
-func (m *Module) claimSender(ctx context.Context, s *ent.Scoped, id int64, plaintext []byte) error {
+func (m *Module) claimSender(ctx context.Context, s *scoped.Scoped, id int64, plaintext []byte) error {
 	var stored messaging.GenericSenderConfig
 	if err := json.Unmarshal(plaintext, &stored); err != nil {
 		return err
@@ -110,7 +111,7 @@ func (m *Module) claimSender(ctx context.Context, s *ent.Scoped, id int64, plain
 }
 
 // claimSMS holds the resource lock until the sender write commits.
-func (m *Module) claimSMS(ctx context.Context, s *ent.Scoped, id int64, provider providers.ID, from string) error {
+func (m *Module) claimSMS(ctx context.Context, s *scoped.Scoped, id int64, provider providers.ID, from string) error {
 	key := smsClaimKey(provider, from)
 	if err := m.bus.LockIn(ctx, s, key); err != nil {
 		return err

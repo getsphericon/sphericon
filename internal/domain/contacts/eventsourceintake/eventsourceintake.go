@@ -13,6 +13,7 @@ import (
 	providerexec "github.com/getsphericon/integrations"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventrecording"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
@@ -114,7 +115,7 @@ func NewMessages(bus *events.Bus, people *contacts.Module, recording *eventrecor
 // receive applies the normalized operation and validates it against app rules.
 // Every message is counted under the Event source entry as it is read and stored or refused
 // (ADR 0260). An ignored message is only counted as received.
-func (u *Messages) receive(ctx context.Context, s *ent.Scoped, in Input) (Result, error) {
+func (u *Messages) receive(ctx context.Context, s *scoped.Scoped, in Input) (Result, error) {
 	var res Result
 	err := eventintake.Intake(ctx, intakemetrics.SourceEntry, 1, func(ctx context.Context) error {
 		if in.Message.Kind == Ignore {
@@ -143,7 +144,7 @@ func (u *Messages) receive(ctx context.Context, s *ent.Scoped, in Input) (Result
 
 // track records the Event on the Contact the userId names or on the Event source's
 // Visitor when the message supplies an anonymousId alone.
-func (u *Messages) track(ctx context.Context, s *ent.Scoped, in Input) (Result, error) {
+func (u *Messages) track(ctx context.Context, s *scoped.Scoped, in Input) (Result, error) {
 	m := in.Message
 	if m.Action == "" {
 		return Result{}, eventintake.Reject(i18n.Msg(i18n.ErrorsTrackNeedsEvent, nil))
@@ -171,7 +172,7 @@ func (u *Messages) track(ctx context.Context, s *ent.Scoped, in Input) (Result, 
 
 // recordAnonymous records the Event of a message with an anonymousId alone on the Event source's
 // Visitor of that id.
-func (u *Messages) recordAnonymous(ctx context.Context, s *ent.Scoped, in Input) (Result, error) {
+func (u *Messages) recordAnonymous(ctx context.Context, s *scoped.Scoped, in Input) (Result, error) {
 	m := in.Message
 	err := u.recording.RecordAnonymous(ctx, s, u.sourceDelivery(in), eventrecording.AnonymousInput{
 		VisitorID:     m.AnonymousID,
@@ -190,7 +191,7 @@ func (u *Messages) sourceDelivery(in Input) eventrecording.SourceDelivery {
 	return eventrecording.SourceDelivery{
 		Input:    in.SourceInput,
 		Platform: in.Platform,
-		Admit: func(ctx context.Context, s *ent.Scoped) error {
+		Admit: func(ctx context.Context, s *scoped.Scoped) error {
 			_, err := u.sources.AdmitIn(ctx, s, in.SourceInput.ID, in.KeyID)
 			return err
 		},
@@ -198,8 +199,8 @@ func (u *Messages) sourceDelivery(in Input) eventrecording.SourceDelivery {
 }
 
 // checkAdmission checks an item that has no live write transaction of its own.
-func (u *Messages) checkAdmission(ctx context.Context, s *ent.Scoped, in Input) error {
-	return u.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+func (u *Messages) checkAdmission(ctx context.Context, s *scoped.Scoped, in Input) error {
+	return u.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		return u.sourceDelivery(in).Admit(ctx, ts)
 	})
 }

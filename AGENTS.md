@@ -114,7 +114,7 @@ Rules for writing tests (what to assert, no direct SQL, no manual cleanup) are i
 The rules of the code are in `docs/`, read before you write or review:
 
 - `docs/architecture.md`: the system map and links to implementation details by task.
-- `docs/architecture/workspace-scoping.md`, before you query the database, build a `*ent.Scoped` or
+- `docs/architecture/workspace-scoping.md`, before you query the database, build a `*scoped.Scoped` or
   add a package that needs the ent client: the two closed lists of scoped-client construction and raw-client holders.
 - `docs/architecture/modules.md` and `docs/architecture/use-cases.md`, before you place or move a
   module or operation: dependency direction, ownership and coordination.
@@ -140,8 +140,8 @@ names before you search its code).
 
 The costliest of these rules, in short:
 
-- Handlers and domain modules take a `*ent.Scoped`, hold no `*ent.Client` and never call
-  `client.Scoped(<int64>)`.
+- Handlers and domain modules take a `*scoped.Scoped`, hold no `*ent.Client` and never call
+  `scoped.New(client, <int64>)`.
 - A migration is written by `mise run db:migration <desc>` and is never edited once it is on `main`.
 - A resource DTO comes from a goverter `Converter` method, not from a struct literal.
 - The frontend calls the API through the generated client in `src/generated/`, never a hand-written `fetch`.

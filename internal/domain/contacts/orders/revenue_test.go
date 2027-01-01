@@ -11,6 +11,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -27,11 +28,11 @@ import (
 func (s *soukShop) chooseCurrency(code string) {
 	s.t.Helper()
 	m := testhelper.Module[*workspaces.Module](s.env)
-	scoped := s.env.Bus.Act(s.env.DB.Scoped(fixtures.SoukID), events.Actor{Kind: events.ActorSystem})
-	read, err := m.Get(s.t.Context(), scoped)
+	scope := s.env.Bus.Act(scoped.New(s.env.DB, fixtures.SoukID), events.Actor{Kind: events.ActorSystem})
+	read, err := m.Get(s.t.Context(), scope)
 	require.NoError(s.t, err)
 	// test writes: the Reporting currency choice is the setting under test of the callers: the revenue follows it, the currency changing between two Events
-	_, err = m.SetRevenueSettings(s.t.Context(), scoped, workspaces.SetRevenueSettingsInput{Revision: new(read.Revision), ReportingCurrency: new(code)})
+	_, err = m.SetRevenueSettings(s.t.Context(), scope, workspaces.SetRevenueSettingsInput{Revision: new(read.Revision), ReportingCurrency: new(code)})
 	require.NoError(s.t, err)
 }
 
@@ -215,7 +216,7 @@ func TestARefundHeldForAnOrderInYenIsReadInWholeYen(t *testing.T) {
 // one read of the Workspace: SoukUsd has chosen its Reporting currency.
 func TestCreditedToBroadcastsReadsTheWorkspaceAndTheMovementsOnce(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.SoukUsdID)
+	s := scoped.New(env.DB, fixtures.SoukUsdID)
 	var mu sync.Mutex
 	reads := map[string]int{}
 	env.DB.Intercept(ent.InterceptFunc(func(next ent.Querier) ent.Querier {

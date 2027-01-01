@@ -10,6 +10,7 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactsources"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/visitors"
@@ -122,7 +123,7 @@ func NewResultCreditWorker(client *ent.Client, results *workspaceresults.Module)
 }
 
 func (w *ResultCreditWorker) Work(ctx context.Context, job *river.Job[ResultCreditEventArgs]) error {
-	return w.results.Credit(ctx, w.ent.Scoped(job.Args.WorkspaceID), job.Args.EventRowIDs)
+	return w.results.Credit(ctx, scoped.New(w.ent, job.Args.WorkspaceID), job.Args.EventRowIDs)
 }
 
 // VisitorResultCreditWorker credits the Events an Identify stitched onto a Contact to the Results of
@@ -141,7 +142,7 @@ func NewVisitorResultCreditWorker(client *ent.Client, results *workspaceresults.
 }
 
 func (w *VisitorResultCreditWorker) Work(ctx context.Context, job *river.Job[visitors.EventsStitchedArgs]) error {
-	return w.results.CreditStitched(ctx, w.ent.Scoped(job.Args.WorkspaceID), job.Args)
+	return w.results.CreditStitched(ctx, scoped.New(w.ent, job.Args.WorkspaceID), job.Args)
 }
 
 // WebhookEventArgs is the webhooks consumer's job (ADR 0039): an event to fan out to the
@@ -160,14 +161,14 @@ func (WebhookEventArgs) Kind() string { return "event_webhook" }
 type WebhookEventWorker struct {
 	river.WorkerDefaults[WebhookEventArgs]
 
-	ent        *ent.Unscoped
+	ent        *scoped.Unscoped
 	dispatcher events.WebhookDispatcher
 	registry   *events.Registry
 }
 
 // NewWebhookEventWorker is the webhooks consumer's worker over the access across Workspaces and the
 // dispatcher.
-func NewWebhookEventWorker(unscoped *ent.Unscoped, dispatcher events.WebhookDispatcher, registry *events.Registry) *WebhookEventWorker {
+func NewWebhookEventWorker(unscoped *scoped.Unscoped, dispatcher events.WebhookDispatcher, registry *events.Registry) *WebhookEventWorker {
 	return &WebhookEventWorker{ent: unscoped, dispatcher: dispatcher, registry: registry}
 }
 
@@ -265,11 +266,11 @@ func NewOrderEventWorker(client *ent.Client, recorder *orderrecording.UseCase, b
 
 func (w *OrderEventWorker) Work(ctx context.Context, job *river.Job[OrderEventArgs]) error {
 	args := job.Args
-	return w.recorder.RecordFromEvent(ctx, w.ent.Scoped(args.WorkspaceID), orderrecording.RecordInput{
+	return w.recorder.RecordFromEvent(ctx, scoped.New(w.ent, args.WorkspaceID), orderrecording.RecordInput{
 		SourceRowID: args.SourceRowID,
 		Event:       args.OrderEvent(),
 		Attempt:     attemptOf(job.JobRow),
-		Queue: func(ctx context.Context, s *ent.Scoped, recorded bool) error {
+		Queue: func(ctx context.Context, s *scoped.Scoped, recorded bool) error {
 			return w.queueWaiting(ctx, s, args, recorded)
 		},
 	})
@@ -280,7 +281,7 @@ func (w *OrderEventWorker) Work(ctx context.Context, job *river.Job[OrderEventAr
 // jobs, which run whether or not the Order was recorded, since a Rule reacts to the stored Event.
 // An Order with no credit gives a Result with none (ADR 0404), so it queues no credit: a guest's
 // Order, and most of a loaded history.
-func (w *OrderEventWorker) queueWaiting(ctx context.Context, s *ent.Scoped, args OrderEventArgs, recorded bool) error {
+func (w *OrderEventWorker) queueWaiting(ctx context.Context, s *scoped.Scoped, args OrderEventArgs, recorded bool) error {
 	// River redelivers a job (a rescue, a retry of one that completed), and a worked orders job
 	// runs this again: the same args are queued once (River's unique jobs), so each order Event
 	// queues its jobs exactly once, whatever the number of attempts.
@@ -356,7 +357,7 @@ func (w *BroadcastUnsubscribeEventWorker) Work(ctx context.Context, job *river.J
 	if job.Args.MessageID == 0 {
 		return nil
 	}
-	if _, err := w.broadcasts.RecordUnsubscribe(ctx, w.ent.Scoped(job.Args.WorkspaceID), job.Args.MessageID, job.Args.ObservedAt); err != nil {
+	if _, err := w.broadcasts.RecordUnsubscribe(ctx, scoped.New(w.ent, job.Args.WorkspaceID), job.Args.MessageID, job.Args.ObservedAt); err != nil {
 		return fmt.Errorf("count the unsubscribe for the broadcast: %w", err)
 	}
 	return nil

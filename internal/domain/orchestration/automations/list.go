@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 )
@@ -97,7 +98,7 @@ func (f ListFilter) terms() []automation.OrderOption {
 // List returns one page of the Workspace's Automations that f lets through, in its order: the kept
 // ones, or with Archived the archived ones. Each comes with what the list shows beside it (Listed),
 // read for the page in a bounded number of queries.
-func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params, f ListFilter) (pagination.Page[Listed], error) {
+func (m *Module) List(ctx context.Context, s *scoped.Scoped, p pagination.Params, f ListFilter) (pagination.Page[Listed], error) {
 	page, err := pagination.List(ctx, p, listQuery(s, f).Order(f.terms()...))
 	if err != nil {
 		return pagination.Page[Listed]{}, err
@@ -106,7 +107,7 @@ func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params, f
 }
 
 // listQuery is the Automations f lets through, with their versions.
-func listQuery(s *ent.Scoped, f ListFilter) *ent.AutomationQuery {
+func listQuery(s *scoped.Scoped, f ListFilter) *ent.AutomationQuery {
 	q := s.Automation().Query()
 	if f.Archived {
 		q = s.Automation().QueryArchived()
@@ -137,7 +138,7 @@ func SendsEmail() predicate.Automation {
 
 // HasPriorMarketingEmailArming includes superseded versions because they were published once, and
 // also includes the versions of paused and archived Automations.
-func (m *Module) HasPriorMarketingEmailArming(ctx context.Context, s *ent.Scoped) (bool, error) {
+func (m *Module) HasPriorMarketingEmailArming(ctx context.Context, s *scoped.Scoped) (bool, error) {
 	exists, err := s.AutomationVersion().Query().Where(publishedVersions(), versionHasEmailStep).Exist(ctx)
 	return exists, err
 }
@@ -170,7 +171,7 @@ func versionStepsMatch(path string) predicate.AutomationVersion {
 // KeptEmailSender reports whether the Workspace has an unarchived Automation of the id that
 // SendsEmail lets through: the Automations a member may record an opt-out of from a Contact's page,
 // as the list with SendsEmail offers them.
-func (m *Module) KeptEmailSender(ctx context.Context, s *ent.Scoped, id int64) (bool, error) {
+func (m *Module) KeptEmailSender(ctx context.Context, s *scoped.Scoped, id int64) (bool, error) {
 	found, err := s.Automation().Query().Where(automation.ID(id), SendsEmail()).Exist(ctx)
 	if err != nil {
 		return false, fmt.Errorf("look up the automation: %w", err)

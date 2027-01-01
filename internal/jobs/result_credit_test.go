@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/resultcredit"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
@@ -160,7 +161,7 @@ func TestTheCreditGoesToTheMessageOfTheLastClickOnAnyChannel(t *testing.T) {
 
 	for contactID, messages := range histories {
 		// A report counts by Broadcast and Step, not by Contact and message, so the rows are read.
-		credited, err := env.DB.Scoped(fixtures.EmporiumID).ResultCredit().Query().Where(resultcredit.ContactID(contactID)).All(t.Context())
+		credited, err := scoped.New(env.DB, fixtures.EmporiumID).ResultCredit().Query().Where(resultcredit.ContactID(contactID)).All(t.Context())
 		require.NoError(t, err)
 		ids := make([]int64, len(credited))
 		for i, c := range credited {
@@ -279,7 +280,7 @@ func TestAWithdrawnLastClickLeavesTheCreditToTheEarlierOne(t *testing.T) {
 	addResultFor(t, env, "rita@revenue.test", fixtures.EmporiumID, "Trial started", trialStarted)
 	email := env.Unscoped.Contact.GetX(t.Context(), fixtures.ContactClickerEmailAfterSmsID).Email.String()
 	// test writes: the grant that keeps the SMS message tracked is what tells the two clicks apart
-	_, err := testhelper.Module[*contacts.Intake](env).Import(t.Context(), env.DB.Scoped(fixtures.EmporiumID), contacts.ImportInput{
+	_, err := testhelper.Module[*contacts.Intake](env).Import(t.Context(), scoped.New(env.DB, fixtures.EmporiumID), contacts.ImportInput{
 		Cause: events.Import(42),
 		Rows: []contacts.IntakeInput{{
 			Email: new(email), Phone: new("+14155557223"),
@@ -302,7 +303,7 @@ func TestAWithdrawnLastClickLeavesTheCreditToTheEarlierOne(t *testing.T) {
 // An import of new Contacts, verified addresses included, asks for no credit, and a Tag applied to many is one job.
 func TestBulkWorkQueuesNoJobForEachEvent(t *testing.T) {
 	env := testhelper.Setup(t)
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	// test writes: the import is the bulk write whose jobs are counted
 	out, err := testhelper.Module[*contacts.Intake](env).Import(t.Context(), acme, contacts.ImportInput{
 		Cause: events.Import(42),

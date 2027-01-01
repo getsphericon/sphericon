@@ -6,6 +6,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	entsuppression "github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
@@ -16,7 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
-func recordEmailSuppression(ctx context.Context, bus *events.Bus, s *ent.Scoped, observedAt time.Time, e *sendingevents.MessageDelivery) error {
+func recordEmailSuppression(ctx context.Context, bus *events.Bus, s *scoped.Scoped, observedAt time.Time, e *sendingevents.MessageDelivery) error {
 	// A recipient that is no address cannot be suppressed: nothing was sent to it.
 	address, err := emailaddress.Parse(e.Email)
 	if err != nil {
@@ -42,7 +43,7 @@ func recordEmailSuppression(ctx context.Context, bus *events.Bus, s *ent.Scoped,
 
 // softBounceRun reads only the recipient's marked Events, ordered by the send time captured at
 // intake. A delivery or lift at the very same instant takes precedence over a bounce.
-func softBounceRun(ctx context.Context, s *ent.Scoped, address emailaddress.Address) (bool, error) {
+func softBounceRun(ctx context.Context, s *scoped.Scoped, address emailaddress.Address) (bool, error) {
 	history := s.Event().Query().Where(event.EmailEQ(address), event.EmailRunAtNotNil())
 	latest, err := history.Clone().Where(event.ActionEQ(systemevent.MessageDelivered), events.OnChannel(channels.Email)).
 		Order(ent.Desc(event.FieldEmailRunAt)).Select(event.FieldEmailRunAt).First(ctx)

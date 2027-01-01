@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -15,7 +16,7 @@ import (
 // A link of the CSV export stores its selection as JSON, so each case is read back from it first.
 func TestSelectionKeepsNobodyForAnEmptyChoice(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	everyone, err := s.Contact().Query().IDs(t.Context())
 	require.NoError(t, err)
 

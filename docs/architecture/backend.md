@@ -151,7 +151,7 @@ values are limited to response wrappers (`*ListOK`, `*Headers`) and aggregates w
 ## Authentication context
 
 Auth security handlers live in `internal/api/auth/auth.go`. External requests carry a
-`*TokenAuth` (scopes + the Workspace's `*ent.Scoped`) in context — query through
+`*TokenAuth` (scopes + the Workspace's `*scoped.Scoped`) in context — query through
 `auth.TokenScoped(ctx)` (see [Workspace scoping](workspace-scoping.md)).
 
 ## Error mapping

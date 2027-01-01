@@ -7,6 +7,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connectiontopicsubscription"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 )
 
@@ -20,7 +21,7 @@ var _ = db.Declare(
 )
 
 // topicRow is the stored row of a Connection's subscription of topic, nil when there is none.
-func topicRow(ctx context.Context, s *ent.Scoped, connectionID int64, topic string) (*ent.ConnectionTopicSubscription, error) {
+func topicRow(ctx context.Context, s *scoped.Scoped, connectionID int64, topic string) (*ent.ConnectionTopicSubscription, error) {
 	row, err := s.ConnectionTopicSubscription().Query().
 		Where(connectiontopicsubscription.ConnectionID(connectionID), connectiontopicsubscription.TopicID(topic)).Only(ctx)
 	if ent.IsNotFound(err) {
@@ -30,7 +31,7 @@ func topicRow(ctx context.Context, s *ent.Scoped, connectionID int64, topic stri
 }
 
 // topicRows are the Connection's subscriptions, by topic.
-func topicRows(ctx context.Context, s *ent.Scoped, connectionID int64) (map[string]*ent.ConnectionTopicSubscription, error) {
+func topicRows(ctx context.Context, s *scoped.Scoped, connectionID int64) (map[string]*ent.ConnectionTopicSubscription, error) {
 	rows, err := s.ConnectionTopicSubscription().Query().Where(connectiontopicsubscription.ConnectionID(connectionID)).All(ctx)
 	if err != nil {
 		return nil, err
@@ -40,6 +41,6 @@ func topicRows(ctx context.Context, s *ent.Scoped, connectionID int64) (map[stri
 
 // topicSubscriptionsInUse tells whether the Provider holds, or may hold, a registration of any
 // topic of the Connection.
-func topicSubscriptionsInUse(ctx context.Context, s *ent.Scoped, connectionID int64) (bool, error) {
+func topicSubscriptionsInUse(ctx context.Context, s *scoped.Scoped, connectionID int64) (bool, error) {
 	return s.ConnectionTopicSubscription().Query().Where(connectiontopicsubscription.ConnectionID(connectionID)).Exist(ctx)
 }

@@ -6,9 +6,9 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/handedover"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/infra/aggregates"
@@ -46,7 +46,7 @@ func NewSplit() *Split { return &Split{} }
 // not yet looked up, which also takes a message whose address an Erasure cleared. Each message is
 // in exactly one row, so the rows add up to the messages' own counts. The provider is joined
 // when the rows are read (ADR 0185): a domain the job looks up later moves to its provider's row.
-func (*Split) Of(ctx context.Context, s *ent.Scoped, messages predicate.OutboundMessage) ([]Figures, error) {
+func (*Split) Of(ctx context.Context, s *scoped.Scoped, messages predicate.OutboundMessage) ([]Figures, error) {
 	sent := outboundmessage.DeliveryStateEQ(deliverystate.Sent)
 	tracked := outboundmessage.And(sent, outboundmessages.TrackedMessages())
 	var stamps []struct {

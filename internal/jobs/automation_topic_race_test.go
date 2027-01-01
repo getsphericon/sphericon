@@ -8,8 +8,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -28,7 +28,7 @@ import (
 // changeTopicOfLeosAutomation is the Update under test, in a transaction of its own.
 func changeTopicOfLeosAutomation(ctx context.Context, t *testing.T, env *testhelper.TestEnv, topic patch.Field[int64]) error {
 	t.Helper()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	// test writes: the Update under test: it is the change that races the send
 	_, err := testhelper.Module[*automations.Module](env).Update(ctx, s, fixtures.AutomationJobsWelcomeLeoID, automations.UpdateInput{
 		Revision: new(testhelper.AutomationRevisionIn(ctx, t, s, fixtures.AutomationJobsWelcomeLeoID)), Topic: topic,
@@ -47,7 +47,7 @@ func TestATopicChangeThatLandsBeforeTheClaimIsCheckedAgainstTheNewTopic(t *testi
 		SetChannel("email").ExecX(ctx)
 	var once sync.Once
 	fence := e.fence
-	e.fence = func(ctx context.Context, s *ent.Scoped, runID int64, effect automations.Effect) error {
+	e.fence = func(ctx context.Context, s *scoped.Scoped, runID int64, effect automations.Effect) error {
 		// The send has read the Automation, with no Topic; the change commits before it claims.
 		once.Do(func() {
 			changed := changeTopicOfLeosAutomation(ctx, t, e.env, patch.Set[int64](fixtures.TopicPromotionsID))

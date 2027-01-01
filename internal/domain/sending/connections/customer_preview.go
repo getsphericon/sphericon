@@ -6,7 +6,7 @@ import (
 
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/domain/sending/syncedrecords"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -33,7 +33,7 @@ type CustomerPreview struct {
 }
 
 // PreviewCustomerImport reads a page of the store's customers and shows the fields an import can take.
-func (m *Module) PreviewCustomerImport(ctx context.Context, s *ent.Scoped, target ImportTarget, in CustomerPreviewInput) (CustomerPreview, error) {
+func (m *Module) PreviewCustomerImport(ctx context.Context, s *scoped.Scoped, target ImportTarget, in CustomerPreviewInput) (CustomerPreview, error) {
 	checkpoint, err := base64.RawURLEncoding.DecodeString(in.PageToken)
 	if err != nil || len(checkpoint) > maxCustomerCursor {
 		return CustomerPreview{}, errPreviewPage

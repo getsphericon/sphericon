@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
@@ -25,7 +26,7 @@ const day = 24 * time.Hour
 type bounceRun struct {
 	env         *testhelper.TestEnv
 	clock       *testhelper.Clock
-	scope       *ent.Scoped
+	scope       *scoped.Scoped
 	integration *ent.Integration
 	module      *callbackinterpretation.Module
 	address     string
@@ -40,7 +41,7 @@ func newBounceRun(t *testing.T, address string, opts ...testhelper.Option) *boun
 	clock := testhelper.NewClock(time.Now())
 	env := testhelper.Setup(t, append(opts, testhelper.WithClock(clock.Now))...)
 	clock.Set(env.FixturesNow())
-	scope := env.DB.Scoped(fixtures.AcmeID)
+	scope := scoped.New(env.DB, fixtures.AcmeID)
 	row, err := scope.Integration().Get(t.Context(), fixtures.IntegrationAcmeSesID)
 	require.NoError(t, err)
 	return &bounceRun{env: env, clock: clock, scope: scope, integration: row, module: testhelper.Module[*callbackinterpretation.Module](env), address: address, source: inboundadapter.Adapter("sns"), workspaceID: fixtures.AcmeID, domain: "news.acme.com"}

@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -59,7 +60,7 @@ func TestSiteEmailPreviewShowsTheFooterAndTheTokensASendRenders(t *testing.T) {
 	form := &siteapi.SitePreviewEmailInput{
 		Doc: testhelper.Blocks[[]siteapi.EmailBlock](t, `[{"type":"button","props":{"text":"Shop","url":"https://shop.example/sale"}}]`),
 	}
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	messagesBefore := acme.OutboundMessage().Query().IDsX(t.Context())
 	eventsBefore := acme.Event().Query().IDsX(t.Context())
 

@@ -3,7 +3,7 @@ package unsubscriberecording
 import (
 	"context"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/preferenceactions"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
@@ -11,7 +11,7 @@ import (
 )
 
 // returnPreference lifts a listed source opt-out for the Destination's current holder.
-func (u *PreferencePage) returnPreference(ctx context.Context, s *ent.Scoped, link messagetoken.UnsubLink, source sendingsource.Source) error {
+func (u *PreferencePage) returnPreference(ctx context.Context, s *scoped.Scoped, link messagetoken.UnsubLink, source sendingsource.Source) error {
 	target, proof, err := u.verifyPreference(ctx, s, link)
 	if err != nil {
 		return err
@@ -21,13 +21,13 @@ func (u *PreferencePage) returnPreference(ctx context.Context, s *ent.Scoped, li
 	}
 	return u.actions.Return(ctx, s, preferenceactions.LinkInput{Link: link, Target: target, Proof: proof}, preferenceactions.ReturnChoice{
 		Source: source,
-		Offered: func(ctx context.Context, sc *ent.Scoped) ([]sendingsource.Source, error) {
+		Offered: func(ctx context.Context, sc *scoped.Scoped) ([]sendingsource.Source, error) {
 			return u.offeredReturns(ctx, sc, target)
 		},
 	})
 }
 
-func (u *PreferencePage) offeredReturns(ctx context.Context, s *ent.Scoped, target linktarget.Unsubscribe) ([]sendingsource.Source, error) {
+func (u *PreferencePage) offeredReturns(ctx context.Context, s *scoped.Scoped, target linktarget.Unsubscribe) ([]sendingsource.Source, error) {
 	consent, err := u.consent.ReadDestination(ctx, s, target.Channel, target.Destination)
 	if err != nil {
 		return nil, err

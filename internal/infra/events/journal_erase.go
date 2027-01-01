@@ -6,6 +6,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/eventjournalentry"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 )
 
@@ -13,7 +14,7 @@ import (
 // transaction. Workspace erasure drains these before its final tombstone transaction, whose
 // PurgeWorkspaceJobs fences publishers and deletes any tail that committed during the drain.
 // Instance history belongs to no Workspace and is never selected here.
-func (b *Bus) EraseWorkspaceJournalBatch(ctx context.Context, s *ent.Scoped, limit int) (int, error) {
+func (b *Bus) EraseWorkspaceJournalBatch(ctx context.Context, s *scoped.Scoped, limit int) (int, error) {
 	if limit < 1 {
 		return 0, errors.New("events: journal erase batch must be positive")
 	}

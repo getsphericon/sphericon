@@ -11,6 +11,7 @@ import (
 	"context"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments/segmentsunchecked"
@@ -34,7 +35,7 @@ func New(bus *events.Bus, segs *segments.Module, conditions *condition.Module) *
 
 // Create stores a new Segment (segmentsunchecked.Module.Create), refusing a Condition that does not
 // pass its check (segments.Refuse).
-func (u *UseCase) Create(ctx context.Context, s *ent.Scoped, in segments.CreateInput) (*ent.Segment, error) {
+func (u *UseCase) Create(ctx context.Context, s *scoped.Scoped, in segments.CreateInput) (*ent.Segment, error) {
 	if in.Condition != nil {
 		if err := u.check(ctx, s, *in.Condition); err != nil {
 			return nil, err
@@ -45,7 +46,7 @@ func (u *UseCase) Create(ctx context.Context, s *ent.Scoped, in segments.CreateI
 
 // Update changes a Segment (segmentsunchecked.Module.Update), refusing a changed Condition as Create
 // does.
-func (u *UseCase) Update(ctx context.Context, s *ent.Scoped, id int64, in segments.UpdateInput) (*ent.Segment, error) {
+func (u *UseCase) Update(ctx context.Context, s *scoped.Scoped, id int64, in segments.UpdateInput) (*ent.Segment, error) {
 	if cond, ok := in.Condition.Get(); ok {
 		if err := u.check(ctx, s, cond); err != nil {
 			return nil, err
@@ -54,7 +55,7 @@ func (u *UseCase) Update(ctx context.Context, s *ent.Scoped, id int64, in segmen
 	return u.unchecked.Update(ctx, s, id, in)
 }
 
-func (u *UseCase) check(ctx context.Context, s *ent.Scoped, cond conditiontree.Segment) error {
+func (u *UseCase) check(ctx context.Context, s *scoped.Scoped, cond conditiontree.Segment) error {
 	refused, err := u.checks.Segment(ctx, s, cond)
 	if err != nil {
 		return err

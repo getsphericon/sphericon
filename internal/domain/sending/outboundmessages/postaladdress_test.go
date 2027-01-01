@@ -6,6 +6,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -14,7 +15,7 @@ import (
 // postalAddressMissing is whether the Workspace's marketing email lacks its postal address.
 func postalAddressMissing(t *testing.T, env *testhelper.TestEnv, workspaceID int64) bool {
 	t.Helper()
-	s := env.DB.Scoped(workspaceID)
+	s := scoped.New(env.DB, workspaceID)
 	ws, err := s.Workspace(t.Context())
 	require.NoError(t, err)
 	missing, err := testhelper.Module[*outboundmessages.Module](env).PostalAddressMissing(t.Context(), s, ws)

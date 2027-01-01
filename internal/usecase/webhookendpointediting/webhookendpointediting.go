@@ -12,7 +12,7 @@ package webhookendpointediting
 import (
 	"context"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/insights/attentionobservation"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 )
@@ -31,21 +31,21 @@ func New(endpoints *webhookendpoints.Module, observation *attentionobservation.M
 
 // Create is webhookendpoints.Module.Create, with the observation dropped in its transaction while no
 // endpoint subscribes.
-func (u *UseCase) Create(ctx context.Context, s *ent.Scoped, in webhookendpoints.CreateInput) (webhookendpoints.Endpoint, error) {
+func (u *UseCase) Create(ctx context.Context, s *scoped.Scoped, in webhookendpoints.CreateInput) (webhookendpoints.Endpoint, error) {
 	in.Guard = u.forgetUnsubscribed
 	return u.endpoints.Create(ctx, s, in)
 }
 
 // Update is webhookendpoints.Module.Update, with the observation dropped in its transaction while no
 // endpoint subscribes.
-func (u *UseCase) Update(ctx context.Context, s *ent.Scoped, id int64, in webhookendpoints.UpdateInput) (webhookendpoints.Endpoint, error) {
+func (u *UseCase) Update(ctx context.Context, s *scoped.Scoped, id int64, in webhookendpoints.UpdateInput) (webhookendpoints.Endpoint, error) {
 	in.Guard = u.forgetUnsubscribed
 	return u.endpoints.Update(ctx, s, id, in)
 }
 
 // forgetUnsubscribed drops the previous observation when no endpoint subscribes, before the write
 // that may begin a subscription, in the same transaction as the write.
-func (u *UseCase) forgetUnsubscribed(ctx context.Context, l *ent.WorkspaceLocked) error {
+func (u *UseCase) forgetUnsubscribed(ctx context.Context, l *scoped.WorkspaceLocked) error {
 	subscribed, err := u.endpoints.SubscribesToAttention(ctx, l.Scope())
 	if err != nil || subscribed {
 		return err

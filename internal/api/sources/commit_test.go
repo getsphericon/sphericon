@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/hook"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/batch"
@@ -26,13 +27,13 @@ type itemCase struct {
 	name      string
 	body      string
 	messageID string
-	stored    func(context.Context, *ent.Scoped) (bool, error)
+	stored    func(context.Context, *scoped.Scoped) (bool, error)
 	// cancelsAfterInsert ends the request inside the item's transaction.
 	cancelsAfterInsert func(*testhelper.TestEnv, context.CancelFunc)
 }
 
-func actionStored(action string) func(context.Context, *ent.Scoped) (bool, error) {
-	return func(ctx context.Context, s *ent.Scoped) (bool, error) {
+func actionStored(action string) func(context.Context, *scoped.Scoped) (bool, error) {
+	return func(ctx context.Context, s *scoped.Scoped) (bool, error) {
 		return s.Event().Query().Where(event.Action(action)).Exist(ctx)
 	}
 }
@@ -56,7 +57,7 @@ var itemCases = []itemCase{
 		name:      "an Identify",
 		body:      `{"type":"identify","userId":"commit-person","messageId":"commit-identify"}`,
 		messageID: "commit-identify",
-		stored: func(ctx context.Context, s *ent.Scoped) (bool, error) {
+		stored: func(ctx context.Context, s *scoped.Scoped) (bool, error) {
 			return s.Contact().Query().Where(contact.SubjectID("commit-person")).Exist(ctx)
 		},
 		cancelsAfterInsert: func(env *testhelper.TestEnv, cancel context.CancelFunc) {
@@ -96,7 +97,7 @@ func cancelDuringCommit(t *testing.T, env *testhelper.TestEnv, release func(), d
 
 func outcomesOf(t *testing.T, env *testhelper.TestEnv, messageID string) []string {
 	t.Helper()
-	rows, err := env.DB.Scoped(fixtures.StarkID).TrackingAttempt().Query().
+	rows, err := scoped.New(env.DB, fixtures.StarkID).TrackingAttempt().Query().
 		Where(trackingattempt.ClientEventID(messageID)).Order(ent.Asc(trackingattempt.FieldID)).All(t.Context())
 	require.NoError(t, err)
 	return lo.Map(rows, func(a *ent.TrackingAttempt, _ int) string { return a.Outcome })
@@ -104,7 +105,7 @@ func outcomesOf(t *testing.T, env *testhelper.TestEnv, messageID string) []strin
 
 func isStored(t *testing.T, env *testhelper.TestEnv, w itemCase) bool {
 	t.Helper()
-	stored, err := w.stored(t.Context(), env.DB.Scoped(fixtures.StarkID))
+	stored, err := w.stored(t.Context(), scoped.New(env.DB, fixtures.StarkID))
 	require.NoError(t, err)
 	return stored
 }
@@ -160,9 +161,9 @@ func TestTheItemsAfterOneWhoseRequestEndedAreNotStored(t *testing.T) {
 		{"type":"track","event":"Commit Checked","userId":"user-1","messageId":"commit-first"},
 		{"type":"track","event":"Next Checked","userId":"user-1","messageId":"commit-next"}]}`})
 
-	first, err := actionStored("Commit Checked")(t.Context(), env.DB.Scoped(fixtures.StarkID))
+	first, err := actionStored("Commit Checked")(t.Context(), scoped.New(env.DB, fixtures.StarkID))
 	require.NoError(t, err)
-	next, err := actionStored("Next Checked")(t.Context(), env.DB.Scoped(fixtures.StarkID))
+	next, err := actionStored("Next Checked")(t.Context(), scoped.New(env.DB, fixtures.StarkID))
 	require.NoError(t, err)
 	assert.True(t, first)
 	assert.False(t, next)

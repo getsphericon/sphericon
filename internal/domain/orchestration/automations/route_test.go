@@ -6,6 +6,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
@@ -20,7 +21,7 @@ import (
 func TestPublishIsRefusedWhileAnyStepsIntegrationCannotSend(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.OrScenariosID)
+	s := scoped.New(env.DB, fixtures.OrScenariosID)
 	m := testhelper.Module[*automations.Module](env)
 
 	// The fixture Automation's draft names the default Integration in its first email step and the disabled one in its last.
@@ -46,7 +47,7 @@ func TestPublishIsRefusedWhileAnyStepsIntegrationCannotSend(t *testing.T) {
 // Integration, so its review is refused as its Publish is, and the confirmation never opens.
 func TestTheReviewOfADraftPublishRefusesIsRefusedTheSameWay(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.OrScenariosID)
+	s := scoped.New(env.DB, fixtures.OrScenariosID)
 	m := testhelper.Module[*automations.Module](env)
 
 	_, err := m.Review(t.Context(), s, fixtures.AutomationOrScenariosDisabledDraftID)
@@ -59,7 +60,7 @@ func TestTheReviewOfADraftPublishRefusesIsRefusedTheSameWay(t *testing.T) {
 func TestResumingAnAutomationIsRefusedOnceItsIntegrationCannotSend(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.RestingID)
+	s := scoped.New(env.DB, fixtures.RestingID)
 	m := testhelper.Module[*automations.Module](env)
 
 	_, err := m.Publish(ctx, s, fixtures.AutomationRestingHeldID, testhelper.AutomationRevisionIn(ctx, t, s, fixtures.AutomationRestingHeldID))
@@ -75,7 +76,7 @@ func TestResumingAnAutomationIsRefusedOnceItsIntegrationCannotSend(t *testing.T)
 func TestPublishWithoutASendStepDoesNotAskTheRoute(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.RestingID)
+	s := scoped.New(env.DB, fixtures.RestingID)
 	m := testhelper.Module[*automations.Module](env)
 
 	// test writes: the Publish under test: it arms no send Step, so it asks no route

@@ -6,6 +6,7 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/emailverification"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/intakemetrics"
@@ -21,19 +22,19 @@ import (
 // left the address, or is gone, is passed over, and an address verified already keeps its proof. The
 // Contacts are locked in the order of their ids. Each address that became verified is an email.verified
 // under the cause of ctx; no Audit entry is recorded, as the setting's own names who gave the word.
-func (m *Module) VouchIn(ctx context.Context, s *ent.Scoped, id int64, addresses map[int64]emailaddress.Address) error {
+func (m *Module) VouchIn(ctx context.Context, s *scoped.Scoped, id int64, addresses map[int64]emailaddress.Address) error {
 	return m.verifyIn(ctx, s, addresses, emailverification.Write{Said: patch.Set(emailverifiedvia.Connection), ConnectionID: id})
 }
 
 // VerifyClickedIn verifies addresses, each of the Contact it is keyed by, as VouchIn does, on the person's
 // own click that a connected service recorded (ADR 0428). It is the person's proof and not the Connection's
 // word, so it takes the place of one and outlives it.
-func (m *Module) VerifyClickedIn(ctx context.Context, s *ent.Scoped, addresses map[int64]emailaddress.Address) error {
+func (m *Module) VerifyClickedIn(ctx context.Context, s *scoped.Scoped, addresses map[int64]emailaddress.Address) error {
 	return m.verifyIn(ctx, s, addresses, emailverification.Write{Said: patch.Set(emailverifiedvia.Person)})
 }
 
 // verifyIn does the write w, now, to the Contacts addresses is keyed by that hold their address still.
-func (m *Module) verifyIn(ctx context.Context, s *ent.Scoped, addresses map[int64]emailaddress.Address, w emailverification.Write) error {
+func (m *Module) verifyIn(ctx context.Context, s *scoped.Scoped, addresses map[int64]emailaddress.Address, w emailverification.Write) error {
 	w.At = m.now()
 	_, err := m.reverify(ctx, s, lo.Keys(addresses), func(c *ent.Contact) *emailverification.Verification {
 		standing := VerificationOf(c)
@@ -49,7 +50,7 @@ func (m *Module) verifyIn(ctx context.Context, s *ent.Scoped, addresses map[int6
 // the transaction s is bound to: an address that rests on it alone stops being verified. The value is
 // another Connection that somebody vouches for and that brought the address too, on which it rests from
 // then on, 0 when there is none. It returns how many Contacts it changed.
-func (m *Module) WithdrawVouchIn(ctx context.Context, s *ent.Scoped, id int64, others map[int64]int64) (int, error) {
+func (m *Module) WithdrawVouchIn(ctx context.Context, s *scoped.Scoped, id int64, others map[int64]int64) (int, error) {
 	return m.reverify(ctx, s, lo.Keys(others), func(c *ent.Contact) *emailverification.Verification {
 		return emailverification.Withdrawn(VerificationOf(c), id, others[c.ID])
 	})
@@ -57,7 +58,7 @@ func (m *Module) WithdrawVouchIn(ctx context.Context, s *ent.Scoped, id int64, o
 
 // reverify gives each of the Contacts the verification that after says, writes none that has it, and
 // returns how many it wrote.
-func (m *Module) reverify(ctx context.Context, s *ent.Scoped, contactIDs []int64, after func(*ent.Contact) *emailverification.Verification) (written int, err error) {
+func (m *Module) reverify(ctx context.Context, s *scoped.Scoped, contactIDs []int64, after func(*ent.Contact) *emailverification.Verification) (written int, err error) {
 	s = events.Unaudited(s)
 	locked, err := m.locks.LockAll(ctx, s, contactIDs)
 	if err != nil {

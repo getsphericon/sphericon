@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -85,7 +86,7 @@ func TestAStepRefusalNamesTheFieldItIsAbout(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			// test writes: the Create under test: it refuses the step, naming the field
-			_, err := m.Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), automations.CreateInput{
+			_, err := m.Create(t.Context(), scoped.New(env.DB, fixtures.AcmeID), automations.CreateInput{
 				Name: "x", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: "y"}}, Steps: steps(c.step),
 			})
 
@@ -102,7 +103,7 @@ func TestAnEnrollRefusalNamesTheAutomationField(t *testing.T) {
 	m := testhelper.Module[*automations.Module](env)
 	source := int64(fixtures.AutomationEnrollSourceID)
 
-	_, err := m.Update(t.Context(), env.DB.Scoped(fixtures.EnrollStepID), source, automations.UpdateInput{Steps: enrollingIn(source)})
+	_, err := m.Update(t.Context(), scoped.New(env.DB, fixtures.EnrollStepID), source, automations.UpdateInput{Steps: enrollingIn(source)})
 
 	require.ErrorIs(t, err, automations.ErrInvalidStep)
 	fields := refusedFields(t, err)
@@ -229,7 +230,7 @@ func TestAnEventRefusalNamesTheFieldItIsAbout(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			c.in.Name = "x"
 			// test writes: the Create under test: it refuses the event, naming the field
-			_, err := m.Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), c.in)
+			_, err := m.Create(t.Context(), scoped.New(env.DB, fixtures.AcmeID), c.in)
 
 			fields := refusedFields(t, err)
 			assert.Contains(t, fields, c.field)
@@ -241,7 +242,7 @@ func TestWaitForEventCanAwaitAnOptOutFromAnUnrelatedSource(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*automations.Module](env)
 	// test writes: the definition under test pairs a conditional exit with an awaited Event.
-	_, err := m.Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), automations.CreateInput{
+	_, err := m.Create(t.Context(), scoped.New(env.DB, fixtures.AcmeID), automations.CreateInput{
 		Name:       "Wait for an opt-out",
 		Trigger:    automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: "paid"}},
 		ExitEvents: []eventmatcher.Matcher{{Action: systemevent.EmailUnsubscribed, CoversAutomationEmail: true}},
@@ -260,7 +261,7 @@ func TestWaitForEventCanAwaitAClickTheExitsCanMiss(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			// test writes: the definition under test pairs the exit with a wait for a click on the email.
-			_, err := m.Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), automations.CreateInput{
+			_, err := m.Create(t.Context(), scoped.New(env.DB, fixtures.AcmeID), automations.CreateInput{
 				Name:       "Wait for a click",
 				Trigger:    automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: "paid"}},
 				ExitEvents: []eventmatcher.Matcher{exit},
@@ -285,7 +286,7 @@ func TestAutomationGoalRefusesCustomerImpersonation(t *testing.T) {
 	m := testhelper.Module[*automations.Module](env)
 
 	// test writes: create the Automation to assert the rejected goal field path.
-	_, err := m.Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), automations.CreateInput{
+	_, err := m.Create(t.Context(), scoped.New(env.DB, fixtures.AcmeID), automations.CreateInput{
 		Name:      "Goal selection",
 		Trigger:   automations.EventTrigger{Matcher: eventmatcher.Matcher{Kind: "customer", Action: "signup_started"}},
 		GoalEvent: &eventmatcher.Matcher{Kind: "customer", Action: systemevent.EmailConfirmed},

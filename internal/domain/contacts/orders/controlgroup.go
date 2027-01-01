@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/order"
 	"github.com/getsphericon/sphericon/ent/ordermovement"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 )
 
@@ -97,7 +98,7 @@ type ControlGroupPeriod struct {
 // ControlGroupReport reads the Control group report of the Workspace behind s: every period, the
 // running one first, then the earlier ones newest first, each read from the Order Movements at the
 // time of the read. Only the Orders in the Reporting currency count, as in every revenue figure.
-func (r *Revenues) ControlGroupReport(ctx context.Context, s *ent.Scoped) ([]ControlGroupPeriod, error) {
+func (r *Revenues) ControlGroupReport(ctx context.Context, s *scoped.Scoped) ([]ControlGroupPeriod, error) {
 	ws, err := s.Workspace(ctx)
 	if err != nil {
 		return nil, err
@@ -126,7 +127,7 @@ type side struct {
 }
 
 // controlGroupPeriodOf compares the two sides of the period p in the Reporting currency cur.
-func controlGroupPeriodOf(ctx context.Context, s *ent.Scoped, p *ent.ControlGroupPeriod, cur *string) (ControlGroupPeriod, error) {
+func controlGroupPeriodOf(ctx context.Context, s *scoped.Scoped, p *ent.ControlGroupPeriod, cur *string) (ControlGroupPeriod, error) {
 	sides, err := sidesOf(ctx, s, p, cur)
 	if err != nil {
 		return ControlGroupPeriod{}, err
@@ -145,7 +146,7 @@ func controlGroupPeriodOf(ctx context.Context, s *ent.Scoped, p *ent.ControlGrou
 // group), in two statements: the Contacts of each side, those created before the period ended, and
 // each buyer's sums of the Movements of its Orders in cur that fell in the period, with its side.
 // A Contact with no Order adds to the count and to no sum.
-func sidesOf(ctx context.Context, s *ent.Scoped, p *ent.ControlGroupPeriod, cur *string) (map[bool]side, error) {
+func sidesOf(ctx context.Context, s *scoped.Scoped, p *ent.ControlGroupPeriod, cur *string) (map[bool]side, error) {
 	var created []predicate.Contact
 	if p.EndedAt != nil {
 		created = append(created, contact.CreatedAtLT(*p.EndedAt))

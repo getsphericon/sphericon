@@ -21,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/connectionsubscriber"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
@@ -380,10 +381,10 @@ func TestANewImportBringsTheSubscribersAReleaseBeforeDidNotKeep(t *testing.T) {
 
 	require.NoError(t, err)
 	module := testhelper.Module[*connectionsubscribers.Module](l.TestEnv)
-	unread, err := module.Unread(t.Context(), l.DB.Scoped(fixtures.ReadersID), fixtures.ConnectionReadersImportedID, "fixture-customer-feed")
+	unread, err := module.Unread(t.Context(), scoped.New(l.DB, fixtures.ReadersID), fixtures.ConnectionReadersImportedID, "fixture-customer-feed")
 	require.NoError(t, err)
 	assert.False(t, unread)
-	told, err := module.Read(t.Context(), l.DB.Scoped(fixtures.ReadersID), fixtures.ConnectionReadersImportedID)
+	told, err := module.Read(t.Context(), scoped.New(l.DB, fixtures.ReadersID), fixtures.ConnectionReadersImportedID)
 	require.NoError(t, err)
 	assert.Equal(t, &connectionsubscribers.Told{Unverified: 1}, told)
 }

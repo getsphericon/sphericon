@@ -11,6 +11,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/visitor"
 	collectapi "github.com/getsphericon/sphericon/gen/collect"
 	"github.com/getsphericon/sphericon/internal/api/auth"
@@ -142,7 +143,7 @@ func TestCollectEventsStorageFailureIsNotAcknowledged(t *testing.T) {
 	h := collect.NewHandlers(visitors.New(bus, orders.New(nil, bus, time.Now), contactsources.New(bus, contactlock.New(), time.Now), time.Now), nil, nil, nil, nil, 32<<10)
 
 	_, err := h.CollectEventsCreate(
-		auth.WithCollectAuth(t.Context(), &auth.CollectAuth{WorkspaceID: fixtures.AcmeID, Scoped: entclient.Core.New(sqlDB).Scoped(fixtures.AcmeID)}),
+		auth.WithCollectAuth(t.Context(), &auth.CollectAuth{WorkspaceID: fixtures.AcmeID, Scoped: scoped.New(entclient.Core.New(sqlDB), fixtures.AcmeID)}),
 		&collectapi.CollectEventsInput{Events: []collectapi.CollectEventInput{{VisitorID: "dev", ClientEventID: "evt-1", Action: "x"}}},
 	)
 	require.ErrorContains(t, err, "database is closed")

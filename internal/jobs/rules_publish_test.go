@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
@@ -29,7 +30,7 @@ func TestAFiringRunsTheLiveVersionNotTheDraft(t *testing.T) {
 func TestAfterPublishTheNextFiringRunsTheNewVersion(t *testing.T) {
 	env := testhelper.Setup(t)
 	// test writes: publishing the Rule's new version is the operation under test: the next Firing must run it
-	_, err := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), testhelper.Module[*notifies.Module](env), time.Now).Publish(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.RuleTagClickedID, env.RuleRevision(t.Context(), t, fixtures.RuleTagClickedID))
+	_, err := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), testhelper.Module[*notifies.Module](env), time.Now).Publish(t.Context(), scoped.New(env.DB, fixtures.AcmeID), fixtures.RuleTagClickedID, env.RuleRevision(t.Context(), t, fixtures.RuleTagClickedID))
 	require.NoError(t, err)
 
 	f := fireAndRun(t, env, fixtures.ContactBobID, "rule_click", "evt-published")
@@ -44,7 +45,7 @@ func TestAfterPublishTheNextFiringRunsTheNewVersion(t *testing.T) {
 func TestAFiringInProgressKeepsTheVersionItBeganWith(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), testhelper.Module[*notifies.Module](env), time.Now)
 	// test writes: publishing the draft while a Firing is pending is the operation under test: the Firing must keep the version it began with
 	_, err := m.Publish(ctx, s, fixtures.RuleTagClickedID, testhelper.AutomationRevisionIn(ctx, t, s, fixtures.RuleTagClickedID))

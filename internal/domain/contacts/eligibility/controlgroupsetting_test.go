@@ -6,7 +6,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -18,8 +18,8 @@ import (
 // The Control group setting (ADR 0163): Initech has no period, so its group is off at the default
 // share, and Controlled has one open.
 
-func settingScope(env *testhelper.TestEnv, workspaceID int64) *ent.Scoped {
-	return env.Bus.Act(env.DB.Scoped(workspaceID), events.Actor{Kind: events.ActorSystem})
+func settingScope(env *testhelper.TestEnv, workspaceID int64) *scoped.Scoped {
+	return env.Bus.Act(scoped.New(env.DB, workspaceID), events.Actor{Kind: events.ActorSystem})
 }
 
 // change reads the group of the Workspace and returns what SetControlGroup answers to in made on

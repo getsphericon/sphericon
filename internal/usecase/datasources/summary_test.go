@@ -14,7 +14,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -40,7 +40,7 @@ func (r relisted) ListProviders(ctx context.Context) ([]*integrationv1.ProviderM
 
 // connectionsOf is the Connections of each service in use, by its Provider. A service listed twice
 // fails the test.
-func connectionsOf(t *testing.T, env *testhelper.TestEnv, s *ent.Scoped) map[providers.ID][]int64 {
+func connectionsOf(t *testing.T, env *testhelper.TestEnv, s *scoped.Scoped) map[providers.ID][]int64 {
 	t.Helper()
 	rows, err := testhelper.Module[*datasources.UseCase](env).List(t.Context(), s)
 	require.NoError(t, err)
@@ -74,7 +74,7 @@ func TestAServiceInUseIsListedUnlessItSends(t *testing.T) {
 			require.NoError(t, registry.Register((&integrationstest.AdPlatform{}).Provider()))
 			env := testhelper.Setup(t, testhelper.WithProviderExecutor(relisted{registry, tt.change}))
 
-			got := connectionsOf(t, env, env.DB.Scoped(fixtures.DoomedID))
+			got := connectionsOf(t, env, scoped.New(env.DB, fixtures.DoomedID))
 
 			assert.Equal(t, tt.want, got)
 		})
@@ -89,7 +89,7 @@ func TestTheInputsOfAServiceThatSendsAreNotListed(t *testing.T) {
 		m.Capabilities = []integrationv1.Capability{integrationv1.Capability_CAPABILITY_EMAIL_SEND}
 	}}))
 
-	got := connectionsOf(t, env, env.DB.Scoped(fixtures.GlobexID))
+	got := connectionsOf(t, env, scoped.New(env.DB, fixtures.GlobexID))
 
 	assert.NotContains(t, got, providers.ID(segment.ID))
 }
@@ -98,7 +98,7 @@ func TestTheInputsOfAServiceThatSendsAreNotListed(t *testing.T) {
 // sender: one that has some is among the Sending providers.
 func TestAConnectionWhoseProviderIsNotListedIsHereUnlessItHasASender(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(integrationexecutor.NewRegistry()))
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	sender, err := s.Integration().Get(t.Context(), fixtures.IntegrationAcmeSesNoAdapterID)
 	require.NoError(t, err)
 
@@ -131,7 +131,7 @@ func usesByProvider(rows []datasources.Summary) map[providers.ID][]datasources.U
 func TestAStartedImportAndASetUpReceptionAreUses(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(integrationexecutor.NewRegistry()))
 
-	rows, err := testhelper.Module[*datasources.UseCase](env).List(t.Context(), env.DB.Scoped(fixtures.GlobexID))
+	rows, err := testhelper.Module[*datasources.UseCase](env).List(t.Context(), scoped.New(env.DB, fixtures.GlobexID))
 
 	require.NoError(t, err)
 	uses := usesByProvider(rows)
@@ -146,7 +146,7 @@ func TestTheListRunsTheSameQueriesForOneConnectionAndTwenty(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(registry))
 	list := testhelper.Module[*datasources.UseCase](env)
 	accounts := testhelper.Module[*connections.Module](env)
-	s := env.DB.Scoped(fixtures.UnheldID)
+	s := scoped.New(env.DB, fixtures.UnheldID)
 	queries := testhelper.CountQueries(env)
 
 	one, err := list.List(t.Context(), s)

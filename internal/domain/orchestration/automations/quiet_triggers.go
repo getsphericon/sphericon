@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationskippedentry"
 	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/ent/scoped"
 )
 
 const (
@@ -34,7 +35,7 @@ type QuietTrigger struct {
 // QuietTriggers reads Event entries in the last seven days and the preceding 28. An Event counts
 // once whether it began an Enrollment or was skipped. An entry caused by a Rule, a Step or a date
 // has no Trigger source id.
-func (m *Module) QuietTriggers(ctx context.Context, s *ent.Scoped) ([]QuietTrigger, error) {
+func (m *Module) QuietTriggers(ctx context.Context, s *scoped.Scoped) ([]QuietTrigger, error) {
 	active, err := s.Automation().Query().Where(
 		automation.ActivityStateEQ(definitionstate.ActivityStateActive),
 		automation.HasLiveVersionWith(automationversion.TriggerDateIsNil()),
@@ -143,7 +144,7 @@ func (m *Module) QuietTriggers(ctx context.Context, s *ent.Scoped) ([]QuietTrigg
 // TriggerEventSourceInputs returns the Event source inputs behind the prior matches of each Trigger,
 // keyed by its Automation's id. The Events of all the Triggers are read together. A missing Event (for
 // example, after Erasure) or one with no recorded input leaves its Trigger unexplained: it is not a key.
-func (m *Module) TriggerEventSourceInputs(ctx context.Context, s *ent.Scoped, triggers []QuietTrigger) (map[int64][]int64, error) {
+func (m *Module) TriggerEventSourceInputs(ctx context.Context, s *scoped.Scoped, triggers []QuietTrigger) (map[int64][]int64, error) {
 	const batchSize = 1000
 	eventIDs := lo.Uniq(lo.FlatMap(triggers, func(t QuietTrigger, _ int) []string { return t.eventIDs }))
 	inputOf := make(map[string]int64, len(eventIDs))

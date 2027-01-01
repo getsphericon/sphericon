@@ -21,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/frequencycount"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/handedover"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -99,7 +100,7 @@ func (r Rule) locks(dest string) bool {
 }
 
 // ruleOf reads the rule of the scoped Workspace's Channel ch from its cap rows.
-func ruleOf(ctx context.Context, s *ent.Scoped, ch channels.Channel) (Rule, error) {
+func ruleOf(ctx context.Context, s *scoped.Scoped, ch channels.Channel) (Rule, error) {
 	rows, err := s.FrequencyCap().Query().Where(entcap.ChannelEQ(ch)).All(ctx)
 	if err != nil {
 		return Rule{}, fmt.Errorf("frequencycap: read the caps: %w", err)
@@ -153,7 +154,7 @@ func (sts Standings) Over(dest string) bool { return sts[dest].Over() }
 // transaction that holds their locks for a claim, or outside any for a probe. A probe reads only the
 // rows counted up to at (upTo), so a moment past reads as it stood; a claim counts every place in the
 // period, so a row another worker wrote by a clock a little ahead of this one's still holds.
-func (r Rule) standingsAt(ctx context.Context, s *ent.Scoped, dests []string, at time.Time, upTo bool, projected map[string][]time.Time) (Standings, error) {
+func (r Rule) standingsAt(ctx context.Context, s *scoped.Scoped, dests []string, at time.Time, upTo bool, projected map[string][]time.Time) (Standings, error) {
 	sts := Standings{}
 	var capped []string
 	var longest time.Duration
@@ -232,7 +233,7 @@ type ProbeInput struct {
 // Probe reads where each of in's Destinations stands against its cap at in.At: its count and, over
 // the cap, when a place frees. It takes no lock and writes nothing, so its answer may be stale by the
 // time a send claims: for a preview or a report, never for the claim (Within).
-func (m *Module) Probe(ctx context.Context, s *ent.Scoped, in ProbeInput) (Standings, error) {
+func (m *Module) Probe(ctx context.Context, s *scoped.Scoped, in ProbeInput) (Standings, error) {
 	rule, err := ruleOf(ctx, s, in.Channel)
 	if err != nil {
 		return nil, err
@@ -254,9 +255,9 @@ type Claim struct {
 // Destination count and claim one after the other and cannot both take its last place. A
 // Destination no cap holds takes no lock; with none, fn runs in a transaction that holds no lock at
 // all. The locks are held to the commit only: fn calls no provider.
-func (m *Module) Within(ctx context.Context, s *ent.Scoped, in Claim, fn func(l *ent.DestinationLocked, sts Standings) error) error {
+func (m *Module) Within(ctx context.Context, s *scoped.Scoped, in Claim, fn func(l *scoped.DestinationLocked, sts Standings) error) error {
 	if len(in.Destinations) == 0 {
-		return m.bus.WithinDestinationLockTx(ctx, s, nil, func(l *ent.DestinationLocked) error { return fn(l, Standings{}) })
+		return m.bus.WithinDestinationLockTx(ctx, s, nil, func(l *scoped.DestinationLocked) error { return fn(l, Standings{}) })
 	}
 	rule, err := ruleOf(ctx, s, in.Channel)
 	if err != nil {
@@ -268,7 +269,7 @@ func (m *Module) Within(ctx context.Context, s *ent.Scoped, in Claim, fn func(l 
 			keys = append(keys, postgres.DestinationKey(lockKind, s.WorkspaceID(), string(in.Channel), dest))
 		}
 	}
-	return m.bus.WithinDestinationLockTx(ctx, s, keys, func(l *ent.DestinationLocked) error {
+	return m.bus.WithinDestinationLockTx(ctx, s, keys, func(l *scoped.DestinationLocked) error {
 		sts, err := rule.standingsAt(ctx, l.Scope(), in.Destinations, m.now(), false, nil)
 		if err != nil {
 			return err
@@ -287,10 +288,10 @@ type CountInput struct {
 // Count writes the count rows of a new claim, in the transaction that writes it under the
 // Destinations' locks (Within): one per Destination, counted now, whether or not a cap holds it. A
 // Destination listed twice counts once.
-func (m *Module) Count(ctx context.Context, l *ent.DestinationLocked, in CountInput) error {
+func (m *Module) Count(ctx context.Context, l *scoped.DestinationLocked, in CountInput) error {
 	at := m.now().Truncate(time.Microsecond)
 	dests := slices.Compact(slices.Sorted(slices.Values(in.Destinations)))
-	creates := make([]*ent.FrequencyCountScopedCreate, 0, len(dests))
+	creates := make([]*scoped.FrequencyCountScopedCreate, 0, len(dests))
 	for _, dest := range dests {
 		creates = append(creates, l.FrequencyCount().Create().
 			SetOutboundMessageID(in.MessageID).SetChannel(in.Channel).SetDestination(dest).SetCountedAt(at))
@@ -304,7 +305,7 @@ func (m *Module) Count(ctx context.Context, l *ent.DestinationLocked, in CountIn
 // PlacesOf is the Destinations the message holds a place at: those its claim was counted at, less
 // any dropped since. A claim taken over goes to these alone, the ones its places were
 // taken for under the cap.
-func (m *Module) PlacesOf(ctx context.Context, s *ent.Scoped, messageID int64) ([]string, error) {
+func (m *Module) PlacesOf(ctx context.Context, s *scoped.Scoped, messageID int64) ([]string, error) {
 	dests, err := s.FrequencyCount().Query().
 		Where(frequencycount.OutboundMessageID(messageID)).
 		Select(frequencycount.FieldDestination).
@@ -323,7 +324,7 @@ type UncountInput struct {
 
 // Uncount frees the place a message took at a Destination it dropped (a Binding gone, an opt-out at
 // the provider, one Send-eligibility forbids after a wait): the message never reaches it.
-func (m *Module) Uncount(ctx context.Context, s *ent.Scoped, in UncountInput) error {
+func (m *Module) Uncount(ctx context.Context, s *scoped.Scoped, in UncountInput) error {
 	_, err := s.FrequencyCount().Delete().Where(
 		frequencycount.OutboundMessageID(in.MessageID), frequencycount.Destination(in.Destination)).Exec(ctx)
 	if err != nil {
@@ -341,7 +342,7 @@ type CountedInput struct {
 
 // Counted is how many places the Destination's count holds after in.Since: the rows of its messages
 // still pending or sent. A message that failed or was skipped frees its places.
-func (m *Module) Counted(ctx context.Context, s *ent.Scoped, in CountedInput) (int, error) {
+func (m *Module) Counted(ctx context.Context, s *scoped.Scoped, in CountedInput) (int, error) {
 	n, err := s.FrequencyCount().Query().
 		Where(append(holdingPlaces(in.Channel, in.Since), frequencycount.Destination(in.Destination))...).
 		Count(ctx)
@@ -354,7 +355,7 @@ func (m *Module) Counted(ctx context.Context, s *ent.Scoped, in CountedInput) (i
 // Prune deletes the count rows of every Workspace counted more than Retention before the Instance
 // clock's now, in batches of batchSize, and returns how many it removed: no cap counts them any
 // more. It spans every Workspace, so it takes the raw client.
-func (m *Module) Prune(ctx context.Context, client *ent.Unscoped, batchSize int) (int64, error) {
+func (m *Module) Prune(ctx context.Context, client *scoped.Unscoped, batchSize int) (int64, error) {
 	cutoff := m.now().Add(-Retention)
 	// No order: no index leads with counted_at, and which expired rows go first does not matter.
 	batch := db.Batch(batchSize, frequencycount.CountedAtLT(cutoff))

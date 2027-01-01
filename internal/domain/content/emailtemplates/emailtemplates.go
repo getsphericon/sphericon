@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/emailtemplate"
 	"github.com/getsphericon/sphericon/ent/emailtemplatetransactionaluse"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
@@ -107,7 +108,7 @@ type LintInput struct {
 // (emailrender.Build, ADR 0218), the style the Workspace's Brand kit's when the input names none,
 // as a create without one takes it. A message that cannot render, its document or style included,
 // is the report's Error with every reason; its warnings are advice for the author.
-func (m *Module) Lint(ctx context.Context, s *ent.Scoped, in LintInput) (emailrender.Report, error) {
+func (m *Module) Lint(ctx context.Context, s *scoped.Scoped, in LintInput) (emailrender.Report, error) {
 	kit, err := m.kits.Get(ctx, s)
 	if err != nil {
 		return emailrender.Report{}, err
@@ -136,7 +137,7 @@ func (m *Module) Lint(ctx context.Context, s *ent.Scoped, in LintInput) (emailre
 }
 
 // lint runs emailrender.Lint over a message with the Workspace's Brand kit.
-func (m *Module) lint(ctx context.Context, s *ent.Scoped, msg emailrender.Message) (emailrender.Report, error) {
+func (m *Module) lint(ctx context.Context, s *scoped.Scoped, msg emailrender.Message) (emailrender.Report, error) {
 	kit, err := m.kits.Get(ctx, s)
 	if err != nil {
 		return emailrender.Report{}, err
@@ -190,13 +191,13 @@ type ListFilter struct {
 
 // List returns a page of the Workspace's Templates with their authors, ascending by id (a
 // catalogue): the one list /ui and /api both read (ADR 0342).
-func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params, in ListFilter) (pagination.Page[*ent.EmailTemplate], error) {
+func (m *Module) List(ctx context.Context, s *scoped.Scoped, p pagination.Params, in ListFilter) (pagination.Page[*ent.EmailTemplate], error) {
 	return pagination.List(ctx, p, listQuery(s, in).Order(ent.Asc(emailtemplate.FieldID)))
 }
 
 // listQuery is the Templates a search and the purposes let through (every purpose for none), with their
 // authors.
-func listQuery(s *ent.Scoped, in ListFilter) *ent.EmailTemplateQuery {
+func listQuery(s *scoped.Scoped, in ListFilter) *ent.EmailTemplateQuery {
 	q := s.EmailTemplate().Query()
 	if len(in.Purposes) > 0 {
 		q.Where(emailtemplate.PurposeIn(in.Purposes...))
@@ -208,7 +209,7 @@ func listQuery(s *ent.Scoped, in ListFilter) *ent.EmailTemplateQuery {
 }
 
 // Get returns one Template of the Workspace with its authors (ADR 0132).
-func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (*ent.EmailTemplate, error) {
+func (m *Module) Get(ctx context.Context, s *scoped.Scoped, id int64) (*ent.EmailTemplate, error) {
 	tpl, err := s.EmailTemplate().Query().Where(emailtemplate.ID(id)).WithAuthors(ent.EmailTemplateAuthorsEarliestFirst).Only(ctx)
 	return tpl, db.NotFoundAs(err, ErrNotFound)
 }
@@ -217,7 +218,7 @@ func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (*ent.EmailTe
 // (validation.Name); a write without a style takes the Brand kit's; the body is the render of the
 // content (emailrender.Build), which refuses a document or style that does not fit the Email blocks
 // with every reason.
-func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (*ent.EmailTemplate, error) {
+func (m *Module) Create(ctx context.Context, s *scoped.Scoped, in CreateInput) (*ent.EmailTemplate, error) {
 	if !in.Purpose.Valid() {
 		return nil, ErrPurposeUnknown
 	}
@@ -243,7 +244,7 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (*en
 // CreateStarter stores a starter Template of the Brand kit (brandkits.Starters) in the caller's
 // transaction, rendered as any Template is. It is not linted, and it records no author (ADR 0132):
 // the app wrote the document, not the person whose request made it.
-func (m *Module) CreateStarter(ctx context.Context, s *ent.Scoped, starter brandkits.Starter) (*ent.EmailTemplate, error) {
+func (m *Module) CreateStarter(ctx context.Context, s *scoped.Scoped, starter brandkits.Starter) (*ent.EmailTemplate, error) {
 	name, err := validation.Name(starter.Name)
 	if err != nil {
 		return nil, err
@@ -253,7 +254,7 @@ func (m *Module) CreateStarter(ctx context.Context, s *ent.Scoped, starter brand
 	})
 }
 
-func create(ctx context.Context, s *ent.Scoped, name string, purpose templatepurpose.Purpose, w emailrender.Written) (*ent.EmailTemplate, error) {
+func create(ctx context.Context, s *scoped.Scoped, name string, purpose templatepurpose.Purpose, w emailrender.Written) (*ent.EmailTemplate, error) {
 	body, err := emailrender.Build(w)
 	if err != nil {
 		return nil, err
@@ -276,7 +277,7 @@ func create(ctx context.Context, s *ent.Scoped, name string, purpose templatepur
 // held to the name rule (validation.Name). A change of the content renders the body again from the
 // stored content with the change (emailrender.Build) and writes all of it, so a body always is the
 // render of the content stored beside it.
-func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateInput) (*ent.EmailTemplate, error) {
+func (m *Module) Update(ctx context.Context, s *scoped.Scoped, id int64, in UpdateInput) (*ent.EmailTemplate, error) {
 	name, err := validation.NamePatch(in.Name)
 	if err != nil {
 		return nil, err
@@ -314,7 +315,7 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 
 // storedContent is the content the Template id holds and its purpose, read without its authors or
 // its body, which an edit of the content renders again.
-func storedContent(ctx context.Context, s *ent.Scoped, id int64) (emailrender.Written, templatepurpose.Purpose, error) {
+func storedContent(ctx context.Context, s *scoped.Scoped, id int64) (emailrender.Written, templatepurpose.Purpose, error) {
 	tpl, err := s.EmailTemplate().Query().Where(emailtemplate.ID(id)).
 		Select(emailtemplate.FieldSubject, emailtemplate.FieldPreviewText, emailtemplate.FieldStyle, emailtemplate.FieldDoc, emailtemplate.FieldPurpose).
 		Only(ctx)
@@ -338,7 +339,7 @@ var _ = db.Declare(
 // LatchTransactionalUse sets the Latch of the Template id, the row that records that a Transactional
 // send has referenced it (ADR 0132); sending decides when (internal/domain/sending/templateuse).
 // A Template already latched keeps it as it is; the Latch is never cleared.
-func (m *Module) LatchTransactionalUse(ctx context.Context, s *ent.Scoped, id int64) error {
+func (m *Module) LatchTransactionalUse(ctx context.Context, s *scoped.Scoped, id int64) error {
 	_, err := s.EmailTemplateTransactionalUse().Create().
 		SetTemplateID(id).
 		OnConflictColumns(emailtemplatetransactionaluse.FieldTemplateID).
@@ -351,6 +352,6 @@ func (m *Module) LatchTransactionalUse(ctx context.Context, s *ent.Scoped, id in
 }
 
 // Delete removes a Template.
-func (m *Module) Delete(ctx context.Context, s *ent.Scoped, id int64) error {
+func (m *Module) Delete(ctx context.Context, s *scoped.Scoped, id int64) error {
 	return db.NotFoundAs(s.EmailTemplate().DeleteOneID(id).Exec(ctx), ErrNotFound)
 }

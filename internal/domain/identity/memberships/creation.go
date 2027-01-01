@@ -5,6 +5,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/membership"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/infra/db"
@@ -61,7 +62,7 @@ func (ms *Module) CreateWorkspaceIn(ctx context.Context, tx *ent.Client, in Crea
 	if in.By != nil {
 		actor, source = *in.By, membershipsource.Organization
 	}
-	err = tx.Scoped(ws.ID).Membership().Create().
+	err = scoped.New(tx, ws.ID).Membership().Create().
 		SetUserID(creator.ID).
 		SetRole(memberrole.Owner).
 		SetSource(source).
@@ -84,7 +85,7 @@ func (ms *Module) CreateWorkspaceIn(ctx context.Context, tx *ent.Client, in Crea
 // accepted Invitation, inside the transaction ts is bound to. A Membership the User already holds
 // is left as it is: nothing is written and the error is sql.ErrNoRows (DO NOTHING rather than a
 // unique violation, which would abort the transaction).
-func (ms *Module) AddInvitedIn(ctx context.Context, ts *ent.Scoped, userID int64, role memberrole.Role) error {
+func (ms *Module) AddInvitedIn(ctx context.Context, ts *scoped.Scoped, userID int64, role memberrole.Role) error {
 	return ts.Membership().Create().
 		SetUserID(userID).
 		SetRole(role).
@@ -96,7 +97,7 @@ func (ms *Module) AddInvitedIn(ctx context.Context, ts *ent.Scoped, userID int64
 
 // AddByDomainIn makes the User userID a member of the scoped Workspace, the source its Join
 // domain, inside the transaction ts is bound to.
-func (ms *Module) AddByDomainIn(ctx context.Context, ts *ent.Scoped, userID int64) (*ent.Membership, error) {
+func (ms *Module) AddByDomainIn(ctx context.Context, ts *scoped.Scoped, userID int64) (*ent.Membership, error) {
 	return ts.Membership().Create().
 		SetUserID(userID).
 		SetRole(memberrole.Member).
@@ -112,7 +113,7 @@ const LinkRole = memberrole.Member
 // A Membership a concurrent join of the same person made first is left as it is and nothing is
 // written (DO NOTHING rather than a unique violation, which would abort the transaction): the
 // caller returns the Workspace, as it does for a member it found.
-func (ms *Module) AddByLinkIn(ctx context.Context, ts *ent.Scoped, userID int64) (bool, error) {
+func (ms *Module) AddByLinkIn(ctx context.Context, ts *scoped.Scoped, userID int64) (bool, error) {
 	err := ts.Membership().Create().
 		SetUserID(userID).
 		SetRole(LinkRole).

@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
@@ -60,7 +61,7 @@ func TestExternalContactsEraseNeedsTheEraseScope(t *testing.T) {
 // sendingRates are the trailing complaint and bounce rates of Initech.
 func sendingRates(t *testing.T, env *testhelper.TestEnv) map[string][]ratio.Rate {
 	t.Helper()
-	rates, err := testhelper.Module[*reputation.Module](env).TrailingRates(t.Context(), env.DB.Scoped(fixtures.InitechID), 365)
+	rates, err := testhelper.Module[*reputation.Module](env).TrailingRates(t.Context(), scoped.New(env.DB, fixtures.InitechID), 365)
 	require.NoError(t, err)
 	return lo.SliceToMap(rates, func(r reputation.DomainRates) (string, []ratio.Rate) {
 		return r.Domain.Domain, []ratio.Rate{r.Complaint, r.ComplaintCoverage, r.Bounce, r.SenderRejection}

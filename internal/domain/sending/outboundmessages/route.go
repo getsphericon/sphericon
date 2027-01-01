@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
@@ -82,11 +83,11 @@ func (r Route) Armable() error {
 // through it (ADR 0327). A sender of a Provider that is not a Built-in provider and has no Connection
 // holds it as well (holdreason.NoConnection, messaging.ErrNoConnection). It says nothing of the Workspace freeze or the Channel's own check (the
 // From's Sending domain on email): those are the send's own checks (gate).
-func (m *Module) Route(ctx context.Context, s *ent.Scoped, ch channels.Channel, integrationID *int64) (Route, error) {
+func (m *Module) Route(ctx context.Context, s *scoped.Scoped, ch channels.Channel, integrationID *int64) (Route, error) {
 	return m.route(ctx, s, ch, integrationID, false)
 }
 
-func (m *Module) route(ctx context.Context, s *ent.Scoped, ch channels.Channel, integrationID *int64, lock bool) (Route, error) {
+func (m *Module) route(ctx context.Context, s *scoped.Scoped, ch channels.Channel, integrationID *int64, lock bool) (Route, error) {
 	part, err := m.channel(ch)
 	if err != nil {
 		return Route{}, err
@@ -94,7 +95,7 @@ func (m *Module) route(ctx context.Context, s *ent.Scoped, ch channels.Channel, 
 	return m.resolve(ctx, s, ch, integrationID, lock, part)
 }
 
-func (m *Routing) resolve(ctx context.Context, s *ent.Scoped, ch channels.Channel, integrationID *int64, lock bool, part channel) (Route, error) {
+func (m *Routing) resolve(ctx context.Context, s *scoped.Scoped, ch channels.Channel, integrationID *int64, lock bool, part channel) (Route, error) {
 	routes := integrations.NewRoutes()
 	selectRoute := routes.ForSend
 	if lock {
@@ -112,7 +113,7 @@ func (m *Routing) resolve(ctx context.Context, s *ent.Scoped, ch channels.Channe
 
 // routeOf is the Send route through integ, an Integration that can send (integrations.CanSend), read
 // with its provider state, its Connection and the provider state of that.
-func (m *Routing) routeOf(ctx context.Context, s *ent.Scoped, integ *ent.Integration, part channel) (Route, error) {
+func (m *Routing) routeOf(ctx context.Context, s *scoped.Scoped, integ *ent.Integration, part channel) (Route, error) {
 	r := Route{Integration: integ, Limits: providerlimit.EffectiveOf(integ).Limits()}
 	// The account's standing is its Connection's (ADR 0327): a stopped account or refused
 	// credentials hold every Integration through it at once.

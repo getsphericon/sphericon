@@ -19,7 +19,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
@@ -161,7 +161,7 @@ func TestExternalEnrollmentsShowTheOnceOccurrence(t *testing.T) {
 // unfencedSteps runs the steps with sends that are not fenced against an exit on a connection of
 // their own: the test's database is one transaction on one connection.
 func unfencedSteps(env *testhelper.TestEnv) *automations.StepExecution {
-	unfenced := func(ctx context.Context, _ *ent.Scoped, _ int64, effect automations.Effect) error {
+	unfenced := func(ctx context.Context, _ *scoped.Scoped, _ int64, effect automations.Effect) error {
 		return effect(ctx, nil)
 	}
 	effects := automations.NewStepEffects(testhelper.Module[*contacts.Module](env), testhelper.Module[*notifies.Module](env), nil)
@@ -179,7 +179,7 @@ func TestAThrottledSendIsRecordedAsADeferral(t *testing.T) {
 	deferredAt := time.Now()
 
 	// test writes: the Step whose refused send defers the Enrollment is the operation under test
-	err := step.Step(t.Context(), env.DB.Scoped(fixtures.AcmeID), runID, firstStep)
+	err := step.Step(t.Context(), scoped.New(env.DB, fixtures.AcmeID), runID, firstStep)
 
 	require.NoError(t, err)
 	run := env.Unscoped.AutomationRun.GetX(t.Context(), runID)
@@ -221,7 +221,7 @@ func TestExternalEnrollmentsReadNoWaitOnceTheDeferredSendWentOut(t *testing.T) {
 	const runID = int64(fixtures.AutomationRunJobsSMSHelloDeferredID)
 	firstStep := env.StepIDAt(t, runID, 0)
 	// test writes: the retried Step that ends the Deferral is the operation under test
-	require.NoError(t, unfencedSteps(env).Step(t.Context(), env.DB.Scoped(fixtures.AcmeID), runID, firstStep))
+	require.NoError(t, unfencedSteps(env).Step(t.Context(), scoped.New(env.DB, fixtures.AcmeID), runID, firstStep))
 
 	moved, err := c.EnrollmentsGet(t.Context(), externalapi.EnrollmentsGetParams{EnrollmentID: entityIDString(runID)})
 

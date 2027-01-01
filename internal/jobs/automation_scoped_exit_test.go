@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
@@ -33,7 +34,7 @@ const (
 	scopedExitReturnEntry      = "scoped_exit_return"
 )
 
-func enrollInOptOutSequence(t *testing.T, env *testhelper.TestEnv, s *ent.Scoped, contactID int64, action string, at time.Time) {
+func enrollInOptOutSequence(t *testing.T, env *testhelper.TestEnv, s *scoped.Scoped, contactID int64, action string, at time.Time) {
 	t.Helper()
 	in := automations.OnEventInput{ContactID: contactID, Event: automations.Event{Action: action, OccurredAt: at}}
 	// test writes: record the Event whose matching Enrollment the test exercises.
@@ -57,7 +58,7 @@ func TestScopedEmailExitMatchesTheSourceLeftDuringDelayedEntry(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			now := time.Now()
 			env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return now }), testhelper.Committed()) // the Steps send through the run fence
-			s := env.DB.Scoped(fixtures.AcmeID)
+			s := scoped.New(env.DB, fixtures.AcmeID)
 			id := int64(fixtures.AutomationScopedExitDelayedID)
 
 			// Record the opt-out after the Trigger occurred and before entry is evaluated.
@@ -112,7 +113,7 @@ func TestScopedEmailExitStopsQueuedStepsOnEveryChannel(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			now := time.Now()
 			env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return now }), testhelper.Committed()) // the Steps send through the run fence
-			s := env.DB.Scoped(fixtures.JcSmsID)
+			s := scoped.New(env.DB, fixtures.JcSmsID)
 			// test writes: start the active Enrollment whose queued work is under test.
 			enrollInOptOutSequence(t, env, s, fixtures.ContactJcSmsTessID, tc.action, now.Add(-time.Minute))
 
@@ -159,7 +160,7 @@ func TestAnEmailOptOutOnlySkipsTheSendingSourcesItCovers(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			now := time.Now()
 			env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return now }), testhelper.Committed()) // the Steps send through the run fence
-			s := env.DB.Scoped(fixtures.AcmeID)
+			s := scoped.New(env.DB, fixtures.AcmeID)
 			m := testhelper.Module[*automations.Module](env)
 			covered := int64(fixtures.AutomationScopedExitCoveredID)
 			shared := int64(fixtures.AutomationScopedExitSameTopicID)
@@ -185,7 +186,7 @@ func TestAnEmailOptOutOnlySkipsTheSendingSourcesItCovers(t *testing.T) {
 	}
 }
 
-func recordRefusalAroundEnrollment(t *testing.T, env *testhelper.TestEnv, s *ent.Scoped, now *time.Time, source sendingsource.Source, before bool) {
+func recordRefusalAroundEnrollment(t *testing.T, env *testhelper.TestEnv, s *scoped.Scoped, now *time.Time, source sendingsource.Source, before bool) {
 	t.Helper()
 	if !before {
 		enrollInOptOutSequence(t, env, s, fixtures.ContactAliceID, scopedExitEligibilityEntry, *now)
@@ -207,7 +208,7 @@ func TestAnExitAppliedWithAnOptOutCarriesTheTokenOfItsRequest(t *testing.T) {
 	now := time.Now()
 	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return now }))
 	// test writes: start the Enrollment the opt-out ends.
-	enrollInOptOutSequence(t, env, env.DB.Scoped(fixtures.AcmeID), fixtures.ContactAliceID, scopedExitReturnEntry, now)
+	enrollInOptOutSequence(t, env, scoped.New(env.DB, fixtures.AcmeID), fixtures.ContactAliceID, scopedExitReturnEntry, now)
 	now = now.Add(time.Minute)
 
 	// test writes: record the opt-out through the API.
@@ -224,7 +225,7 @@ func TestReturningToATopicRestoresLaterEmailWithoutRevivingAnExitedEnrollment(t 
 	ctx := t.Context()
 	now := time.Now()
 	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return now }), testhelper.Committed()) // the Steps send through the run fence
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	m := testhelper.Module[*automations.Module](env)
 	topicID := int64(fixtures.TopicScopedEmailExitID)
 	exiting := int64(fixtures.AutomationScopedExitReturnExitedID)

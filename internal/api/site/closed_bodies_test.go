@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 
 	"github.com/getsphericon/sphericon/ent/broadcast"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/segment"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -40,7 +41,7 @@ func TestSiteBroadcastRefusesAPropertyTheContractDoesNotDeclare(t *testing.T) {
 			refusal := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 			assert.Equal(t, unknownProperty, refusal.Fields[tc.path])
 			assert.False(t, refusal.Form.Set, "the field message is the user-facing refusal")
-			stored := env.DB.Scoped(fixtures.AcmeID).Broadcast().Query().Where(broadcast.Name(string(form.Name))).IDsX(t.Context())
+			stored := scoped.New(env.DB, fixtures.AcmeID).Broadcast().Query().Where(broadcast.Name(string(form.Name))).IDsX(t.Context())
 			assert.Empty(t, stored, "a refused create stores nothing")
 		})
 	}
@@ -77,6 +78,6 @@ func TestSiteSegmentRefusesAnUnknownPropertyOfAnEntryOfItsCondition(t *testing.T
 
 	refusal := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Equal(t, unknownProperty, refusal.Fields["condition.entries[0].bogus"])
-	stored := env.DB.Scoped(fixtures.AcmeID).Segment().Query().Where(segment.Name(string(form.Name))).IDsX(t.Context())
+	stored := scoped.New(env.DB, fixtures.AcmeID).Segment().Query().Where(segment.Name(string(form.Name))).IDsX(t.Context())
 	assert.Empty(t, stored, "a refused create stores nothing")
 }

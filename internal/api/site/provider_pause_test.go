@@ -15,6 +15,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
@@ -165,7 +166,7 @@ func (e *tideEnv) openPause(t *testing.T, connectionID int64) {
 	t.Helper()
 	for range 5 {
 		// test writes: a state no row can hold, the pause that failed calls open is in the server's memory
-		_, err := testhelper.Module[*connectionchecking.UseCase](e.TestEnv).Check(t.Context(), e.DB.Scoped(fixtures.TidewaterID), connectionID)
+		_, err := testhelper.Module[*connectionchecking.UseCase](e.TestEnv).Check(t.Context(), scoped.New(e.DB, fixtures.TidewaterID), connectionID)
 		require.NoError(t, err)
 	}
 }

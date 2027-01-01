@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/binding"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
@@ -243,7 +244,7 @@ func TestUnblockingTheBotAndAnyLaterStartLiftTheOptOut(t *testing.T) {
 
 			stillStopped := optedOut(t, env, optOutUser)
 			assert.False(t, stillStopped)
-			d, err := eligibility.New().Check(t.Context(), env.DB.Scoped(fixtures.JlTgBobID), eligibility.CheckInput{Channel: channels.Telegram, Destination: strconv.Itoa(optOutUser), Mode: eligibility.Marketing(sendingsource.Broadcasts())})
+			d, err := eligibility.New().Check(t.Context(), scoped.New(env.DB, fixtures.JlTgBobID), eligibility.CheckInput{Channel: channels.Telegram, Destination: strconv.Itoa(optOutUser), Mode: eligibility.Marketing(sendingsource.Broadcasts())})
 			require.NoError(t, err)
 			assert.True(t, d.Eligible)
 		})
@@ -314,7 +315,7 @@ func TestAnUnblockThatLiftsTheOptOutIsAReturnInTheConsentHistory(t *testing.T) {
 
 	env.PostTelegramUpdate(t, bot, memberStatus(1002, optOutUser, "member"))
 
-	consent, err := testhelper.Module[*contactconsent.Module](env).Read(t.Context(), env.DB.Scoped(fixtures.JlTgBobID), fixtures.ContactJlTgBobBobID)
+	consent, err := testhelper.Module[*contactconsent.Module](env).Read(t.Context(), scoped.New(env.DB, fixtures.JlTgBobID), fixtures.ContactJlTgBobBobID)
 	require.NoError(t, err)
 	telegram, ok := lo.Find(consent.Channels, func(c contactconsent.Channel) bool { return c.Channel == channels.Telegram })
 	require.True(t, ok)
@@ -373,7 +374,7 @@ func TestADeactivatedUserLosesTheBindingAndHasNoOptOut(t *testing.T) {
 	}}
 
 	// test writes: interpreting the deactivation is the transition whose effects the test checks.
-	err := callbackinterpretation.New(env.Bus, testhelper.Module[*integrations.Ingest](env), testhelper.Module[*outboundmessages.Module](env), bindings.NewChats(env.Bus, time.Now), testhelper.Module[*contacts.Module](env), time.Now).Interpret(t.Context(), events.Ingest(env.DB.Scoped(fixtures.JlTgBobID)), callbackinterpretation.InterpretInput{Integration: row, Adapter: inboundadapter.Adapter("telegram"), Result: res})
+	err := callbackinterpretation.New(env.Bus, testhelper.Module[*integrations.Ingest](env), testhelper.Module[*outboundmessages.Module](env), bindings.NewChats(env.Bus, time.Now), testhelper.Module[*contacts.Module](env), time.Now).Interpret(t.Context(), events.Ingest(scoped.New(env.DB, fixtures.JlTgBobID)), callbackinterpretation.InterpretInput{Integration: row, Adapter: inboundadapter.Adapter("telegram"), Result: res})
 
 	require.NoError(t, err)
 	bound := env.Unscoped.Binding.Query().Where(binding.WorkspaceID(fixtures.JlTgBobID), binding.Destination(strconv.Itoa(optOutUser))).AllX(t.Context())
@@ -510,7 +511,7 @@ func TestAManualTelegramSuppressionStopsEverySendToTheUser(t *testing.T) {
 	require.NoError(t, err)
 	created := createdAnswer.Response
 	assert.Equal(t, externalapi.SuppressionChannelTelegram, created.Channel)
-	d, err := eligibility.New().Check(t.Context(), env.DB.Scoped(fixtures.AcmeID), eligibility.CheckInput{Channel: channels.Telegram, Destination: strconv.Itoa(optOutUser), Mode: eligibility.Transactional()})
+	d, err := eligibility.New().Check(t.Context(), scoped.New(env.DB, fixtures.AcmeID), eligibility.CheckInput{Channel: channels.Telegram, Destination: strconv.Itoa(optOutUser), Mode: eligibility.Transactional()})
 	require.NoError(t, err)
 	assert.Equal(t, skipreason.Suppressed, d.Reason)
 }
@@ -540,7 +541,7 @@ func stopFrom(t *testing.T, env *testhelper.TestEnv, broadcastID, automationID i
 	if automationID != 0 {
 		msg.AutomationID = &automationID
 	}
-	err := env.Bus.WithinScopedTx(t.Context(), env.DB.Scoped(fixtures.JlTgBobID), func(ts *ent.Scoped) error {
+	err := env.Bus.WithinScopedTx(t.Context(), scoped.New(env.DB, fixtures.JlTgBobID), func(ts *scoped.Scoped) error {
 		// test writes: the Telegram stop from the button on a received message is the operation under test: its attribution to the Broadcast or Automation is asserted
 		return testhelper.Module[*channelstop.Module](env).StopTelegram(t.Context(), ts, channelstop.TelegramStop{
 			Destination: strconv.Itoa(optOutUser), Via: events.UnsubscribedByButton,

@@ -8,6 +8,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/recoverycode"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -47,9 +48,9 @@ func NewWorkspaceFactors(factors *Module, members *memberships.Module) *Workspac
 // own), in the others as memberships.Module.SecondFactorResetElsewhereIn decides
 // (memberships.ErrSecondFactorResetElsewhere). The reset is then told as resetAndTellIn tells it.
 // ErrNothingToReset without an active or pending factor or a Passkey (nothing changes).
-func (m *WorkspaceFactors) Reset(ctx context.Context, s *ent.Scoped, membershipID int64, caller memberships.Caller) error {
+func (m *WorkspaceFactors) Reset(ctx context.Context, s *scoped.Scoped, membershipID int64, caller memberships.Caller) error {
 	return m.factors.bus.WithinTx(ctx, func(tx *ent.Client) error {
-		ts := tx.Scoped(s.WorkspaceID())
+		ts := scoped.New(tx, s.WorkspaceID())
 		// The member's User row comes before the caller's Membership, which the check below locks: the
 		// order of the member's own deletion. A member who is gone is that check's to refuse.
 		member, err := ts.Membership().Get(ctx, membershipID)

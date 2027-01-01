@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/visitsource"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -108,7 +109,7 @@ func TestARuleOnALeadReadsTheSourceOfThatLead(t *testing.T) {
 			leadOf(t, env)
 			env.PerformEnqueuedJobs(t, jobs.EvaluateRulesArgs{})
 
-			firings, err := env.DB.Scoped(fixtures.AcmeID).RuleFiring().Query().Where(rulefiring.ContactID(fixtures.ContactCarolID)).All(t.Context())
+			firings, err := scoped.New(env.DB, fixtures.AcmeID).RuleFiring().Query().Where(rulefiring.ContactID(fixtures.ContactCarolID)).All(t.Context())
 			require.NoError(t, err)
 			fired := lo.Map(firings, func(f *ent.RuleFiring, _ int) string { return strconv.FormatInt(f.RuleID, 10) })
 			assert.Contains(t, fired, string(created.ID))
@@ -150,7 +151,7 @@ func TestAWaitForEventReadsTheSourceOfTheEventThatArrives(t *testing.T) {
 	env.PerformEnqueuedJobs(t, jobs.EvaluateTriggerArgs{})
 	env.RunQueuedSteps(t, env.Steps())
 
-	carol, err := env.DB.Scoped(fixtures.AcmeID).Contact().Query().Where(contact.ID(fixtures.ContactCarolID)).WithTags().Only(t.Context())
+	carol, err := scoped.New(env.DB, fixtures.AcmeID).Contact().Query().Where(contact.ID(fixtures.ContactCarolID)).WithTags().Only(t.Context())
 	require.NoError(t, err)
 	assert.Contains(t, lo.Map(carol.Edges.Tags, func(tg *ent.Tag, _ int) string { return tg.Name }), "spring-lead")
 }

@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/contactdate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -32,7 +33,7 @@ func clearWrite(key string) contacts.FieldWrite {
 // changes.
 func TestSettingOneFieldRecordsTheChangeOnceAndClearingRemovesIt(t *testing.T) {
 	env := testhelper.Setup(t)
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	m := testhelper.Module[*contacts.Module](env)
 	ctx := t.Context()
 	before, err := m.Get(ctx, acme, fixtures.ContactBobID)
@@ -60,7 +61,7 @@ func TestSettingOneFieldRecordsTheChangeOnceAndClearingRemovesIt(t *testing.T) {
 
 func TestSettingAFieldRefusesWhatTheCatalogueOrTheTypeDoesNotTake(t *testing.T) {
 	env := testhelper.Setup(t)
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	m := testhelper.Module[*contacts.Module](env)
 	ctx := t.Context()
 
@@ -81,7 +82,7 @@ func TestSettingAFieldRefusesWhatTheCatalogueOrTheTypeDoesNotTake(t *testing.T) 
 // through an Agent connection without mcp:send (ADR 0132, ADR 0126).
 func TestSettingADateFieldLiftsTheSendLockOfAnEarlierWrite(t *testing.T) {
 	env := testhelper.Setup(t)
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	m := testhelper.Module[*contacts.Module](env)
 	ctx := t.Context()
 	email := "bob@example.com"
@@ -111,7 +112,7 @@ func TestSettingADateFieldLiftsTheSendLockOfAnEarlierWrite(t *testing.T) {
 // and a field the catalogue lacks.
 func TestAFieldWriteThatCannotBeDoneIsRefusedWithTheSentinelOfItsKind(t *testing.T) {
 	env := testhelper.Setup(t)
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	m := testhelper.Module[*contacts.Module](env)
 	ctx := t.Context()
 	property := ruleaction.SetFieldMember{Field: fixtures.CustomFieldAcmePlanKey, Value: ruleaction.Value{Kind: ruleaction.Property, Source: conditiontree.SourceTrigger, Key: "plan"}}
@@ -125,7 +126,7 @@ func TestAFieldWriteThatCannotBeDoneIsRefusedWithTheSentinelOfItsKind(t *testing
 
 func TestTheCatalogueCheckOfASetFieldRefusesAMissingFieldAndALiteralTheTypeDoesNotRead(t *testing.T) {
 	env := testhelper.Setup(t)
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	m := testhelper.Module[*contacts.Module](env)
 	ctx := t.Context()
 	fields, err := m.CustomFieldsByKey(ctx, acme, []string{fixtures.CustomFieldAcmePlanKey, "courses_completed"})
@@ -140,7 +141,7 @@ func TestTheCatalogueCheckOfASetFieldRefusesAMissingFieldAndALiteralTheTypeDoesN
 // clears by key, records each change once, and takes a value equal to the stored one unchecked.
 func TestAnEditOfCustomFieldsChangesTheNamedOnesAlone(t *testing.T) {
 	env := testhelper.Setup(t)
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	m := testhelper.Module[*contacts.Module](env)
 	ctx := t.Context()
 	before, err := m.Get(ctx, acme, fixtures.ContactLiamID)
@@ -167,7 +168,7 @@ func TestAnEditOfCustomFieldsChangesTheNamedOnesAlone(t *testing.T) {
 // An edit declares no field and coerces no value, and a refused one writes nothing.
 func TestAnEditOfCustomFieldsIsRefusedByTheCatalogue(t *testing.T) {
 	env := testhelper.Setup(t)
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	m := testhelper.Module[*contacts.Module](env)
 	ctx := t.Context()
 	before, err := m.Get(ctx, acme, fixtures.ContactLiamID)

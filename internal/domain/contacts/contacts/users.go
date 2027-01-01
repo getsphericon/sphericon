@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/usertarget"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
@@ -48,7 +49,7 @@ type UserContact struct {
 // Result carries WarningKeysNameTwoContacts. The User's name, which is one field, goes into
 // the first name, and the last name stays as the Contact has it.
 // It fails with ErrUserTargetChanged when the Contact stopped being that one before it was locked.
-func (m *Module) UpsertUserIn(ctx context.Context, s *ent.Scoped, user UserContact) (Result, error) {
+func (m *Module) UpsertUserIn(ctx context.Context, s *scoped.Scoped, user UserContact) (Result, error) {
 	subjectID := userSubjectID(user.UserID)
 	in := UpsertInput{SubjectID: &subjectID, Email: user.ProvenEmail, userID: user.UserID}.Proven(true)
 	if user.ProvenEmail != nil {
@@ -61,7 +62,7 @@ func (m *Module) UpsertUserIn(ctx context.Context, s *ent.Scoped, user UserConta
 // UpdateUserIn writes the Contact contactID of the User as UpsertUserIn does, and creates none:
 // it is ent's NotFoundError for a Contact that is gone, erased or merged since it was listed. The
 // row is locked first, so an Erasure under way is waited for, and one that comes after waits.
-func (m *Module) UpdateUserIn(ctx context.Context, s *ent.Scoped, contactID int64, user UserContact) (Result, error) {
+func (m *Module) UpdateUserIn(ctx context.Context, s *scoped.Scoped, contactID int64, user UserContact) (Result, error) {
 	if _, err := m.locks.Lock(ctx, s, contactID); err != nil {
 		return Result{}, err
 	}
@@ -70,7 +71,7 @@ func (m *Module) UpdateUserIn(ctx context.Context, s *ent.Scoped, contactID int6
 
 // userTarget is the Contact a User's write goes to, nil for a new one, with the write as it may be
 // made to it, and whether the address was left out as another identity's (usertarget.Choose).
-func userTarget(ctx context.Context, s *ent.Scoped, in UpsertInput) (*ent.Contact, UpsertInput, bool, error) {
+func userTarget(ctx context.Context, s *scoped.Scoped, in UpsertInput) (*ent.Contact, UpsertInput, bool, error) {
 	keys, _ := aliasKeys(in.keys())
 	rows, err := s.Contact().Query().Where(contact.Or(append(keys, contact.UserID(in.userID))...)).All(ctx)
 	if err != nil {
@@ -110,7 +111,7 @@ func (in UpsertInput) checkUserTarget(locked *ent.Contact) error {
 
 // UserConsentAppliedIn keeps on the User's Contact when they gave the answer on the operator's mailings
 // that was applied to an address it holds (ADR 0231), in the transaction s is bound to.
-func (m *Module) UserConsentAppliedIn(ctx context.Context, s *ent.Scoped, contactID int64, answeredAt time.Time) error {
+func (m *Module) UserConsentAppliedIn(ctx context.Context, s *scoped.Scoped, contactID int64, answeredAt time.Time) error {
 	return s.Contact().UpdateOneID(contactID).SetUserConsentAppliedAt(answeredAt).Exec(ctx)
 }
 
@@ -121,6 +122,6 @@ func (in UpsertInput) refersTo(c *ent.Contact) bool {
 
 // OfUserIn lists the Contacts that refer to the User, in every Workspace that holds one, in the
 // order of their ids: what the User's deletion erases first.
-func (m *Module) OfUserIn(ctx context.Context, unscoped *ent.Unscoped, userID int64) ([]*ent.Contact, error) {
+func (m *Module) OfUserIn(ctx context.Context, unscoped *scoped.Unscoped, userID int64) ([]*ent.Contact, error) {
 	return unscoped.Contact.Query().Where(contact.UserID(userID)).Order(contact.ByID()).All(ctx)
 }

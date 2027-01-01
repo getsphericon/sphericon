@@ -196,8 +196,8 @@ CGO_ENABLED = "0"
 # (github.com/getsphericon/sphericon/...), so code never locates files through runtime.Caller.
 # The generated ent compiles without DWARF: its debug info is a third of its 516 MB archive, cached
 # anew on every schema change, and a debugger seldom steps through it. Stack traces and profiles read
-# the symbol table, not DWARF, so they keep ent's lines. Without inlining (-l) its compile takes 5 GB of memory
-# instead of 8 and less than half the time; its code waits for the database, not for the processor.
+# the symbol table, not DWARF, so they keep ent's lines. Inlining took 3 GB more memory and twice the time; without
+# it (-l) the compile of ent takes 4 GB and of ent/scoped above it 1.2. Their code waits for the database, not for the processor.
 # A -gcflags on the command line replaces this one.
 GOFLAGS = "-trimpath '-gcflags=github.com/getsphericon/sphericon/ent/...=-dwarf=false -l'"
 # betterleaks loads the config of the repository it scans only when it is named; every scan (the

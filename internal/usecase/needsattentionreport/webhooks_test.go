@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -19,7 +20,7 @@ import (
 // Which deliveries are late is the webhookendpoints module's to test (Late).
 func TestAWebhookDeliveryThatWaitedForADayIsANoticeAboutItsEndpoint(t *testing.T) {
 	env := testhelper.Setup(t)
-	initech := env.DB.Scoped(fixtures.InitechID)
+	initech := scoped.New(env.DB, fixtures.InitechID)
 	keptAt := time.Now().UTC().Truncate(time.Second).Add(-25 * time.Hour)
 	before := itemsOf(t, env, fixtures.InitechID)
 	// test writes: a delivery that waits since then, as its dispatch keeps it

@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contactimport"
 	"github.com/getsphericon/sphericon/ent/contactimportreportrow"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/suppressions"
@@ -81,7 +82,7 @@ type View struct {
 }
 
 // Get is the import id of the Workspace.
-func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (View, error) {
+func (m *Module) Get(ctx context.Context, s *scoped.Scoped, id int64) (View, error) {
 	imp, err := load(ctx, s, id)
 	if err != nil {
 		return View{}, err
@@ -90,7 +91,7 @@ func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (View, error)
 }
 
 // load reads the import id of the Workspace, ErrNotFound when it has none.
-func load(ctx context.Context, s *ent.Scoped, id int64) (*ent.ContactImport, error) {
+func load(ctx context.Context, s *scoped.Scoped, id int64) (*ent.ContactImport, error) {
 	imp, err := s.ContactImport().Get(ctx, id)
 	return imp, db.NotFoundAs(err, ErrNotFound)
 }
@@ -98,13 +99,13 @@ func load(ctx context.Context, s *ent.Scoped, id int64) (*ent.ContactImport, err
 // locked reads the import id of the Workspace under its row's lock, in the transaction of ts: a
 // save of its mapping and its run meet here one after the other, so a run reads the mapping a
 // save made and a save reads the state a run made. ErrNotFound when it has none.
-func locked(ctx context.Context, ts *ent.Scoped, id int64) (*ent.ContactImport, error) {
+func locked(ctx context.Context, ts *scoped.Scoped, id int64) (*ent.ContactImport, error) {
 	imp, err := ts.ContactImport().Query().Where(contactimport.ID(id)).ForUpdate().Only(ctx)
 	return imp, db.NotFoundAs(err, ErrNotFound)
 }
 
 // view is the View of imp: its saved mapping or the proposal, and its report's rows.
-func (m *Module) view(ctx context.Context, s *ent.Scoped, imp *ent.ContactImport) (View, error) {
+func (m *Module) view(ctx context.Context, s *scoped.Scoped, imp *ent.ContactImport) (View, error) {
 	mapping := imp.Mapping
 	if len(mapping.Columns) == 0 {
 		proposal, err := m.propose(ctx, s, imp)

@@ -14,6 +14,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactimports"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactsexport"
@@ -41,7 +42,7 @@ func exportOf(t *testing.T, env *testhelper.TestEnv, workspaceID int64) string {
 	t.Helper()
 	const session = "the exporting session"
 	exports := testhelper.Module[*contactsexport.Module](env)
-	workspace := env.DB.Scoped(workspaceID)
+	workspace := scoped.New(env.DB, workspaceID)
 	// test writes: a sequence under test: the export is what the import of it must read back
 	link, err := exports.Link(t.Context(), workspace, contactsexport.LinkInput{
 		Session: session, Columns: lo.Map(siteapi.ContactCsvColumn("").AllValues(), func(c siteapi.ContactCsvColumn, _ int) contactsexport.Column { return contactsexport.Column(c) }),
@@ -108,7 +109,7 @@ func TestSiteContactImportsSaveMappingRefusesAnExportsConsentWithoutItsEvidence(
 // globexStates are the Channel states of Globex's Contacts, by the Contact's email, else phone.
 func globexStates(t *testing.T, env *testhelper.TestEnv) (byKey map[string]*ent.Contact, statesByKey map[string]eligibility.ContactStates) {
 	t.Helper()
-	globex := env.DB.Scoped(fixtures.GlobexID)
+	globex := scoped.New(env.DB, fixtures.GlobexID)
 	contacts, err := globex.Contact().Query().WithTags().All(t.Context())
 	require.NoError(t, err)
 	states, err := eligibility.New().ChannelStates(t.Context(), globex, contacts)
@@ -172,7 +173,7 @@ func TestSiteContactImportsRunImportsAnotherWorkspacesExportAsItIs(t *testing.T)
 // fieldTypes are the types of the Workspace's Custom fields, by key.
 func fieldTypes(t *testing.T, env *testhelper.TestEnv, workspaceID int64) map[string]customfieldtype.Type {
 	t.Helper()
-	fields := env.DB.Scoped(workspaceID).CustomField().Query().AllX(t.Context())
+	fields := scoped.New(env.DB, workspaceID).CustomField().Query().AllX(t.Context())
 	return lo.SliceToMap(fields, func(f *ent.CustomField) (string, customfieldtype.Type) { return f.Key, f.Type })
 }
 

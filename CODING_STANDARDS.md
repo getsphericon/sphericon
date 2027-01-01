@@ -216,7 +216,7 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`REVI
 - **Rule 6, `one-way-to-record-audit` (ast-grep).** An explicit Audit entry (one no audited write of the
   scoped client produces) is recorded only by `events.Bus.RecordAuditIn(ctx, in, entry)`, in the bus
   transaction `in` is bound to, that of the change: a call of `RecordAudit` on any receiver is a finding.
-  The generated wrappers reach the same rule through `ent.AuditPublisher`; `ent/` and `gen/` are not read.
+  The generated wrappers reach the same rule through `scoped.AuditPublisher`; `ent/` and `gen/` are not read.
 - **Rule 5, `no-deferred-lookup-in-a-provider` (ast-grep, ADR 0102).** A provider of `internal/app`
   calls no `do.Invoke` or `do.MustInvoke` (nor their `Named`, `As` and `Struct` forms) inside a
   function literal nested in it, whatever injector or scope it reads: it looks up while it builds,
@@ -263,7 +263,7 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`REVI
   (`gen/`) made from a test other than that API's handler's (`Servers` in `tools/analyzers/testwrites`; a client of a
   server outside this repository, `Outside` there, is no API of ours), and a
   helper of the harness that writes rows. Whether a function writes is a fact the analyzer derives: its body
-  starts an ent write, carries one on through an interface of ent (a method of `ent.VersionedStore` the
+  starts an ent write, carries one on through an interface of ent (a method of `scoped.VersionedStore` the
   manifest gives the role Step, such as `CompareAndSwap`), builds a request other than a GET, or calls,
   statically, a function that writes; any other call through an interface or a function value is not
   followed, and is setup all the same (rule 10). A write through the test's own package or its own API
@@ -300,7 +300,7 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`REVI
   `<N>VersionedStore` and its moves, counted once per receiver chain; a generic function instantiated with a type
   whose kind builds a write writes that type's entity where it is instantiated. The one writer besides the owner is the
   Workspace erase (`internal/usecase/workspacedeletion`, ADR 0110), which may delete or purge a
-  Workspace-owned table's rows through its scoped wrapper and write nothing else. The moves of `ent.VersionedStore` are not
+  Workspace-owned table's rows through its scoped wrapper and write nothing else. The moves of `scoped.VersionedStore` are not
   read as writes: the store is the owner's `<N>VersionedStore`, which counts in the owner, handed to `internal/domain/orchestration/versioneddefinition`. The owner
   rule does not read `ent/`, test files or `internal/testhelper` (test code); the raw-client rule below does. The fix of a finding is a
   function of the owner that makes the write, which the writer calls. An entry point (a driver of
@@ -324,14 +324,14 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`REVI
   load, predicate, ordering, field or table constant, or entity-package enum type. A signature may
   accept or return a row. The order check skips generated files and test code.
 - **Rule 18, `entityaccess` (the raw client).** A Workspace-owned entity is reached through the
-  `*ent.Scoped` of its Workspace, or, where the code has no Workspace up front, through an
-  `*ent.Unscoped` (ADR 0242): a selector of one on an `*ent.Client` or an `*ent.Tx` is a finding in
+  `*scoped.Scoped` of its Workspace, or, where the code has no Workspace up front, through a
+  `*scoped.Unscoped` (ADR 0242): a selector of one on an `*ent.Client` or an `*ent.Tx` is a finding in
   every package of the module, test code included, but the generated `ent` package. The entities are
   the manifest of kinds `ent.Kinds`, read through `entx` by a package fact of the declaring package,
   so a file that reaches `env.DB.Contact` without importing `ent` is read too, and a new entity is
-  covered with nothing to declare. `*ent.Unscoped` is built only by the wiring, the job runner, the
+  covered with nothing to declare. `*scoped.Unscoped` is built only by the wiring, the job runner, the
   bus (`events.Bus.UnscopedIn`) and the test harness (`testhelper.UnscopedOf`, `env.Unscoped`), as
-  easement's `ent.NewUnscoped` item says; a function that reaches across Workspaces takes it as its
+  easement's `scoped.NewUnscoped` item says; a function that reaches across Workspaces takes it as its
   scope argument or from its constructor, and the packages that hold the type are the list of
   `docs/architecture/workspace-scoping.md`.
 - **Rule 18, `entityupdate`.** A loaded entity carries the raw client, so its `Update()` writes past the
@@ -347,7 +347,7 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`REVI
   tier (`internal/domain`), test files not read, the analyzer refuses, on an exported
   operation (a method that takes a `context.Context`): more than two results, a second result that is
   not `error`, named results, a `[]error` result, more than two arguments after `ctx` and the scope
-  (`*ent.Scoped`, `*ent.WorkspaceLocked`, `*ent.DestinationLocked`, `*ent.Unscoped` or `*ent.Client`), a `now` argument, a `func() time.Time`
+  (`*scoped.Scoped`, `*scoped.WorkspaceLocked`, `*scoped.DestinationLocked`, `*scoped.Unscoped` or `*ent.Client`), a `now` argument, a `func() time.Time`
   argument and a client argument: a type with a method that takes a context, an `*http.Client` or an
   `*ent.Client` past the scope's slot (an entity or another type of the generated `ent` package is no
   client; a write through an entity is rule 18's). It refuses a constructor `New…` that takes
@@ -536,7 +536,7 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`REVI
 - **An API test is one request, then checks in the database.** The model is `TestSiteContactsUpdate`
   (`internal/api/site/contacts_test.go`): the fixtures hold the starting state, an actor sends one request
   through the generated client, and the assertions follow. What a write changed is read from the database through
-  the ent client (`env.DB.Scoped(id)`), never with a second request: a `Get` or a `List` after the write tests
+  the ent client (`scoped.New(env.DB, id)`), never with a second request: a `Get` or a `List` after the write tests
   another operation too. The response is asserted for what it says itself: what a read returns, a refusal, a
   warning. The request is the generated DTO, filled by a `fake<Name>Form(faker)` function of the package
   (`forms_test.go`) from `gofakeit.New(1)`, the same data on every run; the test sets by hand only the fields it
@@ -552,7 +552,7 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`REVI
   type of its field (`int32(3)`); `EqualValues` converts, and hides a field that changed its type.
 - **Tests use the ent client or river's own API for data (rule 4)**: `env.DB` for the entities of no
   Workspace and `env.Unscoped` for Workspace-owned rows of any Workspace (a transaction's is
-  `testhelper.UnscopedOf(tx)`), or the Workspace's `env.DB.Scoped(id)`. What a publish
+  `testhelper.UnscopedOf(tx)`), or the Workspace's `scoped.New(env.DB, id)`. What a publish
   left is read the same way: its Event rows through ent (`env.StoredEvents`) and its event jobs
   through river (`env.QueuedEnvelopes`, `env.EventJobs`), and the queued jobs are worked through
   river's test executor (`env.PerformEnqueuedJobs`).

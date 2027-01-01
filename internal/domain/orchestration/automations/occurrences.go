@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/contactdate"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/optional"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
@@ -43,7 +44,7 @@ const candidatePage = 500
 // DateDue returns the active, kept Automations with a live date Trigger, across Workspaces, each
 // with its id and its Workspace: the scheduler's tick queues one job per Automation (ADR 0126). It reads with the raw client, as no Workspace scope covers every Workspace
 // (docs/architecture/workspace-scoping.md).
-func (m *Module) DateDue(ctx context.Context, client *ent.Unscoped) ([]*ent.Automation, error) {
+func (m *Module) DateDue(ctx context.Context, client *scoped.Unscoped) ([]*ent.Automation, error) {
 	return client.Automation.Query().
 		Where(
 			automation.ActivityStateEQ(definitionstate.ActivityStateActive),
@@ -97,7 +98,7 @@ type occurrenceCase struct {
 // in a transaction of its own under the Contact's lock (decideOccurrence). An Automation that is
 // not active, or whose live version has no date Trigger, is left alone, and the cursor moves only
 // from where this run found it, so a Publish meanwhile, which resets it, wins.
-func (m *StepExecution) DecideOccurrences(ctx context.Context, s *ent.Scoped, automationID int64) error {
+func (m *StepExecution) DecideOccurrences(ctx context.Context, s *scoped.Scoped, automationID int64) error {
 	now := m.now()
 	a, err := s.Automation().Query().Where(automation.ID(automationID)).WithLiveVersion().WithOccurrenceCursor().Only(ctx)
 	if ent.IsNotFound(err) {
@@ -154,7 +155,7 @@ func (m *StepExecution) DecideOccurrences(ctx context.Context, s *ent.Scoped, au
 // latestChange is the latest updated_at of the Workspace's Contacts, nil when it has none: the
 // stamp, on the clock that writes the rows, the next tick reads the changes after. It reads the
 // stamp alone, no Contact.
-func latestChange(ctx context.Context, s *ent.Scoped) (*time.Time, error) {
+func latestChange(ctx context.Context, s *scoped.Scoped) (*time.Time, error) {
 	var last []struct {
 		UpdatedAt time.Time `json:"updated_at"`
 	}
@@ -168,7 +169,7 @@ func latestChange(ctx context.Context, s *ent.Scoped) (*time.Time, error) {
 // decideWindow decides the occurrences of c's date in c's window of the Contacts that hold a key
 // of its field in the band of the window, those changed after changedAfter only when it is given,
 // a page at a time.
-func (m *StepExecution) decideWindow(ctx context.Context, s *ent.Scoped, c occurrenceCase, changedAfter *time.Time) error {
+func (m *StepExecution) decideWindow(ctx context.Context, s *scoped.Scoped, c occurrenceCase, changedAfter *time.Time) error {
 	band := c.date.Band(c.window.from, c.window.to)
 	var after int64
 	for {
@@ -199,7 +200,7 @@ func (m *StepExecution) decideWindow(ctx context.Context, s *ent.Scoped, c occur
 // candidates is the page of the Contacts after the one after, by id, that hold a key of the field
 // in the band (ContactDate, on its indexes), those changed after changedAfter only when it is
 // given (on the Contacts' index of their change time).
-func candidates(ctx context.Context, s *ent.Scoped, f datetrigger.Field, band datetrigger.Band, changedAfter *time.Time, after int64) ([]*ent.Contact, error) {
+func candidates(ctx context.Context, s *scoped.Scoped, f datetrigger.Field, band datetrigger.Band, changedAfter *time.Time, after int64) ([]*ent.Contact, error) {
 	// ent generates no range predicate of an edge's column: the keyset's is written with its builder.
 	q := s.ContactDate().Query().
 		Where(contactdate.KindEQ(f.Kind), contactdate.Key(f.Key), predicate.ContactDate(sql.FieldGT(contactdate.FieldContactID, after)))
@@ -267,10 +268,10 @@ func yearsIn(d datetrigger.Date, w window, c *ent.Contact, workspaceZone *string
 // `missed`. An Enrollment of the Contact in
 // the Automation active at the moment skips it as `active_enrollment`; otherwise the Enrollment
 // begins at the moment with an empty `event` (enroll).
-func (m *StepExecution) decideOccurrence(ctx context.Context, s *ent.Scoped, c occurrenceCase) error {
+func (m *StepExecution) decideOccurrence(ctx context.Context, s *scoped.Scoped, c occurrenceCase) error {
 	occurrence := c.date.Occurrence(c.year)
 	o := origin{Cause: byOccurrence{occurrence: occurrence}}
-	_, err := m.start(ctx, s, func(ts *ent.Scoped) (entered, error) {
+	_, err := m.start(ctx, s, func(ts *scoped.Scoped) (entered, error) {
 		return (entryAttempt{steps: m, automationID: c.automationID, contactID: c.contactID}).enroll(ctx, ts, o, func(a *ent.Automation, held *ent.Contact, o *origin) (bool, error) {
 			live := a.LiveVersion()
 			if !active(a) || live.ID != c.versionID {
@@ -322,7 +323,7 @@ func (m *StepExecution) decideOccurrence(ctx context.Context, s *ent.Scoped, c o
 // with nothing active at it any more, would enroll it. A constraint across both tables would need a
 // table of decisions of its own; the read under the lock that serialises them is the check instead
 // (TestAnOccurrenceSkippedForAnActiveEnrollmentStaysDecided).
-func occurrenceDecided(ctx context.Context, s *ent.Scoped, automationID, contactID int64, occurrence datetrigger.Occurrence) (bool, error) {
+func occurrenceDecided(ctx context.Context, s *scoped.Scoped, automationID, contactID int64, occurrence datetrigger.Occurrence) (bool, error) {
 	stored := datetrigger.Stored(occurrence)
 	enrolled, err := s.AutomationRun().Query().
 		Where(automationrun.AutomationID(automationID), automationrun.ContactID(contactID), automationrun.Occurrence(stored)).

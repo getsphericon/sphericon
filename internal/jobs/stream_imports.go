@@ -6,7 +6,7 @@ import (
 
 	"github.com/riverqueue/river"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/jobs/jobextension"
 )
@@ -19,12 +19,12 @@ const streamReadTry = time.Minute
 type StreamReadWorker struct {
 	river.WorkerDefaults[connections.StreamReadArgs]
 
-	ent         *ent.Unscoped
+	ent         *scoped.Unscoped
 	connections *connections.Module
 	now         func() time.Time
 }
 
-func NewStreamReadWorker(unscoped *ent.Unscoped, accounts *connections.Module, now func() time.Time) *StreamReadWorker {
+func NewStreamReadWorker(unscoped *scoped.Unscoped, accounts *connections.Module, now func() time.Time) *StreamReadWorker {
 	return &StreamReadWorker{ent: unscoped, connections: accounts, now: now}
 }
 

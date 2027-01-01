@@ -6,6 +6,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/usecase/workspaceview"
@@ -40,7 +41,7 @@ func (env *TestEnv) RestoreDoomed(tb testing.TB) {
 func (env *TestEnv) DeleteFading(tb testing.TB) {
 	tb.Helper()
 	// test writes: the helper is the live-to-deleted transition of Fading that callers assert the refusals after
-	_, err := Module[*workspaceview.UseCase](env).Delete(tb.Context(), env.DB.Scoped(fixtures.FadingID),
+	_, err := Module[*workspaceview.UseCase](env).Delete(tb.Context(), scoped.New(env.DB, fixtures.FadingID),
 		events.Actor{Kind: events.ActorUser})
 	require.NoError(tb, err)
 }

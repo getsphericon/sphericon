@@ -21,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/binding"
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/starttoken"
 	"github.com/getsphericon/sphericon/ent/visitor"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
@@ -73,7 +74,7 @@ type StartToken struct {
 }
 
 // StoreStartToken issues a single-use token on integrationID for owner. Only its hash is stored.
-func (c *Chats) StoreStartToken(ctx context.Context, s *ent.Scoped, integrationID int64, owner Owner) (StartToken, error) {
+func (c *Chats) StoreStartToken(ctx context.Context, s *scoped.Scoped, integrationID int64, owner Owner) (StartToken, error) {
 	if (owner.ContactID == nil) == (owner.VisitorID == nil) {
 		return StartToken{}, errors.New("start token requires exactly one contact or visitor")
 	}
@@ -110,7 +111,7 @@ type Redemption struct {
 // was bound anew so. Anything else (another message, a bare `/start`, a used, expired or other
 // bot's token, a chat that stays with the token's owner) records nothing and reports false: the
 // bot never answers. Run it inside a transaction of the bus that s is bound to.
-func (c *Chats) Redeem(ctx context.Context, s *ent.Scoped, integrationID int64, r Redemption) (bool, error) {
+func (c *Chats) Redeem(ctx context.Context, s *scoped.Scoped, integrationID int64, r Redemption) (bool, error) {
 	now := c.now()
 	token, ok := startToken(r.Text)
 	if !ok {
@@ -137,7 +138,7 @@ func (c *Chats) Redeem(ctx context.Context, s *ent.Scoped, integrationID int64, 
 // nothing written, for a token that is used, lapsed, unknown or of another Integration (so of
 // another Workspace or Channel too). Single use is one conditional write of the token's row: a
 // redelivery or a second sender racing for the token finds it used. Run it inside a transaction.
-func (c *Chats) UseStartToken(ctx context.Context, s *ent.Scoped, integrationID int64, token string) (*Owner, error) {
+func (c *Chats) UseStartToken(ctx context.Context, s *scoped.Scoped, integrationID int64, token string) (*Owner, error) {
 	now := c.now()
 	tok, err := s.StartToken().Query().
 		Where(starttoken.TokenHash(credentials.HashSecret(token)), starttoken.IntegrationID(integrationID), starttoken.UsedAtIsNil(), starttoken.ExpiresAtGT(now)).
@@ -198,7 +199,7 @@ func startToken(text string) (string, bool) {
 // bind gives the chat of r to own: a new Binding, or the chat's Binding on bot moved to it. A
 // Binding another redemption wrote since the read is found on the second read, which the insert's
 // conflict and the read share the key of.
-func (c *Chats) bind(ctx context.Context, s *ent.Scoped, integrationID int64, now time.Time, own Owner, r Redemption) (bool, error) {
+func (c *Chats) bind(ctx context.Context, s *scoped.Scoped, integrationID int64, now time.Time, own Owner, r Redemption) (bool, error) {
 	for range 2 {
 		existing, err := bindingOf(ctx, s, integrationID, r.Destination)
 		if err != nil {
@@ -221,7 +222,7 @@ func (c *Chats) bind(ctx context.Context, s *ent.Scoped, integrationID int64, no
 
 // rebind moves the chat's existing Binding on bot to own, announces what changed hands and reports
 // whether it did: a chat that stays with its owner is not bound anew.
-func (c *Chats) rebind(ctx context.Context, s *ent.Scoped, now time.Time, own Owner, r Redemption, existing *ent.Binding) (bool, error) {
+func (c *Chats) rebind(ctx context.Context, s *scoped.Scoped, now time.Time, own Owner, r Redemption, existing *ent.Binding) (bool, error) {
 	if lo.FromPtr(existing.ContactID) == lo.FromPtr(own.ContactID) && lo.FromPtr(existing.VisitorID) == lo.FromPtr(own.VisitorID) {
 		// The chat stays with its owner: nobody gains or loses it, so nothing is announced.
 		if lo.FromPtr(existing.ChatID) == r.ChatID {
@@ -249,7 +250,7 @@ func (c *Chats) rebind(ctx context.Context, s *ent.Scoped, now time.Time, own Ow
 
 // createBinding writes the Binding of the chat; false, with nothing written, when the chat already
 // has a Binding on bot.
-func createBinding(ctx context.Context, s *ent.Scoped, integrationID int64, now time.Time, own Owner, r Redemption) (bool, error) {
+func createBinding(ctx context.Context, s *scoped.Scoped, integrationID int64, now time.Time, own Owner, r Redemption) (bool, error) {
 	c := s.Binding().Create().
 		SetIntegrationID(integrationID).
 		SetChannel(bindingchannel.Telegram).
@@ -269,7 +270,7 @@ func createBinding(ctx context.Context, s *ent.Scoped, integrationID int64, now 
 // DestinationsOf are the Telegram user ids Bound to the Contact on any bot of the Workspace, its own
 // or through one of its Visitors; the Destinations of its Bindings on another Channel are not
 // Telegram users.
-func (c *Chats) DestinationsOf(ctx context.Context, s *ent.Scoped, contactID int64) ([]string, error) {
+func (c *Chats) DestinationsOf(ctx context.Context, s *scoped.Scoped, contactID int64) ([]string, error) {
 	ids, err := s.Binding().Query().
 		Where(
 			binding.ChannelEQ(bindingchannel.Telegram),
@@ -296,7 +297,7 @@ type Removal struct {
 // the Contact it reached, if it was a Contact's. No Binding is nothing to remove. The removal's
 // DedupKey keys the event, so a retried removal records it once. Run it inside a transaction of
 // the bus that s is bound to.
-func (c *Chats) Remove(ctx context.Context, s *ent.Scoped, integrationID int64, r Removal) error {
+func (c *Chats) Remove(ctx context.Context, s *scoped.Scoped, integrationID int64, r Removal) error {
 	b, err := bindingOf(ctx, s, integrationID, r.Destination)
 	if err != nil || b == nil {
 		return err
@@ -309,7 +310,7 @@ func (c *Chats) Remove(ctx context.Context, s *ent.Scoped, integrationID int64, 
 
 // unbind records telegram.unbound of a Contact losing the chat, saying why by via; a Visitor with
 // no Contact has none to record it for.
-func (c *Chats) unbind(ctx context.Context, s *ent.Scoped, integrationID int64, contactID *int64, via systemevent.TelegramUnboundVia, dedup string) error {
+func (c *Chats) unbind(ctx context.Context, s *scoped.Scoped, integrationID int64, contactID *int64, via systemevent.TelegramUnboundVia, dedup string) error {
 	person, err := c.person(ctx, s, contactID)
 	if err != nil || person == nil {
 		return err
@@ -322,7 +323,7 @@ func (c *Chats) unbind(ctx context.Context, s *ent.Scoped, integrationID int64, 
 
 // bound records telegram.bound of a Contact gaining the chat; a Visitor with no Contact has none to
 // record it for.
-func (c *Chats) bound(ctx context.Context, s *ent.Scoped, integrationID int64, contactID *int64, dedup string) error {
+func (c *Chats) bound(ctx context.Context, s *scoped.Scoped, integrationID int64, contactID *int64, dedup string) error {
 	person, err := c.person(ctx, s, contactID)
 	if err != nil || person == nil {
 		return err
@@ -331,7 +332,7 @@ func (c *Chats) bound(ctx context.Context, s *ent.Scoped, integrationID int64, c
 }
 
 // bindingOf is the Binding of destination on the bot integrationID, nil when it has none.
-func bindingOf(ctx context.Context, s *ent.Scoped, integrationID int64, destination string) (*ent.Binding, error) {
+func bindingOf(ctx context.Context, s *scoped.Scoped, integrationID int64, destination string) (*ent.Binding, error) {
 	b, err := s.Binding().Query().
 		Where(binding.IntegrationID(integrationID), binding.Destination(destination)).
 		Only(ctx)
@@ -346,7 +347,7 @@ func bindingOf(ctx context.Context, s *ent.Scoped, integrationID int64, destinat
 
 // person is the Contact contactID, referenced to the end of the transaction (contactlock); nil for
 // a Binding of no Contact (a Visitor's) or a Contact gone by now.
-func (c *Chats) person(ctx context.Context, s *ent.Scoped, contactID *int64) (*ent.Contact, error) {
+func (c *Chats) person(ctx context.Context, s *scoped.Scoped, contactID *int64) (*ent.Contact, error) {
 	if contactID == nil {
 		return nil, nil
 	}
@@ -361,7 +362,7 @@ func (c *Chats) person(ctx context.Context, s *ent.Scoped, contactID *int64) (*e
 }
 
 // bindingChange describes a Contact gaining a Binding, whichever role moved it.
-func bindingChange(s *ent.Scoped, action string, person *ent.Contact, integrationID int64, dedup string) *contactevents.BindingChange {
+func bindingChange(s *scoped.Scoped, action string, person *ent.Contact, integrationID int64, dedup string) *contactevents.BindingChange {
 	return &contactevents.BindingChange{
 		Action: action, WorkspaceID: s.WorkspaceID(), ContactID: person.ID, Email: lo.FromPtr(person.Email).String(),
 		IntegrationID: integrationID, DedupID: dedup,
@@ -380,7 +381,7 @@ type Message struct {
 // with the text cut by events.ReceivedText. A Destination that is unknown, or Bound to a Visitor,
 // records nothing and creates no Contact. Run it inside a transaction of the bus that s is bound
 // to.
-func (c *Chats) Receive(ctx context.Context, s *ent.Scoped, integrationID int64, m Message) error {
+func (c *Chats) Receive(ctx context.Context, s *scoped.Scoped, integrationID int64, m Message) error {
 	b, err := bindingOf(ctx, s, integrationID, m.Destination)
 	if err != nil || b == nil {
 		return err
@@ -400,7 +401,7 @@ func (c *Chats) Receive(ctx context.Context, s *ent.Scoped, integrationID int64,
 // many went. A lapsed or used token redeems nothing; the tracker and a merge tag issue a fresh one
 // per call, so they would otherwise pile up. The one operation of the package that takes the raw
 // client, called by a river job: the tokens belong to no one Workspace's request.
-func (c *Chats) PruneStartTokens(ctx context.Context, unscoped *ent.Unscoped) (int, error) {
+func (c *Chats) PruneStartTokens(ctx context.Context, unscoped *scoped.Unscoped) (int, error) {
 	spent := db.Batch(drain.Size, starttoken.Or(starttoken.ExpiresAtLTE(c.now()), starttoken.UsedAtNotNil()))
 	n, err := drain.Batches(drain.Size, func() (int, error) {
 		return unscoped.StartToken.Delete().Where(spent).Exec(ctx)

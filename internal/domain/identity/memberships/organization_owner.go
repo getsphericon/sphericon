@@ -11,6 +11,7 @@ import (
 	entorganizationrole "github.com/getsphericon/sphericon/ent/organizationrole"
 	"github.com/getsphericon/sphericon/ent/organizationtoken"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships/access"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
@@ -35,7 +36,7 @@ type OrganizationOwner struct {
 // OrganizationScope is the scope of the Workspace workspaceID for an Organization Owner, acting as
 // by. A Workspace that is not of their Organization, or is deleted, is workspaces.ErrNotFound. What
 // is written through it checks the role again in its own transaction.
-func (ms *Module) OrganizationScope(ctx context.Context, by OrganizationOwner, workspaceID int64) (*ent.Scoped, error) {
+func (ms *Module) OrganizationScope(ctx context.Context, by OrganizationOwner, workspaceID int64) (*scoped.Scoped, error) {
 	of, err := ms.unscoped.Workspace.Query().
 		Where(workspace.ID(workspaceID), workspace.OrganizationID(by.OrganizationID), workspaces.Live()).
 		Exist(ctx)
@@ -54,7 +55,7 @@ var ErrOwnersRoleByOrganization = validation.ConflictField(FieldMember, "members
 
 // CheckRoleChangeForOrganizationIn is what ChangeRoleForOrganizationIn refuses, and the Membership
 // it would change, loaded with its User: under the same locks, writing nothing.
-func (ms *Module) CheckRoleChangeForOrganizationIn(ctx context.Context, ts *ent.Scoped, by OrganizationOwner, in ChangeRoleInput) (*ent.Membership, error) {
+func (ms *Module) CheckRoleChangeForOrganizationIn(ctx context.Context, ts *scoped.Scoped, by OrganizationOwner, in ChangeRoleInput) (*ent.Membership, error) {
 	target, _, lockErr := lockedTarget(ctx, ts, membership.ID(in.ID))
 	if lockErr != nil && !ent.IsNotFound(lockErr) {
 		return nil, lockErr
@@ -76,7 +77,7 @@ func (ms *Module) CheckRoleChangeForOrganizationIn(ctx context.Context, ts *ent.
 
 // ChangeRoleForOrganizationIn is ChangeRoleIn by an Organization Owner of the Organization the
 // Workspace ts belongs to, who needs no Membership there, and only between the Roles below owner.
-func (ms *Module) ChangeRoleForOrganizationIn(ctx context.Context, ts *ent.Scoped, by OrganizationOwner, in ChangeRoleInput) (*ent.Membership, error) {
+func (ms *Module) ChangeRoleForOrganizationIn(ctx context.Context, ts *scoped.Scoped, by OrganizationOwner, in ChangeRoleInput) (*ent.Membership, error) {
 	target, err := ms.CheckRoleChangeForOrganizationIn(ctx, ts, by, in)
 	if err != nil {
 		return nil, err
@@ -89,7 +90,7 @@ func (ms *Module) ChangeRoleForOrganizationIn(ctx context.Context, ts *ent.Scope
 // the Workspace may do to it, since they may make themself one: an Owner's Membership is
 // reactivated too. Who is not an Organization Owner of it is refused as a caller without the
 // Permission is.
-func (ms *Module) ReactivateForOrganizationIn(ctx context.Context, ts *ent.Scoped, by OrganizationOwner, targetID int64) (*ent.Membership, error) {
+func (ms *Module) ReactivateForOrganizationIn(ctx context.Context, ts *scoped.Scoped, by OrganizationOwner, targetID int64) (*ent.Membership, error) {
 	target, owners, lockErr := lockedTarget(ctx, ts, membership.ID(targetID))
 	if lockErr != nil && !ent.IsNotFound(lockErr) {
 		return nil, lockErr
@@ -106,7 +107,7 @@ func (ms *Module) ReactivateForOrganizationIn(ctx context.Context, ts *ent.Scope
 // DeactivateForOrganizationIn is DeactivateIn by an Organization Owner of the Organization the
 // Workspace ts belongs to, who needs no Membership there, as ReactivateForOrganizationIn is of
 // ReactivateIn: the only Owner is refused, so whoever acts takes the ownership first.
-func (ms *Module) DeactivateForOrganizationIn(ctx context.Context, ts *ent.Scoped, by OrganizationOwner, targetID int64) (*ent.Membership, error) {
+func (ms *Module) DeactivateForOrganizationIn(ctx context.Context, ts *scoped.Scoped, by OrganizationOwner, targetID int64) (*ent.Membership, error) {
 	target, owners, lockErr := lockedTarget(ctx, ts, membership.ID(targetID))
 	if lockErr != nil && !ent.IsNotFound(lockErr) {
 		return nil, lockErr
@@ -124,7 +125,7 @@ func (ms *Module) DeactivateForOrganizationIn(ctx context.Context, ts *ent.Scope
 // erased, a deleted one included, acting as by: what a request names is checked to be the
 // Organization's before anything locks or writes it. workspaces.ErrNotFound when one is not. What is
 // written through one checks the role again in its own transaction.
-func (ms *Module) OrganizationScopes(ctx context.Context, by OrganizationOwner, ids []int64) ([]*ent.Scoped, error) {
+func (ms *Module) OrganizationScopes(ctx context.Context, by OrganizationOwner, ids []int64) ([]*scoped.Scoped, error) {
 	found, err := ms.unerasedOf(ctx, by.OrganizationID, workspace.IDIn(ids...))
 	if err != nil {
 		return nil, err
@@ -138,7 +139,7 @@ func (ms *Module) OrganizationScopes(ctx context.Context, by OrganizationOwner, 
 // UnerasedOrganizationScopes is OrganizationScopes of every Workspace of by's Organization that is
 // not erased, in ascending Workspace id order: what is done to a person everywhere reaches each of
 // them.
-func (ms *Module) UnerasedOrganizationScopes(ctx context.Context, by OrganizationOwner) ([]*ent.Scoped, error) {
+func (ms *Module) UnerasedOrganizationScopes(ctx context.Context, by OrganizationOwner) ([]*scoped.Scoped, error) {
 	found, err := ms.unerasedOf(ctx, by.OrganizationID)
 	if err != nil {
 		return nil, err
@@ -157,8 +158,8 @@ func (ms *Module) unerasedOf(ctx context.Context, organizationID int64, matching
 	return ids, nil
 }
 
-func (ms *Module) scopesAs(by OrganizationOwner, ids []int64) []*ent.Scoped {
-	return lo.Map(ids, func(id int64, _ int) *ent.Scoped { return ms.bus.Act(ms.unscoped.Scoped(id), by.Actor) })
+func (ms *Module) scopesAs(by OrganizationOwner, ids []int64) []*scoped.Scoped {
+	return lo.Map(ids, func(id int64, _ int) *scoped.Scoped { return ms.bus.Act(ms.unscoped.Scoped(id), by.Actor) })
 }
 
 // ErrOrganizationOwnerRequired refuses who may not act as an Organization Owner.
@@ -214,7 +215,7 @@ func (ms *Module) RequireOrganizationOwnerIn(ctx context.Context, tx events.InTx
 
 // requireOrganizationOwnerIn is RequireOrganizationOwnerIn of the Organization of the Workspace ts,
 // which has to be by's.
-func (ms *Module) requireOrganizationOwnerIn(ctx context.Context, ts *ent.Scoped, by OrganizationOwner) error {
+func (ms *Module) requireOrganizationOwnerIn(ctx context.Context, ts *scoped.Scoped, by OrganizationOwner) error {
 	ws, err := ts.Workspace(ctx)
 	if err != nil {
 		return err

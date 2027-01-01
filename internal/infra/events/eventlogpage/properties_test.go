@@ -6,6 +6,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events/eventlogpage"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -15,7 +16,7 @@ import (
 func TestPropertiesOfGiveTheValuesThatRepeatAsExamples(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	got, err := eventlogpage.PropertiesOf(t.Context(), env.DB.Scoped(fixtures.AcmeID), "purchase")
+	got, err := eventlogpage.PropertiesOf(t.Context(), scoped.New(env.DB, fixtures.AcmeID), "purchase")
 	require.NoError(t, err)
 
 	assert.Equal(t, eventlogpage.Properties{SampledEvents: 4, Items: []eventlogpage.Property{
@@ -27,7 +28,7 @@ func TestPropertiesOfGiveTheValuesThatRepeatAsExamples(t *testing.T) {
 func TestPropertiesOfNameEveryTypeAPropertyHadTheMostFrequentPropertyFirst(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	got, err := eventlogpage.PropertiesOf(t.Context(), env.DB.Scoped(fixtures.SxCursorID), fixtures.SxCursorEventAAction)
+	got, err := eventlogpage.PropertiesOf(t.Context(), scoped.New(env.DB, fixtures.SxCursorID), fixtures.SxCursorEventAAction)
 	require.NoError(t, err)
 
 	assert.Equal(t, eventlogpage.Properties{SampledEvents: 2, Items: []eventlogpage.Property{
@@ -43,7 +44,7 @@ func TestPropertiesOfNameEveryTypeAPropertyHadTheMostFrequentPropertyFirst(t *te
 func TestPropertiesOfAnActionTheWorkspaceNeverRecordedAreNone(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	got, err := eventlogpage.PropertiesOf(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.EventGlobexAction)
+	got, err := eventlogpage.PropertiesOf(t.Context(), scoped.New(env.DB, fixtures.AcmeID), fixtures.EventGlobexAction)
 	require.NoError(t, err)
 
 	assert.Equal(t, eventlogpage.Properties{Items: []eventlogpage.Property{}}, got)

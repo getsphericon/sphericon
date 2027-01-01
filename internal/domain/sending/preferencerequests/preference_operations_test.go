@@ -10,7 +10,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/preferencerequests"
@@ -26,7 +26,7 @@ import (
 func TestPreferenceRequestFromLinkChecksProofAndDeliverability(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	scope := env.DB.Scoped(fixtures.SqConfirmerID)
+	scope := scoped.New(env.DB, fixtures.SqConfirmerID)
 	requests := testhelper.Module[*preferencerequests.Module](env)
 	target := linktarget.Unsubscribe{WorkspaceID: fixtures.SqConfirmerID, Channel: channels.Email, Destination: fixtures.ContactSqConfirmerLeftEmail}
 	link := preferencerequests.LinkInput{Target: target}
@@ -53,7 +53,7 @@ func TestPreferenceRequestFromLinkChecksProofAndDeliverability(t *testing.T) {
 
 func TestPreferenceRequestFromLinkPassesTheSpentInstanceCap(t *testing.T) {
 	env := testhelper.Setup(t)
-	scope := env.DB.Scoped(fixtures.SqConfirmerID)
+	scope := scoped.New(env.DB, fixtures.SqConfirmerID)
 	requests := testhelper.Module[*preferencerequests.Module](env)
 	link := preferencerequests.LinkInput{Target: linktarget.Unsubscribe{
 		WorkspaceID: fixtures.SqConfirmerID, Channel: channels.Email, Destination: fixtures.ContactSqConfirmerCappedEmail,
@@ -69,7 +69,7 @@ func TestPreferenceRequestFromLinkPassesTheSpentInstanceCap(t *testing.T) {
 func TestPreferenceRequestFromLinkWithNoSenderSendsNothing(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	scope := env.DB.Scoped(fixtures.FormsHeldBackID)
+	scope := scoped.New(env.DB, fixtures.FormsHeldBackID)
 	requests := testhelper.Module[*preferencerequests.Module](env)
 	target := linktarget.Unsubscribe{WorkspaceID: fixtures.FormsHeldBackID, Channel: channels.Email, Destination: fixtures.ContactFormsHeldBackKnownEmail}
 
@@ -87,7 +87,7 @@ func TestPreferenceRequestFromLinkWithNoSenderSendsNothing(t *testing.T) {
 func TestTelegramPreferenceRequestFromLinkUsesTheOriginalBot(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	scope := env.DB.Scoped(fixtures.JtTelegramID)
+	scope := scoped.New(env.DB, fixtures.JtTelegramID)
 	env.JtTelegram(t)
 	bot := env.JtTelegramB(t)
 	botID := int64(fixtures.IntegrationJtTelegramBotBID)
@@ -110,7 +110,7 @@ func TestTelegramPreferenceRequestFromLinkUsesTheOriginalBot(t *testing.T) {
 
 func TestTelegramPreferenceRequestFromLinkUsesTheOldestBindingWhenTheMessageIsGone(t *testing.T) {
 	env := testhelper.Setup(t)
-	scope := env.DB.Scoped(fixtures.JtTelegramID)
+	scope := scoped.New(env.DB, fixtures.JtTelegramID)
 	bot := env.JtTelegram(t)
 	env.JtTelegramB(t)
 	const gone = 999999
@@ -119,7 +119,7 @@ func TestTelegramPreferenceRequestFromLinkUsesTheOldestBindingWhenTheMessageIsGo
 	assert.Equal(t, []string{bot.Token}, senders)
 }
 
-func preferenceTelegramBots(t *testing.T, env *testhelper.TestEnv, scope *ent.Scoped, messageID int64) []string {
+func preferenceTelegramBots(t *testing.T, env *testhelper.TestEnv, scope *scoped.Scoped, messageID int64) []string {
 	t.Helper()
 	ctx := t.Context()
 	const destination = fixtures.BindingJtTelegramBothBotsOnADestination

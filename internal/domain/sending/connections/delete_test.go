@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/businesseventdelivery"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
@@ -19,7 +20,7 @@ import (
 
 func keptDelivery(t *testing.T, env *testhelper.TestEnv, workspaceID, id int64) *ent.BusinessEventDelivery {
 	t.Helper()
-	delivery, err := env.DB.Scoped(workspaceID).BusinessEventDelivery().Get(t.Context(), id)
+	delivery, err := scoped.New(env.DB, workspaceID).BusinessEventDelivery().Get(t.Context(), id)
 	require.NoError(t, err)
 	return delivery
 }
@@ -30,7 +31,7 @@ func TestDeletingAConnectionDiscardsItsWaitingAndFailedDeliveries(t *testing.T) 
 	env := testhelper.Setup(t)
 	stores := testhelper.Module[*connections.Module](env)
 
-	require.NoError(t, stores.Delete(t.Context(), env.DB.Scoped(fixtures.InitechID), fixtures.ConnectionInitechFormerStoreID))
+	require.NoError(t, stores.Delete(t.Context(), scoped.New(env.DB, fixtures.InitechID), fixtures.ConnectionInitechFormerStoreID))
 
 	for id, outcomes := range map[int64][]businesseventprocessing.OperationOutcome{
 		fixtures.BusinessEventDeliveryFormerWaitingID: {businesseventprocessing.OperationDiscarded},
@@ -60,7 +61,7 @@ func TestDeletingAConnectionLeavesItsSettledDeliveries(t *testing.T) {
 	stores := testhelper.Module[*connections.Module](env)
 	before := keptDelivery(t, env, fixtures.InitechID, fixtures.BusinessEventDeliveryFormerAppliedID)
 
-	require.NoError(t, stores.Delete(t.Context(), env.DB.Scoped(fixtures.InitechID), fixtures.ConnectionInitechFormerStoreID))
+	require.NoError(t, stores.Delete(t.Context(), scoped.New(env.DB, fixtures.InitechID), fixtures.ConnectionInitechFormerStoreID))
 
 	delivery := keptDelivery(t, env, fixtures.InitechID, fixtures.BusinessEventDeliveryFormerAppliedID)
 	assert.Equal(t, businesseventprocessing.Applied, delivery.ProcessingState)
@@ -72,7 +73,7 @@ func TestDeletingAConnectionDiscardsItsUnresolvedReferences(t *testing.T) {
 	env := testhelper.Setup(t)
 	stores := testhelper.Module[*connections.Module](env)
 
-	require.NoError(t, stores.Delete(t.Context(), env.DB.Scoped(fixtures.InitechID), fixtures.ConnectionInitechFormerStoreID))
+	require.NoError(t, stores.Delete(t.Context(), scoped.New(env.DB, fixtures.InitechID), fixtures.ConnectionInitechFormerStoreID))
 
 	delivery := keptDelivery(t, env, fixtures.InitechID, fixtures.BusinessEventDeliveryFormerReferenceID)
 	assert.Equal(t, businesseventprocessing.Discarded, delivery.ProcessingState)
@@ -85,7 +86,7 @@ func TestDeletingAConnectionSettlesItsUnacknowledgedConflicts(t *testing.T) {
 	env := testhelper.Setup(t)
 	stores := testhelper.Module[*connections.Module](env)
 
-	require.NoError(t, stores.Delete(t.Context(), env.DB.Scoped(fixtures.InitechID), fixtures.ConnectionInitechFormerStoreID))
+	require.NoError(t, stores.Delete(t.Context(), scoped.New(env.DB, fixtures.InitechID), fixtures.ConnectionInitechFormerStoreID))
 
 	delivery := keptDelivery(t, env, fixtures.InitechID, fixtures.BusinessEventDeliveryFormerConflictID)
 	assert.Equal(t, businesseventprocessing.Conflict, delivery.ProcessingState)
@@ -99,7 +100,7 @@ func TestTheSweepEndsTheDeliveriesOfADeletedConnection(t *testing.T) {
 	clock := testhelper.NewClock(time.Now())
 	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
 	stores := testhelper.Module[*connections.Module](env)
-	s := env.DB.Scoped(fixtures.InitechID)
+	s := scoped.New(env.DB, fixtures.InitechID)
 	ids := []int64{
 		fixtures.BusinessEventDeliveryFormerWaitingID, fixtures.BusinessEventDeliveryFormerFailedID, fixtures.BusinessEventDeliveryFormerConflictID,
 	}
@@ -129,8 +130,8 @@ func TestARefusedDeletionOfAConnectionKeepsItsDeliveries(t *testing.T) {
 	stores := testhelper.Module[*connections.Module](env)
 
 	// test writes: the refused deletion is the operation under test.
-	inUse := stores.Delete(t.Context(), env.DB.Scoped(fixtures.InitechID), fixtures.ConnectionInitechStoreID)
-	foreign := stores.Delete(t.Context(), env.DB.Scoped(fixtures.GlobexID), fixtures.ConnectionInitechFormerStoreID)
+	inUse := stores.Delete(t.Context(), scoped.New(env.DB, fixtures.InitechID), fixtures.ConnectionInitechStoreID)
+	foreign := stores.Delete(t.Context(), scoped.New(env.DB, fixtures.GlobexID), fixtures.ConnectionInitechFormerStoreID)
 
 	require.ErrorContains(t, inUse, "connection in use")
 	require.ErrorIs(t, foreign, connections.ErrNotFound)

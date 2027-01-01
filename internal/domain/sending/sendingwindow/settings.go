@@ -10,6 +10,7 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	entwindow "github.com/getsphericon/sphericon/ent/sendingwindow"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/contactbounds"
@@ -233,7 +234,7 @@ func WithoutFallback(rows []Setting) []Setting {
 
 // Settings reads the windows of the scoped Workspace in the order Channel then country (the
 // Channel's own row first): its rows, and the Default of each Channel it holds no own row on.
-func (m *Module) Settings(ctx context.Context, s *ent.Scoped) ([]Setting, error) {
+func (m *Module) Settings(ctx context.Context, s *scoped.Scoped) ([]Setting, error) {
 	rows, err := s.SendingWindow().Query().
 		Order(entwindow.ByChannel(), entwindow.ByCountry(entsql.OrderNullsFirst())).All(ctx)
 	if err != nil {
@@ -249,7 +250,7 @@ func settingOf(r *ent.SendingWindow) Setting {
 
 // ReplaceIn deletes the scoped Workspace's windows and writes windows in their place, on ts, the
 // transaction of the replacement. windows are those Check answered.
-func (m *Module) ReplaceIn(ctx context.Context, ts *ent.Scoped, windows []Setting) error {
+func (m *Module) ReplaceIn(ctx context.Context, ts *scoped.Scoped, windows []Setting) error {
 	if _, err := ts.SendingWindow().Delete().Exec(ctx); err != nil {
 		return fmt.Errorf("delete the sending windows: %w", err)
 	}
@@ -288,7 +289,7 @@ func Hours(r *ent.SendingWindow) []window.OpenHours {
 
 // withHours is the create c with the hours of each day the window is open on; a day hours do not
 // list stays closed (its columns null).
-func withHours(c *ent.SendingWindowScopedCreate, hours []window.OpenHours) *ent.SendingWindowScopedCreate {
+func withHours(c *scoped.SendingWindowScopedCreate, hours []window.OpenHours) *scoped.SendingWindowScopedCreate {
 	for _, h := range hours {
 		switch h.Day {
 		case localcalendar.Monday:

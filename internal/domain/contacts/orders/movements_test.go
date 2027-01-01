@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/money"
@@ -85,11 +86,11 @@ func (s *soukShop) record(in orders.OrderEvent, credit *lastclick.Click) {
 func (s *soukShop) recordWith(ctx context.Context, in orders.OrderEvent, credit *lastclick.Click) {
 	s.t.Helper()
 	m := testhelper.Module[*orders.Module](s.env)
-	scoped := s.env.DB.Scoped(s.ws)
+	scope := scoped.New(s.env.DB, s.ws)
 	// test writes: Prepare is the operation under test: every caller asserts the movements the order Events make
-	require.NoError(s.t, m.Prepare(ctx, scoped, in))
+	require.NoError(s.t, m.Prepare(ctx, scope, in))
 	// test writes: Record is the operation under test: every caller asserts the movements the order Events make
-	require.NoError(s.t, m.Record(ctx, scoped, in, credit))
+	require.NoError(s.t, m.Record(ctx, scope, in, credit))
 }
 
 // week is Souk's revenue over its last 7 Report days.
@@ -103,7 +104,7 @@ func (s *soukShop) over(n int) *orders.WorkspaceRevenue {
 	s.t.Helper()
 	days := reportday.Trailing(s.noon, time.UTC, n)
 	got, err := testhelper.Module[*orders.Revenues](s.env).WorkspaceRevenueOver(s.t.Context(),
-		s.env.DB.Scoped(s.ws), days, days.Steps())
+		scoped.New(s.env.DB, s.ws), days, days.Steps())
 	require.NoError(s.t, err)
 	return got
 }
@@ -331,7 +332,7 @@ func TestTheAttributionWindowStartsItsDaysBeforeTheOrder(t *testing.T) {
 	env := testhelper.Setup(t)
 	orderedAt := time.Date(2026, 3, 10, 15, 30, 0, 0, time.UTC)
 
-	got, err := testhelper.Module[*orders.Module](env).WindowStart(t.Context(), env.DB.Scoped(fixtures.SoukID), orderedAt)
+	got, err := testhelper.Module[*orders.Module](env).WindowStart(t.Context(), scoped.New(env.DB, fixtures.SoukID), orderedAt)
 
 	require.NoError(t, err)
 	assert.Equal(t, time.Date(2026, 3, 3, 15, 30, 0, 0, time.UTC), got)

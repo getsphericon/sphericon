@@ -11,6 +11,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/integration"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/whatsapptemplate"
@@ -172,7 +173,7 @@ func checkRendered(content WhatsAppContent, msg messaging.WhatsAppMessage) error
 // its Destination.
 type whatsAppChannel struct{ m *Module }
 
-func (whatsAppChannel) adapter(ctx context.Context, s *ent.Scoped, routes *Routing, integ *ent.Integration) (Adapter, error) {
+func (whatsAppChannel) adapter(ctx context.Context, s *scoped.Scoped, routes *Routing, integ *ent.Integration) (Adapter, error) {
 	if routes.phones == nil {
 		return nil, messaging.ErrNoProvider
 	}
@@ -183,13 +184,13 @@ func (whatsAppChannel) adapter(ctx context.Context, s *ent.Scoped, routes *Routi
 	return whatsAppAdapter{sender: sender}, nil
 }
 
-func (whatsAppChannel) targets(_ context.Context, _ *ent.Scoped, _ Request, _ Route, dest string) ([]target, error) {
+func (whatsAppChannel) targets(_ context.Context, _ *scoped.Scoped, _ Request, _ Route, dest string) ([]target, error) {
 	return destinationTarget(dest), nil
 }
 
 // unreachable is never reached: Meta's refusals of a number are ambiguous and suppress nothing
 // (ADR 0077).
-func (whatsAppChannel) unreachable(context.Context, *ent.Scoped, *send, target, int64) (skipreason.Reason, error) {
+func (whatsAppChannel) unreachable(context.Context, *scoped.Scoped, *send, target, int64) (skipreason.Reason, error) {
 	return "", errors.New("outbound: whatsapp suppresses no number")
 }
 
@@ -197,7 +198,7 @@ func (whatsAppChannel) unreachable(context.Context, *ent.Scoped, *send, target, 
 // same refusal of a send holds it: the Connection for a refusal of the account, the Integration
 // alone for one of the number (ADR 0079, ADR 0403). Every other refusal holds nothing. integ is read
 // with its provider state and its Connection's.
-func (m *Module) HoldRefusedWhatsApp(ctx context.Context, s *ent.Scoped, integ *ent.Integration, refusal messaging.WhatsAppRefusal) error {
+func (m *Module) HoldRefusedWhatsApp(ctx context.Context, s *scoped.Scoped, integ *ent.Integration, refusal messaging.WhatsAppRefusal) error {
 	err := whatsAppAdapter{}.classify(&messaging.WhatsAppError{Refusal: refusal})
 	switch {
 	case heldBy(err) != holdreason.ProviderRefused:
@@ -209,7 +210,7 @@ func (m *Module) HoldRefusedWhatsApp(ctx context.Context, s *ent.Scoped, integ *
 }
 
 // optedOut records the Channel-wide opt-out of a person Meta says stopped marketing messages.
-func (c whatsAppChannel) optedOut(ctx context.Context, s *ent.Scoped, _ int64, stop stopObservation) error {
+func (c whatsAppChannel) optedOut(ctx context.Context, s *scoped.Scoped, _ int64, stop stopObservation) error {
 	return c.m.bus.PublishIn(ctx, s, &sendingevents.WhatsAppStopObserved{WorkspaceID: s.WorkspaceID(), Phone: stop.to.dest, Via: events.UnsubscribedByRefusedSend, DedupID: fmt.Sprintf("whatsapp-send:%d/opted-out", stop.msg.ID), ObservedAt: stop.at})
 }
 
@@ -227,7 +228,7 @@ func whatsAppContentOf(content Content) (WhatsAppContent, error) {
 // render renders each value for one recipient, with the bindings and bounds of SMS, and puts short
 // tracked links in place of the links they carry (shortenLinks). A value that does not render,
 // comes to nothing, or is no https URL where one is needed is the message's own failure.
-func (c whatsAppChannel) render(ctx context.Context, s *ent.Scoped, in rendering, tracked bool) (any, error) {
+func (c whatsAppChannel) render(ctx context.Context, s *scoped.Scoped, in rendering, tracked bool) (any, error) {
 	content, err := whatsAppContentOf(in.req.Content)
 	if err != nil {
 		return nil, err
@@ -254,7 +255,7 @@ func (c whatsAppChannel) render(ctx context.Context, s *ent.Scoped, in rendering
 // none. On a send it opts the number out of the message's source alone (ADR 0121), as on SMS. A Test
 // send has no source: its link is the inert one, which unsubscribes no one, since Meta takes no
 // empty value.
-func (c whatsAppChannel) bindUnsubscribe(ctx context.Context, s *ent.Scoped, in rendering, content WhatsAppContent, vars map[string]any) (string, error) {
+func (c whatsAppChannel) bindUnsubscribe(ctx context.Context, s *scoped.Scoped, in rendering, content WhatsAppContent, vars map[string]any) (string, error) {
 	sources := lo.Map(content.expressions(), func(e whatsAppExpression, _ int) string { return e.source })
 	text := strings.Join(sources, "\n")
 	if !emailrender.UsedFooterTags(text).Unsubscribe {
@@ -303,7 +304,7 @@ type whatsAppLinks struct {
 // Meta appends the suffix to the template's URL, so nothing else would open the destination. Its
 // click records nothing, as the message is not tracked. An untracked message with no id is a Path
 // preview's, which stores no link: its links stay as written.
-func (c whatsAppChannel) shortenLinks(ctx context.Context, s *ent.Scoped, of whatsAppLinks, msg *messaging.WhatsAppMessage) error {
+func (c whatsAppChannel) shortenLinks(ctx context.Context, s *scoped.Scoped, of whatsAppLinks, msg *messaging.WhatsAppMessage) error {
 	if c.m.tracker == nil || !of.tracked && len(msg.Buttons) == 0 {
 		return nil
 	}
@@ -371,7 +372,7 @@ type whatsAppAdapter struct{ sender messaging.WhatsAppSender }
 // DeliversOutside: a number's messages reach WhatsApp.
 func (whatsAppAdapter) DeliversOutside() bool { return true }
 
-func (whatsAppAdapter) prepare(_ context.Context, _ *ent.Scoped, content Content) (sendAs, holdreason.Reason, error) {
+func (whatsAppAdapter) prepare(_ context.Context, _ *scoped.Scoped, content Content) (sendAs, holdreason.Reason, error) {
 	_, err := whatsAppContentOf(content)
 	return sendAs{}, "", err
 }
@@ -426,7 +427,7 @@ var (
 )
 
 // whatsAppSender is the WhatsApp Integration id as it is kept.
-func whatsAppSender(ctx context.Context, s *ent.Scoped, id int64) (*ent.Integration, error) {
+func whatsAppSender(ctx context.Context, s *scoped.Scoped, id int64) (*ent.Integration, error) {
 	integ, err := s.Integration().Query().
 		Where(integration.ID(id), integration.ChannelEQ(channels.WhatsApp), integration.DiscardedAtIsNil()).
 		Only(ctx)
@@ -455,7 +456,7 @@ type SendWhatsAppTestInput struct {
 // Send-eligibility, records no Outbound message and nothing on a Contact, and holds nothing: a
 // refusal of Meta, an unavailable template among them, is the author's ErrTestRefused with the
 // reason.
-func (m *Module) SendWhatsAppTest(ctx context.Context, s *ent.Scoped, in SendWhatsAppTestInput) error {
+func (m *Module) SendWhatsAppTest(ctx context.Context, s *scoped.Scoped, in SendWhatsAppTestInput) error {
 	content, integrationID := in.Content, in.IntegrationID
 	if in.EmailOnly {
 		return ErrTestOtherPhone
@@ -518,7 +519,7 @@ func whatsAppPreviewOf(msg messaging.WhatsAppMessage) WhatsAppPreview {
 // WhatsAppTemplates is every template of the WhatsApp Integration integrationID, read from Meta
 // now, each button marked with whether it unsubscribes and whether a link in its suffix is tracked. An integration that is not there, deleted or of another Channel is ErrNoWhatsAppSender; a
 // refusal of Meta is ErrTemplatesUnread with the reason.
-func (m *Module) WhatsAppTemplates(ctx context.Context, s *ent.Scoped, integrationID int64) ([]messaging.WhatsAppTemplate, error) {
+func (m *Module) WhatsAppTemplates(ctx context.Context, s *scoped.Scoped, integrationID int64) ([]messaging.WhatsAppTemplate, error) {
 	integ, err := whatsAppSender(ctx, s, integrationID)
 	if err != nil {
 		return nil, err
@@ -549,7 +550,7 @@ func (m *Module) WhatsAppTemplates(ctx context.Context, s *ent.Scoped, integrati
 
 // OfferedWhatsAppTemplates is the templates of WhatsAppTemplates that a new message can be written
 // with (messaging.WhatsAppTemplate.Offered).
-func (m *Module) OfferedWhatsAppTemplates(ctx context.Context, s *ent.Scoped, integrationID int64) ([]messaging.WhatsAppTemplate, error) {
+func (m *Module) OfferedWhatsAppTemplates(ctx context.Context, s *scoped.Scoped, integrationID int64) ([]messaging.WhatsAppTemplate, error) {
 	templates, err := m.WhatsAppTemplates(ctx, s, integrationID)
 	if err != nil {
 		return nil, err
@@ -570,7 +571,7 @@ func markOptOutButtons(templates []messaging.WhatsAppTemplate) {
 
 // markTrackedSuffixes sets TracksSuffix on the buttons of templates, and what each does with the
 // unsubscribe link, by the rules a send follows (trackedPrefix, whatsapptemplate.UnsubscribeFit).
-func (m *Module) markTrackedSuffixes(ctx context.Context, s *ent.Scoped, templates []messaging.WhatsAppTemplate) error {
+func (m *Module) markTrackedSuffixes(ctx context.Context, s *scoped.Scoped, templates []messaging.WhatsAppTemplate) error {
 	if m.tracker == nil {
 		return nil
 	}

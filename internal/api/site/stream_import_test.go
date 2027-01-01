@@ -21,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/connectionimportstream"
 	"github.com/getsphericon/sphericon/ent/connectionsyncrun"
 	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -123,7 +124,7 @@ func (e *tideEnv) workIn(ctx context.Context, workspaceID, connectionID int64, s
 	queue := connections.StreamReadArgs{}.InsertOpts().Queue
 	ctx = providerexecutor.InWorkers(ctx, queue, jobs.Queues()[queue].MaxWorkers)
 	// test writes: the job is the operation under test
-	return testhelper.Module[*connections.Module](e.TestEnv).WorkStream(ctx, e.DB.Scoped(workspaceID),
+	return testhelper.Module[*connections.Module](e.TestEnv).WorkStream(ctx, scoped.New(e.DB, workspaceID),
 		connections.ImportTarget{ConnectionID: connectionID, StreamID: stream}, e.clock.Now().Add(time.Minute))
 }
 
@@ -461,7 +462,7 @@ func TestAStreamImportYieldsAtItsTimeLimit(t *testing.T) {
 	target := connections.ImportTarget{ConnectionID: fixtures.ConnectionTidewaterStartedDeskID, StreamID: "closures"}
 
 	// test writes: the job is the operation under test
-	outcome := testhelper.Module[*connections.Module](env.TestEnv).WorkStream(t.Context(), env.DB.Scoped(fixtures.TidewaterID), target, env.clock.Now())
+	outcome := testhelper.Module[*connections.Module](env.TestEnv).WorkStream(t.Context(), scoped.New(env.DB, fixtures.TidewaterID), target, env.clock.Now())
 
 	assert.Equal(t, jobrun.Outcome{Yield: true}, outcome)
 	assert.Equal(t, []string{""}, desk.reads)

@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/order"
 	"github.com/getsphericon/sphericon/ent/orderfactidentity"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/eventintake"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -50,7 +51,7 @@ type financialInput struct {
 	conflict disagreement
 }
 
-func inspect(ctx context.Context, s *ent.Scoped, ev *events.CollectedEvent) (financialInput, error) {
+func inspect(ctx context.Context, s *scoped.Scoped, ev *events.CollectedEvent) (financialInput, error) {
 	var input financialInput
 	p, err := Parse(ev.Action, ev.Properties, nil)
 	if err != nil {
@@ -156,7 +157,7 @@ func (input *financialInput) differs(binding *ent.OrderFactIdentity, fallback st
 
 // An accepted completion supplies the currency even before its Order has been projected: its
 // binding is among those already read, and only without one is the Order itself read.
-func currencyOfOrder(ctx context.Context, s *ent.Scoped, orderID, originID, orderKey string, bindings []*ent.OrderFactIdentity) (string, error) {
+func currencyOfOrder(ctx context.Context, s *scoped.Scoped, orderID, originID, orderKey string, bindings []*ent.OrderFactIdentity) (string, error) {
 	if binding, ok := lo.Find(bindings, func(b *ent.OrderFactIdentity) bool { return b.IdentityKey == orderKey }); ok {
 		return binding.Currency, nil
 	}

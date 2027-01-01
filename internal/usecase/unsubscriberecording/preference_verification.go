@@ -5,7 +5,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/kernel/destinationproof"
@@ -16,7 +16,7 @@ import (
 
 // verifyPreference reads the authenticated Destination of a link and proves possession if its
 // message was sent there recently (outboundmessages.PreferenceProof).
-func (u *PreferencePage) verifyPreference(ctx context.Context, scope *ent.Scoped, link messagetoken.UnsubLink) (linktarget.Unsubscribe, destinationproof.Proof, error) {
+func (u *PreferencePage) verifyPreference(ctx context.Context, scope *scoped.Scoped, link messagetoken.UnsubLink) (linktarget.Unsubscribe, destinationproof.Proof, error) {
 	target := link.Target()
 	if err := target.RequireWorkspace(scope.WorkspaceID()); err != nil {
 		return linktarget.Unsubscribe{}, destinationproof.Proof{}, err

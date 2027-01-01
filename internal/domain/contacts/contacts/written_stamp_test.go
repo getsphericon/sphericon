@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
@@ -27,7 +28,7 @@ func update(in contacts.UpdateInput) write {
 	return func(ctx context.Context, env *testhelper.TestEnv, id int64) error {
 		in.Origin = createdvia.Manual
 		// test writes: the edit is the operation under test: every caller asserts what it does to the stamp
-		_, err := testhelper.Module[*contacts.Module](env).Update(ctx, env.DB.Scoped(fixtures.AcmeID), id, in)
+		_, err := testhelper.Module[*contacts.Module](env).Update(ctx, scoped.New(env.DB, fixtures.AcmeID), id, in)
 		return err
 	}
 }
@@ -35,7 +36,7 @@ func update(in contacts.UpdateInput) write {
 func applyTag(name string) write {
 	return func(ctx context.Context, env *testhelper.TestEnv, id int64) error {
 		// test writes: the apply is the operation under test: every caller asserts what it does to the stamp
-		_, err := testhelper.Module[*contacts.Module](env).ApplyTag(ctx, env.DB.Scoped(fixtures.AcmeID), id, name)
+		_, err := testhelper.Module[*contacts.Module](env).ApplyTag(ctx, scoped.New(env.DB, fixtures.AcmeID), id, name)
 		return err
 	}
 }
@@ -43,7 +44,7 @@ func applyTag(name string) write {
 func removeTag(name string) write {
 	return func(ctx context.Context, env *testhelper.TestEnv, id int64) error {
 		// test writes: the removal is the operation under test: every caller asserts what it does to the stamp
-		return testhelper.Module[*contacts.Module](env).RemoveTag(ctx, env.DB.Scoped(fixtures.AcmeID), id, name)
+		return testhelper.Module[*contacts.Module](env).RemoveTag(ctx, scoped.New(env.DB, fixtures.AcmeID), id, name)
 	}
 }
 
@@ -57,10 +58,10 @@ func TestAChangeOfWhatAFeedCopiesOfAContactStampsIt(t *testing.T) {
 		"tagged":      applyTag(fixtures.TagUnusedName),
 		"untag":       removeTag(fixtures.TagVipName),
 		"tagall": func(ctx context.Context, env *testhelper.TestEnv, id int64) error {
-			return testhelper.Module[*contacts.Module](env).ApplyTagToAll(ctx, env.DB.Scoped(fixtures.AcmeID), []int64{id}, fixtures.TagUnusedName)
+			return testhelper.Module[*contacts.Module](env).ApplyTagToAll(ctx, scoped.New(env.DB, fixtures.AcmeID), []int64{id}, fixtures.TagUnusedName)
 		},
 		"untagall": func(ctx context.Context, env *testhelper.TestEnv, id int64) error {
-			return testhelper.Module[*contacts.Module](env).RemoveTagFromAll(ctx, env.DB.Scoped(fixtures.AcmeID), []int64{id}, fixtures.TagVipName)
+			return testhelper.Module[*contacts.Module](env).RemoveTagFromAll(ctx, scoped.New(env.DB, fixtures.AcmeID), []int64{id}, fixtures.TagVipName)
 		},
 	} {
 		t.Run(name, func(t *testing.T) {

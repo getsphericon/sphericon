@@ -9,8 +9,8 @@ import (
 
 	"github.com/samber/lo"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/trackingattempts"
@@ -38,7 +38,7 @@ type Subject struct {
 // EraseSubject deletes the subject's Tracking attempts (ADR 0021): those of the Contact, those of
 // its Visitors, those that name its phone or one of its addresses, and, of those that name no
 // Contact, those of its subject id. Run it inside the Erasure's transaction.
-func (m *Module) EraseSubject(ctx context.Context, s *ent.Scoped, subj Subject) error {
+func (m *Module) EraseSubject(ctx context.Context, s *scoped.Scoped, subj Subject) error {
 	var matches []predicate.TrackingAttempt
 	if subj.ContactID != 0 {
 		matches = append(matches, trackingattempt.ContactID(subj.ContactID))

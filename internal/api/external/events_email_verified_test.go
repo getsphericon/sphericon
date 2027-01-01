@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -24,7 +25,7 @@ func TestAnEventThatCreatesAContactVerifiesNothing(t *testing.T) {
 	err := send()
 	require.NoError(t, err)
 
-	created, err := env.DB.Scoped(fixtures.AcmeID).Contact().Query().Where(contact.SubjectID("event-created")).Only(t.Context())
+	created, err := scoped.New(env.DB, fixtures.AcmeID).Contact().Query().Where(contact.SubjectID("event-created")).Only(t.Context())
 	require.NoError(t, err)
 	assert.Nil(t, created.EmailVerifiedAt)
 }

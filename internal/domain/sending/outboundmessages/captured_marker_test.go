@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
@@ -44,7 +45,7 @@ func TestASendThroughASenderThatKeepsItsMailIsMarkedCapturedOnEverySurface(t *te
 
 	for _, req := range requests {
 		surface := string(req.Kind())
-		res, err := m.Send(ctx, env.DB.Scoped(fixtures.AcmeID), req)
+		res, err := m.Send(ctx, scoped.New(env.DB, fixtures.AcmeID), req)
 		require.NoError(t, err, surface)
 		require.Equal(t, outboundmessages.Sent, res.Outcome, surface)
 
@@ -62,7 +63,7 @@ func TestASendThroughASenderThatDeliversOutsideIsNotMarkedCaptured(t *testing.T)
 
 	req := transactional("cap:out", "a@example.com")
 	req = sentFrom(req, "noreply@mail.acme.com") // fixture domain id 1: verified
-	res, err := m.Send(ctx, env.DB.Scoped(fixtures.AcmeID), req)
+	res, err := m.Send(ctx, scoped.New(env.DB, fixtures.AcmeID), req)
 	require.NoError(t, err)
 
 	assert.False(t, env.Unscoped.OutboundMessage.GetX(ctx, res.MessageID).Captured)

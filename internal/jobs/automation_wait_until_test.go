@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -35,7 +36,7 @@ func waitUntilEnv(t *testing.T, at time.Time) (*testhelper.TestEnv, *testhelper.
 func enrollInWaitUntil(t *testing.T, env *testhelper.TestEnv, clock *testhelper.Clock, contactID int64) int64 {
 	t.Helper()
 	// test writes: the trigger Event at the clock's moment is the entry into the Wait until that its one test asserts
-	err := testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), env.DB.Scoped(fixtures.AcmeID), testhelper.PublishedAutomationOccurrence(t.Context(), t, env, fixtures.AcmeID, automations.OnEventInput{
+	err := testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), scoped.New(env.DB, fixtures.AcmeID), testhelper.PublishedAutomationOccurrence(t.Context(), t, env, fixtures.AcmeID, automations.OnEventInput{
 		ContactID: contactID,
 		Event:     automations.Event{Action: triggerOf(t, env, fixtures.AutomationJobsWaitUntilID), OccurredAt: clock.Now()},
 	}))
@@ -104,7 +105,7 @@ func TestAWaitUntilOfAContactWithNoZoneReadsTheWorkspaceTimeZone(t *testing.T) {
 	env, clock := waitUntilEnv(t, time.Date(2027, time.January, 15, 18, 0, 0, 0, berlin))
 	ctx := t.Context()
 	// test writes: the entry is the operation under test: the Wait until computes its due moment in the zone of the Workspace as the Enrollment reaches it.
-	err := testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, env.DB.Scoped(fixtures.JeBerlinID), testhelper.PublishedAutomationOccurrence(t.Context(), t, env, fixtures.JeBerlinID, automations.OnEventInput{
+	err := testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, scoped.New(env.DB, fixtures.JeBerlinID), testhelper.PublishedAutomationOccurrence(t.Context(), t, env, fixtures.JeBerlinID, automations.OnEventInput{
 		ContactID: fixtures.ContactJeBerlinBeaID,
 		Event:     automations.Event{Action: triggerOf(t, env, fixtures.AutomationJeBerlinWaitUntilID), OccurredAt: clock.Now()},
 	}))
@@ -130,7 +131,7 @@ func TestAContactsTimeZoneChangedDuringAWaitUntilDoesNotMoveIt(t *testing.T) {
 
 	held := env.Unscoped.Contact.GetX(ctx, fixtures.ContactJlWaitUntilLiamID)
 	// test writes: the change of the Contact's time zone during the wait is the operation under test: it must not move the due moment.
-	_, err := testhelper.Module[*contacts.Module](env).Update(ctx, env.DB.Scoped(fixtures.JlWaitUntilID), held.ID, contacts.UpdateInput{Origin: createdvia.Manual, Revision: new(held.Revision), TimeZone: patch.Set("Asia/Tokyo")})
+	_, err := testhelper.Module[*contacts.Module](env).Update(ctx, scoped.New(env.DB, fixtures.JlWaitUntilID), held.ID, contacts.UpdateInput{Origin: createdvia.Manual, Revision: new(held.Revision), TimeZone: patch.Set("Asia/Tokyo")})
 	require.NoError(t, err)
 	clock.Set(monday)
 	env.RunQueuedSteps(t, stepper)
@@ -150,7 +151,7 @@ func TestAnExitEventDuringAWaitUntilEndsTheEnrollmentThere(t *testing.T) {
 	clock.Set(time.Date(2027, time.January, 16, 10, 0, 0, 0, newYork))
 
 	// test writes: the exit Event during the wait is the operation under test: it ends the Enrollment on the Wait until.
-	err := testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, env.DB.Scoped(fixtures.JlWaitUntilID), testhelper.PublishedAutomationOccurrence(ctx, t, env, fixtures.JlWaitUntilID, automations.OnEventInput{
+	err := testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, scoped.New(env.DB, fixtures.JlWaitUntilID), testhelper.PublishedAutomationOccurrence(ctx, t, env, fixtures.JlWaitUntilID, automations.OnEventInput{
 		ContactID: fixtures.ContactJlWaitUntilLiamID,
 		Event:     automations.Event{Action: "job_wait_until_left", OccurredAt: clock.Now()},
 	}))

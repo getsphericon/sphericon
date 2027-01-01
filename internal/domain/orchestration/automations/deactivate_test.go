@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/automationsteprecord"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events/orchestrationevents"
@@ -42,7 +43,7 @@ func TestDeactivateEndsEveryActiveEnrollment(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*automations.Module](env)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	waiting := []int64{fixtures.AutomationRunWelcomeWaitingID, fixtures.AutomationRunWelcomeWaitingLaterID, fixtures.AutomationRunFenceWelcomeAliceID}
 	finished := []int64{fixtures.AutomationRunWelcomeCompletedID, fixtures.AutomationRunWelcomeExitedID}
 	before := lo.Map(env.Unscoped.AutomationRun.Query().Where(automationrun.IDIn(finished...)).Order(ent.Asc(automationrun.FieldID)).AllX(ctx), func(r *ent.AutomationRun, _ int) ended { return endOf(r) })
@@ -72,7 +73,7 @@ func TestDeactivateLeavesAGoalReachedEnrollmentAlone(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*automations.Module](env)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	runID, contactID := recoveryRun(t, env)
 	handEvent(t, env, contactID, recoveryGoal, time.Now())
 	reached := env.Unscoped.AutomationRun.GetX(ctx, runID)
@@ -90,7 +91,7 @@ func TestDeactivatingAnInactiveAutomationEndsNothing(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*automations.Module](env)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	_, err := m.Deactivate(ctx, s, fixtures.AutomationWelcomeSeriesID)
 	require.NoError(t, err)
 
@@ -106,7 +107,7 @@ func TestTheReportCountsDeactivatedEnrollmentsAsExitedToday(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*automations.Module](env)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	read := func() automations.Results {
 		report, err := testhelper.Module[*automations.Reports](env).ReportOf(ctx, s, fixtures.AutomationWelcomeSeriesID, automations.ReportInput{Period: reportday.Last(7)})
 		require.NoError(t, err)
@@ -131,10 +132,10 @@ func TestDeactivateEndsAnEnrollmentAsAnExitDoes(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*automations.Module](env)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	exitedByExit, endedByDeactivate := int64(fixtures.AutomationRunWelcomeWaitingID), int64(fixtures.AutomationRunWelcomeWaitingLaterID)
 	contact := env.Unscoped.AutomationRun.GetX(ctx, exitedByExit).ContactID
-	require.NoError(t, env.Bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+	require.NoError(t, env.Bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		did, err := m.Exit(ctx, ts, fixtures.AutomationWelcomeSeriesID, contact)
 		assert.True(t, did)
 		return err
@@ -187,7 +188,7 @@ func TestDeactivateSkipsAnEnrollmentErasedMeanwhile(t *testing.T) {
 		})
 	})
 
-	off, err := m.Deactivate(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.AutomationWelcomeSeriesID)
+	off, err := m.Deactivate(ctx, scoped.New(env.DB, fixtures.AcmeID), fixtures.AutomationWelcomeSeriesID)
 
 	require.NoError(t, err)
 	assert.Equal(t, 2, off.Ended, "the Enrollment erased meanwhile is not counted")

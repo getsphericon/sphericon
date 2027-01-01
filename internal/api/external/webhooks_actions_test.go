@@ -14,6 +14,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
@@ -69,7 +70,7 @@ func signedReceiver(t *testing.T, status int) (*testhelper.TestEnv, *testhelper.
 // storedSecrets are the secrets an endpoint of Acme signs with, opened.
 func storedSecrets(t *testing.T, env *testhelper.TestEnv, id int64) []string {
 	t.Helper()
-	e, err := testhelper.Module[*webhookendpoints.Module](env).Get(t.Context(), env.DB.Scoped(fixtures.AcmeID), id)
+	e, err := testhelper.Module[*webhookendpoints.Module](env).Get(t.Context(), scoped.New(env.DB, fixtures.AcmeID), id)
 	require.NoError(t, err)
 	return []string{e.Secret, e.PreviousSecret}
 }

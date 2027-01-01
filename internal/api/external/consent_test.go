@@ -13,6 +13,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
@@ -35,7 +36,7 @@ func eligible(t *testing.T, env *testhelper.TestEnv, dest string, mode eligibili
 // eligibleIn is Send eligibility of a Destination in the Workspace.
 func eligibleIn(t *testing.T, env *testhelper.TestEnv, workspaceID int64, channel channels.Channel, dest string, mode eligibility.Mode) eligibility.Decision {
 	t.Helper()
-	d, err := eligibility.New().Check(t.Context(), env.DB.Scoped(workspaceID), eligibility.CheckInput{Channel: channel, Destination: dest, Mode: mode})
+	d, err := eligibility.New().Check(t.Context(), scoped.New(env.DB, workspaceID), eligibility.CheckInput{Channel: channel, Destination: dest, Mode: mode})
 	require.NoError(t, err)
 	return d
 }
@@ -55,7 +56,7 @@ func TestExternalSuppressionsCreateNarrowsEligibility(t *testing.T) {
 	created := createdAnswer.Response
 	assert.Equal(t, fixtures.ContactAliceEmail, created.Destination)
 	assert.Equal(t, externalapi.SuppressionReasonManual, created.Reason)
-	row, err := env.DB.Scoped(fixtures.AcmeID).Suppression().Query().Where(suppression.DestinationEQ(fixtures.ContactAliceEmail)).Only(t.Context())
+	row, err := scoped.New(env.DB, fixtures.AcmeID).Suppression().Query().Where(suppression.DestinationEQ(fixtures.ContactAliceEmail)).Only(t.Context())
 	require.NoError(t, err)
 	assert.Equal(t, entityIDString(row.ID), created.ID, "the answer names the row it stored")
 
@@ -77,7 +78,7 @@ func TestExternalSuppressionsCreateSuppressesANumberOnSMS(t *testing.T) {
 	created := createdAnswer.Response
 	assert.Equal(t, externalapi.SuppressionChannelSMS, created.Channel)
 	assert.Equal(t, "+14155550132", created.Destination)
-	rows, err := env.DB.Scoped(fixtures.AcmeID).Suppression().Query().Where(suppression.DestinationEQ("+14155550132")).All(t.Context())
+	rows, err := scoped.New(env.DB, fixtures.AcmeID).Suppression().Query().Where(suppression.DestinationEQ("+14155550132")).All(t.Context())
 	require.NoError(t, err)
 	stored := lo.Map(rows, func(r *ent.Suppression, _ int) string {
 		return fmt.Sprintf("%s %s %s", entityIDString(r.ID), r.Channel, r.Reason)
@@ -110,7 +111,7 @@ func optline(t *testing.T, env *testhelper.TestEnv, scope apitokens.Scope) *exte
 // standingOptOuts are the stored opt-outs of the address in the Workspace, as "source via".
 func standingOptOuts(t *testing.T, env *testhelper.TestEnv, workspaceID int64, destination string) []string {
 	t.Helper()
-	rows, err := env.DB.Scoped(workspaceID).Unsubscribe().Query().Where(unsubscribe.DestinationEQ(destination)).All(t.Context())
+	rows, err := scoped.New(env.DB, workspaceID).Unsubscribe().Query().Where(unsubscribe.DestinationEQ(destination)).All(t.Context())
 	require.NoError(t, err)
 	return lo.Map(rows, func(r *ent.Unsubscribe, _ int) string {
 		return string(r.SendingSource) + " " + string(lo.FromPtr(r.Via))
@@ -172,7 +173,7 @@ func TestExternalUnsubscribesCreateEverything(t *testing.T) {
 	}, externalapi.UnsubscribesCreateParams{})
 
 	require.NoError(t, err)
-	row, err := env.DB.Scoped(fixtures.AcmeID).Unsubscribe().Query().Where(unsubscribe.DestinationEQ(fixtures.ContactAliceEmail)).Only(t.Context())
+	row, err := scoped.New(env.DB, fixtures.AcmeID).Unsubscribe().Query().Where(unsubscribe.DestinationEQ(fixtures.ContactAliceEmail)).Only(t.Context())
 	require.NoError(t, err)
 	assert.Equal(t, entityIDString(row.ID), created.Response.ID, "the answer names the row it stored")
 	assert.Equal(t, sendingsource.KindEverything, row.SendingSource)

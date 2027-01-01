@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events/eventlogpage"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
@@ -24,7 +25,7 @@ func logIDs(rows []*ent.Event) []int64 {
 func TestListLogFiltersByActionAndOrdersTheLatestToHappenFirst(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	p, err := eventlogpage.ListLog(t.Context(), env.DB.Scoped(fixtures.AcmeID), eventlogpage.LogFilter{Action: "purchase"}, firstPage)
+	p, err := eventlogpage.ListLog(t.Context(), scoped.New(env.DB, fixtures.AcmeID), eventlogpage.LogFilter{Action: "purchase"}, firstPage)
 	require.NoError(t, err)
 	ids := logIDs(p.Items)
 	assert.Equal(t, []int64{fixtures.EventPurchaseLiamID, fixtures.EventPurchaseSophiaID, fixtures.EventPurchaseMatthewID, fixtures.EventPurchaseBobID}, ids,
@@ -38,7 +39,7 @@ func TestListLogFiltersByContactID(t *testing.T) {
 	env := testhelper.Setup(t)
 	cid := int64(fixtures.ContactAliceID)
 
-	p, err := eventlogpage.ListLog(t.Context(), env.DB.Scoped(fixtures.AcmeID), eventlogpage.LogFilter{ContactID: &cid}, firstPage)
+	p, err := eventlogpage.ListLog(t.Context(), scoped.New(env.DB, fixtures.AcmeID), eventlogpage.LogFilter{ContactID: &cid}, firstPage)
 	require.NoError(t, err)
 	require.NotEmpty(t, p.Items)
 	for _, e := range p.Items {
@@ -50,13 +51,13 @@ func TestListLogPagesAndStaysInTheWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	all, err := eventlogpage.ListLog(ctx, env.DB.Scoped(fixtures.AcmeID), eventlogpage.LogFilter{}, firstPage)
+	all, err := eventlogpage.ListLog(ctx, scoped.New(env.DB, fixtures.AcmeID), eventlogpage.LogFilter{}, firstPage)
 	require.NoError(t, err)
 	for _, e := range all.Items {
 		assert.Equal(t, int64(fixtures.AcmeID), e.WorkspaceID)
 	}
 
-	p, err := eventlogpage.ListLog(ctx, env.DB.Scoped(fixtures.AcmeID), eventlogpage.LogFilter{}, pagination.Params{Page: 2, PageSize: 2})
+	p, err := eventlogpage.ListLog(ctx, scoped.New(env.DB, fixtures.AcmeID), eventlogpage.LogFilter{}, pagination.Params{Page: 2, PageSize: 2})
 	require.NoError(t, err)
 	expected := logIDs(all.Items[2:4])
 	actual := logIDs(p.Items)
@@ -69,7 +70,7 @@ func TestDistinctActionsAreDistinctSortedAndWorkspaceScoped(t *testing.T) {
 	ctx := t.Context()
 
 	// The fixtures hold many page_view Events: the action is listed once.
-	got, err := eventlogpage.DistinctActions(ctx, env.DB.Scoped(fixtures.AcmeID))
+	got, err := eventlogpage.DistinctActions(ctx, scoped.New(env.DB, fixtures.AcmeID))
 	require.NoError(t, err)
 	assert.True(t, sort.StringsAreSorted(got))
 	assert.Contains(t, got, "purchase")
@@ -77,7 +78,7 @@ func TestDistinctActionsAreDistinctSortedAndWorkspaceScoped(t *testing.T) {
 	pageViews := lo.Filter(got, func(a string, _ int) bool { return a == "page_view" })
 	assert.Equal(t, []string{"page_view"}, pageViews)
 
-	other, err := eventlogpage.DistinctActions(ctx, env.DB.Scoped(fixtures.GlobexID))
+	other, err := eventlogpage.DistinctActions(ctx, scoped.New(env.DB, fixtures.GlobexID))
 	require.NoError(t, err)
 	assert.Equal(t, []string{fixtures.EventGlobexAction}, other)
 }

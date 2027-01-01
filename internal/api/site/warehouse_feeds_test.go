@@ -19,6 +19,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connectionsyncrun"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/warehousefeed"
 	"github.com/getsphericon/sphericon/ent/warehousefeedtable"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
@@ -125,7 +126,7 @@ func (e *feedEnv) load(ctx context.Context, tableID int64) jobrun.Outcome {
 
 func (e *feedEnv) loadOf(ctx context.Context, workspaceID, tableID int64) jobrun.Outcome {
 	// test writes: the load is the operation under test
-	return testhelper.Module[*warehousefeeds.Module](e.TestEnv).Load(ctx, e.DB.Scoped(workspaceID), tableID)
+	return testhelper.Module[*warehousefeeds.Module](e.TestEnv).Load(ctx, scoped.New(e.DB, workspaceID), tableID)
 }
 
 // feedTable is what is stored of the table.
@@ -183,7 +184,7 @@ func (e *feedEnv) fillsIn(
 	require.NoError(t, err)
 	target := e.database(t, databaseOf).Connection()
 	target.Feed, err = testhelper.Module[*connections.Module](e.TestEnv).
-		WarehouseFeedName(t.Context(), e.DB.Scoped(account.WorkspaceID), connectionID)
+		WarehouseFeedName(t.Context(), scoped.New(e.DB, account.WorkspaceID), connectionID)
 	require.NoError(t, err)
 	described, found := lo.Find(integrationwarehouse.Tables(), func(d *v1.WarehouseTable) bool { return d.GetName() == string(table) })
 	require.True(t, found)
@@ -765,9 +766,9 @@ func TestSweepWarehouseFeedsQueuesTheTablesThatAreDue(t *testing.T) {
 func TestWarehouseFeedLoadDoesNotMissAnEventCommittedLate(t *testing.T) {
 	env := newFeedEnv(t, testhelper.Committed())
 	env.gives(t, fixtures.ConnectionFeedlabFollowingID, warehousefeedstate.Events)
-	feedlab := env.DB.Scoped(fixtures.FeedlabID)
+	feedlab := scoped.New(env.DB, fixtures.FeedlabID)
 	var late int64
-	release := env.HoldOpen(t, feedlab, func(ts *ent.Scoped) error {
+	release := env.HoldOpen(t, feedlab, func(ts *scoped.Scoped) error {
 		// test writes: an Event whose transaction the test holds open, which no row can be (a state no row can hold)
 		e, err := ts.Event().Create().SetAction("page.viewed").Save(t.Context())
 		late = lo.FromPtr(e).ID

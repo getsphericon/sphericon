@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bulkerasure"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
@@ -100,7 +101,7 @@ func TestSiteContactErasuresCreateTakesTheContactsOfTheConfirmation(t *testing.T
 
 	require.NoError(t, err)
 	assert.True(t, started.Erasure.Set)
-	workspace, module := env.DB.Scoped(fixtures.InitechID), testhelper.Module[*contacts.Module](env)
+	workspace, module := scoped.New(env.DB, fixtures.InitechID), testhelper.Module[*contacts.Module](env)
 	// test writes: a sequence under test: this write changes what the filter matches after the confirmation, which the erasure must not follow
 	_, err = module.Update(t.Context(), workspace, fixtures.ContactBystanderID, contacts.UpdateInput{Origin: createdvia.Manual, Tags: patch.Clear[[]string]()})
 	require.NoError(t, err)

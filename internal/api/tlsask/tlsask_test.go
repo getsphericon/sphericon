@@ -11,6 +11,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/applink"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
@@ -96,7 +97,7 @@ func TestTLSAskRefusesAHostThatWent(t *testing.T) {
 
 	env.Feed(t, func(tx *ent.Client) error {
 		// test writes: the deletion is what the test checks, the same host asks 200 before it and 404 after
-		return tx.Scoped(fixtures.UmbrellaID).TrackingDomain().
+		return scoped.New(tx, fixtures.UmbrellaID).TrackingDomain().
 			DeleteOneID(fixtures.TrackingDomainRetiredID).Exec(t.Context())
 	})
 	gone := ask(t, env.Internal, host)

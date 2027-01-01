@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -20,7 +21,7 @@ func TestDeletingTwiceKeepsTheFirstDeletionTime(t *testing.T) {
 	testClock := testhelper.NewClock(time.Date(2026, time.October, 19, 12, 0, 0, 0, time.UTC))
 	env := testhelper.Setup(t, testhelper.WithClock(testClock.Now))
 	m := testhelper.Module[*workspaceview.UseCase](env)
-	s := env.DB.Scoped(fixtures.InitechID)
+	s := scoped.New(env.DB, fixtures.InitechID)
 
 	first, err := m.Delete(t.Context(), s, deletedBy)
 	require.NoError(t, err)

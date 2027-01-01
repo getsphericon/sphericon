@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/preferencerequests"
@@ -22,7 +23,7 @@ import (
 func TestPreferenceConfirmationRequestIsOnlyForAnUnprovenDestinationThatLeftEverything(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	scope := env.DB.Scoped(fixtures.SqConfirmerID)
+	scope := scoped.New(env.DB, fixtures.SqConfirmerID)
 	requests := testhelper.Module[*confirmationrequests.Module](env)
 	target := linktarget.Unsubscribe{WorkspaceID: fixtures.SqConfirmerID, Channel: channels.Email, Destination: fixtures.ContactSqConfirmerLeftEmail}
 	proof := env.PreferenceProof(t, scope, linktarget.Preference{WorkspaceID: target.WorkspaceID, Channel: target.Channel, Destination: target.Destination})
@@ -40,7 +41,7 @@ func TestPreferenceConfirmationRequestIsOnlyForAnUnprovenDestinationThatLeftEver
 func TestARequestFromALinkPassesTheSpentInstanceCapUpToTheWorkspaceCap(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	scope := env.DB.Scoped(fixtures.SqConfirmerID)
+	scope := scoped.New(env.DB, fixtures.SqConfirmerID)
 	requests := testhelper.Module[*confirmationrequests.Module](env)
 	link := linktarget.Confirmation{
 		WorkspaceID: fixtures.SqConfirmerID, Destination: fixtures.ContactSqConfirmerCappedEmail, ContactID: fixtures.ContactSqConfirmerCappedID,
@@ -60,7 +61,7 @@ func TestARequestFromALinkPassesTheSpentInstanceCapUpToTheWorkspaceCap(t *testin
 
 func TestAMembersRequestIsRefusedByTheSpentInstanceCap(t *testing.T) {
 	env := testhelper.Setup(t)
-	scope := env.DB.Scoped(fixtures.SqConfirmerID)
+	scope := scoped.New(env.DB, fixtures.SqConfirmerID)
 	requests := testhelper.Module[*confirmationrequests.Module](env)
 
 	// test writes: the request the spent cap refuses.
@@ -75,7 +76,7 @@ func TestAMembersRequestIsRefusedByTheSpentInstanceCap(t *testing.T) {
 func TestARequestFromAnAPIMadeLinkIsRefusedByTheSpentInstanceCap(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	scope := env.DB.Scoped(fixtures.SqConfirmerID)
+	scope := scoped.New(env.DB, fixtures.SqConfirmerID)
 	const address = fixtures.ContactSqConfirmerCappedLeftEmail
 	made, err := testhelper.Module[*outboundmessages.Module](env).NarrowingLink(ctx, scope, address)
 	require.NoError(t, err)

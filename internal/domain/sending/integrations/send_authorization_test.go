@@ -9,7 +9,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
@@ -32,7 +32,7 @@ func TestSendAuthorizationWordsWhyAnAccountCannotSend(t *testing.T) {
 		"a Provider that is not known": {fmt.Errorf("setup: %w", providercatalog.ErrSetupUnsupported), []error{messaging.ErrNoProvider}},
 	} {
 		t.Run(name, func(t *testing.T) {
-			authorize := integrations.SendAuthorization(func(context.Context, *ent.Scoped, int64) (connections.OpenedAccount, error) {
+			authorize := integrations.SendAuthorization(func(context.Context, *scoped.Scoped, int64) (connections.OpenedAccount, error) {
 				return connections.OpenedAccount{}, tc.refusal
 			})
 
@@ -49,7 +49,7 @@ func TestSendAuthorizationWordsWhyAnAccountCannotSend(t *testing.T) {
 // Any other failure is not a word about the account: it is passed on as it is.
 func TestSendAuthorizationPassesAFailureOn(t *testing.T) {
 	broken := errors.New("the database is away")
-	authorize := integrations.SendAuthorization(func(context.Context, *ent.Scoped, int64) (connections.OpenedAccount, error) {
+	authorize := integrations.SendAuthorization(func(context.Context, *scoped.Scoped, int64) (connections.OpenedAccount, error) {
 		return connections.OpenedAccount{}, broken
 	})
 
@@ -62,7 +62,7 @@ func TestSendAuthorizationPassesAFailureOn(t *testing.T) {
 // An account that opens is what AuthorizationOf makes of it.
 func TestSendAuthorizationOfAnOpenedAccount(t *testing.T) {
 	account := connections.OpenedAccount{Provider: "fixture", Version: 2, AccountID: "acct"}
-	authorize := integrations.SendAuthorization(func(context.Context, *ent.Scoped, int64) (connections.OpenedAccount, error) {
+	authorize := integrations.SendAuthorization(func(context.Context, *scoped.Scoped, int64) (connections.OpenedAccount, error) {
 		return account, nil
 	})
 

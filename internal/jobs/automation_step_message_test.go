@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages/engagement"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -65,7 +66,7 @@ func refuseTracking(t *testing.T, env *testhelper.TestEnv, ws int64, address str
 func refuseTrackingOn(t *testing.T, env *testhelper.TestEnv, ws int64, channel channels.Channel, destination string) {
 	t.Helper()
 	// test writes: the address's refusal of tracking, with the reach-back it queues, is the operation under test in every caller: each asserts what the Automation's message carries after the withdrawal
-	_, err := testhelper.Module[*engagementtracking.Module](env).Record(t.Context(), env.DB.Scoped(ws), engagementtracking.RecordInput{
+	_, err := testhelper.Module[*engagementtracking.Module](env).Record(t.Context(), scoped.New(env.DB, ws), engagementtracking.RecordInput{
 		Channel: channel, Destination: destination, State: engagementtracking.Denied, Provenance: engagementtracking.Manual,
 	})
 	require.NoError(t, err)

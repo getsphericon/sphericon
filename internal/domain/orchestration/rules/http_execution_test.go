@@ -14,6 +14,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
@@ -52,7 +53,7 @@ func executionAttempt() jobrun.Attempt {
 func TestHTTPExecutionLeavesTemporaryFailuresPendingUntilRecovery(t *testing.T) {
 	env := testhelper.Setup(t)
 	f := env.Unscoped.RuleFiring.GetX(t.Context(), fixtures.RuleFiringHTTPPendingID)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 
 	decision := rules.NewHTTPExecution(rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), testhelper.Module[*notifies.Module](env), executionNow), httpResponse{status: http.StatusServiceUnavailable}, httpcall.NewReceivers(executionNow)).ExecuteHTTP(t.Context(), s, rules.ExecuteHTTPInput{FiringID: f.ID, Index: 0, Attempt: executionAttempt()})
 
@@ -75,7 +76,7 @@ func TestHTTPExecutionRecordsAGivenUpCallAsFailed(t *testing.T) {
 	env := testhelper.Setup(t)
 	f := env.Unscoped.RuleFiring.GetX(t.Context(), fixtures.RuleFiringHTTPPendingID)
 
-	decision := rules.NewHTTPExecution(rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), testhelper.Module[*notifies.Module](env), executionNow), httpResponse{status: http.StatusNotFound, body: "gone"}, httpcall.NewReceivers(executionNow)).ExecuteHTTP(t.Context(), env.DB.Scoped(fixtures.AcmeID), rules.ExecuteHTTPInput{FiringID: f.ID, Index: 0, Attempt: executionAttempt()})
+	decision := rules.NewHTTPExecution(rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), testhelper.Module[*notifies.Module](env), executionNow), httpResponse{status: http.StatusNotFound, body: "gone"}, httpcall.NewReceivers(executionNow)).ExecuteHTTP(t.Context(), scoped.New(env.DB, fixtures.AcmeID), rules.ExecuteHTTPInput{FiringID: f.ID, Index: 0, Attempt: executionAttempt()})
 
 	assert.Equal(t, jobrun.Outcome{}, decision)
 	stored := env.Unscoped.RuleFiring.GetX(t.Context(), f.ID)
@@ -92,7 +93,7 @@ func TestHTTPExecutionGivesNothingUpOnAnInterruption(t *testing.T) {
 	execution := rules.NewHTTPExecution(rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), testhelper.Module[*notifies.Module](env), executionNow), httpResponse{status: http.StatusNotFound, returned: shutDown}, httpcall.NewReceivers(executionNow))
 
 	// test writes: the interrupted call is the operation under test
-	decision := execution.ExecuteHTTP(ctx, env.DB.Scoped(fixtures.AcmeID), rules.ExecuteHTTPInput{FiringID: f.ID, Index: 0, Attempt: jobrun.Attempt{Number: 3, Limit: 3}})
+	decision := execution.ExecuteHTTP(ctx, scoped.New(env.DB, fixtures.AcmeID), rules.ExecuteHTTPInput{FiringID: f.ID, Index: 0, Attempt: jobrun.Attempt{Number: 3, Limit: 3}})
 
 	require.ErrorIs(t, decision.Err, context.Canceled)
 	require.NoError(t, decision.Cancel)
@@ -109,7 +110,7 @@ func TestHTTPExecutionRecordsAMissingContactAsFailed(t *testing.T) {
 		})
 	}))
 
-	decision := rules.NewHTTPExecution(rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), testhelper.Module[*notifies.Module](env), executionNow), httpResponse{status: http.StatusOK}, httpcall.NewReceivers(executionNow)).ExecuteHTTP(t.Context(), env.DB.Scoped(fixtures.AcmeID), rules.ExecuteHTTPInput{FiringID: f.ID, Index: 0, Attempt: executionAttempt()})
+	decision := rules.NewHTTPExecution(rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), testhelper.Module[*notifies.Module](env), executionNow), httpResponse{status: http.StatusOK}, httpcall.NewReceivers(executionNow)).ExecuteHTTP(t.Context(), scoped.New(env.DB, fixtures.AcmeID), rules.ExecuteHTTPInput{FiringID: f.ID, Index: 0, Attempt: executionAttempt()})
 
 	assert.Equal(t, jobrun.Outcome{}, decision)
 	stored := env.Unscoped.RuleFiring.GetX(t.Context(), f.ID)
@@ -126,7 +127,7 @@ func TestHTTPExecutionDecidesOnlyTheSelectedPendingAction(t *testing.T) {
 	env := testhelper.Setup(t)
 	f := env.Unscoped.RuleFiring.GetX(t.Context(), fixtures.RuleFiringTwoHTTPPendingID)
 
-	decision := rules.NewHTTPExecution(rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), testhelper.Module[*notifies.Module](env), executionNow), httpResponse{status: http.StatusOK}, httpcall.NewReceivers(executionNow)).ExecuteHTTP(t.Context(), env.DB.Scoped(fixtures.AcmeID), rules.ExecuteHTTPInput{FiringID: f.ID, Index: 1, Attempt: executionAttempt()})
+	decision := rules.NewHTTPExecution(rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), testhelper.Module[*notifies.Module](env), executionNow), httpResponse{status: http.StatusOK}, httpcall.NewReceivers(executionNow)).ExecuteHTTP(t.Context(), scoped.New(env.DB, fixtures.AcmeID), rules.ExecuteHTTPInput{FiringID: f.ID, Index: 1, Attempt: executionAttempt()})
 
 	assert.Equal(t, jobrun.Outcome{}, decision)
 	stored := env.Unscoped.RuleFiring.GetX(t.Context(), f.ID)
@@ -140,7 +141,7 @@ func TestHTTPExecutionDecidesOnlyTheSelectedPendingAction(t *testing.T) {
 
 func TestHTTPExecutionWaitsUntilRetryAfterFromTheResponseTime(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	now := executionNow()
 	response := httpResponse{
 		status:     http.StatusTooManyRequests,
@@ -162,7 +163,7 @@ func TestHTTPExecutionWaitsUntilRetryAfterFromTheResponseTime(t *testing.T) {
 // made until the pause is over, and leaves its Action Pending (ADR 0416).
 func TestHTTPExecutionHoldsACallBackWhileItsReceiverIsPaused(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	calls := 0
 	response := httpResponse{status: http.StatusTooManyRequests, retryAfter: "120", returned: func() { calls++ }}
 	execution := rules.NewHTTPExecution(rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), testhelper.Module[*notifies.Module](env), executionNow), response, httpcall.NewReceivers(executionNow))
@@ -194,7 +195,7 @@ func (r *recorded) Do(req *http.Request) (*http.Response, error) {
 // spends its attempt, and the next one is not made until the pause is over (ADR 0418).
 func TestHTTPExecutionHoldsACallBackAfterA503WithRetryAfter(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	receiver := &recorded{Doer: httpResponse{status: http.StatusServiceUnavailable, retryAfter: "120"}}
 	execution := rules.NewHTTPExecution(rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), testhelper.Module[*notifies.Module](env), executionNow), receiver, httpcall.NewReceivers(executionNow))
 	in := rules.ExecuteHTTPInput{FiringID: fixtures.RuleFiringHTTPPendingID, Index: 0, Attempt: executionAttempt()}

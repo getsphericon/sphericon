@@ -9,6 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/broadcast"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/insights/analyticsstore"
 )
 
@@ -16,14 +17,14 @@ import (
 // sent too, since what it sent stays in the other tables. Neither is ever deleted (ADR 0100), and neither
 // table is about a person, so no removal takes a row out of them.
 
-func broadcastNames(ctx context.Context, s *ent.Scoped, after int64, limit int, version int64) ([]record, error) {
+func broadcastNames(ctx context.Context, s *scoped.Scoped, after int64, limit int, version int64) ([]record, error) {
 	broadcasts, err := s.Broadcast().QueryWithArchived().Where(broadcast.IDGT(after)).Order(ent.Asc(broadcast.FieldID)).Limit(limit).All(ctx)
 	return wholeOf(broadcasts, err, func(b *ent.Broadcast) (int64, *v1.WarehouseRow) {
 		return b.ID, &v1.WarehouseRow{Row: &v1.WarehouseRow_Broadcast{Broadcast: rowsOf.Broadcast(b, version)}}
 	})
 }
 
-func automationNames(ctx context.Context, s *ent.Scoped, after int64, limit int, version int64) ([]record, error) {
+func automationNames(ctx context.Context, s *scoped.Scoped, after int64, limit int, version int64) ([]record, error) {
 	automations, err := s.Automation().QueryWithArchived().Where(automation.IDGT(after)).Order(ent.Asc(automation.FieldID)).Limit(limit).All(ctx)
 	return wholeOf(automations, err, func(a *ent.Automation) (int64, *v1.WarehouseRow) {
 		return a.ID, &v1.WarehouseRow{Row: &v1.WarehouseRow_Automation{Automation: rowsOf.Automation(a, version)}}

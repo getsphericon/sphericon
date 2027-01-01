@@ -18,6 +18,7 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
@@ -31,7 +32,7 @@ const Interval = time.Hour
 
 // UseCase judges the Workspaces' warnings.
 type UseCase struct {
-	unscoped   *ent.Unscoped
+	unscoped   *scoped.Unscoped
 	bus        *events.Bus
 	rates      *reputation.Module
 	workspaces *workspaces.Module
@@ -39,7 +40,7 @@ type UseCase struct {
 
 // New builds the use case over the access across Workspaces its listing needs, the bus its writes
 // go through, the rates it judges, which read the Instance clock, and the Workspaces' standing it marks.
-func New(unscoped *ent.Unscoped, bus *events.Bus, rates *reputation.Module, ws *workspaces.Module) *UseCase {
+func New(unscoped *scoped.Unscoped, bus *events.Bus, rates *reputation.Module, ws *workspaces.Module) *UseCase {
 	return &UseCase{unscoped: unscoped, bus: bus, rates: rates, workspaces: ws}
 }
 

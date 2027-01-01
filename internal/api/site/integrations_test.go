@@ -14,6 +14,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/integration"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
@@ -101,7 +102,7 @@ func integrationsOn(t *testing.T, env *testhelper.TestEnv, connectionID int64) [
 // courierEmailDefaults are the ids of Courier's default email senders.
 func courierEmailDefaults(t *testing.T, env *testhelper.TestEnv) []int64 {
 	t.Helper()
-	ids, err := env.DB.Scoped(fixtures.CourierID).Integration().Query().Where(integration.ChannelEQ(channels.Email), integration.IsDefault(true)).IDs(t.Context())
+	ids, err := scoped.New(env.DB, fixtures.CourierID).Integration().Query().Where(integration.ChannelEQ(channels.Email), integration.IsDefault(true)).IDs(t.Context())
 	require.NoError(t, err)
 	return ids
 }
@@ -386,7 +387,7 @@ func TestSiteConnectionsRefuseAnInsecureSesEndpoint(t *testing.T) {
 
 	refusal := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, refusal.Fields, "authorization.endpoint")
-	saved, err := env.DB.Scoped(fixtures.CourierID).Connection().Query().Where(connection.Name(string(form.Name))).Exist(t.Context())
+	saved, err := scoped.New(env.DB, fixtures.CourierID).Connection().Query().Where(connection.Name(string(form.Name))).Exist(t.Context())
 	require.NoError(t, err)
 	assert.False(t, saved)
 }

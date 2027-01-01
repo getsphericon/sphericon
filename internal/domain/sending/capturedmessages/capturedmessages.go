@@ -3,7 +3,7 @@
 // the Test inbox provider reaches it through the messaging.Capturer this module binds to a
 // Workspace and an Integration, and the site API reads it through List.
 //
-// Every method takes the Workspace's *ent.Scoped, so a Workspace only ever sees its own.
+// Every method takes the Workspace's *scoped.Scoped, so a Workspace only ever sees its own.
 package capturedmessages
 
 import (
@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
@@ -45,12 +46,12 @@ func New(kept int, now func() time.Time) *Module {
 
 // Capturer is the messaging.Capturer of one Workspace's Test inbox: what it is sent is kept as
 // a Captured message owned by that Workspace and Integration.
-func (m *Module) Capturer(s *ent.Scoped, integrationID int64) messaging.Capturer {
+func (m *Module) Capturer(s *scoped.Scoped, integrationID int64) messaging.Capturer {
 	return capturer{s: s, integrationID: integrationID, kept: m.kept}
 }
 
 type capturer struct {
-	s             *ent.Scoped
+	s             *scoped.Scoped
 	integrationID int64
 	kept          int
 }
@@ -155,7 +156,7 @@ func (c capturer) trim(ctx context.Context) error {
 // of batch rows so a large backlog never holds a long lock, and returns how many went. It is
 // Instance-wide, so it takes the access across Workspaces as its scope; a retention of zero or less
 // deletes nothing.
-func (m *Module) Purge(ctx context.Context, u *ent.Unscoped, retention time.Duration, batch int) (int64, error) {
+func (m *Module) Purge(ctx context.Context, u *scoped.Unscoped, retention time.Duration, batch int) (int64, error) {
 	if retention <= 0 {
 		return 0, nil
 	}
@@ -175,7 +176,7 @@ func (m *Module) Purge(ctx context.Context, u *ent.Unscoped, retention time.Dura
 var ErrNotFound = validation.NotFound("capturedmessages: captured message not found", i18n.ErrorsCapturedMessageNotFound)
 
 // Get returns one Captured message of the Workspace, or ErrNotFound.
-func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (*ent.CapturedMessage, error) {
+func (m *Module) Get(ctx context.Context, s *scoped.Scoped, id int64) (*ent.CapturedMessage, error) {
 	row, err := s.CapturedMessage().Query().Where(capturedmessage.ID(id)).Only(ctx)
 	if ent.IsNotFound(err) {
 		return nil, ErrNotFound
@@ -187,7 +188,7 @@ func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (*ent.Capture
 }
 
 // Delete removes one Captured message of the Workspace, or reports ErrNotFound.
-func (m *Module) Delete(ctx context.Context, s *ent.Scoped, id int64) error {
+func (m *Module) Delete(ctx context.Context, s *scoped.Scoped, id int64) error {
 	n, err := s.CapturedMessage().Delete().Where(capturedmessage.ID(id)).Exec(ctx)
 	if err != nil {
 		return fmt.Errorf("capturedmessages: delete: %w", err)
@@ -199,7 +200,7 @@ func (m *Module) Delete(ctx context.Context, s *ent.Scoped, id int64) error {
 }
 
 // DeleteAll removes every Captured message of the Workspace.
-func (m *Module) DeleteAll(ctx context.Context, s *ent.Scoped) error {
+func (m *Module) DeleteAll(ctx context.Context, s *scoped.Scoped) error {
 	if _, err := s.CapturedMessage().Delete().Exec(ctx); err != nil {
 		return fmt.Errorf("capturedmessages: delete all: %w", err)
 	}
@@ -207,13 +208,13 @@ func (m *Module) DeleteAll(ctx context.Context, s *ent.Scoped) error {
 }
 
 // List returns one page of the Workspace's Captured messages, newest first: the one list /ui and /api both read (ADR 0342).
-func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params, search string) (pagination.Page[*ent.CapturedMessage], error) {
+func (m *Module) List(ctx context.Context, s *scoped.Scoped, p pagination.Params, search string) (pagination.Page[*ent.CapturedMessage], error) {
 	return pagination.List(ctx, p, listQuery(s, search).
 		Order(ent.Desc(capturedmessage.FieldCreatedAt), ent.Desc(capturedmessage.FieldID)))
 }
 
 // listQuery is the Captured messages a search lets through.
-func listQuery(s *ent.Scoped, search string) *ent.CapturedMessageQuery {
+func listQuery(s *scoped.Scoped, search string) *ent.CapturedMessageQuery {
 	q := s.CapturedMessage().Query()
 	if search != "" {
 		q.Where(capturedmessage.Or(capturedmessage.RecipientContainsFold(search), capturedmessage.SubjectContainsFold(search)))

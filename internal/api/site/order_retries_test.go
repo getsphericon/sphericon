@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/order"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventrecording"
@@ -97,7 +98,7 @@ func TestARefusedEventOfABatchKeepsTheAcceptedOnes(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, []externalapi.EventResultStatus{externalapi.EventResultStatusAccepted, externalapi.EventResultStatusFailed}, eventStatuses(batch))
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
-	kept := env.DB.Scoped(fixtures.AcmeID).Order().Query().Where(order.OrderID("checkout")).OnlyX(t.Context())
+	kept := scoped.New(env.DB, fixtures.AcmeID).Order().Query().Where(order.OrderID("checkout")).OnlyX(t.Context())
 	movements := movementsOf(t, env, kept)
 	assert.Equal(t, []string{"completed 35.00 USD"}, movements)
 }
@@ -173,7 +174,7 @@ func TestARefundRefusedForItsCurrencyIsCorrectedUnderTheSameIdentity(t *testing.
 	buyers.record(orderFact("purchase", noonDaysAgo(1), "Order Completed", orderIn("checkout", "35", "USD")))
 	refused := orderFact("refund-event", noonDaysAgo(1), "Order Refunded", refundIn("checkout", "5", "EUR", "return"))
 	// test writes: a sequence under test, the refusal whose identities the corrected refund takes
-	err := testhelper.Module[*eventrecording.Module](env).Record(t.Context(), env.DB.Scoped(fixtures.ShopfrontID), []eventrecording.Input{refused})
+	err := testhelper.Module[*eventrecording.Module](env).Record(t.Context(), scoped.New(env.DB, fixtures.ShopfrontID), []eventrecording.Input{refused})
 	require.ErrorContains(t, err, "currency EUR differs from the Order's currency USD")
 	api := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.ShopfrontID, apitokens.ScopeEventsWrite))
 	corrected := externalFact("refund-event", "Order Refunded", orderProps("checkout", "5", "refund_id", `"return"`))
@@ -185,7 +186,7 @@ func TestARefundRefusedForItsCurrencyIsCorrectedUnderTheSameIdentity(t *testing.
 	require.NoError(t, err)
 	assert.Equal(t, []externalapi.EventResultStatus{externalapi.EventResultStatusAccepted}, eventStatuses(batch))
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
-	kept := env.DB.Scoped(fixtures.ShopfrontID).Order().Query().Where(order.OrderID("checkout")).OnlyX(t.Context())
+	kept := scoped.New(env.DB, fixtures.ShopfrontID).Order().Query().Where(order.OrderID("checkout")).OnlyX(t.Context())
 	movements := movementsOf(t, env, kept)
 	assert.Equal(t, []string{"completed 35.00 USD", "refunded -5.00 USD"}, movements)
 }

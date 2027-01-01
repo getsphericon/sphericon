@@ -8,6 +8,7 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/stateless/warnedlimit"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/dailylimit"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
@@ -56,7 +57,7 @@ func (o overruns) of(limit warnedlimit.Limit) *Overrun {
 // overrunsOf adds the recipients of the Broadcast b, all of which may go from start on, to what left
 // holds before it, lets all of it go from now on, each from its own moment, and says which maximums per
 // 24 hours hold b back once it starts.
-func (l *leftToSend) overrunsOf(ctx context.Context, s *ent.Scoped, b *ent.Broadcast, recipients int, now, start time.Time) (overruns, error) {
+func (l *leftToSend) overrunsOf(ctx context.Context, s *scoped.Scoped, b *ent.Broadcast, recipients int, now, start time.Time) (overruns, error) {
 	var found overruns
 	// Nobody to reach waits for nothing, whatever the others still have to send.
 	if recipients == 0 {
@@ -95,7 +96,7 @@ func (l *leftToSend) overrunsOf(ctx context.Context, s *ent.Scoped, b *ent.Broad
 // drawnBy is the estimated audience of the scheduled Broadcast b, and whether it draws from any
 // maximum of left: not when no limit holds it, nor when its plan would fail it instead, a failure of
 // its own.
-func (m *Module) drawnBy(ctx context.Context, s *ent.Scoped, left *leftToSend, b *ent.Broadcast) (audience int, draws bool, err error) {
+func (m *Module) drawnBy(ctx context.Context, s *scoped.Scoped, left *leftToSend, b *ent.Broadcast) (audience int, draws bool, err error) {
 	if left.sendCap == nil {
 		limited, err := left.underProviderLimit(ctx, s, b)
 		if err != nil || !limited {
@@ -110,7 +111,7 @@ func (m *Module) drawnBy(ctx context.Context, s *ent.Scoped, left *leftToSend, b
 }
 
 // underProviderLimit reports whether b goes through a Connection with a maximum per 24 hours.
-func (l *leftToSend) underProviderLimit(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (bool, error) {
+func (l *leftToSend) underProviderLimit(ctx context.Context, s *scoped.Scoped, b *ent.Broadcast) (bool, error) {
 	account, err := l.routes.Of(ctx, s, routeOf(b))
 	return account.PerDay != nil, err
 }

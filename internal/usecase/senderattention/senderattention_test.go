@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -17,7 +18,7 @@ import (
 // Workspace, what freezes it and the senders' Connections are read once, whatever the number of senders.
 func TestTheSetupOfEachMoreSenderReadsOnlyItsAccountAndItsSendingDomain(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	views, err := testhelper.Module[*integrations.Module](env).All(t.Context(), s)
 	require.NoError(t, err)
 	relays := lo.Filter(views, func(v integrations.View, _ int) bool {

@@ -10,6 +10,7 @@ import (
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventrecording"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/sending/businesseventdeliveries"
@@ -27,7 +28,7 @@ var errDeliveryPending = errors.New("delivery processing could not finish")
 // ProcessEvent commits each operation and its progress together. After a temporary failure
 // the next run resumes the incomplete suffix, including any accepted Identify context. A held
 // or busy source waits, and a failure of the last attempt marks the delivery failed.
-func (m *Module) ProcessEvent(ctx context.Context, s *ent.Scoped, eventID int64, attempt jobrun.Attempt) jobrun.Outcome {
+func (m *Module) ProcessEvent(ctx context.Context, s *scoped.Scoped, eventID int64, attempt jobrun.Attempt) jobrun.Outcome {
 	for {
 		more, position, err := m.processOperation(ctx, s, eventID)
 		if errors.Is(err, errUnresolvedNotification) {
@@ -60,9 +61,9 @@ func (m *Module) ProcessEvent(ctx context.Context, s *ent.Scoped, eventID int64,
 	}
 }
 
-func (m *Module) processOperation(ctx context.Context, s *ent.Scoped, eventID int64) (more bool, position int, err error) {
+func (m *Module) processOperation(ctx context.Context, s *scoped.Scoped, eventID int64) (more bool, position int, err error) {
 	position = -1
-	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
+	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(l *scoped.WorkspaceLocked) error {
 		ts := l.Scope()
 		event, err := m.deliveries.HoldPendingIn(ctx, ts, eventID)
 		if err != nil || event == nil {
@@ -104,7 +105,7 @@ func (m *Module) processOperation(ctx context.Context, s *ent.Scoped, eventID in
 	return more, position, err
 }
 
-func (m *Module) recordOrder(ctx context.Context, ts *ent.Scoped, row *ent.Connection, in eventrecording.BusinessEvent) (attempted, error) {
+func (m *Module) recordOrder(ctx context.Context, ts *scoped.Scoped, row *ent.Connection, in eventrecording.BusinessEvent) (attempted, error) {
 	account := connections.StableAccountID(row)
 	if account == "" {
 		return attempted{outcome: businesseventprocessing.OperationRefused}, nil

@@ -7,7 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -18,9 +18,9 @@ func TestTwoWorkersShareAConnectionLimit(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	clock := testhelper.NewClock(env.FixturesNow())
-	acme := env.DB.Scoped(fixtures.AcmeID)
-	globex := env.DB.Scoped(fixtures.GlobexID)
-	reserve := func(s *ent.Scoped, account int64) (providerlimit.Reserved, error) {
+	acme := scoped.New(env.DB, fixtures.AcmeID)
+	globex := scoped.New(env.DB, fixtures.GlobexID)
+	reserve := func(s *scoped.Scoped, account int64) (providerlimit.Reserved, error) {
 		worker := providerlimit.NewBuckets(env.Bus.WithinAuditTx, clock.Now)
 		// test writes: workers reserve the same Connection limit on behalf of distinct Sending integrations.
 		short, err := worker.Reserve(ctx, s, providerlimit.Reservation{
@@ -55,7 +55,7 @@ func TestTransactionalSpendCountsPastTheConnectionsMaximum(t *testing.T) {
 	env := testhelper.Setup(t)
 	clock := testhelper.NewClock(env.FixturesNow())
 	buckets := providerlimit.NewBuckets(env.Bus.WithinAuditTx, clock.Now)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	ctx := t.Context()
 	r := providerlimit.Reservation{
 		ConnectionID: fixtures.ConnectionAcmeVonageID,
@@ -95,7 +95,7 @@ func TestAMessageGivenBackLaterComesOffItsOwnHour(t *testing.T) {
 	env := testhelper.Setup(t)
 	clock := testhelper.NewClock(env.FixturesNow())
 	buckets := providerlimit.NewBuckets(env.Bus.WithinAuditTx, clock.Now)
-	s, ctx := env.DB.Scoped(fixtures.AcmeID), t.Context()
+	s, ctx := scoped.New(env.DB, fixtures.AcmeID), t.Context()
 	// test writes: the reservations and the give-back are the operations under test.
 	early, err := buckets.Reserve(ctx, s, both(2))
 	require.NoError(t, err)
@@ -127,7 +127,7 @@ func TestEachMaximumIsGivenBackOnItsOwn(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
 			buckets := providerlimit.NewBuckets(env.Bus.WithinAuditTx, testhelper.NewClock(env.FixturesNow()).Now)
-			s, ctx := env.DB.Scoped(fixtures.AcmeID), t.Context()
+			s, ctx := scoped.New(env.DB, fixtures.AcmeID), t.Context()
 			// test writes: the reservations and the give-back are the operations under test.
 			reserved, err := buckets.Reserve(ctx, s, both(1))
 			require.NoError(t, err)
@@ -145,7 +145,7 @@ func TestIntegrationsOfAConnectionSendAtTheirOwnRatesWithinItsLimit(t *testing.T
 	env := testhelper.Setup(t)
 	clock := testhelper.NewClock(env.FixturesNow())
 	buckets := providerlimit.NewBuckets(env.Bus.WithinAuditTx, clock.Now)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	send := func(integration int64) providerlimit.Reserved {
 		t.Helper()
 		// test writes: a send through one of the Connection's Integrations spends both limits.

@@ -14,6 +14,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/hook"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/dailylimit"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -35,7 +36,7 @@ type countedUnder struct{ ProviderLimit, SendCap int }
 // countedVia reads the counts a send of the Workspace ws through the Integration id is held to.
 func countedVia(t *testing.T, env *testhelper.TestEnv, m *outboundmessages.Module, ch channels.Channel, ws, id int64) countedUnder {
 	t.Helper()
-	s := env.DB.Scoped(ws)
+	s := scoped.New(env.DB, ws)
 	route, err := m.Route(t.Context(), s, ch, &id)
 	require.NoError(t, err)
 	workspace := env.Unscoped.Workspace.GetX(t.Context(), ws)
@@ -60,7 +61,7 @@ func newRelayRun(t *testing.T) *relayRun {
 	return &relayRun{env: env, provider: provider, m: moduleHanding(env, provider, outboundmessages.Config{SendCaps: true})}
 }
 
-func (r *relayRun) scope() *ent.Scoped { return r.env.DB.Scoped(fixtures.DomCap1Day2ID) }
+func (r *relayRun) scope() *scoped.Scoped { return scoped.New(r.env.DB, fixtures.DomCap1Day2ID) }
 
 func (r *relayRun) request(t *testing.T, key string) outboundmessages.Request {
 	t.Helper()
@@ -140,7 +141,7 @@ func TestASendStoppedBeforeTheCallCountsForNothing(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			r := newRelayRun(t)
 			req := r.request(t, "bc:1")
-			req.BeforePendingOutcome = func(context.Context, *ent.Scoped) (*outboundmessages.Result, error) { return c.stop, c.err }
+			req.BeforePendingOutcome = func(context.Context, *scoped.Scoped) (*outboundmessages.Result, error) { return c.stop, c.err }
 
 			// test writes: Send is the operation under test.
 			res, err := r.m.Send(t.Context(), r.scope(), req)
@@ -274,7 +275,7 @@ func TestAMessageToSeveralChatsCountsItsCallsAndItselfApart(t *testing.T) {
 			}
 
 			// test writes: Send is the operation under test.
-			_, err := m.Send(t.Context(), env.DB.Scoped(fixtures.DomCapChatsID), req)
+			_, err := m.Send(t.Context(), scoped.New(env.DB, fixtures.DomCapChatsID), req)
 
 			require.NoError(t, err)
 			counted := countedVia(t, env, m, channels.Telegram, fixtures.DomCapChatsID, fixtures.IntegrationDomCapChatsBotID)

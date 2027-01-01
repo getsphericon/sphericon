@@ -18,7 +18,7 @@
 // so the reset is this module's operation (ADR 0112), checked here and written by its lifecycle
 // like every other change of the factor.
 //
-// The Second factor belongs to the User, not a Workspace, so there is no *ent.Scoped to take:
+// The Second factor belongs to the User, not a Workspace, so there is no *scoped.Scoped to take:
 // the module holds the raw *ent.Client (the User is reached by id), one of the closed list of
 // docs/architecture/workspace-scoping.md (Workspace scoping).
 package secondfactors

@@ -8,7 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventrecording"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -27,7 +27,7 @@ func TestACorrectedDealIsAChange(t *testing.T) {
 		report.PropertiesAsOf = timestamppb.New(won.Add(time.Duration(minute) * time.Minute))
 		item := eventrecording.SyncedEvent{Track: report, LiveSince: &won, Deals: deals}
 		// test writes: a read tells of the deal.
-		err := env.Bus.WithinScopedTx(t.Context(), env.DB.Scoped(fixtures.AcmeID), func(ts *ent.Scoped) error {
+		err := env.Bus.WithinScopedTx(t.Context(), scoped.New(env.DB, fixtures.AcmeID), func(ts *scoped.Scoped) error {
 			if err := recording.LockDealsIn(t.Context(), ts, []eventrecording.SyncedEvent{item}); err != nil {
 				return err
 			}

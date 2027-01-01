@@ -4,15 +4,15 @@ import (
 	"context"
 	"time"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/idempotencykey"
 	"github.com/getsphericon/sphericon/ent/organizationidempotencykey"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 )
 
 // workspaceKeys are the keys of the API token tokenID, in its Workspace.
 type workspaceKeys struct {
-	s       *ent.Scoped
+	s       *scoped.Scoped
 	tokenID int64
 }
 
@@ -80,7 +80,7 @@ func (k workspaceKeys) abandon(ctx context.Context, a attempt) error {
 
 // organizationKeys are the keys of the Organization token tokenID.
 type organizationKeys struct {
-	ent     *ent.Unscoped
+	ent     *scoped.Unscoped
 	tokenID int64
 }
 

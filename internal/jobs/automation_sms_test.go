@@ -8,6 +8,7 @@ import (
 	"strconv"
 	"testing"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
@@ -176,7 +177,7 @@ func TestTheSMSUnsubscribeLinkOptsTheNumberOutOfEverySMS(t *testing.T) {
 		unsubscribes.FromSource(sendingsource.Everything())).OnlyX(ctx)
 	assert.Equal(t, channels.SMS, optOut.Channel)
 	assert.Equal(t, unsubscribevia.Link, lo.FromPtr(optOut.Via))
-	dec, err := eligibility.New().Check(ctx, env.DB.Scoped(fixtures.AcmeID), eligibility.CheckInput{Channel: channels.SMS, Destination: fixtures.ContactTexterConfirmedPhone, Mode: eligibility.Marketing(sendingsource.Broadcasts())})
+	dec, err := eligibility.New().Check(ctx, scoped.New(env.DB, fixtures.AcmeID), eligibility.CheckInput{Channel: channels.SMS, Destination: fixtures.ContactTexterConfirmedPhone, Mode: eligibility.Marketing(sendingsource.Broadcasts())})
 	require.NoError(t, err)
 	assert.Equal(t, skipreason.UnsubscribedEverything, dec.Reason, "a Broadcast's text does not go either")
 	// The link of a received text attributes the opt-out to its Automation (ADR 0115), which the

@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
@@ -28,7 +29,7 @@ import (
 // noFence is the Fencer of the ordinary tests, whose database is one transaction on one
 // connection: no second writer exists there, and a lock held on that connection would starve
 // the effect's own queries.
-func noFence(ctx context.Context, _ *ent.Scoped, _ int64, effect automations.Effect) error {
+func noFence(ctx context.Context, _ *scoped.Scoped, _ int64, effect automations.Effect) error {
 	return effect(ctx, nil)
 }
 
@@ -36,14 +37,14 @@ func noFence(ctx context.Context, _ *ent.Scoped, _ int64, effect automations.Eff
 type realEnv struct {
 	env    *testhelper.TestEnv
 	client *ent.Client
-	scoped *ent.Scoped
+	scoped *scoped.Scoped
 	fence  automations.Fencer
 }
 
 func newRealEnv(t *testing.T) *realEnv {
 	t.Helper()
 	env := testhelper.Setup(t, testhelper.Committed())
-	return &realEnv{env: env, client: env.DB, scoped: env.DB.Scoped(fixtures.AcmeID), fence: automations.FenceOn(env.Unscoped)}
+	return &realEnv{env: env, client: env.DB, scoped: scoped.New(env.DB, fixtures.AcmeID), fence: automations.FenceOn(env.Unscoped)}
 }
 
 // bus is the env's bus.

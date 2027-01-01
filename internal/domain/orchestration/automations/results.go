@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/automationskippedentry"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
@@ -125,7 +126,7 @@ func sumOfCounts(c, o ResultCounts) ResultCounts {
 }
 
 // resultsOf reads the Results of the Automation id over cur, the current period.
-func (m *Reports) resultsOf(ctx context.Context, s *ent.Scoped, id int64, cur reportday.Window) (Results, error) {
+func (m *Reports) resultsOf(ctx context.Context, s *scoped.Scoped, id int64, cur reportday.Window) (Results, error) {
 	prev := cur.Previous()
 	byDay, err := countsByDay(ctx, s, id, cur.WithPrevious())
 	if err != nil {
@@ -146,7 +147,7 @@ func (m *Reports) resultsOf(ctx context.Context, s *ent.Scoped, id int64, cur re
 }
 
 // periodOf is the Report days of p in the Workspace time zone.
-func (m *Reports) periodOf(ctx context.Context, s *ent.Scoped, p reportday.Period) (reportday.Window, error) {
+func (m *Reports) periodOf(ctx context.Context, s *scoped.Scoped, p reportday.Period) (reportday.Window, error) {
 	ws, err := s.Workspace(ctx)
 	if err != nil {
 		return reportday.Window{}, err
@@ -166,7 +167,7 @@ func endedIn(id int64, w reportday.Window) []predicate.AutomationRun {
 
 // countsByDay counts the Automation's Enrollments that began, and those that ended by outcome, in
 // the window, by the Report day of the moment each happened.
-func countsByDay(ctx context.Context, s *ent.Scoped, id int64, w reportday.Window) (map[string]ResultCounts, error) {
+func countsByDay(ctx context.Context, s *scoped.Scoped, id int64, w reportday.Window) (map[string]ResultCounts, error) {
 	byDay := map[string]ResultCounts{}
 	var began []struct {
 		Day string `sql:"day"`
@@ -212,7 +213,7 @@ func countsByDay(ctx context.Context, s *ent.Scoped, id int64, w reportday.Windo
 
 // periodResultsOf sums the days of w and reads its average duration, its revenue and its send
 // cohort's Revenue per recipient.
-func (m *Reports) periodResultsOf(ctx context.Context, s *ent.Scoped, id int64, w reportday.Window, byDay map[string]ResultCounts) (PeriodResults, error) {
+func (m *Reports) periodResultsOf(ctx context.Context, s *scoped.Scoped, id int64, w reportday.Window, byDay map[string]ResultCounts) (PeriodResults, error) {
 	out := PeriodResults{From: w.First(), To: w.Last(), ResultCounts: reportday.Sum(w, byDay, sumOfCounts)}
 	var avg []struct {
 		Seconds *float64 `sql:"seconds"`
@@ -257,7 +258,7 @@ func (m *Reports) periodResultsOf(ctx context.Context, s *ent.Scoped, id int64, 
 
 // contactsBegun counts the distinct Contacts of the Automation's Enrollments that began in the
 // window.
-func contactsBegun(ctx context.Context, s *ent.Scoped, id int64, w reportday.Window) (int, error) {
+func contactsBegun(ctx context.Context, s *scoped.Scoped, id int64, w reportday.Window) (int, error) {
 	return s.AutomationRun().Query().
 		Where(begunIn(id, w)...).
 		Unique(true).
@@ -266,7 +267,7 @@ func contactsBegun(ctx context.Context, s *ent.Scoped, id int64, w reportday.Win
 }
 
 // skippedIn counts the Automation's skipped entries whose moment falls in the window, by reason.
-func skippedIn(ctx context.Context, s *ent.Scoped, id int64, w reportday.Window) (SkippedCounts, error) {
+func skippedIn(ctx context.Context, s *scoped.Scoped, id int64, w reportday.Window) (SkippedCounts, error) {
 	var rows []struct {
 		Reason automationstep.SkipReason `json:"reason"`
 		Count  int                       `json:"count"`

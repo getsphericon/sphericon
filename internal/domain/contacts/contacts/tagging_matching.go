@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/contacttag"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/tag"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/tags"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/contactbounds"
@@ -36,9 +37,9 @@ var ErrTagChangeActive = validation.Conflict("contacts: a bulk change of the tag
 
 // TagMatching gives the named Tag, created on first use, to the Contacts f keeps now, in the background,
 // and returns how many they are. With none nothing is queued and no Tag is created.
-func (m *Module) TagMatching(ctx context.Context, s *ent.Scoped, f Filter, name string) (int, error) {
+func (m *Module) TagMatching(ctx context.Context, s *scoped.Scoped, f Filter, name string) (int, error) {
 	reached := 0
-	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(locked *ent.WorkspaceLocked) error {
+	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(locked *scoped.WorkspaceLocked) error {
 		ts := locked.Scope()
 		ids, err := matchingIDs(ctx, ts, f.Where())
 		if err != nil || len(ids) == 0 {
@@ -60,9 +61,9 @@ func (m *Module) TagMatching(ctx context.Context, s *ent.Scoped, f Filter, name 
 
 // UntagMatching takes the named Tag off those of the Contacts f keeps now that have it, in the background,
 // and returns how many they are. It reads who has the Tag only once no batch is left to give it to more.
-func (m *Module) UntagMatching(ctx context.Context, s *ent.Scoped, f Filter, name string) (int, error) {
+func (m *Module) UntagMatching(ctx context.Context, s *scoped.Scoped, f Filter, name string) (int, error) {
 	reached := 0
-	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(locked *ent.WorkspaceLocked) error {
+	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(locked *scoped.WorkspaceLocked) error {
 		ts := locked.Scope()
 		t, err := ts.Tag().Query().Where(tags.Named(name)).Only(ctx)
 		if ent.IsNotFound(err) {
@@ -86,13 +87,13 @@ func (m *Module) UntagMatching(ctx context.Context, s *ent.Scoped, f Filter, nam
 }
 
 // matchingIDs fixes the Contacts a bulk change of a Tag reaches.
-func matchingIDs(ctx context.Context, ts *ent.Scoped, where []predicate.Contact) ([]int64, error) {
+func matchingIDs(ctx context.Context, ts *scoped.Scoped, where []predicate.Contact) ([]int64, error) {
 	return ts.Contact().Query().Where(where...).Order(ent.Asc(contact.FieldID)).IDs(ctx)
 }
 
 // refuseActiveTagChange is ErrTagChangeActive while batches of the Tag of change are unfinished. The
 // Workspace lock orders two starts for one Tag, so the second sees the batches of the first.
-func (m *Module) refuseActiveTagChange(ctx context.Context, s *ent.Scoped, change TagBatchArgs) error {
+func (m *Module) refuseActiveTagChange(ctx context.Context, s *scoped.Scoped, change TagBatchArgs) error {
 	active, err := m.bus.UnfinishedIn(ctx, s, change.Kind(), map[string]any{jobkind.WorkspaceArg: change.WorkspaceID, tagBatchTagArg: change.TagID})
 	if err != nil {
 		return err
@@ -104,7 +105,7 @@ func (m *Module) refuseActiveTagChange(ctx context.Context, s *ent.Scoped, chang
 }
 
 // queueTagBatches queues change for the Contacts of ids, a bounded batch a job (ADR 0144).
-func (m *Module) queueTagBatches(ctx context.Context, s *ent.Scoped, change TagBatchArgs, ids []int64) error {
+func (m *Module) queueTagBatches(ctx context.Context, s *scoped.Scoped, change TagBatchArgs, ids []int64) error {
 	var batches []river.JobArgs
 	for batch := range slices.Chunk(ids, contactbounds.SelectionMaxItems) {
 		change.ContactIDs = batch
@@ -134,8 +135,8 @@ func (TagBatchArgs) InsertOpts() river.InsertOpts {
 // RunTagBatch writes one batch in a transaction, so a repeated one changes and records nothing. A
 // Contact erased since is passed over (withSelected), and a Tag deleted since ends the batch: it is
 // not created again.
-func (m *Module) RunTagBatch(ctx context.Context, s *ent.Scoped, args TagBatchArgs) error {
-	return m.withSelected(ctx, s, args.ContactIDs, func(ts *ent.Scoped, cs []*ent.Contact) error {
+func (m *Module) RunTagBatch(ctx context.Context, s *scoped.Scoped, args TagBatchArgs) error {
+	return m.withSelected(ctx, s, args.ContactIDs, func(ts *scoped.Scoped, cs []*ent.Contact) error {
 		t, err := ts.Tag().Get(ctx, args.TagID)
 		if ent.IsNotFound(err) {
 			return nil
@@ -157,7 +158,7 @@ type TagCount struct {
 }
 
 // TagCounts returns a page of the Tags the Contacts f keeps have, the most carried first.
-func (m *Module) TagCounts(ctx context.Context, s *ent.Scoped, p pagination.Params, f Filter) (pagination.Page[TagCount], error) {
+func (m *Module) TagCounts(ctx context.Context, s *scoped.Scoped, p pagination.Params, f Filter) (pagination.Page[TagCount], error) {
 	where := f.Where()
 	total, err := s.Tag().Query().Where(tag.HasContactsWith(where...)).Count(ctx)
 	if err != nil {

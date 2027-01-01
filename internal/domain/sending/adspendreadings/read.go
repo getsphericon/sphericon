@@ -13,6 +13,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/adspendreading"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/adspend"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
@@ -48,7 +49,7 @@ type answer struct {
 
 // Read reads the page due of the reading, if one is, and yields while the period has more. No transaction is open
 // during the call. What a Member changed meanwhile, or another job read, drops the page: the next one asks again.
-func (m *Module) Read(ctx context.Context, s *ent.Scoped, readingID int64) jobrun.Outcome {
+func (m *Module) Read(ctx context.Context, s *scoped.Scoped, readingID int64) jobrun.Outcome {
 	r, err := m.begin(ctx, s, readingID)
 	if err != nil || r == nil {
 		return jobrun.Outcome{Err: err}
@@ -91,7 +92,7 @@ func (m *Module) Read(ctx context.Context, s *ent.Scoped, readingID int64) jobru
 }
 
 // begin is the page due, of the read under way or of a new one, or nil when nothing is due.
-func (m *Module) begin(ctx context.Context, s *ent.Scoped, readingID int64) (*reading, error) {
+func (m *Module) begin(ctx context.Context, s *scoped.Scoped, readingID int64) (*reading, error) {
 	row, err := s.AdSpendReading().Query().Where(adspendreading.ID(readingID), m.due()).WithConnection().Only(ctx)
 	if ent.IsNotFound(err) {
 		return nil, nil //nolint:nilnil // nothing is due
@@ -129,7 +130,7 @@ func (r *reading) request(as connections.AccountBinding) *v1.ReadAdSpendRequest 
 	}
 }
 
-func (m *Module) call(ctx context.Context, s *ent.Scoped, r *reading) (answer, error) {
+func (m *Module) call(ctx context.Context, s *scoped.Scoped, r *reading) (answer, error) {
 	binding, err := m.connections.GetAccountBinding(ctx, s, r.row.ConnectionID, true)
 	if err != nil {
 		return unopened(ctx, err)
@@ -177,8 +178,8 @@ func unopened(ctx context.Context, cause error) (answer, error) {
 
 // settle records what became of the page under the Workspace lock, unless it is no longer the page due: the reading
 // was turned off, another job read it, or the Connection takes no calls or was authorized anew.
-func (m *Module) settle(ctx context.Context, s *ent.Scoped, r *reading, apply func(ts *ent.Scoped, row *ent.AdSpendReading) error) error {
-	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
+func (m *Module) settle(ctx context.Context, s *scoped.Scoped, r *reading, apply func(ts *scoped.Scoped, row *ent.AdSpendReading) error) error {
+	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *scoped.WorkspaceLocked) error {
 		ts := l.Scope()
 		row, err := ts.AdSpendReading().Get(ctx, r.row.ID)
 		if ent.IsNotFound(err) {
@@ -208,7 +209,7 @@ func samePage(a, b *ent.AdSpendReading) bool {
 // keep writes the page and moves the reading past it, in one transaction, and says whether the period has more.
 // A page that meets spend a person gave for the same campaigns and days, in a place no choice covers, is not kept until
 // a Member chose what becomes of that.
-func (m *Module) keep(ctx context.Context, s *ent.Scoped, r *reading, got answer) (more bool, err error) {
+func (m *Module) keep(ctx context.Context, s *scoped.Scoped, r *reading, got answer) (more bool, err error) {
 	page, err := rowsOf(got.page)
 	if err != nil {
 		return false, err
@@ -217,7 +218,7 @@ func (m *Module) keep(ctx context.Context, s *ent.Scoped, r *reading, got answer
 		ConnectionID: r.row.ConnectionID, ProviderID: got.account.ProviderID(), AccountID: got.account.AccountID,
 		StartedAt: r.startedAt, FirstDay: r.first, LastDay: r.last,
 	}
-	err = m.settle(ctx, s, r, func(ts *ent.Scoped, row *ent.AdSpendReading) error {
+	err = m.settle(ctx, s, r, func(ts *scoped.Scoped, row *ent.AdSpendReading) error {
 		overlap, err := m.spend.KeepPage(ctx, ts, of, adspend.KeepPageInput{Rows: page, Settled: row.OverlapChoices})
 		if err != nil {
 			return err
@@ -243,15 +244,15 @@ func (m *Module) keep(ctx context.Context, s *ent.Scoped, r *reading, got answer
 
 // startAnew forgets how far the reading came with another ad account, and what was chosen for it: the history of the
 // new one is read from its start. The rows of the old one stay as they are.
-func (m *Module) startAnew(ctx context.Context, s *ent.Scoped, r *reading) error {
-	return m.settle(ctx, s, r, func(ts *ent.Scoped, row *ent.AdSpendReading) error {
+func (m *Module) startAnew(ctx context.Context, s *scoped.Scoped, r *reading) error {
+	return m.settle(ctx, s, r, func(ts *scoped.Scoped, row *ent.AdSpendReading) error {
 		return startOver(forgive(ts.AdSpendReading().UpdateOneID(row.ID))).ClearAccountID().ClearReadUntil().ClearLastReadAt().
 			ClearOverlapChoices().SetNextReadAt(m.now()).Exec(ctx)
 	})
 }
 
 // advance moves the reading past the page.
-func (m *Module) advance(ctx context.Context, ts *ent.Scoped, r *reading, row *ent.AdSpendReading, got answer) error {
+func (m *Module) advance(ctx context.Context, ts *scoped.Scoped, r *reading, row *ent.AdSpendReading, got answer) error {
 	update := forgive(ts.AdSpendReading().UpdateOneID(row.ID)).SetAccountID(got.account.AccountID)
 	if !got.page.GetComplete() {
 		return update.SetReadStartedAt(r.startedAt).SetFirstDay(r.first).SetLastDay(r.last).SetCheckpoint(got.page.GetCheckpoint()).
@@ -262,14 +263,14 @@ func (m *Module) advance(ctx context.Context, ts *ent.Scoped, r *reading, row *e
 }
 
 // startOver forgets the read under way, so that the next page is the first of a new one.
-func startOver(u *ent.AdSpendReadingScopedUpdateOne) *ent.AdSpendReadingScopedUpdateOne {
+func startOver(u *scoped.AdSpendReadingScopedUpdateOne) *scoped.AdSpendReadingScopedUpdateOne {
 	return u.ClearReadStartedAt().ClearFirstDay().ClearLastDay().ClearCheckpoint()
 }
 
 // putOff leaves the platform alone for as long as it asked. It is no failure until no period was read whole for
 // putOffFor, and is then told as one that began with the last.
-func (m *Module) putOff(ctx context.Context, s *ent.Scoped, r *reading, wait time.Duration) error {
-	return m.settle(ctx, s, r, func(ts *ent.Scoped, row *ent.AdSpendReading) error {
+func (m *Module) putOff(ctx context.Context, s *scoped.Scoped, r *reading, wait time.Duration) error {
+	return m.settle(ctx, s, r, func(ts *scoped.Scoped, row *ent.AdSpendReading) error {
 		now, whole := m.now(), row.CreatedAt
 		if row.LastReadAt != nil {
 			whole = *row.LastReadAt
@@ -291,8 +292,8 @@ func (m *Module) putOff(ctx context.Context, s *ent.Scoped, r *reading, wait tim
 
 // fail records why the page was not read, and when it is tried again. What was read before stays. A read that the
 // platform refuses to go on with begins again: the place it was at may be gone.
-func (m *Module) fail(ctx context.Context, s *ent.Scoped, r *reading, code syncrun.ErrorCode) error {
-	return m.settle(ctx, s, r, func(ts *ent.Scoped, row *ent.AdSpendReading) error {
+func (m *Module) fail(ctx context.Context, s *scoped.Scoped, r *reading, code syncrun.ErrorCode) error {
+	return m.settle(ctx, s, r, func(ts *scoped.Scoped, row *ent.AdSpendReading) error {
 		now, failures := m.now(), row.Failures+1
 		update := ts.AdSpendReading().UpdateOneID(row.ID).SetErrorCode(code).SetFailures(failures).
 			SetNextReadAt(now.Add(pause(code, failures)))

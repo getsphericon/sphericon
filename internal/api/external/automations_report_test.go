@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 
 	"github.com/samber/lo"
@@ -51,7 +52,7 @@ func TestExternalAutomationReportCountsAnEnrollmentThatEndsTodayInThePeriod(t *t
 	stepper := testhelper.Module[*automations.StepExecution](env)
 	firstStep := env.StepIDAt(t, fixtures.AutomationRunTagOnEngagementAliceID, 0)
 	// test writes: the Enrollment's step is the operation whose effect on the report the test checks
-	err := stepper.Step(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.AutomationRunTagOnEngagementAliceID, firstStep)
+	err := stepper.Step(t.Context(), scoped.New(env.DB, fixtures.AcmeID), fixtures.AutomationRunTagOnEngagementAliceID, firstStep)
 	require.NoError(t, err)
 	env.RunQueuedSteps(t, stepper)
 

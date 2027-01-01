@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
@@ -29,7 +30,7 @@ func recordFor(t *testing.T, env *testhelper.TestEnv, action string, properties 
 	last := stored[len(stored)-1]
 	in := automations.OnEventInput{ContactID: fixtures.ContactEnrollingEliID, Event: automations.Event{Action: last.Action, SourceID: *last.SourceID, OccurredAt: last.OccurredAt}}
 	// test writes: callers assert the Enrollment after it: the awaited Event kept, or exited with what it kept cleared
-	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), env.DB.Scoped(fixtures.EnrollingID), in))
+	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), scoped.New(env.DB, fixtures.EnrollingID), in))
 }
 
 // enrollingPurchase is the reader of Eli's Enrollment in AutomationEnrollingPurchase, which stands

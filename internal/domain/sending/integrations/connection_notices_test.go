@@ -16,6 +16,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -33,13 +34,13 @@ import (
 // recipients get them. Acme has one Owner beside an admin and a member; Doomed has two Owners.
 
 // acmeSes is Acme's SES account, with a live Integration.
-func acmeSes(t *testing.T, s *ent.Scoped) int64 {
+func acmeSes(t *testing.T, s *scoped.Scoped) int64 {
 	t.Helper()
 	return accountOf(t, s, fixtures.IntegrationAcmeSesLiveID)
 }
 
 // reads stores what the provider of the Connection id said of the account.
-func reads(t *testing.T, env *testhelper.TestEnv, s *ent.Scoped, id int64, quota messaging.Quota) {
+func reads(t *testing.T, env *testhelper.TestEnv, s *scoped.Scoped, id int64, quota messaging.Quota) {
 	t.Helper()
 	began := authorizationOf(t, s, id)
 	// test writes: the reading is the operation under test: every caller asserts what it tells
@@ -54,7 +55,7 @@ var (
 )
 
 // refused records that the provider refused the credentials the Integration id was just sent with.
-func refused(t *testing.T, env *testhelper.TestEnv, s *ent.Scoped, id int64) {
+func refused(t *testing.T, env *testhelper.TestEnv, s *scoped.Scoped, id int64) {
 	t.Helper()
 	sentWith := reload(t, s, id)
 	// test writes: the refusal of a send is the operation under test
@@ -62,7 +63,7 @@ func refused(t *testing.T, env *testhelper.TestEnv, s *ent.Scoped, id int64) {
 }
 
 // senderRefused records that the provider refused the Integration id alone.
-func senderRefused(t *testing.T, env *testhelper.TestEnv, s *ent.Scoped, id int64) {
+func senderRefused(t *testing.T, env *testhelper.TestEnv, s *scoped.Scoped, id int64) {
 	t.Helper()
 	sentWith := reload(t, s, id)
 	// test writes: the refusal of a send is the operation under test
@@ -70,9 +71,9 @@ func senderRefused(t *testing.T, env *testhelper.TestEnv, s *ent.Scoped, id int6
 }
 
 // judged records what a manifest makes of the stored settings of the Connection id.
-func judged(t *testing.T, env *testhelper.TestEnv, s *ent.Scoped, id int64, judgment connections.AccountJudgment) {
+func judged(t *testing.T, env *testhelper.TestEnv, s *scoped.Scoped, id int64, judgment connections.AccountJudgment) {
 	t.Helper()
-	err := env.Bus.WithinScopedTx(t.Context(), s, func(ts *ent.Scoped) error {
+	err := env.Bus.WithinScopedTx(t.Context(), s, func(ts *scoped.Scoped) error {
 		// test writes: the judgment of the settings is the operation under test
 		return testhelper.Module[*connections.Module](env).RecordJudgment(t.Context(), ts, id, judgment)
 	})
@@ -89,14 +90,14 @@ func subjects(msgs []messaging.EmailMessage) []string {
 	return lo.Map(msgs, func(m messaging.EmailMessage, _ int) string { return m.Subject })
 }
 
-func connectionName(t *testing.T, s *ent.Scoped, integrationID int64) string {
+func connectionName(t *testing.T, s *scoped.Scoped, integrationID int64) string {
 	t.Helper()
 	return reload(t, s, integrationID).Edges.Connection.Name
 }
 
 func TestAStoppedAccountIsToldOnceToTheOwners(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	env.SES.SetQuota(shutdown)
 	module := testhelper.Module[*integrations.EmailProvider](env)
 
@@ -115,7 +116,7 @@ func TestAStoppedAccountIsToldOnceToTheOwners(t *testing.T) {
 
 func TestARefusalOfTheCredentialsIsToldOnce(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 
 	for range 11 {
 		refused(t, env, s, fixtures.IntegrationAcmeDefaultID)
@@ -130,7 +131,7 @@ func TestARefusalOfTheCredentialsIsToldOnce(t *testing.T) {
 // Another fault of settings already unusable is the same reason.
 func TestUnusableSettingsAreToldOnce(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	id := accountOf(t, s, fixtures.IntegrationAcmeDefaultID)
 
 	for range 5 {
@@ -146,7 +147,7 @@ func TestUnusableSettingsAreToldOnce(t *testing.T) {
 
 func TestARefusalOfOneIntegrationNamesIt(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 
 	for range 11 {
 		senderRefused(t, env, s, fixtures.IntegrationAcmeDefaultID)
@@ -161,7 +162,7 @@ func TestARefusalOfOneIntegrationNamesIt(t *testing.T) {
 
 func TestEveryOwnerIsTold(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.DoomedID)
+	s := scoped.New(env.DB, fixtures.DoomedID)
 
 	refused(t, env, s, fixtures.IntegrationDoomedDefaultID)
 
@@ -172,7 +173,7 @@ func TestEveryOwnerIsTold(t *testing.T) {
 // Needs attention shows nothing of a paused Connection, so nothing of it is told.
 func TestAPausedConnectionIsNotToldOf(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.DoomedID)
+	s := scoped.New(env.DB, fixtures.DoomedID)
 	id := int64(fixtures.ConnectionDoomedPausedID)
 
 	reads(t, env, s, id, probation)
@@ -187,7 +188,7 @@ func TestAPausedConnectionIsNotToldOf(t *testing.T) {
 // A Connection with no enabled Integration is told of only for unusable settings (ADR 0349).
 func TestAConnectionWithNoEnabledIntegrationIsToldOfUnusableSettingsOnly(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	id := accountOf(t, s, fixtures.IntegrationAcmeSesNoAdapterID)
 
 	reads(t, env, s, id, probation)
@@ -204,7 +205,7 @@ func TestAConnectionWithNoEnabledIntegrationIsToldOfUnusableSettingsOnly(t *test
 
 func TestProbationIsToldOnceAndTheSandboxNot(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	id := acmeSes(t, s)
 
 	reads(t, env, s, id, messaging.Quota{Sandbox: true})
@@ -221,7 +222,7 @@ func TestProbationIsToldOnceAndTheSandboxNot(t *testing.T) {
 
 func TestAStopTheProviderLiftsIsTold(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	id := acmeSes(t, s)
 	name := connectionName(t, s, fixtures.IntegrationAcmeSesLiveID)
 	reads(t, env, s, id, shutdown)
@@ -242,7 +243,7 @@ func TestAStopTheProviderLiftsIsTold(t *testing.T) {
 // A Connection that sent again and stops again is told of again.
 func TestAStopAfterAResumptionIsToldAgain(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	id := acmeSes(t, s)
 	name := connectionName(t, s, fixtures.IntegrationAcmeSesLiveID)
 
@@ -263,7 +264,7 @@ func TestAStopAfterAResumptionIsToldAgain(t *testing.T) {
 
 func TestSettingsReadAgainAreTold(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	id := accountOf(t, s, fixtures.IntegrationAcmeDefaultID)
 	name := connectionName(t, s, fixtures.IntegrationAcmeDefaultID)
 	judged(t, env, s, id, unreadable)
@@ -280,7 +281,7 @@ func TestSettingsReadAgainAreTold(t *testing.T) {
 
 func TestASaveOfNewCredentialsIsNotTold(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	id := accountOf(t, s, fixtures.IntegrationAcmeDefaultID)
 	stopped := "Action required: " + connectionName(t, s, fixtures.IntegrationAcmeDefaultID) + " stopped sending in Acme"
 	reads(t, env, s, id, shutdown)
@@ -297,7 +298,7 @@ func TestASaveOfNewCredentialsIsNotTold(t *testing.T) {
 
 func TestTheEndOfOneReasonWhileAnotherStandsIsNotTold(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	id := acmeSes(t, s)
 	reads(t, env, s, id, shutdown)
 	refused(t, env, s, fixtures.IntegrationAcmeSesLiveID)
@@ -310,7 +311,7 @@ func TestTheEndOfOneReasonWhileAnotherStandsIsNotTold(t *testing.T) {
 
 func TestAStopUndoneBeforeItIsSentIsNotSent(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	id := accountOf(t, s, fixtures.IntegrationAcmeDefaultID)
 
 	refused(t, env, s, fixtures.IntegrationAcmeDefaultID)
@@ -321,7 +322,7 @@ func TestAStopUndoneBeforeItIsSentIsNotSent(t *testing.T) {
 
 func TestAFailedReadOfTheQuotaTellsNothing(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	env.SES.SetQuotaErr(errors.New("AccessDenied: ses:GetSendQuota"))
 
 	refreshQuota(t, testhelper.Module[*integrations.EmailProvider](env), s, fixtures.IntegrationAcmeSesLiveID)
@@ -332,7 +333,7 @@ func TestAFailedReadOfTheQuotaTellsNothing(t *testing.T) {
 func TestEachStopIsCountedByProviderAndReason(t *testing.T) {
 	metricstest.StartMetrics(t)
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 
 	for range 3 {
 		reads(t, env, s, acmeSes(t, s), shutdown)
@@ -348,14 +349,14 @@ func TestEachStopIsCountedByProviderAndReason(t *testing.T) {
 }
 
 // authorizationOf is the sealed authorization of the Connection id, as a read of it begins with.
-func authorizationOf(t *testing.T, s *ent.Scoped, id int64) string {
+func authorizationOf(t *testing.T, s *scoped.Scoped, id int64) string {
 	t.Helper()
 	row, err := s.Connection().Get(t.Context(), id)
 	require.NoError(t, err)
 	return row.AuthorizationEncrypted
 }
 
-func stateOfAccount(t *testing.T, s *ent.Scoped, id int64) *ent.ConnectionProviderState {
+func stateOfAccount(t *testing.T, s *scoped.Scoped, id int64) *ent.ConnectionProviderState {
 	t.Helper()
 	state, err := s.ConnectionProviderState().Query().Where(connectionproviderstate.ConnectionID(id)).Only(t.Context())
 	require.NoError(t, err)
@@ -366,7 +367,7 @@ func stateOfAccount(t *testing.T, s *ent.Scoped, id int64) *ent.ConnectionProvid
 // after among the integrations, whatever it is for.
 func TestTheLinkOfADataSourceIsToItsPageAmongTheIntegrations(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 
 	judged(t, env, s, fixtures.ConnectionAcmeShopifyID, unreadable)
 
@@ -377,7 +378,7 @@ func TestTheLinkOfADataSourceIsToItsPageAmongTheIntegrations(t *testing.T) {
 
 func TestTheLinkOfAnAdPlatformIsToItsPageAmongTheIntegrations(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithEmbeddedProvider((&integrationstest.AdPlatform{}).Provider()))
-	s := env.DB.Scoped(fixtures.DoomedID)
+	s := scoped.New(env.DB, fixtures.DoomedID)
 
 	judged(t, env, s, fixtures.ConnectionDoomedAdsID, unreadable)
 
@@ -403,7 +404,7 @@ func TestTheLinkOfAnAccountWithNoRoleIsToItsPageAmongTheIntegrations(t *testing.
 	registry := integrationexecutor.NewRegistry()
 	require.NoError(t, registry.Register((&integrationstest.AdPlatform{}).Provider()))
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(roleless{registry}))
-	s := env.DB.Scoped(fixtures.DoomedID)
+	s := scoped.New(env.DB, fixtures.DoomedID)
 
 	judged(t, env, s, fixtures.ConnectionDoomedAdsID, unreadable)
 
@@ -416,7 +417,7 @@ func TestTheLinkOfAnAccountWithNoRoleIsToItsPageAmongTheIntegrations(t *testing.
 // senders, one turned off included.
 func TestTheLinkOfAnAccountWhoseProviderIsNotListedIsByItsSenders(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(integrationexecutor.NewRegistry()))
-	acme, doomed := env.DB.Scoped(fixtures.AcmeID), env.DB.Scoped(fixtures.DoomedID)
+	acme, doomed := scoped.New(env.DB, fixtures.AcmeID), scoped.New(env.DB, fixtures.DoomedID)
 	sending := accountOf(t, acme, fixtures.IntegrationAcmeSesNoAdapterID)
 
 	judged(t, env, acme, sending, unreadable)
@@ -429,7 +430,7 @@ func TestTheLinkOfAnAccountWhoseProviderIsNotListedIsByItsSenders(t *testing.T) 
 
 func TestAConnectionThatSendsNothingIsNotSaidToHaveStoppedSending(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 
 	judged(t, env, s, fixtures.ConnectionAcmeShopifyID, unreadable)
 
@@ -441,7 +442,7 @@ func TestAConnectionThatSendsNothingIsNotSaidToHaveStoppedSending(t *testing.T) 
 
 func TestARefusalOfOneIntegrationIsWordedOfTheIntegration(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	name := reload(t, s, fixtures.IntegrationAcmeDefaultID).Name
 
 	senderRefused(t, env, s, fixtures.IntegrationAcmeDefaultID)
@@ -456,7 +457,7 @@ func TestARefusalOfOneIntegrationIsWordedOfTheIntegration(t *testing.T) {
 // A Workspace cannot save the credentials of a Managed Connection the operator keeps to themselves.
 func TestAManagedConnectionsOwnersAreSentToTheOperator(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.GlobexID)
+	s := scoped.New(env.DB, fixtures.GlobexID)
 
 	judged(t, env, s, fixtures.ConnectionGlobexVonageID, unreadable)
 
@@ -469,7 +470,7 @@ func TestAManagedConnectionsOwnersAreSentToTheOperator(t *testing.T) {
 // An answer about the account the credentials before named says nothing of the new ones.
 func TestAnAnswerReadBeforeNewCredentialsIsDropped(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	id := acmeSes(t, s)
 	before := stateOfAccount(t, s, id)
 	require.Nil(t, before.ProviderQuotaCheckedAt, "no quota is stored yet")
@@ -486,7 +487,7 @@ func TestAnAnswerReadBeforeNewCredentialsIsDropped(t *testing.T) {
 // The credentials before failed to read the quota, which says nothing of the new ones.
 func TestAFailedReadBeforeNewCredentialsIsDropped(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	id := acmeSes(t, s)
 	env.SES.SetQuotaErr(errors.New("AccessDenied: ses:GetSendQuota"))
 	replaceCredentialsDuringTheRead(t, env, s, id)
@@ -500,7 +501,7 @@ func TestAFailedReadBeforeNewCredentialsIsDropped(t *testing.T) {
 
 // replaceCredentialsDuringTheRead saves new credentials of the Connection id while the next read of
 // its account waits for its answer.
-func replaceCredentialsDuringTheRead(t *testing.T, env *testhelper.TestEnv, s *ent.Scoped, id int64) {
+func replaceCredentialsDuringTheRead(t *testing.T, env *testhelper.TestEnv, s *scoped.Scoped, id int64) {
 	t.Helper()
 	env.SES.OnAccountCheck(func() {
 		env.SES.OnAccountCheck(nil) // The save checks the account itself.
@@ -517,7 +518,7 @@ func replaceCredentialsDuringTheRead(t *testing.T, env *testhelper.TestEnv, s *e
 // callback address after a save: the answer is of the same credentials and is stored.
 func TestAnAnswerIsStoredBesideAnotherWriteOfTheState(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	id := acmeSes(t, s)
 	env.SES.SetQuota(messaging.Quota{PerDay: new(500)})
 	env.SES.OnAccountCheck(func() {
@@ -535,7 +536,7 @@ func TestAnAnswerIsStoredBesideAnotherWriteOfTheState(t *testing.T) {
 // A Notice handled late tells of its own stop only, not of the one that took its place.
 func TestAStopDelayedPastAnotherRefusalIsSentOnce(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	id := accountOf(t, s, fixtures.IntegrationAcmeDefaultID)
 
 	refused(t, env, s, fixtures.IntegrationAcmeDefaultID)
@@ -550,7 +551,7 @@ func TestAStopDelayedPastAnotherRefusalIsSentOnce(t *testing.T) {
 // Connection one of whose Integrations is still refused.
 func TestTheResumptionPromisesNoMoreThanIsTrue(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	id := acmeSes(t, s)
 	reads(t, env, s, id, probation)
 	judged(t, env, s, id, unreadable)
@@ -567,7 +568,7 @@ func TestTheResumptionPromisesNoMoreThanIsTrue(t *testing.T) {
 
 func TestADeletedConnectionIsNotToldOf(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	id := int64(fixtures.ConnectionAcmeDeletedID)
 
 	reads(t, env, s, id, shutdown)
@@ -578,7 +579,7 @@ func TestADeletedConnectionIsNotToldOf(t *testing.T) {
 
 func TestAFailedReadDuringAStopNeitherEndsNorRepeatsIt(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	env.SES.SetQuota(shutdown)
 	module := testhelper.Module[*integrations.EmailProvider](env)
 	refreshQuota(t, module, s, fixtures.IntegrationAcmeSesLiveID)

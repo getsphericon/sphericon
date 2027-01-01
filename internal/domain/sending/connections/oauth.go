@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/provideroauthattempt"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
@@ -81,13 +82,13 @@ type oauthAuthorization struct {
 	ReplacedAt time.Time `json:"ReplacedAt,omitzero"`
 }
 
-func (m *Module) StartOAuth(ctx context.Context, s *ent.Scoped, input OAuthStartInput) (string, error) {
+func (m *Module) StartOAuth(ctx context.Context, s *scoped.Scoped, input OAuthStartInput) (string, error) {
 	config, err := m.catalog.OAuthSetup(ctx, input.ProviderID)
 	manifest, app := config.Manifest, config.App
 	if err != nil {
 		return "", err
 	}
-	if s.Actor().Kind != ent.ActorUser || s.Actor().ID == "" {
+	if s.Actor().Kind != scoped.ActorUser || s.Actor().ID == "" {
 		return "", errOAuthCallback
 	}
 	previouslyGranted, err := m.prepareOAuthAccount(ctx, s, config, &input)
@@ -148,12 +149,12 @@ func oauthState(workspaceID int64, input OAuthStartInput) string {
 
 // CompleteOAuth saves the account a Member authorized: a new Connection, or new credentials of one
 // it names, which clear what the provider said of the old ones (RenewCredentials).
-func (m *Module) CompleteOAuth(ctx context.Context, s *ent.Scoped, callbackQuery string) (Account, error) {
+func (m *Module) CompleteOAuth(ctx context.Context, s *scoped.Scoped, callbackQuery string) (Account, error) {
 	row, err := m.completeOAuth(ctx, s, callbackQuery)
 	return m.accountOrError(ctx, s, row, err)
 }
 
-func (m *Module) completeOAuth(ctx context.Context, s *ent.Scoped, callbackQuery string) (*ent.Connection, error) {
+func (m *Module) completeOAuth(ctx context.Context, s *scoped.Scoped, callbackQuery string) (*ent.Connection, error) {
 	attempt, state, err := m.claimOAuthAttempt(ctx, s, callbackQuery)
 	if err != nil {
 		return nil, err
@@ -190,13 +191,13 @@ func (m *Module) completeOAuth(ctx context.Context, s *ent.Scoped, callbackQuery
 		}
 		return m.connectOAuthAccount(ctx, s, attempt, request)
 	}
-	leased, _, err := m.leaseGrant(ctx, s, attempt.ConnectionID, func(ctx context.Context, ts *ent.Scoped, row *ent.Connection) (bool, error) {
+	leased, _, err := m.leaseGrant(ctx, s, attempt.ConnectionID, func(ctx context.Context, ts *scoped.Scoped, row *ent.Connection) (bool, error) {
 		return true, mayAuthorize(ctx, ts, row, attempt, manifest)
 	})
 	if err != nil {
 		return nil, err
 	}
-	return m.changeGrant(ctx, s, leased, request, func(ctx context.Context, ts *ent.Scoped, current *ent.Connection, response *v1.OAuthResponse) error {
+	return m.changeGrant(ctx, s, leased, request, func(ctx context.Context, ts *scoped.Scoped, current *ent.Connection, response *v1.OAuthResponse) error {
 		sealed, err := m.sealOAuthTokens(response, attempt.Settings, "")
 		if err != nil {
 			return err
@@ -241,8 +242,8 @@ var errAccountFree = errors.New("connections: the external account is free")
 // those it holds: the Connection is made once on a transaction that is rolled back, so the constraint
 // answers. A conflict asks the Provider for nothing: a revocation can end the account's whole
 // authorization of the app, the other Workspace's included.
-func (m *Module) refuseTakenAccount(ctx context.Context, s *ent.Scoped, attempt oauthAttempt) error {
-	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+func (m *Module) refuseTakenAccount(ctx context.Context, s *scoped.Scoped, attempt oauthAttempt) error {
+	err := m.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		if _, err := createOAuthAccount(ctx, ts, attempt, ""); err != nil {
 			return err
 		}
@@ -257,7 +258,7 @@ func (m *Module) refuseTakenAccount(ctx context.Context, s *ent.Scoped, attempt 
 // connectOAuthAccount connects a new account with the tokens request brings. A Provider that signs no
 // callback reaches it with no conflict looked for yet: the constraint refuses it after the exchange, and
 // the tokens are dropped, which leaves the account's earlier grants working (ADR 0402).
-func (m *Module) connectOAuthAccount(ctx context.Context, s *ent.Scoped, attempt oauthAttempt, request *v1.OAuthRequest) (*ent.Connection, error) {
+func (m *Module) connectOAuthAccount(ctx context.Context, s *scoped.Scoped, attempt oauthAttempt, request *v1.OAuthRequest) (*ent.Connection, error) {
 	response, err := m.askGrant(ctx, request)
 	if err != nil {
 		return nil, err
@@ -269,15 +270,15 @@ func (m *Module) connectOAuthAccount(ctx context.Context, s *ent.Scoped, attempt
 	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), answerRecordTimeout)
 	defer cancel()
 	var row *ent.Connection
-	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+	err = m.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		row, err = createOAuthAccount(ctx, ts, attempt, sealed)
 		return err
 	})
 	return row, err
 }
 
-func (m *Module) claimOAuthAttempt(ctx context.Context, s *ent.Scoped, callbackQuery string) (oauthAttempt, string, error) {
-	if len(callbackQuery) > maxOAuthQueryBytes || s.Actor().Kind != ent.ActorUser || s.Actor().ID == "" {
+func (m *Module) claimOAuthAttempt(ctx context.Context, s *scoped.Scoped, callbackQuery string) (oauthAttempt, string, error) {
+	if len(callbackQuery) > maxOAuthQueryBytes || s.Actor().Kind != scoped.ActorUser || s.Actor().ID == "" {
 		return oauthAttempt{}, "", errOAuthCallback
 	}
 	query, err := url.ParseQuery(callbackQuery)
@@ -310,7 +311,7 @@ func (m *Module) claimOAuthAttempt(ctx context.Context, s *ent.Scoped, callbackQ
 }
 
 // mayAuthorize refuses an attempt that is not of the account of row, or that row may not take.
-func mayAuthorize(ctx context.Context, s *ent.Scoped, row *ent.Connection, attempt oauthAttempt, manifest *v1.ProviderManifest) error {
+func mayAuthorize(ctx context.Context, s *scoped.Scoped, row *ent.Connection, attempt oauthAttempt, manifest *v1.ProviderManifest) error {
 	if !row.CanChangeAuthorization {
 		return errManagedAction
 	}
@@ -330,7 +331,7 @@ func mayAuthorize(ctx context.Context, s *ent.Scoped, row *ent.Connection, attem
 	return nil
 }
 
-func createOAuthAccount(ctx context.Context, s *ent.Scoped, attempt oauthAttempt, sealed string) (*ent.Connection, error) {
+func createOAuthAccount(ctx context.Context, s *scoped.Scoped, attempt oauthAttempt, sealed string) (*ent.Connection, error) {
 	var row *ent.Connection
 	err := oauthConstraints.Write(ctx, s, func() error {
 		var err error
@@ -379,7 +380,7 @@ func withoutSecret(app providercatalog.OAuthApp) providercatalog.OAuthApp {
 	return app
 }
 
-func readOAuthAccount(ctx context.Context, s *ent.Scoped, id int64) (*ent.Connection, error) {
+func readOAuthAccount(ctx context.Context, s *scoped.Scoped, id int64) (*ent.Connection, error) {
 	row, err := s.Connection().Query().Where(connection.ID(id), connection.ExternalAccountNotNil()).WithSystemState().Only(ctx)
 	if ent.IsNotFound(err) {
 		return nil, ErrNotFound
@@ -461,7 +462,7 @@ func (m *Module) oauthMetadata(row *ent.Connection) (*OAuthMetadata, error) {
 
 // currentOAuth reads the grant of an OAuth account, refreshed first when its access token is about to
 // expire. One refresh serves everyone who needs it: the others wait for it.
-func (m *Module) currentOAuth(ctx context.Context, s *ent.Scoped, id int64, requireActive bool) (*ent.Connection, oauthAuthorization, error) {
+func (m *Module) currentOAuth(ctx context.Context, s *scoped.Scoped, id int64, requireActive bool) (*ent.Connection, oauthAuthorization, error) {
 	row, auth, err := m.readOAuth(ctx, s, id, requireActive)
 	if err != nil || m.unexpired(auth) {
 		return row, auth, err
@@ -476,7 +477,7 @@ func (m *Module) currentOAuth(ctx context.Context, s *ent.Scoped, id int64, requ
 	if !providerexec.ReadsSettings(config.Manifest, narrow.Uint32(int64(row.SettingsVersion))) {
 		return nil, oauthAuthorization{}, errSettingsChanged
 	}
-	row, leased, err := m.leaseGrant(ctx, s, id, func(_ context.Context, _ *ent.Scoped, current *ent.Connection) (bool, error) {
+	row, leased, err := m.leaseGrant(ctx, s, id, func(_ context.Context, _ *scoped.Scoped, current *ent.Connection) (bool, error) {
 		if requireActive && current.Paused {
 			return false, ErrNotFound
 		}
@@ -491,7 +492,7 @@ func (m *Module) currentOAuth(ctx context.Context, s *ent.Scoped, id int64, requ
 		Account:   grantAccountOf(row, auth).by(config.App),
 		Operation: &v1.OAuthRequest_Refresh{Refresh: &v1.OAuthRefresh{RefreshToken: auth.RefreshToken}},
 	}
-	row, err = m.changeGrant(ctx, s, row, request, func(ctx context.Context, ts *ent.Scoped, current *ent.Connection, response *v1.OAuthResponse) error {
+	row, err = m.changeGrant(ctx, s, row, request, func(ctx context.Context, ts *scoped.Scoped, current *ent.Connection, response *v1.OAuthResponse) error {
 		// The settings as they are now: a rewrite for a newer adapter may have replaced them meanwhile.
 		kept, err := m.openGrant(current)
 		if err != nil {
@@ -522,7 +523,7 @@ func (m *Module) unexpired(auth oauthAuthorization) bool {
 	return auth.ExpiresAt.After(m.now().Add(refreshSkew))
 }
 
-func (m *Module) readOAuth(ctx context.Context, s *ent.Scoped, id int64, requireActive bool) (*ent.Connection, oauthAuthorization, error) {
+func (m *Module) readOAuth(ctx context.Context, s *scoped.Scoped, id int64, requireActive bool) (*ent.Connection, oauthAuthorization, error) {
 	row, err := readOAuthAccount(ctx, s, id)
 	if err != nil {
 		return nil, oauthAuthorization{}, err
@@ -542,7 +543,7 @@ func (m *Module) openOAuth(sealed string) (oauthAuthorization, error) {
 }
 
 // RevokeOAuth removes provider access while retaining the Connection's identity for reauthorization.
-func (m *Module) RevokeOAuth(ctx context.Context, s *ent.Scoped, id int64) error {
+func (m *Module) RevokeOAuth(ctx context.Context, s *scoped.Scoped, id int64) error {
 	row, err := readOAuthAccount(ctx, s, id)
 	if err != nil {
 		return err
@@ -555,7 +556,7 @@ func (m *Module) RevokeOAuth(ctx context.Context, s *ent.Scoped, id int64) error
 		return err
 	}
 	var auth oauthAuthorization
-	leased, held, err := m.leaseGrant(ctx, s, id, func(ctx context.Context, ts *ent.Scoped, current *ent.Connection) (bool, error) {
+	leased, held, err := m.leaseGrant(ctx, s, id, func(ctx context.Context, ts *scoped.Scoped, current *ent.Connection) (bool, error) {
 		held, err := mayRevoke(ctx, ts, current)
 		if err != nil || !held {
 			return false, err
@@ -578,7 +579,7 @@ func (m *Module) RevokeOAuth(ctx context.Context, s *ent.Scoped, id int64) error
 		}
 		return response, err
 	}
-	_, err = m.changeGrantBy(ctx, s, leased, ask, func(ctx context.Context, ts *ent.Scoped, _ *ent.Connection, _ *v1.OAuthResponse) error {
+	_, err = m.changeGrantBy(ctx, s, leased, ask, func(ctx context.Context, ts *scoped.Scoped, _ *ent.Connection, _ *v1.OAuthResponse) error {
 		if err := ts.Connection().UpdateOneID(id).SetAuthorizationEncrypted("").Exec(ctx); err != nil {
 			return err
 		}
@@ -588,7 +589,7 @@ func (m *Module) RevokeOAuth(ctx context.Context, s *ent.Scoped, id int64) error
 }
 
 // mayRevoke refuses the revocation of a grant that must stay, and tells whether there is one.
-func mayRevoke(ctx context.Context, s *ent.Scoped, row *ent.Connection) (bool, error) {
+func mayRevoke(ctx context.Context, s *scoped.Scoped, row *ent.Connection) (bool, error) {
 	if !row.CanChangeAuthorization {
 		return false, errManagedAction
 	}
@@ -611,7 +612,7 @@ func mayRevoke(ctx context.Context, s *ent.Scoped, row *ent.Connection) (bool, e
 
 // prepareOAuthAccount completes input with what is stored of the Connection it authorizes again,
 // whose account it may not change, and returns the scopes to ask for once more.
-func (m *Module) prepareOAuthAccount(ctx context.Context, s *ent.Scoped, config providercatalog.OAuthSettings, input *OAuthStartInput) ([]string, error) {
+func (m *Module) prepareOAuthAccount(ctx context.Context, s *scoped.Scoped, config providercatalog.OAuthSettings, input *OAuthStartInput) ([]string, error) {
 	identity := config.AccountProperty()
 	values := maps.Clone(input.Authorization)
 	if values == nil {

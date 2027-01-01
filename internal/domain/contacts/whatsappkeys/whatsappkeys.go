@@ -16,6 +16,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/whatsappuserkey"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/waitingobservation"
@@ -47,7 +48,7 @@ type Due struct {
 // Learn keeps that userID stands for number, in E.164, as a webhook that carries both says, and
 // returns the observations that waited for it, the earliest first. A key an Erasure left as the
 // number's hash keeps the hash while no Contact has the number.
-func (m *Module) Learn(ctx context.Context, s *ent.Scoped, userID, number string) ([]Due, error) {
+func (m *Module) Learn(ctx context.Context, s *scoped.Scoped, userID, number string) ([]Due, error) {
 	// Most webhooks say what is known already: nothing waits under a key that has its number.
 	known, err := m.Destination(ctx, s, userID)
 	if err != nil || known == number {
@@ -75,7 +76,7 @@ func (m *Module) Learn(ctx context.Context, s *ent.Scoped, userID, number string
 }
 
 // Destination is the number userID stands for, or its hash, "" when it is not known.
-func (m *Module) Destination(ctx context.Context, s *ent.Scoped, userID string) (string, error) {
+func (m *Module) Destination(ctx context.Context, s *scoped.Scoped, userID string) (string, error) {
 	row, err := s.WhatsAppUserKey().Query().Where(whatsappuserkey.WhatsappUserID(userID)).Only(ctx)
 	if ent.IsNotFound(err) {
 		return "", nil
@@ -92,7 +93,7 @@ func (m *Module) Destination(ctx context.Context, s *ent.Scoped, userID string) 
 // Observe is Destination for an observation that came with the id alone: where the number is not
 // known, the observation is kept to wait for it and "" is returned. Of each kind the latest waits,
 // which is all the order of ADR 0154 applies.
-func (m *Module) Observe(ctx context.Context, s *ent.Scoped, userID string, o whatsappobservation.Waiting) (string, error) {
+func (m *Module) Observe(ctx context.Context, s *scoped.Scoped, userID string, o whatsappobservation.Waiting) (string, error) {
 	row, err := hold(ctx, s, userID)
 	if err != nil {
 		return "", err
@@ -127,7 +128,7 @@ type Change struct {
 // Change moves the key of a person to their new user id: the previous id's ends, and the new one is
 // keyed to the new number where WhatsApp told it. An observation that waited under the previous id
 // applies to the number the person had, or follows them to the new id when that number is not known.
-func (m *Module) Change(ctx context.Context, s *ent.Scoped, in ChangeInput) (Change, error) {
+func (m *Module) Change(ctx context.Context, s *scoped.Scoped, in ChangeInput) (Change, error) {
 	out := Change{Previous: in.Number}
 	var waiting []whatsappobservation.Waiting
 	if in.PreviousUserID != "" && in.PreviousUserID != in.UserID {
@@ -174,7 +175,7 @@ func (m *Module) Change(ctx context.Context, s *ent.Scoped, in ChangeInput) (Cha
 
 // tie records on the key of userID, the new id of a change of identifiers, the Contact of previous,
 // the number the person had.
-func (m *Module) tie(ctx context.Context, s *ent.Scoped, userID, previous string) error {
+func (m *Module) tie(ctx context.Context, s *scoped.Scoped, userID, previous string) error {
 	if previous == "" || phone.IsHash(previous) {
 		return nil
 	}
@@ -196,7 +197,7 @@ func (m *Module) tie(ctx context.Context, s *ent.Scoped, userID, previous string
 }
 
 // hold locks the row of userID to the end of the transaction, making it if there is none.
-func hold(ctx context.Context, s *ent.Scoped, userID string) (*ent.WhatsAppUserKey, error) {
+func hold(ctx context.Context, s *scoped.Scoped, userID string) (*ent.WhatsAppUserKey, error) {
 	err := s.WhatsAppUserKey().Create().SetWhatsappUserID(userID).
 		OnConflictColumns(whatsappuserkey.FieldWorkspaceID, whatsappuserkey.FieldWhatsappUserID).
 		DoNothing().

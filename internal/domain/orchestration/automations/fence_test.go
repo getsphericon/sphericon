@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -18,7 +19,7 @@ func TestFenceRunsTheEffectOnAnActiveEnrollment(t *testing.T) {
 	env := testhelper.Setup(t)
 	ran := false
 
-	err := automations.FenceOn(env.Unscoped)(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.AutomationRunJobsPendingID, func(context.Context, outboundmessages.Pause) error {
+	err := automations.FenceOn(env.Unscoped)(t.Context(), scoped.New(env.DB, fixtures.AcmeID), fixtures.AutomationRunJobsPendingID, func(context.Context, outboundmessages.Pause) error {
 		ran = true
 		return nil
 	})
@@ -29,7 +30,7 @@ func TestFenceRunsTheEffectOnAnActiveEnrollment(t *testing.T) {
 
 func TestFenceRunsNothingOnAnExitedEnrollment(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	ran := false
 
 	err := automations.FenceOn(env.Unscoped)(t.Context(), s, fixtures.AutomationRunJobsExitedOnEmailID, func(context.Context, outboundmessages.Pause) error {

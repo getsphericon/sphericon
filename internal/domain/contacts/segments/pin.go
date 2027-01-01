@@ -9,6 +9,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/segment"
 	"github.com/getsphericon/sphericon/ent/segmentversion"
 	"github.com/getsphericon/sphericon/internal/infra/db"
@@ -36,7 +37,7 @@ func NewVersions() *Versions { return &Versions{} }
 
 // PinnedConditions reads the Condition of each pinned version, in one query. A pin whose version
 // does not exist is not a key of the result.
-func (*Versions) PinnedConditions(ctx context.Context, ws *ent.Scoped, pins []Pin) (map[Pin]conditiontree.Segment, error) {
+func (*Versions) PinnedConditions(ctx context.Context, ws *scoped.Scoped, pins []Pin) (map[Pin]conditiontree.Segment, error) {
 	out := map[Pin]conditiontree.Segment{}
 	if len(pins) == 0 {
 		return out, nil
@@ -58,7 +59,7 @@ func (*Versions) PinnedConditions(ctx context.Context, ws *ent.Scoped, pins []Pi
 
 // Holding says of each pin whose version exists whether its Condition satisfies holds. It reads the
 // versions in one query.
-func (v *Versions) Holding(ctx context.Context, ws *ent.Scoped, pins []Pin, holds func(conditiontree.Segment) bool) (map[Pin]bool, error) {
+func (v *Versions) Holding(ctx context.Context, ws *scoped.Scoped, pins []Pin, holds func(conditiontree.Segment) bool) (map[Pin]bool, error) {
 	conditions, err := v.PinnedConditions(ctx, ws, lo.Uniq(pins))
 	if err != nil {
 		return nil, err
@@ -69,7 +70,7 @@ func (v *Versions) Holding(ctx context.Context, ws *ent.Scoped, pins []Pin, hold
 // ConditionOf is the Condition of the version of a Segment a use reads: the pinned one, or the
 // Segment's latest while version is nil (a draft follows it), archived or not. A Segment the
 // Workspace has none of is ErrNotFound and a number it has no version of ErrVersionNotFound.
-func (*Versions) ConditionOf(ctx context.Context, ws *ent.Scoped, id int64, version *int64) (conditiontree.Segment, error) {
+func (*Versions) ConditionOf(ctx context.Context, ws *scoped.Scoped, id int64, version *int64) (conditiontree.Segment, error) {
 	if version == nil {
 		seg, err := ws.Segment().QueryWithArchived().Where(segment.ID(id)).Select(segment.FieldCondition).Only(ctx)
 		if err != nil {

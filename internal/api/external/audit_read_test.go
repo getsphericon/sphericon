@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/app"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
@@ -29,7 +30,7 @@ type storedAudit struct {
 
 func (storedAudit) Licensed() bool { return true }
 
-func (a storedAudit) List(_ context.Context, _ *ent.Scoped, _ events.AuditFilter, p pagination.Params) (pagination.Page[*ent.AuditEntry], error) {
+func (a storedAudit) List(_ context.Context, _ *scoped.Scoped, _ events.AuditFilter, p pagination.Params) (pagination.Page[*ent.AuditEntry], error) {
 	return pagination.NewPage([]*ent.AuditEntry{a.entry}, p, 1), nil
 }
 

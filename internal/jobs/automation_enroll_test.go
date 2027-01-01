@@ -9,6 +9,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationrun"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -85,7 +86,7 @@ func TestAnEnrollStepJobExecutedTwiceMakesOneEnrollment(t *testing.T) {
 	targetRunID := enrollmentOf(t, env, target, fixtures.ContactEnrollStepUmaID)
 
 	// test writes: the repeated execution of the Enroll step is the operation under test: it must make nothing new
-	err := testhelper.Module[*automations.StepExecution](env).Step(t.Context(), env.DB.Scoped(fixtures.EnrollStepID), runID, enrollStepID)
+	err := testhelper.Module[*automations.StepExecution](env).Step(t.Context(), scoped.New(env.DB, fixtures.EnrollStepID), runID, enrollStepID)
 
 	require.NoError(t, err)
 	again := enrollmentOf(t, env, target, fixtures.ContactEnrollStepUmaID, "the Contact still has one Enrollment in the target")

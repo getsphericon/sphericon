@@ -11,6 +11,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -26,7 +27,7 @@ func TestSiteContactsUpdate(t *testing.T) {
 	_, err := john.SiteContactsUpdate(t.Context(), form, params)
 
 	require.NoError(t, err)
-	contact, err := env.DB.Scoped(fixtures.AcmeID).Contact().Get(t.Context(), fixtures.ContactLiamID)
+	contact, err := scoped.New(env.DB, fixtures.AcmeID).Contact().Get(t.Context(), fixtures.ContactLiamID)
 	require.NoError(t, err)
 	assert.Empty(t, contact.FirstName)
 	assert.Equal(t, form.LastName, *contact.LastName)

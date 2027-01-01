@@ -12,6 +12,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
@@ -34,7 +35,7 @@ func evaluateRecorded(t *testing.T, env *testhelper.TestEnv, contactID int64, ac
 	t.Helper()
 	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), testhelper.Module[*notifies.Module](env), time.Now)
 	// test writes: Evaluate is the operation under test: every caller asserts which Rules fired
-	fired, err := m.Evaluate(t.Context(), env.DB.Scoped(fixtures.AcmeID), rules.Event{
+	fired, err := m.Evaluate(t.Context(), scoped.New(env.DB, fixtures.AcmeID), rules.Event{
 		ContactID:  contactID,
 		Action:     action,
 		SourceID:   sourceID,
@@ -166,7 +167,7 @@ func TestEvaluateFiresNothingForAnotherWorkspacesContact(t *testing.T) {
 	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), testhelper.Module[*notifies.Module](env), time.Now)
 
 	// The Contact belongs to Globex; the scope is Acme's.
-	fired, err := m.Evaluate(t.Context(), env.DB.Scoped(fixtures.AcmeID), rules.Event{
+	fired, err := m.Evaluate(t.Context(), scoped.New(env.DB, fixtures.AcmeID), rules.Event{
 		ContactID: fixtures.ContactGlobexID, Action: "rule_click", SourceID: "evt-foreign", RecordedAt: time.Now(),
 	})
 
@@ -180,7 +181,7 @@ func TestEvaluateFiresNothingForAnotherWorkspacesContact(t *testing.T) {
 func TestEvaluateTestsTheEventsProperties(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), testhelper.Module[*notifies.Module](env), time.Now)
 
 	fire := func(sourceID string, props map[string]any) int {
@@ -205,7 +206,7 @@ func TestEvaluateTestsTheEventsProperties(t *testing.T) {
 func TestEvaluateComparesANumberProperty(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), testhelper.Module[*notifies.Module](env), time.Now)
 	fire := func(sourceID string, score any) int {
 		fired, err := m.Evaluate(ctx, s, rules.Event{
@@ -245,7 +246,7 @@ func evaluateQueued(t *testing.T, env *testhelper.TestEnv, m *rules.Module) {
 		var args jobs.EvaluateRulesArgs
 		require.NoError(t, json.Unmarshal(encoded, &args))
 		// test writes: the evaluation is the operation under test: the caller asserts the Rules the queued Events fired
-		require.NoError(t, m.EvaluateOccurrence(t.Context(), env.DB.Scoped(args.WorkspaceID), args.EventRowID, args.RecordedAt))
+		require.NoError(t, m.EvaluateOccurrence(t.Context(), scoped.New(env.DB, args.WorkspaceID), args.EventRowID, args.RecordedAt))
 	}
 }
 
@@ -279,7 +280,7 @@ func TestEvaluateSeesAnOversizedEventsPropertiesAsAbsent(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), testhelper.Module[*notifies.Module](env), time.Now)
 
-	fired, err := m.Evaluate(t.Context(), env.DB.Scoped(fixtures.AcmeID), rules.Event{
+	fired, err := m.Evaluate(t.Context(), scoped.New(env.DB, fixtures.AcmeID), rules.Event{
 		ContactID: fixtures.ContactAliceID, Action: "rule_url", SourceID: "evt-oversized",
 		RecordedAt: time.Now(),
 		Properties: map[string]any{"url": "https://x.test/pricing", "pad": strings.Repeat("x", events.PropertiesBound)},

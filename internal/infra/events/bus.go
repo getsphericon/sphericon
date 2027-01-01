@@ -10,6 +10,7 @@ import (
 	"github.com/oklog/ulid/v2"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/trackingintake"
 )
@@ -70,8 +71,8 @@ func (b *Bus) WithinTx(ctx context.Context, fn func(tx *ent.Client) error) error
 
 // WithinUnscopedTx is WithinTx for an operation across Workspaces of a module that holds no raw
 // client: fn reads and writes through the transaction's Unscoped (ADR 0242).
-func (b *Bus) WithinUnscopedTx(ctx context.Context, fn func(u *ent.Unscoped) error) error {
-	return b.WithinTx(ctx, func(tx *ent.Client) error { return fn(ent.NewUnscoped(tx)) })
+func (b *Bus) WithinUnscopedTx(ctx context.Context, fn func(u *scoped.Unscoped) error) error {
+	return b.WithinTx(ctx, func(tx *ent.Client) error { return fn(scoped.NewUnscoped(tx)) })
 }
 
 // Publish publishes ev in a transaction of its own, for a request that changes no state of its
@@ -173,7 +174,7 @@ func (p *txPublisher) publish(ctx context.Context, ev DomainEvent, reserved bool
 		}
 	}
 	if published.Projected {
-		id, stored, err := storeEvent(ctx, ent.NewUnscoped(p.client), env, published.Projection)
+		id, stored, err := storeEvent(ctx, scoped.NewUnscoped(p.client), env, published.Projection)
 		if err != nil {
 			return err
 		}

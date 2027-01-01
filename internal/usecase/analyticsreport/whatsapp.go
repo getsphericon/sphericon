@@ -5,8 +5,8 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/infra/aggregates"
 	"github.com/getsphericon/sphericon/internal/kernel/ratio"
@@ -64,11 +64,11 @@ func (n neverSent) plus(o neverSent) neverSent {
 }
 
 // WhatsApp computes the WhatsApp report for the Workspace behind s over the window.
-func (m *UseCase) WhatsApp(ctx context.Context, s *ent.Scoped, p reportday.Period) (*WhatsAppReport, error) {
+func (m *UseCase) WhatsApp(ctx context.Context, s *scoped.Scoped, p reportday.Period) (*WhatsAppReport, error) {
 	return readOver(ctx, m, s, p, whatsAppIn)
 }
 
-func whatsAppIn(ctx context.Context, s *ent.Scoped, days reportday.Window) (*WhatsAppReport, error) {
+func whatsAppIn(ctx context.Context, s *scoped.Scoped, days reportday.Window) (*WhatsAppReport, error) {
 	codes, err := undeliveredCodes(ctx, s, channels.WhatsApp, days)
 	if err != nil {
 		return nil, err
@@ -96,7 +96,7 @@ func whatsAppIn(ctx context.Context, s *ent.Scoped, days reportday.Window) (*Wha
 }
 
 // whatsAppCounts is WhatsApp's rows of w: the shared counts and the delivery and read stamps.
-func whatsAppCounts(ctx context.Context, s *ent.Scoped, w reportday.Window) ([]whatsAppRow, error) {
+func whatsAppCounts(ctx context.Context, s *scoped.Scoped, w reportday.Window) ([]whatsAppRow, error) {
 	return channelCounts[whatsAppRow](ctx, s, []channels.Channel{channels.WhatsApp}, w,
 		ownCount{alias: "delivered", matching: outboundmessages.DeliveredMessages()},
 		ownCount{alias: "read", matching: outboundmessage.ReadAtNotNil()},
@@ -133,7 +133,7 @@ func whatsAppPoint(step reportday.Window, rows []whatsAppRow) WhatsAppPoint {
 
 // neverSentByDay counts the messages of ch that failed or were skipped by the Report day their send
 // was claimed on: they have no send time. It reads the index of the messages by kind and claim.
-func neverSentByDay(ctx context.Context, s *ent.Scoped, ch channels.Channel, w reportday.Window) (map[string]neverSent, error) {
+func neverSentByDay(ctx context.Context, s *scoped.Scoped, ch channels.Channel, w reportday.Window) (map[string]neverSent, error) {
 	var rows []struct {
 		Day     string `sql:"day"`
 		Failed  int    `sql:"failed"`

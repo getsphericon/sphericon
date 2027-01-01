@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
@@ -27,7 +28,7 @@ type Found struct {
 // Lookup is the Contact whose alias key holds value, none when the Workspace has none (ADR 0021). The
 // value is read as a write reads it; a blank one, an address that is none and a phone that is no
 // international number are refused, where Resolve would only match nothing.
-func (m *Module) Lookup(ctx context.Context, s *ent.Scoped, key AliasKey, value string) (Found, error) {
+func (m *Module) Lookup(ctx context.Context, s *scoped.Scoped, key AliasKey, value string) (Found, error) {
 	if err := validation.MinLength(fieldname.Value, strings.TrimSpace(value), 1); err != nil {
 		return Found{}, err
 	}

@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
@@ -30,7 +31,7 @@ func TestHarnessStepsRefuseASendOfARunThatExitedAfterItWasRead(t *testing.T) {
 			if !exited {
 				exited = true
 				// test writes: the exit that lands between the step's read of the run and its fence is the operation under test
-				_, err := env.ExitEnrollment(ctx, env.DB.Scoped(run.WorkspaceID), run.AutomationID, run.ContactID)
+				_, err := env.ExitEnrollment(ctx, scoped.New(env.DB, run.WorkspaceID), run.AutomationID, run.ContactID)
 				require.NoError(t, err)
 			}
 			return next.Query(ctx, q)

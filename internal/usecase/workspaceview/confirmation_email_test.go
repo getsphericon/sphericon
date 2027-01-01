@@ -5,6 +5,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -13,7 +14,7 @@ import (
 
 func TestAnUnverifiedConfirmationFromCannotBeSaved(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	u := testhelper.Module[*workspaceview.UseCase](env)
 	_, err := u.SetConfirmationEmail(t.Context(), s, workspaces.SetConfirmationEmailInput{FromEmail: "sender@news.acme.com"})
 	require.ErrorIs(t, err, workspaces.ErrConfirmationFromNotVerified)

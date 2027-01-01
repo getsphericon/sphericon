@@ -8,6 +8,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/sendingdomain"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 )
@@ -97,7 +98,7 @@ func asJudged(dom *ent.SendingDomain) []predicate.SendingDomain {
 // moveDKIM fires trigger on the verification of dom as it was read. A move writes through s: the
 // moments at now, and whatever also sets beside them (the check time, the new selector). It reports
 // whether the state moved; a lost swap is lifecycle.ErrInvalidTransition.
-func moveDKIM(ctx context.Context, s *ent.Scoped, dom *ent.SendingDomain, trigger DKIMTrigger, now time.Time, also func(*ent.SendingDomainScopedUpdate)) (bool, error) {
+func moveDKIM(ctx context.Context, s *scoped.Scoped, dom *ent.SendingDomain, trigger DKIMTrigger, now time.Time, also func(*scoped.SendingDomainScopedUpdate)) (bool, error) {
 	moved := false
 	machine := DKIMMachine(lifecycle.Storage[DKIMState]{
 		Read: func(context.Context) (DKIMState, error) { return DKIMStateOf(dom), nil },

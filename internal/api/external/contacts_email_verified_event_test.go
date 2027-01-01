@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/tag"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
@@ -238,7 +239,7 @@ func TestAVerifiedAddressBroughtAsHistoryStartsNothing(t *testing.T) {
 		"an import": func(t *testing.T, env *testhelper.TestEnv) {
 			t.Helper()
 			// test writes: the import's write is the operation under test: no file says an address is verified yet
-			out, err := testhelper.Module[*contacts.Intake](env).Import(t.Context(), env.DB.Scoped(fixtures.AcmeID), contacts.ImportInput{
+			out, err := testhelper.Module[*contacts.Intake](env).Import(t.Context(), scoped.New(env.DB, fixtures.AcmeID), contacts.ImportInput{
 				Cause: events.Import(42),
 				Rows:  []contacts.IntakeInput{{Email: new(email), EmailVerified: patch.Set(emailverifiedvia.Import)}},
 			})

@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/customfield"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/dnstest"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -36,14 +37,14 @@ func mailAt(t *testing.T, domains ...string) testhelper.Option {
 // starkContactIDs are the ids of Stark's Contacts, in order.
 func starkContactIDs(t *testing.T, env *testhelper.TestEnv) []int64 {
 	t.Helper()
-	ids, err := env.DB.Scoped(fixtures.StarkID).Contact().Query().Order(ent.Asc(contact.FieldID)).IDs(t.Context())
+	ids, err := scoped.New(env.DB, fixtures.StarkID).Contact().Query().Order(ent.Asc(contact.FieldID)).IDs(t.Context())
 	require.NoError(t, err)
 	return ids
 }
 
 func starkContact(t *testing.T, env *testhelper.TestEnv, subjectID string) *ent.Contact {
 	t.Helper()
-	c, err := env.DB.Scoped(fixtures.StarkID).Contact().Query().Where(contact.SubjectID(subjectID)).Only(t.Context())
+	c, err := scoped.New(env.DB, fixtures.StarkID).Contact().Query().Where(contact.SubjectID(subjectID)).Only(t.Context())
 	require.NoError(t, err)
 	return c
 }
@@ -93,7 +94,7 @@ func TestAnIdentifyWithAnAddressAlreadyHeldPassesTheMailCheck(t *testing.T) {
 		"type": "identify", "userId": "user-held", "messageId": "identify-held-address",
 		"traits": map[string]any{"email": fixtures.ContactStarkFullEmail},
 	})})
-	c, err := env.DB.Scoped(fixtures.StarkID).Contact().Get(t.Context(), fixtures.ContactStarkFullID)
+	c, err := scoped.New(env.DB, fixtures.StarkID).Contact().Get(t.Context(), fixtures.ContactStarkFullID)
 	require.NoError(t, err)
 	assert.Equal(t, "user-1", *c.SubjectID, "the Contact that holds the address is the one named, and it keeps its Subject ID")
 }
@@ -117,7 +118,7 @@ func TestAnIdentifyThroughAnEventSourceIsRecordedAsTheIdentifyCallWithNoAction(t
 	env := setup(t, mailAt(t, "example.com"))
 	deliver(t, env, delivery{path: rudderPath, key: rudderKey, body: recorded(t, "segment", "identify_new_user")})
 
-	rows, err := env.DB.Scoped(fixtures.StarkID).TrackingAttempt().Query().All(t.Context())
+	rows, err := scoped.New(env.DB, fixtures.StarkID).TrackingAttempt().Query().All(t.Context())
 	require.NoError(t, err)
 
 	ada := starkContact(t, env, "user-ada")
@@ -162,7 +163,7 @@ func TestAnIdentifyThroughAServerOnlyEventSourceFillsAnEmptyAliasKeyOfAnExisting
 			env := setup(t)
 
 			deliverOK(t, env, delivery{path: tc.path, key: tc.key, body: recorded(t, "segment", "identify_aliased_email")})
-			c, err := env.DB.Scoped(fixtures.StarkID).Contact().Get(t.Context(), fixtures.ContactStarkAliasedID)
+			c, err := scoped.New(env.DB, fixtures.StarkID).Contact().Get(t.Context(), fixtures.ContactStarkAliasedID)
 			require.NoError(t, err)
 			assert.Equal(t, tc.subjectID, c.SubjectID, "a claim fills no alias key; a proven identify does")
 		})
@@ -228,7 +229,7 @@ func TestAnIdentifyDeclaresACustomFieldByUseOnlyThroughAServerOnlyEventSource(t 
 			env := setup(t)
 
 			deliverOK(t, env, delivery{path: tc.path, key: tc.key, body: recorded(t, "segment", "identify_custom_fields")})
-			defined, err := env.DB.Scoped(fixtures.StarkID).CustomField().Query().Where(customfield.Key("lifetime_value")).Exist(t.Context())
+			defined, err := scoped.New(env.DB, fixtures.StarkID).CustomField().Query().Where(customfield.Key("lifetime_value")).Exist(t.Context())
 			require.NoError(t, err)
 			assert.Equal(t, tc.declared, defined)
 			c := starkContact(t, env, "user-declares")

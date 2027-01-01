@@ -15,6 +15,7 @@ import (
 	"github.com/ogen-go/ogen/ogenerrors"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
 	"github.com/getsphericon/sphericon/internal/infra/logging"
 	"github.com/getsphericon/sphericon/internal/infra/ratelimit"
@@ -214,7 +215,7 @@ func decide(ctx context.Context, ex *exchange, err error) Failure {
 	code := http.StatusInternalServerError
 	_, tooBig := errors.AsType[*http.MaxBytesError](err)
 	_, fromOgen := errors.AsType[ogenerrors.Error](err)
-	outsideWorkspace := errors.Is(err, ent.ErrNotInWorkspace)
+	outsideWorkspace := errors.Is(err, scoped.ErrNotInWorkspace)
 	switch {
 	case tooBig:
 		code = http.StatusRequestEntityTooLarge
@@ -256,7 +257,7 @@ func unnamedDetail(l i18n.Language, err error) string {
 	if tooBig, ok := errors.AsType[*http.MaxBytesError](err); ok {
 		return i18n.TIn(l, i18n.ProblemBodyTooLarge, map[string]any{"Limit": tooBig.Limit})
 	}
-	if errors.Is(err, ent.ErrNotInWorkspace) {
+	if errors.Is(err, scoped.ErrNotInWorkspace) {
 		return i18n.TIn(l, i18n.ProblemResourceUnavailable, nil)
 	}
 	// The words of a library or of a move the lifecycle refuses are English alone: another

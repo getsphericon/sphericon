@@ -13,6 +13,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/dnstest"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventrecording"
@@ -69,7 +70,7 @@ func TestRecordClaimsAContactForSomeoneNew(t *testing.T) {
 			tc.in.Action, tc.in.ClientEventID = "signup", "signup-1"
 
 			for range 2 {
-				require.NoError(t, newModule(env).Record(t.Context(), env.DB.Scoped(fixtures.AcmeID), []eventrecording.Input{tc.in}))
+				require.NoError(t, newModule(env).Record(t.Context(), scoped.New(env.DB, fixtures.AcmeID), []eventrecording.Input{tc.in}))
 			}
 
 			created := createdSince(t, env, before)
@@ -86,7 +87,7 @@ func TestRecordClaimsOneContactForTheEventsOfABatch(t *testing.T) {
 	env := testhelper.Setup(t)
 	before := newestContact(t, env)
 
-	require.NoError(t, newModule(env).Record(t.Context(), env.DB.Scoped(fixtures.AcmeID), []eventrecording.Input{
+	require.NoError(t, newModule(env).Record(t.Context(), scoped.New(env.DB, fixtures.AcmeID), []eventrecording.Input{
 		{Email: new("new@example.com"), Action: "signup"},
 		{Email: new("new@example.com"), Action: "page_view"},
 	}))
@@ -106,7 +107,7 @@ func TestRecordLeavesAKnownContactAsItIs(t *testing.T) {
 	alice, err := env.Unscoped.Contact.Get(t.Context(), fixtures.ContactAliceID)
 	require.NoError(t, err)
 
-	require.NoError(t, newModule(env).Record(t.Context(), env.DB.Scoped(fixtures.AcmeID), []eventrecording.Input{
+	require.NoError(t, newModule(env).Record(t.Context(), scoped.New(env.DB, fixtures.AcmeID), []eventrecording.Input{
 		{SubjectID: "another-id", Email: new(fixtures.ContactAliceEmail), Phone: new("+14155550199"), Action: "signup"},
 	}))
 
@@ -122,7 +123,7 @@ func TestABackfillClaimsNoContact(t *testing.T) {
 	env := testhelper.Setup(t)
 	before := newestContact(t, env)
 
-	require.NoError(t, newModule(env).Record(t.Context(), env.DB.Scoped(fixtures.AcmeID), []eventrecording.Input{
+	require.NoError(t, newModule(env).Record(t.Context(), scoped.New(env.DB, fixtures.AcmeID), []eventrecording.Input{
 		{Email: new("new@example.com"), Action: "old_signup", Backfill: true, OccurredAt: testNow.AddDate(-1, 0, 0)},
 	}))
 
@@ -147,11 +148,11 @@ func TestRecordRefusesAnEventWithNoUsableKey(t *testing.T) {
 		"a domain that has no mail": {eventrecording.Input{Email: new("ann@nullmx.test")}, "does not accept mail"},
 	} {
 		tc.in.Action = "signup"
-		err := m.Record(t.Context(), env.DB.Scoped(fixtures.AcmeID), []eventrecording.Input{tc.in})
+		err := m.Record(t.Context(), scoped.New(env.DB, fixtures.AcmeID), []eventrecording.Input{tc.in})
 		reason := rejected(t, err)
 		assert.Contains(t, reason, tc.want, name)
 	}
-	err := m.Record(t.Context(), env.DB.Scoped(fixtures.AcmeID), []eventrecording.Input{{Phone: new("555"), Action: "signup"}})
+	err := m.Record(t.Context(), scoped.New(env.DB, fixtures.AcmeID), []eventrecording.Input{{Phone: new("555"), Action: "signup"}})
 	require.ErrorIs(t, err, contacts.ErrPhoneCountryRequired)
 
 	created := createdSince(t, env, before)
@@ -164,7 +165,7 @@ func TestRecordEachReadsTheDomainsOfABatchOnce(t *testing.T) {
 	resolver := &countingResolver{Resolver: dnstest.Resolver(t, map[string]mockdns.Zone{"mx.test.": {MX: []net.MX{{Host: "mail.mx.test.", Pref: 10}}}})}
 	env := testhelper.Setup(t, testhelper.WithMailResolver(resolver))
 
-	recorded, err := newModule(env).RecordEach(t.Context(), env.DB.Scoped(fixtures.AcmeID), []eventrecording.Input{
+	recorded, err := newModule(env).RecordEach(t.Context(), scoped.New(env.DB, fixtures.AcmeID), []eventrecording.Input{
 		{Email: new("ann@mx.test"), Action: "signup"},
 		{Email: new("bob@mx.test"), Action: "signup"},
 		{Email: new(fixtures.ContactAliceEmail), Action: "signup"},

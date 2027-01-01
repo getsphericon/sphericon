@@ -7,6 +7,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/warehousefeed"
 	"github.com/getsphericon/sphericon/ent/warehousefeedtable"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
@@ -32,8 +33,8 @@ var (
 // is due already is the load asked for. One that is under way may lack what was written since it began, so
 // another follows it (claim.askedSince). A table that a failure stopped waits for a new
 // authorization (GoOn), and with no other left the call is refused.
-func (m *Module) LoadNow(ctx context.Context, s *ent.Scoped, connectionID int64) (Feed, error) {
-	return m.changeFeed(ctx, s, connectionID, func(ts *ent.Scoped, account *ent.Connection, row *ent.WarehouseFeed) (*change, error) {
+func (m *Module) LoadNow(ctx context.Context, s *scoped.Scoped, connectionID int64) (Feed, error) {
+	return m.changeFeed(ctx, s, connectionID, func(ts *scoped.Scoped, account *ent.Connection, row *ent.WarehouseFeed) (*change, error) {
 		if err := requireLoads(ctx, ts, account, row, warehousefeedtable.StoppedAtIsNil()); err != nil {
 			return nil, err
 		}
@@ -56,7 +57,7 @@ func (m *Module) LoadNow(ctx context.Context, s *ent.Scoped, connectionID int64)
 
 // requireLoads refuses what makes a load due now of a feed that is paused, or whose Connection is paused or takes
 // no calls. With which, only the tables it names count as loaded.
-func requireLoads(ctx context.Context, s *ent.Scoped, account *ent.Connection, row *ent.WarehouseFeed, which ...predicate.WarehouseFeedTable) error {
+func requireLoads(ctx context.Context, s *scoped.Scoped, account *ent.Connection, row *ent.WarehouseFeed, which ...predicate.WarehouseFeedTable) error {
 	tables := s.WarehouseFeedTable().Query().Where(warehousefeedtable.FeedID(row.ID), loadable())
 	called, err := tables.Clone().Exist(ctx)
 	if err != nil {
@@ -72,8 +73,8 @@ func requireLoads(ctx context.Context, s *ent.Scoped, account *ent.Connection, r
 
 // Pause holds the loads until the feed is resumed. A call under way is carried out, and its table goes on
 // from after it. A paused feed is left as it is.
-func (m *Module) Pause(ctx context.Context, s *ent.Scoped, connectionID int64) (Feed, error) {
-	return m.changeFeed(ctx, s, connectionID, func(ts *ent.Scoped, _ *ent.Connection, row *ent.WarehouseFeed) (*change, error) {
+func (m *Module) Pause(ctx context.Context, s *scoped.Scoped, connectionID int64) (Feed, error) {
+	return m.changeFeed(ctx, s, connectionID, func(ts *scoped.Scoped, _ *ent.Connection, row *ent.WarehouseFeed) (*change, error) {
 		moved, err := moveFeed(ctx, ts, row, triggerPause, hindrance{})
 		if err != nil || !moved {
 			return nil, err
@@ -83,8 +84,8 @@ func (m *Module) Pause(ctx context.Context, s *ent.Scoped, connectionID int64) (
 }
 
 // Resume goes on with a paused feed from where each table was. A feed that runs is left as it is.
-func (m *Module) Resume(ctx context.Context, s *ent.Scoped, connectionID int64) (Feed, error) {
-	return m.changeFeed(ctx, s, connectionID, func(ts *ent.Scoped, account *ent.Connection, row *ent.WarehouseFeed) (*change, error) {
+func (m *Module) Resume(ctx context.Context, s *scoped.Scoped, connectionID int64) (Feed, error) {
+	return m.changeFeed(ctx, s, connectionID, func(ts *scoped.Scoped, account *ent.Connection, row *ent.WarehouseFeed) (*change, error) {
 		moved, err := moveFeed(ctx, ts, row, triggerResume, hindrance{paused: account.Paused})
 		if err != nil || !moved {
 			return nil, err
@@ -95,8 +96,8 @@ func (m *Module) Resume(ctx context.Context, s *ent.Scoped, connectionID int64) 
 
 // SetInterval changes how often the feed is loaded. A load further off than the new interval is brought
 // nearer, and a sooner one stays.
-func (m *Module) SetInterval(ctx context.Context, s *ent.Scoped, connectionID int64, interval warehousefeedstate.Interval) (Feed, error) {
-	return m.changeFeed(ctx, s, connectionID, func(ts *ent.Scoped, _ *ent.Connection, row *ent.WarehouseFeed) (*change, error) {
+func (m *Module) SetInterval(ctx context.Context, s *scoped.Scoped, connectionID int64, interval warehousefeedstate.Interval) (Feed, error) {
+	return m.changeFeed(ctx, s, connectionID, func(ts *scoped.Scoped, _ *ent.Connection, row *ent.WarehouseFeed) (*change, error) {
 		if row.LoadInterval == interval {
 			return nil, nil //nolint:nilnil // nothing changed
 		}
@@ -114,8 +115,8 @@ func (m *Module) SetInterval(ctx context.Context, s *ent.Scoped, connectionID in
 
 // TurnOff ends the feed and leaves the customer the tables. The positions stay with it: they say which
 // removals the tables lack, should the feed be turned on again.
-func (m *Module) TurnOff(ctx context.Context, s *ent.Scoped, connectionID int64) (Feed, error) {
-	return m.changeFeed(ctx, s, connectionID, func(ts *ent.Scoped, _ *ent.Connection, row *ent.WarehouseFeed) (*change, error) {
+func (m *Module) TurnOff(ctx context.Context, s *scoped.Scoped, connectionID int64) (Feed, error) {
+	return m.changeFeed(ctx, s, connectionID, func(ts *scoped.Scoped, _ *ent.Connection, row *ent.WarehouseFeed) (*change, error) {
 		for _, table := range row.Edges.Tables {
 			if err := m.connections.StopFeedRun(ctx, ts, connections.FeedTable{ConnectionID: connectionID, Table: table.TableName}); err != nil {
 				return nil, err
@@ -140,10 +141,10 @@ func stateChange(action auditaction.Action, row *ent.WarehouseFeed, to warehouse
 
 // changeFeed applies what a Member asks of the feed of the Connection under the Workspace lock, and records the
 // change apply names, if it made one. A Connection without a feed, and one whose feed is off, is refused.
-func (m *Module) changeFeed(ctx context.Context, s *ent.Scoped, connectionID int64,
-	apply func(ts *ent.Scoped, account *ent.Connection, row *ent.WarehouseFeed) (*change, error),
+func (m *Module) changeFeed(ctx context.Context, s *scoped.Scoped, connectionID int64,
+	apply func(ts *scoped.Scoped, account *ent.Connection, row *ent.WarehouseFeed) (*change, error),
 ) (Feed, error) {
-	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
+	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *scoped.WorkspaceLocked) error {
 		ts := l.Scope()
 		account, err := m.connections.Get(ctx, ts, connectionID)
 		if err != nil {
@@ -169,7 +170,7 @@ func (m *Module) changeFeed(ctx context.Context, s *ent.Scoped, connectionID int
 }
 
 // enqueueAll queues the load of every table of the feed. The job of one with none due ends at once.
-func (m *Module) enqueueAll(ctx context.Context, s *ent.Scoped, row *ent.WarehouseFeed) error {
+func (m *Module) enqueueAll(ctx context.Context, s *scoped.Scoped, row *ent.WarehouseFeed) error {
 	return m.enqueue(ctx, s, lo.Map(row.Edges.Tables, func(table *ent.WarehouseFeedTable, _ int) int64 { return table.ID })...)
 }
 

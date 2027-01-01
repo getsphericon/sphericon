@@ -7,6 +7,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connectionsyncrun"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/vocabulary/syncrun"
 )
@@ -27,8 +28,8 @@ var runTriggers = map[syncrun.State]runTrigger{
 
 // moveRun writes fields to the run with its move to the state to, which may be the one it is in,
 // and only while the row is still in the state it was read in.
-func moveRun(ctx context.Context, s *ent.Scoped, run *ent.ConnectionSyncRun, to syncrun.State,
-	fields func(*ent.ConnectionSyncRunScopedUpdate),
+func moveRun(ctx context.Context, s *scoped.Scoped, run *ent.ConnectionSyncRun, to syncrun.State,
+	fields func(*scoped.ConnectionSyncRunScopedUpdate),
 ) error {
 	storage := lifecycle.Storage[syncrun.State]{
 		Write: func(ctx context.Context, from, to syncrun.State) (bool, error) {

@@ -5,8 +5,8 @@ import (
 
 	"github.com/samber/lo"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/customfield"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
@@ -82,7 +82,7 @@ func withNewFields(fields map[string]customfieldtype.Type, mapping csvimport.Map
 // createNewCustomFields creates the Custom fields the mapping names, as role, in the transaction
 // of ts: refused whole when role lacks custom_fields:manage, or when the Workspace has taken a key
 // since the mapping was saved (contacts.ErrCustomFieldKeyTaken).
-func (m *Module) createNewCustomFields(ctx context.Context, ts *ent.Scoped, role memberrole.Role, mapping csvimport.Mapping) error {
+func (m *Module) createNewCustomFields(ctx context.Context, ts *scoped.Scoped, role memberrole.Role, mapping csvimport.Mapping) error {
 	if err := mayCreateFields(role, mapping); err != nil {
 		return err
 	}

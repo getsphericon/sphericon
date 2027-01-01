@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -48,7 +49,7 @@ func TestAttentionRequiresAnEnabledExplicitSubscription(t *testing.T) {
 func TestLateIsAnEnabledEndpointWithItsOldestDeliveryThatWaits(t *testing.T) {
 	env := testhelper.Setup(t)
 	mod := testhelper.Module[*webhookendpoints.Module](env)
-	initech := env.DB.Scoped(fixtures.InitechID)
+	initech := scoped.New(env.DB, fixtures.InitechID)
 	now := time.Now().UTC().Truncate(time.Second)
 	for id, waited := range map[string]time.Duration{"evt-young": time.Hour, "evt-old": 30 * time.Hour, "evt-older": 31 * time.Hour} {
 		// test writes: a delivery that waits since then, as its dispatch keeps it

@@ -8,6 +8,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contactdate"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/fieldvalue"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -43,7 +44,7 @@ func DatesOf(c *ent.Contact) datetrigger.Holder {
 // when its key stays the same (ADR 0132, ADR 0126: a write of the field without the
 // mark lifts it); a field that no longer holds a date loses its row; a field whose value is as it
 // was keeps its row, its write time and its send lock.
-func (m *Module) keepDates(ctx context.Context, s *ent.Scoped, before, after *ent.Contact) error {
+func (m *Module) keepDates(ctx context.Context, s *scoped.Scoped, before, after *ent.Contact) error {
 	was, is := DatesOf(before), DatesOf(after)
 	held := keyMap(was.Keys())
 	keys := is.Keys()
@@ -69,7 +70,7 @@ func (m *Module) keepDates(ctx context.Context, s *ent.Scoped, before, after *en
 		return nil
 	}
 	now, locked := m.now(), events.IsSendLocked(ctx)
-	rows := lo.Map(fresh, func(k datetrigger.Keyed, _ int) *ent.ContactDateScopedCreate {
+	rows := lo.Map(fresh, func(k datetrigger.Keyed, _ int) *scoped.ContactDateScopedCreate {
 		return s.ContactDate().Create().
 			SetContactID(after.ID).
 			SetKind(k.Field.Kind).

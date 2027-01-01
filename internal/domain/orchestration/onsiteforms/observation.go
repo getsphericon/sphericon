@@ -4,8 +4,8 @@ import (
 	"context"
 	"time"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/onsiteformversion"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/visitors"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/orchestrationevents"
@@ -64,7 +64,7 @@ func (in Observation) systemEvent() (string, Figures, error) {
 
 // Observe records the Tracker's interaction and its report increment in the same transaction, without
 // the Workspace lock.
-func (m *Submissions) Observe(ctx context.Context, s *ent.Scoped, in Observation) error {
+func (m *Submissions) Observe(ctx context.Context, s *scoped.Scoped, in Observation) error {
 	if err := in.check(); err != nil {
 		return err
 	}
@@ -80,7 +80,7 @@ func (m *Submissions) Observe(ctx context.Context, s *ent.Scoped, in Observation
 	// state in its own transaction and adds to the day's figures with the atomic upsert, so a busy site
 	// neither waits on a Publish, a Segment save or an order intake nor makes them wait. A Publish that
 	// lands between the read and the commit leaves the observation in the version the visitor saw.
-	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+	return m.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		receipt := m.now()
 		// Observations describe the content already on screen. Only submission has a completion deadline.
 		form, version, err := publishedVersion(ctx, ts, in.ID, in.Version, onsiteformversion.FieldVersion, onsiteformversion.FieldPublishedAt)

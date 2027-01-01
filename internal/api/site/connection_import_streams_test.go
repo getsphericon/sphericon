@@ -13,6 +13,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -37,7 +38,7 @@ func TestSiteConnectionsUpdateDuringAnImportLeavesTheStreamsAlone(t *testing.T) 
 		testhelper.WithConfig(func(cfg *config.Config) {
 			cfg.ProviderOAuthApps = config.ProviderOAuthApps{providers.ID(shopify.ID): {ClientID: "fixture-app", ClientSecret: shopifyFixtureSecret}}
 		}))
-	module, storefront := testhelper.Module[*connections.Module](env), env.DB.Scoped(fixtures.StorefrontID)
+	module, storefront := testhelper.Module[*connections.Module](env), scoped.New(env.DB, fixtures.StorefrontID)
 	customers, orders := streamOf(fixtures.ConnectionStorefrontImportingID, "customers"), streamOf(fixtures.ConnectionStorefrontImportingID, "orders")
 	saved, err := module.ReadStreamImport(t.Context(), storefront, customers)
 	require.NoError(t, err)

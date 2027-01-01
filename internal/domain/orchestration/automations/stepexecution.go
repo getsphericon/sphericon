@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
@@ -65,7 +66,7 @@ func (a RunStepArgs) InsertOpts() river.InsertOpts {
 }
 
 // stepJob is the job that executes step of the Enrollment runID.
-func stepJob(s *ent.Scoped, runID int64, step automationstep.Step) RunStepArgs {
+func stepJob(s *scoped.Scoped, runID int64, step automationstep.Step) RunStepArgs {
 	_, sends := step.Payload.(automationstep.Sending)
 	return RunStepArgs{WorkspaceID: s.WorkspaceID(), RunID: runID, StepID: step.ID, Sends: sends}
 }
@@ -176,7 +177,7 @@ type EnrollOnRuleInput struct {
 // without mcp:send published (Event.SendLocked) ends Enrollments as any other, and wakes and enrolls
 // no one: it starts nothing that sends (ADR 0132), and the lifecycle Events of the endings it makes
 // (automation.exited, automation.goal_reached) carry its mark, so they start nothing either.
-func (m *StepExecution) OnEvent(ctx context.Context, s *ent.Scoped, in OnEventInput) error {
+func (m *StepExecution) OnEvent(ctx context.Context, s *scoped.Scoped, in OnEventInput) error {
 	contactID, ev := in.ContactID, in.Event
 	if ev.OccurredAt.IsZero() {
 		return errEventWithoutTime
@@ -185,7 +186,7 @@ func (m *StepExecution) OnEvent(ctx context.Context, s *ent.Scoped, in OnEventIn
 		// The lifecycle Events its endings publish carry the mark on: they enroll no one either.
 		ctx = events.SendLocked(ctx)
 	}
-	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+	err := m.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		return m.endOnEvent(ctx, ts, contactID, ev, false)
 	})
 	if err != nil || ev.SendLocked {
@@ -227,7 +228,7 @@ type OnStoredEventInput struct {
 // OnStoredEvent is OnEvent for the Event of a row, in the Workspace s is scoped to. A row that is
 // gone, or that names no Contact any more (an Erasure, a withdrawal of tracking), is no Event of
 // anyone: it ends and makes no Enrollment.
-func (m *StepExecution) OnStoredEvent(ctx context.Context, s *ent.Scoped, in OnStoredEventInput) error {
+func (m *StepExecution) OnStoredEvent(ctx context.Context, s *scoped.Scoped, in OnStoredEventInput) error {
 	row, err := s.Event().Query().Where(event.ID(in.RowID), event.ContactIDNotNil()).Only(ctx)
 	if ent.IsNotFound(err) {
 		return nil
@@ -265,8 +266,8 @@ func (r EnrollOnRuleResult) SkipDetail() string {
 // Enrollment, and queues nothing, when the entry checks refused it (with their reason) or the Firing
 // made one already. An Enrollment an exit or goal Event recorded since that Event ended at once is
 // made, with no step queued (enrollOnRule).
-func (m *StepExecution) EnrollOnRule(ctx context.Context, s *ent.Scoped, in EnrollOnRuleInput) (EnrollOnRuleResult, error) {
-	return m.start(ctx, s, func(ts *ent.Scoped) (entered, error) {
+func (m *StepExecution) EnrollOnRule(ctx context.Context, s *scoped.Scoped, in EnrollOnRuleInput) (EnrollOnRuleResult, error) {
+	return m.start(ctx, s, func(ts *scoped.Scoped) (entered, error) {
 		return m.enrollOnRule(ctx, ts, in, m.now())
 	})
 }
@@ -274,8 +275,8 @@ func (m *StepExecution) EnrollOnRule(ctx context.Context, s *ent.Scoped, in Enro
 // startOnTrigger is enrollOnRule for the Event of the origin (originOf): it enrolls
 // nobody unless, when the Enrollment is made, the Automation is still active and started by that
 // Event's action in its live version (enrollOnTrigger).
-func (m *StepExecution) startOnTrigger(ctx context.Context, s *ent.Scoped, automationID, contactID int64, o origin) (EnrollOnRuleResult, error) {
-	return m.start(ctx, s, func(ts *ent.Scoped) (entered, error) {
+func (m *StepExecution) startOnTrigger(ctx context.Context, s *scoped.Scoped, automationID, contactID int64, o origin) (EnrollOnRuleResult, error) {
+	return m.start(ctx, s, func(ts *scoped.Scoped) (entered, error) {
 		return m.enrollOnTrigger(ctx, ts, automationID, contactID, o)
 	})
 }
@@ -283,10 +284,10 @@ func (m *StepExecution) startOnTrigger(ctx context.Context, s *ent.Scoped, autom
 // start makes the Enrollment makeEnrollment makes and, when a step is to run, queues the job of its first
 // step, the one the Enrollment begins on, or gives it its turn in the backlog, in one transaction: the
 // transaction the Contact's lock is held in until both commit.
-func (m *StepExecution) start(ctx context.Context, s *ent.Scoped, makeEnrollment func(ts *ent.Scoped) (entered, error)) (EnrollOnRuleResult, error) {
+func (m *StepExecution) start(ctx context.Context, s *scoped.Scoped, makeEnrollment func(ts *scoped.Scoped) (entered, error)) (EnrollOnRuleResult, error) {
 	var made EnrollOnRuleResult
 	var waits *turn
-	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+	err := m.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		e, err := makeEnrollment(ts)
 		made = EnrollOnRuleResult{Skipped: e.skipped}
 		if err != nil || e.runID == 0 {
@@ -306,7 +307,7 @@ func (m *StepExecution) start(ctx context.Context, s *ent.Scoped, makeEnrollment
 // enqueueFirst queues the job of the first step of the Enrollment e made, when a step is to run. One
 // that sends waits in the backlog instead: its turn is returned, for its account to be filled once the
 // transaction s is bound to has committed (fillAfter).
-func (m *StepExecution) enqueueFirst(ctx context.Context, s *ent.Scoped, e entered) (*turn, error) {
+func (m *StepExecution) enqueueFirst(ctx context.Context, s *scoped.Scoped, e entered) (*turn, error) {
 	if e.first == nil {
 		return nil, nil
 	}
@@ -328,7 +329,7 @@ func (m *StepExecution) enqueueFirst(ctx context.Context, s *ent.Scoped, e enter
 // (ADR 0021), has left `active`, or stands elsewhere than step. The context returned carries the
 // chain the Enrollment keeps, however long it waited (ADR 0127), so what the step publishes is
 // published on its behalf.
-func (m *StepExecution) standing(ctx context.Context, s *ent.Scoped, runID int64, step automationstep.ID) (context.Context, *ent.AutomationRun, runVersion, error) {
+func (m *StepExecution) standing(ctx context.Context, s *scoped.Scoped, runID int64, step automationstep.ID) (context.Context, *ent.AutomationRun, runVersion, error) {
 	run, err := s.AutomationRun().Get(ctx, runID)
 	if ent.IsNotFound(err) {
 		return ctx, nil, runVersion{}, nil
@@ -373,7 +374,7 @@ type executingStep struct {
 // (ADR 0015): the Outbound module owns eligibility, the unsubscribe footer and the send record, and
 // Step only turns its Outcome into the Enrollment's next state. Whatever the Step publishes carries
 // the Enrollment's chain (ADR 0127).
-func (m *StepExecution) Step(ctx context.Context, s *ent.Scoped, runID int64, step automationstep.ID) error {
+func (m *StepExecution) Step(ctx context.Context, s *scoped.Scoped, runID int64, step automationstep.ID) error {
 	ctx, run, version, err := m.standing(ctx, s, runID, step)
 	if err != nil {
 		return err
@@ -476,7 +477,7 @@ func splitRound(run *ent.AutomationRun) int {
 // one transaction behind the compare-and-set on the cursor, so the path is decided once: a job
 // delivered again finds the Enrollment moved on. A Condition that no longer reads (a Custom field
 // retyped past it) fails the Enrollment; a failed read is retried.
-func (call executingStep) branch(ctx context.Context, s *ent.Scoped, b automationstep.Branch) error {
+func (call executingStep) branch(ctx context.Context, s *scoped.Scoped, b automationstep.Branch) error {
 	m, run, at := call.exec, call.run, call.at
 	messages, err := messagesOf(ctx, s, run.ID, b)
 	if err != nil {
@@ -507,7 +508,7 @@ func (call executingStep) branch(ctx context.Context, s *ent.Scoped, b automatio
 // message each send Step they name sent to the Enrollment run, by the Step, read as sentMessageOf
 // reads it. A Step that sent the Enrollment no message (it was skipped, or the Enrollment never
 // passed it) is absent, and so read unknown. None when the Branch tests no message of its own.
-func messagesOf(ctx context.Context, s *ent.Scoped, runID int64, b automationstep.Branch) (map[automationstep.ID]condition.SentMessage, error) {
+func messagesOf(ctx context.Context, s *scoped.Scoped, runID int64, b automationstep.Branch) (map[automationstep.ID]condition.SentMessage, error) {
 	var steps []automationstep.ID
 	for _, c := range b.Conditions() {
 		for _, test := range condition.StepMessageTests(c.Group) {
@@ -560,9 +561,9 @@ func chosen(b automationstep.Branch, truths []conditiontree.Truth) *pathTaken {
 // takes no entry, so none is judged or recorded there (`inactive_target`), nor does one whose live version
 // has a date Trigger since this version was published (`date_trigger`, ADR 0126). The Enrollment made has
 // its first Step's job, or its turn in the backlog, from the same transaction.
-func (m *StepExecution) enrollStep(ctx context.Context, s *ent.Scoped, run *ent.AutomationRun, at place, p automationstep.Enroll) error {
+func (m *StepExecution) enrollStep(ctx context.Context, s *scoped.Scoped, run *ent.AutomationRun, at place, p automationstep.Enroll) error {
 	var entrant *turn
-	err := m.advance(ctx, s, run.ID, at, stepMove{contactID: run.ContactID, decide: func(ts *ent.Scoped, now time.Time) (leaving, error) {
+	err := m.advance(ctx, s, run.ID, at, stepMove{contactID: run.ContactID, decide: func(ts *scoped.Scoped, now time.Time) (leaving, error) {
 		o := origin{
 			Action: lo.FromPtr(run.EventAction), OccurredAt: now, Properties: run.EventProperties,
 			Cause: byStep{runID: run.ID, step: at.step}, Chain: run.Chain, BegunOnRunID: run.ID,
@@ -606,7 +607,7 @@ func (m *StepExecution) enrollStep(ctx context.Context, s *ent.Scoped, run *ent.
 // with its reason, and the Enrollment goes on in every case. A literal the field's type does not
 // read is the field having changed type since the version was published (the save checked it):
 // `type_mismatch`, as for a copied value; `no_field` is only a field gone from the catalogue.
-func (m *StepEffects) setFieldStep(ctx context.Context, s *ent.Scoped, call executingStep, p automationstep.SetField) error {
+func (m *StepEffects) setFieldStep(ctx context.Context, s *scoped.Scoped, call executingStep, p automationstep.SetField) error {
 	run, at := call.run, call.at
 	properties := run.EventProperties
 	if p.Value.Kind == ruleaction.Property && p.Value.Source != conditiontree.SourceTrigger {
@@ -621,7 +622,7 @@ func (m *StepEffects) setFieldStep(ctx context.Context, s *ent.Scoped, call exec
 			properties = kept.HTTP[p.Value.Name].Body
 		}
 	}
-	return call.exec.advance(ctx, s, run.ID, at, stepMove{contactID: run.ContactID, decide: func(ts *ent.Scoped, _ time.Time) (leaving, error) {
+	return call.exec.advance(ctx, s, run.ID, at, stepMove{contactID: run.ContactID, decide: func(ts *scoped.Scoped, _ time.Time) (leaving, error) {
 		write := contacts.FieldWrite{Set: ruleaction.SetFieldMember(p), Source: properties}
 		err := m.contacts.WriteFieldIn(ctx, call.exec.out.AsSystem(ts), run.ContactID, write)
 		if reason, skipped := rules.FieldWriteSkip(err); skipped {
@@ -644,13 +645,13 @@ func (m *StepEffects) setFieldStep(ctx context.Context, s *ent.Scoped, call exec
 // Step cannot recall and a failed delivery never fails. A Notify with no Member left, no System
 // sender, over the Workspace's cap or whose text cannot be rendered with this Contact's data is a
 // skip with its reason: missing data never fails a flow.
-func (m *StepEffects) notifyStep(ctx context.Context, s *ent.Scoped, call executingStep, p automationstep.Notify) error {
+func (m *StepEffects) notifyStep(ctx context.Context, s *scoped.Scoped, call executingStep, p automationstep.Notify) error {
 	run, at := call.run, call.at
 	kept, err := keptOn(ctx, s, run.ID, at.index)
 	if err != nil {
 		return err
 	}
-	return call.exec.advance(ctx, s, run.ID, at, stepMove{decide: func(ts *ent.Scoped, _ time.Time) (leaving, error) {
+	return call.exec.advance(ctx, s, run.ID, at, stepMove{decide: func(ts *scoped.Scoped, _ time.Time) (leaving, error) {
 		a, err := ts.Automation().Get(ctx, run.AutomationID)
 		if err != nil {
 			return leaving{}, err
@@ -678,7 +679,7 @@ func (m *StepEffects) notifyStep(ctx context.Context, s *ent.Scoped, call execut
 // Channel is a skip with `no_destination`, and the Enrollment goes on. Covered sends are checked
 // for eligibility when their Steps run. The Event the opt-out records carries the
 // Enrollment's chain, so it may fire a Rule, once: an opt-out publishes only when it is new.
-func (m *StepEffects) optOutStep(ctx context.Context, s *ent.Scoped, call executingStep, p automationstep.OptOut) error {
+func (m *StepEffects) optOutStep(ctx context.Context, s *scoped.Scoped, call executingStep, p automationstep.OptOut) error {
 	run, at := call.run, call.at
 	out, err := m.optOuter.OptOut(ctx, s, rules.OptOutInput{ContactID: run.ContactID, Channel: p.Channel, Source: p.SendingSource})
 	if err != nil {
@@ -691,15 +692,15 @@ func (m *StepEffects) optOutStep(ctx context.Context, s *ent.Scoped, call execut
 	return call.exec.advance(ctx, s, run.ID, at, mv)
 }
 
-func (m *StepEffects) applyTag(ctx context.Context, s *ent.Scoped, call executingStep, p automationstep.ApplyTag) error {
-	return call.tag(ctx, s, func(sys *ent.Scoped) error {
+func (m *StepEffects) applyTag(ctx context.Context, s *scoped.Scoped, call executingStep, p automationstep.ApplyTag) error {
+	return call.tag(ctx, s, func(sys *scoped.Scoped) error {
 		_, err := m.contacts.ApplyTagIn(ctx, sys, call.run.ContactID, p.Tag)
 		return err
 	})
 }
 
-func (m *StepEffects) removeTag(ctx context.Context, s *ent.Scoped, call executingStep, p automationstep.RemoveTag) error {
-	return call.tag(ctx, s, func(sys *ent.Scoped) error {
+func (m *StepEffects) removeTag(ctx context.Context, s *scoped.Scoped, call executingStep, p automationstep.RemoveTag) error {
+	return call.tag(ctx, s, func(sys *scoped.Scoped) error {
 		return m.contacts.RemoveTagIn(ctx, sys, call.run.ContactID, p.Tag)
 	})
 }
@@ -709,9 +710,9 @@ func (m *StepEffects) removeTag(ctx context.Context, s *ent.Scoped, call executi
 // Enrollment, in the order an exit takes them (lockContact, #811). The change commits with the
 // move, so a step that lost a race tags nothing. The change is
 // the `system` actor's (ADR 0022): a Tag the step creates is audited.
-func (call executingStep) tag(ctx context.Context, s *ent.Scoped, change func(sys *ent.Scoped) error) error {
+func (call executingStep) tag(ctx context.Context, s *scoped.Scoped, change func(sys *scoped.Scoped) error) error {
 	m, run, at := call.exec, call.run, call.at
-	return m.advance(ctx, s, run.ID, at, stepMove{contactID: run.ContactID, decide: func(ts *ent.Scoped, _ time.Time) (leaving, error) {
+	return m.advance(ctx, s, run.ID, at, stepMove{contactID: run.ContactID, decide: func(ts *scoped.Scoped, _ time.Time) (leaving, error) {
 		return leaving{}, change(m.out.AsSystem(ts))
 	}})
 }
@@ -726,7 +727,7 @@ func (call executingStep) tag(ctx context.Context, s *ent.Scoped, change func(sy
 // also end an active Enrollment when an opt-out matches it. A Failed
 // send fails the Enrollment, except one the provider refused for that message alone
 // (Result.MessageOnly), which moves on too.
-func (call executingStep) send(ctx context.Context, s *ent.Scoped) error {
+func (call executingStep) send(ctx context.Context, s *scoped.Scoped) error {
 	m, run, at := call.exec, call.run, call.at
 	st, err := m.replacedStep(ctx, s, run.AutomationID, SendStep{Step: *call.step})
 	if err != nil {
@@ -799,7 +800,7 @@ var errNoLongerTaken = messagefailure.Cause(messagefailure.EnrollmentEnded)
 // settleLeft gives up the message an earlier attempt at the Step of the id step left pending for its
 // retry, once the Enrollment can no longer take the Step: this job was that retry, and no other
 // settles it. A message already decided stays as it is, and a Step that sent nothing has none.
-func (m *StepExecution) settleLeft(ctx context.Context, s *ent.Scoped, runID int64, step automationstep.ID) error {
+func (m *StepExecution) settleLeft(ctx context.Context, s *scoped.Scoped, runID int64, step automationstep.ID) error {
 	_, err := m.out.MarkFailed(ctx, s, messageKey(runID, step), errNoLongerTaken)
 	return err
 }
@@ -841,11 +842,11 @@ func waitedOf(run *ent.AutomationRun) outboundmessages.Waited {
 // puts it back in the backlog (queueAgain), in one transaction: the first Deferral at the Step (d.since zero) waits
 // since now, a later one keeps its moment. An Enrollment that moved on or ended meanwhile records
 // nothing and queues nothing, so the message an earlier attempt left is settled here (settleLeft).
-func (m *StepExecution) wait(ctx context.Context, s *ent.Scoped, run *ent.AutomationRun, step automationstep.Step, d deferral, now time.Time) error {
+func (m *StepExecution) wait(ctx context.Context, s *scoped.Scoped, run *ent.AutomationRun, step automationstep.Step, d deferral, now time.Time) error {
 	if d.since.IsZero() {
 		d.since = now
 	}
-	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+	err := m.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		if err := deferRun(ctx, ts, run.ID, step.ID, d); err != nil {
 			return err
 		}
@@ -868,7 +869,7 @@ type stepMove struct {
 	// decide makes what the Step does in the transaction of the move, before the Step's record is
 	// stamped, and says how the Enrollment leaves it (an Enroll step, whose entry's verdict is its
 	// record's outcome). It may queue the jobs of what it made.
-	decide func(ts *ent.Scoped, now time.Time) (leaving, error)
+	decide func(ts *scoped.Scoped, now time.Time) (leaving, error)
 }
 
 // place is the Step an Enrollment stands on: its id, and the index of the tree of the
@@ -886,14 +887,14 @@ type place struct {
 // to its end: it completes, on the Step it left, and nothing is queued. The next Step is the one
 // after the Step left (Index.Next) or, down a fork's path, the path's first Step or, for an empty path, the Step after the fork (Index.Enter). A move that finds
 // the Enrollment gone or elsewhere, or its Contact gone, writes nothing and returns nil.
-func (m *StepExecution) advance(ctx context.Context, s *ent.Scoped, runID int64, from place, mv stepMove) error {
+func (m *StepExecution) advance(ctx context.Context, s *scoped.Scoped, runID int64, from place, mv stepMove) error {
 	next, more := from.index.Next(from.step)
 	if mv.path != nil {
 		next, more = from.index.Enter(mv.path.id)
 	}
 	now := m.now()
 	var waits *turn
-	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+	err := m.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		if mv.contactID != 0 {
 			_, locked, err := m.lockContact(ctx, ts, mv.contactID)
 			if err != nil || !locked {
@@ -954,9 +955,9 @@ func (m *StepExecution) advance(ctx context.Context, s *ent.Scoped, runID int64,
 
 // end completes the Enrollment on the End it stands on (ADR 0124), the End's record stamped in
 // the same transaction; one that is no longer active or no longer there stays as it is.
-func (m *StepExecution) end(ctx context.Context, s *ent.Scoped, runID int64, at place) error {
+func (m *StepExecution) end(ctx context.Context, s *scoped.Scoped, runID int64, at place) error {
 	now := m.now()
-	return quiet(m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+	return quiet(m.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		return (runPosition{runID: runID, step: at.step}).completeOn(ctx, ts, m.bus, now, leaving{})
 	}))
 }
@@ -970,7 +971,7 @@ type runPosition struct {
 // the transaction s is bound to. A Wait for event it leaves keeps no copy of the Event it arrived
 // on, and an HTTP step keeps its status but no response body. The end clears every copy and body
 // (clearKept), and no Step comes after to read them.
-func (p runPosition) completeOn(ctx context.Context, s *ent.Scoped, bus *events.Bus, now time.Time, how leaving) error {
+func (p runPosition) completeOn(ctx context.Context, s *scoped.Scoped, bus *events.Bus, now time.Time, how leaving) error {
 	if err := completeRun(ctx, s, bus, p.runID, p.step, now); err != nil {
 		return err
 	}
@@ -986,12 +987,12 @@ func (p runPosition) completeOn(ctx context.Context, s *ent.Scoped, bus *events.
 }
 
 // requeue queues the same step again for at.
-func (m *StepExecution) requeue(ctx context.Context, s *ent.Scoped, runID int64, step automationstep.Step, at time.Time) error {
+func (m *StepExecution) requeue(ctx context.Context, s *scoped.Scoped, runID int64, step automationstep.Step, at time.Time) error {
 	return m.enqueue(ctx, s, stepJob(s, runID, step), &at)
 }
 
-func (m *StepExecution) enqueue(ctx context.Context, s *ent.Scoped, args river.JobArgs, at *time.Time) error {
-	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+func (m *StepExecution) enqueue(ctx context.Context, s *scoped.Scoped, args river.JobArgs, at *time.Time) error {
+	return m.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		return m.bus.EnqueueIn(ctx, ts, args, scheduled(at))
 	})
 }
@@ -1006,7 +1007,7 @@ func scheduled(at *time.Time) *river.InsertOpts {
 // fail ends the Enrollment `failed` and returns cause for the job, or nothing when the run
 // had already left `active` or the Step. A failed write is returned with the cause, never dropped. The
 // end and the leaving of the Step it stood on commit in one transaction.
-func (m *StepExecution) fail(ctx context.Context, s *ent.Scoped, at runPosition, cause error) error {
+func (m *StepExecution) fail(ctx context.Context, s *scoped.Scoped, at runPosition, cause error) error {
 	err := m.failIn(ctx, s, at, failure{})
 	if stale(err) {
 		return nil
@@ -1019,9 +1020,9 @@ func (m *StepExecution) fail(ctx context.Context, s *ent.Scoped, at runPosition,
 
 // failIn ends the Enrollment `failed` with f in a transaction of its own, so the end and the
 // leaving of the Step it stood on commit together (moved).
-func (m *StepExecution) failIn(ctx context.Context, s *ent.Scoped, at runPosition, f failure) error {
+func (m *StepExecution) failIn(ctx context.Context, s *scoped.Scoped, at runPosition, f failure) error {
 	now := m.now()
-	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+	return m.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		return failRun(ctx, ts, m.bus, at, now, f)
 	})
 }

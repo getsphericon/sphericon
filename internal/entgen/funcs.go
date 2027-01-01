@@ -74,7 +74,7 @@ func (s *Schema) Funcs() template.FuncMap {
 		// opted into the Audit log.
 		"auditOf": func(n *gen.Type) *Audit { return s.entities[n].audit },
 		// tenant is the Workspace, the tenant root every Workspace-owned entity belongs to: the scoped
-		// client edits its own row of it (scoped_tenant.tmpl).
+		// client edits its own row of it (scoped/tenant.tmpl).
 		"tenant": s.tenant,
 		// workspaceColumn is the column of the tenant every Workspace-owned row carries.
 		"workspaceColumn": func() string { return schema.WorkspaceColumn },

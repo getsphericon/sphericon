@@ -6,6 +6,7 @@ import (
 	"github.com/riverqueue/river"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
 )
 
@@ -26,5 +27,5 @@ func NewSendConfirmationWorker(client *ent.Client, requests *confirmationrequest
 // Work is the river adapter over the module's delivery: a wait is a snooze, which spends no attempt,
 // and any other error spends one.
 func (w *SendConfirmationWorker) Work(ctx context.Context, job *river.Job[confirmationrequests.SendArgs]) error {
-	return riverResult(w.requests.Deliver(ctx, w.ent.Scoped(job.Args.WorkspaceID), job.Args, attemptOf(job.JobRow)))
+	return riverResult(w.requests.Deliver(ctx, scoped.New(w.ent, job.Args.WorkspaceID), job.Args, attemptOf(job.JobRow)))
 }

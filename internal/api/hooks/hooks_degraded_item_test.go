@@ -11,6 +11,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/orchestrationevents"
@@ -71,7 +72,7 @@ const fixturesRejectionAge = 2400 * time.Hour
 // rejection.
 func degradedItems(t *testing.T, env *testhelper.TestEnv) []needsattentionreport.Item {
 	t.Helper()
-	items, err := testhelper.Module[*needsattentionreport.UseCase](env).Items(t.Context(), env.DB.Scoped(fixtures.AcmeID))
+	items, err := testhelper.Module[*needsattentionreport.UseCase](env).Items(t.Context(), scoped.New(env.DB, fixtures.AcmeID))
 	require.NoError(t, err)
 	return lo.Filter(items, func(i needsattentionreport.Item, _ int) bool {
 		return i.Kind == needsattentionreport.KindMailboxProviderRejectsSendingDomain

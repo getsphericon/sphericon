@@ -10,6 +10,7 @@ import (
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/dnstest"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
@@ -45,7 +46,7 @@ func TestAttentionReceiverSeesDomainLossAndRecovery(t *testing.T) {
 	resolver := missing
 	env := testhelper.Setup(t, testhelper.WithClock(clock.Now), testhelper.WithTXTLookup(func(ctx context.Context, name string) ([]string, error) { return resolver.LookupTXT(ctx, name) }))
 	ctx := t.Context()
-	scope := env.DB.Scoped(fixtures.JtAttnDomainID)
+	scope := scoped.New(env.DB, fixtures.JtAttnDomainID)
 	dom, err := scope.SendingDomain().Get(ctx, fixtures.SendingDomainJtAttnDomainID)
 	require.NoError(t, err)
 	present := dnstest.Resolver(t, map[string]mockdns.Zone{dom.DkimSelector + "._domainkey." + dom.Domain + ".": {TXT: []string{dom.DkimPublicKey}}})
@@ -84,7 +85,7 @@ func TestAttentionReceiverSeesDomainLossAndRecovery(t *testing.T) {
 func TestAttentionReceiverDatesDerivedHoldsFromFirstObservation(t *testing.T) {
 	clock := testhelper.NewClock(time.Now().UTC().Truncate(time.Second))
 	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
-	s := env.DB.Scoped(fixtures.JtAttnHeldID)
+	s := scoped.New(env.DB, fixtures.JtAttnHeldID)
 	ctx := t.Context()
 	tick := attentionObserver(t, env, fixtures.WebhookJtAttnHeldID)
 	clock.Advance(time.Minute)
@@ -120,7 +121,7 @@ func TestSendCapSpendingAndFailedBroadcastAgingAreSilentAtReceiver(t *testing.T)
 	clock := testhelper.NewClock(time.Now())
 	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.CappedID)
+	s := scoped.New(env.DB, fixtures.CappedID)
 	clock.Set(env.FixturesNow().UTC().Truncate(time.Second))
 	report := testhelper.Module[*needsattentionreport.UseCase](env)
 	has := func(kind needsattentionreport.Kind) bool {

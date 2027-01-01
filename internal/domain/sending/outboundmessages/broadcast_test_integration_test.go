@@ -12,6 +12,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
@@ -32,7 +33,7 @@ import (
 // and none for an Integration it does not know.
 type perIntegration map[int64]messaging.EmailSender
 
-func (p perIntegration) EmailSender(_ context.Context, _ *ent.Scoped, integ *ent.Integration) (messaging.EmailSender, error) {
+func (p perIntegration) EmailSender(_ context.Context, _ *scoped.Scoped, integ *ent.Integration) (messaging.EmailSender, error) {
 	if integ == nil {
 		return nil, messaging.ErrNoProvider
 	}
@@ -74,8 +75,8 @@ func broadcastTestTo(env *testhelper.TestEnv, workspaceID int64, from, to string
 
 // asJane is the scope of the Workspace acting as Jane, its owner: a Test send she asks for may go
 // from the System sender to her own address (ADR 0041).
-func asJane(env *testhelper.TestEnv, workspaceID int64) *ent.Scoped {
-	return env.Bus.Act(env.DB.Scoped(workspaceID), events.Actor{Kind: events.ActorUser, ID: testhelper.ID(fixtures.OwnerJaneID)})
+func asJane(env *testhelper.TestEnv, workspaceID int64) *scoped.Scoped {
+	return env.Bus.Act(scoped.New(env.DB, workspaceID), events.Actor{Kind: events.ActorUser, ID: testhelper.ID(fixtures.OwnerJaneID)})
 }
 
 // missingIntegrationID names no Integration of any Workspace.

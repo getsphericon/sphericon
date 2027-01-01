@@ -9,6 +9,7 @@ import (
 	"context"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/tags"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/topics"
@@ -78,7 +79,7 @@ func New(m Modules) *UseCase {
 
 // List returns one page of the Workspace's Events matching f, in the order of eventlogpage.ListLog, each
 // with what its row names.
-func (u *UseCase) List(ctx context.Context, s *ent.Scoped, f eventlogpage.LogFilter, p pagination.Params) (pagination.Page[Entry], error) {
+func (u *UseCase) List(ctx context.Context, s *scoped.Scoped, f eventlogpage.LogFilter, p pagination.Params) (pagination.Page[Entry], error) {
 	page, err := eventlogpage.ListLog(ctx, s, f, p)
 	if err != nil {
 		return pagination.Page[Entry]{}, err
@@ -101,7 +102,7 @@ type names struct {
 }
 
 // named reads what the Events name, one read per owner.
-func (u *UseCase) named(ctx context.Context, s *ent.Scoped, evs []*ent.Event) (names, error) {
+func (u *UseCase) named(ctx context.Context, s *scoped.Scoped, evs []*ent.Event) (names, error) {
 	var (
 		tagNames, fieldKeys         []string
 		automationIDs, broadcastIDs []int64

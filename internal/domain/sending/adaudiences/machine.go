@@ -5,6 +5,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/adaudience"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/vocabulary/adaudiencestate"
 )
@@ -29,7 +30,7 @@ const (
 // otherwise what the platform said of it.
 func stands(to adaudiencestate.State) trigger { return trigger("stands " + to) }
 
-func moveWanted(ctx context.Context, s *ent.Scoped, row *ent.AdAudience, on trigger) error {
+func moveWanted(ctx context.Context, s *scoped.Scoped, row *ent.AdAudience, on trigger) error {
 	storage := lifecycle.Storage[adaudiencestate.Wanted]{
 		Write: func(ctx context.Context, from, to adaudiencestate.Wanted) (bool, error) {
 			n, err := s.AdAudience().Update().Where(adaudience.ID(row.ID), adaudience.WantedStateEQ(from)).
@@ -44,7 +45,7 @@ func moveWanted(ctx context.Context, s *ent.Scoped, row *ent.AdAudience, on trig
 	return m.FireCtx(ctx, on)
 }
 
-func movePlatform(ctx context.Context, s *ent.Scoped, row *ent.AdAudience, to adaudiencestate.State) error {
+func movePlatform(ctx context.Context, s *scoped.Scoped, row *ent.AdAudience, to adaudiencestate.State) error {
 	storage := lifecycle.Storage[adaudiencestate.State]{
 		Write: func(ctx context.Context, from, to adaudiencestate.State) (bool, error) {
 			n, err := s.AdAudience().Update().Where(adaudience.ID(row.ID), adaudience.PlatformStateEQ(from)).
@@ -73,7 +74,7 @@ func movePlatform(ctx context.Context, s *ent.Scoped, row *ent.AdAudience, to ad
 	return m.FireCtx(ctx, stands(to))
 }
 
-func moveCall(ctx context.Context, s *ent.Scoped, row *ent.AdAudience, on trigger) error {
+func moveCall(ctx context.Context, s *scoped.Scoped, row *ent.AdAudience, on trigger) error {
 	storage := lifecycle.Storage[adaudiencestate.Call]{
 		Write: func(ctx context.Context, from, to adaudiencestate.Call) (bool, error) {
 			n, err := s.AdAudience().Update().Where(adaudience.ID(row.ID), adaudience.CallStateEQ(from)).

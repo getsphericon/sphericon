@@ -7,10 +7,7 @@ import (
 	"errors"
 )
 
-const (
-	RoleOf_Client_Savepoint = RoleNone
-	RoleOf_Scoped_Savepoint = RoleNone
-)
+const RoleOf_Client_Savepoint = RoleNone
 
 // savepoint is the name of the savepoint a write runs under. ROLLBACK TO and RELEASE name the most
 // recent savepoint of that name, so a nested one is safe.
@@ -65,9 +62,4 @@ func (c *Client) Savepoint(ctx context.Context, fn func() error) error {
 	// raw sql: ent has no savepoint.
 	_, err := c.ExecContext(ctx, "RELEASE SAVEPOINT "+savepoint)
 	return err
-}
-
-// Savepoint is Client.Savepoint on the client the scope writes through.
-func (s *Scoped) Savepoint(ctx context.Context, fn func() error) error {
-	return s.c.Savepoint(ctx, fn)
 }

@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/invitationworkspace"
 	"github.com/getsphericon/sphericon/ent/membership"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/internal/domain/identity/consentrecords"
 	"github.com/getsphericon/sphericon/internal/domain/identity/invitations"
@@ -187,7 +188,7 @@ func (a *InvitedAccounts) joinPlaces(ctx context.Context, tx *ent.Client, actor 
 	var joined []int64
 	var passedOver error
 	for _, place := range inv.Edges.Places {
-		err := a.joinPlace(ctx, tx.Scoped(place.WorkspaceID), actor, u, inv.ID, place.Role)
+		err := a.joinPlace(ctx, scoped.New(tx, place.WorkspaceID), actor, u, inv.ID, place.Role)
 		if errors.Is(err, invitations.ErrDeactivatedMember) {
 			passedOver = err
 			continue
@@ -206,7 +207,7 @@ func (a *InvitedAccounts) joinPlaces(ctx context.Context, tx *ent.Client, actor 
 // joinPlace gives u the Role of the Invitation id in the Workspace of ts and records that
 // Workspace's part of the acceptance. invitations.ErrDeactivatedMember, with nothing written, for a
 // Deactivated member: the Invitation does not undo a Deactivation (ADR 0318).
-func (a *InvitedAccounts) joinPlace(ctx context.Context, ts *ent.Scoped, actor events.Actor, u *ent.User, id int64, invited memberrole.Invited) error {
+func (a *InvitedAccounts) joinPlace(ctx context.Context, ts *scoped.Scoped, actor events.Actor, u *ent.User, id int64, invited memberrole.Invited) error {
 	role := memberships.InvitedRole(invited)
 	existing, err := a.ensureMembership(ctx, ts, u, role)
 	if err != nil {
@@ -323,7 +324,7 @@ func ownSession(invitedEmail, sessionEmail emailaddress.Address) error {
 
 // ensureMembership returns the User's Membership in the scoped Workspace, creating it with role
 // when there is none.
-func (a *InvitedAccounts) ensureMembership(ctx context.Context, ts *ent.Scoped, u *ent.User, role memberrole.Role) (*ent.Membership, error) {
+func (a *InvitedAccounts) ensureMembership(ctx context.Context, ts *scoped.Scoped, u *ent.User, role memberrole.Role) (*ent.Membership, error) {
 	existing, err := ts.Membership().Query().Where(membership.UserID(u.ID)).Only(ctx)
 	if !ent.IsNotFound(err) {
 		return existing, err

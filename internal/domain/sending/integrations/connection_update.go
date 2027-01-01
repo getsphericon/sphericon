@@ -3,7 +3,7 @@ package integrations
 import (
 	"context"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 )
 
@@ -11,7 +11,7 @@ import (
 // save, clears what the provider said of the old one (the connections module does, in the same
 // transaction, ADR 0327): every Integration through the Connection is tried at the next send, and
 // a read of the account's quota is queued to say what the new credentials allow.
-func (m *Module) UpdateConnection(ctx context.Context, s *ent.Scoped, id int64, in connections.UpdateInput) (connections.Account, error) {
+func (m *Module) UpdateConnection(ctx context.Context, s *scoped.Scoped, id int64, in connections.UpdateInput) (connections.Account, error) {
 	prepared, err := m.connections.PrepareUpdate(ctx, s, id, in)
 	if err != nil {
 		return connections.Account{}, err
@@ -20,7 +20,7 @@ func (m *Module) UpdateConnection(ctx context.Context, s *ent.Scoped, id int64, 
 	if err != nil {
 		return connections.Account{}, err
 	}
-	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+	err = m.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		row, err := m.connections.ApplyUpdate(ctx, ts, prepared)
 		if err != nil || !prepared.ReplacesAuthorization() {
 			return err

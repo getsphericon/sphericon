@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
@@ -65,7 +66,7 @@ func (e *feedEnv) recordEveryAction(t *testing.T) map[string]map[string]any {
 		}
 		// test writes: an Event of every action with every property that the contract declares, which is read when the
 		// test runs, so no row can hold them
-		event, err := e.DB.Scoped(fixtures.FeedlabID).Event().Create().SetAction(action).SetProperties(properties).Save(t.Context())
+		event, err := scoped.New(e.DB, fixtures.FeedlabID).Event().Create().SetAction(action).SetProperties(properties).Save(t.Context())
 		require.NoError(t, err)
 		columns["id"] = event.ID
 		want[action] = columns

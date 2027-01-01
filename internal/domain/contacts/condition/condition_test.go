@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
@@ -23,7 +24,7 @@ import (
 func emailsIn(t *testing.T, env *testhelper.TestEnv, ws int64, g conditiontree.Segment) []string {
 	t.Helper()
 	ctx := t.Context()
-	s := env.DB.Scoped(ws)
+	s := scoped.New(env.DB, ws)
 	p, err := condition.New(time.Now).Compile(ctx, s, g)
 	require.NoError(t, err)
 	emails, err := s.Contact().Query().Where(p).Order(contact.ByEmail()).Select(contact.FieldEmail).Strings(ctx)
@@ -66,7 +67,7 @@ func TestTagConditions(t *testing.T) {
 
 	// The anchor contacts 1-3 are the only ones the fixtures tag.
 	count := func(g conditiontree.Segment) int {
-		p, err := condition.New(time.Now).Compile(ctx, env.DB.Scoped(fixtures.AcmeID), g)
+		p, err := condition.New(time.Now).Compile(ctx, scoped.New(env.DB, fixtures.AcmeID), g)
 		require.NoError(t, err)
 		n, err := env.Unscoped.Contact.Query().
 			Where(contact.WorkspaceID(fixtures.AcmeID), contact.IDIn(fixtures.ContactAliceID, fixtures.ContactBobID, fixtures.ContactCarolID), p).
@@ -89,7 +90,7 @@ func TestTagConditions(t *testing.T) {
 
 	// Live: tagging contact 2 adds it to the audience.
 	// test writes: tagging is the step under test: the audience must follow it live
-	_, err := testhelper.Module[*contacts.Module](env).ApplyTag(ctx, env.DB.Scoped(fixtures.AcmeID), 2, "vip")
+	_, err := testhelper.Module[*contacts.Module](env).ApplyTag(ctx, scoped.New(env.DB, fixtures.AcmeID), 2, "vip")
 	require.NoError(t, err)
 	assert.Equal(t, 3, count(has("vip")))
 
@@ -100,7 +101,7 @@ func TestTagConditions(t *testing.T) {
 // validate compiles a condition for the Acme Workspace.
 func validate(t *testing.T, env *testhelper.TestEnv, def string) error {
 	t.Helper()
-	_, err := condition.New(time.Now).Compile(t.Context(), env.DB.Scoped(fixtures.AcmeID), testhelper.SegmentCondition(t, def))
+	_, err := condition.New(time.Now).Compile(t.Context(), scoped.New(env.DB, fixtures.AcmeID), testhelper.SegmentCondition(t, def))
 	return err
 }
 
@@ -115,7 +116,7 @@ func TestTelegramConditions(t *testing.T) {
 	bound, unbound := channelState("telegram", "isNot", "none"), channelState("telegram", "is", "none")
 	matching := func(l leaf) []int64 {
 		g := segmentOf(l)
-		p, err := condition.New(time.Now).Compile(ctx, env.DB.Scoped(fixtures.AcmeID), g)
+		p, err := condition.New(time.Now).Compile(ctx, scoped.New(env.DB, fixtures.AcmeID), g)
 		require.NoError(t, err)
 		ids, err := env.Unscoped.Contact.Query().
 			Where(contact.WorkspaceID(fixtures.AcmeID), contact.IDIn(liam, emma, alice), p).
@@ -147,7 +148,7 @@ func TestSMSConditions(t *testing.T) {
 	matching := func(ws int64, l leaf) []int64 {
 		t.Helper()
 		g := segmentOf(l)
-		s := env.DB.Scoped(ws)
+		s := scoped.New(env.DB, ws)
 		p, err := condition.New(time.Now).Compile(ctx, s, g)
 		require.NoError(t, err)
 		ids, err := s.Contact().Query().Where(p).IDs(ctx)
@@ -156,7 +157,7 @@ func TestSMSConditions(t *testing.T) {
 	}
 	everyone := func(ws int64) []int64 {
 		t.Helper()
-		ids, err := env.DB.Scoped(ws).Contact().Query().IDs(ctx)
+		ids, err := scoped.New(env.DB, ws).Contact().Query().IDs(ctx)
 		require.NoError(t, err)
 		return ids
 	}
@@ -178,7 +179,7 @@ func TestSMSConditions(t *testing.T) {
 	}
 
 	// Live: confirming the clean phone moves it in, opting the confirmed one out moves it out.
-	tyrell := env.DB.Scoped(fixtures.TyrellID)
+	tyrell := scoped.New(env.DB, fixtures.TyrellID)
 	// test writes: confirming the phone is the step under test: the audience must follow it live
 	_, err := testhelper.Module[*confirmations.Module](env).ConfirmContactSMS(ctx, tyrell, fixtures.TyrellMatrixCleanID,
 		confirmations.Evidence{Wording: "Text me offers.", Source: "test", Brand: "Tyrell"})

@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -75,7 +76,7 @@ func TestCustomFieldKeyIsABoundArgument(t *testing.T) {
 
 func TestCustomFieldMustBeInTheWorkspaceCatalogue(t *testing.T) {
 	env := testhelper.Setup(t)
-	ws := env.DB.Scoped(fixtures.AcmeID)
+	ws := scoped.New(env.DB, fixtures.AcmeID)
 
 	for name, key := range map[string]string{
 		"never declared":                 "nobody_declared_this",
@@ -111,7 +112,7 @@ func TestCompileRefusesWhatTheTreeDoesNotAllow(t *testing.T) {
 		"a Custom field leaf with no key": {customField("", text("eq", "x")), "custom field key is required"},
 		"not set on a Custom field":       {customField("plan", presence("notSet")), `takes no presence test "notSet"`},
 	} {
-		_, err := condition.New(time.Now).Compile(t.Context(), env.DB.Scoped(fixtures.AcmeID), segmentOf(tc.leaf))
+		_, err := condition.New(time.Now).Compile(t.Context(), scoped.New(env.DB, fixtures.AcmeID), segmentOf(tc.leaf))
 		require.ErrorContains(t, err, tc.msg, name)
 		assert.Contains(t, err.Error(), "entry 0", "%s: the error names the offending entry", name)
 	}
@@ -120,7 +121,7 @@ func TestCompileRefusesWhatTheTreeDoesNotAllow(t *testing.T) {
 func TestCompilePointsToTheMissingEventAction(t *testing.T) {
 	env := testhelper.Setup(t)
 	for _, action := range []string{"", "  "} {
-		_, err := condition.New(time.Now).Compile(t.Context(), env.DB.Scoped(fixtures.AcmeID), segmentOf(eventLeaf(action, "atLeast", 1, 0)))
+		_, err := condition.New(time.Now).Compile(t.Context(), scoped.New(env.DB, fixtures.AcmeID), segmentOf(eventLeaf(action, "atLeast", 1, 0)))
 		var refusal *condition.RefusalError
 		require.ErrorAs(t, err, &refusal)
 		assert.Equal(t, "entries[0].selection", refusal.At())
@@ -145,7 +146,7 @@ func TestCompileRefusesAnEventLeafOutOfRange(t *testing.T) {
 		"a zero window":            {zeroWindow, "withinDays must be at least 1"},
 		"a negative window":        {eventLeaf("signup", "atLeast", 1, -1), "withinDays must be at least 1"},
 	} {
-		_, err := condition.New(time.Now).Compile(t.Context(), env.DB.Scoped(fixtures.AcmeID), segmentOf(tc.leaf))
+		_, err := condition.New(time.Now).Compile(t.Context(), scoped.New(env.DB, fixtures.AcmeID), segmentOf(tc.leaf))
 		require.ErrorContains(t, err, tc.msg, name)
 		assert.Contains(t, err.Error(), "entry 0", "%s: the error names the offending entry", name)
 	}
@@ -154,7 +155,7 @@ func TestCompileRefusesAnEventLeafOutOfRange(t *testing.T) {
 func TestCompileRefusesMalformedEntries(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	ws := env.DB.Scoped(fixtures.AcmeID)
+	ws := scoped.New(env.DB, fixtures.AcmeID)
 	compile := func(entry string) error {
 		g := conditiontree.Group{Kind: conditiontree.KindGroup, Combinator: conditiontree.And, Entries: []json.RawMessage{json.RawMessage(entry)}}
 		_, err := condition.New(time.Now).Compile(ctx, ws, conditiontree.Segment{Group: g})
@@ -181,7 +182,7 @@ func TestCompileRefusesMalformedEntries(t *testing.T) {
 func TestCompileRefusesAGroupWithoutEntries(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	ws := env.DB.Scoped(fixtures.AcmeID)
+	ws := scoped.New(env.DB, fixtures.AcmeID)
 	var root conditiontree.Segment
 	require.NoError(t, json.Unmarshal([]byte(`{"kind":"group","combinator":"and"}`), &root))
 	nestedGroup := conditiontree.Group{Kind: conditiontree.KindGroup, Combinator: conditiontree.And, Entries: []json.RawMessage{
@@ -198,7 +199,7 @@ func TestCompileRefusesAGroupWithoutEntries(t *testing.T) {
 func TestCompileRefusesInvalidConditions(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	ws := env.DB.Scoped(fixtures.AcmeID)
+	ws := scoped.New(env.DB, fixtures.AcmeID)
 
 	_, err := condition.New(time.Now).Compile(ctx, ws, testhelper.SegmentCondition(t, `{"kind":"group","combinator":"and","entries":[{"kind":"customField","key":"nope","test":{"kind":"text","operator":"eq","value":"x"}}]}`))
 	require.ErrorContains(t, err, `unknown custom field "nope"`)

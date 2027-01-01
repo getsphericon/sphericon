@@ -44,7 +44,7 @@ scope; `events.ExplicitAuditActions` lists its actions. An action is an `auditac
 of them have no scope to take the actor from (a User's action goes to each of their Workspaces, a suspension
 names its Staff actor), so the scoped client has no recorder of its own.
 
-**Audit capture in the scoped client (ADR 0022):** an `*ent.Scoped` carries its actor
+**Audit capture in the scoped client (ADR 0022):** a `*scoped.Scoped` carries its actor
 (`s.As(actor, opener)`, set at the construction points: `Accounts.Scope` user,
 `HandleBearerAuth` api_token, collect/SES/consent/bootstrap `events.Ingest`; `bus.Act` for
 system). An entity opts in with `schema.Audited{Action, NameField}` (fields: `.Sensitive()` or `schema.Sensitive{}`);

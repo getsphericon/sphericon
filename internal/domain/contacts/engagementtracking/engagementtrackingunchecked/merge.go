@@ -3,9 +3,9 @@ package engagementtrackingunchecked
 import (
 	"context"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
 
@@ -18,7 +18,7 @@ type MergeInput struct {
 
 // MergeIn links only existing consent evidence, so Erasure can still delete a
 // grant or hash a phone refusal even when no message was sent.
-func (m *Module) MergeIn(ctx context.Context, s *ent.Scoped, in MergeInput) error {
+func (m *Module) MergeIn(ctx context.Context, s *scoped.Scoped, in MergeInput) error {
 	rows := make([]predicate.EngagementTrackingConsent, 1, 1+len(in.Dropped))
 	rows[0] = engagementtrackingconsent.ErasureContactID(in.From)
 	for ch, dest := range in.Dropped {

@@ -11,6 +11,7 @@ import (
 	"context"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -41,7 +42,7 @@ type CustomFieldUpdate struct {
 // written: an unknown id is contacts.ErrCustomFieldNotFound and a new name the name rule refuses is
 // its refusal (validation.Name). The revision the edit was made on is ApplyCustomFieldUpdate's to
 // compare, at the write (ADR 0119).
-func (m *Module) CustomFieldUpdateIn(ctx context.Context, l *ent.WorkspaceLocked, id int64, in contacts.CustomFieldUpdateInput) (*CustomFieldUpdate, error) {
+func (m *Module) CustomFieldUpdateIn(ctx context.Context, l *scoped.WorkspaceLocked, id int64, in contacts.CustomFieldUpdateInput) (*CustomFieldUpdate, error) {
 	field, err := m.contacts.CustomField(ctx, l.Scope(), id)
 	if err != nil {
 		return nil, err
@@ -73,7 +74,7 @@ func (u *CustomFieldUpdate) Retype() (customfieldtype.Type, bool) {
 // Removal check, run under the same lock before. It writes on the revision the edit was made on
 // (ADR 0119): a field that has moved past it is contacts.ErrCustomFieldRevisionChanged, and nothing
 // is written.
-func (m *Module) ApplyCustomFieldUpdate(ctx context.Context, l *ent.WorkspaceLocked, u *CustomFieldUpdate) (*ent.CustomField, error) {
+func (m *Module) ApplyCustomFieldUpdate(ctx context.Context, l *scoped.WorkspaceLocked, u *CustomFieldUpdate) (*ent.CustomField, error) {
 	upd := l.CustomField().EditAt(u.field.ID, u.in.Revision).
 		Refusing(contacts.ErrCustomFieldNotFound, contacts.ErrCustomFieldRevisionChanged)
 	u.name.ApplySet(upd.SetName)
@@ -89,7 +90,7 @@ func (m *Module) ApplyCustomFieldUpdate(ctx context.Context, l *ent.WorkspaceLoc
 // leave the person's Events, Visitors, delivery records and queued work behind:
 // internal/usecase/contacterasure erases those through their owners and removes the row last, in
 // one transaction. contactID is 0 for a subject without a Contact, which removes nothing.
-func (m *Module) DeleteIn(ctx context.Context, s *ent.Scoped, contactID int64) error {
+func (m *Module) DeleteIn(ctx context.Context, s *scoped.Scoped, contactID int64) error {
 	if contactID == 0 {
 		return nil
 	}

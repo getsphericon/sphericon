@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationsteprecord"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
@@ -58,7 +59,7 @@ func TestExternalPathPreviewMakesNoHTTPCallAndWritesNothing(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithWebhookReceiver(receiver.URL))
 	reader := env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeContactsRead)
 	ctx := t.Context()
-	workspace := env.DB.Scoped(fixtures.AcmeID)
+	workspace := scoped.New(env.DB, fixtures.AcmeID)
 	runsOfContact := workspace.AutomationRun().Query().Where(automationrun.AutomationID(fixtures.AutomationNotifySlackID), automationrun.ContactID(fixtures.ContactAliceID))
 	messagesOfContact := workspace.OutboundMessage().Query().Where(outboundmessage.ContactID(fixtures.ContactAliceID))
 	eventsOfContact := workspace.Event().Query().Where(event.ContactID(fixtures.ContactAliceID))
@@ -112,10 +113,10 @@ func TestExternalPreviewAndEnrollmentTakeTheSameBranchAndSplit(t *testing.T) {
 	assert.Equal(t, "free", untouched.CustomFields["plan"], "previewing Set field does not write its value")
 
 	// The Enrollment of the same Contact, run by the worker, not by a request.
-	ws := env.DB.Scoped(fixtures.RebuyID)
+	ws := scoped.New(env.DB, fixtures.RebuyID)
 	// Unfenced on purpose: this test rides the rolled-back env, where the real fence's second
 	// connection would starve the send's own (see FenceOn); the fence is covered by the fence tests.
-	unfenced := func(ctx context.Context, _ *ent.Scoped, _ int64, effect automations.Effect) error {
+	unfenced := func(ctx context.Context, _ *scoped.Scoped, _ int64, effect automations.Effect) error {
 		return effect(ctx, nil)
 	}
 	stepper := automations.NewStepExecution(env.Bus, testhelper.Module[*outboundmessages.Module](env), automations.NewStepEffects(testhelper.Module[*contacts.Module](env), testhelper.Module[*notifies.Module](env), nil), unfenced, time.Now)

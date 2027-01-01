@@ -24,6 +24,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/notify"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/infra/db"
@@ -88,7 +89,7 @@ type CheckInput struct {
 // a Membership that is not the Workspace's (a Member who left must be dropped), a text over the
 // bound or that does not parse, or, at Publish, an Instance with no System sender. The first problem
 // is returned, as a refusal of its field where it names one.
-func (m *Module) Check(ctx context.Context, s *ent.Scoped, in CheckInput) error {
+func (m *Module) Check(ctx context.Context, s *scoped.Scoped, in CheckInput) error {
 	membershipIDs, text := in.MembershipIDs, in.Text
 	if err := validation.Items(fieldname.MembershipIDs, len(membershipIDs), notifiesbounds.NotifyMembersMinItems, notifiesbounds.NotifyMembersMaxItems); err != nil {
 		return err
@@ -203,7 +204,7 @@ type request struct {
 // source is what a Notify row is unique on: its columns, the columns the conflict is on, and the
 // predicate that finds the row of the same source.
 type source struct {
-	set      func(*ent.NotifyScopedCreate) *ent.NotifyScopedCreate
+	set      func(*scoped.NotifyScopedCreate) *scoped.NotifyScopedCreate
 	conflict []string
 	find     []predicate.Notify
 }
@@ -214,13 +215,13 @@ type source struct {
 // counts the Workspace's queued rows of the last hour with no lock of its own: two runs at once may
 // pass it by a few, a safety valve and not a promise. A text that cannot be rendered with this
 // Contact's data is a skip, `render_failed`.
-func (m *Module) ForRule(ctx context.Context, s *ent.Scoped, in RuleNotify) (Outcome, error) {
+func (m *Module) ForRule(ctx context.Context, s *scoped.Scoped, in RuleNotify) (Outcome, error) {
 	var out Outcome
-	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+	err := m.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		var err error
 		out, err = m.run(ctx, ts, request{
 			source: source{
-				set: func(c *ent.NotifyScopedCreate) *ent.NotifyScopedCreate {
+				set: func(c *scoped.NotifyScopedCreate) *scoped.NotifyScopedCreate {
 					return c.SetFiringID(in.FiringID).SetActionIndex(in.ActionIndex)
 				},
 				conflict: []string{notify.FieldWorkspaceID, notify.FieldFiringID, notify.FieldActionIndex},
@@ -238,10 +239,10 @@ func (m *Module) ForRule(ctx context.Context, s *ent.Scoped, in RuleNotify) (Out
 // opened : the one that moves the Enrollment on, so the row and the Notice's
 // event commit with the move and a Step that lost a race notifies nobody. It finds the row of this
 // Enrollment and Step, which a second run leaves as it is, or decides as ForRule does.
-func (m *Module) ForStep(ctx context.Context, ts *ent.Scoped, in StepNotify) (Outcome, error) {
+func (m *Module) ForStep(ctx context.Context, ts *scoped.Scoped, in StepNotify) (Outcome, error) {
 	return m.run(ctx, ts, request{
 		source: source{
-			set: func(c *ent.NotifyScopedCreate) *ent.NotifyScopedCreate {
+			set: func(c *scoped.NotifyScopedCreate) *scoped.NotifyScopedCreate {
 				return c.SetRunID(in.RunID).SetStepID(in.StepID)
 			},
 			conflict: []string{notify.FieldWorkspaceID, notify.FieldRunID, notify.FieldStepID},
@@ -256,7 +257,7 @@ func (m *Module) ForStep(ctx context.Context, ts *ent.Scoped, in StepNotify) (Ou
 // common retry: it returns the earlier outcome, whatever the hour's cap or the Members are now,
 // where the insert's ON CONFLICT DO NOTHING alone would only keep the row and decide again. Two runs
 // that both miss the read meet at the insert, and the one that loses returns the winner's row.
-func (m *Module) run(ctx context.Context, ts *ent.Scoped, in request) (Outcome, error) {
+func (m *Module) run(ctx context.Context, ts *scoped.Scoped, in request) (Outcome, error) {
 	existing, err := ts.Notify().Query().Where(in.source.find...).Only(ctx)
 	if err == nil {
 		return outcomeOf(existing), nil
@@ -274,7 +275,7 @@ func outcomeOf(n *ent.Notify) Outcome {
 	return Outcome{Skipped: *n.SkipReason}
 }
 
-func (m *Module) decide(ctx context.Context, ts *ent.Scoped, in request) (Outcome, error) {
+func (m *Module) decide(ctx context.Context, ts *scoped.Scoped, in request) (Outcome, error) {
 	// record writes the row; raced is the row another transaction wrote first, which the run leaves
 	// as it is.
 	record := func(reason *SkipReason) (raced *ent.Notify, err error) {
@@ -355,7 +356,7 @@ func contactLabel(c *ent.Contact) string {
 // CapReachedSince is when the Workspace's first Notify skipped for the cap in the last hour began,
 // nil when none lies in it: Needs attention shows the cap while it does (ADR 0187), read live from
 // the rows.
-func (m *Module) CapReachedSince(ctx context.Context, s *ent.Scoped) (*time.Time, error) {
+func (m *Module) CapReachedSince(ctx context.Context, s *scoped.Scoped) (*time.Time, error) {
 	first, err := s.Notify().Query().
 		Where(notify.SkipReasonEQ(NotifyCap), notify.CreatedAtGT(m.now().Add(-time.Hour))).
 		Order(ent.Asc(notify.FieldCreatedAt)).First(ctx)
@@ -369,7 +370,7 @@ func (m *Module) CapReachedSince(ctx context.Context, s *ent.Scoped) (*time.Time
 }
 
 // PreviewStep reads the existing Members and renders the text in the same way as a queued Notify.
-func (m *Module) PreviewStep(ctx context.Context, s *ent.Scoped, contact *ent.Contact, in StepNotify) (Outcome, error) {
+func (m *Module) PreviewStep(ctx context.Context, s *scoped.Scoped, contact *ent.Contact, in StepNotify) (Outcome, error) {
 	members, err := m.memberships.Known(ctx, s, in.MembershipIDs)
 	if err != nil {
 		return Outcome{}, err

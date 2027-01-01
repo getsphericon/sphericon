@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -21,7 +22,7 @@ import (
 func overviewAt(t *testing.T, env *testhelper.TestEnv, ws int64, p reportday.Period, now time.Time) *analyticsreport.Overview {
 	t.Helper()
 	m := newReport(env, func() time.Time { return now })
-	ov, err := m.Overview(t.Context(), env.DB.Scoped(ws), p)
+	ov, err := m.Overview(t.Context(), scoped.New(env.DB, ws), p)
 	require.NoError(t, err)
 	return ov
 }
@@ -299,7 +300,7 @@ func TestAZoneChangeMovesTheSameSendsToOtherDays(t *testing.T) {
 
 	// The zone change is the transition under test: the report re-buckets its whole history the moment the zone changes.
 	// test writes: the zone change is the operation under test: it must move the sends to other days
-	_, err := testhelper.Module[*workspaces.Module](env).SetTimezone(t.Context(), env.DB.Scoped(fixtures.GothamID), nil, "UTC")
+	_, err := testhelper.Module[*workspaces.Module](env).SetTimezone(t.Context(), scoped.New(env.DB, fixtures.GothamID), nil, "UTC")
 	require.NoError(t, err)
 	inUTC := sentPerDay(rowOf(t, overviewAt(t, env, fixtures.GothamID, reportday.Last(7), now), channels.Email).Series)
 

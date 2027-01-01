@@ -15,10 +15,10 @@ import (
 	"fmt"
 	"slices"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/onsiteform"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/jsonvalue"
@@ -64,7 +64,7 @@ type Module struct{ conditions *condition.Module }
 func New(conditions *condition.Module) *Module { return &Module{conditions: conditions} }
 
 // Segment checks a Segment's Condition.
-func (m *Module) Segment(ctx context.Context, s *ent.Scoped, g conditiontree.Segment) (*condition.RefusalError, error) {
+func (m *Module) Segment(ctx context.Context, s *scoped.Scoped, g conditiontree.Segment) (*condition.RefusalError, error) {
 	refused, err := m.conditions.CheckSegment(ctx, s, g)
 	if refused != nil || err != nil {
 		return refused, err
@@ -73,7 +73,7 @@ func (m *Module) Segment(ctx context.Context, s *ent.Scoped, g conditiontree.Seg
 }
 
 // Rule checks a Rule's Condition.
-func (m *Module) Rule(ctx context.Context, s *ent.Scoped, g conditiontree.Rule) (*condition.RefusalError, error) {
+func (m *Module) Rule(ctx context.Context, s *scoped.Scoped, g conditiontree.Rule) (*condition.RefusalError, error) {
 	refused, err := m.conditions.CheckRule(ctx, s, g)
 	if refused != nil || err != nil {
 		return refused, err
@@ -82,7 +82,7 @@ func (m *Module) Rule(ctx context.Context, s *ent.Scoped, g conditiontree.Rule) 
 }
 
 // Branch checks the Condition of a Branch's path.
-func (m *Module) Branch(ctx context.Context, s *ent.Scoped, g conditiontree.Branch) (*condition.RefusalError, error) {
+func (m *Module) Branch(ctx context.Context, s *scoped.Scoped, g conditiontree.Branch) (*condition.RefusalError, error) {
 	refused, err := m.conditions.CheckBranch(ctx, s, g)
 	if refused != nil || err != nil {
 		return refused, err
@@ -91,7 +91,7 @@ func (m *Module) Branch(ctx context.Context, s *ent.Scoped, g conditiontree.Bran
 }
 
 // WaitForEvent checks the Condition of a Wait for event.
-func (m *Module) WaitForEvent(ctx context.Context, s *ent.Scoped, g conditiontree.WaitForEvent) (*condition.RefusalError, error) {
+func (m *Module) WaitForEvent(ctx context.Context, s *scoped.Scoped, g conditiontree.WaitForEvent) (*condition.RefusalError, error) {
 	refused, err := m.conditions.CheckWaitForEvent(ctx, s, g)
 	if refused != nil || err != nil {
 		return refused, err
@@ -101,7 +101,7 @@ func (m *Module) WaitForEvent(ctx context.Context, s *ent.Scoped, g conditiontre
 
 // Matcher checks what the filter of an Event matcher names: its Tags and Custom fields
 // (condition.Module.CheckFilterNames) and its references. The matcher is one Shape passes.
-func (m *Module) Matcher(ctx context.Context, s *ent.Scoped, matcher eventmatcher.Matcher) (*condition.RefusalError, error) {
+func (m *Module) Matcher(ctx context.Context, s *scoped.Scoped, matcher eventmatcher.Matcher) (*condition.RefusalError, error) {
 	refused, err := m.conditions.CheckFilterNames(ctx, s, matcher)
 	if refused != nil || err != nil {
 		return refused, err
@@ -111,7 +111,7 @@ func (m *Module) Matcher(ctx context.Context, s *ent.Scoped, matcher eventmatche
 
 // unknown is the refusal of the first of refs the Workspace of s does not have, nil when it has them
 // all.
-func unknown(ctx context.Context, s *ent.Scoped, refs []condition.Reference) (*condition.RefusalError, error) {
+func unknown(ctx context.Context, s *scoped.Scoped, refs []condition.Reference) (*condition.RefusalError, error) {
 	asked := map[condition.ReferenceKind][]int64{}
 	for _, r := range refs {
 		asked[r.Kind] = append(asked[r.Kind], r.ID)
@@ -133,7 +133,7 @@ func unknown(ctx context.Context, s *ent.Scoped, refs []condition.Reference) (*c
 }
 
 // known is the ids among ids of the kind the Workspace of s has, archived ones included.
-func known(ctx context.Context, s *ent.Scoped, kind condition.ReferenceKind, ids []int64) ([]int64, error) {
+func known(ctx context.Context, s *scoped.Scoped, kind condition.ReferenceKind, ids []int64) ([]int64, error) {
 	switch kind {
 	case condition.ReferenceBroadcast:
 		return s.Broadcast().QueryWithArchived().Where(broadcast.IDIn(ids...)).IDs(ctx)

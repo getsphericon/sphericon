@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -56,7 +57,7 @@ func TestATestOfTheAwaitedEventReadsTheCopyKeptUnderItsName(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
 
-			got, err := condition.New(time.Now).Outcomes(t.Context(), env.DB.Scoped(fixtures.MassiveID), condition.OutcomesInput{
+			got, err := condition.New(time.Now).Outcomes(t.Context(), scoped.New(env.DB, fixtures.MassiveID), condition.OutcomesInput{
 				ContactID: ann, Conditions: []conditiontree.Branch{branchOf(over100), {Group: negated(over100)}},
 				Properties: c.trigger, Awaited: c.awaited,
 			})
@@ -82,7 +83,7 @@ func TestAWaitForEventsConditionReadsTheAwaitedEvent(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
 
-			holds, err := condition.New(time.Now).Holds(t.Context(), env.DB.Scoped(fixtures.MassiveID), condition.WaitForEventInput{
+			holds, err := condition.New(time.Now).Holds(t.Context(), scoped.New(env.DB, fixtures.MassiveID), condition.WaitForEventInput{
 				ContactID: ann, Condition: cond, Awaited: c.awaited,
 			})
 
@@ -97,7 +98,7 @@ func TestATestOfTheAwaitedEventNamesItsWaitForEvent(t *testing.T) {
 	env := testhelper.Setup(t)
 	nameless := leaf{"kind": "property", "of": leaf{"kind": "awaited"}, "key": "total", "test": number("gt", 100)}
 
-	refused, err := condition.New(time.Now).CheckBranch(t.Context(), env.DB.Scoped(fixtures.AcmeID), branchOf(nameless))
+	refused, err := condition.New(time.Now).CheckBranch(t.Context(), scoped.New(env.DB, fixtures.AcmeID), branchOf(nameless))
 
 	require.NoError(t, err)
 	require.ErrorContains(t, refused, "names no wait for event")

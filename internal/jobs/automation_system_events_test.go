@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -53,7 +54,7 @@ func TestAnEnrollmentRecordsItsBeginningAndItsCompletion(t *testing.T) {
 func TestAnEnrollmentRecordsReachingItsGoalAndLeaving(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	on := func(contactID int64, action string) {
 		t.Helper()
 		// test writes: each Event the helper hands the engine is the input under test: the test asserts the goal and the exit are recorded as the Enrollment reaches them
@@ -98,7 +99,7 @@ func TestAFailedEnrollmentRecordsOneNonreactiveOutcome(t *testing.T) {
 
 func TestDeactivationPublishesExitsWithoutQueueingReactions(t *testing.T) {
 	env := testhelper.Setup(t)
-	scope := env.DB.Scoped(fixtures.AcmeID)
+	scope := scoped.New(env.DB, fixtures.AcmeID)
 	// test writes: deactivation must publish exits without starting further reactions.
 	result, err := testhelper.Module[*automations.Module](env).Deactivate(t.Context(), scope, fixtures.AutomationWelcomeSeriesID)
 	require.NoError(t, err)

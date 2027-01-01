@@ -12,6 +12,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/joindomain"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/dnstest"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -239,7 +240,7 @@ func TestSiteJoinDomainsRemoveDeletesOnlyTheClaim(t *testing.T) {
 	require.NoError(t, err)
 	claim := storedJoinDomain(t, env, fixtures.JoinDomainVerifiedID)
 	assert.Nil(t, claim)
-	members := env.DB.Scoped(fixtures.AcmeID).Membership().Query().IDsX(t.Context())
+	members := scoped.New(env.DB, fixtures.AcmeID).Membership().Query().IDsX(t.Context())
 	assert.ElementsMatch(t, []int64{
 		fixtures.AcmeOwnerMembershipID, fixtures.AcmeAdminMembershipID, fixtures.AcmeMemberMembershipID, fixtures.AcmeDomainJoinerDeactivatedMembershipID,
 	}, members)
@@ -284,7 +285,7 @@ func TestAMemberDoesNotManageTheJoinDomains(t *testing.T) {
 			err := call(t.Context(), mary)
 
 			testhelper.SiteRefusal(t, err, http.StatusForbidden)
-			claims := env.DB.Scoped(fixtures.AcmeID).JoinDomain().Query().IDsX(t.Context())
+			claims := scoped.New(env.DB, fixtures.AcmeID).JoinDomain().Query().IDsX(t.Context())
 			assert.ElementsMatch(t, []int64{
 				fixtures.JoinDomainVerifiedID, fixtures.JoinDomainPendingID, fixtures.JoinDomainAcmeHeldID, fixtures.JoinDomainAcmeHandedOverID,
 			}, claims)

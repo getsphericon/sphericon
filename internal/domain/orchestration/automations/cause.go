@@ -9,6 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/automationskippedentry"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationindex"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
@@ -27,10 +28,10 @@ type cause interface {
 	made(run *ent.AutomationRun) bool
 	// insertRun writes the Enrollment create builds, made by the cause: an Enrollment the cause made
 	// already is the answer and nothing is written (db.Inserted reads the conflict as no row).
-	insertRun(ctx context.Context, create *ent.AutomationRunScopedCreate) (int64, error)
+	insertRun(ctx context.Context, create *scoped.AutomationRunScopedCreate) (int64, error)
 	// insertSkip writes the skipped entry create builds, of the cause, for the reason: an entry
 	// handled again records nothing new.
-	insertSkip(ctx context.Context, create *ent.AutomationSkippedEntryScopedCreate, reason automationstep.SkipReason) error
+	insertSkip(ctx context.Context, create *scoped.AutomationSkippedEntryScopedCreate, reason automationstep.SkipReason) error
 }
 
 // byEvent is the Event of a Trigger, by its source id: it enrolls once per Automation.
@@ -91,32 +92,32 @@ func (c byStep) made(run *ent.AutomationRun) bool {
 
 func (noCause) made(*ent.AutomationRun) bool { return false }
 
-func (c byEvent) insertRun(ctx context.Context, create *ent.AutomationRunScopedCreate) (int64, error) {
+func (c byEvent) insertRun(ctx context.Context, create *scoped.AutomationRunScopedCreate) (int64, error) {
 	return create.SetTriggerSourceID(c.sourceID).
 		OnConflictColumns(automationrun.FieldWorkspaceID, automationrun.FieldAutomationID, automationrun.FieldTriggerSourceID).
 		DoNothing().ID(ctx)
 }
 
-func (c byFiring) insertRun(ctx context.Context, create *ent.AutomationRunScopedCreate) (int64, error) {
+func (c byFiring) insertRun(ctx context.Context, create *scoped.AutomationRunScopedCreate) (int64, error) {
 	return create.SetFiringID(c.firingID).
 		OnConflictColumns(automationrun.FieldWorkspaceID, automationrun.FieldAutomationID, automationrun.FieldFiringID).
 		DoNothing().ID(ctx)
 }
 
-func (c byOccurrence) insertRun(ctx context.Context, create *ent.AutomationRunScopedCreate) (int64, error) {
+func (c byOccurrence) insertRun(ctx context.Context, create *scoped.AutomationRunScopedCreate) (int64, error) {
 	return create.SetOccurrence(datetrigger.Stored(c.occurrence)).
 		OnConflictColumnsWhere(sql.NotNull(automationrun.FieldOccurrence),
 			automationrun.FieldWorkspaceID, automationrun.FieldAutomationID, automationrun.FieldContactID, automationrun.FieldOccurrence).
 		DoNothing().ID(ctx)
 }
 
-func (c byStep) insertRun(ctx context.Context, create *ent.AutomationRunScopedCreate) (int64, error) {
+func (c byStep) insertRun(ctx context.Context, create *scoped.AutomationRunScopedCreate) (int64, error) {
 	return create.SetEnrollingRunID(c.runID).SetEnrollingStepID(c.step).
 		OnConflictColumns(automationrun.FieldWorkspaceID, automationrun.FieldAutomationID, automationrun.FieldEnrollingRunID, automationrun.FieldEnrollingStepID).
 		DoNothing().ID(ctx)
 }
 
-func (noCause) insertRun(ctx context.Context, create *ent.AutomationRunScopedCreate) (int64, error) {
+func (noCause) insertRun(ctx context.Context, create *scoped.AutomationRunScopedCreate) (int64, error) {
 	run, err := create.Save(ctx)
 	if err != nil {
 		return 0, err
@@ -124,19 +125,19 @@ func (noCause) insertRun(ctx context.Context, create *ent.AutomationRunScopedCre
 	return run.ID, nil
 }
 
-func (c byEvent) insertSkip(ctx context.Context, create *ent.AutomationSkippedEntryScopedCreate, _ automationstep.SkipReason) error {
+func (c byEvent) insertSkip(ctx context.Context, create *scoped.AutomationSkippedEntryScopedCreate, _ automationstep.SkipReason) error {
 	return create.SetSourceID(c.sourceID).
 		OnConflictColumns(automationskippedentry.FieldWorkspaceID, automationskippedentry.FieldAutomationID, automationskippedentry.FieldSourceID).
 		DoNothing().Exec(ctx)
 }
 
-func (c byFiring) insertSkip(ctx context.Context, create *ent.AutomationSkippedEntryScopedCreate, _ automationstep.SkipReason) error {
+func (c byFiring) insertSkip(ctx context.Context, create *scoped.AutomationSkippedEntryScopedCreate, _ automationstep.SkipReason) error {
 	return create.SetFiringID(c.firingID).
 		OnConflictColumns(automationskippedentry.FieldWorkspaceID, automationskippedentry.FieldAutomationID, automationskippedentry.FieldFiringID).
 		DoNothing().Exec(ctx)
 }
 
-func (c byOccurrence) insertSkip(ctx context.Context, create *ent.AutomationSkippedEntryScopedCreate, reason automationstep.SkipReason) error {
+func (c byOccurrence) insertSkip(ctx context.Context, create *scoped.AutomationSkippedEntryScopedCreate, reason automationstep.SkipReason) error {
 	return create.SetOccurrence(datetrigger.Stored(c.occurrence)).
 		OnConflictColumnsWhere(occurrenceSkipIndexOf(reason),
 			automationskippedentry.FieldWorkspaceID, automationskippedentry.FieldAutomationID,
@@ -144,14 +145,14 @@ func (c byOccurrence) insertSkip(ctx context.Context, create *ent.AutomationSkip
 		DoNothing().Exec(ctx)
 }
 
-func (c byStep) insertSkip(ctx context.Context, create *ent.AutomationSkippedEntryScopedCreate, _ automationstep.SkipReason) error {
+func (c byStep) insertSkip(ctx context.Context, create *scoped.AutomationSkippedEntryScopedCreate, _ automationstep.SkipReason) error {
 	return create.SetEnrollingRunID(c.runID).SetEnrollingStepID(c.step).
 		OnConflictColumns(automationskippedentry.FieldWorkspaceID, automationskippedentry.FieldAutomationID,
 			automationskippedentry.FieldEnrollingRunID, automationskippedentry.FieldEnrollingStepID).
 		DoNothing().Exec(ctx)
 }
 
-func (noCause) insertSkip(ctx context.Context, create *ent.AutomationSkippedEntryScopedCreate, _ automationstep.SkipReason) error {
+func (noCause) insertSkip(ctx context.Context, create *scoped.AutomationSkippedEntryScopedCreate, _ automationstep.SkipReason) error {
 	return create.Exec(ctx)
 }
 

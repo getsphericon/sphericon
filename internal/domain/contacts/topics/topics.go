@@ -13,6 +13,7 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/topic"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
@@ -82,7 +83,7 @@ type ListFilter struct {
 
 // Create stores a Topic. A blank or too long name is refused, and so is one a Topic that is not
 // archived has (ErrNameTaken, naming it).
-func (m *Module) Create(ctx context.Context, ws *ent.Scoped, in CreateInput) (*ent.Topic, error) {
+func (m *Module) Create(ctx context.Context, ws *scoped.Scoped, in CreateInput) (*ent.Topic, error) {
 	name, err := validation.Name(in.Name)
 	if err != nil {
 		return nil, err
@@ -101,7 +102,7 @@ func (m *Module) Create(ctx context.Context, ws *ent.Scoped, in CreateInput) (*e
 // Update renames a Topic, as Create holds the name to. An archived Topic is ErrArchived: it is
 // read-only until it is restored (ADR 0100). The edit is conditioned on the revision it was made on
 // (ADR 0119): ErrRevisionChanged when the Topic has moved past it; a missing one is ErrNotFound.
-func (m *Module) Update(ctx context.Context, ws *ent.Scoped, id int64, in UpdateInput) (*ent.Topic, error) {
+func (m *Module) Update(ctx context.Context, ws *scoped.Scoped, id int64, in UpdateInput) (*ent.Topic, error) {
 	name, err := validation.NamePatch(in.Name)
 	if err != nil {
 		return nil, err
@@ -133,14 +134,14 @@ func RefuseArchived(t *ent.Topic) error {
 }
 
 // Get returns one Topic, archived or not. An unknown id is ErrNotFound.
-func (m *Module) Get(ctx context.Context, ws *ent.Scoped, id int64) (*ent.Topic, error) {
+func (m *Module) Get(ctx context.Context, ws *scoped.Scoped, id int64) (*ent.Topic, error) {
 	row, err := ws.Topic().QueryWithArchived().Where(topic.ID(id)).Only(ctx)
 	return row, db.NotFoundAs(err, ErrNotFound)
 }
 
 // List returns one page of the Workspace's Topics, ascending by id: the kept ones, or with Archived
 // the archived ones: the one list /ui and /api both read (ADR 0342).
-func (m *Module) List(ctx context.Context, ws *ent.Scoped, p pagination.Params, filter ListFilter) (pagination.Page[*ent.Topic], error) {
+func (m *Module) List(ctx context.Context, ws *scoped.Scoped, p pagination.Params, filter ListFilter) (pagination.Page[*ent.Topic], error) {
 	return pagination.List(ctx, p, listQuery(ws, filter).Order(ent.Asc(topic.FieldID)))
 }
 
@@ -153,7 +154,7 @@ type ChoiceFilter struct {
 
 // ListChoices searches eligible Topics before paging. Historical opt-outs may name
 // archived Topics, while a new sender can only choose a kept Topic.
-func (m *Module) ListChoices(ctx context.Context, ws *ent.Scoped, p pagination.Params, filter ChoiceFilter) (pagination.Page[*ent.Topic], error) {
+func (m *Module) ListChoices(ctx context.Context, ws *scoped.Scoped, p pagination.Params, filter ChoiceFilter) (pagination.Page[*ent.Topic], error) {
 	q := ws.Topic().Query()
 	if filter.IncludeArchived {
 		q = ws.Topic().QueryWithArchived()
@@ -166,7 +167,7 @@ func (m *Module) ListChoices(ctx context.Context, ws *ent.Scoped, p pagination.P
 
 // ByIDs returns the Workspace's Topics of the ids, archived or not, keyed by id. An id with no Topic
 // is left out.
-func (m *Module) ByIDs(ctx context.Context, ws *ent.Scoped, ids []int64) (map[int64]*ent.Topic, error) {
+func (m *Module) ByIDs(ctx context.Context, ws *scoped.Scoped, ids []int64) (map[int64]*ent.Topic, error) {
 	if len(ids) == 0 {
 		return map[int64]*ent.Topic{}, nil
 	}
@@ -179,12 +180,12 @@ func (m *Module) ByIDs(ctx context.Context, ws *ent.Scoped, ids []int64) (map[in
 
 // Kept returns every Topic that is not archived, ascending by id: the subjects a Preference page
 // offers (ADR 0276).
-func (m *Module) Kept(ctx context.Context, ws *ent.Scoped) ([]*ent.Topic, error) {
+func (m *Module) Kept(ctx context.Context, ws *scoped.Scoped) ([]*ent.Topic, error) {
 	return ws.Topic().Query().Order(ent.Asc(topic.FieldID)).All(ctx)
 }
 
 // listQuery is the Topics filter lets through.
-func listQuery(ws *ent.Scoped, filter ListFilter) *ent.TopicQuery {
+func listQuery(ws *scoped.Scoped, filter ListFilter) *ent.TopicQuery {
 	q := ws.Topic().Query()
 	if filter.Archived {
 		q = ws.Topic().QueryArchived()
@@ -202,7 +203,7 @@ func searchQuery(q *ent.TopicQuery, search string) *ent.TopicQuery {
 // Unarchive restores an archived Topic and returns it. Restoring one that is not archived changes
 // nothing; one whose name a Topic that is not archived has taken since is ErrRestoreNameTaken,
 // naming it. A missing Topic is ErrNotFound.
-func (m *Module) Unarchive(ctx context.Context, ws *ent.Scoped, id int64) (*ent.Topic, error) {
+func (m *Module) Unarchive(ctx context.Context, ws *scoped.Scoped, id int64) (*ent.Topic, error) {
 	row, err := m.Get(ctx, ws, id)
 	if err != nil {
 		return nil, err

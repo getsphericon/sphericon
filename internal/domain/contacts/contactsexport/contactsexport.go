@@ -16,8 +16,8 @@ import (
 
 	"github.com/samber/lo"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/segment"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
@@ -101,7 +101,7 @@ type Link struct {
 // Link checks the export and issues its one-time link: the Segment exists, and the columns are
 // known, each kept once in its first place; no column is ErrNoColumns. A choice of no Contact is
 // refused, never read as every Contact.
-func (m *Module) Link(ctx context.Context, s *ent.Scoped, in LinkInput) (Link, error) {
+func (m *Module) Link(ctx context.Context, s *scoped.Scoped, in LinkInput) (Link, error) {
 	cols, err := normalise(in.Columns)
 	if err != nil {
 		return Link{}, err
@@ -153,9 +153,9 @@ type Download struct {
 // and the rows the file holds as it starts, all in one transaction and before any row leaves: a
 // failure leaves the link standing and nothing exported. The file is read afterwards, as it is
 // streamed.
-func (m *Module) Open(ctx context.Context, s *ent.Scoped, in OpenInput) (Download, error) {
+func (m *Module) Open(ctx context.Context, s *scoped.Scoped, in OpenInput) (Download, error) {
 	var p payload
-	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+	err := m.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		err := m.links.Follow(ctx, ts, downloadlinks.FollowInput{
 			Purpose: downloadlinks.PurposeContactsExport, Token: in.Token, Session: in.Session,
 		}, &p)
@@ -177,7 +177,7 @@ func (m *Module) Open(ctx context.Context, s *ent.Scoped, in OpenInput) (Downloa
 // auditEntry is the Audit entry of the export p: its Segment as the target (the Contacts as a
 // whole without one), its columns and how many rows the file holds as its stream starts, under its
 // filter.
-func (m *Module) auditEntry(ctx context.Context, s *ent.Scoped, p payload) (*events.AuditEntry, error) {
+func (m *Module) auditEntry(ctx context.Context, s *scoped.Scoped, p payload) (*events.AuditEntry, error) {
 	entry := &events.AuditEntry{
 		WorkspaceID: s.WorkspaceID(),
 		Actor:       s.Actor(),
@@ -223,7 +223,7 @@ func (m *Module) filename(p payload) string {
 // chunks yields the file of the export p: the header, then a page of Contacts at a time, read
 // through the Segment cursor in ascending id, each with its Channel states when a channel column
 // is chosen.
-func (m *Module) chunks(ctx context.Context, s *ent.Scoped, p payload) iter.Seq2[[]byte, error] {
+func (m *Module) chunks(ctx context.Context, s *scoped.Scoped, p payload) iter.Seq2[[]byte, error] {
 	return csvfile.Chunks(func(yield func([][]string, error) bool) {
 		layout, err := newLayout(ctx, s, p.Columns)
 		if err != nil {

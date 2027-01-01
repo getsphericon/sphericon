@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
@@ -83,14 +84,14 @@ func (m *Module) PrepareManaged(ctx context.Context, in ManagedInput) (*Prepared
 }
 
 // InsertAccount saves the prepared account in the transaction of its first sender.
-func (m *Module) InsertAccount(ctx context.Context, l *ent.WorkspaceLocked, p *PreparedAccount) (*ent.Connection, error) {
+func (m *Module) InsertAccount(ctx context.Context, l *scoped.WorkspaceLocked, p *PreparedAccount) (*ent.Connection, error) {
 	return m.insertAccount(ctx, l.Scope(), p)
 }
 
 // insertAccount makes the Connection and its provider state, on the transaction s. An account that is
 // its Provider's only sender holds its identity across the Instance: the check and the write take the
 // one lock of that identity, so two Workspaces cannot both pass it.
-func (m *Module) insertAccount(ctx context.Context, scope *ent.Scoped, p *PreparedAccount) (*ent.Connection, error) {
+func (m *Module) insertAccount(ctx context.Context, scope *scoped.Scoped, p *PreparedAccount) (*ent.Connection, error) {
 	if p.identity != "" {
 		if err := m.bus.LockIn(ctx, scope, identityKey(p.provider, p.identity)); err != nil {
 			return nil, err

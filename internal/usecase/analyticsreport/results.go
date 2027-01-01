@@ -6,7 +6,7 @@ import (
 
 	"github.com/samber/lo"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/kernel/money"
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
@@ -107,9 +107,9 @@ type WhatsAppFigures struct {
 }
 
 // Results computes the Results for the Workspace behind s, every figure from one snapshot.
-func (m *UseCase) Results(ctx context.Context, s *ent.Scoped, in ResultsInput) (*Results, error) {
+func (m *UseCase) Results(ctx context.Context, s *scoped.Scoped, in ResultsInput) (*Results, error) {
 	var out *Results
-	err := m.bus.WithinSnapshotTx(ctx, s, func(ts *ent.Scoped) error {
+	err := m.bus.WithinSnapshotTx(ctx, s, func(ts *scoped.Scoped) error {
 		var err error
 		out, err = m.results(ctx, ts, in)
 		return err
@@ -117,7 +117,7 @@ func (m *UseCase) Results(ctx context.Context, s *ent.Scoped, in ResultsInput) (
 	return out, err
 }
 
-func (m *UseCase) results(ctx context.Context, s *ent.Scoped, in ResultsInput) (*Results, error) {
+func (m *UseCase) results(ctx context.Context, s *scoped.Scoped, in ResultsInput) (*Results, error) {
 	ws, err := s.Workspace(ctx)
 	if err != nil {
 		return nil, err
@@ -168,7 +168,7 @@ func comparedOf[F any](span compared, figures func(reportday.Window) F) Compared
 	return out
 }
 
-func (m *UseCase) revenueResults(ctx context.Context, s *ent.Scoped, span compared) (RevenueResults, error) {
+func (m *UseCase) revenueResults(ctx context.Context, s *scoped.Scoped, span compared) (RevenueResults, error) {
 	report, err := m.revenues.WorkspaceRevenueOver(ctx, s, span.days, span.runs)
 	if err != nil {
 		return RevenueResults{}, err
@@ -193,7 +193,7 @@ func revenueFigures(p orders.RevenuePeriod) RevenueFigures {
 
 // channelResults is the row of each Channel that has one. What the rows are summed from is read once
 // by Report day, over both periods.
-func (m *UseCase) channelResults(ctx context.Context, s *ent.Scoped, span compared) ([]*ChannelResults, error) {
+func (m *UseCase) channelResults(ctx context.Context, s *scoped.Scoped, span compared) ([]*ChannelResults, error) {
 	live, err := liveChannels(ctx, s)
 	if err != nil {
 		return nil, err
@@ -227,7 +227,7 @@ func (m *UseCase) channelResults(ctx context.Context, s *ent.Scoped, span compar
 }
 
 // figuresOn sets the figures of row's Channel, and returns how many messages it sent in both periods.
-func figuresOn(ctx context.Context, s *ent.Scoped, span compared, row *ChannelResults) (sent int, err error) {
+func figuresOn(ctx context.Context, s *scoped.Scoped, span compared, row *ChannelResults) (sent int, err error) {
 	both := span.days.WithPrevious()
 	subscriptions, err := subscriptionsByDay(ctx, s, both, row.Channel)
 	if err != nil {
@@ -275,7 +275,7 @@ func figuresOn(ctx context.Context, s *ent.Scoped, span compared, row *ChannelRe
 }
 
 // emailOver reads the emails of w by Report day, and returns the figures of any days of it.
-func emailOver(ctx context.Context, s *ent.Scoped, w reportday.Window) (func(reportday.Window) EmailPeriod, error) {
+func emailOver(ctx context.Context, s *scoped.Scoped, w reportday.Window) (func(reportday.Window) EmailPeriod, error) {
 	rows, err := emailCounts(ctx, s, w)
 	if err != nil {
 		return nil, err
@@ -295,7 +295,7 @@ func emailOver(ctx context.Context, s *ent.Scoped, w reportday.Window) (func(rep
 }
 
 // smsOver is emailOver for the texts, without the codes of the undelivered ones.
-func smsOver(ctx context.Context, s *ent.Scoped, w reportday.Window) (func(reportday.Window) SMSPeriod, error) {
+func smsOver(ctx context.Context, s *scoped.Scoped, w reportday.Window) (func(reportday.Window) SMSPeriod, error) {
 	rows, err := smsCounts(ctx, s, w)
 	if err != nil {
 		return nil, err
@@ -311,7 +311,7 @@ func smsOver(ctx context.Context, s *ent.Scoped, w reportday.Window) (func(repor
 }
 
 // telegramOver is emailOver for the Telegram messages.
-func telegramOver(ctx context.Context, s *ent.Scoped, w reportday.Window) (func(reportday.Window) TelegramPeriod, error) {
+func telegramOver(ctx context.Context, s *scoped.Scoped, w reportday.Window) (func(reportday.Window) TelegramPeriod, error) {
 	rows, err := channelCounts[ChannelRow](ctx, s, []channels.Channel{channels.Telegram}, w)
 	if err != nil {
 		return nil, err
@@ -327,7 +327,7 @@ func telegramOver(ctx context.Context, s *ent.Scoped, w reportday.Window) (func(
 }
 
 // whatsAppOver is emailOver for the WhatsApp messages, without the codes of the undelivered ones.
-func whatsAppOver(ctx context.Context, s *ent.Scoped, w reportday.Window) (func(reportday.Window) WhatsAppPeriod, error) {
+func whatsAppOver(ctx context.Context, s *scoped.Scoped, w reportday.Window) (func(reportday.Window) WhatsAppPeriod, error) {
 	rows, err := whatsAppCounts(ctx, s, w)
 	if err != nil {
 		return nil, err
@@ -348,7 +348,7 @@ func whatsAppOver(ctx context.Context, s *ent.Scoped, w reportday.Window) (func(
 
 // eventsOver reads the Events of actions in w by Report day, and returns the count of each over any
 // days of it.
-func eventsOver(ctx context.Context, s *ent.Scoped, w reportday.Window, actions ...string) (func(reportday.Window) map[string]int, error) {
+func eventsOver(ctx context.Context, s *scoped.Scoped, w reportday.Window, actions ...string) (func(reportday.Window) map[string]int, error) {
 	rows, err := actionsByDay(ctx, s, w, actions...)
 	byDay := lo.GroupBy(rows, func(r actionDayRow) string { return r.Day })
 	return func(w reportday.Window) map[string]int {

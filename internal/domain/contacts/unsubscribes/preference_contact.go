@@ -7,6 +7,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
@@ -21,7 +22,7 @@ type PreferenceHolders struct{}
 func NewPreferenceHolders() *PreferenceHolders { return &PreferenceHolders{} }
 
 // PreferenceContact resolves the current Contact for a verified opt-out link.
-func (m *PreferenceHolders) PreferenceContact(ctx context.Context, s *ent.Scoped, target linktarget.Unsubscribe) (int64, error) {
+func (m *PreferenceHolders) PreferenceContact(ctx context.Context, s *scoped.Scoped, target linktarget.Unsubscribe) (int64, error) {
 	switch target.Channel {
 	case channels.WhatsApp:
 		holder, err := contactlock.New().Holder(ctx, s, target.Channel, target.Destination)

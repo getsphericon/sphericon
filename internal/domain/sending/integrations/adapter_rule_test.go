@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -32,7 +33,7 @@ func edit(t *testing.T, env *testhelper.TestEnv, id int64, in integrations.Updat
 	t.Helper()
 	in.Revision = new(env.Unscoped.Integration.GetX(t.Context(), id).Revision)
 	// test writes: Update is the operation under test: every caller asserts the adapter it stores or refuses
-	return testhelper.Module[*integrations.Module](env).Update(t.Context(), env.DB.Scoped(fixtures.AcmeID), id, in)
+	return testhelper.Module[*integrations.Module](env).Update(t.Context(), scoped.New(env.DB, fixtures.AcmeID), id, in)
 }
 
 // An SMS sender reads its callbacks through its Connection's adapter, so it takes no Inbound adapter.

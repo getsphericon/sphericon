@@ -7,6 +7,7 @@ import (
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventrecording"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
@@ -43,7 +44,7 @@ type attempted struct {
 	leftOut []businesseventprocessing.LeftOut
 }
 
-func (m *Module) recordBusinessOperation(ctx context.Context, ts *ent.Scoped, row *ent.Connection, delivery *ent.BusinessEventDelivery, position int, operations []*v1.EventSourceResult) (attempted, error) {
+func (m *Module) recordBusinessOperation(ctx context.Context, ts *scoped.Scoped, row *ent.Connection, delivery *ent.BusinessEventDelivery, position int, operations []*v1.EventSourceResult) (attempted, error) {
 	operation := operations[position]
 	identified := delivery.IdentifiedContact
 	var subject string

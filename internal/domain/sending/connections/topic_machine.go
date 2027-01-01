@@ -5,6 +5,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connectiontopicsubscription"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/vocabulary/topicstate"
 )
@@ -25,8 +26,8 @@ const (
 // moveSubscription fires trigger on the subscription row, writing fields with the move, and only
 // while the row is still in the state it was read in. A change that takes over one whose lease
 // lapsed keeps the state pending, and only the fields are written.
-func moveSubscription(ctx context.Context, s *ent.Scoped, row *ent.ConnectionTopicSubscription, trigger topicTrigger,
-	fields func(*ent.ConnectionTopicSubscriptionScopedUpdate),
+func moveSubscription(ctx context.Context, s *scoped.Scoped, row *ent.ConnectionTopicSubscription, trigger topicTrigger,
+	fields func(*scoped.ConnectionTopicSubscriptionScopedUpdate),
 ) error {
 	storage := lifecycle.Storage[topicstate.State]{
 		Write: func(ctx context.Context, from, to topicstate.State) (bool, error) {

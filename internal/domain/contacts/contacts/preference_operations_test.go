@@ -6,6 +6,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
@@ -30,7 +31,7 @@ func TestPreferenceReadsWhetherAContactHoldsTheDestination(t *testing.T) {
 		{fixtures.AcmeID, channels.Telegram, fixtures.BindingJtTelegramBothBotsOnADestination, false},
 	}
 	for _, c := range cases {
-		held, err := reads.Holds(t.Context(), env.DB.Scoped(c.workspaceID), linktarget.Unsubscribe{Channel: c.channel, Destination: c.dest})
+		held, err := reads.Holds(t.Context(), scoped.New(env.DB, c.workspaceID), linktarget.Unsubscribe{Channel: c.channel, Destination: c.dest})
 		require.NoError(t, err)
 		assert.Equal(t, c.want, held)
 	}

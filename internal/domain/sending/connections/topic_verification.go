@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connectiontopicsubscription"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/askedparameters"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 )
@@ -62,7 +63,7 @@ func (m *Module) topicVerification(connection *ent.Connection, row *ent.Connecti
 // makeAddressSecret saves the secret of the subscription's address in row before the Provider is first told
 // of it, where the Provider takes one: an answer that is lost then loses no secret. It stays as long as the
 // address does.
-func (m *Module) makeAddressSecret(ctx context.Context, s *ent.Scoped, reception *v1.EventReception, row *ent.ConnectionTopicSubscription) error {
+func (m *Module) makeAddressSecret(ctx context.Context, s *scoped.Scoped, reception *v1.EventReception, row *ent.ConnectionTopicSubscription) error {
 	name := reception.GetAddressSecretSetting()
 	if name == "" || !row.DesiredActive {
 		return nil
@@ -89,7 +90,7 @@ func (m *Module) makeAddressSecret(ctx context.Context, s *ent.Scoped, reception
 // keepMadeSettings seals what the answer to sent made into current, also an answer that carries an
 // issue: the webhook can exist although a later step failed. The answer of a change another took
 // over adds to a subscription that has none, and replaces nothing.
-func (m *Module) keepMadeSettings(ctx context.Context, s *ent.Scoped, current, sent *ent.ConnectionTopicSubscription, answered map[string]string) error {
+func (m *Module) keepMadeSettings(ctx context.Context, s *scoped.Scoped, current, sent *ent.ConnectionTopicSubscription, answered map[string]string) error {
 	if len(answered) == 0 || current.Operation != sent.Operation && current.VerificationSettingsEncrypted != "" {
 		return nil
 	}
@@ -106,7 +107,7 @@ func (m *Module) keepMadeSettings(ctx context.Context, s *ent.Scoped, current, s
 }
 
 // forgetMadeSettings drops the made settings of the names the Member has just given a value of.
-func (m *Module) forgetMadeSettings(ctx context.Context, s *ent.Scoped, row *ent.ConnectionTopicSubscription, names []string) error {
+func (m *Module) forgetMadeSettings(ctx context.Context, s *scoped.Scoped, row *ent.ConnectionTopicSubscription, names []string) error {
 	made, err := m.madeSettings(row)
 	if err != nil {
 		return err

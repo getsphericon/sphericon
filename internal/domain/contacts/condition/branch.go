@@ -7,9 +7,9 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 )
@@ -51,13 +51,13 @@ type ProjectedContact struct {
 // as it stands; a NULL of a test that reads no value (a field the Contact has none of) is no match,
 // false, as a Segment and a Rule read it. Every Condition is read in one statement, one snapshot of
 // the Contact. A Condition that does not compile fails the read.
-func (m *Module) Outcomes(ctx context.Context, s *ent.Scoped, in OutcomesInput) ([]conditiontree.Truth, error) {
+func (m *Module) Outcomes(ctx context.Context, s *scoped.Scoped, in OutcomesInput) ([]conditiontree.Truth, error) {
 	v, err := m.outcomes(ctx, s, in)
 	return v, invalid(err)
 }
 
 // outcomes is Outcomes, its refusals not yet marked ErrInvalid.
-func (m *Module) outcomes(ctx context.Context, s *ent.Scoped, in OutcomesInput) ([]conditiontree.Truth, error) {
+func (m *Module) outcomes(ctx context.Context, s *scoped.Scoped, in OutcomesInput) ([]conditiontree.Truth, error) {
 	contactID, conds, props := in.ContactID, in.Conditions, in.Properties
 	if len(conds) == 0 {
 		return []conditiontree.Truth{}, nil
@@ -109,7 +109,7 @@ type judged struct{ held, asCounted predicate.Contact }
 
 // readTruths reads the truth of each of preds for the Contact, in their order, in one statement; none
 // when the Contact is gone.
-func readTruths(ctx context.Context, s *ent.Scoped, contactID int64, preds []judged) ([]conditiontree.Truth, error) {
+func readTruths(ctx context.Context, s *scoped.Scoped, contactID int64, preds []judged) ([]conditiontree.Truth, error) {
 	var rows []struct {
 		Truths string `sql:"truths"`
 	}

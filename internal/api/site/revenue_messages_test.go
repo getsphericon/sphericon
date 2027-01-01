@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventrecording"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
@@ -190,7 +191,7 @@ func TestARestatementKeepsTheOrdersOriginalCredit(t *testing.T) {
 	buyers.record(soukFact(env, "purchase", 48*time.Hour, "Order Completed", "100"))
 	buyers.record(soukFact(env, "correction", 12*time.Hour, "Order Updated", "130"))
 	// test writes: a sequence under test, the window narrowed after the credit was given.
-	_, err := testhelper.Module[*workspaces.Module](env).SetRevenueSettings(t.Context(), env.DB.Scoped(fixtures.SoukID),
+	_, err := testhelper.Module[*workspaces.Module](env).SetRevenueSettings(t.Context(), scoped.New(env.DB, fixtures.SoukID),
 		workspaces.SetRevenueSettingsInput{AttributionWindowDays: new(1)})
 	require.NoError(t, err)
 	buyers.record(soukFact(env, "refund", 36*time.Hour, "Order Refunded", "80"))
@@ -210,7 +211,7 @@ func soukBuyerRefusesTrackingBetweenRefunds(t *testing.T, env *testhelper.TestEn
 	buyers := newOrderFeed(t, env, fixtures.SoukID)
 	buyers.record(soukFact(env, "purchase", 48*time.Hour, "Order Completed", "130"))
 	// test writes: a sequence under test, the refusal of tracking that takes the credit of the click away.
-	err := testhelper.Module[*trackingwithdrawal.UseCase](env).Withdraw(t.Context(), env.DB.Scoped(fixtures.SoukID),
+	err := testhelper.Module[*trackingwithdrawal.UseCase](env).Withdraw(t.Context(), scoped.New(env.DB, fixtures.SoukID),
 		trackingwithdrawal.Refusal{Channel: channels.Email, Destination: fixtures.ContactSoukBuyerEmail})
 	require.NoError(t, err)
 	buyers.record(soukFact(env, "refund", 30*time.Hour, "Order Refunded", "90"))

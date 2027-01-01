@@ -7,6 +7,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/consentorder"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
@@ -31,9 +32,9 @@ func NewReturns(optOuts *Module, now func() time.Time) *Returns {
 }
 
 // LiftAPI lifts an API-recorded email opt-out and publishes the return and its audit entry.
-func (m *Returns) LiftAPI(ctx context.Context, s *ent.Scoped, in Key) (bool, error) {
+func (m *Returns) LiftAPI(ctx context.Context, s *scoped.Scoped, in Key) (bool, error) {
 	var lifted bool
-	err := m.optOuts.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+	err := m.optOuts.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		at := m.now()
 		result, err := m.optOuts.LiftRecorded(ctx, ts, LiftInput{
 			Channel: in.Channel, Destination: in.Destination, Source: in.Source, At: consentorder.At(at),
@@ -72,7 +73,7 @@ type AccountReturn struct {
 // bus transaction ts is bound to. No link proves the address here: the caller has checked that the
 // User proved it. A return older than the opt-out state, or with none to lift, changes nothing
 // (ADR 0154).
-func (m *Returns) LiftAccountIn(ctx context.Context, ts *ent.Scoped, in AccountReturn) error {
+func (m *Returns) LiftAccountIn(ctx context.Context, ts *scoped.Scoped, in AccountReturn) error {
 	lift, err := m.optOuts.liftEverything(ctx, ts, channels.Email, in.Email.String(), consentorder.At(in.At))
 	if err != nil || !lift.Lifted {
 		return err
@@ -88,17 +89,17 @@ func (m *Returns) LiftAccountIn(ctx context.Context, ts *ent.Scoped, in AccountR
 type PreferenceSourceReturn struct {
 	Target             linktarget.Unsubscribe
 	Source             sendingsource.Source
-	Offered            func(context.Context, *ent.Scoped) ([]sendingsource.Source, error)
-	ResolveIntegration func(context.Context, *ent.Scoped) (int64, error)
+	Offered            func(context.Context, *scoped.Scoped) ([]sendingsource.Source, error)
+	ResolveIntegration func(context.Context, *scoped.Scoped) (int64, error)
 }
 
 // LiftPreference lifts a single source for the Destination's current holder.
-func (m *Returns) LiftPreference(ctx context.Context, s *ent.Scoped, in PreferenceSourceReturn, proof destinationproof.Proof) error {
+func (m *Returns) LiftPreference(ctx context.Context, s *scoped.Scoped, in PreferenceSourceReturn, proof destinationproof.Proof) error {
 	if !SupportsSourceReturn(in.Target.Channel) || in.Source.IsZero() {
 		return ErrPreferenceSourceUnavailable
 	}
 	at := m.now()
-	return m.optOuts.bus.WithinScopedTx(ctx, events.Ingest(s), func(sc *ent.Scoped) error {
+	return m.optOuts.bus.WithinScopedTx(ctx, events.Ingest(s), func(sc *scoped.Scoped) error {
 		if err := workspaces.NewErasures().RequirePreferenceWorkspace(ctx, sc); err != nil {
 			return err
 		}

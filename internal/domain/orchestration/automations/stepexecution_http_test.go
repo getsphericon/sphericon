@@ -15,6 +15,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -41,7 +42,7 @@ func (r httpResponse) Do(*http.Request) (*http.Response, error) {
 	return &http.Response{StatusCode: r.status, Body: io.NopCloser(strings.NewReader(r.body)), Header: http.Header{"Retry-After": []string{r.retryAfter}}}, nil
 }
 
-func noFence(ctx context.Context, _ *ent.Scoped, _ int64, effect automations.Effect) error {
+func noFence(ctx context.Context, _ *scoped.Scoped, _ int64, effect automations.Effect) error {
 	return effect(ctx, nil)
 }
 
@@ -64,7 +65,7 @@ func executionAttempt() jobrun.Attempt {
 func TestHTTPExecutionOnTheLastStepCompletesTheEnrollment(t *testing.T) {
 	env := testhelper.Setup(t)
 	runID := int64(fixtures.AutomationRunHTTPPendingID)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 
 	decision := httpExecution(env, env.Cipher, executionNow, httpResponse{status: http.StatusOK}).ExecuteHTTP(t.Context(), s, automations.ExecuteHTTPInput{RunID: runID, StepID: env.StepIDAt(t, runID, 0), Attempt: executionAttempt()})
 
@@ -81,7 +82,7 @@ func TestHTTPExecutionOnTheLastStepCompletesTheEnrollment(t *testing.T) {
 func TestHTTPExecutionKeepsTemporaryFailuresActiveUntilRecovery(t *testing.T) {
 	env := testhelper.Setup(t)
 	runID := int64(fixtures.AutomationRunHTTPPendingID)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 
 	decision := httpExecution(env, env.Cipher, executionNow, httpResponse{status: http.StatusServiceUnavailable}).ExecuteHTTP(t.Context(), s, automations.ExecuteHTTPInput{RunID: runID, StepID: env.StepIDAt(t, runID, 0), Attempt: executionAttempt()})
 
@@ -110,7 +111,7 @@ func TestHTTPExecutionKeepsTemporaryFailuresActiveUntilRecovery(t *testing.T) {
 func TestHTTPExecutionRecordsPermanentRefusalsAndCancels(t *testing.T) {
 	env := testhelper.Setup(t)
 	runID := int64(fixtures.AutomationRunHTTPPendingID)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 
 	decision := httpExecution(env, env.Cipher, executionNow, httpResponse{status: http.StatusNotFound, body: "gone"}).ExecuteHTTP(t.Context(), s, automations.ExecuteHTTPInput{RunID: runID, StepID: env.StepIDAt(t, runID, 0), Attempt: executionAttempt()})
 
@@ -141,7 +142,7 @@ func TestHTTPExecutionRecordsPermanentRefusalsAndCancels(t *testing.T) {
 
 func TestHTTPExecutionKeepsTheEnrollmentsPinnedVersionAfterPublish(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	runID := int64(fixtures.AutomationRunHTTPPendingID)
 	a := testhelper.Module[*automations.Module](env)
 	replaced := steps(automationstep.ApplyTag{Tag: "replaced-http"})
@@ -164,7 +165,7 @@ func TestHTTPExecutionKeepsTheEnrollmentsPinnedVersionAfterPublish(t *testing.T)
 func TestHTTPExecutionCannotAdvanceWithoutItsNextQueuedStep(t *testing.T) {
 	env := testhelper.Setup(t)
 	runID := int64(fixtures.AutomationRunHTTPPendingID)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	env.Bus.UseJobs(nil)
 
 	decision := httpExecution(env, env.Cipher, executionNow, httpResponse{status: http.StatusOK}).ExecuteHTTP(t.Context(), s, automations.ExecuteHTTPInput{RunID: runID, StepID: env.StepIDAt(t, runID, 0), Attempt: executionAttempt()})
@@ -183,7 +184,7 @@ func TestHTTPExecutionCannotAdvanceWithoutItsNextQueuedStep(t *testing.T) {
 func TestHTTPExecutionIgnoresAJobForAnotherStep(t *testing.T) {
 	env := testhelper.Setup(t)
 	runID := int64(fixtures.AutomationRunHTTPPendingID)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 
 	decision := httpExecution(env, env.Cipher, executionNow, httpResponse{status: http.StatusNotFound}).ExecuteHTTP(t.Context(), s, automations.ExecuteHTTPInput{RunID: runID, StepID: env.StepIDAt(t, runID, 1), Attempt: executionAttempt()})
 
@@ -200,7 +201,7 @@ func TestHTTPExecutionIgnoresAJobForAnotherStep(t *testing.T) {
 func TestHTTPExecutionIgnoresAnAlreadyAdvancedStep(t *testing.T) {
 	env := testhelper.Setup(t)
 	runID := int64(fixtures.AutomationRunHTTPPendingID)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	first := httpExecution(env, env.Cipher, executionNow, httpResponse{status: http.StatusOK}).ExecuteHTTP(t.Context(), s, automations.ExecuteHTTPInput{RunID: runID, StepID: env.StepIDAt(t, runID, 0), Attempt: executionAttempt()})
 	require.NoError(t, first.Err)
 
@@ -221,7 +222,7 @@ func TestHTTPExecutionIgnoresAnAlreadyAdvancedStep(t *testing.T) {
 func TestHTTPExecutionThatFailsBeforeTheCallOnItsLastAttemptFailsTheEnrollment(t *testing.T) {
 	env := testhelper.Setup(t)
 	runID := int64(fixtures.AutomationRunHTTPPendingID)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	keyset, err := secrets.GenerateKeysetBase64()
 	require.NoError(t, err)
 	otherKey, err := secrets.NewCipher(keyset)
@@ -241,7 +242,7 @@ func TestHTTPExecutionThatFailsBeforeTheCallOnItsLastAttemptFailsTheEnrollment(t
 func TestHTTPExecutionThatFailsLateLeavesAMovedEnrollmentActive(t *testing.T) {
 	env := testhelper.Setup(t)
 	runID := int64(fixtures.AutomationRunHTTPBelowAWaitID)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	response := httpResponse{status: http.StatusNotFound, returned: func() {
 		// test writes: another writer moving the Enrollment while the call is in flight is the race under test
 		env.Unscoped.AutomationRun.UpdateOneID(runID).SetCurrentStepID(env.StepIDAt(t, runID, 0)).ExecX(t.Context())
@@ -257,7 +258,7 @@ func TestHTTPExecutionThatFailsLateLeavesAMovedEnrollmentActive(t *testing.T) {
 
 func TestHTTPExecutionStopsWhenTheResponseCrossesTheRateLimitHorizon(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	attempt := executionAttempt()
 	now := attempt.CreatedAt.Add(webhook.HookRetryHorizon - time.Second)
 	response := httpResponse{status: http.StatusTooManyRequests, returned: func() { now = now.Add(2 * time.Second) }}
@@ -285,7 +286,7 @@ func (c *callIDs) Do(r *http.Request) (*http.Response, error) {
 // HTTP step below a wait is called under the id it has first in another Automation's version.
 func TestHTTPCallIDNamesTheRunAndTheStepWhereverItStands(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	receiver := &callIDs{}
 	exec := httpExecution(env, env.Cipher, executionNow, receiver)
 
@@ -299,7 +300,7 @@ func TestHTTPCallIDNamesTheRunAndTheStepWhereverItStands(t *testing.T) {
 // until the pause is over, and the Enrollment stays on its Step (ADR 0416).
 func TestHTTPExecutionHoldsACallBackWhileItsReceiverIsPaused(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	calls := 0
 	exec := httpExecution(env, env.Cipher, executionNow, httpResponse{status: http.StatusTooManyRequests, retryAfter: "120", returned: func() { calls++ }})
 	in := automations.ExecuteHTTPInput{RunID: fixtures.AutomationRunHTTPPendingID, StepID: env.StepIDAt(t, fixtures.AutomationRunHTTPPendingID, 0), Attempt: executionAttempt()}
@@ -331,7 +332,7 @@ func (r *recorded) Do(req *http.Request) (*http.Response, error) {
 // spends its attempt, and the next one is not made until the pause is over (ADR 0418).
 func TestHTTPExecutionHoldsACallBackAfterA503WithRetryAfter(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	receiver := &recorded{Doer: httpResponse{status: http.StatusServiceUnavailable, retryAfter: "120"}}
 	exec := httpExecution(env, env.Cipher, executionNow, receiver)
 	in := automations.ExecuteHTTPInput{RunID: fixtures.AutomationRunHTTPPendingID, StepID: env.StepIDAt(t, fixtures.AutomationRunHTTPPendingID, 0), Attempt: executionAttempt()}

@@ -15,7 +15,7 @@ reach.
 
 - **A domain operation follows ADR 0104's call contract**: an exported operation that takes a context is a
   method of an exported type made by a constructor `New…` that receives its dependencies, the clock and clients
-  included; after the context and the scope (`*ent.Scoped`, or `*ent.Unscoped` or `*ent.Client` where the
+  included; after the context and the scope (`*scoped.Scoped`, or `*scoped.Unscoped` or `*ent.Client` where the
   operation is not scoped, [[0242-the-workspace-scope-stays-an-argument-and-its-holes-close-statically]]) it
   takes at most two arguments, else an input struct; it returns at most a value and an `error`, with no named
   results; it takes no `now` and no client as an argument, and no functional options.

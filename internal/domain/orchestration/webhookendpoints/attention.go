@@ -9,6 +9,7 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/webhookdelivery"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookwait"
@@ -16,7 +17,7 @@ import (
 
 // Disabled reads the Workspace's Webhook endpoints that are turned off, by a person or by their
 // deliveries: what of them Needs attention (ADR 0102).
-func (m *Module) Disabled(ctx context.Context, s *ent.Scoped) ([]*ent.WebhookEndpoint, error) {
+func (m *Module) Disabled(ctx context.Context, s *scoped.Scoped) ([]*ent.WebhookEndpoint, error) {
 	return s.WebhookEndpoint().Query().Where(webhookendpoint.DisabledAtNotNil()).All(ctx)
 }
 
@@ -29,7 +30,7 @@ type Late struct {
 
 // Late returns the enabled endpoints with a delivery that waits for its turn and was kept before
 // keptBefore (ADR 0418). A parked one waits for no turn.
-func (m *Module) Late(ctx context.Context, s *ent.Scoped, keptBefore time.Time) ([]Late, error) {
+func (m *Module) Late(ctx context.Context, s *scoped.Scoped, keptBefore time.Time) ([]Late, error) {
 	var oldest []struct {
 		EndpointID int64     `json:"webhook_endpoint_id"`
 		Since      time.Time `json:"since"`

@@ -6,6 +6,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/tagdeletion"
@@ -21,7 +22,7 @@ func TestDeletingATagStampsTheContactsThatHadIt(t *testing.T) {
 	bystander := env.Unscoped.Contact.GetX(ctx, fixtures.ContactDuffVipGbID)
 
 	// test writes: the deletion is the operation under test
-	require.NoError(t, testhelper.Module[*tagdeletion.UseCase](env).Delete(ctx, env.DB.Scoped(fixtures.DuffID), fixtures.TagDuffFilterBetaID))
+	require.NoError(t, testhelper.Module[*tagdeletion.UseCase](env).Delete(ctx, scoped.New(env.DB, fixtures.DuffID), fixtures.TagDuffFilterBetaID))
 
 	holderAfter := env.Unscoped.Contact.GetX(ctx, holder.ID)
 	bystanderAfter := env.Unscoped.Contact.GetX(ctx, bystander.ID)

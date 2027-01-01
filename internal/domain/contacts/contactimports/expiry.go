@@ -5,9 +5,9 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contactimport"
 	"github.com/getsphericon/sphericon/ent/contactimportreportrow"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
 )
 
@@ -31,7 +31,7 @@ type Swept struct {
 // Sweep is the periodic sweep of the imports of every Workspace (ADR 0138): it deletes what they
 // keep past its time (expire) and lists the imports that run. It is Instance-wide, so it reads and
 // writes through the raw client its river job hands it, by the module's clock.
-func (m *Module) Sweep(ctx context.Context, unscoped *ent.Unscoped) (Swept, error) {
+func (m *Module) Sweep(ctx context.Context, unscoped *scoped.Unscoped) (Swept, error) {
 	expired, err := m.expire(ctx, unscoped)
 	if err != nil {
 		return Swept{}, err
@@ -43,7 +43,7 @@ func (m *Module) Sweep(ctx context.Context, unscoped *ent.Unscoped) (Swept, erro
 // expire deletes what the imports of every Workspace keep past its time: an import uploaded or
 // ready for longer than UploadKept, with its file, and the refused rows' report of an import whose
 // report expired, the import itself kept with its counts.
-func (m *Module) expire(ctx context.Context, unscoped *ent.Unscoped) (Expired, error) {
+func (m *Module) expire(ctx context.Context, unscoped *scoped.Unscoped) (Expired, error) {
 	now := m.now()
 	uploads, err := unscoped.ContactImport.Delete().
 		Where(contactimport.ProgressStateIn(csvimport.ProgressStateUploaded, csvimport.ProgressStateReady), contactimport.CreatedAtLT(now.Add(-UploadKept))).
@@ -70,7 +70,7 @@ type Running struct {
 }
 
 // runningIn are the running imports of every Workspace.
-func runningIn(ctx context.Context, unscoped *ent.Unscoped) ([]Running, error) {
+func runningIn(ctx context.Context, unscoped *scoped.Unscoped) ([]Running, error) {
 	imps, err := unscoped.ContactImport.Query().Where(contactimport.ProgressStateEQ(csvimport.ProgressStateRunning)).
 		Select(contactimport.FieldID, contactimport.FieldWorkspaceID).All(ctx)
 	if err != nil {

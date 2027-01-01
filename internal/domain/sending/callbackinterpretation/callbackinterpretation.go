@@ -21,6 +21,7 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/whatsappkeys"
@@ -41,7 +42,7 @@ import (
 type Interpreter interface {
 	// NoticeLockKeys are the Destination locks the transaction takes for n, read through s before
 	// it opens. It sets on n a Destination the callback did not name.
-	NoticeLockKeys(ctx context.Context, s *ent.Scoped, integrationID int64, n *inboundfacts.DeliveryNotice) ([]int64, error)
+	NoticeLockKeys(ctx context.Context, s *scoped.Scoped, integrationID int64, n *inboundfacts.DeliveryNotice) ([]int64, error)
 	// DeliveryNotices records the notices of the transaction, together, so that what they look up
 	// can be read once for all of them.
 	DeliveryNotices(ctx context.Context, tx Tx, notices []inboundfacts.DeliveryNotice) error
@@ -54,7 +55,7 @@ type Interpreter interface {
 type ignore struct{}
 
 // NoticeLockKeys takes no lock.
-func (ignore) NoticeLockKeys(context.Context, *ent.Scoped, int64, *inboundfacts.DeliveryNotice) ([]int64, error) {
+func (ignore) NoticeLockKeys(context.Context, *scoped.Scoped, int64, *inboundfacts.DeliveryNotice) ([]int64, error) {
 	return nil, nil
 }
 
@@ -73,7 +74,7 @@ func (ignore) ReachabilityChange(context.Context, Tx, inboundfacts.ReachabilityC
 // callback came to, the Inbound adapter that parsed it, and the hook's clock.
 type Tx struct {
 	// Scoped is the Integration's Workspace, inside the transaction.
-	Scoped      *ent.Scoped
+	Scoped      *scoped.Scoped
 	Integration *ent.Integration
 	// Adapter is the Inbound adapter that parsed the request.
 	Adapter inboundadapter.Adapter
@@ -180,12 +181,12 @@ func (m *Module) interpreterFor(ch channels.Channel) Interpreter {
 // Delivery notice or an Inbound message that names another Channel than the Integration's (an
 // Integration serves one Channel, ADR 0074) is the adapter's mistake: it is dropped and logged, so
 // the rest of the request still counts and the provider does not redeliver it forever.
-func (m *Module) Interpret(ctx context.Context, s *ent.Scoped, in InterpretInput) error {
+func (m *Module) Interpret(ctx context.Context, s *scoped.Scoped, in InterpretInput) error {
 	return m.interpret(ctx, s, in, m.now(), 0)
 }
 
 // interpret is Interpret for the facts read for the attempt-th time before (InterpretLate).
-func (m *Module) interpret(ctx context.Context, s *ent.Scoped, in InterpretInput, now time.Time, attempt int) error {
+func (m *Module) interpret(ctx context.Context, s *scoped.Scoped, in InterpretInput, now time.Time, attempt int) error {
 	row, adapter, res := in.Integration, in.Adapter, in.Result
 	// A signature that came with nothing to record is used up as well.
 	if res.Empty() && res.SignedNonce == "" {
@@ -240,7 +241,7 @@ func (m *Module) interpret(ctx context.Context, s *ent.Scoped, in InterpretInput
 
 // recordPart writes one part of a callback in a transaction of its own, then runs what the part queued
 // for after the commit. base is the part's Tx without what the transaction gives it.
-func (m *Module) recordPart(ctx context.Context, s *ent.Scoped, in InterpretInput, base Tx, p *part) error {
+func (m *Module) recordPart(ctx context.Context, s *scoped.Scoped, in InterpretInput, base Tx, p *part) error {
 	interp := m.interpreterFor(in.Integration.Channel)
 	var keys []int64
 	for i := range p.notices {
@@ -251,7 +252,7 @@ func (m *Module) recordPart(ctx context.Context, s *ent.Scoped, in InterpretInpu
 		keys = append(keys, noticeKeys...)
 	}
 	var after []func(context.Context)
-	err := m.bus.WithinDestinationLockTx(ctx, s, keys, func(l *ent.DestinationLocked) error {
+	err := m.bus.WithinDestinationLockTx(ctx, s, keys, func(l *scoped.DestinationLocked) error {
 		after = after[:0]
 		tx := base
 		tx.Scoped, tx.bus, tx.after = l.Scope(), m.bus, &after
@@ -343,7 +344,7 @@ func inParts(notices []inboundfacts.DeliveryNotice, messages []inboundfacts.Inbo
 // not authentic. The receipts live and roll back with the facts: a request of which nothing was kept
 // is not held, and once a part has committed, the signature stays held to its body though the
 // request failed.
-func (m *Module) holdToBody(ctx context.Context, s *ent.Scoped, in InterpretInput) error {
+func (m *Module) holdToBody(ctx context.Context, s *scoped.Scoped, in InterpretInput) error {
 	if in.Result.SignedNonce == "" {
 		return nil
 	}

@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/consentorder"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -31,7 +32,7 @@ func TestAnObservationIsAdmittedOnlyWhenItOccurredLater(t *testing.T) {
 	for i, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
 			env := testhelper.Setup(t)
-			s := env.DB.Scoped(fixtures.AcmeID)
+			s := scoped.New(env.DB, fixtures.AcmeID)
 			k := consentstamps.Key{Channel: channels.Telegram, Destination: strconv.Itoa(9100 + i), Source: sendingsource.Everything()}
 			first, err := consentstamps.New().Admit(t.Context(), s, consentstamps.Observation{Key: k, Fact: consentstamps.OptOut, Occurred: consentorder.At(t0), Refusal: true})
 			require.NoError(t, err)
@@ -49,7 +50,7 @@ func TestAnObservationWithoutItsTimeIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
 	k := consentstamps.Key{Channel: channels.Telegram, Destination: "9199", Source: sendingsource.Everything()}
 
-	_, err := consentstamps.New().Admit(t.Context(), env.DB.Scoped(fixtures.AcmeID), consentstamps.Observation{Key: k, Fact: consentstamps.OptOut, Refusal: true})
+	_, err := consentstamps.New().Admit(t.Context(), scoped.New(env.DB, fixtures.AcmeID), consentstamps.Observation{Key: k, Fact: consentstamps.OptOut, Refusal: true})
 
 	require.ErrorIs(t, err, consentstamps.ErrNoOccurrence)
 }

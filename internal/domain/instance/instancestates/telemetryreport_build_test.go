@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/integration"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	telemetryapi "github.com/getsphericon/sphericon/gen/telemetry"
 	"github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -115,7 +116,7 @@ func TestReportChannelsComeFromKeptIntegrationsOnly(t *testing.T) {
 	require.NoError(t, err)
 	require.NotEmpty(t, email)
 	for _, i := range email {
-		require.NoError(t, env.DB.Scoped(i.WorkspaceID).Integration().Discard(t.Context(), i.ID, time.Now()))
+		require.NoError(t, scoped.New(env.DB, i.WorkspaceID).Integration().Discard(t.Context(), i.ID, time.Now()))
 	}
 
 	report := buildReport(t, env, time.Now())

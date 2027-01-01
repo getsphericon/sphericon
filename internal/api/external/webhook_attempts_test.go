@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/webhookattempt"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/vocabulary/createdvia"
@@ -58,7 +59,7 @@ func newWebhookAttemptsHarness(t *testing.T) *webhookAttemptsHarness {
 func (h *webhookAttemptsHarness) create(email string) int64 {
 	h.t.Helper()
 	// test writes: the Contact whose creation queues the delivery under test, which no row can hold.
-	created, err := testhelper.Module[*contacts.Module](h.env).Create(h.t.Context(), h.env.DB.Scoped(h.workspace), createdvia.API,
+	created, err := testhelper.Module[*contacts.Module](h.env).Create(h.t.Context(), scoped.New(h.env.DB, h.workspace), createdvia.API,
 		contacts.CreateInput{Email: new(email)})
 	require.NoError(h.t, err)
 	return created.Contact.ID

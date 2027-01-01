@@ -44,26 +44,26 @@ snapshots:
         style: secondary
         start: 63
         end: 83
-  "func owners(ctx context.Context, s *ent.Scoped) ([]int64, error) {\n\treturn s.Membership().Query().Where(membership.RoleEQ(membership.RoleOwner)).IDs(ctx)\n}\n":
+  "func owners(ctx context.Context, s *scoped.Scoped) ([]int64, error) {\n\treturn s.Membership().Query().Where(membership.RoleEQ(membership.RoleOwner)).IDs(ctx)\n}\n":
     labels:
       - source: membership.RoleEQ(membership.RoleOwner)
         style: primary
-        start: 104
-        end: 143
+        start: 107
+        end: 146
       - source: membership.RoleEQ
         style: secondary
-        start: 104
-        end: 121
-  "func pending(ctx context.Context, s *ent.Scoped) ([]int64, error) {\n\treturn s.Invitation().Query().Where(invitation.RoleEQ(invitation.RoleAdmin)).IDs(ctx)\n}\n":
+        start: 107
+        end: 124
+  "func pending(ctx context.Context, s *scoped.Scoped) ([]int64, error) {\n\treturn s.Invitation().Query().Where(invitation.RoleEQ(invitation.RoleAdmin)).IDs(ctx)\n}\n":
     labels:
       - source: invitation.RoleEQ(invitation.RoleAdmin)
         style: primary
-        start: 105
-        end: 144
+        start: 108
+        end: 147
       - source: invitation.RoleEQ
         style: secondary
-        start: 105
-        end: 122
+        start: 108
+        end: 125
   "func raise(existing *ent.Membership) bool {\n\treturn membership.RoleMember == existing.Role\n}\n":
     labels:
       - source: membership.RoleMember == existing.Role
@@ -78,13 +78,13 @@ snapshots:
         style: secondary
         start: 52
         end: 73
-  "func staff(ctx context.Context, s *ent.Scoped) ([]int64, error) {\n\treturn s.Membership().Query().Where(membership.RoleIn(membership.RoleOwner, membership.RoleAdmin)).IDs(ctx)\n}\n":
+  "func staff(ctx context.Context, s *scoped.Scoped) ([]int64, error) {\n\treturn s.Membership().Query().Where(membership.RoleIn(membership.RoleOwner, membership.RoleAdmin)).IDs(ctx)\n}\n":
     labels:
       - source: membership.RoleIn(membership.RoleOwner, membership.RoleAdmin)
         style: primary
-        start: 103
-        end: 164
+        start: 106
+        end: 167
       - source: membership.RoleIn
         style: secondary
-        start: 103
-        end: 120
+        start: 106
+        end: 123

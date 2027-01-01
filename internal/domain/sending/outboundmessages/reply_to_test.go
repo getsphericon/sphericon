@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
@@ -35,7 +36,7 @@ func setDefaultReplyTo(t *testing.T, env *testhelper.TestEnv, address string) {
 		change = patch.Clear[string]()
 	}
 	// test writes: the domain's setting is the input of the send under test
-	_, err := testhelper.Module[*sendingdomains.Module](env).Update(t.Context(), env.DB.Scoped(fixtures.AcmeID),
+	_, err := testhelper.Module[*sendingdomains.Module](env).Update(t.Context(), scoped.New(env.DB, fixtures.AcmeID),
 		fixtures.SendingDomainCodebasicsID, sendingdomains.UpdateInput{DefaultReplyTo: change})
 	require.NoError(t, err)
 }
@@ -79,7 +80,7 @@ func replyTos(inbox *keepingSender) []string {
 func TestMailFromADomainCarriesItsDefaultReplyTo(t *testing.T) {
 	env := testhelper.Setup(t)
 	m, inbox := throughInbox(env)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	requests := map[messagekind.Kind]outboundmessages.Request{
 		messagekind.Transactional: transactional("tx:replyto", "a@example.com"),
 		messagekind.Broadcast:     marketing(t, env, "bc:replyto", fixtures.ContactAliceID),
@@ -99,7 +100,7 @@ func TestMailFromADomainWithoutADefaultCarriesNoReplyTo(t *testing.T) {
 	env := testhelper.Setup(t)
 	m, inbox := throughInbox(env)
 
-	res, err := m.Send(t.Context(), env.DB.Scoped(fixtures.AcmeID), fromAddress(t, transactional("tx:noreplyto", "a@example.com"), withoutDefault))
+	res, err := m.Send(t.Context(), scoped.New(env.DB, fixtures.AcmeID), fromAddress(t, transactional("tx:noreplyto", "a@example.com"), withoutDefault))
 
 	require.NoError(t, err)
 	require.Equal(t, outboundmessages.Sent, res.Outcome)
@@ -110,7 +111,7 @@ func TestMailFromADomainWithoutADefaultCarriesNoReplyTo(t *testing.T) {
 func TestADomainsDefaultReplyToIsNotOnTheMailOfAnotherDomainOfTheWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
 	m, inbox := throughInbox(env)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 
 	for key, from := range map[string]string{"tx:with": withDefault, "tx:without": withoutDefault} {
 		_, err := m.Send(t.Context(), s, fromAddress(t, transactional(key, "a@example.com"), from))
@@ -124,7 +125,7 @@ func TestADomainsDefaultReplyToIsNotOnTheMailOfAnotherDomainOfTheWorkspace(t *te
 func TestChangingTheDefaultReplyToChangesTheNextMail(t *testing.T) {
 	env := testhelper.Setup(t)
 	m, inbox := throughInbox(env)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 
 	setDefaultReplyTo(t, env, "one@codebasics.dev")
 	_, err := m.Send(t.Context(), s, fromAddress(t, transactional("tx:one", "a@example.com"), withoutDefault))

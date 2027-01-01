@@ -4,9 +4,9 @@ import (
 	"context"
 	"time"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 )
 
 // Lasting report stamps retain the earliest human observation across asynchronous handling
@@ -21,22 +21,22 @@ import (
 type stampColumn struct {
 	unset predicate.OutboundMessage
 	later func(time.Time) predicate.OutboundMessage
-	set   func(*ent.OutboundMessageScopedUpdate, time.Time) *ent.OutboundMessageScopedUpdate
+	set   func(*scoped.OutboundMessageScopedUpdate, time.Time) *scoped.OutboundMessageScopedUpdate
 }
 
 var (
-	openedAt       = stampColumn{outboundmessage.OpenedAtIsNil(), outboundmessage.OpenedAtGT, (*ent.OutboundMessageScopedUpdate).SetOpenedAt}
-	clickedAt      = stampColumn{outboundmessage.ClickedAtIsNil(), outboundmessage.ClickedAtGT, (*ent.OutboundMessageScopedUpdate).SetClickedAt}
-	unsubscribedAt = stampColumn{outboundmessage.UnsubscribedAtIsNil(), outboundmessage.UnsubscribedAtGT, (*ent.OutboundMessageScopedUpdate).SetUnsubscribedAt}
-	deliveredAt    = stampColumn{outboundmessage.DeliveredAtIsNil(), outboundmessage.DeliveredAtGT, (*ent.OutboundMessageScopedUpdate).SetDeliveredAt}
-	bouncedAt      = stampColumn{outboundmessage.BouncedAtIsNil(), outboundmessage.BouncedAtGT, (*ent.OutboundMessageScopedUpdate).SetBouncedAt}
-	hardBouncedAt  = stampColumn{outboundmessage.HardBouncedAtIsNil(), outboundmessage.HardBouncedAtGT, (*ent.OutboundMessageScopedUpdate).SetHardBouncedAt}
-	complainedAt   = stampColumn{outboundmessage.ComplainedAtIsNil(), outboundmessage.ComplainedAtGT, (*ent.OutboundMessageScopedUpdate).SetComplainedAt}
+	openedAt       = stampColumn{outboundmessage.OpenedAtIsNil(), outboundmessage.OpenedAtGT, (*scoped.OutboundMessageScopedUpdate).SetOpenedAt}
+	clickedAt      = stampColumn{outboundmessage.ClickedAtIsNil(), outboundmessage.ClickedAtGT, (*scoped.OutboundMessageScopedUpdate).SetClickedAt}
+	unsubscribedAt = stampColumn{outboundmessage.UnsubscribedAtIsNil(), outboundmessage.UnsubscribedAtGT, (*scoped.OutboundMessageScopedUpdate).SetUnsubscribedAt}
+	deliveredAt    = stampColumn{outboundmessage.DeliveredAtIsNil(), outboundmessage.DeliveredAtGT, (*scoped.OutboundMessageScopedUpdate).SetDeliveredAt}
+	bouncedAt      = stampColumn{outboundmessage.BouncedAtIsNil(), outboundmessage.BouncedAtGT, (*scoped.OutboundMessageScopedUpdate).SetBouncedAt}
+	hardBouncedAt  = stampColumn{outboundmessage.HardBouncedAtIsNil(), outboundmessage.HardBouncedAtGT, (*scoped.OutboundMessageScopedUpdate).SetHardBouncedAt}
+	complainedAt   = stampColumn{outboundmessage.ComplainedAtIsNil(), outboundmessage.ComplainedAtGT, (*scoped.OutboundMessageScopedUpdate).SetComplainedAt}
 )
 
 // stampEarliest writes at to the column of message id that matches where, unless an earlier or
 // equal time is there.
-func stampEarliest(ctx context.Context, s *ent.Scoped, id int64, at time.Time, column stampColumn, where ...predicate.OutboundMessage) error {
+func stampEarliest(ctx context.Context, s *scoped.Scoped, id int64, at time.Time, column stampColumn, where ...predicate.OutboundMessage) error {
 	u := s.OutboundMessage().Update().
 		Where(outboundmessage.ID(id)).
 		Where(where...).
@@ -46,12 +46,12 @@ func stampEarliest(ctx context.Context, s *ent.Scoped, id int64, at time.Time, c
 }
 
 // stampOpened retains the earliest observed human open.
-func stampOpened(ctx context.Context, s *ent.Scoped, messageID int64, at time.Time) error {
+func stampOpened(ctx context.Context, s *scoped.Scoped, messageID int64, at time.Time) error {
 	return stampEarliest(ctx, s, messageID, at, openedAt, outboundmessage.TrackingWithdrawnAtIsNil())
 }
 
 // stampClicked retains the earliest observed human click.
-func stampClicked(ctx context.Context, s *ent.Scoped, messageID int64, at time.Time) error {
+func stampClicked(ctx context.Context, s *scoped.Scoped, messageID int64, at time.Time) error {
 	return stampEarliest(ctx, s, messageID, at, clickedAt, outboundmessage.TrackingWithdrawnAtIsNil())
 }
 
@@ -61,6 +61,6 @@ func stampClicked(ctx context.Context, s *ent.Scoped, messageID int64, at time.T
 // a message whose link a person followed, so the message reached them whatever its state says (an
 // unconfirmed one, ADR 0245, is handed over and never answered by the provider), and no rule of the
 // codebase asks a stamp of the delivery rows (opened_at, clicked_at, the results) to wait for sent.
-func stampUnsubscribed(ctx context.Context, s *ent.Scoped, messageID int64, at time.Time) error {
+func stampUnsubscribed(ctx context.Context, s *scoped.Scoped, messageID int64, at time.Time) error {
 	return stampEarliest(ctx, s, messageID, at, unsubscribedAt)
 }

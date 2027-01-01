@@ -8,7 +8,7 @@ import (
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/samber/lo"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/infra/eventintake"
@@ -34,7 +34,7 @@ func (e SyncedEvent) past() bool {
 }
 
 // RecordSynced records one of the occurrences it was prepared for, in the transaction ts is bound to.
-type RecordSynced func(ctx context.Context, ts *ent.Scoped, item SyncedEvent) (bool, error)
+type RecordSynced func(ctx context.Context, ts *scoped.Scoped, item SyncedEvent) (bool, error)
 
 // PrepareSyncedEvents reads the mail domains of the people items may create, all together, so call it
 // before the transaction that records them. That transaction starts with LockDealsIn, and tells
@@ -43,7 +43,7 @@ func (m *Module) PrepareSyncedEvents(ctx context.Context, items []SyncedEvent) R
 	reachable := m.contacts.PrepareReachable(ctx, lo.FilterMap(items, func(item SyncedEvent, _ int) (string, bool) {
 		return item.Track.GetEmail(), !item.past()
 	}))
-	return func(ctx context.Context, ts *ent.Scoped, item SyncedEvent) (bool, error) {
+	return func(ctx context.Context, ts *scoped.Scoped, item SyncedEvent) (bool, error) {
 		return m.recordSynced(ctx, ts, item, reachable)
 	}
 }
@@ -51,7 +51,7 @@ func (m *Module) PrepareSyncedEvents(ctx context.Context, items []SyncedEvent) R
 // RecordSyncedDeal makes or cancels the Orders of the deal that item tells of, also when its Event was not
 // recorded: for want of a person, as a repeat, or refused. It reports whether it changed one. A deal told in
 // another currency than its Order returns orders.ErrConflictingFact beside what it changed.
-func (m *Module) RecordSyncedDeal(ctx context.Context, ts *ent.Scoped, item SyncedEvent) (bool, error) {
+func (m *Module) RecordSyncedDeal(ctx context.Context, ts *scoped.Scoped, item SyncedEvent) (bool, error) {
 	return m.recordDeal(ctx, ts, item.Deals, ProviderOrder{
 		Historical: item.LiveSince == nil, LiveSince: item.LiveSince,
 		Delivery: BusinessEvent{Operation: item.Track, ReceivedAt: m.live.Now()},
@@ -62,7 +62,7 @@ func (m *Module) RecordSyncedDeal(ctx context.Context, ts *ent.Scoped, item Sync
 // a Backfill of a Contact the Workspace knows, and is ignored of anyone else (ADR 0339). A later one
 // also claims its person, as a Business event does; read after the live window it still does, and is
 // history to all else (ADR 0399). It reports false when nothing is recorded.
-func (m *Module) recordSynced(ctx context.Context, ts *ent.Scoped, item SyncedEvent, reachable contacts.Reachable) (bool, error) {
+func (m *Module) recordSynced(ctx context.Context, ts *scoped.Scoped, item SyncedEvent, reachable contacts.Reachable) (bool, error) {
 	event := item.Track
 	if event.GetIgnore() != nil {
 		return false, nil

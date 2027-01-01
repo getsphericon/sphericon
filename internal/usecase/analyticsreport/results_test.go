@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -17,7 +18,7 @@ import (
 
 func resultsAt(t *testing.T, env *testhelper.TestEnv, ws int64, in analyticsreport.ResultsInput, now time.Time) *analyticsreport.Results {
 	t.Helper()
-	results, err := newReport(env, func() time.Time { return now }).Results(t.Context(), env.DB.Scoped(ws), in)
+	results, err := newReport(env, func() time.Time { return now }).Results(t.Context(), scoped.New(env.DB, ws), in)
 	require.NoError(t, err)
 	return results
 }
@@ -43,7 +44,7 @@ func TestTheResultsHoldTheFiguresOfTheFrontendsReports(t *testing.T) {
 	env := testhelper.Setup(t)
 	now := env.FixturesNow()
 	m := newReport(env, func() time.Time { return now })
-	s := env.DB.Scoped(fixtures.EmporiumID)
+	s := scoped.New(env.DB, fixtures.EmporiumID)
 	sms, err := m.SMS(t.Context(), s, reportday.Last(7))
 	require.NoError(t, err)
 	telegram, err := m.Telegram(t.Context(), s, reportday.Last(7))
@@ -72,7 +73,7 @@ func TestTheResultsHoldTheFiguresOfTheFrontendsReports(t *testing.T) {
 func TestTheResultsCountSubscriptionsAsSubscribedPeopleDoes(t *testing.T) {
 	env := testhelper.Setup(t)
 	now := env.FixturesNow()
-	people, err := newReport(env, func() time.Time { return now }).SubscribedPeople(t.Context(), env.DB.Scoped(fixtures.EmporiumID), reportday.Last(7))
+	people, err := newReport(env, func() time.Time { return now }).SubscribedPeople(t.Context(), scoped.New(env.DB, fixtures.EmporiumID), reportday.Last(7))
 	require.NoError(t, err)
 	frontend, found := lo.Find(people.Channels, func(c analyticsreport.ChannelSubscribers) bool { return c.Channel == channels.Telegram })
 	require.True(t, found)
@@ -156,7 +157,7 @@ func TestASeriesByDayOverAYearIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
 	in := analyticsreport.ResultsInput{Period: reportday.Last(365), Interval: new(reportday.IntervalDay)}
 
-	_, err := newReport(env, env.FixturesNow).Results(t.Context(), env.DB.Scoped(fixtures.EmporiumID), in)
+	_, err := newReport(env, env.FixturesNow).Results(t.Context(), scoped.New(env.DB, fixtures.EmporiumID), in)
 
 	require.ErrorIs(t, err, reportday.ErrIntervalTooFine)
 }

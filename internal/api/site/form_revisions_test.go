@@ -9,6 +9,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
@@ -32,10 +33,10 @@ func TestAFailedDeliveryLeavesTheWebhookEndpointsRow(t *testing.T) {
 	failure := &webhook.DeliveryError{Kind: webhookerror.HTTPStatus, Status: http.StatusServiceUnavailable}
 
 	// test writes: the recorded delivery failure is the operation under test: the Webhook's row must survive it
-	err := testhelper.Module[*webhookendpoints.Module](env).RecordDelivery(t.Context(), env.DB.Scoped(fixtures.AcmeID), before, failure)
+	err := testhelper.Module[*webhookendpoints.Module](env).RecordDelivery(t.Context(), scoped.New(env.DB, fixtures.AcmeID), before, failure)
 
 	require.NoError(t, err)
-	health := env.DB.Scoped(fixtures.AcmeID).WebhookEndpointHealth().Query().
+	health := scoped.New(env.DB, fixtures.AcmeID).WebhookEndpointHealth().Query().
 		Where(webhookendpointhealth.WebhookEndpointID(fixtures.WebhookCodebasicsID)).OnlyX(t.Context())
 	assert.Equal(t, new(1), health.ConsecutiveFailures)
 	after := env.Unscoped.WebhookEndpoint.GetX(t.Context(), fixtures.WebhookCodebasicsID)

@@ -7,7 +7,7 @@ import (
 
 	"github.com/samber/lo"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/kernel/csvfile"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
@@ -31,7 +31,7 @@ type reading struct {
 }
 
 // workspaceZone is the time zone of the Workspace of s.
-func workspaceZone(ctx context.Context, s *ent.Scoped) (*time.Location, error) {
+func workspaceZone(ctx context.Context, s *scoped.Scoped) (*time.Location, error) {
 	ws, err := s.Workspace(ctx)
 	if err != nil {
 		return nil, err
@@ -40,7 +40,7 @@ func workspaceZone(ctx context.Context, s *ent.Scoped) (*time.Location, error) {
 }
 
 // readingOf is the reading, as of now, of a file with header by mapping, for the Workspace of s.
-func (m *Module) readingOf(ctx context.Context, s *ent.Scoped, header []string, mapping csvimport.Mapping) (reading, error) {
+func (m *Module) readingOf(ctx context.Context, s *scoped.Scoped, header []string, mapping csvimport.Mapping) (reading, error) {
 	zone, err := workspaceZone(ctx, s)
 	if err != nil {
 		return reading{}, err

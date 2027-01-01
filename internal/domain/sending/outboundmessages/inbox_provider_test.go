@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -42,7 +43,7 @@ func TestSenderThatDeliversNowhereIsSentThroughWithoutAVerifiedSendingDomain(t *
 
 	req := transactional("tx:kept", "a@example.com")
 	req = sentFrom(req, "noreply@news.acme.com") // fixture domain id 2: unverified
-	res, err := moduleThrough(env, kept).Send(t.Context(), env.DB.Scoped(fixtures.AcmeID), req)
+	res, err := moduleThrough(env, kept).Send(t.Context(), scoped.New(env.DB, fixtures.AcmeID), req)
 	require.NoError(t, err)
 
 	assert.Equal(t, outboundmessages.Sent, res.Outcome)
@@ -55,9 +56,9 @@ func TestSenderThatConfirmsOnAcceptanceIsStampedDeliveredOnce(t *testing.T) {
 	ctx := t.Context()
 	m := moduleThrough(env, &keepingSender{confirms: true})
 
-	res, err := m.Send(ctx, env.DB.Scoped(fixtures.AcmeID), transactional("tx:confirmed", "a@example.com"))
+	res, err := m.Send(ctx, scoped.New(env.DB, fixtures.AcmeID), transactional("tx:confirmed", "a@example.com"))
 	require.NoError(t, err)
-	again, err := m.Send(ctx, env.DB.Scoped(fixtures.AcmeID), transactional("tx:confirmed", "a@example.com"))
+	again, err := m.Send(ctx, scoped.New(env.DB, fixtures.AcmeID), transactional("tx:confirmed", "a@example.com"))
 	require.NoError(t, err)
 	assert.True(t, again.Replayed)
 
@@ -73,7 +74,7 @@ func TestSenderThatDoesNotConfirmIsNotStampedDelivered(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	res, err := moduleThrough(env, &keepingSender{}).Send(ctx, env.DB.Scoped(fixtures.AcmeID), transactional("tx:plain", "a@example.com"))
+	res, err := moduleThrough(env, &keepingSender{}).Send(ctx, scoped.New(env.DB, fixtures.AcmeID), transactional("tx:plain", "a@example.com"))
 	require.NoError(t, err)
 
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})

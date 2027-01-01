@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/segment"
 	"github.com/getsphericon/sphericon/ent/tag"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
@@ -98,7 +99,7 @@ type UpdateInput struct {
 // Validate checks a condition against the Contact attributes and the Workspace's Custom
 // field catalogue, and against the bound on its size. A condition with no tests is valid. A save
 // (segmentsunchecked) runs it under the Workspace's lock.
-func (s *Module) Validate(ctx context.Context, ws *ent.Scoped, cond conditiontree.Segment) error {
+func (s *Module) Validate(ctx context.Context, ws *scoped.Scoped, cond conditiontree.Segment) error {
 	r, err := s.conditions.CheckSegment(ctx, ws, cond)
 	if err != nil {
 		return err
@@ -120,14 +121,14 @@ func refused(err error) error {
 
 // Get returns one Segment, archived or not, with its authors (ADR 0132). An unknown id is
 // ErrNotFound.
-func (s *Module) Get(ctx context.Context, ws *ent.Scoped, id int64) (*ent.Segment, error) {
+func (s *Module) Get(ctx context.Context, ws *scoped.Scoped, id int64) (*ent.Segment, error) {
 	seg, err := ws.Segment().QueryWithArchived().Where(segment.ID(id)).WithAuthors(ent.SegmentAuthorsEarliestFirst).Only(ctx)
 	return seg, db.NotFoundAs(err, ErrNotFound)
 }
 
 // ByIDs returns the Workspace's Segments of the ids as the uses name them, archived or not, keyed by
 // id, in one read: an id the Workspace has no Segment of is not a key.
-func (s *Module) ByIDs(ctx context.Context, ws *ent.Scoped, ids []int64) (map[int64]Ref, error) {
+func (s *Module) ByIDs(ctx context.Context, ws *scoped.Scoped, ids []int64) (map[int64]Ref, error) {
 	if len(ids) == 0 {
 		return map[int64]Ref{}, nil
 	}
@@ -178,11 +179,11 @@ type Counts struct {
 // Preview counts the Contacts in the Workspace that match an unsaved Condition, the ones it leaves
 // out for unknown engagement, and the recipients of a Broadcast on the Channel the input names. A
 // Condition that does not compile is ErrInvalidCondition.
-func (s *Module) Preview(ctx context.Context, ws *ent.Scoped, in PreviewInput) (Counts, error) {
+func (s *Module) Preview(ctx context.Context, ws *scoped.Scoped, in PreviewInput) (Counts, error) {
 	// One transaction, so the sets the port answers (ADR 0347) live in it, and the counts read one
 	// snapshot.
 	var res Counts
-	err := s.readingSets(ctx, ws, func(ts *ent.Scoped) error {
+	err := s.readingSets(ctx, ws, func(ts *scoped.Scoped) error {
 		var err error
 		res, err = s.preview(ctx, ts, in)
 		return err
@@ -191,7 +192,7 @@ func (s *Module) Preview(ctx context.Context, ws *ent.Scoped, in PreviewInput) (
 }
 
 // preview is Preview in the transaction of ws.
-func (s *Module) preview(ctx context.Context, ws *ent.Scoped, in PreviewInput) (Counts, error) {
+func (s *Module) preview(ctx context.Context, ws *scoped.Scoped, in PreviewInput) (Counts, error) {
 	cond := conditiontree.Segment{Group: conditiontree.Empty()}
 	if in.Condition != nil {
 		cond = *in.Condition
@@ -243,7 +244,7 @@ func (s *Module) preview(ctx context.Context, ws *ent.Scoped, in PreviewInput) (
 
 // Count counts the Contacts matching a stored Segment, evaluated live, and the ones it leaves out
 // because their engagement is unknown, as Preview does.
-func (s *Module) Count(ctx context.Context, ws *ent.Scoped, id int64) (Counts, error) {
+func (s *Module) Count(ctx context.Context, ws *scoped.Scoped, id int64) (Counts, error) {
 	seg, err := ws.Segment().Get(ctx, id)
 	if err != nil {
 		return Counts{}, db.NotFoundAs(err, ErrNotFound)
@@ -263,9 +264,9 @@ type ContactsListInput struct {
 // its total (ADR 0342). Membership is evaluated live, so a
 // Contact that joins or leaves while the pages are read can shift a page; Members, whose keyset
 // does not, is the full and stable read. An unknown Segment is ErrNotFound.
-func (s *Module) ContactsList(ctx context.Context, ws *ent.Scoped, in ContactsListInput) (pagination.Page[*ent.Contact], error) {
+func (s *Module) ContactsList(ctx context.Context, ws *scoped.Scoped, in ContactsListInput) (pagination.Page[*ent.Contact], error) {
 	var res pagination.Page[*ent.Contact]
-	err := s.readingSets(ctx, ws, func(ts *ent.Scoped) error {
+	err := s.readingSets(ctx, ws, func(ts *scoped.Scoped) error {
 		pred, err := s.matchingSets(ctx, ts, in.SegmentID)
 		if err != nil {
 			return err
@@ -293,7 +294,7 @@ type MembersInput struct {
 
 // CountMembers counts the Contacts Members reads for in, now: an unknown Segment is ErrNotFound and
 // a Condition that does not compile ErrInvalidCondition.
-func (s *Module) CountMembers(ctx context.Context, ws *ent.Scoped, in MembersInput) (int, error) {
+func (s *Module) CountMembers(ctx context.Context, ws *scoped.Scoped, in MembersInput) (int, error) {
 	pred, err := s.membersMatching(ctx, ws, in)
 	if err != nil {
 		return 0, err
@@ -308,7 +309,7 @@ func (s *Module) CountMembers(ctx context.Context, ws *ent.Scoped, in MembersInp
 // is judged by one Condition at one moment. It is the full and stable read, which the export and
 // the sends use. An unknown Segment is ErrNotFound and a Condition that does not compile
 // ErrInvalidCondition, both before any page.
-func (s *Module) Members(ctx context.Context, ws *ent.Scoped, in MembersInput) (iter.Seq2[[]*ent.Contact, error], error) {
+func (s *Module) Members(ctx context.Context, ws *scoped.Scoped, in MembersInput) (iter.Seq2[[]*ent.Contact, error], error) {
 	pred, err := s.membersMatching(ctx, ws, in)
 	if err != nil {
 		return nil, err
@@ -331,7 +332,7 @@ func (s *Module) Members(ctx context.Context, ws *ent.Scoped, in MembersInput) (
 }
 
 // membersMatching is the Condition Members reads for in, compiled.
-func (s *Module) membersMatching(ctx context.Context, ws *ent.Scoped, in MembersInput) (predicate.Contact, error) {
+func (s *Module) membersMatching(ctx context.Context, ws *scoped.Scoped, in MembersInput) (predicate.Contact, error) {
 	if in.Version == nil || in.SegmentID == nil {
 		return s.matching(ctx, ws, in.SegmentID)
 	}
@@ -343,7 +344,7 @@ func (s *Module) membersMatching(ctx context.Context, ws *ent.Scoped, in Members
 }
 
 // matching is the Condition of the stored Segment segmentID, compiled, every Contact for nil.
-func (s *Module) matching(ctx context.Context, ws *ent.Scoped, segmentID *int64) (predicate.Contact, error) {
+func (s *Module) matching(ctx context.Context, ws *scoped.Scoped, segmentID *int64) (predicate.Contact, error) {
 	cond, err := s.conditionOf(ctx, ws, segmentID)
 	if err != nil {
 		return nil, err
@@ -353,7 +354,7 @@ func (s *Module) matching(ctx context.Context, ws *ent.Scoped, segmentID *int64)
 
 // matchingSets is matching with the Event and Order tests read from the sets the port answers
 // (ADR 0347): ws must be the scope readingSets gives, and the predicate is read through it.
-func (s *Module) matchingSets(ctx context.Context, ws *ent.Scoped, segmentID *int64) (predicate.Contact, error) {
+func (s *Module) matchingSets(ctx context.Context, ws *scoped.Scoped, segmentID *int64) (predicate.Contact, error) {
 	cond, err := s.conditionOf(ctx, ws, segmentID)
 	if err != nil {
 		return nil, err
@@ -368,7 +369,7 @@ func (s *Module) matchingSets(ctx context.Context, ws *ent.Scoped, segmentID *in
 
 // setsOf is the conditions module that reads the Event and Order tests of cond from the sets the port
 // answers, copied into the transaction ws runs in.
-func (s *Module) setsOf(ctx context.Context, ws *ent.Scoped, cond conditiontree.Segment) (*condition.Module, error) {
+func (s *Module) setsOf(ctx context.Context, ws *scoped.Scoped, cond conditiontree.Segment) (*condition.Module, error) {
 	conditions, err := s.conditions.WithSetsOf(ctx, ws, cond)
 	if err != nil {
 		return nil, refused(err)
@@ -379,7 +380,7 @@ func (s *Module) setsOf(ctx context.Context, ws *ent.Scoped, cond conditiontree.
 // readingSets runs fn, which reads Contacts through matchingSets, in one transaction: the temporary
 // tables holding the sets live in it, and a count and its page read one snapshot, the store or
 // Postgres throughout. ws already in a transaction is read in it.
-func (s *Module) readingSets(ctx context.Context, ws *ent.Scoped, fn func(ts *ent.Scoped) error) error {
+func (s *Module) readingSets(ctx context.Context, ws *scoped.Scoped, fn func(ts *scoped.Scoped) error) error {
 	if _, ok := ws.Underlying(); ok {
 		return fn(ws)
 	}
@@ -387,7 +388,7 @@ func (s *Module) readingSets(ctx context.Context, ws *ent.Scoped, fn func(ts *en
 }
 
 // conditionOf is the Condition of the stored Segment segmentID, the empty one for nil.
-func (s *Module) conditionOf(ctx context.Context, ws *ent.Scoped, segmentID *int64) (conditiontree.Segment, error) {
+func (s *Module) conditionOf(ctx context.Context, ws *scoped.Scoped, segmentID *int64) (conditiontree.Segment, error) {
 	if segmentID == nil {
 		return conditiontree.Segment{Group: conditiontree.Empty()}, nil
 	}
@@ -399,7 +400,7 @@ func (s *Module) conditionOf(ctx context.Context, ws *ent.Scoped, segmentID *int
 }
 
 // MatchingCondition compiles a confirmed Condition using the same semantics and clock as Contacts.
-func (s *Module) MatchingCondition(ctx context.Context, ws *ent.Scoped, cond conditiontree.Segment) (predicate.Contact, error) {
+func (s *Module) MatchingCondition(ctx context.Context, ws *scoped.Scoped, cond conditiontree.Segment) (predicate.Contact, error) {
 	pred, err := s.conditions.Compile(ctx, ws, cond)
 	return pred, refused(err)
 }
@@ -407,7 +408,7 @@ func (s *Module) MatchingCondition(ctx context.Context, ws *ent.Scoped, cond con
 // OfContact returns the kept Segments the Contact is a member of now, by name: every Condition is read
 // in one statement (Memberships). A Segment whose Condition does not compile has no members and is
 // left out. The caller has read the Contact.
-func (s *Module) OfContact(ctx context.Context, ws *ent.Scoped, contactID int64) ([]*ent.Segment, error) {
+func (s *Module) OfContact(ctx context.Context, ws *scoped.Scoped, contactID int64) ([]*ent.Segment, error) {
 	kept, err := ws.Segment().Query().Order(ent.Asc(segment.FieldName), ent.Asc(segment.FieldID)).All(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("read the segments: %w", err)
@@ -425,7 +426,7 @@ type Membership struct{ Member, Invalid bool }
 
 // Memberships reads whether the Contact is a member by each of conds, in their order, as
 // MatchingCondition finds its members, in one statement whatever their number.
-func (s *Module) Memberships(ctx context.Context, ws *ent.Scoped, contactID int64, conds []conditiontree.Segment) ([]Membership, error) {
+func (s *Module) Memberships(ctx context.Context, ws *scoped.Scoped, contactID int64, conds []conditiontree.Segment) ([]Membership, error) {
 	held, err := s.conditions.SegmentsHold(ctx, ws, contactID, conds)
 	if err != nil {
 		return nil, err
@@ -437,7 +438,7 @@ func (s *Module) Memberships(ctx context.Context, ws *ent.Scoped, contactID int6
 
 // page is the page of the Contacts pred matches after the id after, ascending, of the size and with
 // what in asks for.
-func page(ctx context.Context, ws *ent.Scoped, pred predicate.Contact, after int64, in MembersInput) (pagination.IDPage[*ent.Contact], error) {
+func page(ctx context.Context, ws *scoped.Scoped, pred predicate.Contact, after int64, in MembersInput) (pagination.IDPage[*ent.Contact], error) {
 	limit := in.PageSize
 	if limit < 1 {
 		limit = pagination.DefaultPageSize
@@ -502,12 +503,12 @@ func (f ListFilter) terms() []segment.OrderOption {
 
 // List returns one page of the Workspace's Segments with their authors, in the filter's order: the
 // kept ones, or with archived the archived ones: the one list /ui and /api both read (ADR 0342).
-func (s *Module) List(ctx context.Context, ws *ent.Scoped, p pagination.Params, filter ListFilter) (pagination.Page[*ent.Segment], error) {
+func (s *Module) List(ctx context.Context, ws *scoped.Scoped, p pagination.Params, filter ListFilter) (pagination.Page[*ent.Segment], error) {
 	return pagination.List(ctx, p, listQuery(ws, filter).Order(filter.terms()...))
 }
 
 // listQuery is the Segments filter lets through, with their authors.
-func listQuery(ws *ent.Scoped, filter ListFilter) *ent.SegmentQuery {
+func listQuery(ws *scoped.Scoped, filter ListFilter) *ent.SegmentQuery {
 	q := ws.Segment().Query()
 	if filter.Archived {
 		q = ws.Segment().QueryArchived()
@@ -533,8 +534,8 @@ var _ = db.Declare(
 // ErrNotFound; archiving an archived one changes nothing. It returns the Segment. The archive
 // holds the Workspace's lock (ADR 0099), so a draft being scheduled meanwhile either took its pin
 // first or finds the Segment archived.
-func (s *Module) Archive(ctx context.Context, ws *ent.Scoped, id int64) (*ent.Segment, error) {
-	err := s.bus.WithinWorkspaceLockTx(ctx, ws, func(wl *ent.WorkspaceLocked) error {
+func (s *Module) Archive(ctx context.Context, ws *scoped.Scoped, id int64) (*ent.Segment, error) {
+	err := s.bus.WithinWorkspaceLockTx(ctx, ws, func(wl *scoped.WorkspaceLocked) error {
 		seg, err := wl.Segment().Get(ctx, id)
 		if err != nil {
 			return db.NotFoundAs(err, ErrNotFound)
@@ -552,7 +553,7 @@ func (s *Module) Archive(ctx context.Context, ws *ent.Scoped, id int64) (*ent.Se
 
 // Unarchive brings an archived Segment back to the lists and returns it. Unarchiving one that is not
 // archived changes nothing; a missing Segment is ErrNotFound.
-func (s *Module) Unarchive(ctx context.Context, ws *ent.Scoped, id int64) (*ent.Segment, error) {
+func (s *Module) Unarchive(ctx context.Context, ws *scoped.Scoped, id int64) (*ent.Segment, error) {
 	err := ws.Segment().Unarchive(ctx, id)
 	if err != nil {
 		return nil, db.NotFoundAs(err, ErrNotFound)

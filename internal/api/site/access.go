@@ -8,6 +8,7 @@ import (
 	"github.com/ogen-go/ogen/middleware"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/domain/identity/admission"
@@ -41,7 +42,7 @@ var errUndeclared = validation.Denied("site: the operation declares no access", 
 // scoped client (ADR 0017). It admits the signed-in User to the operation (admission.Module.Admit:
 // for an operation of a Workspace, the caller's Membership of the Workspace its workspaceId names,
 // then the Workspace's Two-factor requirement, unless the operation lets it through), checks the
-// Permissions the operation declares and puts the Workspace's *ent.Scoped (acting as the caller,
+// Permissions the operation declares and puts the Workspace's *scoped.Scoped (acting as the caller,
 // ADR 0022) and the Membership in the context, where the handler reads them with workspaceScope
 // and callerMembership. A request without a session passes to an operation of no Workspace (an
 // anonymous operation, or an optional session not given). A Workspace that does not exist or of
@@ -134,12 +135,12 @@ type workspaceKey struct{}
 type caller struct {
 	memberships.Caller
 
-	scoped *ent.Scoped
+	scoped *scoped.Scoped
 }
 
 // workspaceScope is the scoped client of the Workspace the operation addresses, put in the
 // context by Access. Only an operation of a Workspace has one.
-func workspaceScope(ctx context.Context) *ent.Scoped {
+func workspaceScope(ctx context.Context) *scoped.Scoped {
 	c, _ := ctx.Value(workspaceKey{}).(caller)
 	return c.scoped
 }

@@ -8,6 +8,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/automationskippedentry"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
@@ -43,7 +44,7 @@ func activeOf(r *ent.AutomationRun) activeKey {
 
 // PlanMerge reads only the fields that constrain a move, in descending ordinal order
 // so assigning the new ordinals never collides with a row waiting to move.
-func (m *Module) PlanMerge(ctx context.Context, s *ent.Scoped, from, to contactlock.Locked) (*EnrollmentMerge, error) {
+func (m *Module) PlanMerge(ctx context.Context, s *scoped.Scoped, from, to contactlock.Locked) (*EnrollmentMerge, error) {
 	p := &EnrollmentMerge{from: from.Contact().ID, to: to.Contact().ID, last: map[int64]int{}, held: map[occurrenceKey]bool{}, Ending: []int64{}}
 	rows, err := s.AutomationRun().Query().Where(automationrun.ContactIDIn(p.from, p.to)).
 		Select(automationrun.FieldID, automationrun.FieldContactID, automationrun.FieldAutomationID, automationrun.FieldOrdinal, automationrun.FieldOccurrence, automationrun.FieldProgressState, automationrun.FieldKeyValue, automationrun.FieldFiringID).
@@ -77,7 +78,7 @@ func (m *Module) PlanMerge(ctx context.Context, s *ent.Scoped, from, to contactl
 // MergeIn ends competing Enrollments silently and appends the moved history to the
 // survivor's. Only a date occurrence is unique per Contact. Event and Firing keys
 // are already unique across Contacts in the Workspace.
-func (m *Module) MergeIn(ctx context.Context, s *ent.Scoped, p *EnrollmentMerge) error {
+func (m *Module) MergeIn(ctx context.Context, s *scoped.Scoped, p *EnrollmentMerge) error {
 	if len(p.Ending) > 0 {
 		now := m.now()
 		active := func(context.Context) (runstate.ProgressState, error) { return runstate.ProgressStateActive, nil }
@@ -104,7 +105,7 @@ func (m *Module) MergeIn(ctx context.Context, s *ent.Scoped, p *EnrollmentMerge)
 	return moveSkips(ctx, s, p)
 }
 
-func moveSkips(ctx context.Context, s *ent.Scoped, p *EnrollmentMerge) error {
+func moveSkips(ctx context.Context, s *scoped.Scoped, p *EnrollmentMerge) error {
 	rows, err := s.AutomationSkippedEntry().Query().Where(automationskippedentry.ContactIDIn(p.from, p.to), automationskippedentry.OccurrenceNotNil()).All(ctx)
 	if err != nil {
 		return err

@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/tag"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -45,7 +46,7 @@ func New() *Module { return &Module{} }
 
 // List returns one page of the Workspace's Tag catalogue ascending by id, the one list /ui and
 // /api both read (ADR 0342).
-func (m *Module) List(ctx context.Context, s *ent.Scoped, search string, p pagination.Params) (pagination.Page[*ent.Tag], error) {
+func (m *Module) List(ctx context.Context, s *scoped.Scoped, search string, p pagination.Params) (pagination.Page[*ent.Tag], error) {
 	q := s.Tag().Query()
 	if search != "" {
 		q.Where(tag.NameContainsFold(search))
@@ -55,7 +56,7 @@ func (m *Module) List(ctx context.Context, s *ent.Scoped, search string, p pagin
 
 // ForContact returns one page of the Tags a Contact has, ordered by name, the one list /ui and
 // /api both read (ADR 0342). ErrNotFound when the Workspace has no such Contact.
-func (m *Module) ForContact(ctx context.Context, s *ent.Scoped, contactID int64, p pagination.Params) (pagination.Page[*ent.Tag], error) {
+func (m *Module) ForContact(ctx context.Context, s *scoped.Scoped, contactID int64, p pagination.Params) (pagination.Page[*ent.Tag], error) {
 	if err := requireContact(ctx, s, contactID); err != nil {
 		return pagination.Page[*ent.Tag]{}, err
 	}
@@ -73,7 +74,7 @@ var _ = db.Declare(
 // bound to: applying a Tag to a Contact (contacts.Module.ApplyTagIn) auto-creates it, like a Custom field.
 // The name is held to the name rule (validation.Name): trimmed, and refused when blank or too long.
 // A name that differs from a Tag's only in case is that Tag (tagname), which keeps its own name.
-func (m *Module) EnsureIn(ctx context.Context, s *ent.Scoped, name string) (*ent.Tag, error) {
+func (m *Module) EnsureIn(ctx context.Context, s *scoped.Scoped, name string) (*ent.Tag, error) {
 	name, err := validation.Name(name)
 	if err != nil {
 		return nil, err
@@ -95,7 +96,7 @@ func (m *Module) EnsureIn(ctx context.Context, s *ent.Scoped, name string) (*ent
 
 // Stored reports whether the Workspace has a Tag stored under exactly name, its case included: the
 // name its contact.tagged and contact.untagged Events carry.
-func (m *Module) Stored(ctx context.Context, s *ent.Scoped, name string) (bool, error) {
+func (m *Module) Stored(ctx context.Context, s *scoped.Scoped, name string) (bool, error) {
 	ok, err := s.Tag().Query().Where(tag.Name(name)).Exist(ctx)
 	if err != nil {
 		return false, fmt.Errorf("look up tag %q: %w", name, err)
@@ -105,7 +106,7 @@ func (m *Module) Stored(ctx context.Context, s *ent.Scoped, name string) (bool, 
 
 // ByNames returns the Workspace's Tags that the names name, whatever their case (tagname), keyed
 // by the name asked: a name no Tag has is not a key.
-func (m *Module) ByNames(ctx context.Context, s *ent.Scoped, names []string) (map[string]*ent.Tag, error) {
+func (m *Module) ByNames(ctx context.Context, s *scoped.Scoped, names []string) (map[string]*ent.Tag, error) {
 	byName := map[string]*ent.Tag{}
 	if len(names) == 0 {
 		return byName, nil
@@ -133,12 +134,12 @@ func Named(name string) predicate.Tag {
 }
 
 // Get returns the Tag with the given id, ErrNotFound when the Workspace has none.
-func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (*ent.Tag, error) {
+func (m *Module) Get(ctx context.Context, s *scoped.Scoped, id int64) (*ent.Tag, error) {
 	t, err := s.Tag().Get(ctx, id)
 	return t, db.NotFoundAs(err, ErrNotFound)
 }
 
-func requireContact(ctx context.Context, s *ent.Scoped, contactID int64) error {
+func requireContact(ctx context.Context, s *scoped.Scoped, contactID int64) error {
 	_, err := s.Contact().Get(ctx, contactID)
 	return db.NotFoundAs(err, ErrContactNotFound)
 }

@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/consentstamp"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/consentorder"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/phone"
@@ -98,7 +99,7 @@ func (h *Held) SetBy(fact Fact, at time.Time) bool {
 // (contactlock.Lock) takes that lock first, as a change of the address and the person's press of
 // Confirm do. The key-share lock of a row that names the Contact is taken after the stamp, and waits
 // for neither.
-func (m *Module) Hold(ctx context.Context, s *ent.Scoped, k Key) (*Held, error) {
+func (m *Module) Hold(ctx context.Context, s *scoped.Scoped, k Key) (*Held, error) {
 	k = Stored(k)
 	err := s.ConsentStamp().Create().
 		SetChannel(k.Channel).
@@ -123,7 +124,7 @@ func (m *Module) Hold(ctx context.Context, s *ent.Scoped, k Key) (*Held, error) 
 
 // StoreRefused keeps that store says the Destination of k refuses, on the stamp Hold locks, and
 // reports whether it was kept already: the store repeating what it last said (ADR 0384).
-func (m *Module) StoreRefused(ctx context.Context, s *ent.Scoped, k Key, store string) (bool, error) {
+func (m *Module) StoreRefused(ctx context.Context, s *scoped.Scoped, k Key, store string) (bool, error) {
 	held, err := m.Hold(ctx, s, k)
 	if err != nil {
 		return false, err
@@ -136,7 +137,7 @@ func (m *Module) StoreRefused(ctx context.Context, s *ent.Scoped, k Key, store s
 
 // StoreNotRefused drops what StoreRefused kept of store: its next refusal is a new one. It makes no
 // stamp where there is none.
-func (m *Module) StoreNotRefused(ctx context.Context, s *ent.Scoped, k Key, store string) error {
+func (m *Module) StoreNotRefused(ctx context.Context, s *scoped.Scoped, k Key, store string) error {
 	row, err := m.Stamp(ctx, s, k)
 	if err != nil || row == nil || !slices.Contains(row.RefusingStores, store) {
 		return err
@@ -148,7 +149,7 @@ func (m *Module) StoreNotRefused(ctx context.Context, s *ent.Scoped, k Key, stor
 	return setRefusingStores(ctx, s, held, lo.Without(held.row.RefusingStores, store))
 }
 
-func setRefusingStores(ctx context.Context, s *ent.Scoped, h *Held, stores []string) error {
+func setRefusingStores(ctx context.Context, s *scoped.Scoped, h *Held, stores []string) error {
 	if err := s.ConsentStamp().UpdateOneID(h.row.ID).SetRefusingStores(stores).Exec(ctx); err != nil {
 		return fmt.Errorf("keep the stores that refuse: %w", err)
 	}
@@ -157,7 +158,7 @@ func setRefusingStores(ctx context.Context, s *ent.Scoped, h *Held, stores []str
 }
 
 // Stamp is the stamp of the key k, nil when it has none: OccurredAt reads it.
-func (m *Module) Stamp(ctx context.Context, s *ent.Scoped, k Key) (*ent.ConsentStamp, error) {
+func (m *Module) Stamp(ctx context.Context, s *scoped.Scoped, k Key) (*ent.ConsentStamp, error) {
 	row, err := s.ConsentStamp().Query().Where(of(Stored(k))...).Only(ctx)
 	if ent.IsNotFound(err) {
 		return nil, nil
@@ -210,7 +211,7 @@ type Observation struct {
 // so a tie leaves an opt-out standing. A state already as the observation would set it is stamped
 // too: the person said it again, later. An observation not admitted changes nothing. The stamp is
 // Hold's, stored by Stored's key.
-func (m *Module) Admit(ctx context.Context, s *ent.Scoped, in Observation) (bool, error) {
+func (m *Module) Admit(ctx context.Context, s *scoped.Scoped, in Observation) (bool, error) {
 	if in.Occurred.At.IsZero() {
 		return false, ErrNoOccurrence
 	}
@@ -237,7 +238,7 @@ func (m *Module) Admit(ctx context.Context, s *ent.Scoped, in Observation) (bool
 }
 
 // AdmitHeld is Admit on the stamp the caller holds already (Hold), which is in's Key's.
-func (m *Module) AdmitHeld(ctx context.Context, s *ent.Scoped, h *Held, in Observation) (bool, error) {
+func (m *Module) AdmitHeld(ctx context.Context, s *scoped.Scoped, h *Held, in Observation) (bool, error) {
 	fact, o, refusal := in.Fact, in.Occurred, in.Refusal
 	if o.At.IsZero() {
 		return false, ErrNoOccurrence

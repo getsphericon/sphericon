@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/customfield"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactimports"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
@@ -24,7 +25,7 @@ import (
 // visitsFields are the Custom fields of the key `visits` ImportFields has.
 func visitsFields(t *testing.T, env *testhelper.TestEnv) []*ent.CustomField {
 	t.Helper()
-	fields, err := env.DB.Scoped(fixtures.ImportFieldsID).CustomField().Query().Where(customfield.Key("visits")).All(t.Context())
+	fields, err := scoped.New(env.DB, fixtures.ImportFieldsID).CustomField().Query().Where(customfield.Key("visits")).All(t.Context())
 	require.NoError(t, err)
 	return fields
 }
@@ -35,7 +36,7 @@ func TestMappingANewCustomFieldNeedsCustomFieldsManage(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	imports := testhelper.Module[*contactimports.Module](env)
-	scope := env.DB.Scoped(fixtures.ImportFieldsID)
+	scope := scoped.New(env.DB, fixtures.ImportFieldsID)
 
 	// test writes: SaveMapping is the operation under test: it refuses a Role without custom_fields:manage that maps a column to a new Custom field
 	_, err := imports.SaveMapping(t.Context(), scope, fixtures.ContactImportFieldsUploadedID, contactimports.MappingInput{Role: memberrole.Member, Mapping: csvimport.Mapping{EmailVerified: &csvimport.VerifiedAnswer{},
@@ -57,7 +58,7 @@ func TestMappingANewCustomFieldNeedsCustomFieldsManage(t *testing.T) {
 func TestRunningAnImportThatCreatesACustomFieldNeedsCustomFieldsManage(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	acme := env.DB.Scoped(fixtures.ImportFieldsID)
+	acme := scoped.New(env.DB, fixtures.ImportFieldsID)
 	imports := testhelper.Module[*contactimports.Module](env)
 	importID := int64(fixtures.ContactImportFieldsReadyID)
 
@@ -82,7 +83,7 @@ func TestRunningAnImportThatCreatesACustomFieldNeedsCustomFieldsManage(t *testin
 func TestRunningAnImportRefusesANewCustomFieldWhoseKeyWasTakenSinceSaving(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	acme := env.DB.Scoped(fixtures.ImportFieldsID)
+	acme := scoped.New(env.DB, fixtures.ImportFieldsID)
 	imports := testhelper.Module[*contactimports.Module](env)
 	importID := int64(fixtures.ContactImportFieldsReadyID)
 	// test writes: the key taken after the mapping was saved is the race under test: the run must refuse it
@@ -107,7 +108,7 @@ func TestRunningAnImportRefusesANewCustomFieldWhoseKeyWasTakenSinceSaving(t *tes
 func TestAnExportsProposalAsksNoMoreThanTheMembersRole(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	imports := testhelper.Module[*contactimports.Module](env)
 	file := "email,customFields.visits,email.optedOutScopes,email.suppressionReason\nann@example.com,3,everything,bounce\n"
 	kinds := func(membershipID int64) []csvimport.Kind {
@@ -131,7 +132,7 @@ func TestAnExportProposesDistinctCustomFieldKeysAndLeavesRepeatedHeadersUndecide
 	env := testhelper.Setup(t)
 	imports := testhelper.Module[*contactimports.Module](env)
 	file := "email,customFields.account_id,customFields.account-id,customFields.visits,customFields.visits\nann@example.com,123,456,3,4\n"
-	uploaded, err := imports.Upload(t.Context(), env.DB.Scoped(fixtures.AcmeID), contactimports.UploadInput{
+	uploaded, err := imports.Upload(t.Context(), scoped.New(env.DB, fixtures.AcmeID), contactimports.UploadInput{
 		File: strings.NewReader(file), MembershipID: fixtures.AcmeOwnerMembershipID,
 	})
 	require.NoError(t, err)
@@ -155,7 +156,7 @@ func importFieldsRunner(t *testing.T, env *testhelper.TestEnv, role memberrole.R
 // (ADR 0428).
 func TestAReadyImportWithNoAnswerDoesNotRun(t *testing.T) {
 	env := testhelper.Setup(t)
-	acme := env.DB.Scoped(fixtures.ImportFieldsID)
+	acme := scoped.New(env.DB, fixtures.ImportFieldsID)
 	imports := testhelper.Module[*contactimports.Module](env)
 	importID := int64(fixtures.ContactImportFieldsUnansweredID)
 

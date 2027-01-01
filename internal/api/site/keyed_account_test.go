@@ -22,6 +22,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/connectionsystemstate"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/sending/adaudiences"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -169,7 +170,7 @@ func TestSiteConnectionsCreateByKeysKeepsTheTokenOfItsCheck(t *testing.T) {
 			_, err := owner.SiteConnectionsCreate(t.Context(), form, siteapi.SiteConnectionsCreateParams{WorkspaceID: eid(fixtures.TidewaterID)})
 
 			require.NoError(t, err)
-			made, err := env.DB.Scoped(fixtures.TidewaterID).Connection().Query().Where(connection.Name(string(form.Name))).OnlyID(t.Context())
+			made, err := scoped.New(env.DB, fixtures.TidewaterID).Connection().Query().Where(connection.Name(string(form.Name))).OnlyID(t.Context())
 			require.NoError(t, err)
 			token := env.storedGrant(t, made)
 			assert.Equal(t, "fixture-access-1", token.AccessToken)
@@ -524,7 +525,7 @@ func (p keyedAds) listed() []string {
 func (e *tideEnv) syncAudience(ctx context.Context, audienceID int64) error {
 	ctx = providerexecutor.InWorkers(ctx, jobkind.QueueAdAudiences, jobs.Queues()[jobkind.QueueAdAudiences].MaxWorkers)
 	// test writes: the job is the operation under test
-	return testhelper.Module[*adaudiences.Module](e.TestEnv).Sync(ctx, e.DB.Scoped(fixtures.TidewaterID), audienceID)
+	return testhelper.Module[*adaudiences.Module](e.TestEnv).Sync(ctx, scoped.New(e.DB, fixtures.TidewaterID), audienceID)
 }
 
 func TestAnAdAudienceOfAnAccountWithKeysIsDeletedWithARefreshedToken(t *testing.T) {

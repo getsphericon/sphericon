@@ -9,6 +9,7 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
 	"github.com/getsphericon/sphericon/internal/infra/httpcall"
@@ -45,7 +46,7 @@ func gateEndpoint(e *ent.WebhookEndpoint, sharing []*ent.WebhookEndpoint) httpca
 
 // storePause adds to u until when change pauses the receiver, if it does, and says whether it did: only a
 // later time moves the stored one.
-func storePause(u *ent.WebhookEndpointHealthScopedUpdate, before *ent.WebhookEndpoint, change HealthChange) bool {
+func storePause(u *scoped.WebhookEndpointHealthScopedUpdate, before *ent.WebhookEndpoint, change HealthChange) bool {
 	stored := HealthOf(before).PausedUntil
 	if change.PausedUntil.IsZero() || stored != nil && !change.PausedUntil.After(*stored) {
 		return false
@@ -56,14 +57,14 @@ func storePause(u *ent.WebhookEndpointHealthScopedUpdate, before *ent.WebhookEnd
 
 // clearPause ends the pause stored with an endpoint: it started anew, or another endpoint of its URL was
 // enabled.
-func clearPause(u *ent.WebhookEndpointHealthScopedUpdate) {
+func clearPause(u *scoped.WebhookEndpointHealthScopedUpdate) {
 	u.ClearPausedUntil().ClearPausedStatus()
 }
 
 // endPause ends the pause of the endpoints of the ids, whatever their failure runs hold by now. It writes
 // each row, one with no pause stored as well, so that a refusal recorded at the same moment is judged again
 // (swapRun).
-func endPause(ctx context.Context, ts *ent.Scoped, ids ...int64) error {
+func endPause(ctx context.Context, ts *scoped.Scoped, ids ...int64) error {
 	u := ts.WebhookEndpointHealth().Update().Where(webhookendpointhealth.WebhookEndpointIDIn(ids...))
 	clearPause(u)
 	_, err := u.Save(ctx)
@@ -75,7 +76,7 @@ func endPause(ctx context.Context, ts *ent.Scoped, ids ...int64) error {
 // generation goes up with it, as that of e did, so that a refusal of a call made before stores none. What
 // the pause put off goes out for them as well. It runs under the Workspace lock, and writes the endpoints
 // before their health.
-func (m *Module) endPauseOfOthers(ctx context.Context, ts *ent.Scoped, e *ent.WebhookEndpoint) error {
+func (m *Module) endPauseOfOthers(ctx context.Context, ts *scoped.Scoped, e *ent.WebhookEndpoint) error {
 	others, err := ts.WebhookEndpoint().Query().Where(webhookendpoint.URL(e.URL), webhookendpoint.IDNEQ(e.ID)).All(ctx)
 	if err != nil || len(others) == 0 {
 		return err

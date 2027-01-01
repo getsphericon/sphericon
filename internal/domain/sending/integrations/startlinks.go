@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/binding"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/integration"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
 	"github.com/getsphericon/sphericon/internal/kernel/applink"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
@@ -71,7 +72,7 @@ type StartLink struct {
 // IssueStartLink issues a single-use Start token for the Contact and returns the link
 // `https://t.me/<bot>?start=<token>` that carries it. Only the token's hash is stored. The bot is
 // the named Integration, or the default Telegram one when integrationID is nil.
-func (m *StartLinks) IssueStartLink(ctx context.Context, s *ent.Scoped, contactID int64, integrationID *int64) (StartLink, error) {
+func (m *StartLinks) IssueStartLink(ctx context.Context, s *scoped.Scoped, contactID int64, integrationID *int64) (StartLink, error) {
 	if err := requireChatContact(ctx, s, contactID); err != nil {
 		return StartLink{}, err
 	}
@@ -83,12 +84,12 @@ func (m *StartLinks) IssueStartLink(ctx context.Context, s *ent.Scoped, contactI
 // The chat that starts with it binds to the Visitor and reaches no Contact until a proven Identify
 // hands it over (ADR 0171).
 // ErrNoIntegration and ErrBotOff when there is no bot to link to.
-func (m *StartLinks) IssueVisitorStartLink(ctx context.Context, s *ent.Scoped, visitorID int64) (StartLink, error) {
+func (m *StartLinks) IssueVisitorStartLink(ctx context.Context, s *scoped.Scoped, visitorID int64) (StartLink, error) {
 	return m.issue(ctx, s, nil, bindings.Owner{VisitorID: &visitorID})
 }
 
 // issue resolves the bot, stores the owner's Start token and builds the link that carries it.
-func (m *StartLinks) issue(ctx context.Context, s *ent.Scoped, integrationID *int64, owner bindings.Owner) (StartLink, error) {
+func (m *StartLinks) issue(ctx context.Context, s *scoped.Scoped, integrationID *int64, owner bindings.Owner) (StartLink, error) {
 	row, err := startLinkBot(ctx, s, integrationID)
 	if err != nil {
 		return StartLink{}, err
@@ -109,7 +110,7 @@ func (m *StartLinks) issue(ctx context.Context, s *ent.Scoped, integrationID *in
 // `https://wa.me/<number>?text=START%20<token>` that carries it (ADR 0088). Only the token's hash
 // is stored. The number is the named Integration's, or the default WhatsApp one's when
 // integrationID is nil.
-func (m *StartLinks) IssueWhatsAppStartLink(ctx context.Context, s *ent.Scoped, contactID int64, integrationID *int64) (StartLink, error) {
+func (m *StartLinks) IssueWhatsAppStartLink(ctx context.Context, s *scoped.Scoped, contactID int64, integrationID *int64) (StartLink, error) {
 	if err := requireChatContact(ctx, s, contactID); err != nil {
 		return StartLink{}, err
 	}
@@ -157,7 +158,7 @@ func digitsOf(number string) string {
 var telegramLinks = origin.Origin("https://t.me")
 
 // startLinkBot is the Integration a link is issued for: the named one, or the default Telegram one.
-func startLinkBot(ctx context.Context, s *ent.Scoped, id *int64) (*ent.Integration, error) {
+func startLinkBot(ctx context.Context, s *scoped.Scoped, id *int64) (*ent.Integration, error) {
 	row, err := linkIntegration(ctx, s, id, channels.Telegram)
 	if ent.IsNotFound(err) && id == nil {
 		return nil, ErrNoIntegration
@@ -177,7 +178,7 @@ func startLinkBot(ctx context.Context, s *ent.Scoped, id *int64) (*ent.Integrati
 }
 
 // startLinkNumber is startLinkBot for a WhatsApp link.
-func startLinkNumber(ctx context.Context, s *ent.Scoped, id *int64) (*ent.Integration, error) {
+func startLinkNumber(ctx context.Context, s *scoped.Scoped, id *int64) (*ent.Integration, error) {
 	row, err := linkIntegration(ctx, s, id, channels.WhatsApp)
 	if ent.IsNotFound(err) && id == nil {
 		return nil, ErrNoWhatsAppIntegration
@@ -199,7 +200,7 @@ func startLinkNumber(ctx context.Context, s *ent.Scoped, id *int64) (*ent.Integr
 // linkIntegration is the named Integration, or channel's default one when id is nil. A named one
 // that is not the Workspace's is ErrIntegrationNotFound, and a Channel with no default an ent
 // not-found.
-func linkIntegration(ctx context.Context, s *ent.Scoped, id *int64, channel channels.Channel) (*ent.Integration, error) {
+func linkIntegration(ctx context.Context, s *scoped.Scoped, id *int64, channel channels.Channel) (*ent.Integration, error) {
 	q := s.Integration().Query().Where(integration.DiscardedAtIsNil())
 	if id != nil {
 		q = q.Where(integration.ID(*id))
@@ -230,7 +231,7 @@ type Chat struct {
 
 // ChatsForContact lists the Telegram Bindings a Contact is reached through, with the bot each is on,
 // oldest first.
-func (m *StartLinks) ChatsForContact(ctx context.Context, s *ent.Scoped, contactID int64) ([]Chat, error) {
+func (m *StartLinks) ChatsForContact(ctx context.Context, s *scoped.Scoped, contactID int64) ([]Chat, error) {
 	if err := requireChatContact(ctx, s, contactID); err != nil {
 		return nil, err
 	}
@@ -253,7 +254,7 @@ func (m *StartLinks) ChatsForContact(ctx context.Context, s *ent.Scoped, contact
 }
 
 // requireChatContact checks the Contact before looking up its chats or a bot for its link.
-func requireChatContact(ctx context.Context, s *ent.Scoped, contactID int64) error {
+func requireChatContact(ctx context.Context, s *scoped.Scoped, contactID int64) error {
 	exists, err := s.Contact().Query().Where(contact.ID(contactID)).Exist(ctx)
 	if err != nil {
 		return fmt.Errorf("find contact: %w", err)

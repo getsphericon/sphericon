@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
@@ -82,7 +83,7 @@ type provider struct {
 	err       error
 }
 
-func (p *provider) EmailSender(context.Context, *ent.Scoped, *ent.Integration) (messaging.EmailSender, error) {
+func (p *provider) EmailSender(context.Context, *scoped.Scoped, *ent.Integration) (messaging.EmailSender, error) {
 	if p.onResolve != nil {
 		f := p.onResolve
 		p.onResolve = nil
@@ -101,7 +102,7 @@ type delivery struct {
 	res *provider
 	out *outboundmessages.Module
 	del *broadcasts.Delivery
-	s   *ent.Scoped
+	s   *scoped.Scoped
 	// broadcastID is the sending Broadcast the delivery is about: Acme's, with its audience of its own
 	// to plan, or one of the Dispatch, Relay and other scenario Workspaces whose recipients the fixtures place.
 	broadcastID int64
@@ -170,7 +171,7 @@ func newDeliveryWith(t *testing.T, now func() time.Time, workspaceID, broadcastI
 	return &delivery{
 		now: now, t: t, env: env, box: box, res: res,
 		out: out, del: broadcasts.NewDelivery(env.Bus, out, conditions, segments.New(env.Bus, conditions, now), now),
-		s: env.DB.Scoped(workspaceID), broadcastID: broadcastID,
+		s: scoped.New(env.DB, workspaceID), broadcastID: broadcastID,
 	}
 }
 
@@ -179,7 +180,7 @@ func newDeliveryWith(t *testing.T, now func() time.Time, workspaceID, broadcastI
 func newFrozenDelivery(t *testing.T) *delivery {
 	t.Helper()
 	d := newDelivery(t, time.Now)
-	d.s, d.broadcastID = d.env.DB.Scoped(fixtures.FrozenID), fixtures.BroadcastFrozenSendingID
+	d.s, d.broadcastID = scoped.New(d.env.DB, fixtures.FrozenID), fixtures.BroadcastFrozenSendingID
 	return d
 }
 
@@ -309,7 +310,7 @@ func TestSuppressedRecipientIsSkippedNotFailed(t *testing.T) {
 // it. Controlled's open period draws its Member into the group.
 func TestRecipientInTheControlGroupIsSkipped(t *testing.T) {
 	d := newDelivery(t, time.Now)
-	s := d.env.DB.Scoped(fixtures.ControlledID)
+	s := scoped.New(d.env.DB, fixtures.ControlledID)
 
 	require.NoError(t, d.del.SendRecipient(d.t.Context(), s, fixtures.BroadcastRecipientControlledMemberID))
 

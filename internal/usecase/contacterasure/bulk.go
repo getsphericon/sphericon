@@ -6,6 +6,7 @@ import (
 	"slices"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bulkerasure"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/suppressions"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -17,14 +18,14 @@ import (
 
 // RunBulkErasure works one batch of a Bulk erasure (bulkerasure): each of its Contacts is erased as Erase
 // does, or kept, in a transaction of its own that settles it.
-func (u *UseCase) RunBulkErasure(ctx context.Context, s *ent.Scoped, args bulkerasure.RunArgs) error {
+func (u *UseCase) RunBulkErasure(ctx context.Context, s *scoped.Scoped, args bulkerasure.RunArgs) error {
 	pending, err := u.bulk.Admit(ctx, s, args)
 	if err != nil {
 		return err
 	}
 	for _, candidate := range pending {
 		// The job's one Audit entry stands for every Contact, so their scope records none.
-		err := u.bus.WithinScopedTx(ctx, events.Unaudited(s), func(ts *ent.Scoped) error {
+		err := u.bus.WithinScopedTx(ctx, events.Unaudited(s), func(ts *scoped.Scoped) error {
 			claim, err := u.bulk.Claim(ctx, ts, args, candidate)
 			if err != nil || claim == nil {
 				return err
@@ -44,7 +45,7 @@ func (u *UseCase) RunBulkErasure(ctx context.Context, s *ent.Scoped, args bulker
 
 // eraseClaimed erases the claimed Contact, false when it is to be kept: the Workspace no longer has it, or
 // it left the Segment. It is checked under the locks its Erasure needs.
-func (u *UseCase) eraseClaimed(ctx context.Context, s *ent.Scoped, claim *bulkerasure.Claim) (bool, error) {
+func (u *UseCase) eraseClaimed(ctx context.Context, s *scoped.Scoped, claim *bulkerasure.Claim) (bool, error) {
 	held, err := u.lockForErasure(ctx, s, claim.ContactID)
 	if err != nil || !held {
 		return false, err
@@ -59,7 +60,7 @@ func (u *UseCase) eraseClaimed(ctx context.Context, s *ent.Scoped, claim *bulker
 
 // lockForErasure takes the locks of the Contact's Destinations, then its row's, false when the Workspace no
 // longer has it.
-func (u *UseCase) lockForErasure(ctx context.Context, s *ent.Scoped, contactID int64) (bool, error) {
+func (u *UseCase) lockForErasure(ctx context.Context, s *scoped.Scoped, contactID int64) (bool, error) {
 	before, err := s.Contact().Get(ctx, contactID)
 	if ent.IsNotFound(err) {
 		return false, nil
@@ -97,7 +98,7 @@ func (u *UseCase) lockForErasure(ctx context.Context, s *ent.Scoped, contactID i
 
 var errErasureDestinationsChanged = errors.New("contacterasure: the Contact's destinations changed while acquiring locks")
 
-func (u *UseCase) erasureDestinationKeys(ctx context.Context, s *ent.Scoped, c *ent.Contact) ([]int64, error) {
+func (u *UseCase) erasureDestinationKeys(ctx context.Context, s *scoped.Scoped, c *ent.Contact) ([]int64, error) {
 	recipients, err := u.chats.DestinationsOf(ctx, s, c.ID)
 	if err != nil {
 		return nil, err

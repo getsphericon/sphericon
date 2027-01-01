@@ -22,6 +22,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/segment"
 	"github.com/getsphericon/sphericon/ent/segmenterasure"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
@@ -110,14 +111,14 @@ type population struct {
 // compared with the confirmed one, and queues their erasure. A mismatch or an empty population persists
 // nothing. A selection that chooses no Contact is refused, never read as every Contact, and so is a
 // confirmation while another Bulk erasure runs in the Workspace (ErrActive).
-func (m *Module) Start(ctx context.Context, s *ent.Scoped, in Confirmation) (Start, error) {
+func (m *Module) Start(ctx context.Context, s *scoped.Scoped, in Confirmation) (Start, error) {
 	if of, ok := in.Of.(OfSelection); ok {
 		if err := of.Check(); err != nil {
 			return Start{}, err
 		}
 	}
 	var start Start
-	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(locked *ent.WorkspaceLocked) error {
+	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(locked *scoped.WorkspaceLocked) error {
 		ts := locked.Scope()
 		of, err := m.population(ctx, ts, in.Of)
 		if err != nil {
@@ -147,7 +148,7 @@ func (m *Module) Start(ctx context.Context, s *ent.Scoped, in Confirmation) (Sta
 	return start, err
 }
 
-func (m *Module) population(ctx context.Context, s *ent.Scoped, of Population) (population, error) {
+func (m *Module) population(ctx context.Context, s *scoped.Scoped, of Population) (population, error) {
 	switch of := of.(type) {
 	case OfSegment:
 		seg, err := m.segments.Get(ctx, s, of.SegmentID)
@@ -175,7 +176,7 @@ type SegmentStatus struct {
 }
 
 // SegmentStatus reads the SegmentStatus of the Segment.
-func (m *Module) SegmentStatus(ctx context.Context, s *ent.Scoped, segmentID int64) (SegmentStatus, error) {
+func (m *Module) SegmentStatus(ctx context.Context, s *scoped.Scoped, segmentID int64) (SegmentStatus, error) {
 	var status SegmentStatus
 	count, err := m.segments.CountMembers(ctx, s, segments.MembersInput{SegmentID: &segmentID})
 	switch {
@@ -211,9 +212,9 @@ func (RunArgs) InsertOpts() river.InsertOpts {
 
 // Admit is the candidates of the batch args names, none when the Bulk erasure is no longer at it. It runs
 // with the access of the Member who confirmed it: once they may no longer erase, it stops.
-func (m *Module) Admit(ctx context.Context, s *ent.Scoped, args RunArgs) ([]*ent.SegmentErasureCandidate, error) {
+func (m *Module) Admit(ctx context.Context, s *scoped.Scoped, args RunArgs) ([]*ent.SegmentErasureCandidate, error) {
 	var pending []*ent.SegmentErasureCandidate
-	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+	err := m.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		job, err := lockAt(ctx, ts, args)
 		if err != nil || job == nil {
 			return err
@@ -243,7 +244,7 @@ type Claim struct {
 // Claim takes the candidate in the transaction ts is bound to, and holds the job's row until it ends. It is
 // nil when there is nothing to settle: the job is no longer at the batch, or another try took the candidate.
 // The caller settles what it claimed in the same transaction.
-func (m *Module) Claim(ctx context.Context, ts *ent.Scoped, args RunArgs, candidate *ent.SegmentErasureCandidate) (*Claim, error) {
+func (m *Module) Claim(ctx context.Context, ts *scoped.Scoped, args RunArgs, candidate *ent.SegmentErasureCandidate) (*Claim, error) {
 	job, err := lockAt(ctx, ts, args)
 	if err != nil || job == nil {
 		return nil, err
@@ -258,7 +259,7 @@ func (m *Module) Claim(ctx context.Context, ts *ent.Scoped, args RunArgs, candid
 // StillOf reports whether the claimed Contact is in the version of the Segment the job pinned (ADR 0316).
 // The caller holds the Contact's locks, so the answer cannot change before the Contact goes. A selection is
 // of Contacts, not of what its filter matched, so nothing is checked.
-func (m *Module) StillOf(ctx context.Context, ts *ent.Scoped, claim *Claim) (bool, error) {
+func (m *Module) StillOf(ctx context.Context, ts *scoped.Scoped, claim *Claim) (bool, error) {
 	job := claim.job
 	if job.SegmentID == nil {
 		return true, nil
@@ -279,14 +280,14 @@ func (m *Module) StillOf(ctx context.Context, ts *ent.Scoped, claim *Claim) (boo
 }
 
 // Settle counts the claimed Contact as erased or as kept.
-func (m *Module) Settle(ctx context.Context, ts *ent.Scoped, claim *Claim, erased bool) error {
+func (m *Module) Settle(ctx context.Context, ts *scoped.Scoped, claim *Claim, erased bool) error {
 	return record(ctx, ts, claim.job.ID, erased)
 }
 
 // Finish ends the batch args names once its candidates are settled: it ends the Bulk erasure, or queues the
 // next batch.
-func (m *Module) Finish(ctx context.Context, s *ent.Scoped, args RunArgs) error {
-	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+func (m *Module) Finish(ctx context.Context, s *scoped.Scoped, args RunArgs) error {
+	return m.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		job, err := lockAt(ctx, ts, args)
 		if err != nil || job == nil {
 			return err
@@ -311,7 +312,7 @@ func (m *Module) Finish(ctx context.Context, s *ent.Scoped, args RunArgs) error 
 }
 
 // lockAt locks the job of args, nil when it is no longer at that batch.
-func lockAt(ctx context.Context, ts *ent.Scoped, args RunArgs) (*ent.SegmentErasure, error) {
+func lockAt(ctx context.Context, ts *scoped.Scoped, args RunArgs) (*ent.SegmentErasure, error) {
 	job, err := lock(ctx, ts, args.ErasureID)
 	if ent.IsNotFound(err) {
 		return nil, nil
@@ -324,7 +325,7 @@ func lockAt(ctx context.Context, ts *ent.Scoped, args RunArgs) (*ent.SegmentEras
 
 // mayStillErase reports whether the Member who confirmed job still has the access the confirmation
 // took: in the Workspace, not Deactivated (ADR 0318) and holding contacts:erase.
-func mayStillErase(ctx context.Context, s *ent.Scoped, job *ent.SegmentErasure) (bool, error) {
+func mayStillErase(ctx context.Context, s *scoped.Scoped, job *ent.SegmentErasure) (bool, error) {
 	ms, err := s.Membership().Query().Where(membership.ID(job.MemberID), access.Active()).Only(ctx)
 	if ent.IsNotFound(err) {
 		return false, nil
@@ -337,9 +338,9 @@ func mayStillErase(ctx context.Context, s *ent.Scoped, job *ent.SegmentErasure) 
 
 // Stop asks the Bulk erasure to stop. One with no batch admitted stops at once; else the admitted batch is
 // settled first. One that ended keeps its outcome, and an unknown one is ErrNotFound.
-func (m *Module) Stop(ctx context.Context, s *ent.Scoped, id int64) (*ent.SegmentErasure, error) {
+func (m *Module) Stop(ctx context.Context, s *scoped.Scoped, id int64) (*ent.SegmentErasure, error) {
 	var job *ent.SegmentErasure
-	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+	err := m.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		var err error
 		job, err = lock(ctx, ts, id)
 		if ent.IsNotFound(err) {
@@ -372,8 +373,8 @@ func (m *Module) Stop(ctx context.Context, s *ent.Scoped, id int64) (*ent.Segmen
 
 // Recover queues again the batch whose River job is gone, or stops the Bulk erasure once its recoveries are
 // spent. The row lock keeps it from replacing the job of a batch already behind.
-func (m *Module) Recover(ctx context.Context, s *ent.Scoped, id int64) error {
-	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+func (m *Module) Recover(ctx context.Context, s *scoped.Scoped, id int64) error {
+	return m.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		job, err := lock(ctx, ts, id)
 		if ent.IsNotFound(err) {
 			return nil
@@ -387,7 +388,7 @@ func (m *Module) Recover(ctx context.Context, s *ent.Scoped, id int64) error {
 }
 
 // resume queues the job of the batch job is at, unless it stands already.
-func (m *Module) resume(ctx context.Context, s *ent.Scoped, job *ent.SegmentErasure) (*ent.SegmentErasure, error) {
+func (m *Module) resume(ctx context.Context, s *scoped.Scoped, job *ent.SegmentErasure) (*ent.SegmentErasure, error) {
 	queued, err := m.bus.EnqueueNewIn(ctx, s, RunArgs{WorkspaceID: s.WorkspaceID(), ErasureID: job.ID, Batch: job.Batch}, nil)
 	if err != nil || !queued {
 		return job, err
@@ -400,7 +401,7 @@ func (m *Module) resume(ctx context.Context, s *ent.Scoped, job *ent.SegmentEras
 }
 
 // stop ends the job, its remaining candidates kept, and records it.
-func (m *Module) stop(ctx context.Context, s *ent.Scoped, job *ent.SegmentErasure) (*ent.SegmentErasure, error) {
+func (m *Module) stop(ctx context.Context, s *scoped.Scoped, job *ent.SegmentErasure) (*ent.SegmentErasure, error) {
 	if err := dropCandidates(ctx, s, job.ID); err != nil {
 		return nil, err
 	}
@@ -412,7 +413,7 @@ func (m *Module) stop(ctx context.Context, s *ent.Scoped, job *ent.SegmentErasur
 }
 
 // recordAudit publishes the job's one Audit entry, as the User who confirmed it.
-func (m *Module) recordAudit(ctx context.Context, s *ent.Scoped, job *ent.SegmentErasure) error {
+func (m *Module) recordAudit(ctx context.Context, s *scoped.Scoped, job *ent.SegmentErasure) error {
 	entry := &events.AuditEntry{
 		WorkspaceID: s.WorkspaceID(),
 		Actor:       events.SessionActor(job.UserID, job.ActorName),

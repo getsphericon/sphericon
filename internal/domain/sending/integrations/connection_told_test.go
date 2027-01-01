@@ -7,7 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -16,7 +16,7 @@ import (
 
 func TestAStopUndoneBeforeItsNoticeHasNoEndToTell(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	id := acmeSes(t, s)
 
 	reads(t, env, s, id, shutdown)
@@ -27,7 +27,7 @@ func TestAStopUndoneBeforeItsNoticeHasNoEndToTell(t *testing.T) {
 
 func TestAStopFoundWhilePausedHasNoEndToTell(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.DoomedID)
+	s := scoped.New(env.DB, fixtures.DoomedID)
 	id := int64(fixtures.ConnectionDoomedPausedID)
 	reads(t, env, s, id, shutdown)
 	require.Empty(t, env.SystemMail.Messages())
@@ -40,7 +40,7 @@ func TestAStopFoundWhilePausedHasNoEndToTell(t *testing.T) {
 
 func TestUnusableSettingsOfAConnectionThatSendsNothingReadAgainAreToldOnce(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	id := accountOf(t, s, fixtures.IntegrationAcmeSesNoAdapterID)
 	judged(t, env, s, id, unreadable)
 	before := subjects(env.SystemMail.Messages())
@@ -60,7 +60,7 @@ func TestUnusableSettingsOfAConnectionThatSendsNothingReadAgainAreToldOnce(t *te
 // A save of new credentials forgets what was told: a later stop and its end are told of their own.
 func TestASaveOfNewCredentialsForgetsTheStopToldOf(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	id := acmeSes(t, s)
 	reads(t, env, s, id, shutdown)
 	before := subjects(env.SystemMail.Messages())
@@ -75,7 +75,7 @@ func TestASaveOfNewCredentialsForgetsTheStopToldOf(t *testing.T) {
 // The stop was never told, so its end is not; the probation that follows it is.
 func TestAnUntoldStopThatTurnsIntoProbationTellsTheProbation(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	id := acmeSes(t, s)
 	name := connectionName(t, s, fixtures.IntegrationAcmeSesLiveID)
 
@@ -88,7 +88,7 @@ func TestAnUntoldStopThatTurnsIntoProbationTellsTheProbation(t *testing.T) {
 
 func TestTheIdleEndOfAStopOnProbationDoesNotSayThereIsNothingToDo(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	id := accountOf(t, s, fixtures.IntegrationAcmeSesNoAdapterID)
 	judged(t, env, s, id, unreadable)
 	require.NotEmpty(t, env.SystemMail.Messages())
@@ -102,7 +102,7 @@ func TestTheIdleEndOfAStopOnProbationDoesNotSayThereIsNothingToDo(t *testing.T) 
 	assert.NotContains(t, end.Text, "nothing for you to do")
 }
 
-func setPaused(t *testing.T, s *ent.Scoped, id int64, paused bool) {
+func setPaused(t *testing.T, s *scoped.Scoped, id int64, paused bool) {
 	t.Helper()
 	// test writes: the pause is the case under test
 	require.NoError(t, s.Connection().UpdateOneID(id).SetPaused(paused).Exec(t.Context()))

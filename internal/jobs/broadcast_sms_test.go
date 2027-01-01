@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -97,7 +98,7 @@ func TestAnSMSBroadcastPacesAtTheProviderLimit(t *testing.T) {
 	ctx := t.Context()
 	id := int64(fixtures.BroadcastPacerSmsHelloID)
 	del := testhelper.Module[*broadcasts.Delivery](env)
-	s := env.DB.Scoped(fixtures.PacerID)
+	s := scoped.New(env.DB, fixtures.PacerID)
 
 	ids := env.Unscoped.BroadcastRecipient.Query().Where(broadcastrecipient.BroadcastID(id)).IDsX(ctx)
 	// test writes: pacing the planned recipients is the operation under test: the test asserts the last time it assigns at the provider limit

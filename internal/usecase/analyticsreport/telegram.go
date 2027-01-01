@@ -3,7 +3,7 @@ package analyticsreport
 import (
 	"context"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -34,11 +34,11 @@ type TelegramPoint struct {
 
 // Telegram computes the Telegram report for the Workspace behind s over the window. Its rows are
 // the shared ones alone: Telegram has no figure of its own over its messages.
-func (m *UseCase) Telegram(ctx context.Context, s *ent.Scoped, p reportday.Period) (*TelegramReport, error) {
+func (m *UseCase) Telegram(ctx context.Context, s *scoped.Scoped, p reportday.Period) (*TelegramReport, error) {
 	return readOver(ctx, m, s, p, telegramIn)
 }
 
-func telegramIn(ctx context.Context, s *ent.Scoped, days reportday.Window) (*TelegramReport, error) {
+func telegramIn(ctx context.Context, s *scoped.Scoped, days reportday.Window) (*TelegramReport, error) {
 	counts, err := actionCounts(ctx, s, days, systemevent.TelegramUnsubscribed, systemevent.TelegramReceived)
 	if err != nil {
 		return nil, err

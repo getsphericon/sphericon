@@ -14,6 +14,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsourceintake"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -107,7 +108,7 @@ func TestIdentifyUsesTrustAfterAnInputIsDowngradedDuringNormalization(t *testing
 	adapter := transitioningAdapter{Registry: registry, transition: func(ctx context.Context) error {
 		source := testhelper.Module[*eventsources.Module](env)
 		// test writes: lower the asserted authority before the in-flight Identify can use it.
-		_, err := source.Update(ctx, env.DB.Scoped(fixtures.StarkID),
+		_, err := source.Update(ctx, scoped.New(env.DB, fixtures.StarkID),
 			eventsources.UpdateInput{InputID: fixtures.EventSourceStarkRudderStackDefaultID, Name: "Default"})
 		return err
 	}}
@@ -132,7 +133,7 @@ func TestADeliveryItsSenderDidNotWaitForSaysSo(t *testing.T) {
 		return ctx.Err()
 	}}
 	env := setup(t, testhelper.WithProviderExecutor(adapter))
-	workspace := env.DB.Scoped(fixtures.StarkID)
+	workspace := scoped.New(env.DB, fixtures.StarkID)
 	source, err := workspace.EventSource().Get(t.Context(), fixtures.EventSourceStarkSegmentID)
 	require.NoError(t, err)
 	input, err := workspace.EventSourceInput().Get(t.Context(), fixtures.EventSourceStarkSegmentDefaultID)
@@ -154,7 +155,7 @@ func TestTrackRefusesAKeyRevokedDuringNormalization(t *testing.T) {
 	adapter := transitioningAdapter{Registry: registry, transition: func(ctx context.Context) error {
 		source := testhelper.Module[*eventsources.Module](env)
 		// test writes: revoke the Key before the in-flight Track can use it.
-		return source.RevokeKey(ctx, env.DB.Scoped(fixtures.StarkID), fixtures.EventSourceStarkSegmentDefaultID)
+		return source.RevokeKey(ctx, scoped.New(env.DB, fixtures.StarkID), fixtures.EventSourceStarkSegmentDefaultID)
 	}}
 	env = setup(t, testhelper.Committed(), testhelper.WithProviderExecutor(adapter))
 

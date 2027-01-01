@@ -7,6 +7,7 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
@@ -72,7 +73,7 @@ type LocalReviewInput struct {
 // yet, never hide one it does.
 //
 // The warnings of the maximums per 24 hours are judged at the planned start of in (ADR 0272).
-func (m *Module) Review(ctx context.Context, s *ent.Scoped, id int64, in ReviewInput) (Review, error) {
+func (m *Module) Review(ctx context.Context, s *scoped.Scoped, id int64, in ReviewInput) (Review, error) {
 	b, err := m.Get(ctx, s, id)
 	if err != nil {
 		return Review{}, err
@@ -109,7 +110,7 @@ func (m *Module) Review(ctx context.Context, s *ent.Scoped, id int64, in ReviewI
 }
 
 // ReviewLocal is Review for a planned start as the frontend names it, read on the Workspace's clock.
-func (m *Module) ReviewLocal(ctx context.Context, s *ent.Scoped, id int64, in LocalReviewInput) (Review, error) {
+func (m *Module) ReviewLocal(ctx context.Context, s *scoped.Scoped, id int64, in LocalReviewInput) (Review, error) {
 	var planned Schedule
 	if !in.Planned.None() {
 		var err error
@@ -133,7 +134,7 @@ type countedAudience struct {
 // refusalsAndCount gathers what Schedule would stop at: the rules it and Send ask, each deciding its
 // own refusal (keptAudience, armingRules), and the Recipients Schedule would answer. A rule that
 // fails for any reason but a refusal is the review's error.
-func (m *Module) refusalsAndCount(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) ([]Refusal, countedAudience, error) {
+func (m *Module) refusalsAndCount(ctx context.Context, s *scoped.Scoped, b *ent.Broadcast) ([]Refusal, countedAudience, error) {
 	var refusals []Refusal
 	refuse := func(err error) error {
 		if err == nil {
@@ -183,7 +184,7 @@ func (m *Module) refusalsAndCount(ctx context.Context, s *ent.Scoped, b *ent.Bro
 
 // lastSegmentAuthor is the author of the Segment id with the latest write: nil without a Segment
 // or when nobody wrote it (a Segment is never approved, so every author since it was made counts).
-func lastSegmentAuthor(ctx context.Context, owner *segments.Module, s *ent.Scoped, id *int64) (*ent.AuthorRecord, error) {
+func lastSegmentAuthor(ctx context.Context, owner *segments.Module, s *scoped.Scoped, id *int64) (*ent.AuthorRecord, error) {
 	if id == nil {
 		return nil, nil
 	}
@@ -208,7 +209,7 @@ func lastSegmentAuthor(ctx context.Context, owner *segments.Module, s *ent.Scope
 // Send that approves them (ADR 0132), so its next review lists only who writes after it. A
 // Broadcast nobody wrote since its last approval has no row to stamp, which is no lost race: the
 // latch holds for every row the approval sees.
-func (m *Module) approve(ctx context.Context, ts *ent.Scoped, id int64) error {
+func (m *Module) approve(ctx context.Context, ts *scoped.Scoped, id int64) error {
 	at := m.now()
 	return lifecycle.Latch(ctx, func(ctx context.Context) (bool, error) {
 		return true, ts.BroadcastAuthor().Approve(ctx, id, at)

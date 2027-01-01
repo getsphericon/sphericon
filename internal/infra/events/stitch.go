@@ -3,9 +3,9 @@ package events
 import (
 	"context"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/vocabulary/visitornamespace"
 )
 
@@ -40,7 +40,7 @@ func (r VisitorRef) AnonymousEventMatch() predicate.Event {
 // The Visitor is matched by its id and its Event source together (VisitorRef): an Event source's
 // anonymousId never stitches the tracker's Events of the same text. An Event that already names a
 // Contact keeps it. It returns how many Events it attached.
-func StitchVisitor(ctx context.Context, s *ent.Scoped, visitor VisitorRef, contactID int64) (int, error) {
+func StitchVisitor(ctx context.Context, s *scoped.Scoped, visitor VisitorRef, contactID int64) (int, error) {
 	return s.Event().Update().
 		Where(visitor.AnonymousEventMatch()).
 		SetContactID(contactID).

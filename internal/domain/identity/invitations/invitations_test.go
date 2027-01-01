@@ -8,7 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/identity/idempotencykeys"
 	"github.com/getsphericon/sphericon/internal/domain/identity/invitations"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
@@ -36,7 +36,7 @@ func modules(env *testhelper.TestEnv) invitations.Modules {
 // markAccepted latches the Invitation id in a transaction of its own, as the acceptance does in its.
 func markAccepted(t *testing.T, env *testhelper.TestEnv, invites *invitations.Module, id int64) error {
 	t.Helper()
-	return env.Bus.WithinScopedTx(t.Context(), env.DB.Scoped(fixtures.AcmeID), func(ts *ent.Scoped) error {
+	return env.Bus.WithinScopedTx(t.Context(), scoped.New(env.DB, fixtures.AcmeID), func(ts *scoped.Scoped) error {
 		// test writes: the latch is the operation under test: every caller asserts what it answered
 		return invites.MarkAcceptedIn(t.Context(), ts, id)
 	})
@@ -60,7 +60,7 @@ func TestAcceptanceCannotReplaceAnEarlierAcceptance(t *testing.T) {
 
 func TestReinvitingAnAcceptedAddressPreservesItsAcceptance(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	at := time.Now()
 	invites := invitations.New(env.Unscoped, env.Bus, modules(env), func() time.Time { return at }, perDay)
 	accepting := markAccepted(t, env, invites, fixtures.InvitationAcmePendingID)
@@ -86,7 +86,7 @@ func TestReinvitingAnAcceptedAddressPreservesItsAcceptance(t *testing.T) {
 
 func TestAnAcceptedInvitationCannotBeRevoked(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	at := time.Now()
 	invites := invitations.New(env.Unscoped, env.Bus, modules(env), func() time.Time { return at }, perDay)
 	accepting := markAccepted(t, env, invites, fixtures.InvitationAcmePendingID)
@@ -105,7 +105,7 @@ func TestInviteOwnsTokenHashAndExpiry(t *testing.T) {
 	env := testhelper.Setup(t)
 	invites := invitations.New(env.Unscoped, env.Bus, modules(env), time.Now, perDay)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	actor := events.Actor{Kind: events.ActorUser}
 	in := invitations.InviteInput{Emails: []string{"newbie@acme.test"}, Role: memberrole.InvitedAdmin, InvitedBy: fixtures.OwnerJohnID}
 
@@ -175,7 +175,7 @@ func fieldOf(t *testing.T, err error) string {
 func TestAMixedBatchInvitesRenewsSkipsAndCountsOnce(t *testing.T) {
 	env := testhelper.Setup(t)
 	invites := invitations.New(env.Unscoped, env.Bus, modules(env), time.Now, perDay)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	actor := events.Actor{Kind: events.ActorUser}
 
 	invited, err := invites.Invite(t.Context(), s, actor, invitations.InviteInput{
@@ -200,7 +200,7 @@ func TestAMixedBatchInvitesRenewsSkipsAndCountsOnce(t *testing.T) {
 func TestAnInvalidAddressRefusesTheWholeBatch(t *testing.T) {
 	env := testhelper.Setup(t)
 	invites := invitations.New(env.Unscoped, env.Bus, modules(env), time.Now, perDay)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 
 	_, err := invites.Invite(t.Context(), s, events.Actor{Kind: events.ActorUser}, invitations.InviteInput{
 		Emails: []string{"ok@acme.test", "fine@acme.test", "not an address"}, Role: memberrole.InvitedMember, InvitedBy: fixtures.OwnerJohnID,
@@ -217,7 +217,7 @@ func TestAnInvalidAddressRefusesTheWholeBatch(t *testing.T) {
 
 func TestTheDailyLimitRefusesAWholeBatchAtItsEdge(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	actor := events.Actor{Kind: events.ActorUser}
 	now := time.Now()
 	// Acme has issued nothing today (its fixture InvitedAddress is two days old): three are allowed, none more.
@@ -246,7 +246,7 @@ func TestTheDailyLimitRefusesAWholeBatchAtItsEdge(t *testing.T) {
 
 func TestResendRenewsAPendingInvitationAndCountsAgainstTheLimit(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	actor := events.Actor{Kind: events.ActorUser}
 	invites := invitations.New(env.Unscoped, env.Bus, modules(env), time.Now, perDay)
 	first, err := invites.Invite(t.Context(), s, actor, invitations.InviteInput{Emails: []string{"resend@acme.test"}, Role: memberrole.InvitedAdmin, InvitedBy: fixtures.OwnerJohnID})
@@ -280,7 +280,7 @@ func TestResendRenewsAPendingInvitationAndCountsAgainstTheLimit(t *testing.T) {
 func TestADeactivatedMembersAddressIsSkippedAndNamed(t *testing.T) {
 	env := testhelper.Setup(t)
 	invites := invitations.New(env.Unscoped, env.Bus, modules(env), time.Now, perDay)
-	s := env.DB.Scoped(fixtures.InitechID)
+	s := scoped.New(env.DB, fixtures.InitechID)
 
 	invited, err := invites.Invite(t.Context(), s, events.Actor{Kind: events.ActorUser}, invitations.InviteInput{
 		Emails: []string{fixtures.InitechLapsedLouEmail, fixtures.InitechOwnerOlgaEmail, "fresh@initech.test"}, Role: memberrole.InvitedMember, InvitedBy: fixtures.InitechOwnerOlgaID,

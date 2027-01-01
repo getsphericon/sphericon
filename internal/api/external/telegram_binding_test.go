@@ -13,6 +13,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/binding"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/starttoken"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
@@ -70,7 +71,7 @@ func TestAStartLinkIsIssuedForItsBot(t *testing.T) {
 			token, found := strings.CutPrefix(link.URL, "https://t.me/"+tc.username+"?start=")
 			require.True(t, found, link.URL)
 			assert.Regexp(t, `^[A-Za-z0-9_-]{1,64}$`, token)
-			kept, err := env.DB.Scoped(fixtures.AcmeID).StartToken().Query().
+			kept, err := scoped.New(env.DB, fixtures.AcmeID).StartToken().Query().
 				Where(starttoken.TokenHash(credentials.HashSecret(token))).Only(t.Context())
 			require.NoError(t, err)
 			assert.Equal(t, fmt.Sprintf("contact:%d bot:%d", fixtures.ContactBobID, tc.bot), fmt.Sprintf("contact:%d bot:%d", lo.FromPtr(kept.ContactID), kept.IntegrationID))
@@ -164,7 +165,7 @@ func TestAChatThatStartsWithAnotherContactsTokenMovesToThatContact(t *testing.T)
 
 	env.PostTelegramUpdate(t, bot, testhelper.TelegramMessage(908, 70001, "/start "+jtTelegramOpenStarter))
 
-	chat, err := env.DB.Scoped(fixtures.JtTelegramID).Binding().Query().
+	chat, err := scoped.New(env.DB, fixtures.JtTelegramID).Binding().Query().
 		Where(binding.Destination(fixtures.BindingJtTelegramLiamDestination), binding.IntegrationID(fixtures.IntegrationJtTelegramBotAID)).Only(t.Context())
 	require.NoError(t, err)
 	assert.Equal(t, new(int64(fixtures.ContactJtTelegramErasableID)), chat.ContactID)
@@ -207,7 +208,7 @@ func TestStartLinkRefusals(t *testing.T) {
 				externalapi.TelegramStartLinksIssueParams{ContactID: entityIDString(tc.contactID)})
 
 			testhelper.ExternalRefusal(t, err, tc.status)
-			issued, err := env.DB.Scoped(fixtures.NobotID).StartToken().Query().IDs(t.Context())
+			issued, err := scoped.New(env.DB, fixtures.NobotID).StartToken().Query().IDs(t.Context())
 			require.NoError(t, err)
 			assert.Empty(t, issued)
 		})

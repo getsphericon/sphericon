@@ -11,6 +11,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
@@ -205,7 +206,7 @@ func TestTheTimeoutTakesNoEventWhoseConditionFailedWhenItWasHandled(t *testing.T
 			w.order(t, contact, 10)
 			handled := w.standsOn(t, runID)
 			// test writes: the Tag arriving after the order was handled is the change under test
-			_, err := testhelper.Module[*contacts.Module](w.env).ApplyTag(t.Context(), w.env.DB.Scoped(fixtures.OrScenariosID), contact.ID, "waits-vip")
+			_, err := testhelper.Module[*contacts.Module](w.env).ApplyTag(t.Context(), scoped.New(w.env.DB, fixtures.OrScenariosID), contact.ID, "waits-vip")
 			require.NoError(t, err)
 			w.clock.Set(deadline.Add(5 * time.Minute))
 			c.recordLate(t, w, contact, deadline)
@@ -281,7 +282,7 @@ func TestTheTimeoutTakesNoEventWhoseConditionWasUnknownWhenItWasHandled(t *testi
 		Sender:  workspaces.ConfirmationEmail{FromEmail: "hello@codebasics.dev", Subject: subject},
 	})
 	// test writes: deliver the fresh Preference link that proves Ruth's Destination.
-	sent, err := out.Send(ctx, w.env.DB.Scoped(fixtures.OrScenariosID), req)
+	sent, err := out.Send(ctx, scoped.New(w.env.DB, fixtures.OrScenariosID), req)
 	require.NoError(t, err)
 	require.Equal(t, outboundmessages.Sent, sent.Outcome)
 	mail, found := lo.Find(w.env.CustomerMail.Messages(), func(msg messaging.EmailMessage) bool {

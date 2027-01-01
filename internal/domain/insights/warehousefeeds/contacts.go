@@ -9,6 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/tag"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactsources"
 	"github.com/getsphericon/sphericon/internal/domain/insights/analyticsstore"
@@ -17,7 +18,7 @@ import (
 )
 
 // contactRows are the Contacts written within the span.
-func contactRows(ctx context.Context, s *ent.Scoped, span analyticsstore.Span) ([]record, error) {
+func contactRows(ctx context.Context, s *scoped.Scoped, span analyticsstore.Span) ([]record, error) {
 	return contactsOf(ctx, s, s.Contact().Query().
 		Where(analyticsstore.Within[predicate.Contact](span)).
 		Order(ent.Asc(contact.FieldWrittenXid, contact.FieldID)).
@@ -26,7 +27,7 @@ func contactRows(ctx context.Context, s *ent.Scoped, span analyticsstore.Span) (
 
 // contactsOf are the Contacts of the query, each with the Tags and the Sources it has now: a change of those
 // stamps the Contact too.
-func contactsOf(ctx context.Context, s *ent.Scoped, query *ent.ContactQuery) ([]record, error) {
+func contactsOf(ctx context.Context, s *scoped.Scoped, query *ent.ContactQuery) ([]record, error) {
 	contacts, err := query.WithTags(func(q *ent.TagQuery) { q.Order(ent.Asc(tag.FieldID)) }).WithSources().All(ctx)
 	if err != nil {
 		return nil, err
@@ -55,7 +56,7 @@ func contactsOf(ctx context.Context, s *ent.Scoped, query *ent.ContactQuery) ([]
 }
 
 // tagNames are the Tags of the catalogue, a table sent whole (definition.whole).
-func tagNames(ctx context.Context, s *ent.Scoped, after int64, limit int, version int64) ([]record, error) {
+func tagNames(ctx context.Context, s *scoped.Scoped, after int64, limit int, version int64) ([]record, error) {
 	tags, err := s.Tag().Query().Where(tag.IDGT(after)).Order(ent.Asc(tag.FieldID)).Limit(limit).All(ctx)
 	return wholeOf(tags, err, func(t *ent.Tag) (int64, *v1.WarehouseRow) {
 		return t.ID, &v1.WarehouseRow{Row: &v1.WarehouseRow_Tag{Tag: rowsOf.Tag(t, version)}}

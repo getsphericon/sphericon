@@ -8,6 +8,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automation"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/templateholds"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -40,7 +41,7 @@ func sourceTemplate(id int64, st SendStep) (outboundmessages.SourceTemplate, boo
 
 // templateStanding is where the step st of the Automation id stands among holds, "" when it is not
 // held for its template.
-func templateStanding(ctx context.Context, s *ent.Scoped, out *outboundmessages.Module, id int64, st SendStep, holds []*ent.TemplateHold) (templatestanding.Standing, error) {
+func templateStanding(ctx context.Context, s *scoped.Scoped, out *outboundmessages.Module, id int64, st SendStep, holds []*ent.TemplateHold) (templatestanding.Standing, error) {
 	of, ok, err := sourceTemplate(id, st)
 	if err != nil || !ok {
 		return "", err
@@ -50,7 +51,7 @@ func templateStanding(ctx context.Context, s *ent.Scoped, out *outboundmessages.
 
 // templateHeldSteps are the send Steps of the live version of the active Automation a held for their
 // templates, in step order.
-func (m *Module) templateHeldSteps(ctx context.Context, s *ent.Scoped, a *ent.Automation) ([]StepTemplateHold, error) {
+func (m *Module) templateHeldSteps(ctx context.Context, s *scoped.Scoped, a *ent.Automation) ([]StepTemplateHold, error) {
 	if !active(a) || a.LiveVersion() == nil {
 		return nil, nil
 	}
@@ -75,7 +76,7 @@ func (m *Module) templateHeldSteps(ctx context.Context, s *ent.Scoped, a *ent.Au
 // when st is held for its template and the live version's step of the same id names another, the live
 // one, so that picking another template lifts the hold for the Enrollments already waiting on it
 // (ADR 0079); they keep the rest of their version (ADR 0049). Otherwise st itself.
-func (m *StepExecution) replacedStep(ctx context.Context, s *ent.Scoped, automationID int64, st SendStep) (SendStep, error) {
+func (m *StepExecution) replacedStep(ctx context.Context, s *scoped.Scoped, automationID int64, st SendStep) (SendStep, error) {
 	of, ok, err := sourceTemplate(automationID, st)
 	if err != nil || !ok {
 		return st, err
@@ -112,7 +113,7 @@ func (m *StepExecution) replacedStep(ctx context.Context, s *ent.Scoped, automat
 
 // liftPublished drops the holds of the templates a Publish has just read from Meta as ones that can
 // be sent.
-func (m *Module) liftPublished(ctx context.Context, s *ent.Scoped, checked []outboundmessages.SourceTemplate) error {
+func (m *Module) liftPublished(ctx context.Context, s *scoped.Scoped, checked []outboundmessages.SourceTemplate) error {
 	for _, of := range checked {
 		if err := m.out.LiftTemplateHold(ctx, s, of); err != nil {
 			return err
@@ -129,7 +130,7 @@ func RefusedTemplateSubscriber() events.Subscriber {
 			e, ok := ev.(*sendingevents.WhatsAppTemplateRefused)
 			return ok && e.AutomationID != 0
 		},
-		Handle: func(ctx context.Context, s *ent.Scoped, _ events.Envelope, ev events.DomainEvent) error {
+		Handle: func(ctx context.Context, s *scoped.Scoped, _ events.Envelope, ev events.DomainEvent) error {
 			e, ok := ev.(*sendingevents.WhatsAppTemplateRefused)
 			if !ok {
 				return nil

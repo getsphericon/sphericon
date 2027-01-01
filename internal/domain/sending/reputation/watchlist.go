@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/sendingdomain"
 	"github.com/getsphericon/sphericon/internal/domain/sending/mailboxproviders"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/volumejump"
@@ -80,7 +81,7 @@ func hourOf(sel *sql.Selector) string {
 // the sends, only over the Workspaces with MinRejections somewhere) and one for the domains kept: a
 // recipient domain at no provider counts nowhere, and an archived Sending domain is left out. The
 // counts are read by the hour, so the span begins at the hour of its start.
-func (m *Module) RejectionsSince(ctx context.Context, u *ent.Unscoped, w Window, ids []int64) (map[int64]time.Time, error) {
+func (m *Module) RejectionsSince(ctx context.Context, u *scoped.Unscoped, w Window, ids []int64) (map[int64]time.Time, error) {
 	span := Window{Since: w.Since.Add(-WarningWindow), Until: w.Until}
 	byKey := func(rows []hourGroup) map[providerDomain][]hourGroup {
 		out := map[providerDomain][]hourGroup{}
@@ -177,7 +178,7 @@ func workspacesOf[V any](m map[providerDomain]V) []int64 {
 // groupByHour counts the Events where selects by the Workspace, the Sending domain each names and
 // the hour, with the time of the last of each; byProvider splits the groups by the Mailbox provider
 // of the recipient domain as well.
-func groupByHour(ctx context.Context, u *ent.Unscoped, where predicate.Event, byProvider bool) ([]hourGroup, error) {
+func groupByHour(ctx context.Context, u *scoped.Unscoped, where predicate.Event, byProvider bool) ([]hourGroup, error) {
 	var rows []hourGroup
 	err := u.Event.Query().Where(where).Modify(func(sel *sql.Selector) {
 		workspace := sel.C(event.FieldWorkspaceID)
@@ -217,7 +218,7 @@ type Burst struct {
 // volumejump.Floor messages in some 24 hours ending in the days before now, in hourly steps, and
 // which of those windows ended with a send in them (ADR 0273). It judges no history: JumpedAt does.
 // ids narrows it to those Workspaces; nil is every one.
-func (m *Module) Bursts(ctx context.Context, u *ent.Unscoped, days int, ids []int64) ([]Burst, error) {
+func (m *Module) Bursts(ctx context.Context, u *scoped.Unscoped, days int, ids []int64) ([]Burst, error) {
 	now := m.now()
 	first := now.Add(-time.Duration(days)*24*time.Hour - 24*time.Hour).Truncate(time.Hour)
 	rows, err := groupByHour(ctx, u, event.And(event.Action(systemevent.MessageSent), events.OnChannel(channels.Email), realMail(Window{Since: first, Until: now.Add(time.Nanosecond)}, ids)), false)
@@ -277,7 +278,7 @@ func (m *Module) Bursts(ctx context.Context, u *ent.Unscoped, days int, ids []in
 // volumejump.BusiestDayDays Report days before them, in the Workspace's time zone loc (ADR 0273);
 // the zero time when none was. A domain with no history counts as zero. The history is the domain's
 // daily sends, read once in the one measure of BusiestDay.
-func (m *Module) JumpedAt(ctx context.Context, s *ent.Scoped, loc *time.Location, b Burst) (time.Time, error) {
+func (m *Module) JumpedAt(ctx context.Context, s *scoped.Scoped, loc *time.Location, b Burst) (time.Time, error) {
 	now := m.now()
 	history := reportday.Trailing(now, loc, volumejump.BusiestDayDays+burstSpanDays)
 	daily, err := m.DailySends(ctx, s, b.Domain, history)

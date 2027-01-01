@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/order"
 	"github.com/getsphericon/sphericon/ent/ordermovement"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/aggregates"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/money"
@@ -68,25 +69,25 @@ func NewRevenues(bus *events.Bus) *Revenues { return &Revenues{bus: bus} }
 
 // CreditedToBroadcasts reads the figures of the given Broadcasts over their whole history, with
 // what a Revenue per recipient counts of each.
-func (r *Revenues) CreditedToBroadcasts(ctx context.Context, s *ent.Scoped, ids ...int64) (HistoryFigures, error) {
+func (r *Revenues) CreditedToBroadcasts(ctx context.Context, s *scoped.Scoped, ids ...int64) (HistoryFigures, error) {
 	return history(ctx, s, ids, order.FieldBroadcastID, order.BroadcastIDIn(ids...))
 }
 
 // CreditedThrough reads the figures of those of the Orders credited to the Broadcast that through
 // selects by the message credited, such as those of one Variant of a Split test (ADR 0152), keyed by
 // the Broadcast.
-func (r *Revenues) CreditedThrough(ctx context.Context, s *ent.Scoped, broadcastID int64, through predicate.Order) (HistoryFigures, error) {
+func (r *Revenues) CreditedThrough(ctx context.Context, s *scoped.Scoped, broadcastID int64, through predicate.Order) (HistoryFigures, error) {
 	return history(ctx, s, []int64{broadcastID}, order.FieldBroadcastID, order.And(order.BroadcastID(broadcastID), through))
 }
 
 // CreditedToAutomationsOver reads the figures of the given Automations from the Movements that
 // fell in the window w, [w.Since, w.Until), only: the Orders completed then, and the net change of
 // their revenue then. A late financial fact can revise the figures of a past period (ADR 0064).
-func (r *Revenues) CreditedToAutomationsOver(ctx context.Context, s *ent.Scoped, w reportday.Window, ids ...int64) (Figures, error) {
+func (r *Revenues) CreditedToAutomationsOver(ctx context.Context, s *scoped.Scoped, w reportday.Window, ids ...int64) (Figures, error) {
 	return credited(ctx, s, ids, order.FieldAutomationID, order.AutomationIDIn(ids...), between(w.Since, w.Until)...)
 }
 
-func credited(ctx context.Context, s *ent.Scoped, ids []int64, column string, ofThem predicate.Order, within ...predicate.OrderMovement) (Figures, error) {
+func credited(ctx context.Context, s *scoped.Scoped, ids []int64, column string, ofThem predicate.Order, within ...predicate.OrderMovement) (Figures, error) {
 	ws, err := s.Workspace(ctx)
 	if err != nil {
 		return Figures{}, err
@@ -106,7 +107,7 @@ type creditedSelection struct {
 // rows is credited for the Workspace ws the caller has read. orders must select credited
 // Orders only, which every id column of an Order does. extra adds a column to the one aggregate
 // (the per-recipient amount, countedColumn) and the amounts it sums come back by id, nil without it.
-func (c creditedSelection) rows(ctx context.Context, s *ent.Scoped, ws *ent.Workspace, extra func(sel *sql.Selector, o *sql.SelectTable), within ...predicate.OrderMovement) (Figures, map[int64]decimal.Decimal, error) {
+func (c creditedSelection) rows(ctx context.Context, s *scoped.Scoped, ws *ent.Workspace, extra func(sel *sql.Selector, o *sql.SelectTable), within ...predicate.OrderMovement) (Figures, map[int64]decimal.Decimal, error) {
 	out := Figures{Currency: ws.ReportingCurrency, AttributionWindowDays: ws.AttributionWindowDays, ByID: make(map[int64]Credited, len(c.ids))}
 	for _, id := range c.ids {
 		out.ByID[id] = Credited{Amount: inCurrency(decimal.Zero, out.Currency)}
@@ -224,12 +225,12 @@ func (p RevenuePoint) plus(o RevenuePoint) RevenuePoint {
 // Its figures are read from one snapshot, so an Order that commits during the read is in all of
 // them or in none: the credited part never exceeds the total it is part of. s already in a
 // transaction is read in it.
-func (r *Revenues) WorkspaceRevenueOver(ctx context.Context, s *ent.Scoped, w reportday.Window, steps []reportday.Window) (*WorkspaceRevenue, error) {
+func (r *Revenues) WorkspaceRevenueOver(ctx context.Context, s *scoped.Scoped, w reportday.Window, steps []reportday.Window) (*WorkspaceRevenue, error) {
 	if _, ok := s.Underlying(); ok {
 		return workspaceRevenueOver(ctx, s, w, steps)
 	}
 	var report *WorkspaceRevenue
-	err := r.bus.WithinSnapshotTx(ctx, s, func(ts *ent.Scoped) error {
+	err := r.bus.WithinSnapshotTx(ctx, s, func(ts *scoped.Scoped) error {
 		var err error
 		report, err = workspaceRevenueOver(ctx, ts, w, steps)
 		return err
@@ -237,7 +238,7 @@ func (r *Revenues) WorkspaceRevenueOver(ctx context.Context, s *ent.Scoped, w re
 	return report, err
 }
 
-func workspaceRevenueOver(ctx context.Context, s *ent.Scoped, w reportday.Window, steps []reportday.Window) (*WorkspaceRevenue, error) {
+func workspaceRevenueOver(ctx context.Context, s *scoped.Scoped, w reportday.Window, steps []reportday.Window) (*WorkspaceRevenue, error) {
 	ws, err := s.Workspace(ctx)
 	if err != nil {
 		return nil, err
@@ -268,7 +269,7 @@ func workspaceRevenueOver(ctx context.Context, s *ent.Scoped, w reportday.Window
 
 // revenuePeriodOf sums the Movements of the period w in the Reporting currency cur, and returns
 // them by Report day too. With no currency every figure is zero.
-func revenuePeriodOf(ctx context.Context, s *ent.Scoped, cur *string, w reportday.Window) (RevenuePeriod, map[string]RevenuePoint, error) {
+func revenuePeriodOf(ctx context.Context, s *scoped.Scoped, cur *string, w reportday.Window) (RevenuePeriod, map[string]RevenuePoint, error) {
 	zero := inCurrency(decimal.Zero, cur)
 	out := RevenuePeriod{From: w.First(), To: w.Last(), Total: zero, Credited: zero, CreditedByChannel: byChannel(nil, zero)}
 	byDay := map[string]RevenuePoint{}
@@ -344,7 +345,7 @@ func revenuePeriodOf(ctx context.Context, s *ent.Scoped, cur *string, w reportda
 
 // firstOrderAt is the time of the Workspace's first completed Order, in any currency: nil while
 // there is none.
-func firstOrderAt(ctx context.Context, s *ent.Scoped) (*time.Time, error) {
+func firstOrderAt(ctx context.Context, s *scoped.Scoped) (*time.Time, error) {
 	first, err := s.OrderMovement().Query().
 		Where(ordermovement.KindEQ(orderfactkind.Completed)).
 		Order(ent.Asc(ordermovement.FieldOccurredAt)).
@@ -360,7 +361,7 @@ func firstOrderAt(ctx context.Context, s *ent.Scoped) (*time.Time, error) {
 
 // otherCurrencyOrders counts the Orders completed in the window in a currency other than cur,
 // per currency, ordered by its code.
-func otherCurrencyOrders(ctx context.Context, s *ent.Scoped, cur string, inWindow []predicate.OrderMovement) ([]CurrencyOrders, error) {
+func otherCurrencyOrders(ctx context.Context, s *scoped.Scoped, cur string, inWindow []predicate.OrderMovement) ([]CurrencyOrders, error) {
 	rows := []CurrencyOrders{}
 	err := s.OrderMovement().Query().
 		Where(inWindow...).

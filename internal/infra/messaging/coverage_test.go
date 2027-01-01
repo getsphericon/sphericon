@@ -6,7 +6,7 @@ import (
 
 	integrationexecutor "github.com/getsphericon/integrations/executor"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -34,20 +34,20 @@ func TestBuildSignedMessageRefusesInvalidFrom(t *testing.T) {
 func TestResolverErrors(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	resolver := messaging.NewResolver(env.Cipher, running(t, integrationexecutor.NewRegistry()), func(context.Context, *ent.Scoped, int64) (messaging.AccountAuthorization, error) {
+	resolver := messaging.NewResolver(env.Cipher, running(t, integrationexecutor.NewRegistry()), func(context.Context, *scoped.Scoped, int64) (messaging.AccountAuthorization, error) {
 		return messaging.AccountAuthorization{}, nil
 	})
 
 	canceled, cancel := context.WithCancel(ctx)
 	cancel()
-	_, err := integrations.NewRoutes().ForSend(canceled, env.DB.Scoped(fixtures.AcmeID), channels.Email, nil)
+	_, err := integrations.NewRoutes().ForSend(canceled, scoped.New(env.DB, fixtures.AcmeID), channels.Email, nil)
 	require.ErrorIs(t, err, context.Canceled)
 	require.NotErrorIs(t, err, messaging.ErrNoProvider)
 
 	// The default email Integration of Acme as stored, with its sealed config swapped for one that does not open.
-	integ, err := integrations.NewRoutes().ForSend(ctx, env.DB.Scoped(fixtures.AcmeID), channels.Email, nil)
+	integ, err := integrations.NewRoutes().ForSend(ctx, scoped.New(env.DB, fixtures.AcmeID), channels.Email, nil)
 	require.NoError(t, err)
 	integ.ConfigEncrypted = "not-a-ciphertext"
-	_, err = resolver.EmailSender(ctx, env.DB.Scoped(fixtures.AcmeID), integ)
+	_, err = resolver.EmailSender(ctx, scoped.New(env.DB, fixtures.AcmeID), integ)
 	assert.ErrorContains(t, err, "decrypt integration")
 }

@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -22,7 +23,7 @@ var ErrPostalAddressRequired = validation.Conflict("outbound: the workspace has 
 // RequirePostalAddress refuses to arm marketing email on ch while the Workspace of s has no postal
 // address (ErrPostalAddressRequired). Only email carries the address: the other Channels are never
 // refused.
-func (m *Module) RequirePostalAddress(ctx context.Context, s *ent.Scoped, ch channels.Channel) error {
+func (m *Module) RequirePostalAddress(ctx context.Context, s *scoped.Scoped, ch channels.Channel) error {
 	switch ch {
 	case channels.Email:
 		ws, err := s.Workspace(ctx)
@@ -40,7 +41,7 @@ func (m *Module) RequirePostalAddress(ctx context.Context, s *ent.Scoped, ch cha
 // PostalAddressMissing reports whether the Workspace ws, whose scope s is, has an email Integration
 // and no postal address: its marketing email cannot be armed until a person sets one (ADR 0156). A
 // Workspace that sends no email needs none.
-func (m *Module) PostalAddressMissing(ctx context.Context, s *ent.Scoped, ws *ent.Workspace) (bool, error) {
+func (m *Module) PostalAddressMissing(ctx context.Context, s *scoped.Scoped, ws *ent.Workspace) (bool, error) {
 	if workspaces.HasPostalAddress(ws) {
 		return false, nil
 	}
@@ -49,7 +50,7 @@ func (m *Module) PostalAddressMissing(ctx context.Context, s *ent.Scoped, ws *en
 
 // Armable refuses to arm marketing sends of content through the Integration integrationID (nil: the
 // Channel's default) that could not go out, with the first refusal of ArmingChecks.
-func (m *Module) Armable(ctx context.Context, l *ent.WorkspaceLocked, content Content, integrationID *int64) error {
+func (m *Module) Armable(ctx context.Context, l *scoped.WorkspaceLocked, content Content, integrationID *int64) error {
 	for _, check := range m.ArmingChecks(ctx, l, ArmingChecksInput{Content: content, IntegrationID: integrationID}) {
 		if err := check(); err != nil {
 			return err
@@ -77,7 +78,7 @@ type ArmingChecksInput struct {
 // one, and one that stops at the first calls Armable. What each message says is its content's to
 // check (Content.CheckWritten). A caller whose own rule sits between the route and the From passes
 // it as in.Between, and it runs there.
-func (m *Module) checks(ctx context.Context, s *ent.Scoped, in ArmingChecksInput, check func(emailaddress.Address, string) error) []func() error {
+func (m *Module) checks(ctx context.Context, s *scoped.Scoped, in ArmingChecksInput, check func(emailaddress.Address, string) error) []func() error {
 	var route Route
 	ch := in.Content.Channel()
 	checks := make([]func() error, 0, 4+len(in.Between))

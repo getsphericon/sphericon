@@ -11,6 +11,7 @@ import (
 	"context"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/topics"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/topics/topicsunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/removalcheck"
@@ -37,9 +38,9 @@ func New(bus *events.Bus, check *removalcheck.Module, catalogue *topics.Module) 
 // the archive run in one transaction under the Workspace's lock (ADR 0099), which giving an
 // Automation a Topic, publishing one and scheduling a Broadcast take too, so none of them starts to send under the Topic
 // between the check and the archive.
-func (u *UseCase) Archive(ctx context.Context, s *ent.Scoped, id int64) (*ent.Topic, error) {
+func (u *UseCase) Archive(ctx context.Context, s *scoped.Scoped, id int64) (*ent.Topic, error) {
 	var archived *ent.Topic
-	err := u.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked) error {
+	err := u.bus.WithinWorkspaceLockTx(ctx, s, func(wl *scoped.WorkspaceLocked) error {
 		if err := u.check.Topic(ctx, wl, id); err != nil {
 			return err
 		}

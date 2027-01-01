@@ -8,6 +8,7 @@ import (
 	"log/slog"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/approval"
@@ -76,7 +77,7 @@ type TransactionalRequest struct {
 // and the send record (ADR 0015). It returns the Outbound message as it stands after the send. The
 // outcome is closed: a Transactional request is never rate limited or deferred (ADR 0023), so a
 // Deferral that comes back is an ErrTransactionalInvariant.
-func (m *Module) SendTransactional(ctx context.Context, s *ent.Scoped, req TransactionalRequest) (*ent.OutboundMessage, error) {
+func (m *Module) SendTransactional(ctx context.Context, s *scoped.Scoped, req TransactionalRequest) (*ent.OutboundMessage, error) {
 	dest := destination(req.Destination)
 	if dest == "" {
 		return nil, ErrTransactionalEmptyDestination

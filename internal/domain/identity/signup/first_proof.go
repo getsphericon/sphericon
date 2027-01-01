@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/identity/invitations"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
@@ -80,7 +81,7 @@ func (m *FirstProof) afterProofIn(ctx context.Context, tx *ent.Client, u *ent.Us
 		return nil, err
 	}
 	for _, ms := range held {
-		if err := m.tokens.RevokeOfUser(ctx, tx.Scoped(ms.WorkspaceID), u.ID); err != nil {
+		if err := m.tokens.RevokeOfUser(ctx, scoped.New(tx, ms.WorkspaceID), u.ID); err != nil {
 			return nil, err
 		}
 	}
@@ -104,7 +105,7 @@ func (m *FirstProof) dropAddedSinceIn(ctx context.Context, tx *ent.Client, userI
 		return err
 	}
 	for _, ms := range held {
-		if err := m.tokens.RevokeOfUserSince(ctx, tx.Scoped(ms.WorkspaceID), userID, since); err != nil {
+		if err := m.tokens.RevokeOfUserSince(ctx, scoped.New(tx, ms.WorkspaceID), userID, since); err != nil {
 			return err
 		}
 	}

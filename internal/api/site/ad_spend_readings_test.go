@@ -22,6 +22,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/analyticsremoval"
 	"github.com/getsphericon/sphericon/ent/connectionsyncrun"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/sending/adspendreadings"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
@@ -43,7 +44,7 @@ import (
 func (e *reachEnv) readSpend(ctx context.Context, readingID int64) jobrun.Outcome {
 	ctx = providerexecutor.InWorkers(ctx, jobkind.QueueStreamReads, jobs.Queues()[jobkind.QueueStreamReads].MaxWorkers)
 	// test writes: the job is the operation under test
-	return testhelper.Module[*adspendreadings.Module](e.TestEnv).Read(ctx, e.DB.Scoped(fixtures.AdspendID), readingID)
+	return testhelper.Module[*adspendreadings.Module](e.TestEnv).Read(ctx, scoped.New(e.DB, fixtures.AdspendID), readingID)
 }
 
 // day is the calendar day of the fixtures that far from the one they were loaded on, as the platform writes it.
@@ -77,7 +78,7 @@ func (e *reachEnv) spendReading(t *testing.T, id int64) *ent.AdSpendReading {
 // spendRows are the stored rows of Adspend as "day name amount", the oldest first.
 func (e *reachEnv) spendRows(t *testing.T, where ...predicate.AdSpend) []string {
 	t.Helper()
-	rows, err := e.DB.Scoped(fixtures.AdspendID).AdSpend().Query().Where(where...).
+	rows, err := scoped.New(e.DB, fixtures.AdspendID).AdSpend().Query().Where(where...).
 		Order(ent.Asc(entadspend.FieldDay, entadspend.FieldCampaignName)).All(t.Context())
 	require.NoError(t, err)
 	today, err := time.Parse(time.DateOnly, e.day(0))
@@ -847,7 +848,7 @@ func TestAdSpendReadGoesByTheChoice(t *testing.T) {
 func TestAdSpendReplacedIsRemovedFromAWarehouseToo(t *testing.T) {
 	env := newReachEnv(t)
 	env.platform.SetSpend(env.spentAs("302", "Summer", -2))
-	replaced, err := env.DB.Scoped(fixtures.AdspendID).AdSpend().Query().Where(entadspend.CampaignName("Summer")).OnlyID(t.Context())
+	replaced, err := scoped.New(env.DB, fixtures.AdspendID).AdSpend().Query().Where(entadspend.CampaignName("Summer")).OnlyID(t.Context())
 	require.NoError(t, err)
 
 	outcome := env.readSpend(t.Context(), fixtures.AdSpendReadingAdspendReplacesID)

@@ -13,6 +13,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/integration"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -23,7 +24,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
-func reload(t *testing.T, s *ent.Scoped, id int64) *ent.Integration {
+func reload(t *testing.T, s *scoped.Scoped, id int64) *ent.Integration {
 	t.Helper()
 	row, err := s.Integration().QueryWithDiscarded().Where(integration.ID(id)).
 		WithProviderState().WithConnection(func(q *ent.ConnectionQuery) { q.WithProviderState() }).Only(t.Context())
@@ -32,14 +33,14 @@ func reload(t *testing.T, s *ent.Scoped, id int64) *ent.Integration {
 }
 
 // accountOf is the id of the Connection Integration id sends through.
-func accountOf(t *testing.T, s *ent.Scoped, id int64) int64 {
+func accountOf(t *testing.T, s *scoped.Scoped, id int64) int64 {
 	t.Helper()
 	return *reload(t, s, id).ConnectionID
 }
 
 // refreshQuota refreshes the provider quota of Integration id, read afresh, through m and fails the
 // test on an error.
-func refreshQuota(t *testing.T, m *integrations.EmailProvider, s *ent.Scoped, id int64) {
+func refreshQuota(t *testing.T, m *integrations.EmailProvider, s *scoped.Scoped, id int64) {
 	t.Helper()
 	// test writes: RefreshQuota is the operation under test: every caller asserts the stored quota it wrote
 	err := m.RefreshQuota(t.Context(), s, accountOf(t, s, id))
@@ -48,7 +49,7 @@ func refreshQuota(t *testing.T, m *integrations.EmailProvider, s *ent.Scoped, id
 
 func TestRefreshQuotaStoresTheProviderValuesAndFeedsTheCeiling(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	ses := env.SES
 	ses.SetQuota(messaging.Quota{PerSecond: new(14), PerDay: new(50000)})
 
@@ -63,7 +64,7 @@ func TestRefreshQuotaStoresTheProviderValuesAndFeedsTheCeiling(t *testing.T) {
 	assert.Equal(t, providerlimit.Value{Limit: new(14), Source: providerlimit.SourceProvider}, eff.PerSecond)
 
 	// A manual value below the provider's wins as a value.
-	quotas := env.DB.Scoped(fixtures.DomQuotasID)
+	quotas := scoped.New(env.DB, fixtures.DomQuotasID)
 	refreshQuota(t, testhelper.Module[*integrations.EmailProvider](env), quotas, fixtures.IntegrationQuotasPerSecondID)
 	eff = providerlimit.EffectiveOf(reload(t, quotas, fixtures.IntegrationQuotasPerSecondID))
 	assert.Equal(t, providerlimit.Value{Limit: new(5), Source: providerlimit.SourceManual}, eff.PerSecond)
@@ -71,7 +72,7 @@ func TestRefreshQuotaStoresTheProviderValuesAndFeedsTheCeiling(t *testing.T) {
 
 func TestRefreshQuotaFailureKeepsManualOrUnlimitedAndRecordsAWarning(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.DomQuotasID)
+	s := scoped.New(env.DB, fixtures.DomQuotasID)
 	ses := env.SES
 	ses.SetQuotaErr(errors.New("AccessDenied: ses:GetSendQuota"))
 
@@ -100,7 +101,7 @@ func TestOnlyAQuotaTheApplicationFailedToReadIsLogged(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
-			s := env.DB.Scoped(fixtures.AcmeID)
+			s := scoped.New(env.DB, fixtures.AcmeID)
 			env.SES.SetQuotaErr(tc.err)
 			var logs bytes.Buffer
 			previous := slog.Default()
@@ -118,7 +119,7 @@ func TestOnlyAQuotaTheApplicationFailedToReadIsLogged(t *testing.T) {
 
 func TestRefreshQuotaKeepsTheMomentOfTheFirstFailure(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	ses := env.SES
 	ses.SetQuotaErr(errors.New("AccessDenied"))
 	module := testhelper.Module[*integrations.EmailProvider](env)
@@ -135,7 +136,7 @@ func TestRefreshQuotaKeepsTheMomentOfTheFirstFailure(t *testing.T) {
 
 func TestRefreshQuotaSuccessAfterFailureClearsTheWarning(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	ses := env.SES
 	ses.SetQuotaErr(errors.New("AccessDenied"))
 	module := testhelper.Module[*integrations.EmailProvider](env)
@@ -155,7 +156,7 @@ func TestRefreshQuotaSuccessAfterFailureClearsTheWarning(t *testing.T) {
 
 func TestRefreshQuotaFailureKeepsTheLastKnownProviderValues(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	ses := env.SES
 	ses.SetQuota(messaging.Quota{PerSecond: new(14), PerDay: new(50000)})
 	module := testhelper.Module[*integrations.EmailProvider](env)
@@ -173,7 +174,7 @@ func TestRefreshQuotaFailureKeepsTheLastKnownProviderValues(t *testing.T) {
 // read before it limits the account any more, and the limit set by hand is what is left.
 func TestRefreshQuotaOfAProviderThatTellsNoneEndsTheFailureAndTheKnownQuota(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.DomQuotasID)
+	s := scoped.New(env.DB, fixtures.DomQuotasID)
 	module := testhelper.Module[*integrations.EmailProvider](env)
 	env.SES.SetQuota(messaging.Quota{PerSecond: new(14), PerDay: new(500), Enforcement: providers.EnforcementProbation, Sandbox: true})
 	refreshQuota(t, module, s, fixtures.IntegrationQuotasPerDayID)
@@ -198,7 +199,7 @@ func TestRefreshQuotaOfAProviderThatTellsNoneEndsTheFailureAndTheKnownQuota(t *t
 
 func TestRefreshQuotaIgnoresProvidersThatCannotReportOne(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 
 	refreshQuota(t, testhelper.Module[*integrations.EmailProvider](env), s, fixtures.IntegrationAcmeDefaultID)
 
@@ -209,7 +210,7 @@ func TestRefreshQuotaIgnoresProvidersThatCannotReportOne(t *testing.T) {
 
 func TestRefreshQuotaClearsAProviderValueTheProviderStoppedReporting(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	ses := env.SES
 	module := testhelper.Module[*integrations.EmailProvider](env)
 	ses.SetQuota(messaging.Quota{PerSecond: new(14), PerDay: new(50000)})
@@ -231,7 +232,7 @@ func TestRefreshQuotaClearsAProviderValueTheProviderStoppedReporting(t *testing.
 
 func TestRefreshQuotaReturnsAnErrorWhenTheStoredConfigCannotBeRead(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	ses := env.SES
 	ses.SetQuota(messaging.Quota{PerSecond: new(14), PerDay: new(50000)})
 	// test writes: a stored config that is no ciphertext is the case under test; as a fixture row it would break every test that reads all stored secrets (re-encryption)
@@ -248,7 +249,7 @@ func TestRefreshQuotaReturnsAnErrorWhenTheStoredConfigCannotBeRead(t *testing.T)
 
 func TestRefreshQuotaStoresTheAccountStanding(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	ses := env.SES
 	module := testhelper.Module[*integrations.EmailProvider](env)
 	ses.SetQuota(messaging.Quota{Enforcement: providers.EnforcementProbation, Sandbox: true})
@@ -267,7 +268,7 @@ func TestRefreshQuotaStoresTheAccountStanding(t *testing.T) {
 
 func TestRefreshQuotaClearsTheStandingWhenTheAccountRecovers(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	ses := env.SES
 	module := testhelper.Module[*integrations.EmailProvider](env)
 	ses.SetQuota(messaging.Quota{Enforcement: providers.EnforcementShutdown, Sandbox: true})
@@ -283,7 +284,7 @@ func TestRefreshQuotaClearsTheStandingWhenTheAccountRecovers(t *testing.T) {
 
 func TestRefreshQuotaFailureKeepsTheLastKnownStanding(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	ses := env.SES
 	module := testhelper.Module[*integrations.EmailProvider](env)
 	ses.SetQuota(messaging.Quota{Enforcement: providers.EnforcementShutdown, Sandbox: true})
@@ -333,7 +334,7 @@ func TestRefreshQuotaReturnsAWriteItCannotMake(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
-			s := env.DB.Scoped(fixtures.AcmeID)
+			s := scoped.New(env.DB, fixtures.AcmeID)
 			ses := env.SES
 			ses.SetQuota(messaging.Quota{PerSecond: new(14)})
 			ses.SetQuotaErr(tc.lookupErr)
@@ -350,7 +351,7 @@ func TestRefreshQuotaReturnsAWriteItCannotMake(t *testing.T) {
 // quota: nothing is written.
 func TestRefreshQuotaReturnsAConfigTheProviderCannotBuildFrom(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	sealed, err := env.Cipher.Encrypt([]byte(`{"providerId":"ses","address":"not an address"}`))
 	require.NoError(t, err)
 	// test writes: a config no save leaves, which the read under test meets

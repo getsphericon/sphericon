@@ -15,6 +15,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	entorganizationrole "github.com/getsphericon/sphericon/ent/organizationrole"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
@@ -41,7 +42,7 @@ type TokenWorkspaceInput struct {
 	Name       string
 	OwnerEmail *string
 	MadeByID   *int64
-	Also       func(context.Context, *ent.Scoped) error
+	Also       func(context.Context, *scoped.Scoped) error
 }
 
 // CreateWorkspaceByToken creates a Workspace in the caller's Organization by the rules of the
@@ -87,7 +88,7 @@ func (m *Module) CreateWorkspaceByToken(ctx context.Context, c Caller, in TokenW
 				return err
 			}
 		}
-		s, err := m.bus.JoinIn(tx, m.bus.Act(tx.Scoped(created.ID), c.Actor))
+		s, err := m.bus.JoinIn(tx, m.bus.Act(scoped.New(tx, created.ID), c.Actor))
 		if err != nil {
 			return err
 		}
@@ -211,7 +212,7 @@ func (m *Module) Workspace(ctx context.Context, id, workspaceID int64) (*ent.Wor
 
 // ScopeOf is the scope of the live Workspace workspaceID of the caller's Organization, acting as
 // the caller (memberships.OrganizationScope); ErrWorkspaceNotFound for any other.
-func (m *Module) ScopeOf(ctx context.Context, c Caller, workspaceID int64) (*ent.Scoped, error) {
+func (m *Module) ScopeOf(ctx context.Context, c Caller, workspaceID int64) (*scoped.Scoped, error) {
 	s, err := m.memberships.OrganizationScope(ctx, c.Owner(), workspaceID)
 	if errors.Is(err, workspaces.ErrNotFound) {
 		return nil, ErrWorkspaceNotFound
@@ -221,7 +222,7 @@ func (m *Module) ScopeOf(ctx context.Context, c Caller, workspaceID int64) (*ent
 
 // ScopesOf is the scopes of the Workspaces ids of the caller's Organization that are not erased
 // (memberships.OrganizationScopes); ErrWorkspaceNotFound when one is not.
-func (m *Module) ScopesOf(ctx context.Context, c Caller, ids []int64) ([]*ent.Scoped, error) {
+func (m *Module) ScopesOf(ctx context.Context, c Caller, ids []int64) ([]*scoped.Scoped, error) {
 	scopes, err := m.memberships.OrganizationScopes(ctx, c.Owner(), ids)
 	if errors.Is(err, workspaces.ErrNotFound) {
 		return nil, ErrWorkspaceNotFound

@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/resultcredit"
+	"github.com/getsphericon/sphericon/ent/scoped"
 )
 
 // chunk bounds how many ids go into one IN (...) list, well below the driver's bind-parameter limit.
@@ -27,7 +28,7 @@ func New() *Module { return &Module{} }
 // EraseEventCredits removes the credits of the Events which matches: those an Erasure deletes or
 // anonymizes. Run it in the Erasure's transaction, before the Events lose what they are matched by.
 // The credits of the Contact's own go with its row besides.
-func (m *Module) EraseEventCredits(ctx context.Context, s *ent.Scoped, which predicate.Event) error {
+func (m *Module) EraseEventCredits(ctx context.Context, s *scoped.Scoped, which predicate.Event) error {
 	// The Events are held first: a credit being made of one holds it FOR SHARE, so it has committed
 	// by now, and the delete below reads it.
 	ids, err := s.Event().Query().Where(which).Order(ent.Asc(event.FieldID)).ForUpdate().IDs(ctx)

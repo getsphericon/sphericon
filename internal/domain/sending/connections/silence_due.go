@@ -9,13 +9,14 @@ import (
 	entconnection "github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
 	"github.com/getsphericon/sphericon/ent/integration"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/silence"
 )
 
 // SilencesToSettle lists, oldest first, up to batch silences of every Workspace that SettleSilence
 // has something to do with: lapsed, or due to be told, with the boundaries of silence.Silence. The
 // read crosses Workspaces, so it takes the job's raw client.
-func (m *Module) SilencesToSettle(ctx context.Context, client *ent.Unscoped, batch int) ([]*ent.ConnectionProviderState, error) {
+func (m *Module) SilencesToSettle(ctx context.Context, client *scoped.Unscoped, batch int) ([]*ent.ConnectionProviderState, error) {
 	now := m.now()
 	lapsed := now.Add(-silence.Lapse)
 	heardFor := func(s *sql.Selector) {

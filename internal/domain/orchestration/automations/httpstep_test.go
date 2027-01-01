@@ -11,6 +11,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -42,7 +43,7 @@ func TestDryRunEscapesAHostileContactNameAndKeepsTheStructure(t *testing.T) {
 	m := testhelper.Module[*automations.Module](env)
 	ctx := t.Context()
 
-	res, err := m.DryRun(ctx, env.DB.Scoped(fixtures.BabelID), fixtures.ContactHostileQuotesID, slackBody)
+	res, err := m.DryRun(ctx, scoped.New(env.DB, fixtures.BabelID), fixtures.ContactHostileQuotesID, slackBody)
 	require.NoError(t, err)
 	require.Empty(t, res.ErrorKind)
 
@@ -55,7 +56,7 @@ func TestDryRunEscapesAHostileContactNameAndKeepsTheStructure(t *testing.T) {
 func TestDryRunNamesTheErrorKindOfAnInvalidBody(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*automations.Module](env)
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 
 	res, err := m.DryRun(t.Context(), acme, fixtures.ContactAliceID, `{"n": {{ missing }}}`)
 	require.NoError(t, err)
@@ -70,14 +71,14 @@ func TestDryRunNamesTheErrorKindOfAnInvalidBody(t *testing.T) {
 func TestDryRunOfAContactOfAnotherWorkspaceIsNotFound(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*automations.Module](env)
-	_, err := m.DryRun(t.Context(), env.DB.Scoped(fixtures.GlobexID), fixtures.ContactAliceID, slackBody)
+	_, err := m.DryRun(t.Context(), scoped.New(env.DB, fixtures.GlobexID), fixtures.ContactAliceID, slackBody)
 	assert.ErrorIs(t, err, automations.ErrContactNotFound)
 }
 
 func TestSavingRefusesAnHTTPStepThatCannotBeSent(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*automations.Module](env)
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	ctx := t.Context()
 
 	headers := func(n int) []httpspec.Header {
@@ -144,7 +145,7 @@ func TestSavingRefusesAnHTTPStepThatCannotBeSent(t *testing.T) {
 func TestStoredHTTPStepHoldsNoPlaintextAndAnEditKeepsTheSecrets(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*automations.Module](env)
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	ctx := t.Context()
 
 	step := httpStep("https://hooks.slack.com/services/T000/SECRETPATH")
@@ -208,7 +209,7 @@ func TestStoredHTTPStepHoldsNoPlaintextAndAnEditKeepsTheSecrets(t *testing.T) {
 func TestAnHTTPStepWithAnUnknownIDKeepsNoStoredSecret(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*automations.Module](env)
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	ctx := t.Context()
 	id := int64(fixtures.AutomationNotifySlackID)
 

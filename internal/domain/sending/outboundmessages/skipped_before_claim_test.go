@@ -11,6 +11,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -55,7 +56,7 @@ type answer struct {
 
 // sendAgainAround sends req once more through m when the first Outbound message is written: right
 // after its insert when afterIt, else right before it. It hands over what that second send answered.
-func sendAgainAround(env *testhelper.TestEnv, m *outboundmessages.Module, s *ent.Scoped, req outboundmessages.Request, afterIt bool) <-chan answer {
+func sendAgainAround(env *testhelper.TestEnv, m *outboundmessages.Module, s *scoped.Scoped, req outboundmessages.Request, afterIt bool) <-chan answer {
 	second := make(chan answer, 1)
 	done := false
 	sendAgain := func(ctx context.Context, tx *ent.Client) {
@@ -63,7 +64,7 @@ func sendAgainAround(env *testhelper.TestEnv, m *outboundmessages.Module, s *ent
 		// The decision and its outcome now share a transaction. Reading through the
 		// outer client here would wait for the very insert this hook is holding.
 		// test writes: the second Send is the writer raced against the first: the callers assert the answers
-		res, err := m.Send(ctx, tx.Scoped(s.WorkspaceID()), req)
+		res, err := m.Send(ctx, scoped.New(tx, s.WorkspaceID()), req)
 		second <- answer{res, err}
 	}
 	onOutboundMutation(env, func(ctx context.Context, mu *ent.OutboundMessageMutation, next ent.Mutator) (ent.Value, error) {
@@ -88,7 +89,7 @@ func TestASendSkippedBeforeTheClaimWritesItsDecidedMessageFirst(t *testing.T) {
 	for name, tc := range skippedSends {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
-			s := env.DB.Scoped(fixtures.AcmeID)
+			s := scoped.New(env.DB, fixtures.AcmeID)
 			m := newModule(env)
 			req := toContact(t, env, "skipped-first:"+name, tc.contactID)
 			second := sendAgainAround(env, m, s, req, true)
@@ -119,7 +120,7 @@ func TestTwoSendsRacingToASkippedDecisionLeaveOneRow(t *testing.T) {
 	for name, tc := range skippedSends {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
-			s := env.DB.Scoped(fixtures.AcmeID)
+			s := scoped.New(env.DB, fixtures.AcmeID)
 			m := newModule(env)
 			req := toContact(t, env, "skipped-race:"+name, tc.contactID)
 			second := sendAgainAround(env, m, s, req, false)
@@ -143,7 +144,7 @@ func TestTwoSendsRacingToASkippedDecisionLeaveOneRow(t *testing.T) {
 func TestASkippedDecisionAdoptsAPendingClaimFirst(t *testing.T) {
 	env, clock := setupAtStaleClaim(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	const key = "transactional:fixture-stale-claim"
 	req := transactional(key, suppressd)
 	claimedAt := byKey(t, env, key).ClaimedAt
@@ -166,10 +167,10 @@ func TestASkippedDecisionAdoptsAPendingClaimFirst(t *testing.T) {
 // no row is left under the key.
 func TestASkippedDecisionOfAStoppedSourceWritesNoRow(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	req := toContact(t, env, "skipped-stopped", fixtures.ContactBobID)
 	stoppedAt := time.Now().Add(-time.Minute)
-	req.Stopped = func(context.Context, *ent.Scoped) (*time.Time, error) { return &stoppedAt, nil }
+	req.Stopped = func(context.Context, *scoped.Scoped) (*time.Time, error) { return &stoppedAt, nil }
 
 	res, err := newModule(env).Send(t.Context(), s, req)
 	require.NoError(t, err)
@@ -185,7 +186,7 @@ func TestASkippedDecisionOfAStoppedSourceWritesNoRow(t *testing.T) {
 func TestASendSkippedBeforeTheClaimKeepsItsWait(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	automation := env.Unscoped.Automation.GetX(ctx, fixtures.AutomationWelcomeSeriesID)
 	run := env.Unscoped.AutomationRun.GetX(ctx, fixtures.AutomationRunWelcomeCompletedID)
 	c := env.Unscoped.Contact.GetX(ctx, fixtures.ContactJobsNoEmailID)

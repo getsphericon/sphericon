@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
@@ -30,7 +31,7 @@ func (m *Module) SettingsTargets(ctx context.Context) map[providers.ID]SettingsT
 
 // SettingsPage reads the next kept Connections after the id, across Workspaces, of the Providers a
 // review has targets for (integrations.Module.ReviewSettings).
-func (*Module) SettingsPage(ctx context.Context, u *ent.Unscoped, targets map[providers.ID]SettingsTarget, after int64) ([]*ent.Connection, error) {
+func (*Module) SettingsPage(ctx context.Context, u *scoped.Unscoped, targets map[providers.ID]SettingsTarget, after int64) ([]*ent.Connection, error) {
 	return u.Connection.Query().
 		Where(connection.IDGT(after), connection.ProviderIDIn(slices.Collect(maps.Keys(targets))...), connection.DiscardedAtIsNil()).
 		Order(ent.Asc(connection.FieldID)).Limit(reviewPage).

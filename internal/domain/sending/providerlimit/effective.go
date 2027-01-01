@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/handedover"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
@@ -345,13 +346,13 @@ const window = 24 * time.Hour
 // Module reads the limits as a user is shown them: the sends of the last 24 hours and the ceilings
 // they count against, at the clock.
 type Module struct {
-	unscoped *ent.Unscoped
+	unscoped *scoped.Unscoped
 	now      func() time.Time
 }
 
 // New builds the reads; unscoped is the access across Workspaces of the read of several Workspaces' sends at once
 // (SentLast24hOf), and now is the clock the last 24 hours end at.
-func New(unscoped *ent.Unscoped, now func() time.Time) *Module {
+func New(unscoped *scoped.Unscoped, now func() time.Time) *Module {
 	return &Module{unscoped: unscoped, now: now}
 }
 
@@ -375,7 +376,7 @@ type sentBy struct {
 // every Outbound message the provider accepted or may have accepted (Unconfirmed, ADR 0245),
 // Transactional included, because that is what the provider's own quota sees. connectionIDs narrow the
 // count to those Connections' senders, discarded ones included; none counts every Connection.
-func (m *Module) Usage(ctx context.Context, s *ent.Scoped, connectionIDs ...int64) (map[int64]int, error) {
+func (m *Module) Usage(ctx context.Context, s *scoped.Scoped, connectionIDs ...int64) (map[int64]int, error) {
 	counted := []predicate.OutboundMessage{
 		m.handedOverInWindow(),
 		outboundmessage.IntegrationIDNotNil(),

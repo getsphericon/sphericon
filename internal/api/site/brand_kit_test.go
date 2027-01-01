@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/ent/broadcastvariant"
 	"github.com/getsphericon/sphericon/ent/emailtemplate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -34,7 +35,7 @@ var starterNames = []string{"Welcome", "Receipt", "Digest", "One button"}
 // startersOf are the Templates of the Workspace with a starter's name, in the order they were made.
 func startersOf(t *testing.T, env *testhelper.TestEnv, workspaceID int64) []*ent.EmailTemplate {
 	t.Helper()
-	starters, err := env.DB.Scoped(workspaceID).EmailTemplate().Query().
+	starters, err := scoped.New(env.DB, workspaceID).EmailTemplate().Query().
 		Where(emailtemplate.NameIn(starterNames...)).Order(ent.Asc(emailtemplate.FieldID)).All(t.Context())
 	require.NoError(t, err)
 	return starters
@@ -43,7 +44,7 @@ func startersOf(t *testing.T, env *testhelper.TestEnv, workspaceID int64) []*ent
 // templateIDsOf are the ids of the Workspace's Templates.
 func templateIDsOf(t *testing.T, env *testhelper.TestEnv, workspaceID int64) []int64 {
 	t.Helper()
-	ids, err := env.DB.Scoped(workspaceID).EmailTemplate().Query().IDs(t.Context())
+	ids, err := scoped.New(env.DB, workspaceID).EmailTemplate().Query().IDs(t.Context())
 	require.NoError(t, err)
 	return ids
 }
@@ -56,7 +57,7 @@ func lintCodes(findings []siteapi.LintFinding) []siteapi.LintCode {
 // assertBrandKitStored asserts that the Workspace's stored Brand kit holds what the form says.
 func assertBrandKitStored(t *testing.T, env *testhelper.TestEnv, workspaceID int64, want *siteapi.SiteSaveBrandKitInput) {
 	t.Helper()
-	stored, err := env.DB.Scoped(workspaceID).BrandKit().Query().Only(t.Context())
+	stored, err := scoped.New(env.DB, workspaceID).BrandKit().Query().Only(t.Context())
 	require.NoError(t, err)
 	assert.Equal(t, string(want.AccentColor), stored.AccentColor)
 	assert.Equal(t, string(want.TextColor), stored.TextColor)
@@ -197,7 +198,7 @@ func TestSiteBrandKitLaterSaveChangesNoMessageAlreadyWritten(t *testing.T) {
 	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	params := siteapi.SiteBrandKitSaveParams{WorkspaceID: eid(fixtures.AcmeID)}
 	form := fakeBrandKitForm(gofakeit.New(1))
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	templates := asText(t, acme.EmailTemplate().Query().Order(ent.Asc(emailtemplate.FieldID)).AllX(t.Context()))
 	variants := asText(t, acme.BroadcastVariant().Query().Order(ent.Asc(broadcastvariant.FieldID)).AllX(t.Context()))
 	versions := asText(t, acme.AutomationVersion().Query().Order(ent.Asc(automationversion.FieldID)).AllX(t.Context()))
@@ -331,7 +332,7 @@ func TestSiteBrandKitSaveRefusesAURLThatCannotBeWrittenIntoAMessage(t *testing.T
 
 			refusal := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 			assert.Equal(t, []string{tc.field}, slices.Collect(maps.Keys(refusal.Fields)))
-			kits := env.DB.Scoped(fixtures.VandelayID).BrandKit().Query().IDsX(t.Context())
+			kits := scoped.New(env.DB, fixtures.VandelayID).BrandKit().Query().IDsX(t.Context())
 			assert.Empty(t, kits, "a refused save stores nothing")
 		})
 	}
@@ -349,7 +350,7 @@ func TestSiteBrandKitSaveRefusesAnInvalidFooterOnItsOwnField(t *testing.T) {
 
 	refusal := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Equal(t, []string{"footer[1].type"}, slices.Collect(maps.Keys(refusal.Fields)))
-	kits := env.DB.Scoped(fixtures.VandelayID).BrandKit().Query().IDsX(t.Context())
+	kits := scoped.New(env.DB, fixtures.VandelayID).BrandKit().Query().IDsX(t.Context())
 	assert.Empty(t, kits)
 }
 
@@ -365,7 +366,7 @@ func TestSiteBrandKitSaveRefusesLiquidTypedIntoTheFooter(t *testing.T) {
 
 	refusal := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, refusal.Fields["footer[0].content[0].text"], "insert a variable instead")
-	kits := env.DB.Scoped(fixtures.VandelayID).BrandKit().Query().IDsX(t.Context())
+	kits := scoped.New(env.DB, fixtures.VandelayID).BrandKit().Query().IDsX(t.Context())
 	assert.Empty(t, kits)
 }
 
@@ -391,7 +392,7 @@ func TestSiteBrandKitFirstSaveRefusesAFooterWhoseLiquidCannotBeRendered(t *testi
 			refusal := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 			assert.Equal(t, []string{"footer"}, slices.Collect(maps.Keys(refusal.Fields)))
 			assert.Contains(t, refusal.Fields["footer"], tc.reason)
-			kits := env.DB.Scoped(fixtures.VandelayID).BrandKit().Query().IDsX(t.Context())
+			kits := scoped.New(env.DB, fixtures.VandelayID).BrandKit().Query().IDsX(t.Context())
 			assert.Empty(t, kits)
 			templates := templateIDsOf(t, env, fixtures.VandelayID)
 			assert.Equal(t, []int64{fixtures.TemplateVandelayID}, templates)
@@ -547,7 +548,7 @@ func TestSiteBrandKitRecreateLeavesTheTemplatesThereAre(t *testing.T) {
 	env := testhelper.Setup(t)
 	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	params := siteapi.SiteBrandKitRecreateStarterTemplatesParams{WorkspaceID: eid(fixtures.AcmeID)}
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	before := asText(t, acme.EmailTemplate().Query().Order(ent.Asc(emailtemplate.FieldID)).AllX(t.Context()))
 
 	starters, err := john.SiteBrandKitRecreateStarterTemplates(t.Context(), params)

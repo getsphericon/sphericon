@@ -9,6 +9,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connectionsyncrun"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/domain/sending/syncedrecords"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
@@ -84,7 +85,7 @@ func FailureCode(cause error) syncrun.ErrorCode {
 
 // ListSyncRuns reads a page of a stream's runs, newest first, for a caller who may take what its
 // import brings.
-func (m *Module) ListSyncRuns(ctx context.Context, s *ent.Scoped, command StreamImportCommand, p pagination.Params) (pagination.Page[SyncRun], error) {
+func (m *Module) ListSyncRuns(ctx context.Context, s *scoped.Scoped, command StreamImportCommand, p pagination.Params) (pagination.Page[SyncRun], error) {
 	if err := m.requireAuthority(ctx, s, command); err != nil {
 		return pagination.Page[SyncRun]{}, err
 	}
@@ -93,7 +94,7 @@ func (m *Module) ListSyncRuns(ctx context.Context, s *ent.Scoped, command Stream
 
 // ListSyncRunsWithoutAuthority is ListSyncRuns for whoever the surface admitted: it asks nothing
 // about what the stream brings.
-func (m *Module) ListSyncRunsWithoutAuthority(ctx context.Context, s *ent.Scoped, target ImportTarget, p pagination.Params) (pagination.Page[SyncRun], error) {
+func (m *Module) ListSyncRunsWithoutAuthority(ctx context.Context, s *scoped.Scoped, target ImportTarget, p pagination.Params) (pagination.Page[SyncRun], error) {
 	var none pagination.Page[SyncRun]
 	id, streamID := target.ConnectionID, target.StreamID
 	row, state, err := m.readImportStream(ctx, s, id, streamID)
@@ -137,18 +138,18 @@ func readRun(run *ent.ConnectionSyncRun, waits bool) SyncRun {
 }
 
 // streamRuns are the runs of an Import stream. A table of a Warehouse feed may have the name of one.
-func streamRuns(s *ent.Scoped, target ImportTarget) *ent.ConnectionSyncRunQuery {
+func streamRuns(s *scoped.Scoped, target ImportTarget) *ent.ConnectionSyncRunQuery {
 	return runsOf(s, target, syncrun.Import, syncrun.Reconciliation)
 }
 
-func runsOf(s *ent.Scoped, target ImportTarget, kinds ...syncrun.Kind) *ent.ConnectionSyncRunQuery {
+func runsOf(s *scoped.Scoped, target ImportTarget, kinds ...syncrun.Kind) *ent.ConnectionSyncRunQuery {
 	return s.ConnectionSyncRun().Query().Where(
 		connectionsyncrun.ConnectionID(target.ConnectionID), connectionsyncrun.StreamID(target.StreamID), connectionsyncrun.KindIn(kinds...),
 	)
 }
 
 // latestRun is the stream's newest run of kind, nil when it has none.
-func latestRun(ctx context.Context, s *ent.Scoped, target ImportTarget, kind syncrun.Kind) (*ent.ConnectionSyncRun, error) {
+func latestRun(ctx context.Context, s *scoped.Scoped, target ImportTarget, kind syncrun.Kind) (*ent.ConnectionSyncRun, error) {
 	run, err := runsOf(s, target, kind).Order(ent.Desc(connectionsyncrun.FieldID)).First(ctx)
 	if ent.IsNotFound(err) {
 		return nil, nil
@@ -156,23 +157,23 @@ func latestRun(ctx context.Context, s *ent.Scoped, target ImportTarget, kind syn
 	return run, err
 }
 
-func createRun(ctx context.Context, s *ent.Scoped, target ImportTarget, kind syncrun.Kind, started time.Time) (*ent.ConnectionSyncRun, error) {
+func createRun(ctx context.Context, s *scoped.Scoped, target ImportTarget, kind syncrun.Kind, started time.Time) (*ent.ConnectionSyncRun, error) {
 	return s.ConnectionSyncRun().Create().SetConnectionID(target.ConnectionID).SetStreamID(target.StreamID).
 		SetKind(kind).SetRunState(syncrun.Running).SetStartedAt(started).Save(ctx)
 }
 
 // stopRun ends the stream's running run of kind short of its end.
-func stopRun(ctx context.Context, s *ent.Scoped, target ImportTarget, kind syncrun.Kind, at time.Time) error {
+func stopRun(ctx context.Context, s *scoped.Scoped, target ImportTarget, kind syncrun.Kind, at time.Time) error {
 	run, err := latestRun(ctx, s, target, kind)
 	if err != nil || run == nil || run.RunState != syncrun.Running {
 		return err
 	}
-	return moveRun(ctx, s, run, syncrun.Stopped, func(u *ent.ConnectionSyncRunScopedUpdate) { u.SetFinishedAt(at).ClearErrorCode() })
+	return moveRun(ctx, s, run, syncrun.Stopped, func(u *scoped.ConnectionSyncRunScopedUpdate) { u.SetFinishedAt(at).ClearErrorCode() })
 }
 
 // importRun is the import's latest run, or a new one begun at started when it has none: the sweep
 // removed that of an import that waited longer than a run is kept.
-func importRun(ctx context.Context, s *ent.Scoped, target ImportTarget, started *time.Time) (*ent.ConnectionSyncRun, error) {
+func importRun(ctx context.Context, s *scoped.Scoped, target ImportTarget, started *time.Time) (*ent.ConnectionSyncRun, error) {
 	run, err := latestRun(ctx, s, target, syncrun.Import)
 	if err != nil || run != nil {
 		return run, err
@@ -182,7 +183,7 @@ func importRun(ctx context.Context, s *ent.Scoped, target ImportTarget, started 
 
 // runImport puts the import into a run: a new one from the beginning, and otherwise the one that was
 // paused or failed, or a new one holding the counts so far when the sweep removed that.
-func (m *Module) runImport(ctx context.Context, s *ent.Scoped, target ImportTarget, progress importstream.Progress, fromBeginning bool) error {
+func (m *Module) runImport(ctx context.Context, s *scoped.Scoped, target ImportTarget, progress importstream.Progress, fromBeginning bool) error {
 	if fromBeginning {
 		if err := stopRun(ctx, s, target, syncrun.Import, m.now()); err != nil {
 			return err
@@ -194,14 +195,14 @@ func (m *Module) runImport(ctx context.Context, s *ent.Scoped, target ImportTarg
 	if err != nil {
 		return err
 	}
-	return moveRun(ctx, s, run, syncrun.Running, func(u *ent.ConnectionSyncRunScopedUpdate) {
+	return moveRun(ctx, s, run, syncrun.Running, func(u *scoped.ConnectionSyncRunScopedUpdate) {
 		u.ClearFinishedAt().ClearErrorCode().
 			SetCreated(progress.Created).SetUpdated(progress.Updated).SetSkipped(progress.Skipped).SetProcessed(progress.Processed)
 	})
 }
 
 // recordImportPage records the import's counts after a committed page, and its end.
-func (m *Module) recordImportPage(ctx context.Context, s *ent.Scoped, target ImportTarget, applied syncedrecords.Applied, complete bool) error {
+func (m *Module) recordImportPage(ctx context.Context, s *scoped.Scoped, target ImportTarget, applied syncedrecords.Applied, complete bool) error {
 	run, err := importRun(ctx, s, target, applied.StartedAt)
 	if err != nil {
 		return err
@@ -211,7 +212,7 @@ func (m *Module) recordImportPage(ctx context.Context, s *ent.Scoped, target Imp
 	if complete {
 		to = syncrun.Succeeded
 	}
-	return moveRun(ctx, s, run, to, func(u *ent.ConnectionSyncRunScopedUpdate) {
+	return moveRun(ctx, s, run, to, func(u *scoped.ConnectionSyncRunScopedUpdate) {
 		u.ClearErrorCode().
 			SetCreated(applied.Created).SetUpdated(applied.Updated).SetSkipped(applied.Skipped).SetProcessed(applied.Processed)
 		keepSkipped(u, applied.LastSkipped)
@@ -224,7 +225,7 @@ func (m *Module) recordImportPage(ctx context.Context, s *ent.Scoped, target Imp
 }
 
 // recordImportFailure records why a read of the import failed, and ends the run of one given up.
-func (m *Module) recordImportFailure(ctx context.Context, s *ent.Scoped, target ImportTarget, code syncrun.ErrorCode, givenUp bool) error {
+func (m *Module) recordImportFailure(ctx context.Context, s *scoped.Scoped, target ImportTarget, code syncrun.ErrorCode, givenUp bool) error {
 	run, err := latestRun(ctx, s, target, syncrun.Import)
 	if err != nil || run == nil {
 		return err
@@ -233,7 +234,7 @@ func (m *Module) recordImportFailure(ctx context.Context, s *ent.Scoped, target 
 	if givenUp {
 		to = syncrun.Failed
 	}
-	return moveRun(ctx, s, run, to, func(u *ent.ConnectionSyncRunScopedUpdate) {
+	return moveRun(ctx, s, run, to, func(u *scoped.ConnectionSyncRunScopedUpdate) {
 		u.SetErrorCode(code)
 		if givenUp {
 			u.SetFinishedAt(m.now())
@@ -244,17 +245,17 @@ func (m *Module) recordImportFailure(ctx context.Context, s *ent.Scoped, target 
 }
 
 // endImportRun ends the import's running run with a failure no retry of its own mends.
-func (m *Module) endImportRun(ctx context.Context, s *ent.Scoped, target ImportTarget, code syncrun.ErrorCode) error {
+func (m *Module) endImportRun(ctx context.Context, s *scoped.Scoped, target ImportTarget, code syncrun.ErrorCode) error {
 	run, err := latestRun(ctx, s, target, syncrun.Import)
 	if err != nil || run == nil || run.RunState != syncrun.Running {
 		return err
 	}
-	return moveRun(ctx, s, run, syncrun.Failed, func(u *ent.ConnectionSyncRunScopedUpdate) { u.SetErrorCode(code).SetFinishedAt(m.now()) })
+	return moveRun(ctx, s, run, syncrun.Failed, func(u *scoped.ConnectionSyncRunScopedUpdate) { u.SetErrorCode(code).SetFinishedAt(m.now()) })
 }
 
 // recordReconciliationPage adds a committed page of a window to the reconciliation's run, which
 // began at started when the page is its first, and ends the run of a window read whole.
-func (m *Module) recordReconciliationPage(ctx context.Context, s *ent.Scoped, target ImportTarget, started time.Time, page syncedrecords.Applied, complete bool) error {
+func (m *Module) recordReconciliationPage(ctx context.Context, s *scoped.Scoped, target ImportTarget, started time.Time, page syncedrecords.Applied, complete bool) error {
 	run, err := latestRun(ctx, s, target, syncrun.Reconciliation)
 	if err != nil {
 		return err
@@ -268,7 +269,7 @@ func (m *Module) recordReconciliationPage(ctx context.Context, s *ent.Scoped, ta
 	if complete {
 		to = syncrun.Succeeded
 	}
-	err = moveRun(ctx, s, run, to, func(u *ent.ConnectionSyncRunScopedUpdate) {
+	err = moveRun(ctx, s, run, to, func(u *scoped.ConnectionSyncRunScopedUpdate) {
 		u.ClearErrorCode().AddCreated(page.Created).AddUpdated(page.Updated).AddSkipped(page.Skipped).AddProcessed(page.Processed)
 		keepSkipped(u, page.LastSkipped)
 		if complete {
@@ -294,7 +295,7 @@ func (m *Module) recordReconciliationPage(ctx context.Context, s *ent.Scoped, ta
 
 // keepSkipped keeps the page's last skipped record as the run's; a page that skipped none leaves the
 // run's as it was.
-func keepSkipped(u *ent.ConnectionSyncRunScopedUpdate, last *syncedrecords.SkippedRecord) {
+func keepSkipped(u *scoped.ConnectionSyncRunScopedUpdate, last *syncedrecords.SkippedRecord) {
 	if last != nil {
 		u.SetSkippedRecordID(last.ID).SetSkipReason(last.Reason)
 	}
@@ -306,7 +307,7 @@ func foundNothing(run *ent.ConnectionSyncRun) bool {
 
 // recordReconciliationFailure records a failed read of a window: in the failed run that covers the
 // retries since the last success, and otherwise in the run that was reading, or a new one.
-func (m *Module) recordReconciliationFailure(ctx context.Context, s *ent.Scoped, target ImportTarget, started time.Time, code syncrun.ErrorCode) error {
+func (m *Module) recordReconciliationFailure(ctx context.Context, s *scoped.Scoped, target ImportTarget, started time.Time, code syncrun.ErrorCode) error {
 	run, err := latestRun(ctx, s, target, syncrun.Reconciliation)
 	if err != nil {
 		return err
@@ -316,5 +317,5 @@ func (m *Module) recordReconciliationFailure(ctx context.Context, s *ent.Scoped,
 			return err
 		}
 	}
-	return moveRun(ctx, s, run, syncrun.Failed, func(u *ent.ConnectionSyncRunScopedUpdate) { u.SetErrorCode(code).SetFinishedAt(m.now()) })
+	return moveRun(ctx, s, run, syncrun.Failed, func(u *scoped.ConnectionSyncRunScopedUpdate) { u.SetErrorCode(code).SetFinishedAt(m.now()) })
 }

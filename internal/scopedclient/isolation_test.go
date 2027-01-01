@@ -14,6 +14,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -30,9 +31,9 @@ var refusable = db.Declare()
 
 // firstID returns the lowest id of the entity's rows in the Workspace, read through
 // the raw client. A missing row means a fixture row is missing for the entity.
-func firstID(ctx context.Context, t *testing.T, c *ent.Client, entities []*ent.ScopedEntity, name string, ws int64) int64 {
+func firstID(ctx context.Context, t *testing.T, c *ent.Client, entities []*scoped.ScopedEntity, name string, ws int64) int64 {
 	t.Helper()
-	e, ok := lo.Find(entities, func(e *ent.ScopedEntity) bool { return e.Name == name })
+	e, ok := lo.Find(entities, func(e *scoped.ScopedEntity) bool { return e.Name == name })
 	require.True(t, ok, "no scoped entity %s", name)
 	ids, err := e.IDs(ctx, c, ws)
 	require.NoError(t, err)
@@ -42,7 +43,7 @@ func firstID(ctx context.Context, t *testing.T, c *ent.Client, entities []*ent.S
 
 // remapInto points every reference a replanted row stores at the first row of the Workspace; a
 // reference the source row does not store stays unset.
-func remapInto(ctx context.Context, t *testing.T, c *ent.Client, entities []*ent.ScopedEntity, ws int64) func(edge, entity string, stored int64) int64 {
+func remapInto(ctx context.Context, t *testing.T, c *ent.Client, entities []*scoped.ScopedEntity, ws int64) func(edge, entity string, stored int64) int64 {
 	t.Helper()
 	return func(_, entity string, stored int64) int64 {
 		if stored == 0 {
@@ -55,16 +56,16 @@ func remapInto(ctx context.Context, t *testing.T, c *ent.Client, entities []*ent
 // inAcme runs write on Acme's scope in a transaction of the bus, as production makes every write
 // (a write a hook watches, such as a Contact's, is refused anywhere else), and returns its error;
 // the transaction rolls back on one.
-func inAcme(ctx context.Context, env *testhelper.TestEnv, write func(scoped *ent.Scoped) error) error {
+func inAcme(ctx context.Context, env *testhelper.TestEnv, write func(scope *scoped.Scoped) error) error {
 	return env.Bus.WithinTx(ctx, func(tx *ent.Client) error {
-		return write(tx.Scoped(acme))
+		return write(scoped.New(tx, acme))
 	})
 }
 
 // replantInAcme re-creates the Globex row in Acme with every reference pointed at an
 // Acme row. A unique index (e.g. one run per automation and contact) can reject a
 // pairing, so it tries the next Acme rows, each attempt in a transaction of its own.
-func replantInAcme(ctx context.Context, t *testing.T, env *testhelper.TestEnv, entities []*ent.ScopedEntity, e *ent.ScopedEntity, from int64) (int64, error) {
+func replantInAcme(ctx context.Context, t *testing.T, env *testhelper.TestEnv, entities []*scoped.ScopedEntity, e *scoped.ScopedEntity, from int64) (int64, error) {
 	t.Helper()
 	acmeIDs := map[string][]int64{}
 	for _, te := range entities {
@@ -84,8 +85,8 @@ func replantInAcme(ctx context.Context, t *testing.T, env *testhelper.TestEnv, e
 			return ids[attempt%len(ids)]
 		}
 		var ws int64
-		err := inAcme(ctx, env, func(scoped *ent.Scoped) (err error) {
-			ws, err = e.Replant(ctx, scoped, from, ent.ReplantCreate, remap)
+		err := inAcme(ctx, env, func(scope *scoped.Scoped) (err error) {
+			ws, err = e.Replant(ctx, scope, from, scoped.ReplantCreate, remap)
 			return err
 		})
 		if err == nil {
@@ -102,13 +103,13 @@ func replantInAcme(ctx context.Context, t *testing.T, env *testhelper.TestEnv, e
 // keyed row names cannot move to another owner, and Postgres checks that before the row's own
 // Workspace key (the keys that restrict the referenced columns of a row fire before those that
 // check its references), so the isolation test sets such a reference on a row nobody names.
-func ownerRefsOfKeyedChildren(t *testing.T, entities []*ent.ScopedEntity) map[string]bool {
+func ownerRefsOfKeyedChildren(t *testing.T, entities []*scoped.ScopedEntity) map[string]bool {
 	t.Helper()
 	owners := map[string]bool{}
 	for _, k := range ent.OwnerKeys {
-		child, ok := lo.Find(entities, func(e *ent.ScopedEntity) bool { return e.Table == k.Child })
+		child, ok := lo.Find(entities, func(e *scoped.ScopedEntity) bool { return e.Table == k.Child })
 		require.True(t, ok, "no scoped entity of table %s", k.Child)
-		for _, r := range lo.Filter(child.Refs, func(r ent.ScopedRef, _ int) bool { return r.Name+"_id" == k.ChildOwner }) {
+		for _, r := range lo.Filter(child.Refs, func(r scoped.ScopedRef, _ int) bool { return r.Name+"_id" == k.ChildOwner }) {
 			owners[child.Name+"."+r.Name] = true
 		}
 	}
@@ -117,7 +118,7 @@ func ownerRefsOfKeyedChildren(t *testing.T, entities []*ent.ScopedEntity) map[st
 
 // subjectOf is the row of e whose reference ref the isolation test sets: the Workspace's first row,
 // or a new row of its own when ref holds the owner of a keyed child, which no keyed row names.
-func subjectOf(ctx context.Context, t *testing.T, env *testhelper.TestEnv, entities []*ent.ScopedEntity, e *ent.ScopedEntity, first, from int64, ownerOfKeyed bool) int64 {
+func subjectOf(ctx context.Context, t *testing.T, env *testhelper.TestEnv, entities []*scoped.ScopedEntity, e *scoped.ScopedEntity, first, from int64, ownerOfKeyed bool) int64 {
 	t.Helper()
 	if !ownerOfKeyed {
 		return first
@@ -142,7 +143,7 @@ func requireRefused(t *testing.T, err error, missing bool, edge, target, what st
 	if isPg && unique.Code == pgerrcode.UniqueViolation && !missing {
 		return
 	}
-	require.ErrorIs(t, err, ent.ErrNotInWorkspace, "edge %s -> %s, %s", edge, target, what)
+	require.ErrorIs(t, err, scoped.ErrNotInWorkspace, "edge %s -> %s, %s", edge, target, what)
 	require.ErrorContains(t, err, edge+": "+target, "the refusal names the edge")
 }
 
@@ -150,7 +151,7 @@ func requireRefused(t *testing.T, err error, missing bool, edge, target, what st
 // every other reference at an Acme row, and returns the error. A unique key that does not hold the
 // bad edge is checked before the foreign key, so it tries the next Acme rows for the other
 // references, as replantInAcme does, and last makes room as replantMakingRoom does.
-func replantRefusing(ctx context.Context, t *testing.T, env *testhelper.TestEnv, entities []*ent.ScopedEntity, e *ent.ScopedEntity, own []int64, from int64, via ent.ReplantVia, bad string, to int64) error {
+func replantRefusing(ctx context.Context, t *testing.T, env *testhelper.TestEnv, entities []*scoped.ScopedEntity, e *scoped.ScopedEntity, own []int64, from int64, via scoped.ReplantVia, bad string, to int64) error {
 	t.Helper()
 	acmeIDs := map[string][]int64{}
 	for _, te := range entities {
@@ -160,14 +161,14 @@ func replantRefusing(ctx context.Context, t *testing.T, env *testhelper.TestEnv,
 	}
 	try := func(attempt int, makeRoom bool) (retry bool, err error) {
 		exhausted, varied := false, false
-		err = inAcme(ctx, env, func(scoped *ent.Scoped) error {
-			clearSingleton(ctx, t, scoped, e, own)
+		err = inAcme(ctx, env, func(scope *scoped.Scoped) error {
+			clearSingleton(ctx, t, scope, e, own)
 			if makeRoom {
-				if err := deleteUnheld(ctx, scoped, e, own); err != nil {
+				if err := deleteUnheld(ctx, scope, e, own); err != nil {
 					return err
 				}
 			}
-			_, err := e.Replant(ctx, scoped, from, via, func(edge, target string, stored int64) int64 {
+			_, err := e.Replant(ctx, scope, from, via, func(edge, target string, stored int64) int64 {
 				if edge == bad {
 					return to
 				}
@@ -182,12 +183,12 @@ func replantRefusing(ctx context.Context, t *testing.T, env *testhelper.TestEnv,
 			})
 			return err
 		})
-		clash := err != nil && !errors.Is(err, ent.ErrNotInWorkspace) && ent.IsConstraintError(err)
+		clash := err != nil && !errors.Is(err, scoped.ErrNotInWorkspace) && ent.IsConstraintError(err)
 		return clash && varied && !exhausted, err
 	}
 	for attempt := 0; ; attempt++ {
 		retry, err := try(attempt, false)
-		if err == nil || errors.Is(err, ent.ErrNotInWorkspace) || !ent.IsConstraintError(err) {
+		if err == nil || errors.Is(err, scoped.ErrNotInWorkspace) || !ent.IsConstraintError(err) {
 			return err
 		}
 		if !retry {
@@ -200,18 +201,18 @@ func replantRefusing(ctx context.Context, t *testing.T, env *testhelper.TestEnv,
 
 // clearSingleton removes a singleton entity's own row (a Workspace holds at most one), so the
 // re-created foreign copy can take its place.
-func clearSingleton(ctx context.Context, t *testing.T, scoped *ent.Scoped, e *ent.ScopedEntity, own []int64) {
+func clearSingleton(ctx context.Context, t *testing.T, scope *scoped.Scoped, e *scoped.ScopedEntity, own []int64) {
 	t.Helper()
 	if e.Singleton {
-		require.NoError(t, e.Delete(ctx, scoped, own[0]), e.Name)
+		require.NoError(t, e.Delete(ctx, scope, own[0]), e.Name)
 	}
 }
 
 // deleteUnheld deletes the rows of e that no row of another entity holds: a Segment version that an Ad
 // audience names stays, and the place of any other is room enough.
-func deleteUnheld(ctx context.Context, scoped *ent.Scoped, e *ent.ScopedEntity, ids []int64) error {
+func deleteUnheld(ctx context.Context, scope *scoped.Scoped, e *scoped.ScopedEntity, ids []int64) error {
 	for _, id := range ids {
-		err := refusable.Write(ctx, scoped, func() error { return e.Delete(ctx, scoped, id) })
+		err := refusable.Write(ctx, scope, func() error { return e.Delete(ctx, scope, id) })
 		held, isPg := errors.AsType[*pgconn.PgError](err)
 		if isPg && held.Code == pgerrcode.RestrictViolation {
 			continue
@@ -226,14 +227,14 @@ func deleteUnheld(ctx context.Context, scoped *ent.Scoped, e *ent.ScopedEntity, 
 // replantMakingRoom is replantInAcme, for an entity of one row per row it references (an
 // Integration's provider state) too: when every Acme row it could reference has its own, those go to
 // make room, and the row is re-created again.
-func replantMakingRoom(ctx context.Context, t *testing.T, env *testhelper.TestEnv, entities []*ent.ScopedEntity, e *ent.ScopedEntity, own []int64, from int64) (int64, error) {
+func replantMakingRoom(ctx context.Context, t *testing.T, env *testhelper.TestEnv, entities []*scoped.ScopedEntity, e *scoped.ScopedEntity, own []int64, from int64) (int64, error) {
 	t.Helper()
 	ws, err := replantInAcme(ctx, t, env, entities, e, from)
 	if !ent.IsConstraintError(err) {
 		return ws, err
 	}
-	if err := inAcme(ctx, env, func(scoped *ent.Scoped) error {
-		return deleteUnheld(ctx, scoped, e, own)
+	if err := inAcme(ctx, env, func(scope *scoped.Scoped) error {
+		return deleteUnheld(ctx, scope, e, own)
 	}); err != nil {
 		return 0, err
 	}
@@ -241,21 +242,21 @@ func replantMakingRoom(ctx context.Context, t *testing.T, env *testhelper.TestEn
 }
 
 // names lists the schema names of the entities.
-func names(entities []*ent.ScopedEntity) []string {
-	return lo.Map(entities, func(e *ent.ScopedEntity, _ int) string { return e.Name })
+func names(entities []*scoped.ScopedEntity) []string {
+	return lo.Map(entities, func(e *scoped.ScopedEntity, _ int) string { return e.Name })
 }
 
 // TestScopedClientIsolation runs over the GENERATED list of workspace-mixin entities,
 // so a new entity is covered by adding the workspace mixin to its schema.
 func TestScopedClientIsolation(t *testing.T) {
-	entities := ent.ScopedEntities()
+	entities := scoped.ScopedEntities()
 	require.NotEmpty(t, entities)
 
 	for _, e := range entities {
 		t.Run(e.Name, func(t *testing.T) {
 			env := testhelper.Setup(t)
 			ctx := t.Context()
-			read := env.DB.Scoped(acme)
+			read := scoped.New(env.DB, acme)
 
 			own, err := e.IDs(ctx, env.DB, acme)
 			require.NoError(t, err)
@@ -267,10 +268,10 @@ func TestScopedClientIsolation(t *testing.T) {
 			t.Run("own row is reachable", func(t *testing.T) {
 				_, err := e.Get(ctx, read, own[0])
 				require.NoError(t, err)
-				require.NoError(t, inAcme(ctx, env, func(scoped *ent.Scoped) error { return e.Touch(ctx, scoped, own[0]) }))
+				require.NoError(t, inAcme(ctx, env, func(scope *scoped.Scoped) error { return e.Touch(ctx, scope, own[0]) }))
 				var n int
-				require.NoError(t, inAcme(ctx, env, func(scoped *ent.Scoped) (err error) {
-					n, err = e.BulkTouch(ctx, scoped, own[0])
+				require.NoError(t, inAcme(ctx, env, func(scope *scoped.Scoped) (err error) {
+					n, err = e.BulkTouch(ctx, scope, own[0])
 					return err
 				}))
 				assert.Equal(t, 1, n)
@@ -280,16 +281,16 @@ func TestScopedClientIsolation(t *testing.T) {
 				id := foreign[0]
 				_, err := e.Get(ctx, read, id)
 				assert.True(t, ent.IsNotFound(err), "Get")
-				assert.True(t, ent.IsNotFound(inAcme(ctx, env, func(scoped *ent.Scoped) error { return e.Touch(ctx, scoped, id) })), "UpdateOneID")
+				assert.True(t, ent.IsNotFound(inAcme(ctx, env, func(scope *scoped.Scoped) error { return e.Touch(ctx, scope, id) })), "UpdateOneID")
 				var n int
-				require.NoError(t, inAcme(ctx, env, func(scoped *ent.Scoped) (err error) {
-					n, err = e.BulkTouch(ctx, scoped, id)
+				require.NoError(t, inAcme(ctx, env, func(scope *scoped.Scoped) (err error) {
+					n, err = e.BulkTouch(ctx, scope, id)
 					return err
 				}))
 				assert.Zero(t, n, "Update().Where")
-				assert.True(t, ent.IsNotFound(inAcme(ctx, env, func(scoped *ent.Scoped) error { return e.Delete(ctx, scoped, id) })), "DeleteOneID")
-				require.NoError(t, inAcme(ctx, env, func(scoped *ent.Scoped) (err error) {
-					n, err = e.BulkDelete(ctx, scoped, id)
+				assert.True(t, ent.IsNotFound(inAcme(ctx, env, func(scope *scoped.Scoped) error { return e.Delete(ctx, scope, id) })), "DeleteOneID")
+				require.NoError(t, inAcme(ctx, env, func(scope *scoped.Scoped) (err error) {
+					n, err = e.BulkDelete(ctx, scope, id)
 					return err
 				}))
 				assert.Zero(t, n, "Delete().Where")
@@ -304,28 +305,28 @@ func TestScopedClientIsolation(t *testing.T) {
 				for _, ref := range e.Refs {
 					subject := subjectOf(ctx, t, env, entities, e, own[0], foreign[0], ownerRefs[e.Name+"."+ref.Name])
 					target := firstID(ctx, t, env.DB, entities, ref.Target, globex)
-					err := inAcme(ctx, env, func(scoped *ent.Scoped) error { return ref.Set(ctx, scoped, subject, target) })
-					require.ErrorIs(t, err, ent.ErrNotInWorkspace, "ref %s -> %s", ref.Name, ref.Target)
+					err := inAcme(ctx, env, func(scope *scoped.Scoped) error { return ref.Set(ctx, scope, subject, target) })
+					require.ErrorIs(t, err, scoped.ErrNotInWorkspace, "ref %s -> %s", ref.Name, ref.Target)
 					require.ErrorContains(t, err, ref.Name+": "+ref.Target, "the refusal names the edge")
 
 					// A row that does not exist answers as another Workspace's does.
-					err = inAcme(ctx, env, func(scoped *ent.Scoped) error { return ref.Set(ctx, scoped, subject, missingID) })
-					require.ErrorIs(t, err, ent.ErrNotInWorkspace, "missing ref %s -> %s", ref.Name, ref.Target)
+					err = inAcme(ctx, env, func(scope *scoped.Scoped) error { return ref.Set(ctx, scope, subject, missingID) })
+					require.ErrorIs(t, err, scoped.ErrNotInWorkspace, "missing ref %s -> %s", ref.Name, ref.Target)
 					require.ErrorContains(t, err, ref.Name+": "+ref.Target, "the refusal names the edge")
 
 					// Through the refusable-write savepoint the caller's transaction goes on.
 					require.NoError(t, env.Bus.WithinTx(ctx, func(tx *ent.Client) error {
-						scoped := tx.Scoped(acme)
-						refused := refusable.Write(ctx, scoped, func() error { return ref.Set(ctx, scoped, subject, target) })
-						require.ErrorIs(t, refused, ent.ErrNotInWorkspace, "ref %s -> %s", ref.Name, ref.Target)
-						return e.Touch(ctx, scoped, subject)
+						scope := scoped.New(tx, acme)
+						refused := refusable.Write(ctx, scope, func() error { return ref.Set(ctx, scope, subject, target) })
+						require.ErrorIs(t, refused, scoped.ErrNotInWorkspace, "ref %s -> %s", ref.Name, ref.Target)
+						return e.Touch(ctx, scope, subject)
 					}), "the transaction runs its next statement after the refusal of %s", ref.Name)
 				}
 				// The same reference to an own row is accepted.
 				for _, ref := range e.Refs {
 					ownTarget := firstID(ctx, t, env.DB, entities, ref.Target, acme)
-					err := inAcme(ctx, env, func(scoped *ent.Scoped) error { return ref.Set(ctx, scoped, own[0], ownTarget) })
-					assert.NotErrorIs(t, err, ent.ErrNotInWorkspace, "own ref %s -> %s", ref.Name, ref.Target)
+					err := inAcme(ctx, env, func(scope *scoped.Scoped) error { return ref.Set(ctx, scope, own[0], ownTarget) })
+					assert.NotErrorIs(t, err, scoped.ErrNotInWorkspace, "own ref %s -> %s", ref.Name, ref.Target)
 				}
 			})
 
@@ -335,9 +336,9 @@ func TestScopedClientIsolation(t *testing.T) {
 				type edge struct{ name, target string }
 				var edges []edge
 				errSeen := errors.New("edges seen")
-				err := inAcme(ctx, env, func(scoped *ent.Scoped) error {
-					clearSingleton(ctx, t, scoped, e, own)
-					_, replantErr := e.Replant(ctx, scoped, foreign[0], ent.ReplantCreate, func(name, target string, _ int64) int64 {
+				err := inAcme(ctx, env, func(scope *scoped.Scoped) error {
+					clearSingleton(ctx, t, scope, e, own)
+					_, replantErr := e.Replant(ctx, scope, foreign[0], scoped.ReplantCreate, func(name, target string, _ int64) int64 {
 						edges = append(edges, edge{name, target})
 						return 0
 					})
@@ -363,8 +364,8 @@ func TestScopedClientIsolation(t *testing.T) {
 			t.Run("create sets the workspace and refuses foreign references", func(t *testing.T) {
 				// The foreign fixture row is re-created without its workspace_id:
 				// the new row lands in Acme only because the scoped create set it.
-				require.NoError(t, inAcme(ctx, env, func(scoped *ent.Scoped) error {
-					clearSingleton(ctx, t, scoped, e, own)
+				require.NoError(t, inAcme(ctx, env, func(scope *scoped.Scoped) error {
+					clearSingleton(ctx, t, scope, e, own)
 					return nil
 				}))
 				ws, err := replantMakingRoom(ctx, t, env, entities, e, own, foreign[0])
@@ -372,8 +373,8 @@ func TestScopedClientIsolation(t *testing.T) {
 				assert.Equal(t, acme, ws)
 
 				referenced := false
-				err = inAcme(ctx, env, func(scoped *ent.Scoped) error {
-					_, err := e.Replant(ctx, scoped, foreign[0], ent.ReplantCreate, func(_, _ string, id int64) int64 {
+				err = inAcme(ctx, env, func(scope *scoped.Scoped) error {
+					_, err := e.Replant(ctx, scope, foreign[0], scoped.ReplantCreate, func(_, _ string, id int64) int64 {
 						referenced = referenced || id != 0
 						return id // keeps pointing at the Globex row
 					})
@@ -382,7 +383,7 @@ func TestScopedClientIsolation(t *testing.T) {
 				// A unique key over the reference (a row per endpoint) is checked before the foreign
 				// key, so the row is refused all the same: it is not created either way.
 				unique, ok := errors.AsType[*pgconn.PgError](err)
-				refused := !referenced || errors.Is(err, ent.ErrNotInWorkspace) || ok && unique.Code == pgerrcode.UniqueViolation
+				refused := !referenced || errors.Is(err, scoped.ErrNotInWorkspace) || ok && unique.Code == pgerrcode.UniqueViolation
 				assert.True(t, refused, "a reference to a foreign row is refused: %v", err)
 			})
 		})
@@ -393,7 +394,7 @@ func TestScopedClientIsolation(t *testing.T) {
 // the scoped client's, has a setter that names a Workspace. Read from the registry, so an entity
 // added later is covered.
 func TestNoUpdateBuilderCanNameAWorkspace(t *testing.T) {
-	for _, e := range ent.ScopedEntities() {
+	for _, e := range scoped.ScopedEntities() {
 		require.NotEmpty(t, e.UpdateBuilders, e.Name)
 		for _, b := range e.UpdateBuilders {
 			for _, name := range []string{"SetWorkspaceID", "SetNillableWorkspaceID", "SetWorkspace", "ClearWorkspace"} {
@@ -411,15 +412,15 @@ func TestEveryCompositeWorkspaceKeyIsKnownByItsDatabaseName(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	inDatabase := testhelper.CompositeWorkspaceKeys(t, env.SQLDB)
-	known := ent.WorkspaceKeyNames()
+	known := scoped.WorkspaceKeyNames()
 
 	assert.ElementsMatch(t, inDatabase, known)
 }
 
 // replantVias are the ways Replant writes a row of e: through an upsert too when e has its builders.
-func replantVias(e *ent.ScopedEntity) []ent.ReplantVia {
+func replantVias(e *scoped.ScopedEntity) []scoped.ReplantVia {
 	if e.Upsert {
-		return []ent.ReplantVia{ent.ReplantCreate, ent.ReplantBulk, ent.ReplantUpsert}
+		return []scoped.ReplantVia{scoped.ReplantCreate, scoped.ReplantBulk, scoped.ReplantUpsert}
 	}
-	return []ent.ReplantVia{ent.ReplantCreate, ent.ReplantBulk}
+	return []scoped.ReplantVia{scoped.ReplantCreate, scoped.ReplantBulk}
 }

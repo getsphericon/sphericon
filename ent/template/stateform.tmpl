@@ -4,7 +4,7 @@ the methods of the builders that change an existing row (an update, the update s
 set or clear it. The statemoment analyzer (tools/analyzers/statemoment) looks up the method a call names
 and the form of the field it writes, and refuses the write outside the lifecycle primitives. An
 attribute is not listed: nothing restricts its writes. The scoped builders declare theirs beside their
-setters (scoped.tmpl); a create makes no move and declares none.
+setters (scoped/scoped.tmpl); a create makes no move and declares none.
 */}}
 {{ define "stateform" }}
 {{ template "header" $ }}

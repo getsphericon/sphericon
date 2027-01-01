@@ -9,6 +9,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/customfield"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactsexport"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/contactimportbounds"
@@ -82,7 +83,7 @@ type MappingInput struct {
 // row a Tag's name or blank for none, trimmed. An import that runs or ran keeps its mapping
 // (ErrStarted), one whose run starts while it is saved included: the save reads the import under its
 // row's lock, as Run does.
-func (m *Module) SaveMapping(ctx context.Context, s *ent.Scoped, id int64, in MappingInput) (View, error) {
+func (m *Module) SaveMapping(ctx context.Context, s *scoped.Scoped, id int64, in MappingInput) (View, error) {
 	imp, err := load(ctx, s, id)
 	if err != nil {
 		return View{}, err
@@ -97,14 +98,14 @@ func (m *Module) SaveMapping(ctx context.Context, s *ent.Scoped, id int64, in Ma
 	if err := mayRecord(mapping, in.Role); err != nil {
 		return View{}, err
 	}
-	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+	err = m.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		// Under the row's lock a run that started meanwhile is seen, and refuses the save.
 		standing, err := locked(ctx, ts, imp.ID)
 		if err != nil {
 			return err
 		}
 		answeredBy(mapping, standing.Mapping, in)
-		return m.machine(ts, imp.ID, func(q *ent.ContactImportScopedUpdate) {
+		return m.machine(ts, imp.ID, func(q *scoped.ContactImportScopedUpdate) {
 			q.SetMapping(mapping).SetOnlyAddNew(in.OnlyAddNew).SetAsNewSignUps(in.AsNewSignUps)
 		}).FireCtx(ctx, triggerSaveMapping)
 	})
@@ -115,7 +116,7 @@ func (m *Module) SaveMapping(ctx context.Context, s *ent.Scoped, id int64, in Ma
 }
 
 // checkedMapping is mapping as SaveMapping keeps it, or its refusal.
-func (m *Module) checkedMapping(ctx context.Context, s *ent.Scoped, imp *ent.ContactImport, mapping csvimport.Mapping) (csvimport.Mapping, error) {
+func (m *Module) checkedMapping(ctx context.Context, s *scoped.Scoped, imp *ent.ContactImport, mapping csvimport.Mapping) (csvimport.Mapping, error) {
 	if err := validation.Items(fieldname.Columns, len(mapping.Columns), 0, contactimportbounds.ColumnsMaxItems); err != nil {
 		return csvimport.Mapping{}, err
 	}
@@ -300,7 +301,7 @@ func dated(out csvimport.Column, format csvimport.DateFormat) (csvimport.Column,
 }
 
 // customFieldTypes are the types of the Workspace's Custom fields the columns name, by key.
-func customFieldTypes(ctx context.Context, s *ent.Scoped, columns []csvimport.Column) (map[string]customfieldtype.Type, error) {
+func customFieldTypes(ctx context.Context, s *scoped.Scoped, columns []csvimport.Column) (map[string]customfieldtype.Type, error) {
 	named := lo.FilterMap(columns, func(c csvimport.Column, _ int) (string, bool) {
 		if c.Kind == csvimport.KindNewCustomField {
 			return contacts.NewCustomFieldKey(c.Key), true
@@ -329,7 +330,7 @@ const sampleRows = 20
 // a column whose sample is blank gets the format the export writes (ISO for a date, RFC 3339 for a
 // time). Numbers are proposed with a point, a comma in a file separated by semicolons; the Tag for
 // every row is "Imported" and the date.
-func (m *Module) propose(ctx context.Context, s *ent.Scoped, imp *ent.ContactImport) (csvimport.Mapping, error) {
+func (m *Module) propose(ctx context.Context, s *scoped.Scoped, imp *ent.ContactImport) (csvimport.Mapping, error) {
 	sample, err := sampleOf(ctx, s, imp)
 	if err != nil {
 		return csvimport.Mapping{}, err
@@ -455,7 +456,7 @@ func proposedFormat(cells []string, blank csvimport.DateFormat) csvimport.DateFo
 }
 
 // sampleOf are the cells of the first rows of imp's file.
-func sampleOf(ctx context.Context, s *ent.Scoped, imp *ent.ContactImport) ([][]string, error) {
+func sampleOf(ctx context.Context, s *scoped.Scoped, imp *ent.ContactImport) ([][]string, error) {
 	var sample [][]string
 	for rec, err := range records(ctx, s, imp) {
 		if err != nil {

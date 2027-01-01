@@ -12,6 +12,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
@@ -92,7 +93,7 @@ func loggedDestinationsIn(t *testing.T, env *testhelper.TestEnv, workspaceID int
 // from the table as an Erasure test reads what it erased.
 func clickPhones(t *testing.T, env *testhelper.TestEnv, workspaceID int64) []*string {
 	t.Helper()
-	clicks, err := env.DB.Scoped(workspaceID).Event().Query().Where(event.Action(systemevent.MessageClicked), events.OnChannel(channels.SMS)).All(t.Context())
+	clicks, err := scoped.New(env.DB, workspaceID).Event().Query().Where(event.Action(systemevent.MessageClicked), events.OnChannel(channels.SMS)).All(t.Context())
 	require.NoError(t, err)
 	return lo.Map(clicks, func(e *ent.Event, _ int) *string { return e.Phone })
 }

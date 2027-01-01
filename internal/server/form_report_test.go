@@ -12,6 +12,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/onsiteformdailystepfigures"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	collectapi "github.com/getsphericon/sphericon/gen/collect"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -255,17 +256,17 @@ func TestFormObservationsAreDatedByAgeAndReachedStepsAreCountedByStep(t *testing
 	require.Equal(t, http.StatusNoContent, observe(live, "ancient-capture", "reached", "capture", "desktop", beforePublication))
 
 	// Globex's time zone names the days.
-	ws, err := env.DB.Scoped(fixtures.GlobexID).Workspace(t.Context())
+	ws, err := scoped.New(env.DB, fixtures.GlobexID).Workspace(t.Context())
 	require.NoError(t, err)
 	zone, err := timezone.Location(ws.Timezone)
 	require.NoError(t, err)
-	version, err := env.DB.Scoped(fixtures.GlobexID).OnsiteFormVersion().Get(t.Context(), fixtures.OnsiteFormVersionGlobexLiveID)
+	version, err := scoped.New(env.DB, fixtures.GlobexID).OnsiteFormVersion().Get(t.Context(), fixtures.OnsiteFormVersionGlobexLiveID)
 	require.NoError(t, err)
 	published := version.PublishedAt.UTC()
 	dayOf := func(at time.Time) string { return at.In(zone).Format(time.DateOnly) }
 	today, twoDaysAgo, publicationDay := dayOf(clock.Now()), dayOf(clock.Now().Add(-48*time.Hour)), dayOf(published)
 
-	rows, err := env.DB.Scoped(fixtures.GlobexID).OnsiteFormDailyStepFigures().Query().
+	rows, err := scoped.New(env.DB, fixtures.GlobexID).OnsiteFormDailyStepFigures().Query().
 		Where(onsiteformdailystepfigures.OnsiteFormID(fixtures.OnsiteFormGlobexID),
 			onsiteformdailystepfigures.DayIn(today, twoDaysAgo, publicationDay)).
 		Order(onsiteformdailystepfigures.ByVersionID(), onsiteformdailystepfigures.ByDevice(), onsiteformdailystepfigures.ByStep()).All(t.Context())

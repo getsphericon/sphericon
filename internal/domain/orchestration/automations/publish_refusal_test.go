@@ -6,6 +6,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -50,7 +51,7 @@ func TestPublishRefusesAStepWhoseCustomFieldChangedTypeWhileArchived(t *testing.
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
 			ctx := t.Context()
-			s := env.DB.Scoped(fixtures.WonkaID)
+			s := scoped.New(env.DB, fixtures.WonkaID)
 			m := testhelper.Module[*automations.Module](env)
 			// test writes: the draft whose Publish is under test
 			a, err := m.Create(ctx, s, automations.CreateInput{

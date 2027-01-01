@@ -16,6 +16,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/identitysecret"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
@@ -56,7 +57,7 @@ func New(cipher *secrets.Cipher, now func() time.Time) *Module {
 }
 
 // Secret is the Workspace's Identity secret, "" while it has none.
-func (m *Module) Secret(ctx context.Context, s *ent.Scoped) (string, error) {
+func (m *Module) Secret(ctx context.Context, s *scoped.Scoped) (string, error) {
 	row, err := s.IdentitySecret().Query().Only(ctx)
 	if ent.IsNotFound(err) {
 		return "", nil
@@ -73,7 +74,7 @@ func (m *Module) Secret(ctx context.Context, s *ent.Scoped) (string, error) {
 
 // Regenerate gives the Workspace a new Identity secret and returns it. The one before it stops
 // verifying at once: regenerating is what a leaked secret calls for, and a token lives a day at most.
-func (m *Module) Regenerate(ctx context.Context, s *ent.Scoped) (string, error) {
+func (m *Module) Regenerate(ctx context.Context, s *scoped.Scoped) (string, error) {
 	secret := generate()
 	sealed, err := m.cipher.Encrypt([]byte(secret))
 	if err != nil {
@@ -111,7 +112,7 @@ type claims struct {
 
 // Verify checks an Identity token against the Workspace's secret and returns the keys it proves.
 // ErrTokenInvalid when it does not verify.
-func (m *Module) Verify(ctx context.Context, s *ent.Scoped, token string) (Proof, error) {
+func (m *Module) Verify(ctx context.Context, s *scoped.Scoped, token string) (Proof, error) {
 	secret, err := m.Secret(ctx, s)
 	if err != nil {
 		return Proof{}, err

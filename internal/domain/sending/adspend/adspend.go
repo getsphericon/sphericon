@@ -25,6 +25,7 @@ import (
 	entadspend "github.com/getsphericon/sphericon/ent/adspend"
 	"github.com/getsphericon/sphericon/ent/adspendload"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/postgres"
@@ -163,7 +164,7 @@ func count(field string, n *int64) error {
 // API gave before for its account, campaign and day. A row that is refused stops no other. The rows
 // that are right are written together, with one ad_spend.import entry of the Audit log. A batch of
 // fewer or more rows than the contract's is refused whole.
-func (m *Module) UpsertBatch(ctx context.Context, s *ent.Scoped, rows []Row) (batch.Result[struct{}], error) {
+func (m *Module) UpsertBatch(ctx context.Context, s *scoped.Scoped, rows []Row) (batch.Result[struct{}], error) {
 	if err := validation.Items(fieldname.Rows, len(rows), adspendbounds.BatchMinItems, adspendbounds.BatchMaxItems); err != nil {
 		return batch.Result[struct{}]{}, err
 	}
@@ -188,7 +189,7 @@ const (
 // takeTurn makes the writes of the Workspace's ad spend wait for each other to the end of their
 // transactions: that a name and an id are one campaign is read before it is written, and no
 // constraint holds it.
-func (m *Module) takeTurn(ctx context.Context, ts *ent.Scoped) error {
+func (m *Module) takeTurn(ctx context.Context, ts *scoped.Scoped) error {
 	return m.bus.LockIn(ctx, ts, postgres.WorkspaceKey("ad-spend", ts.WorkspaceID()))
 }
 
@@ -202,11 +203,11 @@ type giver struct {
 
 // keep writes the right rows of the giver in one transaction, and records it; with none it does
 // nothing. It returns the rows with what became of each beside those held.
-func (m *Module) keep(ctx context.Context, s *ent.Scoped, by giver, items []batch.Item[checked]) ([]batch.Item[checked], error) {
+func (m *Module) keep(ctx context.Context, s *scoped.Scoped, by giver, items []batch.Item[checked]) ([]batch.Item[checked], error) {
 	if len(right(items)) == 0 {
 		return items, nil
 	}
-	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+	err := m.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		if err := m.takeTurn(ctx, ts); err != nil {
 			return err
 		}
@@ -254,7 +255,7 @@ type source struct {
 }
 
 // upsert writes rows of different names, each over the one its origin gave before.
-func upsert(ctx context.Context, ts *ent.Scoped, from source, rows []checked) error {
+func upsert(ctx context.Context, ts *scoped.Scoped, from source, rows []checked) error {
 	withID, nameOnly := lo.FilterReject(rows, func(r checked, _ int) bool { return r.CampaignID != "" })
 	for _, named := range []struct {
 		rows   []checked
@@ -265,12 +266,12 @@ func upsert(ctx context.Context, ts *ent.Scoped, from source, rows []checked) er
 		{nameOnly, entsql.EQ(entadspend.FieldCampaignID, ""), entadspend.FieldCampaignName},
 	} {
 		for chunk := range slices.Chunk(named.rows, writeChunk) {
-			creates := lo.Map(chunk, func(r checked, _ int) *ent.AdSpendScopedCreate { return create(ts, from, r) })
+			creates := lo.Map(chunk, func(r checked, _ int) *scoped.AdSpendScopedCreate { return create(ts, from, r) })
 			err := ts.AdSpend().CreateBulk(creates...).
 				OnConflictColumnsWhere(named.index,
 					entadspend.FieldWorkspaceID, entadspend.FieldOrigin, entadspend.FieldAccountID, named.column, entadspend.FieldDay).
 				// Every value of the row, also one the new row does not know.
-				Update(func(u *ent.AdSpendScopedUpsert) {
+				Update(func(u *scoped.AdSpendScopedUpsert) {
 					u.UpdateCampaignName().UpdateCurrency().UpdateSpend().UpdateImpressions().UpdateClicks().
 						UpdateConnectionID().UpdateReadAt().UpdateAdSpendLoadID().UpdateUpdatedAt().UpdateWrittenXid().
 						// The row was there. An inserted one has the column's default.
@@ -285,7 +286,7 @@ func upsert(ctx context.Context, ts *ent.Scoped, from source, rows []checked) er
 	return nil
 }
 
-func create(ts *ent.Scoped, from source, r checked) *ent.AdSpendScopedCreate {
+func create(ts *scoped.Scoped, from source, r checked) *scoped.AdSpendScopedCreate {
 	return ts.AdSpend().Create().SetOrigin(from.origin).SetNillableConnectionID(from.connectionID).SetNillableReadAt(from.readAt).
 		SetNillableAdSpendLoadID(from.loadID).SetAccountID(r.AccountID).
 		SetCampaignID(r.CampaignID).SetCampaignName(r.CampaignName).SetDay(r.Day).
@@ -305,7 +306,7 @@ type ListFilter struct {
 }
 
 // List is one page of the Workspace's ad spend, the latest day first.
-func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params, filter ListFilter) (pagination.Page[*ent.AdSpend], error) {
+func (m *Module) List(ctx context.Context, s *scoped.Scoped, p pagination.Params, filter ListFilter) (pagination.Page[*ent.AdSpend], error) {
 	var where []predicate.AdSpend
 	if filter.Search != "" {
 		where = append(where, entadspend.Or(entadspend.CampaignNameContainsFold(filter.Search), entadspend.CampaignIDContainsFold(filter.Search)))
@@ -325,8 +326,8 @@ func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params, f
 
 // Delete deletes one row of any origin but an entry's. One that a Connection reads may come back with its next read. An unknown id is ErrNotFound, and a day of an entry by
 // hand ErrRowOfEntry.
-func (m *Module) Delete(ctx context.Context, s *ent.Scoped, id int64) error {
-	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+func (m *Module) Delete(ctx context.Context, s *scoped.Scoped, id int64) error {
+	return m.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		n, err := m.deleteRows(ctx, ts, []int64{id})
 		if err == nil && n == 0 {
 			return ErrNotFound
@@ -337,18 +338,18 @@ func (m *Module) Delete(ctx context.Context, s *ent.Scoped, id int64) error {
 
 // DeleteMany deletes the rows of the ids; one that is gone already is no error. A day of an entry by
 // hand among them is ErrRowOfEntry, and nothing is deleted.
-func (m *Module) DeleteMany(ctx context.Context, s *ent.Scoped, ids []int64) error {
+func (m *Module) DeleteMany(ctx context.Context, s *scoped.Scoped, ids []int64) error {
 	if err := validation.Items(fieldname.IDs, len(ids), adspendbounds.SelectionMinItems, adspendbounds.SelectionMaxItems); err != nil {
 		return err
 	}
-	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+	return m.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		_, err := m.deleteRows(ctx, ts, ids)
 		return err
 	})
 }
 
 // deleteRows deletes the rows of the ids in the transaction of ts and records how many there were.
-func (m *Module) deleteRows(ctx context.Context, ts *ent.Scoped, ids []int64) (int, error) {
+func (m *Module) deleteRows(ctx context.Context, ts *scoped.Scoped, ids []int64) (int, error) {
 	// An import writes the same rows in an order of its own.
 	if err := m.takeTurn(ctx, ts); err != nil {
 		return 0, err

@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/createdvia"
@@ -24,7 +25,7 @@ func TestTheMigrationGivesDataSourceToTheContactsCreatedViaTheInstance(t *testin
 	_, err := db.Migrate(ctx, sqlDB)
 
 	require.NoError(t, err)
-	s := ent.NewClient(ent.Driver(entsql.OpenDB("postgres", sqlDB))).Scoped(1)
+	s := scoped.New(ent.NewClient(ent.Driver(entsql.OpenDB("postgres", sqlDB))), 1)
 	found, err := s.Contact().Query().Where(contact.CreatedViaEQ(createdvia.DataSource)).Order(contact.ByID()).IDs(ctx)
 	require.NoError(t, err)
 	assert.Equal(t, []int64{1, 2}, found)

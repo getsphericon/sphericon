@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/connectionimportstream"
 	"github.com/getsphericon/sphericon/ent/connectiontopicsubscription"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventrecording"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
@@ -44,8 +45,8 @@ func DealOrdersOf(row *ent.Connection) *eventrecording.DealOrders {
 
 // dealOrders reads DealOrdersOf of the Connection id in the transaction that applies what a stream of it
 // read, so a page read before the setting was turned off makes no Order after it.
-func dealOrders(id int64) func(context.Context, *ent.Scoped) (*eventrecording.DealOrders, error) {
-	return func(ctx context.Context, ts *ent.Scoped) (*eventrecording.DealOrders, error) {
+func dealOrders(id int64) func(context.Context, *scoped.Scoped) (*eventrecording.DealOrders, error) {
+	return func(ctx context.Context, ts *scoped.Scoped) (*eventrecording.DealOrders, error) {
 		row, err := readConnection(ctx, ts, id, dealFields)
 		if err != nil {
 			return nil, err
@@ -60,7 +61,7 @@ var dealFields = []string{
 
 // countWonDeals turns the setting of the Connection id on or off in update, on the transaction s. It
 // counts from now on, and one that is on already keeps the moment it counts from.
-func (m *Module) countWonDeals(ctx context.Context, s *ent.Scoped, id int64, on bool, update *ent.ConnectionScopedUpdateOne) error {
+func (m *Module) countWonDeals(ctx context.Context, s *scoped.Scoped, id int64, on bool, update *scoped.ConnectionScopedUpdateOne) error {
 	if !on {
 		update.ClearWonDealsCountedSince()
 		return nil
@@ -86,7 +87,7 @@ func (m *Module) reportsWonDeals(ctx context.Context, row *ent.Connection) bool 
 // dealsArrive says whether what tells of the deals of row's account is on. The manifest of a CRM does not
 // say which topic or stream does: every topic of one is of deals, and so is every stream of Events. Without a
 // manifest, while the executor cannot be reached, nothing says that they do not arrive.
-func (m *Module) dealsArrive(ctx context.Context, s *ent.Scoped, row *ent.Connection) (bool, error) {
+func (m *Module) dealsArrive(ctx context.Context, s *scoped.Scoped, row *ent.Connection) (bool, error) {
 	manifest := m.manifestOf(ctx, row.ProviderID)
 	if manifest == nil {
 		return true, nil
@@ -136,7 +137,7 @@ type WonDeals struct {
 }
 
 // wonDeals is nil of a Connection that neither hears of won deals nor counts them.
-func (m *Module) wonDeals(ctx context.Context, s *ent.Scoped, row *ent.Connection) (*WonDeals, error) {
+func (m *Module) wonDeals(ctx context.Context, s *scoped.Scoped, row *ent.Connection) (*WonDeals, error) {
 	if row.WonDealsCountedSince == nil && !m.reportsWonDeals(ctx, row) {
 		return nil, nil
 	}

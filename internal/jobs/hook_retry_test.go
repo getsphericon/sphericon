@@ -18,6 +18,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -124,7 +125,7 @@ func (h *hookRetryHarness) work(maxAttempts int) (*rivertest.WorkResult, error) 
 }
 
 func (h *hookRetryHarness) endpoint() *ent.WebhookEndpoint {
-	return h.env.DB.Scoped(fixtures.AcmeID).WebhookEndpoint().Query().Where(webhookendpoint.ID(h.endpointID)).WithHealth().OnlyX(context.Background())
+	return scoped.New(h.env.DB, fixtures.AcmeID).WebhookEndpoint().Query().Where(webhookendpoint.ID(h.endpointID)).WithHealth().OnlyX(context.Background())
 }
 
 func TestDeliverWebhookRetriesOnTheHookPolicy(t *testing.T) {

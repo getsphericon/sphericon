@@ -17,5 +17,5 @@
 // `user.login` entry, so its driver only turns what happened into a cookie or a redirect.
 //
 // It takes the raw client's transactions: a User and its first Workspace belong to no Workspace
-// when the step starts, so there is no *ent.Scoped to take.
+// when the step starts, so there is no *scoped.Scoped to take.
 package signup

@@ -13,6 +13,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
@@ -152,7 +153,7 @@ func (b *scriptedBot) SendMessage(_ context.Context, msg messaging.TelegramMessa
 
 type scriptedBots struct{ bot messaging.TelegramBot }
 
-func (b scriptedBots) TelegramBot(context.Context, *ent.Scoped, *ent.Integration) (messaging.TelegramBot, error) {
+func (b scriptedBots) TelegramBot(context.Context, *scoped.Scoped, *ent.Integration) (messaging.TelegramBot, error) {
 	return b.bot, nil
 }
 
@@ -175,7 +176,7 @@ func toTiaThrough(t *testing.T, env *testhelper.TestEnv, bot *scriptedBot, key s
 	req := telegramToTia(t, env, env.LacunaTelegram(t), key)
 	m := telegramModule(env, bot, outboundmessages.Config{})
 	// test writes: Send is the operation under test: every caller asserts the outcome of the Telegram send
-	return m.Send(t.Context(), env.DB.Scoped(fixtures.LacunaID), req)
+	return m.Send(t.Context(), scoped.New(env.DB, fixtures.LacunaID), req)
 }
 
 func TestAMessageOneTargetAcceptedStaysSentWhateverTheOtherAnswered(t *testing.T) {
@@ -236,7 +237,7 @@ func TestATakeoverThatReadAnUnmarkedClaimLosesToAHandOverWrittenMeanwhile(t *tes
 	const key = "transactional:fixture-stale-claim"
 	clock.Advance(time.Hour)
 	req := transactional(key, "lease.demo@codebasics.dev")
-	req.Stopped = func(ctx context.Context, _ *ent.Scoped) (*time.Time, error) {
+	req.Stopped = func(ctx context.Context, _ *scoped.Scoped) (*time.Time, error) {
 		// test writes: the slow holder's hand-over landing after the taker read the claim is the race under test
 		env.Unscoped.OutboundMessage.Update().Where(outboundmessage.IdempotencyKey(key)).SetHandedOverAt(clock.Now()).ExecX(ctx)
 		return nil, nil

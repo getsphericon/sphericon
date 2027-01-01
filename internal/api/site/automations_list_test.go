@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -104,7 +105,7 @@ func TestSiteAutomationsListMovesAnEditedOneToTheTop(t *testing.T) {
 			dan := env.SiteActor(t, fixtures.DuffOwnerDanEmail)
 			params := siteapi.SiteAutomationsListParams{WorkspaceID: eid(fixtures.DuffID), Sort: siteapi.NewOptSiteAutomationsSort(tc.sort)}
 			// test writes: the edit is part of the rule under test: what it records of the last change is what the list then orders by
-			_, err := testhelper.Module[*automations.Module](env).Update(t.Context(), env.DB.Scoped(fixtures.DuffID),
+			_, err := testhelper.Module[*automations.Module](env).Update(t.Context(), scoped.New(env.DB, fixtures.DuffID),
 				fixtures.AutomationDuffDraftID, automations.UpdateInput{Name: new("List probe alpha, edited")})
 			require.NoError(t, err)
 
@@ -123,7 +124,7 @@ func TestSiteAutomationsListIsNotMovedByAnEnrollment(t *testing.T) {
 	dan := env.SiteActor(t, fixtures.DuffOwnerDanEmail)
 	params := siteapi.SiteAutomationsListParams{WorkspaceID: eid(fixtures.DuffID), Sort: siteapi.NewOptSiteAutomationsSort(siteapi.SiteAutomationsSortUpdatedAt)}
 	// test writes: the job's Enrollment is part of the rule under test: it records no change of the Automation the list orders by
-	made, err := testhelper.Module[*automations.StepExecution](env).EnrollOnRule(t.Context(), env.DB.Scoped(fixtures.DuffID),
+	made, err := testhelper.Module[*automations.StepExecution](env).EnrollOnRule(t.Context(), scoped.New(env.DB, fixtures.DuffID),
 		automations.EnrollOnRuleInput{AutomationID: fixtures.AutomationDuffActiveID, ContactID: fixtures.ContactDuffPlainGbID})
 	require.NoError(t, err)
 	require.True(t, made.Enrolled)

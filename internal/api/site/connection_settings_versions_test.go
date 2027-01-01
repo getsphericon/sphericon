@@ -14,6 +14,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
@@ -75,7 +76,7 @@ func (a *versionedApps) app(written uint32) *integrationstest.VersionedMail {
 // sender is a stored sender of the Workspace, read through the app that runs.
 func (a *versionedApps) sender(workspace, id int64) integrations.View {
 	a.t.Helper()
-	senders, err := testhelper.Module[*integrations.Module](a.env).All(a.t.Context(), a.env.DB.Scoped(workspace))
+	senders, err := testhelper.Module[*integrations.Module](a.env).All(a.t.Context(), scoped.New(a.env.DB, workspace))
 	require.NoError(a.t, err)
 	found, ok := lo.Find(senders, func(sender integrations.View) bool { return sender.Row.ID == id })
 	require.True(a.t, ok)

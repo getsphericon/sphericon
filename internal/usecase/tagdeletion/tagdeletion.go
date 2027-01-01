@@ -10,7 +10,7 @@ package tagdeletion
 import (
 	"context"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/tags"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/tags/tagsunchecked"
@@ -42,8 +42,8 @@ func New(bus *events.Bus, check *removalcheck.Module, catalogue *tags.Module, pe
 // matching or applying. A missing Tag is tags.ErrNotFound. The check and the delete run in one
 // transaction under the Workspace's lock (ADR 0099), which saving a Segment, a Rule or an
 // Automation takes too, so none of them names the Tag between the check and the delete.
-func (u *UseCase) Delete(ctx context.Context, s *ent.Scoped, id int64) error {
-	return u.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked) error {
+func (u *UseCase) Delete(ctx context.Context, s *scoped.Scoped, id int64) error {
+	return u.bus.WithinWorkspaceLockTx(ctx, s, func(wl *scoped.WorkspaceLocked) error {
 		deletion, err := u.unchecked.DeletionIn(ctx, wl, id)
 		if err != nil {
 			return err

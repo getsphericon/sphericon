@@ -1,15 +1,16 @@
 {{/*
 Audit capture in the scoped client (ADR 0022). The actor (kind, id) is part of
-*ent.Scoped. For an entity that opts in with schema.Audited every wrapper in scoped.tmpl
+*Scoped. For an entity that opts in with schema.Audited every wrapper in scoped.tmpl
 writes through the entity's one write (write<N>, which says how), and the change it
 records goes out through the scope's AuditPublisher. A scope without an actor, or with the
 `ingest` actor, takes the plain path with no transaction and no entry. ent cannot import internal/infra/events, so the transaction opener and the publisher
 are small interfaces that the events bus implements.
 */}}
-{{ define "scoped_audit" }}
-{{ template "header" $ }}
+{{ define "scoped/audit" }}
+{{ template "header" extend $ "Package" "scoped" }}
 
 import (
+	"{{ $.Config.Package }}"
 	"context"
 	"errors"
 	"fmt"
@@ -115,24 +116,24 @@ type AuditOpener interface {
 }
 
 const (
-	TypeOf_Actor                         = TypeOther
+	TypeOf_Actor                         = ent.TypeOther
 	EntityOf_Actor                       = ""
-	TypeOf_ActorCredential               = TypeOther
+	TypeOf_ActorCredential               = ent.TypeOther
 	EntityOf_ActorCredential             = ""
-	RoleOf_Actor_RowID                   = RoleNone
-	RoleOf_ActorCredential_TokenRowID    = RoleNone
-	TypeOf_AuditChange                   = TypeOther
+	RoleOf_Actor_RowID                   = ent.RoleNone
+	RoleOf_ActorCredential_TokenRowID    = ent.RoleNone
+	TypeOf_AuditChange                   = ent.TypeOther
 	EntityOf_AuditChange                 = ""
-	TypeOf_AuditPublisher                = TypeOther
+	TypeOf_AuditPublisher                = ent.TypeOther
 	EntityOf_AuditPublisher              = ""
 	// PublishAudit records the entry of a write the scope already started.
-	RoleOf_AuditPublisher_PublishAudit   = RoleStep
-	TypeOf_AuditOpener                   = TypeOther
+	RoleOf_AuditPublisher_PublishAudit   = ent.RoleStep
+	TypeOf_AuditOpener                   = ent.TypeOther
 	EntityOf_AuditOpener                 = ""
-	RoleOf_AuditOpener_WithinAuditTx     = RoleNone
-	RoleOf_Scoped_As                     = RoleNone
-	RoleOf_Scoped_Actor                  = RoleNone
-	RoleOf_Scoped_InTx                   = RoleNone
+	RoleOf_AuditOpener_WithinAuditTx     = ent.RoleNone
+	RoleOf_Scoped_As                     = ent.RoleNone
+	RoleOf_Scoped_Actor                  = ent.RoleNone
+	RoleOf_Scoped_InTx                   = ent.RoleNone
 )
 
 var (
@@ -158,7 +159,7 @@ func (s *Scoped) Actor() Actor { return s.actor }
 // InTx returns a scope over the same Workspace, actor and opener, bound to the
 // transaction client tx and to the publisher of that transaction: an audited write
 // through it joins the transaction instead of opening one.
-func (s *Scoped) InTx(tx *Client, pub AuditPublisher) *Scoped {
+func (s *Scoped) InTx(tx *ent.Client, pub AuditPublisher) *Scoped {
 	return &Scoped{c: tx, ws: s.ws, actor: s.actor, opener: s.opener, pub: pub, author: s.author}
 }
 
@@ -237,8 +238,8 @@ var auditSensitive{{ $N }} = map[string]bool{
 	{{- end }}
 }
 
-// auditFields maps every audited field of the {{ $N }} to its value.
-func (e *{{ $N }}) auditFields() map[string]any {
+// auditFields{{ $N }} maps every audited field of the {{ $N }} to its value.
+func auditFields{{ $N }}(e *ent.{{ $N }}) map[string]any {
 	return map[string]any{
 		{{- range $f := auditFields $n }}
 		{{- if $f.NillableValue }}
@@ -253,14 +254,14 @@ func (e *{{ $N }}) auditFields() map[string]any {
 // auditChange{{ $N }} describes a {{ $N }} create (before is nil), update or delete
 // (after is nil); changed is false when no audited field of the row differs, and such a
 // change records no entry.
-func auditChange{{ $N }}(verb string, before, after *{{ $N }}) (change AuditChange, changed bool) {
+func auditChange{{ $N }}(verb string, before, after *ent.{{ $N }}) (change AuditChange, changed bool) {
 	var b, a map[string]any
 	target := before
 	if before != nil {
-		b = before.auditFields()
+		b = auditFields{{ $N }}(before)
 	}
 	if after != nil {
-		a = after.auditFields()
+		a = auditFields{{ $N }}(after)
 		target = after
 	}
 	change = AuditChange{

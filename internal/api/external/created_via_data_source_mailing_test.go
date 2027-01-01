@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -32,10 +33,10 @@ func TestAnAutomationDoesNotMailAContactCreatedViaADataSourceWithNoConfirmation(
 	require.NoError(t, err)
 	env.PerformEnqueuedJobs(t, jobs.EvaluateTriggerArgs{})
 	env.RunQueuedSteps(t, unfencedSteps(env))
-	created, err := env.DB.Scoped(fixtures.ReachID).Contact().Query().Where(contact.EmailEQ(address)).Only(t.Context())
+	created, err := scoped.New(env.DB, fixtures.ReachID).Contact().Query().Where(contact.EmailEQ(address)).Only(t.Context())
 	require.NoError(t, err)
 	assert.Equal(t, "data_source", string(created.CreatedVia))
-	sent, err := env.DB.Scoped(fixtures.ReachID).OutboundMessage().Query().Where(outboundmessage.DestinationEQ(address)).All(t.Context())
+	sent, err := scoped.New(env.DB, fixtures.ReachID).OutboundMessage().Query().Where(outboundmessage.DestinationEQ(address)).All(t.Context())
 	require.NoError(t, err)
 	messages := lo.Map(sent, func(m *ent.OutboundMessage, _ int) string {
 		return string(m.DeliveryState) + " " + string(lo.FromPtr(m.SkippedReason))

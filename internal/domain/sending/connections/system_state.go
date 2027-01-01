@@ -7,6 +7,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connectionsystemstate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 )
 
@@ -20,34 +21,34 @@ var _ = db.Declare(
 
 // writeSystemState writes the system state of the Connection id on the transaction s, making its row
 // the first time: set sets the values on the row, and keep names those a row already there takes.
-func writeSystemState(ctx context.Context, s *ent.Scoped, id int64,
-	set func(*ent.ConnectionSystemStateScopedCreate), keep func(*ent.ConnectionSystemStateScopedUpsert),
+func writeSystemState(ctx context.Context, s *scoped.Scoped, id int64,
+	set func(*scoped.ConnectionSystemStateScopedCreate), keep func(*scoped.ConnectionSystemStateScopedUpsert),
 ) error {
 	create := s.ConnectionSystemState().Create().SetConnectionID(id)
 	set(create)
 	return create.OnConflictColumns(connectionsystemstate.FieldConnectionID).
-		Update(func(u *ent.ConnectionSystemStateScopedUpsert) {
+		Update(func(u *scoped.ConnectionSystemStateScopedUpsert) {
 			keep(u)
 			u.UpdateUpdatedAt()
 		}).Exec(ctx)
 }
 
 // writeStoreSync records that a store of the Connection was synchronized now.
-func (m *Module) writeStoreSync(ctx context.Context, s *ent.Scoped, id int64) error {
+func (m *Module) writeStoreSync(ctx context.Context, s *scoped.Scoped, id int64) error {
 	return writeSystemState(ctx, s, id,
-		func(c *ent.ConnectionSystemStateScopedCreate) { c.SetLastStoreSyncAt(m.now()) },
-		func(u *ent.ConnectionSystemStateScopedUpsert) { u.UpdateLastStoreSyncAt() })
+		func(c *scoped.ConnectionSystemStateScopedCreate) { c.SetLastStoreSyncAt(m.now()) },
+		func(u *scoped.ConnectionSystemStateScopedUpsert) { u.UpdateLastStoreSyncAt() })
 }
 
 // writeRefreshedGrant keeps the OAuth grant a refresh brought.
-func writeRefreshedGrant(ctx context.Context, s *ent.Scoped, id int64, sealed string) error {
+func writeRefreshedGrant(ctx context.Context, s *scoped.Scoped, id int64, sealed string) error {
 	return writeSystemState(ctx, s, id,
-		func(c *ent.ConnectionSystemStateScopedCreate) { c.SetRefreshedAuthorizationEncrypted(sealed) },
-		func(u *ent.ConnectionSystemStateScopedUpsert) { u.UpdateRefreshedAuthorizationEncrypted() })
+		func(c *scoped.ConnectionSystemStateScopedCreate) { c.SetRefreshedAuthorizationEncrypted(sealed) },
+		func(u *scoped.ConnectionSystemStateScopedUpsert) { u.UpdateRefreshedAuthorizationEncrypted() })
 }
 
 // dropRefreshedGrant drops what refreshes brought, when the grant they were of is replaced or ends.
-func dropRefreshedGrant(ctx context.Context, s *ent.Scoped, id int64) error {
+func dropRefreshedGrant(ctx context.Context, s *scoped.Scoped, id int64) error {
 	_, err := s.ConnectionSystemState().Update().Where(connectionsystemstate.ConnectionID(id)).
 		ClearRefreshedAuthorizationEncrypted().Save(ctx)
 	return err

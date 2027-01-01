@@ -9,6 +9,7 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/consentorder"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -40,13 +41,13 @@ type preferenceReturn struct {
 	Offered   []sendingsource.Source
 	ContactID int64
 	// ResolveIntegration reads the Telegram bot only after the lift and Contact lock.
-	ResolveIntegration func(context.Context, *ent.Scoped) (int64, error)
+	ResolveIntegration func(context.Context, *scoped.Scoped) (int64, error)
 	At                 time.Time
 }
 
 // liftFromPreference lifts one offered source opt-out, using fresh Destination proof, and records its
 // return when a row is deleted. It joins the caller's transaction.
-func (m *Module) liftFromPreference(ctx context.Context, s *ent.Scoped, in preferenceReturn, proof destinationproof.Proof) error {
+func (m *Module) liftFromPreference(ctx context.Context, s *scoped.Scoped, in preferenceReturn, proof destinationproof.Proof) error {
 	if err := proof.Require(s.WorkspaceID(), in.Key.Channel, in.Key.Destination); err != nil {
 		return err
 	}
@@ -81,14 +82,14 @@ func (m *Module) liftFromPreference(ctx context.Context, s *ent.Scoped, in prefe
 
 // liftSource lifts the opt-out in names once the return is admitted over its state (ADR 0154), and
 // reports whether it lifted one. A captured proof deletes nothing (returnByCapture).
-func (m *Module) liftSource(ctx context.Context, s *ent.Scoped, in preferenceReturn, proof destinationproof.Proof) (bool, error) {
+func (m *Module) liftSource(ctx context.Context, s *scoped.Scoped, in preferenceReturn, proof destinationproof.Proof) (bool, error) {
 	if proof.Captured() {
 		return m.returnByCapture(ctx, s, consentstamps.Key(in.Key), in.Key.match())
 	}
 	return m.liftOne(ctx, s, in.Key, consentorder.At(in.At))
 }
 
-func (m *Module) liftOne(ctx context.Context, s *ent.Scoped, key Key, at consentorder.Occurrence) (bool, error) {
+func (m *Module) liftOne(ctx context.Context, s *scoped.Scoped, key Key, at consentorder.Occurrence) (bool, error) {
 	admitted, err := m.stamps.Admit(ctx, s, consentstamps.Observation{
 		Key: consentstamps.Key(key), Fact: consentstamps.OptOut, Occurred: at,
 	})
@@ -102,7 +103,7 @@ func (m *Module) liftOne(ctx context.Context, s *ent.Scoped, key Key, at consent
 	return deleted > 0, nil
 }
 
-func (m *Module) publishTelegramPreferenceReturn(ctx context.Context, s *ent.Scoped, in preferenceReturn) error {
+func (m *Module) publishTelegramPreferenceReturn(ctx context.Context, s *scoped.Scoped, in preferenceReturn) error {
 	locked, err := m.locks.Lock(ctx, s, in.ContactID)
 	if err != nil {
 		return fmt.Errorf("lock the preference return's Telegram contact: %w", err)
@@ -129,7 +130,7 @@ type TelegramReturn struct {
 
 // PublishTelegramReturn records telegram.resubscribed for the Contact c, read under contactlock,
 // of a user whose opt-out a lift deleted. Run it inside the bus transaction s is bound to.
-func (m *Module) PublishTelegramReturn(ctx context.Context, s *ent.Scoped, c *ent.Contact, r TelegramReturn) error {
+func (m *Module) PublishTelegramReturn(ctx context.Context, s *scoped.Scoped, c *ent.Contact, r TelegramReturn) error {
 	automationID, _ := r.Source.AutomationID()
 	topicID, _ := r.Source.TopicID()
 	return m.bus.PublishIn(ctx, s, &contactevents.TelegramResubscribed{

@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/order"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
@@ -113,9 +114,9 @@ type plan struct {
 }
 
 // Preview does no writes. Confirmation rebuilds this same plan under the locks.
-func (u *UseCase) Preview(ctx context.Context, s *ent.Scoped, id int64, in Choice) (Preview, error) {
+func (u *UseCase) Preview(ctx context.Context, s *scoped.Scoped, id int64, in Choice) (Preview, error) {
 	var out Preview
-	err := u.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+	err := u.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		p, err := u.plan(ctx, ts, id, in)
 		if err == nil {
 			out = p.preview
@@ -128,8 +129,8 @@ func (u *UseCase) Preview(ctx context.Context, s *ent.Scoped, id int64, in Choic
 // Merge refuses a changed preview and otherwise records just one System event. It takes the Workspace lock
 // before those of the Contacts, as an import does: a job that reads Contacts and writes them under that lock
 // (connectionsubscribers.Settle) would pass over one that the merge moves between the two.
-func (u *UseCase) Merge(ctx context.Context, s *ent.Scoped, id int64, in Confirmation) error {
-	return u.bus.WithinWorkspaceLockTx(ctx, s, func(lock *ent.WorkspaceLocked) error {
+func (u *UseCase) Merge(ctx context.Context, s *scoped.Scoped, id int64, in Confirmation) error {
+	return u.bus.WithinWorkspaceLockTx(ctx, s, func(lock *scoped.WorkspaceLocked) error {
 		ts := lock.Scope()
 		p, err := u.lockedPlan(ctx, ts, id, in.Choice)
 		if err != nil {
@@ -162,7 +163,7 @@ func (u *UseCase) Merge(ctx context.Context, s *ent.Scoped, id int64, in Confirm
 	})
 }
 
-func (u *UseCase) plan(ctx context.Context, s *ent.Scoped, id int64, in Choice) (*plan, error) {
+func (u *UseCase) plan(ctx context.Context, s *scoped.Scoped, id int64, in Choice) (*plan, error) {
 	if id == in.OtherID {
 		return nil, ErrInvalidPair
 	}

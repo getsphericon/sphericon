@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/connectionlimiter"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
@@ -30,7 +31,7 @@ import (
 // by every Integration through it (ADR 0327).
 func connectionOf(t *testing.T, env *testhelper.TestEnv, workspaceID, integrationID int64) *ent.Connection {
 	t.Helper()
-	s := env.DB.Scoped(workspaceID)
+	s := scoped.New(env.DB, workspaceID)
 	row, err := s.Integration().Query().Where(integration.ID(integrationID)).Only(t.Context())
 	require.NoError(t, err)
 	require.NotNil(t, row.ConnectionID)
@@ -47,14 +48,14 @@ func changeLimit(t *testing.T, env *testhelper.TestEnv, workspaceID, integration
 	conn := connectionOf(t, env, workspaceID, integrationID)
 	in := connections.UpdateInput{Name: conn.Name, MaxPerSecond: patch.FromPtr(perSecond), MaxPerDay: patch.FromPtr(perDay)}
 	// test writes: the limit change is the operation under test of the callers: the sends must meet the new limit
-	_, err := testhelper.Module[*integrations.Module](env).UpdateConnection(t.Context(), env.DB.Scoped(workspaceID), conn.ID, in)
+	_, err := testhelper.Module[*integrations.Module](env).UpdateConnection(t.Context(), scoped.New(env.DB, workspaceID), conn.ID, in)
 	require.NoError(t, err)
 }
 
 func send(t *testing.T, m *outboundmessages.Module, env *testhelper.TestEnv, key string) outboundmessages.Result {
 	t.Helper()
 	// test writes: Send is the operation under test: every caller asserts whether the provider limit lets it through
-	res, err := m.Send(t.Context(), env.DB.Scoped(fixtures.AcmeID), marketing(t, env, key, fixtures.ContactAliceID))
+	res, err := m.Send(t.Context(), scoped.New(env.DB, fixtures.AcmeID), marketing(t, env, key, fixtures.ContactAliceID))
 	require.NoError(t, err)
 	return res
 }
@@ -84,7 +85,7 @@ func automated(t *testing.T, env *testhelper.TestEnv, key string) outboundmessag
 	return req
 }
 
-func acme(env *testhelper.TestEnv) *ent.Scoped { return env.DB.Scoped(fixtures.AcmeID) }
+func acme(env *testhelper.TestEnv) *scoped.Scoped { return scoped.New(env.DB, fixtures.AcmeID) }
 
 func TestSpentPerSecondLimitIsADeferralWithTheWaitUntilCapacityReturns(t *testing.T) {
 	c := startClock()
@@ -404,7 +405,7 @@ func sendIn(ws, contactID int64) func(*testing.T, *outboundmessages.Module, *tes
 	return func(t *testing.T, m *outboundmessages.Module, env *testhelper.TestEnv, key string) outboundmessages.Result {
 		t.Helper()
 		// test writes: Send is the operation under test: every caller asserts whether the provider limit lets it through
-		res, err := m.Send(t.Context(), env.DB.Scoped(ws), marketing(t, env, key, contactID))
+		res, err := m.Send(t.Context(), scoped.New(env.DB, ws), marketing(t, env, key, contactID))
 		require.NoError(t, err)
 		return res
 	}

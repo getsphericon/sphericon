@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/confirmation"
 	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -25,7 +26,7 @@ import (
 func TestOnlyStoreEmailSubscriptionsCanOmitWordingAndBrand(t *testing.T) {
 	env := testhelper.Setup(t)
 	given := testhelper.Module[*confirmations.Module](env)
-	scope := env.DB.Scoped(fixtures.AcmeID)
+	scope := scoped.New(env.DB, fixtures.AcmeID)
 	_, err := given.Confirm(t.Context(), scope, confirmations.ConfirmInput{
 		Channel: channels.Email, Destination: fixtures.ContactExportSubjectEmail, Evidence: confirmations.Evidence{Source: "checkout"},
 	})
@@ -51,11 +52,11 @@ func TestAConfirmationOlderThanTheWithdrawalIsRefused(t *testing.T) {
 	}))
 
 	given := confirmations.New(env.Bus, unsubscribes.New(env.Bus), func() time.Time { return stopped.Add(-time.Hour) })
-	_, err := given.Confirm(t.Context(), env.DB.Scoped(fixtures.AcmeID), confirmations.ConfirmInput{
+	_, err := given.Confirm(t.Context(), scoped.New(env.DB, fixtures.AcmeID), confirmations.ConfirmInput{
 		Channel: channels.SMS, Destination: number, Evidence: evidence,
 	})
 
-	consent, readErr := given.ReadContactSMS(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.ContactTexterID)
+	consent, readErr := given.ReadContactSMS(t.Context(), scoped.New(env.DB, fixtures.AcmeID), fixtures.ContactTexterID)
 	require.NoError(t, readErr)
 	require.ErrorIs(t, err, confirmations.ErrSuperseded)
 	assert.Nil(t, consent.Confirmation)
@@ -66,14 +67,14 @@ func TestAConfirmationOlderThanTheWithdrawalIsRefused(t *testing.T) {
 // 5 January 2026.
 func TestALateDoubleOptInIsRecordedAsChangingNothing(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.InitechID)
+	s := scoped.New(env.DB, fixtures.InitechID)
 	left := time.Date(2026, 1, 5, 0, 0, 0, 0, time.UTC)
 
 	followed := confirmations.New(env.Bus, unsubscribes.New(env.Bus), func() time.Time { return left.Add(-time.Minute) })
 	target := linktarget.Confirmation{
 		WorkspaceID: fixtures.InitechID, ContactID: fixtures.ContactInitechLeftID, Destination: fixtures.ContactInitechLeftEmail,
 	}
-	err := env.Bus.WithinScopedTx(t.Context(), events.Ingest(s), func(ts *ent.Scoped) error {
+	err := env.Bus.WithinScopedTx(t.Context(), events.Ingest(s), func(ts *scoped.Scoped) error {
 		return followed.RecordConfirmationIn(t.Context(), ts, target, env.ConfirmationProof(t, target))
 	})
 

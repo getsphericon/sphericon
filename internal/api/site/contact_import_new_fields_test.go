@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/customfield"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
@@ -43,7 +44,7 @@ func TestSiteContactImportsRunCreatesANewCustomFieldOfTheChosenType(t *testing.T
 	assert.Equal(t, 2, done.Import.Created)
 	assert.Equal(t, 1, done.Import.Dropped)
 	assert.Equal(t, 1, done.ReportRows, "the value not read is reported")
-	field := env.DB.Scoped(fixtures.AcmeID).CustomField().Query().Where(customfield.Key("joined_on")).OnlyX(t.Context())
+	field := scoped.New(env.DB, fixtures.AcmeID).CustomField().Query().Where(customfield.Key("joined_on")).OnlyX(t.Context())
 	assert.Equal(t, "Joined on", field.Name)
 	assert.Equal(t, customfieldtype.Datetime, field.Type)
 	ann := contactByEmail(t, env, "ann@example.com")
@@ -95,6 +96,6 @@ func TestSiteContactImportsPreviewCountsTheNewCustomFields(t *testing.T) {
 	dropped := issueReasons(preview.Rows[0].Dropped)
 	assert.Equal(t, []siteapi.ContactImportIssueReason{siteapi.ContactImportIssueReasonNotNumber}, dropped)
 	assert.True(t, preview.Rows[0].Refusal.Null)
-	created := env.DB.Scoped(fixtures.AcmeID).CustomField().Query().Where(customfield.KeyIn("score", "vip")).IDsX(t.Context())
+	created := scoped.New(env.DB, fixtures.AcmeID).CustomField().Query().Where(customfield.KeyIn("score", "vip")).IDsX(t.Context())
 	assert.Empty(t, created, "a preview writes nothing")
 }

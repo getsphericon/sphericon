@@ -13,6 +13,7 @@ import (
 	entadspend "github.com/getsphericon/sphericon/ent/adspend"
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/adspendbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -98,7 +99,7 @@ type KeepPageInput struct {
 
 // KeepPage writes a page of the read in the transaction of ts. One that meets spend a person gave for the same
 // campaigns and days in a place without a choice is not written, and the places are returned.
-func (m *Module) KeepPage(ctx context.Context, ts *ent.Scoped, r Reading, in KeepPageInput) ([]Elsewhere, error) {
+func (m *Module) KeepPage(ctx context.Context, ts *scoped.Scoped, r Reading, in KeepPageInput) ([]Elsewhere, error) {
 	rows, err := r.checkPage(in.Rows)
 	if err != nil {
 		return nil, err
@@ -133,7 +134,7 @@ func (m *Module) KeepPage(ctx context.Context, ts *ent.Scoped, r Reading, in Kee
 // removeGiven deletes those of found, rows a person gave, that are of the campaigns and days of rows. An entry by hand
 // with such a day goes whole at once: were only its day deleted, the entry would still tell of it, and a correction of
 // the entry would bring it back.
-func (m *Module) removeGiven(ctx context.Context, ts *ent.Scoped, rows []checked, found []*ent.AdSpend) error {
+func (m *Module) removeGiven(ctx context.Context, ts *scoped.Scoped, rows []checked, found []*ent.AdSpend) error {
 	var ids, entries []int64
 	for h := range pairs(rows, found) {
 		if h.AdSpendEntryID != nil {
@@ -165,7 +166,7 @@ func (m *Module) removeGiven(ctx context.Context, ts *ent.Scoped, rows []checked
 // EndPeriod ends a read whose every page was kept, in the transaction of ts: a campaign and day of the period
 // that no page had goes to zero and keeps its row. One that a later read of the account brought meanwhile, through
 // another Connection, stays.
-func (m *Module) EndPeriod(ctx context.Context, ts *ent.Scoped, r Reading) error {
+func (m *Module) EndPeriod(ctx context.Context, ts *scoped.Scoped, r Reading) error {
 	if err := m.takeTurn(ctx, ts); err != nil {
 		return err
 	}

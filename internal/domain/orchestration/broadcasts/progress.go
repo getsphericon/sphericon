@@ -9,6 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/sendingplaces"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
@@ -63,7 +64,7 @@ type Due struct {
 }
 
 // dueOf reads the Due of the Broadcast b at now.
-func (m *Module) dueOf(ctx context.Context, s *ent.Scoped, b *ent.Broadcast, now time.Time) (Due, error) {
+func (m *Module) dueOf(ctx context.Context, s *scoped.Scoped, b *ent.Broadcast, now time.Time) (Due, error) {
 	d := Due{FirstDueAt: b.FirstDueAt, LastDueAt: b.LastDueAt}
 	if b.LastDueAt == nil || b.SendState != sendstate.Sending || !b.LastDueAt.After(now) {
 		return d, nil
@@ -87,7 +88,7 @@ type Detail struct {
 
 // Detail reads a Broadcast's figures and, when it is sending, its Progress at now on Outbound
 // send's clock.
-func (m *Module) Detail(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (Detail, error) {
+func (m *Module) Detail(ctx context.Context, s *scoped.Scoped, b *ent.Broadcast) (Detail, error) {
 	figures, err := m.StatsFor(ctx, s, b)
 	if err != nil {
 		return Detail{}, err
@@ -110,7 +111,7 @@ func (m *Module) Detail(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (D
 // of a Local-time schedule. The Automation and Transactional sends still to come are not guessed. A
 // hold has no estimate, recorded or the route's own: the source is blocked, not busy, and nothing says
 // when it lifts.
-func (m *Module) progressOf(ctx context.Context, s *ent.Scoped, b *ent.Broadcast, d Detail, now time.Time) (*Progress, error) {
+func (m *Module) progressOf(ctx context.Context, s *scoped.Scoped, b *ent.Broadcast, d Detail, now time.Time) (*Progress, error) {
 	p := &Progress{Remaining: d.Stats.Pending, Processed: d.Stats.Processed()}
 	if p.Remaining == 0 || b.HoldReason != nil {
 		return p, nil
@@ -200,7 +201,7 @@ type leftToSend struct {
 
 // leftToSend reads what the Workspace's sending Broadcasts, held ones aside, have left under a Send cap
 // of sendCap, nil for none.
-func (m *Module) leftToSend(ctx context.Context, s *ent.Scoped, sendCap *int) (*leftToSend, error) {
+func (m *Module) leftToSend(ctx context.Context, s *scoped.Scoped, sendCap *int) (*leftToSend, error) {
 	sending, err := s.Broadcast().Query().
 		Where(broadcast.SendStateEQ(sendstate.Sending), broadcast.HoldReasonIsNil()).
 		Select(broadcast.FieldID, broadcast.FieldChannel, broadcast.FieldIntegrationID).
@@ -232,7 +233,7 @@ func (m *Module) leftToSend(ctx context.Context, s *ent.Scoped, sendCap *int) (*
 }
 
 // add counts a batch more of the Broadcast b.
-func (l *leftToSend) add(ctx context.Context, s *ent.Scoped, b *ent.Broadcast, batch dailylimit.Batch) error {
+func (l *leftToSend) add(ctx context.Context, s *scoped.Scoped, b *ent.Broadcast, batch dailylimit.Batch) error {
 	account, err := l.routes.Of(ctx, s, routeOf(b))
 	if err != nil {
 		return err
@@ -245,7 +246,7 @@ func (l *leftToSend) add(ctx context.Context, s *ent.Scoped, b *ent.Broadcast, b
 // queueOf is what the messages of b's account go out under, and those left to it. Those of the other
 // accounts draw from the Send cap, and those of the same Connection from its maximum per 24 hours too,
 // each from its own moment (dailylimit says when that counts).
-func (l *leftToSend) queueOf(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (dailylimit.Queue, []dailylimit.Batch, error) {
+func (l *leftToSend) queueOf(ctx context.Context, s *scoped.Scoped, b *ent.Broadcast) (dailylimit.Queue, []dailylimit.Batch, error) {
 	account, err := l.routes.Of(ctx, s, routeOf(b))
 	if err != nil {
 		return dailylimit.Queue{}, nil, err

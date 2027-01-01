@@ -4,12 +4,15 @@ Workspace-owned entities without a Workspace up front (a scan across Workspaces,
 names the Workspace, a job entry that loads the row naming it). A signature that takes one says the
 function is not confined to one Workspace. easement (`forbid_symbol`) confines who may build and hold it.
 */}}
-{{ define "unscoped" }}
-{{ template "header" $ }}
+{{ define "scoped/unscoped" }}
+{{ template "header" extend $ "Package" "scoped" }}
 
 import (
+	"{{ $.Config.Package }}"
 	"context"
 	stdsql "database/sql"
+
+	"entgo.io/ent/dialect"
 )
 
 // Unscoped is the client that reaches every entity, the Workspace-owned ones across Workspaces. It
@@ -20,16 +23,16 @@ import (
 // needs an entity of no Workspace takes the *Client beside it. Build it from a client or from a
 // transaction's client with NewUnscoped, only where easement allows.
 type Unscoped struct {
-	c *Client
+	c *ent.Client
 {{- range $n := $.Nodes }}
 	// {{ $n.Name }} is the client for interacting with the {{ $n.Name }} builders.
-	{{ $n.Name }} *{{ $n.Name }}Client
+	{{ $n.Name }} *ent.{{ $n.Name }}Client
 {{- end }}
 }
 
 // NewUnscoped returns the access across Workspaces of the client; of a transaction's client
 // (`NewUnscoped(tx.Client())`) it runs in that transaction, as Unscoped.Underlying reports.
-func NewUnscoped(c *Client) *Unscoped {
+func NewUnscoped(c *ent.Client) *Unscoped {
 	return &Unscoped{
 		c: c,
 {{- range $n := $.Nodes }}
@@ -39,26 +42,30 @@ func NewUnscoped(c *Client) *Unscoped {
 }
 
 const (
-	TypeOf_Unscoped   = TypeOther
+	TypeOf_Unscoped   = ent.TypeOther
 	EntityOf_Unscoped = ""
-	RoleOf_Unscoped_Scoped       = RoleNone
-	RoleOf_Unscoped_Tx           = RoleNone
-	RoleOf_Unscoped_InTx         = RoleNone
-	RoleOf_Unscoped_QueryContext = RoleNone
+	RoleOf_Unscoped_Scoped       = ent.RoleNone
+	RoleOf_Unscoped_Tx           = ent.RoleNone
+	RoleOf_Unscoped_InTx         = ent.RoleNone
+	RoleOf_Unscoped_QueryContext = ent.RoleNone
+	RoleOf_Unscoped_Underlying   = ent.RoleNone
 )
 
-// Scoped is Client.Scoped: the scope of one Workspace, for a function that found which one.
-func (u *Unscoped) Scoped(ws int64) *Scoped { return u.c.Scoped(ws) }
+// Scoped is New: the scope of one Workspace, for a function that found which one.
+func (u *Unscoped) Scoped(ws int64) *Scoped { return New(u.c, ws) }
 
 // Tx is Client.Tx: the transaction the client opens. The transaction's own client is
 // NewUnscoped(tx.Client()), or tx.Client() for an entity of no Workspace.
-func (u *Unscoped) Tx(ctx context.Context) (*Tx, error) { return u.c.Tx(ctx) }
+func (u *Unscoped) Tx(ctx context.Context) (*ent.Tx, error) { return u.c.Tx(ctx) }
 
 // InTx is the access across Workspaces in tx, a transaction this one opened (Tx).
-func (u *Unscoped) InTx(tx *Tx) *Unscoped { return NewUnscoped(tx.Client()) }
+func (u *Unscoped) InTx(tx *ent.Tx) *Unscoped { return NewUnscoped(tx.Client()) }
 
 // QueryContext is the client's raw query on its driver, for the server's own views (ADR 0102).
 func (u *Unscoped) QueryContext(ctx context.Context, query string, args ...any) (*stdsql.Rows, error) {
 	return u.c.QueryContext(ctx, query, args...)
 }
+
+// Underlying is Client.Underlying on the client the access runs on.
+func (u *Unscoped) Underlying() (_ dialect.Tx, ok bool) { return u.c.Underlying() }
 {{ end }}

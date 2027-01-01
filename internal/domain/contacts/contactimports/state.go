@@ -5,8 +5,8 @@ import (
 
 	"github.com/qmuntal/stateless"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contactimport"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
 )
@@ -34,7 +34,7 @@ const (
 // finishes, is cancelled or fails; nothing moves an import that ended. The table names the refusals
 // a Member hears (ADR 0208): a run before a mapping is saved, a mapping or a run once the import
 // started.
-func (m *Module) machine(ts *ent.Scoped, id int64, set func(*ent.ContactImportScopedUpdate)) *stateless.StateMachine {
+func (m *Module) machine(ts *scoped.Scoped, id int64, set func(*scoped.ContactImportScopedUpdate)) *stateless.StateMachine {
 	mach := lifecycle.New(lifecycle.Storage[csvimport.ProgressState]{
 		Read: func(ctx context.Context) (csvimport.ProgressState, error) {
 			imp, err := ts.ContactImport().Get(ctx, id)

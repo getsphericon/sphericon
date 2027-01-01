@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/apitoken"
 	"github.com/getsphericon/sphericon/ent/membership"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships/access"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
@@ -59,7 +60,7 @@ func GrantableScopes(role memberrole.Role) []tokenscope.PersonalScope {
 // access is workspaces.ErrNotFound, and its Role decides the scopes. The Role of caller only refuses
 // early, before the password is hashed.
 // It is returned with its Membership and that Membership's User, and its secret, shown once.
-func (m *Module) MintPersonal(ctx context.Context, s *ent.Scoped, caller *ent.Membership, in PersonalInput) (Minted, error) {
+func (m *Module) MintPersonal(ctx context.Context, s *scoped.Scoped, caller *ent.Membership, in PersonalInput) (Minted, error) {
 	requested := lo.Map(in.Scopes, func(scope tokenscope.PersonalScope, _ int) string { return string(scope) })
 	name, scopes, err := checked(Input{Name: in.Name, Scopes: requested})
 	if err != nil {
@@ -110,7 +111,7 @@ func (m *Module) MintPersonal(ctx context.Context, s *ent.Scoped, caller *ent.Me
 // PersonalTokens lists the active Personal tokens of the Workspace s that caller may see, oldest
 // first, each with its Membership and that Membership's User: the caller's own, or every member's
 // when the Role holds members:manage, the Policy of an Agent connection (ADR 0061).
-func (m *Module) PersonalTokens(ctx context.Context, s *ent.Scoped, caller *ent.Membership) ([]*ent.APIToken, error) {
+func (m *Module) PersonalTokens(ctx context.Context, s *scoped.Scoped, caller *ent.Membership) ([]*ent.APIToken, error) {
 	return s.APIToken().Query().
 		Where(isPersonalToken(), visibleTo(caller), apitoken.RevokedAtIsNil()).
 		WithMembership(func(q *ent.MembershipQuery) { q.WithUser() }).
@@ -123,7 +124,7 @@ func (m *Module) PersonalTokens(ctx context.Context, s *ent.Scoped, caller *ent.
 // and for the credentials set up before the User's address was first proven (ADR 0170). The caller
 // runs it in a transaction. The codes go first: that waits for an exchange in flight, whose Agent
 // connection is then revoked with the rest.
-func (m *Module) RevokeOfUser(ctx context.Context, s *ent.Scoped, userID int64) error {
+func (m *Module) RevokeOfUser(ctx context.Context, s *scoped.Scoped, userID int64) error {
 	if err := m.clients.EndCodesOfUser(ctx, s, userID); err != nil {
 		return err
 	}
@@ -137,7 +138,7 @@ func (m *Module) RevokeOfUser(ctx context.Context, s *ent.Scoped, userID int64) 
 
 // RevokeOfUserSince is RevokeOfUser of the credentials minted at or after since: the undoing of
 // an email change (ADR 0198). Every authorization code goes, whenever approved.
-func (m *Module) RevokeOfUserSince(ctx context.Context, s *ent.Scoped, userID int64, since time.Time) error {
+func (m *Module) RevokeOfUserSince(ctx context.Context, s *scoped.Scoped, userID int64, since time.Time) error {
 	if err := m.clients.EndCodesOfUser(ctx, s, userID); err != nil {
 		return err
 	}
@@ -152,7 +153,7 @@ func (m *Module) RevokeOfUserSince(ctx context.Context, s *ent.Scoped, userID in
 // RevokePersonal retires the active Personal token id of the Workspace s now on behalf of caller: the
 // caller's own, or anyone's when the Role holds members:manage. One the caller may not see is
 // ErrPersonalTokenNotFound, as an unknown one is.
-func (m *Module) RevokePersonal(ctx context.Context, s *ent.Scoped, caller *ent.Membership, id int64) error {
+func (m *Module) RevokePersonal(ctx context.Context, s *scoped.Scoped, caller *ent.Membership, id int64) error {
 	err := m.revoke(ctx, s, apitoken.ID(id), isPersonalToken(), visibleTo(caller))
 	if errors.Is(err, lifecycle.ErrInvalidTransition) {
 		return ErrPersonalTokenNotFound

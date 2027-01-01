@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -21,7 +22,7 @@ func TestRevokeOfUserRetiresOnlyThatUsersCredentials(t *testing.T) {
 	marys := env.ExternalOverMCP(t, env.AgentConnectionBearer(t, fixtures.MemberMaryEmail, apitokens.ScopeContactsRead))
 	workspaces := env.ExternalWithToken(t, env.ScopedBearer(t, apitokens.ScopeContactsRead))
 
-	err := testhelper.Module[*apitokens.Module](env).RevokeOfUser(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.OwnerJohnID)
+	err := testhelper.Module[*apitokens.Module](env).RevokeOfUser(t.Context(), scoped.New(env.DB, fixtures.AcmeID), fixtures.OwnerJohnID)
 
 	require.NoError(t, err)
 	_, err = johns.ContactsList(t.Context(), externalapi.ContactsListParams{})

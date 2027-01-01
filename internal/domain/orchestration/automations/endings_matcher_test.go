@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -49,14 +50,14 @@ func handLast(t *testing.T, env *testhelper.TestEnv, contactID int64, action str
 	last := stored[len(stored)-1]
 	in := automations.OnEventInput{ContactID: contactID, Event: automations.Event{Action: last.Action, SourceID: *last.SourceID, OccurredAt: last.OccurredAt}}
 	// test writes: OnEvent is the operation under test: every caller asserts whether the Event ended the Enrollment
-	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), env.DB.Scoped(fixtures.OrScenariosID), in))
+	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), scoped.New(env.DB, fixtures.OrScenariosID), in))
 }
 
 // A Trigger on contact.tagged where tag is onboarding and a goal on contact.tagged where tag is
 // qualified: the triggering Event does not end the Enrollment, tagging qualified reaches the goal.
 func TestATagGoalOnTheTriggersActionReachesTheGoalOnItsTagOnly(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.OrScenariosID)
+	s := scoped.New(env.DB, fixtures.OrScenariosID)
 	id := int64(fixtures.AutomationEndingTagGoalID)
 	c := contactIn(t, s, fixtures.ContactOrScenariosBeaID)
 
@@ -79,7 +80,7 @@ func TestATagGoalOnTheTriggersActionReachesTheGoalOnItsTagOnly(t *testing.T) {
 // never ends it, as it is made or when it is handled again; the next one reaches the goal.
 func TestTheTriggeringEventNeverEndsItsEnrollment(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.OrScenariosID)
+	s := scoped.New(env.DB, fixtures.OrScenariosID)
 	id := int64(fixtures.AutomationEndingSelfGoalID)
 	c := contactIn(t, s, fixtures.ContactOrScenariosBeaID)
 
@@ -116,7 +117,7 @@ func TestAnExitAndTheGoalOnOneActionEndByTheirFilters(t *testing.T) {
 			id := int64(fixtures.AutomationEndingClosingID)
 			// The fixture Enrollment of the Contact stands on the Automation's wait.
 			run := env.Unscoped.AutomationRun.GetX(t.Context(), fixtures.AutomationRunEndingClosingID)
-			c := contactIn(t, env.DB.Scoped(fixtures.OrScenariosID), run.ContactID)
+			c := contactIn(t, scoped.New(env.DB, fixtures.OrScenariosID), run.ContactID)
 
 			// test writes: the closing Event's arrival, which exits or reaches the goal, is the operation under test
 			handStored(t, env, c.ID, endingClosingClosed, collected(c.ID, endingClosingClosed, time.Now(), tc.properties))
@@ -162,7 +163,7 @@ func handFixtureEvent(t *testing.T, env *testhelper.TestEnv, eventID int64) {
 	stored := env.Unscoped.Event.GetX(t.Context(), eventID)
 	in := automations.OnEventInput{ContactID: *stored.ContactID, Event: automations.Event{Action: stored.Action, SourceID: *stored.SourceID, OccurredAt: stored.OccurredAt}}
 	// test writes: OnEvent is the operation under test: the caller asserts whether each Event ended the Enrollment
-	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), env.DB.Scoped(fixtures.OrScenariosID), in))
+	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), scoped.New(env.DB, fixtures.OrScenariosID), in))
 }
 
 // A Rule's Enroll Action that fired on an Event is begun by that Event as a Trigger's Enrollment is
@@ -170,7 +171,7 @@ func handFixtureEvent(t *testing.T, env *testhelper.TestEnv, eventID int64) {
 // when the Event is handled again; the next such Event reaches the goal.
 func TestTheEventARuleFiredOnNeverEndsTheEnrollmentItMade(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.OrScenariosID)
+	s := scoped.New(env.DB, fixtures.OrScenariosID)
 	id := int64(fixtures.AutomationEndingRuledID)
 	// The fixtures hold the Event ending_ruled_done of the Contact and the Firing of RuleEnrollOnEndingRuled on it.
 	c := contactIn(t, s, fixtures.ContactOrScenariosRuledDoneID)

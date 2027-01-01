@@ -11,6 +11,7 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/workspaceresult"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/vocabulary/tagname"
@@ -23,7 +24,7 @@ type Module struct{}
 func New() *Module { return &Module{} }
 
 // UsingTag returns the Results whose matcher's filter names the Tag, in the list's order.
-func (m *Module) UsingTag(ctx context.Context, l *ent.WorkspaceLocked, name string) ([]*ent.WorkspaceResult, error) {
+func (m *Module) UsingTag(ctx context.Context, l *scoped.WorkspaceLocked, name string) ([]*ent.WorkspaceResult, error) {
 	return using(ctx, l, func(d condition.Definitions) bool {
 		return slices.ContainsFunc(d.Tags, func(n string) bool { return tagname.Same(n, name) })
 	})
@@ -32,12 +33,12 @@ func (m *Module) UsingTag(ctx context.Context, l *ent.WorkspaceLocked, name stri
 // UsingCustomField returns the Results whose matcher's filter names the Custom field key, a
 // contact.field_changed matcher that tests its `customFieldKey` too, in the list's order: any
 // retype breaks it, as it does an Automation's matcher.
-func (m *Module) UsingCustomField(ctx context.Context, l *ent.WorkspaceLocked, key string) ([]*ent.WorkspaceResult, error) {
+func (m *Module) UsingCustomField(ctx context.Context, l *scoped.WorkspaceLocked, key string) ([]*ent.WorkspaceResult, error) {
 	return using(ctx, l, func(d condition.Definitions) bool { return slices.Contains(d.CustomFields, key) })
 }
 
 // using returns the Results whose matcher's filter names what holds reports, in the list's order.
-func using(ctx context.Context, l *ent.WorkspaceLocked, holds func(condition.Definitions) bool) ([]*ent.WorkspaceResult, error) {
+func using(ctx context.Context, l *scoped.WorkspaceLocked, holds func(condition.Definitions) bool) ([]*ent.WorkspaceResult, error) {
 	all, err := l.WorkspaceResult().Query().Order(ent.Asc(workspaceresult.FieldPosition, workspaceresult.FieldID)).All(ctx)
 	if err != nil {
 		return nil, err

@@ -10,7 +10,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/conditioncheck"
@@ -63,21 +63,21 @@ func counting(t *testing.T, action siteapi.CountSystemEventAction, test string, 
 }
 
 // places are the checks of the Condition of every place, over one tree.
-func places(m *conditioncheck.Module) map[string]func(*testing.T, *ent.Scoped, conditiontree.Group) (*condition.RefusalError, error) {
-	return map[string]func(*testing.T, *ent.Scoped, conditiontree.Group) (*condition.RefusalError, error){
-		"a Segment": func(t *testing.T, s *ent.Scoped, g conditiontree.Group) (*condition.RefusalError, error) {
+func places(m *conditioncheck.Module) map[string]func(*testing.T, *scoped.Scoped, conditiontree.Group) (*condition.RefusalError, error) {
+	return map[string]func(*testing.T, *scoped.Scoped, conditiontree.Group) (*condition.RefusalError, error){
+		"a Segment": func(t *testing.T, s *scoped.Scoped, g conditiontree.Group) (*condition.RefusalError, error) {
 			t.Helper()
 			return m.Segment(t.Context(), s, conditiontree.Segment{Group: g})
 		},
-		"a Rule": func(t *testing.T, s *ent.Scoped, g conditiontree.Group) (*condition.RefusalError, error) {
+		"a Rule": func(t *testing.T, s *scoped.Scoped, g conditiontree.Group) (*condition.RefusalError, error) {
 			t.Helper()
 			return m.Rule(t.Context(), s, conditiontree.Rule{Group: g})
 		},
-		"a Branch path": func(t *testing.T, s *ent.Scoped, g conditiontree.Group) (*condition.RefusalError, error) {
+		"a Branch path": func(t *testing.T, s *scoped.Scoped, g conditiontree.Group) (*condition.RefusalError, error) {
 			t.Helper()
 			return m.Branch(t.Context(), s, conditiontree.Branch{Group: g})
 		},
-		"a Wait for event": func(t *testing.T, s *ent.Scoped, g conditiontree.Group) (*condition.RefusalError, error) {
+		"a Wait for event": func(t *testing.T, s *scoped.Scoped, g conditiontree.Group) (*condition.RefusalError, error) {
 			t.Helper()
 			return m.WaitForEvent(t.Context(), s, conditiontree.WaitForEvent{Group: g})
 		},
@@ -88,7 +88,7 @@ func places(m *conditioncheck.Module) map[string]func(*testing.T, *ent.Scoped, c
 // test that names it.
 func TestAConditionIsRefusedAtTheTestThatNamesWhatTheWorkspaceLacks(t *testing.T) {
 	env := testhelper.Setup(t)
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	for place, check := range places(conditioncheck.New(testhelper.Module[*condition.Module](env))) {
 		for name, c := range map[string]struct {
 			leaf, why string
@@ -119,7 +119,7 @@ func TestAConditionIsRefusedAtTheTestThatNamesWhatTheWorkspaceLacks(t *testing.T
 // them.
 func TestAnArchivedFormIsTheWorkspaces(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.InRazedAllID)
+	s := scoped.New(env.DB, fixtures.InRazedAllID)
 	m := conditioncheck.New(testhelper.Module[*condition.Module](env))
 	named := propertyIs(t, "formId", strconv.Itoa(fixtures.OnsiteFormInRazedAllID))
 
@@ -136,7 +136,7 @@ func TestAnArchivedFormIsTheWorkspaces(t *testing.T) {
 // counts, so the most tests one group holds is one less.
 func TestAConditionAndAFilterHoldAtMostTheBoundOfGroupsAndTests(t *testing.T) {
 	env := testhelper.Setup(t)
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	of := func(entry string, n int) conditiontree.Group {
 		return group(t, strings.Split(strings.TrimSuffix(strings.Repeat(entry+"\n", n), "\n"), "\n")...)
 	}

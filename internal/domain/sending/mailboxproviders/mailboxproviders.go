@@ -27,6 +27,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/recipientdomain"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -63,13 +64,13 @@ type MXLookup func(ctx context.Context, domain string) ([]*net.MX, error)
 
 // Module keeps the recipient domains' records.
 type Module struct {
-	client *ent.Unscoped
+	client *scoped.Unscoped
 	lookup MXLookup
 	now    func() time.Time
 }
 
 // New builds the module over the raw client and the host's resolver; now is the Instance clock.
-func New(client *ent.Unscoped, lookup MXLookup, now func() time.Time) *Module {
+func New(client *scoped.Unscoped, lookup MXLookup, now func() time.Time) *Module {
 	return &Module{client: client, lookup: lookup, now: now}
 }
 

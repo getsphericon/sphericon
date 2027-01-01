@@ -5,7 +5,7 @@
 // Organizations the User owns (internal/domain/identity/organizations) and the
 // Memberships and Workspaces the User leaves, so no single module owns it.
 //
-// The User belongs to no Workspace, so there is no *ent.Scoped to take: this use case holds the
+// The User belongs to no Workspace, so there is no *scoped.Scoped to take: this use case holds the
 // raw *ent.Client of its transaction (the User is reached by id), one of the closed list of
 // docs/architecture/workspace-scoping.md (Workspace scoping).
 package userdeletion
@@ -17,6 +17,7 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/identity/invitations"
 	"github.com/getsphericon/sphericon/internal/domain/identity/joinlinks"
 	"github.com/getsphericon/sphericon/internal/domain/identity/login"
@@ -223,7 +224,7 @@ func (uc *UseCase) endSentIn(ctx context.Context, tx *ent.Client, by sent) error
 		return err
 	}
 	for _, m := range by.memberships {
-		ts := tx.Scoped(m.WorkspaceID)
+		ts := scoped.New(tx, m.WorkspaceID)
 		if _, err := uc.invitations.EndOfInviterIn(ctx, ts, by.userID); err != nil {
 			return err
 		}
@@ -262,7 +263,7 @@ func (uc *UseCase) deleteIn(ctx context.Context, tx *ent.Client, proven *ent.Use
 		return users.RefuseSoleOwner(live, organizationsOwned)
 	}
 	for _, m := range owned.Held {
-		ts := tx.Scoped(m.WorkspaceID)
+		ts := scoped.New(tx, m.WorkspaceID)
 		// Only a sole-owned Workspace still standing here is in its deletion window.
 		if slices.Contains(owned.SoleOwned, m.WorkspaceID) {
 			err = uc.leave.LeaveDoomedWorkspaceIn(ctx, ts, userID)

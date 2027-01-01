@@ -8,10 +8,10 @@ package frequencycapunchecked
 import (
 	"context"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/frequencycount"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 )
 
 // Module holds the Frequency cap module's unchecked operations. Each use case that runs them builds
@@ -26,7 +26,7 @@ func New() *Module { return &Module{} }
 // transaction (s comes from it). The rows name the Destination in the clear, and the Erasure
 // restarts its count (ADR 0137). The messages are found by their Contact, which the anonymizing
 // clears, so this runs before it. contactID is 0 for a subject without a Contact.
-func (m *Module) EraseContact(ctx context.Context, s *ent.Scoped, contactID int64, destinations []string) error {
+func (m *Module) EraseContact(ctx context.Context, s *scoped.Scoped, contactID int64, destinations []string) error {
 	var of []predicate.FrequencyCount
 	if contactID != 0 {
 		of = append(of, frequencycount.HasOutboundMessageWith(outboundmessage.ContactID(contactID)))

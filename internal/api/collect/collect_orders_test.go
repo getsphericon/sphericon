@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent/order"
 	"github.com/getsphericon/sphericon/ent/ordermovement"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	collectapi "github.com/getsphericon/sphericon/gen/collect"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -43,7 +44,7 @@ func TestAnOrderEventOfTheTrackerIsAnEventAndNoOrder(t *testing.T) {
 	assert.Equal(t, map[string]any{"order_id": float64(17), "total": "a lot"}, recorded[2].Properties)
 	orderJobs := env.JobRowsOf(t, jobs.OrderEventArgs{}.Kind())
 	assert.Empty(t, orderJobs)
-	reported, err := env.DB.Scoped(fixtures.AcmeID).Order().Query().Where(order.OrderID("T-1")).Exist(t.Context())
+	reported, err := scoped.New(env.DB, fixtures.AcmeID).Order().Query().Where(order.OrderID("T-1")).Exist(t.Context())
 	require.NoError(t, err)
 	assert.False(t, reported)
 }
@@ -65,7 +66,7 @@ func TestTheServersOrderIsAcceptedAfterTheTrackersEventOfTheSameOrder(t *testing
 
 	require.NoError(t, err)
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
-	trailhead := env.DB.Scoped(fixtures.TrailheadID)
+	trailhead := scoped.New(env.DB, fixtures.TrailheadID)
 	reported, err := trailhead.Order().Query().Where(order.OrderID("T-1")).Only(t.Context())
 	require.NoError(t, err)
 	purchase, err := trailhead.OrderMovement().Query().Where(ordermovement.OrderID(reported.ID)).Only(t.Context())

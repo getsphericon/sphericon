@@ -5,6 +5,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -17,7 +18,7 @@ func TestAProviderConfigOfNoKnownKindNamesItsReasonInTheReadersLanguage(t *testi
 	env := testhelper.Setup(t)
 
 	// test writes: the Create under test is refused, so it writes nothing
-	_, err := testhelper.Module[*integrations.Module](env).Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), integrations.CreateInput{})
+	_, err := testhelper.Module[*integrations.Module](env).Create(t.Context(), scoped.New(env.DB, fixtures.AcmeID), integrations.CreateInput{})
 
 	assert.Equal(t, "this provider is not supported", validation.MessageIn(i18n.English, err))
 	unsupported := i18n.TIn(i18n.Spanish, i18n.ErrorsIntegrationProviderUnsupported, nil)
