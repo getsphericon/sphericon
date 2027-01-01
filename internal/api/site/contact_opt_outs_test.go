@@ -192,7 +192,7 @@ func TestSiteContactOptOutsCreateRecordsAnOptOutOfEverythingOnSMSAndTelegram(t *
 			recorded := optOutsByHand(t, env, tc.channel, tc.destination)
 			next := nextSend(t, env, tc.channel, tc.destination, sendingsource.Broadcasts())
 			assert.Equal(t, []sendingsource.Kind{sendingsource.KindEverything}, recorded)
-			assert.False(t, next.Eligible)
+			assert.Equal(t, skipreason.UnsubscribedEverything, next.Reason)
 		})
 	}
 }

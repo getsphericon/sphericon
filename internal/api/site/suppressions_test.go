@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 )
 
 // A Suppression a member adds is of the normalized destination, for the manual reason, on email when
@@ -34,7 +35,7 @@ func TestSiteSuppressionsCreateSuppressesTheNormalizedDestination(t *testing.T) 
 	assert.True(t, created.ContactID.Null)
 	assert.Equal(t, siteapi.SuppressionReasonManual, created.Reason)
 	next := nextSend(t, env, channels.Email, "blocked@example.com", sendingsource.Broadcasts())
-	assert.False(t, next.Eligible)
+	assert.Equal(t, skipreason.Suppressed, next.Reason)
 }
 
 // Suppressing a suppressed destination again answers with the entry that stands.
@@ -79,7 +80,7 @@ func TestSiteSuppressionsDeleteLiftsTheSuppression(t *testing.T) {
 	row := env.Unscoped.Suppression.GetX(t.Context(), fixtures.SuppressionGhostBounceID)
 	assert.NotNil(t, row.LiftedAt, "the lifted row stays with its lift time")
 	next := nextSend(t, env, channels.Email, "ghost@codebasics.dev", sendingsource.Broadcasts())
-	assert.True(t, next.Eligible, "a lifted destination receives mail again")
+	assert.Equal(t, skipreason.AddressNotVerified, next.Reason, "a lifted destination is held back only for being unverified")
 }
 
 func TestSiteSuppressionsDeleteOfALiftedSuppressionIsNotFound(t *testing.T) {

@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 )
 
 const (
@@ -73,8 +74,8 @@ func TestSiteSuppressionsCreateHoldsWhicheverFormOfTheAddressIsSentTo(t *testing
 	require.NoError(t, err)
 	ascii := nextSend(t, env, channels.Email, idnAddressASCII, sendingsource.Broadcasts())
 	unicode := nextSend(t, env, channels.Email, idnAddress, sendingsource.Broadcasts())
-	assert.False(t, ascii.Eligible, "the Suppression holds for the ASCII form")
-	assert.False(t, unicode.Eligible, "and for the Unicode form")
+	assert.Equal(t, skipreason.Suppressed, ascii.Reason, "the Suppression holds for the ASCII form")
+	assert.Equal(t, skipreason.Suppressed, unicode.Reason, "and for the Unicode form")
 }
 
 // eitherForm are the two ways to write the one address.
