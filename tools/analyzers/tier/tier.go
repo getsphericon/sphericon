@@ -115,9 +115,8 @@ func MayDependOn(from, dependency string) bool {
 	return target >= 0 && slices.Index(contexts, from) >= target
 }
 
-// testOrGenerated are the generated ent package, the test harnesses (which only tests import) and the
-// end-to-end suite behind its build tag.
-var testOrGenerated = []string{"ent", "internal/testhelper", "ee/eetest", "e2e"}
+// testOrGenerated are the generated ent package and the test harnesses (which only tests import).
+var testOrGenerated = []string{"ent", "internal/testhelper", "ee/eetest"}
 
 // Of is the tier of the package at the import path.
 func Of(path string) Tier {
@@ -177,7 +176,7 @@ func Roots(t Tier) []string {
 func IsEdition(path string) bool { return In(path, edition) }
 
 // IsTestOrGenerated holds for the generated ent package and for a package of test code outside
-// `_test.go` files: the test harness and the end-to-end suite.
+// `_test.go` files: the test harness.
 func IsTestOrGenerated(path string) bool { return In(path, testOrGenerated...) }
 
 // In holds for the package at path when it is one of the module's packages roots or a package below

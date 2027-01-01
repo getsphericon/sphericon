@@ -4,7 +4,6 @@ severity: error
 message: Read the value into a named variable before asserting on it.
 files:
   - '**/*_test.go'
-  - 'e2e/**/*.go'
   - 'internal/testhelper/**/*.go'
 rule:
   kind: call_expression

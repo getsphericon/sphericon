@@ -25,7 +25,7 @@ The project is greenfield: no Instance depends on the variables' names or format
   `env`/`envFrom` with a Secret, compose `environment`/`env_file`, systemd `Environment`/`EnvironmentFile`. The
   Helm chart takes its secrets through `existingSecret` alone.
 - **No default depends on `SPHERICON_ENV`.** Each default is the production one, in an `envDefault`
-  tag. The dev stack and the end-to-end harness set what they need otherwise themselves.
+  tag. The dev stack and the test harness set what they need otherwise themselves.
   `SPHERICON_ENV` only says whether this is a development or a test environment, and unset is `production`.
 - **A setting has a variable when the operator knows something the product does not.** A bound the product chooses
   is a constant ([[0392-a-variable-is-for-what-an-operator-knows-better-than-the-product]]).

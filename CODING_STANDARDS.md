@@ -11,7 +11,7 @@ built, run and generated is in `AGENTS.md`; the vocabulary is in `GLOSSARY.md`.
   a computation. In production code, read the rows before the condition or return that uses them.
   A test that fails then shows which step produced the wrong value. In Go tests,
   `read-before-go-assertion` flags a helper that takes `t` inside an assertion.
-- **Tests select the entities they expect.** Across Go, frontend, SDK and end-to-end tests, select
+- **Tests select the entities they expect.** Across Go, frontend and SDK tests, select
   a record by its identity and check its fields. For a list, compare the returned records or IDs
   with the expected collection, preserving order when significant. For deletion, look up the
   deleted identity and check the missing result. For requests to an outside party, compare the
@@ -26,7 +26,7 @@ built, run and generated is in `AGENTS.md`; the vocabulary is in `GLOSSARY.md`.
   `GreaterOrEqual`, `Less` or `LessOrEqual` whose operand is named like a count (`Count`, `Total`, `Len`:
   `page.TotalItems`, `sentCount`), and an `Equal` of a difference of such values (`after - before`). A bound
   or a delta that is the fact under test carries `// weak assert: <why>` on the line above or trailing.
-- **Tests are in English**, across Go, frontend, SDK and end-to-end tests: names, data, expected text and
+- **Tests are in English**, across Go, frontend and SDK tests: names, data, expected text and
   comments. A test of another language reads the text it expects from that language's translation
   (`locales/es/translation.json`), it never spells it out, and one language stands for them all. A
   test of characters outside ASCII takes an accented Latin letter or a symbol (`é`, `bücher.example`, `☃`).
@@ -255,7 +255,7 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`REVI
   the raw client, a transaction's client or a scoped wrapper, or an entity's own `Update`: a method the manifest
   of roles gives the role Start and that returns a create, an update or a delete builder), and a call of an
   exported `Create*` of a domain or use case package, in a
-  `_test.go` file, `e2e/` included (the lint run sets the `e2e` tag), needs
+  `_test.go` file needs
   `// test writes: <why the write is the operation under test>` on the line above its statement or trailing on
   its line; an empty reason is still a finding, there is no baseline file, and generated files (moq's mocks) are skipped.
   So does a write by any other path a test does not exercise as its own: a function of a domain or use case
@@ -295,7 +295,7 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`REVI
   Workspace erase (`internal/usecase/workspacedeletion`, ADR 0110), which may delete or purge a
   Workspace-owned table's rows through its scoped wrapper and write nothing else. The moves of `ent.VersionedStore` are not
   read as writes: the store is the owner's `<N>VersionedStore`, which counts in the owner, handed to `internal/domain/orchestration/versioneddefinition`. The owner
-  rule does not read `ent/`, test files, `internal/testhelper` or `e2e/` (test code); the raw-client rule below does. The fix of a finding is a
+  rule does not read `ent/`, test files or `internal/testhelper` (test code); the raw-client rule below does. The fix of a finding is a
   function of the owner that makes the write, which the writer calls. An entry point (a driver of
   `tools/analyzers/tier`) does not write through ent at all: there every write is a finding worded for the
   entry point. The HTTP handlers (`tier.IsHandler`: `internal/api/site`, `external`, `collect`, `staff`,
@@ -571,7 +571,7 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`REVI
   the time takes the clock as a required argument (no "nil is `time.Now`" fallback, which lets a
   forgotten wiring read the wall clock unseen), and a package function takes the time from its
   caller. `forbidigo` rejects `time.Now`, `time.Since` and `time.Until` outside tests, the harness,
-  the fixtures, `e2e`, `tools/seed` and `ent/schema`. The few files that keep the wall clock (the
+  the fixtures, `tools/seed` and `ent/schema`. The few files that keep the wall clock (the
   container that provides `app.Clock`, a measured duration, httprate's reset header, the doctor and
   the CLI's defaults) are excluded by path in `.golangci.yml`, each with its reason.
 - **Pure logic gets property tests.** A function or small type that decides something from its

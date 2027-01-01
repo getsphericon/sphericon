@@ -43,7 +43,7 @@ fi
 # go/packages splits long argument lists into concurrent go list calls. With one argument
 # per package they compile the same dependencies twice on a cold cache and exhaust the
 # runner's memory. Pass one recursive pattern per top-level directory and keep "." as is.
-patterns=$(go list -tags e2e ./... | sed "s#^$(go list -m)#.#" |
+patterns=$(go list ./... | sed "s#^$(go list -m)#.#" |
   sed -E '/^\.\/(gen|ent)(\/|$)/d; s#^(\./[^/]+).*#\1/...#' | sort -u)
 # shellcheck disable=SC2086 # one argument per pattern
 heavy -- .bin/custom-gcl run --allow-serial-runners $patterns ./ent/schema/...

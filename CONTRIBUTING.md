@@ -341,9 +341,6 @@ ahead, so it stays unverified until you publish its record:
    `dig +short @127.0.0.1 -p "$DNS_PORT" TXT sphericon._domainkey.blabla.localhost`, then press
    **Verify**.
 
-The end-to-end suite does not use this server: it verifies every domain it adds through its own
-resolver.
-
 ### Building
 
 The server ships as a self-contained static binary: the React SPA, the `t.js` tracker and the

@@ -28,7 +28,7 @@ A postmaster per worktree takes one of macOS's 32 SysV shared-memory segments
 left on device`. `db:up` is idempotent: a server already answering at `PGHOST:PGPORT` is a no-op
 (so two checkouts calling it at once are safe: at most one start, the other waits for the port),
 otherwise it runs `mise daemons start db`, then creates this checkout's databases
-if missing under an advisory lock. Every task that needs Postgres (`test`, `test:e2e`, `db:*`)
+if missing under an advisory lock. Every task that needs Postgres (`test`, `db:*`)
 depends on `db:up`, and so does `dev`; `dev:down` leaves the server running
 (`mise daemons stop db`, or a bare `mise daemons stop`, stops it for everyone from any checkout). The primary checkout must be on a
 commit that has this setup.
@@ -91,8 +91,7 @@ lock on the shared test database, released when the process ends), cloned from
 `<test db>_tpl_<hash>`, a schema-only template built once per hash of the schema and the bus. The
 fixtures are loaded into the worker at the start of every process, because they use relative
 dates. `SPHERICON_DATABASE_URL` is rewritten to that database for the process, so a test that loads the
-config reaches it too. `worktrees:gc` keeps these with their checkout. The end-to-end suite keeps
-one database and `-p 1`.
+config reaches it too. `worktrees:gc` keeps these with their checkout.
 
 A test that needs a real commit (`testhelper.Setup` with `Committed`, `RealDB`, `RealDBURL`) takes a clone, not the worker's
 transaction: the process leases a second worker from the same template (`<test db>_w<j>`), loads the

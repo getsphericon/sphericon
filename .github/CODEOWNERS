@@ -39,7 +39,6 @@ AGENTS.md           @mokevnin
 /docs/architecture/  @mokevnin
 /docs/agents/       @mokevnin
 /.claude/           @mokevnin
-/e2e/               @mokevnin
 
 # The schema history
 /migrations/        @mokevnin

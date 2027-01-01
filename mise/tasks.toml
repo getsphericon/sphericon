@@ -269,21 +269,6 @@ set -a; . "$env_file"; set +a
 SPHERICON_TELEGRAM_RECORD=1 mise run test -- ./internal/infra/messaging/telegramtest/ -run "$usage_tests" -count=1
 '''
 
-["test:e2e"]
-# End-to-end suite (ADR 0024): rebuilds the dedicated e2e DB, starts its own Mailpit, boots the app
-# in-process; pass `go test` flags after `--`; SPHERICON_E2E_HOLD=true keeps the stack up after the
-# run for inspection
-description = "End-to-end suite (ADR 0024); `go test` flags after `--`; SPHERICON_E2E_HOLD=true keeps the stack up afterwards"
-extends = "e2e-db"
-env = { SPHERICON_ENV = "test" }
-usage = 'arg "[go_test_args]" var=#true help="packages and flags for go test (./e2e/... is added when none is named)"'
-run = [
-  "go run ./tools/db drop",
-  "go run ./tools/db create",
-  "go run ./cmd/sphericon migrate",
-  '''eval "set -- ${usage_go_test_args:-}"; pkg=false; for a in "$@"; do case "$a" in ./*|../*|/*|*...) pkg=true ;; esac; done; $pkg || set -- ./e2e/... "$@"; heavy -- go test -tags e2e -count=1 -p 1 -shuffle=on "$@"''',
-]
-
 ["test:journeys"]
 # The dev stack must be running (`SPHERICON_DEV_PANES=0 mise run dev`): the journeys use its frontend,
 # backend, database and Mailpit.

@@ -235,8 +235,7 @@ forbid_symbol:
 forbid_external:
   - name: github.com/samber/do
     allow: [wiring]
-    allow_in: [e2e/env.go]
-    because: no domain module or handler sees the DI container; a new dependency is a provider in internal/app/container.go (docs/architecture/backend.md, DI). The end-to-end suite builds the program, so it writes the Edition it passes
+    because: no domain module or handler sees the DI container; a new dependency is a provider in internal/app/container.go (docs/architecture/backend.md, DI)
   - name: dayjs
     allow: [web-dates]
     because: dates go through src/utils/datetime.ts (src/AGENTS.md), which holds the plugins, the time zone and the formats; dayjs is imported only there and by the locale loading of the date inputs (`web-dates`)
@@ -1266,7 +1265,7 @@ strict: true
 # be read, so the twin not read is accepted below.
 indexers:
   go:
-    tags: [e2e, embed_spa, embed_changelog]
+    tags: [embed_spa, embed_changelog]
 accepted_gaps:
   - kind: uncovered
     files: internal/domain/instance/upgradenote/embed_none.go
@@ -1287,7 +1286,6 @@ unowned:
   - mise/**
   # vacuum's custom functions (check:openapi): plain scripts run by vacuum, imported by none.
   - vacuum-functions/**
-  - e2e/**
   # The browser journeys through the running app (journeys/AGENTS.md): they import nothing of it.
   - journeys/**
   # The TypeSpec contract's decorators (ADR 0069), loaded by the TypeSpec compiler.

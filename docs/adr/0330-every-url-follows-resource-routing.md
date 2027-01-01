@@ -96,6 +96,6 @@ hand-written `@route` without its reason are left to review, since a check would
 - The order of authority for `/api` stays ADR 0222's: the IETF documents, then Stripe's practice, then
   Zalando's guidelines. Stripe confirms the transition form (`POST /v1/payment_intents/{id}/confirm`,
   `/cancel`, `/capture`).
-- Every caller changes with its path: handlers, the Node SDK, the MCP projection, the console, the
-  end-to-end suite and the documentation site.
+- Every caller changes with its path: handlers, the Node SDK, the MCP projection, the console
+  and the documentation site.
 - The paths in links already sent in mail keep theirs (ADR 0036); `/collect` and `/service` keep theirs.

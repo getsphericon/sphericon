@@ -18,8 +18,7 @@ config. An Edition's own singletons are providers a program adds with
 `app.WithEdition` (ADR 0393). A new dependency of the core is a provider in `container.go`, never a constructor call in a handler, the
 server package, the job client (`jobs.NewClient` takes its modules in `jobs.Deps`) or the
 harness. No domain module or handler sees the container: `samber/do` is
-imported by `internal/app`, the test harness and the end-to-end environment
-(`e2e/env.go`, which writes the Edition it passes) only. The app also reports container shutdown
+imported by `internal/app` and the test harness only. The app also reports container shutdown
 failures. Easement refuses container imports in the core or a surface.
 
 ## HTTP routing

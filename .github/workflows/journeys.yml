@@ -1,7 +1,7 @@
 name: Journeys
 
 # The journeys of a person through the running app in a real browser (journeys/AGENTS.md). They run on main after a
-# change to the app, and on a pull request only for a change to themselves, as test-e2e does (ci.yml). A workflow
+# change to the app, and on a pull request only for a change to themselves, as arch does (ci.yml). A workflow
 # apart from CI while they are new: a red journey does not hold a merge or a release.
 on:
   push:
@@ -9,7 +9,6 @@ on:
     paths-ignore:
       - '**/*.md'
       - 'docs/**'
-      - 'e2e/**'
       - 'sdks/**'
       - 'charts/**'
       - 'packaging/**'
@@ -53,11 +52,11 @@ jobs:
         with:
           cache_save: false
 
-      # The caches the end-to-end job keeps on main hold the same server.
+      # The caches the first Go test job keeps on main hold the same server.
       - name: Cache Go
         uses: getsphericon/go-cache-action@eaaeea2ee90117435ca6cf353cb9ba580124d3f1 # v0.1.0
         with:
-          name: test-e2e
+          name: test-1
           save: never
 
       - name: Install dependencies

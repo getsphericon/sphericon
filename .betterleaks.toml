@@ -30,7 +30,6 @@ finding.secret contains "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw" ||
 ((password || credential) && matchesAny(path, [
   `(^|/)[^/]+_test\.go$`,
   `^src/.*\.test\.tsx?$`,
-  `^e2e/joindomain\.go$`,
   `^internal/fixtures/catalog_gen\.go$`,
 ])) ||
 

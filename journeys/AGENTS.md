@@ -2,7 +2,7 @@
 
 A journey is a person's path through the running app: a real browser on the real frontend, backend, database and
 mail. It holds what the other suites cannot see, that the parts fit together: the frontend tests answer from MSW, and
-`e2e/` calls the API and opens no page.
+the Go tests open no page.
 
 ## When a journey is added
 
@@ -11,7 +11,7 @@ All three hold:
 1. A break stops people from getting the product's main value, or sends something that cannot be undone.
 2. The path crosses several screens, or leaves the app and comes back (a mail, a redirect, a second browser).
 3. No cheaper test can fail for it. A rule, a form's errors or one screen's states are a frontend test's
-   ([`docs/agents/frontend-tests.md`](../docs/agents/frontend-tests.md)), an outcome of the API a Go test's or `e2e/`'s.
+   ([`docs/agents/frontend-tests.md`](../docs/agents/frontend-tests.md)), an outcome of the API a Go test's.
 
 There are few, about five: signing up, importing Contacts, sending a Broadcast and the like. Before a sixth, look for
 one to drop. A bug found in production gets a journey only when it passes the same three.
@@ -25,7 +25,7 @@ one to drop. A bug found in production gets a journey only when it passes the sa
 - A run makes people and data of its own, with a random part in the name (`faker.string`, not
   a word of its lists, which repeat), and deletes nothing: it may run again on
   the same database. An address is at a name under `localhost`, since a sign-up refuses a domain without mail
-  (ADR 0117). This is an exception to review rule 10, as `e2e/` is (ADR 0024).
+  (ADR 0117). This is an exception to review rule 10 (ADR 0430).
 - Elements are found by role and accessible name, in English. Waits are Playwright's own (`expect(locator)`,
   `expect.poll`), never a fixed pause.
 - It ends on what the person came for, seen on the page.

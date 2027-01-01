@@ -102,8 +102,8 @@ change:
 - Checks: `mise run check:diff` picks the ones that cover the change against `origin/main`. It leaves
   out `check:frontend` (`src/`), `check:generated-marks`, `check:schema` and `check:schema:last-release`: run each
   when its inputs changed. `mise run check:go -- <packages>` lints only the Go packages given.
-- CI runs `test:e2e` and `check:arch` after the merge, on `main`: a pull request runs them only when it
-  changes `e2e/` or `easement.yml`. The journeys (`journeys/`, a browser on the whole running app) run the same way,
+- CI runs `check:arch` after the merge, on `main`: a pull request runs it only when it
+  changes `easement.yml`. The journeys (`journeys/`, a browser on the whole running app) run the same way,
   in a workflow of their own.
 - A red CI check is fixed on the branch, with the test or check that failed.
 
@@ -127,7 +127,7 @@ The rules of the code are in `docs/`, read before you write or review:
   validates, tables, empty states, loading, errors and wording (ADR 0091).
 
 The rules of a directory are in its own `AGENTS.md`, loaded when you work there: `ent/schema/`
-(migrations, Squawk, schemalens), `src/` (generated client, tests, i18n, lint), `e2e/`,
+(migrations, Squawk, schemalens), `src/` (generated client, tests, i18n, lint),
 `journeys/` (when a path through the whole app gets a browser test, and how it is written), and
 `internal/` (Go tests in short, the domain contexts). A directory's `AGENTS.md` says how to follow a review rule there
 and leaves what the rule allows to `REVIEW.md` ("Enforcement").
@@ -162,7 +162,7 @@ The rest of this file is for maintainers and the agents they run: how work lands
   `docs/configuration.md` with envdoc from `config.Environment` (each variable's `env` and
   `envDefault` tags and its field's doc comment, which a new variable must have). The app reads the
   process environment only: no `.env` file, no `_FILE` sibling, no defaults that depend on
-  `SPHERICON_ENV`; a value the dev stack, the tests or the end-to-end suite need is set in
+  `SPHERICON_ENV`; a value the dev stack or the tests need is set in
   `.mise.toml` or by the harness. The documentation site
   (https://github.com/getsphericon/getsphericon.github.io, https://getsphericon.com/docs/configuration) lists the
   required variables and links to this file. The README links to the page; all other public

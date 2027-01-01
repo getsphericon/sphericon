@@ -6,5 +6,5 @@
     "internal/app/edition.go",
     "internal/app/entclient/entclient.go"
   ],
-  "passes": ["internal/testhelper/testhelper.go", "e2e/env.go"]
+  "passes": ["internal/testhelper/testhelper.go"]
 }

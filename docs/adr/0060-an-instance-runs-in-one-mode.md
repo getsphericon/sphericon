@@ -61,5 +61,4 @@ other value stops the start.
   `SPHERICON_RELEASE_CHECK` are gone, with no fallback.
 - The test harness defaults to `saas`, since its test Edition grants the `staff` feature and the existing
   tests exercise the gates the SaaS has on (verification, the Sign-up survey, open sign-up); a test
-  of `selfhosted` sets the Mode (`testhelper.WithMode`). The end-to-end suite runs `saas` too, with
-  the same grant.
+  of `selfhosted` sets the Mode (`testhelper.WithMode`).
