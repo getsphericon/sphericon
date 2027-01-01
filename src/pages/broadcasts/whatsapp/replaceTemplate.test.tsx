@@ -33,6 +33,9 @@ test('another template goes to the remaining recipients of the Broadcast it was 
   const broadcast = getSiteWhatsAppBroadcastResourceMock({
     id: PARAMS.broadcastId,
     integrationId: '3',
+    segmentId: null,
+    segmentVersion: null,
+    topicId: null,
     sendState: 'sending',
     holdReason: 'template_unavailable',
     templateHold: 'replace_template',
