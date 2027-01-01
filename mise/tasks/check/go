@@ -30,8 +30,9 @@ else
   find "$gcl_cache" -mindepth 1 -maxdepth 1 -type d -name 'gcl-*' ! -name "$build_id" -mtime +3 -exec rm -rf {} +
 fi
 export GOLANGCI_LINT_CACHE="$gcl_cache/$build_id"
-heavy -- .bin/custom-gcl run --allow-serial-runners --config mise/coreport.golangci.yml "$@"
+coreport() { heavy -- .bin/custom-gcl run --allow-serial-runners --config mise/coreport.golangci.yml "$@"; }
 if [ "$*" != "./..." ]; then
+  coreport "$@"
   heavy -- .bin/custom-gcl run --allow-serial-runners "$@"
   exit 0
 fi
@@ -45,7 +46,11 @@ fi
 # runner's memory. Pass one recursive pattern per top-level directory and keep "." as is.
 patterns=$(go list ./... | sed "s#^$(go list -m)#.#" |
   sed -E '/^\.\/(gen|ent)(\/|$)/d; s#^(\./[^/]+).*#\1/...#' | sort -u)
+# coreport reads the same packages: the generated trees import neither the domain nor the use cases,
+# so no type of theirs is converted there.
 # shellcheck disable=SC2086 # one argument per pattern
+coreport $patterns ./ent/schema/...
+# shellcheck disable=SC2086
 heavy -- .bin/custom-gcl run --allow-serial-runners $patterns ./ent/schema/...
 # The other modules, which ./... does not reach.
 for dir in tools/analyzers libs/whatsapp; do

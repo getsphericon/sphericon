@@ -1,6 +1,9 @@
 # The generated-file filter applies to every linter in a run. Core ports must be checked
 # even in generated wiring, so check:go runs this plugin separately.
 version: '2'
+run:
+  # coreport skips test files. Loaded, they make a change of testhelper a change of every package.
+  tests: false
 linters:
   default: none
   enable: [coreport]
