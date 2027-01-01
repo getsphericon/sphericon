@@ -23,6 +23,7 @@ silent. Take the first row that fits:
   at once by `src/everyPage.test.tsx`, with generated data and empty lists: a page needs no such test.
 - A refusal is tested on a page only when the page handles it in its own way. The server can refuse for
   any number of reasons, and `src/forms/forms.test.tsx` holds how a form shows one.
+- A path that only the real server and mail can prove is a journey, and there are few: `journeys/AGENTS.md` says when.
 - A bug fix gets a test when its cause fits a row that has one. A wrong label does not.
 - Before you delete a page's test as a repeat, find the mechanism's own test and name it. When there is
   none, write it first.

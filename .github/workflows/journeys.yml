@@ -1,8 +1,18 @@
 name: Journeys
 
-# The journeys of a person through the running app in a real browser (journeys/). A trial beside CI: the
-# ruleset does not require it, and it runs only for a change to the journeys themselves.
+# The journeys of a person through the running app in a real browser (journeys/AGENTS.md). They run on main after a
+# change to the app, and on a pull request only for a change to themselves, as test-e2e does (ci.yml). A workflow
+# apart from CI while they are new: a red journey does not hold a merge or a release.
 on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+      - 'e2e/**'
+      - 'sdks/**'
+      - 'charts/**'
+      - 'packaging/**'
   pull_request:
     paths:
       - 'journeys/**'
@@ -20,7 +30,8 @@ env:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # On main a run ends, and GitHub keeps only the newest of those that wait.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   journeys:

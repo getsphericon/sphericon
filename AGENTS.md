@@ -103,7 +103,8 @@ change:
   out `check:frontend` (`src/`), `check:generated-marks`, `check:schema` and `check:schema:last-release`: run each
   when its inputs changed. `mise run check:go -- <packages>` lints only the Go packages given.
 - CI runs `test:e2e` and `check:arch` after the merge, on `main`: a pull request runs them only when it
-  changes `e2e/` or `easement.yml`.
+  changes `e2e/` or `easement.yml`. The journeys (`journeys/`, a browser on the whole running app) run the same way,
+  in a workflow of their own.
 - A red CI check is fixed on the branch, with the test or check that failed.
 
 Rules for writing tests (what to assert, no direct SQL, no manual cleanup) are in `CODING_STANDARDS.md`.
@@ -126,7 +127,8 @@ The rules of the code are in `docs/`, read before you write or review:
   validates, tables, empty states, loading, errors and wording (ADR 0091).
 
 The rules of a directory are in its own `AGENTS.md`, loaded when you work there: `ent/schema/`
-(migrations, Squawk, schemalens), `src/` (generated client, tests, i18n, lint), `e2e/`, and
+(migrations, Squawk, schemalens), `src/` (generated client, tests, i18n, lint), `e2e/`,
+`journeys/` (when a path through the whole app gets a browser test, and how it is written), and
 `internal/` (Go tests in short, the domain contexts). A directory's `AGENTS.md` says how to follow a review rule there
 and leaves what the rule allows to `REVIEW.md` ("Enforcement").
 
