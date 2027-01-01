@@ -355,6 +355,9 @@ let nextVisitorId: string | undefined
 // The Visitor another site of the Workspace handed over in the page's address. It waits here, in memory
 // only, for the grant that starts the first runtime.
 let handedOverVisitorId: string | undefined
+// Whether a runtime has started on this page. Then the page has had a Visitor and takes none from another
+// site, also while it is paused and where the browser refuses the cookie.
+let hadVisitor = false
 let discardStoredEvents = false
 let withdrawalChannel: BroadcastChannel | undefined
 let notifiedConsent: TrackerConsent = 'pending'
@@ -514,6 +517,7 @@ function resumeDelivery(): Runtime | null {
     nextVisitorId = undefined
   }
   handedOverVisitorId = undefined
+  hadVisitor = true
   suspendedEvents = undefined
   if (discardStoredEvents) {
     discardStoredEvents = !removeStoredEvents(queueKey)
@@ -803,7 +807,7 @@ export function initTracking(config?: TrackerConfig, scriptOrigin?: string): voi
   observeFollowedLinks(withVisitor)
   // Before the observer of the configuration, which reads the address of each route.
   observeHandOvers(resolved.collectKey, (visitorId) => {
-    handedOverVisitorId = visitorId
+    handedOverVisitorId = hadVisitor ? undefined : visitorId
   })
   if (workspacePolicy === undefined) {
     configObserver = observeWorkspaceConfig(trackerConfig, scriptOrigin, {

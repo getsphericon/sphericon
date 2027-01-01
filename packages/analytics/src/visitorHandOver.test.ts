@@ -2,6 +2,7 @@ import { http, HttpResponse } from 'msw'
 import { afterEach, beforeEach, expect, onTestFinished, test, vi } from 'vitest'
 
 import { refuseCookiesFor } from '../../../src/test/refusedCookies.ts'
+import { requestGate } from '../../../src/test/requestGate.ts'
 import { worker } from '../../../src/test/worker.ts'
 import type { CollectEventInput, CollectEventsInput } from './generated/collect/models.ts'
 import { addHandOver } from './visitorHandOver.ts'
@@ -408,6 +409,36 @@ test('a link into a tab that shows the page already is cleaned, and the tab keep
   expect(known).toEqual([own])
   expect(masked).toContain(`${ORIGIN}/cart#reviews`)
   expect(masked.join()).not.toContain(VISITOR)
+})
+
+test('a page that had a Visitor takes none later, in a browser that refuses the cookie', async () => {
+  refuseCookiesFor(/./)
+  const { visitors, actions } = serve()
+  const key = 'ck_hand_no_cookie'
+  const duringRefresh = '7c9e6679-7425-40de-944b-e07fc1f90ae7'
+  const answer = requestGate()
+  const tracker = await openGrantedTab(key)
+  await expect.poll(actions).toEqual(['visit.started'])
+
+  location.hash = handOver(key)
+  worker.use(
+    http.get('/forms/config', async () => {
+      await answer.hold()
+      return HttpResponse.json({ requireTrackerConsent: false, sites: SITES, forms: [] })
+    }),
+  )
+  vi.setSystemTime(NOW + MINUTE_MS + 1000)
+  document.dispatchEvent(new Event('visibilitychange'))
+  await answer.received
+  location.hash = handOver(key, duringRefresh)
+  answer.release()
+  await expect.poll(tracker.getTrackerConsent).toBe('granted')
+  tracker.track('after.refresh')
+
+  await expect.poll(actions).toEqual(['visit.started', 'after.refresh'])
+  const known = visitors()
+  expect(known).not.toContain(VISITOR)
+  expect(known).not.toContain(duringRefresh)
 })
 
 test("a router that listens to the fragment hears of the link's own", async () => {

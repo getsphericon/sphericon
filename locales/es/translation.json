@@ -6024,7 +6024,7 @@
       "windowsTitle": "Ventanas de envío"
     },
     "sites": {
-      "description": "Los sitios donde funciona tu rastreador. Un visitante que sigue un enlace de uno de ellos a otro en un dominio distinto sigue siendo el mismo visitante. Solo los enlaces a estos sitios llevan tokens de identidad, si están activados. Estos sitios y sus subdominios nunca son la procedencia de un contacto. Cualquiera puede leer esta lista, porque el rastreador la carga en la página.",
+      "description": "Los sitios donde funciona tu rastreador. Un enlace https de uno de ellos a otro en un dominio distinto puede conservar al visitante, si el seguimiento está permitido en ambos sitios y el segundo aún no conoce el navegador. Solo los enlaces a estos sitios llevan tokens de identidad, si están activados. Estos sitios y sus subdominios nunca son la procedencia de un contacto. Cualquiera puede leer esta lista, porque el rastreador la carga en la página.",
       "edit": "Editar tus sitios",
       "errorTitle": "No se pudieron guardar tus sitios",
       "hostsDescription": "Nombres de host como shop.example.com. Cada uno debe coincidir exactamente: indica cada subdominio por separado. No indiques un host que compartas con otros. Un cambio vuelve a buscar la procedencia de todos tus contactos.",

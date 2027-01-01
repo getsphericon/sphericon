@@ -5883,7 +5883,7 @@
       "windowsTitle": "Sending windows"
     },
     "sites": {
-      "description": "The sites where your tracker runs. A visitor who follows a link from one of them to another on a different domain stays the same visitor. Only links to these sites carry link identity tokens, when those are on. These sites and their subdomains are never a contact's source. Anyone can read this list, since the tracker loads it in the page.",
+      "description": "The sites where your tracker runs. An https link from one of them to another on a different domain can keep the visitor the same, if tracking is allowed on both sites and the second does not know the browser yet. Only links to these sites carry link identity tokens, when those are on. These sites and their subdomains are never a contact's source. Anyone can read this list, since the tracker loads it in the page.",
       "edit": "Edit your sites",
       "errorTitle": "Could not save your sites",
       "hostsDescription": "Host names such as shop.example.com. Each is matched exactly: list a subdomain on its own. Do not list a host you share with others. A change recounts the sources of all your contacts.",
