@@ -153,10 +153,12 @@ They take a `*ent.Scoped` (modules: an explicit `s *ent.Scoped` parameter) and n
    (acting as the system), after `joindomains` has read that Workspace off the holder's row;
    Instance activity recording (`internal/usecase/instanceactivity`, ADR 0231) scopes its transaction to the
    Activity Workspace it reads under a share lock of the Instance setting when it handles a fact, to resolve
-   the User's Internal Contact and record the Event through the ordinary Event intake; it is a consumer of
-   ordinary domain events, and the bus stores nothing for it. User deletion and the prune of Unverified
-   Users scope their transaction to each Workspace that holds an Internal Contact of the User
-   (`InternalContacts.OfUserIn`), to erase the Contact with its Events through Contact Erasure
+   the User's Contact and record the Event through the ordinary Event intake; it is a consumer of
+   ordinary domain events, and the bus stores nothing for it. A User's change of name, address or answer to an optional
+   consent scopes its transaction to each Workspace that holds a Contact of theirs
+   (`contacts.Module.OfUserIn`), to write the change and the consent to the Contact. User deletion and the prune of Unverified
+   Users scope their transaction to each Workspace that holds a Contact of the User
+   (`contacts.Module.OfUserIn`), to erase the Contact with its Events through Contact Erasure
    before the User row goes;
    the domain-join step of the verification transaction (`applyDomainJoin` in
    `internal/domain/identity/users/join.go`, ADR 0051), which builds `tx.Scoped(...)` for the Workspace a
@@ -253,7 +255,7 @@ names an Integration and its Workspace before any scope exists), `SecretSweeps` 
 `rules`, `webhookendpoints`, `sendingdomains`, `connections`, `integrations` and `erasures` (the Secret
 re-encryption), `Module.DateDue` of `automations`, `Module.AttentionDue` of `webhookendpoints`,
 `Module.RemindDeadlines` of `secondfactors`, and the `...In` lookups that run in a use case's
-transaction before a scope exists: `OfUserIn` (`contacts.InternalContacts`, `memberships`),
+transaction before a scope exists: `OfUserIn` (`contacts`, `memberships`),
 `SoleOwnershipIn` and `SecondFactorResetElsewhereIn` (`memberships`), `HolderIn` (`joindomains`) and
 `ClaimCodeIn` (`oauthclients`). A module whose rows are looked up by a secret, a key or an id before
 a Workspace is known (`eventsources`, `invitations`, `apitokens`, `joindomains`, `idempotencykeys`,

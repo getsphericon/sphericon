@@ -1,6 +1,10 @@
 package identityevents
 
-import "time"
+import (
+	"time"
+
+	"github.com/getsphericon/sphericon/internal/infra/events"
+)
 
 // The changes of a Workspace's members and standing that its people are told of. Each belongs to its
 // Workspace, and none is Projected: no Event row, no automation trigger, no webhook. Each is
@@ -105,6 +109,8 @@ const NameWorkspaceCreated = "workspace.created"
 
 // WorkspaceCreated is a Workspace and its first Owner Membership created by the User UserID.
 type WorkspaceCreated struct {
+	events.OfOrganization
+
 	WorkspaceID int64     `json:"workspaceId"`
 	UserID      int64     `json:"userId,omitempty"`
 	OccurredAt  time.Time `json:"occurredAt"`

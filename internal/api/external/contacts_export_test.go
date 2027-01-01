@@ -146,12 +146,12 @@ func TestExternalContactsExportMembersCoverEveryStoredColumn(t *testing.T) {
 		coveredAs(dto, columns, nil, left...)
 	}
 	// The revision counts the row's writes for editors (ADR 0119).
-	// The User an Internal Contact refers to is the Instance's own, never shown to a customer's API
-	// or export (ADR 0231).
+	// The User a Contact refers to and the time of the answer applied from them are the Instance's own,
+	// never shown to a customer's API or export (ADR 0231).
 	// The transaction id that a Warehouse feed reads the table by (ADR 0417) is storage bookkeeping.
 	// The column of Created via is named `source` (ADR 0425).
 	coveredAs(reflect.TypeFor[externalapi.ContactExportContact](), contact.Columns, map[string]string{contact.FieldCreatedVia: "createdVia"},
-		"workspace_id", contact.FieldRevision, contact.FieldUserID, contact.FieldWrittenXid,
+		"workspace_id", contact.FieldRevision, contact.FieldUserID, contact.FieldUserConsentAppliedAt, contact.FieldWrittenXid,
 		// The Workspace's own Connection that a vouched address rests on: the export says how it was verified.
 		contact.FieldEmailVerifiedConnectionID)
 	// The name's key is the name lower-cased (tagname): the name itself is exported.

@@ -39,6 +39,8 @@ type Contact struct {
 	SubjectID *string `json:"subject_id,omitempty"`
 	// UserID holds the value of the "user_id" field.
 	UserID *int64 `json:"user_id,omitempty"`
+	// UserConsentAppliedAt holds the value of the "user_consent_applied_at" field.
+	UserConsentAppliedAt *time.Time `json:"user_consent_applied_at,omitempty"`
 	// Email holds the value of the "email" field.
 	Email *emailaddress.Address `json:"email,omitempty"`
 	// EmailVerifiedAt holds the value of the "email_verified_at" field.
@@ -235,7 +237,7 @@ func (*Contact) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullInt64)
 		case contact.FieldSubjectID, contact.FieldEmail, contact.FieldEmailVerifiedVia, contact.FieldPhone, contact.FieldFirstName, contact.FieldLastName, contact.FieldTimeZone, contact.FieldCountry, contact.FieldLocale, contact.FieldCity, contact.FieldAvatar, contact.FieldCreatedVia:
 			values[i] = new(sql.NullString)
-		case contact.FieldCreatedAt, contact.FieldUpdatedAt, contact.FieldEmailVerifiedAt, contact.FieldBirthday:
+		case contact.FieldCreatedAt, contact.FieldUpdatedAt, contact.FieldUserConsentAppliedAt, contact.FieldEmailVerifiedAt, contact.FieldBirthday:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -301,6 +303,13 @@ func (_m *Contact) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.UserID = new(int64)
 				*_m.UserID = value.Int64
+			}
+		case contact.FieldUserConsentAppliedAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field user_consent_applied_at", values[i])
+			} else if value.Valid {
+				_m.UserConsentAppliedAt = new(time.Time)
+				*_m.UserConsentAppliedAt = value.Time
 			}
 		case contact.FieldEmail:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -532,6 +541,11 @@ func (_m *Contact) String() string {
 	if v := _m.UserID; v != nil {
 		builder.WriteString("user_id=")
 		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	if v := _m.UserConsentAppliedAt; v != nil {
+		builder.WriteString("user_consent_applied_at=")
+		builder.WriteString(v.Format(time.ANSIC))
 	}
 	builder.WriteString(", ")
 	if v := _m.Email; v != nil {

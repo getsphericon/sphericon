@@ -28240,15 +28240,15 @@ func (c *UserClient) QueryMemberships(_m *User) *MembershipQuery {
 	return query
 }
 
-// QueryInternalContacts queries the internal_contacts edge of a User.
-func (c *UserClient) QueryInternalContacts(_m *User) *ContactQuery {
+// QueryContacts queries the contacts edge of a User.
+func (c *UserClient) QueryContacts(_m *User) *ContactQuery {
 	query := (&ContactClient{config: c.config}).Query()
 	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
 		id := _m.ID
 		step := sqlgraph.NewStep(
 			sqlgraph.From(user.Table, user.FieldID, id),
 			sqlgraph.To(contact.Table, contact.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, user.InternalContactsTable, user.InternalContactsColumn),
+			sqlgraph.Edge(sqlgraph.O2M, false, user.ContactsTable, user.ContactsColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil

@@ -31,8 +31,8 @@ func TestInstanceActivityRecordsAutomationCreatedWithAnUnpublishedDraft(t *testi
 	require.NoError(t, err)
 	recorded := recordedActivity(t, env)
 	assert.Equal(t, []activityFact{{
-		Action: "instance_activity.automation_created", UserID: fixtures.OwnerJohnID, At: stored.CreatedAt.UTC(),
-		Properties: map[string]any{"sourceWorkspaceId": string(eid(fixtures.AcmeID)), "automationId": string(draft.ID)},
+		Action: "instance_activity.automation_created", UserID: fixtures.OwnerJohnID, SubjectID: userSubjectID(fixtures.OwnerJohnID), At: stored.CreatedAt.UTC(),
+		Properties: map[string]any{"sourceWorkspaceId": string(eid(fixtures.AcmeID)), "automationId": string(draft.ID), "sourceOrganizationId": string(eid(fixtures.AcmeOrganizationID))},
 	}}, recorded)
 }
 
@@ -79,8 +79,8 @@ func TestInstanceActivityRecordsEachSuccessfulAutomationPublish(t *testing.T) {
 			assert.Equal(t, siteapi.AutomationActivityStateActive, published.ActivityState)
 			recorded := recordedActivity(t, env)
 			assert.Equal(t, []activityFact{{
-				Action: "instance_activity.automation_published", UserID: fixtures.OwnerJohnID, At: clock.Now(),
-				Properties: map[string]any{"sourceWorkspaceId": string(eid(fixtures.AcmeID)), "automationId": string(eid(tc.automationID)), "wasActive": tc.wasActive},
+				Action: "instance_activity.automation_published", UserID: fixtures.OwnerJohnID, SubjectID: userSubjectID(fixtures.OwnerJohnID), At: clock.Now(),
+				Properties: map[string]any{"sourceWorkspaceId": string(eid(fixtures.AcmeID)), "automationId": string(eid(tc.automationID)), "wasActive": tc.wasActive, "sourceOrganizationId": string(eid(fixtures.AcmeOrganizationID))},
 			}}, recorded)
 		})
 	}

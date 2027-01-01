@@ -3,7 +3,7 @@
 package contactevents
 
 // IdentifierKind is what an Erasure request identified the person by; user_id is the Instance
-// erasing the Internal Contact of a deleted User.
+// erasing the Contact of a deleted User.
 type IdentifierKind string
 
 // The values of the contract's ErasureIdentifierKind enum, in its order.

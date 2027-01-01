@@ -116,7 +116,7 @@ var ChangeSourceKinds = Table{
 var ErasureKinds = Table{
 	Spec: externalSpec, Out: "internal/infra/events/contactevents/erasure_kinds_gen.go", Package: "contactevents",
 	Decls: joined(
-		Enum{Schema: "ErasureIdentifierKind", Type: "IdentifierKind", Prefix: "IdentifiedBy", Doc: []string{"IdentifierKind is what an Erasure request identified the person by; user_id is the Instance", "erasing the Internal Contact of a deleted User."}},
+		Enum{Schema: "ErasureIdentifierKind", Type: "IdentifierKind", Prefix: "IdentifiedBy", Doc: []string{"IdentifierKind is what an Erasure request identified the person by; user_id is the Instance", "erasing the Contact of a deleted User."}},
 		Enum{Schema: "ErasureRequesterKind", Type: "RequesterKind", Prefix: "RequestedBy", Doc: []string{"RequesterKind is who asked for an Erasure: a User (Site) or an API token (External, MCP)."}},
 	),
 }

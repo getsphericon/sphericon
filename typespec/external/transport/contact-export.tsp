@@ -10,7 +10,6 @@ enum ContactCreatedVia {
   api,
   tracker,
   `import`,
-  instance,
   event_source,
   onsite_form,
   data_source,

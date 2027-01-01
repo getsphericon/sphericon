@@ -97,19 +97,12 @@ What a Contact was created through, how it first came to exist in the Workspace:
 (`manual`), through the external API, the batch upsert included (`api`), by a **CSV import**
 (`import`), identified by the tracker (`tracker`), by a **Form submit** (`onsite_form`), through an
 **Event source** (`event_source`), by a **Business event** of a connected service or an Event the
-external API records (`data_source`), or by the Instance as an **Internal Contact** (`instance`). An
+external API records (`data_source`). The Contact the Instance creates for one of its own Users is a
+`data_source` one too (ADR 0231). A
 Sender's ingest hook never creates a Contact. Set once at creation and never changed, even when the
 same person later arrives through another door. A Contact that predates the field has none. Not a
 **Sending source** (the unsubscribe scope).
 _Avoid_: Source (where a person came from), origin, channel
-
-**Internal Contact**:
-A Contact through which the Instance records what one of its own Users did, referring to that User
-exactly. Only the Instance makes the reference, and a Workspace holds at most one per User. It has
-no subject_id, so it never meets a Contact the Workspace identifies itself. It is erased, as any
-Contact is, before its User is deleted. On its way out: ADR 0231 now makes a User an ordinary **Contact** of the
-**Activity Workspace**, and the term goes with the code.
-_Avoid_: Activity contact, projection-owned Contact, system contact
 
 **Contact locale**:
 The language a Contact reads in, optionally with its region: `de`, `pt-BR`. A core attribute of the

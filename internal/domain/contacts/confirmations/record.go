@@ -11,6 +11,8 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/samber/lo"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/confirmation"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
@@ -71,16 +73,34 @@ func (m *Module) Read(ctx context.Context, s *ent.Scoped, id int64) (*ent.Confir
 // the immutable confirmed Event of its Channel and projected on the Confirmation.
 type Evidence struct {
 	Wording, Source, Brand string
-	storeSubscription      bool
+	kind                   evidenceKind
 	// OccurredAt is when the person gave the consent (ADR 0154); the zero time, or one after now,
 	// is now.
 	OccurredAt time.Time
 }
 
+// evidenceKind is who states the consent, which decides what the Evidence must hold beside its source.
+type evidenceKind int
+
+const (
+	// collected is a consent a customer collected: the wording and the brand.
+	collected evidenceKind = iota
+	// storeSubscription is a store's own subscription state: neither.
+	storeSubscription
+	// signUpItem is a consent to the Instance's own Sign-up item: the wording alone.
+	signUpItem
+)
+
 // StoreEmailSubscription records the store's own subscription state (ADR 0339).
 // The adapter reports neither the original question nor the brand shown to the customer.
 func StoreEmailSubscription(source string) Evidence {
-	return Evidence{Source: source, storeSubscription: true}
+	return Evidence{Source: source, kind: storeSubscription}
+}
+
+// SignUpItemConsent is the consent a User gave on a Sign-up item of the Instance (ADR 0231): the
+// line they agreed to, where they answered and when. The Instance knows no brand to name.
+func SignUpItemConsent(line, source string, occurredAt time.Time) Evidence {
+	return Evidence{Wording: line, Source: source, OccurredAt: occurredAt, kind: signUpItem}
 }
 
 // grant is one Confirmation to record.
@@ -187,10 +207,9 @@ func (m *Module) recordIn(ctx context.Context, s *ent.Scoped, g grant) (bool, er
 		create.SetContactID(g.contactID)
 	}
 	if ev := g.evidence; ev != nil {
-		create.SetSource(ev.Source)
-		if !ev.storeSubscription {
-			create.SetWording(ev.Wording).SetBrand(ev.Brand)
-		}
+		create.SetSource(ev.Source).
+			SetNillableWording(lo.EmptyableToPtr(ev.Wording)).
+			SetNillableBrand(lo.EmptyableToPtr(ev.Brand))
 	}
 	proof, err := g.proof(s.WorkspaceID())
 	if err != nil {

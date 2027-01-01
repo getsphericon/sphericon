@@ -432,13 +432,17 @@ func proveEmailIn(ctx context.Context, tx *ent.Client, id int64, at time.Time) (
 	return err == nil, err
 }
 
-// firstProofIn proves the User's address on tx at `at` (proveEmailIn) and reports whether this was
-// its first proof, stamped from empty: the one domain-join step (ADR 0051). The identities linked
+// firstProofIn proves the address of a User whose account stands on tx at the module's clock
+// (proveEmailIn) and reports whether this was its first proof, stamped from empty: the one
+// domain-join step (ADR 0051), published as identityevents.UserAddressProven. The identities linked
 // before a first proof are not the owner's for sure, so they go with it; the caller drops the
 // rest of what was set up before it and joins the domain once its own write is saved (ADR 0170).
-func firstProofIn(ctx context.Context, tx *ent.Client, id int64, at time.Time) (bool, error) {
-	stamped, err := proveEmailIn(ctx, tx, id, at)
+func (a *Module) firstProofIn(ctx context.Context, tx *ent.Client, id int64) (bool, error) {
+	stamped, err := proveEmailIn(ctx, tx, id, a.now())
 	if err != nil || !stamped {
+		return false, err
+	}
+	if err := a.bus.PublishIn(ctx, tx, &identityevents.UserAddressProven{UserID: id}); err != nil {
 		return false, err
 	}
 	return true, dropIdentitiesIn(ctx, tx, id)
@@ -524,8 +528,12 @@ func (a *Profile) saveProfile(ctx context.Context, u *ent.User, w profileWrite) 
 	return saved, err
 }
 
-// updateProfileIn is saveProfile's write on the transaction tx, the name already checked.
+// updateProfileIn is saveProfile's write on the transaction tx, the name already checked. A name
+// other than the one held publishes identityevents.UserNameChanged.
 func (a *Module) updateProfileIn(ctx context.Context, tx *ent.Client, id int64, w profileWrite) (*ent.User, error) {
+	if err := a.publishRenameIn(ctx, tx, id, w.Name); err != nil {
+		return nil, err
+	}
 	upd := tx.User.UpdateOneID(id).SetNillableName(w.Name).SetNillableTimezone(w.Timezone).SetNillableRegionalFormat(w.RegionalFormat)
 	if w.ClearTimezone {
 		upd = upd.ClearTimezone()
@@ -542,6 +550,19 @@ func (a *Module) updateProfileIn(ctx context.Context, tx *ent.Client, id int64, 
 		return saved, err
 	}
 	return saved, a.RecordUserAction(ctx, tx, UserAction{User: saved, Action: auditaction.UserPasswordChange, Diff: map[string]any{"password": "changed"}})
+}
+
+// publishRenameIn publishes identityevents.UserNameChanged on tx when name is not nil and not the
+// one the User id holds, under the lock their update takes.
+func (a *Module) publishRenameIn(ctx context.Context, tx *ent.Client, id int64, name *string) error {
+	if name == nil {
+		return nil
+	}
+	held, err := a.LockForChangeIn(ctx, tx, id)
+	if err != nil || held.Name == *name {
+		return err
+	}
+	return a.bus.PublishIn(ctx, tx, &identityevents.UserNameChanged{UserID: id})
 }
 
 // Reset is a Verified User's password set from a reset link: the User as it stands afterwards, and
@@ -566,7 +587,7 @@ func (a *Module) ResetVerifiedPasswordIn(ctx context.Context, tx *ent.Client, li
 		return Reset{}, ErrResetLinkInvalid
 	}
 	// The mailed link proves the address.
-	firstProof, err := firstProofIn(ctx, tx, held.ID, a.now())
+	firstProof, err := a.firstProofIn(ctx, tx, held.ID)
 	if err != nil {
 		return Reset{}, err
 	}

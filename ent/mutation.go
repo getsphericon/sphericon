@@ -15265,6 +15265,23 @@ func (m *ContactMutation) OldUserID(ctx context.Context) (v *int64, err error) {
 	return oldValue.UserID, nil
 }
 
+// OldUserConsentAppliedAt returns the old "user_consent_applied_at" field's value of the Contact entity.
+// If the Contact object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ContactMutation) OldUserConsentAppliedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldUserConsentAppliedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldUserConsentAppliedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserConsentAppliedAt: %w", err)
+	}
+	return oldValue.UserConsentAppliedAt, nil
+}
+
 // OldEmail returns the old "email" field's value of the Contact entity.
 // If the Contact object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -15556,6 +15573,8 @@ func (m *ContactMutation) OldField(ctx context.Context, name string) (ent.Value,
 		return m.OldSubjectID(ctx)
 	case contact.FieldUserID:
 		return m.OldUserID(ctx)
+	case contact.FieldUserConsentAppliedAt:
+		return m.OldUserConsentAppliedAt(ctx)
 	case contact.FieldEmail:
 		return m.OldEmail(ctx)
 	case contact.FieldEmailVerifiedAt:

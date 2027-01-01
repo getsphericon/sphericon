@@ -24,8 +24,8 @@ type Module struct{}
 // New builds the module.
 func New() *Module { return &Module{} }
 
-// Subject is whom an Erasure erases the attempts of: the customer's own id for the person ("" for an
-// Internal Contact and for a subject without one), the Contact (0 for a subject without one), its
+// Subject is whom an Erasure erases the attempts of: the customer's own id for the person ("" for a
+// subject without one), the Contact (0 for a subject without one), its
 // phone and addresses ("" and empty then) and its Visitors.
 type Subject struct {
 	SubjectID string

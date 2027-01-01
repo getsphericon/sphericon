@@ -42,7 +42,7 @@ type UserQuery struct {
 	withOrganizationOauthCodes *OrganizationOAuthCodeQuery
 	withOrganizationTokens     *OrganizationTokenQuery
 	withMemberships            *MembershipQuery
-	withInternalContacts       *ContactQuery
+	withContacts               *ContactQuery
 	withSentInvitations        *InvitationQuery
 	withCreatedJoinLinks       *JoinLinkQuery
 	withSecondFactor           *SecondFactorQuery
@@ -177,8 +177,8 @@ func (_q *UserQuery) QueryMemberships() *MembershipQuery {
 	return query
 }
 
-// QueryInternalContacts chains the current query on the "internal_contacts" edge.
-func (_q *UserQuery) QueryInternalContacts() *ContactQuery {
+// QueryContacts chains the current query on the "contacts" edge.
+func (_q *UserQuery) QueryContacts() *ContactQuery {
 	query := (&ContactClient{config: _q.config}).Query()
 	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
 		if err := _q.prepareQuery(ctx); err != nil {
@@ -191,7 +191,7 @@ func (_q *UserQuery) QueryInternalContacts() *ContactQuery {
 		step := sqlgraph.NewStep(
 			sqlgraph.From(user.Table, user.FieldID, selector),
 			sqlgraph.To(contact.Table, contact.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, user.InternalContactsTable, user.InternalContactsColumn),
+			sqlgraph.Edge(sqlgraph.O2M, false, user.ContactsTable, user.ContactsColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -593,7 +593,7 @@ func (_q *UserQuery) Clone() *UserQuery {
 		withOrganizationOauthCodes: _q.withOrganizationOauthCodes.Clone(),
 		withOrganizationTokens:     _q.withOrganizationTokens.Clone(),
 		withMemberships:            _q.withMemberships.Clone(),
-		withInternalContacts:       _q.withInternalContacts.Clone(),
+		withContacts:               _q.withContacts.Clone(),
 		withSentInvitations:        _q.withSentInvitations.Clone(),
 		withCreatedJoinLinks:       _q.withCreatedJoinLinks.Clone(),
 		withSecondFactor:           _q.withSecondFactor.Clone(),
@@ -654,14 +654,14 @@ func (_q *UserQuery) WithMemberships(opts ...func(*MembershipQuery)) *UserQuery 
 	return _q
 }
 
-// WithInternalContacts tells the query-builder to eager-load the nodes that are connected to
-// the "internal_contacts" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *UserQuery) WithInternalContacts(opts ...func(*ContactQuery)) *UserQuery {
+// WithContacts tells the query-builder to eager-load the nodes that are connected to
+// the "contacts" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *UserQuery) WithContacts(opts ...func(*ContactQuery)) *UserQuery {
 	query := (&ContactClient{config: _q.config}).Query()
 	for _, opt := range opts {
 		opt(query)
 	}
-	_q.withInternalContacts = query
+	_q.withContacts = query
 	return _q
 }
 
@@ -847,7 +847,7 @@ func (_q *UserQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*User, e
 			_q.withOrganizationOauthCodes != nil,
 			_q.withOrganizationTokens != nil,
 			_q.withMemberships != nil,
-			_q.withInternalContacts != nil,
+			_q.withContacts != nil,
 			_q.withSentInvitations != nil,
 			_q.withCreatedJoinLinks != nil,
 			_q.withSecondFactor != nil,
@@ -912,10 +912,10 @@ func (_q *UserQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*User, e
 			return nil, err
 		}
 	}
-	if query := _q.withInternalContacts; query != nil {
-		if err := _q.loadInternalContacts(ctx, query, nodes,
-			func(n *User) { n.Edges.InternalContacts = []*Contact{} },
-			func(n *User, e *Contact) { n.Edges.InternalContacts = append(n.Edges.InternalContacts, e) }); err != nil {
+	if query := _q.withContacts; query != nil {
+		if err := _q.loadContacts(ctx, query, nodes,
+			func(n *User) { n.Edges.Contacts = []*Contact{} },
+			func(n *User, e *Contact) { n.Edges.Contacts = append(n.Edges.Contacts, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -1108,7 +1108,7 @@ func (_q *UserQuery) loadMemberships(ctx context.Context, query *MembershipQuery
 	}
 	return nil
 }
-func (_q *UserQuery) loadInternalContacts(ctx context.Context, query *ContactQuery, nodes []*User, init func(*User), assign func(*User, *Contact)) error {
+func (_q *UserQuery) loadContacts(ctx context.Context, query *ContactQuery, nodes []*User, init func(*User), assign func(*User, *Contact)) error {
 	fks := make([]driver.Value, 0, len(nodes))
 	nodeids := make(map[int64]*User)
 	for i := range nodes {
@@ -1122,7 +1122,7 @@ func (_q *UserQuery) loadInternalContacts(ctx context.Context, query *ContactQue
 		query.ctx.AppendFieldOnce(contact.FieldUserID)
 	}
 	query.Where(predicate.Contact(func(s *sql.Selector) {
-		s.Where(sql.InValues(s.C(user.InternalContactsColumn), fks...))
+		s.Where(sql.InValues(s.C(user.ContactsColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {

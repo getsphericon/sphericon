@@ -8,6 +8,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/emailverification"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/intakemetrics"
 	"github.com/getsphericon/sphericon/internal/kernel/optional"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/vocabulary/createdvia"
@@ -62,7 +63,7 @@ func (m *Module) reverify(ctx context.Context, s *ent.Scoped, contactIDs []int64
 	if err != nil {
 		return 0, err
 	}
-	write := contactWrite{module: m, origin: createdvia.DataSource}
+	write := contactWrite{module: m, origin: intakemetrics.OriginOf(createdvia.DataSource)}
 	for _, l := range locked {
 		before := l.Contact()
 		verified := after(before)

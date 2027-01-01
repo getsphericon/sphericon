@@ -34,6 +34,13 @@ const (
 	// NameUserEmailConfirmed: the User proved their address, by a Sign-up link or a Sign-in
 	// provider's proof.
 	NameUserEmailConfirmed = "user.email_confirmed"
+	// NameUserOptionalConsentChanged: the User gave or withdrew an optional consent.
+	NameUserOptionalConsentChanged = "user.optional_consent_changed"
+	// NameUserNameChanged: a Verified User changed the name of their account.
+	NameUserNameChanged = "user.name_changed"
+	// NameUserAddressProven: the address of an account that stood already was proved to be the
+	// User's, with no Sign-up to complete and no change of it to confirm.
+	NameUserAddressProven = "user.address_proven"
 	// NameUserIdentityLinked: a Sign-in provider was linked to the account, at a sign-in or by the
 	// User (ADR 0048, ADR 0176).
 	NameUserIdentityLinked = "user.identity_linked"
@@ -219,6 +226,34 @@ type UserEmailConfirmed struct {
 
 func (*UserEmailConfirmed) EventName() string { return NameUserEmailConfirmed }
 func (*UserEmailConfirmed) EventVersion() int { return 1 }
+
+// OptionalConsentChanged is the User UserID giving or withdrawing an optional consent in account
+// settings (ADR 0062). It carries no answer: a consumer reads the current one.
+type OptionalConsentChanged struct {
+	UserID int64 `json:"userId"`
+}
+
+func (*OptionalConsentChanged) EventName() string { return NameUserOptionalConsentChanged }
+func (*OptionalConsentChanged) EventVersion() int { return 1 }
+
+// UserNameChanged is the User UserID changing the name of their account.
+type UserNameChanged struct {
+	UserID int64 `json:"userId"`
+}
+
+func (*UserNameChanged) EventName() string { return NameUserNameChanged }
+func (*UserNameChanged) EventVersion() int { return 1 }
+
+// UserAddressProven is the address of the User UserID proved to be theirs after the account stood:
+// the first proof by a reset link or a Sign-in provider of a User who was let in without one (ADR
+// 0158), or a former address restored by the link its mailbox received. Unlike UserEmailConfirmed
+// it completes no Sign-up.
+type UserAddressProven struct {
+	UserID int64 `json:"userId"`
+}
+
+func (*UserAddressProven) EventName() string { return NameUserAddressProven }
+func (*UserAddressProven) EventVersion() int { return 1 }
 
 // BillingInvitationCreated is an Invitation of Email to be a Billing member by the User InvitedBy,
 // with the one-time Token of its link: the token is stored hashed, so the event is the one place it

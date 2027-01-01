@@ -6857,13 +6857,222 @@
   workspace_id: 1
   created_at: '2026-02-01 00:00:00'
   updated_at: '2026-02-01 00:00:00'
-# ActivityDestination: an ordinary Contact beside the Internal Contacts of the Instance activity, which the deletion of a User must
+# ActivityDestination: an ordinary Contact beside the Contacts of the Instance's Users, which the deletion of a User must
 # leave (instance_activity_test.go).
 - id: 1110000 # fixture: ContactActivityOrdinary
   source: manual
   revision: 1
   email: ordinary@activitydestination.test
   first_name: Ordinary
+  workspace_id: 922300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# ActivityDestination: a newsletter subscriber an On-site form made, who then signs up to the Instance (instance_activity_contact_test.go).
+- id: 1110001 # fixture: ContactActivitySubscriber
+  source: onsite_form
+  revision: 1
+  email: subscriber@activitydestination.test
+  first_name: Sally
+  last_name: Subscriber
+  workspace_id: 922300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# ActivityDestination: the Contacts the sign-ups and the changes of account of instance_activity_*_test.go meet. Sally Signer
+# subscribed by a form and has not proved her sign-up; two Contacts hold a key each of the User Tess; another service holds
+# Hedda's address under an id of its own; Perry, Ivy and Edith are Users with a Contact.
+- id: 1110002 # fixture: ContactActivitySigner
+  source: onsite_form
+  revision: 1
+  email: signer@activitydestination.test
+  first_name: Sally
+  workspace_id: 922300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1110003 # fixture: ContactActivityTwoKeysAddress
+  source: onsite_form
+  revision: 1
+  email: two-keys@activitydestination.test
+  first_name: Tess
+  workspace_id: 922300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1110004 # fixture: ContactActivityTwoKeysSubject
+  source: data_source
+  revision: 1
+  subject_id: 'user:4300031'
+  workspace_id: 922300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1110005 # fixture: ContactActivityCrmHeld
+  source: api
+  revision: 1
+  subject_id: 'crm-7'
+  email: crm-held@activitydestination.test
+  workspace_id: 922300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1110006 # fixture: ContactActivityPerry
+  source: onsite_form
+  revision: 1
+  subject_id: 'user:4300033'
+  email: perry@activitydestination.test
+  email_verified_at: '2026-01-01 00:00:00'
+  email_verified_via: server
+  first_name: Perry Leaving
+  user_id: 4300033
+  workspace_id: 922300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1110007 # fixture: ContactActivityIvy
+  source: data_source
+  revision: 1
+  subject_id: 'user:4300034'
+  first_name: Ivy Invited
+  user_id: 4300034
+  workspace_id: 922300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1110008 # fixture: ContactActivityEdith
+  source: data_source
+  revision: 1
+  subject_id: 'crm-42'
+  email: edith@activitydestination.test
+  email_verified_at: '2026-01-01 00:00:00'
+  email_verified_via: server
+  first_name: Edith Edited
+  user_id: 4300035
+  workspace_id: 922300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# ActivityDestination: the Contacts of the Users of instance_activity_answers_test.go, and those that hold their addresses (users.yml).
+- id: 1110030 # fixture: ContactActivityRhea
+  source: data_source
+  revision: 1
+  subject_id: 'user:4300036'
+  email: rhea@activitydestination.test
+  email_verified_at: '2026-01-01 00:00:00'
+  email_verified_via: server
+  first_name: Rhea Returned
+  user_id: 4300036
+  user_consent_applied_at: '2026-01-10 00:00:00'
+  workspace_id: 922300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1110031 # fixture: ContactActivityBeth
+  source: data_source
+  revision: 1
+  subject_id: 'user:4300037'
+  email: beth@activitydestination.test
+  email_verified_at: '2026-01-01 00:00:00'
+  email_verified_via: server
+  first_name: Beth Moving
+  user_id: 4300037
+  user_consent_applied_at: '2026-01-10 00:00:00'
+  workspace_id: 922300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1110032 # fixture: ContactActivityHollis
+  source: data_source
+  revision: 1
+  subject_id: 'user:4300038'
+  first_name: Hollis Held
+  user_id: 4300038
+  workspace_id: 922300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1110033 # fixture: ContactActivityHollisHolder
+  source: api
+  revision: 1
+  subject_id: 'crm-32'
+  email: hollis@activitydestination.test
+  workspace_id: 922300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1110034 # fixture: ContactActivityDora
+  source: data_source
+  revision: 1
+  subject_id: 'user:4300039'
+  email: dora.work@activitydestination.test
+  email_verified_at: '2026-01-01 00:00:00'
+  email_verified_via: server
+  first_name: Dora Twoaddresses
+  user_id: 4300039
+  workspace_id: 922300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1110035 # fixture: ContactActivityDoraHolder
+  source: api
+  revision: 1
+  subject_id: 'crm-34'
+  email: dora@activitydestination.test
+  workspace_id: 922300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1110036 # fixture: ContactActivityNadia
+  source: data_source
+  revision: 1
+  subject_id: 'user:4300040'
+  email: stranger@activitydestination.test
+  first_name: Nadia Notproved
+  user_id: 4300040
+  workspace_id: 922300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1110037 # fixture: ContactActivityOwen
+  source: data_source
+  revision: 1
+  subject_id: 'user:4300041'
+  first_name: Owen Returned
+  user_id: 4300041
+  workspace_id: 922300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1110038 # fixture: ContactActivityOwenHolder
+  source: api
+  revision: 1
+  subject_id: 'crm-37'
+  email: owen@activitydestination.test
+  workspace_id: 922300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1110039 # fixture: ContactActivityRolf
+  source: data_source
+  revision: 1
+  subject_id: 'user:4300042'
+  email: rolf@activitydestination.test
+  email_verified_at: '2026-01-01 00:00:00'
+  email_verified_via: server
+  first_name: Rolf Relabelled
+  user_id: 4300043
+  workspace_id: 922300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1110040 # fixture: ContactActivityTara
+  source: data_source
+  revision: 1
+  subject_id: 'user:4300044'
+  email: tara@activitydestination.test
+  email_verified_at: '2026-01-01 00:00:00'
+  email_verified_via: server
+  first_name: Tara Sametime
+  user_id: 4300044
+  workspace_id: 922300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1110041 # fixture: ContactActivityToby
+  source: data_source
+  revision: 1
+  subject_id: 'user:4300045'
+  first_name: Toby Sametime
+  user_id: 4300045
+  workspace_id: 922300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1110042 # fixture: ContactActivityTobyHolder
+  source: api
+  revision: 1
+  subject_id: 'crm-41'
+  email: toby@activitydestination.test
   workspace_id: 922300
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -8450,31 +8659,49 @@
   written_xid: '100'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
-# The Internal Contacts of the Users whose Instance activity is recorded (ADR 0231): no subject id and no address.
+# The Contacts of the Users whose Instance activity is recorded (ADR 0231). Avery's in ActivityDestination still has a name
+# she has changed since, and Uma's has no address: she never proved it.
 - id: 4300000 # fixture: ContactActivityAvery
-  source: instance
+  source: data_source
   revision: 1
+  subject_id: 'user:4300007'
+  email: avery@activity.test
+  email_verified_at: '2026-01-01 00:00:00'
+  email_verified_via: server
+  first_name: Avery
   user_id: 4300007
   workspace_id: 922300
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 - id: 4300001 # fixture: ContactActivityAveryLarch
-  source: instance
+  source: data_source
   revision: 1
+  subject_id: 'user:4300007'
+  email: avery@activity.test
+  email_verified_at: '2026-01-01 00:00:00'
+  email_verified_via: server
+  first_name: Avery Stone
   user_id: 4300007
   workspace_id: 4300000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 - id: 4300002 # fixture: ContactActivityAveryAlder
-  source: instance
+  source: data_source
   revision: 1
+  subject_id: 'user:4300007'
+  email: avery@activity.test
+  email_verified_at: '2026-01-01 00:00:00'
+  email_verified_via: server
+  first_name: Avery Stone
   user_id: 4300007
   workspace_id: 4300001
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 - id: 4300003 # fixture: ContactActivityUmaLarch
-  source: instance
+  source: data_source
   revision: 1
+  subject_id: 'user:4300008'
+  first_name: Uma Reed
   user_id: 4300008
   workspace_id: 4300000
   created_at: '2026-01-01 00:00:00'
@@ -8487,7 +8714,7 @@
   workspace_id: 4300000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
-# ActivityDestination: an ordinary Contact whose subject id is the id of a User, Grace: it is not her Internal Contact.
+# ActivityDestination: an ordinary Contact whose subject id is the id of a User, Grace: it is not her Contact.
 - id: 4300005 # fixture: ContactActivityGraceAlias
   source: manual
   revision: 1

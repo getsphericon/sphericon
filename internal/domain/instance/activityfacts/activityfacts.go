@@ -19,14 +19,19 @@ import (
 // SourceWorkspaceProperty names the Workspace a fact came from on its Event.
 const SourceWorkspaceProperty = "sourceWorkspaceId"
 
+// SourceOrganizationProperty names that Workspace's Organization beside it (ADR 0231).
+const SourceOrganizationProperty = "sourceOrganizationId"
+
 // Fact is what one event tells the Instance activity: the Event it records, the User who did it
 // (0 for none) and the key that makes a repeated delivery no new Event. UserOnly says the fact is
-// about the User alone, so it is dropped when the User is gone.
+// about the User alone, so it is dropped when the User is gone. NoContact says the fact is of no
+// Contact, whoever did it: a Sign-up not completed has none (ADR 0231).
 type Fact struct {
 	Kind       systemevent.ActivityKind
 	OccurredAt time.Time
 	UserID     int64
 	UserOnly   bool
+	NoContact  bool
 	Key        string
 	Properties map[string]any
 }
@@ -47,35 +52,58 @@ func Of(ev events.DomainEvent, envID string) *Fact {
 	switch e := ev.(type) {
 	case *identityevents.UserSignUpStarted:
 		kind := systemevent.InstanceActivitySignupStarted
-		return &Fact{Kind: kind, OccurredAt: e.OccurredAt, UserID: e.UserID, UserOnly: true, Key: string(kind) + ":" + id(e.UserID)}
+		return &Fact{Kind: kind, OccurredAt: e.OccurredAt, UserID: e.UserID, UserOnly: true, NoContact: true, Key: string(kind) + ":" + id(e.UserID)}
 	case *identityevents.UserEmailConfirmed:
 		kind := systemevent.InstanceActivityEmailConfirmed
 		return &Fact{Kind: kind, OccurredAt: e.OccurredAt, UserID: e.UserID, UserOnly: true, Key: string(kind) + ":" + id(e.UserID)}
 	case *identityevents.WorkspaceCreated:
 		kind := systemevent.InstanceActivityWorkspaceCreated
-		return workspaceFact(kind, e.OccurredAt, e.UserID, e.WorkspaceID, string(kind)+":"+id(e.WorkspaceID), map[string]any{})
+		return workspaceFact(kind, e.OccurredAt, e.UserID, origin{e.WorkspaceID, e.OrganizationID}, string(kind)+":"+id(e.WorkspaceID), map[string]any{})
 	case *sendingevents.SendingDomainVerified:
 		kind := systemevent.InstanceActivitySendingDomainVerified
-		return workspaceFact(kind, e.OccurredAt, e.UserID, e.WorkspaceID, occurrence(kind), map[string]any{"sendingDomainId": id(e.SendingDomainID)})
+		return workspaceFact(kind, e.OccurredAt, e.UserID, origin{e.WorkspaceID, e.OrganizationID}, occurrence(kind), map[string]any{"sendingDomainId": id(e.SendingDomainID)})
 	case *orchestrationevents.AutomationCreated:
 		kind := systemevent.InstanceActivityAutomationCreated
-		return workspaceFact(kind, e.OccurredAt, e.UserID, e.WorkspaceID, occurrence(kind), map[string]any{"automationId": id(e.AutomationID)})
+		return workspaceFact(kind, e.OccurredAt, e.UserID, origin{e.WorkspaceID, e.OrganizationID}, occurrence(kind), map[string]any{"automationId": id(e.AutomationID)})
 	case *orchestrationevents.AutomationPublished:
 		kind := systemevent.InstanceActivityAutomationPublished
-		return workspaceFact(kind, e.OccurredAt, e.UserID, e.WorkspaceID, occurrence(kind),
+		return workspaceFact(kind, e.OccurredAt, e.UserID, origin{e.WorkspaceID, e.OrganizationID}, occurrence(kind),
 			map[string]any{"automationId": id(e.AutomationID), "wasActive": e.WasActive})
 	case *orchestrationevents.BroadcastCreated:
 		kind := systemevent.InstanceActivityBroadcastCreated
-		return workspaceFact(kind, e.OccurredAt, e.UserID, e.WorkspaceID, occurrence(kind), map[string]any{"broadcastId": id(e.BroadcastID)})
+		return workspaceFact(kind, e.OccurredAt, e.UserID, origin{e.WorkspaceID, e.OrganizationID}, occurrence(kind), map[string]any{"broadcastId": id(e.BroadcastID)})
 	case *orchestrationevents.BroadcastSendingStarted:
 		kind := systemevent.InstanceActivityBroadcastSendingStarted
-		return workspaceFact(kind, e.OccurredAt, e.UserID, e.WorkspaceID, occurrence(kind), map[string]any{"broadcastId": id(e.BroadcastID)})
+		return workspaceFact(kind, e.OccurredAt, e.UserID, origin{e.WorkspaceID, e.OrganizationID}, occurrence(kind), map[string]any{"broadcastId": id(e.BroadcastID)})
 	}
 	return nil
 }
 
-// workspaceFact is a fact that came from a Workspace, which its Event names beside properties.
-func workspaceFact(kind systemevent.ActivityKind, occurredAt time.Time, userID, workspaceID int64, key string, properties map[string]any) *Fact {
-	properties[SourceWorkspaceProperty] = strconv.FormatInt(workspaceID, 10)
+// ContactChangeOf is the User whose Contacts ev changes (ADR 0231), 0 for an event that changes
+// none, reading the event alone, as a consumer's filter must. It tells no fact and records no Event.
+func ContactChangeOf(ev events.DomainEvent) int64 {
+	switch e := ev.(type) {
+	case *identityevents.UserNameChanged:
+		return e.UserID
+	case *identityevents.UserAddressProven:
+		return e.UserID
+	case *identityevents.EmailChanged:
+		return e.UserID
+	case *identityevents.OptionalConsentChanged:
+		return e.UserID
+	}
+	return 0
+}
+
+// origin is the Workspace a fact came from and that Workspace's Organization, 0 for none.
+type origin struct{ workspaceID, organizationID int64 }
+
+// workspaceFact is a fact that came from a Workspace, which its Event names with its Organization
+// beside properties.
+func workspaceFact(kind systemevent.ActivityKind, occurredAt time.Time, userID int64, from origin, key string, properties map[string]any) *Fact {
+	properties[SourceWorkspaceProperty] = strconv.FormatInt(from.workspaceID, 10)
+	if from.organizationID != 0 {
+		properties[SourceOrganizationProperty] = strconv.FormatInt(from.organizationID, 10)
+	}
 	return &Fact{Kind: kind, OccurredAt: occurredAt, UserID: userID, Key: key, Properties: properties}
 }

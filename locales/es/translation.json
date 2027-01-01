@@ -2921,6 +2921,7 @@
     "historyReturned": "Volvió a recibir",
     "historyReturnOrigin": "Reactivado mediante",
     "historyReturnVia": {
+      "account": "Configuración de la cuenta",
       "api": "API",
       "confirmation": "Enlace de confirmación",
       "page": "Página de preferencias",
@@ -3292,7 +3293,6 @@
       "data_source": "Fuente de datos",
       "event_source": "Fuente de eventos",
       "import": "Importación",
-      "instance": "Instancia",
       "manual": "Entrada manual",
       "onsite_form": "Formulario del sitio",
       "tracker": "Rastreador"

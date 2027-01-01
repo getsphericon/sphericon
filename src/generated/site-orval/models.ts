@@ -7088,6 +7088,7 @@ export const ConsentReturnVia = {
   confirmation: 'confirmation',
   page: 'page',
   api: 'api',
+  account: 'account',
   start: 'start',
   unblock: 'unblock',
 } as const;
@@ -7944,7 +7945,6 @@ export const ContactCreatedVia = {
   api: 'api',
   tracker: 'tracker',
   import: 'import',
-  instance: 'instance',
   event_source: 'event_source',
   onsite_form: 'onsite_form',
   data_source: 'data_source',
@@ -8020,7 +8020,7 @@ export const ContactCsvColumn = {
 } as const;
 
 /**
- * What an Erasure request named the person by; `user_id` is the Instance erasing the Internal Contact of a deleted User
+ * What an Erasure request named the person by; `user_id` is the Instance erasing the Contact of a deleted User
  */
 export type ErasureIdentifierKind = typeof ErasureIdentifierKind[keyof typeof ErasureIdentifierKind];
 

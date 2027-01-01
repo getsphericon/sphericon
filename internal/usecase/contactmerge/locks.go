@@ -5,8 +5,11 @@ import (
 	"context"
 	"slices"
 
+	"github.com/samber/lo"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/businesseventdelivery"
+	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts/contactsunchecked"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
@@ -16,7 +19,13 @@ import (
 // before its consent stamp, while opt-outs reference it after holding the stamp.
 // Take NO KEY UPDATE first so both orders work, upgrading to FOR UPDATE only after
 // holding the stamps. Recheck tentative reads before moving history.
+// The User a Contact refers to comes before all of them, as in the User's deletion and the Instance
+// activity: the foreign key of the moved reference needs the User's row once the Contacts are locked.
 func (u *UseCase) lockedPlan(ctx context.Context, s *ent.Scoped, id int64, choice Choice) (*plan, error) {
+	users, err := u.holdUsers(ctx, s, id, choice)
+	if err != nil {
+		return nil, err
+	}
 	deliveries := func() *ent.BusinessEventDeliveryQuery {
 		return s.BusinessEventDelivery().Query().Where(businesseventdelivery.IdentifiedContact(choice.OtherID)).Order(ent.Asc(businesseventdelivery.FieldID))
 	}
@@ -36,10 +45,35 @@ func (u *UseCase) lockedPlan(ctx context.Context, s *ent.Scoped, id int64, choic
 	if err != nil {
 		return nil, err
 	}
-	if !slices.Equal(held, current) || !slices.Equal(tentative, p.copies) {
+	if !slices.Equal(held, current) || !slices.Equal(tentative, p.copies) || !slices.Equal(users, usersOf(p.pair)) {
 		return nil, ErrChanged
 	}
 	return p, nil
+}
+
+// holdUsers holds the Users the pair refers to against their deletion, in the order of their ids, and
+// returns the ids. Key share is enough: only a deletion, or a change of the User's email, waits for it.
+func (u *UseCase) holdUsers(ctx context.Context, s *ent.Scoped, id int64, choice Choice) ([]int64, error) {
+	pair, err := s.Contact().Query().Where(contact.IDIn(id, choice.OtherID), contact.UserIDNotNil()).
+		Order(ent.Asc(contact.FieldUserID)).All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	ids := lo.Map(pair, func(c *ent.Contact, _ int) int64 { return *c.UserID })
+	for _, userID := range ids {
+		// A User deleted since the read took their Contact along, which the lock of the Contacts finds.
+		if _, err := u.owners.Users.HoldIn(ctx, s, userID); err != nil && !ent.IsNotFound(err) {
+			return nil, err
+		}
+	}
+	return ids, nil
+}
+
+// usersOf are the Users the locked pair refers to. A plan has at most one (ErrTwoUsers).
+func usersOf(pair contactsunchecked.Merge) []int64 {
+	return lo.FilterMap([]*ent.Contact{pair.Survivor, pair.Other}, func(c *ent.Contact, _ int) (int64, bool) {
+		return lo.FromPtr(c.UserID), c.UserID != nil
+	})
 }
 
 func (u *UseCase) holdCopies(ctx context.Context, s *ent.Scoped, id int64, choice Choice) ([]copyRefusal, error) {

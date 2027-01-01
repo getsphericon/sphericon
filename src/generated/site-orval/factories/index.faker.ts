@@ -2413,7 +2413,7 @@ export const getEngagementTrackingConsentMock = (overrideResponse: Partial<Engag
 
 export const getConsentHistoryKindMock = (): ConsentHistoryKind => (faker.helpers.arrayElement(['confirmed','opted_out','returned','suppressed','suppression_lifted','tracking_granted','tracking_denied'] as const))
 
-export const getConsentReturnViaMock = (): ConsentReturnVia => (faker.helpers.arrayElement(['confirmation','page','api','start','unblock'] as const))
+export const getConsentReturnViaMock = (): ConsentReturnVia => (faker.helpers.arrayElement(['confirmation','page','api','account','start','unblock'] as const))
 
 export const getConsentHistoryEntryMock = (overrideResponse: Partial<ConsentHistoryEntry> = {}): ConsentHistoryEntry => ({kind: getConsentHistoryKindMock(), occurredAt: getTimestampMock(), changedNothing: faker.datatype.boolean(), provenance: faker.helpers.arrayElement([getConfirmationProvenanceMock(),null,]), liftedRefusal: faker.helpers.arrayElement([faker.datatype.boolean(),null,]), wording: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), source: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), brand: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), sendingSource: faker.helpers.arrayElement([{ ...getSendingSourceMock() },null,]), via: faker.helpers.arrayElement([getOptOutViaMock(),null,]), returnVia: faker.helpers.arrayElement([getConsentReturnViaMock(),null,]), message: faker.helpers.arrayElement([{ ...getOptOutMessageMock() },null,]), suppressionReason: faker.helpers.arrayElement([getSuppressionReasonMock(),null,]), trackingProvenance: faker.helpers.arrayElement([getEngagementTrackingProvenanceMock(),null,]), captured: faker.datatype.boolean(), ...overrideResponse})
 
@@ -2531,7 +2531,7 @@ export const getContactConsentSupersededHistoryEventMock = (overrideResponse: Pa
 
 export const getContactCoreFieldMock = (): ContactCoreField => (faker.helpers.arrayElement(['firstName','lastName','timeZone','country','locale','birthday','city','avatar'] as const))
 
-export const getContactCreatedViaMock = (): ContactCreatedVia => (faker.helpers.arrayElement(['manual','api','tracker','import','instance','event_source','onsite_form','data_source'] as const))
+export const getContactCreatedViaMock = (): ContactCreatedVia => (faker.helpers.arrayElement(['manual','api','tracker','import','event_source','onsite_form','data_source'] as const))
 
 export const getContactCreatedEventPropertiesMock = (overrideResponse: Partial<ContactCreatedEventProperties> = {}): ContactCreatedEventProperties => ({createdVia: getContactCreatedViaMock(), ...overrideResponse})
 

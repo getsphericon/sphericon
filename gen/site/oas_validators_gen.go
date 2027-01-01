@@ -9127,6 +9127,8 @@ func (s ConsentReturnVia) Validate() error {
 		return nil
 	case "api":
 		return nil
+	case "account":
+		return nil
 	case "start":
 		return nil
 	case "unblock":
@@ -9499,8 +9501,6 @@ func (s ContactCreatedVia) Validate() error {
 	case "tracker":
 		return nil
 	case "import":
-		return nil
-	case "instance":
 		return nil
 	case "event_source":
 		return nil

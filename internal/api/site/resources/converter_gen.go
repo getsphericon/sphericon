@@ -3630,8 +3630,6 @@ func (c *ConverterImpl) ContactCreatedViaToResource(source createdvia.Via) site.
 		siteapiContactCreatedVia = site.ContactCreatedViaEventSource
 	case createdvia.Import:
 		siteapiContactCreatedVia = site.ContactCreatedViaImport
-	case createdvia.Instance:
-		siteapiContactCreatedVia = site.ContactCreatedViaInstance
 	case createdvia.Manual:
 		siteapiContactCreatedVia = site.ContactCreatedViaManual
 	case createdvia.OnsiteForm:

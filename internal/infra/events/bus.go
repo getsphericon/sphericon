@@ -201,6 +201,9 @@ func (p *txPublisher) publish(ctx context.Context, ev DomainEvent, reserved bool
 // seal stamps ev's envelope: its fresh id, its times and its chain in ctx, and computes its
 // projection onto an Event row (ProjectionOf, whether it has one). No row is stored yet.
 func (p *txPublisher) seal(ctx context.Context, ev DomainEvent) (Published, error) {
+	if err := p.fillOrganization(ctx, ev); err != nil {
+		return Published{}, err
+	}
 	data, err := json.Marshal(ev)
 	if err != nil {
 		return Published{}, fmt.Errorf("marshal event: %w", err)

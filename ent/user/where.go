@@ -948,21 +948,21 @@ func HasMembershipsWith(preds ...predicate.Membership) predicate.User {
 	})
 }
 
-// HasInternalContacts applies the HasEdge predicate on the "internal_contacts" edge.
-func HasInternalContacts() predicate.User {
+// HasContacts applies the HasEdge predicate on the "contacts" edge.
+func HasContacts() predicate.User {
 	return predicate.User(func(s *sql.Selector) {
 		step := sqlgraph.NewStep(
 			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, InternalContactsTable, InternalContactsColumn),
+			sqlgraph.Edge(sqlgraph.O2M, false, ContactsTable, ContactsColumn),
 		)
 		sqlgraph.HasNeighbors(s, step)
 	})
 }
 
-// HasInternalContactsWith applies the HasEdge predicate on the "internal_contacts" edge with a given conditions (other predicates).
-func HasInternalContactsWith(preds ...predicate.Contact) predicate.User {
+// HasContactsWith applies the HasEdge predicate on the "contacts" edge with a given conditions (other predicates).
+func HasContactsWith(preds ...predicate.Contact) predicate.User {
 	return predicate.User(func(s *sql.Selector) {
-		step := newInternalContactsStep()
+		step := newContactsStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

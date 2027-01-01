@@ -653,7 +653,7 @@ model EmailResubscribedWebhookData {
   /** The Topic of a `topic` source; null on every other kind */
   topicId: EntityId | null;
 
-  /** How it returned: `confirmation`, `page` for the Preference page, or `api` where the customer's server lifted an opt-out it recorded (ADR 0270) */
+  /** How it returned: `confirmation`, `page` for the Preference page, `api` where the customer's server lifted an opt-out it recorded (ADR 0270), or `account` where a User of the Instance agreed to the operator's mailings again in their account settings (ADR 0231) */
   via: ConsentReturnVia;
 
   observedAt: Timestamp;

@@ -306,42 +306,42 @@ func (m *Module) ContactPhone(ctx context.Context, s *ent.Scoped, contactID int6
 // Checked is the evidence trimmed, or the refusal of what the way consent was collected on channel
 // requires of it.
 func (ev Evidence) Checked(channel channels.Channel) (Evidence, error) {
-	if ev.storeSubscription {
-		switch channel {
-		case channels.Email:
-		case channels.SMS, channels.WhatsApp, channels.Telegram:
-			return Evidence{}, ErrWordingEmpty
-		}
-		out := StoreEmailSubscription(strings.TrimSpace(ev.Source))
-		out.OccurredAt = ev.OccurredAt
-		if out.Source == "" {
-			return Evidence{}, ErrSourceEmpty
-		}
-		return out, validation.Length(fieldname.Source, out.Source, confirmationbounds.ConsentSourceMinLength, confirmationbounds.ConsentSourceMaxLength)
-	}
 	out := Evidence{
 		Wording:    strings.TrimSpace(ev.Wording),
 		Source:     strings.TrimSpace(ev.Source),
 		Brand:      strings.TrimSpace(ev.Brand),
 		OccurredAt: ev.OccurredAt,
+		kind:       ev.kind,
 	}
-	switch {
-	case out.Wording == "":
-		return Evidence{}, ErrWordingEmpty
-	case out.Source == "":
-		return Evidence{}, ErrSourceEmpty
-	case out.Brand == "":
-		return Evidence{}, ErrBrandEmpty
-	}
-	for _, f := range []struct {
+	type part struct {
 		field, value string
 		lo, hi       int
-	}{
-		{"wording", out.Wording, confirmationbounds.ConsentWordingMinLength, confirmationbounds.ConsentWordingMaxLength},
-		{"source", out.Source, confirmationbounds.ConsentSourceMinLength, confirmationbounds.ConsentSourceMaxLength},
-		{"brand", out.Brand, confirmationbounds.ConsentBrandMinLength, confirmationbounds.ConsentBrandMaxLength},
-	} {
-		if err := validation.Length(f.field, f.value, f.lo, f.hi); err != nil {
+		missing      error
+	}
+	wording := part{fieldname.Wording, out.Wording, confirmationbounds.ConsentWordingMinLength, confirmationbounds.ConsentWordingMaxLength, ErrWordingEmpty}
+	source := part{fieldname.Source, out.Source, confirmationbounds.ConsentSourceMinLength, confirmationbounds.ConsentSourceMaxLength, ErrSourceEmpty}
+	brand := part{fieldname.Brand, out.Brand, confirmationbounds.ConsentBrandMinLength, confirmationbounds.ConsentBrandMaxLength, ErrBrandEmpty}
+	var required []part
+	switch ev.kind {
+	case collected:
+		required = []part{wording, source, brand}
+	case signUpItem:
+		required = []part{wording, source}
+	case storeSubscription:
+		switch channel {
+		case channels.Email:
+		case channels.SMS, channels.WhatsApp, channels.Telegram:
+			return Evidence{}, ErrWordingEmpty
+		}
+		required = []part{source}
+	}
+	for _, p := range required {
+		if p.value == "" {
+			return Evidence{}, p.missing
+		}
+	}
+	for _, p := range required {
+		if err := validation.Length(p.field, p.value, p.lo, p.hi); err != nil {
 			return Evidence{}, err
 		}
 	}

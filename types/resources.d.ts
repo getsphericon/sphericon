@@ -2740,6 +2740,7 @@ export default interface Resources {
       "historyPast": "Past",
       "historyReturnOrigin": "Returned via",
       "historyReturnVia": {
+        "account": "Account settings",
         "api": "API",
         "confirmation": "Confirmation link",
         "page": "Preference page",
@@ -3100,7 +3101,6 @@ export default interface Resources {
         "data_source": "Data source",
         "event_source": "Event source",
         "import": "Import",
-        "instance": "Instance",
         "manual": "Manual entry",
         "onsite_form": "Onsite form",
         "tracker": "Tracker"

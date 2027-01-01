@@ -78,8 +78,6 @@ func newPeopleIn(ctx context.Context, s *ent.Scoped, days reportday.Window) (*Ne
 		case createdvia.EventSource:
 			p.EventSource += r.Count
 			report.Total += r.Count
-		case createdvia.Instance:
-			// An Internal Contact stands for one of the Instance's Users, never a new person.
 		}
 		byDay[r.Day] = p
 	}

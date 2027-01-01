@@ -141,14 +141,45 @@ func (m *Module) Current(ctx context.Context, userID int64) ([]Record, error) {
 	current := lo.UniqBy(rows, func(r *ent.ConsentRecord) int64 { return r.Edges.Version.ItemID })
 	records := make([]Record, len(current))
 	for i, r := range sortedByForm(current) {
-		records[i] = Record{
-			Key:       r.Edges.Version.Edges.Item.Key,
-			VersionID: r.VersionID, Version: r.Edges.Version.Number, Line: r.Edges.Version.Line,
-			Decision: r.Decision, Source: r.Source, DecidedAt: r.CreatedAt,
-			IP: lo.FromPtr(r.IP), UserAgent: lo.FromPtr(r.UserAgent),
-		}
+		records[i] = recordOf(r)
 	}
 	return records, nil
+}
+
+// MailingAnswerIn is the User's current answer to the Sign-up item that stands for consent to the
+// operator's mailings, read in tx, nil when they never answered it or no item stands for it.
+func (m *Module) MailingAnswerIn(ctx context.Context, tx *ent.Client, userID int64) (*Record, error) {
+	row, err := mailingAnswers(tx, userID).
+		WithVersion(func(q *ent.SignupItemVersionQuery) { q.WithItem() }).
+		First(ctx)
+	if ent.IsNotFound(err) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	return new(recordOf(row)), nil
+}
+
+// mailingAnswers are the Users' records on the Sign-up item that stands for consent to the operator's
+// mailings, the latest first.
+func mailingAnswers(client *ent.Client, userIDs ...int64) *ent.ConsentRecordQuery {
+	return client.ConsentRecord.Query().
+		Where(
+			consentrecord.UserIDIn(userIDs...),
+			consentrecord.HasVersionWith(signupitemversion.HasItemWith(signupitem.MailingsConsent(true))),
+		).
+		Order(latestFirst)
+}
+
+// recordOf is the record of row, with its version and the version's item loaded.
+func recordOf(r *ent.ConsentRecord) Record {
+	return Record{
+		Key:       r.Edges.Version.Edges.Item.Key,
+		VersionID: r.VersionID, Version: r.Edges.Version.Number, Line: r.Edges.Version.Line,
+		Decision: r.Decision, Source: r.Source, DecidedAt: r.CreatedAt,
+		IP: lo.FromPtr(r.IP), UserAgent: lo.FromPtr(r.UserAgent),
+	}
 }
 
 // Mailing is a User's current consent to the operator's mailings: their latest record on the
@@ -167,13 +198,7 @@ type Mailing struct {
 // the module's raw client, for an Edition's feed of Users, which pages over
 // many Users at once.
 func (m *Module) Mailings(ctx context.Context, userIDs ...int64) (map[int64]Mailing, error) {
-	rows, err := m.ent.ConsentRecord.Query().
-		Where(
-			consentrecord.UserIDIn(userIDs...),
-			consentrecord.HasVersionWith(signupitemversion.HasItemWith(signupitem.MailingsConsent(true))),
-		).
-		Order(latestFirst).
-		All(ctx)
+	rows, err := mailingAnswers(m.ent, userIDs...).All(ctx)
 	if err != nil {
 		return nil, err
 	}

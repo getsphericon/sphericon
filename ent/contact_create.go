@@ -117,6 +117,20 @@ func (_c *ContactCreate) SetNillableUserID(v *int64) *ContactCreate {
 	return _c
 }
 
+// SetUserConsentAppliedAt sets the "user_consent_applied_at" field.
+func (_c *ContactCreate) SetUserConsentAppliedAt(v time.Time) *ContactCreate {
+	_c.mutation.SetUserConsentAppliedAt(v)
+	return _c
+}
+
+// SetNillableUserConsentAppliedAt sets the "user_consent_applied_at" field if the given value is not nil.
+func (_c *ContactCreate) SetNillableUserConsentAppliedAt(v *time.Time) *ContactCreate {
+	if v != nil {
+		_c.SetUserConsentAppliedAt(*v)
+	}
+	return _c
+}
+
 // SetEmail sets the "email" field.
 func (_c *ContactCreate) SetEmail(v emailaddress.Address) *ContactCreate {
 	_c.mutation.SetEmail(v)
@@ -608,6 +622,10 @@ func (_c *ContactCreate) createSpec() (*Contact, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.SubjectID(); ok {
 		_spec.SetField(contact.FieldSubjectID, field.TypeString, value)
 		_node.SubjectID = &value
+	}
+	if value, ok := _c.mutation.UserConsentAppliedAt(); ok {
+		_spec.SetField(contact.FieldUserConsentAppliedAt, field.TypeTime, value)
+		_node.UserConsentAppliedAt = &value
 	}
 	if value, ok := _c.mutation.Email(); ok {
 		_spec.SetField(contact.FieldEmail, field.TypeString, value)

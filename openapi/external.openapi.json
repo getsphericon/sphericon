@@ -56200,7 +56200,7 @@
       },
       "ConsentReturnVia": {
         "type": "string",
-        "enum": ["confirmation", "page", "api", "start", "unblock"],
+        "enum": ["confirmation", "page", "api", "account", "start", "unblock"],
         "description": "How a person returned to a Sending source"
       },
       "ConsentSupersededWebhookData": {
@@ -56697,7 +56697,6 @@
           "api",
           "tracker",
           "import",
-          "instance",
           "event_source",
           "onsite_form",
           "data_source"
@@ -64637,7 +64636,7 @@
           },
           "via": {
             "$ref": "#/components/schemas/ConsentReturnVia",
-            "description": "How it returned: `confirmation`, `page` for the Preference page, or `api` where the customer's server lifted an opt-out it recorded (ADR 0270)"
+            "description": "How it returned: `confirmation`, `page` for the Preference page, `api` where the customer's server lifted an opt-out it recorded (ADR 0270), or `account` where a User of the Instance agreed to the operator's mailings again in their account settings (ADR 0231)"
           },
           "observedAt": {
             "$ref": "#/components/schemas/Timestamp"
@@ -66611,7 +66610,7 @@
       "ErasureIdentifierKind": {
         "type": "string",
         "enum": ["email", "visitor_id", "contact_id", "user_id", "phone"],
-        "description": "What an Erasure request named the person by; `user_id` is the Instance erasing the Internal Contact of a deleted User"
+        "description": "What an Erasure request named the person by; `user_id` is the Instance erasing the Contact of a deleted User"
       },
       "ErasureRequesterKind": {
         "type": "string",

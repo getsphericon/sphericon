@@ -93,6 +93,11 @@ func UserID(v int64) predicate.Contact {
 	return predicate.Contact(sql.FieldEQ(FieldUserID, v))
 }
 
+// UserConsentAppliedAt applies equality check predicate on the "user_consent_applied_at" field. It's identical to UserConsentAppliedAtEQ.
+func UserConsentAppliedAt(v time.Time) predicate.Contact {
+	return predicate.Contact(sql.FieldEQ(FieldUserConsentAppliedAt, v))
+}
+
 // Email applies equality check predicate on the "email" field. It's identical to EmailEQ.
 func Email(v emailaddress.Address) predicate.Contact {
 	vc := string(v)
@@ -442,6 +447,56 @@ func UserIDIsNil() predicate.Contact {
 // UserIDNotNil applies the NotNil predicate on the "user_id" field.
 func UserIDNotNil() predicate.Contact {
 	return predicate.Contact(sql.FieldNotNull(FieldUserID))
+}
+
+// UserConsentAppliedAtEQ applies the EQ predicate on the "user_consent_applied_at" field.
+func UserConsentAppliedAtEQ(v time.Time) predicate.Contact {
+	return predicate.Contact(sql.FieldEQ(FieldUserConsentAppliedAt, v))
+}
+
+// UserConsentAppliedAtNEQ applies the NEQ predicate on the "user_consent_applied_at" field.
+func UserConsentAppliedAtNEQ(v time.Time) predicate.Contact {
+	return predicate.Contact(sql.FieldNEQ(FieldUserConsentAppliedAt, v))
+}
+
+// UserConsentAppliedAtIn applies the In predicate on the "user_consent_applied_at" field.
+func UserConsentAppliedAtIn(vs ...time.Time) predicate.Contact {
+	return predicate.Contact(sql.FieldIn(FieldUserConsentAppliedAt, vs...))
+}
+
+// UserConsentAppliedAtNotIn applies the NotIn predicate on the "user_consent_applied_at" field.
+func UserConsentAppliedAtNotIn(vs ...time.Time) predicate.Contact {
+	return predicate.Contact(sql.FieldNotIn(FieldUserConsentAppliedAt, vs...))
+}
+
+// UserConsentAppliedAtGT applies the GT predicate on the "user_consent_applied_at" field.
+func UserConsentAppliedAtGT(v time.Time) predicate.Contact {
+	return predicate.Contact(sql.FieldGT(FieldUserConsentAppliedAt, v))
+}
+
+// UserConsentAppliedAtGTE applies the GTE predicate on the "user_consent_applied_at" field.
+func UserConsentAppliedAtGTE(v time.Time) predicate.Contact {
+	return predicate.Contact(sql.FieldGTE(FieldUserConsentAppliedAt, v))
+}
+
+// UserConsentAppliedAtLT applies the LT predicate on the "user_consent_applied_at" field.
+func UserConsentAppliedAtLT(v time.Time) predicate.Contact {
+	return predicate.Contact(sql.FieldLT(FieldUserConsentAppliedAt, v))
+}
+
+// UserConsentAppliedAtLTE applies the LTE predicate on the "user_consent_applied_at" field.
+func UserConsentAppliedAtLTE(v time.Time) predicate.Contact {
+	return predicate.Contact(sql.FieldLTE(FieldUserConsentAppliedAt, v))
+}
+
+// UserConsentAppliedAtIsNil applies the IsNil predicate on the "user_consent_applied_at" field.
+func UserConsentAppliedAtIsNil() predicate.Contact {
+	return predicate.Contact(sql.FieldIsNull(FieldUserConsentAppliedAt))
+}
+
+// UserConsentAppliedAtNotNil applies the NotNil predicate on the "user_consent_applied_at" field.
+func UserConsentAppliedAtNotNil() predicate.Contact {
+	return predicate.Contact(sql.FieldNotNull(FieldUserConsentAppliedAt))
 }
 
 // EmailEQ applies the EQ predicate on the "email" field.

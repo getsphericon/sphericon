@@ -1600,7 +1600,14 @@ var usecasePackage = do.Package(
 	// The Instance activity (ADR 0231): the one consumer that records the facts of adoption.
 	do.Lazy(func(i do.Injector) (*instanceactivity.UseCase, error) {
 		return instanceactivity.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*instancestates.Activity](i),
-			do.MustInvoke[*eventrecording.Module](i)), nil
+			do.MustInvoke[*contacts.Module](i), do.MustInvoke[*eventrecording.Module](i),
+			instanceactivity.ConsentOwners{
+				Records:       do.MustInvoke[*consentrecords.Module](i),
+				Confirmations: do.MustInvoke[*confirmations.Module](i),
+				Stops:         do.MustInvoke[*channelstop.Module](i),
+				Returns:       do.MustInvoke[*unsubscribes.Returns](i),
+				OptOuts:       do.MustInvoke[*unsubscribes.Module](i),
+			}), nil
 	}),
 	// The withdrawals of tracking (ADR 0120): a refusal's reach-back and the withdrawal by the
 	// default.
@@ -1647,7 +1654,7 @@ var usecasePackage = do.Package(
 		}, do.MustInvoke[*throttle.Attempts](i).For(throttle.KindLogin), do.MustInvoke[*credentials.Hasher](i), do.MustInvoke[Clock](i)), nil
 	}),
 	// The prune of Unverified Users (a use case, ADR 0030, ADR 0231): the daily job deletes them
-	// after their Internal Contacts' Erasure.
+	// after their Contacts' Erasure.
 	do.Lazy(func(i do.Injector) (*unverifieduserprune.UseCase, error) {
 		return unverifieduserprune.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*users.Module](i), do.MustInvoke[*contacterasure.UseCase](i)), nil
 	}),
@@ -1656,6 +1663,7 @@ var usecasePackage = do.Package(
 			Orders:      do.MustInvoke[*orders.Module](i),
 			Results:     do.MustInvoke[*workspaceresults.Module](i),
 			Contacts:    do.MustInvoke[*contacts.Module](i),
+			Users:       do.MustInvoke[*users.Module](i),
 			Sources:     do.MustInvoke[*contactsources.Module](i),
 			OptOuts:     do.MustInvoke[*unsubscribes.Module](i),
 			Tracking:    do.MustInvoke[*engagementtracking.Module](i),

@@ -266,7 +266,6 @@ var (
 	EmailrenderHtmlUnreadable                             = ID{key: "emailrender.html.unreadable"}
 	EmailrenderHtmlUnterminated                           = ID{key: "emailrender.html.unterminated"}
 	ErrorsAccountLinkNotConfigured                        = ID{key: "errors.account_link_not_configured"}
-	ErrorsActivitySubjectId                               = ID{key: "errors.activity_subject_id"}
 	ErrorsAdAudienceConnection                            = ID{key: "errors.ad_audience_connection"}
 	ErrorsAdAudienceExists                                = ID{key: "errors.ad_audience_exists"}
 	ErrorsAdAudienceNotFound                              = ID{key: "errors.ad_audience_not_found"}
@@ -423,6 +422,7 @@ var (
 	ErrorsConsentWordingEmpty                             = ID{key: "errors.consent_wording_empty"}
 	ErrorsContactMergeChanged                             = ID{key: "errors.contact.merge_changed"}
 	ErrorsContactMergePair                                = ID{key: "errors.contact.merge_pair"}
+	ErrorsContactMergeUsers                               = ID{key: "errors.contact.merge_users"}
 	ErrorsContactDestinationMissing                       = ID{key: "errors.contact_destination_missing"}
 	ErrorsContactEmailMissing                             = ID{key: "errors.contact_email_missing"}
 	ErrorsContactEmailVerifiedUnnamed                     = ID{key: "errors.contact_email_verified_unnamed"}

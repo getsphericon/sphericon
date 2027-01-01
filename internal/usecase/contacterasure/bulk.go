@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/suppressions"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
+	"github.com/getsphericon/sphericon/internal/infra/intakemetrics"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/createdvia"
 )
@@ -53,7 +54,7 @@ func (u *UseCase) eraseClaimed(ctx context.Context, s *ent.Scoped, claim *bulker
 		return false, err
 	}
 	by := Requester{Kind: contactevents.RequestedByUser, ID: claim.UserID}
-	return true, u.erase(ctx, s, subject{ContactID: claim.ContactID}, by, createdvia.Manual)
+	return true, u.erase(ctx, s, subject{ContactID: claim.ContactID}, by, intakemetrics.OriginOf(createdvia.Manual))
 }
 
 // lockForErasure takes the locks of the Contact's Destinations, then its row's, false when the Workspace no

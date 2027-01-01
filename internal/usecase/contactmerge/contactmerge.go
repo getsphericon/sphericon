@@ -21,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking/engagementtrackingunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
+	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/domain/insights/analyticsstore"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/reachbackunchecked"
@@ -61,6 +62,7 @@ type Owners struct {
 	Orders      *orders.Module
 	Results     *workspaceresults.Module
 	Contacts    *contacts.Module
+	Users       *users.Module
 	Sources     *contactsources.Module
 	OptOuts     *unsubscribes.Module
 	Tracking    *engagementtracking.Module
@@ -97,7 +99,8 @@ func New(bus *events.Bus, owners Owners, now func() time.Time) *UseCase {
 
 var (
 	ErrContactNotFound = validation.NotFound("merge: contact not found", i18n.ErrorsContactNotFound)
-	ErrInvalidPair     = validation.Refuse("merge: choose different non-internal contacts", i18n.ErrorsContactMergePair)
+	ErrInvalidPair     = validation.Refuse("merge: choose different contacts", i18n.ErrorsContactMergePair)
+	ErrTwoUsers        = validation.Refuse("merge: the contacts stand for two users", i18n.ErrorsContactMergeUsers)
 	ErrChanged         = validation.Conflict("merge: preview is out of date", i18n.ErrorsContactMergeChanged)
 )
 
@@ -181,8 +184,9 @@ func (u *UseCase) plan(ctx context.Context, s *ent.Scoped, id int64, in Choice) 
 	if a.Contact().ID != id {
 		a, b = b, a
 	}
-	if a.Contact().UserID != nil || b.Contact().UserID != nil {
-		return nil, ErrInvalidPair
+	// A Contact refers to one User (ADR 0231), and a Workspace holds one Contact of each.
+	if a.Contact().UserID != nil && b.Contact().UserID != nil {
+		return nil, ErrTwoUsers
 	}
 	p := &plan{pair: contactsunchecked.Merge{Survivor: a.Contact(), Other: b.Contact(), TakeEmail: in.TakeEmail, TakePhone: in.TakePhone, TakeSubjectID: in.TakeSubjectID}}
 	p.runs, err = u.owners.Automations.PlanMerge(ctx, s, b, a)

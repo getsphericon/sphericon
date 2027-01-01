@@ -60,6 +60,29 @@ func (m *Returns) LiftAPI(ctx context.Context, s *ent.Scoped, in Key) (bool, err
 	return lifted, err
 }
 
+// AccountReturn is the return of an email address by the User of the Instance who proved it and
+// agreed to the operator's mailings again in their account settings at At (ADR 0231).
+type AccountReturn struct {
+	Email     emailaddress.Address
+	ContactID int64
+	At        time.Time
+}
+
+// LiftAccountIn lifts the opt-out of everything of the address and publishes the return, in the
+// bus transaction ts is bound to. No link proves the address here: the caller has checked that the
+// User proved it. A return older than the opt-out state, or with none to lift, changes nothing
+// (ADR 0154).
+func (m *Returns) LiftAccountIn(ctx context.Context, ts *ent.Scoped, in AccountReturn) error {
+	lift, err := m.optOuts.liftEverything(ctx, ts, channels.Email, in.Email.String(), consentorder.At(in.At))
+	if err != nil || !lift.Lifted {
+		return err
+	}
+	return m.optOuts.PublishEmailReturn(ctx, ts, EmailReturn{
+		ContactID: in.ContactID, Email: in.Email.String(), Source: sendingsource.Everything(),
+		Via: events.ResubscribedViaAccount, ObservedAt: in.At,
+	})
+}
+
 // PreferenceSourceReturn identifies a recipient's requested return and the information
 // the Preference page resolves in the return transaction.
 type PreferenceSourceReturn struct {

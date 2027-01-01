@@ -41,13 +41,17 @@ func (Contact) Fields() []ent.Field {
 		field.String("subject_id").
 			Optional().
 			Nillable(),
-		// The User an Internal Contact stands for (ADR 0231). Only the Instance sets it, once, at
-		// creation; the foreign key refuses the User's deletion while it is set, so the Contact is
-		// erased first. A Workspace holds at most one Contact per User.
+		// The User the Contact is of (ADR 0231). Only the Instance sets it, and nothing shows it; the
+		// foreign key refuses the User's deletion while it is set, so the Contact is erased first.
 		field.Int64("user_id").
 			Optional().
+			Nillable(),
+		// When the User gave the last answer on the operator's mailings that was applied to an address of
+		// the Contact (ADR 0231), null while none was. Only the Instance sets it, and nothing shows it.
+		field.Time("user_consent_applied_at").
+			Optional().
 			Nillable().
-			Immutable(),
+			Annotations(Attribute("the time of the latest answer applied, which a later one replaces")),
 		field.String("email").
 			GoType(emailaddress.Address("")).
 			Optional().
@@ -126,13 +130,12 @@ func (Contact) Edges() []ent.Edge {
 		// The anonymous devices seen as this person. A Visitor may belong to no
 		// Contact before Identify; once bound, one Contact owns many Visitors.
 		edge.To("visitors", Visitor.Type),
-		// The User an Internal Contact stands for (ADR 0231): the foreign key refuses the User's
-		// deletion while the Contact exists.
+		// The User the Contact is of (ADR 0231): the foreign key refuses the User's deletion while the
+		// Contact exists.
 		edge.From("user", User.Type).
-			Ref("internal_contacts").
+			Ref("contacts").
 			Field("user_id").
-			Unique().
-			Immutable(),
+			Unique(),
 		// A deleted Connection is discarded, and its row goes only with the Workspace, after the Contacts.
 		edge.To("email_verified_connection", Connection.Type).Field("email_verified_connection_id").Unique().
 			Annotations(entsql.OnDelete(entsql.Restrict)),
@@ -168,7 +171,7 @@ func (Contact) Indexes() []ent.Index {
 		index.Fields("email", "workspace_id").Unique().StorageKey("contacts_email_workspace_id"),
 		index.Fields("subject_id", "workspace_id").Unique().StorageKey("contacts_subject_id_workspace_id"),
 		index.Fields("phone", "workspace_id").Unique().StorageKey("contacts_phone_workspace_id"),
-		// At most one Internal Contact per User and Workspace (ADR 0231); the nulls of every other
+		// At most one Contact of a User per Workspace (ADR 0231); the nulls of every other
 		// Contact are distinct. It leads with user_id, which serves the User's foreign key.
 		index.Fields("user_id", "workspace_id").Unique().
 			StorageKey("contacts_user_id_workspace_id"),

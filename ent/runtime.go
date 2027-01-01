@@ -1077,7 +1077,7 @@ func init() {
 	// contact.RevisionValidator is a validator for the "revision" field. It is called by the builders before save.
 	contact.RevisionValidator = contactDescRevision.Validators[0].(func(int64) error)
 	// contactDescEmailVerifiedCaptured is the schema descriptor for email_verified_captured field.
-	contactDescEmailVerifiedCaptured := contactFields[5].Descriptor()
+	contactDescEmailVerifiedCaptured := contactFields[6].Descriptor()
 	// contact.DefaultEmailVerifiedCaptured holds the default value on creation for the email_verified_captured field.
 	contact.DefaultEmailVerifiedCaptured = contactDescEmailVerifiedCaptured.Default.(bool)
 	contactdateMixin := schema.ContactDate{}.Mixin()

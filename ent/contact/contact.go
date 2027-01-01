@@ -31,6 +31,8 @@ const (
 	FieldSubjectID = "subject_id"
 	// FieldUserID holds the string denoting the user_id field in the database.
 	FieldUserID = "user_id"
+	// FieldUserConsentAppliedAt holds the string denoting the user_consent_applied_at field in the database.
+	FieldUserConsentAppliedAt = "user_consent_applied_at"
 	// FieldEmail holds the string denoting the email field in the database.
 	FieldEmail = "email"
 	// FieldEmailVerifiedAt holds the string denoting the email_verified_at field in the database.
@@ -183,6 +185,7 @@ var Columns = []string{
 	FieldRevision,
 	FieldSubjectID,
 	FieldUserID,
+	FieldUserConsentAppliedAt,
 	FieldEmail,
 	FieldEmailVerifiedAt,
 	FieldEmailVerifiedVia,
@@ -245,7 +248,7 @@ func EmailVerifiedViaValidator(evv emailverifiedvia.Via) error {
 // CreatedViaValidator is a validator for the "created_via" field enum values. It is called by the builders before save.
 func CreatedViaValidator(cv createdvia.Via) error {
 	switch cv {
-	case "manual", "api", "tracker", "import", "instance", "event_source", "onsite_form", "data_source":
+	case "manual", "api", "tracker", "import", "event_source", "onsite_form", "data_source":
 		return nil
 	default:
 		return fmt.Errorf("contact: invalid enum value for created_via field: %q", cv)
@@ -293,6 +296,11 @@ func BySubjectID(opts ...sql.OrderTermOption) OrderOption {
 // ByUserID orders the results by the user_id field.
 func ByUserID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldUserID, opts...).ToFunc()
+}
+
+// ByUserConsentAppliedAt orders the results by the user_consent_applied_at field.
+func ByUserConsentAppliedAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldUserConsentAppliedAt, opts...).ToFunc()
 }
 
 // ByEmail orders the results by the email field.

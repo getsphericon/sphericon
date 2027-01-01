@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/emailverification"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
+	"github.com/getsphericon/sphericon/internal/infra/intakemetrics"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/optional"
@@ -166,11 +167,11 @@ func WriteVerification[B any](q verificationWriter[B], existing *ent.Contact, v 
 	}
 }
 
-// heard is what a write from via says of the address email, the one its Contact would hold. An
+// heard is what a write from origin says of the address email, the one its Contact would hold. An
 // Event source's Identify takes back nothing from a Contact with no address instead of being
 // refused: its platform drops a refused message for good.
-func heard(via createdvia.Via, email *emailaddress.Address, said EmailVerified) EmailVerified {
-	if via == createdvia.EventSource && email == nil {
+func heard(origin intakemetrics.Origin, email *emailaddress.Address, said EmailVerified) EmailVerified {
+	if origin == intakemetrics.OriginOf(createdvia.EventSource) && email == nil {
 		return patch.Keep[emailverifiedvia.Via]()
 	}
 	return said

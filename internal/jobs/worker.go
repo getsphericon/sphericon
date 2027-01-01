@@ -282,6 +282,7 @@ func Registrations(deps Deps, more ...jobextension.Registration) []jobextension.
 		jobextension.OfWorkspace(NewConnectionAuthorizedWorker(deps.Unscoped, deps.ConnectionResuming)),
 		jobextension.OfWorkspace(NewStreamReadWorker(deps.Unscoped, deps.Connections, deps.Clock)),
 		jobextension.OfWorkspace(NewInstanceActivityEventWorker(deps.InstanceActivity)),
+		jobextension.OfWorkspace(NewInstanceActivityContactWorker(deps.InstanceActivity)),
 		jobextension.OfWorkspace(NewTrackingWithdrawalWorker(entClient, deps.TrackingWithdrawal)),
 		jobextension.OfWorkspace(NewWebhookEventWorker(unscoped, dispatcher, deps.Bus.Registry())),
 	}

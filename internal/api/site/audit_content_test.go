@@ -101,7 +101,7 @@ func TestSiteContactsCreateIsAuditedByFieldNamesOnly(t *testing.T) {
 		contact.FieldAvatar, contact.FieldBirthday, contact.FieldCity, contact.FieldCountry, "created_via",
 		contact.FieldCustomFields, contact.FieldEmail, contact.FieldEmailVerifiedAt, contact.FieldEmailVerifiedCaptured, contact.FieldEmailVerifiedConnectionID,
 		contact.FieldEmailVerifiedVia, contact.FieldFirstName, contact.FieldLastName, contact.FieldLocale, contact.FieldPhone,
-		contact.FieldSubjectID, contact.FieldTimeZone, contact.FieldUserID,
+		contact.FieldSubjectID, contact.FieldTimeZone, contact.FieldUserConsentAppliedAt, contact.FieldUserID,
 	), entry.Diff)
 	log := auditedText(t, env)
 	assert.NotContains(t, log, "example.org")

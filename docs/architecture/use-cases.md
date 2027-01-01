@@ -139,9 +139,9 @@ calls another is named in that one's component's `allow_importers` (`infra-unche
 `domain-sending-unchecked` name `domain-orchestration-unchecked`): a use case is still the only caller that reaches either, so the
 fence holds, and the first does the check the second leaves to its caller (the reach-back deletes
 only the Events of the messages it withdrew in the same transaction). User deletion (`internal/usecase/userdeletion`) and the prune of Unverified Users
-(`internal/usecase/unverifieduserprune`) erase the User's Internal Contacts (ADR 0231) before they delete
+(`internal/usecase/unverifieduserprune`) erase the User's Contacts (ADR 0231) before they delete
 the User, each in one transaction opened with `events.Bus.WithinTx`: they call
-`contacterasure.UseCase.EraseInternalIn`, which lists the Contacts that refer to the User, in every
+`contacterasure.UseCase.EraseOfUsersIn`, which lists the Contacts that refer to the User, in every
 Workspace that holds one, and runs an ordinary Contact Erasure on each, of a new identifier kind (the
 User's id), and then the User's module deletes the User (`users.Module.StaleUnverifiedIn` and
 `DeleteUnverifiedIn` for the prune). The users module knows nothing of Contacts, and no wiring supplies
@@ -151,7 +151,7 @@ with their Contact, as any Contact's Events do, and the foreign key from the Con
 refuses the opposite order.
 **Instance activity (ADR 0231, `internal/usecase/instanceactivity`)** is one ordinary consumer of the
 domain events (ADR 0101), as the Notices are, and a use case because it composes the Instance setting
-(`instancestates`, the top context), the User and the Internal Contact (`users`, `contacts`) and the Event
+(`instancestates`, the top context), the User and their Contact (`users`, `contacts`) and the Event
 intake (`eventrecording`), none of which owns it. The modules that own the facts publish them as ordinary
 events in the transaction of the change: `identityevents.WorkspaceCreated` (`memberships`),
 `events.SendingDomainVerified` (`sendingdomains`), `events.AutomationCreated` and
@@ -162,12 +162,31 @@ events in the transaction of the change: `identityevents.WorkspaceCreated` (`mem
 (`jobs.InstanceActivityEventArgs`) calls `instanceactivity.UseCase.Record`, which in one transaction holds the
 selection of the Activity Workspace (`instancestates.Activity.HoldActivityDestinationIn`) and reads it then, so
 a selection takes effect for the facts handled after it and none selected records nothing, holds the User,
-finds or creates its Internal Contact by the User reference (`contacts.InternalContacts.ResolveIn`) and
-records the Event through the intake Collect uses (`eventrecording.Module.RecordFor`). Its client event id
+writes their ordinary Contact from the User as they stand (`contacts.Module.UpsertUserIn`: a write the
+customer's server vouches for, with the address only once the User proved it; a Sign-up not completed has
+none) and records the Event through the intake Collect uses (`eventrecording.Module.RecordFor`). Its client event id
 names the occurrence (a User's Sign-up started and Email confirmed once each, any other fact by its
 event), so a delivery repeated adds no copy. A fact the system caused has no User and its Event no
 Contact. Which events tell a fact, and what each tells, is the pure mapping of `internal/domain/instance/activityfacts`, which the consumer's filter (`jobs`) and the use case both ask. The bus, the intake and Erasure know no Instance activity kind: the Events are customers' kind of
 Event, deleted with their Contact. Deleting the Activity Workspace clears the selection (above).
+
+A change of a User's name, address or answer to an optional consent is no fact and records no Event. `users` publishes `identityevents.UserNameChanged`
+and `identityevents.UserAddressProven` (the first proof after the account stood, and a former address restored),
+`consentrecords` publishes `identityevents.OptionalConsentChanged`, and the confirmed change of address is
+`identityevents.EmailChanged`. The job `jobs.InstanceActivityContactArgs` calls
+`instanceactivity.UseCase.Follow`, which holds the User, lists the Contacts that refer to them in every Workspace
+(`contacts.Module.OfUserIn`) and writes each from the User as they stand (`contacts.Module.UpdateUserIn`, which locks
+the Contact first and creates none). The selection is not read. The hold locks the User's row as an update does, so
+writes of their Contacts run one after another, and events handled out of order leave the current name and address.
+
+After each write of a User's Contact, in `Follow` and before the Event in `Record`, `UseCase.recordConsentIn` gives the
+Contact what the User answers on the Sign-up item marked as consent to the operator's mailings, through
+`confirmations`, `channelstop` and `unsubscribes.Returns`. An answer waits until the User proved the address, and an
+acceptance until the Contact holds it. A withdrawal reaches the proved address whoever holds it. Once an answer reached an
+address the Contact holds, `contacts.Module.UserConsentAppliedIn` keeps its time on the Contact, and it is not applied
+again. Which Contact a User's write goes to is the rule `contacts/stateless/usertarget`, asked again once the Contact is
+locked: a Contact that no longer fits fails the job (`contacts.ErrUserTargetChanged`), and its retry chooses anew.
+The User's row is locked before their Contacts, here, in a User's deletion and in a Contact merge that moves the reference.
 
 No `forbid_symbol` names an unchecked operation: that list holds only what the program's builders use (the raw
 client, the ent hooks and guards, the upgrade boundaries, river's workers). They are the Live

@@ -46,9 +46,9 @@ type Mutation struct {
 	memberships                     map[int64]struct{}
 	removedmemberships              map[int64]struct{}
 	clearedmemberships              bool
-	internal_contacts               map[int64]struct{}
-	removedinternal_contacts        map[int64]struct{}
-	clearedinternal_contacts        bool
+	contacts                        map[int64]struct{}
+	removedcontacts                 map[int64]struct{}
+	clearedcontacts                 bool
 	sent_invitations                map[int64]struct{}
 	removedsent_invitations         map[int64]struct{}
 	clearedsent_invitations         bool
@@ -706,58 +706,58 @@ func (m *Mutation) ResetMemberships() {
 	m.removedmemberships = nil
 }
 
-// AddInternalContactIDs adds the "internal_contacts" edge to the Contact entity by ids.
-func (m *Mutation) AddInternalContactIDs(ids ...int64) {
-	if m.internal_contacts == nil {
-		m.internal_contacts = make(map[int64]struct{})
+// AddContactIDs adds the "contacts" edge to the Contact entity by ids.
+func (m *Mutation) AddContactIDs(ids ...int64) {
+	if m.contacts == nil {
+		m.contacts = make(map[int64]struct{})
 	}
 	for i := range ids {
-		m.internal_contacts[ids[i]] = struct{}{}
+		m.contacts[ids[i]] = struct{}{}
 	}
 }
 
-// ClearInternalContacts clears the "internal_contacts" edge to the Contact entity.
-func (m *Mutation) ClearInternalContacts() {
-	m.clearedinternal_contacts = true
+// ClearContacts clears the "contacts" edge to the Contact entity.
+func (m *Mutation) ClearContacts() {
+	m.clearedcontacts = true
 }
 
-// InternalContactsCleared reports if the "internal_contacts" edge to the Contact entity was cleared.
-func (m *Mutation) InternalContactsCleared() bool {
-	return m.clearedinternal_contacts
+// ContactsCleared reports if the "contacts" edge to the Contact entity was cleared.
+func (m *Mutation) ContactsCleared() bool {
+	return m.clearedcontacts
 }
 
-// RemoveInternalContactIDs removes the "internal_contacts" edge to the Contact entity by IDs.
-func (m *Mutation) RemoveInternalContactIDs(ids ...int64) {
-	if m.removedinternal_contacts == nil {
-		m.removedinternal_contacts = make(map[int64]struct{})
+// RemoveContactIDs removes the "contacts" edge to the Contact entity by IDs.
+func (m *Mutation) RemoveContactIDs(ids ...int64) {
+	if m.removedcontacts == nil {
+		m.removedcontacts = make(map[int64]struct{})
 	}
 	for i := range ids {
-		delete(m.internal_contacts, ids[i])
-		m.removedinternal_contacts[ids[i]] = struct{}{}
+		delete(m.contacts, ids[i])
+		m.removedcontacts[ids[i]] = struct{}{}
 	}
 }
 
-// RemovedInternalContacts returns the removed IDs of the "internal_contacts" edge to the Contact entity.
-func (m *Mutation) RemovedInternalContactsIDs() (ids []int64) {
-	for id := range m.removedinternal_contacts {
+// RemovedContacts returns the removed IDs of the "contacts" edge to the Contact entity.
+func (m *Mutation) RemovedContactsIDs() (ids []int64) {
+	for id := range m.removedcontacts {
 		ids = append(ids, id)
 	}
 	return
 }
 
-// InternalContactsIDs returns the "internal_contacts" edge IDs in the mutation.
-func (m *Mutation) InternalContactsIDs() (ids []int64) {
-	for id := range m.internal_contacts {
+// ContactsIDs returns the "contacts" edge IDs in the mutation.
+func (m *Mutation) ContactsIDs() (ids []int64) {
+	for id := range m.contacts {
 		ids = append(ids, id)
 	}
 	return
 }
 
-// ResetInternalContacts resets all changes to the "internal_contacts" edge.
-func (m *Mutation) ResetInternalContacts() {
-	m.internal_contacts = nil
-	m.clearedinternal_contacts = false
-	m.removedinternal_contacts = nil
+// ResetContacts resets all changes to the "contacts" edge.
+func (m *Mutation) ResetContacts() {
+	m.contacts = nil
+	m.clearedcontacts = false
+	m.removedcontacts = nil
 }
 
 // AddSentInvitationIDs adds the "sent_invitations" edge to the Invitation entity by ids.
@@ -1622,8 +1622,8 @@ func (m *Mutation) AddedEdges() []string {
 	if m.memberships != nil {
 		edges = append(edges, EdgeMemberships)
 	}
-	if m.internal_contacts != nil {
-		edges = append(edges, EdgeInternalContacts)
+	if m.contacts != nil {
+		edges = append(edges, EdgeContacts)
 	}
 	if m.sent_invitations != nil {
 		edges = append(edges, EdgeSentInvitations)
@@ -1683,9 +1683,9 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
-	case EdgeInternalContacts:
-		ids := make([]ent.Value, 0, len(m.internal_contacts))
-		for id := range m.internal_contacts {
+	case EdgeContacts:
+		ids := make([]ent.Value, 0, len(m.contacts))
+		for id := range m.contacts {
 			ids = append(ids, id)
 		}
 		return ids
@@ -1758,8 +1758,8 @@ func (m *Mutation) RemovedEdges() []string {
 	if m.removedmemberships != nil {
 		edges = append(edges, EdgeMemberships)
 	}
-	if m.removedinternal_contacts != nil {
-		edges = append(edges, EdgeInternalContacts)
+	if m.removedcontacts != nil {
+		edges = append(edges, EdgeContacts)
 	}
 	if m.removedsent_invitations != nil {
 		edges = append(edges, EdgeSentInvitations)
@@ -1813,9 +1813,9 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
-	case EdgeInternalContacts:
-		ids := make([]ent.Value, 0, len(m.removedinternal_contacts))
-		for id := range m.removedinternal_contacts {
+	case EdgeContacts:
+		ids := make([]ent.Value, 0, len(m.removedcontacts))
+		for id := range m.removedcontacts {
 			ids = append(ids, id)
 		}
 		return ids
@@ -1880,8 +1880,8 @@ func (m *Mutation) ClearedEdges() []string {
 	if m.clearedmemberships {
 		edges = append(edges, EdgeMemberships)
 	}
-	if m.clearedinternal_contacts {
-		edges = append(edges, EdgeInternalContacts)
+	if m.clearedcontacts {
+		edges = append(edges, EdgeContacts)
 	}
 	if m.clearedsent_invitations {
 		edges = append(edges, EdgeSentInvitations)
@@ -1925,8 +1925,8 @@ func (m *Mutation) EdgeCleared(name string) bool {
 		return m.clearedorganization_tokens
 	case EdgeMemberships:
 		return m.clearedmemberships
-	case EdgeInternalContacts:
-		return m.clearedinternal_contacts
+	case EdgeContacts:
+		return m.clearedcontacts
 	case EdgeSentInvitations:
 		return m.clearedsent_invitations
 	case EdgeCreatedJoinLinks:
@@ -1979,8 +1979,8 @@ func (m *Mutation) ResetEdge(name string) error {
 	case EdgeMemberships:
 		m.ResetMemberships()
 		return nil
-	case EdgeInternalContacts:
-		m.ResetInternalContacts()
+	case EdgeContacts:
+		m.ResetContacts()
 		return nil
 	case EdgeSentInvitations:
 		m.ResetSentInvitations()

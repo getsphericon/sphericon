@@ -18,8 +18,10 @@ type Merge struct {
 	TakeEmail, TakePhone, TakeSubjectID bool
 }
 
-// MergeIn keeps the survivor's values and moves only missing values and tags. The other
-// Contact must go before updating the survivor because the alias indexes are unique.
+// MergeIn keeps the survivor's values and moves only missing values, tags and the reference to a User
+// with the time of the answer applied from them (ADR 0231), of which the pair holds at most one. The
+// other Contact must go before updating the survivor because the alias indexes and that of the reference
+// are unique.
 func (m *Module) MergeIn(ctx context.Context, s *ent.Scoped, pair Merge) error {
 	a, b := pair.Survivor, pair.Other
 	var held []int64
@@ -57,7 +59,9 @@ func (m *Module) MergeIn(ctx context.Context, s *ent.Scoped, pair Merge) error {
 		SetNillableLocale(first(a.Locale, b.Locale)).
 		SetNillableBirthday(first(a.Birthday, b.Birthday)).
 		SetNillableCity(first(a.City, b.City)).
-		SetNillableAvatar(first(a.Avatar, b.Avatar))
+		SetNillableAvatar(first(a.Avatar, b.Avatar)).
+		SetNillableUserID(first(a.UserID, b.UserID)).
+		SetNillableUserConsentAppliedAt(first(a.UserConsentAppliedAt, b.UserConsentAppliedAt))
 	if len(b.CustomFields) > 0 {
 		q.SetCustomFields(lo.Assign(b.CustomFields, a.CustomFields))
 	}

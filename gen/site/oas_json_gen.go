@@ -30436,6 +30436,8 @@ func (s *ConsentReturnVia) Decode(d *jx.Decoder) error {
 		*s = ConsentReturnViaPage
 	case ConsentReturnViaAPI:
 		*s = ConsentReturnViaAPI
+	case ConsentReturnViaAccount:
+		*s = ConsentReturnViaAccount
 	case ConsentReturnViaStart:
 		*s = ConsentReturnViaStart
 	case ConsentReturnViaUnblock:
@@ -31356,8 +31358,6 @@ func (s *ContactCreatedVia) Decode(d *jx.Decoder) error {
 		*s = ContactCreatedViaTracker
 	case ContactCreatedViaImport:
 		*s = ContactCreatedViaImport
-	case ContactCreatedViaInstance:
-		*s = ContactCreatedViaInstance
 	case ContactCreatedViaEventSource:
 		*s = ContactCreatedViaEventSource
 	case ContactCreatedViaOnsiteForm:

@@ -1,0 +1,21 @@
+- id: 1
+  workspace_id: 1
+  revision: 1
+  email: recorded@example.com
+  source: instance
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 2
+  workspace_id: 1
+  revision: 3
+  subject_id: 'user:1'
+  source: instance
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3
+  workspace_id: 1
+  revision: 1
+  email: by-hand@example.com
+  source: manual
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

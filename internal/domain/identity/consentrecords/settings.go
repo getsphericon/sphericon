@@ -8,6 +8,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/identity/stateless/consentanswers"
 	"github.com/getsphericon/sphericon/internal/domain/identity/stateless/optionalconsents"
+	"github.com/getsphericon/sphericon/internal/infra/events/identityevents"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/consentdecision"
@@ -55,8 +56,8 @@ type SetOptionalConsentInput struct {
 
 // SetOptionalConsent gives (in.Accepted) or withdraws the User's optional consent in.Key, answered
 // on in.Version (see optionalconsents.Change), recording the change with the source account
-// settings, and is the consent with the User's answer after it. ErrNotInEffect for an item not in
-// effect.
+// settings, and is the consent with the User's answer after it. A change is published as
+// user.optional_consent_changed in the same transaction. ErrNotInEffect for an item not in effect.
 func (m *Module) SetOptionalConsent(ctx context.Context, userID int64, in SetOptionalConsentInput) (optionalconsents.Consent, error) {
 	inEffect, current, err := m.state(ctx, userID)
 	if err != nil {
@@ -73,7 +74,10 @@ func (m *Module) SetOptionalConsent(ctx context.Context, userID int64, in SetOpt
 	if entry != nil {
 		consents := Consents{Source: consentdecision.AccountSettings, Entries: []consentanswers.Entry{*entry}}
 		err := m.bus.WithinTx(ctx, func(tx *ent.Client) error {
-			return m.Write(ctx, tx, userID, consents)
+			if err := m.Write(ctx, tx, userID, consents); err != nil {
+				return err
+			}
+			return m.bus.PublishIn(ctx, tx, &identityevents.OptionalConsentChanged{UserID: userID})
 		})
 		if err != nil {
 			return optionalconsents.Consent{}, err
