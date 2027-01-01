@@ -8,6 +8,7 @@ export const conceptGuides = {
   adSpend: 'guide-ad-spend',
   automations: 'guide-sending',
   brandKit: 'guide-app',
+  broadcastSeries: 'guide-sending',
   broadcasts: 'guide-sending',
   capturedMessages: 'guide-sending',
   contacts: 'guide-tracking',

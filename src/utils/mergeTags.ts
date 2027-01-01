@@ -161,6 +161,20 @@ export function automationTags(awaited: readonly string[], http: readonly string
   }
 }
 
+// What a Broadcast series' content binds beyond the Contact's (ADR 0135): every item of an issue as a
+// ready list, how many there are, and the newest one's title, address and text. An author who wants
+// another layout writes a loop over `feed.items`.
+export const FEED_TAGS: BoundTags = {
+  tags: [
+    'feed.list',
+    'feed.count',
+    'feed.items.first.title',
+    'feed.items.first.url',
+    'feed.items.first.summary',
+  ],
+  sources: [],
+}
+
 // The tags a message binds on its Channel beyond the Contact's, keyed by every Channel as the
 // server's renders bind them (outboundmessages): the Telegram start link where startLinkBinding runs
 // (email, Telegram), listed before the surface's bound tags, and the unsubscribe link where it is

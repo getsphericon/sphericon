@@ -1,6 +1,8 @@
 import { siteTagsListQueryPageSizeMax } from '../generated/site-orval/forms.ts'
 import type {
   SiteAutomationsListParams,
+  SiteBroadcastSeriesListOccurrencesParams,
+  SiteBroadcastSeriesListParams,
   SiteBroadcastsListParams,
   SiteConnectionsListBusinessEventDeliveriesParams,
   SiteSegmentContactsListParams,
@@ -99,6 +101,20 @@ export const broadcastsListParams = (
   ...(search.channel && { channel: search.channel }),
   ...(search.sendState && { sendState: search.sendState }),
 })
+
+export const broadcastSeriesListParams = (
+  search: Archivable & Filters<Pick<SiteBroadcastSeriesListParams, 'search' | 'channel'>>,
+): SiteBroadcastSeriesListParams => ({
+  ...paging(search),
+  ...(search.archived && { archived: true }),
+  ...searched(search),
+  ...(search.channel && { channel: search.channel }),
+})
+
+// The occurrences of a Broadcast series (ADR 0135), newest first.
+export const broadcastSeriesOccurrencesListParams = (
+  search: Paged,
+): SiteBroadcastSeriesListOccurrencesParams => paging(search)
 
 // The versions of a Segment (ADR 0316), newest first.
 export const segmentVersionsListParams = (page: number): SiteSegmentVersionsListParams =>

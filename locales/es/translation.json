@@ -312,6 +312,9 @@
     "broadcastRestoreErrorTitle": "No se pudo restaurar la campaña",
     "broadcastSaveErrorTitle": "No se pudo guardar la campaña",
     "broadcastSendErrorTitle": "No se pudo enviar la campaña",
+    "broadcastSeriesLoadErrorTitle": "No se pudieron cargar las series de campañas",
+    "broadcastSeriesSaveErrorTitle": "No se pudo guardar la serie de campañas",
+    "broadcastSeriesStatusErrorTitle": "No se pudo cambiar la serie",
     "broadcastTemplateReplaceErrorTitle": "No se pudo sustituir la plantilla",
     "broadcastUnscheduleErrorTitle": "No se pudo desprogramar la campaña",
     "contactLoadErrorTitle": "No se pudo cargar el contacto",
@@ -557,6 +560,7 @@
     "actions": {
       "automation": "Abrir la automatización",
       "broadcast": "Abrir la campaña",
+      "broadcastSeries": "Abrir la serie",
       "channel": "Abrir el proveedor de envío",
       "checkInbound": "Revisar sus ajustes de entrada",
       "connection": "Abrir la conexión",
@@ -617,6 +621,14 @@
         "title_one": "{{name}} está retenida",
         "title_many": "{{count, number}} de campañas están retenidas",
         "title_other": "{{count, number}} campañas están retenidas"
+      },
+      "broadcastSeriesFeedUnreadable": {
+        "detail_one": "No se envía ningún número hasta que se pueda leer. Revisa la dirección del feed y el sitio que lo sirve.",
+        "detail_many": "Ninguna envía un número hasta que su feed se pueda leer. Revisa las direcciones de los feeds y los sitios que los sirven.",
+        "detail_other": "Ninguna envía un número hasta que su feed se pueda leer. Revisa las direcciones de los feeds y los sitios que los sirven.",
+        "title_one": "No se puede leer el feed de {{name}}",
+        "title_many": "No se pueden leer los feeds de {{count, number}} de series de campañas",
+        "title_other": "No se pueden leer los feeds de {{count, number}} series de campañas"
       },
       "connectionImportStreamNotOffered": {
         "detail": "No se importa nada de él. Sus ajustes y su posición se conservan, y continuará cuando el servicio vuelva a ofrecerlo. El resto de la conexión funciona.",
@@ -852,6 +864,14 @@
     "broadcastArchive": "Campaña archivada",
     "broadcastCreate": "Campaña creada",
     "broadcastDelete": "Campaña eliminada",
+    "broadcastSeriesArchive": "Serie de campañas archivada",
+    "broadcastSeriesCreate": "Serie de campañas creada",
+    "broadcastSeriesDeactivate": "Serie de campañas desactivada",
+    "broadcastSeriesDelete": "Serie de campañas eliminada",
+    "broadcastSeriesPublish": "Serie de campañas publicada",
+    "broadcastSeriesRevert": "Borrador de serie de campañas revertido",
+    "broadcastSeriesUnarchive": "Serie de campañas desarchivada",
+    "broadcastSeriesUpdate": "Serie de campañas modificada",
     "broadcastUnarchive": "Campaña desarchivada",
     "broadcastUpdate": "Campaña modificada",
     "connectionBusinessEventDeliveryAcknowledge": "Entrega en conflicto de un servicio conectado confirmada",
@@ -1951,6 +1971,84 @@
     "testSendPhoneLabelWhatsApp": "Enviar un mensaje de prueba a",
     "unschedule": "Desprogramar",
     "whenLabel": "Cuándo"
+  },
+  "broadcastSeries": {
+    "actions": "Acciones de la serie",
+    "add": "Añadir serie",
+    "checklist": {
+      "feed": "Feed",
+      "feedEmpty": "Aún sin feed",
+      "schedule": "Horario",
+      "scheduleEmpty": "Elige los días y la hora"
+    },
+    "createDescription": "Una serie se escribe para un canal. No puedes cambiar el canal después de crearla.",
+    "createTitle": "Nueva serie de campañas",
+    "deactivate": "Desactivar",
+    "deactivateDescription": "No se crea ningún número hasta que la serie se publique de nuevo. El que ya se está enviando continúa.",
+    "deactivateTitle": "Desactivar serie",
+    "editTitle": "Editar serie de campañas",
+    "feed": {
+      "controlWarning": "Quien controla el feed controla los enlaces del próximo número: nadie revisa un número antes de enviarlo",
+      "firstPublishHint": "Lo que hay en el feed al publicar por primera vez no se envía: el primer número empieza con lo que aparezca después",
+      "maxItemsDescription": "Un número incluye lo más reciente de lo nuevo, hasta esta cantidad. El resto no se envía después.",
+      "maxItemsLabel": "Artículos por número",
+      "urlDescription": "RSS, Atom o JSON Feed, que empiece por https://",
+      "urlLabel": "Dirección del feed"
+    },
+    "issues": {
+      "date": "Fecha",
+      "empty": "Aún no hay números",
+      "loadError": "No se pudieron cargar los números",
+      "result": "Resultado",
+      "skipped": "Omitido: {{reason}}",
+      "title": "Números"
+    },
+    "nextLabel": "Próximo número",
+    "noRecords": "Aún no hay series de campañas",
+    "notices": {
+      "feed": "Desde {{since}}. No se envía ningún número hasta que se pueda leer, y no se pierde nada de lo nuevo.",
+      "feedTitle": "No se puede leer el feed",
+      "segment": "Los números van a la versión {{version}} y la última es la {{latest}}. Guarda y publica la serie de nuevo para enviar a la última.",
+      "segmentTitle": "El segmento tiene una versión más reciente"
+    },
+    "pendingDetails": "Envía su última versión publicada: los cambios hechos desde entonces aún no se han publicado",
+    "publishReview": {
+      "consequence": "Desde entonces envía sola a cada hora programada en que haya algo nuevo en el feed",
+      "feedHosts": "Los enlaces de los artículos del feed no aparecen: solo se conocen al crear un número",
+      "recipients_one": "Un número iría ahora a {{count, number}} destinatario",
+      "recipients_many": "Un número iría ahora a {{count, number}} de destinatarios",
+      "recipients_other": "Un número iría ahora a {{count, number}} destinatarios",
+      "resumeTitle": "¿Reanudar esta serie?",
+      "title": "¿Publicar esta serie?"
+    },
+    "revertTitle": "Revertir serie",
+    "schedule": {
+      "dailyAt": "Todos los días a las {{time}}",
+      "dayOfMonthHint": "En un mes sin ese día se usa el último",
+      "dayOfMonthLabel": "Día del mes",
+      "monthly": "En un día del mes",
+      "monthlyAt": "Cada mes, el día {{day}}, a las {{time}}",
+      "recurrenceLabel": "Frecuencia",
+      "timeLabel": "Hora",
+      "weekdaysLabel": "Días",
+      "weekly": "En días de la semana",
+      "weeklyAt": "Cada semana, {{days}}, a las {{time}}"
+    },
+    "scheduleLabel": "Horario",
+    "skipReason": {
+      "feed_unreadable": "no se pudo leer el feed",
+      "held": "el envío estaba retenido",
+      "late": "más de una hora de retraso",
+      "no_new_items": "no había nada nuevo en el feed",
+      "not_sendable": "no se pudo usar el remitente, el tema, la plantilla o la dirección de envío",
+      "previous_sending": "el número anterior aún se estaba enviando",
+      "too_long": "el mensaje era demasiado largo para el canal"
+    },
+    "state": {
+      "active": "Activa",
+      "draft": "Borrador",
+      "inactive": "Inactiva"
+    }
   },
   "calendar": {
     "nextDecade": "Década siguiente",
@@ -3616,6 +3714,7 @@
     "breadcrumbs": "Ruta de navegación",
     "breadcrumbsHidden": "Mostrar el resto de la ruta",
     "broadcasts": "Campañas",
+    "broadcastSeries": "Series de campañas",
     "contacts": "Contactos",
     "content": "Contenido",
     "customFields": "Campos personalizados",
@@ -3657,6 +3756,13 @@
     "broadcastRestored": "Campaña restaurada",
     "broadcastScheduled": "Campaña programada",
     "broadcastSent": "La campaña se está enviando",
+    "broadcastSeriesArchived": "Serie archivada",
+    "broadcastSeriesCreated": "Serie creada",
+    "broadcastSeriesDeactivated": "Serie desactivada",
+    "broadcastSeriesPublished": "Serie publicada",
+    "broadcastSeriesRestored": "Serie restaurada",
+    "broadcastSeriesReverted": "Cambios sin publicar descartados",
+    "broadcastSeriesUpdated": "Serie actualizada",
     "broadcastTemplateReplaced": "Plantilla sustituida. El envío se reanuda.",
     "broadcastUnscheduled": "La campaña vuelve a ser un borrador y no se enviará a la hora programada",
     "broadcastUpdated": "Campaña actualizada",
@@ -4165,6 +4271,7 @@
     "automations": "Una automatización es una secuencia por evento o fecha, como una bienvenida",
     "brandKit": "El logotipo, los colores, las fuentes y el pie de cada correo nuevo",
     "broadcasts": "Una campaña es un envío único a una audiencia, como un lanzamiento",
+    "broadcastSeries": "Una serie envía lo nuevo de un feed con un horario, como un resumen",
     "capturedMessages": "Un mensaje capturado es un correo que se quedó en un buzón de prueba",
     "contacts": "Un contacto es una persona que conoces, como un suscriptor o un visitante",
     "customFields": "Un campo personalizado es un dato de un contacto que tú defines, como «Plan»",
@@ -4198,6 +4305,7 @@
   "pageTitles": {
     "automationReport": "Informe de la automatización",
     "broadcastReport": "Informe de la campaña",
+    "broadcastSeries": "Serie de campañas",
     "capturedMessage": "Mensaje capturado",
     "confirmEmail": "Confirmar el cambio de correo",
     "contact": "Contacto",
@@ -4687,7 +4795,7 @@
     "propertyKeyLabel": "Nombre de la propiedad del evento",
     "uses": {
       "behind": "la última es la {{latest}}",
-      "empty": "Ninguna campaña, automatización ni formulario del sitio usa este segmento",
+      "empty": "Ninguna campaña, serie de campañas, automatización ni formulario del sitio usa este segmento",
       "kind": "Se usa como",
       "name": "Nombre",
       "notice_one": "{{uses, list}} sigue en la versión {{version}}",
@@ -4699,6 +4807,9 @@
       "noticeForms_one": "{{count, number}} formulario del sitio",
       "noticeForms_many": "{{count, number}} de formularios del sitio",
       "noticeForms_other": "{{count, number}} formularios del sitio",
+      "noticeSeries_one": "{{count, number}} serie de campañas",
+      "noticeSeries_many": "{{count, number}} de series de campañas",
+      "noticeSeries_other": "{{count, number}} series de campañas",
       "noticeTitle": "Guardar una condición cambiada crea la versión {{next}}",
       "title": "Usado por",
       "version": "Versión"
@@ -6865,6 +6976,7 @@
     "adAudience": "Audiencia publicitaria",
     "automation": "Automatización",
     "broadcast": "Campaña",
+    "broadcastSeries": "Serie de campañas",
     "enrollment": "Inscripción",
     "onsiteForm": "Formulario del sitio",
     "rule": "Regla",

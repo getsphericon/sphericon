@@ -81,6 +81,7 @@ export const ACTION_LABELS = {
   checkInbound: (t: TFunction) => t(($) => $.attention.actions.checkInbound),
   sender: (t: TFunction) => t(($) => $.attention.actions.sender),
   broadcast: (t: TFunction) => t(($) => $.attention.actions.broadcast),
+  broadcastSeries: (t: TFunction) => t(($) => $.attention.actions.broadcastSeries),
   automation: (t: TFunction) => t(($) => $.attention.actions.automation),
   postalAddress: (t: TFunction) => t(($) => $.attention.actions.postalAddress),
   consentStatement: (t: TFunction) => t(($) => $.attention.actions.consentStatement),
@@ -187,6 +188,11 @@ export const KINDS = {
       }
       return { title: t(($) => $.attention.kinds.broadcastHeld.title, options), detail }
     },
+  },
+  broadcastSeriesFeedUnreadable: {
+    grouped: true,
+    action: 'broadcastSeries',
+    say: byObjects('broadcastSeriesFeedUnreadable'),
   },
   automationCannotSend: {
     grouped: true,

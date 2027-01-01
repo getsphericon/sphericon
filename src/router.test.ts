@@ -37,6 +37,7 @@ import { Route as nameOrganizationRoute } from './routes/sign-up_/organization.t
 import { Route as signupSurveyRoute } from './routes/sign-up_/survey.tsx'
 import { Route as analyticsRoute } from './routes/workspaces/$workspaceId/analytics/index.tsx'
 import { Route as newAutomationRoute } from './routes/workspaces/$workspaceId/automations/new.tsx'
+import { Route as newBroadcastSeriesRoute } from './routes/workspaces/$workspaceId/broadcast-series/new.tsx'
 import { Route as newBroadcastRoute } from './routes/workspaces/$workspaceId/broadcasts/new.tsx'
 import { Route as contactsRoute } from './routes/workspaces/$workspaceId/contacts.tsx'
 import { Route as newImportRoute } from './routes/workspaces/$workspaceId/contacts/imports/new.tsx'
@@ -401,6 +402,7 @@ test.each([
 test.each([
   { address: 'automations/new', route: newAutomationRoute },
   { address: 'broadcasts/new', route: newBroadcastRoute },
+  { address: 'broadcast-series/new', route: newBroadcastSeriesRoute },
   { address: 'onsite-forms/new', route: newOnsiteFormRoute },
   { address: 'suppressions/new', route: newSuppressionRoute },
   { address: 'settings/topics/new', route: newTopicRoute },

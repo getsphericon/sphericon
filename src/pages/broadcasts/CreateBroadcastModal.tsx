@@ -1,10 +1,9 @@
-import { Button, Group, Radio, Stack, Text, useModalCloseGuard } from '@mantine/core'
+import { Button, Group, Stack, Text, useModalCloseGuard } from '@mantine/core'
 import { useSuspenseQueries, useSuspenseQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
 
-import { Icon } from '../../components/Icon.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RoutedDialog } from '../../components/RoutedDialog.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
@@ -31,8 +30,8 @@ import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as broadcastsRoute } from '../../routes/workspaces/$workspaceId/broadcasts.tsx'
 import { Route as newBroadcastRoute } from '../../routes/workspaces/$workspaceId/broadcasts/new.tsx'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
-import { BROADCAST_CHANNELS, broadcastRoutes } from '../../utils/broadcastRoutes.ts'
-import { channelIcons } from '../../utils/channelIcons.ts'
+import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
+import { ChannelChoices } from './ChannelChoices.tsx'
 
 // The create's form: the name every Channel's create takes, and the Channel whose create it calls,
 // none picked until the person picks one.
@@ -85,8 +84,6 @@ function CreateBroadcastBody() {
       getSiteBrandKitGetSuspenseQueryOptions(workspaceId),
     ],
   })
-  const sendable = (channel: BroadcastChannel) =>
-    integrations.some((i) => i.enabled && i.channel === channel)
 
   const blank: CreateBroadcastValues = { name: '', channel: null }
   const form = useAppForm({
@@ -144,16 +141,12 @@ function CreateBroadcastBody() {
       createTelegram.mutateAsync({ workspaceId, data: { name, ...audience } }, opening('telegram')),
     whatsapp: async (name: string) =>
       createWhatsApp.mutateAsync({ workspaceId, data: { name, ...audience } }, opening('whatsapp')),
-  } satisfies Record<(typeof BROADCAST_CHANNELS)[number], unknown>
+  } satisfies Record<keyof typeof broadcastRoutes, unknown>
   async function create(value: CreateBroadcastValues) {
     if (value.channel !== null) {
       await creates[value.channel](value.name)
     }
   }
-  // Every Channel can be picked: a draft is written before its Channel can send, and its editor
-  // opens the sender's setup (ADR 0298). The Channels that can send come first, and each that
-  // cannot yet shows grey: one flat list, no group headings.
-  const channels = BROADCAST_CHANNELS.toSorted((a, b) => Number(sendable(b)) - Number(sendable(a)))
 
   return (
     <SaveForm form={form} pending={pending}>
@@ -185,11 +178,7 @@ function CreateBroadcastBody() {
               withAsterisk
               withBlockChildren
             >
-              <Stack gap="xs">
-                {channels.map((channel) => (
-                  <ChannelRadio key={channel} channel={channel} ready={sendable(channel)} />
-                ))}
-              </Stack>
+              <ChannelChoices integrations={integrations} />
             </field.RadioGroupField>
           )}
         </form.AppField>
@@ -213,23 +202,4 @@ function ChosenAudience({ workspaceId, segmentId }: { workspaceId: string; segme
   const { t } = useTranslation()
   const { data } = useSuspenseQuery(getSiteSegmentsGetSuspenseQueryOptions(workspaceId, segmentId))
   return <Text size="sm">{t(($) => $.broadcasts.audience.chosen, { name: data.name })}</Text>
-}
-
-// A Channel of the choice: its icon and name, and what its broadcast is under them. A Channel that
-// cannot send yet shows grey.
-function ChannelRadio({ channel, ready }: { channel: BroadcastChannel; ready: boolean }) {
-  const { t } = useTranslation()
-  const Glyph = channelIcons[channel]
-  return (
-    <Radio
-      value={channel}
-      label={
-        <Group gap="xs" wrap="nowrap" c={ready ? 'inherit' : 'dimmed'}>
-          <Icon icon={Glyph} />
-          <Text size="sm">{t(($) => $.broadcasts.channels[channel])}</Text>
-        </Group>
-      }
-      description={t(($) => $.broadcasts.channelDescriptions[channel])}
-    />
-  )
 }

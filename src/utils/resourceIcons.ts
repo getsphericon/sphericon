@@ -6,6 +6,7 @@ import {
   IconMailOpened,
   IconRadar,
   IconRobot,
+  IconRss,
   IconTemplate,
   IconUser,
   IconUsersGroup,
@@ -15,6 +16,7 @@ import {
 // The icon of each kind of resource, the same wherever the navigation or a menu shows it. A Broadcast's is its Channel's (channelIcons).
 export const resourceIcons = {
   automation: IconRobot,
+  broadcastSeries: IconRss,
   capturedMessage: IconMailOpened,
   contact: IconUser,
   dataSource: IconRadar,
