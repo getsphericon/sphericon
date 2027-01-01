@@ -1,25 +1,23 @@
 package jobs_test
 
 import (
-	"context"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"testing"
-	"time"
 
 	providerexec "github.com/getsphericon/integrations"
 	integrationexecutor "github.com/getsphericon/integrations/executor"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/providers/ses"
-	"github.com/riverqueue/river"
 	"github.com/riverqueue/river/rivertype"
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/jobs"
-	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
+	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
 // sesReply is what the stand-in SES API answers a send with: the HTTP status and the
@@ -55,32 +53,22 @@ func sesReplying(t *testing.T, reply sesReply) messaging.EmailSender {
 	}
 }
 
-// failedNotice sends a Notice through river's real runtime, the System sender failing with what
-// the real SES provider makes of reply, and returns the job once its first attempt has failed:
-// what river stored for it.
+// failedNotice works a Notice's job, the System sender failing with what the real SES provider makes of
+// reply, and returns what river stored for it.
 func failedNotice(t *testing.T, reply sesReply) *rivertype.JobRow {
 	t.Helper()
-	// The job client is stopped by a cleanup, which runs after t.Context() is done.
-	ctx := context.WithoutCancel(t.Context())
-	_, sendErr := sesReplying(t, reply).Send(ctx, messaging.EmailMessage{Unsigned: true, To: "a@example.com", Subject: "s", Text: "x"})
+	_, sendErr := sesReplying(t, reply).Send(t.Context(), messaging.EmailMessage{Unsigned: true, To: "a@example.com", Subject: "s", Text: "x"})
 	// weak assert: each reply is another failure of the provider, and what river stores for it is the fact
 	require.Error(t, sendErr)
 
-	e := newRiverEnvWithRealQueue(t)
-	e.SystemMail.SetErr(sendErr)
-	require.NoError(t, e.client.Start(ctx))
-	t.Cleanup(func() { cleanup.Report("stop the job client", e.client.Stop(context.WithoutCancel(t.Context()))) })
-	e.insert(t, jobs.SendNoticeArgs{EventID: "01NOTICE", To: "a@example.com", Subject: "Reset your password", Text: "link"})
+	env := testhelper.Setup(t)
+	env.SystemMail.SetErr(sendErr)
+	env.EnqueueJob(t, jobs.SendNoticeArgs{EventID: "01NOTICE", To: "a@example.com", Subject: "Reset your password", Text: "link"})
+	env.TryPerformEnqueuedJobs(t, jobs.SendNoticeArgs{})
 
-	var row *rivertype.JobRow
-	require.Eventually(t, func() bool {
-		res, err := e.queue.JobList(ctx, river.NewJobListParams().Kinds(jobs.SendNoticeArgs{}.Kind()))
-		if err != nil || len(res.Jobs) == 0 {
-			return false
-		}
-		row = res.Jobs[0]
-		return len(row.Errors) > 0
-	}, 10*time.Second, 50*time.Millisecond, "the first attempt fails")
+	row := lo.FirstOrEmpty(env.JobRowsOf(t, jobs.SendNoticeArgs{}.Kind()))
+	require.NotNil(t, row)
+	require.NotEmpty(t, row.Errors, "the attempt fails")
 	return row
 }
 

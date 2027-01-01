@@ -12,6 +12,7 @@ import (
 	"github.com/riverqueue/river/rivertest"
 	"github.com/riverqueue/river/rivertype"
 	"github.com/samber/do/v2"
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/internal/app"
@@ -124,7 +125,7 @@ func (env *TestEnv) performEnqueuedJobs(tb testing.TB, mustSucceed bool, match f
 				continue
 			}
 			worked++
-			perform, ok := env.workersFor(tb)[job.Kind]
+			perform, ok := env.workerOf(tb, job.Kind)
 			require.Truef(tb, ok, "testhelper: no job of the kind %q is registered", job.Kind)
 			_, workErr := env.performIn(tb.Context(), tb, perform, job)
 			if mustSucceed {
@@ -138,18 +139,22 @@ func (env *TestEnv) performEnqueuedJobs(tb testing.TB, mustSucceed bool, match f
 	tb.Fatalf("testhelper: the jobs still queued jobs after %d rounds", maxPerformRounds)
 }
 
-// workersFor is the env's workers, built at the first job a test works: a read of SystemMail with
-// nothing queued builds none.
-func (env *TestEnv) workersFor(tb testing.TB) performers {
+// workerOf is the env's worker of the jobs of kind, built at the first such job a test works: each is
+// a river client of its own, and a test works few of the kinds there are.
+func (env *TestEnv) workerOf(tb testing.TB, kind string) (performFunc, bool) {
 	tb.Helper()
-	if env.workers == nil {
-		cfg := env.workerConfig(tb)
-		env.workers = performers{}
-		for _, r := range env.registrations(tb) {
-			env.workers[r.Kind] = rivertest.NewWorker(tb, riverdatabasesql.New(env.SQLDB), cfg, r.Raw).WorkJob
-		}
+	if perform, ok := env.workers[kind]; ok {
+		return perform, true
 	}
-	return env.workers
+	registered, ok := lo.Find(env.registrations(tb), func(r jobextension.Registration) bool { return r.Kind == kind })
+	if !ok {
+		return nil, false
+	}
+	if env.workers == nil {
+		env.workers, env.workersConfig = performers{}, env.workerConfig(tb)
+	}
+	env.workers[kind] = rivertest.NewWorker(tb, riverdatabasesql.New(env.SQLDB), env.workersConfig, registered.Raw).WorkJob
+	return env.workers[kind], true
 }
 
 // performOne is performIn for one job outside PerformEnqueuedJobs: it opens the second connection
