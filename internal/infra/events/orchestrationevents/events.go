@@ -26,6 +26,8 @@ const (
 
 // AutomationCreated is an Automation created with its initial draft.
 type AutomationCreated struct {
+	events.OfOrganization
+
 	WorkspaceID  int64     `json:"workspaceId"`
 	AutomationID int64     `json:"automationId"`
 	UserID       int64     `json:"userId,omitempty"`
@@ -39,6 +41,8 @@ func (e *AutomationCreated) Workspace() int64 { return e.WorkspaceID }
 // AutomationPublished is a Publish that made a draft live or reactivated the live version;
 // WasActive is whether the Automation was active before it.
 type AutomationPublished struct {
+	events.OfOrganization
+
 	WorkspaceID  int64     `json:"workspaceId"`
 	AutomationID int64     `json:"automationId"`
 	WasActive    bool      `json:"wasActive"`
@@ -52,6 +56,8 @@ func (e *AutomationPublished) Workspace() int64 { return e.WorkspaceID }
 
 // BroadcastCreated is a Broadcast created.
 type BroadcastCreated struct {
+	events.OfOrganization
+
 	WorkspaceID int64     `json:"workspaceId"`
 	BroadcastID int64     `json:"broadcastId"`
 	UserID      int64     `json:"userId,omitempty"`
@@ -64,6 +70,8 @@ func (e *BroadcastCreated) Workspace() int64 { return e.WorkspaceID }
 
 // BroadcastSendingStarted is a Broadcast that entered sending, by Send or by a scheduled job.
 type BroadcastSendingStarted struct {
+	events.OfOrganization
+
 	WorkspaceID int64     `json:"workspaceId"`
 	BroadcastID int64     `json:"broadcastId"`
 	UserID      int64     `json:"userId,omitempty"`

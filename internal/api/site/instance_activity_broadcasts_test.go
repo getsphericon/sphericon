@@ -18,8 +18,8 @@ import (
 // acmeBroadcastFact is a fact about a Broadcast of Acme, of the User, 0 for none.
 func acmeBroadcastFact(action string, broadcastID siteapi.EntityID, userID int64, at time.Time) activityFact {
 	return activityFact{
-		Action: action, UserID: userID, At: at.UTC(),
-		Properties: map[string]any{"sourceWorkspaceId": string(eid(fixtures.AcmeID)), "broadcastId": string(broadcastID)},
+		Action: action, UserID: userID, SubjectID: userSubjectID(userID), At: at.UTC(),
+		Properties: map[string]any{"sourceWorkspaceId": string(eid(fixtures.AcmeID)), "broadcastId": string(broadcastID), "sourceOrganizationId": string(eid(fixtures.AcmeOrganizationID))},
 	}
 }
 

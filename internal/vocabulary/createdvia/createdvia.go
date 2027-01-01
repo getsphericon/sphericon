@@ -17,8 +17,6 @@ const (
 	Tracker Via = "tracker"
 	// Import is a CSV import.
 	Import Via = "import"
-	// Instance is the Instance's own signup of a User.
-	Instance Via = "instance"
 	// EventSource is an Event source's Event.
 	EventSource Via = "event_source"
 	// OnsiteForm is an On-site form's submission.
@@ -28,7 +26,7 @@ const (
 )
 
 // Vias is every Via.
-var Vias = closedset.Order[Via]{Manual: 0, API: 1, Tracker: 2, Import: 3, Instance: 4, EventSource: 5, OnsiteForm: 6, DataSource: 7}
+var Vias = closedset.Order[Via]{Manual: 0, API: 1, Tracker: 2, Import: 3, EventSource: 4, OnsiteForm: 5, DataSource: 6}
 
 // Values is every Via as a string, for the ent enum column typed with it.
 func (Via) Values() []string { return Vias.Values() }

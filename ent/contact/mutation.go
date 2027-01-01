@@ -27,6 +27,7 @@ type Mutation struct {
 	revision                         *int64
 	addrevision                      *int64
 	subject_id                       *string
+	user_consent_applied_at          *time.Time
 	email                            *emailaddress.Address
 	email_verified_at                *time.Time
 	email_verified_via               *emailverifiedvia.Via
@@ -287,6 +288,38 @@ func (m *Mutation) UserIDCleared() bool {
 func (m *Mutation) ResetUserID() {
 	m.user = nil
 	delete(m.clearedFields, FieldUserID)
+}
+
+// SetUserConsentAppliedAt sets the "user_consent_applied_at" field.
+func (m *Mutation) SetUserConsentAppliedAt(t time.Time) {
+	m.user_consent_applied_at = &t
+}
+
+// UserConsentAppliedAt returns the value of the "user_consent_applied_at" field in the mutation.
+func (m *Mutation) UserConsentAppliedAt() (r time.Time, exists bool) {
+	v := m.user_consent_applied_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearUserConsentAppliedAt clears the value of the "user_consent_applied_at" field.
+func (m *Mutation) ClearUserConsentAppliedAt() {
+	m.user_consent_applied_at = nil
+	m.clearedFields[FieldUserConsentAppliedAt] = struct{}{}
+}
+
+// UserConsentAppliedAtCleared returns if the "user_consent_applied_at" field was cleared in this mutation.
+func (m *Mutation) UserConsentAppliedAtCleared() bool {
+	_, ok := m.clearedFields[FieldUserConsentAppliedAt]
+	return ok
+}
+
+// ResetUserConsentAppliedAt resets all changes to the "user_consent_applied_at" field.
+func (m *Mutation) ResetUserConsentAppliedAt() {
+	m.user_consent_applied_at = nil
+	delete(m.clearedFields, FieldUserConsentAppliedAt)
 }
 
 // SetEmail sets the "email" field.
@@ -1322,7 +1355,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 23)
+	fields := make([]string, 0, 24)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -1343,6 +1376,9 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.user != nil {
 		fields = append(fields, FieldUserID)
+	}
+	if m.user_consent_applied_at != nil {
+		fields = append(fields, FieldUserConsentAppliedAt)
 	}
 	if m.email != nil {
 		fields = append(fields, FieldEmail)
@@ -1414,6 +1450,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.SubjectID()
 	case FieldUserID:
 		return m.UserID()
+	case FieldUserConsentAppliedAt:
+		return m.UserConsentAppliedAt()
 	case FieldEmail:
 		return m.Email()
 	case FieldEmailVerifiedAt:
@@ -1510,6 +1548,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetUserID(v)
+		return nil
+	case FieldUserConsentAppliedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserConsentAppliedAt(v)
 		return nil
 	case FieldEmail:
 		v, ok := value.(emailaddress.Address)
@@ -1686,6 +1731,9 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldUserID) {
 		fields = append(fields, FieldUserID)
 	}
+	if m.FieldCleared(FieldUserConsentAppliedAt) {
+		fields = append(fields, FieldUserConsentAppliedAt)
+	}
 	if m.FieldCleared(FieldEmail) {
 		fields = append(fields, FieldEmail)
 	}
@@ -1747,6 +1795,9 @@ func (m *Mutation) ClearField(name string) error {
 		return nil
 	case FieldUserID:
 		m.ClearUserID()
+		return nil
+	case FieldUserConsentAppliedAt:
+		m.ClearUserConsentAppliedAt()
 		return nil
 	case FieldEmail:
 		m.ClearEmail()
@@ -1818,6 +1869,9 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldUserID:
 		m.ResetUserID()
+		return nil
+	case FieldUserConsentAppliedAt:
+		m.ResetUserConsentAppliedAt()
 		return nil
 	case FieldEmail:
 		m.ResetEmail()

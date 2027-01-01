@@ -165,7 +165,7 @@ func (uc *UseCase) proveCode(ctx context.Context, u *ent.User, code string) erro
 // Membership then goes through its Workspace's scope with the User as actor of a
 // `membership.delete` Audit entry, the User's Organization Owner roles end, each recorded in the
 // Organization audit log, what the User sent Invitations and Join links by ends them, the User's
-// Internal Contacts (ADR 0231) are erased in every Workspace that holds one, and the deletion is
+// Contacts (ADR 0231) are erased in every Workspace that holds one, and the deletion is
 // applied, which publishes identityevents.UserDeleted.
 func (uc *UseCase) Delete(ctx context.Context, userID int64, proof users.IdentityProof) error {
 	if err := proof.RequireFreshForDeletion(uc.now()); err != nil {
@@ -288,10 +288,10 @@ func (uc *UseCase) deleteIn(ctx context.Context, tx *ent.Client, proven *ent.Use
 	if err := uc.endSentIn(ctx, tx, sent{userID: userID, roles: roles, connections: connections, memberships: owned.Held}); err != nil {
 		return err
 	}
-	// The User's Internal Contacts are erased before the User, in every Workspace that holds one:
+	// The User's Contacts are erased before the User, in every Workspace that holds one:
 	// the foreign key refuses the opposite order (ADR 0231). The User's row is locked, so the
 	// Instance records no new one meanwhile.
-	if err := uc.erasure.EraseInternalIn(ctx, tx, userID); err != nil {
+	if err := uc.erasure.EraseOfUsersIn(ctx, tx, userID); err != nil {
 		return err
 	}
 	return uc.removal.ApplyDeletion(ctx, tx, deletion)

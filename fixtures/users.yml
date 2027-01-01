@@ -2964,7 +2964,7 @@
   email_verified_at: '2026-01-01 00:00:00'
   signup_survey_due_at: '2026-01-01 00:00:00'
 # Avery signed up, and the Instance recorded her start in Larch and then, after the destination changed, her proof in
-# Alder: an Internal Contact of hers is in each, and in the Workspace the activity goes to now (contacts.yml, events.yml).
+# Alder: a Contact of hers is in each, and in the Workspace the activity goes to now (contacts.yml, events.yml).
 - id: 4300007 # fixture: ActivityAvery
   name: Avery Stone
   email: avery@activity.test
@@ -2972,12 +2972,121 @@
   updated_at: '2026-01-01 00:00:00'
   password_hash: '{{argonHash "password"}}'
   email_verified_at: '2026-01-01 00:00:00'
-# Uma never verified her address; her start is recorded in Larch.
+  email_proven_at: '2026-01-01 00:00:00'
+# Uma never verified her address; what she did is recorded in Larch.
 - id: 4300008 # fixture: ActivityUnverifiedUma
   name: Uma Reed
   email: uma@activity.test
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+# The Users of instance_activity_*_test.go (contacts.yml): Sally, Tess and Hedda have not followed their verification link;
+# Perry is opted out of everything where the activity goes, Ivy was let in by an Invitation and has proved no address,
+# and Edith's Contact has a subject id a Member gave it.
+- id: 4300030 # fixture: ActivitySigner
+  name: Sally Signer
+  email: signer@activitydestination.test
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 4300031 # fixture: ActivityTwoKeys
+  name: Tess Twokeys
+  email: two-keys@activitydestination.test
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 4300032 # fixture: ActivityHeld
+  name: Hedda Held
+  email: crm-held@activitydestination.test
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 4300033 # fixture: ActivityPerry
+  name: Perry Leaving
+  email: perry@activitydestination.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+- id: 4300034 # fixture: ActivityIvy
+  name: Ivy Invited
+  email: invited-proof@gmail.com
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+- id: 4300035 # fixture: ActivityEdith
+  name: Edith Edited
+  email: edith@activitydestination.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+# The answers on the operator's mailings (instance_activity_answers_test.go). Rhea took hers back, which was applied, and has
+# returned since; Beth agreed, which was applied, and the address she moves to refuses. Another Contact holds the address
+# of Hollis, Dora and Owen: Hollis's and Owen's own have none, and Dora's has another. Owen took his answer back. Nadia took hers
+# back and has proved no address: her Contact has a stranger's. Quinn's subject id is on Rolf's Contact.
+- id: 4300036 # fixture: ActivityRhea
+  name: Rhea Returned
+  email: rhea@activitydestination.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+- id: 4300037 # fixture: ActivityBeth
+  name: Beth Moving
+  email: beth@activitydestination.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+- id: 4300038 # fixture: ActivityHollis
+  name: Hollis Held
+  email: hollis@activitydestination.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+- id: 4300039 # fixture: ActivityDora
+  name: Dora Twoaddresses
+  email: dora@activitydestination.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+- id: 4300040 # fixture: ActivityNadia
+  name: Nadia Notproved
+  email: nadia-proof@gmail.com
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+- id: 4300041 # fixture: ActivityOwen
+  name: Owen Returned
+  email: owen@activitydestination.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+- id: 4300042 # fixture: ActivityQuinn
+  name: Quinn Nocontact
+  email: quinn@activitydestination.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+- id: 4300043 # fixture: ActivityRolf
+  name: Rolf Relabelled
+  email: rolf@activitydestination.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
 - id: 4650000 # fixture: ForktonOwnerFern
   name: 'Fern Fork'
   email: 'fern@forkton.test'

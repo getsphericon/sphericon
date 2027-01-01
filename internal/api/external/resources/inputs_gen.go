@@ -714,7 +714,7 @@ func (c *InputsImpl) ConfirmationEvidence(source external.CreateConfirmationInpu
 	confirmationsEvidence.Wording = source.Wording
 	confirmationsEvidence.Source = source.Source
 	confirmationsEvidence.Brand = source.Brand
-	// confirmationsEvidence.storeSubscription: ignore
+	// confirmationsEvidence.kind: ignore
 	confirmationsEvidence.OccurredAt = timestampIn(source.OccurredAt)
 	return confirmationsEvidence
 }
@@ -776,7 +776,7 @@ func (c *InputsImpl) ConsentEvidence(source external.ImportedConsentEvidence) co
 	confirmationsEvidence.Wording = source.Wording
 	confirmationsEvidence.Source = source.Source
 	confirmationsEvidence.Brand = source.Brand
-	// confirmationsEvidence.storeSubscription: ignore
+	// confirmationsEvidence.kind: ignore
 	confirmationsEvidence.OccurredAt = timestampIn(source.OccurredAt)
 	return confirmationsEvidence
 }
@@ -893,6 +893,7 @@ func (c *InputsImpl) ContactUpsert(source external.UpsertContactInput) contacts.
 	contactsUpsertInput.VouchedKeys = theAPIVouches(source)
 	// contactsUpsertInput.LeavesOutBadPhone: ignore
 	// contactsUpsertInput.PhoneNotText: ignore
+	// contactsUpsertInput.userID: ignore
 	return contactsUpsertInput
 }
 func (c *InputsImpl) ContactsListFilter(source external.ContactsListParams) contacts.Filter {

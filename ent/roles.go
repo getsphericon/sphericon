@@ -9322,9 +9322,9 @@ const (
 	RoleOf_UserClient_QueryMemberships            = RoleRead
 	RoleOf_User_QueryMemberships                  = RoleRead
 	RoleOf_UserQuery_QueryMemberships             = RoleRead
-	RoleOf_UserClient_QueryInternalContacts       = RoleRead
-	RoleOf_User_QueryInternalContacts             = RoleRead
-	RoleOf_UserQuery_QueryInternalContacts        = RoleRead
+	RoleOf_UserClient_QueryContacts               = RoleRead
+	RoleOf_User_QueryContacts                     = RoleRead
+	RoleOf_UserQuery_QueryContacts                = RoleRead
 	RoleOf_UserClient_QuerySentInvitations        = RoleRead
 	RoleOf_User_QuerySentInvitations              = RoleRead
 	RoleOf_UserQuery_QuerySentInvitations         = RoleRead

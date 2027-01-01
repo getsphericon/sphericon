@@ -36,3 +36,27 @@ func NewInstanceActivityEventWorker(activity *instanceactivity.UseCase) *Instanc
 func (w *InstanceActivityEventWorker) Work(ctx context.Context, job *river.Job[InstanceActivityEventArgs]) error {
 	return w.activity.Record(ctx, job.Args.Envelope)
 }
+
+// InstanceActivityContactArgs is the job of a change of a User that their Contacts follow (ADR
+// 0231). A delivery repeated writes the same.
+type InstanceActivityContactArgs struct {
+	events.EventJob
+}
+
+func (InstanceActivityContactArgs) Kind() string { return "event_instance_activity_contact" }
+
+// InstanceActivityContactWorker writes the change an event tells to the User's Contacts.
+type InstanceActivityContactWorker struct {
+	river.WorkerDefaults[InstanceActivityContactArgs]
+
+	activity *instanceactivity.UseCase
+}
+
+// NewInstanceActivityContactWorker is the worker of InstanceActivityContactArgs over the use case.
+func NewInstanceActivityContactWorker(activity *instanceactivity.UseCase) *InstanceActivityContactWorker {
+	return &InstanceActivityContactWorker{activity: activity}
+}
+
+func (w *InstanceActivityContactWorker) Work(ctx context.Context, job *river.Job[InstanceActivityContactArgs]) error {
+	return w.activity.Follow(ctx, job.Args.Envelope)
+}

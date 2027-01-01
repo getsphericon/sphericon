@@ -53,4 +53,7 @@ const (
 	ResubscribedViaPage = "page"
 	// ResubscribedViaAPI is a return when the customer's server lifts an opt-out it recorded (ADR 0270).
 	ResubscribedViaAPI = "api"
+	// ResubscribedViaAccount is a return when a User of the Instance agrees to the operator's
+	// mailings again in their account settings (ADR 0231).
+	ResubscribedViaAccount = "account"
 )

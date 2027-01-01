@@ -62,8 +62,8 @@ type UserEdges struct {
 	OrganizationTokens []*OrganizationToken `json:"organization_tokens,omitempty"`
 	// Memberships holds the value of the memberships edge.
 	Memberships []*Membership `json:"memberships,omitempty"`
-	// InternalContacts holds the value of the internal_contacts edge.
-	InternalContacts []*Contact `json:"internal_contacts,omitempty"`
+	// Contacts holds the value of the contacts edge.
+	Contacts []*Contact `json:"contacts,omitempty"`
 	// SentInvitations holds the value of the sent_invitations edge.
 	SentInvitations []*Invitation `json:"sent_invitations,omitempty"`
 	// CreatedJoinLinks holds the value of the created_join_links edge.
@@ -123,13 +123,13 @@ func (e UserEdges) MembershipsOrErr() ([]*Membership, error) {
 	return nil, &NotLoadedError{edge: "memberships"}
 }
 
-// InternalContactsOrErr returns the InternalContacts value or an error if the edge
+// ContactsOrErr returns the Contacts value or an error if the edge
 // was not loaded in eager-loading.
-func (e UserEdges) InternalContactsOrErr() ([]*Contact, error) {
+func (e UserEdges) ContactsOrErr() ([]*Contact, error) {
 	if e.loadedTypes[4] {
-		return e.InternalContacts, nil
+		return e.Contacts, nil
 	}
-	return nil, &NotLoadedError{edge: "internal_contacts"}
+	return nil, &NotLoadedError{edge: "contacts"}
 }
 
 // SentInvitationsOrErr returns the SentInvitations value or an error if the edge
@@ -366,9 +366,9 @@ func (_m *User) QueryMemberships() *MembershipQuery {
 	return NewUserClient(_m.config).QueryMemberships(_m)
 }
 
-// QueryInternalContacts queries the "internal_contacts" edge of the User entity.
-func (_m *User) QueryInternalContacts() *ContactQuery {
-	return NewUserClient(_m.config).QueryInternalContacts(_m)
+// QueryContacts queries the "contacts" edge of the User entity.
+func (_m *User) QueryContacts() *ContactQuery {
+	return NewUserClient(_m.config).QueryContacts(_m)
 }
 
 // QuerySentInvitations queries the "sent_invitations" edge of the User entity.

@@ -3324,6 +3324,9 @@ func ScopedEntities() []*ScopedEntity {
 				if src.UserID != nil {
 					b.SetUserID(*src.UserID)
 				}
+				if src.UserConsentAppliedAt != nil {
+					b.SetUserConsentAppliedAt(*src.UserConsentAppliedAt)
+				}
 				if src.Email != nil {
 					b.SetEmail(*src.Email)
 				}

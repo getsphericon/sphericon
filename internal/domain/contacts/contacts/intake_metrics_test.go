@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -70,15 +71,21 @@ func TestAnImportCountsItsContactWritesUnderTheImportOrigin(t *testing.T) {
 	assert.InDelta(t, 1, writes("updated", "import"), 0)
 }
 
-// The Internal Contact of a User, which the Instance makes to record what the User did, is a
-// Contact created by the Instance.
-func TestAnInternalContactIsCountedCreatedByTheInstance(t *testing.T) {
+// The Contact of a User, which the Instance writes to record what the User did, is counted as a
+// write of the Instance, though its Created via is a Data source's.
+func TestAUsersContactIsCountedCreatedByTheInstance(t *testing.T) {
 	env := testhelper.Setup(t)
 	metricstest.StartMetrics(t)
 
-	_, err := contacts.NewInternalContacts().ResolveIn(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.OwnerJohnID)
+	var written contacts.Result
+	err := env.Bus.WithinScopedTx(t.Context(), env.DB.Scoped(fixtures.AcmeID), func(ts *ent.Scoped) (err error) {
+		written, err = testhelper.Module[*contacts.Module](env).UpsertUserIn(t.Context(), ts,
+			contacts.UserContact{UserID: fixtures.OwnerJohnID, Name: fixtures.OwnerJohnName})
+		return err
+	})
 	require.NoError(t, err)
 
+	assert.Equal(t, createdvia.DataSource, written.Contact.CreatedVia)
 	writes := contactWrites(t)
 	assert.InDelta(t, 1, writes("created", "instance"), 0)
 }

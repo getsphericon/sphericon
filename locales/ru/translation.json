@@ -3012,6 +3012,7 @@
     "historyReturned": "Возвращение",
     "historyReturnOrigin": "Возвращение через",
     "historyReturnVia": {
+      "account": "Настройки аккаунта",
       "api": "API",
       "confirmation": "Ссылка подтверждения",
       "page": "Страница настроек",
@@ -3389,7 +3390,6 @@
       "data_source": "источник данных",
       "event_source": "источник событий",
       "import": "импорт",
-      "instance": "инсталляция",
       "manual": "ручной ввод",
       "onsite_form": "форма на сайте",
       "tracker": "трекер"

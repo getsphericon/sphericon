@@ -115,7 +115,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/content/images"
 	"github.com/getsphericon/sphericon/internal/infra/intakemetrics"
 	"github.com/getsphericon/sphericon/internal/kernel/drain"
-	"github.com/getsphericon/sphericon/internal/vocabulary/createdvia"
 )
 
 // eraseBatch bounds the rows one transaction removes, so a large Workspace never holds a
@@ -318,7 +317,7 @@ func contactStep() eraseStep {
 		if err != nil {
 			return err
 		}
-		intakemetrics.ContactWritesIn(ctx, s, deleted, intakemetrics.OpErased, createdvia.Instance)
+		intakemetrics.ContactWritesIn(ctx, s, deleted, intakemetrics.OpErased, intakemetrics.OriginInstance)
 		return nil
 	}
 	return step

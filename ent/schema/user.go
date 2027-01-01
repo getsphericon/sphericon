@@ -115,9 +115,9 @@ func (User) Edges() []ent.Edge {
 		edge.To("organization_tokens", OrganizationToken.Type).
 			Annotations(entsql.OnDelete(entsql.SetNull)),
 		edge.To("memberships", Membership.Type),
-		// The Internal Contacts that stand for the User (ADR 0231): the foreign key refuses the
+		// The Contacts of the User (ADR 0231): the foreign key refuses the
 		// User's deletion while one exists, so each is erased first.
-		edge.To("internal_contacts", Contact.Type).
+		edge.To("contacts", Contact.Type).
 			Annotations(entsql.OnDelete(entsql.NoAction)),
 		edge.To("sent_invitations", Invitation.Type),
 		edge.To("created_join_links", JoinLink.Type),

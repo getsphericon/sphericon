@@ -267,19 +267,19 @@ func (_c *UserCreate) AddMemberships(v ...*Membership) *UserCreate {
 	return _c.AddMembershipIDs(ids...)
 }
 
-// AddInternalContactIDs adds the "internal_contacts" edge to the Contact entity by IDs.
-func (_c *UserCreate) AddInternalContactIDs(ids ...int64) *UserCreate {
-	_c.mutation.AddInternalContactIDs(ids...)
+// AddContactIDs adds the "contacts" edge to the Contact entity by IDs.
+func (_c *UserCreate) AddContactIDs(ids ...int64) *UserCreate {
+	_c.mutation.AddContactIDs(ids...)
 	return _c
 }
 
-// AddInternalContacts adds the "internal_contacts" edges to the Contact entity.
-func (_c *UserCreate) AddInternalContacts(v ...*Contact) *UserCreate {
+// AddContacts adds the "contacts" edges to the Contact entity.
+func (_c *UserCreate) AddContacts(v ...*Contact) *UserCreate {
 	ids := make([]int64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
-	return _c.AddInternalContactIDs(ids...)
+	return _c.AddContactIDs(ids...)
 }
 
 // AddSentInvitationIDs adds the "sent_invitations" edge to the Invitation entity by IDs.
@@ -666,12 +666,12 @@ func (_c *UserCreate) createSpec() (*User, *sqlgraph.CreateSpec) {
 		}
 		_spec.Edges = append(_spec.Edges, edge)
 	}
-	if nodes := _c.mutation.InternalContactsIDs(); len(nodes) > 0 {
+	if nodes := _c.mutation.ContactsIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   user.InternalContactsTable,
-			Columns: []string{user.InternalContactsColumn},
+			Table:   user.ContactsTable,
+			Columns: []string{user.ContactsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(contact.FieldID, field.TypeInt64),

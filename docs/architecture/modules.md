@@ -166,7 +166,7 @@ that erases the Contacts of a Segment or of a selection; the use case `contacter
 batches, each Contact by its own Erasure), with the Contact
 row lock (`contactlock`) and the order of Consent observations (`consentstamps`, ADR 0154), which
 `unsubscribes` and `confirmations` ask before they change a consent state; the Email case of every stored address is the kernel's
-(`internal/vocabulary/emailaddress`, `Address`), which each owner of an address holds. Its raw-client holders are `bindings` (the Instance-wide Start token prune), `contactimports` (the expiry), `eventsources`, `contacts` (`activity.go`) and `bulkerasure` (the recovery sweep). A contacts module imports no module of a
+(`internal/vocabulary/emailaddress`, `Address`), which each owner of an address holds. Its raw-client holders are `bindings` (the Instance-wide Start token prune), `contactimports` (the expiry), `eventsources`, `contacts` (`users.go`) and `bulkerasure` (the recovery sweep). A contacts module imports no module of a
 context above: not `broadcasts`, `automations` or `rules`, not `integrations` or
 `emailtemplates`, and no use case.
 Content, above contacts, is one component too (`domain-content`, the glob of

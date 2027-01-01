@@ -26,8 +26,8 @@ func TestEverySeriesStartsAtZero(t *testing.T) {
 		}
 	}
 	for _, op := range intakemetrics.Ops.Members() {
-		for _, origin := range createdvia.Vias.Members() {
-			labels := map[string]string{"op": string(op), "origin": string(origin)}
+		for _, origin := range append(createdvia.Vias.Values(), "instance") {
+			labels := map[string]string{"op": string(op), "origin": origin}
 			assert.Zero(t, value("contacts_writes_total", labels), "contact writes %v", labels)
 		}
 	}

@@ -53,6 +53,14 @@ const (
 	ActivityAveryName = "Avery Stone"
 	// ActivityAveryPassword is from fixtures/users.
 	ActivityAveryPassword = "password"
+	// ActivityBethEmail is from fixtures/users.
+	ActivityBethEmail = "beth@activitydestination.test"
+	// ActivityBethID is from fixtures/users.
+	ActivityBethID = 4300037
+	// ActivityBethName is from fixtures/users.
+	ActivityBethName = "Beth Moving"
+	// ActivityBethPassword is from fixtures/users.
+	ActivityBethPassword = "password"
 	// ActivityDestinationCollectKey is from fixtures/workspaces.
 	ActivityDestinationCollectKey = "omck_test_activitydestination_collect_key"
 	// ActivityDestinationID is from fixtures/workspaces.
@@ -69,6 +77,104 @@ const (
 	ActivityDestinationOwnerName = "Activity destination owner"
 	// ActivityDestinationOwnerPassword is from fixtures/users.
 	ActivityDestinationOwnerPassword = "password"
+	// ActivityDoraEmail is from fixtures/users.
+	ActivityDoraEmail = "dora@activitydestination.test"
+	// ActivityDoraID is from fixtures/users.
+	ActivityDoraID = 4300039
+	// ActivityDoraName is from fixtures/users.
+	ActivityDoraName = "Dora Twoaddresses"
+	// ActivityDoraPassword is from fixtures/users.
+	ActivityDoraPassword = "password"
+	// ActivityEdithEmail is from fixtures/users.
+	ActivityEdithEmail = "edith@activitydestination.test"
+	// ActivityEdithID is from fixtures/users.
+	ActivityEdithID = 4300035
+	// ActivityEdithName is from fixtures/users.
+	ActivityEdithName = "Edith Edited"
+	// ActivityEdithPassword is from fixtures/users.
+	ActivityEdithPassword = "password"
+	// ActivityHeldEmail is from fixtures/users.
+	ActivityHeldEmail = "crm-held@activitydestination.test"
+	// ActivityHeldID is from fixtures/users.
+	ActivityHeldID = 4300032
+	// ActivityHeldName is from fixtures/users.
+	ActivityHeldName = "Hedda Held"
+	// ActivityHollisEmail is from fixtures/users.
+	ActivityHollisEmail = "hollis@activitydestination.test"
+	// ActivityHollisID is from fixtures/users.
+	ActivityHollisID = 4300038
+	// ActivityHollisName is from fixtures/users.
+	ActivityHollisName = "Hollis Held"
+	// ActivityHollisPassword is from fixtures/users.
+	ActivityHollisPassword = "password"
+	// ActivityIvyEmail is from fixtures/users.
+	ActivityIvyEmail = "invited-proof@gmail.com"
+	// ActivityIvyID is from fixtures/users.
+	ActivityIvyID = 4300034
+	// ActivityIvyName is from fixtures/users.
+	ActivityIvyName = "Ivy Invited"
+	// ActivityIvyPassword is from fixtures/users.
+	ActivityIvyPassword = "password"
+	// ActivityNadiaEmail is from fixtures/users.
+	ActivityNadiaEmail = "nadia-proof@gmail.com"
+	// ActivityNadiaID is from fixtures/users.
+	ActivityNadiaID = 4300040
+	// ActivityNadiaName is from fixtures/users.
+	ActivityNadiaName = "Nadia Notproved"
+	// ActivityNadiaPassword is from fixtures/users.
+	ActivityNadiaPassword = "password"
+	// ActivityOwenEmail is from fixtures/users.
+	ActivityOwenEmail = "owen@activitydestination.test"
+	// ActivityOwenID is from fixtures/users.
+	ActivityOwenID = 4300041
+	// ActivityOwenName is from fixtures/users.
+	ActivityOwenName = "Owen Returned"
+	// ActivityOwenPassword is from fixtures/users.
+	ActivityOwenPassword = "password"
+	// ActivityPerryEmail is from fixtures/users.
+	ActivityPerryEmail = "perry@activitydestination.test"
+	// ActivityPerryID is from fixtures/users.
+	ActivityPerryID = 4300033
+	// ActivityPerryName is from fixtures/users.
+	ActivityPerryName = "Perry Leaving"
+	// ActivityPerryPassword is from fixtures/users.
+	ActivityPerryPassword = "password"
+	// ActivityQuinnEmail is from fixtures/users.
+	ActivityQuinnEmail = "quinn@activitydestination.test"
+	// ActivityQuinnID is from fixtures/users.
+	ActivityQuinnID = 4300042
+	// ActivityQuinnName is from fixtures/users.
+	ActivityQuinnName = "Quinn Nocontact"
+	// ActivityQuinnPassword is from fixtures/users.
+	ActivityQuinnPassword = "password"
+	// ActivityRheaEmail is from fixtures/users.
+	ActivityRheaEmail = "rhea@activitydestination.test"
+	// ActivityRheaID is from fixtures/users.
+	ActivityRheaID = 4300036
+	// ActivityRheaName is from fixtures/users.
+	ActivityRheaName = "Rhea Returned"
+	// ActivityRheaPassword is from fixtures/users.
+	ActivityRheaPassword = "password"
+	// ActivityRolfEmail is from fixtures/users.
+	ActivityRolfEmail = "rolf@activitydestination.test"
+	// ActivityRolfID is from fixtures/users.
+	ActivityRolfID = 4300043
+	// ActivityRolfName is from fixtures/users.
+	ActivityRolfName = "Rolf Relabelled"
+	// ActivityRolfPassword is from fixtures/users.
+	ActivityRolfPassword = "password"
+	// ActivitySignerEmail is from fixtures/users.
+	ActivitySignerEmail = "signer@activitydestination.test"
+	// ActivitySignerID is from fixtures/users.
+	ActivitySignerID = 4300030
+	// ActivitySignerName is from fixtures/users.
+	ActivitySignerName = "Sally Signer"
+	// ActivityTwoKeysEmail is from fixtures/users.
+	ActivityTwoKeysEmail = "two-keys@activitydestination.test"
+	// ActivityTwoKeysID is from fixtures/users.
+	ActivityTwoKeysID = 4300031
+	// ActivityTwoKeysName is from fixtures/users.
+	ActivityTwoKeysName = "Tess Twokeys"
 	// ActivityUnverifiedUmaEmail is from fixtures/users.
 	ActivityUnverifiedUmaEmail = "uma@activity.test"
 	// ActivityUnverifiedUmaID is from fixtures/users.
@@ -3601,6 +3707,8 @@ const (
 	AutomationWinBackName = "Win-back lapsed learners"
 	// AutomationWinBackVersionID is from fixtures/automation_versions.
 	AutomationWinBackVersionID = 102
+	// AveryEmailChangeID is from fixtures/email_change_recoveries.
+	AveryEmailChangeID = 4300030
 	// AviatoCollectKey is from fixtures/workspaces.
 	AviatoCollectKey = "omck_test_aviato_collect_key"
 	// AviatoDoraMembershipID is from fixtures/memberships.
@@ -7905,20 +8013,90 @@ const (
 	ConnectionWidecapSecondID = 977602
 	// ConnectionWidecapSecondName is from fixtures/connections.
 	ConnectionWidecapSecondName = "WidecapSecond SMTP"
+	// ContactActivityAveryAlderEmail is from fixtures/contacts.
+	ContactActivityAveryAlderEmail = "avery@activity.test"
 	// ContactActivityAveryAlderID is from fixtures/contacts.
 	ContactActivityAveryAlderID = 4300002
+	// ContactActivityAveryEmail is from fixtures/contacts.
+	ContactActivityAveryEmail = "avery@activity.test"
 	// ContactActivityAveryID is from fixtures/contacts.
 	ContactActivityAveryID = 4300000
+	// ContactActivityAveryLarchEmail is from fixtures/contacts.
+	ContactActivityAveryLarchEmail = "avery@activity.test"
 	// ContactActivityAveryLarchID is from fixtures/contacts.
 	ContactActivityAveryLarchID = 4300001
+	// ContactActivityBethEmail is from fixtures/contacts.
+	ContactActivityBethEmail = "beth@activitydestination.test"
+	// ContactActivityBethID is from fixtures/contacts.
+	ContactActivityBethID = 1110031
+	// ContactActivityCrmHeldEmail is from fixtures/contacts.
+	ContactActivityCrmHeldEmail = "crm-held@activitydestination.test"
+	// ContactActivityCrmHeldID is from fixtures/contacts.
+	ContactActivityCrmHeldID = 1110005
+	// ContactActivityDoraEmail is from fixtures/contacts.
+	ContactActivityDoraEmail = "dora.work@activitydestination.test"
+	// ContactActivityDoraHolderEmail is from fixtures/contacts.
+	ContactActivityDoraHolderEmail = "dora@activitydestination.test"
+	// ContactActivityDoraHolderID is from fixtures/contacts.
+	ContactActivityDoraHolderID = 1110035
+	// ContactActivityDoraID is from fixtures/contacts.
+	ContactActivityDoraID = 1110034
+	// ContactActivityEdithEmail is from fixtures/contacts.
+	ContactActivityEdithEmail = "edith@activitydestination.test"
+	// ContactActivityEdithID is from fixtures/contacts.
+	ContactActivityEdithID = 1110008
 	// ContactActivityGraceAliasEmail is from fixtures/contacts.
 	ContactActivityGraceAliasEmail = "alias@activitydestination.test"
 	// ContactActivityGraceAliasID is from fixtures/contacts.
 	ContactActivityGraceAliasID = 4300005
+	// ContactActivityHollisHolderEmail is from fixtures/contacts.
+	ContactActivityHollisHolderEmail = "hollis@activitydestination.test"
+	// ContactActivityHollisHolderID is from fixtures/contacts.
+	ContactActivityHollisHolderID = 1110033
+	// ContactActivityHollisID is from fixtures/contacts.
+	ContactActivityHollisID = 1110032
+	// ContactActivityIvyID is from fixtures/contacts.
+	ContactActivityIvyID = 1110007
+	// ContactActivityNadiaEmail is from fixtures/contacts.
+	ContactActivityNadiaEmail = "stranger@activitydestination.test"
+	// ContactActivityNadiaID is from fixtures/contacts.
+	ContactActivityNadiaID = 1110036
 	// ContactActivityOrdinaryEmail is from fixtures/contacts.
 	ContactActivityOrdinaryEmail = "ordinary@activitydestination.test"
 	// ContactActivityOrdinaryID is from fixtures/contacts.
 	ContactActivityOrdinaryID = 1110000
+	// ContactActivityOwenHolderEmail is from fixtures/contacts.
+	ContactActivityOwenHolderEmail = "owen@activitydestination.test"
+	// ContactActivityOwenHolderID is from fixtures/contacts.
+	ContactActivityOwenHolderID = 1110038
+	// ContactActivityOwenID is from fixtures/contacts.
+	ContactActivityOwenID = 1110037
+	// ContactActivityPerryEmail is from fixtures/contacts.
+	ContactActivityPerryEmail = "perry@activitydestination.test"
+	// ContactActivityPerryID is from fixtures/contacts.
+	ContactActivityPerryID = 1110006
+	// ContactActivityRheaEmail is from fixtures/contacts.
+	ContactActivityRheaEmail = "rhea@activitydestination.test"
+	// ContactActivityRheaID is from fixtures/contacts.
+	ContactActivityRheaID = 1110030
+	// ContactActivityRolfEmail is from fixtures/contacts.
+	ContactActivityRolfEmail = "rolf@activitydestination.test"
+	// ContactActivityRolfID is from fixtures/contacts.
+	ContactActivityRolfID = 1110039
+	// ContactActivitySignerEmail is from fixtures/contacts.
+	ContactActivitySignerEmail = "signer@activitydestination.test"
+	// ContactActivitySignerID is from fixtures/contacts.
+	ContactActivitySignerID = 1110002
+	// ContactActivitySubscriberEmail is from fixtures/contacts.
+	ContactActivitySubscriberEmail = "subscriber@activitydestination.test"
+	// ContactActivitySubscriberID is from fixtures/contacts.
+	ContactActivitySubscriberID = 1110001
+	// ContactActivityTwoKeysAddressEmail is from fixtures/contacts.
+	ContactActivityTwoKeysAddressEmail = "two-keys@activitydestination.test"
+	// ContactActivityTwoKeysAddressID is from fixtures/contacts.
+	ContactActivityTwoKeysAddressID = 1110003
+	// ContactActivityTwoKeysSubjectID is from fixtures/contacts.
+	ContactActivityTwoKeysSubjectID = 1110004
 	// ContactActivityUmaLarchID is from fixtures/contacts.
 	ContactActivityUmaLarchID = 4300003
 	// ContactAddress1Email is from fixtures/contacts.
@@ -12061,6 +12239,10 @@ const (
 	EventAcmeReportViewNewestAction = "report_view"
 	// EventAcmeReportViewNewestID is from fixtures/events.
 	EventAcmeReportViewNewestID = 5602
+	// EventActivityAveryAutomationAction is from fixtures/events.
+	EventActivityAveryAutomationAction = "instance_activity.automation_created"
+	// EventActivityAveryAutomationID is from fixtures/events.
+	EventActivityAveryAutomationID = 4300000
 	// EventActivityAveryConfirmedAction is from fixtures/events.
 	EventActivityAveryConfirmedAction = "instance_activity.email_confirmed"
 	// EventActivityAveryConfirmedID is from fixtures/events.
@@ -12069,10 +12251,6 @@ const (
 	EventActivityAveryFieldChangedAction = "contact.field_changed"
 	// EventActivityAveryFieldChangedID is from fixtures/events.
 	EventActivityAveryFieldChangedID = 4300001
-	// EventActivityAveryStartedAction is from fixtures/events.
-	EventActivityAveryStartedAction = "instance_activity.signup_started"
-	// EventActivityAveryStartedID is from fixtures/events.
-	EventActivityAveryStartedID = 4300000
 	// EventActivityForgedBareAction is from fixtures/events.
 	EventActivityForgedBareAction = "custom"
 	// EventActivityForgedBareID is from fixtures/events.
@@ -12081,10 +12259,10 @@ const (
 	EventActivityForgedInstanceAction = "custom"
 	// EventActivityForgedInstanceID is from fixtures/events.
 	EventActivityForgedInstanceID = 4300005
-	// EventActivityUmaStartedAction is from fixtures/events.
-	EventActivityUmaStartedAction = "instance_activity.signup_started"
-	// EventActivityUmaStartedID is from fixtures/events.
-	EventActivityUmaStartedID = 4300003
+	// EventActivityUmaAutomationAction is from fixtures/events.
+	EventActivityUmaAutomationAction = "instance_activity.automation_created"
+	// EventActivityUmaAutomationID is from fixtures/events.
+	EventActivityUmaAutomationID = 4300003
 	// EventAnonymousFirstAction is from fixtures/events.
 	EventAnonymousFirstAction = "page_view"
 	// EventAnonymousFirstID is from fixtures/events.
@@ -27009,6 +27187,10 @@ const (
 	UnsubscribeAcmeLeftEntirelyDestination = "left.entirely@example.com"
 	// UnsubscribeAcmeLeftEntirelyID is from fixtures/unsubscribes.
 	UnsubscribeAcmeLeftEntirelyID = 1120000
+	// UnsubscribeActivityBethNextDestination is from fixtures/unsubscribes.
+	UnsubscribeActivityBethNextDestination = "beth.next@activitydestination.test"
+	// UnsubscribeActivityBethNextID is from fixtures/unsubscribes.
+	UnsubscribeActivityBethNextID = 4300031
 	// UnsubscribeAutomationJobsWelcomeLeoDestination is from fixtures/unsubscribes.
 	UnsubscribeAutomationJobsWelcomeLeoDestination = "leo.devops@codebasics.dev"
 	// UnsubscribeAutomationJobsWelcomeLeoID is from fixtures/unsubscribes.

@@ -1,6 +1,10 @@
 package sendingevents
 
-import "time"
+import (
+	"time"
+
+	"github.com/getsphericon/sphericon/internal/infra/events"
+)
 
 // The facts of a Workspace's Sending domains and Tracking hosts that sending publishes as ordinary
 // domain events. None is Projected (no Event row, no Rule, no Webhook): each is seen by the
@@ -25,6 +29,8 @@ const (
 
 // SendingDomainVerified is a Sending domain that moved to verified.
 type SendingDomainVerified struct {
+	events.OfOrganization
+
 	WorkspaceID     int64     `json:"workspaceId"`
 	SendingDomainID int64     `json:"sendingDomainId"`
 	UserID          int64     `json:"userId,omitempty"`

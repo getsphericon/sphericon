@@ -154,7 +154,7 @@ func withTraits(in UpsertInput) (UpsertInput, []DroppedTrait) {
 // a core attribute is (ADR 0072).
 func declaresByUse(via createdvia.Via, in UpsertInput) bool {
 	switch via {
-	case createdvia.API, createdvia.Import, createdvia.Manual, createdvia.Instance:
+	case createdvia.API, createdvia.Import, createdvia.Manual:
 		return true
 	case createdvia.EventSource:
 		return in.ServerOnly

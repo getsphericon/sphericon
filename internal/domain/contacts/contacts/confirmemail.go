@@ -10,12 +10,12 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/emailverification"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/intakemetrics"
 	"github.com/getsphericon/sphericon/internal/kernel/destinationproof"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/kernel/optional"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
-	"github.com/getsphericon/sphericon/internal/vocabulary/createdvia"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailverifiedvia"
 )
@@ -100,6 +100,6 @@ func (m *Module) verifyByPerson(ctx context.Context, s *ent.Scoped, holder conta
 	}
 	q := s.Contact().UpdateOneID(before.ID)
 	WriteVerification(q, before, verified)
-	_, err := (contactWrite{module: m, origin: createdvia.Instance, record: true}).save(ctx, s, before, q.Save, Core{})
+	_, err := (contactWrite{module: m, origin: intakemetrics.OriginInstance, record: true}).save(ctx, s, before, q.Save, Core{})
 	return err
 }

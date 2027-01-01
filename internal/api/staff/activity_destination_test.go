@@ -456,8 +456,9 @@ func TestASendingDomainVerifiedAgainIsRecordedAgain(t *testing.T) {
 	assert.Equal(t, first, recorded[:1], "the first Event is left as it was")
 	assert.NotEqual(t, recorded[0].ID, recorded[1].ID)
 	assert.Equal(t, map[string]any{
-		"sendingDomainId":   strconv.Itoa(fixtures.SendingDomainUnverifiedID),
-		"sourceWorkspaceId": strconv.Itoa(fixtures.AcmeID),
+		"sendingDomainId":      strconv.Itoa(fixtures.SendingDomainUnverifiedID),
+		"sourceWorkspaceId":    strconv.Itoa(fixtures.AcmeID),
+		"sourceOrganizationId": strconv.Itoa(fixtures.AcmeOrganizationID),
 	}, recorded[1].Properties)
 }
 
@@ -550,7 +551,7 @@ func assertDomainActivity(t *testing.T, entries []siteapi.SiteEventResource, at 
 	}}, actual)
 	props, err := json.Marshal(entries[0].Properties.Value)
 	require.NoError(t, err)
-	assert.JSONEq(t, `{"sendingDomainId":"2","sourceWorkspaceId":"1"}`, string(props))
+	assert.JSONEq(t, `{"sendingDomainId":"2","sourceWorkspaceId":"1","sourceOrganizationId":"1"}`, string(props))
 }
 
 type rollbackDomainVerification struct{}

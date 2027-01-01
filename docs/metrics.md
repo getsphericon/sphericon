@@ -40,10 +40,10 @@ Contact (ADR 0018).
   call is outside the contract: a batch over its limit, a field of the wrong shape, a body over its
   cap or one that is no JSON, refused before any module reads it too) or `failed` (the Instance could
   not store it). A rolled-back write counts as refused `failed` and never as written.
-- `op` is `created`, `updated`, `merged` or `erased`. `origin` is the Created via of the door the
-  write came through: `manual` (a User in the app), `api`, `tracker`, `import`, `event_source` or
-  `instance` (the Instance's own work, a Workspace's erase and a User's Internal Contacts
-  included). An edit that changes nothing is no write, and `merged` stays at 0 until the Instance can
+- `op` is `created`, `updated`, `merged` or `erased`. `origin` is who wrote: the door the write came
+  through, named as the Created via of a Contact made there (`manual`, a User in the app, `api`,
+  `tracker`, `import`, `event_source`, `onsite_form` or `data_source`), or `instance` (the
+  Instance's own work, a Workspace's erase and a User's Contacts included), which is no Created via. An edit that changes nothing is no write, and `merged` stays at 0 until the Instance can
   merge Contacts. Applying or removing a Tag is no write of the Contact: the Tag is an edge to it,
   not one of its fields; an edit that sets the Contact's tags with its fields is an update.
 - A repeat of a client event id is stored once and counted once. A call type an Event source's

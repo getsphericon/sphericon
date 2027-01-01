@@ -47733,6 +47733,24 @@ func (x *ContactScopedCreate) SetNillableUserID(v *int64) *ContactScopedCreate {
 
 const RoleOf_ContactScopedCreate_SetNillableUserID = RoleStep
 
+// SetUserConsentAppliedAt sets the "user_consent_applied_at" field.
+func (x *ContactScopedCreate) SetUserConsentAppliedAt(v time.Time) *ContactScopedCreate {
+	x.set = append(x.set, func(b *ContactCreate) { b.SetUserConsentAppliedAt(v) })
+	return x
+}
+
+const RoleOf_ContactScopedCreate_SetUserConsentAppliedAt = RoleStep
+
+// SetNillableUserConsentAppliedAt sets the "user_consent_applied_at" field if the given value is not nil.
+func (x *ContactScopedCreate) SetNillableUserConsentAppliedAt(v *time.Time) *ContactScopedCreate {
+	if v != nil {
+		x.SetUserConsentAppliedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_ContactScopedCreate_SetNillableUserConsentAppliedAt = RoleStep
+
 // SetEmail sets the "email" field.
 func (x *ContactScopedCreate) SetEmail(v emailaddress.Address) *ContactScopedCreate {
 	x.set = append(x.set, func(b *ContactCreate) { b.SetEmail(v) })
@@ -48410,6 +48428,58 @@ func (x *ContactScopedUpdateOne) ClearSubjectID() *ContactScopedUpdateOne {
 
 const RoleOf_ContactScopedUpdateOne_ClearSubjectID = RoleStep
 
+// SetUserID sets the "user_id" field.
+func (x *ContactScopedUpdateOne) SetUserID(v int64) *ContactScopedUpdateOne {
+	x.set = append(x.set, func(b *ContactUpdateOne) { b.SetUserID(v) })
+	return x
+}
+
+const RoleOf_ContactScopedUpdateOne_SetUserID = RoleStep
+
+// SetNillableUserID sets the "user_id" field if the given value is not nil.
+func (x *ContactScopedUpdateOne) SetNillableUserID(v *int64) *ContactScopedUpdateOne {
+	if v != nil {
+		x.SetUserID(*v)
+	}
+	return x
+}
+
+const RoleOf_ContactScopedUpdateOne_SetNillableUserID = RoleStep
+
+// ClearUserID clears the value of the "user_id" field.
+func (x *ContactScopedUpdateOne) ClearUserID() *ContactScopedUpdateOne {
+	x.set = append(x.set, func(b *ContactUpdateOne) { b.ClearUserID() })
+	return x
+}
+
+const RoleOf_ContactScopedUpdateOne_ClearUserID = RoleStep
+
+// SetUserConsentAppliedAt sets the "user_consent_applied_at" field.
+func (x *ContactScopedUpdateOne) SetUserConsentAppliedAt(v time.Time) *ContactScopedUpdateOne {
+	x.set = append(x.set, func(b *ContactUpdateOne) { b.SetUserConsentAppliedAt(v) })
+	return x
+}
+
+const RoleOf_ContactScopedUpdateOne_SetUserConsentAppliedAt = RoleStep
+
+// SetNillableUserConsentAppliedAt sets the "user_consent_applied_at" field if the given value is not nil.
+func (x *ContactScopedUpdateOne) SetNillableUserConsentAppliedAt(v *time.Time) *ContactScopedUpdateOne {
+	if v != nil {
+		x.SetUserConsentAppliedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_ContactScopedUpdateOne_SetNillableUserConsentAppliedAt = RoleStep
+
+// ClearUserConsentAppliedAt clears the value of the "user_consent_applied_at" field.
+func (x *ContactScopedUpdateOne) ClearUserConsentAppliedAt() *ContactScopedUpdateOne {
+	x.set = append(x.set, func(b *ContactUpdateOne) { b.ClearUserConsentAppliedAt() })
+	return x
+}
+
+const RoleOf_ContactScopedUpdateOne_ClearUserConsentAppliedAt = RoleStep
+
 // SetEmail sets the "email" field.
 func (x *ContactScopedUpdateOne) SetEmail(v emailaddress.Address) *ContactScopedUpdateOne {
 	x.set = append(x.set, func(b *ContactUpdateOne) { b.SetEmail(v) })
@@ -48822,6 +48892,22 @@ func (x *ContactScopedUpdateOne) RemoveVisitors(v ...*Visitor) *ContactScopedUpd
 
 const RoleOf_ContactScopedUpdateOne_RemoveVisitors = RoleStep
 
+// SetUser sets the "user" edge to the User entity.
+func (x *ContactScopedUpdateOne) SetUser(v *User) *ContactScopedUpdateOne {
+	x.set = append(x.set, func(b *ContactUpdateOne) { b.SetUser(v) })
+	return x
+}
+
+const RoleOf_ContactScopedUpdateOne_SetUser = RoleStep
+
+// ClearUser clears the "user" edge to the User entity.
+func (x *ContactScopedUpdateOne) ClearUser() *ContactScopedUpdateOne {
+	x.set = append(x.set, func(b *ContactUpdateOne) { b.ClearUser() })
+	return x
+}
+
+const RoleOf_ContactScopedUpdateOne_ClearUser = RoleStep
+
 // SetEmailVerifiedConnection sets the "email_verified_connection" edge to the Connection entity.
 func (x *ContactScopedUpdateOne) SetEmailVerifiedConnection(v *Connection) *ContactScopedUpdateOne {
 	x.set = append(x.set, func(b *ContactUpdateOne) { b.SetEmailVerifiedConnection(v) })
@@ -49228,6 +49314,58 @@ func (x *ContactScopedUpdate) ClearSubjectID() *ContactScopedUpdate {
 }
 
 const RoleOf_ContactScopedUpdate_ClearSubjectID = RoleStep
+
+// SetUserID sets the "user_id" field.
+func (x *ContactScopedUpdate) SetUserID(v int64) *ContactScopedUpdate {
+	x.set = append(x.set, func(b *ContactUpdate) { b.SetUserID(v) })
+	return x
+}
+
+const RoleOf_ContactScopedUpdate_SetUserID = RoleStep
+
+// SetNillableUserID sets the "user_id" field if the given value is not nil.
+func (x *ContactScopedUpdate) SetNillableUserID(v *int64) *ContactScopedUpdate {
+	if v != nil {
+		x.SetUserID(*v)
+	}
+	return x
+}
+
+const RoleOf_ContactScopedUpdate_SetNillableUserID = RoleStep
+
+// ClearUserID clears the value of the "user_id" field.
+func (x *ContactScopedUpdate) ClearUserID() *ContactScopedUpdate {
+	x.set = append(x.set, func(b *ContactUpdate) { b.ClearUserID() })
+	return x
+}
+
+const RoleOf_ContactScopedUpdate_ClearUserID = RoleStep
+
+// SetUserConsentAppliedAt sets the "user_consent_applied_at" field.
+func (x *ContactScopedUpdate) SetUserConsentAppliedAt(v time.Time) *ContactScopedUpdate {
+	x.set = append(x.set, func(b *ContactUpdate) { b.SetUserConsentAppliedAt(v) })
+	return x
+}
+
+const RoleOf_ContactScopedUpdate_SetUserConsentAppliedAt = RoleStep
+
+// SetNillableUserConsentAppliedAt sets the "user_consent_applied_at" field if the given value is not nil.
+func (x *ContactScopedUpdate) SetNillableUserConsentAppliedAt(v *time.Time) *ContactScopedUpdate {
+	if v != nil {
+		x.SetUserConsentAppliedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_ContactScopedUpdate_SetNillableUserConsentAppliedAt = RoleStep
+
+// ClearUserConsentAppliedAt clears the value of the "user_consent_applied_at" field.
+func (x *ContactScopedUpdate) ClearUserConsentAppliedAt() *ContactScopedUpdate {
+	x.set = append(x.set, func(b *ContactUpdate) { b.ClearUserConsentAppliedAt() })
+	return x
+}
+
+const RoleOf_ContactScopedUpdate_ClearUserConsentAppliedAt = RoleStep
 
 // SetEmail sets the "email" field.
 func (x *ContactScopedUpdate) SetEmail(v emailaddress.Address) *ContactScopedUpdate {
@@ -49640,6 +49778,22 @@ func (x *ContactScopedUpdate) RemoveVisitors(v ...*Visitor) *ContactScopedUpdate
 }
 
 const RoleOf_ContactScopedUpdate_RemoveVisitors = RoleStep
+
+// SetUser sets the "user" edge to the User entity.
+func (x *ContactScopedUpdate) SetUser(v *User) *ContactScopedUpdate {
+	x.set = append(x.set, func(b *ContactUpdate) { b.SetUser(v) })
+	return x
+}
+
+const RoleOf_ContactScopedUpdate_SetUser = RoleStep
+
+// ClearUser clears the "user" edge to the User entity.
+func (x *ContactScopedUpdate) ClearUser() *ContactScopedUpdate {
+	x.set = append(x.set, func(b *ContactUpdate) { b.ClearUser() })
+	return x
+}
+
+const RoleOf_ContactScopedUpdate_ClearUser = RoleStep
 
 // SetEmailVerifiedConnection sets the "email_verified_connection" edge to the Connection entity.
 func (x *ContactScopedUpdate) SetEmailVerifiedConnection(v *Connection) *ContactScopedUpdate {

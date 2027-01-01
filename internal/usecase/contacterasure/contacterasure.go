@@ -101,8 +101,8 @@ var (
 // or zero. An address with no Contact identifies the address itself,
 // so what else carries it is removed or anonymized; a visitor id names the Contact the visitor is bound
 // to or, for an anonymous Visitor with no Contact, the Visitor and its Events. A User's id names
-// the Internal Contact the Instance keeps for that User in the Workspace (ADR 0231): only the
-// Instance's own User deletion names it, by EraseInternal.
+// the Contact in the Workspace that refers to that User (ADR 0231): only the Instance's own User
+// deletion names it, by EraseOfUsersIn.
 type Identifier struct {
 	ContactID int64
 	// Address is read as the lookup reads it: one with an `@` is an email address, any other a
@@ -193,9 +193,6 @@ type Target struct {
 	SubjectID string
 	// InDeliveries is what a kept Business event delivery may name the subject by (ADR 0337).
 	InDeliveries businesseventdeliveriesunchecked.Subject
-	// Internal is set for an Internal Contact (ADR 0231), which has no subject_id: what a
-	// subject_id names is the customer's own people, never this Contact.
-	Internal bool
 	// IdentifierKind is what the Identifier was.
 	IdentifierKind contactevents.IdentifierKind
 	// Requester is who asked.
@@ -250,6 +247,8 @@ type UseCase struct {
 	sources *contactsources.Module
 	// chats reads the Telegram users Bound to the Contact.
 	chats *bindings.Chats
+	// people finds the Contacts that refer to a User.
+	people *contacts.Module
 	// tracking reads the Engagement tracking consent whose refusals an Erasure keeps, and
 	// trackingSteps deletes its grants.
 	tracking      *engagementtracking.Module
@@ -312,6 +311,7 @@ func New(bus *events.Bus, owners ErasureOwners, now func() time.Time) *UseCase {
 		orders:        ordersunchecked.New(),
 		sources:       owners.Sources,
 		chats:         owners.Chats,
+		people:        owners.Contacts,
 		tracking:      owners.EngagementTracking,
 		trackingSteps: engagementtrackingunchecked.New(),
 		analytics:     owners.Analytics,
@@ -340,13 +340,13 @@ func (u *UseCase) Erase(ctx context.Context, s *ent.Scoped, id Identifier, by Re
 	})
 }
 
-// EraseInternalIn erases the Internal Contacts of the Users (ADR 0231), in every Workspace that
+// EraseOfUsersIn erases the Contacts that refer to the Users (ADR 0231), in every Workspace that
 // holds one, each as Erase does, in the transaction of the bus tx is bound to, which the caller
 // opened and holds the Users' rows in: User deletion and the prune of
-// Unverified Users erase their Users' Internal Contacts first, then delete the Users, in one
-// transaction (the foreign key from an Internal Contact refuses the opposite order). The Instance
+// Unverified Users erase their Users' Contacts first, then delete the Users, in one
+// transaction (the foreign key from such a Contact refuses the opposite order). The Instance
 // erases them as no actor: the Audit log keeps no entry of it.
-func (u *UseCase) EraseInternalIn(ctx context.Context, tx *ent.Client, userIDs ...int64) error {
+func (u *UseCase) EraseOfUsersIn(ctx context.Context, tx *ent.Client, userIDs ...int64) error {
 	unscoped, err := u.bus.UnscopedIn(tx)
 	if err != nil {
 		return err
@@ -356,13 +356,13 @@ func (u *UseCase) EraseInternalIn(ctx context.Context, tx *ent.Client, userIDs .
 		if err != nil {
 			return err
 		}
-		held, err := contacts.NewInternalContacts().OfUserIn(ctx, unscoped, id)
+		held, err := u.people.OfUserIn(ctx, unscoped, id)
 		if err != nil {
 			return err
 		}
 		for _, c := range held {
 			s := events.Unaudited(tx.Scoped(c.WorkspaceID))
-			if err := u.erase(ctx, s, subj, Requester{Kind: contactevents.RequestedByUser, ID: id}, createdvia.Instance); err != nil {
+			if err := u.erase(ctx, s, subj, Requester{Kind: contactevents.RequestedByUser, ID: id}, intakemetrics.OriginInstance); err != nil {
 				return err
 			}
 		}
@@ -375,7 +375,7 @@ func (u *UseCase) EraseInternalIn(ctx context.Context, tx *ent.Client, userIDs .
 // A Contact it erases is counted as erased from origin, the door the Erasure came through, once the
 // transaction committed (ADR 0260); an Erasure that finds no Contact, an address or a visitor id
 // alone, counts none.
-func (u *UseCase) erase(ctx context.Context, s *ent.Scoped, subj subject, by Requester, origin createdvia.Via) error {
+func (u *UseCase) erase(ctx context.Context, s *ent.Scoped, subj subject, by Requester, origin intakemetrics.Origin) error {
 	if err := u.holdDeliveries(ctx, s, subj); err != nil {
 		return err
 	}
@@ -398,12 +398,12 @@ func (u *UseCase) erase(ctx context.Context, s *ent.Scoped, subj subject, by Req
 // originOf is the door an Erasure the requester asked for came through: a User's through the
 // frontend, an API token's through the external API or an Agent connection. A requester of another
 // kind has no door to count the Erasure under, and is refused.
-func originOf(by Requester) (createdvia.Via, error) {
+func originOf(by Requester) (intakemetrics.Origin, error) {
 	switch by.Kind {
 	case contactevents.RequestedByAPIToken:
-		return createdvia.API, nil
+		return intakemetrics.OriginOf(createdvia.API), nil
 	case contactevents.RequestedByUser:
-		return createdvia.Manual, nil
+		return intakemetrics.OriginOf(createdvia.Manual), nil
 	}
 	return "", fmt.Errorf("contacterasure: no origin for a requester of kind %q", by.Kind)
 }
@@ -417,13 +417,9 @@ func (t *Target) events() eventsunchecked.Subject {
 
 // attempts is the subject as its Tracking attempts are found.
 func (t *Target) attempts() trackingattemptsunchecked.Subject {
-	subject := trackingattemptsunchecked.Subject{
-		ContactID: t.ContactID, Phone: t.Phone, Addresses: t.addresses(), Visitors: t.Visitors,
+	return trackingattemptsunchecked.Subject{
+		ContactID: t.ContactID, SubjectID: t.SubjectID, Phone: t.Phone, Addresses: t.addresses(), Visitors: t.Visitors,
 	}
-	if !t.Internal {
-		subject.SubjectID = t.SubjectID
-	}
-	return subject
 }
 
 // steps is the ordered erasure: the deletions, then the signal. Each owner of the subject's rows
@@ -522,8 +518,7 @@ func (u *UseCase) resolve(ctx context.Context, s *ent.Scoped, id subject) (*Targ
 		return contactless(ctx, s, id)
 	}
 	t := &Target{ContactID: c.ID, IdentifierKind: id.kind(), SubjectID: strconv.FormatInt(c.ID, 10), Phone: lo.FromPtr(c.Phone)}
-	t.Internal = c.UserID != nil
-	if !t.Internal && c.SubjectID != nil && *c.SubjectID != "" {
+	if c.SubjectID != nil && *c.SubjectID != "" {
 		t.SubjectID = *c.SubjectID
 	}
 	if c.Email != nil {
@@ -571,18 +566,15 @@ func (u *UseCase) holdDeliveries(ctx context.Context, s *ent.Scoped, id subject)
 }
 
 // inDeliveries is what a kept delivery may name the subject by: the names of its Contact c, or the address
-// or number itself when no Contact holds it. An Internal Contact has no subject_id of a service.
+// or number itself when no Contact holds it.
 func inDeliveries(c *ent.Contact, id subject) businesseventdeliveriesunchecked.Subject {
 	if c == nil {
 		return businesseventdeliveriesunchecked.Subject{Person: deliveryperson.Person{Email: id.Email.String(), Phone: id.Phone}}
 	}
-	out := businesseventdeliveriesunchecked.Subject{
-		ContactID: c.ID, Person: deliveryperson.Person{Email: lo.FromPtr(c.Email).String(), Phone: lo.FromPtr(c.Phone)},
+	return businesseventdeliveriesunchecked.Subject{
+		ContactID: c.ID,
+		Person:    deliveryperson.Person{SubjectID: lo.FromPtr(c.SubjectID), Email: lo.FromPtr(c.Email).String(), Phone: lo.FromPtr(c.Phone)},
 	}
-	if c.UserID == nil {
-		out.Person.SubjectID = lo.FromPtr(c.SubjectID)
-	}
-	return out
 }
 
 // findContact returns the Contact the identifier names, locked to the end of the transaction s is

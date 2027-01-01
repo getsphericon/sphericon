@@ -681,6 +681,9 @@ func (l *Links) UndoEmailChangeIn(ctx context.Context, tx *ent.Client, read Emai
 	if err != nil {
 		return none, err
 	}
-	_, err = tx.UserIdentity.Delete().Where(useridentity.UserID(uid), useridentity.CreatedAtGTE(change.CreatedAt)).Exec(ctx)
-	return change.CreatedAt, err
+	if _, err = tx.UserIdentity.Delete().Where(useridentity.UserID(uid), useridentity.CreatedAtGTE(change.CreatedAt)).Exec(ctx); err != nil {
+		return none, err
+	}
+	// The link was mailed to the address that comes back, so following it proves it.
+	return change.CreatedAt, l.users.bus.PublishIn(ctx, tx, &identityevents.UserAddressProven{UserID: uid})
 }

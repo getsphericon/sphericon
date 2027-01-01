@@ -938,7 +938,7 @@ func (c *InputsImpl) ConsentEvidence(source *site.ConsentEvidence) confirmations
 		confirmationsEvidence.Wording = (*source).Wording
 		confirmationsEvidence.Source = (*source).Source
 		confirmationsEvidence.Brand = (*source).Brand
-		// confirmationsEvidence.storeSubscription: ignore
+		// confirmationsEvidence.kind: ignore
 		// confirmationsEvidence.OccurredAt: ignore
 	}
 	return confirmationsEvidence

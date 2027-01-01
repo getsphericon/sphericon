@@ -440,7 +440,7 @@ type Inputs interface {
 	// it sends, so they replace those of a Contact found by its subjectId (ADR 0265).
 	// goverter:map . Core
 	// goverter:map . VouchedKeys | theAPIVouches
-	// goverter:ignore GuessedTimeZone GuessedLocale Claimed Traits ServerOnly LeavesOutBadPhone PhoneNotText
+	// goverter:ignore GuessedTimeZone GuessedLocale Claimed Traits ServerOnly LeavesOutBadPhone PhoneNotText userID
 	ContactUpsert(source externalapi.UpsertContactInput) contacts.UpsertInput
 	// An import row: the Contact it asserts, the Tags it adds and the email, SMS and Engagement
 	// tracking consent it carries.
@@ -616,13 +616,13 @@ type Inputs interface {
 	ConsentChannel(source externalapi.ConsentChannel) channels.Channel
 
 	// Only the store import can attest to an existing subscription.
-	// goverter:ignore storeSubscription
+	// goverter:ignore kind
 	ConfirmationEvidence(source externalapi.CreateConfirmationInput) confirmations.Evidence
 	// The consent a customer collected, with its evidence: a Confirmation's body.
 	// goverter:map . Evidence
 	Confirmation(source *externalapi.CreateConfirmationInput) confirmations.ConfirmInput
 	// The evidence of consent a batch item carries, with when it was given.
-	// goverter:ignore storeSubscription
+	// goverter:ignore kind
 	ConsentEvidence(source externalapi.ImportedConsentEvidence) confirmations.Evidence
 	// An Engagement tracking observation: the provenance is the surface's, imported on /api, which
 	// the handler assigns, and so is the state, a grant or a refusal by the operation.

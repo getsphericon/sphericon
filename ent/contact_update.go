@@ -21,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/starttoken"
 	"github.com/getsphericon/sphericon/ent/tag"
+	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/ent/visitor"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailverifiedvia"
@@ -106,6 +107,46 @@ func (_u *ContactUpdate) SetNillableSubjectID(v *string) *ContactUpdate {
 // ClearSubjectID clears the value of the "subject_id" field.
 func (_u *ContactUpdate) ClearSubjectID() *ContactUpdate {
 	_u.mutation.ClearSubjectID()
+	return _u
+}
+
+// SetUserID sets the "user_id" field.
+func (_u *ContactUpdate) SetUserID(v int64) *ContactUpdate {
+	_u.mutation.SetUserID(v)
+	return _u
+}
+
+// SetNillableUserID sets the "user_id" field if the given value is not nil.
+func (_u *ContactUpdate) SetNillableUserID(v *int64) *ContactUpdate {
+	if v != nil {
+		_u.SetUserID(*v)
+	}
+	return _u
+}
+
+// ClearUserID clears the value of the "user_id" field.
+func (_u *ContactUpdate) ClearUserID() *ContactUpdate {
+	_u.mutation.ClearUserID()
+	return _u
+}
+
+// SetUserConsentAppliedAt sets the "user_consent_applied_at" field.
+func (_u *ContactUpdate) SetUserConsentAppliedAt(v time.Time) *ContactUpdate {
+	_u.mutation.SetUserConsentAppliedAt(v)
+	return _u
+}
+
+// SetNillableUserConsentAppliedAt sets the "user_consent_applied_at" field if the given value is not nil.
+func (_u *ContactUpdate) SetNillableUserConsentAppliedAt(v *time.Time) *ContactUpdate {
+	if v != nil {
+		_u.SetUserConsentAppliedAt(*v)
+	}
+	return _u
+}
+
+// ClearUserConsentAppliedAt clears the value of the "user_consent_applied_at" field.
+func (_u *ContactUpdate) ClearUserConsentAppliedAt() *ContactUpdate {
+	_u.mutation.ClearUserConsentAppliedAt()
 	return _u
 }
 
@@ -410,6 +451,11 @@ func (_u *ContactUpdate) AddVisitors(v ...*Visitor) *ContactUpdate {
 	return _u.AddVisitorIDs(ids...)
 }
 
+// SetUser sets the "user" edge to the User entity.
+func (_u *ContactUpdate) SetUser(v *User) *ContactUpdate {
+	return _u.SetUserID(v.ID)
+}
+
 // SetEmailVerifiedConnection sets the "email_verified_connection" edge to the Connection entity.
 func (_u *ContactUpdate) SetEmailVerifiedConnection(v *Connection) *ContactUpdate {
 	return _u.SetEmailVerifiedConnectionID(v.ID)
@@ -544,6 +590,12 @@ func (_u *ContactUpdate) RemoveVisitors(v ...*Visitor) *ContactUpdate {
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveVisitorIDs(ids...)
+}
+
+// ClearUser clears the "user" edge to the User entity.
+func (_u *ContactUpdate) ClearUser() *ContactUpdate {
+	_u.mutation.ClearUser()
+	return _u
 }
 
 // ClearEmailVerifiedConnection clears the "email_verified_connection" edge to the Connection entity.
@@ -792,6 +844,12 @@ func (_u *ContactUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if _u.mutation.SubjectIDCleared() {
 		_spec.ClearField(contact.FieldSubjectID, field.TypeString)
 	}
+	if value, ok := _u.mutation.UserConsentAppliedAt(); ok {
+		_spec.SetField(contact.FieldUserConsentAppliedAt, field.TypeTime, value)
+	}
+	if _u.mutation.UserConsentAppliedAtCleared() {
+		_spec.ClearField(contact.FieldUserConsentAppliedAt, field.TypeTime)
+	}
 	if value, ok := _u.mutation.Email(); ok {
 		_spec.SetField(contact.FieldEmail, field.TypeString, value)
 	}
@@ -911,6 +969,35 @@ func (_u *ContactUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(visitor.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.UserCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   contact.UserTable,
+			Columns: []string{contact.UserColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.UserIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   contact.UserTable,
+			Columns: []string{contact.UserColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -1352,6 +1439,46 @@ func (_u *ContactUpdateOne) ClearSubjectID() *ContactUpdateOne {
 	return _u
 }
 
+// SetUserID sets the "user_id" field.
+func (_u *ContactUpdateOne) SetUserID(v int64) *ContactUpdateOne {
+	_u.mutation.SetUserID(v)
+	return _u
+}
+
+// SetNillableUserID sets the "user_id" field if the given value is not nil.
+func (_u *ContactUpdateOne) SetNillableUserID(v *int64) *ContactUpdateOne {
+	if v != nil {
+		_u.SetUserID(*v)
+	}
+	return _u
+}
+
+// ClearUserID clears the value of the "user_id" field.
+func (_u *ContactUpdateOne) ClearUserID() *ContactUpdateOne {
+	_u.mutation.ClearUserID()
+	return _u
+}
+
+// SetUserConsentAppliedAt sets the "user_consent_applied_at" field.
+func (_u *ContactUpdateOne) SetUserConsentAppliedAt(v time.Time) *ContactUpdateOne {
+	_u.mutation.SetUserConsentAppliedAt(v)
+	return _u
+}
+
+// SetNillableUserConsentAppliedAt sets the "user_consent_applied_at" field if the given value is not nil.
+func (_u *ContactUpdateOne) SetNillableUserConsentAppliedAt(v *time.Time) *ContactUpdateOne {
+	if v != nil {
+		_u.SetUserConsentAppliedAt(*v)
+	}
+	return _u
+}
+
+// ClearUserConsentAppliedAt clears the value of the "user_consent_applied_at" field.
+func (_u *ContactUpdateOne) ClearUserConsentAppliedAt() *ContactUpdateOne {
+	_u.mutation.ClearUserConsentAppliedAt()
+	return _u
+}
+
 // SetEmail sets the "email" field.
 func (_u *ContactUpdateOne) SetEmail(v emailaddress.Address) *ContactUpdateOne {
 	_u.mutation.SetEmail(v)
@@ -1653,6 +1780,11 @@ func (_u *ContactUpdateOne) AddVisitors(v ...*Visitor) *ContactUpdateOne {
 	return _u.AddVisitorIDs(ids...)
 }
 
+// SetUser sets the "user" edge to the User entity.
+func (_u *ContactUpdateOne) SetUser(v *User) *ContactUpdateOne {
+	return _u.SetUserID(v.ID)
+}
+
 // SetEmailVerifiedConnection sets the "email_verified_connection" edge to the Connection entity.
 func (_u *ContactUpdateOne) SetEmailVerifiedConnection(v *Connection) *ContactUpdateOne {
 	return _u.SetEmailVerifiedConnectionID(v.ID)
@@ -1787,6 +1919,12 @@ func (_u *ContactUpdateOne) RemoveVisitors(v ...*Visitor) *ContactUpdateOne {
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveVisitorIDs(ids...)
+}
+
+// ClearUser clears the "user" edge to the User entity.
+func (_u *ContactUpdateOne) ClearUser() *ContactUpdateOne {
+	_u.mutation.ClearUser()
+	return _u
 }
 
 // ClearEmailVerifiedConnection clears the "email_verified_connection" edge to the Connection entity.
@@ -2065,6 +2203,12 @@ func (_u *ContactUpdateOne) sqlSave(ctx context.Context) (_node *Contact, err er
 	if _u.mutation.SubjectIDCleared() {
 		_spec.ClearField(contact.FieldSubjectID, field.TypeString)
 	}
+	if value, ok := _u.mutation.UserConsentAppliedAt(); ok {
+		_spec.SetField(contact.FieldUserConsentAppliedAt, field.TypeTime, value)
+	}
+	if _u.mutation.UserConsentAppliedAtCleared() {
+		_spec.ClearField(contact.FieldUserConsentAppliedAt, field.TypeTime)
+	}
 	if value, ok := _u.mutation.Email(); ok {
 		_spec.SetField(contact.FieldEmail, field.TypeString, value)
 	}
@@ -2184,6 +2328,35 @@ func (_u *ContactUpdateOne) sqlSave(ctx context.Context) (_node *Contact, err er
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(visitor.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.UserCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   contact.UserTable,
+			Columns: []string{contact.UserColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.UserIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   contact.UserTable,
+			Columns: []string{contact.UserColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

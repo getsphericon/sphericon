@@ -48,8 +48,8 @@ const (
 	EdgeOrganizationTokens = "organization_tokens"
 	// EdgeMemberships holds the string denoting the memberships edge name in mutations.
 	EdgeMemberships = "memberships"
-	// EdgeInternalContacts holds the string denoting the internal_contacts edge name in mutations.
-	EdgeInternalContacts = "internal_contacts"
+	// EdgeContacts holds the string denoting the contacts edge name in mutations.
+	EdgeContacts = "contacts"
 	// EdgeSentInvitations holds the string denoting the sent_invitations edge name in mutations.
 	EdgeSentInvitations = "sent_invitations"
 	// EdgeCreatedJoinLinks holds the string denoting the created_join_links edge name in mutations.
@@ -98,13 +98,13 @@ const (
 	MembershipsInverseTable = "memberships"
 	// MembershipsColumn is the table column denoting the memberships relation/edge.
 	MembershipsColumn = "user_id"
-	// InternalContactsTable is the table that holds the internal_contacts relation/edge.
-	InternalContactsTable = "contacts"
-	// InternalContactsInverseTable is the table name for the Contact entity.
+	// ContactsTable is the table that holds the contacts relation/edge.
+	ContactsTable = "contacts"
+	// ContactsInverseTable is the table name for the Contact entity.
 	// It exists in this package in order to avoid circular dependency with the "contact" package.
-	InternalContactsInverseTable = "contacts"
-	// InternalContactsColumn is the table column denoting the internal_contacts relation/edge.
-	InternalContactsColumn = "user_id"
+	ContactsInverseTable = "contacts"
+	// ContactsColumn is the table column denoting the contacts relation/edge.
+	ContactsColumn = "user_id"
 	// SentInvitationsTable is the table that holds the sent_invitations relation/edge.
 	SentInvitationsTable = "invitations"
 	// SentInvitationsInverseTable is the table name for the Invitation entity.
@@ -348,17 +348,17 @@ func ByMemberships(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	}
 }
 
-// ByInternalContactsCount orders the results by internal_contacts count.
-func ByInternalContactsCount(opts ...sql.OrderTermOption) OrderOption {
+// ByContactsCount orders the results by contacts count.
+func ByContactsCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborsCount(s, newInternalContactsStep(), opts...)
+		sqlgraph.OrderByNeighborsCount(s, newContactsStep(), opts...)
 	}
 }
 
-// ByInternalContacts orders the results by internal_contacts terms.
-func ByInternalContacts(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+// ByContacts orders the results by contacts terms.
+func ByContacts(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newInternalContactsStep(), append([]sql.OrderTerm{term}, terms...)...)
+		sqlgraph.OrderByNeighborTerms(s, newContactsStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
 
@@ -501,11 +501,11 @@ func newMembershipsStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, MembershipsTable, MembershipsColumn),
 	)
 }
-func newInternalContactsStep() *sqlgraph.Step {
+func newContactsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(InternalContactsInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.O2M, false, InternalContactsTable, InternalContactsColumn),
+		sqlgraph.To(ContactsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, ContactsTable, ContactsColumn),
 	)
 }
 func newSentInvitationsStep() *sqlgraph.Step {
@@ -591,10 +591,10 @@ const (
 	ReadsOf_HasMembershipsWith            = "Membership"
 	ReadsOf_ByMembershipsCount            = "Membership"
 	ReadsOf_ByMemberships                 = "Membership"
-	ReadsOf_HasInternalContacts           = "Contact"
-	ReadsOf_HasInternalContactsWith       = "Contact"
-	ReadsOf_ByInternalContactsCount       = "Contact"
-	ReadsOf_ByInternalContacts            = "Contact"
+	ReadsOf_HasContacts                   = "Contact"
+	ReadsOf_HasContactsWith               = "Contact"
+	ReadsOf_ByContactsCount               = "Contact"
+	ReadsOf_ByContacts                    = "Contact"
 	ReadsOf_HasSentInvitations            = "Invitation"
 	ReadsOf_HasSentInvitationsWith        = "Invitation"
 	ReadsOf_BySentInvitationsCount        = "Invitation"

@@ -409,7 +409,7 @@ func (a *Module) LinkToHolderIn(ctx context.Context, tx *ent.Client, holderID in
 	if holder.Email != in.Email {
 		return HolderLink{}, ErrHolderMoved
 	}
-	stamped, err := firstProofIn(ctx, tx, holderID, a.now())
+	stamped, err := a.firstProofIn(ctx, tx, holderID)
 	if err != nil {
 		return HolderLink{}, err
 	}

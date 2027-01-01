@@ -504,6 +504,7 @@ func auditChangeConnection(verb string, before, after *Connection) (change Audit
 var auditSensitiveContact = map[string]bool{
 	"subject_id":                   true,
 	"user_id":                      true,
+	"user_consent_applied_at":      true,
 	"email":                        true,
 	"email_verified_at":            true,
 	"email_verified_via":           true,
@@ -527,6 +528,7 @@ func (e *Contact) auditFields() map[string]any {
 	return map[string]any{
 		"subject_id":                   derefAudit(e.SubjectID),
 		"user_id":                      derefAudit(e.UserID),
+		"user_consent_applied_at":      derefAudit(e.UserConsentAppliedAt),
 		"email":                        derefAudit(e.Email),
 		"email_verified_at":            derefAudit(e.EmailVerifiedAt),
 		"email_verified_via":           derefAudit(e.EmailVerifiedVia),

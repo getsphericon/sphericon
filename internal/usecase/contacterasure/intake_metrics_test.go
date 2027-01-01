@@ -7,7 +7,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -59,17 +58,14 @@ func TestAnErasureOfAnUnknownKindOfRequesterIsRefused(t *testing.T) {
 	assert.True(t, kept)
 }
 
-// The Instance erases a User's Internal Contacts itself, and counts them under the instance
+// The Instance erases a User's Contacts itself, and counts them under the instance
 // origin, not under the User's door.
-func TestTheErasureOfAnInternalContactIsCountedUnderTheInstanceOrigin(t *testing.T) {
+func TestTheErasureOfAUsersContactIsCountedUnderTheInstanceOrigin(t *testing.T) {
 	env := testhelper.Setup(t)
-	// test writes: the Internal Contact is what the Erasure under test erases
-	_, err := contacts.NewInternalContacts().ResolveIn(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.OwnerJohnID)
-	require.NoError(t, err)
 	metricstest.StartMetrics(t)
 
-	err = env.Bus.WithinTx(t.Context(), func(tx *ent.Client) error {
-		return testhelper.Module[*contacterasure.UseCase](env).EraseInternalIn(t.Context(), tx, fixtures.OwnerJohnID)
+	err := env.Bus.WithinTx(t.Context(), func(tx *ent.Client) error {
+		return testhelper.Module[*contacterasure.UseCase](env).EraseOfUsersIn(t.Context(), tx, fixtures.ActivityPerryID)
 	})
 
 	require.NoError(t, err)

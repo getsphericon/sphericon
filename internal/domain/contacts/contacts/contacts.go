@@ -87,10 +87,6 @@ var (
 	ErrSubjectIDTaken = validation.ConflictField(FieldSubjectID, "contacts: subject_id already exists", i18n.ErrorsSubjectIdExists)
 )
 
-// ErrActivitySubjectID refuses a subject_id on an Internal Contact (ADR 0231), which has none: it
-// is found by its User alone, never by an alias key.
-var ErrActivitySubjectID = validation.RefuseField(FieldSubjectID, "contacts: an Internal Contact has no subject id", i18n.ErrorsActivitySubjectId)
-
 // A phone that cannot be stored in E.164 (ADR 0075), refused like an invalid email.
 var (
 	ErrPhoneInvalid         = validation.RefuseField(FieldPhone, "contacts: phone is not a phone number", i18n.ErrorsPhoneInvalid)
@@ -220,6 +216,10 @@ type UpsertInput struct {
 	// PhoneLeftOut: no phone is guessed from it. A Business event's claim and an Event source's
 	// Identify set it.
 	PhoneNotText bool
+
+	// userID is the Instance's User the write is of (UpsertUserIn), 0 for every other write: the
+	// Contact it writes refers to them, and it is counted as the Instance's own.
+	userID int64
 }
 
 // Proven sets how the write stands: a proven one is vouched for by the customer's server (a proven
@@ -352,7 +352,7 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, via createdvia.Via, 
 		if len(typed) > 0 {
 			q = q.SetCustomFields(typed)
 		}
-		if c, err = (contactWrite{module: m, origin: via, record: true}).save(ctx, ts, nil, q.Save, Core{}); err != nil {
+		if c, err = (contactWrite{module: m, origin: intakemetrics.OriginOf(via), record: true}).save(ctx, ts, nil, q.Save, Core{}); err != nil {
 			return err
 		}
 		if len(in.Tags) == 0 {
@@ -391,9 +391,6 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 			return err
 		}
 		before := locked.Contact()
-		if before.UserID != nil && in.SubjectID.Changes() && lo.FromPtr(in.SubjectID.Ptr()) != lo.FromPtr(before.SubjectID) {
-			return ErrActivitySubjectID
-		}
 		if in.Revision != nil && before.Revision != *in.Revision {
 			return ErrRevisionChanged
 		}
@@ -429,7 +426,7 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 			}
 			q.SetCustomFields(edited)
 		}
-		after, err := (contactWrite{module: m, origin: in.Origin, record: true}).save(ctx, ts, before, q.Save, in.Core)
+		after, err := (contactWrite{module: m, origin: intakemetrics.OriginOf(in.Origin), record: true}).save(ctx, ts, before, q.Save, in.Core)
 		if err != nil {
 			return err
 		}
@@ -642,14 +639,22 @@ func (m *Module) upsertIn(ctx context.Context, s *ent.Scoped, via createdvia.Via
 		return Result{}, err
 	}
 
-	existing, err := resolve(ctx, s, in.keys())
+	var existing *ent.Contact
+	var emailLeftOut bool
+	origin := intakemetrics.OriginOf(via)
+	if in.userID == 0 {
+		existing, err = resolve(ctx, s, in.keys())
+	} else {
+		origin = intakemetrics.OriginInstance
+		existing, in, emailLeftOut, err = userTarget(ctx, s, in)
+	}
 	if err != nil {
 		return Result{}, err
 	}
 	if existing != nil && ch == importNewOnly {
 		return Result{Contact: existing, Phone: in.Phone, PhoneLeftOut: phoneLeftOut, Kept: true}, nil
 	}
-	write := contactWrite{module: m, origin: via, record: ch == recordChanges}
+	write := contactWrite{module: m, origin: origin, record: ch == recordChanges}
 	if existing != nil {
 		res, err := write.enrich(ctx, s, existing.ID, in, typed)
 		if err != nil {
@@ -663,7 +668,7 @@ func (m *Module) upsertIn(ctx context.Context, s *ent.Scoped, via createdvia.Via
 	}
 
 	email := emailOf(in.Email)
-	verified, err := m.verification(nil, email, email, heard(via, email, in.EmailVerified))
+	verified, err := m.verification(nil, email, email, heard(intakemetrics.OriginOf(via), email, in.EmailVerified))
 	if err != nil {
 		return Result{}, err
 	}
@@ -672,6 +677,9 @@ func (m *Module) upsertIn(ctx context.Context, s *ent.Scoped, via createdvia.Via
 		SetNillableEmail(email).
 		SetNillablePhone(in.Phone).
 		SetCreatedVia(via)
+	if in.userID != 0 {
+		q.SetUserID(in.userID)
+	}
 	createVerification(q, verified)
 	createCore(q, in.withGuesses(nil, nil))
 	if len(typed) > 0 {
@@ -681,15 +689,19 @@ func (m *Module) upsertIn(ctx context.Context, s *ent.Scoped, via createdvia.Via
 	if err != nil {
 		return Result{}, err
 	}
-	return Result{
+	res := Result{
 		Contact: c, Created: true, Phone: in.Phone, PhoneLeftOut: phoneLeftOut, emailNotVerified: leavesUnverified(nil, c),
-	}, nil
+	}
+	if emailLeftOut {
+		res.Warnings = []Warning{WarningKeysNameTwoContacts}
+	}
+	return res, nil
 }
 
 // contactWrite holds the origin and event policy of a Contact write, including any retries.
 type contactWrite struct {
 	module *Module
-	origin createdvia.Via
+	origin intakemetrics.Origin
 	record bool
 }
 
@@ -866,6 +878,9 @@ func (w contactWrite) enrich(ctx context.Context, s *ent.Scoped, id int64, in Up
 		if existing.SubjectID == nil {
 			q.SetNillableSubjectID(in.SubjectID)
 		}
+		if existing.UserID == nil && in.userID != 0 {
+			q.SetUserID(in.userID)
+		}
 		if existing.Email == nil || in.replaces(existing) {
 			q.SetNillableEmail(emailOf(in.Email))
 		}
@@ -902,9 +917,11 @@ func enriched(before, after *ent.Contact, left keysLeftOut) Result {
 }
 
 // replaces reports whether the write replaces the email and phone of existing instead of filling
-// them: it is vouched for and existing holds the SubjectID it sends (ADR 0265).
+// them: it is vouched for and existing holds the SubjectID it sends (ADR 0265), or refers to the
+// User it is of.
 func (in UpsertInput) replaces(existing *ent.Contact) bool {
-	return in.VouchedKeys && in.SubjectID != nil && existing.SubjectID != nil && *in.SubjectID == *existing.SubjectID
+	sameSubject := in.SubjectID != nil && existing.SubjectID != nil && *in.SubjectID == *existing.SubjectID
+	return in.VouchedKeys && (sameSubject || in.refersTo(existing))
 }
 
 // replacedKeys reports which of the email and the phone the write replaces with another value: it
@@ -958,6 +975,9 @@ func fillOnlyFields(typed, stored map[string]any) map[string]any {
 // comparison of them.
 func enriches(existing *ent.Contact, in UpsertInput, core Core, typed map[string]any) bool {
 	fills := func(have, given *string) bool { return have == nil && given != nil }
+	if existing.UserID == nil && in.userID != 0 {
+		return true
+	}
 	if fills(existing.SubjectID, in.SubjectID) || (existing.Email == nil && in.Email != nil) || fills(existing.Phone, in.Phone) {
 		return true
 	}

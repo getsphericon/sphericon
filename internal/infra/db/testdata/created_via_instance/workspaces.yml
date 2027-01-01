@@ -1,0 +1,16 @@
+- id: 1
+  revision: 1
+  name: Acme
+  authoritative_order_feeds: '[]'
+  collect_key: omck_test_acme_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  require_verified_address: true
+  consent_stated_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5

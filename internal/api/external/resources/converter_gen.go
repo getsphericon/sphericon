@@ -3093,8 +3093,6 @@ func (c *ConverterImpl) ContactCreatedViaToResource(source createdvia.Via) exter
 		externalapiContactCreatedVia = external.ContactCreatedViaEventSource
 	case createdvia.Import:
 		externalapiContactCreatedVia = external.ContactCreatedViaImport
-	case createdvia.Instance:
-		externalapiContactCreatedVia = external.ContactCreatedViaInstance
 	case createdvia.Manual:
 		externalapiContactCreatedVia = external.ContactCreatedViaManual
 	case createdvia.OnsiteForm:

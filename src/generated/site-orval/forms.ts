@@ -4075,7 +4075,7 @@ export const ConsentHistoryKind = zod.enum(['confirmed', 'opted_out', 'returned'
 export type ConsentHistoryKind = zod.input<typeof ConsentHistoryKind>;
 export type ConsentHistoryKindOutput = zod.output<typeof ConsentHistoryKind>;
 
-export const ConsentReturnVia = zod.enum(['confirmation', 'page', 'api', 'start', 'unblock']).describe('How a person returned to a Sending source');
+export const ConsentReturnVia = zod.enum(['confirmation', 'page', 'api', 'account', 'start', 'unblock']).describe('How a person returned to a Sending source');
 
 export type ConsentReturnVia = zod.input<typeof ConsentReturnVia>;
 export type ConsentReturnViaOutput = zod.output<typeof ConsentReturnVia>;
@@ -4631,7 +4631,7 @@ export const ContactCoreField = zod.enum(['firstName', 'lastName', 'timeZone', '
 export type ContactCoreField = zod.input<typeof ContactCoreField>;
 export type ContactCoreFieldOutput = zod.output<typeof ContactCoreField>;
 
-export const ContactCreatedVia = zod.enum(['manual', 'api', 'tracker', 'import', 'instance', 'event_source', 'onsite_form', 'data_source']).describe('How the contact first came to exist');
+export const ContactCreatedVia = zod.enum(['manual', 'api', 'tracker', 'import', 'event_source', 'onsite_form', 'data_source']).describe('How the contact first came to exist');
 
 export type ContactCreatedVia = zod.input<typeof ContactCreatedVia>;
 export type ContactCreatedViaOutput = zod.output<typeof ContactCreatedVia>;
@@ -4658,7 +4658,7 @@ export const ContactCsvColumn = zod.enum(['firstName', 'lastName', 'timeZone', '
 export type ContactCsvColumn = zod.input<typeof ContactCsvColumn>;
 export type ContactCsvColumnOutput = zod.output<typeof ContactCsvColumn>;
 
-export const ErasureIdentifierKind = zod.enum(['email', 'visitor_id', 'contact_id', 'user_id', 'phone']).describe('What an Erasure request named the person by; `user_id` is the Instance erasing the Internal Contact of a deleted User');
+export const ErasureIdentifierKind = zod.enum(['email', 'visitor_id', 'contact_id', 'user_id', 'phone']).describe('What an Erasure request named the person by; `user_id` is the Instance erasing the Contact of a deleted User');
 
 export type ErasureIdentifierKind = zod.input<typeof ErasureIdentifierKind>;
 export type ErasureIdentifierKindOutput = zod.output<typeof ErasureIdentifierKind>;

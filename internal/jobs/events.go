@@ -45,6 +45,7 @@ func EventConsumers() []events.Consumer {
 		}, Replay: events.RetainForReplay[BroadcastUnsubscribeEventArgs](1)},
 		{Wants: callsForNotices, Job: events.EnvelopeJob[NoticeEventArgs]},
 		{Wants: func(p events.Published) bool { return activityfacts.Tells(p.Event) }, Job: events.EnvelopeJob[InstanceActivityEventArgs]},
+		{Wants: func(p events.Published) bool { return activityfacts.ContactChangeOf(p.Event) != 0 }, Job: events.EnvelopeJob[InstanceActivityContactArgs]},
 		{Wants: withdrawsTracking, Job: withdrawTracking},
 		{Wants: mayBeCredited, Job: creditResult, Many: creditResults},
 		{Wants: contactsources.Tells, Job: findSources, Many: contactsources.FromEvents},

@@ -118,7 +118,7 @@ forbid_symbol:
       [api-auth, domain-identity-base, domain-identity-unchecked, ent, runner, testsupport, wiring]
     allow_in:
       - internal/domain/contacts/bindings/*.go
-      - internal/domain/contacts/contacts/activity.go
+      - internal/domain/contacts/contacts/users.go
       - internal/domain/contacts/contactimports/*.go
       - internal/domain/contacts/bulkerasure/rows.go # list active jobs for the recovery sweep
       - internal/domain/contacts/eventsources/*.go
@@ -167,6 +167,7 @@ forbid_symbol:
       - internal/domain/instance/instancestates/*.go
       - internal/domain/insights/warehousefeeds/due.go # the tables the sweep queues a load for, across Workspaces (ADR 0417)
       - internal/domain/insights/analyticsstore/*.go # the removals the Analytics store's loader reads, and the hook that records a hard delete, span every Workspace (ADR 0347)
+      - internal/usecase/instanceactivity/*.go
       - internal/usecase/userdeletion/*.go
       - internal/usecase/contacterasure/*.go
       - internal/usecase/marketingarmingupgrade/*.go
@@ -424,7 +425,7 @@ components:
     in: [internal/usecase/userdeletion, internal/usecase/unverifieduserprune]
     priority: 1
     allow_importers: *usecase-importers
-    because: a use case that removes a User is called by a driver and built by the wiring; it alone, with the prune of Unverified Users, imports another use case, the Contact Erasure that clears the User's Internal Contacts before the User goes (ADR 0231)
+    because: a use case that removes a User is called by a driver and built by the wiring; it alone, with the prune of Unverified Users, imports another use case, the Contact Erasure that clears the User's Contacts before the User goes (ADR 0231)
   usecase-contacterasure:
     in: internal/usecase/contacterasure
     priority: 1
@@ -445,7 +446,7 @@ components:
         wiring,
         usecase-userremoval,
       ]
-    because: Contact Erasure is called by a driver and built by the wiring, and by the two use cases that remove a User, which erase the User's Internal Contacts first (ADR 0231); no other use case imports it (ADR 0102)
+    because: Contact Erasure is called by a driver and built by the wiring, and by the two use cases that remove a User, which erase the User's Contacts first (ADR 0231); no other use case imports it (ADR 0102)
 
   # The domain tier (ADR 0102) is internal/domain/<context>/<module>, the contexts ordered from
   # the bottom: identity -> contacts -> content -> sending -> orchestration -> insights -> instance.
@@ -1161,7 +1162,7 @@ examples:
   - from: internal/usecase/userdeletion/userdeletion.go
     to: internal/usecase/contacterasure/contacterasure.go
     expect: allowed
-    because: User deletion erases the User's Internal Contacts through Contact Erasure before it deletes the User (ADR 0231), the one use case that calls another
+    because: User deletion erases the User's Contacts through Contact Erasure before it deletes the User (ADR 0231), the one use case that calls another
   - from: internal/usecase/tagdeletion/tagdeletion.go
     to: internal/usecase/contacterasure/contacterasure.go
     expect: rejected

@@ -2260,6 +2260,7 @@ var (
 		{Name: "written_xid", Type: field.TypeUint64, Default: schema.Expr("pg_current_xact_id()"), SchemaType: map[string]string{"postgres": "xid8"}},
 		{Name: "revision", Type: field.TypeInt64},
 		{Name: "subject_id", Type: field.TypeString, Nullable: true},
+		{Name: "user_consent_applied_at", Type: field.TypeTime, Nullable: true},
 		{Name: "email", Type: field.TypeString, Nullable: true},
 		{Name: "email_verified_at", Type: field.TypeTime, Nullable: true},
 		{Name: "email_verified_via", Type: field.TypeEnum, Nullable: true, Enums: []string{"person", "server", "import", "connection"}},
@@ -2273,7 +2274,7 @@ var (
 		{Name: "birthday", Type: field.TypeTime, Nullable: true, SchemaType: map[string]string{"postgres": "date"}},
 		{Name: "city", Type: field.TypeString, Nullable: true},
 		{Name: "avatar", Type: field.TypeString, Nullable: true},
-		{Name: "source", Type: field.TypeEnum, Enums: []string{"manual", "api", "tracker", "import", "instance", "event_source", "onsite_form", "data_source"}},
+		{Name: "source", Type: field.TypeEnum, Enums: []string{"manual", "api", "tracker", "import", "event_source", "onsite_form", "data_source"}},
 		{Name: "custom_fields", Type: field.TypeJSON, Nullable: true},
 		{Name: "email_verified_connection_id", Type: field.TypeInt64, Nullable: true},
 		{Name: "user_id", Type: field.TypeInt64, Nullable: true},
@@ -2287,19 +2288,19 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "contacts_connections_email_verified_connection",
-				Columns:    []*schema.Column{ContactsColumns[21]},
+				Columns:    []*schema.Column{ContactsColumns[22]},
 				RefColumns: []*schema.Column{ConnectionsColumns[0]},
 				OnDelete:   schema.Restrict,
 			},
 			{
-				Symbol:     "contacts_users_internal_contacts",
-				Columns:    []*schema.Column{ContactsColumns[22]},
+				Symbol:     "contacts_users_contacts",
+				Columns:    []*schema.Column{ContactsColumns[23]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 			{
 				Symbol:     "contacts_workspaces_contacts",
-				Columns:    []*schema.Column{ContactsColumns[23]},
+				Columns:    []*schema.Column{ContactsColumns[24]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -2308,45 +2309,45 @@ var (
 			{
 				Name:    "contact_workspace_id_written_xid_id",
 				Unique:  false,
-				Columns: []*schema.Column{ContactsColumns[23], ContactsColumns[3], ContactsColumns[0]},
+				Columns: []*schema.Column{ContactsColumns[24], ContactsColumns[3], ContactsColumns[0]},
 			},
 			{
 				Name:    "contacts_email_workspace_id",
 				Unique:  true,
-				Columns: []*schema.Column{ContactsColumns[6], ContactsColumns[23]},
+				Columns: []*schema.Column{ContactsColumns[7], ContactsColumns[24]},
 			},
 			{
 				Name:    "contacts_subject_id_workspace_id",
 				Unique:  true,
-				Columns: []*schema.Column{ContactsColumns[5], ContactsColumns[23]},
+				Columns: []*schema.Column{ContactsColumns[5], ContactsColumns[24]},
 			},
 			{
 				Name:    "contacts_phone_workspace_id",
 				Unique:  true,
-				Columns: []*schema.Column{ContactsColumns[10], ContactsColumns[23]},
+				Columns: []*schema.Column{ContactsColumns[11], ContactsColumns[24]},
 			},
 			{
 				Name:    "contacts_user_id_workspace_id",
 				Unique:  true,
-				Columns: []*schema.Column{ContactsColumns[22], ContactsColumns[23]},
+				Columns: []*schema.Column{ContactsColumns[23], ContactsColumns[24]},
 			},
 			{
 				Name:    "contact_workspace_id_created_at_id",
 				Unique:  false,
-				Columns: []*schema.Column{ContactsColumns[23], ContactsColumns[1], ContactsColumns[0]},
+				Columns: []*schema.Column{ContactsColumns[24], ContactsColumns[1], ContactsColumns[0]},
 			},
 			{
 				Name:    "contact_workspace_id_email_id",
 				Unique:  false,
-				Columns: []*schema.Column{ContactsColumns[23], ContactsColumns[6], ContactsColumns[0]},
+				Columns: []*schema.Column{ContactsColumns[24], ContactsColumns[7], ContactsColumns[0]},
 			},
 			{
 				Name:    "contacts_workspace_id_email_descending",
 				Unique:  false,
-				Columns: []*schema.Column{ContactsColumns[23], ContactsColumns[6], ContactsColumns[0]},
+				Columns: []*schema.Column{ContactsColumns[24], ContactsColumns[7], ContactsColumns[0]},
 				Annotation: &entsql.IndexAnnotation{
 					DescColumns: map[string]bool{
-						ContactsColumns[6].Name: true,
+						ContactsColumns[7].Name: true,
 
 						ContactsColumns[0].Name: true,
 					},
@@ -2355,7 +2356,7 @@ var (
 			{
 				Name:    "contacts_workspace_id_email_verified_connection",
 				Unique:  false,
-				Columns: []*schema.Column{ContactsColumns[23], ContactsColumns[21], ContactsColumns[0]},
+				Columns: []*schema.Column{ContactsColumns[24], ContactsColumns[22], ContactsColumns[0]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "email_verified_connection_id IS NOT NULL",
 				},
@@ -2363,7 +2364,7 @@ var (
 			{
 				Name:    "contacts_workspace_id_identified",
 				Unique:  false,
-				Columns: []*schema.Column{ContactsColumns[23]},
+				Columns: []*schema.Column{ContactsColumns[24]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "email IS NOT NULL AND email <> ''",
 				},

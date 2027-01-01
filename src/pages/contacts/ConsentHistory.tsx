@@ -133,6 +133,7 @@ function EntryDetails({
   const trackingProvenances = useTrackingProvenances()
   const reason = entry.suppressionReason
   const returnVias = {
+    account: t(($) => $.contacts.historyReturnVia.account),
     api: t(($) => $.contacts.historyReturnVia.api),
     confirmation: t(($) => $.contacts.historyReturnVia.confirmation),
     page: t(($) => $.contacts.historyReturnVia.page),

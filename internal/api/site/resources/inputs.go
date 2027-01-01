@@ -446,7 +446,7 @@ type Inputs interface {
 	OptionalConsentWithdrawal(source *siteapi.SiteOptionalConsentWithdrawal) consentrecords.SetOptionalConsentInput
 
 	// The app records SMS consent as given now: it states no time.
-	// goverter:ignore OccurredAt storeSubscription
+	// goverter:ignore OccurredAt kind
 	ConsentEvidence(source *siteapi.ConsentEvidence) confirmations.Evidence
 	// A member's Engagement tracking observation of one of a Contact's Destinations (ADR 0120): the
 	// state is the operation's, a grant or a refusal, which the handler assigns.

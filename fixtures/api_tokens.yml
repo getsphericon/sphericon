@@ -2575,7 +2575,7 @@
   updated_at: '2026-01-01 00:00:00'
   api_version: "RAW='2026-12-10'"
 # ActivityDestination: the token of the Workspace that receives the Instance activity (contacts:write),
-# which writes an ordinary Contact beside an Internal one and changes an Internal Contact's fields
+# which writes an ordinary Contact beside a User's one and changes a User's Contact's fields
 # (internal/api/site instance_activity_test.go).
 - id: 909910 # key: [922300, "", 0, "", ["contacts:write"]]
   name: 'scoped contacts:write'

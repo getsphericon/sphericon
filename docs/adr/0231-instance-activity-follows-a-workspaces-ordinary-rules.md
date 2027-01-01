@@ -38,10 +38,28 @@ that what it records about its own Users meets the rules a customer meets.
   until the address is proved. If another Contact holds the address by then, it is left out with a warning, as for any
   customer ([[0265-the-customers-server-replaces-a-contacts-email-and-phone-and-its-opt-outs-follow-them]]), and a
   Member may merge the two.
+- **A Contact that refers to another User is never written to.** A Member may give it this User's `subject_id`, as they
+  may edit any Contact. It keeps the key: the write leaves the `subject_id` out and goes on by the address, or creates
+  a Contact that refers to this User.
+- **A change of the name or the address follows the User**, in every Workspace that holds their Contact,
+  the one selected now or not, and creates no Contact. A proof after the Sign-up is no fact of ADR 0225 and records
+  no Event.
 - **Marketing email needs the User's own consent**: the optional Sign-up item marked as consent to the operator's
   mailings ([[0062-sign-up-items-the-operator-sets-and-every-decision-is-recorded]]). Agreeing
   gives the Contact its email consent, and taking it back in the account settings unsubscribes it. An item left unticked
-  takes back nothing the person agreed to elsewhere.
+  takes back nothing the person agreed to elsewhere. An answer counts once the User has proved their
+  address: before that the Contact may hold a stranger's. A withdrawal opts out the proved address whoever holds it, and
+  the Contact's own when it is another. Agreeing again in the account settings returns the address from an opt-out of
+  everything: the User proved it and says so themselves, which is the person's own act
+  ([[0121-a-preference-page-per-destination-and-only-the-person-lifts-a-refusal]]). Each answer is ordered by when
+  the User made it ([[0154-consent-observations-apply-in-the-order-they-occurred]]).
+- **An answer is applied to a Contact once.** The Contact keeps, beside the reference to its User, when the User gave the
+  last answer applied to an address the Contact holds. An answer no later than that is not applied again: after a change
+  of address the ordinary rules carry the consent and the opt-outs
+  ([[0265-the-customers-server-replaces-a-contacts-email-and-phone-and-its-opt-outs-follow-them]],
+  [[0274-an-email-confirmation-follows-the-person-to-a-new-address-and-a-phones-does-not]]), so it neither repeats a
+  withdrawal the person has returned from nor lifts an opt-out of the new address. An answer that reached no address of
+  the Contact stays due. A Merge moves the time with the reference.
 - **An Event names the Workspace it came from and its Organization.** A User may belong to several, so the two belong to
   the Event and not to the Contact, and cannot be added to past Events later.
 - **User deletion erases the Contact first.** The Contact keeps a reference to its User, which only the Instance sets

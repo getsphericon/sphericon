@@ -18342,6 +18342,7 @@ const (
 	ConsentReturnViaConfirmation ConsentReturnVia = "confirmation"
 	ConsentReturnViaPage         ConsentReturnVia = "page"
 	ConsentReturnViaAPI          ConsentReturnVia = "api"
+	ConsentReturnViaAccount      ConsentReturnVia = "account"
 	ConsentReturnViaStart        ConsentReturnVia = "start"
 	ConsentReturnViaUnblock      ConsentReturnVia = "unblock"
 )
@@ -18352,6 +18353,7 @@ func (ConsentReturnVia) AllValues() []ConsentReturnVia {
 		ConsentReturnViaConfirmation,
 		ConsentReturnViaPage,
 		ConsentReturnViaAPI,
+		ConsentReturnViaAccount,
 		ConsentReturnViaStart,
 		ConsentReturnViaUnblock,
 	}
@@ -18365,6 +18367,8 @@ func (s ConsentReturnVia) MarshalText() ([]byte, error) {
 	case ConsentReturnViaPage:
 		return []byte(s), nil
 	case ConsentReturnViaAPI:
+		return []byte(s), nil
+	case ConsentReturnViaAccount:
 		return []byte(s), nil
 	case ConsentReturnViaStart:
 		return []byte(s), nil
@@ -18386,6 +18390,9 @@ func (s *ConsentReturnVia) UnmarshalText(data []byte) error {
 		return nil
 	case ConsentReturnViaAPI:
 		*s = ConsentReturnViaAPI
+		return nil
+	case ConsentReturnViaAccount:
+		*s = ConsentReturnViaAccount
 		return nil
 	case ConsentReturnViaStart:
 		*s = ConsentReturnViaStart
@@ -18865,7 +18872,6 @@ const (
 	ContactCreatedViaAPI         ContactCreatedVia = "api"
 	ContactCreatedViaTracker     ContactCreatedVia = "tracker"
 	ContactCreatedViaImport      ContactCreatedVia = "import"
-	ContactCreatedViaInstance    ContactCreatedVia = "instance"
 	ContactCreatedViaEventSource ContactCreatedVia = "event_source"
 	ContactCreatedViaOnsiteForm  ContactCreatedVia = "onsite_form"
 	ContactCreatedViaDataSource  ContactCreatedVia = "data_source"
@@ -18878,7 +18884,6 @@ func (ContactCreatedVia) AllValues() []ContactCreatedVia {
 		ContactCreatedViaAPI,
 		ContactCreatedViaTracker,
 		ContactCreatedViaImport,
-		ContactCreatedViaInstance,
 		ContactCreatedViaEventSource,
 		ContactCreatedViaOnsiteForm,
 		ContactCreatedViaDataSource,
@@ -18895,8 +18900,6 @@ func (s ContactCreatedVia) MarshalText() ([]byte, error) {
 	case ContactCreatedViaTracker:
 		return []byte(s), nil
 	case ContactCreatedViaImport:
-		return []byte(s), nil
-	case ContactCreatedViaInstance:
 		return []byte(s), nil
 	case ContactCreatedViaEventSource:
 		return []byte(s), nil
@@ -18923,9 +18926,6 @@ func (s *ContactCreatedVia) UnmarshalText(data []byte) error {
 		return nil
 	case ContactCreatedViaImport:
 		*s = ContactCreatedViaImport
-		return nil
-	case ContactCreatedViaInstance:
-		*s = ContactCreatedViaInstance
 		return nil
 	case ContactCreatedViaEventSource:
 		*s = ContactCreatedViaEventSource
@@ -34126,8 +34126,8 @@ func (s *EntryVerdict) UnmarshalText(data []byte) error {
 	}
 }
 
-// What an Erasure request named the person by; `user_id` is the Instance erasing the Internal Contact
-// of a deleted User.
+// What an Erasure request named the person by; `user_id` is the Instance erasing the Contact of a
+// deleted User.
 // Ref: #/components/schemas/ErasureIdentifierKind
 type ErasureIdentifierKind string
 

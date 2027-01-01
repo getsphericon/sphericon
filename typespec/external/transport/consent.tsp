@@ -47,6 +47,7 @@ enum ConsentReturnVia {
   confirmation,
   page,
   api,
+  account,
   start,
   unblock,
 }

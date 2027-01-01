@@ -1174,3 +1174,20 @@
   workspace_id: 4800014
   created_at: '2026-01-01 12:00:00'
   updated_at: '2026-01-01 12:00:00'
+# ActivityDestination: Perry is opted out of everything (instance_activity_*_test.go).
+- id: 4300030
+  channel: email
+  destination: perry@activitydestination.test
+  sending_source: everything
+  contact_id: 1110006
+  workspace_id: 922300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# ActivityDestination: the address Beth moves to is opted out of everything by its own holder's word (instance_activity_answers_test.go).
+- id: 4300031 # fixture: UnsubscribeActivityBethNext
+  channel: email
+  destination: beth.next@activitydestination.test
+  sending_source: everything
+  workspace_id: 922300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
