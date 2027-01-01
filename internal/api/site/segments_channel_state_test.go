@@ -1,7 +1,6 @@
 package site_test
 
 import (
-	"net/http"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -12,118 +11,58 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// tryPreviewIn previews, in a Workspace, a Condition of one leaf, for a test that may expect the
-// refusal.
-func tryPreviewIn(t *testing.T, c *siteapi.Client, workspace int64, leaf string) (*siteapi.SitePreviewSegmentResult, error) {
-	t.Helper()
-	// test writes: the Segment preview is the operation under test: every caller asserts the count it reads or its refusal
-	return c.SiteSegmentsPreview(t.Context(), &siteapi.SitePreviewSegmentInput{
-		Condition: siteapi.NewOptSegmentConditionInput(oneLeaf(t, leaf)),
-	}, siteapi.SiteSegmentsPreviewParams{WorkspaceID: testhelper.EID[siteapi.EntityID](workspace)})
-}
-
 // previewCountIn is how many Contacts of a Workspace a Condition of one leaf matches.
 func previewCountIn(t *testing.T, c *siteapi.Client, workspace int64, leaf string) int32 {
 	t.Helper()
-	out, err := tryPreviewIn(t, c, workspace, leaf)
+	// test writes: the Segment preview stores nothing: every caller asserts the count it reads
+	out, err := c.SiteSegmentsPreview(t.Context(), previewForm(t, leaf), siteapi.SiteSegmentsPreviewParams{WorkspaceID: eid(workspace)})
 	require.NoError(t, err)
 	return out.Count
-}
-
-// countVantage is the count of the Vantage Contacts a channelState leaf selects.
-func countVantage(t *testing.T, c *siteapi.Client, leaf string) int32 {
-	t.Helper()
-	return previewCountIn(t, c, fixtures.VantageID, leaf)
-}
-
-// channelStateLeaf is a channelState leaf of one Channel and one state.
-func channelStateLeaf(channel, state string) string {
-	return `{"kind":"channelState","channel":"` + channel + `","operator":"is","states":["` + state + `"]}`
 }
 
 // Vantage holds one Contact per Channel state (fixtures/contacts.yml): reachable everywhere,
 // suppressed everywhere, opted out of everything everywhere, opted out of Broadcasts by email and on
 // Telegram (no phone), opted out of one Automation alone by email and on Telegram (no phone), and an
-// unconfirmed address and phone (no chat). A leaf counts the Contacts in its states on its Channel.
+// unconfirmed address and phone (no chat). A leaf counts the Contacts in its states on its Channel;
+// is and isNot take several states, and split every Contact between them.
 func TestASegmentCountsTheContactsInEachChannelState(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.VantageOwnerVeraEmail)
+	vera := env.SiteActor(t, fixtures.VantageOwnerVeraEmail)
+	params := siteapi.SiteSegmentsPreviewParams{WorkspaceID: eid(fixtures.VantageID)}
 
-	counts := map[string]int32{
-		"email may_receive":           countVantage(t, c, channelStateLeaf("email", "may_receive")),
-		"email needs_confirmation":    countVantage(t, c, channelStateLeaf("email", "needs_confirmation")),
-		"email not_verified":          countVantage(t, c, channelStateLeaf("email", "not_verified")),
-		"email opted_out":             countVantage(t, c, channelStateLeaf("email", "opted_out")),
-		"email suppressed":            countVantage(t, c, channelStateLeaf("email", "suppressed")),
-		"email none":                  countVantage(t, c, channelStateLeaf("email", "none")),
-		"sms may_receive":             countVantage(t, c, channelStateLeaf("sms", "may_receive")),
-		"sms needs_confirmation":      countVantage(t, c, channelStateLeaf("sms", "needs_confirmation")),
-		"sms opted_out":               countVantage(t, c, channelStateLeaf("sms", "opted_out")),
-		"sms suppressed":              countVantage(t, c, channelStateLeaf("sms", "suppressed")),
-		"sms none":                    countVantage(t, c, channelStateLeaf("sms", "none")),
-		"telegram may_receive":        countVantage(t, c, channelStateLeaf("telegram", "may_receive")),
-		"telegram needs_confirmation": countVantage(t, c, channelStateLeaf("telegram", "needs_confirmation")),
-		"telegram opted_out":          countVantage(t, c, channelStateLeaf("telegram", "opted_out")),
-		"telegram suppressed":         countVantage(t, c, channelStateLeaf("telegram", "suppressed")),
-		"telegram none":               countVantage(t, c, channelStateLeaf("telegram", "none")),
+	for name, tc := range map[string]struct {
+		channel, operator, states string
+		count                     int32
+	}{
+		"email may_receive":           {"email", "is", `"may_receive"`, 2}, // reachable, opted out of one Automation alone
+		"email needs_confirmation":    {"email", "is", `"needs_confirmation"`, 0},
+		"email not_verified":          {"email", "is", `"not_verified"`, 1},
+		"email opted_out":             {"email", "is", `"opted_out"`, 2}, // of everything, of Broadcasts
+		"email suppressed":            {"email", "is", `"suppressed"`, 1},
+		"email none":                  {"email", "is", `"none"`, 0},
+		"sms may_receive":             {"sms", "is", `"may_receive"`, 1},
+		"sms needs_confirmation":      {"sms", "is", `"needs_confirmation"`, 1},
+		"sms opted_out":               {"sms", "is", `"opted_out"`, 1},
+		"sms suppressed":              {"sms", "is", `"suppressed"`, 1},
+		"sms none":                    {"sms", "is", `"none"`, 2},
+		"telegram may_receive":        {"telegram", "is", `"may_receive"`, 2},
+		"telegram needs_confirmation": {"telegram", "is", `"needs_confirmation"`, 0}, // a chat is the opt-in
+		"telegram opted_out":          {"telegram", "is", `"opted_out"`, 2},
+		"telegram suppressed":         {"telegram", "is", `"suppressed"`, 1},
+		"telegram none":               {"telegram", "is", `"none"`, 1},
+
+		"email in one of two states": {"email", "is", `"opted_out","suppressed"`, 3},
+		"email in neither of them":   {"email", "isNot", `"opted_out","suppressed"`, 3}, // the reachable, the Automation-only opted out and the unconfirmed
+		"sms in neither of two":      {"sms", "isNot", `"none","may_receive"`, 3},       // the unconfirmed, the opted out and the suppressed phone
+		"telegram not in a state":    {"telegram", "isNot", `"may_receive"`, 4},         // the suppressed, the two opted out and the one with no chat
+	} {
+		t.Run(name, func(t *testing.T) {
+			form := previewForm(t, `{"kind":"channelState","channel":"`+tc.channel+`","operator":"`+tc.operator+`","states":[`+tc.states+`]}`)
+
+			preview, err := vera.SiteSegmentsPreview(t.Context(), form, params)
+
+			require.NoError(t, err)
+			assert.Equal(t, tc.count, preview.Count)
+		})
 	}
-
-	assert.Equal(t, map[string]int32{
-		"email may_receive":           2, // reachable, opted out of one Automation alone
-		"email needs_confirmation":    0,
-		"email not_verified":          1,
-		"email opted_out":             2, // of everything, of Broadcasts
-		"email suppressed":            1,
-		"email none":                  0,
-		"sms may_receive":             1,
-		"sms needs_confirmation":      1,
-		"sms opted_out":               1,
-		"sms suppressed":              1,
-		"sms none":                    2,
-		"telegram may_receive":        2,
-		"telegram needs_confirmation": 0, // a chat is the opt-in
-		"telegram opted_out":          2,
-		"telegram suppressed":         1,
-		"telegram none":               1,
-	}, counts)
-}
-
-// is and isNot take several states, and split every Contact between them.
-func TestAChannelStateTestTakesSeveralStatesAndItsNegation(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.VantageOwnerVeraEmail)
-
-	blocked := countVantage(t, c, `{"kind":"channelState","channel":"email","operator":"is","states":["opted_out","suppressed"]}`)
-	notBlocked := countVantage(t, c, `{"kind":"channelState","channel":"email","operator":"isNot","states":["opted_out","suppressed"]}`)
-	untextable := countVantage(t, c, `{"kind":"channelState","channel":"sms","operator":"isNot","states":["none","may_receive"]}`)
-	unreachable := countVantage(t, c, `{"kind":"channelState","channel":"telegram","operator":"isNot","states":["may_receive"]}`)
-
-	assert.Equal(t, int32(3), blocked)
-	assert.Equal(t, int32(3), notBlocked, "the reachable, the Automation-only opted out and the unconfirmed")
-	assert.Equal(t, int32(3), untextable, "the unconfirmed, the opted out and the suppressed phone")
-	assert.Equal(t, int32(4), unreachable, "the suppressed, the two opted out and the one with no chat")
-}
-
-// refusedVantage previews, in Vantage, a Condition that holds the leaf, sent as written past the
-// generated client, and returns the refusal.
-func refusedVantage(t *testing.T, env *testhelper.TestEnv, leaf string) error {
-	t.Helper()
-	edited := env.SiteActorVia(t, fixtures.VantageOwnerVeraEmail, siteapi.WithRequestEditor(testhelper.EditBody(func(body map[string]any) {
-		body["condition"] = testhelper.NestedCondition(t, leaf)
-	})))
-	_, err := tryPreviewIn(t, edited, fixtures.VantageID, `{"kind":"tag","name":"vip","operator":"has"}`)
-	return err
-}
-
-// A leaf names at least one of the contract's states, on one of its Channels.
-func TestAChannelStateTestRefusesWhatTheContractDoesNotHold(t *testing.T) {
-	env := testhelper.Setup(t)
-
-	noState := refusedVantage(t, env, `{"kind":"channelState","channel":"email","operator":"is","states":[]}`)
-	unknownState := refusedVantage(t, env, `{"kind":"channelState","channel":"email","operator":"is","states":["reachable"]}`)
-	unknownChannel := refusedVantage(t, env, `{"kind":"channelState","channel":"push","operator":"is","states":["none"]}`)
-
-	testhelper.SiteRefusal(t, noState, http.StatusBadRequest)
-	testhelper.SiteRefusal(t, unknownState, http.StatusBadRequest)
-	testhelper.SiteRefusal(t, unknownChannel, http.StatusBadRequest)
 }

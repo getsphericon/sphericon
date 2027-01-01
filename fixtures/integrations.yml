@@ -2398,6 +2398,21 @@
   workspace_id: 928020
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# SegTopicChat: its bot.
+- id: 3100030 # fixture: IntegrationSegTopicChat
+  revision: 1
+  ingest_key: omik_test_integrationsegtopicchat
+  name: Topic bot
+  channel: telegram
+  connection_id: 3100030
+  config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"segtopicchat_fixture_bot\"},\"address\":\"segtopicchat_fixture_bot\",\"displayName\":\"Telegram\"}" }}'
+  inbound_adapter: telegram
+  inbound_settings_encrypted: '{{ encrypt "{\"secrets\":{\"secret\":{\"current\":\"fixture-segtopicchat-webhook-secret\"}}}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 3100030
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
 # JcWindow: its Twilio Integration.
 - id: 928030 # fixture: IntegrationJcWindowSms
   revision: 1
@@ -4044,3 +4059,17 @@
   workspace_id: 3400000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+- id: 4500000 # fixture: IntegrationReread
+  revision: 2
+  ingest_key: omik_test_integrationreread
+  name: First
+  channel: email
+  connection_id: 4500000
+  config_encrypted: '{{ encrypt "{\"providerId\":\"ses\",\"channel\":\"email\",\"values\":{\"from\":\"hello@reread.test\"},\"address\":\"hello@reread.test\"}" }}'
+  inbound_adapter: sns
+  inbound_settings_encrypted: '{{ encrypt "{\"values\":{\"topic\":\"arn:aws:sns:eu-west-1:123456789012:reread-ses-events\"}}" }}'
+  enabled: false
+  is_default: false
+  workspace_id: 4500000
+  created_at: '{{daysAgo 40}}'
+  updated_at: '{{daysAgo 40}}'

@@ -168,3 +168,9 @@
   role: member
   created_at: '{{daysAgo 4}}'
   updated_at: '{{daysAgo 4}}'
+- id: 3300000
+  invitation_id: 3300000
+  workspace_id: 3300000
+  role: admin
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'

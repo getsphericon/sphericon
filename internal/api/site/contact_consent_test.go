@@ -13,9 +13,10 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// vantageConsentParams names a Contact of Vantage for the consent read.
-func vantageConsentParams(contactID int64) siteapi.SiteContactConsentsGetParams {
-	return siteapi.SiteContactConsentsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.VantageID), ContactID: testhelper.EID[siteapi.EntityID](contactID)}
+// channelConsent is one Channel's entry in a consent read, the zero one when the read has none.
+func channelConsent(consent *siteapi.ContactConsent, ch siteapi.ChannelStateChannel) siteapi.ChannelConsent {
+	entry, _ := lo.Find(consent.Channels, func(e siteapi.ChannelConsent) bool { return e.Channel == ch })
+	return entry
 }
 
 // siteChannelOf is one Channel's entry in a Contact's consent read, as the Contact's page reads it.
@@ -28,90 +29,110 @@ func siteChannelOf(t *testing.T, c *siteapi.Client, params siteapi.SiteContactCo
 	return entry
 }
 
-// siteStatesOf is each Channel's state in a Vantage Contact's consent read, keyed by the Channel.
-func siteStatesOf(t *testing.T, c *siteapi.Client, contactID int64) map[siteapi.ChannelStateChannel]siteapi.ChannelState {
-	t.Helper()
-	read, err := c.SiteContactConsentsGet(t.Context(), vantageConsentParams(contactID))
-	require.NoError(t, err)
-	return lo.SliceToMap(read.Channels, func(e siteapi.ChannelConsent) (siteapi.ChannelStateChannel, siteapi.ChannelState) {
-		return e.Channel, e.State
-	})
-}
-
 // The Contact's page reads each Channel's state from the consent read: Vantage holds one Contact per
 // state (fixtures/contacts.yml), and a Channel the Contact has no Destination on is left out.
-func TestThePageReadsEachChannelStateFromTheConsentRead(t *testing.T) {
+func TestSiteContactConsentsGetHoldsEachChannelState(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.VantageOwnerVeraEmail)
+	vera := env.SiteActor(t, fixtures.VantageOwnerVeraEmail)
+	const email, sms = siteapi.ChannelStateChannelEmail, siteapi.ChannelStateChannelSMS
+	const telegram, whatsapp = siteapi.ChannelStateChannelTelegram, siteapi.ChannelStateChannelWhatsapp
+	const mayReceive, needsConfirmation = siteapi.ChannelStateMayReceive, siteapi.ChannelStateNeedsConfirmation
+	const optedOut, suppressed = siteapi.ChannelStateOptedOut, siteapi.ChannelStateSuppressed
+	for name, tc := range map[string]struct {
+		contactID int64
+		want      map[siteapi.ChannelStateChannel]siteapi.ChannelState
+	}{
+		"reachable": {fixtures.VantageReachableID, map[siteapi.ChannelStateChannel]siteapi.ChannelState{
+			email: mayReceive, sms: mayReceive, telegram: mayReceive, whatsapp: needsConfirmation,
+		}},
+		"suppressed": {fixtures.VantageSuppressedID, map[siteapi.ChannelStateChannel]siteapi.ChannelState{
+			email: suppressed, sms: suppressed, telegram: suppressed, whatsapp: needsConfirmation,
+		}},
+		"opted out of everything": {fixtures.VantageOptedOutEverythingID, map[siteapi.ChannelStateChannel]siteapi.ChannelState{
+			email: optedOut, sms: optedOut, telegram: optedOut, whatsapp: needsConfirmation,
+		}},
+		"opted out of Broadcasts": {fixtures.VantageOptedOutBroadcastsID, map[siteapi.ChannelStateChannel]siteapi.ChannelState{
+			email: optedOut, telegram: optedOut,
+		}},
+		"opted out of an Automation": {fixtures.VantageOptedOutAutomationID, map[siteapi.ChannelStateChannel]siteapi.ChannelState{
+			email: mayReceive, telegram: mayReceive,
+		}},
+		"unconfirmed": {fixtures.VantageUnconfirmedID, map[siteapi.ChannelStateChannel]siteapi.ChannelState{
+			email: siteapi.ChannelStateNotVerified, sms: needsConfirmation, whatsapp: needsConfirmation,
+		}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			params := siteapi.SiteContactConsentsGetParams{WorkspaceID: eid(fixtures.VantageID), ContactID: eid(tc.contactID)}
 
-	states := map[string]map[siteapi.ChannelStateChannel]siteapi.ChannelState{
-		"reachable":            siteStatesOf(t, c, fixtures.VantageReachableID),
-		"suppressed":           siteStatesOf(t, c, fixtures.VantageSuppressedID),
-		"opted out everything": siteStatesOf(t, c, fixtures.VantageOptedOutEverythingID),
-		"opted out broadcasts": siteStatesOf(t, c, fixtures.VantageOptedOutBroadcastsID),
-		"opted out automation": siteStatesOf(t, c, fixtures.VantageOptedOutAutomationID),
-		"unconfirmed":          siteStatesOf(t, c, fixtures.VantageUnconfirmedID),
+			consent, err := vera.SiteContactConsentsGet(t.Context(), params)
+
+			require.NoError(t, err)
+			states := lo.SliceToMap(consent.Channels, func(e siteapi.ChannelConsent) (siteapi.ChannelStateChannel, siteapi.ChannelState) {
+				return e.Channel, e.State
+			})
+			assert.Equal(t, tc.want, states)
+		})
 	}
-
-	email, sms, telegram, whatsapp := siteapi.ChannelStateChannelEmail, siteapi.ChannelStateChannelSMS, siteapi.ChannelStateChannelTelegram, siteapi.ChannelStateChannelWhatsapp
-	assert.Equal(t, map[string]map[siteapi.ChannelStateChannel]siteapi.ChannelState{
-		"reachable":            {email: siteapi.ChannelStateMayReceive, sms: siteapi.ChannelStateMayReceive, telegram: siteapi.ChannelStateMayReceive, whatsapp: siteapi.ChannelStateNeedsConfirmation},
-		"suppressed":           {email: siteapi.ChannelStateSuppressed, sms: siteapi.ChannelStateSuppressed, telegram: siteapi.ChannelStateSuppressed, whatsapp: siteapi.ChannelStateNeedsConfirmation},
-		"opted out everything": {email: siteapi.ChannelStateOptedOut, sms: siteapi.ChannelStateOptedOut, telegram: siteapi.ChannelStateOptedOut, whatsapp: siteapi.ChannelStateNeedsConfirmation},
-		"opted out broadcasts": {email: siteapi.ChannelStateOptedOut, telegram: siteapi.ChannelStateOptedOut},
-		"opted out automation": {email: siteapi.ChannelStateMayReceive, telegram: siteapi.ChannelStateMayReceive},
-		"unconfirmed":          {email: siteapi.ChannelStateNotVerified, sms: siteapi.ChannelStateNeedsConfirmation, whatsapp: siteapi.ChannelStateNeedsConfirmation},
-	}, states)
 }
 
-// A suppressed address reads its Suppression's cause and time; an address that left one Automation
-// by its email's link lists the opt-out with the Automation of the message, and one that left
-// Broadcasts by hand lists it with no message.
-func TestThePageReadsASuppressionAndEachOptOutWithItsMessage(t *testing.T) {
+// A suppressed address reads its Suppression's cause and time.
+func TestSiteContactConsentsGetHoldsTheSuppression(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.VantageOwnerVeraEmail)
-	at := siteapi.Timestamp(time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC))
+	vera := env.SiteActor(t, fixtures.VantageOwnerVeraEmail)
+	params := siteapi.SiteContactConsentsGetParams{WorkspaceID: eid(fixtures.VantageID), ContactID: eid(fixtures.VantageSuppressedID)}
 
-	suppressed := siteChannelOf(t, c, vantageConsentParams(fixtures.VantageSuppressedID), siteapi.ChannelStateChannelEmail)
-	automation := siteChannelOf(t, c, vantageConsentParams(fixtures.VantageOptedOutAutomationID), siteapi.ChannelStateChannelEmail)
-	broadcasts := siteChannelOf(t, c, vantageConsentParams(fixtures.VantageOptedOutBroadcastsID), siteapi.ChannelStateChannelEmail)
+	consent, err := vera.SiteContactConsentsGet(t.Context(), params)
 
+	require.NoError(t, err)
 	assert.Equal(t, siteapi.NewNilDestinationSuppression(siteapi.DestinationSuppression{
-		Reason: siteapi.SuppressionReasonManual, SuppressedAt: at,
-	}), suppressed.Suppression)
+		Reason: siteapi.SuppressionReasonManual, SuppressedAt: siteapi.Timestamp(time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)),
+	}), channelConsent(consent, siteapi.ChannelStateChannelEmail).Suppression)
+}
+
+// An address that left one Automation by its email's link lists the opt-out with the Automation of the
+// message, which the read names, so the page shows it without reading it. That opt-out leaves the
+// Channel open.
+func TestSiteContactConsentsGetHoldsAnOptOutOfAnAutomation(t *testing.T) {
+	env := testhelper.Setup(t)
+	vera := env.SiteActor(t, fixtures.VantageOwnerVeraEmail)
+	params := siteapi.SiteContactConsentsGetParams{WorkspaceID: eid(fixtures.VantageID), ContactID: eid(fixtures.VantageOptedOutAutomationID)}
+
+	consent, err := vera.SiteContactConsentsGet(t.Context(), params)
+
+	require.NoError(t, err)
+	email := channelConsent(consent, siteapi.ChannelStateChannelEmail)
 	assert.Equal(t, []siteapi.StandingOptOut{{
 		SendingSource: siteapi.SendingSource{
-			Kind: siteapi.SendingSourceKindAutomation, AutomationID: siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](fixtures.AutomationVantageWelcomeID)),
+			Kind: siteapi.SendingSourceKindAutomation, AutomationID: siteapi.NewOptEntityID(eid(fixtures.AutomationVantageWelcomeID)),
 		},
-		OptedOutAt: at,
+		OptedOutAt: siteapi.Timestamp(time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)),
 		Via:        siteapi.NewNilOptOutVia(siteapi.OptOutViaLink),
 		Message: siteapi.NewNilOptOutMessage(siteapi.OptOutMessage{
-			BroadcastID: siteapi.NilEntityID{Null: true}, AutomationID: siteapi.NewNilEntityID(testhelper.EID[siteapi.EntityID](fixtures.AutomationVantageWelcomeID)),
+			BroadcastID: siteapi.NilEntityID{Null: true}, AutomationID: siteapi.NewNilEntityID(eid(fixtures.AutomationVantageWelcomeID)),
 		}),
-	}}, automation.OptOuts)
-	assert.Equal(t, []siteapi.StandingOptOut{{
-		SendingSource: siteapi.SendingSource{Kind: siteapi.SendingSourceKindBroadcasts},
-		OptedOutAt:    at,
-		Via:           siteapi.NewNilOptOutVia(siteapi.OptOutViaManual),
-		Message:       siteapi.NilOptOutMessage{Null: true},
-	}}, broadcasts.OptOuts)
+	}}, email.OptOuts)
+	assert.True(t, email.OptedOutBy.Null, "an Automation's opt-out leaves the Channel open")
+	assert.Equal(t, []siteapi.ConsentAutomation{{ID: eid(fixtures.AutomationVantageWelcomeID), Name: fixtures.AutomationVantageWelcomeName}}, consent.Automations)
+	assert.Empty(t, consent.Broadcasts)
 }
 
-// The consent read names the Automation an opt-out names, so the page shows it without reading it,
-// and says which standing opt-out stops the Channel's Broadcasts: none while one of an Automation
-// alone stands.
-func TestTheConsentReadNamesItsAutomationsAndTheOptOutThatStopsTheChannel(t *testing.T) {
+// An address that left Broadcasts by hand lists the opt-out with no message, and the read says that it is
+// the one that stops the Channel's Broadcasts.
+func TestSiteContactConsentsGetHoldsAnOptOutOfBroadcasts(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.VantageOwnerVeraEmail)
+	vera := env.SiteActor(t, fixtures.VantageOwnerVeraEmail)
+	params := siteapi.SiteContactConsentsGetParams{WorkspaceID: eid(fixtures.VantageID), ContactID: eid(fixtures.VantageOptedOutBroadcastsID)}
 
-	automation, err := c.SiteContactConsentsGet(t.Context(), vantageConsentParams(fixtures.VantageOptedOutAutomationID))
+	consent, err := vera.SiteContactConsentsGet(t.Context(), params)
+
 	require.NoError(t, err)
-	broadcasts := siteChannelOf(t, c, vantageConsentParams(fixtures.VantageOptedOutBroadcastsID), siteapi.ChannelStateChannelEmail)
-	automationEmail, ok := lo.Find(automation.Channels, func(e siteapi.ChannelConsent) bool { return e.Channel == siteapi.ChannelStateChannelEmail })
-	require.True(t, ok)
-
-	assert.Equal(t, []siteapi.ConsentAutomation{{ID: testhelper.EID[siteapi.EntityID](fixtures.AutomationVantageWelcomeID), Name: fixtures.AutomationVantageWelcomeName}}, automation.Automations)
-	assert.Empty(t, automation.Broadcasts)
-	assert.True(t, automationEmail.OptedOutBy.Null, "an Automation's opt-out leaves the Channel open")
-	assert.Equal(t, siteapi.NewNilStandingOptOut(broadcasts.OptOuts[0]), broadcasts.OptedOutBy)
+	optOut := siteapi.StandingOptOut{
+		SendingSource: siteapi.SendingSource{Kind: siteapi.SendingSourceKindBroadcasts},
+		OptedOutAt:    siteapi.Timestamp(time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)),
+		Via:           siteapi.NewNilOptOutVia(siteapi.OptOutViaManual),
+		Message:       siteapi.NilOptOutMessage{Null: true},
+	}
+	email := channelConsent(consent, siteapi.ChannelStateChannelEmail)
+	assert.Equal(t, []siteapi.StandingOptOut{optOut}, email.OptOuts)
+	assert.Equal(t, siteapi.NewNilStandingOptOut(optOut), email.OptedOutBy)
 }

@@ -2,8 +2,6 @@ package site_test
 
 import (
 	"net/http"
-	"slices"
-	"strconv"
 	"testing"
 
 	"github.com/samber/lo"
@@ -15,101 +13,88 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-func TestSiteSegmentContactsListReturnsOnlyMatchingContacts(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-
-	res, err := c.SiteSegmentContactsList(ctx, siteapi.SiteSegmentContactsListParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
-		SegmentID:   testhelper.EID[siteapi.EntityID](fixtures.SegmentProPlanID),
-		PageSize:    siteapi.NewOptInt32(100),
-	})
-	require.NoError(t, err)
-	emails := lo.Map(res.Items, func(item siteapi.SiteContactResource, _ int) string {
-		return item.Email
-	})
-	assert.Contains(t, emails, fixtures.ContactLiamEmail)
-	assert.NotContains(t, emails, fixtures.ContactNoahEmail, "a contact on another plan is outside the segment")
-	assert.EqualValues(t, 1, res.TotalPages, "one page holds them all")
+// memberEmails is the emails of the Contacts, in their order.
+func memberEmails(contacts []siteapi.SiteContactResource) []string {
+	return lo.Map(contacts, func(c siteapi.SiteContactResource, _ int) string { return c.Email })
 }
 
 // The list pages by number, ascending by Contact id, and its total is the Segment's member count
-// (ADR 0342).
+// whatever the page (ADR 0342).
 func TestSiteSegmentContactsListPagesByNumber(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	params := siteapi.SiteSegmentContactsListParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
-		SegmentID:   testhelper.EID[siteapi.EntityID](fixtures.SegmentProPlanID),
-		PageSize:    siteapi.NewOptInt32(100),
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+
+	for name, tc := range map[string]struct {
+		page, pageSize, totalPages int32
+		emails                     []string
+	}{
+		"the first page":       {page: 1, pageSize: 2, totalPages: 7, emails: []string{fixtures.ContactLiamEmail, fixtures.ContactAvaEmail}},
+		"the second page":      {page: 2, pageSize: 1, totalPages: 13, emails: []string{fixtures.ContactAvaEmail}},
+		"a page past the last": {page: 1000, pageSize: 1, totalPages: 13, emails: []string{}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			params := siteapi.SiteSegmentContactsListParams{
+				WorkspaceID: eid(fixtures.AcmeID), SegmentID: eid(fixtures.SegmentProPlanID),
+				Page: siteapi.NewOptInt32(tc.page), PageSize: siteapi.NewOptInt32(tc.pageSize),
+			}
+
+			page, err := john.SiteSegmentContactsList(t.Context(), params)
+
+			require.NoError(t, err)
+			emails := memberEmails(page.Items)
+			assert.Equal(t, tc.emails, emails)
+			assert.Equal(t, int32(13), page.TotalItems)
+			assert.Equal(t, tc.totalPages, page.TotalPages)
+		})
 	}
-	all, err := c.SiteSegmentContactsList(t.Context(), params)
-	require.NoError(t, err)
-	secondContact, err := lo.Nth(all.Items, 1)
-	require.NoError(t, err, "the Segment holds more than one Contact")
-	ids := lo.Map(all.Items, func(item siteapi.SiteContactResource, _ int) int64 {
-		id, convErr := strconv.ParseInt(string(item.ID), 10, 64)
-		require.NoError(t, convErr)
-		return id
-	})
-	assert.True(t, slices.IsSorted(ids), "ascending by id")
-
-	params.PageSize = siteapi.NewOptInt32(1)
-	params.Page = siteapi.NewOptInt32(2)
-	second, err := c.SiteSegmentContactsList(t.Context(), params)
-	require.NoError(t, err)
-
-	assert.Equal(t, []siteapi.SiteContactResource{secondContact}, second.Items)
-	assert.Equal(t, all.TotalItems, second.TotalItems)
-	assert.Equal(t, all.TotalItems, second.TotalPages, "a page of one makes a page of each Contact")
-
-	params.Page = siteapi.NewOptInt32(1000)
-	past, err := c.SiteSegmentContactsList(t.Context(), params)
-	require.NoError(t, err)
-	assert.Empty(t, past.Items, "a page past the last is empty")
-	assert.Equal(t, all.TotalItems, past.TotalItems)
 }
 
-// The total is the member count of the same Condition.
-func TestSiteSegmentContactsListTotalIsTheSegmentsMemberCount(t *testing.T) {
+// The count an Erasure of the Segment asks to confirm is the total the member list pages over.
+func TestSiteSegmentErasurePreviewCountsTheMembersOfTheList(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ws := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
-	segment := testhelper.EID[siteapi.EntityID](fixtures.SegmentProPlanID)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteSegmentErasurePreviewsGetParams{WorkspaceID: eid(fixtures.AcmeID), SegmentID: eid(fixtures.SegmentProPlanID)}
 
-	list, err := c.SiteSegmentContactsList(t.Context(), siteapi.SiteSegmentContactsListParams{WorkspaceID: ws, SegmentID: segment, PageSize: siteapi.NewOptInt32(1)})
-	require.NoError(t, err)
-	erasure, err := c.SiteSegmentErasurePreviewsGet(t.Context(), siteapi.SiteSegmentErasurePreviewsGetParams{WorkspaceID: ws, SegmentID: segment})
-	require.NoError(t, err)
+	preview, err := john.SiteSegmentErasurePreviewsGet(t.Context(), params)
 
-	count, ok := erasure.Count.Get()
-	require.True(t, ok)
-	assert.Equal(t, count, list.TotalItems)
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.NewOptInt32(13), preview.Count)
 }
 
-// Search is applied to the Segment before its page is cut.
+// Search is applied to the Segment before its page is cut, and finds none outside the Segment.
 func TestSiteSegmentContactsSearchBeforePaging(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	params := siteapi.SiteSegmentContactsListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), SegmentID: testhelper.EID[siteapi.EntityID](fixtures.SegmentProPlanID), PageSize: siteapi.NewOptInt32(1), Search: siteapi.NewOptString(fixtures.ContactLiamEmail)}
-	res, err := c.SiteSegmentContactsList(t.Context(), params)
-	require.NoError(t, err)
-	emails := lo.Map(res.Items, func(item siteapi.SiteContactResource, _ int) string { return item.Email })
-	require.Equal(t, []string{fixtures.ContactLiamEmail}, emails)
-	params.Search = siteapi.NewOptString(fixtures.ContactNoahEmail)
-	res, err = c.SiteSegmentContactsList(t.Context(), params)
-	require.NoError(t, err)
-	require.Empty(t, res.Items)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+
+	for name, tc := range map[string]struct {
+		search string
+		found  []string
+	}{
+		"a member":                 {fixtures.ContactLiamEmail, []string{fixtures.ContactLiamEmail}},
+		"a member of a later page": {fixtures.ContactAvaEmail, []string{fixtures.ContactAvaEmail}},
+		"a Contact outside it":     {fixtures.ContactNoahEmail, []string{}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			params := siteapi.SiteSegmentContactsListParams{
+				WorkspaceID: eid(fixtures.AcmeID), SegmentID: eid(fixtures.SegmentProPlanID),
+				PageSize: siteapi.NewOptInt32(1), Search: siteapi.NewOptString(tc.search),
+			}
+
+			page, err := john.SiteSegmentContactsList(t.Context(), params)
+
+			require.NoError(t, err)
+			emails := memberEmails(page.Items)
+			assert.Equal(t, tc.found, emails)
+		})
+	}
 }
 
-func TestSiteSegmentContactsListUnknownSegmentIsNotFound(t *testing.T) {
+func TestSiteSegmentContactsOfAnotherWorkspaceAreNotFound(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteSegmentContactsListParams{WorkspaceID: eid(fixtures.AcmeID), SegmentID: eid(fixtures.SegmentGlobexID)}
 
-	_, err := c.SiteSegmentContactsList(t.Context(), siteapi.SiteSegmentContactsListParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
-		SegmentID:   testhelper.EID[siteapi.EntityID](999999),
-	})
+	_, err := john.SiteSegmentContactsList(t.Context(), params)
+
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }

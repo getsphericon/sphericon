@@ -2,9 +2,9 @@ package site_test
 
 import (
 	"net/http"
-	"slices"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -13,131 +13,212 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/webhookdelivery"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
+	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/phone"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/usecase/contactmerge"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
+	"github.com/getsphericon/sphericon/internal/vocabulary/createdvia"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailverifiedvia"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
-func TestAMergeMovesTheChosenAddressAndFillsTheSurvivorsEmptyFields(t *testing.T) {
+// mergeToken is the token of the preview of the merge of choice into the Contact.
+func mergeToken(t *testing.T, env *testhelper.TestEnv, workspaceID, contactID int64, choice contactmerge.Choice) string {
+	t.Helper()
+	preview, err := testhelper.Module[*contactmerge.UseCase](env).Preview(t.Context(), env.DB.Scoped(workspaceID), contactID, choice)
+	require.NoError(t, err)
+	return preview.Token
+}
+
+// mergedInto merges the other Contact into the kept one, as the Owner userID does.
+func mergedInto(t *testing.T, env *testhelper.TestEnv, workspaceID, kept, other, userID int64) {
+	t.Helper()
+	choice := contactmerge.Choice{OtherID: other}
+	token := mergeToken(t, env, workspaceID, kept, choice)
+	// test writes: a sequence under test: what the merge keeps of the other person is what the later export or erasure must reach
+	err := testhelper.Module[*contactmerge.UseCase](env).Merge(t.Context(), env.DB.Scoped(workspaceID), kept,
+		contactmerge.Confirmation{Choice: choice, Token: token, UserID: userID})
+	require.NoError(t, err)
+}
+
+func TestSiteContactMergesPreviewNamesTheDroppedKeys(t *testing.T) {
 	env := testhelper.Setup(t)
-	actor := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	chosen := linkedContact{fixtures.OwnerJohnEmail, fixtures.AcmeID, fixtures.ContactTexterID, fixtures.ContactTexterEmail}
-	chosen.confirms(t, env, true)
-	proof := chosen.verification(t, env)
-	require.True(t, proof.Value.Captured)
-	params := siteapi.SiteContactMergesPreviewParams{WorkspaceID: idStr(fixtures.AcmeID), ContactID: idStr(fixtures.ContactBobID)}
-	choice := siteapi.SiteContactMergeChoice{OtherID: idStr(fixtures.ContactTexterID), TakeEmail: true}
-	preview, err := actor.SiteContactMergesPreview(t.Context(), &choice, params)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteContactMergesPreviewParams{WorkspaceID: eid(fixtures.AcmeID), ContactID: eid(fixtures.ContactBobID)}
+	form := &siteapi.SiteContactMergeChoice{OtherID: eid(fixtures.ContactAliceID), TakeEmail: true}
+
+	preview, err := john.SiteContactMergesPreview(t.Context(), form, params)
+
 	require.NoError(t, err)
 	assert.Equal(t, []string{"email"}, preview.DroppedKeys)
-	err = actor.SiteContactMergesCreate(t.Context(), &siteapi.SiteContactMergeInput{Choice: choice, Token: preview.Token}, siteapi.SiteContactMergesCreateParams(params))
+}
+
+// Bob takes Owen's address with how it was verified, by a press of Confirm in a Captured message, and
+// Owen's name, which Bob lacks.
+func TestSiteContactMergesCreateMovesTheChosenAddressAndFillsTheEmptyFields(t *testing.T) {
+	env := testhelper.Setup(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteContactMergesCreateParams{WorkspaceID: eid(fixtures.AcmeID), ContactID: eid(fixtures.ContactBobID)}
+	form := &siteapi.SiteContactMergeInput{
+		Choice: siteapi.SiteContactMergeChoice{OtherID: eid(fixtures.ContactOptedOutOfBroadcastsID), TakeEmail: true},
+		Token: mergeToken(t, env, fixtures.AcmeID, fixtures.ContactBobID,
+			contactmerge.Choice{OtherID: fixtures.ContactOptedOutOfBroadcastsID, TakeEmail: true}),
+	}
+
+	err := john.SiteContactMergesCreate(t.Context(), form, params)
+
 	require.NoError(t, err)
-	got, err := actor.SiteContactsGet(t.Context(), siteapi.SiteContactsGetParams(params))
+	bob := env.Unscoped.Contact.GetX(t.Context(), fixtures.ContactBobID)
+	assert.Equal(t, fixtures.ContactOptedOutOfBroadcastsEmail, bob.Email.String())
+	assert.Equal(t, new(emailverifiedvia.Person), bob.EmailVerifiedVia)
+	assert.True(t, bob.EmailVerifiedCaptured)
+	assert.Equal(t, new("Owen"), bob.FirstName)
+	otherExists := env.Unscoped.Contact.Query().Where(contact.ID(fixtures.ContactOptedOutOfBroadcastsID)).ExistX(t.Context())
+	assert.False(t, otherExists)
+}
+
+// The merge is recorded as the deletion of the other Contact.
+func TestSiteContactMergesCreateIsAudited(t *testing.T) {
+	env := testhelper.Setup(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteContactMergesCreateParams{WorkspaceID: eid(fixtures.AcmeID), ContactID: eid(fixtures.ContactBobID)}
+	form := &siteapi.SiteContactMergeInput{
+		Choice: siteapi.SiteContactMergeChoice{OtherID: eid(fixtures.ContactAliceID)},
+		Token:  mergeToken(t, env, fixtures.AcmeID, fixtures.ContactBobID, contactmerge.Choice{OtherID: fixtures.ContactAliceID}),
+	}
+
+	err := john.SiteContactMergesCreate(t.Context(), form, params)
+
 	require.NoError(t, err)
-	assert.Equal(t, fixtures.ContactTexterEmail, got.Email)
-	assert.Equal(t, proof, got.EmailVerification)
-	assert.Equal(t, "Tess", got.FirstName)
 	entries := env.AuditEntries(t, fixtures.AcmeID, auditaction.ContactDelete)
-	actions := auditActions(entries)
-	require.Equal(t, []auditaction.Action{auditaction.ContactDelete}, actions)
-	assert.Equal(t, string(choice.OtherID), entries[0].TargetID)
-	merged := env.Unscoped.Contact.Query().Where(contact.ID(fixtures.ContactTexterID)).ExistX(t.Context())
-	assert.False(t, merged)
+	require.Equal(t, []auditaction.Action{auditaction.ContactDelete}, auditActions(entries))
+	assert.Equal(t, testhelper.ID(fixtures.ContactAliceID), entries[0].TargetID)
 }
 
-func TestARegularMemberCannotPreviewOrMergeContacts(t *testing.T) {
+func TestSiteContactMergesPreviewIsRefusedToAMember(t *testing.T) {
 	env := testhelper.Setup(t)
-	actor := env.SiteActor(t, fixtures.MemberMaryEmail)
-	params := siteapi.SiteContactMergesPreviewParams{WorkspaceID: idStr(fixtures.AcmeID), ContactID: idStr(fixtures.ContactBobID)}
-	choice := siteapi.SiteContactMergeChoice{OtherID: idStr(fixtures.ContactAliceID)}
-	_, err := actor.SiteContactMergesPreview(t.Context(), &choice, params)
-	testhelper.SiteRefusal(t, err, http.StatusForbidden)
-	err = actor.SiteContactMergesCreate(t.Context(), &siteapi.SiteContactMergeInput{Choice: choice}, siteapi.SiteContactMergesCreateParams(params))
+	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
+	params := siteapi.SiteContactMergesPreviewParams{WorkspaceID: eid(fixtures.AcmeID), ContactID: eid(fixtures.ContactBobID)}
+	form := &siteapi.SiteContactMergeChoice{OtherID: eid(fixtures.ContactAliceID)}
+
+	_, err := mary.SiteContactMergesPreview(t.Context(), form, params)
+
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 }
 
-func TestAMergeRefusesAnEditSinceThePreview(t *testing.T) {
+func TestSiteContactMergesCreateIsRefusedToAMember(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	actor := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	params := siteapi.SiteContactMergesPreviewParams{WorkspaceID: idStr(fixtures.AcmeID), ContactID: idStr(fixtures.ContactBobID)}
-	choice := siteapi.SiteContactMergeChoice{OtherID: idStr(fixtures.ContactAliceID)}
-	preview, err := actor.SiteContactMergesPreview(ctx, &choice, params)
+	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
+	params := siteapi.SiteContactMergesCreateParams{WorkspaceID: eid(fixtures.AcmeID), ContactID: eid(fixtures.ContactBobID)}
+	form := &siteapi.SiteContactMergeInput{Choice: siteapi.SiteContactMergeChoice{OtherID: eid(fixtures.ContactAliceID)}}
+
+	err := mary.SiteContactMergesCreate(t.Context(), form, params)
+
+	testhelper.SiteRefusal(t, err, http.StatusForbidden)
+}
+
+// A merge is confirmed on what its preview showed: an edit of the Contact since refuses it.
+func TestSiteContactMergesCreateRefusesAnEditSinceThePreview(t *testing.T) {
+	env := testhelper.Setup(t)
+	token := mergeToken(t, env, fixtures.AcmeID, fixtures.ContactBobID, contactmerge.Choice{OtherID: fixtures.ContactAliceID})
+	// test writes: a sequence under test: the edit made after the preview is what the merge is refused for
+	_, err := testhelper.Module[*contacts.Module](env).Update(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.ContactBobID,
+		contacts.UpdateInput{Origin: createdvia.Manual, FirstName: patch.Set("Robert")})
 	require.NoError(t, err)
-	body := testhelper.SiteContactEdit(ctx, t, actor, fixtures.AcmeID, fixtures.ContactBobID, func(in *siteapi.SiteUpdateContactInput) {
-		in.FirstName = "Robert"
-	})
-	updated, err := actor.SiteContactsUpdate(ctx, body, siteapi.SiteContactsUpdateParams(params))
-	require.NoError(t, err)
-	assert.Equal(t, "Robert", updated.FirstName)
-	err = actor.SiteContactMergesCreate(ctx, &siteapi.SiteContactMergeInput{Choice: choice, Token: preview.Token}, siteapi.SiteContactMergesCreateParams(params))
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteContactMergesCreateParams{WorkspaceID: eid(fixtures.AcmeID), ContactID: eid(fixtures.ContactBobID)}
+	form := &siteapi.SiteContactMergeInput{Choice: siteapi.SiteContactMergeChoice{OtherID: eid(fixtures.ContactAliceID)}, Token: token}
+
+	err = john.SiteContactMergesCreate(t.Context(), form, params)
+
 	testhelper.SiteRefusal(t, err, http.StatusConflict)
-	aliceExists := env.Unscoped.Contact.Query().Where(contact.ID(fixtures.ContactAliceID)).ExistX(ctx)
+	aliceExists := env.Unscoped.Contact.Query().Where(contact.ID(fixtures.ContactAliceID)).ExistX(t.Context())
 	assert.True(t, aliceExists)
 }
 
-func TestMergeWebhookExportAndErasureFollowTheSurvivor(t *testing.T) {
+// The webhook of a merge names the Contact kept, and nothing of the other person's.
+func TestSiteContactMergesCreateIsDeliveredToTheWebhookEndpoint(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	actor := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
-	params := siteapi.SiteContactMergesPreviewParams{WorkspaceID: idStr(fixtures.InitechID), ContactID: idStr(fixtures.ContactBystanderID)}
-	choice := siteapi.SiteContactMergeChoice{OtherID: idStr(fixtures.ContactErasableID)}
-	preview, err := actor.SiteContactMergesPreview(ctx, &choice, params)
-	require.NoError(t, err)
-	err = actor.SiteContactMergesCreate(ctx, &siteapi.SiteContactMergeInput{Choice: choice, Token: preview.Token}, siteapi.SiteContactMergesCreateParams(params))
+	olga := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
+	params := siteapi.SiteContactMergesCreateParams{WorkspaceID: eid(fixtures.InitechID), ContactID: eid(fixtures.ContactBystanderID)}
+	form := &siteapi.SiteContactMergeInput{
+		Choice: siteapi.SiteContactMergeChoice{OtherID: eid(fixtures.ContactErasableID)},
+		Token:  mergeToken(t, env, fixtures.InitechID, fixtures.ContactBystanderID, contactmerge.Choice{OtherID: fixtures.ContactErasableID}),
+	}
+
+	err := olga.SiteContactMergesCreate(t.Context(), form, params)
+
 	require.NoError(t, err)
 	env.PerformEnqueuedJobs(t, jobs.WebhookEventArgs{})
-	delivery := env.Unscoped.WebhookDelivery.Query().Where(webhookdelivery.WebhookEndpointID(fixtures.WebhookInitechID), webhookdelivery.EventType(systemevent.ContactMerged)).OnlyX(ctx)
+	delivery := env.Unscoped.WebhookDelivery.Query().
+		Where(webhookdelivery.WebhookEndpointID(fixtures.WebhookInitechID), webhookdelivery.EventType(systemevent.ContactMerged)).OnlyX(t.Context())
 	assert.Equal(t, new(int64(fixtures.ContactBystanderID)), delivery.ContactID)
 	assert.NotContains(t, string(delivery.Body), fixtures.ContactErasableEmail)
 	assert.NotContains(t, string(delivery.Body), fixtures.ContactErasablePhone)
-	export, err := actor.SiteContactDataExportsCreate(ctx, siteapi.SiteContactDataExportsCreateParams(params))
+}
+
+// The Data export of the kept Contact holds the history of both.
+func TestSiteContactDataExportsCreateHoldsTheEventsOfAMergedContact(t *testing.T) {
+	env := testhelper.Setup(t)
+	mergedInto(t, env, fixtures.InitechID, fixtures.ContactBystanderID, fixtures.ContactErasableID, fixtures.InitechOwnerOlgaID)
+	olga := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
+	params := siteapi.SiteContactDataExportsCreateParams{WorkspaceID: eid(fixtures.InitechID), ContactID: eid(fixtures.ContactBystanderID)}
+
+	export, err := olga.SiteContactDataExportsCreate(t.Context(), params)
+
 	require.NoError(t, err)
 	doc := readSiteExport(t, export)
-	assert.True(t, slices.ContainsFunc(doc.Events, func(e siteapi.ContactExportEvent) bool { return testhelper.Key(e.ID) == fixtures.EventErasableCustomID }))
-	require.NoError(t, actor.SiteContactsDelete(ctx, siteapi.SiteContactsDeleteParams(params)))
-	eventExists := env.Unscoped.Event.Query().Where(event.ID(fixtures.EventErasableCustomID)).ExistX(ctx)
+	eventIDs := lo.Map(doc.Events, func(e siteapi.ContactExportEvent, _ int) int64 { return testhelper.Key(e.ID) })
+	assert.Contains(t, eventIDs, int64(fixtures.EventErasableCustomID))
+}
+
+// Liam's Recipient of a Broadcast both received is detached by the merge, and is still in the export of
+// the kept Contact, through its message.
+func TestSiteContactDataExportsCreateHoldsTheDetachedRecipientOfAMergedContact(t *testing.T) {
+	env := testhelper.Setup(t)
+	mergedInto(t, env, fixtures.AcmeID, fixtures.ContactEmmaID, fixtures.ContactLiamID, fixtures.OwnerJohnID)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteContactDataExportsCreateParams{WorkspaceID: eid(fixtures.AcmeID), ContactID: eid(fixtures.ContactEmmaID)}
+
+	export, err := john.SiteContactDataExportsCreate(t.Context(), params)
+
+	require.NoError(t, err)
+	doc := readSiteExport(t, export)
+	recipientIDs := lo.Map(doc.BroadcastRecipients, func(r siteapi.ContactExportBroadcastRecipient, _ int) int64 { return testhelper.Key(r.ID) })
+	assert.Contains(t, recipientIDs, int64(fixtures.BroadcastRecipientSentID))
+}
+
+// The erasure of the kept Contact removes the history the merge brought to it.
+func TestSiteContactsDeleteErasesTheHistoryOfAMergedContact(t *testing.T) {
+	env := testhelper.Setup(t)
+	mergedInto(t, env, fixtures.InitechID, fixtures.ContactBystanderID, fixtures.ContactErasableID, fixtures.InitechOwnerOlgaID)
+	olga := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
+	params := siteapi.SiteContactsDeleteParams{WorkspaceID: eid(fixtures.InitechID), ContactID: eid(fixtures.ContactBystanderID)}
+
+	err := olga.SiteContactsDelete(t.Context(), params)
+
+	require.NoError(t, err)
+	eventExists := env.Unscoped.Event.Query().Where(event.ID(fixtures.EventErasableCustomID)).ExistX(t.Context())
 	assert.False(t, eventExists)
-	confirmationExists := env.Unscoped.Confirmation.Query().Where(confirmation.ID(fixtures.ConfirmationErasableID)).ExistX(ctx)
+	confirmationExists := env.Unscoped.Confirmation.Query().Where(confirmation.ID(fixtures.ConfirmationErasableID)).ExistX(t.Context())
 	assert.False(t, confirmationExists)
 }
 
-func TestMergedExportIncludesTheDetachedRecipientThroughItsMessage(t *testing.T) {
+// The phone the merge dropped still refuses tracking: the erasure of the kept Contact leaves its hash.
+func TestSiteContactsDeleteHashesTheTrackingRefusalOfTheDroppedPhone(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	actor := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	params := siteapi.SiteContactMergesPreviewParams{WorkspaceID: idStr(fixtures.AcmeID), ContactID: idStr(fixtures.ContactEmmaID)}
-	choice := siteapi.SiteContactMergeChoice{OtherID: idStr(fixtures.ContactLiamID)}
-	preview, err := actor.SiteContactMergesPreview(ctx, &choice, params)
-	require.NoError(t, err)
-	err = actor.SiteContactMergesCreate(ctx, &siteapi.SiteContactMergeInput{Choice: choice, Token: preview.Token}, siteapi.SiteContactMergesCreateParams(params))
-	require.NoError(t, err)
-	export, err := actor.SiteContactDataExportsCreate(ctx, siteapi.SiteContactDataExportsCreateParams(params))
-	require.NoError(t, err)
-	doc := readSiteExport(t, export)
-	included := slices.ContainsFunc(doc.BroadcastRecipients, func(r siteapi.ContactExportBroadcastRecipient) bool {
-		return testhelper.Key(r.ID) == fixtures.BroadcastRecipientSentID
-	})
-	assert.True(t, included)
-}
+	mergedInto(t, env, fixtures.InitechID, fixtures.ContactErasableID, fixtures.ContactRefuserID, fixtures.InitechOwnerOlgaID)
+	olga := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
+	params := siteapi.SiteContactsDeleteParams{WorkspaceID: eid(fixtures.InitechID), ContactID: eid(fixtures.ContactErasableID)}
 
-func TestErasingTheSurvivorHashesTrackingRefusalsOnTheDroppedPhone(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	actor := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
-	params := siteapi.SiteContactMergesPreviewParams{WorkspaceID: idStr(fixtures.InitechID), ContactID: idStr(fixtures.ContactErasableID)}
-	choice := siteapi.SiteContactMergeChoice{OtherID: idStr(fixtures.ContactRefuserID)}
-	preview, err := actor.SiteContactMergesPreview(ctx, &choice, params)
+	err := olga.SiteContactsDelete(t.Context(), params)
+
 	require.NoError(t, err)
-	err = actor.SiteContactMergesCreate(ctx, &siteapi.SiteContactMergeInput{Choice: choice, Token: preview.Token}, siteapi.SiteContactMergesCreateParams(params))
-	require.NoError(t, err)
-	before := env.Unscoped.EngagementTrackingConsent.GetX(ctx, fixtures.TrackingRefuserSMSID)
-	assert.Equal(t, fixtures.ContactRefuserPhone, before.Destination)
-	require.NoError(t, actor.SiteContactsDelete(ctx, siteapi.SiteContactsDeleteParams(params)))
-	after := env.Unscoped.EngagementTrackingConsent.GetX(ctx, fixtures.TrackingRefuserSMSID)
-	assert.Equal(t, phone.Erased(fixtures.ContactRefuserPhone), after.Destination)
-	assert.Nil(t, after.ErasureContactID)
+	refusal := env.Unscoped.EngagementTrackingConsent.GetX(t.Context(), fixtures.TrackingRefuserSMSID)
+	assert.Equal(t, phone.Erased(fixtures.ContactRefuserPhone), refusal.Destination)
+	assert.Nil(t, refusal.ErasureContactID)
 }

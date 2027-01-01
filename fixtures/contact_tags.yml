@@ -207,6 +207,34 @@
 - workspace_id: 20
   contact_id: 20044
   tag_id: 20005
+# Erasing and its neighbours (see workspaces.yml): the Tag of their Segments.
+- workspace_id: 3100100
+  contact_id: 3100100
+  tag_id: 3100100
+- workspace_id: 3100100
+  contact_id: 3100101
+  tag_id: 3100100
+- workspace_id: 3100100
+  contact_id: 3100103
+  tag_id: 3100100
+- workspace_id: 3100110
+  contact_id: 3100110
+  tag_id: 3100110
+- workspace_id: 3100120
+  contact_id: 3100120
+  tag_id: 3100120
+- workspace_id: 3100130
+  contact_id: 3100130
+  tag_id: 3100130
+- workspace_id: 3100140
+  contact_id: 3100140
+  tag_id: 3100140
+- workspace_id: 3100140
+  contact_id: 3100141
+  tag_id: 3100140
+- workspace_id: 3100150
+  contact_id: 3100150
+  tag_id: 3100150
 # Duff (workspace 94): filter-vip on both VIPs, filter-beta on the German one.
 - workspace_id: 94
   contact_id: 7700

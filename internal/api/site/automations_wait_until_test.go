@@ -4,9 +4,11 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/brianvoe/gofakeit/v7"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/automation"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -14,93 +16,92 @@ import (
 
 const waitUntilStepID = "6c1f3a2e-8d4b-4e5f-9a7c-1b2d3e4f5a11"
 
-// createWaitUntil creates an Automation in Acme whose root path holds the Wait until written as
-// doc.
-func createWaitUntil(t *testing.T, c *siteapi.Client, doc string) (*siteapi.SiteAutomationResource, error) {
-	t.Helper()
-	// test writes: creating the wait-until Automation is the operation under test: every caller asserts what it keeps or the refusal of a malformed step
-	return c.SiteAutomationsCreate(t.Context(), &siteapi.CreateAutomationInput{
-		Name: "Mornings", Trigger: testhelper.SiteTrigger("signup"),
-		Steps: testhelper.SitePathEdit(testhelper.SiteWaitUntil(t, doc)),
-	}, siteapi.SiteAutomationsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
+// A Wait until (ADR 0126) is stored as it was written, by time of day or by a Contact's date.
+func TestSiteAutomationsCreateKeepsAWaitUntil(t *testing.T) {
+	for name, until := range map[string]string{
+		"time of day": `{"form":"time_of_day","localTime":"10:00","weekdays":["tuesday"]}`,
+		"date":        `{"form":"date","field":{"kind":"customField","key":"trial_ends_at"},"recurrence":"yearly","offsetDays":-3,"localTime":"10:00"}`,
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+			params := siteapi.SiteAutomationsCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
+			written := `{"id":"` + waitUntilStepID + `","type":"wait_until","until":` + until + `}`
+			form := fakeNewAutomationForm(gofakeit.New(1))
+			form.Steps = testhelper.SitePathEdit(testhelper.SiteWaitUntil(t, written))
+
+			created, err := john.SiteAutomationsCreate(t.Context(), form, params)
+
+			require.NoError(t, err)
+			steps := created.Draft.Value.Steps.Steps
+			require.Equal(t, []siteapi.AutomationStepSumType{siteapi.WaitUntilStepAutomationStepSum}, stepTypes(steps))
+			stored := testhelper.JSONOf(t, &steps[0].OneOf.WaitUntilStep)
+			assert.JSONEq(t, written, stored)
+		})
+	}
 }
 
-// A Wait until round-trips through /ui (ADR 0126): read, sent back as read and read again, it is
-// the Step that was written.
-func TestSiteAutomationKeepsAWaitUntilThroughASaveOfWhatWasRead(t *testing.T) {
+// drafteryWaitsPath is the path of the fixture Automation that holds every kind of wait, as /ui
+// writes and reads it.
+const drafteryWaitsPath = `{"id":"35000030-0000-4000-8000-000000000001","steps":[
+	{"id":"35000030-0000-4000-8000-000000000002","type":"wait_for_event","name":"purchase","timeoutSeconds":259200,
+		"awaits":{"kind":"event","matchers":[{"selection":{"kind":"customer","action":"order.created"},"filter":{"kind":"group","combinator":"and","entries":[
+			{"kind":"property","key":"total","test":{"kind":"number","operator":"gt","value":100}}]}}]},
+		"arrived":{"id":"35000030-0000-4000-8000-000000000003","steps":[{"id":"35000030-0000-4000-8000-000000000004","type":"apply_tag","tag":"buyer"}]},
+		"timedOut":{"id":"35000030-0000-4000-8000-000000000005","steps":[]}},
+	{"id":"35000030-0000-4000-8000-000000000006","type":"wait_until","until":{"form":"time_of_day","localTime":"10:00","weekdays":["tuesday"]}},
+	{"id":"35000030-0000-4000-8000-000000000007","type":"wait_until","until":{"form":"date","field":{"kind":"birthday"},"recurrence":"yearly","offsetDays":-3,"localTime":"10:00"}},
+	{"id":"35000030-0000-4000-8000-000000000008","type":"end"}]}`
+
+// A Wait for event, a Wait until and an End sent back as they were read (ADR 0124, ADR 0126) are the
+// Steps the draft holds: the save changes nothing, and the revision stays.
+func TestSiteAutomationsUpdateWithTheStoredWaitsIsNoChange(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	workspaceID := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
-	written := `{"id":"` + waitUntilStepID + `","type":"wait_until",` +
-		`"until":{"form":"time_of_day","localTime":"10:00","weekdays":["tuesday"]}}`
-	created, err := createWaitUntil(t, c, written)
-	require.NoError(t, err)
+	dora := env.SiteActor(t, fixtures.DrafteryOwnerDoraEmail)
+	params := siteapi.SiteAutomationsUpdateParams{WorkspaceID: eid(fixtures.DrafteryID), AutomationID: eid(fixtures.AutomationDrafteryWaitsID)}
+	form := &siteapi.SiteUpdateAutomationInput{
+		Steps: siteapi.NewOptAutomationPathInput(testhelper.ConditionInput[siteapi.AutomationPathInput](t, drafteryWaitsPath)),
+	}
 
-	_, err = c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{
-		Steps: siteapi.NewOptAutomationPathInput(testhelper.Resend[siteapi.AutomationPathInput](t, &created.Draft.Value.Steps)),
-	}, siteapi.SiteAutomationsUpdateParams{WorkspaceID: workspaceID, AutomationID: created.ID})
-	require.NoError(t, err)
-	got, err := c.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceID: workspaceID, AutomationID: created.ID})
-	require.NoError(t, err)
+	saved, err := dora.SiteAutomationsUpdate(t.Context(), form, params)
 
-	steps := got.Draft.Value.Steps.Steps
-	ids := siteStepIDs(got.Draft.Value.Steps)
-	require.Equal(t, []string{waitUntilStepID}, ids)
-	require.Equal(t, siteapi.WaitUntilStepAutomationStepSum, steps[0].OneOf.Type)
-	stored := testhelper.JSONOf(t, &steps[0].OneOf.WaitUntilStep)
-	assert.JSONEq(t, written, stored)
+	require.NoError(t, err)
+	stored := testhelper.JSONOf(t, &saved.Draft.Value.Steps)
+	assert.JSONEq(t, drafteryWaitsPath, stored)
+	assert.Equal(t, siteapi.Revision(1), saved.Revision)
 }
 
-// A local time not written HH:MM is refused by the contract (400); a repeated weekday by the save
-// (400), naming the Step.
-func TestSiteAutomationRefusesAMalformedWaitUntil(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+// A Wait until that cannot be kept refuses the save, naming the Step and the field of it, where the
+// frontend shows the reason under the input.
+func TestSiteAutomationsCreateRefusesAWaitUntil(t *testing.T) {
+	for name, tc := range map[string]struct {
+		until, named string
+		fields       map[string]string
+	}{
+		"on a repeated weekday": {
+			`{"form":"time_of_day","localTime":"09:00","weekdays":["friday","friday"]}`, "(wait_until)",
+			map[string]string{"steps.steps[0]": `repeated weekday: "friday"`},
+		},
+		"on an unknown Custom field": {
+			`{"form":"date","field":{"kind":"customField","key":"renews_on"},"recurrence":"yearly","offsetDays":0,"localTime":"10:00"}`, "renews_on",
+			map[string]string{"steps.steps[0].until.field": `the Workspace has no Custom field "renews_on"`},
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+			params := siteapi.SiteAutomationsCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
+			form := fakeNewAutomationForm(gofakeit.New(1))
+			form.Steps = testhelper.SitePathEdit(testhelper.SiteWaitUntil(t, `{"id":"`+waitUntilStepID+`","type":"wait_until","until":`+tc.until+`}`))
 
-	_, malformed := createWaitUntil(t, c, `{"type":"wait_until","until":{"form":"time_of_day","localTime":"9:00"}}`)
-	_, repeated := createWaitUntil(t, c, `{"id":"`+waitUntilStepID+`","type":"wait_until",`+
-		`"until":{"form":"time_of_day","localTime":"09:00","weekdays":["friday","friday"]}}`)
+			_, err := john.SiteAutomationsCreate(t.Context(), form, params)
 
-	testhelper.SiteRefusal(t, malformed, http.StatusBadRequest)
-	refused := testhelper.SiteRefusal(t, repeated, http.StatusBadRequest)
-	detail := testhelper.SiteMessage(refused)
-	assert.Contains(t, detail, waitUntilStepID)
-	assert.Contains(t, detail, "(wait_until)")
-}
-
-// A Wait until on a date round-trips through /ui as the frontend sends back what it read (ADR
-// 0126); one naming a Custom field the catalogue lacks is refused by the save (400), naming the
-// Step.
-func TestSiteAutomationKeepsAWaitUntilOnADateAndRefusesAnUnknownField(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	workspaceID := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
-	written := `{"id":"` + waitUntilStepID + `","type":"wait_until",` +
-		`"until":{"form":"date","field":{"kind":"customField","key":"trial_ends_at"},"recurrence":"yearly","offsetDays":-3,"localTime":"10:00"}}`
-	created, err := createWaitUntil(t, c, written)
-	require.NoError(t, err)
-
-	_, err = c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{
-		Steps: siteapi.NewOptAutomationPathInput(testhelper.Resend[siteapi.AutomationPathInput](t, &created.Draft.Value.Steps)),
-	}, siteapi.SiteAutomationsUpdateParams{WorkspaceID: workspaceID, AutomationID: created.ID})
-	require.NoError(t, err)
-	got, err := c.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceID: workspaceID, AutomationID: created.ID})
-	require.NoError(t, err)
-	_, unknown := createWaitUntil(t, c, `{"id":"`+waitUntilStepID+`","type":"wait_until",`+
-		`"until":{"form":"date","field":{"kind":"customField","key":"renews_on"},"recurrence":"yearly","offsetDays":0,"localTime":"10:00"}}`)
-
-	steps := got.Draft.Value.Steps.Steps
-	ids := siteStepIDs(got.Draft.Value.Steps)
-	require.Equal(t, []string{waitUntilStepID}, ids)
-	stored := testhelper.JSONOf(t, &steps[0].OneOf.WaitUntilStep)
-	assert.JSONEq(t, written, stored)
-	refused := testhelper.SiteRefusal(t, unknown, http.StatusBadRequest)
-	detail := testhelper.SiteMessage(refused)
-	assert.Contains(t, detail, waitUntilStepID)
-	assert.Contains(t, detail, "renews_on")
-	// Placed at the field of the Step it is about, where the frontend shows it under the input, it says
-	// why alone.
-	assert.Equal(t, map[string]string{"steps.steps[0].until.field": `the Workspace has no Custom field "renews_on"`}, map[string]string(refused.Fields))
+			refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+			assert.Contains(t, testhelper.SiteMessage(refused), waitUntilStepID)
+			assert.Contains(t, testhelper.SiteMessage(refused), tc.named)
+			assert.Equal(t, tc.fields, map[string]string(refused.Fields))
+			stored := env.Unscoped.Automation.Query().Where(automation.Name(string(form.Name))).IDsX(t.Context())
+			assert.Empty(t, stored)
+		})
+	}
 }

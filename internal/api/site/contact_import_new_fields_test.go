@@ -4,13 +4,16 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/brianvoe/gofakeit/v7"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/customfield"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
 	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
 )
 
@@ -24,69 +27,74 @@ func newFieldColumn(key, label string, t siteapi.CustomFieldType, format siteapi
 
 // A column mapped to a new datetime field read day first: the run creates the field with its label
 // and type, stores the dates it reads, and drops and reports the one it cannot read.
-func TestAContactImportCreatesANewCustomFieldOfTheChosenType(t *testing.T) {
+func TestSiteContactImportsRunCreatesANewCustomFieldOfTheChosenType(t *testing.T) {
 	env := testhelper.Setup(t)
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	imp := uploaded(t, owner, "email,joined\nann@example.com,05/03/2024\nzed@example.com,2024-13-45\n")
-	in := mappingInput(t, imp)
-	in.Columns[1] = newFieldColumn("joined_on", "Joined on", siteapi.CustomFieldTypeDatetime, siteapi.NewNilContactImportDateFormat(siteapi.ContactImportDateFormatDdSlashMmSlashYyyy))
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	imp := readyImport(t, env, fixtures.AcmeOwnerMembershipID, "email,joined\nann@example.com,05/03/2024\nzed@example.com,2024-13-45\n", mappedColumns(
+		csvimport.Column{Kind: csvimport.KindKey, Key: fieldname.Email},
+		csvimport.Column{Kind: csvimport.KindNewCustomField, Key: "joined_on", Label: "Joined on", FieldType: string(customfieldtype.Datetime), DateFormat: csvimport.DateDMYSlash},
+	))
+	params := siteapi.SiteContactImportsRunParams{WorkspaceID: eid(fixtures.AcmeID), ImportID: eid(imp.Import.ID)}
 
-	done := runImport(t, env, owner, imp, in)
-	field, err := env.DB.Scoped(fixtures.AcmeID).CustomField().Query().Where(customfield.Key("joined_on")).Only(t.Context())
+	_, err := john.SiteContactImportsRun(t.Context(), params)
+
 	require.NoError(t, err)
-	ann := contactByEmail(t, env, "ann@example.com")
-	bob := contactByEmail(t, env, "zed@example.com")
-
+	done := endedImport(t, env, imp)
+	assert.Equal(t, 2, done.Import.Created)
+	assert.Equal(t, 1, done.Import.Dropped)
+	assert.Equal(t, 1, done.ReportRows, "the value not read is reported")
+	field := env.DB.Scoped(fixtures.AcmeID).CustomField().Query().Where(customfield.Key("joined_on")).OnlyX(t.Context())
 	assert.Equal(t, "Joined on", field.Name)
 	assert.Equal(t, customfieldtype.Datetime, field.Type)
-	assert.Equal(t, siteapi.ContactImportCounts{Processed: 2, Created: 2, Dropped: 1}, done.Counts)
+	ann := contactByEmail(t, env, "ann@example.com")
+	zed := contactByEmail(t, env, "zed@example.com")
 	assert.Equal(t, "2024-03-05", ann.CustomFields["joined_on"], "read day first")
-	assert.NotContains(t, bob.CustomFields, "joined_on")
-	assert.Equal(t, int32(1), done.ReportRows, "the value not read is reported")
-	assert.Equal(t, siteapi.ContactImportNewCustomFieldColumnKindNewCustomField, done.Mapping.Columns[1].OneOf.ContactImportNewCustomFieldColumn.Kind)
+	assert.NotContains(t, zed.CustomFields, "joined_on")
 }
 
 // A new field's key the Workspace has a field of already is refused when the mapping is saved: the
-// Member maps the column to that field instead.
-func TestAContactImportRefusesANewCustomFieldOfAKeyTaken(t *testing.T) {
-	env := testhelper.Setup(t)
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	imp := uploaded(t, owner, "email,plan\nann@example.com,gold\n")
-	in := mappingInput(t, imp)
-	in.Columns[1] = newFieldColumn(fixtures.CustomFieldAcmePlanKey, "Plan", siteapi.CustomFieldTypeString, siteapi.NilContactImportDateFormat{Null: true})
-	padded := mappingInput(t, imp)
-	padded.Columns[1] = newFieldColumn(" "+fixtures.CustomFieldAcmePlanKey+" ", "Plan", siteapi.CustomFieldTypeString, siteapi.NilContactImportDateFormat{Null: true})
+// Member maps the column to that field instead. The key is read without its spaces.
+func TestSiteContactImportsSaveMappingRefusesANewCustomFieldOfAKeyTaken(t *testing.T) {
+	for name, key := range map[string]string{
+		"as it is": fixtures.CustomFieldAcmePlanKey,
+		"padded":   " " + fixtures.CustomFieldAcmePlanKey + " ",
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+			imp := uploadedImport(t, env, fixtures.AcmeOwnerMembershipID, "email,plan\nann@example.com,gold\n")
+			params := siteapi.SiteContactImportsSaveMappingParams{WorkspaceID: eid(fixtures.AcmeID), ImportID: eid(imp.Import.ID)}
+			form := fakeImportMappingForm(gofakeit.New(1), emailColumn(), newFieldColumn(key, "Plan", siteapi.CustomFieldTypeString, noDateFormat))
 
-	_, err := saveMapping(t, owner, imp, in)
-	_, paddedErr := saveMapping(t, owner, imp, padded)
+			_, err := john.SiteContactImportsSaveMapping(t.Context(), form, params)
 
-	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
-	assert.Contains(t, testhelper.SiteMessage(refused), fixtures.CustomFieldAcmePlanKey)
-	testhelper.SiteRefusal(t, paddedErr, http.StatusConflict, "a key is read without its spaces")
+			refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
+			assert.Contains(t, testhelper.SiteMessage(refused), fixtures.CustomFieldAcmePlanKey)
+		})
+	}
 }
 
 // The preview reads a new field's column in its chosen type before any field exists, counts the
 // fields the run would create, and creates none.
-func TestAContactImportPreviewCountsTheNewCustomFields(t *testing.T) {
+func TestSiteContactImportsPreviewCountsTheNewCustomFields(t *testing.T) {
 	env := testhelper.Setup(t)
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	imp := uploaded(t, owner, "email,score,vip\nann@example.com,abc,yes\n")
-	in := mappingInput(t, imp)
-	in.Columns[1] = newFieldColumn("score", "Score", siteapi.CustomFieldTypeNumber, siteapi.NilContactImportDateFormat{Null: true})
-	in.Columns[2] = newFieldColumn("vip", "VIP", siteapi.CustomFieldTypeBool, siteapi.NilContactImportDateFormat{Null: true})
-	_, err := saveMapping(t, owner, imp, in)
-	require.NoError(t, err)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	imp := readyImport(t, env, fixtures.AcmeOwnerMembershipID, "email,score,vip\nann@example.com,abc,yes\n", mappedColumns(
+		csvimport.Column{Kind: csvimport.KindKey, Key: fieldname.Email},
+		csvimport.Column{Kind: csvimport.KindNewCustomField, Key: "score", Label: "Score", FieldType: string(customfieldtype.Number)},
+		csvimport.Column{Kind: csvimport.KindNewCustomField, Key: "vip", Label: "VIP", FieldType: string(customfieldtype.Bool)},
+	))
+	params := siteapi.SiteContactImportsPreviewParams{WorkspaceID: eid(fixtures.AcmeID), ImportID: eid(imp.Import.ID)}
 
-	preview, err := owner.SiteContactImportsPreview(t.Context(), siteapi.SiteContactImportsPreviewParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), ImportID: imp.ID})
-	require.NoError(t, err)
-	created, err := env.DB.Scoped(fixtures.AcmeID).CustomField().Query().Where(customfield.KeyIn("score", "vip")).IDs(t.Context())
-	require.NoError(t, err)
+	preview, err := john.SiteContactImportsPreview(t.Context(), params)
 
+	require.NoError(t, err)
 	assert.Equal(t, int32(2), preview.NewCustomFields)
 	rowNumbers := previewRowNumbers(preview.Rows)
 	require.Equal(t, []int32{1}, rowNumbers)
 	dropped := issueReasons(preview.Rows[0].Dropped)
-	require.Equal(t, []siteapi.ContactImportIssueReason{siteapi.ContactImportIssueReasonNotNumber}, dropped)
+	assert.Equal(t, []siteapi.ContactImportIssueReason{siteapi.ContactImportIssueReasonNotNumber}, dropped)
 	assert.True(t, preview.Rows[0].Refusal.Null)
+	created := env.DB.Scoped(fixtures.AcmeID).CustomField().Query().Where(customfield.KeyIn("score", "vip")).IDsX(t.Context())
 	assert.Empty(t, created, "a preview writes nothing")
 }

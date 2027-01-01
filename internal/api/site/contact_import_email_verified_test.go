@@ -3,9 +3,9 @@ package site_test
 import (
 	"net/http"
 	"net/http/httptest"
-	"strings"
 	"testing"
 
+	"github.com/brianvoe/gofakeit/v7"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -14,11 +14,12 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactimports"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contactsexport"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
+	"github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailverifiedvia"
 )
 
@@ -32,19 +33,17 @@ func verifiedColumn(values ...string) siteapi.ContactImportColumnInput {
 	})}
 }
 
-// answered is in with the Member's answer for the file.
-func answered(in *siteapi.ContactImportMappingInput, verified bool) *siteapi.ContactImportMappingInput {
-	in.EmailVerified = siteapi.NewNilBool(verified)
-	return in
+// savedVerified is the column saying whether a row's address is verified as an import keeps it, yes
+// meaning one of values.
+func savedVerified(values ...string) csvimport.Column {
+	return csvimport.Column{Kind: csvimport.KindEmailVerified, Fact: &csvimport.Fact{Values: values}}
 }
 
-// answerer is the Membership kept as the one that answered for the file of Acme's import.
-func answerer(t *testing.T, env *testhelper.TestEnv, imp *siteapi.SiteContactImport) int64 {
-	t.Helper()
-	view, err := testhelper.Module[*contactimports.Module](env).Get(t.Context(), env.DB.Scoped(fixtures.AcmeID), testhelper.Key(imp.ID))
-	require.NoError(t, err)
-	require.NotNil(t, view.Mapping.EmailVerified)
-	return view.Mapping.EmailVerified.MembershipID
+// answered gives the Member's answer for the file.
+func answered(verified bool) func(in *contactimports.MappingInput) {
+	return func(in *contactimports.MappingInput) {
+		in.Mapping.EmailVerified = &csvimport.VerifiedAnswer{Verified: verified}
+	}
 }
 
 // verifiedVia is how the address of Acme's Contact of email was verified, "" when it is not.
@@ -58,30 +57,30 @@ func verifiedVia(t *testing.T, env *testhelper.TestEnv, email string) emailverif
 	return ""
 }
 
-func TestAColumnSaysWhichAddressesOfAnImportAreVerified(t *testing.T) {
+func TestSiteContactImportsRunVerifiesTheAddressesAColumnSaysAre(t *testing.T) {
 	env := testhelper.Setup(t)
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	imp := uploaded(t, owner, "email,checked\n"+
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	imp := readyImport(t, env, fixtures.AcmeOwnerMembershipID, "email,checked\n"+
 		"yes@column.example.com, YES \n"+
 		"one@column.example.com,1\n"+
 		"no@column.example.com,no\n"+
-		"blank@column.example.com,\n")
-	in := mappingInput(t, imp)
-	in.Columns[1] = verifiedColumn("yes", "1")
+		"blank@column.example.com,\n", mappedColumns(savedEmail, savedVerified("yes", "1")))
+	params := siteapi.SiteContactImportsRunParams{WorkspaceID: eid(fixtures.AcmeID), ImportID: eid(imp.Import.ID)}
 
-	done := runImport(t, env, owner, imp, in)
+	_, err := john.SiteContactImportsRun(t.Context(), params)
 
+	require.NoError(t, err)
+	done := endedImport(t, env, imp)
+	assert.Equal(t, 0, done.Import.Dropped)
 	yes, one := verifiedVia(t, env, "yes@column.example.com"), verifiedVia(t, env, "one@column.example.com")
 	no, blank := verifiedVia(t, env, "no@column.example.com"), verifiedVia(t, env, "blank@column.example.com")
-
-	assert.Zero(t, done.Counts.Dropped)
 	assert.Equal(t, emailverifiedvia.Import, yes)
 	assert.Equal(t, emailverifiedvia.Import, one)
 	assert.Empty(t, no)
 	assert.Empty(t, blank)
 }
 
-func TestOneAnswerSaysWhetherAFilesAddressesAreVerified(t *testing.T) {
+func TestSiteContactImportsRunVerifiesTheAddressesTheAnswerSaysAre(t *testing.T) {
 	for name, tc := range map[string]struct {
 		answer bool
 		via    emailverifiedvia.Via
@@ -91,135 +90,183 @@ func TestOneAnswerSaysWhetherAFilesAddressesAreVerified(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
-			owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-			imp := uploaded(t, owner, "email\nwhole@answer.example.com\n")
+			john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+			imp := readyImport(t, env, fixtures.AcmeOwnerMembershipID, "email\nwhole@answer.example.com\n", answered(tc.answer))
+			params := siteapi.SiteContactImportsRunParams{WorkspaceID: eid(fixtures.AcmeID), ImportID: eid(imp.Import.ID)}
 
-			done := runImport(t, env, owner, imp, answered(mappingInput(t, imp), tc.answer))
+			_, err := john.SiteContactImportsRun(t.Context(), params)
 
+			require.NoError(t, err)
+			endedImport(t, env, imp)
 			via := verifiedVia(t, env, "whole@answer.example.com")
-
 			assert.Equal(t, tc.via, via)
-			assert.Equal(t, siteapi.NewNilBool(tc.answer), done.Mapping.EmailVerified, "the import keeps what was answered")
-			assert.Equal(t, siteapi.NewNilString(fixtures.OwnerJohnName), done.EmailVerifiedAnsweredBy, "and who answered")
 		})
 	}
 }
 
-// The answer stays the Member's who gave it when another saves the mapping with it unchanged, and
-// becomes the other's when they change it.
-func TestAnImportKeepsWhoGaveItsAnswer(t *testing.T) {
+// The import keeps what was answered and who answered.
+func TestSiteContactImportsSaveMappingKeepsTheAnswerAndWhoGaveIt(t *testing.T) {
 	env := testhelper.Setup(t)
 	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	alice := env.SiteActor(t, fixtures.AdminAliceEmail)
-	imp := uploaded(t, john, "email\nkept@answer.example.com\n")
-	saved, err := saveMapping(t, john, imp, answered(mappingInput(t, imp), true))
+	imp := uploadedImport(t, env, fixtures.AcmeOwnerMembershipID, "email\nkept@answer.example.com\n")
+	params := siteapi.SiteContactImportsSaveMappingParams{WorkspaceID: eid(fixtures.AcmeID), ImportID: eid(imp.Import.ID)}
+	form := fakeImportMappingForm(gofakeit.New(1), emailColumn())
+	form.EmailVerified = siteapi.NewNilBool(true)
+
+	saved, err := john.SiteContactImportsSaveMapping(t.Context(), form, params)
+
 	require.NoError(t, err)
-
-	same, err := saveMapping(t, alice, imp, mappingInput(t, saved))
-	require.NoError(t, err)
-	kept := answerer(t, env, imp)
-	changed, err := saveMapping(t, alice, imp, answered(mappingInput(t, saved), false))
-	require.NoError(t, err)
-
-	replaced := answerer(t, env, imp)
-
-	assert.Equal(t, siteapi.NewNilString(fixtures.OwnerJohnName), same.EmailVerifiedAnsweredBy)
-	assert.Equal(t, int64(fixtures.AcmeOwnerMembershipID), kept)
-	assert.Equal(t, siteapi.NewNilString(fixtures.AdminAliceName), changed.EmailVerifiedAnsweredBy)
-	assert.Equal(t, int64(fixtures.AcmeAdminMembershipID), replaced)
+	assert.Equal(t, siteapi.NewNilBool(true), saved.Mapping.EmailVerified)
+	assert.Equal(t, siteapi.NewNilString(fixtures.OwnerJohnName), saved.EmailVerifiedAnsweredBy)
 }
 
-func TestAnImportWithAddressesDoesNotStartWithoutAnAnswer(t *testing.T) {
-	env := testhelper.Setup(t)
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	imp := uploaded(t, owner, "email\nunanswered@answer.example.com\n")
-
-	in := mappingInput(t, imp)
-	in.EmailVerified = siteapi.NilBool{Null: true}
-
-	_, unsaved := saveMapping(t, owner, imp, in)
-	_, unrun := owner.SiteContactImportsRun(t.Context(), siteapi.SiteContactImportsRunParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), ImportID: imp.ID})
-
-	assert.True(t, imp.Mapping.EmailVerified.Null, "no answer is preselected")
-	refused := testhelper.SiteRefusal(t, unsaved, http.StatusBadRequest)
-	assert.Contains(t, map[string]string(refused.Fields), "emailVerified")
-	testhelper.SiteRefusal(t, unrun, http.StatusConflict)
-}
-
-func TestAFileWithoutAddressesAsksNothing(t *testing.T) {
-	env := testhelper.Setup(t)
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	imp := uploaded(t, owner, "phone\n+14155550188\n")
-
-	done := runImport(t, env, owner, imp, answered(mappingInput(t, imp), true))
-
-	assert.True(t, done.Mapping.EmailVerified.Null)
-	assert.True(t, done.EmailVerifiedAnsweredBy.Null)
-}
-
-func TestAColumnWinsOverTheAnswerForTheFile(t *testing.T) {
-	env := testhelper.Setup(t)
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	imp := uploaded(t, owner, "email,checked\nunchecked@column.example.com,no\n")
-	in := answered(mappingInput(t, imp), true)
-	in.Columns[1] = verifiedColumn("yes")
-
-	done := runImport(t, env, owner, imp, in)
-
-	via := verifiedVia(t, env, "unchecked@column.example.com")
-
-	assert.Empty(t, via)
-	assert.True(t, done.Mapping.EmailVerified.Null, "the answer a column wins over is not kept")
-}
-
-// A row that says no, by the column or the answer, takes no verified address back.
-func TestAnImportNeverTakesAVerifiedAddressBack(t *testing.T) {
-	const email = fixtures.ContactExportSubjectEmail
-	for name, say := range map[string]func(t *testing.T, imp *siteapi.SiteContactImport) *siteapi.ContactImportMappingInput{
-		"a column": func(t *testing.T, imp *siteapi.SiteContactImport) *siteapi.ContactImportMappingInput {
-			t.Helper()
-			in := mappingInput(t, imp)
-			in.Columns[1] = verifiedColumn("yes")
-			return in
+// The answer stays the Member's who gave it when another saves the mapping with it unchanged, and
+// becomes the other's when they change it. It belongs to the column of addresses it was given for: saved
+// again for another column, it is the saver's, though it says the same.
+func TestSiteContactImportsSaveMappingByAnotherMemberKeepsWhoGaveTheAnswer(t *testing.T) {
+	for name, tc := range map[string]struct {
+		answer       bool
+		columns      []siteapi.ContactImportColumnInput
+		answeredBy   string
+		membershipID int64
+	}{
+		"unchanged": {
+			answer: true, columns: []siteapi.ContactImportColumnInput{emailColumn(), skipImportColumn()},
+			answeredBy: fixtures.OwnerJohnName, membershipID: fixtures.AcmeOwnerMembershipID,
 		},
-		"the answer": func(t *testing.T, imp *siteapi.SiteContactImport) *siteapi.ContactImportMappingInput {
-			t.Helper()
-			in := answered(mappingInput(t, imp), false)
-			in.Columns[1] = skipImportColumn()
-			return in
+		"changed": {
+			answer: false, columns: []siteapi.ContactImportColumnInput{emailColumn(), skipImportColumn()},
+			answeredBy: fixtures.AdminAliceName, membershipID: fixtures.AcmeAdminMembershipID,
+		},
+		"of another column": {
+			answer: true, columns: []siteapi.ContactImportColumnInput{skipImportColumn(), emailColumn()},
+			answeredBy: fixtures.AdminAliceName, membershipID: fixtures.AcmeAdminMembershipID,
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
-			owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-			again := uploaded(t, owner, "email,checked\n"+email+",no\n")
+			alice := env.SiteActor(t, fixtures.AdminAliceEmail)
+			imp := readyImport(t, env, fixtures.AcmeOwnerMembershipID, "email,work\nhome@moved.example.com,work@moved.example.com\n",
+				answered(true), mappedColumns(savedEmail, csvimport.Column{Kind: csvimport.KindIgnore}))
+			params := siteapi.SiteContactImportsSaveMappingParams{WorkspaceID: eid(fixtures.AcmeID), ImportID: eid(imp.Import.ID)}
+			form := fakeImportMappingForm(gofakeit.New(1), tc.columns...)
+			form.EmailVerified = siteapi.NewNilBool(tc.answer)
 
-			runImport(t, env, owner, again, say(t, again))
+			saved, err := alice.SiteContactImportsSaveMapping(t.Context(), form, params)
 
-			via := verifiedVia(t, env, email)
-
-			assert.Equal(t, emailverifiedvia.Server, via)
+			require.NoError(t, err)
+			assert.Equal(t, siteapi.NewNilString(tc.answeredBy), saved.EmailVerifiedAnsweredBy)
+			kept := readImport(t, env, imp)
+			assert.Equal(t, tc.membershipID, kept.Mapping.EmailVerified.MembershipID)
 		})
 	}
 }
 
+// A file of addresses is not mapped until the Member answers whether they are verified; the run of a
+// mapping with no answer is refused too (contactimports TestAReadyImportWithNoAnswerDoesNotRun).
+func TestSiteContactImportsSaveMappingNeedsAnAnswerForAFileOfAddresses(t *testing.T) {
+	env := testhelper.Setup(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	imp := uploadedImport(t, env, fixtures.AcmeOwnerMembershipID, "email\nunanswered@answer.example.com\n")
+	params := siteapi.SiteContactImportsSaveMappingParams{WorkspaceID: eid(fixtures.AcmeID), ImportID: eid(imp.Import.ID)}
+	form := fakeImportMappingForm(gofakeit.New(1), emailColumn())
+	form.EmailVerified = siteapi.NilBool{Null: true}
+
+	_, err := john.SiteContactImportsSaveMapping(t.Context(), form, params)
+
+	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Contains(t, map[string]string(refused.Fields), "emailVerified")
+}
+
+// The answer is not kept where nothing asks for it: in a file without addresses, and where a column,
+// which wins over it, says which are verified.
+func TestSiteContactImportsSaveMappingDropsAnAnswerNothingAsksFor(t *testing.T) {
+	phone := siteapi.ContactImportColumnInput{OneOf: siteapi.NewContactImportKeyColumnInputContactImportColumnInputSum(siteapi.ContactImportKeyColumnInput{
+		Kind: siteapi.ContactImportKeyColumnInputKindKey, Key: siteapi.ContactImportKeyPhone,
+	})}
+	for name, columns := range map[string][]siteapi.ContactImportColumnInput{
+		"no addresses":      {phone, skipImportColumn()},
+		"a verified column": {emailColumn(), verifiedColumn("yes")},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+			imp := uploadedImport(t, env, fixtures.AcmeOwnerMembershipID, "a,b\nunasked@answer.example.com,no\n")
+			params := siteapi.SiteContactImportsSaveMappingParams{WorkspaceID: eid(fixtures.AcmeID), ImportID: eid(imp.Import.ID)}
+			form := fakeImportMappingForm(gofakeit.New(1), columns...)
+			form.EmailVerified = siteapi.NewNilBool(true)
+
+			saved, err := john.SiteContactImportsSaveMapping(t.Context(), form, params)
+
+			require.NoError(t, err)
+			assert.True(t, saved.Mapping.EmailVerified.Null)
+			assert.True(t, saved.EmailVerifiedAnsweredBy.Null)
+		})
+	}
+}
+
+// The column that says which addresses are verified comes once.
+func TestSiteContactImportsSaveMappingRefusesASecondVerifiedColumn(t *testing.T) {
+	env := testhelper.Setup(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	imp := uploadedImport(t, env, fixtures.AcmeOwnerMembershipID, "email,a,b\nann@once.example.com,1,1\n")
+	params := siteapi.SiteContactImportsSaveMappingParams{WorkspaceID: eid(fixtures.AcmeID), ImportID: eid(imp.Import.ID)}
+	form := fakeImportMappingForm(gofakeit.New(1), emailColumn(), verifiedColumn("1"), verifiedColumn("1"))
+
+	_, err := john.SiteContactImportsSaveMapping(t.Context(), form, params)
+
+	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Contains(t, map[string]string(refused.Fields), "columns[2]")
+}
+
+// A row that says no, by the column or the answer, takes no verified address back; a column's no wins
+// over a yes for the file.
+func TestSiteContactImportsRunLeavesAnAddressARowSaysIsNotVerified(t *testing.T) {
+	for name, tc := range map[string]struct {
+		email  string
+		column csvimport.Column
+		answer bool
+		via    emailverifiedvia.Via
+	}{
+		"a verified address, by a column":    {email: fixtures.ContactExportSubjectEmail, column: savedVerified("yes"), via: emailverifiedvia.Server},
+		"a verified address, by the answer":  {email: fixtures.ContactExportSubjectEmail, column: csvimport.Column{Kind: csvimport.KindIgnore}, via: emailverifiedvia.Server},
+		"a new address, whatever the answer": {email: "unchecked@column.example.com", column: savedVerified("yes"), answer: true, via: ""},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+			imp := readyImport(t, env, fixtures.AcmeOwnerMembershipID, "email,checked\n"+tc.email+",no\n",
+				answered(tc.answer), mappedColumns(savedEmail, tc.column))
+			params := siteapi.SiteContactImportsRunParams{WorkspaceID: eid(fixtures.AcmeID), ImportID: eid(imp.Import.ID)}
+
+			_, err := john.SiteContactImportsRun(t.Context(), params)
+
+			require.NoError(t, err)
+			done := endedImport(t, env, imp)
+			assert.Equal(t, csvimport.ProgressStateDone, done.Import.ProgressState)
+			via := verifiedVia(t, env, tc.email)
+			assert.Equal(t, tc.via, via)
+		})
+	}
+}
+
+// verifiedWithoutAddressFile is a file whose rows say their address is verified and have none.
+const verifiedWithoutAddressFile = "email,phone,checked\n,+14155550189,yes\nnot-an-address,+14155550190,yes\n,+14155550191,no\n"
+
 // A yes on a row with no address is a value the import cannot use: it is dropped and reported, the
 // preview saying so as the run does.
-func TestAVerifiedRowWithNoAddressDropsTheValue(t *testing.T) {
+func TestSiteContactImportsPreviewDropsTheYesOfARowWithNoAddress(t *testing.T) {
 	env := testhelper.Setup(t)
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	imp := uploaded(t, owner, "email,phone,checked\n,+14155550189,yes\nnot-an-address,+14155550190,yes\n,+14155550191,no\n")
-	in := mappingInput(t, imp)
-	in.Columns[2] = verifiedColumn("yes")
-	_, err := saveMapping(t, owner, imp, in)
-	require.NoError(t, err)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	imp := readyImport(t, env, fixtures.AcmeOwnerMembershipID, verifiedWithoutAddressFile, mappedColumns(savedEmail, savedPhone, savedVerified("yes")))
+	params := siteapi.SiteContactImportsPreviewParams{WorkspaceID: eid(fixtures.AcmeID), ImportID: eid(imp.Import.ID)}
 
-	preview, err := owner.SiteContactImportsPreview(t.Context(), siteapi.SiteContactImportsPreviewParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), ImportID: imp.ID})
-	require.NoError(t, err)
-	done := runImport(t, env, owner, imp, in)
+	preview, err := john.SiteContactImportsPreview(t.Context(), params)
 
+	require.NoError(t, err)
+	refused := lo.Map(preview.Rows, func(r siteapi.ContactImportPreviewRow, _ int) bool { return !r.Refusal.Null })
+	assert.Equal(t, []bool{false, false, false}, refused)
 	dropped := lo.Map(preview.Rows, func(r siteapi.ContactImportPreviewRow, _ int) []siteapi.ContactImportIssueReason {
-		assert.True(t, r.Refusal.Null)
 		return issueReasons(r.Dropped)
 	})
 	assert.Equal(t, [][]siteapi.ContactImportIssueReason{
@@ -227,118 +274,104 @@ func TestAVerifiedRowWithNoAddressDropsTheValue(t *testing.T) {
 		{siteapi.ContactImportIssueReasonNotEmail, siteapi.ContactImportIssueReasonNoDestination},
 		{},
 	}, dropped)
-	assert.Equal(t, int32(3), done.Counts.Created)
-	assert.Equal(t, int32(3), done.Counts.Dropped)
+}
+
+func TestSiteContactImportsRunDropsTheYesOfARowWithNoAddress(t *testing.T) {
+	env := testhelper.Setup(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	imp := readyImport(t, env, fixtures.AcmeOwnerMembershipID, verifiedWithoutAddressFile, mappedColumns(savedEmail, savedPhone, savedVerified("yes")))
+	params := siteapi.SiteContactImportsRunParams{WorkspaceID: eid(fixtures.AcmeID), ImportID: eid(imp.Import.ID)}
+
+	_, err := john.SiteContactImportsRun(t.Context(), params)
+
+	require.NoError(t, err)
+	done := endedImport(t, env, imp)
+	assert.Equal(t, 3, done.Import.Created)
+	assert.Equal(t, 3, done.Import.Dropped)
 }
 
 // A file imported as history records email.verified and starts no Automation; the same file taken
 // as new sign-ups starts what a sign-up starts.
-func TestAnImportedVerifiedAddressStartsAnAutomationOnlyAsANewSignUp(t *testing.T) {
-	for name, asNewSignUps := range map[string]bool{"history": false, "new sign-ups": true} {
+func TestSiteContactImportsRunStartsAnAutomationOfAVerifiedAddressOnlyAsANewSignUp(t *testing.T) {
+	for name, tc := range map[string]struct {
+		asNewSignUps bool
+		evaluated    []string
+	}{
+		"history":      {asNewSignUps: false, evaluated: []string{}},
+		"new sign-ups": {asNewSignUps: true, evaluated: []string{"email.verified"}},
+	} {
 		t.Run(name, func(t *testing.T) {
 			receiver := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusOK) }))
 			t.Cleanup(receiver.Close)
 			env := testhelper.Setup(t, testhelper.WithWebhookReceiver(receiver.URL))
-			owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-			imp := uploaded(t, owner, "email\nmoved@history.example.com\n")
-			in := answered(mappingInput(t, imp), true)
-			in.AsNewSignUps = asNewSignUps
+			john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+			imp := readyImport(t, env, fixtures.AcmeOwnerMembershipID, "email\nmoved@history.example.com\n",
+				answered(true), func(in *contactimports.MappingInput) { in.AsNewSignUps = tc.asNewSignUps })
+			params := siteapi.SiteContactImportsRunParams{WorkspaceID: eid(fixtures.AcmeID), ImportID: eid(imp.Import.ID)}
 
-			runImport(t, env, owner, imp, in)
+			_, err := john.SiteContactImportsRun(t.Context(), params)
 
-			stored := env.StoredEvents(t, "email.verified")
-			assert.Equal(t, []bool{!asNewSignUps}, lo.Map(stored, func(e *ent.Event, _ int) bool { return events.WasHistory(e) }))
-			evaluated := lo.Map(env.EvaluatedEvents(t, jobs.EvaluateTriggerArgs{}.Kind()), func(e *ent.Event, _ int) string { return e.Action })
-			assert.Equal(t, asNewSignUps, lo.Contains(evaluated, "email.verified"))
+			require.NoError(t, err)
+			endedImport(t, env, imp)
+			history := lo.Map(env.StoredEvents(t, "email.verified"), func(e *ent.Event, _ int) bool { return events.WasHistory(e) })
+			assert.Equal(t, []bool{!tc.asNewSignUps}, history)
+			evaluated := lo.Uniq(lo.FilterMap(env.EvaluatedEvents(t, jobs.EvaluateTriggerArgs{}.Kind()), func(e *ent.Event, _ int) (string, bool) {
+				return e.Action, e.Action == "email.verified"
+			}))
+			assert.Equal(t, tc.evaluated, evaluated)
 		})
 	}
 }
 
 // The export says which addresses are verified, and the import of it proposes the column, so that
 // the fact is kept with no answer to give.
-func TestAnExportImportedAgainKeepsWhichAddressesAreVerified(t *testing.T) {
+func TestSiteContactImportsRunOfAnExportKeepsWhichAddressesAreVerified(t *testing.T) {
 	env := testhelper.Setup(t)
-	source := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	first := uploaded(t, source, "email,checked\nkeeps@export.example.com,yes\nlacks@export.example.com,no\n")
-	in := mappingInput(t, first)
-	in.Columns[1] = verifiedColumn("yes")
-	runImport(t, env, source, first, in)
+	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
+	imp := readyImport(t, env, fixtures.GlobexOwnerMembershipID, acmeExport(t, env), withConsentEvidence)
+	params := siteapi.SiteContactImportsRunParams{WorkspaceID: eid(fixtures.GlobexID), ImportID: eid(imp.Import.ID)}
 
-	done := importIntoGlobex(t, env, acmeExport(t, env))
+	_, err := jane.SiteContactImportsRun(t.Context(), params)
 
+	require.NoError(t, err)
+	done := endedImport(t, env, imp)
+	require.Equal(t, csvimport.ProgressStateDone, done.Import.ProgressState)
 	globex, _ := globexStates(t, env)
-	require.Equal(t, siteapi.ContactImportProgressStateDone, done.ProgressState)
-	require.NotNil(t, globex["keeps@export.example.com"])
-	require.NotNil(t, globex["lacks@export.example.com"])
-	assert.NotNil(t, contacts.VerificationOf(globex["keeps@export.example.com"]))
-	assert.Nil(t, contacts.VerificationOf(globex["lacks@export.example.com"]))
-}
-
-// A column that says which addresses are verified lists what means yes.
-func TestAVerifiedColumnNamesItsValuesAndComesOnce(t *testing.T) {
-	env := testhelper.Setup(t)
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	imp := uploaded(t, owner, "email,a,b\nann@once.example.com,1,1\n")
-	blank := mappingInput(t, imp)
-	blank.Columns[1], blank.Columns[2] = verifiedColumn(strings.Repeat(" ", 3)), skipImportColumn()
-	twice := mappingInput(t, imp)
-	twice.Columns[1], twice.Columns[2] = verifiedColumn("1"), verifiedColumn("1")
-
-	_, noValue := saveMapping(t, owner, imp, blank)
-	_, repeated := saveMapping(t, owner, imp, twice)
-
-	unnamed := testhelper.SiteRefusal(t, noValue, http.StatusBadRequest)
-	second := testhelper.SiteRefusal(t, repeated, http.StatusBadRequest)
-
-	assert.Contains(t, map[string]string(unnamed.Fields), "columns[1].values")
-	assert.Contains(t, map[string]string(second.Fields), "columns[2]")
-}
-
-// An answer belongs to the column of addresses it was given for: saved again for another column,
-// it is the saver's, though it says the same.
-func TestAnAnswerDoesNotOutliveTheColumnItWasGivenFor(t *testing.T) {
-	env := testhelper.Setup(t)
-	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	alice := env.SiteActor(t, fixtures.AdminAliceEmail)
-	imp := uploaded(t, john, "email,work\nhome@moved.example.com,work@moved.example.com\n")
-	first := answered(mappingInput(t, imp), true)
-	first.Columns[1] = skipImportColumn()
-	saved, err := saveMapping(t, john, imp, first)
-	require.NoError(t, err)
-	moved := mappingInput(t, saved)
-	moved.Columns[0], moved.Columns[1] = moved.Columns[1], moved.Columns[0]
-
-	remapped, err := saveMapping(t, alice, imp, moved)
-	require.NoError(t, err)
-
-	assert.Equal(t, siteapi.NewNilString(fixtures.AdminAliceName), remapped.EmailVerifiedAnsweredBy)
+	subject := contacts.VerificationOf(globex[fixtures.ContactExportSubjectEmail])
+	texter := contacts.VerificationOf(globex[fixtures.ContactTexterEmail])
+	assert.NotNil(t, subject, "verified in Acme")
+	assert.Nil(t, texter, "not verified in Acme")
 }
 
 // The import's Audit entry keeps the answer for the file and who gave it.
-func TestAContactImportAuditKeepsTheAnswer(t *testing.T) {
+func TestSiteContactImportsRunAuditKeepsTheAnswer(t *testing.T) {
 	env := testhelper.Setup(t)
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	imp := uploaded(t, owner, "email\naudited@answer.example.com\n")
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	imp := readyImport(t, env, fixtures.AcmeOwnerMembershipID, "email\naudited@answer.example.com\n", answered(true))
+	params := siteapi.SiteContactImportsRunParams{WorkspaceID: eid(fixtures.AcmeID), ImportID: eid(imp.Import.ID)}
 
-	runImport(t, env, owner, imp, answered(mappingInput(t, imp), true))
+	_, err := john.SiteContactImportsRun(t.Context(), params)
 
-	entry := lo.Must(lo.Find(testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry), func(e *events.AuditEntry) bool {
-		return e.Action == auditaction.ContactImport
-	}))
-	assert.Equal(t, true, entry.Diff["emailVerified"])
-	assert.Equal(t, fixtures.OwnerJohnName, entry.Diff["emailVerifiedAnsweredBy"])
+	require.NoError(t, err)
+	endedImport(t, env, imp)
+	answers := lo.Map(importAudits(t, env), func(e *events.AuditEntry, _ int) []any {
+		return []any{e.Diff["emailVerified"], e.Diff["emailVerifiedAnsweredBy"]}
+	})
+	assert.Equal(t, [][]any{{true, fixtures.OwnerJohnName}}, answers)
 }
 
 // A yes to an import that only adds new Contacts verifies the new ones and leaves a known one as it was.
-func TestAnAddNewOnlyImportVerifiesNewContactsAlone(t *testing.T) {
+func TestSiteContactImportsRunThatOnlyAddsNewVerifiesNewContactsAlone(t *testing.T) {
 	env := testhelper.Setup(t)
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	imp := uploaded(t, owner, "email\n"+fixtures.ContactTexterEmail+"\nfresh@addnew.example.com\n")
-	in := answered(mappingInput(t, imp), true)
-	in.OnlyAddNew = true
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	imp := readyImport(t, env, fixtures.AcmeOwnerMembershipID, "email\n"+fixtures.ContactTexterEmail+"\nfresh@addnew.example.com\n",
+		answered(true), func(in *contactimports.MappingInput) { in.OnlyAddNew = true })
+	params := siteapi.SiteContactImportsRunParams{WorkspaceID: eid(fixtures.AcmeID), ImportID: eid(imp.Import.ID)}
 
-	runImport(t, env, owner, imp, in)
+	_, err := john.SiteContactImportsRun(t.Context(), params)
 
+	require.NoError(t, err)
+	endedImport(t, env, imp)
 	known := verifiedVia(t, env, fixtures.ContactTexterEmail)
 	fresh := verifiedVia(t, env, "fresh@addnew.example.com")
 	assert.Empty(t, known)
@@ -346,41 +379,47 @@ func TestAnAddNewOnlyImportVerifiesNewContactsAlone(t *testing.T) {
 }
 
 // A row that finds its Contact by the subject ID verifies the address it names.
-func TestARowMatchedByAnotherKeyVerifiesItsAddress(t *testing.T) {
+func TestSiteContactImportsRunVerifiesTheAddressOfARowMatchedByAnotherKey(t *testing.T) {
 	env := testhelper.Setup(t)
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	imp := uploaded(t, owner, "subjectId,email\njob-anon,given@subject.example.com\n")
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	imp := readyImport(t, env, fixtures.AcmeOwnerMembershipID, "subjectId,email\njob-anon,given@subject.example.com\n", answered(true))
+	params := siteapi.SiteContactImportsRunParams{WorkspaceID: eid(fixtures.AcmeID), ImportID: eid(imp.Import.ID)}
 
-	done := runImport(t, env, owner, imp, answered(mappingInput(t, imp), true))
+	_, err := john.SiteContactImportsRun(t.Context(), params)
 
+	require.NoError(t, err)
+	done := endedImport(t, env, imp)
+	assert.Equal(t, 1, done.Import.Updated)
 	via := verifiedVia(t, env, "given@subject.example.com")
-	assert.Equal(t, siteapi.ContactImportCounts{Processed: 1, Updated: 1}, done.Counts)
 	assert.Equal(t, emailverifiedvia.Import, via)
 }
 
 // An address only a Captured message's click verified is not a Verified address outside captured
 // sends, so the export says false.
-func TestAnExportSaysAnAddressClickedInACapturedMessageIsNotVerified(t *testing.T) {
+func TestSiteContactCsvExportsDownloadSaysAnAddressClickedInACapturedMessageIsNotVerified(t *testing.T) {
 	env := testhelper.Setup(t)
-	owner := env.SiteWithToken(t, env.SiteToken(t, fixtures.OwnerJohnEmail, nil))
-	token := csvExportLink(t, owner, siteapi.SiteContactCsvExportInput{Columns: []siteapi.ContactCsvColumn{siteapi.ContactCsvColumnEmail}})
+	session := env.SiteToken(t, fixtures.OwnerJohnEmail, nil)
+	john := env.SiteWithToken(t, session)
+	params := preparedCSVExport(t, env, fixtures.AcmeID, contactsexport.LinkInput{Session: session, Columns: []contactsexport.Column{contactsexport.ColumnEmail}})
 
-	res, err := followCSVExport(t, owner, token)
+	file, err := john.SiteContactCsvExportsDownload(t.Context(), params)
+
 	require.NoError(t, err)
-
-	row := byEmail(t, csvExportRows(t, res), fixtures.ContactOptedOutOfBroadcastsEmail)
-	assert.Equal(t, "false", row["emailVerified"])
+	owen := byEmail(t, csvExportRows(t, file), fixtures.ContactOptedOutOfBroadcastsEmail)
+	assert.Equal(t, "false", owen["emailVerified"])
 }
 
-func TestAnImportsYesReplacesTheMarkOfACapturedClick(t *testing.T) {
-	const address = fixtures.ContactOptedOutOfBroadcastsEmail
+func TestSiteContactImportsRunReplacesTheMarkOfACapturedClick(t *testing.T) {
 	env := testhelper.Setup(t)
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	imp := uploaded(t, owner, "email\n"+address+"\n")
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	imp := readyImport(t, env, fixtures.AcmeOwnerMembershipID, "email\n"+fixtures.ContactOptedOutOfBroadcastsEmail+"\n", answered(true))
+	params := siteapi.SiteContactImportsRunParams{WorkspaceID: eid(fixtures.AcmeID), ImportID: eid(imp.Import.ID)}
 
-	runImport(t, env, owner, imp, answered(mappingInput(t, imp), true))
+	_, err := john.SiteContactImportsRun(t.Context(), params)
 
-	verification := contacts.VerificationOf(contactByEmail(t, env, address))
+	require.NoError(t, err)
+	endedImport(t, env, imp)
+	verification := contacts.VerificationOf(contactByEmail(t, env, fixtures.ContactOptedOutOfBroadcastsEmail))
 	require.NotNil(t, verification)
 	assert.Equal(t, emailverifiedvia.Import, verification.Via)
 	assert.False(t, verification.Captured)

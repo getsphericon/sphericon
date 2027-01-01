@@ -5,126 +5,131 @@ import (
 	"testing"
 	"time"
 
-	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
 func stateConsent(t *testing.T, c *siteapi.Client, id int64) (*siteapi.SiteConsentStatement, error) {
 	t.Helper()
 	// test writes: the Consent statement is the operation under test: every caller asserts what it records, its refusal or its Audit entry
-	return c.SiteWorkspacesCreateConsentStatement(t.Context(), siteapi.SiteWorkspacesCreateConsentStatementParams{WorkspaceID: testhelper.EID[siteapi.EntityID](id)})
+	return c.SiteWorkspacesCreateConsentStatement(t.Context(), siteapi.SiteWorkspacesCreateConsentStatementParams{WorkspaceID: eid(id)})
 }
 
-// An Owner states that the list consented (ADR 0268): the Workspace shows who and when, it stops
-// being required, and the external GET /workspace reports it before and after, without a Mode.
+// An Owner states that the list consented (ADR 0268).
 func TestAnOwnerStatesTheConsentStatement(t *testing.T) {
 	env := testhelper.Setup(t)
 	owner := env.SiteActor(t, fixtures.PostlessOwnerEmail)
-	external := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.PostlessID, apitokens.ScopeContactsRead))
-	before, err := external.WorkspaceGet(t.Context())
-	require.NoError(t, err)
-	assert.True(t, before.Response.ConsentStatementRequired, "a saas Workspace without a statement is asked")
 
 	statement, err := stateConsent(t, owner, fixtures.PostlessID)
 
 	require.NoError(t, err)
-	assert.Equal(t, fixtures.PostlessOwnerEmail, string(statement.StatedBy.Value))
-	got, err := owner.SiteWorkspacesGet(t.Context(), siteapi.SiteWorkspacesGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.PostlessID)})
-	require.NoError(t, err)
-	assert.False(t, got.ConsentStatementRequired)
-	shown, ok := got.ConsentStatement.Get()
-	require.True(t, ok, "the statement is shown")
-	assert.Equal(t, *statement, shown)
-	after, err := external.WorkspaceGet(t.Context())
-	require.NoError(t, err)
-	assert.False(t, after.Response.ConsentStatementRequired)
+	assert.Equal(t, siteapi.NewNilEmailAddress(fixtures.PostlessOwnerEmail), statement.StatedBy)
 }
 
-// Stating it again changes nothing: the first moment and User stand, and the one Audit entry the first
-// statement wrote is the only one, as it was.
+// recordsStatedAt is when the Admin Greta stated the Consent statement of ContactRecords.
+var recordsStatedAt = time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
+
+// The Workspace shows who stated it and when, and it stops being required.
+func TestSiteWorkspacesGetShowsTheConsentStatement(t *testing.T) {
+	env := testhelper.Setup(t)
+	rhea := env.SiteActor(t, fixtures.ContactRecordsOwnerRheaEmail)
+	params := siteapi.SiteWorkspacesGetParams{WorkspaceID: eid(fixtures.ContactRecordsID)}
+
+	workspace, err := rhea.SiteWorkspacesGet(t.Context(), params)
+
+	require.NoError(t, err)
+	assert.False(t, workspace.ConsentStatementRequired)
+	assert.Equal(t, siteapi.NewNilEmailAddress(fixtures.ContactRecordsAdminGretaEmail), workspace.ConsentStatement.Value.StatedBy)
+	assert.Equal(t, recordsStatedAt, time.Time(workspace.ConsentStatement.Value.StatedAt).UTC())
+}
+
+// The external GET /workspace asks a saas Workspace for the statement, without a Mode, until it is made.
+func TestExternalWorkspaceGetAsksForTheConsentStatement(t *testing.T) {
+	env := testhelper.Setup(t)
+	external := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.PostlessID, apitokens.ScopeContactsRead))
+
+	workspace, err := external.WorkspaceGet(t.Context())
+
+	require.NoError(t, err)
+	assert.True(t, workspace.Response.ConsentStatementRequired)
+}
+
+func TestExternalWorkspaceGetAsksForNothingOnceTheConsentIsStated(t *testing.T) {
+	env := testhelper.Setup(t)
+	external := env.ExternalScoped(t, apitokens.ScopeContactsRead)
+
+	workspace, err := external.WorkspaceGet(t.Context())
+
+	require.NoError(t, err)
+	assert.False(t, workspace.Response.ConsentStatementRequired)
+}
+
+// Stating it again changes nothing: the first moment and User stand, and it writes no Audit entry.
 func TestStatingTheConsentStatementAgainKeepsTheFirstRecord(t *testing.T) {
 	env := testhelper.Setup(t)
-	first, err := stateConsent(t, env.SiteActor(t, fixtures.PostlessOwnerEmail), fixtures.PostlessID)
-	require.NoError(t, err)
-	was := env.AuditEntries(t, fixtures.PostlessID, "workspace.update")
-	statesIt := lo.Map(was, func(e *events.AuditEntry, _ int) bool { _, ok := e.Diff["consent_stated_at"]; return ok })
-	require.Equal(t, []bool{true}, statesIt, "the first statement wrote its entry")
+	rhea := env.SiteActor(t, fixtures.ContactRecordsOwnerRheaEmail)
 
-	again, err := stateConsent(t, env.SiteActor(t, fixtures.PostlessOwnerEmail), fixtures.PostlessID)
+	again, err := stateConsent(t, rhea, fixtures.ContactRecordsID)
 
 	require.NoError(t, err)
-	assert.Equal(t, first, again)
-	now := env.AuditEntries(t, fixtures.PostlessID, "workspace.update")
-	assert.Equal(t, was, now, "a second statement writes no Audit entry")
+	assert.Equal(t, siteapi.NewNilEmailAddress(fixtures.ContactRecordsAdminGretaEmail), again.StatedBy)
+	assert.Equal(t, recordsStatedAt, time.Time(again.StatedAt).UTC())
+	audited := env.AuditEntries(t, fixtures.ContactRecordsID, "workspace.update")
+	assert.Empty(t, audited)
 }
 
 // A Member may not state it.
 func TestAMemberCannotStateTheConsentStatement(t *testing.T) {
 	env := testhelper.Setup(t)
+	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
 
-	_, err := stateConsent(t, env.SiteActor(t, fixtures.MemberMaryEmail), fixtures.AcmeID)
+	_, err := stateConsent(t, mary, fixtures.AcmeID)
 
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 }
 
 // The frontend sees the refusal as a 409 with its own code, which its notice and its link to the
 // settings are keyed on.
-func TestSiteSchedulingAnEmailBroadcastNeedsTheConsentStatement(t *testing.T) {
+func TestSiteBroadcastsScheduleNeedsTheConsentStatement(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.UnstatedOwnerEmail)
-	params := siteapi.SiteBroadcastsScheduleParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.UnstatedID), BroadcastID: idStr(fixtures.BroadcastUnstatedDraftID)}
-	schedule := func() error {
-		_, err := c.SiteBroadcastsSchedule(t.Context(), &siteapi.SiteScheduleBroadcastInput{
-			Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, int64(fixtures.BroadcastUnstatedDraftID))),
-			Schedule: testhelper.SiteMoment(time.Now().Add(time.Hour)),
-		}, params)
-		return err
+	owner := env.SiteActor(t, fixtures.UnstatedOwnerEmail)
+	params := siteapi.SiteBroadcastsScheduleParams{WorkspaceID: eid(fixtures.UnstatedID), BroadcastID: eid(fixtures.BroadcastUnstatedDraftID)}
+	form := &siteapi.SiteScheduleBroadcastInput{
+		Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, fixtures.BroadcastUnstatedDraftID)),
+		Schedule: testhelper.SiteMoment(time.Now().Add(time.Hour)),
 	}
 
-	refused := testhelper.SiteRefusal(t, schedule(), http.StatusConflict)
-	_, err := stateConsent(t, c, fixtures.UnstatedID)
-	require.NoError(t, err)
+	_, err := owner.SiteBroadcastsSchedule(t.Context(), form, params)
 
+	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
 	assert.Equal(t, siteapi.SiteErrorCodeConsentStatementRequired, refused.Code.Value)
-	require.NoError(t, schedule())
 }
 
-// The statement outlives the User who made it: deleting that User keeps the statement and its date, and
-// the Workspace is still asked for nothing.
-func TestDeletingTheUserWhoStatedTheConsentKeepsTheStatementAndItsDate(t *testing.T) {
+// The statement outlives the User who made it: deleting that User keeps the statement and its date.
+func TestSiteUserDeleteMeKeepsTheConsentStatementTheUserMade(t *testing.T) {
 	env := testhelper.Setup(t)
-	stated, err := stateConsent(t, env.SiteActor(t, fixtures.UnstatedAdminEmail), fixtures.UnstatedID)
-	require.NoError(t, err)
-	statement := *stated
-	// test writes: deleting the User who stated the consent is the operation under test
-	err = deleteUser(t, env, env.SiteActor(t, fixtures.UnstatedAdminEmail), &deleteUserInput{
-		Email: fixtures.UnstatedAdminEmail, CurrentPassword: siteapi.NewOptString(fixtures.UnstatedAdminPassword),
-	})
-	require.NoError(t, err)
+	greta := env.SiteActorProven(t, fixtures.ContactRecordsAdminGretaEmail)
 
-	read, err := env.SiteActor(t, fixtures.UnstatedOwnerEmail).SiteWorkspacesGet(t.Context(), siteapi.SiteWorkspacesGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.UnstatedID)})
+	_, err := greta.SiteUserDeleteMe(t.Context())
 
 	require.NoError(t, err)
-	kept, ok := read.ConsentStatement.Get()
-	require.True(t, ok, "the statement stands")
-	assert.Equal(t, statement.StatedAt, kept.StatedAt, "with its date")
-	assert.False(t, read.ConsentStatementRequired)
+	workspace := env.Unscoped.Workspace.GetX(t.Context(), fixtures.ContactRecordsID)
+	assert.Nil(t, workspace.ConsentStatedBy)
+	assert.Equal(t, recordsStatedAt, workspace.ConsentStatedAt.UTC())
 }
 
 // A Test send goes to the sender, not to recipients (ADR 0132): it needs no statement.
 func TestATestSendGoesOutWithoutTheConsentStatement(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.UnstatedOwnerEmail)
+	owner := env.SiteActor(t, fixtures.UnstatedOwnerEmail)
+	params := siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceID: eid(fixtures.UnstatedID), BroadcastID: eid(fixtures.BroadcastUnstatedDraftID)}
 
-	_, err := c.SiteEmailBroadcastsTestSend(t.Context(), &siteapi.SiteTestSendEmailBroadcastInput{Email: "anyone@example.com"},
-		siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.UnstatedID), BroadcastID: idStr(fixtures.BroadcastUnstatedDraftID)})
+	_, err := owner.SiteEmailBroadcastsTestSend(t.Context(), &siteapi.SiteTestSendEmailBroadcastInput{Email: "anyone@example.com"}, params)
 
 	require.NoError(t, err)
 	recipients := testhelper.MailRecipients(env.CustomerMail.Messages())

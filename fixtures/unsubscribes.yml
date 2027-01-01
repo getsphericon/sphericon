@@ -561,6 +561,27 @@
   workspace_id: 944100
   created_at: '{{daysAgo 18}}'
   updated_at: '{{daysAgo 18}}'
+# SegTopicChat: the opt-out of the Topic by the chat of One.
+- id: 3100030
+  channel: telegram
+  destination: '3100032'
+  sending_source: topic
+  topic_id: 3100030
+  via: manual
+  contact_id: 3100031
+  workspace_id: 3100030
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Erasing: Ann's opt-out, which outlives her Erasure.
+- id: 3100100
+  channel: email
+  destination: ann@erasing.test
+  sending_source: everything
+  via: manual
+  contact_id: 3100100
+  workspace_id: 3100100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
 # Tally: TallyRefuser's opt-outs of everything, by email and by a STOP text (analyticsreport overview_test).
 - id: 987000
   channel: email
@@ -996,3 +1017,32 @@
   workspace_id: 3400000
   created_at: '2026-01-05 00:00:00'
   updated_at: '2026-01-05 00:00:00'
+# ContactRecords: Lee left Broadcasts by the link of the message sent two days ago; Ann's import left everything and a Topic.
+- id: 3300000
+  channel: email
+  destination: lee@records.example.com
+  sending_source: broadcasts
+  via: link
+  contact_id: 3300001
+  workspace_id: 3300000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 3300001
+  channel: email
+  destination: ann@records.example.com
+  sending_source: everything
+  via: imported
+  contact_id: 3300003
+  workspace_id: 3300000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3300002
+  channel: email
+  destination: ann@records.example.com
+  sending_source: topic
+  topic_id: 3300000
+  via: imported
+  contact_id: 3300003
+  workspace_id: 3300000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

@@ -1,11 +1,11 @@
 package site_test
 
 import (
-	"context"
 	"net/http"
 	"testing"
 	"time"
 
+	"github.com/brianvoe/gofakeit/v7"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -15,167 +15,197 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 )
 
-func listSegments(t *testing.T, c *siteapi.Client, archived bool) []int64 {
-	t.Helper()
-	list, err := c.SiteSegmentsList(t.Context(), siteapi.SiteSegmentsListParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
-		PageSize:    siteapi.NewOptInt32(100),
-		Archived:    siteapi.NewOptBool(archived),
-	})
-	require.NoError(t, err)
-	return lo.Map(list.Items, func(s siteapi.SiteSegmentListItem, _ int) int64 { return testhelper.Key(s.ID) })
-}
-
-func archiveSegment(c *siteapi.Client, id int64) (*siteapi.SiteSegmentResource, error) {
-	// test writes: archiving the Segment is the operation under test: every caller asserts its result, its audit entry or its effect on the Broadcasts that name it
-	return c.SiteSegmentsArchive(context.Background(), siteapi.SiteSegmentsArchiveParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), SegmentID: idStr(id)})
-}
-
-func unarchiveSegment(c *siteapi.Client, id int64) (*siteapi.SiteSegmentResource, error) {
-	// test writes: restoring the Segment is the operation under test: every caller asserts its result, its audit entry or its refusal
-	return c.SiteSegmentsUnarchive(context.Background(), siteapi.SiteSegmentsUnarchiveParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), SegmentID: idStr(id)})
-}
-
-// A draft is not Live use (ADR 0099, ADR 0100): a Segment only a draft Broadcast names is
-// archived, and scheduling that draft is then refused, naming the archived Segment; the draft stays
-// a draft.
-func TestSiteSegmentOnlyADraftNamesIsArchivedAndTheDraftIsNotScheduled(t *testing.T) {
+// No Broadcast holds its Segment from an archive (ADR 0099, ADR 0100): a draft is not Live use, a
+// scheduled Broadcast sends from the version it pinned (ADR 0316), and a failed one is history.
+func TestSiteSegmentsArchive(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	archived, err := archiveSegment(c, fixtures.SegmentProPlanID)
-	require.NoError(t, err)
-	assert.False(t, archived.ArchivedAt.IsNull())
+	for name, segmentID := range map[string]int64{
+		"a Segment a draft names":               fixtures.SegmentProPlanID,
+		"a Segment a scheduled Broadcast names": fixtures.SegmentRenewalAudienceID,
+		"a Segment a failed Broadcast names":    fixtures.SegmentRetiredID,
+	} {
+		t.Run(name, func(t *testing.T) {
+			params := siteapi.SiteSegmentsArchiveParams{WorkspaceID: eid(fixtures.AcmeID), SegmentID: eid(segmentID)}
 
-	_, err = c.SiteBroadcastsSchedule(t.Context(), &siteapi.SiteScheduleBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, testhelper.Key(idStr(fixtures.BroadcastProSegmentID)))), Schedule: testhelper.SiteMoment(time.Now().Add(time.Hour))},
-		siteapi.SiteBroadcastsScheduleParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), BroadcastID: idStr(fixtures.BroadcastProSegmentID)})
-	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, testhelper.SiteMessage(refused), fixtures.SegmentProPlanName)
+			archived, err := john.SiteSegmentsArchive(t.Context(), params)
 
-	draft, err := c.SiteBroadcastsGet(t.Context(), siteapi.SiteBroadcastsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), BroadcastID: idStr(fixtures.BroadcastProSegmentID)})
-	require.NoError(t, err)
-	assert.Equal(t, siteapi.BroadcastSendStateDraft, draft.SendState)
-}
-
-// An archived Segment is read-only until it is unarchived (ADR 0100): an edit answers 409 and
-// changes nothing; after Unarchive the same edit is saved.
-func TestSiteArchivedSegmentIsReadOnlyUntilUnarchived(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	rename := func() (*siteapi.SiteSegmentResource, error) {
-		return c.SiteSegmentsUpdate(t.Context(), &siteapi.SiteUpdateSegmentInput{Name: siteapi.NewOptName("Renamed")},
-			siteapi.SiteSegmentsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), SegmentID: idStr(fixtures.SegmentArchivedID)})
+			require.NoError(t, err)
+			assert.False(t, archived.ArchivedAt.Null)
+		})
 	}
+}
 
-	_, refused := rename()
-	kept, err := c.SiteSegmentsGet(t.Context(), siteapi.SiteSegmentsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), SegmentID: idStr(fixtures.SegmentArchivedID)})
-	require.NoError(t, err)
-	_, err = unarchiveSegment(c, fixtures.SegmentArchivedID)
-	require.NoError(t, err)
-	renamed, err := rename()
-	require.NoError(t, err)
+func TestSiteSegmentsUnarchive(t *testing.T) {
+	env := testhelper.Setup(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteSegmentsUnarchiveParams{WorkspaceID: eid(fixtures.AcmeID), SegmentID: eid(fixtures.SegmentArchivedID)}
 
-	testhelper.SiteRefusal(t, refused, http.StatusConflict)
+	restored, err := john.SiteSegmentsUnarchive(t.Context(), params)
+
+	require.NoError(t, err)
+	assert.True(t, restored.ArchivedAt.Null)
+}
+
+// A draft whose Segment is archived is not scheduled: the refusal names the Segment, and the draft
+// stays a draft (ADR 0099, ADR 0100).
+func TestSiteDraftOfAnArchivedSegmentIsNotScheduled(t *testing.T) {
+	env := testhelper.Setup(t)
+	sam := env.SiteActor(t, fixtures.SegStatesOwnerEmail)
+	params := siteapi.SiteBroadcastsScheduleParams{WorkspaceID: eid(fixtures.SegStatesID), BroadcastID: eid(fixtures.BroadcastStatesDraftOfArchivedID)}
+	form := &siteapi.SiteScheduleBroadcastInput{Revision: 1, Schedule: testhelper.SiteMoment(time.Now().Add(time.Hour))}
+
+	_, err := sam.SiteBroadcastsSchedule(t.Context(), form, params)
+
+	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	message := testhelper.SiteMessage(refused)
+	assert.Contains(t, message, fixtures.SegmentStatesArchivedName)
+	draft := env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastStatesDraftOfArchivedID)
+	assert.Equal(t, sendstate.Draft, draft.SendState)
+}
+
+// An archived Segment is read-only until it is unarchived (ADR 0100): an edit changes nothing.
+func TestSiteArchivedSegmentIsReadOnly(t *testing.T) {
+	env := testhelper.Setup(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteSegmentsUpdateParams{WorkspaceID: eid(fixtures.AcmeID), SegmentID: eid(fixtures.SegmentArchivedID)}
+	form := fakeSegmentForm(t, gofakeit.New(1))
+	form.Condition = siteapi.NewOptSegmentConditionInput(testhelper.ConditionInput[siteapi.SegmentConditionInput](t, taggedVip))
+
+	_, err := john.SiteSegmentsUpdate(t.Context(), form, params)
+
+	testhelper.SiteRefusal(t, err, http.StatusConflict)
+	kept := env.Unscoped.Segment.GetX(t.Context(), fixtures.SegmentArchivedID)
+	condition := testhelper.Document(t, kept.Condition)
 	assert.Equal(t, fixtures.SegmentArchivedName, kept.Name)
-	assert.Equal(t, "Renamed", renamed.Name)
+	assert.JSONEq(t, everyContact, condition)
 }
 
-// A scheduled Broadcast pins a version of its Segment (ADR 0316), so its Segment is archived, and the
-// Broadcast still names it and the version it goes on sending from.
-func TestSiteSegmentOfAScheduledBroadcastIsArchived(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-
-	archived, err := archiveSegment(c, fixtures.SegmentRenewalAudienceID)
-	require.NoError(t, err)
-	assert.False(t, archived.ArchivedAt.IsNull())
-
-	b, err := c.SiteBroadcastsGet(t.Context(), siteapi.SiteBroadcastsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), BroadcastID: idStr(fixtures.BroadcastScheduledRenewalID)})
-	require.NoError(t, err)
-	assert.Equal(t, siteapi.BroadcastSendStateScheduled, b.SendState)
-	assert.Equal(t, idStr(fixtures.SegmentRenewalAudienceID), b.Segment.Value.ID)
-	assert.Equal(t, siteapi.NewNilVersionNumber(1), b.SegmentVersion)
-}
-
-// A Segment that only a failed or sent Broadcast used is archived; the Broadcast keeps its
-// reference, the Segment leaves the default list, shows with archived=true, can still be
-// opened, and comes back when restored.
-func TestSiteSegmentArchiveAndRestore(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	id := int64(fixtures.SegmentRetiredID)
-
-	archived, err := archiveSegment(c, id)
-	require.NoError(t, err)
-	assert.False(t, archived.ArchivedAt.IsNull())
-
-	listed := listSegments(t, c, false)
-	assert.NotContains(t, listed, id)
-	shown := listSegments(t, c, true)
-	assert.Contains(t, shown, id)
-	assert.Contains(t, shown, int64(fixtures.SegmentArchivedID))
-	assert.NotContains(t, shown, int64(fixtures.SegmentActiveID))
-
-	_, err = c.SiteSegmentsGet(ctx, siteapi.SiteSegmentsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), SegmentID: idStr(id)})
-	require.NoError(t, err, "an archived segment can still be opened")
-
-	failed, err := env.DB.Scoped(fixtures.AcmeID).Broadcast().Get(ctx, fixtures.BroadcastFailedID)
-	require.NoError(t, err)
-	assert.Equal(t, id, lo.FromPtr(failed.SegmentID))
-
-	restored, err := unarchiveSegment(c, id)
-	require.NoError(t, err)
-	assert.True(t, restored.ArchivedAt.IsNull())
-	relisted := listSegments(t, c, false)
-	assert.Contains(t, relisted, id)
-}
-
-// A sent Broadcast's report still names the Segment it was sent to after that Segment is archived.
+// A sent Broadcast's report still names the Segment it was sent to, which has been archived since.
 func TestSiteSentBroadcastStillNamesItsArchivedSegment(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteBroadcastsGetParams{WorkspaceID: eid(fixtures.AcmeID), BroadcastID: eid(fixtures.BroadcastArchivedID)}
 
-	broadcast, err := c.SiteBroadcastsGet(ctx, siteapi.SiteBroadcastsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), BroadcastID: idStr(fixtures.BroadcastArchivedID)})
-	require.NoError(t, err)
-	segment, ok := broadcast.Segment.Get()
-	require.True(t, ok)
-	assert.Equal(t, testhelper.EID[siteapi.EntityID](fixtures.SegmentArchivedID), segment.ID)
+	sent, err := john.SiteBroadcastsGet(t.Context(), params)
 
-	seg, err := c.SiteSegmentsGet(ctx, siteapi.SiteSegmentsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), SegmentID: segment.ID})
 	require.NoError(t, err)
-	assert.Equal(t, fixtures.SegmentArchivedName, seg.Name)
+	assert.Equal(t, eid(fixtures.SegmentArchivedID), sent.Segment.Value.ID)
+}
+
+// A scheduled Broadcast stays scheduled when its Segment is archived, and names the version it goes on
+// sending from (ADR 0316).
+func TestSiteScheduledBroadcastKeepsItsArchivedSegmentsVersion(t *testing.T) {
+	env := testhelper.Setup(t)
+	sam := env.SiteActor(t, fixtures.SegStatesOwnerEmail)
+	params := siteapi.SiteBroadcastsGetParams{WorkspaceID: eid(fixtures.SegStatesID), BroadcastID: eid(fixtures.BroadcastStatesScheduledToArchivedID)}
+
+	scheduled, err := sam.SiteBroadcastsGet(t.Context(), params)
+
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.BroadcastSendStateScheduled, scheduled.SendState)
+	assert.Equal(t, eid(fixtures.SegmentStatesArchivedID), scheduled.Segment.Value.ID)
+	assert.Equal(t, siteapi.NewNilVersionNumber(1), scheduled.SegmentVersion)
+}
+
+// A failed Broadcast keeps its reference to a Segment archived after it.
+func TestSiteFailedBroadcastStillNamesItsArchivedSegment(t *testing.T) {
+	env := testhelper.Setup(t)
+	sam := env.SiteActor(t, fixtures.SegStatesOwnerEmail)
+	params := siteapi.SiteBroadcastsGetParams{WorkspaceID: eid(fixtures.SegStatesID), BroadcastID: eid(fixtures.BroadcastStatesFailedToArchivedID)}
+
+	failed, err := sam.SiteBroadcastsGet(t.Context(), params)
+
+	require.NoError(t, err)
+	assert.Equal(t, eid(fixtures.SegmentStatesArchivedID), failed.Segment.Value.ID)
+}
+
+// The list leaves the archived Segments out, and shows them alone on request.
+func TestSiteSegmentsListShowsTheArchiveApart(t *testing.T) {
+	env := testhelper.Setup(t)
+	sam := env.SiteActor(t, fixtures.SegStatesOwnerEmail)
+
+	for name, tc := range map[string]struct {
+		archived siteapi.OptBool
+		names    []string
+	}{
+		"by default": {names: []string{
+			"Written by three", "Sort probe Bravo", "Sort probe Alpha", "Sort probe Charlie",
+			"Clicked the promo", "Clicked the old promo", "Became a trial", "Changed plan",
+		}},
+		"the archived": {archived: siteapi.NewOptBool(true), names: []string{fixtures.SegmentStatesArchivedName}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			params := siteapi.SiteSegmentsListParams{WorkspaceID: eid(fixtures.SegStatesID), Archived: tc.archived}
+
+			page, err := sam.SiteSegmentsList(t.Context(), params)
+
+			require.NoError(t, err)
+			names := lo.Map(page.Items, func(s siteapi.SiteSegmentListItem, _ int) string { return s.Name })
+			assert.Equal(t, tc.names, names)
+		})
+	}
+}
+
+func TestSiteArchivedSegmentCanStillBeOpened(t *testing.T) {
+	env := testhelper.Setup(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteSegmentsGetParams{WorkspaceID: eid(fixtures.AcmeID), SegmentID: eid(fixtures.SegmentArchivedID)}
+
+	archived, err := john.SiteSegmentsGet(t.Context(), params)
+
+	require.NoError(t, err)
+	assert.Equal(t, fixtures.SegmentArchivedName, archived.Name)
+	assert.False(t, archived.ArchivedAt.Null)
 }
 
 // An archive does not hold the name: a new Segment may take an archived one's name.
 func TestSiteSegmentNameIsFreeAfterArchive(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteSegmentsCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
+	form := fakeNewSegmentForm(t, gofakeit.New(1))
+	form.Name = fixtures.SegmentArchivedName
 
-	_, err := c.SiteSegmentsCreate(t.Context(), &siteapi.CreateSegmentInput{
-		Name:      fixtures.SegmentArchivedName,
-		Condition: testhelper.ConditionInput[siteapi.SegmentConditionInput](t, `{"kind":"group","combinator":"and","entries":[]}`),
-	}, siteapi.SiteSegmentsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
+	created, err := john.SiteSegmentsCreate(t.Context(), form, params)
+
 	require.NoError(t, err)
+	assert.Equal(t, fixtures.SegmentArchivedName, created.Name)
 }
 
 // Archive and Unarchive are recorded in the Audit log with their actor, as the owner names them
 // (ADR 0100).
 func TestSiteSegmentArchiveIsAudited(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteSegmentsArchiveParams{WorkspaceID: eid(fixtures.AcmeID), SegmentID: eid(fixtures.SegmentRetiredID)}
 
-	_, err := archiveSegment(c, fixtures.SegmentRetiredID)
-	require.NoError(t, err)
-	_, err = unarchiveSegment(c, fixtures.SegmentRetiredID)
-	require.NoError(t, err)
+	_, err := john.SiteSegmentsArchive(t.Context(), params)
 
+	require.NoError(t, err)
 	entries := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
 	actions := lo.Map(entries, func(e *events.AuditEntry, _ int) auditaction.Action { return e.Action })
-	assert.Equal(t, []auditaction.Action{"segment.archive", "segment.unarchive"}, actions)
+	require.Equal(t, []auditaction.Action{"segment.archive"}, actions)
 	assert.Equal(t, events.ActorUser, entries[0].Actor.Kind)
+	assert.Equal(t, fixtures.OwnerJohnName, entries[0].Actor.Name)
 	assert.Equal(t, fixtures.SegmentRetiredName, entries[0].TargetName)
+}
+
+func TestSiteSegmentUnarchiveIsAudited(t *testing.T) {
+	env := testhelper.Setup(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteSegmentsUnarchiveParams{WorkspaceID: eid(fixtures.AcmeID), SegmentID: eid(fixtures.SegmentArchivedID)}
+
+	_, err := john.SiteSegmentsUnarchive(t.Context(), params)
+
+	require.NoError(t, err)
+	entries := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
+	actions := lo.Map(entries, func(e *events.AuditEntry, _ int) auditaction.Action { return e.Action })
+	require.Equal(t, []auditaction.Action{"segment.unarchive"}, actions)
+	assert.Equal(t, fixtures.OwnerJohnName, entries[0].Actor.Name)
+	assert.Equal(t, fixtures.SegmentArchivedName, entries[0].TargetName)
 }

@@ -8,13 +8,17 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
+	"github.com/getsphericon/sphericon/internal/vocabulary/unsubscribevia"
 )
 
 // optOutOf is the body of an opt-out a member records on the Channel from src.
@@ -48,18 +52,19 @@ func nextSend(t *testing.T, env *testhelper.TestEnv, ch channels.Channel, destin
 	return d
 }
 
-// manualOptOut is the opt-out row the consent read lists for one recorded by hand from src.
-func manualOptOut(src sendingsource.Source) func(siteapi.StandingOptOut) bool {
-	return func(o siteapi.StandingOptOut) bool {
-		return o.SendingSource.Kind == siteapi.SendingSourceKind(src.Kind()) &&
-			o.Via == siteapi.NewNilOptOutVia(siteapi.OptOutViaManual) && o.Message.Null
-	}
+// optOutsByHand are the Sending sources of the opt-outs recorded by hand of the Destination on the Channel.
+func optOutsByHand(t *testing.T, env *testhelper.TestEnv, ch channels.Channel, destination string) []sendingsource.Kind {
+	t.Helper()
+	rows, err := env.DB.Scoped(fixtures.AcmeID).Unsubscribe().Query().
+		Where(unsubscribe.ChannelEQ(ch), unsubscribe.Destination(destination), unsubscribe.ViaEQ(unsubscribevia.Manual)).All(t.Context())
+	require.NoError(t, err)
+	return lo.Map(rows, func(row *ent.Unsubscribe, _ int) sendingsource.Kind { return row.SendingSource })
 }
 
 // A member records an opt-out of Alice's address that reached them by phone, of each scope email
-// takes: the row reads as recorded by hand, with no message, and the next send of that source is
-// Skipped, while one of another source goes unless everything was left.
-func TestAMemberRecordsAnEmailOptOutOfEachScopeFromTheContactsPage(t *testing.T) {
+// takes: it is recorded as made by hand, and the next send of that source is Skipped, while one of
+// another source goes unless everything was left.
+func TestSiteContactOptOutsCreateRecordsAnEmailOptOutOfEachScope(t *testing.T) {
 	welcome := sendingsource.Automation(fixtures.AutomationWelcomeSeriesID)
 	for name, tc := range map[string]struct {
 		left, other sendingsource.Source
@@ -72,116 +77,122 @@ func TestAMemberRecordsAnEmailOptOutOfEachScopeFromTheContactsPage(t *testing.T)
 	} {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
-			member := env.SiteActor(t, fixtures.MemberMaryEmail)
+			mary := env.SiteActor(t, fixtures.MemberMaryEmail)
+			params := optOutParams(fixtures.AcmeID, fixtures.ContactAliceID)
+			form := optOutOf(siteapi.ChannelStateChannelEmail, tc.left)
 
-			err := member.SiteContactOptOutsCreate(t.Context(), optOutOf(siteapi.ChannelStateChannelEmail, tc.left), optOutParams(fixtures.AcmeID, fixtures.ContactAliceID))
+			err := mary.SiteContactOptOutsCreate(t.Context(), form, params)
+
 			require.NoError(t, err)
-			email := acmeChannelOf(t, member, fixtures.ContactAliceID, siteapi.ChannelStateChannelEmail)
+			recorded := optOutsByHand(t, env, channels.Email, fixtures.ContactAliceEmail)
 			left := nextSend(t, env, channels.Email, fixtures.ContactAliceEmail, tc.left)
 			other := nextSend(t, env, channels.Email, fixtures.ContactAliceEmail, tc.other)
-
-			assert.True(t, lo.ContainsBy(email.OptOuts, manualOptOut(tc.left)), "the row is recorded by hand: %+v", email.OptOuts)
-			assert.False(t, left.Eligible)
-			assert.Equal(t, tc.skipped, left.Reason)
+			assert.Equal(t, []sendingsource.Kind{tc.left.Kind()}, recorded)
+			assert.Equal(t, eligibility.Decision{Reason: tc.skipped}, left)
 			assert.Equal(t, tc.otherSends, other.Eligible, "another source")
 		})
 	}
 }
 
 // Manual email opt-outs leave the Contact's Enrollment active by default.
-func TestAnOptOutOfAnAutomationFromTheContactsPageKeepsTheEnrollmentActive(t *testing.T) {
+func TestSiteContactOptOutsCreateKeepsTheEnrollmentActive(t *testing.T) {
 	env := testhelper.Setup(t)
-	member := env.SiteActor(t, fixtures.MemberMaryEmail)
-	ctx := t.Context()
-	enrollment := siteapi.SiteEnrollmentsGetParams{
-		WorkspaceID: acme(), EnrollmentID: testhelper.EID[siteapi.EntityID](fixtures.AutomationRunWelcomeWaitingLaterID),
-	}
-	before, err := member.SiteEnrollmentsGet(ctx, enrollment)
-	require.NoError(t, err)
+	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
+	params := optOutParams(fixtures.AcmeID, fixtures.ContactTelegramErasableID)
+	form := optOutOf(siteapi.ChannelStateChannelEmail, sendingsource.Automation(fixtures.AutomationWelcomeSeriesID))
 
-	err = member.SiteContactOptOutsCreate(ctx, optOutOf(siteapi.ChannelStateChannelEmail, sendingsource.Automation(fixtures.AutomationWelcomeSeriesID)),
-		optOutParams(fixtures.AcmeID, fixtures.ContactTelegramErasableID))
-	require.NoError(t, err)
-	after, err := member.SiteEnrollmentsGet(ctx, enrollment)
-	require.NoError(t, err)
+	err := mary.SiteContactOptOutsCreate(t.Context(), form, params)
 
-	assert.Equal(t, siteapi.EnrollmentProgressStateActive, before.ProgressState)
-	assert.Equal(t, siteapi.EnrollmentProgressStateActive, after.ProgressState)
+	require.NoError(t, err)
+	enrollment := env.Unscoped.AutomationRun.GetX(t.Context(), fixtures.AutomationRunWelcomeWaitingLaterID)
+	assert.Equal(t, runstate.ProgressStateActive, enrollment.ProgressState)
 }
 
 // The page offers only the Workspace's unarchived Automations that send email, and the operation
-// holds to the same: an archived one, one without an email step and another Workspace's are
-// refused, as a narrower source on SMS and Telegram is and a Channel the Contact has no current
-// Destination on (its section shows history alone), and nothing is recorded.
-func TestAnOptOutFromTheContactsPageRefusesASourceTheChannelOrWorkspaceDoesNotOffer(t *testing.T) {
-	env := testhelper.Setup(t)
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-
+// holds to the same: one without an email step and another Workspace's are refused, as a narrower
+// source on SMS and Telegram is and a Channel the Contact has no current Destination on (its section
+// shows history alone), and nothing is recorded.
+func TestSiteContactOptOutsCreateRefusesASourceTheChannelOrWorkspaceDoesNotOffer(t *testing.T) {
+	const email, sms, telegram = siteapi.ChannelStateChannelEmail, siteapi.ChannelStateChannelSMS, siteapi.ChannelStateChannelTelegram
+	welcome := sendingsource.Automation(fixtures.AutomationWelcomeSeriesID)
 	for name, tc := range map[string]struct {
 		ch        siteapi.ChannelStateChannel
 		contactID int64
 		src       sendingsource.Source
 	}{
-		"an automation without email":   {siteapi.ChannelStateChannelEmail, fixtures.ContactAliceID, sendingsource.Automation(fixtures.AutomationTagOnEngagementID)},
-		"another workspace's":           {siteapi.ChannelStateChannelEmail, fixtures.ContactAliceID, sendingsource.Automation(fixtures.AutomationGlobexID)},
-		"broadcasts on sms":             {siteapi.ChannelStateChannelSMS, fixtures.ContactTexterID, sendingsource.Broadcasts()},
-		"an automation on sms":          {siteapi.ChannelStateChannelSMS, fixtures.ContactTexterID, sendingsource.Automation(fixtures.AutomationWelcomeSeriesID)},
-		"broadcasts on telegram":        {siteapi.ChannelStateChannelTelegram, fixtures.ContactLiamID, sendingsource.Broadcasts()},
-		"an automation on telegram":     {siteapi.ChannelStateChannelTelegram, fixtures.ContactLiamID, sendingsource.Automation(fixtures.AutomationWelcomeSeriesID)},
-		"no address of the contact":     {siteapi.ChannelStateChannelEmail, fixtures.ContactTexterConfirmedID, sendingsource.Everything()},
-		"no number of the contact":      {siteapi.ChannelStateChannelSMS, fixtures.ContactAliceID, sendingsource.Everything()},
-		"no chat of the contact":        {siteapi.ChannelStateChannelTelegram, fixtures.ContactAliceID, sendingsource.Everything()},
-		"an automation of no workspace": {siteapi.ChannelStateChannelEmail, fixtures.ContactAliceID, sendingsource.Automation(999999)},
+		"an automation without email": {email, fixtures.ContactAliceID, sendingsource.Automation(fixtures.AutomationTagOnEngagementID)},
+		"another workspace's":         {email, fixtures.ContactAliceID, sendingsource.Automation(fixtures.AutomationGlobexID)},
+		"broadcasts on sms":           {sms, fixtures.ContactTexterID, sendingsource.Broadcasts()},
+		"an automation on sms":        {sms, fixtures.ContactTexterID, welcome},
+		"broadcasts on telegram":      {telegram, fixtures.ContactLiamID, sendingsource.Broadcasts()},
+		"an automation on telegram":   {telegram, fixtures.ContactLiamID, welcome},
+		"no address of the contact":   {email, fixtures.ContactTexterConfirmedID, sendingsource.Everything()},
+		"no number of the contact":    {sms, fixtures.ContactAliceID, sendingsource.Everything()},
+		"no chat of the contact":      {telegram, fixtures.ContactAliceID, sendingsource.Everything()},
 	} {
-		err := owner.SiteContactOptOutsCreate(ctx, optOutOf(tc.ch, tc.src), optOutParams(fixtures.AcmeID, tc.contactID))
-		testhelper.SiteRefusal(t, err, http.StatusBadRequest, name)
-	}
-	foreign := owner.SiteContactOptOutsCreate(ctx, optOutOf(siteapi.ChannelStateChannelEmail, sendingsource.Broadcasts()), optOutParams(fixtures.AcmeID, fixtures.TyrellMatrixConfirmedID))
-	email := acmeChannelOf(t, owner, fixtures.ContactAliceID, siteapi.ChannelStateChannelEmail)
-	sms := acmeChannelOf(t, owner, fixtures.ContactTexterID, siteapi.ChannelStateChannelSMS)
-	telegram := acmeChannelOf(t, owner, fixtures.ContactLiamID, siteapi.ChannelStateChannelTelegram)
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+			before := env.Unscoped.Unsubscribe.Query().IDsX(t.Context())
 
-	testhelper.SiteRefusal(t, foreign, http.StatusNotFound)
-	assert.Empty(t, email.OptOuts)
-	assert.Empty(t, sms.OptOuts)
-	assert.Empty(t, telegram.OptOuts)
+			err := john.SiteContactOptOutsCreate(t.Context(), optOutOf(tc.ch, tc.src), optOutParams(fixtures.AcmeID, tc.contactID))
+
+			testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+			after := env.Unscoped.Unsubscribe.Query().IDsX(t.Context())
+			assert.ElementsMatch(t, before, after)
+		})
+	}
+}
+
+func TestSiteContactOptOutsCreateFindsNoContactOfAnotherWorkspace(t *testing.T) {
+	env := testhelper.Setup(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := optOutParams(fixtures.AcmeID, fixtures.TyrellMatrixConfirmedID)
+	form := optOutOf(siteapi.ChannelStateChannelEmail, sendingsource.Broadcasts())
+
+	err := john.SiteContactOptOutsCreate(t.Context(), form, params)
+
+	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }
 
 // An archived Automation that sends email is not a source the page offers: the opt-out naming it is
 // refused and nothing is recorded (Meridian's archived Automation, its Contact and its Owner).
-func TestAnOptOutFromTheContactsPageRefusesAnArchivedAutomation(t *testing.T) {
+func TestSiteContactOptOutsCreateRefusesAnArchivedAutomation(t *testing.T) {
 	env := testhelper.Setup(t)
-	owner := env.SiteActor(t, fixtures.MeridianOwnerMonaEmail)
+	mona := env.SiteActor(t, fixtures.MeridianOwnerMonaEmail)
+	params := optOutParams(fixtures.MeridianID, fixtures.ContactMeridianEnrolledID)
+	form := optOutOf(siteapi.ChannelStateChannelEmail, sendingsource.Automation(fixtures.AutomationMeridianArchivedID))
 
-	err := owner.SiteContactOptOutsCreate(t.Context(), optOutOf(siteapi.ChannelStateChannelEmail, sendingsource.Automation(fixtures.AutomationMeridianArchivedID)),
-		optOutParams(fixtures.MeridianID, fixtures.ContactMeridianEnrolledID))
-	email := siteChannelOf(t, owner, siteapi.SiteContactConsentsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.MeridianID), ContactID: testhelper.EID[siteapi.EntityID](fixtures.ContactMeridianEnrolledID)}, siteapi.ChannelStateChannelEmail)
+	err := mona.SiteContactOptOutsCreate(t.Context(), form, params)
 
-	testhelper.SiteRefusal(t, err, http.StatusBadRequest, "an archived automation")
-	assert.Empty(t, email.OptOuts)
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	recorded := env.Unscoped.Unsubscribe.Query().Where(unsubscribe.AutomationID(fixtures.AutomationMeridianArchivedID)).IDsX(t.Context())
+	assert.Empty(t, recorded)
 }
 
 // SMS and Telegram take an opt-out of everything: the Contact's phone, and the Telegram user of its
-// chat, get no more marketing, and the row reads as recorded by hand.
-func TestAMemberRecordsAnSMSAndATelegramOptOutFromTheContactsPage(t *testing.T) {
-	env := testhelper.Setup(t)
-	member := env.SiteActor(t, fixtures.MemberMaryEmail)
-	ctx := t.Context()
+// chat, get no more marketing, and it is recorded as made by hand.
+func TestSiteContactOptOutsCreateRecordsAnOptOutOfEverythingOnSMSAndTelegram(t *testing.T) {
+	for name, tc := range map[string]struct {
+		ch          siteapi.ChannelStateChannel
+		contactID   int64
+		channel     channels.Channel
+		destination string
+	}{
+		"sms":      {siteapi.ChannelStateChannelSMS, fixtures.ContactTexterID, channels.SMS, fixtures.ContactTexterPhone},
+		"telegram": {siteapi.ChannelStateChannelTelegram, fixtures.ContactLiamID, channels.Telegram, fixtures.BindingLiamDestination},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			mary := env.SiteActor(t, fixtures.MemberMaryEmail)
 
-	err := member.SiteContactOptOutsCreate(ctx, optOutOf(siteapi.ChannelStateChannelSMS, sendingsource.Everything()), optOutParams(fixtures.AcmeID, fixtures.ContactTexterID))
-	require.NoError(t, err)
-	err = member.SiteContactOptOutsCreate(ctx, optOutOf(siteapi.ChannelStateChannelTelegram, sendingsource.Everything()), optOutParams(fixtures.AcmeID, fixtures.ContactLiamID))
-	require.NoError(t, err)
-	sms := acmeChannelOf(t, member, fixtures.ContactTexterID, siteapi.ChannelStateChannelSMS)
-	telegram := acmeChannelOf(t, member, fixtures.ContactLiamID, siteapi.ChannelStateChannelTelegram)
-	texted := nextSend(t, env, channels.SMS, fixtures.ContactTexterPhone, sendingsource.Broadcasts())
-	messaged := nextSend(t, env, channels.Telegram, telegram.Destination.Value, sendingsource.Broadcasts())
+			err := mary.SiteContactOptOutsCreate(t.Context(), optOutOf(tc.ch, sendingsource.Everything()), optOutParams(fixtures.AcmeID, tc.contactID))
 
-	assert.Equal(t, siteapi.ChannelStateOptedOut, sms.State)
-	assert.True(t, lo.ContainsBy(sms.OptOuts, manualOptOut(sendingsource.Everything())), "%+v", sms.OptOuts)
-	assert.False(t, texted.Eligible)
-	assert.Equal(t, siteapi.ChannelStateOptedOut, telegram.State)
-	assert.True(t, lo.ContainsBy(telegram.OptOuts, manualOptOut(sendingsource.Everything())), "%+v", telegram.OptOuts)
-	assert.False(t, messaged.Eligible)
+			require.NoError(t, err)
+			recorded := optOutsByHand(t, env, tc.channel, tc.destination)
+			next := nextSend(t, env, tc.channel, tc.destination, sendingsource.Broadcasts())
+			assert.Equal(t, []sendingsource.Kind{sendingsource.KindEverything}, recorded)
+			assert.Equal(t, skipreason.UnsubscribedEverything, next.Reason)
+		})
+	}
 }

@@ -1,9 +1,9 @@
 package site_test
 
 import (
-	"net/http"
 	"testing"
 
+	"github.com/brianvoe/gofakeit/v7"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -13,41 +13,33 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
-func TestSiteAutomationRefusesErasureAsTrigger(t *testing.T) {
+// A Trigger on a System event with no Channel chosen stands for every Channel the Event has.
+func TestSiteAutomationsCreateKeepsATriggerOfNoChosenChannel(t *testing.T) {
 	env := testhelper.Setup(t)
-	editor := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteAutomationsCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
+	form := fakeNewAutomationForm(gofakeit.New(1))
+	form.Trigger = testhelper.SiteTrigger(systemevent.EmailConfirmed)
 
-	// test writes: creating an Automation must refuse a history-only System event.
-	_, err := editor.SiteAutomationsCreate(t.Context(), &siteapi.CreateAutomationInput{
-		Name: "On Erasure", Trigger: forgedCustomerTrigger(systemevent.ContactErased),
-	}, siteapi.SiteAutomationsCreateParams{WorkspaceID: acme()})
-	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	created, err := john.SiteAutomationsCreate(t.Context(), form, params)
+
+	require.NoError(t, err)
+	selection := created.Draft.Value.Trigger.OneOf.EventTrigger.Selection.OneOf
+	require.True(t, selection.IsAutomationStartSystemSelection())
+	assert.Equal(t, systemevent.EmailConfirmed, string(selection.AutomationStartSystemSelection.Action))
+	assert.Empty(t, selection.AutomationStartSystemSelection.Channels)
 }
 
-func TestSiteAutomationPublishFreezesConfirmationChannel(t *testing.T) {
+// Publish freezes the Channels the choice stands for on the live version.
+func TestSiteAutomationsPublishFreezesTheChannelsOfTheTrigger(t *testing.T) {
 	env := testhelper.Setup(t)
-	editor := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
+	dora := env.SiteActor(t, fixtures.DrafteryOwnerDoraEmail)
+	params := siteapi.SiteAutomationsPublishParams{WorkspaceID: eid(fixtures.DrafteryID), AutomationID: eid(fixtures.AutomationDrafteryOnConfirmedID)}
+	form := &siteapi.RevisionInput{Revision: 1}
 
-	// test writes: create the Trigger with the implicit all-Channels choice before Publish.
-	created, err := editor.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{
-		Name: "When email consent is confirmed", Trigger: testhelper.SiteTrigger(systemevent.EmailConfirmed),
-	}, siteapi.SiteAutomationsCreateParams{WorkspaceID: acme()})
-	require.NoError(t, err)
-	draft := created.Draft.Value.Trigger.OneOf.EventTrigger.Selection.OneOf.AutomationStartSystemSelection
-	assert.Nil(t, draft.Channels)
+	published, err := dora.SiteAutomationsPublish(t.Context(), form, params)
 
-	// test writes: Publish freezes the actual selected Channel on the armed version.
-	live, err := editor.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: created.Revision},
-		siteapi.SiteAutomationsPublishParams{WorkspaceID: acme(), AutomationID: created.ID})
 	require.NoError(t, err)
-	armed := live.Live.Value.Trigger.OneOf.EventTrigger.Selection.OneOf.AutomationStartSystemSelection
+	armed := published.Live.Value.Trigger.OneOf.EventTrigger.Selection.OneOf.AutomationStartSystemSelection
 	assert.Equal(t, []siteapi.ChannelStateChannel{siteapi.ChannelStateChannelEmail}, armed.Channels)
-}
-
-// forgedCustomerTrigger constructs the open arm even for a name reserved by the system.
-func forgedCustomerTrigger(action string) siteapi.AutomationTriggerInput {
-	trigger := testhelper.SiteTrigger("unused")
-	trigger.OneOf.EventTriggerInput.Selection.OneOf.CustomerEventSelectionInput.Action = action
-	return trigger
 }

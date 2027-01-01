@@ -5,13 +5,16 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"time"
 
+	"github.com/brianvoe/gofakeit/v7"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/order"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/eventrecording"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
@@ -22,7 +25,7 @@ import (
 // Order keeps their lines, and a Segment matches the Contacts with an Order that has a matching
 // line. Alice's fixture Order has no lines, as an Order stored before they existed. Most tests read
 // a Workspace of their own (SegLines... in workspaces.yml); the tests of how the Events change the
-// lines send their own Orders, and the refund test refunds SegLinesSku's live one.
+// lines record them on SegLinesSku's Alice.
 
 // lineText is a property test of a line's key by a text test.
 func lineText(key, operator, value string) string {
@@ -45,187 +48,218 @@ func orderWithLine(filter string) string {
 	return `{"kind":"order","test":{"measure":"count","operator":"atLeast","times":1,"line":` + filter + `}}`
 }
 
-// orderRevenueWithLine is an order test of the revenue in USD, narrowed by the line filter.
-func orderRevenueWithLine(operator, amount, filter string) string {
+// orderWithSku is an order test of at least one Order holding a line of the sku.
+func orderWithSku(sku string) string {
+	return orderWithLine(lineGroup("and", lineText("sku", "eq", sku)))
+}
+
+// orderRevenueWithSku is an order test of the revenue in USD of the Orders holding a line of the sku.
+func orderRevenueWithSku(operator, amount, sku string) string {
 	return `{"kind":"order","test":{"measure":"revenue","operator":"` + operator + `","amount":"` + amount +
-		`","currency":"USD","line":` + filter + `}}`
+		`","currency":"USD","line":` + lineGroup("and", lineText("sku", "eq", sku)) + `}}`
 }
 
-// skuCount is how many Acme Contacts hold, in an Order, a line of the sku.
-func skuCount(t *testing.T, c *siteapi.Client, sku string) int32 {
-	t.Helper()
-	return skuCountIn(t, c, fixtures.AcmeID, sku)
+// lastOrderWithSku is an order test of the last Order holding a line of the sku, in the last days.
+func lastOrderWithSku(days int, sku string) string {
+	return `{"kind":"order","test":{"measure":"last","when":{"kind":"withinLast","days":` + strconv.Itoa(days) + `},"line":` +
+		lineGroup("and", lineText("sku", "eq", sku)) + `}}`
 }
 
-// skuCountIn is how many Contacts of the Workspace hold, in an Order, a line of the sku.
-func skuCountIn(t *testing.T, c *siteapi.Client, workspaceID int64, sku string) int32 {
-	t.Helper()
-	return previewCountIn(t, c, workspaceID, orderWithLine(lineGroup("and", lineText("sku", "eq", sku))))
-}
-
-// placed sends the shop's Order Completed Event of the Order, placed daysAgo days ago; the Event
-// is what the tests that call it assert the effect of.
-func placed(s shop, id, total string, daysAgo int, extra ...string) {
-	s.t.Helper()
-	s.at(noonDaysAgo(daysAgo), "Order Completed", orderProps(id, total, extra...))
-}
-
-func TestALineFilterOnTheSkuMatchesAnOrderHoldingItAndNotACancelledOne(t *testing.T) {
+func TestALineFilterMatchesTheOrdersWithAMatchingLine(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.SegLinesSkuMemberEmail)
-	const ws = fixtures.SegLinesSkuID
 
-	// Alice's live Order holds X and Y; Bob's holds Y and Z and is cancelled.
-	holdingY := skuCountIn(t, c, ws, "Y")
-	holdingZ := skuCountIn(t, c, ws, "Z")
+	for name, tc := range map[string]struct {
+		member      string
+		workspaceID int64
+		leaf        string
+		count       int32
+	}{
+		// Alice's live Order holds X and Y; Bob's holds Y and Z and is cancelled.
+		"a sku of a live Order, not of the cancelled one": {fixtures.SegLinesSkuMemberEmail, fixtures.SegLinesSkuID, orderWithSku("Y"), 1},
+		"a sku of a cancelled Order alone":                {fixtures.SegLinesSkuMemberEmail, fixtures.SegLinesSkuID, orderWithSku("Z"), 0},
 
-	assert.Equal(t, int32(1), holdingY, "Alice's Order, not the cancelled one")
-	assert.Equal(t, int32(0), holdingZ, "the only Order with Z is cancelled")
-}
+		// An empty filter holds for every line, and there is none.
+		"an Order without lines has no line at all": {fixtures.SegLinesNoneMemberEmail, fixtures.SegLinesNoneID, orderWithLine(lineGroup("and")), 0},
+		"an Order without lines has none but Y":     {fixtures.SegLinesNoneMemberEmail, fixtures.SegLinesNoneID, orderWithLine(lineGroup("and", lineText("sku", "neq", "Y"))), 0},
+		"an Order without lines still counts":       {fixtures.SegLinesNoneMemberEmail, fixtures.SegLinesNoneID, orderCount("atLeast", 2, ""), 1},
 
-func TestALineFilterMatchesTheBrandVariantCategoryQuantityAndPriceOfALine(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.SegLinesAttrsMemberEmail)
-	count := func(filter string) int32 {
-		return previewCountIn(t, c, fixtures.SegLinesAttrsID, orderWithLine(filter))
+		// 100 and 50 are the whole Orders that hold Y, not the line prices; the Order of Z alone is 400.
+		"the whole net revenue of the Orders with Y": {fixtures.SegLinesRevenueMemberEmail, fixtures.SegLinesRevenueID, orderRevenueWithSku("atLeast", "150.00", "Y"), 1},
+		"no revenue of the Order without Y":          {fixtures.SegLinesRevenueMemberEmail, fixtures.SegLinesRevenueID, orderRevenueWithSku("atLeast", "150.01", "Y"), 0},
+		"the revenue of the Order with Z":            {fixtures.SegLinesRevenueMemberEmail, fixtures.SegLinesRevenueID, orderRevenueWithSku("atLeast", "400.00", "Z"), 1},
+
+		// The Order of Y was placed 5 days ago and the one of Z yesterday.
+		"the last Order with Y":                    {fixtures.SegLinesLastMemberEmail, fixtures.SegLinesLastID, lastOrderWithSku(10, "Y"), 1},
+		"no Order with Y since, though one with Z": {fixtures.SegLinesLastMemberEmail, fixtures.SegLinesLastID, lastOrderWithSku(3, "Y"), 0},
+		"the last Order with Z":                    {fixtures.SegLinesLastMemberEmail, fixtures.SegLinesLastID, lastOrderWithSku(3, "Z"), 1},
+	} {
+		t.Run(name, func(t *testing.T) {
+			member := env.SiteActor(t, tc.member)
+			params := siteapi.SiteSegmentsPreviewParams{WorkspaceID: eid(tc.workspaceID)}
+
+			preview, err := member.SiteSegmentsPreview(t.Context(), previewForm(t, tc.leaf), params)
+
+			require.NoError(t, err)
+			assert.Equal(t, tc.count, preview.Count)
+		})
 	}
-
-	assert.Equal(t, int32(1), count(lineGroup("and", lineText("brand", "eq", "Acme"))))
-	assert.Equal(t, int32(1), count(lineGroup("and", lineText("variant", "eq", "XL"))))
-	assert.Equal(t, int32(1), count(lineGroup("and", lineText("category", "beginsWith", "Ha"))))
-	assert.Equal(t, int32(1), count(lineGroup("and", lineNumber("quantity", "gte", 3))))
-	assert.Equal(t, int32(0), count(lineGroup("and", lineNumber("quantity", "gt", 3))))
-	assert.Equal(t, int32(1), count(lineGroup("and", lineNumber("price", "lt", 10))))
-	assert.Equal(t, int32(0), count(lineGroup("and", lineNumber("price", "gt", 25))))
-	assert.Equal(t, int32(0), count(lineGroup("and", lineText("brand", "eq", "Acme"), lineNumber("price", "lt", 10))),
-		"both tests must hold on one line: the cheap line is another brand")
-	assert.Equal(t, int32(1), count(lineGroup("or", lineText("brand", "eq", "Nope"), lineNumber("price", "lt", 10))))
-	assert.Equal(t, int32(1), count(lineGroup("and", `{"kind":"property","key":"variant","test":{"kind":"presence","operator":"set"}}`)))
-	assert.Equal(t, int32(0), count(lineGroup("and", lineText("variant", "eq", "XL"), lineText("brand", "eq", "Other"))),
-		"the variant and the brand are of different lines")
 }
 
-func TestAnOrderWithoutLinesMatchesNoLineFilterButStillCounts(t *testing.T) {
+// Alice's Order has a line of Acme's, a Hat XL, three at 25, and one of another brand, one at 5.
+// Every test of an "and" must hold on one line.
+func TestALineFilterMatchesTheAttributesOfALine(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.SegLinesNoneMemberEmail)
-	const ws = fixtures.SegLinesNoneID
+	member := env.SiteActor(t, fixtures.SegLinesAttrsMemberEmail)
+	params := siteapi.SiteSegmentsPreviewParams{WorkspaceID: eid(fixtures.SegLinesAttrsID)}
 
-	anySku := previewCountIn(t, c, ws, orderWithLine(lineGroup("and")))
-	notY := previewCountIn(t, c, ws, orderWithLine(lineGroup("and", lineText("sku", "neq", "Y"))))
-	counted := previewCountIn(t, c, ws, orderCount("atLeast", 2, ""))
+	for name, tc := range map[string]struct {
+		filter string
+		count  int32
+	}{
+		"a brand":                            {lineGroup("and", lineText("brand", "eq", "Acme")), 1},
+		"a variant":                          {lineGroup("and", lineText("variant", "eq", "XL")), 1},
+		"a variant set":                      {lineGroup("and", `{"kind":"property","key":"variant","test":{"kind":"presence","operator":"set"}}`), 1},
+		"a category":                         {lineGroup("and", lineText("category", "beginsWith", "Ha")), 1},
+		"a quantity":                         {lineGroup("and", lineNumber("quantity", "gte", 3)), 1},
+		"a quantity no line has":             {lineGroup("and", lineNumber("quantity", "gt", 3)), 0},
+		"a price":                            {lineGroup("and", lineNumber("price", "lt", 10)), 1},
+		"a price no line has":                {lineGroup("and", lineNumber("price", "gt", 25)), 0},
+		"a brand and a price of two lines":   {lineGroup("and", lineText("brand", "eq", "Acme"), lineNumber("price", "lt", 10)), 0},
+		"a variant and a brand of two lines": {lineGroup("and", lineText("variant", "eq", "XL"), lineText("brand", "eq", "Other")), 0},
+		"one of two tests":                   {lineGroup("or", lineText("brand", "eq", "Nope"), lineNumber("price", "lt", 10)), 1},
+	} {
+		t.Run(name, func(t *testing.T) {
+			preview, err := member.SiteSegmentsPreview(t.Context(), previewForm(t, orderWithLine(tc.filter)), params)
 
-	assert.Equal(t, int32(0), anySku, "an empty filter holds for every line, and there is none")
-	assert.Equal(t, int32(0), notY)
-	assert.Equal(t, int32(1), counted, "the Order still counts without a line filter")
-}
-
-func TestARevenueTestWithALineFilterSumsTheWholeNetRevenueOfTheMatchingOrders(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.SegLinesRevenueMemberEmail)
-	const ws = fixtures.SegLinesRevenueID
-	onlyY := lineGroup("and", lineText("sku", "eq", "Y"))
-
-	whole := previewCountIn(t, c, ws, orderRevenueWithLine("atLeast", "150.00", onlyY))
-	over := previewCountIn(t, c, ws, orderRevenueWithLine("atLeast", "150.01", onlyY))
-	cheaper := previewCountIn(t, c, ws, orderRevenueWithLine("atLeast", "400.00", lineGroup("and", lineText("sku", "eq", "Z"))))
-
-	assert.Equal(t, int32(1), whole, "100 and 50 are the whole Orders that hold Y, not the line prices")
-	assert.Equal(t, int32(0), over, "the Order of Z is not summed")
-	assert.Equal(t, int32(1), cheaper, "the Order of Z alone is 400")
-}
-
-func TestALineFilterNarrowsTheLastOrderToo(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.SegLinesLastMemberEmail)
-	const ws = fixtures.SegLinesLastID
-	last := func(days int, sku string) string {
-		return `{"kind":"order","test":{"measure":"last","when":{"kind":"withinLast","days":` + strconv.Itoa(days) + `},"line":` +
-			lineGroup("and", lineText("sku", "eq", sku)) + `}}`
+			require.NoError(t, err)
+			assert.Equal(t, tc.count, preview.Count)
+		})
 	}
-
-	recentY := previewCountIn(t, c, ws, last(10, "Y"))
-	staleY := previewCountIn(t, c, ws, last(3, "Y"))
-	recentZ := previewCountIn(t, c, ws, last(3, "Z"))
-
-	assert.Equal(t, int32(1), recentY)
-	assert.Equal(t, int32(0), staleY, "the Order of Y was placed 5 days ago")
-	assert.Equal(t, int32(1), recentZ)
 }
 
-func TestALineFollowsTheLatestUpdateAndALaterArrivingOlderOneLeavesIt(t *testing.T) {
-	env, s := setup(t)
-	c := env.SiteActor(t, fixtures.MemberMaryEmail)
-	placed(s, "UP-1", "100", 5, "products", `[{"sku":"A"}]`)
-	s.at(noonDaysAgo(2), "Order Updated", orderProps("UP-1", "100", "products", `[{"sku":"B"}]`))
+// recordOrderEvent records an Event of the shop about an Order of SegLinesSku's Alice, dated at, and
+// works it into the Order.
+func recordOrderEvent(t *testing.T, env *testhelper.TestEnv, id string, at time.Time, action string, properties map[string]any) {
+	t.Helper()
+	// test writes: the operation under test, what the module makes of the lines of an Order on each Event of the shop
+	err := testhelper.Module[*eventrecording.Module](env).Record(t.Context(), env.DB.Scoped(fixtures.SegLinesSkuID), []eventrecording.Input{{
+		Email: new(fixtures.ContactSegLinesSkuAliceEmail), Action: action, Properties: properties, OccurredAt: at, ClientEventID: id, Backfill: true,
+	}})
+	require.NoError(t, err)
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
-	afterUpdate := [2]int32{skuCount(t, c, "A"), skuCount(t, c, "B")}
-	s.at(noonDaysAgo(3), "Order Updated", orderProps("UP-1", "100", "products", `[{"sku":"C"}]`))
-	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
-
-	assert.Equal(t, [2]int32{0, 1}, afterUpdate, "a product removed by the update no longer matches")
-	holdingB := skuCount(t, c, "B")
-	holdingC := skuCount(t, c, "C")
-	assert.Equal(t, int32(1), holdingB, "an older update arriving late does not replace the newer lines")
-	assert.Equal(t, int32(0), holdingC)
 }
 
+// products is the properties of an Event about the Order of 100 USD with the products.
+func products(orderID string, items ...any) map[string]any {
+	return map[string]any{"order_id": orderID, "total": 100.0, "currency": "USD", "products": items}
+}
+
+// The lines follow the latest update by the time it is dated at: a product it removed no longer
+// matches, and an older update arriving late does not replace the newer lines.
+func TestTheLinesOfAnOrderFollowItsLatestUpdate(t *testing.T) {
+	env := testhelper.Setup(t)
+	member := env.SiteActor(t, fixtures.SegLinesSkuMemberEmail)
+	recordOrderEvent(t, env, "up-placed", noonDaysAgo(5), "Order Completed", products("UP-1", map[string]any{"sku": "A"}))
+	recordOrderEvent(t, env, "up-updated", noonDaysAgo(2), "Order Updated", products("UP-1", map[string]any{"sku": "B"}))
+	recordOrderEvent(t, env, "up-late", noonDaysAgo(3), "Order Updated", products("UP-1", map[string]any{"sku": "C"}))
+	params := siteapi.SiteSegmentsPreviewParams{WorkspaceID: eid(fixtures.SegLinesSkuID)}
+
+	for name, tc := range map[string]struct {
+		sku   string
+		count int32
+	}{
+		"the product it was placed with":        {"A", 0},
+		"the product of the latest update":      {"B", 1},
+		"the product of the late, older update": {"C", 0},
+	} {
+		t.Run(name, func(t *testing.T) {
+			preview, err := member.SiteSegmentsPreview(t.Context(), previewForm(t, orderWithSku(tc.sku)), params)
+
+			require.NoError(t, err)
+			assert.Equal(t, tc.count, preview.Count)
+		})
+	}
+}
+
+// "Bought Y" stays true after a refund of the Order.
 func TestARefundLeavesTheLinesOfAnOrder(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.SegLinesSkuMemberEmail)
-	s := shop{t: t, api: env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.SegLinesSkuID, apitokens.ScopeEventsWrite))}
-	// Alice's live Order LN-1 holds X and Y.
-	refund := orderInput("alice", "Order Refunded", map[string]string{"order_id": `"LN-1"`, "refund_id": `"rf-1"`, "total": "100"})
-	refund.Email = externalapi.NewOptNilEmailAddress(fixtures.ContactSegLinesSkuAliceEmail)
-	refund.OccurredAt = externalapi.NewOptNilTimestamp(externalapi.Timestamp(noonDaysAgo(1)))
-	s.backfill(refund)
-	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
+	member := env.SiteActor(t, fixtures.SegLinesSkuMemberEmail)
+	recordOrderEvent(t, env, "refunded", noonDaysAgo(1), "Order Refunded", map[string]any{"order_id": "LN-1", "refund_id": "rf-1", "total": 100.0})
+	params := siteapi.SiteSegmentsPreviewParams{WorkspaceID: eid(fixtures.SegLinesSkuID)}
 
-	bought := skuCountIn(t, c, fixtures.SegLinesSkuID, "Y")
+	preview, err := member.SiteSegmentsPreview(t.Context(), previewForm(t, orderWithSku("Y")), params)
 
-	assert.Equal(t, int32(1), bought, "bought Y stays true after a refund")
+	require.NoError(t, err)
+	assert.Equal(t, int32(1), preview.Count)
 }
 
-func TestAMalformedProductIsSkippedAndTheEventAccepted(t *testing.T) {
-	env, s := setup(t)
-	c := env.SiteActor(t, fixtures.MemberMaryEmail)
-	placed(s, "MP-1", "100", 5, "products", `["text", 7, null, {"unknown":"x"}, {"sku":"Y","secret":"nope"}]`)
-	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
+// The product with a sku is kept from among the malformed ones, and the Order is recorded.
+func TestAMalformedProductIsSkippedAndTheOrderRecorded(t *testing.T) {
+	env := testhelper.Setup(t)
+	member := env.SiteActor(t, fixtures.SegLinesSkuMemberEmail)
+	recordOrderEvent(t, env, "malformed", noonDaysAgo(5), "Order Completed",
+		products("MP-1", "text", 7.0, nil, map[string]any{"unknown": "x"}, map[string]any{"sku": "M", "secret": "nope"}))
+	params := siteapi.SiteSegmentsPreviewParams{WorkspaceID: eid(fixtures.SegLinesSkuID)}
 
-	bought := skuCount(t, c, "Y")
-	counted := previewCountIn(t, c, fixtures.AcmeID, orderCount("atLeast", 2, ""))
+	for name, leaf := range map[string]string{
+		"its product matches":              orderWithSku("M"),
+		"it counts beside the two she had": orderCount("atLeast", 3, ""),
+	} {
+		t.Run(name, func(t *testing.T) {
+			preview, err := member.SiteSegmentsPreview(t.Context(), previewForm(t, leaf), params)
 
-	assert.Equal(t, int32(1), bought)
-	assert.Equal(t, int32(1), counted, "the Order was recorded")
+			require.NoError(t, err)
+			assert.Equal(t, int32(1), preview.Count)
+		})
+	}
+}
+
+func TestASaveTakesALineFilter(t *testing.T) {
+	env := testhelper.Setup(t)
+	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
+	params := siteapi.SiteSegmentsCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
+	form := fakeNewSegmentForm(t, gofakeit.New(1))
+	form.Condition = oneLeaf(t, orderWithSku("Y"))
+
+	created, err := mary.SiteSegmentsCreate(t.Context(), form, params)
+
+	require.NoError(t, err)
+	sent, stored := testhelper.JSONOf(t, &form.Condition), testhelper.JSONOf(t, &created.Condition)
+	assert.JSONEq(t, sent, stored)
 }
 
 // A key a line never keeps would save and match nothing for ever, so the save refuses it, at any depth.
 func TestASaveRefusesALineFilterOnAKeyALineNeverKeeps(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.MemberMaryEmail)
-	save := func(filter string) error {
-		_, err := c.SiteSegmentsCreate(t.Context(), &siteapi.CreateSegmentInput{Name: "Mug buyers", Condition: oneLeaf(t, orderWithLine(filter))},
-			siteapi.SiteSegmentsCreateParams{WorkspaceID: acme()})
-		return err
+	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
+	params := siteapi.SiteSegmentsCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
+
+	for name, filter := range map[string]string{
+		"at the top": lineGroup("and", lineText("url", "eq", "https://example.com/mug")),
+		"nested":     lineGroup("and", lineGroup("or", lineText("sku", "eq", "Y"), lineText("coupon", "eq", "SECRET"))),
+	} {
+		t.Run(name, func(t *testing.T) {
+			form := fakeNewSegmentForm(t, gofakeit.New(1))
+			form.Condition = oneLeaf(t, orderWithLine(filter))
+
+			_, err := mary.SiteSegmentsCreate(t.Context(), form, params)
+
+			testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+		})
 	}
-
-	topLevel := save(lineGroup("and", lineText("url", "eq", "https://example.com/mug")))
-	nested := save(lineGroup("and", lineGroup("or", lineText("sku", "eq", "Y"), lineText("coupon", "eq", "SECRET"))))
-	known := save(lineGroup("and", lineText("sku", "eq", "Y")))
-
-	testhelper.SiteRefusal(t, topLevel, http.StatusBadRequest)
-	testhelper.SiteRefusal(t, nested, http.StatusBadRequest)
-	assert.NoError(t, known)
 }
 
 // Erasure removes the Contact's personal data; a line holds none, so the Order keeps its lines.
 func TestAnErasureLeavesTheLinesOfTheAnonymousOrder(t *testing.T) {
 	env := testhelper.Setup(t)
 	api := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.SegLinesErasureID, apitokens.ScopeContactsErase))
+	form := &externalapi.PrivacyErasureInput{Address: fixtures.ContactSegLinesErasureBuyerEmail}
 
 	// test writes: the erasure is the operation under test: the anonymous order keeps its lines
-	err := api.PrivacyErasuresCreate(t.Context(), &externalapi.PrivacyErasureInput{Address: fixtures.ContactSegLinesErasureBuyerEmail}, externalapi.PrivacyErasuresCreateParams{})
-	require.NoError(t, err)
+	err := api.PrivacyErasuresCreate(t.Context(), form, externalapi.PrivacyErasuresCreateParams{})
 
+	require.NoError(t, err)
 	kept := env.DB.Scoped(fixtures.SegLinesErasureID).Order().Query().Where(order.OrderID("ER-1")).OnlyX(t.Context())
 	assert.Nil(t, kept.ContactID)
 	assert.Equal(t, []map[string]any{{"sku": "X"}, {"sku": "Y", "name": "Cap"}}, kept.Lines)

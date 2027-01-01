@@ -2796,6 +2796,20 @@
   authorization_encrypted: '{{ encrypt "{\"token\":\"9602:AAfixturetokentrackchannelsbot00000\"}" }}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# SegTopicChat: its bot.
+- id: 3100030
+  workspace_id: 3100030
+  name: Topic bot
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: telegram
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"token\":\"3100030:fixture-token-segtopicchat00000000000\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
 # The sending accounts of Integrations that once held their credentials in their own config (Pennant,
 # Cartwheel, Lumen, Granting and the bots of InRazedAll and InQuietArchived).
 - id: 100985003
@@ -3868,3 +3882,48 @@
   authorization_encrypted: '{{ encrypt "{\"accessToken\":\"fixture-meta-token\",\"appId\":\"3400000002\",\"appSecret\":\"fixture-app-secret\",\"verifyToken\":\"fixture-verify-token\"}" }}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# ContactRecords: two support desks, a Provider that only the Instances of native_consent_test.go have. One recognizes the
+# optional question of the ticket form as marketing consent, the other a question the form requires.
+- id: 3300000 # fixture: ConnectionContactRecordsDesk
+  workspace_id: 3300000
+  name: Ticket forms (news)
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-support-desk
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{}" }}'
+  reception_key: contactrecords-desk-news
+  reception_verification_encrypted: '{{ encrypt "{\"verification\":{\"secret\":\"desk-fixture-secret\"},\"consentQuestions\":{\"ticket-form\":\"news\"}}" }}'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 3300001 # fixture: ConnectionContactRecordsDeskRequired
+  workspace_id: 3300000
+  name: Ticket forms (required)
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-support-desk
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{}" }}'
+  reception_key: contactrecords-desk-required
+  reception_verification_encrypted: '{{ encrypt "{\"verification\":{\"secret\":\"desk-fixture-secret\"},\"consentQuestions\":{\"ticket-form\":\"required\"}}" }}'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4500000 # fixture: ConnectionReread
+  workspace_id: 4500000
+  name: Mail account
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: ses
+  settings_version: 1
+  revision: 2
+  authorization_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAEXAMPLE\",\"secretAccessKey\":\"fixture-secret\"}" }}'
+  created_at: '{{daysAgo 180}}'
+  updated_at: '{{daysAgo 180}}'

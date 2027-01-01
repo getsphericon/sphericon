@@ -2848,6 +2848,81 @@
   segment_version: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+# SegStates: a draft, a scheduled and a failed Broadcast whose Segment was archived since, a sent one a Segment
+# names, an archived one another Segment names, and a draft to the Segment of three authors.
+- id: 3100000 # fixture: BroadcastStatesDraftOfArchived
+  channel: email
+  revision: 1
+  name: Draft to the archived
+  send_state: draft
+  workspace_id: 3100000
+  segment_id: 3100000
+  created_at: '{{daysAgo 4}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 3100001 # fixture: BroadcastStatesScheduledToArchived
+  channel: email
+  revision: 1
+  name: Scheduled to the archived
+  send_state: scheduled
+  workspace_id: 3100000
+  scheduled_at: '{{daysAhead 4}}'
+  segment_id: 3100000
+  segment_version: 1
+  created_at: '{{daysAgo 4}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 3100002 # fixture: BroadcastStatesFailedToArchived
+  channel: email
+  revision: 1
+  name: Failed to the archived
+  send_state: failed
+  workspace_id: 3100000
+  sending_started_at: '{{daysAgo 3}}'
+  failed_at: '{{daysAgo 3}}'
+  segment_id: 3100000
+  segment_version: 1
+  created_at: '{{daysAgo 4}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 3100003 # fixture: BroadcastStatesPromo
+  channel: email
+  revision: 1
+  name: Promo
+  send_state: sent
+  workspace_id: 3100000
+  sending_started_at: '{{daysAgo 3}}'
+  sent_at: '{{daysAgo 3}}'
+  created_at: '{{daysAgo 4}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 3100004 # fixture: BroadcastStatesOldPromo
+  channel: email
+  revision: 1
+  name: Old promo
+  send_state: sent
+  workspace_id: 3100000
+  sending_started_at: '{{daysAgo 3}}'
+  sent_at: '{{daysAgo 3}}'
+  archived_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 4}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 3100005 # fixture: BroadcastStatesDraftOfAuthored
+  channel: email
+  revision: 1
+  name: Draft to the Segment of three authors
+  send_state: draft
+  workspace_id: 3100000
+  segment_id: 3100001
+  created_at: '{{daysAgo 4}}'
+  updated_at: '{{daysAgo 3}}'
+# SegRefused: the Broadcast its Contacts clicked.
+- id: 3100010 # fixture: BroadcastRefusedNews
+  channel: email
+  revision: 1
+  name: News
+  send_state: sent
+  workspace_id: 3100010
+  sending_started_at: '{{daysAgo 3}}'
+  sent_at: '{{daysAgo 3}}'
+  created_at: '{{daysAgo 4}}'
+  updated_at: '{{daysAgo 3}}'
 # SxCursor: two draft Broadcasts (lists_cursor_test.go).
 - id: 944101 # fixture: SxCursorBroadcastA
   channel: email
@@ -5118,5 +5193,37 @@
   send_state: draft
   segment_id: 3400000
   workspace_id: 3400000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# SqIdn: a draft from its internationalized Sending domain, and a Broadcast being sent from it (idn_sender_test.go).
+- id: 3300000 # fixture: BroadcastSqIdnFromIdnDraft
+  channel: email
+  revision: 1
+  name: Sq idn draft from its own domain
+  from_email: info@xn--bcher-kva.de
+  segment_id: 1060000
+  send_state: draft
+  workspace_id: 1060000
+  created_at: '{{daysAgo 6}}'
+  updated_at: '{{daysAgo 6}}'
+- id: 3300001 # fixture: BroadcastSqIdnSending
+  channel: email
+  revision: 1
+  name: Sq idn being sent
+  from_email: info@xn--bcher-kva.de
+  send_state: sending
+  sending_started_at: '{{daysAgo 1}}'
+  segment_id: 1060000
+  segment_version: 1
+  workspace_id: 1060000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 4500000 # fixture: BroadcastReread
+  channel: email
+  revision: 2
+  name: First
+  from_email: hello@reread.test
+  send_state: draft
+  workspace_id: 4500000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'

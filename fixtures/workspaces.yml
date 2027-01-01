@@ -3161,7 +3161,7 @@
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
   attribution_window_days: 5
-# Archiving: Integration deletion: an active Automation sends through the default and the one Broadcast is history; read by the site test that archives the Automation and then deletes the Integration.
+# Archiving: Integration deletion: only an archived Automation and a sent Broadcast went through the default; read by the site test that deletes the Integration.
 - id: 947950 # fixture: Archiving
   revision: 1
   name: Archiving
@@ -3173,6 +3173,17 @@
   postal_region: IL
   postal_postal_code: '62701'
   consent_stated_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+# Draftery: Automations in the states the site API's Automation tests start from: drafts not published yet, a live version with a draft above it, and two cart Automations whose texts earned Orders, for the report's revenue. No Automation of it enrolls a Contact.
+- id: 3500000 # fixture: Draftery
+  revision: 1
+  name: Draftery
+  organization_id: 6
+  collect_key: omck_test_draftery_collect_key
+  reporting_currency: USD
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -3822,6 +3833,183 @@
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
   attribution_window_days: 5
+# SegStates: Segments in the states their tests read: archived while Broadcasts name it, written by three
+# authors, three to sort, and four whose Event filters name a Broadcast, a Tag and a Custom field
+# (internal/api/site/segments_*_test.go, segment_authors_test.go).
+- id: 3100000 # fixture: SegStates
+  revision: 1
+  name: SegStates
+  organization_id: 6
+  collect_key: omck_test_segstates_collect_key
+  reporting_currency: USD
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# SegRefused: two of its three clickers refused tracking of their address (internal/api/site/segments_event_filter_test.go).
+- id: 3100010 # fixture: SegRefused
+  revision: 1
+  name: SegRefused
+  organization_id: 6
+  collect_key: omck_test_segrefused_collect_key
+  reporting_currency: USD
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Erasing: a Bulk erasure Olive confirmed runs, of the three Contacts tagged leaving: Cal lost the Tag since, Dee took it
+# since, and the Segment was edited to every Contact, so the pinned version alone names the Tag. One erasure of the
+# Segment completed before it and one was stopped (internal/api/site/segment_erasure_test.go).
+- id: 3100100 # fixture: Erasing
+  revision: 1
+  name: Erasing
+  organization_id: 6
+  collect_key: omck_test_erasing_collect_key
+  reporting_currency: USD
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# ErasingArchived: the Segment of a running Bulk erasure was archived since. (internal/api/site/segment_erasure_test.go).
+- id: 3100110 # fixture: ErasingArchived
+  revision: 1
+  name: ErasingArchived
+  organization_id: 6
+  collect_key: omck_test_erasingarchived_collect_key
+  reporting_currency: USD
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# ErasingLapsed: the admin who confirmed the running Bulk erasure was deactivated since. (internal/api/site/segment_erasure_test.go).
+- id: 3100120 # fixture: ErasingLapsed
+  revision: 1
+  name: ErasingLapsed
+  organization_id: 6
+  collect_key: omck_test_erasinglapsed_collect_key
+  reporting_currency: USD
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# ErasingDemoted: the Member who confirmed the running Bulk erasure was an admin and is a member since. (internal/api/site/segment_erasure_test.go).
+- id: 3100130 # fixture: ErasingDemoted
+  revision: 1
+  name: ErasingDemoted
+  organization_id: 6
+  collect_key: omck_test_erasingdemoted_collect_key
+  reporting_currency: USD
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# ErasingInterrupted: the running Bulk erasure lost the job of its first batch once it had erased one Contact: Ben is
+# still of that batch and Cal of none. (internal/api/site/segment_erasure_test.go).
+- id: 3100140 # fixture: ErasingInterrupted
+  revision: 1
+  name: ErasingInterrupted
+  organization_id: 6
+  collect_key: omck_test_erasinginterrupted_collect_key
+  reporting_currency: USD
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# ErasingStopping: a Bulk erasure asked to stop still has a Contact of its batch to settle. (internal/api/site/segment_erasure_test.go).
+- id: 3100150 # fixture: ErasingStopping
+  revision: 1
+  name: ErasingStopping
+  organization_id: 6
+  collect_key: omck_test_erasingstopping_collect_key
+  reporting_currency: USD
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# SegDontTrack: its Engagement tracking default is dont_track and nobody granted it: two Contacts have an address, one
+# has none (internal/api/site/segments_preview_test.go).
+- id: 3100020 # fixture: SegDontTrack
+  revision: 1
+  name: SegDontTrack
+  organization_id: 6
+  collect_key: omck_test_segdonttrack_collect_key
+  reporting_currency: USD
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: dont_track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# SegTopicChat: two Contacts are bound to its bot, one in two chats and one in a chat that left a Topic
+# (internal/api/site/segments_preview_test.go).
+- id: 3100030 # fixture: SegTopicChat
+  revision: 1
+  name: SegTopicChat
+  organization_id: 6
+  collect_key: omck_test_segtopicchat_collect_key
+  reporting_currency: USD
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
 # SqShopfrontYen: Revenue: a shop like Shopfront that already reports in JPY (revenue_test TestYenAre..., revenue_movements_test TestReportingCurrencySelects...).
 - id: 974000 # fixture: SqShopfrontYen
   revision: 1
@@ -5014,13 +5202,13 @@
   engagement_tracking_default: track
   attribution_window_days: 5
 
-# SegOrdersCurrencySwitch: one Order in the Reporting currency, and an Owner who switches it (internal/api/site/segments_order_test.go).
+# SegOrdersCurrencySwitch: an Order in dollars, and a Reporting currency switched to euros since (internal/api/site/segments_order_test.go).
 - id: 1000660 # fixture: SegOrdersCurrencySwitch
   revision: 1
   name: SegOrdersCurrencySwitch
   organization_id: 1000660
   collect_key: omck_test_segorderscurrencyswitch_collect_key
-  reporting_currency: USD
+  reporting_currency: EUR
   postal_country: US
   postal_line1: 100 Market Street
   postal_locality: Springfield
@@ -6448,3 +6636,60 @@
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
   attribution_window_days: 5
+# ContactRecords: the records about Contacts that a test of internal/api/site starts from: the Consent statement its Admin
+# made (consent_statement_test.go), opt-outs of a link and of an import with the messages behind them (consent_test.go,
+# contact_import_refusals_test.go), imports that ended and one ready to run (contact_imports_test.go), an erasure that ended
+# (contact_erasures_test.go), addresses on internationalized domains (idn_*_test.go) and two support desk Connections
+# (native_consent_test.go). It has no sender.
+- id: 3300000 # fixture: ContactRecords
+  revision: 1
+  name: ContactRecords
+  organization_id: 3300000
+  domain_join_enabled: true
+  collect_key: omck_test_contactrecords_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  consent_stated_by: 3300001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+# ContactRecordsBusy: ContactRecords' owner has an import and an erasure running here, neither with a job, so that the next one
+# is refused (contact_imports_test.go, contact_erasures_test.go).
+- id: 3300001 # fixture: ContactRecordsBusy
+  revision: 1
+  name: ContactRecordsBusy
+  organization_id: 3300000
+  collect_key: omck_test_contactrecordsbusy_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+# Reread: it and every row of it a form edits are at their second revision, so a form read at the first is an old
+# one (internal/api/site/last_write_wins_test.go). Its archived Segment has an author (segment_authors_test.go).
+- id: 4500000 # fixture: Reread
+  revision: 2
+  name: Reread
+  organization_id: 6
+  collect_key: omck_test_reread_collect_key
+  reporting_currency: USD
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

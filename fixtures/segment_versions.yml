@@ -858,6 +858,114 @@
   condition: '{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"eq","value":"alice@bcbccap2spent.example.com"}}]}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# The Segments of the Bulk erasures of Erasing and its neighbours (see workspaces.yml).
+- segment_id: 3100100
+  workspace_id: 3100100
+  number: 1
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"leaving","operator":"has"}]}'
+  created_at: '{{daysAgo 9}}'
+  updated_at: '{{daysAgo 9}}'
+- segment_id: 3100100
+  workspace_id: 3100100
+  number: 2
+  created_at: '{{daysAgo 9}}'
+  updated_at: '{{daysAgo 9}}'
+- segment_id: 3100110
+  workspace_id: 3100110
+  number: 1
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"leaving","operator":"has"}]}'
+  created_at: '{{daysAgo 9}}'
+  updated_at: '{{daysAgo 9}}'
+- segment_id: 3100120
+  workspace_id: 3100120
+  number: 1
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"leaving","operator":"has"}]}'
+  created_at: '{{daysAgo 9}}'
+  updated_at: '{{daysAgo 9}}'
+- segment_id: 3100130
+  workspace_id: 3100130
+  number: 1
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"leaving","operator":"has"}]}'
+  created_at: '{{daysAgo 9}}'
+  updated_at: '{{daysAgo 9}}'
+- segment_id: 3100140
+  workspace_id: 3100140
+  number: 1
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"leaving","operator":"has"}]}'
+  created_at: '{{daysAgo 9}}'
+  updated_at: '{{daysAgo 9}}'
+- segment_id: 3100150
+  workspace_id: 3100150
+  number: 1
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"leaving","operator":"has"}]}'
+  created_at: '{{daysAgo 9}}'
+  updated_at: '{{daysAgo 9}}'
+# SegStates (see workspaces.yml).
+- segment_id: 3100000
+  workspace_id: 3100000
+  number: 1
+  created_at: '{{daysAgo 9}}'
+  updated_at: '{{daysAgo 9}}'
+- segment_id: 3100001
+  workspace_id: 3100000
+  number: 1
+  created_at: '{{daysAgo 9}}'
+  updated_at: '{{daysAgo 9}}'
+- segment_id: 3100001
+  workspace_id: 3100000
+  number: 2
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"email","test":{"kind":"presence","operator":"set"}}]}'
+  kind: user
+  user_id: 3100002
+  user_name: Alan
+  created_at: '{{daysAgo 9}}'
+  updated_at: '{{daysAgo 9}}'
+- segment_id: 3100002
+  workspace_id: 3100000
+  number: 1
+  created_at: '{{daysAgo 9}}'
+  updated_at: '{{daysAgo 9}}'
+- segment_id: 3100003
+  workspace_id: 3100000
+  number: 1
+  created_at: '{{daysAgo 8}}'
+  updated_at: '{{daysAgo 8}}'
+- segment_id: 3100004
+  workspace_id: 3100000
+  number: 1
+  created_at: '{{daysAgo 7}}'
+  updated_at: '{{daysAgo 7}}'
+- segment_id: 3100005
+  workspace_id: 3100000
+  number: 1
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"event","selection":{"kind":"system","action":"message.clicked","channels":["email"]},"operator":"atLeast","times":1,"filter":{"kind":"group","combinator":"and","entries":[{"kind":"sentBy","sender":"broadcast","id":"3100003"}]}}]}'
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 5}}'
+- segment_id: 3100006
+  workspace_id: 3100000
+  number: 1
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"event","selection":{"kind":"system","action":"message.clicked","channels":["email"]},"operator":"atLeast","times":1,"filter":{"kind":"group","combinator":"and","entries":[{"kind":"sentBy","sender":"broadcast","id":"3100004"}]}}]}'
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 5}}'
+- segment_id: 3100007
+  workspace_id: 3100000
+  number: 1
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"group","combinator":"or","entries":[{"kind":"event","selection":{"kind":"system","action":"contact.tagged","channels":[]},"operator":"atLeast","times":1,"filter":{"kind":"group","combinator":"and","entries":[{"kind":"property","key":"tag","test":{"kind":"text","operator":"eq","value":"trial"}}]}}]}]}'
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 5}}'
+- segment_id: 3100008
+  workspace_id: 3100000
+  number: 1
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"event","selection":{"kind":"system","action":"contact.field_changed","channels":[]},"operator":"atLeast","times":1,"filter":{"kind":"group","combinator":"and","entries":[{"kind":"property","key":"customFieldKey","test":{"kind":"text","operator":"eq","value":"plan"}}]}}]}'
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 5}}'
+# SegOrdersStored: the Segment whose list is read.
+- segment_id: 3100040
+  workspace_id: 1000580
+  number: 1
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"order","test":{"measure":"count","operator":"atLeast","times":2}}]}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
 # DomCapChats: its Segment.
 - segment_id: 950310
   workspace_id: 950310
@@ -946,6 +1054,11 @@
   updated_at: '2026-01-01 00:00:00'
 - segment_id: 3400001
   workspace_id: 3400000
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 4500000
+  workspace_id: 4500000
   number: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'

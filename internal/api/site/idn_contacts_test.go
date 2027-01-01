@@ -3,6 +3,7 @@ package site_test
 import (
 	"testing"
 
+	"github.com/brianvoe/gofakeit/v7"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -10,8 +11,6 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/contactimports"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -24,84 +23,92 @@ const (
 	idnAddressASCII = "anna@" + idnDomainASCII
 )
 
-// createIDNContact creates Acme's Contact of the Unicode form of the address.
-func createIDNContact(t *testing.T, c *siteapi.Client) {
+// annas are the Contacts of ContactRecords with either form of Anna's address.
+func annas(t *testing.T, env *testhelper.TestEnv) []*ent.Contact {
 	t.Helper()
-	// test writes: creating the Contact with the Unicode form of its address is what the callers check: it is stored in ASCII, and the import and the Privacy lookup then match it by either form
-	_, err := c.SiteContactsCreate(t.Context(), &siteapi.SiteCreateContactInput{Email: siteapi.NewOptString(idnAddress)},
-		siteapi.SiteContactsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-	require.NoError(t, err)
+	return env.Unscoped.Contact.Query().Where(contact.WorkspaceID(fixtures.ContactRecordsID), contact.EmailContainsFold("anna@")).AllX(t.Context())
 }
 
-// A CSV row with the ASCII form of an address updates the Contact created with its Unicode form
+// An address typed in its Unicode form is stored in its canonical ASCII form (ADR 0244).
+func TestSiteContactsCreateStoresTheCanonicalFormOfTheAddress(t *testing.T) {
+	env := testhelper.Setup(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteContactsCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
+	form := fakeNewContactForm(gofakeit.New(1))
+	form.Email = siteapi.NewOptString(idnAddress)
+
+	created, err := john.SiteContactsCreate(t.Context(), form, params)
+
+	require.NoError(t, err)
+	assert.Equal(t, idnAddressASCII, created.Email)
+}
+
+// A CSV row with the ASCII form of an address updates the Contact of that address
 // and makes no new Contact (ADR 0244).
-func TestAContactImportMatchesAContactByTheCanonicalFormOfItsAddress(t *testing.T) {
+func TestSiteContactImportsRunMatchesAContactByTheCanonicalFormOfItsAddress(t *testing.T) {
 	env := testhelper.Setup(t)
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	createIDNContact(t, owner)
+	rhea := env.SiteActor(t, fixtures.ContactRecordsOwnerRheaEmail)
+	imp := readyImport(t, env, fixtures.ContactRecordsOwnerMembershipID, "email,first name\n"+idnAddressASCII+",Anna\n")
+	params := siteapi.SiteContactImportsRunParams{WorkspaceID: eid(fixtures.ContactRecordsID), ImportID: eid(imp.Import.ID)}
 
-	imp := uploaded(t, owner, "email,first name\n"+idnAddressASCII+",Anna\n")
-	ws := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
-	_, err := saveMapping(t, owner, imp, mappingInput(t, imp))
-	require.NoError(t, err)
-	_, err = owner.SiteContactImportsRun(t.Context(), siteapi.SiteContactImportsRunParams{WorkspaceID: ws, ImportID: imp.ID})
-	require.NoError(t, err)
-	// Only the import's job: creating the first Contact queued webhook deliveries no test worker serves.
-	env.PerformEnqueuedJobs(t, contactimports.RunArgs{})
-	done, err := owner.SiteContactImportsGet(t.Context(), siteapi.SiteContactImportsGetParams{WorkspaceID: ws, ImportID: imp.ID})
-	require.NoError(t, err)
+	_, err := rhea.SiteContactImportsRun(t.Context(), params)
 
-	assert.Equal(t, siteapi.ContactImportCounts{Processed: 1, Updated: 1}, done.Counts)
-	rows, err := env.Unscoped.Contact.Query().Where(contact.WorkspaceID(fixtures.AcmeID), contact.EmailContains("anna@")).All(t.Context())
 	require.NoError(t, err)
-	emails := lo.Map(rows, func(c *ent.Contact, _ int) string { return c.Email.String() })
-	firstNames := lo.Map(rows, func(c *ent.Contact, _ int) string { return lo.FromPtr(c.FirstName) })
-	assert.Equal(t, []string{idnAddressASCII}, emails)
-	assert.Equal(t, []string{"Anna"}, firstNames)
+	done := endedImport(t, env, imp)
+	assert.Equal(t, 0, done.Import.Created)
+	assert.Equal(t, 1, done.Import.Updated)
+	written := lo.Map(annas(t, env), func(c *ent.Contact, _ int) []string { return []string{c.Email.String(), lo.FromPtr(c.FirstName)} })
+	assert.Equal(t, [][]string{{idnAddressASCII, "Anna"}}, written)
 }
 
-// An opt-out and a Suppression recorded for one form of an address hold for a send to the other.
-func TestAnOptOutAndASuppressionHoldWhicheverFormOfTheAddressIsSentTo(t *testing.T) {
+// A Suppression recorded for one form of an address holds for a send to either.
+func TestSiteSuppressionsCreateHoldsWhicheverFormOfTheAddressIsSentTo(t *testing.T) {
 	env := testhelper.Setup(t)
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	ws := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
-	heldBackBy := func(destination string) skipreason.Reason {
-		verdict, err := eligibility.New().Check(ctx, env.DB.Scoped(fixtures.AcmeID), eligibility.CheckInput{Channel: channels.Email, Destination: destination, Mode: eligibility.Marketing(sendingsource.Broadcasts())})
-		require.NoError(t, err)
-		return verdict.Reason
-	}
-	require.Equal(t, skipreason.AddressNotVerified, heldBackBy(idnAddressASCII), "nothing but the last layer")
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteSuppressionsCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
+	form := fakeSuppressionForm(gofakeit.New(1))
+	form.Destination = idnAddress
 
-	_, err := owner.SiteSuppressionsCreate(ctx, &siteapi.SiteCreateSuppressionInput{Destination: idnAddress}, siteapi.SiteSuppressionsCreateParams{WorkspaceID: ws})
+	_, err := john.SiteSuppressionsCreate(t.Context(), form, params)
+
 	require.NoError(t, err)
-
-	assert.Equal(t, skipreason.Suppressed, heldBackBy(idnAddressASCII), "the Suppression holds for the ASCII form")
-	assert.Equal(t, skipreason.Suppressed, heldBackBy(idnAddress), "and for the Unicode form")
+	ascii := nextSend(t, env, channels.Email, idnAddressASCII, sendingsource.Broadcasts())
+	unicode := nextSend(t, env, channels.Email, idnAddress, sendingsource.Broadcasts())
+	assert.Equal(t, skipreason.Suppressed, ascii.Reason, "the Suppression holds for the ASCII form")
+	assert.Equal(t, skipreason.Suppressed, unicode.Reason, "and for the Unicode form")
 }
 
-// The Privacy request lookup and an Erasure find a Contact by either form of its address.
-func TestThePrivacyLookupAndErasureFindAContactByEitherFormOfItsAddress(t *testing.T) {
-	env := testhelper.Setup(t)
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ws := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
-	createIDNContact(t, owner)
+// eitherForm are the two ways to write the one address.
+var eitherForm = map[string]string{"Unicode": idnAddress, "ASCII": idnAddressASCII}
 
-	for _, form := range []string{idnAddress, idnAddressASCII} {
-		held := lookup(t, owner, ws, form)
-		assert.True(t, held.ContactHeld, form)
+// The Privacy request lookup finds a Contact by either form of its address.
+func TestSitePrivacyLookupsCreateFindsAContactByEitherFormOfItsAddress(t *testing.T) {
+	for name, address := range eitherForm {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			rhea := env.SiteActor(t, fixtures.ContactRecordsOwnerRheaEmail)
+
+			held := lookup(t, rhea, eid(fixtures.ContactRecordsID), address)
+
+			assert.True(t, held.ContactHeld)
+		})
 	}
-	err := eraseByEmail(t, owner, ws, idnAddressASCII)
-	require.NoError(t, err)
+}
 
-	still, err := env.Unscoped.Contact.Query().Where(contact.WorkspaceID(fixtures.AcmeID), contact.EmailContains("anna@")).Exist(t.Context())
-	require.NoError(t, err)
-	assert.False(t, still)
+// An Erasure finds a Contact by either form of its address.
+func TestSitePrivacyErasuresCreateErasesAContactByEitherFormOfItsAddress(t *testing.T) {
+	for name, address := range eitherForm {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			rhea := env.SiteActor(t, fixtures.ContactRecordsOwnerRheaEmail)
+			params := siteapi.SitePrivacyErasuresCreateParams{WorkspaceID: eid(fixtures.ContactRecordsID)}
+			form := &siteapi.SitePrivacyErasureInput{Address: address}
 
-	createIDNContact(t, owner)
-	err = eraseByEmail(t, owner, ws, idnAddress)
-	require.NoError(t, err)
-	still, err = env.Unscoped.Contact.Query().Where(contact.WorkspaceID(fixtures.AcmeID), contact.EmailContains("anna@")).Exist(t.Context())
-	require.NoError(t, err)
-	assert.False(t, still)
+			err := rhea.SitePrivacyErasuresCreate(t.Context(), form, params)
+
+			require.NoError(t, err)
+			left := annas(t, env)
+			assert.Empty(t, left)
+		})
+	}
 }

@@ -315,6 +315,15 @@
   workspace_id: 950011
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Erasing: Ann's Suppression, which outlives her Erasure.
+- id: 3100100
+  channel: email
+  destination: ann@erasing.test
+  reason: manual
+  contact_id: 3100100
+  workspace_id: 3100100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
 # Chats: the Telegram chats of the Contacts that have a suppressed one (chat ids 95001 to 95010, two per Contact).
 - id: 950030 # first chat of ChatsSuppressedFree
   channel: telegram

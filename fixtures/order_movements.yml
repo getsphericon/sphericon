@@ -687,7 +687,7 @@
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
 
-# SegOrdersCurrencySwitch: one Order in the Reporting currency, and an Owner who switches it (internal/api/site/segments_order_test.go).
+# SegOrdersCurrencySwitch: an Order in dollars, and a Reporting currency switched to euros since (internal/api/site/segments_order_test.go).
 - id: 1000660
   order_id: 1000660
   currency: 'USD'
@@ -1291,3 +1291,49 @@
   workspace_id: 439700
   created_at: '2026-03-15 15:00:00'
   updated_at: '2026-03-15 15:00:00'
+# Draftery: the Movements of its Orders.
+- id: 3500001
+  order_id: 3500001
+  currency: USD
+  kind: completed
+  change: '30.00'
+  occurred_at: '{{hoursAgo 4}}'
+  workspace_id: 3500000
+  created_at: '{{hoursAgo 4}}'
+  updated_at: '{{hoursAgo 4}}'
+- id: 3500002
+  order_id: 3500002
+  currency: USD
+  kind: completed
+  change: '20.00'
+  occurred_at: '{{hoursAgo 4}}'
+  workspace_id: 3500000
+  created_at: '{{hoursAgo 4}}'
+  updated_at: '{{hoursAgo 4}}'
+- id: 3500003
+  order_id: 3500003
+  currency: USD
+  kind: completed
+  change: '10.00'
+  occurred_at: '{{hoursAgo 4}}'
+  workspace_id: 3500000
+  created_at: '{{hoursAgo 4}}'
+  updated_at: '{{hoursAgo 4}}'
+- id: 3500004
+  order_id: 3500004
+  currency: USD
+  kind: completed
+  change: '20.00'
+  occurred_at: '{{daysAgo 5}}'
+  workspace_id: 3500000
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 5}}'
+- id: 3500005
+  order_id: 3500004
+  currency: USD
+  kind: refunded
+  change: '-5.00'
+  occurred_at: '{{daysAgo 1}}'
+  workspace_id: 3500000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'

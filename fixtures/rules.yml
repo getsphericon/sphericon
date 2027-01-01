@@ -438,3 +438,10 @@
   workspace_id: 3374000
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+- id: 4500000 # fixture: RuleReread
+  revision: 2
+  name: First
+  activity_state: inactive
+  workspace_id: 4500000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

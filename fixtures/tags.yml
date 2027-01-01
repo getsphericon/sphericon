@@ -119,6 +119,43 @@
   name_key: wait-tag
   workspace_id: 930100
   created_at: '2026-01-01 00:00:00'
+# Erasing and its neighbours (see workspaces.yml): the Tag of their Segments.
+- id: 3100100 # fixture: TagErasingLeaving
+  name: leaving
+  name_key: leaving
+  workspace_id: 3100100
+  created_at: '2026-01-01 00:00:00'
+- id: 3100110
+  name: leaving
+  name_key: leaving
+  workspace_id: 3100110
+  created_at: '2026-01-01 00:00:00'
+- id: 3100120
+  name: leaving
+  name_key: leaving
+  workspace_id: 3100120
+  created_at: '2026-01-01 00:00:00'
+- id: 3100130
+  name: leaving
+  name_key: leaving
+  workspace_id: 3100130
+  created_at: '2026-01-01 00:00:00'
+- id: 3100140
+  name: leaving
+  name_key: leaving
+  workspace_id: 3100140
+  created_at: '2026-01-01 00:00:00'
+- id: 3100150
+  name: leaving
+  name_key: leaving
+  workspace_id: 3100150
+  created_at: '2026-01-01 00:00:00'
+# SegStates: the Tag an Event filter names.
+- id: 3100000 # fixture: TagStatesTrial
+  name: trial
+  name_key: trial
+  workspace_id: 3100000
+  created_at: '2026-01-01 00:00:00'
 # SxCursor: three Tags, two of them on SxCursorContactA (lists_cursor_test.go).
 - id: 944101 # fixture: SxCursorTagA
   name: sxcursor-a
@@ -199,4 +236,10 @@
   name: from-automation
   name_key: from-automation
   workspace_id: 3400000
+  created_at: '2026-01-01 00:00:00'
+# ContactRecordsBusy: a Tag nothing uses, deleted while an erasure runs (contact_erasures_test.go).
+- id: 3300000 # fixture: TagContactRecordsBusy
+  name: records-unused
+  name_key: records-unused
+  workspace_id: 3300001
   created_at: '2026-01-01 00:00:00'

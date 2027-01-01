@@ -702,6 +702,37 @@
   workspace_id: 922130
   created_at: '{{daysAgo 4}}'
   updated_at: '{{daysAgo 4}}'
+# SegTopicChat: Two in two chats of the bot, One in one.
+- id: 3100030
+  integration_id: 3100030
+  channel: telegram
+  destination: '3100030'
+  chat_id: '3100030'
+  contact_id: 3100030
+  bound_at: '2026-01-01 00:00:00'
+  workspace_id: 3100030
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3100031
+  integration_id: 3100030
+  channel: telegram
+  destination: '3100031'
+  chat_id: '3100031'
+  contact_id: 3100030
+  bound_at: '2026-01-01 00:00:00'
+  workspace_id: 3100030
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3100032
+  integration_id: 3100030
+  channel: telegram
+  destination: '3100032'
+  chat_id: '3100032'
+  contact_id: 3100031
+  bound_at: '2026-01-01 00:00:00'
+  workspace_id: 3100030
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
 # JlTgVisitor: the chats two Visitors started on its bot; no Binding is a Contact's.
 - id: 922140 # fixture: BindingJlTgVisitorClaimed
   integration_id: 922140

@@ -15,88 +15,114 @@ import (
 
 // The Segments of a Contact are the ones whose own list of Contacts holds it, by name, and no archived
 // one is among them.
-func TestSiteContactSegmentsAreTheOnesThatListTheContact(t *testing.T) {
+func TestSiteContactSegmentsListHoldsTheSegmentsOfTheContact(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	acme := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteContactSegmentsListParams{WorkspaceID: eid(fixtures.AcmeID), ContactID: eid(fixtures.ContactLiamID)}
 
-	liam, err := c.SiteContactSegmentsList(ctx, siteapi.SiteContactSegmentsListParams{WorkspaceID: acme, ContactID: idStr(fixtures.ContactLiamID)})
-	require.NoError(t, err)
-	noah, err := c.SiteContactSegmentsList(ctx, siteapi.SiteContactSegmentsListParams{WorkspaceID: acme, ContactID: idStr(fixtures.ContactNoahID)})
-	require.NoError(t, err)
+	segments, err := john.SiteContactSegmentsList(t.Context(), params)
 
-	names := func(res *siteapi.SiteContactSegmentsListOK) []string {
-		return lo.Map(res.Items, func(s siteapi.SiteContactSegment, _ int) string { return s.Name })
-	}
-	assert.Contains(t, liam.Items, siteapi.SiteContactSegment{ID: idStr(fixtures.SegmentProPlanID), Name: fixtures.SegmentProPlanName})
-	assert.NotContains(t, names(noah), fixtures.SegmentProPlanName, "a contact on another plan is outside the segment")
-	assert.NotContains(t, names(liam), fixtures.SegmentArchivedName)
-	assert.IsIncreasing(t, names(liam), "by name")
+	require.NoError(t, err)
+	names := segmentNames(segments)
+	assert.Contains(t, segments.Items, siteapi.SiteContactSegment{ID: eid(fixtures.SegmentProPlanID), Name: fixtures.SegmentProPlanName})
+	assert.NotContains(t, names, fixtures.SegmentArchivedName)
+	assert.IsIncreasing(t, names, "by name")
 }
 
-// A Contact's Enrollments are every Automation's, newest first, each with the name of its Automation,
-// an archived one's too.
-func TestSiteContactEnrollmentsNameTheirAutomations(t *testing.T) {
+// Noah is on another plan, so the Segment of the pro plan is not one of his.
+func TestSiteContactSegmentsListLeavesOutASegmentOfOtherContacts(t *testing.T) {
 	env := testhelper.Setup(t)
-	acme := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteContactSegmentsListParams{WorkspaceID: eid(fixtures.AcmeID), ContactID: eid(fixtures.ContactNoahID)}
 
-	liam, err := acme.SiteContactEnrollmentsList(ctx, siteapi.SiteContactEnrollmentsListParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), ContactID: idStr(fixtures.ContactLiamID),
-	})
-	require.NoError(t, err)
-	initech := env.SiteActor(t, fixtures.InitechCoOwnerOwenEmail)
-	erasable, err := initech.SiteContactEnrollmentsList(ctx, siteapi.SiteContactEnrollmentsListParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.InitechID), ContactID: idStr(fixtures.ContactErasableID),
-	})
-	require.NoError(t, err)
+	segments, err := john.SiteContactSegmentsList(t.Context(), params)
 
-	assert.IsDecreasing(t, lo.Map(liam.Items, func(e siteapi.SiteContactEnrollment, _ int) int64 { return testhelper.Key(e.ID) }), "newest first")
-	welcome, found := lo.Find(liam.Items, func(e siteapi.SiteContactEnrollment) bool {
-		return e.ID == idStr(fixtures.AutomationRunWelcomeCompletedID)
+	require.NoError(t, err)
+	names := segmentNames(segments)
+	assert.NotContains(t, names, fixtures.SegmentProPlanName)
+}
+
+// segmentNames is the names of a Contact's Segments, in the list's order.
+func segmentNames(segments *siteapi.SiteContactSegmentsListOK) []string {
+	return lo.Map(segments.Items, func(s siteapi.SiteContactSegment, _ int) string { return s.Name })
+}
+
+// A Contact's Enrollments are every Automation's, newest first, each with the name of its Automation.
+func TestSiteContactEnrollmentsListNamesTheAutomations(t *testing.T) {
+	env := testhelper.Setup(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteContactEnrollmentsListParams{WorkspaceID: eid(fixtures.AcmeID), ContactID: eid(fixtures.ContactLiamID)}
+
+	enrollments, err := john.SiteContactEnrollmentsList(t.Context(), params)
+
+	require.NoError(t, err)
+	ids := lo.Map(enrollments.Items, func(e siteapi.SiteContactEnrollment, _ int) int64 { return testhelper.Key(e.ID) })
+	assert.IsDecreasing(t, ids, "newest first")
+	welcome, found := lo.Find(enrollments.Items, func(e siteapi.SiteContactEnrollment) bool {
+		return e.ID == eid(fixtures.AutomationRunWelcomeCompletedID)
 	})
 	require.True(t, found)
 	assert.Equal(t, fixtures.AutomationWelcomeSeriesName, welcome.AutomationName)
 	assert.Equal(t, siteapi.EnrollmentProgressStateCompleted, welcome.ProgressState)
-	archived, found := lo.Find(erasable.Items, func(e siteapi.SiteContactEnrollment) bool {
-		return e.ID == idStr(fixtures.AutomationRunArchivedErasableID)
-	})
-	require.True(t, found)
-	assert.NotEmpty(t, archived.AutomationName)
 }
 
-// The Messages list of one Contact holds its own messages, on every Channel, and another Workspace's
-// Contact has none.
+func TestSiteContactEnrollmentsListNamesAnArchivedAutomation(t *testing.T) {
+	env := testhelper.Setup(t)
+	owen := env.SiteActor(t, fixtures.InitechCoOwnerOwenEmail)
+	params := siteapi.SiteContactEnrollmentsListParams{WorkspaceID: eid(fixtures.InitechID), ContactID: eid(fixtures.ContactErasableID)}
+
+	enrollments, err := owen.SiteContactEnrollmentsList(t.Context(), params)
+
+	require.NoError(t, err)
+	names := lo.SliceToMap(enrollments.Items, func(e siteapi.SiteContactEnrollment) (siteapi.EntityID, string) { return e.ID, e.AutomationName })
+	assert.Equal(t, fixtures.AutomationInitechArchivedName, names[eid(fixtures.AutomationRunArchivedErasableID)])
+}
+
+// The Messages list of one Contact holds its own messages, on every Channel.
 func TestSiteMessagesListOfOneContact(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	of := func(contactID int64) []siteapi.SiteMessageResource {
-		res, err := c.SiteMessagesList(t.Context(), siteapi.SiteMessagesListParams{
-			WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
-			ContactID:   siteapi.NewOptEntityID(idStr(contactID)),
-		})
-		require.NoError(t, err)
-		return res.Items
-	}
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	liam := eid(fixtures.ContactLiamID)
+	params := siteapi.SiteMessagesListParams{WorkspaceID: eid(fixtures.AcmeID), ContactID: siteapi.NewOptEntityID(liam)}
 
-	liam := of(fixtures.ContactLiamID)
-	ids := lo.Map(liam, func(m siteapi.SiteMessageResource, _ int) siteapi.EntityID { return m.ID })
-	assert.Subset(t, ids, []siteapi.EntityID{idStr(fixtures.OutboundMessageWelcomeID), idStr(fixtures.OutboundMessageHandedOverLapsedID), idStr(fixtures.OutboundMessageTelegramLiamStopID)})
-	assert.Empty(t, lo.Reject(liam, func(m siteapi.SiteMessageResource, _ int) bool {
-		return m.ContactID == siteapi.NewNilEntityID(idStr(fixtures.ContactLiamID))
-	}))
-	assert.Empty(t, of(fixtures.ContactGlobexID))
+	messages, err := john.SiteMessagesList(t.Context(), params)
+
+	require.NoError(t, err)
+	ids := lo.Map(messages.Items, func(m siteapi.SiteMessageResource, _ int) siteapi.EntityID { return m.ID })
+	assert.Contains(t, ids, eid(fixtures.OutboundMessageWelcomeID))
+	assert.Contains(t, ids, eid(fixtures.OutboundMessageHandedOverLapsedID))
+	assert.Contains(t, ids, eid(fixtures.OutboundMessageTelegramLiamStopID))
+	contacts := lo.UniqMap(messages.Items, func(m siteapi.SiteMessageResource, _ int) siteapi.NilEntityID { return m.ContactID })
+	assert.Equal(t, []siteapi.NilEntityID{siteapi.NewNilEntityID(liam)}, contacts)
 }
 
-// Another Workspace's Contact is not found by either read of a Contact's page.
-func TestSiteContactReadsFindNoContactOfAnotherWorkspace(t *testing.T) {
+func TestSiteMessagesListOfAContactOfAnotherWorkspaceIsEmpty(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	acme, foreign := testhelper.EID[siteapi.EntityID](fixtures.AcmeID), idStr(fixtures.ContactGlobexID)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteMessagesListParams{WorkspaceID: eid(fixtures.AcmeID), ContactID: siteapi.NewOptEntityID(eid(fixtures.ContactGlobexID))}
 
-	_, err := c.SiteContactSegmentsList(t.Context(), siteapi.SiteContactSegmentsListParams{WorkspaceID: acme, ContactID: foreign})
+	messages, err := john.SiteMessagesList(t.Context(), params)
+
+	require.NoError(t, err)
+	assert.Empty(t, messages.Items)
+}
+
+func TestSiteContactSegmentsListFindsNoContactOfAnotherWorkspace(t *testing.T) {
+	env := testhelper.Setup(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteContactSegmentsListParams{WorkspaceID: eid(fixtures.AcmeID), ContactID: eid(fixtures.ContactGlobexID)}
+
+	_, err := john.SiteContactSegmentsList(t.Context(), params)
+
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	_, err = c.SiteContactEnrollmentsList(t.Context(), siteapi.SiteContactEnrollmentsListParams{WorkspaceID: acme, ContactID: foreign})
+}
+
+func TestSiteContactEnrollmentsListFindsNoContactOfAnotherWorkspace(t *testing.T) {
+	env := testhelper.Setup(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteContactEnrollmentsListParams{WorkspaceID: eid(fixtures.AcmeID), ContactID: eid(fixtures.ContactGlobexID)}
+
+	_, err := john.SiteContactEnrollmentsList(t.Context(), params)
+
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }

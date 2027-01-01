@@ -24,3 +24,20 @@
   issues: '[{"message":"the row names no subject ID, email or phone","reason":"noKey"}]'
   contact_import_id: 985000
   workspace_id: 985000
+# The refused rows of ContactRecords' ended import: one a spreadsheet would run a cell of, and one that is no address.
+- id: 3300000
+  contact_import_id: 3300000
+  row: 2
+  cells: '["","=Nobody"]'
+  issues: '[{"reason":"noKey","message":"the row names no subject ID, email or phone"}]'
+  workspace_id: 3300000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 3300001
+  contact_import_id: 3300000
+  row: 3
+  cells: '["not an address","Bad"]'
+  issues: '[{"reason":"notEmail","message":"must be a valid email address"}]'
+  workspace_id: 3300000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'

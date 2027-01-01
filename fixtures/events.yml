@@ -5953,6 +5953,44 @@
   workspace_id: 58
   occurred_at: '{{daysAgo 40}}'
   created_at: '{{daysAgo 40}}'
+# SegStates: the click of the archived Broadcast.
+- id: 3100000
+  contact_id: 3100000
+  action: message.clicked
+  properties: '{"channel":"email","machine":false,"broadcastId":3100004,"url":"https://segstates.test/pricing"}'
+  broadcast_id: 3100004
+  url: 'https://segstates.test/pricing'
+  workspace_id: 3100000
+  occurred_at: '{{daysAgo 2}}'
+  created_at: '{{daysAgo 2}}'
+# SegRefused: the clicks (see contacts.yml).
+- id: 3100010
+  contact_id: 3100010
+  action: message.clicked
+  properties: '{"channel":"email","machine":false,"broadcastId":3100010,"url":"https://segrefused.test/pricing"}'
+  broadcast_id: 3100010
+  url: 'https://segrefused.test/pricing'
+  workspace_id: 3100010
+  occurred_at: '{{daysAgo 2}}'
+  created_at: '{{daysAgo 2}}'
+- id: 3100011
+  contact_id: 3100011
+  action: message.clicked
+  properties: '{"channel":"email","machine":false,"broadcastId":3100010,"url":"https://segrefused.test/blog"}'
+  broadcast_id: 3100010
+  url: 'https://segrefused.test/blog'
+  workspace_id: 3100010
+  occurred_at: '{{daysAgo 2}}'
+  created_at: '{{daysAgo 2}}'
+- id: 3100012
+  contact_id: 3100012
+  action: message.clicked
+  properties: '{"channel":"email","machine":false,"broadcastId":3100010,"url":"https://segrefused.test/pricing"}'
+  broadcast_id: 3100010
+  url: 'https://segrefused.test/pricing'
+  workspace_id: 3100010
+  occurred_at: '{{daysAgo 2}}'
+  created_at: '{{daysAgo 2}}'
 # Ann's page_views count three over all time and two in the last week.
 - id: 5504
   contact_id: 5543
@@ -9966,3 +10004,12 @@
   occurred_at: '2026-02-04 00:00:00'
   created_at: '2026-02-04 00:00:00'
 # {{end}}
+# ContactRecords: Nora was created by hand (contact_created_via_test.go).
+- id: 3300000 # fixture: EventContactRecordsNoraCreated
+  contact_id: 3300002
+  email: nora@records.example.com
+  action: contact.created
+  properties: '{"email":"nora@records.example.com","createdVia":"manual"}'
+  workspace_id: 3300000
+  occurred_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'

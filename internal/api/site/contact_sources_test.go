@@ -4,43 +4,45 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contactsexport"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
 // The profile reads both Sources, the Broadcast of one by its id.
-func TestAContactShowsItsFirstAndLastSource(t *testing.T) {
+func TestSiteContactsGetHoldsTheFirstAndTheLastSource(t *testing.T) {
 	env := testhelper.Setup(t)
+	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
+	params := siteapi.SiteContactsGetParams{WorkspaceID: eid(fixtures.AcmeID), ContactID: eid(fixtures.ContactLiamID)}
 
-	got, err := env.SiteActor(t, fixtures.MemberMaryEmail).SiteContactsGet(t.Context(), siteapi.SiteContactsGetParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), ContactID: testhelper.EID[siteapi.EntityID](fixtures.ContactLiamID),
-	})
+	liam, err := mary.SiteContactsGet(t.Context(), params)
 
 	require.NoError(t, err)
-	assert.Equal(t, siteapi.ContactSourceKindPaidSocial, got.FirstSource.Value.Kind)
-	assert.Equal(t, "120210000000000001", got.FirstSource.Value.CampaignID.Value)
-	assert.Equal(t, "Spring courses", got.FirstSource.Value.CampaignName.Value)
-	assert.Equal(t, siteapi.ContactSourceKindMessage, got.LastSource.Value.Kind)
-	assert.Equal(t, testhelper.EID[siteapi.EntityID](fixtures.BroadcastSentUntrackedID), got.LastSource.Value.BroadcastID.Value)
+	assert.Equal(t, siteapi.ContactSourceKindPaidSocial, liam.FirstSource.Value.Kind)
+	assert.Equal(t, "120210000000000001", liam.FirstSource.Value.CampaignID.Value)
+	assert.Equal(t, "Spring courses", liam.FirstSource.Value.CampaignName.Value)
+	assert.Equal(t, siteapi.ContactSourceKindMessage, liam.LastSource.Value.Kind)
+	assert.Equal(t, eid(fixtures.BroadcastSentUntrackedID), liam.LastSource.Value.BroadcastID.Value)
 }
 
 // The file says unknown, and not direct, of a Contact with no Source.
-func TestContactCsvExportHasTheSources(t *testing.T) {
+func TestSiteContactCsvExportsDownloadHoldsTheSources(t *testing.T) {
 	env := testhelper.Setup(t)
-	owner := env.SiteWithToken(t, env.SiteToken(t, fixtures.OwnerJohnEmail, nil))
-
-	token := csvExportLink(t, owner, siteapi.SiteContactCsvExportInput{
-		Columns: []siteapi.ContactCsvColumn{siteapi.ContactCsvColumnEmail, siteapi.ContactCsvColumnFirstSource, siteapi.ContactCsvColumnLastSource},
+	session := env.SiteToken(t, fixtures.OwnerJohnEmail, nil)
+	john := env.SiteWithToken(t, session)
+	params := preparedCSVExport(t, env, fixtures.AcmeID, contactsexport.LinkInput{
+		Session: session,
+		Columns: []contactsexport.Column{contactsexport.ColumnEmail, contactsexport.ColumnFirstSource, contactsexport.ColumnLastSource},
 	})
-	res, err := followCSVExport(t, owner, token)
-	require.NoError(t, err)
-	rows := csvExportRows(t, res)
 
+	file, err := john.SiteContactCsvExportsDownload(t.Context(), params)
+
+	require.NoError(t, err)
+	rows := csvExportRows(t, file)
 	liam, alice := byEmail(t, rows, fixtures.ContactLiamEmail), byEmail(t, rows, fixtures.ContactAliceEmail)
 	assert.Equal(t, "paid_social", liam["firstSource.kind"])
 	assert.Equal(t, "Spring courses", liam["firstSource.campaignName"])
@@ -51,39 +53,49 @@ func TestContactCsvExportHasTheSources(t *testing.T) {
 	assert.Empty(t, alice["lastSource.occurredAt"])
 }
 
-func setExcludedReferrers(t *testing.T, c *siteapi.Client, hosts ...string) (*siteapi.SiteExcludedReferrersResource, error) {
-	t.Helper()
-	// test writes: the list is the operation under test: every caller asserts what it sets or refuses
-	return c.SiteWorkspacesSetExcludedReferrers(t.Context(), &siteapi.SiteSetExcludedReferrersInput{
-		ExcludedReferrers: lo.Map(hosts, func(h string, _ int) siteapi.ListedHostname { return siteapi.ListedHostname(h) }),
-	}, siteapi.SiteWorkspacesSetExcludedReferrersParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-}
-
-func TestAnOwnerListsTheReferrersThatAreNeverASource(t *testing.T) {
+// The hosts are kept once each, normalized, in the order given.
+func TestSiteWorkspacesSetExcludedReferrers(t *testing.T) {
 	env := testhelper.Setup(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteWorkspacesSetExcludedReferrersParams{WorkspaceID: eid(fixtures.AcmeID)}
+	form := &siteapi.SiteSetExcludedReferrersInput{ExcludedReferrers: []siteapi.ListedHostname{" Pay.Example.COM. ", "bank.example", "pay.example.com"}}
 
-	set, err := setExcludedReferrers(t, env.SiteActor(t, fixtures.OwnerJohnEmail), " Pay.Example.COM. ", "bank.example", "pay.example.com")
+	set, err := john.SiteWorkspacesSetExcludedReferrers(t.Context(), form, params)
 
 	require.NoError(t, err)
 	assert.Equal(t, []string{"pay.example.com", "bank.example"}, set.ExcludedReferrers)
-	read, err := env.SiteActor(t, fixtures.MemberMaryEmail).SiteWorkspacesGetExcludedReferrers(t.Context(),
-		siteapi.SiteWorkspacesGetExcludedReferrersParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-	require.NoError(t, err)
-	assert.Equal(t, []string{"pay.example.com", "bank.example"}, read.ExcludedReferrers)
 }
 
-func TestAnExcludedReferrerIsADomainName(t *testing.T) {
+func TestSiteWorkspacesGetExcludedReferrers(t *testing.T) {
 	env := testhelper.Setup(t)
+	owner := env.SiteActor(t, fixtures.AdstockOwnerEmail)
+	params := siteapi.SiteWorkspacesGetExcludedReferrersParams{WorkspaceID: eid(fixtures.AdstockID)}
 
-	_, err := setExcludedReferrers(t, env.SiteActor(t, fixtures.OwnerJohnEmail), "https://pay.example.com/3ds")
+	set, err := owner.SiteWorkspacesGetExcludedReferrers(t.Context(), params)
+
+	require.NoError(t, err)
+	assert.Equal(t, []string{"shop-payments.test"}, set.ExcludedReferrers)
+}
+
+// An excluded referrer is a domain name.
+func TestSiteWorkspacesSetExcludedReferrersRefusesAnAddressOfAPage(t *testing.T) {
+	env := testhelper.Setup(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteWorkspacesSetExcludedReferrersParams{WorkspaceID: eid(fixtures.AcmeID)}
+	form := &siteapi.SiteSetExcludedReferrersInput{ExcludedReferrers: []siteapi.ListedHostname{"https://pay.example.com/3ds"}}
+
+	_, err := john.SiteWorkspacesSetExcludedReferrers(t.Context(), form, params)
 
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 }
 
-func TestAMemberCannotSetTheExcludedReferrers(t *testing.T) {
+func TestSiteWorkspacesSetExcludedReferrersIsRefusedToAMember(t *testing.T) {
 	env := testhelper.Setup(t)
+	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
+	params := siteapi.SiteWorkspacesSetExcludedReferrersParams{WorkspaceID: eid(fixtures.AcmeID)}
+	form := &siteapi.SiteSetExcludedReferrersInput{ExcludedReferrers: []siteapi.ListedHostname{"bank.example"}}
 
-	_, err := setExcludedReferrers(t, env.SiteActor(t, fixtures.MemberMaryEmail), "bank.example")
+	_, err := mary.SiteWorkspacesSetExcludedReferrers(t.Context(), form, params)
 
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 }

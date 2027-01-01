@@ -932,6 +932,12 @@
   workspace_id: 928200
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# SegTopicChat.
+- id: 3100030
+  integration_id: 3100030
+  workspace_id: 3100030
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
 # 928210: the Integration provider state.
 - id: 928210
   integration_id: 928210
@@ -1571,5 +1577,10 @@
 - id: 3400003
   integration_id: 3400003
   workspace_id: 3400000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4500000
+  integration_id: 4500000
+  workspace_id: 4500000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'

@@ -17,3 +17,64 @@
   workspace_id: 985000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+- id: 3300000
+  segment_erasure_id: 3300001
+  candidate_id: 3300005
+  workspace_id: 3300001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Erasing and its neighbours (see workspaces.yml): the Contacts still to settle.
+- id: 3100100
+  segment_erasure_id: 3100102
+  candidate_id: 3100100
+  workspace_id: 3100100
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 3100101
+  segment_erasure_id: 3100102
+  candidate_id: 3100101
+  workspace_id: 3100100
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 3100102
+  segment_erasure_id: 3100102
+  candidate_id: 3100102
+  workspace_id: 3100100
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 3100110
+  segment_erasure_id: 3100110
+  candidate_id: 3100110
+  workspace_id: 3100110
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 3100120
+  segment_erasure_id: 3100120
+  candidate_id: 3100120
+  workspace_id: 3100120
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 3100130
+  segment_erasure_id: 3100130
+  candidate_id: 3100130
+  workspace_id: 3100130
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 3100140
+  segment_erasure_id: 3100140
+  candidate_id: 3100140
+  workspace_id: 3100140
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 3100141
+  segment_erasure_id: 3100140
+  candidate_id: 3100141
+  workspace_id: 3100140
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 3100150
+  segment_erasure_id: 3100150
+  candidate_id: 3100150
+  workspace_id: 3100150
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'

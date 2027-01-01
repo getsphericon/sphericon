@@ -13,43 +13,34 @@ import (
 )
 
 // The list orders ascending by id, or by name or by the last change on request, each way round.
-// Bravo is made first and changed last.
+// The Bravo of SegStates was made first and changed last.
 func TestSiteSegmentsListSorts(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	workspaceID := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
-	create := func(name string) siteapi.EntityID {
-		t.Helper()
-		seg, err := c.SiteSegmentsCreate(ctx, &siteapi.CreateSegmentInput{
-			Name:      siteapi.Name(name),
-			Condition: testhelper.ConditionInput[siteapi.SegmentConditionInput](t, `{"kind":"group","combinator":"and","entries":[]}`),
-		}, siteapi.SiteSegmentsCreateParams{WorkspaceID: workspaceID})
-		require.NoError(t, err)
-		return seg.ID
-	}
-	bravo := create("Sort probe Bravo")
-	alpha := create("Sort probe Alpha")
-	charlie := create("Sort probe Charlie")
-	_, err := c.SiteSegmentsUpdate(ctx, &siteapi.SiteUpdateSegmentInput{Name: siteapi.NewOptName("Sort probe Bravo 2")},
-		siteapi.SiteSegmentsUpdateParams{WorkspaceID: workspaceID, SegmentID: bravo})
-	require.NoError(t, err)
-
-	list := func(params siteapi.SiteSegmentsListParams) []siteapi.EntityID {
-		t.Helper()
-		params.WorkspaceID = workspaceID
-		params.Search = siteapi.NewOptString("sort probe")
-		res, err := c.SiteSegmentsList(ctx, params)
-		require.NoError(t, err)
-		return lo.Map(res.Items, func(s siteapi.SiteSegmentListItem, _ int) siteapi.EntityID { return s.ID })
-	}
+	sam := env.SiteActor(t, fixtures.SegStatesOwnerEmail)
 	byName := siteapi.NewOptSiteSegmentsSort(siteapi.SiteSegmentsSortName)
 	byUpdate := siteapi.NewOptSiteSegmentsSort(siteapi.SiteSegmentsSortUpdatedAt)
-	asc, desc := siteapi.NewOptSortDirection(siteapi.SortDirectionAsc), siteapi.NewOptSortDirection(siteapi.SortDirectionDesc)
 
-	assert.Equal(t, []siteapi.EntityID{bravo, alpha, charlie}, list(siteapi.SiteSegmentsListParams{}), "the catalogue is ascending by id")
-	assert.Equal(t, []siteapi.EntityID{alpha, bravo, charlie}, list(siteapi.SiteSegmentsListParams{Sort: byName}), "by name the default is A to Z")
-	assert.Equal(t, []siteapi.EntityID{charlie, bravo, alpha}, list(siteapi.SiteSegmentsListParams{Sort: byName, Direction: desc}))
-	assert.Equal(t, []siteapi.EntityID{bravo, charlie, alpha}, list(siteapi.SiteSegmentsListParams{Sort: byUpdate}), "by a time the default is the newest first")
-	assert.Equal(t, []siteapi.EntityID{alpha, charlie, bravo}, list(siteapi.SiteSegmentsListParams{Sort: byUpdate, Direction: asc}))
+	for name, tc := range map[string]struct {
+		sort      siteapi.OptSiteSegmentsSort
+		direction siteapi.OptSortDirection
+		names     []string
+	}{
+		"by id by default":                     {names: []string{"Sort probe Bravo", "Sort probe Alpha", "Sort probe Charlie"}},
+		"by name, A to Z by default":           {sort: byName, names: []string{"Sort probe Alpha", "Sort probe Bravo", "Sort probe Charlie"}},
+		"by name, Z to A":                      {sort: byName, direction: siteapi.NewOptSortDirection(siteapi.SortDirectionDesc), names: []string{"Sort probe Charlie", "Sort probe Bravo", "Sort probe Alpha"}},
+		"by last change, the newest first":     {sort: byUpdate, names: []string{"Sort probe Bravo", "Sort probe Charlie", "Sort probe Alpha"}},
+		"by last change, the oldest one first": {sort: byUpdate, direction: siteapi.NewOptSortDirection(siteapi.SortDirectionAsc), names: []string{"Sort probe Alpha", "Sort probe Charlie", "Sort probe Bravo"}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			params := siteapi.SiteSegmentsListParams{
+				WorkspaceID: eid(fixtures.SegStatesID), Search: siteapi.NewOptString("sort probe"), Sort: tc.sort, Direction: tc.direction,
+			}
+
+			page, err := sam.SiteSegmentsList(t.Context(), params)
+
+			require.NoError(t, err)
+			names := lo.Map(page.Items, func(s siteapi.SiteSegmentListItem, _ int) string { return s.Name })
+			assert.Equal(t, tc.names, names)
+		})
+	}
 }

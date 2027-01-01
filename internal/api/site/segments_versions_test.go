@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/brianvoe/gofakeit/v7"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -13,140 +14,160 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-const (
-	versionTagFirst  = `{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"first","operator":"has"}]}`
-	versionTagSecond = `{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"second","operator":"has"}]}`
-	// versionTagFirstSpelledOtherwise is versionTagFirst with its keys in another order.
-	versionTagFirstSpelledOtherwise = `{"entries":[{"operator":"has","name":"first","kind":"tag"}],"combinator":"and","kind":"group"}`
-)
+// renewalDue is the Condition of the first version of SegmentRenewalAudience; its second is everyContact.
+const renewalDue = `{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"renewal-due","operator":"has"}]}`
 
-func versionNumbers(items []siteapi.SegmentVersionResource) []siteapi.VersionNumber {
-	return lo.Map(items, func(v siteapi.SegmentVersionResource, _ int) siteapi.VersionNumber { return v.Number })
+// A new Segment has version 1 of its Condition (ADR 0316).
+func TestSiteSegmentsCreateMakesVersionOne(t *testing.T) {
+	env := testhelper.Setup(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteSegmentsCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
+	form := fakeNewSegmentForm(t, gofakeit.New(1))
+
+	created, err := john.SiteSegmentsCreate(t.Context(), form, params)
+
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.VersionNumber(1), created.Version)
 }
 
-func listSegmentVersions(t *testing.T, c *siteapi.Client, segment siteapi.EntityID) []siteapi.SegmentVersionResource {
-	t.Helper()
-	page, err := c.SiteSegmentVersionsList(t.Context(), siteapi.SiteSegmentVersionsListParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), SegmentID: segment,
+// A save that changes the Condition makes the next version (ADR 0316).
+func TestSiteSegmentSaveOfAnotherConditionMakesTheNextVersion(t *testing.T) {
+	env := testhelper.Setup(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteSegmentsUpdateParams{WorkspaceID: eid(fixtures.AcmeID), SegmentID: eid(fixtures.SegmentProPlanID)}
+	form := fakeSegmentForm(t, gofakeit.New(1))
+	form.Condition = siteapi.NewOptSegmentConditionInput(testhelper.ConditionInput[siteapi.SegmentConditionInput](t, taggedVip))
+
+	updated, err := john.SiteSegmentsUpdate(t.Context(), form, params)
+
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.VersionNumber(2), updated.Version)
+}
+
+// A rename makes no version, and still moves the Revision (ADR 0316).
+func TestSiteSegmentRenameMakesNoVersion(t *testing.T) {
+	env := testhelper.Setup(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteSegmentsUpdateParams{WorkspaceID: eid(fixtures.AcmeID), SegmentID: eid(fixtures.SegmentProPlanID)}
+	form := fakeSegmentForm(t, gofakeit.New(1))
+	form.Condition = siteapi.OptSegmentConditionInput{}
+
+	renamed, err := john.SiteSegmentsUpdate(t.Context(), form, params)
+
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.VersionNumber(1), renamed.Version)
+	assert.Equal(t, siteapi.Revision(2), renamed.Revision)
+}
+
+// A save of the Condition the Segment has makes no version, spelled otherwise or not (ADR 0316).
+func TestSiteSegmentSaveOfTheSameConditionMakesNoVersion(t *testing.T) {
+	for name, same := range map[string]string{
+		"spelled the same":     proPlan,
+		"with keys rearranged": `{"entries":[{"test":{"value":"pro","operator":"eq","kind":"text"},"key":"plan","kind":"customField"}],"combinator":"and","kind":"group"}`,
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+			params := siteapi.SiteSegmentsUpdateParams{WorkspaceID: eid(fixtures.AcmeID), SegmentID: eid(fixtures.SegmentProPlanID)}
+			form := fakeSegmentForm(t, gofakeit.New(1))
+			form.Condition = siteapi.NewOptSegmentConditionInput(testhelper.ConditionInput[siteapi.SegmentConditionInput](t, same))
+
+			saved, err := john.SiteSegmentsUpdate(t.Context(), form, params)
+
+			require.NoError(t, err)
+			assert.Equal(t, siteapi.VersionNumber(1), saved.Version)
+		})
+	}
+}
+
+// Neither an archive nor an unarchive makes a version (ADR 0316).
+func TestSiteSegmentArchiveAndUnarchiveMakeNoVersion(t *testing.T) {
+	env := testhelper.Setup(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+
+	t.Run("an archive", func(t *testing.T) {
+		params := siteapi.SiteSegmentsArchiveParams{WorkspaceID: eid(fixtures.AcmeID), SegmentID: eid(fixtures.SegmentRenewalAudienceID)}
+
+		archived, err := john.SiteSegmentsArchive(t.Context(), params)
+
+		require.NoError(t, err)
+		assert.Equal(t, siteapi.VersionNumber(2), archived.Version)
 	})
-	require.NoError(t, err)
-	return page.Items
-}
 
-// A new Segment has version 1, and a save that changes its Condition makes the next one with its
-// author (ADR 0316): the versions read newest first, each with its Condition.
-func TestSiteSegmentSavesVersionsOfItsCondition(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	ws := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
+	t.Run("an unarchive", func(t *testing.T) {
+		params := siteapi.SiteSegmentsUnarchiveParams{WorkspaceID: eid(fixtures.AcmeID), SegmentID: eid(fixtures.SegmentArchivedID)}
 
-	created, err := c.SiteSegmentsCreate(ctx, &siteapi.CreateSegmentInput{
-		Name: "Versioned", Condition: testhelper.ConditionInput[siteapi.SegmentConditionInput](t, versionTagFirst),
-	}, siteapi.SiteSegmentsCreateParams{WorkspaceID: ws})
-	require.NoError(t, err)
-	updated, err := c.SiteSegmentsUpdate(ctx, &siteapi.SiteUpdateSegmentInput{
-		Condition: siteapi.NewOptSegmentConditionInput(testhelper.ConditionInput[siteapi.SegmentConditionInput](t, versionTagSecond)),
-	}, siteapi.SiteSegmentsUpdateParams{WorkspaceID: ws, SegmentID: created.ID})
-	require.NoError(t, err)
+		restored, err := john.SiteSegmentsUnarchive(t.Context(), params)
 
-	versions := listSegmentVersions(t, c, created.ID)
-	assert.EqualValues(t, 1, created.Version)
-	assert.EqualValues(t, 2, updated.Version)
-	assert.Equal(t, []siteapi.VersionNumber{2, 1}, versionNumbers(versions))
-	want1 := testhelper.Document(t, updated.Condition)
-	got1 := testhelper.Document(t, versions[0].Condition)
-	assert.JSONEq(t, want1, got1)
-	want2 := testhelper.Document(t, created.Condition)
-	got2 := testhelper.Document(t, versions[1].Condition)
-	assert.JSONEq(t, want2, got2)
-	author, ok := versions[0].Author.Get()
-	require.True(t, ok, "a save by a person names its author")
-	assert.Equal(t, siteapi.AuthorKindUser, author.Kind)
-	assert.Equal(t, "John", author.User.Value.Name)
-}
-
-// A rename, an archive, an unarchive and a save of the same Condition (spelled otherwise or not) make
-// no version, and a rename still moves the Revision (ADR 0316).
-func TestSiteSegmentSavesThatLeaveTheConditionMakeNoVersion(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	ws := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
-	created, err := c.SiteSegmentsCreate(ctx, &siteapi.CreateSegmentInput{
-		Name: "Steady", Condition: testhelper.ConditionInput[siteapi.SegmentConditionInput](t, versionTagFirst),
-	}, siteapi.SiteSegmentsCreateParams{WorkspaceID: ws})
-	require.NoError(t, err)
-	params := siteapi.SiteSegmentsUpdateParams{WorkspaceID: ws, SegmentID: created.ID}
-
-	renamed, err := c.SiteSegmentsUpdate(ctx, &siteapi.SiteUpdateSegmentInput{Name: siteapi.NewOptName("Steadier")}, params)
-	require.NoError(t, err)
-	_, err = c.SiteSegmentsUpdate(ctx, &siteapi.SiteUpdateSegmentInput{
-		Condition: siteapi.NewOptSegmentConditionInput(testhelper.ConditionInput[siteapi.SegmentConditionInput](t, versionTagFirst)),
-	}, params)
-	require.NoError(t, err)
-	_, err = c.SiteSegmentsUpdate(ctx, &siteapi.SiteUpdateSegmentInput{
-		Condition: siteapi.NewOptSegmentConditionInput(testhelper.ConditionInput[siteapi.SegmentConditionInput](t, versionTagFirstSpelledOtherwise)),
-	}, params)
-	require.NoError(t, err)
-	_, err = c.SiteSegmentsArchive(ctx, siteapi.SiteSegmentsArchiveParams{WorkspaceID: ws, SegmentID: created.ID})
-	require.NoError(t, err)
-	unarchived, err := c.SiteSegmentsUnarchive(ctx, siteapi.SiteSegmentsUnarchiveParams{WorkspaceID: ws, SegmentID: created.ID})
-	require.NoError(t, err)
-
-	assert.Greater(t, renamed.Revision, created.Revision, "weak assert: a rename moves the Revision")
-	assert.EqualValues(t, 1, renamed.Version)
-	assert.EqualValues(t, 1, unarchived.Version)
-	stored := listSegmentVersions(t, c, created.ID)
-	assert.Equal(t, []siteapi.VersionNumber{1}, versionNumbers(stored))
-}
-
-// A Segment's versions are read a page at a time, newest first, and one by its number; a version of
-// another Workspace's Segment is not found.
-func TestSiteSegmentVersionsPageAndReadByNumber(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	ws := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
-	created, err := c.SiteSegmentsCreate(ctx, &siteapi.CreateSegmentInput{
-		Name: "Paged", Condition: testhelper.ConditionInput[siteapi.SegmentConditionInput](t, versionTagFirst),
-	}, siteapi.SiteSegmentsCreateParams{WorkspaceID: ws})
-	require.NoError(t, err)
-	_, err = c.SiteSegmentsUpdate(ctx, &siteapi.SiteUpdateSegmentInput{
-		Condition: siteapi.NewOptSegmentConditionInput(testhelper.ConditionInput[siteapi.SegmentConditionInput](t, versionTagSecond)),
-	}, siteapi.SiteSegmentsUpdateParams{WorkspaceID: ws, SegmentID: created.ID})
-	require.NoError(t, err)
-
-	second, err := c.SiteSegmentVersionsList(ctx, siteapi.SiteSegmentVersionsListParams{
-		WorkspaceID: ws, SegmentID: created.ID, PageSize: siteapi.NewOptInt32(1), Page: siteapi.NewOptInt32(2),
+		require.NoError(t, err)
+		assert.Equal(t, siteapi.VersionNumber(1), restored.Version)
 	})
-	require.NoError(t, err)
-	first, err := c.SiteSegmentVersionsGet(ctx, siteapi.SiteSegmentVersionsGetParams{WorkspaceID: ws, SegmentID: created.ID, Number: 1})
-	require.NoError(t, err)
-	_, errNumber := c.SiteSegmentVersionsGet(ctx, siteapi.SiteSegmentVersionsGetParams{WorkspaceID: ws, SegmentID: created.ID, Number: 3})
-	_, errForeign := c.SiteSegmentVersionsGet(ctx, siteapi.SiteSegmentVersionsGetParams{WorkspaceID: ws, SegmentID: idStr(fixtures.SegmentGlobexID), Number: 1})
-
-	assert.Equal(t, []siteapi.VersionNumber{1}, versionNumbers(second.Items))
-	want3 := testhelper.Document(t, created.Condition)
-	got3 := testhelper.Document(t, first.Condition)
-	assert.JSONEq(t, want3, got3)
-	testhelper.SiteRefusal(t, errNumber, http.StatusNotFound)
-	testhelper.SiteRefusal(t, errForeign, http.StatusNotFound, "another workspace's segment has no version here")
 }
 
-// A Segment that existed before versions were kept has version 1, equal to its Condition (the
-// migration's, which the fixtures repeat).
-func TestSiteSegmentOfTheFixturesHasVersionOneEqualToItsCondition(t *testing.T) {
+// The versions read newest first, each with its Condition (ADR 0316).
+func TestSiteSegmentVersionsList(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteSegmentVersionsListParams{WorkspaceID: eid(fixtures.AcmeID), SegmentID: eid(fixtures.SegmentRenewalAudienceID)}
 
-	segment, err := c.SiteSegmentsGet(t.Context(), siteapi.SiteSegmentsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), SegmentID: idStr(fixtures.SegmentProPlanID)})
+	page, err := john.SiteSegmentVersionsList(t.Context(), params)
+
 	require.NoError(t, err)
-	versions := listSegmentVersions(t, c, segment.ID)
+	numbers := lo.Map(page.Items, func(v siteapi.SegmentVersionResource, _ int) siteapi.VersionNumber { return v.Number })
+	require.Equal(t, []siteapi.VersionNumber{2, 1}, numbers)
+	second := testhelper.JSONOf(t, &page.Items[0].Condition)
+	assert.JSONEq(t, everyContact, second)
+	first := testhelper.JSONOf(t, &page.Items[1].Condition)
+	assert.JSONEq(t, renewalDue, first)
+}
 
-	assert.EqualValues(t, 1, segment.Version)
-	assert.Equal(t, []siteapi.VersionNumber{1}, versionNumbers(versions))
-	want4 := testhelper.Document(t, segment.Condition)
-	got4 := testhelper.Document(t, versions[0].Condition)
-	assert.JSONEq(t, want4, got4)
+func TestSiteSegmentVersionsListPages(t *testing.T) {
+	env := testhelper.Setup(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteSegmentVersionsListParams{
+		WorkspaceID: eid(fixtures.AcmeID), SegmentID: eid(fixtures.SegmentRenewalAudienceID),
+		PageSize: siteapi.NewOptInt32(1), Page: siteapi.NewOptInt32(2),
+	}
+
+	page, err := john.SiteSegmentVersionsList(t.Context(), params)
+
+	require.NoError(t, err)
+	numbers := lo.Map(page.Items, func(v siteapi.SegmentVersionResource, _ int) siteapi.VersionNumber { return v.Number })
+	assert.Equal(t, []siteapi.VersionNumber{1}, numbers)
+}
+
+// A version names the author of the save that made it (ADR 0316).
+func TestSiteSegmentVersionNamesItsAuthor(t *testing.T) {
+	env := testhelper.Setup(t)
+	sam := env.SiteActor(t, fixtures.SegStatesOwnerEmail)
+	params := siteapi.SiteSegmentVersionsGetParams{WorkspaceID: eid(fixtures.SegStatesID), SegmentID: eid(fixtures.SegmentStatesAuthoredID), Number: 2}
+
+	version, err := sam.SiteSegmentVersionsGet(t.Context(), params)
+
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.AuthorKindUser, version.Author.Value.Kind)
+	assert.Equal(t, fixtures.SegStatesAdminName, version.Author.Value.User.Value.Name)
+}
+
+func TestSiteSegmentVersionsGet(t *testing.T) {
+	env := testhelper.Setup(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteSegmentVersionsGetParams{WorkspaceID: eid(fixtures.AcmeID), SegmentID: eid(fixtures.SegmentRenewalAudienceID), Number: 1}
+
+	version, err := john.SiteSegmentVersionsGet(t.Context(), params)
+
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.VersionNumber(1), version.Number)
+	condition := testhelper.JSONOf(t, &version.Condition)
+	assert.JSONEq(t, renewalDue, condition)
+}
+
+func TestSiteSegmentVersionOfAnotherWorkspaceIsNotFound(t *testing.T) {
+	env := testhelper.Setup(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteSegmentVersionsGetParams{WorkspaceID: eid(fixtures.AcmeID), SegmentID: eid(fixtures.SegmentGlobexID), Number: 1}
+
+	_, err := john.SiteSegmentVersionsGet(t.Context(), params)
+
+	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }

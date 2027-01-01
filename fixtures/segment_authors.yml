@@ -1,7 +1,7 @@
 # The Authors of a Segment (ADR 0132). A Segment is never approved, so its reads list every row
 # here: these sit on Segments no test reads as a whole, but one: SegmentCompletedCourse, whose John is the one author
-# an archive leaves as it was (internal/api/site/segment_authors_test.go). A test that reads authors makes its own by
-# writing.
+# an archive leaves as it was (internal/api/site/segment_authors_test.go). A test that reads several reads those of
+# SegStates below.
 - id: 1
   workspace_id: 1
   segment_id: 101
@@ -117,6 +117,34 @@
   user_name: Milo
   created_at: '{{hoursAgo 1440}}'
   updated_at: '{{hoursAgo 1440}}'
+# SegStates: Sam, Mia's Agent connection and Alan wrote the Segment in this order.
+- id: 3100000
+  workspace_id: 3100000
+  segment_id: 3100001
+  kind: user
+  user_id: 3100000
+  user_name: Sam
+  created_at: '{{daysAgo 9}}'
+  updated_at: '{{daysAgo 9}}'
+- id: 3100001
+  workspace_id: 3100000
+  segment_id: 3100001
+  kind: agent_connection
+  user_id: 3100001
+  user_name: Mia
+  token_name: Example Agent
+  client_name: Example Agent
+  client_host: agent.example
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 5}}'
+- id: 3100002
+  workspace_id: 3100000
+  segment_id: 3100001
+  kind: user
+  user_id: 3100002
+  user_name: Alan
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
 # InRazedAll: its segment authors rows, with the rows they depend on (workspacedeletion erase_test, one row of every entity).
 - id: 985000
   created_at: '{{daysAgo 20}}'
@@ -126,3 +154,12 @@
   segment_id: 985000
   user_id: 1
   workspace_id: 985000
+# Reread: John wrote the Segment since archived, and is no Member of it now.
+- id: 4500000
+  workspace_id: 4500000
+  segment_id: 4500000
+  kind: user
+  user_id: 1
+  user_name: John
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

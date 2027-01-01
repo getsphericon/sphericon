@@ -18,41 +18,57 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/timezone"
 )
 
-func automationResults(t *testing.T, c *siteapi.Client, params siteapi.SiteAutomationReportsGetParams) siteapi.AutomationResults {
+// trailingReportDays are the days of a report of n days in the Workspace, by the Instance clock.
+func trailingReportDays(t *testing.T, env *testhelper.TestEnv, workspaceID int64, n int) []string {
 	t.Helper()
-	res, err := c.SiteAutomationReportsGet(t.Context(), params)
+	workspace := env.DB.Workspace.GetX(t.Context(), workspaceID)
+	loc, err := timezone.Location(workspace.Timezone)
 	require.NoError(t, err)
-	report := res
-	return report.Results
+	return testhelper.TrailingDays(env.FixturesNow().In(loc), n)
 }
 
-// The results are read from the Enrollments (#753): one that ends today counts in the current
-// period under its outcome, and the period before does not move.
-func TestTheAutomationReportCountsAnEnrollmentThatEndsTodayInThePeriod(t *testing.T) {
-	clock := testhelper.NewClock(time.Now())
-	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
-	// The report runs on the instant the fixtures count from, so its days are known.
-	clock.Set(env.FixturesNow())
-	loc, err := timezone.Location(env.DB.Workspace.GetX(t.Context(), fixtures.AcmeID).Timezone)
-	require.NoError(t, err)
-	c := env.SiteActor(t, fixtures.MemberMaryEmail)
-	params := siteapi.SiteAutomationReportsGetParams{
-		WorkspaceID:  testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
-		AutomationID: idStr(fixtures.AutomationTagOnEngagementID),
-		Range:        siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d),
+// seriesDays are the days of a report's series.
+func seriesDays(series []siteapi.AutomationResultsPoint) []string {
+	return lo.Map(series, func(p siteapi.AutomationResultsPoint, _ int) string { return p.From })
+}
+
+// endedCounts are the Enrollments a period counts under each outcome.
+type endedCounts struct{ Entered, Completed, GoalReached, Exited, Failed int32 }
+
+func endedIn(period siteapi.AutomationPeriodResults) endedCounts {
+	return endedCounts{period.Entered, period.Completed, period.GoalReached, period.Exited, period.Failed}
+}
+
+// The results are read from the Enrollments (#753), each counted in the period it began in and, under
+// its outcome, in the one it ended in: one of Acme's seven exited today, and of Duff's Beta one completed
+// yesterday, two failed this week and one the week before.
+func TestTheAutomationReportCountsAnEnrollmentInThePeriodItEndedIn(t *testing.T) {
+	for name, tc := range map[string]struct {
+		email                     string
+		workspaceID, id           int64
+		wantCurrent, wantPrevious endedCounts
+	}{
+		"exited": {fixtures.MemberMaryEmail, fixtures.AcmeID, fixtures.AutomationJobsEmailsThenTagID, endedCounts{Entered: 7, Exited: 1}, endedCounts{}},
+		"completed and failed": {fixtures.DuffOwnerDanEmail, fixtures.DuffID, fixtures.AutomationDuffActiveID,
+			endedCounts{Entered: 3, Completed: 1, Failed: 2}, endedCounts{Entered: 2, Failed: 1}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			clock := testhelper.NewClock(time.Now())
+			env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
+			// The report runs on the instant the fixtures count from, so its days are known.
+			clock.Set(env.FixturesNow())
+			owner := env.SiteActor(t, tc.email)
+			params := automationWeekParams(tc.workspaceID, tc.id)
+			days := trailingReportDays(t, env, tc.workspaceID, 7)
+
+			report, err := owner.SiteAutomationReportsGet(t.Context(), params)
+
+			require.NoError(t, err)
+			assert.Equal(t, days, seriesDays(report.Results.Series))
+			assert.Equal(t, tc.wantCurrent, endedIn(report.Results.Current))
+			assert.Equal(t, tc.wantPrevious, endedIn(report.Results.Previous))
+		})
 	}
-	before := automationResults(t, c, params)
-
-	// test writes: the exit of the Enrollment today is the transition the report must count in the period
-	exited, err := env.ExitEnrollment(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.AutomationTagOnEngagementID, fixtures.ContactAliceID)
-	require.NoError(t, err)
-	require.True(t, exited)
-	after := automationResults(t, c, params)
-
-	dates := lo.Map(after.Series, func(p siteapi.AutomationResultsPoint, _ int) string { return p.From })
-	assert.Equal(t, testhelper.TrailingDays(env.FixturesNow().In(loc), 7), dates)
-	assert.Equal(t, before.Current.Exited+1, after.Current.Exited)
-	assert.Equal(t, before.Previous, after.Previous)
 }
 
 // The report's period ends on today by the Instance clock, not the wall's: ten days ahead, the
@@ -60,19 +76,16 @@ func TestTheAutomationReportCountsAnEnrollmentThatEndsTodayInThePeriod(t *testin
 func TestTheAutomationReportEndsOnTheInstanceClocksDay(t *testing.T) {
 	at := time.Now().AddDate(0, 0, 10)
 	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return at }))
-	loc, err := timezone.Location(env.DB.Workspace.GetX(t.Context(), fixtures.AcmeID).Timezone)
+	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
+	params := automationWeekParams(fixtures.AcmeID, fixtures.AutomationWelcomeSeriesID)
+	workspace := env.DB.Workspace.GetX(t.Context(), fixtures.AcmeID)
+	loc, err := timezone.Location(workspace.Timezone)
 	require.NoError(t, err)
-	c := env.SiteActor(t, fixtures.MemberMaryEmail)
-	today := at.In(loc).Format(time.DateOnly)
 
-	results := automationResults(t, c, siteapi.SiteAutomationReportsGetParams{
-		WorkspaceID:  testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
-		AutomationID: idStr(fixtures.AutomationWelcomeSeriesID),
-	})
+	report, err := mary.SiteAutomationReportsGet(t.Context(), params)
 
-	require.NotEmpty(t, results.Series)
-	last := results.Series[len(results.Series)-1]
-	assert.Equal(t, today, last.From, "the series ends on the Instance clock's day")
+	require.NoError(t, err)
+	assert.Equal(t, testhelper.TrailingDays(at.In(loc), 7), seriesDays(report.Results.Series))
 }
 
 func TestTheAutomationReportReadsThirtyDaysByDefault(t *testing.T) {
@@ -80,17 +93,14 @@ func TestTheAutomationReportReadsThirtyDaysByDefault(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
 	// The report runs on the instant the fixtures count from, so its days are known.
 	clock.Set(env.FixturesNow())
-	loc, err := timezone.Location(env.DB.Workspace.GetX(t.Context(), fixtures.AcmeID).Timezone)
+	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
+	params := siteapi.SiteAutomationReportsGetParams{WorkspaceID: eid(fixtures.AcmeID), AutomationID: eid(fixtures.AutomationWelcomeSeriesID)}
+	days := trailingReportDays(t, env, fixtures.AcmeID, 30)
+
+	report, err := mary.SiteAutomationReportsGet(t.Context(), params)
+
 	require.NoError(t, err)
-	c := env.SiteActor(t, fixtures.MemberMaryEmail)
-
-	results := automationResults(t, c, siteapi.SiteAutomationReportsGetParams{
-		WorkspaceID:  testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
-		AutomationID: idStr(fixtures.AutomationWelcomeSeriesID),
-	})
-
-	dates := lo.Map(results.Series, func(p siteapi.AutomationResultsPoint, _ int) string { return p.From })
-	assert.Equal(t, testhelper.TrailingDays(env.FixturesNow().In(loc), 30), dates)
+	assert.Equal(t, days, seriesDays(report.Results.Series))
 }
 
 // The Branch and its otherwise path of the fixture Forking Automation (fixtures/automation_versions.yml).
@@ -111,12 +121,12 @@ var (
 // Tag, so he takes the Branch's otherwise.
 func TestTheAutomationReportGivesTheFrontendEachForkPath(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	report, err := env.SiteActor(t, fixtures.ForkingOwnerEmail).SiteAutomationReportsGet(ctx, siteapi.SiteAutomationReportsGetParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.ForkingID), AutomationID: idStr(fixtures.AutomationForkingID),
-	})
-	require.NoError(t, err)
+	owner := env.SiteActor(t, fixtures.ForkingOwnerEmail)
+	params := siteapi.SiteAutomationReportsGetParams{WorkspaceID: eid(fixtures.ForkingID), AutomationID: eid(fixtures.AutomationForkingID)}
 
+	report, err := owner.SiteAutomationReportsGet(t.Context(), params)
+
+	require.NoError(t, err)
 	assert.Equal(t, []siteapi.AutomationPathFigures{
 		{StepID: siteapi.StepID(forkBranchStep), PathID: siteapi.StepID(forkOtherwisePath), Enrollments: 1},
 	}, report.Paths)
@@ -135,20 +145,28 @@ func TestTheWaitUntilFiguresCountEveryReasonAWaitUntilGoesOn(t *testing.T) {
 }
 
 // The report takes the version whose Splits it reads (ADR 0192): an Automation with no Split lists
-// none on its live version, and a version it never published is not found.
-func TestTheAutomationReportReadsASplitsVersionAndRefusesAnUnknownOne(t *testing.T) {
+// none on its live version.
+func TestTheAutomationReportListsNoSplitOfAVersionWithNone(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.MemberMaryEmail)
-	params := siteapi.SiteAutomationReportsGetParams{
-		WorkspaceID:  testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
-		AutomationID: idStr(fixtures.AutomationWelcomeSeriesID),
-	}
+	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
+	params := siteapi.SiteAutomationReportsGetParams{WorkspaceID: eid(fixtures.AcmeID), AutomationID: eid(fixtures.AutomationWelcomeSeriesID)}
 
-	live, err := c.SiteAutomationReportsGet(t.Context(), params)
-	params.Version = siteapi.NewOptInt32(99)
-	_, unknown := c.SiteAutomationReportsGet(t.Context(), params)
+	report, err := mary.SiteAutomationReportsGet(t.Context(), params)
 
 	require.NoError(t, err)
-	assert.Empty(t, live.Splits)
-	testhelper.SiteRefusal(t, unknown, http.StatusNotFound)
+	assert.Empty(t, report.Splits)
+}
+
+// A version never published has no report, though the Automation has it: version 2 is the Welcome
+// series' draft.
+func TestTheAutomationReportRefusesAVersionNeverPublished(t *testing.T) {
+	env := testhelper.Setup(t)
+	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
+	params := siteapi.SiteAutomationReportsGetParams{
+		WorkspaceID: eid(fixtures.AcmeID), AutomationID: eid(fixtures.AutomationWelcomeSeriesID), Version: siteapi.NewOptInt32(2),
+	}
+
+	_, err := mary.SiteAutomationReportsGet(t.Context(), params)
+
+	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }
