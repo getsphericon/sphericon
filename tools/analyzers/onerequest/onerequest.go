@@ -56,7 +56,13 @@ const harness = tier.Module + "internal/testhelper"
 
 // packages are the import paths of the handlers whose tests the analyzer reads. A handler joins the list in the
 // change that gives its tests one request each.
-var packages = []string{tier.Module + "internal/api/site", tier.Module + "internal/api/staff"}
+var packages = []string{
+	tier.Module + "internal/api/hooks",
+	tier.Module + "internal/api/site",
+	tier.Module + "internal/api/sources",
+	tier.Module + "internal/api/staff",
+	tier.Module + "internal/api/tracking",
+}
 
 // Sends marks a function that sends Requests requests, many at most, through a generated API client.
 type Sends struct{ Requests int }
@@ -167,6 +173,9 @@ func (c *counter) under(root ast.Node) requests {
 	var r requests
 	ast.Inspect(root, func(n ast.Node) bool {
 		switch x := n.(type) {
+		case *ast.BlockStmt:
+			r = r.with(c.statements(x.List))
+			return false
 		case *ast.ForStmt:
 			r = r.with(c.in(x.Init)).with(c.in(x.Cond, x.Post, x.Body).repeated())
 			return false
@@ -207,6 +216,28 @@ func (c *counter) under(root ast.Node) requests {
 		return true
 	})
 	return r
+}
+
+// statements counts a list of statements. After an if whose body ends in a return, the rest of the list runs
+// only when that body does not, so the two are branches.
+func (c *counter) statements(list []ast.Stmt) requests {
+	var r requests
+	for i, stmt := range list {
+		if x, isIf := stmt.(*ast.IfStmt); isIf && x.Else == nil && returns(x.Body) {
+			return r.with(c.in(x.Init, x.Cond)).with(c.in(x.Body).or(c.statements(list[i+1:])))
+		}
+		r = r.with(c.in(stmt))
+	}
+	return r
+}
+
+// returns reports whether the block ends in a return.
+func returns(block *ast.BlockStmt) bool {
+	if len(block.List) == 0 {
+		return false
+	}
+	_, ok := block.List[len(block.List)-1].(*ast.ReturnStmt)
+	return ok
 }
 
 // branches is what the clause of a switch or a select that sends most sends.

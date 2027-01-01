@@ -112,3 +112,19 @@ func TestEveryRoleReadsTheDeliverabilityReport(t *testing.T) {
 		})
 	}
 }
+
+// Of the 880 emails mail.vandelay.test sent in the last 90 days, 26 were refused as Sender rejections
+// and none hard bounced (fixtures/events.yml).
+func TestTheReportCarriesTheSenderRejectionRate(t *testing.T) {
+	env := testhelper.Setup(t)
+	art := env.SiteActor(t, fixtures.VandelayOwnerArtEmail)
+	params := siteapi.SiteAnalyticsDeliverabilityParams{WorkspaceID: eid(fixtures.VandelayID), Range: siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange90d)}
+
+	report, err := art.SiteAnalyticsDeliverability(t.Context(), params)
+
+	require.NoError(t, err)
+	rates, listed := ratesOf(report.Domains, fixtures.SendingDomainVandelayDomain)
+	require.True(t, listed)
+	assert.Equal(t, int32(26), rates.SenderRejectionRate.Numerator)
+	assert.Equal(t, int32(880), rates.SenderRejectionRate.Denominator, "over all the domain sent in the window")
+}

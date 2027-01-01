@@ -11,19 +11,19 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	externalapi "github.com/getsphericon/sphericon/gen/external"
-	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/orchestrationevents"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
+	"github.com/getsphericon/sphericon/internal/vocabulary/mailboxprovider"
 )
 
 // A Mailbox provider that rejects a Sending domain's mail is a Needs attention item (ADR 0267): the
 // domain has at least 20 Sender rejections from recipient domains at the provider over the last 7
-// days, and they are at least 10% of what it sent there. The mail is sent through /api, the
-// rejections come back through the Ingest hook, and the item is read on /ui and /api.
+// days, and they are at least 10% of what it sent there. The rejections come back through the
+// Ingest hook, one callback naming every recipient, and the item is what the report then reads.
 
 // rejectionDomains are the recipient domains of these tests and where their mail is hosted.
 var rejectionDomains = map[string]string{
@@ -40,24 +40,16 @@ func addressesAt(domain, prefix string, n int) []string {
 	return lo.Times(n, func(i int) string { return fmt.Sprintf("%s%d@%s", prefix, i, domain) })
 }
 
-// reject reports a Sender rejection of each address through SES event publishing.
-func reject(t *testing.T, env *testhelper.TestEnv, addresses []string, code, reason string) {
-	t.Helper()
-	rejectFrom(t, env, fixtures.SendingDomainCodebasicsDomain, addresses, code, reason)
+// rejected are the recipients of a bounce that refused the sender of each address.
+func rejected(addresses []string, code, reason string) []map[string]any {
+	return lo.Map(addresses, func(address string, _ int) map[string]any {
+		return map[string]any{"emailAddress": address, "status": code, "diagnosticCode": reason}
+	})
 }
 
-// rejectFrom reports a Sender rejection of mail from the Sending domain, one per address.
-func rejectFrom(t *testing.T, env *testhelper.TestEnv, domain string, addresses []string, code, reason string) {
-	t.Helper()
-	for i, address := range addresses {
-		postNativeFeedback(t, env, strings.ReplaceAll(feedbackBounce(fmt.Sprintf("rej-%s-%d", code, i), address, code, reason, true), "codebasics.dev", domain))
-	}
-}
-
-func postNativeFeedback(t *testing.T, env *testhelper.TestEnv, body string) {
-	t.Helper()
-	rec := postFeedback(t, env, fixtures.IntegrationAcmeGenericAIngestKey, secretA, body)
-	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+// rejectionOf is the callback that reports a bounce of mail from codebasics.dev to recipients.
+func rejectionOf(recipients ...[]map[string]any) string {
+	return sesEvent("Bounce", "rej", map[string]any{"bounce": sesBounceOf("Permanent", "General", lo.Flatten(recipients)...)})
 }
 
 // setupRejections is a clock a hundred days before the fixtures' present, where the sends of the
@@ -75,173 +67,145 @@ func setupRejections(t *testing.T) (*testhelper.TestEnv, *testhelper.Clock) {
 // were made, less the hour they precede the clock by.
 const fixturesRejectionAge = 2400 * time.Hour
 
-// degradedItems are the items of the Workspace's Needs attention report on /ui whose kind is the
-// provider rejection, once the lookup job has run.
-func degradedItems(t *testing.T, env *testhelper.TestEnv) []siteapi.SiteAttentionItem {
+// degradedItems are the items of Acme's Needs attention report whose kind is the provider
+// rejection.
+func degradedItems(t *testing.T, env *testhelper.TestEnv) []needsattentionreport.Item {
 	t.Helper()
-	res, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAttentionGet(t.Context(),
-		siteapi.SiteAttentionGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
+	items, err := testhelper.Module[*needsattentionreport.UseCase](env).Items(t.Context(), env.DB.Scoped(fixtures.AcmeID))
 	require.NoError(t, err)
-	return lo.Filter(res.Items, func(i siteapi.SiteAttentionItem, _ int) bool {
-		return i.Kind == siteapi.AttentionKindMailboxProviderRejectsSendingDomain
-	})
-}
-
-func TestTheItemAppearsAtTwentyRejectionsOfTenPercentAndNotAtNineteen(t *testing.T) {
-	env, clock := setupRejections(t)
-	addresses := addressesAt("gmail-hosted.test", "u", 20)
-	reject(t, env, addresses[:19], "5.7.26", "550 5.7.26 unauthenticated")
-	clock.Advance(time.Minute)
-	env.LookUpMailboxProviders(t)
-	atNineteen := degradedItems(t, env)
-
-	reject(t, env, addresses[19:20], "5.7.26", "550 5.7.26 unauthenticated")
-	clock.Advance(time.Minute)
-	atTwenty := degradedItems(t, env)
-
-	assert.Empty(t, atNineteen)
-	assert.Equal(t, []int32{20}, countsOf(atTwenty))
-}
-
-func TestTwentyRejectionsUnderTenPercentOfTheSendsAreNoItem(t *testing.T) {
-	env, clock := setupRejections(t)
-	rejectFrom(t, env, fixtures.SendingDomainVerifiedDomain, addressesAt("gmail-hosted.test", "u", 20), "5.7.26", "550 5.7.26 unauthenticated")
-	clock.Advance(time.Minute)
-	env.LookUpMailboxProviders(t)
-
-	items := degradedItems(t, env)
-
-	assert.Empty(t, items)
-}
-
-// attentionOnAPI is the report on /api, as an agent reads it, through the same token MCP uses.
-func attentionOnAPI(t *testing.T, env *testhelper.TestEnv) []externalapi.AttentionItem {
-	t.Helper()
-	res, err := env.ExternalScoped(t, apitokens.ScopeAttentionRead).AttentionGet(t.Context())
-	require.NoError(t, err)
-	return lo.Filter(res.Items, func(i externalapi.AttentionItem, _ int) bool {
-		return i.Kind == externalapi.AttentionKindMailboxProviderRejectsSendingDomain
+	return lo.Filter(items, func(i needsattentionreport.Item, _ int) bool {
+		return i.Kind == needsattentionreport.KindMailboxProviderRejectsSendingDomain
 	})
 }
 
 // countsOf is the rejections each item stands for, in the report's order.
-func countsOf(items []siteapi.SiteAttentionItem) []int32 {
-	return lo.Map(items, func(i siteapi.SiteAttentionItem, _ int) int32 { return i.Count })
+func countsOf(items []needsattentionreport.Item) []int {
+	return lo.Map(items, func(i needsattentionreport.Item, _ int) int { return i.Count })
 }
 
-// providerOf is the Mailbox provider of a /ui item.
-func providerOf(i *siteapi.SiteAttentionItem) siteapi.MailboxProvider { return i.MailboxProvider.Value }
+// The limits themselves, 20 rejections and 10% of the sends, are reputation.RejectsMail's: these
+// rows say the callback's rejections are what it is asked about.
+func TestTheItemAppearsAtTwentyRejectionsOfTenPercent(t *testing.T) {
+	for _, tc := range []struct {
+		name, domain string
+		rejections   int
+		want         []int
+	}{
+		{"twenty of two hundred", fixtures.SendingDomainCodebasicsDomain, 20, []int{20}},
+		{"nineteen", fixtures.SendingDomainCodebasicsDomain, 19, []int{}},
+		{"twenty under ten percent of the sends", fixtures.SendingDomainVerifiedDomain, 20, []int{}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			env, clock := setupRejections(t)
+			body := strings.ReplaceAll(rejectionOf(rejected(addressesAt("gmail-hosted.test", "u", tc.rejections), "5.7.26", "550 5.7.26 unauthenticated")),
+				"codebasics.dev", tc.domain)
 
-// The item names the Sending domain, the provider, the most frequent code, the count and, on /ui
-// only, the provider's latest answer; a second provider rejecting the domain is a second item, and
-// /api carries the same items without the answer, in a field nowhere.
-func TestTheItemNamesTheProviderTheCodeAndTheCountAndAnApiItemHasNoAnswer(t *testing.T) {
+			rec := postFeedback(t, env, fixtures.IntegrationAcmeGenericAIngestKey, secretA, body)
+
+			require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+			clock.Advance(time.Minute)
+			env.LookUpMailboxProviders(t)
+			items := degradedItems(t, env)
+			assert.Equal(t, tc.want, countsOf(items))
+		})
+	}
+}
+
+// The item names the Sending domain, the provider, the most frequent code, the count and the
+// provider's answer; a second provider rejecting the domain is a second item.
+func TestTheItemNamesTheProviderTheCodeAndTheCount(t *testing.T) {
 	env, clock := setupRejections(t)
 	gmail := addressesAt("gmail-hosted.test", "g", 21)
-	yahoo := addressesAt("yahoo-hosted.test", "y", 20)
-	reject(t, env, gmail[:15], "5.7.26", "550 5.7.26 g-first@gmail-hosted.test unauthenticated")
-	reject(t, env, gmail[15:20], "5.7.1", "550 5.7.1 older")
-	clock.Advance(time.Hour)
-	reject(t, env, yahoo, "5.7.1", "554 5.7.1 y-late@yahoo-hosted.test refused")
-	clock.Advance(time.Hour)
-	reject(t, env, gmail[20:21], "5.7.26", "550 5.7.26 latest@gmail-hosted.test unauthenticated")
+	body := rejectionOf(
+		rejected(gmail[:16], "5.7.26", "550 5.7.26 unauthenticated"),
+		rejected(gmail[16:], "5.7.1", "550 5.7.26 unauthenticated"),
+		rejected(addressesAt("yahoo-hosted.test", "y", 20), "5.7.1", "554 5.7.1 refused"))
+
+	rec := postFeedback(t, env, fixtures.IntegrationAcmeGenericAIngestKey, secretA, body)
+
+	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
 	clock.Advance(time.Minute)
 	env.LookUpMailboxProviders(t)
-
 	items := degradedItems(t, env)
-	api := attentionOnAPI(t, env)
-
-	assert.ElementsMatch(t, []siteapi.MailboxProvider{siteapi.MailboxProviderGmail, siteapi.MailboxProviderYahoo}, lo.Map(lo.ToSlicePtr(items), func(i *siteapi.SiteAttentionItem, _ int) siteapi.MailboxProvider { return providerOf(i) }))
-	byProvider := lo.KeyBy(lo.ToSlicePtr(items), providerOf)
-	g := byProvider[siteapi.MailboxProviderGmail]
-	assert.Equal(t, "codebasics.dev", testhelper.AttentionSubjectOf(g.Subject.Value).Name)
-	assert.EqualValues(t, 21, g.Count)
-	assert.Equal(t, "5.7.26", g.StatusCode.Value)
-	assert.Equal(t, "550 5.7.26 latest@gmail-hosted.test unauthenticated", g.ProviderAnswer.Value, "the frontend shows the latest answer")
-	assert.Equal(t, siteapi.AttentionSeverityDegraded, g.Severity)
-	assert.True(t, g.Since.Null, "the window does not say when the rejections began")
-	y := byProvider[siteapi.MailboxProviderYahoo]
-	assert.EqualValues(t, 20, y.Count)
-	assert.Equal(t, "5.7.1", y.StatusCode.Value)
-
-	assert.ElementsMatch(t, []externalapi.MailboxProvider{externalapi.MailboxProviderGmail, externalapi.MailboxProviderYahoo},
-		lo.Map(api, func(i externalapi.AttentionItem, _ int) externalapi.MailboxProvider { return i.MailboxProvider.Value }))
-	apiGmail, _ := lo.Find(api, func(i externalapi.AttentionItem) bool {
-		return i.MailboxProvider.Value == externalapi.MailboxProviderGmail
+	type named struct {
+		domain, code, answer string
+		provider             mailboxprovider.Provider
+		count                int
+		severity             needsattentionreport.Severity
+	}
+	got := lo.Map(items, func(i needsattentionreport.Item, _ int) named {
+		return named{i.Subject.Name, *i.StatusCode, *i.ProviderAnswer, *i.MailboxProvider, i.Count, i.Severity}
 	})
-	assert.EqualValues(t, 21, apiGmail.Count)
-	assert.Equal(t, "5.7.26", apiGmail.StatusCode.Value)
-	assert.True(t, apiGmail.Since.Null)
-	body, err := apiGmail.MarshalJSON()
-	require.NoError(t, err)
-	assert.NotContains(t, string(body), "latest@gmail-hosted.test", "an answer can quote the address: /api and MCP leave it out")
+	assert.ElementsMatch(t, []named{
+		{"codebasics.dev", "5.7.26", "550 5.7.26 unauthenticated", mailboxprovider.Gmail, 21, needsattentionreport.SeverityDegraded},
+		{"codebasics.dev", "5.7.1", "554 5.7.1 refused", mailboxprovider.Yahoo, 20, needsattentionreport.SeverityDegraded},
+	}, got)
 }
 
 // The item is read live from a window of 7 days: it ends once the rejections are older.
 func TestTheItemEndsOnceTheRejectionsAreOlderThanSevenDays(t *testing.T) {
 	env, clock := setupRejections(t)
-	addresses := addressesAt("gmail-hosted.test", "u", 20)
-	reject(t, env, addresses, "5.7.26", "550 5.7.26 unauthenticated")
+	body := rejectionOf(rejected(addressesAt("gmail-hosted.test", "u", 20), "5.7.26", "550 5.7.26 unauthenticated"))
+
+	rec := postFeedback(t, env, fixtures.IntegrationAcmeGenericAIngestKey, secretA, body)
+
+	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
 	clock.Advance(time.Minute)
 	env.LookUpMailboxProviders(t)
 	before := degradedItems(t, env)
-
 	clock.Advance(7 * 24 * time.Hour)
 	after := degradedItems(t, env)
-
-	assert.Equal(t, []int32{20}, countsOf(before))
+	assert.Equal(t, []int{20}, countsOf(before))
 	assert.Empty(t, after)
 }
 
 // A recipient domain the job has not looked up is at no provider: no item until it has run.
 func TestARecipientDomainNotLookedUpMakesNoItemUntilTheJobHasRun(t *testing.T) {
 	env, clock := setupRejections(t)
-	addresses := addressesAt("gmail-hosted.test", "u", 20)
-	reject(t, env, addresses, "5.7.26", "550 5.7.26 unauthenticated")
+	body := rejectionOf(rejected(addressesAt("gmail-hosted.test", "u", 20), "5.7.26", "550 5.7.26 unauthenticated"))
+
+	rec := postFeedback(t, env, fixtures.IntegrationAcmeGenericAIngestKey, secretA, body)
+
+	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
 	clock.Advance(time.Minute)
 	before := degradedItems(t, env)
-
 	env.LookUpMailboxProviders(t)
 	after := degradedItems(t, env)
-
 	assert.Empty(t, before)
-	assert.Equal(t, []int32{20}, countsOf(after))
+	assert.Equal(t, []int{20}, countsOf(after))
 }
 
-// An archived Sending domain makes no item: the same rejections are one for the kept domain they
-// name, and none for the archived one.
+// An archived Sending domain makes no item.
 func TestAnArchivedSendingDomainMakesNoItem(t *testing.T) {
 	env, clock := setupRejections(t)
-	addresses := addressesAt("gmail-hosted.test", "u", 20)
-	rejectFrom(t, env, fixtures.SendingDomainCodebasicsDomain, addresses, "5.7.26", "550 5.7.26 unauthenticated")
-	rejectFrom(t, env, fixtures.SendingDomainArchivedDomain, addresses, "5.7.26", "550 5.7.26 unauthenticated")
+	body := strings.ReplaceAll(rejectionOf(rejected(addressesAt("gmail-hosted.test", "u", 20), "5.7.26", "550 5.7.26 unauthenticated")),
+		"codebasics.dev", fixtures.SendingDomainArchivedDomain)
+
+	rec := postFeedback(t, env, fixtures.IntegrationAcmeGenericAIngestKey, secretA, body)
+
+	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
 	clock.Advance(time.Minute)
 	env.LookUpMailboxProviders(t)
-
 	items := degradedItems(t, env)
-
-	names := lo.Map(items, func(i siteapi.SiteAttentionItem, _ int) string {
-		return testhelper.AttentionSubjectOf(i.Subject.Value).Name
-	})
-	assert.Equal(t, []string{fixtures.SendingDomainCodebasicsDomain}, names)
+	assert.Empty(t, items)
 }
 
 // A degraded item is published to no Webhook endpoint (ADR 0187): Acme's endpoints subscribe to
 // Needs attention, and no needs_attention.opened names the kind.
 func TestTheItemIsPublishedToNoWebhookEndpoint(t *testing.T) {
 	env, clock := setupRejections(t)
-	addresses := addressesAt("gmail-hosted.test", "u", 20)
-	reject(t, env, addresses, "5.7.26", "550 5.7.26 unauthenticated")
+	body := rejectionOf(rejected(addressesAt("gmail-hosted.test", "u", 20), "5.7.26", "550 5.7.26 unauthenticated"))
+
+	rec := postFeedback(t, env, fixtures.IntegrationAcmeGenericAIngestKey, secretA, body)
+
+	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
 	clock.Advance(time.Minute)
 	env.LookUpMailboxProviders(t)
-	before := degradedItems(t, env)
-	require.Equal(t, []int32{20}, countsOf(before))
-
+	items := degradedItems(t, env)
+	require.Equal(t, []int{20}, countsOf(items))
 	env.EnqueueJob(t, jobs.AttentionTickArgs{})
 	env.PerformEnqueuedJobs(t, jobs.AttentionTickArgs{}, jobs.ObserveAttentionArgs{}, jobs.WebhookEventArgs{})
 	opened := env.QueuedEvents(t, orchestrationevents.NameAttentionOpened)
-
-	for _, e := range opened {
-		assert.NotContains(t, fmt.Sprintf("%+v", e), "mailboxProviderRejectsSendingDomain")
-	}
+	published := lo.Map(opened, func(e events.DomainEvent, _ int) string { return fmt.Sprintf("%+v", e) })
+	assert.NotContains(t, strings.Join(published, " "), "mailboxProviderRejectsSendingDomain")
 }

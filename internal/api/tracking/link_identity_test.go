@@ -10,7 +10,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
@@ -110,11 +109,11 @@ func TestWithLinkIdentityOffNoClickCarriesTheToken(t *testing.T) {
 
 // A link to a site off the list, or to a listed site over plain http, redirects without it.
 func TestOnlyAnHTTPSLinkToAListedSiteCarriesTheToken(t *testing.T) {
-	env := testhelper.Setup(t)
-
 	for _, dest := range []string{"https://other.test/a", "https://shop.dest.test/a", "http://dest.test/a"} {
 		t.Run(dest, func(t *testing.T) {
+			env := testhelper.Setup(t)
 			click := readerClickTo(t, env, dest)
+
 			followed := trackingGet(t, env, click)
 
 			assert.Equal(t, dest, followed.Header().Get("Location"))
@@ -123,21 +122,27 @@ func TestOnlyAnHTTPSLinkToAListedSiteCarriesTheToken(t *testing.T) {
 }
 
 // A message sent 8 days ago carries no token; one sent 6 days ago still does.
-func TestAMessageSentMoreThanSevenDaysAgoCarriesNoToken(t *testing.T) {
+func TestALinkOfAMessageSentSixDaysAgoCarriesTheToken(t *testing.T) {
 	clock := testhelper.NewClock(time.Now())
 	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
-
 	click := readerClickTo(t, env, readerLink)
-
 	clock.Advance(6 * 24 * time.Hour)
-	sixDays := trackingGet(t, env, click)
-	clock.Advance(2 * 24 * time.Hour)
-	stale := trackingGet(t, env, click)
 
-	_, fresh := splitToken(t, sixDays.Header().Get("Location"))
+	followed := trackingGet(t, env, click)
 
-	assert.NotEmpty(t, fresh)
-	assert.Equal(t, readerLink, stale.Header().Get("Location"))
+	_, token := splitToken(t, followed.Header().Get("Location"))
+	assert.NotEmpty(t, token)
+}
+
+func TestALinkOfAMessageSentMoreThanSevenDaysAgoCarriesNoToken(t *testing.T) {
+	clock := testhelper.NewClock(time.Now())
+	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
+	click := readerClickTo(t, env, readerLink)
+	clock.Advance(8 * 24 * time.Hour)
+
+	followed := trackingGet(t, env, click)
+
+	assert.Equal(t, readerLink, followed.Header().Get("Location"))
 }
 
 // A message that went out untracked records no click, and its link carries no token.
@@ -160,11 +165,11 @@ func TestAMessageWhoseTrackingWasWithdrawnCarriesNoToken(t *testing.T) {
 	assert.Equal(t, readerLink, followed.Header().Get("Location"))
 }
 
-// A Destination that refused tracking after the send gets none.
+// A Destination that refused tracking after the send gets none: the message went out tracked, and
+// the refusal is a row.
 func TestARefusalAfterTheSendTakesTheTokenOffTheLink(t *testing.T) {
 	env := testhelper.Setup(t)
-	click := readerClickTo(t, env, readerLink)
-	recordTracking(t, env, fixtures.SqLinkIdID, fixtures.ContactSqLinkIdReaderEmail, externalapi.EngagementTrackingStateDenied)
+	click := clickPathTo(t, env, fixtures.OutboundMessageSqLinkIdRefusedID, readerLink)
 
 	followed := trackingGet(t, env, click)
 

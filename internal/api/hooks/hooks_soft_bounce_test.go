@@ -2,83 +2,109 @@ package hooks_test
 
 import (
 	"net/http"
-	"strconv"
 	"testing"
 	"time"
 
 	"github.com/samber/lo"
+	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/suppressionfact"
 )
 
-func TestPostmarkMailboxBouncesAppearInTheSuppressionListAfterSevenDays(t *testing.T) {
-	const address = "mailbox-full@example.com"
-	clock := testhelper.NewClock(hookClock)
-	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	entries := func() []siteapi.SiteSuppressionResource {
-		t.Helper()
-		page, err := owner.SiteSuppressionsList(t.Context(), siteapi.SiteSuppressionsListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-		require.NoError(t, err)
-		return lo.Filter(page.Items, func(item siteapi.SiteSuppressionResource, _ int) bool {
-			return item.Destination == address
-		})
-	}
-
-	for i := range 4 {
-		body := postmarkBody("Bounce", strconv.Itoa(i+1), "SoftBounce", address)
-		response := postmarkPost(t, env, fixtures.IntegrationAcmePostmarkIngestKey, postmarkUser, postmarkToken, body)
-		require.Equal(t, http.StatusOK, response.Code, response.Body.String())
-		clock.Advance(24 * time.Hour)
-	}
-	before := entries()
-	require.Empty(t, before)
-
-	clock.Set(hookClock.Add(7 * 24 * time.Hour))
-	// The provider has no classification for the fifth bounce. Its SMTP diagnostic names the mailbox.
-	body := `{"RecordType":"Bounce","ID":5,"Type":"Unknown","Email":"mailbox-full@example.com","Details":"452 4.2.2 mailbox full"}`
-	response := postmarkPost(t, env, fixtures.IntegrationAcmePostmarkIngestKey, postmarkUser, postmarkToken, body)
-	require.Equal(t, http.StatusOK, response.Code, response.Body.String())
-	after := entries()
-	reasons := lo.Map(after, func(item siteapi.SiteSuppressionResource, _ int) siteapi.SuppressionReason { return item.Reason })
-	require.Equal(t, []siteapi.SuppressionReason{siteapi.SuppressionReasonSoftBounceRun}, reasons)
+// softRunReasons are the reasons Relayworks holds address suppressed for.
+func softRunReasons(t *testing.T, env *testhelper.TestEnv, address string) []suppressionfact.Reason {
+	t.Helper()
+	rows, err := env.Unscoped.Suppression.Query().
+		Where(suppression.WorkspaceID(fixtures.RelayworksID), suppression.Destination(address), suppression.LiftedAtIsNil()).
+		All(t.Context())
+	require.NoError(t, err)
+	return lo.Map(rows, func(row *ent.Suppression, _ int) suppressionfact.Reason { return row.Reason })
 }
 
+// Relayworks' mailbox has bounced four times in the four days from the hooks' clock
+// (fixtures/events.yml): the fifth bounce makes a Soft bounce run once the run spans seven days.
+func TestPostmarkMailboxBouncesSuppressAfterSevenDays(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		at   time.Time
+		want []suppressionfact.Reason
+	}{
+		{"seven days after the first", hookClock.Add(7 * 24 * time.Hour), []suppressionfact.Reason{suppressionfact.SoftBounceRun}},
+		{"a second short of seven days", hookClock.Add(7*24*time.Hour - time.Second), []suppressionfact.Reason{}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return tc.at }))
+			// The provider has no classification for this bounce. Its SMTP diagnostic names the mailbox.
+			body := `{"RecordType":"Bounce","ID":5,"Type":"Unknown","Email":"mailbox-full@example.com","Details":"452 4.2.2 mailbox full"}`
+
+			rec := postmarkPost(t, env, fixtures.IntegrationRelayworksPostmarkIngestKey, postmarkUser, postmarkToken, body)
+
+			require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+			reasons := softRunReasons(t, env, "mailbox-full@example.com")
+			assert.Equal(t, tc.want, reasons)
+		})
+	}
+}
+
+// Each of the five signed samples records the status code of its diagnostic or subtype for its
+// recipients, and counts into a Soft bounce run only the notices whose origin is certain: none of
+// those for preview@, which Acme asked a Test send to, with an absent or rewritten message id.
+func TestSESBounceSamplesRecordTheCodesTheRunCounts(t *testing.T) {
+	for _, tc := range []struct {
+		sample            string
+		preview, fallback string
+	}{
+		{"run-1", "4.2.2", "4.2.2"},
+		{"run-2", "4.1.1", ""},
+		{"run-3", "4.2.2", "4.3.4"},
+		{"run-4", "4.2.2", "4.6.0"},
+		{"run-5", "4.2.2", "4.6.0"},
+	} {
+		t.Run(tc.sample, func(t *testing.T) {
+			env, _ := setupPreviewHooks(t)
+
+			rec := postSNS(t, env, fixtures.IntegrationAcmeSesLiveIngestKey, snsNotification(t, tc.sample))
+
+			require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+			preview := failuresFor(t, env, "preview@example.com")
+			subtype := failuresFor(t, env, "subtype@example.com")
+			previewCodes := lo.Map(preview, func(fact sendingevents.MessageDelivery, _ int) string { return fact.StatusCode })
+			subtypeCodes := lo.Map(subtype, func(fact sendingevents.MessageDelivery, _ int) string { return fact.StatusCode })
+			counted := lo.Map(preview, func(fact sendingevents.MessageDelivery, _ int) bool { return !fact.EmailRunAt.IsZero() })
+			surfaces := lo.Map(preview, func(fact sendingevents.MessageDelivery, _ int) string { return string(fact.Surface) })
+			run := failuresFor(t, env, "run@example.com")
+			// run@ was never Test-sent to, so its bounce counts whatever message id the notice names.
+			runCounted := lo.Map(run, func(fact sendingevents.MessageDelivery, _ int) bool { return !fact.EmailRunAt.IsZero() })
+			assert.Equal(t, []string{tc.preview}, previewCodes)
+			assert.Equal(t, []string{tc.fallback}, subtypeCodes)
+			assert.Equal(t, []bool{false}, counted)
+			assert.Equal(t, []bool{true}, runCounted)
+			assert.Equal(t, []string{""}, surfaces)
+		})
+	}
+}
+
+// Relayworks holds four bounces over the last eight days of each of run@, policy@ and subtype@, and
+// three of preview@ (fixtures/events.yml): the next signed sample is their fifth and preview@'s
+// fourth. Only run@'s status is one that counts.
 func TestSESOnlySuppressesTheRecipientWithFiveQualifyingBounces(t *testing.T) {
-	env, clock := setupPreviewHooks(t)
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	fallbacks := []string{"4.2.2", "", "4.3.4", "4.6.0", "4.6.0"}
-	for i := range fallbacks {
-		clock.Set(env.FixturesNow().Add(time.Duration(i) * 2 * 24 * time.Hour))
-		body := snsNotification(t, "run-"+strconv.Itoa(i+1))
-		rec := postSNS(t, env, fixtures.IntegrationAcmeSesLiveIngestKey, body)
-		require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
-		facts := failuresFor(t, env, "subtype@example.com")
-		statusCodes := lo.Map(facts, func(fact sendingevents.MessageDelivery, _ int) string { return fact.StatusCode })
-		require.Equal(t, fallbacks[:i+1], statusCodes)
-		active := suppressed(t, env, "run@example.com")
-		require.Equal(t, i == 4, active)
-	}
-	page, err := owner.SiteSuppressionsList(t.Context(), siteapi.SiteSuppressionsListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-	require.NoError(t, err)
-	entry, found := lo.Find(page.Items, func(item siteapi.SiteSuppressionResource) bool { return item.Destination == "run@example.com" })
-	require.True(t, found)
-	require.Equal(t, siteapi.SuppressionReasonSoftBounceRun, entry.Reason)
-	for _, address := range []string{"preview@example.com", "policy@example.com", "subtype@example.com"} {
-		active := suppressed(t, env, address)
-		require.False(t, active, address)
-	}
-	// Unmarked notices with an absent or rewritten message id have an uncertain origin.
-	// The same callbacks count for the other mailbox, where nobody requested a preview.
-	facts := failuresFor(t, env, "preview@example.com")
-	statusCodes := lo.Map(facts, func(fact sendingevents.MessageDelivery, _ int) string { return fact.StatusCode })
-	require.Equal(t, []string{"4.2.2", "4.1.1", "4.2.2", "4.2.2", "4.2.2"}, statusCodes, "the codes of the diagnostics")
-	for i := range facts {
-		require.Empty(t, facts[i].Surface)
-		require.True(t, facts[i].EmailRunAt.IsZero())
-	}
+	env, _ := setupPreviewHooks(t)
+
+	rec := postSNS(t, env, fixtures.IntegrationRelayworksSnsIngestKey, snsNotification(t, "run-5"))
+
+	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+	run := softRunReasons(t, env, "run@example.com")
+	four := softRunReasons(t, env, "preview@example.com")
+	policy := softRunReasons(t, env, "policy@example.com")
+	subtype := softRunReasons(t, env, "subtype@example.com")
+	assert.Equal(t, []suppressionfact.Reason{suppressionfact.SoftBounceRun}, run)
+	assert.Empty(t, four, "a fourth bounce is no run")
+	assert.Empty(t, policy)
+	assert.Empty(t, subtype)
 }

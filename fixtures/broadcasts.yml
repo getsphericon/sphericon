@@ -5594,3 +5594,94 @@
   segment_id: 4600100
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 2}}'
+# Sent Broadcasts of the tracking tests' messages.
+- id: 4800010
+  channel: email
+  revision: 1
+  name: Turned news
+  send_state: sent
+  sending_started_at: '{{hoursAgo 1}}'
+  sent_at: '{{hoursAgo 1}}'
+  workspace_id: 4800010
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 4800011
+  channel: email
+  revision: 1
+  name: Restored news
+  send_state: sent
+  sending_started_at: '{{hoursAgo 1}}'
+  sent_at: '{{hoursAgo 1}}'
+  workspace_id: 4800011
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 4800012
+  channel: email
+  revision: 1
+  name: Reverted news
+  send_state: sent
+  sending_started_at: '{{hoursAgo 1}}'
+  sent_at: '{{hoursAgo 1}}'
+  workspace_id: 4800012
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 4800013
+  channel: email
+  revision: 1
+  name: Queued news
+  send_state: sent
+  sending_started_at: '{{hoursAgo 1}}'
+  sent_at: '{{hoursAgo 1}}'
+  workspace_id: 4800013
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 4800015 # fixture: BroadcastScanned
+  channel: email
+  revision: 1
+  name: Scanned news
+  send_state: sent
+  sending_started_at: '{{hoursAgo 1}}'
+  sent_at: '{{hoursAgo 1}}'
+  workspace_id: 4800015
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 4800016
+  channel: email
+  revision: 1
+  name: Old scanned news
+  send_state: sent
+  sending_started_at: '{{daysAgo 400}}'
+  sent_at: '{{daysAgo 400}}'
+  workspace_id: 4800015
+  created_at: '{{daysAgo 400}}'
+  updated_at: '{{daysAgo 400}}'
+- id: 4800017 # fixture: BroadcastEngagedOpened
+  channel: email
+  revision: 1
+  name: Opened news
+  send_state: sent
+  sending_started_at: '{{hoursAgo 1}}'
+  sent_at: '{{hoursAgo 1}}'
+  workspace_id: 4800016
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 4800018 # fixture: BroadcastEngagedClicked
+  channel: email
+  revision: 1
+  name: Clicked news
+  send_state: sent
+  sending_started_at: '{{hoursAgo 1}}'
+  sent_at: '{{hoursAgo 1}}'
+  workspace_id: 4800016
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 4800019 # fixture: BroadcastLeaving
+  channel: email
+  revision: 1
+  name: Leaving news
+  send_state: sent
+  sending_started_at: '2026-01-01 11:00:00'
+  sent_at: '2026-01-01 11:00:00'
+  workspace_id: 4800014
+  created_at: '2026-01-01 11:00:00'
+  updated_at: '2026-01-01 11:00:00'

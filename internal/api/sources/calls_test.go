@@ -9,7 +9,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/order"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
@@ -62,21 +61,26 @@ func TestAnEventSourceAttemptRecordsItsCallApartFromItsAction(t *testing.T) {
 }
 
 func TestAnIgnoredCallWithoutAMessageIDAnswers200AndShowsAsIgnored(t *testing.T) {
-	for _, message := range []string{"group", "alias", "unknown_type"} {
-		t.Run(message, func(t *testing.T) {
-			env := setup(t)
+	for _, source := range []struct{ platform, path, key string }{
+		{"segment", segmentPath, segmentKey},
+		{"rudderstack", rudderPath, rudderKey},
+	} {
+		for _, message := range []string{"group", "alias", "unknown_type"} {
+			t.Run(source.platform+" "+message, func(t *testing.T) {
+				env := setup(t)
 
-			body := recorded(t, "segment", message)
-			deliverOK(t, env, delivery{path: segmentPath, key: segmentKey, body: body})
-			deliverOK(t, env, delivery{path: rudderPath, key: rudderKey, body: body})
-			actions, err := env.DB.Scoped(fixtures.StarkID).Event().Query().Select(event.FieldAction).Strings(t.Context())
-			require.NoError(t, err)
-			segment := attemptOutcomes(t, env, "segment")
-			rudder := attemptOutcomes(t, env, "rudderstack")
-			assert.Empty(t, actions)
-			assert.Equal(t, []string{"ignored"}, segment)
-			assert.Equal(t, []string{"ignored"}, rudder)
-		})
+				before, err := env.DB.Scoped(fixtures.StarkID).Event().Query().IDs(t.Context())
+				require.NoError(t, err)
+
+				deliverOK(t, env, delivery{path: source.path, key: source.key, body: recorded(t, "segment", message)})
+
+				after, err := env.DB.Scoped(fixtures.StarkID).Event().Query().IDs(t.Context())
+				require.NoError(t, err)
+				outcomes := attemptOutcomes(t, env, source.platform)
+				assert.ElementsMatch(t, before, after)
+				assert.Equal(t, []string{"ignored"}, outcomes)
+			})
+		}
 	}
 }
 
@@ -84,20 +88,26 @@ func TestAnIgnoredCallWithoutAMessageIDAnswers200AndShowsAsIgnored(t *testing.T)
 // seen by Segments, and starting nothing.
 func TestATrackOlderThanTheLiveWindowIsABackfillThatEnrollsNoAutomation(t *testing.T) {
 	env := setup(t)
-	late := deliverSegment(t, env, "track_late")
-	afterLate := env.EvaluatedEvents(t, jobs.EvaluateTriggerArgs{}.Kind())
-	live := deliverSegment(t, env, "track_server")
-	afterLive := env.EvaluatedEvents(t, jobs.EvaluateTriggerArgs{}.Kind())
 
-	require.Equal(t, http.StatusOK, late.Code, late.Body.String())
-	require.Equal(t, http.StatusOK, live.Code, live.Body.String())
+	deliverSegmentOK(t, env, "track_late")
+
 	stored := storedEvents(t, env, "Subscription Renewed")
-	assert.Equal(t, []string{`2026-12-01T09:00:00Z {"plan":"pro"}`, `2026-12-11T11:30:00Z {"plan":"pro","seats":3}`}, stored)
-	assert.Empty(t, afterLate, "a late Event is a Backfill and queues no evaluation")
-	queuedActions := lo.Map(afterLive, func(row *ent.Event, _ int) any { return row.Action })
-	assert.Equal(t, []any{"Subscription Renewed"}, queuedActions, "the same Event live queues its evaluation")
+	queued := env.EvaluatedEvents(t, jobs.EvaluateTriggerArgs{}.Kind())
+	assert.Equal(t, []string{`2026-12-01T09:00:00Z {"plan":"pro"}`}, stored)
+	assert.Empty(t, queued, "a late Event is a Backfill and queues no evaluation")
 }
 
+func TestALiveTrackQueuesItsEvaluation(t *testing.T) {
+	env := setup(t)
+
+	deliverSegmentOK(t, env, "track_server")
+
+	queued := env.EvaluatedEvents(t, jobs.EvaluateTriggerArgs{}.Kind())
+	actions := lo.Map(queued, func(row *ent.Event, _ int) string { return row.Action })
+	assert.Equal(t, []string{"Subscription Renewed"}, actions)
+}
+
+// request sequence: the redelivery of an order is the rule under test.
 func TestARepeatOfAnOrderCompletedChangesNothing(t *testing.T) {
 	env := setup(t)
 	body := recorded(t, "segment", "track_order_completed")

@@ -102,3 +102,15 @@ func TestTheEmailReportsMachineOpensAreKnownForAPeriodStarting500DaysAgo(t *test
 	keys := testhelper.JSONKeys(t, &report.Current)
 	assert.Contains(t, keys, "machineOpened")
 }
+
+// Scanned's two machine opens of the last 30 days are rows (fixtures/events.yml).
+func TestSiteAnalyticsEmailReportMapsTheMachineOpens(t *testing.T) {
+	env := testhelper.Setup(t)
+	owner := env.SiteActor(t, fixtures.RelayworksOwnerEmail)
+	params := siteapi.SiteAnalyticsEmailReportParams{WorkspaceID: eid(fixtures.ScannedID), Range: siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange30d)}
+
+	report, err := owner.SiteAnalyticsEmailReport(t.Context(), params)
+
+	require.NoError(t, err)
+	assert.Equal(t, int32(2), report.Current.MachineOpened.Value)
+}

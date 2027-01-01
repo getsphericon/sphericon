@@ -9283,3 +9283,53 @@
   email_verified_via: person
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# The Contacts of the tracking tests' rows (internal/api/tracking).
+- id: 4800010
+  source: manual
+  revision: 1
+  email: reader@turned.test
+  workspace_id: 4800010
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4800021 # fixture: ContactScannedMoved
+  source: manual
+  revision: 1
+  email: moved@scanned.test
+  workspace_id: 4800015
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4800028 # fixture: ContactScannedClicker
+  source: manual
+  revision: 1
+  email: clicker@scanned.test
+  workspace_id: 4800015
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4800030
+  source: manual
+  revision: 1
+  email: refused@sqlinkid.test
+  workspace_id: 1060020
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4800040
+  source: manual
+  revision: 1
+  email: enrolled@readermail.test
+  workspace_id: 1000400
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4800050 # fixture: ContactLeavingLeft
+  source: manual
+  revision: 1
+  email: left@leaving.test
+  workspace_id: 4800014
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4800051 # fixture: ContactLeavingReads
+  source: manual
+  revision: 1
+  email: reads@leaving.test
+  workspace_id: 4800014
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

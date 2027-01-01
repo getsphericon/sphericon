@@ -75,3 +75,16 @@ func TestExternalAutomationReportCountsEachStepsSkippedByReasonAndItsWaitingByCa
 
 // holdingEmailStepID is the id of the email Step of AutomationHolding's version (fixtures/automation_versions.yml).
 const holdingEmailStepID = "1c7f087b-436d-5b5a-b11e-da4433bba846"
+
+// Two machine opens of Engaged's Automation are rows (fixtures/events.yml).
+func TestExternalAutomationReportCountsMachineOpens(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.EngagedID, apitokens.ScopeAutomationsRead))
+	params := externalapi.AutomationsReportParams{AutomationID: testhelper.EID[externalapi.EntityID](fixtures.AutomationEngagedSeparateID)}
+
+	report, err := c.AutomationsReport(t.Context(), params)
+
+	require.NoError(t, err)
+	require.NotEmpty(t, report.Channels)
+	assert.Equal(t, int32(2), report.Channels[0].OneOf.AutomationEmailFigures.MachineOpens.Value)
+}

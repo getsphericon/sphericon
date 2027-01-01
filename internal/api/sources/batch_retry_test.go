@@ -22,6 +22,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
+// request sequence: the interrupted delivery, a correction after it and the retries are the rule under test.
 func TestRetryAnInterruptedBatchKeepsItsCommittedPrefixAndResumesInOrder(t *testing.T) {
 	env := setup(t, testhelper.Committed())
 	batch := delivery{path: rudderPath, key: rudderKey, body: `{"batch":[
@@ -72,39 +73,28 @@ func TestRetryAnInterruptedBatchKeepsItsCommittedPrefixAndResumesInOrder(t *test
 	assert.EqualValues(t, fixtures.ContactStarkFullID, collected[2].ContactID)
 }
 
+// Stark's RudderStack source committed this batch before, and the sender never saw the answer:
+// the receipts of both messages and the Visitor are rows, and the name was corrected since.
 func TestBatchRetryAfterLostAcknowledgmentKeepsCommittedEffects(t *testing.T) {
-	clock := testhelper.NewClock(intakeNow)
-	env := setup(t, testhelper.Committed(), testhelper.WithClock(clock.Now))
+	env := setup(t, testhelper.Committed())
 	batch := delivery{path: rudderPath, key: rudderKey, body: `{"batch":[
 		{"type":"identify","messageId":"lost-identify","userId":"user-1","traits":{"firstName":"Original"}},
 		{"type":"track","messageId":"lost-track","anonymousId":"ack-device","event":"Batch Acknowledged Later"}
 	]}`}
 
-	// The sender loses the first response and has no knowledge of the committed batch.
-	_ = deliver(t, env, batch)
-	original := starkContact(t, env, "user-1")
-	assert.Equal(t, new("Original"), original.FirstName)
-	scoped := env.DB.Scoped(fixtures.StarkID)
-	committed, err := scoped.Event().Query().Where(event.Action("Batch Acknowledged Later")).Only(t.Context())
-	require.NoError(t, err)
-	assert.Equal(t, new("ack-device"), committed.VisitorID)
-	deliverOK(t, env, delivery{path: rudderPath, key: rudderKey, body: `{
-		"type":"identify","messageId":"ack-correction","userId":"user-1","traits":{"firstName":"Corrected"}
-	}`})
-
-	clock.Advance(time.Minute)
 	deliverOK(t, env, batch)
 
-	corrected := starkContact(t, env, "user-1")
-	assert.Equal(t, new("Corrected"), corrected.FirstName)
-	replayed, err := scoped.Event().Query().Where(event.Action("Batch Acknowledged Later")).Only(t.Context())
+	scoped := env.DB.Scoped(fixtures.StarkID)
+	kept := starkContact(t, env, "user-1")
+	assert.Equal(t, new("Clear"), kept.FirstName)
+	stored, err := scoped.Event().Query().Where(event.Action("Batch Acknowledged Later")).IDs(t.Context())
 	require.NoError(t, err)
-	assert.Equal(t, committed.ID, replayed.ID)
+	assert.Empty(t, stored, "the redelivered track is recorded no second time")
 	device, err := scoped.Visitor().Query().Where(
 		visitor.EventSourceID(fixtures.EventSourceStarkRudderStackID), visitor.VisitorID("ack-device"),
 	).Only(t.Context())
 	require.NoError(t, err)
-	assert.Equal(t, intakeNow, device.LastSeenAt.UTC(), "replay must not mark the Visitor as newly seen")
+	assert.True(t, time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC).Equal(device.LastSeenAt), "replay must not mark the Visitor as newly seen")
 }
 
 func retryConcurrently(t *testing.T, env *testhelper.TestEnv, batch delivery) {

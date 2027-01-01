@@ -158,3 +158,36 @@
   workspace_id: 3300000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Leaving's Topics (internal/api/tracking/tracking_topic_test.go).
+- id: 4800001 # fixture: TopicLeavingOffers
+  revision: 1
+  name: Offers
+  workspace_id: 4800014
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4800002 # fixture: TopicLeavingUpdates
+  revision: 1
+  name: Updates
+  workspace_id: 4800014
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4800003 # fixture: TopicLeavingSpring
+  revision: 1
+  name: Spring offers
+  workspace_id: 4800014
+  archived_at: '{{daysAgo 5}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4800004 # fixture: TopicLeavingWinter
+  revision: 1
+  name: Winter offers
+  workspace_id: 4800014
+  archived_at: '{{daysAgo 5}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4800005 # fixture: TopicLeavingNews
+  revision: 1
+  name: News
+  workspace_id: 4800014
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

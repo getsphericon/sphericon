@@ -2,6 +2,7 @@ package hooks_test
 
 import (
 	"net/http"
+	"net/http/httptest"
 	"slices"
 	"strconv"
 	"strings"
@@ -13,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/inboundfacts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -49,16 +51,30 @@ func TestAStoreFailureAnswers5xxAndRecordsNothing(t *testing.T) {
 }
 
 func TestABodyOverTheCapIsRefusedUnreadByEveryKindOfAdapter(t *testing.T) {
-	env := setupHooks(t)
-	big := strings.Repeat("x", inboundfacts.MaxBodyBytes+1)
+	for _, tc := range []struct {
+		name string
+		post func(t *testing.T, env *testhelper.TestEnv, body string) *httptest.ResponseRecorder
+	}{
+		{"event publishing", func(t *testing.T, env *testhelper.TestEnv, body string) *httptest.ResponseRecorder {
+			t.Helper()
+			return postEvent(t, env, fixtures.IntegrationAcmeSesEventPublishingIngestKey, "hook", "pw", body)
+		}},
+		{"sns", func(t *testing.T, env *testhelper.TestEnv, body string) *httptest.ResponseRecorder {
+			t.Helper()
+			return postSNS(t, env, fixtures.IntegrationAcmeSesIngestKey, body)
+		}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			env := setupHooks(t)
+			big := strings.Repeat("x", inboundfacts.MaxBodyBytes+1)
 
-	published := postEvent(t, env, fixtures.IntegrationAcmeSesEventPublishingIngestKey, "hook", "pw", big)
-	sns := postSNS(t, env, fixtures.IntegrationAcmeSesIngestKey, big)
+			rec := tc.post(t, env, big)
 
-	assert.Equal(t, http.StatusRequestEntityTooLarge, published.Code)
-	assert.Equal(t, http.StatusRequestEntityTooLarge, sns.Code)
-	queued := env.QueuedEvents(t, deliveryNames...)
-	assert.Empty(t, queued)
+			assert.Equal(t, http.StatusRequestEntityTooLarge, rec.Code)
+			queued := env.QueuedEvents(t, deliveryNames...)
+			assert.Empty(t, queued)
+		})
+	}
 }
 
 func TestARequestOfMoreFactsThanTheLimitIsRefusedWholeAndOneAtTheLimitIsTaken(t *testing.T) {

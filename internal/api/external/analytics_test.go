@@ -144,3 +144,15 @@ func TestExternalReportOfCampaignsNeedsTheScopesOfSpendAndOfAnalytics(t *testing
 	require.NoError(t, err)
 	assert.EqualValues(t, 30, report.AdWindowDays)
 }
+
+// Scanned's two machine opens of the last 30 days are rows (fixtures/events.yml).
+func TestExternalAnalyticsOverviewCountsMachineOpens(t *testing.T) {
+	_, c := analyticsClient(t, fixtures.ScannedID)
+
+	overview, err := c.AnalyticsOverviewGet(t.Context(), externalapi.AnalyticsOverviewGetParams{})
+
+	require.NoError(t, err)
+	email, found := lo.Find(overview.Channels, func(row externalapi.AnalyticsChannel) bool { return row.OneOf.IsAnalyticsEmailRow() })
+	require.True(t, found, "no email row")
+	assert.Equal(t, int32(2), email.OneOf.AnalyticsEmailRow.Current.MachineOpened.Value)
+}

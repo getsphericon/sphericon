@@ -21,3 +21,32 @@
   receipt_key: 41f19adf6f2a3dbcc51ebfe7ac273319c44a28b203f8027f4e317baee68dc7c3
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+# Acme's bounces already taken from its providers: the callbacks that repeat them (internal/api/hooks). The key is the digest of
+# [1, "email.bounced", "email:<integration id>:<provider event id>/<digest of the address>"].
+- id: 4800001 # fixture: EventReceiptGenericTaken
+  receipt_key: 8243123c5fb6d18aebb5edda45539dea9cab5c159a296a2026e9ca9ba4dffbc3
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 4800002 # fixture: EventReceiptSesEventTaken
+  receipt_key: 2cf60f3a85699a9508a0b2f88444148b49c23f35c7be81d451f418dd88ca640d
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 4800003 # fixture: EventReceiptSesEventFirstOfTwo
+  receipt_key: 931f3418de7a59fe2a0f68a8cf990424459f2f16426d0ac48ab451a9c7505b27
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 4800004 # fixture: EventReceiptSnsTaken
+  receipt_key: 628b5d861bf9e4783eceaed06acef19763a41e42d16a54d16341b505c00de4c2
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+# Messages Stark's Segment source already took (internal/api/sources). The key is the digest of
+# [87, "event.collected", "event-source-2:87:<messageId>"].
+- id: 4800005 # fixture: EventReceiptSegmentTaken
+  receipt_key: 9dd99e1e5c2b6326b95c0fef8d3aa3e8d717813f43f6bc4c3cb1d809eeaa4253
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+# [87, "event.collected", "event-source-3:87:lost-track"]
+- id: 4800006 # fixture: EventReceiptBatchTaken
+  receipt_key: 007227eaa698e476021bfb238d3d75681c0df91dc560d344ed556658c52e8dd6
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'

@@ -8,13 +8,14 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
+	"github.com/getsphericon/sphericon/internal/usecase/segmentpreview"
+
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/sending/privaterelayranges"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
@@ -100,37 +101,47 @@ func TestAScannerClickRedirectsAndCountsNowhere(t *testing.T) {
 }
 
 func TestAHitFromAPrivateRelayRangeIsMachine(t *testing.T) {
-	env := testhelper.Setup(t)
+	for name, addr := range map[string]string{"IPv4": relayAddr, "IPv6": relayAddrV6} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			pixel := openPath(t, env, fixtures.OutboundMessageTrackingSampleID)
 
-	for _, addr := range []string{relayAddr, relayAddrV6} {
-		hit(t, env, openPath(t, env, fixtures.OutboundMessageTrackingSampleID), personUA, addr)
+			hit(t, env, pixel, personUA, addr)
+
+			e := onlyEngagement(t, env, systemevent.EmailOpened)
+			assert.True(t, e.Machine)
+			stats := figures(t, env, fixtures.BroadcastSentUntrackedID)
+			assert.Zero(t, stats.Opened)
+		})
 	}
-
-	opened := testhelper.Queued[*sendingevents.EmailEngagement](t, env, systemevent.EmailOpened)
-	machine := lo.Map(opened, func(e *sendingevents.EmailEngagement, _ int) bool { return e.Machine })
-	require.Equal(t, []bool{true, true}, machine)
-	stats := figures(t, env, fixtures.BroadcastSentUntrackedID)
-	assert.Zero(t, stats.Opened)
 }
 
-func TestAPersonsHitIsUnaffected(t *testing.T) {
+func TestAPersonsOpenIsCounted(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
+	pixel := openPath(t, env, fixtures.OutboundMessageTrackingSampleID)
 
-	hit(t, env, openPath(t, env, fixtures.OutboundMessageTrackingSampleID), personUA, personAddr)
-	hit(t, env, clickPathTo(t, env, fixtures.OutboundMessageTrackingSampleID, linkA), personUA, personAddr)
+	hit(t, env, pixel, personUA, personAddr)
 
 	open := onlyEngagement(t, env, systemevent.EmailOpened)
 	assert.False(t, open.Machine)
-	click := onlyClick(t, env)
-	assert.False(t, click.Machine)
-	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
-	msg := env.Unscoped.OutboundMessage.GetX(ctx, fixtures.OutboundMessageTrackingSampleID)
-	assert.NotNil(t, msg.OpenedAt)
-	assert.NotNil(t, msg.ClickedAt)
 	got := figures(t, env, fixtures.BroadcastSentUntrackedID)
 	assert.Equal(t, 1, got.Opened)
+	msg := env.Unscoped.OutboundMessage.GetX(t.Context(), fixtures.OutboundMessageTrackingSampleID)
+	assert.NotNil(t, msg.OpenedAt)
+}
+
+func TestAPersonsClickIsCounted(t *testing.T) {
+	env := testhelper.Setup(t)
+	link := clickPathTo(t, env, fixtures.OutboundMessageTrackingSampleID, linkA)
+
+	hit(t, env, link, personUA, personAddr)
+
+	click := onlyClick(t, env)
+	assert.False(t, click.Machine)
+	got := figures(t, env, fixtures.BroadcastSentUntrackedID)
 	assert.Equal(t, 1, got.Clicked)
+	msg := env.Unscoped.OutboundMessage.GetX(t.Context(), fixtures.OutboundMessageTrackingSampleID)
+	assert.NotNil(t, msg.ClickedAt)
 }
 
 // The mailbox providers' own display proxies load a message's images to show it, so an open through
@@ -140,133 +151,165 @@ const (
 	yahooProxyUA = "YahooMailProxy; https://help.yahoo.com/kb/yahoo-mail-proxy-SLN28749.html"
 )
 
-func TestADisplayProxyOpenIsThePersonsAndItsClickIsMachine(t *testing.T) {
+func TestADisplayProxyOpenIsThePersons(t *testing.T) {
 	for name, userAgent := range map[string]string{"Gmail": gmailProxyUA, "Yahoo": yahooProxyUA} {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
-			ctx := t.Context()
+			pixel := openPath(t, env, fixtures.OutboundMessageTrackingSampleID)
 
-			hit(t, env, openPath(t, env, fixtures.OutboundMessageTrackingSampleID), userAgent, personAddr)
-			hit(t, env, clickPathTo(t, env, fixtures.OutboundMessageTrackingSampleID, linkA), userAgent, personAddr)
+			hit(t, env, pixel, userAgent, personAddr)
 
 			open := onlyEngagement(t, env, systemevent.EmailOpened)
 			assert.False(t, open.Machine, "the proxy loaded the images of a message being shown")
-			click := onlyClick(t, env)
-			assert.True(t, click.Machine, "the proxy also fetches the URLs a message carries")
-
-			env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
-			msg := env.Unscoped.OutboundMessage.GetX(ctx, fixtures.OutboundMessageTrackingSampleID)
-			assert.NotNil(t, msg.OpenedAt, "an open through a display proxy is the person's")
-			assert.Nil(t, msg.ClickedAt, "a click through one is not")
 			got := figures(t, env, fixtures.BroadcastSentUntrackedID)
 			assert.Equal(t, 1, got.Opened)
+		})
+	}
+}
+
+func TestADisplayProxyClickIsMachine(t *testing.T) {
+	for name, userAgent := range map[string]string{"Gmail": gmailProxyUA, "Yahoo": yahooProxyUA} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			link := clickPathTo(t, env, fixtures.OutboundMessageTrackingSampleID, linkA)
+
+			hit(t, env, link, userAgent, personAddr)
+
+			click := onlyClick(t, env)
+			assert.True(t, click.Machine, "the proxy also fetches the URLs a message carries")
+			got := figures(t, env, fixtures.BroadcastSentUntrackedID)
 			assert.Zero(t, got.Clicked)
 		})
 	}
 }
 
+// The Automation's report counts machine and human opens apart, each Event of its own, and lists
+// no link a machine alone clicked. Two machine opens, a person's, and a click of each kind are rows.
 func TestAutomationReportsCountRepeatedMachineAndHumanOpensSeparately(t *testing.T) {
 	env := testhelper.Setup(t)
-	const id = fixtures.OutboundMessageAutomationTrackedID
-	const automationID = fixtures.AutomationWelcomeSeriesID
-	c := env.ExternalScoped(t, apitokens.ScopeAutomationsRead)
-	check := func(human, machine int32) {
-		t.Helper()
-		report := automationReport(t, env, automationID)
-		site := automationEmailFigures(t, report)
-		assert.Equal(t, siteapi.OpenCount{Value: human, Confidence: siteapi.FigureConfidenceLow}, site.Opens)
-		assert.Equal(t, siteapi.OpenCount{Value: machine, Confidence: siteapi.FigureConfidenceLow}, site.MachineOpens)
-		external, err := c.AutomationsReport(t.Context(), externalapi.AutomationsReportParams{AutomationID: testhelper.EID[externalapi.EntityID](automationID)})
-		require.NoError(t, err)
-		email := externalAutomationEmailFigures(t, external)
-		assert.Equal(t, externalapi.OpenCount{Value: human, Confidence: externalapi.FigureConfidenceLow}, email.Opens)
-		assert.Equal(t, externalapi.OpenCount{Value: machine, Confidence: externalapi.FigureConfidenceLow}, email.MachineOpens)
-	}
-	path := openPath(t, env, id)
-	hit(t, env, path, scannerUA, personAddr)
-	hit(t, env, path, personUA, relayAddr)
-	check(0, 2)
-	hit(t, env, path, personUA, personAddr)
-	hit(t, env, path, personUA, personAddr)
-	hit(t, env, clickPathTo(t, env, id, linkA), personUA, personAddr)
-	hit(t, env, clickPathTo(t, env, id, linkB), scannerUA, personAddr)
-	check(2, 2)
-	report := automationReport(t, env, automationID)
+	pixel := openPath(t, env, fixtures.OutboundMessageEngagedSeparateID)
+
+	hit(t, env, pixel, personUA, personAddr)
+
+	report := automationReport(t, env, fixtures.EngagedID, fixtures.AutomationEngagedSeparateID)
 	email := automationEmailFigures(t, report)
-	assert.EqualValues(t, 1, email.Clicks)
-	linkURLs := lo.Map(report.Links, func(l siteapi.LinkClicks, _ int) string { return l.URL })
+	linkURLs := lo.Map(report.Links, func(l linkclick.Clicks, _ int) string { return l.URL })
+	assert.Equal(t, 2, email.Opens)
+	assert.Equal(t, 2, email.MachineOpens)
+	assert.Equal(t, 1, email.Clicks)
 	assert.Equal(t, []string{linkA}, linkURLs)
 }
 
-func TestAMachineOpenOrClickIsNoMatchOfASegmentCondition(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+// matching is how many Contacts of the Workspace a Segment of the address and an event condition holds.
+func matching(t *testing.T, env *testhelper.TestEnv, workspaceID int64, address, action string, on []siteapi.ChannelStateChannel, times int32) int {
+	t.Helper()
 	alice := testhelper.JSONOf(t, &siteapi.AttributeLeafInput{
 		Kind: siteapi.AttributeLeafInputKindAttribute, Attribute: siteapi.ContactAttributeEmail,
 		Test: siteapi.AttributeTestInput{OneOf: siteapi.NewTextTestInputAttributeTestInputSum(siteapi.TextTestInput{
-			Kind: siteapi.TextTestInputKindText, Operator: siteapi.TextOperatorEq, Value: fixtures.ContactAliceEmail,
+			Kind: siteapi.TextTestInputKindText, Operator: siteapi.TextOperatorEq, Value: address,
 		})},
 	})
-	matching := func(action string, channels []siteapi.ChannelStateChannel, times int32) int32 {
-		t.Helper()
-		event := testhelper.JSONOf(t, &siteapi.EventLeafInput{
-			Kind: siteapi.EventLeafInputKindEvent,
-			Selection: siteapi.EventCountSelectionInput{OneOf: siteapi.NewCountSystemEventSelectionInputEventCountSelectionInputSum(siteapi.CountSystemEventSelectionInput{
-				Kind: siteapi.CountSystemEventSelectionInputKindSystem, Action: siteapi.CountSystemEventAction(action), Channels: channels,
-			})},
-			Operator: siteapi.EventCountOperatorAtLeast, Times: times,
-		})
-		def := testhelper.GroupOf(t, conditiontree.And, alice, event)
-		// test writes: the Segment preview is a read over POST that stores nothing; its count of matches is what the test asserts
-		out, err := c.SiteSegmentsPreview(t.Context(), &siteapi.SitePreviewSegmentInput{
-			Condition: siteapi.NewOptSegmentConditionInput(testhelper.ConditionInput[siteapi.SegmentConditionInput](t, def)),
-		}, siteapi.SiteSegmentsPreviewParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-		require.NoError(t, err)
-		res := out
-		return res.Count
-	}
-
-	email := []siteapi.ChannelStateChannel{siteapi.ChannelStateChannelEmail}
-	others := []siteapi.ChannelStateChannel{siteapi.ChannelStateChannelSMS, siteapi.ChannelStateChannelTelegram}
-	every := append([]siteapi.ChannelStateChannel{siteapi.ChannelStateChannelEmail}, others...)
-	hit(t, env, openPath(t, env, fixtures.OutboundMessageTrackingSampleID), scannerUA, personAddr)
-	hit(t, env, clickPathTo(t, env, fixtures.OutboundMessageTrackingSampleID, linkA), scannerUA, personAddr)
-	assert.Zero(t, matching(systemevent.EmailOpened, email, 1), "a machine open is no open")
-	assert.Zero(t, matching(systemevent.MessageClicked, email, 1), "a machine click is no click")
-
-	hit(t, env, openPath(t, env, fixtures.OutboundMessageTrackingSampleID), personUA, personAddr)
-	hit(t, env, clickPathTo(t, env, fixtures.OutboundMessageTrackingSampleID, linkB), personUA, personAddr)
-	assert.EqualValues(t, 1, matching(systemevent.EmailOpened, email, 1))
-	assert.EqualValues(t, 1, matching(systemevent.MessageClicked, email, 1))
-	assert.EqualValues(t, 1, matching(systemevent.MessageClicked, every, 1))
-	assert.Zero(t, matching(systemevent.MessageClicked, others, 1))
-
-	assert.Zero(t, matching(systemevent.MessageClicked, every, 2), "only one human click so far")
-	hit(t, env, clickPathTo(t, env, fixtures.OutboundMessageTrackingSampleID, linkB), personUA, personAddr)
-	assert.EqualValues(t, 1, matching(systemevent.MessageClicked, every, 2), "repeat human clicks are independent")
+	leaf := testhelper.JSONOf(t, &siteapi.EventLeafInput{
+		Kind: siteapi.EventLeafInputKindEvent,
+		Selection: siteapi.EventCountSelectionInput{OneOf: siteapi.NewCountSystemEventSelectionInputEventCountSelectionInputSum(siteapi.CountSystemEventSelectionInput{
+			Kind: siteapi.CountSystemEventSelectionInputKindSystem, Action: siteapi.CountSystemEventAction(action), Channels: on,
+		})},
+		Operator: siteapi.EventCountOperatorAtLeast, Times: times,
+	})
+	var condition conditiontree.Segment
+	group := []byte(testhelper.GroupOf(t, conditiontree.And, alice, leaf))
+	require.NoError(t, json.Unmarshal(group, &condition))
+	counts, err := testhelper.Module[*segmentpreview.UseCase](env).Run(t.Context(), env.DB.Scoped(workspaceID), segmentpreview.Input{Condition: &condition})
+	require.NoError(t, err)
+	return counts.Count
 }
 
-func TestTheEventListLeavesOutMachineEventsUnlessAskedFor(t *testing.T) {
+var (
+	emailOnly     = []siteapi.ChannelStateChannel{siteapi.ChannelStateChannelEmail}
+	otherChannels = []siteapi.ChannelStateChannel{siteapi.ChannelStateChannelSMS, siteapi.ChannelStateChannelTelegram}
+	everyChannel  = append([]siteapi.ChannelStateChannel{siteapi.ChannelStateChannelEmail}, otherChannels...)
+)
+
+func TestAMachineOpenIsNoMatchOfASegmentCondition(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	list := func(includeMachine bool) *siteapi.SiteEventsListOK {
-		t.Helper()
-		out, err := c.SiteEventsList(t.Context(), siteapi.SiteEventsListParams{
-			WorkspaceID:    testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
-			Action:         siteapi.NewOptString(systemevent.EmailOpened),
-			ContactID:      siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](fixtures.ContactAliceID)),
-			IncludeMachine: siteapi.NewOptBool(includeMachine),
+	pixel := openPath(t, env, fixtures.OutboundMessageTrackingSampleID)
+
+	hit(t, env, pixel, scannerUA, personAddr)
+
+	opened := matching(t, env, fixtures.AcmeID, fixtures.ContactAliceEmail, systemevent.EmailOpened, emailOnly, 1)
+	assert.Zero(t, opened)
+}
+
+func TestAMachineClickIsNoMatchOfASegmentCondition(t *testing.T) {
+	env := testhelper.Setup(t)
+	link := clickPathTo(t, env, fixtures.OutboundMessageTrackingSampleID, linkA)
+
+	hit(t, env, link, scannerUA, personAddr)
+
+	clicked := matching(t, env, fixtures.AcmeID, fixtures.ContactAliceEmail, systemevent.MessageClicked, emailOnly, 1)
+	assert.Zero(t, clicked)
+}
+
+func TestAPersonsOpenMatchesASegmentCondition(t *testing.T) {
+	env := testhelper.Setup(t)
+	pixel := openPath(t, env, fixtures.OutboundMessageTrackingSampleID)
+
+	hit(t, env, pixel, personUA, personAddr)
+
+	opened := matching(t, env, fixtures.AcmeID, fixtures.ContactAliceEmail, systemevent.EmailOpened, emailOnly, 1)
+	assert.Equal(t, 1, opened)
+}
+
+func TestAPersonsClickMatchesASegmentConditionOfItsChannel(t *testing.T) {
+	env := testhelper.Setup(t)
+	link := clickPathTo(t, env, fixtures.OutboundMessageTrackingSampleID, linkB)
+
+	hit(t, env, link, personUA, personAddr)
+
+	onEmail := matching(t, env, fixtures.AcmeID, fixtures.ContactAliceEmail, systemevent.MessageClicked, emailOnly, 1)
+	onEvery := matching(t, env, fixtures.AcmeID, fixtures.ContactAliceEmail, systemevent.MessageClicked, everyChannel, 1)
+	onOthers := matching(t, env, fixtures.AcmeID, fixtures.ContactAliceEmail, systemevent.MessageClicked, otherChannels, 1)
+	twice := matching(t, env, fixtures.AcmeID, fixtures.ContactAliceEmail, systemevent.MessageClicked, everyChannel, 2)
+	assert.Equal(t, 1, onEmail)
+	assert.Equal(t, 1, onEvery)
+	assert.Zero(t, onOthers)
+	assert.Zero(t, twice, "one human click so far")
+}
+
+// A person's click counts beside the one already recorded of them.
+func TestRepeatedHumanClicksAreCountedApartByASegmentCondition(t *testing.T) {
+	env := testhelper.Setup(t)
+	link := clickPathTo(t, env, fixtures.OutboundMessageScannedClickerID, linkB)
+
+	hit(t, env, link, personUA, personAddr)
+
+	twice := matching(t, env, fixtures.ScannedID, fixtures.ContactScannedClickerEmail, systemevent.MessageClicked, everyChannel, 2)
+	assert.Equal(t, 1, twice)
+}
+
+// Relayworks has a person's and a machine's email.opened (fixtures).
+func TestTheEventListLeavesOutMachineEventsUnlessAskedFor(t *testing.T) {
+	for name, tc := range map[string]struct {
+		includeMachine bool
+		total          int32
+	}{
+		"by default":          {false, 1},
+		"with machine events": {true, 2},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			owner := env.SiteActor(t, fixtures.RelayworksOwnerEmail)
+
+			page, err := owner.SiteEventsList(t.Context(), siteapi.SiteEventsListParams{
+				WorkspaceID:    testhelper.EID[siteapi.EntityID](fixtures.RelayworksID),
+				Action:         siteapi.NewOptString(systemevent.EmailOpened),
+				IncludeMachine: siteapi.NewOptBool(tc.includeMachine),
+			})
+
+			require.NoError(t, err)
+			assert.Equal(t, tc.total, page.TotalItems)
 		})
-		require.NoError(t, err)
-		res := out
-		return res
 	}
-
-	hit(t, env, openPath(t, env, fixtures.OutboundMessageTrackingSampleID), scannerUA, personAddr)
-	hit(t, env, openPath(t, env, fixtures.OutboundMessageTrackingSampleID), personUA, personAddr)
-
-	assert.EqualValues(t, 1, list(false).TotalItems, "the page and its total leave the machine open out")
-	assert.EqualValues(t, 2, list(true).TotalItems)
 }
 
 func TestNeitherTheAddressNorTheUserAgentIsStored(t *testing.T) {
@@ -274,7 +317,9 @@ func TestNeitherTheAddressNorTheUserAgentIsStored(t *testing.T) {
 
 	hit(t, env, openPath(t, env, fixtures.OutboundMessageTrackingSampleID), scannerUA, relayAddr)
 
-	for _, e := range env.QueuedEnvelopes(t, systemevent.EmailOpened) {
+	opens := env.QueuedEnvelopes(t, systemevent.EmailOpened)
+	require.NotEmpty(t, opens)
+	for _, e := range opens {
 		assert.NotContains(t, string(e.Data), relayAddr)
 		assert.NotContains(t, string(e.Data), "Googlebot")
 	}
@@ -288,37 +333,53 @@ func TestNeitherTheAddressNorTheUserAgentIsStored(t *testing.T) {
 }
 
 func TestRefreshReplacesTheRangesAndAFailedRefreshKeepsThem(t *testing.T) {
-	env := testhelper.Setup(t)
-	path := openPath(t, env, fixtures.OutboundMessageTrackingSampleID)
-	// Each hit adds one open, whose Machine flag is the one expected of it; the opens before it
-	// keep theirs.
-	var want []bool
-	machineHit := func(addr string, machine bool, msg string) {
-		t.Helper()
-		hit(t, env, path, personUA, addr)
-		want = append(want, machine)
-		opened := testhelper.Queued[*sendingevents.EmailEngagement](t, env, systemevent.EmailOpened)
-		flags := lo.Map(opened, func(e *sendingevents.EmailEngagement, _ int) bool { return e.Machine })
-		require.Equal(t, want, flags, msg)
-	}
-	machineHit(relayAddr, true, "the fixture range is listed")
-	machineHit(publishedAddr, false, "the published range is not listed yet")
+	for name, tc := range map[string]struct {
+		publish func(*testing.T, *testhelper.TestEnv)
+		addr    string
+		machine bool
+	}{
+		"the published range is not listed yet":   {unchanged, publishedAddr, false},
+		"a failed fetch keeps the old ranges":     {failedFetch, relayAddr, true},
+		"a list with no range keeps the old ones": {listWithoutRange, relayAddr, true},
+		"the published range is listed":           {publishRanges, publishedAddr, true},
+		"the list is replaced as a whole":         {publishRanges, relayAddr, false},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			pixel := openPath(t, env, fixtures.OutboundMessageTrackingSampleID)
+			tc.publish(t, env)
 
+			hit(t, env, pixel, personUA, tc.addr)
+
+			e := onlyEngagement(t, env, systemevent.EmailOpened)
+			assert.Equal(t, tc.machine, e.Machine)
+		})
+	}
+}
+
+// unchanged leaves the ranges of the fixtures.
+func unchanged(*testing.T, *testhelper.TestEnv) {}
+
+func failedFetch(t *testing.T, env *testhelper.TestEnv) {
+	t.Helper()
 	env.PrivateRelay.Fail(errors.New("apple is down"))
 	// test writes: the refresh of the ranges is the operation under test: a failed fetch keeps the old ones
 	require.ErrorContains(t, testhelper.Module[*privaterelayranges.Detector](env).Refresh(t.Context()), "apple is down")
-	machineHit(relayAddr, true, "a failed fetch keeps the old ranges")
+}
 
+func listWithoutRange(t *testing.T, env *testhelper.TestEnv) {
+	t.Helper()
 	env.PrivateRelay.Publish("not a range\n\n")
-	// test writes: the refresh of the ranges is the operation under test: a failed fetch keeps the old ones
+	// test writes: the refresh of the ranges is the operation under test: a list with no range keeps the old ones
 	require.ErrorContains(t, testhelper.Module[*privaterelayranges.Detector](env).Refresh(t.Context()), "holds no range")
-	machineHit(relayAddr, true, "a list with no range keeps the old ranges")
+}
 
+// publishRanges publishes a list of one other range.
+func publishRanges(t *testing.T, env *testhelper.TestEnv) {
+	t.Helper()
 	env.PrivateRelay.Publish(publishedRowCSV)
 	// test writes: the successful refresh replaces the ranges whole
 	require.NoError(t, testhelper.Module[*privaterelayranges.Detector](env).Refresh(t.Context()))
-	machineHit(publishedAddr, true, "the published range is listed")
-	machineHit(relayAddr, false, "the list is replaced as a whole")
 }
 
 func onlyClick(t *testing.T, env *testhelper.TestEnv) *sendingevents.MessageClick {

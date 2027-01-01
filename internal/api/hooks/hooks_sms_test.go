@@ -1,44 +1,54 @@
 package hooks_test
 
 import (
+	"cmp"
 	"net/http"
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 
 	"github.com/getsphericon/sphericon/config"
-	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
+	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
+
+// stopRecorded is what an accepted STOP queues.
+var stopRecorded = []string{sendingevents.NameSmsStopObserved, contactevents.NameSmsOptOutRecorded}
 
 // A Provider may sign the URL it posts to, which is the Integration's hook URL on the public
 // address: the adapter checks the signature against that URL with the query the request came with,
 // however the request reached the server.
 func TestAnSMSCallbackIsCheckedAgainstTheHookURLItWasPostedTo(t *testing.T) {
-	env := setupHooks(t)
-	hookURL := env.SMSSender(fixtures.IntegrationAcmeSmsID, fixtures.IntegrationAcmeSmsIngestKey).HookURL
-	path := hookURL[len(env.AppURL):]
 	for name, c := range map[string]struct {
-		postedTo, signedFor string
-		status              int
+		postedQuery, signedQuery, signedHost string
+		status                               int
+		recorded                             []string
 	}{
-		"the hook URL":              {hookURL, hookURL, http.StatusOK},
-		"the hook URL with a query": {hookURL + "?region=ie1", hookURL + "?region=ie1", http.StatusOK},
-		"a changed query":           {hookURL + "?region=us1", hookURL + "?region=ie1", http.StatusForbidden},
-		"a dropped query":           {hookURL, hookURL + "?region=ie1", http.StatusForbidden},
-		"another host":              {hookURL, "https://attacker.example" + path, http.StatusForbidden},
+		"the hook URL":              {status: http.StatusOK, recorded: stopRecorded},
+		"the hook URL with a query": {postedQuery: "?region=ie1", signedQuery: "?region=ie1", status: http.StatusOK, recorded: stopRecorded},
+		"a changed query":           {postedQuery: "?region=us1", signedQuery: "?region=ie1", status: http.StatusForbidden},
+		"a dropped query":           {signedQuery: "?region=ie1", status: http.StatusForbidden},
+		"another host":              {signedHost: "https://attacker.example", status: http.StatusForbidden},
 	} {
-		callback := testhelper.InboundText("text-1", "+14155552671", "hello")
-		callback.SignedFor = c.signedFor
+		t.Run(name, func(t *testing.T) {
+			env := setupHooks(t)
+			hookURL := env.SMSSender(fixtures.IntegrationAcmeSmsID, fixtures.IntegrationAcmeSmsIngestKey).HookURL
+			callback := testhelper.InboundText("text-1", "+14155552671", "STOP")
+			callback.SignedFor = cmp.Or(c.signedHost, env.AppURL) + hookURL[len(env.AppURL):] + c.signedQuery
 
-		posted := env.PostSMSCallback(t, c.postedTo, callback)
+			posted := env.PostSMSCallback(t, hookURL+c.postedQuery, callback)
 
-		assert.Equal(t, c.status, posted.Code, name)
+			assert.Equal(t, c.status, posted.Code)
+			queued := queuedNames(t, env)
+			assert.ElementsMatch(t, c.recorded, queued)
+		})
 	}
 }
 
@@ -46,55 +56,73 @@ func TestAnSMSCallbackIsCheckedAgainstTheHookURLItWasPostedTo(t *testing.T) {
 // before that, on the app's origin, is still checked against the URL the provider posts to.
 func TestAnSMSCallbackIsTakenOnTheIngestAndOnTheAppOrigin(t *testing.T) {
 	const ingest = "https://ingest.example"
-	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return hookClock }), testhelper.WithConfig(func(c *config.Config) { c.IngestURL = ingest }))
-	onApp := env.SMSSender(fixtures.IntegrationAcmeSmsID, fixtures.IntegrationAcmeSmsIngestKey).HookURL
-	onIngest := ingest + onApp[len(env.AppURL):]
-	callback := testhelper.InboundText("text-1", "+14155552671", "hello")
+	for name, c := range map[string]struct {
+		postedToIngest, signedForApp bool
+		status                       int
+		recorded                     []string
+	}{
+		"posted to the ingest origin":                 {postedToIngest: true, status: http.StatusOK, recorded: stopRecorded},
+		"posted to the app origin":                    {status: http.StatusOK, recorded: stopRecorded},
+		"posted to the ingest and signed for the app": {postedToIngest: true, signedForApp: true, status: http.StatusForbidden},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return hookClock }), testhelper.WithConfig(func(c *config.Config) { c.IngestURL = ingest }))
+			onApp := env.SMSSender(fixtures.IntegrationAcmeSmsID, fixtures.IntegrationAcmeSmsIngestKey).HookURL
+			onIngest := ingest + onApp[len(env.AppURL):]
+			target := lo.Ternary(c.postedToIngest, onIngest, onApp)
+			callback := testhelper.InboundText("text-1", "+14155552671", "STOP")
+			callback.SignedFor = lo.Ternary(c.signedForApp, onApp, target)
 
-	newAddress := env.PostSMSCallback(t, onIngest, callback)
-	earlierAddress := env.PostSMSCallback(t, onApp, callback)
-	callback.SignedFor = onApp
-	signedForTheOther := env.PostSMSCallback(t, onIngest, callback)
+			posted := env.PostSMSCallback(t, target, callback)
 
-	assert.Equal(t, http.StatusOK, newAddress.Code)
-	assert.Equal(t, http.StatusOK, earlierAddress.Code)
-	assert.Equal(t, http.StatusForbidden, signedForTheOther.Code)
+			assert.Equal(t, c.status, posted.Code)
+			queued := queuedNames(t, env)
+			assert.ElementsMatch(t, c.recorded, queued)
+		})
+	}
 }
 
 // A callback is checked with the credentials the Integration's Connection signs callbacks with: the
 // hook takes one so signed and refuses one signed with anything else, so nobody can forge a STOP, a
 // delivery report or a reply.
 func TestAnSMSCallbackOfAConnectedAccountIsTakenAndAForgedOneRefused(t *testing.T) {
-	env := setupHooks(t)
-	hookURL := env.SMSSender(fixtures.IntegrationAcmeSmsID, fixtures.IntegrationAcmeSmsIngestKey).HookURL
-	callback := testhelper.InboundText("text-1", "+14155552671", "hello")
+	for name, c := range map[string]struct {
+		secret   string
+		status   int
+		recorded []string
+	}{
+		"the account's secret": {"fixtureacmetwilioauthtoken000001", http.StatusOK, stopRecorded}, // of its fixtures/connections.yml row
+		"another secret":       {"not-the-account-secret", http.StatusForbidden, nil},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := setupHooks(t)
+			hookURL := env.SMSSender(fixtures.IntegrationAcmeSmsID, fixtures.IntegrationAcmeSmsIngestKey).HookURL
+			callback := testhelper.InboundText("text-1", "+14155552671", "STOP")
+			callback.Secret = c.secret
 
-	callback.Secret = "fixtureacmetwilioauthtoken000001" // of its fixtures/connections.yml row
-	signed := env.PostSMSCallback(t, hookURL, callback)
-	callback.Secret = "not-the-account-secret"
-	forged := env.PostSMSCallback(t, hookURL, callback)
+			posted := env.PostSMSCallback(t, hookURL, callback)
 
-	require.Equal(t, http.StatusOK, signed.Code, signed.Body.String())
-	assert.Equal(t, http.StatusForbidden, forged.Code)
+			assert.Equal(t, c.status, posted.Code, posted.Body.String())
+			queued := queuedNames(t, env)
+			assert.ElementsMatch(t, c.recorded, queued)
+		})
+	}
 }
 
-// The delivery notifications of an SMS sender show when its last Delivery notice arrived, though its
-// callbacks are read by no Inbound adapter.
-func TestAnSMSSenderShowsTheReceiptOfItsLatestDeliveryNotice(t *testing.T) {
+// An SMS sender keeps when its last Delivery notice arrived, though its callbacks are read by no
+// Inbound adapter.
+func TestAnSMSSenderKeepsTheReceiptOfItsLatestDeliveryNotice(t *testing.T) {
 	env := setupHooks(t)
-	actor := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	hookURL := env.SMSSender(fixtures.IntegrationAcmeSmsID, fixtures.IntegrationAcmeSmsIngestKey).HookURL
-
-	posted := env.PostSMSCallback(t, hookURL, testhelper.SMSReply(&integrationv1.SMSEvents{Notices: []*integrationv1.DeliveryNotice{{
+	callback := testhelper.SMSReply(&integrationv1.SMSEvents{Notices: []*integrationv1.DeliveryNotice{{
 		EventId: "text-1/delivered", MessageId: "text-1", Destination: "+14155552671",
 		Status: integrationv1.DeliveryStatus_DELIVERY_STATUS_DELIVERED,
-	}}}))
+	}}})
+
+	posted := env.PostSMSCallback(t, hookURL, callback)
 
 	require.Equal(t, http.StatusOK, posted.Code, posted.Body.String())
-	sender, err := actor.SiteIntegrationsGet(t.Context(), siteapi.SiteIntegrationsGetParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), IntegrationID: testhelper.EID[siteapi.EntityID](fixtures.IntegrationAcmeSmsID),
-	})
-	require.NoError(t, err)
-	require.False(t, sender.LastDeliveryNoticeAt.Null)
-	assert.WithinDuration(t, hookClock, time.Time(sender.LastDeliveryNoticeAt.Value), 0)
+	received := lastNoticeOf(t, env, fixtures.IntegrationAcmeSmsID)
+	require.NotNil(t, received)
+	assert.True(t, hookClock.Equal(*received))
 }

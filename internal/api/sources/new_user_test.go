@@ -81,9 +81,7 @@ func TestAPageAndAScreenOfAnUnknownUserCreateItsContact(t *testing.T) {
 func TestTwoTracksOfTheSameNewUserMakeOneContact(t *testing.T) {
 	env := setup(t, mailAt(t, "example.com"))
 
-	for _, message := range []string{"track_new_user_email", "track_new_user_again"} {
-		deliverSegmentOK(t, env, message)
-	}
+	segmentBatch(t, env, "track_new_user_email", "track_new_user_again")
 
 	subjects := eventSourceSubjects(t, env)
 	assert.Equal(t, []string{"user-grace"}, subjects)
@@ -93,9 +91,9 @@ func TestTwoTracksOfTheSameNewUserMakeOneContact(t *testing.T) {
 
 func TestAnIdentifyAfterATrackOfANewUserFillsTheContactsEmptyAttributes(t *testing.T) {
 	env := setup(t, mailAt(t, "example.com"))
-	deliverSegment(t, env, "track_unknown_user")
 
-	deliverSegmentOK(t, env, "identify_after_track")
+	segmentBatch(t, env, "track_unknown_user", "identify_after_track")
+
 	c := starkContact(t, env, "nobody-has-this-id")
 	assert.Equal(t, "Ada", *c.FirstName)
 	assert.Nil(t, c.Email, "a claim moves no alias key onto a Contact that exists (ADR 0171)")

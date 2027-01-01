@@ -9,10 +9,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
-	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/jobs"
@@ -28,35 +25,6 @@ import (
 // readerLink is the link of the Globex Broadcast these tests send to Globex's reader.
 const readerLink = "https://dest.test/a"
 
-// recordTracking records an Engagement tracking observation of an address of the Workspace through
-// /api, as the customer does: a refusal or grant that arrives after a message went out.
-func recordTracking(t *testing.T, env *testhelper.TestEnv, workspaceID int64, address string, state externalapi.EngagementTrackingState) {
-	t.Helper()
-	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, workspaceID, apitokens.ScopeContactsWrite))
-	// test writes: the observation recorded after the send is the operation under test: its effect on the message already sent
-	_, err := testhelper.RecordTracking(t.Context(), c, state, &externalapi.RecordEngagementTrackingInput{
-		Channel: externalapi.EngagementTrackingChannelEmail, Destination: address,
-	})
-	require.NoError(t, err)
-}
-
-// setGlobexDefault sets Globex's Engagement tracking default through /ui, as its Owner does.
-func setGlobexDefault(t *testing.T, env *testhelper.TestEnv, d siteapi.EngagementTrackingDecision) {
-	t.Helper()
-	setDefaultOf(t, env, globexShop, d)
-}
-
-// setDefaultOf sets the shop's Engagement tracking default through /ui, as its Owner does.
-func setDefaultOf(t *testing.T, env *testhelper.TestEnv, shop consentShop, d siteapi.EngagementTrackingDecision) {
-	t.Helper()
-	owner := env.SiteActor(t, shop.owner)
-	// test writes: changing the Workspace default is the operation whose effect on the messages the test asserts
-	_, err := owner.SiteWorkspacesSetEngagementTrackingDefault(t.Context(), &siteapi.SiteSetEngagementTrackingDefaultInput{
-		EngagementTrackingDefault: d,
-	}, siteapi.SiteWorkspacesSetEngagementTrackingDefaultParams{WorkspaceID: testhelper.EID[siteapi.EntityID](shop.workspace)})
-	require.NoError(t, err)
-}
-
 // consentShop is a Workspace of the consent scenarios: its reader, and the draft Broadcast with one
 // link that goes through its Test inbox to the reader.
 type consentShop struct {
@@ -67,15 +35,10 @@ type consentShop struct {
 }
 
 var (
-	// globexShop is Globex's reader and Broadcast, whose settings the tests change as they go.
-	globexShop = consentShop{fixtures.OwnerJaneEmail, fixtures.BroadcastGlobexReaderLinkID, fixtures.GlobexID, fixtures.ContactGlobexReaderEmail}
 	// deniedShop's reader refused tracking.
 	deniedShop = consentShop{fixtures.SqConsentOwnerEmail, fixtures.BroadcastSqConsentDeniedReaderLinkID, fixtures.SqConsentDeniedID, fixtures.ContactSqConsentDeniedReaderEmail}
 	// dontTrackShop's default is dont_track and its reader has no consent recorded.
 	dontTrackShop = consentShop{fixtures.SqConsentOwnerEmail, fixtures.BroadcastSqConsentDontTrackReaderLinkID, fixtures.SqConsentDontTrackID, fixtures.ContactSqConsentDontTrackReaderEmail}
-	// withdrawShop's default is track and its reader granted its consent; its usage email went to
-	// another Destination (fixtures.OutboundMessageSqWithdrawUsageID).
-	withdrawShop = consentShop{fixtures.SqWithdrawOwnerEmail, fixtures.BroadcastSqWithdrawReaderLinkID, fixtures.SqWithdrawID, fixtures.ContactSqWithdrawReaderEmail}
 	// grantedShop's default is dont_track and its reader granted its consent.
 	grantedShop = consentShop{fixtures.SqConsentOwnerEmail, fixtures.BroadcastSqConsentGrantedReaderLinkID, fixtures.SqConsentGrantedID, fixtures.ContactSqConsentGrantedReaderEmail}
 )
@@ -96,15 +59,6 @@ func sendToReader(t *testing.T, env *testhelper.TestEnv, shop consentShop) strin
 	return kept.HTML
 }
 
-// figuresOf is the shop's Broadcast's opened and clicked figures, once the stamps' projection ran.
-func figuresOf(t *testing.T, env *testhelper.TestEnv, shop consentShop) (opened, clicked int) {
-	t.Helper()
-	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
-	got, err := testhelper.Module[*broadcasts.Module](env).StatsOf(t.Context(), env.DB.Scoped(shop.workspace), shop.broadcast)
-	require.NoError(t, err)
-	return got[shop.broadcast].Opened, got[shop.broadcast].Clicked
-}
-
 // A Destination that refused tracking gets the next Broadcast email with no pixel and its link as
 // written, and keeps its unsubscribe footer.
 func TestABroadcastEmailToADestinationThatRefusedTrackingIsNotTracked(t *testing.T) {
@@ -118,28 +72,37 @@ func TestABroadcastEmailToADestinationThatRefusedTrackingIsNotTracked(t *testing
 	assert.Contains(t, html, "/e/u/", "the unsubscribe footer stays")
 }
 
-// A refusal recorded after a message went out reaches it: opening it and following its link record
-// nothing, while the pixel is served and the link redirects.
-func TestARefusalRecordedAfterASendRecordsNothingOfThatMessage(t *testing.T) {
+// A refusal recorded after a message went out reaches it: opening it records nothing, while the
+// pixel is served. The message and the refusal are rows.
+func TestARefusalRecordedAfterASendOpensNothingOfThatMessage(t *testing.T) {
 	env := testhelper.Setup(t)
-	const sent = fixtures.OutboundMessageGlobexAutomationCapturedID
+	const sent = fixtures.OutboundMessageSqConsentDeniedReaderID
 	pixel := openPath(t, env, sent)
-	click := clickPathTo(t, env, sent, readerLink)
 
-	recordTracking(t, env, fixtures.GlobexID, fixtures.ContactGlobexReaderEmail, externalapi.EngagementTrackingStateDenied)
 	opened := trackingGet(t, env, pixel)
-	followed := trackingGet(t, env, click)
 
 	assert.Equal(t, http.StatusOK, opened.Code, "the pixel is served")
-	assert.Equal(t, http.StatusFound, followed.Code, "the link redirects")
-	assert.Equal(t, readerLink, followed.Header().Get("Location"))
 	opens := env.QueuedEvents(t, systemevent.EmailOpened)
 	assert.Empty(t, opens, "no open is recorded")
+	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
+	message := env.Unscoped.OutboundMessage.GetX(t.Context(), sent)
+	assert.Nil(t, message.OpenedAt)
+}
+
+// Following its link records nothing, while the link redirects.
+func TestARefusalRecordedAfterASendCountsNoClickOfThatMessage(t *testing.T) {
+	env := testhelper.Setup(t)
+	const sent = fixtures.OutboundMessageSqConsentDeniedReaderID
+	click := clickPathTo(t, env, sent, readerLink)
+
+	followed := trackingGet(t, env, click)
+
+	assert.Equal(t, http.StatusFound, followed.Code, "the link redirects")
+	assert.Equal(t, readerLink, followed.Header().Get("Location"))
 	clicks := env.QueuedEvents(t, systemevent.MessageClicked)
 	assert.Empty(t, clicks, "no click is recorded")
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
 	message := env.Unscoped.OutboundMessage.GetX(t.Context(), sent)
-	assert.Nil(t, message.OpenedAt)
 	assert.Nil(t, message.ClickedAt)
 }
 
@@ -153,31 +116,60 @@ func TestUnderDontTrackADestinationWithNoConsentIsNotTracked(t *testing.T) {
 	assert.Contains(t, html, `href="`+readerLink+`"`)
 }
 
-// Under a default of dont_track, a Destination that granted its consent is tracked: its open and
-// its click are recorded and counted.
-func TestUnderDontTrackADestinationThatGrantedIsTracked(t *testing.T) {
+// Under a default of dont_track, a Destination that granted its consent gets a tracked email: the
+// mail carries the pixel and the rewritten link.
+func TestUnderDontTrackADestinationThatGrantedGetsATrackedEmail(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	html := sendToReader(t, env, grantedShop)
-	pixel := capturedPixel.FindString(html)
-	click := capturedClick.FindString(html)
-	require.NotEmpty(t, pixel)
-	require.NotEmpty(t, click)
-	trackingGet(t, env, pixel)
-	trackingGet(t, env, click)
 
-	opened, clicked := figuresOf(t, env, grantedShop)
-	assert.Equal(t, 1, opened)
-	assert.Equal(t, 1, clicked)
+	assert.Regexp(t, capturedPixel, html)
+	assert.Regexp(t, capturedClick, html)
 }
 
-// The default is read when a hit arrives: a message that went out tracked records nothing once
-// the default turned to dont_track, before any withdrawal reached it.
-func TestAMessageSentUnderTrackRecordsNothingOnceTheDefaultIsDontTrack(t *testing.T) {
+// An open of a message of a Destination that granted is recorded under dont_track.
+func TestUnderDontTrackAnOpenOfAGrantedDestinationIsRecorded(t *testing.T) {
 	env := testhelper.Setup(t)
-	pixel := openPath(t, env, fixtures.OutboundMessageGlobexAutomationCapturedID)
+	const sent = fixtures.OutboundMessageSqConsentGrantedReaderID
+	pixel := openPath(t, env, sent)
 
-	setGlobexDefault(t, env, siteapi.EngagementTrackingDecisionDontTrack)
+	trackingGet(t, env, pixel)
+
+	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
+	message := env.Unscoped.OutboundMessage.GetX(t.Context(), sent)
+	assert.NotNil(t, message.OpenedAt)
+}
+
+func TestUnderDontTrackAClickOfAGrantedDestinationIsRecorded(t *testing.T) {
+	env := testhelper.Setup(t)
+	const sent = fixtures.OutboundMessageSqConsentGrantedReaderID
+	click := clickPathTo(t, env, sent, readerLink)
+
+	trackingGet(t, env, click)
+
+	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
+	message := env.Unscoped.OutboundMessage.GetX(t.Context(), sent)
+	assert.NotNil(t, message.ClickedAt)
+}
+
+// The open's Event names the address the message went to, not the one its Contact has since.
+func TestAnOpenNamesTheAddressTheMessageWentToAfterItsContactChangedEmail(t *testing.T) {
+	env := testhelper.Setup(t)
+	pixel := openPath(t, env, fixtures.OutboundMessageScannedMovedID)
+
+	trackingGet(t, env, pixel)
+
+	opens := testhelper.Queued[*sendingevents.EmailEngagement](t, env, systemevent.EmailOpened)
+	openedBy := lo.Map(opens, func(e *sendingevents.EmailEngagement, _ int) int64 { return e.ContactID })
+	require.Equal(t, []int64{fixtures.ContactScannedMovedID}, openedBy)
+	assert.Equal(t, "before@scanned.test", opens[0].Email, "the address the message went to")
+}
+
+// A message whose tracking was withdrawn records nothing, whatever its Destination's consent.
+func TestAnOpenOfAMessageWhoseTrackingWasWithdrawnRecordsNothing(t *testing.T) {
+	env := testhelper.Setup(t)
+	pixel := openPath(t, env, fixtures.OutboundMessageTrackingWithdrawnID)
+
 	opened := trackingGet(t, env, pixel)
 
 	assert.Equal(t, http.StatusOK, opened.Code)
@@ -185,39 +177,13 @@ func TestAMessageSentUnderTrackRecordsNothingOnceTheDefaultIsDontTrack(t *testin
 	assert.Empty(t, opens)
 }
 
-// The open's Event names the address the message went to, not the one its Contact has since.
-func TestAnOpenNamesTheAddressTheMessageWentToAfterItsContactChangedEmail(t *testing.T) {
+func TestAClickOfAMessageWhoseTrackingWasWithdrawnRecordsNothing(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	pixel := openPath(t, env, fixtures.OutboundMessageGlobexAutomationCapturedID)
-	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
-	body := testhelper.SiteContactEdit(ctx, t, jane, fixtures.GlobexID, fixtures.ContactGlobexReaderID, func(in *siteapi.SiteUpdateContactInput) {
-		in.Email = "moved@globex.test"
-	})
-	// test writes: changing the Contact's email is the operation whose effect on the open Event the test asserts
-	_, err := jane.SiteContactsUpdate(ctx, body, siteapi.SiteContactsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GlobexID), ContactID: testhelper.EID[siteapi.EntityID](fixtures.ContactGlobexReaderID)})
-	require.NoError(t, err)
+	click := clickPath(t, env, fixtures.OutboundMessageTrackingWithdrawnID)
 
-	trackingGet(t, env, pixel)
+	followed := trackingGet(t, env, click)
 
-	opens := testhelper.Queued[*sendingevents.EmailEngagement](t, env, systemevent.EmailOpened)
-	openedBy := lo.Map(opens, func(e *sendingevents.EmailEngagement, _ int) int64 { return e.ContactID })
-	require.Equal(t, []int64{fixtures.ContactGlobexReaderID}, openedBy)
-	assert.Equal(t, fixtures.ContactGlobexReaderEmail, opens[0].Email, "the address the message went to")
-	assert.EqualValues(t, fixtures.ContactGlobexReaderID, opens[0].ContactID)
-}
-
-// A message whose tracking was withdrawn records nothing, whatever its Destination's consent.
-func TestAMessageWhoseTrackingWasWithdrawnRecordsNothing(t *testing.T) {
-	env := testhelper.Setup(t)
-
-	opened := trackingGet(t, env, openPath(t, env, fixtures.OutboundMessageTrackingWithdrawnID))
-	followed := trackingGet(t, env, clickPath(t, env, fixtures.OutboundMessageTrackingWithdrawnID))
-
-	assert.Equal(t, http.StatusOK, opened.Code)
 	assert.Equal(t, http.StatusFound, followed.Code)
-	opens := env.QueuedEvents(t, systemevent.EmailOpened)
-	assert.Empty(t, opens)
 	clicks := env.QueuedEvents(t, systemevent.MessageClicked)
 	assert.Empty(t, clicks)
 }

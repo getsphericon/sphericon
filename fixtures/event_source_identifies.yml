@@ -17,3 +17,35 @@
   message_id_hash: '\x5e1e2bcac30562d8585a76e04a2b2f25f0a28a6b123e6b6553f6a8e30601499f'
   created_at: '{{daysAgo 41}}'
   updated_at: '{{daysAgo 41}}'
+# Stark's RudderStack receipts that sources/identify_replay_test reads, by the sha256 of each messageId:
+# "replayed" is eleven days old, "expiring" thirty days old and "still-current" an hour younger than that.
+- id: 4800000 # replayed
+  workspace_id: 87
+  event_source_input_id: 3
+  message_id_hash: '\xae94da4c1a6fabab4512e07bd7f597adec85b16c801a4b69251f9c4165010495'
+  created_at: '2026-12-01 00:00:00'
+  updated_at: '2026-12-01 00:00:00'
+- id: 4800001 # expiring
+  workspace_id: 87
+  event_source_input_id: 3
+  message_id_hash: '\x1817073d95f45e818fd3ea657e4500f352d4b041fc03ca601ca526059cb056c9'
+  created_at: '2026-11-11 12:00:00'
+  updated_at: '2026-11-11 12:00:00'
+- id: 4800002 # still-current
+  workspace_id: 87
+  event_source_input_id: 3
+  message_id_hash: '\x867802fe1ab2139b75073d802d33833dcf28c690d7d7007f22d527497c8b4ad8'
+  created_at: '2026-11-11 13:00:00'
+  updated_at: '2026-11-11 13:00:00'
+- id: 4800003 # shared
+  workspace_id: 87
+  event_source_input_id: 3
+  message_id_hash: '\xa4d26868017c0ccffe2efe50944ef4211834660cca834c6e9f86dec6a88246fa'
+  created_at: '2026-12-01 00:00:00'
+  updated_at: '2026-12-01 00:00:00'
+- id: 4800004 # lost-identify
+  workspace_id: 87
+  event_source_input_id: 3
+  message_id_hash: '\x4a82a03e890eeceacac3b10474919b4e25fe800eed962ac915f922f2ebdedca9'
+  created_at: '2026-12-01 00:00:00'
+  updated_at: '2026-12-01 00:00:00'

@@ -3,6 +3,9 @@ package tracking_test
 import (
 	"testing"
 
+	"github.com/getsphericon/sphericon/internal/kernel/reportday"
+	"github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
+
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -19,26 +22,10 @@ import (
 // sent to a Destination that refused tracking leaves the Engagement rates' denominator and a
 // Broadcast's opened and clicked figures, and is counted as untracked.
 
-// globexEmail is Globex's email report of the last 7 days, as its Owner reads it.
-func globexEmail(t *testing.T, env *testhelper.TestEnv) *siteapi.SiteAnalyticsEmailReport {
+// emailReportOf is the Workspace's email report of the last 7 days, as its use case computes it.
+func emailReportOf(t *testing.T, env *testhelper.TestEnv, workspaceID int64) *analyticsreport.EmailReport {
 	t.Helper()
-	return emailReportOf(t, env, fixtures.OwnerJaneEmail, fixtures.GlobexID)
-}
-
-// emailOf is the shop's email report of the last 7 days, as its Owner reads it.
-func emailOf(t *testing.T, env *testhelper.TestEnv, shop consentShop) *siteapi.SiteAnalyticsEmailReport {
-	t.Helper()
-	return emailReportOf(t, env, shop.owner, shop.workspace)
-}
-
-// emailReportOf is the Workspace's email report of the last 7 days, as its Owner reads it.
-func emailReportOf(t *testing.T, env *testhelper.TestEnv, owner string, workspaceID int64) *siteapi.SiteAnalyticsEmailReport {
-	t.Helper()
-	jane := env.SiteActor(t, owner)
-	report, err := jane.SiteAnalyticsEmailReport(t.Context(), siteapi.SiteAnalyticsEmailReportParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](workspaceID),
-		Range:       siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d),
-	})
+	report, err := testhelper.Module[*analyticsreport.UseCase](env).Email(t.Context(), env.DB.Scoped(workspaceID), reportday.Last(7))
 	require.NoError(t, err)
 	return report
 }
@@ -50,7 +37,11 @@ func TestTheEngagementRatesCountTrackedMessagesAndTheUntrackedOnesBeside(t *test
 	env := testhelper.Setup(t)
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
 
-	report := emailReportOf(t, env, fixtures.MailMixOwnerEmail, fixtures.MailMixID)
+	report, err := env.SiteActor(t, fixtures.MailMixOwnerEmail).SiteAnalyticsEmailReport(t.Context(), siteapi.SiteAnalyticsEmailReportParams{
+		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.MailMixID),
+		Range:       siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d),
+	})
+	require.NoError(t, err)
 
 	email := report.Current
 	assert.Equal(t, siteapi.FigureConfidenceLow, email.Opened.Confidence)
@@ -69,22 +60,28 @@ func TestTheEngagementRatesCountTrackedMessagesAndTheUntrackedOnesBeside(t *test
 // its open and click rates are over its tracked messages: none here.
 func TestABroadcastsFiguresReportItsUntrackedCount(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
-
 	owner := env.SiteActor(t, fixtures.MailUntrackedOwnerEmail)
-	site, err := owner.SiteEmailBroadcastsGet(ctx, siteapi.SiteEmailBroadcastsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.MailUntrackedID), BroadcastID: testhelper.EID[siteapi.EntityID](fixtures.BroadcastMailUntrackedID)})
-	require.NoError(t, err)
-	api := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.MailUntrackedID, apitokens.ScopeBroadcastsRead))
-	report, err := api.EmailBroadcastsReport(ctx, externalapi.EmailBroadcastsReportParams{BroadcastID: testhelper.EID[externalapi.EntityID](fixtures.BroadcastMailUntrackedID)})
-	require.NoError(t, err)
 
+	site, err := owner.SiteEmailBroadcastsGet(t.Context(), siteapi.SiteEmailBroadcastsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.MailUntrackedID), BroadcastID: testhelper.EID[siteapi.EntityID](fixtures.BroadcastMailUntrackedID)})
+
+	require.NoError(t, err)
 	assert.Equal(t, siteapi.FigureConfidenceLow, site.Stats.OpenedCount.Confidence)
 	assert.Equal(t, siteapi.FigureConfidenceLow, site.Stats.OpenRate.Confidence)
 	assert.Equal(t, siteapi.FigureConfidenceLow, site.Stats.ClickToOpenRate.Confidence)
 	assert.Equal(t, int32(1), site.Stats.SentCount)
 	assert.Equal(t, int32(1), site.Stats.UntrackedCount)
 	assert.Zero(t, site.Stats.OpenRate.Value, "no tracked message to open")
+}
+
+func TestABroadcastsReportOnTheAPIReportsItsUntrackedCount(t *testing.T) {
+	env := testhelper.Setup(t)
+	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
+	api := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.MailUntrackedID, apitokens.ScopeBroadcastsRead))
+
+	report, err := api.EmailBroadcastsReport(t.Context(), externalapi.EmailBroadcastsReportParams{BroadcastID: testhelper.EID[externalapi.EntityID](fixtures.BroadcastMailUntrackedID)})
+
+	require.NoError(t, err)
 	assert.Equal(t, externalapi.FigureConfidenceLow, report.OpenedCount.Value.Confidence)
 	assert.Equal(t, externalapi.FigureConfidenceLow, report.OpenRate.Value.Confidence)
 	assert.Equal(t, int32(1), report.SentCount)

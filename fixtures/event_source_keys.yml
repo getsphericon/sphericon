@@ -248,3 +248,21 @@
   issued_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+- id: 4800000
+  event_source_input_id: 4800000
+  workspace_id: 4800000
+  prefix: relayworkscd
+  hash: '{{secretHash "relayworks-example-cdp-secret-0000000000"}}'
+  issued_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# A second key of Stark's Segment input, retired at a fixed instant (internal/api/sources).
+- id: 4800001
+  event_source_input_id: 2
+  workspace_id: 87
+  prefix: starkexpires
+  hash: '{{secretHash "stark-expiring-secret-000000000000000000"}}'
+  issued_at: '2026-01-01 00:00:00'
+  expires_at: '2026-06-01 12:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

@@ -8,6 +8,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/samber/lo"
+
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -53,23 +55,30 @@ func clickPath(t *testing.T, env *testhelper.TestEnv, messageID int64) string {
 	return paths.ClickEndpoint.Link(token).String()
 }
 
-func TestAClickRedirectsOnlyToTheDestinationItsTokenSigns(t *testing.T) {
+// The recipient token also rides the open pixel: with a destination of the caller's choosing it
+// is no click link.
+func TestARecipientTokenWithADestinationIsNoClickLink(t *testing.T) {
 	env := testhelper.Setup(t)
 	recipient := trackingToken(t, env, fixtures.OutboundMessageUnengagedFirstID)
 
-	// The recipient token also rides the open pixel: with a destination of the caller's
-	// choosing it is no click link.
 	rec := trackingGet(t, env, paths.ClickEndpoint.Link(recipient).With(url.Values{"u": {"https://evil.test/"}}).String())
+
 	assert.Equal(t, http.StatusBadRequest, rec.Code)
 	assert.Empty(t, rec.Header().Get("Location"))
+}
 
-	// A parameter next to a click token does not replace the signed destination.
+// A parameter next to a click token does not replace the signed destination.
+func TestAClickRedirectsOnlyToTheDestinationItsTokenSigns(t *testing.T) {
+	env := testhelper.Setup(t)
 	signed := clickPath(t, env, fixtures.OutboundMessageUnengagedFirstID)
-	rec = trackingGet(t, env, signed+"?u="+url.QueryEscape("https://evil.test/"))
+
+	rec := trackingGet(t, env, signed+"?u="+url.QueryEscape("https://evil.test/"))
+
 	assert.Equal(t, http.StatusFound, rec.Code)
 	assert.Equal(t, clickDest, rec.Header().Get("Location"))
 }
 
+// request sequence: the first hit spends the guard the second one is over.
 func TestOverTheTrackingGuardAClickStillRedirectsButIsNotRecorded(t *testing.T) {
 	env := testhelper.Setup(t, withTrackingLimit(1))
 
@@ -85,6 +94,7 @@ func TestOverTheTrackingGuardAClickStillRedirectsButIsNotRecorded(t *testing.T) 
 	assert.Nil(t, env.Unscoped.OutboundMessage.GetX(t.Context(), fixtures.OutboundMessageUnengagedSecondID).ClickedAt)
 }
 
+// request sequence: the first hit spends the guard the second one is over.
 func TestOverTheTrackingGuardAnOpenStillReturnsThePixelButIsNotRecorded(t *testing.T) {
 	env := testhelper.Setup(t, withTrackingLimit(1))
 	first := trackingToken(t, env, fixtures.OutboundMessageUnengagedFirstID)
@@ -97,44 +107,31 @@ func TestOverTheTrackingGuardAnOpenStillReturnsThePixelButIsNotRecorded(t *testi
 	assert.Equal(t, http.StatusOK, rec.Code)
 	assert.Equal(t, "image/gif", rec.Header().Get("Content-Type"))
 	assert.NotEmpty(t, rec.Body.Bytes())
+	assertNoRateLimitHeaders(t, rec.Header())
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
 	assert.NotNil(t, env.Unscoped.OutboundMessage.GetX(t.Context(), fixtures.OutboundMessageUnengagedFirstID).OpenedAt)
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
 	assert.Nil(t, env.Unscoped.OutboundMessage.GetX(t.Context(), fixtures.OutboundMessageUnengagedSecondID).OpenedAt)
 }
 
-func TestBelowTheTrackingGuardEngagementsAreRecorded(t *testing.T) {
-	env := testhelper.Setup(t, withTrackingLimit(5))
-	first := trackingToken(t, env, fixtures.OutboundMessageUnengagedFirstID)
-
-	opened := trackingGet(t, env, paths.OpenEndpoint.Link(first).String())
-	require.Equal(t, http.StatusOK, opened.Code)
-	clicked := trackingGet(t, env, clickPath(t, env, fixtures.OutboundMessageUnengagedSecondID))
-	require.Equal(t, http.StatusFound, clicked.Code)
-
-	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
-	assert.NotNil(t, env.Unscoped.OutboundMessage.GetX(t.Context(), fixtures.OutboundMessageUnengagedFirstID).OpenedAt)
-	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
-	assert.NotNil(t, env.Unscoped.OutboundMessage.GetX(t.Context(), fixtures.OutboundMessageUnengagedSecondID).ClickedAt)
-}
-
-func TestTheTrackingGuardSendsNoRateLimitHeaders(t *testing.T) {
+func TestTheTrackingGuardSendsNoRateLimitHeadersWithinIt(t *testing.T) {
 	env := testhelper.Setup(t, withTrackingLimit(1))
+	pixel := paths.OpenEndpoint.Link(trackingToken(t, env, fixtures.OutboundMessageUnengagedFirstID)).String()
 
-	for _, message := range []int64{fixtures.OutboundMessageUnengagedFirstID, fixtures.OutboundMessageUnengagedSecondID} {
-		path := paths.OpenEndpoint.Link(trackingToken(t, env, message)).String()
-		rec := trackingGet(t, env, path)
+	rec := trackingGet(t, env, pixel)
 
-		require.Equal(t, http.StatusOK, rec.Code)
-		header := rec.Header()
-		for _, name := range []string{"RateLimit", "RateLimit-Policy", "Retry-After"} {
-			values := header.Values(name)
-			assert.Empty(t, values, "%s on the response to message %d", name, message)
-		}
-		testhelper.AssertNoLegacyRateLimitHeaders(t, header)
-	}
+	require.Equal(t, http.StatusOK, rec.Code)
+	assertNoRateLimitHeaders(t, rec.Header())
 }
 
+func assertNoRateLimitHeaders(t *testing.T, header http.Header) {
+	t.Helper()
+	got := lo.PickByKeys(header, []string{http.CanonicalHeaderKey("RateLimit"), http.CanonicalHeaderKey("RateLimit-Policy"), "Retry-After"})
+	assert.Empty(t, got)
+	testhelper.AssertNoLegacyRateLimitHeaders(t, header)
+}
+
+// request sequence: many requests of one address, none refused, are the rule under test.
 func TestOneClickUnsubscribeIsNeverRateLimited(t *testing.T) {
 	env := testhelper.Setup(t, withTrackingLimit(1))
 	path := unsubPath(t, env.Tracker, linktarget.Unsubscribe{
@@ -151,6 +148,7 @@ func TestOneClickUnsubscribeIsNeverRateLimited(t *testing.T) {
 	}
 }
 
+// request sequence: the first hit spends the guard the second one is over.
 func TestASkippedRecordingIsCountedUnderTheTrackingPolicy(t *testing.T) {
 	testhelper.InstallOtel(t, func(ctx context.Context) (func(context.Context) error, error) {
 		return telemetry.Setup(ctx, &config.Config{OtelServiceName: "sphericon-test"}, "test", buildinfo.Info{})
@@ -167,12 +165,22 @@ func TestASkippedRecordingIsCountedUnderTheTrackingPolicy(t *testing.T) {
 	assert.Regexp(t, `ratelimit_rejected_total\{[^}]*policy="tracking"[^}]*\} 1`, scrape.Body.String())
 }
 
+// A limit of zero is no limit: a second hit of the same address is recorded too.
+//
+// request sequence: a guard that counts is told apart from none only by the hit after the first.
 func TestAZeroTrackingLimitRecordsEverything(t *testing.T) {
 	env := testhelper.Setup(t, withTrackingLimit(0))
-	for _, message := range []int64{fixtures.OutboundMessageUnengagedFirstID, fixtures.OutboundMessageUnengagedSecondID} {
-		rec := trackingGet(t, env, paths.OpenEndpoint.Link(trackingToken(t, env, message)).String())
-		require.Equal(t, http.StatusOK, rec.Code)
-		env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
-		assert.NotNil(t, env.Unscoped.OutboundMessage.GetX(t.Context(), message).OpenedAt)
-	}
+	first := paths.OpenEndpoint.Link(trackingToken(t, env, fixtures.OutboundMessageUnengagedFirstID)).String()
+	second := paths.OpenEndpoint.Link(trackingToken(t, env, fixtures.OutboundMessageUnengagedSecondID)).String()
+
+	one := trackingGet(t, env, first)
+	two := trackingGet(t, env, second)
+
+	require.Equal(t, http.StatusOK, one.Code)
+	require.Equal(t, http.StatusOK, two.Code)
+	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
+	firstMessage := env.Unscoped.OutboundMessage.GetX(t.Context(), fixtures.OutboundMessageUnengagedFirstID)
+	secondMessage := env.Unscoped.OutboundMessage.GetX(t.Context(), fixtures.OutboundMessageUnengagedSecondID)
+	assert.NotNil(t, firstMessage.OpenedAt)
+	assert.NotNil(t, secondMessage.OpenedAt)
 }

@@ -122,6 +122,8 @@ func TestAServerOnlyIdentifyVerifiesNoAddressItDoesNotName(t *testing.T) {
 
 // Whichever of a claim and the server's word comes first, the address the claim brought is not the
 // one the server spoke of.
+//
+// request sequence: the order of a claim and the server's word is the rule under test.
 func TestAServerOnlyIdentifyNamingNoAddressVerifiesNoClaimedOne(t *testing.T) {
 	const address = "claimed@stark.test"
 	claim := delivery{path: segmentPath, key: segmentKey, body: identifyOf(t, "claimed-1", map[string]any{"traits": map[string]any{"email": address}})}

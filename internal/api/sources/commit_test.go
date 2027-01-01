@@ -125,6 +125,7 @@ func TestARequestThatEndsDuringTheCommitOfAnItemLeavesItStoredAndAccepted(t *tes
 	}
 }
 
+// request sequence: the repeat of the rolled back delivery takes the same locks and unique keys.
 func TestARequestThatEndsBeforeTheCommitOfAnItemStoresNothingAndHoldsNoLock(t *testing.T) {
 	for _, w := range itemCases {
 		t.Run(w.name, func(t *testing.T) {

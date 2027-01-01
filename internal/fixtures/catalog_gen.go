@@ -1129,6 +1129,14 @@ const (
 	AutomationEndingTagGoalName = "Qualify after onboarding"
 	// AutomationEndingTagGoalVersionID is from fixtures/automation_versions.
 	AutomationEndingTagGoalVersionID = 930021
+	// AutomationEngagedSeparateID is from fixtures/automations.
+	AutomationEngagedSeparateID = 4800017
+	// AutomationEngagedSeparateName is from fixtures/automations.
+	AutomationEngagedSeparateName = "Separate"
+	// AutomationEngagedWelcomedID is from fixtures/automations.
+	AutomationEngagedWelcomedID = 4800016
+	// AutomationEngagedWelcomedName is from fixtures/automations.
+	AutomationEngagedWelcomedName = "Welcomed"
 	// AutomationEnrollRingFirstID is from fixtures/automations.
 	AutomationEnrollRingFirstID = 1777007
 	// AutomationEnrollRingFirstName is from fixtures/automations.
@@ -2221,6 +2229,18 @@ const (
 	AutomationLapsedWinBackName = "Win-back"
 	// AutomationLapsedWinBackVersionID is from fixtures/automation_versions.
 	AutomationLapsedWinBackVersionID = 900400
+	// AutomationLeavingNewsID is from fixtures/automations.
+	AutomationLeavingNewsID = 4800052
+	// AutomationLeavingNewsName is from fixtures/automations.
+	AutomationLeavingNewsName = "News follow-up"
+	// AutomationLeavingOffersID is from fixtures/automations.
+	AutomationLeavingOffersID = 4800050
+	// AutomationLeavingOffersName is from fixtures/automations.
+	AutomationLeavingOffersName = "Offers follow-up"
+	// AutomationLeavingSpringID is from fixtures/automations.
+	AutomationLeavingSpringID = 4800051
+	// AutomationLeavingSpringName is from fixtures/automations.
+	AutomationLeavingSpringName = "Spring follow-up"
 	// AutomationLedgerCurrentVersionID is from fixtures/automation_versions.
 	AutomationLedgerCurrentVersionID = 15561
 	// AutomationLedgerID is from fixtures/automations.
@@ -2689,6 +2709,10 @@ const (
 	AutomationReachWinBackName = "Win-back"
 	// AutomationReachWinBackVersionID is from fixtures/automation_versions.
 	AutomationReachWinBackVersionID = 904000
+	// AutomationReaderMailOnOpenID is from fixtures/automations.
+	AutomationReaderMailOnOpenID = 4800040
+	// AutomationReaderMailOnOpenName is from fixtures/automations.
+	AutomationReaderMailOnOpenName = "Enrolled by an open"
 	// AutomationRenewalNoticeID is from fixtures/automations.
 	AutomationRenewalNoticeID = 1714
 	// AutomationRenewalNoticeName is from fixtures/automations.
@@ -4715,6 +4739,14 @@ const (
 	BroadcastEmptyAudienceID = 104
 	// BroadcastEmptyAudienceName is from fixtures/broadcasts.
 	BroadcastEmptyAudienceName = "Empty audience send"
+	// BroadcastEngagedClickedID is from fixtures/broadcasts.
+	BroadcastEngagedClickedID = 4800018
+	// BroadcastEngagedClickedName is from fixtures/broadcasts.
+	BroadcastEngagedClickedName = "Clicked news"
+	// BroadcastEngagedOpenedID is from fixtures/broadcasts.
+	BroadcastEngagedOpenedID = 4800017
+	// BroadcastEngagedOpenedName is from fixtures/broadcasts.
+	BroadcastEngagedOpenedName = "Opened news"
 	// BroadcastEventideID is from fixtures/broadcasts.
 	BroadcastEventideID = 970003
 	// BroadcastEventideName is from fixtures/broadcasts.
@@ -4939,6 +4971,10 @@ const (
 	BroadcastLarkspurDraftID = 4400200
 	// BroadcastLarkspurDraftName is from fixtures/broadcasts.
 	BroadcastLarkspurDraftName = "Larkspur draft"
+	// BroadcastLeavingID is from fixtures/broadcasts.
+	BroadcastLeavingID = 4800019
+	// BroadcastLeavingName is from fixtures/broadcasts.
+	BroadcastLeavingName = "Leaving news"
 	// BroadcastLedgerID is from fixtures/broadcasts.
 	BroadcastLedgerID = 15560
 	// BroadcastLedgerName is from fixtures/broadcasts.
@@ -5277,6 +5313,10 @@ const (
 	BroadcastRecipientLacunaSmsDeliveryCydID = 1010002
 	// BroadcastRecipientLacunaSmsDeliveryDotID is from fixtures/broadcast_recipients.
 	BroadcastRecipientLacunaSmsDeliveryDotID = 1010003
+	// BroadcastRecipientLeavingErasedID is from fixtures/broadcast_recipients.
+	BroadcastRecipientLeavingErasedID = 4800031
+	// BroadcastRecipientLeavingLeftID is from fixtures/broadcast_recipients.
+	BroadcastRecipientLeavingLeftID = 4800030
 	// BroadcastRecipientParkedAliceID is from fixtures/broadcast_recipients.
 	BroadcastRecipientParkedAliceID = 5710
 	// BroadcastRecipientParkedCarolID is from fixtures/broadcast_recipients.
@@ -5359,6 +5399,10 @@ const (
 	BroadcastReviewSlackApiID = 947968
 	// BroadcastReviewSlackApiName is from fixtures/broadcasts.
 	BroadcastReviewSlackApiName = "Review hosts slack and api"
+	// BroadcastScannedID is from fixtures/broadcasts.
+	BroadcastScannedID = 4800015
+	// BroadcastScannedName is from fixtures/broadcasts.
+	BroadcastScannedName = "Scanned news"
 	// BroadcastScheduledFromLaunchDomainID is from fixtures/broadcasts.
 	BroadcastScheduledFromLaunchDomainID = 110
 	// BroadcastScheduledFromLaunchDomainName is from fixtures/broadcasts.
@@ -9349,6 +9393,14 @@ const (
 	ContactLarkspurTessID = 4400200
 	// ContactLarkspurTessPhone is from fixtures/contacts.
 	ContactLarkspurTessPhone = "+14155554420"
+	// ContactLeavingLeftEmail is from fixtures/contacts.
+	ContactLeavingLeftEmail = "left@leaving.test"
+	// ContactLeavingLeftID is from fixtures/contacts.
+	ContactLeavingLeftID = 4800050
+	// ContactLeavingReadsEmail is from fixtures/contacts.
+	ContactLeavingReadsEmail = "reads@leaving.test"
+	// ContactLeavingReadsID is from fixtures/contacts.
+	ContactLeavingReadsID = 4800051
 	// ContactLedgerBoEmail is from fixtures/contacts.
 	ContactLedgerBoEmail = "bo@ledger.test"
 	// ContactLedgerBoID is from fixtures/contacts.
@@ -10277,6 +10329,14 @@ const (
 	ContactRuleReturnsRonEmail = "ron@rulereturns.test"
 	// ContactRuleReturnsRonID is from fixtures/contacts.
 	ContactRuleReturnsRonID = 3700451
+	// ContactScannedClickerEmail is from fixtures/contacts.
+	ContactScannedClickerEmail = "clicker@scanned.test"
+	// ContactScannedClickerID is from fixtures/contacts.
+	ContactScannedClickerID = 4800028
+	// ContactScannedMovedEmail is from fixtures/contacts.
+	ContactScannedMovedEmail = "moved@scanned.test"
+	// ContactScannedMovedID is from fixtures/contacts.
+	ContactScannedMovedID = 4800021
 	// ContactSegLinesAttrsAliceEmail is from fixtures/contacts.
 	ContactSegLinesAttrsAliceEmail = "alice@seglinesattrs.test"
 	// ContactSegLinesAttrsAliceID is from fixtures/contacts.
@@ -11753,6 +11813,12 @@ const (
 	EmporiumWithdrawnID = 1040000
 	// EmporiumWithdrawnName is from fixtures/workspaces.
 	EmporiumWithdrawnName = "Emporium withdrawn"
+	// EngagedCollectKey is from fixtures/workspaces.
+	EngagedCollectKey = "omck_test_engaged_collect_key"
+	// EngagedID is from fixtures/workspaces.
+	EngagedID = 4800016
+	// EngagedName is from fixtures/workspaces.
+	EngagedName = "Engaged"
 	// EnrollStepCollectKey is from fixtures/workspaces.
 	EnrollStepCollectKey = "omck_test_enrollstep_collect_key"
 	// EnrollStepID is from fixtures/workspaces.
@@ -12953,10 +13019,22 @@ const (
 	EventReaderMailOpenedEmail = "reader@readermail.test"
 	// EventReaderMailOpenedID is from fixtures/events.
 	EventReaderMailOpenedID = 1000400
+	// EventReceiptBatchTakenID is from fixtures/event_receipts.
+	EventReceiptBatchTakenID = 4800006
+	// EventReceiptGenericTakenID is from fixtures/event_receipts.
+	EventReceiptGenericTakenID = 4800001
 	// EventReceiptOldID is from fixtures/event_receipts.
 	EventReceiptOldID = 1
 	// EventReceiptRecentID is from fixtures/event_receipts.
 	EventReceiptRecentID = 2
+	// EventReceiptSegmentTakenID is from fixtures/event_receipts.
+	EventReceiptSegmentTakenID = 4800005
+	// EventReceiptSesEventFirstOfTwoID is from fixtures/event_receipts.
+	EventReceiptSesEventFirstOfTwoID = 4800003
+	// EventReceiptSesEventTakenID is from fixtures/event_receipts.
+	EventReceiptSesEventTakenID = 4800002
+	// EventReceiptSnsTakenID is from fixtures/event_receipts.
+	EventReceiptSnsTakenID = 4800004
 	// EventRecoveryRuleTriggerAction is from fixtures/events.
 	EventRecoveryRuleTriggerAction = "rule_enroll_recovery"
 	// EventRecoveryRuleTriggerEmail is from fixtures/events.
@@ -16335,6 +16413,8 @@ const (
 	IntegrationKeyRotationAcmeGenericBID = 1
 	// IntegrationKeyRotationGlobexID is from fixtures/integration_key_rotations.
 	IntegrationKeyRotationGlobexID = 2
+	// IntegrationKeyRotationRelayworksID is from fixtures/integration_key_rotations.
+	IntegrationKeyRotationRelayworksID = 4800000
 	// IntegrationKickoffEmailID is from fixtures/integrations.
 	IntegrationKickoffEmailID = 4658000
 	// IntegrationKickoffEmailIngestKey is from fixtures/integrations.
@@ -16833,6 +16913,36 @@ const (
 	IntegrationRefusedRelayIngestKey = "omik_test_integrationrefusedrelay"
 	// IntegrationRefusedRelayName is from fixtures/integrations.
 	IntegrationRefusedRelayName = "Refused Mailgun relay"
+	// IntegrationRelayworksDefaultID is from fixtures/integrations.
+	IntegrationRelayworksDefaultID = 4800000
+	// IntegrationRelayworksDefaultIngestKey is from fixtures/integrations.
+	IntegrationRelayworksDefaultIngestKey = "omik_test_integrationrelayworksdefault"
+	// IntegrationRelayworksDefaultName is from fixtures/integrations.
+	IntegrationRelayworksDefaultName = "Relayworks SMTP"
+	// IntegrationRelayworksNoticedID is from fixtures/integrations.
+	IntegrationRelayworksNoticedID = 4800002
+	// IntegrationRelayworksNoticedIngestKey is from fixtures/integrations.
+	IntegrationRelayworksNoticedIngestKey = "omik_test_integrationrelayworksnoticed"
+	// IntegrationRelayworksNoticedName is from fixtures/integrations.
+	IntegrationRelayworksNoticedName = "Relayworks noticed"
+	// IntegrationRelayworksPostmarkID is from fixtures/integrations.
+	IntegrationRelayworksPostmarkID = 4800001
+	// IntegrationRelayworksPostmarkIngestKey is from fixtures/integrations.
+	IntegrationRelayworksPostmarkIngestKey = "omik_test_integrationrelayworkspostmark"
+	// IntegrationRelayworksPostmarkName is from fixtures/integrations.
+	IntegrationRelayworksPostmarkName = "Relayworks Postmark"
+	// IntegrationRelayworksRotatingID is from fixtures/integrations.
+	IntegrationRelayworksRotatingID = 4800003
+	// IntegrationRelayworksRotatingIngestKey is from fixtures/integrations.
+	IntegrationRelayworksRotatingIngestKey = "omik_test_integrationrelayworksrotating"
+	// IntegrationRelayworksRotatingName is from fixtures/integrations.
+	IntegrationRelayworksRotatingName = "Relayworks rotating"
+	// IntegrationRelayworksSnsID is from fixtures/integrations.
+	IntegrationRelayworksSnsID = 4800004
+	// IntegrationRelayworksSnsIngestKey is from fixtures/integrations.
+	IntegrationRelayworksSnsIngestKey = "omik_test_integrationrelaywokssns"
+	// IntegrationRelayworksSnsName is from fixtures/integrations.
+	IntegrationRelayworksSnsName = "Relayworks SES notifications"
 	// IntegrationRereadID is from fixtures/integrations.
 	IntegrationRereadID = 4500000
 	// IntegrationRereadIngestKey is from fixtures/integrations.
@@ -18537,6 +18647,12 @@ const (
 	LarkspurOwnerLenaName = "Lena"
 	// LarkspurOwnerLenaPassword is from fixtures/users.
 	LarkspurOwnerLenaPassword = "password"
+	// LeavingCollectKey is from fixtures/workspaces.
+	LeavingCollectKey = "omck_test_leaving_collect_key"
+	// LeavingID is from fixtures/workspaces.
+	LeavingID = 4800014
+	// LeavingName is from fixtures/workspaces.
+	LeavingName = "Leaving"
 	// LedgerCollectKey is from fixtures/workspaces.
 	LedgerCollectKey = "omck_test_ledger_collect_key"
 	// LedgerID is from fixtures/workspaces.
@@ -19809,6 +19925,26 @@ const (
 	OutboundMessageDuetTextedBuyerDestination = "+16175700004"
 	// OutboundMessageDuetTextedBuyerID is from fixtures/outbound_messages.
 	OutboundMessageDuetTextedBuyerID = 977711004
+	// OutboundMessageEngagedClickedDestination is from fixtures/outbound_messages.
+	OutboundMessageEngagedClickedDestination = "clicked@engaged.test"
+	// OutboundMessageEngagedClickedID is from fixtures/outbound_messages.
+	OutboundMessageEngagedClickedID = 4800026
+	// OutboundMessageEngagedOpenedDestination is from fixtures/outbound_messages.
+	OutboundMessageEngagedOpenedDestination = "opened@engaged.test"
+	// OutboundMessageEngagedOpenedID is from fixtures/outbound_messages.
+	OutboundMessageEngagedOpenedID = 4800025
+	// OutboundMessageEngagedSeparateDestination is from fixtures/outbound_messages.
+	OutboundMessageEngagedSeparateDestination = "separate@engaged.test"
+	// OutboundMessageEngagedSeparateID is from fixtures/outbound_messages.
+	OutboundMessageEngagedSeparateID = 4800031
+	// OutboundMessageEngagedStampedDestination is from fixtures/outbound_messages.
+	OutboundMessageEngagedStampedDestination = "stamped@engaged.test"
+	// OutboundMessageEngagedStampedID is from fixtures/outbound_messages.
+	OutboundMessageEngagedStampedID = 4800024
+	// OutboundMessageEngagedWelcomedDestination is from fixtures/outbound_messages.
+	OutboundMessageEngagedWelcomedDestination = "welcomed@engaged.test"
+	// OutboundMessageEngagedWelcomedID is from fixtures/outbound_messages.
+	OutboundMessageEngagedWelcomedID = 4800027
 	// OutboundMessageErasableAnonymousDestination is from fixtures/outbound_messages.
 	OutboundMessageErasableAnonymousDestination = "erin@initech.test"
 	// OutboundMessageErasableAnonymousID is from fixtures/outbound_messages.
@@ -19885,6 +20021,10 @@ const (
 	OutboundMessageHoldingEthanSkippedDestination = "ethan@holding.test"
 	// OutboundMessageHoldingEthanSkippedID is from fixtures/outbound_messages.
 	OutboundMessageHoldingEthanSkippedID = 974110
+	// OutboundMessageHookDeliveredDestination is from fixtures/outbound_messages.
+	OutboundMessageHookDeliveredDestination = "alice@example.com"
+	// OutboundMessageHookDeliveredID is from fixtures/outbound_messages.
+	OutboundMessageHookDeliveredID = 4800050
 	// OutboundMessageInflightClaimDestination is from fixtures/outbound_messages.
 	OutboundMessageInflightClaimDestination = "inflight@example.com"
 	// OutboundMessageInflightClaimID is from fixtures/outbound_messages.
@@ -19937,6 +20077,14 @@ const (
 	OutboundMessageKickoffBeaID = 4658000
 	// OutboundMessageKickoffBeaSubject is from fixtures/outbound_messages.
 	OutboundMessageKickoffBeaSubject = "Hello"
+	// OutboundMessageLeavingErasedDestination is from fixtures/outbound_messages.
+	OutboundMessageLeavingErasedDestination = "erased@leaving.test"
+	// OutboundMessageLeavingErasedID is from fixtures/outbound_messages.
+	OutboundMessageLeavingErasedID = 4800052
+	// OutboundMessageLeavingLeftDestination is from fixtures/outbound_messages.
+	OutboundMessageLeavingLeftDestination = "left@leaving.test"
+	// OutboundMessageLeavingLeftID is from fixtures/outbound_messages.
+	OutboundMessageLeavingLeftID = 4800051
 	// OutboundMessageLedgerAutomationEmailBoDestination is from fixtures/outbound_messages.
 	OutboundMessageLedgerAutomationEmailBoDestination = "bo@ledger.test"
 	// OutboundMessageLedgerAutomationEmailBoID is from fixtures/outbound_messages.
@@ -20045,10 +20193,30 @@ const (
 	OutboundMessageRazedBroadcastID = 902200
 	// OutboundMessageRazedBroadcastSubject is from fixtures/outbound_messages.
 	OutboundMessageRazedBroadcastSubject = "Razed launch news"
+	// OutboundMessageReaderMailEnrolledDestination is from fixtures/outbound_messages.
+	OutboundMessageReaderMailEnrolledDestination = "enrolled@readermail.test"
+	// OutboundMessageReaderMailEnrolledID is from fixtures/outbound_messages.
+	OutboundMessageReaderMailEnrolledID = 4800040
 	// OutboundMessageReaderMailReaderDestination is from fixtures/outbound_messages.
 	OutboundMessageReaderMailReaderDestination = "reader@readermail.test"
 	// OutboundMessageReaderMailReaderID is from fixtures/outbound_messages.
 	OutboundMessageReaderMailReaderID = 1000400
+	// OutboundMessageScannedClickerDestination is from fixtures/outbound_messages.
+	OutboundMessageScannedClickerDestination = "clicker@scanned.test"
+	// OutboundMessageScannedClickerID is from fixtures/outbound_messages.
+	OutboundMessageScannedClickerID = 4800028
+	// OutboundMessageScannedFirstDestination is from fixtures/outbound_messages.
+	OutboundMessageScannedFirstDestination = "one@scanned.test"
+	// OutboundMessageScannedFirstID is from fixtures/outbound_messages.
+	OutboundMessageScannedFirstID = 4800017
+	// OutboundMessageScannedMovedDestination is from fixtures/outbound_messages.
+	OutboundMessageScannedMovedDestination = "before@scanned.test"
+	// OutboundMessageScannedMovedID is from fixtures/outbound_messages.
+	OutboundMessageScannedMovedID = 4800029
+	// OutboundMessageScannedSecondDestination is from fixtures/outbound_messages.
+	OutboundMessageScannedSecondDestination = "two@scanned.test"
+	// OutboundMessageScannedSecondID is from fixtures/outbound_messages.
+	OutboundMessageScannedSecondID = 4800018
 	// OutboundMessageSesAliceDestination is from fixtures/outbound_messages.
 	OutboundMessageSesAliceDestination = "alice@example.com"
 	// OutboundMessageSesAliceEventPublishingDestination is from fixtures/outbound_messages.
@@ -20083,6 +20251,18 @@ const (
 	OutboundMessageSqConfirmerRefusedTrackingDestination = "refused.tracking@sqconfirmer.test"
 	// OutboundMessageSqConfirmerRefusedTrackingID is from fixtures/outbound_messages.
 	OutboundMessageSqConfirmerRefusedTrackingID = 974094
+	// OutboundMessageSqConsentDeniedReaderDestination is from fixtures/outbound_messages.
+	OutboundMessageSqConsentDeniedReaderDestination = "reader@sqconsentdenied.test"
+	// OutboundMessageSqConsentDeniedReaderID is from fixtures/outbound_messages.
+	OutboundMessageSqConsentDeniedReaderID = 4800020
+	// OutboundMessageSqConsentGrantedReaderDestination is from fixtures/outbound_messages.
+	OutboundMessageSqConsentGrantedReaderDestination = "reader@sqconsentgranted.test"
+	// OutboundMessageSqConsentGrantedReaderID is from fixtures/outbound_messages.
+	OutboundMessageSqConsentGrantedReaderID = 4800022
+	// OutboundMessageSqLinkIdRefusedDestination is from fixtures/outbound_messages.
+	OutboundMessageSqLinkIdRefusedDestination = "refused@sqlinkid.test"
+	// OutboundMessageSqLinkIdRefusedID is from fixtures/outbound_messages.
+	OutboundMessageSqLinkIdRefusedID = 4800030
 	// OutboundMessageSqLinkIdTrackedDestination is from fixtures/outbound_messages.
 	OutboundMessageSqLinkIdTrackedDestination = "reader@sqlinkid.test"
 	// OutboundMessageSqLinkIdTrackedID is from fixtures/outbound_messages.
@@ -20123,6 +20303,10 @@ const (
 	OutboundMessageTrackingWithdrawnDestination = "withdrawn@acme.example"
 	// OutboundMessageTrackingWithdrawnID is from fixtures/outbound_messages.
 	OutboundMessageTrackingWithdrawnID = 5704
+	// OutboundMessageTurnedUsageDestination is from fixtures/outbound_messages.
+	OutboundMessageTurnedUsageDestination = "usage@turned.test"
+	// OutboundMessageTurnedUsageID is from fixtures/outbound_messages.
+	OutboundMessageTurnedUsageID = 4800011
 	// OutboundMessageUmbrellaTrackedDestination is from fixtures/outbound_messages.
 	OutboundMessageUmbrellaTrackedDestination = "tracked@umbrella.test"
 	// OutboundMessageUmbrellaTrackedID is from fixtures/outbound_messages.
@@ -20923,6 +21107,12 @@ const (
 	QuahogID = 92
 	// QuahogName is from fixtures/workspaces.
 	QuahogName = "Quahog"
+	// QueuedCollectKey is from fixtures/workspaces.
+	QueuedCollectKey = "omck_test_queued_collect_key"
+	// QueuedID is from fixtures/workspaces.
+	QueuedID = 4800013
+	// QueuedName is from fixtures/workspaces.
+	QueuedName = "Queued"
 	// QuietCollectKey is from fixtures/workspaces.
 	QuietCollectKey = "omck_test_quiet_collect_key"
 	// QuietID is from fixtures/workspaces.
@@ -21161,6 +21351,20 @@ const (
 	RefusedID = 980040
 	// RefusedName is from fixtures/workspaces.
 	RefusedName = "Refused"
+	// RelayworksCollectKey is from fixtures/workspaces.
+	RelayworksCollectKey = "omck_test_relayworks_collect_key"
+	// RelayworksID is from fixtures/workspaces.
+	RelayworksID = 4800000
+	// RelayworksName is from fixtures/workspaces.
+	RelayworksName = "Relayworks"
+	// RelayworksOwnerEmail is from fixtures/users.
+	RelayworksOwnerEmail = "reva@relayworks.test"
+	// RelayworksOwnerID is from fixtures/users.
+	RelayworksOwnerID = 4800000
+	// RelayworksOwnerName is from fixtures/users.
+	RelayworksOwnerName = "Reva"
+	// RelayworksOwnerPassword is from fixtures/users.
+	RelayworksOwnerPassword = "password"
 	// RenewalCollectKey is from fixtures/workspaces.
 	RenewalCollectKey = "omck_test_renewal_collect_key"
 	// RenewalID is from fixtures/workspaces.
@@ -21211,6 +21415,12 @@ const (
 	RestingID = 930500
 	// RestingName is from fixtures/workspaces.
 	RestingName = "Resting"
+	// RestoredCollectKey is from fixtures/workspaces.
+	RestoredCollectKey = "omck_test_restored_collect_key"
+	// RestoredID is from fixtures/workspaces.
+	RestoredID = 4800011
+	// RestoredName is from fixtures/workspaces.
+	RestoredName = "Restored"
 	// RetiredCollectKey is from fixtures/workspaces.
 	RetiredCollectKey = "omck_test_retired_collect_key"
 	// RetiredID is from fixtures/workspaces.
@@ -21707,6 +21917,12 @@ const (
 	SandboxID = 23
 	// SandboxName is from fixtures/workspaces.
 	SandboxName = "Sandbox"
+	// ScannedCollectKey is from fixtures/workspaces.
+	ScannedCollectKey = "omck_test_scanned_collect_key"
+	// ScannedID is from fixtures/workspaces.
+	ScannedID = 4800015
+	// ScannedName is from fixtures/workspaces.
+	ScannedName = "Scanned"
 	// ScheduledCollectKey is from fixtures/workspaces.
 	ScheduledCollectKey = "omck_test_scheduled_collect_key"
 	// ScheduledID is from fixtures/workspaces.
@@ -26131,6 +26347,26 @@ const (
 	TopicLacunaTelegramID = 960150
 	// TopicLacunaTelegramName is from fixtures/topics.
 	TopicLacunaTelegramName = "Telegram news"
+	// TopicLeavingNewsID is from fixtures/topics.
+	TopicLeavingNewsID = 4800005
+	// TopicLeavingNewsName is from fixtures/topics.
+	TopicLeavingNewsName = "News"
+	// TopicLeavingOffersID is from fixtures/topics.
+	TopicLeavingOffersID = 4800001
+	// TopicLeavingOffersName is from fixtures/topics.
+	TopicLeavingOffersName = "Offers"
+	// TopicLeavingSpringID is from fixtures/topics.
+	TopicLeavingSpringID = 4800003
+	// TopicLeavingSpringName is from fixtures/topics.
+	TopicLeavingSpringName = "Spring offers"
+	// TopicLeavingUpdatesID is from fixtures/topics.
+	TopicLeavingUpdatesID = 4800002
+	// TopicLeavingUpdatesName is from fixtures/topics.
+	TopicLeavingUpdatesName = "Updates"
+	// TopicLeavingWinterID is from fixtures/topics.
+	TopicLeavingWinterID = 4800004
+	// TopicLeavingWinterName is from fixtures/topics.
+	TopicLeavingWinterName = "Winter offers"
 	// TopicProductUpdatesID is from fixtures/topics.
 	TopicProductUpdatesID = 2
 	// TopicProductUpdatesName is from fixtures/topics.
@@ -26497,6 +26733,18 @@ const (
 	TrailOwnerTessPassword = "password"
 	// TrailTessMembershipID is from fixtures/memberships.
 	TrailTessMembershipID = 975010
+	// TurnedBackCollectKey is from fixtures/workspaces.
+	TurnedBackCollectKey = "omck_test_turnedback_collect_key"
+	// TurnedBackID is from fixtures/workspaces.
+	TurnedBackID = 4800012
+	// TurnedBackName is from fixtures/workspaces.
+	TurnedBackName = "TurnedBack"
+	// TurnedCollectKey is from fixtures/workspaces.
+	TurnedCollectKey = "omck_test_turned_collect_key"
+	// TurnedID is from fixtures/workspaces.
+	TurnedID = 4800010
+	// TurnedName is from fixtures/workspaces.
+	TurnedName = "Turned"
 	// TwinrouteCollectKey is from fixtures/workspaces.
 	TwinrouteCollectKey = "omck_test_twinroute_collect_key"
 	// TwinrouteID is from fixtures/workspaces.

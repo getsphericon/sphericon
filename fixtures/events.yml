@@ -11254,3 +11254,437 @@
   action: source_onboarding
   occurred_at: '{{daysAgo 14}}'
   created_at: '{{daysAgo 14}}'
+# Relayworks: four soft bounces of one mailbox over four days, one short of a Soft bounce run.
+- id: 4800000
+  email: mailbox-full@example.com
+  action: email.bounced
+  properties: '{"bounceKind":"soft","statusCode":"4.2.2","provider":"postmark"}'
+  email_run_at: '2026-01-01 12:00:00'
+  workspace_id: 4800000
+  occurred_at: '2026-01-01 12:00:00'
+  created_at: '2026-01-01 12:00:00'
+- id: 4800001
+  email: mailbox-full@example.com
+  action: email.bounced
+  properties: '{"bounceKind":"soft","statusCode":"4.2.2","provider":"postmark"}'
+  email_run_at: '2026-01-02 12:00:00'
+  workspace_id: 4800000
+  occurred_at: '2026-01-02 12:00:00'
+  created_at: '2026-01-02 12:00:00'
+- id: 4800002
+  email: mailbox-full@example.com
+  action: email.bounced
+  properties: '{"bounceKind":"soft","statusCode":"4.2.2","provider":"postmark"}'
+  email_run_at: '2026-01-03 12:00:00'
+  workspace_id: 4800000
+  occurred_at: '2026-01-03 12:00:00'
+  created_at: '2026-01-03 12:00:00'
+- id: 4800003
+  email: mailbox-full@example.com
+  action: email.bounced
+  properties: '{"bounceKind":"soft","statusCode":"4.2.2","provider":"postmark"}'
+  email_run_at: '2026-01-04 12:00:00'
+  workspace_id: 4800000
+  occurred_at: '2026-01-04 12:00:00'
+  created_at: '2026-01-04 12:00:00'
+# Relayworks: a person's and a machine's email.opened (tracking_machine_test).
+- id: 4800004
+  email: reader@example.com
+  action: email.opened
+  properties: '{}'
+  machine: false
+  workspace_id: 4800000
+  occurred_at: '2026-01-01 12:00:00'
+  created_at: '2026-01-01 12:00:00'
+- id: 4800005
+  email: reader@example.com
+  action: email.opened
+  properties: '{"machine":true}'
+  machine: true
+  workspace_id: 4800000
+  occurred_at: '2026-01-01 12:00:00'
+  created_at: '2026-01-01 12:00:00'
+# The opens and clicks already recorded of the tracking tests' messages (internal/api/tracking).
+- id: 4800010
+  email: usage@turned.test
+  action: email.opened
+  properties: '{"channel":"email","machine":false,"outboundMessageId":4800011,"broadcastId":4800010}'
+  machine: false
+  broadcast_id: 4800010
+  workspace_id: 4800010
+  occurred_at: '{{hoursAgo 1}}'
+  created_at: '{{hoursAgo 1}}'
+- id: 4800011
+  email: usage@turned.test
+  action: email.opened
+  properties: '{"channel":"email","machine":true,"outboundMessageId":4800011,"broadcastId":4800010}'
+  machine: true
+  broadcast_id: 4800010
+  workspace_id: 4800010
+  occurred_at: '{{hoursAgo 1}}'
+  created_at: '{{hoursAgo 1}}'
+- id: 4800012
+  email: one@scanned.test
+  action: email.opened
+  properties: '{"channel":"email","machine":true,"outboundMessageId":4800017,"broadcastId":4800015}'
+  machine: true
+  broadcast_id: 4800015
+  workspace_id: 4800015
+  occurred_at: '{{hoursAgo 1}}'
+  created_at: '{{hoursAgo 1}}'
+- id: 4800013
+  email: two@scanned.test
+  action: email.opened
+  properties: '{"channel":"email","machine":true,"outboundMessageId":4800018,"broadcastId":4800015}'
+  machine: true
+  broadcast_id: 4800015
+  workspace_id: 4800015
+  occurred_at: '{{hoursAgo 1}}'
+  created_at: '{{hoursAgo 1}}'
+- id: 4800014
+  email: receipt@scanned.test
+  action: email.opened
+  properties: '{"channel":"email","machine":true,"outboundMessageId":4800019}'
+  machine: true
+  workspace_id: 4800015
+  occurred_at: '{{hoursAgo 1}}'
+  created_at: '{{hoursAgo 1}}'
+- id: 4800015
+  email: old@scanned.test
+  action: email.opened
+  properties: '{"channel":"email","machine":true,"outboundMessageId":4800023,"broadcastId":4800016}'
+  machine: true
+  broadcast_id: 4800016
+  workspace_id: 4800015
+  occurred_at: '{{daysAgo 400}}'
+  created_at: '{{daysAgo 400}}'
+- id: 4800016
+  email: opened@engaged.test
+  action: email.opened
+  properties: '{"channel":"email","machine":false,"outboundMessageId":4800025,"broadcastId":4800017}'
+  machine: false
+  broadcast_id: 4800017
+  workspace_id: 4800016
+  occurred_at: '2026-01-01 12:00:00'
+  created_at: '2026-01-01 12:00:00'
+- id: 4800017
+  email: clicked@engaged.test
+  action: message.clicked
+  properties: '{"channel":"email","machine":false,"outboundMessageId":4800026,"broadcastId":4800018,"url":"https://dest.test/a"}'
+  machine: false
+  broadcast_id: 4800018
+  url: 'https://dest.test/a'
+  workspace_id: 4800016
+  occurred_at: '2026-01-01 12:00:00'
+  created_at: '2026-01-01 12:00:00'
+- id: 4800018
+  email: welcomed@engaged.test
+  action: email.opened
+  properties: '{"channel":"email","machine":false,"outboundMessageId":4800027,"automationId":4800016,"automationVersion":1,"automationStepId":"00000000-0000-4000-8000-000004800000"}'
+  machine: false
+  automation_id: 4800016
+  automation_version_id: 4800016
+  automation_step_id: '00000000-0000-4000-8000-000004800000'
+  workspace_id: 4800016
+  occurred_at: '{{hoursAgo 1}}'
+  created_at: '{{hoursAgo 1}}'
+- id: 4800019
+  email: welcomed@engaged.test
+  action: email.opened
+  properties: '{"channel":"email","machine":false,"outboundMessageId":4800027,"automationId":4800016,"automationVersion":1,"automationStepId":"00000000-0000-4000-8000-000004800000"}'
+  machine: false
+  automation_id: 4800016
+  automation_version_id: 4800016
+  automation_step_id: '00000000-0000-4000-8000-000004800000'
+  workspace_id: 4800016
+  occurred_at: '{{hoursAgo 1}}'
+  created_at: '{{hoursAgo 1}}'
+- id: 4800020
+  email: welcomed@engaged.test
+  action: message.clicked
+  properties: '{"channel":"email","machine":false,"outboundMessageId":4800027,"automationId":4800016,"automationVersion":1,"automationStepId":"00000000-0000-4000-8000-000004800000","url":"https://dest.test/a"}'
+  machine: false
+  automation_id: 4800016
+  automation_version_id: 4800016
+  automation_step_id: '00000000-0000-4000-8000-000004800000'
+  url: 'https://dest.test/a'
+  workspace_id: 4800016
+  occurred_at: '{{hoursAgo 1}}'
+  created_at: '{{hoursAgo 1}}'
+- id: 4800021
+  email: welcomed@engaged.test
+  action: message.clicked
+  properties: '{"channel":"email","machine":false,"outboundMessageId":4800027,"automationId":4800016,"automationVersion":1,"automationStepId":"00000000-0000-4000-8000-000004800000","url":"https://dest.test/b"}'
+  machine: false
+  automation_id: 4800016
+  automation_version_id: 4800016
+  automation_step_id: '00000000-0000-4000-8000-000004800000'
+  url: 'https://dest.test/b'
+  workspace_id: 4800016
+  occurred_at: '{{hoursAgo 1}}'
+  created_at: '{{hoursAgo 1}}'
+- id: 4800022
+  email: separate@engaged.test
+  action: email.opened
+  properties: '{"channel":"email","machine":true,"outboundMessageId":4800031,"automationId":4800017,"automationVersion":1,"automationStepId":"00000000-0000-4000-8000-000004800000"}'
+  machine: true
+  automation_id: 4800017
+  automation_version_id: 4800017
+  automation_step_id: '00000000-0000-4000-8000-000004800000'
+  workspace_id: 4800016
+  occurred_at: '{{hoursAgo 1}}'
+  created_at: '{{hoursAgo 1}}'
+- id: 4800023
+  email: separate@engaged.test
+  action: email.opened
+  properties: '{"channel":"email","machine":true,"outboundMessageId":4800031,"automationId":4800017,"automationVersion":1,"automationStepId":"00000000-0000-4000-8000-000004800000"}'
+  machine: true
+  automation_id: 4800017
+  automation_version_id: 4800017
+  automation_step_id: '00000000-0000-4000-8000-000004800000'
+  workspace_id: 4800016
+  occurred_at: '{{hoursAgo 1}}'
+  created_at: '{{hoursAgo 1}}'
+- id: 4800024
+  email: separate@engaged.test
+  action: email.opened
+  properties: '{"channel":"email","machine":false,"outboundMessageId":4800031,"automationId":4800017,"automationVersion":1,"automationStepId":"00000000-0000-4000-8000-000004800000"}'
+  machine: false
+  automation_id: 4800017
+  automation_version_id: 4800017
+  automation_step_id: '00000000-0000-4000-8000-000004800000'
+  workspace_id: 4800016
+  occurred_at: '{{hoursAgo 1}}'
+  created_at: '{{hoursAgo 1}}'
+- id: 4800025
+  email: separate@engaged.test
+  action: message.clicked
+  properties: '{"channel":"email","machine":false,"outboundMessageId":4800031,"automationId":4800017,"automationVersion":1,"automationStepId":"00000000-0000-4000-8000-000004800000","url":"https://dest.test/a"}'
+  machine: false
+  automation_id: 4800017
+  automation_version_id: 4800017
+  automation_step_id: '00000000-0000-4000-8000-000004800000'
+  url: 'https://dest.test/a'
+  workspace_id: 4800016
+  occurred_at: '{{hoursAgo 1}}'
+  created_at: '{{hoursAgo 1}}'
+- id: 4800026
+  email: separate@engaged.test
+  action: message.clicked
+  properties: '{"channel":"email","machine":true,"outboundMessageId":4800031,"automationId":4800017,"automationVersion":1,"automationStepId":"00000000-0000-4000-8000-000004800000","url":"https://dest.test/b"}'
+  machine: true
+  automation_id: 4800017
+  automation_version_id: 4800017
+  automation_step_id: '00000000-0000-4000-8000-000004800000'
+  url: 'https://dest.test/b'
+  workspace_id: 4800016
+  occurred_at: '{{hoursAgo 1}}'
+  created_at: '{{hoursAgo 1}}'
+- id: 4800027
+  contact_id: 4800028
+  email: clicker@scanned.test
+  action: message.clicked
+  properties: '{"channel":"email","machine":false,"outboundMessageId":4800028,"url":"https://dest.test/b"}'
+  machine: false
+  url: 'https://dest.test/b'
+  workspace_id: 4800015
+  occurred_at: '{{hoursAgo 1}}'
+  created_at: '{{hoursAgo 1}}'
+- id: 4800028
+  contact_id: 4800040
+  email: enrolled@readermail.test
+  action: email.opened
+  properties: '{"channel":"email","machine":false,"outboundMessageId":4800040,"automationId":4800040,"automationVersion":1,"automationStepId":"00000000-0000-4000-8000-000004800000"}'
+  machine: false
+  automation_id: 4800040
+  automation_version_id: 4800040
+  automation_step_id: '00000000-0000-4000-8000-000004800000'
+  workspace_id: 1000400
+  occurred_at: '{{hoursAgo 1}}'
+  created_at: '{{hoursAgo 1}}'
+# Relayworks' earlier bounces and rejections: the run and the repeats the next callback adds to (internal/api/hooks).
+- id: 4800040
+  email: run@example.com
+  action: email.bounced
+  properties: '{"bounceKind":"soft","statusCode":"4.2.2","provider":"ses"}'
+  email_run_at: '{{daysAgo 8}}'
+  workspace_id: 4800000
+  occurred_at: '{{daysAgo 8}}'
+  created_at: '{{daysAgo 8}}'
+- id: 4800041
+  email: run@example.com
+  action: email.bounced
+  properties: '{"bounceKind":"soft","statusCode":"4.2.2","provider":"ses"}'
+  email_run_at: '{{daysAgo 6}}'
+  workspace_id: 4800000
+  occurred_at: '{{daysAgo 6}}'
+  created_at: '{{daysAgo 6}}'
+- id: 4800042
+  email: run@example.com
+  action: email.bounced
+  properties: '{"bounceKind":"soft","statusCode":"4.2.2","provider":"ses"}'
+  email_run_at: '{{daysAgo 4}}'
+  workspace_id: 4800000
+  occurred_at: '{{daysAgo 4}}'
+  created_at: '{{daysAgo 4}}'
+- id: 4800043
+  email: run@example.com
+  action: email.bounced
+  properties: '{"bounceKind":"soft","statusCode":"4.2.2","provider":"ses"}'
+  email_run_at: '{{daysAgo 2}}'
+  workspace_id: 4800000
+  occurred_at: '{{daysAgo 2}}'
+  created_at: '{{daysAgo 2}}'
+- id: 4800050
+  email: repeat-571@example.com
+  action: email.bounced
+  properties: '{"bounceKind":"sender","statusCode":"5.7.1","provider":"postmark"}'
+  workspace_id: 4800000
+  occurred_at: '{{daysAgo 8}}'
+  created_at: '{{daysAgo 8}}'
+- id: 4800051
+  email: repeat-571@example.com
+  action: email.bounced
+  properties: '{"bounceKind":"sender","statusCode":"5.7.1","provider":"postmark"}'
+  workspace_id: 4800000
+  occurred_at: '{{daysAgo 6}}'
+  created_at: '{{daysAgo 6}}'
+- id: 4800052
+  email: repeat-571@example.com
+  action: email.bounced
+  properties: '{"bounceKind":"sender","statusCode":"5.7.1","provider":"postmark"}'
+  workspace_id: 4800000
+  occurred_at: '{{daysAgo 4}}'
+  created_at: '{{daysAgo 4}}'
+- id: 4800053
+  email: repeat-571@example.com
+  action: email.bounced
+  properties: '{"bounceKind":"sender","statusCode":"5.7.1","provider":"postmark"}'
+  workspace_id: 4800000
+  occurred_at: '{{daysAgo 2}}'
+  created_at: '{{daysAgo 2}}'
+- id: 4800054
+  email: repeat-423@example.com
+  action: email.bounced
+  properties: '{"bounceKind":"sender","statusCode":"4.2.3","provider":"postmark"}'
+  workspace_id: 4800000
+  occurred_at: '{{daysAgo 8}}'
+  created_at: '{{daysAgo 8}}'
+- id: 4800055
+  email: repeat-423@example.com
+  action: email.bounced
+  properties: '{"bounceKind":"sender","statusCode":"4.2.3","provider":"postmark"}'
+  workspace_id: 4800000
+  occurred_at: '{{daysAgo 6}}'
+  created_at: '{{daysAgo 6}}'
+- id: 4800056
+  email: repeat-423@example.com
+  action: email.bounced
+  properties: '{"bounceKind":"sender","statusCode":"4.2.3","provider":"postmark"}'
+  workspace_id: 4800000
+  occurred_at: '{{daysAgo 4}}'
+  created_at: '{{daysAgo 4}}'
+- id: 4800057
+  email: repeat-423@example.com
+  action: email.bounced
+  properties: '{"bounceKind":"sender","statusCode":"4.2.3","provider":"postmark"}'
+  workspace_id: 4800000
+  occurred_at: '{{daysAgo 2}}'
+  created_at: '{{daysAgo 2}}'
+- id: 4800060
+  email: preview@example.com
+  action: email.bounced
+  properties: '{"bounceKind":"soft","statusCode":"4.2.2","provider":"ses"}'
+  email_run_at: '{{daysAgo 8}}'
+  workspace_id: 4800000
+  occurred_at: '{{daysAgo 8}}'
+  created_at: '{{daysAgo 8}}'
+- id: 4800061
+  email: preview@example.com
+  action: email.bounced
+  properties: '{"bounceKind":"soft","statusCode":"4.2.2","provider":"ses"}'
+  email_run_at: '{{daysAgo 6}}'
+  workspace_id: 4800000
+  occurred_at: '{{daysAgo 6}}'
+  created_at: '{{daysAgo 6}}'
+- id: 4800062
+  email: preview@example.com
+  action: email.bounced
+  properties: '{"bounceKind":"soft","statusCode":"4.2.2","provider":"ses"}'
+  email_run_at: '{{daysAgo 4}}'
+  workspace_id: 4800000
+  occurred_at: '{{daysAgo 4}}'
+  created_at: '{{daysAgo 4}}'
+- id: 4800063
+  email: policy@example.com
+  action: email.bounced
+  properties: '{"bounceKind":"soft","statusCode":"4.2.2","provider":"ses"}'
+  email_run_at: '{{daysAgo 8}}'
+  workspace_id: 4800000
+  occurred_at: '{{daysAgo 8}}'
+  created_at: '{{daysAgo 8}}'
+- id: 4800064
+  email: policy@example.com
+  action: email.bounced
+  properties: '{"bounceKind":"soft","statusCode":"4.2.2","provider":"ses"}'
+  email_run_at: '{{daysAgo 6}}'
+  workspace_id: 4800000
+  occurred_at: '{{daysAgo 6}}'
+  created_at: '{{daysAgo 6}}'
+- id: 4800065
+  email: policy@example.com
+  action: email.bounced
+  properties: '{"bounceKind":"soft","statusCode":"4.2.2","provider":"ses"}'
+  email_run_at: '{{daysAgo 4}}'
+  workspace_id: 4800000
+  occurred_at: '{{daysAgo 4}}'
+  created_at: '{{daysAgo 4}}'
+- id: 4800066
+  email: policy@example.com
+  action: email.bounced
+  properties: '{"bounceKind":"soft","statusCode":"4.2.2","provider":"ses"}'
+  email_run_at: '{{daysAgo 2}}'
+  workspace_id: 4800000
+  occurred_at: '{{daysAgo 2}}'
+  created_at: '{{daysAgo 2}}'
+- id: 4800067
+  email: subtype@example.com
+  action: email.bounced
+  properties: '{"bounceKind":"soft","statusCode":"4.2.2","provider":"ses"}'
+  email_run_at: '{{daysAgo 8}}'
+  workspace_id: 4800000
+  occurred_at: '{{daysAgo 8}}'
+  created_at: '{{daysAgo 8}}'
+- id: 4800068
+  email: subtype@example.com
+  action: email.bounced
+  properties: '{"bounceKind":"soft","statusCode":"4.2.2","provider":"ses"}'
+  email_run_at: '{{daysAgo 6}}'
+  workspace_id: 4800000
+  occurred_at: '{{daysAgo 6}}'
+  created_at: '{{daysAgo 6}}'
+- id: 4800069
+  email: subtype@example.com
+  action: email.bounced
+  properties: '{"bounceKind":"soft","statusCode":"4.2.2","provider":"ses"}'
+  email_run_at: '{{daysAgo 4}}'
+  workspace_id: 4800000
+  occurred_at: '{{daysAgo 4}}'
+  created_at: '{{daysAgo 4}}'
+- id: 4800070
+  email: subtype@example.com
+  action: email.bounced
+  properties: '{"bounceKind":"soft","statusCode":"4.2.2","provider":"ses"}'
+  email_run_at: '{{daysAgo 2}}'
+  workspace_id: 4800000
+  occurred_at: '{{daysAgo 2}}'
+  created_at: '{{daysAgo 2}}'
+# Stark's RudderStack source took these before (internal/api/sources).
+- id: 4800072
+  visitor_id: two-sources-device
+  event_source_id: 3
+  event_source_input_id: 3
+  action: Pricing Viewed
+  workspace_id: 87
+  occurred_at: '2026-12-01 00:00:00'
+  created_at: '2026-12-01 00:00:00'

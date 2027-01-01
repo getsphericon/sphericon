@@ -33,9 +33,9 @@ func TestBroadcastReportCountsTheDeliveryResult(t *testing.T) {
 
 	stats := broadcastStats(t, env)
 
-	assert.EqualValues(t, 3, stats.DeliveredCount)
-	assert.EqualValues(t, 1, stats.BouncedCount)
-	assert.EqualValues(t, 1, stats.ComplainedCount)
+	assert.Equal(t, int32(3), stats.DeliveredCount)
+	assert.Equal(t, int32(1), stats.BouncedCount)
+	assert.Equal(t, int32(1), stats.ComplainedCount)
 }
 
 func TestExternalBroadcastReportCountsTheDeliveryResult(t *testing.T) {
@@ -45,21 +45,23 @@ func TestExternalBroadcastReportCountsTheDeliveryResult(t *testing.T) {
 	res, err := c.EmailBroadcastsReport(t.Context(), externalapi.EmailBroadcastsReportParams{BroadcastID: testhelper.EID[externalapi.EntityID](fixtures.BroadcastSentID)})
 	require.NoError(t, err)
 	r := res
-	assert.EqualValues(t, 3, r.DeliveredCount.Value)
-	assert.EqualValues(t, 1, r.BouncedCount.Value)
-	assert.EqualValues(t, 1, r.ComplainedCount.Value)
+	assert.Equal(t, int32(3), r.DeliveredCount.Value)
+	assert.Equal(t, int32(1), r.BouncedCount.Value)
+	assert.Equal(t, int32(1), r.ComplainedCount.Value)
 }
 
 func TestAutomationReportCountsTheDeliveryResult(t *testing.T) {
 	env := testhelper.Setup(t)
-	trackingGet(t, env, openPath(t, env, fixtures.OutboundMessageAutomationTrackedID))
+	pixel := openPath(t, env, fixtures.OutboundMessageAutomationTrackedID)
 
-	email := automationEmailFigures(t, automationReport(t, env, fixtures.AutomationWelcomeSeriesID))
+	trackingGet(t, env, pixel)
 
-	assert.EqualValues(t, 1, email.Opens.Value)
+	email := automationEmailFigures(t, automationReport(t, env, fixtures.AcmeID, fixtures.AutomationWelcomeSeriesID))
+
+	assert.Equal(t, 1, email.Opens)
 	// Two messages of the Automation: both delivered, one bounced, one complained. The other
 	// Automation's message is not its figure.
-	assert.EqualValues(t, 2, email.Delivered)
-	assert.EqualValues(t, 1, email.Bounced)
-	assert.EqualValues(t, 1, email.Complained)
+	assert.Equal(t, 2, email.Delivered)
+	assert.Equal(t, 1, email.Bounced)
+	assert.Equal(t, 1, email.Complained)
 }

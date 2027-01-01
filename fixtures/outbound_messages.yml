@@ -11523,3 +11523,388 @@
   workspace_id: 4658000
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+# The messages the tracking tests start from: sent, and already opened, clicked or withdrawn (internal/api/tracking).
+- id: 4800010
+  kind: broadcast
+  idempotency_key: 'tracking:4800010'
+  channel: email
+  destination: reader@turned.test
+  delivery_state: sent
+  tracked: true
+  sent_at: '{{hoursAgo 1}}'
+  claimed_at: '{{hoursAgo 1}}'
+  sending_source: broadcasts
+  broadcast_id: 4800010
+  broadcast_recipient_id: 4800010
+  contact_id: 4800010
+  opened_at: '{{hoursAgo 1}}'
+  workspace_id: 4800010
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 4800011 # fixture: OutboundMessageTurnedUsage
+  kind: broadcast
+  idempotency_key: 'tracking:4800011'
+  channel: email
+  destination: usage@turned.test
+  delivery_state: sent
+  tracked: true
+  sent_at: '{{hoursAgo 1}}'
+  claimed_at: '{{hoursAgo 1}}'
+  sending_source: broadcasts
+  broadcast_id: 4800010
+  broadcast_recipient_id: 4800011
+  opened_at: '{{hoursAgo 1}}'
+  workspace_id: 4800010
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 4800012
+  kind: broadcast
+  idempotency_key: 'tracking:4800012'
+  channel: email
+  destination: reader@restored.test
+  delivery_state: sent
+  tracked: true
+  sent_at: '{{hoursAgo 1}}'
+  claimed_at: '{{hoursAgo 1}}'
+  sending_source: broadcasts
+  broadcast_id: 4800011
+  broadcast_recipient_id: 4800012
+  workspace_id: 4800011
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 4800013
+  kind: broadcast
+  idempotency_key: 'tracking:4800013'
+  channel: email
+  destination: usage@restored.test
+  delivery_state: sent
+  tracked: true
+  sent_at: '{{hoursAgo 1}}'
+  claimed_at: '{{hoursAgo 1}}'
+  sending_source: broadcasts
+  broadcast_id: 4800011
+  broadcast_recipient_id: 4800013
+  tracking_withdrawn_at: '{{hoursAgo 1}}'
+  workspace_id: 4800011
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 4800014
+  kind: broadcast
+  idempotency_key: 'tracking:4800014'
+  channel: email
+  destination: usage@reverted.test
+  delivery_state: sent
+  tracked: true
+  sent_at: '{{hoursAgo 1}}'
+  claimed_at: '{{hoursAgo 1}}'
+  sending_source: broadcasts
+  broadcast_id: 4800012
+  broadcast_recipient_id: 4800014
+  tracking_withdrawn_at: '{{hoursAgo 1}}'
+  workspace_id: 4800012
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 4800015
+  kind: broadcast
+  idempotency_key: 'tracking:4800015'
+  channel: email
+  destination: before@queued.test
+  delivery_state: sent
+  tracked: true
+  sent_at: '{{daysAgo 3}}'
+  claimed_at: '{{daysAgo 3}}'
+  sending_source: broadcasts
+  broadcast_id: 4800013
+  broadcast_recipient_id: 4800015
+  workspace_id: 4800013
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 4800016
+  kind: broadcast
+  idempotency_key: 'tracking:4800016'
+  channel: email
+  destination: after@queued.test
+  delivery_state: sent
+  tracked: true
+  sent_at: '{{hoursAgo 1}}'
+  claimed_at: '{{hoursAgo 1}}'
+  sending_source: broadcasts
+  broadcast_id: 4800013
+  broadcast_recipient_id: 4800016
+  workspace_id: 4800013
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 4800017 # fixture: OutboundMessageScannedFirst
+  kind: broadcast
+  idempotency_key: 'tracking:4800017'
+  channel: email
+  destination: one@scanned.test
+  delivery_state: sent
+  tracked: true
+  sent_at: '{{hoursAgo 1}}'
+  claimed_at: '{{hoursAgo 1}}'
+  sending_source: broadcasts
+  broadcast_id: 4800015
+  broadcast_recipient_id: 4800017
+  workspace_id: 4800015
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 4800018 # fixture: OutboundMessageScannedSecond
+  kind: broadcast
+  idempotency_key: 'tracking:4800018'
+  channel: email
+  destination: two@scanned.test
+  delivery_state: sent
+  tracked: true
+  sent_at: '{{hoursAgo 1}}'
+  claimed_at: '{{hoursAgo 1}}'
+  sending_source: broadcasts
+  broadcast_id: 4800015
+  broadcast_recipient_id: 4800018
+  workspace_id: 4800015
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 4800019
+  kind: transactional
+  idempotency_key: 'tracking:4800019'
+  channel: email
+  destination: receipt@scanned.test
+  delivery_state: sent
+  tracked: true
+  sent_at: '{{hoursAgo 1}}'
+  claimed_at: '{{hoursAgo 1}}'
+  workspace_id: 4800015
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 4800023
+  kind: broadcast
+  idempotency_key: 'tracking:4800023'
+  channel: email
+  destination: old@scanned.test
+  delivery_state: sent
+  tracked: true
+  sent_at: '{{daysAgo 400}}'
+  claimed_at: '{{daysAgo 400}}'
+  sending_source: broadcasts
+  broadcast_id: 4800016
+  broadcast_recipient_id: 4800023
+  workspace_id: 4800015
+  created_at: '{{daysAgo 400}}'
+  updated_at: '{{daysAgo 400}}'
+- id: 4800020 # fixture: OutboundMessageSqConsentDeniedReader
+  kind: transactional
+  idempotency_key: 'tracking:4800020'
+  channel: email
+  destination: reader@sqconsentdenied.test
+  delivery_state: sent
+  tracked: true
+  sent_at: '{{hoursAgo 1}}'
+  claimed_at: '{{hoursAgo 1}}'
+  workspace_id: 1060030
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 4800022 # fixture: OutboundMessageSqConsentGrantedReader
+  kind: transactional
+  idempotency_key: 'tracking:4800022'
+  channel: email
+  destination: reader@sqconsentgranted.test
+  delivery_state: sent
+  tracked: true
+  sent_at: '{{hoursAgo 1}}'
+  claimed_at: '{{hoursAgo 1}}'
+  workspace_id: 1060032
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 4800024 # fixture: OutboundMessageEngagedStamped
+  kind: automation
+  idempotency_key: 'tracking:4800024'
+  channel: email
+  destination: stamped@engaged.test
+  delivery_state: sent
+  tracked: true
+  sent_at: '2026-01-01 11:00:00'
+  claimed_at: '2026-01-01 11:00:00'
+  sending_source: automation
+  automation_id: 4800015
+  automation_version_id: 4800015
+  automation_version_number: 1
+  automation_step_id: '00000000-0000-4000-8000-000004800000'
+  opened_at: '2026-01-01 12:00:00'
+  clicked_at: '2026-01-01 12:00:00'
+  workspace_id: 4800016
+  created_at: '2026-01-01 11:00:00'
+  updated_at: '2026-01-01 11:00:00'
+- id: 4800025 # fixture: OutboundMessageEngagedOpened
+  kind: broadcast
+  idempotency_key: 'tracking:4800025'
+  channel: email
+  destination: opened@engaged.test
+  delivery_state: sent
+  tracked: true
+  sent_at: '2026-01-01 11:00:00'
+  claimed_at: '2026-01-01 11:00:00'
+  sending_source: broadcasts
+  broadcast_id: 4800017
+  broadcast_recipient_id: 4800025
+  opened_at: '2026-01-01 12:00:00'
+  workspace_id: 4800016
+  created_at: '2026-01-01 11:00:00'
+  updated_at: '2026-01-01 11:00:00'
+- id: 4800026 # fixture: OutboundMessageEngagedClicked
+  kind: broadcast
+  idempotency_key: 'tracking:4800026'
+  channel: email
+  destination: clicked@engaged.test
+  delivery_state: sent
+  tracked: true
+  sent_at: '2026-01-01 11:00:00'
+  claimed_at: '2026-01-01 11:00:00'
+  sending_source: broadcasts
+  broadcast_id: 4800018
+  broadcast_recipient_id: 4800026
+  clicked_at: '2026-01-01 12:00:00'
+  workspace_id: 4800016
+  created_at: '2026-01-01 11:00:00'
+  updated_at: '2026-01-01 11:00:00'
+- id: 4800027 # fixture: OutboundMessageEngagedWelcomed
+  kind: automation
+  idempotency_key: 'tracking:4800027'
+  channel: email
+  destination: welcomed@engaged.test
+  delivery_state: sent
+  tracked: true
+  sent_at: '{{hoursAgo 1}}'
+  claimed_at: '{{hoursAgo 1}}'
+  sending_source: automation
+  automation_id: 4800016
+  automation_version_id: 4800016
+  automation_version_number: 1
+  automation_step_id: '00000000-0000-4000-8000-000004800000'
+  workspace_id: 4800016
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 4800029 # fixture: OutboundMessageScannedMoved
+  kind: transactional
+  idempotency_key: 'tracking:4800029'
+  channel: email
+  destination: before@scanned.test
+  delivery_state: sent
+  tracked: true
+  sent_at: '{{hoursAgo 1}}'
+  claimed_at: '{{hoursAgo 1}}'
+  contact_id: 4800021
+  workspace_id: 4800015
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 4800031 # fixture: OutboundMessageEngagedSeparate
+  kind: automation
+  idempotency_key: 'tracking:4800031'
+  channel: email
+  destination: separate@engaged.test
+  delivery_state: sent
+  tracked: true
+  sent_at: '{{hoursAgo 1}}'
+  claimed_at: '{{hoursAgo 1}}'
+  sending_source: automation
+  automation_id: 4800017
+  automation_version_id: 4800017
+  automation_version_number: 1
+  automation_step_id: '00000000-0000-4000-8000-000004800000'
+  workspace_id: 4800016
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 4800028 # fixture: OutboundMessageScannedClicker
+  kind: transactional
+  idempotency_key: 'tracking:4800028'
+  channel: email
+  destination: clicker@scanned.test
+  delivery_state: sent
+  tracked: true
+  sent_at: '{{hoursAgo 1}}'
+  claimed_at: '{{hoursAgo 1}}'
+  contact_id: 4800028
+  workspace_id: 4800015
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 4800030 # fixture: OutboundMessageSqLinkIdRefused
+  kind: transactional
+  idempotency_key: 'tracking:4800030'
+  channel: email
+  destination: refused@sqlinkid.test
+  delivery_state: sent
+  tracked: true
+  sent_at: '{{hoursAgo 1}}'
+  claimed_at: '{{hoursAgo 1}}'
+  contact_id: 4800030
+  workspace_id: 1060020
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 4800040 # fixture: OutboundMessageReaderMailEnrolled
+  kind: automation
+  idempotency_key: 'tracking:4800040'
+  channel: email
+  destination: enrolled@readermail.test
+  delivery_state: sent
+  tracked: true
+  sent_at: '{{hoursAgo 1}}'
+  claimed_at: '{{hoursAgo 1}}'
+  sending_source: automation
+  automation_id: 4800040
+  automation_version_id: 4800040
+  automation_version_number: 1
+  automation_step_id: '00000000-0000-4000-8000-000004800000'
+  contact_id: 4800040
+  opened_at: '{{hoursAgo 1}}'
+  workspace_id: 1000400
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+# Delivered a day before the clock of the hook tests (internal/api/hooks), through Relay A.
+- id: 4800050 # fixture: OutboundMessageHookDelivered
+  kind: transactional
+  idempotency_key: 'transactional:hook-delivered-4800050'
+  channel: email
+  contact_id: 1
+  template_id: 1
+  delivery_state: sent
+  tracked: true
+  sending_domain: codebasics.dev
+  integration_id: 3
+  destination: alice@example.com
+  provider_message_id: 'm-delivered-again'
+  sent_at: '2025-12-31 11:00:00'
+  delivered_at: '2025-12-31 12:00:00'
+  claimed_at: '2025-12-31 11:00:00'
+  workspace_id: 1
+  created_at: '2025-12-31 11:00:00'
+  updated_at: '2025-12-31 12:00:00'
+- id: 4800051 # fixture: OutboundMessageLeavingLeft
+  kind: broadcast
+  idempotency_key: 'tracking:4800051'
+  channel: email
+  destination: left@leaving.test
+  contact_id: 4800050
+  delivery_state: sent
+  tracked: true
+  sent_at: '2026-01-01 11:00:00'
+  claimed_at: '2026-01-01 11:00:00'
+  sending_source: broadcasts
+  broadcast_id: 4800019
+  broadcast_recipient_id: 4800030
+  workspace_id: 4800014
+  created_at: '2026-01-01 11:00:00'
+  updated_at: '2026-01-01 11:00:00'
+- id: 4800052 # fixture: OutboundMessageLeavingErased
+  kind: broadcast
+  idempotency_key: 'tracking:4800052'
+  channel: email
+  destination: erased@leaving.test
+  delivery_state: sent
+  tracked: true
+  sent_at: '2026-01-01 11:00:00'
+  claimed_at: '2026-01-01 11:00:00'
+  sending_source: broadcasts
+  broadcast_id: 4800019
+  broadcast_recipient_id: 4800031
+  workspace_id: 4800014
+  created_at: '2026-01-01 11:00:00'
+  updated_at: '2026-01-01 11:00:00'

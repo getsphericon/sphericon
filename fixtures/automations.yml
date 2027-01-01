@@ -3872,3 +3872,63 @@
   workspace_id: 4600830
   created_at: '{{daysAgo 60}}'
   updated_at: '{{daysAgo 60}}'
+# Automations of the tracking tests' rows.
+- id: 4800015
+  revision: 1
+  name: Stamped
+  public_name: Stamped messages
+  activity_state: active
+  workspace_id: 4800016
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4800016 # fixture: AutomationEngagedWelcomed
+  revision: 1
+  name: Welcomed
+  public_name: Welcomed messages
+  activity_state: active
+  workspace_id: 4800016
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4800017 # fixture: AutomationEngagedSeparate
+  revision: 1
+  name: Separate
+  public_name: Separate messages
+  activity_state: active
+  workspace_id: 4800016
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4800040 # fixture: AutomationReaderMailOnOpen
+  revision: 1
+  name: Enrolled by an open
+  public_name: Enrolled by an open messages
+  activity_state: active
+  workspace_id: 1000400
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4800050 # fixture: AutomationLeavingOffers
+  revision: 1
+  name: Offers follow-up
+  public_name: Offers follow-up messages
+  activity_state: active
+  topic_id: 4800001
+  workspace_id: 4800014
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4800051 # fixture: AutomationLeavingSpring
+  revision: 1
+  name: Spring follow-up
+  public_name: Spring follow-up messages
+  activity_state: paused
+  topic_id: 4800003
+  workspace_id: 4800014
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4800052 # fixture: AutomationLeavingNews
+  revision: 1
+  name: News follow-up
+  public_name: News follow-up messages
+  activity_state: active
+  topic_id: 4800005
+  workspace_id: 4800014
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
