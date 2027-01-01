@@ -1,5 +1,38 @@
 # Changelog
 
+## [0.35.0](https://github.com/getsphericon/sphericon/compare/v0.34.0...v0.35.0) (2027-01-01)
+
+
+### ⚠ BREAKING CHANGES
+
+* **contacts:** Created via no longer lists instance. Upgrade: none.
+* **workspaces:** a release before v0.33.0 does not run on this database schema any more. Upgrade: from a release older than v0.33.0 install v0.33.0 first, which `sphericon upgrade` does by itself.
+
+### Features
+
+* **ad-spend:** undo a whole file of ad spend at once ([#4525](https://github.com/getsphericon/sphericon/issues/4525)) ([56106bd](https://github.com/getsphericon/sphericon/commit/56106bd13a029b0d3945e6b22a9ef82ce323e515)), refs [#4428](https://github.com/getsphericon/sphericon/issues/4428)
+* **contacts:** make the Instance's Users ordinary Contacts of the Activity Workspace ([#4554](https://github.com/getsphericon/sphericon/issues/4554)) ([84e1148](https://github.com/getsphericon/sphericon/commit/84e114832092b05ebc7f99d5ea5e0df629d61b89))
+* **tracker:** let a site mask the paths of the addresses it sends ([#4582](https://github.com/getsphericon/sphericon/issues/4582)) ([8533653](https://github.com/getsphericon/sphericon/commit/8533653dfb0fc5772b16a2b39515f7cd9f29ad14))
+
+
+### Bug Fixes
+
+* **contacts:** keep the last name of a Contact that becomes a User's ([#4562](https://github.com/getsphericon/sphericon/issues/4562)) ([593b8b0](https://github.com/getsphericon/sphericon/commit/593b8b07bb6f9399756a66677476ad6d3b4b426e))
+* **forms:** refuse to delete the Sending domain a live form's confirmation email goes out from ([#4523](https://github.com/getsphericon/sphericon/issues/4523)) ([79fd213](https://github.com/getsphericon/sphericon/commit/79fd213ebae13ca2c3bd866ac12ee69ce4e07ecf))
+* rebuild the committed tracker script and have CI compare the scripts with their source ([#4580](https://github.com/getsphericon/sphericon/issues/4580)) ([7446f86](https://github.com/getsphericon/sphericon/commit/7446f8608fffd32cf6e737a83a0cad4d6af4914e)), refs [#4497](https://github.com/getsphericon/sphericon/issues/4497)
+* **tracking:** let a development build verify a Tracking domain on loopback ([#4566](https://github.com/getsphericon/sphericon/issues/4566)) ([ae8cac1](https://github.com/getsphericon/sphericon/commit/ae8cac1a67e9bbeaf9d93579e2b78d30da541611))
+* **warehouse-feeds:** leave a later release's tables alone when the interval changes ([#4581](https://github.com/getsphericon/sphericon/issues/4581)) ([2bf294f](https://github.com/getsphericon/sphericon/commit/2bf294f368506281b90b5acc84ed7f13ecaa7444))
+
+
+### Performance Improvements
+
+* **providers:** compile a manifest's setup schemas once ([#4573](https://github.com/getsphericon/sphericon/issues/4573)) ([ea14bbe](https://github.com/getsphericon/sphericon/commit/ea14bbea78bd31ee42605ead47dd5722db394047))
+
+
+### Code Refactoring
+
+* **workspaces:** drop the column of confirmed opt-in ([#4537](https://github.com/getsphericon/sphericon/issues/4537)) ([e187d5c](https://github.com/getsphericon/sphericon/commit/e187d5cca1aaf831b24fa1d257cd30d57f353a36))
+
 ## [0.34.0](https://github.com/getsphericon/sphericon/compare/v0.33.0...v0.34.0) (2027-01-01)
 
 
