@@ -1,5 +1,36 @@
 # Changelog
 
+## [0.34.0](https://github.com/getsphericon/sphericon/compare/v0.33.0...v0.34.0) (2027-01-01)
+
+
+### ⚠ BREAKING CHANGES
+
+* **workspaces:** Broadcasts and Automations send email only to verified addresses in every workspace, new and existing, so people whose address nobody verified get no marketing email after the upgrade. Transactional email is not affected. People who pressed Confirm in a confirmation email before 0.33.0 are not verified by it. Where a confirmation email is set up, a live form that asks for an email now sends it on each submit, and the person gets marketing email, and has the tracking permission recorded, only after pressing Confirm. A workspace with a published form that asks for an email and with no confirmation email set up on a verified sending domain keeps the rule off, and Needs attention says what to set up there. Upgrade: to bring over a list whose addresses you know are verified, send `emailVerified: true` with `email` from your server through the API, or import a CSV file and say that its addresses are verified. For the subscribers of a connected service, an owner or admin can vouch for the connection. Contacts can also be sent a confirmation request. To go on mailing unverified addresses, turn off "Send marketing email only to verified addresses" in the workspace's settings, Privacy and consent. A workspace that had turned the rule off before the upgrade has to turn it off again.
+* the browser app reports no errors to a Sentry-compatible service. Upgrade: remove SPHERICON_SENTRY_DSN, which is no longer read
+
+### Features
+
+* **api:** derive console read behavior and mock checks from TypeSpec contracts ([9544c76](https://github.com/getsphericon/sphericon/commit/9544c76c580d348b07056aee7173c9c1b5c8eaad))
+* **broadcasts:** say in the review who is left out as unverified ([#4494](https://github.com/getsphericon/sphericon/issues/4494)) ([eb67290](https://github.com/getsphericon/sphericon/commit/eb672900ffc5de897274210a3dd1732d021cf823))
+* **connections:** verify an address on a click a connected service recorded ([#4501](https://github.com/getsphericon/sphericon/issues/4501)) ([3e21c11](https://github.com/getsphericon/sphericon/commit/3e21c11953f2349562bce5ef3cd44cd0d5fa44d4))
+* **contacts:** explain a Verified address in the setup and in the answer of a write ([#4502](https://github.com/getsphericon/sphericon/issues/4502)) ([d7967a9](https://github.com/getsphericon/sphericon/commit/d7967a9a070cc83ff5b00141e86f03c05304e504))
+* **forms:** tell the visitor to check the inbox while the verified address switch is on ([#4500](https://github.com/getsphericon/sphericon/issues/4500)) ([0a2d59f](https://github.com/getsphericon/sphericon/commit/0a2d59fa9c906ca0d49911f6b5159d4879351ec3))
+* **warehouse:** put ad spend and the Sources of a Contact in a Warehouse feed ([#4506](https://github.com/getsphericon/sphericon/issues/4506)) ([20905d6](https://github.com/getsphericon/sphericon/commit/20905d6048a948191c28c9d9463d3afdaa4ce90c)), refs [#4398](https://github.com/getsphericon/sphericon/issues/4398)
+* **workspaces:** send marketing email only to a verified address by default ([#4518](https://github.com/getsphericon/sphericon/issues/4518)) ([6cfe4dc](https://github.com/getsphericon/sphericon/commit/6cfe4dc2be1cd1112d2b0fee83e4ecc0800dbb2f))
+
+
+### Bug Fixes
+
+* a write that succeeds after the person left a page does not pull them back ([#4521](https://github.com/getsphericon/sphericon/issues/4521)) ([2fd5f30](https://github.com/getsphericon/sphericon/commit/2fd5f301cb3ba3a6c3b940eac8bf5c5c0c6aeefa))
+* call the web interface the frontend, not the console ([#4508](https://github.com/getsphericon/sphericon/issues/4508)) ([35da7a8](https://github.com/getsphericon/sphericon/commit/35da7a8e9b1b15abf587d1a0e3174735dc270c40))
+* show a failed load and a late refusal, and leave the person where they went ([#4520](https://github.com/getsphericon/sphericon/issues/4520)) ([a5768b6](https://github.com/getsphericon/sphericon/commit/a5768b6741bb7deeaf9482c01a7f81e5dd7427d1))
+* **warehouse:** leave a table of a later release alone in a Warehouse feed ([#4507](https://github.com/getsphericon/sphericon/issues/4507)) ([30c8419](https://github.com/getsphericon/sphericon/commit/30c8419fbe89474d12bd335514ae685ee14097cb))
+
+
+### Code Refactoring
+
+* remove Sentry from the app and the dev stack ([#4513](https://github.com/getsphericon/sphericon/issues/4513)) ([388cb1a](https://github.com/getsphericon/sphericon/commit/388cb1a333a67cec98486b47e2796a763aa02ac9))
+
 ## [0.33.0](https://github.com/getsphericon/sphericon/compare/v0.32.0...v0.33.0) (2026-12-31)
 
 
