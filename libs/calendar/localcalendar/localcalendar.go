@@ -342,3 +342,48 @@ func (w TimeOfDay) Next(after time.Time, loc *time.Location) time.Time {
 		}
 	}
 }
+
+// ErrDayOfMonth is a day of the month that no month has.
+var ErrDayOfMonth = errors.New("day of the month out of range")
+
+// LastDayOfMonth is the last day the longest month has.
+const LastDayOfMonth = 31
+
+// DayOfMonth is a local time on one day of every month; a day the month lacks is its last day.
+type DayOfMonth struct {
+	day    int
+	minute int // of the day, the local time
+}
+
+// NewDayOfMonth is the local time on the day of every month given, from 1 through 31, or the refusal of
+// every part out of bounds, joined: ErrDayOfMonth, and ErrLocalTime for a local time not of the
+// contract's LocalTime.
+func NewDayOfMonth(localTime string, day int) (DayOfMonth, error) {
+	var errs []error
+	minute, err := MinuteOfDay(localTime)
+	if err != nil {
+		errs = append(errs, err)
+	}
+	if day < 1 || day > LastDayOfMonth {
+		errs = append(errs, fmt.Errorf("%w: %d", ErrDayOfMonth, day))
+	}
+	if len(errs) > 0 {
+		return DayOfMonth{}, errors.Join(errs...)
+	}
+	return DayOfMonth{day: day, minute: minute}, nil
+}
+
+// Next is the first moment of the local time on the day of a month at or after the moment given, in
+// loc: one at that very moment is ahead.
+func (d DayOfMonth) Next(after time.Time, loc *time.Location) time.Time {
+	local := after.In(loc)
+	for months := 0; ; months++ {
+		first := NewDate(local.Year(), local.Month()+time.Month(months), 1)
+		// Day 0 of a month is the last day of the one before it.
+		last := NewDate(first.year, first.month+1, 0)
+		at := NewDate(first.year, first.month, min(d.day, last.day)).At(d.minute, loc)
+		if !at.Before(after) {
+			return at
+		}
+	}
+}
