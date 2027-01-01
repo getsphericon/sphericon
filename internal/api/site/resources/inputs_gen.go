@@ -41,6 +41,7 @@ import (
 	broadcasts "github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	onsiteforms "github.com/getsphericon/sphericon/internal/domain/orchestration/onsiteforms"
 	rules "github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
+	series "github.com/getsphericon/sphericon/internal/domain/orchestration/series"
 	splitsettings "github.com/getsphericon/sphericon/internal/domain/orchestration/stateless/splitsettings"
 	webhookendpoints "github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	workspaceresults "github.com/getsphericon/sphericon/internal/domain/orchestration/workspaceresults"
@@ -88,6 +89,7 @@ import (
 	runstate "github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 	sendingsource "github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	sendstate "github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
+	seriesdef "github.com/getsphericon/sphericon/internal/vocabulary/seriesdef"
 	signupsurvey "github.com/getsphericon/sphericon/internal/vocabulary/signupsurvey"
 	telegram "github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 	templatepurpose "github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
@@ -276,6 +278,22 @@ func (c *InputsImpl) AuditActionIn(source site.AuditAction) auditaction.Action {
 		auditactionAction = auditaction.BroadcastCreate
 	case site.AuditActionBroadcastDelete:
 		auditactionAction = auditaction.BroadcastDelete
+	case site.AuditActionBroadcastSeriesArchive:
+		auditactionAction = auditaction.BroadcastSeriesArchive
+	case site.AuditActionBroadcastSeriesCreate:
+		auditactionAction = auditaction.BroadcastSeriesCreate
+	case site.AuditActionBroadcastSeriesDeactivate:
+		auditactionAction = auditaction.BroadcastSeriesDeactivate
+	case site.AuditActionBroadcastSeriesDelete:
+		auditactionAction = auditaction.BroadcastSeriesDelete
+	case site.AuditActionBroadcastSeriesPublish:
+		auditactionAction = auditaction.BroadcastSeriesPublish
+	case site.AuditActionBroadcastSeriesRevert:
+		auditactionAction = auditaction.BroadcastSeriesRevert
+	case site.AuditActionBroadcastSeriesUnarchive:
+		auditactionAction = auditaction.BroadcastSeriesUnarchive
+	case site.AuditActionBroadcastSeriesUpdate:
+		auditactionAction = auditaction.BroadcastSeriesUpdate
 	case site.AuditActionBroadcastUnarchive:
 		auditactionAction = auditaction.BroadcastUnarchive
 	case site.AuditActionBroadcastUpdate:
@@ -804,6 +822,48 @@ func (c *InputsImpl) BroadcastSendStates(source []site.BroadcastSendState) []sen
 		}
 	}
 	return sendstateStateList
+}
+func (c *InputsImpl) BroadcastSeriesCreate(source *site.SiteCreateBroadcastSeriesInput) series.CreateInput {
+	var seriesCreateInput series.CreateInput
+	if source != nil {
+		seriesCreateInput.Name = nameIn((*source).Name)
+		seriesCreateInput.Channel = c.BroadcastChannel((*source).Channel)
+		// seriesCreateInput.Definition: ignore
+	}
+	return seriesCreateInput
+}
+func (c *InputsImpl) BroadcastSeriesList(source site.SiteBroadcastSeriesListParams) series.ListInput {
+	var seriesListInput series.ListInput
+	seriesListInput.Page = seriesPageIn(source)
+	seriesListInput.Archived = boolIn(source.Archived)
+	if source.Channel != nil {
+		seriesListInput.Channels = make([]channels.Channel, len(source.Channel))
+		for i := 0; i < len(source.Channel); i++ {
+			seriesListInput.Channels[i] = c.BroadcastChannel(source.Channel[i])
+		}
+	}
+	seriesListInput.Search = stringIn(source.Search)
+	return seriesListInput
+}
+func (c *InputsImpl) BroadcastSeriesRecurrence(source site.BroadcastSeriesRecurrence) seriesdef.Recurrence {
+	var seriesdefRecurrence seriesdef.Recurrence
+	switch source {
+	case site.BroadcastSeriesRecurrenceMonthly:
+		seriesdefRecurrence = seriesdef.Monthly
+	case site.BroadcastSeriesRecurrenceWeekly:
+		seriesdefRecurrence = seriesdef.Weekly
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return seriesdefRecurrence
+}
+func (c *InputsImpl) BroadcastSeriesSchedule(source site.BroadcastSeriesScheduleInput) seriesdef.Schedule {
+	var seriesdefSchedule seriesdef.Schedule
+	seriesdefSchedule.Recurrence = c.BroadcastSeriesRecurrence(source.Recurrence)
+	seriesdefSchedule.LocalTime = string(source.LocalTime)
+	seriesdefSchedule.Weekdays = weekdaysIn(c, source.Weekdays)
+	seriesdefSchedule.DayOfMonth = dayOfMonthIn(source.DayOfMonth)
+	return seriesdefSchedule
 }
 func (c *InputsImpl) BroadcastsListFilter(source site.SiteBroadcastsListParams) broadcasts.ListFilter {
 	var broadcastsListFilter broadcasts.ListFilter
@@ -1456,6 +1516,37 @@ func (c *InputsImpl) EmailBroadcastCreate(source *site.SiteCreateEmailBroadcastI
 		broadcastsCreateInput.IntegrationID = nilEntityIDPtrIn((*source).IntegrationID)
 	}
 	return broadcastsCreateInput
+}
+func (c *InputsImpl) EmailBroadcastSeriesContent(source site.SiteEmailBroadcastSeriesContentInput) broadcasts.EmailContentInput {
+	var broadcastsEmailContentInput broadcasts.EmailContentInput
+	pString := source.Subject
+	broadcastsEmailContentInput.Subject = &pString
+	broadcastsEmailContentInput.PreviewText = seriesPreviewTextIn(source.PreviewText)
+	broadcastsEmailContentInput.Style = seriesStyleIn(c, source.Style)
+	pString2 := source.FromName
+	broadcastsEmailContentInput.FromName = &pString2
+	// broadcastsEmailContentInput.FromEmail: ignore
+	broadcastsEmailContentInput.Doc = emailBlocksIn(source.Doc)
+	return broadcastsEmailContentInput
+}
+func (c *InputsImpl) EmailBroadcastSeriesDefinition(source site.SiteEmailBroadcastSeriesDefinitionInput) series.Definition {
+	var seriesDefinition series.Definition
+	seriesDefinition.Refs = c.siteapiSiteEmailBroadcastSeriesDefinitionInputToBroadcastsRefs(source)
+	seriesDefinition.Content = emailSeriesContentIn(c, source)
+	seriesDefinition.Schedule = c.BroadcastSeriesSchedule(source.Schedule)
+	seriesDefinition.FeedURL = seriesFeedURLIn(source.FeedURL)
+	seriesDefinition.MaxItems = seriesMaxItemsIn(source.MaxItems)
+	return seriesDefinition
+}
+func (c *InputsImpl) EmailBroadcastSeriesUpdate(source *site.SiteUpdateEmailBroadcastSeriesInput) series.UpdateInput {
+	var seriesUpdateInput series.UpdateInput
+	if source != nil {
+		// seriesUpdateInput.Revision: ignore
+		pString := nameIn((*source).Name)
+		seriesUpdateInput.Name = &pString
+		seriesUpdateInput.Definition = emailSeriesDefinitionPtr(c, (*source).Definition)
+	}
+	return seriesUpdateInput
 }
 func (c *InputsImpl) EmailBroadcastUpdate(source *site.SiteUpdateEmailBroadcastInput) broadcasts.UpdateInput {
 	var broadcastsUpdateInput broadcasts.UpdateInput
@@ -3062,6 +3153,33 @@ func (c *InputsImpl) SmsBroadcastCreate(source *site.SiteCreateSMSBroadcastInput
 	}
 	return broadcastsCreateInput
 }
+func (c *InputsImpl) SmsBroadcastSeriesContent(source site.SiteSMSBroadcastSeriesContentInput) broadcasts.SMSContentInput {
+	var broadcastsSMSContentInput broadcasts.SMSContentInput
+	pString := source.Text
+	broadcastsSMSContentInput.Text = &pString
+	pBool := source.LinkTracking
+	broadcastsSMSContentInput.LinkTracking = &pBool
+	return broadcastsSMSContentInput
+}
+func (c *InputsImpl) SmsBroadcastSeriesDefinition(source site.SiteSMSBroadcastSeriesDefinitionInput) series.Definition {
+	var seriesDefinition series.Definition
+	seriesDefinition.Refs = c.siteapiSiteSMSBroadcastSeriesDefinitionInputToBroadcastsRefs(source)
+	seriesDefinition.Content = smsSeriesContentIn(c, source)
+	seriesDefinition.Schedule = c.BroadcastSeriesSchedule(source.Schedule)
+	seriesDefinition.FeedURL = seriesFeedURLIn(source.FeedURL)
+	seriesDefinition.MaxItems = seriesMaxItemsIn(source.MaxItems)
+	return seriesDefinition
+}
+func (c *InputsImpl) SmsBroadcastSeriesUpdate(source *site.SiteUpdateSMSBroadcastSeriesInput) series.UpdateInput {
+	var seriesUpdateInput series.UpdateInput
+	if source != nil {
+		// seriesUpdateInput.Revision: ignore
+		pString := nameIn((*source).Name)
+		seriesUpdateInput.Name = &pString
+		seriesUpdateInput.Definition = smsSeriesDefinitionPtr(c, (*source).Definition)
+	}
+	return seriesUpdateInput
+}
 func (c *InputsImpl) SmsBroadcastUpdate(source *site.SiteUpdateSMSBroadcastInput) broadcasts.UpdateInput {
 	var broadcastsUpdateInput broadcasts.UpdateInput
 	if source != nil {
@@ -3200,6 +3318,38 @@ func (c *InputsImpl) TelegramBroadcastCreate(source *site.SiteCreateTelegramBroa
 		broadcastsCreateInput.IntegrationID = nilEntityIDPtrIn((*source).IntegrationID)
 	}
 	return broadcastsCreateInput
+}
+func (c *InputsImpl) TelegramBroadcastSeriesContent(source site.SiteTelegramBroadcastSeriesContentInput) broadcasts.TelegramContentInput {
+	var broadcastsTelegramContentInput broadcasts.TelegramContentInput
+	pString := source.Text
+	broadcastsTelegramContentInput.Text = &pString
+	pString2 := source.ImageURL
+	broadcastsTelegramContentInput.ImageURL = &pString2
+	broadcastsTelegramContentInput.Buttons = buttonsPtrIn(c, source.Buttons)
+	pBool := source.LinkPreview
+	broadcastsTelegramContentInput.LinkPreview = &pBool
+	pString3 := source.UnsubscribeButton
+	broadcastsTelegramContentInput.UnsubscribeButton = &pString3
+	return broadcastsTelegramContentInput
+}
+func (c *InputsImpl) TelegramBroadcastSeriesDefinition(source site.SiteTelegramBroadcastSeriesDefinitionInput) series.Definition {
+	var seriesDefinition series.Definition
+	seriesDefinition.Refs = c.siteapiSiteTelegramBroadcastSeriesDefinitionInputToBroadcastsRefs(source)
+	seriesDefinition.Content = telegramSeriesContentIn(c, source)
+	seriesDefinition.Schedule = c.BroadcastSeriesSchedule(source.Schedule)
+	seriesDefinition.FeedURL = seriesFeedURLIn(source.FeedURL)
+	seriesDefinition.MaxItems = seriesMaxItemsIn(source.MaxItems)
+	return seriesDefinition
+}
+func (c *InputsImpl) TelegramBroadcastSeriesUpdate(source *site.SiteUpdateTelegramBroadcastSeriesInput) series.UpdateInput {
+	var seriesUpdateInput series.UpdateInput
+	if source != nil {
+		// seriesUpdateInput.Revision: ignore
+		pString := nameIn((*source).Name)
+		seriesUpdateInput.Name = &pString
+		seriesUpdateInput.Definition = telegramSeriesDefinitionPtr(c, (*source).Definition)
+	}
+	return seriesUpdateInput
 }
 func (c *InputsImpl) TelegramBroadcastUpdate(source *site.SiteUpdateTelegramBroadcastInput) broadcasts.UpdateInput {
 	var broadcastsUpdateInput broadcasts.UpdateInput
@@ -3575,6 +3725,25 @@ func (c *InputsImpl) WhatsAppBroadcastCreate(source *site.SiteCreateWhatsAppBroa
 	}
 	return broadcastsCreateInput
 }
+func (c *InputsImpl) WhatsAppBroadcastSeriesDefinition(source site.SiteWhatsAppBroadcastSeriesDefinitionInput) series.Definition {
+	var seriesDefinition series.Definition
+	seriesDefinition.Refs = c.siteapiSiteWhatsAppBroadcastSeriesDefinitionInputToBroadcastsRefs(source)
+	seriesDefinition.Content = whatsAppSeriesContentIn(c, source)
+	seriesDefinition.Schedule = c.BroadcastSeriesSchedule(source.Schedule)
+	seriesDefinition.FeedURL = seriesFeedURLIn(source.FeedURL)
+	seriesDefinition.MaxItems = seriesMaxItemsIn(source.MaxItems)
+	return seriesDefinition
+}
+func (c *InputsImpl) WhatsAppBroadcastSeriesUpdate(source *site.SiteUpdateWhatsAppBroadcastSeriesInput) series.UpdateInput {
+	var seriesUpdateInput series.UpdateInput
+	if source != nil {
+		// seriesUpdateInput.Revision: ignore
+		pString := nameIn((*source).Name)
+		seriesUpdateInput.Name = &pString
+		seriesUpdateInput.Definition = whatsAppSeriesDefinitionPtr(c, (*source).Definition)
+	}
+	return seriesUpdateInput
+}
 func (c *InputsImpl) WhatsAppBroadcastUpdate(source *site.SiteUpdateWhatsAppBroadcastInput) broadcasts.UpdateInput {
 	var broadcastsUpdateInput broadcasts.UpdateInput
 	if source != nil {
@@ -3815,6 +3984,13 @@ func (c *InputsImpl) siteapiSiteCreateWhatsAppBroadcastInputToSplitsettingsPatch
 	splitsettingsPatch.TestDuration = splitHoursIn(source.TestDuration)
 	return splitsettingsPatch
 }
+func (c *InputsImpl) siteapiSiteEmailBroadcastSeriesDefinitionInputToBroadcastsRefs(source site.SiteEmailBroadcastSeriesDefinitionInput) broadcasts.Refs {
+	var broadcastsRefs broadcasts.Refs
+	broadcastsRefs.TopicID = seriesRefIn(source.TopicID)
+	broadcastsRefs.SegmentID = seriesRefIn(source.SegmentID)
+	broadcastsRefs.IntegrationID = seriesRefIn(source.IntegrationID)
+	return broadcastsRefs
+}
 func (c *InputsImpl) siteapiSiteOrderFeedRuleInputToOrderoriginRule(source site.SiteOrderFeedRuleInput) orderorigin.Rule {
 	var orderoriginRule orderorigin.Rule
 	orderoriginRule.System = source.System
@@ -3862,12 +4038,26 @@ func (c *InputsImpl) siteapiSiteRuleHTTPHeaderInputToHttpspecHeader(source site.
 	httpspecHeader.Value = source.Value
 	return httpspecHeader
 }
+func (c *InputsImpl) siteapiSiteSMSBroadcastSeriesDefinitionInputToBroadcastsRefs(source site.SiteSMSBroadcastSeriesDefinitionInput) broadcasts.Refs {
+	var broadcastsRefs broadcasts.Refs
+	broadcastsRefs.TopicID = seriesRefIn(source.TopicID)
+	broadcastsRefs.SegmentID = seriesRefIn(source.SegmentID)
+	broadcastsRefs.IntegrationID = seriesRefIn(source.IntegrationID)
+	return broadcastsRefs
+}
 func (c *InputsImpl) siteapiSiteSignupItemAnswerToConsentanswersAnswer(source site.SiteSignupItemAnswer) consentanswers.Answer {
 	var consentanswersAnswer consentanswers.Answer
 	consentanswersAnswer.Key = string(source.Key)
 	consentanswersAnswer.Version = int32ToInt(source.Version)
 	consentanswersAnswer.Accepted = boolIn(source.Accepted)
 	return consentanswersAnswer
+}
+func (c *InputsImpl) siteapiSiteTelegramBroadcastSeriesDefinitionInputToBroadcastsRefs(source site.SiteTelegramBroadcastSeriesDefinitionInput) broadcasts.Refs {
+	var broadcastsRefs broadcasts.Refs
+	broadcastsRefs.TopicID = seriesRefIn(source.TopicID)
+	broadcastsRefs.SegmentID = seriesRefIn(source.SegmentID)
+	broadcastsRefs.IntegrationID = seriesRefIn(source.IntegrationID)
+	return broadcastsRefs
 }
 func (c *InputsImpl) siteapiSiteUpdateEmailBroadcastInputToSplitsettingsPatch(source site.SiteUpdateEmailBroadcastInput) splitsettings.Patch {
 	var splitsettingsPatch splitsettings.Patch
@@ -3896,6 +4086,13 @@ func (c *InputsImpl) siteapiSiteUpdateWhatsAppBroadcastInputToSplitsettingsPatch
 	splitsettingsPatch.WinnerMetric = splitMetricSet(source.WinnerMetric)
 	splitsettingsPatch.TestDuration = splitHoursSet(source.TestDuration)
 	return splitsettingsPatch
+}
+func (c *InputsImpl) siteapiSiteWhatsAppBroadcastSeriesDefinitionInputToBroadcastsRefs(source site.SiteWhatsAppBroadcastSeriesDefinitionInput) broadcasts.Refs {
+	var broadcastsRefs broadcasts.Refs
+	broadcastsRefs.TopicID = seriesRefIn(source.TopicID)
+	broadcastsRefs.SegmentID = seriesRefIn(source.SegmentID)
+	broadcastsRefs.IntegrationID = seriesRefIn(source.IntegrationID)
+	return broadcastsRefs
 }
 func (c *InputsImpl) siteapiWhatsAppButtonValueToWhatsappmessageButton(source site.WhatsAppButtonValue) whatsappmessage.Button {
 	var whatsappmessageButton whatsappmessage.Button

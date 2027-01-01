@@ -7,6 +7,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/stateless/feedlist"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
@@ -99,6 +100,7 @@ func recipientRequest(b *ent.Broadcast, v *ent.BroadcastVariant, rec *ent.Broadc
 		return outboundmessages.Request{}, err
 	}
 	return outboundmessages.Request{
+		Variables:     digestVariables(b),
 		Key:           recipientKey(rec.ID),
 		Destination:   outboundmessages.ContactDestination(msg.Channel(), c),
 		Contact:       c,
@@ -108,6 +110,15 @@ func recipientRequest(b *ent.Broadcast, v *ent.BroadcastVariant, rec *ent.Broadc
 		IntegrationID: b.IntegrationID,
 		Waited:        recipientWaited(rec),
 	}, nil
+}
+
+// digestVariables are the merge tags of the feed items an issue of a series carries (ADR 0135), none
+// for any other Broadcast.
+func digestVariables(b *ent.Broadcast) map[string]any {
+	if b.Digest == nil {
+		return nil
+	}
+	return feedlist.Bindings(b.Channel, *b.Digest)
 }
 
 // recipientWaited is how a Broadcast recipient has waited so far: since its first Deferral, for

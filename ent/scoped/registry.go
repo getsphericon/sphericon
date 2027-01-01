@@ -30,6 +30,12 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastauthor"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
+	"github.com/getsphericon/sphericon/ent/broadcastseries"
+	"github.com/getsphericon/sphericon/ent/broadcastseriesauthor"
+	"github.com/getsphericon/sphericon/ent/broadcastseriescursor"
+	"github.com/getsphericon/sphericon/ent/broadcastseriesoccurrence"
+	"github.com/getsphericon/sphericon/ent/broadcastseriesseenitem"
+	"github.com/getsphericon/sphericon/ent/broadcastseriesversion"
 	"github.com/getsphericon/sphericon/ent/broadcastvariant"
 	"github.com/getsphericon/sphericon/ent/businesseventdelivery"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
@@ -1895,6 +1901,9 @@ func ScopedEntities() []*ScopedEntity {
 				if src.LastScheduledAt != nil {
 					b.SetLastScheduledAt(*src.LastScheduledAt)
 				}
+				if !reflect.ValueOf(src.Digest).IsZero() {
+					b.SetDigest(src.Digest)
+				}
 				if src.FirstDueAt != nil {
 					b.SetFirstDueAt(*src.FirstDueAt)
 				}
@@ -2155,6 +2164,474 @@ func ScopedEntities() []*ScopedEntity {
 					Name: "variant", Target: "BroadcastVariant", OwnsKey: true,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.BroadcastRecipient().UpdateOneID(id).SetVariantID(target).Exec(ctx)
+					},
+				},
+			},
+		},
+		{
+			Kind:           ent.Kinds["BroadcastSeries"],
+			Name:           "BroadcastSeries",
+			Wrapper:        reflect.TypeFor[*BroadcastSeriesScoped](),
+			Upsert:         false,
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*ent.BroadcastSeriesUpdate](), reflect.TypeFor[*ent.BroadcastSeriesUpdateOne](), reflect.TypeFor[*BroadcastSeriesScopedUpdateOne]()},
+			AuditActions:   []auditaction.Action{"broadcast_series.create", "broadcast_series.update", "broadcast_series.delete", "broadcast_series.archive", "broadcast_series.unarchive", "broadcast_series.publish", "broadcast_series.revert", "broadcast_series.deactivate"},
+			IDs: func(ctx context.Context, c *ent.Client, ws int64) ([]int64, error) {
+				return c.BroadcastSeries.Query().Where(broadcastseries.WorkspaceID(ws)).Order(ent.Asc(broadcastseries.FieldID)).IDs(ctx)
+			},
+			Get: func(ctx context.Context, s *Scoped, id int64) (any, error) {
+				return s.BroadcastSeries().Get(ctx, id)
+			},
+			Touch: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.BroadcastSeries().UpdateOneID(id).Exec(ctx)
+			},
+			BulkTouch: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.BroadcastSeries().Update().Where(broadcastseries.ID(id)).Save(ctx)
+			},
+			Delete: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.BroadcastSeries().PurgeOneID(id).Exec(ctx)
+			},
+			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.BroadcastSeries().Purge().Where(broadcastseries.ID(id)).Exec(ctx)
+			},
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
+				src, err := s.c.BroadcastSeries.Get(ctx, id)
+				if err != nil {
+					return 0, err
+				}
+				b := s.BroadcastSeries().Create()
+				if src.ArchivedAt != nil {
+					b.SetArchivedAt(*src.ArchivedAt)
+				}
+				b.SetRevision(src.Revision)
+				b.SetActivityState(src.ActivityState)
+				if src.ActivatedAt != nil {
+					b.SetActivatedAt(*src.ActivatedAt)
+				}
+				b.SetName(src.Name)
+				b.SetChannel(src.Channel)
+				switch via {
+				case ReplantBulk:
+					created, err := s.BroadcastSeries().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					return 0, errReplantNoUpsert
+				}
+				created, err := b.Save(ctx)
+				if err != nil {
+					return 0, err
+				}
+				return created.WorkspaceID, nil
+			},
+			Refs: []ScopedRef{
+				{
+					Name: "versions", Target: "BroadcastSeriesVersion", OwnsKey: false,
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.BroadcastSeries().UpdateOneID(id).AddVersionIDs(target).Exec(ctx)
+					},
+				},
+				{
+					Name: "cursor", Target: "BroadcastSeriesCursor", OwnsKey: false,
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.BroadcastSeries().UpdateOneID(id).SetCursorID(target).Exec(ctx)
+					},
+				},
+				{
+					Name: "occurrences", Target: "BroadcastSeriesOccurrence", OwnsKey: false,
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.BroadcastSeries().UpdateOneID(id).AddOccurrenceIDs(target).Exec(ctx)
+					},
+				},
+				{
+					Name: "seen_items", Target: "BroadcastSeriesSeenItem", OwnsKey: false,
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.BroadcastSeries().UpdateOneID(id).AddSeenItemIDs(target).Exec(ctx)
+					},
+				},
+			},
+		},
+		{
+			Kind:           ent.Kinds["BroadcastSeriesAuthor"],
+			Name:           "BroadcastSeriesAuthor",
+			Wrapper:        reflect.TypeFor[*BroadcastSeriesAuthorScoped](),
+			Upsert:         true,
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*ent.BroadcastSeriesAuthorUpdate](), reflect.TypeFor[*ent.BroadcastSeriesAuthorUpdateOne](), reflect.TypeFor[*BroadcastSeriesAuthorScopedUpdateOne]()},
+			AuditActions:   []auditaction.Action{},
+			IDs: func(ctx context.Context, c *ent.Client, ws int64) ([]int64, error) {
+				return c.BroadcastSeriesAuthor.Query().Where(broadcastseriesauthor.WorkspaceID(ws)).Order(ent.Asc(broadcastseriesauthor.FieldID)).IDs(ctx)
+			},
+			Get: func(ctx context.Context, s *Scoped, id int64) (any, error) {
+				return s.BroadcastSeriesAuthor().Get(ctx, id)
+			},
+			Touch: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.BroadcastSeriesAuthor().UpdateOneID(id).Exec(ctx)
+			},
+			BulkTouch: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.BroadcastSeriesAuthor().Update().Where(broadcastseriesauthor.ID(id)).Save(ctx)
+			},
+			Delete: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.BroadcastSeriesAuthor().DeleteOneID(id).Exec(ctx)
+			},
+			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.BroadcastSeriesAuthor().Delete().Where(broadcastseriesauthor.ID(id)).Exec(ctx)
+			},
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
+				src, err := s.c.BroadcastSeriesAuthor.Get(ctx, id)
+				if err != nil {
+					return 0, err
+				}
+				b := s.BroadcastSeriesAuthor().Create()
+				b.SetBroadcastSeriesID(remap("broadcast_series", "BroadcastSeries", src.BroadcastSeriesID))
+				b.SetKind(src.Kind)
+				if src.UserID != nil {
+					b.SetUserID(*src.UserID)
+				}
+				if src.UserName != nil {
+					b.SetUserName(*src.UserName)
+				}
+				{
+					var stored int64
+					if src.TokenID != nil {
+						stored = *src.TokenID
+					}
+					if to := remap("token", "APIToken", stored); to != 0 {
+						b.SetTokenID(to)
+					}
+				}
+				if src.TokenName != nil {
+					b.SetTokenName(*src.TokenName)
+				}
+				if src.ClientName != nil {
+					b.SetClientName(*src.ClientName)
+				}
+				if src.ClientHost != nil {
+					b.SetClientHost(*src.ClientHost)
+				}
+				if src.ApprovedAt != nil {
+					b.SetApprovedAt(*src.ApprovedAt)
+				}
+				switch via {
+				case ReplantBulk:
+					created, err := s.BroadcastSeriesAuthor().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(broadcastseriesauthor.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
+				}
+				created, err := b.Save(ctx)
+				if err != nil {
+					return 0, err
+				}
+				return created.WorkspaceID, nil
+			},
+			Refs: []ScopedRef{
+				{
+					Name: "token", Target: "APIToken", OwnsKey: true,
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.BroadcastSeriesAuthor().UpdateOneID(id).SetTokenID(target).Exec(ctx)
+					},
+				},
+			},
+		},
+		{
+			Kind:           ent.Kinds["BroadcastSeriesCursor"],
+			Name:           "BroadcastSeriesCursor",
+			Wrapper:        reflect.TypeFor[*BroadcastSeriesCursorScoped](),
+			Upsert:         true,
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*ent.BroadcastSeriesCursorUpdate](), reflect.TypeFor[*ent.BroadcastSeriesCursorUpdateOne](), reflect.TypeFor[*BroadcastSeriesCursorScopedUpdateOne]()},
+			AuditActions:   []auditaction.Action{},
+			IDs: func(ctx context.Context, c *ent.Client, ws int64) ([]int64, error) {
+				return c.BroadcastSeriesCursor.Query().Where(broadcastseriescursor.WorkspaceID(ws)).Order(ent.Asc(broadcastseriescursor.FieldID)).IDs(ctx)
+			},
+			Get: func(ctx context.Context, s *Scoped, id int64) (any, error) {
+				return s.BroadcastSeriesCursor().Get(ctx, id)
+			},
+			Touch: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.BroadcastSeriesCursor().UpdateOneID(id).Exec(ctx)
+			},
+			BulkTouch: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.BroadcastSeriesCursor().Update().Where(broadcastseriescursor.ID(id)).Save(ctx)
+			},
+			Delete: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.BroadcastSeriesCursor().DeleteOneID(id).Exec(ctx)
+			},
+			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.BroadcastSeriesCursor().Delete().Where(broadcastseriescursor.ID(id)).Exec(ctx)
+			},
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
+				src, err := s.c.BroadcastSeriesCursor.Get(ctx, id)
+				if err != nil {
+					return 0, err
+				}
+				b := s.BroadcastSeriesCursor().Create()
+				b.SetBroadcastSeriesID(remap("broadcast_series", "BroadcastSeries", src.BroadcastSeriesID))
+				b.SetDecidedThroughAt(src.DecidedThroughAt)
+				if src.FeedUnreadableSince != nil {
+					b.SetFeedUnreadableSince(*src.FeedUnreadableSince)
+				}
+				if src.FeedReadAt != nil {
+					b.SetFeedReadAt(*src.FeedReadAt)
+				}
+				switch via {
+				case ReplantBulk:
+					created, err := s.BroadcastSeriesCursor().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(broadcastseriescursor.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
+				}
+				created, err := b.Save(ctx)
+				if err != nil {
+					return 0, err
+				}
+				return created.WorkspaceID, nil
+			},
+			Refs: []ScopedRef{},
+		},
+		{
+			Kind:           ent.Kinds["BroadcastSeriesOccurrence"],
+			Name:           "BroadcastSeriesOccurrence",
+			Wrapper:        reflect.TypeFor[*BroadcastSeriesOccurrenceScoped](),
+			Upsert:         false,
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*ent.BroadcastSeriesOccurrenceUpdate](), reflect.TypeFor[*ent.BroadcastSeriesOccurrenceUpdateOne](), reflect.TypeFor[*BroadcastSeriesOccurrenceScopedUpdateOne]()},
+			AuditActions:   []auditaction.Action{},
+			IDs: func(ctx context.Context, c *ent.Client, ws int64) ([]int64, error) {
+				return c.BroadcastSeriesOccurrence.Query().Where(broadcastseriesoccurrence.WorkspaceID(ws)).Order(ent.Asc(broadcastseriesoccurrence.FieldID)).IDs(ctx)
+			},
+			Get: func(ctx context.Context, s *Scoped, id int64) (any, error) {
+				return s.BroadcastSeriesOccurrence().Get(ctx, id)
+			},
+			Touch: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.BroadcastSeriesOccurrence().UpdateOneID(id).Exec(ctx)
+			},
+			BulkTouch: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.BroadcastSeriesOccurrence().Update().Where(broadcastseriesoccurrence.ID(id)).Save(ctx)
+			},
+			Delete: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.BroadcastSeriesOccurrence().DeleteOneID(id).Exec(ctx)
+			},
+			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.BroadcastSeriesOccurrence().Delete().Where(broadcastseriesoccurrence.ID(id)).Exec(ctx)
+			},
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
+				src, err := s.c.BroadcastSeriesOccurrence.Get(ctx, id)
+				if err != nil {
+					return 0, err
+				}
+				b := s.BroadcastSeriesOccurrence().Create()
+				b.SetBroadcastSeriesID(remap("broadcast_series", "BroadcastSeries", src.BroadcastSeriesID))
+				b.SetOccursAt(src.OccursAt)
+				{
+					var stored int64
+					if src.BroadcastID != nil {
+						stored = *src.BroadcastID
+					}
+					if to := remap("broadcast", "Broadcast", stored); to != 0 {
+						b.SetBroadcastID(to)
+					}
+				}
+				if src.SkipReason != nil {
+					b.SetSkipReason(*src.SkipReason)
+				}
+				switch via {
+				case ReplantBulk:
+					created, err := s.BroadcastSeriesOccurrence().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					return 0, errReplantNoUpsert
+				}
+				created, err := b.Save(ctx)
+				if err != nil {
+					return 0, err
+				}
+				return created.WorkspaceID, nil
+			},
+			Refs: []ScopedRef{},
+		},
+		{
+			Kind:           ent.Kinds["BroadcastSeriesSeenItem"],
+			Name:           "BroadcastSeriesSeenItem",
+			Wrapper:        reflect.TypeFor[*BroadcastSeriesSeenItemScoped](),
+			Upsert:         true,
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*ent.BroadcastSeriesSeenItemUpdate](), reflect.TypeFor[*ent.BroadcastSeriesSeenItemUpdateOne](), reflect.TypeFor[*BroadcastSeriesSeenItemScopedUpdateOne]()},
+			AuditActions:   []auditaction.Action{},
+			IDs: func(ctx context.Context, c *ent.Client, ws int64) ([]int64, error) {
+				return c.BroadcastSeriesSeenItem.Query().Where(broadcastseriesseenitem.WorkspaceID(ws)).Order(ent.Asc(broadcastseriesseenitem.FieldID)).IDs(ctx)
+			},
+			Get: func(ctx context.Context, s *Scoped, id int64) (any, error) {
+				return s.BroadcastSeriesSeenItem().Get(ctx, id)
+			},
+			Touch: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.BroadcastSeriesSeenItem().UpdateOneID(id).Exec(ctx)
+			},
+			BulkTouch: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.BroadcastSeriesSeenItem().Update().Where(broadcastseriesseenitem.ID(id)).Save(ctx)
+			},
+			Delete: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.BroadcastSeriesSeenItem().DeleteOneID(id).Exec(ctx)
+			},
+			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.BroadcastSeriesSeenItem().Delete().Where(broadcastseriesseenitem.ID(id)).Exec(ctx)
+			},
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
+				src, err := s.c.BroadcastSeriesSeenItem.Get(ctx, id)
+				if err != nil {
+					return 0, err
+				}
+				b := s.BroadcastSeriesSeenItem().Create()
+				b.SetBroadcastSeriesID(remap("broadcast_series", "BroadcastSeries", src.BroadcastSeriesID))
+				b.SetItemKey(src.ItemKey)
+				switch via {
+				case ReplantBulk:
+					created, err := s.BroadcastSeriesSeenItem().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(broadcastseriesseenitem.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
+				}
+				created, err := b.Save(ctx)
+				if err != nil {
+					return 0, err
+				}
+				return created.WorkspaceID, nil
+			},
+			Refs: []ScopedRef{},
+		},
+		{
+			Kind:           ent.Kinds["BroadcastSeriesVersion"],
+			Name:           "BroadcastSeriesVersion",
+			Wrapper:        reflect.TypeFor[*BroadcastSeriesVersionScoped](),
+			Upsert:         false,
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*ent.BroadcastSeriesVersionUpdate](), reflect.TypeFor[*ent.BroadcastSeriesVersionUpdateOne](), reflect.TypeFor[*BroadcastSeriesVersionScopedUpdateOne]()},
+			AuditActions:   []auditaction.Action{},
+			IDs: func(ctx context.Context, c *ent.Client, ws int64) ([]int64, error) {
+				return c.BroadcastSeriesVersion.Query().Where(broadcastseriesversion.WorkspaceID(ws)).Order(ent.Asc(broadcastseriesversion.FieldID)).IDs(ctx)
+			},
+			Get: func(ctx context.Context, s *Scoped, id int64) (any, error) {
+				return s.BroadcastSeriesVersion().Get(ctx, id)
+			},
+			Touch: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.BroadcastSeriesVersion().UpdateOneID(id).Exec(ctx)
+			},
+			BulkTouch: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.BroadcastSeriesVersion().Update().Where(broadcastseriesversion.ID(id)).Save(ctx)
+			},
+			Delete: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.BroadcastSeriesVersion().DeleteOneID(id).Exec(ctx)
+			},
+			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.BroadcastSeriesVersion().Delete().Where(broadcastseriesversion.ID(id)).Exec(ctx)
+			},
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
+				src, err := s.c.BroadcastSeriesVersion.Get(ctx, id)
+				if err != nil {
+					return 0, err
+				}
+				b := s.BroadcastSeriesVersion().Create()
+				b.SetBroadcastSeriesID(remap("broadcast_series", "BroadcastSeries", src.BroadcastSeriesID))
+				b.SetVersion(src.Version)
+				b.SetPublicationState(src.PublicationState)
+				b.SetContent(src.Content)
+				if src.FromEmail != nil {
+					b.SetFromEmail(*src.FromEmail)
+				}
+				b.SetSchedule(src.Schedule)
+				if src.FeedURL != nil {
+					b.SetFeedURL(*src.FeedURL)
+				}
+				b.SetMaxItems(src.MaxItems)
+				{
+					var stored int64
+					if src.SegmentID != nil {
+						stored = *src.SegmentID
+					}
+					if to := remap("segment", "Segment", stored); to != 0 {
+						b.SetSegmentID(to)
+					}
+				}
+				if src.SegmentVersion != nil {
+					b.SetSegmentVersion(*src.SegmentVersion)
+				}
+				{
+					var stored int64
+					if src.TopicID != nil {
+						stored = *src.TopicID
+					}
+					if to := remap("topic", "Topic", stored); to != 0 {
+						b.SetTopicID(to)
+					}
+				}
+				{
+					var stored int64
+					if src.IntegrationID != nil {
+						stored = *src.IntegrationID
+					}
+					if to := remap("integration", "Integration", stored); to != 0 {
+						b.SetIntegrationID(to)
+					}
+				}
+				switch via {
+				case ReplantBulk:
+					created, err := s.BroadcastSeriesVersion().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					return 0, errReplantNoUpsert
+				}
+				created, err := b.Save(ctx)
+				if err != nil {
+					return 0, err
+				}
+				return created.WorkspaceID, nil
+			},
+			Refs: []ScopedRef{
+				{
+					Name: "broadcast_series", Target: "BroadcastSeries", OwnsKey: true,
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.BroadcastSeriesVersion().UpdateOneID(id).SetBroadcastSeriesID(target).Exec(ctx)
+					},
+				},
+				{
+					Name: "segment", Target: "Segment", OwnsKey: true,
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.BroadcastSeriesVersion().UpdateOneID(id).SetSegmentID(target).Exec(ctx)
+					},
+				},
+				{
+					Name: "topic", Target: "Topic", OwnsKey: true,
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.BroadcastSeriesVersion().UpdateOneID(id).SetTopicID(target).Exec(ctx)
+					},
+				},
+				{
+					Name: "integration", Target: "Integration", OwnsKey: true,
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.BroadcastSeriesVersion().UpdateOneID(id).SetIntegrationID(target).Exec(ctx)
 					},
 				},
 			},

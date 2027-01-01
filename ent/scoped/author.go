@@ -14,6 +14,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent/automationauthor"
 	"github.com/getsphericon/sphericon/ent/broadcastauthor"
+	"github.com/getsphericon/sphericon/ent/broadcastseriesauthor"
 	"github.com/getsphericon/sphericon/ent/emailtemplateauthor"
 	"github.com/getsphericon/sphericon/ent/onsiteformauthor"
 	"github.com/getsphericon/sphericon/ent/ruleauthor"
@@ -157,6 +158,32 @@ func authoredBroadcast(before, after *ent.Broadcast) bool {
 // records.
 func (s *Scoped) authorObjectBroadcast(ctx context.Context, row *ent.Broadcast) (int64, error) {
 	return row.ID, nil
+}
+
+// authoredBroadcastSeriesVersion reports whether a write of a BroadcastSeriesVersion records its author: it created the row
+// (before is nil), or changed one of its Authored fields. A delete (after is nil) records none.
+func authoredBroadcastSeriesVersion(before, after *ent.BroadcastSeriesVersion) bool {
+	switch {
+	case after == nil:
+		return false
+	case before == nil:
+		return true
+	}
+	return !reflect.DeepEqual(before.Content, after.Content) ||
+		!reflect.DeepEqual(before.FromEmail, after.FromEmail) ||
+		!reflect.DeepEqual(before.Schedule, after.Schedule) ||
+		!reflect.DeepEqual(before.FeedURL, after.FeedURL) ||
+		!reflect.DeepEqual(before.MaxItems, after.MaxItems) ||
+		!reflect.DeepEqual(before.SegmentID, after.SegmentID) ||
+		!reflect.DeepEqual(before.TopicID, after.TopicID) ||
+		!reflect.DeepEqual(before.IntegrationID, after.IntegrationID)
+}
+
+// authorObjectBroadcastSeriesVersion is the id of the BroadcastSeries whose authors a write of the BroadcastSeriesVersion row
+// records, reached through BroadcastSeriesVersion.broadcast_series_id.
+func (s *Scoped) authorObjectBroadcastSeriesVersion(ctx context.Context, row *ent.BroadcastSeriesVersion) (int64, error) {
+	id := row.BroadcastSeriesID
+	return id, nil
 }
 
 // authoredBroadcastVariant reports whether a write of a BroadcastVariant records its author: it created the row
@@ -429,6 +456,72 @@ func (s *Scoped) recordAuthorBroadcast(ctx context.Context, a ent.Author, id int
 			broadcastauthor.FieldWorkspaceID, broadcastauthor.FieldBroadcastID, broadcastauthor.FieldKind,
 			broadcastauthor.FieldUserID, broadcastauthor.FieldTokenID).
 		Update(func(u *BroadcastAuthorScopedUpsert) {
+			u.UpdateUpdatedAt().UpdateUserName().UpdateTokenName().UpdateClientName().UpdateClientHost()
+		}).
+		Exec(ctx)
+}
+
+const (
+	RoleOf_BroadcastSeriesAuthorScoped_Unapproved = ent.RoleRead
+	RoleOf_BroadcastSeriesAuthorScoped_Approve    = ent.RoleStart
+	RoleOf_BroadcastSeriesAuthorScoped_Disown     = ent.RoleStart
+)
+
+// Unapproved reads the authors of the BroadcastSeries id that no approval stamped yet, earliest first: who
+// wrote it since it was last approved.
+func (w *BroadcastSeriesAuthorScoped) Unapproved(ctx context.Context, id int64) ([]ent.AuthorRecord, error) {
+	q := w.Query().Where(broadcastseriesauthor.BroadcastSeriesID(id), broadcastseriesauthor.ApprovedAtIsNil())
+	ent.BroadcastSeriesAuthorsEarliestFirst(q)
+	rows, err := q.All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]ent.AuthorRecord, len(rows))
+	for i, r := range rows {
+		out[i] = r.Record()
+	}
+	return out, nil
+}
+
+// Approve stamps the unapproved authors of the BroadcastSeries id approved at at, in the transaction of the
+// move that approves them (ADR 0132), so the next review lists only who writes after it. approved_at
+// is a latch: its owner calls this inside lifecycle.Latch. A BroadcastSeries nobody wrote since its last
+// approval has no row to stamp, which is no lost race: the latch holds for every row it sees.
+func (w *BroadcastSeriesAuthorScoped) Approve(ctx context.Context, id int64, at time.Time) error {
+	_, err := w.Update().
+		Where(broadcastseriesauthor.BroadcastSeriesID(id), broadcastseriesauthor.ApprovedAtIsNil()).
+		SetApprovedAt(at).
+		Save(ctx)
+	return err
+}
+
+// Disown deletes the unapproved authors of the BroadcastSeries id, in the transaction of the move that drops
+// what they wrote (a Revert of a draft): nobody wrote what is left since it was approved.
+func (w *BroadcastSeriesAuthorScoped) Disown(ctx context.Context, id int64) error {
+	_, err := w.Delete().
+		Where(broadcastseriesauthor.BroadcastSeriesID(id), broadcastseriesauthor.ApprovedAtIsNil()).
+		Exec(ctx)
+	return err
+}
+
+// recordAuthorBroadcastSeries upserts a into the unapproved BroadcastSeriesAuthor rows of the BroadcastSeries id: a new row for
+// an author the BroadcastSeries has no unapproved row of, or that row's last write and snapshots moved.
+func (s *Scoped) recordAuthorBroadcastSeries(ctx context.Context, a ent.Author, id int64) error {
+	return s.BroadcastSeriesAuthor().Create().
+		SetBroadcastSeriesID(id).
+		SetKind(a.Kind).
+		SetNillableUserID(a.UserID).
+		SetNillableUserName(snapshot(a.UserName)).
+		SetNillableTokenID(a.TokenID).
+		SetNillableTokenName(snapshot(a.TokenName)).
+		SetNillableClientName(snapshot(a.ClientName)).
+		SetNillableClientHost(snapshot(a.ClientHost)).
+		// raw sql: ent names a conflict target by its columns only, and the partial index's WHERE
+		// is SQL; authortable.UnapprovedWhere is the index's own predicate, so the target is it.
+		OnConflictColumnsWhere(sql.ExprP(authortable.UnapprovedWhere),
+			broadcastseriesauthor.FieldWorkspaceID, broadcastseriesauthor.FieldBroadcastSeriesID, broadcastseriesauthor.FieldKind,
+			broadcastseriesauthor.FieldUserID, broadcastseriesauthor.FieldTokenID).
+		Update(func(u *BroadcastSeriesAuthorScopedUpsert) {
 			u.UpdateUpdatedAt().UpdateUserName().UpdateTokenName().UpdateClientName().UpdateClientHost()
 		}).
 		Exec(ctx)

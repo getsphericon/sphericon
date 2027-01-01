@@ -534,8 +534,8 @@ components:
     because: the Removal check runs inside a use case's transaction under the Workspace lock (ADR 0099), before its unchecked removal; a domain module never removes a row another module may hold. The Workspace view runs it before it clears the postal address (ADR 0156)
   # The readers of the Removal check: each owner that may hold a row keeps them in a subpackage
   # `<module>use`, which may import its owner and which the owner does not import (the Definition
-  # use of the Segments, Rules, Automations and armed Broadcasts, the Live use that sends of the
-  # Broadcasts and Automations). They are opened to the Removal check alone, so every removal that
+  # use of the Segments, Rules, Automations, armed Broadcasts and Broadcast series, the Live use that
+  # sends of the Broadcasts, Automations and Broadcast series). They are opened to the Removal check alone, so every removal that
   # checks a row reads every holder, and a new holder is a reader the Removal check adds (ADR 0110:
   # a fence by place). There is one component per context, so a reader keeps its owner's place in
   # the order of contexts. Tests of the owners are not checked.
@@ -554,6 +554,7 @@ components:
         internal/domain/orchestration/broadcasts/broadcastsuse,
         internal/domain/orchestration/onsiteforms/onsiteformsuse,
         internal/domain/orchestration/rules/rulesuse,
+        internal/domain/orchestration/series/seriesuse,
         internal/domain/orchestration/workspaceresults/workspaceresultsuse,
       ]
     allow_importers: *removalcheck

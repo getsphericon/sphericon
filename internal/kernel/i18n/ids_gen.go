@@ -362,6 +362,16 @@ var (
 	ErrorsBroadcastScheduleRequired                       = ID{key: "errors.broadcast_schedule_required"}
 	ErrorsBroadcastSegmentArchived                        = ID{key: "errors.broadcast_segment_archived"}
 	ErrorsBroadcastSegmentNotFound                        = ID{key: "errors.broadcast_segment_not_found"}
+	ErrorsBroadcastSeriesArchived                         = ID{key: "errors.broadcast_series.archived"}
+	ErrorsBroadcastSeriesAudienceNotChosen                = ID{key: "errors.broadcast_series.audience_not_chosen"}
+	ErrorsBroadcastSeriesFeedRequired                     = ID{key: "errors.broadcast_series.feed_required"}
+	ErrorsBroadcastSeriesFeedUnreadable                   = ID{key: "errors.broadcast_series.feed_unreadable"}
+	ErrorsBroadcastSeriesFeedUrlInvalid                   = ID{key: "errors.broadcast_series.feed_url_invalid"}
+	ErrorsBroadcastSeriesNotFound                         = ID{key: "errors.broadcast_series.not_found"}
+	ErrorsBroadcastSeriesNothingToPublish                 = ID{key: "errors.broadcast_series.nothing_to_publish"}
+	ErrorsBroadcastSeriesNothingToRevert                  = ID{key: "errors.broadcast_series.nothing_to_revert"}
+	ErrorsBroadcastSeriesRevisionChanged                  = ID{key: "errors.broadcast_series.revision_changed"}
+	ErrorsBroadcastSeriesWeekdays                         = ID{key: "errors.broadcast_series.weekdays"}
 	ErrorsBroadcastSplitTestLinkTracking                  = ID{key: "errors.broadcast_split_test_link_tracking"}
 	ErrorsBroadcastSplitTestLocalTime                     = ID{key: "errors.broadcast_split_test_local_time"}
 	ErrorsBroadcastSplitTestSettings                      = ID{key: "errors.broadcast_split_test_settings"}

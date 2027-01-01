@@ -42,6 +42,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/series"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/workspaceresults"
 	"github.com/getsphericon/sphericon/internal/domain/sending/adaudiences"
@@ -188,6 +189,8 @@ type Deps struct {
 	HTTPStepExecution *automations.HTTPStepExecution
 	// Automations lists the Automations the date scheduler ticks (ADR 0126).
 	Automations *automations.Module
+	// Series decides the occurrences of the Broadcast series (ADR 0135).
+	Series *series.Module
 	// FrequencyCaps prunes the Frequency cap's count rows past the longest period (ADR 0178).
 	FrequencyCaps *frequencycap.Module
 	// AnalyticsStore prunes the removals the Analytics store has applied (ADR 0347).
@@ -260,6 +263,7 @@ func Registrations(deps Deps, more ...jobextension.Registration) []jobextension.
 		jobextension.OfWorkspace(NewReleaseWebhookWorker(unscoped, deps.Integrations)),
 		jobextension.OfWorkspace(NewReleaseAccountCallbackWorker(unscoped, deps.Integrations)),
 		jobextension.OfWorkspace(NewDecideOccurrencesWorker(unscoped, stepper)),
+		jobextension.OfWorkspace(NewDecideSeriesWorker(unscoped, deps.Series)),
 		jobextension.OfWorkspace(NewObserveAttentionWorker(entClient, deps.Attention)),
 		jobextension.OfWorkspace(NewWorkspaceDeliverabilityWarningWorker(deps.DeliverabilityWarning)),
 		// The withdrawal of tracking a default turned to dont_track queues (ADR 0120).
@@ -495,6 +499,7 @@ func corePeriodic(deps Deps) []jobextension.Registration {
 		jobextension.Scheduled(jobextension.Every(15*time.Minute), NewPeriodicWorker[RecheckTrackingDomainsArgs](deps)),
 		// Decide the occurrences of the date Triggers, within a minute of their local time (ADR 0126).
 		jobextension.Scheduled(jobextension.Every(time.Minute), NewPeriodicWorker[DateTickArgs](deps)),
+		jobextension.Scheduled(jobextension.Every(time.Minute), NewPeriodicWorker[SeriesTickArgs](deps)),
 		jobextension.Scheduled(jobextension.Every(5*time.Minute), NewPeriodicWorker[AttentionTickArgs](deps)),
 		// Warn the Owners of a Sending domain over a limit of the deliverability warning, once per
 		// episode (ADR 0273).

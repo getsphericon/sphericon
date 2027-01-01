@@ -38,6 +38,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/series"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/workspaceresults"
 	"github.com/getsphericon/sphericon/internal/domain/sending/adspend"
@@ -119,6 +120,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/seriesdef"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sourcekind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/suppressionfact"
@@ -537,6 +539,9 @@ func awaitedEvent(a automationstep.AwaitedEvent) (externalapi.AwaitedEvent, erro
 // goverter:extend optAutomationPath
 // goverter:extend branchCondition
 // goverter:extend attentionBroadcastType
+// goverter:extend attentionBroadcastSeriesType
+// goverter:extend seriesMaxItems
+// goverter:extend nilSeriesFeedURL
 // goverter:extend attentionSendingDomainType
 // goverter:extend attentionSendingDomainEnvelopeType
 // goverter:extend attentionIntegrationType
@@ -712,6 +717,7 @@ type Converter interface {
 	// The arms of the object an item is about, the one of its type that attentionObject wraps; a
 	// Broadcast's carries its Channel.
 	AttentionBroadcastObjectToResource(source needsattentionreport.Subject) externalapi.AttentionBroadcastObject
+	AttentionBroadcastSeriesObjectToResource(source needsattentionreport.Subject) externalapi.AttentionBroadcastSeriesObject
 	AttentionSendingDomainObjectToResource(source needsattentionreport.Subject) externalapi.AttentionSendingDomainObject
 	AttentionSendingDomainEnvelopeObjectToResource(source needsattentionreport.Subject) externalapi.AttentionSendingDomainEnvelopeObject
 	AttentionIntegrationObjectToResource(source needsattentionreport.Subject) externalapi.AttentionIntegrationObject
@@ -899,6 +905,100 @@ type Converter interface {
 	// goverter:map Revision ETag | revisionETag
 	// goverter:map . Response | keepSummary
 	BroadcastSummarized(source *externalapi.BroadcastSummary) externalapi.BroadcastSummaryHeaders
+	// A Broadcast series of any Channel as the list and every action answer it (ADR 0135): without its
+	// definition, which its Channel's own read answers.
+	// goverter:autoMap Series
+	// goverter:map Series.LiveVersion HasLive | hasSeriesVersion
+	// goverter:map Series.DraftVersion HasDraft | hasSeriesVersion
+	BroadcastSeriesToSummary(source series.View) externalapi.BroadcastSeriesSummary
+	// goverter:map . ETag | seriesETag
+	// goverter:map . Response | broadcastSeriesSummary
+	BroadcastSeriesSummarized(source series.View) externalapi.BroadcastSeriesSummaryHeaders
+	BroadcastSeriesPage(source pagination.Page[series.View]) *externalapi.BroadcastSeriesPage
+	BroadcastSeriesOccurrencePage(source pagination.Page[series.Occurrence]) *externalapi.BroadcastSeriesOccurrencePage
+	// goverter:map Issue | nilIssue
+	// goverter:map SkipReason | nilSkipReason
+	BroadcastSeriesOccurrenceToResource(source series.Occurrence) externalapi.BroadcastSeriesOccurrence
+	// goverter:autoMap Review
+	BroadcastSeriesReviewToResource(source series.Review) externalapi.BroadcastSeriesReview
+	// goverter:map Weekdays | weekdaysOut
+	// goverter:map DayOfMonth | nilDayOfMonth
+	BroadcastSeriesScheduleToResource(source seriesdef.Schedule) externalapi.BroadcastSeriesSchedule
+	// goverter:enum:transform value
+	BroadcastSeriesRecurrenceToResource(source seriesdef.Recurrence) externalapi.BroadcastSeriesRecurrence
+	// goverter:enum:transform value
+	BroadcastSeriesActivityStateToResource(source definitionstate.ActivityState) externalapi.BroadcastSeriesActivityState
+	// goverter:enum:transform value
+	BroadcastSeriesSkipReasonToResource(source seriesdef.SkipReason) externalapi.BroadcastSeriesSkipReason
+	// A version of the series on this Channel, and the series with its live one and its draft.
+	// goverter:map . Content | emailSeriesContent
+	EmailBroadcastSeriesVersionToResource(source *ent.BroadcastSeriesVersion) externalapi.EmailBroadcastSeriesVersion
+	// goverter:map . Channel | emailSeriesContentChannel
+	EmailBroadcastSeriesContentToResource(source seriesdef.Content) externalapi.EmailBroadcastSeriesContent
+	// goverter:autoMap Series
+	// goverter:map . Channel | emailSeriesChannel
+	// goverter:map Series.LiveVersion Live | emailSeriesVersion
+	// goverter:map Series.DraftVersion Draft | emailSeriesVersion
+	EmailBroadcastSeriesToResource(source series.View) externalapi.EmailBroadcastSeriesResource
+	// goverter:map . ETag | seriesETag
+	// goverter:map . Response | emailSeriesResource
+	EmailBroadcastSeriesETagged(source series.View) externalapi.EmailBroadcastSeriesGetOKHeaders
+	// goverter:map . ETag | seriesETag
+	// goverter:map . Location | emailSeriesLocation
+	// goverter:map . Response | emailSeriesResource
+	EmailBroadcastSeriesCreated(source series.View) externalapi.EmailBroadcastSeriesResourceHeaders
+	// A version of the series on this Channel, and the series with its live one and its draft.
+	// goverter:map . Content | smsSeriesContent
+	SmsBroadcastSeriesVersionToResource(source *ent.BroadcastSeriesVersion) externalapi.SMSBroadcastSeriesVersion
+	// goverter:map . Channel | smsSeriesContentChannel
+	SmsBroadcastSeriesContentToResource(source seriesdef.Content) externalapi.SMSBroadcastSeriesContent
+	// goverter:autoMap Series
+	// goverter:map . Channel | smsSeriesChannel
+	// goverter:map Series.LiveVersion Live | smsSeriesVersion
+	// goverter:map Series.DraftVersion Draft | smsSeriesVersion
+	SmsBroadcastSeriesToResource(source series.View) externalapi.SMSBroadcastSeriesResource
+	// goverter:map . ETag | seriesETag
+	// goverter:map . Response | smsSeriesResource
+	SmsBroadcastSeriesETagged(source series.View) externalapi.SMSBroadcastSeriesGetOKHeaders
+	// goverter:map . ETag | seriesETag
+	// goverter:map . Location | smsSeriesLocation
+	// goverter:map . Response | smsSeriesResource
+	SmsBroadcastSeriesCreated(source series.View) externalapi.SMSBroadcastSeriesResourceHeaders
+	// A version of the series on this Channel, and the series with its live one and its draft.
+	// goverter:map . Content | whatsAppSeriesContent
+	WhatsAppBroadcastSeriesVersionToResource(source *ent.BroadcastSeriesVersion) externalapi.WhatsAppBroadcastSeriesVersion
+	// goverter:map . Channel | whatsAppSeriesContentChannel
+	// goverter:map WhatsApp Content | nilStoredWhatsAppContent
+	WhatsAppBroadcastSeriesContentToResource(source seriesdef.Content) externalapi.WhatsAppBroadcastSeriesContent
+	// goverter:autoMap Series
+	// goverter:map . Channel | whatsAppSeriesChannel
+	// goverter:map Series.LiveVersion Live | whatsAppSeriesVersion
+	// goverter:map Series.DraftVersion Draft | whatsAppSeriesVersion
+	WhatsAppBroadcastSeriesToResource(source series.View) externalapi.WhatsAppBroadcastSeriesResource
+	// goverter:map . ETag | seriesETag
+	// goverter:map . Response | whatsAppSeriesResource
+	WhatsAppBroadcastSeriesETagged(source series.View) externalapi.WhatsappBroadcastSeriesGetOKHeaders
+	// goverter:map . ETag | seriesETag
+	// goverter:map . Location | whatsAppSeriesLocation
+	// goverter:map . Response | whatsAppSeriesResource
+	WhatsAppBroadcastSeriesCreated(source series.View) externalapi.WhatsAppBroadcastSeriesResourceHeaders
+	// A version of the series on this Channel, and the series with its live one and its draft.
+	// goverter:map . Content | telegramSeriesContent
+	TelegramBroadcastSeriesVersionToResource(source *ent.BroadcastSeriesVersion) externalapi.TelegramBroadcastSeriesVersion
+	// goverter:map . Channel | telegramSeriesContentChannel
+	TelegramBroadcastSeriesContentToResource(source seriesdef.Content) externalapi.TelegramBroadcastSeriesContent
+	// goverter:autoMap Series
+	// goverter:map . Channel | telegramSeriesChannel
+	// goverter:map Series.LiveVersion Live | telegramSeriesVersion
+	// goverter:map Series.DraftVersion Draft | telegramSeriesVersion
+	TelegramBroadcastSeriesToResource(source series.View) externalapi.TelegramBroadcastSeriesResource
+	// goverter:map . ETag | seriesETag
+	// goverter:map . Response | telegramSeriesResource
+	TelegramBroadcastSeriesETagged(source series.View) externalapi.TelegramBroadcastSeriesGetOKHeaders
+	// goverter:map . ETag | seriesETag
+	// goverter:map . Location | telegramSeriesLocation
+	// goverter:map . Response | telegramSeriesResource
+	TelegramBroadcastSeriesCreated(source series.View) externalapi.TelegramBroadcastSeriesResourceHeaders
 	// An Automation a read or an update answers: its Revision is the ETag (ADR 0222).
 	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
 	// goverter:map . Response | automationResource
@@ -3290,6 +3390,8 @@ func attentionObject(c Converter, s needsattentionreport.Subject) externalapi.At
 	switch s.Type {
 	case needsattentionreport.ObjectBroadcast:
 		return externalapi.AttentionObject{OneOf: externalapi.NewAttentionBroadcastObjectAttentionObjectSum(c.AttentionBroadcastObjectToResource(s))}
+	case needsattentionreport.ObjectBroadcastSeries:
+		return externalapi.AttentionObject{OneOf: externalapi.NewAttentionBroadcastSeriesObjectAttentionObjectSum(c.AttentionBroadcastSeriesObjectToResource(s))}
 	case needsattentionreport.ObjectSendingDomain:
 		return externalapi.AttentionObject{OneOf: externalapi.NewAttentionSendingDomainObjectAttentionObjectSum(c.AttentionSendingDomainObjectToResource(s))}
 	case needsattentionreport.ObjectSendingDomainEnvelope:
@@ -3311,6 +3413,11 @@ func attentionObject(c Converter, s needsattentionreport.Subject) externalapi.At
 // attentionBroadcastType is the discriminator of a Broadcast object's arm.
 func attentionBroadcastType(needsattentionreport.ObjectType) externalapi.AttentionBroadcastObjectType {
 	return externalapi.AttentionBroadcastObjectTypeBroadcast
+}
+
+// attentionBroadcastSeriesType is the discriminator of a Broadcast series object's arm.
+func attentionBroadcastSeriesType(needsattentionreport.ObjectType) externalapi.AttentionBroadcastSeriesObjectType {
+	return externalapi.AttentionBroadcastSeriesObjectTypeBroadcastSeries
 }
 
 // attentionSendingDomainType is the discriminator of a Sending domain object's arm.

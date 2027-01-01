@@ -56,6 +56,8 @@ var enums = []Ref{
 	{Path: tier.Module + "internal/vocabulary/visitorretention", Name: "Period"},
 	{Path: tier.Module + "internal/vocabulary/winnermetric", Name: "Metric"},
 	{Path: tier.Module + "internal/vocabulary/winnerverdict", Name: "Verdict"},
+	{Path: tier.Module + "internal/vocabulary/seriesdef", Name: "Recurrence"},
+	{Path: tier.Module + "internal/vocabulary/seriesdef", Name: "SkipReason"},
 	{Path: tier.Module + "internal/domain/sending/outboundmessages", Name: "DeliveryState"},
 	{Path: tier.Module + "internal/server", Name: "Surface"},
 }

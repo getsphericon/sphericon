@@ -10093,3 +10093,37 @@
   workspace_id: 453600
   created_at: '{{daysAgo 500}}'
   updated_at: '{{daysAgo 500}}'
+# Almanac: Ada gets every issue, Ben left every Broadcast, Cleo left the Topic Blog digest, and Dee is in
+# no version of a Segment there but the latest.
+- id: 4444000 # fixture: ContactAlmanacAda
+  source: manual
+  revision: 1
+  email: ada@almanac.test
+  first_name: Ada
+  workspace_id: 4444000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4444001 # fixture: ContactAlmanacBen
+  source: manual
+  revision: 1
+  email: ben@almanac.test
+  first_name: Ben
+  workspace_id: 4444000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4444002 # fixture: ContactAlmanacCleo
+  source: manual
+  revision: 1
+  email: cleo@almanac.test
+  first_name: Cleo
+  workspace_id: 4444000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4444003 # fixture: ContactAlmanacDee
+  source: manual
+  revision: 1
+  email: dee@almanac.test
+  first_name: Dee
+  workspace_id: 4444000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

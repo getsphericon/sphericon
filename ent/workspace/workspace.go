@@ -286,6 +286,18 @@ const (
 	EdgeRules = "rules"
 	// EdgeRuleVersions holds the string denoting the rule_versions edge name in mutations.
 	EdgeRuleVersions = "rule_versions"
+	// EdgeBroadcastSeries holds the string denoting the broadcast_series edge name in mutations.
+	EdgeBroadcastSeries = "broadcast_series"
+	// EdgeBroadcastSeriesVersions holds the string denoting the broadcast_series_versions edge name in mutations.
+	EdgeBroadcastSeriesVersions = "broadcast_series_versions"
+	// EdgeBroadcastSeriesAuthors holds the string denoting the broadcast_series_authors edge name in mutations.
+	EdgeBroadcastSeriesAuthors = "broadcast_series_authors"
+	// EdgeBroadcastSeriesCursors holds the string denoting the broadcast_series_cursors edge name in mutations.
+	EdgeBroadcastSeriesCursors = "broadcast_series_cursors"
+	// EdgeBroadcastSeriesOccurrences holds the string denoting the broadcast_series_occurrences edge name in mutations.
+	EdgeBroadcastSeriesOccurrences = "broadcast_series_occurrences"
+	// EdgeBroadcastSeriesSeenItems holds the string denoting the broadcast_series_seen_items edge name in mutations.
+	EdgeBroadcastSeriesSeenItems = "broadcast_series_seen_items"
 	// EdgeOnsiteForms holds the string denoting the onsite_forms edge name in mutations.
 	EdgeOnsiteForms = "onsite_forms"
 	// EdgeOnsiteFormVersions holds the string denoting the onsite_form_versions edge name in mutations.
@@ -960,6 +972,48 @@ const (
 	RuleVersionsInverseTable = "rule_versions"
 	// RuleVersionsColumn is the table column denoting the rule_versions relation/edge.
 	RuleVersionsColumn = "workspace_id"
+	// BroadcastSeriesTable is the table that holds the broadcast_series relation/edge.
+	BroadcastSeriesTable = "broadcast_series"
+	// BroadcastSeriesInverseTable is the table name for the BroadcastSeries entity.
+	// It exists in this package in order to avoid circular dependency with the "broadcastseries" package.
+	BroadcastSeriesInverseTable = "broadcast_series"
+	// BroadcastSeriesColumn is the table column denoting the broadcast_series relation/edge.
+	BroadcastSeriesColumn = "workspace_id"
+	// BroadcastSeriesVersionsTable is the table that holds the broadcast_series_versions relation/edge.
+	BroadcastSeriesVersionsTable = "broadcast_series_versions"
+	// BroadcastSeriesVersionsInverseTable is the table name for the BroadcastSeriesVersion entity.
+	// It exists in this package in order to avoid circular dependency with the "broadcastseriesversion" package.
+	BroadcastSeriesVersionsInverseTable = "broadcast_series_versions"
+	// BroadcastSeriesVersionsColumn is the table column denoting the broadcast_series_versions relation/edge.
+	BroadcastSeriesVersionsColumn = "workspace_id"
+	// BroadcastSeriesAuthorsTable is the table that holds the broadcast_series_authors relation/edge.
+	BroadcastSeriesAuthorsTable = "broadcast_series_authors"
+	// BroadcastSeriesAuthorsInverseTable is the table name for the BroadcastSeriesAuthor entity.
+	// It exists in this package in order to avoid circular dependency with the "broadcastseriesauthor" package.
+	BroadcastSeriesAuthorsInverseTable = "broadcast_series_authors"
+	// BroadcastSeriesAuthorsColumn is the table column denoting the broadcast_series_authors relation/edge.
+	BroadcastSeriesAuthorsColumn = "workspace_id"
+	// BroadcastSeriesCursorsTable is the table that holds the broadcast_series_cursors relation/edge.
+	BroadcastSeriesCursorsTable = "broadcast_series_cursors"
+	// BroadcastSeriesCursorsInverseTable is the table name for the BroadcastSeriesCursor entity.
+	// It exists in this package in order to avoid circular dependency with the "broadcastseriescursor" package.
+	BroadcastSeriesCursorsInverseTable = "broadcast_series_cursors"
+	// BroadcastSeriesCursorsColumn is the table column denoting the broadcast_series_cursors relation/edge.
+	BroadcastSeriesCursorsColumn = "workspace_id"
+	// BroadcastSeriesOccurrencesTable is the table that holds the broadcast_series_occurrences relation/edge.
+	BroadcastSeriesOccurrencesTable = "broadcast_series_occurrences"
+	// BroadcastSeriesOccurrencesInverseTable is the table name for the BroadcastSeriesOccurrence entity.
+	// It exists in this package in order to avoid circular dependency with the "broadcastseriesoccurrence" package.
+	BroadcastSeriesOccurrencesInverseTable = "broadcast_series_occurrences"
+	// BroadcastSeriesOccurrencesColumn is the table column denoting the broadcast_series_occurrences relation/edge.
+	BroadcastSeriesOccurrencesColumn = "workspace_id"
+	// BroadcastSeriesSeenItemsTable is the table that holds the broadcast_series_seen_items relation/edge.
+	BroadcastSeriesSeenItemsTable = "broadcast_series_seen_items"
+	// BroadcastSeriesSeenItemsInverseTable is the table name for the BroadcastSeriesSeenItem entity.
+	// It exists in this package in order to avoid circular dependency with the "broadcastseriesseenitem" package.
+	BroadcastSeriesSeenItemsInverseTable = "broadcast_series_seen_items"
+	// BroadcastSeriesSeenItemsColumn is the table column denoting the broadcast_series_seen_items relation/edge.
+	BroadcastSeriesSeenItemsColumn = "workspace_id"
 	// OnsiteFormsTable is the table that holds the onsite_forms relation/edge.
 	OnsiteFormsTable = "onsite_forms"
 	// OnsiteFormsInverseTable is the table name for the OnsiteForm entity.
@@ -2827,6 +2881,90 @@ func ByRuleVersions(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	}
 }
 
+// ByBroadcastSeriesCount orders the results by broadcast_series count.
+func ByBroadcastSeriesCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newBroadcastSeriesStep(), opts...)
+	}
+}
+
+// ByBroadcastSeries orders the results by broadcast_series terms.
+func ByBroadcastSeries(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newBroadcastSeriesStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByBroadcastSeriesVersionsCount orders the results by broadcast_series_versions count.
+func ByBroadcastSeriesVersionsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newBroadcastSeriesVersionsStep(), opts...)
+	}
+}
+
+// ByBroadcastSeriesVersions orders the results by broadcast_series_versions terms.
+func ByBroadcastSeriesVersions(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newBroadcastSeriesVersionsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByBroadcastSeriesAuthorsCount orders the results by broadcast_series_authors count.
+func ByBroadcastSeriesAuthorsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newBroadcastSeriesAuthorsStep(), opts...)
+	}
+}
+
+// ByBroadcastSeriesAuthors orders the results by broadcast_series_authors terms.
+func ByBroadcastSeriesAuthors(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newBroadcastSeriesAuthorsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByBroadcastSeriesCursorsCount orders the results by broadcast_series_cursors count.
+func ByBroadcastSeriesCursorsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newBroadcastSeriesCursorsStep(), opts...)
+	}
+}
+
+// ByBroadcastSeriesCursors orders the results by broadcast_series_cursors terms.
+func ByBroadcastSeriesCursors(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newBroadcastSeriesCursorsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByBroadcastSeriesOccurrencesCount orders the results by broadcast_series_occurrences count.
+func ByBroadcastSeriesOccurrencesCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newBroadcastSeriesOccurrencesStep(), opts...)
+	}
+}
+
+// ByBroadcastSeriesOccurrences orders the results by broadcast_series_occurrences terms.
+func ByBroadcastSeriesOccurrences(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newBroadcastSeriesOccurrencesStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByBroadcastSeriesSeenItemsCount orders the results by broadcast_series_seen_items count.
+func ByBroadcastSeriesSeenItemsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newBroadcastSeriesSeenItemsStep(), opts...)
+	}
+}
+
+// ByBroadcastSeriesSeenItems orders the results by broadcast_series_seen_items terms.
+func ByBroadcastSeriesSeenItems(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newBroadcastSeriesSeenItemsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // ByOnsiteFormsCount orders the results by onsite_forms count.
 func ByOnsiteFormsCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -3988,6 +4126,48 @@ func newRuleVersionsStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, RuleVersionsTable, RuleVersionsColumn),
 	)
 }
+func newBroadcastSeriesStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(BroadcastSeriesInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, BroadcastSeriesTable, BroadcastSeriesColumn),
+	)
+}
+func newBroadcastSeriesVersionsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(BroadcastSeriesVersionsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, BroadcastSeriesVersionsTable, BroadcastSeriesVersionsColumn),
+	)
+}
+func newBroadcastSeriesAuthorsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(BroadcastSeriesAuthorsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, BroadcastSeriesAuthorsTable, BroadcastSeriesAuthorsColumn),
+	)
+}
+func newBroadcastSeriesCursorsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(BroadcastSeriesCursorsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, BroadcastSeriesCursorsTable, BroadcastSeriesCursorsColumn),
+	)
+}
+func newBroadcastSeriesOccurrencesStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(BroadcastSeriesOccurrencesInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, BroadcastSeriesOccurrencesTable, BroadcastSeriesOccurrencesColumn),
+	)
+}
+func newBroadcastSeriesSeenItemsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(BroadcastSeriesSeenItemsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, BroadcastSeriesSeenItemsTable, BroadcastSeriesSeenItemsColumn),
+	)
+}
 func newOnsiteFormsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -4620,6 +4800,30 @@ const (
 	ReadsOf_HasRuleVersionsWith                   = "RuleVersion"
 	ReadsOf_ByRuleVersionsCount                   = "RuleVersion"
 	ReadsOf_ByRuleVersions                        = "RuleVersion"
+	ReadsOf_HasBroadcastSeries                    = "BroadcastSeries"
+	ReadsOf_HasBroadcastSeriesWith                = "BroadcastSeries"
+	ReadsOf_ByBroadcastSeriesCount                = "BroadcastSeries"
+	ReadsOf_ByBroadcastSeries                     = "BroadcastSeries"
+	ReadsOf_HasBroadcastSeriesVersions            = "BroadcastSeriesVersion"
+	ReadsOf_HasBroadcastSeriesVersionsWith        = "BroadcastSeriesVersion"
+	ReadsOf_ByBroadcastSeriesVersionsCount        = "BroadcastSeriesVersion"
+	ReadsOf_ByBroadcastSeriesVersions             = "BroadcastSeriesVersion"
+	ReadsOf_HasBroadcastSeriesAuthors             = "BroadcastSeriesAuthor"
+	ReadsOf_HasBroadcastSeriesAuthorsWith         = "BroadcastSeriesAuthor"
+	ReadsOf_ByBroadcastSeriesAuthorsCount         = "BroadcastSeriesAuthor"
+	ReadsOf_ByBroadcastSeriesAuthors              = "BroadcastSeriesAuthor"
+	ReadsOf_HasBroadcastSeriesCursors             = "BroadcastSeriesCursor"
+	ReadsOf_HasBroadcastSeriesCursorsWith         = "BroadcastSeriesCursor"
+	ReadsOf_ByBroadcastSeriesCursorsCount         = "BroadcastSeriesCursor"
+	ReadsOf_ByBroadcastSeriesCursors              = "BroadcastSeriesCursor"
+	ReadsOf_HasBroadcastSeriesOccurrences         = "BroadcastSeriesOccurrence"
+	ReadsOf_HasBroadcastSeriesOccurrencesWith     = "BroadcastSeriesOccurrence"
+	ReadsOf_ByBroadcastSeriesOccurrencesCount     = "BroadcastSeriesOccurrence"
+	ReadsOf_ByBroadcastSeriesOccurrences          = "BroadcastSeriesOccurrence"
+	ReadsOf_HasBroadcastSeriesSeenItems           = "BroadcastSeriesSeenItem"
+	ReadsOf_HasBroadcastSeriesSeenItemsWith       = "BroadcastSeriesSeenItem"
+	ReadsOf_ByBroadcastSeriesSeenItemsCount       = "BroadcastSeriesSeenItem"
+	ReadsOf_ByBroadcastSeriesSeenItems            = "BroadcastSeriesSeenItem"
 	ReadsOf_HasOnsiteForms                        = "OnsiteForm"
 	ReadsOf_HasOnsiteFormsWith                    = "OnsiteForm"
 	ReadsOf_ByOnsiteFormsCount                    = "OnsiteForm"

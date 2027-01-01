@@ -1,0 +1,208 @@
+# The versions of broadcast_series.yml (ADR 0065). A body is its document as emailrender.Build renders it.
+- id: 4444000 # fixture: SeriesAlmanacWeeklyVersion
+  broadcast_series_id: 4444000
+  version: 1
+  publication_state: live
+  content: '{"subject": "New on the blog: {{`{{ feed.items.first.title }}`}}", "style": {"backgroundColor": "#ffffff", "textColor": "#111827", "accentColor": "#2563eb", "buttonTextColor": "#ffffff", "headingFont": "Arial, Helvetica, sans-serif", "bodyFont": "Arial, Helvetica, sans-serif", "buttonRadius": 4}, "fromName": "Almanac", "body": "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">{{`{{ feed.list }}`}}</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n", "doc": [{"type": "paragraph", "content": [{"type": "variable", "props": {"name": "feed.list"}}]}], "linkPreview": true, "linkTracking": true}'
+  schedule: '{"recurrence":"weekly","localTime":"09:00","weekdays":["monday"]}'
+  max_items: 2
+  from_email: hello@mail.almanac.test
+  feed_url: https://blog.example.com/feed.xml
+  segment_id: 4444000
+  segment_version: 1
+  topic_id: 4444000
+  workspace_id: 4444000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4444001
+  broadcast_series_id: 4444001
+  version: 1
+  publication_state: draft
+  content: '{"subject": "New on the blog: {{`{{ feed.items.first.title }}`}}", "style": {"backgroundColor": "#ffffff", "textColor": "#111827", "accentColor": "#2563eb", "buttonTextColor": "#ffffff", "headingFont": "Arial, Helvetica, sans-serif", "bodyFont": "Arial, Helvetica, sans-serif", "buttonRadius": 4}, "fromName": "Almanac", "body": "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">{{`{{ feed.list }}`}}</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n", "doc": [{"type": "paragraph", "content": [{"type": "variable", "props": {"name": "feed.list"}}]}], "linkPreview": true, "linkTracking": true}'
+  schedule: '{"recurrence":"weekly","localTime":"09:00","weekdays":["monday"]}'
+  max_items: 2
+  from_email: hello@press.almanac.test
+  feed_url: https://blog.example.com/feed.xml
+  segment_id: 4444001
+  workspace_id: 4444000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4444002
+  broadcast_series_id: 4444002
+  version: 1
+  publication_state: live
+  content: '{"subject": "New on the blog: {{`{{ feed.items.first.title }}`}}", "style": {"backgroundColor": "#ffffff", "textColor": "#111827", "accentColor": "#2563eb", "buttonTextColor": "#ffffff", "headingFont": "Arial, Helvetica, sans-serif", "bodyFont": "Arial, Helvetica, sans-serif", "buttonRadius": 4}, "fromName": "Almanac", "body": "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">{{`{{ feed.list }}`}}</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n", "doc": [{"type": "paragraph", "content": [{"type": "variable", "props": {"name": "feed.list"}}]}], "linkPreview": true, "linkTracking": true}'
+  schedule: '{"recurrence":"weekly","localTime":"09:00","weekdays":["monday"]}'
+  max_items: 2
+  from_email: hello@mail.almanac.test
+  feed_url: https://blog.example.com/feed.xml
+  segment_id: 4444001
+  segment_version: 1
+  workspace_id: 4444000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4444003
+  broadcast_series_id: 4444002
+  version: 2
+  publication_state: draft
+  content: '{"subject": "New on the blog: {{`{{ feed.items.first.title }}`}}", "style": {"backgroundColor": "#ffffff", "textColor": "#111827", "accentColor": "#2563eb", "buttonTextColor": "#ffffff", "headingFont": "Arial, Helvetica, sans-serif", "bodyFont": "Arial, Helvetica, sans-serif", "buttonRadius": 4}, "fromName": "Almanac", "body": "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">{{`{{ feed.list }}`}}</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n", "doc": [{"type": "paragraph", "content": [{"type": "variable", "props": {"name": "feed.list"}}]}], "linkPreview": true, "linkTracking": true}'
+  schedule: '{"recurrence":"weekly","localTime":"09:00","weekdays":["monday"]}'
+  max_items: 1
+  from_email: hello@mail.almanac.test
+  feed_url: https://blog.example.com/feed.xml
+  segment_id: 4444001
+  workspace_id: 4444000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4444004
+  broadcast_series_id: 4444003
+  version: 1
+  publication_state: live
+  content: '{"subject": "New on the blog: {{`{{ feed.items.first.title }}`}}", "style": {"backgroundColor": "#ffffff", "textColor": "#111827", "accentColor": "#2563eb", "buttonTextColor": "#ffffff", "headingFont": "Arial, Helvetica, sans-serif", "bodyFont": "Arial, Helvetica, sans-serif", "buttonRadius": 4}, "fromName": "Almanac", "body": "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">{{`{{ feed.list }}`}}</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n", "doc": [{"type": "paragraph", "content": [{"type": "variable", "props": {"name": "feed.list"}}]}], "linkPreview": true, "linkTracking": true}'
+  schedule: '{"recurrence":"weekly","localTime":"09:00","weekdays":["monday"]}'
+  max_items: 2
+  from_email: hello@mail.almanac.test
+  feed_url: https://blog.example.com/feed.xml
+  segment_id: 4444001
+  segment_version: 1
+  workspace_id: 4444000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4444005
+  broadcast_series_id: 4444004
+  version: 1
+  publication_state: live
+  content: '{"subject": "New on the blog: {{`{{ feed.items.first.title }}`}}", "style": {"backgroundColor": "#ffffff", "textColor": "#111827", "accentColor": "#2563eb", "buttonTextColor": "#ffffff", "headingFont": "Arial, Helvetica, sans-serif", "bodyFont": "Arial, Helvetica, sans-serif", "buttonRadius": 4}, "fromName": "Almanac", "body": "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">{{`{{ feed.list }}`}}</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n", "doc": [{"type": "paragraph", "content": [{"type": "variable", "props": {"name": "feed.list"}}]}], "linkPreview": true, "linkTracking": true}'
+  schedule: '{"recurrence":"weekly","localTime":"09:00","weekdays":["monday"]}'
+  max_items: 2
+  from_email: hello@mail.almanac.test
+  feed_url: https://blog.example.com/feed.xml
+  segment_id: 4444001
+  segment_version: 1
+  workspace_id: 4444000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4444006
+  broadcast_series_id: 4444005
+  version: 1
+  publication_state: live
+  content: '{"subject": "New on the blog: {{`{{ feed.items.first.title }}`}}", "style": {"backgroundColor": "#ffffff", "textColor": "#111827", "accentColor": "#2563eb", "buttonTextColor": "#ffffff", "headingFont": "Arial, Helvetica, sans-serif", "bodyFont": "Arial, Helvetica, sans-serif", "buttonRadius": 4}, "fromName": "Almanac", "body": "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">{{`{{ feed.list }}`}}</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n", "doc": [{"type": "paragraph", "content": [{"type": "variable", "props": {"name": "feed.list"}}]}], "linkPreview": true, "linkTracking": true}'
+  schedule: '{"recurrence":"weekly","localTime":"09:00","weekdays":["monday"]}'
+  max_items: 2
+  from_email: hello@mail.almanac.test
+  feed_url: https://blog.example.com/feed.xml
+  segment_id: 4444001
+  segment_version: 1
+  workspace_id: 4444000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4444007
+  broadcast_series_id: 4444006
+  version: 1
+  publication_state: live
+  content: '{"subject": "New on the blog: {{`{{ feed.items.first.title }}`}}", "style": {"backgroundColor": "#ffffff", "textColor": "#111827", "accentColor": "#2563eb", "buttonTextColor": "#ffffff", "headingFont": "Arial, Helvetica, sans-serif", "bodyFont": "Arial, Helvetica, sans-serif", "buttonRadius": 4}, "fromName": "Almanac", "body": "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">{{`{{ feed.list }}`}}</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n", "doc": [{"type": "paragraph", "content": [{"type": "variable", "props": {"name": "feed.list"}}]}], "linkPreview": true, "linkTracking": true}'
+  schedule: '{"recurrence":"weekly","localTime":"09:00","weekdays":["monday"]}'
+  max_items: 2
+  from_email: hello@mail.almanac.test
+  feed_url: https://blog.example.com/feed.xml
+  segment_id: 4444001
+  segment_version: 1
+  integration_id: 4444001
+  workspace_id: 4444000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4444040
+  broadcast_series_id: 4444007
+  version: 1
+  publication_state: live
+  content: '{"subject": "New on the blog: {{`{{ feed.items.first.title }}`}}", "style": {"backgroundColor": "#ffffff", "textColor": "#111827", "accentColor": "#2563eb", "buttonTextColor": "#ffffff", "headingFont": "Arial, Helvetica, sans-serif", "bodyFont": "Arial, Helvetica, sans-serif", "buttonRadius": 4}, "fromName": "Almanac", "body": "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">{{`{{ feed.list }}`}}</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n", "doc": [{"type": "paragraph", "content": [{"type": "variable", "props": {"name": "feed.list"}}]}], "linkPreview": true, "linkTracking": true}'
+  schedule: '{"recurrence":"weekly","localTime":"09:00","weekdays":["monday"]}'
+  max_items: 2
+  from_email: hello@mail.almanac.test
+  feed_url: https://blog.example.com/feed.xml
+  segment_id: 4444002
+  segment_version: 1
+  workspace_id: 4444000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4444008
+  broadcast_series_id: 4444010
+  version: 1
+  publication_state: live
+  content: '{"subject": "New on the blog: {{`{{ feed.items.first.title }}`}}", "style": {"backgroundColor": "#ffffff", "textColor": "#111827", "accentColor": "#2563eb", "buttonTextColor": "#ffffff", "headingFont": "Arial, Helvetica, sans-serif", "bodyFont": "Arial, Helvetica, sans-serif", "buttonRadius": 4}, "fromName": "Almanac", "body": "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">{{`{{ feed.list }}`}}</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n", "doc": [{"type": "paragraph", "content": [{"type": "variable", "props": {"name": "feed.list"}}]}], "linkPreview": true, "linkTracking": true}'
+  schedule: '{"recurrence":"weekly","localTime":"09:00","weekdays":["monday"]}'
+  max_items: 2
+  from_email: hello@mail.postless.test
+  feed_url: https://blog.example.com/feed.xml
+  segment_id: 900100
+  segment_version: 1
+  workspace_id: 900100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4444009
+  broadcast_series_id: 4444011
+  version: 1
+  publication_state: live
+  content: '{"subject": "New on the blog: {{`{{ feed.items.first.title }}`}}", "style": {"backgroundColor": "#ffffff", "textColor": "#111827", "accentColor": "#2563eb", "buttonTextColor": "#ffffff", "headingFont": "Arial, Helvetica, sans-serif", "bodyFont": "Arial, Helvetica, sans-serif", "buttonRadius": 4}, "fromName": "Almanac", "body": "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">{{`{{ feed.list }}`}}</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n", "doc": [{"type": "paragraph", "content": [{"type": "variable", "props": {"name": "feed.list"}}]}], "linkPreview": true, "linkTracking": true}'
+  schedule: '{"recurrence":"weekly","localTime":"09:00","weekdays":["monday"]}'
+  max_items: 2
+  from_email: hello@mail.frozen.test
+  feed_url: https://blog.example.com/feed.xml
+  segment_id: 902000
+  segment_version: 1
+  workspace_id: 902000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4444010
+  broadcast_series_id: 4444012
+  version: 1
+  publication_state: live
+  content: '{"text": "New on the blog: {{`{{ feed.list }}`}}", "linkPreview": true, "linkTracking": false}'
+  schedule: '{"recurrence":"weekly","localTime":"09:00","weekdays":["monday"]}'
+  max_items: 50
+  feed_url: https://blog.example.com/feed.xml
+  segment_id: 1020003
+  segment_version: 1
+  workspace_id: 1020004
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4444011
+  broadcast_series_id: 4444020
+  version: 1
+  publication_state: live
+  content: '{"subject": "New on the blog: {{`{{ feed.items.first.title }}`}}", "style": {"backgroundColor": "#ffffff", "textColor": "#111827", "accentColor": "#2563eb", "buttonTextColor": "#ffffff", "headingFont": "Arial, Helvetica, sans-serif", "bodyFont": "Arial, Helvetica, sans-serif", "buttonRadius": 4}, "fromName": "Almanac", "body": "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">{{`{{ feed.list }}`}}</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n", "doc": [{"type": "paragraph", "content": [{"type": "variable", "props": {"name": "feed.list"}}]}], "linkPreview": true, "linkTracking": true}'
+  schedule: '{"recurrence":"weekly","localTime":"09:00","weekdays":["monday"]}'
+  max_items: 5
+  from_email: hello@codebasics.dev
+  feed_url: https://blog.example.com/feed.xml
+  segment_id: 60001
+  segment_version: 1
+  workspace_id: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4444012
+  broadcast_series_id: 4444021
+  version: 1
+  publication_state: draft
+  content: '{"subject": "New on the blog: {{`{{ feed.items.first.title }}`}}", "style": {"backgroundColor": "#ffffff", "textColor": "#111827", "accentColor": "#2563eb", "buttonTextColor": "#ffffff", "headingFont": "Arial, Helvetica, sans-serif", "bodyFont": "Arial, Helvetica, sans-serif", "buttonRadius": 4}, "fromName": "Almanac", "body": "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">{{`{{ feed.list }}`}}</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n", "doc": [{"type": "paragraph", "content": [{"type": "variable", "props": {"name": "feed.list"}}]}], "linkPreview": true, "linkTracking": true}'
+  schedule: '{"recurrence":"weekly","localTime":"09:00","weekdays":["monday"]}'
+  max_items: 5
+  from_email: hello@codebasics.dev
+  feed_url: https://blog.example.com/feed.xml
+  segment_id: 60001
+  workspace_id: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4444013
+  broadcast_series_id: 4444030
+  version: 1
+  publication_state: live
+  content: '{"subject": "New on the blog: {{`{{ feed.items.first.title }}`}}", "style": {"backgroundColor": "#ffffff", "textColor": "#111827", "accentColor": "#2563eb", "buttonTextColor": "#ffffff", "headingFont": "Arial, Helvetica, sans-serif", "bodyFont": "Arial, Helvetica, sans-serif", "buttonRadius": 4}, "fromName": "Almanac", "body": "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">{{`{{ feed.list }}`}}</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n", "doc": [{"type": "paragraph", "content": [{"type": "variable", "props": {"name": "feed.list"}}]}], "linkPreview": true, "linkTracking": true}'
+  schedule: '{"recurrence":"weekly","localTime":"09:00","weekdays":["monday"]}'
+  max_items: 2
+  feed_url: https://blog.example.com/feed.xml
+  segment_id: 985002
+  segment_version: 1
+  workspace_id: 985000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

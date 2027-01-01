@@ -1681,6 +1681,16 @@ func LastScheduledAtNotNil() predicate.Broadcast {
 	return predicate.Broadcast(sql.FieldNotNull(FieldLastScheduledAt))
 }
 
+// DigestIsNil applies the IsNil predicate on the "digest" field.
+func DigestIsNil() predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldIsNull(FieldDigest))
+}
+
+// DigestNotNil applies the NotNil predicate on the "digest" field.
+func DigestNotNil() predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldNotNull(FieldDigest))
+}
+
 // FirstDueAtEQ applies the EQ predicate on the "first_due_at" field.
 func FirstDueAtEQ(v time.Time) predicate.Broadcast {
 	return predicate.Broadcast(sql.FieldEQ(FieldFirstDueAt, v))

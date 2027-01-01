@@ -253,7 +253,7 @@ retention, which holds no `*scoped.Unscoped` of its own) and `Prune` of `trackin
 `Module.DueForQuotaRefresh` of `connections` (through `integrations`), its `Module.PruneSyncRuns` (the daily removal of old Sync runs) and `ByIngestKey` of `integrations` (an ingest key
 names an Integration and its Workspace before any scope exists), `SecretSweeps` of `automations`,
 `rules`, `webhookendpoints`, `sendingdomains`, `connections`, `integrations` and `erasures` (the Secret
-re-encryption), `Module.DateDue` of `automations`, `Module.AttentionDue` of `webhookendpoints`,
+re-encryption), `Module.DateDue` of `automations`, `Module.Due` of `series`, `Module.AttentionDue` of `webhookendpoints`,
 `Module.RemindDeadlines` of `secondfactors`, and the `...In` lookups that run in a use case's
 transaction before a scope exists: `OfUserIn` (`contacts`, `memberships`),
 `SoleOwnershipIn` and `SecondFactorResetElsewhereIn` (`memberships`), `HolderIn` (`joindomains`) and

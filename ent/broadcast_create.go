@@ -21,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/feeditem"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/winnermetric"
@@ -426,6 +427,12 @@ func (_c *BroadcastCreate) SetNillableLastScheduledAt(v *time.Time) *BroadcastCr
 	return _c
 }
 
+// SetDigest sets the "digest" field.
+func (_c *BroadcastCreate) SetDigest(v *feeditem.Digest) *BroadcastCreate {
+	_c.mutation.SetDigest(v)
+	return _c
+}
+
 // SetFirstDueAt sets the "first_due_at" field.
 func (_c *BroadcastCreate) SetFirstDueAt(v time.Time) *BroadcastCreate {
 	_c.mutation.SetFirstDueAt(v)
@@ -798,6 +805,10 @@ func (_c *BroadcastCreate) createSpec() (*Broadcast, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.LastScheduledAt(); ok {
 		_spec.SetField(broadcast.FieldLastScheduledAt, field.TypeTime, value)
 		_node.LastScheduledAt = &value
+	}
+	if value, ok := _c.mutation.Digest(); ok {
+		_spec.SetField(broadcast.FieldDigest, field.TypeJSON, value)
+		_node.Digest = value
 	}
 	if value, ok := _c.mutation.FirstDueAt(); ok {
 		_spec.SetField(broadcast.FieldFirstDueAt, field.TypeTime, value)

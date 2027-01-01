@@ -31,6 +31,12 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastauthor"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
+	"github.com/getsphericon/sphericon/ent/broadcastseries"
+	"github.com/getsphericon/sphericon/ent/broadcastseriesauthor"
+	"github.com/getsphericon/sphericon/ent/broadcastseriescursor"
+	"github.com/getsphericon/sphericon/ent/broadcastseriesoccurrence"
+	"github.com/getsphericon/sphericon/ent/broadcastseriesseenitem"
+	"github.com/getsphericon/sphericon/ent/broadcastseriesversion"
 	"github.com/getsphericon/sphericon/ent/broadcastvariant"
 	"github.com/getsphericon/sphericon/ent/businesseventdelivery"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
@@ -1949,6 +1955,96 @@ func (_c *WorkspaceCreate) AddRuleVersions(v ...*RuleVersion) *WorkspaceCreate {
 		ids[i] = v[i].ID
 	}
 	return _c.AddRuleVersionIDs(ids...)
+}
+
+// AddBroadcastSeriesIDs adds the "broadcast_series" edge to the BroadcastSeries entity by IDs.
+func (_c *WorkspaceCreate) AddBroadcastSeriesIDs(ids ...int64) *WorkspaceCreate {
+	_c.mutation.AddBroadcastSeriesIDs(ids...)
+	return _c
+}
+
+// AddBroadcastSeries adds the "broadcast_series" edges to the BroadcastSeries entity.
+func (_c *WorkspaceCreate) AddBroadcastSeries(v ...*BroadcastSeries) *WorkspaceCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddBroadcastSeriesIDs(ids...)
+}
+
+// AddBroadcastSeriesVersionIDs adds the "broadcast_series_versions" edge to the BroadcastSeriesVersion entity by IDs.
+func (_c *WorkspaceCreate) AddBroadcastSeriesVersionIDs(ids ...int64) *WorkspaceCreate {
+	_c.mutation.AddBroadcastSeriesVersionIDs(ids...)
+	return _c
+}
+
+// AddBroadcastSeriesVersions adds the "broadcast_series_versions" edges to the BroadcastSeriesVersion entity.
+func (_c *WorkspaceCreate) AddBroadcastSeriesVersions(v ...*BroadcastSeriesVersion) *WorkspaceCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddBroadcastSeriesVersionIDs(ids...)
+}
+
+// AddBroadcastSeriesAuthorIDs adds the "broadcast_series_authors" edge to the BroadcastSeriesAuthor entity by IDs.
+func (_c *WorkspaceCreate) AddBroadcastSeriesAuthorIDs(ids ...int64) *WorkspaceCreate {
+	_c.mutation.AddBroadcastSeriesAuthorIDs(ids...)
+	return _c
+}
+
+// AddBroadcastSeriesAuthors adds the "broadcast_series_authors" edges to the BroadcastSeriesAuthor entity.
+func (_c *WorkspaceCreate) AddBroadcastSeriesAuthors(v ...*BroadcastSeriesAuthor) *WorkspaceCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddBroadcastSeriesAuthorIDs(ids...)
+}
+
+// AddBroadcastSeriesCursorIDs adds the "broadcast_series_cursors" edge to the BroadcastSeriesCursor entity by IDs.
+func (_c *WorkspaceCreate) AddBroadcastSeriesCursorIDs(ids ...int64) *WorkspaceCreate {
+	_c.mutation.AddBroadcastSeriesCursorIDs(ids...)
+	return _c
+}
+
+// AddBroadcastSeriesCursors adds the "broadcast_series_cursors" edges to the BroadcastSeriesCursor entity.
+func (_c *WorkspaceCreate) AddBroadcastSeriesCursors(v ...*BroadcastSeriesCursor) *WorkspaceCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddBroadcastSeriesCursorIDs(ids...)
+}
+
+// AddBroadcastSeriesOccurrenceIDs adds the "broadcast_series_occurrences" edge to the BroadcastSeriesOccurrence entity by IDs.
+func (_c *WorkspaceCreate) AddBroadcastSeriesOccurrenceIDs(ids ...int64) *WorkspaceCreate {
+	_c.mutation.AddBroadcastSeriesOccurrenceIDs(ids...)
+	return _c
+}
+
+// AddBroadcastSeriesOccurrences adds the "broadcast_series_occurrences" edges to the BroadcastSeriesOccurrence entity.
+func (_c *WorkspaceCreate) AddBroadcastSeriesOccurrences(v ...*BroadcastSeriesOccurrence) *WorkspaceCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddBroadcastSeriesOccurrenceIDs(ids...)
+}
+
+// AddBroadcastSeriesSeenItemIDs adds the "broadcast_series_seen_items" edge to the BroadcastSeriesSeenItem entity by IDs.
+func (_c *WorkspaceCreate) AddBroadcastSeriesSeenItemIDs(ids ...int64) *WorkspaceCreate {
+	_c.mutation.AddBroadcastSeriesSeenItemIDs(ids...)
+	return _c
+}
+
+// AddBroadcastSeriesSeenItems adds the "broadcast_series_seen_items" edges to the BroadcastSeriesSeenItem entity.
+func (_c *WorkspaceCreate) AddBroadcastSeriesSeenItems(v ...*BroadcastSeriesSeenItem) *WorkspaceCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddBroadcastSeriesSeenItemIDs(ids...)
 }
 
 // AddOnsiteFormIDs adds the "onsite_forms" edge to the OnsiteForm entity by IDs.
@@ -4370,6 +4466,102 @@ func (_c *WorkspaceCreate) createSpec() (*Workspace, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(ruleversion.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.BroadcastSeriesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.BroadcastSeriesTable,
+			Columns: []string{workspace.BroadcastSeriesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(broadcastseries.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.BroadcastSeriesVersionsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.BroadcastSeriesVersionsTable,
+			Columns: []string{workspace.BroadcastSeriesVersionsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(broadcastseriesversion.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.BroadcastSeriesAuthorsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.BroadcastSeriesAuthorsTable,
+			Columns: []string{workspace.BroadcastSeriesAuthorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(broadcastseriesauthor.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.BroadcastSeriesCursorsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.BroadcastSeriesCursorsTable,
+			Columns: []string{workspace.BroadcastSeriesCursorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(broadcastseriescursor.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.BroadcastSeriesOccurrencesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.BroadcastSeriesOccurrencesTable,
+			Columns: []string{workspace.BroadcastSeriesOccurrencesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(broadcastseriesoccurrence.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.BroadcastSeriesSeenItemsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.BroadcastSeriesSeenItemsTable,
+			Columns: []string{workspace.BroadcastSeriesSeenItemsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(broadcastseriesseenitem.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

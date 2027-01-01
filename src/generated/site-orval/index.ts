@@ -14,6 +14,7 @@ export * from './site-audit/site-audit.ts';
 export * from './site-auth/site-auth.ts';
 export * from './site-automations/site-automations.ts';
 export * from './site-brand-kit/site-brand-kit.ts';
+export * from './site-broadcast-series/site-broadcast-series.ts';
 export * from './site-broadcasts/site-broadcasts.ts';
 export * from './site-captured-messages/site-captured-messages.ts';
 export * from './site-connections/site-connections.ts';

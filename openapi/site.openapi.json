@@ -205,6 +205,9 @@
       "name": "Site Workspace Results"
     },
     {
+      "name": "Site Broadcast series"
+    },
+    {
       "name": "Site Templates"
     },
     {
@@ -11160,6 +11163,701 @@
         "x-required-permissions": ["brand_kit:manage"]
       }
     },
+    "/workspaces/{workspaceId}/broadcast-series": {
+      "get": {
+        "operationId": "SiteBroadcastSeries_list",
+        "description": "List the kept or archived series of every Channel",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteBroadcastSeriesResourceParentKey"
+          },
+          {
+            "$ref": "#/components/parameters/PageQuery.page"
+          },
+          {
+            "$ref": "#/components/parameters/PageQuery.pageSize"
+          },
+          {
+            "$ref": "#/components/parameters/ArchivedFilter"
+          },
+          {
+            "$ref": "#/components/parameters/SiteListSearch"
+          },
+          {
+            "$ref": "#/components/parameters/SiteBroadcastSeriesListFilter"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["items", "page", "pageSize", "totalItems", "totalPages"],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/SiteBroadcastSeriesResource"
+                      },
+                      "description": "List of items"
+                    },
+                    "page": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Page number (1-based)"
+                    },
+                    "pageSize": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Page size"
+                    },
+                    "totalItems": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Total number of elements"
+                    },
+                    "totalPages": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Total number of pages"
+                    }
+                  },
+                  "description": "Paginated response"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Broadcast series"],
+        "x-required-permissions": []
+      },
+      "post": {
+        "operationId": "SiteBroadcastSeries_create",
+        "description": "Create a series on a Channel",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteBroadcastSeriesResourceParentKey"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "The request has succeeded and a new resource has been created as a result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteBroadcastSeriesResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Broadcast series"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SiteCreateBroadcastSeriesInput"
+              }
+            }
+          }
+        },
+        "x-required-permissions": []
+      }
+    },
+    "/workspaces/{workspaceId}/broadcast-series/{broadcastSeriesId}": {
+      "get": {
+        "operationId": "SiteBroadcastSeries_get",
+        "description": "Read a series of any Channel; its Channel's own read answers its definition",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteBroadcastSeriesResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/SiteBroadcastSeriesResourceKey.broadcastSeriesId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteBroadcastSeriesResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Broadcast series"],
+        "x-required-permissions": []
+      }
+    },
+    "/workspaces/{workspaceId}/broadcast-series/{broadcastSeriesId}/archive": {
+      "post": {
+        "operationId": "SiteBroadcastSeries_archive",
+        "description": "Archive a series: it is deactivated, leaves the list and keeps its issues. A 409 while an issue of it is sending.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteBroadcastSeriesResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/SiteBroadcastSeriesResourceKey.broadcastSeriesId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteBroadcastSeriesResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Broadcast series"],
+        "x-required-permissions": []
+      }
+    },
+    "/workspaces/{workspaceId}/broadcast-series/{broadcastSeriesId}/deactivate": {
+      "post": {
+        "operationId": "SiteBroadcastSeries_deactivate",
+        "description": "Stop making issues. An issue already sending goes on, and is cancelled as any broadcast.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteBroadcastSeriesResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/SiteBroadcastSeriesResourceKey.broadcastSeriesId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteBroadcastSeriesResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Broadcast series"],
+        "x-required-permissions": []
+      }
+    },
+    "/workspaces/{workspaceId}/broadcast-series/{broadcastSeriesId}/occurrences": {
+      "get": {
+        "operationId": "SiteBroadcastSeries_listOccurrences",
+        "description": "The occurrences of a series, newest first",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteBroadcastSeriesResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/SiteBroadcastSeriesResourceKey.broadcastSeriesId"
+          },
+          {
+            "$ref": "#/components/parameters/PageQuery.page"
+          },
+          {
+            "$ref": "#/components/parameters/PageQuery.pageSize"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["items", "page", "pageSize", "totalItems", "totalPages"],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/SiteBroadcastSeriesOccurrence"
+                      },
+                      "description": "List of items"
+                    },
+                    "page": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Page number (1-based)"
+                    },
+                    "pageSize": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Page size"
+                    },
+                    "totalItems": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Total number of elements"
+                    },
+                    "totalPages": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Total number of pages"
+                    }
+                  },
+                  "description": "Paginated response"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Broadcast series"],
+        "x-required-permissions": []
+      }
+    },
+    "/workspaces/{workspaceId}/broadcast-series/{broadcastSeriesId}/publish": {
+      "post": {
+        "operationId": "SiteBroadcastSeries_publish",
+        "description": "Make the approved draft live, or resume the live version when there is no draft: an issue is made at each occurrence from now on. The first publish that names a feed marks what the feed holds as seen, and refuses a feed that cannot be read with 400.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteBroadcastSeriesResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/SiteBroadcastSeriesResourceKey.broadcastSeriesId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteBroadcastSeriesResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Broadcast series"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RevisionInput"
+              }
+            }
+          }
+        },
+        "x-required-permissions": []
+      }
+    },
+    "/workspaces/{workspaceId}/broadcast-series/{broadcastSeriesId}/revert": {
+      "post": {
+        "operationId": "SiteBroadcastSeries_revert",
+        "description": "Drop the named draft and its approvals while keeping the live version",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteBroadcastSeriesResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/SiteBroadcastSeriesResourceKey.broadcastSeriesId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteBroadcastSeriesResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Broadcast series"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RevisionInput"
+              }
+            }
+          }
+        },
+        "x-required-permissions": []
+      }
+    },
+    "/workspaces/{workspaceId}/broadcast-series/{broadcastSeriesId}/review": {
+      "get": {
+        "operationId": "SiteBroadcastSeries_review",
+        "description": "What publishing the series would approve (ADR 0132). It is refused as Publish would refuse the draft, with the same problem and field, but for a feed that cannot be read, which only Publish reads.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteBroadcastSeriesResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/SiteBroadcastSeriesResourceKey.broadcastSeriesId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteBroadcastSeriesReview"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Broadcast series"],
+        "x-required-permissions": []
+      }
+    },
+    "/workspaces/{workspaceId}/broadcast-series/{broadcastSeriesId}/unarchive": {
+      "post": {
+        "operationId": "SiteBroadcastSeries_unarchive",
+        "description": "Bring an archived series back to the list, inactive",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteBroadcastSeriesResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/SiteBroadcastSeriesResourceKey.broadcastSeriesId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteBroadcastSeriesResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Broadcast series"],
+        "x-required-permissions": []
+      }
+    },
     "/workspaces/{workspaceId}/broadcasts": {
       "get": {
         "operationId": "SiteBroadcasts_list",
@@ -18979,6 +19677,132 @@
           }
         },
         "x-required-permissions": ["join_domains:manage"]
+      }
+    },
+    "/workspaces/{workspaceId}/email-broadcast-series/{broadcastSeriesId}": {
+      "get": {
+        "operationId": "SiteEmailBroadcastSeries_get",
+        "description": "Read an email series with the definition its editor holds",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteEmailBroadcastSeriesResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/SiteEmailBroadcastSeriesResourceKey.broadcastSeriesId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteEmailBroadcastSeriesResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Broadcast series"],
+        "x-required-permissions": []
+      },
+      "put": {
+        "operationId": "SiteEmailBroadcastSeries_update",
+        "description": "Save an email series whole (ADR 0203). What is live is unchanged until Publish. An archived series is a 409.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteEmailBroadcastSeriesResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/SiteEmailBroadcastSeriesResourceKey.broadcastSeriesId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteEmailBroadcastSeriesResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Broadcast series"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SiteUpdateEmailBroadcastSeriesInput"
+              }
+            }
+          }
+        },
+        "x-required-permissions": []
       }
     },
     "/workspaces/{workspaceId}/email-broadcasts": {
@@ -27780,6 +28604,132 @@
         "x-required-permissions": []
       }
     },
+    "/workspaces/{workspaceId}/sms-broadcast-series/{broadcastSeriesId}": {
+      "get": {
+        "operationId": "SiteSmsBroadcastSeries_get",
+        "description": "Read an SMS series with the definition its editor holds",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteSmsBroadcastSeriesResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/SiteSmsBroadcastSeriesResourceKey.broadcastSeriesId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteSmsBroadcastSeriesResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Broadcast series"],
+        "x-required-permissions": []
+      },
+      "put": {
+        "operationId": "SiteSmsBroadcastSeries_update",
+        "description": "Save an SMS series whole (ADR 0203). What is live is unchanged until Publish. An archived series is a 409.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteSmsBroadcastSeriesResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/SiteSmsBroadcastSeriesResourceKey.broadcastSeriesId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteSmsBroadcastSeriesResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Broadcast series"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SiteUpdateSmsBroadcastSeriesInput"
+              }
+            }
+          }
+        },
+        "x-required-permissions": []
+      }
+    },
     "/workspaces/{workspaceId}/sms-broadcasts": {
       "post": {
         "operationId": "SiteSmsBroadcasts_create",
@@ -28589,6 +29539,132 @@
           }
         },
         "tags": ["Site Tags"],
+        "x-required-permissions": []
+      }
+    },
+    "/workspaces/{workspaceId}/telegram-broadcast-series/{broadcastSeriesId}": {
+      "get": {
+        "operationId": "SiteTelegramBroadcastSeries_get",
+        "description": "Read a Telegram series with the definition its editor holds",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteTelegramBroadcastSeriesResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/SiteTelegramBroadcastSeriesResourceKey.broadcastSeriesId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteTelegramBroadcastSeriesResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Broadcast series"],
+        "x-required-permissions": []
+      },
+      "put": {
+        "operationId": "SiteTelegramBroadcastSeries_update",
+        "description": "Save a Telegram series whole (ADR 0203). What is live is unchanged until Publish. An archived series is a 409.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteTelegramBroadcastSeriesResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/SiteTelegramBroadcastSeriesResourceKey.broadcastSeriesId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteTelegramBroadcastSeriesResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Broadcast series"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SiteUpdateTelegramBroadcastSeriesInput"
+              }
+            }
+          }
+        },
         "x-required-permissions": []
       }
     },
@@ -31340,6 +32416,132 @@
         "x-required-permissions": ["webhooks:manage"]
       }
     },
+    "/workspaces/{workspaceId}/whatsapp-broadcast-series/{broadcastSeriesId}": {
+      "get": {
+        "operationId": "SiteWhatsAppBroadcastSeries_get",
+        "description": "Read a WhatsApp series with the definition its editor holds",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteWhatsAppBroadcastSeriesResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/SiteWhatsAppBroadcastSeriesResourceKey.broadcastSeriesId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteWhatsAppBroadcastSeriesResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Broadcast series"],
+        "x-required-permissions": []
+      },
+      "put": {
+        "operationId": "SiteWhatsAppBroadcastSeries_update",
+        "description": "Save a WhatsApp series whole (ADR 0203). What is live is unchanged until Publish. An archived series is a 409.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteWhatsAppBroadcastSeriesResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/SiteWhatsAppBroadcastSeriesResourceKey.broadcastSeriesId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteWhatsAppBroadcastSeriesResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Broadcast series"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SiteUpdateWhatsAppBroadcastSeriesInput"
+              }
+            }
+          }
+        },
+        "x-required-permissions": []
+      }
+    },
     "/workspaces/{workspaceId}/whatsapp-broadcasts": {
       "post": {
         "operationId": "SiteWhatsAppBroadcasts_create",
@@ -32521,6 +33723,45 @@
           }
         }
       },
+      "SiteBroadcastSeriesListFilter": {
+        "name": "channel",
+        "in": "query",
+        "required": false,
+        "description": "Only the series on these Channels; every Channel when absent",
+        "schema": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/BroadcastChannel"
+          }
+        }
+      },
+      "SiteBroadcastSeriesResourceKey.broadcastSeriesId": {
+        "name": "broadcastSeriesId",
+        "in": "path",
+        "required": true,
+        "description": "Unique identifier",
+        "schema": {
+          "$ref": "#/components/schemas/EntityId"
+        }
+      },
+      "SiteBroadcastSeriesResourceKey.workspaceId": {
+        "name": "workspaceId",
+        "in": "path",
+        "required": true,
+        "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
+        "schema": {
+          "$ref": "#/components/schemas/EntityId"
+        }
+      },
+      "SiteBroadcastSeriesResourceParentKey": {
+        "name": "workspaceId",
+        "in": "path",
+        "required": true,
+        "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
+        "schema": {
+          "$ref": "#/components/schemas/EntityId"
+        }
+      },
       "SiteBroadcastSummaryKey.broadcastId": {
         "name": "broadcastId",
         "in": "path",
@@ -32837,6 +34078,24 @@
         }
       },
       "SiteEmailBroadcastResourceParentKey": {
+        "name": "workspaceId",
+        "in": "path",
+        "required": true,
+        "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
+        "schema": {
+          "$ref": "#/components/schemas/EntityId"
+        }
+      },
+      "SiteEmailBroadcastSeriesResourceKey.broadcastSeriesId": {
+        "name": "broadcastSeriesId",
+        "in": "path",
+        "required": true,
+        "description": "Unique identifier",
+        "schema": {
+          "$ref": "#/components/schemas/EntityId"
+        }
+      },
+      "SiteEmailBroadcastSeriesResourceKey.workspaceId": {
         "name": "workspaceId",
         "in": "path",
         "required": true,
@@ -33446,6 +34705,24 @@
           "$ref": "#/components/schemas/EntityId"
         }
       },
+      "SiteSmsBroadcastSeriesResourceKey.broadcastSeriesId": {
+        "name": "broadcastSeriesId",
+        "in": "path",
+        "required": true,
+        "description": "Unique identifier",
+        "schema": {
+          "$ref": "#/components/schemas/EntityId"
+        }
+      },
+      "SiteSmsBroadcastSeriesResourceKey.workspaceId": {
+        "name": "workspaceId",
+        "in": "path",
+        "required": true,
+        "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
+        "schema": {
+          "$ref": "#/components/schemas/EntityId"
+        }
+      },
       "SiteSuppressionListQuery.lifted": {
         "name": "lifted",
         "in": "query",
@@ -33502,6 +34779,24 @@
         }
       },
       "SiteTelegramBroadcastResourceParentKey": {
+        "name": "workspaceId",
+        "in": "path",
+        "required": true,
+        "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
+        "schema": {
+          "$ref": "#/components/schemas/EntityId"
+        }
+      },
+      "SiteTelegramBroadcastSeriesResourceKey.broadcastSeriesId": {
+        "name": "broadcastSeriesId",
+        "in": "path",
+        "required": true,
+        "description": "Unique identifier",
+        "schema": {
+          "$ref": "#/components/schemas/EntityId"
+        }
+      },
+      "SiteTelegramBroadcastSeriesResourceKey.workspaceId": {
         "name": "workspaceId",
         "in": "path",
         "required": true,
@@ -33641,6 +34936,24 @@
         }
       },
       "SiteWhatsAppBroadcastResourceParentKey": {
+        "name": "workspaceId",
+        "in": "path",
+        "required": true,
+        "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
+        "schema": {
+          "$ref": "#/components/schemas/EntityId"
+        }
+      },
+      "SiteWhatsAppBroadcastSeriesResourceKey.broadcastSeriesId": {
+        "name": "broadcastSeriesId",
+        "in": "path",
+        "required": true,
+        "description": "Unique identifier",
+        "schema": {
+          "$ref": "#/components/schemas/EntityId"
+        }
+      },
+      "SiteWhatsAppBroadcastSeriesResourceKey.workspaceId": {
         "name": "workspaceId",
         "in": "path",
         "required": true,
@@ -33994,6 +35307,7 @@
           "connectionProviderSilent",
           "enrollmentsFailed",
           "broadcastFailed",
+          "broadcastSeriesFeedUnreadable",
           "webhookDisabled",
           "webhookDeliveriesLate",
           "warehouseFeedFailing",
@@ -34245,6 +35559,14 @@
           "join_domain.create",
           "join_domain.update",
           "join_domain.delete",
+          "broadcast_series.create",
+          "broadcast_series.update",
+          "broadcast_series.delete",
+          "broadcast_series.archive",
+          "broadcast_series.unarchive",
+          "broadcast_series.publish",
+          "broadcast_series.revert",
+          "broadcast_series.deactivate",
           "onsite_form.create",
           "onsite_form.update",
           "onsite_form.delete",
@@ -38195,6 +39517,213 @@
         "type": "string",
         "enum": ["draft", "scheduled", "sending", "sent", "failed", "cancelled"],
         "description": "Where a Broadcast is in its sending"
+      },
+      "BroadcastSeriesActivityState": {
+        "type": "string",
+        "enum": ["active", "inactive"],
+        "description": "Whether a series makes issues now"
+      },
+      "BroadcastSeriesDayOfMonth": {
+        "type": "integer",
+        "format": "int32",
+        "minimum": 1,
+        "maximum": 31,
+        "description": "A day of a month; a month that lacks it has its last day in its place"
+      },
+      "BroadcastSeriesFeedUrl": {
+        "type": "string",
+        "maxLength": 2048,
+        "description": "The address of an RSS, Atom or JSON Feed, at https"
+      },
+      "BroadcastSeriesLifecycle": {
+        "type": "object",
+        "required": [
+          "activityState",
+          "nextOccurrenceAt",
+          "feedUnreadableSince",
+          "archivedAt",
+          "revision",
+          "createdAt",
+          "updatedAt"
+        ],
+        "properties": {
+          "activityState": {
+            "$ref": "#/components/schemas/BroadcastSeriesActivityState",
+            "description": "Whether it makes an issue at each occurrence: Publish starts it, Deactivate and Archive stop it"
+          },
+          "nextOccurrenceAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When its next occurrence comes; null while it is inactive"
+          },
+          "feedUnreadableSince": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Since when its feed cannot be read; null while it can, and while the series is inactive"
+          },
+          "archivedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When it was archived; null while it is kept. An archived series is read-only until it is unarchived."
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision",
+            "description": "The revision of the state this answer shows (ADR 0119): Publish and Revert name it"
+          },
+          "createdAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "Creation timestamp"
+          },
+          "updatedAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "Last update timestamp"
+          }
+        },
+        "description": "Where a series is in its life, on every Channel"
+      },
+      "BroadcastSeriesMaxItems": {
+        "type": "integer",
+        "format": "int32",
+        "minimum": 1,
+        "maximum": 50,
+        "description": "The most items of the feed one issue carries, the newest of the new ones"
+      },
+      "BroadcastSeriesRecurrence": {
+        "type": "string",
+        "enum": ["weekly", "monthly"],
+        "description": "How often a series sends: `weekly` on chosen weekdays, all seven of them being daily, or `monthly` on one day of every month"
+      },
+      "BroadcastSeriesSchedule": {
+        "type": "object",
+        "required": ["recurrence", "localTime", "weekdays", "dayOfMonth"],
+        "properties": {
+          "recurrence": {
+            "$ref": "#/components/schemas/BroadcastSeriesRecurrence",
+            "description": "On chosen weekdays, or on a day of every month"
+          },
+          "localTime": {
+            "$ref": "#/components/schemas/LocalTime",
+            "description": "The time of day of each occurrence. On the day the clocks skip it, it is as much later as they skip; on the day they repeat it, it is the first of the two."
+          },
+          "weekdays": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Weekday"
+            },
+            "maxItems": 7,
+            "description": "The weekdays of a `weekly` schedule, at least one; empty on a `monthly` one"
+          },
+          "dayOfMonth": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BroadcastSeriesDayOfMonth"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The day of a `monthly` schedule; null on a `weekly` one"
+          }
+        }
+      },
+      "BroadcastSeriesScheduleFields": {
+        "type": "object",
+        "required": ["recurrence", "localTime", "weekdays", "dayOfMonth"],
+        "properties": {
+          "recurrence": {
+            "$ref": "#/components/schemas/BroadcastSeriesRecurrence",
+            "description": "On chosen weekdays, or on a day of every month"
+          },
+          "localTime": {
+            "$ref": "#/components/schemas/LocalTime",
+            "description": "The time of day of each occurrence. On the day the clocks skip it, it is as much later as they skip; on the day they repeat it, it is the first of the two."
+          },
+          "weekdays": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Weekday"
+            },
+            "maxItems": 7,
+            "description": "The weekdays of a `weekly` schedule, at least one; empty on a `monthly` one"
+          },
+          "dayOfMonth": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BroadcastSeriesDayOfMonth"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The day of a `monthly` schedule; null on a `weekly` one"
+          }
+        },
+        "description": "When a series sends, in the Workspace time zone"
+      },
+      "BroadcastSeriesScheduleInput": {
+        "type": "object",
+        "required": ["recurrence", "localTime", "weekdays", "dayOfMonth"],
+        "properties": {
+          "recurrence": {
+            "$ref": "#/components/schemas/BroadcastSeriesRecurrence",
+            "description": "On chosen weekdays, or on a day of every month"
+          },
+          "localTime": {
+            "$ref": "#/components/schemas/LocalTime",
+            "description": "The time of day of each occurrence. On the day the clocks skip it, it is as much later as they skip; on the day they repeat it, it is the first of the two."
+          },
+          "weekdays": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Weekday"
+            },
+            "maxItems": 7,
+            "description": "The weekdays of a `weekly` schedule, at least one; empty on a `monthly` one"
+          },
+          "dayOfMonth": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BroadcastSeriesDayOfMonth"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The day of a `monthly` schedule; null on a `weekly` one"
+          }
+        },
+        "additionalProperties": false
+      },
+      "BroadcastSeriesSkipReason": {
+        "type": "string",
+        "enum": [
+          "no_new_items",
+          "feed_unreadable",
+          "previous_sending",
+          "held",
+          "late",
+          "too_long",
+          "not_sendable"
+        ],
+        "description": "Why an occurrence of a series sent nothing. None of them marks an item of the feed as seen: what it would have carried waits for the next issue."
       },
       "BroadcastVariantFigures": {
         "type": "object",
@@ -56985,6 +58514,25 @@
         },
         "description": "Any other object a Needs attention item is about, of the given `type`"
       },
+      "SiteAttentionBroadcastSeriesSubject": {
+        "type": "object",
+        "required": ["type", "id", "name"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["broadcastSeries"]
+          },
+          "id": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "Its id: a Sending domain, a Sending domain envelope, a Connection, an Automation or a Webhook endpoint, by `type`"
+          },
+          "name": {
+            "type": "string",
+            "description": "Its name: the domain, the label, the name, or the endpoint's URL"
+          }
+        },
+        "description": "A Broadcast series a Needs attention item is about"
+      },
       "SiteAttentionBroadcastSubject": {
         "type": "object",
         "required": ["type", "id", "name", "channel"],
@@ -57308,6 +58856,9 @@
             "$ref": "#/components/schemas/SiteAttentionBroadcastSubject"
           },
           {
+            "$ref": "#/components/schemas/SiteAttentionBroadcastSeriesSubject"
+          },
+          {
             "$ref": "#/components/schemas/SiteAttentionSendingDomainSubject"
           },
           {
@@ -57333,6 +58884,7 @@
           "propertyName": "type",
           "mapping": {
             "broadcast": "#/components/schemas/SiteAttentionBroadcastSubject",
+            "broadcastSeries": "#/components/schemas/SiteAttentionBroadcastSeriesSubject",
             "sendingDomain": "#/components/schemas/SiteAttentionSendingDomainSubject",
             "sendingDomainEnvelope": "#/components/schemas/SiteAttentionSendingDomainEnvelopeSubject",
             "integration": "#/components/schemas/SiteAttentionIntegrationSubject",
@@ -58282,6 +59834,385 @@
           }
         },
         "description": "What the frontend schedules a Broadcast by, by `kind` (ADR 0157)"
+      },
+      "SiteBroadcastSeriesLiveSegment": {
+        "type": "object",
+        "required": ["segmentId", "segmentVersion", "latestVersion"],
+        "properties": {
+          "segmentId": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The segment's id"
+          },
+          "segmentVersion": {
+            "$ref": "#/components/schemas/VersionNumber",
+            "description": "The version the live version pinned at Publish, which every issue goes to"
+          },
+          "latestVersion": {
+            "$ref": "#/components/schemas/VersionNumber",
+            "description": "The segment's latest version: above `segmentVersion`, the segment was changed since, and publishing again takes it"
+          }
+        },
+        "description": "The Segment version an active or once published series sends to, and the newest there is"
+      },
+      "SiteBroadcastSeriesOccurrence": {
+        "type": "object",
+        "required": ["id", "occursAt", "issue", "skipReason"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "Unique identifier"
+          },
+          "occursAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "When the series was to send"
+          },
+          "issue": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SiteBroadcastSummary"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The issue it made, an ordinary broadcast; null when it was skipped"
+          },
+          "skipReason": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BroadcastSeriesSkipReason"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why it was skipped; null when it made an issue"
+          }
+        },
+        "description": "One occurrence of a series: the issue it made, with its figures, or why it was skipped"
+      },
+      "SiteBroadcastSeriesResource": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "channel",
+          "liveVersion",
+          "draftVersion",
+          "schedule",
+          "feedUrl",
+          "publicationDecision",
+          "liveSegment",
+          "activityState",
+          "nextOccurrenceAt",
+          "feedUnreadableSince",
+          "archivedAt",
+          "revision",
+          "createdAt",
+          "updatedAt"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "Unique identifier"
+          },
+          "name": {
+            "$ref": "#/components/schemas/Name",
+            "description": "Internal name"
+          },
+          "channel": {
+            "$ref": "#/components/schemas/BroadcastChannel",
+            "description": "The Channel its issues are sent on, fixed when it was created: its editor is this Channel's"
+          },
+          "liveVersion": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "format": "int32"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The published version's number, or null before the first publication"
+          },
+          "draftVersion": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "format": "int32"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The unpublished version's number, or null when there are no draft changes"
+          },
+          "schedule": {
+            "$ref": "#/components/schemas/BroadcastSeriesSchedule",
+            "description": "When the live version sends, or the draft of a series never published"
+          },
+          "feedUrl": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BroadcastSeriesFeedUrl"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The feed the live version reads, or the draft of a series never published; null while it names none"
+          },
+          "publicationDecision": {
+            "$ref": "#/components/schemas/SitePublicationDecision",
+            "description": "The publication action available for this saved version"
+          },
+          "liveSegment": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SiteBroadcastSeriesLiveSegment"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The segment the live version sends to; null before the first publication"
+          },
+          "activityState": {
+            "$ref": "#/components/schemas/BroadcastSeriesActivityState",
+            "description": "Whether it makes an issue at each occurrence: Publish starts it, Deactivate and Archive stop it"
+          },
+          "nextOccurrenceAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When its next occurrence comes; null while it is inactive"
+          },
+          "feedUnreadableSince": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Since when its feed cannot be read; null while it can, and while the series is inactive"
+          },
+          "archivedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When it was archived; null while it is kept. An archived series is read-only until it is unarchived."
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision",
+            "description": "The revision of the state this answer shows (ADR 0119): Publish and Revert name it"
+          },
+          "createdAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "Creation timestamp"
+          },
+          "updatedAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "Last update timestamp"
+          }
+        },
+        "description": "A Broadcast series of any Channel, as the list, its page and every action answer it"
+      },
+      "SiteBroadcastSeriesReview": {
+        "type": "object",
+        "required": [
+          "revision",
+          "authors",
+          "hosts",
+          "segmentVersion",
+          "recipients",
+          "publicationDecision"
+        ],
+        "properties": {
+          "revision": {
+            "$ref": "#/components/schemas/Revision",
+            "description": "The revision the review was computed on: Publish names the revision it approves"
+          },
+          "authors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Author"
+            },
+            "description": "Every author of a change to the draft since it was last published, earliest first"
+          },
+          "hosts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReviewHost"
+            },
+            "description": "Every host the links and images of the message reach. The links of the feed's items are not in it: nobody knows them before the issue."
+          },
+          "segmentVersion": {
+            "$ref": "#/components/schemas/VersionNumber",
+            "description": "The version of the segment the recipients are counted from: the one publishing a draft pins, or the one the live version keeps when a stopped series is published again"
+          },
+          "recipients": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The recipients an issue would take now"
+          },
+          "publicationDecision": {
+            "$ref": "#/components/schemas/SitePublicationDecision",
+            "description": "The publication action available for the revision reviewed"
+          }
+        },
+        "description": "What publishing a series would approve (ADR 0132)"
+      },
+      "SiteBroadcastSeriesState": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "channel",
+          "liveVersion",
+          "draftVersion",
+          "schedule",
+          "feedUrl",
+          "publicationDecision",
+          "liveSegment",
+          "activityState",
+          "nextOccurrenceAt",
+          "feedUnreadableSince",
+          "archivedAt",
+          "revision",
+          "createdAt",
+          "updatedAt"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "Unique identifier"
+          },
+          "name": {
+            "$ref": "#/components/schemas/Name",
+            "description": "Internal name"
+          },
+          "channel": {
+            "$ref": "#/components/schemas/BroadcastChannel",
+            "description": "The Channel its issues are sent on, fixed when it was created: its editor is this Channel's"
+          },
+          "liveVersion": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "format": "int32"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The published version's number, or null before the first publication"
+          },
+          "draftVersion": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "format": "int32"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The unpublished version's number, or null when there are no draft changes"
+          },
+          "schedule": {
+            "$ref": "#/components/schemas/BroadcastSeriesSchedule",
+            "description": "When the live version sends, or the draft of a series never published"
+          },
+          "feedUrl": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BroadcastSeriesFeedUrl"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The feed the live version reads, or the draft of a series never published; null while it names none"
+          },
+          "publicationDecision": {
+            "$ref": "#/components/schemas/SitePublicationDecision",
+            "description": "The publication action available for this saved version"
+          },
+          "liveSegment": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SiteBroadcastSeriesLiveSegment"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The segment the live version sends to; null before the first publication"
+          },
+          "activityState": {
+            "$ref": "#/components/schemas/BroadcastSeriesActivityState",
+            "description": "Whether it makes an issue at each occurrence: Publish starts it, Deactivate and Archive stop it"
+          },
+          "nextOccurrenceAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When its next occurrence comes; null while it is inactive"
+          },
+          "feedUnreadableSince": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Since when its feed cannot be read; null while it can, and while the series is inactive"
+          },
+          "archivedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When it was archived; null while it is kept. An archived series is read-only until it is unarchived."
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision",
+            "description": "The revision of the state this answer shows (ADR 0119): Publish and Revert name it"
+          },
+          "createdAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "Creation timestamp"
+          },
+          "updatedAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "Last update timestamp"
+          }
+        },
+        "description": "What a series of any Channel shows beside its definition"
       },
       "SiteBroadcastState": {
         "type": "object",
@@ -60886,6 +62817,22 @@
         },
         "description": "The fields every Channel's create takes beside its content (ADR 0210)"
       },
+      "SiteCreateBroadcastSeriesInput": {
+        "type": "object",
+        "required": ["name", "channel"],
+        "properties": {
+          "name": {
+            "$ref": "#/components/schemas/Name",
+            "description": "Internal name"
+          },
+          "channel": {
+            "$ref": "#/components/schemas/BroadcastChannel",
+            "description": "The Channel its issues are sent on, fixed from then on"
+          }
+        },
+        "description": "Request body for creating a series: inactive, with a draft that sends weekly and names no feed yet. A Channel the Workspace has no integration of is refused with 400.",
+        "additionalProperties": false
+      },
       "SiteCreateConnectionInput": {
         "type": "object",
         "required": ["name", "providerId", "authorization"],
@@ -62732,6 +64679,397 @@
         },
         "description": "An email broadcast as its editor and its report read it (ADR 0210)"
       },
+      "SiteEmailBroadcastSeriesContent": {
+        "type": "object",
+        "required": ["channel", "subject", "previewText", "style", "fromName", "body", "doc"],
+        "properties": {
+          "channel": {
+            "type": "string",
+            "enum": ["email"],
+            "description": "The Channel the content is for: the broadcast's own, which an update cannot change"
+          },
+          "subject": {
+            "type": "string",
+            "description": "Email subject line",
+            "x-untrusted": true
+          },
+          "previewText": {
+            "type": "string",
+            "description": "The line an inbox shows after the subject; empty for none",
+            "x-untrusted": true
+          },
+          "style": {
+            "$ref": "#/components/schemas/MessageStyle",
+            "description": "The message's style, copied from the Brand kit when the broadcast was made"
+          },
+          "fromName": {
+            "type": "string",
+            "description": "Sender display name; empty for the integration's default",
+            "x-untrusted": true
+          },
+          "body": {
+            "type": "string",
+            "description": "HTML body with Liquid merge tags: the server's render of `doc` in `style` with `previewText` as its preheader, empty while `doc` is null",
+            "x-untrusted": true
+          },
+          "doc": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/EmailBlock"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The message's document of Email blocks the body is rendered from (ADR 0218); null while nothing is written",
+            "x-untrusted": true
+          }
+        }
+      },
+      "SiteEmailBroadcastSeriesContentInput": {
+        "type": "object",
+        "required": ["channel", "subject", "previewText", "style", "fromName", "doc"],
+        "properties": {
+          "channel": {
+            "type": "string",
+            "enum": ["email"],
+            "description": "The Channel the content is for: the broadcast's own, which an update cannot change"
+          },
+          "subject": {
+            "type": "string",
+            "description": "Email subject line"
+          },
+          "previewText": {
+            "$ref": "#/components/schemas/PreviewText",
+            "description": "The line an inbox shows after the subject; empty for none"
+          },
+          "style": {
+            "$ref": "#/components/schemas/MessageStyleInput",
+            "description": "The message's style"
+          },
+          "fromName": {
+            "type": "string",
+            "description": "Sender display name; empty for the integration's default"
+          },
+          "body": {},
+          "doc": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/EmailBlock"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The message's document of Email blocks (ADR 0218), written whole; null while nothing is written. The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 400 with every reason and nothing is stored."
+          }
+        },
+        "additionalProperties": false
+      },
+      "SiteEmailBroadcastSeriesDefinition": {
+        "type": "object",
+        "required": [
+          "schedule",
+          "feedUrl",
+          "maxItems",
+          "segmentId",
+          "topicId",
+          "integrationId",
+          "fromEmail",
+          "content"
+        ],
+        "properties": {
+          "schedule": {
+            "$ref": "#/components/schemas/BroadcastSeriesSchedule",
+            "description": "When it sends, in the Workspace time zone"
+          },
+          "feedUrl": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BroadcastSeriesFeedUrl"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The feed its issues are made of: RSS, Atom or JSON Feed, at https. Whoever controls it controls the text and the links of the next issue. Null while none is chosen, which Publish refuses."
+          },
+          "maxItems": {
+            "$ref": "#/components/schemas/BroadcastSeriesMaxItems",
+            "description": "The most items one issue carries: the newest of the items the series has not seen. Every new item is seen once the issue is made, also one over the limit."
+          },
+          "segmentId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The segment its issues go to; all contacts is a segment whose condition is empty. Null while none is chosen, which Publish refuses. Publish pins the segment's latest version, and every issue goes to that one."
+          },
+          "topicId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The topic its issues belong to (ADR 0276); null for none. An opt-out of it stops its issues, and an opt-out of all broadcasts stops them either way."
+          },
+          "integrationId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Integration its issues go through, of the series' Channel; null is the Channel's default"
+          },
+          "fromEmail": {
+            "type": "string",
+            "maxLength": 320,
+            "description": "The address its issues are sent from; empty for the integration's default. A new value must be on a verified Sending domain of the workspace, or the write is a 400; an unchanged one is not checked again until Publish."
+          },
+          "content": {
+            "$ref": "#/components/schemas/SiteEmailBroadcastSeriesContent",
+            "description": "What each issue says: a broadcast's content, its feed tags (`feed.list`, `feed.count`, `feed.items`) filled by each issue"
+          }
+        },
+        "description": "What an email series' editor writes: everything but its name, read as it is stored"
+      },
+      "SiteEmailBroadcastSeriesDefinitionInput": {
+        "type": "object",
+        "required": [
+          "schedule",
+          "feedUrl",
+          "maxItems",
+          "segmentId",
+          "topicId",
+          "integrationId",
+          "fromEmail",
+          "content"
+        ],
+        "properties": {
+          "schedule": {
+            "$ref": "#/components/schemas/BroadcastSeriesScheduleInput",
+            "description": "When it sends, in the Workspace time zone"
+          },
+          "feedUrl": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BroadcastSeriesFeedUrl"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The feed its issues are made of: RSS, Atom or JSON Feed, at https. Whoever controls it controls the text and the links of the next issue. Null while none is chosen, which Publish refuses."
+          },
+          "maxItems": {
+            "$ref": "#/components/schemas/BroadcastSeriesMaxItems",
+            "description": "The most items one issue carries: the newest of the items the series has not seen. Every new item is seen once the issue is made, also one over the limit."
+          },
+          "segmentId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The segment its issues go to; all contacts is a segment whose condition is empty. Null while none is chosen, which Publish refuses. Publish pins the segment's latest version, and every issue goes to that one."
+          },
+          "topicId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The topic its issues belong to (ADR 0276); null for none. An opt-out of it stops its issues, and an opt-out of all broadcasts stops them either way."
+          },
+          "integrationId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Integration its issues go through, of the series' Channel; null is the Channel's default"
+          },
+          "fromEmail": {
+            "type": "string",
+            "maxLength": 320,
+            "description": "The address its issues are sent from; empty for the integration's default. A new value must be on a verified Sending domain of the workspace, or the write is a 400; an unchanged one is not checked again until Publish."
+          },
+          "content": {
+            "$ref": "#/components/schemas/SiteEmailBroadcastSeriesContentInput",
+            "description": "What each issue says: a broadcast's content, its feed tags (`feed.list`, `feed.count`, `feed.items`) filled by each issue"
+          }
+        },
+        "description": "What an email series' editor writes: everything but its name, read as it is stored",
+        "additionalProperties": false
+      },
+      "SiteEmailBroadcastSeriesResource": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "channel",
+          "liveVersion",
+          "draftVersion",
+          "schedule",
+          "feedUrl",
+          "publicationDecision",
+          "liveSegment",
+          "activityState",
+          "nextOccurrenceAt",
+          "feedUnreadableSince",
+          "archivedAt",
+          "revision",
+          "createdAt",
+          "updatedAt",
+          "definition"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "Unique identifier"
+          },
+          "name": {
+            "$ref": "#/components/schemas/Name",
+            "description": "Internal name"
+          },
+          "channel": {
+            "$ref": "#/components/schemas/BroadcastChannel",
+            "description": "The Channel its issues are sent on, fixed when it was created: its editor is this Channel's"
+          },
+          "liveVersion": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "format": "int32"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The published version's number, or null before the first publication"
+          },
+          "draftVersion": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "format": "int32"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The unpublished version's number, or null when there are no draft changes"
+          },
+          "schedule": {
+            "$ref": "#/components/schemas/BroadcastSeriesSchedule",
+            "description": "When the live version sends, or the draft of a series never published"
+          },
+          "feedUrl": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BroadcastSeriesFeedUrl"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The feed the live version reads, or the draft of a series never published; null while it names none"
+          },
+          "publicationDecision": {
+            "$ref": "#/components/schemas/SitePublicationDecision",
+            "description": "The publication action available for this saved version"
+          },
+          "liveSegment": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SiteBroadcastSeriesLiveSegment"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The segment the live version sends to; null before the first publication"
+          },
+          "activityState": {
+            "$ref": "#/components/schemas/BroadcastSeriesActivityState",
+            "description": "Whether it makes an issue at each occurrence: Publish starts it, Deactivate and Archive stop it"
+          },
+          "nextOccurrenceAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When its next occurrence comes; null while it is inactive"
+          },
+          "feedUnreadableSince": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Since when its feed cannot be read; null while it can, and while the series is inactive"
+          },
+          "archivedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When it was archived; null while it is kept. An archived series is read-only until it is unarchived."
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision",
+            "description": "The revision of the state this answer shows (ADR 0119): Publish and Revert name it"
+          },
+          "createdAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "Creation timestamp"
+          },
+          "updatedAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "Last update timestamp"
+          },
+          "definition": {
+            "$ref": "#/components/schemas/SiteEmailBroadcastSeriesDefinition"
+          }
+        },
+        "description": "An email series as its editor reads it: its draft's definition, or the live one when it has no draft"
+      },
       "SiteEmailBroadcastVariant": {
         "type": "object",
         "required": ["id", "channel", "subject", "previewText", "style", "fromName", "body", "doc"],
@@ -63085,6 +65423,7 @@
         "type": "string",
         "enum": [
           "broadcast",
+          "broadcastSeries",
           "automation",
           "segment",
           "segmentErasure",
@@ -70603,6 +72942,333 @@
         },
         "description": "An SMS broadcast as its editor and its report read it (ADR 0210)"
       },
+      "SiteSmsBroadcastSeriesContent": {
+        "type": "object",
+        "required": ["channel", "text", "linkTracking"],
+        "properties": {
+          "channel": {
+            "type": "string",
+            "enum": ["sms"],
+            "description": "The Channel the content is for: the broadcast's own, which an update cannot change"
+          },
+          "text": {
+            "type": "string",
+            "description": "The text, plain, with Liquid merge tags; nothing is appended to it. Schedule refuses a blank one, and a save one over the part limit, its links counted as short links while `linkTracking` is on.",
+            "x-untrusted": true
+          },
+          "linkTracking": {
+            "type": "boolean",
+            "description": "Whether each http(s) link of the text goes out as a short tracked link on the Tracking domain, whose clicks record `message.clicked` (ADR 0083)"
+          }
+        }
+      },
+      "SiteSmsBroadcastSeriesContentInput": {
+        "type": "object",
+        "required": ["channel", "text", "linkTracking"],
+        "properties": {
+          "channel": {
+            "type": "string",
+            "enum": ["sms"],
+            "description": "The Channel the content is for: the broadcast's own, which an update cannot change"
+          },
+          "text": {
+            "type": "string",
+            "description": "The text, plain, with Liquid merge tags; nothing is appended to it. Schedule refuses a blank one, and a save one over the part limit, its links counted as short links while `linkTracking` is on.",
+            "x-untrusted": true
+          },
+          "linkTracking": {
+            "type": "boolean",
+            "description": "Whether each http(s) link of the text goes out as a short tracked link on the Tracking domain, whose clicks record `message.clicked` (ADR 0083)"
+          }
+        },
+        "additionalProperties": false
+      },
+      "SiteSmsBroadcastSeriesDefinition": {
+        "type": "object",
+        "required": [
+          "schedule",
+          "feedUrl",
+          "maxItems",
+          "segmentId",
+          "topicId",
+          "integrationId",
+          "content"
+        ],
+        "properties": {
+          "schedule": {
+            "$ref": "#/components/schemas/BroadcastSeriesSchedule",
+            "description": "When it sends, in the Workspace time zone"
+          },
+          "feedUrl": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BroadcastSeriesFeedUrl"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The feed its issues are made of: RSS, Atom or JSON Feed, at https. Whoever controls it controls the text and the links of the next issue. Null while none is chosen, which Publish refuses."
+          },
+          "maxItems": {
+            "$ref": "#/components/schemas/BroadcastSeriesMaxItems",
+            "description": "The most items one issue carries: the newest of the items the series has not seen. Every new item is seen once the issue is made, also one over the limit."
+          },
+          "segmentId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The segment its issues go to; all contacts is a segment whose condition is empty. Null while none is chosen, which Publish refuses. Publish pins the segment's latest version, and every issue goes to that one."
+          },
+          "topicId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The topic its issues belong to (ADR 0276); null for none. An opt-out of it stops its issues, and an opt-out of all broadcasts stops them either way."
+          },
+          "integrationId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Integration its issues go through, of the series' Channel; null is the Channel's default"
+          },
+          "content": {
+            "$ref": "#/components/schemas/SiteSmsBroadcastSeriesContent",
+            "description": "What each issue says: a broadcast's content, its feed tags (`feed.list`, `feed.count`, `feed.items`) filled by each issue"
+          }
+        },
+        "description": "What an SMS series' editor writes: everything but its name, read as it is stored"
+      },
+      "SiteSmsBroadcastSeriesDefinitionInput": {
+        "type": "object",
+        "required": [
+          "schedule",
+          "feedUrl",
+          "maxItems",
+          "segmentId",
+          "topicId",
+          "integrationId",
+          "content"
+        ],
+        "properties": {
+          "schedule": {
+            "$ref": "#/components/schemas/BroadcastSeriesScheduleInput",
+            "description": "When it sends, in the Workspace time zone"
+          },
+          "feedUrl": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BroadcastSeriesFeedUrl"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The feed its issues are made of: RSS, Atom or JSON Feed, at https. Whoever controls it controls the text and the links of the next issue. Null while none is chosen, which Publish refuses."
+          },
+          "maxItems": {
+            "$ref": "#/components/schemas/BroadcastSeriesMaxItems",
+            "description": "The most items one issue carries: the newest of the items the series has not seen. Every new item is seen once the issue is made, also one over the limit."
+          },
+          "segmentId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The segment its issues go to; all contacts is a segment whose condition is empty. Null while none is chosen, which Publish refuses. Publish pins the segment's latest version, and every issue goes to that one."
+          },
+          "topicId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The topic its issues belong to (ADR 0276); null for none. An opt-out of it stops its issues, and an opt-out of all broadcasts stops them either way."
+          },
+          "integrationId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Integration its issues go through, of the series' Channel; null is the Channel's default"
+          },
+          "content": {
+            "$ref": "#/components/schemas/SiteSmsBroadcastSeriesContentInput",
+            "description": "What each issue says: a broadcast's content, its feed tags (`feed.list`, `feed.count`, `feed.items`) filled by each issue"
+          }
+        },
+        "description": "What an SMS series' editor writes: everything but its name, read as it is stored",
+        "additionalProperties": false
+      },
+      "SiteSmsBroadcastSeriesResource": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "channel",
+          "liveVersion",
+          "draftVersion",
+          "schedule",
+          "feedUrl",
+          "publicationDecision",
+          "liveSegment",
+          "activityState",
+          "nextOccurrenceAt",
+          "feedUnreadableSince",
+          "archivedAt",
+          "revision",
+          "createdAt",
+          "updatedAt",
+          "definition"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "Unique identifier"
+          },
+          "name": {
+            "$ref": "#/components/schemas/Name",
+            "description": "Internal name"
+          },
+          "channel": {
+            "$ref": "#/components/schemas/BroadcastChannel",
+            "description": "The Channel its issues are sent on, fixed when it was created: its editor is this Channel's"
+          },
+          "liveVersion": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "format": "int32"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The published version's number, or null before the first publication"
+          },
+          "draftVersion": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "format": "int32"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The unpublished version's number, or null when there are no draft changes"
+          },
+          "schedule": {
+            "$ref": "#/components/schemas/BroadcastSeriesSchedule",
+            "description": "When the live version sends, or the draft of a series never published"
+          },
+          "feedUrl": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BroadcastSeriesFeedUrl"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The feed the live version reads, or the draft of a series never published; null while it names none"
+          },
+          "publicationDecision": {
+            "$ref": "#/components/schemas/SitePublicationDecision",
+            "description": "The publication action available for this saved version"
+          },
+          "liveSegment": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SiteBroadcastSeriesLiveSegment"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The segment the live version sends to; null before the first publication"
+          },
+          "activityState": {
+            "$ref": "#/components/schemas/BroadcastSeriesActivityState",
+            "description": "Whether it makes an issue at each occurrence: Publish starts it, Deactivate and Archive stop it"
+          },
+          "nextOccurrenceAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When its next occurrence comes; null while it is inactive"
+          },
+          "feedUnreadableSince": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Since when its feed cannot be read; null while it can, and while the series is inactive"
+          },
+          "archivedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When it was archived; null while it is kept. An archived series is read-only until it is unarchived."
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision",
+            "description": "The revision of the state this answer shows (ADR 0119): Publish and Revert name it"
+          },
+          "createdAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "Creation timestamp"
+          },
+          "updatedAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "Last update timestamp"
+          },
+          "definition": {
+            "$ref": "#/components/schemas/SiteSmsBroadcastSeriesDefinition"
+          }
+        },
+        "description": "An SMS series as its editor reads it: its draft's definition, or the live one when it has no draft"
+      },
       "SiteSmsBroadcastVariant": {
         "type": "object",
         "required": ["id", "channel", "text", "linkTracking"],
@@ -71313,6 +73979,371 @@
           }
         },
         "description": "A Telegram broadcast as its editor and its report read it (ADR 0210)"
+      },
+      "SiteTelegramBroadcastSeriesContent": {
+        "type": "object",
+        "required": ["channel", "text", "imageUrl", "buttons", "linkPreview", "unsubscribeButton"],
+        "properties": {
+          "channel": {
+            "type": "string",
+            "enum": ["telegram"],
+            "description": "The Channel the content is for: the broadcast's own, which an update cannot change"
+          },
+          "text": {
+            "type": "string",
+            "description": "The message text in Telegram's HTML subset (b, i, u, s, a, code, pre, tg-spoiler, blockquote) with Liquid merge tags, at most 4096 characters as written (Schedule refuses a longer one)",
+            "x-untrusted": true
+          },
+          "imageUrl": {
+            "type": "string",
+            "description": "An https image sent with the message, the text being its caption of at most 1024 characters; empty for a text message",
+            "x-untrusted": true
+          },
+          "buttons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TelegramButton"
+            },
+            "maxItems": 8,
+            "description": "Up to 8 link buttons under the message, one per row, in order"
+          },
+          "linkPreview": {
+            "type": "boolean",
+            "description": "Whether a link in the text unfolds a preview; no effect with an image"
+          },
+          "unsubscribeButton": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "The label of an unsubscribe button under the message, up to 64 characters; empty for none. Pressing it is the person's Channel-wide Telegram opt-out.",
+            "x-untrusted": true
+          }
+        }
+      },
+      "SiteTelegramBroadcastSeriesContentInput": {
+        "type": "object",
+        "required": ["channel", "text", "imageUrl", "buttons", "linkPreview", "unsubscribeButton"],
+        "properties": {
+          "channel": {
+            "type": "string",
+            "enum": ["telegram"],
+            "description": "The Channel the content is for: the broadcast's own, which an update cannot change"
+          },
+          "text": {
+            "type": "string",
+            "description": "The message text in Telegram's HTML subset (b, i, u, s, a, code, pre, tg-spoiler, blockquote) with Liquid merge tags, at most 4096 characters as written (Schedule refuses a longer one)",
+            "x-untrusted": true
+          },
+          "imageUrl": {
+            "type": "string",
+            "description": "An https image sent with the message, the text being its caption of at most 1024 characters; empty for a text message",
+            "x-untrusted": true
+          },
+          "buttons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TelegramButtonInput"
+            },
+            "maxItems": 8,
+            "description": "Up to 8 link buttons under the message, one per row, in order"
+          },
+          "linkPreview": {
+            "type": "boolean",
+            "description": "Whether a link in the text unfolds a preview; no effect with an image"
+          },
+          "unsubscribeButton": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "The label of an unsubscribe button under the message, up to 64 characters; empty for none. Pressing it is the person's Channel-wide Telegram opt-out.",
+            "x-untrusted": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "SiteTelegramBroadcastSeriesDefinition": {
+        "type": "object",
+        "required": [
+          "schedule",
+          "feedUrl",
+          "maxItems",
+          "segmentId",
+          "topicId",
+          "integrationId",
+          "content"
+        ],
+        "properties": {
+          "schedule": {
+            "$ref": "#/components/schemas/BroadcastSeriesSchedule",
+            "description": "When it sends, in the Workspace time zone"
+          },
+          "feedUrl": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BroadcastSeriesFeedUrl"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The feed its issues are made of: RSS, Atom or JSON Feed, at https. Whoever controls it controls the text and the links of the next issue. Null while none is chosen, which Publish refuses."
+          },
+          "maxItems": {
+            "$ref": "#/components/schemas/BroadcastSeriesMaxItems",
+            "description": "The most items one issue carries: the newest of the items the series has not seen. Every new item is seen once the issue is made, also one over the limit."
+          },
+          "segmentId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The segment its issues go to; all contacts is a segment whose condition is empty. Null while none is chosen, which Publish refuses. Publish pins the segment's latest version, and every issue goes to that one."
+          },
+          "topicId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The topic its issues belong to (ADR 0276); null for none. An opt-out of it stops its issues, and an opt-out of all broadcasts stops them either way."
+          },
+          "integrationId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Integration its issues go through, of the series' Channel; null is the Channel's default"
+          },
+          "content": {
+            "$ref": "#/components/schemas/SiteTelegramBroadcastSeriesContent",
+            "description": "What each issue says: a broadcast's content, its feed tags (`feed.list`, `feed.count`, `feed.items`) filled by each issue"
+          }
+        },
+        "description": "What a Telegram series' editor writes: everything but its name, read as it is stored"
+      },
+      "SiteTelegramBroadcastSeriesDefinitionInput": {
+        "type": "object",
+        "required": [
+          "schedule",
+          "feedUrl",
+          "maxItems",
+          "segmentId",
+          "topicId",
+          "integrationId",
+          "content"
+        ],
+        "properties": {
+          "schedule": {
+            "$ref": "#/components/schemas/BroadcastSeriesScheduleInput",
+            "description": "When it sends, in the Workspace time zone"
+          },
+          "feedUrl": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BroadcastSeriesFeedUrl"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The feed its issues are made of: RSS, Atom or JSON Feed, at https. Whoever controls it controls the text and the links of the next issue. Null while none is chosen, which Publish refuses."
+          },
+          "maxItems": {
+            "$ref": "#/components/schemas/BroadcastSeriesMaxItems",
+            "description": "The most items one issue carries: the newest of the items the series has not seen. Every new item is seen once the issue is made, also one over the limit."
+          },
+          "segmentId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The segment its issues go to; all contacts is a segment whose condition is empty. Null while none is chosen, which Publish refuses. Publish pins the segment's latest version, and every issue goes to that one."
+          },
+          "topicId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The topic its issues belong to (ADR 0276); null for none. An opt-out of it stops its issues, and an opt-out of all broadcasts stops them either way."
+          },
+          "integrationId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Integration its issues go through, of the series' Channel; null is the Channel's default"
+          },
+          "content": {
+            "$ref": "#/components/schemas/SiteTelegramBroadcastSeriesContentInput",
+            "description": "What each issue says: a broadcast's content, its feed tags (`feed.list`, `feed.count`, `feed.items`) filled by each issue"
+          }
+        },
+        "description": "What a Telegram series' editor writes: everything but its name, read as it is stored",
+        "additionalProperties": false
+      },
+      "SiteTelegramBroadcastSeriesResource": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "channel",
+          "liveVersion",
+          "draftVersion",
+          "schedule",
+          "feedUrl",
+          "publicationDecision",
+          "liveSegment",
+          "activityState",
+          "nextOccurrenceAt",
+          "feedUnreadableSince",
+          "archivedAt",
+          "revision",
+          "createdAt",
+          "updatedAt",
+          "definition"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "Unique identifier"
+          },
+          "name": {
+            "$ref": "#/components/schemas/Name",
+            "description": "Internal name"
+          },
+          "channel": {
+            "$ref": "#/components/schemas/BroadcastChannel",
+            "description": "The Channel its issues are sent on, fixed when it was created: its editor is this Channel's"
+          },
+          "liveVersion": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "format": "int32"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The published version's number, or null before the first publication"
+          },
+          "draftVersion": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "format": "int32"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The unpublished version's number, or null when there are no draft changes"
+          },
+          "schedule": {
+            "$ref": "#/components/schemas/BroadcastSeriesSchedule",
+            "description": "When the live version sends, or the draft of a series never published"
+          },
+          "feedUrl": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BroadcastSeriesFeedUrl"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The feed the live version reads, or the draft of a series never published; null while it names none"
+          },
+          "publicationDecision": {
+            "$ref": "#/components/schemas/SitePublicationDecision",
+            "description": "The publication action available for this saved version"
+          },
+          "liveSegment": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SiteBroadcastSeriesLiveSegment"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The segment the live version sends to; null before the first publication"
+          },
+          "activityState": {
+            "$ref": "#/components/schemas/BroadcastSeriesActivityState",
+            "description": "Whether it makes an issue at each occurrence: Publish starts it, Deactivate and Archive stop it"
+          },
+          "nextOccurrenceAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When its next occurrence comes; null while it is inactive"
+          },
+          "feedUnreadableSince": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Since when its feed cannot be read; null while it can, and while the series is inactive"
+          },
+          "archivedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When it was archived; null while it is kept. An archived series is read-only until it is unarchived."
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision",
+            "description": "The revision of the state this answer shows (ADR 0119): Publish and Revert name it"
+          },
+          "createdAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "Creation timestamp"
+          },
+          "updatedAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "Last update timestamp"
+          },
+          "definition": {
+            "$ref": "#/components/schemas/SiteTelegramBroadcastSeriesDefinition"
+          }
+        },
+        "description": "A Telegram series as its editor reads it: its draft's definition, or the live one when it has no draft"
       },
       "SiteTelegramBroadcastVariant": {
         "type": "object",
@@ -72409,6 +75440,66 @@
         "description": "Request body for updating a draft email broadcast: every field its editor writes, as the editor holds them (ADR 0203)",
         "additionalProperties": false
       },
+      "SiteUpdateEmailBroadcastSeriesInput": {
+        "type": "object",
+        "required": ["name", "definition"],
+        "properties": {
+          "name": {
+            "$ref": "#/components/schemas/Name",
+            "description": "Internal name"
+          },
+          "definition": {
+            "$ref": "#/components/schemas/SiteEmailBroadcastSeriesDefinitionInput"
+          },
+          "id": {
+            "description": "The resource's `id` as read: taken and ignored"
+          },
+          "channel": {
+            "description": "The resource's `channel` as read: taken and ignored"
+          },
+          "liveVersion": {
+            "description": "The resource's `liveVersion` as read: taken and ignored"
+          },
+          "draftVersion": {
+            "description": "The resource's `draftVersion` as read: taken and ignored"
+          },
+          "schedule": {
+            "description": "The resource's `schedule` as read: taken and ignored"
+          },
+          "feedUrl": {
+            "description": "The resource's `feedUrl` as read: taken and ignored"
+          },
+          "publicationDecision": {
+            "description": "The resource's `publicationDecision` as read: taken and ignored"
+          },
+          "liveSegment": {
+            "description": "The resource's `liveSegment` as read: taken and ignored"
+          },
+          "activityState": {
+            "description": "The resource's `activityState` as read: taken and ignored"
+          },
+          "nextOccurrenceAt": {
+            "description": "The resource's `nextOccurrenceAt` as read: taken and ignored"
+          },
+          "feedUnreadableSince": {
+            "description": "The resource's `feedUnreadableSince` as read: taken and ignored"
+          },
+          "archivedAt": {
+            "description": "The resource's `archivedAt` as read: taken and ignored"
+          },
+          "revision": {
+            "description": "The resource's `revision` as read: taken and ignored"
+          },
+          "createdAt": {
+            "description": "The resource's `createdAt` as read: taken and ignored"
+          },
+          "updatedAt": {
+            "description": "The resource's `updatedAt` as read: taken and ignored"
+          }
+        },
+        "description": "Request body for saving an email series: its name, and its definition written to the draft",
+        "additionalProperties": false
+      },
       "SiteUpdateEventSourceInput": {
         "type": "object",
         "required": ["name", "serverOnly"],
@@ -72919,6 +76010,66 @@
         "description": "Request body for updating a draft SMS broadcast: every field its editor writes, as the editor holds them (ADR 0203)",
         "additionalProperties": false
       },
+      "SiteUpdateSmsBroadcastSeriesInput": {
+        "type": "object",
+        "required": ["name", "definition"],
+        "properties": {
+          "name": {
+            "$ref": "#/components/schemas/Name",
+            "description": "Internal name"
+          },
+          "definition": {
+            "$ref": "#/components/schemas/SiteSmsBroadcastSeriesDefinitionInput"
+          },
+          "id": {
+            "description": "The resource's `id` as read: taken and ignored"
+          },
+          "channel": {
+            "description": "The resource's `channel` as read: taken and ignored"
+          },
+          "liveVersion": {
+            "description": "The resource's `liveVersion` as read: taken and ignored"
+          },
+          "draftVersion": {
+            "description": "The resource's `draftVersion` as read: taken and ignored"
+          },
+          "schedule": {
+            "description": "The resource's `schedule` as read: taken and ignored"
+          },
+          "feedUrl": {
+            "description": "The resource's `feedUrl` as read: taken and ignored"
+          },
+          "publicationDecision": {
+            "description": "The resource's `publicationDecision` as read: taken and ignored"
+          },
+          "liveSegment": {
+            "description": "The resource's `liveSegment` as read: taken and ignored"
+          },
+          "activityState": {
+            "description": "The resource's `activityState` as read: taken and ignored"
+          },
+          "nextOccurrenceAt": {
+            "description": "The resource's `nextOccurrenceAt` as read: taken and ignored"
+          },
+          "feedUnreadableSince": {
+            "description": "The resource's `feedUnreadableSince` as read: taken and ignored"
+          },
+          "archivedAt": {
+            "description": "The resource's `archivedAt` as read: taken and ignored"
+          },
+          "revision": {
+            "description": "The resource's `revision` as read: taken and ignored"
+          },
+          "createdAt": {
+            "description": "The resource's `createdAt` as read: taken and ignored"
+          },
+          "updatedAt": {
+            "description": "The resource's `updatedAt` as read: taken and ignored"
+          }
+        },
+        "description": "Request body for saving an SMS series: its name, and its definition written to the draft",
+        "additionalProperties": false
+      },
       "SiteUpdateTelegramBroadcastInput": {
         "type": "object",
         "required": [
@@ -73070,6 +76221,66 @@
           }
         },
         "description": "Request body for updating a draft Telegram broadcast: every field its editor writes, as the editor holds them (ADR 0203)",
+        "additionalProperties": false
+      },
+      "SiteUpdateTelegramBroadcastSeriesInput": {
+        "type": "object",
+        "required": ["name", "definition"],
+        "properties": {
+          "name": {
+            "$ref": "#/components/schemas/Name",
+            "description": "Internal name"
+          },
+          "definition": {
+            "$ref": "#/components/schemas/SiteTelegramBroadcastSeriesDefinitionInput"
+          },
+          "id": {
+            "description": "The resource's `id` as read: taken and ignored"
+          },
+          "channel": {
+            "description": "The resource's `channel` as read: taken and ignored"
+          },
+          "liveVersion": {
+            "description": "The resource's `liveVersion` as read: taken and ignored"
+          },
+          "draftVersion": {
+            "description": "The resource's `draftVersion` as read: taken and ignored"
+          },
+          "schedule": {
+            "description": "The resource's `schedule` as read: taken and ignored"
+          },
+          "feedUrl": {
+            "description": "The resource's `feedUrl` as read: taken and ignored"
+          },
+          "publicationDecision": {
+            "description": "The resource's `publicationDecision` as read: taken and ignored"
+          },
+          "liveSegment": {
+            "description": "The resource's `liveSegment` as read: taken and ignored"
+          },
+          "activityState": {
+            "description": "The resource's `activityState` as read: taken and ignored"
+          },
+          "nextOccurrenceAt": {
+            "description": "The resource's `nextOccurrenceAt` as read: taken and ignored"
+          },
+          "feedUnreadableSince": {
+            "description": "The resource's `feedUnreadableSince` as read: taken and ignored"
+          },
+          "archivedAt": {
+            "description": "The resource's `archivedAt` as read: taken and ignored"
+          },
+          "revision": {
+            "description": "The resource's `revision` as read: taken and ignored"
+          },
+          "createdAt": {
+            "description": "The resource's `createdAt` as read: taken and ignored"
+          },
+          "updatedAt": {
+            "description": "The resource's `updatedAt` as read: taken and ignored"
+          }
+        },
+        "description": "Request body for saving a Telegram series: its name, and its definition written to the draft",
         "additionalProperties": false
       },
       "SiteUpdateTemplateInput": {
@@ -73397,6 +76608,66 @@
           }
         },
         "description": "Request body for updating a draft WhatsApp broadcast: every field its editor writes, as the editor holds them (ADR 0203)",
+        "additionalProperties": false
+      },
+      "SiteUpdateWhatsAppBroadcastSeriesInput": {
+        "type": "object",
+        "required": ["name", "definition"],
+        "properties": {
+          "name": {
+            "$ref": "#/components/schemas/Name",
+            "description": "Internal name"
+          },
+          "definition": {
+            "$ref": "#/components/schemas/SiteWhatsAppBroadcastSeriesDefinitionInput"
+          },
+          "id": {
+            "description": "The resource's `id` as read: taken and ignored"
+          },
+          "channel": {
+            "description": "The resource's `channel` as read: taken and ignored"
+          },
+          "liveVersion": {
+            "description": "The resource's `liveVersion` as read: taken and ignored"
+          },
+          "draftVersion": {
+            "description": "The resource's `draftVersion` as read: taken and ignored"
+          },
+          "schedule": {
+            "description": "The resource's `schedule` as read: taken and ignored"
+          },
+          "feedUrl": {
+            "description": "The resource's `feedUrl` as read: taken and ignored"
+          },
+          "publicationDecision": {
+            "description": "The resource's `publicationDecision` as read: taken and ignored"
+          },
+          "liveSegment": {
+            "description": "The resource's `liveSegment` as read: taken and ignored"
+          },
+          "activityState": {
+            "description": "The resource's `activityState` as read: taken and ignored"
+          },
+          "nextOccurrenceAt": {
+            "description": "The resource's `nextOccurrenceAt` as read: taken and ignored"
+          },
+          "feedUnreadableSince": {
+            "description": "The resource's `feedUnreadableSince` as read: taken and ignored"
+          },
+          "archivedAt": {
+            "description": "The resource's `archivedAt` as read: taken and ignored"
+          },
+          "revision": {
+            "description": "The resource's `revision` as read: taken and ignored"
+          },
+          "createdAt": {
+            "description": "The resource's `createdAt` as read: taken and ignored"
+          },
+          "updatedAt": {
+            "description": "The resource's `updatedAt` as read: taken and ignored"
+          }
+        },
+        "description": "Request body for saving a WhatsApp series: its name, and its definition written to the draft",
         "additionalProperties": false
       },
       "SiteUpdateWorkspaceInput": {
@@ -74537,6 +77808,323 @@
           }
         },
         "description": "A WhatsApp broadcast as its editor and its report read it (ADR 0210)"
+      },
+      "SiteWhatsAppBroadcastSeriesContent": {
+        "type": "object",
+        "required": ["channel"],
+        "properties": {
+          "channel": {
+            "type": "string",
+            "enum": ["whatsapp"],
+            "description": "The Channel the content is for"
+          },
+          "content": {
+            "$ref": "#/components/schemas/StoredWhatsAppContent",
+            "description": "The template and the values it takes, omitted while none is chosen"
+          }
+        }
+      },
+      "SiteWhatsAppBroadcastSeriesContentInput": {
+        "type": "object",
+        "required": ["channel"],
+        "properties": {
+          "channel": {
+            "type": "string",
+            "enum": ["whatsapp"],
+            "description": "The Channel the content is for: the broadcast's own"
+          },
+          "content": {
+            "$ref": "#/components/schemas/WhatsAppContent",
+            "description": "The template and the values it takes, omitted while none is chosen"
+          }
+        },
+        "additionalProperties": false
+      },
+      "SiteWhatsAppBroadcastSeriesDefinition": {
+        "type": "object",
+        "required": [
+          "schedule",
+          "feedUrl",
+          "maxItems",
+          "segmentId",
+          "topicId",
+          "integrationId",
+          "content"
+        ],
+        "properties": {
+          "schedule": {
+            "$ref": "#/components/schemas/BroadcastSeriesSchedule",
+            "description": "When it sends, in the Workspace time zone"
+          },
+          "feedUrl": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BroadcastSeriesFeedUrl"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The feed its issues are made of: RSS, Atom or JSON Feed, at https. Whoever controls it controls the text and the links of the next issue. Null while none is chosen, which Publish refuses."
+          },
+          "maxItems": {
+            "$ref": "#/components/schemas/BroadcastSeriesMaxItems",
+            "description": "The most items one issue carries: the newest of the items the series has not seen. Every new item is seen once the issue is made, also one over the limit."
+          },
+          "segmentId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The segment its issues go to; all contacts is a segment whose condition is empty. Null while none is chosen, which Publish refuses. Publish pins the segment's latest version, and every issue goes to that one."
+          },
+          "topicId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The topic its issues belong to (ADR 0276); null for none. An opt-out of it stops its issues, and an opt-out of all broadcasts stops them either way."
+          },
+          "integrationId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Integration its issues go through, of the series' Channel; null is the Channel's default"
+          },
+          "content": {
+            "$ref": "#/components/schemas/SiteWhatsAppBroadcastSeriesContent",
+            "description": "What each issue says: a broadcast's content, its feed tags (`feed.list`, `feed.count`, `feed.items`) filled by each issue"
+          }
+        },
+        "description": "What a WhatsApp series' editor writes: everything but its name, read as it is stored"
+      },
+      "SiteWhatsAppBroadcastSeriesDefinitionInput": {
+        "type": "object",
+        "required": [
+          "schedule",
+          "feedUrl",
+          "maxItems",
+          "segmentId",
+          "topicId",
+          "integrationId",
+          "content"
+        ],
+        "properties": {
+          "schedule": {
+            "$ref": "#/components/schemas/BroadcastSeriesScheduleInput",
+            "description": "When it sends, in the Workspace time zone"
+          },
+          "feedUrl": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BroadcastSeriesFeedUrl"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The feed its issues are made of: RSS, Atom or JSON Feed, at https. Whoever controls it controls the text and the links of the next issue. Null while none is chosen, which Publish refuses."
+          },
+          "maxItems": {
+            "$ref": "#/components/schemas/BroadcastSeriesMaxItems",
+            "description": "The most items one issue carries: the newest of the items the series has not seen. Every new item is seen once the issue is made, also one over the limit."
+          },
+          "segmentId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The segment its issues go to; all contacts is a segment whose condition is empty. Null while none is chosen, which Publish refuses. Publish pins the segment's latest version, and every issue goes to that one."
+          },
+          "topicId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The topic its issues belong to (ADR 0276); null for none. An opt-out of it stops its issues, and an opt-out of all broadcasts stops them either way."
+          },
+          "integrationId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Integration its issues go through, of the series' Channel; null is the Channel's default"
+          },
+          "content": {
+            "$ref": "#/components/schemas/SiteWhatsAppBroadcastSeriesContentInput",
+            "description": "What each issue says: a broadcast's content, its feed tags (`feed.list`, `feed.count`, `feed.items`) filled by each issue"
+          }
+        },
+        "description": "What a WhatsApp series' editor writes: everything but its name, read as it is stored",
+        "additionalProperties": false
+      },
+      "SiteWhatsAppBroadcastSeriesResource": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "channel",
+          "liveVersion",
+          "draftVersion",
+          "schedule",
+          "feedUrl",
+          "publicationDecision",
+          "liveSegment",
+          "activityState",
+          "nextOccurrenceAt",
+          "feedUnreadableSince",
+          "archivedAt",
+          "revision",
+          "createdAt",
+          "updatedAt",
+          "definition"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "Unique identifier"
+          },
+          "name": {
+            "$ref": "#/components/schemas/Name",
+            "description": "Internal name"
+          },
+          "channel": {
+            "$ref": "#/components/schemas/BroadcastChannel",
+            "description": "The Channel its issues are sent on, fixed when it was created: its editor is this Channel's"
+          },
+          "liveVersion": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "format": "int32"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The published version's number, or null before the first publication"
+          },
+          "draftVersion": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "format": "int32"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The unpublished version's number, or null when there are no draft changes"
+          },
+          "schedule": {
+            "$ref": "#/components/schemas/BroadcastSeriesSchedule",
+            "description": "When the live version sends, or the draft of a series never published"
+          },
+          "feedUrl": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BroadcastSeriesFeedUrl"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The feed the live version reads, or the draft of a series never published; null while it names none"
+          },
+          "publicationDecision": {
+            "$ref": "#/components/schemas/SitePublicationDecision",
+            "description": "The publication action available for this saved version"
+          },
+          "liveSegment": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SiteBroadcastSeriesLiveSegment"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The segment the live version sends to; null before the first publication"
+          },
+          "activityState": {
+            "$ref": "#/components/schemas/BroadcastSeriesActivityState",
+            "description": "Whether it makes an issue at each occurrence: Publish starts it, Deactivate and Archive stop it"
+          },
+          "nextOccurrenceAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When its next occurrence comes; null while it is inactive"
+          },
+          "feedUnreadableSince": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Since when its feed cannot be read; null while it can, and while the series is inactive"
+          },
+          "archivedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When it was archived; null while it is kept. An archived series is read-only until it is unarchived."
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision",
+            "description": "The revision of the state this answer shows (ADR 0119): Publish and Revert name it"
+          },
+          "createdAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "Creation timestamp"
+          },
+          "updatedAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "Last update timestamp"
+          },
+          "definition": {
+            "$ref": "#/components/schemas/SiteWhatsAppBroadcastSeriesDefinition"
+          }
+        },
+        "description": "A WhatsApp series as its editor reads it: its draft's definition, or the live one when it has no draft"
       },
       "SiteWhatsAppBroadcastVariant": {
         "type": "object",
@@ -78531,6 +82119,7 @@
         "type": "string",
         "enum": [
           "broadcast",
+          "broadcastSeries",
           "automation",
           "segment",
           "segmentErasure",

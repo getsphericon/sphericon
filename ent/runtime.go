@@ -29,6 +29,12 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastauthor"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
+	"github.com/getsphericon/sphericon/ent/broadcastseries"
+	"github.com/getsphericon/sphericon/ent/broadcastseriesauthor"
+	"github.com/getsphericon/sphericon/ent/broadcastseriescursor"
+	"github.com/getsphericon/sphericon/ent/broadcastseriesoccurrence"
+	"github.com/getsphericon/sphericon/ent/broadcastseriesseenitem"
+	"github.com/getsphericon/sphericon/ent/broadcastseriesversion"
 	"github.com/getsphericon/sphericon/ent/broadcastvariant"
 	"github.com/getsphericon/sphericon/ent/businesseventdelivery"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
@@ -727,6 +733,126 @@ func init() {
 	broadcastrecipientDescInTest := broadcastrecipientFields[3].Descriptor()
 	// broadcastrecipient.DefaultInTest holds the default value on creation for the in_test field.
 	broadcastrecipient.DefaultInTest = broadcastrecipientDescInTest.Default.(bool)
+	broadcastseriesMixin := schema.BroadcastSeries{}.Mixin()
+	broadcastseriesMixinFields0 := broadcastseriesMixin[0].Fields()
+	_ = broadcastseriesMixinFields0
+	broadcastseriesMixinFields3 := broadcastseriesMixin[3].Fields()
+	_ = broadcastseriesMixinFields3
+	broadcastseriesFields := schema.BroadcastSeries{}.Fields()
+	_ = broadcastseriesFields
+	// broadcastseriesDescCreatedAt is the schema descriptor for created_at field.
+	broadcastseriesDescCreatedAt := broadcastseriesMixinFields0[0].Descriptor()
+	// broadcastseries.DefaultCreatedAt holds the default value on creation for the created_at field.
+	broadcastseries.DefaultCreatedAt = broadcastseriesDescCreatedAt.Default.(func() time.Time)
+	// broadcastseriesDescUpdatedAt is the schema descriptor for updated_at field.
+	broadcastseriesDescUpdatedAt := broadcastseriesMixinFields0[1].Descriptor()
+	// broadcastseries.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	broadcastseries.DefaultUpdatedAt = broadcastseriesDescUpdatedAt.Default.(func() time.Time)
+	// broadcastseries.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	broadcastseries.UpdateDefaultUpdatedAt = broadcastseriesDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// broadcastseriesDescRevision is the schema descriptor for revision field.
+	broadcastseriesDescRevision := broadcastseriesMixinFields3[0].Descriptor()
+	// broadcastseries.DefaultRevision holds the default value on creation for the revision field.
+	broadcastseries.DefaultRevision = broadcastseriesDescRevision.Default.(func() int64)
+	// broadcastseries.RevisionValidator is a validator for the "revision" field. It is called by the builders before save.
+	broadcastseries.RevisionValidator = broadcastseriesDescRevision.Validators[0].(func(int64) error)
+	// broadcastseriesDescName is the schema descriptor for name field.
+	broadcastseriesDescName := broadcastseriesFields[0].Descriptor()
+	// broadcastseries.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	broadcastseries.NameValidator = broadcastseriesDescName.Validators[0].(func(string) error)
+	broadcastseriesauthorMixin := schema.BroadcastSeriesAuthor{}.Mixin()
+	broadcastseriesauthorMixinFields0 := broadcastseriesauthorMixin[0].Fields()
+	_ = broadcastseriesauthorMixinFields0
+	broadcastseriesauthorFields := schema.BroadcastSeriesAuthor{}.Fields()
+	_ = broadcastseriesauthorFields
+	// broadcastseriesauthorDescCreatedAt is the schema descriptor for created_at field.
+	broadcastseriesauthorDescCreatedAt := broadcastseriesauthorMixinFields0[0].Descriptor()
+	// broadcastseriesauthor.DefaultCreatedAt holds the default value on creation for the created_at field.
+	broadcastseriesauthor.DefaultCreatedAt = broadcastseriesauthorDescCreatedAt.Default.(func() time.Time)
+	// broadcastseriesauthorDescUpdatedAt is the schema descriptor for updated_at field.
+	broadcastseriesauthorDescUpdatedAt := broadcastseriesauthorMixinFields0[1].Descriptor()
+	// broadcastseriesauthor.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	broadcastseriesauthor.DefaultUpdatedAt = broadcastseriesauthorDescUpdatedAt.Default.(func() time.Time)
+	// broadcastseriesauthor.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	broadcastseriesauthor.UpdateDefaultUpdatedAt = broadcastseriesauthorDescUpdatedAt.UpdateDefault.(func() time.Time)
+	broadcastseriescursorMixin := schema.BroadcastSeriesCursor{}.Mixin()
+	broadcastseriescursorMixinFields0 := broadcastseriescursorMixin[0].Fields()
+	_ = broadcastseriescursorMixinFields0
+	broadcastseriescursorFields := schema.BroadcastSeriesCursor{}.Fields()
+	_ = broadcastseriescursorFields
+	// broadcastseriescursorDescCreatedAt is the schema descriptor for created_at field.
+	broadcastseriescursorDescCreatedAt := broadcastseriescursorMixinFields0[0].Descriptor()
+	// broadcastseriescursor.DefaultCreatedAt holds the default value on creation for the created_at field.
+	broadcastseriescursor.DefaultCreatedAt = broadcastseriescursorDescCreatedAt.Default.(func() time.Time)
+	// broadcastseriescursorDescUpdatedAt is the schema descriptor for updated_at field.
+	broadcastseriescursorDescUpdatedAt := broadcastseriescursorMixinFields0[1].Descriptor()
+	// broadcastseriescursor.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	broadcastseriescursor.DefaultUpdatedAt = broadcastseriescursorDescUpdatedAt.Default.(func() time.Time)
+	// broadcastseriescursor.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	broadcastseriescursor.UpdateDefaultUpdatedAt = broadcastseriescursorDescUpdatedAt.UpdateDefault.(func() time.Time)
+	broadcastseriesoccurrenceMixin := schema.BroadcastSeriesOccurrence{}.Mixin()
+	broadcastseriesoccurrenceMixinFields0 := broadcastseriesoccurrenceMixin[0].Fields()
+	_ = broadcastseriesoccurrenceMixinFields0
+	broadcastseriesoccurrenceFields := schema.BroadcastSeriesOccurrence{}.Fields()
+	_ = broadcastseriesoccurrenceFields
+	// broadcastseriesoccurrenceDescCreatedAt is the schema descriptor for created_at field.
+	broadcastseriesoccurrenceDescCreatedAt := broadcastseriesoccurrenceMixinFields0[0].Descriptor()
+	// broadcastseriesoccurrence.DefaultCreatedAt holds the default value on creation for the created_at field.
+	broadcastseriesoccurrence.DefaultCreatedAt = broadcastseriesoccurrenceDescCreatedAt.Default.(func() time.Time)
+	// broadcastseriesoccurrenceDescUpdatedAt is the schema descriptor for updated_at field.
+	broadcastseriesoccurrenceDescUpdatedAt := broadcastseriesoccurrenceMixinFields0[1].Descriptor()
+	// broadcastseriesoccurrence.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	broadcastseriesoccurrence.DefaultUpdatedAt = broadcastseriesoccurrenceDescUpdatedAt.Default.(func() time.Time)
+	// broadcastseriesoccurrence.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	broadcastseriesoccurrence.UpdateDefaultUpdatedAt = broadcastseriesoccurrenceDescUpdatedAt.UpdateDefault.(func() time.Time)
+	broadcastseriesseenitemMixin := schema.BroadcastSeriesSeenItem{}.Mixin()
+	broadcastseriesseenitemMixinFields0 := broadcastseriesseenitemMixin[0].Fields()
+	_ = broadcastseriesseenitemMixinFields0
+	broadcastseriesseenitemFields := schema.BroadcastSeriesSeenItem{}.Fields()
+	_ = broadcastseriesseenitemFields
+	// broadcastseriesseenitemDescCreatedAt is the schema descriptor for created_at field.
+	broadcastseriesseenitemDescCreatedAt := broadcastseriesseenitemMixinFields0[0].Descriptor()
+	// broadcastseriesseenitem.DefaultCreatedAt holds the default value on creation for the created_at field.
+	broadcastseriesseenitem.DefaultCreatedAt = broadcastseriesseenitemDescCreatedAt.Default.(func() time.Time)
+	// broadcastseriesseenitemDescUpdatedAt is the schema descriptor for updated_at field.
+	broadcastseriesseenitemDescUpdatedAt := broadcastseriesseenitemMixinFields0[1].Descriptor()
+	// broadcastseriesseenitem.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	broadcastseriesseenitem.DefaultUpdatedAt = broadcastseriesseenitemDescUpdatedAt.Default.(func() time.Time)
+	// broadcastseriesseenitem.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	broadcastseriesseenitem.UpdateDefaultUpdatedAt = broadcastseriesseenitemDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// broadcastseriesseenitemDescItemKey is the schema descriptor for item_key field.
+	broadcastseriesseenitemDescItemKey := broadcastseriesseenitemFields[1].Descriptor()
+	// broadcastseriesseenitem.ItemKeyValidator is a validator for the "item_key" field. It is called by the builders before save.
+	broadcastseriesseenitem.ItemKeyValidator = broadcastseriesseenitemDescItemKey.Validators[0].(func(string) error)
+	broadcastseriesversionMixin := schema.BroadcastSeriesVersion{}.Mixin()
+	broadcastseriesversionMixinFields0 := broadcastseriesversionMixin[0].Fields()
+	_ = broadcastseriesversionMixinFields0
+	broadcastseriesversionMixinFields2 := broadcastseriesversionMixin[2].Fields()
+	_ = broadcastseriesversionMixinFields2
+	broadcastseriesversionFields := schema.BroadcastSeriesVersion{}.Fields()
+	_ = broadcastseriesversionFields
+	// broadcastseriesversionDescCreatedAt is the schema descriptor for created_at field.
+	broadcastseriesversionDescCreatedAt := broadcastseriesversionMixinFields0[0].Descriptor()
+	// broadcastseriesversion.DefaultCreatedAt holds the default value on creation for the created_at field.
+	broadcastseriesversion.DefaultCreatedAt = broadcastseriesversionDescCreatedAt.Default.(func() time.Time)
+	// broadcastseriesversionDescUpdatedAt is the schema descriptor for updated_at field.
+	broadcastseriesversionDescUpdatedAt := broadcastseriesversionMixinFields0[1].Descriptor()
+	// broadcastseriesversion.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	broadcastseriesversion.DefaultUpdatedAt = broadcastseriesversionDescUpdatedAt.Default.(func() time.Time)
+	// broadcastseriesversion.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	broadcastseriesversion.UpdateDefaultUpdatedAt = broadcastseriesversionDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// broadcastseriesversionDescVersion is the schema descriptor for version field.
+	broadcastseriesversionDescVersion := broadcastseriesversionMixinFields2[1].Descriptor()
+	// broadcastseriesversion.VersionValidator is a validator for the "version" field. It is called by the builders before save.
+	broadcastseriesversion.VersionValidator = broadcastseriesversionDescVersion.Validators[0].(func(int) error)
+	// broadcastseriesversionDescMaxItems is the schema descriptor for max_items field.
+	broadcastseriesversionDescMaxItems := broadcastseriesversionFields[4].Descriptor()
+	// broadcastseriesversion.MaxItemsValidator is a validator for the "max_items" field. It is called by the builders before save.
+	broadcastseriesversion.MaxItemsValidator = broadcastseriesversionDescMaxItems.Validators[0].(func(int) error)
+	// broadcastseriesversionDescSegmentVersion is the schema descriptor for segment_version field.
+	broadcastseriesversionDescSegmentVersion := broadcastseriesversionFields[6].Descriptor()
+	// broadcastseriesversion.SegmentVersionValidator is a validator for the "segment_version" field. It is called by the builders before save.
+	broadcastseriesversion.SegmentVersionValidator = broadcastseriesversionDescSegmentVersion.Validators[0].(func(int64) error)
 	broadcastvariantMixin := schema.BroadcastVariant{}.Mixin()
 	broadcastvariantMixinFields0 := broadcastvariantMixin[0].Fields()
 	_ = broadcastvariantMixinFields0

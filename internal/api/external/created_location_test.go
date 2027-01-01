@@ -3,6 +3,8 @@ package external_test
 import (
 	"bytes"
 	"context"
+	"encoding/json"
+	"maps"
 	"net/http"
 	"strings"
 	"testing"
@@ -14,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/apitoken"
 	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/broadcast"
+	"github.com/getsphericon/sphericon/ent/broadcastseries"
 	"github.com/getsphericon/sphericon/ent/confirmation"
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/contact"
@@ -65,6 +68,15 @@ var located = map[string]func(ctx context.Context, env *testhelper.TestEnv, id i
 	},
 	"telegram-broadcasts": func(ctx context.Context, env *testhelper.TestEnv, id int64) bool {
 		return env.Unscoped.Broadcast.Query().Where(broadcast.ID(id)).ExistX(ctx)
+	},
+	"email-broadcast-series": func(ctx context.Context, env *testhelper.TestEnv, id int64) bool {
+		return env.Unscoped.BroadcastSeries.Query().Where(broadcastseries.ID(id)).ExistX(ctx)
+	},
+	"sms-broadcast-series": func(ctx context.Context, env *testhelper.TestEnv, id int64) bool {
+		return env.Unscoped.BroadcastSeries.Query().Where(broadcastseries.ID(id)).ExistX(ctx)
+	},
+	"telegram-broadcast-series": func(ctx context.Context, env *testhelper.TestEnv, id int64) bool {
+		return env.Unscoped.BroadcastSeries.Query().Where(broadcastseries.ID(id)).ExistX(ctx)
 	},
 	"integrations": func(ctx context.Context, env *testhelper.TestEnv, id int64) bool {
 		return env.Unscoped.Integration.Query().Where(integration.ID(id)).ExistX(ctx)
@@ -258,6 +270,14 @@ func TestExternalEveryCreateAnswersTheLocationOfWhatItMade(t *testing.T) {
 			return created{res.Location, res.Response.ID}
 		},
 	}
+	maps.Copy(creates, seriesCreates(c))
+
+	runCreates(t, env, creates)
+}
+
+// runCreates makes each resource and looks it up at the Location its create answered.
+func runCreates(t *testing.T, env *testhelper.TestEnv, creates map[string]func(t *testing.T) created) {
+	t.Helper()
 	for name, create := range creates {
 		t.Run(name, func(t *testing.T) {
 			collection := resourceOf(name)
@@ -269,6 +289,45 @@ func TestExternalEveryCreateAnswersTheLocationOfWhatItMade(t *testing.T) {
 			assert.True(t, stored, "the resource is stored")
 		})
 	}
+}
+
+// seriesCreates creates a Broadcast series on each Channel through c.
+func seriesCreates(c *externalapi.Client) map[string]func(t *testing.T) created {
+	return map[string]func(t *testing.T) created{
+		"POST /email-broadcast-series": func(t *testing.T) created {
+			t.Helper()
+			// test writes: the create over /api is the operation under test: the Location header of the created series
+			res, err := c.EmailBroadcastSeriesCreate(t.Context(), seriesInput[externalapi.CreateEmailBroadcastSeriesInput](t, map[string]any{"channel": "email", "subject": "New"}), externalapi.EmailBroadcastSeriesCreateParams{})
+			require.NoError(t, err)
+			return created{res.Location, res.Response.ID}
+		},
+		"POST /sms-broadcast-series": func(t *testing.T) created {
+			t.Helper()
+			// test writes: the create over /api is the operation under test: the Location header of the created series
+			res, err := c.SMSBroadcastSeriesCreate(t.Context(), seriesInput[externalapi.CreateSMSBroadcastSeriesInput](t, map[string]any{"channel": "sms", "text": "New"}), externalapi.SMSBroadcastSeriesCreateParams{})
+			require.NoError(t, err)
+			return created{res.Location, res.Response.ID}
+		},
+		"POST /telegram-broadcast-series": func(t *testing.T) created {
+			t.Helper()
+			// test writes: the create over /api is the operation under test: the Location header of the created series
+			res, err := c.TelegramBroadcastSeriesCreate(t.Context(), seriesInput[externalapi.CreateTelegramBroadcastSeriesInput](t, map[string]any{"channel": "telegram", "text": "New"}), externalapi.TelegramBroadcastSeriesCreateParams{})
+			require.NoError(t, err)
+			return created{res.Location, res.Response.ID}
+		},
+	}
+}
+
+// seriesInput is a create of a Broadcast series with the content of its Channel.
+func seriesInput[T any](t *testing.T, content map[string]any) *T {
+	t.Helper()
+	in := new(T)
+	err := json.Unmarshal([]byte(testhelper.Document(t, map[string]any{"name": "Located", "definition": map[string]any{
+		"content": content, "maxItems": 5,
+		"schedule": map[string]any{"recurrence": "weekly", "localTime": "09:00", "weekdays": []string{"monday"}, "dayOfMonth": nil},
+	}})), in)
+	require.NoError(t, err)
+	return in
 }
 
 // createLocatedAutomation creates an Automation through c.

@@ -950,6 +950,101 @@ func (UnimplementedHandler) SiteBroadcastLinksList(ctx context.Context, params S
 	return r, ht.ErrNotImplemented
 }
 
+// SiteBroadcastSeriesArchive implements SiteBroadcastSeries_archive operation.
+//
+// Archive a series: it is deactivated, leaves the list and keeps its issues. A 409 while an issue of
+// it is sending.
+//
+// POST /workspaces/{workspaceId}/broadcast-series/{broadcastSeriesId}/archive
+func (UnimplementedHandler) SiteBroadcastSeriesArchive(ctx context.Context, params SiteBroadcastSeriesArchiveParams) (r *SiteBroadcastSeriesResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteBroadcastSeriesCreate implements SiteBroadcastSeries_create operation.
+//
+// Create a series on a Channel.
+//
+// POST /workspaces/{workspaceId}/broadcast-series
+func (UnimplementedHandler) SiteBroadcastSeriesCreate(ctx context.Context, req *SiteCreateBroadcastSeriesInput, params SiteBroadcastSeriesCreateParams) (r *SiteBroadcastSeriesResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteBroadcastSeriesDeactivate implements SiteBroadcastSeries_deactivate operation.
+//
+// Stop making issues. An issue already sending goes on, and is cancelled as any broadcast.
+//
+// POST /workspaces/{workspaceId}/broadcast-series/{broadcastSeriesId}/deactivate
+func (UnimplementedHandler) SiteBroadcastSeriesDeactivate(ctx context.Context, params SiteBroadcastSeriesDeactivateParams) (r *SiteBroadcastSeriesResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteBroadcastSeriesGet implements SiteBroadcastSeries_get operation.
+//
+// Read a series of any Channel; its Channel's own read answers its definition.
+//
+// GET /workspaces/{workspaceId}/broadcast-series/{broadcastSeriesId}
+func (UnimplementedHandler) SiteBroadcastSeriesGet(ctx context.Context, params SiteBroadcastSeriesGetParams) (r *SiteBroadcastSeriesResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteBroadcastSeriesList implements SiteBroadcastSeries_list operation.
+//
+// List the kept or archived series of every Channel.
+//
+// GET /workspaces/{workspaceId}/broadcast-series
+func (UnimplementedHandler) SiteBroadcastSeriesList(ctx context.Context, params SiteBroadcastSeriesListParams) (r *SiteBroadcastSeriesListOK, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteBroadcastSeriesListOccurrences implements SiteBroadcastSeries_listOccurrences operation.
+//
+// The occurrences of a series, newest first.
+//
+// GET /workspaces/{workspaceId}/broadcast-series/{broadcastSeriesId}/occurrences
+func (UnimplementedHandler) SiteBroadcastSeriesListOccurrences(ctx context.Context, params SiteBroadcastSeriesListOccurrencesParams) (r *SiteBroadcastSeriesListOccurrencesOK, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteBroadcastSeriesPublish implements SiteBroadcastSeries_publish operation.
+//
+// Make the approved draft live, or resume the live version when there is no draft: an issue is made at
+// each occurrence from now on. The first publish that names a feed marks what the feed holds as seen,
+// and refuses a feed that cannot be read with 400.
+//
+// POST /workspaces/{workspaceId}/broadcast-series/{broadcastSeriesId}/publish
+func (UnimplementedHandler) SiteBroadcastSeriesPublish(ctx context.Context, req *RevisionInput, params SiteBroadcastSeriesPublishParams) (r *SiteBroadcastSeriesResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteBroadcastSeriesRevert implements SiteBroadcastSeries_revert operation.
+//
+// Drop the named draft and its approvals while keeping the live version.
+//
+// POST /workspaces/{workspaceId}/broadcast-series/{broadcastSeriesId}/revert
+func (UnimplementedHandler) SiteBroadcastSeriesRevert(ctx context.Context, req *RevisionInput, params SiteBroadcastSeriesRevertParams) (r *SiteBroadcastSeriesResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteBroadcastSeriesReview implements SiteBroadcastSeries_review operation.
+//
+// What publishing the series would approve (ADR 0132). It is refused as Publish would refuse the
+// draft, with the same problem and field, but for a feed that cannot be read, which only Publish
+// reads.
+//
+// GET /workspaces/{workspaceId}/broadcast-series/{broadcastSeriesId}/review
+func (UnimplementedHandler) SiteBroadcastSeriesReview(ctx context.Context, params SiteBroadcastSeriesReviewParams) (r *SiteBroadcastSeriesReview, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteBroadcastSeriesUnarchive implements SiteBroadcastSeries_unarchive operation.
+//
+// Bring an archived series back to the list, inactive.
+//
+// POST /workspaces/{workspaceId}/broadcast-series/{broadcastSeriesId}/unarchive
+func (UnimplementedHandler) SiteBroadcastSeriesUnarchive(ctx context.Context, params SiteBroadcastSeriesUnarchiveParams) (r *SiteBroadcastSeriesResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SiteBroadcastsArchive implements SiteBroadcasts_archive operation.
 //
 // Archive a draft, sent, failed or cancelled broadcast: it leaves the list, keeps its report, tracking
@@ -1756,6 +1851,25 @@ func (UnimplementedHandler) SiteDomainJoinGet(ctx context.Context, params SiteDo
 //
 // PUT /workspaces/{workspaceId}/domain-join
 func (UnimplementedHandler) SiteDomainJoinSet(ctx context.Context, req *SiteSetDomainJoinInput, params SiteDomainJoinSetParams) (r *SiteDomainJoinResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteEmailBroadcastSeriesGet implements SiteEmailBroadcastSeries_get operation.
+//
+// Read an email series with the definition its editor holds.
+//
+// GET /workspaces/{workspaceId}/email-broadcast-series/{broadcastSeriesId}
+func (UnimplementedHandler) SiteEmailBroadcastSeriesGet(ctx context.Context, params SiteEmailBroadcastSeriesGetParams) (r *SiteEmailBroadcastSeriesResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteEmailBroadcastSeriesUpdate implements SiteEmailBroadcastSeries_update operation.
+//
+// Save an email series whole (ADR 0203). What is live is unchanged until Publish. An archived series
+// is a 409.
+//
+// PUT /workspaces/{workspaceId}/email-broadcast-series/{broadcastSeriesId}
+func (UnimplementedHandler) SiteEmailBroadcastSeriesUpdate(ctx context.Context, req *SiteUpdateEmailBroadcastSeriesInput, params SiteEmailBroadcastSeriesUpdateParams) (r *SiteEmailBroadcastSeriesResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -3323,6 +3437,25 @@ func (UnimplementedHandler) SiteRulesUpdate(ctx context.Context, req *SiteUpdate
 	return r, ht.ErrNotImplemented
 }
 
+// SiteSMSBroadcastSeriesGet implements SiteSmsBroadcastSeries_get operation.
+//
+// Read an SMS series with the definition its editor holds.
+//
+// GET /workspaces/{workspaceId}/sms-broadcast-series/{broadcastSeriesId}
+func (UnimplementedHandler) SiteSMSBroadcastSeriesGet(ctx context.Context, params SiteSMSBroadcastSeriesGetParams) (r *SiteSMSBroadcastSeriesResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteSMSBroadcastSeriesUpdate implements SiteSmsBroadcastSeries_update operation.
+//
+// Save an SMS series whole (ADR 0203). What is live is unchanged until Publish. An archived series is
+// a 409.
+//
+// PUT /workspaces/{workspaceId}/sms-broadcast-series/{broadcastSeriesId}
+func (UnimplementedHandler) SiteSMSBroadcastSeriesUpdate(ctx context.Context, req *SiteUpdateSMSBroadcastSeriesInput, params SiteSMSBroadcastSeriesUpdateParams) (r *SiteSMSBroadcastSeriesResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SiteSMSBroadcastsCreate implements SiteSmsBroadcasts_create operation.
 //
 // Create a draft SMS broadcast, which sends on SMS from then on.
@@ -3859,6 +3992,25 @@ func (UnimplementedHandler) SiteTagsRemove(ctx context.Context, params SiteTagsR
 	return ht.ErrNotImplemented
 }
 
+// SiteTelegramBroadcastSeriesGet implements SiteTelegramBroadcastSeries_get operation.
+//
+// Read a Telegram series with the definition its editor holds.
+//
+// GET /workspaces/{workspaceId}/telegram-broadcast-series/{broadcastSeriesId}
+func (UnimplementedHandler) SiteTelegramBroadcastSeriesGet(ctx context.Context, params SiteTelegramBroadcastSeriesGetParams) (r *SiteTelegramBroadcastSeriesResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteTelegramBroadcastSeriesUpdate implements SiteTelegramBroadcastSeries_update operation.
+//
+// Save a Telegram series whole (ADR 0203). What is live is unchanged until Publish. An archived series
+// is a 409.
+//
+// PUT /workspaces/{workspaceId}/telegram-broadcast-series/{broadcastSeriesId}
+func (UnimplementedHandler) SiteTelegramBroadcastSeriesUpdate(ctx context.Context, req *SiteUpdateTelegramBroadcastSeriesInput, params SiteTelegramBroadcastSeriesUpdateParams) (r *SiteTelegramBroadcastSeriesResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SiteTelegramBroadcastsCreate implements SiteTelegramBroadcasts_create operation.
 //
 // Create a draft Telegram broadcast, which sends on Telegram from then on.
@@ -4392,6 +4544,25 @@ func (UnimplementedHandler) SiteWebhooksTest(ctx context.Context, req *TestWebho
 //
 // PUT /workspaces/{workspaceId}/webhooks/{webhookId}
 func (UnimplementedHandler) SiteWebhooksUpdate(ctx context.Context, req *SiteUpdateWebhookInput, params SiteWebhooksUpdateParams) (r *SiteWebhookEndpointResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteWhatsAppBroadcastSeriesGet implements SiteWhatsAppBroadcastSeries_get operation.
+//
+// Read a WhatsApp series with the definition its editor holds.
+//
+// GET /workspaces/{workspaceId}/whatsapp-broadcast-series/{broadcastSeriesId}
+func (UnimplementedHandler) SiteWhatsAppBroadcastSeriesGet(ctx context.Context, params SiteWhatsAppBroadcastSeriesGetParams) (r *SiteWhatsAppBroadcastSeriesResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteWhatsAppBroadcastSeriesUpdate implements SiteWhatsAppBroadcastSeries_update operation.
+//
+// Save a WhatsApp series whole (ADR 0203). What is live is unchanged until Publish. An archived series
+// is a 409.
+//
+// PUT /workspaces/{workspaceId}/whatsapp-broadcast-series/{broadcastSeriesId}
+func (UnimplementedHandler) SiteWhatsAppBroadcastSeriesUpdate(ctx context.Context, req *SiteUpdateWhatsAppBroadcastSeriesInput, params SiteWhatsAppBroadcastSeriesUpdateParams) (r *SiteWhatsAppBroadcastSeriesResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

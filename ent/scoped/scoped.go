@@ -42,6 +42,12 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastauthor"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
+	"github.com/getsphericon/sphericon/ent/broadcastseries"
+	"github.com/getsphericon/sphericon/ent/broadcastseriesauthor"
+	"github.com/getsphericon/sphericon/ent/broadcastseriescursor"
+	"github.com/getsphericon/sphericon/ent/broadcastseriesoccurrence"
+	"github.com/getsphericon/sphericon/ent/broadcastseriesseenitem"
+	"github.com/getsphericon/sphericon/ent/broadcastseriesversion"
 	"github.com/getsphericon/sphericon/ent/broadcastvariant"
 	"github.com/getsphericon/sphericon/ent/businesseventdelivery"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
@@ -175,6 +181,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/erasureprogress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/vocabulary/exactjson"
+	"github.com/getsphericon/sphericon/internal/vocabulary/feeditem"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/imagetype"
 	"github.com/getsphericon/sphericon/internal/vocabulary/importstream"
@@ -193,6 +200,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingenvelope"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/seriesdef"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sourcekind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sourceposition"
@@ -452,6 +460,62 @@ var foreignKeys = sync.OnceValue(func() map[string]foreignKey {
 		serves[column{"broadcast_recipients", "variant_id"}] = map[string]edgeRef{}
 	}
 	serves[column{"broadcast_recipients", "variant_id"}]["BroadcastRecipient"] = edgeRef{edge: "variant", entity: "BroadcastVariant"}
+	if serves[column{"broadcast_series_versions", "broadcast_series_id"}] == nil {
+		serves[column{"broadcast_series_versions", "broadcast_series_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"broadcast_series_versions", "broadcast_series_id"}]["BroadcastSeries"] = edgeRef{edge: "versions", entity: "BroadcastSeriesVersion"}
+	if serves[column{"broadcast_series_cursors", "broadcast_series_id"}] == nil {
+		serves[column{"broadcast_series_cursors", "broadcast_series_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"broadcast_series_cursors", "broadcast_series_id"}]["BroadcastSeries"] = edgeRef{edge: "cursor", entity: "BroadcastSeriesCursor"}
+	if serves[column{"broadcast_series_occurrences", "broadcast_series_id"}] == nil {
+		serves[column{"broadcast_series_occurrences", "broadcast_series_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"broadcast_series_occurrences", "broadcast_series_id"}]["BroadcastSeries"] = edgeRef{edge: "occurrences", entity: "BroadcastSeriesOccurrence"}
+	if serves[column{"broadcast_series_seen_items", "broadcast_series_id"}] == nil {
+		serves[column{"broadcast_series_seen_items", "broadcast_series_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"broadcast_series_seen_items", "broadcast_series_id"}]["BroadcastSeries"] = edgeRef{edge: "seen_items", entity: "BroadcastSeriesSeenItem"}
+	if serves[column{"broadcast_series_authors", "broadcast_series_id"}] == nil {
+		serves[column{"broadcast_series_authors", "broadcast_series_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"broadcast_series_authors", "broadcast_series_id"}]["BroadcastSeriesAuthor"] = edgeRef{edge: "broadcast_series", entity: "BroadcastSeries"}
+	if serves[column{"broadcast_series_authors", "token_id"}] == nil {
+		serves[column{"broadcast_series_authors", "token_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"broadcast_series_authors", "token_id"}]["BroadcastSeriesAuthor"] = edgeRef{edge: "token", entity: "APIToken"}
+	if serves[column{"broadcast_series_cursors", "broadcast_series_id"}] == nil {
+		serves[column{"broadcast_series_cursors", "broadcast_series_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"broadcast_series_cursors", "broadcast_series_id"}]["BroadcastSeriesCursor"] = edgeRef{edge: "broadcast_series", entity: "BroadcastSeries"}
+	if serves[column{"broadcast_series_occurrences", "broadcast_series_id"}] == nil {
+		serves[column{"broadcast_series_occurrences", "broadcast_series_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"broadcast_series_occurrences", "broadcast_series_id"}]["BroadcastSeriesOccurrence"] = edgeRef{edge: "broadcast_series", entity: "BroadcastSeries"}
+	if serves[column{"broadcast_series_occurrences", "broadcast_id"}] == nil {
+		serves[column{"broadcast_series_occurrences", "broadcast_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"broadcast_series_occurrences", "broadcast_id"}]["BroadcastSeriesOccurrence"] = edgeRef{edge: "broadcast", entity: "Broadcast"}
+	if serves[column{"broadcast_series_seen_items", "broadcast_series_id"}] == nil {
+		serves[column{"broadcast_series_seen_items", "broadcast_series_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"broadcast_series_seen_items", "broadcast_series_id"}]["BroadcastSeriesSeenItem"] = edgeRef{edge: "broadcast_series", entity: "BroadcastSeries"}
+	if serves[column{"broadcast_series_versions", "broadcast_series_id"}] == nil {
+		serves[column{"broadcast_series_versions", "broadcast_series_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"broadcast_series_versions", "broadcast_series_id"}]["BroadcastSeriesVersion"] = edgeRef{edge: "broadcast_series", entity: "BroadcastSeries"}
+	if serves[column{"broadcast_series_versions", "segment_id"}] == nil {
+		serves[column{"broadcast_series_versions", "segment_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"broadcast_series_versions", "segment_id"}]["BroadcastSeriesVersion"] = edgeRef{edge: "segment", entity: "Segment"}
+	if serves[column{"broadcast_series_versions", "topic_id"}] == nil {
+		serves[column{"broadcast_series_versions", "topic_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"broadcast_series_versions", "topic_id"}]["BroadcastSeriesVersion"] = edgeRef{edge: "topic", entity: "Topic"}
+	if serves[column{"broadcast_series_versions", "integration_id"}] == nil {
+		serves[column{"broadcast_series_versions", "integration_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"broadcast_series_versions", "integration_id"}]["BroadcastSeriesVersion"] = edgeRef{edge: "integration", entity: "Integration"}
 	if serves[column{"broadcast_recipients", "variant_id"}] == nil {
 		serves[column{"broadcast_recipients", "variant_id"}] = map[string]edgeRef{}
 	}
@@ -21696,6 +21760,14 @@ func (x *BroadcastScopedCreate) SetNillableLastScheduledAt(v *time.Time) *Broadc
 
 const RoleOf_BroadcastScopedCreate_SetNillableLastScheduledAt = ent.RoleStep
 
+// SetDigest sets the "digest" field.
+func (x *BroadcastScopedCreate) SetDigest(v *feeditem.Digest) *BroadcastScopedCreate {
+	x.set = append(x.set, func(b *ent.BroadcastCreate) { b.SetDigest(v) })
+	return x
+}
+
+const RoleOf_BroadcastScopedCreate_SetDigest = ent.RoleStep
+
 // SetFirstDueAt sets the "first_due_at" field.
 func (x *BroadcastScopedCreate) SetFirstDueAt(v time.Time) *BroadcastScopedCreate {
 	x.set = append(x.set, func(b *ent.BroadcastCreate) { b.SetFirstDueAt(v) })
@@ -26320,6 +26392,5510 @@ const (
 	RoleOf_BroadcastRecipientScopedUpdate_Modify = ent.RoleStep
 	RoleOf_BroadcastRecipientScopedUpdate_Save   = ent.RoleStep
 	RoleOf_BroadcastRecipientScopedUpdate_Exec   = ent.RoleStep
+)
+
+// BroadcastSeriesScoped reaches BroadcastSeries entities of one Workspace.
+type BroadcastSeriesScoped struct{ s *Scoped }
+
+// BroadcastSeries returns the BroadcastSeries entities of the Workspace.
+func (s *Scoped) BroadcastSeries() *BroadcastSeriesScoped { return &BroadcastSeriesScoped{s: s} }
+
+const (
+	TypeOf_BroadcastSeriesScoped                   = ent.TypeWrapper
+	EntityOf_BroadcastSeriesScoped                 = "BroadcastSeries"
+	RoleOf_Scoped_BroadcastSeries                  = ent.RoleNone
+	RoleOf_BroadcastSeriesScoped_Query             = ent.RoleRead
+	RoleOf_BroadcastSeriesScoped_QueryWithArchived = ent.RoleRead
+	RoleOf_BroadcastSeriesScoped_QueryArchived     = ent.RoleRead
+	RoleOf_BroadcastSeriesScoped_Archive           = ent.RoleStart
+	RoleOf_BroadcastSeriesScoped_Unarchive         = ent.RoleStart
+	RoleOf_BroadcastSeriesScoped_Get               = ent.RoleRead
+	RoleOf_BroadcastSeriesScoped_PurgeOneID        = ent.RoleStart
+	RoleOf_BroadcastSeriesScoped_UpdateOneID       = ent.RoleStart
+	RoleOf_BroadcastSeriesScoped_Purge             = ent.RoleStart
+	RoleOf_BroadcastSeriesScoped_Create            = ent.RoleStart
+	RoleOf_BroadcastSeriesScoped_CreateBulk        = ent.RoleStart
+	RoleOf_BroadcastSeriesScoped_Update            = ent.RoleStart
+)
+
+// inBroadcastSeries confines predicates of BroadcastSeries rows to the Workspace of s: every read and write of
+// them goes through it.
+func (s *Scoped) inBroadcastSeries(ps ...predicate.BroadcastSeries) []predicate.BroadcastSeries {
+	return append([]predicate.BroadcastSeries{broadcastseries.WorkspaceID(s.ws)}, ps...)
+}
+
+// Query returns a BroadcastSeries query already confined to the Workspace, hiding archived rows
+// (a list query; QueryWithArchived sees them too).
+func (t *BroadcastSeriesScoped) Query() *ent.BroadcastSeriesQuery {
+	return t.s.c.BroadcastSeries.Query().Where(t.s.inBroadcastSeries(broadcastseries.ArchivedAtIsNil())...)
+}
+
+// all returns a BroadcastSeries query confined to the Workspace that also sees the rows put aside.
+func (t *BroadcastSeriesScoped) all() *ent.BroadcastSeriesQuery {
+	return t.s.c.BroadcastSeries.Query().Where(t.s.inBroadcastSeries()...)
+}
+
+// QueryWithArchived returns a BroadcastSeries query confined to the Workspace that also sees archived rows.
+func (t *BroadcastSeriesScoped) QueryWithArchived() *ent.BroadcastSeriesQuery { return t.all() }
+
+// QueryArchived returns a BroadcastSeries query confined to the Workspace that sees only archived rows
+// (the archived view).
+func (t *BroadcastSeriesScoped) QueryArchived() *ent.BroadcastSeriesQuery {
+	return t.all().Where(broadcastseries.ArchivedAtNotNil())
+}
+
+// Get returns the BroadcastSeries with the id, archived or not; a row of another Workspace is not found.
+func (t *BroadcastSeriesScoped) Get(ctx context.Context, id int64) (*ent.BroadcastSeries, error) {
+	return t.all().Where(broadcastseries.ID(id)).Only(ctx)
+}
+
+// writeBroadcastSeries runs a write of BroadcastSeries rows: run builds it on the client of the scope it is
+// given and executes it, and reaches no other client. Through an audited scope (Scoped.As)
+// that scope is bound to the transaction that carries the write's Audit entries (ADR 0022), which it
+// joins or opens: the rows where matches are read before the write, then the same rows and the ones
+// run reports it created after it (but for the rows run read back itself, an update's), and verb is recorded for each of them whose audited fields
+// changed, or for every one of them when unchanged is recordUnchanged. Through any other scope run gets the scope itself.
+func (s *Scoped) writeBroadcastSeries(ctx context.Context, verb string, where []predicate.BroadcastSeries, unchanged unchangedRows, run func(s *Scoped) (wrote[ent.BroadcastSeries], error)) error {
+	return refusedReference(s.unrefusedWriteBroadcastSeries(ctx, verb, where, unchanged, run), "BroadcastSeries")
+}
+
+// refusedParentsBroadcastSeries is err as ErrNotInWorkspace, naming the edge and the entity, when a write of
+// BroadcastSeries rows set an edge whose key is a column of the target's table (the write sets that column on
+// the target's rows) and ent refused it as a constraint error: ent counts the rows it updated against
+// the targets it was given, and a target that is missing, or in another Workspace, or already taken,
+// updates none. The database's key, which refuses the same reference of an edge the row owns, is not
+// asked here; the targets are read again only after the write has failed, in the Workspace.
+func (s *Scoped) refusedParentsBroadcastSeries(ctx context.Context, err error, ms ...*ent.BroadcastSeriesMutation) error {
+	if err == nil || !ent.IsConstraintError(err) {
+		return err
+	}
+	{
+		var ids []int64
+		for _, m := range ms {
+			ids = append(ids, m.VersionsIDs()...)
+		}
+		slices.Sort(ids)
+		ids = slices.Compact(ids)
+		if len(ids) > 0 {
+			if n, countErr := s.c.BroadcastSeriesVersion.Query().Where(broadcastseriesversion.IDIn(ids...), broadcastseriesversion.WorkspaceID(s.ws)).Count(ctx); countErr == nil && n < len(ids) {
+				return fmt.Errorf("versions: BroadcastSeriesVersion: %w", ErrNotInWorkspace)
+			}
+		}
+	}
+	{
+		var ids []int64
+		for _, m := range ms {
+			if id, ok := m.CursorID(); ok {
+				ids = append(ids, id)
+			}
+		}
+		slices.Sort(ids)
+		ids = slices.Compact(ids)
+		if len(ids) > 0 {
+			if n, countErr := s.c.BroadcastSeriesCursor.Query().Where(broadcastseriescursor.IDIn(ids...), broadcastseriescursor.WorkspaceID(s.ws)).Count(ctx); countErr == nil && n < len(ids) {
+				return fmt.Errorf("cursor: BroadcastSeriesCursor: %w", ErrNotInWorkspace)
+			}
+		}
+	}
+	{
+		var ids []int64
+		for _, m := range ms {
+			ids = append(ids, m.OccurrencesIDs()...)
+		}
+		slices.Sort(ids)
+		ids = slices.Compact(ids)
+		if len(ids) > 0 {
+			if n, countErr := s.c.BroadcastSeriesOccurrence.Query().Where(broadcastseriesoccurrence.IDIn(ids...), broadcastseriesoccurrence.WorkspaceID(s.ws)).Count(ctx); countErr == nil && n < len(ids) {
+				return fmt.Errorf("occurrences: BroadcastSeriesOccurrence: %w", ErrNotInWorkspace)
+			}
+		}
+	}
+	{
+		var ids []int64
+		for _, m := range ms {
+			ids = append(ids, m.SeenItemsIDs()...)
+		}
+		slices.Sort(ids)
+		ids = slices.Compact(ids)
+		if len(ids) > 0 {
+			if n, countErr := s.c.BroadcastSeriesSeenItem.Query().Where(broadcastseriesseenitem.IDIn(ids...), broadcastseriesseenitem.WorkspaceID(s.ws)).Count(ctx); countErr == nil && n < len(ids) {
+				return fmt.Errorf("seen_items: BroadcastSeriesSeenItem: %w", ErrNotInWorkspace)
+			}
+		}
+	}
+	return err
+}
+
+// unrefusedWriteBroadcastSeries is writeBroadcastSeries before the database's refusal of a reference is read.
+func (s *Scoped) unrefusedWriteBroadcastSeries(ctx context.Context, verb string, where []predicate.BroadcastSeries, unchanged unchangedRows, run func(s *Scoped) (wrote[ent.BroadcastSeries], error)) error {
+	if s.auditing() {
+		return s.audited(ctx, func(ts *Scoped) error {
+			var before []*ent.BroadcastSeries
+			if where != nil {
+				var err error
+				if before, err = ts.c.BroadcastSeries.Query().Where(where...).All(ctx); err != nil {
+					return err
+				}
+			}
+			w, err := run(ts)
+			if err != nil {
+				return err
+			}
+			ids := make([]int64, 0, len(before)+len(w.created))
+			beforeByID := make(map[int64]*ent.BroadcastSeries, len(before))
+			for _, row := range before {
+				ids = append(ids, row.ID)
+				beforeByID[row.ID] = row
+			}
+			ids = append(ids, w.created...)
+			if len(ids) == 0 {
+				return nil
+			}
+			// The rows run read back (an update's) are the rows after it, and a delete by id leaves
+			// none; the others are read.
+			afterByID := make(map[int64]*ent.BroadcastSeries, len(ids))
+			for _, row := range w.rows {
+				if row != nil {
+					afterByID[row.ID] = row
+				}
+			}
+			if unread := slices.DeleteFunc(slices.Clone(ids), func(id int64) bool { return afterByID[id] != nil }); !w.gone && len(unread) > 0 {
+				after, err := ts.c.BroadcastSeries.Query().Where(broadcastseries.IDIn(unread...)).All(ctx)
+				if err != nil {
+					return err
+				}
+				for _, row := range after {
+					afterByID[row.ID] = row
+				}
+			}
+			for _, id := range ids {
+				if beforeByID[id] == nil && afterByID[id] == nil {
+					continue
+				}
+				if change, changed := auditChangeBroadcastSeries(verb, beforeByID[id], afterByID[id]); changed || unchanged == recordUnchanged {
+					if err := ts.record(ctx, change); err != nil {
+						return err
+					}
+				}
+			}
+			return nil
+		})
+	}
+	_, err := run(s)
+	return err
+}
+
+// Archive stamps archived_at, at `at`, on the kept BroadcastSeries with the id (ps fence it further); a row of
+// another Workspace, an already archived row or one a predicate excludes is not found.
+func (t *BroadcastSeriesScoped) Archive(ctx context.Context, id int64, at time.Time, ps ...predicate.BroadcastSeries) error {
+	where := append(t.s.inBroadcastSeries(broadcastseries.ID(id), broadcastseries.ArchivedAtIsNil()), ps...)
+	return t.setArchived(ctx, id, where, "archive", func(u *ent.BroadcastSeriesUpdateOne) { u.SetArchivedAt(at) })
+}
+
+// Unarchive clears archived_at on the BroadcastSeries with the id. Unarchiving a kept row changes
+// nothing; only a row that does not exist in the Workspace is not found.
+func (t *BroadcastSeriesScoped) Unarchive(ctx context.Context, id int64) error {
+	where := t.s.inBroadcastSeries(broadcastseries.ID(id), broadcastseries.ArchivedAtNotNil())
+	err := t.setArchived(ctx, id, where, "unarchive", func(u *ent.BroadcastSeriesUpdateOne) { u.ClearArchivedAt() })
+	if !ent.IsNotFound(err) {
+		return err
+	}
+	_, err = t.Get(ctx, id)
+	return err
+}
+
+func (t *BroadcastSeriesScoped) setArchived(ctx context.Context, id int64, where []predicate.BroadcastSeries, verb string, set func(*ent.BroadcastSeriesUpdateOne)) error {
+	return t.s.writeBroadcastSeries(ctx, verb, where, skipUnchanged, func(s *Scoped) (wrote[ent.BroadcastSeries], error) {
+		u := s.c.BroadcastSeries.UpdateOneID(id).Where(where...)
+		set(u)
+		row, err := u.Save(ctx)
+		return wrote[ent.BroadcastSeries]{rows: []*ent.BroadcastSeries{row}}, err
+	})
+}
+
+// BroadcastSeriesScopedDeleteOne deletes one BroadcastSeries: it keeps the row's id and its fences, and builds the
+// ent delete on the client the delete runs on.
+type BroadcastSeriesScopedDeleteOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.BroadcastSeries
+}
+
+// PurgeOneID physically removes the BroadcastSeries with the id; a row of another Workspace is not found.
+func (t *BroadcastSeriesScoped) PurgeOneID(id int64) *BroadcastSeriesScopedDeleteOne {
+	return &BroadcastSeriesScopedDeleteOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *BroadcastSeriesScopedDeleteOne) Where(ps ...predicate.BroadcastSeries) *BroadcastSeriesScopedDeleteOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_BroadcastSeriesScopedDeleteOne       = ent.TypeScopedDelete
+	EntityOf_BroadcastSeriesScopedDeleteOne     = "BroadcastSeries"
+	RoleOf_BroadcastSeriesScopedDeleteOne_Where = ent.RoleStep
+	RoleOf_BroadcastSeriesScopedDeleteOne_Exec  = ent.RoleStep
+)
+
+// Exec deletes the row; a missing row is a NotFoundError.
+func (x *BroadcastSeriesScopedDeleteOne) Exec(ctx context.Context) error {
+	where := x.s.inBroadcastSeries(x.where...)
+	return x.s.writeBroadcastSeries(ctx, "delete", append([]predicate.BroadcastSeries{broadcastseries.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[ent.BroadcastSeries], error) {
+		return wrote[ent.BroadcastSeries]{gone: true}, s.c.BroadcastSeries.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	})
+}
+
+// BroadcastSeriesScopedDelete deletes the BroadcastSeries rows of one Workspace that match its predicates, which it
+// keeps until the delete is built on the client it runs on.
+type BroadcastSeriesScopedDelete struct {
+	s     *Scoped
+	where []predicate.BroadcastSeries
+}
+
+// Purge physically removes the BroadcastSeries entities of the Workspace that match the predicates.
+func (t *BroadcastSeriesScoped) Purge() *BroadcastSeriesScopedDelete {
+	return &BroadcastSeriesScopedDelete{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *BroadcastSeriesScopedDelete) Where(ps ...predicate.BroadcastSeries) *BroadcastSeriesScopedDelete {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_BroadcastSeriesScopedDelete       = ent.TypeScopedDelete
+	EntityOf_BroadcastSeriesScopedDelete     = "BroadcastSeries"
+	RoleOf_BroadcastSeriesScopedDelete_Where = ent.RoleStep
+	RoleOf_BroadcastSeriesScopedDelete_Exec  = ent.RoleStep
+)
+
+// Exec deletes the rows and returns how many were deleted.
+func (x *BroadcastSeriesScopedDelete) Exec(ctx context.Context) (int, error) {
+	where := x.s.inBroadcastSeries(x.where...)
+	var n int
+	err := x.s.writeBroadcastSeries(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[ent.BroadcastSeries], error) {
+		var err error
+		n, err = s.c.BroadcastSeries.Delete().Where(where...).Exec(ctx)
+		return wrote[ent.BroadcastSeries]{}, err
+	})
+	return written(n, err)
+}
+
+// ---------------------------------------------------------------- create
+
+// BroadcastSeriesScopedCreate creates a BroadcastSeries of one Workspace. It has no way to name a Workspace: it
+// keeps what its setters set and builds the ent create, in its Workspace, on the client the create
+// runs on.
+type BroadcastSeriesScopedCreate struct {
+	s   *Scoped
+	set []func(*ent.BroadcastSeriesCreate)
+}
+
+// Create starts a BroadcastSeries in the Workspace.
+func (t *BroadcastSeriesScoped) Create() *BroadcastSeriesScopedCreate {
+	return &BroadcastSeriesScopedCreate{s: t.s}
+}
+
+// raw makes the ent create on the client of s, in its Workspace.
+func (x *BroadcastSeriesScopedCreate) raw(s *Scoped) *ent.BroadcastSeriesCreate {
+	b := s.c.BroadcastSeries.Create().SetWorkspaceID(s.ws)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// build makes the ent create on the client of s.
+func (x *BroadcastSeriesScopedCreate) build(s *Scoped) *ent.BroadcastSeriesCreate {
+	return x.raw(s)
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (x *BroadcastSeriesScopedCreate) SetCreatedAt(v time.Time) *BroadcastSeriesScopedCreate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesCreate) { b.SetCreatedAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesScopedCreate_SetCreatedAt = ent.RoleStep
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *BroadcastSeriesScopedCreate) SetUpdatedAt(v time.Time) *BroadcastSeriesScopedCreate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesCreate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesScopedCreate_SetUpdatedAt = ent.RoleStep
+
+// SetArchivedAt sets the "archived_at" field.
+func (x *BroadcastSeriesScopedCreate) SetArchivedAt(v time.Time) *BroadcastSeriesScopedCreate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesCreate) { b.SetArchivedAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesScopedCreate_SetArchivedAt = ent.RoleStep
+
+// SetNillableArchivedAt sets the "archived_at" field if the given value is not nil.
+func (x *BroadcastSeriesScopedCreate) SetNillableArchivedAt(v *time.Time) *BroadcastSeriesScopedCreate {
+	if v != nil {
+		x.SetArchivedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastSeriesScopedCreate_SetNillableArchivedAt = ent.RoleStep
+
+// SetRevision sets the "revision" field.
+func (x *BroadcastSeriesScopedCreate) SetRevision(v int64) *BroadcastSeriesScopedCreate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesCreate) { b.SetRevision(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesScopedCreate_SetRevision = ent.RoleStep
+
+// SetActivityState sets the "activity_state" field.
+func (x *BroadcastSeriesScopedCreate) SetActivityState(v definitionstate.ActivityState) *BroadcastSeriesScopedCreate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesCreate) { b.SetActivityState(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesScopedCreate_SetActivityState = ent.RoleStep
+
+// SetActivatedAt sets the "activated_at" field.
+func (x *BroadcastSeriesScopedCreate) SetActivatedAt(v time.Time) *BroadcastSeriesScopedCreate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesCreate) { b.SetActivatedAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesScopedCreate_SetActivatedAt = ent.RoleStep
+
+// SetNillableActivatedAt sets the "activated_at" field if the given value is not nil.
+func (x *BroadcastSeriesScopedCreate) SetNillableActivatedAt(v *time.Time) *BroadcastSeriesScopedCreate {
+	if v != nil {
+		x.SetActivatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastSeriesScopedCreate_SetNillableActivatedAt = ent.RoleStep
+
+// SetName sets the "name" field.
+func (x *BroadcastSeriesScopedCreate) SetName(v string) *BroadcastSeriesScopedCreate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesCreate) { b.SetName(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesScopedCreate_SetName = ent.RoleStep
+
+// SetChannel sets the "channel" field.
+func (x *BroadcastSeriesScopedCreate) SetChannel(v channels.Channel) *BroadcastSeriesScopedCreate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesCreate) { b.SetChannel(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesScopedCreate_SetChannel = ent.RoleStep
+
+// AddVersionIDs adds the "versions" edge to the BroadcastSeriesVersion entity by IDs.
+func (x *BroadcastSeriesScopedCreate) AddVersionIDs(ids ...int64) *BroadcastSeriesScopedCreate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesCreate) { b.AddVersionIDs(ids...) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesScopedCreate_AddVersionIDs = ent.RoleStep
+
+// AddVersions adds the "versions" edges to the BroadcastSeriesVersion entity.
+func (x *BroadcastSeriesScopedCreate) AddVersions(v ...*ent.BroadcastSeriesVersion) *BroadcastSeriesScopedCreate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesCreate) { b.AddVersions(v...) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesScopedCreate_AddVersions = ent.RoleStep
+
+// SetCursorID sets the "cursor" edge to the BroadcastSeriesCursor entity by ID.
+func (x *BroadcastSeriesScopedCreate) SetCursorID(id int64) *BroadcastSeriesScopedCreate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesCreate) { b.SetCursorID(id) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesScopedCreate_SetCursorID = ent.RoleStep
+
+// SetNillableCursorID sets the "cursor" edge to the BroadcastSeriesCursor entity by ID if the given value is not nil.
+func (x *BroadcastSeriesScopedCreate) SetNillableCursorID(id *int64) *BroadcastSeriesScopedCreate {
+	if id != nil {
+		x.SetCursorID(*id)
+	}
+	return x
+}
+
+const RoleOf_BroadcastSeriesScopedCreate_SetNillableCursorID = ent.RoleStep
+
+// SetCursor sets the "cursor" edge to the BroadcastSeriesCursor entity.
+func (x *BroadcastSeriesScopedCreate) SetCursor(v *ent.BroadcastSeriesCursor) *BroadcastSeriesScopedCreate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesCreate) { b.SetCursor(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesScopedCreate_SetCursor = ent.RoleStep
+
+// AddOccurrenceIDs adds the "occurrences" edge to the BroadcastSeriesOccurrence entity by IDs.
+func (x *BroadcastSeriesScopedCreate) AddOccurrenceIDs(ids ...int64) *BroadcastSeriesScopedCreate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesCreate) { b.AddOccurrenceIDs(ids...) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesScopedCreate_AddOccurrenceIDs = ent.RoleStep
+
+// AddOccurrences adds the "occurrences" edges to the BroadcastSeriesOccurrence entity.
+func (x *BroadcastSeriesScopedCreate) AddOccurrences(v ...*ent.BroadcastSeriesOccurrence) *BroadcastSeriesScopedCreate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesCreate) { b.AddOccurrences(v...) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesScopedCreate_AddOccurrences = ent.RoleStep
+
+// AddSeenItemIDs adds the "seen_items" edge to the BroadcastSeriesSeenItem entity by IDs.
+func (x *BroadcastSeriesScopedCreate) AddSeenItemIDs(ids ...int64) *BroadcastSeriesScopedCreate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesCreate) { b.AddSeenItemIDs(ids...) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesScopedCreate_AddSeenItemIDs = ent.RoleStep
+
+// AddSeenItems adds the "seen_items" edges to the BroadcastSeriesSeenItem entity.
+func (x *BroadcastSeriesScopedCreate) AddSeenItems(v ...*ent.BroadcastSeriesSeenItem) *BroadcastSeriesScopedCreate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesCreate) { b.AddSeenItems(v...) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesScopedCreate_AddSeenItems = ent.RoleStep
+
+const (
+	TypeOf_BroadcastSeriesScopedCreate      = ent.TypeScopedCreate
+	EntityOf_BroadcastSeriesScopedCreate    = "BroadcastSeries"
+	RoleOf_BroadcastSeriesScopedCreate_Save = ent.RoleStep
+	RoleOf_BroadcastSeriesScopedCreate_Exec = ent.RoleStep
+)
+
+// Save creates the BroadcastSeries.
+func (x *BroadcastSeriesScopedCreate) Save(ctx context.Context) (*ent.BroadcastSeries, error) {
+	var created *ent.BroadcastSeries
+	err := x.s.writeBroadcastSeries(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[ent.BroadcastSeries], error) {
+		b := x.build(s)
+		var err error
+		if created, err = b.Save(ctx); err != nil {
+			err = s.refusedParentsBroadcastSeries(ctx, err, b.Mutation())
+			return wrote[ent.BroadcastSeries]{}, err
+		}
+		return wrote[ent.BroadcastSeries]{created: []int64{created.ID}}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *BroadcastSeriesScopedCreate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+// ---------------------------------------------------------------- create bulk
+
+// BroadcastSeriesScopedCreateBulk creates several BroadcastSeries entities of one Workspace at once.
+type BroadcastSeriesScopedCreateBulk struct {
+	s  *Scoped
+	xs []*BroadcastSeriesScopedCreate
+}
+
+// CreateBulk batches creates started on this Workspace.
+func (t *BroadcastSeriesScoped) CreateBulk(xs ...*BroadcastSeriesScopedCreate) *BroadcastSeriesScopedCreateBulk {
+	return &BroadcastSeriesScopedCreateBulk{s: t.s, xs: xs}
+}
+
+// refuseForeign refuses a create started on another Workspace's scope.
+func (b *BroadcastSeriesScopedCreateBulk) refuseForeign() error {
+	for _, x := range b.xs {
+		if x.s.ws != b.s.ws {
+			return fmt.Errorf("BroadcastSeries: builder of another scope: %w", ErrNotInWorkspace)
+		}
+	}
+	return nil
+}
+
+// build makes the ent bulk create on the client of s, every create of it in the Workspace, and
+// returns those creates with it.
+func (b *BroadcastSeriesScopedCreateBulk) build(s *Scoped) (*ent.BroadcastSeriesCreateBulk, []*ent.BroadcastSeriesCreate) {
+	builders := make([]*ent.BroadcastSeriesCreate, len(b.xs))
+	for i, x := range b.xs {
+		builders[i] = x.raw(s)
+	}
+	return s.c.BroadcastSeries.CreateBulk(builders...), builders
+}
+
+// Save creates the BroadcastSeries entities.
+func (b *BroadcastSeriesScopedCreateBulk) Save(ctx context.Context) ([]*ent.BroadcastSeries, error) {
+	if err := b.refuseForeign(); err != nil {
+		return nil, err
+	}
+	var created []*ent.BroadcastSeries
+	err := b.s.writeBroadcastSeries(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[ent.BroadcastSeries], error) {
+		raw, builders := b.build(s)
+		var err error
+		if created, err = raw.Save(ctx); err != nil {
+			err = s.refusedParentsBroadcastSeries(ctx, err, bulkMutations(builders)...)
+			return wrote[ent.BroadcastSeries]{}, err
+		}
+		ids := make([]int64, len(created))
+		for i, row := range created {
+			ids[i] = row.ID
+		}
+		return wrote[ent.BroadcastSeries]{created: ids}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entities.
+func (b *BroadcastSeriesScopedCreateBulk) Exec(ctx context.Context) error {
+	_, err := b.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_BroadcastSeriesScopedCreateBulk      = ent.TypeScopedCreate
+	EntityOf_BroadcastSeriesScopedCreateBulk    = "BroadcastSeries"
+	RoleOf_BroadcastSeriesScopedCreateBulk_Save = ent.RoleStep
+	RoleOf_BroadcastSeriesScopedCreateBulk_Exec = ent.RoleStep
+)
+
+// ---------------------------------------------------------------- update
+
+// BroadcastSeriesScopedUpdateOne updates one BroadcastSeries. It has no way to move the row to another Workspace: it
+// keeps the row's id, its fences and what its setters set, and builds the ent update on the client
+// the update runs on.
+type BroadcastSeriesScopedUpdateOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.BroadcastSeries
+	set   []func(*ent.BroadcastSeriesUpdateOne)
+}
+
+// UpdateOneID updates the BroadcastSeries with the id; a row of another Workspace is not found.
+func (t *BroadcastSeriesScoped) UpdateOneID(id int64) *BroadcastSeriesScopedUpdateOne {
+	return &BroadcastSeriesScopedUpdateOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *BroadcastSeriesScopedUpdateOne) Where(ps ...predicate.BroadcastSeries) *BroadcastSeriesScopedUpdateOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *BroadcastSeriesScopedUpdateOne) SetUpdatedAt(v time.Time) *BroadcastSeriesScopedUpdateOne {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesUpdateOne) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesScopedUpdateOne_SetUpdatedAt = ent.RoleStep
+
+// SetArchivedAt sets the "archived_at" field.
+func (x *BroadcastSeriesScopedUpdateOne) SetArchivedAt(v time.Time) *BroadcastSeriesScopedUpdateOne {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesUpdateOne) { b.SetArchivedAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesScopedUpdateOne_SetArchivedAt = ent.RoleStep
+
+const SetsState_BroadcastSeriesScopedUpdateOne_SetArchivedAt = "ArchivedAt"
+
+// ClearArchivedAt clears the value of the "archived_at" field.
+func (x *BroadcastSeriesScopedUpdateOne) ClearArchivedAt() *BroadcastSeriesScopedUpdateOne {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesUpdateOne) { b.ClearArchivedAt() })
+	return x
+}
+
+const RoleOf_BroadcastSeriesScopedUpdateOne_ClearArchivedAt = ent.RoleStep
+
+const ClearsState_BroadcastSeriesScopedUpdateOne_ClearArchivedAt = "ArchivedAt"
+
+// SetActivityState sets the "activity_state" field.
+func (x *BroadcastSeriesScopedUpdateOne) SetActivityState(v definitionstate.ActivityState) *BroadcastSeriesScopedUpdateOne {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesUpdateOne) { b.SetActivityState(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesScopedUpdateOne_SetActivityState = ent.RoleStep
+
+const SetsState_BroadcastSeriesScopedUpdateOne_SetActivityState = "ActivityState"
+
+// SetActivatedAt sets the "activated_at" field.
+func (x *BroadcastSeriesScopedUpdateOne) SetActivatedAt(v time.Time) *BroadcastSeriesScopedUpdateOne {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesUpdateOne) { b.SetActivatedAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesScopedUpdateOne_SetActivatedAt = ent.RoleStep
+
+// ClearActivatedAt clears the value of the "activated_at" field.
+func (x *BroadcastSeriesScopedUpdateOne) ClearActivatedAt() *BroadcastSeriesScopedUpdateOne {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesUpdateOne) { b.ClearActivatedAt() })
+	return x
+}
+
+const RoleOf_BroadcastSeriesScopedUpdateOne_ClearActivatedAt = ent.RoleStep
+
+// SetName sets the "name" field.
+func (x *BroadcastSeriesScopedUpdateOne) SetName(v string) *BroadcastSeriesScopedUpdateOne {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesUpdateOne) { b.SetName(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesScopedUpdateOne_SetName = ent.RoleStep
+
+// AddVersionIDs adds the "versions" edge to the BroadcastSeriesVersion entity by IDs.
+func (x *BroadcastSeriesScopedUpdateOne) AddVersionIDs(ids ...int64) *BroadcastSeriesScopedUpdateOne {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesUpdateOne) { b.AddVersionIDs(ids...) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesScopedUpdateOne_AddVersionIDs = ent.RoleStep
+
+// AddVersions adds the "versions" edges to the BroadcastSeriesVersion entity.
+func (x *BroadcastSeriesScopedUpdateOne) AddVersions(v ...*ent.BroadcastSeriesVersion) *BroadcastSeriesScopedUpdateOne {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesUpdateOne) { b.AddVersions(v...) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesScopedUpdateOne_AddVersions = ent.RoleStep
+
+// ClearVersions clears the "versions" edges to the BroadcastSeriesVersion entity.
+func (x *BroadcastSeriesScopedUpdateOne) ClearVersions() *BroadcastSeriesScopedUpdateOne {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesUpdateOne) { b.ClearVersions() })
+	return x
+}
+
+const RoleOf_BroadcastSeriesScopedUpdateOne_ClearVersions = ent.RoleStep
+
+// RemoveVersionIDs removes the "versions" edge to BroadcastSeriesVersion entities by IDs.
+func (x *BroadcastSeriesScopedUpdateOne) RemoveVersionIDs(ids ...int64) *BroadcastSeriesScopedUpdateOne {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesUpdateOne) { b.RemoveVersionIDs(ids...) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesScopedUpdateOne_RemoveVersionIDs = ent.RoleStep
+
+// RemoveVersions removes "versions" edges to BroadcastSeriesVersion entities.
+func (x *BroadcastSeriesScopedUpdateOne) RemoveVersions(v ...*ent.BroadcastSeriesVersion) *BroadcastSeriesScopedUpdateOne {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesUpdateOne) { b.RemoveVersions(v...) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesScopedUpdateOne_RemoveVersions = ent.RoleStep
+
+// SetCursorID sets the "cursor" edge to the BroadcastSeriesCursor entity by ID.
+func (x *BroadcastSeriesScopedUpdateOne) SetCursorID(id int64) *BroadcastSeriesScopedUpdateOne {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesUpdateOne) { b.SetCursorID(id) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesScopedUpdateOne_SetCursorID = ent.RoleStep
+
+// SetCursor sets the "cursor" edge to the BroadcastSeriesCursor entity.
+func (x *BroadcastSeriesScopedUpdateOne) SetCursor(v *ent.BroadcastSeriesCursor) *BroadcastSeriesScopedUpdateOne {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesUpdateOne) { b.SetCursor(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesScopedUpdateOne_SetCursor = ent.RoleStep
+
+// ClearCursor clears the "cursor" edge to the BroadcastSeriesCursor entity.
+func (x *BroadcastSeriesScopedUpdateOne) ClearCursor() *BroadcastSeriesScopedUpdateOne {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesUpdateOne) { b.ClearCursor() })
+	return x
+}
+
+const RoleOf_BroadcastSeriesScopedUpdateOne_ClearCursor = ent.RoleStep
+
+// AddOccurrenceIDs adds the "occurrences" edge to the BroadcastSeriesOccurrence entity by IDs.
+func (x *BroadcastSeriesScopedUpdateOne) AddOccurrenceIDs(ids ...int64) *BroadcastSeriesScopedUpdateOne {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesUpdateOne) { b.AddOccurrenceIDs(ids...) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesScopedUpdateOne_AddOccurrenceIDs = ent.RoleStep
+
+// AddOccurrences adds the "occurrences" edges to the BroadcastSeriesOccurrence entity.
+func (x *BroadcastSeriesScopedUpdateOne) AddOccurrences(v ...*ent.BroadcastSeriesOccurrence) *BroadcastSeriesScopedUpdateOne {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesUpdateOne) { b.AddOccurrences(v...) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesScopedUpdateOne_AddOccurrences = ent.RoleStep
+
+// ClearOccurrences clears the "occurrences" edges to the BroadcastSeriesOccurrence entity.
+func (x *BroadcastSeriesScopedUpdateOne) ClearOccurrences() *BroadcastSeriesScopedUpdateOne {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesUpdateOne) { b.ClearOccurrences() })
+	return x
+}
+
+const RoleOf_BroadcastSeriesScopedUpdateOne_ClearOccurrences = ent.RoleStep
+
+// RemoveOccurrenceIDs removes the "occurrences" edge to BroadcastSeriesOccurrence entities by IDs.
+func (x *BroadcastSeriesScopedUpdateOne) RemoveOccurrenceIDs(ids ...int64) *BroadcastSeriesScopedUpdateOne {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesUpdateOne) { b.RemoveOccurrenceIDs(ids...) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesScopedUpdateOne_RemoveOccurrenceIDs = ent.RoleStep
+
+// RemoveOccurrences removes "occurrences" edges to BroadcastSeriesOccurrence entities.
+func (x *BroadcastSeriesScopedUpdateOne) RemoveOccurrences(v ...*ent.BroadcastSeriesOccurrence) *BroadcastSeriesScopedUpdateOne {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesUpdateOne) { b.RemoveOccurrences(v...) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesScopedUpdateOne_RemoveOccurrences = ent.RoleStep
+
+// AddSeenItemIDs adds the "seen_items" edge to the BroadcastSeriesSeenItem entity by IDs.
+func (x *BroadcastSeriesScopedUpdateOne) AddSeenItemIDs(ids ...int64) *BroadcastSeriesScopedUpdateOne {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesUpdateOne) { b.AddSeenItemIDs(ids...) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesScopedUpdateOne_AddSeenItemIDs = ent.RoleStep
+
+// AddSeenItems adds the "seen_items" edges to the BroadcastSeriesSeenItem entity.
+func (x *BroadcastSeriesScopedUpdateOne) AddSeenItems(v ...*ent.BroadcastSeriesSeenItem) *BroadcastSeriesScopedUpdateOne {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesUpdateOne) { b.AddSeenItems(v...) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesScopedUpdateOne_AddSeenItems = ent.RoleStep
+
+// ClearSeenItems clears the "seen_items" edges to the BroadcastSeriesSeenItem entity.
+func (x *BroadcastSeriesScopedUpdateOne) ClearSeenItems() *BroadcastSeriesScopedUpdateOne {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesUpdateOne) { b.ClearSeenItems() })
+	return x
+}
+
+const RoleOf_BroadcastSeriesScopedUpdateOne_ClearSeenItems = ent.RoleStep
+
+// RemoveSeenItemIDs removes the "seen_items" edge to BroadcastSeriesSeenItem entities by IDs.
+func (x *BroadcastSeriesScopedUpdateOne) RemoveSeenItemIDs(ids ...int64) *BroadcastSeriesScopedUpdateOne {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesUpdateOne) { b.RemoveSeenItemIDs(ids...) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesScopedUpdateOne_RemoveSeenItemIDs = ent.RoleStep
+
+// RemoveSeenItems removes "seen_items" edges to BroadcastSeriesSeenItem entities.
+func (x *BroadcastSeriesScopedUpdateOne) RemoveSeenItems(v ...*ent.BroadcastSeriesSeenItem) *BroadcastSeriesScopedUpdateOne {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesUpdateOne) { b.RemoveSeenItems(v...) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesScopedUpdateOne_RemoveSeenItems = ent.RoleStep
+
+// Save updates the BroadcastSeries.
+func (x *BroadcastSeriesScopedUpdateOne) Save(ctx context.Context) (*ent.BroadcastSeries, error) {
+	return x.save(ctx, "update", skipUnchanged)
+}
+
+// move writes the BroadcastSeries's position for its VersionedStore (versioned.tmpl) under the verb of the
+// move, and records its update even when no audited field of the row changed: an edit of the draft
+// rewrites only the version rows, which are not audited, so the update is the one trace of it.
+func (x *BroadcastSeriesScopedUpdateOne) move(ctx context.Context, verb string) (*ent.BroadcastSeries, error) {
+	return x.save(ctx, verb, recordUnchanged)
+}
+
+// build makes the ent update on the client of s.
+func (x *BroadcastSeriesScopedUpdateOne) build(s *Scoped) *ent.BroadcastSeriesUpdateOne {
+	b := s.c.BroadcastSeries.UpdateOneID(x.id).Where(s.inBroadcastSeries(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// save is Save under a verb, doing with an unchanged row what unchanged says.
+func (x *BroadcastSeriesScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*ent.BroadcastSeries, error) {
+	where := x.s.inBroadcastSeries(x.where...)
+	var updated *ent.BroadcastSeries
+	err := x.s.writeBroadcastSeries(ctx, verb, append([]predicate.BroadcastSeries{broadcastseries.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[ent.BroadcastSeries], error) {
+		b := x.build(s)
+		var err error
+		updated, err = b.Save(ctx)
+		err = s.refusedParentsBroadcastSeries(ctx, err, b.Mutation())
+		return wrote[ent.BroadcastSeries]{rows: []*ent.BroadcastSeries{updated}}, err
+	})
+	return written(updated, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *BroadcastSeriesScopedUpdateOne) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_BroadcastSeriesScopedUpdateOne       = ent.TypeScopedUpdate
+	EntityOf_BroadcastSeriesScopedUpdateOne     = "BroadcastSeries"
+	RoleOf_BroadcastSeriesScopedUpdateOne_Where = ent.RoleStep
+	RoleOf_BroadcastSeriesScopedUpdateOne_Save  = ent.RoleStep
+	RoleOf_BroadcastSeriesScopedUpdateOne_Exec  = ent.RoleStep
+)
+
+// BroadcastSeriesScopedUpdate is a conditional bulk update of one Workspace: it keeps its predicates and
+// what its setters and modifiers set, and builds the ent update on the client the update runs on.
+type BroadcastSeriesScopedUpdate struct {
+	s     *Scoped
+	where []predicate.BroadcastSeries
+	set   []func(*ent.BroadcastSeriesUpdate)
+	// modErr is set when a Modify modifier tried to assign workspace_id.
+	modErr error
+}
+
+// Update updates the BroadcastSeries entities of the Workspace that match the predicates.
+func (t *BroadcastSeriesScoped) Update() *BroadcastSeriesScopedUpdate {
+	return &BroadcastSeriesScopedUpdate{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *BroadcastSeriesScopedUpdate) Where(ps ...predicate.BroadcastSeries) *BroadcastSeriesScopedUpdate {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// Modify adds a statement modifier for computed assignments the typed setters cannot
+// express (SET col = LEAST(col + ..., ...)). A modifier gets assignment-only access
+// (ScopedAssign), so it cannot widen the Workspace predicate; an assignment to
+// workspace_id is refused: each modifier is probed against a scratch statement here, and
+// Save fails with ErrWorkspaceAssign.
+func (x *BroadcastSeriesScopedUpdate) Modify(modifiers ...func(a *ScopedAssign)) *BroadcastSeriesScopedUpdate {
+	for _, m := range modifiers {
+		probe := &ScopedAssign{u: sql.Update(broadcastseries.Table)}
+		m(probe)
+		if probe.workspace {
+			x.modErr = ErrWorkspaceAssign
+		}
+		x.set = append(x.set, func(b *ent.BroadcastSeriesUpdate) {
+			b.Modify(func(u *sql.UpdateBuilder) { m(&ScopedAssign{u: u}) })
+		})
+	}
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *BroadcastSeriesScopedUpdate) SetUpdatedAt(v time.Time) *BroadcastSeriesScopedUpdate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesUpdate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesScopedUpdate_SetUpdatedAt = ent.RoleStep
+
+// SetArchivedAt sets the "archived_at" field.
+func (x *BroadcastSeriesScopedUpdate) SetArchivedAt(v time.Time) *BroadcastSeriesScopedUpdate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesUpdate) { b.SetArchivedAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesScopedUpdate_SetArchivedAt = ent.RoleStep
+
+const SetsState_BroadcastSeriesScopedUpdate_SetArchivedAt = "ArchivedAt"
+
+// ClearArchivedAt clears the value of the "archived_at" field.
+func (x *BroadcastSeriesScopedUpdate) ClearArchivedAt() *BroadcastSeriesScopedUpdate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesUpdate) { b.ClearArchivedAt() })
+	return x
+}
+
+const RoleOf_BroadcastSeriesScopedUpdate_ClearArchivedAt = ent.RoleStep
+
+const ClearsState_BroadcastSeriesScopedUpdate_ClearArchivedAt = "ArchivedAt"
+
+// SetActivityState sets the "activity_state" field.
+func (x *BroadcastSeriesScopedUpdate) SetActivityState(v definitionstate.ActivityState) *BroadcastSeriesScopedUpdate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesUpdate) { b.SetActivityState(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesScopedUpdate_SetActivityState = ent.RoleStep
+
+const SetsState_BroadcastSeriesScopedUpdate_SetActivityState = "ActivityState"
+
+// SetActivatedAt sets the "activated_at" field.
+func (x *BroadcastSeriesScopedUpdate) SetActivatedAt(v time.Time) *BroadcastSeriesScopedUpdate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesUpdate) { b.SetActivatedAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesScopedUpdate_SetActivatedAt = ent.RoleStep
+
+// ClearActivatedAt clears the value of the "activated_at" field.
+func (x *BroadcastSeriesScopedUpdate) ClearActivatedAt() *BroadcastSeriesScopedUpdate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesUpdate) { b.ClearActivatedAt() })
+	return x
+}
+
+const RoleOf_BroadcastSeriesScopedUpdate_ClearActivatedAt = ent.RoleStep
+
+// SetName sets the "name" field.
+func (x *BroadcastSeriesScopedUpdate) SetName(v string) *BroadcastSeriesScopedUpdate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesUpdate) { b.SetName(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesScopedUpdate_SetName = ent.RoleStep
+
+// AddVersionIDs adds the "versions" edge to the BroadcastSeriesVersion entity by IDs.
+func (x *BroadcastSeriesScopedUpdate) AddVersionIDs(ids ...int64) *BroadcastSeriesScopedUpdate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesUpdate) { b.AddVersionIDs(ids...) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesScopedUpdate_AddVersionIDs = ent.RoleStep
+
+// AddVersions adds the "versions" edges to the BroadcastSeriesVersion entity.
+func (x *BroadcastSeriesScopedUpdate) AddVersions(v ...*ent.BroadcastSeriesVersion) *BroadcastSeriesScopedUpdate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesUpdate) { b.AddVersions(v...) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesScopedUpdate_AddVersions = ent.RoleStep
+
+// ClearVersions clears the "versions" edges to the BroadcastSeriesVersion entity.
+func (x *BroadcastSeriesScopedUpdate) ClearVersions() *BroadcastSeriesScopedUpdate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesUpdate) { b.ClearVersions() })
+	return x
+}
+
+const RoleOf_BroadcastSeriesScopedUpdate_ClearVersions = ent.RoleStep
+
+// RemoveVersionIDs removes the "versions" edge to BroadcastSeriesVersion entities by IDs.
+func (x *BroadcastSeriesScopedUpdate) RemoveVersionIDs(ids ...int64) *BroadcastSeriesScopedUpdate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesUpdate) { b.RemoveVersionIDs(ids...) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesScopedUpdate_RemoveVersionIDs = ent.RoleStep
+
+// RemoveVersions removes "versions" edges to BroadcastSeriesVersion entities.
+func (x *BroadcastSeriesScopedUpdate) RemoveVersions(v ...*ent.BroadcastSeriesVersion) *BroadcastSeriesScopedUpdate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesUpdate) { b.RemoveVersions(v...) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesScopedUpdate_RemoveVersions = ent.RoleStep
+
+// SetCursorID sets the "cursor" edge to the BroadcastSeriesCursor entity by ID.
+func (x *BroadcastSeriesScopedUpdate) SetCursorID(id int64) *BroadcastSeriesScopedUpdate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesUpdate) { b.SetCursorID(id) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesScopedUpdate_SetCursorID = ent.RoleStep
+
+// SetCursor sets the "cursor" edge to the BroadcastSeriesCursor entity.
+func (x *BroadcastSeriesScopedUpdate) SetCursor(v *ent.BroadcastSeriesCursor) *BroadcastSeriesScopedUpdate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesUpdate) { b.SetCursor(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesScopedUpdate_SetCursor = ent.RoleStep
+
+// ClearCursor clears the "cursor" edge to the BroadcastSeriesCursor entity.
+func (x *BroadcastSeriesScopedUpdate) ClearCursor() *BroadcastSeriesScopedUpdate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesUpdate) { b.ClearCursor() })
+	return x
+}
+
+const RoleOf_BroadcastSeriesScopedUpdate_ClearCursor = ent.RoleStep
+
+// AddOccurrenceIDs adds the "occurrences" edge to the BroadcastSeriesOccurrence entity by IDs.
+func (x *BroadcastSeriesScopedUpdate) AddOccurrenceIDs(ids ...int64) *BroadcastSeriesScopedUpdate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesUpdate) { b.AddOccurrenceIDs(ids...) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesScopedUpdate_AddOccurrenceIDs = ent.RoleStep
+
+// AddOccurrences adds the "occurrences" edges to the BroadcastSeriesOccurrence entity.
+func (x *BroadcastSeriesScopedUpdate) AddOccurrences(v ...*ent.BroadcastSeriesOccurrence) *BroadcastSeriesScopedUpdate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesUpdate) { b.AddOccurrences(v...) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesScopedUpdate_AddOccurrences = ent.RoleStep
+
+// ClearOccurrences clears the "occurrences" edges to the BroadcastSeriesOccurrence entity.
+func (x *BroadcastSeriesScopedUpdate) ClearOccurrences() *BroadcastSeriesScopedUpdate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesUpdate) { b.ClearOccurrences() })
+	return x
+}
+
+const RoleOf_BroadcastSeriesScopedUpdate_ClearOccurrences = ent.RoleStep
+
+// RemoveOccurrenceIDs removes the "occurrences" edge to BroadcastSeriesOccurrence entities by IDs.
+func (x *BroadcastSeriesScopedUpdate) RemoveOccurrenceIDs(ids ...int64) *BroadcastSeriesScopedUpdate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesUpdate) { b.RemoveOccurrenceIDs(ids...) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesScopedUpdate_RemoveOccurrenceIDs = ent.RoleStep
+
+// RemoveOccurrences removes "occurrences" edges to BroadcastSeriesOccurrence entities.
+func (x *BroadcastSeriesScopedUpdate) RemoveOccurrences(v ...*ent.BroadcastSeriesOccurrence) *BroadcastSeriesScopedUpdate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesUpdate) { b.RemoveOccurrences(v...) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesScopedUpdate_RemoveOccurrences = ent.RoleStep
+
+// AddSeenItemIDs adds the "seen_items" edge to the BroadcastSeriesSeenItem entity by IDs.
+func (x *BroadcastSeriesScopedUpdate) AddSeenItemIDs(ids ...int64) *BroadcastSeriesScopedUpdate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesUpdate) { b.AddSeenItemIDs(ids...) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesScopedUpdate_AddSeenItemIDs = ent.RoleStep
+
+// AddSeenItems adds the "seen_items" edges to the BroadcastSeriesSeenItem entity.
+func (x *BroadcastSeriesScopedUpdate) AddSeenItems(v ...*ent.BroadcastSeriesSeenItem) *BroadcastSeriesScopedUpdate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesUpdate) { b.AddSeenItems(v...) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesScopedUpdate_AddSeenItems = ent.RoleStep
+
+// ClearSeenItems clears the "seen_items" edges to the BroadcastSeriesSeenItem entity.
+func (x *BroadcastSeriesScopedUpdate) ClearSeenItems() *BroadcastSeriesScopedUpdate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesUpdate) { b.ClearSeenItems() })
+	return x
+}
+
+const RoleOf_BroadcastSeriesScopedUpdate_ClearSeenItems = ent.RoleStep
+
+// RemoveSeenItemIDs removes the "seen_items" edge to BroadcastSeriesSeenItem entities by IDs.
+func (x *BroadcastSeriesScopedUpdate) RemoveSeenItemIDs(ids ...int64) *BroadcastSeriesScopedUpdate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesUpdate) { b.RemoveSeenItemIDs(ids...) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesScopedUpdate_RemoveSeenItemIDs = ent.RoleStep
+
+// RemoveSeenItems removes "seen_items" edges to BroadcastSeriesSeenItem entities.
+func (x *BroadcastSeriesScopedUpdate) RemoveSeenItems(v ...*ent.BroadcastSeriesSeenItem) *BroadcastSeriesScopedUpdate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesUpdate) { b.RemoveSeenItems(v...) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesScopedUpdate_RemoveSeenItems = ent.RoleStep
+
+// build makes the ent update on the client of s.
+func (x *BroadcastSeriesScopedUpdate) build(s *Scoped) *ent.BroadcastSeriesUpdate {
+	b := s.c.BroadcastSeries.Update().Where(s.inBroadcastSeries(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// Save updates the rows and
+// returns how many changed.
+func (x *BroadcastSeriesScopedUpdate) Save(ctx context.Context) (int, error) {
+	if x.modErr != nil {
+		return 0, x.modErr
+	}
+	where := x.s.inBroadcastSeries(x.where...)
+	var n int
+	err := x.s.writeBroadcastSeries(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[ent.BroadcastSeries], error) {
+		b := x.build(s)
+		var err error
+		n, err = b.Save(ctx)
+		err = s.refusedParentsBroadcastSeries(ctx, err, b.Mutation())
+		return wrote[ent.BroadcastSeries]{}, err
+	})
+	return written(n, err)
+}
+
+// Exec is like Save, discarding the count.
+func (x *BroadcastSeriesScopedUpdate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_BroadcastSeriesScopedUpdate        = ent.TypeScopedUpdate
+	EntityOf_BroadcastSeriesScopedUpdate      = "BroadcastSeries"
+	RoleOf_BroadcastSeriesScopedUpdate_Where  = ent.RoleStep
+	RoleOf_BroadcastSeriesScopedUpdate_Modify = ent.RoleStep
+	RoleOf_BroadcastSeriesScopedUpdate_Save   = ent.RoleStep
+	RoleOf_BroadcastSeriesScopedUpdate_Exec   = ent.RoleStep
+)
+
+// BroadcastSeriesAuthorScoped reaches BroadcastSeriesAuthor entities of one Workspace.
+type BroadcastSeriesAuthorScoped struct{ s *Scoped }
+
+// BroadcastSeriesAuthor returns the BroadcastSeriesAuthor entities of the Workspace.
+func (s *Scoped) BroadcastSeriesAuthor() *BroadcastSeriesAuthorScoped {
+	return &BroadcastSeriesAuthorScoped{s: s}
+}
+
+const (
+	TypeOf_BroadcastSeriesAuthorScoped             = ent.TypeWrapper
+	EntityOf_BroadcastSeriesAuthorScoped           = "BroadcastSeriesAuthor"
+	RoleOf_Scoped_BroadcastSeriesAuthor            = ent.RoleNone
+	RoleOf_BroadcastSeriesAuthorScoped_Query       = ent.RoleRead
+	RoleOf_BroadcastSeriesAuthorScoped_Get         = ent.RoleRead
+	RoleOf_BroadcastSeriesAuthorScoped_DeleteOneID = ent.RoleStart
+	RoleOf_BroadcastSeriesAuthorScoped_UpdateOneID = ent.RoleStart
+	RoleOf_BroadcastSeriesAuthorScoped_Delete      = ent.RoleStart
+	RoleOf_BroadcastSeriesAuthorScoped_Create      = ent.RoleStart
+	RoleOf_BroadcastSeriesAuthorScoped_CreateBulk  = ent.RoleStart
+	RoleOf_BroadcastSeriesAuthorScoped_Update      = ent.RoleStart
+)
+
+// inBroadcastSeriesAuthor confines predicates of BroadcastSeriesAuthor rows to the Workspace of s: every read and write of
+// them goes through it.
+func (s *Scoped) inBroadcastSeriesAuthor(ps ...predicate.BroadcastSeriesAuthor) []predicate.BroadcastSeriesAuthor {
+	return append([]predicate.BroadcastSeriesAuthor{broadcastseriesauthor.WorkspaceID(s.ws)}, ps...)
+}
+
+// Query returns a BroadcastSeriesAuthor query already confined to the Workspace.
+func (t *BroadcastSeriesAuthorScoped) Query() *ent.BroadcastSeriesAuthorQuery {
+	return t.s.c.BroadcastSeriesAuthor.Query().Where(t.s.inBroadcastSeriesAuthor()...)
+}
+
+// Get returns the BroadcastSeriesAuthor with the id; a row of another Workspace is not found.
+func (t *BroadcastSeriesAuthorScoped) Get(ctx context.Context, id int64) (*ent.BroadcastSeriesAuthor, error) {
+	return t.Query().Where(broadcastseriesauthor.ID(id)).Only(ctx)
+}
+
+// writeBroadcastSeriesAuthor runs a write of BroadcastSeriesAuthor rows: run builds it on the client of the scope it is
+// given and executes it, and reaches no other client. The
+// entity is not audited, so run gets the scope itself.
+func (s *Scoped) writeBroadcastSeriesAuthor(ctx context.Context, verb string, where []predicate.BroadcastSeriesAuthor, unchanged unchangedRows, run func(s *Scoped) (wrote[ent.BroadcastSeriesAuthor], error)) error {
+	return refusedReference(s.unrefusedWriteBroadcastSeriesAuthor(ctx, verb, where, unchanged, run), "BroadcastSeriesAuthor")
+}
+
+// refusedParentsBroadcastSeriesAuthor is err as ErrNotInWorkspace, naming the edge and the entity, when a write of
+// BroadcastSeriesAuthor rows set an edge whose key is a column of the target's table (the write sets that column on
+// the target's rows) and ent refused it as a constraint error: ent counts the rows it updated against
+// the targets it was given, and a target that is missing, or in another Workspace, or already taken,
+// updates none. The database's key, which refuses the same reference of an edge the row owns, is not
+// asked here; the targets are read again only after the write has failed, in the Workspace.
+func (s *Scoped) refusedParentsBroadcastSeriesAuthor(ctx context.Context, err error, ms ...*ent.BroadcastSeriesAuthorMutation) error {
+	if err == nil || !ent.IsConstraintError(err) {
+		return err
+	}
+	return err
+}
+
+// unrefusedWriteBroadcastSeriesAuthor is writeBroadcastSeriesAuthor before the database's refusal of a reference is read.
+func (s *Scoped) unrefusedWriteBroadcastSeriesAuthor(ctx context.Context, verb string, where []predicate.BroadcastSeriesAuthor, unchanged unchangedRows, run func(s *Scoped) (wrote[ent.BroadcastSeriesAuthor], error)) error {
+	_, err := run(s)
+	return err
+}
+
+// BroadcastSeriesAuthorScopedDeleteOne deletes one BroadcastSeriesAuthor: it keeps the row's id and its fences, and builds the
+// ent delete on the client the delete runs on.
+type BroadcastSeriesAuthorScopedDeleteOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.BroadcastSeriesAuthor
+}
+
+// DeleteOneID deletes the BroadcastSeriesAuthor with the id; a row of another Workspace is not found.
+func (t *BroadcastSeriesAuthorScoped) DeleteOneID(id int64) *BroadcastSeriesAuthorScopedDeleteOne {
+	return &BroadcastSeriesAuthorScopedDeleteOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *BroadcastSeriesAuthorScopedDeleteOne) Where(ps ...predicate.BroadcastSeriesAuthor) *BroadcastSeriesAuthorScopedDeleteOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_BroadcastSeriesAuthorScopedDeleteOne       = ent.TypeScopedDelete
+	EntityOf_BroadcastSeriesAuthorScopedDeleteOne     = "BroadcastSeriesAuthor"
+	RoleOf_BroadcastSeriesAuthorScopedDeleteOne_Where = ent.RoleStep
+	RoleOf_BroadcastSeriesAuthorScopedDeleteOne_Exec  = ent.RoleStep
+)
+
+// Exec deletes the row; a missing row is a NotFoundError.
+func (x *BroadcastSeriesAuthorScopedDeleteOne) Exec(ctx context.Context) error {
+	where := x.s.inBroadcastSeriesAuthor(x.where...)
+	return x.s.writeBroadcastSeriesAuthor(ctx, "delete", append([]predicate.BroadcastSeriesAuthor{broadcastseriesauthor.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[ent.BroadcastSeriesAuthor], error) {
+		return wrote[ent.BroadcastSeriesAuthor]{gone: true}, s.c.BroadcastSeriesAuthor.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	})
+}
+
+// BroadcastSeriesAuthorScopedDelete deletes the BroadcastSeriesAuthor rows of one Workspace that match its predicates, which it
+// keeps until the delete is built on the client it runs on.
+type BroadcastSeriesAuthorScopedDelete struct {
+	s     *Scoped
+	where []predicate.BroadcastSeriesAuthor
+}
+
+// Delete deletes the BroadcastSeriesAuthor entities of the Workspace that match the predicates.
+func (t *BroadcastSeriesAuthorScoped) Delete() *BroadcastSeriesAuthorScopedDelete {
+	return &BroadcastSeriesAuthorScopedDelete{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *BroadcastSeriesAuthorScopedDelete) Where(ps ...predicate.BroadcastSeriesAuthor) *BroadcastSeriesAuthorScopedDelete {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_BroadcastSeriesAuthorScopedDelete       = ent.TypeScopedDelete
+	EntityOf_BroadcastSeriesAuthorScopedDelete     = "BroadcastSeriesAuthor"
+	RoleOf_BroadcastSeriesAuthorScopedDelete_Where = ent.RoleStep
+	RoleOf_BroadcastSeriesAuthorScopedDelete_Exec  = ent.RoleStep
+)
+
+// Exec deletes the rows and returns how many were deleted.
+func (x *BroadcastSeriesAuthorScopedDelete) Exec(ctx context.Context) (int, error) {
+	where := x.s.inBroadcastSeriesAuthor(x.where...)
+	var n int
+	err := x.s.writeBroadcastSeriesAuthor(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[ent.BroadcastSeriesAuthor], error) {
+		var err error
+		n, err = s.c.BroadcastSeriesAuthor.Delete().Where(where...).Exec(ctx)
+		return wrote[ent.BroadcastSeriesAuthor]{}, err
+	})
+	return written(n, err)
+}
+
+// ---------------------------------------------------------------- create
+
+// BroadcastSeriesAuthorScopedCreate creates a BroadcastSeriesAuthor of one Workspace. It has no way to name a Workspace: it
+// keeps what its setters set and builds the ent create, in its Workspace, on the client the create
+// runs on.
+type BroadcastSeriesAuthorScopedCreate struct {
+	s   *Scoped
+	set []func(*ent.BroadcastSeriesAuthorCreate)
+}
+
+// Create starts a BroadcastSeriesAuthor in the Workspace.
+func (t *BroadcastSeriesAuthorScoped) Create() *BroadcastSeriesAuthorScopedCreate {
+	return &BroadcastSeriesAuthorScopedCreate{s: t.s}
+}
+
+// raw makes the ent create on the client of s, in its Workspace.
+func (x *BroadcastSeriesAuthorScopedCreate) raw(s *Scoped) *ent.BroadcastSeriesAuthorCreate {
+	b := s.c.BroadcastSeriesAuthor.Create().SetWorkspaceID(s.ws)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// build makes the ent create on the client of s.
+func (x *BroadcastSeriesAuthorScopedCreate) build(s *Scoped) *ent.BroadcastSeriesAuthorCreate {
+	return x.raw(s)
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (x *BroadcastSeriesAuthorScopedCreate) SetCreatedAt(v time.Time) *BroadcastSeriesAuthorScopedCreate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesAuthorCreate) { b.SetCreatedAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesAuthorScopedCreate_SetCreatedAt = ent.RoleStep
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *BroadcastSeriesAuthorScopedCreate) SetUpdatedAt(v time.Time) *BroadcastSeriesAuthorScopedCreate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesAuthorCreate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesAuthorScopedCreate_SetUpdatedAt = ent.RoleStep
+
+// SetBroadcastSeriesID sets the "broadcast_series_id" field.
+func (x *BroadcastSeriesAuthorScopedCreate) SetBroadcastSeriesID(v int64) *BroadcastSeriesAuthorScopedCreate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesAuthorCreate) { b.SetBroadcastSeriesID(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesAuthorScopedCreate_SetBroadcastSeriesID = ent.RoleStep
+
+// SetKind sets the "kind" field.
+func (x *BroadcastSeriesAuthorScopedCreate) SetKind(v authorkind.Kind) *BroadcastSeriesAuthorScopedCreate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesAuthorCreate) { b.SetKind(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesAuthorScopedCreate_SetKind = ent.RoleStep
+
+// SetUserID sets the "user_id" field.
+func (x *BroadcastSeriesAuthorScopedCreate) SetUserID(v int64) *BroadcastSeriesAuthorScopedCreate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesAuthorCreate) { b.SetUserID(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesAuthorScopedCreate_SetUserID = ent.RoleStep
+
+// SetNillableUserID sets the "user_id" field if the given value is not nil.
+func (x *BroadcastSeriesAuthorScopedCreate) SetNillableUserID(v *int64) *BroadcastSeriesAuthorScopedCreate {
+	if v != nil {
+		x.SetUserID(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastSeriesAuthorScopedCreate_SetNillableUserID = ent.RoleStep
+
+// SetUserName sets the "user_name" field.
+func (x *BroadcastSeriesAuthorScopedCreate) SetUserName(v string) *BroadcastSeriesAuthorScopedCreate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesAuthorCreate) { b.SetUserName(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesAuthorScopedCreate_SetUserName = ent.RoleStep
+
+// SetNillableUserName sets the "user_name" field if the given value is not nil.
+func (x *BroadcastSeriesAuthorScopedCreate) SetNillableUserName(v *string) *BroadcastSeriesAuthorScopedCreate {
+	if v != nil {
+		x.SetUserName(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastSeriesAuthorScopedCreate_SetNillableUserName = ent.RoleStep
+
+// SetTokenID sets the "token_id" field.
+func (x *BroadcastSeriesAuthorScopedCreate) SetTokenID(v int64) *BroadcastSeriesAuthorScopedCreate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesAuthorCreate) { b.SetTokenID(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesAuthorScopedCreate_SetTokenID = ent.RoleStep
+
+// SetNillableTokenID sets the "token_id" field if the given value is not nil.
+func (x *BroadcastSeriesAuthorScopedCreate) SetNillableTokenID(v *int64) *BroadcastSeriesAuthorScopedCreate {
+	if v != nil {
+		x.SetTokenID(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastSeriesAuthorScopedCreate_SetNillableTokenID = ent.RoleStep
+
+// SetTokenName sets the "token_name" field.
+func (x *BroadcastSeriesAuthorScopedCreate) SetTokenName(v string) *BroadcastSeriesAuthorScopedCreate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesAuthorCreate) { b.SetTokenName(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesAuthorScopedCreate_SetTokenName = ent.RoleStep
+
+// SetNillableTokenName sets the "token_name" field if the given value is not nil.
+func (x *BroadcastSeriesAuthorScopedCreate) SetNillableTokenName(v *string) *BroadcastSeriesAuthorScopedCreate {
+	if v != nil {
+		x.SetTokenName(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastSeriesAuthorScopedCreate_SetNillableTokenName = ent.RoleStep
+
+// SetClientName sets the "client_name" field.
+func (x *BroadcastSeriesAuthorScopedCreate) SetClientName(v string) *BroadcastSeriesAuthorScopedCreate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesAuthorCreate) { b.SetClientName(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesAuthorScopedCreate_SetClientName = ent.RoleStep
+
+// SetNillableClientName sets the "client_name" field if the given value is not nil.
+func (x *BroadcastSeriesAuthorScopedCreate) SetNillableClientName(v *string) *BroadcastSeriesAuthorScopedCreate {
+	if v != nil {
+		x.SetClientName(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastSeriesAuthorScopedCreate_SetNillableClientName = ent.RoleStep
+
+// SetClientHost sets the "client_host" field.
+func (x *BroadcastSeriesAuthorScopedCreate) SetClientHost(v string) *BroadcastSeriesAuthorScopedCreate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesAuthorCreate) { b.SetClientHost(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesAuthorScopedCreate_SetClientHost = ent.RoleStep
+
+// SetNillableClientHost sets the "client_host" field if the given value is not nil.
+func (x *BroadcastSeriesAuthorScopedCreate) SetNillableClientHost(v *string) *BroadcastSeriesAuthorScopedCreate {
+	if v != nil {
+		x.SetClientHost(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastSeriesAuthorScopedCreate_SetNillableClientHost = ent.RoleStep
+
+// SetApprovedAt sets the "approved_at" field.
+func (x *BroadcastSeriesAuthorScopedCreate) SetApprovedAt(v time.Time) *BroadcastSeriesAuthorScopedCreate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesAuthorCreate) { b.SetApprovedAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesAuthorScopedCreate_SetApprovedAt = ent.RoleStep
+
+// SetNillableApprovedAt sets the "approved_at" field if the given value is not nil.
+func (x *BroadcastSeriesAuthorScopedCreate) SetNillableApprovedAt(v *time.Time) *BroadcastSeriesAuthorScopedCreate {
+	if v != nil {
+		x.SetApprovedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastSeriesAuthorScopedCreate_SetNillableApprovedAt = ent.RoleStep
+
+// SetBroadcastSeries sets the "broadcast_series" edge to the BroadcastSeries entity.
+func (x *BroadcastSeriesAuthorScopedCreate) SetBroadcastSeries(v *ent.BroadcastSeries) *BroadcastSeriesAuthorScopedCreate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesAuthorCreate) { b.SetBroadcastSeries(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesAuthorScopedCreate_SetBroadcastSeries = ent.RoleStep
+
+// SetUser sets the "user" edge to the User entity.
+func (x *BroadcastSeriesAuthorScopedCreate) SetUser(v *ent.User) *BroadcastSeriesAuthorScopedCreate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesAuthorCreate) { b.SetUser(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesAuthorScopedCreate_SetUser = ent.RoleStep
+
+// SetToken sets the "token" edge to the APIToken entity.
+func (x *BroadcastSeriesAuthorScopedCreate) SetToken(v *ent.APIToken) *BroadcastSeriesAuthorScopedCreate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesAuthorCreate) { b.SetToken(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesAuthorScopedCreate_SetToken = ent.RoleStep
+
+const (
+	TypeOf_BroadcastSeriesAuthorScopedCreate                        = ent.TypeScopedCreate
+	EntityOf_BroadcastSeriesAuthorScopedCreate                      = "BroadcastSeriesAuthor"
+	RoleOf_BroadcastSeriesAuthorScopedCreate_Save                   = ent.RoleStep
+	RoleOf_BroadcastSeriesAuthorScopedCreate_Exec                   = ent.RoleStep
+	RoleOf_BroadcastSeriesAuthorScopedCreate_OnConflictColumns      = ent.RoleStart
+	RoleOf_BroadcastSeriesAuthorScopedCreate_OnConflictColumnsWhere = ent.RoleStart
+)
+
+// Save creates the BroadcastSeriesAuthor.
+func (x *BroadcastSeriesAuthorScopedCreate) Save(ctx context.Context) (*ent.BroadcastSeriesAuthor, error) {
+	var created *ent.BroadcastSeriesAuthor
+	err := x.s.writeBroadcastSeriesAuthor(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[ent.BroadcastSeriesAuthor], error) {
+		b := x.build(s)
+		var err error
+		if created, err = b.Save(ctx); err != nil {
+			err = s.refusedParentsBroadcastSeriesAuthor(ctx, err, b.Mutation())
+			return wrote[ent.BroadcastSeriesAuthor]{}, err
+		}
+		return wrote[ent.BroadcastSeriesAuthor]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *BroadcastSeriesAuthorScopedCreate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+// ---------------------------------------------------------------- create bulk
+
+// BroadcastSeriesAuthorScopedCreateBulk creates several BroadcastSeriesAuthor entities of one Workspace at once.
+type BroadcastSeriesAuthorScopedCreateBulk struct {
+	s  *Scoped
+	xs []*BroadcastSeriesAuthorScopedCreate
+}
+
+// CreateBulk batches creates started on this Workspace.
+func (t *BroadcastSeriesAuthorScoped) CreateBulk(xs ...*BroadcastSeriesAuthorScopedCreate) *BroadcastSeriesAuthorScopedCreateBulk {
+	return &BroadcastSeriesAuthorScopedCreateBulk{s: t.s, xs: xs}
+}
+
+// refuseForeign refuses a create started on another Workspace's scope.
+func (b *BroadcastSeriesAuthorScopedCreateBulk) refuseForeign() error {
+	for _, x := range b.xs {
+		if x.s.ws != b.s.ws {
+			return fmt.Errorf("BroadcastSeriesAuthor: builder of another scope: %w", ErrNotInWorkspace)
+		}
+	}
+	return nil
+}
+
+// build makes the ent bulk create on the client of s, every create of it in the Workspace, and
+// returns those creates with it.
+func (b *BroadcastSeriesAuthorScopedCreateBulk) build(s *Scoped) (*ent.BroadcastSeriesAuthorCreateBulk, []*ent.BroadcastSeriesAuthorCreate) {
+	builders := make([]*ent.BroadcastSeriesAuthorCreate, len(b.xs))
+	for i, x := range b.xs {
+		builders[i] = x.raw(s)
+	}
+	return s.c.BroadcastSeriesAuthor.CreateBulk(builders...), builders
+}
+
+// Save creates the BroadcastSeriesAuthor entities.
+func (b *BroadcastSeriesAuthorScopedCreateBulk) Save(ctx context.Context) ([]*ent.BroadcastSeriesAuthor, error) {
+	if err := b.refuseForeign(); err != nil {
+		return nil, err
+	}
+	var created []*ent.BroadcastSeriesAuthor
+	err := b.s.writeBroadcastSeriesAuthor(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[ent.BroadcastSeriesAuthor], error) {
+		raw, builders := b.build(s)
+		var err error
+		if created, err = raw.Save(ctx); err != nil {
+			err = s.refusedParentsBroadcastSeriesAuthor(ctx, err, bulkMutations(builders)...)
+			return wrote[ent.BroadcastSeriesAuthor]{}, err
+		}
+		return wrote[ent.BroadcastSeriesAuthor]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entities.
+func (b *BroadcastSeriesAuthorScopedCreateBulk) Exec(ctx context.Context) error {
+	_, err := b.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_BroadcastSeriesAuthorScopedCreateBulk                        = ent.TypeScopedCreate
+	EntityOf_BroadcastSeriesAuthorScopedCreateBulk                      = "BroadcastSeriesAuthor"
+	RoleOf_BroadcastSeriesAuthorScopedCreateBulk_Save                   = ent.RoleStep
+	RoleOf_BroadcastSeriesAuthorScopedCreateBulk_Exec                   = ent.RoleStep
+	RoleOf_BroadcastSeriesAuthorScopedCreateBulk_OnConflictColumns      = ent.RoleStart
+	RoleOf_BroadcastSeriesAuthorScopedCreateBulk_OnConflictColumnsWhere = ent.RoleStart
+)
+
+// ---------------------------------------------------------------- upsert
+
+// BroadcastSeriesAuthorScopedUpsert is the "ON CONFLICT ... DO UPDATE" setter. It cannot move a row to
+// another Workspace or point a reference at another Workspace's row: the composite keys refuse it.
+type BroadcastSeriesAuthorScopedUpsert struct{ u *sql.UpdateSet }
+
+const (
+	TypeOf_BroadcastSeriesAuthorScopedUpsert   = ent.TypeScopedUpsert
+	EntityOf_BroadcastSeriesAuthorScopedUpsert = "BroadcastSeriesAuthor"
+)
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *BroadcastSeriesAuthorScopedUpsert) SetUpdatedAt(v time.Time) *BroadcastSeriesAuthorScopedUpsert {
+	u.u.Set(broadcastseriesauthor.FieldUpdatedAt, v)
+	return u
+}
+
+const RoleOf_BroadcastSeriesAuthorScopedUpsert_SetUpdatedAt = ent.RoleStep
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *BroadcastSeriesAuthorScopedUpsert) UpdateUpdatedAt() *BroadcastSeriesAuthorScopedUpsert {
+	u.u.SetExcluded(broadcastseriesauthor.FieldUpdatedAt)
+	return u
+}
+
+const RoleOf_BroadcastSeriesAuthorScopedUpsert_UpdateUpdatedAt = ent.RoleStep
+
+// SetUserID sets the "user_id" field.
+func (u *BroadcastSeriesAuthorScopedUpsert) SetUserID(v int64) *BroadcastSeriesAuthorScopedUpsert {
+	u.u.Set(broadcastseriesauthor.FieldUserID, v)
+	return u
+}
+
+const RoleOf_BroadcastSeriesAuthorScopedUpsert_SetUserID = ent.RoleStep
+
+// UpdateUserID sets the "user_id" field to the value that was provided on create.
+func (u *BroadcastSeriesAuthorScopedUpsert) UpdateUserID() *BroadcastSeriesAuthorScopedUpsert {
+	u.u.SetExcluded(broadcastseriesauthor.FieldUserID)
+	return u
+}
+
+const RoleOf_BroadcastSeriesAuthorScopedUpsert_UpdateUserID = ent.RoleStep
+
+// ClearUserID clears the value of the "user_id" field.
+func (u *BroadcastSeriesAuthorScopedUpsert) ClearUserID() *BroadcastSeriesAuthorScopedUpsert {
+	u.u.SetNull(broadcastseriesauthor.FieldUserID)
+	return u
+}
+
+const RoleOf_BroadcastSeriesAuthorScopedUpsert_ClearUserID = ent.RoleStep
+
+// SetUserName sets the "user_name" field.
+func (u *BroadcastSeriesAuthorScopedUpsert) SetUserName(v string) *BroadcastSeriesAuthorScopedUpsert {
+	u.u.Set(broadcastseriesauthor.FieldUserName, v)
+	return u
+}
+
+const RoleOf_BroadcastSeriesAuthorScopedUpsert_SetUserName = ent.RoleStep
+
+// UpdateUserName sets the "user_name" field to the value that was provided on create.
+func (u *BroadcastSeriesAuthorScopedUpsert) UpdateUserName() *BroadcastSeriesAuthorScopedUpsert {
+	u.u.SetExcluded(broadcastseriesauthor.FieldUserName)
+	return u
+}
+
+const RoleOf_BroadcastSeriesAuthorScopedUpsert_UpdateUserName = ent.RoleStep
+
+// ClearUserName clears the value of the "user_name" field.
+func (u *BroadcastSeriesAuthorScopedUpsert) ClearUserName() *BroadcastSeriesAuthorScopedUpsert {
+	u.u.SetNull(broadcastseriesauthor.FieldUserName)
+	return u
+}
+
+const RoleOf_BroadcastSeriesAuthorScopedUpsert_ClearUserName = ent.RoleStep
+
+// UpdateTokenID sets the "token_id" field to the value that was provided on create.
+func (u *BroadcastSeriesAuthorScopedUpsert) UpdateTokenID() *BroadcastSeriesAuthorScopedUpsert {
+	u.u.SetExcluded(broadcastseriesauthor.FieldTokenID)
+	return u
+}
+
+const RoleOf_BroadcastSeriesAuthorScopedUpsert_UpdateTokenID = ent.RoleStep
+
+// ClearTokenID clears the value of the "token_id" field.
+func (u *BroadcastSeriesAuthorScopedUpsert) ClearTokenID() *BroadcastSeriesAuthorScopedUpsert {
+	u.u.SetNull(broadcastseriesauthor.FieldTokenID)
+	return u
+}
+
+const RoleOf_BroadcastSeriesAuthorScopedUpsert_ClearTokenID = ent.RoleStep
+
+// SetTokenName sets the "token_name" field.
+func (u *BroadcastSeriesAuthorScopedUpsert) SetTokenName(v string) *BroadcastSeriesAuthorScopedUpsert {
+	u.u.Set(broadcastseriesauthor.FieldTokenName, v)
+	return u
+}
+
+const RoleOf_BroadcastSeriesAuthorScopedUpsert_SetTokenName = ent.RoleStep
+
+// UpdateTokenName sets the "token_name" field to the value that was provided on create.
+func (u *BroadcastSeriesAuthorScopedUpsert) UpdateTokenName() *BroadcastSeriesAuthorScopedUpsert {
+	u.u.SetExcluded(broadcastseriesauthor.FieldTokenName)
+	return u
+}
+
+const RoleOf_BroadcastSeriesAuthorScopedUpsert_UpdateTokenName = ent.RoleStep
+
+// ClearTokenName clears the value of the "token_name" field.
+func (u *BroadcastSeriesAuthorScopedUpsert) ClearTokenName() *BroadcastSeriesAuthorScopedUpsert {
+	u.u.SetNull(broadcastseriesauthor.FieldTokenName)
+	return u
+}
+
+const RoleOf_BroadcastSeriesAuthorScopedUpsert_ClearTokenName = ent.RoleStep
+
+// SetClientName sets the "client_name" field.
+func (u *BroadcastSeriesAuthorScopedUpsert) SetClientName(v string) *BroadcastSeriesAuthorScopedUpsert {
+	u.u.Set(broadcastseriesauthor.FieldClientName, v)
+	return u
+}
+
+const RoleOf_BroadcastSeriesAuthorScopedUpsert_SetClientName = ent.RoleStep
+
+// UpdateClientName sets the "client_name" field to the value that was provided on create.
+func (u *BroadcastSeriesAuthorScopedUpsert) UpdateClientName() *BroadcastSeriesAuthorScopedUpsert {
+	u.u.SetExcluded(broadcastseriesauthor.FieldClientName)
+	return u
+}
+
+const RoleOf_BroadcastSeriesAuthorScopedUpsert_UpdateClientName = ent.RoleStep
+
+// ClearClientName clears the value of the "client_name" field.
+func (u *BroadcastSeriesAuthorScopedUpsert) ClearClientName() *BroadcastSeriesAuthorScopedUpsert {
+	u.u.SetNull(broadcastseriesauthor.FieldClientName)
+	return u
+}
+
+const RoleOf_BroadcastSeriesAuthorScopedUpsert_ClearClientName = ent.RoleStep
+
+// SetClientHost sets the "client_host" field.
+func (u *BroadcastSeriesAuthorScopedUpsert) SetClientHost(v string) *BroadcastSeriesAuthorScopedUpsert {
+	u.u.Set(broadcastseriesauthor.FieldClientHost, v)
+	return u
+}
+
+const RoleOf_BroadcastSeriesAuthorScopedUpsert_SetClientHost = ent.RoleStep
+
+// UpdateClientHost sets the "client_host" field to the value that was provided on create.
+func (u *BroadcastSeriesAuthorScopedUpsert) UpdateClientHost() *BroadcastSeriesAuthorScopedUpsert {
+	u.u.SetExcluded(broadcastseriesauthor.FieldClientHost)
+	return u
+}
+
+const RoleOf_BroadcastSeriesAuthorScopedUpsert_UpdateClientHost = ent.RoleStep
+
+// ClearClientHost clears the value of the "client_host" field.
+func (u *BroadcastSeriesAuthorScopedUpsert) ClearClientHost() *BroadcastSeriesAuthorScopedUpsert {
+	u.u.SetNull(broadcastseriesauthor.FieldClientHost)
+	return u
+}
+
+const RoleOf_BroadcastSeriesAuthorScopedUpsert_ClearClientHost = ent.RoleStep
+
+// SetApprovedAt sets the "approved_at" field.
+func (u *BroadcastSeriesAuthorScopedUpsert) SetApprovedAt(v time.Time) *BroadcastSeriesAuthorScopedUpsert {
+	u.u.Set(broadcastseriesauthor.FieldApprovedAt, v)
+	return u
+}
+
+const RoleOf_BroadcastSeriesAuthorScopedUpsert_SetApprovedAt = ent.RoleStep
+
+const SetsState_BroadcastSeriesAuthorScopedUpsert_SetApprovedAt = "ApprovedAt"
+
+// UpdateApprovedAt sets the "approved_at" field to the value that was provided on create.
+func (u *BroadcastSeriesAuthorScopedUpsert) UpdateApprovedAt() *BroadcastSeriesAuthorScopedUpsert {
+	u.u.SetExcluded(broadcastseriesauthor.FieldApprovedAt)
+	return u
+}
+
+const RoleOf_BroadcastSeriesAuthorScopedUpsert_UpdateApprovedAt = ent.RoleStep
+
+const SetsState_BroadcastSeriesAuthorScopedUpsert_UpdateApprovedAt = "ApprovedAt"
+
+// ClearApprovedAt clears the value of the "approved_at" field.
+func (u *BroadcastSeriesAuthorScopedUpsert) ClearApprovedAt() *BroadcastSeriesAuthorScopedUpsert {
+	u.u.SetNull(broadcastseriesauthor.FieldApprovedAt)
+	return u
+}
+
+const RoleOf_BroadcastSeriesAuthorScopedUpsert_ClearApprovedAt = ent.RoleStep
+
+const ClearsState_BroadcastSeriesAuthorScopedUpsert_ClearApprovedAt = "ApprovedAt"
+
+// BroadcastSeriesAuthorScopedUpsertOne is the "upsert" of one BroadcastSeriesAuthor: the create it was started on, which a setter
+// called later still changes, and what to do on a conflict.
+type BroadcastSeriesAuthorScopedUpsertOne struct {
+	x        *BroadcastSeriesAuthorScopedCreate
+	conflict []sql.ConflictOption
+	set      []func(*ent.BroadcastSeriesAuthorUpsertOne)
+}
+
+const (
+	TypeOf_BroadcastSeriesAuthorScopedUpsertOne                 = ent.TypeScopedUpsert
+	EntityOf_BroadcastSeriesAuthorScopedUpsertOne               = "BroadcastSeriesAuthor"
+	RoleOf_BroadcastSeriesAuthorScopedUpsertOne_UpdateNewValues = ent.RoleStep
+	RoleOf_BroadcastSeriesAuthorScopedUpsertOne_Ignore          = ent.RoleStep
+	RoleOf_BroadcastSeriesAuthorScopedUpsertOne_DoNothing       = ent.RoleStep
+	RoleOf_BroadcastSeriesAuthorScopedUpsertOne_Update          = ent.RoleStep
+	RoleOf_BroadcastSeriesAuthorScopedUpsertOne_Exec            = ent.RoleStep
+	RoleOf_BroadcastSeriesAuthorScopedUpsertOne_ID              = ent.RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (x *BroadcastSeriesAuthorScopedCreate) OnConflictColumns(columns ...string) *BroadcastSeriesAuthorScopedUpsertOne {
+	return x.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (x *BroadcastSeriesAuthorScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *BroadcastSeriesAuthorScopedUpsertOne {
+	return &BroadcastSeriesAuthorScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *BroadcastSeriesAuthorScopedUpsertOne) UpdateNewValues() *BroadcastSeriesAuthorScopedUpsertOne {
+	u.set = append(u.set, func(r *ent.BroadcastSeriesAuthorUpsertOne) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *BroadcastSeriesAuthorScopedUpsertOne) Ignore() *BroadcastSeriesAuthorScopedUpsertOne {
+	u.set = append(u.set, func(r *ent.BroadcastSeriesAuthorUpsertOne) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *BroadcastSeriesAuthorScopedUpsertOne) DoNothing() *BroadcastSeriesAuthorScopedUpsertOne {
+	u.set = append(u.set, func(r *ent.BroadcastSeriesAuthorUpsertOne) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *BroadcastSeriesAuthorScopedUpsertOne) Update(set func(*BroadcastSeriesAuthorScopedUpsert)) *BroadcastSeriesAuthorScopedUpsertOne {
+	u.set = append(u.set, func(r *ent.BroadcastSeriesAuthorUpsertOne) {
+		r.Update(func(s *ent.BroadcastSeriesAuthorUpsert) { set(&BroadcastSeriesAuthorScopedUpsert{u: s.UpdateSet}) })
+	})
+	return u
+}
+
+// build makes the ent upsert on the client of s.
+func (u *BroadcastSeriesAuthorScopedUpsertOne) build(s *Scoped) (*ent.BroadcastSeriesAuthorUpsertOne, *ent.BroadcastSeriesAuthorMutation) {
+	b := u.x.build(s)
+	r := b.OnConflict(u.conflict...)
+	for _, set := range u.set {
+		set(r)
+	}
+	return r, b.Mutation()
+}
+
+// Exec executes the upsert.
+func (u *BroadcastSeriesAuthorScopedUpsertOne) Exec(ctx context.Context) error {
+	_, err := u.ID(ctx)
+	return err
+}
+
+// ID is like Exec, returning the inserted or updated id.
+func (u *BroadcastSeriesAuthorScopedUpsertOne) ID(ctx context.Context) (int64, error) {
+	var id int64
+	err := u.x.s.writeBroadcastSeriesAuthor(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[ent.BroadcastSeriesAuthor], error) {
+		r, m := u.build(s)
+		var err error
+		if id, err = r.ID(ctx); err != nil {
+			err = s.refusedParentsBroadcastSeriesAuthor(ctx, err, m)
+			return wrote[ent.BroadcastSeriesAuthor]{}, err
+		}
+		return wrote[ent.BroadcastSeriesAuthor]{created: []int64{id}}, nil
+	})
+	return written(id, err)
+}
+
+// BroadcastSeriesAuthorScopedUpsertBulk is the "upsert" of several BroadcastSeriesAuthor entities.
+type BroadcastSeriesAuthorScopedUpsertBulk struct {
+	b        *BroadcastSeriesAuthorScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*ent.BroadcastSeriesAuthorUpsertBulk)
+}
+
+const (
+	TypeOf_BroadcastSeriesAuthorScopedUpsertBulk                 = ent.TypeScopedUpsert
+	EntityOf_BroadcastSeriesAuthorScopedUpsertBulk               = "BroadcastSeriesAuthor"
+	RoleOf_BroadcastSeriesAuthorScopedUpsertBulk_UpdateNewValues = ent.RoleStep
+	RoleOf_BroadcastSeriesAuthorScopedUpsertBulk_Ignore          = ent.RoleStep
+	RoleOf_BroadcastSeriesAuthorScopedUpsertBulk_DoNothing       = ent.RoleStep
+	RoleOf_BroadcastSeriesAuthorScopedUpsertBulk_Update          = ent.RoleStep
+	RoleOf_BroadcastSeriesAuthorScopedUpsertBulk_Exec            = ent.RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (b *BroadcastSeriesAuthorScopedCreateBulk) OnConflictColumns(columns ...string) *BroadcastSeriesAuthorScopedUpsertBulk {
+	return b.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (b *BroadcastSeriesAuthorScopedCreateBulk) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *BroadcastSeriesAuthorScopedUpsertBulk {
+	return &BroadcastSeriesAuthorScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, target)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *BroadcastSeriesAuthorScopedUpsertBulk) UpdateNewValues() *BroadcastSeriesAuthorScopedUpsertBulk {
+	u.set = append(u.set, func(r *ent.BroadcastSeriesAuthorUpsertBulk) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *BroadcastSeriesAuthorScopedUpsertBulk) Ignore() *BroadcastSeriesAuthorScopedUpsertBulk {
+	u.set = append(u.set, func(r *ent.BroadcastSeriesAuthorUpsertBulk) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *BroadcastSeriesAuthorScopedUpsertBulk) DoNothing() *BroadcastSeriesAuthorScopedUpsertBulk {
+	u.set = append(u.set, func(r *ent.BroadcastSeriesAuthorUpsertBulk) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *BroadcastSeriesAuthorScopedUpsertBulk) Update(set func(*BroadcastSeriesAuthorScopedUpsert)) *BroadcastSeriesAuthorScopedUpsertBulk {
+	u.set = append(u.set, func(r *ent.BroadcastSeriesAuthorUpsertBulk) {
+		r.Update(func(s *ent.BroadcastSeriesAuthorUpsert) { set(&BroadcastSeriesAuthorScopedUpsert{u: s.UpdateSet}) })
+	})
+	return u
+}
+
+// Exec executes the upsert.
+func (u *BroadcastSeriesAuthorScopedUpsertBulk) Exec(ctx context.Context) error {
+	if err := u.b.refuseForeign(); err != nil {
+		return err
+	}
+	return u.b.s.writeBroadcastSeriesAuthor(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[ent.BroadcastSeriesAuthor], error) {
+		raw, builders := u.b.build(s)
+		r := raw.OnConflict(u.conflict...)
+		for _, set := range u.set {
+			set(r)
+		}
+		return wrote[ent.BroadcastSeriesAuthor]{}, s.refusedParentsBroadcastSeriesAuthor(ctx, r.Exec(ctx), bulkMutations(builders)...)
+	})
+}
+
+// ---------------------------------------------------------------- update
+
+// BroadcastSeriesAuthorScopedUpdateOne updates one BroadcastSeriesAuthor. It has no way to move the row to another Workspace: it
+// keeps the row's id, its fences and what its setters set, and builds the ent update on the client
+// the update runs on.
+type BroadcastSeriesAuthorScopedUpdateOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.BroadcastSeriesAuthor
+	set   []func(*ent.BroadcastSeriesAuthorUpdateOne)
+}
+
+// UpdateOneID updates the BroadcastSeriesAuthor with the id; a row of another Workspace is not found.
+func (t *BroadcastSeriesAuthorScoped) UpdateOneID(id int64) *BroadcastSeriesAuthorScopedUpdateOne {
+	return &BroadcastSeriesAuthorScopedUpdateOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *BroadcastSeriesAuthorScopedUpdateOne) Where(ps ...predicate.BroadcastSeriesAuthor) *BroadcastSeriesAuthorScopedUpdateOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *BroadcastSeriesAuthorScopedUpdateOne) SetUpdatedAt(v time.Time) *BroadcastSeriesAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesAuthorUpdateOne) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesAuthorScopedUpdateOne_SetUpdatedAt = ent.RoleStep
+
+// SetUserID sets the "user_id" field.
+func (x *BroadcastSeriesAuthorScopedUpdateOne) SetUserID(v int64) *BroadcastSeriesAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesAuthorUpdateOne) { b.SetUserID(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesAuthorScopedUpdateOne_SetUserID = ent.RoleStep
+
+// ClearUserID clears the value of the "user_id" field.
+func (x *BroadcastSeriesAuthorScopedUpdateOne) ClearUserID() *BroadcastSeriesAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesAuthorUpdateOne) { b.ClearUserID() })
+	return x
+}
+
+const RoleOf_BroadcastSeriesAuthorScopedUpdateOne_ClearUserID = ent.RoleStep
+
+// SetUserName sets the "user_name" field.
+func (x *BroadcastSeriesAuthorScopedUpdateOne) SetUserName(v string) *BroadcastSeriesAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesAuthorUpdateOne) { b.SetUserName(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesAuthorScopedUpdateOne_SetUserName = ent.RoleStep
+
+// ClearUserName clears the value of the "user_name" field.
+func (x *BroadcastSeriesAuthorScopedUpdateOne) ClearUserName() *BroadcastSeriesAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesAuthorUpdateOne) { b.ClearUserName() })
+	return x
+}
+
+const RoleOf_BroadcastSeriesAuthorScopedUpdateOne_ClearUserName = ent.RoleStep
+
+// SetTokenID sets the "token_id" field.
+func (x *BroadcastSeriesAuthorScopedUpdateOne) SetTokenID(v int64) *BroadcastSeriesAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesAuthorUpdateOne) { b.SetTokenID(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesAuthorScopedUpdateOne_SetTokenID = ent.RoleStep
+
+// ClearTokenID clears the value of the "token_id" field.
+func (x *BroadcastSeriesAuthorScopedUpdateOne) ClearTokenID() *BroadcastSeriesAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesAuthorUpdateOne) { b.ClearTokenID() })
+	return x
+}
+
+const RoleOf_BroadcastSeriesAuthorScopedUpdateOne_ClearTokenID = ent.RoleStep
+
+// SetTokenName sets the "token_name" field.
+func (x *BroadcastSeriesAuthorScopedUpdateOne) SetTokenName(v string) *BroadcastSeriesAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesAuthorUpdateOne) { b.SetTokenName(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesAuthorScopedUpdateOne_SetTokenName = ent.RoleStep
+
+// ClearTokenName clears the value of the "token_name" field.
+func (x *BroadcastSeriesAuthorScopedUpdateOne) ClearTokenName() *BroadcastSeriesAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesAuthorUpdateOne) { b.ClearTokenName() })
+	return x
+}
+
+const RoleOf_BroadcastSeriesAuthorScopedUpdateOne_ClearTokenName = ent.RoleStep
+
+// SetClientName sets the "client_name" field.
+func (x *BroadcastSeriesAuthorScopedUpdateOne) SetClientName(v string) *BroadcastSeriesAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesAuthorUpdateOne) { b.SetClientName(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesAuthorScopedUpdateOne_SetClientName = ent.RoleStep
+
+// ClearClientName clears the value of the "client_name" field.
+func (x *BroadcastSeriesAuthorScopedUpdateOne) ClearClientName() *BroadcastSeriesAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesAuthorUpdateOne) { b.ClearClientName() })
+	return x
+}
+
+const RoleOf_BroadcastSeriesAuthorScopedUpdateOne_ClearClientName = ent.RoleStep
+
+// SetClientHost sets the "client_host" field.
+func (x *BroadcastSeriesAuthorScopedUpdateOne) SetClientHost(v string) *BroadcastSeriesAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesAuthorUpdateOne) { b.SetClientHost(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesAuthorScopedUpdateOne_SetClientHost = ent.RoleStep
+
+// ClearClientHost clears the value of the "client_host" field.
+func (x *BroadcastSeriesAuthorScopedUpdateOne) ClearClientHost() *BroadcastSeriesAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesAuthorUpdateOne) { b.ClearClientHost() })
+	return x
+}
+
+const RoleOf_BroadcastSeriesAuthorScopedUpdateOne_ClearClientHost = ent.RoleStep
+
+// SetApprovedAt sets the "approved_at" field.
+func (x *BroadcastSeriesAuthorScopedUpdateOne) SetApprovedAt(v time.Time) *BroadcastSeriesAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesAuthorUpdateOne) { b.SetApprovedAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesAuthorScopedUpdateOne_SetApprovedAt = ent.RoleStep
+
+const SetsState_BroadcastSeriesAuthorScopedUpdateOne_SetApprovedAt = "ApprovedAt"
+
+// ClearApprovedAt clears the value of the "approved_at" field.
+func (x *BroadcastSeriesAuthorScopedUpdateOne) ClearApprovedAt() *BroadcastSeriesAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesAuthorUpdateOne) { b.ClearApprovedAt() })
+	return x
+}
+
+const RoleOf_BroadcastSeriesAuthorScopedUpdateOne_ClearApprovedAt = ent.RoleStep
+
+const ClearsState_BroadcastSeriesAuthorScopedUpdateOne_ClearApprovedAt = "ApprovedAt"
+
+// SetUser sets the "user" edge to the User entity.
+func (x *BroadcastSeriesAuthorScopedUpdateOne) SetUser(v *ent.User) *BroadcastSeriesAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesAuthorUpdateOne) { b.SetUser(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesAuthorScopedUpdateOne_SetUser = ent.RoleStep
+
+// ClearUser clears the "user" edge to the User entity.
+func (x *BroadcastSeriesAuthorScopedUpdateOne) ClearUser() *BroadcastSeriesAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesAuthorUpdateOne) { b.ClearUser() })
+	return x
+}
+
+const RoleOf_BroadcastSeriesAuthorScopedUpdateOne_ClearUser = ent.RoleStep
+
+// SetToken sets the "token" edge to the APIToken entity.
+func (x *BroadcastSeriesAuthorScopedUpdateOne) SetToken(v *ent.APIToken) *BroadcastSeriesAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesAuthorUpdateOne) { b.SetToken(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesAuthorScopedUpdateOne_SetToken = ent.RoleStep
+
+// ClearToken clears the "token" edge to the APIToken entity.
+func (x *BroadcastSeriesAuthorScopedUpdateOne) ClearToken() *BroadcastSeriesAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesAuthorUpdateOne) { b.ClearToken() })
+	return x
+}
+
+const RoleOf_BroadcastSeriesAuthorScopedUpdateOne_ClearToken = ent.RoleStep
+
+// Save updates the BroadcastSeriesAuthor.
+func (x *BroadcastSeriesAuthorScopedUpdateOne) Save(ctx context.Context) (*ent.BroadcastSeriesAuthor, error) {
+	return x.save(ctx, "update", skipUnchanged)
+}
+
+// build makes the ent update on the client of s.
+func (x *BroadcastSeriesAuthorScopedUpdateOne) build(s *Scoped) *ent.BroadcastSeriesAuthorUpdateOne {
+	b := s.c.BroadcastSeriesAuthor.UpdateOneID(x.id).Where(s.inBroadcastSeriesAuthor(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// save is Save under a verb, doing with an unchanged row what unchanged says.
+func (x *BroadcastSeriesAuthorScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*ent.BroadcastSeriesAuthor, error) {
+	where := x.s.inBroadcastSeriesAuthor(x.where...)
+	var updated *ent.BroadcastSeriesAuthor
+	err := x.s.writeBroadcastSeriesAuthor(ctx, verb, append([]predicate.BroadcastSeriesAuthor{broadcastseriesauthor.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[ent.BroadcastSeriesAuthor], error) {
+		b := x.build(s)
+		var err error
+		updated, err = b.Save(ctx)
+		err = s.refusedParentsBroadcastSeriesAuthor(ctx, err, b.Mutation())
+		return wrote[ent.BroadcastSeriesAuthor]{rows: []*ent.BroadcastSeriesAuthor{updated}}, err
+	})
+	return written(updated, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *BroadcastSeriesAuthorScopedUpdateOne) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_BroadcastSeriesAuthorScopedUpdateOne       = ent.TypeScopedUpdate
+	EntityOf_BroadcastSeriesAuthorScopedUpdateOne     = "BroadcastSeriesAuthor"
+	RoleOf_BroadcastSeriesAuthorScopedUpdateOne_Where = ent.RoleStep
+	RoleOf_BroadcastSeriesAuthorScopedUpdateOne_Save  = ent.RoleStep
+	RoleOf_BroadcastSeriesAuthorScopedUpdateOne_Exec  = ent.RoleStep
+)
+
+// BroadcastSeriesAuthorScopedUpdate is a conditional bulk update of one Workspace: it keeps its predicates and
+// what its setters and modifiers set, and builds the ent update on the client the update runs on.
+type BroadcastSeriesAuthorScopedUpdate struct {
+	s     *Scoped
+	where []predicate.BroadcastSeriesAuthor
+	set   []func(*ent.BroadcastSeriesAuthorUpdate)
+	// modErr is set when a Modify modifier tried to assign workspace_id.
+	modErr error
+}
+
+// Update updates the BroadcastSeriesAuthor entities of the Workspace that match the predicates.
+func (t *BroadcastSeriesAuthorScoped) Update() *BroadcastSeriesAuthorScopedUpdate {
+	return &BroadcastSeriesAuthorScopedUpdate{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *BroadcastSeriesAuthorScopedUpdate) Where(ps ...predicate.BroadcastSeriesAuthor) *BroadcastSeriesAuthorScopedUpdate {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// Modify adds a statement modifier for computed assignments the typed setters cannot
+// express (SET col = LEAST(col + ..., ...)). A modifier gets assignment-only access
+// (ScopedAssign), so it cannot widen the Workspace predicate; an assignment to
+// workspace_id is refused: each modifier is probed against a scratch statement here, and
+// Save fails with ErrWorkspaceAssign.
+func (x *BroadcastSeriesAuthorScopedUpdate) Modify(modifiers ...func(a *ScopedAssign)) *BroadcastSeriesAuthorScopedUpdate {
+	for _, m := range modifiers {
+		probe := &ScopedAssign{u: sql.Update(broadcastseriesauthor.Table)}
+		m(probe)
+		if probe.workspace {
+			x.modErr = ErrWorkspaceAssign
+		}
+		x.set = append(x.set, func(b *ent.BroadcastSeriesAuthorUpdate) {
+			b.Modify(func(u *sql.UpdateBuilder) { m(&ScopedAssign{u: u}) })
+		})
+	}
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *BroadcastSeriesAuthorScopedUpdate) SetUpdatedAt(v time.Time) *BroadcastSeriesAuthorScopedUpdate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesAuthorUpdate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesAuthorScopedUpdate_SetUpdatedAt = ent.RoleStep
+
+// SetUserID sets the "user_id" field.
+func (x *BroadcastSeriesAuthorScopedUpdate) SetUserID(v int64) *BroadcastSeriesAuthorScopedUpdate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesAuthorUpdate) { b.SetUserID(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesAuthorScopedUpdate_SetUserID = ent.RoleStep
+
+// ClearUserID clears the value of the "user_id" field.
+func (x *BroadcastSeriesAuthorScopedUpdate) ClearUserID() *BroadcastSeriesAuthorScopedUpdate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesAuthorUpdate) { b.ClearUserID() })
+	return x
+}
+
+const RoleOf_BroadcastSeriesAuthorScopedUpdate_ClearUserID = ent.RoleStep
+
+// SetUserName sets the "user_name" field.
+func (x *BroadcastSeriesAuthorScopedUpdate) SetUserName(v string) *BroadcastSeriesAuthorScopedUpdate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesAuthorUpdate) { b.SetUserName(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesAuthorScopedUpdate_SetUserName = ent.RoleStep
+
+// ClearUserName clears the value of the "user_name" field.
+func (x *BroadcastSeriesAuthorScopedUpdate) ClearUserName() *BroadcastSeriesAuthorScopedUpdate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesAuthorUpdate) { b.ClearUserName() })
+	return x
+}
+
+const RoleOf_BroadcastSeriesAuthorScopedUpdate_ClearUserName = ent.RoleStep
+
+// SetTokenID sets the "token_id" field.
+func (x *BroadcastSeriesAuthorScopedUpdate) SetTokenID(v int64) *BroadcastSeriesAuthorScopedUpdate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesAuthorUpdate) { b.SetTokenID(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesAuthorScopedUpdate_SetTokenID = ent.RoleStep
+
+// ClearTokenID clears the value of the "token_id" field.
+func (x *BroadcastSeriesAuthorScopedUpdate) ClearTokenID() *BroadcastSeriesAuthorScopedUpdate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesAuthorUpdate) { b.ClearTokenID() })
+	return x
+}
+
+const RoleOf_BroadcastSeriesAuthorScopedUpdate_ClearTokenID = ent.RoleStep
+
+// SetTokenName sets the "token_name" field.
+func (x *BroadcastSeriesAuthorScopedUpdate) SetTokenName(v string) *BroadcastSeriesAuthorScopedUpdate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesAuthorUpdate) { b.SetTokenName(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesAuthorScopedUpdate_SetTokenName = ent.RoleStep
+
+// ClearTokenName clears the value of the "token_name" field.
+func (x *BroadcastSeriesAuthorScopedUpdate) ClearTokenName() *BroadcastSeriesAuthorScopedUpdate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesAuthorUpdate) { b.ClearTokenName() })
+	return x
+}
+
+const RoleOf_BroadcastSeriesAuthorScopedUpdate_ClearTokenName = ent.RoleStep
+
+// SetClientName sets the "client_name" field.
+func (x *BroadcastSeriesAuthorScopedUpdate) SetClientName(v string) *BroadcastSeriesAuthorScopedUpdate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesAuthorUpdate) { b.SetClientName(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesAuthorScopedUpdate_SetClientName = ent.RoleStep
+
+// ClearClientName clears the value of the "client_name" field.
+func (x *BroadcastSeriesAuthorScopedUpdate) ClearClientName() *BroadcastSeriesAuthorScopedUpdate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesAuthorUpdate) { b.ClearClientName() })
+	return x
+}
+
+const RoleOf_BroadcastSeriesAuthorScopedUpdate_ClearClientName = ent.RoleStep
+
+// SetClientHost sets the "client_host" field.
+func (x *BroadcastSeriesAuthorScopedUpdate) SetClientHost(v string) *BroadcastSeriesAuthorScopedUpdate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesAuthorUpdate) { b.SetClientHost(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesAuthorScopedUpdate_SetClientHost = ent.RoleStep
+
+// ClearClientHost clears the value of the "client_host" field.
+func (x *BroadcastSeriesAuthorScopedUpdate) ClearClientHost() *BroadcastSeriesAuthorScopedUpdate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesAuthorUpdate) { b.ClearClientHost() })
+	return x
+}
+
+const RoleOf_BroadcastSeriesAuthorScopedUpdate_ClearClientHost = ent.RoleStep
+
+// SetApprovedAt sets the "approved_at" field.
+func (x *BroadcastSeriesAuthorScopedUpdate) SetApprovedAt(v time.Time) *BroadcastSeriesAuthorScopedUpdate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesAuthorUpdate) { b.SetApprovedAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesAuthorScopedUpdate_SetApprovedAt = ent.RoleStep
+
+const SetsState_BroadcastSeriesAuthorScopedUpdate_SetApprovedAt = "ApprovedAt"
+
+// ClearApprovedAt clears the value of the "approved_at" field.
+func (x *BroadcastSeriesAuthorScopedUpdate) ClearApprovedAt() *BroadcastSeriesAuthorScopedUpdate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesAuthorUpdate) { b.ClearApprovedAt() })
+	return x
+}
+
+const RoleOf_BroadcastSeriesAuthorScopedUpdate_ClearApprovedAt = ent.RoleStep
+
+const ClearsState_BroadcastSeriesAuthorScopedUpdate_ClearApprovedAt = "ApprovedAt"
+
+// SetUser sets the "user" edge to the User entity.
+func (x *BroadcastSeriesAuthorScopedUpdate) SetUser(v *ent.User) *BroadcastSeriesAuthorScopedUpdate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesAuthorUpdate) { b.SetUser(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesAuthorScopedUpdate_SetUser = ent.RoleStep
+
+// ClearUser clears the "user" edge to the User entity.
+func (x *BroadcastSeriesAuthorScopedUpdate) ClearUser() *BroadcastSeriesAuthorScopedUpdate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesAuthorUpdate) { b.ClearUser() })
+	return x
+}
+
+const RoleOf_BroadcastSeriesAuthorScopedUpdate_ClearUser = ent.RoleStep
+
+// SetToken sets the "token" edge to the APIToken entity.
+func (x *BroadcastSeriesAuthorScopedUpdate) SetToken(v *ent.APIToken) *BroadcastSeriesAuthorScopedUpdate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesAuthorUpdate) { b.SetToken(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesAuthorScopedUpdate_SetToken = ent.RoleStep
+
+// ClearToken clears the "token" edge to the APIToken entity.
+func (x *BroadcastSeriesAuthorScopedUpdate) ClearToken() *BroadcastSeriesAuthorScopedUpdate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesAuthorUpdate) { b.ClearToken() })
+	return x
+}
+
+const RoleOf_BroadcastSeriesAuthorScopedUpdate_ClearToken = ent.RoleStep
+
+// build makes the ent update on the client of s.
+func (x *BroadcastSeriesAuthorScopedUpdate) build(s *Scoped) *ent.BroadcastSeriesAuthorUpdate {
+	b := s.c.BroadcastSeriesAuthor.Update().Where(s.inBroadcastSeriesAuthor(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// Save updates the rows and
+// returns how many changed.
+func (x *BroadcastSeriesAuthorScopedUpdate) Save(ctx context.Context) (int, error) {
+	if x.modErr != nil {
+		return 0, x.modErr
+	}
+	where := x.s.inBroadcastSeriesAuthor(x.where...)
+	var n int
+	err := x.s.writeBroadcastSeriesAuthor(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[ent.BroadcastSeriesAuthor], error) {
+		b := x.build(s)
+		var err error
+		n, err = b.Save(ctx)
+		err = s.refusedParentsBroadcastSeriesAuthor(ctx, err, b.Mutation())
+		return wrote[ent.BroadcastSeriesAuthor]{}, err
+	})
+	return written(n, err)
+}
+
+// Exec is like Save, discarding the count.
+func (x *BroadcastSeriesAuthorScopedUpdate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_BroadcastSeriesAuthorScopedUpdate        = ent.TypeScopedUpdate
+	EntityOf_BroadcastSeriesAuthorScopedUpdate      = "BroadcastSeriesAuthor"
+	RoleOf_BroadcastSeriesAuthorScopedUpdate_Where  = ent.RoleStep
+	RoleOf_BroadcastSeriesAuthorScopedUpdate_Modify = ent.RoleStep
+	RoleOf_BroadcastSeriesAuthorScopedUpdate_Save   = ent.RoleStep
+	RoleOf_BroadcastSeriesAuthorScopedUpdate_Exec   = ent.RoleStep
+)
+
+// BroadcastSeriesCursorScoped reaches BroadcastSeriesCursor entities of one Workspace.
+type BroadcastSeriesCursorScoped struct{ s *Scoped }
+
+// BroadcastSeriesCursor returns the BroadcastSeriesCursor entities of the Workspace.
+func (s *Scoped) BroadcastSeriesCursor() *BroadcastSeriesCursorScoped {
+	return &BroadcastSeriesCursorScoped{s: s}
+}
+
+const (
+	TypeOf_BroadcastSeriesCursorScoped             = ent.TypeWrapper
+	EntityOf_BroadcastSeriesCursorScoped           = "BroadcastSeriesCursor"
+	RoleOf_Scoped_BroadcastSeriesCursor            = ent.RoleNone
+	RoleOf_BroadcastSeriesCursorScoped_Query       = ent.RoleRead
+	RoleOf_BroadcastSeriesCursorScoped_Get         = ent.RoleRead
+	RoleOf_BroadcastSeriesCursorScoped_DeleteOneID = ent.RoleStart
+	RoleOf_BroadcastSeriesCursorScoped_UpdateOneID = ent.RoleStart
+	RoleOf_BroadcastSeriesCursorScoped_Delete      = ent.RoleStart
+	RoleOf_BroadcastSeriesCursorScoped_Create      = ent.RoleStart
+	RoleOf_BroadcastSeriesCursorScoped_CreateBulk  = ent.RoleStart
+	RoleOf_BroadcastSeriesCursorScoped_Update      = ent.RoleStart
+)
+
+// inBroadcastSeriesCursor confines predicates of BroadcastSeriesCursor rows to the Workspace of s: every read and write of
+// them goes through it.
+func (s *Scoped) inBroadcastSeriesCursor(ps ...predicate.BroadcastSeriesCursor) []predicate.BroadcastSeriesCursor {
+	return append([]predicate.BroadcastSeriesCursor{broadcastseriescursor.WorkspaceID(s.ws)}, ps...)
+}
+
+// Query returns a BroadcastSeriesCursor query already confined to the Workspace.
+func (t *BroadcastSeriesCursorScoped) Query() *ent.BroadcastSeriesCursorQuery {
+	return t.s.c.BroadcastSeriesCursor.Query().Where(t.s.inBroadcastSeriesCursor()...)
+}
+
+// Get returns the BroadcastSeriesCursor with the id; a row of another Workspace is not found.
+func (t *BroadcastSeriesCursorScoped) Get(ctx context.Context, id int64) (*ent.BroadcastSeriesCursor, error) {
+	return t.Query().Where(broadcastseriescursor.ID(id)).Only(ctx)
+}
+
+// writeBroadcastSeriesCursor runs a write of BroadcastSeriesCursor rows: run builds it on the client of the scope it is
+// given and executes it, and reaches no other client. The
+// entity is not audited, so run gets the scope itself.
+func (s *Scoped) writeBroadcastSeriesCursor(ctx context.Context, verb string, where []predicate.BroadcastSeriesCursor, unchanged unchangedRows, run func(s *Scoped) (wrote[ent.BroadcastSeriesCursor], error)) error {
+	return refusedReference(s.unrefusedWriteBroadcastSeriesCursor(ctx, verb, where, unchanged, run), "BroadcastSeriesCursor")
+}
+
+// refusedParentsBroadcastSeriesCursor is err as ErrNotInWorkspace, naming the edge and the entity, when a write of
+// BroadcastSeriesCursor rows set an edge whose key is a column of the target's table (the write sets that column on
+// the target's rows) and ent refused it as a constraint error: ent counts the rows it updated against
+// the targets it was given, and a target that is missing, or in another Workspace, or already taken,
+// updates none. The database's key, which refuses the same reference of an edge the row owns, is not
+// asked here; the targets are read again only after the write has failed, in the Workspace.
+func (s *Scoped) refusedParentsBroadcastSeriesCursor(ctx context.Context, err error, ms ...*ent.BroadcastSeriesCursorMutation) error {
+	if err == nil || !ent.IsConstraintError(err) {
+		return err
+	}
+	return err
+}
+
+// unrefusedWriteBroadcastSeriesCursor is writeBroadcastSeriesCursor before the database's refusal of a reference is read.
+func (s *Scoped) unrefusedWriteBroadcastSeriesCursor(ctx context.Context, verb string, where []predicate.BroadcastSeriesCursor, unchanged unchangedRows, run func(s *Scoped) (wrote[ent.BroadcastSeriesCursor], error)) error {
+	_, err := run(s)
+	return err
+}
+
+// BroadcastSeriesCursorScopedDeleteOne deletes one BroadcastSeriesCursor: it keeps the row's id and its fences, and builds the
+// ent delete on the client the delete runs on.
+type BroadcastSeriesCursorScopedDeleteOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.BroadcastSeriesCursor
+}
+
+// DeleteOneID deletes the BroadcastSeriesCursor with the id; a row of another Workspace is not found.
+func (t *BroadcastSeriesCursorScoped) DeleteOneID(id int64) *BroadcastSeriesCursorScopedDeleteOne {
+	return &BroadcastSeriesCursorScopedDeleteOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *BroadcastSeriesCursorScopedDeleteOne) Where(ps ...predicate.BroadcastSeriesCursor) *BroadcastSeriesCursorScopedDeleteOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_BroadcastSeriesCursorScopedDeleteOne       = ent.TypeScopedDelete
+	EntityOf_BroadcastSeriesCursorScopedDeleteOne     = "BroadcastSeriesCursor"
+	RoleOf_BroadcastSeriesCursorScopedDeleteOne_Where = ent.RoleStep
+	RoleOf_BroadcastSeriesCursorScopedDeleteOne_Exec  = ent.RoleStep
+)
+
+// Exec deletes the row; a missing row is a NotFoundError.
+func (x *BroadcastSeriesCursorScopedDeleteOne) Exec(ctx context.Context) error {
+	where := x.s.inBroadcastSeriesCursor(x.where...)
+	return x.s.writeBroadcastSeriesCursor(ctx, "delete", append([]predicate.BroadcastSeriesCursor{broadcastseriescursor.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[ent.BroadcastSeriesCursor], error) {
+		return wrote[ent.BroadcastSeriesCursor]{gone: true}, s.c.BroadcastSeriesCursor.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	})
+}
+
+// BroadcastSeriesCursorScopedDelete deletes the BroadcastSeriesCursor rows of one Workspace that match its predicates, which it
+// keeps until the delete is built on the client it runs on.
+type BroadcastSeriesCursorScopedDelete struct {
+	s     *Scoped
+	where []predicate.BroadcastSeriesCursor
+}
+
+// Delete deletes the BroadcastSeriesCursor entities of the Workspace that match the predicates.
+func (t *BroadcastSeriesCursorScoped) Delete() *BroadcastSeriesCursorScopedDelete {
+	return &BroadcastSeriesCursorScopedDelete{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *BroadcastSeriesCursorScopedDelete) Where(ps ...predicate.BroadcastSeriesCursor) *BroadcastSeriesCursorScopedDelete {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_BroadcastSeriesCursorScopedDelete       = ent.TypeScopedDelete
+	EntityOf_BroadcastSeriesCursorScopedDelete     = "BroadcastSeriesCursor"
+	RoleOf_BroadcastSeriesCursorScopedDelete_Where = ent.RoleStep
+	RoleOf_BroadcastSeriesCursorScopedDelete_Exec  = ent.RoleStep
+)
+
+// Exec deletes the rows and returns how many were deleted.
+func (x *BroadcastSeriesCursorScopedDelete) Exec(ctx context.Context) (int, error) {
+	where := x.s.inBroadcastSeriesCursor(x.where...)
+	var n int
+	err := x.s.writeBroadcastSeriesCursor(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[ent.BroadcastSeriesCursor], error) {
+		var err error
+		n, err = s.c.BroadcastSeriesCursor.Delete().Where(where...).Exec(ctx)
+		return wrote[ent.BroadcastSeriesCursor]{}, err
+	})
+	return written(n, err)
+}
+
+// ---------------------------------------------------------------- create
+
+// BroadcastSeriesCursorScopedCreate creates a BroadcastSeriesCursor of one Workspace. It has no way to name a Workspace: it
+// keeps what its setters set and builds the ent create, in its Workspace, on the client the create
+// runs on.
+type BroadcastSeriesCursorScopedCreate struct {
+	s   *Scoped
+	set []func(*ent.BroadcastSeriesCursorCreate)
+}
+
+// Create starts a BroadcastSeriesCursor in the Workspace.
+func (t *BroadcastSeriesCursorScoped) Create() *BroadcastSeriesCursorScopedCreate {
+	return &BroadcastSeriesCursorScopedCreate{s: t.s}
+}
+
+// raw makes the ent create on the client of s, in its Workspace.
+func (x *BroadcastSeriesCursorScopedCreate) raw(s *Scoped) *ent.BroadcastSeriesCursorCreate {
+	b := s.c.BroadcastSeriesCursor.Create().SetWorkspaceID(s.ws)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// build makes the ent create on the client of s.
+func (x *BroadcastSeriesCursorScopedCreate) build(s *Scoped) *ent.BroadcastSeriesCursorCreate {
+	return x.raw(s)
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (x *BroadcastSeriesCursorScopedCreate) SetCreatedAt(v time.Time) *BroadcastSeriesCursorScopedCreate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesCursorCreate) { b.SetCreatedAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesCursorScopedCreate_SetCreatedAt = ent.RoleStep
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *BroadcastSeriesCursorScopedCreate) SetUpdatedAt(v time.Time) *BroadcastSeriesCursorScopedCreate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesCursorCreate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesCursorScopedCreate_SetUpdatedAt = ent.RoleStep
+
+// SetBroadcastSeriesID sets the "broadcast_series_id" field.
+func (x *BroadcastSeriesCursorScopedCreate) SetBroadcastSeriesID(v int64) *BroadcastSeriesCursorScopedCreate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesCursorCreate) { b.SetBroadcastSeriesID(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesCursorScopedCreate_SetBroadcastSeriesID = ent.RoleStep
+
+// SetDecidedThroughAt sets the "decided_through_at" field.
+func (x *BroadcastSeriesCursorScopedCreate) SetDecidedThroughAt(v time.Time) *BroadcastSeriesCursorScopedCreate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesCursorCreate) { b.SetDecidedThroughAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesCursorScopedCreate_SetDecidedThroughAt = ent.RoleStep
+
+// SetFeedUnreadableSince sets the "feed_unreadable_since" field.
+func (x *BroadcastSeriesCursorScopedCreate) SetFeedUnreadableSince(v time.Time) *BroadcastSeriesCursorScopedCreate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesCursorCreate) { b.SetFeedUnreadableSince(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesCursorScopedCreate_SetFeedUnreadableSince = ent.RoleStep
+
+// SetNillableFeedUnreadableSince sets the "feed_unreadable_since" field if the given value is not nil.
+func (x *BroadcastSeriesCursorScopedCreate) SetNillableFeedUnreadableSince(v *time.Time) *BroadcastSeriesCursorScopedCreate {
+	if v != nil {
+		x.SetFeedUnreadableSince(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastSeriesCursorScopedCreate_SetNillableFeedUnreadableSince = ent.RoleStep
+
+// SetFeedReadAt sets the "feed_read_at" field.
+func (x *BroadcastSeriesCursorScopedCreate) SetFeedReadAt(v time.Time) *BroadcastSeriesCursorScopedCreate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesCursorCreate) { b.SetFeedReadAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesCursorScopedCreate_SetFeedReadAt = ent.RoleStep
+
+// SetNillableFeedReadAt sets the "feed_read_at" field if the given value is not nil.
+func (x *BroadcastSeriesCursorScopedCreate) SetNillableFeedReadAt(v *time.Time) *BroadcastSeriesCursorScopedCreate {
+	if v != nil {
+		x.SetFeedReadAt(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastSeriesCursorScopedCreate_SetNillableFeedReadAt = ent.RoleStep
+
+// SetBroadcastSeries sets the "broadcast_series" edge to the BroadcastSeries entity.
+func (x *BroadcastSeriesCursorScopedCreate) SetBroadcastSeries(v *ent.BroadcastSeries) *BroadcastSeriesCursorScopedCreate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesCursorCreate) { b.SetBroadcastSeries(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesCursorScopedCreate_SetBroadcastSeries = ent.RoleStep
+
+const (
+	TypeOf_BroadcastSeriesCursorScopedCreate                        = ent.TypeScopedCreate
+	EntityOf_BroadcastSeriesCursorScopedCreate                      = "BroadcastSeriesCursor"
+	RoleOf_BroadcastSeriesCursorScopedCreate_Save                   = ent.RoleStep
+	RoleOf_BroadcastSeriesCursorScopedCreate_Exec                   = ent.RoleStep
+	RoleOf_BroadcastSeriesCursorScopedCreate_OnConflictColumns      = ent.RoleStart
+	RoleOf_BroadcastSeriesCursorScopedCreate_OnConflictColumnsWhere = ent.RoleStart
+)
+
+// Save creates the BroadcastSeriesCursor.
+func (x *BroadcastSeriesCursorScopedCreate) Save(ctx context.Context) (*ent.BroadcastSeriesCursor, error) {
+	var created *ent.BroadcastSeriesCursor
+	err := x.s.writeBroadcastSeriesCursor(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[ent.BroadcastSeriesCursor], error) {
+		b := x.build(s)
+		var err error
+		if created, err = b.Save(ctx); err != nil {
+			err = s.refusedParentsBroadcastSeriesCursor(ctx, err, b.Mutation())
+			return wrote[ent.BroadcastSeriesCursor]{}, err
+		}
+		return wrote[ent.BroadcastSeriesCursor]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *BroadcastSeriesCursorScopedCreate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+// ---------------------------------------------------------------- create bulk
+
+// BroadcastSeriesCursorScopedCreateBulk creates several BroadcastSeriesCursor entities of one Workspace at once.
+type BroadcastSeriesCursorScopedCreateBulk struct {
+	s  *Scoped
+	xs []*BroadcastSeriesCursorScopedCreate
+}
+
+// CreateBulk batches creates started on this Workspace.
+func (t *BroadcastSeriesCursorScoped) CreateBulk(xs ...*BroadcastSeriesCursorScopedCreate) *BroadcastSeriesCursorScopedCreateBulk {
+	return &BroadcastSeriesCursorScopedCreateBulk{s: t.s, xs: xs}
+}
+
+// refuseForeign refuses a create started on another Workspace's scope.
+func (b *BroadcastSeriesCursorScopedCreateBulk) refuseForeign() error {
+	for _, x := range b.xs {
+		if x.s.ws != b.s.ws {
+			return fmt.Errorf("BroadcastSeriesCursor: builder of another scope: %w", ErrNotInWorkspace)
+		}
+	}
+	return nil
+}
+
+// build makes the ent bulk create on the client of s, every create of it in the Workspace, and
+// returns those creates with it.
+func (b *BroadcastSeriesCursorScopedCreateBulk) build(s *Scoped) (*ent.BroadcastSeriesCursorCreateBulk, []*ent.BroadcastSeriesCursorCreate) {
+	builders := make([]*ent.BroadcastSeriesCursorCreate, len(b.xs))
+	for i, x := range b.xs {
+		builders[i] = x.raw(s)
+	}
+	return s.c.BroadcastSeriesCursor.CreateBulk(builders...), builders
+}
+
+// Save creates the BroadcastSeriesCursor entities.
+func (b *BroadcastSeriesCursorScopedCreateBulk) Save(ctx context.Context) ([]*ent.BroadcastSeriesCursor, error) {
+	if err := b.refuseForeign(); err != nil {
+		return nil, err
+	}
+	var created []*ent.BroadcastSeriesCursor
+	err := b.s.writeBroadcastSeriesCursor(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[ent.BroadcastSeriesCursor], error) {
+		raw, builders := b.build(s)
+		var err error
+		if created, err = raw.Save(ctx); err != nil {
+			err = s.refusedParentsBroadcastSeriesCursor(ctx, err, bulkMutations(builders)...)
+			return wrote[ent.BroadcastSeriesCursor]{}, err
+		}
+		return wrote[ent.BroadcastSeriesCursor]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entities.
+func (b *BroadcastSeriesCursorScopedCreateBulk) Exec(ctx context.Context) error {
+	_, err := b.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_BroadcastSeriesCursorScopedCreateBulk                        = ent.TypeScopedCreate
+	EntityOf_BroadcastSeriesCursorScopedCreateBulk                      = "BroadcastSeriesCursor"
+	RoleOf_BroadcastSeriesCursorScopedCreateBulk_Save                   = ent.RoleStep
+	RoleOf_BroadcastSeriesCursorScopedCreateBulk_Exec                   = ent.RoleStep
+	RoleOf_BroadcastSeriesCursorScopedCreateBulk_OnConflictColumns      = ent.RoleStart
+	RoleOf_BroadcastSeriesCursorScopedCreateBulk_OnConflictColumnsWhere = ent.RoleStart
+)
+
+// ---------------------------------------------------------------- upsert
+
+// BroadcastSeriesCursorScopedUpsert is the "ON CONFLICT ... DO UPDATE" setter. It cannot move a row to
+// another Workspace or point a reference at another Workspace's row: the composite keys refuse it.
+type BroadcastSeriesCursorScopedUpsert struct{ u *sql.UpdateSet }
+
+const (
+	TypeOf_BroadcastSeriesCursorScopedUpsert   = ent.TypeScopedUpsert
+	EntityOf_BroadcastSeriesCursorScopedUpsert = "BroadcastSeriesCursor"
+)
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *BroadcastSeriesCursorScopedUpsert) SetUpdatedAt(v time.Time) *BroadcastSeriesCursorScopedUpsert {
+	u.u.Set(broadcastseriescursor.FieldUpdatedAt, v)
+	return u
+}
+
+const RoleOf_BroadcastSeriesCursorScopedUpsert_SetUpdatedAt = ent.RoleStep
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *BroadcastSeriesCursorScopedUpsert) UpdateUpdatedAt() *BroadcastSeriesCursorScopedUpsert {
+	u.u.SetExcluded(broadcastseriescursor.FieldUpdatedAt)
+	return u
+}
+
+const RoleOf_BroadcastSeriesCursorScopedUpsert_UpdateUpdatedAt = ent.RoleStep
+
+// SetDecidedThroughAt sets the "decided_through_at" field.
+func (u *BroadcastSeriesCursorScopedUpsert) SetDecidedThroughAt(v time.Time) *BroadcastSeriesCursorScopedUpsert {
+	u.u.Set(broadcastseriescursor.FieldDecidedThroughAt, v)
+	return u
+}
+
+const RoleOf_BroadcastSeriesCursorScopedUpsert_SetDecidedThroughAt = ent.RoleStep
+
+const SetsState_BroadcastSeriesCursorScopedUpsert_SetDecidedThroughAt = "DecidedThroughAt"
+
+// UpdateDecidedThroughAt sets the "decided_through_at" field to the value that was provided on create.
+func (u *BroadcastSeriesCursorScopedUpsert) UpdateDecidedThroughAt() *BroadcastSeriesCursorScopedUpsert {
+	u.u.SetExcluded(broadcastseriescursor.FieldDecidedThroughAt)
+	return u
+}
+
+const RoleOf_BroadcastSeriesCursorScopedUpsert_UpdateDecidedThroughAt = ent.RoleStep
+
+const SetsState_BroadcastSeriesCursorScopedUpsert_UpdateDecidedThroughAt = "DecidedThroughAt"
+
+// SetFeedUnreadableSince sets the "feed_unreadable_since" field.
+func (u *BroadcastSeriesCursorScopedUpsert) SetFeedUnreadableSince(v time.Time) *BroadcastSeriesCursorScopedUpsert {
+	u.u.Set(broadcastseriescursor.FieldFeedUnreadableSince, v)
+	return u
+}
+
+const RoleOf_BroadcastSeriesCursorScopedUpsert_SetFeedUnreadableSince = ent.RoleStep
+
+// UpdateFeedUnreadableSince sets the "feed_unreadable_since" field to the value that was provided on create.
+func (u *BroadcastSeriesCursorScopedUpsert) UpdateFeedUnreadableSince() *BroadcastSeriesCursorScopedUpsert {
+	u.u.SetExcluded(broadcastseriescursor.FieldFeedUnreadableSince)
+	return u
+}
+
+const RoleOf_BroadcastSeriesCursorScopedUpsert_UpdateFeedUnreadableSince = ent.RoleStep
+
+// ClearFeedUnreadableSince clears the value of the "feed_unreadable_since" field.
+func (u *BroadcastSeriesCursorScopedUpsert) ClearFeedUnreadableSince() *BroadcastSeriesCursorScopedUpsert {
+	u.u.SetNull(broadcastseriescursor.FieldFeedUnreadableSince)
+	return u
+}
+
+const RoleOf_BroadcastSeriesCursorScopedUpsert_ClearFeedUnreadableSince = ent.RoleStep
+
+// SetFeedReadAt sets the "feed_read_at" field.
+func (u *BroadcastSeriesCursorScopedUpsert) SetFeedReadAt(v time.Time) *BroadcastSeriesCursorScopedUpsert {
+	u.u.Set(broadcastseriescursor.FieldFeedReadAt, v)
+	return u
+}
+
+const RoleOf_BroadcastSeriesCursorScopedUpsert_SetFeedReadAt = ent.RoleStep
+
+// UpdateFeedReadAt sets the "feed_read_at" field to the value that was provided on create.
+func (u *BroadcastSeriesCursorScopedUpsert) UpdateFeedReadAt() *BroadcastSeriesCursorScopedUpsert {
+	u.u.SetExcluded(broadcastseriescursor.FieldFeedReadAt)
+	return u
+}
+
+const RoleOf_BroadcastSeriesCursorScopedUpsert_UpdateFeedReadAt = ent.RoleStep
+
+// ClearFeedReadAt clears the value of the "feed_read_at" field.
+func (u *BroadcastSeriesCursorScopedUpsert) ClearFeedReadAt() *BroadcastSeriesCursorScopedUpsert {
+	u.u.SetNull(broadcastseriescursor.FieldFeedReadAt)
+	return u
+}
+
+const RoleOf_BroadcastSeriesCursorScopedUpsert_ClearFeedReadAt = ent.RoleStep
+
+// BroadcastSeriesCursorScopedUpsertOne is the "upsert" of one BroadcastSeriesCursor: the create it was started on, which a setter
+// called later still changes, and what to do on a conflict.
+type BroadcastSeriesCursorScopedUpsertOne struct {
+	x        *BroadcastSeriesCursorScopedCreate
+	conflict []sql.ConflictOption
+	set      []func(*ent.BroadcastSeriesCursorUpsertOne)
+}
+
+const (
+	TypeOf_BroadcastSeriesCursorScopedUpsertOne                 = ent.TypeScopedUpsert
+	EntityOf_BroadcastSeriesCursorScopedUpsertOne               = "BroadcastSeriesCursor"
+	RoleOf_BroadcastSeriesCursorScopedUpsertOne_UpdateNewValues = ent.RoleStep
+	RoleOf_BroadcastSeriesCursorScopedUpsertOne_Ignore          = ent.RoleStep
+	RoleOf_BroadcastSeriesCursorScopedUpsertOne_DoNothing       = ent.RoleStep
+	RoleOf_BroadcastSeriesCursorScopedUpsertOne_Update          = ent.RoleStep
+	RoleOf_BroadcastSeriesCursorScopedUpsertOne_Exec            = ent.RoleStep
+	RoleOf_BroadcastSeriesCursorScopedUpsertOne_ID              = ent.RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (x *BroadcastSeriesCursorScopedCreate) OnConflictColumns(columns ...string) *BroadcastSeriesCursorScopedUpsertOne {
+	return x.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (x *BroadcastSeriesCursorScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *BroadcastSeriesCursorScopedUpsertOne {
+	return &BroadcastSeriesCursorScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *BroadcastSeriesCursorScopedUpsertOne) UpdateNewValues() *BroadcastSeriesCursorScopedUpsertOne {
+	u.set = append(u.set, func(r *ent.BroadcastSeriesCursorUpsertOne) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *BroadcastSeriesCursorScopedUpsertOne) Ignore() *BroadcastSeriesCursorScopedUpsertOne {
+	u.set = append(u.set, func(r *ent.BroadcastSeriesCursorUpsertOne) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *BroadcastSeriesCursorScopedUpsertOne) DoNothing() *BroadcastSeriesCursorScopedUpsertOne {
+	u.set = append(u.set, func(r *ent.BroadcastSeriesCursorUpsertOne) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *BroadcastSeriesCursorScopedUpsertOne) Update(set func(*BroadcastSeriesCursorScopedUpsert)) *BroadcastSeriesCursorScopedUpsertOne {
+	u.set = append(u.set, func(r *ent.BroadcastSeriesCursorUpsertOne) {
+		r.Update(func(s *ent.BroadcastSeriesCursorUpsert) { set(&BroadcastSeriesCursorScopedUpsert{u: s.UpdateSet}) })
+	})
+	return u
+}
+
+// build makes the ent upsert on the client of s.
+func (u *BroadcastSeriesCursorScopedUpsertOne) build(s *Scoped) (*ent.BroadcastSeriesCursorUpsertOne, *ent.BroadcastSeriesCursorMutation) {
+	b := u.x.build(s)
+	r := b.OnConflict(u.conflict...)
+	for _, set := range u.set {
+		set(r)
+	}
+	return r, b.Mutation()
+}
+
+// Exec executes the upsert.
+func (u *BroadcastSeriesCursorScopedUpsertOne) Exec(ctx context.Context) error {
+	_, err := u.ID(ctx)
+	return err
+}
+
+// ID is like Exec, returning the inserted or updated id.
+func (u *BroadcastSeriesCursorScopedUpsertOne) ID(ctx context.Context) (int64, error) {
+	var id int64
+	err := u.x.s.writeBroadcastSeriesCursor(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[ent.BroadcastSeriesCursor], error) {
+		r, m := u.build(s)
+		var err error
+		if id, err = r.ID(ctx); err != nil {
+			err = s.refusedParentsBroadcastSeriesCursor(ctx, err, m)
+			return wrote[ent.BroadcastSeriesCursor]{}, err
+		}
+		return wrote[ent.BroadcastSeriesCursor]{created: []int64{id}}, nil
+	})
+	return written(id, err)
+}
+
+// BroadcastSeriesCursorScopedUpsertBulk is the "upsert" of several BroadcastSeriesCursor entities.
+type BroadcastSeriesCursorScopedUpsertBulk struct {
+	b        *BroadcastSeriesCursorScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*ent.BroadcastSeriesCursorUpsertBulk)
+}
+
+const (
+	TypeOf_BroadcastSeriesCursorScopedUpsertBulk                 = ent.TypeScopedUpsert
+	EntityOf_BroadcastSeriesCursorScopedUpsertBulk               = "BroadcastSeriesCursor"
+	RoleOf_BroadcastSeriesCursorScopedUpsertBulk_UpdateNewValues = ent.RoleStep
+	RoleOf_BroadcastSeriesCursorScopedUpsertBulk_Ignore          = ent.RoleStep
+	RoleOf_BroadcastSeriesCursorScopedUpsertBulk_DoNothing       = ent.RoleStep
+	RoleOf_BroadcastSeriesCursorScopedUpsertBulk_Update          = ent.RoleStep
+	RoleOf_BroadcastSeriesCursorScopedUpsertBulk_Exec            = ent.RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (b *BroadcastSeriesCursorScopedCreateBulk) OnConflictColumns(columns ...string) *BroadcastSeriesCursorScopedUpsertBulk {
+	return b.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (b *BroadcastSeriesCursorScopedCreateBulk) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *BroadcastSeriesCursorScopedUpsertBulk {
+	return &BroadcastSeriesCursorScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, target)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *BroadcastSeriesCursorScopedUpsertBulk) UpdateNewValues() *BroadcastSeriesCursorScopedUpsertBulk {
+	u.set = append(u.set, func(r *ent.BroadcastSeriesCursorUpsertBulk) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *BroadcastSeriesCursorScopedUpsertBulk) Ignore() *BroadcastSeriesCursorScopedUpsertBulk {
+	u.set = append(u.set, func(r *ent.BroadcastSeriesCursorUpsertBulk) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *BroadcastSeriesCursorScopedUpsertBulk) DoNothing() *BroadcastSeriesCursorScopedUpsertBulk {
+	u.set = append(u.set, func(r *ent.BroadcastSeriesCursorUpsertBulk) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *BroadcastSeriesCursorScopedUpsertBulk) Update(set func(*BroadcastSeriesCursorScopedUpsert)) *BroadcastSeriesCursorScopedUpsertBulk {
+	u.set = append(u.set, func(r *ent.BroadcastSeriesCursorUpsertBulk) {
+		r.Update(func(s *ent.BroadcastSeriesCursorUpsert) { set(&BroadcastSeriesCursorScopedUpsert{u: s.UpdateSet}) })
+	})
+	return u
+}
+
+// Exec executes the upsert.
+func (u *BroadcastSeriesCursorScopedUpsertBulk) Exec(ctx context.Context) error {
+	if err := u.b.refuseForeign(); err != nil {
+		return err
+	}
+	return u.b.s.writeBroadcastSeriesCursor(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[ent.BroadcastSeriesCursor], error) {
+		raw, builders := u.b.build(s)
+		r := raw.OnConflict(u.conflict...)
+		for _, set := range u.set {
+			set(r)
+		}
+		return wrote[ent.BroadcastSeriesCursor]{}, s.refusedParentsBroadcastSeriesCursor(ctx, r.Exec(ctx), bulkMutations(builders)...)
+	})
+}
+
+// ---------------------------------------------------------------- update
+
+// BroadcastSeriesCursorScopedUpdateOne updates one BroadcastSeriesCursor. It has no way to move the row to another Workspace: it
+// keeps the row's id, its fences and what its setters set, and builds the ent update on the client
+// the update runs on.
+type BroadcastSeriesCursorScopedUpdateOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.BroadcastSeriesCursor
+	set   []func(*ent.BroadcastSeriesCursorUpdateOne)
+}
+
+// UpdateOneID updates the BroadcastSeriesCursor with the id; a row of another Workspace is not found.
+func (t *BroadcastSeriesCursorScoped) UpdateOneID(id int64) *BroadcastSeriesCursorScopedUpdateOne {
+	return &BroadcastSeriesCursorScopedUpdateOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *BroadcastSeriesCursorScopedUpdateOne) Where(ps ...predicate.BroadcastSeriesCursor) *BroadcastSeriesCursorScopedUpdateOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *BroadcastSeriesCursorScopedUpdateOne) SetUpdatedAt(v time.Time) *BroadcastSeriesCursorScopedUpdateOne {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesCursorUpdateOne) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesCursorScopedUpdateOne_SetUpdatedAt = ent.RoleStep
+
+// SetDecidedThroughAt sets the "decided_through_at" field.
+func (x *BroadcastSeriesCursorScopedUpdateOne) SetDecidedThroughAt(v time.Time) *BroadcastSeriesCursorScopedUpdateOne {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesCursorUpdateOne) { b.SetDecidedThroughAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesCursorScopedUpdateOne_SetDecidedThroughAt = ent.RoleStep
+
+const SetsState_BroadcastSeriesCursorScopedUpdateOne_SetDecidedThroughAt = "DecidedThroughAt"
+
+// SetFeedUnreadableSince sets the "feed_unreadable_since" field.
+func (x *BroadcastSeriesCursorScopedUpdateOne) SetFeedUnreadableSince(v time.Time) *BroadcastSeriesCursorScopedUpdateOne {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesCursorUpdateOne) { b.SetFeedUnreadableSince(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesCursorScopedUpdateOne_SetFeedUnreadableSince = ent.RoleStep
+
+// ClearFeedUnreadableSince clears the value of the "feed_unreadable_since" field.
+func (x *BroadcastSeriesCursorScopedUpdateOne) ClearFeedUnreadableSince() *BroadcastSeriesCursorScopedUpdateOne {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesCursorUpdateOne) { b.ClearFeedUnreadableSince() })
+	return x
+}
+
+const RoleOf_BroadcastSeriesCursorScopedUpdateOne_ClearFeedUnreadableSince = ent.RoleStep
+
+// SetFeedReadAt sets the "feed_read_at" field.
+func (x *BroadcastSeriesCursorScopedUpdateOne) SetFeedReadAt(v time.Time) *BroadcastSeriesCursorScopedUpdateOne {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesCursorUpdateOne) { b.SetFeedReadAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesCursorScopedUpdateOne_SetFeedReadAt = ent.RoleStep
+
+// ClearFeedReadAt clears the value of the "feed_read_at" field.
+func (x *BroadcastSeriesCursorScopedUpdateOne) ClearFeedReadAt() *BroadcastSeriesCursorScopedUpdateOne {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesCursorUpdateOne) { b.ClearFeedReadAt() })
+	return x
+}
+
+const RoleOf_BroadcastSeriesCursorScopedUpdateOne_ClearFeedReadAt = ent.RoleStep
+
+// Save updates the BroadcastSeriesCursor.
+func (x *BroadcastSeriesCursorScopedUpdateOne) Save(ctx context.Context) (*ent.BroadcastSeriesCursor, error) {
+	return x.save(ctx, "update", skipUnchanged)
+}
+
+// build makes the ent update on the client of s.
+func (x *BroadcastSeriesCursorScopedUpdateOne) build(s *Scoped) *ent.BroadcastSeriesCursorUpdateOne {
+	b := s.c.BroadcastSeriesCursor.UpdateOneID(x.id).Where(s.inBroadcastSeriesCursor(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// save is Save under a verb, doing with an unchanged row what unchanged says.
+func (x *BroadcastSeriesCursorScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*ent.BroadcastSeriesCursor, error) {
+	where := x.s.inBroadcastSeriesCursor(x.where...)
+	var updated *ent.BroadcastSeriesCursor
+	err := x.s.writeBroadcastSeriesCursor(ctx, verb, append([]predicate.BroadcastSeriesCursor{broadcastseriescursor.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[ent.BroadcastSeriesCursor], error) {
+		b := x.build(s)
+		var err error
+		updated, err = b.Save(ctx)
+		err = s.refusedParentsBroadcastSeriesCursor(ctx, err, b.Mutation())
+		return wrote[ent.BroadcastSeriesCursor]{rows: []*ent.BroadcastSeriesCursor{updated}}, err
+	})
+	return written(updated, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *BroadcastSeriesCursorScopedUpdateOne) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_BroadcastSeriesCursorScopedUpdateOne       = ent.TypeScopedUpdate
+	EntityOf_BroadcastSeriesCursorScopedUpdateOne     = "BroadcastSeriesCursor"
+	RoleOf_BroadcastSeriesCursorScopedUpdateOne_Where = ent.RoleStep
+	RoleOf_BroadcastSeriesCursorScopedUpdateOne_Save  = ent.RoleStep
+	RoleOf_BroadcastSeriesCursorScopedUpdateOne_Exec  = ent.RoleStep
+)
+
+// BroadcastSeriesCursorScopedUpdate is a conditional bulk update of one Workspace: it keeps its predicates and
+// what its setters and modifiers set, and builds the ent update on the client the update runs on.
+type BroadcastSeriesCursorScopedUpdate struct {
+	s     *Scoped
+	where []predicate.BroadcastSeriesCursor
+	set   []func(*ent.BroadcastSeriesCursorUpdate)
+	// modErr is set when a Modify modifier tried to assign workspace_id.
+	modErr error
+}
+
+// Update updates the BroadcastSeriesCursor entities of the Workspace that match the predicates.
+func (t *BroadcastSeriesCursorScoped) Update() *BroadcastSeriesCursorScopedUpdate {
+	return &BroadcastSeriesCursorScopedUpdate{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *BroadcastSeriesCursorScopedUpdate) Where(ps ...predicate.BroadcastSeriesCursor) *BroadcastSeriesCursorScopedUpdate {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// Modify adds a statement modifier for computed assignments the typed setters cannot
+// express (SET col = LEAST(col + ..., ...)). A modifier gets assignment-only access
+// (ScopedAssign), so it cannot widen the Workspace predicate; an assignment to
+// workspace_id is refused: each modifier is probed against a scratch statement here, and
+// Save fails with ErrWorkspaceAssign.
+func (x *BroadcastSeriesCursorScopedUpdate) Modify(modifiers ...func(a *ScopedAssign)) *BroadcastSeriesCursorScopedUpdate {
+	for _, m := range modifiers {
+		probe := &ScopedAssign{u: sql.Update(broadcastseriescursor.Table)}
+		m(probe)
+		if probe.workspace {
+			x.modErr = ErrWorkspaceAssign
+		}
+		x.set = append(x.set, func(b *ent.BroadcastSeriesCursorUpdate) {
+			b.Modify(func(u *sql.UpdateBuilder) { m(&ScopedAssign{u: u}) })
+		})
+	}
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *BroadcastSeriesCursorScopedUpdate) SetUpdatedAt(v time.Time) *BroadcastSeriesCursorScopedUpdate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesCursorUpdate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesCursorScopedUpdate_SetUpdatedAt = ent.RoleStep
+
+// SetDecidedThroughAt sets the "decided_through_at" field.
+func (x *BroadcastSeriesCursorScopedUpdate) SetDecidedThroughAt(v time.Time) *BroadcastSeriesCursorScopedUpdate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesCursorUpdate) { b.SetDecidedThroughAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesCursorScopedUpdate_SetDecidedThroughAt = ent.RoleStep
+
+const SetsState_BroadcastSeriesCursorScopedUpdate_SetDecidedThroughAt = "DecidedThroughAt"
+
+// SetFeedUnreadableSince sets the "feed_unreadable_since" field.
+func (x *BroadcastSeriesCursorScopedUpdate) SetFeedUnreadableSince(v time.Time) *BroadcastSeriesCursorScopedUpdate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesCursorUpdate) { b.SetFeedUnreadableSince(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesCursorScopedUpdate_SetFeedUnreadableSince = ent.RoleStep
+
+// ClearFeedUnreadableSince clears the value of the "feed_unreadable_since" field.
+func (x *BroadcastSeriesCursorScopedUpdate) ClearFeedUnreadableSince() *BroadcastSeriesCursorScopedUpdate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesCursorUpdate) { b.ClearFeedUnreadableSince() })
+	return x
+}
+
+const RoleOf_BroadcastSeriesCursorScopedUpdate_ClearFeedUnreadableSince = ent.RoleStep
+
+// SetFeedReadAt sets the "feed_read_at" field.
+func (x *BroadcastSeriesCursorScopedUpdate) SetFeedReadAt(v time.Time) *BroadcastSeriesCursorScopedUpdate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesCursorUpdate) { b.SetFeedReadAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesCursorScopedUpdate_SetFeedReadAt = ent.RoleStep
+
+// ClearFeedReadAt clears the value of the "feed_read_at" field.
+func (x *BroadcastSeriesCursorScopedUpdate) ClearFeedReadAt() *BroadcastSeriesCursorScopedUpdate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesCursorUpdate) { b.ClearFeedReadAt() })
+	return x
+}
+
+const RoleOf_BroadcastSeriesCursorScopedUpdate_ClearFeedReadAt = ent.RoleStep
+
+// build makes the ent update on the client of s.
+func (x *BroadcastSeriesCursorScopedUpdate) build(s *Scoped) *ent.BroadcastSeriesCursorUpdate {
+	b := s.c.BroadcastSeriesCursor.Update().Where(s.inBroadcastSeriesCursor(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// Save updates the rows and
+// returns how many changed.
+func (x *BroadcastSeriesCursorScopedUpdate) Save(ctx context.Context) (int, error) {
+	if x.modErr != nil {
+		return 0, x.modErr
+	}
+	where := x.s.inBroadcastSeriesCursor(x.where...)
+	var n int
+	err := x.s.writeBroadcastSeriesCursor(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[ent.BroadcastSeriesCursor], error) {
+		b := x.build(s)
+		var err error
+		n, err = b.Save(ctx)
+		err = s.refusedParentsBroadcastSeriesCursor(ctx, err, b.Mutation())
+		return wrote[ent.BroadcastSeriesCursor]{}, err
+	})
+	return written(n, err)
+}
+
+// Exec is like Save, discarding the count.
+func (x *BroadcastSeriesCursorScopedUpdate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_BroadcastSeriesCursorScopedUpdate        = ent.TypeScopedUpdate
+	EntityOf_BroadcastSeriesCursorScopedUpdate      = "BroadcastSeriesCursor"
+	RoleOf_BroadcastSeriesCursorScopedUpdate_Where  = ent.RoleStep
+	RoleOf_BroadcastSeriesCursorScopedUpdate_Modify = ent.RoleStep
+	RoleOf_BroadcastSeriesCursorScopedUpdate_Save   = ent.RoleStep
+	RoleOf_BroadcastSeriesCursorScopedUpdate_Exec   = ent.RoleStep
+)
+
+// BroadcastSeriesOccurrenceScoped reaches BroadcastSeriesOccurrence entities of one Workspace.
+type BroadcastSeriesOccurrenceScoped struct{ s *Scoped }
+
+// BroadcastSeriesOccurrence returns the BroadcastSeriesOccurrence entities of the Workspace.
+func (s *Scoped) BroadcastSeriesOccurrence() *BroadcastSeriesOccurrenceScoped {
+	return &BroadcastSeriesOccurrenceScoped{s: s}
+}
+
+const (
+	TypeOf_BroadcastSeriesOccurrenceScoped             = ent.TypeWrapper
+	EntityOf_BroadcastSeriesOccurrenceScoped           = "BroadcastSeriesOccurrence"
+	RoleOf_Scoped_BroadcastSeriesOccurrence            = ent.RoleNone
+	RoleOf_BroadcastSeriesOccurrenceScoped_Query       = ent.RoleRead
+	RoleOf_BroadcastSeriesOccurrenceScoped_Get         = ent.RoleRead
+	RoleOf_BroadcastSeriesOccurrenceScoped_DeleteOneID = ent.RoleStart
+	RoleOf_BroadcastSeriesOccurrenceScoped_UpdateOneID = ent.RoleStart
+	RoleOf_BroadcastSeriesOccurrenceScoped_Delete      = ent.RoleStart
+	RoleOf_BroadcastSeriesOccurrenceScoped_Create      = ent.RoleStart
+	RoleOf_BroadcastSeriesOccurrenceScoped_CreateBulk  = ent.RoleStart
+	RoleOf_BroadcastSeriesOccurrenceScoped_Update      = ent.RoleStart
+)
+
+// inBroadcastSeriesOccurrence confines predicates of BroadcastSeriesOccurrence rows to the Workspace of s: every read and write of
+// them goes through it.
+func (s *Scoped) inBroadcastSeriesOccurrence(ps ...predicate.BroadcastSeriesOccurrence) []predicate.BroadcastSeriesOccurrence {
+	return append([]predicate.BroadcastSeriesOccurrence{broadcastseriesoccurrence.WorkspaceID(s.ws)}, ps...)
+}
+
+// Query returns a BroadcastSeriesOccurrence query already confined to the Workspace.
+func (t *BroadcastSeriesOccurrenceScoped) Query() *ent.BroadcastSeriesOccurrenceQuery {
+	return t.s.c.BroadcastSeriesOccurrence.Query().Where(t.s.inBroadcastSeriesOccurrence()...)
+}
+
+// Get returns the BroadcastSeriesOccurrence with the id; a row of another Workspace is not found.
+func (t *BroadcastSeriesOccurrenceScoped) Get(ctx context.Context, id int64) (*ent.BroadcastSeriesOccurrence, error) {
+	return t.Query().Where(broadcastseriesoccurrence.ID(id)).Only(ctx)
+}
+
+// writeBroadcastSeriesOccurrence runs a write of BroadcastSeriesOccurrence rows: run builds it on the client of the scope it is
+// given and executes it, and reaches no other client. The
+// entity is not audited, so run gets the scope itself.
+func (s *Scoped) writeBroadcastSeriesOccurrence(ctx context.Context, verb string, where []predicate.BroadcastSeriesOccurrence, unchanged unchangedRows, run func(s *Scoped) (wrote[ent.BroadcastSeriesOccurrence], error)) error {
+	return refusedReference(s.unrefusedWriteBroadcastSeriesOccurrence(ctx, verb, where, unchanged, run), "BroadcastSeriesOccurrence")
+}
+
+// refusedParentsBroadcastSeriesOccurrence is err as ErrNotInWorkspace, naming the edge and the entity, when a write of
+// BroadcastSeriesOccurrence rows set an edge whose key is a column of the target's table (the write sets that column on
+// the target's rows) and ent refused it as a constraint error: ent counts the rows it updated against
+// the targets it was given, and a target that is missing, or in another Workspace, or already taken,
+// updates none. The database's key, which refuses the same reference of an edge the row owns, is not
+// asked here; the targets are read again only after the write has failed, in the Workspace.
+func (s *Scoped) refusedParentsBroadcastSeriesOccurrence(ctx context.Context, err error, ms ...*ent.BroadcastSeriesOccurrenceMutation) error {
+	if err == nil || !ent.IsConstraintError(err) {
+		return err
+	}
+	return err
+}
+
+// unrefusedWriteBroadcastSeriesOccurrence is writeBroadcastSeriesOccurrence before the database's refusal of a reference is read.
+func (s *Scoped) unrefusedWriteBroadcastSeriesOccurrence(ctx context.Context, verb string, where []predicate.BroadcastSeriesOccurrence, unchanged unchangedRows, run func(s *Scoped) (wrote[ent.BroadcastSeriesOccurrence], error)) error {
+	_, err := run(s)
+	return err
+}
+
+// BroadcastSeriesOccurrenceScopedDeleteOne deletes one BroadcastSeriesOccurrence: it keeps the row's id and its fences, and builds the
+// ent delete on the client the delete runs on.
+type BroadcastSeriesOccurrenceScopedDeleteOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.BroadcastSeriesOccurrence
+}
+
+// DeleteOneID deletes the BroadcastSeriesOccurrence with the id; a row of another Workspace is not found.
+func (t *BroadcastSeriesOccurrenceScoped) DeleteOneID(id int64) *BroadcastSeriesOccurrenceScopedDeleteOne {
+	return &BroadcastSeriesOccurrenceScopedDeleteOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *BroadcastSeriesOccurrenceScopedDeleteOne) Where(ps ...predicate.BroadcastSeriesOccurrence) *BroadcastSeriesOccurrenceScopedDeleteOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_BroadcastSeriesOccurrenceScopedDeleteOne       = ent.TypeScopedDelete
+	EntityOf_BroadcastSeriesOccurrenceScopedDeleteOne     = "BroadcastSeriesOccurrence"
+	RoleOf_BroadcastSeriesOccurrenceScopedDeleteOne_Where = ent.RoleStep
+	RoleOf_BroadcastSeriesOccurrenceScopedDeleteOne_Exec  = ent.RoleStep
+)
+
+// Exec deletes the row; a missing row is a NotFoundError.
+func (x *BroadcastSeriesOccurrenceScopedDeleteOne) Exec(ctx context.Context) error {
+	where := x.s.inBroadcastSeriesOccurrence(x.where...)
+	return x.s.writeBroadcastSeriesOccurrence(ctx, "delete", append([]predicate.BroadcastSeriesOccurrence{broadcastseriesoccurrence.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[ent.BroadcastSeriesOccurrence], error) {
+		return wrote[ent.BroadcastSeriesOccurrence]{gone: true}, s.c.BroadcastSeriesOccurrence.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	})
+}
+
+// BroadcastSeriesOccurrenceScopedDelete deletes the BroadcastSeriesOccurrence rows of one Workspace that match its predicates, which it
+// keeps until the delete is built on the client it runs on.
+type BroadcastSeriesOccurrenceScopedDelete struct {
+	s     *Scoped
+	where []predicate.BroadcastSeriesOccurrence
+}
+
+// Delete deletes the BroadcastSeriesOccurrence entities of the Workspace that match the predicates.
+func (t *BroadcastSeriesOccurrenceScoped) Delete() *BroadcastSeriesOccurrenceScopedDelete {
+	return &BroadcastSeriesOccurrenceScopedDelete{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *BroadcastSeriesOccurrenceScopedDelete) Where(ps ...predicate.BroadcastSeriesOccurrence) *BroadcastSeriesOccurrenceScopedDelete {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_BroadcastSeriesOccurrenceScopedDelete       = ent.TypeScopedDelete
+	EntityOf_BroadcastSeriesOccurrenceScopedDelete     = "BroadcastSeriesOccurrence"
+	RoleOf_BroadcastSeriesOccurrenceScopedDelete_Where = ent.RoleStep
+	RoleOf_BroadcastSeriesOccurrenceScopedDelete_Exec  = ent.RoleStep
+)
+
+// Exec deletes the rows and returns how many were deleted.
+func (x *BroadcastSeriesOccurrenceScopedDelete) Exec(ctx context.Context) (int, error) {
+	where := x.s.inBroadcastSeriesOccurrence(x.where...)
+	var n int
+	err := x.s.writeBroadcastSeriesOccurrence(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[ent.BroadcastSeriesOccurrence], error) {
+		var err error
+		n, err = s.c.BroadcastSeriesOccurrence.Delete().Where(where...).Exec(ctx)
+		return wrote[ent.BroadcastSeriesOccurrence]{}, err
+	})
+	return written(n, err)
+}
+
+// ---------------------------------------------------------------- create
+
+// BroadcastSeriesOccurrenceScopedCreate creates a BroadcastSeriesOccurrence of one Workspace. It has no way to name a Workspace: it
+// keeps what its setters set and builds the ent create, in its Workspace, on the client the create
+// runs on.
+type BroadcastSeriesOccurrenceScopedCreate struct {
+	s   *Scoped
+	set []func(*ent.BroadcastSeriesOccurrenceCreate)
+}
+
+// Create starts a BroadcastSeriesOccurrence in the Workspace.
+func (t *BroadcastSeriesOccurrenceScoped) Create() *BroadcastSeriesOccurrenceScopedCreate {
+	return &BroadcastSeriesOccurrenceScopedCreate{s: t.s}
+}
+
+// raw makes the ent create on the client of s, in its Workspace.
+func (x *BroadcastSeriesOccurrenceScopedCreate) raw(s *Scoped) *ent.BroadcastSeriesOccurrenceCreate {
+	b := s.c.BroadcastSeriesOccurrence.Create().SetWorkspaceID(s.ws)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// build makes the ent create on the client of s.
+func (x *BroadcastSeriesOccurrenceScopedCreate) build(s *Scoped) *ent.BroadcastSeriesOccurrenceCreate {
+	return x.raw(s)
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (x *BroadcastSeriesOccurrenceScopedCreate) SetCreatedAt(v time.Time) *BroadcastSeriesOccurrenceScopedCreate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesOccurrenceCreate) { b.SetCreatedAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesOccurrenceScopedCreate_SetCreatedAt = ent.RoleStep
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *BroadcastSeriesOccurrenceScopedCreate) SetUpdatedAt(v time.Time) *BroadcastSeriesOccurrenceScopedCreate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesOccurrenceCreate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesOccurrenceScopedCreate_SetUpdatedAt = ent.RoleStep
+
+// SetBroadcastSeriesID sets the "broadcast_series_id" field.
+func (x *BroadcastSeriesOccurrenceScopedCreate) SetBroadcastSeriesID(v int64) *BroadcastSeriesOccurrenceScopedCreate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesOccurrenceCreate) { b.SetBroadcastSeriesID(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesOccurrenceScopedCreate_SetBroadcastSeriesID = ent.RoleStep
+
+// SetOccursAt sets the "occurs_at" field.
+func (x *BroadcastSeriesOccurrenceScopedCreate) SetOccursAt(v time.Time) *BroadcastSeriesOccurrenceScopedCreate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesOccurrenceCreate) { b.SetOccursAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesOccurrenceScopedCreate_SetOccursAt = ent.RoleStep
+
+// SetBroadcastID sets the "broadcast_id" field.
+func (x *BroadcastSeriesOccurrenceScopedCreate) SetBroadcastID(v int64) *BroadcastSeriesOccurrenceScopedCreate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesOccurrenceCreate) { b.SetBroadcastID(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesOccurrenceScopedCreate_SetBroadcastID = ent.RoleStep
+
+// SetNillableBroadcastID sets the "broadcast_id" field if the given value is not nil.
+func (x *BroadcastSeriesOccurrenceScopedCreate) SetNillableBroadcastID(v *int64) *BroadcastSeriesOccurrenceScopedCreate {
+	if v != nil {
+		x.SetBroadcastID(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastSeriesOccurrenceScopedCreate_SetNillableBroadcastID = ent.RoleStep
+
+// SetSkipReason sets the "skip_reason" field.
+func (x *BroadcastSeriesOccurrenceScopedCreate) SetSkipReason(v seriesdef.SkipReason) *BroadcastSeriesOccurrenceScopedCreate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesOccurrenceCreate) { b.SetSkipReason(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesOccurrenceScopedCreate_SetSkipReason = ent.RoleStep
+
+// SetNillableSkipReason sets the "skip_reason" field if the given value is not nil.
+func (x *BroadcastSeriesOccurrenceScopedCreate) SetNillableSkipReason(v *seriesdef.SkipReason) *BroadcastSeriesOccurrenceScopedCreate {
+	if v != nil {
+		x.SetSkipReason(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastSeriesOccurrenceScopedCreate_SetNillableSkipReason = ent.RoleStep
+
+// SetBroadcastSeries sets the "broadcast_series" edge to the BroadcastSeries entity.
+func (x *BroadcastSeriesOccurrenceScopedCreate) SetBroadcastSeries(v *ent.BroadcastSeries) *BroadcastSeriesOccurrenceScopedCreate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesOccurrenceCreate) { b.SetBroadcastSeries(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesOccurrenceScopedCreate_SetBroadcastSeries = ent.RoleStep
+
+// SetBroadcast sets the "broadcast" edge to the Broadcast entity.
+func (x *BroadcastSeriesOccurrenceScopedCreate) SetBroadcast(v *ent.Broadcast) *BroadcastSeriesOccurrenceScopedCreate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesOccurrenceCreate) { b.SetBroadcast(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesOccurrenceScopedCreate_SetBroadcast = ent.RoleStep
+
+const (
+	TypeOf_BroadcastSeriesOccurrenceScopedCreate      = ent.TypeScopedCreate
+	EntityOf_BroadcastSeriesOccurrenceScopedCreate    = "BroadcastSeriesOccurrence"
+	RoleOf_BroadcastSeriesOccurrenceScopedCreate_Save = ent.RoleStep
+	RoleOf_BroadcastSeriesOccurrenceScopedCreate_Exec = ent.RoleStep
+)
+
+// Save creates the BroadcastSeriesOccurrence.
+func (x *BroadcastSeriesOccurrenceScopedCreate) Save(ctx context.Context) (*ent.BroadcastSeriesOccurrence, error) {
+	var created *ent.BroadcastSeriesOccurrence
+	err := x.s.writeBroadcastSeriesOccurrence(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[ent.BroadcastSeriesOccurrence], error) {
+		b := x.build(s)
+		var err error
+		if created, err = b.Save(ctx); err != nil {
+			err = s.refusedParentsBroadcastSeriesOccurrence(ctx, err, b.Mutation())
+			return wrote[ent.BroadcastSeriesOccurrence]{}, err
+		}
+		return wrote[ent.BroadcastSeriesOccurrence]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *BroadcastSeriesOccurrenceScopedCreate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+// ---------------------------------------------------------------- create bulk
+
+// BroadcastSeriesOccurrenceScopedCreateBulk creates several BroadcastSeriesOccurrence entities of one Workspace at once.
+type BroadcastSeriesOccurrenceScopedCreateBulk struct {
+	s  *Scoped
+	xs []*BroadcastSeriesOccurrenceScopedCreate
+}
+
+// CreateBulk batches creates started on this Workspace.
+func (t *BroadcastSeriesOccurrenceScoped) CreateBulk(xs ...*BroadcastSeriesOccurrenceScopedCreate) *BroadcastSeriesOccurrenceScopedCreateBulk {
+	return &BroadcastSeriesOccurrenceScopedCreateBulk{s: t.s, xs: xs}
+}
+
+// refuseForeign refuses a create started on another Workspace's scope.
+func (b *BroadcastSeriesOccurrenceScopedCreateBulk) refuseForeign() error {
+	for _, x := range b.xs {
+		if x.s.ws != b.s.ws {
+			return fmt.Errorf("BroadcastSeriesOccurrence: builder of another scope: %w", ErrNotInWorkspace)
+		}
+	}
+	return nil
+}
+
+// build makes the ent bulk create on the client of s, every create of it in the Workspace, and
+// returns those creates with it.
+func (b *BroadcastSeriesOccurrenceScopedCreateBulk) build(s *Scoped) (*ent.BroadcastSeriesOccurrenceCreateBulk, []*ent.BroadcastSeriesOccurrenceCreate) {
+	builders := make([]*ent.BroadcastSeriesOccurrenceCreate, len(b.xs))
+	for i, x := range b.xs {
+		builders[i] = x.raw(s)
+	}
+	return s.c.BroadcastSeriesOccurrence.CreateBulk(builders...), builders
+}
+
+// Save creates the BroadcastSeriesOccurrence entities.
+func (b *BroadcastSeriesOccurrenceScopedCreateBulk) Save(ctx context.Context) ([]*ent.BroadcastSeriesOccurrence, error) {
+	if err := b.refuseForeign(); err != nil {
+		return nil, err
+	}
+	var created []*ent.BroadcastSeriesOccurrence
+	err := b.s.writeBroadcastSeriesOccurrence(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[ent.BroadcastSeriesOccurrence], error) {
+		raw, builders := b.build(s)
+		var err error
+		if created, err = raw.Save(ctx); err != nil {
+			err = s.refusedParentsBroadcastSeriesOccurrence(ctx, err, bulkMutations(builders)...)
+			return wrote[ent.BroadcastSeriesOccurrence]{}, err
+		}
+		return wrote[ent.BroadcastSeriesOccurrence]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entities.
+func (b *BroadcastSeriesOccurrenceScopedCreateBulk) Exec(ctx context.Context) error {
+	_, err := b.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_BroadcastSeriesOccurrenceScopedCreateBulk      = ent.TypeScopedCreate
+	EntityOf_BroadcastSeriesOccurrenceScopedCreateBulk    = "BroadcastSeriesOccurrence"
+	RoleOf_BroadcastSeriesOccurrenceScopedCreateBulk_Save = ent.RoleStep
+	RoleOf_BroadcastSeriesOccurrenceScopedCreateBulk_Exec = ent.RoleStep
+)
+
+// ---------------------------------------------------------------- update
+
+// BroadcastSeriesOccurrenceScopedUpdateOne updates one BroadcastSeriesOccurrence. It has no way to move the row to another Workspace: it
+// keeps the row's id, its fences and what its setters set, and builds the ent update on the client
+// the update runs on.
+type BroadcastSeriesOccurrenceScopedUpdateOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.BroadcastSeriesOccurrence
+	set   []func(*ent.BroadcastSeriesOccurrenceUpdateOne)
+}
+
+// UpdateOneID updates the BroadcastSeriesOccurrence with the id; a row of another Workspace is not found.
+func (t *BroadcastSeriesOccurrenceScoped) UpdateOneID(id int64) *BroadcastSeriesOccurrenceScopedUpdateOne {
+	return &BroadcastSeriesOccurrenceScopedUpdateOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *BroadcastSeriesOccurrenceScopedUpdateOne) Where(ps ...predicate.BroadcastSeriesOccurrence) *BroadcastSeriesOccurrenceScopedUpdateOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *BroadcastSeriesOccurrenceScopedUpdateOne) SetUpdatedAt(v time.Time) *BroadcastSeriesOccurrenceScopedUpdateOne {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesOccurrenceUpdateOne) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesOccurrenceScopedUpdateOne_SetUpdatedAt = ent.RoleStep
+
+// Save updates the BroadcastSeriesOccurrence.
+func (x *BroadcastSeriesOccurrenceScopedUpdateOne) Save(ctx context.Context) (*ent.BroadcastSeriesOccurrence, error) {
+	return x.save(ctx, "update", skipUnchanged)
+}
+
+// build makes the ent update on the client of s.
+func (x *BroadcastSeriesOccurrenceScopedUpdateOne) build(s *Scoped) *ent.BroadcastSeriesOccurrenceUpdateOne {
+	b := s.c.BroadcastSeriesOccurrence.UpdateOneID(x.id).Where(s.inBroadcastSeriesOccurrence(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// save is Save under a verb, doing with an unchanged row what unchanged says.
+func (x *BroadcastSeriesOccurrenceScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*ent.BroadcastSeriesOccurrence, error) {
+	where := x.s.inBroadcastSeriesOccurrence(x.where...)
+	var updated *ent.BroadcastSeriesOccurrence
+	err := x.s.writeBroadcastSeriesOccurrence(ctx, verb, append([]predicate.BroadcastSeriesOccurrence{broadcastseriesoccurrence.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[ent.BroadcastSeriesOccurrence], error) {
+		b := x.build(s)
+		var err error
+		updated, err = b.Save(ctx)
+		err = s.refusedParentsBroadcastSeriesOccurrence(ctx, err, b.Mutation())
+		return wrote[ent.BroadcastSeriesOccurrence]{rows: []*ent.BroadcastSeriesOccurrence{updated}}, err
+	})
+	return written(updated, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *BroadcastSeriesOccurrenceScopedUpdateOne) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_BroadcastSeriesOccurrenceScopedUpdateOne       = ent.TypeScopedUpdate
+	EntityOf_BroadcastSeriesOccurrenceScopedUpdateOne     = "BroadcastSeriesOccurrence"
+	RoleOf_BroadcastSeriesOccurrenceScopedUpdateOne_Where = ent.RoleStep
+	RoleOf_BroadcastSeriesOccurrenceScopedUpdateOne_Save  = ent.RoleStep
+	RoleOf_BroadcastSeriesOccurrenceScopedUpdateOne_Exec  = ent.RoleStep
+)
+
+// BroadcastSeriesOccurrenceScopedUpdate is a conditional bulk update of one Workspace: it keeps its predicates and
+// what its setters and modifiers set, and builds the ent update on the client the update runs on.
+type BroadcastSeriesOccurrenceScopedUpdate struct {
+	s     *Scoped
+	where []predicate.BroadcastSeriesOccurrence
+	set   []func(*ent.BroadcastSeriesOccurrenceUpdate)
+	// modErr is set when a Modify modifier tried to assign workspace_id.
+	modErr error
+}
+
+// Update updates the BroadcastSeriesOccurrence entities of the Workspace that match the predicates.
+func (t *BroadcastSeriesOccurrenceScoped) Update() *BroadcastSeriesOccurrenceScopedUpdate {
+	return &BroadcastSeriesOccurrenceScopedUpdate{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *BroadcastSeriesOccurrenceScopedUpdate) Where(ps ...predicate.BroadcastSeriesOccurrence) *BroadcastSeriesOccurrenceScopedUpdate {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// Modify adds a statement modifier for computed assignments the typed setters cannot
+// express (SET col = LEAST(col + ..., ...)). A modifier gets assignment-only access
+// (ScopedAssign), so it cannot widen the Workspace predicate; an assignment to
+// workspace_id is refused: each modifier is probed against a scratch statement here, and
+// Save fails with ErrWorkspaceAssign.
+func (x *BroadcastSeriesOccurrenceScopedUpdate) Modify(modifiers ...func(a *ScopedAssign)) *BroadcastSeriesOccurrenceScopedUpdate {
+	for _, m := range modifiers {
+		probe := &ScopedAssign{u: sql.Update(broadcastseriesoccurrence.Table)}
+		m(probe)
+		if probe.workspace {
+			x.modErr = ErrWorkspaceAssign
+		}
+		x.set = append(x.set, func(b *ent.BroadcastSeriesOccurrenceUpdate) {
+			b.Modify(func(u *sql.UpdateBuilder) { m(&ScopedAssign{u: u}) })
+		})
+	}
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *BroadcastSeriesOccurrenceScopedUpdate) SetUpdatedAt(v time.Time) *BroadcastSeriesOccurrenceScopedUpdate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesOccurrenceUpdate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesOccurrenceScopedUpdate_SetUpdatedAt = ent.RoleStep
+
+// build makes the ent update on the client of s.
+func (x *BroadcastSeriesOccurrenceScopedUpdate) build(s *Scoped) *ent.BroadcastSeriesOccurrenceUpdate {
+	b := s.c.BroadcastSeriesOccurrence.Update().Where(s.inBroadcastSeriesOccurrence(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// Save updates the rows and
+// returns how many changed.
+func (x *BroadcastSeriesOccurrenceScopedUpdate) Save(ctx context.Context) (int, error) {
+	if x.modErr != nil {
+		return 0, x.modErr
+	}
+	where := x.s.inBroadcastSeriesOccurrence(x.where...)
+	var n int
+	err := x.s.writeBroadcastSeriesOccurrence(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[ent.BroadcastSeriesOccurrence], error) {
+		b := x.build(s)
+		var err error
+		n, err = b.Save(ctx)
+		err = s.refusedParentsBroadcastSeriesOccurrence(ctx, err, b.Mutation())
+		return wrote[ent.BroadcastSeriesOccurrence]{}, err
+	})
+	return written(n, err)
+}
+
+// Exec is like Save, discarding the count.
+func (x *BroadcastSeriesOccurrenceScopedUpdate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_BroadcastSeriesOccurrenceScopedUpdate        = ent.TypeScopedUpdate
+	EntityOf_BroadcastSeriesOccurrenceScopedUpdate      = "BroadcastSeriesOccurrence"
+	RoleOf_BroadcastSeriesOccurrenceScopedUpdate_Where  = ent.RoleStep
+	RoleOf_BroadcastSeriesOccurrenceScopedUpdate_Modify = ent.RoleStep
+	RoleOf_BroadcastSeriesOccurrenceScopedUpdate_Save   = ent.RoleStep
+	RoleOf_BroadcastSeriesOccurrenceScopedUpdate_Exec   = ent.RoleStep
+)
+
+// BroadcastSeriesSeenItemScoped reaches BroadcastSeriesSeenItem entities of one Workspace.
+type BroadcastSeriesSeenItemScoped struct{ s *Scoped }
+
+// BroadcastSeriesSeenItem returns the BroadcastSeriesSeenItem entities of the Workspace.
+func (s *Scoped) BroadcastSeriesSeenItem() *BroadcastSeriesSeenItemScoped {
+	return &BroadcastSeriesSeenItemScoped{s: s}
+}
+
+const (
+	TypeOf_BroadcastSeriesSeenItemScoped             = ent.TypeWrapper
+	EntityOf_BroadcastSeriesSeenItemScoped           = "BroadcastSeriesSeenItem"
+	RoleOf_Scoped_BroadcastSeriesSeenItem            = ent.RoleNone
+	RoleOf_BroadcastSeriesSeenItemScoped_Query       = ent.RoleRead
+	RoleOf_BroadcastSeriesSeenItemScoped_Get         = ent.RoleRead
+	RoleOf_BroadcastSeriesSeenItemScoped_DeleteOneID = ent.RoleStart
+	RoleOf_BroadcastSeriesSeenItemScoped_UpdateOneID = ent.RoleStart
+	RoleOf_BroadcastSeriesSeenItemScoped_Delete      = ent.RoleStart
+	RoleOf_BroadcastSeriesSeenItemScoped_Create      = ent.RoleStart
+	RoleOf_BroadcastSeriesSeenItemScoped_CreateBulk  = ent.RoleStart
+	RoleOf_BroadcastSeriesSeenItemScoped_Update      = ent.RoleStart
+)
+
+// inBroadcastSeriesSeenItem confines predicates of BroadcastSeriesSeenItem rows to the Workspace of s: every read and write of
+// them goes through it.
+func (s *Scoped) inBroadcastSeriesSeenItem(ps ...predicate.BroadcastSeriesSeenItem) []predicate.BroadcastSeriesSeenItem {
+	return append([]predicate.BroadcastSeriesSeenItem{broadcastseriesseenitem.WorkspaceID(s.ws)}, ps...)
+}
+
+// Query returns a BroadcastSeriesSeenItem query already confined to the Workspace.
+func (t *BroadcastSeriesSeenItemScoped) Query() *ent.BroadcastSeriesSeenItemQuery {
+	return t.s.c.BroadcastSeriesSeenItem.Query().Where(t.s.inBroadcastSeriesSeenItem()...)
+}
+
+// Get returns the BroadcastSeriesSeenItem with the id; a row of another Workspace is not found.
+func (t *BroadcastSeriesSeenItemScoped) Get(ctx context.Context, id int64) (*ent.BroadcastSeriesSeenItem, error) {
+	return t.Query().Where(broadcastseriesseenitem.ID(id)).Only(ctx)
+}
+
+// writeBroadcastSeriesSeenItem runs a write of BroadcastSeriesSeenItem rows: run builds it on the client of the scope it is
+// given and executes it, and reaches no other client. The
+// entity is not audited, so run gets the scope itself.
+func (s *Scoped) writeBroadcastSeriesSeenItem(ctx context.Context, verb string, where []predicate.BroadcastSeriesSeenItem, unchanged unchangedRows, run func(s *Scoped) (wrote[ent.BroadcastSeriesSeenItem], error)) error {
+	return refusedReference(s.unrefusedWriteBroadcastSeriesSeenItem(ctx, verb, where, unchanged, run), "BroadcastSeriesSeenItem")
+}
+
+// refusedParentsBroadcastSeriesSeenItem is err as ErrNotInWorkspace, naming the edge and the entity, when a write of
+// BroadcastSeriesSeenItem rows set an edge whose key is a column of the target's table (the write sets that column on
+// the target's rows) and ent refused it as a constraint error: ent counts the rows it updated against
+// the targets it was given, and a target that is missing, or in another Workspace, or already taken,
+// updates none. The database's key, which refuses the same reference of an edge the row owns, is not
+// asked here; the targets are read again only after the write has failed, in the Workspace.
+func (s *Scoped) refusedParentsBroadcastSeriesSeenItem(ctx context.Context, err error, ms ...*ent.BroadcastSeriesSeenItemMutation) error {
+	if err == nil || !ent.IsConstraintError(err) {
+		return err
+	}
+	return err
+}
+
+// unrefusedWriteBroadcastSeriesSeenItem is writeBroadcastSeriesSeenItem before the database's refusal of a reference is read.
+func (s *Scoped) unrefusedWriteBroadcastSeriesSeenItem(ctx context.Context, verb string, where []predicate.BroadcastSeriesSeenItem, unchanged unchangedRows, run func(s *Scoped) (wrote[ent.BroadcastSeriesSeenItem], error)) error {
+	_, err := run(s)
+	return err
+}
+
+// BroadcastSeriesSeenItemScopedDeleteOne deletes one BroadcastSeriesSeenItem: it keeps the row's id and its fences, and builds the
+// ent delete on the client the delete runs on.
+type BroadcastSeriesSeenItemScopedDeleteOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.BroadcastSeriesSeenItem
+}
+
+// DeleteOneID deletes the BroadcastSeriesSeenItem with the id; a row of another Workspace is not found.
+func (t *BroadcastSeriesSeenItemScoped) DeleteOneID(id int64) *BroadcastSeriesSeenItemScopedDeleteOne {
+	return &BroadcastSeriesSeenItemScopedDeleteOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *BroadcastSeriesSeenItemScopedDeleteOne) Where(ps ...predicate.BroadcastSeriesSeenItem) *BroadcastSeriesSeenItemScopedDeleteOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_BroadcastSeriesSeenItemScopedDeleteOne       = ent.TypeScopedDelete
+	EntityOf_BroadcastSeriesSeenItemScopedDeleteOne     = "BroadcastSeriesSeenItem"
+	RoleOf_BroadcastSeriesSeenItemScopedDeleteOne_Where = ent.RoleStep
+	RoleOf_BroadcastSeriesSeenItemScopedDeleteOne_Exec  = ent.RoleStep
+)
+
+// Exec deletes the row; a missing row is a NotFoundError.
+func (x *BroadcastSeriesSeenItemScopedDeleteOne) Exec(ctx context.Context) error {
+	where := x.s.inBroadcastSeriesSeenItem(x.where...)
+	return x.s.writeBroadcastSeriesSeenItem(ctx, "delete", append([]predicate.BroadcastSeriesSeenItem{broadcastseriesseenitem.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[ent.BroadcastSeriesSeenItem], error) {
+		return wrote[ent.BroadcastSeriesSeenItem]{gone: true}, s.c.BroadcastSeriesSeenItem.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	})
+}
+
+// BroadcastSeriesSeenItemScopedDelete deletes the BroadcastSeriesSeenItem rows of one Workspace that match its predicates, which it
+// keeps until the delete is built on the client it runs on.
+type BroadcastSeriesSeenItemScopedDelete struct {
+	s     *Scoped
+	where []predicate.BroadcastSeriesSeenItem
+}
+
+// Delete deletes the BroadcastSeriesSeenItem entities of the Workspace that match the predicates.
+func (t *BroadcastSeriesSeenItemScoped) Delete() *BroadcastSeriesSeenItemScopedDelete {
+	return &BroadcastSeriesSeenItemScopedDelete{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *BroadcastSeriesSeenItemScopedDelete) Where(ps ...predicate.BroadcastSeriesSeenItem) *BroadcastSeriesSeenItemScopedDelete {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_BroadcastSeriesSeenItemScopedDelete       = ent.TypeScopedDelete
+	EntityOf_BroadcastSeriesSeenItemScopedDelete     = "BroadcastSeriesSeenItem"
+	RoleOf_BroadcastSeriesSeenItemScopedDelete_Where = ent.RoleStep
+	RoleOf_BroadcastSeriesSeenItemScopedDelete_Exec  = ent.RoleStep
+)
+
+// Exec deletes the rows and returns how many were deleted.
+func (x *BroadcastSeriesSeenItemScopedDelete) Exec(ctx context.Context) (int, error) {
+	where := x.s.inBroadcastSeriesSeenItem(x.where...)
+	var n int
+	err := x.s.writeBroadcastSeriesSeenItem(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[ent.BroadcastSeriesSeenItem], error) {
+		var err error
+		n, err = s.c.BroadcastSeriesSeenItem.Delete().Where(where...).Exec(ctx)
+		return wrote[ent.BroadcastSeriesSeenItem]{}, err
+	})
+	return written(n, err)
+}
+
+// ---------------------------------------------------------------- create
+
+// BroadcastSeriesSeenItemScopedCreate creates a BroadcastSeriesSeenItem of one Workspace. It has no way to name a Workspace: it
+// keeps what its setters set and builds the ent create, in its Workspace, on the client the create
+// runs on.
+type BroadcastSeriesSeenItemScopedCreate struct {
+	s   *Scoped
+	set []func(*ent.BroadcastSeriesSeenItemCreate)
+}
+
+// Create starts a BroadcastSeriesSeenItem in the Workspace.
+func (t *BroadcastSeriesSeenItemScoped) Create() *BroadcastSeriesSeenItemScopedCreate {
+	return &BroadcastSeriesSeenItemScopedCreate{s: t.s}
+}
+
+// raw makes the ent create on the client of s, in its Workspace.
+func (x *BroadcastSeriesSeenItemScopedCreate) raw(s *Scoped) *ent.BroadcastSeriesSeenItemCreate {
+	b := s.c.BroadcastSeriesSeenItem.Create().SetWorkspaceID(s.ws)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// build makes the ent create on the client of s.
+func (x *BroadcastSeriesSeenItemScopedCreate) build(s *Scoped) *ent.BroadcastSeriesSeenItemCreate {
+	return x.raw(s)
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (x *BroadcastSeriesSeenItemScopedCreate) SetCreatedAt(v time.Time) *BroadcastSeriesSeenItemScopedCreate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesSeenItemCreate) { b.SetCreatedAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesSeenItemScopedCreate_SetCreatedAt = ent.RoleStep
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *BroadcastSeriesSeenItemScopedCreate) SetUpdatedAt(v time.Time) *BroadcastSeriesSeenItemScopedCreate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesSeenItemCreate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesSeenItemScopedCreate_SetUpdatedAt = ent.RoleStep
+
+// SetBroadcastSeriesID sets the "broadcast_series_id" field.
+func (x *BroadcastSeriesSeenItemScopedCreate) SetBroadcastSeriesID(v int64) *BroadcastSeriesSeenItemScopedCreate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesSeenItemCreate) { b.SetBroadcastSeriesID(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesSeenItemScopedCreate_SetBroadcastSeriesID = ent.RoleStep
+
+// SetItemKey sets the "item_key" field.
+func (x *BroadcastSeriesSeenItemScopedCreate) SetItemKey(v string) *BroadcastSeriesSeenItemScopedCreate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesSeenItemCreate) { b.SetItemKey(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesSeenItemScopedCreate_SetItemKey = ent.RoleStep
+
+// SetBroadcastSeries sets the "broadcast_series" edge to the BroadcastSeries entity.
+func (x *BroadcastSeriesSeenItemScopedCreate) SetBroadcastSeries(v *ent.BroadcastSeries) *BroadcastSeriesSeenItemScopedCreate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesSeenItemCreate) { b.SetBroadcastSeries(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesSeenItemScopedCreate_SetBroadcastSeries = ent.RoleStep
+
+const (
+	TypeOf_BroadcastSeriesSeenItemScopedCreate                        = ent.TypeScopedCreate
+	EntityOf_BroadcastSeriesSeenItemScopedCreate                      = "BroadcastSeriesSeenItem"
+	RoleOf_BroadcastSeriesSeenItemScopedCreate_Save                   = ent.RoleStep
+	RoleOf_BroadcastSeriesSeenItemScopedCreate_Exec                   = ent.RoleStep
+	RoleOf_BroadcastSeriesSeenItemScopedCreate_OnConflictColumns      = ent.RoleStart
+	RoleOf_BroadcastSeriesSeenItemScopedCreate_OnConflictColumnsWhere = ent.RoleStart
+)
+
+// Save creates the BroadcastSeriesSeenItem.
+func (x *BroadcastSeriesSeenItemScopedCreate) Save(ctx context.Context) (*ent.BroadcastSeriesSeenItem, error) {
+	var created *ent.BroadcastSeriesSeenItem
+	err := x.s.writeBroadcastSeriesSeenItem(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[ent.BroadcastSeriesSeenItem], error) {
+		b := x.build(s)
+		var err error
+		if created, err = b.Save(ctx); err != nil {
+			err = s.refusedParentsBroadcastSeriesSeenItem(ctx, err, b.Mutation())
+			return wrote[ent.BroadcastSeriesSeenItem]{}, err
+		}
+		return wrote[ent.BroadcastSeriesSeenItem]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *BroadcastSeriesSeenItemScopedCreate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+// ---------------------------------------------------------------- create bulk
+
+// BroadcastSeriesSeenItemScopedCreateBulk creates several BroadcastSeriesSeenItem entities of one Workspace at once.
+type BroadcastSeriesSeenItemScopedCreateBulk struct {
+	s  *Scoped
+	xs []*BroadcastSeriesSeenItemScopedCreate
+}
+
+// CreateBulk batches creates started on this Workspace.
+func (t *BroadcastSeriesSeenItemScoped) CreateBulk(xs ...*BroadcastSeriesSeenItemScopedCreate) *BroadcastSeriesSeenItemScopedCreateBulk {
+	return &BroadcastSeriesSeenItemScopedCreateBulk{s: t.s, xs: xs}
+}
+
+// refuseForeign refuses a create started on another Workspace's scope.
+func (b *BroadcastSeriesSeenItemScopedCreateBulk) refuseForeign() error {
+	for _, x := range b.xs {
+		if x.s.ws != b.s.ws {
+			return fmt.Errorf("BroadcastSeriesSeenItem: builder of another scope: %w", ErrNotInWorkspace)
+		}
+	}
+	return nil
+}
+
+// build makes the ent bulk create on the client of s, every create of it in the Workspace, and
+// returns those creates with it.
+func (b *BroadcastSeriesSeenItemScopedCreateBulk) build(s *Scoped) (*ent.BroadcastSeriesSeenItemCreateBulk, []*ent.BroadcastSeriesSeenItemCreate) {
+	builders := make([]*ent.BroadcastSeriesSeenItemCreate, len(b.xs))
+	for i, x := range b.xs {
+		builders[i] = x.raw(s)
+	}
+	return s.c.BroadcastSeriesSeenItem.CreateBulk(builders...), builders
+}
+
+// Save creates the BroadcastSeriesSeenItem entities.
+func (b *BroadcastSeriesSeenItemScopedCreateBulk) Save(ctx context.Context) ([]*ent.BroadcastSeriesSeenItem, error) {
+	if err := b.refuseForeign(); err != nil {
+		return nil, err
+	}
+	var created []*ent.BroadcastSeriesSeenItem
+	err := b.s.writeBroadcastSeriesSeenItem(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[ent.BroadcastSeriesSeenItem], error) {
+		raw, builders := b.build(s)
+		var err error
+		if created, err = raw.Save(ctx); err != nil {
+			err = s.refusedParentsBroadcastSeriesSeenItem(ctx, err, bulkMutations(builders)...)
+			return wrote[ent.BroadcastSeriesSeenItem]{}, err
+		}
+		return wrote[ent.BroadcastSeriesSeenItem]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entities.
+func (b *BroadcastSeriesSeenItemScopedCreateBulk) Exec(ctx context.Context) error {
+	_, err := b.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_BroadcastSeriesSeenItemScopedCreateBulk                        = ent.TypeScopedCreate
+	EntityOf_BroadcastSeriesSeenItemScopedCreateBulk                      = "BroadcastSeriesSeenItem"
+	RoleOf_BroadcastSeriesSeenItemScopedCreateBulk_Save                   = ent.RoleStep
+	RoleOf_BroadcastSeriesSeenItemScopedCreateBulk_Exec                   = ent.RoleStep
+	RoleOf_BroadcastSeriesSeenItemScopedCreateBulk_OnConflictColumns      = ent.RoleStart
+	RoleOf_BroadcastSeriesSeenItemScopedCreateBulk_OnConflictColumnsWhere = ent.RoleStart
+)
+
+// ---------------------------------------------------------------- upsert
+
+// BroadcastSeriesSeenItemScopedUpsert is the "ON CONFLICT ... DO UPDATE" setter. It cannot move a row to
+// another Workspace or point a reference at another Workspace's row: the composite keys refuse it.
+type BroadcastSeriesSeenItemScopedUpsert struct{ u *sql.UpdateSet }
+
+const (
+	TypeOf_BroadcastSeriesSeenItemScopedUpsert   = ent.TypeScopedUpsert
+	EntityOf_BroadcastSeriesSeenItemScopedUpsert = "BroadcastSeriesSeenItem"
+)
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *BroadcastSeriesSeenItemScopedUpsert) SetUpdatedAt(v time.Time) *BroadcastSeriesSeenItemScopedUpsert {
+	u.u.Set(broadcastseriesseenitem.FieldUpdatedAt, v)
+	return u
+}
+
+const RoleOf_BroadcastSeriesSeenItemScopedUpsert_SetUpdatedAt = ent.RoleStep
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *BroadcastSeriesSeenItemScopedUpsert) UpdateUpdatedAt() *BroadcastSeriesSeenItemScopedUpsert {
+	u.u.SetExcluded(broadcastseriesseenitem.FieldUpdatedAt)
+	return u
+}
+
+const RoleOf_BroadcastSeriesSeenItemScopedUpsert_UpdateUpdatedAt = ent.RoleStep
+
+// BroadcastSeriesSeenItemScopedUpsertOne is the "upsert" of one BroadcastSeriesSeenItem: the create it was started on, which a setter
+// called later still changes, and what to do on a conflict.
+type BroadcastSeriesSeenItemScopedUpsertOne struct {
+	x        *BroadcastSeriesSeenItemScopedCreate
+	conflict []sql.ConflictOption
+	set      []func(*ent.BroadcastSeriesSeenItemUpsertOne)
+}
+
+const (
+	TypeOf_BroadcastSeriesSeenItemScopedUpsertOne                 = ent.TypeScopedUpsert
+	EntityOf_BroadcastSeriesSeenItemScopedUpsertOne               = "BroadcastSeriesSeenItem"
+	RoleOf_BroadcastSeriesSeenItemScopedUpsertOne_UpdateNewValues = ent.RoleStep
+	RoleOf_BroadcastSeriesSeenItemScopedUpsertOne_Ignore          = ent.RoleStep
+	RoleOf_BroadcastSeriesSeenItemScopedUpsertOne_DoNothing       = ent.RoleStep
+	RoleOf_BroadcastSeriesSeenItemScopedUpsertOne_Update          = ent.RoleStep
+	RoleOf_BroadcastSeriesSeenItemScopedUpsertOne_Exec            = ent.RoleStep
+	RoleOf_BroadcastSeriesSeenItemScopedUpsertOne_ID              = ent.RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (x *BroadcastSeriesSeenItemScopedCreate) OnConflictColumns(columns ...string) *BroadcastSeriesSeenItemScopedUpsertOne {
+	return x.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (x *BroadcastSeriesSeenItemScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *BroadcastSeriesSeenItemScopedUpsertOne {
+	return &BroadcastSeriesSeenItemScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *BroadcastSeriesSeenItemScopedUpsertOne) UpdateNewValues() *BroadcastSeriesSeenItemScopedUpsertOne {
+	u.set = append(u.set, func(r *ent.BroadcastSeriesSeenItemUpsertOne) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *BroadcastSeriesSeenItemScopedUpsertOne) Ignore() *BroadcastSeriesSeenItemScopedUpsertOne {
+	u.set = append(u.set, func(r *ent.BroadcastSeriesSeenItemUpsertOne) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *BroadcastSeriesSeenItemScopedUpsertOne) DoNothing() *BroadcastSeriesSeenItemScopedUpsertOne {
+	u.set = append(u.set, func(r *ent.BroadcastSeriesSeenItemUpsertOne) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *BroadcastSeriesSeenItemScopedUpsertOne) Update(set func(*BroadcastSeriesSeenItemScopedUpsert)) *BroadcastSeriesSeenItemScopedUpsertOne {
+	u.set = append(u.set, func(r *ent.BroadcastSeriesSeenItemUpsertOne) {
+		r.Update(func(s *ent.BroadcastSeriesSeenItemUpsert) { set(&BroadcastSeriesSeenItemScopedUpsert{u: s.UpdateSet}) })
+	})
+	return u
+}
+
+// build makes the ent upsert on the client of s.
+func (u *BroadcastSeriesSeenItemScopedUpsertOne) build(s *Scoped) (*ent.BroadcastSeriesSeenItemUpsertOne, *ent.BroadcastSeriesSeenItemMutation) {
+	b := u.x.build(s)
+	r := b.OnConflict(u.conflict...)
+	for _, set := range u.set {
+		set(r)
+	}
+	return r, b.Mutation()
+}
+
+// Exec executes the upsert.
+func (u *BroadcastSeriesSeenItemScopedUpsertOne) Exec(ctx context.Context) error {
+	_, err := u.ID(ctx)
+	return err
+}
+
+// ID is like Exec, returning the inserted or updated id.
+func (u *BroadcastSeriesSeenItemScopedUpsertOne) ID(ctx context.Context) (int64, error) {
+	var id int64
+	err := u.x.s.writeBroadcastSeriesSeenItem(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[ent.BroadcastSeriesSeenItem], error) {
+		r, m := u.build(s)
+		var err error
+		if id, err = r.ID(ctx); err != nil {
+			err = s.refusedParentsBroadcastSeriesSeenItem(ctx, err, m)
+			return wrote[ent.BroadcastSeriesSeenItem]{}, err
+		}
+		return wrote[ent.BroadcastSeriesSeenItem]{created: []int64{id}}, nil
+	})
+	return written(id, err)
+}
+
+// BroadcastSeriesSeenItemScopedUpsertBulk is the "upsert" of several BroadcastSeriesSeenItem entities.
+type BroadcastSeriesSeenItemScopedUpsertBulk struct {
+	b        *BroadcastSeriesSeenItemScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*ent.BroadcastSeriesSeenItemUpsertBulk)
+}
+
+const (
+	TypeOf_BroadcastSeriesSeenItemScopedUpsertBulk                 = ent.TypeScopedUpsert
+	EntityOf_BroadcastSeriesSeenItemScopedUpsertBulk               = "BroadcastSeriesSeenItem"
+	RoleOf_BroadcastSeriesSeenItemScopedUpsertBulk_UpdateNewValues = ent.RoleStep
+	RoleOf_BroadcastSeriesSeenItemScopedUpsertBulk_Ignore          = ent.RoleStep
+	RoleOf_BroadcastSeriesSeenItemScopedUpsertBulk_DoNothing       = ent.RoleStep
+	RoleOf_BroadcastSeriesSeenItemScopedUpsertBulk_Update          = ent.RoleStep
+	RoleOf_BroadcastSeriesSeenItemScopedUpsertBulk_Exec            = ent.RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (b *BroadcastSeriesSeenItemScopedCreateBulk) OnConflictColumns(columns ...string) *BroadcastSeriesSeenItemScopedUpsertBulk {
+	return b.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (b *BroadcastSeriesSeenItemScopedCreateBulk) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *BroadcastSeriesSeenItemScopedUpsertBulk {
+	return &BroadcastSeriesSeenItemScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, target)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *BroadcastSeriesSeenItemScopedUpsertBulk) UpdateNewValues() *BroadcastSeriesSeenItemScopedUpsertBulk {
+	u.set = append(u.set, func(r *ent.BroadcastSeriesSeenItemUpsertBulk) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *BroadcastSeriesSeenItemScopedUpsertBulk) Ignore() *BroadcastSeriesSeenItemScopedUpsertBulk {
+	u.set = append(u.set, func(r *ent.BroadcastSeriesSeenItemUpsertBulk) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *BroadcastSeriesSeenItemScopedUpsertBulk) DoNothing() *BroadcastSeriesSeenItemScopedUpsertBulk {
+	u.set = append(u.set, func(r *ent.BroadcastSeriesSeenItemUpsertBulk) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *BroadcastSeriesSeenItemScopedUpsertBulk) Update(set func(*BroadcastSeriesSeenItemScopedUpsert)) *BroadcastSeriesSeenItemScopedUpsertBulk {
+	u.set = append(u.set, func(r *ent.BroadcastSeriesSeenItemUpsertBulk) {
+		r.Update(func(s *ent.BroadcastSeriesSeenItemUpsert) { set(&BroadcastSeriesSeenItemScopedUpsert{u: s.UpdateSet}) })
+	})
+	return u
+}
+
+// Exec executes the upsert.
+func (u *BroadcastSeriesSeenItemScopedUpsertBulk) Exec(ctx context.Context) error {
+	if err := u.b.refuseForeign(); err != nil {
+		return err
+	}
+	return u.b.s.writeBroadcastSeriesSeenItem(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[ent.BroadcastSeriesSeenItem], error) {
+		raw, builders := u.b.build(s)
+		r := raw.OnConflict(u.conflict...)
+		for _, set := range u.set {
+			set(r)
+		}
+		return wrote[ent.BroadcastSeriesSeenItem]{}, s.refusedParentsBroadcastSeriesSeenItem(ctx, r.Exec(ctx), bulkMutations(builders)...)
+	})
+}
+
+// ---------------------------------------------------------------- update
+
+// BroadcastSeriesSeenItemScopedUpdateOne updates one BroadcastSeriesSeenItem. It has no way to move the row to another Workspace: it
+// keeps the row's id, its fences and what its setters set, and builds the ent update on the client
+// the update runs on.
+type BroadcastSeriesSeenItemScopedUpdateOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.BroadcastSeriesSeenItem
+	set   []func(*ent.BroadcastSeriesSeenItemUpdateOne)
+}
+
+// UpdateOneID updates the BroadcastSeriesSeenItem with the id; a row of another Workspace is not found.
+func (t *BroadcastSeriesSeenItemScoped) UpdateOneID(id int64) *BroadcastSeriesSeenItemScopedUpdateOne {
+	return &BroadcastSeriesSeenItemScopedUpdateOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *BroadcastSeriesSeenItemScopedUpdateOne) Where(ps ...predicate.BroadcastSeriesSeenItem) *BroadcastSeriesSeenItemScopedUpdateOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *BroadcastSeriesSeenItemScopedUpdateOne) SetUpdatedAt(v time.Time) *BroadcastSeriesSeenItemScopedUpdateOne {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesSeenItemUpdateOne) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesSeenItemScopedUpdateOne_SetUpdatedAt = ent.RoleStep
+
+// Save updates the BroadcastSeriesSeenItem.
+func (x *BroadcastSeriesSeenItemScopedUpdateOne) Save(ctx context.Context) (*ent.BroadcastSeriesSeenItem, error) {
+	return x.save(ctx, "update", skipUnchanged)
+}
+
+// build makes the ent update on the client of s.
+func (x *BroadcastSeriesSeenItemScopedUpdateOne) build(s *Scoped) *ent.BroadcastSeriesSeenItemUpdateOne {
+	b := s.c.BroadcastSeriesSeenItem.UpdateOneID(x.id).Where(s.inBroadcastSeriesSeenItem(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// save is Save under a verb, doing with an unchanged row what unchanged says.
+func (x *BroadcastSeriesSeenItemScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*ent.BroadcastSeriesSeenItem, error) {
+	where := x.s.inBroadcastSeriesSeenItem(x.where...)
+	var updated *ent.BroadcastSeriesSeenItem
+	err := x.s.writeBroadcastSeriesSeenItem(ctx, verb, append([]predicate.BroadcastSeriesSeenItem{broadcastseriesseenitem.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[ent.BroadcastSeriesSeenItem], error) {
+		b := x.build(s)
+		var err error
+		updated, err = b.Save(ctx)
+		err = s.refusedParentsBroadcastSeriesSeenItem(ctx, err, b.Mutation())
+		return wrote[ent.BroadcastSeriesSeenItem]{rows: []*ent.BroadcastSeriesSeenItem{updated}}, err
+	})
+	return written(updated, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *BroadcastSeriesSeenItemScopedUpdateOne) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_BroadcastSeriesSeenItemScopedUpdateOne       = ent.TypeScopedUpdate
+	EntityOf_BroadcastSeriesSeenItemScopedUpdateOne     = "BroadcastSeriesSeenItem"
+	RoleOf_BroadcastSeriesSeenItemScopedUpdateOne_Where = ent.RoleStep
+	RoleOf_BroadcastSeriesSeenItemScopedUpdateOne_Save  = ent.RoleStep
+	RoleOf_BroadcastSeriesSeenItemScopedUpdateOne_Exec  = ent.RoleStep
+)
+
+// BroadcastSeriesSeenItemScopedUpdate is a conditional bulk update of one Workspace: it keeps its predicates and
+// what its setters and modifiers set, and builds the ent update on the client the update runs on.
+type BroadcastSeriesSeenItemScopedUpdate struct {
+	s     *Scoped
+	where []predicate.BroadcastSeriesSeenItem
+	set   []func(*ent.BroadcastSeriesSeenItemUpdate)
+	// modErr is set when a Modify modifier tried to assign workspace_id.
+	modErr error
+}
+
+// Update updates the BroadcastSeriesSeenItem entities of the Workspace that match the predicates.
+func (t *BroadcastSeriesSeenItemScoped) Update() *BroadcastSeriesSeenItemScopedUpdate {
+	return &BroadcastSeriesSeenItemScopedUpdate{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *BroadcastSeriesSeenItemScopedUpdate) Where(ps ...predicate.BroadcastSeriesSeenItem) *BroadcastSeriesSeenItemScopedUpdate {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// Modify adds a statement modifier for computed assignments the typed setters cannot
+// express (SET col = LEAST(col + ..., ...)). A modifier gets assignment-only access
+// (ScopedAssign), so it cannot widen the Workspace predicate; an assignment to
+// workspace_id is refused: each modifier is probed against a scratch statement here, and
+// Save fails with ErrWorkspaceAssign.
+func (x *BroadcastSeriesSeenItemScopedUpdate) Modify(modifiers ...func(a *ScopedAssign)) *BroadcastSeriesSeenItemScopedUpdate {
+	for _, m := range modifiers {
+		probe := &ScopedAssign{u: sql.Update(broadcastseriesseenitem.Table)}
+		m(probe)
+		if probe.workspace {
+			x.modErr = ErrWorkspaceAssign
+		}
+		x.set = append(x.set, func(b *ent.BroadcastSeriesSeenItemUpdate) {
+			b.Modify(func(u *sql.UpdateBuilder) { m(&ScopedAssign{u: u}) })
+		})
+	}
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *BroadcastSeriesSeenItemScopedUpdate) SetUpdatedAt(v time.Time) *BroadcastSeriesSeenItemScopedUpdate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesSeenItemUpdate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesSeenItemScopedUpdate_SetUpdatedAt = ent.RoleStep
+
+// build makes the ent update on the client of s.
+func (x *BroadcastSeriesSeenItemScopedUpdate) build(s *Scoped) *ent.BroadcastSeriesSeenItemUpdate {
+	b := s.c.BroadcastSeriesSeenItem.Update().Where(s.inBroadcastSeriesSeenItem(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// Save updates the rows and
+// returns how many changed.
+func (x *BroadcastSeriesSeenItemScopedUpdate) Save(ctx context.Context) (int, error) {
+	if x.modErr != nil {
+		return 0, x.modErr
+	}
+	where := x.s.inBroadcastSeriesSeenItem(x.where...)
+	var n int
+	err := x.s.writeBroadcastSeriesSeenItem(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[ent.BroadcastSeriesSeenItem], error) {
+		b := x.build(s)
+		var err error
+		n, err = b.Save(ctx)
+		err = s.refusedParentsBroadcastSeriesSeenItem(ctx, err, b.Mutation())
+		return wrote[ent.BroadcastSeriesSeenItem]{}, err
+	})
+	return written(n, err)
+}
+
+// Exec is like Save, discarding the count.
+func (x *BroadcastSeriesSeenItemScopedUpdate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_BroadcastSeriesSeenItemScopedUpdate        = ent.TypeScopedUpdate
+	EntityOf_BroadcastSeriesSeenItemScopedUpdate      = "BroadcastSeriesSeenItem"
+	RoleOf_BroadcastSeriesSeenItemScopedUpdate_Where  = ent.RoleStep
+	RoleOf_BroadcastSeriesSeenItemScopedUpdate_Modify = ent.RoleStep
+	RoleOf_BroadcastSeriesSeenItemScopedUpdate_Save   = ent.RoleStep
+	RoleOf_BroadcastSeriesSeenItemScopedUpdate_Exec   = ent.RoleStep
+)
+
+// BroadcastSeriesVersionScoped reaches BroadcastSeriesVersion entities of one Workspace.
+type BroadcastSeriesVersionScoped struct{ s *Scoped }
+
+// BroadcastSeriesVersion returns the BroadcastSeriesVersion entities of the Workspace.
+func (s *Scoped) BroadcastSeriesVersion() *BroadcastSeriesVersionScoped {
+	return &BroadcastSeriesVersionScoped{s: s}
+}
+
+const (
+	TypeOf_BroadcastSeriesVersionScoped             = ent.TypeWrapper
+	EntityOf_BroadcastSeriesVersionScoped           = "BroadcastSeriesVersion"
+	RoleOf_Scoped_BroadcastSeriesVersion            = ent.RoleNone
+	RoleOf_BroadcastSeriesVersionScoped_Query       = ent.RoleRead
+	RoleOf_BroadcastSeriesVersionScoped_Get         = ent.RoleRead
+	RoleOf_BroadcastSeriesVersionScoped_DeleteOneID = ent.RoleStart
+	RoleOf_BroadcastSeriesVersionScoped_UpdateOneID = ent.RoleStart
+	RoleOf_BroadcastSeriesVersionScoped_Delete      = ent.RoleStart
+	RoleOf_BroadcastSeriesVersionScoped_Create      = ent.RoleStart
+	RoleOf_BroadcastSeriesVersionScoped_CreateBulk  = ent.RoleStart
+	RoleOf_BroadcastSeriesVersionScoped_Update      = ent.RoleStart
+)
+
+// inBroadcastSeriesVersion confines predicates of BroadcastSeriesVersion rows to the Workspace of s: every read and write of
+// them goes through it.
+func (s *Scoped) inBroadcastSeriesVersion(ps ...predicate.BroadcastSeriesVersion) []predicate.BroadcastSeriesVersion {
+	return append([]predicate.BroadcastSeriesVersion{broadcastseriesversion.WorkspaceID(s.ws)}, ps...)
+}
+
+// Query returns a BroadcastSeriesVersion query already confined to the Workspace.
+func (t *BroadcastSeriesVersionScoped) Query() *ent.BroadcastSeriesVersionQuery {
+	return t.s.c.BroadcastSeriesVersion.Query().Where(t.s.inBroadcastSeriesVersion()...)
+}
+
+// Get returns the BroadcastSeriesVersion with the id; a row of another Workspace is not found.
+func (t *BroadcastSeriesVersionScoped) Get(ctx context.Context, id int64) (*ent.BroadcastSeriesVersion, error) {
+	return t.Query().Where(broadcastseriesversion.ID(id)).Only(ctx)
+}
+
+// writeBroadcastSeriesVersion runs a write of BroadcastSeriesVersion rows: run builds it on the client of the scope it is
+// given and executes it, and reaches no other client. The
+// entity is not audited, so run gets the scope itself. A row the write creates, or
+// one of whose Authored fields it changes, records the scope's Author in the BroadcastSeriesAuthor rows
+// of its BroadcastSeries, in the same transaction (ADR 0132).
+func (s *Scoped) writeBroadcastSeriesVersion(ctx context.Context, verb string, where []predicate.BroadcastSeriesVersion, unchanged unchangedRows, run func(s *Scoped) (wrote[ent.BroadcastSeriesVersion], error)) error {
+	return refusedReference(s.unrefusedWriteBroadcastSeriesVersion(ctx, verb, where, unchanged, run), "BroadcastSeriesVersion")
+}
+
+// refusedParentsBroadcastSeriesVersion is err as ErrNotInWorkspace, naming the edge and the entity, when a write of
+// BroadcastSeriesVersion rows set an edge whose key is a column of the target's table (the write sets that column on
+// the target's rows) and ent refused it as a constraint error: ent counts the rows it updated against
+// the targets it was given, and a target that is missing, or in another Workspace, or already taken,
+// updates none. The database's key, which refuses the same reference of an edge the row owns, is not
+// asked here; the targets are read again only after the write has failed, in the Workspace.
+func (s *Scoped) refusedParentsBroadcastSeriesVersion(ctx context.Context, err error, ms ...*ent.BroadcastSeriesVersionMutation) error {
+	if err == nil || !ent.IsConstraintError(err) {
+		return err
+	}
+	return err
+}
+
+// unrefusedWriteBroadcastSeriesVersion is writeBroadcastSeriesVersion before the database's refusal of a reference is read.
+func (s *Scoped) unrefusedWriteBroadcastSeriesVersion(ctx context.Context, verb string, where []predicate.BroadcastSeriesVersion, unchanged unchangedRows, run func(s *Scoped) (wrote[ent.BroadcastSeriesVersion], error)) error {
+	if s.auditing() {
+		author, err := s.Author()
+		if err != nil {
+			return err
+		}
+		return s.audited(ctx, func(ts *Scoped) error {
+			var before []*ent.BroadcastSeriesVersion
+			if where != nil {
+				var err error
+				if before, err = ts.c.BroadcastSeriesVersion.Query().Where(where...).All(ctx); err != nil {
+					return err
+				}
+			}
+			w, err := run(ts)
+			if err != nil {
+				return err
+			}
+			ids := make([]int64, 0, len(before)+len(w.created))
+			beforeByID := make(map[int64]*ent.BroadcastSeriesVersion, len(before))
+			for _, row := range before {
+				ids = append(ids, row.ID)
+				beforeByID[row.ID] = row
+			}
+			ids = append(ids, w.created...)
+			if len(ids) == 0 {
+				return nil
+			}
+			// The rows run read back (an update's) are the rows after it, and a delete by id leaves
+			// none; the others are read.
+			afterByID := make(map[int64]*ent.BroadcastSeriesVersion, len(ids))
+			for _, row := range w.rows {
+				if row != nil {
+					afterByID[row.ID] = row
+				}
+			}
+			if unread := slices.DeleteFunc(slices.Clone(ids), func(id int64) bool { return afterByID[id] != nil }); !w.gone && len(unread) > 0 {
+				after, err := ts.c.BroadcastSeriesVersion.Query().Where(broadcastseriesversion.IDIn(unread...)).All(ctx)
+				if err != nil {
+					return err
+				}
+				for _, row := range after {
+					afterByID[row.ID] = row
+				}
+			}
+			for _, id := range ids {
+				if beforeByID[id] == nil && afterByID[id] == nil {
+					continue
+				}
+				if author.Kind != "" && authoredBroadcastSeriesVersion(beforeByID[id], afterByID[id]) {
+					object, err := ts.authorObjectBroadcastSeriesVersion(ctx, afterByID[id])
+					if err != nil {
+						return err
+					}
+					if err := ts.recordAuthorBroadcastSeries(ctx, author, object); err != nil {
+						return err
+					}
+				}
+			}
+			return nil
+		})
+	}
+	_, err := run(s)
+	return err
+}
+
+// BroadcastSeriesVersionScopedDeleteOne deletes one BroadcastSeriesVersion: it keeps the row's id and its fences, and builds the
+// ent delete on the client the delete runs on.
+type BroadcastSeriesVersionScopedDeleteOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.BroadcastSeriesVersion
+}
+
+// DeleteOneID deletes the BroadcastSeriesVersion with the id; a row of another Workspace is not found.
+func (t *BroadcastSeriesVersionScoped) DeleteOneID(id int64) *BroadcastSeriesVersionScopedDeleteOne {
+	return &BroadcastSeriesVersionScopedDeleteOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *BroadcastSeriesVersionScopedDeleteOne) Where(ps ...predicate.BroadcastSeriesVersion) *BroadcastSeriesVersionScopedDeleteOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_BroadcastSeriesVersionScopedDeleteOne       = ent.TypeScopedDelete
+	EntityOf_BroadcastSeriesVersionScopedDeleteOne     = "BroadcastSeriesVersion"
+	RoleOf_BroadcastSeriesVersionScopedDeleteOne_Where = ent.RoleStep
+	RoleOf_BroadcastSeriesVersionScopedDeleteOne_Exec  = ent.RoleStep
+)
+
+// Exec deletes the row; a missing row is a NotFoundError.
+func (x *BroadcastSeriesVersionScopedDeleteOne) Exec(ctx context.Context) error {
+	where := x.s.inBroadcastSeriesVersion(x.where...)
+	return x.s.writeBroadcastSeriesVersion(ctx, "delete", append([]predicate.BroadcastSeriesVersion{broadcastseriesversion.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[ent.BroadcastSeriesVersion], error) {
+		return wrote[ent.BroadcastSeriesVersion]{gone: true}, s.c.BroadcastSeriesVersion.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	})
+}
+
+// BroadcastSeriesVersionScopedDelete deletes the BroadcastSeriesVersion rows of one Workspace that match its predicates, which it
+// keeps until the delete is built on the client it runs on.
+type BroadcastSeriesVersionScopedDelete struct {
+	s     *Scoped
+	where []predicate.BroadcastSeriesVersion
+}
+
+// Delete deletes the BroadcastSeriesVersion entities of the Workspace that match the predicates.
+func (t *BroadcastSeriesVersionScoped) Delete() *BroadcastSeriesVersionScopedDelete {
+	return &BroadcastSeriesVersionScopedDelete{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *BroadcastSeriesVersionScopedDelete) Where(ps ...predicate.BroadcastSeriesVersion) *BroadcastSeriesVersionScopedDelete {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_BroadcastSeriesVersionScopedDelete       = ent.TypeScopedDelete
+	EntityOf_BroadcastSeriesVersionScopedDelete     = "BroadcastSeriesVersion"
+	RoleOf_BroadcastSeriesVersionScopedDelete_Where = ent.RoleStep
+	RoleOf_BroadcastSeriesVersionScopedDelete_Exec  = ent.RoleStep
+)
+
+// Exec deletes the rows and returns how many were deleted.
+func (x *BroadcastSeriesVersionScopedDelete) Exec(ctx context.Context) (int, error) {
+	where := x.s.inBroadcastSeriesVersion(x.where...)
+	var n int
+	err := x.s.writeBroadcastSeriesVersion(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[ent.BroadcastSeriesVersion], error) {
+		var err error
+		n, err = s.c.BroadcastSeriesVersion.Delete().Where(where...).Exec(ctx)
+		return wrote[ent.BroadcastSeriesVersion]{}, err
+	})
+	return written(n, err)
+}
+
+// ---------------------------------------------------------------- create
+
+// BroadcastSeriesVersionScopedCreate creates a BroadcastSeriesVersion of one Workspace. It has no way to name a Workspace: it
+// keeps what its setters set and builds the ent create, in its Workspace, on the client the create
+// runs on.
+type BroadcastSeriesVersionScopedCreate struct {
+	s   *Scoped
+	set []func(*ent.BroadcastSeriesVersionCreate)
+}
+
+// Create starts a BroadcastSeriesVersion in the Workspace.
+func (t *BroadcastSeriesVersionScoped) Create() *BroadcastSeriesVersionScopedCreate {
+	return &BroadcastSeriesVersionScopedCreate{s: t.s}
+}
+
+// raw makes the ent create on the client of s, in its Workspace.
+func (x *BroadcastSeriesVersionScopedCreate) raw(s *Scoped) *ent.BroadcastSeriesVersionCreate {
+	b := s.c.BroadcastSeriesVersion.Create().SetWorkspaceID(s.ws)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// build makes the ent create on the client of s.
+func (x *BroadcastSeriesVersionScopedCreate) build(s *Scoped) *ent.BroadcastSeriesVersionCreate {
+	return x.raw(s)
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (x *BroadcastSeriesVersionScopedCreate) SetCreatedAt(v time.Time) *BroadcastSeriesVersionScopedCreate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesVersionCreate) { b.SetCreatedAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesVersionScopedCreate_SetCreatedAt = ent.RoleStep
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *BroadcastSeriesVersionScopedCreate) SetUpdatedAt(v time.Time) *BroadcastSeriesVersionScopedCreate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesVersionCreate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesVersionScopedCreate_SetUpdatedAt = ent.RoleStep
+
+// SetBroadcastSeriesID sets the "broadcast_series_id" field.
+func (x *BroadcastSeriesVersionScopedCreate) SetBroadcastSeriesID(v int64) *BroadcastSeriesVersionScopedCreate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesVersionCreate) { b.SetBroadcastSeriesID(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesVersionScopedCreate_SetBroadcastSeriesID = ent.RoleStep
+
+// SetVersion sets the "version" field.
+func (x *BroadcastSeriesVersionScopedCreate) SetVersion(v int) *BroadcastSeriesVersionScopedCreate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesVersionCreate) { b.SetVersion(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesVersionScopedCreate_SetVersion = ent.RoleStep
+
+// SetPublicationState sets the "publication_state" field.
+func (x *BroadcastSeriesVersionScopedCreate) SetPublicationState(v definitionstate.PublicationState) *BroadcastSeriesVersionScopedCreate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesVersionCreate) { b.SetPublicationState(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesVersionScopedCreate_SetPublicationState = ent.RoleStep
+
+// SetContent sets the "content" field.
+func (x *BroadcastSeriesVersionScopedCreate) SetContent(v seriesdef.Content) *BroadcastSeriesVersionScopedCreate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesVersionCreate) { b.SetContent(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesVersionScopedCreate_SetContent = ent.RoleStep
+
+// SetFromEmail sets the "from_email" field.
+func (x *BroadcastSeriesVersionScopedCreate) SetFromEmail(v emailaddress.Address) *BroadcastSeriesVersionScopedCreate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesVersionCreate) { b.SetFromEmail(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesVersionScopedCreate_SetFromEmail = ent.RoleStep
+
+// SetNillableFromEmail sets the "from_email" field if the given value is not nil.
+func (x *BroadcastSeriesVersionScopedCreate) SetNillableFromEmail(v *emailaddress.Address) *BroadcastSeriesVersionScopedCreate {
+	if v != nil {
+		x.SetFromEmail(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastSeriesVersionScopedCreate_SetNillableFromEmail = ent.RoleStep
+
+// SetSchedule sets the "schedule" field.
+func (x *BroadcastSeriesVersionScopedCreate) SetSchedule(v seriesdef.Schedule) *BroadcastSeriesVersionScopedCreate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesVersionCreate) { b.SetSchedule(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesVersionScopedCreate_SetSchedule = ent.RoleStep
+
+// SetFeedURL sets the "feed_url" field.
+func (x *BroadcastSeriesVersionScopedCreate) SetFeedURL(v string) *BroadcastSeriesVersionScopedCreate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesVersionCreate) { b.SetFeedURL(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesVersionScopedCreate_SetFeedURL = ent.RoleStep
+
+// SetNillableFeedURL sets the "feed_url" field if the given value is not nil.
+func (x *BroadcastSeriesVersionScopedCreate) SetNillableFeedURL(v *string) *BroadcastSeriesVersionScopedCreate {
+	if v != nil {
+		x.SetFeedURL(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastSeriesVersionScopedCreate_SetNillableFeedURL = ent.RoleStep
+
+// SetMaxItems sets the "max_items" field.
+func (x *BroadcastSeriesVersionScopedCreate) SetMaxItems(v int) *BroadcastSeriesVersionScopedCreate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesVersionCreate) { b.SetMaxItems(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesVersionScopedCreate_SetMaxItems = ent.RoleStep
+
+// SetSegmentID sets the "segment_id" field.
+func (x *BroadcastSeriesVersionScopedCreate) SetSegmentID(v int64) *BroadcastSeriesVersionScopedCreate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesVersionCreate) { b.SetSegmentID(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesVersionScopedCreate_SetSegmentID = ent.RoleStep
+
+// SetNillableSegmentID sets the "segment_id" field if the given value is not nil.
+func (x *BroadcastSeriesVersionScopedCreate) SetNillableSegmentID(v *int64) *BroadcastSeriesVersionScopedCreate {
+	if v != nil {
+		x.SetSegmentID(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastSeriesVersionScopedCreate_SetNillableSegmentID = ent.RoleStep
+
+// SetSegmentVersion sets the "segment_version" field.
+func (x *BroadcastSeriesVersionScopedCreate) SetSegmentVersion(v int64) *BroadcastSeriesVersionScopedCreate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesVersionCreate) { b.SetSegmentVersion(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesVersionScopedCreate_SetSegmentVersion = ent.RoleStep
+
+// SetNillableSegmentVersion sets the "segment_version" field if the given value is not nil.
+func (x *BroadcastSeriesVersionScopedCreate) SetNillableSegmentVersion(v *int64) *BroadcastSeriesVersionScopedCreate {
+	if v != nil {
+		x.SetSegmentVersion(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastSeriesVersionScopedCreate_SetNillableSegmentVersion = ent.RoleStep
+
+// SetTopicID sets the "topic_id" field.
+func (x *BroadcastSeriesVersionScopedCreate) SetTopicID(v int64) *BroadcastSeriesVersionScopedCreate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesVersionCreate) { b.SetTopicID(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesVersionScopedCreate_SetTopicID = ent.RoleStep
+
+// SetNillableTopicID sets the "topic_id" field if the given value is not nil.
+func (x *BroadcastSeriesVersionScopedCreate) SetNillableTopicID(v *int64) *BroadcastSeriesVersionScopedCreate {
+	if v != nil {
+		x.SetTopicID(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastSeriesVersionScopedCreate_SetNillableTopicID = ent.RoleStep
+
+// SetIntegrationID sets the "integration_id" field.
+func (x *BroadcastSeriesVersionScopedCreate) SetIntegrationID(v int64) *BroadcastSeriesVersionScopedCreate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesVersionCreate) { b.SetIntegrationID(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesVersionScopedCreate_SetIntegrationID = ent.RoleStep
+
+// SetNillableIntegrationID sets the "integration_id" field if the given value is not nil.
+func (x *BroadcastSeriesVersionScopedCreate) SetNillableIntegrationID(v *int64) *BroadcastSeriesVersionScopedCreate {
+	if v != nil {
+		x.SetIntegrationID(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastSeriesVersionScopedCreate_SetNillableIntegrationID = ent.RoleStep
+
+// SetBroadcastSeries sets the "broadcast_series" edge to the BroadcastSeries entity.
+func (x *BroadcastSeriesVersionScopedCreate) SetBroadcastSeries(v *ent.BroadcastSeries) *BroadcastSeriesVersionScopedCreate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesVersionCreate) { b.SetBroadcastSeries(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesVersionScopedCreate_SetBroadcastSeries = ent.RoleStep
+
+// SetSegment sets the "segment" edge to the Segment entity.
+func (x *BroadcastSeriesVersionScopedCreate) SetSegment(v *ent.Segment) *BroadcastSeriesVersionScopedCreate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesVersionCreate) { b.SetSegment(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesVersionScopedCreate_SetSegment = ent.RoleStep
+
+// SetTopic sets the "topic" edge to the Topic entity.
+func (x *BroadcastSeriesVersionScopedCreate) SetTopic(v *ent.Topic) *BroadcastSeriesVersionScopedCreate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesVersionCreate) { b.SetTopic(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesVersionScopedCreate_SetTopic = ent.RoleStep
+
+// SetIntegration sets the "integration" edge to the Integration entity.
+func (x *BroadcastSeriesVersionScopedCreate) SetIntegration(v *ent.Integration) *BroadcastSeriesVersionScopedCreate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesVersionCreate) { b.SetIntegration(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesVersionScopedCreate_SetIntegration = ent.RoleStep
+
+const (
+	TypeOf_BroadcastSeriesVersionScopedCreate      = ent.TypeScopedCreate
+	EntityOf_BroadcastSeriesVersionScopedCreate    = "BroadcastSeriesVersion"
+	RoleOf_BroadcastSeriesVersionScopedCreate_Save = ent.RoleStep
+	RoleOf_BroadcastSeriesVersionScopedCreate_Exec = ent.RoleStep
+)
+
+// Save creates the BroadcastSeriesVersion.
+func (x *BroadcastSeriesVersionScopedCreate) Save(ctx context.Context) (*ent.BroadcastSeriesVersion, error) {
+	var created *ent.BroadcastSeriesVersion
+	err := x.s.writeBroadcastSeriesVersion(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[ent.BroadcastSeriesVersion], error) {
+		b := x.build(s)
+		var err error
+		if created, err = b.Save(ctx); err != nil {
+			err = s.refusedParentsBroadcastSeriesVersion(ctx, err, b.Mutation())
+			return wrote[ent.BroadcastSeriesVersion]{}, err
+		}
+		return wrote[ent.BroadcastSeriesVersion]{created: []int64{created.ID}}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *BroadcastSeriesVersionScopedCreate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+// ---------------------------------------------------------------- create bulk
+
+// BroadcastSeriesVersionScopedCreateBulk creates several BroadcastSeriesVersion entities of one Workspace at once.
+type BroadcastSeriesVersionScopedCreateBulk struct {
+	s  *Scoped
+	xs []*BroadcastSeriesVersionScopedCreate
+}
+
+// CreateBulk batches creates started on this Workspace.
+func (t *BroadcastSeriesVersionScoped) CreateBulk(xs ...*BroadcastSeriesVersionScopedCreate) *BroadcastSeriesVersionScopedCreateBulk {
+	return &BroadcastSeriesVersionScopedCreateBulk{s: t.s, xs: xs}
+}
+
+// refuseForeign refuses a create started on another Workspace's scope.
+func (b *BroadcastSeriesVersionScopedCreateBulk) refuseForeign() error {
+	for _, x := range b.xs {
+		if x.s.ws != b.s.ws {
+			return fmt.Errorf("BroadcastSeriesVersion: builder of another scope: %w", ErrNotInWorkspace)
+		}
+	}
+	return nil
+}
+
+// build makes the ent bulk create on the client of s, every create of it in the Workspace, and
+// returns those creates with it.
+func (b *BroadcastSeriesVersionScopedCreateBulk) build(s *Scoped) (*ent.BroadcastSeriesVersionCreateBulk, []*ent.BroadcastSeriesVersionCreate) {
+	builders := make([]*ent.BroadcastSeriesVersionCreate, len(b.xs))
+	for i, x := range b.xs {
+		builders[i] = x.raw(s)
+	}
+	return s.c.BroadcastSeriesVersion.CreateBulk(builders...), builders
+}
+
+// Save creates the BroadcastSeriesVersion entities.
+func (b *BroadcastSeriesVersionScopedCreateBulk) Save(ctx context.Context) ([]*ent.BroadcastSeriesVersion, error) {
+	if err := b.refuseForeign(); err != nil {
+		return nil, err
+	}
+	var created []*ent.BroadcastSeriesVersion
+	err := b.s.writeBroadcastSeriesVersion(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[ent.BroadcastSeriesVersion], error) {
+		raw, builders := b.build(s)
+		var err error
+		if created, err = raw.Save(ctx); err != nil {
+			err = s.refusedParentsBroadcastSeriesVersion(ctx, err, bulkMutations(builders)...)
+			return wrote[ent.BroadcastSeriesVersion]{}, err
+		}
+		ids := make([]int64, len(created))
+		for i, row := range created {
+			ids[i] = row.ID
+		}
+		return wrote[ent.BroadcastSeriesVersion]{created: ids}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entities.
+func (b *BroadcastSeriesVersionScopedCreateBulk) Exec(ctx context.Context) error {
+	_, err := b.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_BroadcastSeriesVersionScopedCreateBulk      = ent.TypeScopedCreate
+	EntityOf_BroadcastSeriesVersionScopedCreateBulk    = "BroadcastSeriesVersion"
+	RoleOf_BroadcastSeriesVersionScopedCreateBulk_Save = ent.RoleStep
+	RoleOf_BroadcastSeriesVersionScopedCreateBulk_Exec = ent.RoleStep
+)
+
+// ---------------------------------------------------------------- update
+
+// BroadcastSeriesVersionScopedUpdateOne updates one BroadcastSeriesVersion. It has no way to move the row to another Workspace: it
+// keeps the row's id, its fences and what its setters set, and builds the ent update on the client
+// the update runs on.
+type BroadcastSeriesVersionScopedUpdateOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.BroadcastSeriesVersion
+	set   []func(*ent.BroadcastSeriesVersionUpdateOne)
+}
+
+// UpdateOneID updates the BroadcastSeriesVersion with the id; a row of another Workspace is not found.
+func (t *BroadcastSeriesVersionScoped) UpdateOneID(id int64) *BroadcastSeriesVersionScopedUpdateOne {
+	return &BroadcastSeriesVersionScopedUpdateOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *BroadcastSeriesVersionScopedUpdateOne) Where(ps ...predicate.BroadcastSeriesVersion) *BroadcastSeriesVersionScopedUpdateOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *BroadcastSeriesVersionScopedUpdateOne) SetUpdatedAt(v time.Time) *BroadcastSeriesVersionScopedUpdateOne {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesVersionUpdateOne) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesVersionScopedUpdateOne_SetUpdatedAt = ent.RoleStep
+
+// SetBroadcastSeriesID sets the "broadcast_series_id" field.
+func (x *BroadcastSeriesVersionScopedUpdateOne) SetBroadcastSeriesID(v int64) *BroadcastSeriesVersionScopedUpdateOne {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesVersionUpdateOne) { b.SetBroadcastSeriesID(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesVersionScopedUpdateOne_SetBroadcastSeriesID = ent.RoleStep
+
+// SetPublicationState sets the "publication_state" field.
+func (x *BroadcastSeriesVersionScopedUpdateOne) SetPublicationState(v definitionstate.PublicationState) *BroadcastSeriesVersionScopedUpdateOne {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesVersionUpdateOne) { b.SetPublicationState(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesVersionScopedUpdateOne_SetPublicationState = ent.RoleStep
+
+const SetsState_BroadcastSeriesVersionScopedUpdateOne_SetPublicationState = "PublicationState"
+
+// SetContent sets the "content" field.
+func (x *BroadcastSeriesVersionScopedUpdateOne) SetContent(v seriesdef.Content) *BroadcastSeriesVersionScopedUpdateOne {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesVersionUpdateOne) { b.SetContent(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesVersionScopedUpdateOne_SetContent = ent.RoleStep
+
+// SetFromEmail sets the "from_email" field.
+func (x *BroadcastSeriesVersionScopedUpdateOne) SetFromEmail(v emailaddress.Address) *BroadcastSeriesVersionScopedUpdateOne {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesVersionUpdateOne) { b.SetFromEmail(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesVersionScopedUpdateOne_SetFromEmail = ent.RoleStep
+
+// ClearFromEmail clears the value of the "from_email" field.
+func (x *BroadcastSeriesVersionScopedUpdateOne) ClearFromEmail() *BroadcastSeriesVersionScopedUpdateOne {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesVersionUpdateOne) { b.ClearFromEmail() })
+	return x
+}
+
+const RoleOf_BroadcastSeriesVersionScopedUpdateOne_ClearFromEmail = ent.RoleStep
+
+// SetSchedule sets the "schedule" field.
+func (x *BroadcastSeriesVersionScopedUpdateOne) SetSchedule(v seriesdef.Schedule) *BroadcastSeriesVersionScopedUpdateOne {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesVersionUpdateOne) { b.SetSchedule(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesVersionScopedUpdateOne_SetSchedule = ent.RoleStep
+
+// SetFeedURL sets the "feed_url" field.
+func (x *BroadcastSeriesVersionScopedUpdateOne) SetFeedURL(v string) *BroadcastSeriesVersionScopedUpdateOne {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesVersionUpdateOne) { b.SetFeedURL(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesVersionScopedUpdateOne_SetFeedURL = ent.RoleStep
+
+// ClearFeedURL clears the value of the "feed_url" field.
+func (x *BroadcastSeriesVersionScopedUpdateOne) ClearFeedURL() *BroadcastSeriesVersionScopedUpdateOne {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesVersionUpdateOne) { b.ClearFeedURL() })
+	return x
+}
+
+const RoleOf_BroadcastSeriesVersionScopedUpdateOne_ClearFeedURL = ent.RoleStep
+
+// SetMaxItems sets the "max_items" field.
+func (x *BroadcastSeriesVersionScopedUpdateOne) SetMaxItems(v int) *BroadcastSeriesVersionScopedUpdateOne {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesVersionUpdateOne) { b.SetMaxItems(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesVersionScopedUpdateOne_SetMaxItems = ent.RoleStep
+
+// AddMaxItems adds value to the "max_items" field.
+func (x *BroadcastSeriesVersionScopedUpdateOne) AddMaxItems(v int) *BroadcastSeriesVersionScopedUpdateOne {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesVersionUpdateOne) { b.AddMaxItems(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesVersionScopedUpdateOne_AddMaxItems = ent.RoleStep
+
+// SetSegmentID sets the "segment_id" field.
+func (x *BroadcastSeriesVersionScopedUpdateOne) SetSegmentID(v int64) *BroadcastSeriesVersionScopedUpdateOne {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesVersionUpdateOne) { b.SetSegmentID(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesVersionScopedUpdateOne_SetSegmentID = ent.RoleStep
+
+// ClearSegmentID clears the value of the "segment_id" field.
+func (x *BroadcastSeriesVersionScopedUpdateOne) ClearSegmentID() *BroadcastSeriesVersionScopedUpdateOne {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesVersionUpdateOne) { b.ClearSegmentID() })
+	return x
+}
+
+const RoleOf_BroadcastSeriesVersionScopedUpdateOne_ClearSegmentID = ent.RoleStep
+
+// SetSegmentVersion sets the "segment_version" field.
+func (x *BroadcastSeriesVersionScopedUpdateOne) SetSegmentVersion(v int64) *BroadcastSeriesVersionScopedUpdateOne {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesVersionUpdateOne) { b.SetSegmentVersion(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesVersionScopedUpdateOne_SetSegmentVersion = ent.RoleStep
+
+// AddSegmentVersion adds value to the "segment_version" field.
+func (x *BroadcastSeriesVersionScopedUpdateOne) AddSegmentVersion(v int64) *BroadcastSeriesVersionScopedUpdateOne {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesVersionUpdateOne) { b.AddSegmentVersion(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesVersionScopedUpdateOne_AddSegmentVersion = ent.RoleStep
+
+// ClearSegmentVersion clears the value of the "segment_version" field.
+func (x *BroadcastSeriesVersionScopedUpdateOne) ClearSegmentVersion() *BroadcastSeriesVersionScopedUpdateOne {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesVersionUpdateOne) { b.ClearSegmentVersion() })
+	return x
+}
+
+const RoleOf_BroadcastSeriesVersionScopedUpdateOne_ClearSegmentVersion = ent.RoleStep
+
+// SetTopicID sets the "topic_id" field.
+func (x *BroadcastSeriesVersionScopedUpdateOne) SetTopicID(v int64) *BroadcastSeriesVersionScopedUpdateOne {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesVersionUpdateOne) { b.SetTopicID(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesVersionScopedUpdateOne_SetTopicID = ent.RoleStep
+
+// ClearTopicID clears the value of the "topic_id" field.
+func (x *BroadcastSeriesVersionScopedUpdateOne) ClearTopicID() *BroadcastSeriesVersionScopedUpdateOne {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesVersionUpdateOne) { b.ClearTopicID() })
+	return x
+}
+
+const RoleOf_BroadcastSeriesVersionScopedUpdateOne_ClearTopicID = ent.RoleStep
+
+// SetIntegrationID sets the "integration_id" field.
+func (x *BroadcastSeriesVersionScopedUpdateOne) SetIntegrationID(v int64) *BroadcastSeriesVersionScopedUpdateOne {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesVersionUpdateOne) { b.SetIntegrationID(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesVersionScopedUpdateOne_SetIntegrationID = ent.RoleStep
+
+// ClearIntegrationID clears the value of the "integration_id" field.
+func (x *BroadcastSeriesVersionScopedUpdateOne) ClearIntegrationID() *BroadcastSeriesVersionScopedUpdateOne {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesVersionUpdateOne) { b.ClearIntegrationID() })
+	return x
+}
+
+const RoleOf_BroadcastSeriesVersionScopedUpdateOne_ClearIntegrationID = ent.RoleStep
+
+// SetBroadcastSeries sets the "broadcast_series" edge to the BroadcastSeries entity.
+func (x *BroadcastSeriesVersionScopedUpdateOne) SetBroadcastSeries(v *ent.BroadcastSeries) *BroadcastSeriesVersionScopedUpdateOne {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesVersionUpdateOne) { b.SetBroadcastSeries(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesVersionScopedUpdateOne_SetBroadcastSeries = ent.RoleStep
+
+// ClearBroadcastSeries clears the "broadcast_series" edge to the BroadcastSeries entity.
+func (x *BroadcastSeriesVersionScopedUpdateOne) ClearBroadcastSeries() *BroadcastSeriesVersionScopedUpdateOne {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesVersionUpdateOne) { b.ClearBroadcastSeries() })
+	return x
+}
+
+const RoleOf_BroadcastSeriesVersionScopedUpdateOne_ClearBroadcastSeries = ent.RoleStep
+
+// SetSegment sets the "segment" edge to the Segment entity.
+func (x *BroadcastSeriesVersionScopedUpdateOne) SetSegment(v *ent.Segment) *BroadcastSeriesVersionScopedUpdateOne {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesVersionUpdateOne) { b.SetSegment(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesVersionScopedUpdateOne_SetSegment = ent.RoleStep
+
+// ClearSegment clears the "segment" edge to the Segment entity.
+func (x *BroadcastSeriesVersionScopedUpdateOne) ClearSegment() *BroadcastSeriesVersionScopedUpdateOne {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesVersionUpdateOne) { b.ClearSegment() })
+	return x
+}
+
+const RoleOf_BroadcastSeriesVersionScopedUpdateOne_ClearSegment = ent.RoleStep
+
+// SetTopic sets the "topic" edge to the Topic entity.
+func (x *BroadcastSeriesVersionScopedUpdateOne) SetTopic(v *ent.Topic) *BroadcastSeriesVersionScopedUpdateOne {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesVersionUpdateOne) { b.SetTopic(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesVersionScopedUpdateOne_SetTopic = ent.RoleStep
+
+// ClearTopic clears the "topic" edge to the Topic entity.
+func (x *BroadcastSeriesVersionScopedUpdateOne) ClearTopic() *BroadcastSeriesVersionScopedUpdateOne {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesVersionUpdateOne) { b.ClearTopic() })
+	return x
+}
+
+const RoleOf_BroadcastSeriesVersionScopedUpdateOne_ClearTopic = ent.RoleStep
+
+// SetIntegration sets the "integration" edge to the Integration entity.
+func (x *BroadcastSeriesVersionScopedUpdateOne) SetIntegration(v *ent.Integration) *BroadcastSeriesVersionScopedUpdateOne {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesVersionUpdateOne) { b.SetIntegration(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesVersionScopedUpdateOne_SetIntegration = ent.RoleStep
+
+// ClearIntegration clears the "integration" edge to the Integration entity.
+func (x *BroadcastSeriesVersionScopedUpdateOne) ClearIntegration() *BroadcastSeriesVersionScopedUpdateOne {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesVersionUpdateOne) { b.ClearIntegration() })
+	return x
+}
+
+const RoleOf_BroadcastSeriesVersionScopedUpdateOne_ClearIntegration = ent.RoleStep
+
+// Save updates the BroadcastSeriesVersion.
+func (x *BroadcastSeriesVersionScopedUpdateOne) Save(ctx context.Context) (*ent.BroadcastSeriesVersion, error) {
+	return x.save(ctx, "update", skipUnchanged)
+}
+
+// build makes the ent update on the client of s.
+func (x *BroadcastSeriesVersionScopedUpdateOne) build(s *Scoped) *ent.BroadcastSeriesVersionUpdateOne {
+	b := s.c.BroadcastSeriesVersion.UpdateOneID(x.id).Where(s.inBroadcastSeriesVersion(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// save is Save under a verb, doing with an unchanged row what unchanged says.
+func (x *BroadcastSeriesVersionScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*ent.BroadcastSeriesVersion, error) {
+	where := x.s.inBroadcastSeriesVersion(x.where...)
+	var updated *ent.BroadcastSeriesVersion
+	err := x.s.writeBroadcastSeriesVersion(ctx, verb, append([]predicate.BroadcastSeriesVersion{broadcastseriesversion.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[ent.BroadcastSeriesVersion], error) {
+		b := x.build(s)
+		var err error
+		updated, err = b.Save(ctx)
+		err = s.refusedParentsBroadcastSeriesVersion(ctx, err, b.Mutation())
+		return wrote[ent.BroadcastSeriesVersion]{rows: []*ent.BroadcastSeriesVersion{updated}}, err
+	})
+	return written(updated, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *BroadcastSeriesVersionScopedUpdateOne) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_BroadcastSeriesVersionScopedUpdateOne       = ent.TypeScopedUpdate
+	EntityOf_BroadcastSeriesVersionScopedUpdateOne     = "BroadcastSeriesVersion"
+	RoleOf_BroadcastSeriesVersionScopedUpdateOne_Where = ent.RoleStep
+	RoleOf_BroadcastSeriesVersionScopedUpdateOne_Save  = ent.RoleStep
+	RoleOf_BroadcastSeriesVersionScopedUpdateOne_Exec  = ent.RoleStep
+)
+
+// BroadcastSeriesVersionScopedUpdate is a conditional bulk update of one Workspace: it keeps its predicates and
+// what its setters and modifiers set, and builds the ent update on the client the update runs on.
+type BroadcastSeriesVersionScopedUpdate struct {
+	s     *Scoped
+	where []predicate.BroadcastSeriesVersion
+	set   []func(*ent.BroadcastSeriesVersionUpdate)
+	// modErr is set when a Modify modifier tried to assign workspace_id.
+	modErr error
+}
+
+// Update updates the BroadcastSeriesVersion entities of the Workspace that match the predicates.
+func (t *BroadcastSeriesVersionScoped) Update() *BroadcastSeriesVersionScopedUpdate {
+	return &BroadcastSeriesVersionScopedUpdate{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *BroadcastSeriesVersionScopedUpdate) Where(ps ...predicate.BroadcastSeriesVersion) *BroadcastSeriesVersionScopedUpdate {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// Modify adds a statement modifier for computed assignments the typed setters cannot
+// express (SET col = LEAST(col + ..., ...)). A modifier gets assignment-only access
+// (ScopedAssign), so it cannot widen the Workspace predicate; an assignment to
+// workspace_id is refused: each modifier is probed against a scratch statement here, and
+// Save fails with ErrWorkspaceAssign.
+func (x *BroadcastSeriesVersionScopedUpdate) Modify(modifiers ...func(a *ScopedAssign)) *BroadcastSeriesVersionScopedUpdate {
+	for _, m := range modifiers {
+		probe := &ScopedAssign{u: sql.Update(broadcastseriesversion.Table)}
+		m(probe)
+		if probe.workspace {
+			x.modErr = ErrWorkspaceAssign
+		}
+		x.set = append(x.set, func(b *ent.BroadcastSeriesVersionUpdate) {
+			b.Modify(func(u *sql.UpdateBuilder) { m(&ScopedAssign{u: u}) })
+		})
+	}
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *BroadcastSeriesVersionScopedUpdate) SetUpdatedAt(v time.Time) *BroadcastSeriesVersionScopedUpdate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesVersionUpdate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesVersionScopedUpdate_SetUpdatedAt = ent.RoleStep
+
+// SetBroadcastSeriesID sets the "broadcast_series_id" field.
+func (x *BroadcastSeriesVersionScopedUpdate) SetBroadcastSeriesID(v int64) *BroadcastSeriesVersionScopedUpdate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesVersionUpdate) { b.SetBroadcastSeriesID(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesVersionScopedUpdate_SetBroadcastSeriesID = ent.RoleStep
+
+// SetPublicationState sets the "publication_state" field.
+func (x *BroadcastSeriesVersionScopedUpdate) SetPublicationState(v definitionstate.PublicationState) *BroadcastSeriesVersionScopedUpdate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesVersionUpdate) { b.SetPublicationState(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesVersionScopedUpdate_SetPublicationState = ent.RoleStep
+
+const SetsState_BroadcastSeriesVersionScopedUpdate_SetPublicationState = "PublicationState"
+
+// SetContent sets the "content" field.
+func (x *BroadcastSeriesVersionScopedUpdate) SetContent(v seriesdef.Content) *BroadcastSeriesVersionScopedUpdate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesVersionUpdate) { b.SetContent(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesVersionScopedUpdate_SetContent = ent.RoleStep
+
+// SetFromEmail sets the "from_email" field.
+func (x *BroadcastSeriesVersionScopedUpdate) SetFromEmail(v emailaddress.Address) *BroadcastSeriesVersionScopedUpdate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesVersionUpdate) { b.SetFromEmail(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesVersionScopedUpdate_SetFromEmail = ent.RoleStep
+
+// ClearFromEmail clears the value of the "from_email" field.
+func (x *BroadcastSeriesVersionScopedUpdate) ClearFromEmail() *BroadcastSeriesVersionScopedUpdate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesVersionUpdate) { b.ClearFromEmail() })
+	return x
+}
+
+const RoleOf_BroadcastSeriesVersionScopedUpdate_ClearFromEmail = ent.RoleStep
+
+// SetSchedule sets the "schedule" field.
+func (x *BroadcastSeriesVersionScopedUpdate) SetSchedule(v seriesdef.Schedule) *BroadcastSeriesVersionScopedUpdate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesVersionUpdate) { b.SetSchedule(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesVersionScopedUpdate_SetSchedule = ent.RoleStep
+
+// SetFeedURL sets the "feed_url" field.
+func (x *BroadcastSeriesVersionScopedUpdate) SetFeedURL(v string) *BroadcastSeriesVersionScopedUpdate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesVersionUpdate) { b.SetFeedURL(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesVersionScopedUpdate_SetFeedURL = ent.RoleStep
+
+// ClearFeedURL clears the value of the "feed_url" field.
+func (x *BroadcastSeriesVersionScopedUpdate) ClearFeedURL() *BroadcastSeriesVersionScopedUpdate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesVersionUpdate) { b.ClearFeedURL() })
+	return x
+}
+
+const RoleOf_BroadcastSeriesVersionScopedUpdate_ClearFeedURL = ent.RoleStep
+
+// SetMaxItems sets the "max_items" field.
+func (x *BroadcastSeriesVersionScopedUpdate) SetMaxItems(v int) *BroadcastSeriesVersionScopedUpdate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesVersionUpdate) { b.SetMaxItems(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesVersionScopedUpdate_SetMaxItems = ent.RoleStep
+
+// AddMaxItems adds value to the "max_items" field.
+func (x *BroadcastSeriesVersionScopedUpdate) AddMaxItems(v int) *BroadcastSeriesVersionScopedUpdate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesVersionUpdate) { b.AddMaxItems(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesVersionScopedUpdate_AddMaxItems = ent.RoleStep
+
+// SetSegmentID sets the "segment_id" field.
+func (x *BroadcastSeriesVersionScopedUpdate) SetSegmentID(v int64) *BroadcastSeriesVersionScopedUpdate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesVersionUpdate) { b.SetSegmentID(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesVersionScopedUpdate_SetSegmentID = ent.RoleStep
+
+// ClearSegmentID clears the value of the "segment_id" field.
+func (x *BroadcastSeriesVersionScopedUpdate) ClearSegmentID() *BroadcastSeriesVersionScopedUpdate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesVersionUpdate) { b.ClearSegmentID() })
+	return x
+}
+
+const RoleOf_BroadcastSeriesVersionScopedUpdate_ClearSegmentID = ent.RoleStep
+
+// SetSegmentVersion sets the "segment_version" field.
+func (x *BroadcastSeriesVersionScopedUpdate) SetSegmentVersion(v int64) *BroadcastSeriesVersionScopedUpdate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesVersionUpdate) { b.SetSegmentVersion(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesVersionScopedUpdate_SetSegmentVersion = ent.RoleStep
+
+// AddSegmentVersion adds value to the "segment_version" field.
+func (x *BroadcastSeriesVersionScopedUpdate) AddSegmentVersion(v int64) *BroadcastSeriesVersionScopedUpdate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesVersionUpdate) { b.AddSegmentVersion(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesVersionScopedUpdate_AddSegmentVersion = ent.RoleStep
+
+// ClearSegmentVersion clears the value of the "segment_version" field.
+func (x *BroadcastSeriesVersionScopedUpdate) ClearSegmentVersion() *BroadcastSeriesVersionScopedUpdate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesVersionUpdate) { b.ClearSegmentVersion() })
+	return x
+}
+
+const RoleOf_BroadcastSeriesVersionScopedUpdate_ClearSegmentVersion = ent.RoleStep
+
+// SetTopicID sets the "topic_id" field.
+func (x *BroadcastSeriesVersionScopedUpdate) SetTopicID(v int64) *BroadcastSeriesVersionScopedUpdate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesVersionUpdate) { b.SetTopicID(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesVersionScopedUpdate_SetTopicID = ent.RoleStep
+
+// ClearTopicID clears the value of the "topic_id" field.
+func (x *BroadcastSeriesVersionScopedUpdate) ClearTopicID() *BroadcastSeriesVersionScopedUpdate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesVersionUpdate) { b.ClearTopicID() })
+	return x
+}
+
+const RoleOf_BroadcastSeriesVersionScopedUpdate_ClearTopicID = ent.RoleStep
+
+// SetIntegrationID sets the "integration_id" field.
+func (x *BroadcastSeriesVersionScopedUpdate) SetIntegrationID(v int64) *BroadcastSeriesVersionScopedUpdate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesVersionUpdate) { b.SetIntegrationID(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesVersionScopedUpdate_SetIntegrationID = ent.RoleStep
+
+// ClearIntegrationID clears the value of the "integration_id" field.
+func (x *BroadcastSeriesVersionScopedUpdate) ClearIntegrationID() *BroadcastSeriesVersionScopedUpdate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesVersionUpdate) { b.ClearIntegrationID() })
+	return x
+}
+
+const RoleOf_BroadcastSeriesVersionScopedUpdate_ClearIntegrationID = ent.RoleStep
+
+// SetBroadcastSeries sets the "broadcast_series" edge to the BroadcastSeries entity.
+func (x *BroadcastSeriesVersionScopedUpdate) SetBroadcastSeries(v *ent.BroadcastSeries) *BroadcastSeriesVersionScopedUpdate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesVersionUpdate) { b.SetBroadcastSeries(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesVersionScopedUpdate_SetBroadcastSeries = ent.RoleStep
+
+// ClearBroadcastSeries clears the "broadcast_series" edge to the BroadcastSeries entity.
+func (x *BroadcastSeriesVersionScopedUpdate) ClearBroadcastSeries() *BroadcastSeriesVersionScopedUpdate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesVersionUpdate) { b.ClearBroadcastSeries() })
+	return x
+}
+
+const RoleOf_BroadcastSeriesVersionScopedUpdate_ClearBroadcastSeries = ent.RoleStep
+
+// SetSegment sets the "segment" edge to the Segment entity.
+func (x *BroadcastSeriesVersionScopedUpdate) SetSegment(v *ent.Segment) *BroadcastSeriesVersionScopedUpdate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesVersionUpdate) { b.SetSegment(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesVersionScopedUpdate_SetSegment = ent.RoleStep
+
+// ClearSegment clears the "segment" edge to the Segment entity.
+func (x *BroadcastSeriesVersionScopedUpdate) ClearSegment() *BroadcastSeriesVersionScopedUpdate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesVersionUpdate) { b.ClearSegment() })
+	return x
+}
+
+const RoleOf_BroadcastSeriesVersionScopedUpdate_ClearSegment = ent.RoleStep
+
+// SetTopic sets the "topic" edge to the Topic entity.
+func (x *BroadcastSeriesVersionScopedUpdate) SetTopic(v *ent.Topic) *BroadcastSeriesVersionScopedUpdate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesVersionUpdate) { b.SetTopic(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesVersionScopedUpdate_SetTopic = ent.RoleStep
+
+// ClearTopic clears the "topic" edge to the Topic entity.
+func (x *BroadcastSeriesVersionScopedUpdate) ClearTopic() *BroadcastSeriesVersionScopedUpdate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesVersionUpdate) { b.ClearTopic() })
+	return x
+}
+
+const RoleOf_BroadcastSeriesVersionScopedUpdate_ClearTopic = ent.RoleStep
+
+// SetIntegration sets the "integration" edge to the Integration entity.
+func (x *BroadcastSeriesVersionScopedUpdate) SetIntegration(v *ent.Integration) *BroadcastSeriesVersionScopedUpdate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesVersionUpdate) { b.SetIntegration(v) })
+	return x
+}
+
+const RoleOf_BroadcastSeriesVersionScopedUpdate_SetIntegration = ent.RoleStep
+
+// ClearIntegration clears the "integration" edge to the Integration entity.
+func (x *BroadcastSeriesVersionScopedUpdate) ClearIntegration() *BroadcastSeriesVersionScopedUpdate {
+	x.set = append(x.set, func(b *ent.BroadcastSeriesVersionUpdate) { b.ClearIntegration() })
+	return x
+}
+
+const RoleOf_BroadcastSeriesVersionScopedUpdate_ClearIntegration = ent.RoleStep
+
+// build makes the ent update on the client of s.
+func (x *BroadcastSeriesVersionScopedUpdate) build(s *Scoped) *ent.BroadcastSeriesVersionUpdate {
+	b := s.c.BroadcastSeriesVersion.Update().Where(s.inBroadcastSeriesVersion(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// Save updates the rows and
+// returns how many changed.
+func (x *BroadcastSeriesVersionScopedUpdate) Save(ctx context.Context) (int, error) {
+	if x.modErr != nil {
+		return 0, x.modErr
+	}
+	where := x.s.inBroadcastSeriesVersion(x.where...)
+	var n int
+	err := x.s.writeBroadcastSeriesVersion(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[ent.BroadcastSeriesVersion], error) {
+		b := x.build(s)
+		var err error
+		n, err = b.Save(ctx)
+		err = s.refusedParentsBroadcastSeriesVersion(ctx, err, b.Mutation())
+		return wrote[ent.BroadcastSeriesVersion]{}, err
+	})
+	return written(n, err)
+}
+
+// Exec is like Save, discarding the count.
+func (x *BroadcastSeriesVersionScopedUpdate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_BroadcastSeriesVersionScopedUpdate        = ent.TypeScopedUpdate
+	EntityOf_BroadcastSeriesVersionScopedUpdate      = "BroadcastSeriesVersion"
+	RoleOf_BroadcastSeriesVersionScopedUpdate_Where  = ent.RoleStep
+	RoleOf_BroadcastSeriesVersionScopedUpdate_Modify = ent.RoleStep
+	RoleOf_BroadcastSeriesVersionScopedUpdate_Save   = ent.RoleStep
+	RoleOf_BroadcastSeriesVersionScopedUpdate_Exec   = ent.RoleStep
 )
 
 // BroadcastVariantScoped reaches BroadcastVariant entities of one Workspace.

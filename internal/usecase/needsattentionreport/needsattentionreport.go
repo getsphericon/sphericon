@@ -29,6 +29,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/series"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/domain/sending/adspendreadings"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
@@ -72,13 +73,14 @@ const (
 	ObjectIntegration           ObjectType = "integration"
 	ObjectConnection            ObjectType = "connection"
 	ObjectBroadcast             ObjectType = "broadcast"
+	ObjectBroadcastSeries       ObjectType = "broadcastSeries"
 	ObjectAutomation            ObjectType = "automation"
 	ObjectWebhookEndpoint       ObjectType = "webhookEndpoint"
 	ObjectEventSource           ObjectType = "eventSource"
 )
 
 // Subject is the object an item is about: a Connection for the standing of its account (ADR 0327).
-// Channel is a Broadcast's or an Integration's, whose pages open it. An Event source subject identifies the source and the affected input.
+// Channel is a Broadcast's, a Broadcast series' or an Integration's, whose pages open it. An Event source subject identifies the source and the affected input.
 type Subject struct {
 	Type      ObjectType
 	ID        int64
@@ -176,7 +178,7 @@ func severitiesOf(kind Kind) []Severity {
 		KindMailboxProviderRejectsSendingDomain, KindEventSourceQuiet, KindAutomationTriggerQuiet, KindIntegrationSilentIngestHook,
 		KindIntegrationNumberlessMessages:
 		return []Severity{SeverityDegraded}
-	case KindEnrollmentsFailed, KindBroadcastFailed, KindWebhookDisabled, KindWebhookDeliveriesLate, KindConnectionImportStreamNotOffered,
+	case KindEnrollmentsFailed, KindBroadcastFailed, KindBroadcastSeriesFeedUnreadable, KindWebhookDisabled, KindWebhookDeliveriesLate, KindConnectionImportStreamNotOffered,
 		KindConnectionTopicNotOffered, KindWarehouseFeedFailing, KindAdSpendReadingFailing, KindAdSpendOverlap, KindVerifiedAddressRuleHeldBack:
 		return []Severity{SeverityNotice}
 	}
@@ -201,6 +203,7 @@ type UseCase struct {
 	now          func() time.Time
 	out          *outboundmessages.Module
 	broadcasts   *broadcasts.Module
+	series       *series.Module
 	automations  *automations.Module
 	domains      *sendingdomains.Module
 	integrations *integrations.Attention
@@ -218,6 +221,7 @@ type AttentionReaders struct {
 	Reputation       *reputation.Module
 	OutboundMessages *outboundmessages.Module
 	Broadcasts       *broadcasts.Module
+	Series           *series.Module
 	Automations      *automations.Module
 	SendingDomains   *sendingdomains.Module
 	Integrations     *integrations.Attention
@@ -237,6 +241,7 @@ func New(readers AttentionReaders, observation *attentionobservation.Module, bus
 		reputation:   readers.Reputation,
 		out:          readers.OutboundMessages,
 		broadcasts:   readers.Broadcasts,
+		series:       readers.Series,
 		automations:  readers.Automations,
 		domains:      readers.SendingDomains,
 		integrations: readers.Integrations,
@@ -303,6 +308,7 @@ func (m *UseCase) readers() []reader {
 		{m.overLimits, []Kind{KindScheduledBroadcastOverSendCap, KindScheduledBroadcastOverProviderLimit}},
 		{m.failedRuns, []Kind{KindEnrollmentsFailed}},
 		{m.failedBroadcasts, []Kind{KindBroadcastFailed}},
+		{m.unreadableSeriesFeeds, []Kind{KindBroadcastSeriesFeedUnreadable}},
 		{m.disabledWebhooks, []Kind{KindWebhookDisabled}},
 		{m.lateWebhookDeliveries, []Kind{KindWebhookDeliveriesLate}},
 		{m.failingWarehouseFeeds, []Kind{KindWarehouseFeedFailing}},
@@ -377,6 +383,20 @@ func compareSince(a, b *time.Time) int {
 		return -1
 	}
 	return a.Compare(*b)
+}
+
+// unreadableSeriesFeeds reads the active Broadcast series whose feed cannot be read (ADR 0135).
+func (m *UseCase) unreadableSeriesFeeds(ctx context.Context, s *scoped.Scoped, _ at) ([]Item, error) {
+	rows, err := m.series.UnreadableFeeds(ctx, s)
+	if err != nil {
+		return nil, err
+	}
+	return lo.Map(rows, func(f series.UnreadableFeed, _ int) Item {
+		return Item{
+			Kind: KindBroadcastSeriesFeedUnreadable, Count: 1, Since: &f.Since,
+			Subject: &Subject{Type: ObjectBroadcastSeries, ID: f.Series.ID, Name: f.Series.Name, Channel: f.Series.Channel},
+		}
+	}), nil
 }
 
 // domainsLost reads the Sending domains that lost their verification.

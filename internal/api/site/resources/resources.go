@@ -60,6 +60,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/onsiteforms"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/series"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/stateless/splitsettings"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
@@ -163,6 +164,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/seriesdef"
 	"github.com/getsphericon/sphericon/internal/vocabulary/signupitemkind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sourcekind"
@@ -337,6 +339,9 @@ import (
 // goverter:extend optConsentDecision
 // goverter:extend durationSeconds
 // goverter:extend attentionBroadcastType
+// goverter:extend attentionBroadcastSeriesType
+// goverter:extend seriesMaxItems
+// goverter:extend nilSeriesFeedURL
 // goverter:extend attentionSendingDomainType
 // goverter:extend attentionSendingDomainEnvelopeType
 // goverter:extend attentionIntegrationType
@@ -787,6 +792,7 @@ type Converter interface {
 	// The arms of what an item is about, the one of its type that attentionSubject wraps; a
 	// Broadcast's and an Integration's carry their Channel.
 	AttentionBroadcastSubjectToResource(source needsattentionreport.Subject) siteapi.SiteAttentionBroadcastSubject
+	AttentionBroadcastSeriesSubjectToResource(source needsattentionreport.Subject) siteapi.SiteAttentionBroadcastSeriesSubject
 	AttentionSendingDomainSubjectToResource(source needsattentionreport.Subject) siteapi.SiteAttentionSendingDomainSubject
 	AttentionSendingDomainEnvelopeSubjectToResource(source needsattentionreport.Subject) siteapi.SiteAttentionSendingDomainEnvelopeSubject
 	AttentionIntegrationSubjectToResource(source needsattentionreport.Subject) siteapi.SiteAttentionIntegrationSubject
@@ -868,6 +874,93 @@ type Converter interface {
 	// goverter:map Segment | nilSegmentRef
 	// goverter:map Broadcast WinnerVariantID | winnerVariantID
 	BroadcastToSummary(source broadcasts.View) siteapi.SiteBroadcastSummary
+	// A Broadcast series of any Channel as the list, its page and every action answer it (ADR 0135): what it
+	// is and where it is in its life, without its definition, which its Channel's own read answers.
+	// goverter:autoMap Series
+	// goverter:map . FeedURL | shownSeriesFeedURL
+	// goverter:map . PublicationDecision | seriesPublicationDecision
+	// goverter:map Series.LiveVersion LiveVersion | nilSeriesVersionNumber
+	// goverter:map Series.DraftVersion DraftVersion | nilSeriesVersionNumber
+	// goverter:map . Schedule | shownSeriesSchedule
+	// goverter:map LiveSegment | nilSeriesLiveSegment
+	BroadcastSeriesToResource(source series.View) siteapi.SiteBroadcastSeriesResource
+	BroadcastSeriesListPage(source pagination.Page[series.View]) *siteapi.SiteBroadcastSeriesListOK
+	BroadcastSeriesListOccurrencesPage(source pagination.Page[series.Occurrence]) *siteapi.SiteBroadcastSeriesListOccurrencesOK
+	// goverter:map Issue | nilIssue
+	// goverter:map SkipReason | nilSkipReason
+	BroadcastSeriesOccurrenceToResource(source series.Occurrence) siteapi.SiteBroadcastSeriesOccurrence
+	// goverter:autoMap Review
+	BroadcastSeriesReviewToResource(source series.Review) siteapi.SiteBroadcastSeriesReview
+	// goverter:map ID SegmentID
+	// goverter:map Pinned SegmentVersion
+	// goverter:map Latest LatestVersion
+	BroadcastSeriesLiveSegmentToResource(source series.LiveSegment) siteapi.SiteBroadcastSeriesLiveSegment
+	// goverter:map Weekdays | weekdaysOut
+	// goverter:map DayOfMonth | nilDayOfMonth
+	BroadcastSeriesScheduleToResource(source seriesdef.Schedule) siteapi.BroadcastSeriesSchedule
+	// goverter:enum:transform value
+	BroadcastSeriesRecurrenceToResource(source seriesdef.Recurrence) siteapi.BroadcastSeriesRecurrence
+	// goverter:enum:transform value
+	BroadcastSeriesActivityStateToResource(source definitionstate.ActivityState) siteapi.BroadcastSeriesActivityState
+	// goverter:enum:transform value
+	BroadcastSeriesSkipReasonToResource(source seriesdef.SkipReason) siteapi.BroadcastSeriesSkipReason
+	// The series of this Channel with the definition its editor holds: its draft's, or the live one's.
+	// goverter:autoMap Series
+	// goverter:map . FeedURL | shownSeriesFeedURL
+	// goverter:map . PublicationDecision | seriesPublicationDecision
+	// goverter:map Series.LiveVersion LiveVersion | nilSeriesVersionNumber
+	// goverter:map Series.DraftVersion DraftVersion | nilSeriesVersionNumber
+	// goverter:map . Schedule | shownSeriesSchedule
+	// goverter:map LiveSegment | nilSeriesLiveSegment
+	// goverter:map . Definition | emailSeriesDefinition
+	EmailBroadcastSeriesToResource(source series.View) siteapi.SiteEmailBroadcastSeriesResource
+	// goverter:map . Content | emailSeriesContent
+	EmailBroadcastSeriesDefinitionToResource(source *ent.BroadcastSeriesVersion) siteapi.SiteEmailBroadcastSeriesDefinition
+	// goverter:map . Channel | emailSeriesContentChannel
+	EmailBroadcastSeriesContentToResource(source seriesdef.Content) siteapi.SiteEmailBroadcastSeriesContent
+	// The series of this Channel with the definition its editor holds: its draft's, or the live one's.
+	// goverter:autoMap Series
+	// goverter:map . FeedURL | shownSeriesFeedURL
+	// goverter:map . PublicationDecision | seriesPublicationDecision
+	// goverter:map Series.LiveVersion LiveVersion | nilSeriesVersionNumber
+	// goverter:map Series.DraftVersion DraftVersion | nilSeriesVersionNumber
+	// goverter:map . Schedule | shownSeriesSchedule
+	// goverter:map LiveSegment | nilSeriesLiveSegment
+	// goverter:map . Definition | smsSeriesDefinition
+	SmsBroadcastSeriesToResource(source series.View) siteapi.SiteSMSBroadcastSeriesResource
+	// goverter:map . Content | smsSeriesContent
+	SmsBroadcastSeriesDefinitionToResource(source *ent.BroadcastSeriesVersion) siteapi.SiteSMSBroadcastSeriesDefinition
+	// goverter:map . Channel | smsSeriesContentChannel
+	SmsBroadcastSeriesContentToResource(source seriesdef.Content) siteapi.SiteSMSBroadcastSeriesContent
+	// The series of this Channel with the definition its editor holds: its draft's, or the live one's.
+	// goverter:autoMap Series
+	// goverter:map . FeedURL | shownSeriesFeedURL
+	// goverter:map . PublicationDecision | seriesPublicationDecision
+	// goverter:map Series.LiveVersion LiveVersion | nilSeriesVersionNumber
+	// goverter:map Series.DraftVersion DraftVersion | nilSeriesVersionNumber
+	// goverter:map . Schedule | shownSeriesSchedule
+	// goverter:map LiveSegment | nilSeriesLiveSegment
+	// goverter:map . Definition | whatsAppSeriesDefinition
+	WhatsAppBroadcastSeriesToResource(source series.View) siteapi.SiteWhatsAppBroadcastSeriesResource
+	// goverter:map . Content | whatsAppSeriesContent
+	WhatsAppBroadcastSeriesDefinitionToResource(source *ent.BroadcastSeriesVersion) siteapi.SiteWhatsAppBroadcastSeriesDefinition
+	// goverter:map . Channel | whatsAppSeriesContentChannel
+	// goverter:map WhatsApp Content | optStoredWhatsAppContent
+	WhatsAppBroadcastSeriesContentToResource(source seriesdef.Content) siteapi.SiteWhatsAppBroadcastSeriesContent
+	// The series of this Channel with the definition its editor holds: its draft's, or the live one's.
+	// goverter:autoMap Series
+	// goverter:map . FeedURL | shownSeriesFeedURL
+	// goverter:map . PublicationDecision | seriesPublicationDecision
+	// goverter:map Series.LiveVersion LiveVersion | nilSeriesVersionNumber
+	// goverter:map Series.DraftVersion DraftVersion | nilSeriesVersionNumber
+	// goverter:map . Schedule | shownSeriesSchedule
+	// goverter:map LiveSegment | nilSeriesLiveSegment
+	// goverter:map . Definition | telegramSeriesDefinition
+	TelegramBroadcastSeriesToResource(source series.View) siteapi.SiteTelegramBroadcastSeriesResource
+	// goverter:map . Content | telegramSeriesContent
+	TelegramBroadcastSeriesDefinitionToResource(source *ent.BroadcastSeriesVersion) siteapi.SiteTelegramBroadcastSeriesDefinition
+	// goverter:map . Channel | telegramSeriesContentChannel
+	TelegramBroadcastSeriesContentToResource(source seriesdef.Content) siteapi.SiteTelegramBroadcastSeriesContent
 	// A Segment as a use names it (ADR 0316): live, with its latest version.
 	SegmentRefToResource(source segments.Ref) siteapi.SegmentRef
 	// The Variants of a Broadcast, which its resource carries (ADR 0152): on email with its document of
@@ -3743,6 +3836,8 @@ func attentionSubject(c Converter, s needsattentionreport.Subject) siteapi.SiteA
 	switch s.Type {
 	case needsattentionreport.ObjectBroadcast:
 		return siteapi.SiteAttentionSubject{OneOf: siteapi.NewSiteAttentionBroadcastSubjectSiteAttentionSubjectSum(c.AttentionBroadcastSubjectToResource(s))}
+	case needsattentionreport.ObjectBroadcastSeries:
+		return siteapi.SiteAttentionSubject{OneOf: siteapi.NewSiteAttentionBroadcastSeriesSubjectSiteAttentionSubjectSum(c.AttentionBroadcastSeriesSubjectToResource(s))}
 	case needsattentionreport.ObjectSendingDomain:
 		return siteapi.SiteAttentionSubject{OneOf: siteapi.NewSiteAttentionSendingDomainSubjectSiteAttentionSubjectSum(c.AttentionSendingDomainSubjectToResource(s))}
 	case needsattentionreport.ObjectSendingDomainEnvelope:
@@ -3764,6 +3859,11 @@ func attentionSubject(c Converter, s needsattentionreport.Subject) siteapi.SiteA
 // attentionBroadcastType is the discriminator of a Broadcast subject's arm.
 func attentionBroadcastType(needsattentionreport.ObjectType) siteapi.SiteAttentionBroadcastSubjectType {
 	return siteapi.SiteAttentionBroadcastSubjectTypeBroadcast
+}
+
+// attentionBroadcastSeriesType is the discriminator of a Broadcast series subject's arm.
+func attentionBroadcastSeriesType(needsattentionreport.ObjectType) siteapi.SiteAttentionBroadcastSeriesSubjectType {
+	return siteapi.SiteAttentionBroadcastSeriesSubjectTypeBroadcastSeries
 }
 
 // attentionSendingDomainType is the discriminator of a Sending domain subject's arm.

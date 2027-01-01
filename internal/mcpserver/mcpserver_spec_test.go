@@ -340,5 +340,5 @@ func TestSpecProjectionStatesAValueThatMayBeNull(t *testing.T) {
 	require.NoError(t, json.Unmarshal(raw, &in))
 
 	assert.JSONEq(t, `{"type":["string","null"],"maxLength":5}`, string(in.Properties["note"]))
-	assert.JSONEq(t, `{"anyOf":[{"$ref":"#/$defs/Kind"},{"type":"null"}],"description":"The kind"}`, string(in.Properties["kind"]))
+	assert.JSONEq(t, `{"anyOf":[{"type":"string","enum":["a","b"]},{"type":"null"}],"description":"The kind"}`, string(in.Properties["kind"]))
 }

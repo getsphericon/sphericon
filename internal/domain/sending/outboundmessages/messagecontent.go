@@ -102,6 +102,35 @@ func (c SMSContent) CheckWritten() error {
 	return nil
 }
 
+// CheckRendered never refuses an email: it has no length limit.
+func (EmailContent) CheckRendered(map[string]any, int) error { return nil }
+
+// CheckRendered refuses a Telegram message whose visible text is over Telegram's limit.
+func (c TelegramContent) CheckRendered(vars map[string]any, _ int) error {
+	text, err := telegramrender.Render(c.Text, vars)
+	if err != nil {
+		return err
+	}
+	if n, limit := telegramrender.VisibleLength(text), telegramrender.Limit(c.ImageURL != ""); n > limit {
+		return &telegramrender.TooLongError{Length: n, Limit: limit}
+	}
+	return nil
+}
+
+// CheckRendered refuses an SMS text longer than the provider sends, its links counted as in Check but for
+// the unsubscribe link, which a send never shortens.
+func (c SMSContent) CheckRendered(vars map[string]any, linkLength int) error {
+	if unsubscribe, ok := vars[emailrender.UnsubscribeURLTag].(string); ok {
+		// As many characters that are no link.
+		vars = lo.Assign(vars, map[string]any{emailrender.UnsubscribeURLTag: strings.Repeat("x", len(unsubscribe))})
+	}
+	text, err := liquid.Render(c.Text, vars)
+	if err != nil {
+		return err
+	}
+	return sms.CheckLength(text, messaging.SMSMaxLength, lo.Ternary(c.NoLinkTracking, 0, linkLength))
+}
+
 // Hosts is the email's body.
 func (c EmailContent) Hosts() contenthosts.Message {
 	return contenthosts.Message{Channel: c.Channel(), HTML: c.Body}

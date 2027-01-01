@@ -93,6 +93,10 @@ func (c WhatsAppContent) CheckWritten() error {
 	return nil
 }
 
+// CheckRendered never refuses a WhatsApp message: Meta counts the text of the template it keeps with
+// its values, which the app does not.
+func (WhatsAppContent) CheckRendered(map[string]any, int) error { return nil }
+
 // Hosts is the links the values carry and the media URL.
 func (c WhatsAppContent) Hosts() contenthosts.Message {
 	var values []string

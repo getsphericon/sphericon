@@ -1262,6 +1262,7 @@ var (
 		{Name: "content_held_at", Type: field.TypeTime, Nullable: true},
 		{Name: "content_accepted_at", Type: field.TypeTime, Nullable: true},
 		{Name: "last_scheduled_at", Type: field.TypeTime, Nullable: true},
+		{Name: "digest", Type: field.TypeJSON, Nullable: true},
 		{Name: "first_due_at", Type: field.TypeTime, Nullable: true},
 		{Name: "last_due_at", Type: field.TypeTime, Nullable: true},
 		{Name: "segment_id", Type: field.TypeInt64, Nullable: true},
@@ -1278,31 +1279,31 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "broadcasts_segments_segment",
-				Columns:    []*schema.Column{BroadcastsColumns[30]},
+				Columns:    []*schema.Column{BroadcastsColumns[31]},
 				RefColumns: []*schema.Column{SegmentsColumns[0]},
 				OnDelete:   schema.Restrict,
 			},
 			{
 				Symbol:     "broadcasts_integrations_integration",
-				Columns:    []*schema.Column{BroadcastsColumns[31]},
+				Columns:    []*schema.Column{BroadcastsColumns[32]},
 				RefColumns: []*schema.Column{IntegrationsColumns[0]},
 				OnDelete:   schema.Restrict,
 			},
 			{
 				Symbol:     "broadcasts_topics_topic",
-				Columns:    []*schema.Column{BroadcastsColumns[32]},
+				Columns:    []*schema.Column{BroadcastsColumns[33]},
 				RefColumns: []*schema.Column{TopicsColumns[0]},
 				OnDelete:   schema.Restrict,
 			},
 			{
 				Symbol:     "broadcasts_users_bounces_accepter",
-				Columns:    []*schema.Column{BroadcastsColumns[33]},
+				Columns:    []*schema.Column{BroadcastsColumns[34]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "broadcasts_workspaces_broadcasts",
-				Columns:    []*schema.Column{BroadcastsColumns[34]},
+				Columns:    []*schema.Column{BroadcastsColumns[35]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -1311,22 +1312,22 @@ var (
 			{
 				Name:    "broadcast_workspace_id_segment_id",
 				Unique:  false,
-				Columns: []*schema.Column{BroadcastsColumns[34], BroadcastsColumns[30]},
+				Columns: []*schema.Column{BroadcastsColumns[35], BroadcastsColumns[31]},
 			},
 			{
 				Name:    "broadcast_workspace_id_integration_id",
 				Unique:  false,
-				Columns: []*schema.Column{BroadcastsColumns[34], BroadcastsColumns[31]},
+				Columns: []*schema.Column{BroadcastsColumns[35], BroadcastsColumns[32]},
 			},
 			{
 				Name:    "broadcasts_workspace_id_topic_id",
 				Unique:  false,
-				Columns: []*schema.Column{BroadcastsColumns[34], BroadcastsColumns[32]},
+				Columns: []*schema.Column{BroadcastsColumns[35], BroadcastsColumns[33]},
 			},
 			{
 				Name:    "broadcast_bounces_accepted_by",
 				Unique:  false,
-				Columns: []*schema.Column{BroadcastsColumns[33]},
+				Columns: []*schema.Column{BroadcastsColumns[34]},
 			},
 		},
 	}
@@ -1480,6 +1481,325 @@ var (
 				Annotation: &entsql.IndexAnnotation{
 					Where: "queue_at IS NOT NULL",
 				},
+			},
+		},
+	}
+	// BroadcastSeriesColumns holds the columns for the "broadcast_series" table.
+	BroadcastSeriesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "archived_at", Type: field.TypeTime, Nullable: true},
+		{Name: "revision", Type: field.TypeInt64},
+		{Name: "activity_state", Type: field.TypeEnum, Enums: []string{"active", "inactive"}},
+		{Name: "activated_at", Type: field.TypeTime, Nullable: true},
+		{Name: "name", Type: field.TypeString},
+		{Name: "channel", Type: field.TypeEnum, Enums: []string{"email", "telegram", "sms", "whatsapp"}},
+		{Name: "workspace_id", Type: field.TypeInt64},
+	}
+	// BroadcastSeriesTable holds the schema information for the "broadcast_series" table.
+	BroadcastSeriesTable = &schema.Table{
+		Name:       "broadcast_series",
+		Columns:    BroadcastSeriesColumns,
+		PrimaryKey: []*schema.Column{BroadcastSeriesColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "broadcast_series_workspaces_broadcast_series",
+				Columns:    []*schema.Column{BroadcastSeriesColumns[9]},
+				RefColumns: []*schema.Column{WorkspacesColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+	}
+	// BroadcastSeriesAuthorsColumns holds the columns for the "broadcast_series_authors" table.
+	BroadcastSeriesAuthorsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "kind", Type: field.TypeEnum, Enums: []string{"user", "api_token", "agent_connection"}},
+		{Name: "user_name", Type: field.TypeString, Nullable: true},
+		{Name: "token_name", Type: field.TypeString, Nullable: true},
+		{Name: "client_name", Type: field.TypeString, Nullable: true},
+		{Name: "client_host", Type: field.TypeString, Nullable: true},
+		{Name: "approved_at", Type: field.TypeTime, Nullable: true},
+		{Name: "broadcast_series_id", Type: field.TypeInt64},
+		{Name: "user_id", Type: field.TypeInt64, Nullable: true},
+		{Name: "token_id", Type: field.TypeInt64, Nullable: true},
+		{Name: "workspace_id", Type: field.TypeInt64},
+	}
+	// BroadcastSeriesAuthorsTable holds the schema information for the "broadcast_series_authors" table.
+	BroadcastSeriesAuthorsTable = &schema.Table{
+		Name:       "broadcast_series_authors",
+		Columns:    BroadcastSeriesAuthorsColumns,
+		PrimaryKey: []*schema.Column{BroadcastSeriesAuthorsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "broadcast_series_authors_broadcast_series_broadcast_series",
+				Columns:    []*schema.Column{BroadcastSeriesAuthorsColumns[9]},
+				RefColumns: []*schema.Column{BroadcastSeriesColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "broadcast_series_authors_users_user",
+				Columns:    []*schema.Column{BroadcastSeriesAuthorsColumns[10]},
+				RefColumns: []*schema.Column{UsersColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "broadcast_series_authors_api_tokens_token",
+				Columns:    []*schema.Column{BroadcastSeriesAuthorsColumns[11]},
+				RefColumns: []*schema.Column{APITokensColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "broadcast_series_authors_workspaces_broadcast_series_authors",
+				Columns:    []*schema.Column{BroadcastSeriesAuthorsColumns[12]},
+				RefColumns: []*schema.Column{WorkspacesColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "broadcast_series_authors_unapproved",
+				Unique:  true,
+				Columns: []*schema.Column{BroadcastSeriesAuthorsColumns[12], BroadcastSeriesAuthorsColumns[9], BroadcastSeriesAuthorsColumns[3], BroadcastSeriesAuthorsColumns[10], BroadcastSeriesAuthorsColumns[11]},
+				Annotation: &entsql.IndexAnnotation{
+					Where:            "approved_at IS NULL AND (user_id IS NOT NULL OR user_name IS NULL) AND (token_id IS NOT NULL OR token_name IS NULL)",
+					NullsNotDistinct: true,
+				},
+			},
+			{
+				Name:    "broadcastseriesauthor_workspace_id_broadcast_series_id",
+				Unique:  false,
+				Columns: []*schema.Column{BroadcastSeriesAuthorsColumns[12], BroadcastSeriesAuthorsColumns[9]},
+			},
+			{
+				Name:    "broadcastseriesauthor_workspace_id_token_id",
+				Unique:  false,
+				Columns: []*schema.Column{BroadcastSeriesAuthorsColumns[12], BroadcastSeriesAuthorsColumns[11]},
+			},
+			{
+				Name:    "broadcastseriesauthor_user_id",
+				Unique:  false,
+				Columns: []*schema.Column{BroadcastSeriesAuthorsColumns[10]},
+			},
+		},
+	}
+	// BroadcastSeriesCursorsColumns holds the columns for the "broadcast_series_cursors" table.
+	BroadcastSeriesCursorsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "decided_through_at", Type: field.TypeTime},
+		{Name: "feed_unreadable_since", Type: field.TypeTime, Nullable: true},
+		{Name: "feed_read_at", Type: field.TypeTime, Nullable: true},
+		{Name: "broadcast_series_id", Type: field.TypeInt64, Unique: true},
+		{Name: "workspace_id", Type: field.TypeInt64},
+	}
+	// BroadcastSeriesCursorsTable holds the schema information for the "broadcast_series_cursors" table.
+	BroadcastSeriesCursorsTable = &schema.Table{
+		Name:       "broadcast_series_cursors",
+		Columns:    BroadcastSeriesCursorsColumns,
+		PrimaryKey: []*schema.Column{BroadcastSeriesCursorsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "broadcast_series_cursors_broadcast_series_cursor",
+				Columns:    []*schema.Column{BroadcastSeriesCursorsColumns[6]},
+				RefColumns: []*schema.Column{BroadcastSeriesColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "broadcast_series_cursors_workspaces_broadcast_series_cursors",
+				Columns:    []*schema.Column{BroadcastSeriesCursorsColumns[7]},
+				RefColumns: []*schema.Column{WorkspacesColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "broadcast_series_cursors_workspace_id_broadcast_series_id",
+				Unique:  true,
+				Columns: []*schema.Column{BroadcastSeriesCursorsColumns[7], BroadcastSeriesCursorsColumns[6]},
+			},
+		},
+	}
+	// BroadcastSeriesOccurrencesColumns holds the columns for the "broadcast_series_occurrences" table.
+	BroadcastSeriesOccurrencesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "occurs_at", Type: field.TypeTime},
+		{Name: "skip_reason", Type: field.TypeEnum, Nullable: true, Enums: []string{"no_new_items", "feed_unreadable", "previous_sending", "held", "late", "too_long", "not_sendable"}},
+		{Name: "broadcast_series_id", Type: field.TypeInt64},
+		{Name: "broadcast_id", Type: field.TypeInt64, Nullable: true},
+		{Name: "workspace_id", Type: field.TypeInt64},
+	}
+	// BroadcastSeriesOccurrencesTable holds the schema information for the "broadcast_series_occurrences" table.
+	BroadcastSeriesOccurrencesTable = &schema.Table{
+		Name:       "broadcast_series_occurrences",
+		Columns:    BroadcastSeriesOccurrencesColumns,
+		PrimaryKey: []*schema.Column{BroadcastSeriesOccurrencesColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "broadcast_series_occurrences_broadcast_series_occurrences",
+				Columns:    []*schema.Column{BroadcastSeriesOccurrencesColumns[5]},
+				RefColumns: []*schema.Column{BroadcastSeriesColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "broadcast_series_occurrences_broadcasts_broadcast",
+				Columns:    []*schema.Column{BroadcastSeriesOccurrencesColumns[6]},
+				RefColumns: []*schema.Column{BroadcastsColumns[0]},
+				OnDelete:   schema.Restrict,
+			},
+			{
+				Symbol:     "broadcast_series_occurrences_workspaces_broadcast_series_occurrences",
+				Columns:    []*schema.Column{BroadcastSeriesOccurrencesColumns[7]},
+				RefColumns: []*schema.Column{WorkspacesColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "broadcast_series_occurrences_occurs_at",
+				Unique:  true,
+				Columns: []*schema.Column{BroadcastSeriesOccurrencesColumns[7], BroadcastSeriesOccurrencesColumns[5], BroadcastSeriesOccurrencesColumns[3]},
+			},
+			{
+				Name:    "broadcast_series_occurrences_broadcast_id",
+				Unique:  true,
+				Columns: []*schema.Column{BroadcastSeriesOccurrencesColumns[7], BroadcastSeriesOccurrencesColumns[6]},
+			},
+		},
+	}
+	// BroadcastSeriesSeenItemsColumns holds the columns for the "broadcast_series_seen_items" table.
+	BroadcastSeriesSeenItemsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "item_key", Type: field.TypeString, Size: 64, SchemaType: map[string]string{"postgres": "varchar(64)"}},
+		{Name: "broadcast_series_id", Type: field.TypeInt64},
+		{Name: "workspace_id", Type: field.TypeInt64},
+	}
+	// BroadcastSeriesSeenItemsTable holds the schema information for the "broadcast_series_seen_items" table.
+	BroadcastSeriesSeenItemsTable = &schema.Table{
+		Name:       "broadcast_series_seen_items",
+		Columns:    BroadcastSeriesSeenItemsColumns,
+		PrimaryKey: []*schema.Column{BroadcastSeriesSeenItemsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "broadcast_series_seen_items_broadcast_series_seen_items",
+				Columns:    []*schema.Column{BroadcastSeriesSeenItemsColumns[4]},
+				RefColumns: []*schema.Column{BroadcastSeriesColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "broadcast_series_seen_items_workspaces_broadcast_series_seen_items",
+				Columns:    []*schema.Column{BroadcastSeriesSeenItemsColumns[5]},
+				RefColumns: []*schema.Column{WorkspacesColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "broadcast_series_seen_items_item_key",
+				Unique:  true,
+				Columns: []*schema.Column{BroadcastSeriesSeenItemsColumns[5], BroadcastSeriesSeenItemsColumns[4], BroadcastSeriesSeenItemsColumns[3]},
+			},
+		},
+	}
+	// BroadcastSeriesVersionsColumns holds the columns for the "broadcast_series_versions" table.
+	BroadcastSeriesVersionsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "version", Type: field.TypeInt},
+		{Name: "publication_state", Type: field.TypeEnum, Enums: []string{"draft", "live", "superseded"}},
+		{Name: "content", Type: field.TypeJSON},
+		{Name: "from_email", Type: field.TypeString, Nullable: true},
+		{Name: "schedule", Type: field.TypeJSON},
+		{Name: "feed_url", Type: field.TypeString, Nullable: true},
+		{Name: "max_items", Type: field.TypeInt},
+		{Name: "segment_version", Type: field.TypeInt64, Nullable: true},
+		{Name: "broadcast_series_id", Type: field.TypeInt64},
+		{Name: "segment_id", Type: field.TypeInt64, Nullable: true},
+		{Name: "topic_id", Type: field.TypeInt64, Nullable: true},
+		{Name: "integration_id", Type: field.TypeInt64, Nullable: true},
+		{Name: "workspace_id", Type: field.TypeInt64},
+	}
+	// BroadcastSeriesVersionsTable holds the schema information for the "broadcast_series_versions" table.
+	BroadcastSeriesVersionsTable = &schema.Table{
+		Name:       "broadcast_series_versions",
+		Columns:    BroadcastSeriesVersionsColumns,
+		PrimaryKey: []*schema.Column{BroadcastSeriesVersionsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "broadcast_series_versions_broadcast_series_versions",
+				Columns:    []*schema.Column{BroadcastSeriesVersionsColumns[11]},
+				RefColumns: []*schema.Column{BroadcastSeriesColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "broadcast_series_versions_segments_segment",
+				Columns:    []*schema.Column{BroadcastSeriesVersionsColumns[12]},
+				RefColumns: []*schema.Column{SegmentsColumns[0]},
+				OnDelete:   schema.Restrict,
+			},
+			{
+				Symbol:     "broadcast_series_versions_topics_topic",
+				Columns:    []*schema.Column{BroadcastSeriesVersionsColumns[13]},
+				RefColumns: []*schema.Column{TopicsColumns[0]},
+				OnDelete:   schema.Restrict,
+			},
+			{
+				Symbol:     "broadcast_series_versions_integrations_integration",
+				Columns:    []*schema.Column{BroadcastSeriesVersionsColumns[14]},
+				RefColumns: []*schema.Column{IntegrationsColumns[0]},
+				OnDelete:   schema.Restrict,
+			},
+			{
+				Symbol:     "broadcast_series_versions_workspaces_broadcast_series_versions",
+				Columns:    []*schema.Column{BroadcastSeriesVersionsColumns[15]},
+				RefColumns: []*schema.Column{WorkspacesColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "broadcast_series_versions_workspace_id_broadcast_series_id_version",
+				Unique:  true,
+				Columns: []*schema.Column{BroadcastSeriesVersionsColumns[15], BroadcastSeriesVersionsColumns[11], BroadcastSeriesVersionsColumns[3]},
+			},
+			{
+				Name:    "broadcast_series_versions_one_live",
+				Unique:  true,
+				Columns: []*schema.Column{BroadcastSeriesVersionsColumns[15], BroadcastSeriesVersionsColumns[11]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "publication_state = 'live'",
+				},
+			},
+			{
+				Name:    "broadcast_series_versions_one_draft",
+				Unique:  true,
+				Columns: []*schema.Column{BroadcastSeriesVersionsColumns[15], BroadcastSeriesVersionsColumns[11]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "publication_state = 'draft'",
+				},
+			},
+			{
+				Name:    "broadcastseriesversion_workspace_id_segment_id",
+				Unique:  false,
+				Columns: []*schema.Column{BroadcastSeriesVersionsColumns[15], BroadcastSeriesVersionsColumns[12]},
+			},
+			{
+				Name:    "broadcastseriesversion_workspace_id_topic_id",
+				Unique:  false,
+				Columns: []*schema.Column{BroadcastSeriesVersionsColumns[15], BroadcastSeriesVersionsColumns[13]},
+			},
+			{
+				Name:    "broadcastseriesversion_workspace_id_integration_id",
+				Unique:  false,
+				Columns: []*schema.Column{BroadcastSeriesVersionsColumns[15], BroadcastSeriesVersionsColumns[14]},
 			},
 		},
 	}
@@ -8210,6 +8530,12 @@ var (
 		BroadcastsTable,
 		BroadcastAuthorsTable,
 		BroadcastRecipientsTable,
+		BroadcastSeriesTable,
+		BroadcastSeriesAuthorsTable,
+		BroadcastSeriesCursorsTable,
+		BroadcastSeriesOccurrencesTable,
+		BroadcastSeriesSeenItemsTable,
+		BroadcastSeriesVersionsTable,
 		BroadcastVariantsTable,
 		BusinessEventDeliveriesTable,
 		CapturedMessagesTable,
@@ -8481,6 +8807,41 @@ func init() {
 	BroadcastRecipientsTable.ForeignKeys[3].RefTable = WorkspacesTable
 	BroadcastRecipientsTable.Annotation = &entsql.Annotation{
 		Table: "broadcast_recipients",
+	}
+	BroadcastSeriesTable.ForeignKeys[0].RefTable = WorkspacesTable
+	BroadcastSeriesTable.Annotation = &entsql.Annotation{
+		Table: "broadcast_series",
+	}
+	BroadcastSeriesAuthorsTable.ForeignKeys[0].RefTable = BroadcastSeriesTable
+	BroadcastSeriesAuthorsTable.ForeignKeys[1].RefTable = UsersTable
+	BroadcastSeriesAuthorsTable.ForeignKeys[2].RefTable = APITokensTable
+	BroadcastSeriesAuthorsTable.ForeignKeys[3].RefTable = WorkspacesTable
+	BroadcastSeriesAuthorsTable.Annotation = &entsql.Annotation{
+		Table: "broadcast_series_authors",
+	}
+	BroadcastSeriesCursorsTable.ForeignKeys[0].RefTable = BroadcastSeriesTable
+	BroadcastSeriesCursorsTable.ForeignKeys[1].RefTable = WorkspacesTable
+	BroadcastSeriesCursorsTable.Annotation = &entsql.Annotation{
+		Table: "broadcast_series_cursors",
+	}
+	BroadcastSeriesOccurrencesTable.ForeignKeys[0].RefTable = BroadcastSeriesTable
+	BroadcastSeriesOccurrencesTable.ForeignKeys[1].RefTable = BroadcastsTable
+	BroadcastSeriesOccurrencesTable.ForeignKeys[2].RefTable = WorkspacesTable
+	BroadcastSeriesOccurrencesTable.Annotation = &entsql.Annotation{
+		Table: "broadcast_series_occurrences",
+	}
+	BroadcastSeriesSeenItemsTable.ForeignKeys[0].RefTable = BroadcastSeriesTable
+	BroadcastSeriesSeenItemsTable.ForeignKeys[1].RefTable = WorkspacesTable
+	BroadcastSeriesSeenItemsTable.Annotation = &entsql.Annotation{
+		Table: "broadcast_series_seen_items",
+	}
+	BroadcastSeriesVersionsTable.ForeignKeys[0].RefTable = BroadcastSeriesTable
+	BroadcastSeriesVersionsTable.ForeignKeys[1].RefTable = SegmentsTable
+	BroadcastSeriesVersionsTable.ForeignKeys[2].RefTable = TopicsTable
+	BroadcastSeriesVersionsTable.ForeignKeys[3].RefTable = IntegrationsTable
+	BroadcastSeriesVersionsTable.ForeignKeys[4].RefTable = WorkspacesTable
+	BroadcastSeriesVersionsTable.Annotation = &entsql.Annotation{
+		Table: "broadcast_series_versions",
 	}
 	BroadcastVariantsTable.ForeignKeys[0].RefTable = BroadcastsTable
 	BroadcastVariantsTable.ForeignKeys[1].RefTable = WorkspacesTable

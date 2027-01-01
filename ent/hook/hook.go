@@ -297,6 +297,78 @@ func (f BroadcastRecipientFunc) Mutate(ctx context.Context, m ent.Mutation) (ent
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.BroadcastRecipientMutation", m)
 }
 
+// The BroadcastSeriesFunc type is an adapter to allow the use of ordinary
+// function as BroadcastSeries mutator.
+type BroadcastSeriesFunc func(context.Context, *ent.BroadcastSeriesMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f BroadcastSeriesFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.BroadcastSeriesMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.BroadcastSeriesMutation", m)
+}
+
+// The BroadcastSeriesAuthorFunc type is an adapter to allow the use of ordinary
+// function as BroadcastSeriesAuthor mutator.
+type BroadcastSeriesAuthorFunc func(context.Context, *ent.BroadcastSeriesAuthorMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f BroadcastSeriesAuthorFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.BroadcastSeriesAuthorMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.BroadcastSeriesAuthorMutation", m)
+}
+
+// The BroadcastSeriesCursorFunc type is an adapter to allow the use of ordinary
+// function as BroadcastSeriesCursor mutator.
+type BroadcastSeriesCursorFunc func(context.Context, *ent.BroadcastSeriesCursorMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f BroadcastSeriesCursorFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.BroadcastSeriesCursorMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.BroadcastSeriesCursorMutation", m)
+}
+
+// The BroadcastSeriesOccurrenceFunc type is an adapter to allow the use of ordinary
+// function as BroadcastSeriesOccurrence mutator.
+type BroadcastSeriesOccurrenceFunc func(context.Context, *ent.BroadcastSeriesOccurrenceMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f BroadcastSeriesOccurrenceFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.BroadcastSeriesOccurrenceMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.BroadcastSeriesOccurrenceMutation", m)
+}
+
+// The BroadcastSeriesSeenItemFunc type is an adapter to allow the use of ordinary
+// function as BroadcastSeriesSeenItem mutator.
+type BroadcastSeriesSeenItemFunc func(context.Context, *ent.BroadcastSeriesSeenItemMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f BroadcastSeriesSeenItemFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.BroadcastSeriesSeenItemMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.BroadcastSeriesSeenItemMutation", m)
+}
+
+// The BroadcastSeriesVersionFunc type is an adapter to allow the use of ordinary
+// function as BroadcastSeriesVersion mutator.
+type BroadcastSeriesVersionFunc func(context.Context, *ent.BroadcastSeriesVersionMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f BroadcastSeriesVersionFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.BroadcastSeriesVersionMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.BroadcastSeriesVersionMutation", m)
+}
+
 // The BroadcastVariantFunc type is an adapter to allow the use of ordinary
 // function as BroadcastVariant mutator.
 type BroadcastVariantFunc func(context.Context, *ent.BroadcastVariantMutation) (ent.Value, error)

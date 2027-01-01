@@ -62,6 +62,18 @@ type Tx struct {
 	BroadcastAuthor *BroadcastAuthorClient
 	// BroadcastRecipient is the client for interacting with the BroadcastRecipient builders.
 	BroadcastRecipient *BroadcastRecipientClient
+	// BroadcastSeries is the client for interacting with the BroadcastSeries builders.
+	BroadcastSeries *BroadcastSeriesClient
+	// BroadcastSeriesAuthor is the client for interacting with the BroadcastSeriesAuthor builders.
+	BroadcastSeriesAuthor *BroadcastSeriesAuthorClient
+	// BroadcastSeriesCursor is the client for interacting with the BroadcastSeriesCursor builders.
+	BroadcastSeriesCursor *BroadcastSeriesCursorClient
+	// BroadcastSeriesOccurrence is the client for interacting with the BroadcastSeriesOccurrence builders.
+	BroadcastSeriesOccurrence *BroadcastSeriesOccurrenceClient
+	// BroadcastSeriesSeenItem is the client for interacting with the BroadcastSeriesSeenItem builders.
+	BroadcastSeriesSeenItem *BroadcastSeriesSeenItemClient
+	// BroadcastSeriesVersion is the client for interacting with the BroadcastSeriesVersion builders.
+	BroadcastSeriesVersion *BroadcastSeriesVersionClient
 	// BroadcastVariant is the client for interacting with the BroadcastVariant builders.
 	BroadcastVariant *BroadcastVariantClient
 	// BusinessEventDelivery is the client for interacting with the BusinessEventDelivery builders.
@@ -513,6 +525,12 @@ func (tx *Tx) init() {
 	tx.Broadcast = NewBroadcastClient(tx.config)
 	tx.BroadcastAuthor = NewBroadcastAuthorClient(tx.config)
 	tx.BroadcastRecipient = NewBroadcastRecipientClient(tx.config)
+	tx.BroadcastSeries = NewBroadcastSeriesClient(tx.config)
+	tx.BroadcastSeriesAuthor = NewBroadcastSeriesAuthorClient(tx.config)
+	tx.BroadcastSeriesCursor = NewBroadcastSeriesCursorClient(tx.config)
+	tx.BroadcastSeriesOccurrence = NewBroadcastSeriesOccurrenceClient(tx.config)
+	tx.BroadcastSeriesSeenItem = NewBroadcastSeriesSeenItemClient(tx.config)
+	tx.BroadcastSeriesVersion = NewBroadcastSeriesVersionClient(tx.config)
 	tx.BroadcastVariant = NewBroadcastVariantClient(tx.config)
 	tx.BusinessEventDelivery = NewBusinessEventDeliveryClient(tx.config)
 	tx.CapturedMessage = NewCapturedMessageClient(tx.config)

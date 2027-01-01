@@ -34,12 +34,13 @@ const (
 // update is the extra columns a move writes together with the status.
 type update func(*scoped.BroadcastScopedUpdate)
 
-// change is one move of a Broadcast. A claim carries the caller's revision, and a delayed job
-// carries the schedule that queued it.
+// change is one move of a Broadcast. A claim carries the caller's revision, a delayed job the
+// schedule that queued it, and the send of a series' issue the Segment version the series pinned.
 type change struct {
-	trigger     trigger
-	revision    *int64
-	scheduledAt *time.Time
+	trigger        trigger
+	revision       *int64
+	scheduledAt    *time.Time
+	segmentVersion *int64
 }
 
 // scheduleHolds binds a delayed job to the schedule it was enqueued for: the guard of the resume
@@ -116,7 +117,7 @@ func table(b *ent.Broadcast, c change, storage lifecycle.Storage[sendstate.State
 type versionPin struct {
 	segments  *segments.Module
 	broadcast *ent.Broadcast
-	trigger   trigger
+	change    change
 }
 
 // pinVersion writes the pin of the Segment's version that a move needs (ADR 0316): leaving draft
@@ -125,14 +126,19 @@ type versionPin struct {
 // and every other move (the plan and the resume of a job) keeps the pin. A draft with no Segment chosen does not leave draft
 // (ErrAudienceNotChosen, ADR 0149). An archived
 // Segment takes no part in new work (ADR 0100), so arming a draft that still names one is
-// ErrSegmentArchived, naming it.
+// ErrSegmentArchived, naming it. An issue of a series inherits the version the series' Publish pinned
+// (ADR 0135), whatever became of the Segment since.
 func (p versionPin) pinVersion(ctx context.Context, s *scoped.Scoped, from, to sendstate.State, u *scoped.BroadcastScopedUpdate) error {
 	if to == sendstate.Draft {
 		u.ClearSegmentVersion()
 		return nil
 	}
-	adopts := from == sendstate.Scheduled && (p.trigger == triggerSchedule || p.trigger == triggerSend)
+	adopts := from == sendstate.Scheduled && (p.change.trigger == triggerSchedule || p.change.trigger == triggerSend)
 	if from != sendstate.Draft && !adopts {
+		return nil
+	}
+	if p.change.segmentVersion != nil {
+		u.SetSegmentVersion(*p.change.segmentVersion)
 		return nil
 	}
 	// The write also matches the Segment read here, so a draft re-targeted meanwhile loses the race
@@ -205,7 +211,7 @@ func (newTable tableOf) fire(ctx context.Context, s *scoped.Scoped, id int64, c 
 			if set != nil {
 				set(u)
 			}
-			pin := versionPin{segments: newTable.segments, broadcast: b, trigger: c.trigger}
+			pin := versionPin{segments: newTable.segments, broadcast: b, change: c}
 			if err := pin.pinVersion(ctx, s, from, to, u); err != nil {
 				return false, err
 			}

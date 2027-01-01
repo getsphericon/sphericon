@@ -1225,3 +1225,25 @@
   number: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+- segment_id: 4444000
+  workspace_id: 4444000
+  number: 1
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"first_name","test":{"kind":"text","operator":"neq","value":"Dee"}}]}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 4444000
+  workspace_id: 4444000
+  number: 2
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"first_name","test":{"kind":"text","operator":"eq","value":"Dee"}}]}'
+  created_at: '2026-01-02 00:00:00'
+  updated_at: '2026-01-02 00:00:00'
+- segment_id: 4444001
+  workspace_id: 4444000
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- segment_id: 4444002
+  workspace_id: 4444000
+  number: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

@@ -48,6 +48,8 @@ func AttentionSubjectOf(s siteapi.SiteAttentionSubject) AttentionSubjectRef {
 	switch sum.Type {
 	case siteapi.SiteAttentionBroadcastSubjectSiteAttentionSubjectSum:
 		return AttentionSubjectRef{ID: sum.SiteAttentionBroadcastSubject.ID, Name: sum.SiteAttentionBroadcastSubject.Name}
+	case siteapi.SiteAttentionBroadcastSeriesSubjectSiteAttentionSubjectSum:
+		return AttentionSubjectRef{ID: sum.SiteAttentionBroadcastSeriesSubject.ID, Name: sum.SiteAttentionBroadcastSeriesSubject.Name}
 	case siteapi.SiteAttentionSendingDomainSubjectSiteAttentionSubjectSum:
 		return AttentionSubjectRef{ID: sum.SiteAttentionSendingDomainSubject.ID, Name: sum.SiteAttentionSendingDomainSubject.Name}
 	case siteapi.SiteAttentionSendingDomainEnvelopeSubjectSiteAttentionSubjectSum:

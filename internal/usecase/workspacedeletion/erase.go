@@ -26,6 +26,12 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastauthor"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
+	"github.com/getsphericon/sphericon/ent/broadcastseries"
+	"github.com/getsphericon/sphericon/ent/broadcastseriesauthor"
+	"github.com/getsphericon/sphericon/ent/broadcastseriescursor"
+	"github.com/getsphericon/sphericon/ent/broadcastseriesoccurrence"
+	"github.com/getsphericon/sphericon/ent/broadcastseriesseenitem"
+	"github.com/getsphericon/sphericon/ent/broadcastseriesversion"
 	"github.com/getsphericon/sphericon/ent/broadcastvariant"
 	"github.com/getsphericon/sphericon/ent/businesseventdelivery"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
@@ -363,6 +369,13 @@ func (m *UseCase) eraseSteps() []eraseStep {
 		stepOf((*scoped.Scoped).TemplateHold, templatehold.IDIn),
 		stepOf((*scoped.Scoped).BroadcastRecipient, broadcastrecipient.IDIn),
 		stepOf((*scoped.Scoped).BroadcastAuthor, broadcastauthor.IDIn),
+		// Before the Broadcasts that are their issues, and the Segments, Topics and Integrations they name.
+		stepOf((*scoped.Scoped).BroadcastSeriesSeenItem, broadcastseriesseenitem.IDIn),
+		stepOf((*scoped.Scoped).BroadcastSeriesOccurrence, broadcastseriesoccurrence.IDIn),
+		stepOf((*scoped.Scoped).BroadcastSeriesCursor, broadcastseriescursor.IDIn),
+		stepOf((*scoped.Scoped).BroadcastSeriesAuthor, broadcastseriesauthor.IDIn),
+		stepOf((*scoped.Scoped).BroadcastSeriesVersion, broadcastseriesversion.IDIn),
+		keptStepOf((*scoped.Scoped).BroadcastSeries, (*scoped.BroadcastSeriesScoped).QueryWithArchived, (*scoped.BroadcastSeriesScoped).Purge, broadcastseries.IDIn),
 		stepOf((*scoped.Scoped).BroadcastVariant, broadcastvariant.IDIn),
 		stepOf((*scoped.Scoped).SegmentAuthor, segmentauthor.IDIn),
 		// Before the Segment versions they pin. Their lists stay at the platforms (ADR 0402).

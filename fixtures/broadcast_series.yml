@@ -1,0 +1,136 @@
+# The Broadcast series (ADR 0135). The definition lives in broadcast_series_versions.yml. Almanac's serve the
+# tests of the module and of the jobs (see its row in workspaces.yml); Acme's are inactive, so that no
+# scheduler tick of another test decides one.
+# Active, with a Topic; its Segment moved on since it was published.
+- id: 4444000 # fixture: SeriesAlmanacWeekly
+  revision: 1
+  name: Blog digest
+  channel: email
+  activity_state: active
+  activated_at: '2026-01-01 00:00:00'
+  workspace_id: 4444000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# A draft fit to publish, never published.
+- id: 4444001 # fixture: SeriesAlmanacDraft
+  revision: 1
+  name: Press digest
+  channel: email
+  activity_state: inactive
+  workspace_id: 4444000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Active, with a draft of the same feed above its live version.
+- id: 4444002 # fixture: SeriesAlmanacEdited
+  revision: 1
+  name: Edited digest
+  channel: email
+  activity_state: active
+  activated_at: '2026-01-01 00:00:00'
+  workspace_id: 4444000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Active, its last issue still sending.
+- id: 4444003 # fixture: SeriesAlmanacBusy
+  revision: 1
+  name: Busy digest
+  channel: email
+  activity_state: active
+  activated_at: '2026-01-01 00:00:00'
+  workspace_id: 4444000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Active, its feed unreadable for a day.
+- id: 4444004 # fixture: SeriesAlmanacUnreadable
+  revision: 1
+  name: Silent digest
+  channel: email
+  activity_state: active
+  activated_at: '2026-01-01 00:00:00'
+  workspace_id: 4444000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Archived after it was published.
+- id: 4444005 # fixture: SeriesAlmanacArchived
+  revision: 1
+  name: Old digest
+  channel: email
+  activity_state: inactive
+  archived_at: '2026-02-01 00:00:00'
+  workspace_id: 4444000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Inactive after it was published, through an Integration of its own.
+- id: 4444006 # fixture: SeriesAlmanacRouted
+  revision: 1
+  name: Routed digest
+  channel: email
+  activity_state: inactive
+  workspace_id: 4444000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Inactive after it was published, its Segment archived since.
+- id: 4444007 # fixture: SeriesAlmanacStopped
+  revision: 1
+  name: Stopped digest
+  channel: email
+  activity_state: inactive
+  workspace_id: 4444000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Postless has no postal address, and Frozen is suspended.
+- id: 4444010 # fixture: SeriesPostless
+  revision: 1
+  name: Postless digest
+  channel: email
+  activity_state: active
+  activated_at: '2026-01-01 00:00:00'
+  workspace_id: 900100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4444011 # fixture: SeriesFrozen
+  revision: 1
+  name: Frozen digest
+  channel: email
+  activity_state: active
+  activated_at: '2026-01-01 00:00:00'
+  workspace_id: 902000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# An SMS of TextScheduled, whose every item is a text of its own.
+- id: 4444012 # fixture: SeriesTextScheduled
+  revision: 1
+  name: Text digest
+  channel: sms
+  activity_state: active
+  activated_at: '2026-01-01 00:00:00'
+  workspace_id: 1020004
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Acme: a series stopped after two occurrences, and a draft fit to publish.
+- id: 4444020 # fixture: SeriesBlogDigest
+  revision: 1
+  name: Blog digest
+  channel: email
+  activity_state: inactive
+  workspace_id: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4444021 # fixture: SeriesCourseDraft
+  revision: 1
+  name: New courses
+  channel: email
+  activity_state: inactive
+  workspace_id: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# InRazedAll: one row of every entity (workspacedeletion erase_test).
+- id: 4444030 # fixture: SeriesRazed
+  revision: 1
+  name: Razed digest
+  channel: email
+  activity_state: active
+  activated_at: '2026-01-01 00:00:00'
+  workspace_id: 985000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

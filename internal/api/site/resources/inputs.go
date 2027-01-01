@@ -46,6 +46,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/onsiteforms"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/series"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/workspaceresults"
 	"github.com/getsphericon/sphericon/internal/domain/sending/adaudiences"
@@ -99,6 +100,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/seriesdef"
 	"github.com/getsphericon/sphericon/internal/vocabulary/signupsurvey"
 	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 	"github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
@@ -127,6 +129,8 @@ import (
 // goverter:enum:unknown @panic
 // goverter:useZeroValueOnPointerInconsistency
 // goverter:extend EntityID
+// goverter:extend seriesMaxItemsIn
+// goverter:extend seriesRefIn
 // goverter:extend providerIDIn
 // goverter:extend EntityKey
 // goverter:extend stringPatch
@@ -593,6 +597,53 @@ type Inputs interface {
 	EmailBroadcastVariantIn(source siteapi.EmailBroadcastVariantInput) broadcasts.EmailContentInput
 	TelegramBroadcastVariantIn(source siteapi.TelegramBroadcastVariantInput) broadcasts.TelegramContentInput
 	SmsBroadcastVariantIn(source siteapi.SMSBroadcastVariantInput) broadcasts.SMSContentInput
+	// goverter:map Weekdays | weekdaysIn
+	// goverter:map DayOfMonth | dayOfMonthIn
+	BroadcastSeriesSchedule(source siteapi.BroadcastSeriesScheduleInput) seriesdef.Schedule
+	// goverter:enum:transform value
+	BroadcastSeriesRecurrence(source siteapi.BroadcastSeriesRecurrence) seriesdef.Recurrence
+	// goverter:map Channel Channels
+	// goverter:map . Page | seriesPageIn
+	BroadcastSeriesList(source siteapi.SiteBroadcastSeriesListParams) series.ListInput
+	// goverter:ignore Definition
+	BroadcastSeriesCreate(source *siteapi.SiteCreateBroadcastSeriesInput) series.CreateInput
+	// The content of a series, written whole as its editor holds it (ADR 0203). The From address is the
+	// series', beside its content, so the function that calls this sets it.
+	// goverter:ignore FromEmail
+	// goverter:map Doc | emailBlocksIn
+	// goverter:map Style | seriesStyleIn
+	// goverter:map PreviewText | seriesPreviewTextIn
+	EmailBroadcastSeriesContent(source siteapi.SiteEmailBroadcastSeriesContentInput) broadcasts.EmailContentInput
+	TelegramBroadcastSeriesContent(source siteapi.SiteTelegramBroadcastSeriesContentInput) broadcasts.TelegramContentInput
+	SmsBroadcastSeriesContent(source siteapi.SiteSMSBroadcastSeriesContentInput) broadcasts.SMSContentInput
+	// goverter:map . Content | emailSeriesContentIn
+	// goverter:map . Refs
+	// goverter:map FeedURL | seriesFeedURLIn
+	EmailBroadcastSeriesDefinition(source siteapi.SiteEmailBroadcastSeriesDefinitionInput) series.Definition
+	// goverter:ignore Revision
+	// goverter:map Definition | emailSeriesDefinitionPtr
+	EmailBroadcastSeriesUpdate(source *siteapi.SiteUpdateEmailBroadcastSeriesInput) series.UpdateInput
+	// goverter:map . Content | smsSeriesContentIn
+	// goverter:map . Refs
+	// goverter:map FeedURL | seriesFeedURLIn
+	SmsBroadcastSeriesDefinition(source siteapi.SiteSMSBroadcastSeriesDefinitionInput) series.Definition
+	// goverter:ignore Revision
+	// goverter:map Definition | smsSeriesDefinitionPtr
+	SmsBroadcastSeriesUpdate(source *siteapi.SiteUpdateSMSBroadcastSeriesInput) series.UpdateInput
+	// goverter:map . Content | whatsAppSeriesContentIn
+	// goverter:map . Refs
+	// goverter:map FeedURL | seriesFeedURLIn
+	WhatsAppBroadcastSeriesDefinition(source siteapi.SiteWhatsAppBroadcastSeriesDefinitionInput) series.Definition
+	// goverter:ignore Revision
+	// goverter:map Definition | whatsAppSeriesDefinitionPtr
+	WhatsAppBroadcastSeriesUpdate(source *siteapi.SiteUpdateWhatsAppBroadcastSeriesInput) series.UpdateInput
+	// goverter:map . Content | telegramSeriesContentIn
+	// goverter:map . Refs
+	// goverter:map FeedURL | seriesFeedURLIn
+	TelegramBroadcastSeriesDefinition(source siteapi.SiteTelegramBroadcastSeriesDefinitionInput) series.Definition
+	// goverter:ignore Revision
+	// goverter:map Definition | telegramSeriesDefinitionPtr
+	TelegramBroadcastSeriesUpdate(source *siteapi.SiteUpdateTelegramBroadcastSeriesInput) series.UpdateInput
 	// The list's filter; the send states go member by member (BroadcastSendStates), the order by BroadcastsOrder
 	// (the contract declares its default).
 	// goverter:map SendState SendStates

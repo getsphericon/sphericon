@@ -7,6 +7,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent/automationauthor"
 	"github.com/getsphericon/sphericon/ent/broadcastauthor"
+	"github.com/getsphericon/sphericon/ent/broadcastseriesauthor"
 	"github.com/getsphericon/sphericon/ent/emailtemplateauthor"
 	"github.com/getsphericon/sphericon/ent/onsiteformauthor"
 	"github.com/getsphericon/sphericon/ent/ruleauthor"
@@ -125,6 +126,32 @@ const RoleOf_BroadcastAuthor_Record = RoleNone
 // list of a Broadcast's authors takes (an eager load's WithAuthors included).
 func BroadcastAuthorsEarliestFirst(q *BroadcastAuthorQuery) {
 	q.Order(Asc(broadcastauthor.FieldCreatedAt), Asc(broadcastauthor.FieldID))
+}
+
+// Record is the BroadcastSeriesAuthor as an AuthorRecord: its first write is the row's creation, its last write
+// the row's last update.
+func (e *BroadcastSeriesAuthor) Record() AuthorRecord {
+	return AuthorRecord{
+		Author: Author{
+			Kind:       e.Kind,
+			UserID:     e.UserID,
+			UserName:   unsnapshot(e.UserName),
+			TokenID:    e.TokenID,
+			TokenName:  unsnapshot(e.TokenName),
+			ClientName: unsnapshot(e.ClientName),
+			ClientHost: unsnapshot(e.ClientHost),
+		},
+		FirstWriteAt: e.CreatedAt,
+		LastWriteAt:  e.UpdatedAt,
+	}
+}
+
+const RoleOf_BroadcastSeriesAuthor_Record = RoleNone
+
+// BroadcastSeriesAuthorsEarliestFirst orders the BroadcastSeriesAuthor rows by their first write, then by id: the order every
+// list of a BroadcastSeries's authors takes (an eager load's WithAuthors included).
+func BroadcastSeriesAuthorsEarliestFirst(q *BroadcastSeriesAuthorQuery) {
+	q.Order(Asc(broadcastseriesauthor.FieldCreatedAt), Asc(broadcastseriesauthor.FieldID))
 }
 
 // Record is the EmailTemplateAuthor as an AuthorRecord: its first write is the row's creation, its last write

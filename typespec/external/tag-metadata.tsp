@@ -63,6 +63,10 @@ const referenceTags = #[
     description: "One-time sends to an audience on one Channel: email, SMS, Telegram or WhatsApp. Write a draft, choose its Segment, review it, then schedule it.",
   },
   #{
+    name: "Broadcast series",
+    description: "Recurring Broadcasts made from a feed: at each occurrence of its schedule a series sends the feed's new items as an ordinary Broadcast. Each series sends on one Channel, at that Channel's address.",
+  },
+  #{
     name: "Topics",
     description: "The subjects of marketing a person can leave as a whole, such as \"Promotions\". Leaving one stops every Automation and Broadcast that belongs to it.",
   },

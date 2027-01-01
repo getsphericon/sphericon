@@ -30,6 +30,10 @@ model SiteAttentionBroadcastSubject {
   channel: BroadcastChannel;
 }
 
+/** A Broadcast series a Needs attention item is about */
+model SiteAttentionBroadcastSeriesSubject
+  is SiteAttentionObjectSubjectOf<"broadcastSeries">;
+
 /** Any other object a Needs attention item is about, of the given `type` */
 model SiteAttentionObjectSubjectOf<Type extends string> {
   type: Type;
@@ -81,6 +85,7 @@ model SiteAttentionEventSourceSubject {
 @discriminated(#{ envelope: "none", discriminatorPropertyName: "type" })
 union SiteAttentionSubject {
   broadcast: SiteAttentionBroadcastSubject,
+  broadcastSeries: SiteAttentionBroadcastSeriesSubject,
   sendingDomain: SiteAttentionSendingDomainSubject,
   sendingDomainEnvelope: SiteAttentionSendingDomainEnvelopeSubject,
   integration: SiteAttentionIntegrationSubject,

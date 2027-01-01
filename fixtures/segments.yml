@@ -1714,3 +1714,28 @@
   workspace_id: 4842000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Almanac: Readers was everyone but Dee when its series were published, and is Dee alone since.
+- id: 4444000 # fixture: SegmentAlmanacReaders
+  revision: 2
+  version: 2
+  name: Readers
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"first_name","test":{"kind":"text","operator":"eq","value":"Dee"}}]}'
+  workspace_id: 4444000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4444001 # fixture: SegmentAlmanacAll
+  revision: 1
+  version: 1
+  name: All contacts
+  workspace_id: 4444000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Archived since the stopped series was published with it.
+- id: 4444002 # fixture: SegmentAlmanacRetired
+  revision: 1
+  version: 1
+  name: Retired readers
+  archived_at: '2026-02-01 00:00:00'
+  workspace_id: 4444000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

@@ -7,6 +7,7 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
@@ -202,19 +203,45 @@ func (v *Views) List(ctx context.Context, s *scoped.Scoped, p pagination.Params,
 	if err != nil {
 		return pagination.Page[View]{}, err
 	}
-	figures, err := v.m.StatsFor(ctx, s, page.Items...)
+	views, err := v.listed(ctx, s, page.Items)
 	if err != nil {
 		return pagination.Page[View]{}, err
 	}
-	named, err := v.m.segmentRefs(ctx, s, page.Items...)
-	if err != nil {
-		return pagination.Page[View]{}, err
+	return pagination.NewPage(views, p, page.TotalItems), nil
+}
+
+// ByIDs returns the views of the Broadcasts ids names as List shows them, by id: the issues of a
+// Broadcast series (ADR 0135).
+func (v *Views) ByIDs(ctx context.Context, s *scoped.Scoped, ids []int64) (map[int64]View, error) {
+	if len(ids) == 0 {
+		return map[int64]View{}, nil
 	}
-	held, err := v.m.TemplateHolds(ctx, s, page.Items...)
+	rows, err := withVariants(s, s.Broadcast().QueryWithArchived().Where(broadcast.IDIn(ids...))).All(ctx)
 	if err != nil {
-		return pagination.Page[View]{}, err
+		return nil, err
 	}
-	return page.Map(func(b *ent.Broadcast) View {
+	views, err := v.listed(ctx, s, rows)
+	if err != nil {
+		return nil, err
+	}
+	return lo.KeyBy(views, func(view View) int64 { return view.Broadcast.ID }), nil
+}
+
+// listed are the views of the rows as a list shows them, in their order.
+func (v *Views) listed(ctx context.Context, s *scoped.Scoped, rows []*ent.Broadcast) ([]View, error) {
+	figures, err := v.m.StatsFor(ctx, s, rows...)
+	if err != nil {
+		return nil, err
+	}
+	named, err := v.m.segmentRefs(ctx, s, rows...)
+	if err != nil {
+		return nil, err
+	}
+	held, err := v.m.TemplateHolds(ctx, s, rows...)
+	if err != nil {
+		return nil, err
+	}
+	return lo.Map(rows, func(b *ent.Broadcast, _ int) View {
 		return View{Broadcast: b, Stats: figures[b.ID], Segment: named[lo.FromPtr(b.SegmentID)], TemplateHold: standingOf(held, b.ID)}
 	}), nil
 }

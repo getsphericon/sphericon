@@ -45,6 +45,7 @@ import "./transport/templates.tsp";
 import "./transport/webhooks.tsp";
 // Before the resources: an enum first checked through a template of another file loses its doc.
 import "./transport/automations.tsp";
+import "./transport/broadcast-series.tsp";
 import "./transport/event-matchers.tsp";
 import "./transport/brand-kit.tsp";
 import "./transport/message-style.tsp";
@@ -117,6 +118,7 @@ import "./resources/broadcasts-sms.tsp";
 import "./resources/broadcasts-whatsapp.tsp";
 import "./resources/broadcasts-telegram.tsp";
 import "./resources/broadcasts-email.tsp";
+import "./resources/broadcast-series.tsp";
 import "./resources/templates.tsp";
 import "./resources/brand-kit.tsp";
 import "./resources/identity-secret.tsp";

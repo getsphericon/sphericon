@@ -12,6 +12,7 @@ enum AttentionObjectType {
   integration,
   connection,
   broadcast,
+  broadcastSeries,
   automation,
   webhookEndpoint,
   eventSource,
@@ -23,6 +24,15 @@ model AttentionBroadcastObject {
   id: EntityId;
 
   /** The Channel the Broadcast sends on. */
+  channel: BroadcastChannel;
+}
+
+/** A Broadcast series that needs attention. */
+model AttentionBroadcastSeriesObject {
+  type: AttentionObjectType.broadcastSeries;
+  id: EntityId;
+
+  /** The Channel the series sends on. */
   channel: BroadcastChannel;
 }
 
@@ -65,6 +75,7 @@ model AttentionEventSourceObject {
 @discriminated(#{ envelope: "none", discriminatorPropertyName: "type" })
 union AttentionObject {
   broadcast: AttentionBroadcastObject,
+  broadcastSeries: AttentionBroadcastSeriesObject,
   sendingDomain: AttentionSendingDomainObject,
   sendingDomainEnvelope: AttentionSendingDomainEnvelopeObject,
   integration: AttentionIntegrationObject,

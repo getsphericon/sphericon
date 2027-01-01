@@ -4,7 +4,7 @@
 // them. The Workspace's postal address is held the same way by the marketing email still to send
 // (ADR 0156), so it is not cleared while that work is live. A Tag and a Custom field are held through Definition use (a Segment's Condition or the version a
 // running Contact erasure of it pinned, the live version or the draft of a kept Automation or Rule,
-// the Segment version an armed Broadcast pinned), an
+// the Segment version an armed Broadcast or a published Broadcast series pinned), an
 // Integration and a Sending domain through Live use (the work that will still send through them, a live
 // On-site form's confirmation email included).
 //
@@ -12,7 +12,7 @@
 // Broadcasts, Automations and Rules beside it, which the modules of the removed rows (tags,
 // contacts, integrations, sendingdomains) know nothing of. It is the one list of their readers,
 // which each owner keeps in a subpackage <module>use (segmentsuse, rulesuse, automationsuse,
-// broadcastsuse) that easement opens to this package alone (ADR 0110), so a new holder is added
+// broadcastsuse, seriesuse) that easement opens to this package alone (ADR 0110), so a new holder is added
 // here and every removal that checks the row sees it. The use cases that remove a checked row
 // (tagdeletion, customfieldretyping, integrationdeletion, sendingdomaindeletion, topicarchiving) call it under the
 // Workspace lock, which every write that moves a use takes too. Its methods and the readers take
@@ -34,6 +34,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/onsiteforms/onsiteformsuse"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules/rulesuse"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/series/seriesuse"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/workspaceresults/workspaceresultsuse"
 	"github.com/getsphericon/sphericon/internal/domain/sending/adaudiences/adaudiencesuse"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
@@ -52,6 +53,7 @@ type Module struct {
 	automations *automationsuse.Module
 	rules       *rulesuse.Module
 	broadcasts  *broadcastsuse.Module
+	series      *seriesuse.Module
 	forms       *onsiteformsuse.Module
 	audiences   *adaudiencesuse.Module
 	results     *workspaceresultsuse.Module
@@ -64,7 +66,7 @@ type Module struct {
 func New(senders *messaging.Resolver, stored *integrations.Module) *Module {
 	return &Module{
 		senders: senders, stored: stored, segments: segmentsuse.New(), automations: automationsuse.New(), rules: rulesuse.New(),
-		broadcasts: broadcastsuse.New(), forms: onsiteformsuse.New(),
+		broadcasts: broadcastsuse.New(), series: seriesuse.New(), forms: onsiteformsuse.New(),
 		audiences: adaudiencesuse.New(), results: workspaceresultsuse.New(),
 	}
 }
@@ -73,7 +75,7 @@ func New(senders *messaging.Resolver, stored *integrations.Module) *Module {
 // (archived ones too, a leaf or an event test's filter, ADR 0153), a step, the Trigger's filter or a
 // Branch's Condition of a kept Automation's live version or draft (ADR 0133, ADR 0124), a kept
 // Rule's live version or draft (a Condition leaf or a tag Action), the Condition of the Segment
-// version an armed Broadcast pinned, the one a published On-site form pinned (ADR 0316) and the one an
+// version an armed Broadcast pinned, the one a published Broadcast series or On-site form pinned (ADR 0316) and the one an
 // Ad audience at work pinned (ADR 0402) and the matcher of a Result of the Results list (ADR 0404). Each names
 // the Tag, not its id, so it would
 // silently stop matching or applying. It returns nil, or a *liveuse.Error naming them in that order.
@@ -98,6 +100,10 @@ func (m *Module) Tag(ctx context.Context, l *scoped.WorkspaceLocked, name string
 	if err != nil {
 		return err
 	}
+	series, err := m.series.UsingTag(ctx, l, name)
+	if err != nil {
+		return err
+	}
 	forms, err := m.forms.UsingTag(ctx, l, name)
 	if err != nil {
 		return err
@@ -110,7 +116,7 @@ func (m *Module) Tag(ctx context.Context, l *scoped.WorkspaceLocked, name string
 	if err != nil {
 		return err
 	}
-	return refusal(liveuse.SubjectTag, slices.Concat(liveuse.Segments(segs), liveuse.SegmentErasures(erasing), liveuse.Automations(autos), liveuse.Rules(kept), liveuse.Broadcasts(armed), liveuse.OnsiteForms(forms), liveuse.AdAudiences(audiences), liveuse.WorkspaceResults(results)))
+	return refusal(liveuse.SubjectTag, slices.Concat(liveuse.Segments(segs), liveuse.SegmentErasures(erasing), liveuse.Automations(autos), liveuse.Rules(kept), liveuse.Broadcasts(armed), liveuse.AllBroadcastSeries(series), liveuse.OnsiteForms(forms), liveuse.AdAudiences(audiences), liveuse.WorkspaceResults(results)))
 }
 
 // CustomFieldRetype checks that nothing holds the Custom field key against a retype to type t, in
@@ -145,6 +151,10 @@ func (m *Module) CustomFieldRetype(ctx context.Context, l *scoped.WorkspaceLocke
 	if err != nil {
 		return err
 	}
+	series, err := m.series.UnfitForCustomFieldType(ctx, l, key, t)
+	if err != nil {
+		return err
+	}
 	forms, err := m.forms.UnfitForCustomFieldType(ctx, l, key, t)
 	if err != nil {
 		return err
@@ -157,13 +167,13 @@ func (m *Module) CustomFieldRetype(ctx context.Context, l *scoped.WorkspaceLocke
 	if err != nil {
 		return err
 	}
-	return refusal(liveuse.SubjectCustomField, slices.Concat(liveuse.Segments(segs), liveuse.SegmentErasures(erasing), liveuse.Automations(autos), liveuse.Rules(kept), liveuse.Broadcasts(armed), liveuse.OnsiteForms(forms), liveuse.AdAudiences(audiences), liveuse.WorkspaceResults(results)))
+	return refusal(liveuse.SubjectCustomField, slices.Concat(liveuse.Segments(segs), liveuse.SegmentErasures(erasing), liveuse.Automations(autos), liveuse.Rules(kept), liveuse.Broadcasts(armed), liveuse.AllBroadcastSeries(series), liveuse.OnsiteForms(forms), liveuse.AdAudiences(audiences), liveuse.WorkspaceResults(results)))
 }
 
 // Topic checks that no Live use sends under the Topic with the id (ADR 0276, ADR 0099): an active
-// Automation that belongs to it, or a scheduled or sending Broadcast. Archiving it would put aside a
-// subject people still receive. It returns nil, or a *liveuse.Error naming them, Automations first,
-// then Broadcasts.
+// Automation or Broadcast series that belongs to it, or a scheduled or sending Broadcast. Archiving it
+// would put aside a subject people still receive. It returns nil, or a *liveuse.Error naming them,
+// Automations first, then Broadcasts, then series.
 func (m *Module) Topic(ctx context.Context, l *scoped.WorkspaceLocked, id int64) error {
 	autos, err := m.automations.ActiveInTopic(ctx, l, id)
 	if err != nil {
@@ -173,14 +183,19 @@ func (m *Module) Topic(ctx context.Context, l *scoped.WorkspaceLocked, id int64)
 	if err != nil {
 		return err
 	}
-	return refusal(liveuse.SubjectTopic, slices.Concat(liveuse.Automations(autos), liveuse.Broadcasts(armed)))
+	series, err := m.series.ActiveInTopic(ctx, l, id)
+	if err != nil {
+		return err
+	}
+	return refusal(liveuse.SubjectTopic, slices.Concat(liveuse.Automations(autos), liveuse.Broadcasts(armed), liveuse.AllBroadcastSeries(series)))
 }
 
 // Integration checks that no Live use sends through the Integration with the id (ADR 0099): a
 // scheduled or sending Broadcast, the live version of an active Automation or a version an
 // unfinished Enrollment stands on, whose send goes through it by the resolution a send takes
 // (integrations.Routes.Through): the Integration it names or, naming none, its own Channel's default. It
-// returns nil, or a *liveuse.Error naming that work, Broadcasts first, then Automations.
+// returns nil, or a *liveuse.Error naming that work, Broadcasts first, then Automations, then the active
+// Broadcast series, whose next issue goes out the same way.
 func (m *Module) Integration(ctx context.Context, l *scoped.WorkspaceLocked, id int64) error {
 	sends, err := m.liveSends(ctx, l)
 	if err != nil {
@@ -195,7 +210,7 @@ func (m *Module) Integration(ctx context.Context, l *scoped.WorkspaceLocked, id 
 // with, its own or, without one, the From of the Integration it goes through (an Automation step
 // carries none), by the resolution a send takes (integrations.Routes.Through, messaging.EffectiveFrom). A
 // live On-site form uses the domain of the confirmation email its submit sends (ADR 0428). It returns nil,
-// or a *liveuse.Error naming that work, Broadcasts first, then Automations, then On-site forms.
+// or a *liveuse.Error naming that work, Broadcasts first, then Automations, Broadcast series and On-site forms.
 func (m *Module) SendingDomain(ctx context.Context, l *scoped.WorkspaceLocked, domain string) error {
 	sends, err := m.liveSends(ctx, l)
 	if err != nil {
@@ -258,8 +273,8 @@ func (m *Module) fromOf(ctx context.Context, s *scoped.Scoped, row *ent.Integrat
 // carries the Workspace's postal address: a scheduled or sending email Broadcast, the live version
 // of an active Automation with an email send step, or a version with one that an unfinished
 // Enrollment stands on, since it still sends through it. Clearing the address would send them
-// without one. It returns nil, or a *liveuse.Error naming that work, Broadcasts first, then
-// Automations.
+// without one. An active email Broadcast series holds it too. It returns nil, or a *liveuse.Error naming
+// that work, Broadcasts first, then Automations, then series.
 func (m *Module) PostalAddress(ctx context.Context, l *scoped.WorkspaceLocked) error {
 	sends, err := m.liveSends(ctx, l)
 	if err != nil {
@@ -269,7 +284,8 @@ func (m *Module) PostalAddress(ctx context.Context, l *scoped.WorkspaceLocked) e
 	return refusal(liveuse.SubjectPostalAddress, liveuse.SendUsers(email))
 }
 
-// liveSends is the Live use that sends (ADR 0099): the Broadcasts' sends, then the Automations'.
+// liveSends is the Live use that sends (ADR 0099): the Broadcasts' sends, then the
+// Automations', then those of the active Broadcast series (ADR 0140).
 func (m *Module) liveSends(ctx context.Context, l *scoped.WorkspaceLocked) ([]liveuse.Send, error) {
 	sent, err := m.broadcasts.LiveSends(ctx, l)
 	if err != nil {
@@ -279,7 +295,11 @@ func (m *Module) liveSends(ctx context.Context, l *scoped.WorkspaceLocked) ([]li
 	if err != nil {
 		return nil, err
 	}
-	return slices.Concat(sent, stepped), nil
+	recurring, err := m.series.LiveSends(ctx, l)
+	if err != nil {
+		return nil, err
+	}
+	return slices.Concat(sent, stepped, recurring), nil
 }
 
 // refusal is the refusal of a removal of the subject the users hold, or nil when none does.

@@ -27,6 +27,7 @@ import (
 	broadcasts "github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	liveuse "github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
 	rules "github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
+	series "github.com/getsphericon/sphericon/internal/domain/orchestration/series"
 	versioneddefinition "github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 	webhookendpoints "github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	workspaceresults "github.com/getsphericon/sphericon/internal/domain/orchestration/workspaceresults"
@@ -107,6 +108,7 @@ import (
 	runstate "github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 	sendingsource "github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	sendstate "github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
+	seriesdef "github.com/getsphericon/sphericon/internal/vocabulary/seriesdef"
 	skipreason "github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 	sourcekind "github.com/getsphericon/sphericon/internal/vocabulary/sourcekind"
 	suppressionfact "github.com/getsphericon/sphericon/internal/vocabulary/suppressionfact"
@@ -623,6 +625,13 @@ func (c *ConverterImpl) AttentionBroadcastObjectToResource(source needsattention
 	externalapiAttentionBroadcastObject.Channel = c.BroadcastChannelToResource(source.Channel)
 	return externalapiAttentionBroadcastObject
 }
+func (c *ConverterImpl) AttentionBroadcastSeriesObjectToResource(source needsattentionreport.Subject) external.AttentionBroadcastSeriesObject {
+	var externalapiAttentionBroadcastSeriesObject external.AttentionBroadcastSeriesObject
+	externalapiAttentionBroadcastSeriesObject.Type = attentionBroadcastSeriesType(source.Type)
+	externalapiAttentionBroadcastSeriesObject.ID = EntityID(source.ID)
+	externalapiAttentionBroadcastSeriesObject.Channel = c.BroadcastChannelToResource(source.Channel)
+	return externalapiAttentionBroadcastSeriesObject
+}
 func (c *ConverterImpl) AttentionConnectionObjectToResource(source needsattentionreport.Subject) external.AttentionConnectionObject {
 	var externalapiAttentionConnectionObject external.AttentionConnectionObject
 	externalapiAttentionConnectionObject.Type = attentionConnectionType(source.Type)
@@ -701,6 +710,8 @@ func (c *ConverterImpl) AttentionKindToResource(source needsattentionreport.Kind
 		externalapiAttentionKind = external.AttentionKindBroadcastFailed
 	case needsattentionreport.KindBroadcastHeld:
 		externalapiAttentionKind = external.AttentionKindBroadcastHeld
+	case needsattentionreport.KindBroadcastSeriesFeedUnreadable:
+		externalapiAttentionKind = external.AttentionKindBroadcastSeriesFeedUnreadable
 	case needsattentionreport.KindConnectionImportStreamNotOffered:
 		externalapiAttentionKind = external.AttentionKindConnectionImportStreamNotOffered
 	case needsattentionreport.KindConnectionProviderProbation:
@@ -877,6 +888,22 @@ func (c *ConverterImpl) AuditAction(source auditaction.Action) external.AuditAct
 		externalapiAuditAction = external.AuditActionBroadcastCreate
 	case auditaction.BroadcastDelete:
 		externalapiAuditAction = external.AuditActionBroadcastDelete
+	case auditaction.BroadcastSeriesArchive:
+		externalapiAuditAction = external.AuditActionBroadcastSeriesArchive
+	case auditaction.BroadcastSeriesCreate:
+		externalapiAuditAction = external.AuditActionBroadcastSeriesCreate
+	case auditaction.BroadcastSeriesDeactivate:
+		externalapiAuditAction = external.AuditActionBroadcastSeriesDeactivate
+	case auditaction.BroadcastSeriesDelete:
+		externalapiAuditAction = external.AuditActionBroadcastSeriesDelete
+	case auditaction.BroadcastSeriesPublish:
+		externalapiAuditAction = external.AuditActionBroadcastSeriesPublish
+	case auditaction.BroadcastSeriesRevert:
+		externalapiAuditAction = external.AuditActionBroadcastSeriesRevert
+	case auditaction.BroadcastSeriesUnarchive:
+		externalapiAuditAction = external.AuditActionBroadcastSeriesUnarchive
+	case auditaction.BroadcastSeriesUpdate:
+		externalapiAuditAction = external.AuditActionBroadcastSeriesUpdate
 	case auditaction.BroadcastUnarchive:
 		externalapiAuditAction = external.AuditActionBroadcastUnarchive
 	case auditaction.BroadcastUpdate:
@@ -2005,6 +2032,172 @@ func (c *ConverterImpl) BroadcastSendStateToResource(source sendstate.State) ext
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return externalapiBroadcastSendState
+}
+func (c *ConverterImpl) BroadcastSeriesActivityStateToResource(source definitionstate.ActivityState) external.BroadcastSeriesActivityState {
+	var externalapiBroadcastSeriesActivityState external.BroadcastSeriesActivityState
+	switch source {
+	case definitionstate.ActivityStateActive:
+		externalapiBroadcastSeriesActivityState = external.BroadcastSeriesActivityStateActive
+	case definitionstate.ActivityStateInactive:
+		externalapiBroadcastSeriesActivityState = external.BroadcastSeriesActivityStateInactive
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiBroadcastSeriesActivityState
+}
+func (c *ConverterImpl) BroadcastSeriesOccurrencePage(source pagination.Page[series.Occurrence]) *external.BroadcastSeriesOccurrencePage {
+	var externalapiBroadcastSeriesOccurrencePage external.BroadcastSeriesOccurrencePage
+	externalapiBroadcastSeriesOccurrencePage.Items = make([]external.BroadcastSeriesOccurrence, len(source.Items))
+	for i := 0; i < len(source.Items); i++ {
+		externalapiBroadcastSeriesOccurrencePage.Items[i] = c.BroadcastSeriesOccurrenceToResource(source.Items[i])
+	}
+	externalapiBroadcastSeriesOccurrencePage.TotalItems = count(source.TotalItems)
+	externalapiBroadcastSeriesOccurrencePage.TotalPages = count(source.TotalPages)
+	return &externalapiBroadcastSeriesOccurrencePage
+}
+func (c *ConverterImpl) BroadcastSeriesOccurrenceToResource(source series.Occurrence) external.BroadcastSeriesOccurrence {
+	var externalapiBroadcastSeriesOccurrence external.BroadcastSeriesOccurrence
+	externalapiBroadcastSeriesOccurrence.ID = EntityID(source.ID)
+	externalapiBroadcastSeriesOccurrence.OccursAt = timestamp(source.OccursAt)
+	externalapiBroadcastSeriesOccurrence.Issue = nilIssue(c, source.Issue)
+	externalapiBroadcastSeriesOccurrence.SkipReason = nilSkipReason(c, source.SkipReason)
+	return externalapiBroadcastSeriesOccurrence
+}
+func (c *ConverterImpl) BroadcastSeriesPage(source pagination.Page[series.View]) *external.BroadcastSeriesPage {
+	var externalapiBroadcastSeriesPage external.BroadcastSeriesPage
+	externalapiBroadcastSeriesPage.Items = make([]external.BroadcastSeriesSummary, len(source.Items))
+	for i := 0; i < len(source.Items); i++ {
+		externalapiBroadcastSeriesPage.Items[i] = c.BroadcastSeriesToSummary(source.Items[i])
+	}
+	externalapiBroadcastSeriesPage.TotalItems = count(source.TotalItems)
+	externalapiBroadcastSeriesPage.TotalPages = count(source.TotalPages)
+	return &externalapiBroadcastSeriesPage
+}
+func (c *ConverterImpl) BroadcastSeriesRecurrenceToResource(source seriesdef.Recurrence) external.BroadcastSeriesRecurrence {
+	var externalapiBroadcastSeriesRecurrence external.BroadcastSeriesRecurrence
+	switch source {
+	case seriesdef.Monthly:
+		externalapiBroadcastSeriesRecurrence = external.BroadcastSeriesRecurrenceMonthly
+	case seriesdef.Weekly:
+		externalapiBroadcastSeriesRecurrence = external.BroadcastSeriesRecurrenceWeekly
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiBroadcastSeriesRecurrence
+}
+func (c *ConverterImpl) BroadcastSeriesReviewToResource(source series.Review) external.BroadcastSeriesReview {
+	var externalapiBroadcastSeriesReview external.BroadcastSeriesReview
+	externalapiBroadcastSeriesReview.Revision = revision(source.Review.Revision)
+	externalapiBroadcastSeriesReview.Authors = c.AuthorsToResources(source.Review.Authors)
+	externalapiBroadcastSeriesReview.Hosts = make([]external.ReviewHost, len(source.Review.Hosts))
+	for i := 0; i < len(source.Review.Hosts); i++ {
+		externalapiBroadcastSeriesReview.Hosts[i] = c.ReviewHostToResource(source.Review.Hosts[i])
+	}
+	externalapiBroadcastSeriesReview.SegmentVersion = versionNumber(source.SegmentVersion)
+	externalapiBroadcastSeriesReview.Recipients = count(source.Recipients)
+	return externalapiBroadcastSeriesReview
+}
+func (c *ConverterImpl) BroadcastSeriesScheduleToResource(source seriesdef.Schedule) external.BroadcastSeriesSchedule {
+	var externalapiBroadcastSeriesSchedule external.BroadcastSeriesSchedule
+	externalapiBroadcastSeriesSchedule.Recurrence = c.BroadcastSeriesRecurrenceToResource(source.Recurrence)
+	externalapiBroadcastSeriesSchedule.LocalTime = external.LocalTime(source.LocalTime)
+	externalapiBroadcastSeriesSchedule.Weekdays = weekdaysOut(c, source.Weekdays)
+	externalapiBroadcastSeriesSchedule.DayOfMonth = nilDayOfMonth(source.DayOfMonth)
+	return externalapiBroadcastSeriesSchedule
+}
+func (c *ConverterImpl) BroadcastSeriesSkipReasonToResource(source seriesdef.SkipReason) external.BroadcastSeriesSkipReason {
+	var externalapiBroadcastSeriesSkipReason external.BroadcastSeriesSkipReason
+	switch source {
+	case seriesdef.SkipFeedUnreadable:
+		externalapiBroadcastSeriesSkipReason = external.BroadcastSeriesSkipReasonFeedUnreadable
+	case seriesdef.SkipHeld:
+		externalapiBroadcastSeriesSkipReason = external.BroadcastSeriesSkipReasonHeld
+	case seriesdef.SkipLate:
+		externalapiBroadcastSeriesSkipReason = external.BroadcastSeriesSkipReasonLate
+	case seriesdef.SkipNoNewItems:
+		externalapiBroadcastSeriesSkipReason = external.BroadcastSeriesSkipReasonNoNewItems
+	case seriesdef.SkipNotSendable:
+		externalapiBroadcastSeriesSkipReason = external.BroadcastSeriesSkipReasonNotSendable
+	case seriesdef.SkipPreviousSending:
+		externalapiBroadcastSeriesSkipReason = external.BroadcastSeriesSkipReasonPreviousSending
+	case seriesdef.SkipTooLong:
+		externalapiBroadcastSeriesSkipReason = external.BroadcastSeriesSkipReasonTooLong
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiBroadcastSeriesSkipReason
+}
+func (c *ConverterImpl) BroadcastSeriesSummarized(source series.View) external.BroadcastSeriesSummaryHeaders {
+	var externalapiBroadcastSeriesSummaryHeaders external.BroadcastSeriesSummaryHeaders
+	externalapiBroadcastSeriesSummaryHeaders.ETag = seriesETag(source)
+	externalapiBroadcastSeriesSummaryHeaders.Response = broadcastSeriesSummary(c, source)
+	return externalapiBroadcastSeriesSummaryHeaders
+}
+func (c *ConverterImpl) BroadcastSeriesToSummary(source series.View) external.BroadcastSeriesSummary {
+	var externalapiBroadcastSeriesSummary external.BroadcastSeriesSummary
+	var pInt64 *int64
+	if source.Series != nil {
+		pInt64 = &source.Series.ID
+	}
+	if pInt64 != nil {
+		externalapiBroadcastSeriesSummary.ID = EntityID(*pInt64)
+	}
+	var pString *string
+	if source.Series != nil {
+		pString = &source.Series.Name
+	}
+	if pString != nil {
+		externalapiBroadcastSeriesSummary.Name = *pString
+	}
+	var pChannelsChannel *channels.Channel
+	if source.Series != nil {
+		pChannelsChannel = &source.Series.Channel
+	}
+	if pChannelsChannel != nil {
+		externalapiBroadcastSeriesSummary.Channel = c.BroadcastChannelToResource(*pChannelsChannel)
+	}
+	var pEntBroadcastSeriesVersion *ent.BroadcastSeriesVersion
+	if source.Series != nil {
+		pEntBroadcastSeriesVersion = source.Series.LiveVersion()
+	}
+	externalapiBroadcastSeriesSummary.HasLive = hasSeriesVersion(pEntBroadcastSeriesVersion)
+	var pEntBroadcastSeriesVersion2 *ent.BroadcastSeriesVersion
+	if source.Series != nil {
+		pEntBroadcastSeriesVersion2 = source.Series.DraftVersion()
+	}
+	externalapiBroadcastSeriesSummary.HasDraft = hasSeriesVersion(pEntBroadcastSeriesVersion2)
+	var pDefinitionstateActivityState *definitionstate.ActivityState
+	if source.Series != nil {
+		pDefinitionstateActivityState = &source.Series.ActivityState
+	}
+	if pDefinitionstateActivityState != nil {
+		externalapiBroadcastSeriesSummary.ActivityState = c.BroadcastSeriesActivityStateToResource(*pDefinitionstateActivityState)
+	}
+	externalapiBroadcastSeriesSummary.NextOccurrenceAt = nilTimestamp(source.NextOccurrenceAt)
+	externalapiBroadcastSeriesSummary.FeedUnreadableSince = nilTimestamp(source.FeedUnreadableSince)
+	var pTimeTime *time.Time
+	if source.Series != nil {
+		pTimeTime = source.Series.ArchivedAt
+	}
+	externalapiBroadcastSeriesSummary.ArchivedAt = nilTimestamp(pTimeTime)
+	var pInt642 *int64
+	if source.Series != nil {
+		pInt642 = &source.Series.Revision
+	}
+	if pInt642 != nil {
+		externalapiBroadcastSeriesSummary.Revision = revision(*pInt642)
+	}
+	var pTimeTime2 *time.Time
+	if source.Series != nil {
+		pTimeTime2 = &source.Series.CreatedAt
+	}
+	externalapiBroadcastSeriesSummary.CreatedAt = c.pTimeTimeToExternalapiTimestamp(pTimeTime2)
+	var pTimeTime3 *time.Time
+	if source.Series != nil {
+		pTimeTime3 = &source.Series.UpdatedAt
+	}
+	externalapiBroadcastSeriesSummary.UpdatedAt = c.pTimeTimeToExternalapiTimestamp(pTimeTime3)
+	return externalapiBroadcastSeriesSummary
 }
 func (c *ConverterImpl) BroadcastSummarized(source *external.BroadcastSummary) external.BroadcastSummaryHeaders {
 	var externalapiBroadcastSummaryHeaders external.BroadcastSummaryHeaders
@@ -3670,6 +3863,105 @@ func (c *ConverterImpl) EmailBroadcastETagged(source *ent.Broadcast) external.Em
 		externalapiEmailBroadcastsGetOKHeaders.Response = emailBroadcastResource(c, source)
 	}
 	return externalapiEmailBroadcastsGetOKHeaders
+}
+func (c *ConverterImpl) EmailBroadcastSeriesContentToResource(source seriesdef.Content) external.EmailBroadcastSeriesContent {
+	var externalapiEmailBroadcastSeriesContent external.EmailBroadcastSeriesContent
+	externalapiEmailBroadcastSeriesContent.Channel = emailSeriesContentChannel(source)
+	externalapiEmailBroadcastSeriesContent.Subject = source.Subject
+	externalapiEmailBroadcastSeriesContent.PreviewText = source.PreviewText
+	externalapiEmailBroadcastSeriesContent.Style = broadcastStyle(c, source.Style)
+	externalapiEmailBroadcastSeriesContent.FromName = external.NewNilStringFromPtr(source.FromName)
+	externalapiEmailBroadcastSeriesContent.Body = source.Body
+	externalapiEmailBroadcastSeriesContent.Doc = emailBlocks(source.Doc)
+	return externalapiEmailBroadcastSeriesContent
+}
+func (c *ConverterImpl) EmailBroadcastSeriesCreated(source series.View) external.EmailBroadcastSeriesResourceHeaders {
+	var externalapiEmailBroadcastSeriesResourceHeaders external.EmailBroadcastSeriesResourceHeaders
+	externalapiEmailBroadcastSeriesResourceHeaders.ETag = seriesETag(source)
+	externalapiEmailBroadcastSeriesResourceHeaders.Location = emailSeriesLocation(source)
+	externalapiEmailBroadcastSeriesResourceHeaders.Response = emailSeriesResource(c, source)
+	return externalapiEmailBroadcastSeriesResourceHeaders
+}
+func (c *ConverterImpl) EmailBroadcastSeriesETagged(source series.View) external.EmailBroadcastSeriesGetOKHeaders {
+	var externalapiEmailBroadcastSeriesGetOKHeaders external.EmailBroadcastSeriesGetOKHeaders
+	externalapiEmailBroadcastSeriesGetOKHeaders.ETag = seriesETag(source)
+	externalapiEmailBroadcastSeriesGetOKHeaders.Response = emailSeriesResource(c, source)
+	return externalapiEmailBroadcastSeriesGetOKHeaders
+}
+func (c *ConverterImpl) EmailBroadcastSeriesToResource(source series.View) external.EmailBroadcastSeriesResource {
+	var externalapiEmailBroadcastSeriesResource external.EmailBroadcastSeriesResource
+	externalapiEmailBroadcastSeriesResource.Channel = emailSeriesChannel(source)
+	var pInt64 *int64
+	if source.Series != nil {
+		pInt64 = &source.Series.ID
+	}
+	if pInt64 != nil {
+		externalapiEmailBroadcastSeriesResource.ID = EntityID(*pInt64)
+	}
+	var pString *string
+	if source.Series != nil {
+		pString = &source.Series.Name
+	}
+	if pString != nil {
+		externalapiEmailBroadcastSeriesResource.Name = *pString
+	}
+	var pEntBroadcastSeriesVersion *ent.BroadcastSeriesVersion
+	if source.Series != nil {
+		pEntBroadcastSeriesVersion = source.Series.LiveVersion()
+	}
+	externalapiEmailBroadcastSeriesResource.Live = emailSeriesVersion(c, pEntBroadcastSeriesVersion)
+	var pEntBroadcastSeriesVersion2 *ent.BroadcastSeriesVersion
+	if source.Series != nil {
+		pEntBroadcastSeriesVersion2 = source.Series.DraftVersion()
+	}
+	externalapiEmailBroadcastSeriesResource.Draft = emailSeriesVersion(c, pEntBroadcastSeriesVersion2)
+	var pDefinitionstateActivityState *definitionstate.ActivityState
+	if source.Series != nil {
+		pDefinitionstateActivityState = &source.Series.ActivityState
+	}
+	if pDefinitionstateActivityState != nil {
+		externalapiEmailBroadcastSeriesResource.ActivityState = c.BroadcastSeriesActivityStateToResource(*pDefinitionstateActivityState)
+	}
+	externalapiEmailBroadcastSeriesResource.NextOccurrenceAt = nilTimestamp(source.NextOccurrenceAt)
+	externalapiEmailBroadcastSeriesResource.FeedUnreadableSince = nilTimestamp(source.FeedUnreadableSince)
+	var pTimeTime *time.Time
+	if source.Series != nil {
+		pTimeTime = source.Series.ArchivedAt
+	}
+	externalapiEmailBroadcastSeriesResource.ArchivedAt = nilTimestamp(pTimeTime)
+	var pInt642 *int64
+	if source.Series != nil {
+		pInt642 = &source.Series.Revision
+	}
+	if pInt642 != nil {
+		externalapiEmailBroadcastSeriesResource.Revision = revision(*pInt642)
+	}
+	var pTimeTime2 *time.Time
+	if source.Series != nil {
+		pTimeTime2 = &source.Series.CreatedAt
+	}
+	externalapiEmailBroadcastSeriesResource.CreatedAt = c.pTimeTimeToExternalapiTimestamp(pTimeTime2)
+	var pTimeTime3 *time.Time
+	if source.Series != nil {
+		pTimeTime3 = &source.Series.UpdatedAt
+	}
+	externalapiEmailBroadcastSeriesResource.UpdatedAt = c.pTimeTimeToExternalapiTimestamp(pTimeTime3)
+	return externalapiEmailBroadcastSeriesResource
+}
+func (c *ConverterImpl) EmailBroadcastSeriesVersionToResource(source *ent.BroadcastSeriesVersion) external.EmailBroadcastSeriesVersion {
+	var externalapiEmailBroadcastSeriesVersion external.EmailBroadcastSeriesVersion
+	if source != nil {
+		externalapiEmailBroadcastSeriesVersion.Schedule = c.BroadcastSeriesScheduleToResource((*source).Schedule)
+		externalapiEmailBroadcastSeriesVersion.FeedURL = nilSeriesFeedURL((*source).FeedURL)
+		externalapiEmailBroadcastSeriesVersion.MaxItems = seriesMaxItems((*source).MaxItems)
+		externalapiEmailBroadcastSeriesVersion.SegmentID = nilEntityID((*source).SegmentID)
+		externalapiEmailBroadcastSeriesVersion.TopicID = nilEntityID((*source).TopicID)
+		externalapiEmailBroadcastSeriesVersion.IntegrationID = nilEntityID((*source).IntegrationID)
+		externalapiEmailBroadcastSeriesVersion.SegmentVersion = nilVersionNumber((*source).SegmentVersion)
+		externalapiEmailBroadcastSeriesVersion.FromEmail = nilAddress((*source).FromEmail)
+		externalapiEmailBroadcastSeriesVersion.Content = emailSeriesContent(c, source)
+	}
+	return externalapiEmailBroadcastSeriesVersion
 }
 func (c *ConverterImpl) EmailBroadcastToResource(source *ent.Broadcast) external.EmailBroadcastResource {
 	var externalapiEmailBroadcastResource external.EmailBroadcastResource
@@ -6253,6 +6545,100 @@ func (c *ConverterImpl) SmsBroadcastETagged(source *ent.Broadcast) external.SMSB
 	}
 	return externalapiSMSBroadcastsGetOKHeaders
 }
+func (c *ConverterImpl) SmsBroadcastSeriesContentToResource(source seriesdef.Content) external.SMSBroadcastSeriesContent {
+	var externalapiSMSBroadcastSeriesContent external.SMSBroadcastSeriesContent
+	externalapiSMSBroadcastSeriesContent.Channel = smsSeriesContentChannel(source)
+	externalapiSMSBroadcastSeriesContent.Text = source.Text
+	externalapiSMSBroadcastSeriesContent.LinkTracking = source.LinkTracking
+	return externalapiSMSBroadcastSeriesContent
+}
+func (c *ConverterImpl) SmsBroadcastSeriesCreated(source series.View) external.SMSBroadcastSeriesResourceHeaders {
+	var externalapiSMSBroadcastSeriesResourceHeaders external.SMSBroadcastSeriesResourceHeaders
+	externalapiSMSBroadcastSeriesResourceHeaders.ETag = seriesETag(source)
+	externalapiSMSBroadcastSeriesResourceHeaders.Location = smsSeriesLocation(source)
+	externalapiSMSBroadcastSeriesResourceHeaders.Response = smsSeriesResource(c, source)
+	return externalapiSMSBroadcastSeriesResourceHeaders
+}
+func (c *ConverterImpl) SmsBroadcastSeriesETagged(source series.View) external.SMSBroadcastSeriesGetOKHeaders {
+	var externalapiSMSBroadcastSeriesGetOKHeaders external.SMSBroadcastSeriesGetOKHeaders
+	externalapiSMSBroadcastSeriesGetOKHeaders.ETag = seriesETag(source)
+	externalapiSMSBroadcastSeriesGetOKHeaders.Response = smsSeriesResource(c, source)
+	return externalapiSMSBroadcastSeriesGetOKHeaders
+}
+func (c *ConverterImpl) SmsBroadcastSeriesToResource(source series.View) external.SMSBroadcastSeriesResource {
+	var externalapiSMSBroadcastSeriesResource external.SMSBroadcastSeriesResource
+	externalapiSMSBroadcastSeriesResource.Channel = smsSeriesChannel(source)
+	var pInt64 *int64
+	if source.Series != nil {
+		pInt64 = &source.Series.ID
+	}
+	if pInt64 != nil {
+		externalapiSMSBroadcastSeriesResource.ID = EntityID(*pInt64)
+	}
+	var pString *string
+	if source.Series != nil {
+		pString = &source.Series.Name
+	}
+	if pString != nil {
+		externalapiSMSBroadcastSeriesResource.Name = *pString
+	}
+	var pEntBroadcastSeriesVersion *ent.BroadcastSeriesVersion
+	if source.Series != nil {
+		pEntBroadcastSeriesVersion = source.Series.LiveVersion()
+	}
+	externalapiSMSBroadcastSeriesResource.Live = smsSeriesVersion(c, pEntBroadcastSeriesVersion)
+	var pEntBroadcastSeriesVersion2 *ent.BroadcastSeriesVersion
+	if source.Series != nil {
+		pEntBroadcastSeriesVersion2 = source.Series.DraftVersion()
+	}
+	externalapiSMSBroadcastSeriesResource.Draft = smsSeriesVersion(c, pEntBroadcastSeriesVersion2)
+	var pDefinitionstateActivityState *definitionstate.ActivityState
+	if source.Series != nil {
+		pDefinitionstateActivityState = &source.Series.ActivityState
+	}
+	if pDefinitionstateActivityState != nil {
+		externalapiSMSBroadcastSeriesResource.ActivityState = c.BroadcastSeriesActivityStateToResource(*pDefinitionstateActivityState)
+	}
+	externalapiSMSBroadcastSeriesResource.NextOccurrenceAt = nilTimestamp(source.NextOccurrenceAt)
+	externalapiSMSBroadcastSeriesResource.FeedUnreadableSince = nilTimestamp(source.FeedUnreadableSince)
+	var pTimeTime *time.Time
+	if source.Series != nil {
+		pTimeTime = source.Series.ArchivedAt
+	}
+	externalapiSMSBroadcastSeriesResource.ArchivedAt = nilTimestamp(pTimeTime)
+	var pInt642 *int64
+	if source.Series != nil {
+		pInt642 = &source.Series.Revision
+	}
+	if pInt642 != nil {
+		externalapiSMSBroadcastSeriesResource.Revision = revision(*pInt642)
+	}
+	var pTimeTime2 *time.Time
+	if source.Series != nil {
+		pTimeTime2 = &source.Series.CreatedAt
+	}
+	externalapiSMSBroadcastSeriesResource.CreatedAt = c.pTimeTimeToExternalapiTimestamp(pTimeTime2)
+	var pTimeTime3 *time.Time
+	if source.Series != nil {
+		pTimeTime3 = &source.Series.UpdatedAt
+	}
+	externalapiSMSBroadcastSeriesResource.UpdatedAt = c.pTimeTimeToExternalapiTimestamp(pTimeTime3)
+	return externalapiSMSBroadcastSeriesResource
+}
+func (c *ConverterImpl) SmsBroadcastSeriesVersionToResource(source *ent.BroadcastSeriesVersion) external.SMSBroadcastSeriesVersion {
+	var externalapiSMSBroadcastSeriesVersion external.SMSBroadcastSeriesVersion
+	if source != nil {
+		externalapiSMSBroadcastSeriesVersion.Schedule = c.BroadcastSeriesScheduleToResource((*source).Schedule)
+		externalapiSMSBroadcastSeriesVersion.FeedURL = nilSeriesFeedURL((*source).FeedURL)
+		externalapiSMSBroadcastSeriesVersion.MaxItems = seriesMaxItems((*source).MaxItems)
+		externalapiSMSBroadcastSeriesVersion.SegmentID = nilEntityID((*source).SegmentID)
+		externalapiSMSBroadcastSeriesVersion.TopicID = nilEntityID((*source).TopicID)
+		externalapiSMSBroadcastSeriesVersion.IntegrationID = nilEntityID((*source).IntegrationID)
+		externalapiSMSBroadcastSeriesVersion.SegmentVersion = nilVersionNumber((*source).SegmentVersion)
+		externalapiSMSBroadcastSeriesVersion.Content = smsSeriesContent(c, source)
+	}
+	return externalapiSMSBroadcastSeriesVersion
+}
 func (c *ConverterImpl) SmsBroadcastToResource(source *ent.Broadcast) external.SMSBroadcastResource {
 	var externalapiSMSBroadcastResource external.SMSBroadcastResource
 	if source != nil {
@@ -6787,6 +7173,106 @@ func (c *ConverterImpl) TelegramBroadcastETagged(source *ent.Broadcast) external
 	}
 	return externalapiTelegramBroadcastsGetOKHeaders
 }
+func (c *ConverterImpl) TelegramBroadcastSeriesContentToResource(source seriesdef.Content) external.TelegramBroadcastSeriesContent {
+	var externalapiTelegramBroadcastSeriesContent external.TelegramBroadcastSeriesContent
+	externalapiTelegramBroadcastSeriesContent.Channel = telegramSeriesContentChannel(source)
+	externalapiTelegramBroadcastSeriesContent.Text = source.Text
+	externalapiTelegramBroadcastSeriesContent.ImageURL = omitEmpty(source.ImageURL)
+	externalapiTelegramBroadcastSeriesContent.Buttons = make([]external.TelegramButton, len(source.Buttons))
+	for i := 0; i < len(source.Buttons); i++ {
+		externalapiTelegramBroadcastSeriesContent.Buttons[i] = c.TelegramButtonToResource(source.Buttons[i])
+	}
+	externalapiTelegramBroadcastSeriesContent.LinkPreview = source.LinkPreview
+	externalapiTelegramBroadcastSeriesContent.UnsubscribeButton = omitEmpty(source.UnsubscribeButton)
+	return externalapiTelegramBroadcastSeriesContent
+}
+func (c *ConverterImpl) TelegramBroadcastSeriesCreated(source series.View) external.TelegramBroadcastSeriesResourceHeaders {
+	var externalapiTelegramBroadcastSeriesResourceHeaders external.TelegramBroadcastSeriesResourceHeaders
+	externalapiTelegramBroadcastSeriesResourceHeaders.ETag = seriesETag(source)
+	externalapiTelegramBroadcastSeriesResourceHeaders.Location = telegramSeriesLocation(source)
+	externalapiTelegramBroadcastSeriesResourceHeaders.Response = telegramSeriesResource(c, source)
+	return externalapiTelegramBroadcastSeriesResourceHeaders
+}
+func (c *ConverterImpl) TelegramBroadcastSeriesETagged(source series.View) external.TelegramBroadcastSeriesGetOKHeaders {
+	var externalapiTelegramBroadcastSeriesGetOKHeaders external.TelegramBroadcastSeriesGetOKHeaders
+	externalapiTelegramBroadcastSeriesGetOKHeaders.ETag = seriesETag(source)
+	externalapiTelegramBroadcastSeriesGetOKHeaders.Response = telegramSeriesResource(c, source)
+	return externalapiTelegramBroadcastSeriesGetOKHeaders
+}
+func (c *ConverterImpl) TelegramBroadcastSeriesToResource(source series.View) external.TelegramBroadcastSeriesResource {
+	var externalapiTelegramBroadcastSeriesResource external.TelegramBroadcastSeriesResource
+	externalapiTelegramBroadcastSeriesResource.Channel = telegramSeriesChannel(source)
+	var pInt64 *int64
+	if source.Series != nil {
+		pInt64 = &source.Series.ID
+	}
+	if pInt64 != nil {
+		externalapiTelegramBroadcastSeriesResource.ID = EntityID(*pInt64)
+	}
+	var pString *string
+	if source.Series != nil {
+		pString = &source.Series.Name
+	}
+	if pString != nil {
+		externalapiTelegramBroadcastSeriesResource.Name = *pString
+	}
+	var pEntBroadcastSeriesVersion *ent.BroadcastSeriesVersion
+	if source.Series != nil {
+		pEntBroadcastSeriesVersion = source.Series.LiveVersion()
+	}
+	externalapiTelegramBroadcastSeriesResource.Live = telegramSeriesVersion(c, pEntBroadcastSeriesVersion)
+	var pEntBroadcastSeriesVersion2 *ent.BroadcastSeriesVersion
+	if source.Series != nil {
+		pEntBroadcastSeriesVersion2 = source.Series.DraftVersion()
+	}
+	externalapiTelegramBroadcastSeriesResource.Draft = telegramSeriesVersion(c, pEntBroadcastSeriesVersion2)
+	var pDefinitionstateActivityState *definitionstate.ActivityState
+	if source.Series != nil {
+		pDefinitionstateActivityState = &source.Series.ActivityState
+	}
+	if pDefinitionstateActivityState != nil {
+		externalapiTelegramBroadcastSeriesResource.ActivityState = c.BroadcastSeriesActivityStateToResource(*pDefinitionstateActivityState)
+	}
+	externalapiTelegramBroadcastSeriesResource.NextOccurrenceAt = nilTimestamp(source.NextOccurrenceAt)
+	externalapiTelegramBroadcastSeriesResource.FeedUnreadableSince = nilTimestamp(source.FeedUnreadableSince)
+	var pTimeTime *time.Time
+	if source.Series != nil {
+		pTimeTime = source.Series.ArchivedAt
+	}
+	externalapiTelegramBroadcastSeriesResource.ArchivedAt = nilTimestamp(pTimeTime)
+	var pInt642 *int64
+	if source.Series != nil {
+		pInt642 = &source.Series.Revision
+	}
+	if pInt642 != nil {
+		externalapiTelegramBroadcastSeriesResource.Revision = revision(*pInt642)
+	}
+	var pTimeTime2 *time.Time
+	if source.Series != nil {
+		pTimeTime2 = &source.Series.CreatedAt
+	}
+	externalapiTelegramBroadcastSeriesResource.CreatedAt = c.pTimeTimeToExternalapiTimestamp(pTimeTime2)
+	var pTimeTime3 *time.Time
+	if source.Series != nil {
+		pTimeTime3 = &source.Series.UpdatedAt
+	}
+	externalapiTelegramBroadcastSeriesResource.UpdatedAt = c.pTimeTimeToExternalapiTimestamp(pTimeTime3)
+	return externalapiTelegramBroadcastSeriesResource
+}
+func (c *ConverterImpl) TelegramBroadcastSeriesVersionToResource(source *ent.BroadcastSeriesVersion) external.TelegramBroadcastSeriesVersion {
+	var externalapiTelegramBroadcastSeriesVersion external.TelegramBroadcastSeriesVersion
+	if source != nil {
+		externalapiTelegramBroadcastSeriesVersion.Schedule = c.BroadcastSeriesScheduleToResource((*source).Schedule)
+		externalapiTelegramBroadcastSeriesVersion.FeedURL = nilSeriesFeedURL((*source).FeedURL)
+		externalapiTelegramBroadcastSeriesVersion.MaxItems = seriesMaxItems((*source).MaxItems)
+		externalapiTelegramBroadcastSeriesVersion.SegmentID = nilEntityID((*source).SegmentID)
+		externalapiTelegramBroadcastSeriesVersion.TopicID = nilEntityID((*source).TopicID)
+		externalapiTelegramBroadcastSeriesVersion.IntegrationID = nilEntityID((*source).IntegrationID)
+		externalapiTelegramBroadcastSeriesVersion.SegmentVersion = nilVersionNumber((*source).SegmentVersion)
+		externalapiTelegramBroadcastSeriesVersion.Content = telegramSeriesContent(c, source)
+	}
+	return externalapiTelegramBroadcastSeriesVersion
+}
 func (c *ConverterImpl) TelegramBroadcastToResource(source *ent.Broadcast) external.TelegramBroadcastResource {
 	var externalapiTelegramBroadcastResource external.TelegramBroadcastResource
 	if source != nil {
@@ -7203,6 +7689,8 @@ func (c *ConverterImpl) UsedByKindToResource(source liveuse.Kind) external.UsedB
 		externalapiUsedByKind = external.UsedByKindAutomation
 	case liveuse.Broadcast:
 		externalapiUsedByKind = external.UsedByKindBroadcast
+	case liveuse.BroadcastSeries:
+		externalapiUsedByKind = external.UsedByKindBroadcastSeries
 	case liveuse.Enrollment:
 		externalapiUsedByKind = external.UsedByKindEnrollment
 	case liveuse.OnsiteForm:
@@ -7644,6 +8132,99 @@ func (c *ConverterImpl) WhatsAppBroadcastETagged(source *ent.Broadcast) external
 		externalapiWhatsappBroadcastsGetOKHeaders.Response = whatsAppBroadcastResource(c, source)
 	}
 	return externalapiWhatsappBroadcastsGetOKHeaders
+}
+func (c *ConverterImpl) WhatsAppBroadcastSeriesContentToResource(source seriesdef.Content) external.WhatsAppBroadcastSeriesContent {
+	var externalapiWhatsAppBroadcastSeriesContent external.WhatsAppBroadcastSeriesContent
+	externalapiWhatsAppBroadcastSeriesContent.Channel = whatsAppSeriesContentChannel(source)
+	externalapiWhatsAppBroadcastSeriesContent.Content = nilStoredWhatsAppContent(c, source.WhatsApp)
+	return externalapiWhatsAppBroadcastSeriesContent
+}
+func (c *ConverterImpl) WhatsAppBroadcastSeriesCreated(source series.View) external.WhatsAppBroadcastSeriesResourceHeaders {
+	var externalapiWhatsAppBroadcastSeriesResourceHeaders external.WhatsAppBroadcastSeriesResourceHeaders
+	externalapiWhatsAppBroadcastSeriesResourceHeaders.ETag = seriesETag(source)
+	externalapiWhatsAppBroadcastSeriesResourceHeaders.Location = whatsAppSeriesLocation(source)
+	externalapiWhatsAppBroadcastSeriesResourceHeaders.Response = whatsAppSeriesResource(c, source)
+	return externalapiWhatsAppBroadcastSeriesResourceHeaders
+}
+func (c *ConverterImpl) WhatsAppBroadcastSeriesETagged(source series.View) external.WhatsappBroadcastSeriesGetOKHeaders {
+	var externalapiWhatsappBroadcastSeriesGetOKHeaders external.WhatsappBroadcastSeriesGetOKHeaders
+	externalapiWhatsappBroadcastSeriesGetOKHeaders.ETag = seriesETag(source)
+	externalapiWhatsappBroadcastSeriesGetOKHeaders.Response = whatsAppSeriesResource(c, source)
+	return externalapiWhatsappBroadcastSeriesGetOKHeaders
+}
+func (c *ConverterImpl) WhatsAppBroadcastSeriesToResource(source series.View) external.WhatsAppBroadcastSeriesResource {
+	var externalapiWhatsAppBroadcastSeriesResource external.WhatsAppBroadcastSeriesResource
+	externalapiWhatsAppBroadcastSeriesResource.Channel = whatsAppSeriesChannel(source)
+	var pInt64 *int64
+	if source.Series != nil {
+		pInt64 = &source.Series.ID
+	}
+	if pInt64 != nil {
+		externalapiWhatsAppBroadcastSeriesResource.ID = EntityID(*pInt64)
+	}
+	var pString *string
+	if source.Series != nil {
+		pString = &source.Series.Name
+	}
+	if pString != nil {
+		externalapiWhatsAppBroadcastSeriesResource.Name = *pString
+	}
+	var pEntBroadcastSeriesVersion *ent.BroadcastSeriesVersion
+	if source.Series != nil {
+		pEntBroadcastSeriesVersion = source.Series.LiveVersion()
+	}
+	externalapiWhatsAppBroadcastSeriesResource.Live = whatsAppSeriesVersion(c, pEntBroadcastSeriesVersion)
+	var pEntBroadcastSeriesVersion2 *ent.BroadcastSeriesVersion
+	if source.Series != nil {
+		pEntBroadcastSeriesVersion2 = source.Series.DraftVersion()
+	}
+	externalapiWhatsAppBroadcastSeriesResource.Draft = whatsAppSeriesVersion(c, pEntBroadcastSeriesVersion2)
+	var pDefinitionstateActivityState *definitionstate.ActivityState
+	if source.Series != nil {
+		pDefinitionstateActivityState = &source.Series.ActivityState
+	}
+	if pDefinitionstateActivityState != nil {
+		externalapiWhatsAppBroadcastSeriesResource.ActivityState = c.BroadcastSeriesActivityStateToResource(*pDefinitionstateActivityState)
+	}
+	externalapiWhatsAppBroadcastSeriesResource.NextOccurrenceAt = nilTimestamp(source.NextOccurrenceAt)
+	externalapiWhatsAppBroadcastSeriesResource.FeedUnreadableSince = nilTimestamp(source.FeedUnreadableSince)
+	var pTimeTime *time.Time
+	if source.Series != nil {
+		pTimeTime = source.Series.ArchivedAt
+	}
+	externalapiWhatsAppBroadcastSeriesResource.ArchivedAt = nilTimestamp(pTimeTime)
+	var pInt642 *int64
+	if source.Series != nil {
+		pInt642 = &source.Series.Revision
+	}
+	if pInt642 != nil {
+		externalapiWhatsAppBroadcastSeriesResource.Revision = revision(*pInt642)
+	}
+	var pTimeTime2 *time.Time
+	if source.Series != nil {
+		pTimeTime2 = &source.Series.CreatedAt
+	}
+	externalapiWhatsAppBroadcastSeriesResource.CreatedAt = c.pTimeTimeToExternalapiTimestamp(pTimeTime2)
+	var pTimeTime3 *time.Time
+	if source.Series != nil {
+		pTimeTime3 = &source.Series.UpdatedAt
+	}
+	externalapiWhatsAppBroadcastSeriesResource.UpdatedAt = c.pTimeTimeToExternalapiTimestamp(pTimeTime3)
+	return externalapiWhatsAppBroadcastSeriesResource
+}
+func (c *ConverterImpl) WhatsAppBroadcastSeriesVersionToResource(source *ent.BroadcastSeriesVersion) external.WhatsAppBroadcastSeriesVersion {
+	var externalapiWhatsAppBroadcastSeriesVersion external.WhatsAppBroadcastSeriesVersion
+	if source != nil {
+		externalapiWhatsAppBroadcastSeriesVersion.Schedule = c.BroadcastSeriesScheduleToResource((*source).Schedule)
+		externalapiWhatsAppBroadcastSeriesVersion.FeedURL = nilSeriesFeedURL((*source).FeedURL)
+		externalapiWhatsAppBroadcastSeriesVersion.MaxItems = seriesMaxItems((*source).MaxItems)
+		externalapiWhatsAppBroadcastSeriesVersion.SegmentID = nilEntityID((*source).SegmentID)
+		externalapiWhatsAppBroadcastSeriesVersion.TopicID = nilEntityID((*source).TopicID)
+		externalapiWhatsAppBroadcastSeriesVersion.IntegrationID = nilEntityID((*source).IntegrationID)
+		externalapiWhatsAppBroadcastSeriesVersion.SegmentVersion = nilVersionNumber((*source).SegmentVersion)
+		externalapiWhatsAppBroadcastSeriesVersion.Content = whatsAppSeriesContent(c, source)
+	}
+	return externalapiWhatsAppBroadcastSeriesVersion
 }
 func (c *ConverterImpl) WhatsAppBroadcastToResource(source *ent.Broadcast) external.WhatsAppBroadcastResource {
 	var externalapiWhatsAppBroadcastResource external.WhatsAppBroadcastResource

@@ -44,7 +44,14 @@ const (
 	sendEmailInput        = "SendTransactionalEmailInput"
 	outboundMessagesOwner = "internal/domain/sending/outboundmessages"
 	broadcastsOwner       = "internal/domain/orchestration/broadcasts"
+	seriesOwner           = "internal/domain/orchestration/stateless/seriescheck"
 	adSpendOwner          = "internal/domain/sending/adspend"
+
+	// The bounds of a Telegram message, which every contract of its content names.
+	telegramButtons           = "TelegramButtons"
+	buttonsProperty           = "buttons"
+	telegramUnsubscribeButton = "TelegramUnsubscribeButton"
+	unsubscribeButtonProperty = "unsubscribeButton"
 )
 
 // Bounds are the contract's bounds on the input of a domain write, in the order they are written.
@@ -76,6 +83,7 @@ var Bounds = []Bound{
 		Spec: site, Schema: emailAddress, Owners: []string{"internal/vocabulary/emailaddress"},
 	},
 	{Name: emailAddress, Spec: site, Schema: "SiteUpdateEmailBroadcastInput", Property: "fromEmail"},
+	{Name: emailAddress, Spec: site, Schema: "SiteEmailBroadcastSeriesDefinitionInput", Property: "fromEmail"},
 	{Name: emailAddress, Spec: site, Schema: createContactInput, Property: email},
 	{Name: emailAddress, Spec: site, Schema: updateContactInput, Property: email},
 	{Name: emailAddress, Spec: site, Schema: "SiteInvitationAddress"},
@@ -305,21 +313,35 @@ var Bounds = []Bound{
 		Spec: site, Parameter: "PageQuery.pageSize", Owners: []string{"internal/kernel/pagination"},
 	},
 	{
-		Name: "TelegramButtons", Doc: "are the buttons of a Telegram message.",
-		Spec: site, Schema: "TelegramBroadcastVariantInput", Property: "buttons",
+		Name: telegramButtons, Doc: "are the buttons of a Telegram message.",
+		Spec: site, Schema: "TelegramBroadcastVariantInput", Property: buttonsProperty,
 		Owners: []string{"internal/kernel/telegramrender"},
 	},
-	{Name: "TelegramButtons", Spec: site, Schema: "TelegramStepInput", Property: "buttons"},
-	{Name: "TelegramButtons", Spec: external, Schema: "UpdateTelegramBroadcastVariantInput", Property: "buttons"},
-	{Name: "TelegramButtons", Spec: site, Schema: "SiteTelegramBroadcastVariantInput", Property: "buttons"},
+	{Name: telegramButtons, Spec: site, Schema: "TelegramStepInput", Property: buttonsProperty},
+	{Name: telegramButtons, Spec: external, Schema: "UpdateTelegramBroadcastVariantInput", Property: buttonsProperty},
+	{Name: telegramButtons, Spec: site, Schema: "SiteTelegramBroadcastVariantInput", Property: buttonsProperty},
+	{Name: telegramButtons, Spec: site, Schema: "SiteTelegramBroadcastSeriesContentInput", Property: buttonsProperty},
 	{
-		Name: "TelegramUnsubscribeButton", Doc: "is the label of a Telegram message's unsubscribe button.",
-		Spec: site, Schema: "TelegramBroadcastVariantInput", Property: "unsubscribeButton",
+		Name: telegramUnsubscribeButton, Doc: "is the label of a Telegram message's unsubscribe button.",
+		Spec: site, Schema: "TelegramBroadcastVariantInput", Property: unsubscribeButtonProperty,
 		Owners: []string{"internal/kernel/telegramrender"},
 	},
-	{Name: "TelegramUnsubscribeButton", Spec: site, Schema: "TelegramStepInput", Property: "unsubscribeButton"},
-	{Name: "TelegramUnsubscribeButton", Spec: external, Schema: "UpdateTelegramBroadcastVariantInput", Property: "unsubscribeButton"},
-	{Name: "TelegramUnsubscribeButton", Spec: site, Schema: "SiteTelegramBroadcastVariantInput", Property: "unsubscribeButton"},
+	{Name: telegramUnsubscribeButton, Spec: site, Schema: "TelegramStepInput", Property: unsubscribeButtonProperty},
+	{Name: telegramUnsubscribeButton, Spec: external, Schema: "UpdateTelegramBroadcastVariantInput", Property: unsubscribeButtonProperty},
+	{Name: telegramUnsubscribeButton, Spec: site, Schema: "SiteTelegramBroadcastVariantInput", Property: unsubscribeButtonProperty},
+	{Name: telegramUnsubscribeButton, Spec: site, Schema: "SiteTelegramBroadcastSeriesContentInput", Property: unsubscribeButtonProperty},
+	{
+		Name: "FeedURL", Doc: "is the address of the feed of a Broadcast series.",
+		Spec: site, Schema: "BroadcastSeriesFeedUrl", Owners: []string{seriesOwner},
+	},
+	{
+		Name: "IssueItems", Doc: "is how many items of a feed one issue of a Broadcast series carries.",
+		Spec: site, Schema: "BroadcastSeriesMaxItems", Owners: []string{seriesOwner},
+	},
+	{
+		Name: "DayOfMonth", Doc: "is the day of a Broadcast series' monthly schedule.",
+		Spec: site, Schema: "BroadcastSeriesDayOfMonth", Owners: []string{seriesOwner},
+	},
 	{
 		Name: visitorIDBound, Doc: "is the tracker's id of a Visitor, the device an Event, an Identify or a start link names.",
 		Spec: collect, Schema: "CollectEventInput", Property: visitorIDProperty, Owners: []string{"Visitor"},
@@ -613,6 +635,10 @@ var transportReads = []TransportBound{
 		Doc: "rejects an empty name in the frontend form; the domain trims and checks the submitted Name.",
 	},
 	{
+		Spec: site, Schema: "BroadcastSeriesScheduleInput", Property: "weekdays",
+		Doc: "limits the days as the week they are taken from; the local calendar refuses one that is none of them.",
+	},
+	{
 		Spec: site, Schema: "MoneyAmount",
 		Doc: "rejects an amount that is no decimal; the domain reads the submitted amount in its currency.",
 	},
@@ -717,6 +743,11 @@ var pageNumberReads = slices.Concat(
 	pageNumberRead("Rules_list", "Rules"),
 	pageNumberRead("RuleFirings_list", "Firings of a Rule"),
 	pageNumberRead("Broadcasts_list", "Broadcasts"),
+	pageNumberRead("BroadcastSeries_list", "Broadcast series"),
+	pageNumberRead("EmailBroadcastSeries_listOccurrences", "occurrences of an email series"),
+	pageNumberRead("SmsBroadcastSeries_listOccurrences", "occurrences of an SMS series"),
+	pageNumberRead("TelegramBroadcastSeries_listOccurrences", "occurrences of a Telegram series"),
+	pageNumberRead("WhatsappBroadcastSeries_listOccurrences", "occurrences of a WhatsApp series"),
 	pageNumberRead("Contacts_list", "Contacts"),
 	pageNumberRead("Tags_listForContact", "Tags of a Contact"),
 	pageNumberRead("Images_list", "Images"),

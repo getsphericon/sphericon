@@ -1278,6 +1278,8 @@ func (s UsedByKind) Validate() error {
 	switch s {
 	case "broadcast":
 		return nil
+	case "broadcastSeries":
+		return nil
 	case "automation":
 		return nil
 	case "segment":

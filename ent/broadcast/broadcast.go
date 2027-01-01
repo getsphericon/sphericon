@@ -84,6 +84,8 @@ const (
 	FieldContentAcceptedAt = "content_accepted_at"
 	// FieldLastScheduledAt holds the string denoting the last_scheduled_at field in the database.
 	FieldLastScheduledAt = "last_scheduled_at"
+	// FieldDigest holds the string denoting the digest field in the database.
+	FieldDigest = "digest"
 	// FieldFirstDueAt holds the string denoting the first_due_at field in the database.
 	FieldFirstDueAt = "first_due_at"
 	// FieldLastDueAt holds the string denoting the last_due_at field in the database.
@@ -199,6 +201,7 @@ var Columns = []string{
 	FieldContentHeldAt,
 	FieldContentAcceptedAt,
 	FieldLastScheduledAt,
+	FieldDigest,
 	FieldFirstDueAt,
 	FieldLastDueAt,
 }

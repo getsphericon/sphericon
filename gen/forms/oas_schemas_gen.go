@@ -3321,6 +3321,7 @@ type UsedByKind string
 
 const (
 	UsedByKindBroadcast       UsedByKind = "broadcast"
+	UsedByKindBroadcastSeries UsedByKind = "broadcastSeries"
 	UsedByKindAutomation      UsedByKind = "automation"
 	UsedByKindSegment         UsedByKind = "segment"
 	UsedByKindSegmentErasure  UsedByKind = "segmentErasure"
@@ -3335,6 +3336,7 @@ const (
 func (UsedByKind) AllValues() []UsedByKind {
 	return []UsedByKind{
 		UsedByKindBroadcast,
+		UsedByKindBroadcastSeries,
 		UsedByKindAutomation,
 		UsedByKindSegment,
 		UsedByKindSegmentErasure,
@@ -3350,6 +3352,8 @@ func (UsedByKind) AllValues() []UsedByKind {
 func (s UsedByKind) MarshalText() ([]byte, error) {
 	switch s {
 	case UsedByKindBroadcast:
+		return []byte(s), nil
+	case UsedByKindBroadcastSeries:
 		return []byte(s), nil
 	case UsedByKindAutomation:
 		return []byte(s), nil
@@ -3377,6 +3381,9 @@ func (s *UsedByKind) UnmarshalText(data []byte) error {
 	switch UsedByKind(data) {
 	case UsedByKindBroadcast:
 		*s = UsedByKindBroadcast
+		return nil
+	case UsedByKindBroadcastSeries:
+		*s = UsedByKindBroadcastSeries
 		return nil
 	case UsedByKindAutomation:
 		*s = UsedByKindAutomation

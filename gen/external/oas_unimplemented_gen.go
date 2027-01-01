@@ -327,6 +327,16 @@ func (UnimplementedHandler) BrandKitGet(ctx context.Context) (r *BrandKitResourc
 	return r, ht.ErrNotImplemented
 }
 
+// BroadcastSeriesList implements BroadcastSeries_list operation.
+//
+// List the series of every Channel, each as its summary. A series is created, read and published at
+// `/<channel>-broadcast-series` (ADR 0330).
+//
+// GET /broadcast-series
+func (UnimplementedHandler) BroadcastSeriesList(ctx context.Context, params BroadcastSeriesListParams) (r *BroadcastSeriesPage, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // BroadcastsList implements Broadcasts_list operation.
 //
 // List the broadcasts of every Channel, each as its summary. A broadcast is created, read and updated
@@ -745,6 +755,103 @@ func (UnimplementedHandler) CustomFieldsUpdate(ctx context.Context, req *UpdateC
 //
 // POST /destination-lookups
 func (UnimplementedHandler) DestinationLookupsCreate(ctx context.Context, req *LookupDestinationInput) (r *DestinationState, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// EmailBroadcastSeriesArchive implements EmailBroadcastSeries_archive operation.
+//
+// Deactivate a series and take it off the list; its issues stay. 409 while one is sending.
+//
+// POST /email-broadcast-series/{broadcastSeriesId}/archive
+func (UnimplementedHandler) EmailBroadcastSeriesArchive(ctx context.Context, params EmailBroadcastSeriesArchiveParams) (r *BroadcastSeriesSummaryHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// EmailBroadcastSeriesCreate implements EmailBroadcastSeries_create operation.
+//
+// Create an email series, inactive, with its first draft.
+//
+// POST /email-broadcast-series
+func (UnimplementedHandler) EmailBroadcastSeriesCreate(ctx context.Context, req *CreateEmailBroadcastSeriesInput, params EmailBroadcastSeriesCreateParams) (r *EmailBroadcastSeriesResourceHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// EmailBroadcastSeriesDeactivate implements EmailBroadcastSeries_deactivate operation.
+//
+// Make no issue until the series is published again. One already sending goes on.
+//
+// POST /email-broadcast-series/{broadcastSeriesId}/deactivate
+func (UnimplementedHandler) EmailBroadcastSeriesDeactivate(ctx context.Context, params EmailBroadcastSeriesDeactivateParams) (r *BroadcastSeriesSummaryHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// EmailBroadcastSeriesGet implements EmailBroadcastSeries_get operation.
+//
+// Read an email series with its live and draft versions. The answer's `ETag` is its Revision.
+//
+// GET /email-broadcast-series/{broadcastSeriesId}
+func (UnimplementedHandler) EmailBroadcastSeriesGet(ctx context.Context, params EmailBroadcastSeriesGetParams) (r *EmailBroadcastSeriesGetOKHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// EmailBroadcastSeriesListOccurrences implements EmailBroadcastSeries_listOccurrences operation.
+//
+// List the occurrences, newest first: the issue each made, with its figures, or why it was skipped.
+//
+// GET /email-broadcast-series/{broadcastSeriesId}/occurrences
+func (UnimplementedHandler) EmailBroadcastSeriesListOccurrences(ctx context.Context, params EmailBroadcastSeriesListOccurrencesParams) (r *BroadcastSeriesOccurrencePage, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// EmailBroadcastSeriesPublish implements EmailBroadcastSeries_publish operation.
+//
+// Publish a series, conditional on `If-Match` (`428` without it, `412` when the series has moved): its
+// draft becomes live, or with no draft its live version is resumed, and it makes an issue at each
+// occurrence from now on. The first publish that names a feed marks what the feed holds as seen, so
+// the first issue carries only what appears after it, and a feed that cannot be read is refused with
+// 400. 409 with neither draft nor live version. Send-class: needs the broadcasts:send scope, and
+// mcp:send over MCP.
+//
+// POST /email-broadcast-series/{broadcastSeriesId}/publish
+func (UnimplementedHandler) EmailBroadcastSeriesPublish(ctx context.Context, params EmailBroadcastSeriesPublishParams) (r *BroadcastSeriesSummaryHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// EmailBroadcastSeriesRevert implements EmailBroadcastSeries_revert operation.
+//
+// Drop the draft, conditional on `If-Match`. 409 with no draft or no live version.
+//
+// POST /email-broadcast-series/{broadcastSeriesId}/revert
+func (UnimplementedHandler) EmailBroadcastSeriesRevert(ctx context.Context, params EmailBroadcastSeriesRevertParams) (r *BroadcastSeriesSummaryHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// EmailBroadcastSeriesReview implements EmailBroadcastSeries_review operation.
+//
+// Read what publishing would approve (ADR 0132), or the refusal Publish would answer, but for a feed
+// that cannot be read.
+//
+// GET /email-broadcast-series/{broadcastSeriesId}/review
+func (UnimplementedHandler) EmailBroadcastSeriesReview(ctx context.Context, params EmailBroadcastSeriesReviewParams) (r *BroadcastSeriesReview, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// EmailBroadcastSeriesUnarchive implements EmailBroadcastSeries_unarchive operation.
+//
+// Bring an archived series back to the list, inactive.
+//
+// POST /email-broadcast-series/{broadcastSeriesId}/unarchive
+func (UnimplementedHandler) EmailBroadcastSeriesUnarchive(ctx context.Context, params EmailBroadcastSeriesUnarchiveParams) (r *BroadcastSeriesSummaryHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// EmailBroadcastSeriesUpdate implements EmailBroadcastSeries_update operation.
+//
+// Update the name or write the draft, by JSON Merge Patch (RFC 7396) and conditional on `If-Match`.
+// 409 when archived.
+//
+// PATCH /email-broadcast-series/{broadcastSeriesId}
+func (UnimplementedHandler) EmailBroadcastSeriesUpdate(ctx context.Context, req *UpdateEmailBroadcastSeriesInput, params EmailBroadcastSeriesUpdateParams) (r *EmailBroadcastSeriesGetOKHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1553,6 +1660,103 @@ func (UnimplementedHandler) RulesUpdate(ctx context.Context, req *UpdateRuleInpu
 	return r, ht.ErrNotImplemented
 }
 
+// SMSBroadcastSeriesArchive implements SmsBroadcastSeries_archive operation.
+//
+// Deactivate a series and take it off the list; its issues stay. 409 while one is sending.
+//
+// POST /sms-broadcast-series/{broadcastSeriesId}/archive
+func (UnimplementedHandler) SMSBroadcastSeriesArchive(ctx context.Context, params SMSBroadcastSeriesArchiveParams) (r *BroadcastSeriesSummaryHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SMSBroadcastSeriesCreate implements SmsBroadcastSeries_create operation.
+//
+// Create an SMS series, inactive, with its first draft.
+//
+// POST /sms-broadcast-series
+func (UnimplementedHandler) SMSBroadcastSeriesCreate(ctx context.Context, req *CreateSMSBroadcastSeriesInput, params SMSBroadcastSeriesCreateParams) (r *SMSBroadcastSeriesResourceHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SMSBroadcastSeriesDeactivate implements SmsBroadcastSeries_deactivate operation.
+//
+// Make no issue until the series is published again. One already sending goes on.
+//
+// POST /sms-broadcast-series/{broadcastSeriesId}/deactivate
+func (UnimplementedHandler) SMSBroadcastSeriesDeactivate(ctx context.Context, params SMSBroadcastSeriesDeactivateParams) (r *BroadcastSeriesSummaryHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SMSBroadcastSeriesGet implements SmsBroadcastSeries_get operation.
+//
+// Read an SMS series with its live and draft versions. The answer's `ETag` is its Revision.
+//
+// GET /sms-broadcast-series/{broadcastSeriesId}
+func (UnimplementedHandler) SMSBroadcastSeriesGet(ctx context.Context, params SMSBroadcastSeriesGetParams) (r *SMSBroadcastSeriesGetOKHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SMSBroadcastSeriesListOccurrences implements SmsBroadcastSeries_listOccurrences operation.
+//
+// List the occurrences, newest first: the issue each made, with its figures, or why it was skipped.
+//
+// GET /sms-broadcast-series/{broadcastSeriesId}/occurrences
+func (UnimplementedHandler) SMSBroadcastSeriesListOccurrences(ctx context.Context, params SMSBroadcastSeriesListOccurrencesParams) (r *BroadcastSeriesOccurrencePage, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SMSBroadcastSeriesPublish implements SmsBroadcastSeries_publish operation.
+//
+// Publish a series, conditional on `If-Match` (`428` without it, `412` when the series has moved): its
+// draft becomes live, or with no draft its live version is resumed, and it makes an issue at each
+// occurrence from now on. The first publish that names a feed marks what the feed holds as seen, so
+// the first issue carries only what appears after it, and a feed that cannot be read is refused with
+// 400. 409 with neither draft nor live version. Send-class: needs the broadcasts:send scope, and
+// mcp:send over MCP.
+//
+// POST /sms-broadcast-series/{broadcastSeriesId}/publish
+func (UnimplementedHandler) SMSBroadcastSeriesPublish(ctx context.Context, params SMSBroadcastSeriesPublishParams) (r *BroadcastSeriesSummaryHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SMSBroadcastSeriesRevert implements SmsBroadcastSeries_revert operation.
+//
+// Drop the draft, conditional on `If-Match`. 409 with no draft or no live version.
+//
+// POST /sms-broadcast-series/{broadcastSeriesId}/revert
+func (UnimplementedHandler) SMSBroadcastSeriesRevert(ctx context.Context, params SMSBroadcastSeriesRevertParams) (r *BroadcastSeriesSummaryHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SMSBroadcastSeriesReview implements SmsBroadcastSeries_review operation.
+//
+// Read what publishing would approve (ADR 0132), or the refusal Publish would answer, but for a feed
+// that cannot be read.
+//
+// GET /sms-broadcast-series/{broadcastSeriesId}/review
+func (UnimplementedHandler) SMSBroadcastSeriesReview(ctx context.Context, params SMSBroadcastSeriesReviewParams) (r *BroadcastSeriesReview, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SMSBroadcastSeriesUnarchive implements SmsBroadcastSeries_unarchive operation.
+//
+// Bring an archived series back to the list, inactive.
+//
+// POST /sms-broadcast-series/{broadcastSeriesId}/unarchive
+func (UnimplementedHandler) SMSBroadcastSeriesUnarchive(ctx context.Context, params SMSBroadcastSeriesUnarchiveParams) (r *BroadcastSeriesSummaryHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SMSBroadcastSeriesUpdate implements SmsBroadcastSeries_update operation.
+//
+// Update the name or write the draft, by JSON Merge Patch (RFC 7396) and conditional on `If-Match`.
+// 409 when archived.
+//
+// PATCH /sms-broadcast-series/{broadcastSeriesId}
+func (UnimplementedHandler) SMSBroadcastSeriesUpdate(ctx context.Context, req *UpdateSMSBroadcastSeriesInput, params SMSBroadcastSeriesUpdateParams) (r *SMSBroadcastSeriesGetOKHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SMSBroadcastsArchive implements SmsBroadcasts_archive operation.
 //
 // Archive a draft, sent, failed or cancelled broadcast: it leaves the list but keeps its report and
@@ -2052,6 +2256,103 @@ func (UnimplementedHandler) TagsListForContact(ctx context.Context, params TagsL
 // DELETE /contacts/{contactId}/tags/{tagId}
 func (UnimplementedHandler) TagsRemove(ctx context.Context, params TagsRemoveParams) error {
 	return ht.ErrNotImplemented
+}
+
+// TelegramBroadcastSeriesArchive implements TelegramBroadcastSeries_archive operation.
+//
+// Deactivate a series and take it off the list; its issues stay. 409 while one is sending.
+//
+// POST /telegram-broadcast-series/{broadcastSeriesId}/archive
+func (UnimplementedHandler) TelegramBroadcastSeriesArchive(ctx context.Context, params TelegramBroadcastSeriesArchiveParams) (r *BroadcastSeriesSummaryHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// TelegramBroadcastSeriesCreate implements TelegramBroadcastSeries_create operation.
+//
+// Create a Telegram series, inactive, with its first draft.
+//
+// POST /telegram-broadcast-series
+func (UnimplementedHandler) TelegramBroadcastSeriesCreate(ctx context.Context, req *CreateTelegramBroadcastSeriesInput, params TelegramBroadcastSeriesCreateParams) (r *TelegramBroadcastSeriesResourceHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// TelegramBroadcastSeriesDeactivate implements TelegramBroadcastSeries_deactivate operation.
+//
+// Make no issue until the series is published again. One already sending goes on.
+//
+// POST /telegram-broadcast-series/{broadcastSeriesId}/deactivate
+func (UnimplementedHandler) TelegramBroadcastSeriesDeactivate(ctx context.Context, params TelegramBroadcastSeriesDeactivateParams) (r *BroadcastSeriesSummaryHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// TelegramBroadcastSeriesGet implements TelegramBroadcastSeries_get operation.
+//
+// Read a Telegram series with its live and draft versions. The answer's `ETag` is its Revision.
+//
+// GET /telegram-broadcast-series/{broadcastSeriesId}
+func (UnimplementedHandler) TelegramBroadcastSeriesGet(ctx context.Context, params TelegramBroadcastSeriesGetParams) (r *TelegramBroadcastSeriesGetOKHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// TelegramBroadcastSeriesListOccurrences implements TelegramBroadcastSeries_listOccurrences operation.
+//
+// List the occurrences, newest first: the issue each made, with its figures, or why it was skipped.
+//
+// GET /telegram-broadcast-series/{broadcastSeriesId}/occurrences
+func (UnimplementedHandler) TelegramBroadcastSeriesListOccurrences(ctx context.Context, params TelegramBroadcastSeriesListOccurrencesParams) (r *BroadcastSeriesOccurrencePage, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// TelegramBroadcastSeriesPublish implements TelegramBroadcastSeries_publish operation.
+//
+// Publish a series, conditional on `If-Match` (`428` without it, `412` when the series has moved): its
+// draft becomes live, or with no draft its live version is resumed, and it makes an issue at each
+// occurrence from now on. The first publish that names a feed marks what the feed holds as seen, so
+// the first issue carries only what appears after it, and a feed that cannot be read is refused with
+// 400. 409 with neither draft nor live version. Send-class: needs the broadcasts:send scope, and
+// mcp:send over MCP.
+//
+// POST /telegram-broadcast-series/{broadcastSeriesId}/publish
+func (UnimplementedHandler) TelegramBroadcastSeriesPublish(ctx context.Context, params TelegramBroadcastSeriesPublishParams) (r *BroadcastSeriesSummaryHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// TelegramBroadcastSeriesRevert implements TelegramBroadcastSeries_revert operation.
+//
+// Drop the draft, conditional on `If-Match`. 409 with no draft or no live version.
+//
+// POST /telegram-broadcast-series/{broadcastSeriesId}/revert
+func (UnimplementedHandler) TelegramBroadcastSeriesRevert(ctx context.Context, params TelegramBroadcastSeriesRevertParams) (r *BroadcastSeriesSummaryHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// TelegramBroadcastSeriesReview implements TelegramBroadcastSeries_review operation.
+//
+// Read what publishing would approve (ADR 0132), or the refusal Publish would answer, but for a feed
+// that cannot be read.
+//
+// GET /telegram-broadcast-series/{broadcastSeriesId}/review
+func (UnimplementedHandler) TelegramBroadcastSeriesReview(ctx context.Context, params TelegramBroadcastSeriesReviewParams) (r *BroadcastSeriesReview, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// TelegramBroadcastSeriesUnarchive implements TelegramBroadcastSeries_unarchive operation.
+//
+// Bring an archived series back to the list, inactive.
+//
+// POST /telegram-broadcast-series/{broadcastSeriesId}/unarchive
+func (UnimplementedHandler) TelegramBroadcastSeriesUnarchive(ctx context.Context, params TelegramBroadcastSeriesUnarchiveParams) (r *BroadcastSeriesSummaryHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// TelegramBroadcastSeriesUpdate implements TelegramBroadcastSeries_update operation.
+//
+// Update the name or write the draft, by JSON Merge Patch (RFC 7396) and conditional on `If-Match`.
+// 409 when archived.
+//
+// PATCH /telegram-broadcast-series/{broadcastSeriesId}
+func (UnimplementedHandler) TelegramBroadcastSeriesUpdate(ctx context.Context, req *UpdateTelegramBroadcastSeriesInput, params TelegramBroadcastSeriesUpdateParams) (r *TelegramBroadcastSeriesGetOKHeaders, _ error) {
+	return r, ht.ErrNotImplemented
 }
 
 // TelegramBroadcastsArchive implements TelegramBroadcasts_archive operation.
@@ -2676,6 +2977,103 @@ func (UnimplementedHandler) WebhooksList(ctx context.Context, params WebhooksLis
 //
 // PATCH /webhooks/{webhookId}
 func (UnimplementedHandler) WebhooksUpdate(ctx context.Context, req *UpdateWebhookInput, params WebhooksUpdateParams) (r *WebhooksGetOKHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// WhatsappBroadcastSeriesArchive implements WhatsappBroadcastSeries_archive operation.
+//
+// Deactivate a series and take it off the list; its issues stay. 409 while one is sending.
+//
+// POST /whatsapp-broadcast-series/{broadcastSeriesId}/archive
+func (UnimplementedHandler) WhatsappBroadcastSeriesArchive(ctx context.Context, params WhatsappBroadcastSeriesArchiveParams) (r *BroadcastSeriesSummaryHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// WhatsappBroadcastSeriesCreate implements WhatsappBroadcastSeries_create operation.
+//
+// Create a WhatsApp series, inactive, with its first draft.
+//
+// POST /whatsapp-broadcast-series
+func (UnimplementedHandler) WhatsappBroadcastSeriesCreate(ctx context.Context, req *CreateWhatsAppBroadcastSeriesInput, params WhatsappBroadcastSeriesCreateParams) (r *WhatsAppBroadcastSeriesResourceHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// WhatsappBroadcastSeriesDeactivate implements WhatsappBroadcastSeries_deactivate operation.
+//
+// Make no issue until the series is published again. One already sending goes on.
+//
+// POST /whatsapp-broadcast-series/{broadcastSeriesId}/deactivate
+func (UnimplementedHandler) WhatsappBroadcastSeriesDeactivate(ctx context.Context, params WhatsappBroadcastSeriesDeactivateParams) (r *BroadcastSeriesSummaryHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// WhatsappBroadcastSeriesGet implements WhatsappBroadcastSeries_get operation.
+//
+// Read a WhatsApp series with its live and draft versions. The answer's `ETag` is its Revision.
+//
+// GET /whatsapp-broadcast-series/{broadcastSeriesId}
+func (UnimplementedHandler) WhatsappBroadcastSeriesGet(ctx context.Context, params WhatsappBroadcastSeriesGetParams) (r *WhatsappBroadcastSeriesGetOKHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// WhatsappBroadcastSeriesListOccurrences implements WhatsappBroadcastSeries_listOccurrences operation.
+//
+// List the occurrences, newest first: the issue each made, with its figures, or why it was skipped.
+//
+// GET /whatsapp-broadcast-series/{broadcastSeriesId}/occurrences
+func (UnimplementedHandler) WhatsappBroadcastSeriesListOccurrences(ctx context.Context, params WhatsappBroadcastSeriesListOccurrencesParams) (r *BroadcastSeriesOccurrencePage, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// WhatsappBroadcastSeriesPublish implements WhatsappBroadcastSeries_publish operation.
+//
+// Publish a series, conditional on `If-Match` (`428` without it, `412` when the series has moved): its
+// draft becomes live, or with no draft its live version is resumed, and it makes an issue at each
+// occurrence from now on. The first publish that names a feed marks what the feed holds as seen, so
+// the first issue carries only what appears after it, and a feed that cannot be read is refused with
+// 400. 409 with neither draft nor live version. Send-class: needs the broadcasts:send scope, and
+// mcp:send over MCP.
+//
+// POST /whatsapp-broadcast-series/{broadcastSeriesId}/publish
+func (UnimplementedHandler) WhatsappBroadcastSeriesPublish(ctx context.Context, params WhatsappBroadcastSeriesPublishParams) (r *BroadcastSeriesSummaryHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// WhatsappBroadcastSeriesRevert implements WhatsappBroadcastSeries_revert operation.
+//
+// Drop the draft, conditional on `If-Match`. 409 with no draft or no live version.
+//
+// POST /whatsapp-broadcast-series/{broadcastSeriesId}/revert
+func (UnimplementedHandler) WhatsappBroadcastSeriesRevert(ctx context.Context, params WhatsappBroadcastSeriesRevertParams) (r *BroadcastSeriesSummaryHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// WhatsappBroadcastSeriesReview implements WhatsappBroadcastSeries_review operation.
+//
+// Read what publishing would approve (ADR 0132), or the refusal Publish would answer, but for a feed
+// that cannot be read.
+//
+// GET /whatsapp-broadcast-series/{broadcastSeriesId}/review
+func (UnimplementedHandler) WhatsappBroadcastSeriesReview(ctx context.Context, params WhatsappBroadcastSeriesReviewParams) (r *BroadcastSeriesReview, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// WhatsappBroadcastSeriesUnarchive implements WhatsappBroadcastSeries_unarchive operation.
+//
+// Bring an archived series back to the list, inactive.
+//
+// POST /whatsapp-broadcast-series/{broadcastSeriesId}/unarchive
+func (UnimplementedHandler) WhatsappBroadcastSeriesUnarchive(ctx context.Context, params WhatsappBroadcastSeriesUnarchiveParams) (r *BroadcastSeriesSummaryHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// WhatsappBroadcastSeriesUpdate implements WhatsappBroadcastSeries_update operation.
+//
+// Update the name or write the draft, by JSON Merge Patch (RFC 7396) and conditional on `If-Match`.
+// 409 when archived.
+//
+// PATCH /whatsapp-broadcast-series/{broadcastSeriesId}
+func (UnimplementedHandler) WhatsappBroadcastSeriesUpdate(ctx context.Context, req *UpdateWhatsAppBroadcastSeriesInput, params WhatsappBroadcastSeriesUpdateParams) (r *WhatsappBroadcastSeriesGetOKHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

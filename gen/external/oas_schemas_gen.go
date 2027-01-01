@@ -4234,6 +4234,79 @@ func (s *AttentionBroadcastObjectType) UnmarshalText(data []byte) error {
 	}
 }
 
+// A Broadcast series that needs attention.
+// Ref: #/components/schemas/AttentionBroadcastSeriesObject
+type AttentionBroadcastSeriesObject struct {
+	Type AttentionBroadcastSeriesObjectType `json:"type"`
+	ID   EntityID                           `json:"id"`
+	// The Channel the series sends on.
+	Channel BroadcastChannel `json:"channel"`
+}
+
+// GetType returns the value of Type.
+func (s *AttentionBroadcastSeriesObject) GetType() AttentionBroadcastSeriesObjectType {
+	return s.Type
+}
+
+// GetID returns the value of ID.
+func (s *AttentionBroadcastSeriesObject) GetID() EntityID {
+	return s.ID
+}
+
+// GetChannel returns the value of Channel.
+func (s *AttentionBroadcastSeriesObject) GetChannel() BroadcastChannel {
+	return s.Channel
+}
+
+// SetType sets the value of Type.
+func (s *AttentionBroadcastSeriesObject) SetType(val AttentionBroadcastSeriesObjectType) {
+	s.Type = val
+}
+
+// SetID sets the value of ID.
+func (s *AttentionBroadcastSeriesObject) SetID(val EntityID) {
+	s.ID = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *AttentionBroadcastSeriesObject) SetChannel(val BroadcastChannel) {
+	s.Channel = val
+}
+
+type AttentionBroadcastSeriesObjectType string
+
+const (
+	AttentionBroadcastSeriesObjectTypeBroadcastSeries AttentionBroadcastSeriesObjectType = "broadcastSeries"
+)
+
+// AllValues returns all AttentionBroadcastSeriesObjectType values.
+func (AttentionBroadcastSeriesObjectType) AllValues() []AttentionBroadcastSeriesObjectType {
+	return []AttentionBroadcastSeriesObjectType{
+		AttentionBroadcastSeriesObjectTypeBroadcastSeries,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AttentionBroadcastSeriesObjectType) MarshalText() ([]byte, error) {
+	switch s {
+	case AttentionBroadcastSeriesObjectTypeBroadcastSeries:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AttentionBroadcastSeriesObjectType) UnmarshalText(data []byte) error {
+	switch AttentionBroadcastSeriesObjectType(data) {
+	case AttentionBroadcastSeriesObjectTypeBroadcastSeries:
+		*s = AttentionBroadcastSeriesObjectTypeBroadcastSeries
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // A Connection whose account's standing needs attention (ADR 0327).
 // Ref: #/components/schemas/AttentionConnectionObject
 type AttentionConnectionObject struct {
@@ -4748,6 +4821,7 @@ const (
 	AttentionKindConnectionProviderSilent            AttentionKind = "connectionProviderSilent"
 	AttentionKindEnrollmentsFailed                   AttentionKind = "enrollmentsFailed"
 	AttentionKindBroadcastFailed                     AttentionKind = "broadcastFailed"
+	AttentionKindBroadcastSeriesFeedUnreadable       AttentionKind = "broadcastSeriesFeedUnreadable"
 	AttentionKindWebhookDisabled                     AttentionKind = "webhookDisabled"
 	AttentionKindWebhookDeliveriesLate               AttentionKind = "webhookDeliveriesLate"
 	AttentionKindWarehouseFeedFailing                AttentionKind = "warehouseFeedFailing"
@@ -4789,6 +4863,7 @@ func (AttentionKind) AllValues() []AttentionKind {
 		AttentionKindConnectionProviderSilent,
 		AttentionKindEnrollmentsFailed,
 		AttentionKindBroadcastFailed,
+		AttentionKindBroadcastSeriesFeedUnreadable,
 		AttentionKindWebhookDisabled,
 		AttentionKindWebhookDeliveriesLate,
 		AttentionKindWarehouseFeedFailing,
@@ -4850,6 +4925,8 @@ func (s AttentionKind) MarshalText() ([]byte, error) {
 	case AttentionKindEnrollmentsFailed:
 		return []byte(s), nil
 	case AttentionKindBroadcastFailed:
+		return []byte(s), nil
+	case AttentionKindBroadcastSeriesFeedUnreadable:
 		return []byte(s), nil
 	case AttentionKindWebhookDisabled:
 		return []byte(s), nil
@@ -4951,6 +5028,9 @@ func (s *AttentionKind) UnmarshalText(data []byte) error {
 	case AttentionKindBroadcastFailed:
 		*s = AttentionKindBroadcastFailed
 		return nil
+	case AttentionKindBroadcastSeriesFeedUnreadable:
+		*s = AttentionKindBroadcastSeriesFeedUnreadable
+		return nil
 	case AttentionKindWebhookDisabled:
 		*s = AttentionKindWebhookDisabled
 		return nil
@@ -5040,6 +5120,7 @@ type AttentionObjectSum struct {
 	// Type selects the active sum variant, switch on this field.
 	Type                                 AttentionObjectSumType
 	AttentionBroadcastObject             AttentionBroadcastObject
+	AttentionBroadcastSeriesObject       AttentionBroadcastSeriesObject
 	AttentionSendingDomainObject         AttentionSendingDomainObject
 	AttentionSendingDomainEnvelopeObject AttentionSendingDomainEnvelopeObject
 	AttentionIntegrationObject           AttentionIntegrationObject
@@ -5055,6 +5136,7 @@ type AttentionObjectSumType string
 // Possible values for AttentionObjectSumType.
 const (
 	AttentionBroadcastObjectAttentionObjectSum             AttentionObjectSumType = "broadcast"
+	AttentionBroadcastSeriesObjectAttentionObjectSum       AttentionObjectSumType = "broadcastSeries"
 	AttentionSendingDomainObjectAttentionObjectSum         AttentionObjectSumType = "sendingDomain"
 	AttentionSendingDomainEnvelopeObjectAttentionObjectSum AttentionObjectSumType = "sendingDomainEnvelope"
 	AttentionIntegrationObjectAttentionObjectSum           AttentionObjectSumType = "integration"
@@ -5067,6 +5149,11 @@ const (
 // IsAttentionBroadcastObject reports whether AttentionObjectSum is AttentionBroadcastObject.
 func (s AttentionObjectSum) IsAttentionBroadcastObject() bool {
 	return s.Type == AttentionBroadcastObjectAttentionObjectSum
+}
+
+// IsAttentionBroadcastSeriesObject reports whether AttentionObjectSum is AttentionBroadcastSeriesObject.
+func (s AttentionObjectSum) IsAttentionBroadcastSeriesObject() bool {
+	return s.Type == AttentionBroadcastSeriesObjectAttentionObjectSum
 }
 
 // IsAttentionSendingDomainObject reports whether AttentionObjectSum is AttentionSendingDomainObject.
@@ -5122,6 +5209,27 @@ func (s AttentionObjectSum) GetAttentionBroadcastObject() (v AttentionBroadcastO
 func NewAttentionBroadcastObjectAttentionObjectSum(v AttentionBroadcastObject) AttentionObjectSum {
 	var s AttentionObjectSum
 	s.SetAttentionBroadcastObject(v)
+	return s
+}
+
+// SetAttentionBroadcastSeriesObject sets AttentionObjectSum to AttentionBroadcastSeriesObject.
+func (s *AttentionObjectSum) SetAttentionBroadcastSeriesObject(v AttentionBroadcastSeriesObject) {
+	s.Type = AttentionBroadcastSeriesObjectAttentionObjectSum
+	s.AttentionBroadcastSeriesObject = v
+}
+
+// GetAttentionBroadcastSeriesObject returns AttentionBroadcastSeriesObject and true boolean if AttentionObjectSum is AttentionBroadcastSeriesObject.
+func (s AttentionObjectSum) GetAttentionBroadcastSeriesObject() (v AttentionBroadcastSeriesObject, ok bool) {
+	if !s.IsAttentionBroadcastSeriesObject() {
+		return v, false
+	}
+	return s.AttentionBroadcastSeriesObject, true
+}
+
+// NewAttentionBroadcastSeriesObjectAttentionObjectSum returns new AttentionObjectSum from AttentionBroadcastSeriesObject.
+func NewAttentionBroadcastSeriesObjectAttentionObjectSum(v AttentionBroadcastSeriesObject) AttentionObjectSum {
+	var s AttentionObjectSum
+	s.SetAttentionBroadcastSeriesObject(v)
 	return s
 }
 
@@ -5992,6 +6100,14 @@ const (
 	AuditActionJoinDomainCreate                           AuditAction = "join_domain.create"
 	AuditActionJoinDomainUpdate                           AuditAction = "join_domain.update"
 	AuditActionJoinDomainDelete                           AuditAction = "join_domain.delete"
+	AuditActionBroadcastSeriesCreate                      AuditAction = "broadcast_series.create"
+	AuditActionBroadcastSeriesUpdate                      AuditAction = "broadcast_series.update"
+	AuditActionBroadcastSeriesDelete                      AuditAction = "broadcast_series.delete"
+	AuditActionBroadcastSeriesArchive                     AuditAction = "broadcast_series.archive"
+	AuditActionBroadcastSeriesUnarchive                   AuditAction = "broadcast_series.unarchive"
+	AuditActionBroadcastSeriesPublish                     AuditAction = "broadcast_series.publish"
+	AuditActionBroadcastSeriesRevert                      AuditAction = "broadcast_series.revert"
+	AuditActionBroadcastSeriesDeactivate                  AuditAction = "broadcast_series.deactivate"
 	AuditActionOnsiteFormCreate                           AuditAction = "onsite_form.create"
 	AuditActionOnsiteFormUpdate                           AuditAction = "onsite_form.update"
 	AuditActionOnsiteFormDelete                           AuditAction = "onsite_form.delete"
@@ -6164,6 +6280,14 @@ func (AuditAction) AllValues() []AuditAction {
 		AuditActionJoinDomainCreate,
 		AuditActionJoinDomainUpdate,
 		AuditActionJoinDomainDelete,
+		AuditActionBroadcastSeriesCreate,
+		AuditActionBroadcastSeriesUpdate,
+		AuditActionBroadcastSeriesDelete,
+		AuditActionBroadcastSeriesArchive,
+		AuditActionBroadcastSeriesUnarchive,
+		AuditActionBroadcastSeriesPublish,
+		AuditActionBroadcastSeriesRevert,
+		AuditActionBroadcastSeriesDeactivate,
 		AuditActionOnsiteFormCreate,
 		AuditActionOnsiteFormUpdate,
 		AuditActionOnsiteFormDelete,
@@ -6456,6 +6580,22 @@ func (s AuditAction) MarshalText() ([]byte, error) {
 	case AuditActionJoinDomainUpdate:
 		return []byte(s), nil
 	case AuditActionJoinDomainDelete:
+		return []byte(s), nil
+	case AuditActionBroadcastSeriesCreate:
+		return []byte(s), nil
+	case AuditActionBroadcastSeriesUpdate:
+		return []byte(s), nil
+	case AuditActionBroadcastSeriesDelete:
+		return []byte(s), nil
+	case AuditActionBroadcastSeriesArchive:
+		return []byte(s), nil
+	case AuditActionBroadcastSeriesUnarchive:
+		return []byte(s), nil
+	case AuditActionBroadcastSeriesPublish:
+		return []byte(s), nil
+	case AuditActionBroadcastSeriesRevert:
+		return []byte(s), nil
+	case AuditActionBroadcastSeriesDeactivate:
 		return []byte(s), nil
 	case AuditActionOnsiteFormCreate:
 		return []byte(s), nil
@@ -6918,6 +7058,30 @@ func (s *AuditAction) UnmarshalText(data []byte) error {
 		return nil
 	case AuditActionJoinDomainDelete:
 		*s = AuditActionJoinDomainDelete
+		return nil
+	case AuditActionBroadcastSeriesCreate:
+		*s = AuditActionBroadcastSeriesCreate
+		return nil
+	case AuditActionBroadcastSeriesUpdate:
+		*s = AuditActionBroadcastSeriesUpdate
+		return nil
+	case AuditActionBroadcastSeriesDelete:
+		*s = AuditActionBroadcastSeriesDelete
+		return nil
+	case AuditActionBroadcastSeriesArchive:
+		*s = AuditActionBroadcastSeriesArchive
+		return nil
+	case AuditActionBroadcastSeriesUnarchive:
+		*s = AuditActionBroadcastSeriesUnarchive
+		return nil
+	case AuditActionBroadcastSeriesPublish:
+		*s = AuditActionBroadcastSeriesPublish
+		return nil
+	case AuditActionBroadcastSeriesRevert:
+		*s = AuditActionBroadcastSeriesRevert
+		return nil
+	case AuditActionBroadcastSeriesDeactivate:
+		*s = AuditActionBroadcastSeriesDeactivate
 		return nil
 	case AuditActionOnsiteFormCreate:
 		*s = AuditActionOnsiteFormCreate
@@ -18979,6 +19143,664 @@ func (s *BroadcastSendState) UnmarshalText(data []byte) error {
 	}
 }
 
+// Whether a series makes issues now.
+// Ref: #/components/schemas/BroadcastSeriesActivityState
+type BroadcastSeriesActivityState string
+
+const (
+	BroadcastSeriesActivityStateActive   BroadcastSeriesActivityState = "active"
+	BroadcastSeriesActivityStateInactive BroadcastSeriesActivityState = "inactive"
+)
+
+// AllValues returns all BroadcastSeriesActivityState values.
+func (BroadcastSeriesActivityState) AllValues() []BroadcastSeriesActivityState {
+	return []BroadcastSeriesActivityState{
+		BroadcastSeriesActivityStateActive,
+		BroadcastSeriesActivityStateInactive,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s BroadcastSeriesActivityState) MarshalText() ([]byte, error) {
+	switch s {
+	case BroadcastSeriesActivityStateActive:
+		return []byte(s), nil
+	case BroadcastSeriesActivityStateInactive:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *BroadcastSeriesActivityState) UnmarshalText(data []byte) error {
+	switch BroadcastSeriesActivityState(data) {
+	case BroadcastSeriesActivityStateActive:
+		*s = BroadcastSeriesActivityStateActive
+		return nil
+	case BroadcastSeriesActivityStateInactive:
+		*s = BroadcastSeriesActivityStateInactive
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type BroadcastSeriesDayOfMonth int32
+
+type BroadcastSeriesFeedURL string
+
+type BroadcastSeriesMaxItems int32
+
+// One occurrence of a series: the issue it made, or why it was skipped.
+// Ref: #/components/schemas/BroadcastSeriesOccurrence
+type BroadcastSeriesOccurrence struct {
+	// Unique identifier.
+	ID EntityID `json:"id"`
+	// When the series was to send.
+	OccursAt Timestamp `json:"occursAt"`
+	// The issue it made, an ordinary broadcast; null when it was skipped.
+	Issue NilBroadcastSummary `json:"issue"`
+	// Why it was skipped; null when it made an issue.
+	SkipReason NilBroadcastSeriesSkipReason `json:"skipReason"`
+}
+
+// GetID returns the value of ID.
+func (s *BroadcastSeriesOccurrence) GetID() EntityID {
+	return s.ID
+}
+
+// GetOccursAt returns the value of OccursAt.
+func (s *BroadcastSeriesOccurrence) GetOccursAt() Timestamp {
+	return s.OccursAt
+}
+
+// GetIssue returns the value of Issue.
+func (s *BroadcastSeriesOccurrence) GetIssue() NilBroadcastSummary {
+	return s.Issue
+}
+
+// GetSkipReason returns the value of SkipReason.
+func (s *BroadcastSeriesOccurrence) GetSkipReason() NilBroadcastSeriesSkipReason {
+	return s.SkipReason
+}
+
+// SetID sets the value of ID.
+func (s *BroadcastSeriesOccurrence) SetID(val EntityID) {
+	s.ID = val
+}
+
+// SetOccursAt sets the value of OccursAt.
+func (s *BroadcastSeriesOccurrence) SetOccursAt(val Timestamp) {
+	s.OccursAt = val
+}
+
+// SetIssue sets the value of Issue.
+func (s *BroadcastSeriesOccurrence) SetIssue(val NilBroadcastSummary) {
+	s.Issue = val
+}
+
+// SetSkipReason sets the value of SkipReason.
+func (s *BroadcastSeriesOccurrence) SetSkipReason(val NilBroadcastSeriesSkipReason) {
+	s.SkipReason = val
+}
+
+// A page of a series' occurrences, newest first, with the exact totals (ADR 0342).
+// Ref: #/components/schemas/BroadcastSeriesOccurrencePage
+type BroadcastSeriesOccurrencePage struct {
+	// The items of the page, in the order of the list.
+	Items []BroadcastSeriesOccurrence `json:"items"`
+	// How many items the whole list holds, whatever the page.
+	TotalItems int32 `json:"totalItems"`
+	// How many pages the list holds at this `pageSize`; 0 for an empty list.
+	TotalPages int32 `json:"totalPages"`
+}
+
+// GetItems returns the value of Items.
+func (s *BroadcastSeriesOccurrencePage) GetItems() []BroadcastSeriesOccurrence {
+	return s.Items
+}
+
+// GetTotalItems returns the value of TotalItems.
+func (s *BroadcastSeriesOccurrencePage) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *BroadcastSeriesOccurrencePage) GetTotalPages() int32 {
+	return s.TotalPages
+}
+
+// SetItems sets the value of Items.
+func (s *BroadcastSeriesOccurrencePage) SetItems(val []BroadcastSeriesOccurrence) {
+	s.Items = val
+}
+
+// SetTotalItems sets the value of TotalItems.
+func (s *BroadcastSeriesOccurrencePage) SetTotalItems(val int32) {
+	s.TotalItems = val
+}
+
+// SetTotalPages sets the value of TotalPages.
+func (s *BroadcastSeriesOccurrencePage) SetTotalPages(val int32) {
+	s.TotalPages = val
+}
+
+// A page of the Workspace's series of every Channel, with the exact totals (ADR 0342).
+// Ref: #/components/schemas/BroadcastSeriesPage
+type BroadcastSeriesPage struct {
+	// The items of the page, in the order of the list.
+	Items []BroadcastSeriesSummary `json:"items"`
+	// How many items the whole list holds, whatever the page.
+	TotalItems int32 `json:"totalItems"`
+	// How many pages the list holds at this `pageSize`; 0 for an empty list.
+	TotalPages int32 `json:"totalPages"`
+}
+
+// GetItems returns the value of Items.
+func (s *BroadcastSeriesPage) GetItems() []BroadcastSeriesSummary {
+	return s.Items
+}
+
+// GetTotalItems returns the value of TotalItems.
+func (s *BroadcastSeriesPage) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *BroadcastSeriesPage) GetTotalPages() int32 {
+	return s.TotalPages
+}
+
+// SetItems sets the value of Items.
+func (s *BroadcastSeriesPage) SetItems(val []BroadcastSeriesSummary) {
+	s.Items = val
+}
+
+// SetTotalItems sets the value of TotalItems.
+func (s *BroadcastSeriesPage) SetTotalItems(val int32) {
+	s.TotalItems = val
+}
+
+// SetTotalPages sets the value of TotalPages.
+func (s *BroadcastSeriesPage) SetTotalPages(val int32) {
+	s.TotalPages = val
+}
+
+// How often a series sends: `weekly` on chosen weekdays, all seven of them being daily, or `monthly`
+// on one day of every month.
+// Ref: #/components/schemas/BroadcastSeriesRecurrence
+type BroadcastSeriesRecurrence string
+
+const (
+	BroadcastSeriesRecurrenceWeekly  BroadcastSeriesRecurrence = "weekly"
+	BroadcastSeriesRecurrenceMonthly BroadcastSeriesRecurrence = "monthly"
+)
+
+// AllValues returns all BroadcastSeriesRecurrence values.
+func (BroadcastSeriesRecurrence) AllValues() []BroadcastSeriesRecurrence {
+	return []BroadcastSeriesRecurrence{
+		BroadcastSeriesRecurrenceWeekly,
+		BroadcastSeriesRecurrenceMonthly,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s BroadcastSeriesRecurrence) MarshalText() ([]byte, error) {
+	switch s {
+	case BroadcastSeriesRecurrenceWeekly:
+		return []byte(s), nil
+	case BroadcastSeriesRecurrenceMonthly:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *BroadcastSeriesRecurrence) UnmarshalText(data []byte) error {
+	switch BroadcastSeriesRecurrence(data) {
+	case BroadcastSeriesRecurrenceWeekly:
+		*s = BroadcastSeriesRecurrenceWeekly
+		return nil
+	case BroadcastSeriesRecurrenceMonthly:
+		*s = BroadcastSeriesRecurrenceMonthly
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// What publishing a series would approve (ADR 0132).
+// Ref: #/components/schemas/BroadcastSeriesReview
+type BroadcastSeriesReview struct {
+	// The revision the review was computed on: Publish names it in `If-Match`.
+	Revision Revision `json:"revision"`
+	// Every author of a change to the draft since it was last published, earliest first; none when it has
+	// no draft.
+	Authors []Author `json:"authors"`
+	// Every host the links and images of the message reach. The links of the feed's items are not in it:
+	// nobody knows them before the issue.
+	Hosts []ReviewHost `json:"hosts"`
+	// The version of the segment the recipients are counted from: the one publishing a draft pins, or the
+	// one the live version keeps when a stopped series is published again.
+	SegmentVersion VersionNumber `json:"segmentVersion"`
+	// The recipients an issue would take now.
+	Recipients int32 `json:"recipients"`
+}
+
+// GetRevision returns the value of Revision.
+func (s *BroadcastSeriesReview) GetRevision() Revision {
+	return s.Revision
+}
+
+// GetAuthors returns the value of Authors.
+func (s *BroadcastSeriesReview) GetAuthors() []Author {
+	return s.Authors
+}
+
+// GetHosts returns the value of Hosts.
+func (s *BroadcastSeriesReview) GetHosts() []ReviewHost {
+	return s.Hosts
+}
+
+// GetSegmentVersion returns the value of SegmentVersion.
+func (s *BroadcastSeriesReview) GetSegmentVersion() VersionNumber {
+	return s.SegmentVersion
+}
+
+// GetRecipients returns the value of Recipients.
+func (s *BroadcastSeriesReview) GetRecipients() int32 {
+	return s.Recipients
+}
+
+// SetRevision sets the value of Revision.
+func (s *BroadcastSeriesReview) SetRevision(val Revision) {
+	s.Revision = val
+}
+
+// SetAuthors sets the value of Authors.
+func (s *BroadcastSeriesReview) SetAuthors(val []Author) {
+	s.Authors = val
+}
+
+// SetHosts sets the value of Hosts.
+func (s *BroadcastSeriesReview) SetHosts(val []ReviewHost) {
+	s.Hosts = val
+}
+
+// SetSegmentVersion sets the value of SegmentVersion.
+func (s *BroadcastSeriesReview) SetSegmentVersion(val VersionNumber) {
+	s.SegmentVersion = val
+}
+
+// SetRecipients sets the value of Recipients.
+func (s *BroadcastSeriesReview) SetRecipients(val int32) {
+	s.Recipients = val
+}
+
+// Ref: #/components/schemas/BroadcastSeriesSchedule
+type BroadcastSeriesSchedule struct {
+	// On chosen weekdays, or on a day of every month.
+	Recurrence BroadcastSeriesRecurrence `json:"recurrence"`
+	// The time of day of each occurrence. On the day the clocks skip it, it is as much later as they skip;
+	// on the day they repeat it, it is the first of the two.
+	LocalTime LocalTime `json:"localTime"`
+	// The weekdays of a `weekly` schedule, at least one; empty on a `monthly` one.
+	Weekdays []Weekday `json:"weekdays"`
+	// The day of a `monthly` schedule; null on a `weekly` one.
+	DayOfMonth NilBroadcastSeriesDayOfMonth `json:"dayOfMonth"`
+}
+
+// GetRecurrence returns the value of Recurrence.
+func (s *BroadcastSeriesSchedule) GetRecurrence() BroadcastSeriesRecurrence {
+	return s.Recurrence
+}
+
+// GetLocalTime returns the value of LocalTime.
+func (s *BroadcastSeriesSchedule) GetLocalTime() LocalTime {
+	return s.LocalTime
+}
+
+// GetWeekdays returns the value of Weekdays.
+func (s *BroadcastSeriesSchedule) GetWeekdays() []Weekday {
+	return s.Weekdays
+}
+
+// GetDayOfMonth returns the value of DayOfMonth.
+func (s *BroadcastSeriesSchedule) GetDayOfMonth() NilBroadcastSeriesDayOfMonth {
+	return s.DayOfMonth
+}
+
+// SetRecurrence sets the value of Recurrence.
+func (s *BroadcastSeriesSchedule) SetRecurrence(val BroadcastSeriesRecurrence) {
+	s.Recurrence = val
+}
+
+// SetLocalTime sets the value of LocalTime.
+func (s *BroadcastSeriesSchedule) SetLocalTime(val LocalTime) {
+	s.LocalTime = val
+}
+
+// SetWeekdays sets the value of Weekdays.
+func (s *BroadcastSeriesSchedule) SetWeekdays(val []Weekday) {
+	s.Weekdays = val
+}
+
+// SetDayOfMonth sets the value of DayOfMonth.
+func (s *BroadcastSeriesSchedule) SetDayOfMonth(val NilBroadcastSeriesDayOfMonth) {
+	s.DayOfMonth = val
+}
+
+// Ref: #/components/schemas/BroadcastSeriesScheduleInput
+type BroadcastSeriesScheduleInput struct {
+	// On chosen weekdays, or on a day of every month.
+	Recurrence BroadcastSeriesRecurrence `json:"recurrence"`
+	// The time of day of each occurrence. On the day the clocks skip it, it is as much later as they skip;
+	// on the day they repeat it, it is the first of the two.
+	LocalTime LocalTime `json:"localTime"`
+	// The weekdays of a `weekly` schedule, at least one; empty on a `monthly` one.
+	Weekdays []Weekday `json:"weekdays"`
+	// The day of a `monthly` schedule; null on a `weekly` one.
+	DayOfMonth NilBroadcastSeriesDayOfMonth `json:"dayOfMonth"`
+}
+
+// GetRecurrence returns the value of Recurrence.
+func (s *BroadcastSeriesScheduleInput) GetRecurrence() BroadcastSeriesRecurrence {
+	return s.Recurrence
+}
+
+// GetLocalTime returns the value of LocalTime.
+func (s *BroadcastSeriesScheduleInput) GetLocalTime() LocalTime {
+	return s.LocalTime
+}
+
+// GetWeekdays returns the value of Weekdays.
+func (s *BroadcastSeriesScheduleInput) GetWeekdays() []Weekday {
+	return s.Weekdays
+}
+
+// GetDayOfMonth returns the value of DayOfMonth.
+func (s *BroadcastSeriesScheduleInput) GetDayOfMonth() NilBroadcastSeriesDayOfMonth {
+	return s.DayOfMonth
+}
+
+// SetRecurrence sets the value of Recurrence.
+func (s *BroadcastSeriesScheduleInput) SetRecurrence(val BroadcastSeriesRecurrence) {
+	s.Recurrence = val
+}
+
+// SetLocalTime sets the value of LocalTime.
+func (s *BroadcastSeriesScheduleInput) SetLocalTime(val LocalTime) {
+	s.LocalTime = val
+}
+
+// SetWeekdays sets the value of Weekdays.
+func (s *BroadcastSeriesScheduleInput) SetWeekdays(val []Weekday) {
+	s.Weekdays = val
+}
+
+// SetDayOfMonth sets the value of DayOfMonth.
+func (s *BroadcastSeriesScheduleInput) SetDayOfMonth(val NilBroadcastSeriesDayOfMonth) {
+	s.DayOfMonth = val
+}
+
+// Why an occurrence of a series sent nothing. None of them marks an item of the feed as seen: what it
+// would have carried waits for the next issue.
+// Ref: #/components/schemas/BroadcastSeriesSkipReason
+type BroadcastSeriesSkipReason string
+
+const (
+	BroadcastSeriesSkipReasonNoNewItems      BroadcastSeriesSkipReason = "no_new_items"
+	BroadcastSeriesSkipReasonFeedUnreadable  BroadcastSeriesSkipReason = "feed_unreadable"
+	BroadcastSeriesSkipReasonPreviousSending BroadcastSeriesSkipReason = "previous_sending"
+	BroadcastSeriesSkipReasonHeld            BroadcastSeriesSkipReason = "held"
+	BroadcastSeriesSkipReasonLate            BroadcastSeriesSkipReason = "late"
+	BroadcastSeriesSkipReasonTooLong         BroadcastSeriesSkipReason = "too_long"
+	BroadcastSeriesSkipReasonNotSendable     BroadcastSeriesSkipReason = "not_sendable"
+)
+
+// AllValues returns all BroadcastSeriesSkipReason values.
+func (BroadcastSeriesSkipReason) AllValues() []BroadcastSeriesSkipReason {
+	return []BroadcastSeriesSkipReason{
+		BroadcastSeriesSkipReasonNoNewItems,
+		BroadcastSeriesSkipReasonFeedUnreadable,
+		BroadcastSeriesSkipReasonPreviousSending,
+		BroadcastSeriesSkipReasonHeld,
+		BroadcastSeriesSkipReasonLate,
+		BroadcastSeriesSkipReasonTooLong,
+		BroadcastSeriesSkipReasonNotSendable,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s BroadcastSeriesSkipReason) MarshalText() ([]byte, error) {
+	switch s {
+	case BroadcastSeriesSkipReasonNoNewItems:
+		return []byte(s), nil
+	case BroadcastSeriesSkipReasonFeedUnreadable:
+		return []byte(s), nil
+	case BroadcastSeriesSkipReasonPreviousSending:
+		return []byte(s), nil
+	case BroadcastSeriesSkipReasonHeld:
+		return []byte(s), nil
+	case BroadcastSeriesSkipReasonLate:
+		return []byte(s), nil
+	case BroadcastSeriesSkipReasonTooLong:
+		return []byte(s), nil
+	case BroadcastSeriesSkipReasonNotSendable:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *BroadcastSeriesSkipReason) UnmarshalText(data []byte) error {
+	switch BroadcastSeriesSkipReason(data) {
+	case BroadcastSeriesSkipReasonNoNewItems:
+		*s = BroadcastSeriesSkipReasonNoNewItems
+		return nil
+	case BroadcastSeriesSkipReasonFeedUnreadable:
+		*s = BroadcastSeriesSkipReasonFeedUnreadable
+		return nil
+	case BroadcastSeriesSkipReasonPreviousSending:
+		*s = BroadcastSeriesSkipReasonPreviousSending
+		return nil
+	case BroadcastSeriesSkipReasonHeld:
+		*s = BroadcastSeriesSkipReasonHeld
+		return nil
+	case BroadcastSeriesSkipReasonLate:
+		*s = BroadcastSeriesSkipReasonLate
+		return nil
+	case BroadcastSeriesSkipReasonTooLong:
+		*s = BroadcastSeriesSkipReasonTooLong
+		return nil
+	case BroadcastSeriesSkipReasonNotSendable:
+		*s = BroadcastSeriesSkipReasonNotSendable
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// A Broadcast series of any Channel, as the list and every action answer it: its Channel and where it
+// is in its life, without its definition, which `GET /<channel>-broadcast-series/{broadcastSeriesId}`
+// answers.
+// Ref: #/components/schemas/BroadcastSeriesSummary
+type BroadcastSeriesSummary struct {
+	// Unique identifier.
+	ID EntityID `json:"id"`
+	// Internal name.
+	Name string `json:"name"`
+	// The Channel its issues are sent on, fixed when it was created.
+	Channel BroadcastChannel `json:"channel"`
+	// Whether it has a published version.
+	HasLive bool `json:"hasLive"`
+	// Whether it has unpublished changes.
+	HasDraft bool `json:"hasDraft"`
+	// Whether it makes an issue at each occurrence: Publish starts it, Deactivate and Archive stop it.
+	ActivityState BroadcastSeriesActivityState `json:"activityState"`
+	// When its next occurrence comes; null while it is inactive.
+	NextOccurrenceAt NilTimestamp `json:"nextOccurrenceAt"`
+	// Since when its feed cannot be read; null while it can, and while the series is inactive.
+	FeedUnreadableSince NilTimestamp `json:"feedUnreadableSince"`
+	// When it was archived; null while it is kept. An archived series is read-only until it is unarchived.
+	ArchivedAt NilTimestamp `json:"archivedAt"`
+	// The revision of the state this answer shows (ADR 0119): Publish and Revert name it.
+	Revision Revision `json:"revision"`
+	// Creation timestamp.
+	CreatedAt Timestamp `json:"createdAt"`
+	// Last update timestamp.
+	UpdatedAt Timestamp `json:"updatedAt"`
+}
+
+// GetID returns the value of ID.
+func (s *BroadcastSeriesSummary) GetID() EntityID {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *BroadcastSeriesSummary) GetName() string {
+	return s.Name
+}
+
+// GetChannel returns the value of Channel.
+func (s *BroadcastSeriesSummary) GetChannel() BroadcastChannel {
+	return s.Channel
+}
+
+// GetHasLive returns the value of HasLive.
+func (s *BroadcastSeriesSummary) GetHasLive() bool {
+	return s.HasLive
+}
+
+// GetHasDraft returns the value of HasDraft.
+func (s *BroadcastSeriesSummary) GetHasDraft() bool {
+	return s.HasDraft
+}
+
+// GetActivityState returns the value of ActivityState.
+func (s *BroadcastSeriesSummary) GetActivityState() BroadcastSeriesActivityState {
+	return s.ActivityState
+}
+
+// GetNextOccurrenceAt returns the value of NextOccurrenceAt.
+func (s *BroadcastSeriesSummary) GetNextOccurrenceAt() NilTimestamp {
+	return s.NextOccurrenceAt
+}
+
+// GetFeedUnreadableSince returns the value of FeedUnreadableSince.
+func (s *BroadcastSeriesSummary) GetFeedUnreadableSince() NilTimestamp {
+	return s.FeedUnreadableSince
+}
+
+// GetArchivedAt returns the value of ArchivedAt.
+func (s *BroadcastSeriesSummary) GetArchivedAt() NilTimestamp {
+	return s.ArchivedAt
+}
+
+// GetRevision returns the value of Revision.
+func (s *BroadcastSeriesSummary) GetRevision() Revision {
+	return s.Revision
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *BroadcastSeriesSummary) GetCreatedAt() Timestamp {
+	return s.CreatedAt
+}
+
+// GetUpdatedAt returns the value of UpdatedAt.
+func (s *BroadcastSeriesSummary) GetUpdatedAt() Timestamp {
+	return s.UpdatedAt
+}
+
+// SetID sets the value of ID.
+func (s *BroadcastSeriesSummary) SetID(val EntityID) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *BroadcastSeriesSummary) SetName(val string) {
+	s.Name = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *BroadcastSeriesSummary) SetChannel(val BroadcastChannel) {
+	s.Channel = val
+}
+
+// SetHasLive sets the value of HasLive.
+func (s *BroadcastSeriesSummary) SetHasLive(val bool) {
+	s.HasLive = val
+}
+
+// SetHasDraft sets the value of HasDraft.
+func (s *BroadcastSeriesSummary) SetHasDraft(val bool) {
+	s.HasDraft = val
+}
+
+// SetActivityState sets the value of ActivityState.
+func (s *BroadcastSeriesSummary) SetActivityState(val BroadcastSeriesActivityState) {
+	s.ActivityState = val
+}
+
+// SetNextOccurrenceAt sets the value of NextOccurrenceAt.
+func (s *BroadcastSeriesSummary) SetNextOccurrenceAt(val NilTimestamp) {
+	s.NextOccurrenceAt = val
+}
+
+// SetFeedUnreadableSince sets the value of FeedUnreadableSince.
+func (s *BroadcastSeriesSummary) SetFeedUnreadableSince(val NilTimestamp) {
+	s.FeedUnreadableSince = val
+}
+
+// SetArchivedAt sets the value of ArchivedAt.
+func (s *BroadcastSeriesSummary) SetArchivedAt(val NilTimestamp) {
+	s.ArchivedAt = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *BroadcastSeriesSummary) SetRevision(val Revision) {
+	s.Revision = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *BroadcastSeriesSummary) SetCreatedAt(val Timestamp) {
+	s.CreatedAt = val
+}
+
+// SetUpdatedAt sets the value of UpdatedAt.
+func (s *BroadcastSeriesSummary) SetUpdatedAt(val Timestamp) {
+	s.UpdatedAt = val
+}
+
+// BroadcastSeriesSummaryHeaders wraps BroadcastSeriesSummary with response headers.
+type BroadcastSeriesSummaryHeaders struct {
+	ETag     string
+	Response BroadcastSeriesSummary
+}
+
+// GetETag returns the value of ETag.
+func (s *BroadcastSeriesSummaryHeaders) GetETag() string {
+	return s.ETag
+}
+
+// GetResponse returns the value of Response.
+func (s *BroadcastSeriesSummaryHeaders) GetResponse() BroadcastSeriesSummary {
+	return s.Response
+}
+
+// SetETag sets the value of ETag.
+func (s *BroadcastSeriesSummaryHeaders) SetETag(val string) {
+	s.ETag = val
+}
+
+// SetResponse sets the value of Response.
+func (s *BroadcastSeriesSummaryHeaders) SetResponse(val BroadcastSeriesSummary) {
+	s.Response = val
+}
+
 // A broadcast of any Channel, as the list, its shared read and every operation every Channel shares
 // answer it (ADR 0210): its Channel, its lifecycle and the figures every Channel reports, without its
 // content, which `GET /<channel>-broadcasts/{broadcastId}` answers.
@@ -28314,6 +29136,35 @@ func (s *CreateEmailBroadcastInput) SetVariants(val []EmailBroadcastVariantInput
 	s.Variants = val
 }
 
+// Request body for creating an email series.
+// Ref: #/components/schemas/CreateEmailBroadcastSeriesInput
+type CreateEmailBroadcastSeriesInput struct {
+	// Internal name.
+	Name Name `json:"name"`
+	// The first draft.
+	Definition EmailBroadcastSeriesDefinitionInput `json:"definition"`
+}
+
+// GetName returns the value of Name.
+func (s *CreateEmailBroadcastSeriesInput) GetName() Name {
+	return s.Name
+}
+
+// GetDefinition returns the value of Definition.
+func (s *CreateEmailBroadcastSeriesInput) GetDefinition() EmailBroadcastSeriesDefinitionInput {
+	return s.Definition
+}
+
+// SetName sets the value of Name.
+func (s *CreateEmailBroadcastSeriesInput) SetName(val Name) {
+	s.Name = val
+}
+
+// SetDefinition sets the value of Definition.
+func (s *CreateEmailBroadcastSeriesInput) SetDefinition(val EmailBroadcastSeriesDefinitionInput) {
+	s.Definition = val
+}
+
 // Sender settings submitted on creation, discriminated by `kind`.
 // Ref: #/components/schemas/CreateIntegrationConfigInput
 type CreateIntegrationConfigInput struct {
@@ -28685,6 +29536,35 @@ func (s *CreateSMSBroadcastInput) SetVariants(val []SMSBroadcastVariantInput) {
 	s.Variants = val
 }
 
+// Request body for creating an SMS series.
+// Ref: #/components/schemas/CreateSmsBroadcastSeriesInput
+type CreateSMSBroadcastSeriesInput struct {
+	// Internal name.
+	Name Name `json:"name"`
+	// The first draft.
+	Definition SMSBroadcastSeriesDefinitionInput `json:"definition"`
+}
+
+// GetName returns the value of Name.
+func (s *CreateSMSBroadcastSeriesInput) GetName() Name {
+	return s.Name
+}
+
+// GetDefinition returns the value of Definition.
+func (s *CreateSMSBroadcastSeriesInput) GetDefinition() SMSBroadcastSeriesDefinitionInput {
+	return s.Definition
+}
+
+// SetName sets the value of Name.
+func (s *CreateSMSBroadcastSeriesInput) SetName(val Name) {
+	s.Name = val
+}
+
+// SetDefinition sets the value of Definition.
+func (s *CreateSMSBroadcastSeriesInput) SetDefinition(val SMSBroadcastSeriesDefinitionInput) {
+	s.Definition = val
+}
+
 // Request body for creating a segment.
 // Ref: #/components/schemas/CreateSegmentInput
 type CreateSegmentInput struct {
@@ -28891,6 +29771,35 @@ func (s *CreateTelegramBroadcastInput) SetTestDuration(val OptNilSplitTestHours)
 // SetVariants sets the value of Variants.
 func (s *CreateTelegramBroadcastInput) SetVariants(val []TelegramBroadcastVariantInput) {
 	s.Variants = val
+}
+
+// Request body for creating a Telegram series.
+// Ref: #/components/schemas/CreateTelegramBroadcastSeriesInput
+type CreateTelegramBroadcastSeriesInput struct {
+	// Internal name.
+	Name Name `json:"name"`
+	// The first draft.
+	Definition TelegramBroadcastSeriesDefinitionInput `json:"definition"`
+}
+
+// GetName returns the value of Name.
+func (s *CreateTelegramBroadcastSeriesInput) GetName() Name {
+	return s.Name
+}
+
+// GetDefinition returns the value of Definition.
+func (s *CreateTelegramBroadcastSeriesInput) GetDefinition() TelegramBroadcastSeriesDefinitionInput {
+	return s.Definition
+}
+
+// SetName sets the value of Name.
+func (s *CreateTelegramBroadcastSeriesInput) SetName(val Name) {
+	s.Name = val
+}
+
+// SetDefinition sets the value of Definition.
+func (s *CreateTelegramBroadcastSeriesInput) SetDefinition(val TelegramBroadcastSeriesDefinitionInput) {
+	s.Definition = val
 }
 
 // Request body for creating a template.
@@ -29203,6 +30112,35 @@ func (s *CreateWhatsAppBroadcastInput) SetTestDuration(val OptNilSplitTestHours)
 // SetVariants sets the value of Variants.
 func (s *CreateWhatsAppBroadcastInput) SetVariants(val []WhatsAppBroadcastVariantInput) {
 	s.Variants = val
+}
+
+// Request body for creating a WhatsApp series.
+// Ref: #/components/schemas/CreateWhatsAppBroadcastSeriesInput
+type CreateWhatsAppBroadcastSeriesInput struct {
+	// Internal name.
+	Name Name `json:"name"`
+	// The first draft.
+	Definition WhatsAppBroadcastSeriesDefinitionInput `json:"definition"`
+}
+
+// GetName returns the value of Name.
+func (s *CreateWhatsAppBroadcastSeriesInput) GetName() Name {
+	return s.Name
+}
+
+// GetDefinition returns the value of Definition.
+func (s *CreateWhatsAppBroadcastSeriesInput) GetDefinition() WhatsAppBroadcastSeriesDefinitionInput {
+	return s.Definition
+}
+
+// SetName sets the value of Name.
+func (s *CreateWhatsAppBroadcastSeriesInput) SetName(val Name) {
+	s.Name = val
+}
+
+// SetDefinition sets the value of Definition.
+func (s *CreateWhatsAppBroadcastSeriesInput) SetDefinition(val WhatsAppBroadcastSeriesDefinitionInput) {
+	s.Definition = val
 }
 
 // Request body for adding a Result, which goes after the others.
@@ -32762,6 +33700,605 @@ func (s *EmailBroadcastResourceHeaders) SetLocation(val string) {
 // SetResponse sets the value of Response.
 func (s *EmailBroadcastResourceHeaders) SetResponse(val EmailBroadcastResource) {
 	s.Response = val
+}
+
+// What a series' issue says on this Channel: a broadcast's content, its feed tags (`feed.list`,
+// `feed.count`, `feed.items`) filled by each issue.
+// Ref: #/components/schemas/EmailBroadcastSeriesContent
+type EmailBroadcastSeriesContent struct {
+	// The Channel the content is for.
+	Channel EmailBroadcastSeriesContentChannel `json:"channel"`
+	// Email subject line.
+	Subject string `json:"subject"`
+	// The line an inbox shows after the subject; empty for none.
+	PreviewText string `json:"previewText"`
+	// The message's style, copied from the Brand kit when the broadcast was made.
+	Style MessageStyle `json:"style"`
+	// Sender display name (defaults to the integration's).
+	FromName NilString `json:"fromName"`
+	// HTML body with Liquid merge tags: the server's render of `doc` in `style` with `previewText` as its
+	// preheader, empty while `doc` is null.
+	Body string `json:"body"`
+	// The message's document of Email blocks the body is rendered from (ADR 0218); null while nothing is
+	// written.
+	Doc []EmailBlock `json:"doc"`
+}
+
+// GetChannel returns the value of Channel.
+func (s *EmailBroadcastSeriesContent) GetChannel() EmailBroadcastSeriesContentChannel {
+	return s.Channel
+}
+
+// GetSubject returns the value of Subject.
+func (s *EmailBroadcastSeriesContent) GetSubject() string {
+	return s.Subject
+}
+
+// GetPreviewText returns the value of PreviewText.
+func (s *EmailBroadcastSeriesContent) GetPreviewText() string {
+	return s.PreviewText
+}
+
+// GetStyle returns the value of Style.
+func (s *EmailBroadcastSeriesContent) GetStyle() MessageStyle {
+	return s.Style
+}
+
+// GetFromName returns the value of FromName.
+func (s *EmailBroadcastSeriesContent) GetFromName() NilString {
+	return s.FromName
+}
+
+// GetBody returns the value of Body.
+func (s *EmailBroadcastSeriesContent) GetBody() string {
+	return s.Body
+}
+
+// GetDoc returns the value of Doc.
+func (s *EmailBroadcastSeriesContent) GetDoc() []EmailBlock {
+	return s.Doc
+}
+
+// SetChannel sets the value of Channel.
+func (s *EmailBroadcastSeriesContent) SetChannel(val EmailBroadcastSeriesContentChannel) {
+	s.Channel = val
+}
+
+// SetSubject sets the value of Subject.
+func (s *EmailBroadcastSeriesContent) SetSubject(val string) {
+	s.Subject = val
+}
+
+// SetPreviewText sets the value of PreviewText.
+func (s *EmailBroadcastSeriesContent) SetPreviewText(val string) {
+	s.PreviewText = val
+}
+
+// SetStyle sets the value of Style.
+func (s *EmailBroadcastSeriesContent) SetStyle(val MessageStyle) {
+	s.Style = val
+}
+
+// SetFromName sets the value of FromName.
+func (s *EmailBroadcastSeriesContent) SetFromName(val NilString) {
+	s.FromName = val
+}
+
+// SetBody sets the value of Body.
+func (s *EmailBroadcastSeriesContent) SetBody(val string) {
+	s.Body = val
+}
+
+// SetDoc sets the value of Doc.
+func (s *EmailBroadcastSeriesContent) SetDoc(val []EmailBlock) {
+	s.Doc = val
+}
+
+// The Channel the content is for.
+type EmailBroadcastSeriesContentChannel string
+
+const (
+	EmailBroadcastSeriesContentChannelEmail EmailBroadcastSeriesContentChannel = "email"
+)
+
+// AllValues returns all EmailBroadcastSeriesContentChannel values.
+func (EmailBroadcastSeriesContentChannel) AllValues() []EmailBroadcastSeriesContentChannel {
+	return []EmailBroadcastSeriesContentChannel{
+		EmailBroadcastSeriesContentChannelEmail,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s EmailBroadcastSeriesContentChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case EmailBroadcastSeriesContentChannelEmail:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *EmailBroadcastSeriesContentChannel) UnmarshalText(data []byte) error {
+	switch EmailBroadcastSeriesContentChannel(data) {
+	case EmailBroadcastSeriesContentChannelEmail:
+		*s = EmailBroadcastSeriesContentChannelEmail
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The draft of an email series, written whole.
+// Ref: #/components/schemas/EmailBroadcastSeriesDefinitionInput
+type EmailBroadcastSeriesDefinitionInput struct {
+	// When it sends, in the Workspace time zone.
+	Schedule BroadcastSeriesScheduleInput `json:"schedule"`
+	// The feed its issues are made of: RSS, Atom or JSON Feed, at https. Whoever controls it controls the
+	// text and the links of the next issue. Publish refuses a draft without one.
+	FeedURL OptNilBroadcastSeriesFeedURL `json:"feedUrl"`
+	// The most items one issue carries: the newest of the items the series has not seen.
+	MaxItems BroadcastSeriesMaxItems `json:"maxItems"`
+	// The segment its issues go to; Publish refuses a draft without one. A change to an archived segment
+	// is refused with 400; the stored one written again is kept.
+	SegmentID OptNilEntityID `json:"segmentId"`
+	// The topic its issues belong to (ADR 0276); null for none. A change to an unknown or archived topic
+	// is refused with 400.
+	TopicID OptNilEntityID `json:"topicId"`
+	// The Integration its issues go through, of the series' Channel; null is the Channel's default.
+	IntegrationID OptNilEntityID `json:"integrationId"`
+	// The address its issues are sent from: a new value must be on a verified Sending domain of the
+	// workspace, or the write is a 400. Null or omitted is the integration's default.
+	FromEmail OptNilEmailAddress `json:"fromEmail"`
+	// What each issue says. The feed's items are `{{ feed.list }}`, the whole list as the Channel shows
+	// it, or `feed.items` one by one.
+	Content EmailBroadcastVariantInput `json:"content"`
+}
+
+// GetSchedule returns the value of Schedule.
+func (s *EmailBroadcastSeriesDefinitionInput) GetSchedule() BroadcastSeriesScheduleInput {
+	return s.Schedule
+}
+
+// GetFeedURL returns the value of FeedURL.
+func (s *EmailBroadcastSeriesDefinitionInput) GetFeedURL() OptNilBroadcastSeriesFeedURL {
+	return s.FeedURL
+}
+
+// GetMaxItems returns the value of MaxItems.
+func (s *EmailBroadcastSeriesDefinitionInput) GetMaxItems() BroadcastSeriesMaxItems {
+	return s.MaxItems
+}
+
+// GetSegmentID returns the value of SegmentID.
+func (s *EmailBroadcastSeriesDefinitionInput) GetSegmentID() OptNilEntityID {
+	return s.SegmentID
+}
+
+// GetTopicID returns the value of TopicID.
+func (s *EmailBroadcastSeriesDefinitionInput) GetTopicID() OptNilEntityID {
+	return s.TopicID
+}
+
+// GetIntegrationID returns the value of IntegrationID.
+func (s *EmailBroadcastSeriesDefinitionInput) GetIntegrationID() OptNilEntityID {
+	return s.IntegrationID
+}
+
+// GetFromEmail returns the value of FromEmail.
+func (s *EmailBroadcastSeriesDefinitionInput) GetFromEmail() OptNilEmailAddress {
+	return s.FromEmail
+}
+
+// GetContent returns the value of Content.
+func (s *EmailBroadcastSeriesDefinitionInput) GetContent() EmailBroadcastVariantInput {
+	return s.Content
+}
+
+// SetSchedule sets the value of Schedule.
+func (s *EmailBroadcastSeriesDefinitionInput) SetSchedule(val BroadcastSeriesScheduleInput) {
+	s.Schedule = val
+}
+
+// SetFeedURL sets the value of FeedURL.
+func (s *EmailBroadcastSeriesDefinitionInput) SetFeedURL(val OptNilBroadcastSeriesFeedURL) {
+	s.FeedURL = val
+}
+
+// SetMaxItems sets the value of MaxItems.
+func (s *EmailBroadcastSeriesDefinitionInput) SetMaxItems(val BroadcastSeriesMaxItems) {
+	s.MaxItems = val
+}
+
+// SetSegmentID sets the value of SegmentID.
+func (s *EmailBroadcastSeriesDefinitionInput) SetSegmentID(val OptNilEntityID) {
+	s.SegmentID = val
+}
+
+// SetTopicID sets the value of TopicID.
+func (s *EmailBroadcastSeriesDefinitionInput) SetTopicID(val OptNilEntityID) {
+	s.TopicID = val
+}
+
+// SetIntegrationID sets the value of IntegrationID.
+func (s *EmailBroadcastSeriesDefinitionInput) SetIntegrationID(val OptNilEntityID) {
+	s.IntegrationID = val
+}
+
+// SetFromEmail sets the value of FromEmail.
+func (s *EmailBroadcastSeriesDefinitionInput) SetFromEmail(val OptNilEmailAddress) {
+	s.FromEmail = val
+}
+
+// SetContent sets the value of Content.
+func (s *EmailBroadcastSeriesDefinitionInput) SetContent(val EmailBroadcastVariantInput) {
+	s.Content = val
+}
+
+// EmailBroadcastSeriesGetOKHeaders wraps EmailBroadcastSeriesResource with response headers.
+type EmailBroadcastSeriesGetOKHeaders struct {
+	ETag     string
+	Response EmailBroadcastSeriesResource
+}
+
+// GetETag returns the value of ETag.
+func (s *EmailBroadcastSeriesGetOKHeaders) GetETag() string {
+	return s.ETag
+}
+
+// GetResponse returns the value of Response.
+func (s *EmailBroadcastSeriesGetOKHeaders) GetResponse() EmailBroadcastSeriesResource {
+	return s.Response
+}
+
+// SetETag sets the value of ETag.
+func (s *EmailBroadcastSeriesGetOKHeaders) SetETag(val string) {
+	s.ETag = val
+}
+
+// SetResponse sets the value of Response.
+func (s *EmailBroadcastSeriesGetOKHeaders) SetResponse(val EmailBroadcastSeriesResource) {
+	s.Response = val
+}
+
+// An email series: a broadcast of a feed's new items at each occurrence of its schedule.
+// Ref: #/components/schemas/EmailBroadcastSeriesResource
+type EmailBroadcastSeriesResource struct {
+	// The Channel its issues are sent on, fixed when it was created.
+	Channel EmailBroadcastSeriesResourceChannel `json:"channel"`
+	// Unique identifier.
+	ID EntityID `json:"id"`
+	// Internal name.
+	Name string `json:"name"`
+	// What its issues are made from now; null until it is first published.
+	Live NilEmailBroadcastSeriesVersion `json:"live"`
+	// Unpublished changes, the one version above live; null when there are none.
+	Draft NilEmailBroadcastSeriesVersion `json:"draft"`
+	// Whether it makes an issue at each occurrence: Publish starts it, Deactivate and Archive stop it.
+	ActivityState BroadcastSeriesActivityState `json:"activityState"`
+	// When its next occurrence comes; null while it is inactive.
+	NextOccurrenceAt NilTimestamp `json:"nextOccurrenceAt"`
+	// Since when its feed cannot be read; null while it can, and while the series is inactive.
+	FeedUnreadableSince NilTimestamp `json:"feedUnreadableSince"`
+	// When it was archived; null while it is kept. An archived series is read-only until it is unarchived.
+	ArchivedAt NilTimestamp `json:"archivedAt"`
+	// The revision of the state this answer shows (ADR 0119): Publish and Revert name it.
+	Revision Revision `json:"revision"`
+	// Creation timestamp.
+	CreatedAt Timestamp `json:"createdAt"`
+	// Last update timestamp.
+	UpdatedAt Timestamp `json:"updatedAt"`
+}
+
+// GetChannel returns the value of Channel.
+func (s *EmailBroadcastSeriesResource) GetChannel() EmailBroadcastSeriesResourceChannel {
+	return s.Channel
+}
+
+// GetID returns the value of ID.
+func (s *EmailBroadcastSeriesResource) GetID() EntityID {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *EmailBroadcastSeriesResource) GetName() string {
+	return s.Name
+}
+
+// GetLive returns the value of Live.
+func (s *EmailBroadcastSeriesResource) GetLive() NilEmailBroadcastSeriesVersion {
+	return s.Live
+}
+
+// GetDraft returns the value of Draft.
+func (s *EmailBroadcastSeriesResource) GetDraft() NilEmailBroadcastSeriesVersion {
+	return s.Draft
+}
+
+// GetActivityState returns the value of ActivityState.
+func (s *EmailBroadcastSeriesResource) GetActivityState() BroadcastSeriesActivityState {
+	return s.ActivityState
+}
+
+// GetNextOccurrenceAt returns the value of NextOccurrenceAt.
+func (s *EmailBroadcastSeriesResource) GetNextOccurrenceAt() NilTimestamp {
+	return s.NextOccurrenceAt
+}
+
+// GetFeedUnreadableSince returns the value of FeedUnreadableSince.
+func (s *EmailBroadcastSeriesResource) GetFeedUnreadableSince() NilTimestamp {
+	return s.FeedUnreadableSince
+}
+
+// GetArchivedAt returns the value of ArchivedAt.
+func (s *EmailBroadcastSeriesResource) GetArchivedAt() NilTimestamp {
+	return s.ArchivedAt
+}
+
+// GetRevision returns the value of Revision.
+func (s *EmailBroadcastSeriesResource) GetRevision() Revision {
+	return s.Revision
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *EmailBroadcastSeriesResource) GetCreatedAt() Timestamp {
+	return s.CreatedAt
+}
+
+// GetUpdatedAt returns the value of UpdatedAt.
+func (s *EmailBroadcastSeriesResource) GetUpdatedAt() Timestamp {
+	return s.UpdatedAt
+}
+
+// SetChannel sets the value of Channel.
+func (s *EmailBroadcastSeriesResource) SetChannel(val EmailBroadcastSeriesResourceChannel) {
+	s.Channel = val
+}
+
+// SetID sets the value of ID.
+func (s *EmailBroadcastSeriesResource) SetID(val EntityID) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *EmailBroadcastSeriesResource) SetName(val string) {
+	s.Name = val
+}
+
+// SetLive sets the value of Live.
+func (s *EmailBroadcastSeriesResource) SetLive(val NilEmailBroadcastSeriesVersion) {
+	s.Live = val
+}
+
+// SetDraft sets the value of Draft.
+func (s *EmailBroadcastSeriesResource) SetDraft(val NilEmailBroadcastSeriesVersion) {
+	s.Draft = val
+}
+
+// SetActivityState sets the value of ActivityState.
+func (s *EmailBroadcastSeriesResource) SetActivityState(val BroadcastSeriesActivityState) {
+	s.ActivityState = val
+}
+
+// SetNextOccurrenceAt sets the value of NextOccurrenceAt.
+func (s *EmailBroadcastSeriesResource) SetNextOccurrenceAt(val NilTimestamp) {
+	s.NextOccurrenceAt = val
+}
+
+// SetFeedUnreadableSince sets the value of FeedUnreadableSince.
+func (s *EmailBroadcastSeriesResource) SetFeedUnreadableSince(val NilTimestamp) {
+	s.FeedUnreadableSince = val
+}
+
+// SetArchivedAt sets the value of ArchivedAt.
+func (s *EmailBroadcastSeriesResource) SetArchivedAt(val NilTimestamp) {
+	s.ArchivedAt = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *EmailBroadcastSeriesResource) SetRevision(val Revision) {
+	s.Revision = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *EmailBroadcastSeriesResource) SetCreatedAt(val Timestamp) {
+	s.CreatedAt = val
+}
+
+// SetUpdatedAt sets the value of UpdatedAt.
+func (s *EmailBroadcastSeriesResource) SetUpdatedAt(val Timestamp) {
+	s.UpdatedAt = val
+}
+
+// The Channel its issues are sent on, fixed when it was created.
+type EmailBroadcastSeriesResourceChannel string
+
+const (
+	EmailBroadcastSeriesResourceChannelEmail EmailBroadcastSeriesResourceChannel = "email"
+)
+
+// AllValues returns all EmailBroadcastSeriesResourceChannel values.
+func (EmailBroadcastSeriesResourceChannel) AllValues() []EmailBroadcastSeriesResourceChannel {
+	return []EmailBroadcastSeriesResourceChannel{
+		EmailBroadcastSeriesResourceChannelEmail,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s EmailBroadcastSeriesResourceChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case EmailBroadcastSeriesResourceChannelEmail:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *EmailBroadcastSeriesResourceChannel) UnmarshalText(data []byte) error {
+	switch EmailBroadcastSeriesResourceChannel(data) {
+	case EmailBroadcastSeriesResourceChannelEmail:
+		*s = EmailBroadcastSeriesResourceChannelEmail
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// EmailBroadcastSeriesResourceHeaders wraps EmailBroadcastSeriesResource with response headers.
+type EmailBroadcastSeriesResourceHeaders struct {
+	ETag     string
+	Location string
+	Response EmailBroadcastSeriesResource
+}
+
+// GetETag returns the value of ETag.
+func (s *EmailBroadcastSeriesResourceHeaders) GetETag() string {
+	return s.ETag
+}
+
+// GetLocation returns the value of Location.
+func (s *EmailBroadcastSeriesResourceHeaders) GetLocation() string {
+	return s.Location
+}
+
+// GetResponse returns the value of Response.
+func (s *EmailBroadcastSeriesResourceHeaders) GetResponse() EmailBroadcastSeriesResource {
+	return s.Response
+}
+
+// SetETag sets the value of ETag.
+func (s *EmailBroadcastSeriesResourceHeaders) SetETag(val string) {
+	s.ETag = val
+}
+
+// SetLocation sets the value of Location.
+func (s *EmailBroadcastSeriesResourceHeaders) SetLocation(val string) {
+	s.Location = val
+}
+
+// SetResponse sets the value of Response.
+func (s *EmailBroadcastSeriesResourceHeaders) SetResponse(val EmailBroadcastSeriesResource) {
+	s.Response = val
+}
+
+// A version of an email series.
+// Ref: #/components/schemas/EmailBroadcastSeriesVersion
+type EmailBroadcastSeriesVersion struct {
+	// When it sends, in the Workspace time zone.
+	Schedule BroadcastSeriesSchedule `json:"schedule"`
+	// The feed its issues are made of: RSS, Atom or JSON Feed, at https. Whoever controls it controls the
+	// text and the links of the next issue. Null while none is chosen, which Publish refuses.
+	FeedURL NilBroadcastSeriesFeedURL `json:"feedUrl"`
+	// The most items one issue carries: the newest of the items the series has not seen. Every new item is
+	// seen once the issue is made, also one over the limit.
+	MaxItems BroadcastSeriesMaxItems `json:"maxItems"`
+	// The segment its issues go to; all contacts is a segment whose condition is empty. Null while none is
+	// chosen, which Publish refuses. Publish pins the segment's latest version, and every issue goes to
+	// that one.
+	SegmentID NilEntityID `json:"segmentId"`
+	// The topic its issues belong to (ADR 0276); null for none. An opt-out of it stops its issues, and an
+	// opt-out of all broadcasts stops them either way.
+	TopicID NilEntityID `json:"topicId"`
+	// The Integration its issues go through, of the series' Channel; null is the Channel's default.
+	IntegrationID NilEntityID `json:"integrationId"`
+	// The version of its segment the series pinned when this version was published (ADR 0316), which every
+	// issue goes to. Null in a draft, which pins when it is published.
+	SegmentVersion NilVersionNumber `json:"segmentVersion"`
+	// The address its issues are sent from; null is the integration's default.
+	FromEmail NilEmailAddress `json:"fromEmail"`
+	// What each issue says.
+	Content EmailBroadcastSeriesContent `json:"content"`
+}
+
+// GetSchedule returns the value of Schedule.
+func (s *EmailBroadcastSeriesVersion) GetSchedule() BroadcastSeriesSchedule {
+	return s.Schedule
+}
+
+// GetFeedURL returns the value of FeedURL.
+func (s *EmailBroadcastSeriesVersion) GetFeedURL() NilBroadcastSeriesFeedURL {
+	return s.FeedURL
+}
+
+// GetMaxItems returns the value of MaxItems.
+func (s *EmailBroadcastSeriesVersion) GetMaxItems() BroadcastSeriesMaxItems {
+	return s.MaxItems
+}
+
+// GetSegmentID returns the value of SegmentID.
+func (s *EmailBroadcastSeriesVersion) GetSegmentID() NilEntityID {
+	return s.SegmentID
+}
+
+// GetTopicID returns the value of TopicID.
+func (s *EmailBroadcastSeriesVersion) GetTopicID() NilEntityID {
+	return s.TopicID
+}
+
+// GetIntegrationID returns the value of IntegrationID.
+func (s *EmailBroadcastSeriesVersion) GetIntegrationID() NilEntityID {
+	return s.IntegrationID
+}
+
+// GetSegmentVersion returns the value of SegmentVersion.
+func (s *EmailBroadcastSeriesVersion) GetSegmentVersion() NilVersionNumber {
+	return s.SegmentVersion
+}
+
+// GetFromEmail returns the value of FromEmail.
+func (s *EmailBroadcastSeriesVersion) GetFromEmail() NilEmailAddress {
+	return s.FromEmail
+}
+
+// GetContent returns the value of Content.
+func (s *EmailBroadcastSeriesVersion) GetContent() EmailBroadcastSeriesContent {
+	return s.Content
+}
+
+// SetSchedule sets the value of Schedule.
+func (s *EmailBroadcastSeriesVersion) SetSchedule(val BroadcastSeriesSchedule) {
+	s.Schedule = val
+}
+
+// SetFeedURL sets the value of FeedURL.
+func (s *EmailBroadcastSeriesVersion) SetFeedURL(val NilBroadcastSeriesFeedURL) {
+	s.FeedURL = val
+}
+
+// SetMaxItems sets the value of MaxItems.
+func (s *EmailBroadcastSeriesVersion) SetMaxItems(val BroadcastSeriesMaxItems) {
+	s.MaxItems = val
+}
+
+// SetSegmentID sets the value of SegmentID.
+func (s *EmailBroadcastSeriesVersion) SetSegmentID(val NilEntityID) {
+	s.SegmentID = val
+}
+
+// SetTopicID sets the value of TopicID.
+func (s *EmailBroadcastSeriesVersion) SetTopicID(val NilEntityID) {
+	s.TopicID = val
+}
+
+// SetIntegrationID sets the value of IntegrationID.
+func (s *EmailBroadcastSeriesVersion) SetIntegrationID(val NilEntityID) {
+	s.IntegrationID = val
+}
+
+// SetSegmentVersion sets the value of SegmentVersion.
+func (s *EmailBroadcastSeriesVersion) SetSegmentVersion(val NilVersionNumber) {
+	s.SegmentVersion = val
+}
+
+// SetFromEmail sets the value of FromEmail.
+func (s *EmailBroadcastSeriesVersion) SetFromEmail(val NilEmailAddress) {
+	s.FromEmail = val
+}
+
+// SetContent sets the value of Content.
+func (s *EmailBroadcastSeriesVersion) SetContent(val EmailBroadcastSeriesContent) {
+	s.Content = val
 }
 
 // A Variant of an Email Broadcast as stored: Email's content (ADR 0152).
@@ -45133,6 +46670,270 @@ func (o NilBroadcastSchedule) Ptr() *BroadcastSchedule {
 	return &v
 }
 
+// NewNilBroadcastSeriesDayOfMonth returns new NilBroadcastSeriesDayOfMonth with value set to v.
+func NewNilBroadcastSeriesDayOfMonth(v BroadcastSeriesDayOfMonth) NilBroadcastSeriesDayOfMonth {
+	return NilBroadcastSeriesDayOfMonth{
+		Value: v,
+	}
+}
+
+// NilBroadcastSeriesDayOfMonth is nullable BroadcastSeriesDayOfMonth.
+type NilBroadcastSeriesDayOfMonth struct {
+	Value BroadcastSeriesDayOfMonth
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilBroadcastSeriesDayOfMonth) SetTo(v BroadcastSeriesDayOfMonth) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilBroadcastSeriesDayOfMonth) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilBroadcastSeriesDayOfMonth) SetToNull() {
+	o.Null = true
+	var v BroadcastSeriesDayOfMonth
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilBroadcastSeriesDayOfMonth) Get() (v BroadcastSeriesDayOfMonth, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilBroadcastSeriesDayOfMonth) Or(d BroadcastSeriesDayOfMonth) BroadcastSeriesDayOfMonth {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilBroadcastSeriesDayOfMonthFromPtr returns new NilBroadcastSeriesDayOfMonth with value set to *v.
+//
+// A nil v is null.
+func NewNilBroadcastSeriesDayOfMonthFromPtr(v *BroadcastSeriesDayOfMonth) NilBroadcastSeriesDayOfMonth {
+	if v == nil {
+		return NilBroadcastSeriesDayOfMonth{
+			Null: true,
+		}
+	}
+	return NewNilBroadcastSeriesDayOfMonth(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilBroadcastSeriesDayOfMonth) Ptr() *BroadcastSeriesDayOfMonth {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilBroadcastSeriesFeedURL returns new NilBroadcastSeriesFeedURL with value set to v.
+func NewNilBroadcastSeriesFeedURL(v BroadcastSeriesFeedURL) NilBroadcastSeriesFeedURL {
+	return NilBroadcastSeriesFeedURL{
+		Value: v,
+	}
+}
+
+// NilBroadcastSeriesFeedURL is nullable BroadcastSeriesFeedURL.
+type NilBroadcastSeriesFeedURL struct {
+	Value BroadcastSeriesFeedURL
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilBroadcastSeriesFeedURL) SetTo(v BroadcastSeriesFeedURL) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilBroadcastSeriesFeedURL) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilBroadcastSeriesFeedURL) SetToNull() {
+	o.Null = true
+	var v BroadcastSeriesFeedURL
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilBroadcastSeriesFeedURL) Get() (v BroadcastSeriesFeedURL, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilBroadcastSeriesFeedURL) Or(d BroadcastSeriesFeedURL) BroadcastSeriesFeedURL {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilBroadcastSeriesFeedURLFromPtr returns new NilBroadcastSeriesFeedURL with value set to *v.
+//
+// A nil v is null.
+func NewNilBroadcastSeriesFeedURLFromPtr(v *BroadcastSeriesFeedURL) NilBroadcastSeriesFeedURL {
+	if v == nil {
+		return NilBroadcastSeriesFeedURL{
+			Null: true,
+		}
+	}
+	return NewNilBroadcastSeriesFeedURL(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilBroadcastSeriesFeedURL) Ptr() *BroadcastSeriesFeedURL {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilBroadcastSeriesSkipReason returns new NilBroadcastSeriesSkipReason with value set to v.
+func NewNilBroadcastSeriesSkipReason(v BroadcastSeriesSkipReason) NilBroadcastSeriesSkipReason {
+	return NilBroadcastSeriesSkipReason{
+		Value: v,
+	}
+}
+
+// NilBroadcastSeriesSkipReason is nullable BroadcastSeriesSkipReason.
+type NilBroadcastSeriesSkipReason struct {
+	Value BroadcastSeriesSkipReason
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilBroadcastSeriesSkipReason) SetTo(v BroadcastSeriesSkipReason) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilBroadcastSeriesSkipReason) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilBroadcastSeriesSkipReason) SetToNull() {
+	o.Null = true
+	var v BroadcastSeriesSkipReason
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilBroadcastSeriesSkipReason) Get() (v BroadcastSeriesSkipReason, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilBroadcastSeriesSkipReason) Or(d BroadcastSeriesSkipReason) BroadcastSeriesSkipReason {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilBroadcastSeriesSkipReasonFromPtr returns new NilBroadcastSeriesSkipReason with value set to *v.
+//
+// A nil v is null.
+func NewNilBroadcastSeriesSkipReasonFromPtr(v *BroadcastSeriesSkipReason) NilBroadcastSeriesSkipReason {
+	if v == nil {
+		return NilBroadcastSeriesSkipReason{
+			Null: true,
+		}
+	}
+	return NewNilBroadcastSeriesSkipReason(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilBroadcastSeriesSkipReason) Ptr() *BroadcastSeriesSkipReason {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilBroadcastSummary returns new NilBroadcastSummary with value set to v.
+func NewNilBroadcastSummary(v BroadcastSummary) NilBroadcastSummary {
+	return NilBroadcastSummary{
+		Value: v,
+	}
+}
+
+// NilBroadcastSummary is nullable BroadcastSummary.
+type NilBroadcastSummary struct {
+	Value BroadcastSummary
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilBroadcastSummary) SetTo(v BroadcastSummary) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilBroadcastSummary) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilBroadcastSummary) SetToNull() {
+	o.Null = true
+	var v BroadcastSummary
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilBroadcastSummary) Get() (v BroadcastSummary, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilBroadcastSummary) Or(d BroadcastSummary) BroadcastSummary {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilBroadcastSummaryFromPtr returns new NilBroadcastSummary with value set to *v.
+//
+// A nil v is null.
+func NewNilBroadcastSummaryFromPtr(v *BroadcastSummary) NilBroadcastSummary {
+	if v == nil {
+		return NilBroadcastSummary{
+			Null: true,
+		}
+	}
+	return NewNilBroadcastSummary(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilBroadcastSummary) Ptr() *BroadcastSummary {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewNilCampaignOverlap returns new NilCampaignOverlap with value set to v.
 func NewNilCampaignOverlap(v CampaignOverlap) NilCampaignOverlap {
 	return NilCampaignOverlap{
@@ -46248,6 +48049,72 @@ func NewNilEmailAddressFromPtr(v *EmailAddress) NilEmailAddress {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is null.
 func (o NilEmailAddress) Ptr() *EmailAddress {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilEmailBroadcastSeriesVersion returns new NilEmailBroadcastSeriesVersion with value set to v.
+func NewNilEmailBroadcastSeriesVersion(v EmailBroadcastSeriesVersion) NilEmailBroadcastSeriesVersion {
+	return NilEmailBroadcastSeriesVersion{
+		Value: v,
+	}
+}
+
+// NilEmailBroadcastSeriesVersion is nullable EmailBroadcastSeriesVersion.
+type NilEmailBroadcastSeriesVersion struct {
+	Value EmailBroadcastSeriesVersion
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilEmailBroadcastSeriesVersion) SetTo(v EmailBroadcastSeriesVersion) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilEmailBroadcastSeriesVersion) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilEmailBroadcastSeriesVersion) SetToNull() {
+	o.Null = true
+	var v EmailBroadcastSeriesVersion
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilEmailBroadcastSeriesVersion) Get() (v EmailBroadcastSeriesVersion, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilEmailBroadcastSeriesVersion) Or(d EmailBroadcastSeriesVersion) EmailBroadcastSeriesVersion {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilEmailBroadcastSeriesVersionFromPtr returns new NilEmailBroadcastSeriesVersion with value set to *v.
+//
+// A nil v is null.
+func NewNilEmailBroadcastSeriesVersionFromPtr(v *EmailBroadcastSeriesVersion) NilEmailBroadcastSeriesVersion {
+	if v == nil {
+		return NilEmailBroadcastSeriesVersion{
+			Null: true,
+		}
+	}
+	return NewNilEmailBroadcastSeriesVersion(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilEmailBroadcastSeriesVersion) Ptr() *EmailBroadcastSeriesVersion {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -48169,6 +50036,72 @@ func (o NilRuleVersion) Ptr() *RuleVersion {
 	return &v
 }
 
+// NewNilSMSBroadcastSeriesVersion returns new NilSMSBroadcastSeriesVersion with value set to v.
+func NewNilSMSBroadcastSeriesVersion(v SMSBroadcastSeriesVersion) NilSMSBroadcastSeriesVersion {
+	return NilSMSBroadcastSeriesVersion{
+		Value: v,
+	}
+}
+
+// NilSMSBroadcastSeriesVersion is nullable SMSBroadcastSeriesVersion.
+type NilSMSBroadcastSeriesVersion struct {
+	Value SMSBroadcastSeriesVersion
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilSMSBroadcastSeriesVersion) SetTo(v SMSBroadcastSeriesVersion) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilSMSBroadcastSeriesVersion) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilSMSBroadcastSeriesVersion) SetToNull() {
+	o.Null = true
+	var v SMSBroadcastSeriesVersion
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilSMSBroadcastSeriesVersion) Get() (v SMSBroadcastSeriesVersion, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilSMSBroadcastSeriesVersion) Or(d SMSBroadcastSeriesVersion) SMSBroadcastSeriesVersion {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilSMSBroadcastSeriesVersionFromPtr returns new NilSMSBroadcastSeriesVersion with value set to *v.
+//
+// A nil v is null.
+func NewNilSMSBroadcastSeriesVersionFromPtr(v *SMSBroadcastSeriesVersion) NilSMSBroadcastSeriesVersion {
+	if v == nil {
+		return NilSMSBroadcastSeriesVersion{
+			Null: true,
+		}
+	}
+	return NewNilSMSBroadcastSeriesVersion(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilSMSBroadcastSeriesVersion) Ptr() *SMSBroadcastSeriesVersion {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewNilSegmentRef returns new NilSegmentRef with value set to v.
 func NewNilSegmentRef(v SegmentRef) NilSegmentRef {
 	return NilSegmentRef{
@@ -48961,6 +50894,72 @@ func (o NilSyncRunErrorCode) Ptr() *SyncRunErrorCode {
 	return &v
 }
 
+// NewNilTelegramBroadcastSeriesVersion returns new NilTelegramBroadcastSeriesVersion with value set to v.
+func NewNilTelegramBroadcastSeriesVersion(v TelegramBroadcastSeriesVersion) NilTelegramBroadcastSeriesVersion {
+	return NilTelegramBroadcastSeriesVersion{
+		Value: v,
+	}
+}
+
+// NilTelegramBroadcastSeriesVersion is nullable TelegramBroadcastSeriesVersion.
+type NilTelegramBroadcastSeriesVersion struct {
+	Value TelegramBroadcastSeriesVersion
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilTelegramBroadcastSeriesVersion) SetTo(v TelegramBroadcastSeriesVersion) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilTelegramBroadcastSeriesVersion) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilTelegramBroadcastSeriesVersion) SetToNull() {
+	o.Null = true
+	var v TelegramBroadcastSeriesVersion
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilTelegramBroadcastSeriesVersion) Get() (v TelegramBroadcastSeriesVersion, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilTelegramBroadcastSeriesVersion) Or(d TelegramBroadcastSeriesVersion) TelegramBroadcastSeriesVersion {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilTelegramBroadcastSeriesVersionFromPtr returns new NilTelegramBroadcastSeriesVersion with value set to *v.
+//
+// A nil v is null.
+func NewNilTelegramBroadcastSeriesVersionFromPtr(v *TelegramBroadcastSeriesVersion) NilTelegramBroadcastSeriesVersion {
+	if v == nil {
+		return NilTelegramBroadcastSeriesVersion{
+			Null: true,
+		}
+	}
+	return NewNilTelegramBroadcastSeriesVersion(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilTelegramBroadcastSeriesVersion) Ptr() *TelegramBroadcastSeriesVersion {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewNilTimeZoneName returns new NilTimeZoneName with value set to v.
 func NewNilTimeZoneName(v TimeZoneName) NilTimeZoneName {
 	return NilTimeZoneName{
@@ -49284,6 +51283,72 @@ func NewNilWarehouseFeedStartOverReasonFromPtr(v *WarehouseFeedStartOverReason) 
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is null.
 func (o NilWarehouseFeedStartOverReason) Ptr() *WarehouseFeedStartOverReason {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilWhatsAppBroadcastSeriesVersion returns new NilWhatsAppBroadcastSeriesVersion with value set to v.
+func NewNilWhatsAppBroadcastSeriesVersion(v WhatsAppBroadcastSeriesVersion) NilWhatsAppBroadcastSeriesVersion {
+	return NilWhatsAppBroadcastSeriesVersion{
+		Value: v,
+	}
+}
+
+// NilWhatsAppBroadcastSeriesVersion is nullable WhatsAppBroadcastSeriesVersion.
+type NilWhatsAppBroadcastSeriesVersion struct {
+	Value WhatsAppBroadcastSeriesVersion
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilWhatsAppBroadcastSeriesVersion) SetTo(v WhatsAppBroadcastSeriesVersion) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilWhatsAppBroadcastSeriesVersion) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilWhatsAppBroadcastSeriesVersion) SetToNull() {
+	o.Null = true
+	var v WhatsAppBroadcastSeriesVersion
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilWhatsAppBroadcastSeriesVersion) Get() (v WhatsAppBroadcastSeriesVersion, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilWhatsAppBroadcastSeriesVersion) Or(d WhatsAppBroadcastSeriesVersion) WhatsAppBroadcastSeriesVersion {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilWhatsAppBroadcastSeriesVersionFromPtr returns new NilWhatsAppBroadcastSeriesVersion with value set to *v.
+//
+// A nil v is null.
+func NewNilWhatsAppBroadcastSeriesVersionFromPtr(v *WhatsAppBroadcastSeriesVersion) NilWhatsAppBroadcastSeriesVersion {
+	if v == nil {
+		return NilWhatsAppBroadcastSeriesVersion{
+			Null: true,
+		}
+	}
+	return NewNilWhatsAppBroadcastSeriesVersion(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilWhatsAppBroadcastSeriesVersion) Ptr() *WhatsAppBroadcastSeriesVersion {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -52407,6 +54472,71 @@ func (o OptEmailAddress) Ptr() *EmailAddress {
 	return &v
 }
 
+// NewOptEmailBroadcastSeriesDefinitionInput returns new OptEmailBroadcastSeriesDefinitionInput with value set to v.
+func NewOptEmailBroadcastSeriesDefinitionInput(v EmailBroadcastSeriesDefinitionInput) OptEmailBroadcastSeriesDefinitionInput {
+	return OptEmailBroadcastSeriesDefinitionInput{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptEmailBroadcastSeriesDefinitionInput is optional EmailBroadcastSeriesDefinitionInput.
+type OptEmailBroadcastSeriesDefinitionInput struct {
+	Value EmailBroadcastSeriesDefinitionInput
+	Set   bool
+}
+
+// IsSet returns true if OptEmailBroadcastSeriesDefinitionInput was set.
+func (o OptEmailBroadcastSeriesDefinitionInput) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptEmailBroadcastSeriesDefinitionInput) Reset() {
+	var v EmailBroadcastSeriesDefinitionInput
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptEmailBroadcastSeriesDefinitionInput) SetTo(v EmailBroadcastSeriesDefinitionInput) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptEmailBroadcastSeriesDefinitionInput) Get() (v EmailBroadcastSeriesDefinitionInput, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptEmailBroadcastSeriesDefinitionInput) Or(d EmailBroadcastSeriesDefinitionInput) EmailBroadcastSeriesDefinitionInput {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptEmailBroadcastSeriesDefinitionInputFromPtr returns new OptEmailBroadcastSeriesDefinitionInput with value set to *v.
+//
+// A nil v is not set.
+func NewOptEmailBroadcastSeriesDefinitionInputFromPtr(v *EmailBroadcastSeriesDefinitionInput) OptEmailBroadcastSeriesDefinitionInput {
+	if v == nil {
+		return OptEmailBroadcastSeriesDefinitionInput{}
+	}
+	return NewOptEmailBroadcastSeriesDefinitionInput(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptEmailBroadcastSeriesDefinitionInput) Ptr() *EmailBroadcastSeriesDefinitionInput {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptEngagementTrackingObservationInput returns new OptEngagementTrackingObservationInput with value set to v.
 func NewOptEngagementTrackingObservationInput(v EngagementTrackingObservationInput) OptEngagementTrackingObservationInput {
 	return OptEngagementTrackingObservationInput{
@@ -54558,6 +56688,97 @@ func NewOptNilAdSpendCountFromPtr(v *AdSpendCount) OptNilAdSpendCount {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set or is null.
 func (o OptNilAdSpendCount) Ptr() *AdSpendCount {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptNilBroadcastSeriesFeedURL returns new OptNilBroadcastSeriesFeedURL with value set to v.
+func NewOptNilBroadcastSeriesFeedURL(v BroadcastSeriesFeedURL) OptNilBroadcastSeriesFeedURL {
+	return OptNilBroadcastSeriesFeedURL{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNilBroadcastSeriesFeedURL is optional nullable BroadcastSeriesFeedURL.
+type OptNilBroadcastSeriesFeedURL struct {
+	Value BroadcastSeriesFeedURL
+	Set   bool
+	Null  bool
+}
+
+// IsSet returns true if OptNilBroadcastSeriesFeedURL was set.
+func (o OptNilBroadcastSeriesFeedURL) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNilBroadcastSeriesFeedURL) Reset() {
+	var v BroadcastSeriesFeedURL
+	o.Value = v
+	o.Set = false
+	o.Null = false
+}
+
+// SetTo sets value to v.
+func (o *OptNilBroadcastSeriesFeedURL) SetTo(v BroadcastSeriesFeedURL) {
+	o.Set = true
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o OptNilBroadcastSeriesFeedURL) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *OptNilBroadcastSeriesFeedURL) SetToNull() {
+	o.Set = true
+	o.Null = true
+	var v BroadcastSeriesFeedURL
+	o.Value = v
+}
+
+// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
+func (o OptNilBroadcastSeriesFeedURL) IsEmpty() bool {
+	return !o.Set && !o.Null
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNilBroadcastSeriesFeedURL) Get() (v BroadcastSeriesFeedURL, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNilBroadcastSeriesFeedURL) Or(d BroadcastSeriesFeedURL) BroadcastSeriesFeedURL {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptNilBroadcastSeriesFeedURLFromPtr returns new OptNilBroadcastSeriesFeedURL with value set to *v.
+//
+// A nil v is an explicit null: the result is set and null. Use the zero
+// OptNilBroadcastSeriesFeedURL for a value omitted from the payload.
+func NewOptNilBroadcastSeriesFeedURLFromPtr(v *BroadcastSeriesFeedURL) OptNilBroadcastSeriesFeedURL {
+	if v == nil {
+		return OptNilBroadcastSeriesFeedURL{
+			Set:  true,
+			Null: true,
+		}
+	}
+	return NewOptNilBroadcastSeriesFeedURL(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set or is null.
+func (o OptNilBroadcastSeriesFeedURL) Ptr() *BroadcastSeriesFeedURL {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -57718,6 +59939,71 @@ func (o OptRuleConditionInput) Ptr() *RuleConditionInput {
 	return &v
 }
 
+// NewOptSMSBroadcastSeriesDefinitionInput returns new OptSMSBroadcastSeriesDefinitionInput with value set to v.
+func NewOptSMSBroadcastSeriesDefinitionInput(v SMSBroadcastSeriesDefinitionInput) OptSMSBroadcastSeriesDefinitionInput {
+	return OptSMSBroadcastSeriesDefinitionInput{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSMSBroadcastSeriesDefinitionInput is optional SMSBroadcastSeriesDefinitionInput.
+type OptSMSBroadcastSeriesDefinitionInput struct {
+	Value SMSBroadcastSeriesDefinitionInput
+	Set   bool
+}
+
+// IsSet returns true if OptSMSBroadcastSeriesDefinitionInput was set.
+func (o OptSMSBroadcastSeriesDefinitionInput) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSMSBroadcastSeriesDefinitionInput) Reset() {
+	var v SMSBroadcastSeriesDefinitionInput
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSMSBroadcastSeriesDefinitionInput) SetTo(v SMSBroadcastSeriesDefinitionInput) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSMSBroadcastSeriesDefinitionInput) Get() (v SMSBroadcastSeriesDefinitionInput, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSMSBroadcastSeriesDefinitionInput) Or(d SMSBroadcastSeriesDefinitionInput) SMSBroadcastSeriesDefinitionInput {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptSMSBroadcastSeriesDefinitionInputFromPtr returns new OptSMSBroadcastSeriesDefinitionInput with value set to *v.
+//
+// A nil v is not set.
+func NewOptSMSBroadcastSeriesDefinitionInputFromPtr(v *SMSBroadcastSeriesDefinitionInput) OptSMSBroadcastSeriesDefinitionInput {
+	if v == nil {
+		return OptSMSBroadcastSeriesDefinitionInput{}
+	}
+	return NewOptSMSBroadcastSeriesDefinitionInput(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptSMSBroadcastSeriesDefinitionInput) Ptr() *SMSBroadcastSeriesDefinitionInput {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptSegmentConditionInput returns new OptSegmentConditionInput with value set to v.
 func NewOptSegmentConditionInput(v SegmentConditionInput) OptSegmentConditionInput {
 	return OptSegmentConditionInput{
@@ -58693,6 +60979,71 @@ func (o OptSyncRunSkippedRecord) Ptr() *SyncRunSkippedRecord {
 	return &v
 }
 
+// NewOptTelegramBroadcastSeriesDefinitionInput returns new OptTelegramBroadcastSeriesDefinitionInput with value set to v.
+func NewOptTelegramBroadcastSeriesDefinitionInput(v TelegramBroadcastSeriesDefinitionInput) OptTelegramBroadcastSeriesDefinitionInput {
+	return OptTelegramBroadcastSeriesDefinitionInput{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptTelegramBroadcastSeriesDefinitionInput is optional TelegramBroadcastSeriesDefinitionInput.
+type OptTelegramBroadcastSeriesDefinitionInput struct {
+	Value TelegramBroadcastSeriesDefinitionInput
+	Set   bool
+}
+
+// IsSet returns true if OptTelegramBroadcastSeriesDefinitionInput was set.
+func (o OptTelegramBroadcastSeriesDefinitionInput) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptTelegramBroadcastSeriesDefinitionInput) Reset() {
+	var v TelegramBroadcastSeriesDefinitionInput
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptTelegramBroadcastSeriesDefinitionInput) SetTo(v TelegramBroadcastSeriesDefinitionInput) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptTelegramBroadcastSeriesDefinitionInput) Get() (v TelegramBroadcastSeriesDefinitionInput, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptTelegramBroadcastSeriesDefinitionInput) Or(d TelegramBroadcastSeriesDefinitionInput) TelegramBroadcastSeriesDefinitionInput {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptTelegramBroadcastSeriesDefinitionInputFromPtr returns new OptTelegramBroadcastSeriesDefinitionInput with value set to *v.
+//
+// A nil v is not set.
+func NewOptTelegramBroadcastSeriesDefinitionInputFromPtr(v *TelegramBroadcastSeriesDefinitionInput) OptTelegramBroadcastSeriesDefinitionInput {
+	if v == nil {
+		return OptTelegramBroadcastSeriesDefinitionInput{}
+	}
+	return NewOptTelegramBroadcastSeriesDefinitionInput(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptTelegramBroadcastSeriesDefinitionInput) Ptr() *TelegramBroadcastSeriesDefinitionInput {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptTimestamp returns new OptTimestamp with value set to v.
 func NewOptTimestamp(v Timestamp) OptTimestamp {
 	return OptTimestamp{
@@ -59336,6 +61687,71 @@ func NewOptWebhookFailureFromPtr(v *WebhookFailure) OptWebhookFailure {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
 func (o OptWebhookFailure) Ptr() *WebhookFailure {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptWhatsAppBroadcastSeriesDefinitionInput returns new OptWhatsAppBroadcastSeriesDefinitionInput with value set to v.
+func NewOptWhatsAppBroadcastSeriesDefinitionInput(v WhatsAppBroadcastSeriesDefinitionInput) OptWhatsAppBroadcastSeriesDefinitionInput {
+	return OptWhatsAppBroadcastSeriesDefinitionInput{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptWhatsAppBroadcastSeriesDefinitionInput is optional WhatsAppBroadcastSeriesDefinitionInput.
+type OptWhatsAppBroadcastSeriesDefinitionInput struct {
+	Value WhatsAppBroadcastSeriesDefinitionInput
+	Set   bool
+}
+
+// IsSet returns true if OptWhatsAppBroadcastSeriesDefinitionInput was set.
+func (o OptWhatsAppBroadcastSeriesDefinitionInput) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptWhatsAppBroadcastSeriesDefinitionInput) Reset() {
+	var v WhatsAppBroadcastSeriesDefinitionInput
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptWhatsAppBroadcastSeriesDefinitionInput) SetTo(v WhatsAppBroadcastSeriesDefinitionInput) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptWhatsAppBroadcastSeriesDefinitionInput) Get() (v WhatsAppBroadcastSeriesDefinitionInput, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptWhatsAppBroadcastSeriesDefinitionInput) Or(d WhatsAppBroadcastSeriesDefinitionInput) WhatsAppBroadcastSeriesDefinitionInput {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptWhatsAppBroadcastSeriesDefinitionInputFromPtr returns new OptWhatsAppBroadcastSeriesDefinitionInput with value set to *v.
+//
+// A nil v is not set.
+func NewOptWhatsAppBroadcastSeriesDefinitionInputFromPtr(v *WhatsAppBroadcastSeriesDefinitionInput) OptWhatsAppBroadcastSeriesDefinitionInput {
+	if v == nil {
+		return OptWhatsAppBroadcastSeriesDefinitionInput{}
+	}
+	return NewOptWhatsAppBroadcastSeriesDefinitionInput(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptWhatsAppBroadcastSeriesDefinitionInput) Ptr() *WhatsAppBroadcastSeriesDefinitionInput {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -70273,6 +72689,530 @@ func (s *SMSBroadcastResourceHeaders) SetResponse(val SMSBroadcastResource) {
 	s.Response = val
 }
 
+// What a series' issue says on this Channel: a broadcast's content, its feed tags (`feed.list`,
+// `feed.count`, `feed.items`) filled by each issue.
+// Ref: #/components/schemas/SmsBroadcastSeriesContent
+type SMSBroadcastSeriesContent struct {
+	// The Channel the content is for.
+	Channel SMSBroadcastSeriesContentChannel `json:"channel"`
+	// The text, plain, with Liquid merge tags.
+	Text string `json:"text"`
+	// Whether each link of the text goes out as a short tracked link.
+	LinkTracking bool `json:"linkTracking"`
+}
+
+// GetChannel returns the value of Channel.
+func (s *SMSBroadcastSeriesContent) GetChannel() SMSBroadcastSeriesContentChannel {
+	return s.Channel
+}
+
+// GetText returns the value of Text.
+func (s *SMSBroadcastSeriesContent) GetText() string {
+	return s.Text
+}
+
+// GetLinkTracking returns the value of LinkTracking.
+func (s *SMSBroadcastSeriesContent) GetLinkTracking() bool {
+	return s.LinkTracking
+}
+
+// SetChannel sets the value of Channel.
+func (s *SMSBroadcastSeriesContent) SetChannel(val SMSBroadcastSeriesContentChannel) {
+	s.Channel = val
+}
+
+// SetText sets the value of Text.
+func (s *SMSBroadcastSeriesContent) SetText(val string) {
+	s.Text = val
+}
+
+// SetLinkTracking sets the value of LinkTracking.
+func (s *SMSBroadcastSeriesContent) SetLinkTracking(val bool) {
+	s.LinkTracking = val
+}
+
+// The Channel the content is for.
+type SMSBroadcastSeriesContentChannel string
+
+const (
+	SMSBroadcastSeriesContentChannelSMS SMSBroadcastSeriesContentChannel = "sms"
+)
+
+// AllValues returns all SMSBroadcastSeriesContentChannel values.
+func (SMSBroadcastSeriesContentChannel) AllValues() []SMSBroadcastSeriesContentChannel {
+	return []SMSBroadcastSeriesContentChannel{
+		SMSBroadcastSeriesContentChannelSMS,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SMSBroadcastSeriesContentChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case SMSBroadcastSeriesContentChannelSMS:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SMSBroadcastSeriesContentChannel) UnmarshalText(data []byte) error {
+	switch SMSBroadcastSeriesContentChannel(data) {
+	case SMSBroadcastSeriesContentChannelSMS:
+		*s = SMSBroadcastSeriesContentChannelSMS
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The draft of an SMS series, written whole.
+// Ref: #/components/schemas/SmsBroadcastSeriesDefinitionInput
+type SMSBroadcastSeriesDefinitionInput struct {
+	// When it sends, in the Workspace time zone.
+	Schedule BroadcastSeriesScheduleInput `json:"schedule"`
+	// The feed its issues are made of: RSS, Atom or JSON Feed, at https. Whoever controls it controls the
+	// text and the links of the next issue. Publish refuses a draft without one.
+	FeedURL OptNilBroadcastSeriesFeedURL `json:"feedUrl"`
+	// The most items one issue carries: the newest of the items the series has not seen.
+	MaxItems BroadcastSeriesMaxItems `json:"maxItems"`
+	// The segment its issues go to; Publish refuses a draft without one. A change to an archived segment
+	// is refused with 400; the stored one written again is kept.
+	SegmentID OptNilEntityID `json:"segmentId"`
+	// The topic its issues belong to (ADR 0276); null for none. A change to an unknown or archived topic
+	// is refused with 400.
+	TopicID OptNilEntityID `json:"topicId"`
+	// The Integration its issues go through, of the series' Channel; null is the Channel's default.
+	IntegrationID OptNilEntityID `json:"integrationId"`
+	// What each issue says. The feed's items are `{{ feed.list }}`, the whole list as the Channel shows
+	// it, or `feed.items` one by one.
+	Content SMSBroadcastVariantInput `json:"content"`
+}
+
+// GetSchedule returns the value of Schedule.
+func (s *SMSBroadcastSeriesDefinitionInput) GetSchedule() BroadcastSeriesScheduleInput {
+	return s.Schedule
+}
+
+// GetFeedURL returns the value of FeedURL.
+func (s *SMSBroadcastSeriesDefinitionInput) GetFeedURL() OptNilBroadcastSeriesFeedURL {
+	return s.FeedURL
+}
+
+// GetMaxItems returns the value of MaxItems.
+func (s *SMSBroadcastSeriesDefinitionInput) GetMaxItems() BroadcastSeriesMaxItems {
+	return s.MaxItems
+}
+
+// GetSegmentID returns the value of SegmentID.
+func (s *SMSBroadcastSeriesDefinitionInput) GetSegmentID() OptNilEntityID {
+	return s.SegmentID
+}
+
+// GetTopicID returns the value of TopicID.
+func (s *SMSBroadcastSeriesDefinitionInput) GetTopicID() OptNilEntityID {
+	return s.TopicID
+}
+
+// GetIntegrationID returns the value of IntegrationID.
+func (s *SMSBroadcastSeriesDefinitionInput) GetIntegrationID() OptNilEntityID {
+	return s.IntegrationID
+}
+
+// GetContent returns the value of Content.
+func (s *SMSBroadcastSeriesDefinitionInput) GetContent() SMSBroadcastVariantInput {
+	return s.Content
+}
+
+// SetSchedule sets the value of Schedule.
+func (s *SMSBroadcastSeriesDefinitionInput) SetSchedule(val BroadcastSeriesScheduleInput) {
+	s.Schedule = val
+}
+
+// SetFeedURL sets the value of FeedURL.
+func (s *SMSBroadcastSeriesDefinitionInput) SetFeedURL(val OptNilBroadcastSeriesFeedURL) {
+	s.FeedURL = val
+}
+
+// SetMaxItems sets the value of MaxItems.
+func (s *SMSBroadcastSeriesDefinitionInput) SetMaxItems(val BroadcastSeriesMaxItems) {
+	s.MaxItems = val
+}
+
+// SetSegmentID sets the value of SegmentID.
+func (s *SMSBroadcastSeriesDefinitionInput) SetSegmentID(val OptNilEntityID) {
+	s.SegmentID = val
+}
+
+// SetTopicID sets the value of TopicID.
+func (s *SMSBroadcastSeriesDefinitionInput) SetTopicID(val OptNilEntityID) {
+	s.TopicID = val
+}
+
+// SetIntegrationID sets the value of IntegrationID.
+func (s *SMSBroadcastSeriesDefinitionInput) SetIntegrationID(val OptNilEntityID) {
+	s.IntegrationID = val
+}
+
+// SetContent sets the value of Content.
+func (s *SMSBroadcastSeriesDefinitionInput) SetContent(val SMSBroadcastVariantInput) {
+	s.Content = val
+}
+
+// SMSBroadcastSeriesGetOKHeaders wraps SMSBroadcastSeriesResource with response headers.
+type SMSBroadcastSeriesGetOKHeaders struct {
+	ETag     string
+	Response SMSBroadcastSeriesResource
+}
+
+// GetETag returns the value of ETag.
+func (s *SMSBroadcastSeriesGetOKHeaders) GetETag() string {
+	return s.ETag
+}
+
+// GetResponse returns the value of Response.
+func (s *SMSBroadcastSeriesGetOKHeaders) GetResponse() SMSBroadcastSeriesResource {
+	return s.Response
+}
+
+// SetETag sets the value of ETag.
+func (s *SMSBroadcastSeriesGetOKHeaders) SetETag(val string) {
+	s.ETag = val
+}
+
+// SetResponse sets the value of Response.
+func (s *SMSBroadcastSeriesGetOKHeaders) SetResponse(val SMSBroadcastSeriesResource) {
+	s.Response = val
+}
+
+// An SMS series: a broadcast of a feed's new items at each occurrence of its schedule.
+// Ref: #/components/schemas/SmsBroadcastSeriesResource
+type SMSBroadcastSeriesResource struct {
+	// The Channel its issues are sent on, fixed when it was created.
+	Channel SMSBroadcastSeriesResourceChannel `json:"channel"`
+	// Unique identifier.
+	ID EntityID `json:"id"`
+	// Internal name.
+	Name string `json:"name"`
+	// What its issues are made from now; null until it is first published.
+	Live NilSMSBroadcastSeriesVersion `json:"live"`
+	// Unpublished changes, the one version above live; null when there are none.
+	Draft NilSMSBroadcastSeriesVersion `json:"draft"`
+	// Whether it makes an issue at each occurrence: Publish starts it, Deactivate and Archive stop it.
+	ActivityState BroadcastSeriesActivityState `json:"activityState"`
+	// When its next occurrence comes; null while it is inactive.
+	NextOccurrenceAt NilTimestamp `json:"nextOccurrenceAt"`
+	// Since when its feed cannot be read; null while it can, and while the series is inactive.
+	FeedUnreadableSince NilTimestamp `json:"feedUnreadableSince"`
+	// When it was archived; null while it is kept. An archived series is read-only until it is unarchived.
+	ArchivedAt NilTimestamp `json:"archivedAt"`
+	// The revision of the state this answer shows (ADR 0119): Publish and Revert name it.
+	Revision Revision `json:"revision"`
+	// Creation timestamp.
+	CreatedAt Timestamp `json:"createdAt"`
+	// Last update timestamp.
+	UpdatedAt Timestamp `json:"updatedAt"`
+}
+
+// GetChannel returns the value of Channel.
+func (s *SMSBroadcastSeriesResource) GetChannel() SMSBroadcastSeriesResourceChannel {
+	return s.Channel
+}
+
+// GetID returns the value of ID.
+func (s *SMSBroadcastSeriesResource) GetID() EntityID {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *SMSBroadcastSeriesResource) GetName() string {
+	return s.Name
+}
+
+// GetLive returns the value of Live.
+func (s *SMSBroadcastSeriesResource) GetLive() NilSMSBroadcastSeriesVersion {
+	return s.Live
+}
+
+// GetDraft returns the value of Draft.
+func (s *SMSBroadcastSeriesResource) GetDraft() NilSMSBroadcastSeriesVersion {
+	return s.Draft
+}
+
+// GetActivityState returns the value of ActivityState.
+func (s *SMSBroadcastSeriesResource) GetActivityState() BroadcastSeriesActivityState {
+	return s.ActivityState
+}
+
+// GetNextOccurrenceAt returns the value of NextOccurrenceAt.
+func (s *SMSBroadcastSeriesResource) GetNextOccurrenceAt() NilTimestamp {
+	return s.NextOccurrenceAt
+}
+
+// GetFeedUnreadableSince returns the value of FeedUnreadableSince.
+func (s *SMSBroadcastSeriesResource) GetFeedUnreadableSince() NilTimestamp {
+	return s.FeedUnreadableSince
+}
+
+// GetArchivedAt returns the value of ArchivedAt.
+func (s *SMSBroadcastSeriesResource) GetArchivedAt() NilTimestamp {
+	return s.ArchivedAt
+}
+
+// GetRevision returns the value of Revision.
+func (s *SMSBroadcastSeriesResource) GetRevision() Revision {
+	return s.Revision
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *SMSBroadcastSeriesResource) GetCreatedAt() Timestamp {
+	return s.CreatedAt
+}
+
+// GetUpdatedAt returns the value of UpdatedAt.
+func (s *SMSBroadcastSeriesResource) GetUpdatedAt() Timestamp {
+	return s.UpdatedAt
+}
+
+// SetChannel sets the value of Channel.
+func (s *SMSBroadcastSeriesResource) SetChannel(val SMSBroadcastSeriesResourceChannel) {
+	s.Channel = val
+}
+
+// SetID sets the value of ID.
+func (s *SMSBroadcastSeriesResource) SetID(val EntityID) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *SMSBroadcastSeriesResource) SetName(val string) {
+	s.Name = val
+}
+
+// SetLive sets the value of Live.
+func (s *SMSBroadcastSeriesResource) SetLive(val NilSMSBroadcastSeriesVersion) {
+	s.Live = val
+}
+
+// SetDraft sets the value of Draft.
+func (s *SMSBroadcastSeriesResource) SetDraft(val NilSMSBroadcastSeriesVersion) {
+	s.Draft = val
+}
+
+// SetActivityState sets the value of ActivityState.
+func (s *SMSBroadcastSeriesResource) SetActivityState(val BroadcastSeriesActivityState) {
+	s.ActivityState = val
+}
+
+// SetNextOccurrenceAt sets the value of NextOccurrenceAt.
+func (s *SMSBroadcastSeriesResource) SetNextOccurrenceAt(val NilTimestamp) {
+	s.NextOccurrenceAt = val
+}
+
+// SetFeedUnreadableSince sets the value of FeedUnreadableSince.
+func (s *SMSBroadcastSeriesResource) SetFeedUnreadableSince(val NilTimestamp) {
+	s.FeedUnreadableSince = val
+}
+
+// SetArchivedAt sets the value of ArchivedAt.
+func (s *SMSBroadcastSeriesResource) SetArchivedAt(val NilTimestamp) {
+	s.ArchivedAt = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *SMSBroadcastSeriesResource) SetRevision(val Revision) {
+	s.Revision = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *SMSBroadcastSeriesResource) SetCreatedAt(val Timestamp) {
+	s.CreatedAt = val
+}
+
+// SetUpdatedAt sets the value of UpdatedAt.
+func (s *SMSBroadcastSeriesResource) SetUpdatedAt(val Timestamp) {
+	s.UpdatedAt = val
+}
+
+// The Channel its issues are sent on, fixed when it was created.
+type SMSBroadcastSeriesResourceChannel string
+
+const (
+	SMSBroadcastSeriesResourceChannelSMS SMSBroadcastSeriesResourceChannel = "sms"
+)
+
+// AllValues returns all SMSBroadcastSeriesResourceChannel values.
+func (SMSBroadcastSeriesResourceChannel) AllValues() []SMSBroadcastSeriesResourceChannel {
+	return []SMSBroadcastSeriesResourceChannel{
+		SMSBroadcastSeriesResourceChannelSMS,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SMSBroadcastSeriesResourceChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case SMSBroadcastSeriesResourceChannelSMS:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SMSBroadcastSeriesResourceChannel) UnmarshalText(data []byte) error {
+	switch SMSBroadcastSeriesResourceChannel(data) {
+	case SMSBroadcastSeriesResourceChannelSMS:
+		*s = SMSBroadcastSeriesResourceChannelSMS
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// SMSBroadcastSeriesResourceHeaders wraps SMSBroadcastSeriesResource with response headers.
+type SMSBroadcastSeriesResourceHeaders struct {
+	ETag     string
+	Location string
+	Response SMSBroadcastSeriesResource
+}
+
+// GetETag returns the value of ETag.
+func (s *SMSBroadcastSeriesResourceHeaders) GetETag() string {
+	return s.ETag
+}
+
+// GetLocation returns the value of Location.
+func (s *SMSBroadcastSeriesResourceHeaders) GetLocation() string {
+	return s.Location
+}
+
+// GetResponse returns the value of Response.
+func (s *SMSBroadcastSeriesResourceHeaders) GetResponse() SMSBroadcastSeriesResource {
+	return s.Response
+}
+
+// SetETag sets the value of ETag.
+func (s *SMSBroadcastSeriesResourceHeaders) SetETag(val string) {
+	s.ETag = val
+}
+
+// SetLocation sets the value of Location.
+func (s *SMSBroadcastSeriesResourceHeaders) SetLocation(val string) {
+	s.Location = val
+}
+
+// SetResponse sets the value of Response.
+func (s *SMSBroadcastSeriesResourceHeaders) SetResponse(val SMSBroadcastSeriesResource) {
+	s.Response = val
+}
+
+// A version of an SMS series.
+// Ref: #/components/schemas/SmsBroadcastSeriesVersion
+type SMSBroadcastSeriesVersion struct {
+	// When it sends, in the Workspace time zone.
+	Schedule BroadcastSeriesSchedule `json:"schedule"`
+	// The feed its issues are made of: RSS, Atom or JSON Feed, at https. Whoever controls it controls the
+	// text and the links of the next issue. Null while none is chosen, which Publish refuses.
+	FeedURL NilBroadcastSeriesFeedURL `json:"feedUrl"`
+	// The most items one issue carries: the newest of the items the series has not seen. Every new item is
+	// seen once the issue is made, also one over the limit.
+	MaxItems BroadcastSeriesMaxItems `json:"maxItems"`
+	// The segment its issues go to; all contacts is a segment whose condition is empty. Null while none is
+	// chosen, which Publish refuses. Publish pins the segment's latest version, and every issue goes to
+	// that one.
+	SegmentID NilEntityID `json:"segmentId"`
+	// The topic its issues belong to (ADR 0276); null for none. An opt-out of it stops its issues, and an
+	// opt-out of all broadcasts stops them either way.
+	TopicID NilEntityID `json:"topicId"`
+	// The Integration its issues go through, of the series' Channel; null is the Channel's default.
+	IntegrationID NilEntityID `json:"integrationId"`
+	// The version of its segment the series pinned when this version was published (ADR 0316), which every
+	// issue goes to. Null in a draft, which pins when it is published.
+	SegmentVersion NilVersionNumber `json:"segmentVersion"`
+	// What each issue says.
+	Content SMSBroadcastSeriesContent `json:"content"`
+}
+
+// GetSchedule returns the value of Schedule.
+func (s *SMSBroadcastSeriesVersion) GetSchedule() BroadcastSeriesSchedule {
+	return s.Schedule
+}
+
+// GetFeedURL returns the value of FeedURL.
+func (s *SMSBroadcastSeriesVersion) GetFeedURL() NilBroadcastSeriesFeedURL {
+	return s.FeedURL
+}
+
+// GetMaxItems returns the value of MaxItems.
+func (s *SMSBroadcastSeriesVersion) GetMaxItems() BroadcastSeriesMaxItems {
+	return s.MaxItems
+}
+
+// GetSegmentID returns the value of SegmentID.
+func (s *SMSBroadcastSeriesVersion) GetSegmentID() NilEntityID {
+	return s.SegmentID
+}
+
+// GetTopicID returns the value of TopicID.
+func (s *SMSBroadcastSeriesVersion) GetTopicID() NilEntityID {
+	return s.TopicID
+}
+
+// GetIntegrationID returns the value of IntegrationID.
+func (s *SMSBroadcastSeriesVersion) GetIntegrationID() NilEntityID {
+	return s.IntegrationID
+}
+
+// GetSegmentVersion returns the value of SegmentVersion.
+func (s *SMSBroadcastSeriesVersion) GetSegmentVersion() NilVersionNumber {
+	return s.SegmentVersion
+}
+
+// GetContent returns the value of Content.
+func (s *SMSBroadcastSeriesVersion) GetContent() SMSBroadcastSeriesContent {
+	return s.Content
+}
+
+// SetSchedule sets the value of Schedule.
+func (s *SMSBroadcastSeriesVersion) SetSchedule(val BroadcastSeriesSchedule) {
+	s.Schedule = val
+}
+
+// SetFeedURL sets the value of FeedURL.
+func (s *SMSBroadcastSeriesVersion) SetFeedURL(val NilBroadcastSeriesFeedURL) {
+	s.FeedURL = val
+}
+
+// SetMaxItems sets the value of MaxItems.
+func (s *SMSBroadcastSeriesVersion) SetMaxItems(val BroadcastSeriesMaxItems) {
+	s.MaxItems = val
+}
+
+// SetSegmentID sets the value of SegmentID.
+func (s *SMSBroadcastSeriesVersion) SetSegmentID(val NilEntityID) {
+	s.SegmentID = val
+}
+
+// SetTopicID sets the value of TopicID.
+func (s *SMSBroadcastSeriesVersion) SetTopicID(val NilEntityID) {
+	s.TopicID = val
+}
+
+// SetIntegrationID sets the value of IntegrationID.
+func (s *SMSBroadcastSeriesVersion) SetIntegrationID(val NilEntityID) {
+	s.IntegrationID = val
+}
+
+// SetSegmentVersion sets the value of SegmentVersion.
+func (s *SMSBroadcastSeriesVersion) SetSegmentVersion(val NilVersionNumber) {
+	s.SegmentVersion = val
+}
+
+// SetContent sets the value of Content.
+func (s *SMSBroadcastSeriesVersion) SetContent(val SMSBroadcastSeriesContent) {
+	s.Content = val
+}
+
 // A Variant of an SMS Broadcast as stored: SMS's content (ADR 0152).
 // Ref: #/components/schemas/SmsBroadcastVariant
 type SMSBroadcastVariant struct {
@@ -80393,6 +83333,566 @@ func (s *TelegramBroadcastResourceHeaders) SetResponse(val TelegramBroadcastReso
 	s.Response = val
 }
 
+// What a series' issue says on this Channel: a broadcast's content, its feed tags (`feed.list`,
+// `feed.count`, `feed.items`) filled by each issue.
+// Ref: #/components/schemas/TelegramBroadcastSeriesContent
+type TelegramBroadcastSeriesContent struct {
+	// The Channel the content is for.
+	Channel TelegramBroadcastSeriesContentChannel `json:"channel"`
+	// The message text in Telegram's HTML subset, with Liquid merge tags.
+	Text string `json:"text"`
+	// The https image sent with the message, its caption being the text; null for a text message.
+	ImageURL NilString `json:"imageUrl"`
+	// The link buttons under the message, one per row, in order.
+	Buttons []TelegramButton `json:"buttons"`
+	// Whether a link in the text unfolds a preview.
+	LinkPreview bool `json:"linkPreview"`
+	// The label of the unsubscribe button under the message; null for none.
+	UnsubscribeButton NilString `json:"unsubscribeButton"`
+}
+
+// GetChannel returns the value of Channel.
+func (s *TelegramBroadcastSeriesContent) GetChannel() TelegramBroadcastSeriesContentChannel {
+	return s.Channel
+}
+
+// GetText returns the value of Text.
+func (s *TelegramBroadcastSeriesContent) GetText() string {
+	return s.Text
+}
+
+// GetImageURL returns the value of ImageURL.
+func (s *TelegramBroadcastSeriesContent) GetImageURL() NilString {
+	return s.ImageURL
+}
+
+// GetButtons returns the value of Buttons.
+func (s *TelegramBroadcastSeriesContent) GetButtons() []TelegramButton {
+	return s.Buttons
+}
+
+// GetLinkPreview returns the value of LinkPreview.
+func (s *TelegramBroadcastSeriesContent) GetLinkPreview() bool {
+	return s.LinkPreview
+}
+
+// GetUnsubscribeButton returns the value of UnsubscribeButton.
+func (s *TelegramBroadcastSeriesContent) GetUnsubscribeButton() NilString {
+	return s.UnsubscribeButton
+}
+
+// SetChannel sets the value of Channel.
+func (s *TelegramBroadcastSeriesContent) SetChannel(val TelegramBroadcastSeriesContentChannel) {
+	s.Channel = val
+}
+
+// SetText sets the value of Text.
+func (s *TelegramBroadcastSeriesContent) SetText(val string) {
+	s.Text = val
+}
+
+// SetImageURL sets the value of ImageURL.
+func (s *TelegramBroadcastSeriesContent) SetImageURL(val NilString) {
+	s.ImageURL = val
+}
+
+// SetButtons sets the value of Buttons.
+func (s *TelegramBroadcastSeriesContent) SetButtons(val []TelegramButton) {
+	s.Buttons = val
+}
+
+// SetLinkPreview sets the value of LinkPreview.
+func (s *TelegramBroadcastSeriesContent) SetLinkPreview(val bool) {
+	s.LinkPreview = val
+}
+
+// SetUnsubscribeButton sets the value of UnsubscribeButton.
+func (s *TelegramBroadcastSeriesContent) SetUnsubscribeButton(val NilString) {
+	s.UnsubscribeButton = val
+}
+
+// The Channel the content is for.
+type TelegramBroadcastSeriesContentChannel string
+
+const (
+	TelegramBroadcastSeriesContentChannelTelegram TelegramBroadcastSeriesContentChannel = "telegram"
+)
+
+// AllValues returns all TelegramBroadcastSeriesContentChannel values.
+func (TelegramBroadcastSeriesContentChannel) AllValues() []TelegramBroadcastSeriesContentChannel {
+	return []TelegramBroadcastSeriesContentChannel{
+		TelegramBroadcastSeriesContentChannelTelegram,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s TelegramBroadcastSeriesContentChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case TelegramBroadcastSeriesContentChannelTelegram:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *TelegramBroadcastSeriesContentChannel) UnmarshalText(data []byte) error {
+	switch TelegramBroadcastSeriesContentChannel(data) {
+	case TelegramBroadcastSeriesContentChannelTelegram:
+		*s = TelegramBroadcastSeriesContentChannelTelegram
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The draft of a Telegram series, written whole.
+// Ref: #/components/schemas/TelegramBroadcastSeriesDefinitionInput
+type TelegramBroadcastSeriesDefinitionInput struct {
+	// When it sends, in the Workspace time zone.
+	Schedule BroadcastSeriesScheduleInput `json:"schedule"`
+	// The feed its issues are made of: RSS, Atom or JSON Feed, at https. Whoever controls it controls the
+	// text and the links of the next issue. Publish refuses a draft without one.
+	FeedURL OptNilBroadcastSeriesFeedURL `json:"feedUrl"`
+	// The most items one issue carries: the newest of the items the series has not seen.
+	MaxItems BroadcastSeriesMaxItems `json:"maxItems"`
+	// The segment its issues go to; Publish refuses a draft without one. A change to an archived segment
+	// is refused with 400; the stored one written again is kept.
+	SegmentID OptNilEntityID `json:"segmentId"`
+	// The topic its issues belong to (ADR 0276); null for none. A change to an unknown or archived topic
+	// is refused with 400.
+	TopicID OptNilEntityID `json:"topicId"`
+	// The Integration its issues go through, of the series' Channel; null is the Channel's default.
+	IntegrationID OptNilEntityID `json:"integrationId"`
+	// What each issue says. The feed's items are `{{ feed.list }}`, the whole list as the Channel shows
+	// it, or `feed.items` one by one.
+	Content TelegramBroadcastVariantInput `json:"content"`
+}
+
+// GetSchedule returns the value of Schedule.
+func (s *TelegramBroadcastSeriesDefinitionInput) GetSchedule() BroadcastSeriesScheduleInput {
+	return s.Schedule
+}
+
+// GetFeedURL returns the value of FeedURL.
+func (s *TelegramBroadcastSeriesDefinitionInput) GetFeedURL() OptNilBroadcastSeriesFeedURL {
+	return s.FeedURL
+}
+
+// GetMaxItems returns the value of MaxItems.
+func (s *TelegramBroadcastSeriesDefinitionInput) GetMaxItems() BroadcastSeriesMaxItems {
+	return s.MaxItems
+}
+
+// GetSegmentID returns the value of SegmentID.
+func (s *TelegramBroadcastSeriesDefinitionInput) GetSegmentID() OptNilEntityID {
+	return s.SegmentID
+}
+
+// GetTopicID returns the value of TopicID.
+func (s *TelegramBroadcastSeriesDefinitionInput) GetTopicID() OptNilEntityID {
+	return s.TopicID
+}
+
+// GetIntegrationID returns the value of IntegrationID.
+func (s *TelegramBroadcastSeriesDefinitionInput) GetIntegrationID() OptNilEntityID {
+	return s.IntegrationID
+}
+
+// GetContent returns the value of Content.
+func (s *TelegramBroadcastSeriesDefinitionInput) GetContent() TelegramBroadcastVariantInput {
+	return s.Content
+}
+
+// SetSchedule sets the value of Schedule.
+func (s *TelegramBroadcastSeriesDefinitionInput) SetSchedule(val BroadcastSeriesScheduleInput) {
+	s.Schedule = val
+}
+
+// SetFeedURL sets the value of FeedURL.
+func (s *TelegramBroadcastSeriesDefinitionInput) SetFeedURL(val OptNilBroadcastSeriesFeedURL) {
+	s.FeedURL = val
+}
+
+// SetMaxItems sets the value of MaxItems.
+func (s *TelegramBroadcastSeriesDefinitionInput) SetMaxItems(val BroadcastSeriesMaxItems) {
+	s.MaxItems = val
+}
+
+// SetSegmentID sets the value of SegmentID.
+func (s *TelegramBroadcastSeriesDefinitionInput) SetSegmentID(val OptNilEntityID) {
+	s.SegmentID = val
+}
+
+// SetTopicID sets the value of TopicID.
+func (s *TelegramBroadcastSeriesDefinitionInput) SetTopicID(val OptNilEntityID) {
+	s.TopicID = val
+}
+
+// SetIntegrationID sets the value of IntegrationID.
+func (s *TelegramBroadcastSeriesDefinitionInput) SetIntegrationID(val OptNilEntityID) {
+	s.IntegrationID = val
+}
+
+// SetContent sets the value of Content.
+func (s *TelegramBroadcastSeriesDefinitionInput) SetContent(val TelegramBroadcastVariantInput) {
+	s.Content = val
+}
+
+// TelegramBroadcastSeriesGetOKHeaders wraps TelegramBroadcastSeriesResource with response headers.
+type TelegramBroadcastSeriesGetOKHeaders struct {
+	ETag     string
+	Response TelegramBroadcastSeriesResource
+}
+
+// GetETag returns the value of ETag.
+func (s *TelegramBroadcastSeriesGetOKHeaders) GetETag() string {
+	return s.ETag
+}
+
+// GetResponse returns the value of Response.
+func (s *TelegramBroadcastSeriesGetOKHeaders) GetResponse() TelegramBroadcastSeriesResource {
+	return s.Response
+}
+
+// SetETag sets the value of ETag.
+func (s *TelegramBroadcastSeriesGetOKHeaders) SetETag(val string) {
+	s.ETag = val
+}
+
+// SetResponse sets the value of Response.
+func (s *TelegramBroadcastSeriesGetOKHeaders) SetResponse(val TelegramBroadcastSeriesResource) {
+	s.Response = val
+}
+
+// A Telegram series: a broadcast of a feed's new items at each occurrence of its schedule.
+// Ref: #/components/schemas/TelegramBroadcastSeriesResource
+type TelegramBroadcastSeriesResource struct {
+	// The Channel its issues are sent on, fixed when it was created.
+	Channel TelegramBroadcastSeriesResourceChannel `json:"channel"`
+	// Unique identifier.
+	ID EntityID `json:"id"`
+	// Internal name.
+	Name string `json:"name"`
+	// What its issues are made from now; null until it is first published.
+	Live NilTelegramBroadcastSeriesVersion `json:"live"`
+	// Unpublished changes, the one version above live; null when there are none.
+	Draft NilTelegramBroadcastSeriesVersion `json:"draft"`
+	// Whether it makes an issue at each occurrence: Publish starts it, Deactivate and Archive stop it.
+	ActivityState BroadcastSeriesActivityState `json:"activityState"`
+	// When its next occurrence comes; null while it is inactive.
+	NextOccurrenceAt NilTimestamp `json:"nextOccurrenceAt"`
+	// Since when its feed cannot be read; null while it can, and while the series is inactive.
+	FeedUnreadableSince NilTimestamp `json:"feedUnreadableSince"`
+	// When it was archived; null while it is kept. An archived series is read-only until it is unarchived.
+	ArchivedAt NilTimestamp `json:"archivedAt"`
+	// The revision of the state this answer shows (ADR 0119): Publish and Revert name it.
+	Revision Revision `json:"revision"`
+	// Creation timestamp.
+	CreatedAt Timestamp `json:"createdAt"`
+	// Last update timestamp.
+	UpdatedAt Timestamp `json:"updatedAt"`
+}
+
+// GetChannel returns the value of Channel.
+func (s *TelegramBroadcastSeriesResource) GetChannel() TelegramBroadcastSeriesResourceChannel {
+	return s.Channel
+}
+
+// GetID returns the value of ID.
+func (s *TelegramBroadcastSeriesResource) GetID() EntityID {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *TelegramBroadcastSeriesResource) GetName() string {
+	return s.Name
+}
+
+// GetLive returns the value of Live.
+func (s *TelegramBroadcastSeriesResource) GetLive() NilTelegramBroadcastSeriesVersion {
+	return s.Live
+}
+
+// GetDraft returns the value of Draft.
+func (s *TelegramBroadcastSeriesResource) GetDraft() NilTelegramBroadcastSeriesVersion {
+	return s.Draft
+}
+
+// GetActivityState returns the value of ActivityState.
+func (s *TelegramBroadcastSeriesResource) GetActivityState() BroadcastSeriesActivityState {
+	return s.ActivityState
+}
+
+// GetNextOccurrenceAt returns the value of NextOccurrenceAt.
+func (s *TelegramBroadcastSeriesResource) GetNextOccurrenceAt() NilTimestamp {
+	return s.NextOccurrenceAt
+}
+
+// GetFeedUnreadableSince returns the value of FeedUnreadableSince.
+func (s *TelegramBroadcastSeriesResource) GetFeedUnreadableSince() NilTimestamp {
+	return s.FeedUnreadableSince
+}
+
+// GetArchivedAt returns the value of ArchivedAt.
+func (s *TelegramBroadcastSeriesResource) GetArchivedAt() NilTimestamp {
+	return s.ArchivedAt
+}
+
+// GetRevision returns the value of Revision.
+func (s *TelegramBroadcastSeriesResource) GetRevision() Revision {
+	return s.Revision
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *TelegramBroadcastSeriesResource) GetCreatedAt() Timestamp {
+	return s.CreatedAt
+}
+
+// GetUpdatedAt returns the value of UpdatedAt.
+func (s *TelegramBroadcastSeriesResource) GetUpdatedAt() Timestamp {
+	return s.UpdatedAt
+}
+
+// SetChannel sets the value of Channel.
+func (s *TelegramBroadcastSeriesResource) SetChannel(val TelegramBroadcastSeriesResourceChannel) {
+	s.Channel = val
+}
+
+// SetID sets the value of ID.
+func (s *TelegramBroadcastSeriesResource) SetID(val EntityID) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *TelegramBroadcastSeriesResource) SetName(val string) {
+	s.Name = val
+}
+
+// SetLive sets the value of Live.
+func (s *TelegramBroadcastSeriesResource) SetLive(val NilTelegramBroadcastSeriesVersion) {
+	s.Live = val
+}
+
+// SetDraft sets the value of Draft.
+func (s *TelegramBroadcastSeriesResource) SetDraft(val NilTelegramBroadcastSeriesVersion) {
+	s.Draft = val
+}
+
+// SetActivityState sets the value of ActivityState.
+func (s *TelegramBroadcastSeriesResource) SetActivityState(val BroadcastSeriesActivityState) {
+	s.ActivityState = val
+}
+
+// SetNextOccurrenceAt sets the value of NextOccurrenceAt.
+func (s *TelegramBroadcastSeriesResource) SetNextOccurrenceAt(val NilTimestamp) {
+	s.NextOccurrenceAt = val
+}
+
+// SetFeedUnreadableSince sets the value of FeedUnreadableSince.
+func (s *TelegramBroadcastSeriesResource) SetFeedUnreadableSince(val NilTimestamp) {
+	s.FeedUnreadableSince = val
+}
+
+// SetArchivedAt sets the value of ArchivedAt.
+func (s *TelegramBroadcastSeriesResource) SetArchivedAt(val NilTimestamp) {
+	s.ArchivedAt = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *TelegramBroadcastSeriesResource) SetRevision(val Revision) {
+	s.Revision = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *TelegramBroadcastSeriesResource) SetCreatedAt(val Timestamp) {
+	s.CreatedAt = val
+}
+
+// SetUpdatedAt sets the value of UpdatedAt.
+func (s *TelegramBroadcastSeriesResource) SetUpdatedAt(val Timestamp) {
+	s.UpdatedAt = val
+}
+
+// The Channel its issues are sent on, fixed when it was created.
+type TelegramBroadcastSeriesResourceChannel string
+
+const (
+	TelegramBroadcastSeriesResourceChannelTelegram TelegramBroadcastSeriesResourceChannel = "telegram"
+)
+
+// AllValues returns all TelegramBroadcastSeriesResourceChannel values.
+func (TelegramBroadcastSeriesResourceChannel) AllValues() []TelegramBroadcastSeriesResourceChannel {
+	return []TelegramBroadcastSeriesResourceChannel{
+		TelegramBroadcastSeriesResourceChannelTelegram,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s TelegramBroadcastSeriesResourceChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case TelegramBroadcastSeriesResourceChannelTelegram:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *TelegramBroadcastSeriesResourceChannel) UnmarshalText(data []byte) error {
+	switch TelegramBroadcastSeriesResourceChannel(data) {
+	case TelegramBroadcastSeriesResourceChannelTelegram:
+		*s = TelegramBroadcastSeriesResourceChannelTelegram
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// TelegramBroadcastSeriesResourceHeaders wraps TelegramBroadcastSeriesResource with response headers.
+type TelegramBroadcastSeriesResourceHeaders struct {
+	ETag     string
+	Location string
+	Response TelegramBroadcastSeriesResource
+}
+
+// GetETag returns the value of ETag.
+func (s *TelegramBroadcastSeriesResourceHeaders) GetETag() string {
+	return s.ETag
+}
+
+// GetLocation returns the value of Location.
+func (s *TelegramBroadcastSeriesResourceHeaders) GetLocation() string {
+	return s.Location
+}
+
+// GetResponse returns the value of Response.
+func (s *TelegramBroadcastSeriesResourceHeaders) GetResponse() TelegramBroadcastSeriesResource {
+	return s.Response
+}
+
+// SetETag sets the value of ETag.
+func (s *TelegramBroadcastSeriesResourceHeaders) SetETag(val string) {
+	s.ETag = val
+}
+
+// SetLocation sets the value of Location.
+func (s *TelegramBroadcastSeriesResourceHeaders) SetLocation(val string) {
+	s.Location = val
+}
+
+// SetResponse sets the value of Response.
+func (s *TelegramBroadcastSeriesResourceHeaders) SetResponse(val TelegramBroadcastSeriesResource) {
+	s.Response = val
+}
+
+// A version of a Telegram series.
+// Ref: #/components/schemas/TelegramBroadcastSeriesVersion
+type TelegramBroadcastSeriesVersion struct {
+	// When it sends, in the Workspace time zone.
+	Schedule BroadcastSeriesSchedule `json:"schedule"`
+	// The feed its issues are made of: RSS, Atom or JSON Feed, at https. Whoever controls it controls the
+	// text and the links of the next issue. Null while none is chosen, which Publish refuses.
+	FeedURL NilBroadcastSeriesFeedURL `json:"feedUrl"`
+	// The most items one issue carries: the newest of the items the series has not seen. Every new item is
+	// seen once the issue is made, also one over the limit.
+	MaxItems BroadcastSeriesMaxItems `json:"maxItems"`
+	// The segment its issues go to; all contacts is a segment whose condition is empty. Null while none is
+	// chosen, which Publish refuses. Publish pins the segment's latest version, and every issue goes to
+	// that one.
+	SegmentID NilEntityID `json:"segmentId"`
+	// The topic its issues belong to (ADR 0276); null for none. An opt-out of it stops its issues, and an
+	// opt-out of all broadcasts stops them either way.
+	TopicID NilEntityID `json:"topicId"`
+	// The Integration its issues go through, of the series' Channel; null is the Channel's default.
+	IntegrationID NilEntityID `json:"integrationId"`
+	// The version of its segment the series pinned when this version was published (ADR 0316), which every
+	// issue goes to. Null in a draft, which pins when it is published.
+	SegmentVersion NilVersionNumber `json:"segmentVersion"`
+	// What each issue says.
+	Content TelegramBroadcastSeriesContent `json:"content"`
+}
+
+// GetSchedule returns the value of Schedule.
+func (s *TelegramBroadcastSeriesVersion) GetSchedule() BroadcastSeriesSchedule {
+	return s.Schedule
+}
+
+// GetFeedURL returns the value of FeedURL.
+func (s *TelegramBroadcastSeriesVersion) GetFeedURL() NilBroadcastSeriesFeedURL {
+	return s.FeedURL
+}
+
+// GetMaxItems returns the value of MaxItems.
+func (s *TelegramBroadcastSeriesVersion) GetMaxItems() BroadcastSeriesMaxItems {
+	return s.MaxItems
+}
+
+// GetSegmentID returns the value of SegmentID.
+func (s *TelegramBroadcastSeriesVersion) GetSegmentID() NilEntityID {
+	return s.SegmentID
+}
+
+// GetTopicID returns the value of TopicID.
+func (s *TelegramBroadcastSeriesVersion) GetTopicID() NilEntityID {
+	return s.TopicID
+}
+
+// GetIntegrationID returns the value of IntegrationID.
+func (s *TelegramBroadcastSeriesVersion) GetIntegrationID() NilEntityID {
+	return s.IntegrationID
+}
+
+// GetSegmentVersion returns the value of SegmentVersion.
+func (s *TelegramBroadcastSeriesVersion) GetSegmentVersion() NilVersionNumber {
+	return s.SegmentVersion
+}
+
+// GetContent returns the value of Content.
+func (s *TelegramBroadcastSeriesVersion) GetContent() TelegramBroadcastSeriesContent {
+	return s.Content
+}
+
+// SetSchedule sets the value of Schedule.
+func (s *TelegramBroadcastSeriesVersion) SetSchedule(val BroadcastSeriesSchedule) {
+	s.Schedule = val
+}
+
+// SetFeedURL sets the value of FeedURL.
+func (s *TelegramBroadcastSeriesVersion) SetFeedURL(val NilBroadcastSeriesFeedURL) {
+	s.FeedURL = val
+}
+
+// SetMaxItems sets the value of MaxItems.
+func (s *TelegramBroadcastSeriesVersion) SetMaxItems(val BroadcastSeriesMaxItems) {
+	s.MaxItems = val
+}
+
+// SetSegmentID sets the value of SegmentID.
+func (s *TelegramBroadcastSeriesVersion) SetSegmentID(val NilEntityID) {
+	s.SegmentID = val
+}
+
+// SetTopicID sets the value of TopicID.
+func (s *TelegramBroadcastSeriesVersion) SetTopicID(val NilEntityID) {
+	s.TopicID = val
+}
+
+// SetIntegrationID sets the value of IntegrationID.
+func (s *TelegramBroadcastSeriesVersion) SetIntegrationID(val NilEntityID) {
+	s.IntegrationID = val
+}
+
+// SetSegmentVersion sets the value of SegmentVersion.
+func (s *TelegramBroadcastSeriesVersion) SetSegmentVersion(val NilVersionNumber) {
+	s.SegmentVersion = val
+}
+
+// SetContent sets the value of Content.
+func (s *TelegramBroadcastSeriesVersion) SetContent(val TelegramBroadcastSeriesContent) {
+	s.Content = val
+}
+
 // A Variant of a Telegram Broadcast as stored: Telegram's content (ADR 0152).
 // Ref: #/components/schemas/TelegramBroadcastVariant
 type TelegramBroadcastVariant struct {
@@ -83425,6 +86925,35 @@ func (s *UpdateEmailBroadcastInput) SetVariants(val []UpdateEmailBroadcastVarian
 	s.Variants = val
 }
 
+// Request body for updating an email series: an omitted field keeps its value.
+// Ref: #/components/schemas/UpdateEmailBroadcastSeriesInput
+type UpdateEmailBroadcastSeriesInput struct {
+	// Internal name.
+	Name OptName `json:"name"`
+	// The draft, written whole; what is live is unchanged until Publish.
+	Definition OptEmailBroadcastSeriesDefinitionInput `json:"definition"`
+}
+
+// GetName returns the value of Name.
+func (s *UpdateEmailBroadcastSeriesInput) GetName() OptName {
+	return s.Name
+}
+
+// GetDefinition returns the value of Definition.
+func (s *UpdateEmailBroadcastSeriesInput) GetDefinition() OptEmailBroadcastSeriesDefinitionInput {
+	return s.Definition
+}
+
+// SetName sets the value of Name.
+func (s *UpdateEmailBroadcastSeriesInput) SetName(val OptName) {
+	s.Name = val
+}
+
+// SetDefinition sets the value of Definition.
+func (s *UpdateEmailBroadcastSeriesInput) SetDefinition(val OptEmailBroadcastSeriesDefinitionInput) {
+	s.Definition = val
+}
+
 // The Variant of an email Broadcast as an update writes it: an omitted field keeps its value.
 // Ref: #/components/schemas/UpdateEmailBroadcastVariantInput
 type UpdateEmailBroadcastVariantInput struct {
@@ -83823,6 +87352,35 @@ func (s *UpdateSMSBroadcastInput) SetVariants(val []UpdateSMSBroadcastVariantInp
 	s.Variants = val
 }
 
+// Request body for updating an SMS series: an omitted field keeps its value.
+// Ref: #/components/schemas/UpdateSmsBroadcastSeriesInput
+type UpdateSMSBroadcastSeriesInput struct {
+	// Internal name.
+	Name OptName `json:"name"`
+	// The draft, written whole; what is live is unchanged until Publish.
+	Definition OptSMSBroadcastSeriesDefinitionInput `json:"definition"`
+}
+
+// GetName returns the value of Name.
+func (s *UpdateSMSBroadcastSeriesInput) GetName() OptName {
+	return s.Name
+}
+
+// GetDefinition returns the value of Definition.
+func (s *UpdateSMSBroadcastSeriesInput) GetDefinition() OptSMSBroadcastSeriesDefinitionInput {
+	return s.Definition
+}
+
+// SetName sets the value of Name.
+func (s *UpdateSMSBroadcastSeriesInput) SetName(val OptName) {
+	s.Name = val
+}
+
+// SetDefinition sets the value of Definition.
+func (s *UpdateSMSBroadcastSeriesInput) SetDefinition(val OptSMSBroadcastSeriesDefinitionInput) {
+	s.Definition = val
+}
+
 // The Variant of an SMS Broadcast as an update writes it: an omitted field keeps its value.
 // Ref: #/components/schemas/UpdateSmsBroadcastVariantInput
 type UpdateSMSBroadcastVariantInput struct {
@@ -84079,6 +87637,35 @@ func (s *UpdateTelegramBroadcastInput) SetIntegrationID(val OptNilEntityID) {
 // SetVariants sets the value of Variants.
 func (s *UpdateTelegramBroadcastInput) SetVariants(val []UpdateTelegramBroadcastVariantInput) {
 	s.Variants = val
+}
+
+// Request body for updating a Telegram series: an omitted field keeps its value.
+// Ref: #/components/schemas/UpdateTelegramBroadcastSeriesInput
+type UpdateTelegramBroadcastSeriesInput struct {
+	// Internal name.
+	Name OptName `json:"name"`
+	// The draft, written whole; what is live is unchanged until Publish.
+	Definition OptTelegramBroadcastSeriesDefinitionInput `json:"definition"`
+}
+
+// GetName returns the value of Name.
+func (s *UpdateTelegramBroadcastSeriesInput) GetName() OptName {
+	return s.Name
+}
+
+// GetDefinition returns the value of Definition.
+func (s *UpdateTelegramBroadcastSeriesInput) GetDefinition() OptTelegramBroadcastSeriesDefinitionInput {
+	return s.Definition
+}
+
+// SetName sets the value of Name.
+func (s *UpdateTelegramBroadcastSeriesInput) SetName(val OptName) {
+	s.Name = val
+}
+
+// SetDefinition sets the value of Definition.
+func (s *UpdateTelegramBroadcastSeriesInput) SetDefinition(val OptTelegramBroadcastSeriesDefinitionInput) {
+	s.Definition = val
 }
 
 // The Variant of a Telegram Broadcast as an update writes it: an omitted field keeps its value.
@@ -84475,6 +88062,35 @@ func (s *UpdateWhatsAppBroadcastInput) SetIntegrationID(val OptNilEntityID) {
 // SetVariants sets the value of Variants.
 func (s *UpdateWhatsAppBroadcastInput) SetVariants(val []UpdateWhatsAppBroadcastVariantInput) {
 	s.Variants = val
+}
+
+// Request body for updating a WhatsApp series: an omitted field keeps its value.
+// Ref: #/components/schemas/UpdateWhatsAppBroadcastSeriesInput
+type UpdateWhatsAppBroadcastSeriesInput struct {
+	// Internal name.
+	Name OptName `json:"name"`
+	// The draft, written whole; what is live is unchanged until Publish.
+	Definition OptWhatsAppBroadcastSeriesDefinitionInput `json:"definition"`
+}
+
+// GetName returns the value of Name.
+func (s *UpdateWhatsAppBroadcastSeriesInput) GetName() OptName {
+	return s.Name
+}
+
+// GetDefinition returns the value of Definition.
+func (s *UpdateWhatsAppBroadcastSeriesInput) GetDefinition() OptWhatsAppBroadcastSeriesDefinitionInput {
+	return s.Definition
+}
+
+// SetName sets the value of Name.
+func (s *UpdateWhatsAppBroadcastSeriesInput) SetName(val OptName) {
+	s.Name = val
+}
+
+// SetDefinition sets the value of Definition.
+func (s *UpdateWhatsAppBroadcastSeriesInput) SetDefinition(val OptWhatsAppBroadcastSeriesDefinitionInput) {
+	s.Definition = val
 }
 
 // The Variant of a WhatsApp Broadcast as an update writes it.
@@ -84973,6 +88589,7 @@ type UsedByKind string
 
 const (
 	UsedByKindBroadcast       UsedByKind = "broadcast"
+	UsedByKindBroadcastSeries UsedByKind = "broadcastSeries"
 	UsedByKindAutomation      UsedByKind = "automation"
 	UsedByKindSegment         UsedByKind = "segment"
 	UsedByKindSegmentErasure  UsedByKind = "segmentErasure"
@@ -84987,6 +88604,7 @@ const (
 func (UsedByKind) AllValues() []UsedByKind {
 	return []UsedByKind{
 		UsedByKindBroadcast,
+		UsedByKindBroadcastSeries,
 		UsedByKindAutomation,
 		UsedByKindSegment,
 		UsedByKindSegmentErasure,
@@ -85002,6 +88620,8 @@ func (UsedByKind) AllValues() []UsedByKind {
 func (s UsedByKind) MarshalText() ([]byte, error) {
 	switch s {
 	case UsedByKindBroadcast:
+		return []byte(s), nil
+	case UsedByKindBroadcastSeries:
 		return []byte(s), nil
 	case UsedByKindAutomation:
 		return []byte(s), nil
@@ -85029,6 +88649,9 @@ func (s *UsedByKind) UnmarshalText(data []byte) error {
 	switch UsedByKind(data) {
 	case UsedByKindBroadcast:
 		*s = UsedByKindBroadcast
+		return nil
+	case UsedByKindBroadcastSeries:
+		*s = UsedByKindBroadcastSeries
 		return nil
 	case UsedByKindAutomation:
 		*s = UsedByKindAutomation
@@ -89804,6 +93427,492 @@ func (s *WhatsAppBroadcastResourceHeaders) SetResponse(val WhatsAppBroadcastReso
 	s.Response = val
 }
 
+// What a series' issue says on this Channel: a broadcast's content, its feed tags (`feed.list`,
+// `feed.count`, `feed.items`) filled by each issue.
+// Ref: #/components/schemas/WhatsAppBroadcastSeriesContent
+type WhatsAppBroadcastSeriesContent struct {
+	// The Channel the content is for.
+	Channel WhatsAppBroadcastSeriesContentChannel `json:"channel"`
+	// The template and the values it takes; null while none is chosen.
+	Content NilStoredWhatsAppContent `json:"content"`
+}
+
+// GetChannel returns the value of Channel.
+func (s *WhatsAppBroadcastSeriesContent) GetChannel() WhatsAppBroadcastSeriesContentChannel {
+	return s.Channel
+}
+
+// GetContent returns the value of Content.
+func (s *WhatsAppBroadcastSeriesContent) GetContent() NilStoredWhatsAppContent {
+	return s.Content
+}
+
+// SetChannel sets the value of Channel.
+func (s *WhatsAppBroadcastSeriesContent) SetChannel(val WhatsAppBroadcastSeriesContentChannel) {
+	s.Channel = val
+}
+
+// SetContent sets the value of Content.
+func (s *WhatsAppBroadcastSeriesContent) SetContent(val NilStoredWhatsAppContent) {
+	s.Content = val
+}
+
+// The Channel the content is for.
+type WhatsAppBroadcastSeriesContentChannel string
+
+const (
+	WhatsAppBroadcastSeriesContentChannelWhatsapp WhatsAppBroadcastSeriesContentChannel = "whatsapp"
+)
+
+// AllValues returns all WhatsAppBroadcastSeriesContentChannel values.
+func (WhatsAppBroadcastSeriesContentChannel) AllValues() []WhatsAppBroadcastSeriesContentChannel {
+	return []WhatsAppBroadcastSeriesContentChannel{
+		WhatsAppBroadcastSeriesContentChannelWhatsapp,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s WhatsAppBroadcastSeriesContentChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case WhatsAppBroadcastSeriesContentChannelWhatsapp:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *WhatsAppBroadcastSeriesContentChannel) UnmarshalText(data []byte) error {
+	switch WhatsAppBroadcastSeriesContentChannel(data) {
+	case WhatsAppBroadcastSeriesContentChannelWhatsapp:
+		*s = WhatsAppBroadcastSeriesContentChannelWhatsapp
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The draft of a WhatsApp series, written whole.
+// Ref: #/components/schemas/WhatsAppBroadcastSeriesDefinitionInput
+type WhatsAppBroadcastSeriesDefinitionInput struct {
+	// When it sends, in the Workspace time zone.
+	Schedule BroadcastSeriesScheduleInput `json:"schedule"`
+	// The feed its issues are made of: RSS, Atom or JSON Feed, at https. Whoever controls it controls the
+	// text and the links of the next issue. Publish refuses a draft without one.
+	FeedURL OptNilBroadcastSeriesFeedURL `json:"feedUrl"`
+	// The most items one issue carries: the newest of the items the series has not seen.
+	MaxItems BroadcastSeriesMaxItems `json:"maxItems"`
+	// The segment its issues go to; Publish refuses a draft without one. A change to an archived segment
+	// is refused with 400; the stored one written again is kept.
+	SegmentID OptNilEntityID `json:"segmentId"`
+	// The topic its issues belong to (ADR 0276); null for none. A change to an unknown or archived topic
+	// is refused with 400.
+	TopicID OptNilEntityID `json:"topicId"`
+	// The Integration its issues go through, of the series' Channel; null is the Channel's default.
+	IntegrationID OptNilEntityID `json:"integrationId"`
+	// What each issue says. The feed's items are `{{ feed.list }}`, the whole list as the Channel shows
+	// it, or `feed.items` one by one.
+	Content WhatsAppBroadcastVariantInput `json:"content"`
+}
+
+// GetSchedule returns the value of Schedule.
+func (s *WhatsAppBroadcastSeriesDefinitionInput) GetSchedule() BroadcastSeriesScheduleInput {
+	return s.Schedule
+}
+
+// GetFeedURL returns the value of FeedURL.
+func (s *WhatsAppBroadcastSeriesDefinitionInput) GetFeedURL() OptNilBroadcastSeriesFeedURL {
+	return s.FeedURL
+}
+
+// GetMaxItems returns the value of MaxItems.
+func (s *WhatsAppBroadcastSeriesDefinitionInput) GetMaxItems() BroadcastSeriesMaxItems {
+	return s.MaxItems
+}
+
+// GetSegmentID returns the value of SegmentID.
+func (s *WhatsAppBroadcastSeriesDefinitionInput) GetSegmentID() OptNilEntityID {
+	return s.SegmentID
+}
+
+// GetTopicID returns the value of TopicID.
+func (s *WhatsAppBroadcastSeriesDefinitionInput) GetTopicID() OptNilEntityID {
+	return s.TopicID
+}
+
+// GetIntegrationID returns the value of IntegrationID.
+func (s *WhatsAppBroadcastSeriesDefinitionInput) GetIntegrationID() OptNilEntityID {
+	return s.IntegrationID
+}
+
+// GetContent returns the value of Content.
+func (s *WhatsAppBroadcastSeriesDefinitionInput) GetContent() WhatsAppBroadcastVariantInput {
+	return s.Content
+}
+
+// SetSchedule sets the value of Schedule.
+func (s *WhatsAppBroadcastSeriesDefinitionInput) SetSchedule(val BroadcastSeriesScheduleInput) {
+	s.Schedule = val
+}
+
+// SetFeedURL sets the value of FeedURL.
+func (s *WhatsAppBroadcastSeriesDefinitionInput) SetFeedURL(val OptNilBroadcastSeriesFeedURL) {
+	s.FeedURL = val
+}
+
+// SetMaxItems sets the value of MaxItems.
+func (s *WhatsAppBroadcastSeriesDefinitionInput) SetMaxItems(val BroadcastSeriesMaxItems) {
+	s.MaxItems = val
+}
+
+// SetSegmentID sets the value of SegmentID.
+func (s *WhatsAppBroadcastSeriesDefinitionInput) SetSegmentID(val OptNilEntityID) {
+	s.SegmentID = val
+}
+
+// SetTopicID sets the value of TopicID.
+func (s *WhatsAppBroadcastSeriesDefinitionInput) SetTopicID(val OptNilEntityID) {
+	s.TopicID = val
+}
+
+// SetIntegrationID sets the value of IntegrationID.
+func (s *WhatsAppBroadcastSeriesDefinitionInput) SetIntegrationID(val OptNilEntityID) {
+	s.IntegrationID = val
+}
+
+// SetContent sets the value of Content.
+func (s *WhatsAppBroadcastSeriesDefinitionInput) SetContent(val WhatsAppBroadcastVariantInput) {
+	s.Content = val
+}
+
+// A WhatsApp series: a broadcast of a feed's new items at each occurrence of its schedule.
+// Ref: #/components/schemas/WhatsAppBroadcastSeriesResource
+type WhatsAppBroadcastSeriesResource struct {
+	// The Channel its issues are sent on, fixed when it was created.
+	Channel WhatsAppBroadcastSeriesResourceChannel `json:"channel"`
+	// Unique identifier.
+	ID EntityID `json:"id"`
+	// Internal name.
+	Name string `json:"name"`
+	// What its issues are made from now; null until it is first published.
+	Live NilWhatsAppBroadcastSeriesVersion `json:"live"`
+	// Unpublished changes, the one version above live; null when there are none.
+	Draft NilWhatsAppBroadcastSeriesVersion `json:"draft"`
+	// Whether it makes an issue at each occurrence: Publish starts it, Deactivate and Archive stop it.
+	ActivityState BroadcastSeriesActivityState `json:"activityState"`
+	// When its next occurrence comes; null while it is inactive.
+	NextOccurrenceAt NilTimestamp `json:"nextOccurrenceAt"`
+	// Since when its feed cannot be read; null while it can, and while the series is inactive.
+	FeedUnreadableSince NilTimestamp `json:"feedUnreadableSince"`
+	// When it was archived; null while it is kept. An archived series is read-only until it is unarchived.
+	ArchivedAt NilTimestamp `json:"archivedAt"`
+	// The revision of the state this answer shows (ADR 0119): Publish and Revert name it.
+	Revision Revision `json:"revision"`
+	// Creation timestamp.
+	CreatedAt Timestamp `json:"createdAt"`
+	// Last update timestamp.
+	UpdatedAt Timestamp `json:"updatedAt"`
+}
+
+// GetChannel returns the value of Channel.
+func (s *WhatsAppBroadcastSeriesResource) GetChannel() WhatsAppBroadcastSeriesResourceChannel {
+	return s.Channel
+}
+
+// GetID returns the value of ID.
+func (s *WhatsAppBroadcastSeriesResource) GetID() EntityID {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *WhatsAppBroadcastSeriesResource) GetName() string {
+	return s.Name
+}
+
+// GetLive returns the value of Live.
+func (s *WhatsAppBroadcastSeriesResource) GetLive() NilWhatsAppBroadcastSeriesVersion {
+	return s.Live
+}
+
+// GetDraft returns the value of Draft.
+func (s *WhatsAppBroadcastSeriesResource) GetDraft() NilWhatsAppBroadcastSeriesVersion {
+	return s.Draft
+}
+
+// GetActivityState returns the value of ActivityState.
+func (s *WhatsAppBroadcastSeriesResource) GetActivityState() BroadcastSeriesActivityState {
+	return s.ActivityState
+}
+
+// GetNextOccurrenceAt returns the value of NextOccurrenceAt.
+func (s *WhatsAppBroadcastSeriesResource) GetNextOccurrenceAt() NilTimestamp {
+	return s.NextOccurrenceAt
+}
+
+// GetFeedUnreadableSince returns the value of FeedUnreadableSince.
+func (s *WhatsAppBroadcastSeriesResource) GetFeedUnreadableSince() NilTimestamp {
+	return s.FeedUnreadableSince
+}
+
+// GetArchivedAt returns the value of ArchivedAt.
+func (s *WhatsAppBroadcastSeriesResource) GetArchivedAt() NilTimestamp {
+	return s.ArchivedAt
+}
+
+// GetRevision returns the value of Revision.
+func (s *WhatsAppBroadcastSeriesResource) GetRevision() Revision {
+	return s.Revision
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *WhatsAppBroadcastSeriesResource) GetCreatedAt() Timestamp {
+	return s.CreatedAt
+}
+
+// GetUpdatedAt returns the value of UpdatedAt.
+func (s *WhatsAppBroadcastSeriesResource) GetUpdatedAt() Timestamp {
+	return s.UpdatedAt
+}
+
+// SetChannel sets the value of Channel.
+func (s *WhatsAppBroadcastSeriesResource) SetChannel(val WhatsAppBroadcastSeriesResourceChannel) {
+	s.Channel = val
+}
+
+// SetID sets the value of ID.
+func (s *WhatsAppBroadcastSeriesResource) SetID(val EntityID) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *WhatsAppBroadcastSeriesResource) SetName(val string) {
+	s.Name = val
+}
+
+// SetLive sets the value of Live.
+func (s *WhatsAppBroadcastSeriesResource) SetLive(val NilWhatsAppBroadcastSeriesVersion) {
+	s.Live = val
+}
+
+// SetDraft sets the value of Draft.
+func (s *WhatsAppBroadcastSeriesResource) SetDraft(val NilWhatsAppBroadcastSeriesVersion) {
+	s.Draft = val
+}
+
+// SetActivityState sets the value of ActivityState.
+func (s *WhatsAppBroadcastSeriesResource) SetActivityState(val BroadcastSeriesActivityState) {
+	s.ActivityState = val
+}
+
+// SetNextOccurrenceAt sets the value of NextOccurrenceAt.
+func (s *WhatsAppBroadcastSeriesResource) SetNextOccurrenceAt(val NilTimestamp) {
+	s.NextOccurrenceAt = val
+}
+
+// SetFeedUnreadableSince sets the value of FeedUnreadableSince.
+func (s *WhatsAppBroadcastSeriesResource) SetFeedUnreadableSince(val NilTimestamp) {
+	s.FeedUnreadableSince = val
+}
+
+// SetArchivedAt sets the value of ArchivedAt.
+func (s *WhatsAppBroadcastSeriesResource) SetArchivedAt(val NilTimestamp) {
+	s.ArchivedAt = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *WhatsAppBroadcastSeriesResource) SetRevision(val Revision) {
+	s.Revision = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *WhatsAppBroadcastSeriesResource) SetCreatedAt(val Timestamp) {
+	s.CreatedAt = val
+}
+
+// SetUpdatedAt sets the value of UpdatedAt.
+func (s *WhatsAppBroadcastSeriesResource) SetUpdatedAt(val Timestamp) {
+	s.UpdatedAt = val
+}
+
+// The Channel its issues are sent on, fixed when it was created.
+type WhatsAppBroadcastSeriesResourceChannel string
+
+const (
+	WhatsAppBroadcastSeriesResourceChannelWhatsapp WhatsAppBroadcastSeriesResourceChannel = "whatsapp"
+)
+
+// AllValues returns all WhatsAppBroadcastSeriesResourceChannel values.
+func (WhatsAppBroadcastSeriesResourceChannel) AllValues() []WhatsAppBroadcastSeriesResourceChannel {
+	return []WhatsAppBroadcastSeriesResourceChannel{
+		WhatsAppBroadcastSeriesResourceChannelWhatsapp,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s WhatsAppBroadcastSeriesResourceChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case WhatsAppBroadcastSeriesResourceChannelWhatsapp:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *WhatsAppBroadcastSeriesResourceChannel) UnmarshalText(data []byte) error {
+	switch WhatsAppBroadcastSeriesResourceChannel(data) {
+	case WhatsAppBroadcastSeriesResourceChannelWhatsapp:
+		*s = WhatsAppBroadcastSeriesResourceChannelWhatsapp
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// WhatsAppBroadcastSeriesResourceHeaders wraps WhatsAppBroadcastSeriesResource with response headers.
+type WhatsAppBroadcastSeriesResourceHeaders struct {
+	ETag     string
+	Location string
+	Response WhatsAppBroadcastSeriesResource
+}
+
+// GetETag returns the value of ETag.
+func (s *WhatsAppBroadcastSeriesResourceHeaders) GetETag() string {
+	return s.ETag
+}
+
+// GetLocation returns the value of Location.
+func (s *WhatsAppBroadcastSeriesResourceHeaders) GetLocation() string {
+	return s.Location
+}
+
+// GetResponse returns the value of Response.
+func (s *WhatsAppBroadcastSeriesResourceHeaders) GetResponse() WhatsAppBroadcastSeriesResource {
+	return s.Response
+}
+
+// SetETag sets the value of ETag.
+func (s *WhatsAppBroadcastSeriesResourceHeaders) SetETag(val string) {
+	s.ETag = val
+}
+
+// SetLocation sets the value of Location.
+func (s *WhatsAppBroadcastSeriesResourceHeaders) SetLocation(val string) {
+	s.Location = val
+}
+
+// SetResponse sets the value of Response.
+func (s *WhatsAppBroadcastSeriesResourceHeaders) SetResponse(val WhatsAppBroadcastSeriesResource) {
+	s.Response = val
+}
+
+// A version of a WhatsApp series.
+// Ref: #/components/schemas/WhatsAppBroadcastSeriesVersion
+type WhatsAppBroadcastSeriesVersion struct {
+	// When it sends, in the Workspace time zone.
+	Schedule BroadcastSeriesSchedule `json:"schedule"`
+	// The feed its issues are made of: RSS, Atom or JSON Feed, at https. Whoever controls it controls the
+	// text and the links of the next issue. Null while none is chosen, which Publish refuses.
+	FeedURL NilBroadcastSeriesFeedURL `json:"feedUrl"`
+	// The most items one issue carries: the newest of the items the series has not seen. Every new item is
+	// seen once the issue is made, also one over the limit.
+	MaxItems BroadcastSeriesMaxItems `json:"maxItems"`
+	// The segment its issues go to; all contacts is a segment whose condition is empty. Null while none is
+	// chosen, which Publish refuses. Publish pins the segment's latest version, and every issue goes to
+	// that one.
+	SegmentID NilEntityID `json:"segmentId"`
+	// The topic its issues belong to (ADR 0276); null for none. An opt-out of it stops its issues, and an
+	// opt-out of all broadcasts stops them either way.
+	TopicID NilEntityID `json:"topicId"`
+	// The Integration its issues go through, of the series' Channel; null is the Channel's default.
+	IntegrationID NilEntityID `json:"integrationId"`
+	// The version of its segment the series pinned when this version was published (ADR 0316), which every
+	// issue goes to. Null in a draft, which pins when it is published.
+	SegmentVersion NilVersionNumber `json:"segmentVersion"`
+	// What each issue says.
+	Content WhatsAppBroadcastSeriesContent `json:"content"`
+}
+
+// GetSchedule returns the value of Schedule.
+func (s *WhatsAppBroadcastSeriesVersion) GetSchedule() BroadcastSeriesSchedule {
+	return s.Schedule
+}
+
+// GetFeedURL returns the value of FeedURL.
+func (s *WhatsAppBroadcastSeriesVersion) GetFeedURL() NilBroadcastSeriesFeedURL {
+	return s.FeedURL
+}
+
+// GetMaxItems returns the value of MaxItems.
+func (s *WhatsAppBroadcastSeriesVersion) GetMaxItems() BroadcastSeriesMaxItems {
+	return s.MaxItems
+}
+
+// GetSegmentID returns the value of SegmentID.
+func (s *WhatsAppBroadcastSeriesVersion) GetSegmentID() NilEntityID {
+	return s.SegmentID
+}
+
+// GetTopicID returns the value of TopicID.
+func (s *WhatsAppBroadcastSeriesVersion) GetTopicID() NilEntityID {
+	return s.TopicID
+}
+
+// GetIntegrationID returns the value of IntegrationID.
+func (s *WhatsAppBroadcastSeriesVersion) GetIntegrationID() NilEntityID {
+	return s.IntegrationID
+}
+
+// GetSegmentVersion returns the value of SegmentVersion.
+func (s *WhatsAppBroadcastSeriesVersion) GetSegmentVersion() NilVersionNumber {
+	return s.SegmentVersion
+}
+
+// GetContent returns the value of Content.
+func (s *WhatsAppBroadcastSeriesVersion) GetContent() WhatsAppBroadcastSeriesContent {
+	return s.Content
+}
+
+// SetSchedule sets the value of Schedule.
+func (s *WhatsAppBroadcastSeriesVersion) SetSchedule(val BroadcastSeriesSchedule) {
+	s.Schedule = val
+}
+
+// SetFeedURL sets the value of FeedURL.
+func (s *WhatsAppBroadcastSeriesVersion) SetFeedURL(val NilBroadcastSeriesFeedURL) {
+	s.FeedURL = val
+}
+
+// SetMaxItems sets the value of MaxItems.
+func (s *WhatsAppBroadcastSeriesVersion) SetMaxItems(val BroadcastSeriesMaxItems) {
+	s.MaxItems = val
+}
+
+// SetSegmentID sets the value of SegmentID.
+func (s *WhatsAppBroadcastSeriesVersion) SetSegmentID(val NilEntityID) {
+	s.SegmentID = val
+}
+
+// SetTopicID sets the value of TopicID.
+func (s *WhatsAppBroadcastSeriesVersion) SetTopicID(val NilEntityID) {
+	s.TopicID = val
+}
+
+// SetIntegrationID sets the value of IntegrationID.
+func (s *WhatsAppBroadcastSeriesVersion) SetIntegrationID(val NilEntityID) {
+	s.IntegrationID = val
+}
+
+// SetSegmentVersion sets the value of SegmentVersion.
+func (s *WhatsAppBroadcastSeriesVersion) SetSegmentVersion(val NilVersionNumber) {
+	s.SegmentVersion = val
+}
+
+// SetContent sets the value of Content.
+func (s *WhatsAppBroadcastSeriesVersion) SetContent(val WhatsAppBroadcastSeriesContent) {
+	s.Content = val
+}
+
 // A Variant of a WhatsApp Broadcast as stored.
 // Ref: #/components/schemas/WhatsAppBroadcastVariant
 type WhatsAppBroadcastVariant struct {
@@ -90784,6 +94893,32 @@ func (s *WhatsAppVariable) SetParameterName(val string) {
 // SetValue sets the value of Value.
 func (s *WhatsAppVariable) SetValue(val string) {
 	s.Value = val
+}
+
+// WhatsappBroadcastSeriesGetOKHeaders wraps WhatsAppBroadcastSeriesResource with response headers.
+type WhatsappBroadcastSeriesGetOKHeaders struct {
+	ETag     string
+	Response WhatsAppBroadcastSeriesResource
+}
+
+// GetETag returns the value of ETag.
+func (s *WhatsappBroadcastSeriesGetOKHeaders) GetETag() string {
+	return s.ETag
+}
+
+// GetResponse returns the value of Response.
+func (s *WhatsappBroadcastSeriesGetOKHeaders) GetResponse() WhatsAppBroadcastSeriesResource {
+	return s.Response
+}
+
+// SetETag sets the value of ETag.
+func (s *WhatsappBroadcastSeriesGetOKHeaders) SetETag(val string) {
+	s.ETag = val
+}
+
+// SetResponse sets the value of Response.
+func (s *WhatsappBroadcastSeriesGetOKHeaders) SetResponse(val WhatsAppBroadcastSeriesResource) {
+	s.Response = val
 }
 
 // WhatsappBroadcastsDeleteSegmentNoContent is response for WhatsappBroadcastsDeleteSegment operation.

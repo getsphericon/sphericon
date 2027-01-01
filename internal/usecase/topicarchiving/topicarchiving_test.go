@@ -63,3 +63,14 @@ func TestATopicOfAScheduledBroadcastIsNotArchivedAndTheRefusalNamesIt(t *testing
 	assert.Equal(t, []string{env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastScheduledID).Name}, names)
 	assert.Nil(t, env.Unscoped.Topic.GetX(ctx, fixtures.TopicPromotionsID).ArchivedAt, "the Topic is kept")
 }
+
+// A Topic of an active Broadcast series is not archived: every issue goes out in it (ADR 0135).
+func TestATopicOfAnActiveSeriesIsNotArchivedAndTheRefusalNamesIt(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	_, err := testhelper.Module[*topicarchiving.UseCase](env).Archive(t.Context(), scoped.New(env.DB, fixtures.AlmanacID), fixtures.TopicAlmanacDigestID)
+
+	var in *liveuse.Error
+	require.ErrorAs(t, err, &in)
+	assert.Equal(t, []liveuse.User{{Kind: liveuse.BroadcastSeries, ID: fixtures.SeriesAlmanacWeeklyID, Name: fixtures.SeriesAlmanacWeeklyName}}, in.Users)
+}

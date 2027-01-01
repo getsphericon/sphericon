@@ -34,6 +34,12 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastauthor"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
+	"github.com/getsphericon/sphericon/ent/broadcastseries"
+	"github.com/getsphericon/sphericon/ent/broadcastseriesauthor"
+	"github.com/getsphericon/sphericon/ent/broadcastseriescursor"
+	"github.com/getsphericon/sphericon/ent/broadcastseriesoccurrence"
+	"github.com/getsphericon/sphericon/ent/broadcastseriesseenitem"
+	"github.com/getsphericon/sphericon/ent/broadcastseriesversion"
 	"github.com/getsphericon/sphericon/ent/broadcastvariant"
 	"github.com/getsphericon/sphericon/ent/businesseventdelivery"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
@@ -233,6 +239,12 @@ type WorkspaceQuery struct {
 	withAutomationStepRecords          *AutomationStepRecordQuery
 	withRules                          *RuleQuery
 	withRuleVersions                   *RuleVersionQuery
+	withBroadcastSeries                *BroadcastSeriesQuery
+	withBroadcastSeriesVersions        *BroadcastSeriesVersionQuery
+	withBroadcastSeriesAuthors         *BroadcastSeriesAuthorQuery
+	withBroadcastSeriesCursors         *BroadcastSeriesCursorQuery
+	withBroadcastSeriesOccurrences     *BroadcastSeriesOccurrenceQuery
+	withBroadcastSeriesSeenItems       *BroadcastSeriesSeenItemQuery
 	withOnsiteForms                    *OnsiteFormQuery
 	withOnsiteFormVersions             *OnsiteFormVersionQuery
 	withOnsiteFormDailyFigures         *OnsiteFormDailyFiguresQuery
@@ -2160,6 +2172,138 @@ func (_q *WorkspaceQuery) QueryRuleVersions() *RuleVersionQuery {
 	return query
 }
 
+// QueryBroadcastSeries chains the current query on the "broadcast_series" edge.
+func (_q *WorkspaceQuery) QueryBroadcastSeries() *BroadcastSeriesQuery {
+	query := (&BroadcastSeriesClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
+			sqlgraph.To(broadcastseries.Table, broadcastseries.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.BroadcastSeriesTable, workspace.BroadcastSeriesColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryBroadcastSeriesVersions chains the current query on the "broadcast_series_versions" edge.
+func (_q *WorkspaceQuery) QueryBroadcastSeriesVersions() *BroadcastSeriesVersionQuery {
+	query := (&BroadcastSeriesVersionClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
+			sqlgraph.To(broadcastseriesversion.Table, broadcastseriesversion.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.BroadcastSeriesVersionsTable, workspace.BroadcastSeriesVersionsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryBroadcastSeriesAuthors chains the current query on the "broadcast_series_authors" edge.
+func (_q *WorkspaceQuery) QueryBroadcastSeriesAuthors() *BroadcastSeriesAuthorQuery {
+	query := (&BroadcastSeriesAuthorClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
+			sqlgraph.To(broadcastseriesauthor.Table, broadcastseriesauthor.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.BroadcastSeriesAuthorsTable, workspace.BroadcastSeriesAuthorsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryBroadcastSeriesCursors chains the current query on the "broadcast_series_cursors" edge.
+func (_q *WorkspaceQuery) QueryBroadcastSeriesCursors() *BroadcastSeriesCursorQuery {
+	query := (&BroadcastSeriesCursorClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
+			sqlgraph.To(broadcastseriescursor.Table, broadcastseriescursor.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.BroadcastSeriesCursorsTable, workspace.BroadcastSeriesCursorsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryBroadcastSeriesOccurrences chains the current query on the "broadcast_series_occurrences" edge.
+func (_q *WorkspaceQuery) QueryBroadcastSeriesOccurrences() *BroadcastSeriesOccurrenceQuery {
+	query := (&BroadcastSeriesOccurrenceClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
+			sqlgraph.To(broadcastseriesoccurrence.Table, broadcastseriesoccurrence.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.BroadcastSeriesOccurrencesTable, workspace.BroadcastSeriesOccurrencesColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryBroadcastSeriesSeenItems chains the current query on the "broadcast_series_seen_items" edge.
+func (_q *WorkspaceQuery) QueryBroadcastSeriesSeenItems() *BroadcastSeriesSeenItemQuery {
+	query := (&BroadcastSeriesSeenItemClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
+			sqlgraph.To(broadcastseriesseenitem.Table, broadcastseriesseenitem.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.BroadcastSeriesSeenItemsTable, workspace.BroadcastSeriesSeenItemsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
 // QueryOnsiteForms chains the current query on the "onsite_forms" edge.
 func (_q *WorkspaceQuery) QueryOnsiteForms() *OnsiteFormQuery {
 	query := (&OnsiteFormClient{config: _q.config}).Query()
@@ -3360,6 +3504,12 @@ func (_q *WorkspaceQuery) Clone() *WorkspaceQuery {
 		withAutomationStepRecords:          _q.withAutomationStepRecords.Clone(),
 		withRules:                          _q.withRules.Clone(),
 		withRuleVersions:                   _q.withRuleVersions.Clone(),
+		withBroadcastSeries:                _q.withBroadcastSeries.Clone(),
+		withBroadcastSeriesVersions:        _q.withBroadcastSeriesVersions.Clone(),
+		withBroadcastSeriesAuthors:         _q.withBroadcastSeriesAuthors.Clone(),
+		withBroadcastSeriesCursors:         _q.withBroadcastSeriesCursors.Clone(),
+		withBroadcastSeriesOccurrences:     _q.withBroadcastSeriesOccurrences.Clone(),
+		withBroadcastSeriesSeenItems:       _q.withBroadcastSeriesSeenItems.Clone(),
 		withOnsiteForms:                    _q.withOnsiteForms.Clone(),
 		withOnsiteFormVersions:             _q.withOnsiteFormVersions.Clone(),
 		withOnsiteFormDailyFigures:         _q.withOnsiteFormDailyFigures.Clone(),
@@ -4333,6 +4483,72 @@ func (_q *WorkspaceQuery) WithRuleVersions(opts ...func(*RuleVersionQuery)) *Wor
 	return _q
 }
 
+// WithBroadcastSeries tells the query-builder to eager-load the nodes that are connected to
+// the "broadcast_series" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *WorkspaceQuery) WithBroadcastSeries(opts ...func(*BroadcastSeriesQuery)) *WorkspaceQuery {
+	query := (&BroadcastSeriesClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withBroadcastSeries = query
+	return _q
+}
+
+// WithBroadcastSeriesVersions tells the query-builder to eager-load the nodes that are connected to
+// the "broadcast_series_versions" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *WorkspaceQuery) WithBroadcastSeriesVersions(opts ...func(*BroadcastSeriesVersionQuery)) *WorkspaceQuery {
+	query := (&BroadcastSeriesVersionClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withBroadcastSeriesVersions = query
+	return _q
+}
+
+// WithBroadcastSeriesAuthors tells the query-builder to eager-load the nodes that are connected to
+// the "broadcast_series_authors" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *WorkspaceQuery) WithBroadcastSeriesAuthors(opts ...func(*BroadcastSeriesAuthorQuery)) *WorkspaceQuery {
+	query := (&BroadcastSeriesAuthorClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withBroadcastSeriesAuthors = query
+	return _q
+}
+
+// WithBroadcastSeriesCursors tells the query-builder to eager-load the nodes that are connected to
+// the "broadcast_series_cursors" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *WorkspaceQuery) WithBroadcastSeriesCursors(opts ...func(*BroadcastSeriesCursorQuery)) *WorkspaceQuery {
+	query := (&BroadcastSeriesCursorClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withBroadcastSeriesCursors = query
+	return _q
+}
+
+// WithBroadcastSeriesOccurrences tells the query-builder to eager-load the nodes that are connected to
+// the "broadcast_series_occurrences" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *WorkspaceQuery) WithBroadcastSeriesOccurrences(opts ...func(*BroadcastSeriesOccurrenceQuery)) *WorkspaceQuery {
+	query := (&BroadcastSeriesOccurrenceClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withBroadcastSeriesOccurrences = query
+	return _q
+}
+
+// WithBroadcastSeriesSeenItems tells the query-builder to eager-load the nodes that are connected to
+// the "broadcast_series_seen_items" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *WorkspaceQuery) WithBroadcastSeriesSeenItems(opts ...func(*BroadcastSeriesSeenItemQuery)) *WorkspaceQuery {
+	query := (&BroadcastSeriesSeenItemClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withBroadcastSeriesSeenItems = query
+	return _q
+}
+
 // WithOnsiteForms tells the query-builder to eager-load the nodes that are connected to
 // the "onsite_forms" edge. The optional arguments are used to configure the query builder of the edge.
 func (_q *WorkspaceQuery) WithOnsiteForms(opts ...func(*OnsiteFormQuery)) *WorkspaceQuery {
@@ -4873,7 +5089,7 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 	var (
 		nodes       = []*Workspace{}
 		_spec       = _q.querySpec()
-		loadedTypes = [126]bool{
+		loadedTypes = [132]bool{
 			_q.withOrganization != nil,
 			_q.withContacts != nil,
 			_q.withCustomFields != nil,
@@ -4958,6 +5174,12 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 			_q.withAutomationStepRecords != nil,
 			_q.withRules != nil,
 			_q.withRuleVersions != nil,
+			_q.withBroadcastSeries != nil,
+			_q.withBroadcastSeriesVersions != nil,
+			_q.withBroadcastSeriesAuthors != nil,
+			_q.withBroadcastSeriesCursors != nil,
+			_q.withBroadcastSeriesOccurrences != nil,
+			_q.withBroadcastSeriesSeenItems != nil,
 			_q.withOnsiteForms != nil,
 			_q.withOnsiteFormVersions != nil,
 			_q.withOnsiteFormDailyFigures != nil,
@@ -5654,6 +5876,58 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 		if err := _q.loadRuleVersions(ctx, query, nodes,
 			func(n *Workspace) { n.Edges.RuleVersions = []*RuleVersion{} },
 			func(n *Workspace, e *RuleVersion) { n.Edges.RuleVersions = append(n.Edges.RuleVersions, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withBroadcastSeries; query != nil {
+		if err := _q.loadBroadcastSeries(ctx, query, nodes,
+			func(n *Workspace) { n.Edges.BroadcastSeries = []*BroadcastSeries{} },
+			func(n *Workspace, e *BroadcastSeries) { n.Edges.BroadcastSeries = append(n.Edges.BroadcastSeries, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withBroadcastSeriesVersions; query != nil {
+		if err := _q.loadBroadcastSeriesVersions(ctx, query, nodes,
+			func(n *Workspace) { n.Edges.BroadcastSeriesVersions = []*BroadcastSeriesVersion{} },
+			func(n *Workspace, e *BroadcastSeriesVersion) {
+				n.Edges.BroadcastSeriesVersions = append(n.Edges.BroadcastSeriesVersions, e)
+			}); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withBroadcastSeriesAuthors; query != nil {
+		if err := _q.loadBroadcastSeriesAuthors(ctx, query, nodes,
+			func(n *Workspace) { n.Edges.BroadcastSeriesAuthors = []*BroadcastSeriesAuthor{} },
+			func(n *Workspace, e *BroadcastSeriesAuthor) {
+				n.Edges.BroadcastSeriesAuthors = append(n.Edges.BroadcastSeriesAuthors, e)
+			}); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withBroadcastSeriesCursors; query != nil {
+		if err := _q.loadBroadcastSeriesCursors(ctx, query, nodes,
+			func(n *Workspace) { n.Edges.BroadcastSeriesCursors = []*BroadcastSeriesCursor{} },
+			func(n *Workspace, e *BroadcastSeriesCursor) {
+				n.Edges.BroadcastSeriesCursors = append(n.Edges.BroadcastSeriesCursors, e)
+			}); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withBroadcastSeriesOccurrences; query != nil {
+		if err := _q.loadBroadcastSeriesOccurrences(ctx, query, nodes,
+			func(n *Workspace) { n.Edges.BroadcastSeriesOccurrences = []*BroadcastSeriesOccurrence{} },
+			func(n *Workspace, e *BroadcastSeriesOccurrence) {
+				n.Edges.BroadcastSeriesOccurrences = append(n.Edges.BroadcastSeriesOccurrences, e)
+			}); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withBroadcastSeriesSeenItems; query != nil {
+		if err := _q.loadBroadcastSeriesSeenItems(ctx, query, nodes,
+			func(n *Workspace) { n.Edges.BroadcastSeriesSeenItems = []*BroadcastSeriesSeenItem{} },
+			func(n *Workspace, e *BroadcastSeriesSeenItem) {
+				n.Edges.BroadcastSeriesSeenItems = append(n.Edges.BroadcastSeriesSeenItems, e)
+			}); err != nil {
 			return nil, err
 		}
 	}
@@ -8500,6 +8774,186 @@ func (_q *WorkspaceQuery) loadRuleVersions(ctx context.Context, query *RuleVersi
 	}
 	query.Where(predicate.RuleVersion(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(workspace.RuleVersionsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.WorkspaceID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "workspace_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *WorkspaceQuery) loadBroadcastSeries(ctx context.Context, query *BroadcastSeriesQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *BroadcastSeries)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*Workspace)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(broadcastseries.FieldWorkspaceID)
+	}
+	query.Where(predicate.BroadcastSeries(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(workspace.BroadcastSeriesColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.WorkspaceID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "workspace_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *WorkspaceQuery) loadBroadcastSeriesVersions(ctx context.Context, query *BroadcastSeriesVersionQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *BroadcastSeriesVersion)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*Workspace)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(broadcastseriesversion.FieldWorkspaceID)
+	}
+	query.Where(predicate.BroadcastSeriesVersion(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(workspace.BroadcastSeriesVersionsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.WorkspaceID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "workspace_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *WorkspaceQuery) loadBroadcastSeriesAuthors(ctx context.Context, query *BroadcastSeriesAuthorQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *BroadcastSeriesAuthor)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*Workspace)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(broadcastseriesauthor.FieldWorkspaceID)
+	}
+	query.Where(predicate.BroadcastSeriesAuthor(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(workspace.BroadcastSeriesAuthorsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.WorkspaceID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "workspace_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *WorkspaceQuery) loadBroadcastSeriesCursors(ctx context.Context, query *BroadcastSeriesCursorQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *BroadcastSeriesCursor)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*Workspace)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(broadcastseriescursor.FieldWorkspaceID)
+	}
+	query.Where(predicate.BroadcastSeriesCursor(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(workspace.BroadcastSeriesCursorsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.WorkspaceID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "workspace_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *WorkspaceQuery) loadBroadcastSeriesOccurrences(ctx context.Context, query *BroadcastSeriesOccurrenceQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *BroadcastSeriesOccurrence)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*Workspace)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(broadcastseriesoccurrence.FieldWorkspaceID)
+	}
+	query.Where(predicate.BroadcastSeriesOccurrence(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(workspace.BroadcastSeriesOccurrencesColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.WorkspaceID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "workspace_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *WorkspaceQuery) loadBroadcastSeriesSeenItems(ctx context.Context, query *BroadcastSeriesSeenItemQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *BroadcastSeriesSeenItem)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*Workspace)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(broadcastseriesseenitem.FieldWorkspaceID)
+	}
+	query.Where(predicate.BroadcastSeriesSeenItem(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(workspace.BroadcastSeriesSeenItemsColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {

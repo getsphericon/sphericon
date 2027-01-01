@@ -75,6 +75,10 @@ enum AttentionKind {
   /** A Broadcast failed in the last 7 days */
   broadcastFailed,
 
+  /** The feed of an active Broadcast series cannot be read: its occurrences are skipped until it can
+   * (ADR 0135). `since` is when the first read failed, and the item leaves when the feed reads again. */
+  broadcastSeriesFeedUnreadable,
+
   /** A Webhook endpoint is disabled, whether its deliveries turned it off or a member did */
   webhookDisabled,
 

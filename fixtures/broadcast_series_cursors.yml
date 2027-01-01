@@ -1,0 +1,63 @@
+# Where the occurrences of each active series of broadcast_series.yml are decided through.
+- id: 4444000
+  broadcast_series_id: 4444000
+  decided_through_at: '2026-10-26 12:00:00+00'
+  workspace_id: 4444000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4444002
+  broadcast_series_id: 4444002
+  decided_through_at: '2026-10-26 12:00:00+00'
+  workspace_id: 4444000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4444003
+  broadcast_series_id: 4444003
+  decided_through_at: '2026-10-26 12:00:00+00'
+  workspace_id: 4444000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4444004
+  broadcast_series_id: 4444004
+  decided_through_at: '2026-10-26 12:00:00+00'
+  feed_unreadable_since: '2026-10-25 12:00:00+00'
+  feed_read_at: '2026-10-25 12:00:00+00'
+  workspace_id: 4444000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4444006
+  broadcast_series_id: 4444006
+  decided_through_at: '2026-09-01 12:00:00+00'
+  workspace_id: 4444000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4444007
+  broadcast_series_id: 4444007
+  decided_through_at: '2026-09-01 12:00:00+00'
+  workspace_id: 4444000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4444010
+  broadcast_series_id: 4444010
+  decided_through_at: '2026-10-26 12:00:00+00'
+  workspace_id: 900100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4444011
+  broadcast_series_id: 4444011
+  decided_through_at: '2026-10-26 12:00:00+00'
+  workspace_id: 902000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4444012
+  broadcast_series_id: 4444012
+  decided_through_at: '2026-10-26 12:00:00+00'
+  workspace_id: 1020004
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4444030
+  broadcast_series_id: 4444030
+  decided_through_at: '2026-10-26 12:00:00+00'
+  workspace_id: 985000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

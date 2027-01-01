@@ -107,6 +107,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/onsiteforms"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/removalcheck"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/series"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/workspaceresults"
 	"github.com/getsphericon/sphericon/internal/domain/sending/adaudiences"
@@ -144,6 +145,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/blobstore"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/feedreader"
 	"github.com/getsphericon/sphericon/internal/infra/httpcall"
 	"github.com/getsphericon/sphericon/internal/infra/httptelemetry"
 	"github.com/getsphericon/sphericon/internal/infra/jobqueue"
@@ -631,6 +633,7 @@ var infraPackage = do.Package(
 			StepExecution:         do.MustInvoke[*automations.StepExecution](i),
 			HTTPStepExecution:     do.MustInvoke[*automations.HTTPStepExecution](i),
 			Automations:           do.MustInvoke[*automations.Module](i),
+			Series:                do.MustInvoke[*series.Module](i),
 			FrequencyCaps:         do.MustInvoke[*frequencycap.Module](i),
 			AnalyticsStore:        do.MustInvoke[*analyticsstore.Pruner](i),
 			JoinDomains:           do.MustInvoke[*joindomains.Module](i),
@@ -1446,6 +1449,15 @@ var orchestrationPackage = do.Package(
 	do.Lazy(func(i do.Injector) (*onsiteforms.Submissions, error) {
 		return onsiteforms.NewSubmissions(do.MustInvoke[*events.Bus](i), do.MustInvoke[*contacts.Module](i), do.MustInvoke[*visitors.Module](i), do.MustInvoke[*onsiteforms.SubmissionConfirmations](i), do.MustInvoke[*config.Config](i).JWTSecret, do.MustInvoke[Clock](i)), nil
 	}),
+	// A series' feed is read through the client that calls a Member's Webhooks, which reaches no private
+	// address (ADR 0135).
+	do.Lazy(func(i do.Injector) (*series.Module, error) {
+		return series.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*broadcasts.Module](i), do.MustInvoke[*knownhosts.Module](i),
+			do.MustInvoke[*segments.Module](i), feedreader.New(do.MustInvoke[DeliveryClient](i).Doer), do.MustInvoke[Clock](i)), nil
+	}),
+	do.Lazy(func(i do.Injector) (*series.Occurrences, error) {
+		return series.NewOccurrences(do.MustInvoke[*broadcasts.Views](i)), nil
+	}),
 	// Publish asks the Send route of Outbound send whether the email steps can send.
 	do.Lazy(func(i do.Injector) (*automations.Module, error) {
 		return automations.New(do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*outboundmessages.Module](i),
@@ -1816,6 +1828,7 @@ var usecasePackage = do.Package(
 			Reputation:       do.MustInvoke[*reputation.Module](i),
 			OutboundMessages: do.MustInvoke[*outboundmessages.Module](i),
 			Broadcasts:       do.MustInvoke[*broadcasts.Module](i),
+			Series:           do.MustInvoke[*series.Module](i),
 			Automations:      do.MustInvoke[*automations.Module](i),
 			SendingDomains:   do.MustInvoke[*sendingdomains.Module](i),
 			Integrations:     do.MustInvoke[*integrations.Attention](i),
@@ -2086,6 +2099,8 @@ func sharedDeps(i do.Injector) (apisurface.Shared, error) {
 		Rules:                 do.MustInvoke[*rules.Module](i),
 		Broadcasts:            do.MustInvoke[*broadcasts.Module](i),
 		BroadcastViews:        do.MustInvoke[*broadcasts.Views](i),
+		Series:                do.MustInvoke[*series.Module](i),
+		SeriesOccurrences:     do.MustInvoke[*series.Occurrences](i),
 	}, nil
 }
 

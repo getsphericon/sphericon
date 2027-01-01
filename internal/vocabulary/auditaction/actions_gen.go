@@ -127,6 +127,14 @@ const (
 	JoinDomainCreate                           Action = "join_domain.create"
 	JoinDomainUpdate                           Action = "join_domain.update"
 	JoinDomainDelete                           Action = "join_domain.delete"
+	BroadcastSeriesCreate                      Action = "broadcast_series.create"
+	BroadcastSeriesUpdate                      Action = "broadcast_series.update"
+	BroadcastSeriesDelete                      Action = "broadcast_series.delete"
+	BroadcastSeriesArchive                     Action = "broadcast_series.archive"
+	BroadcastSeriesUnarchive                   Action = "broadcast_series.unarchive"
+	BroadcastSeriesPublish                     Action = "broadcast_series.publish"
+	BroadcastSeriesRevert                      Action = "broadcast_series.revert"
+	BroadcastSeriesDeactivate                  Action = "broadcast_series.deactivate"
 	OnsiteFormCreate                           Action = "onsite_form.create"
 	OnsiteFormUpdate                           Action = "onsite_form.update"
 	OnsiteFormDelete                           Action = "onsite_form.delete"
@@ -298,6 +306,14 @@ var Actions = []Action{
 	JoinDomainCreate,
 	JoinDomainUpdate,
 	JoinDomainDelete,
+	BroadcastSeriesCreate,
+	BroadcastSeriesUpdate,
+	BroadcastSeriesDelete,
+	BroadcastSeriesArchive,
+	BroadcastSeriesUnarchive,
+	BroadcastSeriesPublish,
+	BroadcastSeriesRevert,
+	BroadcastSeriesDeactivate,
 	OnsiteFormCreate,
 	OnsiteFormUpdate,
 	OnsiteFormDelete,

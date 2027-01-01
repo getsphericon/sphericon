@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/series"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/workspaceresults"
 	"github.com/getsphericon/sphericon/internal/domain/sending/adaudiences"
@@ -149,4 +150,7 @@ type Shared struct {
 	Broadcasts *broadcasts.Module
 	// BroadcastViews answers a Broadcast with its figures: the summary both surfaces share (ADR 0210).
 	BroadcastViews *broadcasts.Views
+	// Series is the Broadcast series (ADR 0135), SeriesOccurrences what their occurrences came to.
+	Series            *series.Module
+	SeriesOccurrences *series.Occurrences
 }

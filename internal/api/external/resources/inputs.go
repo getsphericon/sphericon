@@ -28,6 +28,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/series"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/workspaceresults"
 	"github.com/getsphericon/sphericon/internal/domain/sending/adspend"
@@ -70,6 +71,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/seriesdef"
 	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 	"github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
 	"github.com/getsphericon/sphericon/internal/vocabulary/trackingconsent"
@@ -94,6 +96,7 @@ import (
 // goverter:enum:unknown @panic
 // goverter:useZeroValueOnPointerInconsistency
 // goverter:extend EntityID
+// goverter:extend seriesMaxItemsIn
 // goverter:extend providerIDIn
 // goverter:extend EntityKey
 // goverter:extend broadcastChannelPtrIn
@@ -317,6 +320,55 @@ type Inputs interface {
 	// goverter:map Variants Variants | telegramVariants
 	// goverter:map . Split
 	TelegramBroadcastUpdate(source externalapi.UpdateTelegramBroadcastInput, ifMatch string) (broadcasts.UpdateInput, error)
+	// goverter:map Weekdays | weekdaysIn
+	// goverter:map DayOfMonth | dayOfMonthIn
+	BroadcastSeriesSchedule(source externalapi.BroadcastSeriesScheduleInput) seriesdef.Schedule
+	// goverter:enum:transform value
+	BroadcastSeriesRecurrence(source externalapi.BroadcastSeriesRecurrence) seriesdef.Recurrence
+	// goverter:map Channel Channels | broadcastChannelsIn
+	// goverter:map . Page | seriesPageIn
+	// goverter:ignore Search
+	BroadcastSeriesList(source externalapi.BroadcastSeriesListParams) series.ListInput
+	// goverter:map . Content | emailSeriesContentIn
+	// goverter:map . Refs
+	// goverter:map FeedURL | seriesFeedURLIn
+	EmailBroadcastSeriesDefinition(source externalapi.EmailBroadcastSeriesDefinitionInput) series.Definition
+	// goverter:map . Channel | emailSeriesCreateChannel
+	EmailBroadcastSeriesCreate(source *externalapi.CreateEmailBroadcastSeriesInput) series.CreateInput
+	// goverter:map Definition | emailSeriesDefinitionPtr
+	// goverter:map Revision | ifMatchRevisionPtr
+	// goverter:context ifMatch
+	EmailBroadcastSeriesUpdate(source *externalapi.UpdateEmailBroadcastSeriesInput, ifMatch string) (series.UpdateInput, error)
+	// goverter:map . Content | smsSeriesContentIn
+	// goverter:map . Refs
+	// goverter:map FeedURL | seriesFeedURLIn
+	SmsBroadcastSeriesDefinition(source externalapi.SMSBroadcastSeriesDefinitionInput) series.Definition
+	// goverter:map . Channel | smsSeriesCreateChannel
+	SmsBroadcastSeriesCreate(source *externalapi.CreateSMSBroadcastSeriesInput) series.CreateInput
+	// goverter:map Definition | smsSeriesDefinitionPtr
+	// goverter:map Revision | ifMatchRevisionPtr
+	// goverter:context ifMatch
+	SmsBroadcastSeriesUpdate(source *externalapi.UpdateSMSBroadcastSeriesInput, ifMatch string) (series.UpdateInput, error)
+	// goverter:map . Content | whatsAppSeriesContentIn
+	// goverter:map . Refs
+	// goverter:map FeedURL | seriesFeedURLIn
+	WhatsAppBroadcastSeriesDefinition(source externalapi.WhatsAppBroadcastSeriesDefinitionInput) series.Definition
+	// goverter:map . Channel | whatsAppSeriesCreateChannel
+	WhatsAppBroadcastSeriesCreate(source *externalapi.CreateWhatsAppBroadcastSeriesInput) series.CreateInput
+	// goverter:map Definition | whatsAppSeriesDefinitionPtr
+	// goverter:map Revision | ifMatchRevisionPtr
+	// goverter:context ifMatch
+	WhatsAppBroadcastSeriesUpdate(source *externalapi.UpdateWhatsAppBroadcastSeriesInput, ifMatch string) (series.UpdateInput, error)
+	// goverter:map . Content | telegramSeriesContentIn
+	// goverter:map . Refs
+	// goverter:map FeedURL | seriesFeedURLIn
+	TelegramBroadcastSeriesDefinition(source externalapi.TelegramBroadcastSeriesDefinitionInput) series.Definition
+	// goverter:map . Channel | telegramSeriesCreateChannel
+	TelegramBroadcastSeriesCreate(source *externalapi.CreateTelegramBroadcastSeriesInput) series.CreateInput
+	// goverter:map Definition | telegramSeriesDefinitionPtr
+	// goverter:map Revision | ifMatchRevisionPtr
+	// goverter:context ifMatch
+	TelegramBroadcastSeriesUpdate(source *externalapi.UpdateTelegramBroadcastSeriesInput, ifMatch string) (series.UpdateInput, error)
 	// The list's filter: the API lists every send state and name, the newest first (the zero Order).
 	// goverter:map Channel Channels | broadcastChannelsIn
 	// goverter:ignore Search SendStates Order

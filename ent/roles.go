@@ -1586,6 +1586,393 @@ const (
 	RoleOf_BroadcastRecipientCreateBulk_OnConflictColumns = RoleStart
 )
 
+// The types ent generates for BroadcastSeries.
+const (
+	TypeOf_BroadcastSeries             = TypeEntity
+	TypeOf_BroadcastSeriesSlice        = TypeOther
+	TypeOf_BroadcastSeriesEdges        = TypeOther
+	EntityOf_BroadcastSeriesEdges      = "BroadcastSeries"
+	TypeOf_BroadcastSeriesMutation     = TypeOther
+	TypeOf_BroadcastSeriesClient       = TypeClient
+	TypeOf_BroadcastSeriesQuery        = TypeQuery
+	TypeOf_BroadcastSeriesSelect       = TypeQuery
+	TypeOf_BroadcastSeriesGroupBy      = TypeQuery
+	TypeOf_BroadcastSeriesCreate       = TypeCreate
+	TypeOf_BroadcastSeriesCreateBulk   = TypeCreate
+	TypeOf_BroadcastSeriesUpdate       = TypeUpdate
+	TypeOf_BroadcastSeriesUpdateOne    = TypeUpdate
+	TypeOf_BroadcastSeriesDelete       = TypeDelete
+	TypeOf_BroadcastSeriesDeleteOne    = TypeDelete
+	EntityOf_BroadcastSeriesSlice      = "BroadcastSeries"
+	EntityOf_BroadcastSeries           = "BroadcastSeries"
+	EntityOf_BroadcastSeriesMutation   = "BroadcastSeries"
+	EntityOf_BroadcastSeriesClient     = "BroadcastSeries"
+	EntityOf_BroadcastSeriesQuery      = "BroadcastSeries"
+	EntityOf_BroadcastSeriesSelect     = "BroadcastSeries"
+	EntityOf_BroadcastSeriesGroupBy    = "BroadcastSeries"
+	EntityOf_BroadcastSeriesCreate     = "BroadcastSeries"
+	EntityOf_BroadcastSeriesCreateBulk = "BroadcastSeries"
+	EntityOf_BroadcastSeriesUpdate     = "BroadcastSeries"
+	EntityOf_BroadcastSeriesUpdateOne  = "BroadcastSeries"
+	EntityOf_BroadcastSeriesDelete     = "BroadcastSeries"
+	EntityOf_BroadcastSeriesDeleteOne  = "BroadcastSeries"
+)
+
+// The reads and the writes ent's methods for BroadcastSeries start.
+const (
+	RoleOf_BroadcastSeriesClient_Create           = RoleStart
+	RoleOf_BroadcastSeriesClient_CreateBulk       = RoleStart
+	RoleOf_BroadcastSeriesClient_MapCreateBulk    = RoleStart
+	RoleOf_BroadcastSeriesClient_Update           = RoleStart
+	RoleOf_BroadcastSeriesClient_UpdateOne        = RoleStart
+	RoleOf_BroadcastSeriesClient_Delete           = RoleStart
+	RoleOf_BroadcastSeriesClient_Query            = RoleRead
+	RoleOf_BroadcastSeriesClient_UpdateOneID      = RoleStart
+	RoleOf_BroadcastSeriesClient_DeleteOne        = RoleStart
+	RoleOf_BroadcastSeriesClient_DeleteOneID      = RoleStart
+	RoleOf_BroadcastSeriesClient_Get              = RoleRead
+	RoleOf_BroadcastSeriesClient_GetX             = RoleRead
+	RoleOf_BroadcastSeriesClient_QueryWorkspace   = RoleRead
+	RoleOf_BroadcastSeries_QueryWorkspace         = RoleRead
+	RoleOf_BroadcastSeriesQuery_QueryWorkspace    = RoleRead
+	RoleOf_BroadcastSeriesClient_QueryVersions    = RoleRead
+	RoleOf_BroadcastSeries_QueryVersions          = RoleRead
+	RoleOf_BroadcastSeriesQuery_QueryVersions     = RoleRead
+	RoleOf_BroadcastSeriesClient_QueryCursor      = RoleRead
+	RoleOf_BroadcastSeries_QueryCursor            = RoleRead
+	RoleOf_BroadcastSeriesQuery_QueryCursor       = RoleRead
+	RoleOf_BroadcastSeriesClient_QueryOccurrences = RoleRead
+	RoleOf_BroadcastSeries_QueryOccurrences       = RoleRead
+	RoleOf_BroadcastSeriesQuery_QueryOccurrences  = RoleRead
+	RoleOf_BroadcastSeriesClient_QuerySeenItems   = RoleRead
+	RoleOf_BroadcastSeries_QuerySeenItems         = RoleRead
+	RoleOf_BroadcastSeriesQuery_QuerySeenItems    = RoleRead
+	RoleOf_BroadcastSeries_Update                 = RoleStart
+)
+
+// The types ent generates for BroadcastSeriesAuthor.
+const (
+	TypeOf_BroadcastSeriesAuthor             = TypeEntity
+	TypeOf_BroadcastSeriesAuthors            = TypeOther
+	TypeOf_BroadcastSeriesAuthorEdges        = TypeOther
+	EntityOf_BroadcastSeriesAuthorEdges      = "BroadcastSeriesAuthor"
+	TypeOf_BroadcastSeriesAuthorMutation     = TypeOther
+	TypeOf_BroadcastSeriesAuthorClient       = TypeClient
+	TypeOf_BroadcastSeriesAuthorQuery        = TypeQuery
+	TypeOf_BroadcastSeriesAuthorSelect       = TypeQuery
+	TypeOf_BroadcastSeriesAuthorGroupBy      = TypeQuery
+	TypeOf_BroadcastSeriesAuthorCreate       = TypeCreate
+	TypeOf_BroadcastSeriesAuthorCreateBulk   = TypeCreate
+	TypeOf_BroadcastSeriesAuthorUpdate       = TypeUpdate
+	TypeOf_BroadcastSeriesAuthorUpdateOne    = TypeUpdate
+	TypeOf_BroadcastSeriesAuthorDelete       = TypeDelete
+	TypeOf_BroadcastSeriesAuthorDeleteOne    = TypeDelete
+	TypeOf_BroadcastSeriesAuthorUpsert       = TypeUpsert
+	TypeOf_BroadcastSeriesAuthorUpsertOne    = TypeUpsert
+	TypeOf_BroadcastSeriesAuthorUpsertBulk   = TypeUpsert
+	EntityOf_BroadcastSeriesAuthors          = "BroadcastSeriesAuthor"
+	EntityOf_BroadcastSeriesAuthor           = "BroadcastSeriesAuthor"
+	EntityOf_BroadcastSeriesAuthorMutation   = "BroadcastSeriesAuthor"
+	EntityOf_BroadcastSeriesAuthorClient     = "BroadcastSeriesAuthor"
+	EntityOf_BroadcastSeriesAuthorQuery      = "BroadcastSeriesAuthor"
+	EntityOf_BroadcastSeriesAuthorSelect     = "BroadcastSeriesAuthor"
+	EntityOf_BroadcastSeriesAuthorGroupBy    = "BroadcastSeriesAuthor"
+	EntityOf_BroadcastSeriesAuthorCreate     = "BroadcastSeriesAuthor"
+	EntityOf_BroadcastSeriesAuthorCreateBulk = "BroadcastSeriesAuthor"
+	EntityOf_BroadcastSeriesAuthorUpdate     = "BroadcastSeriesAuthor"
+	EntityOf_BroadcastSeriesAuthorUpdateOne  = "BroadcastSeriesAuthor"
+	EntityOf_BroadcastSeriesAuthorDelete     = "BroadcastSeriesAuthor"
+	EntityOf_BroadcastSeriesAuthorDeleteOne  = "BroadcastSeriesAuthor"
+	EntityOf_BroadcastSeriesAuthorUpsert     = "BroadcastSeriesAuthor"
+	EntityOf_BroadcastSeriesAuthorUpsertOne  = "BroadcastSeriesAuthor"
+	EntityOf_BroadcastSeriesAuthorUpsertBulk = "BroadcastSeriesAuthor"
+)
+
+// The reads and the writes ent's methods for BroadcastSeriesAuthor start.
+const (
+	RoleOf_BroadcastSeriesAuthorClient_Create                = RoleStart
+	RoleOf_BroadcastSeriesAuthorClient_CreateBulk            = RoleStart
+	RoleOf_BroadcastSeriesAuthorClient_MapCreateBulk         = RoleStart
+	RoleOf_BroadcastSeriesAuthorClient_Update                = RoleStart
+	RoleOf_BroadcastSeriesAuthorClient_UpdateOne             = RoleStart
+	RoleOf_BroadcastSeriesAuthorClient_Delete                = RoleStart
+	RoleOf_BroadcastSeriesAuthorClient_Query                 = RoleRead
+	RoleOf_BroadcastSeriesAuthorClient_UpdateOneID           = RoleStart
+	RoleOf_BroadcastSeriesAuthorClient_DeleteOne             = RoleStart
+	RoleOf_BroadcastSeriesAuthorClient_DeleteOneID           = RoleStart
+	RoleOf_BroadcastSeriesAuthorClient_Get                   = RoleRead
+	RoleOf_BroadcastSeriesAuthorClient_GetX                  = RoleRead
+	RoleOf_BroadcastSeriesAuthorClient_QueryWorkspace        = RoleRead
+	RoleOf_BroadcastSeriesAuthor_QueryWorkspace              = RoleRead
+	RoleOf_BroadcastSeriesAuthorQuery_QueryWorkspace         = RoleRead
+	RoleOf_BroadcastSeriesAuthorClient_QueryBroadcastSeries  = RoleRead
+	RoleOf_BroadcastSeriesAuthor_QueryBroadcastSeries        = RoleRead
+	RoleOf_BroadcastSeriesAuthorQuery_QueryBroadcastSeries   = RoleRead
+	RoleOf_BroadcastSeriesAuthorClient_QueryUser             = RoleRead
+	RoleOf_BroadcastSeriesAuthor_QueryUser                   = RoleRead
+	RoleOf_BroadcastSeriesAuthorQuery_QueryUser              = RoleRead
+	RoleOf_BroadcastSeriesAuthorClient_QueryToken            = RoleRead
+	RoleOf_BroadcastSeriesAuthor_QueryToken                  = RoleRead
+	RoleOf_BroadcastSeriesAuthorQuery_QueryToken             = RoleRead
+	RoleOf_BroadcastSeriesAuthor_Update                      = RoleStart
+	RoleOf_BroadcastSeriesAuthorCreate_OnConflict            = RoleStart
+	RoleOf_BroadcastSeriesAuthorCreate_OnConflictColumns     = RoleStart
+	RoleOf_BroadcastSeriesAuthorCreateBulk_OnConflict        = RoleStart
+	RoleOf_BroadcastSeriesAuthorCreateBulk_OnConflictColumns = RoleStart
+)
+
+// The types ent generates for BroadcastSeriesCursor.
+const (
+	TypeOf_BroadcastSeriesCursor             = TypeEntity
+	TypeOf_BroadcastSeriesCursors            = TypeOther
+	TypeOf_BroadcastSeriesCursorEdges        = TypeOther
+	EntityOf_BroadcastSeriesCursorEdges      = "BroadcastSeriesCursor"
+	TypeOf_BroadcastSeriesCursorMutation     = TypeOther
+	TypeOf_BroadcastSeriesCursorClient       = TypeClient
+	TypeOf_BroadcastSeriesCursorQuery        = TypeQuery
+	TypeOf_BroadcastSeriesCursorSelect       = TypeQuery
+	TypeOf_BroadcastSeriesCursorGroupBy      = TypeQuery
+	TypeOf_BroadcastSeriesCursorCreate       = TypeCreate
+	TypeOf_BroadcastSeriesCursorCreateBulk   = TypeCreate
+	TypeOf_BroadcastSeriesCursorUpdate       = TypeUpdate
+	TypeOf_BroadcastSeriesCursorUpdateOne    = TypeUpdate
+	TypeOf_BroadcastSeriesCursorDelete       = TypeDelete
+	TypeOf_BroadcastSeriesCursorDeleteOne    = TypeDelete
+	TypeOf_BroadcastSeriesCursorUpsert       = TypeUpsert
+	TypeOf_BroadcastSeriesCursorUpsertOne    = TypeUpsert
+	TypeOf_BroadcastSeriesCursorUpsertBulk   = TypeUpsert
+	EntityOf_BroadcastSeriesCursors          = "BroadcastSeriesCursor"
+	EntityOf_BroadcastSeriesCursor           = "BroadcastSeriesCursor"
+	EntityOf_BroadcastSeriesCursorMutation   = "BroadcastSeriesCursor"
+	EntityOf_BroadcastSeriesCursorClient     = "BroadcastSeriesCursor"
+	EntityOf_BroadcastSeriesCursorQuery      = "BroadcastSeriesCursor"
+	EntityOf_BroadcastSeriesCursorSelect     = "BroadcastSeriesCursor"
+	EntityOf_BroadcastSeriesCursorGroupBy    = "BroadcastSeriesCursor"
+	EntityOf_BroadcastSeriesCursorCreate     = "BroadcastSeriesCursor"
+	EntityOf_BroadcastSeriesCursorCreateBulk = "BroadcastSeriesCursor"
+	EntityOf_BroadcastSeriesCursorUpdate     = "BroadcastSeriesCursor"
+	EntityOf_BroadcastSeriesCursorUpdateOne  = "BroadcastSeriesCursor"
+	EntityOf_BroadcastSeriesCursorDelete     = "BroadcastSeriesCursor"
+	EntityOf_BroadcastSeriesCursorDeleteOne  = "BroadcastSeriesCursor"
+	EntityOf_BroadcastSeriesCursorUpsert     = "BroadcastSeriesCursor"
+	EntityOf_BroadcastSeriesCursorUpsertOne  = "BroadcastSeriesCursor"
+	EntityOf_BroadcastSeriesCursorUpsertBulk = "BroadcastSeriesCursor"
+)
+
+// The reads and the writes ent's methods for BroadcastSeriesCursor start.
+const (
+	RoleOf_BroadcastSeriesCursorClient_Create                = RoleStart
+	RoleOf_BroadcastSeriesCursorClient_CreateBulk            = RoleStart
+	RoleOf_BroadcastSeriesCursorClient_MapCreateBulk         = RoleStart
+	RoleOf_BroadcastSeriesCursorClient_Update                = RoleStart
+	RoleOf_BroadcastSeriesCursorClient_UpdateOne             = RoleStart
+	RoleOf_BroadcastSeriesCursorClient_Delete                = RoleStart
+	RoleOf_BroadcastSeriesCursorClient_Query                 = RoleRead
+	RoleOf_BroadcastSeriesCursorClient_UpdateOneID           = RoleStart
+	RoleOf_BroadcastSeriesCursorClient_DeleteOne             = RoleStart
+	RoleOf_BroadcastSeriesCursorClient_DeleteOneID           = RoleStart
+	RoleOf_BroadcastSeriesCursorClient_Get                   = RoleRead
+	RoleOf_BroadcastSeriesCursorClient_GetX                  = RoleRead
+	RoleOf_BroadcastSeriesCursorClient_QueryWorkspace        = RoleRead
+	RoleOf_BroadcastSeriesCursor_QueryWorkspace              = RoleRead
+	RoleOf_BroadcastSeriesCursorQuery_QueryWorkspace         = RoleRead
+	RoleOf_BroadcastSeriesCursorClient_QueryBroadcastSeries  = RoleRead
+	RoleOf_BroadcastSeriesCursor_QueryBroadcastSeries        = RoleRead
+	RoleOf_BroadcastSeriesCursorQuery_QueryBroadcastSeries   = RoleRead
+	RoleOf_BroadcastSeriesCursor_Update                      = RoleStart
+	RoleOf_BroadcastSeriesCursorCreate_OnConflict            = RoleStart
+	RoleOf_BroadcastSeriesCursorCreate_OnConflictColumns     = RoleStart
+	RoleOf_BroadcastSeriesCursorCreateBulk_OnConflict        = RoleStart
+	RoleOf_BroadcastSeriesCursorCreateBulk_OnConflictColumns = RoleStart
+)
+
+// The types ent generates for BroadcastSeriesOccurrence.
+const (
+	TypeOf_BroadcastSeriesOccurrence             = TypeEntity
+	TypeOf_BroadcastSeriesOccurrences            = TypeOther
+	TypeOf_BroadcastSeriesOccurrenceEdges        = TypeOther
+	EntityOf_BroadcastSeriesOccurrenceEdges      = "BroadcastSeriesOccurrence"
+	TypeOf_BroadcastSeriesOccurrenceMutation     = TypeOther
+	TypeOf_BroadcastSeriesOccurrenceClient       = TypeClient
+	TypeOf_BroadcastSeriesOccurrenceQuery        = TypeQuery
+	TypeOf_BroadcastSeriesOccurrenceSelect       = TypeQuery
+	TypeOf_BroadcastSeriesOccurrenceGroupBy      = TypeQuery
+	TypeOf_BroadcastSeriesOccurrenceCreate       = TypeCreate
+	TypeOf_BroadcastSeriesOccurrenceCreateBulk   = TypeCreate
+	TypeOf_BroadcastSeriesOccurrenceUpdate       = TypeUpdate
+	TypeOf_BroadcastSeriesOccurrenceUpdateOne    = TypeUpdate
+	TypeOf_BroadcastSeriesOccurrenceDelete       = TypeDelete
+	TypeOf_BroadcastSeriesOccurrenceDeleteOne    = TypeDelete
+	EntityOf_BroadcastSeriesOccurrences          = "BroadcastSeriesOccurrence"
+	EntityOf_BroadcastSeriesOccurrence           = "BroadcastSeriesOccurrence"
+	EntityOf_BroadcastSeriesOccurrenceMutation   = "BroadcastSeriesOccurrence"
+	EntityOf_BroadcastSeriesOccurrenceClient     = "BroadcastSeriesOccurrence"
+	EntityOf_BroadcastSeriesOccurrenceQuery      = "BroadcastSeriesOccurrence"
+	EntityOf_BroadcastSeriesOccurrenceSelect     = "BroadcastSeriesOccurrence"
+	EntityOf_BroadcastSeriesOccurrenceGroupBy    = "BroadcastSeriesOccurrence"
+	EntityOf_BroadcastSeriesOccurrenceCreate     = "BroadcastSeriesOccurrence"
+	EntityOf_BroadcastSeriesOccurrenceCreateBulk = "BroadcastSeriesOccurrence"
+	EntityOf_BroadcastSeriesOccurrenceUpdate     = "BroadcastSeriesOccurrence"
+	EntityOf_BroadcastSeriesOccurrenceUpdateOne  = "BroadcastSeriesOccurrence"
+	EntityOf_BroadcastSeriesOccurrenceDelete     = "BroadcastSeriesOccurrence"
+	EntityOf_BroadcastSeriesOccurrenceDeleteOne  = "BroadcastSeriesOccurrence"
+)
+
+// The reads and the writes ent's methods for BroadcastSeriesOccurrence start.
+const (
+	RoleOf_BroadcastSeriesOccurrenceClient_Create               = RoleStart
+	RoleOf_BroadcastSeriesOccurrenceClient_CreateBulk           = RoleStart
+	RoleOf_BroadcastSeriesOccurrenceClient_MapCreateBulk        = RoleStart
+	RoleOf_BroadcastSeriesOccurrenceClient_Update               = RoleStart
+	RoleOf_BroadcastSeriesOccurrenceClient_UpdateOne            = RoleStart
+	RoleOf_BroadcastSeriesOccurrenceClient_Delete               = RoleStart
+	RoleOf_BroadcastSeriesOccurrenceClient_Query                = RoleRead
+	RoleOf_BroadcastSeriesOccurrenceClient_UpdateOneID          = RoleStart
+	RoleOf_BroadcastSeriesOccurrenceClient_DeleteOne            = RoleStart
+	RoleOf_BroadcastSeriesOccurrenceClient_DeleteOneID          = RoleStart
+	RoleOf_BroadcastSeriesOccurrenceClient_Get                  = RoleRead
+	RoleOf_BroadcastSeriesOccurrenceClient_GetX                 = RoleRead
+	RoleOf_BroadcastSeriesOccurrenceClient_QueryWorkspace       = RoleRead
+	RoleOf_BroadcastSeriesOccurrence_QueryWorkspace             = RoleRead
+	RoleOf_BroadcastSeriesOccurrenceQuery_QueryWorkspace        = RoleRead
+	RoleOf_BroadcastSeriesOccurrenceClient_QueryBroadcastSeries = RoleRead
+	RoleOf_BroadcastSeriesOccurrence_QueryBroadcastSeries       = RoleRead
+	RoleOf_BroadcastSeriesOccurrenceQuery_QueryBroadcastSeries  = RoleRead
+	RoleOf_BroadcastSeriesOccurrenceClient_QueryBroadcast       = RoleRead
+	RoleOf_BroadcastSeriesOccurrence_QueryBroadcast             = RoleRead
+	RoleOf_BroadcastSeriesOccurrenceQuery_QueryBroadcast        = RoleRead
+	RoleOf_BroadcastSeriesOccurrence_Update                     = RoleStart
+)
+
+// The types ent generates for BroadcastSeriesSeenItem.
+const (
+	TypeOf_BroadcastSeriesSeenItem             = TypeEntity
+	TypeOf_BroadcastSeriesSeenItems            = TypeOther
+	TypeOf_BroadcastSeriesSeenItemEdges        = TypeOther
+	EntityOf_BroadcastSeriesSeenItemEdges      = "BroadcastSeriesSeenItem"
+	TypeOf_BroadcastSeriesSeenItemMutation     = TypeOther
+	TypeOf_BroadcastSeriesSeenItemClient       = TypeClient
+	TypeOf_BroadcastSeriesSeenItemQuery        = TypeQuery
+	TypeOf_BroadcastSeriesSeenItemSelect       = TypeQuery
+	TypeOf_BroadcastSeriesSeenItemGroupBy      = TypeQuery
+	TypeOf_BroadcastSeriesSeenItemCreate       = TypeCreate
+	TypeOf_BroadcastSeriesSeenItemCreateBulk   = TypeCreate
+	TypeOf_BroadcastSeriesSeenItemUpdate       = TypeUpdate
+	TypeOf_BroadcastSeriesSeenItemUpdateOne    = TypeUpdate
+	TypeOf_BroadcastSeriesSeenItemDelete       = TypeDelete
+	TypeOf_BroadcastSeriesSeenItemDeleteOne    = TypeDelete
+	TypeOf_BroadcastSeriesSeenItemUpsert       = TypeUpsert
+	TypeOf_BroadcastSeriesSeenItemUpsertOne    = TypeUpsert
+	TypeOf_BroadcastSeriesSeenItemUpsertBulk   = TypeUpsert
+	EntityOf_BroadcastSeriesSeenItems          = "BroadcastSeriesSeenItem"
+	EntityOf_BroadcastSeriesSeenItem           = "BroadcastSeriesSeenItem"
+	EntityOf_BroadcastSeriesSeenItemMutation   = "BroadcastSeriesSeenItem"
+	EntityOf_BroadcastSeriesSeenItemClient     = "BroadcastSeriesSeenItem"
+	EntityOf_BroadcastSeriesSeenItemQuery      = "BroadcastSeriesSeenItem"
+	EntityOf_BroadcastSeriesSeenItemSelect     = "BroadcastSeriesSeenItem"
+	EntityOf_BroadcastSeriesSeenItemGroupBy    = "BroadcastSeriesSeenItem"
+	EntityOf_BroadcastSeriesSeenItemCreate     = "BroadcastSeriesSeenItem"
+	EntityOf_BroadcastSeriesSeenItemCreateBulk = "BroadcastSeriesSeenItem"
+	EntityOf_BroadcastSeriesSeenItemUpdate     = "BroadcastSeriesSeenItem"
+	EntityOf_BroadcastSeriesSeenItemUpdateOne  = "BroadcastSeriesSeenItem"
+	EntityOf_BroadcastSeriesSeenItemDelete     = "BroadcastSeriesSeenItem"
+	EntityOf_BroadcastSeriesSeenItemDeleteOne  = "BroadcastSeriesSeenItem"
+	EntityOf_BroadcastSeriesSeenItemUpsert     = "BroadcastSeriesSeenItem"
+	EntityOf_BroadcastSeriesSeenItemUpsertOne  = "BroadcastSeriesSeenItem"
+	EntityOf_BroadcastSeriesSeenItemUpsertBulk = "BroadcastSeriesSeenItem"
+)
+
+// The reads and the writes ent's methods for BroadcastSeriesSeenItem start.
+const (
+	RoleOf_BroadcastSeriesSeenItemClient_Create                = RoleStart
+	RoleOf_BroadcastSeriesSeenItemClient_CreateBulk            = RoleStart
+	RoleOf_BroadcastSeriesSeenItemClient_MapCreateBulk         = RoleStart
+	RoleOf_BroadcastSeriesSeenItemClient_Update                = RoleStart
+	RoleOf_BroadcastSeriesSeenItemClient_UpdateOne             = RoleStart
+	RoleOf_BroadcastSeriesSeenItemClient_Delete                = RoleStart
+	RoleOf_BroadcastSeriesSeenItemClient_Query                 = RoleRead
+	RoleOf_BroadcastSeriesSeenItemClient_UpdateOneID           = RoleStart
+	RoleOf_BroadcastSeriesSeenItemClient_DeleteOne             = RoleStart
+	RoleOf_BroadcastSeriesSeenItemClient_DeleteOneID           = RoleStart
+	RoleOf_BroadcastSeriesSeenItemClient_Get                   = RoleRead
+	RoleOf_BroadcastSeriesSeenItemClient_GetX                  = RoleRead
+	RoleOf_BroadcastSeriesSeenItemClient_QueryWorkspace        = RoleRead
+	RoleOf_BroadcastSeriesSeenItem_QueryWorkspace              = RoleRead
+	RoleOf_BroadcastSeriesSeenItemQuery_QueryWorkspace         = RoleRead
+	RoleOf_BroadcastSeriesSeenItemClient_QueryBroadcastSeries  = RoleRead
+	RoleOf_BroadcastSeriesSeenItem_QueryBroadcastSeries        = RoleRead
+	RoleOf_BroadcastSeriesSeenItemQuery_QueryBroadcastSeries   = RoleRead
+	RoleOf_BroadcastSeriesSeenItem_Update                      = RoleStart
+	RoleOf_BroadcastSeriesSeenItemCreate_OnConflict            = RoleStart
+	RoleOf_BroadcastSeriesSeenItemCreate_OnConflictColumns     = RoleStart
+	RoleOf_BroadcastSeriesSeenItemCreateBulk_OnConflict        = RoleStart
+	RoleOf_BroadcastSeriesSeenItemCreateBulk_OnConflictColumns = RoleStart
+)
+
+// The types ent generates for BroadcastSeriesVersion.
+const (
+	TypeOf_BroadcastSeriesVersion             = TypeEntity
+	TypeOf_BroadcastSeriesVersions            = TypeOther
+	TypeOf_BroadcastSeriesVersionEdges        = TypeOther
+	EntityOf_BroadcastSeriesVersionEdges      = "BroadcastSeriesVersion"
+	TypeOf_BroadcastSeriesVersionMutation     = TypeOther
+	TypeOf_BroadcastSeriesVersionClient       = TypeClient
+	TypeOf_BroadcastSeriesVersionQuery        = TypeQuery
+	TypeOf_BroadcastSeriesVersionSelect       = TypeQuery
+	TypeOf_BroadcastSeriesVersionGroupBy      = TypeQuery
+	TypeOf_BroadcastSeriesVersionCreate       = TypeCreate
+	TypeOf_BroadcastSeriesVersionCreateBulk   = TypeCreate
+	TypeOf_BroadcastSeriesVersionUpdate       = TypeUpdate
+	TypeOf_BroadcastSeriesVersionUpdateOne    = TypeUpdate
+	TypeOf_BroadcastSeriesVersionDelete       = TypeDelete
+	TypeOf_BroadcastSeriesVersionDeleteOne    = TypeDelete
+	EntityOf_BroadcastSeriesVersions          = "BroadcastSeriesVersion"
+	EntityOf_BroadcastSeriesVersion           = "BroadcastSeriesVersion"
+	EntityOf_BroadcastSeriesVersionMutation   = "BroadcastSeriesVersion"
+	EntityOf_BroadcastSeriesVersionClient     = "BroadcastSeriesVersion"
+	EntityOf_BroadcastSeriesVersionQuery      = "BroadcastSeriesVersion"
+	EntityOf_BroadcastSeriesVersionSelect     = "BroadcastSeriesVersion"
+	EntityOf_BroadcastSeriesVersionGroupBy    = "BroadcastSeriesVersion"
+	EntityOf_BroadcastSeriesVersionCreate     = "BroadcastSeriesVersion"
+	EntityOf_BroadcastSeriesVersionCreateBulk = "BroadcastSeriesVersion"
+	EntityOf_BroadcastSeriesVersionUpdate     = "BroadcastSeriesVersion"
+	EntityOf_BroadcastSeriesVersionUpdateOne  = "BroadcastSeriesVersion"
+	EntityOf_BroadcastSeriesVersionDelete     = "BroadcastSeriesVersion"
+	EntityOf_BroadcastSeriesVersionDeleteOne  = "BroadcastSeriesVersion"
+)
+
+// The reads and the writes ent's methods for BroadcastSeriesVersion start.
+const (
+	RoleOf_BroadcastSeriesVersionClient_Create               = RoleStart
+	RoleOf_BroadcastSeriesVersionClient_CreateBulk           = RoleStart
+	RoleOf_BroadcastSeriesVersionClient_MapCreateBulk        = RoleStart
+	RoleOf_BroadcastSeriesVersionClient_Update               = RoleStart
+	RoleOf_BroadcastSeriesVersionClient_UpdateOne            = RoleStart
+	RoleOf_BroadcastSeriesVersionClient_Delete               = RoleStart
+	RoleOf_BroadcastSeriesVersionClient_Query                = RoleRead
+	RoleOf_BroadcastSeriesVersionClient_UpdateOneID          = RoleStart
+	RoleOf_BroadcastSeriesVersionClient_DeleteOne            = RoleStart
+	RoleOf_BroadcastSeriesVersionClient_DeleteOneID          = RoleStart
+	RoleOf_BroadcastSeriesVersionClient_Get                  = RoleRead
+	RoleOf_BroadcastSeriesVersionClient_GetX                 = RoleRead
+	RoleOf_BroadcastSeriesVersionClient_QueryWorkspace       = RoleRead
+	RoleOf_BroadcastSeriesVersion_QueryWorkspace             = RoleRead
+	RoleOf_BroadcastSeriesVersionQuery_QueryWorkspace        = RoleRead
+	RoleOf_BroadcastSeriesVersionClient_QueryBroadcastSeries = RoleRead
+	RoleOf_BroadcastSeriesVersion_QueryBroadcastSeries       = RoleRead
+	RoleOf_BroadcastSeriesVersionQuery_QueryBroadcastSeries  = RoleRead
+	RoleOf_BroadcastSeriesVersionClient_QuerySegment         = RoleRead
+	RoleOf_BroadcastSeriesVersion_QuerySegment               = RoleRead
+	RoleOf_BroadcastSeriesVersionQuery_QuerySegment          = RoleRead
+	RoleOf_BroadcastSeriesVersionClient_QueryTopic           = RoleRead
+	RoleOf_BroadcastSeriesVersion_QueryTopic                 = RoleRead
+	RoleOf_BroadcastSeriesVersionQuery_QueryTopic            = RoleRead
+	RoleOf_BroadcastSeriesVersionClient_QueryIntegration     = RoleRead
+	RoleOf_BroadcastSeriesVersion_QueryIntegration           = RoleRead
+	RoleOf_BroadcastSeriesVersionQuery_QueryIntegration      = RoleRead
+	RoleOf_BroadcastSeriesVersion_Update                     = RoleStart
+)
+
 // The types ent generates for BroadcastVariant.
 const (
 	TypeOf_BroadcastVariant             = TypeEntity
@@ -10312,6 +10699,24 @@ const (
 	RoleOf_WorkspaceClient_QueryRuleVersions                   = RoleRead
 	RoleOf_Workspace_QueryRuleVersions                         = RoleRead
 	RoleOf_WorkspaceQuery_QueryRuleVersions                    = RoleRead
+	RoleOf_WorkspaceClient_QueryBroadcastSeries                = RoleRead
+	RoleOf_Workspace_QueryBroadcastSeries                      = RoleRead
+	RoleOf_WorkspaceQuery_QueryBroadcastSeries                 = RoleRead
+	RoleOf_WorkspaceClient_QueryBroadcastSeriesVersions        = RoleRead
+	RoleOf_Workspace_QueryBroadcastSeriesVersions              = RoleRead
+	RoleOf_WorkspaceQuery_QueryBroadcastSeriesVersions         = RoleRead
+	RoleOf_WorkspaceClient_QueryBroadcastSeriesAuthors         = RoleRead
+	RoleOf_Workspace_QueryBroadcastSeriesAuthors               = RoleRead
+	RoleOf_WorkspaceQuery_QueryBroadcastSeriesAuthors          = RoleRead
+	RoleOf_WorkspaceClient_QueryBroadcastSeriesCursors         = RoleRead
+	RoleOf_Workspace_QueryBroadcastSeriesCursors               = RoleRead
+	RoleOf_WorkspaceQuery_QueryBroadcastSeriesCursors          = RoleRead
+	RoleOf_WorkspaceClient_QueryBroadcastSeriesOccurrences     = RoleRead
+	RoleOf_Workspace_QueryBroadcastSeriesOccurrences           = RoleRead
+	RoleOf_WorkspaceQuery_QueryBroadcastSeriesOccurrences      = RoleRead
+	RoleOf_WorkspaceClient_QueryBroadcastSeriesSeenItems       = RoleRead
+	RoleOf_Workspace_QueryBroadcastSeriesSeenItems             = RoleRead
+	RoleOf_WorkspaceQuery_QueryBroadcastSeriesSeenItems        = RoleRead
 	RoleOf_WorkspaceClient_QueryOnsiteForms                    = RoleRead
 	RoleOf_Workspace_QueryOnsiteForms                          = RoleRead
 	RoleOf_WorkspaceQuery_QueryOnsiteForms                     = RoleRead

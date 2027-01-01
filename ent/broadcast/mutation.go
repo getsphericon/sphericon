@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/feeditem"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/winnermetric"
@@ -53,6 +54,7 @@ type Mutation struct {
 	content_held_at         *time.Time
 	content_accepted_at     *time.Time
 	last_scheduled_at       *time.Time
+	digest                  **feeditem.Digest
 	first_due_at            *time.Time
 	last_due_at             *time.Time
 	clearedFields           map[string]struct{}
@@ -1108,6 +1110,38 @@ func (m *Mutation) ResetLastScheduledAt() {
 	delete(m.clearedFields, FieldLastScheduledAt)
 }
 
+// SetDigest sets the "digest" field.
+func (m *Mutation) SetDigest(f *feeditem.Digest) {
+	m.digest = &f
+}
+
+// Digest returns the value of the "digest" field in the mutation.
+func (m *Mutation) Digest() (r *feeditem.Digest, exists bool) {
+	v := m.digest
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearDigest clears the value of the "digest" field.
+func (m *Mutation) ClearDigest() {
+	m.digest = nil
+	m.clearedFields[FieldDigest] = struct{}{}
+}
+
+// DigestCleared returns if the "digest" field was cleared in this mutation.
+func (m *Mutation) DigestCleared() bool {
+	_, ok := m.clearedFields[FieldDigest]
+	return ok
+}
+
+// ResetDigest resets all changes to the "digest" field.
+func (m *Mutation) ResetDigest() {
+	m.digest = nil
+	delete(m.clearedFields, FieldDigest)
+}
+
 // SetFirstDueAt sets the "first_due_at" field.
 func (m *Mutation) SetFirstDueAt(t time.Time) {
 	m.first_due_at = &t
@@ -1516,7 +1550,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 34)
+	fields := make([]string, 0, 35)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -1613,6 +1647,9 @@ func (m *Mutation) Fields() []string {
 	if m.last_scheduled_at != nil {
 		fields = append(fields, FieldLastScheduledAt)
 	}
+	if m.digest != nil {
+		fields = append(fields, FieldDigest)
+	}
 	if m.first_due_at != nil {
 		fields = append(fields, FieldFirstDueAt)
 	}
@@ -1691,6 +1728,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.ContentAcceptedAt()
 	case FieldLastScheduledAt:
 		return m.LastScheduledAt()
+	case FieldDigest:
+		return m.Digest()
 	case FieldFirstDueAt:
 		return m.FirstDueAt()
 	case FieldLastDueAt:
@@ -1935,6 +1974,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetLastScheduledAt(v)
 		return nil
+	case FieldDigest:
+		v, ok := value.(*feeditem.Digest)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDigest(v)
+		return nil
 	case FieldFirstDueAt:
 		v, ok := value.(time.Time)
 		if !ok {
@@ -2105,6 +2151,9 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldLastScheduledAt) {
 		fields = append(fields, FieldLastScheduledAt)
 	}
+	if m.FieldCleared(FieldDigest) {
+		fields = append(fields, FieldDigest)
+	}
 	if m.FieldCleared(FieldFirstDueAt) {
 		fields = append(fields, FieldFirstDueAt)
 	}
@@ -2199,6 +2248,9 @@ func (m *Mutation) ClearField(name string) error {
 		return nil
 	case FieldLastScheduledAt:
 		m.ClearLastScheduledAt()
+		return nil
+	case FieldDigest:
+		m.ClearDigest()
 		return nil
 	case FieldFirstDueAt:
 		m.ClearFirstDueAt()
@@ -2309,6 +2361,9 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldLastScheduledAt:
 		m.ResetLastScheduledAt()
+		return nil
+	case FieldDigest:
+		m.ResetDigest()
 		return nil
 	case FieldFirstDueAt:
 		m.ResetFirstDueAt()
