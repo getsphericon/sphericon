@@ -180,6 +180,37 @@ model SiteAdSpendFile {
   elsewhere: SiteAdSpendElsewhere[];
 }
 
+/** One load of a CSV file of ad spend. A row is of the load that gave it last, also when the values were
+ * the same, so a later file takes over the rows it has in common with an earlier one (ADR 0427) */
+@resource("ad-spend-loads")
+@parentResource(SiteWorkspaceResource)
+model SiteAdSpendLoadResource {
+  /** Unique identifier */
+  @key("adSpendLoadId")
+  id: EntityId;
+
+  /** When the file was loaded */
+  createdAt: Timestamp;
+
+  /** The name of the Member who loaded it; null once they left the Workspace */
+  loadedBy: string | null;
+
+  /** How many rows the file gave */
+  rowCount: int32;
+
+  /** How many rows are still of this load: what an undo deletes */
+  rowsLeft: int32;
+
+  /** How many of `rowsLeft` took the place of a row that was there before. An undo does not bring it back */
+  replacedRows: int32;
+}
+
+/** The undo of a load, as the Member confirmed it */
+model SiteUndoAdSpendLoadInput {
+  /** The `rowsLeft` that the Member was shown */
+  confirmedRows: int32;
+}
+
 @tag("Site Ad Spend")
 interface SiteAdSpend {
   /** List the Workspace's ad spend, the latest day first. */
@@ -293,4 +324,30 @@ interface SiteAdSpendEntries {
   delete(...ResourceParameters<SiteAdSpendEntryResource>):
     | NoContentResponse
     | SiteErrorResponse;
+}
+
+@tag("Site Ad Spend")
+interface SiteAdSpendLoads {
+  /** List the files of ad spend that were loaded, the latest first. A file that was loaded before the app
+   * kept its loads is not among them. */
+  @listsResource(SiteAdSpendLoadResource)
+  @list
+  @get
+  @autoRoute
+  @requiresPermissions(#[])
+  list(...ResourceCollectionParameters<SiteAdSpendLoadResource>, ...PageQuery):
+    | Page<SiteAdSpendLoadResource>
+    | SiteErrorResponse;
+
+  /** Undo a load: the rows that are still of it are deleted, and the load with them. The values they had
+   * replaced do not come back. Refused with 409 when the load has another number of rows left than was
+   * confirmed. */
+  @post
+  @autoRoute
+  @action("undo")
+  @requiresPermissions(#[Permission.adSpendManage])
+  undo(
+    ...ResourceParameters<SiteAdSpendLoadResource>,
+    @body body: SiteUndoAdSpendLoadInput,
+  ): NoContentResponse | SiteErrorResponse;
 }

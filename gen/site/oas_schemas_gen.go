@@ -1814,6 +1814,7 @@ const (
 	AuditActionWebhookEndpointUpdate                      AuditAction = "webhook_endpoint.update"
 	AuditActionWebhookEndpointDelete                      AuditAction = "webhook_endpoint.delete"
 	AuditActionAdSpendImport                              AuditAction = "ad_spend.import"
+	AuditActionAdSpendUndoImport                          AuditAction = "ad_spend.undo_import"
 	AuditActionAdSpendDelete                              AuditAction = "ad_spend.delete"
 	AuditActionAdSpendEntryCreate                         AuditAction = "ad_spend_entry.create"
 	AuditActionAdSpendEntryUpdate                         AuditAction = "ad_spend_entry.update"
@@ -1985,6 +1986,7 @@ func (AuditAction) AllValues() []AuditAction {
 		AuditActionWebhookEndpointUpdate,
 		AuditActionWebhookEndpointDelete,
 		AuditActionAdSpendImport,
+		AuditActionAdSpendUndoImport,
 		AuditActionAdSpendDelete,
 		AuditActionAdSpendEntryCreate,
 		AuditActionAdSpendEntryUpdate,
@@ -2315,6 +2317,8 @@ func (s AuditAction) MarshalText() ([]byte, error) {
 	case AuditActionWebhookEndpointDelete:
 		return []byte(s), nil
 	case AuditActionAdSpendImport:
+		return []byte(s), nil
+	case AuditActionAdSpendUndoImport:
 		return []byte(s), nil
 	case AuditActionAdSpendDelete:
 		return []byte(s), nil
@@ -2814,6 +2818,9 @@ func (s *AuditAction) UnmarshalText(data []byte) error {
 		return nil
 	case AuditActionAdSpendImport:
 		*s = AuditActionAdSpendImport
+		return nil
+	case AuditActionAdSpendUndoImport:
+		*s = AuditActionAdSpendUndoImport
 		return nil
 	case AuditActionAdSpendDelete:
 		*s = AuditActionAdSpendDelete
@@ -79576,6 +79583,151 @@ func (s SiteAdSpendLoadFileReq) Read(p []byte) (n int, err error) {
 	return s.Data.Read(p)
 }
 
+// One load of a CSV file of ad spend. A row is of the load that gave it last, also when the values
+// were the same, so a later file takes over the rows it has in common with an earlier one (ADR 0427).
+// Ref: #/components/schemas/SiteAdSpendLoadResource
+type SiteAdSpendLoadResource struct {
+	// Unique identifier.
+	ID EntityID `json:"id"`
+	// When the file was loaded.
+	CreatedAt Timestamp `json:"createdAt"`
+	// The name of the Member who loaded it; null once they left the Workspace.
+	LoadedBy NilString `json:"loadedBy"`
+	// How many rows the file gave.
+	RowCount int32 `json:"rowCount"`
+	// How many rows are still of this load: what an undo deletes.
+	RowsLeft int32 `json:"rowsLeft"`
+	// How many of `rowsLeft` took the place of a row that was there before. An undo does not bring it back.
+	ReplacedRows int32 `json:"replacedRows"`
+}
+
+// GetID returns the value of ID.
+func (s *SiteAdSpendLoadResource) GetID() EntityID {
+	return s.ID
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *SiteAdSpendLoadResource) GetCreatedAt() Timestamp {
+	return s.CreatedAt
+}
+
+// GetLoadedBy returns the value of LoadedBy.
+func (s *SiteAdSpendLoadResource) GetLoadedBy() NilString {
+	return s.LoadedBy
+}
+
+// GetRowCount returns the value of RowCount.
+func (s *SiteAdSpendLoadResource) GetRowCount() int32 {
+	return s.RowCount
+}
+
+// GetRowsLeft returns the value of RowsLeft.
+func (s *SiteAdSpendLoadResource) GetRowsLeft() int32 {
+	return s.RowsLeft
+}
+
+// GetReplacedRows returns the value of ReplacedRows.
+func (s *SiteAdSpendLoadResource) GetReplacedRows() int32 {
+	return s.ReplacedRows
+}
+
+// SetID sets the value of ID.
+func (s *SiteAdSpendLoadResource) SetID(val EntityID) {
+	s.ID = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *SiteAdSpendLoadResource) SetCreatedAt(val Timestamp) {
+	s.CreatedAt = val
+}
+
+// SetLoadedBy sets the value of LoadedBy.
+func (s *SiteAdSpendLoadResource) SetLoadedBy(val NilString) {
+	s.LoadedBy = val
+}
+
+// SetRowCount sets the value of RowCount.
+func (s *SiteAdSpendLoadResource) SetRowCount(val int32) {
+	s.RowCount = val
+}
+
+// SetRowsLeft sets the value of RowsLeft.
+func (s *SiteAdSpendLoadResource) SetRowsLeft(val int32) {
+	s.RowsLeft = val
+}
+
+// SetReplacedRows sets the value of ReplacedRows.
+func (s *SiteAdSpendLoadResource) SetReplacedRows(val int32) {
+	s.ReplacedRows = val
+}
+
+// Paginated response.
+type SiteAdSpendLoadsListOK struct {
+	// List of items.
+	Items []SiteAdSpendLoadResource `json:"items"`
+	// Page number (1-based).
+	Page int32 `json:"page"`
+	// Page size.
+	PageSize int32 `json:"pageSize"`
+	// Total number of elements.
+	TotalItems int32 `json:"totalItems"`
+	// Total number of pages.
+	TotalPages int32 `json:"totalPages"`
+}
+
+// GetItems returns the value of Items.
+func (s *SiteAdSpendLoadsListOK) GetItems() []SiteAdSpendLoadResource {
+	return s.Items
+}
+
+// GetPage returns the value of Page.
+func (s *SiteAdSpendLoadsListOK) GetPage() int32 {
+	return s.Page
+}
+
+// GetPageSize returns the value of PageSize.
+func (s *SiteAdSpendLoadsListOK) GetPageSize() int32 {
+	return s.PageSize
+}
+
+// GetTotalItems returns the value of TotalItems.
+func (s *SiteAdSpendLoadsListOK) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *SiteAdSpendLoadsListOK) GetTotalPages() int32 {
+	return s.TotalPages
+}
+
+// SetItems sets the value of Items.
+func (s *SiteAdSpendLoadsListOK) SetItems(val []SiteAdSpendLoadResource) {
+	s.Items = val
+}
+
+// SetPage sets the value of Page.
+func (s *SiteAdSpendLoadsListOK) SetPage(val int32) {
+	s.Page = val
+}
+
+// SetPageSize sets the value of PageSize.
+func (s *SiteAdSpendLoadsListOK) SetPageSize(val int32) {
+	s.PageSize = val
+}
+
+// SetTotalItems sets the value of TotalItems.
+func (s *SiteAdSpendLoadsListOK) SetTotalItems(val int32) {
+	s.TotalItems = val
+}
+
+// SetTotalPages sets the value of TotalPages.
+func (s *SiteAdSpendLoadsListOK) SetTotalPages(val int32) {
+	s.TotalPages = val
+}
+
+// SiteAdSpendLoadsUndoNoContent is response for SiteAdSpendLoadsUndo operation.
+type SiteAdSpendLoadsUndoNoContent struct{}
+
 // What becomes of ad spend given by hand, by file or through the API for the campaigns and days a
 // Connection reads. It holds for the places of `overlap` and for every read from then on, and any
 // other place is asked about.
@@ -112905,6 +113057,23 @@ func (s *SiteTurnOnWarehouseFeedInput) GetInterval() SiteWarehouseFeedInterval {
 // SetInterval sets the value of Interval.
 func (s *SiteTurnOnWarehouseFeedInput) SetInterval(val SiteWarehouseFeedInterval) {
 	s.Interval = val
+}
+
+// The undo of a load, as the Member confirmed it.
+// Ref: #/components/schemas/SiteUndoAdSpendLoadInput
+type SiteUndoAdSpendLoadInput struct {
+	// The `rowsLeft` that the Member was shown.
+	ConfirmedRows int32 `json:"confirmedRows"`
+}
+
+// GetConfirmedRows returns the value of ConfirmedRows.
+func (s *SiteUndoAdSpendLoadInput) GetConfirmedRows() int32 {
+	return s.ConfirmedRows
+}
+
+// SetConfirmedRows sets the value of ConfirmedRows.
+func (s *SiteUndoAdSpendLoadInput) SetConfirmedRows(val int32) {
+	s.ConfirmedRows = val
 }
 
 // Restore the login address using the recovery link mailed to the former address.

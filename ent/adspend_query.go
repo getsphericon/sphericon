@@ -14,6 +14,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/adspend"
 	"github.com/getsphericon/sphericon/ent/adspendentry"
+	"github.com/getsphericon/sphericon/ent/adspendload"
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/workspace"
@@ -29,6 +30,7 @@ type AdSpendQuery struct {
 	withWorkspace  *WorkspaceQuery
 	withEntry      *AdSpendEntryQuery
 	withConnection *ConnectionQuery
+	withLoad       *AdSpendLoadQuery
 	modifiers      []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
@@ -125,6 +127,28 @@ func (_q *AdSpendQuery) QueryConnection() *ConnectionQuery {
 			sqlgraph.From(adspend.Table, adspend.FieldID, selector),
 			sqlgraph.To(connection.Table, connection.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, true, adspend.ConnectionTable, adspend.ConnectionColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryLoad chains the current query on the "load" edge.
+func (_q *AdSpendQuery) QueryLoad() *AdSpendLoadQuery {
+	query := (&AdSpendLoadClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(adspend.Table, adspend.FieldID, selector),
+			sqlgraph.To(adspendload.Table, adspendload.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, adspend.LoadTable, adspend.LoadColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -327,6 +351,7 @@ func (_q *AdSpendQuery) Clone() *AdSpendQuery {
 		withWorkspace:  _q.withWorkspace.Clone(),
 		withEntry:      _q.withEntry.Clone(),
 		withConnection: _q.withConnection.Clone(),
+		withLoad:       _q.withLoad.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
 		path:      _q.path,
@@ -364,6 +389,17 @@ func (_q *AdSpendQuery) WithConnection(opts ...func(*ConnectionQuery)) *AdSpendQ
 		opt(query)
 	}
 	_q.withConnection = query
+	return _q
+}
+
+// WithLoad tells the query-builder to eager-load the nodes that are connected to
+// the "load" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *AdSpendQuery) WithLoad(opts ...func(*AdSpendLoadQuery)) *AdSpendQuery {
+	query := (&AdSpendLoadClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withLoad = query
 	return _q
 }
 
@@ -445,10 +481,11 @@ func (_q *AdSpendQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*AdSp
 	var (
 		nodes       = []*AdSpend{}
 		_spec       = _q.querySpec()
-		loadedTypes = [3]bool{
+		loadedTypes = [4]bool{
 			_q.withWorkspace != nil,
 			_q.withEntry != nil,
 			_q.withConnection != nil,
+			_q.withLoad != nil,
 		}
 	)
 	_spec.ScanValues = func(columns []string) ([]any, error) {
@@ -487,6 +524,12 @@ func (_q *AdSpendQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*AdSp
 	if query := _q.withConnection; query != nil {
 		if err := _q.loadConnection(ctx, query, nodes, nil,
 			func(n *AdSpend, e *Connection) { n.Edges.Connection = e }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withLoad; query != nil {
+		if err := _q.loadLoad(ctx, query, nodes, nil,
+			func(n *AdSpend, e *AdSpendLoad) { n.Edges.Load = e }); err != nil {
 			return nil, err
 		}
 	}
@@ -586,6 +629,38 @@ func (_q *AdSpendQuery) loadConnection(ctx context.Context, query *ConnectionQue
 	}
 	return nil
 }
+func (_q *AdSpendQuery) loadLoad(ctx context.Context, query *AdSpendLoadQuery, nodes []*AdSpend, init func(*AdSpend), assign func(*AdSpend, *AdSpendLoad)) error {
+	ids := make([]int64, 0, len(nodes))
+	nodeids := make(map[int64][]*AdSpend)
+	for i := range nodes {
+		if nodes[i].AdSpendLoadID == nil {
+			continue
+		}
+		fk := *nodes[i].AdSpendLoadID
+		if _, ok := nodeids[fk]; !ok {
+			ids = append(ids, fk)
+		}
+		nodeids[fk] = append(nodeids[fk], nodes[i])
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+	query.Where(adspendload.IDIn(ids...))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		nodes, ok := nodeids[n.ID]
+		if !ok {
+			return fmt.Errorf(`unexpected foreign-key "ad_spend_load_id" returned %v`, n.ID)
+		}
+		for i := range nodes {
+			assign(nodes[i], n)
+		}
+	}
+	return nil
+}
 
 func (_q *AdSpendQuery) sqlCount(ctx context.Context) (int, error) {
 	_spec := _q.querySpec()
@@ -623,6 +698,9 @@ func (_q *AdSpendQuery) querySpec() *sqlgraph.QuerySpec {
 		}
 		if _q.withConnection != nil {
 			_spec.Node.AddColumnOnce(adspend.FieldConnectionID)
+		}
+		if _q.withLoad != nil {
+			_spec.Node.AddColumnOnce(adspend.FieldAdSpendLoadID)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {

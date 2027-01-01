@@ -153,6 +153,27 @@ func (UnimplementedHandler) SiteAdSpendLoadFile(ctx context.Context, req SiteAdS
 	return r, ht.ErrNotImplemented
 }
 
+// SiteAdSpendLoadsList implements SiteAdSpendLoads_list operation.
+//
+// List the files of ad spend that were loaded, the latest first. A file that was loaded before the app
+// kept its loads is not among them.
+//
+// GET /workspaces/{workspaceId}/ad-spend-loads
+func (UnimplementedHandler) SiteAdSpendLoadsList(ctx context.Context, params SiteAdSpendLoadsListParams) (r *SiteAdSpendLoadsListOK, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteAdSpendLoadsUndo implements SiteAdSpendLoads_undo operation.
+//
+// Undo a load: the rows that are still of it are deleted, and the load with them. The values they had
+// replaced do not come back. Refused with 409 when the load has another number of rows left than was
+// confirmed.
+//
+// POST /workspaces/{workspaceId}/ad-spend-loads/{adSpendLoadId}/undo
+func (UnimplementedHandler) SiteAdSpendLoadsUndo(ctx context.Context, req *SiteUndoAdSpendLoadInput, params SiteAdSpendLoadsUndoParams) error {
+	return ht.ErrNotImplemented
+}
+
 // SiteAdSpendPreviewFile implements SiteAdSpend_previewFile operation.
 //
 // Read a CSV file of ad spend and say what it holds. Nothing is kept. The file is UTF-8, its cells

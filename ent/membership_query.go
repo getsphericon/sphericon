@@ -13,6 +13,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/getsphericon/sphericon/ent/adspendload"
 	"github.com/getsphericon/sphericon/ent/apitoken"
 	"github.com/getsphericon/sphericon/ent/contactimport"
 	"github.com/getsphericon/sphericon/ent/image"
@@ -37,6 +38,7 @@ type MembershipQuery struct {
 	withOauthCodes       *OAuthCodeQuery
 	withContactImports   *ContactImportQuery
 	withImages           *ImageQuery
+	withAdSpendLoads     *AdSpendLoadQuery
 	modifiers            []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
@@ -221,6 +223,28 @@ func (_q *MembershipQuery) QueryImages() *ImageQuery {
 			sqlgraph.From(membership.Table, membership.FieldID, selector),
 			sqlgraph.To(image.Table, image.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, membership.ImagesTable, membership.ImagesColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryAdSpendLoads chains the current query on the "ad_spend_loads" edge.
+func (_q *MembershipQuery) QueryAdSpendLoads() *AdSpendLoadQuery {
+	query := (&AdSpendLoadClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(membership.Table, membership.FieldID, selector),
+			sqlgraph.To(adspendload.Table, adspendload.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, membership.AdSpendLoadsTable, membership.AdSpendLoadsColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -427,6 +451,7 @@ func (_q *MembershipQuery) Clone() *MembershipQuery {
 		withOauthCodes:       _q.withOauthCodes.Clone(),
 		withContactImports:   _q.withContactImports.Clone(),
 		withImages:           _q.withImages.Clone(),
+		withAdSpendLoads:     _q.withAdSpendLoads.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
 		path:      _q.path,
@@ -511,6 +536,17 @@ func (_q *MembershipQuery) WithImages(opts ...func(*ImageQuery)) *MembershipQuer
 	return _q
 }
 
+// WithAdSpendLoads tells the query-builder to eager-load the nodes that are connected to
+// the "ad_spend_loads" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *MembershipQuery) WithAdSpendLoads(opts ...func(*AdSpendLoadQuery)) *MembershipQuery {
+	query := (&AdSpendLoadClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withAdSpendLoads = query
+	return _q
+}
+
 // GroupBy is used to group vertices by one or more fields/columns.
 // It is often used with aggregate functions, like: count, max, mean, min, sum.
 //
@@ -589,7 +625,7 @@ func (_q *MembershipQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*M
 	var (
 		nodes       = []*Membership{}
 		_spec       = _q.querySpec()
-		loadedTypes = [7]bool{
+		loadedTypes = [8]bool{
 			_q.withWorkspace != nil,
 			_q.withUser != nil,
 			_q.withDeactivator != nil,
@@ -597,6 +633,7 @@ func (_q *MembershipQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*M
 			_q.withOauthCodes != nil,
 			_q.withContactImports != nil,
 			_q.withImages != nil,
+			_q.withAdSpendLoads != nil,
 		}
 	)
 	_spec.ScanValues = func(columns []string) ([]any, error) {
@@ -663,6 +700,13 @@ func (_q *MembershipQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*M
 		if err := _q.loadImages(ctx, query, nodes,
 			func(n *Membership) { n.Edges.Images = []*Image{} },
 			func(n *Membership, e *Image) { n.Edges.Images = append(n.Edges.Images, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withAdSpendLoads; query != nil {
+		if err := _q.loadAdSpendLoads(ctx, query, nodes,
+			func(n *Membership) { n.Edges.AdSpendLoads = []*AdSpendLoad{} },
+			func(n *Membership, e *AdSpendLoad) { n.Edges.AdSpendLoads = append(n.Edges.AdSpendLoads, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -870,6 +914,39 @@ func (_q *MembershipQuery) loadImages(ctx context.Context, query *ImageQuery, no
 	}
 	query.Where(predicate.Image(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(membership.ImagesColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.MembershipID
+		if fk == nil {
+			return fmt.Errorf(`foreign-key "membership_id" is nil for node %v`, n.ID)
+		}
+		node, ok := nodeids[*fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "membership_id" returned %v for node %v`, *fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *MembershipQuery) loadAdSpendLoads(ctx context.Context, query *AdSpendLoadQuery, nodes []*Membership, init func(*Membership), assign func(*Membership, *AdSpendLoad)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*Membership)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(adspendload.FieldMembershipID)
+	}
+	query.Where(predicate.AdSpendLoad(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(membership.AdSpendLoadsColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {

@@ -380,6 +380,7 @@ func (Workspace) Edges() []ent.Edge {
 		edge.To("ad_audiences", AdAudience.Type),
 		edge.To("ad_spend", AdSpend.Type),
 		edge.To("ad_spend_entries", AdSpendEntry.Type),
+		edge.To("ad_spend_loads", AdSpendLoad.Type),
 		edge.To("ad_spend_readings", AdSpendReading.Type),
 		edge.To("warehouse_feeds", WarehouseFeed.Type),
 		edge.To("warehouse_feed_tables", WarehouseFeedTable.Type),

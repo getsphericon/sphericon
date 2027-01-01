@@ -13,6 +13,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/adspend"
 	"github.com/getsphericon/sphericon/ent/adspendentry"
+	"github.com/getsphericon/sphericon/ent/adspendload"
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/adspendorigin"
@@ -203,6 +204,34 @@ func (_c *AdSpendCreate) SetNillableReadAt(v *time.Time) *AdSpendCreate {
 	return _c
 }
 
+// SetAdSpendLoadID sets the "ad_spend_load_id" field.
+func (_c *AdSpendCreate) SetAdSpendLoadID(v int64) *AdSpendCreate {
+	_c.mutation.SetAdSpendLoadID(v)
+	return _c
+}
+
+// SetNillableAdSpendLoadID sets the "ad_spend_load_id" field if the given value is not nil.
+func (_c *AdSpendCreate) SetNillableAdSpendLoadID(v *int64) *AdSpendCreate {
+	if v != nil {
+		_c.SetAdSpendLoadID(*v)
+	}
+	return _c
+}
+
+// SetReplacedEarlier sets the "replaced_earlier" field.
+func (_c *AdSpendCreate) SetReplacedEarlier(v bool) *AdSpendCreate {
+	_c.mutation.SetReplacedEarlier(v)
+	return _c
+}
+
+// SetNillableReplacedEarlier sets the "replaced_earlier" field if the given value is not nil.
+func (_c *AdSpendCreate) SetNillableReplacedEarlier(v *bool) *AdSpendCreate {
+	if v != nil {
+		_c.SetReplacedEarlier(*v)
+	}
+	return _c
+}
+
 // SetID sets the "id" field.
 func (_c *AdSpendCreate) SetID(v int64) *AdSpendCreate {
 	_c.mutation.SetID(v)
@@ -236,6 +265,25 @@ func (_c *AdSpendCreate) SetEntry(v *AdSpendEntry) *AdSpendCreate {
 // SetConnection sets the "connection" edge to the Connection entity.
 func (_c *AdSpendCreate) SetConnection(v *Connection) *AdSpendCreate {
 	return _c.SetConnectionID(v.ID)
+}
+
+// SetLoadID sets the "load" edge to the AdSpendLoad entity by ID.
+func (_c *AdSpendCreate) SetLoadID(id int64) *AdSpendCreate {
+	_c.mutation.SetLoadID(id)
+	return _c
+}
+
+// SetNillableLoadID sets the "load" edge to the AdSpendLoad entity by ID if the given value is not nil.
+func (_c *AdSpendCreate) SetNillableLoadID(id *int64) *AdSpendCreate {
+	if id != nil {
+		_c = _c.SetLoadID(*id)
+	}
+	return _c
+}
+
+// SetLoad sets the "load" edge to the AdSpendLoad entity.
+func (_c *AdSpendCreate) SetLoad(v *AdSpendLoad) *AdSpendCreate {
+	return _c.SetLoadID(v.ID)
 }
 
 // Mutation returns the AdSpendMutation object of the builder.
@@ -293,6 +341,10 @@ func (_c *AdSpendCreate) defaults() {
 		v := adspend.DefaultCampaignName
 		_c.mutation.SetCampaignName(v)
 	}
+	if _, ok := _c.mutation.ReplacedEarlier(); !ok {
+		v := adspend.DefaultReplacedEarlier
+		_c.mutation.SetReplacedEarlier(v)
+	}
 }
 
 // check runs all checks and user-defined validators on the builder.
@@ -346,6 +398,9 @@ func (_c *AdSpendCreate) check() error {
 		if err := adspend.ClicksValidator(v); err != nil {
 			return &ValidationError{Name: "clicks", err: fmt.Errorf(`ent: validator failed for field "AdSpend.clicks": %w`, err)}
 		}
+	}
+	if _, ok := _c.mutation.ReplacedEarlier(); !ok {
+		return &ValidationError{Name: "replaced_earlier", err: errors.New(`ent: missing required field "AdSpend.replaced_earlier"`)}
 	}
 	if len(_c.mutation.WorkspaceIDs()) == 0 {
 		return &ValidationError{Name: "workspace", err: errors.New(`ent: missing required edge "AdSpend.workspace"`)}
@@ -435,6 +490,10 @@ func (_c *AdSpendCreate) createSpec() (*AdSpend, *sqlgraph.CreateSpec) {
 		_spec.SetField(adspend.FieldReadAt, field.TypeTime, value)
 		_node.ReadAt = &value
 	}
+	if value, ok := _c.mutation.ReplacedEarlier(); ok {
+		_spec.SetField(adspend.FieldReplacedEarlier, field.TypeBool, value)
+		_node.ReplacedEarlier = value
+	}
 	if nodes := _c.mutation.WorkspaceIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
@@ -484,6 +543,23 @@ func (_c *AdSpendCreate) createSpec() (*AdSpend, *sqlgraph.CreateSpec) {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
 		_node.ConnectionID = &nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.LoadIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   adspend.LoadTable,
+			Columns: []string{adspend.LoadColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(adspendload.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_node.AdSpendLoadID = &nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	return _node, _spec
@@ -709,6 +785,36 @@ func (u *AdSpendUpsert) UpdateReadAt() *AdSpendUpsert {
 // ClearReadAt clears the value of the "read_at" field.
 func (u *AdSpendUpsert) ClearReadAt() *AdSpendUpsert {
 	u.SetNull(adspend.FieldReadAt)
+	return u
+}
+
+// SetAdSpendLoadID sets the "ad_spend_load_id" field.
+func (u *AdSpendUpsert) SetAdSpendLoadID(v int64) *AdSpendUpsert {
+	u.Set(adspend.FieldAdSpendLoadID, v)
+	return u
+}
+
+// UpdateAdSpendLoadID sets the "ad_spend_load_id" field to the value that was provided on create.
+func (u *AdSpendUpsert) UpdateAdSpendLoadID() *AdSpendUpsert {
+	u.SetExcluded(adspend.FieldAdSpendLoadID)
+	return u
+}
+
+// ClearAdSpendLoadID clears the value of the "ad_spend_load_id" field.
+func (u *AdSpendUpsert) ClearAdSpendLoadID() *AdSpendUpsert {
+	u.SetNull(adspend.FieldAdSpendLoadID)
+	return u
+}
+
+// SetReplacedEarlier sets the "replaced_earlier" field.
+func (u *AdSpendUpsert) SetReplacedEarlier(v bool) *AdSpendUpsert {
+	u.Set(adspend.FieldReplacedEarlier, v)
+	return u
+}
+
+// UpdateReplacedEarlier sets the "replaced_earlier" field to the value that was provided on create.
+func (u *AdSpendUpsert) UpdateReplacedEarlier() *AdSpendUpsert {
+	u.SetExcluded(adspend.FieldReplacedEarlier)
 	return u
 }
 
@@ -975,6 +1081,41 @@ func (u *AdSpendUpsertOne) UpdateReadAt() *AdSpendUpsertOne {
 func (u *AdSpendUpsertOne) ClearReadAt() *AdSpendUpsertOne {
 	return u.Update(func(s *AdSpendUpsert) {
 		s.ClearReadAt()
+	})
+}
+
+// SetAdSpendLoadID sets the "ad_spend_load_id" field.
+func (u *AdSpendUpsertOne) SetAdSpendLoadID(v int64) *AdSpendUpsertOne {
+	return u.Update(func(s *AdSpendUpsert) {
+		s.SetAdSpendLoadID(v)
+	})
+}
+
+// UpdateAdSpendLoadID sets the "ad_spend_load_id" field to the value that was provided on create.
+func (u *AdSpendUpsertOne) UpdateAdSpendLoadID() *AdSpendUpsertOne {
+	return u.Update(func(s *AdSpendUpsert) {
+		s.UpdateAdSpendLoadID()
+	})
+}
+
+// ClearAdSpendLoadID clears the value of the "ad_spend_load_id" field.
+func (u *AdSpendUpsertOne) ClearAdSpendLoadID() *AdSpendUpsertOne {
+	return u.Update(func(s *AdSpendUpsert) {
+		s.ClearAdSpendLoadID()
+	})
+}
+
+// SetReplacedEarlier sets the "replaced_earlier" field.
+func (u *AdSpendUpsertOne) SetReplacedEarlier(v bool) *AdSpendUpsertOne {
+	return u.Update(func(s *AdSpendUpsert) {
+		s.SetReplacedEarlier(v)
+	})
+}
+
+// UpdateReplacedEarlier sets the "replaced_earlier" field to the value that was provided on create.
+func (u *AdSpendUpsertOne) UpdateReplacedEarlier() *AdSpendUpsertOne {
+	return u.Update(func(s *AdSpendUpsert) {
+		s.UpdateReplacedEarlier()
 	})
 }
 
@@ -1407,6 +1548,41 @@ func (u *AdSpendUpsertBulk) UpdateReadAt() *AdSpendUpsertBulk {
 func (u *AdSpendUpsertBulk) ClearReadAt() *AdSpendUpsertBulk {
 	return u.Update(func(s *AdSpendUpsert) {
 		s.ClearReadAt()
+	})
+}
+
+// SetAdSpendLoadID sets the "ad_spend_load_id" field.
+func (u *AdSpendUpsertBulk) SetAdSpendLoadID(v int64) *AdSpendUpsertBulk {
+	return u.Update(func(s *AdSpendUpsert) {
+		s.SetAdSpendLoadID(v)
+	})
+}
+
+// UpdateAdSpendLoadID sets the "ad_spend_load_id" field to the value that was provided on create.
+func (u *AdSpendUpsertBulk) UpdateAdSpendLoadID() *AdSpendUpsertBulk {
+	return u.Update(func(s *AdSpendUpsert) {
+		s.UpdateAdSpendLoadID()
+	})
+}
+
+// ClearAdSpendLoadID clears the value of the "ad_spend_load_id" field.
+func (u *AdSpendUpsertBulk) ClearAdSpendLoadID() *AdSpendUpsertBulk {
+	return u.Update(func(s *AdSpendUpsert) {
+		s.ClearAdSpendLoadID()
+	})
+}
+
+// SetReplacedEarlier sets the "replaced_earlier" field.
+func (u *AdSpendUpsertBulk) SetReplacedEarlier(v bool) *AdSpendUpsertBulk {
+	return u.Update(func(s *AdSpendUpsert) {
+		s.SetReplacedEarlier(v)
+	})
+}
+
+// UpdateReplacedEarlier sets the "replaced_earlier" field to the value that was provided on create.
+func (u *AdSpendUpsertBulk) UpdateReplacedEarlier() *AdSpendUpsertBulk {
+	return u.Update(func(s *AdSpendUpsert) {
+		s.UpdateReplacedEarlier()
 	})
 }
 

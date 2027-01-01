@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/adaudience"
 	"github.com/getsphericon/sphericon/ent/adspend"
 	"github.com/getsphericon/sphericon/ent/adspendentry"
+	"github.com/getsphericon/sphericon/ent/adspendload"
 	"github.com/getsphericon/sphericon/ent/adspendreading"
 	"github.com/getsphericon/sphericon/ent/analyticsremoval"
 	"github.com/getsphericon/sphericon/ent/apitoken"
@@ -197,6 +198,8 @@ type Client struct {
 	AdSpend *AdSpendClient
 	// AdSpendEntry is the client for interacting with the AdSpendEntry builders.
 	AdSpendEntry *AdSpendEntryClient
+	// AdSpendLoad is the client for interacting with the AdSpendLoad builders.
+	AdSpendLoad *AdSpendLoadClient
 	// AdSpendReading is the client for interacting with the AdSpendReading builders.
 	AdSpendReading *AdSpendReadingClient
 	// AnalyticsRemoval is the client for interacting with the AnalyticsRemoval builders.
@@ -534,6 +537,7 @@ func (c *Client) init() {
 	c.AdAudience = NewAdAudienceClient(c.config)
 	c.AdSpend = NewAdSpendClient(c.config)
 	c.AdSpendEntry = NewAdSpendEntryClient(c.config)
+	c.AdSpendLoad = NewAdSpendLoadClient(c.config)
 	c.AdSpendReading = NewAdSpendReadingClient(c.config)
 	c.AnalyticsRemoval = NewAnalyticsRemovalClient(c.config)
 	c.AttentionBaseline = NewAttentionBaselineClient(c.config)
@@ -791,6 +795,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		AdAudience:                    NewAdAudienceClient(cfg),
 		AdSpend:                       NewAdSpendClient(cfg),
 		AdSpendEntry:                  NewAdSpendEntryClient(cfg),
+		AdSpendLoad:                   NewAdSpendLoadClient(cfg),
 		AdSpendReading:                NewAdSpendReadingClient(cfg),
 		AnalyticsRemoval:              NewAnalyticsRemovalClient(cfg),
 		AttentionBaseline:             NewAttentionBaselineClient(cfg),
@@ -975,6 +980,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		AdAudience:                    NewAdAudienceClient(cfg),
 		AdSpend:                       NewAdSpendClient(cfg),
 		AdSpendEntry:                  NewAdSpendEntryClient(cfg),
+		AdSpendLoad:                   NewAdSpendLoadClient(cfg),
 		AdSpendReading:                NewAdSpendReadingClient(cfg),
 		AnalyticsRemoval:              NewAnalyticsRemovalClient(cfg),
 		AttentionBaseline:             NewAttentionBaselineClient(cfg),
@@ -1165,48 +1171,49 @@ func (c *Client) Close() error {
 // In order to add hooks to a specific client, call: `client.Node.Use(...)`.
 func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
-		c.APIToken, c.AdAudience, c.AdSpend, c.AdSpendEntry, c.AdSpendReading,
-		c.AnalyticsRemoval, c.AttentionBaseline, c.AttentionItem, c.AuditEntry,
-		c.AuthAttempt, c.Automation, c.AutomationAuthor, c.AutomationOccurrenceCursor,
-		c.AutomationRun, c.AutomationSkippedEntry, c.AutomationStepRecord,
-		c.AutomationVersion, c.Binding, c.BootstrapSpend, c.BrandKit, c.Broadcast,
-		c.BroadcastAuthor, c.BroadcastRecipient, c.BroadcastVariant,
-		c.BusinessEventDelivery, c.CapturedMessage, c.Confirmation, c.Connection,
-		c.ConnectionImportStream, c.ConnectionLimiter, c.ConnectionProviderState,
-		c.ConnectionSubscriber, c.ConnectionSyncRun, c.ConnectionSystemState,
-		c.ConnectionTopicSubscription, c.ConsentRecord, c.ConsentStamp, c.Contact,
-		c.ContactDate, c.ContactImport, c.ContactImportChunk, c.ContactImportReportRow,
-		c.ContactSource, c.ContactTag, c.ControlGroupPeriod, c.CustomField, c.DealTurn,
-		c.DefaultSendCap, c.DownloadLink, c.EmailChangeRecovery, c.EmailTemplate,
-		c.EmailTemplateAuthor, c.EmailTemplateTransactionalUse,
-		c.EngagementTrackingConsent, c.Event, c.EventJournalEntry, c.EventReceipt,
-		c.EventSource, c.EventSourceIdentify, c.EventSourceInput, c.EventSourceKey,
-		c.FrequencyCap, c.FrequencyCount, c.HeldOrderEvent, c.Hold, c.IdempotencyKey,
-		c.IdentitySecret, c.Image, c.InstanceAuditEntry, c.InstanceState,
-		c.Integration, c.IntegrationKeyRotation, c.IntegrationLimiter,
-		c.IntegrationProviderState, c.Invitation, c.InvitationWorkspace,
-		c.InvitedAddress, c.JoinDomain, c.JoinLink, c.KnownHost, c.Membership,
-		c.Notify, c.OAuthClient, c.OAuthCode, c.OAuthRefreshToken, c.OnsiteForm,
-		c.OnsiteFormAuthor, c.OnsiteFormDailyFigures, c.OnsiteFormDailyStepFigures,
-		c.OnsiteFormVersion, c.Order, c.OrderFact, c.OrderFactIdentity,
-		c.OrderMovement, c.OrderReport, c.Organization, c.OrganizationAuditEntry,
-		c.OrganizationDeletionBlock, c.OrganizationHold, c.OrganizationIdempotencyKey,
-		c.OrganizationOAuthCode, c.OrganizationOAuthRefreshToken, c.OrganizationRole,
-		c.OrganizationStanding, c.OrganizationToken, c.OutboundMessage, c.Passkey,
-		c.PasskeyChallenge, c.PendingSignup, c.PrivateRelayRange,
-		c.ProviderOAuthAttempt, c.RecipientDomain, c.RecoveryCode, c.ResultCredit,
-		c.ResultRecount, c.Rule, c.RuleAuthor, c.RuleFiring, c.RuleVersion,
-		c.RuleVersionTrigger, c.SchemaState, c.SecondFactor, c.Segment,
-		c.SegmentAuthor, c.SegmentErasure, c.SegmentErasureCandidate, c.SegmentVersion,
-		c.SendCapLimiter, c.SendingDomain, c.SendingDomainEnvelope, c.SendingWindow,
-		c.ServiceCredential, c.SignUpSetting, c.SignupItem, c.SignupItemVersion,
-		c.SignupSurveyResponse, c.StaffInvitation, c.StaffMember, c.StartToken,
-		c.Suppression, c.Tag, c.TemplateHold, c.TestSendReceipt, c.Topic,
-		c.TrackedLink, c.TrackingAttempt, c.TrackingDomain, c.TrackingHostChange,
-		c.Unsubscribe, c.Usage, c.User, c.UserIdentity, c.UserTombstone, c.Visitor,
-		c.WarehouseFeed, c.WarehouseFeedTable, c.WebhookAttempt, c.WebhookDelivery,
-		c.WebhookEndpoint, c.WebhookEndpointExcludedToken, c.WebhookEndpointHealth,
-		c.WhatsAppUserKey, c.Workspace, c.WorkspaceResult, c.WorkspaceStanding,
+		c.APIToken, c.AdAudience, c.AdSpend, c.AdSpendEntry, c.AdSpendLoad,
+		c.AdSpendReading, c.AnalyticsRemoval, c.AttentionBaseline, c.AttentionItem,
+		c.AuditEntry, c.AuthAttempt, c.Automation, c.AutomationAuthor,
+		c.AutomationOccurrenceCursor, c.AutomationRun, c.AutomationSkippedEntry,
+		c.AutomationStepRecord, c.AutomationVersion, c.Binding, c.BootstrapSpend,
+		c.BrandKit, c.Broadcast, c.BroadcastAuthor, c.BroadcastRecipient,
+		c.BroadcastVariant, c.BusinessEventDelivery, c.CapturedMessage, c.Confirmation,
+		c.Connection, c.ConnectionImportStream, c.ConnectionLimiter,
+		c.ConnectionProviderState, c.ConnectionSubscriber, c.ConnectionSyncRun,
+		c.ConnectionSystemState, c.ConnectionTopicSubscription, c.ConsentRecord,
+		c.ConsentStamp, c.Contact, c.ContactDate, c.ContactImport,
+		c.ContactImportChunk, c.ContactImportReportRow, c.ContactSource, c.ContactTag,
+		c.ControlGroupPeriod, c.CustomField, c.DealTurn, c.DefaultSendCap,
+		c.DownloadLink, c.EmailChangeRecovery, c.EmailTemplate, c.EmailTemplateAuthor,
+		c.EmailTemplateTransactionalUse, c.EngagementTrackingConsent, c.Event,
+		c.EventJournalEntry, c.EventReceipt, c.EventSource, c.EventSourceIdentify,
+		c.EventSourceInput, c.EventSourceKey, c.FrequencyCap, c.FrequencyCount,
+		c.HeldOrderEvent, c.Hold, c.IdempotencyKey, c.IdentitySecret, c.Image,
+		c.InstanceAuditEntry, c.InstanceState, c.Integration, c.IntegrationKeyRotation,
+		c.IntegrationLimiter, c.IntegrationProviderState, c.Invitation,
+		c.InvitationWorkspace, c.InvitedAddress, c.JoinDomain, c.JoinLink, c.KnownHost,
+		c.Membership, c.Notify, c.OAuthClient, c.OAuthCode, c.OAuthRefreshToken,
+		c.OnsiteForm, c.OnsiteFormAuthor, c.OnsiteFormDailyFigures,
+		c.OnsiteFormDailyStepFigures, c.OnsiteFormVersion, c.Order, c.OrderFact,
+		c.OrderFactIdentity, c.OrderMovement, c.OrderReport, c.Organization,
+		c.OrganizationAuditEntry, c.OrganizationDeletionBlock, c.OrganizationHold,
+		c.OrganizationIdempotencyKey, c.OrganizationOAuthCode,
+		c.OrganizationOAuthRefreshToken, c.OrganizationRole, c.OrganizationStanding,
+		c.OrganizationToken, c.OutboundMessage, c.Passkey, c.PasskeyChallenge,
+		c.PendingSignup, c.PrivateRelayRange, c.ProviderOAuthAttempt,
+		c.RecipientDomain, c.RecoveryCode, c.ResultCredit, c.ResultRecount, c.Rule,
+		c.RuleAuthor, c.RuleFiring, c.RuleVersion, c.RuleVersionTrigger, c.SchemaState,
+		c.SecondFactor, c.Segment, c.SegmentAuthor, c.SegmentErasure,
+		c.SegmentErasureCandidate, c.SegmentVersion, c.SendCapLimiter, c.SendingDomain,
+		c.SendingDomainEnvelope, c.SendingWindow, c.ServiceCredential, c.SignUpSetting,
+		c.SignupItem, c.SignupItemVersion, c.SignupSurveyResponse, c.StaffInvitation,
+		c.StaffMember, c.StartToken, c.Suppression, c.Tag, c.TemplateHold,
+		c.TestSendReceipt, c.Topic, c.TrackedLink, c.TrackingAttempt, c.TrackingDomain,
+		c.TrackingHostChange, c.Unsubscribe, c.Usage, c.User, c.UserIdentity,
+		c.UserTombstone, c.Visitor, c.WarehouseFeed, c.WarehouseFeedTable,
+		c.WebhookAttempt, c.WebhookDelivery, c.WebhookEndpoint,
+		c.WebhookEndpointExcludedToken, c.WebhookEndpointHealth, c.WhatsAppUserKey,
+		c.Workspace, c.WorkspaceResult, c.WorkspaceStanding,
 	} {
 		n.Use(hooks...)
 	}
@@ -1216,48 +1223,49 @@ func (c *Client) Use(hooks ...Hook) {
 // In order to add interceptors to a specific client, call: `client.Node.Intercept(...)`.
 func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
-		c.APIToken, c.AdAudience, c.AdSpend, c.AdSpendEntry, c.AdSpendReading,
-		c.AnalyticsRemoval, c.AttentionBaseline, c.AttentionItem, c.AuditEntry,
-		c.AuthAttempt, c.Automation, c.AutomationAuthor, c.AutomationOccurrenceCursor,
-		c.AutomationRun, c.AutomationSkippedEntry, c.AutomationStepRecord,
-		c.AutomationVersion, c.Binding, c.BootstrapSpend, c.BrandKit, c.Broadcast,
-		c.BroadcastAuthor, c.BroadcastRecipient, c.BroadcastVariant,
-		c.BusinessEventDelivery, c.CapturedMessage, c.Confirmation, c.Connection,
-		c.ConnectionImportStream, c.ConnectionLimiter, c.ConnectionProviderState,
-		c.ConnectionSubscriber, c.ConnectionSyncRun, c.ConnectionSystemState,
-		c.ConnectionTopicSubscription, c.ConsentRecord, c.ConsentStamp, c.Contact,
-		c.ContactDate, c.ContactImport, c.ContactImportChunk, c.ContactImportReportRow,
-		c.ContactSource, c.ContactTag, c.ControlGroupPeriod, c.CustomField, c.DealTurn,
-		c.DefaultSendCap, c.DownloadLink, c.EmailChangeRecovery, c.EmailTemplate,
-		c.EmailTemplateAuthor, c.EmailTemplateTransactionalUse,
-		c.EngagementTrackingConsent, c.Event, c.EventJournalEntry, c.EventReceipt,
-		c.EventSource, c.EventSourceIdentify, c.EventSourceInput, c.EventSourceKey,
-		c.FrequencyCap, c.FrequencyCount, c.HeldOrderEvent, c.Hold, c.IdempotencyKey,
-		c.IdentitySecret, c.Image, c.InstanceAuditEntry, c.InstanceState,
-		c.Integration, c.IntegrationKeyRotation, c.IntegrationLimiter,
-		c.IntegrationProviderState, c.Invitation, c.InvitationWorkspace,
-		c.InvitedAddress, c.JoinDomain, c.JoinLink, c.KnownHost, c.Membership,
-		c.Notify, c.OAuthClient, c.OAuthCode, c.OAuthRefreshToken, c.OnsiteForm,
-		c.OnsiteFormAuthor, c.OnsiteFormDailyFigures, c.OnsiteFormDailyStepFigures,
-		c.OnsiteFormVersion, c.Order, c.OrderFact, c.OrderFactIdentity,
-		c.OrderMovement, c.OrderReport, c.Organization, c.OrganizationAuditEntry,
-		c.OrganizationDeletionBlock, c.OrganizationHold, c.OrganizationIdempotencyKey,
-		c.OrganizationOAuthCode, c.OrganizationOAuthRefreshToken, c.OrganizationRole,
-		c.OrganizationStanding, c.OrganizationToken, c.OutboundMessage, c.Passkey,
-		c.PasskeyChallenge, c.PendingSignup, c.PrivateRelayRange,
-		c.ProviderOAuthAttempt, c.RecipientDomain, c.RecoveryCode, c.ResultCredit,
-		c.ResultRecount, c.Rule, c.RuleAuthor, c.RuleFiring, c.RuleVersion,
-		c.RuleVersionTrigger, c.SchemaState, c.SecondFactor, c.Segment,
-		c.SegmentAuthor, c.SegmentErasure, c.SegmentErasureCandidate, c.SegmentVersion,
-		c.SendCapLimiter, c.SendingDomain, c.SendingDomainEnvelope, c.SendingWindow,
-		c.ServiceCredential, c.SignUpSetting, c.SignupItem, c.SignupItemVersion,
-		c.SignupSurveyResponse, c.StaffInvitation, c.StaffMember, c.StartToken,
-		c.Suppression, c.Tag, c.TemplateHold, c.TestSendReceipt, c.Topic,
-		c.TrackedLink, c.TrackingAttempt, c.TrackingDomain, c.TrackingHostChange,
-		c.Unsubscribe, c.Usage, c.User, c.UserIdentity, c.UserTombstone, c.Visitor,
-		c.WarehouseFeed, c.WarehouseFeedTable, c.WebhookAttempt, c.WebhookDelivery,
-		c.WebhookEndpoint, c.WebhookEndpointExcludedToken, c.WebhookEndpointHealth,
-		c.WhatsAppUserKey, c.Workspace, c.WorkspaceResult, c.WorkspaceStanding,
+		c.APIToken, c.AdAudience, c.AdSpend, c.AdSpendEntry, c.AdSpendLoad,
+		c.AdSpendReading, c.AnalyticsRemoval, c.AttentionBaseline, c.AttentionItem,
+		c.AuditEntry, c.AuthAttempt, c.Automation, c.AutomationAuthor,
+		c.AutomationOccurrenceCursor, c.AutomationRun, c.AutomationSkippedEntry,
+		c.AutomationStepRecord, c.AutomationVersion, c.Binding, c.BootstrapSpend,
+		c.BrandKit, c.Broadcast, c.BroadcastAuthor, c.BroadcastRecipient,
+		c.BroadcastVariant, c.BusinessEventDelivery, c.CapturedMessage, c.Confirmation,
+		c.Connection, c.ConnectionImportStream, c.ConnectionLimiter,
+		c.ConnectionProviderState, c.ConnectionSubscriber, c.ConnectionSyncRun,
+		c.ConnectionSystemState, c.ConnectionTopicSubscription, c.ConsentRecord,
+		c.ConsentStamp, c.Contact, c.ContactDate, c.ContactImport,
+		c.ContactImportChunk, c.ContactImportReportRow, c.ContactSource, c.ContactTag,
+		c.ControlGroupPeriod, c.CustomField, c.DealTurn, c.DefaultSendCap,
+		c.DownloadLink, c.EmailChangeRecovery, c.EmailTemplate, c.EmailTemplateAuthor,
+		c.EmailTemplateTransactionalUse, c.EngagementTrackingConsent, c.Event,
+		c.EventJournalEntry, c.EventReceipt, c.EventSource, c.EventSourceIdentify,
+		c.EventSourceInput, c.EventSourceKey, c.FrequencyCap, c.FrequencyCount,
+		c.HeldOrderEvent, c.Hold, c.IdempotencyKey, c.IdentitySecret, c.Image,
+		c.InstanceAuditEntry, c.InstanceState, c.Integration, c.IntegrationKeyRotation,
+		c.IntegrationLimiter, c.IntegrationProviderState, c.Invitation,
+		c.InvitationWorkspace, c.InvitedAddress, c.JoinDomain, c.JoinLink, c.KnownHost,
+		c.Membership, c.Notify, c.OAuthClient, c.OAuthCode, c.OAuthRefreshToken,
+		c.OnsiteForm, c.OnsiteFormAuthor, c.OnsiteFormDailyFigures,
+		c.OnsiteFormDailyStepFigures, c.OnsiteFormVersion, c.Order, c.OrderFact,
+		c.OrderFactIdentity, c.OrderMovement, c.OrderReport, c.Organization,
+		c.OrganizationAuditEntry, c.OrganizationDeletionBlock, c.OrganizationHold,
+		c.OrganizationIdempotencyKey, c.OrganizationOAuthCode,
+		c.OrganizationOAuthRefreshToken, c.OrganizationRole, c.OrganizationStanding,
+		c.OrganizationToken, c.OutboundMessage, c.Passkey, c.PasskeyChallenge,
+		c.PendingSignup, c.PrivateRelayRange, c.ProviderOAuthAttempt,
+		c.RecipientDomain, c.RecoveryCode, c.ResultCredit, c.ResultRecount, c.Rule,
+		c.RuleAuthor, c.RuleFiring, c.RuleVersion, c.RuleVersionTrigger, c.SchemaState,
+		c.SecondFactor, c.Segment, c.SegmentAuthor, c.SegmentErasure,
+		c.SegmentErasureCandidate, c.SegmentVersion, c.SendCapLimiter, c.SendingDomain,
+		c.SendingDomainEnvelope, c.SendingWindow, c.ServiceCredential, c.SignUpSetting,
+		c.SignupItem, c.SignupItemVersion, c.SignupSurveyResponse, c.StaffInvitation,
+		c.StaffMember, c.StartToken, c.Suppression, c.Tag, c.TemplateHold,
+		c.TestSendReceipt, c.Topic, c.TrackedLink, c.TrackingAttempt, c.TrackingDomain,
+		c.TrackingHostChange, c.Unsubscribe, c.Usage, c.User, c.UserIdentity,
+		c.UserTombstone, c.Visitor, c.WarehouseFeed, c.WarehouseFeedTable,
+		c.WebhookAttempt, c.WebhookDelivery, c.WebhookEndpoint,
+		c.WebhookEndpointExcludedToken, c.WebhookEndpointHealth, c.WhatsAppUserKey,
+		c.Workspace, c.WorkspaceResult, c.WorkspaceStanding,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -1274,6 +1282,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.AdSpend.mutate(ctx, m)
 	case *AdSpendEntryMutation:
 		return c.AdSpendEntry.mutate(ctx, m)
+	case *AdSpendLoadMutation:
+		return c.AdSpendLoad.mutate(ctx, m)
 	case *AdSpendReadingMutation:
 		return c.AdSpendReading.mutate(ctx, m)
 	case *AnalyticsRemovalMutation:
@@ -2199,6 +2209,22 @@ func (c *AdSpendClient) QueryConnection(_m *AdSpend) *ConnectionQuery {
 	return query
 }
 
+// QueryLoad queries the load edge of a AdSpend.
+func (c *AdSpendClient) QueryLoad(_m *AdSpend) *AdSpendLoadQuery {
+	query := (&AdSpendLoadClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(adspend.Table, adspend.FieldID, id),
+			sqlgraph.To(adspendload.Table, adspendload.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, adspend.LoadTable, adspend.LoadColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // Hooks returns the client hooks.
 func (c *AdSpendClient) Hooks() []Hook {
 	return c.hooks.AdSpend
@@ -2386,6 +2412,187 @@ func (c *AdSpendEntryClient) mutate(ctx context.Context, m *AdSpendEntryMutation
 		return (&AdSpendEntryDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown AdSpendEntry mutation op: %q", m.Op())
+	}
+}
+
+// AdSpendLoadClient is a client for the AdSpendLoad schema.
+type AdSpendLoadClient struct {
+	config
+}
+
+// NewAdSpendLoadClient returns a client for the AdSpendLoad from the given config.
+func NewAdSpendLoadClient(c config) *AdSpendLoadClient {
+	return &AdSpendLoadClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `adspendload.Hooks(f(g(h())))`.
+func (c *AdSpendLoadClient) Use(hooks ...Hook) {
+	c.hooks.AdSpendLoad = append(c.hooks.AdSpendLoad, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `adspendload.Intercept(f(g(h())))`.
+func (c *AdSpendLoadClient) Intercept(interceptors ...Interceptor) {
+	c.inters.AdSpendLoad = append(c.inters.AdSpendLoad, interceptors...)
+}
+
+// Create returns a builder for creating a AdSpendLoad entity.
+func (c *AdSpendLoadClient) Create() *AdSpendLoadCreate {
+	mutation := newAdSpendLoadMutation(c.config, OpCreate)
+	return &AdSpendLoadCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of AdSpendLoad entities.
+func (c *AdSpendLoadClient) CreateBulk(builders ...*AdSpendLoadCreate) *AdSpendLoadCreateBulk {
+	return &AdSpendLoadCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *AdSpendLoadClient) MapCreateBulk(slice any, setFunc func(*AdSpendLoadCreate, int)) *AdSpendLoadCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &AdSpendLoadCreateBulk{err: fmt.Errorf("calling to AdSpendLoadClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*AdSpendLoadCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &AdSpendLoadCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for AdSpendLoad.
+func (c *AdSpendLoadClient) Update() *AdSpendLoadUpdate {
+	mutation := newAdSpendLoadMutation(c.config, OpUpdate)
+	return &AdSpendLoadUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *AdSpendLoadClient) UpdateOne(_m *AdSpendLoad) *AdSpendLoadUpdateOne {
+	mutation := newAdSpendLoadMutation(c.config, OpUpdateOne, withAdSpendLoad(_m))
+	return &AdSpendLoadUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *AdSpendLoadClient) UpdateOneID(id int64) *AdSpendLoadUpdateOne {
+	mutation := newAdSpendLoadMutation(c.config, OpUpdateOne, withAdSpendLoadID(id))
+	return &AdSpendLoadUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for AdSpendLoad.
+func (c *AdSpendLoadClient) Delete() *AdSpendLoadDelete {
+	mutation := newAdSpendLoadMutation(c.config, OpDelete)
+	return &AdSpendLoadDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *AdSpendLoadClient) DeleteOne(_m *AdSpendLoad) *AdSpendLoadDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *AdSpendLoadClient) DeleteOneID(id int64) *AdSpendLoadDeleteOne {
+	builder := c.Delete().Where(adspendload.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.SetOp(OpDeleteOne)
+	return &AdSpendLoadDeleteOne{builder}
+}
+
+// Query returns a query builder for AdSpendLoad.
+func (c *AdSpendLoadClient) Query() *AdSpendLoadQuery {
+	return &AdSpendLoadQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeAdSpendLoad},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a AdSpendLoad entity by its id.
+func (c *AdSpendLoadClient) Get(ctx context.Context, id int64) (*AdSpendLoad, error) {
+	return c.Query().Where(adspendload.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *AdSpendLoadClient) GetX(ctx context.Context, id int64) *AdSpendLoad {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryWorkspace queries the workspace edge of a AdSpendLoad.
+func (c *AdSpendLoadClient) QueryWorkspace(_m *AdSpendLoad) *WorkspaceQuery {
+	query := (&WorkspaceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(adspendload.Table, adspendload.FieldID, id),
+			sqlgraph.To(workspace.Table, workspace.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, adspendload.WorkspaceTable, adspendload.WorkspaceColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryMembership queries the membership edge of a AdSpendLoad.
+func (c *AdSpendLoadClient) QueryMembership(_m *AdSpendLoad) *MembershipQuery {
+	query := (&MembershipClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(adspendload.Table, adspendload.FieldID, id),
+			sqlgraph.To(membership.Table, membership.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, adspendload.MembershipTable, adspendload.MembershipColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryRows queries the rows edge of a AdSpendLoad.
+func (c *AdSpendLoadClient) QueryRows(_m *AdSpendLoad) *AdSpendQuery {
+	query := (&AdSpendClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(adspendload.Table, adspendload.FieldID, id),
+			sqlgraph.To(adspend.Table, adspend.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, adspendload.RowsTable, adspendload.RowsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *AdSpendLoadClient) Hooks() []Hook {
+	return c.hooks.AdSpendLoad
+}
+
+// Interceptors returns the client interceptors.
+func (c *AdSpendLoadClient) Interceptors() []Interceptor {
+	return c.inters.AdSpendLoad
+}
+
+func (c *AdSpendLoadClient) mutate(ctx context.Context, m *AdSpendLoadMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&AdSpendLoadCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&AdSpendLoadUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&AdSpendLoadUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&AdSpendLoadDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown AdSpendLoad mutation op: %q", m.Op())
 	}
 }
 
@@ -15996,6 +16203,22 @@ func (c *MembershipClient) QueryImages(_m *Membership) *ImageQuery {
 			sqlgraph.From(membership.Table, membership.FieldID, id),
 			sqlgraph.To(image.Table, image.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, membership.ImagesTable, membership.ImagesColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryAdSpendLoads queries the ad_spend_loads edge of a Membership.
+func (c *MembershipClient) QueryAdSpendLoads(_m *Membership) *AdSpendLoadQuery {
+	query := (&AdSpendLoadClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(membership.Table, membership.FieldID, id),
+			sqlgraph.To(adspendload.Table, adspendload.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, membership.AdSpendLoadsTable, membership.AdSpendLoadsColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -32019,6 +32242,22 @@ func (c *WorkspaceClient) QueryAdSpendEntries(_m *Workspace) *AdSpendEntryQuery 
 	return query
 }
 
+// QueryAdSpendLoads queries the ad_spend_loads edge of a Workspace.
+func (c *WorkspaceClient) QueryAdSpendLoads(_m *Workspace) *AdSpendLoadQuery {
+	query := (&AdSpendLoadClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, id),
+			sqlgraph.To(adspendload.Table, adspendload.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.AdSpendLoadsTable, workspace.AdSpendLoadsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QueryAdSpendReadings queries the ad_spend_readings edge of a Workspace.
 func (c *WorkspaceClient) QueryAdSpendReadings(_m *Workspace) *AdSpendReadingQuery {
 	query := (&AdSpendReadingClient{config: c.config}).Query()
@@ -32537,9 +32776,9 @@ func (c *WorkspaceStandingClient) mutate(ctx context.Context, m *WorkspaceStandi
 // hooks and interceptors per client, for fast access.
 type (
 	hooks struct {
-		APIToken, AdAudience, AdSpend, AdSpendEntry, AdSpendReading, AnalyticsRemoval,
-		AttentionBaseline, AttentionItem, AuditEntry, AuthAttempt, Automation,
-		AutomationAuthor, AutomationOccurrenceCursor, AutomationRun,
+		APIToken, AdAudience, AdSpend, AdSpendEntry, AdSpendLoad, AdSpendReading,
+		AnalyticsRemoval, AttentionBaseline, AttentionItem, AuditEntry, AuthAttempt,
+		Automation, AutomationAuthor, AutomationOccurrenceCursor, AutomationRun,
 		AutomationSkippedEntry, AutomationStepRecord, AutomationVersion, Binding,
 		BootstrapSpend, BrandKit, Broadcast, BroadcastAuthor, BroadcastRecipient,
 		BroadcastVariant, BusinessEventDelivery, CapturedMessage, Confirmation,
@@ -32577,9 +32816,9 @@ type (
 		WhatsAppUserKey, Workspace, WorkspaceResult, WorkspaceStanding []ent.Hook
 	}
 	inters struct {
-		APIToken, AdAudience, AdSpend, AdSpendEntry, AdSpendReading, AnalyticsRemoval,
-		AttentionBaseline, AttentionItem, AuditEntry, AuthAttempt, Automation,
-		AutomationAuthor, AutomationOccurrenceCursor, AutomationRun,
+		APIToken, AdAudience, AdSpend, AdSpendEntry, AdSpendLoad, AdSpendReading,
+		AnalyticsRemoval, AttentionBaseline, AttentionItem, AuditEntry, AuthAttempt,
+		Automation, AutomationAuthor, AutomationOccurrenceCursor, AutomationRun,
 		AutomationSkippedEntry, AutomationStepRecord, AutomationVersion, Binding,
 		BootstrapSpend, BrandKit, Broadcast, BroadcastAuthor, BroadcastRecipient,
 		BroadcastVariant, BusinessEventDelivery, CapturedMessage, Confirmation,

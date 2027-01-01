@@ -135,6 +135,7 @@ var ExplicitAuditActions = []auditaction.Action{
 	auditaction.AdAudienceTurnOff,
 	auditaction.AdAudienceLeave,
 	auditaction.AdSpendImport,
+	auditaction.AdSpendUndoImport,
 	auditaction.AdSpendDelete,
 	auditaction.AdSpendReadingEnable,
 	auditaction.AdSpendReadingSettleOverlap,

@@ -697,6 +697,7 @@ const signInBlankDoc = "is what a sign-in or a Second factor step is sent, never
 // paginationbounds holds their range. A list that moves to page numbers adds one pageNumberRead.
 var pageNumberReads = slices.Concat(
 	pageNumberRead("AdSpend_list", "ad spend"),
+	pageNumberRead("AdSpendLoads_list", "loads of ad spend"),
 	pageNumberRead("AdSpendReadings_listSyncRuns", "Sync runs of a Connection's ad spend"),
 	pageNumberRead("AnalyticsCampaigns_list", "campaigns of the report"),
 	pageNumberRead("Tags_list", "Tags"),

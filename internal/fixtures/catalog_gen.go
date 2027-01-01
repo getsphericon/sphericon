@@ -117,6 +117,10 @@ const (
 	AdSpendGlobexID = 900
 	// AdSpendLaunchFirstDayID is from fixtures/ad_spend.
 	AdSpendLaunchFirstDayID = 1
+	// AdSpendLoadAcmeID is from fixtures/ad_spend_loads.
+	AdSpendLoadAcmeID = 1
+	// AdSpendLoadGlobexID is from fixtures/ad_spend_loads.
+	AdSpendLoadGlobexID = 900
 	// AdSpendOfAFileID is from fixtures/ad_spend.
 	AdSpendOfAFileID = 4
 	// AdSpendOfTheAPIID is from fixtures/ad_spend.

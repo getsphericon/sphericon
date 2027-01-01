@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/adaudience"
 	"github.com/getsphericon/sphericon/ent/adspend"
 	"github.com/getsphericon/sphericon/ent/adspendentry"
+	"github.com/getsphericon/sphericon/ent/adspendload"
 	"github.com/getsphericon/sphericon/ent/adspendreading"
 	"github.com/getsphericon/sphericon/ent/apitoken"
 	"github.com/getsphericon/sphericon/ent/attentionbaseline"
@@ -263,6 +264,7 @@ type WorkspaceQuery struct {
 	withAdAudiences                    *AdAudienceQuery
 	withAdSpend                        *AdSpendQuery
 	withAdSpendEntries                 *AdSpendEntryQuery
+	withAdSpendLoads                   *AdSpendLoadQuery
 	withAdSpendReadings                *AdSpendReadingQuery
 	withWarehouseFeeds                 *WarehouseFeedQuery
 	withWarehouseFeedTables            *WarehouseFeedTableQuery
@@ -2840,6 +2842,28 @@ func (_q *WorkspaceQuery) QueryAdSpendEntries() *AdSpendEntryQuery {
 	return query
 }
 
+// QueryAdSpendLoads chains the current query on the "ad_spend_loads" edge.
+func (_q *WorkspaceQuery) QueryAdSpendLoads() *AdSpendLoadQuery {
+	query := (&AdSpendLoadClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
+			sqlgraph.To(adspendload.Table, adspendload.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.AdSpendLoadsTable, workspace.AdSpendLoadsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
 // QueryAdSpendReadings chains the current query on the "ad_spend_readings" edge.
 func (_q *WorkspaceQuery) QueryAdSpendReadings() *AdSpendReadingQuery {
 	query := (&AdSpendReadingClient{config: _q.config}).Query()
@@ -3367,6 +3391,7 @@ func (_q *WorkspaceQuery) Clone() *WorkspaceQuery {
 		withAdAudiences:                    _q.withAdAudiences.Clone(),
 		withAdSpend:                        _q.withAdSpend.Clone(),
 		withAdSpendEntries:                 _q.withAdSpendEntries.Clone(),
+		withAdSpendLoads:                   _q.withAdSpendLoads.Clone(),
 		withAdSpendReadings:                _q.withAdSpendReadings.Clone(),
 		withWarehouseFeeds:                 _q.withWarehouseFeeds.Clone(),
 		withWarehouseFeedTables:            _q.withWarehouseFeedTables.Clone(),
@@ -4649,6 +4674,17 @@ func (_q *WorkspaceQuery) WithAdSpendEntries(opts ...func(*AdSpendEntryQuery)) *
 	return _q
 }
 
+// WithAdSpendLoads tells the query-builder to eager-load the nodes that are connected to
+// the "ad_spend_loads" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *WorkspaceQuery) WithAdSpendLoads(opts ...func(*AdSpendLoadQuery)) *WorkspaceQuery {
+	query := (&AdSpendLoadClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withAdSpendLoads = query
+	return _q
+}
+
 // WithAdSpendReadings tells the query-builder to eager-load the nodes that are connected to
 // the "ad_spend_readings" edge. The optional arguments are used to configure the query builder of the edge.
 func (_q *WorkspaceQuery) WithAdSpendReadings(opts ...func(*AdSpendReadingQuery)) *WorkspaceQuery {
@@ -4837,7 +4873,7 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 	var (
 		nodes       = []*Workspace{}
 		_spec       = _q.querySpec()
-		loadedTypes = [125]bool{
+		loadedTypes = [126]bool{
 			_q.withOrganization != nil,
 			_q.withContacts != nil,
 			_q.withCustomFields != nil,
@@ -4953,6 +4989,7 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 			_q.withAdAudiences != nil,
 			_q.withAdSpend != nil,
 			_q.withAdSpendEntries != nil,
+			_q.withAdSpendLoads != nil,
 			_q.withAdSpendReadings != nil,
 			_q.withWarehouseFeeds != nil,
 			_q.withWarehouseFeedTables != nil,
@@ -5860,6 +5897,13 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 		if err := _q.loadAdSpendEntries(ctx, query, nodes,
 			func(n *Workspace) { n.Edges.AdSpendEntries = []*AdSpendEntry{} },
 			func(n *Workspace, e *AdSpendEntry) { n.Edges.AdSpendEntries = append(n.Edges.AdSpendEntries, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withAdSpendLoads; query != nil {
+		if err := _q.loadAdSpendLoads(ctx, query, nodes,
+			func(n *Workspace) { n.Edges.AdSpendLoads = []*AdSpendLoad{} },
+			func(n *Workspace, e *AdSpendLoad) { n.Edges.AdSpendLoads = append(n.Edges.AdSpendLoads, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -9386,6 +9430,36 @@ func (_q *WorkspaceQuery) loadAdSpendEntries(ctx context.Context, query *AdSpend
 	}
 	query.Where(predicate.AdSpendEntry(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(workspace.AdSpendEntriesColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.WorkspaceID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "workspace_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *WorkspaceQuery) loadAdSpendLoads(ctx context.Context, query *AdSpendLoadQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *AdSpendLoad)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*Workspace)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(adspendload.FieldWorkspaceID)
+	}
+	query.Where(predicate.AdSpendLoad(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(workspace.AdSpendLoadsColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {

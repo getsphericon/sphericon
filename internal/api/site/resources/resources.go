@@ -506,6 +506,11 @@ type Converter interface {
 	// goverter:enum:transform value
 	AdSpendOriginToResource(source adspendorigin.Origin) siteapi.AdSpendOrigin
 	AdSpendListPage(source pagination.Page[*ent.AdSpend]) *siteapi.SiteAdSpendListOK
+	// goverter:map RowCount | count
+	// goverter:map RowsLeft | count
+	// goverter:map ReplacedRows | count
+	AdSpendLoadToResource(source adspend.Load) siteapi.SiteAdSpendLoadResource
+	AdSpendLoadsListPage(source pagination.Page[adspend.Load]) *siteapi.SiteAdSpendLoadsListOK
 	// goverter:map . Spend | adSpendEntryAmount
 	// goverter:map FirstDay | adSpendDay
 	// goverter:map LastDay | adSpendDay

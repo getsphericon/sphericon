@@ -8,6 +8,7 @@ import (
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
+	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -137,6 +138,14 @@ func adSpendScopeRefusals() []scopeRefusal {
 			// test writes: the callers assert the refusal of a token without the scope
 			_, err := c.AdSpendBatchUpsert(ctx, &externalapi.UpsertAdSpendInput{Rows: []externalapi.AdSpendInput{{Currency: "USD", Spend: "1"}}}, externalapi.AdSpendBatchUpsertParams{})
 			return err
+		}},
+		{"AdSpendLoadsList", []apitokens.Scope{apitokens.ScopeAdSpendWrite}, func(ctx context.Context, c *externalapi.Client) error {
+			_, err := c.AdSpendLoadsList(ctx, externalapi.AdSpendLoadsListParams{})
+			return err
+		}},
+		{"AdSpendLoadsUndo", []apitokens.Scope{apitokens.ScopeAdSpendRead}, func(ctx context.Context, c *externalapi.Client) error {
+			// test writes: the callers assert the refusal of a token without the scope
+			return c.AdSpendLoadsUndo(ctx, &externalapi.UndoAdSpendLoadInput{ConfirmedRows: 1}, externalapi.AdSpendLoadsUndoParams{AdSpendLoadID: entityIDString(fixtures.AdSpendLoadAcmeID)})
 		}},
 		{"AdSpendDelete", []apitokens.Scope{apitokens.ScopeAdSpendRead}, func(ctx context.Context, c *externalapi.Client) error {
 			// test writes: the callers assert the refusal of a token without the scope

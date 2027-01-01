@@ -21,6 +21,8 @@ const (
 	SiteAdSpendEntriesUpdateOperation                             OperationName = "SiteAdSpendEntriesUpdate"
 	SiteAdSpendListOperation                                      OperationName = "SiteAdSpendList"
 	SiteAdSpendLoadFileOperation                                  OperationName = "SiteAdSpendLoadFile"
+	SiteAdSpendLoadsListOperation                                 OperationName = "SiteAdSpendLoadsList"
+	SiteAdSpendLoadsUndoOperation                                 OperationName = "SiteAdSpendLoadsUndo"
 	SiteAdSpendPreviewFileOperation                               OperationName = "SiteAdSpendPreviewFile"
 	SiteAdSpendReadingsGetOperation                               OperationName = "SiteAdSpendReadingsGet"
 	SiteAdSpendReadingsListSyncRunsOperation                      OperationName = "SiteAdSpendReadingsListSyncRuns"

@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/adaudience"
 	"github.com/getsphericon/sphericon/ent/adspend"
 	"github.com/getsphericon/sphericon/ent/adspendentry"
+	"github.com/getsphericon/sphericon/ent/adspendload"
 	"github.com/getsphericon/sphericon/ent/adspendreading"
 	"github.com/getsphericon/sphericon/ent/apitoken"
 	"github.com/getsphericon/sphericon/ent/attentionbaseline"
@@ -456,6 +457,16 @@ func ScopedEntities() []*ScopedEntity {
 				if src.ReadAt != nil {
 					b.SetReadAt(*src.ReadAt)
 				}
+				{
+					var stored int64
+					if src.AdSpendLoadID != nil {
+						stored = *src.AdSpendLoadID
+					}
+					if to := remap("load", "AdSpendLoad", stored); to != 0 {
+						b.SetAdSpendLoadID(to)
+					}
+				}
+				b.SetReplacedEarlier(src.ReplacedEarlier)
 				switch via {
 				case ReplantBulk:
 					created, err := s.AdSpend().CreateBulk(b).Save(ctx)
@@ -481,6 +492,12 @@ func ScopedEntities() []*ScopedEntity {
 					Name: "connection", Target: "Connection", OwnsKey: true,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.AdSpend().UpdateOneID(id).SetConnectionID(target).Exec(ctx)
+					},
+				},
+				{
+					Name: "load", Target: "AdSpendLoad", OwnsKey: true,
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.AdSpend().UpdateOneID(id).SetLoadID(target).Exec(ctx)
 					},
 				},
 			},
@@ -543,6 +560,78 @@ func ScopedEntities() []*ScopedEntity {
 					Name: "rows", Target: "AdSpend", OwnsKey: false,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.AdSpendEntry().UpdateOneID(id).AddRowIDs(target).Exec(ctx)
+					},
+				},
+			},
+		},
+		{
+			Kind:           Kinds["AdSpendLoad"],
+			Name:           "AdSpendLoad",
+			Wrapper:        reflect.TypeFor[*AdSpendLoadScoped](),
+			Upsert:         false,
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*AdSpendLoadUpdate](), reflect.TypeFor[*AdSpendLoadUpdateOne](), reflect.TypeFor[*AdSpendLoadScopedUpdateOne]()},
+			AuditActions:   []auditaction.Action{},
+			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
+				return c.AdSpendLoad.Query().Where(adspendload.WorkspaceID(ws)).Order(Asc(adspendload.FieldID)).IDs(ctx)
+			},
+			Get: func(ctx context.Context, s *Scoped, id int64) (any, error) {
+				return s.AdSpendLoad().Get(ctx, id)
+			},
+			Touch: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.AdSpendLoad().UpdateOneID(id).Exec(ctx)
+			},
+			BulkTouch: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.AdSpendLoad().Update().Where(adspendload.ID(id)).Save(ctx)
+			},
+			Delete: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.AdSpendLoad().DeleteOneID(id).Exec(ctx)
+			},
+			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.AdSpendLoad().Delete().Where(adspendload.ID(id)).Exec(ctx)
+			},
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
+				src, err := s.c.AdSpendLoad.Get(ctx, id)
+				if err != nil {
+					return 0, err
+				}
+				b := s.AdSpendLoad().Create()
+				{
+					var stored int64
+					if src.MembershipID != nil {
+						stored = *src.MembershipID
+					}
+					if to := remap("membership", "Membership", stored); to != 0 {
+						b.SetMembershipID(to)
+					}
+				}
+				b.SetRowCount(src.RowCount)
+				switch via {
+				case ReplantBulk:
+					created, err := s.AdSpendLoad().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					return 0, errReplantNoUpsert
+				}
+				created, err := b.Save(ctx)
+				if err != nil {
+					return 0, err
+				}
+				return created.WorkspaceID, nil
+			},
+			Refs: []ScopedRef{
+				{
+					Name: "membership", Target: "Membership", OwnsKey: true,
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.AdSpendLoad().UpdateOneID(id).SetMembershipID(target).Exec(ctx)
+					},
+				},
+				{
+					Name: "rows", Target: "AdSpend", OwnsKey: false,
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.AdSpendLoad().UpdateOneID(id).AddRowIDs(target).Exec(ctx)
 					},
 				},
 			},
@@ -5710,6 +5799,12 @@ func ScopedEntities() []*ScopedEntity {
 					Name: "images", Target: "Image", OwnsKey: false,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.Membership().UpdateOneID(id).AddImageIDs(target).Exec(ctx)
+					},
+				},
+				{
+					Name: "ad_spend_loads", Target: "AdSpendLoad", OwnsKey: false,
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.Membership().UpdateOneID(id).AddAdSpendLoadIDs(target).Exec(ctx)
 					},
 				},
 			},

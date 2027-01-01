@@ -132,6 +132,16 @@ func ReadAt(v time.Time) predicate.AdSpend {
 	return predicate.AdSpend(sql.FieldEQ(FieldReadAt, v))
 }
 
+// AdSpendLoadID applies equality check predicate on the "ad_spend_load_id" field. It's identical to AdSpendLoadIDEQ.
+func AdSpendLoadID(v int64) predicate.AdSpend {
+	return predicate.AdSpend(sql.FieldEQ(FieldAdSpendLoadID, v))
+}
+
+// ReplacedEarlier applies equality check predicate on the "replaced_earlier" field. It's identical to ReplacedEarlierEQ.
+func ReplacedEarlier(v bool) predicate.AdSpend {
+	return predicate.AdSpend(sql.FieldEQ(FieldReplacedEarlier, v))
+}
+
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
 func CreatedAtEQ(v time.Time) predicate.AdSpend {
 	return predicate.AdSpend(sql.FieldEQ(FieldCreatedAt, v))
@@ -852,6 +862,46 @@ func ReadAtNotNil() predicate.AdSpend {
 	return predicate.AdSpend(sql.FieldNotNull(FieldReadAt))
 }
 
+// AdSpendLoadIDEQ applies the EQ predicate on the "ad_spend_load_id" field.
+func AdSpendLoadIDEQ(v int64) predicate.AdSpend {
+	return predicate.AdSpend(sql.FieldEQ(FieldAdSpendLoadID, v))
+}
+
+// AdSpendLoadIDNEQ applies the NEQ predicate on the "ad_spend_load_id" field.
+func AdSpendLoadIDNEQ(v int64) predicate.AdSpend {
+	return predicate.AdSpend(sql.FieldNEQ(FieldAdSpendLoadID, v))
+}
+
+// AdSpendLoadIDIn applies the In predicate on the "ad_spend_load_id" field.
+func AdSpendLoadIDIn(vs ...int64) predicate.AdSpend {
+	return predicate.AdSpend(sql.FieldIn(FieldAdSpendLoadID, vs...))
+}
+
+// AdSpendLoadIDNotIn applies the NotIn predicate on the "ad_spend_load_id" field.
+func AdSpendLoadIDNotIn(vs ...int64) predicate.AdSpend {
+	return predicate.AdSpend(sql.FieldNotIn(FieldAdSpendLoadID, vs...))
+}
+
+// AdSpendLoadIDIsNil applies the IsNil predicate on the "ad_spend_load_id" field.
+func AdSpendLoadIDIsNil() predicate.AdSpend {
+	return predicate.AdSpend(sql.FieldIsNull(FieldAdSpendLoadID))
+}
+
+// AdSpendLoadIDNotNil applies the NotNil predicate on the "ad_spend_load_id" field.
+func AdSpendLoadIDNotNil() predicate.AdSpend {
+	return predicate.AdSpend(sql.FieldNotNull(FieldAdSpendLoadID))
+}
+
+// ReplacedEarlierEQ applies the EQ predicate on the "replaced_earlier" field.
+func ReplacedEarlierEQ(v bool) predicate.AdSpend {
+	return predicate.AdSpend(sql.FieldEQ(FieldReplacedEarlier, v))
+}
+
+// ReplacedEarlierNEQ applies the NEQ predicate on the "replaced_earlier" field.
+func ReplacedEarlierNEQ(v bool) predicate.AdSpend {
+	return predicate.AdSpend(sql.FieldNEQ(FieldReplacedEarlier, v))
+}
+
 // HasWorkspace applies the HasEdge predicate on the "workspace" edge.
 func HasWorkspace() predicate.AdSpend {
 	return predicate.AdSpend(func(s *sql.Selector) {
@@ -913,6 +963,29 @@ func HasConnection() predicate.AdSpend {
 func HasConnectionWith(preds ...predicate.Connection) predicate.AdSpend {
 	return predicate.AdSpend(func(s *sql.Selector) {
 		step := newConnectionStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasLoad applies the HasEdge predicate on the "load" edge.
+func HasLoad() predicate.AdSpend {
+	return predicate.AdSpend(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, LoadTable, LoadColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasLoadWith applies the HasEdge predicate on the "load" edge with a given conditions (other predicates).
+func HasLoadWith(preds ...predicate.AdSpendLoad) predicate.AdSpend {
+	return predicate.AdSpend(func(s *sql.Selector) {
+		step := newLoadStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

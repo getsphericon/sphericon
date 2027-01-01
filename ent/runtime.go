@@ -8,6 +8,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/adaudience"
 	"github.com/getsphericon/sphericon/ent/adspend"
 	"github.com/getsphericon/sphericon/ent/adspendentry"
+	"github.com/getsphericon/sphericon/ent/adspendload"
 	"github.com/getsphericon/sphericon/ent/adspendreading"
 	"github.com/getsphericon/sphericon/ent/analyticsremoval"
 	"github.com/getsphericon/sphericon/ent/apitoken"
@@ -283,6 +284,10 @@ func init() {
 	adspendDescClicks := adspendFields[8].Descriptor()
 	// adspend.ClicksValidator is a validator for the "clicks" field. It is called by the builders before save.
 	adspend.ClicksValidator = adspendDescClicks.Validators[0].(func(int64) error)
+	// adspendDescReplacedEarlier is the schema descriptor for replaced_earlier field.
+	adspendDescReplacedEarlier := adspendFields[13].Descriptor()
+	// adspend.DefaultReplacedEarlier holds the default value on creation for the replaced_earlier field.
+	adspend.DefaultReplacedEarlier = adspendDescReplacedEarlier.Default.(bool)
 	adspendentryMixin := schema.AdSpendEntry{}.Mixin()
 	adspendentryMixinFields0 := adspendentryMixin[0].Fields()
 	_ = adspendentryMixinFields0
@@ -310,6 +315,21 @@ func init() {
 	adspendentryDescCurrency := adspendentryFields[4].Descriptor()
 	// adspendentry.CurrencyValidator is a validator for the "currency" field. It is called by the builders before save.
 	adspendentry.CurrencyValidator = adspendentryDescCurrency.Validators[0].(func(string) error)
+	adspendloadMixin := schema.AdSpendLoad{}.Mixin()
+	adspendloadMixinFields0 := adspendloadMixin[0].Fields()
+	_ = adspendloadMixinFields0
+	adspendloadFields := schema.AdSpendLoad{}.Fields()
+	_ = adspendloadFields
+	// adspendloadDescCreatedAt is the schema descriptor for created_at field.
+	adspendloadDescCreatedAt := adspendloadMixinFields0[0].Descriptor()
+	// adspendload.DefaultCreatedAt holds the default value on creation for the created_at field.
+	adspendload.DefaultCreatedAt = adspendloadDescCreatedAt.Default.(func() time.Time)
+	// adspendloadDescUpdatedAt is the schema descriptor for updated_at field.
+	adspendloadDescUpdatedAt := adspendloadMixinFields0[1].Descriptor()
+	// adspendload.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	adspendload.DefaultUpdatedAt = adspendloadDescUpdatedAt.Default.(func() time.Time)
+	// adspendload.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	adspendload.UpdateDefaultUpdatedAt = adspendloadDescUpdatedAt.UpdateDefault.(func() time.Time)
 	adspendreadingMixin := schema.AdSpendReading{}.Mixin()
 	adspendreadingMixinFields0 := adspendreadingMixin[0].Fields()
 	_ = adspendreadingMixinFields0

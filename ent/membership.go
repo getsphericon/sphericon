@@ -63,9 +63,11 @@ type MembershipEdges struct {
 	ContactImports []*ContactImport `json:"contact_imports,omitempty"`
 	// Images holds the value of the images edge.
 	Images []*Image `json:"images,omitempty"`
+	// AdSpendLoads holds the value of the ad_spend_loads edge.
+	AdSpendLoads []*AdSpendLoad `json:"ad_spend_loads,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [7]bool
+	loadedTypes [8]bool
 }
 
 // WorkspaceOrErr returns the Workspace value or an error if the edge
@@ -135,6 +137,15 @@ func (e MembershipEdges) ImagesOrErr() ([]*Image, error) {
 		return e.Images, nil
 	}
 	return nil, &NotLoadedError{edge: "images"}
+}
+
+// AdSpendLoadsOrErr returns the AdSpendLoads value or an error if the edge
+// was not loaded in eager-loading.
+func (e MembershipEdges) AdSpendLoadsOrErr() ([]*AdSpendLoad, error) {
+	if e.loadedTypes[7] {
+		return e.AdSpendLoads, nil
+	}
+	return nil, &NotLoadedError{edge: "ad_spend_loads"}
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -279,6 +290,11 @@ func (_m *Membership) QueryContactImports() *ContactImportQuery {
 // QueryImages queries the "images" edge of the Membership entity.
 func (_m *Membership) QueryImages() *ImageQuery {
 	return NewMembershipClient(_m.config).QueryImages(_m)
+}
+
+// QueryAdSpendLoads queries the "ad_spend_loads" edge of the Membership entity.
+func (_m *Membership) QueryAdSpendLoads() *AdSpendLoadQuery {
+	return NewMembershipClient(_m.config).QueryAdSpendLoads(_m)
 }
 
 // Update returns a builder for updating this Membership.

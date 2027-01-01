@@ -160,6 +160,43 @@ model UpsertAdSpendResult {
   results: AdSpendBatchItemResult[];
 }
 
+/** One load of a CSV file of ad spend, which a member made in the app. A row is of the load that gave it
+ * last, also when the values were the same, so a later file takes over the rows it has in common with an
+ * earlier one */
+@resource("ad-spend-loads")
+@example(adSpendLoadExample)
+model AdSpendLoadResource {
+  /** Unique identifier */
+  @key("adSpendLoadId")
+  id: EntityId;
+
+  /** The name of the member who loaded the file; null once they left the workspace */
+  loadedBy: string | null;
+
+  /** How many rows the file gave */
+  rowCount: int32;
+
+  /** How many rows are still of this load: what an undo deletes */
+  rowsLeft: int32;
+
+  /** How many of `rowsLeft` took the place of a row that was there before. An undo does not bring it back */
+  replacedRows: int32;
+
+  /** When the file was loaded */
+  createdAt: Timestamp;
+}
+
+/** A page of the loads of ad spend, the latest first, with the exact totals of the list */
+@example(#{ items: #[adSpendLoadExample], totalItems: 1, totalPages: 1 })
+model AdSpendLoadPage is NumberedPage<AdSpendLoadResource>;
+
+/** The undo of a load of ad spend */
+@example(#{ confirmedRows: 1180 })
+model UndoAdSpendLoadInput {
+  /** The `rowsLeft` you read */
+  confirmedRows: int32;
+}
+
 @tag("Ad spend")
 interface AdSpend {
   /** List what advertising campaigns spent, a row for a campaign and a day, the latest day first */
@@ -193,19 +230,47 @@ interface AdSpend {
     | ApiProblem;
 }
 
+@tag("Ad spend")
+interface AdSpendLoads {
+  /** List the CSV files of ad spend that members loaded, the latest first */
+  @summary("List the loads of ad spend")
+  @list
+  @listsResource(AdSpendLoadResource)
+  @get
+  @autoRoute
+  @requiresScopes(#[ApiTokenScope.adSpendRead])
+  list(...ResourceCollectionParameters<AdSpendLoadResource>, ...NumberedQuery):
+    | RateLimited<AdSpendLoadPage>
+    | ApiProblem;
+
+  /** Delete the rows that are still of a load, and the load. What they had replaced does not come back.
+   * `409` when another number of rows is left than `confirmedRows` */
+  @summary("Undo a load of ad spend")
+  @action("undo")
+  @post
+  @autoRoute
+  @requiresScopes(#[ApiTokenScope.adSpendWrite])
+  @effect(Effect.remove)
+  undo(
+    ...IdempotencyKeyHeader,
+    ...ResourceParameters<AdSpendLoadResource>,
+    @body body: UndoAdSpendLoadInput,
+  ): NoContentRateLimited | ApiProblem;
+}
+
 // A batch of ad spend to a fixed noun, with no id of its own. The routes of its operations extend it.
 @route("/ad-spend/batch")
 @tag("Ad spend")
 namespace AdSpendBatch {
   /**
-   * Keep what advertising campaigns spent, up to 1000 rows of a campaign and a day. A row you send
-   * again replaces the one before, so send the last days again whenever the platform corrects them. A
-   * day the platform no longer reports is sent as a row that spent `0`. A Connection that reads the same
-   * campaigns and days deletes your rows when a member chose so, and else both are added up.
+   * Keep what advertising campaigns spent, up to 1000 rows of a campaign and a day. A row sent
+   * again replaces the one before: send the last days again when the platform corrects them, and `0`
+   * for a day it no longer reports. If a Connection reads the same campaigns and days, both add up,
+   * unless a member chose that it deletes yours.
    *
-   * A row that breaks this schema, such as negative `clicks` or a too long `campaignId`, refuses the
-   * whole request. A row refused for another reason does not stop the others. Two rows of one request for the same account,
-   * campaign and day are both refused: add up what they spent first.
+   * A row that breaks this schema refuses the whole request; one refused for another reason does not
+   * stop the others. Two rows of one request for the same account, campaign and day are both refused:
+   * add them up first.
    */
   @summary("Create or replace many rows of ad spend")
   @post
@@ -230,4 +295,14 @@ const adSpendExample: AdSpendResource = #{
   clicks: 140,
   createdAt: "2026-03-15T09:30:00Z",
   updatedAt: "2026-03-15T09:30:00Z",
+};
+
+/** A load of ad spend as the API shows it */
+const adSpendLoadExample: AdSpendLoadResource = #{
+  id: "87",
+  loadedBy: "Ann Lee",
+  rowCount: 1240,
+  rowsLeft: 1180,
+  replacedRows: 300,
+  createdAt: "2026-03-15T09:30:00Z",
 };

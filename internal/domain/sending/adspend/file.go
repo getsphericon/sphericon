@@ -111,13 +111,15 @@ func (m *Module) PreviewFile(ctx context.Context, s *ent.Scoped, in FileInput) (
 }
 
 // LoadFile keeps the right rows of a file, each in the place of the one a file gave before for its
-// account, campaign and day, and says what became of the file as PreviewFile does.
-func (m *Module) LoadFile(ctx context.Context, s *ent.Scoped, in FileInput) (File, error) {
+// account, campaign and day, and says what became of the file as PreviewFile does. The rows are of one
+// load, made by the Member of loader, by which they are undone at once (UndoLoad). All of it is one
+// transaction, so a load that fails leaves nothing.
+func (m *Module) LoadFile(ctx context.Context, s *ent.Scoped, in FileInput, loader *ent.Membership) (File, error) {
 	r, err := read(in)
 	if err != nil {
 		return File{}, err
 	}
-	r.items, err = m.keep(ctx, s, adspendorigin.File, r.items)
+	r.items, err = m.keep(ctx, s, giver{origin: adspendorigin.File, loader: &loader.ID}, r.items)
 	if err != nil {
 		return File{}, err
 	}

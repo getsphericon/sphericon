@@ -262,6 +262,10 @@ func adSpendGuardCases() []guardCase {
 			// test writes: the case is the request the guard tests send without a credential, without its scope or with a malformed id: the callers assert the refusal and that nothing is changed
 			return c.AdSpendDelete(context.Background(), externalapi.AdSpendDeleteParams{AdSpendID: id})
 		}},
+		{"AdSpendLoadsUndo", func(c *externalapi.Client, id externalapi.EntityID) error {
+			// test writes: the case is the request the guard tests send without a credential, without its scope or with a malformed id: the callers assert the refusal and that nothing is changed
+			return c.AdSpendLoadsUndo(context.Background(), &externalapi.UndoAdSpendLoadInput{ConfirmedRows: 1}, externalapi.AdSpendLoadsUndoParams{AdSpendLoadID: id})
+		}},
 	}
 }
 

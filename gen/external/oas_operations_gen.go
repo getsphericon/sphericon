@@ -10,6 +10,8 @@ const (
 	AdSpendBatchUpsertOperation                 OperationName = "AdSpendBatchUpsert"
 	AdSpendDeleteOperation                      OperationName = "AdSpendDelete"
 	AdSpendListOperation                        OperationName = "AdSpendList"
+	AdSpendLoadsListOperation                   OperationName = "AdSpendLoadsList"
+	AdSpendLoadsUndoOperation                   OperationName = "AdSpendLoadsUndo"
 	AdSpendReadingsGetOperation                 OperationName = "AdSpendReadingsGet"
 	AdSpendReadingsListSyncRunsOperation        OperationName = "AdSpendReadingsListSyncRuns"
 	AdSpendReadingsReadOperation                OperationName = "AdSpendReadingsRead"

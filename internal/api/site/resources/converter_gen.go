@@ -370,6 +370,28 @@ func (c *ConverterImpl) AdSpendListPage(source pagination.Page[*ent.AdSpend]) *s
 	siteapiSiteAdSpendListOK.TotalPages = count(source.TotalPages)
 	return &siteapiSiteAdSpendListOK
 }
+func (c *ConverterImpl) AdSpendLoadToResource(source adspend.Load) site.SiteAdSpendLoadResource {
+	var siteapiSiteAdSpendLoadResource site.SiteAdSpendLoadResource
+	siteapiSiteAdSpendLoadResource.ID = EntityID(source.ID)
+	siteapiSiteAdSpendLoadResource.CreatedAt = timestamp(source.CreatedAt)
+	siteapiSiteAdSpendLoadResource.LoadedBy = site.NewNilStringFromPtr(source.LoadedBy)
+	siteapiSiteAdSpendLoadResource.RowCount = count(source.RowCount)
+	siteapiSiteAdSpendLoadResource.RowsLeft = count(source.RowsLeft)
+	siteapiSiteAdSpendLoadResource.ReplacedRows = count(source.ReplacedRows)
+	return siteapiSiteAdSpendLoadResource
+}
+func (c *ConverterImpl) AdSpendLoadsListPage(source pagination.Page[adspend.Load]) *site.SiteAdSpendLoadsListOK {
+	var siteapiSiteAdSpendLoadsListOK site.SiteAdSpendLoadsListOK
+	siteapiSiteAdSpendLoadsListOK.Items = make([]site.SiteAdSpendLoadResource, len(source.Items))
+	for i := 0; i < len(source.Items); i++ {
+		siteapiSiteAdSpendLoadsListOK.Items[i] = c.AdSpendLoadToResource(source.Items[i])
+	}
+	siteapiSiteAdSpendLoadsListOK.Page = count(source.Page)
+	siteapiSiteAdSpendLoadsListOK.PageSize = count(source.PageSize)
+	siteapiSiteAdSpendLoadsListOK.TotalItems = count(source.TotalItems)
+	siteapiSiteAdSpendLoadsListOK.TotalPages = count(source.TotalPages)
+	return &siteapiSiteAdSpendLoadsListOK
+}
 func (c *ConverterImpl) AdSpendOriginToResource(source adspendorigin.Origin) site.AdSpendOrigin {
 	var siteapiAdSpendOrigin site.AdSpendOrigin
 	switch source {
@@ -1096,6 +1118,8 @@ func (c *ConverterImpl) AuditAction(source auditaction.Action) site.AuditAction 
 		siteapiAuditAction = site.AuditActionAdSpendReadingSettleOverlap
 	case auditaction.AdSpendReadingTurnOff:
 		siteapiAuditAction = site.AuditActionAdSpendReadingTurnOff
+	case auditaction.AdSpendUndoImport:
+		siteapiAuditAction = site.AuditActionAdSpendUndoImport
 	case auditaction.AuditLogExport:
 		siteapiAuditAction = site.AuditActionAuditLogExport
 	case auditaction.AutomationArchive:

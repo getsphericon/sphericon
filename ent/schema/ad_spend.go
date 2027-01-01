@@ -61,6 +61,12 @@ func (AdSpend) Fields() []ent.Field {
 		// is no longer reported.
 		field.Time("read_at").Optional().Nillable().
 			Annotations(Attribute("when the read that last brought the row began")),
+		// The load of the file that gave the row last, null on a row of any other origin and on one of a file loaded
+		// before the loads were kept.
+		field.Int64("ad_spend_load_id").Optional().Nillable(),
+		// Of a file's row: its load wrote over a row that was there, whose values are then gone.
+		field.Bool("replaced_earlier").Default(false).
+			Annotations(Attribute("what the load that last gave the row found, written with the row")),
 	}
 }
 
@@ -74,6 +80,10 @@ func (AdSpend) Edges() []ent.Edge {
 		edge.From("connection", Connection.Type).
 			Ref("ad_spend").
 			Field("connection_id").
+			Unique(),
+		edge.From("load", AdSpendLoad.Type).
+			Ref("rows").
+			Field("ad_spend_load_id").
 			Unique(),
 	}
 }
@@ -97,6 +107,11 @@ func (AdSpend) Indexes() []ent.Index {
 		index.Fields("workspace_id", "ad_spend_entry_id"),
 		// The Connection foreign key's index.
 		index.Fields("workspace_id", "connection_id"),
+		// The load foreign key's index: how many rows of each load are still its own and how many of them replaced
+		// earlier ones, counted from the index alone.
+		index.Fields("workspace_id", "ad_spend_load_id", "replaced_earlier").
+			Annotations(entsql.IndexWhere("ad_spend_load_id IS NOT NULL")).
+			StorageKey("ad_spend_of_load"),
 	}
 }
 
@@ -136,6 +151,50 @@ func (AdSpendEntry) Edges() []ent.Edge {
 	return []ent.Edge{
 		edge.To("rows", AdSpend.Type).
 			Annotations(entsql.OnDelete(entsql.Cascade)),
+	}
+}
+
+// AdSpendLoad is one load of a file of ad spend (ADR 0427), by which its rows are undone at once. A row is of the
+// load that gave it last, so a load may have fewer rows left than it gave. The file itself is not kept. A load that is
+// undone is deleted with its rows, and the Audit log is its trace.
+type AdSpendLoad struct {
+	ent.Schema
+}
+
+func (AdSpendLoad) Annotations() []schema.Annotation {
+	return []schema.Annotation{entsql.Annotation{Table: "ad_spend_loads"}}
+}
+
+func (AdSpendLoad) Mixin() []ent.Mixin {
+	return []ent.Mixin{TimeMixin{}, WorkspaceMixin{Ref: "ad_spend_loads"}}
+}
+
+func (AdSpendLoad) Fields() []ent.Field {
+	return []ent.Field{
+		// The Membership of the Member who loaded the file, null once they left the Workspace or deleted their User
+		// (SET NULL). Their name is not copied: past that it is only in the Audit log (ADR 0050).
+		field.Int64("membership_id").Optional().Nillable(),
+		// How many rows the file gave.
+		field.Int("row_count").Immutable(),
+	}
+}
+
+func (AdSpendLoad) Edges() []ent.Edge {
+	return []ent.Edge{
+		edge.From("membership", Membership.Type).
+			Ref("ad_spend_loads").
+			Field("membership_id").
+			Unique(),
+		// The rows go by a delete of their own, which the hook of the Warehouse feed sees, and never by the key.
+		edge.To("rows", AdSpend.Type).
+			Annotations(entsql.OnDelete(entsql.Restrict)),
+	}
+}
+
+func (AdSpendLoad) Indexes() []ent.Index {
+	return []ent.Index{
+		// The Membership foreign key's index.
+		index.Fields("workspace_id", "membership_id"),
 	}
 }
 

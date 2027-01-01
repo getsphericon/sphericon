@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/adaudience"
 	"github.com/getsphericon/sphericon/ent/adspend"
 	"github.com/getsphericon/sphericon/ent/adspendentry"
+	"github.com/getsphericon/sphericon/ent/adspendload"
 	"github.com/getsphericon/sphericon/ent/adspendreading"
 	"github.com/getsphericon/sphericon/ent/apitoken"
 	"github.com/getsphericon/sphericon/ent/attentionbaseline"
@@ -280,10 +281,22 @@ var foreignKeys = sync.OnceValue(func() map[string]foreignKey {
 		serves[column{"ad_spend", "connection_id"}] = map[string]edgeRef{}
 	}
 	serves[column{"ad_spend", "connection_id"}]["AdSpend"] = edgeRef{edge: "connection", entity: "Connection"}
+	if serves[column{"ad_spend", "ad_spend_load_id"}] == nil {
+		serves[column{"ad_spend", "ad_spend_load_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"ad_spend", "ad_spend_load_id"}]["AdSpend"] = edgeRef{edge: "load", entity: "AdSpendLoad"}
 	if serves[column{"ad_spend", "ad_spend_entry_id"}] == nil {
 		serves[column{"ad_spend", "ad_spend_entry_id"}] = map[string]edgeRef{}
 	}
 	serves[column{"ad_spend", "ad_spend_entry_id"}]["AdSpendEntry"] = edgeRef{edge: "rows", entity: "AdSpend"}
+	if serves[column{"ad_spend_loads", "membership_id"}] == nil {
+		serves[column{"ad_spend_loads", "membership_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"ad_spend_loads", "membership_id"}]["AdSpendLoad"] = edgeRef{edge: "membership", entity: "Membership"}
+	if serves[column{"ad_spend", "ad_spend_load_id"}] == nil {
+		serves[column{"ad_spend", "ad_spend_load_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"ad_spend", "ad_spend_load_id"}]["AdSpendLoad"] = edgeRef{edge: "rows", entity: "AdSpend"}
 	if serves[column{"ad_spend_readings", "connection_id"}] == nil {
 		serves[column{"ad_spend_readings", "connection_id"}] = map[string]edgeRef{}
 	}
@@ -784,6 +797,10 @@ var foreignKeys = sync.OnceValue(func() map[string]foreignKey {
 		serves[column{"images", "membership_id"}] = map[string]edgeRef{}
 	}
 	serves[column{"images", "membership_id"}]["Membership"] = edgeRef{edge: "images", entity: "Image"}
+	if serves[column{"ad_spend_loads", "membership_id"}] == nil {
+		serves[column{"ad_spend_loads", "membership_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"ad_spend_loads", "membership_id"}]["Membership"] = edgeRef{edge: "ad_spend_loads", entity: "AdSpendLoad"}
 	if serves[column{"notifies", "contact_id"}] == nil {
 		serves[column{"notifies", "contact_id"}] = map[string]edgeRef{}
 	}
@@ -4425,6 +4442,42 @@ func (x *AdSpendScopedCreate) SetNillableReadAt(v *time.Time) *AdSpendScopedCrea
 
 const RoleOf_AdSpendScopedCreate_SetNillableReadAt = RoleStep
 
+// SetAdSpendLoadID sets the "ad_spend_load_id" field.
+func (x *AdSpendScopedCreate) SetAdSpendLoadID(v int64) *AdSpendScopedCreate {
+	x.set = append(x.set, func(b *AdSpendCreate) { b.SetAdSpendLoadID(v) })
+	return x
+}
+
+const RoleOf_AdSpendScopedCreate_SetAdSpendLoadID = RoleStep
+
+// SetNillableAdSpendLoadID sets the "ad_spend_load_id" field if the given value is not nil.
+func (x *AdSpendScopedCreate) SetNillableAdSpendLoadID(v *int64) *AdSpendScopedCreate {
+	if v != nil {
+		x.SetAdSpendLoadID(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendScopedCreate_SetNillableAdSpendLoadID = RoleStep
+
+// SetReplacedEarlier sets the "replaced_earlier" field.
+func (x *AdSpendScopedCreate) SetReplacedEarlier(v bool) *AdSpendScopedCreate {
+	x.set = append(x.set, func(b *AdSpendCreate) { b.SetReplacedEarlier(v) })
+	return x
+}
+
+const RoleOf_AdSpendScopedCreate_SetReplacedEarlier = RoleStep
+
+// SetNillableReplacedEarlier sets the "replaced_earlier" field if the given value is not nil.
+func (x *AdSpendScopedCreate) SetNillableReplacedEarlier(v *bool) *AdSpendScopedCreate {
+	if v != nil {
+		x.SetReplacedEarlier(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendScopedCreate_SetNillableReplacedEarlier = RoleStep
+
 // SetEntryID sets the "entry" edge to the AdSpendEntry entity by ID.
 func (x *AdSpendScopedCreate) SetEntryID(id int64) *AdSpendScopedCreate {
 	x.set = append(x.set, func(b *AdSpendCreate) { b.SetEntryID(id) })
@@ -4458,6 +4511,32 @@ func (x *AdSpendScopedCreate) SetConnection(v *Connection) *AdSpendScopedCreate 
 }
 
 const RoleOf_AdSpendScopedCreate_SetConnection = RoleStep
+
+// SetLoadID sets the "load" edge to the AdSpendLoad entity by ID.
+func (x *AdSpendScopedCreate) SetLoadID(id int64) *AdSpendScopedCreate {
+	x.set = append(x.set, func(b *AdSpendCreate) { b.SetLoadID(id) })
+	return x
+}
+
+const RoleOf_AdSpendScopedCreate_SetLoadID = RoleStep
+
+// SetNillableLoadID sets the "load" edge to the AdSpendLoad entity by ID if the given value is not nil.
+func (x *AdSpendScopedCreate) SetNillableLoadID(id *int64) *AdSpendScopedCreate {
+	if id != nil {
+		x.SetLoadID(*id)
+	}
+	return x
+}
+
+const RoleOf_AdSpendScopedCreate_SetNillableLoadID = RoleStep
+
+// SetLoad sets the "load" edge to the AdSpendLoad entity.
+func (x *AdSpendScopedCreate) SetLoad(v *AdSpendLoad) *AdSpendScopedCreate {
+	x.set = append(x.set, func(b *AdSpendCreate) { b.SetLoad(v) })
+	return x
+}
+
+const RoleOf_AdSpendScopedCreate_SetLoad = RoleStep
 
 const (
 	TypeOf_AdSpendScopedCreate                        = TypeScopedCreate
@@ -4788,6 +4867,38 @@ func (u *AdSpendScopedUpsert) ClearReadAt() *AdSpendScopedUpsert {
 }
 
 const RoleOf_AdSpendScopedUpsert_ClearReadAt = RoleStep
+
+// UpdateAdSpendLoadID sets the "ad_spend_load_id" field to the value that was provided on create.
+func (u *AdSpendScopedUpsert) UpdateAdSpendLoadID() *AdSpendScopedUpsert {
+	u.u.SetExcluded(adspend.FieldAdSpendLoadID)
+	return u
+}
+
+const RoleOf_AdSpendScopedUpsert_UpdateAdSpendLoadID = RoleStep
+
+// ClearAdSpendLoadID clears the value of the "ad_spend_load_id" field.
+func (u *AdSpendScopedUpsert) ClearAdSpendLoadID() *AdSpendScopedUpsert {
+	u.u.SetNull(adspend.FieldAdSpendLoadID)
+	return u
+}
+
+const RoleOf_AdSpendScopedUpsert_ClearAdSpendLoadID = RoleStep
+
+// SetReplacedEarlier sets the "replaced_earlier" field.
+func (u *AdSpendScopedUpsert) SetReplacedEarlier(v bool) *AdSpendScopedUpsert {
+	u.u.Set(adspend.FieldReplacedEarlier, v)
+	return u
+}
+
+const RoleOf_AdSpendScopedUpsert_SetReplacedEarlier = RoleStep
+
+// UpdateReplacedEarlier sets the "replaced_earlier" field to the value that was provided on create.
+func (u *AdSpendScopedUpsert) UpdateReplacedEarlier() *AdSpendScopedUpsert {
+	u.u.SetExcluded(adspend.FieldReplacedEarlier)
+	return u
+}
+
+const RoleOf_AdSpendScopedUpsert_UpdateReplacedEarlier = RoleStep
 
 // AdSpendScopedUpsertOne is the "upsert" of one AdSpend: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
@@ -5214,6 +5325,50 @@ func (x *AdSpendScopedUpdateOne) ClearReadAt() *AdSpendScopedUpdateOne {
 
 const RoleOf_AdSpendScopedUpdateOne_ClearReadAt = RoleStep
 
+// SetAdSpendLoadID sets the "ad_spend_load_id" field.
+func (x *AdSpendScopedUpdateOne) SetAdSpendLoadID(v int64) *AdSpendScopedUpdateOne {
+	x.set = append(x.set, func(b *AdSpendUpdateOne) { b.SetAdSpendLoadID(v) })
+	return x
+}
+
+const RoleOf_AdSpendScopedUpdateOne_SetAdSpendLoadID = RoleStep
+
+// SetNillableAdSpendLoadID sets the "ad_spend_load_id" field if the given value is not nil.
+func (x *AdSpendScopedUpdateOne) SetNillableAdSpendLoadID(v *int64) *AdSpendScopedUpdateOne {
+	if v != nil {
+		x.SetAdSpendLoadID(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendScopedUpdateOne_SetNillableAdSpendLoadID = RoleStep
+
+// ClearAdSpendLoadID clears the value of the "ad_spend_load_id" field.
+func (x *AdSpendScopedUpdateOne) ClearAdSpendLoadID() *AdSpendScopedUpdateOne {
+	x.set = append(x.set, func(b *AdSpendUpdateOne) { b.ClearAdSpendLoadID() })
+	return x
+}
+
+const RoleOf_AdSpendScopedUpdateOne_ClearAdSpendLoadID = RoleStep
+
+// SetReplacedEarlier sets the "replaced_earlier" field.
+func (x *AdSpendScopedUpdateOne) SetReplacedEarlier(v bool) *AdSpendScopedUpdateOne {
+	x.set = append(x.set, func(b *AdSpendUpdateOne) { b.SetReplacedEarlier(v) })
+	return x
+}
+
+const RoleOf_AdSpendScopedUpdateOne_SetReplacedEarlier = RoleStep
+
+// SetNillableReplacedEarlier sets the "replaced_earlier" field if the given value is not nil.
+func (x *AdSpendScopedUpdateOne) SetNillableReplacedEarlier(v *bool) *AdSpendScopedUpdateOne {
+	if v != nil {
+		x.SetReplacedEarlier(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendScopedUpdateOne_SetNillableReplacedEarlier = RoleStep
+
 // SetConnection sets the "connection" edge to the Connection entity.
 func (x *AdSpendScopedUpdateOne) SetConnection(v *Connection) *AdSpendScopedUpdateOne {
 	x.set = append(x.set, func(b *AdSpendUpdateOne) { b.SetConnection(v) })
@@ -5229,6 +5384,40 @@ func (x *AdSpendScopedUpdateOne) ClearConnection() *AdSpendScopedUpdateOne {
 }
 
 const RoleOf_AdSpendScopedUpdateOne_ClearConnection = RoleStep
+
+// SetLoadID sets the "load" edge to the AdSpendLoad entity by ID.
+func (x *AdSpendScopedUpdateOne) SetLoadID(id int64) *AdSpendScopedUpdateOne {
+	x.set = append(x.set, func(b *AdSpendUpdateOne) { b.SetLoadID(id) })
+	return x
+}
+
+const RoleOf_AdSpendScopedUpdateOne_SetLoadID = RoleStep
+
+// SetNillableLoadID sets the "load" edge to the AdSpendLoad entity by ID if the given value is not nil.
+func (x *AdSpendScopedUpdateOne) SetNillableLoadID(id *int64) *AdSpendScopedUpdateOne {
+	if id != nil {
+		x.SetLoadID(*id)
+	}
+	return x
+}
+
+const RoleOf_AdSpendScopedUpdateOne_SetNillableLoadID = RoleStep
+
+// SetLoad sets the "load" edge to the AdSpendLoad entity.
+func (x *AdSpendScopedUpdateOne) SetLoad(v *AdSpendLoad) *AdSpendScopedUpdateOne {
+	x.set = append(x.set, func(b *AdSpendUpdateOne) { b.SetLoad(v) })
+	return x
+}
+
+const RoleOf_AdSpendScopedUpdateOne_SetLoad = RoleStep
+
+// ClearLoad clears the "load" edge to the AdSpendLoad entity.
+func (x *AdSpendScopedUpdateOne) ClearLoad() *AdSpendScopedUpdateOne {
+	x.set = append(x.set, func(b *AdSpendUpdateOne) { b.ClearLoad() })
+	return x
+}
+
+const RoleOf_AdSpendScopedUpdateOne_ClearLoad = RoleStep
 
 // Save updates the AdSpend.
 func (x *AdSpendScopedUpdateOne) Save(ctx context.Context) (*AdSpend, error) {
@@ -5556,6 +5745,50 @@ func (x *AdSpendScopedUpdate) ClearReadAt() *AdSpendScopedUpdate {
 
 const RoleOf_AdSpendScopedUpdate_ClearReadAt = RoleStep
 
+// SetAdSpendLoadID sets the "ad_spend_load_id" field.
+func (x *AdSpendScopedUpdate) SetAdSpendLoadID(v int64) *AdSpendScopedUpdate {
+	x.set = append(x.set, func(b *AdSpendUpdate) { b.SetAdSpendLoadID(v) })
+	return x
+}
+
+const RoleOf_AdSpendScopedUpdate_SetAdSpendLoadID = RoleStep
+
+// SetNillableAdSpendLoadID sets the "ad_spend_load_id" field if the given value is not nil.
+func (x *AdSpendScopedUpdate) SetNillableAdSpendLoadID(v *int64) *AdSpendScopedUpdate {
+	if v != nil {
+		x.SetAdSpendLoadID(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendScopedUpdate_SetNillableAdSpendLoadID = RoleStep
+
+// ClearAdSpendLoadID clears the value of the "ad_spend_load_id" field.
+func (x *AdSpendScopedUpdate) ClearAdSpendLoadID() *AdSpendScopedUpdate {
+	x.set = append(x.set, func(b *AdSpendUpdate) { b.ClearAdSpendLoadID() })
+	return x
+}
+
+const RoleOf_AdSpendScopedUpdate_ClearAdSpendLoadID = RoleStep
+
+// SetReplacedEarlier sets the "replaced_earlier" field.
+func (x *AdSpendScopedUpdate) SetReplacedEarlier(v bool) *AdSpendScopedUpdate {
+	x.set = append(x.set, func(b *AdSpendUpdate) { b.SetReplacedEarlier(v) })
+	return x
+}
+
+const RoleOf_AdSpendScopedUpdate_SetReplacedEarlier = RoleStep
+
+// SetNillableReplacedEarlier sets the "replaced_earlier" field if the given value is not nil.
+func (x *AdSpendScopedUpdate) SetNillableReplacedEarlier(v *bool) *AdSpendScopedUpdate {
+	if v != nil {
+		x.SetReplacedEarlier(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendScopedUpdate_SetNillableReplacedEarlier = RoleStep
+
 // SetConnection sets the "connection" edge to the Connection entity.
 func (x *AdSpendScopedUpdate) SetConnection(v *Connection) *AdSpendScopedUpdate {
 	x.set = append(x.set, func(b *AdSpendUpdate) { b.SetConnection(v) })
@@ -5571,6 +5804,40 @@ func (x *AdSpendScopedUpdate) ClearConnection() *AdSpendScopedUpdate {
 }
 
 const RoleOf_AdSpendScopedUpdate_ClearConnection = RoleStep
+
+// SetLoadID sets the "load" edge to the AdSpendLoad entity by ID.
+func (x *AdSpendScopedUpdate) SetLoadID(id int64) *AdSpendScopedUpdate {
+	x.set = append(x.set, func(b *AdSpendUpdate) { b.SetLoadID(id) })
+	return x
+}
+
+const RoleOf_AdSpendScopedUpdate_SetLoadID = RoleStep
+
+// SetNillableLoadID sets the "load" edge to the AdSpendLoad entity by ID if the given value is not nil.
+func (x *AdSpendScopedUpdate) SetNillableLoadID(id *int64) *AdSpendScopedUpdate {
+	if id != nil {
+		x.SetLoadID(*id)
+	}
+	return x
+}
+
+const RoleOf_AdSpendScopedUpdate_SetNillableLoadID = RoleStep
+
+// SetLoad sets the "load" edge to the AdSpendLoad entity.
+func (x *AdSpendScopedUpdate) SetLoad(v *AdSpendLoad) *AdSpendScopedUpdate {
+	x.set = append(x.set, func(b *AdSpendUpdate) { b.SetLoad(v) })
+	return x
+}
+
+const RoleOf_AdSpendScopedUpdate_SetLoad = RoleStep
+
+// ClearLoad clears the "load" edge to the AdSpendLoad entity.
+func (x *AdSpendScopedUpdate) ClearLoad() *AdSpendScopedUpdate {
+	x.set = append(x.set, func(b *AdSpendUpdate) { b.ClearLoad() })
+	return x
+}
+
+const RoleOf_AdSpendScopedUpdate_ClearLoad = RoleStep
 
 // build makes the ent update on the client of s.
 func (x *AdSpendScopedUpdate) build(s *Scoped) *AdSpendUpdate {
@@ -6507,6 +6774,685 @@ const (
 	RoleOf_AdSpendEntryScopedUpdate_Modify = RoleStep
 	RoleOf_AdSpendEntryScopedUpdate_Save   = RoleStep
 	RoleOf_AdSpendEntryScopedUpdate_Exec   = RoleStep
+)
+
+// AdSpendLoadScoped reaches AdSpendLoad entities of one Workspace.
+type AdSpendLoadScoped struct{ s *Scoped }
+
+// AdSpendLoad returns the AdSpendLoad entities of the Workspace.
+func (s *Scoped) AdSpendLoad() *AdSpendLoadScoped { return &AdSpendLoadScoped{s: s} }
+
+const (
+	TypeOf_AdSpendLoadScoped             = TypeWrapper
+	EntityOf_AdSpendLoadScoped           = "AdSpendLoad"
+	RoleOf_Scoped_AdSpendLoad            = RoleNone
+	RoleOf_AdSpendLoadScoped_Query       = RoleRead
+	RoleOf_AdSpendLoadScoped_Get         = RoleRead
+	RoleOf_AdSpendLoadScoped_DeleteOneID = RoleStart
+	RoleOf_AdSpendLoadScoped_UpdateOneID = RoleStart
+	RoleOf_AdSpendLoadScoped_Delete      = RoleStart
+	RoleOf_AdSpendLoadScoped_Create      = RoleStart
+	RoleOf_AdSpendLoadScoped_CreateBulk  = RoleStart
+	RoleOf_AdSpendLoadScoped_Update      = RoleStart
+)
+
+// inAdSpendLoad confines predicates of AdSpendLoad rows to the Workspace of s: every read and write of
+// them goes through it.
+func (s *Scoped) inAdSpendLoad(ps ...predicate.AdSpendLoad) []predicate.AdSpendLoad {
+	return append([]predicate.AdSpendLoad{adspendload.WorkspaceID(s.ws)}, ps...)
+}
+
+// Query returns a AdSpendLoad query already confined to the Workspace.
+func (t *AdSpendLoadScoped) Query() *AdSpendLoadQuery {
+	return t.s.c.AdSpendLoad.Query().Where(t.s.inAdSpendLoad()...)
+}
+
+// Get returns the AdSpendLoad with the id; a row of another Workspace is not found.
+func (t *AdSpendLoadScoped) Get(ctx context.Context, id int64) (*AdSpendLoad, error) {
+	return t.Query().Where(adspendload.ID(id)).Only(ctx)
+}
+
+// writeAdSpendLoad runs a write of AdSpendLoad rows: run builds it on the client of the scope it is
+// given and executes it, and reaches no other client. The
+// entity is not audited, so run gets the scope itself.
+func (s *Scoped) writeAdSpendLoad(ctx context.Context, verb string, where []predicate.AdSpendLoad, unchanged unchangedRows, run func(s *Scoped) (wrote[AdSpendLoad], error)) error {
+	return refusedReference(s.unrefusedWriteAdSpendLoad(ctx, verb, where, unchanged, run), "AdSpendLoad")
+}
+
+// refusedParentsAdSpendLoad is err as ErrNotInWorkspace, naming the edge and the entity, when a write of
+// AdSpendLoad rows set an edge whose key is a column of the target's table (the write sets that column on
+// the target's rows) and ent refused it as a constraint error: ent counts the rows it updated against
+// the targets it was given, and a target that is missing, or in another Workspace, or already taken,
+// updates none. The database's key, which refuses the same reference of an edge the row owns, is not
+// asked here; the targets are read again only after the write has failed, in the Workspace.
+func (s *Scoped) refusedParentsAdSpendLoad(ctx context.Context, err error, ms ...*AdSpendLoadMutation) error {
+	if err == nil || !IsConstraintError(err) {
+		return err
+	}
+	{
+		var ids []int64
+		for _, m := range ms {
+			ids = append(ids, m.RowsIDs()...)
+		}
+		slices.Sort(ids)
+		ids = slices.Compact(ids)
+		if len(ids) > 0 {
+			if n, countErr := s.c.AdSpend.Query().Where(adspend.IDIn(ids...), adspend.WorkspaceID(s.ws)).Count(ctx); countErr == nil && n < len(ids) {
+				return fmt.Errorf("rows: AdSpend: %w", ErrNotInWorkspace)
+			}
+		}
+	}
+	return err
+}
+
+// unrefusedWriteAdSpendLoad is writeAdSpendLoad before the database's refusal of a reference is read.
+func (s *Scoped) unrefusedWriteAdSpendLoad(ctx context.Context, verb string, where []predicate.AdSpendLoad, unchanged unchangedRows, run func(s *Scoped) (wrote[AdSpendLoad], error)) error {
+	_, err := run(s)
+	return err
+}
+
+// AdSpendLoadScopedDeleteOne deletes one AdSpendLoad: it keeps the row's id and its fences, and builds the
+// ent delete on the client the delete runs on.
+type AdSpendLoadScopedDeleteOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.AdSpendLoad
+}
+
+// DeleteOneID deletes the AdSpendLoad with the id; a row of another Workspace is not found.
+func (t *AdSpendLoadScoped) DeleteOneID(id int64) *AdSpendLoadScopedDeleteOne {
+	return &AdSpendLoadScopedDeleteOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *AdSpendLoadScopedDeleteOne) Where(ps ...predicate.AdSpendLoad) *AdSpendLoadScopedDeleteOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_AdSpendLoadScopedDeleteOne       = TypeScopedDelete
+	EntityOf_AdSpendLoadScopedDeleteOne     = "AdSpendLoad"
+	RoleOf_AdSpendLoadScopedDeleteOne_Where = RoleStep
+	RoleOf_AdSpendLoadScopedDeleteOne_Exec  = RoleStep
+)
+
+// Exec deletes the row; a missing row is a NotFoundError.
+func (x *AdSpendLoadScopedDeleteOne) Exec(ctx context.Context) error {
+	where := x.s.inAdSpendLoad(x.where...)
+	return x.s.writeAdSpendLoad(ctx, "delete", append([]predicate.AdSpendLoad{adspendload.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[AdSpendLoad], error) {
+		return wrote[AdSpendLoad]{gone: true}, s.c.AdSpendLoad.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	})
+}
+
+// AdSpendLoadScopedDelete deletes the AdSpendLoad rows of one Workspace that match its predicates, which it
+// keeps until the delete is built on the client it runs on.
+type AdSpendLoadScopedDelete struct {
+	s     *Scoped
+	where []predicate.AdSpendLoad
+}
+
+// Delete deletes the AdSpendLoad entities of the Workspace that match the predicates.
+func (t *AdSpendLoadScoped) Delete() *AdSpendLoadScopedDelete {
+	return &AdSpendLoadScopedDelete{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *AdSpendLoadScopedDelete) Where(ps ...predicate.AdSpendLoad) *AdSpendLoadScopedDelete {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_AdSpendLoadScopedDelete       = TypeScopedDelete
+	EntityOf_AdSpendLoadScopedDelete     = "AdSpendLoad"
+	RoleOf_AdSpendLoadScopedDelete_Where = RoleStep
+	RoleOf_AdSpendLoadScopedDelete_Exec  = RoleStep
+)
+
+// Exec deletes the rows and returns how many were deleted.
+func (x *AdSpendLoadScopedDelete) Exec(ctx context.Context) (int, error) {
+	where := x.s.inAdSpendLoad(x.where...)
+	var n int
+	err := x.s.writeAdSpendLoad(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[AdSpendLoad], error) {
+		var err error
+		n, err = s.c.AdSpendLoad.Delete().Where(where...).Exec(ctx)
+		return wrote[AdSpendLoad]{}, err
+	})
+	return written(n, err)
+}
+
+// ---------------------------------------------------------------- create
+
+// AdSpendLoadScopedCreate creates a AdSpendLoad of one Workspace. It has no way to name a Workspace: it
+// keeps what its setters set and builds the ent create, in its Workspace, on the client the create
+// runs on.
+type AdSpendLoadScopedCreate struct {
+	s   *Scoped
+	set []func(*AdSpendLoadCreate)
+}
+
+// Create starts a AdSpendLoad in the Workspace.
+func (t *AdSpendLoadScoped) Create() *AdSpendLoadScopedCreate {
+	return &AdSpendLoadScopedCreate{s: t.s}
+}
+
+// raw makes the ent create on the client of s, in its Workspace.
+func (x *AdSpendLoadScopedCreate) raw(s *Scoped) *AdSpendLoadCreate {
+	b := s.c.AdSpendLoad.Create().SetWorkspaceID(s.ws)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// build makes the ent create on the client of s.
+func (x *AdSpendLoadScopedCreate) build(s *Scoped) *AdSpendLoadCreate {
+	return x.raw(s)
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (x *AdSpendLoadScopedCreate) SetCreatedAt(v time.Time) *AdSpendLoadScopedCreate {
+	x.set = append(x.set, func(b *AdSpendLoadCreate) { b.SetCreatedAt(v) })
+	return x
+}
+
+const RoleOf_AdSpendLoadScopedCreate_SetCreatedAt = RoleStep
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (x *AdSpendLoadScopedCreate) SetNillableCreatedAt(v *time.Time) *AdSpendLoadScopedCreate {
+	if v != nil {
+		x.SetCreatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendLoadScopedCreate_SetNillableCreatedAt = RoleStep
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *AdSpendLoadScopedCreate) SetUpdatedAt(v time.Time) *AdSpendLoadScopedCreate {
+	x.set = append(x.set, func(b *AdSpendLoadCreate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_AdSpendLoadScopedCreate_SetUpdatedAt = RoleStep
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (x *AdSpendLoadScopedCreate) SetNillableUpdatedAt(v *time.Time) *AdSpendLoadScopedCreate {
+	if v != nil {
+		x.SetUpdatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendLoadScopedCreate_SetNillableUpdatedAt = RoleStep
+
+// SetMembershipID sets the "membership_id" field.
+func (x *AdSpendLoadScopedCreate) SetMembershipID(v int64) *AdSpendLoadScopedCreate {
+	x.set = append(x.set, func(b *AdSpendLoadCreate) { b.SetMembershipID(v) })
+	return x
+}
+
+const RoleOf_AdSpendLoadScopedCreate_SetMembershipID = RoleStep
+
+// SetNillableMembershipID sets the "membership_id" field if the given value is not nil.
+func (x *AdSpendLoadScopedCreate) SetNillableMembershipID(v *int64) *AdSpendLoadScopedCreate {
+	if v != nil {
+		x.SetMembershipID(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendLoadScopedCreate_SetNillableMembershipID = RoleStep
+
+// SetRowCount sets the "row_count" field.
+func (x *AdSpendLoadScopedCreate) SetRowCount(v int) *AdSpendLoadScopedCreate {
+	x.set = append(x.set, func(b *AdSpendLoadCreate) { b.SetRowCount(v) })
+	return x
+}
+
+const RoleOf_AdSpendLoadScopedCreate_SetRowCount = RoleStep
+
+// SetMembership sets the "membership" edge to the Membership entity.
+func (x *AdSpendLoadScopedCreate) SetMembership(v *Membership) *AdSpendLoadScopedCreate {
+	x.set = append(x.set, func(b *AdSpendLoadCreate) { b.SetMembership(v) })
+	return x
+}
+
+const RoleOf_AdSpendLoadScopedCreate_SetMembership = RoleStep
+
+// AddRowIDs adds the "rows" edge to the AdSpend entity by IDs.
+func (x *AdSpendLoadScopedCreate) AddRowIDs(ids ...int64) *AdSpendLoadScopedCreate {
+	x.set = append(x.set, func(b *AdSpendLoadCreate) { b.AddRowIDs(ids...) })
+	return x
+}
+
+const RoleOf_AdSpendLoadScopedCreate_AddRowIDs = RoleStep
+
+// AddRows adds the "rows" edges to the AdSpend entity.
+func (x *AdSpendLoadScopedCreate) AddRows(v ...*AdSpend) *AdSpendLoadScopedCreate {
+	x.set = append(x.set, func(b *AdSpendLoadCreate) { b.AddRows(v...) })
+	return x
+}
+
+const RoleOf_AdSpendLoadScopedCreate_AddRows = RoleStep
+
+const (
+	TypeOf_AdSpendLoadScopedCreate      = TypeScopedCreate
+	EntityOf_AdSpendLoadScopedCreate    = "AdSpendLoad"
+	RoleOf_AdSpendLoadScopedCreate_Save = RoleStep
+	RoleOf_AdSpendLoadScopedCreate_Exec = RoleStep
+)
+
+// Save creates the AdSpendLoad.
+func (x *AdSpendLoadScopedCreate) Save(ctx context.Context) (*AdSpendLoad, error) {
+	var created *AdSpendLoad
+	err := x.s.writeAdSpendLoad(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[AdSpendLoad], error) {
+		b := x.build(s)
+		var err error
+		if created, err = b.Save(ctx); err != nil {
+			err = s.refusedParentsAdSpendLoad(ctx, err, b.Mutation())
+			return wrote[AdSpendLoad]{}, err
+		}
+		return wrote[AdSpendLoad]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *AdSpendLoadScopedCreate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+// ---------------------------------------------------------------- create bulk
+
+// AdSpendLoadScopedCreateBulk creates several AdSpendLoad entities of one Workspace at once.
+type AdSpendLoadScopedCreateBulk struct {
+	s  *Scoped
+	xs []*AdSpendLoadScopedCreate
+}
+
+// CreateBulk batches creates started on this Workspace.
+func (t *AdSpendLoadScoped) CreateBulk(xs ...*AdSpendLoadScopedCreate) *AdSpendLoadScopedCreateBulk {
+	return &AdSpendLoadScopedCreateBulk{s: t.s, xs: xs}
+}
+
+// refuseForeign refuses a create started on another Workspace's scope.
+func (b *AdSpendLoadScopedCreateBulk) refuseForeign() error {
+	for _, x := range b.xs {
+		if x.s.ws != b.s.ws {
+			return fmt.Errorf("AdSpendLoad: builder of another scope: %w", ErrNotInWorkspace)
+		}
+	}
+	return nil
+}
+
+// build makes the ent bulk create on the client of s, every create of it in the Workspace.
+func (b *AdSpendLoadScopedCreateBulk) build(s *Scoped) *AdSpendLoadCreateBulk {
+	builders := make([]*AdSpendLoadCreate, len(b.xs))
+	for i, x := range b.xs {
+		builders[i] = x.raw(s)
+	}
+	return s.c.AdSpendLoad.CreateBulk(builders...)
+}
+
+// Save creates the AdSpendLoad entities.
+func (b *AdSpendLoadScopedCreateBulk) Save(ctx context.Context) ([]*AdSpendLoad, error) {
+	if err := b.refuseForeign(); err != nil {
+		return nil, err
+	}
+	var created []*AdSpendLoad
+	err := b.s.writeAdSpendLoad(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[AdSpendLoad], error) {
+		raw := b.build(s)
+		var err error
+		if created, err = raw.Save(ctx); err != nil {
+			err = s.refusedParentsAdSpendLoad(ctx, err, bulkMutations(raw.builders)...)
+			return wrote[AdSpendLoad]{}, err
+		}
+		return wrote[AdSpendLoad]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entities.
+func (b *AdSpendLoadScopedCreateBulk) Exec(ctx context.Context) error {
+	_, err := b.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_AdSpendLoadScopedCreateBulk      = TypeScopedCreate
+	EntityOf_AdSpendLoadScopedCreateBulk    = "AdSpendLoad"
+	RoleOf_AdSpendLoadScopedCreateBulk_Save = RoleStep
+	RoleOf_AdSpendLoadScopedCreateBulk_Exec = RoleStep
+)
+
+// ---------------------------------------------------------------- update
+
+// AdSpendLoadScopedUpdateOne updates one AdSpendLoad. It has no way to move the row to another Workspace: it
+// keeps the row's id, its fences and what its setters set, and builds the ent update on the client
+// the update runs on.
+type AdSpendLoadScopedUpdateOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.AdSpendLoad
+	set   []func(*AdSpendLoadUpdateOne)
+}
+
+// UpdateOneID updates the AdSpendLoad with the id; a row of another Workspace is not found.
+func (t *AdSpendLoadScoped) UpdateOneID(id int64) *AdSpendLoadScopedUpdateOne {
+	return &AdSpendLoadScopedUpdateOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *AdSpendLoadScopedUpdateOne) Where(ps ...predicate.AdSpendLoad) *AdSpendLoadScopedUpdateOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *AdSpendLoadScopedUpdateOne) SetUpdatedAt(v time.Time) *AdSpendLoadScopedUpdateOne {
+	x.set = append(x.set, func(b *AdSpendLoadUpdateOne) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_AdSpendLoadScopedUpdateOne_SetUpdatedAt = RoleStep
+
+// SetMembershipID sets the "membership_id" field.
+func (x *AdSpendLoadScopedUpdateOne) SetMembershipID(v int64) *AdSpendLoadScopedUpdateOne {
+	x.set = append(x.set, func(b *AdSpendLoadUpdateOne) { b.SetMembershipID(v) })
+	return x
+}
+
+const RoleOf_AdSpendLoadScopedUpdateOne_SetMembershipID = RoleStep
+
+// SetNillableMembershipID sets the "membership_id" field if the given value is not nil.
+func (x *AdSpendLoadScopedUpdateOne) SetNillableMembershipID(v *int64) *AdSpendLoadScopedUpdateOne {
+	if v != nil {
+		x.SetMembershipID(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendLoadScopedUpdateOne_SetNillableMembershipID = RoleStep
+
+// ClearMembershipID clears the value of the "membership_id" field.
+func (x *AdSpendLoadScopedUpdateOne) ClearMembershipID() *AdSpendLoadScopedUpdateOne {
+	x.set = append(x.set, func(b *AdSpendLoadUpdateOne) { b.ClearMembershipID() })
+	return x
+}
+
+const RoleOf_AdSpendLoadScopedUpdateOne_ClearMembershipID = RoleStep
+
+// SetMembership sets the "membership" edge to the Membership entity.
+func (x *AdSpendLoadScopedUpdateOne) SetMembership(v *Membership) *AdSpendLoadScopedUpdateOne {
+	x.set = append(x.set, func(b *AdSpendLoadUpdateOne) { b.SetMembership(v) })
+	return x
+}
+
+const RoleOf_AdSpendLoadScopedUpdateOne_SetMembership = RoleStep
+
+// ClearMembership clears the "membership" edge to the Membership entity.
+func (x *AdSpendLoadScopedUpdateOne) ClearMembership() *AdSpendLoadScopedUpdateOne {
+	x.set = append(x.set, func(b *AdSpendLoadUpdateOne) { b.ClearMembership() })
+	return x
+}
+
+const RoleOf_AdSpendLoadScopedUpdateOne_ClearMembership = RoleStep
+
+// AddRowIDs adds the "rows" edge to the AdSpend entity by IDs.
+func (x *AdSpendLoadScopedUpdateOne) AddRowIDs(ids ...int64) *AdSpendLoadScopedUpdateOne {
+	x.set = append(x.set, func(b *AdSpendLoadUpdateOne) { b.AddRowIDs(ids...) })
+	return x
+}
+
+const RoleOf_AdSpendLoadScopedUpdateOne_AddRowIDs = RoleStep
+
+// AddRows adds the "rows" edges to the AdSpend entity.
+func (x *AdSpendLoadScopedUpdateOne) AddRows(v ...*AdSpend) *AdSpendLoadScopedUpdateOne {
+	x.set = append(x.set, func(b *AdSpendLoadUpdateOne) { b.AddRows(v...) })
+	return x
+}
+
+const RoleOf_AdSpendLoadScopedUpdateOne_AddRows = RoleStep
+
+// ClearRows clears the "rows" edges to the AdSpend entity.
+func (x *AdSpendLoadScopedUpdateOne) ClearRows() *AdSpendLoadScopedUpdateOne {
+	x.set = append(x.set, func(b *AdSpendLoadUpdateOne) { b.ClearRows() })
+	return x
+}
+
+const RoleOf_AdSpendLoadScopedUpdateOne_ClearRows = RoleStep
+
+// RemoveRowIDs removes the "rows" edge to AdSpend entities by IDs.
+func (x *AdSpendLoadScopedUpdateOne) RemoveRowIDs(ids ...int64) *AdSpendLoadScopedUpdateOne {
+	x.set = append(x.set, func(b *AdSpendLoadUpdateOne) { b.RemoveRowIDs(ids...) })
+	return x
+}
+
+const RoleOf_AdSpendLoadScopedUpdateOne_RemoveRowIDs = RoleStep
+
+// RemoveRows removes "rows" edges to AdSpend entities.
+func (x *AdSpendLoadScopedUpdateOne) RemoveRows(v ...*AdSpend) *AdSpendLoadScopedUpdateOne {
+	x.set = append(x.set, func(b *AdSpendLoadUpdateOne) { b.RemoveRows(v...) })
+	return x
+}
+
+const RoleOf_AdSpendLoadScopedUpdateOne_RemoveRows = RoleStep
+
+// Save updates the AdSpendLoad.
+func (x *AdSpendLoadScopedUpdateOne) Save(ctx context.Context) (*AdSpendLoad, error) {
+	return x.save(ctx, "update", skipUnchanged)
+}
+
+// build makes the ent update on the client of s.
+func (x *AdSpendLoadScopedUpdateOne) build(s *Scoped) *AdSpendLoadUpdateOne {
+	b := s.c.AdSpendLoad.UpdateOneID(x.id).Where(s.inAdSpendLoad(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// save is Save under a verb, doing with an unchanged row what unchanged says.
+func (x *AdSpendLoadScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*AdSpendLoad, error) {
+	where := x.s.inAdSpendLoad(x.where...)
+	var updated *AdSpendLoad
+	err := x.s.writeAdSpendLoad(ctx, verb, append([]predicate.AdSpendLoad{adspendload.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[AdSpendLoad], error) {
+		b := x.build(s)
+		var err error
+		updated, err = b.Save(ctx)
+		err = s.refusedParentsAdSpendLoad(ctx, err, b.Mutation())
+		return wrote[AdSpendLoad]{rows: []*AdSpendLoad{updated}}, err
+	})
+	return written(updated, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *AdSpendLoadScopedUpdateOne) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_AdSpendLoadScopedUpdateOne       = TypeScopedUpdate
+	EntityOf_AdSpendLoadScopedUpdateOne     = "AdSpendLoad"
+	RoleOf_AdSpendLoadScopedUpdateOne_Where = RoleStep
+	RoleOf_AdSpendLoadScopedUpdateOne_Save  = RoleStep
+	RoleOf_AdSpendLoadScopedUpdateOne_Exec  = RoleStep
+)
+
+// AdSpendLoadScopedUpdate is a conditional bulk update of one Workspace: it keeps its predicates and
+// what its setters and modifiers set, and builds the ent update on the client the update runs on.
+type AdSpendLoadScopedUpdate struct {
+	s     *Scoped
+	where []predicate.AdSpendLoad
+	set   []func(*AdSpendLoadUpdate)
+	// modErr is set when a Modify modifier tried to assign workspace_id.
+	modErr error
+}
+
+// Update updates the AdSpendLoad entities of the Workspace that match the predicates.
+func (t *AdSpendLoadScoped) Update() *AdSpendLoadScopedUpdate {
+	return &AdSpendLoadScopedUpdate{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *AdSpendLoadScopedUpdate) Where(ps ...predicate.AdSpendLoad) *AdSpendLoadScopedUpdate {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// Modify adds a statement modifier for computed assignments the typed setters cannot
+// express (SET col = LEAST(col + ..., ...)). A modifier gets assignment-only access
+// (ScopedAssign), so it cannot widen the Workspace predicate; an assignment to
+// workspace_id is refused: each modifier is probed against a scratch statement here, and
+// Save fails with ErrWorkspaceAssign.
+func (x *AdSpendLoadScopedUpdate) Modify(modifiers ...func(a *ScopedAssign)) *AdSpendLoadScopedUpdate {
+	for _, m := range modifiers {
+		probe := &ScopedAssign{u: sql.Update(adspendload.Table)}
+		m(probe)
+		if probe.workspace {
+			x.modErr = ErrWorkspaceAssign
+		}
+		x.set = append(x.set, func(b *AdSpendLoadUpdate) {
+			b.Modify(func(u *sql.UpdateBuilder) { m(&ScopedAssign{u: u}) })
+		})
+	}
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *AdSpendLoadScopedUpdate) SetUpdatedAt(v time.Time) *AdSpendLoadScopedUpdate {
+	x.set = append(x.set, func(b *AdSpendLoadUpdate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_AdSpendLoadScopedUpdate_SetUpdatedAt = RoleStep
+
+// SetMembershipID sets the "membership_id" field.
+func (x *AdSpendLoadScopedUpdate) SetMembershipID(v int64) *AdSpendLoadScopedUpdate {
+	x.set = append(x.set, func(b *AdSpendLoadUpdate) { b.SetMembershipID(v) })
+	return x
+}
+
+const RoleOf_AdSpendLoadScopedUpdate_SetMembershipID = RoleStep
+
+// SetNillableMembershipID sets the "membership_id" field if the given value is not nil.
+func (x *AdSpendLoadScopedUpdate) SetNillableMembershipID(v *int64) *AdSpendLoadScopedUpdate {
+	if v != nil {
+		x.SetMembershipID(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendLoadScopedUpdate_SetNillableMembershipID = RoleStep
+
+// ClearMembershipID clears the value of the "membership_id" field.
+func (x *AdSpendLoadScopedUpdate) ClearMembershipID() *AdSpendLoadScopedUpdate {
+	x.set = append(x.set, func(b *AdSpendLoadUpdate) { b.ClearMembershipID() })
+	return x
+}
+
+const RoleOf_AdSpendLoadScopedUpdate_ClearMembershipID = RoleStep
+
+// SetMembership sets the "membership" edge to the Membership entity.
+func (x *AdSpendLoadScopedUpdate) SetMembership(v *Membership) *AdSpendLoadScopedUpdate {
+	x.set = append(x.set, func(b *AdSpendLoadUpdate) { b.SetMembership(v) })
+	return x
+}
+
+const RoleOf_AdSpendLoadScopedUpdate_SetMembership = RoleStep
+
+// ClearMembership clears the "membership" edge to the Membership entity.
+func (x *AdSpendLoadScopedUpdate) ClearMembership() *AdSpendLoadScopedUpdate {
+	x.set = append(x.set, func(b *AdSpendLoadUpdate) { b.ClearMembership() })
+	return x
+}
+
+const RoleOf_AdSpendLoadScopedUpdate_ClearMembership = RoleStep
+
+// AddRowIDs adds the "rows" edge to the AdSpend entity by IDs.
+func (x *AdSpendLoadScopedUpdate) AddRowIDs(ids ...int64) *AdSpendLoadScopedUpdate {
+	x.set = append(x.set, func(b *AdSpendLoadUpdate) { b.AddRowIDs(ids...) })
+	return x
+}
+
+const RoleOf_AdSpendLoadScopedUpdate_AddRowIDs = RoleStep
+
+// AddRows adds the "rows" edges to the AdSpend entity.
+func (x *AdSpendLoadScopedUpdate) AddRows(v ...*AdSpend) *AdSpendLoadScopedUpdate {
+	x.set = append(x.set, func(b *AdSpendLoadUpdate) { b.AddRows(v...) })
+	return x
+}
+
+const RoleOf_AdSpendLoadScopedUpdate_AddRows = RoleStep
+
+// ClearRows clears the "rows" edges to the AdSpend entity.
+func (x *AdSpendLoadScopedUpdate) ClearRows() *AdSpendLoadScopedUpdate {
+	x.set = append(x.set, func(b *AdSpendLoadUpdate) { b.ClearRows() })
+	return x
+}
+
+const RoleOf_AdSpendLoadScopedUpdate_ClearRows = RoleStep
+
+// RemoveRowIDs removes the "rows" edge to AdSpend entities by IDs.
+func (x *AdSpendLoadScopedUpdate) RemoveRowIDs(ids ...int64) *AdSpendLoadScopedUpdate {
+	x.set = append(x.set, func(b *AdSpendLoadUpdate) { b.RemoveRowIDs(ids...) })
+	return x
+}
+
+const RoleOf_AdSpendLoadScopedUpdate_RemoveRowIDs = RoleStep
+
+// RemoveRows removes "rows" edges to AdSpend entities.
+func (x *AdSpendLoadScopedUpdate) RemoveRows(v ...*AdSpend) *AdSpendLoadScopedUpdate {
+	x.set = append(x.set, func(b *AdSpendLoadUpdate) { b.RemoveRows(v...) })
+	return x
+}
+
+const RoleOf_AdSpendLoadScopedUpdate_RemoveRows = RoleStep
+
+// build makes the ent update on the client of s.
+func (x *AdSpendLoadScopedUpdate) build(s *Scoped) *AdSpendLoadUpdate {
+	b := s.c.AdSpendLoad.Update().Where(s.inAdSpendLoad(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// Save updates the rows and
+// returns how many changed.
+func (x *AdSpendLoadScopedUpdate) Save(ctx context.Context) (int, error) {
+	if x.modErr != nil {
+		return 0, x.modErr
+	}
+	where := x.s.inAdSpendLoad(x.where...)
+	var n int
+	err := x.s.writeAdSpendLoad(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[AdSpendLoad], error) {
+		b := x.build(s)
+		var err error
+		n, err = b.Save(ctx)
+		err = s.refusedParentsAdSpendLoad(ctx, err, b.Mutation())
+		return wrote[AdSpendLoad]{}, err
+	})
+	return written(n, err)
+}
+
+// Exec is like Save, discarding the count.
+func (x *AdSpendLoadScopedUpdate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_AdSpendLoadScopedUpdate        = TypeScopedUpdate
+	EntityOf_AdSpendLoadScopedUpdate      = "AdSpendLoad"
+	RoleOf_AdSpendLoadScopedUpdate_Where  = RoleStep
+	RoleOf_AdSpendLoadScopedUpdate_Modify = RoleStep
+	RoleOf_AdSpendLoadScopedUpdate_Save   = RoleStep
+	RoleOf_AdSpendLoadScopedUpdate_Exec   = RoleStep
 )
 
 // AdSpendReadingScoped reaches AdSpendReading entities of one Workspace.
@@ -79466,6 +80412,19 @@ func (s *Scoped) refusedParentsMembership(ctx context.Context, err error, ms ...
 			}
 		}
 	}
+	{
+		var ids []int64
+		for _, m := range ms {
+			ids = append(ids, m.AdSpendLoadsIDs()...)
+		}
+		slices.Sort(ids)
+		ids = slices.Compact(ids)
+		if len(ids) > 0 {
+			if n, countErr := s.c.AdSpendLoad.Query().Where(adspendload.IDIn(ids...), adspendload.WorkspaceID(s.ws)).Count(ctx); countErr == nil && n < len(ids) {
+				return fmt.Errorf("ad_spend_loads: AdSpendLoad: %w", ErrNotInWorkspace)
+			}
+		}
+	}
 	return err
 }
 
@@ -79804,6 +80763,22 @@ func (x *MembershipScopedCreate) AddImages(v ...*Image) *MembershipScopedCreate 
 }
 
 const RoleOf_MembershipScopedCreate_AddImages = RoleStep
+
+// AddAdSpendLoadIDs adds the "ad_spend_loads" edge to the AdSpendLoad entity by IDs.
+func (x *MembershipScopedCreate) AddAdSpendLoadIDs(ids ...int64) *MembershipScopedCreate {
+	x.set = append(x.set, func(b *MembershipCreate) { b.AddAdSpendLoadIDs(ids...) })
+	return x
+}
+
+const RoleOf_MembershipScopedCreate_AddAdSpendLoadIDs = RoleStep
+
+// AddAdSpendLoads adds the "ad_spend_loads" edges to the AdSpendLoad entity.
+func (x *MembershipScopedCreate) AddAdSpendLoads(v ...*AdSpendLoad) *MembershipScopedCreate {
+	x.set = append(x.set, func(b *MembershipCreate) { b.AddAdSpendLoads(v...) })
+	return x
+}
+
+const RoleOf_MembershipScopedCreate_AddAdSpendLoads = RoleStep
 
 const (
 	TypeOf_MembershipScopedCreate                        = TypeScopedCreate
@@ -80652,6 +81627,46 @@ func (x *MembershipScopedUpdateOne) RemoveImages(v ...*Image) *MembershipScopedU
 
 const RoleOf_MembershipScopedUpdateOne_RemoveImages = RoleStep
 
+// AddAdSpendLoadIDs adds the "ad_spend_loads" edge to the AdSpendLoad entity by IDs.
+func (x *MembershipScopedUpdateOne) AddAdSpendLoadIDs(ids ...int64) *MembershipScopedUpdateOne {
+	x.set = append(x.set, func(b *MembershipUpdateOne) { b.AddAdSpendLoadIDs(ids...) })
+	return x
+}
+
+const RoleOf_MembershipScopedUpdateOne_AddAdSpendLoadIDs = RoleStep
+
+// AddAdSpendLoads adds the "ad_spend_loads" edges to the AdSpendLoad entity.
+func (x *MembershipScopedUpdateOne) AddAdSpendLoads(v ...*AdSpendLoad) *MembershipScopedUpdateOne {
+	x.set = append(x.set, func(b *MembershipUpdateOne) { b.AddAdSpendLoads(v...) })
+	return x
+}
+
+const RoleOf_MembershipScopedUpdateOne_AddAdSpendLoads = RoleStep
+
+// ClearAdSpendLoads clears the "ad_spend_loads" edges to the AdSpendLoad entity.
+func (x *MembershipScopedUpdateOne) ClearAdSpendLoads() *MembershipScopedUpdateOne {
+	x.set = append(x.set, func(b *MembershipUpdateOne) { b.ClearAdSpendLoads() })
+	return x
+}
+
+const RoleOf_MembershipScopedUpdateOne_ClearAdSpendLoads = RoleStep
+
+// RemoveAdSpendLoadIDs removes the "ad_spend_loads" edge to AdSpendLoad entities by IDs.
+func (x *MembershipScopedUpdateOne) RemoveAdSpendLoadIDs(ids ...int64) *MembershipScopedUpdateOne {
+	x.set = append(x.set, func(b *MembershipUpdateOne) { b.RemoveAdSpendLoadIDs(ids...) })
+	return x
+}
+
+const RoleOf_MembershipScopedUpdateOne_RemoveAdSpendLoadIDs = RoleStep
+
+// RemoveAdSpendLoads removes "ad_spend_loads" edges to AdSpendLoad entities.
+func (x *MembershipScopedUpdateOne) RemoveAdSpendLoads(v ...*AdSpendLoad) *MembershipScopedUpdateOne {
+	x.set = append(x.set, func(b *MembershipUpdateOne) { b.RemoveAdSpendLoads(v...) })
+	return x
+}
+
+const RoleOf_MembershipScopedUpdateOne_RemoveAdSpendLoads = RoleStep
+
 // Save updates the Membership.
 func (x *MembershipScopedUpdateOne) Save(ctx context.Context) (*Membership, error) {
 	return x.save(ctx, "update", skipUnchanged)
@@ -81121,6 +82136,46 @@ func (x *MembershipScopedUpdate) RemoveImages(v ...*Image) *MembershipScopedUpda
 }
 
 const RoleOf_MembershipScopedUpdate_RemoveImages = RoleStep
+
+// AddAdSpendLoadIDs adds the "ad_spend_loads" edge to the AdSpendLoad entity by IDs.
+func (x *MembershipScopedUpdate) AddAdSpendLoadIDs(ids ...int64) *MembershipScopedUpdate {
+	x.set = append(x.set, func(b *MembershipUpdate) { b.AddAdSpendLoadIDs(ids...) })
+	return x
+}
+
+const RoleOf_MembershipScopedUpdate_AddAdSpendLoadIDs = RoleStep
+
+// AddAdSpendLoads adds the "ad_spend_loads" edges to the AdSpendLoad entity.
+func (x *MembershipScopedUpdate) AddAdSpendLoads(v ...*AdSpendLoad) *MembershipScopedUpdate {
+	x.set = append(x.set, func(b *MembershipUpdate) { b.AddAdSpendLoads(v...) })
+	return x
+}
+
+const RoleOf_MembershipScopedUpdate_AddAdSpendLoads = RoleStep
+
+// ClearAdSpendLoads clears the "ad_spend_loads" edges to the AdSpendLoad entity.
+func (x *MembershipScopedUpdate) ClearAdSpendLoads() *MembershipScopedUpdate {
+	x.set = append(x.set, func(b *MembershipUpdate) { b.ClearAdSpendLoads() })
+	return x
+}
+
+const RoleOf_MembershipScopedUpdate_ClearAdSpendLoads = RoleStep
+
+// RemoveAdSpendLoadIDs removes the "ad_spend_loads" edge to AdSpendLoad entities by IDs.
+func (x *MembershipScopedUpdate) RemoveAdSpendLoadIDs(ids ...int64) *MembershipScopedUpdate {
+	x.set = append(x.set, func(b *MembershipUpdate) { b.RemoveAdSpendLoadIDs(ids...) })
+	return x
+}
+
+const RoleOf_MembershipScopedUpdate_RemoveAdSpendLoadIDs = RoleStep
+
+// RemoveAdSpendLoads removes "ad_spend_loads" edges to AdSpendLoad entities.
+func (x *MembershipScopedUpdate) RemoveAdSpendLoads(v ...*AdSpendLoad) *MembershipScopedUpdate {
+	x.set = append(x.set, func(b *MembershipUpdate) { b.RemoveAdSpendLoads(v...) })
+	return x
+}
+
+const RoleOf_MembershipScopedUpdate_RemoveAdSpendLoads = RoleStep
 
 // build makes the ent update on the client of s.
 func (x *MembershipScopedUpdate) build(s *Scoped) *MembershipUpdate {

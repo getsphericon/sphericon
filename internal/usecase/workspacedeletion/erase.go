@@ -9,6 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/adaudience"
 	"github.com/getsphericon/sphericon/ent/adspend"
 	"github.com/getsphericon/sphericon/ent/adspendentry"
+	"github.com/getsphericon/sphericon/ent/adspendload"
 	"github.com/getsphericon/sphericon/ent/adspendreading"
 	"github.com/getsphericon/sphericon/ent/apitoken"
 	"github.com/getsphericon/sphericon/ent/attentionbaseline"
@@ -427,9 +428,10 @@ func (m *UseCase) eraseSteps() []eraseStep {
 		stepOf((*ent.Scoped).ContactImportChunk, contactimportchunk.IDIn),
 		stepOf((*ent.Scoped).ContactImportReportRow, contactimportreportrow.IDIn),
 		stepOf((*ent.Scoped).ContactImport, contactimport.IDIn),
-		// The rows of an entry before it.
+		// The rows of an entry and of a load before it.
 		stepOf((*ent.Scoped).AdSpend, adspend.IDIn),
 		stepOf((*ent.Scoped).AdSpendEntry, adspendentry.IDIn),
+		stepOf((*ent.Scoped).AdSpendLoad, adspendload.IDIn),
 		stepOf((*ent.Scoped).AdSpendReading, adspendreading.IDIn),
 		m.imageStep(),
 		// Before the Broadcasts and Automations a Source may name.

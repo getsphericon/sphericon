@@ -51,6 +51,8 @@ const (
 	EdgeContactImports = "contact_imports"
 	// EdgeImages holds the string denoting the images edge name in mutations.
 	EdgeImages = "images"
+	// EdgeAdSpendLoads holds the string denoting the ad_spend_loads edge name in mutations.
+	EdgeAdSpendLoads = "ad_spend_loads"
 	// Table holds the table name of the membership in the database.
 	Table = "memberships"
 	// WorkspaceTable is the table that holds the workspace relation/edge.
@@ -102,6 +104,13 @@ const (
 	ImagesInverseTable = "images"
 	// ImagesColumn is the table column denoting the images relation/edge.
 	ImagesColumn = "membership_id"
+	// AdSpendLoadsTable is the table that holds the ad_spend_loads relation/edge.
+	AdSpendLoadsTable = "ad_spend_loads"
+	// AdSpendLoadsInverseTable is the table name for the AdSpendLoad entity.
+	// It exists in this package in order to avoid circular dependency with the "adspendload" package.
+	AdSpendLoadsInverseTable = "ad_spend_loads"
+	// AdSpendLoadsColumn is the table column denoting the ad_spend_loads relation/edge.
+	AdSpendLoadsColumn = "membership_id"
 )
 
 // Columns holds all SQL columns for membership fields.
@@ -292,6 +301,20 @@ func ByImages(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 		sqlgraph.OrderByNeighborTerms(s, newImagesStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
+
+// ByAdSpendLoadsCount orders the results by ad_spend_loads count.
+func ByAdSpendLoadsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newAdSpendLoadsStep(), opts...)
+	}
+}
+
+// ByAdSpendLoads orders the results by ad_spend_loads terms.
+func ByAdSpendLoads(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newAdSpendLoadsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
 func newWorkspaceStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -341,6 +364,13 @@ func newImagesStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, ImagesTable, ImagesColumn),
 	)
 }
+func newAdSpendLoadsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(AdSpendLoadsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, AdSpendLoadsTable, AdSpendLoadsColumn),
+	)
+}
 
 // ReadsOf_<function> names the entities the edge helper reads besides its source.
 // Has on a source-owned foreign key checks its nullability in the source table alone.
@@ -370,4 +400,8 @@ const (
 	ReadsOf_HasImagesWith           = "Image"
 	ReadsOf_ByImagesCount           = "Image"
 	ReadsOf_ByImages                = "Image"
+	ReadsOf_HasAdSpendLoads         = "AdSpendLoad"
+	ReadsOf_HasAdSpendLoadsWith     = "AdSpendLoad"
+	ReadsOf_ByAdSpendLoadsCount     = "AdSpendLoad"
+	ReadsOf_ByAdSpendLoads          = "AdSpendLoad"
 )

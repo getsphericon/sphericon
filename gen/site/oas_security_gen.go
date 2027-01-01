@@ -49,6 +49,8 @@ var operationRolesAPIKeyAuth = map[string][]string{
 	SiteAdSpendEntriesUpdateOperation:                        []string{},
 	SiteAdSpendListOperation:                                 []string{},
 	SiteAdSpendLoadFileOperation:                             []string{},
+	SiteAdSpendLoadsListOperation:                            []string{},
+	SiteAdSpendLoadsUndoOperation:                            []string{},
 	SiteAdSpendPreviewFileOperation:                          []string{},
 	SiteAdSpendReadingsGetOperation:                          []string{},
 	SiteAdSpendReadingsListSyncRunsOperation:                 []string{},

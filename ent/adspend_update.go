@@ -12,6 +12,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/adspend"
+	"github.com/getsphericon/sphericon/ent/adspendload"
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/shopspring/decimal"
@@ -222,9 +223,62 @@ func (_u *AdSpendUpdate) ClearReadAt() *AdSpendUpdate {
 	return _u
 }
 
+// SetAdSpendLoadID sets the "ad_spend_load_id" field.
+func (_u *AdSpendUpdate) SetAdSpendLoadID(v int64) *AdSpendUpdate {
+	_u.mutation.SetAdSpendLoadID(v)
+	return _u
+}
+
+// SetNillableAdSpendLoadID sets the "ad_spend_load_id" field if the given value is not nil.
+func (_u *AdSpendUpdate) SetNillableAdSpendLoadID(v *int64) *AdSpendUpdate {
+	if v != nil {
+		_u.SetAdSpendLoadID(*v)
+	}
+	return _u
+}
+
+// ClearAdSpendLoadID clears the value of the "ad_spend_load_id" field.
+func (_u *AdSpendUpdate) ClearAdSpendLoadID() *AdSpendUpdate {
+	_u.mutation.ClearAdSpendLoadID()
+	return _u
+}
+
+// SetReplacedEarlier sets the "replaced_earlier" field.
+func (_u *AdSpendUpdate) SetReplacedEarlier(v bool) *AdSpendUpdate {
+	_u.mutation.SetReplacedEarlier(v)
+	return _u
+}
+
+// SetNillableReplacedEarlier sets the "replaced_earlier" field if the given value is not nil.
+func (_u *AdSpendUpdate) SetNillableReplacedEarlier(v *bool) *AdSpendUpdate {
+	if v != nil {
+		_u.SetReplacedEarlier(*v)
+	}
+	return _u
+}
+
 // SetConnection sets the "connection" edge to the Connection entity.
 func (_u *AdSpendUpdate) SetConnection(v *Connection) *AdSpendUpdate {
 	return _u.SetConnectionID(v.ID)
+}
+
+// SetLoadID sets the "load" edge to the AdSpendLoad entity by ID.
+func (_u *AdSpendUpdate) SetLoadID(id int64) *AdSpendUpdate {
+	_u.mutation.SetLoadID(id)
+	return _u
+}
+
+// SetNillableLoadID sets the "load" edge to the AdSpendLoad entity by ID if the given value is not nil.
+func (_u *AdSpendUpdate) SetNillableLoadID(id *int64) *AdSpendUpdate {
+	if id != nil {
+		_u = _u.SetLoadID(*id)
+	}
+	return _u
+}
+
+// SetLoad sets the "load" edge to the AdSpendLoad entity.
+func (_u *AdSpendUpdate) SetLoad(v *AdSpendLoad) *AdSpendUpdate {
+	return _u.SetLoadID(v.ID)
 }
 
 // Mutation returns the AdSpendMutation object of the builder.
@@ -235,6 +289,12 @@ func (_u *AdSpendUpdate) Mutation() *AdSpendMutation {
 // ClearConnection clears the "connection" edge to the Connection entity.
 func (_u *AdSpendUpdate) ClearConnection() *AdSpendUpdate {
 	_u.mutation.ClearConnection()
+	return _u
+}
+
+// ClearLoad clears the "load" edge to the AdSpendLoad entity.
+func (_u *AdSpendUpdate) ClearLoad() *AdSpendUpdate {
+	_u.mutation.ClearLoad()
 	return _u
 }
 
@@ -363,6 +423,9 @@ func (_u *AdSpendUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if _u.mutation.ReadAtCleared() {
 		_spec.ClearField(adspend.FieldReadAt, field.TypeTime)
 	}
+	if value, ok := _u.mutation.ReplacedEarlier(); ok {
+		_spec.SetField(adspend.FieldReplacedEarlier, field.TypeBool, value)
+	}
 	if _u.mutation.ConnectionCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
@@ -385,6 +448,35 @@ func (_u *AdSpendUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(connection.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.LoadCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   adspend.LoadTable,
+			Columns: []string{adspend.LoadColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(adspendload.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.LoadIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   adspend.LoadTable,
+			Columns: []string{adspend.LoadColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(adspendload.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -605,9 +697,62 @@ func (_u *AdSpendUpdateOne) ClearReadAt() *AdSpendUpdateOne {
 	return _u
 }
 
+// SetAdSpendLoadID sets the "ad_spend_load_id" field.
+func (_u *AdSpendUpdateOne) SetAdSpendLoadID(v int64) *AdSpendUpdateOne {
+	_u.mutation.SetAdSpendLoadID(v)
+	return _u
+}
+
+// SetNillableAdSpendLoadID sets the "ad_spend_load_id" field if the given value is not nil.
+func (_u *AdSpendUpdateOne) SetNillableAdSpendLoadID(v *int64) *AdSpendUpdateOne {
+	if v != nil {
+		_u.SetAdSpendLoadID(*v)
+	}
+	return _u
+}
+
+// ClearAdSpendLoadID clears the value of the "ad_spend_load_id" field.
+func (_u *AdSpendUpdateOne) ClearAdSpendLoadID() *AdSpendUpdateOne {
+	_u.mutation.ClearAdSpendLoadID()
+	return _u
+}
+
+// SetReplacedEarlier sets the "replaced_earlier" field.
+func (_u *AdSpendUpdateOne) SetReplacedEarlier(v bool) *AdSpendUpdateOne {
+	_u.mutation.SetReplacedEarlier(v)
+	return _u
+}
+
+// SetNillableReplacedEarlier sets the "replaced_earlier" field if the given value is not nil.
+func (_u *AdSpendUpdateOne) SetNillableReplacedEarlier(v *bool) *AdSpendUpdateOne {
+	if v != nil {
+		_u.SetReplacedEarlier(*v)
+	}
+	return _u
+}
+
 // SetConnection sets the "connection" edge to the Connection entity.
 func (_u *AdSpendUpdateOne) SetConnection(v *Connection) *AdSpendUpdateOne {
 	return _u.SetConnectionID(v.ID)
+}
+
+// SetLoadID sets the "load" edge to the AdSpendLoad entity by ID.
+func (_u *AdSpendUpdateOne) SetLoadID(id int64) *AdSpendUpdateOne {
+	_u.mutation.SetLoadID(id)
+	return _u
+}
+
+// SetNillableLoadID sets the "load" edge to the AdSpendLoad entity by ID if the given value is not nil.
+func (_u *AdSpendUpdateOne) SetNillableLoadID(id *int64) *AdSpendUpdateOne {
+	if id != nil {
+		_u = _u.SetLoadID(*id)
+	}
+	return _u
+}
+
+// SetLoad sets the "load" edge to the AdSpendLoad entity.
+func (_u *AdSpendUpdateOne) SetLoad(v *AdSpendLoad) *AdSpendUpdateOne {
+	return _u.SetLoadID(v.ID)
 }
 
 // Mutation returns the AdSpendMutation object of the builder.
@@ -618,6 +763,12 @@ func (_u *AdSpendUpdateOne) Mutation() *AdSpendMutation {
 // ClearConnection clears the "connection" edge to the Connection entity.
 func (_u *AdSpendUpdateOne) ClearConnection() *AdSpendUpdateOne {
 	_u.mutation.ClearConnection()
+	return _u
+}
+
+// ClearLoad clears the "load" edge to the AdSpendLoad entity.
+func (_u *AdSpendUpdateOne) ClearLoad() *AdSpendUpdateOne {
+	_u.mutation.ClearLoad()
 	return _u
 }
 
@@ -776,6 +927,9 @@ func (_u *AdSpendUpdateOne) sqlSave(ctx context.Context) (_node *AdSpend, err er
 	if _u.mutation.ReadAtCleared() {
 		_spec.ClearField(adspend.FieldReadAt, field.TypeTime)
 	}
+	if value, ok := _u.mutation.ReplacedEarlier(); ok {
+		_spec.SetField(adspend.FieldReplacedEarlier, field.TypeBool, value)
+	}
 	if _u.mutation.ConnectionCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
@@ -798,6 +952,35 @@ func (_u *AdSpendUpdateOne) sqlSave(ctx context.Context) (_node *AdSpend, err er
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(connection.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.LoadCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   adspend.LoadTable,
+			Columns: []string{adspend.LoadColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(adspendload.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.LoadIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   adspend.LoadTable,
+			Columns: []string{adspend.LoadColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(adspendload.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

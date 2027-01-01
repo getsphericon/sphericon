@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/adaudience"
 	"github.com/getsphericon/sphericon/ent/adspend"
 	"github.com/getsphericon/sphericon/ent/adspendentry"
+	"github.com/getsphericon/sphericon/ent/adspendload"
 	"github.com/getsphericon/sphericon/ent/adspendreading"
 	"github.com/getsphericon/sphericon/ent/apitoken"
 	"github.com/getsphericon/sphericon/ent/attentionbaseline"
@@ -2486,6 +2487,21 @@ func (_c *WorkspaceCreate) AddAdSpendEntries(v ...*AdSpendEntry) *WorkspaceCreat
 	return _c.AddAdSpendEntryIDs(ids...)
 }
 
+// AddAdSpendLoadIDs adds the "ad_spend_loads" edge to the AdSpendLoad entity by IDs.
+func (_c *WorkspaceCreate) AddAdSpendLoadIDs(ids ...int64) *WorkspaceCreate {
+	_c.mutation.AddAdSpendLoadIDs(ids...)
+	return _c
+}
+
+// AddAdSpendLoads adds the "ad_spend_loads" edges to the AdSpendLoad entity.
+func (_c *WorkspaceCreate) AddAdSpendLoads(v ...*AdSpendLoad) *WorkspaceCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddAdSpendLoadIDs(ids...)
+}
+
 // AddAdSpendReadingIDs adds the "ad_spend_readings" edge to the AdSpendReading entity by IDs.
 func (_c *WorkspaceCreate) AddAdSpendReadingIDs(ids ...int64) *WorkspaceCreate {
 	_c.mutation.AddAdSpendReadingIDs(ids...)
@@ -4916,6 +4932,22 @@ func (_c *WorkspaceCreate) createSpec() (*Workspace, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(adspendentry.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.AdSpendLoadsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.AdSpendLoadsTable,
+			Columns: []string{workspace.AdSpendLoadsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(adspendload.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

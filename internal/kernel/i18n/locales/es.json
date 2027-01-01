@@ -622,6 +622,8 @@
   "errors.ad_spend_days_taken": "la campaña ya tiene un registro para algunos de estos días: cambia ese registro o elige otros días",
   "errors.ad_spend_row_of_entry": "una fila introducida a mano es parte de un periodo: cambia o elimina su registro",
   "ad_spend.wrong_cell": "{{.Column}}: {{.Reason}}",
+  "errors.ad_spend_load_not_found": "este archivo de gasto publicitario no existe o ya se deshizo",
+  "errors.ad_spend_load_changed": "Las filas de este archivo han cambiado. Mira cuántas quedan y deshazlo de nuevo.",
   "errors.ad_spend_page": "La plataforma publicitaria dio una cifra que la aplicación no puede leer",
   "errors.ad_spend_reading_turned_on": "Esta conexión ya lee su gasto publicitario",
   "errors.ad_spend_reading_turned_off": "Esta conexión no lee el gasto publicitario",

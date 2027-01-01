@@ -1684,6 +1684,8 @@ its exact name where the origin knows no ID; within one origin, a row with only 
 name are the same campaign. The same spend given through two origins counts twice: only a
 **Connection** replaces the rows of another origin, where a Member chose so. A Member with the Permission `ad_spend:manage` enters by hand what a campaign spent over a period, an **entry**, and its
 amount is spread evenly over the days (ADR 0427).
+Each file that a Member imports is a **load**. A row of a file is of the load that gave it last. To undo a load deletes the
+rows that are still its own, and what those had replaced does not come back.
 A Member may turn on the **reading of ad spend** of a Connection whose Provider tells it. The history the platform keeps is
 read first, then the last 30 days anew each day, since a platform corrects its figures; a campaign and day that it no longer
 reports goes to zero once the whole period was read. A read that meets spend given by hand, by file or through the API

@@ -22,6 +22,8 @@ type Tx struct {
 	AdSpend *AdSpendClient
 	// AdSpendEntry is the client for interacting with the AdSpendEntry builders.
 	AdSpendEntry *AdSpendEntryClient
+	// AdSpendLoad is the client for interacting with the AdSpendLoad builders.
+	AdSpendLoad *AdSpendLoadClient
 	// AdSpendReading is the client for interacting with the AdSpendReading builders.
 	AdSpendReading *AdSpendReadingClient
 	// AnalyticsRemoval is the client for interacting with the AnalyticsRemoval builders.
@@ -491,6 +493,7 @@ func (tx *Tx) init() {
 	tx.AdAudience = NewAdAudienceClient(tx.config)
 	tx.AdSpend = NewAdSpendClient(tx.config)
 	tx.AdSpendEntry = NewAdSpendEntryClient(tx.config)
+	tx.AdSpendLoad = NewAdSpendLoadClient(tx.config)
 	tx.AdSpendReading = NewAdSpendReadingClient(tx.config)
 	tx.AnalyticsRemoval = NewAnalyticsRemovalClient(tx.config)
 	tx.AttentionBaseline = NewAttentionBaselineClient(tx.config)

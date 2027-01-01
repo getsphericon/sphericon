@@ -23,6 +23,7 @@ import {
   getEntityIdMock,
   getMoneyAmountMock,
   getSiteAdSpendElsewhereMock,
+  getSiteAdSpendLoadResourceMock,
   getSiteAdSpendReadingSettingsMock,
   getSiteAdSpendResourceMock,
   getSiteAdSpendTotalMock,
@@ -36,11 +37,13 @@ import type {
   SiteAdSpendEntryResource,
   SiteAdSpendFile,
   SiteAdSpendList200,
+  SiteAdSpendLoadsList200,
   SiteAdSpendReading,
   SiteAdSpendReadingsListSyncRuns200,
   SiteCreatedAdSpendEntry,
   SiteDeleteAdSpendInput,
-  SiteSettleAdSpendOverlapInput
+  SiteSettleAdSpendOverlapInput,
+  SiteUndoAdSpendLoadInput
 } from '../models.ts';
 
 
@@ -51,6 +54,8 @@ export const getSiteAdSpendEntriesCreateResponseMock = (overrideResponse: Partia
 export const getSiteAdSpendEntriesPreviewResponseMock = (overrideResponse: Partial<Extract<SiteAdSpendEntryPreview, object>> = {}): SiteAdSpendEntryPreview => ({elsewhere: Array.from({ length: faker.number.int({min: 0, max: 50}) }, (_, i) => i + 1).map(() => ({ ...getSiteAdSpendElsewhereMock() })), ...overrideResponse})
 
 export const getSiteAdSpendEntriesGetResponseMock = (overrideResponse: Partial<Extract<SiteAdSpendEntryResource, object>> = {}): SiteAdSpendEntryResource => ({id: getEntityIdMock(), campaignName: faker.string.alpha({length: {min: 10, max: 20}}), campaignId: faker.string.alpha({length: {min: 10, max: 20}}), firstDay: faker.date.past().toISOString().slice(0, 10), lastDay: faker.date.past().toISOString().slice(0, 10), currency: getCurrencyCodeMock(), spend: getMoneyAmountMock(), ...overrideResponse})
+
+export const getSiteAdSpendLoadsListResponseMock = (overrideResponse: Partial<Extract<SiteAdSpendLoadsList200, object>> = {}): SiteAdSpendLoadsList200 => ({items: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteAdSpendLoadResourceMock() })), page: faker.number.int(), pageSize: faker.number.int(), totalItems: (() => 0)(), totalPages: faker.number.int(), ...overrideResponse})
 
 export const getSiteAdSpendLoadFileResponseMock = (overrideResponse: Partial<Extract<SiteAdSpendFile, object>> = {}): SiteAdSpendFile => ({rightRows: faker.number.int(), wrongRows: faker.number.int(), wrong: Array.from({ length: faker.number.int({min: 0, max: 100}) }, (_, i) => i + 1).map(() => ({ ...getSiteAdSpendWrongRowMock() })), firstDay: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 10),null,]), lastDay: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 10),null,]), totals: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteAdSpendTotalMock() })), ignoredColumns: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}}))), elsewhere: Array.from({ length: faker.number.int({min: 0, max: 50}) }, (_, i) => i + 1).map(() => ({ ...getSiteAdSpendElsewhereMock() })), ...overrideResponse})
 
@@ -129,6 +134,28 @@ export const getSiteAdSpendEntriesUpdateMockHandler = (overrideResponse?: void |
 
 export const getSiteAdSpendEntriesDeleteMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; entryId: string }>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
   return http.delete<{ workspaceId: string; entryId: string }>('*/ui/workspaces/:workspaceId/ad-spend-entries/:entryId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; entryId: string }>>[0]) => {
+  if (typeof overrideResponse === 'function') {await overrideResponse(info); }
+
+    return new HttpResponse(null,
+      { status: 204
+      })
+  }, options)
+}
+
+export const getSiteAdSpendLoadsListMockHandler = (overrideResponse?: SiteAdSpendLoadsList200 | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteAdSpendLoadsList200> | SiteAdSpendLoadsList200), options?: RequestHandlerOptions) => {
+  return http.get<{ workspaceId: string }>('*/ui/workspaces/:workspaceId/ad-spend-loads', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
+
+
+    return HttpResponse.json(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getSiteAdSpendLoadsListResponseMock(),
+      { status: 200
+      })
+  }, options)
+}
+
+export const getSiteAdSpendLoadsUndoMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; adSpendLoadId: string }, SiteUndoAdSpendLoadInput>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
+  return http.post<{ workspaceId: string; adSpendLoadId: string }, SiteUndoAdSpendLoadInput>('*/ui/workspaces/:workspaceId/ad-spend-loads/:adSpendLoadId/undo', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; adSpendLoadId: string }, SiteUndoAdSpendLoadInput>>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,
@@ -249,6 +276,8 @@ export const getSiteAdSpendMock = () => [
   getSiteAdSpendEntriesGetMockHandler(),
   getSiteAdSpendEntriesUpdateMockHandler(),
   getSiteAdSpendEntriesDeleteMockHandler(),
+  getSiteAdSpendLoadsListMockHandler(),
+  getSiteAdSpendLoadsUndoMockHandler(),
   getSiteAdSpendDeleteManyMockHandler(),
   getSiteAdSpendLoadFileMockHandler(),
   getSiteAdSpendPreviewFileMockHandler(),

@@ -207,6 +207,8 @@ func (c *InputsImpl) AuditActionIn(source external.AuditAction) auditaction.Acti
 		auditactionAction = auditaction.AdSpendReadingSettleOverlap
 	case external.AuditActionAdSpendReadingTurnOff:
 		auditactionAction = auditaction.AdSpendReadingTurnOff
+	case external.AuditActionAdSpendUndoImport:
+		auditactionAction = auditaction.AdSpendUndoImport
 	case external.AuditActionAuditLogExport:
 		auditactionAction = auditaction.AuditLogExport
 	case external.AuditActionAutomationArchive:

@@ -91,6 +91,9 @@ func (Membership) Edges() []ent.Edge {
 		// An Image outlives the Member who uploaded it: it may be in mail already sent.
 		edge.To("images", Image.Type).
 			Annotations(entsql.OnDelete(entsql.SetNull)),
+		// A load of ad spend outlives the Member who loaded the file: its rows may still be undone.
+		edge.To("ad_spend_loads", AdSpendLoad.Type).
+			Annotations(entsql.OnDelete(entsql.SetNull)),
 	}
 }
 

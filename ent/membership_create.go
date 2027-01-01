@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/getsphericon/sphericon/ent/adspendload"
 	"github.com/getsphericon/sphericon/ent/apitoken"
 	"github.com/getsphericon/sphericon/ent/contactimport"
 	"github.com/getsphericon/sphericon/ent/image"
@@ -231,6 +232,21 @@ func (_c *MembershipCreate) AddImages(v ...*Image) *MembershipCreate {
 		ids[i] = v[i].ID
 	}
 	return _c.AddImageIDs(ids...)
+}
+
+// AddAdSpendLoadIDs adds the "ad_spend_loads" edge to the AdSpendLoad entity by IDs.
+func (_c *MembershipCreate) AddAdSpendLoadIDs(ids ...int64) *MembershipCreate {
+	_c.mutation.AddAdSpendLoadIDs(ids...)
+	return _c
+}
+
+// AddAdSpendLoads adds the "ad_spend_loads" edges to the AdSpendLoad entity.
+func (_c *MembershipCreate) AddAdSpendLoads(v ...*AdSpendLoad) *MembershipCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddAdSpendLoadIDs(ids...)
 }
 
 // Mutation returns the MembershipMutation object of the builder.
@@ -483,6 +499,22 @@ func (_c *MembershipCreate) createSpec() (*Membership, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(image.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.AdSpendLoadsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   membership.AdSpendLoadsTable,
+			Columns: []string{membership.AdSpendLoadsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(adspendload.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

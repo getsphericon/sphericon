@@ -103,6 +103,21 @@ type Handler interface {
 	//
 	// POST /workspaces/{workspaceId}/ad-spend/load-file
 	SiteAdSpendLoadFile(ctx context.Context, req SiteAdSpendLoadFileReq, params SiteAdSpendLoadFileParams) (*SiteAdSpendFile, error)
+	// SiteAdSpendLoadsList implements SiteAdSpendLoads_list operation.
+	//
+	// List the files of ad spend that were loaded, the latest first. A file that was loaded before the app
+	// kept its loads is not among them.
+	//
+	// GET /workspaces/{workspaceId}/ad-spend-loads
+	SiteAdSpendLoadsList(ctx context.Context, params SiteAdSpendLoadsListParams) (*SiteAdSpendLoadsListOK, error)
+	// SiteAdSpendLoadsUndo implements SiteAdSpendLoads_undo operation.
+	//
+	// Undo a load: the rows that are still of it are deleted, and the load with them. The values they had
+	// replaced do not come back. Refused with 409 when the load has another number of rows left than was
+	// confirmed.
+	//
+	// POST /workspaces/{workspaceId}/ad-spend-loads/{adSpendLoadId}/undo
+	SiteAdSpendLoadsUndo(ctx context.Context, req *SiteUndoAdSpendLoadInput, params SiteAdSpendLoadsUndoParams) error
 	// SiteAdSpendPreviewFile implements SiteAdSpend_previewFile operation.
 	//
 	// Read a CSV file of ad spend and say what it holds. Nothing is kept. The file is UTF-8, its cells

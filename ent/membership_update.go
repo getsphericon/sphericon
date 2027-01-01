@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/getsphericon/sphericon/ent/adspendload"
 	"github.com/getsphericon/sphericon/ent/apitoken"
 	"github.com/getsphericon/sphericon/ent/contactimport"
 	"github.com/getsphericon/sphericon/ent/image"
@@ -248,6 +249,21 @@ func (_u *MembershipUpdate) AddImages(v ...*Image) *MembershipUpdate {
 	return _u.AddImageIDs(ids...)
 }
 
+// AddAdSpendLoadIDs adds the "ad_spend_loads" edge to the AdSpendLoad entity by IDs.
+func (_u *MembershipUpdate) AddAdSpendLoadIDs(ids ...int64) *MembershipUpdate {
+	_u.mutation.AddAdSpendLoadIDs(ids...)
+	return _u
+}
+
+// AddAdSpendLoads adds the "ad_spend_loads" edges to the AdSpendLoad entity.
+func (_u *MembershipUpdate) AddAdSpendLoads(v ...*AdSpendLoad) *MembershipUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddAdSpendLoadIDs(ids...)
+}
+
 // Mutation returns the MembershipMutation object of the builder.
 func (_u *MembershipUpdate) Mutation() *MembershipMutation {
 	return _u.mutation
@@ -347,6 +363,27 @@ func (_u *MembershipUpdate) RemoveImages(v ...*Image) *MembershipUpdate {
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveImageIDs(ids...)
+}
+
+// ClearAdSpendLoads clears all "ad_spend_loads" edges to the AdSpendLoad entity.
+func (_u *MembershipUpdate) ClearAdSpendLoads() *MembershipUpdate {
+	_u.mutation.ClearAdSpendLoads()
+	return _u
+}
+
+// RemoveAdSpendLoadIDs removes the "ad_spend_loads" edge to AdSpendLoad entities by IDs.
+func (_u *MembershipUpdate) RemoveAdSpendLoadIDs(ids ...int64) *MembershipUpdate {
+	_u.mutation.RemoveAdSpendLoadIDs(ids...)
+	return _u
+}
+
+// RemoveAdSpendLoads removes "ad_spend_loads" edges to AdSpendLoad entities.
+func (_u *MembershipUpdate) RemoveAdSpendLoads(v ...*AdSpendLoad) *MembershipUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveAdSpendLoadIDs(ids...)
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -689,6 +726,51 @@ func (_u *MembershipUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if _u.mutation.AdSpendLoadsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   membership.AdSpendLoadsTable,
+			Columns: []string{membership.AdSpendLoadsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(adspendload.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedAdSpendLoadsIDs(); len(nodes) > 0 && !_u.mutation.AdSpendLoadsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   membership.AdSpendLoadsTable,
+			Columns: []string{membership.AdSpendLoadsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(adspendload.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.AdSpendLoadsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   membership.AdSpendLoadsTable,
+			Columns: []string{membership.AdSpendLoadsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(adspendload.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -923,6 +1005,21 @@ func (_u *MembershipUpdateOne) AddImages(v ...*Image) *MembershipUpdateOne {
 	return _u.AddImageIDs(ids...)
 }
 
+// AddAdSpendLoadIDs adds the "ad_spend_loads" edge to the AdSpendLoad entity by IDs.
+func (_u *MembershipUpdateOne) AddAdSpendLoadIDs(ids ...int64) *MembershipUpdateOne {
+	_u.mutation.AddAdSpendLoadIDs(ids...)
+	return _u
+}
+
+// AddAdSpendLoads adds the "ad_spend_loads" edges to the AdSpendLoad entity.
+func (_u *MembershipUpdateOne) AddAdSpendLoads(v ...*AdSpendLoad) *MembershipUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddAdSpendLoadIDs(ids...)
+}
+
 // Mutation returns the MembershipMutation object of the builder.
 func (_u *MembershipUpdateOne) Mutation() *MembershipMutation {
 	return _u.mutation
@@ -1022,6 +1119,27 @@ func (_u *MembershipUpdateOne) RemoveImages(v ...*Image) *MembershipUpdateOne {
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveImageIDs(ids...)
+}
+
+// ClearAdSpendLoads clears all "ad_spend_loads" edges to the AdSpendLoad entity.
+func (_u *MembershipUpdateOne) ClearAdSpendLoads() *MembershipUpdateOne {
+	_u.mutation.ClearAdSpendLoads()
+	return _u
+}
+
+// RemoveAdSpendLoadIDs removes the "ad_spend_loads" edge to AdSpendLoad entities by IDs.
+func (_u *MembershipUpdateOne) RemoveAdSpendLoadIDs(ids ...int64) *MembershipUpdateOne {
+	_u.mutation.RemoveAdSpendLoadIDs(ids...)
+	return _u
+}
+
+// RemoveAdSpendLoads removes "ad_spend_loads" edges to AdSpendLoad entities.
+func (_u *MembershipUpdateOne) RemoveAdSpendLoads(v ...*AdSpendLoad) *MembershipUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveAdSpendLoadIDs(ids...)
 }
 
 // Where appends a list predicates to the MembershipUpdate builder.
@@ -1387,6 +1505,51 @@ func (_u *MembershipUpdateOne) sqlSave(ctx context.Context) (_node *Membership, 
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(image.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.AdSpendLoadsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   membership.AdSpendLoadsTable,
+			Columns: []string{membership.AdSpendLoadsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(adspendload.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedAdSpendLoadsIDs(); len(nodes) > 0 && !_u.mutation.AdSpendLoadsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   membership.AdSpendLoadsTable,
+			Columns: []string{membership.AdSpendLoadsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(adspendload.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.AdSpendLoadsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   membership.AdSpendLoadsTable,
+			Columns: []string{membership.AdSpendLoadsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(adspendload.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

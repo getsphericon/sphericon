@@ -28,6 +28,8 @@ var operationAccess = map[siteapi.OperationName]access{
 	siteapi.SiteAdSpendEntriesUpdateOperation:                             {workspace: true, permissions: []memberships.Permission{memberships.PermAdSpendManage}},
 	siteapi.SiteAdSpendListOperation:                                      {workspace: true},
 	siteapi.SiteAdSpendLoadFileOperation:                                  {workspace: true, permissions: []memberships.Permission{memberships.PermAdSpendManage}},
+	siteapi.SiteAdSpendLoadsListOperation:                                 {workspace: true},
+	siteapi.SiteAdSpendLoadsUndoOperation:                                 {workspace: true, permissions: []memberships.Permission{memberships.PermAdSpendManage}},
 	siteapi.SiteAdSpendPreviewFileOperation:                               {workspace: true, permissions: []memberships.Permission{memberships.PermAdSpendManage}},
 	siteapi.SiteAdSpendReadingsGetOperation:                               {workspace: true},
 	siteapi.SiteAdSpendReadingsListSyncRunsOperation:                      {workspace: true},

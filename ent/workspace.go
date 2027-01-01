@@ -366,6 +366,8 @@ type WorkspaceEdges struct {
 	AdSpend []*AdSpend `json:"ad_spend,omitempty"`
 	// AdSpendEntries holds the value of the ad_spend_entries edge.
 	AdSpendEntries []*AdSpendEntry `json:"ad_spend_entries,omitempty"`
+	// AdSpendLoads holds the value of the ad_spend_loads edge.
+	AdSpendLoads []*AdSpendLoad `json:"ad_spend_loads,omitempty"`
 	// AdSpendReadings holds the value of the ad_spend_readings edge.
 	AdSpendReadings []*AdSpendReading `json:"ad_spend_readings,omitempty"`
 	// WarehouseFeeds holds the value of the warehouse_feeds edge.
@@ -388,7 +390,7 @@ type WorkspaceEdges struct {
 	ConsentStater *User `json:"consent_stater,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [125]bool
+	loadedTypes [126]bool
 }
 
 // OrganizationOrErr returns the Organization value or an error if the edge
@@ -1430,10 +1432,19 @@ func (e WorkspaceEdges) AdSpendEntriesOrErr() ([]*AdSpendEntry, error) {
 	return nil, &NotLoadedError{edge: "ad_spend_entries"}
 }
 
+// AdSpendLoadsOrErr returns the AdSpendLoads value or an error if the edge
+// was not loaded in eager-loading.
+func (e WorkspaceEdges) AdSpendLoadsOrErr() ([]*AdSpendLoad, error) {
+	if e.loadedTypes[115] {
+		return e.AdSpendLoads, nil
+	}
+	return nil, &NotLoadedError{edge: "ad_spend_loads"}
+}
+
 // AdSpendReadingsOrErr returns the AdSpendReadings value or an error if the edge
 // was not loaded in eager-loading.
 func (e WorkspaceEdges) AdSpendReadingsOrErr() ([]*AdSpendReading, error) {
-	if e.loadedTypes[115] {
+	if e.loadedTypes[116] {
 		return e.AdSpendReadings, nil
 	}
 	return nil, &NotLoadedError{edge: "ad_spend_readings"}
@@ -1442,7 +1453,7 @@ func (e WorkspaceEdges) AdSpendReadingsOrErr() ([]*AdSpendReading, error) {
 // WarehouseFeedsOrErr returns the WarehouseFeeds value or an error if the edge
 // was not loaded in eager-loading.
 func (e WorkspaceEdges) WarehouseFeedsOrErr() ([]*WarehouseFeed, error) {
-	if e.loadedTypes[116] {
+	if e.loadedTypes[117] {
 		return e.WarehouseFeeds, nil
 	}
 	return nil, &NotLoadedError{edge: "warehouse_feeds"}
@@ -1451,7 +1462,7 @@ func (e WorkspaceEdges) WarehouseFeedsOrErr() ([]*WarehouseFeed, error) {
 // WarehouseFeedTablesOrErr returns the WarehouseFeedTables value or an error if the edge
 // was not loaded in eager-loading.
 func (e WorkspaceEdges) WarehouseFeedTablesOrErr() ([]*WarehouseFeedTable, error) {
-	if e.loadedTypes[117] {
+	if e.loadedTypes[118] {
 		return e.WarehouseFeedTables, nil
 	}
 	return nil, &NotLoadedError{edge: "warehouse_feed_tables"}
@@ -1460,7 +1471,7 @@ func (e WorkspaceEdges) WarehouseFeedTablesOrErr() ([]*WarehouseFeedTable, error
 // SendingDomainEnvelopesOrErr returns the SendingDomainEnvelopes value or an error if the edge
 // was not loaded in eager-loading.
 func (e WorkspaceEdges) SendingDomainEnvelopesOrErr() ([]*SendingDomainEnvelope, error) {
-	if e.loadedTypes[118] {
+	if e.loadedTypes[119] {
 		return e.SendingDomainEnvelopes, nil
 	}
 	return nil, &NotLoadedError{edge: "sending_domain_envelopes"}
@@ -1469,7 +1480,7 @@ func (e WorkspaceEdges) SendingDomainEnvelopesOrErr() ([]*SendingDomainEnvelope,
 // WebhookAttemptsOrErr returns the WebhookAttempts value or an error if the edge
 // was not loaded in eager-loading.
 func (e WorkspaceEdges) WebhookAttemptsOrErr() ([]*WebhookAttempt, error) {
-	if e.loadedTypes[119] {
+	if e.loadedTypes[120] {
 		return e.WebhookAttempts, nil
 	}
 	return nil, &NotLoadedError{edge: "webhook_attempts"}
@@ -1478,7 +1489,7 @@ func (e WorkspaceEdges) WebhookAttemptsOrErr() ([]*WebhookAttempt, error) {
 // WebhookDeliveriesOrErr returns the WebhookDeliveries value or an error if the edge
 // was not loaded in eager-loading.
 func (e WorkspaceEdges) WebhookDeliveriesOrErr() ([]*WebhookDelivery, error) {
-	if e.loadedTypes[120] {
+	if e.loadedTypes[121] {
 		return e.WebhookDeliveries, nil
 	}
 	return nil, &NotLoadedError{edge: "webhook_deliveries"}
@@ -1487,7 +1498,7 @@ func (e WorkspaceEdges) WebhookDeliveriesOrErr() ([]*WebhookDelivery, error) {
 // WebhookEndpointHealthsOrErr returns the WebhookEndpointHealths value or an error if the edge
 // was not loaded in eager-loading.
 func (e WorkspaceEdges) WebhookEndpointHealthsOrErr() ([]*WebhookEndpointHealth, error) {
-	if e.loadedTypes[121] {
+	if e.loadedTypes[122] {
 		return e.WebhookEndpointHealths, nil
 	}
 	return nil, &NotLoadedError{edge: "webhook_endpoint_healths"}
@@ -1496,7 +1507,7 @@ func (e WorkspaceEdges) WebhookEndpointHealthsOrErr() ([]*WebhookEndpointHealth,
 // WebhookEndpointExcludedTokensOrErr returns the WebhookEndpointExcludedTokens value or an error if the edge
 // was not loaded in eager-loading.
 func (e WorkspaceEdges) WebhookEndpointExcludedTokensOrErr() ([]*WebhookEndpointExcludedToken, error) {
-	if e.loadedTypes[122] {
+	if e.loadedTypes[123] {
 		return e.WebhookEndpointExcludedTokens, nil
 	}
 	return nil, &NotLoadedError{edge: "webhook_endpoint_excluded_tokens"}
@@ -1507,7 +1518,7 @@ func (e WorkspaceEdges) WebhookEndpointExcludedTokensOrErr() ([]*WebhookEndpoint
 func (e WorkspaceEdges) StandingOrErr() (*WorkspaceStanding, error) {
 	if e.Standing != nil {
 		return e.Standing, nil
-	} else if e.loadedTypes[123] {
+	} else if e.loadedTypes[124] {
 		return nil, &NotFoundError{label: workspacestanding.Label}
 	}
 	return nil, &NotLoadedError{edge: "standing"}
@@ -1518,7 +1529,7 @@ func (e WorkspaceEdges) StandingOrErr() (*WorkspaceStanding, error) {
 func (e WorkspaceEdges) ConsentStaterOrErr() (*User, error) {
 	if e.ConsentStater != nil {
 		return e.ConsentStater, nil
-	} else if e.loadedTypes[124] {
+	} else if e.loadedTypes[125] {
 		return nil, &NotFoundError{label: user.Label}
 	}
 	return nil, &NotLoadedError{edge: "consent_stater"}
@@ -2485,6 +2496,11 @@ func (_m *Workspace) QueryAdSpend() *AdSpendQuery {
 // QueryAdSpendEntries queries the "ad_spend_entries" edge of the Workspace entity.
 func (_m *Workspace) QueryAdSpendEntries() *AdSpendEntryQuery {
 	return NewWorkspaceClient(_m.config).QueryAdSpendEntries(_m)
+}
+
+// QueryAdSpendLoads queries the "ad_spend_loads" edge of the Workspace entity.
+func (_m *Workspace) QueryAdSpendLoads() *AdSpendLoadQuery {
+	return NewWorkspaceClient(_m.config).QueryAdSpendLoads(_m)
 }
 
 // QueryAdSpendReadings queries the "ad_spend_readings" edge of the Workspace entity.

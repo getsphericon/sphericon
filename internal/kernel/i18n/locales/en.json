@@ -620,6 +620,8 @@
   "errors.ad_spend_days_taken": "the campaign already has an entry for some of these days: change that entry, or choose other days",
   "errors.ad_spend_row_of_entry": "a row entered by hand is part of a period: change or remove its entry",
   "ad_spend.wrong_cell": "{{.Column}}: {{.Reason}}",
+  "errors.ad_spend_load_not_found": "this file of ad spend does not exist, or it was undone already",
+  "errors.ad_spend_load_changed": "The rows of this file have changed. Look at how many are left, and undo it again.",
   "errors.ad_spend_page": "The ad platform gave a figure the app cannot read",
   "errors.ad_spend_reading_turned_on": "This connection already reads its ad spend",
   "errors.ad_spend_reading_turned_off": "This connection does not read ad spend",
