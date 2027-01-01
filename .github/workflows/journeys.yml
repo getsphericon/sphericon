@@ -55,9 +55,12 @@ jobs:
       - name: Install Chromium
         run: pnpm exec playwright install chromium
 
-      # The only checkout is the primary one, whose Caddy listens on 443 and 80.
-      - name: Let Caddy bind its ports
-        run: sudo sysctl -w net.ipv4.ip_unprivileged_port_start=80
+      # The only checkout is the primary one, whose Caddy listens on 443 and 80: reserved for root on Linux, and
+      # 443 was once taken on a runner. The way out is check-dev-ports.ts's: the same daemon on another port.
+      - name: Move Caddy to an unprivileged port
+        run: |
+          sed -n '/^\[daemons\.caddy\]$/,/^$/ { s/^port = .*/port = 8443/; p; }' .mise.toml > .mise.local.toml
+          cat .mise.local.toml
 
       - name: Start the dev stack
         run: mise run dev
