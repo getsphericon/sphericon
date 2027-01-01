@@ -9,11 +9,10 @@ import '@mantine/tiptap/styles.css'
 import '@mantine/data-grid/styles.css'
 import '@xyflow/react/dist/style.css'
 import '../i18n.ts'
-import { faker } from '@faker-js/faker'
 import { QueryClient } from '@tanstack/react-query'
 import { createMemoryHistory } from '@tanstack/react-router'
 import { http, HttpResponse } from 'msw'
-import { afterEach, beforeAll, beforeEach } from 'vitest'
+import { afterEach, beforeAll } from 'vitest'
 import { cleanup } from 'vitest-browser-react'
 import { page, userEvent } from 'vitest/browser'
 
@@ -65,13 +64,6 @@ worker.events.on('response:mocked', ({ request, response }) => {
       violations.push(String(error))
     }),
   )
-})
-
-// The generated factories fill the fields a test does not name. The same seed and the same "now" give
-// the same values on every run, so a failure repeats.
-faker.setDefaultRefDate('2026-01-01T00:00:00Z')
-beforeEach(() => {
-  faker.seed(1)
 })
 
 beforeAll(async () =>

@@ -1,9 +1,60 @@
+import { cloneDeepWith, omit } from 'es-toolkit'
+
 import { automationStartSelection } from '../components/matcher/eventSelection.ts'
+import {
+  getAutomationPeriodResultsMock,
+  getAutomationReportMock,
+  getAutomationVersionMock,
+  getBrandKitResourceMock,
+  getBroadcastFiguresMock,
+  getChannelConsentMock,
+  getConnectionStandingMock,
+  getContactConsentMock,
+  getContactExportContactMock,
+  getContactExportDocumentMock,
+  getContactImportCountsMock,
+  getContactImportMappingMock,
+  getCustomFieldConditionTestsMock,
+  getSendingDomainResourceMock,
+  getSiteApiTokenResourceMock,
+  getSiteAttentionItemMock,
+  getSiteAutomationResourceMock,
+  getSiteBroadcastSummaryMock,
+  getSiteContactHoldingsMock,
+  getSiteContactImportMock,
+  getSiteEmailBroadcastFiguresMock,
+  getSiteEmailBroadcastResourceMock,
+  getSiteEmailBroadcastVariantMock,
+  getSiteEmailTemplateResourceMock,
+  getSiteEventActionsResultMock,
+  getSiteEventResourceMock,
+  getSiteIntegrationResourceMock,
+  getSiteProviderCatalogEntryMock,
+  getSiteRuleActionMock,
+  getSiteRuleResourceMock,
+  getSiteSecondFactorStatusMock,
+  getSiteSmsBroadcastFiguresMock,
+  getSiteSmsBroadcastResourceMock,
+  getSiteSmsBroadcastVariantMock,
+  getSiteTelegramBroadcastFiguresMock,
+  getSiteTelegramBroadcastResourceMock,
+  getSiteTelegramBroadcastVariantMock,
+  getSiteUserResourceMock,
+  getSiteWhatsAppBroadcastFiguresMock,
+  getSiteWhatsAppBroadcastResourceMock,
+  getSiteWhatsAppBroadcastVariantMock,
+  getSiteWorkspaceResourceMock,
+  getStandingOptOutMock,
+} from '../generated/site-orval/factories/index.faker.ts'
 import { ProviderSetupStep } from '../generated/site-orval/models.ts'
 import type {
   Author,
   SendingDomainResource,
-  SiteEmailBroadcastFigures,
+  SiteEmailBroadcastResource,
+  SiteSplitTestDefaults,
+  SiteSmsBroadcastResource,
+  SiteTelegramBroadcastResource,
+  SiteWhatsAppBroadcastResource,
   IntegrationChannel,
   AutomationStep,
   AutomationTrigger,
@@ -19,13 +70,11 @@ import type {
   ContactImportMapping,
   AutomationReport,
   AutomationResults,
-  BroadcastFigures,
   BrandKitResource,
   EmailBlock,
   MessageStyle,
   SiteEmailTemplateResource,
   SiteProviderCatalogEntry,
-  CustomFieldConditionTests,
   RevenuePerRecipient,
   RuleCondition,
   SegmentCondition,
@@ -75,18 +124,9 @@ const MAILGUN_ADAPTER = {
 
 export function contactConsent(
   channels: ChannelConsent[],
-  names: Partial<
-    Pick<ContactConsent, 'automations' | 'broadcasts' | 'topics' | 'emailVerifiedThrough'>
-  > = {},
+  names: Partial<ContactConsent> = {},
 ): ContactConsent {
-  return {
-    channels,
-    automations: [],
-    broadcasts: [],
-    topics: [],
-    emailVerifiedThrough: null,
-    ...names,
-  }
+  return getContactConsentMock({ channels, emailVerifiedThrough: null, ...names })
 }
 
 // A Contact's consent read with no Channel: a Contact without any Destination.
@@ -95,21 +135,21 @@ export const NO_CONSENT = contactConsent([])
 // One Channel of a Contact's consent read: a reachable email address with nothing recorded and no
 // Consent history, unless the fields given say otherwise.
 export function channelConsent(fields: Partial<ChannelConsent>): ChannelConsent {
-  return {
+  return getChannelConsentMock({
     channel: 'email',
     destination: 'ada@example.com',
     state: 'may_receive',
     confirmation: null,
-    suppression: null,
-    optOuts: [],
-    optedOutBy: null,
-    engagementTracking: [],
-    history: [],
     ...fields,
-  }
+  })
 }
 
 export const openFigure = (value: number) => ({ value, confidence: 'low' as const })
+
+// atZero is a record of which nothing is counted yet: every number of it is 0.
+function atZero<T>(record: T): T {
+  return cloneDeepWith(record, (value) => (typeof value === 'number' ? 0 : undefined))
+}
 
 export const TIMESTAMPS = { createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z' }
 
@@ -155,19 +195,25 @@ export const EMPTY_CONDITION = {
 } satisfies SegmentCondition & RuleCondition
 
 type RuleVersions = Omit<
-  SiteRuleResource,
-  'triggerEvents' | 'condition' | 'actions' | 'lastFiredAt' | 'publicationDecision'
-> &
-  Partial<Pick<SiteRuleResource, 'lastFiredAt' | 'publicationDecision'>>
+  Partial<SiteRuleResource>,
+  'triggerEvents' | 'condition' | 'actions' | 'publicationDecision'
+>
 
 // A Rule as /ui reads it (ADR 0206): its Trigger events, Condition and Actions are those an edit
 // starts from, its draft's, else its live version's. A payload gives the versions; this fills them.
 // When it last fired is read on the list only: null unless the payload gives it.
-export function ruleRead(rule: RuleVersions): SiteRuleResource {
+export function ruleRead(fields: RuleVersions): SiteRuleResource {
+  const rule = getSiteRuleResourceMock({
+    activityState: 'inactive',
+    activatedAt: null,
+    lastFiredAt: null,
+    live: null,
+    draft: null,
+    ...fields,
+  })
   const edited = rule.draft ?? rule.live
   return {
     ...rule,
-    lastFiredAt: rule.lastFiredAt ?? null,
     publicationDecision: ruleDecision(rule),
     triggerEvents: edited?.triggerEvents ?? [],
     condition: edited?.condition ?? EMPTY_CONDITION,
@@ -194,9 +240,9 @@ export function ruleAction(
   action: Pick<SiteRuleAction, 'type'> & Partial<SiteRuleAction>,
 ): SiteRuleAction {
   return {
+    ...omit(getSiteRuleActionMock(), ['literal']),
     tag: '',
     automationId: null,
-    membershipIds: [],
     text: '',
     field: '',
     valueKind: 'literal',
@@ -207,7 +253,6 @@ export function ruleAction(
     optOutTopicId: null,
     id: '',
     url: '',
-    headers: [],
     body: '',
     secret: '',
     clearSecret: false,
@@ -222,17 +267,11 @@ export function eventActions(
   actions: string[] = [],
   extra: Partial<SiteEventActionsResult> = {},
 ): SiteEventActionsResult {
-  return { actions, messageActions: [], ...extra }
+  return getSiteEventActionsResultMock({ actions, ...extra })
 }
 
 // What a Custom field's Condition tests are to a page that does not offer them.
-export const NO_CONDITION_TESTS: CustomFieldConditionTests = {
-  text: [],
-  number: [],
-  moment: [],
-  withinLast: false,
-  presence: [],
-}
+export const NO_CONDITION_TESTS = getCustomFieldConditionTestsMock({ withinLast: false })
 
 // A brand color from its hex digits. A Brand kit's colors are data of the Workspace, not the
 // app's own palette, so a test builds them here rather than writing color literals.
@@ -266,7 +305,7 @@ export const DEFAULT_FOOTER: EmailBlock[] = [
 ]
 
 // The Brand kit of a Workspace that has not saved one: the defaults, `saved` false.
-export const UNSAVED_BRAND_KIT: BrandKitResource = {
+export const UNSAVED_BRAND_KIT: BrandKitResource = getBrandKitResourceMock({
   saved: false,
   accentColor: hex('2563eb'),
   textColor: hex('111827'),
@@ -279,10 +318,9 @@ export const UNSAVED_BRAND_KIT: BrandKitResource = {
   buttonRadius: 4,
   footer: DEFAULT_FOOTER,
   defaultFooter: DEFAULT_FOOTER,
-  footerWarnings: [],
   updatedAt: null,
   revision: 1,
-}
+})
 
 // The style a message starts with in a Workspace that has not saved a Brand kit: the defaults'.
 export const DEFAULT_STYLE: MessageStyle = {
@@ -312,10 +350,10 @@ export function paragraphBlocks(text: string): EmailBlock[] {
 // unless the test says otherwise.
 export function workspace(extra: Partial<SiteWorkspaceResource> = {}): SiteWorkspaceResource {
   return {
+    ...omit(getSiteWorkspaceResourceMock(), ['trackingTarget']),
     id: '101',
     name: 'Acme',
     organization: { id: '1', name: 'Acme Group' },
-    collectKey: 'omck_test_key',
     revision: 1,
     consentStatement: null,
     consentStatementRequired: false,
@@ -333,29 +371,14 @@ export function workspace(extra: Partial<SiteWorkspaceResource> = {}): SiteWorks
     engagementTrackingDefault: 'track',
     requireTrackerConsent: false,
     linkIdentityEnabled: false,
-    linkIdentityHosts: [],
     timezone: 'UTC',
     imageUploadAvailable: true,
-    permissions: [],
-    apiUrl: 'https://crm.example.com/api',
-    mcpUrl: 'https://sphericon.test',
-    trackerUrl: 'https://t.sphericon.test',
-    formUrl: 'https://forms.sphericon.test',
     shortLinkLength: 35,
     smsMaxLength: { gsm7: 1600, ucs2: 700 },
-    holds: [],
-    organizationHolds: [],
-    organizationHoldContacts: [],
     role: 'owner',
-    createdAt: TIMESTAMPS.createdAt,
-    suspendedAt: null,
-    suspensionReason: null,
     supportEmail: null,
     secondFactorRequiredAt: null,
     marketingEmailArmedAt: null,
-    secondFactorGraceEndsAt: null,
-    secondFactorWithheld: false,
-    secondFactorRequirementGraceEndsAt: null,
     sendCap: null,
     ...extra,
   }
@@ -368,12 +391,26 @@ export const ALL_SETUP_STEPS = Object.values(ProviderSetupStep)
 // plain account-schema Provider; a test names only what it asserts on.
 export function siteProvider(entry: Partial<SiteProviderCatalogEntry>): SiteProviderCatalogEntry {
   return {
+    ...omit(getSiteProviderCatalogEntryMock(), [
+      'adAudiences',
+      'adSpend',
+      'canAddEventSourceInput',
+      'canAuthorizeAccount',
+      'canCreateConnection',
+      'dataSource',
+      'eventSourceSetup',
+      'eventSourceUrls',
+      'iconUrl',
+      'maturity',
+      'sendQuotaPermission',
+      'setupInstructions',
+      'setupSections',
+      'unsupported',
+    ]),
     providerId: 'example',
     displayName: 'Example',
     description: '',
     documentationUrl: '',
-    categories: [],
-    capabilities: [],
     setup: 'accountSchema',
     accountSchema: '',
     useSchemas: {},
@@ -381,8 +418,6 @@ export function siteProvider(entry: Partial<SiteProviderCatalogEntry>): SiteProv
     accountNoun: 'account',
     accountNounPlural: 'accounts',
     builtIn: false,
-    inboundAdapters: [],
-    setupSteps: [],
     setupKind: 'accountSchema',
     logoHash: '',
     sendingChannels: sendingChannelsOf(entry.capabilities ?? []),
@@ -428,26 +463,19 @@ export function emailIntegration(
   extra: Partial<SiteIntegrationResource> = {},
 ): SiteIntegrationResource {
   return {
+    ...omit(getSiteIntegrationResourceMock(), ['attachmentSettings', 'editableSettings']),
     id,
     name,
     channel: 'email',
     provider: 'smtp',
     enabled: true,
     isDefault: false,
-    connectionHold: null,
-    senderHold: null,
     throughputPerSecond: null,
     config: genericEmailConfig('900', 'a@acme.com'),
     inbound: null,
     lastDeliveryNoticeAt: null,
-    warnings: [],
     builtIn: false,
-    needsAttention: false,
     inboundAdapters: [SNS_ADAPTER, POSTMARK_ADAPTER, MAILGUN_ADAPTER],
-    revision: 1,
-    hookUrl: `https://app.test/hooks/omik_${id}`,
-    discardedAt: null,
-    ...TIMESTAMPS,
     ...extra,
   }
 }
@@ -456,22 +484,21 @@ export function emailIntegration(
 export const testId = (n: number) => String(n)
 
 export function apiToken(over: Partial<SiteApiTokenResource> = {}): SiteApiTokenResource {
-  return {
+  return getSiteApiTokenResourceMock({
     id: testId(7),
     name: 'CRM sync',
-    prefix: 'sc_1',
     scopes: ['contacts:write'],
     lastUsedAt: null,
     expiresAt: null,
     revokedAt: null,
-    createdAt: TIMESTAMPS.createdAt,
     ...over,
-  }
+  })
 }
 
 // An Event as the feed answers it: anonymous, with nothing its row names resolved.
 export function siteEvent(over: Partial<SiteEventResource> = {}): SiteEventResource {
   return {
+    ...omit(getSiteEventResourceMock(), ['channel', 'system']),
     id: testId(1),
     subjectId: 's',
     email: null,
@@ -495,7 +522,7 @@ export function siteEvent(over: Partial<SiteEventResource> = {}): SiteEventResou
 export function emailTemplate(
   fields: Partial<SiteEmailTemplateResource> = {},
 ): SiteEmailTemplateResource {
-  return {
+  return getSiteEmailTemplateResourceMock({
     id: testId(7),
     name: 'Welcome',
     purpose: 'marketing',
@@ -504,11 +531,9 @@ export function emailTemplate(
     style: DEFAULT_STYLE,
     body: '<p>Hello there</p>',
     doc: paragraphBlocks('Hello there'),
-    authors: [],
     revision: 1,
-    ...TIMESTAMPS,
     ...fields,
-  }
+  })
 }
 
 // A Step's or a path's id: a UUID in its lowercase text form, as the canvas and the server mint them.
@@ -529,24 +554,9 @@ export const NO_REVENUE_PER_RECIPIENT: RevenuePerRecipient = {
 // happened.
 function nothingDone(from: string, to: string): AutomationPeriodResults {
   return {
-    entered: 0,
-    completed: 0,
-    goalReached: 0,
-    exited: 0,
-    failed: 0,
+    ...atZero(getAutomationPeriodResultsMock()),
     from,
     to,
-    contacts: 0,
-    skipped: {
-      cycle: 0,
-      activeEnrollment: 0,
-      once: 0,
-      cooldown: 0,
-      noEnrollmentKey: 0,
-      enrollmentCeiling: 0,
-      missed: 0,
-      sendLocked: 0,
-    },
     averageDurationSeconds: null,
     revenue: NO_REVENUE,
     revenuePerRecipient: NO_REVENUE_PER_RECIPIENT,
@@ -561,24 +571,13 @@ const NO_AUTOMATION_RESULTS: AutomationResults = {
 }
 
 // The report of an Automation nothing went through: no message, no Enrollment, no path taken.
-export const NO_AUTOMATION_REPORT: AutomationReport = {
-  channels: [],
+export const NO_AUTOMATION_REPORT: AutomationReport = getAutomationReportMock({
   revenue: NO_REVENUE,
   revenuePerRecipient: NO_REVENUE_PER_RECIPIENT,
-  links: [],
-  steps: [],
-  versionSteps: [],
-  paths: [],
-  waitUntilSteps: [],
-  enrollSteps: [],
-  setFieldSteps: [],
-  notifySteps: [],
-  optOutSteps: [],
-  splits: [],
   results: NO_AUTOMATION_RESULTS,
   workspaceResults: [],
   goalResultId: null,
-}
+})
 
 // A Contact import as the API returns it: uploaded with one `email` column and one row, mapped to
 // the email key, not started. A test gives what its import differs by; `mapping` and `counts` are
@@ -591,7 +590,7 @@ export function contactImport({
   mapping?: Partial<ContactImportMapping>
   counts?: Partial<ContactImportCounts>
 } = {}): SiteContactImport {
-  return {
+  return getSiteContactImportMock({
     id: testId(7),
     progressState: 'uploaded',
     delimiter: 'comma',
@@ -599,7 +598,7 @@ export function contactImport({
     rows: 1,
     malformedRows: 0,
     emailVerifiedAnsweredBy: null,
-    mapping: {
+    mapping: getContactImportMappingMock({
       columns: [{ kind: 'key', key: 'email' }],
       decimalSeparator: 'point',
       defaultCountry: null,
@@ -608,24 +607,13 @@ export function contactImport({
       asNewSignUps: false,
       emailVerified: null,
       ...mapping,
-    },
-    counts: {
-      processed: 0,
-      created: 0,
-      updated: 0,
-      refused: 0,
-      dropped: 0,
-      optedOut: 0,
-      suppressed: 0,
-      ...counts,
-    },
+    }),
+    counts: { ...atZero(getContactImportCountsMock()), ...counts },
     reportRows: 0,
-    createdAt: TIMESTAMPS.createdAt,
     startedAt: null,
     endedAt: null,
-    cancelRequestedAt: null,
     ...extra,
-  }
+  })
 }
 
 // The review of a draft no one wrote and that reaches no host (ADR 0132): what an Automation's or
@@ -653,65 +641,35 @@ export const agentConnectionAuthor = (host: string | null): Author => ({
 
 // The figures every Channel's Broadcast reports, as its summary answers them, of one that sent nothing
 // yet; a test overrides those it reads.
-export const SUMMARY_FIGURES: BroadcastFigures = {
-  recipientsTotal: 0,
-  sentCount: 0,
-  skippedCount: 0,
-  skippedByReason: [],
-  waitingByCause: [],
-  failedCount: 0,
-  unconfirmedCount: 0,
-  pendingCount: 0,
-  cancelledCount: 0,
-  clickedCount: 0,
-  untrackedCount: 0,
-  unsubscribedCount: 0,
-  clickRate: 0,
-  unsubscribeRate: 0,
-  failureRate: 0,
-}
+export const SUMMARY_FIGURES = atZero(getBroadcastFiguresMock())
 
-// The figures every Channel's Broadcast reports and what it earned, of one that sent nothing yet.
-const BROADCAST_FIGURES = {
-  ...SUMMARY_FIGURES,
+// What every Channel's Broadcast reports beside its counts, of one that sent nothing yet.
+const NOTHING_SENT = {
   firstDueAt: null,
   lastDueAt: null,
-  notYetDueCount: 0,
   revenue: { ...NO_REVENUE, reportingCurrency: null },
   revenuePerRecipient: NO_REVENUE_PER_RECIPIENT,
   results: [],
   variants: [],
 }
 
-export const EMAIL_BROADCAST_FIGURES: SiteEmailBroadcastFigures = {
-  ...BROADCAST_FIGURES,
-  openedCount: openFigure(0),
-  machineOpenedCount: openFigure(0),
-  deliveredCount: 0,
-  bouncedCount: 0,
-  hardBouncedCount: 0,
-  complainedCount: 0,
-  capturedCount: 0,
-  deliveryRate: 0,
-  openRate: openFigure(0),
-  clickToOpenRate: openFigure(0),
-  mailboxProviders: [],
-}
+export const EMAIL_BROADCAST_FIGURES = atZero(
+  getSiteEmailBroadcastFiguresMock({
+    ...NOTHING_SENT,
+    openedCount: openFigure(0),
+    machineOpenedCount: openFigure(0),
+    openRate: openFigure(0),
+    clickToOpenRate: openFigure(0),
+  }),
+)
 
-// SMS's figures of a Broadcast that sent nothing yet.
-export const SMS_BROADCAST_FIGURES = {
-  ...BROADCAST_FIGURES,
-  singleZoneCount: 0,
-  deliveredCount: 0,
-  undeliveredCount: 0,
-  contentRefusedCount: 0,
-  deliveryRate: 0,
-}
+export const SMS_BROADCAST_FIGURES = atZero(getSiteSmsBroadcastFiguresMock(NOTHING_SENT))
 
 // A Broadcast as /broadcasts reads it and its shared writes answer it (ADR 0210): no content, and
 // the figures every Channel reports; a test overrides the fields it reads.
 export function broadcastSummary(fields: Partial<SiteBroadcastSummary> = {}): SiteBroadcastSummary {
   return {
+    ...omit(getSiteBroadcastSummaryMock(), ['recipients', 'testRecipients', 'unsent']),
     id: testId(7),
     name: 'Launch',
     channel: 'email',
@@ -719,17 +677,13 @@ export function broadcastSummary(fields: Partial<SiteBroadcastSummary> = {}): Si
     topicId: null,
     sendState: 'draft',
     segmentVersion: null,
-    holdReason: null,
-    templateHold: null,
     schedule: null,
     testEndsAt: null,
     winnerVariantId: null,
     winnerVerdict: null,
     sentAt: null,
     failedAt: null,
-    archivedAt: null,
     revision: 1,
-    ...TIMESTAMPS,
     stats: SUMMARY_FIGURES,
     ...fields,
   }
@@ -740,102 +694,93 @@ const SPLIT_TEST_DEFAULTS = {
   testShare: 20,
   winnerMetric: 'click_rate',
   testDuration: { onClickRate: 4, onRevenue: 24 },
+} satisfies SiteSplitTestDefaults
+
+// A draft of any Channel as its endpoint reads it (ADR 0210), before its content and its figures.
+const DRAFT = {
+  id: testId(7),
+  name: 'Launch',
+  sendState: 'draft' as const,
+  segmentVersion: null,
+  schedule: null,
+  testShare: null,
+  winnerMetric: null,
+  testDuration: null,
+  testEndsAt: null,
+  winnerVariantId: null,
+  winnerVerdict: null,
+  winnerPickable: false,
+  splitTestDefaults: SPLIT_TEST_DEFAULTS,
+  sentAt: null,
+  failedAt: null,
+  progress: null,
+  revision: 1,
+  segmentId: testId(8),
+  topicId: null,
+  integrationId: null,
 }
 
-// A Broadcast as its Channel's endpoint reads it (ADR 0210): the fields every Channel's has, its
-// Channel's figures and Variant, and what a test overrides.
-function broadcastRead(stats: object, content: object, fields: Record<string, unknown>) {
+export function emailBroadcast(fields: Partial<SiteEmailBroadcastResource> = {}) {
+  return getSiteEmailBroadcastResourceMock({
+    ...DRAFT,
+    stats: EMAIL_BROADCAST_FIGURES,
+    variants: [
+      getSiteEmailBroadcastVariantMock({
+        id: testId(9),
+        subject: 'Hello',
+        previewText: '',
+        style: DEFAULT_STYLE,
+        fromName: 'Ada',
+        body: '<p></p>',
+        doc: null,
+      }),
+    ],
+    fromEmail: 'ada@example.com',
+    ...fields,
+  })
+}
+
+export function smsBroadcast(fields: Partial<SiteSmsBroadcastResource> = {}) {
   return {
-    id: testId(7),
-    name: 'Launch',
-    sendState: 'draft',
-    segmentVersion: null,
-    holdReason: null,
-    templateHold: null,
-    schedule: null,
-    testShare: null,
-    winnerMetric: null,
-    testDuration: null,
-    testEndsAt: null,
-    winnerVariantId: null,
-    winnerVerdict: null,
-    winnerPickable: false,
-    splitTestDefaults: SPLIT_TEST_DEFAULTS,
-    sentAt: null,
-    failedAt: null,
-    stats,
-    progress: null,
-    archivedAt: null,
-    revision: 1,
-    ...TIMESTAMPS,
-    variants: [{ id: testId(9), ...content }],
-    segmentId: testId(8),
-    topicId: null,
-    integrationId: null,
+    ...omit(getSiteSmsBroadcastResourceMock(), ['contentHeldAt']),
+    ...DRAFT,
+    stats: SMS_BROADCAST_FIGURES,
+    variants: [
+      getSiteSmsBroadcastVariantMock({ id: testId(9), text: 'Hello', linkTracking: true }),
+    ],
     ...fields,
   }
 }
 
-export function emailBroadcast(fields: Record<string, unknown> = {}) {
-  return broadcastRead(
-    EMAIL_BROADCAST_FIGURES,
-    {
-      channel: 'email',
-      subject: 'Hello',
-      previewText: '',
-      style: DEFAULT_STYLE,
-      fromName: 'Ada',
-      body: '<p></p>',
-      doc: null,
-    },
-    { fromEmail: 'ada@example.com', ...fields },
-  )
+export function telegramBroadcast(fields: Partial<SiteTelegramBroadcastResource> = {}) {
+  return getSiteTelegramBroadcastResourceMock({
+    ...DRAFT,
+    stats: atZero(getSiteTelegramBroadcastFiguresMock(NOTHING_SENT)),
+    variants: [
+      getSiteTelegramBroadcastVariantMock({
+        id: testId(9),
+        text: 'Hello',
+        imageUrl: '',
+        linkPreview: true,
+        unsubscribeButton: '',
+      }),
+    ],
+    ...fields,
+  })
 }
 
-// An SMS Broadcast as SMS's endpoint reads it: only SMS's fields.
-export function smsBroadcast(fields: Record<string, unknown> = {}) {
-  return broadcastRead(
-    SMS_BROADCAST_FIGURES,
-    { channel: 'sms', text: 'Hello', linkTracking: true },
-    fields,
-  )
-}
-
-// Telegram's figures of a Broadcast that sent nothing yet: no opens, deliveries or Sending window.
-const TELEGRAM_BROADCAST_FIGURES = BROADCAST_FIGURES
-
-// A Telegram Broadcast as Telegram's endpoint reads it: only Telegram's fields.
-export function telegramBroadcast(fields: Record<string, unknown> = {}) {
-  const content = {
-    channel: 'telegram',
-    text: 'Hello',
-    imageUrl: '',
-    buttons: [],
-    linkPreview: true,
-    unsubscribeButton: '',
-  }
-  return broadcastRead(TELEGRAM_BROADCAST_FIGURES, content, fields)
-}
-
-// WhatsApp's figures of a Broadcast that sent nothing yet.
-const WHATSAPP_BROADCAST_FIGURES = {
-  ...BROADCAST_FIGURES,
-  singleZoneCount: 0,
-  deliveredCount: 0,
-  readCount: 0,
-  undeliveredCount: 0,
-  deliveryRate: 0,
-}
-
-// A WhatsApp Broadcast as WhatsApp's endpoint reads it: only WhatsApp's fields.
-export function whatsAppBroadcast(fields: Record<string, unknown> = {}) {
-  const content = {
-    templateName: 'spring_sale',
-    templateLanguage: 'en_US',
-    body: [],
-    buttons: [],
-  }
-  return broadcastRead(WHATSAPP_BROADCAST_FIGURES, { channel: 'whatsapp', content }, fields)
+export function whatsAppBroadcast(fields: Partial<SiteWhatsAppBroadcastResource> = {}) {
+  return getSiteWhatsAppBroadcastResourceMock({
+    ...DRAFT,
+    stats: atZero(getSiteWhatsAppBroadcastFiguresMock(NOTHING_SENT)),
+    variants: [
+      getSiteWhatsAppBroadcastVariantMock({
+        id: testId(9),
+        content: { templateName: 'spring_sale', templateLanguage: 'en_US', body: [], buttons: [] },
+      }),
+    ],
+    ...fields,
+  })
 }
 
 // The License of a Staff console with the free core: no License feature in effect.
@@ -904,11 +849,18 @@ export function attentionItem(
     subject = { type, id, name }
   }
   return {
+    ...omit(getSiteAttentionItemMock(), [
+      'affectedAutomations',
+      'contentRefusals',
+      'providerLimit',
+      'streamId',
+      'streamName',
+      'topicId',
+      'topicName',
+    ]),
     kind,
     severity,
     since: null,
-    holdReason: null,
-    templateHold: null,
     bounces: null,
     abuse: null,
     estimatedCompletionAt: null,
@@ -944,26 +896,17 @@ export function liveAutomation(
   fields: Partial<SiteAutomationResource> = {},
 ): SiteAutomationResource {
   return {
-    archivedAt: null,
+    ...omit(getSiteAutomationResourceMock(), ['ended']),
     id: testId(6),
     name: 'Welcome series',
     publicName: 'Welcome messages',
     activityState: 'active',
     publicationDecision: automationDecision(fields),
     topicId: null,
-    live: {
-      number: 1,
-      trigger: eventTrigger('contact.created'),
-      exitEvents: [],
-      goalEvent: null,
-      steps: { id: stepId(1), steps: [] },
-    },
+    live: automationVersion([], 'contact.created'),
     draft: null,
     counts: null,
-    holdReason: null,
-    templateHold: null,
     revision: 1,
-    ...TIMESTAMPS,
     ...fields,
   }
 }
@@ -1004,32 +947,21 @@ export function optOut(
   sendingSource: SendingSource,
   over: Partial<StandingOptOut> = {},
 ): StandingOptOut {
-  return {
+  return getStandingOptOutMock({
     sendingSource,
     optedOutAt: TIMESTAMPS.createdAt,
     via: 'manual',
     message: null,
     returnedByCapture: false,
     ...over,
-  }
+  })
 }
 
 // What a lookup holds for an address, from an all-zero baseline: a Contact not held, nothing counted,
 // no refusal standing.
 export function holdings(over: Partial<SiteContactHoldings> = {}): SiteContactHoldings {
   return {
-    addressKind: 'email_address',
-    contactHeld: false,
-    events: 0,
-    deliveryRecords: 0,
-    whatsappUserIds: 0,
-    unsubscribes: 0,
-    suppressions: 0,
-    capturedMessages: 0,
-    unsettledDeliveries: 0,
-    standingOptOuts: [],
-    activeSuppressions: [],
-    trackingRefusals: [],
+    ...atZero(getSiteContactHoldingsMock({ addressKind: 'email_address', contactHeld: false })),
     ...over,
   }
 }
@@ -1092,120 +1024,73 @@ export function noProviderLimit(): Pick<
 
 // What the provider says of an account when it says nothing (ADR 0327).
 export function standing(extra: Partial<ConnectionStanding> = {}): ConnectionStanding {
-  return {
+  return getConnectionStandingMock({
     reportedMaxPerSecond: null,
     reportedMaxPerDay: null,
     enforcement: null,
-    sandbox: false,
     quotaCheckedAt: null,
-    quotaUnavailableSince: null,
-    quotaNotReported: false,
-    refusedAt: null,
-    settingsFault: null,
-    settingsStoppedAt: null,
-    hold: null,
-    warnings: [],
     ...extra,
-  }
+  })
 }
 
 export function contactExport(email: string): ContactExportDocument {
-  return {
-    contact: {
-      id: testId(9),
-      email,
-      subjectId: null,
-      emailVerifiedAt: null,
-      emailVerifiedVia: null,
-      emailVerifiedCaptured: false,
-      phone: null,
-      firstName: null,
-      lastName: null,
-      timeZone: null,
-      country: null,
-      locale: null,
-      birthday: null,
-      city: null,
-      avatar: null,
-      customFields: null,
-      createdVia: 'manual',
-      ...TIMESTAMPS,
-    },
-    firstSource: null,
-    lastSource: null,
-    visitors: [],
-    tags: [],
-    unsubscribes: [],
-    suppressions: [],
-    confirmations: [],
-    whatsappUserIds: [],
-    events: [],
-    outboundMessages: [],
-    broadcastRecipients: [],
-  }
+  return getContactExportDocumentMock({
+    contact: getContactExportContactMock({ id: testId(9), email }),
+  })
 }
 
 export function sendingDomain(over: Partial<SendingDomainResource> = {}): SendingDomainResource {
-  return {
+  return getSendingDomainResourceMock({
     id: testId(1),
     domain: 'mail.acme.com',
-    dkimSelector: 'om1',
     defaultReplyTo: null,
     verified: false,
     dkimRecord: { type: 'TXT', host: 'om1._domainkey.mail.acme.com', value: 'v=DKIM1; p=KEY' },
     dmarcRecord: { type: 'TXT', host: '_dmarc.mail.acme.com', value: 'v=DMARC1; p=none' },
-    envelopes: [],
-    ...TIMESTAMPS,
     dmarcCheckedAt: null,
     dmarcFoundAt: null,
     lastCheckedAt: null,
     verifiedAt: null,
-    verificationLostAt: null,
-    discardedAt: null,
     ...over,
-  }
+  })
 }
 
 // The signed-in User, with a password and a Verified email unless overridden.
 export function siteUser(over: Partial<SiteUserResource> = {}): SiteUserResource {
-  return {
+  return getSiteUserResourceMock({
     id: testId(1),
     name: 'John',
     email: 'info@getsphericon.com',
     emailVerified: true,
     timezone: null,
     regionalFormat: null,
-    signupSurveyDue: false,
-    organizations: [],
-    createdAt: '2026-01-01T00:00:00Z',
     ...over,
-  }
+  })
 }
 
 // The Second factor status of a User who has a password and no Second factor.
 export function secondFactorStatus(
   over: Partial<SiteSecondFactorStatus> = {},
 ): SiteSecondFactorStatus {
-  return {
+  return getSiteSecondFactorStatusMock({
     enabled: false,
     pending: false,
     recoveryCodesRemaining: 0,
     passwordSet: true,
     identityProofFresh: false,
     ...over,
-  }
+  })
 }
 
 // A version-4 UUID, the form of the ids the app mints for the Steps and paths it adds.
 export const UUID = /^[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/
 
 // The first version of an Automation a `paid` event starts, over `steps` as its root path.
-export function automationVersion(steps: AutomationStep[]): AutomationVersion {
-  return {
+export function automationVersion(steps: AutomationStep[], action = 'paid'): AutomationVersion {
+  return getAutomationVersionMock({
     number: 1,
-    trigger: eventTrigger('paid'),
-    exitEvents: [],
+    trigger: eventTrigger(action),
     goalEvent: null,
     steps: { id: stepId(1), steps },
-  }
+  })
 }

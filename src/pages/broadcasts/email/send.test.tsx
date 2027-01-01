@@ -49,6 +49,7 @@ beforeEach(() => {
         segmentId: SEGMENT_ID,
         // A draft follows its Segment: only a scheduled Broadcast pins a version.
         segmentVersion: null,
+        topicId: null,
         revision: 3,
         variants: [getSiteEmailBroadcastVariantMock()],
       }),

@@ -43,7 +43,7 @@ const WORKSPACE = workspacePayload({ postalAddress: null })
 
 // A draft as the create modal leaves it, its audience chosen since: no message yet.
 const BLANK = telegramBroadcast({
-  variants: [{ ...telegramBroadcast().variants[0], text: '' }],
+  variants: telegramBroadcast().variants.map((variant) => ({ ...variant, text: '' })),
 })
 
 // Serves the Telegram draft through Telegram's endpoints, its Saves recorded, and what the editor

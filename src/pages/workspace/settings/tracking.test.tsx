@@ -36,7 +36,8 @@ import { WebsiteSourcePage } from './website-source.tsx'
 const TRACKING_ROUTE = routeMount(trackingRoute, { workspaceId: '101' })
 
 const workspace: SiteWorkspaceResource = workspacePayload({
-  postalAddress: null,
+  formUrl: 'https://forms.sphericon.test',
+  trackerUrl: 'https://t.sphericon.test',
 })
 
 // The page lists the workspaces and polls the events feed for the install status. Without a
