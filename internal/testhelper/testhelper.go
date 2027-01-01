@@ -155,8 +155,9 @@ type TestEnv struct {
 
 	clockHeldBack *atomic.Int64 // how far Earlier holds the Instance's clock back
 
-	workers performers // built once per env, at the first job worked, as the job client registers each once
-	tb      testing.TB // the test, for the Notices' jobs SystemMail works before a read
+	workers       performers    // by kind, each built at the first job of its kind (workerOf)
+	workersConfig *river.Config // the configuration they are built with (workerConfig)
+	tb            testing.TB    // the test, for the Notices' jobs SystemMail works before a read
 	// working counts the jobs being worked, one inside another (widenForWork).
 	working int
 	// riverClient is river's insert-only client over SQLDB (RiverClientOn), which the job helpers
