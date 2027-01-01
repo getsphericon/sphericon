@@ -15841,6 +15841,10 @@ const (
 	OutboundMessageSqConfirmerErasedConfirmationID = 974090
 	// OutboundMessageSqConfirmerErasedPreferenceID is from fixtures/outbound_messages.
 	OutboundMessageSqConfirmerErasedPreferenceID = 974091
+	// OutboundMessageSqConfirmerLeftDestination is from fixtures/outbound_messages.
+	OutboundMessageSqConfirmerLeftDestination = "left@sqconfirmer.test"
+	// OutboundMessageSqConfirmerLeftID is from fixtures/outbound_messages.
+	OutboundMessageSqConfirmerLeftID = 974093
 	// OutboundMessageSqConfirmerOldAddressDestination is from fixtures/outbound_messages.
 	OutboundMessageSqConfirmerOldAddressDestination = "alice.before@sqconfirmer.example.com"
 	// OutboundMessageSqConfirmerOldAddressID is from fixtures/outbound_messages.

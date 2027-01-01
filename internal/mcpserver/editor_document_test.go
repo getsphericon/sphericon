@@ -4,14 +4,18 @@ import (
 	"encoding/json"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/emailtemplate"
+	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/libs/email-editor/emailblocksrender"
 )
@@ -157,6 +161,34 @@ func TestMCPInvalidAndHostileDocumentsAreRefusedAndStoreNothing(t *testing.T) {
 	assert.Empty(t, templates)
 	broadcasts := workspace.Broadcast().Query().Where(broadcast.Name("Hostile")).IDsX(t.Context())
 	assert.Empty(t, broadcasts)
+}
+
+// A draft an agent wrote is sent by a person: the recipient gets its words with their own name in
+// them, escaped, and the unsubscribe link the agent did not write.
+func TestADraftAnAgentWroteIsSentByAPerson(t *testing.T) {
+	env := testhelper.Setup(t)
+	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeBroadcastsWrite))
+	doc := json.RawMessage(testhelper.VariableBlocks("Fish & chips for ", "first_name"))
+
+	res := call(t, s, "email_broadcasts_create", map[string]any{
+		"name": "Agent draft", "segmentId": testhelper.ID(fixtures.SegmentAllContactsAcmeID), "fromEmail": "hello@codebasics.dev",
+		"variants": []any{map[string]any{"channel": "email", "subject": "Lunch", "doc": doc}},
+	})
+	require.False(t, res.IsError, res.Text)
+	draft := env.DB.Scoped(fixtures.AcmeID).Broadcast().Query().Where(broadcast.Name("Agent draft")).OnlyX(t.Context())
+	// test writes: the send by a person is the operation under test
+	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteBroadcastsSend(t.Context(),
+		&siteapi.RevisionInput{Revision: siteapi.Revision(draft.Revision)},
+		siteapi.SiteBroadcastsSendParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), BroadcastID: testhelper.EID[siteapi.EntityID](draft.ID)})
+	require.NoError(t, err)
+	env.DeliverQueuedBroadcasts(t)
+
+	toAlice, found := lo.Find(env.CustomerMail.Messages(), func(m messaging.EmailMessage) bool { return m.To == fixtures.ContactAliceEmail })
+	require.True(t, found, "the draft reached Alice")
+	assert.Equal(t, "Lunch", toAlice.Subject)
+	assert.Contains(t, toAlice.HTML, "Fish &amp; chips for Alice")
+	unsubscribe := testhelper.LinkTo(t, toAlice.HTML, paths.UnsubscribeEndpoint.Link(""))
+	assert.NotEmpty(t, unsubscribe)
 }
 
 // replaceText swaps old for new in the first text node that contains it, depth first.

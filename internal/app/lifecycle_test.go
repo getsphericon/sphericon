@@ -55,7 +55,7 @@ func TestStartServesAndCloseStopsEverything(t *testing.T) {
 }
 
 func TestStartAppliesTheMarketingEmailArmingUpgrade(t *testing.T) {
-	saas(t)
+	saasMode(t)
 	a, _ := lifecycleApp(t, app.WithEdition(staffEdition))
 	serveOn(t, a.Internal)
 	// test writes: startup applies the arming policy to the Workspace of the archived, sent Broadcast

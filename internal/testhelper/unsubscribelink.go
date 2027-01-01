@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
 )
 
@@ -44,7 +45,7 @@ func (env *TestEnv) UnsubscribeToken(t *testing.T, target linktarget.Unsubscribe
 	t.Helper()
 	link, err := env.Tracker.UnsubscribeURL(target)
 	require.NoError(t, err)
-	_, token, found := strings.Cut(link, "/e/u/")
+	_, token, found := strings.Cut(link, paths.LinkUnsubscribe)
 	require.True(t, found, "no token in %s", link)
 	return token
 }

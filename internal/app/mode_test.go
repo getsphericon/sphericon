@@ -15,6 +15,12 @@ import (
 func saas(t *testing.T) {
 	t.Helper()
 	noDatabase(t)
+	saasMode(t)
+}
+
+// saasMode is saas for an app that starts: it leaves the database to lifecycleApp.
+func saasMode(t *testing.T) {
+	t.Helper()
 	t.Setenv("SPHERICON_MODE", "saas")
 	t.Setenv("SPHERICON_STAFF_JWT_SECRET", "staff-secret-for-the-saas-mode-test-0000000000")
 	t.Setenv("SPHERICON_INTERNAL_ADDR", unboundAddr)

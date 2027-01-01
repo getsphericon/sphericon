@@ -10112,6 +10112,19 @@
   workspace_id: 974030
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+# SqConfirmer: the message delivered to its Contact that left everything (UnsubscribeSqConfirmerLeft).
+- id: 974093 # fixture: OutboundMessageSqConfirmerLeft
+  kind: transactional
+  idempotency_key: 'transactional:left'
+  channel: email
+  destination: left@sqconfirmer.test
+  contact_id: 974032
+  delivery_state: sent
+  sent_at: '{{daysAgo 2}}'
+  claimed_at: '{{daysAgo 2}}'
+  workspace_id: 974030
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
 # Dispatch, which has no confirmation email: the two messages that go by it, to Dan, waiting for a retry
 # since before it was removed.
 - id: 903190 # fixture: OutboundMessageDispatchConfirmation

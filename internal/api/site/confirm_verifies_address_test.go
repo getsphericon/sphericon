@@ -170,7 +170,7 @@ func TestAReturnFromEverythingOnFreshProofVerifiesTheAddress(t *testing.T) {
 // nothing, and the press of Confirm in it does.
 func TestAReturnThatNeedsAFreshLinkVerifiesTheAddressOnceItIsUsed(t *testing.T) {
 	env := testhelper.Setup(t)
-	old := preferenceToken(t, env, linktarget.Unsubscribe{
+	old := env.UnsubscribeToken(t, linktarget.Unsubscribe{
 		WorkspaceID: lee.workspaceID, Channel: channels.Email, Destination: lee.address, Source: sendingsource.Broadcasts(), ContactID: lee.contact,
 	})
 

@@ -229,6 +229,17 @@ func TestSiteWorkspacesCreateMakesTheCallerOwner(t *testing.T) {
 	assert.Equal(t, "Second Brand", entries[0].TargetName)
 }
 
+// A new Workspace sends marketing email only to verified addresses until an Owner decides otherwise (ADR 0428).
+func TestSiteWorkspacesCreateStartsWithTheVerifiedAddressRuleOn(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	created, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteWorkspacesCreate(t.Context(), &siteapi.SiteCreateWorkspaceInput{Name: "Second Brand"})
+
+	require.NoError(t, err)
+	workspace := env.Unscoped.Workspace.GetX(t.Context(), testhelper.Key(created.ID))
+	assert.True(t, workspace.RequireVerifiedAddress)
+}
+
 func TestSiteWorkspacesCreateAllowsTwoWorkspacesWithOneName(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)

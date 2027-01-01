@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
-	"strconv"
 	"testing"
 	"time"
 
@@ -54,12 +53,10 @@ func TestDiagnoseChecksSystemMailWithoutDelivery(t *testing.T) {
 func diagnoseEmbeddedSystemMail(t *testing.T) {
 	t.Helper()
 	relay := testhelper.NewMailSink(t)
-	credentials, err := json.Marshal(map[string]string{"host": relay.Host, "port": strconv.Itoa(relay.Port)})
-	require.NoError(t, err)
 	t.Setenv("SPHERICON_PROVIDER_OPTIONS", `{"smtp":{"allowPrivateHosts":true}}`)
 	t.Setenv("SPHERICON_SYSTEM_EMAIL_PROVIDER", "smtp")
 	t.Setenv("SPHERICON_SYSTEM_EMAIL_EXECUTOR", "")
-	t.Setenv("SPHERICON_SYSTEM_EMAIL_CREDENTIALS", string(credentials))
+	t.Setenv("SPHERICON_SYSTEM_EMAIL_CREDENTIALS", relay.AccountJSON(t))
 	t.Setenv("SPHERICON_SYSTEM_EMAIL_SETTINGS", "")
 
 	check, _ := systemMailCheck(t)

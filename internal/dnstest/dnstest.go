@@ -24,6 +24,12 @@ func Resolver(tb testing.TB, zones map[string]mockdns.Zone) *net.Resolver {
 	return start(tb, zones).NewResolver()
 }
 
+// Address is Resolver for a test that gives the server's address (host:port) to code which dials it.
+func Address(tb testing.TB, zones map[string]mockdns.Zone) string {
+	tb.Helper()
+	return start(tb, zones).LocalAddr().String()
+}
+
 // start serves zones until the test ends.
 func start(tb testing.TB, zones map[string]mockdns.Zone) *mockdns.Server {
 	tb.Helper()
