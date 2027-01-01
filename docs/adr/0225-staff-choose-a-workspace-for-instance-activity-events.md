@@ -1,5 +1,5 @@
 ---
-build: [2373, 2374, 2375, 2376]
+build: [2373, 2374, 2375, 2376, 4535]
 ---
 
 # Staff choose a Workspace for Instance activity Events
@@ -48,19 +48,19 @@ credentials stay outside the projection.
 
 ## Identity and deletion
 
-When a User performs the action, the Event belongs to their Internal Contact in the selected Workspace: a Contact
-that refers to the User by a foreign key only the Instance sets. It has no `subject_id`, so a Workspace's own
-`subject_id` values never meet a User ID. The projection copies no email address. A system action yields one
+When a User performs the action, the Event belongs to the User's Contact in the selected Workspace, an ordinary one
+with the User's verified email ([[0231-instance-activity-follows-a-workspaces-ordinary-rules]]). A Sign-up not completed
+has no Contact yet, and its Event names none. A system action yields one
 Event for the source Workspace with no Contact. For example, a Sending domain verified by a
 background check yields one Event for the Workspace regardless of how many Owners it has.
 
-User deletion first erases each Internal Contact of the User, in every Workspace that holds one, by an ordinary
+User deletion first erases the User's Contact, in every Workspace that holds one, by an ordinary
 Erasure. The User's activity Events go with their Contact, as any Contact's Events do. A fact the system caused
 with no User keeps its Event.
 
 ## Considered options
 
 - **Rules of its own for the activity Workspace**: a recording path of its own through the event bus, a Contact
-  found by the User ID as `subject_id`, Events kept in part after a User deletion, and a Workspace that could not
+  found by the bare User ID as `subject_id`, Events kept in part after a User deletion, and a Workspace that could not
   be deleted while selected. We did this and dropped it: the Instance is meant to use that Workspace as any
   customer uses theirs, and a customer's `subject_id` can equal a User ID.

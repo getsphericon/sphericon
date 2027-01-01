@@ -1,5 +1,5 @@
 ---
-build: [4445]
+build: [4445, 4535]
 terms: [Merge]
 ---
 
@@ -11,12 +11,11 @@ after checking the records. Joining them is irreversible.
 
 ## Decision
 
-Only a Member with `contacts:merge` (Owners and Admins) may merge Contacts in the console.
-There is no API token scope. On a Contact's page the Member picks a second Contact in the same
-Workspace, chooses the survivor and picks which conflicting keys to keep. Neither Contact may
-be an Internal Contact (ADR 0231). A preview names what moves, the keys dropped, the refusals
-copied and the Enrollments that end. Confirmation repeats the preview under both Contact locks
-in ascending id order and refuses an outdated choice. All writes commit together.
+Only a Member with `contacts:merge` (Owners and Admins) may merge Contacts in the console. There is no API token
+scope. On a Contact's page the Member picks a second Contact in the same Workspace, chooses the survivor and picks
+which conflicting keys to keep. Two Contacts that each stand for a User of the Instance are refused (ADR 0231). A
+preview names what moves, the keys dropped, the refusals copied and the Enrollments that end. Confirmation repeats the
+preview under both Contact locks in ascending id order and refuses an outdated choice. All writes commit together.
 
 - **Keys and attributes.** The survivor fills missing keys, core attributes and Custom fields
   from the other Contact and keeps its own values otherwise. Tags are joined. Verification
