@@ -4,10 +4,12 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
+	"github.com/getsphericon/sphericon/ent"
 	staffapi "github.com/getsphericon/sphericon/gen/staff"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -17,96 +19,124 @@ import (
 // selfhosted Mode, set either way by a Staff member with the Instance-settings write permission,
 // and recorded in the Instance audit log.
 
-func setSignUp(t *testing.T, c *staffapi.Client, open bool) (*staffapi.StaffInstanceSignUp, error) {
+const signUpChange = "instance.sign_up_change"
+
+var signUpModes = map[string]struct {
+	mode        config.Mode
+	modeDefault bool
+}{
+	"selfhosted": {config.ModeSelfHosted, false},
+	"saas":       {config.ModeSaaS, true},
+}
+
+// signUpChoice is the stored choice of the switch, empty while no one set it.
+func (h *harness) signUpChoice(t *testing.T) string {
 	t.Helper()
-	// test writes: the sign-up switch is the operation under test: every caller asserts what it sets, its audit entry or its refusal
-	return c.StaffInstanceSetSignUp(t.Context(), &staffapi.StaffInstanceSignUpInput{Open: open})
+	rows, err := h.env.DB.SignUpSetting.Query().All(t.Context())
+	require.NoError(t, err)
+	return lo.Reduce(rows, func(_ string, row *ent.SignUpSetting, _ int) string { return string(row.Choice) }, "")
 }
 
 func TestTheSwitchFollowsTheModeUntilAStaffMemberSetsIt(t *testing.T) {
-	tests := []struct {
-		name        string
-		mode        config.Mode
-		modeDefault bool
-	}{
-		{"selfhosted", config.ModeSelfHosted, false},
-		{"saas", config.ModeSaaS, true},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			h := newLicensedHarness(t, testhelper.WithMode(tt.mode))
-			c := h.console(t)
+	for name, tc := range signUpModes {
+		t.Run(name, func(t *testing.T) {
+			h := newLicensedHarness(t, testhelper.WithMode(tc.mode))
+			staff := h.actor(t, fixtures.StaffEnrolledEmail)
 
-			before := instanceState(t, c).SignUp
-			assert.Equal(t, staffapi.StaffInstanceSignUp{Open: tt.modeDefault, ModeDefault: tt.modeDefault, Set: false}, before)
+			state, err := staff.StaffInstanceGetState(t.Context())
 
-			set, err := setSignUp(t, c, !tt.modeDefault)
 			require.NoError(t, err)
-			assert.Equal(t, staffapi.StaffInstanceSignUp{Open: !tt.modeDefault, ModeDefault: tt.modeDefault, Set: true}, *set)
-			after := instanceState(t, c).SignUp
-			assert.Equal(t, *set, after, "the state reads what the write answered")
-			// test writes: the switch has its own GET, which answers the same as the state carries
-			own, err := c.StaffInstanceGetSignUp(t.Context())
-			require.NoError(t, err)
-			assert.Equal(t, *set, *own, "the switch reads what the write answered")
+			assert.Equal(t, staffapi.StaffInstanceSignUp{Open: tc.modeDefault, ModeDefault: tc.modeDefault, Set: false}, state.SignUp)
 		})
 	}
+}
+
+func TestAStaffMemberSetsTheSwitchAgainstTheModeDefault(t *testing.T) {
+	for name, tc := range signUpModes {
+		t.Run(name, func(t *testing.T) {
+			h := newLicensedHarness(t, testhelper.WithMode(tc.mode))
+			staff := h.actor(t, fixtures.StaffEnrolledEmail)
+			form := &staffapi.StaffInstanceSignUpInput{Open: !tc.modeDefault}
+
+			set, err := staff.StaffInstanceSetSignUp(t.Context(), form)
+
+			require.NoError(t, err)
+			assert.Equal(t, staffapi.StaffInstanceSignUp{Open: !tc.modeDefault, ModeDefault: tc.modeDefault, Set: true}, *set)
+			choices := map[bool]string{true: "open", false: "closed"}
+			choice := h.signUpChoice(t)
+			assert.Equal(t, choices[form.Open], choice)
+		})
+	}
+}
+
+func TestTheSwitchHasItsOwnRead(t *testing.T) {
+	h := newLicensedHarness(t, testhelper.WithMode(config.ModeSelfHosted), testhelper.WithSignUpOpen())
+	staff := h.actor(t, fixtures.StaffEnrolledEmail)
+
+	own, err := staff.StaffInstanceGetSignUp(t.Context())
+
+	require.NoError(t, err)
+	assert.Equal(t, staffapi.StaffInstanceSignUp{Open: true, ModeDefault: false, Set: true}, *own)
 }
 
 // Sign-up is open while the Instance has no User, whatever the Mode, so the Staff console shows it Open
 // on a fresh Instance, where the Mode alone would say Closed (ADR 0237).
 func TestTheConsoleShowsSignUpOpenOnAnInstanceWithNoUser(t *testing.T) {
 	h := newLicensedHarness(t, testhelper.WithMode(config.ModeSelfHosted), testhelper.WithFirstRun())
+	staff := h.actor(t, fixtures.StaffEnrolledEmail)
 
-	state := instanceState(t, h.console(t)).SignUp
+	state, err := staff.StaffInstanceGetState(t.Context())
 
-	assert.Equal(t, staffapi.StaffInstanceSignUp{Open: true, ModeDefault: false, Set: false}, state)
+	require.NoError(t, err)
+	assert.Equal(t, staffapi.StaffInstanceSignUp{Open: true, ModeDefault: false, Set: false}, state.SignUp)
 }
 
-func TestEachChangeOfTheSwitchIsInTheInstanceAuditLogWithItsStaffMember(t *testing.T) {
-	h := newLicensedHarness(t, testhelper.WithMode(config.ModeSelfHosted))
-	c := h.console(t)
+func TestAChangeOfTheSwitchIsInTheInstanceAuditLogWithItsStaffMember(t *testing.T) {
+	tests := map[string]struct {
+		opts []testhelper.Option
+		open bool
+		diff string
+	}{
+		"from the mode default": {open: true, diff: `{"sign_up":{"from":"mode_default","to":"open"}}`},
+		"from a stored choice":  {opts: []testhelper.Option{testhelper.WithSignUpOpen()}, open: false, diff: `{"sign_up":{"from":"open","to":"closed"}}`},
+	}
+	for name, tc := range tests {
+		t.Run(name, func(t *testing.T) {
+			h := newLicensedHarness(t, append([]testhelper.Option{testhelper.WithMode(config.ModeSelfHosted)}, tc.opts...)...)
+			staff := h.actor(t, fixtures.StaffEnrolledEmail)
+			form := &staffapi.StaffInstanceSignUpInput{Open: tc.open}
 
-	_, err := setSignUp(t, c, true)
-	require.NoError(t, err)
-	_, err = setSignUp(t, c, false)
-	require.NoError(t, err)
+			_, err := staff.StaffInstanceSetSignUp(t.Context(), form)
 
-	log := auditPage(t, c, staffapi.StaffInstanceListAuditEntriesParams{Action: staffapi.NewOptString("instance.sign_up_change")})
-	recorded := diffs(t, log.Items)
-	assert.Equal(t, []string{
-		`instance.sign_up_change {"sign_up":{"from":"mode_default","to":"open"}}`,
-		`instance.sign_up_change {"sign_up":{"from":"open","to":"closed"}}`,
-	}, recorded)
-	for _, e := range log.Items {
-		assert.Equal(t, testhelper.EID[staffapi.EntityID](fixtures.StaffEnrolledID), e.Actor.Value.ID)
+			require.NoError(t, err)
+			recorded := h.auditLog(t, signUpChange)
+			assert.Equal(t, []staffAudit{{By: fixtures.StaffEnrolledID, Diff: tc.diff}}, recorded)
+		})
 	}
 }
 
 func TestSettingTheSwitchToItsValueRecordsNothing(t *testing.T) {
-	h := newLicensedHarness(t, testhelper.WithMode(config.ModeSelfHosted))
-	c := h.console(t)
-	_, err := setSignUp(t, c, true)
-	require.NoError(t, err)
+	h := newLicensedHarness(t, testhelper.WithMode(config.ModeSelfHosted), testhelper.WithSignUpOpen())
+	staff := h.actor(t, fixtures.StaffEnrolledEmail)
+	form := &staffapi.StaffInstanceSignUpInput{Open: true}
 
-	_, err = setSignUp(t, c, true)
-	require.NoError(t, err)
+	_, err := staff.StaffInstanceSetSignUp(t.Context(), form)
 
-	log := auditPage(t, c, staffapi.StaffInstanceListAuditEntriesParams{Action: staffapi.NewOptString("instance.sign_up_change")})
-	recorded := diffs(t, log.Items)
-	assert.Equal(t, []string{`instance.sign_up_change {"sign_up":{"from":"mode_default","to":"open"}}`}, recorded)
+	require.NoError(t, err)
+	recorded := h.auditLog(t, signUpChange)
+	assert.Empty(t, recorded)
 }
 
-func TestAStaffMemberWithoutTheWritePermissionReadsTheSwitchButCannotSetIt(t *testing.T) {
+func TestAStaffMemberWithoutTheWritePermissionCannotSetTheSwitch(t *testing.T) {
 	h := newHarness(t)
-	reader := h.staffReader(t)
+	reader := h.actor(t, fixtures.StaffAlsoCustomerEmail)
+	form := &staffapi.StaffInstanceSignUpInput{Open: true}
 
-	state, err := reader.StaffInstanceGetState(t.Context())
-	require.NoError(t, err)
-	assert.False(t, state.SignUp.Open)
+	_, err := reader.StaffInstanceSetSignUp(t.Context(), form)
 
-	_, err = setSignUp(t, reader, true)
-	testhelper.StaffRefusal(t, err, http.StatusForbidden)
-	after := instanceState(t, h.console(t)).SignUp
-	assert.False(t, after.Set)
+	requireProblem(t, err, http.StatusForbidden)
+	choice := h.signUpChoice(t)
+	assert.Empty(t, choice)
+	recorded := h.auditLog(t, signUpChange)
+	assert.Empty(t, recorded)
 }

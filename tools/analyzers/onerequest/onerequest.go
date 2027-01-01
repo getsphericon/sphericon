@@ -56,7 +56,7 @@ const harness = tier.Module + "internal/testhelper"
 
 // packages are the import paths of the handlers whose tests the analyzer reads. A handler joins the list in the
 // change that gives its tests one request each.
-var packages = []string{tier.Module + "internal/api/site"}
+var packages = []string{tier.Module + "internal/api/site", tier.Module + "internal/api/staff"}
 
 // Sends marks a function that sends Requests requests, many at most, through a generated API client.
 type Sends struct{ Requests int }

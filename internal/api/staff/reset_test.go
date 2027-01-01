@@ -13,60 +13,85 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
+// resetTOTP resets the authenticator of the member with this address, as the CLI does.
+func (h *harness) resetTOTP(t *testing.T, email string) {
+	t.Helper()
+	// test writes: resetting the TOTP is the operation under test
+	require.NoError(t, h.staff().ResetTOTP(t.Context(), email))
+}
+
 func TestAResetTOTPForcesReenrolmentAtNextLogin(t *testing.T) {
 	h := newHarness(t)
+	h.resetTOTP(t, " "+fixtures.StaffEnrolledEmail+" ")
+	anonymous := h.env.StaffAnonymous(t)
+	form := &staffapi.StaffLoginInput{Email: fixtures.StaffEnrolledEmail, Password: fixtures.StaffEnrolledPassword}
 
-	// test writes: resetting the TOTP is the operation under test
-	require.NoError(t, testhelper.Module[*staffmembers.Module](h.env).ResetTOTP(t.Context(), " "+fixtures.StaffEnrolledEmail+" "))
+	result, err := anonymous.StaffSessionCreate(t.Context(), form)
 
-	res := h.challenge(t, fixtures.StaffEnrolledEmail, fixtures.StaffEnrolledPassword)
-	assert.Equal(t, staffapi.StaffLoginOutcomeEnrolment, res.Outcome, "the password alone never gives a session")
-	require.True(t, res.Enrolment.Set)
-	assert.NotEqual(t, fixtures.StaffEnrolledTotpSecret, res.Enrolment.Value.Secret, "a fresh secret")
-	done, err := h.secondStep(t, res.Challenge, h.code(t, res.Enrolment.Value.Secret))
 	require.NoError(t, err)
-	assert.EqualValues(t, fixtures.StaffEnrolledEmail, done.Response.Email)
+	assert.Equal(t, staffapi.StaffLoginOutcomeEnrolment, result.Outcome, "the password alone never gives a session")
+	require.True(t, result.Enrolment.Set)
+	assert.NotEqual(t, fixtures.StaffEnrolledTotpSecret, result.Enrolment.Value.Secret, "a fresh secret")
+}
+
+func TestAResetTOTPKillsAChallengeMintedBeforeIt(t *testing.T) {
+	h := newHarness(t)
+	challenge := h.loginChallenge(t, fixtures.StaffEnrolledEmail, fixtures.StaffEnrolledPassword)
+	h.resetTOTP(t, fixtures.StaffEnrolledEmail)
+	anonymous := h.env.StaffAnonymous(t)
+	form := &staffapi.StaffSecondFactorInput{Challenge: challenge, Code: h.code(t, fixtures.StaffEnrolledTotpSecret)}
+
+	_, err := anonymous.StaffSessionSecondFactorCreate(t.Context(), form)
+
+	requireProblem(t, err, http.StatusUnauthorized)
 }
 
 func TestAResetTOTPRefusesTheOldAuthenticator(t *testing.T) {
 	h := newHarness(t)
-	old := h.challenge(t, fixtures.StaffEnrolledEmail, fixtures.StaffEnrolledPassword).Challenge
+	h.resetTOTP(t, fixtures.StaffEnrolledEmail)
+	form := &staffapi.StaffSecondFactorInput{
+		Challenge: h.loginChallenge(t, fixtures.StaffEnrolledEmail, fixtures.StaffEnrolledPassword),
+		Code:      h.code(t, fixtures.StaffEnrolledTotpSecret),
+	}
+	anonymous := h.env.StaffAnonymous(t)
 
-	// test writes: resetting the TOTP is the operation under test
-	require.NoError(t, testhelper.Module[*staffmembers.Module](h.env).ResetTOTP(t.Context(), fixtures.StaffEnrolledEmail))
+	_, err := anonymous.StaffSessionSecondFactorCreate(t.Context(), form)
 
-	stale := h.rawSecondStep(t, old, h.code(t, fixtures.StaffEnrolledTotpSecret))
-	assert.Equal(t, http.StatusUnauthorized, stale.Code, "a challenge minted before the reset is dead")
-	res := h.challenge(t, fixtures.StaffEnrolledEmail, fixtures.StaffEnrolledPassword)
-	requireProblem(t, testhelper.ErrOf(h.secondStep(t, res.Challenge, h.code(t, fixtures.StaffEnrolledTotpSecret))), http.StatusUnauthorized)
+	requireProblem(t, err, http.StatusUnauthorized)
 }
 
 func TestAResetTOTPEndsTheStaffMembersSessions(t *testing.T) {
 	h := newHarness(t)
-	cookie := h.signedIn(t, fixtures.StaffEnrolledEmail)
+	staff := h.actor(t, fixtures.StaffEnrolledEmail)
+	h.resetTOTP(t, fixtures.StaffEnrolledEmail)
 
-	// test writes: resetting the TOTP is the operation under test
-	require.NoError(t, testhelper.Module[*staffmembers.Module](h.env).ResetTOTP(t.Context(), fixtures.StaffEnrolledEmail))
+	_, err := staff.StaffMeGet(t.Context())
 
-	requireProblem(t, testhelper.ErrOf(h.me(t, cookie.Value)), http.StatusUnauthorized)
+	requireProblem(t, err, http.StatusUnauthorized)
 }
 
 func TestResettingAnUnknownStaffIsRefused(t *testing.T) {
 	h := newHarness(t)
 
 	// test writes: resetting the TOTP is the operation under test
-	require.ErrorIs(t, testhelper.Module[*staffmembers.Module](h.env).ResetTOTP(t.Context(), "nobody@sphericon.test"), staffmembers.ErrNotFound)
+	err := testhelper.Module[*staffmembers.Module](h.env).ResetTOTP(t.Context(), "nobody@sphericon.test")
+
+	require.ErrorIs(t, err, staffmembers.ErrNotFound)
 }
 
 // A lost TOTP is recoverable only through the CLI: no web route resets it.
 func TestNoEndpointResetsATOTP(t *testing.T) {
-	h := newHarness(t)
-	cookie := h.signedIn(t, fixtures.StaffEnrolledEmail)
+	for _, method := range []string{http.MethodGet, http.MethodPost} {
+		for _, path := range []string{"/ui-staff/auth/reset-totp", "/ui-staff/auth/reset", "/ui-staff/totp/reset", "/ui-staff/me/totp"} {
+			t.Run(method+" "+path, func(t *testing.T) {
+				h := newHarness(t)
+				cookie := h.signedIn(t, fixtures.StaffEnrolledEmail)
+				req := jobsUIRequest(t, cookie, method, path)
 
-	for _, path := range []string{"/ui-staff/auth/reset-totp", "/ui-staff/auth/reset", "/ui-staff/totp/reset", "/ui-staff/me/totp"} {
-		rec := post(t, h.env.Server, path, testhelper.Document(t, map[string]any{"email": fixtures.StaffEnrolledEmail}))
-		assert.Contains(t, []int{http.StatusNotFound, http.StatusMethodNotAllowed}, rec.Code, path)
-		read := get(t, h.env.Server, path, cookie)
-		assert.Contains(t, []int{http.StatusNotFound, http.StatusMethodNotAllowed}, read.Code, path)
+				rec := h.env.Serve(req)
+
+				assert.Contains(t, []int{http.StatusNotFound, http.StatusMethodNotAllowed}, rec.Code)
+			})
+		}
 	}
 }

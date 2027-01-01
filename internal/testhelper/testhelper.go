@@ -438,6 +438,31 @@ func WithTelemetryStoredOff() Option {
 	}
 }
 
+// WithNoticeAcknowledged builds the Instance with the one-time notice already acknowledged at at, as a
+// Staff member left it before the test begins.
+func WithNoticeAcknowledged(at time.Time) Option {
+	return func(s *setup) {
+		s.instanceSeeds = append(s.instanceSeeds, func(txDB *sql.DB) error {
+			// raw sql: the Instance's one row is a shared fixture; an acknowledged notice would reach every test.
+			_, err := txDB.ExecContext(context.Background(), `UPDATE instance_state SET notice_acknowledged_at = $1 WHERE id = 1`, at)
+			return err
+		})
+	}
+}
+
+// WithActivityDestination builds the Instance with its activity going to the Workspace workspaceID, or
+// to none for 0, as a Staff member left it before the test begins (the fixture row selects
+// ActivityDestination).
+func WithActivityDestination(workspaceID int64) Option {
+	return func(s *setup) {
+		s.instanceSeeds = append(s.instanceSeeds, func(txDB *sql.DB) error {
+			// raw sql: the Instance's one row is a shared fixture; another choice would reach every test.
+			_, err := txDB.ExecContext(context.Background(), `UPDATE instance_state SET activity_workspace_id = NULLIF($1::bigint, 0) WHERE id = 1`, workspaceID)
+			return err
+		})
+	}
+}
+
 // WithSignUpOpen builds the Instance with its sign-up switch already opened by a Staff member
 // (ADR 0237), whatever the Mode defaults to. A test of the switch itself sets it through the Staff console.
 func WithSignUpOpen() Option {

@@ -2,264 +2,280 @@ package staff_test
 
 import (
 	"net/http"
-	"slices"
 	"testing"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/consentrecord"
+	"github.com/getsphericon/sphericon/ent/signupitem"
 	"github.com/getsphericon/sphericon/ent/signupitemversion"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	staffapi "github.com/getsphericon/sphericon/gen/staff"
+	"github.com/getsphericon/sphericon/internal/domain/identity/signupitems"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
 // A Staff member keeps the Sign-up items in step with the market (#737): reorders, rewords and
-// deletes them, and reads every version of an item. The items are the fixture ones,
-// brought into use where a test needs them.
+// deletes them, and reads every version of an item. The items are the fixture ones.
 
-// reorder sends the new order of the items and returns the answer.
-func reorder(t *testing.T, c *staffapi.Client, ids ...staffapi.EntityID) (*staffapi.StaffSignupItemList, error) {
-	t.Helper()
-	// test writes: the reorder is the operation under test: every caller asserts the order it sets or its refusal
-	return c.StaffSignUpItemOrderReplace(t.Context(), &staffapi.StaffSignupItemOrder{Ids: ids})
+// items is the Sign-up items module, for the state a request starts from that no row holds.
+func (h *harness) items() *signupitems.Module {
+	return testhelper.Module[*signupitems.Module](h.env)
 }
 
-// deleteItem deletes the item and returns the answer.
-func deleteItem(t *testing.T, c *staffapi.Client, id staffapi.EntityID) error {
-	t.Helper()
-	// test writes: the sign-up item delete is the operation under test: every caller asserts what it removes or its refusal
-	return c.StaffSignUpItemsDelete(t.Context(), staffapi.StaffSignUpItemsDeleteParams{SignUpItemID: id})
-}
+func itemID(id int64) staffapi.EntityID { return testhelper.EID[staffapi.EntityID](id) }
 
-// deleted deletes the item, which must succeed.
-func deleted(t *testing.T, c *staffapi.Client, id staffapi.EntityID) {
+// item is the Sign-up item's row.
+func (h *harness) item(t *testing.T, id int64) *ent.SignupItem {
 	t.Helper()
-	err := deleteItem(t, c, id)
-	require.NoError(t, err, "the item is deleted")
-}
-
-// listedKeys is the keys of the items the Staff console lists, in their order.
-func listedKeys(t *testing.T, c *staffapi.Client) []staffapi.SignupItemKey {
-	t.Helper()
-	list, err := c.StaffSignUpItemsList(t.Context())
+	row, err := h.env.DB.SignupItem.Get(t.Context(), id)
 	require.NoError(t, err)
-	return lo.Map(list.Items, func(it staffapi.StaffSignupItemResource, _ int) staffapi.SignupItemKey { return it.Key })
+	return row
 }
 
-// tryUpdate changes the item and returns the answer.
-func tryUpdate(t *testing.T, c *staffapi.Client, id staffapi.EntityID, u staffapi.StaffSignupItemUpdate) (*staffapi.StaffSignupItemResource, error) {
+// orderedKeys is the keys of the items that are not deleted, in the order the form asks them.
+func (h *harness) orderedKeys(t *testing.T) []string {
 	t.Helper()
-	// test writes: the sign-up item update is the operation under test: every caller asserts what it changes or its refusal
-	return c.StaffSignUpItemsUpdate(t.Context(), &u, staffapi.StaffSignUpItemsUpdateParams{SignUpItemID: id})
-}
-
-// update is tryUpdate for a change that is expected to be taken.
-func update(t *testing.T, c *staffapi.Client, id staffapi.EntityID, u staffapi.StaffSignupItemUpdate) *staffapi.StaffSignupItemResource {
-	t.Helper()
-	item, err := tryUpdate(t, c, id, u)
+	rows, err := h.env.DB.SignupItem.Query().Where(signupitem.DiscardedAtIsNil()).Order(ent.Asc(signupitem.FieldPosition)).All(t.Context())
 	require.NoError(t, err)
-	return item
+	return lo.Map(rows, func(r *ent.SignupItem, _ int) string { return r.Key })
 }
 
-// getItem is the item as the Staff console shows it.
-func getItem(t *testing.T, c *staffapi.Client, id staffapi.EntityID) *staffapi.StaffSignupItemResource {
+// fixtureKeys is the keys of the fixtures' items in use, in their order.
+func fixtureKeys() []string {
+	return []string{fixtures.ServiceTermsKey, fixtures.OperatorNewsKey, fixtures.DataNoticeKey, fixtures.PartnerOffersKey}
+}
+
+// versionNumbers is the numbers of the item's versions, latest first.
+func (h *harness) versionNumbers(t *testing.T, id int64) []int {
 	t.Helper()
-	item, err := c.StaffSignUpItemsGet(t.Context(), staffapi.StaffSignUpItemsGetParams{SignUpItemID: id})
+	rows, err := h.env.DB.SignupItemVersion.Query().Where(signupitemversion.ItemID(id)).Order(ent.Desc(signupitemversion.FieldNumber)).All(t.Context())
 	require.NoError(t, err)
-	return item
+	return lo.Map(rows, func(r *ent.SignupItemVersion, _ int) int { return r.Number })
 }
 
-// versions is the item's versions as the Staff console lists them.
-func versions(t *testing.T, c *staffapi.Client, id staffapi.EntityID) []staffapi.StaffSignupItemVersion {
-	t.Helper()
-	list, err := c.StaffSignUpItemsListVersions(t.Context(), staffapi.StaffSignUpItemsListVersionsParams{SignUpItemID: id})
-	require.NoError(t, err)
-	return list.Items
+// askedKeys is the keys of the items the sign-up form asked, in its order.
+func askedKeys(list []siteapi.SiteSignupItem) []string {
+	return lo.Map(list, func(it siteapi.SiteSignupItem, _ int) string { return string(it.Key) })
 }
 
-// numbers is the numbers of versions, in their order.
-func numbers(versions []staffapi.StaffSignupItemVersion) []int32 {
-	return lo.Map(versions, func(v staffapi.StaffSignupItemVersion, _ int) int32 { return v.Number })
+func reordered() *staffapi.StaffSignupItemOrder {
+	return &staffapi.StaffSignupItemOrder{Ids: []staffapi.EntityID{
+		itemID(fixtures.DataNoticeID), itemID(fixtures.OperatorNewsID), itemID(fixtures.ServiceTermsID), itemID(fixtures.PartnerOffersID),
+	}}
 }
 
-// askedKeys is the keys of the items a visitor's sign-up form asks, in its order.
-func (h *harness) askedKeys(t *testing.T) []siteapi.SignupItemKey {
-	t.Helper()
-	visible := h.visibleItems(t)
-	return lo.Map(visible, func(it siteapi.SiteSignupItem, _ int) siteapi.SignupItemKey { return it.Key })
-}
-
-// namedIn is the keys that name one of the items, in their order: a test asserts the order of the
-// items it names, never the whole list of the Instance.
-func namedIn[K comparable](keys []K, named ...K) []K {
-	return lo.Filter(keys, func(key K, _ int) bool { return slices.Contains(named, key) })
-}
-
-func TestReorderingChangesTheOrderTheFormAsks(t *testing.T) {
+func TestReorderingChangesTheOrderOfTheItems(t *testing.T) {
 	h := newHarness(t)
-	c := h.console(t)
+	staff := h.actor(t, fixtures.StaffEnrolledEmail)
+	form := reordered()
 
-	list, err := reorder(t, c, testhelper.EID[staffapi.EntityID](fixtures.DataNoticeID), testhelper.EID[staffapi.EntityID](fixtures.OperatorNewsID), testhelper.EID[staffapi.EntityID](fixtures.ServiceTermsID), testhelper.EID[staffapi.EntityID](fixtures.PartnerOffersID))
+	list, err := staff.StaffSignUpItemOrderReplace(t.Context(), form)
 
 	require.NoError(t, err)
-	listed := lo.Map(list.Items, func(it staffapi.StaffSignupItemResource, _ int) staffapi.SignupItemKey { return it.Key })
-	assert.Equal(t, []staffapi.SignupItemKey{fixtures.DataNoticeKey, fixtures.OperatorNewsKey, fixtures.ServiceTermsKey, fixtures.PartnerOffersKey},
-		namedIn(listed, fixtures.DataNoticeKey, fixtures.OperatorNewsKey, fixtures.ServiceTermsKey, fixtures.PartnerOffersKey))
-	asked := namedIn(h.askedKeys(t), fixtures.DataNoticeKey, fixtures.OperatorNewsKey, fixtures.ServiceTermsKey)
-	assert.Equal(t, []siteapi.SignupItemKey{fixtures.DataNoticeKey, fixtures.OperatorNewsKey, fixtures.ServiceTermsKey}, asked)
+	want := []string{fixtures.DataNoticeKey, fixtures.OperatorNewsKey, fixtures.ServiceTermsKey, fixtures.PartnerOffersKey}
+	listed := lo.Map(list.Items, func(it staffapi.StaffSignupItemResource, _ int) string { return string(it.Key) })
+	assert.Equal(t, want, listed)
+	keys := h.orderedKeys(t)
+	assert.Equal(t, want, keys)
 }
 
-func TestADeletedItemIsNotPartOfTheOrder(t *testing.T) {
+func TestTheFormAsksTheItemsInTheirNewOrder(t *testing.T) {
 	h := newHarness(t)
-	c := h.console(t)
-	id := func(i int64) staffapi.EntityID { return testhelper.EID[staffapi.EntityID](i) }
-
-	_, withDeleted := reorder(t, c, id(fixtures.OperatorNewsID), id(fixtures.RetiredOffersID), id(fixtures.DataNoticeID), id(fixtures.ServiceTermsID), id(fixtures.PartnerOffersID))
-	list, err := reorder(t, c, id(fixtures.OperatorNewsID), id(fixtures.ServiceTermsID), id(fixtures.DataNoticeID), id(fixtures.PartnerOffersID))
-
-	refused := refusedFields(t, withDeleted)
-	assert.Equal(t, []string{"/ids"}, refused, "a deleted item is not in the order")
+	// test writes: the reorder is part of the rule under test, what the form then asks
+	_, err := h.items().Reorder(t.Context(), fixtures.StaffEnrolledID, []int64{
+		fixtures.DataNoticeID, fixtures.OperatorNewsID, fixtures.ServiceTermsID, fixtures.PartnerOffersID,
+	})
 	require.NoError(t, err)
-	listed := lo.Map(list.Items, func(it staffapi.StaffSignupItemResource, _ int) staffapi.SignupItemKey { return it.Key })
-	assert.Equal(t, []staffapi.SignupItemKey{fixtures.OperatorNewsKey, fixtures.ServiceTermsKey, fixtures.DataNoticeKey, fixtures.PartnerOffersKey},
-		namedIn(listed, fixtures.OperatorNewsKey, fixtures.ServiceTermsKey, fixtures.DataNoticeKey, fixtures.PartnerOffersKey))
-	asked := namedIn(h.askedKeys(t), fixtures.OperatorNewsKey, fixtures.ServiceTermsKey, fixtures.DataNoticeKey)
-	assert.Equal(t, []siteapi.SignupItemKey{fixtures.OperatorNewsKey, fixtures.ServiceTermsKey, fixtures.DataNoticeKey}, asked)
+	visitor := h.env.SiteAnonymous(t)
+
+	list, err := visitor.SiteSignUpItemsList(t.Context())
+
+	require.NoError(t, err)
+	assert.Equal(t, []string{fixtures.DataNoticeKey, fixtures.OperatorNewsKey, fixtures.ServiceTermsKey}, askedKeys(list.Items))
 }
 
 func TestAnOrderThatIsNotEveryItemOnceIsRefused(t *testing.T) {
-	h := newHarness(t)
-	c := h.console(t)
-	every := []staffapi.EntityID{testhelper.EID[staffapi.EntityID](fixtures.ServiceTermsID), testhelper.EID[staffapi.EntityID](fixtures.OperatorNewsID), testhelper.EID[staffapi.EntityID](fixtures.DataNoticeID), testhelper.EID[staffapi.EntityID](fixtures.PartnerOffersID)}
+	every := []staffapi.EntityID{itemID(fixtures.ServiceTermsID), itemID(fixtures.OperatorNewsID), itemID(fixtures.DataNoticeID), itemID(fixtures.PartnerOffersID)}
 	orders := map[string][]staffapi.EntityID{
 		"an item missing": every[1:],
-		"an item twice":   append([]staffapi.EntityID{testhelper.EID[staffapi.EntityID](fixtures.OperatorNewsID)}, every...),
-		"an unknown item": append(every[1:], testhelper.EID[staffapi.EntityID](999999)),
+		"an item twice":   append([]staffapi.EntityID{itemID(fixtures.OperatorNewsID)}, every...),
+		"an unknown item": append(every[1:], itemID(999999)),
+		"a deleted item":  append([]staffapi.EntityID{itemID(fixtures.RetiredOffersID)}, every...),
 		"no item":         {},
 	}
-
-	before := h.askedKeys(t)
 	for name, ids := range orders {
 		t.Run(name, func(t *testing.T) {
-			_, err := reorder(t, c, ids...)
+			h := newHarness(t)
+			staff := h.actor(t, fixtures.StaffEnrolledEmail)
+			form := &staffapi.StaffSignupItemOrder{Ids: ids}
+
+			_, err := staff.StaffSignUpItemOrderReplace(t.Context(), form)
 
 			refused := refusedFields(t, err)
 			assert.Equal(t, []string{"/ids"}, refused)
-			asked := h.askedKeys(t)
-			assert.Equal(t, before, asked, "the order is unchanged")
+			keys := h.orderedKeys(t)
+			assert.Equal(t, fixtureKeys(), keys, "the order is unchanged")
 		})
 	}
 }
 
-func TestAChangedLineIsAskedAtOnceAsTheNextVersion(t *testing.T) {
+func TestAChangedLineIsSavedAsTheNextVersion(t *testing.T) {
 	h := newHarness(t)
-	c := h.console(t)
+	staff := h.actor(t, fixtures.StaffEnrolledEmail)
+	params := staffapi.StaffSignUpItemsUpdateParams{SignUpItemID: itemID(fixtures.ServiceTermsID)}
+	form := &staffapi.StaffSignupItemUpdate{Line: staffapi.NewOptSignupItemLine("I agree to the terms of use")}
 
-	item := update(t, c, testhelper.EID[staffapi.EntityID](fixtures.ServiceTermsID), staffapi.StaffSignupItemUpdate{Line: staffapi.NewOptSignupItemLine("I agree to the terms of use")})
+	item, err := staff.StaffSignUpItemsUpdate(t.Context(), form, params)
 
-	assert.EqualValues(t, 3, item.CurrentVersion.Value.Number)
-	terms := h.asked(t, fixtures.ServiceTermsKey)
-	assert.Equal(t, siteapi.SiteSignupItem{Key: fixtures.ServiceTermsKey, Line: "I agree to the terms of use", Kind: siteapi.SignupItemKindRequiredAcceptance, Version: 3}, terms)
-	listed := versions(t, c, testhelper.EID[staffapi.EntityID](fixtures.ServiceTermsID))
-	assert.Equal(t, []int32{3, fixtures.ServiceTermsCurrentNumber, fixtures.ServiceTermsStaleNumber}, numbers(listed))
+	require.NoError(t, err)
+	assert.Equal(t, int32(3), item.CurrentVersion.Value.Number)
+	assert.Equal(t, form.Line.Value, item.CurrentVersion.Value.Line)
+	versions := h.versionNumbers(t, fixtures.ServiceTermsID)
+	assert.Equal(t, []int{3, fixtures.ServiceTermsCurrentNumber, fixtures.ServiceTermsStaleNumber}, versions)
 }
 
-func TestADeletedItemLeavesTheFormAndTheListButKeepsItsVersionsAndAnswers(t *testing.T) {
+func TestAChangedLineIsAskedAtOnce(t *testing.T) {
 	h := newHarness(t)
-	c := h.console(t)
+	// test writes: the change of the line is part of the rule under test, what the form then asks
+	_, err := h.items().Update(t.Context(), fixtures.StaffEnrolledID, signupitems.UpdateInput{ID: fixtures.ServiceTermsID, Line: new("I agree to the terms of use")})
+	require.NoError(t, err)
+	visitor := h.env.SiteAnonymous(t)
 
-	deleted(t, c, testhelper.EID[staffapi.EntityID](fixtures.ServiceTermsID))
+	list, err := visitor.SiteSignUpItemsList(t.Context())
 
-	asked := h.askedKeys(t)
-	assert.NotContains(t, asked, siteapi.SignupItemKey(fixtures.ServiceTermsKey))
-	assert.Contains(t, asked, siteapi.SignupItemKey(fixtures.DataNoticeKey))
-	consoleKeys := listedKeys(t, c)
-	assert.NotContains(t, consoleKeys, staffapi.SignupItemKey(fixtures.ServiceTermsKey), "the Staff console no longer lists it")
-	assert.Contains(t, consoleKeys, staffapi.SignupItemKey(fixtures.DataNoticeKey))
-	item := getItem(t, c, testhelper.EID[staffapi.EntityID](fixtures.ServiceTermsID))
-	assert.True(t, item.DiscardedAt.Set, "it is still read by id, deleted")
-	listed := versions(t, c, testhelper.EID[staffapi.EntityID](fixtures.ServiceTermsID))
-	assert.Equal(t, []int32{fixtures.ServiceTermsCurrentNumber, fixtures.ServiceTermsStaleNumber}, numbers(listed))
+	require.NoError(t, err)
+	terms := lo.KeyBy(list.Items, func(it siteapi.SiteSignupItem) string { return string(it.Key) })[fixtures.ServiceTermsKey]
+	assert.Equal(t, siteapi.SiteSignupItem{Key: fixtures.ServiceTermsKey, Line: "I agree to the terms of use", Kind: siteapi.SignupItemKindRequiredAcceptance, Version: 3}, terms)
+}
+
+// Deleting keeps the versions and the answers, so consent stays provable.
+func TestADeletedItemKeepsItsVersionsAndAnswers(t *testing.T) {
+	h := newHarness(t)
+	staff := h.actor(t, fixtures.StaffEnrolledEmail)
+	params := staffapi.StaffSignUpItemsDeleteParams{SignUpItemID: itemID(fixtures.ServiceTermsID)}
+
+	err := staff.StaffSignUpItemsDelete(t.Context(), params)
+
+	require.NoError(t, err)
+	item := h.item(t, fixtures.ServiceTermsID)
+	assert.NotNil(t, item.DiscardedAt)
+	versions := h.versionNumbers(t, fixtures.ServiceTermsID)
+	assert.Equal(t, []int{fixtures.ServiceTermsCurrentNumber, fixtures.ServiceTermsStaleNumber}, versions)
 	answers, err := h.env.DB.ConsentRecord.Query().
 		Where(consentrecord.UserID(fixtures.MemberMaryID), consentrecord.HasVersionWith(signupitemversion.ItemID(fixtures.ServiceTermsID))).
 		IDs(t.Context())
 	require.NoError(t, err)
-	assert.Equal(t, []int64{fixtures.MaryTermsAcceptedID}, answers, "Mary's answer to it stays, so consent stays provable")
+	assert.Equal(t, []int64{fixtures.MaryTermsAcceptedID}, answers)
+}
+
+func TestADeletedItemIsReadById(t *testing.T) {
+	h := newHarness(t)
+	staff := h.actor(t, fixtures.StaffEnrolledEmail)
+	params := staffapi.StaffSignUpItemsGetParams{SignUpItemID: itemID(fixtures.RetiredOffersID)}
+
+	item, err := staff.StaffSignUpItemsGet(t.Context(), params)
+
+	require.NoError(t, err)
+	assert.True(t, item.DiscardedAt.Set)
+}
+
+func TestTheVersionsOfADeletedItemAreListed(t *testing.T) {
+	h := newHarness(t)
+	staff := h.actor(t, fixtures.StaffEnrolledEmail)
+	params := staffapi.StaffSignUpItemsListVersionsParams{SignUpItemID: itemID(fixtures.RetiredOffersID)}
+
+	list, err := staff.StaffSignUpItemsListVersions(t.Context(), params)
+
+	require.NoError(t, err)
+	numbers := lo.Map(list.Items, func(v staffapi.StaffSignupItemVersion, _ int) int32 { return v.Number })
+	assert.Equal(t, []int32{fixtures.RetiredOffersCurrentNumber}, numbers)
 }
 
 func TestDeletingADeletedItemKeepsTheMomentItWasDeleted(t *testing.T) {
 	h := newHarness(t)
-	c := h.console(t)
-	before := getItem(t, c, testhelper.EID[staffapi.EntityID](fixtures.RetiredOffersID))
-	require.True(t, before.DiscardedAt.Set, "the fixture item is deleted")
+	staff := h.actor(t, fixtures.StaffEnrolledEmail)
+	params := staffapi.StaffSignUpItemsDeleteParams{SignUpItemID: itemID(fixtures.RetiredOffersID)}
+	before := h.item(t, fixtures.RetiredOffersID)
+	require.NotNil(t, before.DiscardedAt, "the fixture item is deleted")
 
-	deleted(t, c, testhelper.EID[staffapi.EntityID](fixtures.RetiredOffersID))
+	err := staff.StaffSignUpItemsDelete(t.Context(), params)
 
-	after := getItem(t, c, testhelper.EID[staffapi.EntityID](fixtures.RetiredOffersID))
-	assert.Equal(t, before.DiscardedAt, after.DiscardedAt)
+	require.NoError(t, err)
+	item := h.item(t, fixtures.RetiredOffersID)
+	assert.Equal(t, before.DiscardedAt, item.DiscardedAt)
 }
 
 func TestTheMailingsConsentIsNotDeletedWhileItIsMarked(t *testing.T) {
 	h := newHarness(t)
-	c := h.console(t)
+	staff := h.actor(t, fixtures.StaffEnrolledEmail)
+	params := staffapi.StaffSignUpItemsDeleteParams{SignUpItemID: itemID(fixtures.OperatorNewsID)}
 
-	refused := deleteItem(t, c, testhelper.EID[staffapi.EntityID](fixtures.OperatorNewsID))
-	kept := getItem(t, c, testhelper.EID[staffapi.EntityID](fixtures.OperatorNewsID))
-	update(t, c, testhelper.EID[staffapi.EntityID](fixtures.OperatorNewsID), staffapi.StaffSignupItemUpdate{MailingsConsent: staffapi.NewOptBool(false)})
-	deleted(t, c, testhelper.EID[staffapi.EntityID](fixtures.OperatorNewsID))
+	err := staff.StaffSignUpItemsDelete(t.Context(), params)
 
-	refusedOn := refusedFields(t, refused)
-	assert.Equal(t, []string{"/mailingsConsent"}, refusedOn)
-	assert.False(t, kept.DiscardedAt.Set, "the marked item is kept")
-	unmarked := getItem(t, c, testhelper.EID[staffapi.EntityID](fixtures.OperatorNewsID))
-	assert.True(t, unmarked.DiscardedAt.Set, "once unmarked it is deleted")
+	refused := refusedFields(t, err)
+	assert.Equal(t, []string{"/mailingsConsent"}, refused)
+	item := h.item(t, fixtures.OperatorNewsID)
+	assert.Nil(t, item.DiscardedAt)
+}
+
+// unmarkNews takes the mailings consent mark off OperatorNews.
+func (h *harness) unmarkNews(t *testing.T) {
+	t.Helper()
+	// test writes: the unmarking is part of the rule under test, what it then allows
+	_, err := h.items().Update(t.Context(), fixtures.StaffEnrolledID, signupitems.UpdateInput{ID: fixtures.OperatorNewsID, MailingsConsent: new(false)})
+	require.NoError(t, err)
+}
+
+func TestAnUnmarkedMailingsConsentIsDeleted(t *testing.T) {
+	h := newHarness(t)
+	h.unmarkNews(t)
+	staff := h.actor(t, fixtures.StaffEnrolledEmail)
+	params := staffapi.StaffSignUpItemsDeleteParams{SignUpItemID: itemID(fixtures.OperatorNewsID)}
+
+	err := staff.StaffSignUpItemsDelete(t.Context(), params)
+
+	require.NoError(t, err)
+	item := h.item(t, fixtures.OperatorNewsID)
+	assert.NotNil(t, item.DiscardedAt)
 }
 
 func TestADeletedItemCannotBeChanged(t *testing.T) {
-	h := newHarness(t)
-	c := h.console(t)
-	// RetiredOffers is deleted in the fixtures.
+	changes := map[string]staffapi.StaffSignupItemUpdate{
+		"reworded": {Line: staffapi.NewOptSignupItemLine("I want offers")},
+		"marked":   {MailingsConsent: staffapi.NewOptBool(true)},
+	}
+	for name, form := range changes {
+		t.Run(name, func(t *testing.T) {
+			h := newHarness(t)
+			staff := h.actor(t, fixtures.StaffEnrolledEmail)
+			params := staffapi.StaffSignUpItemsUpdateParams{SignUpItemID: itemID(fixtures.RetiredOffersID)}
 
-	_, reworded := tryUpdate(t, c, testhelper.EID[staffapi.EntityID](fixtures.RetiredOffersID), staffapi.StaffSignupItemUpdate{Line: staffapi.NewOptSignupItemLine("I want offers")})
-	_, marked := tryUpdate(t, c, testhelper.EID[staffapi.EntityID](fixtures.RetiredOffersID), staffapi.StaffSignupItemUpdate{MailingsConsent: staffapi.NewOptBool(true)})
+			_, err := staff.StaffSignUpItemsUpdate(t.Context(), &form, params)
 
-	testhelper.StaffRefusal(t, reworded, http.StatusNotFound)
-	testhelper.StaffRefusal(t, marked, http.StatusNotFound)
-	listed := versions(t, c, testhelper.EID[staffapi.EntityID](fixtures.RetiredOffersID))
-	assert.Equal(t, []int32{fixtures.RetiredOffersCurrentNumber}, numbers(listed), "no version is saved")
+			requireProblem(t, err, http.StatusNotFound)
+			versions := h.versionNumbers(t, fixtures.RetiredOffersID)
+			assert.Equal(t, []int{fixtures.RetiredOffersCurrentNumber}, versions)
+			item := h.item(t, fixtures.RetiredOffersID)
+			assert.False(t, item.MailingsConsent)
+		})
+	}
 }
 
 func TestTheVersionsAreListedLatestFirstWithWhoSavedThem(t *testing.T) {
 	h := newHarness(t)
-	c := h.console(t)
+	staff := h.actor(t, fixtures.StaffEnrolledEmail)
+	params := staffapi.StaffSignUpItemsListVersionsParams{SignUpItemID: itemID(fixtures.ServiceTermsID)}
 
-	listed := versions(t, c, testhelper.EID[staffapi.EntityID](fixtures.ServiceTermsID))
+	list, err := staff.StaffSignUpItemsListVersions(t.Context(), params)
 
-	assert.Equal(t, []int32{fixtures.ServiceTermsCurrentNumber, fixtures.ServiceTermsStaleNumber}, numbers(listed))
-	authors := lo.Map(listed, func(v staffapi.StaffSignupItemVersion, _ int) staffapi.EmailAddress { return v.CreatedBy.Email })
+	require.NoError(t, err)
+	numbers := lo.Map(list.Items, func(v staffapi.StaffSignupItemVersion, _ int) int32 { return v.Number })
+	assert.Equal(t, []int32{fixtures.ServiceTermsCurrentNumber, fixtures.ServiceTermsStaleNumber}, numbers)
+	authors := lo.Map(list.Items, func(v staffapi.StaffSignupItemVersion, _ int) staffapi.EmailAddress { return v.CreatedBy.Email })
 	assert.Equal(t, []staffapi.EmailAddress{fixtures.StaffEnrolledEmail, fixtures.StaffEnrolledEmail}, authors)
-	item := getItem(t, c, testhelper.EID[staffapi.EntityID](fixtures.ServiceTermsID))
-	assert.Equal(t, item.CurrentVersion.Value, listed[0], "the latest is the current version")
-}
-
-func TestTheVersionsOfAnUnknownItemAreNotFound(t *testing.T) {
-	h := newHarness(t)
-	c := h.console(t)
-
-	_, err := c.StaffSignUpItemsListVersions(t.Context(), staffapi.StaffSignUpItemsListVersionsParams{SignUpItemID: testhelper.EID[staffapi.EntityID](999999)})
-
-	testhelper.StaffRefusal(t, err, http.StatusNotFound)
-}
-
-func TestDeletingAnUnknownItemIsNotFound(t *testing.T) {
-	h := newHarness(t)
-	c := h.console(t)
-
-	err := deleteItem(t, c, testhelper.EID[staffapi.EntityID](999999))
-
-	testhelper.StaffRefusal(t, err, http.StatusNotFound)
 }

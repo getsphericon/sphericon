@@ -10,10 +10,12 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
+	"github.com/getsphericon/sphericon/ent"
 	staffapi "github.com/getsphericon/sphericon/gen/staff"
 	"github.com/getsphericon/sphericon/internal/app"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/buildinfo"
+	"github.com/getsphericon/sphericon/internal/kernel/docslinks"
 	"github.com/getsphericon/sphericon/internal/telemetryschema"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -23,167 +25,159 @@ import (
 // (ADR 0032). Every test here runs on a self-hosted Instance without a License key unless it
 // says otherwise.
 
-func instanceState(t *testing.T, c *staffapi.Client) *staffapi.StaffInstanceState {
+// instanceState is the Instance's own row.
+func (h *harness) instanceState(t *testing.T) *ent.InstanceState {
 	t.Helper()
-	state, err := c.StaffInstanceGetState(t.Context())
+	row, err := h.env.DB.InstanceState.Get(t.Context(), 1)
 	require.NoError(t, err)
-	return state
-}
-
-func license(t *testing.T, c *staffapi.Client) *staffapi.StaffLicense {
-	t.Helper()
-	license, err := c.StaffInstanceGetLicense(t.Context())
-	require.NoError(t, err)
-	return license
-}
-
-func setTelemetry(t *testing.T, c *staffapi.Client, enabled bool) error {
-	t.Helper()
-	// test writes: the telemetry switch is the operation under test: every caller asserts what it sets or refuses
-	return c.StaffInstanceSetTelemetry(t.Context(), &staffapi.StaffInstanceTelemetryInput{Enabled: enabled})
+	return row
 }
 
 func TestTheTelemetryReportIsOnAndItsNoticeUnacknowledgedAtFirst(t *testing.T) {
 	h := newHarness(t)
+	staff := h.actor(t, fixtures.StaffEnrolledEmail)
 
-	state := instanceState(t, h.console(t))
+	state, err := staff.StaffInstanceGetState(t.Context())
 
+	require.NoError(t, err)
 	assert.True(t, state.Telemetry.Enabled)
 	assert.False(t, state.Telemetry.Locked)
 	assert.False(t, state.Telemetry.LockedBy.Set)
 	assert.False(t, state.NoticeAcknowledged)
-	assert.NotEmpty(t, state.TelemetrySchemaURL)
-	row, err := h.env.DB.InstanceState.Get(t.Context(), 1)
-	require.NoError(t, err)
+	assert.Equal(t, docslinks.TelemetrySchema, state.TelemetrySchemaURL)
+	row := h.instanceState(t)
 	assert.NotEmpty(t, row.InstanceID)
 	assert.True(t, row.TelemetryEnabled)
 }
 
-func TestAStaffMemberSwitchesTheTelemetryReportOffAndOn(t *testing.T) {
-	h := newHarness(t)
-	c := h.console(t)
-
-	err := setTelemetry(t, c, false)
-	require.NoError(t, err)
-	row, err := h.env.DB.InstanceState.Get(t.Context(), 1)
-	require.NoError(t, err)
-	assert.False(t, row.TelemetryEnabled)
-	switchedOff := instanceState(t, c)
-	assert.False(t, switchedOff.Telemetry.Enabled)
-	// test writes: the Telemetry setting has its own GET, the read the Staff console's switch takes
-	own, err := c.StaffInstanceGetTelemetry(t.Context())
-	require.NoError(t, err)
-	assert.Equal(t, switchedOff.Telemetry, *own, "the setting reads as the state carries it")
-
-	err = setTelemetry(t, c, true)
-	require.NoError(t, err)
-	switchedOn := instanceState(t, c)
-	assert.True(t, switchedOn.Telemetry.Enabled)
-}
-
-func TestAcknowledgingTheNoticeKeepsTheFirstTime(t *testing.T) {
-	h := newHarness(t)
-	first := h.clock.Now()
-
-	c := h.console(t)
-	err := c.StaffInstanceAcknowledgeNotice(t.Context())
-	require.NoError(t, err)
-	state := instanceState(t, c)
-	assert.True(t, state.NoticeAcknowledged)
-
-	// Two days on, past the first session: a Staff member signs in again and acknowledges again.
-	h.clock.Advance(48 * time.Hour)
-	err = h.console(t).StaffInstanceAcknowledgeNotice(t.Context())
-	require.NoError(t, err)
-	row, err := h.env.DB.InstanceState.Get(t.Context(), 1)
-	require.NoError(t, err)
-	require.NotNil(t, row.NoticeAcknowledgedAt)
-	assert.WithinDuration(t, first, *row.NoticeAcknowledgedAt, time.Millisecond)
-}
-
-func TestTheTelemetrySettingFollowsTheEnvironment(t *testing.T) {
-	yes, no := true, false
-	// The fixture Instance row stores the setting on.
-	storedOn := func(*testing.T, *harness, *staffapi.Client) {}
-	// Where the environment leaves the setting free, a stored off is saved through the Staff console.
-	storedOffByConsole := func(t *testing.T, _ *harness, c *staffapi.Client) {
-		t.Helper()
-		err := setTelemetry(t, c, false)
-		require.NoError(t, err)
-	}
-	// Under a lock the Staff console refuses a save, so the off is stored before the Instance starts.
-	storedOffBeforeTheLock := []testhelper.Option{testhelper.WithTelemetryStoredOff()}
-	tests := []struct {
-		name       string
-		telemetry  *bool
-		doNotTrack bool
-		stored     func(*testing.T, *harness, *staffapi.Client) // how the setting is stored before the check
-		opts       []testhelper.Option                          // the Instance the check starts from
-		enabled    bool
-		locked     bool
-		lockedBy   staffapi.StaffInstanceTelemetryLock
+// The write grant is enough: the member who switches it may not read the Instance.
+func TestAStaffMemberSwitchesTheTelemetryReport(t *testing.T) {
+	tests := map[string]struct {
+		opts    []testhelper.Option
+		enabled bool
 	}{
-		{name: "unset is on", stored: storedOn, enabled: true},
-		{name: "stored off", stored: storedOffByConsole, enabled: false},
-		{name: "stored on", stored: storedOn, enabled: true},
-		{name: "true is on and locked over a stored off", telemetry: &yes, stored: storedOn, opts: storedOffBeforeTheLock, enabled: true, locked: true, lockedBy: staffapi.StaffInstanceTelemetryLockEnvironment},
-		{name: "false is off and locked over a stored on", telemetry: &no, stored: storedOn, locked: true, lockedBy: staffapi.StaffInstanceTelemetryLockEnvironment},
-		{name: "do not track is off and locked", stored: storedOn, doNotTrack: true, locked: true, lockedBy: staffapi.StaffInstanceTelemetryLockDoNotTrack},
-		{name: "do not track never switches on, even over true", telemetry: &yes, doNotTrack: true, stored: storedOn, locked: true, lockedBy: staffapi.StaffInstanceTelemetryLockDoNotTrack},
-		{name: "false wins over do not track", stored: storedOn, telemetry: &no, doNotTrack: true, locked: true, lockedBy: staffapi.StaffInstanceTelemetryLockEnvironment},
+		"off": {enabled: false},
+		"on":  {opts: []testhelper.Option{testhelper.WithTelemetryStoredOff()}, enabled: true},
 	}
-	for _, tc := range tests {
-		t.Run(tc.name, func(t *testing.T) {
-			h := newHarness(t, append([]testhelper.Option{testhelper.WithConfig(func(c *config.Config) {
-				c.Telemetry = tc.telemetry
-				c.DoNotTrack = tc.doNotTrack
-			})}, tc.opts...)...)
-			c := h.console(t)
-			tc.stored(t, h, c)
+	for name, tc := range tests {
+		t.Run(name, func(t *testing.T) {
+			h := newHarness(t, tc.opts...)
+			staff := h.actor(t, fixtures.StaffSettingsWriterEmail)
+			form := &staffapi.StaffInstanceTelemetryInput{Enabled: tc.enabled}
 
-			state := instanceState(t, c)
+			err := staff.StaffInstanceSetTelemetry(t.Context(), form)
 
-			assert.Equal(t, tc.enabled, state.Telemetry.Enabled)
-			assert.Equal(t, tc.locked, state.Telemetry.Locked)
-			assert.Equal(t, tc.locked, state.Telemetry.LockedBy.Set)
-			assert.Equal(t, tc.lockedBy, state.Telemetry.LockedBy.Value)
+			require.NoError(t, err)
+			state := h.instanceState(t)
+			assert.Equal(t, tc.enabled, state.TelemetryEnabled)
 		})
 	}
 }
 
-// The saas Mode keeps the report off: the switch shows as locked and a change answers 409.
-func TestALockedSettingIsRefusedAndShownLocked(t *testing.T) {
-	h := newLicensedHarness(t, testhelper.WithMode(config.ModeSaaS))
-	c := h.console(t)
+// The setting has its own GET, the read the Staff console's switch takes.
+func TestTheTelemetrySettingHasItsOwnRead(t *testing.T) {
+	h := newHarness(t, testhelper.WithTelemetryStoredOff())
+	staff := h.actor(t, fixtures.StaffEnrolledEmail)
 
-	err := setTelemetry(t, c, true)
+	own, err := staff.StaffInstanceGetTelemetry(t.Context())
 
-	conflict := testhelper.StaffRefusal(t, err, http.StatusConflict, "expected a conflict")
-	assert.NotEmpty(t, conflict.Detail.Value)
-	state := instanceState(t, c)
-	assert.False(t, state.Telemetry.Enabled)
-	assert.True(t, state.Telemetry.Locked)
-	assert.Equal(t, staffapi.StaffInstanceTelemetryLockEnvironment, state.Telemetry.LockedBy.Value)
-	row, err := h.env.DB.InstanceState.Get(t.Context(), 1)
 	require.NoError(t, err)
-	assert.True(t, row.TelemetryEnabled, "the stored choice is untouched")
+	assert.Equal(t, staffapi.StaffInstanceTelemetry{Enabled: false}, *own)
+}
+
+func TestAcknowledgingTheNoticeStoresTheTime(t *testing.T) {
+	h := newHarness(t)
+	h.clock.Set(h.clock.Now().Truncate(time.Second))
+	staff := h.actor(t, fixtures.StaffEnrolledEmail)
+
+	err := staff.StaffInstanceAcknowledgeNotice(t.Context())
+
+	require.NoError(t, err)
+	at := h.instanceState(t).NoticeAcknowledgedAt
+	require.NotNil(t, at)
+	assert.True(t, at.Equal(h.clock.Now()))
+}
+
+func TestAcknowledgingTheNoticeKeepsTheFirstTime(t *testing.T) {
+	first := time.Date(2026, 3, 1, 12, 0, 0, 0, time.UTC)
+	h := newHarness(t, testhelper.WithNoticeAcknowledged(first))
+	staff := h.actor(t, fixtures.StaffEnrolledEmail)
+
+	err := staff.StaffInstanceAcknowledgeNotice(t.Context())
+
+	require.NoError(t, err)
+	at := h.instanceState(t).NoticeAcknowledgedAt
+	require.NotNil(t, at)
+	assert.True(t, at.Equal(first))
+}
+
+func TestTheStateShowsAnAcknowledgedNotice(t *testing.T) {
+	h := newHarness(t, testhelper.WithNoticeAcknowledged(time.Date(2026, 3, 1, 12, 0, 0, 0, time.UTC)))
+	staff := h.actor(t, fixtures.StaffEnrolledEmail)
+
+	state, err := staff.StaffInstanceGetState(t.Context())
+
+	require.NoError(t, err)
+	assert.True(t, state.NoticeAcknowledged)
+}
+
+// A locked report shows as off and says what locks it: the saas Mode as the environment, or
+// SPHERICON_DO_NOT_TRACK. Which one wins is instancestates.Effective's own test.
+func TestALockedSettingIsShownLocked(t *testing.T) {
+	instances := map[string]struct {
+		build    func(t *testing.T) *harness
+		lockedBy staffapi.StaffInstanceTelemetryLock
+	}{
+		"the saas Mode": {func(t *testing.T) *harness {
+			t.Helper()
+			return newLicensedHarness(t, testhelper.WithMode(config.ModeSaaS))
+		}, staffapi.StaffInstanceTelemetryLockEnvironment},
+		"do not track": {func(t *testing.T) *harness {
+			t.Helper()
+			return newHarness(t, testhelper.WithConfig(func(c *config.Config) { c.DoNotTrack = true }))
+		}, staffapi.StaffInstanceTelemetryLockDoNotTrack},
+	}
+	for name, tc := range instances {
+		t.Run(name, func(t *testing.T) {
+			h := tc.build(t)
+			staff := h.actor(t, fixtures.StaffEnrolledEmail)
+
+			state, err := staff.StaffInstanceGetState(t.Context())
+
+			require.NoError(t, err)
+			assert.False(t, state.Telemetry.Enabled)
+			assert.True(t, state.Telemetry.Locked)
+			assert.Equal(t, staffapi.NewOptStaffInstanceTelemetryLock(tc.lockedBy), state.Telemetry.LockedBy)
+		})
+	}
+}
+
+func TestALockedSettingIsRefused(t *testing.T) {
+	h := newLicensedHarness(t, testhelper.WithMode(config.ModeSaaS))
+	staff := h.actor(t, fixtures.StaffEnrolledEmail)
+	form := &staffapi.StaffInstanceTelemetryInput{Enabled: true}
+
+	err := staff.StaffInstanceSetTelemetry(t.Context(), form)
+
+	conflict := requireProblem(t, err, http.StatusConflict)
+	assert.Equal(t, "the environment decides the telemetry report; change it there", conflict.Detail.Value)
+	state := h.instanceState(t)
+	assert.True(t, state.TelemetryEnabled, "the stored choice is untouched")
 }
 
 func TestThePreviewIsTheValidReportAndWorksWithSendingOff(t *testing.T) {
 	h := newHarness(t, testhelper.WithConfig(func(c *config.Config) { c.DoNotTrack = true }))
-	c := h.console(t)
-	state := instanceState(t, c)
-	require.False(t, state.Telemetry.Enabled)
+	staff := h.actor(t, fixtures.StaffEnrolledEmail)
 
-	preview, err := c.StaffInstancePreviewTelemetryReport(t.Context())
+	preview, err := staff.StaffInstancePreviewTelemetryReport(t.Context())
 
 	require.NoError(t, err)
 	body, err := json.Marshal(preview)
 	require.NoError(t, err)
 	require.NoError(t, telemetryschema.Validate(body))
-	row, err := h.env.DB.InstanceState.Get(t.Context(), 1)
-	require.NoError(t, err)
-	assert.JSONEq(t, `"`+row.InstanceID+`"`, string(preview["instanceId"]))
+	state := h.instanceState(t)
+	want := testhelper.Document(t, state.InstanceID)
+	assert.JSONEq(t, want, string(preview["instanceId"]))
 }
 
 // The email figures are the exact counts of the 30 days before the Instance clock: on a clock in
@@ -191,11 +185,11 @@ func TestThePreviewIsTheValidReportAndWorksWithSendingOff(t *testing.T) {
 // one that ended Unconfirmed.
 func TestTheEmailFiguresAreExactAndKeepUnconfirmedApartFromAccepted(t *testing.T) {
 	h := newHarness(t)
-	c := h.console(t)
+	staff := h.actor(t, fixtures.StaffEnrolledEmail)
 	fixturesNow := h.env.FixturesNow()
 	h.clock.Set(time.Date(fixturesNow.Year(), fixturesNow.Month()-21, 5, 11, 0, 0, 0, time.UTC))
 
-	got, err := c.StaffInstanceGetEmailFigures(t.Context())
+	got, err := staff.StaffInstanceGetEmailFigures(t.Context())
 
 	require.NoError(t, err)
 	assert.Equal(t, staffapi.StaffInstanceEmailFigures{Accepted: 2, Unconfirmed: 1}, *got)
@@ -208,8 +202,11 @@ func TestTheConsoleShowsANewerRelease(t *testing.T) {
 		c.IsDev = false // the Release check never runs in a development or test environment
 	}))
 
-	state := instanceState(t, h.console(t))
+	staff := h.actor(t, fixtures.StaffEnrolledEmail)
 
+	state, err := staff.StaffInstanceGetState(t.Context())
+
+	require.NoError(t, err)
 	assert.Equal(t, "0.2.0", state.LatestRelease.Value)
 }
 
@@ -221,7 +218,12 @@ func TestTheConsoleNamesTheRunningBuildInEveryMode(t *testing.T) {
 			h := newLicensedHarness(t, testhelper.WithMode(mode),
 				testhelper.WithRunningBuild(buildinfo.Info{Version: "0.4.2", Commit: "abc1234", Date: "2026-10-18T10:00:00Z"}))
 
-			build := instanceState(t, h.console(t)).Build
+			staff := h.actor(t, fixtures.StaffEnrolledEmail)
+
+			state, err := staff.StaffInstanceGetState(t.Context())
+
+			require.NoError(t, err)
+			build := state.Build
 
 			assert.Equal(t, "0.4.2", build.Version)
 			assert.Equal(t, "abc1234", build.Commit.Value)
@@ -236,7 +238,12 @@ func TestTheConsoleNamesTheRunningBuildInEveryMode(t *testing.T) {
 func TestTheConsoleLeavesOutWhatTheBuildDoesNotKnow(t *testing.T) {
 	h := newHarness(t, testhelper.WithRunningBuild(buildinfo.Info{Version: "dev", Commit: "unknown", Date: "unknown"}))
 
-	build := instanceState(t, h.console(t)).Build
+	staff := h.actor(t, fixtures.StaffEnrolledEmail)
+
+	state, err := staff.StaffInstanceGetState(t.Context())
+
+	require.NoError(t, err)
+	build := state.Build
 
 	assert.Equal(t, "dev", build.Version)
 	assert.False(t, build.Commit.Set)
@@ -259,56 +266,86 @@ func lapsed(t *testing.T, expired time.Time) *harness {
 func TestTheConsoleShowsWhenTheLicenseKeyExpired(t *testing.T) {
 	expiredOn := time.Now().Add(-24 * time.Hour).Truncate(time.Second)
 	h := lapsed(t, expiredOn)
+	staff := h.actor(t, fixtures.StaffEnrolledEmail)
 
-	lic := license(t, h.console(t))
+	license, err := staff.StaffInstanceGetLicense(t.Context())
 
-	require.True(t, lic.ExpiredAt.Set)
-	assert.True(t, time.Time(lic.ExpiredAt.Value).Equal(expiredOn))
+	require.NoError(t, err)
+	require.True(t, license.ExpiredAt.Set)
+	assert.True(t, time.Time(license.ExpiredAt.Value).Equal(expiredOn))
 }
 
 func TestAValidLicenseKeyShowsNoLapse(t *testing.T) {
 	h := licensed(t)
+	staff := h.actor(t, fixtures.StaffEnrolledEmail)
 
-	lic := license(t, h.console(t))
+	license, err := staff.StaffInstanceGetLicense(t.Context())
 
-	assert.False(t, lic.ExpiredAt.Set)
+	require.NoError(t, err)
+	assert.False(t, license.ExpiredAt.Set)
 }
 
 // Which Enterprise sections the Staff console offers depends on the License, so every signed-in Staff
 // member reads it, whatever they may read of the Instance (ADR 0226).
 func TestAStaffMemberWithOnlyTheWorkspacesReadGrantReadsTheLicenseFeaturesInEffect(t *testing.T) {
 	h := licensed(t)
-	session := h.signedIn(t, fixtures.StaffWorkspacesReaderEmail)
-	c := h.env.StaffWithToken(t, session.Value)
+	staff := h.actor(t, fixtures.StaffWorkspacesReaderEmail)
 
-	requireProblem(t, testhelper.ErrOf(c.StaffInstanceGetState(t.Context())), http.StatusForbidden)
-	lic := license(t, c)
-	assert.Equal(t, []staffapi.StaffLicenseFeature{staffapi.StaffLicenseFeatureStaff}, lic.Features)
+	license, err := staff.StaffInstanceGetLicense(t.Context())
+
+	require.NoError(t, err)
+	assert.Equal(t, []staffapi.StaffLicenseFeature{staffapi.StaffLicenseFeatureStaff}, license.Features)
+}
+
+func TestAStaffMemberWithOnlyTheWorkspacesReadGrantDoesNotReadTheInstance(t *testing.T) {
+	h := licensed(t)
+	staff := h.actor(t, fixtures.StaffWorkspacesReaderEmail)
+
+	_, err := staff.StaffInstanceGetState(t.Context())
+
+	requireProblem(t, err, http.StatusForbidden)
 }
 
 func TestALapsedLicenseKeyListsNoLicenseFeatures(t *testing.T) {
 	h := lapsed(t, time.Now().Add(-24*time.Hour))
+	staff := h.actor(t, fixtures.StaffEnrolledEmail)
 
-	lic := license(t, h.console(t))
+	license, err := staff.StaffInstanceGetLicense(t.Context())
 
-	assert.Empty(t, lic.Features)
+	require.NoError(t, err)
+	assert.Empty(t, license.Features)
 }
 
 func TestTheLicenseNeedsASignedInStaffMember(t *testing.T) {
 	h := newHarness(t)
+	anonymous := h.env.StaffAnonymous(t)
 
-	requireProblem(t, testhelper.ErrOf(h.env.StaffAnonymous(t).StaffInstanceGetLicense(t.Context())), http.StatusUnauthorized)
+	_, err := anonymous.StaffInstanceGetLicense(t.Context())
+
+	requireProblem(t, err, http.StatusUnauthorized)
 }
 
 func TestTheInstanceSectionNeedsASignedInStaffMember(t *testing.T) {
-	h := newHarness(t)
-	c := h.env.StaffAnonymous(t)
+	calls := map[string]func(t *testing.T, c *staffapi.Client) error{
+		"the state": func(t *testing.T, c *staffapi.Client) error {
+			t.Helper()
+			return testhelper.ErrOf(c.StaffInstanceGetState(t.Context()))
+		},
+		"the notice": func(t *testing.T, c *staffapi.Client) error {
+			t.Helper()
+			return c.StaffInstanceAcknowledgeNotice(t.Context())
+		},
+	}
+	for name, call := range calls {
+		t.Run(name, func(t *testing.T) {
+			h := newHarness(t)
+			anonymous := h.env.StaffAnonymous(t)
 
-	_, err := c.StaffInstanceGetState(t.Context())
-	requireProblem(t, err, 401)
-	err = c.StaffInstanceAcknowledgeNotice(t.Context())
-	requireProblem(t, err, 401)
-	row, err := h.env.DB.InstanceState.Query().Only(t.Context())
-	require.NoError(t, err)
-	assert.Nil(t, row.NoticeAcknowledgedAt)
+			err := call(t, anonymous)
+
+			requireProblem(t, err, http.StatusUnauthorized)
+			state := h.instanceState(t)
+			assert.Nil(t, state.NoticeAcknowledgedAt)
+		})
+	}
 }
