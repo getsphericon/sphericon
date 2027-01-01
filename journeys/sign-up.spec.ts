@@ -1,15 +1,25 @@
 import { randomUUID } from 'node:crypto'
 
 import { expect, test } from '@playwright/test'
+import type { Page } from '@playwright/test'
 
 import { mailedLink } from './mail.ts'
+
+// The Workspace's page is open: its content, under the menu that names the Workspace. The name is read in that menu,
+// since the person's own address, in the account menu, holds the same domain.
+async function expectWorkspace(page: Page, name: string) {
+  await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible()
+  const menu = page.getByRole('button', { name: /^Workspace/ })
+  await expect(menu.getByText(name, { exact: true })).toBeVisible()
+}
 
 // A founder signs up, confirms the address from the mail, names the Organization, answers the survey
 // and reaches the first Workspace, which is still theirs after a fresh sign-in (ADR 0411).
 test('a founder signs up and reaches their first workspace', async ({ page, request, browser }) => {
   // A sign-up refuses a domain that accepts no mail, as the host's resolver reads it (ADR 0117). Any name
   // under localhost has an address there, which stands in for a mail exchanger.
-  const domain = `founder-${randomUUID().slice(0, 8)}.journeys.localhost`
+  // The first Workspace is named by it.
+  const domain = `founder-${randomUUID().slice(0, 8)}.localhost`
   const email = `ada@${domain}`
   const password = `journey-${randomUUID()}`
 
@@ -45,7 +55,7 @@ test('a founder signs up and reaches their first workspace', async ({ page, requ
 
   await test.step('reach the first workspace', async () => {
     await expect(page).toHaveURL(/\/workspaces\/\d+/)
-    await expect(page.getByText(domain).first()).toBeVisible()
+    await expectWorkspace(page, domain)
   })
 
   await test.step('sign in again in another browser', async () => {
@@ -56,6 +66,7 @@ test('a founder signs up and reaches their first workspace', async ({ page, requ
     await again.getByRole('textbox', { name: 'Password' }).fill(password)
     await again.getByRole('textbox', { name: 'Password' }).press('Enter')
     await expect(again).toHaveURL(new URL(page.url()).pathname)
+    await expectWorkspace(again, domain)
     await context.close()
   })
 })

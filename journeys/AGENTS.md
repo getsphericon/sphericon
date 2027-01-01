@@ -23,7 +23,7 @@ one to drop. A bug found in production gets a journey only when it passes the sa
 - The person does everything through the page. Nothing calls the API or the database to prepare or to check; the one
   other source is their mailbox (`mailedLink`, `mail.ts`), and a link is opened as it was mailed.
 - A run makes people and data of its own, with a random part in the name, and deletes nothing: it may run again on
-  the same database. An address is under `journeys.localhost`, since a sign-up refuses a domain without mail
+  the same database. An address is at a name under `localhost`, since a sign-up refuses a domain without mail
   (ADR 0117). This is an exception to review rule 10, as `e2e/` is (ADR 0024).
 - Elements are found by role and accessible name, in English. Waits are Playwright's own (`expect(locator)`,
   `expect.poll`), never a fixed pause.
@@ -38,7 +38,8 @@ In CI, `.github/workflows/journeys.yml` runs them on `main` after a change to th
 
 ## When it is red
 
-- A failed run keeps a trace for 7 days: `gh run download <run> -n journeys-traces`, then
+- A failure before the step "Run the journeys" is of the environment and has no trace: read the job's log.
+- A failed journey keeps a trace for 7 days: `gh run download <run> -n journeys-traces`, then
   `pnpm exec playwright show-trace <trace.zip>`. The page at the failure is in `error-context.md`, the servers' logs in
   the step "Print the stack's logs".
 - A break of the product is fixed in the product. The journey changes only when the path was changed on purpose.
