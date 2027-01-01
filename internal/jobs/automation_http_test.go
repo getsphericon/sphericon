@@ -27,6 +27,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
+	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 )
@@ -214,8 +215,8 @@ func TestHTTPStepContinuesAfterA2xxSigned(t *testing.T) {
 	require.NoError(t, h.attempt(h.worker(h.rcv.allow), runID, 1))
 
 	calls := h.rcv.received()
-	bodies := callBodies(calls)
-	require.Equal(t, []string{`{"email":"` + fixtures.ContactQuahogQuinnEmail + `"}`}, bodies)
+	bodies := decodedBodies(t, calls)
+	require.Equal(t, []map[string]any{{"email": fixtures.ContactQuahogQuinnEmail}}, bodies)
 	assert.Equal(t, "Bearer slack-demo-token", calls[0].header.Get("Authorization"))
 	wh, err := standardwebhooks.NewWebhook(webhookSecret)
 	require.NoError(t, err)
@@ -230,6 +231,25 @@ func TestHTTPStepContinuesAfterA2xxSigned(t *testing.T) {
 	nextJob := stepJob(t, h.TestEnv, runID, 1)
 	queued := queuedSteps(t, h.TestEnv)
 	assert.Equal(t, []map[string]any{nextJob}, queued, "and its next step is queued")
+}
+
+// The Instance works an HTTP step with its own workers: the Enrollment's step job parks it on the call,
+// and the call's job makes one signed request and goes on to the next step.
+func TestTheInstanceCallsAnHTTPStepAndGoesOn(t *testing.T) {
+	rcv := newHookReceiver(t)
+	env := testhelper.Setup(t, testhelper.Committed(), testhelper.WithWebhookReceiver(rcv.srv.URL))
+	queueStep(t, env, fixtures.AutomationRunQuahogHookSignedID)
+
+	env.PerformEnqueuedJobs(t, automations.RunStepArgs{}, automations.RunHTTPStepArgs{})
+
+	calls := rcv.received()
+	bodies := decodedBodies(t, calls)
+	require.Equal(t, []map[string]any{{"email": fixtures.ContactQuahogQuinnEmail}}, bodies)
+	wh, err := standardwebhooks.NewWebhook(webhookSecret)
+	require.NoError(t, err)
+	assert.NoError(t, wh.Verify([]byte(calls[0].body), calls[0].header))
+	tags := tagNames(t, env, fixtures.ContactQuahogQuinnID)
+	assert.Equal(t, []string{"notified"}, tags, "the step after the call ran")
 }
 
 // An HTTP step renders the Event that started the Enrollment as a Rule's http Action does (#752):
@@ -254,8 +274,8 @@ func TestHTTPStepWithoutASecretIsUnsigned(t *testing.T) {
 	require.NoError(t, h.attempt(h.worker(h.rcv.allow), runID, 1))
 
 	calls := h.rcv.received()
-	bodies := callBodies(calls)
-	require.Equal(t, []string{`{"ok":true}`}, bodies)
+	bodies := decodedBodies(t, calls)
+	require.Equal(t, []map[string]any{{"ok": true}}, bodies)
 	assert.Empty(t, calls[0].header.Get(standardwebhooks.HeaderWebhookSignature))
 	nextStep := h.StepIDAt(t, runID, 1)
 	assert.Equal(t, nextStep, h.run(runID).step)

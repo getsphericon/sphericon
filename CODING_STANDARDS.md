@@ -32,6 +32,12 @@ built, run and generated is in `AGENTS.md`; the vocabulary is in `GLOSSARY.md`.
   test of characters outside ASCII takes an accented Latin letter or a symbol (`é`, `bücher.example`, `☃`).
   A Go test reads that translation with `i18n.TIn(i18n.Spanish, …)`. `tests-are-in-english` and
   `go-tests-are-in-english` (ast-grep) refuse Cyrillic in the frontend's tests and in Go's.
+- **A test joins no URL by hand.** A request goes through the generated client; any other address comes from
+  `paths`, `pagelinks`, `sitelinks` or `apilinks` through `applink`, and a link in a message is read with
+  `testhelper.LinkTo` or `TextLinkTo`.
+- **A test joins no JSON by hand.** A request and an answer are the generated types; a body no contract describes
+  (a customer's HTTP template) is marshaled from a Go value or decoded before it is compared. Only a test of the
+  exact bytes compares a string.
 - **A test names the error it expects**: `ErrorIs` for a sentinel, `ErrorAs` for a type, `ErrorContains` for
   the words that tell this refusal from another. A bare `Error` passes on any failure, a broken fixture's
   too. Where any error is the fact (whatever a closed database answers), it carries `// weak assert: <why>`

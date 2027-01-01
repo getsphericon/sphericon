@@ -8391,6 +8391,10 @@ const (
 	ContactSqConfirmerRaeEmail = "rae@sqconfirmer.test"
 	// ContactSqConfirmerRaeID is from fixtures/contacts.
 	ContactSqConfirmerRaeID = 974035
+	// ContactSqConfirmerRefusedTrackingEmail is from fixtures/contacts.
+	ContactSqConfirmerRefusedTrackingEmail = "refused.tracking@sqconfirmer.test"
+	// ContactSqConfirmerRefusedTrackingID is from fixtures/contacts.
+	ContactSqConfirmerRefusedTrackingID = 974094
 	// ContactSqConfirmerUnverifiedEmail is from fixtures/contacts.
 	ContactSqConfirmerUnverifiedEmail = "unverified@sqconfirmer.test"
 	// ContactSqConfirmerUnverifiedID is from fixtures/contacts.
@@ -15841,10 +15845,18 @@ const (
 	OutboundMessageSqConfirmerErasedConfirmationID = 974090
 	// OutboundMessageSqConfirmerErasedPreferenceID is from fixtures/outbound_messages.
 	OutboundMessageSqConfirmerErasedPreferenceID = 974091
+	// OutboundMessageSqConfirmerLeftDestination is from fixtures/outbound_messages.
+	OutboundMessageSqConfirmerLeftDestination = "left@sqconfirmer.test"
+	// OutboundMessageSqConfirmerLeftID is from fixtures/outbound_messages.
+	OutboundMessageSqConfirmerLeftID = 974093
 	// OutboundMessageSqConfirmerOldAddressDestination is from fixtures/outbound_messages.
 	OutboundMessageSqConfirmerOldAddressDestination = "alice.before@sqconfirmer.example.com"
 	// OutboundMessageSqConfirmerOldAddressID is from fixtures/outbound_messages.
 	OutboundMessageSqConfirmerOldAddressID = 974092
+	// OutboundMessageSqConfirmerRefusedTrackingDestination is from fixtures/outbound_messages.
+	OutboundMessageSqConfirmerRefusedTrackingDestination = "refused.tracking@sqconfirmer.test"
+	// OutboundMessageSqConfirmerRefusedTrackingID is from fixtures/outbound_messages.
+	OutboundMessageSqConfirmerRefusedTrackingID = 974094
 	// OutboundMessageSqLinkIdTrackedDestination is from fixtures/outbound_messages.
 	OutboundMessageSqLinkIdTrackedDestination = "reader@sqlinkid.test"
 	// OutboundMessageSqLinkIdTrackedID is from fixtures/outbound_messages.

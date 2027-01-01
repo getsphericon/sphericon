@@ -2,16 +2,21 @@ package testhelper
 
 import (
 	"bytes"
+	"encoding/json"
 	"errors"
 	"io"
 	"net"
 	"net/mail"
+	"slices"
+	"strconv"
 	"sync"
 	"testing"
 	"time"
 
 	gosmtp "github.com/emersion/go-smtp"
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/require"
+	gomail "github.com/wneessen/go-mail"
 
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
 )
@@ -28,10 +33,12 @@ type MailSink struct {
 	messages []SunkMail
 }
 
-// SunkMail is one message the sink accepted: its envelope recipients and its headers.
+// SunkMail is one message the sink accepted: its envelope recipients, its headers and its decoded
+// bodies.
 type SunkMail struct {
-	Rcpt   []string
-	Header mail.Header
+	Rcpt       []string
+	Header     mail.Header
+	Text, HTML string
 }
 
 // NewMailSink starts a sink that stops when the test ends.
@@ -71,6 +78,24 @@ func (s *MailSink) Messages() []SunkMail {
 	return append([]SunkMail(nil), s.messages...)
 }
 
+// Account is the SMTP account of the sink, the settings a Connection to it holds.
+func (s *MailSink) Account() map[string]string {
+	return map[string]string{"host": s.Host, "port": strconv.Itoa(s.Port)}
+}
+
+// AccountJSON is Account as SPHERICON_SYSTEM_EMAIL_CREDENTIALS holds it.
+func (s *MailSink) AccountJSON(t *testing.T) string {
+	t.Helper()
+	account, err := json.Marshal(s.Account())
+	require.NoError(t, err)
+	return string(account)
+}
+
+// To returns what the sink has accepted for the envelope recipient address, in order.
+func (s *MailSink) To(address string) []SunkMail {
+	return lo.Filter(s.Messages(), func(m SunkMail, _ int) bool { return slices.Contains(m.Rcpt, address) })
+}
+
 // NewSession implements gosmtp.Backend.
 func (s *MailSink) NewSession(*gosmtp.Conn) (gosmtp.Session, error) {
 	return &sinkSession{sink: s}, nil
@@ -98,10 +123,31 @@ func (s *sinkSession) Data(r io.Reader) error {
 	if err != nil {
 		return err
 	}
+	text, html, err := bodiesOf(raw)
+	if err != nil {
+		return err
+	}
 	s.sink.mu.Lock()
-	s.sink.messages = append(s.sink.messages, SunkMail{Rcpt: s.rcpt, Header: msg.Header})
+	s.sink.messages = append(s.sink.messages, SunkMail{Rcpt: s.rcpt, Header: msg.Header, Text: text, HTML: html})
 	s.sink.mu.Unlock()
 	return nil
+}
+
+// bodiesOf decodes the text and HTML parts of a raw message, "" for a part it lacks.
+func bodiesOf(raw []byte) (text, html string, err error) {
+	parsed, err := gomail.EMLToMsgFromReader(bytes.NewReader(raw))
+	if err != nil {
+		return "", "", err
+	}
+	bodies := map[gomail.ContentType]string{}
+	for _, part := range parsed.GetParts() {
+		content, err := part.GetContent()
+		if err != nil {
+			return "", "", err
+		}
+		bodies[part.GetContentType()] = string(content)
+	}
+	return bodies[gomail.TypeTextPlain], bodies[gomail.TypeTextHTML], nil
 }
 
 func (s *sinkSession) Reset() { s.rcpt = nil }

@@ -2,8 +2,6 @@ package app_test
 
 import (
 	"context"
-	"fmt"
-	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -87,7 +85,7 @@ func TestSystemSMTPAndTestInboxWorkDuringAWorkspaceExecutorOutage(t *testing.T) 
 	cfg, err := config.Load(config.EnvTest)
 	require.NoError(t, err)
 	cfg.ProviderOptions = `{"smtp":{"allowPrivateHosts":true}}`
-	cfg.SystemEmailCredentials = fmt.Sprintf(`{"host":%q,"port":%q}`, relay.Host, strconv.Itoa(relay.Port))
+	cfg.SystemEmailCredentials = relay.AccountJSON(t)
 	cfg.SystemEmailProvider = providers.ID("smtp")
 	cfg.SystemEmailFrom = "system@example.com"
 
@@ -105,7 +103,7 @@ func TestSystemSMTPAndTestInboxWorkDuringAWorkspaceExecutorOutage(t *testing.T) 
 
 	workspace := messaging.ExecutorEmailSender{
 		Address: "workspace@example.com", Executor: do.MustInvoke[providerexecutor.Providers](injector),
-		Authorization: messaging.AccountAuthorization{Account: &v1.Account{ProviderId: sharedsmtp.ID, SettingsVersion: 1, Access: providerexec.ByCredentials(map[string]string{"host": relay.Host, "port": strconv.Itoa(relay.Port)})}},
+		Authorization: messaging.AccountAuthorization{Account: &v1.Account{ProviderId: sharedsmtp.ID, SettingsVersion: 1, Access: providerexec.ByCredentials(relay.Account())}},
 	}
 	msg := messaging.EmailMessage{To: "owner@example.com", Subject: "SMTP test", Text: "Hello", Unsigned: true}
 	_, err = workspace.Send(t.Context(), msg)

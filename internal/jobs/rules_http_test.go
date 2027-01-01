@@ -122,6 +122,24 @@ func TestAnHTTPActionIsPendingWhileTheActionsAfterItRun(t *testing.T) {
 	assert.Equal(t, []map[string]any{{"firing_id": float64(fixtures.RuleFiringQuahogHookToRunID), "index": float64(0), jobkind.WorkspaceArg: float64(fixtures.QuahogID)}}, httpJobs)
 }
 
+// The Instance works a Rule's HTTP Action with its own workers, from the Actions of a Firing to the call's
+// recorded result.
+func TestTheInstanceCallsTheHTTPActionOfAFiring(t *testing.T) {
+	rcv := newHookReceiver(t)
+	env := testhelper.Setup(t, testhelper.Committed(), testhelper.WithWebhookReceiver(rcv.srv.URL))
+	env.EnqueueJob(t, rules.ActionsArgs{WorkspaceID: fixtures.QuahogID, FiringID: fixtures.RuleFiringQuahogHookToRunID})
+
+	env.PerformEnqueuedJobs(t, rules.ActionsArgs{}, rules.HTTPArgs{})
+
+	calls := rcv.received()
+	ids := callIDs(calls)
+	require.Equal(t, []string{fmt.Sprintf("rule_%d_%s", fixtures.RuleFiringQuahogHookToRunID, quahogHookActionID)}, ids)
+	assert.Equal(t, "Bearer hunter2", calls[0].header.Get("Authorization"))
+	f := env.Unscoped.RuleFiring.GetX(t.Context(), fixtures.RuleFiringQuahogHookToRunID)
+	assert.Equal(t, []ruleaction.Outcome{ruleaction.Succeeded, ruleaction.Succeeded}, resultOutcomes(f.Results))
+	assert.NotNil(t, f.CompletedAt)
+}
+
 func TestAnHTTPActionPostsTheContactAndTheEventAndFinishesTheFiring(t *testing.T) {
 	env := testhelper.Setup(t)
 	// The body puts in the Contact's email, the Event's action, its plan and a property it lacks.
@@ -131,7 +149,8 @@ func TestAnHTTPActionPostsTheContactAndTheEventAndFinishesTheFiring(t *testing.T
 
 	calls := h.rcv.received()
 	require.Equal(t, []string{h.callID()}, callIDs(calls))
-	assert.JSONEq(t, `{"email":"`+fixtures.ContactQuahogQuinnEmail+`","event":"rule_http","plan":"pro \"plus\"","missing":"[]"}`, calls[0].body)
+	bodies := decodedBodies(t, calls)
+	assert.Equal(t, []map[string]any{{"email": fixtures.ContactQuahogQuinnEmail, "event": "rule_http", "plan": `pro "plus"`, "missing": "[]"}}, bodies)
 	assert.Equal(t, "Bearer hunter2", calls[0].header.Get("Authorization"))
 	assert.NotEmpty(t, calls[0].header.Get(standardwebhooks.HeaderWebhookSignature), "a secret signs the call")
 	f := h.reload()
