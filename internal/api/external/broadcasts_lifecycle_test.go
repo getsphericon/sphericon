@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -266,7 +267,8 @@ func TestExternalBroadcastLifecycleOfAnotherChannelIsNotFound(t *testing.T) {
 					env := testhelper.Setup(t)
 					bearer := env.ScopedBearer(t, broadcastWrite...)
 					id := channelDraftFixtures[channel]
-					url := applink.At(paths.API, other+"-broadcasts", strconv.FormatInt(id, 10), request.action).String()
+					// The read has no action, and an empty one would add a slash the router does not take.
+					url := applink.At(paths.API, lo.Compact([]string{other + "-broadcasts", strconv.FormatInt(id, 10), request.action})...).String()
 					headers := map[string]string{"Content-Type": jsonType, "If-Match": testhelper.ETag(1)}
 					before := storedBroadcast(t, env, id).String()
 

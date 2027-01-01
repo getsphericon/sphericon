@@ -408,7 +408,6 @@ func TestExternalALoadOfAdSpendIsNotUndone(t *testing.T) {
 func TestExternalAdSpendIsListedNewestDayFirst(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := spendlabClient(t, env)
-	loaded := env.Unscoped.AdSpend.GetX(t.Context(), fixtures.AdSpendSpendlabBrandSecondDayID)
 	day := spendDay(t, "2026-03-02")
 
 	page, err := c.AdSpendList(t.Context(), externalapi.AdSpendListParams{})
@@ -420,11 +419,16 @@ func TestExternalAdSpendIsListedNewestDayFirst(t *testing.T) {
 		entityIDString(fixtures.AdSpendSpendlabTwinTwoID), entityIDString(fixtures.AdSpendSpendlabTwinOneID),
 		entityIDString(fixtures.AdSpendSpendlabBrandFirstDayID),
 	}, ids)
+	// The decoded times carry the machine's zone: both sides are compared in UTC.
+	first := page.Items[0]
+	first.CreatedAt = externalapi.Timestamp(time.Time(first.CreatedAt).UTC())
+	first.UpdatedAt = externalapi.Timestamp(time.Time(first.UpdatedAt).UTC())
+	stamped := externalapi.Timestamp(time.Date(2026, time.March, 4, 0, 0, 0, 0, time.UTC))
 	assert.Equal(t, externalapi.AdSpendResource{
 		ID: entityIDString(fixtures.AdSpendSpendlabBrandSecondDayID), Origin: externalapi.AdSpendOriginAPI,
 		AccountID: externalapi.NewNilString("123-456-7890"), CampaignID: externalapi.NewNilString("17"),
 		CampaignName: externalapi.NewNilString("Brand"), Day: day, Currency: "USD", Spend: "11.00",
 		Impressions: externalapi.NewNilInt64(100), Clicks: externalapi.NewNilInt64(5),
-		CreatedAt: externalapi.Timestamp(loaded.CreatedAt.Local()), UpdatedAt: externalapi.Timestamp(loaded.UpdatedAt.Local()),
-	}, page.Items[0])
+		CreatedAt: stamped, UpdatedAt: stamped,
+	}, first)
 }

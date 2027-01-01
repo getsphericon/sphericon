@@ -76,7 +76,7 @@ func TestExternalDraftOfAnArchivedSegmentIsNotScheduled(t *testing.T) {
 	_, err := c.EmailBroadcastsSchedule(t.Context(), form, params)
 
 	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
-	named, err := env.Unscoped.Segment.Get(t.Context(), 3400001)
+	named, err := env.Unscoped.Segment.Get(t.Context(), fixtures.SegmentStagedArchivedID)
 	require.NoError(t, err)
 	assert.Contains(t, refused.Detail.Value, named.Name)
 	stored, err := env.Unscoped.Broadcast.Get(t.Context(), fixtures.BroadcastStagedDraftArchivedSegmentID)

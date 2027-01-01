@@ -52,7 +52,7 @@ func TestExternalTemplatesList(t *testing.T) {
 	require.NoError(t, err)
 	listed := templateSummaryIDs(page.Items)
 	assert.ElementsMatch(t, []externalapi.EntityID{
-		entityIDString(fixtures.TemplateWelcomeID), entityIDString(2), entityIDString(fixtures.TemplateReceiptID),
+		entityIDString(fixtures.TemplateWelcomeID), entityIDString(fixtures.TemplateWeeklyDigestID), entityIDString(fixtures.TemplateReceiptID),
 		entityIDString(fixtures.TemplateAuthoredID), entityIDString(fixtures.TemplateWithVariablesID),
 		entityIDString(fixtures.TemplateBrokenSubjectID), entityIDString(fixtures.TemplateWithLinkID),
 		entityIDString(fixtures.TemplateReviewHostsID),

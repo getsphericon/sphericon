@@ -26895,6 +26895,12 @@ const (
 	TemplateWarnedName = "Warned"
 	// TemplateWarnedSubject is from fixtures/email_templates.
 	TemplateWarnedSubject = "Hi"
+	// TemplateWeeklyDigestID is from fixtures/email_templates.
+	TemplateWeeklyDigestID = 2
+	// TemplateWeeklyDigestName is from fixtures/email_templates.
+	TemplateWeeklyDigestName = "Weekly digest"
+	// TemplateWeeklyDigestSubject is from fixtures/email_templates.
+	TemplateWeeklyDigestSubject = "Your weekly learning digest"
 	// TemplateWeeklyReceiptID is from fixtures/email_templates.
 	TemplateWeeklyReceiptID = 3201100
 	// TemplateWeeklyReceiptName is from fixtures/email_templates.

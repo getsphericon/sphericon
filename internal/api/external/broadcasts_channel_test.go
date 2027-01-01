@@ -58,13 +58,13 @@ func TestExternalBroadcastRefusesAnIntegrationOfAnotherChannel(t *testing.T) {
 func TestExternalBroadcastsListFiltersByChannel(t *testing.T) {
 	for name, tc := range map[string]struct {
 		filter externalapi.OptBroadcastChannel
-		names  []string
+		ids    []int64
 	}{
 		"the Telegram posts": {externalapi.NewOptBroadcastChannel(externalapi.BroadcastChannelTelegram),
-			[]string{fixtures.BroadcastTelegramDraftName, fixtures.BroadcastTelegramTooLongDraftName, fixtures.BroadcastTelegramAtLimitDraftName}},
+			[]int64{fixtures.BroadcastTelegramDraftID, fixtures.BroadcastTelegramTooLongDraftID, fixtures.BroadcastTelegramAtLimitDraftID}},
 		"the SMS Broadcasts": {externalapi.NewOptBroadcastChannel(externalapi.BroadcastChannelSMS),
-			[]string{fixtures.BroadcastSmsDraftName, fixtures.BroadcastSmsBlankDraftName, fixtures.BroadcastSmsSentName}},
-		"the WhatsApp Broadcasts": {externalapi.NewOptBroadcastChannel(externalapi.BroadcastChannelWhatsapp), []string{fixtures.BroadcastWhatsAppDraftName}},
+			[]int64{fixtures.BroadcastSmsDraftID, fixtures.BroadcastSmsBlankDraftID, fixtures.BroadcastSmsSentID}},
+		"the WhatsApp Broadcasts": {externalapi.NewOptBroadcastChannel(externalapi.BroadcastChannelWhatsapp), []int64{fixtures.BroadcastWhatsAppDraftID}},
 	} {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
@@ -74,8 +74,8 @@ func TestExternalBroadcastsListFiltersByChannel(t *testing.T) {
 			page, err := c.BroadcastsList(t.Context(), params)
 
 			require.NoError(t, err)
-			names := lo.Map(page.Items, func(b externalapi.BroadcastSummary, _ int) string { return b.Name })
-			assert.ElementsMatch(t, tc.names, names)
+			ids := lo.Map(page.Items, func(b externalapi.BroadcastSummary, _ int) int64 { return testhelper.Key(b.ID) })
+			assert.ElementsMatch(t, tc.ids, ids)
 		})
 	}
 }

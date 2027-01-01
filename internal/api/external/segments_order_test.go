@@ -100,13 +100,17 @@ func TestExternalARuleOnOrderCompletedFiresOnceForEachEventAndRecordsItsFiring(t
 
 	require.NoError(t, err)
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{}, jobs.EvaluateRulesArgs{}, rules.ActionsArgs{})
+	sent := lo.FilterMap(env.StoredEvents(t, "Order Completed"), func(row *ent.Event, _ int) (string, bool) { return lo.FromPtr(row.SourceID), row.SourceID != nil })
+	first := env.Unscoped.RuleFiring.Query().Where(rulefiring.RuleID(fixtures.RuleEveryOrderID)).Order(ent.Asc(rulefiring.FieldID)).AllX(t.Context())
+	firedFirst := lo.Map(first, func(row *ent.RuleFiring, _ int) string { return row.SourceID })
+	require.ElementsMatch(t, sent, firedFirst)
+
 	env.RetryJobs(t, jobs.OrderEventArgs{}, jobs.EvaluateRulesArgs{})
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{}, jobs.EvaluateRulesArgs{}, rules.ActionsArgs{})
-	sent := lo.FilterMap(env.StoredEvents(t, "Order Completed"), func(row *ent.Event, _ int) (string, bool) { return lo.FromPtr(row.SourceID), row.SourceID != nil })
 	firings, err := env.Unscoped.RuleFiring.Query().Where(rulefiring.RuleID(fixtures.RuleEveryOrderID)).All(t.Context())
 	require.NoError(t, err)
 	bySource := lo.Map(firings, func(row *ent.RuleFiring, _ int) string { return row.SourceID })
-	assert.ElementsMatch(t, sent, bySource)
+	assert.ElementsMatch(t, firedFirst, bySource)
 	of := lo.Map(firings, func(row *ent.RuleFiring, _ int) int64 { return row.ContactID })
 	assert.ElementsMatch(t, []int64{fixtures.ContactRebuyZedID, fixtures.ContactRebuyPatID}, of)
 }

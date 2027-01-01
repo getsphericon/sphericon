@@ -1,7 +1,7 @@
 package external_test
 
 import (
-	"net/http"
+	"context"
 	"testing"
 
 	"github.com/samber/lo"
@@ -12,8 +12,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/kernel/applink"
-	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -47,28 +45,103 @@ func TestExternalBroadcastListNamesTheChannelWithoutContent(t *testing.T) {
 	}
 }
 
-// summaryAddress is the address of the Broadcast id at its Channel's resource, at action.
-func summaryAddress(t *testing.T, env *testhelper.TestEnv, id int64, action ...string) string {
-	t.Helper()
-	channel := string(storedBroadcast(t, env, id).Channel)
-	return applink.At(paths.API, append([]string{channel + "-broadcasts", testhelper.ID(id)}, action...)...).String()
+// channelDraft is one draft of Acme with the operations of its Channel's own address (ADR 0344).
+type channelDraft struct {
+	id         int64
+	read       func(context.Context, *externalapi.Client) (channel string, variants any, err error)
+	setSegment func(context.Context, *externalapi.Client, *externalapi.SetBroadcastSegmentInput) (*externalapi.BroadcastSummaryHeaders, error)
+	review     func(context.Context, *externalapi.Client) (*externalapi.BroadcastReview, error)
+}
+
+// channelDrafts are summaryChannelDrafts by Channel.
+func channelDrafts() map[string]channelDraft {
+	email, sms := entityIDString(fixtures.BroadcastDraftID), entityIDString(fixtures.BroadcastSmsDraftID)
+	telegram, whatsapp := entityIDString(fixtures.BroadcastTelegramDraftID), entityIDString(fixtures.BroadcastWhatsAppDraftID)
+	return map[string]channelDraft{
+		"email": {
+			id: fixtures.BroadcastDraftID,
+			read: func(ctx context.Context, c *externalapi.Client) (string, any, error) {
+				got, err := c.EmailBroadcastsGet(ctx, externalapi.EmailBroadcastsGetParams{BroadcastID: email})
+				if err != nil {
+					return "", nil, err
+				}
+				return string(got.Response.Channel), got.Response.Variants, nil
+			},
+			setSegment: func(ctx context.Context, c *externalapi.Client, in *externalapi.SetBroadcastSegmentInput) (*externalapi.BroadcastSummaryHeaders, error) {
+				// test writes: the change of the audience is the operation under test
+				return c.EmailBroadcastsSetSegment(ctx, in, externalapi.EmailBroadcastsSetSegmentParams{IfMatch: testhelper.ETag(1), BroadcastID: email})
+			},
+			review: func(ctx context.Context, c *externalapi.Client) (*externalapi.BroadcastReview, error) {
+				return c.EmailBroadcastsReview(ctx, externalapi.EmailBroadcastsReviewParams{BroadcastID: email})
+			},
+		},
+		"sms": {
+			id: fixtures.BroadcastSmsDraftID,
+			read: func(ctx context.Context, c *externalapi.Client) (string, any, error) {
+				got, err := c.SMSBroadcastsGet(ctx, externalapi.SMSBroadcastsGetParams{BroadcastID: sms})
+				if err != nil {
+					return "", nil, err
+				}
+				return string(got.Response.Channel), got.Response.Variants, nil
+			},
+			setSegment: func(ctx context.Context, c *externalapi.Client, in *externalapi.SetBroadcastSegmentInput) (*externalapi.BroadcastSummaryHeaders, error) {
+				// test writes: the change of the audience is the operation under test
+				return c.SMSBroadcastsSetSegment(ctx, in, externalapi.SMSBroadcastsSetSegmentParams{IfMatch: testhelper.ETag(1), BroadcastID: sms})
+			},
+			review: func(ctx context.Context, c *externalapi.Client) (*externalapi.BroadcastReview, error) {
+				return c.SMSBroadcastsReview(ctx, externalapi.SMSBroadcastsReviewParams{BroadcastID: sms})
+			},
+		},
+		"telegram": {
+			id: fixtures.BroadcastTelegramDraftID,
+			read: func(ctx context.Context, c *externalapi.Client) (string, any, error) {
+				got, err := c.TelegramBroadcastsGet(ctx, externalapi.TelegramBroadcastsGetParams{BroadcastID: telegram})
+				if err != nil {
+					return "", nil, err
+				}
+				return string(got.Response.Channel), got.Response.Variants, nil
+			},
+			setSegment: func(ctx context.Context, c *externalapi.Client, in *externalapi.SetBroadcastSegmentInput) (*externalapi.BroadcastSummaryHeaders, error) {
+				// test writes: the change of the audience is the operation under test
+				return c.TelegramBroadcastsSetSegment(ctx, in, externalapi.TelegramBroadcastsSetSegmentParams{IfMatch: testhelper.ETag(1), BroadcastID: telegram})
+			},
+			review: func(ctx context.Context, c *externalapi.Client) (*externalapi.BroadcastReview, error) {
+				return c.TelegramBroadcastsReview(ctx, externalapi.TelegramBroadcastsReviewParams{BroadcastID: telegram})
+			},
+		},
+		"whatsapp": {
+			id: fixtures.BroadcastWhatsAppDraftID,
+			read: func(ctx context.Context, c *externalapi.Client) (string, any, error) {
+				got, err := c.WhatsappBroadcastsGet(ctx, externalapi.WhatsappBroadcastsGetParams{BroadcastID: whatsapp})
+				if err != nil {
+					return "", nil, err
+				}
+				return string(got.Response.Channel), got.Response.Variants, nil
+			},
+			setSegment: func(ctx context.Context, c *externalapi.Client, in *externalapi.SetBroadcastSegmentInput) (*externalapi.BroadcastSummaryHeaders, error) {
+				// test writes: the change of the audience is the operation under test
+				return c.WhatsappBroadcastsSetSegment(ctx, in, externalapi.WhatsappBroadcastsSetSegmentParams{IfMatch: testhelper.ETag(1), BroadcastID: whatsapp})
+			},
+			review: func(ctx context.Context, c *externalapi.Client) (*externalapi.BroadcastReview, error) {
+				return c.WhatsappBroadcastsReview(ctx, externalapi.WhatsappBroadcastsReviewParams{BroadcastID: whatsapp})
+			},
+		},
+	}
 }
 
 // The read at the Channel's own address has the content and names the Channel.
 func TestExternalBroadcastReadAtItsChannelsAddressHasTheContent(t *testing.T) {
-	for _, id := range summaryChannelDrafts {
-		t.Run(testhelper.ID(id), func(t *testing.T) {
+	for name, draft := range channelDrafts() {
+		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
-			bearer := env.ScopedBearer(t, authorScopes...)
-			url := summaryAddress(t, env, id)
+			c := env.ExternalScoped(t, authorScopes...)
 
-			rec := send(t, env, bearer, http.MethodGet, url, "", nil)
+			channel, variants, err := draft.read(t.Context(), c)
 
-			require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
-			body := bodyOf(t, rec)
-			stored := storedBroadcast(t, env, id)
-			assert.Equal(t, string(stored.Channel), body["channel"])
-			assert.NotEmpty(t, body["variants"])
+			require.NoError(t, err)
+			stored := storedBroadcast(t, env, draft.id)
+			assert.Equal(t, string(stored.Channel), channel)
+			assert.NotEmpty(t, variants)
 		})
 	}
 }
@@ -76,37 +149,32 @@ func TestExternalBroadcastReadAtItsChannelsAddressHasTheContent(t *testing.T) {
 // The review and the Segment work on a Broadcast of every Channel, each at its Channel's own address
 // (ADR 0344).
 func TestExternalBroadcastSegmentIsSetOnEveryChannel(t *testing.T) {
-	for _, id := range summaryChannelDrafts {
-		t.Run(testhelper.ID(id), func(t *testing.T) {
+	for name, draft := range channelDrafts() {
+		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
-			bearer := env.ScopedBearer(t, authorScopes...)
-			url := summaryAddress(t, env, id, "segment")
-			body := testhelper.JSONOf(t, &externalapi.SetBroadcastSegmentInput{SegmentID: proSegment})
-			headers := map[string]string{"Content-Type": jsonType, "If-Match": testhelper.ETag(1)}
+			c := env.ExternalScoped(t, authorScopes...)
 
-			rec := send(t, env, bearer, http.MethodPut, url, body, headers)
+			changed, err := draft.setSegment(t.Context(), c, &externalapi.SetBroadcastSegmentInput{SegmentID: proSegment})
 
-			require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
-			stored := storedBroadcast(t, env, id)
+			require.NoError(t, err)
+			stored := storedBroadcast(t, env, draft.id)
 			assert.Equal(t, new(int64(fixtures.SegmentProPlanID)), stored.SegmentID)
-			assert.Equal(t, testhelper.ETag(stored.Revision), rec.Header().Get("ETag"))
+			assert.Equal(t, testhelper.ETag(stored.Revision), changed.ETag)
 		})
 	}
 }
 
 func TestExternalBroadcastIsReviewedOnEveryChannel(t *testing.T) {
-	for _, id := range summaryChannelDrafts {
-		t.Run(testhelper.ID(id), func(t *testing.T) {
+	for name, draft := range channelDrafts() {
+		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
-			bearer := env.ScopedBearer(t, authorScopes...)
-			url := summaryAddress(t, env, id, "review")
+			c := env.ExternalScoped(t, authorScopes...)
 
-			rec := send(t, env, bearer, http.MethodGet, url, "", nil)
+			review, err := draft.review(t.Context(), c)
 
-			require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
-			body := bodyOf(t, rec)
-			stored := storedBroadcast(t, env, id)
-			assert.InDelta(t, stored.Revision, body["revision"], 0)
+			require.NoError(t, err)
+			stored := storedBroadcast(t, env, draft.id)
+			assert.Equal(t, stored.Revision, int64(review.Revision))
 		})
 	}
 }

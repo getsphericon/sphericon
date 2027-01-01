@@ -7,8 +7,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent/integration"
-	"github.com/getsphericon/sphericon/ent/sendingdomain"
 	"github.com/getsphericon/sphericon/ent/tag"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
@@ -55,9 +53,9 @@ func TestExternalIntegrationsDeleteIsRefusedWhileLiveWorkUsesIt(t *testing.T) {
 	names := usedByNames(refused)
 	assert.Equal(t, []string{"New SQL course launch", "Weekly digest"}, names[externalapi.UsedByKindBroadcast])
 	assert.Contains(t, names[externalapi.UsedByKindAutomation], "Welcome series")
-	kept, err := env.Unscoped.Integration.Query().Where(integration.ID(fixtures.IntegrationAcmeDefaultID)).Exist(t.Context())
-	require.NoError(t, err)
-	assert.True(t, kept)
+	kept := env.Unscoped.Integration.GetX(t.Context(), fixtures.IntegrationAcmeDefaultID)
+	assert.Nil(t, kept.DiscardedAt)
+	assert.True(t, kept.IsDefault)
 }
 
 func TestExternalSendingDomainsDeleteIsRefusedWhileLiveWorkUsesIt(t *testing.T) {
@@ -70,9 +68,8 @@ func TestExternalSendingDomainsDeleteIsRefusedWhileLiveWorkUsesIt(t *testing.T) 
 	names := usedByNames(refused)
 	assert.Equal(t, []string{"New SQL course launch", "Weekly digest"}, names[externalapi.UsedByKindBroadcast])
 	assert.Contains(t, names[externalapi.UsedByKindAutomation], "Welcome series")
-	kept, err := env.Unscoped.SendingDomain.Query().Where(sendingdomain.ID(fixtures.SendingDomainCodebasicsID)).Exist(t.Context())
-	require.NoError(t, err)
-	assert.True(t, kept)
+	kept := env.Unscoped.SendingDomain.GetX(t.Context(), fixtures.SendingDomainCodebasicsID)
+	assert.Nil(t, kept.DiscardedAt)
 }
 
 func TestExternalTagsDelete(t *testing.T) {

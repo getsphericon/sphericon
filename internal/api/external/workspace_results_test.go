@@ -155,7 +155,8 @@ func TestExternalARenamedResultKeepsItsMatcher(t *testing.T) {
 	assert.Equal(t, int64(2), stored.Revision)
 	assert.Equal(t, testhelper.ETag(stored.Revision), renamed.ETag)
 	action := storedResultAction(t, env, stored.ID)
-	assert.JSONEq(t, `{"kind":"customer","action":"Call Booked"}`, action)
+	kept := testhelper.JSONOf(t, &externalapi.CustomerEventSelection{Kind: externalapi.CustomerEventSelectionKindCustomer, Action: "Call Booked"})
+	assert.JSONEq(t, kept, action)
 }
 
 func TestExternalAResultCountsWhatItsNewMatcherNames(t *testing.T) {
@@ -171,7 +172,8 @@ func TestExternalAResultCountsWhatItsNewMatcherNames(t *testing.T) {
 	require.True(t, ok)
 	assert.Equal(t, "Demo Held", selection.Action)
 	action := storedResultAction(t, env, fixtures.WorkspaceResultMillCallID)
-	assert.JSONEq(t, `{"kind":"customer","action":"Demo Held"}`, action)
+	kept := testhelper.JSONOf(t, &externalapi.CustomerEventSelection{Kind: externalapi.CustomerEventSelectionKindCustomer, Action: "Demo Held"})
+	assert.JSONEq(t, kept, action)
 }
 
 // The Result was renamed once, so the ETag of revision 1 is what an earlier read held.
@@ -190,7 +192,8 @@ func TestExternalAResultUpdateOnAStaleRevisionIsRefused(t *testing.T) {
 	assert.Equal(t, "Renamed trial", stored.Name)
 	assert.Equal(t, int64(2), stored.Revision)
 	action := storedResultAction(t, env, stored.ID)
-	assert.JSONEq(t, `{"kind":"customer","action":"Trial Started"}`, action)
+	kept := testhelper.JSONOf(t, &externalapi.CustomerEventSelection{Kind: externalapi.CustomerEventSelectionKindCustomer, Action: "Trial Started"})
+	assert.JSONEq(t, kept, action)
 }
 
 func TestExternalAResultIsDeleted(t *testing.T) {

@@ -12,7 +12,7 @@
   workspace_id: 1
   created_at: '{{daysAgo 120}}'
   updated_at: '{{daysAgo 30}}'
-- id: 2
+- id: 2 # fixture: TemplateWeeklyDigest
   purpose: marketing
   revision: 1
   name: Weekly digest

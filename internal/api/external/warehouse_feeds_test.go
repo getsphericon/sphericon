@@ -128,8 +128,10 @@ func TestExternalWarehouseFeedsLoadAsksForALoadNow(t *testing.T) {
 	require.NoError(t, err)
 	assert.True(t, changed.Feed.Value.Loading)
 	tables := env.Unscoped.WarehouseFeedTable.Query().Where(warehousefeedtable.FeedID(fixtures.WarehouseFeedFeedlabRestingID)).AllX(t.Context())
-	asked := lo.Map(tables, func(table *ent.WarehouseFeedTable, _ int) bool { return table.ExtraLoadAt != nil })
-	assert.Equal(t, []bool{true, true}, asked)
+	asked := lo.SliceToMap(tables, func(table *ent.WarehouseFeedTable) (int64, bool) { return table.ID, table.ExtraLoadAt != nil })
+	assert.Equal(t, map[int64]bool{
+		fixtures.WarehouseFeedTableFeedlabRestingEventsID: true, fixtures.WarehouseFeedTableFeedlabRestingContactsID: true,
+	}, asked)
 }
 
 func TestExternalWarehouseFeedsUpdateChangesTheInterval(t *testing.T) {
@@ -175,14 +177,24 @@ func TestExternalWarehouseFeedsStartOverReadsEveryTableAgain(t *testing.T) {
 	changed, err := externalFeedChange(t.Context(), c, "start over", fixtures.ConnectionFeedlabRestingID)
 
 	require.NoError(t, err)
-	states := lo.Map(changed.Feed.Value.Tables, func(table externalapi.WarehouseFeedTable, _ int) lo.Tuple2[externalapi.WarehouseFeedLoadState, externalapi.WarehouseFeedStartOverReason] {
-		return lo.T2(table.State, table.StartOverReason.Value)
+	states := lo.SliceToMap(changed.Feed.Value.Tables, func(table externalapi.WarehouseFeedTable) (externalapi.WarehouseFeedTableName, lo.Tuple2[externalapi.WarehouseFeedLoadState, externalapi.WarehouseFeedStartOverReason]) {
+		return table.Name, lo.T2(table.State, table.StartOverReason.Value)
 	})
 	again := lo.T2(externalapi.WarehouseFeedLoadStateAgain, externalapi.WarehouseFeedStartOverReasonByHand)
-	assert.Equal(t, []lo.Tuple2[externalapi.WarehouseFeedLoadState, externalapi.WarehouseFeedStartOverReason]{again, again}, states)
+	assert.Equal(t, map[externalapi.WarehouseFeedTableName]lo.Tuple2[externalapi.WarehouseFeedLoadState, externalapi.WarehouseFeedStartOverReason]{
+		externalapi.WarehouseFeedTableNameEvents: again, externalapi.WarehouseFeedTableNameContacts: again,
+	}, states)
+	names := lo.Map(changed.Feed.Value.Tables, func(table externalapi.WarehouseFeedTable, _ int) externalapi.WarehouseFeedTableName {
+		return table.Name
+	})
+	assert.ElementsMatch(t, []externalapi.WarehouseFeedTableName{externalapi.WarehouseFeedTableNameEvents, externalapi.WarehouseFeedTableNameContacts}, names)
 	tables := env.Unscoped.WarehouseFeedTable.Query().Where(warehousefeedtable.FeedID(fixtures.WarehouseFeedFeedlabRestingID)).AllX(t.Context())
-	reasons := lo.Map(tables, func(table *ent.WarehouseFeedTable, _ int) string { return string(lo.FromPtr(table.StartOverReason)) })
-	assert.Equal(t, []string{"by_hand", "by_hand"}, reasons)
+	reasons := lo.SliceToMap(tables, func(table *ent.WarehouseFeedTable) (int64, string) {
+		return table.ID, string(lo.FromPtr(table.StartOverReason))
+	})
+	assert.Equal(t, map[int64]string{
+		fixtures.WarehouseFeedTableFeedlabRestingEventsID: "by_hand", fixtures.WarehouseFeedTableFeedlabRestingContactsID: "by_hand",
+	}, reasons)
 }
 
 func TestExternalWarehouseFeedsTurnOffEndsTheFeed(t *testing.T) {
