@@ -210,7 +210,7 @@ func RefuseOnlyOwnerLeaving(err error) error {
 }
 
 // LeaveIn removes User userID's own Membership through the scope ts, inside the bus transaction
-// ts is bound to (ts comes from Bus.WithinScopedTx, or from tx.Scoped in a caller's own bus
+// ts is bound to (ts comes from Bus.WithinScopedTx, or from scoped.New in a caller's own bus
 // transaction), and publishes there. The User is the actor of the
 // `membership.delete` Audit entry, named by the User row. It locks the Workspace's Owner
 // rows first, like every Owner change, and refuses the only Owner with ErrRemoveLastOwner.

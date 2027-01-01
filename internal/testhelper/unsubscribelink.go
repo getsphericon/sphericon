@@ -37,7 +37,7 @@ func (env *TestEnv) OptOutByOneClick(t *testing.T, target linktarget.Unsubscribe
 	t.Helper()
 	// test writes: the one-click opt-out, which the calling test checks.
 	err := Module[*unsubscriberecording.Link](env).UnsubscribeOneClick(t.Context(),
-		unsubscriberecording.HostedLink{Token: env.UnsubscribeToken(t, target)}, func(ws int64) *scoped.Scoped { return scoped.New(env.DB, ws) })
+		unsubscriberecording.HostedLink{Token: env.UnsubscribeToken(t, target)}, env.Unscoped.Scoped)
 	require.NoError(t, err)
 }
 

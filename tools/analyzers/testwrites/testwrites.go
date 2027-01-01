@@ -24,7 +24,7 @@
 //
 // Whether a function writes is a fact (Writes) the analyzer exports for the functions of the domain and
 // the use case tiers, the generated API clients and the test harness: a function writes when its body
-// starts an ent write, carries one on through an interface of ent (a method of `scoped.VersionedStore` the
+// starts an ent write, carries one on through an interface of the scoped client (a method of `scoped.VersionedStore` the
 // manifest gives the role Step, such as CompareAndSwap), builds a request with a method other than GET
 // (a client's operation), or calls, statically, a function that writes. Any other call through an
 // interface or a function value is not followed: the analysis reads a package before the packages
@@ -185,9 +185,9 @@ func startsEntWrite(info *types.Info, sel *ast.SelectorExpr) bool {
 	}
 }
 
-// stepsEntWrite reports whether the selector names a method of an interface of ent that the manifest
+// stepsEntWrite reports whether the selector names a method of an interface of ent or the scoped client that the manifest
 // gives the role Step: an interface that carries on a write started where its value was bound, such
-// as `scoped.VersionedStore`'s CompareAndSwap. Its implementations are ent's, which this analysis does not
+// as `scoped.VersionedStore`'s CompareAndSwap. Its implementations are generated, which this analysis does not
 // read, so the manifest stands for them.
 func stepsEntWrite(info *types.Info, sel *ast.SelectorExpr) bool {
 	_, named, ok := entx.Method(info, sel)

@@ -263,7 +263,7 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`REVI
   (`gen/`) made from a test other than that API's handler's (`Servers` in `tools/analyzers/testwrites`; a client of a
   server outside this repository, `Outside` there, is no API of ours), and a
   helper of the harness that writes rows. Whether a function writes is a fact the analyzer derives: its body
-  starts an ent write, carries one on through an interface of ent (a method of `scoped.VersionedStore` the
+  starts an ent write, carries one on through an interface of the scoped client (a method of `scoped.VersionedStore` the
   manifest gives the role Step, such as `CompareAndSwap`), builds a request other than a GET, or calls,
   statically, a function that writes; any other call through an interface or a function value is not
   followed, and is setup all the same (rule 10). A write through the test's own package or its own API
@@ -326,7 +326,7 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`REVI
 - **Rule 18, `entityaccess` (the raw client).** A Workspace-owned entity is reached through the
   `*scoped.Scoped` of its Workspace, or, where the code has no Workspace up front, through a
   `*scoped.Unscoped` (ADR 0242): a selector of one on an `*ent.Client` or an `*ent.Tx` is a finding in
-  every package of the module, test code included, but the generated `ent` package. The entities are
+  every package of the module, test code included, but the generated `ent` and `ent/scoped`. The entities are
   the manifest of kinds `ent.Kinds`, read through `entx` by a package fact of the declaring package,
   so a file that reaches `env.DB.Contact` without importing `ent` is read too, and a new entity is
   covered with nothing to declare. `*scoped.Unscoped` is built only by the wiring, the job runner, the

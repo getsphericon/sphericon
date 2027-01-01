@@ -109,6 +109,24 @@ forbid_symbol:
       # the hook that runs on the client of the mutation, and finds the Workspace a change belongs to
       - internal/domain/identity/workspacefeed/*.go
     because: a handler, a domain module or a use case takes a *scoped.Scoped so every query is workspace-bound, a use case the one its driver built; raw access is the closed list of docs/architecture/workspace-scoping.md (Workspace scoping), a small package of its own named in this item, never a field of a module, a use case or a handler
+  # The constructor of a scope (ADR 0017). It takes the raw client, so its callers are among the holders
+  # above, and it is an item of its own because a call that is handed a client without naming the type
+  # (`scoped.New(x.Client(), ws)`) is a use of the function alone.
+  - name: github.com/getsphericon/sphericon/ent/scoped.New
+    allow:
+      [api-auth, domain-identity-base, domain-identity-unchecked, ent, runner, testsupport, wiring]
+    allow_in:
+      - internal/domain/identity/noticedelivery/*.go
+      - internal/domain/identity/organizations/*.go
+      - internal/domain/identity/secondfactors/*.go
+      - internal/domain/identity/signup/*.go
+      - internal/domain/identity/users/*.go
+      - internal/infra/events/*.go
+      - internal/usecase/contacterasure/*.go
+      - internal/usecase/instanceactivity/*.go
+      - internal/usecase/userdeletion/*.go
+      - internal/usecase/workspacedeletion/*.go
+    because: a scope is built only in the closed list of places of docs/architecture/workspace-scoping.md (Scope construction points); a handler, a domain module or a use case takes the *scoped.Scoped its caller built
   # Access across Workspaces (ADR 0242): the type a function holds to reach a Workspace-owned entity
   # with no Workspace up front, and its constructor. Its holders are the packages that name it; the
   # signature that takes it, not the package, is the grant to reach across Workspaces, and a
@@ -1230,6 +1248,10 @@ examples:
     symbol: github.com/getsphericon/sphericon/ent.Client
     expect: rejected
     because: a domain module outside the closed list of raw-client holders takes a *scoped.Scoped
+  - from: internal/domain/contacts/contacts/bounds.go
+    symbol: github.com/getsphericon/sphericon/ent/scoped.New
+    expect: rejected
+    because: a domain module takes the scope its caller built and builds none
   - from: internal/domain/identity/passkeys/passkeys.go
     symbol: github.com/getsphericon/sphericon/ent.Client
     expect: allowed

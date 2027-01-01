@@ -18,7 +18,7 @@ src/routes/**       ──tsr generate──▶ src/edition/routeTree.gen.ts   (
 src/edition/routeTree.gen.ts (`FileRoutesByTo`)  ──tools/pagegen──▶ internal/kernel/pagelinks/pages_gen.go (a link function per page of the app, named after its path, which the Instance's mails and redirects call)
 internal/kernel/paths (server-rendered pages linked from the SPA) ──tools/pagegen──▶ src/generated/serverPages.ts
 ent/schema/*.go     ──entc──▶ ent/*           (Go ORM)
-ent/schema/*.go + ent/template/*.tmpl  ──entc + internal/entgen──▶ ent/scoped/*.go (the scoped client, a package above ent: `scoped.New(client, ws)`), ent/kinds.go (the manifest of kinds), ent/roles.go (the manifest of roles), ent/stateform.go, ent/revision.go, ent/unchanged.go (ent.IfChanged, the condition the Revision hook puts on an update)
+ent/schema/*.go + ent/template/*.tmpl  ──entc + internal/entgen──▶ ent/scoped/*.go (the scoped client, a package above ent: `scoped.New(client, ws)`), ent/author.go and ent/versioned.go (what its entities read back: `Record`, `LiveVersion`), ent/kinds.go (the manifest of kinds), ent/roles.go (the manifest of roles), ent/stateform.go, ent/revision.go, ent/unchanged.go (ent.IfChanged, the condition the Revision hook puts on an update)
 ent + gen/{site,external,staff}  ──goverter (tools/goverter)──▶ internal/api/{site,external,staff}/resources/converter_gen.go
 refusal members + each surface’s gen/* ──goverter──▶ the surface’s error mapping package (Problem Details)
 gen/{site,external,staff,collect} request bodies  ──goverter──▶ internal/api/{site,external,staff,collect}/resources/inputs_gen.go  (`Inputs`: bodies to module inputs, updates as internal/kernel/patch fields)

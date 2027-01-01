@@ -20,7 +20,7 @@ import (
 // needs, and it does not embed or return the raw client: what reaches across Workspaces is a type of
 // its own that the compiler, easement and the analyzers see. A function that takes one is not
 // confined to a Workspace, and one that knows its Workspace takes the scope. A function that also
-// needs an entity of no Workspace takes the *Client beside it. Build it from a client or from a
+// needs an entity of no Workspace takes the *ent.Client beside it. Build it from a client or from a
 // transaction's client with NewUnscoped, only where easement allows.
 type Unscoped struct {
 	c *ent.Client

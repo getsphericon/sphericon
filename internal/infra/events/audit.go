@@ -25,7 +25,7 @@ const NameAuditEntry = "audit.entry"
 
 // Actor kinds of an Audit entry. Scopes built from a secret rather than a login carry
 // ActorIngest, which the seam never records. The kinds and the Actor type live in the
-// generated scoped client (package ent), which carries the actor of a scope.
+// generated scoped client (package ent/scoped), which carries the actor of a scope.
 const (
 	ActorUser     = scoped.ActorUser
 	ActorAPIToken = scoped.ActorAPIToken
@@ -59,7 +59,7 @@ type Actor = scoped.Actor
 func CLIStaff() Actor { return Actor{Kind: ActorStaff, ID: "cli"} }
 
 // Credential kinds: what an actor acted with (ADR 0132). The kinds and the Credential type live in
-// the generated scoped client (package ent), beside the Actor that carries them.
+// the generated scoped client (package ent/scoped), beside the Actor that carries them.
 const (
 	CredentialSession           = scoped.CredentialSession
 	CredentialPersonalToken     = scoped.CredentialPersonalToken
@@ -198,7 +198,7 @@ var ExplicitAuditActions = []auditaction.Action{
 }
 
 // The keys of one field's entry in an AuditEntry's Diff, the shape the scoped client's own
-// diffs have (ent/template/scoped_audit.tmpl).
+// diffs have (ent/template/scoped/audit.tmpl).
 const (
 	// DiffFrom is the value before the change; absent when the field was not set.
 	DiffFrom = "from"

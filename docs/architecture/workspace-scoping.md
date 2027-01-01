@@ -117,7 +117,7 @@ They take a `*scoped.Scoped` (modules: an explicit `s *scoped.Scoped` parameter)
 4. jobs and event consumers, from the Workspace in their args: a job's entry point scopes from its
    args, and the module reads the row the job names in that scope, so a row of another Workspace is
    not found and a row that is gone ends the job (`internal/jobs`; `scoped.New(client, args.WorkspaceID)`,
-   or the same on `*scoped.Unscoped`). No job reads a row to learn its Workspace. `EvaluateTriggerWorker` and
+   or `Scoped(args.WorkspaceID)` of a `*scoped.Unscoped`). No job reads a row to learn its Workspace. `EvaluateTriggerWorker` and
    `EvaluateRulesWorker` read the stored Event's row in that scope. The run of a CSV import
    (`RunContactImportWorker`, ADR 0138) then acts as the import's Member through
    `memberships.Module.ScopeOf` of the Membership it reads there. The other entries are the webhooks
@@ -212,8 +212,8 @@ They take a `*scoped.Scoped` (modules: an explicit `s *scoped.Scoped` parameter)
 Four mechanisms hold the scope statically, each described below: the analyzer `entityaccess` (no
 Workspace-owned entity through `*ent.Client` or `*ent.Tx`), the analyzer `entityupdate` (no
 `entity.Update()`), the analyzer `callshape` (an operation's call contract, its scope in the scope slot; review rule 5), and easement's
-`forbid_symbol` items (`easement.yml`: who may hold `ent.Client`, `*scoped.Unscoped` and
-`scoped.NewUnscoped`).
+`forbid_symbol` items (`easement.yml`: who may hold `ent.Client` and `*scoped.Unscoped`, and who may
+call `scoped.New` and `scoped.NewUnscoped`).
 
 **A Workspace-owned entity is unreachable through `*ent.Client` and `*ent.Tx`** (ADR 0242, amending
 ADR 0017). The analyzer `entityaccess` (`tools/analyzers`, rule 18) refuses a selector of a

@@ -1,9 +1,9 @@
 {{/*
-The Authors of the scoped client (ADR 0132, GLOSSARY: ent.Author). A scope carries the ent.Author of its
+The Authors of the scoped client (ADR 0132, GLOSSARY: Author). A scope carries the Author of its
 writes beside its Actor: by default the one the Actor and its credential give (a User in their
 session, a Personal token or the Workspace's API token, an Agent connection), and none for the system,
 Staff, a Service credential or ingest. A write of an entity with schema.Authored fields that
-creates a row or changes one of those fields upserts the ent.Author into the entity's author table
+creates a row or changes one of those fields upserts the Author into the entity's author table
 (schema.AuthorMixin), in the write's transaction (write<N> in scoped.tmpl): one unapproved row per
 distinct author, its last write and its snapshots moved by every later write. Approval (a
 Broadcast's Schedule or Send) is the owner's write of approved_at, never this one.

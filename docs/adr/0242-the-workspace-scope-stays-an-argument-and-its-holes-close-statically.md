@@ -76,8 +76,8 @@ Three facts shaped it:
   `*scoped.Unscoped`). easement's `forbid_symbol` holds who may hold `scoped.Unscoped`, as it holds
   `ent.Client` today, and a grant narrower than a package is a signature: only the function that
   takes `*scoped.Unscoped` reaches across Workspaces. A function that knows its Workspace takes the
-  scope. `callshape` accepts `*scoped.Unscoped` in the scope's slot, and `underlying.tmpl` gives it the
-  transaction it runs in, as it gives `Client` and `Scoped`.
+  scope. `callshape` accepts `*scoped.Unscoped` in the scope's slot, and its `Underlying` is the
+  transaction it runs in, as `Client`'s and `Scoped`'s are.
 - **The list of raw-client holders is `easement.yml`, described in
   `docs/architecture/workspace-scoping.md`.** ADR 0017's list of packages is superseded by them.
 

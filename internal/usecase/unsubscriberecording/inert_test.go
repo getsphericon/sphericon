@@ -42,7 +42,7 @@ func TestAnInertUnsubscribeLinkRecordsNothingAndALiveOneRecords(t *testing.T) {
 	result, err := page.ApplyPreference(t.Context(), s, inert, unsubscriberecording.PreferenceChange{Action: unsubscriberecording.PreferenceOptOut, Source: target.Source})
 	require.NoError(t, err)
 	assert.True(t, result.Test)
-	require.NoError(t, u.UnsubscribeOneClick(t.Context(), unsubscriberecording.HostedLink{Token: inertToken}, func(ws int64) *scoped.Scoped { return scoped.New(env.DB, ws) }))
+	require.NoError(t, u.UnsubscribeOneClick(t.Context(), unsubscriberecording.HostedLink{Token: inertToken}, env.Unscoped.Scoped))
 	assert.Equal(t, before, optOuts(), "an inert link opts no one out")
 
 	live, err := env.Tracker.ReadUnsub(env.UnsubscribeToken(t, target))
