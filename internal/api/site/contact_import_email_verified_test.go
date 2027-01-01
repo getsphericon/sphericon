@@ -313,7 +313,8 @@ func TestSiteContactImportsRunStartsAnAutomationOfAVerifiedAddressOnlyAsANewSign
 
 			require.NoError(t, err)
 			endedImport(t, env, imp)
-			history := lo.Map(env.StoredEvents(t, "email.verified"), func(e *ent.Event, _ int) bool { return events.WasHistory(e) })
+			verified := lo.Filter(env.StoredEvents(t, "email.verified"), func(e *ent.Event, _ int) bool { return e.WorkspaceID == fixtures.AcmeID })
+			history := lo.Map(verified, func(e *ent.Event, _ int) bool { return events.WasHistory(e) })
 			assert.Equal(t, []bool{!tc.asNewSignUps}, history)
 			evaluated := lo.Uniq(lo.FilterMap(env.EvaluatedEvents(t, jobs.EvaluateTriggerArgs{}.Kind()), func(e *ent.Event, _ int) (string, bool) {
 				return e.Action, e.Action == "email.verified"

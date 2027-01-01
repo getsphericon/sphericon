@@ -167,7 +167,7 @@ func waitsItsTurn(t *testing.T, err error, headers *http.Header) {
 	problem := testhelper.ExternalRefusal(t, err, http.StatusTooManyRequests)
 	assert.Equal(t, externalapi.ProblemCodeBackfillInProgress, problem.Code)
 	assert.Equal(t, "one batch of history runs at a time: send batches one after another", problem.Detail.Or(""))
-	assert.EqualValues(t, 5, problem.RetryAfter.Or(0))
+	assert.Equal(t, int32(5), problem.RetryAfter.Or(0))
 	wait := headers.Get("Retry-After")
 	assert.Equal(t, "5", wait)
 	quota, policy := headers.Get("Ratelimit"), headers.Get("Ratelimit-Policy")
@@ -175,46 +175,80 @@ func waitsItsTurn(t *testing.T, err error, headers *http.Header) {
 	assert.Empty(t, policy)
 }
 
-func TestASecondBatchOfHistoryWaitsForTheOneThatRuns(t *testing.T) {
-	env := backfillLimited(t, 1)
-	first, _ := loader(t, env, acmeBearer())
-	second, headers := loader(t, env, acmeBearer())
-	elsewhere, _ := loader(t, env, env.ScopedBearerFor(t, fixtures.GlobexID, apitokens.ScopeEventsWrite))
-	finish := finishing(t, atAttempt(env, "id-running"), sendEvents(t, first, historyEvents("running")))
-
-	refused := historyEvents("refused")
-	refused.Events[0].Action = "refused_history"
-	params := externalapi.EventsCreateParams{IdempotencyKey: externalapi.NewOptString("history-2")}
-	_, err := second.EventsCreate(t.Context(), refused, params)
-	waitsItsTurn(t, err, headers)
-	stored := env.StoredEvents(t, "refused_history")
-	assert.Empty(t, stored, "a refused batch records nothing")
-	attempts := outcomes(t, env, "id-refused")
-	assert.Empty(t, attempts, "a refused batch leaves no attempts in Live Events")
-
-	_, err = second.ContactsBatchUpsert(t.Context(), historyContacts("refused-contact"), externalapi.ContactsBatchUpsertParams{})
-	waitsItsTurn(t, err, headers)
-	written, err := env.Unscoped.Contact.Query().Where(contact.SubjectID("refused-contact")).All(t.Context())
-	require.NoError(t, err)
-	assert.Empty(t, written)
-
-	liveEvents := sendEvents(t, second, subjectEvents("live"))
-	require.NoError(t, liveEvents())
-	liveContacts := sendContacts(t, second, subjectContacts("live-contact"))
-	require.NoError(t, liveContacts())
-	other := sendEvents(t, elsewhere, historyEvents("elsewhere"))
-	require.NoError(t, other())
-
-	finish()
-
-	accepted, err := second.EventsCreate(t.Context(), refused, params)
-	require.NoError(t, err)
-	replayed := headers.Get("Idempotent-Replayed")
-	assert.Empty(t, replayed)
-	statuses := eventStatuses(accepted)
-	assert.Equal(t, []externalapi.EventResultStatus{externalapi.EventResultStatusAccepted}, statuses)
+// refusedHistory is a batch of history under its own action, so that what it recorded can be read.
+func refusedHistory() *externalapi.RecordEventsInput {
+	in := historyEvents("refused")
+	in.Events[0].Action = "refused_history"
+	return in
 }
 
+// request sequence: one batch of history holds the place while the request under test is sent.
+func TestASecondBatchOfHistoryWaitsForTheOneThatRuns(t *testing.T) {
+	for name, under := range map[string]func(t *testing.T, env *testhelper.TestEnv){
+		// A refused batch records nothing, leaves no attempts in Live Events and keeps no key, so that it
+		// runs when sent again.
+		"events history is refused": func(t *testing.T, env *testhelper.TestEnv) {
+			t.Helper()
+			second, headers := loader(t, env, acmeBearer())
+
+			_, err := second.EventsCreate(t.Context(), refusedHistory(), externalapi.EventsCreateParams{IdempotencyKey: externalapi.NewOptString("history-2")})
+
+			waitsItsTurn(t, err, headers)
+			stored := env.StoredEvents(t, "refused_history")
+			assert.Empty(t, stored)
+			attempts := outcomes(t, env, "id-refused")
+			assert.Empty(t, attempts)
+			kept := keysNamed(t, env, "history-2")
+			assert.Empty(t, kept)
+		},
+		"contacts history is refused": func(t *testing.T, env *testhelper.TestEnv) {
+			t.Helper()
+			second, headers := loader(t, env, acmeBearer())
+
+			_, err := second.ContactsBatchUpsert(t.Context(), historyContacts("refused-contact"), externalapi.ContactsBatchUpsertParams{})
+
+			waitsItsTurn(t, err, headers)
+			written := env.Unscoped.Contact.Query().Where(contact.SubjectID("refused-contact")).ExistX(t.Context())
+			assert.False(t, written)
+		},
+		"live events go through": func(t *testing.T, env *testhelper.TestEnv) {
+			t.Helper()
+			second, _ := loader(t, env, acmeBearer())
+
+			err := sendEvents(t, second, subjectEvents("live"))()
+
+			require.NoError(t, err)
+		},
+		"live contacts go through": func(t *testing.T, env *testhelper.TestEnv) {
+			t.Helper()
+			second, _ := loader(t, env, acmeBearer())
+
+			err := sendContacts(t, second, subjectContacts("live-contact"))()
+
+			require.NoError(t, err)
+		},
+		"another Workspace's history goes through": func(t *testing.T, env *testhelper.TestEnv) {
+			t.Helper()
+			elsewhere, _ := loader(t, env, env.ScopedBearerFor(t, fixtures.GlobexID, apitokens.ScopeEventsWrite))
+
+			err := sendEvents(t, elsewhere, historyEvents("elsewhere"))()
+
+			require.NoError(t, err)
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := backfillLimited(t, 1)
+			first, _ := loader(t, env, acmeBearer())
+			finish := finishing(t, atAttempt(env, "id-running"), sendEvents(t, first, historyEvents("running")))
+
+			under(t, env)
+
+			finish()
+		})
+	}
+}
+
+// request sequence: the batch that holds or held the place, then the one under test.
 func TestABatchOfContactsHistoryHoldsTheSamePlace(t *testing.T) {
 	env := backfillLimited(t, 1)
 	first, _ := loader(t, env, acmeBearer())
@@ -230,10 +264,9 @@ func TestABatchOfContactsHistoryHoldsTheSamePlace(t *testing.T) {
 	waitsItsTurn(t, err, headers)
 
 	finish()
-	next := sendEvents(t, second, historyEvents("next"))
-	require.NoError(t, next())
 }
 
+// request sequence: the batch that holds or held the place, then the one under test.
 func TestALiveBatchHoldsNoPlaceOfHistory(t *testing.T) {
 	env := backfillLimited(t, 1)
 	first, _ := loader(t, env, acmeBearer())
@@ -246,6 +279,7 @@ func TestALiveBatchHoldsNoPlaceOfHistory(t *testing.T) {
 	finish()
 }
 
+// request sequence: the batch that holds or held the place, then the one under test.
 func TestWithNoLimitTwoBatchesOfHistoryRunAtOnce(t *testing.T) {
 	env := backfillLimited(t, 0)
 	first, _ := loader(t, env, acmeBearer())
@@ -258,6 +292,20 @@ func TestWithNoLimitTwoBatchesOfHistoryRunAtOnce(t *testing.T) {
 	finish()
 }
 
+// request sequence: the batch that holds or held the place, then the one under test.
+func TestABatchOfHistoryThatSucceedsFreesItsPlace(t *testing.T) {
+	env := backfillLimited(t, 1)
+	first, _ := loader(t, env, acmeBearer())
+	second, _ := loader(t, env, acmeBearer())
+	loaded := sendEvents(t, first, historyEvents("loaded"))
+	require.NoError(t, loaded())
+
+	next := sendEvents(t, second, historyEvents("next"))
+
+	require.NoError(t, next())
+}
+
+// request sequence: the batch that holds or held the place, then the one under test.
 func TestABatchOfHistoryThatEndsBadlyFreesItsPlace(t *testing.T) {
 	for name, end := range map[string]func(t *testing.T, env *testhelper.TestEnv, c *externalapi.Client){
 		"failed items": func(t *testing.T, env *testhelper.TestEnv, c *externalapi.Client) {

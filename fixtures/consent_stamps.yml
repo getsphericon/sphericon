@@ -266,3 +266,13 @@
   workspace_id: 922300
   created_at: '2026-01-10 00:00:00'
   updated_at: '2026-01-10 00:00:00'
+# PeopleDesk: when Pat left every email (unsubscribes.yml): consent given before that changes nothing.
+- id: 4810000
+  channel: email
+  destination: pat@peopledesk.test
+  sending_source: everything
+  opt_out_occurred_at: '2026-01-02 00:00:00'
+  confirmation_occurred_at: '2026-01-02 00:00:00'
+  workspace_id: 4810000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

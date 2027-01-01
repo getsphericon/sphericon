@@ -15,37 +15,36 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// The distinct actions are a bounded set of names: one response holds every action once, in
-// ascending order (ADR 0342).
+// The distinct actions are a bounded set of names: one response holds every action of the token's
+// Workspace once, in ascending order (ADR 0342), and no other tenant's.
 func TestExternalEventActionsListAnswersEveryActionAscendingInOneResponse(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, apitokens.ScopeEventsRead)
-	ctx := t.Context()
-
-	want, err := env.DB.Scoped(fixtures.AcmeID).Event().Query().Order(ent.Asc(event.FieldAction)).GroupBy(event.FieldAction).Strings(ctx)
-	require.NoError(t, err)
-	list, err := c.EventActionsList(ctx)
+	reader := env.ExternalScoped(t, apitokens.ScopeEventsRead)
+	want, err := env.DB.Scoped(fixtures.AcmeID).Event().Query().Order(ent.Asc(event.FieldAction)).GroupBy(event.FieldAction).Strings(t.Context())
 	require.NoError(t, err)
 
-	assert.Equal(t, want, lo.Map(list.Items, func(a externalapi.EventActionResource, _ int) string { return a.Action }))
+	list, err := reader.EventActionsList(t.Context())
+
+	require.NoError(t, err)
+	actions := lo.Map(list.Items, func(a externalapi.EventActionResource, _ int) string { return a.Action })
+	assert.Equal(t, want, actions)
+	assert.Contains(t, actions, "page_view")
+	assert.Contains(t, actions, "purchase")
+	assert.NotContains(t, actions, fixtures.EventGlobexAction, "another tenant's action leaked")
 }
 
 // An Erasure removes the Events of the erased Contact, so an action no other Event carries leaves
-// the list.
-func TestExternalEventActionsListDropsAnActionWhoseLastEventWasErased(t *testing.T) {
+// the list, which is read from the Events.
+func TestExternalAnErasureTakesTheContactsActionsOutOfTheEvents(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	c := env.ExternalScoped(t, apitokens.ScopeEventsRead)
-	list := func() []string {
-		l, err := c.EventActionsList(ctx)
-		require.NoError(t, err)
-		return lo.Map(l.Items, func(a externalapi.EventActionResource, _ int) string { return a.Action })
-	}
-	require.Contains(t, list(), fixtures.EventExportCustomAction)
-
 	eraser := env.ExternalScoped(t, apitokens.ScopeContactsErase)
-	err := eraser.ContactsDelete(ctx, externalapi.ContactsDeleteParams{ContactID: entityIDString(fixtures.ContactExportSubjectID)})
-	require.NoError(t, err)
+	carrying := env.Unscoped.Event.Query().Where(event.WorkspaceID(fixtures.AcmeID), event.Action(fixtures.EventExportCustomAction))
+	require.NotEmpty(t, carrying.Clone().IDsX(t.Context()))
+	params := externalapi.ContactsDeleteParams{ContactID: entityIDString(fixtures.ContactExportSubjectID)}
 
-	assert.NotContains(t, list(), fixtures.EventExportCustomAction)
+	err := eraser.ContactsDelete(t.Context(), params)
+
+	require.NoError(t, err)
+	left := carrying.IDsX(t.Context())
+	assert.Empty(t, left)
 }

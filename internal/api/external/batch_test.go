@@ -15,6 +15,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/contact"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/dnstest"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
@@ -107,23 +108,33 @@ func TestExternalContactsBatchUpsertChecksAddresses(t *testing.T) {
 	assert.Equal(t, externalapi.NewNilEmailAddress("jane@gmail.com"), ok.Results[3].SuggestedEmail)
 }
 
-func TestExternalContactsBatchUpsertLimitAndScope(t *testing.T) {
+// More than 1000 items is rejected as a whole.
+func TestAContactsBatchOverItsLimitIsRefusedWhole(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithClock(eventsClock))
-	ctx := t.Context()
-
-	writer := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
+	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
 	tooMany := make([]externalapi.UpsertContactInput, 1001)
 	for i := range tooMany {
 		tooMany[i] = externalapi.UpsertContactInput{SubjectID: externalapi.NewOptNilString("limit")}
 	}
-	_, err := writer.ContactsBatchUpsert(ctx, &externalapi.UpsertContactsInput{Contacts: tooMany}, externalapi.ContactsBatchUpsertParams{})
-	testhelper.ExternalRefusal(t, err, http.StatusBadRequest, "more than 1000 items is rejected as a whole")
 
-	reader := env.ExternalScoped(t, apitokens.ScopeContactsRead)
-	_, err = reader.ContactsBatchUpsert(ctx, &externalapi.UpsertContactsInput{
-		Contacts: []externalapi.UpsertContactInput{{SubjectID: externalapi.NewOptNilString("x")}},
-	}, externalapi.ContactsBatchUpsertParams{})
+	_, err := c.ContactsBatchUpsert(t.Context(), &externalapi.UpsertContactsInput{Contacts: tooMany}, externalapi.ContactsBatchUpsertParams{})
+
+	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
+	written, err := env.Unscoped.Contact.Query().Where(contact.SubjectID("limit")).Exist(t.Context())
+	require.NoError(t, err)
+	assert.False(t, written)
+}
+
+func TestAReadTokenUpsertsNoContactBatch(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithClock(eventsClock))
+	c := env.ExternalScoped(t, apitokens.ScopeContactsRead)
+
+	_, err := c.ContactsBatchUpsert(t.Context(), subjectContacts("read-only"), externalapi.ContactsBatchUpsertParams{})
+
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
+	written, err := env.Unscoped.Contact.Query().Where(contact.SubjectID("read-only")).Exist(t.Context())
+	require.NoError(t, err)
+	assert.False(t, written)
 }
 
 func TestExternalEventsCreateMixedItems(t *testing.T) {
@@ -231,9 +242,8 @@ func TestExternalContactsBackfill(t *testing.T) {
 	assert.Equal(t, []auditaction.Action{auditaction.ContactImport}, audited)
 }
 
-// The live path refuses history and the system's own actions, and the answer reports each refusal
-// per Event, as a problem.
-func TestExternalEventsRefuseHistoryAndReservedActionsOnTheLivePath(t *testing.T) {
+// The live path refuses history: an old Event sent alone is refused, with the way to send it.
+func TestAnOldEventOnTheLivePathIsRefused(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithClock(eventsClock))
 	c := env.ExternalScoped(t, apitokens.ScopeEventsWrite)
 	old := externalapi.NewOptNilTimestamp(externalapi.Timestamp(eventsNow.AddDate(-2, 0, 0)))
@@ -242,9 +252,19 @@ func TestExternalEventsRefuseHistoryAndReservedActionsOnTheLivePath(t *testing.T
 	err := testhelper.RecordEvents(t.Context(), c, &externalapi.RecordEventsInput{
 		Events: []externalapi.EventInput{{SubjectID: externalapi.NewOptNilString("s-1"), Action: "order_paid", OccurredAt: old}},
 	})
+
 	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
-	detail := refused.Detail.Or("")
-	assert.Contains(t, detail, "backfill")
+	assert.Contains(t, refused.Detail.Or(""), "backfill")
+	published := queuedCollected(t, env)
+	assert.Empty(t, published, "nothing is recorded")
+}
+
+// The live path refuses history and the system's own actions, and the answer reports each refusal
+// per Event, as a problem.
+func TestExternalEventsRefuseHistoryAndReservedActionsOnTheLivePath(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithClock(eventsClock))
+	c := env.ExternalScoped(t, apitokens.ScopeEventsWrite)
+	old := externalapi.NewOptNilTimestamp(externalapi.Timestamp(eventsNow.AddDate(-2, 0, 0)))
 
 	ok, err := c.EventsCreate(t.Context(), &externalapi.RecordEventsInput{
 		Events: []externalapi.EventInput{
@@ -253,6 +273,7 @@ func TestExternalEventsRefuseHistoryAndReservedActionsOnTheLivePath(t *testing.T
 			{SubjectID: externalapi.NewOptNilString("s-1"), Action: "order_paid"},
 		},
 	}, externalapi.EventsCreateParams{})
+
 	require.NoError(t, err)
 	indexes := lo.Map(ok.Results, func(r externalapi.EventResult, _ int) int32 { return r.Index })
 	require.Equal(t, []int32{0, 1, 2}, indexes)
@@ -265,45 +286,54 @@ func TestExternalEventsRefuseHistoryAndReservedActionsOnTheLivePath(t *testing.T
 }
 
 func TestExternalEventsRejectReservedNamespacesInLiveAndHistoricalIntake(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.WithClock(eventsClock))
-	c := env.ExternalScoped(t, apitokens.ScopeEventsWrite)
+	for name, backfill := range map[string]bool{"live": false, "history": true} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t, testhelper.WithClock(eventsClock))
+			c := env.ExternalScoped(t, apitokens.ScopeEventsWrite)
+			occurredAt := externalapi.NewOptNilTimestamp(externalapi.Timestamp(eventsNow))
+			event := func(action, id string) externalapi.EventInput {
+				return externalapi.EventInput{
+					SubjectID: externalapi.NewOptNilString("s-1"), Action: action, OccurredAt: occurredAt,
+					ClientEventID: externalapi.NewOptNilClientEventID(externalapi.ClientEventID(id)),
+				}
+			}
 
-	for _, backfill := range []bool{false, true} {
-		occurredAt := externalapi.NewOptNilTimestamp(externalapi.Timestamp(eventsNow))
-		result, err := c.EventsCreate(t.Context(), &externalapi.RecordEventsInput{
-			Backfill: externalapi.NewOptBool(backfill),
-			Events: []externalapi.EventInput{
-				{SubjectID: externalapi.NewOptNilString("s-1"), Action: "  MeSSage.unknown  ", OccurredAt: occurredAt},
-				{SubjectID: externalapi.NewOptNilString("s-1"), Action: "AuDiT.entry", OccurredAt: occurredAt},
-				{SubjectID: externalapi.NewOptNilString("s-1"), Action: " Suppression.future ", OccurredAt: occurredAt},
-				{SubjectID: externalapi.NewOptNilString("s-1"), Action: "unseen.customer_action", OccurredAt: occurredAt, ClientEventID: externalapi.NewOptNilClientEventID(externalapi.ClientEventID(fmt.Sprintf("unseen-%t", backfill)))},
-				{SubjectID: externalapi.NewOptNilString("s-1"), Action: "page_view", OccurredAt: occurredAt, ClientEventID: externalapi.NewOptNilClientEventID(externalapi.ClientEventID(fmt.Sprintf("view-%t", backfill)))},
-			},
-		}, externalapi.EventsCreateParams{})
-		require.NoError(t, err)
-		require.Equal(t, []externalapi.EventResultStatus{
-			externalapi.EventResultStatusFailed,
-			externalapi.EventResultStatusFailed,
-			externalapi.EventResultStatusFailed,
-			externalapi.EventResultStatusAccepted,
-			externalapi.EventResultStatusAccepted,
-		}, lo.Map(result.Results, func(r externalapi.EventResult, _ int) externalapi.EventResultStatus { return r.Status }))
-		for _, rejected := range result.Results[:3] {
-			assert.Contains(t, rejected.Error.Value.Detail.Or(""), "reserved")
-		}
+			result, err := c.EventsCreate(t.Context(), &externalapi.RecordEventsInput{
+				Backfill: externalapi.NewOptBool(backfill),
+				Events: []externalapi.EventInput{
+					event("  MeSSage.unknown  ", "message"), event("AuDiT.entry", "audit"), event(" Suppression.future ", "suppression"),
+					event("unseen.customer_action", "unseen"), event("page_view", "view"),
+				},
+			}, externalapi.EventsCreateParams{})
+
+			require.NoError(t, err)
+			statuses := eventStatuses(result)
+			require.Equal(t, []externalapi.EventResultStatus{
+				externalapi.EventResultStatusFailed, externalapi.EventResultStatusFailed, externalapi.EventResultStatusFailed,
+				externalapi.EventResultStatusAccepted, externalapi.EventResultStatusAccepted,
+			}, statuses)
+			details := lo.Map(result.Results[:3], func(r externalapi.EventResult, _ int) bool {
+				return strings.Contains(r.Error.Value.Detail.Or(""), "reserved")
+			})
+			assert.Equal(t, []bool{true, true, true}, details)
+		})
 	}
 }
 
 // An API client cannot record one of the system's SMS actions.
 func TestExternalEventsRefuseSMSActions(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithClock(eventsClock))
+	c := env.ExternalScoped(t, apitokens.ScopeEventsWrite)
 
 	// test writes: recording the Event is the operation under test: its refusal is asserted
-	err := testhelper.RecordEvents(t.Context(), env.ExternalScoped(t, apitokens.ScopeEventsWrite), &externalapi.RecordEventsInput{
+	err := testhelper.RecordEvents(t.Context(), c, &externalapi.RecordEventsInput{
 		Events: []externalapi.EventInput{{SubjectID: externalapi.NewOptNilString("s-1"), Action: systemevent.MessageDelivered}},
 	})
+
 	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, refused.Detail.Or(""), "reserved")
+	published := queuedCollected(t, env)
+	assert.Empty(t, published, "nothing is recorded")
 }
 
 // A failed item of a Contacts batch carries its error shaped like the problem the item alone would

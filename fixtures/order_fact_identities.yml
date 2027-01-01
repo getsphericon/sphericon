@@ -308,3 +308,69 @@
   fingerprint: 9a5bc6d51fb15aaec5b45ef5fa0f487dea698f7f76322613380fed5a866b5de1
   occurrence_time: '2026-01-01T00:00:00Z'
   currency: USD
+# PeopleDesk: the identities of order facts already accepted (internal/api/external/orders_ingest_test.go).
+# checkout-1, completed for 35.
+- id: 4810000
+  workspace_id: 4810000
+  identity_key: a72f4b029ea07797a5dd7b2481edc96b735e8d5d0c1224e1cacf817563f0dc9e
+  fingerprint: 376547512779a60567861b02145156acee519cf0575adfbf5b634dbc64c5cae0
+  occurrence_time: "RAW='2026-10-19T11:00:00Z'"
+  currency: USD
+# instant, completed for 12 at an instant of one hundred nanoseconds.
+- id: 4810001
+  workspace_id: 4810000
+  identity_key: 3ea43d6b1819ceab0566fa5facda4dc578178d65a8e95479c3ed727e3d625607
+  fingerprint: 641e40854247af5869056e3408528df423a67c2b3b888bdcf831db8c834936f7
+  occurrence_time: "RAW='2026-10-19T11:59:00.0000001Z'"
+  currency: USD
+# first, completed for 12 forty days before the clock of the test.
+- id: 4810002
+  workspace_id: 4810000
+  identity_key: e0f3fdedf2c81e7d68751ad269d34ce70e1c46599cc27aaf4135879e05ede73f
+  fingerprint: de98c5844f4d94526330858e07de308e1db4d0de2602720467bd6a54be7d87d1
+  occurrence_time: "RAW='2026-09-09T12:00:00Z'"
+  currency: USD
+# named-1, completed for 35 with one line of sku A.
+- id: 4810003
+  workspace_id: 4810000
+  identity_key: 9f73d2c22e489dbe781020a3a50a90d7d5bc872cfcce8db6b4fb573f3e95df67
+  fingerprint: 4d5552715f279eefc47c4d70ef651f36168d28834a2d160df72cc4b15e5cfab9
+  occurrence_time: "RAW='2026-10-19T11:00:00Z'"
+  currency: USD
+  lines_digest: 0c13130289d90330e0be9db66401834f57ee85ddf2c1362861cce6a467d24bb0
+# the Order Updated of named-1 to 40 under the client id named-update.
+- id: 4810004
+  workspace_id: 4810000
+  identity_key: 163a60c1ecaea25b677024edbf4ea927cbde5b34bb9b9a218c9a77810f25a4c0
+  fingerprint: 2dc1c34c34a19f82129d1818909bd4189c495c994bce019d464262052946ffdb
+  occurrence_time: "RAW='2026-10-19T11:00:00Z'"
+  currency: USD
+  lines_digest: 0c13130289d90330e0be9db66401834f57ee85ddf2c1362861cce6a467d24bb0
+# the refund back-1 of 5 of final-1.
+- id: 4810005
+  workspace_id: 4810000
+  identity_key: 0aba0f827a4306683b72b374ab9c4694b67f8d5c8d234fd72817a60db57dbe11
+  fingerprint: b62d9e5fd1a1f2980afc1896777daa1430befa66ec643ef8b5bf48a4306741b8
+  occurrence_time: "RAW='2026-10-19T11:00:00Z'"
+  currency: USD
+# that refund under its client id final-Order Refunded.
+- id: 4810006
+  workspace_id: 4810000
+  identity_key: f78a0fec29b42fd9e0053e7db3dfe3839abc9c7dac10381d9a740eff864bfd4c
+  fingerprint: b62d9e5fd1a1f2980afc1896777daa1430befa66ec643ef8b5bf48a4306741b8
+  occurrence_time: "RAW='2026-10-19T11:00:00Z'"
+  currency: USD
+# the cancellation of final-1.
+- id: 4810007
+  workspace_id: 4810000
+  identity_key: 047cf8c419f9bf993efc5abd6716b2b750dae692ea114ab57e74d29cb0efe669
+  fingerprint: 2f05d7d739b1f9560456b6bd28122c763969089b006c467ae1746e02f2e6f855
+  occurrence_time: "RAW='2026-10-19T11:00:00Z'"
+  currency: ''
+# that cancellation under its client id final-Order Cancelled.
+- id: 4810008
+  workspace_id: 4810000
+  identity_key: c6a39147aa76addcf8226e8209962e7fa529bb6fe2566fb2dce57b3c3216c57d
+  fingerprint: 2f05d7d739b1f9560456b6bd28122c763969089b006c467ae1746e02f2e6f855
+  occurrence_time: "RAW='2026-10-19T11:00:00Z'"
+  currency: ''

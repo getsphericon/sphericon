@@ -81,14 +81,34 @@ func TestExternalResourceOfAnotherWorkspaceIs404WithACode(t *testing.T) {
 // The refusals that no module decides carry a code as well: a credential that does not hold, and
 // a scope the token lacks.
 func TestExternalAuthenticationAndPermissionProblemsCarryACode(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
+	for name, tc := range map[string]struct {
+		client func(*testing.T, *testhelper.TestEnv) *externalapi.Client
+		status int
+		code   externalapi.ProblemCode
+	}{
+		"no credential": {
+			func(t *testing.T, env *testhelper.TestEnv) *externalapi.Client {
+				t.Helper()
+				return env.ExternalAnonymous(t)
+			},
+			http.StatusUnauthorized, externalapi.ProblemCodeUnauthorized,
+		},
+		"a missing scope": {
+			func(t *testing.T, env *testhelper.TestEnv) *externalapi.Client {
+				t.Helper()
+				return env.ExternalScoped(t, apitokens.ScopeSegmentsRead)
+			},
+			http.StatusForbidden, externalapi.ProblemCodeForbidden,
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			c := tc.client(t, env)
 
-	_, err := env.ExternalAnonymous(t).AutomationsList(ctx, externalapi.AutomationsListParams{})
-	unauthorized := testhelper.ExternalRefusal(t, err, http.StatusUnauthorized)
-	_, err = env.ExternalScoped(t, apitokens.ScopeSegmentsRead).AutomationsList(ctx, externalapi.AutomationsListParams{})
-	forbidden := testhelper.ExternalRefusal(t, err, http.StatusForbidden)
+			_, err := c.AutomationsList(t.Context(), externalapi.AutomationsListParams{})
 
-	assert.Equal(t, externalapi.ProblemCodeUnauthorized, unauthorized.Code)
-	assert.Equal(t, externalapi.ProblemCodeForbidden, forbidden.Code)
+			refused := testhelper.ExternalRefusal(t, err, tc.status)
+			assert.Equal(t, tc.code, refused.Code)
+		})
+	}
 }

@@ -1202,3 +1202,13 @@
   workspace_id: 922300
   created_at: '2026-01-10 00:00:00'
   updated_at: '2026-01-10 00:00:00'
+# PeopleDesk: Pat's opt-out of everything by a message's link, which must outlive an Erasure.
+- id: 4810000 # fixture: UnsubscribePeopleDeskPat
+  channel: email
+  destination: pat@peopledesk.test
+  sending_source: everything
+  via: link
+  contact_id: 4810000
+  workspace_id: 4810000
+  created_at: '2026-01-02 00:00:00'
+  updated_at: '2026-01-02 00:00:00'

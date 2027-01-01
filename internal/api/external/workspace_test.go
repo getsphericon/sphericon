@@ -3,6 +3,7 @@ package external_test
 import (
 	"encoding/json"
 	"net/http"
+	"slices"
 	"testing"
 
 	"github.com/samber/lo"
@@ -71,12 +72,21 @@ func TestExternalWorkspaceOnAnInstanceWithoutSendCapsReadsNull(t *testing.T) {
 // that changes it: only a person does, in the frontend. Acme has the rule on, as a new Workspace
 // does, Dunder off.
 func TestExternalWorkspaceCarriesTheVerifiedAddressRule(t *testing.T) {
-	env := testhelper.Setup(t)
-	on := workspaceOf(t, env)
-	off := workspaceOfID(t, env, fixtures.DunderID)
+	for name, tc := range map[string]struct {
+		workspaceID int64
+		want        bool
+	}{
+		"Acme":   {fixtures.AcmeID, true},
+		"Dunder": {fixtures.DunderID, false},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
 
-	assert.True(t, on.RequireVerifiedAddress)
-	assert.False(t, off.RequireVerifiedAddress)
+			ws := workspaceOfID(t, env, tc.workspaceID)
+
+			assert.Equal(t, tc.want, ws.RequireVerifiedAddress)
+		})
+	}
 }
 
 // An agent reads the Workspace's sending rules (ADR 0134, ADR 0137) to explain a marketing message
@@ -119,30 +129,37 @@ func TestExternalWorkspaceHasNoSendingRules(t *testing.T) {
 // The rules answered are those of the token's own Workspace: Globex's token reads Globex's cap for
 // Germany, which Acme's token does not.
 func TestExternalSendingRulesAreTheTokensOwnWorkspacesRules(t *testing.T) {
-	env := testhelper.Setup(t)
-	globex := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.GlobexID, apitokens.ScopeContactsRead))
-
-	res, err := globex.WorkspaceSendingRules(t.Context())
-	require.NoError(t, err)
-
-	wantCap := externalapi.FrequencyCap{Channel: externalapi.FrequencyCapChannelSMS, Country: externalapi.NewNilCountryCode("DE"),
+	germany := externalapi.FrequencyCap{Channel: externalapi.FrequencyCapChannelSMS, Country: externalapi.NewNilCountryCode("DE"),
 		MaxMessages: externalapi.NewNilFrequencyCapMaxMessages(1), PeriodMinutes: externalapi.NewNilFrequencyCapPeriodMinutes(60)}
-	assert.Contains(t, res.FrequencyCaps, wantCap, "Globex's own cap for Germany")
+	for name, tc := range map[string]struct {
+		workspaceID int64
+		holds       bool
+	}{
+		"Globex": {fixtures.GlobexID, true},
+		"Acme":   {fixtures.AcmeID, false},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			c := env.ExternalWithToken(t, env.ScopedBearerFor(t, tc.workspaceID, apitokens.ScopeContactsRead))
 
-	acme, err := env.ExternalScoped(t, apitokens.ScopeContactsRead).WorkspaceSendingRules(t.Context())
-	require.NoError(t, err)
-	assert.NotContains(t, acme.FrequencyCaps, wantCap, "Acme's rules hold no cap of Globex's")
+			res, err := c.WorkspaceSendingRules(t.Context())
+
+			require.NoError(t, err)
+			assert.Equal(t, tc.holds, slices.Contains(res.FrequencyCaps, germany))
+		})
+	}
 }
 
 // The rules are read-only on /api: a write is a method the contract does not offer there (ADR 0137).
 func TestExternalSendingRulesOfferNoWrite(t *testing.T) {
-	env := testhelper.Setup(t)
-	bearer := env.ScopedBearer(t, apitokens.ScopeContactsRead, apitokens.ScopeContactsWrite)
-	headers := map[string]string{"Content-Type": "application/json", "If-Match": `"1"`}
-
 	for _, method := range []string{http.MethodPut, http.MethodPatch, http.MethodPost, http.MethodDelete} {
-		rec := send(t, env, bearer, method, "/api/workspace/sending-rules", `{}`, headers)
+		t.Run(method, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			bearer := env.ScopedBearer(t, apitokens.ScopeContactsRead, apitokens.ScopeContactsWrite)
 
-		assert.Equal(t, http.StatusMethodNotAllowed, rec.Code, "%s: %s", method, rec.Body.String())
+			rec := send(t, env, bearer, method, "/api/workspace/sending-rules", `{}`, map[string]string{"Content-Type": "application/json", "If-Match": `"1"`})
+
+			assert.Equal(t, http.StatusMethodNotAllowed, rec.Code, rec.Body.String())
+		})
 	}
 }

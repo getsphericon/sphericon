@@ -265,3 +265,9 @@
   name_key: trial
   workspace_id: 4202000
   created_at: '2026-01-01 00:00:00'
+# PeopleDesk: a name with a slash and a question mark.
+- id: 4810000 # fixture: TagPeopleDeskOddName
+  name: 'plan / pro?'
+  name_key: 'plan / pro?'
+  workspace_id: 4810000
+  created_at: '2026-01-01 00:00:00'

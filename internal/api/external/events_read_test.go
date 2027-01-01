@@ -21,32 +21,47 @@ func eventIDs(page *externalapi.EventPage) []externalapi.EntityID {
 // The list filters as the frontend's does. A click made by software is out of the page until it is
 // asked for, and says what it is.
 func TestExternalEventsListFiltersAndLeavesOutMachineEngagementByDefault(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, apitokens.ScopeEventsRead)
-	ctx := t.Context()
+	purchase := externalapi.NewOptString("purchase")
+	clicks := externalapi.NewOptString(fixtures.EventRuleClickMachineAction)
+	for name, tc := range map[string]struct {
+		params  externalapi.EventsListParams
+		listed  []int64
+		machine []int64
+	}{
+		"by action": {
+			params: externalapi.EventsListParams{Action: purchase},
+			listed: []int64{fixtures.EventPurchaseLiamID, fixtures.EventPurchaseSophiaID, fixtures.EventPurchaseMatthewID, fixtures.EventPurchaseBobID},
+		},
+		"by action and Contact": {
+			params: externalapi.EventsListParams{Action: purchase, ContactID: externalapi.NewOptEntityID(entityIDString(fixtures.ContactBobID))},
+			listed: []int64{fixtures.EventPurchaseBobID},
+		},
+		"without the machine's click": {
+			params: externalapi.EventsListParams{Action: clicks},
+			listed: []int64{fixtures.EventRuleClickBackfillID, fixtures.EventRuleClickAnonymousID, fixtures.EventRuleClickLiamID},
+		},
+		"with the machine's click": {
+			params: externalapi.EventsListParams{Action: clicks, IncludeMachine: externalapi.NewOptBool(true)},
+			listed: []int64{
+				fixtures.EventRuleClickBackfillID, fixtures.EventRuleClickMachineID, fixtures.EventRuleClickAnonymousID, fixtures.EventRuleClickLiamID,
+			},
+			machine: []int64{fixtures.EventRuleClickMachineID},
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			reader := env.ExternalScoped(t, apitokens.ScopeEventsRead)
 
-	purchases, err := c.EventsList(ctx, externalapi.EventsListParams{Action: externalapi.NewOptString("purchase")})
-	require.NoError(t, err)
-	assert.Equal(t, []externalapi.EntityID{
-		entityIDString(fixtures.EventPurchaseLiamID), entityIDString(fixtures.EventPurchaseSophiaID),
-		entityIDString(fixtures.EventPurchaseMatthewID), entityIDString(fixtures.EventPurchaseBobID),
-	}, eventIDs(purchases))
+			page, err := reader.EventsList(t.Context(), tc.params)
 
-	bobs, err := c.EventsList(ctx, externalapi.EventsListParams{
-		Action: externalapi.NewOptString("purchase"), ContactID: externalapi.NewOptEntityID(entityIDString(fixtures.ContactBobID)),
-	})
-	require.NoError(t, err)
-	assert.Equal(t, []externalapi.EntityID{entityIDString(fixtures.EventPurchaseBobID)}, eventIDs(bobs))
-
-	clicks := externalapi.EventsListParams{Action: externalapi.NewOptString(fixtures.EventRuleClickMachineAction)}
-	people, err := c.EventsList(ctx, clicks)
-	require.NoError(t, err)
-	assert.NotContains(t, eventIDs(people), entityIDString(fixtures.EventRuleClickMachineID))
-	clicks.IncludeMachine = externalapi.NewOptBool(true)
-	all, err := c.EventsList(ctx, clicks)
-	require.NoError(t, err)
-	machine := lo.FilterMap(all.Items, func(e externalapi.EventSummary, _ int) (externalapi.EntityID, bool) { return e.ID, e.Machine })
-	assert.Equal(t, []externalapi.EntityID{entityIDString(fixtures.EventRuleClickMachineID)}, machine)
+			require.NoError(t, err)
+			want := lo.Map(tc.listed, func(id int64, _ int) externalapi.EntityID { return entityIDString(id) })
+			assert.Equal(t, want, eventIDs(page))
+			machine := lo.FilterMap(page.Items, func(e externalapi.EventSummary, _ int) (externalapi.EntityID, bool) { return e.ID, e.Machine })
+			wantMachine := lo.Map(tc.machine, func(id int64, _ int) externalapi.EntityID { return entityIDString(id) })
+			assert.Equal(t, wantMachine, machine)
+		})
+	}
 }
 
 func TestExternalEventsGetReadsTheProperties(t *testing.T) {

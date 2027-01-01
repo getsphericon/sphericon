@@ -300,3 +300,9 @@
   role: admin
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+- id: 4810000
+  invitation_id: 4810000
+  workspace_id: 4810000
+  role: member
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'

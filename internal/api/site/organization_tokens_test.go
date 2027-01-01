@@ -25,7 +25,7 @@ func TestSiteOrganizationTokensListAnswersTheTokensOfTheOrganization(t *testing.
 
 	require.NoError(t, err)
 	prefixes := lo.Map(tokens, func(token siteapi.SiteOrganizationTokenResource, _ int) string { return token.Prefix })
-	assert.Equal(t, []string{fixtures.OrganizationTokenTidewaterPrefix}, prefixes)
+	assert.ElementsMatch(t, []string{fixtures.OrganizationTokenTidewaterPrefix, fixtures.OrganizationTokenTidewaterJoinersPrefix}, prefixes)
 }
 
 func TestSiteOrganizationTokensCreateIsRecorded(t *testing.T) {
@@ -79,6 +79,8 @@ func TestSiteOrganizationTokensCreateRefusesWhoIsNoOwner(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			actor := env.SiteActor(t, tc.email)
 			form := fakeOrganizationTokenForm(gofakeit.New(1))
+			before := env.Unscoped.OrganizationToken.Query().
+				Where(organizationtoken.OrganizationID(fixtures.AcmeOrganizationID)).IDsX(t.Context())
 
 			_, err := actor.SiteOrganizationTokensCreate(t.Context(), form, params)
 
@@ -86,7 +88,7 @@ func TestSiteOrganizationTokensCreateRefusesWhoIsNoOwner(t *testing.T) {
 			made, err := env.Unscoped.OrganizationToken.Query().
 				Where(organizationtoken.OrganizationID(fixtures.AcmeOrganizationID)).IDs(t.Context())
 			require.NoError(t, err)
-			assert.Empty(t, made)
+			assert.ElementsMatch(t, before, made)
 			entries := env.OrganizationAuditEntries(t, fixtures.AcmeOrganizationID)
 			assert.Empty(t, entries)
 		})

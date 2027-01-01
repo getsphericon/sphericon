@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/event"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -50,15 +51,25 @@ func warningsOf(t *testing.T, c *externalapi.Client, backfill bool, events ...ex
 func TestABackfilledEventOfAnUnknownPersonIsAcceptedWithAWarning(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithClock(eventsClock))
 	c := env.ExternalScoped(t, apitokens.ScopeEventsWrite)
-	unknown := personEvent("nobody-1", "warned-unknown")
-	known := knownEvent("warned-known")
 
-	got := warningsOf(t, c, true, unknown, known, personEvent("nobody-2", "warned-other"))
-	repeated := warningsOf(t, c, true, unknown, known)
+	got := warningsOf(t, c, true, personEvent("nobody-1", "warned-unknown"), knownEvent("warned-known"), personEvent("nobody-2", "warned-other"))
 
 	notFound := []externalapi.EventWarning{externalapi.EventWarningContactNotFound}
 	assert.Equal(t, [][]externalapi.EventWarning{notFound, nil, notFound}, got)
-	assert.Equal(t, [][]externalapi.EventWarning{notFound, nil}, repeated, "a repeat of the load says the same")
+}
+
+// PeopleDesk's load took "warned-unknown" already: the Event sent again says the same.
+func TestARepeatedBackfillWarnsTheSame(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithClock(eventsClock))
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.PeopleDeskID, apitokens.ScopeEventsWrite))
+
+	repeated := warningsOf(t, c, true, personEvent("nobody-1", "warned-unknown"))
+
+	assert.Equal(t, [][]externalapi.EventWarning{{externalapi.EventWarningContactNotFound}}, repeated)
+	recorded := env.Unscoped.Event.Query().Where(event.WorkspaceID(fixtures.PeopleDeskID), event.Action("warned")).IDsX(t.Context())
+	assert.Empty(t, recorded, "the load's Event is not recorded again")
+	published := queuedCollected(t, env)
+	assert.Empty(t, published, "no live Event reaches a consumer")
 }
 
 func TestALiveEventOfAnUnknownPersonHasNoWarning(t *testing.T) {

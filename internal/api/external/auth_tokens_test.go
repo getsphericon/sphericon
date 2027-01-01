@@ -20,224 +20,288 @@ import (
 
 func TestExternalAuthMeDescribesTheCallingToken(t *testing.T) {
 	env := testhelper.Setup(t)
-	info, err := env.ExternalAnchor(t).MeGet(t.Context())
+	anchor := env.ExternalAnchor(t)
+
+	info, err := anchor.MeGet(t.Context())
+
 	require.NoError(t, err)
 	assert.Equal(t, fixtures.AnchorTokenName, info.Name)
-	assert.EqualValues(t, fixtures.AnchorTokenID, testhelper.Key(info.ID))
+	assert.Equal(t, int64(fixtures.AnchorTokenID), testhelper.Key(info.ID))
 }
 
 func TestExternalAuthMeRequiresACredential(t *testing.T) {
 	env := testhelper.Setup(t)
-	_, err := env.ExternalAnonymous(t).MeGet(t.Context())
+	nobody := env.ExternalAnonymous(t)
+
+	_, err := nobody.MeGet(t.Context())
+
 	testhelper.ExternalRefusal(t, err, http.StatusUnauthorized)
 }
 
 func TestExternalTokensOfADeletedWorkspaceAreRefused(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
 	doomed := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.DoomedID, apitokens.ScopeContactsRead))
 
-	_, err := doomed.MeGet(ctx)
-	testhelper.ExternalRefusal(t, err, http.StatusUnauthorized)
+	_, err := doomed.MeGet(t.Context())
 
-	env.RestoreDoomed(t) // test writes: the restore is what lifts the refusal, and that is what the test checks
-	_, err = doomed.MeGet(ctx)
-	require.NoError(t, err, "restored, the token works again")
+	testhelper.ExternalRefusal(t, err, http.StatusUnauthorized)
 }
 
-// sxTokens is an /api client of the SxTokens Workspace, whose four named tokens the list tests read: it
+func TestExternalTokensOfARestoredWorkspaceWorkAgain(t *testing.T) {
+	env := testhelper.Setup(t)
+	doomed := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.DoomedID, apitokens.ScopeContactsRead))
+	env.RestoreDoomed(t) // test writes: the restore is what lifts the refusal, and that is what the test checks
+
+	_, err := doomed.MeGet(t.Context())
+
+	require.NoError(t, err)
+}
+
+// sxTokens is an /api client of the SxTokens Workspace, whose four named tokens the list test reads: it
 // calls with the Workspace's own anchor token.
 func sxTokens(t *testing.T, env *testhelper.TestEnv) *externalapi.Client {
 	t.Helper()
 	return env.ExternalWithToken(t, credentials.APIToken.Value(fixtures.SxTokensAnchorPrefix, fixtures.SxTokensAnchorSecret))
 }
 
-// tokenIDs are the ids of the listed tokens.
-func tokenIDs(items []externalapi.APITokenInfo) []int64 {
-	return lo.Map(items, func(it externalapi.APITokenInfo, _ int) int64 { return testhelper.Key(it.ID) })
-}
-
-// allTokens lists the tokens the client may read, in pages of 100 followed to the last page.
-func allTokens(t *testing.T, c *externalapi.Client) []externalapi.APITokenInfo {
-	t.Helper()
-	var items []externalapi.APITokenInfo
-	for page := int32(1); ; page++ {
-		got, err := c.TokensList(t.Context(), externalapi.TokensListParams{Page: externalapi.NewOptInt32(page), PageSize: externalapi.NewOptInt32(100)})
-		require.NoError(t, err)
-		items = append(items, got.Items...)
-		if page >= got.TotalPages {
-			return items
-		}
-	}
-}
-
-func TestExternalAuthTokensListIsWorkspaceScoped(t *testing.T) {
+// The list holds exactly the caller's Workspace's tokens, no other tenant's, ascending by id.
+func TestExternalAuthTokensListIsWorkspaceScopedAndAscendingByID(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
+	caller := sxTokens(t, env)
+	params := externalapi.TokensListParams{PageSize: externalapi.NewOptInt32(100)}
 
-	listed := allTokens(t, sxTokens(t, env))
+	page, err := caller.TokensList(t.Context(), params)
 
-	assert.ElementsMatch(t,
-		[]int64{fixtures.SxTokensAnchorID, fixtures.SxTokensProductionID, fixtures.SxTokensRevokedID, fixtures.SxTokensExpiredID},
-		tokenIDs(listed), "exactly the caller's workspace tokens")
-	globex, err := env.Unscoped.APIToken.Query().Where(apitoken.WorkspaceID(fixtures.GlobexID)).All(ctx)
 	require.NoError(t, err)
-	require.NotEmpty(t, globex)
-	for _, it := range listed {
-		for _, g := range globex {
-			assert.NotEqual(t, entityIDString(g.ID), it.ID, "another tenant's token leaked")
-		}
-	}
+	listed := lo.Map(page.Items, func(it externalapi.APITokenInfo, _ int) int64 { return testhelper.Key(it.ID) })
+	assert.Equal(t,
+		[]int64{fixtures.SxTokensAnchorID, fixtures.SxTokensProductionID, fixtures.SxTokensRevokedID, fixtures.SxTokensExpiredID},
+		listed)
+	assert.Equal(t, int32(1), page.TotalPages)
+}
 
-	_, err = env.ExternalScoped(t, apitokens.ScopeContactsRead).TokensList(ctx, externalapi.TokensListParams{})
+func TestExternalAuthTokensListNeedsTheTokensScope(t *testing.T) {
+	env := testhelper.Setup(t)
+	reader := env.ExternalScoped(t, apitokens.ScopeContactsRead)
+
+	_, err := reader.TokensList(t.Context(), externalapi.TokensListParams{})
+
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 }
 
-func TestExternalAuthTokensListIsAscendingByID(t *testing.T) {
-	env := testhelper.Setup(t)
-
-	listed := allTokens(t, sxTokens(t, env))
-
-	assert.Equal(t,
-		[]int64{fixtures.SxTokensAnchorID, fixtures.SxTokensProductionID, fixtures.SxTokensRevokedID, fixtures.SxTokensExpiredID},
-		tokenIDs(listed))
-}
-
+// The secret in the answer is the one the stored hash verifies, so it authenticates.
 func TestExternalAuthTokensCreate(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	c := env.ExternalAnchor(t)
-
-	expires := time.Now().Add(24 * time.Hour).UTC().Truncate(time.Second)
-	created, err := c.TokensCreate(ctx, &externalapi.CreateAPITokenInput{
+	anchor := env.ExternalAnchor(t)
+	expires := time.Date(2030, 1, 2, 3, 4, 5, 0, time.UTC)
+	form := &externalapi.CreateAPITokenInput{
 		Name:      "ci",
 		Scopes:    []externalapi.APITokenScope{externalapi.APITokenScopeContactsRead},
 		ExpiresAt: externalapi.NewOptNilTimestamp(externalapi.Timestamp(expires)),
-	}, externalapi.TokensCreateParams{})
-	require.NoError(t, err)
-	assert.NotEmpty(t, created.Response.Token)
+	}
 
-	row, err := env.Unscoped.APIToken.Get(ctx, testhelper.Key(created.Response.TokenInfo.ID))
+	created, err := anchor.TokensCreate(t.Context(), form, externalapi.TokensCreateParams{})
+
 	require.NoError(t, err)
-	assert.EqualValues(t, fixtures.AcmeID, row.WorkspaceID)
+	row, err := env.Unscoped.APIToken.Get(t.Context(), testhelper.Key(created.Response.TokenInfo.ID))
+	require.NoError(t, err)
+	assert.Equal(t, int64(fixtures.AcmeID), row.WorkspaceID)
+	assert.Equal(t, "ci", row.Name)
 	assert.Equal(t, []string{"contacts:read"}, row.Scopes)
 	require.NotNil(t, row.ExpiresAt)
 	assert.True(t, row.ExpiresAt.Equal(expires))
-
-	// The minted secret authenticates, within its scope only.
-	minted := env.ExternalWithToken(t, created.Response.Token)
-	_, err = minted.ContactsList(ctx, externalapi.ContactsListParams{})
-	require.NoError(t, err)
-	_, err = minted.ContactsCreate(ctx, &externalapi.CreateContactInput{Email: externalapi.NewOptNilEmailAddress("x@example.com")}, externalapi.ContactsCreateParams{})
-	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-
-	_, err = env.ExternalScoped(t, apitokens.ScopeTokensRead).TokensCreate(ctx, &externalapi.CreateAPITokenInput{Name: "n"}, externalapi.TokensCreateParams{})
-	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
+	minted := credentials.APIToken.Parse(created.Response.Token)
+	require.NotNil(t, minted)
+	assert.Equal(t, row.Prefix, minted.Prefix)
+	assert.True(t, credentials.VerifySecret(minted.Secret, row.SecretHash))
 }
 
+func TestExternalAuthTokensCreateNeedsTheWriteScope(t *testing.T) {
+	env := testhelper.Setup(t)
+	reader := env.ExternalScoped(t, apitokens.ScopeTokensRead)
+	form := &externalapi.CreateAPITokenInput{Name: "by a reader"}
+
+	_, err := reader.TokensCreate(t.Context(), form, externalapi.TokensCreateParams{})
+
+	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
+	created, err := env.Unscoped.APIToken.Query().Where(apitoken.Name(string(form.Name))).Exist(t.Context())
+	require.NoError(t, err)
+	assert.False(t, created)
+}
+
+// Delete revokes rather than removes.
 func TestExternalAuthTokensDelete(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	c := env.ExternalAnchor(t)
-	victim := entityIDString(fixtures.ContractTokenID)
+	anchor := env.ExternalAnchor(t)
+	params := externalapi.TokensDeleteParams{TokenID: entityIDString(fixtures.ContractTokenID)}
 
-	err := c.TokensDelete(ctx, externalapi.TokensDeleteParams{TokenID: victim})
+	err := anchor.TokensDelete(t.Context(), params)
+
 	require.NoError(t, err)
-
-	revoked, err := env.Unscoped.APIToken.Get(ctx, fixtures.ContractTokenID)
+	revoked, err := env.Unscoped.APIToken.Get(t.Context(), fixtures.ContractTokenID)
 	require.NoError(t, err)
-	assert.NotNil(t, revoked.RevokedAt, "delete revokes rather than removes")
-	bearer := credentials.APIToken.Value(fixtures.ContractTokenPrefix, fixtures.ContractTokenSecret)
-	_, err = env.ExternalWithToken(t, bearer).ContactsList(ctx, externalapi.ContactsListParams{})
-	testhelper.ExternalRefusal(t, err, http.StatusUnauthorized, "a revoked token no longer authenticates")
+	assert.NotNil(t, revoked.RevokedAt)
+}
 
-	err = c.TokensDelete(ctx, externalapi.TokensDeleteParams{TokenID: testhelper.EID[externalapi.EntityID](999999)})
-	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
+func TestExternalARevokedTokenNoLongerAuthenticates(t *testing.T) {
+	env := testhelper.Setup(t)
+	revoked := env.ExternalWithToken(t, credentials.APIToken.Value(fixtures.RevokedTokenPrefix, fixtures.RevokedTokenSecret))
 
-	err = env.ExternalScoped(t, apitokens.ScopeTokensRead).TokensDelete(ctx, externalapi.TokensDeleteParams{TokenID: victim})
+	_, err := revoked.ContactsList(t.Context(), externalapi.ContactsListParams{})
+
+	testhelper.ExternalRefusal(t, err, http.StatusUnauthorized)
+}
+
+func TestExternalAuthTokensDeleteNeedsTheWriteScope(t *testing.T) {
+	env := testhelper.Setup(t)
+	reader := env.ExternalScoped(t, apitokens.ScopeTokensRead)
+	params := externalapi.TokensDeleteParams{TokenID: entityIDString(fixtures.ContractTokenID)}
+
+	err := reader.TokensDelete(t.Context(), params)
+
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
+	kept, err := env.Unscoped.APIToken.Get(t.Context(), fixtures.ContractTokenID)
+	require.NoError(t, err)
+	assert.Nil(t, kept.RevokedAt)
 }
 
 func TestExternalAuthTokensDeleteCannotTouchAnotherWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
+	anchor := env.ExternalAnchor(t)
+	params := externalapi.TokensDeleteParams{TokenID: entityIDString(fixtures.TokenGlobexID)}
 
-	err := env.ExternalAnchor(t).TokensDelete(ctx, externalapi.TokensDeleteParams{TokenID: entityIDString(fixtures.TokenGlobexID)})
+	err := anchor.TokensDelete(t.Context(), params)
+
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
-
-	still, err := env.Unscoped.APIToken.Get(ctx, fixtures.TokenGlobexID)
+	kept, err := env.Unscoped.APIToken.Get(t.Context(), fixtures.TokenGlobexID)
 	require.NoError(t, err)
-	assert.Nil(t, still.RevokedAt)
+	assert.Nil(t, kept.RevokedAt)
+}
+
+// An already-revoked token is not found, as on /ui.
+func TestExternalAuthTokensDeleteOfARevokedTokenIsNotFound(t *testing.T) {
+	env := testhelper.Setup(t)
+	anchor := env.ExternalAnchor(t)
+	params := externalapi.TokensDeleteParams{TokenID: entityIDString(fixtures.RevokedTokenID)}
+	before := env.Unscoped.APIToken.GetX(t.Context(), fixtures.RevokedTokenID)
+
+	err := anchor.TokensDelete(t.Context(), params)
+
+	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
+	after := env.Unscoped.APIToken.GetX(t.Context(), fixtures.RevokedTokenID)
+	assert.Equal(t, before.RevokedAt, after.RevokedAt)
+}
+
+// bootstrapSecret is the bootstrap token the tests of the bootstrap configure.
+const bootstrapSecret = "bootstrap-secret"
+
+func withBootstrapSecret() testhelper.Option {
+	return testhelper.WithConfig(func(c *config.Config) { c.BootstrapToken = bootstrapSecret })
+}
+
+// bootstrapInput is the body of the first API token's creation.
+func bootstrapInput() *externalapi.CreateAPITokenInput {
+	return &externalapi.CreateAPITokenInput{Name: "first", Scopes: []externalapi.APITokenScope{externalapi.APITokenScopeTokensWrite}}
 }
 
 // Bootstrap has no caller token: it is gated by the configured bootstrap token and mints into the
-// oldest Workspace, once (apitokens.Bootstrap).
+// oldest Workspace (apitokens.Bootstrap).
 func TestExternalInitialTokensCreate(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.WithConfig(func(c *config.Config) { c.BootstrapToken = "bootstrap-secret" }))
-	ctx := t.Context()
-	in := &externalapi.CreateAPITokenInput{Name: "first", Scopes: []externalapi.APITokenScope{externalapi.APITokenScopeTokensWrite}}
+	env := testhelper.Setup(t, withBootstrapSecret())
+	operator := env.ExternalWithBootstrapToken(t, bootstrapSecret)
 
-	_, err := env.ExternalWithBootstrapToken(t, "nope").InitialTokensCreate(ctx, in)
-	testhelper.ExternalRefusal(t, err, http.StatusUnauthorized)
+	created, err := operator.InitialTokensCreate(t.Context(), bootstrapInput())
 
-	created, err := env.ExternalWithBootstrapToken(t, "bootstrap-secret").InitialTokensCreate(ctx, in)
 	require.NoError(t, err)
-	row, err := env.Unscoped.APIToken.Get(ctx, testhelper.Key(created.Response.TokenInfo.ID))
+	row, err := env.Unscoped.APIToken.Get(t.Context(), testhelper.Key(created.Response.TokenInfo.ID))
 	require.NoError(t, err)
-	assert.EqualValues(t, fixtures.AcmeID, row.WorkspaceID, "the oldest workspace")
+	assert.Equal(t, int64(fixtures.AcmeID), row.WorkspaceID, "the oldest workspace")
+	assert.Equal(t, "first", row.Name)
 	assert.Equal(t, []string{"tokens:write"}, row.Scopes)
+	minted := credentials.APIToken.Parse(created.Response.Token)
+	require.NotNil(t, minted)
+	assert.Equal(t, row.Prefix, minted.Prefix)
+	assert.True(t, credentials.VerifySecret(minted.Secret, row.SecretHash))
+}
 
-	_, err = env.ExternalWithBootstrapToken(t, "bootstrap-secret").InitialTokensCreate(ctx, in)
-	problem := testhelper.ExternalRefusal(t, err, http.StatusConflict)
-	assert.Equal(t, externalapi.ProblemCodeBootstrapTokenSpent, problem.Code)
+func TestExternalInitialTokensCreateRefusesAnotherSecret(t *testing.T) {
+	env := testhelper.Setup(t, withBootstrapSecret())
+	stranger := env.ExternalWithBootstrapToken(t, "nope")
 
-	_, err = env.ExternalWithBootstrapToken(t, "nope").InitialTokensCreate(ctx, in)
+	_, err := stranger.InitialTokensCreate(t.Context(), bootstrapInput())
+
 	testhelper.ExternalRefusal(t, err, http.StatusUnauthorized)
+	minted, err := env.Unscoped.APIToken.Query().Where(apitoken.Name("first")).Exist(t.Context())
+	require.NoError(t, err)
+	assert.False(t, minted)
+}
+
+// The bootstrap mints once, and only the right secret learns that it is spent.
+//
+// request sequence: the bootstrap token is used twice; no fixture row spends it, as that would spend it for every test.
+func TestExternalInitialTokensCreateMintsOnce(t *testing.T) {
+	for name, tt := range map[string]struct {
+		secret string
+		status int
+		code   externalapi.ProblemCode
+	}{
+		"the right secret": {secret: bootstrapSecret, status: http.StatusConflict, code: externalapi.ProblemCodeBootstrapTokenSpent},
+		"another secret":   {secret: "nope", status: http.StatusUnauthorized, code: externalapi.ProblemCodeUnauthorized},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t, withBootstrapSecret())
+			_, err := env.ExternalWithBootstrapToken(t, bootstrapSecret).InitialTokensCreate(t.Context(), bootstrapInput())
+			require.NoError(t, err)
+
+			_, err = env.ExternalWithBootstrapToken(t, tt.secret).InitialTokensCreate(t.Context(), bootstrapInput())
+
+			problem := testhelper.ExternalRefusal(t, err, tt.status)
+			assert.Equal(t, tt.code, problem.Code)
+			minted, err := env.Unscoped.APIToken.Query().Where(apitoken.Name("first")).Select(apitoken.FieldName).Strings(t.Context())
+			require.NoError(t, err)
+			assert.Equal(t, []string{"first"}, minted)
+		})
+	}
 }
 
 // The test env configures no bootstrap token, so the bootstrap admits no one.
 func TestExternalInitialTokensCreateDisabledWithoutConfiguredSecret(t *testing.T) {
 	env := testhelper.Setup(t)
+	stranger := env.ExternalWithBootstrapToken(t, "guess")
 
-	_, err := env.ExternalWithBootstrapToken(t, "guess").InitialTokensCreate(t.Context(), &externalapi.CreateAPITokenInput{Name: "first"})
+	_, err := stranger.InitialTokensCreate(t.Context(), bootstrapInput())
 
 	testhelper.ExternalRefusal(t, err, http.StatusUnauthorized)
+	minted, err := env.Unscoped.APIToken.Query().Where(apitoken.Name("first")).Exist(t.Context())
+	require.NoError(t, err)
+	assert.False(t, minted)
 }
 
 func TestExternalAuthTokensCreateCannotGrantAScopeTheCallerLacks(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	c := env.ExternalScoped(t, apitokens.ScopeTokensWrite, apitokens.ScopeContactsRead)
-
-	_, err := c.TokensCreate(ctx, &externalapi.CreateAPITokenInput{
+	caller := env.ExternalScoped(t, apitokens.ScopeTokensWrite, apitokens.ScopeContactsRead)
+	form := &externalapi.CreateAPITokenInput{
 		Name:   "escalate",
 		Scopes: []externalapi.APITokenScope{externalapi.APITokenScopeContactsRead, externalapi.APITokenScopeEmailsSend},
-	}, externalapi.TokensCreateParams{})
-	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
+	}
 
-	minted, err := env.Unscoped.APIToken.Query().Where(apitoken.Name("escalate")).All(ctx)
+	_, err := caller.TokensCreate(t.Context(), form, externalapi.TokensCreateParams{})
+
+	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
+	minted, err := env.Unscoped.APIToken.Query().Where(apitoken.Name(string(form.Name))).Exist(t.Context())
 	require.NoError(t, err)
-	assert.Empty(t, minted, "a refused mint creates no token")
+	assert.False(t, minted, "a refused mint creates no token")
 }
 
 func TestExternalAuthTokensCreateRefusesABlankNameWith400(t *testing.T) {
 	env := testhelper.Setup(t)
-	_, err := env.ExternalAnchor(t).TokensCreate(t.Context(), &externalapi.CreateAPITokenInput{
-		Name:   "   ",
-		Scopes: []externalapi.APITokenScope{externalapi.APITokenScopeContactsRead},
-	}, externalapi.TokensCreateParams{})
+	anchor := env.ExternalAnchor(t)
+	form := &externalapi.CreateAPITokenInput{Name: "   ", Scopes: []externalapi.APITokenScope{externalapi.APITokenScopeContactsRead}}
+	before := env.Unscoped.APIToken.Query().Where(apitoken.WorkspaceID(fixtures.AcmeID)).IDsX(t.Context())
+
+	_, err := anchor.TokensCreate(t.Context(), form, externalapi.TokensCreateParams{})
+
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
-}
-
-func TestExternalAuthTokensDeleteTwiceIsNotFound(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	c := env.ExternalAnchor(t)
-	id := entityIDString(fixtures.ContractTokenID)
-
-	err := c.TokensDelete(ctx, externalapi.TokensDeleteParams{TokenID: id})
-	require.NoError(t, err)
-
-	err = c.TokensDelete(ctx, externalapi.TokensDeleteParams{TokenID: id})
-	testhelper.ExternalRefusal(t, err, http.StatusNotFound, "an already-revoked token is not found, as on /ui")
+	after := env.Unscoped.APIToken.Query().Where(apitoken.WorkspaceID(fixtures.AcmeID)).IDsX(t.Context())
+	assert.ElementsMatch(t, before, after)
 }

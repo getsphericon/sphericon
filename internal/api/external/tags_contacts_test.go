@@ -15,35 +15,33 @@ import (
 )
 
 func TestExternalTagsRemoveForAnUnknownOrForeignContactIsNotFound(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	c := env.ExternalScoped(t, apitokens.ScopeContactsRead, apitokens.ScopeContactsWrite)
-
-	for name, id := range map[string]externalapi.EntityID{
-		"unknown": entityIDString(999999),
-		"foreign": entityIDString(fixtures.ContactGlobexID),
-	} {
+	for name, id := range map[string]int64{"unknown": 999999, "of another Workspace": fixtures.ContactGlobexID} {
 		t.Run(name, func(t *testing.T) {
-			err := c.TagsRemove(ctx, externalapi.TagsRemoveParams{ContactID: id, TagID: tagIDNamed(ctx, t, c, "vip")})
+			env := testhelper.Setup(t)
+			api := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
+			params := externalapi.TagsRemoveParams{ContactID: entityIDString(id), TagID: testhelper.EID[externalapi.EntityID](fixtures.TagVipID)}
+
+			err := api.TagsRemove(t.Context(), params)
+
 			testhelper.ExternalRefusal(t, err, http.StatusNotFound)
+			kept := contactTagNames(t, env, fixtures.ContactAliceID)
+			assert.Equal(t, []string{"newsletter", "vip"}, kept)
 		})
 	}
 }
 
 func TestExternalContactsCreatePersistsCustomFields(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	c := env.ExternalScoped(t, apitokens.ScopeContactsRead, apitokens.ScopeContactsWrite)
+	api := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
+	form := &externalapi.CreateContactInput{
+		Email:        externalapi.NewOptNilEmailAddress("fields@example.com"),
+		CustomFields: externalapi.NewOptNilJSONObject(externalapi.JSONObject{"plan": jx.Raw(`"pro"`)}),
+	}
 
-	created, err := c.ContactsCreate(ctx, &externalapi.CreateContactInput{
-		Email: externalapi.NewOptNilEmailAddress("fields@example.com"),
-		CustomFields: externalapi.NewOptNilJSONObject(externalapi.JSONObject{
-			"plan": jx.Raw(`"pro"`),
-		}),
-	}, externalapi.ContactsCreateParams{})
+	created, err := api.ContactsCreate(t.Context(), form, externalapi.ContactsCreateParams{})
+
 	require.NoError(t, err)
-
-	stored, err := env.Unscoped.Contact.Get(ctx, testhelper.Key(created.Response.ID))
+	stored, err := env.Unscoped.Contact.Get(t.Context(), testhelper.Key(created.Response.ID))
 	require.NoError(t, err)
 	assert.Equal(t, "pro", stored.CustomFields["plan"])
 }

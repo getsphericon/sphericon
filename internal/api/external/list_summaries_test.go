@@ -4,9 +4,11 @@ import (
 	"encoding/json"
 	"maps"
 	"net/http"
+	"net/http/httptest"
 	"slices"
 	"strconv"
 	"testing"
+	"time"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -19,50 +21,71 @@ import (
 
 // A list of definitions answers summaries (ADR 0344): every field of the read but the documents,
 // which the read by id alone answers. The answers are compared as written on the wire, where a
-// generated client would skip a key its type does not know.
+// generated client would skip a key its type does not know: the keys are written out here, and the
+// values are the stored row's.
+
+// summaryOf is the item of the first page of the list at path with the id, as written.
+func summaryOf(t *testing.T, rec *httptest.ResponseRecorder, id int64) map[string]json.RawMessage {
+	t.Helper()
+	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+	var page struct {
+		Items []map[string]json.RawMessage `json:"items"`
+	}
+	require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &page))
+	want := strconv.Quote(strconv.FormatInt(id, 10))
+	found, ok := lo.Find(page.Items, func(item map[string]json.RawMessage) bool { return string(item["id"]) == want })
+	require.True(t, ok, "the list holds %s", want)
+	return found
+}
+
+// assertSummary holds that item has exactly the keys, the name and revision of the row, and its times.
+func assertSummary(t *testing.T, item map[string]json.RawMessage, keys []string, name string, revision int64, createdAt, updatedAt time.Time) {
+	t.Helper()
+	got := slices.Collect(maps.Keys(item))
+	assert.ElementsMatch(t, keys, got, "the keys of the summary")
+	assert.JSONEq(t, strconv.Quote(name), string(item["name"]))
+	assert.JSONEq(t, strconv.FormatInt(revision, 10), string(item["revision"]))
+	assertInstant(t, createdAt, item["createdAt"])
+	assertInstant(t, updatedAt, item["updatedAt"])
+}
+
+// assertInstant holds that raw is the moment at, to the second the API writes.
+func assertInstant(t *testing.T, at time.Time, raw json.RawMessage) {
+	t.Helper()
+	var got time.Time
+	require.NoError(t, json.Unmarshal(raw, &got))
+	assert.WithinDuration(t, at, got, time.Second)
+}
 
 func TestExternalTemplatesListAnswersSummaries(t *testing.T) {
 	env := testhelper.Setup(t)
+	row := env.Unscoped.EmailTemplate.GetX(t.Context(), fixtures.TemplateWelcomeID)
 	bearer := env.ScopedBearer(t, apitokens.ScopeTemplatesRead)
 
-	listed := listedAsWritten(t, env, bearer, "/api/templates")
-	read := readAsWritten(t, env, bearer, "/api/templates", fixtures.TemplateWelcomeID)
+	rec := send(t, env, bearer, http.MethodGet, "/api/templates?pageSize=100", "", nil)
 
-	welcome := listed[strconv.FormatInt(fixtures.TemplateWelcomeID, 10)]
-	assertSummaryOf(t, welcome, read, []string{"doc", "body", "style"})
-}
-
-func TestExternalAutomationsListAnswersSummaries(t *testing.T) {
-	env := testhelper.Setup(t)
-	bearer := env.ScopedBearer(t, apitokens.ScopeAutomationsRead)
-
-	assertVersionedSummaries(t, env, bearer, "/api/automations", []versionedSummary{
-		{id: fixtures.AutomationWinBackID, hasLive: false, hasDraft: true},
-		{id: fixtures.AutomationTagOnEngagementID, hasLive: true, hasDraft: false},
-		{id: fixtures.AutomationWelcomeSeriesID, hasLive: true, hasDraft: true},
-	})
-}
-
-func TestExternalRulesListAnswersSummaries(t *testing.T) {
-	env := testhelper.Setup(t)
-	bearer := env.ScopedBearer(t, apitokens.ScopeAutomationsRead)
-
-	assertVersionedSummaries(t, env, bearer, "/api/rules", []versionedSummary{
-		{id: fixtures.RuleInactiveID, hasLive: false, hasDraft: true},
-		{id: fixtures.RuleVipOnlyID, hasLive: true, hasDraft: false},
-		{id: fixtures.RuleTagClickedID, hasLive: true, hasDraft: true},
-	})
+	welcome := summaryOf(t, rec, fixtures.TemplateWelcomeID)
+	// contractcopy-ignore-next-line -- the keys as written on the wire (see the top of the file)
+	keys := []string{"id", "name", "purpose", "subject", "previewText", "authors", "revision", "createdAt", "updatedAt"}
+	assertSummary(t, welcome, keys, row.Name, row.Revision, row.CreatedAt, row.UpdatedAt)
+	assert.JSONEq(t, strconv.Quote(row.Subject), string(welcome["subject"]))
+	assert.JSONEq(t, `"Your first course is one click away"`, string(welcome["previewText"]))
+	assert.JSONEq(t, `"marketing"`, string(welcome["purpose"]))
+	assert.JSONEq(t, `[]`, string(welcome["authors"]))
 }
 
 func TestExternalSegmentsListAnswersSummaries(t *testing.T) {
 	env := testhelper.Setup(t)
+	row := env.Unscoped.Segment.GetX(t.Context(), fixtures.SegmentActiveID)
 	bearer := env.ScopedBearer(t, apitokens.ScopeSegmentsRead)
 
-	listed := listedAsWritten(t, env, bearer, "/api/segments")
-	read := readAsWritten(t, env, bearer, "/api/segments", fixtures.SegmentActiveID)
+	rec := send(t, env, bearer, http.MethodGet, "/api/segments?pageSize=100", "", nil)
 
-	active := listed[strconv.FormatInt(fixtures.SegmentActiveID, 10)]
-	assertSummaryOf(t, active, read, []string{"condition"})
+	active := summaryOf(t, rec, fixtures.SegmentActiveID)
+	// contractcopy-ignore-next-line -- the keys as written on the wire (see the top of the file)
+	keys := []string{"id", "name", "archivedAt", "version", "authors", "revision", "createdAt", "updatedAt"}
+	assertSummary(t, active, keys, row.Name, row.Revision, row.CreatedAt, row.UpdatedAt)
+	assert.JSONEq(t, "null", string(active["archivedAt"]))
 }
 
 // versionedSummary is a fixture definition and which of its two versions it holds.
@@ -71,60 +94,53 @@ type versionedSummary struct {
 	hasLive, hasDraft bool
 }
 
-// assertVersionedSummaries holds that the list at path answers each of want without its versions,
-// saying which of them it has.
-func assertVersionedSummaries(t *testing.T, env *testhelper.TestEnv, bearer, path string, want []versionedSummary) {
+// assertVersions holds which of the two versions item says it has.
+func assertVersions(t *testing.T, item map[string]json.RawMessage, want versionedSummary) {
 	t.Helper()
-	listed := listedAsWritten(t, env, bearer, path)
-	for _, w := range want {
-		summary := listed[strconv.FormatInt(w.id, 10)]
-		read := readAsWritten(t, env, bearer, path, w.id)
-		// contractcopy-ignore-next-line -- the names of two fields, not the version a path preview reads
-		assertSummaryOf(t, summary, read, []string{"live", "draft"}, "hasLive", "hasDraft")
-		hasLive, hasDraft := string(summary["hasLive"]), string(summary["hasDraft"])
-		assert.Equal(t, strconv.FormatBool(w.hasLive), hasLive, "hasLive of %d", w.id)
-		assert.Equal(t, strconv.FormatBool(w.hasDraft), hasDraft, "hasDraft of %d", w.id)
+	assert.JSONEq(t, strconv.FormatBool(want.hasLive), string(item["hasLive"]), "hasLive of %d", want.id)
+	assert.JSONEq(t, strconv.FormatBool(want.hasDraft), string(item["hasDraft"]), "hasDraft of %d", want.id)
+}
+
+func TestExternalAutomationsListAnswersSummaries(t *testing.T) {
+	// contractcopy-ignore-next-line -- the keys as written on the wire (see the top of the file)
+	keys := []string{"id", "name", "topicId", "publicName", "activityState", "archivedAt", "revision", "createdAt", "updatedAt", "hasLive", "hasDraft"}
+	for name, tc := range map[string]versionedSummary{
+		"a draft alone":      {id: fixtures.AutomationWinBackID, hasLive: false, hasDraft: true},
+		"live alone":         {id: fixtures.AutomationTagOnEngagementID, hasLive: true, hasDraft: false},
+		"live and its draft": {id: fixtures.AutomationWelcomeSeriesID, hasLive: true, hasDraft: true},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			row := env.Unscoped.Automation.GetX(t.Context(), tc.id)
+			bearer := env.ScopedBearer(t, apitokens.ScopeAutomationsRead)
+
+			rec := send(t, env, bearer, http.MethodGet, "/api/automations?pageSize=100", "", nil)
+
+			listed := summaryOf(t, rec, tc.id)
+			assertSummary(t, listed, keys, row.Name, row.Revision, row.CreatedAt, row.UpdatedAt)
+			assertVersions(t, listed, tc)
+		})
 	}
 }
 
-// listedAsWritten is the first page of the list at path, its items by id.
-func listedAsWritten(t *testing.T, env *testhelper.TestEnv, bearer, path string) map[string]map[string]json.RawMessage {
-	t.Helper()
-	answer := send(t, env, bearer, http.MethodGet, path+"?pageSize=100", "", nil)
-	require.Equal(t, http.StatusOK, answer.Code, answer.Body.String())
-	var page struct {
-		Items []map[string]json.RawMessage `json:"items"`
-	}
-	require.NoError(t, json.Unmarshal(answer.Body.Bytes(), &page))
-	return lo.KeyBy(page.Items, func(item map[string]json.RawMessage) string {
-		var id string
-		require.NoError(t, json.Unmarshal(item["id"], &id))
-		return id
-	})
-}
+func TestExternalRulesListAnswersSummaries(t *testing.T) {
+	// contractcopy-ignore-next-line -- the keys as written on the wire (see the top of the file)
+	keys := []string{"id", "name", "activityState", "activatedAt", "discardedAt", "revision", "createdAt", "updatedAt", "hasLive", "hasDraft"}
+	for name, tc := range map[string]versionedSummary{
+		"a draft alone":      {id: fixtures.RuleInactiveID, hasLive: false, hasDraft: true},
+		"live alone":         {id: fixtures.RuleVipOnlyID, hasLive: true, hasDraft: false},
+		"live and its draft": {id: fixtures.RuleTagClickedID, hasLive: true, hasDraft: true},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			row := env.Unscoped.Rule.GetX(t.Context(), tc.id)
+			bearer := env.ScopedBearer(t, apitokens.ScopeAutomationsRead)
 
-// readAsWritten is the read by id of the resource of the list at path.
-func readAsWritten(t *testing.T, env *testhelper.TestEnv, bearer, path string, id int64) map[string]json.RawMessage {
-	t.Helper()
-	answer := send(t, env, bearer, http.MethodGet, path+"/"+strconv.FormatInt(id, 10), "", nil)
-	require.Equal(t, http.StatusOK, answer.Code, answer.Body.String())
-	return testhelper.JSONFieldsOf(t, answer.Body.String())
-}
+			rec := send(t, env, bearer, http.MethodGet, "/api/rules?pageSize=100", "", nil)
 
-// assertSummaryOf holds that a listed item is the read one without the dropped keys: the same keys
-// otherwise, each with the same value, and the added ones beside them.
-func assertSummaryOf(t *testing.T, listed, read map[string]json.RawMessage, dropped []string, added ...string) {
-	t.Helper()
-	readKeys := slices.Collect(maps.Keys(read))
-	for _, key := range dropped {
-		assert.Contains(t, readKeys, key, "the read answers it")
-	}
-	kept := lo.Without(readKeys, dropped...)
-	want := append(slices.Clone(kept), added...)
-	got := slices.Collect(maps.Keys(listed))
-	assert.ElementsMatch(t, want, got, "the keys of the summary")
-	for _, key := range kept {
-		value := string(listed[key])
-		assert.JSONEq(t, string(read[key]), value, key)
+			listed := summaryOf(t, rec, tc.id)
+			assertSummary(t, listed, keys, row.Name, row.Revision, row.CreatedAt, row.UpdatedAt)
+			assertVersions(t, listed, tc)
+		})
 	}
 }

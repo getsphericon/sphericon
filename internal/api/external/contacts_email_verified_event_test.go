@@ -2,8 +2,6 @@ package external_test
 
 import (
 	"fmt"
-	"net/http"
-	"net/http/httptest"
 	"testing"
 
 	"github.com/samber/lo"
@@ -11,8 +9,8 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/tag"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
-	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -21,7 +19,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/vocabulary/createdvia"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailverifiedvia"
 )
 
@@ -39,7 +36,7 @@ func verifications(t *testing.T, env *testhelper.TestEnv, contactID int64) []str
 
 func createContactOf(t *testing.T, c *externalapi.Client, email string, verified bool) int64 {
 	t.Helper()
-	// test writes: the create is the operation under test, or the setup of the change that is
+	// test writes: the create is the operation under test, or part of the sequence that is
 	created, err := c.ContactsCreate(t.Context(), &externalapi.CreateContactInput{
 		Email: externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(email)), EmailVerified: externalapi.NewOptBool(verified),
 	}, externalapi.ContactsCreateParams{})
@@ -49,175 +46,179 @@ func createContactOf(t *testing.T, c *externalapi.Client, email string, verified
 
 // setEmailVerified says email is verified, or takes that back: a write that verifies names the
 // address it is about.
-func setEmailVerified(t *testing.T, c *externalapi.Client, id int64, email string, verified bool) {
+func setEmailVerified(t *testing.T, env *testhelper.TestEnv, c *externalapi.Client, id int64, email string, verified bool) {
 	t.Helper()
-	_, err := updateContact(t, c, id, &externalapi.UpdateContactInput{
-		Email: externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(email)), EmailVerified: externalapi.NewOptBool(verified),
-	})
+	address, said := namedAddress(email, verified)
+	_, err := updateContact(t, env, c, id, &externalapi.UpdateContactInput{Email: address, EmailVerified: said})
 	require.NoError(t, err)
 }
 
+// An address that becomes verified records one Event, which the Contact's history shows with how it
+// was verified, and a write that says it of a verified address records none.
 func TestAnAddressThatBecomesVerifiedRecordsOneEvent(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := relocationClient(t, env)
+	for name, tc := range map[string]struct {
+		write func(*testing.T, *testhelper.TestEnv, *externalapi.Client) int64
+		want  []string
+	}{
+		"a Contact created unverified": {func(t *testing.T, _ *testhelper.TestEnv, c *externalapi.Client) int64 {
+			t.Helper()
+			return createContactOf(t, c, "born@verified.example.com", false)
+		}, []string{}},
+		"a Contact created verified": {func(t *testing.T, _ *testhelper.TestEnv, c *externalapi.Client) int64 {
+			t.Helper()
+			return createContactOf(t, c, "born@verified.example.com", true)
+		}, []string{"born@verified.example.com server"}},
+		"an address that gets verified": {func(t *testing.T, env *testhelper.TestEnv, c *externalapi.Client) int64 {
+			t.Helper()
+			setEmailVerified(t, env, c, fixtures.ContactStarkMoverID, fixtures.ContactStarkMoverEmail, true)
+			return fixtures.ContactStarkMoverID
+		}, []string{fixtures.ContactStarkMoverEmail + " server"}},
+		"a new verified address": {func(t *testing.T, env *testhelper.TestEnv, c *externalapi.Client) int64 {
+			t.Helper()
+			setEmailVerified(t, env, c, fixtures.ContactVerified1ID, "second@verified.example.com", true)
+			return fixtures.ContactVerified1ID
+		}, []string{"second@verified.example.com server"}},
+		"said again by an update": {func(t *testing.T, env *testhelper.TestEnv, c *externalapi.Client) int64 {
+			t.Helper()
+			setEmailVerified(t, env, c, fixtures.ContactVerified1ID, fixtures.ContactVerified1Email, true)
+			return fixtures.ContactVerified1ID
+		}, []string{}},
+		"said again by an upsert": {func(t *testing.T, _ *testhelper.TestEnv, c *externalapi.Client) int64 {
+			t.Helper()
+			upsertOne(t, c, &externalapi.UpsertContactInput{
+				Email: externalapi.NewOptNilEmailAddress(fixtures.ContactVerified1Email), EmailVerified: externalapi.NewOptBool(true),
+			})
+			return fixtures.ContactVerified1ID
+		}, []string{}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			c := relocationClient(t, env)
 
-	silent := createContactOf(t, c, "later@verified.example.com", false)
-	born := createContactOf(t, c, "born@verified.example.com", true)
-	beforeItIsSaid := verifications(t, env, silent)
-	setEmailVerified(t, c, silent, "later@verified.example.com", true)
-	setEmailVerified(t, c, silent, "later@verified.example.com", true)
-	upsertOne(t, c, &externalapi.UpsertContactInput{
-		Email: externalapi.NewOptNilEmailAddress("later@verified.example.com"), EmailVerified: externalapi.NewOptBool(true),
-	})
+			id := tc.write(t, env, c)
 
-	ofSilent, ofBorn := verifications(t, env, silent), verifications(t, env, born)
-
-	assert.Empty(t, beforeItIsSaid)
-	assert.Equal(t, []string{"later@verified.example.com server"}, ofSilent)
-	assert.Equal(t, []string{"born@verified.example.com server"}, ofBorn)
+			recorded := verifications(t, env, id)
+			assert.Equal(t, tc.want, recorded)
+		})
+	}
 }
 
+// The Contact's history holds a verification already: the address verified anew records another.
 func TestAnAddressVerifiedAnewRecordsTheEventAgain(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := relocationClient(t, env)
-	id := createContactOf(t, c, "first@verified.example.com", true)
+	c := peopleDeskContacts(t, env)
+	const address, id = "again@peopledesk.test", int64(fixtures.ContactPeopleDeskAgainID)
 
-	setEmailVerified(t, c, id, "first@verified.example.com", false)
-	setEmailVerified(t, c, id, "first@verified.example.com", true)
-	_, err := updateContact(t, c, id, &externalapi.UpdateContactInput{
-		Email: externalapi.NewOptNilEmailAddress("second@verified.example.com"), EmailVerified: externalapi.NewOptBool(true),
-	})
-	require.NoError(t, err)
+	setEmailVerified(t, env, c, id, address, true)
+
 	recorded := verifications(t, env, id)
-
-	assert.Equal(t, []string{
-		"first@verified.example.com server", "first@verified.example.com server", "second@verified.example.com server",
-	}, recorded)
+	assert.Equal(t, []string{address + " server"}, recorded)
 }
 
-// A stronger proof of an address a Connection was taken at its word for takes its place, and the
-// address was verified all along.
 func TestAStrongerProofOfAVerifiedAddressRecordsNothing(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := relocationClient(t, env)
-	// test writes: no door vouches for a Connection yet, so the module writes the address the server's proof is about
-	res, err := testhelper.Module[*contacts.Module](env).Upsert(t.Context(), env.DB.Scoped(fixtures.StarkID), createdvia.DataSource,
-		contacts.UpsertInput{Email: new("vouched@verified.example.com"), EmailVerified: patch.Set(emailverifiedvia.Connection)}.Proven(true))
-	require.NoError(t, err)
+	c := peopleDeskContacts(t, env)
+	const address, id = "vouched@peopledesk.test", int64(fixtures.ContactPeopleDeskVouchedID)
 
-	setEmailVerified(t, c, res.Contact.ID, "vouched@verified.example.com", true)
-	recorded := verifications(t, env, res.Contact.ID)
+	setEmailVerified(t, env, c, id, address, true)
 
-	assert.Equal(t, []string{"vouched@verified.example.com connection"}, recorded)
+	recorded := verifications(t, env, id)
+	assert.Empty(t, recorded, "the address is verified already")
+	stored := storedContact(t, env, id)
+	assert.Equal(t, "server", string(lo.FromPtr(stored.EmailVerifiedVia)), "the server's proof is the stronger one")
 }
 
-// The person's press of Confirm verifies the address and records it once. A press in a Captured message
-// makes no Verified address (ADR 0058), so it records nothing, and the real proof after it does.
-func TestThePressOfConfirmRecordsTheEventUnlessItWasCaptured(t *testing.T) {
+// A press in a Captured message makes no Verified address (ADR 0058), so it records nothing.
+func TestACapturedPressOfConfirmRecordsNoEvent(t *testing.T) {
 	env := testhelper.Setup(t)
 	const address, id = fixtures.ContactStarkMoverEmail, int64(fixtures.ContactStarkMoverID)
-	link := linktarget.Confirmation{Destination: address, WorkspaceID: fixtures.StarkID, ContactID: id}
-	capturedLink := link
-	capturedLink.Captured = true
 
-	pressConfirm(t, env, capturedLink)
-	afterCaptured := verifications(t, env, id)
-	pressConfirm(t, env, link)
-	pressConfirm(t, env, link)
-	pressConfirm(t, env, capturedLink)
-	afterReal := verifications(t, env, id)
+	pressConfirm(t, env, linktarget.Confirmation{Destination: address, WorkspaceID: fixtures.StarkID, ContactID: id, Captured: true})
 
-	assert.Empty(t, afterCaptured)
-	assert.Equal(t, []string{address + " person"}, afterReal)
+	recorded := verifications(t, env, id)
+	assert.Empty(t, recorded)
+	stored := storedContact(t, env, id)
+	assert.NotNil(t, stored.EmailVerifiedAt)
+	assert.Equal(t, "person", string(lo.FromPtr(stored.EmailVerifiedVia)))
+	assert.True(t, stored.EmailVerifiedCaptured)
+}
+
+// The person's press of Confirm verifies the address and records it once, and the real proof records
+// it also after a captured one; a press on an address its person has verified records nothing.
+func TestThePressOfConfirmRecordsTheEventOnce(t *testing.T) {
+	for name, tc := range map[string]struct {
+		address  string
+		id       int64
+		captured bool
+		want     []string
+	}{
+		"a real press after a captured one": {"captured@peopledesk.test", fixtures.ContactPeopleDeskCapturedID, false, []string{"captured@peopledesk.test person"}},
+		"a real press after a real one":     {"confirmed@peopledesk.test", fixtures.ContactPeopleDeskConfirmedID, false, []string{}},
+		"a captured press after a real one": {"confirmed@peopledesk.test", fixtures.ContactPeopleDeskConfirmedID, true, []string{}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+
+			pressConfirm(t, env, linktarget.Confirmation{Destination: tc.address, WorkspaceID: fixtures.PeopleDeskID, ContactID: tc.id, Captured: tc.captured})
+
+			recorded := verifications(t, env, tc.id)
+			assert.Equal(t, tc.want, recorded)
+		})
+	}
 }
 
 func TestTheServersWordAfterACapturedPressRecordsTheEvent(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := relocationClient(t, env)
-	const address, id = fixtures.ContactStarkMoverEmail, int64(fixtures.ContactStarkMoverID)
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.PeopleDeskID, apitokens.ScopeContactsWrite))
+	const address, id = "captured@peopledesk.test", int64(fixtures.ContactPeopleDeskCapturedID)
 
-	pressConfirm(t, env, linktarget.Confirmation{Destination: address, WorkspaceID: fixtures.StarkID, ContactID: id, Captured: true})
-	setEmailVerified(t, c, id, address, true)
+	setEmailVerified(t, env, c, id, address, true)
+
 	recorded := verifications(t, env, id)
-
 	assert.Equal(t, []string{address + " server"}, recorded)
 }
 
-func TestTheContactsHistoryShowsHowTheAddressWasVerified(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, apitokens.ScopeContactsRead, apitokens.ScopeContactsWrite)
-	id := createContactOf(t, c, "history@verified.example.com", true)
-
-	page, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteEventsList(t.Context(), siteapi.SiteEventsListParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), ContactID: siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](id)),
-		Action: siteapi.NewOptString(emailVerifiedAction),
-	})
-	require.NoError(t, err)
-
-	shown := lo.Map(page.Items, func(item siteapi.SiteEventResource, _ int) string {
-		raw, err := item.MarshalJSON()
-		require.NoError(t, err)
-		return string(raw)
-	})
-
-	require.NotEmpty(t, shown)
-	assert.Contains(t, shown[0], `"via":"server"`)
-}
-
+// PeopleDesk's live Automation on email.verified tags whom it enrolls.
 func TestAnAutomationStartsWhenAnAddressIsVerified(t *testing.T) {
-	env := connectWhatsApp(t)
-	automations := automationClient(t, env)
-	c := env.ExternalScoped(t, apitokens.ScopeContactsRead, apitokens.ScopeContactsWrite)
-	a := createAutomation(t.Context(), t, automations, testhelper.ExternalTrigger(emailVerifiedAction), emailStep(t, "Welcome"))
-	require.NoError(t, publishAutomation(t.Context(), automations, a))
+	env := testhelper.Setup(t)
+	c := peopleDeskContacts(t, env)
+	const address, id = "unverified@peopledesk.test", int64(fixtures.ContactPeopleDeskUnverifiedID)
 
-	id := createContactOf(t, c, "welcome@verified.example.com", false)
-	runTriggered(t, env)
-	beforeVerified := messagesOf(t, env, a.ID)
-	setEmailVerified(t, c, id, "welcome@verified.example.com", true)
-	runTriggered(t, env)
+	setEmailVerified(t, env, c, id, address, true)
 
-	sent := messagesOf(t, env, a.ID)
-
-	assert.Empty(t, beforeVerified)
-	assert.Equal(t, []string{"email sent "}, sent)
+	env.PerformEnqueuedJobs(t, jobs.EvaluateTriggerArgs{})
+	env.RunQueuedSteps(t, unfencedSteps(env))
+	tags := env.Unscoped.Contact.GetX(t.Context(), id).QueryTags().Select(tag.FieldName).StringsX(t.Context())
+	assert.Equal(t, []string{"welcomed"}, tags)
 }
 
+// PeopleDesk's endpoint takes email.verified.
 func TestAWebhookReceivesAVerifiedAddress(t *testing.T) {
-	receiver := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusOK) }))
-	t.Cleanup(receiver.Close)
-	env := testhelper.Setup(t, testhelper.WithWebhookReceiver(receiver.URL))
-	hooks := env.ExternalScoped(t, apitokens.ScopeWebhooksRead, apitokens.ScopeWebhooksWrite)
-	// test writes: the endpoint that selects the event is the setup of the delivery under test
-	_, err := hooks.WebhooksCreate(t.Context(), &externalapi.CreateWebhookInput{
-		URL: receiver.URL, EventTypes: []externalapi.WebhookEventSelectionInput{testhelper.ExternalSystemWebhook(emailVerifiedAction)},
-	}, externalapi.WebhooksCreateParams{})
-	require.NoError(t, err)
+	env := testhelper.Setup(t)
+	c := peopleDeskContacts(t, env)
 
-	createContactOf(t, env.ExternalScoped(t, apitokens.ScopeContactsRead, apitokens.ScopeContactsWrite), "hooked@verified.example.com", true)
+	createContactOf(t, c, "hooked@peopledesk.test", true)
+
 	env.PerformEnqueuedJobs(t, jobs.WebhookEventArgs{})
-
 	deliveries := lo.Filter(env.QueuedDeliveries(t), func(d testhelper.QueuedDelivery, _ int) bool { return d.EventName == emailVerifiedAction })
 	bodies := lo.Map(deliveries, func(d testhelper.QueuedDelivery, _ int) string { return string(d.Body) })
-
 	require.NotEmpty(t, bodies)
 	assert.Contains(t, bodies[0], `"data":{"contactId":`)
-	assert.Contains(t, bodies[0], `"email":"hooked@verified.example.com","via":"server"}`)
+	assert.Contains(t, bodies[0], `"email":"hooked@peopledesk.test","via":"server"}`)
 }
 
+// Of the two addresses of PeopleDesk that contain "counted@", one has the Event.
 func TestASegmentTestsThatAnAddressWasVerified(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, apitokens.ScopeContactsRead, apitokens.ScopeContactsWrite, apitokens.ScopeSegmentsRead)
-	createContactOf(t, c, "counted@verified.example.com", true)
-	createContactOf(t, c, "not.counted@verified.example.com", false)
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.PeopleDeskID, apitokens.ScopeContactsRead, apitokens.ScopeSegmentsRead))
 
 	preview, err := c.SegmentsPreview(t.Context(), &externalapi.PreviewSegmentInput{
 		Condition: externalapi.NewOptSegmentConditionInput(testhelper.ConditionInput[externalapi.SegmentConditionInput](t,
-			`{"kind":"group","combinator":"and","entries":[{"kind":"event","selection":{"kind":"system","action":"email.verified","channels":["email"]},"filter":{"kind":"group","combinator":"and","entries":[{"kind":"property","key":"via","test":{"kind":"text","operator":"eq","value":"server"}}]},"operator":"atLeast","times":1},{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"contains","value":"counted@verified.example.com"}}]}`)),
+			`{"kind":"group","combinator":"and","entries":[{"kind":"event","selection":{"kind":"system","action":"email.verified","channels":["email"]},"filter":{"kind":"group","combinator":"and","entries":[{"kind":"property","key":"via","test":{"kind":"text","operator":"eq","value":"server"}}]},"operator":"atLeast","times":1},{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"contains","value":"counted@peopledesk.test"}}]}`)),
 	})
-	require.NoError(t, err)
 
-	assert.EqualValues(t, 1, preview.Count)
+	require.NoError(t, err)
+	assert.Equal(t, int32(1), preview.Count)
 }
 
 // An address brought as history is recorded and starts nothing: no Automation and no webhook.
@@ -251,7 +252,8 @@ func TestAVerifiedAddressBroughtAsHistoryStartsNothing(t *testing.T) {
 			bring(t, env)
 
 			stored := env.StoredEvents(t, emailVerifiedAction)
-			wasHistory := lo.Map(stored, func(e *ent.Event, _ int) bool { return events.WasHistory(e) })
+			ofAcme := lo.Filter(stored, func(e *ent.Event, _ int) bool { return e.WorkspaceID == fixtures.AcmeID })
+			wasHistory := lo.Map(ofAcme, func(e *ent.Event, _ int) bool { return events.WasHistory(e) })
 			assert.Equal(t, []bool{true}, wasHistory)
 			evaluated := lo.Map(env.EvaluatedEvents(t, jobs.EvaluateTriggerArgs{}.Kind()), func(e *ent.Event, _ int) string { return e.Action })
 			assert.NotContains(t, evaluated, emailVerifiedAction)

@@ -1,10 +1,10 @@
 package external_test
 
 import (
+	"context"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
-	"strconv"
 	"strings"
 	"testing"
 
@@ -29,20 +29,55 @@ type conditionalResource struct {
 	scopes []apitokens.Scope
 	patch  string // a valid merge patch that changes something
 	kept   string // a field the patch leaves out and the answer keeps
+	value  string // the kept field of the fixture, as JSON
+	// revisedIn and revised are a Workspace and a resource of it at its second revision.
+	revisedIn, revised int64
+	// revision is the stored Revision of the resource.
+	revision func(context.Context, *testhelper.TestEnv, int64) int64
 }
 
 func conditionalResources() []conditionalResource {
 	return []conditionalResource{
-		{"template", "templates", fixtures.TemplateWelcomeID, []apitokens.Scope{apitokens.ScopeTemplatesRead, apitokens.ScopeTemplatesWrite}, `{"subject":"Patched"}`, "name"},
-		{"segment", "segments", fixtures.SegmentActiveID, []apitokens.Scope{apitokens.ScopeSegmentsRead, apitokens.ScopeSegmentsWrite}, `{"name":"Patched"}`, "condition"},
-		{"topic", "topics", fixtures.TopicPromotionsID, []apitokens.Scope{apitokens.ScopeTopicsRead, apitokens.ScopeTopicsWrite}, `{"name":"Patched"}`, "archivedAt"},
-		{"workspace result", "workspace-results", fixtures.WorkspaceResultAcmeID, []apitokens.Scope{apitokens.ScopeResultsRead, apitokens.ScopeResultsWrite}, `{"name":"Patched"}`, "matcher"},
-		{"rule", "rules", fixtures.RuleTagClickedID, []apitokens.Scope{apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite}, `{"name":"Patched"}`, "status"},
-		{"automation", "automations", fixtures.AutomationWelcomeSeriesID, []apitokens.Scope{apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite}, `{"name":"Patched"}`, "status"},
-		{"integration", "integrations", fixtures.IntegrationAcmeGenericAID, []apitokens.Scope{apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite}, `{"name":"Patched"}`, "enabled"},
-		{"webhook", "webhooks", fixtures.WebhookCodebasicsID, []apitokens.Scope{apitokens.ScopeWebhooksRead, apitokens.ScopeWebhooksWrite}, `{"enabled":false}`, "url"},
-		{"contact", "contacts", fixtures.ContactAliceID, []apitokens.Scope{apitokens.ScopeContactsRead, apitokens.ScopeContactsWrite}, `{"firstName":"Patched"}`, "lastName"},
-		{"custom field", "custom-fields", fixtures.CustomFieldAcmePlanID, []apitokens.Scope{apitokens.ScopeCustomFieldsRead, apitokens.ScopeCustomFieldsWrite}, `{"name":"Patched"}`, "key"},
+		{"template", "templates", fixtures.TemplateWelcomeID, []apitokens.Scope{apitokens.ScopeTemplatesRead, apitokens.ScopeTemplatesWrite}, `{"subject":"Patched"}`, "name", `"Welcome"`, fixtures.PeopleDeskID, fixtures.TemplatePeopleDeskRevisedID,
+			func(ctx context.Context, env *testhelper.TestEnv, id int64) int64 {
+				return env.Unscoped.EmailTemplate.GetX(ctx, id).Revision
+			}},
+		{"segment", "segments", fixtures.SegmentActiveID, []apitokens.Scope{apitokens.ScopeSegmentsRead, apitokens.ScopeSegmentsWrite}, `{"name":"Patched"}`, "condition", `{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"email","test":{"kind":"presence","operator":"set"}}]}`, fixtures.PeopleDeskID, fixtures.SegmentPeopleDeskRevisedID,
+			func(ctx context.Context, env *testhelper.TestEnv, id int64) int64 {
+				return env.Unscoped.Segment.GetX(ctx, id).Revision
+			}},
+		{"topic", "topics", fixtures.TopicPromotionsID, []apitokens.Scope{apitokens.ScopeTopicsRead, apitokens.ScopeTopicsWrite}, `{"name":"Patched"}`, "archivedAt", `null`, fixtures.PeopleDeskID, fixtures.TopicPeopleDeskRevisedID,
+			func(ctx context.Context, env *testhelper.TestEnv, id int64) int64 {
+				return env.Unscoped.Topic.GetX(ctx, id).Revision
+			}},
+		{"workspace result", "workspace-results", fixtures.WorkspaceResultAcmeID, []apitokens.Scope{apitokens.ScopeResultsRead, apitokens.ScopeResultsWrite}, `{"name":"Patched"}`, "matcher", `{"selection":{"kind":"customer","action":"Demo Booked"}}`, fixtures.PeopleDeskID, fixtures.WorkspaceResultPeopleDeskRevisedID,
+			func(ctx context.Context, env *testhelper.TestEnv, id int64) int64 {
+				return env.Unscoped.WorkspaceResult.GetX(ctx, id).Revision
+			}},
+		{"rule", "rules", fixtures.RuleTagClickedID, []apitokens.Scope{apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite}, `{"name":"Patched"}`, "activityState", `"active"`, fixtures.RereadID, fixtures.RuleRereadID,
+			func(ctx context.Context, env *testhelper.TestEnv, id int64) int64 {
+				return env.Unscoped.Rule.GetX(ctx, id).Revision
+			}},
+		{"automation", "automations", fixtures.AutomationWelcomeSeriesID, []apitokens.Scope{apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite}, `{"name":"Patched"}`, "activityState", `"active"`, fixtures.RereadID, fixtures.AutomationRereadID,
+			func(ctx context.Context, env *testhelper.TestEnv, id int64) int64 {
+				return env.Unscoped.Automation.GetX(ctx, id).Revision
+			}},
+		{"integration", "integrations", fixtures.IntegrationAcmeGenericAID, []apitokens.Scope{apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite}, `{"name":"Patched"}`, "enabled", `true`, fixtures.RereadID, fixtures.IntegrationRereadID,
+			func(ctx context.Context, env *testhelper.TestEnv, id int64) int64 {
+				return env.Unscoped.Integration.GetX(ctx, id).Revision
+			}},
+		{"webhook", "webhooks", fixtures.WebhookCodebasicsID, []apitokens.Scope{apitokens.ScopeWebhooksRead, apitokens.ScopeWebhooksWrite}, `{"enabled":false}`, "url", `"https://codebasics.dev/webhooks/sphericon"`, fixtures.RereadID, fixtures.WebhookRereadID,
+			func(ctx context.Context, env *testhelper.TestEnv, id int64) int64 {
+				return env.Unscoped.WebhookEndpoint.GetX(ctx, id).Revision
+			}},
+		{"contact", "contacts", fixtures.ContactAliceID, []apitokens.Scope{apitokens.ScopeContactsRead, apitokens.ScopeContactsWrite}, `{"firstName":"Patched"}`, "lastName", `"Smith"`, fixtures.RereadID, fixtures.ContactRereadID,
+			func(ctx context.Context, env *testhelper.TestEnv, id int64) int64 {
+				return env.Unscoped.Contact.GetX(ctx, id).Revision
+			}},
+		{"custom field", "custom-fields", fixtures.CustomFieldAcmePlanID, []apitokens.Scope{apitokens.ScopeCustomFieldsRead, apitokens.ScopeCustomFieldsWrite}, `{"name":"Patched"}`, "key", `"plan"`, fixtures.RereadID, fixtures.CustomFieldRereadID,
+			func(ctx context.Context, env *testhelper.TestEnv, id int64) int64 {
+				return env.Unscoped.CustomField.GetX(ctx, id).Revision
+			}},
 	}
 }
 
@@ -81,17 +116,6 @@ func assertPreconditions(t *testing.T, env *testhelper.TestEnv, bearer, method, 
 	assert.Equal(t, "revision_changed", oldCode, "%s %s", method, path)
 }
 
-// readETag is the ETag the resource is read with.
-func (r conditionalResource) readETag(t *testing.T, env *testhelper.TestEnv, bearer string) (etag string, body map[string]any) {
-	t.Helper()
-	id := strconv.FormatInt(r.id, 10)
-	rec := send(t, env, bearer, http.MethodGet, applink.At(paths.API, r.path, id).String(), "", nil)
-	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
-	etag = rec.Header().Get("ETag")
-	require.NotEmpty(t, etag, "a read answers the resource's ETag")
-	return etag, bodyOf(t, rec)
-}
-
 func (r conditionalResource) patchHeaders(etag string) map[string]string {
 	headers := map[string]string{"Content-Type": mergePatch}
 	if etag != "" {
@@ -100,32 +124,61 @@ func (r conditionalResource) patchHeaders(etag string) map[string]string {
 	return headers
 }
 
-// Every update of the external API is a merge PATCH conditional on If-Match (ADR 0222): without the
-// header a 428, with a stale one a 412, neither writing anything; with the current one a 200 whose
-// ETag is the new Revision and whose fields the patch left out are kept. There is no PUT.
+// Every update of the external API is a merge PATCH conditional on If-Match (ADR 0222): with the
+// current one a 200 whose ETag is the new Revision and whose fields the patch left out are kept,
+// without the header a 428 and with a stale one a 412, neither writing anything. There is no PUT.
 func TestExternalUpdatesAreConditionalMergePatches(t *testing.T) {
 	for _, r := range conditionalResources() {
-		t.Run(r.name, func(t *testing.T) {
+		path := applink.At(paths.API, r.path, testhelper.ID(r.id)).String()
+		t.Run(r.name+" has no PUT", func(t *testing.T) {
 			env := testhelper.Setup(t)
 			bearer := env.ScopedBearer(t, r.scopes...)
-			path := applink.At(paths.API, r.path, testhelper.ID(r.id)).String()
-			stale, before := r.readETag(t, env, bearer)
+			revision := r.revision(t.Context(), env, r.id)
 
-			put := send(t, env, bearer, http.MethodPut, path, r.patch, map[string]string{"Content-Type": "application/json", "If-Match": stale})
-			assert.Equal(t, http.StatusMethodNotAllowed, put.Code, "an update is no PUT: %s", put.Body.String())
+			put := send(t, env, bearer, http.MethodPut, path, r.patch, map[string]string{"Content-Type": "application/json", "If-Match": testhelper.ETag(revision)})
 
-			patched := send(t, env, bearer, http.MethodPatch, path, r.patch, r.patchHeaders(stale))
+			assert.Equal(t, http.StatusMethodNotAllowed, put.Code, put.Body.String())
+		})
+		t.Run(r.name+" with the current Revision", func(t *testing.T) {
+			env := testhelper.Setup(t)
+			bearer := env.ScopedBearer(t, r.scopes...)
+			revision := r.revision(t.Context(), env, r.id)
+
+			patched := send(t, env, bearer, http.MethodPatch, path, r.patch, r.patchHeaders(testhelper.ETag(revision)))
+
 			require.Equal(t, http.StatusOK, patched.Code, patched.Body.String())
-			next := patched.Header().Get("ETag")
-			assert.NotEmpty(t, next)
-			assert.NotEqual(t, stale, next, "an update moves the Revision")
-			keptAfter := bodyOf(t, patched)[r.kept]
-			assert.Equal(t, before[r.kept], keptAfter, "a field the patch leaves out is kept")
+			next := r.revision(t.Context(), env, r.id)
+			assert.NotEqual(t, revision, next, "an update moves the Revision")
+			assert.Equal(t, testhelper.ETag(next), patched.Header().Get("ETag"))
+			kept := testhelper.JSONFieldsOf(t, patched.Body.String())[r.kept]
+			assert.JSONEq(t, r.value, string(kept), "a field the patch leaves out is kept")
+		})
+		t.Run(r.name+" without If-Match", func(t *testing.T) {
+			env := testhelper.Setup(t)
+			bearer := env.ScopedBearer(t, r.scopes...)
+			revision := r.revision(t.Context(), env, r.id)
 
-			assertPreconditions(t, env, bearer, http.MethodPatch, path, r.patch, r.patchHeaders(""), stale)
+			rec := send(t, env, bearer, http.MethodPatch, path, r.patch, r.patchHeaders(""))
 
-			current, _ := r.readETag(t, env, bearer)
-			assert.Equal(t, next, current, "a refused update changes nothing")
+			assert.Equal(t, http.StatusPreconditionRequired, rec.Code, rec.Body.String())
+			code := bodyOf(t, rec)["code"]
+			assert.Equal(t, "precondition_required", code)
+			after := r.revision(t.Context(), env, r.id)
+			assert.Equal(t, revision, after, "a refused update changes nothing")
+		})
+		// The Revision named was the resource's until its last change.
+		t.Run(r.name+" with a stale If-Match", func(t *testing.T) {
+			env := testhelper.Setup(t)
+			bearer := env.ScopedBearerFor(t, r.revisedIn, r.scopes...)
+			revised := applink.At(paths.API, r.path, testhelper.ID(r.revised)).String()
+
+			rec := send(t, env, bearer, http.MethodPatch, revised, r.patch, r.patchHeaders(testhelper.ETag(1)))
+
+			assert.Equal(t, http.StatusPreconditionFailed, rec.Code, rec.Body.String())
+			code := bodyOf(t, rec)["code"]
+			assert.Equal(t, "revision_changed", code)
+			after := r.revision(t.Context(), env, r.revised)
+			assert.Equal(t, int64(2), after, "a refused update changes nothing")
 		})
 	}
 }
@@ -134,12 +187,12 @@ func TestExternalUpdatesAreConditionalMergePatches(t *testing.T) {
 // refused as any unknown property, and the If-Match is the only place a Revision is named.
 func TestExternalUpdatesTakeNoRevisionInTheBody(t *testing.T) {
 	env := testhelper.Setup(t)
-	bearer := env.ScopedBearer(t, apitokens.ScopeTemplatesRead, apitokens.ScopeTemplatesWrite)
+	bearer := env.ScopedBearer(t, apitokens.ScopeTemplatesWrite)
 	path := apilinks.TemplatesGet(testhelper.ID(fixtures.TemplateWelcomeID)).String()
-	read := send(t, env, bearer, http.MethodGet, path, "", nil)
+	revision := env.Unscoped.EmailTemplate.GetX(t.Context(), fixtures.TemplateWelcomeID).Revision
 
 	rec := send(t, env, bearer, http.MethodPatch, path, `{"subject":"Patched","revision":999}`,
-		map[string]string{"Content-Type": mergePatch, "If-Match": read.Header().Get("ETag")})
+		map[string]string{"Content-Type": mergePatch, "If-Match": testhelper.ETag(revision)})
 
 	assert.Equal(t, http.StatusBadRequest, rec.Code, rec.Body.String())
 	assert.Contains(t, rec.Body.String(), "/revision")
@@ -151,25 +204,42 @@ func TestExternalPublishAndRevertAreConditionalOnIfMatch(t *testing.T) {
 	cases := []struct {
 		name, path string
 		id         int64
+		revision   func(context.Context, *testhelper.TestEnv, int64) int64
 	}{
-		{"rule", "rules", fixtures.RuleTagClickedID},
-		{"automation", "automations", fixtures.AutomationWelcomeSeriesID},
+		{"rule", "rules", fixtures.RuleRereadID, func(ctx context.Context, env *testhelper.TestEnv, id int64) int64 {
+			return env.Unscoped.Rule.GetX(ctx, id).Revision
+		}},
+		{"automation", "automations", fixtures.AutomationRereadID, func(ctx context.Context, env *testhelper.TestEnv, id int64) int64 {
+			return env.Unscoped.Automation.GetX(ctx, id).Revision
+		}},
+	}
+	preconditions := map[string]struct {
+		match  string
+		status int
+		code   string
+	}{
+		"without If-Match":      {"", http.StatusPreconditionRequired, "precondition_required"},
+		"with a stale If-Match": {testhelper.ETag(1), http.StatusPreconditionFailed, "revision_changed"},
 	}
 	for _, c := range cases {
 		for _, action := range []string{"publish", "revert"} {
-			t.Run(c.name+" "+action, func(t *testing.T) {
-				env := testhelper.Setup(t)
-				bearer := env.ScopedBearer(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite, apitokens.ScopeAutomationsPublish)
-				base := applink.At(paths.API, c.path, testhelper.ID(c.id)).String()
-				read := send(t, env, bearer, http.MethodGet, base, "", nil)
-				stale := read.Header().Get("ETag")
-				require.NotEmpty(t, stale)
-				moved := send(t, env, bearer, http.MethodPatch, base, `{"name":"Moved"}`,
-					map[string]string{"Content-Type": mergePatch, "If-Match": stale})
-				require.Equal(t, http.StatusOK, moved.Code, moved.Body.String())
+			for name, tc := range preconditions {
+				t.Run(c.name+" "+action+" "+name, func(t *testing.T) {
+					env := testhelper.Setup(t)
+					bearer := env.ScopedBearerFor(t, fixtures.RereadID, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite, apitokens.ScopeAutomationsPublish)
+					base := applink.At(paths.API, c.path, testhelper.ID(c.id)).String()
+					revision := c.revision(t.Context(), env, c.id)
+					headers := lo.Ternary(tc.match == "", nil, map[string]string{"If-Match": tc.match})
 
-				assertPreconditions(t, env, bearer, http.MethodPost, applink.At(base, action).String(), "", nil, stale)
-			})
+					rec := send(t, env, bearer, http.MethodPost, applink.At(base, action).String(), "", headers)
+
+					assert.Equal(t, tc.status, rec.Code, rec.Body.String())
+					code := bodyOf(t, rec)["code"]
+					assert.Equal(t, tc.code, code)
+					after := c.revision(t.Context(), env, c.id)
+					assert.Equal(t, revision, after)
+				})
+			}
 		}
 	}
 }

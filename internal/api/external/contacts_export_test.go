@@ -312,12 +312,20 @@ func TestExternalContactsExportNeedsTheExportScope(t *testing.T) {
 func TestExternalContactsExportIsWorkspaceScoped(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeContactsExport)
-	ctx := t.Context()
+	params := externalapi.ContactDataExportsCreateParams{ContactID: entityIDString(fixtures.ContactGlobexID)}
 
-	_, err := c.ContactDataExportsCreate(ctx, externalapi.ContactDataExportsCreateParams{ContactID: entityIDString(fixtures.ContactGlobexID)})
+	_, err := c.ContactDataExportsCreate(t.Context(), params)
+
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
+}
 
-	_, err = c.PrivacyDataExportsCreate(ctx, &externalapi.PrivacyRequestInput{Email: externalapi.EmailAddress(fixtures.ContactGlobexEmail)})
+func TestExternalPrivacyExportIsWorkspaceScoped(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeContactsExport)
+	form := &externalapi.PrivacyRequestInput{Email: externalapi.EmailAddress(fixtures.ContactGlobexEmail)}
+
+	_, err := c.PrivacyDataExportsCreate(t.Context(), form)
+
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 }
 

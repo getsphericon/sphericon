@@ -9586,3 +9586,101 @@
   workspace_id: 4790000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# PeopleDesk: Pat carries a Tag whose name no path could carry.
+- id: 4810000 # fixture: ContactPeopleDeskPat
+  source: manual
+  revision: 1
+  email: pat@peopledesk.test
+  workspace_id: 4810000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# PeopleDesk: an address its person confirmed in a Captured message.
+- id: 4810001 # fixture: ContactPeopleDeskCaptured
+  source: manual
+  revision: 1
+  email: captured@peopledesk.test
+  email_verified_at: '2026-01-02 00:00:00'
+  email_verified_via: person
+  email_verified_captured: true
+  workspace_id: 4810000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# PeopleDesk: an address on an internationalized domain, as it is stored.
+- id: 4810002 # fixture: ContactPeopleDeskAnna
+  source: manual
+  revision: 1
+  email: anna@xn--bcher-kva.de
+  workspace_id: 4810000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# PeopleDesk: an unverified address a browser claimed for the subject.
+- id: 4810010 # fixture: ContactPeopleDeskClaimed
+  source: manual
+  revision: 1
+  subject_id: claimed-kept
+  email: claimed@peopledesk.test
+  workspace_id: 4810000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# PeopleDesk: a subject the server made without an address.
+- id: 4810011 # fixture: ContactPeopleDeskNoAddress
+  source: manual
+  revision: 1
+  subject_id: claimed-later
+  workspace_id: 4810000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# PeopleDesk: an address verified once, whose word was taken back.
+- id: 4810012 # fixture: ContactPeopleDeskAgain
+  source: manual
+  revision: 1
+  email: again@peopledesk.test
+  workspace_id: 4810000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# PeopleDesk: an address its person verified.
+- id: 4810013 # fixture: ContactPeopleDeskConfirmed
+  source: manual
+  revision: 1
+  email: confirmed@peopledesk.test
+  email_verified_at: '2026-01-02 00:00:00'
+  email_verified_via: person
+  workspace_id: 4810000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# PeopleDesk: an address not verified yet.
+- id: 4810014 # fixture: ContactPeopleDeskUnverified
+  source: manual
+  revision: 1
+  email: unverified@peopledesk.test
+  workspace_id: 4810000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# PeopleDesk: a verified address with the Event that says so.
+- id: 4810015 # fixture: ContactPeopleDeskCounted
+  source: manual
+  revision: 1
+  email: counted@peopledesk.test
+  email_verified_at: '2026-01-02 00:00:00'
+  email_verified_via: server
+  workspace_id: 4810000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# PeopleDesk: an address never verified.
+- id: 4810016 # fixture: ContactPeopleDeskNotCounted
+  source: manual
+  revision: 1
+  email: not.counted@peopledesk.test
+  workspace_id: 4810000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# PeopleDesk: an address a Connection vouched for.
+- id: 4810017 # fixture: ContactPeopleDeskVouched
+  source: manual
+  revision: 1
+  email: vouched@peopledesk.test
+  email_verified_at: '2026-01-02 00:00:00'
+  email_verified_via: connection
+  workspace_id: 4810000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

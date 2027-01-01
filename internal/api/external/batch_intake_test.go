@@ -9,6 +9,11 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/confirmation"
+	"github.com/getsphericon/sphericon/ent/consentstamp"
+	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/tag"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
@@ -57,16 +62,6 @@ func upsertOne(t *testing.T, c *externalapi.Client, item *externalapi.UpsertCont
 	return out.Results[0]
 }
 
-// optOutOfEverything records through c that address left the Workspace's email entirely.
-func optOutOfEverything(t *testing.T, c *externalapi.Client, address string) {
-	t.Helper()
-	// test writes: the Unsubscribe through /api is the operation under test of both callers: they assert that consent dated before it changes nothing and that the opt-out an hour after a consent withdraws that consent
-	_, err := c.UnsubscribesCreate(t.Context(), &externalapi.CreateUnsubscribeInput{
-		Destination: address, SendingSource: testhelper.SendingSourceIn(sendingsource.Everything()),
-	}, externalapi.UnsubscribesCreateParams{})
-	require.NoError(t, err)
-}
-
 // exportOf is the data export of the Contact of address.
 func exportOf(t *testing.T, env *testhelper.TestEnv, address string) externalapi.ContactExportDocument {
 	t.Helper()
@@ -83,10 +78,13 @@ func exportWith(t *testing.T, c *externalapi.Client, address string) externalapi
 	return doc
 }
 
-// exportedConfirmations are the Confirmations the data export of the Contact of address holds.
-func exportedConfirmations(t *testing.T, env *testhelper.TestEnv, address string) []externalapi.ContactExportConfirmation {
+// confirmationSources are the sources of the stored Confirmations of the address in Acme.
+func confirmationSources(t *testing.T, env *testhelper.TestEnv, address string) []string {
 	t.Helper()
-	return exportOf(t, env, address).Confirmations
+	rows, err := env.Unscoped.Confirmation.Query().
+		Where(confirmation.WorkspaceID(fixtures.AcmeID), confirmation.Destination(address)).Order(confirmation.ByID()).All(t.Context())
+	require.NoError(t, err)
+	return lo.Map(rows, func(c *ent.Confirmation, _ int) string { return lo.FromPtr(c.Source) })
 }
 
 // An item's Tags are added to its Contact (ADR 0138): a Tag named for the first time is created and
@@ -99,43 +97,42 @@ func TestABatchItemAddsItsTagsCreatingTheNewOnes(t *testing.T) {
 		Email: externalapi.NewOptNilEmailAddress(fixtures.ContactAliceEmail),
 		Tags:  []string{"VIP", "migrated"},
 	})
-	alice := exportOf(t, env, fixtures.ContactAliceEmail)
-	tags := lo.Map(alice.Tags, func(tg externalapi.ContactExportTag, _ int) string { return tg.Name })
 
 	assert.Equal(t, externalapi.ContactBatchStatusUpdated, result.Status)
+	tags, err := env.Unscoped.Tag.Query().Where(tag.HasContactsWith(contact.ID(fixtures.ContactAliceID))).Select(tag.FieldName).Strings(t.Context())
+	require.NoError(t, err)
 	assert.ElementsMatch(t, []string{fixtures.TagVipName, fixtures.TagNewsletterName, "migrated"}, tags)
 	tagged := env.QueuedMatching(t, systemevent.ContactTagged, map[string]any{"contactId": fixtures.ContactAliceID})
 	taggedNames := lo.Map(tagged, func(m testhelper.QueuedMessage, _ int) any { return m.Data["tag"] })
 	assert.Equal(t, []any{"migrated"}, taggedNames, "only the new Tag is applied")
 }
 
-// An item's email consent records an imported email Confirmation with its evidence, which the
-// Contact's data export reads back (ADR 0013, ADR 0138). It verifies no address (ADR 0428): the item's
-// `emailVerified` does, and a Workspace that needs a Verified address mails the one it was sent for.
+// An item's email consent records an imported email Confirmation with its evidence. It verifies no
+// address (ADR 0428): the item's `emailVerified` does, and a Workspace that needs a Verified address
+// mails the one it was sent for.
 func TestABatchItemRecordsEmailConsentAsAnImportedConfirmation(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.ConfirmingID, apitokens.ScopeContactsWrite))
-	reader := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.ConfirmingID, apitokens.ScopeContactsExport))
 
-	confirmed := upsertOne(t, c, &externalapi.UpsertContactInput{
-		Email: externalapi.NewOptNilEmailAddress("consented@example.com"), EmailConsent: emailConsentAt(time.Time{}),
-		EmailVerified: externalapi.NewOptBool(true),
-	})
-	unverified := upsertOne(t, c, &externalapi.UpsertContactInput{
-		Email: externalapi.NewOptNilEmailAddress("silent@example.com"), EmailConsent: emailConsentAt(time.Time{}),
-	})
-	noEmail := upsertOne(t, c, &externalapi.UpsertContactInput{
-		SubjectID: externalapi.NewOptNilString("no-email"), EmailConsent: emailConsentAt(time.Time{}),
-	})
-	exported := exportWith(t, reader, "consented@example.com").Confirmations
+	out, err := c.ContactsBatchUpsert(t.Context(), &externalapi.UpsertContactsInput{Contacts: []externalapi.UpsertContactInput{
+		{Email: externalapi.NewOptNilEmailAddress("consented@example.com"), EmailConsent: emailConsentAt(time.Time{}), EmailVerified: externalapi.NewOptBool(true)},
+		{Email: externalapi.NewOptNilEmailAddress("silent@example.com"), EmailConsent: emailConsentAt(time.Time{})},
+		{SubjectID: externalapi.NewOptNilString("no-email"), EmailConsent: emailConsentAt(time.Time{})},
+	}}, externalapi.ContactsBatchUpsertParams{})
 
-	assert.Equal(t, externalapi.ContactBatchStatusCreated, confirmed.Status)
-	assert.Equal(t, externalapi.ContactBatchStatusCreated, unverified.Status)
-	assert.Equal(t, externalapi.ContactBatchStatusFailed, noEmail.Status, "consent for an address the contact lacks")
-	exportedChannels := lo.Map(exported, func(c externalapi.ContactExportConfirmation, _ int) string { return c.Channel })
-	require.Equal(t, []string{string(channels.Email)}, exportedChannels)
-	assert.Equal(t, "imported", exported[0].Provenance)
-	assert.Equal(t, "old platform", exported[0].Source.Value)
+	require.NoError(t, err)
+	statuses := contactStatuses(out)
+	assert.Equal(t, []externalapi.ContactBatchStatus{
+		externalapi.ContactBatchStatusCreated, externalapi.ContactBatchStatusCreated,
+		externalapi.ContactBatchStatusFailed, // consent for an address the contact lacks
+	}, statuses)
+	recorded, err := env.Unscoped.Confirmation.Query().
+		Where(confirmation.WorkspaceID(fixtures.ConfirmingID), confirmation.Destination("consented@example.com")).All(t.Context())
+	require.NoError(t, err)
+	evidence := lo.Map(recorded, func(c *ent.Confirmation, _ int) []string {
+		return []string{string(c.Channel), string(c.Provenance), lo.FromPtr(c.Source), lo.FromPtr(c.Wording), lo.FromPtr(c.Brand)}
+	})
+	assert.Equal(t, [][]string{{"email", "imported", "old platform", "Send me the newsletter", "Acme"}}, evidence)
 	consented := emailDecisionIn(t, env, fixtures.ConfirmingID, "consented@example.com")
 	assert.True(t, consented.Eligible)
 	silent := emailDecisionIn(t, env, fixtures.ConfirmingID, "silent@example.com")
@@ -156,40 +153,36 @@ func TestEmailConsentOverAnOptOutOfEverythingLiftsNothing(t *testing.T) {
 	result := upsertOne(t, c, &externalapi.UpsertContactInput{
 		Email: externalapi.NewOptNilEmailAddress(fixtures.UnsubscribeAcmeLeftEntirelyDestination), EmailConsent: emailConsentAt(time.Time{}),
 	})
-	exported := exportedConfirmations(t, env, fixtures.UnsubscribeAcmeLeftEntirelyDestination)
-	decision := emailDecision(t, env, fixtures.UnsubscribeAcmeLeftEntirelyDestination)
 
 	assert.Equal(t, externalapi.ContactBatchStatusCreated, result.Status)
-	exportedSources := lo.Map(exported, func(c externalapi.ContactExportConfirmation, _ int) string { return c.Source.Value })
-	assert.Equal(t, []string{"old platform"}, exportedSources)
+	sources := confirmationSources(t, env, fixtures.UnsubscribeAcmeLeftEntirelyDestination)
+	assert.Equal(t, []string{"old platform"}, sources)
+	decision := emailDecision(t, env, fixtures.UnsubscribeAcmeLeftEntirelyDestination)
 	assert.Equal(t, skipreason.UnsubscribedEverything, decision.Reason)
 }
 
 // Consent an item says was given before the address left changes nothing (ADR 0154): the row is
-// written, no Confirmation is recorded, and the consent joins the history as superseded.
+// written, no Confirmation is recorded, and the consent joins the history as superseded. Pat left
+// every email on 2026-01-02.
 func TestEmailConsentOlderThanTheOptOutChangesNothing(t *testing.T) {
-	clock := testhelper.NewClock(time.Now().UTC().Truncate(time.Second))
-	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
-	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
-	upsertOne(t, c, &externalapi.UpsertContactInput{Email: externalapi.NewOptNilEmailAddress("left@example.com")})
-	optOutOfEverything(t, c, "left@example.com")
-	clock.Advance(time.Hour)
+	env := testhelper.Setup(t)
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.PeopleDeskID, apitokens.ScopeContactsWrite))
+	const address = "pat@peopledesk.test"
 
 	result := upsertOne(t, c, &externalapi.UpsertContactInput{
-		Email: externalapi.NewOptNilEmailAddress("left@example.com"), EmailConsent: emailConsentAt(clock.Now().Add(-24 * time.Hour)),
+		Email: externalapi.NewOptNilEmailAddress(address), EmailConsent: emailConsentAt(time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)),
 	})
-	exported := exportedConfirmations(t, env, "left@example.com")
 
 	assert.Equal(t, externalapi.ContactBatchStatusUpdated, result.Status)
-	assert.Empty(t, exported)
+	confirmations := env.Unscoped.Confirmation.Query().Where(confirmation.Destination(address)).IDsX(t.Context())
+	assert.Empty(t, confirmations)
 	env.QueuedOne(t, systemevent.ContactConsentSuperseded, map[string]any{
-		"email": "left@example.com", "channel": string(channels.Email), "observation": "start",
+		"email": address, "channel": string(channels.Email), "observation": "start",
 	})
 }
 
 // A consent time in the future is dropped and the consent recorded as given now, with a warning
-// (ADR 0138): an opt-out an hour later still applies, which a consent dated a day ahead would have
-// superseded.
+// (ADR 0138): the stamp a later opt-out is compared with says now, not a day ahead.
 func TestAConsentTimeInTheFutureIsStampedNowWithAWarning(t *testing.T) {
 	clock := testhelper.NewClock(time.Now().UTC().Truncate(time.Second))
 	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
@@ -198,18 +191,15 @@ func TestAConsentTimeInTheFutureIsStampedNowWithAWarning(t *testing.T) {
 	result := upsertOne(t, c, &externalapi.UpsertContactInput{
 		Email: externalapi.NewOptNilEmailAddress("early@example.com"), EmailConsent: emailConsentAt(clock.Now().Add(24 * time.Hour)),
 	})
-	confirmed := exportedConfirmations(t, env, "early@example.com")
-	clock.Advance(time.Hour)
-	optOutOfEverything(t, c, "early@example.com")
-	withdrawn := exportedConfirmations(t, env, "early@example.com")
 
 	assert.Equal(t, externalapi.ContactBatchStatusCreated, result.Status)
 	assert.Equal(t, []externalapi.ContactBatchWarning{
 		externalapi.ContactBatchWarningEmailNotVerified, externalapi.ContactBatchWarningConsentTimeInFuture,
 	}, result.Warnings)
-	confirmedSources := lo.Map(confirmed, func(c externalapi.ContactExportConfirmation, _ int) string { return c.Source.Value })
-	assert.Equal(t, []string{"old platform"}, confirmedSources)
-	assert.Empty(t, withdrawn, "the opt-out an hour later withdrew it")
+	confirmed := confirmationSources(t, env, "early@example.com")
+	assert.Equal(t, []string{"old platform"}, confirmed)
+	stamp := env.Unscoped.ConsentStamp.Query().Where(consentstamp.WorkspaceID(fixtures.AcmeID), consentstamp.Destination("early@example.com")).OnlyX(t.Context())
+	assert.Equal(t, clock.Now(), lo.FromPtr(stamp.ConfirmationOccurredAt).UTC())
 }
 
 // A Custom field value its field's type does not read refuses the item, naming the field (ADR

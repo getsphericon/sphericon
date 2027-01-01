@@ -1,0 +1,29 @@
+# Idempotency-Keys of an Organization token (ADR 0222, ADR 0412), PeopleDesk's: each holds the hash of the
+# request its test sends. One finished with its answer, and two whose attempt made what they made and lost
+# the answer: the lease has lapsed, so a repeat takes the key over.
+- id: 4810000 # fixture: OrganizationIdempotencyKeyFinished
+  organization_token_id: 4810000
+  key: peopledesk-finished
+  request_hash: 2543fca4ebb4a2b0e52ea5e03de87100e4954ef0620d166d14434d95557b78c0
+  completed_at: '{{daysAgo 0}}'
+  response_status: 201
+  response_headers: '{"Content-Type":["application/json; charset=utf-8"]}'
+  response_body: '{"id":"4810000","name":"PeopleDesk","apiToken":null}'
+  created_at: '{{daysAgo 0}}'
+  updated_at: '{{daysAgo 0}}'
+- id: 4810001 # fixture: OrganizationIdempotencyKeyMadeWorkspace
+  organization_token_id: 4810000
+  key: peopledesk-lost-workspace
+  request_hash: 8d660390a62b4f25d58cf5852cb8d14630cc8a60937ac05c6f2585b3df830cab
+  made_workspace_id: 4810000
+  leased_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 0}}'
+  updated_at: '{{daysAgo 0}}'
+- id: 4810002 # fixture: OrganizationIdempotencyKeyMadeInvitations
+  organization_token_id: 4810000
+  key: peopledesk-lost-invitations
+  request_hash: bcbe64110098751b3667b284e8f93e39b21145fe9f6bbed8926c8c227a0cb915
+  made_invitations: '{"issued":[{"id":4810000,"email":"newhand@peopledesk.test","expiresAt":"2027-12-31T00:00:00Z"}],"skipped":[]}'
+  leased_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 0}}'
+  updated_at: '{{daysAgo 0}}'

@@ -6,10 +6,11 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/broadcast"
+	"github.com/getsphericon/sphericon/ent/segment"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -37,25 +38,20 @@ func TestExternalBroadcastRefusesAPropertyTheContractDoesNotDeclare(t *testing.T
 		t.Run(tc.name, func(t *testing.T) {
 			env := testhelper.Setup(t)
 			ctx := t.Context()
-			c := env.ExternalScoped(t, authorScopes...)
 			edited := env.ExternalVia(t, env.ScopedBearer(t, authorScopes...), externalapi.WithRequestEditor(testhelper.EditBody(tc.edit)))
-			before, err := c.BroadcastsList(ctx, externalapi.BroadcastsListParams{})
-			require.NoError(t, err)
 
 			// test writes: the create over /api is the operation under test: the closed body is refused
-			_, err = testhelper.CreateEmailBroadcast(ctx, edited, &externalapi.CreateEmailBroadcastInput{
+			_, err := testhelper.CreateEmailBroadcast(ctx, edited, &externalapi.CreateEmailBroadcastInput{
 				Name:      "Typo",
 				Variants:  testhelper.ExternalEmailVariants(externalapi.EmailBroadcastVariantInput{Subject: externalapi.NewOptString("Hello")}),
 				SegmentID: externalapi.NewOptEntityID(entityIDString(fixtures.SegmentAllContactsAcmeID)),
 			})
 
-			after, listErr := c.BroadcastsList(ctx, externalapi.BroadcastsListParams{})
-
-			require.NoError(t, listErr)
 			refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 			reasons := testhelper.FieldDetails(refused.Errors)[tc.path]
 			assert.Equal(t, []string{"unknown property: the contract does not declare it"}, reasons)
-			assert.Equal(t, before.Items, after.Items, "a refused create stores nothing")
+			stored := env.Unscoped.Broadcast.Query().Where(broadcast.Name("Typo")).IDsX(ctx)
+			assert.Empty(t, stored, "a refused create stores nothing")
 		})
 	}
 }
@@ -65,55 +61,52 @@ func TestExternalSegmentRefusesAPropertyNestedInItsCondition(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	scopes := []apitokens.Scope{apitokens.ScopeSegmentsRead, apitokens.ScopeSegmentsWrite}
-	c := env.ExternalScoped(t, scopes...)
 	edited := env.ExternalVia(t, env.ScopedBearer(t, scopes...), externalapi.WithRequestEditor(testhelper.EditBody(func(body map[string]any) {
 		body["condition"].(map[string]any)["negate"] = true
 	})))
-	before, err := c.SegmentsList(ctx, externalapi.SegmentsListParams{})
-	require.NoError(t, err)
 
-	_, err = edited.SegmentsCreate(ctx, &externalapi.CreateSegmentInput{
+	_, err := edited.SegmentsCreate(ctx, &externalapi.CreateSegmentInput{
 		Name:      "Pros",
 		Condition: testhelper.ConditionInput[externalapi.SegmentConditionInput](t, `{"kind":"group","combinator":"and","entries":[{"kind":"customField","key":"plan","test":{"kind":"text","operator":"eq","value":"pro"}}]}`),
 	}, externalapi.SegmentsCreateParams{})
-	after, listErr := c.SegmentsList(ctx, externalapi.SegmentsListParams{})
 
-	require.NoError(t, listErr)
 	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	reasons := testhelper.FieldDetails(refused.Errors)["/condition/negate"]
 	assert.Equal(t, []string{"unknown property: the contract does not declare it"}, reasons)
-	assert.Equal(t, before.Items, after.Items, "a refused create stores nothing")
+	stored := env.Unscoped.Segment.Query().Where(segment.Name("Pros")).IDsX(ctx)
+	assert.Empty(t, stored, "a refused create stores nothing")
 }
 
-// The maps whose keys are data stay open: a Contact upsert's Custom field values and an Event's
-// properties take a key the contract cannot know.
-func TestExternalOpenMapsTakeAnyKey(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.WithClock(eventsClock))
-	ctx := t.Context()
-	contacts := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
-	events := env.ExternalScoped(t, apitokens.ScopeEventsWrite)
+// The maps whose keys are data stay open: a Contact upsert's Custom field values take a key the
+// contract cannot know.
+func TestExternalOpenCustomFieldsTakeAnyKey(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
 
-	upserted, upsertErr := contacts.ContactsBatchUpsert(ctx, &externalapi.UpsertContactsInput{
+	upserted, err := c.ContactsBatchUpsert(t.Context(), &externalapi.UpsertContactsInput{
 		Contacts: []externalapi.UpsertContactInput{{
 			Email:        externalapi.NewOptNilEmailAddress("open-map@example.com"),
 			CustomFields: externalapi.NewOptNilJSONObject(externalapi.JSONObject{"favourite_colour": []byte(`"teal"`)}),
 		}},
 	}, externalapi.ContactsBatchUpsertParams{})
-	// test writes: the Event with an open key is accepted
-	eventErr := testhelper.RecordEvents(ctx, events, &externalapi.RecordEventsInput{
-		Events: []externalapi.EventInput{{
-			SubjectID:  externalapi.NewOptNilString("s-1"),
-			Action:     "order_paid",
-			Properties: externalapi.NewOptNilJSONObject(externalapi.JSONObject{"any_key_at_all": []byte(`1`)}),
-		}},
+
+	require.NoError(t, err)
+	statuses := contactStatuses(upserted)
+	assert.Equal(t, []externalapi.ContactBatchStatus{externalapi.ContactBatchStatusCreated}, statuses)
+}
+
+// An Event's properties take a key the contract cannot know as well.
+func TestExternalOpenEventPropertiesTakeAnyKey(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithClock(eventsClock))
+	c := env.ExternalScoped(t, apitokens.ScopeEventsWrite)
+
+	err := recordOrders(t, c, externalapi.EventInput{
+		SubjectID:  externalapi.NewOptNilString("s-1"),
+		Action:     "order_paid",
+		Properties: externalapi.NewOptNilJSONObject(externalapi.JSONObject{"any_key_at_all": []byte(`1`)}),
 	})
 
-	require.NoError(t, upsertErr)
-	require.NoError(t, eventErr)
-	indexes := lo.Map(upserted.Results, func(r externalapi.ContactBatchItemResult, _ int) int32 { return r.Index })
-	require.Equal(t, []int32{0}, indexes)
-	result := upserted.Results[0]
-	assert.Equal(t, externalapi.ContactBatchStatusCreated, result.Status, result.Error.Value.Detail.Or(""))
+	require.NoError(t, err)
 }
 
 // A failure inside an array names the item it is in: the index of the item the decoder failed at,

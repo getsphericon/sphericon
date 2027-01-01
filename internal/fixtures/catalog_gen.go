@@ -2713,6 +2713,14 @@ const (
 	AutomationPaymentRecoveryName = "Payment recovery"
 	// AutomationPaymentRecoveryVersionID is from fixtures/automation_versions.
 	AutomationPaymentRecoveryVersionID = 108
+	// AutomationPeopleDeskAuthoredID is from fixtures/automations.
+	AutomationPeopleDeskAuthoredID = 4810001
+	// AutomationPeopleDeskAuthoredName is from fixtures/automations.
+	AutomationPeopleDeskAuthoredName = "Authored"
+	// AutomationPeopleDeskVerifiedID is from fixtures/automations.
+	AutomationPeopleDeskVerifiedID = 4810000
+	// AutomationPeopleDeskVerifiedName is from fixtures/automations.
+	AutomationPeopleDeskVerifiedName = "Welcome the verified"
 	// AutomationPgRecoveryID is from fixtures/automations.
 	AutomationPgRecoveryID = 1020001
 	// AutomationPgRecoveryName is from fixtures/automations.
@@ -10377,6 +10385,48 @@ const (
 	ContactPennantDotID = 996003
 	// ContactPennantDotPhone is from fixtures/contacts.
 	ContactPennantDotPhone = "+16175559603"
+	// ContactPeopleDeskAgainEmail is from fixtures/contacts.
+	ContactPeopleDeskAgainEmail = "again@peopledesk.test"
+	// ContactPeopleDeskAgainID is from fixtures/contacts.
+	ContactPeopleDeskAgainID = 4810012
+	// ContactPeopleDeskAnnaEmail is from fixtures/contacts.
+	ContactPeopleDeskAnnaEmail = "anna@xn--bcher-kva.de"
+	// ContactPeopleDeskAnnaID is from fixtures/contacts.
+	ContactPeopleDeskAnnaID = 4810002
+	// ContactPeopleDeskCapturedEmail is from fixtures/contacts.
+	ContactPeopleDeskCapturedEmail = "captured@peopledesk.test"
+	// ContactPeopleDeskCapturedID is from fixtures/contacts.
+	ContactPeopleDeskCapturedID = 4810001
+	// ContactPeopleDeskClaimedEmail is from fixtures/contacts.
+	ContactPeopleDeskClaimedEmail = "claimed@peopledesk.test"
+	// ContactPeopleDeskClaimedID is from fixtures/contacts.
+	ContactPeopleDeskClaimedID = 4810010
+	// ContactPeopleDeskConfirmedEmail is from fixtures/contacts.
+	ContactPeopleDeskConfirmedEmail = "confirmed@peopledesk.test"
+	// ContactPeopleDeskConfirmedID is from fixtures/contacts.
+	ContactPeopleDeskConfirmedID = 4810013
+	// ContactPeopleDeskCountedEmail is from fixtures/contacts.
+	ContactPeopleDeskCountedEmail = "counted@peopledesk.test"
+	// ContactPeopleDeskCountedID is from fixtures/contacts.
+	ContactPeopleDeskCountedID = 4810015
+	// ContactPeopleDeskNoAddressID is from fixtures/contacts.
+	ContactPeopleDeskNoAddressID = 4810011
+	// ContactPeopleDeskNotCountedEmail is from fixtures/contacts.
+	ContactPeopleDeskNotCountedEmail = "not.counted@peopledesk.test"
+	// ContactPeopleDeskNotCountedID is from fixtures/contacts.
+	ContactPeopleDeskNotCountedID = 4810016
+	// ContactPeopleDeskPatEmail is from fixtures/contacts.
+	ContactPeopleDeskPatEmail = "pat@peopledesk.test"
+	// ContactPeopleDeskPatID is from fixtures/contacts.
+	ContactPeopleDeskPatID = 4810000
+	// ContactPeopleDeskUnverifiedEmail is from fixtures/contacts.
+	ContactPeopleDeskUnverifiedEmail = "unverified@peopledesk.test"
+	// ContactPeopleDeskUnverifiedID is from fixtures/contacts.
+	ContactPeopleDeskUnverifiedID = 4810014
+	// ContactPeopleDeskVouchedEmail is from fixtures/contacts.
+	ContactPeopleDeskVouchedEmail = "vouched@peopledesk.test"
+	// ContactPeopleDeskVouchedID is from fixtures/contacts.
+	ContactPeopleDeskVouchedID = 4810017
 	// ContactPinewoodReaderEmail is from fixtures/contacts.
 	ContactPinewoodReaderEmail = "reader@pinewood.test"
 	// ContactPinewoodReaderID is from fixtures/contacts.
@@ -12539,6 +12589,12 @@ const (
 	EventEventLogTrialEmail = "ann@eventlog.test"
 	// EventEventLogTrialID is from fixtures/events.
 	EventEventLogTrialID = 3700107
+	// EventEventLogVerifiedAction is from fixtures/events.
+	EventEventLogVerifiedAction = "email.verified"
+	// EventEventLogVerifiedEmail is from fixtures/events.
+	EventEventLogVerifiedEmail = "ann@eventlog.test"
+	// EventEventLogVerifiedID is from fixtures/events.
+	EventEventLogVerifiedID = 4810002
 	// EventEventideClickPricingAction is from fixtures/events.
 	EventEventideClickPricingAction = "message.clicked"
 	// EventEventideClickPricingID is from fixtures/events.
@@ -13197,6 +13253,18 @@ const (
 	EventPaymentFailedEmail = "payment.failed@codebasics.dev"
 	// EventPaymentFailedID is from fixtures/events.
 	EventPaymentFailedID = 20419
+	// EventPeopleDeskAgainVerifiedAction is from fixtures/events.
+	EventPeopleDeskAgainVerifiedAction = "email.verified"
+	// EventPeopleDeskAgainVerifiedEmail is from fixtures/events.
+	EventPeopleDeskAgainVerifiedEmail = "again@peopledesk.test"
+	// EventPeopleDeskAgainVerifiedID is from fixtures/events.
+	EventPeopleDeskAgainVerifiedID = 4810001
+	// EventPeopleDeskCountedVerifiedAction is from fixtures/events.
+	EventPeopleDeskCountedVerifiedAction = "email.verified"
+	// EventPeopleDeskCountedVerifiedEmail is from fixtures/events.
+	EventPeopleDeskCountedVerifiedEmail = "counted@peopledesk.test"
+	// EventPeopleDeskCountedVerifiedID is from fixtures/events.
+	EventPeopleDeskCountedVerifiedID = 4810000
 	// EventPurchaseBobAction is from fixtures/events.
 	EventPurchaseBobAction = "purchase"
 	// EventPurchaseBobEmail is from fixtures/events.
@@ -15033,6 +15101,14 @@ const (
 	IdempotencyKeyGlobexID = 2
 	// IdempotencyKeyGlobexKey is from fixtures/idempotency_keys.
 	IdempotencyKeyGlobexKey = "fixture-key-globex"
+	// IdempotencyKeyPeopleDeskDayOldID is from fixtures/idempotency_keys.
+	IdempotencyKeyPeopleDeskDayOldID = 4810001
+	// IdempotencyKeyPeopleDeskDayOldKey is from fixtures/idempotency_keys.
+	IdempotencyKeyPeopleDeskDayOldKey = "peopledesk-day-old"
+	// IdempotencyKeyPeopleDeskID is from fixtures/idempotency_keys.
+	IdempotencyKeyPeopleDeskID = 4810000
+	// IdempotencyKeyPeopleDeskKey is from fixtures/idempotency_keys.
+	IdempotencyKeyPeopleDeskKey = "peopledesk-kept"
 	// IdempotencyKeyProductionID is from fixtures/idempotency_keys.
 	IdempotencyKeyProductionID = 1
 	// IdempotencyKeyProductionKey is from fixtures/idempotency_keys.
@@ -17885,6 +17961,12 @@ const (
 	InvitationMarshPressID = 3600100
 	// InvitationMarshPressToken is from fixtures/invitations.
 	InvitationMarshPressToken = "inv_fixture_token_marshpress"
+	// InvitationPeopleDeskByTokenEmail is from fixtures/invitations.
+	InvitationPeopleDeskByTokenEmail = "newhand@peopledesk.test"
+	// InvitationPeopleDeskByTokenID is from fixtures/invitations.
+	InvitationPeopleDeskByTokenID = 4810000
+	// InvitationPeopleDeskByTokenToken is from fixtures/invitations.
+	InvitationPeopleDeskByTokenToken = "inv_fixture_token_peopledesk_by_token"
 	// InvitationSentByAliceEmail is from fixtures/invitations.
 	InvitationSentByAliceEmail = "invited-by-alice@acme.test"
 	// InvitationSentByAliceID is from fixtures/invitations.
@@ -19981,6 +20063,18 @@ const (
 	OrganizationHoldTidewaterID = 3600000
 	// OrganizationHoldTidewaterKey is from fixtures/organization_holds.
 	OrganizationHoldTidewaterKey = "review"
+	// OrganizationIdempotencyKeyFinishedID is from fixtures/organization_idempotency_keys.
+	OrganizationIdempotencyKeyFinishedID = 4810000
+	// OrganizationIdempotencyKeyFinishedKey is from fixtures/organization_idempotency_keys.
+	OrganizationIdempotencyKeyFinishedKey = "peopledesk-finished"
+	// OrganizationIdempotencyKeyMadeInvitationsID is from fixtures/organization_idempotency_keys.
+	OrganizationIdempotencyKeyMadeInvitationsID = 4810002
+	// OrganizationIdempotencyKeyMadeInvitationsKey is from fixtures/organization_idempotency_keys.
+	OrganizationIdempotencyKeyMadeInvitationsKey = "peopledesk-lost-invitations"
+	// OrganizationIdempotencyKeyMadeWorkspaceID is from fixtures/organization_idempotency_keys.
+	OrganizationIdempotencyKeyMadeWorkspaceID = 4810001
+	// OrganizationIdempotencyKeyMadeWorkspaceKey is from fixtures/organization_idempotency_keys.
+	OrganizationIdempotencyKeyMadeWorkspaceKey = "peopledesk-lost-workspace"
 	// OrganizationOAuthCodeOrlaCode is from fixtures/organization_oauth_codes.
 	OrganizationOAuthCodeOrlaCode = "trailhead-organization-oauth-code"
 	// OrganizationOAuthCodeOrlaID is from fixtures/organization_oauth_codes.
@@ -20005,6 +20099,86 @@ const (
 	OrganizationRefreshUsedID = 4790002
 	// OrganizationRefreshUsedToken is from fixtures/organization_oauth_refresh_tokens.
 	OrganizationRefreshUsedToken = "trailhead-used-organization-refresh-token"
+	// OrganizationTokenAcmeFormerOwnerID is from fixtures/organization_tokens.
+	OrganizationTokenAcmeFormerOwnerID = 4810014
+	// OrganizationTokenAcmeFormerOwnerName is from fixtures/organization_tokens.
+	OrganizationTokenAcmeFormerOwnerName = "provisioning"
+	// OrganizationTokenAcmeFormerOwnerPrefix is from fixtures/organization_tokens.
+	OrganizationTokenAcmeFormerOwnerPrefix = "ot0004810014"
+	// OrganizationTokenAcmeFormerOwnerSecret is from fixtures/organization_tokens.
+	OrganizationTokenAcmeFormerOwnerSecret = "organization-token-secret-00000004810014"
+	// OrganizationTokenAcmePaxID is from fixtures/organization_tokens.
+	OrganizationTokenAcmePaxID = 4810013
+	// OrganizationTokenAcmePaxName is from fixtures/organization_tokens.
+	OrganizationTokenAcmePaxName = "provisioning"
+	// OrganizationTokenAcmePaxPrefix is from fixtures/organization_tokens.
+	OrganizationTokenAcmePaxPrefix = "ot0004810013"
+	// OrganizationTokenAcmePaxSecret is from fixtures/organization_tokens.
+	OrganizationTokenAcmePaxSecret = "organization-token-secret-00000004810013"
+	// OrganizationTokenAcmeProvisioningID is from fixtures/organization_tokens.
+	OrganizationTokenAcmeProvisioningID = 4810010
+	// OrganizationTokenAcmeProvisioningName is from fixtures/organization_tokens.
+	OrganizationTokenAcmeProvisioningName = "provisioning"
+	// OrganizationTokenAcmeProvisioningPrefix is from fixtures/organization_tokens.
+	OrganizationTokenAcmeProvisioningPrefix = "ot0004810010"
+	// OrganizationTokenAcmeProvisioningSecret is from fixtures/organization_tokens.
+	OrganizationTokenAcmeProvisioningSecret = "organization-token-secret-00000004810010"
+	// OrganizationTokenAcmeReadingAndWritingID is from fixtures/organization_tokens.
+	OrganizationTokenAcmeReadingAndWritingID = 4810012
+	// OrganizationTokenAcmeReadingAndWritingName is from fixtures/organization_tokens.
+	OrganizationTokenAcmeReadingAndWritingName = "provisioning"
+	// OrganizationTokenAcmeReadingAndWritingPrefix is from fixtures/organization_tokens.
+	OrganizationTokenAcmeReadingAndWritingPrefix = "ot0004810012"
+	// OrganizationTokenAcmeReadingAndWritingSecret is from fixtures/organization_tokens.
+	OrganizationTokenAcmeReadingAndWritingSecret = "organization-token-secret-00000004810012"
+	// OrganizationTokenAcmeReadingID is from fixtures/organization_tokens.
+	OrganizationTokenAcmeReadingID = 4810011
+	// OrganizationTokenAcmeReadingName is from fixtures/organization_tokens.
+	OrganizationTokenAcmeReadingName = "provisioning"
+	// OrganizationTokenAcmeReadingPrefix is from fixtures/organization_tokens.
+	OrganizationTokenAcmeReadingPrefix = "ot0004810011"
+	// OrganizationTokenAcmeReadingSecret is from fixtures/organization_tokens.
+	OrganizationTokenAcmeReadingSecret = "organization-token-secret-00000004810011"
+	// OrganizationTokenHarborAllButPeopleReadID is from fixtures/organization_tokens.
+	OrganizationTokenHarborAllButPeopleReadID = 4810023
+	// OrganizationTokenHarborAllButPeopleReadName is from fixtures/organization_tokens.
+	OrganizationTokenHarborAllButPeopleReadName = "joiners"
+	// OrganizationTokenHarborAllButPeopleReadPrefix is from fixtures/organization_tokens.
+	OrganizationTokenHarborAllButPeopleReadPrefix = "ot0004810023"
+	// OrganizationTokenHarborAllButPeopleReadSecret is from fixtures/organization_tokens.
+	OrganizationTokenHarborAllButPeopleReadSecret = "organization-token-secret-00000004810023"
+	// OrganizationTokenHarborExpiringID is from fixtures/organization_tokens.
+	OrganizationTokenHarborExpiringID = 4810024
+	// OrganizationTokenHarborExpiringName is from fixtures/organization_tokens.
+	OrganizationTokenHarborExpiringName = "expiring"
+	// OrganizationTokenHarborExpiringPrefix is from fixtures/organization_tokens.
+	OrganizationTokenHarborExpiringPrefix = "ot0004810024"
+	// OrganizationTokenHarborExpiringSecret is from fixtures/organization_tokens.
+	OrganizationTokenHarborExpiringSecret = "organization-token-secret-00000004810024"
+	// OrganizationTokenHarborReadingAndWritingID is from fixtures/organization_tokens.
+	OrganizationTokenHarborReadingAndWritingID = 4810022
+	// OrganizationTokenHarborReadingAndWritingName is from fixtures/organization_tokens.
+	OrganizationTokenHarborReadingAndWritingName = "joiners"
+	// OrganizationTokenHarborReadingAndWritingPrefix is from fixtures/organization_tokens.
+	OrganizationTokenHarborReadingAndWritingPrefix = "ot0004810022"
+	// OrganizationTokenHarborReadingAndWritingSecret is from fixtures/organization_tokens.
+	OrganizationTokenHarborReadingAndWritingSecret = "organization-token-secret-00000004810022"
+	// OrganizationTokenHarborReadingID is from fixtures/organization_tokens.
+	OrganizationTokenHarborReadingID = 4810020
+	// OrganizationTokenHarborReadingName is from fixtures/organization_tokens.
+	OrganizationTokenHarborReadingName = "joiners"
+	// OrganizationTokenHarborReadingPrefix is from fixtures/organization_tokens.
+	OrganizationTokenHarborReadingPrefix = "ot0004810020"
+	// OrganizationTokenHarborReadingSecret is from fixtures/organization_tokens.
+	OrganizationTokenHarborReadingSecret = "organization-token-secret-00000004810020"
+	// OrganizationTokenHarborWritingID is from fixtures/organization_tokens.
+	OrganizationTokenHarborWritingID = 4810021
+	// OrganizationTokenHarborWritingName is from fixtures/organization_tokens.
+	OrganizationTokenHarborWritingName = "joiners"
+	// OrganizationTokenHarborWritingPrefix is from fixtures/organization_tokens.
+	OrganizationTokenHarborWritingPrefix = "ot0004810021"
+	// OrganizationTokenHarborWritingSecret is from fixtures/organization_tokens.
+	OrganizationTokenHarborWritingSecret = "organization-token-secret-00000004810021"
 	// OrganizationTokenMarshID is from fixtures/organization_tokens.
 	OrganizationTokenMarshID = 3600100
 	// OrganizationTokenMarshName is from fixtures/organization_tokens.
@@ -20013,8 +20187,40 @@ const (
 	OrganizationTokenMarshPrefix = "ot0003600100"
 	// OrganizationTokenMarshSecret is from fixtures/organization_tokens.
 	OrganizationTokenMarshSecret = "organization-token-secret-3600100"
+	// OrganizationTokenPeopleDeskExpiredID is from fixtures/organization_tokens.
+	OrganizationTokenPeopleDeskExpiredID = 4810002
+	// OrganizationTokenPeopleDeskExpiredName is from fixtures/organization_tokens.
+	OrganizationTokenPeopleDeskExpiredName = "summer"
+	// OrganizationTokenPeopleDeskExpiredPrefix is from fixtures/organization_tokens.
+	OrganizationTokenPeopleDeskExpiredPrefix = "ot0004810002"
+	// OrganizationTokenPeopleDeskExpiredSecret is from fixtures/organization_tokens.
+	OrganizationTokenPeopleDeskExpiredSecret = "organization-token-secret-00000004810002"
+	// OrganizationTokenPeopleDeskID is from fixtures/organization_tokens.
+	OrganizationTokenPeopleDeskID = 4810000
+	// OrganizationTokenPeopleDeskName is from fixtures/organization_tokens.
+	OrganizationTokenPeopleDeskName = "joiners"
+	// OrganizationTokenPeopleDeskPrefix is from fixtures/organization_tokens.
+	OrganizationTokenPeopleDeskPrefix = "ot0004810000"
+	// OrganizationTokenPeopleDeskRevokedID is from fixtures/organization_tokens.
+	OrganizationTokenPeopleDeskRevokedID = 4810001
+	// OrganizationTokenPeopleDeskRevokedName is from fixtures/organization_tokens.
+	OrganizationTokenPeopleDeskRevokedName = "former"
+	// OrganizationTokenPeopleDeskRevokedPrefix is from fixtures/organization_tokens.
+	OrganizationTokenPeopleDeskRevokedPrefix = "ot0004810001"
+	// OrganizationTokenPeopleDeskRevokedSecret is from fixtures/organization_tokens.
+	OrganizationTokenPeopleDeskRevokedSecret = "organization-token-secret-00000004810001"
+	// OrganizationTokenPeopleDeskSecret is from fixtures/organization_tokens.
+	OrganizationTokenPeopleDeskSecret = "organization-token-secret-00000004810000"
 	// OrganizationTokenTidewaterID is from fixtures/organization_tokens.
 	OrganizationTokenTidewaterID = 3600000
+	// OrganizationTokenTidewaterJoinersID is from fixtures/organization_tokens.
+	OrganizationTokenTidewaterJoinersID = 4810030
+	// OrganizationTokenTidewaterJoinersName is from fixtures/organization_tokens.
+	OrganizationTokenTidewaterJoinersName = "joiners"
+	// OrganizationTokenTidewaterJoinersPrefix is from fixtures/organization_tokens.
+	OrganizationTokenTidewaterJoinersPrefix = "ot0004810030"
+	// OrganizationTokenTidewaterJoinersSecret is from fixtures/organization_tokens.
+	OrganizationTokenTidewaterJoinersSecret = "organization-token-secret-00000004810030"
 	// OrganizationTokenTidewaterName is from fixtures/organization_tokens.
 	OrganizationTokenTidewaterName = "provisioning"
 	// OrganizationTokenTidewaterPrefix is from fixtures/organization_tokens.
@@ -21173,6 +21379,36 @@ const (
 	PennantOwnerPiaPassword = "password"
 	// PennantPiaMembershipID is from fixtures/memberships.
 	PennantPiaMembershipID = 996000
+	// PeopleDeskCollectKey is from fixtures/workspaces.
+	PeopleDeskCollectKey = "omck_test_peopledesk_collect_key"
+	// PeopleDeskID is from fixtures/workspaces.
+	PeopleDeskID = 4810000
+	// PeopleDeskLeaverEmail is from fixtures/users.
+	PeopleDeskLeaverEmail = "leaver@peopledesk.test"
+	// PeopleDeskLeaverID is from fixtures/users.
+	PeopleDeskLeaverID = 4810001
+	// PeopleDeskLeaverMembershipID is from fixtures/memberships.
+	PeopleDeskLeaverMembershipID = 4810001
+	// PeopleDeskLeaverName is from fixtures/users.
+	PeopleDeskLeaverName = "PeopleDesk leaver"
+	// PeopleDeskLeaverPassword is from fixtures/users.
+	PeopleDeskLeaverPassword = "password"
+	// PeopleDeskName is from fixtures/workspaces.
+	PeopleDeskName = "PeopleDesk"
+	// PeopleDeskOrganizationID is from fixtures/organizations.
+	PeopleDeskOrganizationID = 4810000
+	// PeopleDeskOrganizationName is from fixtures/organizations.
+	PeopleDeskOrganizationName = "PeopleDesk Group"
+	// PeopleDeskOwnerEmail is from fixtures/users.
+	PeopleDeskOwnerEmail = "owner@peopledesk.test"
+	// PeopleDeskOwnerID is from fixtures/users.
+	PeopleDeskOwnerID = 4810000
+	// PeopleDeskOwnerMembershipID is from fixtures/memberships.
+	PeopleDeskOwnerMembershipID = 4810000
+	// PeopleDeskOwnerName is from fixtures/users.
+	PeopleDeskOwnerName = "PeopleDesk owner"
+	// PeopleDeskOwnerPassword is from fixtures/users.
+	PeopleDeskOwnerPassword = "password"
 	// PiaGoogleIdentityID is from fixtures/user_identities.
 	PiaGoogleIdentityID = 3
 	// PiaGoogleIdentityProvider is from fixtures/user_identities.
@@ -23241,6 +23477,10 @@ const (
 	SegmentPatientAllID = 903400
 	// SegmentPatientAllName is from fixtures/segments.
 	SegmentPatientAllName = "All contacts"
+	// SegmentPeopleDeskRevisedID is from fixtures/segments.
+	SegmentPeopleDeskRevisedID = 4810000
+	// SegmentPeopleDeskRevisedName is from fixtures/segments.
+	SegmentPeopleDeskRevisedName = "Revised"
 	// SegmentPostlessAllID is from fixtures/segments.
 	SegmentPostlessAllID = 900100
 	// SegmentPostlessAllName is from fixtures/segments.
@@ -25895,6 +26135,10 @@ const (
 	TagNewsletterID = 2
 	// TagNewsletterName is from fixtures/tags.
 	TagNewsletterName = "newsletter"
+	// TagPeopleDeskOddNameID is from fixtures/tags.
+	TagPeopleDeskOddNameID = 4810000
+	// TagPeopleDeskOddNameName is from fixtures/tags.
+	TagPeopleDeskOddNameName = "plan / pro?"
 	// TagRenewalDueID is from fixtures/tags.
 	TagRenewalDueID = 4
 	// TagRenewalDueName is from fixtures/tags.
@@ -26157,6 +26401,12 @@ const (
 	TemplateOutgrownReceiptName = "Order receipt"
 	// TemplateOutgrownReceiptSubject is from fixtures/email_templates.
 	TemplateOutgrownReceiptSubject = "{{`Hello {{ name }}`}}"
+	// TemplatePeopleDeskRevisedID is from fixtures/email_templates.
+	TemplatePeopleDeskRevisedID = 4810000
+	// TemplatePeopleDeskRevisedName is from fixtures/email_templates.
+	TemplatePeopleDeskRevisedName = "Revised"
+	// TemplatePeopleDeskRevisedSubject is from fixtures/email_templates.
+	TemplatePeopleDeskRevisedSubject = "Revised"
 	// TemplatePressReceiptID is from fixtures/email_templates.
 	TemplatePressReceiptID = 3904100
 	// TemplatePressReceiptName is from fixtures/email_templates.
@@ -26743,6 +26993,10 @@ const (
 	TopicLeavingWinterID = 4800004
 	// TopicLeavingWinterName is from fixtures/topics.
 	TopicLeavingWinterName = "Winter offers"
+	// TopicPeopleDeskRevisedID is from fixtures/topics.
+	TopicPeopleDeskRevisedID = 4810000
+	// TopicPeopleDeskRevisedName is from fixtures/topics.
+	TopicPeopleDeskRevisedName = "Revised"
 	// TopicProductUpdatesID is from fixtures/topics.
 	TopicProductUpdatesID = 2
 	// TopicProductUpdatesName is from fixtures/topics.
@@ -27593,6 +27847,10 @@ const (
 	UnsubscribeOptinGoneDestination = "gone@optin.test"
 	// UnsubscribeOptinGoneID is from fixtures/unsubscribes.
 	UnsubscribeOptinGoneID = 975051
+	// UnsubscribePeopleDeskPatDestination is from fixtures/unsubscribes.
+	UnsubscribePeopleDeskPatDestination = "pat@peopledesk.test"
+	// UnsubscribePeopleDeskPatID is from fixtures/unsubscribes.
+	UnsubscribePeopleDeskPatID = 4810000
 	// UnsubscribeQuillLeeDestination is from fixtures/unsubscribes.
 	UnsubscribeQuillLeeDestination = "lee@quill.test"
 	// UnsubscribeQuillLeeID is from fixtures/unsubscribes.
@@ -28431,6 +28689,10 @@ const (
 	WebhookPacedAttentionID = 910001
 	// WebhookPacedAttentionURL is from fixtures/webhook_endpoints.
 	WebhookPacedAttentionURL = "https://paced.example/attention"
+	// WebhookPeopleDeskVerifiedID is from fixtures/webhook_endpoints.
+	WebhookPeopleDeskVerifiedID = 4810000
+	// WebhookPeopleDeskVerifiedURL is from fixtures/webhook_endpoints.
+	WebhookPeopleDeskVerifiedURL = "https://hooks.peopledesk.test/verified"
 	// WebhookPostlessID is from fixtures/webhook_endpoints.
 	WebhookPostlessID = 900100
 	// WebhookPostlessURL is from fixtures/webhook_endpoints.
@@ -28657,6 +28919,10 @@ const (
 	WorkspaceResultMillTrialID = 3600000
 	// WorkspaceResultMillTrialName is from fixtures/workspace_results.
 	WorkspaceResultMillTrialName = "Trial"
+	// WorkspaceResultPeopleDeskRevisedID is from fixtures/workspace_results.
+	WorkspaceResultPeopleDeskRevisedID = 4810000
+	// WorkspaceResultPeopleDeskRevisedName is from fixtures/workspace_results.
+	WorkspaceResultPeopleDeskRevisedName = "Revised"
 	// WrenGoogleIdentityID is from fixtures/user_identities.
 	WrenGoogleIdentityID = 4300000
 	// WrenGoogleIdentityProvider is from fixtures/user_identities.
