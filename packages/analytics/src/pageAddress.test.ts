@@ -1,6 +1,6 @@
 import { expect, onTestFinished, test, vi } from 'vitest'
 
-import { isOtherSite } from './visitEntry.ts'
+import { isOtherSite, maskAddress } from './pageAddress.ts'
 
 // A browser on another host than the test page's: it refuses a cookie for a suffix many sites share.
 function refuseCookiesFor(suffix: RegExp): void {
@@ -27,4 +27,24 @@ test.each([
   const found = isOtherSite(address, 'www.shop.co.uk')
 
   expect(found).toBe(other)
+})
+
+test.each([
+  ['the same host', 'https://www.shop.co.uk/invitations/t0ken?utm_source=a'],
+  ['another subdomain', 'https://pay.eu.shop.co.uk/invitations/t0ken?utm_source=a'],
+])('a mask writes the path of an address of %s', (_, address) => {
+  refuseCookiesFor(/domain=co\.uk/)
+
+  const masked = maskAddress(address, () => '/invitations/:token', 'www.shop.co.uk')
+
+  expect(masked).toBe(address.replace('t0ken', ':token'))
+})
+
+test('a mask leaves the address of another site as it is', () => {
+  refuseCookiesFor(/domain=co\.uk/)
+  const address = 'https://other.co.uk/invitations/t0ken'
+
+  const masked = maskAddress(address, () => '/', 'www.shop.co.uk')
+
+  expect(masked).toBe(address)
 })

@@ -22,6 +22,11 @@ and sends no `page.view`: a site has to call it. UTM parameters are read only by
 - **It carries the entry page's origin and path, the referrer's origin and path, the `utm_*` parameters and the click IDs**
   (`gclid`, `gbraid`, `wbraid`, `msclkid`, `fbclid`, `ttclid`). The rest of a query is dropped, since it may hold a token
   or an address.
+- **A site writes the paths of its own addresses**, which may hold a token or a name, with a function it gives `init`.
+  Every address of the site the tracker keeps or sends goes through it, before it is stored. It changes the path only: the
+  origin, the campaign and another site's referrer are what the source is found from. When it fails the path is `/`, and
+  the visit still counts. Path patterns and leaving a page out were rejected: the first cannot say every site's rule, and
+  the second loses the campaign that brought the person.
 - **An Event source's `page` counts as a visit** by the same rules, read on the server from its URL and referrer.
 
 Building it settled the following:

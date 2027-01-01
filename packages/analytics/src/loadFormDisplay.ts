@@ -51,7 +51,7 @@ export function loadFormDisplay(origin: string, key: string, context: FormDispla
 
   function reconsider(refreshAudience?: boolean): void {
     if (!forcedLiveFormID() && context.granted() && !page.visit) {
-      visit = recordVisitPage(key, visit)
+      visit = recordVisitPage(key, context.maskAddress, visit)
       page.visit = visit
     }
     update?.({ forms, expiresAt }, page, refreshAudience)

@@ -17,6 +17,7 @@ import type {
   PublishedForm,
   SiteOnsiteFormURLRule,
 } from './generated/forms/models.ts'
+import { bareAddress } from './pageAddress.ts'
 
 export { showFormPreview } from './formPreview.ts'
 
@@ -40,6 +41,8 @@ export interface FormDisplayContext {
   submitterOfNow: () => FormSubmitter | undefined
   /** Takes an observation to send, and answers false when Tracker consent does not allow it. */
   observe: (observation: FormObservation) => boolean
+  /** Writes the path of an address of the site as the site masks it. */
+  maskAddress: (address: string) => string
   /** Runs `proceed` once a refreshed configuration confirms the grant, and drops it if none does. */
   whenConfirmed: (proceed: () => void) => void
 }
@@ -377,7 +380,7 @@ export function createFormDisplay(origin: string, key: string, context: FormDisp
       }
       let submitted = false
       const contextOfNow = () => {
-        const url = (location.origin + location.pathname).slice(0, ResponsePageMaxLength)
+        const url = bareAddress(context.maskAddress(location.href)).slice(0, ResponsePageMaxLength)
         const visit = visitOfNow()
         return () => responseContext(url, visit())
       }

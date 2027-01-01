@@ -17,11 +17,13 @@ const KEEPALIVE_BATCH_BYTES = 48 * 1024
 
 // A batch the instance cannot take now is resent by ky: after the wait a Retry-After names,
 // or a doubling backoff. A final HTTP refusal still settles the batch.
-export function collectClient({ baseUrl, collectKey }: TrackerConfig) {
+export function collectClient({ baseUrl, collectKey, maskPath }: TrackerConfig) {
   const deliver = ky.create({
     baseUrl: baseUrl || window.location.origin,
     keepalive: true,
     headers: { 'X-Collect-Key': collectKey },
+    // The browser would name the page's real address in Referer, where the site's policy lets it.
+    ...(maskPath && { referrerPolicy: 'no-referrer' }),
   })
   const retrying = deliver.extend({
     retry: {

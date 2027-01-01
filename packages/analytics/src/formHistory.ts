@@ -36,7 +36,11 @@ export function clearGrantedFormHistory(key: string): void {
   }
 }
 
-export function recordVisitPage(key: string, previous?: Visit): Visit {
+export function recordVisitPage(
+  key: string,
+  maskAddress: (address: string) => string,
+  previous?: Visit,
+): Visit {
   const now = Date.now()
   const name = visitKey(key)
   // Without storage, the page views in this document are still counted.
@@ -50,7 +54,7 @@ export function recordVisitPage(key: string, previous?: Visit): Visit {
           1,
           Boolean(last),
           location.search.match(/(?:^\?|&)utm_[^&]*/g)?.join('') ?? '',
-          document.referrer,
+          maskAddress(document.referrer),
         ]
   write(() => localStorage, name, visit)
   return visit

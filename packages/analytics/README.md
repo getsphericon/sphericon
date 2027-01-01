@@ -135,6 +135,43 @@ Browser calls made before `initTracking` can use the same `_spq` queue as the sc
 The SDK is safe to import during server-side rendering: on the server every call does nothing. Start
 it in the browser, from an effect or a client entry.
 
+## Masking a path
+
+A path may hold a secret or a name: an invitation link, a password reset link, a customer's ID. Give the
+tracker a `maskPath` function in the configuration of `init`, and it writes the path of your addresses
+before anything is stored or sent.
+
+```ts
+initTracking({
+  collectKey: 'YOUR_COLLECT_KEY',
+  baseUrl: 'https://sphericon.example.com',
+  maskPath: (url) => url.pathname.replace(/^\/invitations\/[^/]+/, '/invitations/:token'),
+})
+```
+
+With the script, the same function goes into the `init` command. Queue it before `t.js` runs: in the
+snippet it belongs in the `init` that is there, and with a plain tag that has attributes, in a command
+of its own above the tag.
+
+```js
+_spq.push(['init', { maskPath: (url) => url.pathname.replace(/^\/reset\/.*/, '/reset') }])
+```
+
+- It is called for an address of your own site, its subdomains included: the address and the referrer of
+  a visit, the page and the entry referrer of a form's observations and responses, and `url`, `path` and
+  `referrer` of `trackPageView`. It is given the address to write as a `URL`, which in a single-page app
+  is not always the current page's.
+- It changes the path only. The origin, the campaign parameters, the click IDs and another site's referrer
+  stay as they are, since the [source](https://getsphericon.com/docs/guide/tracking) of a contact is found
+  from them.
+- When it throws, or returns no path that starts with `/`, the path is `/`, the visit is still recorded and
+  the error goes to `reportError`. A path with a query or a fragment counts as none.
+- A page cannot be left out: write it as `/`, or do not load the tracker there.
+- A form's display rules read the page's real address. A rule about the entry referrer reads the kept one,
+  so for a page of your own site it sees the masked path.
+- It does **not** cover the properties of `track`, the page title, or other scripts of the page, which
+  still read the real address. Events stored before it was set are not rewritten.
+
 ## Tracker consent
 
 Report the choice from your consent manager on every page. To wait for a decision, queue
@@ -171,7 +208,7 @@ Read the current permission with `getTrackerConsent()` and subscribe to changes 
   activity, on an entry from another site, and on an address with another campaign; further pages of it send nothing.
   It carries the origin and path of the entry page and of the referrer, the `utm_*` parameters and the click IDs
   (`gclid`, `gbraid`, `wbraid`, `msclkid`, `fbclid`, `ttclid`). The rest of the query and the fragment are dropped in the
-  browser. When consent comes later on the page, the entry is sent as it was. Once a visit
+  browser, and a path of your site is written by [`maskPath`](#masking-a-path) if you give one. When consent comes later on the page, the entry is sent as it was. Once a visit
   was counted, a reload and a step back or forward are no entry. A page the browser loads ahead counts once it is shown,
   and `reset()` ends the visit.
 - The current visit in `localStorage` (`sph_visit_<collect key>`): its latest activity, and the campaign and the referrer

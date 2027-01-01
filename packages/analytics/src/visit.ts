@@ -1,8 +1,9 @@
 import { forcedLiveFormID } from './formPreviewLink.ts'
 import type { TrackerConsent } from './index.ts'
+import { bareAddress, isOtherSite } from './pageAddress.ts'
 import { read, write } from './storage.ts'
 import type { PageEntry } from './visitEntry.ts'
-import { documentEntry, isOtherSite, routeEntry } from './visitEntry.ts'
+import { documentEntry, routeEntry } from './visitEntry.ts'
 
 declare global {
   interface Document {
@@ -34,6 +35,8 @@ export function forgetVisit(key: string): void {
 
 export interface VisitContext {
   granted: () => boolean
+  /** Writes the path of an address of the site as the site masks it. */
+  maskAddress: (address: string) => string
   /** Takes a visit that started on the page of `entry`. */
   visitStarted: (entry: PageEntry) => void
 }
@@ -71,8 +74,11 @@ export function observeVisits(key: string, context: VisitContext) {
     }
     // An entry repeated before any visit was counted, as by a consent tool that reloads the page, is
     // still the one that brought the visitor. Later its campaign and its referrer are of a past visit.
-    const page =
+    const seen =
       uncounted.repeated && lastVisit() ? { ...uncounted, campaign: '', referrer: '' } : uncounted
+    // What is stored, compared with what is stored, and sent.
+    const written = (address: string) => bareAddress(context.maskAddress(address))
+    const page = { ...seen, url: written(seen.url), referrer: written(seen.referrer) }
     uncounted = undefined
     const { startedAt = Date.now(), campaign, referrer } = page
     const last = visitAt(startedAt)
