@@ -107,7 +107,8 @@ _Avoid_: Source (where a person came from), origin, channel
 A Contact through which the Instance records what one of its own Users did, referring to that User
 exactly. Only the Instance makes the reference, and a Workspace holds at most one per User. It has
 no subject_id, so it never meets a Contact the Workspace identifies itself. It is erased, as any
-Contact is, before its User is deleted (ADR 0231).
+Contact is, before its User is deleted. On its way out: ADR 0231 now makes a User an ordinary **Contact** of the
+**Activity Workspace**, and the term goes with the code.
 _Avoid_: Activity contact, projection-owned Contact, system contact
 
 **Contact locale**:
@@ -2555,7 +2556,8 @@ _Avoid_: Instance changelog, staff log, Audit log (unqualified: that is the Work
 **Instance activity**:
 The facts of how Users and Workspaces adopt the app (a Sign-up, a Workspace created, a Broadcast
 started) that the Instance records as ordinary Events in its Activity Workspace, the way a
-customer records what its own users do (ADR 0225, ADR 0231).
+customer records what its own users do (ADR 0225, ADR 0231). They come from the server and need no Tracker consent.
+The **Visits** to the console, which do, are recorded beside them (ADR 0429, designed, not built).
 _Avoid_: Usage tracking, product analytics, Telemetry report (that leaves the Instance)
 
 **Activity Workspace**:
