@@ -26,7 +26,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/insights/warehousefeeds"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/postgres"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -228,17 +227,6 @@ func fedColumn(database *integrationstest.WarehouseDatabase, table, column strin
 func fedDocument(row map[string]any, column string) string {
 	document, _ := row[column].(json.RawMessage)
 	return string(document)
-}
-
-// pastHorizon waits until what the transaction wrote is below the horizon, which is soon after its commit and not
-// always at once (postgres.SafeHorizon).
-func (e *feedEnv) pastHorizon(t *testing.T, written uint64) {
-	t.Helper()
-	require.EventuallyWithT(t, func(c *assert.CollectT) {
-		horizon, err := postgres.SafeHorizon(t.Context(), e.Unscoped)
-		require.NoError(c, err)
-		assert.Less(c, written, horizon)
-	}, 10*time.Second, 10*time.Millisecond)
 }
 
 // feedRuns are the loads recorded of the Events of the Connection's feed, the oldest first.
@@ -784,7 +772,7 @@ func TestWarehouseFeedLoadDoesNotMissAnEventCommittedLate(t *testing.T) {
 	passed := lo.Keys(fedRows(env.database(t, fixtures.ConnectionFeedlabFollowingID), "events"))
 	assert.Equal(t, []int64{fixtures.EventFeedlabNewID}, passed, "the one written after it is held back with it")
 	release()
-	env.pastHorizon(t, after.WrittenXid)
+	env.WaitPastHorizon(t)
 	env.clock.Advance(feedInterval)
 	second := env.load(t.Context(), fixtures.WarehouseFeedTableFeedlabFollowingEventsID)
 
