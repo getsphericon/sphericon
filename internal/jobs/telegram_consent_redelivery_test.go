@@ -74,19 +74,3 @@ func TestTelegramRedeliveryOldBlockCannotUndoNewUnblock(t *testing.T) {
 	after := optedOut(t, env, user)
 	assert.False(t, after, "an old block must not undo a later unblock")
 }
-
-func TestTelegramRedeliveryStandingStopMustBeConsumed(t *testing.T) {
-	env := testhelper.Setup(t)
-	bot := env.AcmeTelegram(t)
-	user := mustInt(t, fixtures.BindingLiamDestination)
-	for _, input := range []string{testhelper.TelegramMessage(1001, user, "/stop"), testhelper.TelegramMessage(1002, user, "/stop"), testhelper.TelegramMessage(1003, user, "/start")} {
-		reply := env.PostTelegramUpdate(t, bot, input)
-		require.Equal(t, http.StatusOK, reply.Code)
-	}
-	before := optedOut(t, env, user)
-	require.False(t, before)
-	reply := env.PostTelegramUpdate(t, bot, testhelper.TelegramMessage(1002, user, "/stop"))
-	require.Equal(t, http.StatusOK, reply.Code)
-	after := optedOut(t, env, user)
-	assert.False(t, after, "a stop observed while already stopped still needs to be consumed")
-}

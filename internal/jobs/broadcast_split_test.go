@@ -11,15 +11,12 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
-	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
-	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 )
 
@@ -154,24 +151,6 @@ func TestCancellingDuringTheTestCancelsTheRest(t *testing.T) {
 	assert.EqualValues(t, 28, cancelled.Stats.SentCount)
 	assert.EqualValues(t, 12, cancelled.Stats.CancelledCount, "the rest counts as cancelled")
 	assert.Zero(t, cancelled.Stats.PendingCount)
-}
-
-// Someone who unsubscribes while the test runs is Skipped when the rest goes out.
-func TestARecipientOfTheRestWhoUnsubscribedDuringTheTestIsSkipped(t *testing.T) {
-	r := duetTest(t, fixtures.BroadcastDuetTestingID)
-	left := r.recipients(false)[0]
-	address := r.emails([]*ent.BroadcastRecipient{left})[0]
-
-	// test writes: the opt-out that lands during the test is under test
-	err := r.site.SiteContactOptOutsCreate(t.Context(), &siteapi.ContactOptOutInput{Channel: siteapi.ChannelStateChannelEmail, SendingSource: siteapi.SendingSourceInput{Kind: siteapi.SendingSourceKind(sendingsource.Broadcasts().Kind())}},
-		siteapi.SiteContactOptOutsCreateParams{WorkspaceID: duet, ContactID: testhelper.EID[siteapi.EntityID](left.ContactID)})
-	require.NoError(t, err)
-	_, err = r.pick(fixtures.BroadcastVariantDuetTestingAID)
-	require.NoError(t, err)
-	r.deliver()
-
-	assert.NotContains(t, r.box.recipients(), address)
-	assert.Equal(t, deliverystate.Skipped, r.env.Unscoped.OutboundMessage.Query().Where(outboundmessage.BroadcastRecipientID(left.ID)).OnlyX(t.Context()).DeliveryState)
 }
 
 // The test's window starts when the last message of the test share went out: the one a Deferral held

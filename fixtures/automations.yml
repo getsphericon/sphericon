@@ -464,15 +464,6 @@
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
-# An email, an SMS step, an email.
-- id: 7520 # fixture: AutomationJobsSMSBetweenEmails
-  revision: 1
-  name: Jobs sms between emails
-  public_name: Messages about your account
-  activity_state: inactive
-  workspace_id: 1
-  created_at: '{{daysAgo 12}}'
-  updated_at: '{{daysAgo 12}}'
 # The unsubscribe link.
 - id: 7521 # fixture: AutomationJobsSMSStopLink
   revision: 1
@@ -1078,14 +1069,6 @@
   workspace_id: 901000
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
-- id: 901002 # fixture: AutomationNobotTelegramJoin
-  revision: 1
-  name: Telegram join tag
-  public_name: Messages about your account
-  activity_state: inactive
-  workspace_id: 901000
-  created_at: '{{daysAgo 12}}'
-  updated_at: '{{daysAgo 12}}'
 # Frozen, Doomed and Razed: the Automations.
 - id: 902000 # fixture: AutomationFrozenWinBack
   revision: 1
@@ -2026,15 +2009,6 @@
   workspace_id: 1
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
-# A pinned Split whose paths each hold a Wait. Started by jb_split_redelivered, which no test publishes; read by
-# TestASplitDeliveredAgainKeepsThePathTaken (internal/jobs).
-- id: 915009 # fixture: AutomationJbSplitRedelivered
-  revision: 1
-  name: Jb split redelivered
-  activity_state: active
-  workspace_id: 1
-  created_at: '{{daysAgo 10}}'
-  updated_at: '{{daysAgo 10}}'
 # A welcome email, then a Branch on whether its message was opened. Started by jb_open_branch, which no test
 # publishes; read by TestABranchOnTheEnrollmentsOwnEmailReadsItsOpen and
 # TestABranchOnAMessageTheEnrollmentWasNotSentTrackedTakesUnknown (internal/jobs).
@@ -2207,16 +2181,6 @@
   workspace_id: 1
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
-# JcClickAgain: the on-a-click Automation again, under the entry policy `again` (cooldown an hour):
-# TestAClickOnTheAutomationsOwnEmailReentersItOncePerCooldownUnderAgain (internal/jobs) reads its Enrollments. It is in a
-# Workspace of its own, so no other test's chain reaches it.
-- id: 915140 # fixture: AutomationJbOuroborosOnClickAgain
-  revision: 1
-  name: On a click again
-  activity_state: active
-  workspace_id: 928105
-  created_at: '{{daysAgo 12}}'
-  updated_at: '{{daysAgo 12}}'
 # JcDrained: the Automation that sends Dan one email, started by capped_step; the Send cap deferral tests of internal/jobs
 # (ratelimit_test.go) start from his Enrollment standing on it.
 - id: 928010 # fixture: AutomationJcDrainedStep
@@ -2653,14 +2617,6 @@
   workspace_id: 919400
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
-- id: 919420 # fixture: AutomationJtTelegramJobsNoTag
-  revision: 1
-  name: Jt telegram no tag
-  public_name: Messages about your account
-  activity_state: inactive
-  workspace_id: 919400
-  created_at: '{{daysAgo 12}}'
-  updated_at: '{{daysAgo 12}}'
 - id: 919421 # fixture: AutomationJtTelegramJobsLinkAndButton
   revision: 1
   name: Jt telegram link and button
@@ -3011,15 +2967,6 @@
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
-# AutomationJbSplitKept: two versions of the pinned Split, an Enrollment on each, for the report of a path kept across versions.
-- id: 1010002 # fixture: AutomationJbSplitKept
-  revision: 2
-  name: Jb split kept
-  public_name: Messages about your account
-  activity_state: active
-  workspace_id: 1
-  created_at: '{{daysAgo 10}}'
-  updated_at: '{{daysAgo 5}}'
 # A copy of the Welcome series for Leo's Enrollment, who opted out of its own sending source (automation_entry_policy_test.go in internal/jobs).
 - id: 1010007 # fixture: AutomationJobsWelcomeLeo
   revision: 1

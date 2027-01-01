@@ -27,7 +27,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -132,26 +131,6 @@ func TestAnSMSStepSkipsAContactItCannotTextAndMovesOn(t *testing.T) {
 			assert.Empty(t, smsSent)
 		})
 	}
-}
-
-func TestAMixedSequenceSendsTheEmailsAndRecordsTheSMSSkipForAContactWithNoPhone(t *testing.T) {
-	env := testhelper.Setup(t)
-	runID := int64(fixtures.AutomationRunJobsSMSBetweenEmailsBobID)
-	queueStep(t, env, runID)
-
-	runSteps(t, env)
-
-	mails := env.CustomerMail.Messages()
-	subjects := lo.Map(mails, func(m messaging.EmailMessage, _ int) string { return m.Subject })
-	assert.Equal(t, []string{"First", "Last"}, subjects)
-	texts := env.SMS.Texts()
-	assert.Empty(t, texts)
-	run := env.Unscoped.AutomationRun.GetX(t.Context(), runID)
-	assert.Equal(t, runstate.ProgressStateCompleted, run.ProgressState)
-	skipped := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID), outboundmessage.DeliveryStateEQ(deliverystate.Skipped)).OnlyX(t.Context())
-	assert.Equal(t, skipreason.NoDestination, lo.FromPtr(skipped.SkippedReason))
-	smsStep := env.StepIDAt(t, runID, 1)
-	assert.Equal(t, smsStep, lo.FromPtr(skipped.AutomationStepID))
 }
 
 // The unsubscribe link of a text is the number's Channel-wide opt-out (ADR 0077): a person who

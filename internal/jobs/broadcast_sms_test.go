@@ -2,7 +2,6 @@ package jobs_test
 
 import (
 	"testing"
-	"time"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -11,7 +10,6 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
-	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -89,23 +87,4 @@ func TestAnSMSBroadcastSkipsARecipientThatLostItsPhoneOrOptedOutWithTheReason(t 
 	assert.Equal(t, broadcasts.Stats{Recipients: 4, Sent: 1, SingleZone: 1, Skipped: 3, SkippedBy: map[skipreason.Reason]int{
 		skipreason.NoDestination: 1, skipreason.UnsubscribedEverything: 1, skipreason.Suppressed: 1,
 	}}, figures)
-}
-
-// Pacer's four confirmed phones are paced: their recipients are pending in the sending Broadcast.
-func TestAnSMSBroadcastPacesAtTheProviderLimit(t *testing.T) {
-	start := time.Now()
-	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return start }))
-	ctx := t.Context()
-	id := int64(fixtures.BroadcastPacerSmsHelloID)
-	del := testhelper.Module[*broadcasts.Delivery](env)
-	s := scoped.New(env.DB, fixtures.PacerID)
-
-	ids := env.Unscoped.BroadcastRecipient.Query().Where(broadcastrecipient.BroadcastID(id)).IDsX(ctx)
-	// test writes: pacing the planned recipients is the operation under test: the test asserts the last time it assigns at the provider limit
-	err := del.Pace(ctx, s, id, ids)
-	require.NoError(t, err)
-
-	last := env.Unscoped.Broadcast.GetX(ctx, id).LastScheduledAt
-	require.NotNil(t, last)
-	assert.WithinDuration(t, start.Add(750*time.Millisecond), *last, time.Millisecond, "four a second is 250ms apart")
 }

@@ -29,14 +29,6 @@ func branchOf(t *testing.T, step automationstep.Step) automationstep.Branch {
 	return b
 }
 
-// splitOf is the Split the step holds.
-func splitOf(t *testing.T, step automationstep.Step) automationstep.Split {
-	t.Helper()
-	s, ok := step.Payload.(automationstep.Split)
-	require.True(t, ok, "the step is a Split, not %T", step.Payload)
-	return s
-}
-
 // waitForEventOf is the Wait for event the step holds.
 func waitForEventOf(t *testing.T, step automationstep.Step) automationstep.WaitForEvent {
 	t.Helper()

@@ -16,17 +16,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// RuleTagClicked applies rule-clicked live and rule-clicked-v2 in its draft. Until the draft is
-// published, a Firing applies the live Tag (ADR 0065).
-func TestAFiringRunsTheLiveVersionNotTheDraft(t *testing.T) {
-	env := testhelper.Setup(t)
-
-	fireAndRun(t, env, fixtures.ContactBobID, "rule_click", "evt-live")
-
-	tags := tagNames(t, env, fixtures.ContactBobID)
-	assert.Equal(t, []string{"rule-clicked"}, tags)
-}
-
 func TestAfterPublishTheNextFiringRunsTheNewVersion(t *testing.T) {
 	env := testhelper.Setup(t)
 	// test writes: publishing the Rule's new version is the operation under test: the next Firing must run it

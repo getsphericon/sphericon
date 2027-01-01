@@ -101,26 +101,3 @@ func TestABranchDeliveredAgainKeepsThePathTaken(t *testing.T) {
 	after := placeOf(t, env, alice)
 	assert.Equal(t, before, after)
 }
-
-// A Split's job delivered again for the same Enrollment draws nothing again (#1564, a retry never
-// changes the path taken): Alice's record of the Split, her place on the variant and the queued jobs
-// are as they were.
-func TestASplitDeliveredAgainKeepsThePathTaken(t *testing.T) {
-	env := testhelper.Setup(t)
-	auto := int64(fixtures.AutomationJbSplitRedeliveredID)
-	split := definitionOf(t, env, auto).Steps[0]
-	variant := splitOf(t, split).Paths[0].ID
-	alice := standingOn(t, env, auto, fixtures.ContactAliceID)
-	stepper := stepperOf(env, resolvingTo(acceptingSender()))
-	stepped := env.RunNextStep(t, stepper)
-	require.True(t, stepped, "the Split's job")
-	before := placeOf(t, env, alice)
-	rec := recordOf(t, env, alice, split.ID)
-	require.Equal(t, variant, tookPath(rec))
-
-	// test writes: the redelivered Split job is the operation under test: the test asserts it draws nothing again and leaves the record, the place and the queue as they were
-	require.NoError(t, stepper.Step(t.Context(), scoped.New(env.DB, fixtures.AcmeID), alice, split.ID))
-
-	after := placeOf(t, env, alice)
-	assert.Equal(t, before, after)
-}

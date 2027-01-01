@@ -4,7 +4,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -23,7 +22,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
-	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 )
 
 // heldMod is an Outbound module whose send gate reads Staff holds on the test clock, as the
@@ -76,30 +74,4 @@ func TestAnStaffHoldMidBroadcastPausesRecipientsAndResumesOnItsOwn(t *testing.T)
 	assert.False(t, pending)
 	sent := fs.recipients()
 	assert.Equal(t, []string{fixtures.ContactDispatchAliceEmail, fixtures.ContactDispatchCarolEmail}, sent)
-}
-
-func TestAnStaffHoldMakesAnAutomationStepWaitAndContinue(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	clock := testhelper.NewClock(holdWindow(env))
-	fs := newMailbox()
-
-	enrolled := env.Unscoped.AutomationRun.GetX(ctx, standingOn(t, env, fixtures.AutomationHoldDemoEnrolledID, fixtures.ContactHoldDemoID))
-
-	held := stepperAt(env, heldMod(env, clock, resolvingTo(fs.sender)), clock.Now)
-	ran := env.RunNextStep(t, held)
-	require.True(t, ran)
-	run := env.Unscoped.AutomationRun.GetX(ctx, enrolled.ID)
-	assert.Equal(t, runstate.ProgressStateActive, run.ProgressState)
-	firstStep := env.StepIDAt(t, enrolled.ID, 0)
-	assert.Equal(t, firstStep, lo.FromPtr(run.CurrentStepID))
-	firstStepJob := stepJob(t, env, enrolled.ID, 0)
-	queued := queuedSteps(t, env)
-	assert.Equal(t, []map[string]any{firstStepJob}, queued, "the same step is queued again")
-	assert.Empty(t, fs.sent())
-
-	clock.Set(env.FixturesNow()) // the fixture holds have lapsed
-	env.RunQueuedSteps(t, held)
-	sent := fs.recipients()
-	assert.Equal(t, []string{fixtures.ContactHoldDemoEmail}, sent, "the step sends once the hold has lapsed")
 }

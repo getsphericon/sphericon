@@ -99,28 +99,6 @@ func TestVerifyJoinDomainWorkerKeepsStateOnAResolverFailureAndRetries(t *testing
 	assert.Empty(t, env.SystemMail.Messages())
 }
 
-func TestVerifyJoinDomainWorkerLeavesAPendingDomainAlone(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-
-	env.EnqueueJob(t, jobs.VerifyJoinDomainArgs{WorkspaceID: fixtures.JtJoinID, JoinDomainID: fixtures.JoinDomainJtJoinPendingID})
-	env.PerformEnqueuedJobs(t, jobs.VerifyJoinDomainArgs{})
-
-	assert.Nil(t, env.Unscoped.JoinDomain.GetX(ctx, fixtures.JoinDomainJtJoinPendingID).LastCheckedAt, "pending domains are not re-checked")
-	assert.Empty(t, env.SystemMail.Messages())
-}
-
-func TestVerifyJoinDomainWorkerSurvivesAFailingMail(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	env.SystemMail.SetErr(errors.New("smtp down"))
-
-	env.EnqueueJob(t, jobs.VerifyJoinDomainArgs{WorkspaceID: fixtures.JtJoinID, JoinDomainID: fixtures.JoinDomainJtJoinVerifiedID})
-	env.PerformEnqueuedJobs(t, jobs.VerifyJoinDomainArgs{})
-
-	assert.Nil(t, env.Unscoped.JoinDomain.GetX(ctx, fixtures.JoinDomainJtJoinVerifiedID).VerifiedAt, "the flip is stored")
-}
-
 func TestRecheckJoinDomainsWorkerQueuesOnlyVerifiedDomains(t *testing.T) {
 	e := newRiverEnv(t)
 

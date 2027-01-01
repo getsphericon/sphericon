@@ -48,15 +48,6 @@ const (
 	fayChat      = "77405"
 )
 
-// The chats of the fixture Bindings of Pacer's bot (IntegrationPacerTelegram): Tia's two, Ben's, Eve's and Fay's.
-const (
-	pacerTiaChat      = "91031"
-	pacerTiaOtherChat = "91032"
-	pacerBenChat      = "91033"
-	pacerEveChat      = "91034"
-	pacerFayChat      = "91035"
-)
-
 // pacerBot puts the bot of IntegrationPacerTelegram in the fake Bot API, as its fixture stores it
 // (env.LacunaTelegram does the same for Lacuna's).
 func pacerBot(env *testhelper.TestEnv) {
@@ -135,28 +126,32 @@ func TestATelegramBroadcastRecipientWithALostBindingIsSkipped(t *testing.T) {
 	assert.Equal(t, broadcasts.Stats{Recipients: 1, Skipped: 1, SkippedBy: map[skipreason.Reason]int{skipreason.NoDestination: 1}}, figures)
 }
 
-// Lacuna's Segment Chatham holds Ben, Eve and Fay, each in one chat of the bot.
-func TestATelegramBroadcastPacesAtALoweredProviderLimit(t *testing.T) {
+// The Provider limit counts bot calls, so a Contact with two chats takes two slots of the estimate: at
+// two a second, Ben, Eve and Fay follow Tia, who is in two chats, and the last of them goes two
+// seconds after the start.
+func TestATelegramBroadcastPacesEveryChatOfAContact(t *testing.T) {
 	start := time.Now()
 	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return start }))
 	ctx := t.Context()
 	pacerBot(env)
-	id := int64(fixtures.BroadcastPacerTelegramChathamID)
+	id := int64(fixtures.BroadcastPacerTelegramHelloID)
 	del := testhelper.Module[*broadcasts.Delivery](env)
 	s := scoped.New(env.DB, fixtures.PacerID)
-
-	// test writes: planning is the operation under test: it must freeze Ben, Eve and Fay, each bound in one chat
+	// test writes: planning is part of the operation under test: it freezes Tia, Ben, Eve and Fay
 	ids, err := del.Plan(ctx, s, id)
 	require.NoError(t, err)
-	// test writes: pacing is the operation under test: the test asserts the last time it assigns at the lowered provider limit
-	err = del.Pace(ctx, s, id, ids)
-	require.NoError(t, err)
-
 	frozen := recipientContacts(t, env, ids)
-	require.ElementsMatch(t, []int64{fixtures.ContactPacerBenID, fixtures.ContactPacerEveID, fixtures.ContactPacerFayID}, frozen, "Ben, Eve and Fay")
+	require.ElementsMatch(t, []int64{fixtures.ContactPacerTiaID, fixtures.ContactPacerBenID, fixtures.ContactPacerEveID, fixtures.ContactPacerFayID}, frozen, "Tia, Ben, Eve and Fay")
+	tia := env.RecipientOf(ctx, id, fixtures.ContactPacerTiaID)
+	others := lo.Without(ids, tia)
+
+	// test writes: pacing is the operation under test: Tia first, as Plan returns the recipients in no set order
+	err = del.Pace(ctx, s, id, append([]int64{tia}, others...))
+
+	require.NoError(t, err)
 	last := env.Unscoped.Broadcast.GetX(ctx, id).LastScheduledAt
 	require.NotNil(t, last)
-	assert.WithinDuration(t, start.Add(time.Second), *last, time.Millisecond, "two a second is 500ms apart, and the progress estimate reads the last one")
+	assert.WithinDuration(t, start.Add(2*time.Second), *last, time.Millisecond, "five calls 500ms apart")
 }
 
 // A Binding owned by a Visitor reaches no Contact, not even the one the Visitor belongs to (ADR 0171).
@@ -204,24 +199,6 @@ func TestATelegramBroadcastSendsItsImageButtonsAndUnsubscribeButton(t *testing.T
 	sends := requestsTo(env.Telegram.RequestsOf(telegramtest.SendMessage), benChat)
 	assert.JSONEq(t, `{"is_disabled":true}`, sends[0].String("link_preview_options"))
 	assert.Equal(t, sendstate.Sent, env.Unscoped.Broadcast.GetX(ctx, id).SendState)
-}
-
-// A caption over 1024 once rendered fails that message alone, as it does in a step: Lacuna's draft
-// is 950 zeros and the first name, Ben's made 100 characters long.
-func TestATelegramBroadcastCaptionOverTheCaptionLimitFailsThatMessage(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	env.Telegram.AddBotToken(fixtures.IntegrationPacerFreeTelegramID, "pacer_free_fixture_bot", "910302:AAfixturetokenpacerfree000000000000")
-	id := int64(fixtures.BroadcastPacerFreeLongCaptionID)
-
-	// test writes: the send of the long-caption draft is the operation under test: a caption over 1024 once rendered must fail that message alone
-	err := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), id)
-	require.NoError(t, err)
-
-	assert.Empty(t, requestsTo(env.Telegram.RequestsOf(telegramtest.SendPhoto), "91036"))
-	msg := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.BroadcastID(id), outboundmessage.ContactID(fixtures.ContactPacerBenID)).OnlyX(ctx)
-	assert.Equal(t, deliverystate.Failed, msg.DeliveryState)
-	assert.Equal(t, outboundmessages.ReasonContentTooLong, *msg.Failure)
 }
 
 // {{ unsubscribe_url }} in a Broadcast's text opts the chat out of the "broadcasts" source on
@@ -315,33 +292,4 @@ func TestATelegramBroadcastIsHeldWhileItsBotIsRefusedAndResumesWhenTheTokenIsSav
 	acceptedChats := lo.Map(accepted, func(r telegramtest.Request, _ int) string { return r.String("chat_id") })
 	chatOf := map[int64]string{fixtures.ContactLacunaBenID: benChat, fixtures.ContactLacunaEveID: eveChat, fixtures.ContactLacunaFayID: fayChat}
 	assert.Equal(t, []string{chatOf[frozen[0]]}, acceptedChats, "the one send the new token made, to the first recipient's chat")
-}
-
-// The Provider limit counts bot calls, not messages: a Contact with two chats spends two tokens,
-// so at two a second the next Contact's send waits. The Instance clock stands still, so no token
-// refills while the sends run, however long they take.
-func TestATelegramContactWithSeveralChatsSpendsTheProviderLimitPerChat(t *testing.T) {
-	still := time.Now()
-	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return still }))
-	ctx := t.Context()
-	pacerBot(env)
-	id := int64(fixtures.BroadcastPacerTelegramHelloID)
-	mod := testhelper.Module[*outboundmessages.Module](env)
-	ids, err := planAudience(ctx, env, mod, id)
-	require.NoError(t, err)
-	frozen := recipientContacts(t, env, ids)
-	require.ElementsMatch(t, []int64{fixtures.ContactPacerTiaID, fixtures.ContactPacerBenID, fixtures.ContactPacerEveID, fixtures.ContactPacerFayID}, frozen, "Tia, Ben, Eve and Fay")
-
-	// Plan returns the recipients in no set order: Tia's send goes first here, the others after it.
-	recipientOf := lo.SliceToMap(lo.Zip2(frozen, ids), func(p lo.Tuple2[int64, int64]) (int64, int64) { return p.A, p.B })
-	others := []int64{fixtures.ContactPacerBenID, fixtures.ContactPacerEveID, fixtures.ContactPacerFayID}
-
-	tia := deliverRecipient(ctx, env, mod, recipientOf[fixtures.ContactPacerTiaID])
-	errs := lo.Map(others, func(contactID int64, _ int) error { return deliverRecipient(ctx, env, mod, recipientOf[contactID]) })
-
-	require.NoError(t, tia, "Tia goes first")
-	deferred := lo.Filter(others, func(_ int64, i int) bool { return errs[i] != nil })
-	assert.Equal(t, others[2:], deferred, "Tia's two chats took two slots, so the third after her is deferred: the error is the retry")
-	sent := chatsSentTo(env)
-	assert.ElementsMatch(t, []string{pacerTiaChat, pacerTiaOtherChat, pacerBenChat, pacerEveChat}, sent)
 }

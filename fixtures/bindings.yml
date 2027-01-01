@@ -353,16 +353,6 @@
   workspace_id: 910300
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
-- id: 910305 # fixture: BindingPacerBenFree
-  integration_id: 910302
-  channel: telegram
-  destination: '91036'
-  chat_id: '91036'
-  contact_id: 910305
-  bound_at: '2026-01-01 00:00:00'
-  workspace_id: 910300
-  created_at: '2026-01-01 00:00:00'
-  updated_at: '2026-01-01 00:00:00'
 # Chats (workspace 950012): two chats per Contact, the first bound before the second (chat ids 95001 to 95010).
 - id: 950030
   integration_id: 950012

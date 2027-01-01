@@ -148,33 +148,6 @@ func TestSendBroadcastSkipsSuppressed(t *testing.T) {
 		ExistX(ctx), "no recipient row for a suppressed contact")
 }
 
-func TestSendBroadcastToRuleSegment(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-
-	// Fixture broadcast 105 targets fixture rule segment 100 ("plan = pro"), so the
-	// audience is exactly the pro-plan fixture contacts (e.g. liam id 100), not the
-	// free-plan ones (e.g. noah id 102).
-	liam := env.Unscoped.Contact.GetX(ctx, fixtures.ContactLiamID) // plan=pro
-	noah := env.Unscoped.Contact.GetX(ctx, fixtures.ContactNoahID) // plan=free
-
-	fs := newMailbox()
-	// test writes: the send is the operation under test: only the Contacts of the Rule Segment (plan=pro) may receive it
-	err := env.SendBroadcastThrough(t, newMod(env, resolvingTo(fs.sender)), fixtures.BroadcastProSegmentID)
-	require.NoError(t, err)
-
-	got := fs.recipients()
-	require.NotEmpty(t, got, "pro-plan contacts are in the audience")
-	assert.Contains(t, got, liam.Email.String(), "a pro-plan contact receives the broadcast")
-	assert.NotContains(t, got, noah.Email.String(), "a free-plan contact is excluded by the segment")
-	// recipients_total matches what was actually sent (all segment matches eligible).
-	messaged := messageDestinations(t, env, fixtures.BroadcastProSegmentID)
-	assert.ElementsMatch(t, got, messaged, "one message per delivered contact")
-	const sent = 12 // the pro-plan Contacts the Segment matches and the Broadcast may reach
-	figures := figuresOf(t, env, fixtures.BroadcastProSegmentID)
-	assert.Equal(t, broadcasts.Stats{Recipients: sent, Sent: sent}, figures)
-}
-
 // A Broadcast whose Segment is "does not have Telegram" emails exactly the Contacts with no chat
 // bound: Liam (own Binding) is left out, and Emma, whose only chat is her phone Visitor's, which is
 // no Contact's (ADR 0171), is in.

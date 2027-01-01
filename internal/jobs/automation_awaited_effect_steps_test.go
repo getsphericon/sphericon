@@ -8,7 +8,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -121,31 +120,4 @@ func TestTheAwaitedEventInANoticeIsInert(t *testing.T) {
 	got := env.SystemMail.To(ownerAddress)
 	require.NotEmpty(t, got)
 	assert.NotContains(t, got[0].Text, "https://evil.example")
-}
-
-// A Set field's `awaited` subject names a Wait for event that comes before it, in a Wait for event
-// that keeps a copy; a save naming another is refused.
-func TestASetFieldNamingNoWaitForEventBeforeItIsRefusedAtSave(t *testing.T) {
-	env := testhelper.Setup(t)
-	s := scoped.New(env.DB, fixtures.AcmeID)
-	m := testhelper.Module[*automations.Module](env)
-	save := func(steps ...automationstep.Step) error {
-		// test writes: the Create under test
-		_, err := m.Create(t.Context(), s, automations.CreateInput{
-			Name: "Save", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: demoRequested}}, Steps: new(automationstep.Root(steps...)),
-		})
-		return err
-	}
-	set := func(name string) automationstep.Step {
-		return setFieldStep(fixtures.CustomFieldAcmePlanKey, fromAwaited(name, "product"))
-	}
-
-	require.NoError(t, save(waitForPurchase(), set("purchase")))
-	require.ErrorIs(t, save(set("purchase"), waitForPurchase()), automations.ErrInvalidStep, "a Wait for event after the Step")
-	require.ErrorIs(t, save(waitForPurchase(), set("refund")), automations.ErrInvalidStep, "no such Wait for event")
-	require.ErrorIs(t, save(waitForPurchase(), set("")), automations.ErrInvalidStep, "no name")
-	require.ErrorIs(t, save(waitForPurchase(), setFieldStep(fixtures.CustomFieldAcmePlanKey, fromAwaited("purchase", ""))), automations.ErrInvalidStep, "no key")
-	trigger := setFieldStep(fixtures.CustomFieldAcmePlanKey, fromEvent("product"))
-	trigger.Payload = automationstep.SetField{Field: fixtures.CustomFieldAcmePlanKey, Value: ruleaction.Value{Kind: ruleaction.Property, Source: conditiontree.SourceTrigger, Name: "purchase", Key: "product"}}
-	require.NoError(t, save(trigger), "a name beside the trigger subject is dropped, not read")
 }

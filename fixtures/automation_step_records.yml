@@ -257,13 +257,6 @@
   reached_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
-- id: 7523
-  run_id: 7523
-  workspace_id: 1
-  step_id: '6760b6b3-f12e-5e06-9ea9-c72ba0e0708f'
-  reached_at: '{{daysAgo 1}}'
-  created_at: '{{daysAgo 1}}'
-  updated_at: '{{daysAgo 1}}'
 - id: 7524
   run_id: 7524
   workspace_id: 1
@@ -399,14 +392,6 @@
   run_id: 904100
   workspace_id: 904100
   step_id: '11bbd2a8-1c74-5ea8-8d63-b2bb27f4f0c6'
-  reached_at: '{{daysAgo 1}}'
-  created_at: '{{daysAgo 1}}'
-  updated_at: '{{daysAgo 1}}'
-# Nobot: the Automation step records.
-- id: 901000
-  run_id: 901000
-  workspace_id: 901000
-  step_id: 'c1839544-6c2c-55bf-86c3-d10e324cf176'
   reached_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
@@ -960,13 +945,6 @@
   reached_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
-- id: 919420
-  run_id: 919420
-  workspace_id: 919400
-  step_id: '3af0b713-f675-5274-8a10-4d80ebca694f'
-  reached_at: '{{daysAgo 1}}'
-  created_at: '{{daysAgo 1}}'
-  updated_at: '{{daysAgo 1}}'
 - id: 919421
   run_id: 919421
   workspace_id: 919400
@@ -1350,7 +1328,7 @@
   reached_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
-# Je split: Alice and Bob standing on the Split of AutomationJbSplitHoldout and Alice on that of AutomationJbSplitRedelivered (the draw is of Contact, Split and ordinal 1), read by TestASplitSendsNothingToItsHoldout and TestASplitDeliveredAgainKeepsThePathTaken (internal/jobs).
+# Je split: Alice and Bob standing on the Split of AutomationJbSplitHoldout (the draw is of Contact, Split and ordinal 1), read by TestASplitSendsNothingToItsHoldout (internal/jobs).
 - id: 913530
   run_id: 913530
   workspace_id: 1
@@ -1360,13 +1338,6 @@
   updated_at: '{{daysAgo 1}}'
 - id: 913531
   run_id: 913531
-  workspace_id: 1
-  step_id: '5c1d0e2f-8a4b-4c3d-9e2f-000000000006'
-  reached_at: '{{daysAgo 1}}'
-  created_at: '{{daysAgo 1}}'
-  updated_at: '{{daysAgo 1}}'
-- id: 913532
-  run_id: 913532
   workspace_id: 1
   step_id: '5c1d0e2f-8a4b-4c3d-9e2f-000000000006'
   reached_at: '{{daysAgo 1}}'
@@ -1866,27 +1837,6 @@
   reached_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
-# AutomationJbSplitKept: the Split of each Enrollment, left down the variant path.
-- id: 1010004
-  run_id: 1010004
-  workspace_id: 1
-  step_id: '5c1d0e2f-8a4b-4c3d-9e2f-000000000006'
-  reached_at: '{{daysAgo 8}}'
-  left_at: '{{daysAgo 8}}'
-  outcome: path
-  path_id: '5c1d0e2f-8a4b-4c3d-9e2f-000000000101'
-  created_at: '{{daysAgo 8}}'
-  updated_at: '{{daysAgo 8}}'
-- id: 1010005
-  run_id: 1010005
-  workspace_id: 1
-  step_id: '5c1d0e2f-8a4b-4c3d-9e2f-000000000006'
-  reached_at: '{{daysAgo 2}}'
-  left_at: '{{daysAgo 2}}'
-  outcome: path
-  path_id: '5c1d0e2f-8a4b-4c3d-9e2f-000000000101'
-  created_at: '{{daysAgo 2}}'
-  updated_at: '{{daysAgo 2}}'
 # TrackConsentAutomation: Tess and Tom reached the email step of AutomationTcSingleEmail.
 - id: 1020000
   run_id: 1020000

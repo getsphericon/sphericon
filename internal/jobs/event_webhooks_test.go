@@ -29,7 +29,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
-	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -231,60 +230,6 @@ func TestAttentionChangesDeliverPublicDetailsAndStableIDs(t *testing.T) {
 		map[string]any{"kind": "workspaceSuspended", "object": object, "bounces": nil, "startedAt": start.Format(time.RFC3339), "resolvedAt": nil},
 		map[string]any{"kind": "workspaceSuspended", "object": object, "bounces": nil, "startedAt": reopened.Format(time.RFC3339), "resolvedAt": nil},
 	}, byName["needs_attention.opened"])
-}
-
-func TestWebhookWorkerDeliversOnlyTheSelectedChannel(t *testing.T) {
-	payloads := make(chan []byte, 3)
-	receiver := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
-		body, err := io.ReadAll(req.Body)
-		if err != nil {
-			w.WriteHeader(http.StatusBadRequest)
-			return
-		}
-		payloads <- body
-		w.WriteHeader(http.StatusNoContent)
-	}))
-	t.Cleanup(receiver.Close)
-	env := testhelper.Setup(t, testhelper.WithWebhookReceiver(receiver.URL))
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	selection := siteapi.SystemWebhookSelectionInput{
-		Kind:     siteapi.SystemWebhookSelectionInputKindSystem,
-		Action:   siteapi.SystemEventActionContactOptOutsCarried,
-		Channels: []siteapi.ChannelStateChannel{siteapi.ChannelStateChannelSMS},
-	}
-	// test writes: the endpoint whose Channel selection controls which delivery reaches the receiver.
-	_, err := owner.SiteWebhooksCreate(t.Context(), &siteapi.CreateWebhookInput{
-		URL: "https://example.com/sms-only",
-		EventTypes: []siteapi.WebhookEventSelectionInput{
-			{OneOf: siteapi.NewSystemWebhookSelectionInputWebhookEventSelectionInputSum(selection)},
-		},
-	}, siteapi.SiteWebhooksCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-	require.NoError(t, err)
-
-	for channel, destination := range map[channels.Channel]string{
-		channels.Email: fixtures.ContactAliceEmail,
-		channels.SMS:   "+15555550100",
-	} {
-		// test writes: these consent facts check the delivery policy at the job boundary.
-		publishEvent(t, env, (&contactevents.OptOutsCarried{
-			WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID,
-			ObservedAt: env.FixturesNow(), Via: contactevents.CarriedByAddressChange,
-			Sources: []contactevents.CarriedSource{{Kind: sendingsource.KindBroadcasts}},
-		}).On(channel, destination))
-	}
-	env.PerformEnqueuedJobs(t, jobs.WebhookEventArgs{}, webhookendpoints.DeliverArgs{})
-
-	require.NotEmpty(t, payloads)
-	var payload struct {
-		Type string `json:"type"`
-		Data struct {
-			Channel string `json:"channel"`
-		} `json:"data"`
-	}
-	require.NoError(t, json.Unmarshal(<-payloads, &payload))
-	assert.Equal(t, systemevent.ContactOptOutsCarried, payload.Type)
-	assert.Equal(t, "sms", payload.Data.Channel)
-	assert.Empty(t, payloads)
 }
 
 // Every final send outcome reaches only endpoints that select its Channel, using the

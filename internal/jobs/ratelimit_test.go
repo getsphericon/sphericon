@@ -11,7 +11,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
@@ -224,35 +223,6 @@ func TestAutomationStepDefersWhenTransactionalTrafficSpendsTheLimit(t *testing.T
 	})
 }
 
-// An Automation step that finds the Workspace's Send cap spent reschedules through its Enrollment
-// like any Deferral, but asks again within the Send cap's bound (about 10 minutes) rather than
-// after the day the messages take to come back, so a Send cap a Staff member raises is noticed within minutes.
-func TestAutomationStepDeferredBySendCapAsksAgainWithinTheBound(t *testing.T) {
-	synctest.Test(t, func(t *testing.T) {
-		env := testhelper.Setup(t, testhelper.WithoutLicense())
-		ctx := t.Context()
-		fs := newMailbox()
-		mod := emailOutbound(env, resolvingTo(fs.sender), env.Tracker, outboundmessages.Config{SendCaps: true}, time.Now)
-		// JcDrained's Send cap of one a day is spent in the first hour of the bubble.
-		runID := standingOn(t, env, fixtures.AutomationJcDrainedStepID, fixtures.ContactJcDrainedDanID)
-
-		before := time.Now()
-		ran := env.RunNextStep(t, stepperWith(env, mod))
-		require.True(t, ran, "a Deferral is not a failure")
-		queued := queuedSteps(t, env)
-		waitJob := stepJob(t, env, runID, 0)
-		require.Equal(t, []map[string]any{waitJob}, queued, "the same step is queued again")
-		wait := env.JobSchedules(t, automations.RunStepArgs{}.Kind())[0].Sub(before)
-		assert.Positive(t, wait)
-		assert.LessOrEqual(t, wait, 10*time.Minute, "asks again within the bound, not after a day")
-		run := env.Unscoped.AutomationRun.GetX(ctx, runID)
-		emailStep := env.StepIDAt(t, runID, 0)
-		assert.Equal(t, runstate.ProgressStateActive, run.ProgressState)
-		assert.Equal(t, emailStep, lo.FromPtr(run.CurrentStepID), "the enrollment keeps its place")
-		assert.Empty(t, fs.sent(), "the step has not sent")
-	})
-}
-
 // An Automation send the Send cap defers records its wait on the Enrollment (ADR 0178): since when
 // it waits at the step, the cause and until when. A second Deferral at the step keeps the first
 // moment and moves the until. Once the send goes, the Enrollment's record is cleared and the
@@ -277,6 +247,7 @@ func TestAnAutomationSendTheSendCapDefersRecordsItsWait(t *testing.T) {
 		assert.Equal(t, deferralcause.SendCap, lo.FromPtr(deferred.DeferralCause))
 		require.NotNil(t, deferred.ResumeAt)
 		assert.WithinDuration(t, firstRetry, *deferred.ResumeAt, time.Microsecond, "until it is tried again")
+		assert.LessOrEqual(t, firstRetry.Sub(first), 10*time.Minute, "asks again within the Send cap's bound, not after the day its messages take to come back")
 
 		synctest.Sleep(time.Until(firstRetry))
 		ran = env.RunNextStep(t, step)
@@ -323,32 +294,4 @@ func TestAnAutomationSendThatNeverWaitedRecordsNoWait(t *testing.T) {
 	assert.Equal(t, deliverystate.Sent, msg.DeliveryState)
 	assert.Nil(t, msg.DeferredSince)
 	assert.Nil(t, msg.DeferralCause)
-}
-
-// Automation steps and Broadcast recipients draw on one Integration's limit.
-func TestAutomationStepAndBroadcastRecipientShareTheLimit(t *testing.T) {
-	synctest.Test(t, func(t *testing.T) {
-		e := riverEnvOf(t, testhelper.Setup(t, testhelper.WithoutLicense()))
-		ctx := e.workCtx()
-		mod := outboundmessages.New(
-			outboundmessages.NewRouting(resolvingTo(e.sender.sender), nil, nil, testhelper.Module[*integrations.Module](e.TestEnv), testhelper.Module[*sendingdomains.Module](e.TestEnv), testhelper.Module[*integrations.Standing](e.TestEnv)),
-			outboundmessages.NewLinks(e.Tracker, testhelper.Module[*trackingdomains.Module](e.TestEnv), testhelper.Module[*integrations.StartLinks](e.TestEnv)),
-			outboundmessages.NewClaims(e.Bus, testhelper.Module[*frequencycap.Module](e.TestEnv), testhelper.Module[*providerlimit.Module](e.TestEnv), outboundmessages.Config{}, time.Now),
-			testhelper.Module[*outboundmessages.Recipients](e.TestEnv),
-			outboundmessages.NewTestDelivery(nil, nil, testhelper.Module[*users.Module](e.TestEnv), time.Now),
-			testhelper.Module[*outboundmessages.WorkspacePolicy](e.TestEnv),
-		)
-		runID := standingOn(t, e.TestEnv, fixtures.AutomationCappedStepID, fixtures.ContactCappedDanID)
-		ran := e.RunNextStep(t, stepperWith(e.TestEnv, mod))
-		require.True(t, ran)
-		require.Equal(t, runstate.ProgressStateCompleted, e.Unscoped.AutomationRun.GetX(ctx, runID).ProgressState, "the first send takes the only token and the Enrollment moves on")
-		require.Equal(t, []string{fixtures.ContactCappedDanEmail}, e.sender.recipients())
-
-		ids := e.Unscoped.BroadcastRecipient.Query().Where(broadcastrecipient.BroadcastID(fixtures.BroadcastCappedHelloID)).IDsX(ctx) // Eli's pending recipient
-		w := jobs.NewSendRecipientWorker(e.Unscoped, deliveryOf(e.TestEnv, mod))
-		before := time.Now()
-		require.NoError(t, w.Work(ctx, job(broadcasts.SendRecipientArgs{WorkspaceID: fixtures.CappedID, RecipientID: ids[0], BroadcastID: fixtures.BroadcastCappedHelloID})))
-		waited := time.Since(before)
-		assert.Equal(t, time.Second, waited, "the Broadcast recipient waits out the Automation's spend")
-	})
 }

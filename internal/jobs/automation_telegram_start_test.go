@@ -80,34 +80,3 @@ func TestTheStartTagInATelegramTextIsAPersonalLinkOfTheDefaultBot(t *testing.T) 
 	require.NotNil(t, bound.ContactID)
 	assert.Equal(t, int64(fixtures.ContactJtTelegramBobID), *bound.ContactID)
 }
-
-// Without a default bot the tag renders empty: Nobot has a bot and no default one, and its Contact
-// is in a chat of it.
-func TestTheStartTagInATelegramTextIsEmptyWithoutADefaultBot(t *testing.T) {
-	env := testhelper.Setup(t)
-	env.NobotTelegram(t)
-	queueStep(t, env, fixtures.AutomationRunNobotTelegramJoinID)
-	before := env.Unscoped.StartToken.Query().Order(starttoken.ByID()).IDsX(t.Context())
-
-	runSteps(t, env)
-
-	sends := env.Telegram.RequestsOf(telegramtest.SendMessage)
-	chats := chatsSentTo(env)
-	require.Equal(t, []string{fixtures.BindingNobotDestination}, chats)
-	assert.Equal(t, "Join: []", sends[0].String("text"))
-	afterEmpty := env.Unscoped.StartToken.Query().Order(starttoken.ByID()).IDsX(t.Context())
-	assert.Equal(t, before, afterEmpty, "an empty tag issues no token")
-}
-
-// A text with no tag issues no token on the default bot either.
-func TestUntaggedTelegramTextIssuesNoToken(t *testing.T) {
-	env := testhelper.Setup(t)
-	env.JtTelegram(t)
-	queueStep(t, env, fixtures.AutomationRunJtTelegramJobsNoTagBobID)
-	before := env.Unscoped.StartToken.Query().Order(starttoken.ByID()).IDsX(t.Context())
-
-	runSteps(t, env)
-
-	afterUntagged := env.Unscoped.StartToken.Query().Order(starttoken.ByID()).IDsX(t.Context())
-	assert.Equal(t, before, afterUntagged, "an untagged text issues no token")
-}

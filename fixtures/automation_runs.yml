@@ -374,18 +374,6 @@
     updated_at: '{{daysAgo 3}}',
   }
 - {
-    id: 5563, # fixture: AutomationRunJobsExitedOnTag
-    automation_id: 5565,
-    version_id: 5565,
-    contact_id: 2,
-    ordinal: 1,
-    workspace_id: 1,
-    progress_state: exited,
-    current_step_id: 'aee222c5-d115-5800-8a8a-ae8ebc943ece',
-    created_at: '{{daysAgo 3}}',
-    updated_at: '{{daysAgo 3}}',
-  }
-- {
     id: 5564, # fixture: AutomationRunJobsExitedOnWait
     automation_id: 5560,
     version_id: 5560,
@@ -1329,17 +1317,6 @@
   began_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
-- id: 7523 # fixture: AutomationRunJobsSMSBetweenEmailsBob
-  automation_id: 7520
-  version_id: 7520
-  contact_id: 2
-  ordinal: 1
-  workspace_id: 1
-  progress_state: active
-  current_step_id: '6760b6b3-f12e-5e06-9ea9-c72ba0e0708f'
-  began_at: '{{daysAgo 1}}'
-  created_at: '{{daysAgo 1}}'
-  updated_at: '{{daysAgo 1}}'
 - id: 7524 # fixture: AutomationRunJobsSMSStopLinkConfirmed
   automation_id: 7521
   version_id: 7521
@@ -1730,18 +1707,6 @@
   workspace_id: 904100
   progress_state: active
   current_step_id: '11bbd2a8-1c74-5ea8-8d63-b2bb27f4f0c6'
-  began_at: '{{daysAgo 1}}'
-  created_at: '{{daysAgo 1}}'
-  updated_at: '{{daysAgo 1}}'
-# Nobot: the Automation runs.
-- id: 901000 # fixture: AutomationRunNobotTelegramJoin
-  automation_id: 901002
-  version_id: 901002
-  contact_id: 901000
-  ordinal: 1
-  workspace_id: 901000
-  progress_state: active
-  current_step_id: 'c1839544-6c2c-55bf-86c3-d10e324cf176'
   began_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
@@ -2740,17 +2705,6 @@
   began_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
-- id: 919420 # fixture: AutomationRunJtTelegramJobsNoTagBob
-  automation_id: 919420
-  version_id: 919420
-  contact_id: 919403
-  ordinal: 1
-  workspace_id: 919400
-  progress_state: active
-  current_step_id: '3af0b713-f675-5274-8a10-4d80ebca694f'
-  began_at: '{{daysAgo 1}}'
-  created_at: '{{daysAgo 1}}'
-  updated_at: '{{daysAgo 1}}'
 - id: 919421 # fixture: AutomationRunJtTelegramJobsLinkAndButtonBob
   automation_id: 919421
   version_id: 919421
@@ -3278,7 +3232,7 @@
   began_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
-# Je split: Alice and Bob standing on the Split of AutomationJbSplitHoldout and Alice on that of AutomationJbSplitRedelivered (the draw is of Contact, Split and ordinal 1), read by TestASplitSendsNothingToItsHoldout and TestASplitDeliveredAgainKeepsThePathTaken (internal/jobs).
+# Je split: Alice and Bob standing on the Split of AutomationJbSplitHoldout (the draw is of Contact, Split and ordinal 1), read by TestASplitSendsNothingToItsHoldout (internal/jobs).
 - id: 913530
   automation_id: 915006
   version_id: 915006
@@ -3300,18 +3254,6 @@
   progress_state: active
   current_step_id: '5c1d0e2f-8a4b-4c3d-9e2f-000000000006'
   event_action: jb_split_holdout
-  began_at: '{{daysAgo 1}}'
-  created_at: '{{daysAgo 1}}'
-  updated_at: '{{daysAgo 1}}'
-- id: 913532
-  automation_id: 915009
-  version_id: 915009
-  contact_id: 1
-  ordinal: 1
-  workspace_id: 1
-  progress_state: active
-  current_step_id: '5c1d0e2f-8a4b-4c3d-9e2f-000000000006'
-  event_action: jb_split_redelivered
   began_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
@@ -4024,27 +3966,6 @@
   began_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
-# AutomationJbSplitKept: Alice's Enrollment, begun on version 1, and Bob's, begun on version 2, both completed after the variant path.
-- id: 1010004 # fixture: AutomationRunJbSplitKeptAlice
-  automation_id: 1010002
-  version_id: 1010002
-  contact_id: 1
-  ordinal: 1
-  workspace_id: 1
-  progress_state: completed
-  began_at: '{{daysAgo 8}}'
-  created_at: '{{daysAgo 8}}'
-  updated_at: '{{daysAgo 8}}'
-- id: 1010005 # fixture: AutomationRunJbSplitKeptBob
-  automation_id: 1010002
-  version_id: 1010003
-  contact_id: 2
-  ordinal: 1
-  workspace_id: 1
-  progress_state: completed
-  began_at: '{{daysAgo 2}}'
-  created_at: '{{daysAgo 2}}'
-  updated_at: '{{daysAgo 2}}'
 # AutomationRunTcSingleEmailTess: Tess on the email step of AutomationTcSingleEmail, not yet stepped
 # (internal/jobs/automation_tracking_consent_test.go).
 - id: 1020000 # fixture: AutomationRunTcSingleEmailTess
@@ -4303,21 +4224,6 @@
   began_at: '{{hoursAgo 3}}'
   created_at: '{{hoursAgo 3}}'
   updated_at: '{{hoursAgo 3}}'
-# JcClickAgain: Uma's first Enrollment in AutomationJbOuroborosOnClickAgain (cooldown one hour), begun by a click on its own email three hours
-# ago and ended since (internal/jobs automation_entry_policy_test.go).
-- id: 1100041 # fixture: AutomationRunJbOuroborosOnClickAgainUmaFirst
-  automation_id: 915140
-  version_id: 915140
-  contact_id: 928105
-  ordinal: 1
-  workspace_id: 928105
-  progress_state: exited
-  event_action: message.clicked
-  current_step_id: 'ff98b46d-d5c6-433b-bd2c-7fbbddbbcf11'
-  began_at: '{{hoursAgo 3}}'
-  ended_at: '{{hoursAgo 2}}'
-  created_at: '{{hoursAgo 3}}'
-  updated_at: '{{hoursAgo 2}}'
 # JcTrackWithdrawn: Wanda's Enrollment in AutomationJbOpenBranch, past its email, standing on the Branch (internal/jobs automation_step_message_test.go).
 - id: 1100050 # fixture: AutomationRunJbOpenBranchWithdrawn
   automation_id: 915010

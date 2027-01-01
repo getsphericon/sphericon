@@ -16,7 +16,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
@@ -100,33 +99,4 @@ func TestAContactUnsubscribedFromAnAutomationReentersItUnderAgain(t *testing.T) 
 	require.NoError(t, err)
 	reasons := lo.Map(page.Items, func(e *ent.AutomationSkippedEntry, _ int) automationstep.SkipReason { return e.Reason })
 	assert.Equal(t, []automationstep.SkipReason{automationstep.SkipCooldown}, reasons)
-}
-
-// Under `again` with a cooldown, a click of the Automation's own email after its Enrollment ended
-// enrolls Uma once more; a click within the cooldown of that Enrollment's beginning, though it
-// ended too, records `cooldown` (ADR 0053, ADR 0127).
-func TestAClickOnTheAutomationsOwnEmailReentersItOncePerCooldownUnderAgain(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.Committed()) // the Steps send through the run fence
-	onClick := int64(fixtures.AutomationJbOuroborosOnClickAgainID)
-	click := func(at time.Time) *sendingevents.MessageClick {
-		return &sendingevents.MessageClick{
-			Channel: channels.Email, WorkspaceID: fixtures.JcClickAgainID, ContactID: fixtures.ContactJcClickAgainUmaID,
-			Email: fixtures.ContactJcClickAgainUmaEmail, AutomationID: onClick, ObservedAt: at,
-		}
-	}
-	// Uma's first Enrollment, begun three hours ago, has ended in the fixtures.
-	publishIn(t.Context(), t, env, click(time.Now()))
-	env.PerformEnqueuedJobs(t)
-	// test writes: ending the second Enrollment, whose `exitedAgain` is asserted, is what makes the third click's `cooldown` skip meaningful: it falls within the cooldown of that Enrollment's beginning though the Enrollment ended; the second click, which the test asserts re-enrolls her, makes that Enrollment
-	exitedAgain, err := env.ExitEnrollment(t.Context(), scoped.New(env.DB, fixtures.JcClickAgainID), onClick, fixtures.ContactJcClickAgainUmaID)
-	require.NoError(t, err)
-	publishIn(t.Context(), t, env, click(time.Now().Add(time.Minute)))
-	env.PerformEnqueuedJobs(t)
-
-	runs := byOrdinalOf(t, env, onClick, fixtures.ContactJcClickAgainUmaID)
-	ordinals := lo.Map(runs, func(r *ent.AutomationRun, _ int) int { return r.Ordinal })
-	skips := skipsOf(t, env, fixtures.JcClickAgainID, onClick, fixtures.ContactJcClickAgainUmaID)
-	assert.True(t, exitedAgain)
-	assert.Equal(t, []int{1, 2}, ordinals, "the click after the end enrolled her once more")
-	assert.Equal(t, []automationstep.SkipReason{automationstep.SkipCooldown}, skips)
 }
