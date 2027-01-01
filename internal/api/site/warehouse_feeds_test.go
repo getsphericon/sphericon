@@ -46,7 +46,7 @@ const (
 	// the customer's database may still hold.
 	feedlabGoneID, feedlabOfAnErasedID, feedlabErasedContactID = 4202004, 4202006, 4202003
 	// feedlabDatabases is how many Connections of Feedlab are databases.
-	feedlabDatabases = 36
+	feedlabDatabases = 37
 )
 
 // warehouse is the server of databases in memory, with a load a test stops or does something in the middle of.

@@ -363,8 +363,14 @@ func TestSiteAdSpendReadingsListSyncRunsNewestFirst(t *testing.T) {
 	runs, err := nina.SiteAdSpendReadingsListSyncRuns(t.Context(), params)
 
 	require.NoError(t, err)
-	states := lo.Map(runs.Items, func(r siteapi.SyncRun, _ int) siteapi.SyncRunState { return r.RunState })
-	assert.Equal(t, []siteapi.SyncRunState{siteapi.SyncRunStateSucceeded, siteapi.SyncRunStateFailed, siteapi.SyncRunStateSucceeded}, states)
+	shown := lo.Map(runs.Items, func(r siteapi.SyncRun, _ int) lo.Tuple2[siteapi.EntityID, siteapi.SyncRunState] {
+		return lo.T2(r.ID, r.RunState)
+	})
+	assert.Equal(t, []lo.Tuple2[siteapi.EntityID, siteapi.SyncRunState]{
+		lo.T2(eid(fixtures.SyncRunAdspendRestingLastID), siteapi.SyncRunStateSucceeded),
+		lo.T2(eid(fixtures.SyncRunAdspendRestingFailedID), siteapi.SyncRunStateFailed),
+		lo.T2(eid(fixtures.SyncRunAdspendRestingFirstID), siteapi.SyncRunStateSucceeded),
+	}, shown)
 	assert.Equal(t, siteapi.SyncRunErrorCodePermissionDenied, runs.Items[1].Error.Value.Code)
 }
 

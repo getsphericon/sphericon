@@ -141,22 +141,22 @@ func TestGivingAConsentOnAStaleVersionIsRefusedAndRecordsNothing(t *testing.T) {
 	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
 	params := siteapi.SiteOptionalConsentsAcceptParams{Key: fixtures.OperatorNewsKey}
 	form := &siteapi.SiteOptionalConsentAcceptance{Version: fixtures.OperatorNewsStaleNumber}
-	before := consentCount(t, env, fixtures.MemberMaryID)
+	before := consentsOf(t, env, fixtures.MemberMaryID)
 
 	_, err := mary.SiteOptionalConsentsAccept(t.Context(), form, params)
 
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Equal(t, []string{"version"}, lo.Keys(map[string]string(problem.Fields)))
-	after := consentCount(t, env, fixtures.MemberMaryID)
+	after := consentsOf(t, env, fixtures.MemberMaryID)
 	assert.Equal(t, before, after)
 }
 
-// consentCount is how many answers to Sign-up items the User has on record.
-func consentCount(t *testing.T, env *testhelper.TestEnv, userID int64) int {
+// consentsOf are the answers to Sign-up items the User has on record, each with all its fields.
+func consentsOf(t *testing.T, env *testhelper.TestEnv, userID int64) []string {
 	t.Helper()
-	count, err := env.Unscoped.ConsentRecord.Query().Where(consentrecord.UserID(userID)).Count(t.Context())
+	records, err := env.Unscoped.ConsentRecord.Query().Where(consentrecord.UserID(userID)).Order(ent.Asc(consentrecord.FieldID)).All(t.Context())
 	require.NoError(t, err)
-	return count
+	return lo.Map(records, func(record *ent.ConsentRecord, _ int) string { return record.String() })
 }
 
 // Account settings changes an optional consent in effect alone: a required acceptance and a notice are
@@ -176,12 +176,12 @@ func TestAnItemThatIsNoOptionalConsentInEffectCannotBeWithdrawn(t *testing.T) {
 			mary := env.SiteActor(t, fixtures.MemberMaryEmail)
 			params := siteapi.SiteOptionalConsentsWithdrawParams{Key: tc.key}
 			form := &siteapi.SiteOptionalConsentWithdrawal{Version: tc.version}
-			before := consentCount(t, env, fixtures.MemberMaryID)
+			before := consentsOf(t, env, fixtures.MemberMaryID)
 
 			_, err := mary.SiteOptionalConsentsWithdraw(t.Context(), form, params)
 
 			testhelper.SiteRefusal(t, err, tc.status)
-			after := consentCount(t, env, fixtures.MemberMaryID)
+			after := consentsOf(t, env, fixtures.MemberMaryID)
 			assert.Equal(t, before, after)
 		})
 	}

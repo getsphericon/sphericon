@@ -31,7 +31,7 @@
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
 # Adspend: the reads of the Resting ads, and those under way of the Halfway and the Waiting ones.
-- id: 4201000
+- id: 4201000 # fixture: SyncRunAdspendRestingFirst
   workspace_id: 4201000
   connection_id: 4201004
   stream_id: ad_spend
@@ -42,7 +42,7 @@
   finished_at: '{{daysAgo 3}}'
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
-- id: 4201001
+- id: 4201001 # fixture: SyncRunAdspendRestingFailed
   workspace_id: 4201000
   connection_id: 4201004
   stream_id: ad_spend
@@ -54,7 +54,7 @@
   error_code: permission_denied
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 2}}'
-- id: 4201002
+- id: 4201002 # fixture: SyncRunAdspendRestingLast
   workspace_id: 4201000
   connection_id: 4201004
   stream_id: ad_spend

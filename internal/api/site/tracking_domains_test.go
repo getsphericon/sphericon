@@ -213,10 +213,10 @@ func TestSiteWorkspacesListNamesTheTargetOfTrackingDomains(t *testing.T) {
 			workspaces, err := john.SiteWorkspacesList(t.Context())
 
 			require.NoError(t, err)
-			targets := lo.Map(workspaces, func(workspace siteapi.SiteWorkspaceResource, _ int) siteapi.OptString {
-				return workspace.TrackingTarget
+			targets := lo.SliceToMap(workspaces, func(workspace siteapi.SiteWorkspaceResource) (siteapi.EntityID, siteapi.OptString) {
+				return workspace.ID, workspace.TrackingTarget
 			})
-			assert.Equal(t, []siteapi.OptString{want}, targets)
+			assert.Equal(t, map[siteapi.EntityID]siteapi.OptString{eid(fixtures.AcmeID): want}, targets)
 		})
 	}
 }

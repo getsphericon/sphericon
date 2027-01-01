@@ -89,20 +89,22 @@ func TestAnUploadIsAddressedOnTheOriginThatServesTheWorkspacesPictures(t *testin
 func TestAPictureIsServedOnEveryOriginItMayBeAddressedOn(t *testing.T) {
 	key := fixtures.ImageUmbrellaBannerKey
 	plain := func(*config.Config) {}
+	on := func(base string) func(*testhelper.TestEnv) string {
+		return func(*testhelper.TestEnv) string { return mediaOn(base, key) }
+	}
 	for name, tc := range map[string]struct {
 		configure func(*config.Config)
-		address   string
+		address   func(*testhelper.TestEnv) string
 	}{
-		"its Tracking host":                     {plain, mediaOn("https://"+fixtures.TrackingDomainServingHost, key)},
-		"a retired Tracking host":               {plain, mediaOn("https://"+fixtures.TrackingDomainRetiredHost, key)},
-		"the link origin":                       {withOwnOrigins, mediaOn(ownLinkOrigin, key)},
-		"the Instance's route beside the media": {func(c *config.Config) { c.MediaURL = mediaOrigin }, paths.MediaEndpoint.Link(key).String()},
+		"its Tracking host":                     {plain, on("https://" + fixtures.TrackingDomainServingHost)},
+		"a retired Tracking host":               {plain, on("https://" + fixtures.TrackingDomainRetiredHost)},
+		"the link origin":                       {withOwnOrigins, on(ownLinkOrigin)},
+		"the Instance's route beside the media": {func(c *config.Config) { c.MediaURL = mediaOrigin }, func(env *testhelper.TestEnv) string { return onAppRoute(env, key) }},
 	} {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t, testhelper.WithConfig(tc.configure))
-			address := lo.Ternary(strings.HasPrefix(tc.address, "/"), env.AppURL+tc.address, tc.address)
 
-			served := fetch(t, env, address)
+			served := fetch(t, env, tc.address(env))
 
 			assert.Equal(t, http.StatusOK, served.status)
 			picture := fixtureImage(t, key)

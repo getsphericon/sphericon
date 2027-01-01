@@ -46,7 +46,7 @@ func (e *feedEnv) laterTables(t *testing.T) []string {
 func TestSiteWarehouseFeedLeavesTheTablesOfALaterReleaseAlone(t *testing.T) {
 	// A load asked for now concerns the tables that are due later, so it is asked at a moment before the later ones are due.
 	for name, earlier := range map[string]time.Duration{
-		"load now": 2 * time.Hour, "change the interval": 0, "start over": 0, "pause": 0, "resume": 0, "turn off": 0,
+		"load now": 2 * time.Hour, "change the interval": 0, "start over": 0, "pause": 0, "turn off": 0,
 	} {
 		t.Run(name, func(t *testing.T) {
 			env := newFeedEnv(t)
@@ -61,6 +61,26 @@ func TestSiteWarehouseFeedLeavesTheTablesOfALaterReleaseAlone(t *testing.T) {
 			assert.Equal(t, before, after)
 		})
 	}
+}
+
+// A load is queued for every table, and the load itself passes over one of a later release (warehouse_feeds_test.go).
+func TestSiteWarehouseFeedsResumeLeavesTheTablesOfALaterReleaseAlone(t *testing.T) {
+	env := newFeedEnv(t)
+	faye := env.SiteActor(t, fixtures.FeedlabOwnerFayeEmail)
+	later := func() []string {
+		return []string{
+			env.feedTable(t, fixtures.WarehouseFeedTableFeedlabLaterPausedContactsID).String(),
+			env.feedTable(t, fixtures.WarehouseFeedTableFeedlabLaterPausedTableOfALaterReleaseID).String(),
+		}
+	}
+	before := later()
+
+	resumed, err := env.change(t, faye, "resume", fixtures.ConnectionFeedlabLaterPausedID)
+
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.SiteWarehouseFeedStateRunning, resumed.Feed.Value.State)
+	after := later()
+	assert.Equal(t, before, after)
 }
 
 func TestSweepWarehouseFeedsLeavesTheTablesOfALaterReleaseAlone(t *testing.T) {

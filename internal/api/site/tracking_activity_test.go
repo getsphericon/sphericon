@@ -223,8 +223,10 @@ func TestAPartialBatchOfTheTrackerIsAnAttemptPerItem(t *testing.T) {
 // A batch the schema refuses keeps every item, each with what it said.
 func TestABatchTheSchemaRefusesIsAnAttemptPerItem(t *testing.T) {
 	env := testhelper.Setup(t)
-	form := `{"sentAt":"2026-01-01T00:00:00Z","events":[{"visitorId":"schema-one","clientEventId":"id-schema-one","action":"page.view"},
-		{"visitorId":"schema-two","clientEventId":"id-schema-two","action":17}]}`
+	form := testhelper.Document(t, map[string]any{"sentAt": "2026-01-01T00:00:00Z", "events": []map[string]any{
+		{"visitorId": "schema-one", "clientEventId": "id-schema-one", "action": "page.view"},
+		{"visitorId": "schema-two", "clientEventId": "id-schema-two", "action": 17},
+	}})
 
 	status := collectRaw(t, env, "/collect/events", form)
 

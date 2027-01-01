@@ -304,6 +304,13 @@
   load_interval: '3h'
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+- id: 4202042 # fixture: WarehouseFeedFeedlabLaterPaused
+  workspace_id: 4202000
+  connection_id: 4202042
+  feed_state: paused
+  load_interval: '3h'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
 - id: 4202120 # fixture: WarehouseFeedFeedundoneFollowing
   workspace_id: 4202120
   connection_id: 4202120

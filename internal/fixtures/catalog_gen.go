@@ -6793,6 +6793,10 @@ const (
 	ConnectionFeedlabLaterID = 4202034
 	// ConnectionFeedlabLaterName is from fixtures/connections.
 	ConnectionFeedlabLaterName = "Later reports"
+	// ConnectionFeedlabLaterPausedID is from fixtures/connections.
+	ConnectionFeedlabLaterPausedID = 4202042
+	// ConnectionFeedlabLaterPausedName is from fixtures/connections.
+	ConnectionFeedlabLaterPausedName = "Later paused reports"
 	// ConnectionFeedlabLeasedID is from fixtures/connections.
 	ConnectionFeedlabLeasedID = 4202026
 	// ConnectionFeedlabLeasedName is from fixtures/connections.
@@ -23949,6 +23953,12 @@ const (
 	SxTokensRevokedPrefix = "sxtkrevok001"
 	// SxTokensRevokedSecret is from fixtures/api_tokens.
 	SxTokensRevokedSecret = "sxtokens-revoked-secret-0000000000000000"
+	// SyncRunAdspendRestingFailedID is from fixtures/connection_sync_runs.
+	SyncRunAdspendRestingFailedID = 4201001
+	// SyncRunAdspendRestingFirstID is from fixtures/connection_sync_runs.
+	SyncRunAdspendRestingFirstID = 4201000
+	// SyncRunAdspendRestingLastID is from fixtures/connection_sync_runs.
+	SyncRunAdspendRestingLastID = 4201002
 	// SyncRunFeedlabFillingBeforeID is from fixtures/connection_sync_runs.
 	SyncRunFeedlabFillingBeforeID = 4202004
 	// SyncRunFeedlabFillingFailedID is from fixtures/connection_sync_runs.
@@ -25931,6 +25941,8 @@ const (
 	WarehouseFeedFeedlabKeyedID = 4202036
 	// WarehouseFeedFeedlabLaterID is from fixtures/warehouse_feeds.
 	WarehouseFeedFeedlabLaterID = 4202034
+	// WarehouseFeedFeedlabLaterPausedID is from fixtures/warehouse_feeds.
+	WarehouseFeedFeedlabLaterPausedID = 4202042
 	// WarehouseFeedFeedlabLeasedID is from fixtures/warehouse_feeds.
 	WarehouseFeedFeedlabLeasedID = 4202026
 	// WarehouseFeedFeedlabLostID is from fixtures/warehouse_feeds.
@@ -26045,6 +26057,12 @@ const (
 	WarehouseFeedTableFeedlabLaterContactsID = 4202054
 	// WarehouseFeedTableFeedlabLaterEventsID is from fixtures/warehouse_feed_tables.
 	WarehouseFeedTableFeedlabLaterEventsID = 4202053
+	// WarehouseFeedTableFeedlabLaterPausedContactsID is from fixtures/warehouse_feed_tables.
+	WarehouseFeedTableFeedlabLaterPausedContactsID = 4202063
+	// WarehouseFeedTableFeedlabLaterPausedEventsID is from fixtures/warehouse_feed_tables.
+	WarehouseFeedTableFeedlabLaterPausedEventsID = 4202062
+	// WarehouseFeedTableFeedlabLaterPausedTableOfALaterReleaseID is from fixtures/warehouse_feed_tables.
+	WarehouseFeedTableFeedlabLaterPausedTableOfALaterReleaseID = 4202064
 	// WarehouseFeedTableFeedlabLaterTableOfALaterReleaseID is from fixtures/warehouse_feed_tables.
 	WarehouseFeedTableFeedlabLaterTableOfALaterReleaseID = 4202055
 	// WarehouseFeedTableFeedlabLeasedEventsID is from fixtures/warehouse_feed_tables.

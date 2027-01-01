@@ -29,7 +29,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/sending/adaudiences"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/adaudiencestate"
@@ -800,12 +799,14 @@ func (d *adDriver) only(segment int64) siteapi.SiteAdAudienceResource {
 // work runs the calls queued.
 func (d *adDriver) work() { d.env.PerformEnqueuedJobs(d.t, adaudiences.SyncArgs{}) }
 
-// sweep lets after pass, and runs the sweep and the calls it queues.
-func (d *adDriver) sweep(after time.Duration) {
+// syncDue lets after pass, and makes the call then due for the one audience of the Segment.
+func (d *adDriver) syncDue(segmentID int64, after time.Duration) {
 	d.t.Helper()
 	d.clock.Advance(after)
-	d.env.EnqueueJob(d.t, jobs.SweepAdAudiencesArgs{})
-	d.env.PerformEnqueuedJobs(d.t, jobs.SweepAdAudiencesArgs{}, adaudiences.SyncArgs{})
+	id, err := d.env.Unscoped.AdAudience.Query().Where(adaudience.WorkspaceID(fixtures.AcmeID), adaudience.SegmentID(segmentID)).OnlyID(d.t.Context())
+	require.NoError(d.t, err)
+	d.env.EnqueueJob(d.t, adaudiences.SyncArgs{WorkspaceID: fixtures.AcmeID, AdAudienceID: id})
+	d.work()
 }
 
 // standing are the platform's ids of the lists that stand there.

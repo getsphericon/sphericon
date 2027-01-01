@@ -28,7 +28,7 @@
   automation_id: 985000
   user_id: 1
   workspace_id: 985000
-# Sable: AutomationSableAuthored's live version was approved. An Agent connection of its Owner and then the Owner wrote its draft.
+# Sable: AutomationSableAuthored's live version was approved (the last row here). An Agent connection of its Owner and then the Owner wrote its draft.
 - id: 4400700
   workspace_id: 4400700
   automation_id: 4400700
@@ -48,3 +48,12 @@
   user_name: Sofia
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+- id: 4400702
+  workspace_id: 4400700
+  automation_id: 4400700
+  kind: user
+  user_id: 4400700
+  user_name: Sofia
+  approved_at: '{{daysAgo 3}}'
+  created_at: '{{daysAgo 4}}'
+  updated_at: '{{daysAgo 3}}'
