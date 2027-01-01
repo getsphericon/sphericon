@@ -95,7 +95,7 @@ func (m *Module) Resume(ctx context.Context, s *scoped.Scoped, connectionID int6
 }
 
 // SetInterval changes how often the feed is loaded. A load further off than the new interval is brought
-// nearer, and a sooner one stays.
+// nearer, and a sooner one stays. A paused feed takes the interval too, and a table that is not ours is left as it is.
 func (m *Module) SetInterval(ctx context.Context, s *scoped.Scoped, connectionID int64, interval warehousefeedstate.Interval) (Feed, error) {
 	return m.changeFeed(ctx, s, connectionID, func(ts *scoped.Scoped, _ *ent.Connection, row *ent.WarehouseFeed) (*change, error) {
 		if row.LoadInterval == interval {
@@ -106,7 +106,7 @@ func (m *Module) SetInterval(ctx context.Context, s *scoped.Scoped, connectionID
 		}
 		next := m.now().Add(interval.Duration())
 		err := ts.WarehouseFeedTable().Update().
-			Where(warehousefeedtable.FeedID(row.ID), warehousefeedtable.NextLoadAtGT(next)).SetNextLoadAt(next).Exec(ctx)
+			Where(warehousefeedtable.FeedID(row.ID), ours(), warehousefeedtable.NextLoadAtGT(next)).SetNextLoadAt(next).Exec(ctx)
 		return &change{action: auditaction.WarehouseFeedUpdate, diff: map[string]any{
 			diffInterval: events.Change(string(row.LoadInterval), string(interval)),
 		}}, err

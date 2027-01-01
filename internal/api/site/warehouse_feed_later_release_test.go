@@ -44,9 +44,10 @@ func (e *feedEnv) laterTables(t *testing.T) []string {
 }
 
 func TestSiteWarehouseFeedLeavesTheTablesOfALaterReleaseAlone(t *testing.T) {
-	// A load asked for now concerns the tables that are due later, so it is asked at a moment before the later ones are due.
+	// A load asked for now concerns the tables that are due later, and a new interval those due further off than it. Both
+	// are asked at a moment long enough before the later ones are due.
 	for name, earlier := range map[string]time.Duration{
-		"load now": 2 * time.Hour, "change the interval": 0, "start over": 0, "pause": 0, "turn off": 0,
+		"load now": 2 * time.Hour, "change the interval": 2 * time.Hour, "start over": 0, "pause": 0, "turn off": 0,
 	} {
 		t.Run(name, func(t *testing.T) {
 			env := newFeedEnv(t)
@@ -61,6 +62,28 @@ func TestSiteWarehouseFeedLeavesTheTablesOfALaterReleaseAlone(t *testing.T) {
 			assert.Equal(t, before, after)
 		})
 	}
+}
+
+// A paused feed is not loaded, and still takes a new interval for the tables of this release.
+func TestSiteWarehouseFeedsUpdateOfAPausedFeedMovesOnlyTheTablesOfThisRelease(t *testing.T) {
+	env := newFeedEnv(t)
+	env.clock.Advance(-2 * time.Hour)
+	faye := env.SiteActor(t, fixtures.FeedlabOwnerFayeEmail)
+	later := func() []string {
+		return []string{
+			env.feedTable(t, fixtures.WarehouseFeedTableFeedlabLaterPausedContactsID).String(),
+			env.feedTable(t, fixtures.WarehouseFeedTableFeedlabLaterPausedTableOfALaterReleaseID).String(),
+		}
+	}
+	before := later()
+
+	_, err := env.change(t, faye, "change the interval", fixtures.ConnectionFeedlabLaterPausedID)
+
+	require.NoError(t, err)
+	events := env.feedTable(t, fixtures.WarehouseFeedTableFeedlabLaterPausedEventsID)
+	assert.WithinDuration(t, env.FixturesNow().Add(-2*time.Hour+30*time.Minute), events.NextLoadAt, time.Second)
+	after := later()
+	assert.Equal(t, before, after)
 }
 
 // A load is queued for every table, and the load itself passes over one of a later release (warehouse_feeds_test.go).
