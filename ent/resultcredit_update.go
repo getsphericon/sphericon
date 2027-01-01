@@ -42,25 +42,9 @@ func (_u *ResultCreditUpdate) SetContactID(v int64) *ResultCreditUpdate {
 	return _u
 }
 
-// SetNillableContactID sets the "contact_id" field if the given value is not nil.
-func (_u *ResultCreditUpdate) SetNillableContactID(v *int64) *ResultCreditUpdate {
-	if v != nil {
-		_u.SetContactID(*v)
-	}
-	return _u
-}
-
 // SetTrackingWithdrawnAt sets the "tracking_withdrawn_at" field.
 func (_u *ResultCreditUpdate) SetTrackingWithdrawnAt(v time.Time) *ResultCreditUpdate {
 	_u.mutation.SetTrackingWithdrawnAt(v)
-	return _u
-}
-
-// SetNillableTrackingWithdrawnAt sets the "tracking_withdrawn_at" field if the given value is not nil.
-func (_u *ResultCreditUpdate) SetNillableTrackingWithdrawnAt(v *time.Time) *ResultCreditUpdate {
-	if v != nil {
-		_u.SetTrackingWithdrawnAt(*v)
-	}
 	return _u
 }
 
@@ -235,25 +219,9 @@ func (_u *ResultCreditUpdateOne) SetContactID(v int64) *ResultCreditUpdateOne {
 	return _u
 }
 
-// SetNillableContactID sets the "contact_id" field if the given value is not nil.
-func (_u *ResultCreditUpdateOne) SetNillableContactID(v *int64) *ResultCreditUpdateOne {
-	if v != nil {
-		_u.SetContactID(*v)
-	}
-	return _u
-}
-
 // SetTrackingWithdrawnAt sets the "tracking_withdrawn_at" field.
 func (_u *ResultCreditUpdateOne) SetTrackingWithdrawnAt(v time.Time) *ResultCreditUpdateOne {
 	_u.mutation.SetTrackingWithdrawnAt(v)
-	return _u
-}
-
-// SetNillableTrackingWithdrawnAt sets the "tracking_withdrawn_at" field if the given value is not nil.
-func (_u *ResultCreditUpdateOne) SetNillableTrackingWithdrawnAt(v *time.Time) *ResultCreditUpdateOne {
-	if v != nil {
-		_u.SetTrackingWithdrawnAt(*v)
-	}
 	return _u
 }
 

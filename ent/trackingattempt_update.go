@@ -44,14 +44,6 @@ func (_u *TrackingAttemptUpdate) SetContactID(v int64) *TrackingAttemptUpdate {
 	return _u
 }
 
-// SetNillableContactID sets the "contact_id" field if the given value is not nil.
-func (_u *TrackingAttemptUpdate) SetNillableContactID(v *int64) *TrackingAttemptUpdate {
-	if v != nil {
-		_u.SetContactID(*v)
-	}
-	return _u
-}
-
 // ClearContactID clears the value of the "contact_id" field.
 func (_u *TrackingAttemptUpdate) ClearContactID() *TrackingAttemptUpdate {
 	_u.mutation.ClearContactID()
@@ -61,14 +53,6 @@ func (_u *TrackingAttemptUpdate) ClearContactID() *TrackingAttemptUpdate {
 // SetAction sets the "action" field.
 func (_u *TrackingAttemptUpdate) SetAction(v string) *TrackingAttemptUpdate {
 	_u.mutation.SetAction(v)
-	return _u
-}
-
-// SetNillableAction sets the "action" field if the given value is not nil.
-func (_u *TrackingAttemptUpdate) SetNillableAction(v *string) *TrackingAttemptUpdate {
-	if v != nil {
-		_u.SetAction(*v)
-	}
 	return _u
 }
 
@@ -84,25 +68,9 @@ func (_u *TrackingAttemptUpdate) SetOutcome(v string) *TrackingAttemptUpdate {
 	return _u
 }
 
-// SetNillableOutcome sets the "outcome" field if the given value is not nil.
-func (_u *TrackingAttemptUpdate) SetNillableOutcome(v *string) *TrackingAttemptUpdate {
-	if v != nil {
-		_u.SetOutcome(*v)
-	}
-	return _u
-}
-
 // SetReason sets the "reason" field.
 func (_u *TrackingAttemptUpdate) SetReason(v string) *TrackingAttemptUpdate {
 	_u.mutation.SetReason(v)
-	return _u
-}
-
-// SetNillableReason sets the "reason" field if the given value is not nil.
-func (_u *TrackingAttemptUpdate) SetNillableReason(v *string) *TrackingAttemptUpdate {
-	if v != nil {
-		_u.SetReason(*v)
-	}
 	return _u
 }
 
@@ -118,14 +86,6 @@ func (_u *TrackingAttemptUpdate) SetVisitorID(v string) *TrackingAttemptUpdate {
 	return _u
 }
 
-// SetNillableVisitorID sets the "visitor_id" field if the given value is not nil.
-func (_u *TrackingAttemptUpdate) SetNillableVisitorID(v *string) *TrackingAttemptUpdate {
-	if v != nil {
-		_u.SetVisitorID(*v)
-	}
-	return _u
-}
-
 // ClearVisitorID clears the value of the "visitor_id" field.
 func (_u *TrackingAttemptUpdate) ClearVisitorID() *TrackingAttemptUpdate {
 	_u.mutation.ClearVisitorID()
@@ -135,14 +95,6 @@ func (_u *TrackingAttemptUpdate) ClearVisitorID() *TrackingAttemptUpdate {
 // SetEventSourceID sets the "event_source_id" field.
 func (_u *TrackingAttemptUpdate) SetEventSourceID(v int64) *TrackingAttemptUpdate {
 	_u.mutation.SetEventSourceID(v)
-	return _u
-}
-
-// SetNillableEventSourceID sets the "event_source_id" field if the given value is not nil.
-func (_u *TrackingAttemptUpdate) SetNillableEventSourceID(v *int64) *TrackingAttemptUpdate {
-	if v != nil {
-		_u.SetEventSourceID(*v)
-	}
 	return _u
 }
 
@@ -158,14 +110,6 @@ func (_u *TrackingAttemptUpdate) SetSubjectID(v string) *TrackingAttemptUpdate {
 	return _u
 }
 
-// SetNillableSubjectID sets the "subject_id" field if the given value is not nil.
-func (_u *TrackingAttemptUpdate) SetNillableSubjectID(v *string) *TrackingAttemptUpdate {
-	if v != nil {
-		_u.SetSubjectID(*v)
-	}
-	return _u
-}
-
 // ClearSubjectID clears the value of the "subject_id" field.
 func (_u *TrackingAttemptUpdate) ClearSubjectID() *TrackingAttemptUpdate {
 	_u.mutation.ClearSubjectID()
@@ -175,14 +119,6 @@ func (_u *TrackingAttemptUpdate) ClearSubjectID() *TrackingAttemptUpdate {
 // SetClientEventID sets the "client_event_id" field.
 func (_u *TrackingAttemptUpdate) SetClientEventID(v string) *TrackingAttemptUpdate {
 	_u.mutation.SetClientEventID(v)
-	return _u
-}
-
-// SetNillableClientEventID sets the "client_event_id" field if the given value is not nil.
-func (_u *TrackingAttemptUpdate) SetNillableClientEventID(v *string) *TrackingAttemptUpdate {
-	if v != nil {
-		_u.SetClientEventID(*v)
-	}
 	return _u
 }
 
@@ -198,14 +134,6 @@ func (_u *TrackingAttemptUpdate) SetEmail(v emailaddress.Address) *TrackingAttem
 	return _u
 }
 
-// SetNillableEmail sets the "email" field if the given value is not nil.
-func (_u *TrackingAttemptUpdate) SetNillableEmail(v *emailaddress.Address) *TrackingAttemptUpdate {
-	if v != nil {
-		_u.SetEmail(*v)
-	}
-	return _u
-}
-
 // ClearEmail clears the value of the "email" field.
 func (_u *TrackingAttemptUpdate) ClearEmail() *TrackingAttemptUpdate {
 	_u.mutation.ClearEmail()
@@ -215,14 +143,6 @@ func (_u *TrackingAttemptUpdate) ClearEmail() *TrackingAttemptUpdate {
 // SetPhone sets the "phone" field.
 func (_u *TrackingAttemptUpdate) SetPhone(v string) *TrackingAttemptUpdate {
 	_u.mutation.SetPhone(v)
-	return _u
-}
-
-// SetNillablePhone sets the "phone" field if the given value is not nil.
-func (_u *TrackingAttemptUpdate) SetNillablePhone(v *string) *TrackingAttemptUpdate {
-	if v != nil {
-		_u.SetPhone(*v)
-	}
 	return _u
 }
 
@@ -250,25 +170,9 @@ func (_u *TrackingAttemptUpdate) SetIdentityTokenPresent(v bool) *TrackingAttemp
 	return _u
 }
 
-// SetNillableIdentityTokenPresent sets the "identity_token_present" field if the given value is not nil.
-func (_u *TrackingAttemptUpdate) SetNillableIdentityTokenPresent(v *bool) *TrackingAttemptUpdate {
-	if v != nil {
-		_u.SetIdentityTokenPresent(*v)
-	}
-	return _u
-}
-
 // SetIdentityVerification sets the "identity_verification" field.
 func (_u *TrackingAttemptUpdate) SetIdentityVerification(v string) *TrackingAttemptUpdate {
 	_u.mutation.SetIdentityVerification(v)
-	return _u
-}
-
-// SetNillableIdentityVerification sets the "identity_verification" field if the given value is not nil.
-func (_u *TrackingAttemptUpdate) SetNillableIdentityVerification(v *string) *TrackingAttemptUpdate {
-	if v != nil {
-		_u.SetIdentityVerification(*v)
-	}
 	return _u
 }
 
@@ -522,14 +426,6 @@ func (_u *TrackingAttemptUpdateOne) SetContactID(v int64) *TrackingAttemptUpdate
 	return _u
 }
 
-// SetNillableContactID sets the "contact_id" field if the given value is not nil.
-func (_u *TrackingAttemptUpdateOne) SetNillableContactID(v *int64) *TrackingAttemptUpdateOne {
-	if v != nil {
-		_u.SetContactID(*v)
-	}
-	return _u
-}
-
 // ClearContactID clears the value of the "contact_id" field.
 func (_u *TrackingAttemptUpdateOne) ClearContactID() *TrackingAttemptUpdateOne {
 	_u.mutation.ClearContactID()
@@ -539,14 +435,6 @@ func (_u *TrackingAttemptUpdateOne) ClearContactID() *TrackingAttemptUpdateOne {
 // SetAction sets the "action" field.
 func (_u *TrackingAttemptUpdateOne) SetAction(v string) *TrackingAttemptUpdateOne {
 	_u.mutation.SetAction(v)
-	return _u
-}
-
-// SetNillableAction sets the "action" field if the given value is not nil.
-func (_u *TrackingAttemptUpdateOne) SetNillableAction(v *string) *TrackingAttemptUpdateOne {
-	if v != nil {
-		_u.SetAction(*v)
-	}
 	return _u
 }
 
@@ -562,25 +450,9 @@ func (_u *TrackingAttemptUpdateOne) SetOutcome(v string) *TrackingAttemptUpdateO
 	return _u
 }
 
-// SetNillableOutcome sets the "outcome" field if the given value is not nil.
-func (_u *TrackingAttemptUpdateOne) SetNillableOutcome(v *string) *TrackingAttemptUpdateOne {
-	if v != nil {
-		_u.SetOutcome(*v)
-	}
-	return _u
-}
-
 // SetReason sets the "reason" field.
 func (_u *TrackingAttemptUpdateOne) SetReason(v string) *TrackingAttemptUpdateOne {
 	_u.mutation.SetReason(v)
-	return _u
-}
-
-// SetNillableReason sets the "reason" field if the given value is not nil.
-func (_u *TrackingAttemptUpdateOne) SetNillableReason(v *string) *TrackingAttemptUpdateOne {
-	if v != nil {
-		_u.SetReason(*v)
-	}
 	return _u
 }
 
@@ -596,14 +468,6 @@ func (_u *TrackingAttemptUpdateOne) SetVisitorID(v string) *TrackingAttemptUpdat
 	return _u
 }
 
-// SetNillableVisitorID sets the "visitor_id" field if the given value is not nil.
-func (_u *TrackingAttemptUpdateOne) SetNillableVisitorID(v *string) *TrackingAttemptUpdateOne {
-	if v != nil {
-		_u.SetVisitorID(*v)
-	}
-	return _u
-}
-
 // ClearVisitorID clears the value of the "visitor_id" field.
 func (_u *TrackingAttemptUpdateOne) ClearVisitorID() *TrackingAttemptUpdateOne {
 	_u.mutation.ClearVisitorID()
@@ -613,14 +477,6 @@ func (_u *TrackingAttemptUpdateOne) ClearVisitorID() *TrackingAttemptUpdateOne {
 // SetEventSourceID sets the "event_source_id" field.
 func (_u *TrackingAttemptUpdateOne) SetEventSourceID(v int64) *TrackingAttemptUpdateOne {
 	_u.mutation.SetEventSourceID(v)
-	return _u
-}
-
-// SetNillableEventSourceID sets the "event_source_id" field if the given value is not nil.
-func (_u *TrackingAttemptUpdateOne) SetNillableEventSourceID(v *int64) *TrackingAttemptUpdateOne {
-	if v != nil {
-		_u.SetEventSourceID(*v)
-	}
 	return _u
 }
 
@@ -636,14 +492,6 @@ func (_u *TrackingAttemptUpdateOne) SetSubjectID(v string) *TrackingAttemptUpdat
 	return _u
 }
 
-// SetNillableSubjectID sets the "subject_id" field if the given value is not nil.
-func (_u *TrackingAttemptUpdateOne) SetNillableSubjectID(v *string) *TrackingAttemptUpdateOne {
-	if v != nil {
-		_u.SetSubjectID(*v)
-	}
-	return _u
-}
-
 // ClearSubjectID clears the value of the "subject_id" field.
 func (_u *TrackingAttemptUpdateOne) ClearSubjectID() *TrackingAttemptUpdateOne {
 	_u.mutation.ClearSubjectID()
@@ -653,14 +501,6 @@ func (_u *TrackingAttemptUpdateOne) ClearSubjectID() *TrackingAttemptUpdateOne {
 // SetClientEventID sets the "client_event_id" field.
 func (_u *TrackingAttemptUpdateOne) SetClientEventID(v string) *TrackingAttemptUpdateOne {
 	_u.mutation.SetClientEventID(v)
-	return _u
-}
-
-// SetNillableClientEventID sets the "client_event_id" field if the given value is not nil.
-func (_u *TrackingAttemptUpdateOne) SetNillableClientEventID(v *string) *TrackingAttemptUpdateOne {
-	if v != nil {
-		_u.SetClientEventID(*v)
-	}
 	return _u
 }
 
@@ -676,14 +516,6 @@ func (_u *TrackingAttemptUpdateOne) SetEmail(v emailaddress.Address) *TrackingAt
 	return _u
 }
 
-// SetNillableEmail sets the "email" field if the given value is not nil.
-func (_u *TrackingAttemptUpdateOne) SetNillableEmail(v *emailaddress.Address) *TrackingAttemptUpdateOne {
-	if v != nil {
-		_u.SetEmail(*v)
-	}
-	return _u
-}
-
 // ClearEmail clears the value of the "email" field.
 func (_u *TrackingAttemptUpdateOne) ClearEmail() *TrackingAttemptUpdateOne {
 	_u.mutation.ClearEmail()
@@ -693,14 +525,6 @@ func (_u *TrackingAttemptUpdateOne) ClearEmail() *TrackingAttemptUpdateOne {
 // SetPhone sets the "phone" field.
 func (_u *TrackingAttemptUpdateOne) SetPhone(v string) *TrackingAttemptUpdateOne {
 	_u.mutation.SetPhone(v)
-	return _u
-}
-
-// SetNillablePhone sets the "phone" field if the given value is not nil.
-func (_u *TrackingAttemptUpdateOne) SetNillablePhone(v *string) *TrackingAttemptUpdateOne {
-	if v != nil {
-		_u.SetPhone(*v)
-	}
 	return _u
 }
 
@@ -728,25 +552,9 @@ func (_u *TrackingAttemptUpdateOne) SetIdentityTokenPresent(v bool) *TrackingAtt
 	return _u
 }
 
-// SetNillableIdentityTokenPresent sets the "identity_token_present" field if the given value is not nil.
-func (_u *TrackingAttemptUpdateOne) SetNillableIdentityTokenPresent(v *bool) *TrackingAttemptUpdateOne {
-	if v != nil {
-		_u.SetIdentityTokenPresent(*v)
-	}
-	return _u
-}
-
 // SetIdentityVerification sets the "identity_verification" field.
 func (_u *TrackingAttemptUpdateOne) SetIdentityVerification(v string) *TrackingAttemptUpdateOne {
 	_u.mutation.SetIdentityVerification(v)
-	return _u
-}
-
-// SetNillableIdentityVerification sets the "identity_verification" field if the given value is not nil.
-func (_u *TrackingAttemptUpdateOne) SetNillableIdentityVerification(v *string) *TrackingAttemptUpdateOne {
-	if v != nil {
-		_u.SetIdentityVerification(*v)
-	}
 	return _u
 }
 

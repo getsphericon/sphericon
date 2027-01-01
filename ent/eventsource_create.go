@@ -31,25 +31,9 @@ func (_c *EventSourceCreate) SetCreatedAt(v time.Time) *EventSourceCreate {
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *EventSourceCreate) SetNillableCreatedAt(v *time.Time) *EventSourceCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *EventSourceCreate) SetUpdatedAt(v time.Time) *EventSourceCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *EventSourceCreate) SetNillableUpdatedAt(v *time.Time) *EventSourceCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 

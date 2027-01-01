@@ -29,25 +29,9 @@ func (_c *InstanceStateCreate) SetCreatedAt(v time.Time) *InstanceStateCreate {
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *InstanceStateCreate) SetNillableCreatedAt(v *time.Time) *InstanceStateCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *InstanceStateCreate) SetUpdatedAt(v time.Time) *InstanceStateCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *InstanceStateCreate) SetNillableUpdatedAt(v *time.Time) *InstanceStateCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 
@@ -71,25 +55,9 @@ func (_c *InstanceStateCreate) SetInstanceID(v string) *InstanceStateCreate {
 	return _c
 }
 
-// SetNillableInstanceID sets the "instance_id" field if the given value is not nil.
-func (_c *InstanceStateCreate) SetNillableInstanceID(v *string) *InstanceStateCreate {
-	if v != nil {
-		_c.SetInstanceID(*v)
-	}
-	return _c
-}
-
 // SetEncryptionKeyCheck sets the "encryption_key_check" field.
 func (_c *InstanceStateCreate) SetEncryptionKeyCheck(v string) *InstanceStateCreate {
 	_c.mutation.SetEncryptionKeyCheck(v)
-	return _c
-}
-
-// SetNillableEncryptionKeyCheck sets the "encryption_key_check" field if the given value is not nil.
-func (_c *InstanceStateCreate) SetNillableEncryptionKeyCheck(v *string) *InstanceStateCreate {
-	if v != nil {
-		_c.SetEncryptionKeyCheck(*v)
-	}
 	return _c
 }
 

@@ -42,14 +42,6 @@ func (_u *WorkspaceStandingUpdate) SetFeedPosition(v int64) *WorkspaceStandingUp
 	return _u
 }
 
-// SetNillableFeedPosition sets the "feed_position" field if the given value is not nil.
-func (_u *WorkspaceStandingUpdate) SetNillableFeedPosition(v *int64) *WorkspaceStandingUpdate {
-	if v != nil {
-		_u.SetFeedPosition(*v)
-	}
-	return _u
-}
-
 // AddFeedPosition adds value to the "feed_position" field.
 func (_u *WorkspaceStandingUpdate) AddFeedPosition(v int64) *WorkspaceStandingUpdate {
 	_u.mutation.AddFeedPosition(v)
@@ -59,14 +51,6 @@ func (_u *WorkspaceStandingUpdate) AddFeedPosition(v int64) *WorkspaceStandingUp
 // SetSetupCompletedAt sets the "setup_completed_at" field.
 func (_u *WorkspaceStandingUpdate) SetSetupCompletedAt(v time.Time) *WorkspaceStandingUpdate {
 	_u.mutation.SetSetupCompletedAt(v)
-	return _u
-}
-
-// SetNillableSetupCompletedAt sets the "setup_completed_at" field if the given value is not nil.
-func (_u *WorkspaceStandingUpdate) SetNillableSetupCompletedAt(v *time.Time) *WorkspaceStandingUpdate {
-	if v != nil {
-		_u.SetSetupCompletedAt(*v)
-	}
 	return _u
 }
 
@@ -82,14 +66,6 @@ func (_u *WorkspaceStandingUpdate) SetAbuseWarningNotifiedAt(v time.Time) *Works
 	return _u
 }
 
-// SetNillableAbuseWarningNotifiedAt sets the "abuse_warning_notified_at" field if the given value is not nil.
-func (_u *WorkspaceStandingUpdate) SetNillableAbuseWarningNotifiedAt(v *time.Time) *WorkspaceStandingUpdate {
-	if v != nil {
-		_u.SetAbuseWarningNotifiedAt(*v)
-	}
-	return _u
-}
-
 // ClearAbuseWarningNotifiedAt clears the value of the "abuse_warning_notified_at" field.
 func (_u *WorkspaceStandingUpdate) ClearAbuseWarningNotifiedAt() *WorkspaceStandingUpdate {
 	_u.mutation.ClearAbuseWarningNotifiedAt()
@@ -99,14 +75,6 @@ func (_u *WorkspaceStandingUpdate) ClearAbuseWarningNotifiedAt() *WorkspaceStand
 // SetAbuseFreezeNotifiedAt sets the "abuse_freeze_notified_at" field.
 func (_u *WorkspaceStandingUpdate) SetAbuseFreezeNotifiedAt(v time.Time) *WorkspaceStandingUpdate {
 	_u.mutation.SetAbuseFreezeNotifiedAt(v)
-	return _u
-}
-
-// SetNillableAbuseFreezeNotifiedAt sets the "abuse_freeze_notified_at" field if the given value is not nil.
-func (_u *WorkspaceStandingUpdate) SetNillableAbuseFreezeNotifiedAt(v *time.Time) *WorkspaceStandingUpdate {
-	if v != nil {
-		_u.SetAbuseFreezeNotifiedAt(*v)
-	}
 	return _u
 }
 
@@ -245,14 +213,6 @@ func (_u *WorkspaceStandingUpdateOne) SetFeedPosition(v int64) *WorkspaceStandin
 	return _u
 }
 
-// SetNillableFeedPosition sets the "feed_position" field if the given value is not nil.
-func (_u *WorkspaceStandingUpdateOne) SetNillableFeedPosition(v *int64) *WorkspaceStandingUpdateOne {
-	if v != nil {
-		_u.SetFeedPosition(*v)
-	}
-	return _u
-}
-
 // AddFeedPosition adds value to the "feed_position" field.
 func (_u *WorkspaceStandingUpdateOne) AddFeedPosition(v int64) *WorkspaceStandingUpdateOne {
 	_u.mutation.AddFeedPosition(v)
@@ -262,14 +222,6 @@ func (_u *WorkspaceStandingUpdateOne) AddFeedPosition(v int64) *WorkspaceStandin
 // SetSetupCompletedAt sets the "setup_completed_at" field.
 func (_u *WorkspaceStandingUpdateOne) SetSetupCompletedAt(v time.Time) *WorkspaceStandingUpdateOne {
 	_u.mutation.SetSetupCompletedAt(v)
-	return _u
-}
-
-// SetNillableSetupCompletedAt sets the "setup_completed_at" field if the given value is not nil.
-func (_u *WorkspaceStandingUpdateOne) SetNillableSetupCompletedAt(v *time.Time) *WorkspaceStandingUpdateOne {
-	if v != nil {
-		_u.SetSetupCompletedAt(*v)
-	}
 	return _u
 }
 
@@ -285,14 +237,6 @@ func (_u *WorkspaceStandingUpdateOne) SetAbuseWarningNotifiedAt(v time.Time) *Wo
 	return _u
 }
 
-// SetNillableAbuseWarningNotifiedAt sets the "abuse_warning_notified_at" field if the given value is not nil.
-func (_u *WorkspaceStandingUpdateOne) SetNillableAbuseWarningNotifiedAt(v *time.Time) *WorkspaceStandingUpdateOne {
-	if v != nil {
-		_u.SetAbuseWarningNotifiedAt(*v)
-	}
-	return _u
-}
-
 // ClearAbuseWarningNotifiedAt clears the value of the "abuse_warning_notified_at" field.
 func (_u *WorkspaceStandingUpdateOne) ClearAbuseWarningNotifiedAt() *WorkspaceStandingUpdateOne {
 	_u.mutation.ClearAbuseWarningNotifiedAt()
@@ -302,14 +246,6 @@ func (_u *WorkspaceStandingUpdateOne) ClearAbuseWarningNotifiedAt() *WorkspaceSt
 // SetAbuseFreezeNotifiedAt sets the "abuse_freeze_notified_at" field.
 func (_u *WorkspaceStandingUpdateOne) SetAbuseFreezeNotifiedAt(v time.Time) *WorkspaceStandingUpdateOne {
 	_u.mutation.SetAbuseFreezeNotifiedAt(v)
-	return _u
-}
-
-// SetNillableAbuseFreezeNotifiedAt sets the "abuse_freeze_notified_at" field if the given value is not nil.
-func (_u *WorkspaceStandingUpdateOne) SetNillableAbuseFreezeNotifiedAt(v *time.Time) *WorkspaceStandingUpdateOne {
-	if v != nil {
-		_u.SetAbuseFreezeNotifiedAt(*v)
-	}
 	return _u
 }
 

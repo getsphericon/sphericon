@@ -42,14 +42,6 @@ func (_u *AuthAttemptUpdate) SetFailures(v int) *AuthAttemptUpdate {
 	return _u
 }
 
-// SetNillableFailures sets the "failures" field if the given value is not nil.
-func (_u *AuthAttemptUpdate) SetNillableFailures(v *int) *AuthAttemptUpdate {
-	if v != nil {
-		_u.SetFailures(*v)
-	}
-	return _u
-}
-
 // AddFailures adds value to the "failures" field.
 func (_u *AuthAttemptUpdate) AddFailures(v int) *AuthAttemptUpdate {
 	_u.mutation.AddFailures(v)
@@ -59,14 +51,6 @@ func (_u *AuthAttemptUpdate) AddFailures(v int) *AuthAttemptUpdate {
 // SetLastAttemptAt sets the "last_attempt_at" field.
 func (_u *AuthAttemptUpdate) SetLastAttemptAt(v time.Time) *AuthAttemptUpdate {
 	_u.mutation.SetLastAttemptAt(v)
-	return _u
-}
-
-// SetNillableLastAttemptAt sets the "last_attempt_at" field if the given value is not nil.
-func (_u *AuthAttemptUpdate) SetNillableLastAttemptAt(v *time.Time) *AuthAttemptUpdate {
-	if v != nil {
-		_u.SetLastAttemptAt(*v)
-	}
 	return _u
 }
 
@@ -173,14 +157,6 @@ func (_u *AuthAttemptUpdateOne) SetFailures(v int) *AuthAttemptUpdateOne {
 	return _u
 }
 
-// SetNillableFailures sets the "failures" field if the given value is not nil.
-func (_u *AuthAttemptUpdateOne) SetNillableFailures(v *int) *AuthAttemptUpdateOne {
-	if v != nil {
-		_u.SetFailures(*v)
-	}
-	return _u
-}
-
 // AddFailures adds value to the "failures" field.
 func (_u *AuthAttemptUpdateOne) AddFailures(v int) *AuthAttemptUpdateOne {
 	_u.mutation.AddFailures(v)
@@ -190,14 +166,6 @@ func (_u *AuthAttemptUpdateOne) AddFailures(v int) *AuthAttemptUpdateOne {
 // SetLastAttemptAt sets the "last_attempt_at" field.
 func (_u *AuthAttemptUpdateOne) SetLastAttemptAt(v time.Time) *AuthAttemptUpdateOne {
 	_u.mutation.SetLastAttemptAt(v)
-	return _u
-}
-
-// SetNillableLastAttemptAt sets the "last_attempt_at" field if the given value is not nil.
-func (_u *AuthAttemptUpdateOne) SetNillableLastAttemptAt(v *time.Time) *AuthAttemptUpdateOne {
-	if v != nil {
-		_u.SetLastAttemptAt(*v)
-	}
 	return _u
 }
 

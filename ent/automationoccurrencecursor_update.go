@@ -41,39 +41,15 @@ func (_u *AutomationOccurrenceCursorUpdate) SetSpanStartedAt(v time.Time) *Autom
 	return _u
 }
 
-// SetNillableSpanStartedAt sets the "span_started_at" field if the given value is not nil.
-func (_u *AutomationOccurrenceCursorUpdate) SetNillableSpanStartedAt(v *time.Time) *AutomationOccurrenceCursorUpdate {
-	if v != nil {
-		_u.SetSpanStartedAt(*v)
-	}
-	return _u
-}
-
 // SetDecidedThroughAt sets the "decided_through_at" field.
 func (_u *AutomationOccurrenceCursorUpdate) SetDecidedThroughAt(v time.Time) *AutomationOccurrenceCursorUpdate {
 	_u.mutation.SetDecidedThroughAt(v)
 	return _u
 }
 
-// SetNillableDecidedThroughAt sets the "decided_through_at" field if the given value is not nil.
-func (_u *AutomationOccurrenceCursorUpdate) SetNillableDecidedThroughAt(v *time.Time) *AutomationOccurrenceCursorUpdate {
-	if v != nil {
-		_u.SetDecidedThroughAt(*v)
-	}
-	return _u
-}
-
 // SetWorkspaceZone sets the "workspace_zone" field.
 func (_u *AutomationOccurrenceCursorUpdate) SetWorkspaceZone(v string) *AutomationOccurrenceCursorUpdate {
 	_u.mutation.SetWorkspaceZone(v)
-	return _u
-}
-
-// SetNillableWorkspaceZone sets the "workspace_zone" field if the given value is not nil.
-func (_u *AutomationOccurrenceCursorUpdate) SetNillableWorkspaceZone(v *string) *AutomationOccurrenceCursorUpdate {
-	if v != nil {
-		_u.SetWorkspaceZone(*v)
-	}
 	return _u
 }
 
@@ -86,14 +62,6 @@ func (_u *AutomationOccurrenceCursorUpdate) ClearWorkspaceZone() *AutomationOccu
 // SetContactsSeenThrough sets the "contacts_seen_through" field.
 func (_u *AutomationOccurrenceCursorUpdate) SetContactsSeenThrough(v time.Time) *AutomationOccurrenceCursorUpdate {
 	_u.mutation.SetContactsSeenThrough(v)
-	return _u
-}
-
-// SetNillableContactsSeenThrough sets the "contacts_seen_through" field if the given value is not nil.
-func (_u *AutomationOccurrenceCursorUpdate) SetNillableContactsSeenThrough(v *time.Time) *AutomationOccurrenceCursorUpdate {
-	if v != nil {
-		_u.SetContactsSeenThrough(*v)
-	}
 	return _u
 }
 
@@ -228,39 +196,15 @@ func (_u *AutomationOccurrenceCursorUpdateOne) SetSpanStartedAt(v time.Time) *Au
 	return _u
 }
 
-// SetNillableSpanStartedAt sets the "span_started_at" field if the given value is not nil.
-func (_u *AutomationOccurrenceCursorUpdateOne) SetNillableSpanStartedAt(v *time.Time) *AutomationOccurrenceCursorUpdateOne {
-	if v != nil {
-		_u.SetSpanStartedAt(*v)
-	}
-	return _u
-}
-
 // SetDecidedThroughAt sets the "decided_through_at" field.
 func (_u *AutomationOccurrenceCursorUpdateOne) SetDecidedThroughAt(v time.Time) *AutomationOccurrenceCursorUpdateOne {
 	_u.mutation.SetDecidedThroughAt(v)
 	return _u
 }
 
-// SetNillableDecidedThroughAt sets the "decided_through_at" field if the given value is not nil.
-func (_u *AutomationOccurrenceCursorUpdateOne) SetNillableDecidedThroughAt(v *time.Time) *AutomationOccurrenceCursorUpdateOne {
-	if v != nil {
-		_u.SetDecidedThroughAt(*v)
-	}
-	return _u
-}
-
 // SetWorkspaceZone sets the "workspace_zone" field.
 func (_u *AutomationOccurrenceCursorUpdateOne) SetWorkspaceZone(v string) *AutomationOccurrenceCursorUpdateOne {
 	_u.mutation.SetWorkspaceZone(v)
-	return _u
-}
-
-// SetNillableWorkspaceZone sets the "workspace_zone" field if the given value is not nil.
-func (_u *AutomationOccurrenceCursorUpdateOne) SetNillableWorkspaceZone(v *string) *AutomationOccurrenceCursorUpdateOne {
-	if v != nil {
-		_u.SetWorkspaceZone(*v)
-	}
 	return _u
 }
 
@@ -273,14 +217,6 @@ func (_u *AutomationOccurrenceCursorUpdateOne) ClearWorkspaceZone() *AutomationO
 // SetContactsSeenThrough sets the "contacts_seen_through" field.
 func (_u *AutomationOccurrenceCursorUpdateOne) SetContactsSeenThrough(v time.Time) *AutomationOccurrenceCursorUpdateOne {
 	_u.mutation.SetContactsSeenThrough(v)
-	return _u
-}
-
-// SetNillableContactsSeenThrough sets the "contacts_seen_through" field if the given value is not nil.
-func (_u *AutomationOccurrenceCursorUpdateOne) SetNillableContactsSeenThrough(v *time.Time) *AutomationOccurrenceCursorUpdateOne {
-	if v != nil {
-		_u.SetContactsSeenThrough(*v)
-	}
 	return _u
 }
 

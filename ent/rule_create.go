@@ -30,25 +30,9 @@ func (_c *RuleCreate) SetCreatedAt(v time.Time) *RuleCreate {
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *RuleCreate) SetNillableCreatedAt(v *time.Time) *RuleCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *RuleCreate) SetUpdatedAt(v time.Time) *RuleCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *RuleCreate) SetNillableUpdatedAt(v *time.Time) *RuleCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 
@@ -95,14 +79,6 @@ func (_c *RuleCreate) SetNillableActivatedAt(v *time.Time) *RuleCreate {
 // SetRevision sets the "revision" field.
 func (_c *RuleCreate) SetRevision(v int64) *RuleCreate {
 	_c.mutation.SetRevision(v)
-	return _c
-}
-
-// SetNillableRevision sets the "revision" field if the given value is not nil.
-func (_c *RuleCreate) SetNillableRevision(v *int64) *RuleCreate {
-	if v != nil {
-		_c.SetRevision(*v)
-	}
 	return _c
 }
 

@@ -49,25 +49,9 @@ func (_u *MembershipUpdate) SetUserID(v int64) *MembershipUpdate {
 	return _u
 }
 
-// SetNillableUserID sets the "user_id" field if the given value is not nil.
-func (_u *MembershipUpdate) SetNillableUserID(v *int64) *MembershipUpdate {
-	if v != nil {
-		_u.SetUserID(*v)
-	}
-	return _u
-}
-
 // SetSetupDismissedAt sets the "setup_dismissed_at" field.
 func (_u *MembershipUpdate) SetSetupDismissedAt(v time.Time) *MembershipUpdate {
 	_u.mutation.SetSetupDismissedAt(v)
-	return _u
-}
-
-// SetNillableSetupDismissedAt sets the "setup_dismissed_at" field if the given value is not nil.
-func (_u *MembershipUpdate) SetNillableSetupDismissedAt(v *time.Time) *MembershipUpdate {
-	if v != nil {
-		_u.SetSetupDismissedAt(*v)
-	}
 	return _u
 }
 
@@ -83,39 +67,15 @@ func (_u *MembershipUpdate) SetRole(v memberrole.Role) *MembershipUpdate {
 	return _u
 }
 
-// SetNillableRole sets the "role" field if the given value is not nil.
-func (_u *MembershipUpdate) SetNillableRole(v *memberrole.Role) *MembershipUpdate {
-	if v != nil {
-		_u.SetRole(*v)
-	}
-	return _u
-}
-
 // SetSource sets the "source" field.
 func (_u *MembershipUpdate) SetSource(v membershipsource.Source) *MembershipUpdate {
 	_u.mutation.SetSource(v)
 	return _u
 }
 
-// SetNillableSource sets the "source" field if the given value is not nil.
-func (_u *MembershipUpdate) SetNillableSource(v *membershipsource.Source) *MembershipUpdate {
-	if v != nil {
-		_u.SetSource(*v)
-	}
-	return _u
-}
-
 // SetDeactivatedAt sets the "deactivated_at" field.
 func (_u *MembershipUpdate) SetDeactivatedAt(v time.Time) *MembershipUpdate {
 	_u.mutation.SetDeactivatedAt(v)
-	return _u
-}
-
-// SetNillableDeactivatedAt sets the "deactivated_at" field if the given value is not nil.
-func (_u *MembershipUpdate) SetNillableDeactivatedAt(v *time.Time) *MembershipUpdate {
-	if v != nil {
-		_u.SetDeactivatedAt(*v)
-	}
 	return _u
 }
 
@@ -131,14 +91,6 @@ func (_u *MembershipUpdate) SetDeactivatedBy(v int64) *MembershipUpdate {
 	return _u
 }
 
-// SetNillableDeactivatedBy sets the "deactivated_by" field if the given value is not nil.
-func (_u *MembershipUpdate) SetNillableDeactivatedBy(v *int64) *MembershipUpdate {
-	if v != nil {
-		_u.SetDeactivatedBy(*v)
-	}
-	return _u
-}
-
 // ClearDeactivatedBy clears the value of the "deactivated_by" field.
 func (_u *MembershipUpdate) ClearDeactivatedBy() *MembershipUpdate {
 	_u.mutation.ClearDeactivatedBy()
@@ -148,14 +100,6 @@ func (_u *MembershipUpdate) ClearDeactivatedBy() *MembershipUpdate {
 // SetSecondFactorRemindedAt sets the "second_factor_reminded_at" field.
 func (_u *MembershipUpdate) SetSecondFactorRemindedAt(v time.Time) *MembershipUpdate {
 	_u.mutation.SetSecondFactorRemindedAt(v)
-	return _u
-}
-
-// SetNillableSecondFactorRemindedAt sets the "second_factor_reminded_at" field if the given value is not nil.
-func (_u *MembershipUpdate) SetNillableSecondFactorRemindedAt(v *time.Time) *MembershipUpdate {
-	if v != nil {
-		_u.SetSecondFactorRemindedAt(*v)
-	}
 	return _u
 }
 
@@ -173,14 +117,6 @@ func (_u *MembershipUpdate) SetUser(v *User) *MembershipUpdate {
 // SetDeactivatorID sets the "deactivator" edge to the User entity by ID.
 func (_u *MembershipUpdate) SetDeactivatorID(id int64) *MembershipUpdate {
 	_u.mutation.SetDeactivatorID(id)
-	return _u
-}
-
-// SetNillableDeactivatorID sets the "deactivator" edge to the User entity by ID if the given value is not nil.
-func (_u *MembershipUpdate) SetNillableDeactivatorID(id *int64) *MembershipUpdate {
-	if id != nil {
-		_u = _u.SetDeactivatorID(*id)
-	}
 	return _u
 }
 
@@ -805,25 +741,9 @@ func (_u *MembershipUpdateOne) SetUserID(v int64) *MembershipUpdateOne {
 	return _u
 }
 
-// SetNillableUserID sets the "user_id" field if the given value is not nil.
-func (_u *MembershipUpdateOne) SetNillableUserID(v *int64) *MembershipUpdateOne {
-	if v != nil {
-		_u.SetUserID(*v)
-	}
-	return _u
-}
-
 // SetSetupDismissedAt sets the "setup_dismissed_at" field.
 func (_u *MembershipUpdateOne) SetSetupDismissedAt(v time.Time) *MembershipUpdateOne {
 	_u.mutation.SetSetupDismissedAt(v)
-	return _u
-}
-
-// SetNillableSetupDismissedAt sets the "setup_dismissed_at" field if the given value is not nil.
-func (_u *MembershipUpdateOne) SetNillableSetupDismissedAt(v *time.Time) *MembershipUpdateOne {
-	if v != nil {
-		_u.SetSetupDismissedAt(*v)
-	}
 	return _u
 }
 
@@ -839,39 +759,15 @@ func (_u *MembershipUpdateOne) SetRole(v memberrole.Role) *MembershipUpdateOne {
 	return _u
 }
 
-// SetNillableRole sets the "role" field if the given value is not nil.
-func (_u *MembershipUpdateOne) SetNillableRole(v *memberrole.Role) *MembershipUpdateOne {
-	if v != nil {
-		_u.SetRole(*v)
-	}
-	return _u
-}
-
 // SetSource sets the "source" field.
 func (_u *MembershipUpdateOne) SetSource(v membershipsource.Source) *MembershipUpdateOne {
 	_u.mutation.SetSource(v)
 	return _u
 }
 
-// SetNillableSource sets the "source" field if the given value is not nil.
-func (_u *MembershipUpdateOne) SetNillableSource(v *membershipsource.Source) *MembershipUpdateOne {
-	if v != nil {
-		_u.SetSource(*v)
-	}
-	return _u
-}
-
 // SetDeactivatedAt sets the "deactivated_at" field.
 func (_u *MembershipUpdateOne) SetDeactivatedAt(v time.Time) *MembershipUpdateOne {
 	_u.mutation.SetDeactivatedAt(v)
-	return _u
-}
-
-// SetNillableDeactivatedAt sets the "deactivated_at" field if the given value is not nil.
-func (_u *MembershipUpdateOne) SetNillableDeactivatedAt(v *time.Time) *MembershipUpdateOne {
-	if v != nil {
-		_u.SetDeactivatedAt(*v)
-	}
 	return _u
 }
 
@@ -887,14 +783,6 @@ func (_u *MembershipUpdateOne) SetDeactivatedBy(v int64) *MembershipUpdateOne {
 	return _u
 }
 
-// SetNillableDeactivatedBy sets the "deactivated_by" field if the given value is not nil.
-func (_u *MembershipUpdateOne) SetNillableDeactivatedBy(v *int64) *MembershipUpdateOne {
-	if v != nil {
-		_u.SetDeactivatedBy(*v)
-	}
-	return _u
-}
-
 // ClearDeactivatedBy clears the value of the "deactivated_by" field.
 func (_u *MembershipUpdateOne) ClearDeactivatedBy() *MembershipUpdateOne {
 	_u.mutation.ClearDeactivatedBy()
@@ -904,14 +792,6 @@ func (_u *MembershipUpdateOne) ClearDeactivatedBy() *MembershipUpdateOne {
 // SetSecondFactorRemindedAt sets the "second_factor_reminded_at" field.
 func (_u *MembershipUpdateOne) SetSecondFactorRemindedAt(v time.Time) *MembershipUpdateOne {
 	_u.mutation.SetSecondFactorRemindedAt(v)
-	return _u
-}
-
-// SetNillableSecondFactorRemindedAt sets the "second_factor_reminded_at" field if the given value is not nil.
-func (_u *MembershipUpdateOne) SetNillableSecondFactorRemindedAt(v *time.Time) *MembershipUpdateOne {
-	if v != nil {
-		_u.SetSecondFactorRemindedAt(*v)
-	}
 	return _u
 }
 
@@ -929,14 +809,6 @@ func (_u *MembershipUpdateOne) SetUser(v *User) *MembershipUpdateOne {
 // SetDeactivatorID sets the "deactivator" edge to the User entity by ID.
 func (_u *MembershipUpdateOne) SetDeactivatorID(id int64) *MembershipUpdateOne {
 	_u.mutation.SetDeactivatorID(id)
-	return _u
-}
-
-// SetNillableDeactivatorID sets the "deactivator" edge to the User entity by ID if the given value is not nil.
-func (_u *MembershipUpdateOne) SetNillableDeactivatorID(id *int64) *MembershipUpdateOne {
-	if id != nil {
-		_u = _u.SetDeactivatorID(*id)
-	}
 	return _u
 }
 

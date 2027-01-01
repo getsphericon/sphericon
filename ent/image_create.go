@@ -29,25 +29,9 @@ func (_c *ImageCreate) SetCreatedAt(v time.Time) *ImageCreate {
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *ImageCreate) SetNillableCreatedAt(v *time.Time) *ImageCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *ImageCreate) SetUpdatedAt(v time.Time) *ImageCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *ImageCreate) SetNillableUpdatedAt(v *time.Time) *ImageCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 

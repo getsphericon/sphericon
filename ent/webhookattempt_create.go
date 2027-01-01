@@ -30,25 +30,9 @@ func (_c *WebhookAttemptCreate) SetCreatedAt(v time.Time) *WebhookAttemptCreate 
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *WebhookAttemptCreate) SetNillableCreatedAt(v *time.Time) *WebhookAttemptCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *WebhookAttemptCreate) SetUpdatedAt(v time.Time) *WebhookAttemptCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *WebhookAttemptCreate) SetNillableUpdatedAt(v *time.Time) *WebhookAttemptCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 

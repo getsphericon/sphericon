@@ -30,25 +30,9 @@ func (_c *TrackedLinkCreate) SetCreatedAt(v time.Time) *TrackedLinkCreate {
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *TrackedLinkCreate) SetNillableCreatedAt(v *time.Time) *TrackedLinkCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *TrackedLinkCreate) SetUpdatedAt(v time.Time) *TrackedLinkCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *TrackedLinkCreate) SetNillableUpdatedAt(v *time.Time) *TrackedLinkCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 

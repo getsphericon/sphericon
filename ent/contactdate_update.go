@@ -42,14 +42,6 @@ func (_u *ContactDateUpdate) SetContactID(v int64) *ContactDateUpdate {
 	return _u
 }
 
-// SetNillableContactID sets the "contact_id" field if the given value is not nil.
-func (_u *ContactDateUpdate) SetNillableContactID(v *int64) *ContactDateUpdate {
-	if v != nil {
-		_u.SetContactID(*v)
-	}
-	return _u
-}
-
 // SetContact sets the "contact" edge to the Contact entity.
 func (_u *ContactDateUpdate) SetContact(v *Contact) *ContactDateUpdate {
 	return _u.SetContactID(v.ID)
@@ -194,14 +186,6 @@ func (_u *ContactDateUpdateOne) SetUpdatedAt(v time.Time) *ContactDateUpdateOne 
 // SetContactID sets the "contact_id" field.
 func (_u *ContactDateUpdateOne) SetContactID(v int64) *ContactDateUpdateOne {
 	_u.mutation.SetContactID(v)
-	return _u
-}
-
-// SetNillableContactID sets the "contact_id" field if the given value is not nil.
-func (_u *ContactDateUpdateOne) SetNillableContactID(v *int64) *ContactDateUpdateOne {
-	if v != nil {
-		_u.SetContactID(*v)
-	}
 	return _u
 }
 

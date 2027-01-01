@@ -28,25 +28,9 @@ func (_c *DealTurnCreate) SetCreatedAt(v time.Time) *DealTurnCreate {
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *DealTurnCreate) SetNillableCreatedAt(v *time.Time) *DealTurnCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *DealTurnCreate) SetUpdatedAt(v time.Time) *DealTurnCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *DealTurnCreate) SetNillableUpdatedAt(v *time.Time) *DealTurnCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 

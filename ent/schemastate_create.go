@@ -26,25 +26,9 @@ func (_c *SchemaStateCreate) SetCreatedAt(v time.Time) *SchemaStateCreate {
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *SchemaStateCreate) SetNillableCreatedAt(v *time.Time) *SchemaStateCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *SchemaStateCreate) SetUpdatedAt(v time.Time) *SchemaStateCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *SchemaStateCreate) SetNillableUpdatedAt(v *time.Time) *SchemaStateCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 

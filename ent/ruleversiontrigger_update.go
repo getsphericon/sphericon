@@ -45,25 +45,9 @@ func (_u *RuleVersionTriggerUpdate) SetVersionID(v int64) *RuleVersionTriggerUpd
 	return _u
 }
 
-// SetNillableVersionID sets the "version_id" field if the given value is not nil.
-func (_u *RuleVersionTriggerUpdate) SetNillableVersionID(v *int64) *RuleVersionTriggerUpdate {
-	if v != nil {
-		_u.SetVersionID(*v)
-	}
-	return _u
-}
-
 // SetAction sets the "action" field.
 func (_u *RuleVersionTriggerUpdate) SetAction(v string) *RuleVersionTriggerUpdate {
 	_u.mutation.SetAction(v)
-	return _u
-}
-
-// SetNillableAction sets the "action" field if the given value is not nil.
-func (_u *RuleVersionTriggerUpdate) SetNillableAction(v *string) *RuleVersionTriggerUpdate {
-	if v != nil {
-		_u.SetAction(*v)
-	}
 	return _u
 }
 
@@ -298,25 +282,9 @@ func (_u *RuleVersionTriggerUpdateOne) SetVersionID(v int64) *RuleVersionTrigger
 	return _u
 }
 
-// SetNillableVersionID sets the "version_id" field if the given value is not nil.
-func (_u *RuleVersionTriggerUpdateOne) SetNillableVersionID(v *int64) *RuleVersionTriggerUpdateOne {
-	if v != nil {
-		_u.SetVersionID(*v)
-	}
-	return _u
-}
-
 // SetAction sets the "action" field.
 func (_u *RuleVersionTriggerUpdateOne) SetAction(v string) *RuleVersionTriggerUpdateOne {
 	_u.mutation.SetAction(v)
-	return _u
-}
-
-// SetNillableAction sets the "action" field if the given value is not nil.
-func (_u *RuleVersionTriggerUpdateOne) SetNillableAction(v *string) *RuleVersionTriggerUpdateOne {
-	if v != nil {
-		_u.SetAction(*v)
-	}
 	return _u
 }
 

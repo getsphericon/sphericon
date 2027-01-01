@@ -51,25 +51,9 @@ func (_u *AutomationVersionUpdate) SetAutomationID(v int64) *AutomationVersionUp
 	return _u
 }
 
-// SetNillableAutomationID sets the "automation_id" field if the given value is not nil.
-func (_u *AutomationVersionUpdate) SetNillableAutomationID(v *int64) *AutomationVersionUpdate {
-	if v != nil {
-		_u.SetAutomationID(*v)
-	}
-	return _u
-}
-
 // SetPublicationState sets the "publication_state" field.
 func (_u *AutomationVersionUpdate) SetPublicationState(v definitionstate.PublicationState) *AutomationVersionUpdate {
 	_u.mutation.SetPublicationState(v)
-	return _u
-}
-
-// SetNillablePublicationState sets the "publication_state" field if the given value is not nil.
-func (_u *AutomationVersionUpdate) SetNillablePublicationState(v *definitionstate.PublicationState) *AutomationVersionUpdate {
-	if v != nil {
-		_u.SetPublicationState(*v)
-	}
 	return _u
 }
 
@@ -79,25 +63,9 @@ func (_u *AutomationVersionUpdate) SetSteps(v automationstep.Path) *AutomationVe
 	return _u
 }
 
-// SetNillableSteps sets the "steps" field if the given value is not nil.
-func (_u *AutomationVersionUpdate) SetNillableSteps(v *automationstep.Path) *AutomationVersionUpdate {
-	if v != nil {
-		_u.SetSteps(*v)
-	}
-	return _u
-}
-
 // SetTriggerAction sets the "trigger_action" field.
 func (_u *AutomationVersionUpdate) SetTriggerAction(v string) *AutomationVersionUpdate {
 	_u.mutation.SetTriggerAction(v)
-	return _u
-}
-
-// SetNillableTriggerAction sets the "trigger_action" field if the given value is not nil.
-func (_u *AutomationVersionUpdate) SetNillableTriggerAction(v *string) *AutomationVersionUpdate {
-	if v != nil {
-		_u.SetTriggerAction(*v)
-	}
 	return _u
 }
 
@@ -191,26 +159,10 @@ func (_u *AutomationVersionUpdate) SetEntryPolicy(v entrypolicy.Policy) *Automat
 	return _u
 }
 
-// SetNillableEntryPolicy sets the "entry_policy" field if the given value is not nil.
-func (_u *AutomationVersionUpdate) SetNillableEntryPolicy(v *entrypolicy.Policy) *AutomationVersionUpdate {
-	if v != nil {
-		_u.SetEntryPolicy(*v)
-	}
-	return _u
-}
-
 // SetCooldownSeconds sets the "cooldown_seconds" field.
 func (_u *AutomationVersionUpdate) SetCooldownSeconds(v int) *AutomationVersionUpdate {
 	_u.mutation.ResetCooldownSeconds()
 	_u.mutation.SetCooldownSeconds(v)
-	return _u
-}
-
-// SetNillableCooldownSeconds sets the "cooldown_seconds" field if the given value is not nil.
-func (_u *AutomationVersionUpdate) SetNillableCooldownSeconds(v *int) *AutomationVersionUpdate {
-	if v != nil {
-		_u.SetCooldownSeconds(*v)
-	}
 	return _u
 }
 
@@ -223,14 +175,6 @@ func (_u *AutomationVersionUpdate) AddCooldownSeconds(v int) *AutomationVersionU
 // SetEnrollmentKey sets the "enrollment_key" field.
 func (_u *AutomationVersionUpdate) SetEnrollmentKey(v string) *AutomationVersionUpdate {
 	_u.mutation.SetEnrollmentKey(v)
-	return _u
-}
-
-// SetNillableEnrollmentKey sets the "enrollment_key" field if the given value is not nil.
-func (_u *AutomationVersionUpdate) SetNillableEnrollmentKey(v *string) *AutomationVersionUpdate {
-	if v != nil {
-		_u.SetEnrollmentKey(*v)
-	}
 	return _u
 }
 
@@ -550,25 +494,9 @@ func (_u *AutomationVersionUpdateOne) SetAutomationID(v int64) *AutomationVersio
 	return _u
 }
 
-// SetNillableAutomationID sets the "automation_id" field if the given value is not nil.
-func (_u *AutomationVersionUpdateOne) SetNillableAutomationID(v *int64) *AutomationVersionUpdateOne {
-	if v != nil {
-		_u.SetAutomationID(*v)
-	}
-	return _u
-}
-
 // SetPublicationState sets the "publication_state" field.
 func (_u *AutomationVersionUpdateOne) SetPublicationState(v definitionstate.PublicationState) *AutomationVersionUpdateOne {
 	_u.mutation.SetPublicationState(v)
-	return _u
-}
-
-// SetNillablePublicationState sets the "publication_state" field if the given value is not nil.
-func (_u *AutomationVersionUpdateOne) SetNillablePublicationState(v *definitionstate.PublicationState) *AutomationVersionUpdateOne {
-	if v != nil {
-		_u.SetPublicationState(*v)
-	}
 	return _u
 }
 
@@ -578,25 +506,9 @@ func (_u *AutomationVersionUpdateOne) SetSteps(v automationstep.Path) *Automatio
 	return _u
 }
 
-// SetNillableSteps sets the "steps" field if the given value is not nil.
-func (_u *AutomationVersionUpdateOne) SetNillableSteps(v *automationstep.Path) *AutomationVersionUpdateOne {
-	if v != nil {
-		_u.SetSteps(*v)
-	}
-	return _u
-}
-
 // SetTriggerAction sets the "trigger_action" field.
 func (_u *AutomationVersionUpdateOne) SetTriggerAction(v string) *AutomationVersionUpdateOne {
 	_u.mutation.SetTriggerAction(v)
-	return _u
-}
-
-// SetNillableTriggerAction sets the "trigger_action" field if the given value is not nil.
-func (_u *AutomationVersionUpdateOne) SetNillableTriggerAction(v *string) *AutomationVersionUpdateOne {
-	if v != nil {
-		_u.SetTriggerAction(*v)
-	}
 	return _u
 }
 
@@ -690,26 +602,10 @@ func (_u *AutomationVersionUpdateOne) SetEntryPolicy(v entrypolicy.Policy) *Auto
 	return _u
 }
 
-// SetNillableEntryPolicy sets the "entry_policy" field if the given value is not nil.
-func (_u *AutomationVersionUpdateOne) SetNillableEntryPolicy(v *entrypolicy.Policy) *AutomationVersionUpdateOne {
-	if v != nil {
-		_u.SetEntryPolicy(*v)
-	}
-	return _u
-}
-
 // SetCooldownSeconds sets the "cooldown_seconds" field.
 func (_u *AutomationVersionUpdateOne) SetCooldownSeconds(v int) *AutomationVersionUpdateOne {
 	_u.mutation.ResetCooldownSeconds()
 	_u.mutation.SetCooldownSeconds(v)
-	return _u
-}
-
-// SetNillableCooldownSeconds sets the "cooldown_seconds" field if the given value is not nil.
-func (_u *AutomationVersionUpdateOne) SetNillableCooldownSeconds(v *int) *AutomationVersionUpdateOne {
-	if v != nil {
-		_u.SetCooldownSeconds(*v)
-	}
 	return _u
 }
 
@@ -722,14 +618,6 @@ func (_u *AutomationVersionUpdateOne) AddCooldownSeconds(v int) *AutomationVersi
 // SetEnrollmentKey sets the "enrollment_key" field.
 func (_u *AutomationVersionUpdateOne) SetEnrollmentKey(v string) *AutomationVersionUpdateOne {
 	_u.mutation.SetEnrollmentKey(v)
-	return _u
-}
-
-// SetNillableEnrollmentKey sets the "enrollment_key" field if the given value is not nil.
-func (_u *AutomationVersionUpdateOne) SetNillableEnrollmentKey(v *string) *AutomationVersionUpdateOne {
-	if v != nil {
-		_u.SetEnrollmentKey(*v)
-	}
 	return _u
 }
 

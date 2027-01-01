@@ -30,25 +30,9 @@ func (_c *CustomFieldCreate) SetCreatedAt(v time.Time) *CustomFieldCreate {
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *CustomFieldCreate) SetNillableCreatedAt(v *time.Time) *CustomFieldCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *CustomFieldCreate) SetUpdatedAt(v time.Time) *CustomFieldCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *CustomFieldCreate) SetNillableUpdatedAt(v *time.Time) *CustomFieldCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 
@@ -61,14 +45,6 @@ func (_c *CustomFieldCreate) SetWorkspaceID(v int64) *CustomFieldCreate {
 // SetRevision sets the "revision" field.
 func (_c *CustomFieldCreate) SetRevision(v int64) *CustomFieldCreate {
 	_c.mutation.SetRevision(v)
-	return _c
-}
-
-// SetNillableRevision sets the "revision" field if the given value is not nil.
-func (_c *CustomFieldCreate) SetNillableRevision(v *int64) *CustomFieldCreate {
-	if v != nil {
-		_c.SetRevision(*v)
-	}
 	return _c
 }
 

@@ -30,25 +30,9 @@ func (_c *ConnectionSystemStateCreate) SetCreatedAt(v time.Time) *ConnectionSyst
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *ConnectionSystemStateCreate) SetNillableCreatedAt(v *time.Time) *ConnectionSystemStateCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *ConnectionSystemStateCreate) SetUpdatedAt(v time.Time) *ConnectionSystemStateCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *ConnectionSystemStateCreate) SetNillableUpdatedAt(v *time.Time) *ConnectionSystemStateCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 
@@ -70,25 +54,9 @@ func (_c *ConnectionSystemStateCreate) SetRefreshedAuthorizationEncrypted(v stri
 	return _c
 }
 
-// SetNillableRefreshedAuthorizationEncrypted sets the "refreshed_authorization_encrypted" field if the given value is not nil.
-func (_c *ConnectionSystemStateCreate) SetNillableRefreshedAuthorizationEncrypted(v *string) *ConnectionSystemStateCreate {
-	if v != nil {
-		_c.SetRefreshedAuthorizationEncrypted(*v)
-	}
-	return _c
-}
-
 // SetGrantOperation sets the "grant_operation" field.
 func (_c *ConnectionSystemStateCreate) SetGrantOperation(v string) *ConnectionSystemStateCreate {
 	_c.mutation.SetGrantOperation(v)
-	return _c
-}
-
-// SetNillableGrantOperation sets the "grant_operation" field if the given value is not nil.
-func (_c *ConnectionSystemStateCreate) SetNillableGrantOperation(v *string) *ConnectionSystemStateCreate {
-	if v != nil {
-		_c.SetGrantOperation(*v)
-	}
 	return _c
 }
 

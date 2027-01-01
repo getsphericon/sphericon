@@ -32,25 +32,9 @@ func (_c *ContactSourceCreate) SetCreatedAt(v time.Time) *ContactSourceCreate {
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *ContactSourceCreate) SetNillableCreatedAt(v *time.Time) *ContactSourceCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *ContactSourceCreate) SetUpdatedAt(v time.Time) *ContactSourceCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *ContactSourceCreate) SetNillableUpdatedAt(v *time.Time) *ContactSourceCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 
@@ -90,25 +74,9 @@ func (_c *ContactSourceCreate) SetCampaignID(v string) *ContactSourceCreate {
 	return _c
 }
 
-// SetNillableCampaignID sets the "campaign_id" field if the given value is not nil.
-func (_c *ContactSourceCreate) SetNillableCampaignID(v *string) *ContactSourceCreate {
-	if v != nil {
-		_c.SetCampaignID(*v)
-	}
-	return _c
-}
-
 // SetCampaignName sets the "campaign_name" field.
 func (_c *ContactSourceCreate) SetCampaignName(v string) *ContactSourceCreate {
 	_c.mutation.SetCampaignName(v)
-	return _c
-}
-
-// SetNillableCampaignName sets the "campaign_name" field if the given value is not nil.
-func (_c *ContactSourceCreate) SetNillableCampaignName(v *string) *ContactSourceCreate {
-	if v != nil {
-		_c.SetCampaignName(*v)
-	}
 	return _c
 }
 
@@ -118,25 +86,9 @@ func (_c *ContactSourceCreate) SetUtmSource(v string) *ContactSourceCreate {
 	return _c
 }
 
-// SetNillableUtmSource sets the "utm_source" field if the given value is not nil.
-func (_c *ContactSourceCreate) SetNillableUtmSource(v *string) *ContactSourceCreate {
-	if v != nil {
-		_c.SetUtmSource(*v)
-	}
-	return _c
-}
-
 // SetUtmMedium sets the "utm_medium" field.
 func (_c *ContactSourceCreate) SetUtmMedium(v string) *ContactSourceCreate {
 	_c.mutation.SetUtmMedium(v)
-	return _c
-}
-
-// SetNillableUtmMedium sets the "utm_medium" field if the given value is not nil.
-func (_c *ContactSourceCreate) SetNillableUtmMedium(v *string) *ContactSourceCreate {
-	if v != nil {
-		_c.SetUtmMedium(*v)
-	}
 	return _c
 }
 
@@ -146,39 +98,15 @@ func (_c *ContactSourceCreate) SetUtmTerm(v string) *ContactSourceCreate {
 	return _c
 }
 
-// SetNillableUtmTerm sets the "utm_term" field if the given value is not nil.
-func (_c *ContactSourceCreate) SetNillableUtmTerm(v *string) *ContactSourceCreate {
-	if v != nil {
-		_c.SetUtmTerm(*v)
-	}
-	return _c
-}
-
 // SetUtmContent sets the "utm_content" field.
 func (_c *ContactSourceCreate) SetUtmContent(v string) *ContactSourceCreate {
 	_c.mutation.SetUtmContent(v)
 	return _c
 }
 
-// SetNillableUtmContent sets the "utm_content" field if the given value is not nil.
-func (_c *ContactSourceCreate) SetNillableUtmContent(v *string) *ContactSourceCreate {
-	if v != nil {
-		_c.SetUtmContent(*v)
-	}
-	return _c
-}
-
 // SetReferrer sets the "referrer" field.
 func (_c *ContactSourceCreate) SetReferrer(v string) *ContactSourceCreate {
 	_c.mutation.SetReferrer(v)
-	return _c
-}
-
-// SetNillableReferrer sets the "referrer" field if the given value is not nil.
-func (_c *ContactSourceCreate) SetNillableReferrer(v *string) *ContactSourceCreate {
-	if v != nil {
-		_c.SetReferrer(*v)
-	}
 	return _c
 }
 

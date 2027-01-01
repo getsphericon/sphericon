@@ -52,14 +52,6 @@ func (_u *OrganizationUpdate) SetRevision(v int64) *OrganizationUpdate {
 	return _u
 }
 
-// SetNillableRevision sets the "revision" field if the given value is not nil.
-func (_u *OrganizationUpdate) SetNillableRevision(v *int64) *OrganizationUpdate {
-	if v != nil {
-		_u.SetRevision(*v)
-	}
-	return _u
-}
-
 // AddRevision adds value to the "revision" field.
 func (_u *OrganizationUpdate) AddRevision(v int64) *OrganizationUpdate {
 	_u.mutation.AddRevision(v)
@@ -72,25 +64,9 @@ func (_u *OrganizationUpdate) SetName(v string) *OrganizationUpdate {
 	return _u
 }
 
-// SetNillableName sets the "name" field if the given value is not nil.
-func (_u *OrganizationUpdate) SetNillableName(v *string) *OrganizationUpdate {
-	if v != nil {
-		_u.SetName(*v)
-	}
-	return _u
-}
-
 // SetDeletedAt sets the "deleted_at" field.
 func (_u *OrganizationUpdate) SetDeletedAt(v time.Time) *OrganizationUpdate {
 	_u.mutation.SetDeletedAt(v)
-	return _u
-}
-
-// SetNillableDeletedAt sets the "deleted_at" field if the given value is not nil.
-func (_u *OrganizationUpdate) SetNillableDeletedAt(v *time.Time) *OrganizationUpdate {
-	if v != nil {
-		_u.SetDeletedAt(*v)
-	}
 	return _u
 }
 
@@ -238,14 +214,6 @@ func (_u *OrganizationUpdate) AddInvitedAddresses(v ...*InvitedAddress) *Organiz
 // SetStandingID sets the "standing" edge to the OrganizationStanding entity by ID.
 func (_u *OrganizationUpdate) SetStandingID(id int64) *OrganizationUpdate {
 	_u.mutation.SetStandingID(id)
-	return _u
-}
-
-// SetNillableStandingID sets the "standing" edge to the OrganizationStanding entity by ID if the given value is not nil.
-func (_u *OrganizationUpdate) SetNillableStandingID(id *int64) *OrganizationUpdate {
-	if id != nil {
-		_u = _u.SetStandingID(*id)
-	}
 	return _u
 }
 
@@ -1005,14 +973,6 @@ func (_u *OrganizationUpdateOne) SetRevision(v int64) *OrganizationUpdateOne {
 	return _u
 }
 
-// SetNillableRevision sets the "revision" field if the given value is not nil.
-func (_u *OrganizationUpdateOne) SetNillableRevision(v *int64) *OrganizationUpdateOne {
-	if v != nil {
-		_u.SetRevision(*v)
-	}
-	return _u
-}
-
 // AddRevision adds value to the "revision" field.
 func (_u *OrganizationUpdateOne) AddRevision(v int64) *OrganizationUpdateOne {
 	_u.mutation.AddRevision(v)
@@ -1025,25 +985,9 @@ func (_u *OrganizationUpdateOne) SetName(v string) *OrganizationUpdateOne {
 	return _u
 }
 
-// SetNillableName sets the "name" field if the given value is not nil.
-func (_u *OrganizationUpdateOne) SetNillableName(v *string) *OrganizationUpdateOne {
-	if v != nil {
-		_u.SetName(*v)
-	}
-	return _u
-}
-
 // SetDeletedAt sets the "deleted_at" field.
 func (_u *OrganizationUpdateOne) SetDeletedAt(v time.Time) *OrganizationUpdateOne {
 	_u.mutation.SetDeletedAt(v)
-	return _u
-}
-
-// SetNillableDeletedAt sets the "deleted_at" field if the given value is not nil.
-func (_u *OrganizationUpdateOne) SetNillableDeletedAt(v *time.Time) *OrganizationUpdateOne {
-	if v != nil {
-		_u.SetDeletedAt(*v)
-	}
 	return _u
 }
 
@@ -1191,14 +1135,6 @@ func (_u *OrganizationUpdateOne) AddInvitedAddresses(v ...*InvitedAddress) *Orga
 // SetStandingID sets the "standing" edge to the OrganizationStanding entity by ID.
 func (_u *OrganizationUpdateOne) SetStandingID(id int64) *OrganizationUpdateOne {
 	_u.mutation.SetStandingID(id)
-	return _u
-}
-
-// SetNillableStandingID sets the "standing" edge to the OrganizationStanding entity by ID if the given value is not nil.
-func (_u *OrganizationUpdateOne) SetNillableStandingID(id *int64) *OrganizationUpdateOne {
-	if id != nil {
-		_u = _u.SetStandingID(*id)
-	}
 	return _u
 }
 

@@ -41,39 +41,15 @@ func (_u *OrganizationHoldUpdate) SetReasonCode(v string) *OrganizationHoldUpdat
 	return _u
 }
 
-// SetNillableReasonCode sets the "reason_code" field if the given value is not nil.
-func (_u *OrganizationHoldUpdate) SetNillableReasonCode(v *string) *OrganizationHoldUpdate {
-	if v != nil {
-		_u.SetReasonCode(*v)
-	}
-	return _u
-}
-
 // SetMessage sets the "message" field.
 func (_u *OrganizationHoldUpdate) SetMessage(v string) *OrganizationHoldUpdate {
 	_u.mutation.SetMessage(v)
 	return _u
 }
 
-// SetNillableMessage sets the "message" field if the given value is not nil.
-func (_u *OrganizationHoldUpdate) SetNillableMessage(v *string) *OrganizationHoldUpdate {
-	if v != nil {
-		_u.SetMessage(*v)
-	}
-	return _u
-}
-
 // SetActionURL sets the "action_url" field.
 func (_u *OrganizationHoldUpdate) SetActionURL(v string) *OrganizationHoldUpdate {
 	_u.mutation.SetActionURL(v)
-	return _u
-}
-
-// SetNillableActionURL sets the "action_url" field if the given value is not nil.
-func (_u *OrganizationHoldUpdate) SetNillableActionURL(v *string) *OrganizationHoldUpdate {
-	if v != nil {
-		_u.SetActionURL(*v)
-	}
 	return _u
 }
 
@@ -89,14 +65,6 @@ func (_u *OrganizationHoldUpdate) SetReactivatedAt(v time.Time) *OrganizationHol
 	return _u
 }
 
-// SetNillableReactivatedAt sets the "reactivated_at" field if the given value is not nil.
-func (_u *OrganizationHoldUpdate) SetNillableReactivatedAt(v *time.Time) *OrganizationHoldUpdate {
-	if v != nil {
-		_u.SetReactivatedAt(*v)
-	}
-	return _u
-}
-
 // ClearReactivatedAt clears the value of the "reactivated_at" field.
 func (_u *OrganizationHoldUpdate) ClearReactivatedAt() *OrganizationHoldUpdate {
 	_u.mutation.ClearReactivatedAt()
@@ -109,25 +77,9 @@ func (_u *OrganizationHoldUpdate) SetExpiresAt(v time.Time) *OrganizationHoldUpd
 	return _u
 }
 
-// SetNillableExpiresAt sets the "expires_at" field if the given value is not nil.
-func (_u *OrganizationHoldUpdate) SetNillableExpiresAt(v *time.Time) *OrganizationHoldUpdate {
-	if v != nil {
-		_u.SetExpiresAt(*v)
-	}
-	return _u
-}
-
 // SetSetBy sets the "set_by" field.
 func (_u *OrganizationHoldUpdate) SetSetBy(v string) *OrganizationHoldUpdate {
 	_u.mutation.SetSetBy(v)
-	return _u
-}
-
-// SetNillableSetBy sets the "set_by" field if the given value is not nil.
-func (_u *OrganizationHoldUpdate) SetNillableSetBy(v *string) *OrganizationHoldUpdate {
-	if v != nil {
-		_u.SetSetBy(*v)
-	}
 	return _u
 }
 
@@ -277,39 +229,15 @@ func (_u *OrganizationHoldUpdateOne) SetReasonCode(v string) *OrganizationHoldUp
 	return _u
 }
 
-// SetNillableReasonCode sets the "reason_code" field if the given value is not nil.
-func (_u *OrganizationHoldUpdateOne) SetNillableReasonCode(v *string) *OrganizationHoldUpdateOne {
-	if v != nil {
-		_u.SetReasonCode(*v)
-	}
-	return _u
-}
-
 // SetMessage sets the "message" field.
 func (_u *OrganizationHoldUpdateOne) SetMessage(v string) *OrganizationHoldUpdateOne {
 	_u.mutation.SetMessage(v)
 	return _u
 }
 
-// SetNillableMessage sets the "message" field if the given value is not nil.
-func (_u *OrganizationHoldUpdateOne) SetNillableMessage(v *string) *OrganizationHoldUpdateOne {
-	if v != nil {
-		_u.SetMessage(*v)
-	}
-	return _u
-}
-
 // SetActionURL sets the "action_url" field.
 func (_u *OrganizationHoldUpdateOne) SetActionURL(v string) *OrganizationHoldUpdateOne {
 	_u.mutation.SetActionURL(v)
-	return _u
-}
-
-// SetNillableActionURL sets the "action_url" field if the given value is not nil.
-func (_u *OrganizationHoldUpdateOne) SetNillableActionURL(v *string) *OrganizationHoldUpdateOne {
-	if v != nil {
-		_u.SetActionURL(*v)
-	}
 	return _u
 }
 
@@ -325,14 +253,6 @@ func (_u *OrganizationHoldUpdateOne) SetReactivatedAt(v time.Time) *Organization
 	return _u
 }
 
-// SetNillableReactivatedAt sets the "reactivated_at" field if the given value is not nil.
-func (_u *OrganizationHoldUpdateOne) SetNillableReactivatedAt(v *time.Time) *OrganizationHoldUpdateOne {
-	if v != nil {
-		_u.SetReactivatedAt(*v)
-	}
-	return _u
-}
-
 // ClearReactivatedAt clears the value of the "reactivated_at" field.
 func (_u *OrganizationHoldUpdateOne) ClearReactivatedAt() *OrganizationHoldUpdateOne {
 	_u.mutation.ClearReactivatedAt()
@@ -345,25 +265,9 @@ func (_u *OrganizationHoldUpdateOne) SetExpiresAt(v time.Time) *OrganizationHold
 	return _u
 }
 
-// SetNillableExpiresAt sets the "expires_at" field if the given value is not nil.
-func (_u *OrganizationHoldUpdateOne) SetNillableExpiresAt(v *time.Time) *OrganizationHoldUpdateOne {
-	if v != nil {
-		_u.SetExpiresAt(*v)
-	}
-	return _u
-}
-
 // SetSetBy sets the "set_by" field.
 func (_u *OrganizationHoldUpdateOne) SetSetBy(v string) *OrganizationHoldUpdateOne {
 	_u.mutation.SetSetBy(v)
-	return _u
-}
-
-// SetNillableSetBy sets the "set_by" field if the given value is not nil.
-func (_u *OrganizationHoldUpdateOne) SetNillableSetBy(v *string) *OrganizationHoldUpdateOne {
-	if v != nil {
-		_u.SetSetBy(*v)
-	}
 	return _u
 }
 

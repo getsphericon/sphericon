@@ -42,14 +42,6 @@ func (_u *OnsiteFormDailyFiguresUpdate) SetViews(v int64) *OnsiteFormDailyFigure
 	return _u
 }
 
-// SetNillableViews sets the "views" field if the given value is not nil.
-func (_u *OnsiteFormDailyFiguresUpdate) SetNillableViews(v *int64) *OnsiteFormDailyFiguresUpdate {
-	if v != nil {
-		_u.SetViews(*v)
-	}
-	return _u
-}
-
 // AddViews adds value to the "views" field.
 func (_u *OnsiteFormDailyFiguresUpdate) AddViews(v int64) *OnsiteFormDailyFiguresUpdate {
 	_u.mutation.AddViews(v)
@@ -60,14 +52,6 @@ func (_u *OnsiteFormDailyFiguresUpdate) AddViews(v int64) *OnsiteFormDailyFigure
 func (_u *OnsiteFormDailyFiguresUpdate) SetCloses(v int64) *OnsiteFormDailyFiguresUpdate {
 	_u.mutation.ResetCloses()
 	_u.mutation.SetCloses(v)
-	return _u
-}
-
-// SetNillableCloses sets the "closes" field if the given value is not nil.
-func (_u *OnsiteFormDailyFiguresUpdate) SetNillableCloses(v *int64) *OnsiteFormDailyFiguresUpdate {
-	if v != nil {
-		_u.SetCloses(*v)
-	}
 	return _u
 }
 
@@ -84,14 +68,6 @@ func (_u *OnsiteFormDailyFiguresUpdate) SetClicks(v int64) *OnsiteFormDailyFigur
 	return _u
 }
 
-// SetNillableClicks sets the "clicks" field if the given value is not nil.
-func (_u *OnsiteFormDailyFiguresUpdate) SetNillableClicks(v *int64) *OnsiteFormDailyFiguresUpdate {
-	if v != nil {
-		_u.SetClicks(*v)
-	}
-	return _u
-}
-
 // AddClicks adds value to the "clicks" field.
 func (_u *OnsiteFormDailyFiguresUpdate) AddClicks(v int64) *OnsiteFormDailyFiguresUpdate {
 	_u.mutation.AddClicks(v)
@@ -102,14 +78,6 @@ func (_u *OnsiteFormDailyFiguresUpdate) AddClicks(v int64) *OnsiteFormDailyFigur
 func (_u *OnsiteFormDailyFiguresUpdate) SetSubmits(v int64) *OnsiteFormDailyFiguresUpdate {
 	_u.mutation.ResetSubmits()
 	_u.mutation.SetSubmits(v)
-	return _u
-}
-
-// SetNillableSubmits sets the "submits" field if the given value is not nil.
-func (_u *OnsiteFormDailyFiguresUpdate) SetNillableSubmits(v *int64) *OnsiteFormDailyFiguresUpdate {
-	if v != nil {
-		_u.SetSubmits(*v)
-	}
 	return _u
 }
 
@@ -126,14 +94,6 @@ func (_u *OnsiteFormDailyFiguresUpdate) SetNewContacts(v int64) *OnsiteFormDaily
 	return _u
 }
 
-// SetNillableNewContacts sets the "new_contacts" field if the given value is not nil.
-func (_u *OnsiteFormDailyFiguresUpdate) SetNillableNewContacts(v *int64) *OnsiteFormDailyFiguresUpdate {
-	if v != nil {
-		_u.SetNewContacts(*v)
-	}
-	return _u
-}
-
 // AddNewContacts adds value to the "new_contacts" field.
 func (_u *OnsiteFormDailyFiguresUpdate) AddNewContacts(v int64) *OnsiteFormDailyFiguresUpdate {
 	_u.mutation.AddNewContacts(v)
@@ -147,14 +107,6 @@ func (_u *OnsiteFormDailyFiguresUpdate) SetEmailConfirmations(v int64) *OnsiteFo
 	return _u
 }
 
-// SetNillableEmailConfirmations sets the "email_confirmations" field if the given value is not nil.
-func (_u *OnsiteFormDailyFiguresUpdate) SetNillableEmailConfirmations(v *int64) *OnsiteFormDailyFiguresUpdate {
-	if v != nil {
-		_u.SetEmailConfirmations(*v)
-	}
-	return _u
-}
-
 // AddEmailConfirmations adds value to the "email_confirmations" field.
 func (_u *OnsiteFormDailyFiguresUpdate) AddEmailConfirmations(v int64) *OnsiteFormDailyFiguresUpdate {
 	_u.mutation.AddEmailConfirmations(v)
@@ -165,14 +117,6 @@ func (_u *OnsiteFormDailyFiguresUpdate) AddEmailConfirmations(v int64) *OnsiteFo
 func (_u *OnsiteFormDailyFiguresUpdate) SetSpam(v int64) *OnsiteFormDailyFiguresUpdate {
 	_u.mutation.ResetSpam()
 	_u.mutation.SetSpam(v)
-	return _u
-}
-
-// SetNillableSpam sets the "spam" field if the given value is not nil.
-func (_u *OnsiteFormDailyFiguresUpdate) SetNillableSpam(v *int64) *OnsiteFormDailyFiguresUpdate {
-	if v != nil {
-		_u.SetSpam(*v)
-	}
 	return _u
 }
 
@@ -370,14 +314,6 @@ func (_u *OnsiteFormDailyFiguresUpdateOne) SetViews(v int64) *OnsiteFormDailyFig
 	return _u
 }
 
-// SetNillableViews sets the "views" field if the given value is not nil.
-func (_u *OnsiteFormDailyFiguresUpdateOne) SetNillableViews(v *int64) *OnsiteFormDailyFiguresUpdateOne {
-	if v != nil {
-		_u.SetViews(*v)
-	}
-	return _u
-}
-
 // AddViews adds value to the "views" field.
 func (_u *OnsiteFormDailyFiguresUpdateOne) AddViews(v int64) *OnsiteFormDailyFiguresUpdateOne {
 	_u.mutation.AddViews(v)
@@ -388,14 +324,6 @@ func (_u *OnsiteFormDailyFiguresUpdateOne) AddViews(v int64) *OnsiteFormDailyFig
 func (_u *OnsiteFormDailyFiguresUpdateOne) SetCloses(v int64) *OnsiteFormDailyFiguresUpdateOne {
 	_u.mutation.ResetCloses()
 	_u.mutation.SetCloses(v)
-	return _u
-}
-
-// SetNillableCloses sets the "closes" field if the given value is not nil.
-func (_u *OnsiteFormDailyFiguresUpdateOne) SetNillableCloses(v *int64) *OnsiteFormDailyFiguresUpdateOne {
-	if v != nil {
-		_u.SetCloses(*v)
-	}
 	return _u
 }
 
@@ -412,14 +340,6 @@ func (_u *OnsiteFormDailyFiguresUpdateOne) SetClicks(v int64) *OnsiteFormDailyFi
 	return _u
 }
 
-// SetNillableClicks sets the "clicks" field if the given value is not nil.
-func (_u *OnsiteFormDailyFiguresUpdateOne) SetNillableClicks(v *int64) *OnsiteFormDailyFiguresUpdateOne {
-	if v != nil {
-		_u.SetClicks(*v)
-	}
-	return _u
-}
-
 // AddClicks adds value to the "clicks" field.
 func (_u *OnsiteFormDailyFiguresUpdateOne) AddClicks(v int64) *OnsiteFormDailyFiguresUpdateOne {
 	_u.mutation.AddClicks(v)
@@ -430,14 +350,6 @@ func (_u *OnsiteFormDailyFiguresUpdateOne) AddClicks(v int64) *OnsiteFormDailyFi
 func (_u *OnsiteFormDailyFiguresUpdateOne) SetSubmits(v int64) *OnsiteFormDailyFiguresUpdateOne {
 	_u.mutation.ResetSubmits()
 	_u.mutation.SetSubmits(v)
-	return _u
-}
-
-// SetNillableSubmits sets the "submits" field if the given value is not nil.
-func (_u *OnsiteFormDailyFiguresUpdateOne) SetNillableSubmits(v *int64) *OnsiteFormDailyFiguresUpdateOne {
-	if v != nil {
-		_u.SetSubmits(*v)
-	}
 	return _u
 }
 
@@ -454,14 +366,6 @@ func (_u *OnsiteFormDailyFiguresUpdateOne) SetNewContacts(v int64) *OnsiteFormDa
 	return _u
 }
 
-// SetNillableNewContacts sets the "new_contacts" field if the given value is not nil.
-func (_u *OnsiteFormDailyFiguresUpdateOne) SetNillableNewContacts(v *int64) *OnsiteFormDailyFiguresUpdateOne {
-	if v != nil {
-		_u.SetNewContacts(*v)
-	}
-	return _u
-}
-
 // AddNewContacts adds value to the "new_contacts" field.
 func (_u *OnsiteFormDailyFiguresUpdateOne) AddNewContacts(v int64) *OnsiteFormDailyFiguresUpdateOne {
 	_u.mutation.AddNewContacts(v)
@@ -475,14 +379,6 @@ func (_u *OnsiteFormDailyFiguresUpdateOne) SetEmailConfirmations(v int64) *Onsit
 	return _u
 }
 
-// SetNillableEmailConfirmations sets the "email_confirmations" field if the given value is not nil.
-func (_u *OnsiteFormDailyFiguresUpdateOne) SetNillableEmailConfirmations(v *int64) *OnsiteFormDailyFiguresUpdateOne {
-	if v != nil {
-		_u.SetEmailConfirmations(*v)
-	}
-	return _u
-}
-
 // AddEmailConfirmations adds value to the "email_confirmations" field.
 func (_u *OnsiteFormDailyFiguresUpdateOne) AddEmailConfirmations(v int64) *OnsiteFormDailyFiguresUpdateOne {
 	_u.mutation.AddEmailConfirmations(v)
@@ -493,14 +389,6 @@ func (_u *OnsiteFormDailyFiguresUpdateOne) AddEmailConfirmations(v int64) *Onsit
 func (_u *OnsiteFormDailyFiguresUpdateOne) SetSpam(v int64) *OnsiteFormDailyFiguresUpdateOne {
 	_u.mutation.ResetSpam()
 	_u.mutation.SetSpam(v)
-	return _u
-}
-
-// SetNillableSpam sets the "spam" field if the given value is not nil.
-func (_u *OnsiteFormDailyFiguresUpdateOne) SetNillableSpam(v *int64) *OnsiteFormDailyFiguresUpdateOne {
-	if v != nil {
-		_u.SetSpam(*v)
-	}
 	return _u
 }
 

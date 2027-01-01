@@ -42,25 +42,9 @@ func (_u *OAuthRefreshTokenUpdate) SetExpiresAt(v time.Time) *OAuthRefreshTokenU
 	return _u
 }
 
-// SetNillableExpiresAt sets the "expires_at" field if the given value is not nil.
-func (_u *OAuthRefreshTokenUpdate) SetNillableExpiresAt(v *time.Time) *OAuthRefreshTokenUpdate {
-	if v != nil {
-		_u.SetExpiresAt(*v)
-	}
-	return _u
-}
-
 // SetUsedAt sets the "used_at" field.
 func (_u *OAuthRefreshTokenUpdate) SetUsedAt(v time.Time) *OAuthRefreshTokenUpdate {
 	_u.mutation.SetUsedAt(v)
-	return _u
-}
-
-// SetNillableUsedAt sets the "used_at" field if the given value is not nil.
-func (_u *OAuthRefreshTokenUpdate) SetNillableUsedAt(v *time.Time) *OAuthRefreshTokenUpdate {
-	if v != nil {
-		_u.SetUsedAt(*v)
-	}
 	return _u
 }
 
@@ -73,14 +57,6 @@ func (_u *OAuthRefreshTokenUpdate) ClearUsedAt() *OAuthRefreshTokenUpdate {
 // SetAPITokenID sets the "api_token_id" field.
 func (_u *OAuthRefreshTokenUpdate) SetAPITokenID(v int64) *OAuthRefreshTokenUpdate {
 	_u.mutation.SetAPITokenID(v)
-	return _u
-}
-
-// SetNillableAPITokenID sets the "api_token_id" field if the given value is not nil.
-func (_u *OAuthRefreshTokenUpdate) SetNillableAPITokenID(v *int64) *OAuthRefreshTokenUpdate {
-	if v != nil {
-		_u.SetAPITokenID(*v)
-	}
 	return _u
 }
 
@@ -237,25 +213,9 @@ func (_u *OAuthRefreshTokenUpdateOne) SetExpiresAt(v time.Time) *OAuthRefreshTok
 	return _u
 }
 
-// SetNillableExpiresAt sets the "expires_at" field if the given value is not nil.
-func (_u *OAuthRefreshTokenUpdateOne) SetNillableExpiresAt(v *time.Time) *OAuthRefreshTokenUpdateOne {
-	if v != nil {
-		_u.SetExpiresAt(*v)
-	}
-	return _u
-}
-
 // SetUsedAt sets the "used_at" field.
 func (_u *OAuthRefreshTokenUpdateOne) SetUsedAt(v time.Time) *OAuthRefreshTokenUpdateOne {
 	_u.mutation.SetUsedAt(v)
-	return _u
-}
-
-// SetNillableUsedAt sets the "used_at" field if the given value is not nil.
-func (_u *OAuthRefreshTokenUpdateOne) SetNillableUsedAt(v *time.Time) *OAuthRefreshTokenUpdateOne {
-	if v != nil {
-		_u.SetUsedAt(*v)
-	}
 	return _u
 }
 
@@ -268,14 +228,6 @@ func (_u *OAuthRefreshTokenUpdateOne) ClearUsedAt() *OAuthRefreshTokenUpdateOne 
 // SetAPITokenID sets the "api_token_id" field.
 func (_u *OAuthRefreshTokenUpdateOne) SetAPITokenID(v int64) *OAuthRefreshTokenUpdateOne {
 	_u.mutation.SetAPITokenID(v)
-	return _u
-}
-
-// SetNillableAPITokenID sets the "api_token_id" field if the given value is not nil.
-func (_u *OAuthRefreshTokenUpdateOne) SetNillableAPITokenID(v *int64) *OAuthRefreshTokenUpdateOne {
-	if v != nil {
-		_u.SetAPITokenID(*v)
-	}
 	return _u
 }
 

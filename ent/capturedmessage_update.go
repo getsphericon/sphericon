@@ -42,14 +42,6 @@ func (_u *CapturedMessageUpdate) SetOutboundMessageID(v int64) *CapturedMessageU
 	return _u
 }
 
-// SetNillableOutboundMessageID sets the "outbound_message_id" field if the given value is not nil.
-func (_u *CapturedMessageUpdate) SetNillableOutboundMessageID(v *int64) *CapturedMessageUpdate {
-	if v != nil {
-		_u.SetOutboundMessageID(*v)
-	}
-	return _u
-}
-
 // ClearOutboundMessageID clears the value of the "outbound_message_id" field.
 func (_u *CapturedMessageUpdate) ClearOutboundMessageID() *CapturedMessageUpdate {
 	_u.mutation.ClearOutboundMessageID()
@@ -206,14 +198,6 @@ func (_u *CapturedMessageUpdateOne) SetUpdatedAt(v time.Time) *CapturedMessageUp
 // SetOutboundMessageID sets the "outbound_message_id" field.
 func (_u *CapturedMessageUpdateOne) SetOutboundMessageID(v int64) *CapturedMessageUpdateOne {
 	_u.mutation.SetOutboundMessageID(v)
-	return _u
-}
-
-// SetNillableOutboundMessageID sets the "outbound_message_id" field if the given value is not nil.
-func (_u *CapturedMessageUpdateOne) SetNillableOutboundMessageID(v *int64) *CapturedMessageUpdateOne {
-	if v != nil {
-		_u.SetOutboundMessageID(*v)
-	}
 	return _u
 }
 

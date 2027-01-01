@@ -45,25 +45,9 @@ func (_u *OnsiteFormVersionUpdate) SetOnsiteFormID(v int64) *OnsiteFormVersionUp
 	return _u
 }
 
-// SetNillableOnsiteFormID sets the "onsite_form_id" field if the given value is not nil.
-func (_u *OnsiteFormVersionUpdate) SetNillableOnsiteFormID(v *int64) *OnsiteFormVersionUpdate {
-	if v != nil {
-		_u.SetOnsiteFormID(*v)
-	}
-	return _u
-}
-
 // SetPublicationState sets the "publication_state" field.
 func (_u *OnsiteFormVersionUpdate) SetPublicationState(v definitionstate.PublicationState) *OnsiteFormVersionUpdate {
 	_u.mutation.SetPublicationState(v)
-	return _u
-}
-
-// SetNillablePublicationState sets the "publication_state" field if the given value is not nil.
-func (_u *OnsiteFormVersionUpdate) SetNillablePublicationState(v *definitionstate.PublicationState) *OnsiteFormVersionUpdate {
-	if v != nil {
-		_u.SetPublicationState(*v)
-	}
 	return _u
 }
 
@@ -73,39 +57,15 @@ func (_u *OnsiteFormVersionUpdate) SetContent(v onsiteformdef.Content) *OnsiteFo
 	return _u
 }
 
-// SetNillableContent sets the "content" field if the given value is not nil.
-func (_u *OnsiteFormVersionUpdate) SetNillableContent(v *onsiteformdef.Content) *OnsiteFormVersionUpdate {
-	if v != nil {
-		_u.SetContent(*v)
-	}
-	return _u
-}
-
 // SetDisplayRules sets the "display_rules" field.
 func (_u *OnsiteFormVersionUpdate) SetDisplayRules(v onsiteformdef.Rules) *OnsiteFormVersionUpdate {
 	_u.mutation.SetDisplayRules(v)
 	return _u
 }
 
-// SetNillableDisplayRules sets the "display_rules" field if the given value is not nil.
-func (_u *OnsiteFormVersionUpdate) SetNillableDisplayRules(v *onsiteformdef.Rules) *OnsiteFormVersionUpdate {
-	if v != nil {
-		_u.SetDisplayRules(*v)
-	}
-	return _u
-}
-
 // SetPublishedAt sets the "published_at" field.
 func (_u *OnsiteFormVersionUpdate) SetPublishedAt(v time.Time) *OnsiteFormVersionUpdate {
 	_u.mutation.SetPublishedAt(v)
-	return _u
-}
-
-// SetNillablePublishedAt sets the "published_at" field if the given value is not nil.
-func (_u *OnsiteFormVersionUpdate) SetNillablePublishedAt(v *time.Time) *OnsiteFormVersionUpdate {
-	if v != nil {
-		_u.SetPublishedAt(*v)
-	}
 	return _u
 }
 
@@ -121,14 +81,6 @@ func (_u *OnsiteFormVersionUpdate) SetCompletionDeadline(v time.Time) *OnsiteFor
 	return _u
 }
 
-// SetNillableCompletionDeadline sets the "completion_deadline" field if the given value is not nil.
-func (_u *OnsiteFormVersionUpdate) SetNillableCompletionDeadline(v *time.Time) *OnsiteFormVersionUpdate {
-	if v != nil {
-		_u.SetCompletionDeadline(*v)
-	}
-	return _u
-}
-
 // ClearCompletionDeadline clears the value of the "completion_deadline" field.
 func (_u *OnsiteFormVersionUpdate) ClearCompletionDeadline() *OnsiteFormVersionUpdate {
 	_u.mutation.ClearCompletionDeadline()
@@ -141,25 +93,9 @@ func (_u *OnsiteFormVersionUpdate) SetAudience(v onsiteformdef.Audience) *Onsite
 	return _u
 }
 
-// SetNillableAudience sets the "audience" field if the given value is not nil.
-func (_u *OnsiteFormVersionUpdate) SetNillableAudience(v *onsiteformdef.Audience) *OnsiteFormVersionUpdate {
-	if v != nil {
-		_u.SetAudience(*v)
-	}
-	return _u
-}
-
 // SetSegmentID sets the "segment_id" field.
 func (_u *OnsiteFormVersionUpdate) SetSegmentID(v int64) *OnsiteFormVersionUpdate {
 	_u.mutation.SetSegmentID(v)
-	return _u
-}
-
-// SetNillableSegmentID sets the "segment_id" field if the given value is not nil.
-func (_u *OnsiteFormVersionUpdate) SetNillableSegmentID(v *int64) *OnsiteFormVersionUpdate {
-	if v != nil {
-		_u.SetSegmentID(*v)
-	}
 	return _u
 }
 
@@ -173,14 +109,6 @@ func (_u *OnsiteFormVersionUpdate) ClearSegmentID() *OnsiteFormVersionUpdate {
 func (_u *OnsiteFormVersionUpdate) SetSegmentVersion(v int64) *OnsiteFormVersionUpdate {
 	_u.mutation.ResetSegmentVersion()
 	_u.mutation.SetSegmentVersion(v)
-	return _u
-}
-
-// SetNillableSegmentVersion sets the "segment_version" field if the given value is not nil.
-func (_u *OnsiteFormVersionUpdate) SetNillableSegmentVersion(v *int64) *OnsiteFormVersionUpdate {
-	if v != nil {
-		_u.SetSegmentVersion(*v)
-	}
 	return _u
 }
 
@@ -431,25 +359,9 @@ func (_u *OnsiteFormVersionUpdateOne) SetOnsiteFormID(v int64) *OnsiteFormVersio
 	return _u
 }
 
-// SetNillableOnsiteFormID sets the "onsite_form_id" field if the given value is not nil.
-func (_u *OnsiteFormVersionUpdateOne) SetNillableOnsiteFormID(v *int64) *OnsiteFormVersionUpdateOne {
-	if v != nil {
-		_u.SetOnsiteFormID(*v)
-	}
-	return _u
-}
-
 // SetPublicationState sets the "publication_state" field.
 func (_u *OnsiteFormVersionUpdateOne) SetPublicationState(v definitionstate.PublicationState) *OnsiteFormVersionUpdateOne {
 	_u.mutation.SetPublicationState(v)
-	return _u
-}
-
-// SetNillablePublicationState sets the "publication_state" field if the given value is not nil.
-func (_u *OnsiteFormVersionUpdateOne) SetNillablePublicationState(v *definitionstate.PublicationState) *OnsiteFormVersionUpdateOne {
-	if v != nil {
-		_u.SetPublicationState(*v)
-	}
 	return _u
 }
 
@@ -459,39 +371,15 @@ func (_u *OnsiteFormVersionUpdateOne) SetContent(v onsiteformdef.Content) *Onsit
 	return _u
 }
 
-// SetNillableContent sets the "content" field if the given value is not nil.
-func (_u *OnsiteFormVersionUpdateOne) SetNillableContent(v *onsiteformdef.Content) *OnsiteFormVersionUpdateOne {
-	if v != nil {
-		_u.SetContent(*v)
-	}
-	return _u
-}
-
 // SetDisplayRules sets the "display_rules" field.
 func (_u *OnsiteFormVersionUpdateOne) SetDisplayRules(v onsiteformdef.Rules) *OnsiteFormVersionUpdateOne {
 	_u.mutation.SetDisplayRules(v)
 	return _u
 }
 
-// SetNillableDisplayRules sets the "display_rules" field if the given value is not nil.
-func (_u *OnsiteFormVersionUpdateOne) SetNillableDisplayRules(v *onsiteformdef.Rules) *OnsiteFormVersionUpdateOne {
-	if v != nil {
-		_u.SetDisplayRules(*v)
-	}
-	return _u
-}
-
 // SetPublishedAt sets the "published_at" field.
 func (_u *OnsiteFormVersionUpdateOne) SetPublishedAt(v time.Time) *OnsiteFormVersionUpdateOne {
 	_u.mutation.SetPublishedAt(v)
-	return _u
-}
-
-// SetNillablePublishedAt sets the "published_at" field if the given value is not nil.
-func (_u *OnsiteFormVersionUpdateOne) SetNillablePublishedAt(v *time.Time) *OnsiteFormVersionUpdateOne {
-	if v != nil {
-		_u.SetPublishedAt(*v)
-	}
 	return _u
 }
 
@@ -507,14 +395,6 @@ func (_u *OnsiteFormVersionUpdateOne) SetCompletionDeadline(v time.Time) *Onsite
 	return _u
 }
 
-// SetNillableCompletionDeadline sets the "completion_deadline" field if the given value is not nil.
-func (_u *OnsiteFormVersionUpdateOne) SetNillableCompletionDeadline(v *time.Time) *OnsiteFormVersionUpdateOne {
-	if v != nil {
-		_u.SetCompletionDeadline(*v)
-	}
-	return _u
-}
-
 // ClearCompletionDeadline clears the value of the "completion_deadline" field.
 func (_u *OnsiteFormVersionUpdateOne) ClearCompletionDeadline() *OnsiteFormVersionUpdateOne {
 	_u.mutation.ClearCompletionDeadline()
@@ -527,25 +407,9 @@ func (_u *OnsiteFormVersionUpdateOne) SetAudience(v onsiteformdef.Audience) *Ons
 	return _u
 }
 
-// SetNillableAudience sets the "audience" field if the given value is not nil.
-func (_u *OnsiteFormVersionUpdateOne) SetNillableAudience(v *onsiteformdef.Audience) *OnsiteFormVersionUpdateOne {
-	if v != nil {
-		_u.SetAudience(*v)
-	}
-	return _u
-}
-
 // SetSegmentID sets the "segment_id" field.
 func (_u *OnsiteFormVersionUpdateOne) SetSegmentID(v int64) *OnsiteFormVersionUpdateOne {
 	_u.mutation.SetSegmentID(v)
-	return _u
-}
-
-// SetNillableSegmentID sets the "segment_id" field if the given value is not nil.
-func (_u *OnsiteFormVersionUpdateOne) SetNillableSegmentID(v *int64) *OnsiteFormVersionUpdateOne {
-	if v != nil {
-		_u.SetSegmentID(*v)
-	}
 	return _u
 }
 
@@ -559,14 +423,6 @@ func (_u *OnsiteFormVersionUpdateOne) ClearSegmentID() *OnsiteFormVersionUpdateO
 func (_u *OnsiteFormVersionUpdateOne) SetSegmentVersion(v int64) *OnsiteFormVersionUpdateOne {
 	_u.mutation.ResetSegmentVersion()
 	_u.mutation.SetSegmentVersion(v)
-	return _u
-}
-
-// SetNillableSegmentVersion sets the "segment_version" field if the given value is not nil.
-func (_u *OnsiteFormVersionUpdateOne) SetNillableSegmentVersion(v *int64) *OnsiteFormVersionUpdateOne {
-	if v != nil {
-		_u.SetSegmentVersion(*v)
-	}
 	return _u
 }
 

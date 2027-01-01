@@ -44,14 +44,6 @@ func (_u *RuleUpdate) SetDiscardedAt(v time.Time) *RuleUpdate {
 	return _u
 }
 
-// SetNillableDiscardedAt sets the "discarded_at" field if the given value is not nil.
-func (_u *RuleUpdate) SetNillableDiscardedAt(v *time.Time) *RuleUpdate {
-	if v != nil {
-		_u.SetDiscardedAt(*v)
-	}
-	return _u
-}
-
 // ClearDiscardedAt clears the value of the "discarded_at" field.
 func (_u *RuleUpdate) ClearDiscardedAt() *RuleUpdate {
 	_u.mutation.ClearDiscardedAt()
@@ -64,25 +56,9 @@ func (_u *RuleUpdate) SetActivityState(v definitionstate.ActivityState) *RuleUpd
 	return _u
 }
 
-// SetNillableActivityState sets the "activity_state" field if the given value is not nil.
-func (_u *RuleUpdate) SetNillableActivityState(v *definitionstate.ActivityState) *RuleUpdate {
-	if v != nil {
-		_u.SetActivityState(*v)
-	}
-	return _u
-}
-
 // SetActivatedAt sets the "activated_at" field.
 func (_u *RuleUpdate) SetActivatedAt(v time.Time) *RuleUpdate {
 	_u.mutation.SetActivatedAt(v)
-	return _u
-}
-
-// SetNillableActivatedAt sets the "activated_at" field if the given value is not nil.
-func (_u *RuleUpdate) SetNillableActivatedAt(v *time.Time) *RuleUpdate {
-	if v != nil {
-		_u.SetActivatedAt(*v)
-	}
 	return _u
 }
 
@@ -99,14 +75,6 @@ func (_u *RuleUpdate) SetRevision(v int64) *RuleUpdate {
 	return _u
 }
 
-// SetNillableRevision sets the "revision" field if the given value is not nil.
-func (_u *RuleUpdate) SetNillableRevision(v *int64) *RuleUpdate {
-	if v != nil {
-		_u.SetRevision(*v)
-	}
-	return _u
-}
-
 // AddRevision adds value to the "revision" field.
 func (_u *RuleUpdate) AddRevision(v int64) *RuleUpdate {
 	_u.mutation.AddRevision(v)
@@ -116,14 +84,6 @@ func (_u *RuleUpdate) AddRevision(v int64) *RuleUpdate {
 // SetName sets the "name" field.
 func (_u *RuleUpdate) SetName(v string) *RuleUpdate {
 	_u.mutation.SetName(v)
-	return _u
-}
-
-// SetNillableName sets the "name" field if the given value is not nil.
-func (_u *RuleUpdate) SetNillableName(v *string) *RuleUpdate {
-	if v != nil {
-		_u.SetName(*v)
-	}
 	return _u
 }
 
@@ -432,14 +392,6 @@ func (_u *RuleUpdateOne) SetDiscardedAt(v time.Time) *RuleUpdateOne {
 	return _u
 }
 
-// SetNillableDiscardedAt sets the "discarded_at" field if the given value is not nil.
-func (_u *RuleUpdateOne) SetNillableDiscardedAt(v *time.Time) *RuleUpdateOne {
-	if v != nil {
-		_u.SetDiscardedAt(*v)
-	}
-	return _u
-}
-
 // ClearDiscardedAt clears the value of the "discarded_at" field.
 func (_u *RuleUpdateOne) ClearDiscardedAt() *RuleUpdateOne {
 	_u.mutation.ClearDiscardedAt()
@@ -452,25 +404,9 @@ func (_u *RuleUpdateOne) SetActivityState(v definitionstate.ActivityState) *Rule
 	return _u
 }
 
-// SetNillableActivityState sets the "activity_state" field if the given value is not nil.
-func (_u *RuleUpdateOne) SetNillableActivityState(v *definitionstate.ActivityState) *RuleUpdateOne {
-	if v != nil {
-		_u.SetActivityState(*v)
-	}
-	return _u
-}
-
 // SetActivatedAt sets the "activated_at" field.
 func (_u *RuleUpdateOne) SetActivatedAt(v time.Time) *RuleUpdateOne {
 	_u.mutation.SetActivatedAt(v)
-	return _u
-}
-
-// SetNillableActivatedAt sets the "activated_at" field if the given value is not nil.
-func (_u *RuleUpdateOne) SetNillableActivatedAt(v *time.Time) *RuleUpdateOne {
-	if v != nil {
-		_u.SetActivatedAt(*v)
-	}
 	return _u
 }
 
@@ -487,14 +423,6 @@ func (_u *RuleUpdateOne) SetRevision(v int64) *RuleUpdateOne {
 	return _u
 }
 
-// SetNillableRevision sets the "revision" field if the given value is not nil.
-func (_u *RuleUpdateOne) SetNillableRevision(v *int64) *RuleUpdateOne {
-	if v != nil {
-		_u.SetRevision(*v)
-	}
-	return _u
-}
-
 // AddRevision adds value to the "revision" field.
 func (_u *RuleUpdateOne) AddRevision(v int64) *RuleUpdateOne {
 	_u.mutation.AddRevision(v)
@@ -504,14 +432,6 @@ func (_u *RuleUpdateOne) AddRevision(v int64) *RuleUpdateOne {
 // SetName sets the "name" field.
 func (_u *RuleUpdateOne) SetName(v string) *RuleUpdateOne {
 	_u.mutation.SetName(v)
-	return _u
-}
-
-// SetNillableName sets the "name" field if the given value is not nil.
-func (_u *RuleUpdateOne) SetNillableName(v *string) *RuleUpdateOne {
-	if v != nil {
-		_u.SetName(*v)
-	}
 	return _u
 }
 

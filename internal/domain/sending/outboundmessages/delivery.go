@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/kernel/optional"
+
 	"entgo.io/ent/dialect/sql"
 	"github.com/samber/lo"
 
@@ -211,7 +213,8 @@ func (m *Messages) StampFinal(ctx context.Context, s *ent.Scoped, id int64, in S
 		if result == ResultDelivered {
 			u.SetDeliveredAt(at)
 		} else {
-			u.SetUndeliveredAt(at).SetNillableUndeliveredCode(lo.EmptyableToPtr(code))
+			u.SetUndeliveredAt(at)
+			optional.Set(lo.EmptyableToPtr(code), u.SetUndeliveredCode)
 			if in.ContentRefused {
 				u.Where(outboundmessage.ContentRefusedAtIsNil()).SetContentRefusedAt(at)
 			}

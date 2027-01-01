@@ -43,14 +43,6 @@ func (_u *WebhookEndpointHealthUpdate) SetConsecutiveFailures(v int) *WebhookEnd
 	return _u
 }
 
-// SetNillableConsecutiveFailures sets the "consecutive_failures" field if the given value is not nil.
-func (_u *WebhookEndpointHealthUpdate) SetNillableConsecutiveFailures(v *int) *WebhookEndpointHealthUpdate {
-	if v != nil {
-		_u.SetConsecutiveFailures(*v)
-	}
-	return _u
-}
-
 // AddConsecutiveFailures adds value to the "consecutive_failures" field.
 func (_u *WebhookEndpointHealthUpdate) AddConsecutiveFailures(v int) *WebhookEndpointHealthUpdate {
 	_u.mutation.AddConsecutiveFailures(v)
@@ -69,14 +61,6 @@ func (_u *WebhookEndpointHealthUpdate) SetFailingSince(v time.Time) *WebhookEndp
 	return _u
 }
 
-// SetNillableFailingSince sets the "failing_since" field if the given value is not nil.
-func (_u *WebhookEndpointHealthUpdate) SetNillableFailingSince(v *time.Time) *WebhookEndpointHealthUpdate {
-	if v != nil {
-		_u.SetFailingSince(*v)
-	}
-	return _u
-}
-
 // ClearFailingSince clears the value of the "failing_since" field.
 func (_u *WebhookEndpointHealthUpdate) ClearFailingSince() *WebhookEndpointHealthUpdate {
 	_u.mutation.ClearFailingSince()
@@ -86,14 +70,6 @@ func (_u *WebhookEndpointHealthUpdate) ClearFailingSince() *WebhookEndpointHealt
 // SetLastErrorKind sets the "last_error_kind" field.
 func (_u *WebhookEndpointHealthUpdate) SetLastErrorKind(v webhookerror.Kind) *WebhookEndpointHealthUpdate {
 	_u.mutation.SetLastErrorKind(v)
-	return _u
-}
-
-// SetNillableLastErrorKind sets the "last_error_kind" field if the given value is not nil.
-func (_u *WebhookEndpointHealthUpdate) SetNillableLastErrorKind(v *webhookerror.Kind) *WebhookEndpointHealthUpdate {
-	if v != nil {
-		_u.SetLastErrorKind(*v)
-	}
 	return _u
 }
 
@@ -107,14 +83,6 @@ func (_u *WebhookEndpointHealthUpdate) ClearLastErrorKind() *WebhookEndpointHeal
 func (_u *WebhookEndpointHealthUpdate) SetLastErrorStatus(v int) *WebhookEndpointHealthUpdate {
 	_u.mutation.ResetLastErrorStatus()
 	_u.mutation.SetLastErrorStatus(v)
-	return _u
-}
-
-// SetNillableLastErrorStatus sets the "last_error_status" field if the given value is not nil.
-func (_u *WebhookEndpointHealthUpdate) SetNillableLastErrorStatus(v *int) *WebhookEndpointHealthUpdate {
-	if v != nil {
-		_u.SetLastErrorStatus(*v)
-	}
 	return _u
 }
 
@@ -136,14 +104,6 @@ func (_u *WebhookEndpointHealthUpdate) SetLastFailureAt(v time.Time) *WebhookEnd
 	return _u
 }
 
-// SetNillableLastFailureAt sets the "last_failure_at" field if the given value is not nil.
-func (_u *WebhookEndpointHealthUpdate) SetNillableLastFailureAt(v *time.Time) *WebhookEndpointHealthUpdate {
-	if v != nil {
-		_u.SetLastFailureAt(*v)
-	}
-	return _u
-}
-
 // ClearLastFailureAt clears the value of the "last_failure_at" field.
 func (_u *WebhookEndpointHealthUpdate) ClearLastFailureAt() *WebhookEndpointHealthUpdate {
 	_u.mutation.ClearLastFailureAt()
@@ -153,14 +113,6 @@ func (_u *WebhookEndpointHealthUpdate) ClearLastFailureAt() *WebhookEndpointHeal
 // SetPausedUntil sets the "paused_until" field.
 func (_u *WebhookEndpointHealthUpdate) SetPausedUntil(v time.Time) *WebhookEndpointHealthUpdate {
 	_u.mutation.SetPausedUntil(v)
-	return _u
-}
-
-// SetNillablePausedUntil sets the "paused_until" field if the given value is not nil.
-func (_u *WebhookEndpointHealthUpdate) SetNillablePausedUntil(v *time.Time) *WebhookEndpointHealthUpdate {
-	if v != nil {
-		_u.SetPausedUntil(*v)
-	}
 	return _u
 }
 
@@ -174,14 +126,6 @@ func (_u *WebhookEndpointHealthUpdate) ClearPausedUntil() *WebhookEndpointHealth
 func (_u *WebhookEndpointHealthUpdate) SetPausedStatus(v int) *WebhookEndpointHealthUpdate {
 	_u.mutation.ResetPausedStatus()
 	_u.mutation.SetPausedStatus(v)
-	return _u
-}
-
-// SetNillablePausedStatus sets the "paused_status" field if the given value is not nil.
-func (_u *WebhookEndpointHealthUpdate) SetNillablePausedStatus(v *int) *WebhookEndpointHealthUpdate {
-	if v != nil {
-		_u.SetPausedStatus(*v)
-	}
 	return _u
 }
 
@@ -361,14 +305,6 @@ func (_u *WebhookEndpointHealthUpdateOne) SetConsecutiveFailures(v int) *Webhook
 	return _u
 }
 
-// SetNillableConsecutiveFailures sets the "consecutive_failures" field if the given value is not nil.
-func (_u *WebhookEndpointHealthUpdateOne) SetNillableConsecutiveFailures(v *int) *WebhookEndpointHealthUpdateOne {
-	if v != nil {
-		_u.SetConsecutiveFailures(*v)
-	}
-	return _u
-}
-
 // AddConsecutiveFailures adds value to the "consecutive_failures" field.
 func (_u *WebhookEndpointHealthUpdateOne) AddConsecutiveFailures(v int) *WebhookEndpointHealthUpdateOne {
 	_u.mutation.AddConsecutiveFailures(v)
@@ -387,14 +323,6 @@ func (_u *WebhookEndpointHealthUpdateOne) SetFailingSince(v time.Time) *WebhookE
 	return _u
 }
 
-// SetNillableFailingSince sets the "failing_since" field if the given value is not nil.
-func (_u *WebhookEndpointHealthUpdateOne) SetNillableFailingSince(v *time.Time) *WebhookEndpointHealthUpdateOne {
-	if v != nil {
-		_u.SetFailingSince(*v)
-	}
-	return _u
-}
-
 // ClearFailingSince clears the value of the "failing_since" field.
 func (_u *WebhookEndpointHealthUpdateOne) ClearFailingSince() *WebhookEndpointHealthUpdateOne {
 	_u.mutation.ClearFailingSince()
@@ -404,14 +332,6 @@ func (_u *WebhookEndpointHealthUpdateOne) ClearFailingSince() *WebhookEndpointHe
 // SetLastErrorKind sets the "last_error_kind" field.
 func (_u *WebhookEndpointHealthUpdateOne) SetLastErrorKind(v webhookerror.Kind) *WebhookEndpointHealthUpdateOne {
 	_u.mutation.SetLastErrorKind(v)
-	return _u
-}
-
-// SetNillableLastErrorKind sets the "last_error_kind" field if the given value is not nil.
-func (_u *WebhookEndpointHealthUpdateOne) SetNillableLastErrorKind(v *webhookerror.Kind) *WebhookEndpointHealthUpdateOne {
-	if v != nil {
-		_u.SetLastErrorKind(*v)
-	}
 	return _u
 }
 
@@ -425,14 +345,6 @@ func (_u *WebhookEndpointHealthUpdateOne) ClearLastErrorKind() *WebhookEndpointH
 func (_u *WebhookEndpointHealthUpdateOne) SetLastErrorStatus(v int) *WebhookEndpointHealthUpdateOne {
 	_u.mutation.ResetLastErrorStatus()
 	_u.mutation.SetLastErrorStatus(v)
-	return _u
-}
-
-// SetNillableLastErrorStatus sets the "last_error_status" field if the given value is not nil.
-func (_u *WebhookEndpointHealthUpdateOne) SetNillableLastErrorStatus(v *int) *WebhookEndpointHealthUpdateOne {
-	if v != nil {
-		_u.SetLastErrorStatus(*v)
-	}
 	return _u
 }
 
@@ -454,14 +366,6 @@ func (_u *WebhookEndpointHealthUpdateOne) SetLastFailureAt(v time.Time) *Webhook
 	return _u
 }
 
-// SetNillableLastFailureAt sets the "last_failure_at" field if the given value is not nil.
-func (_u *WebhookEndpointHealthUpdateOne) SetNillableLastFailureAt(v *time.Time) *WebhookEndpointHealthUpdateOne {
-	if v != nil {
-		_u.SetLastFailureAt(*v)
-	}
-	return _u
-}
-
 // ClearLastFailureAt clears the value of the "last_failure_at" field.
 func (_u *WebhookEndpointHealthUpdateOne) ClearLastFailureAt() *WebhookEndpointHealthUpdateOne {
 	_u.mutation.ClearLastFailureAt()
@@ -471,14 +375,6 @@ func (_u *WebhookEndpointHealthUpdateOne) ClearLastFailureAt() *WebhookEndpointH
 // SetPausedUntil sets the "paused_until" field.
 func (_u *WebhookEndpointHealthUpdateOne) SetPausedUntil(v time.Time) *WebhookEndpointHealthUpdateOne {
 	_u.mutation.SetPausedUntil(v)
-	return _u
-}
-
-// SetNillablePausedUntil sets the "paused_until" field if the given value is not nil.
-func (_u *WebhookEndpointHealthUpdateOne) SetNillablePausedUntil(v *time.Time) *WebhookEndpointHealthUpdateOne {
-	if v != nil {
-		_u.SetPausedUntil(*v)
-	}
 	return _u
 }
 
@@ -492,14 +388,6 @@ func (_u *WebhookEndpointHealthUpdateOne) ClearPausedUntil() *WebhookEndpointHea
 func (_u *WebhookEndpointHealthUpdateOne) SetPausedStatus(v int) *WebhookEndpointHealthUpdateOne {
 	_u.mutation.ResetPausedStatus()
 	_u.mutation.SetPausedStatus(v)
-	return _u
-}
-
-// SetNillablePausedStatus sets the "paused_status" field if the given value is not nil.
-func (_u *WebhookEndpointHealthUpdateOne) SetNillablePausedStatus(v *int) *WebhookEndpointHealthUpdateOne {
-	if v != nil {
-		_u.SetPausedStatus(*v)
-	}
 	return _u
 }
 

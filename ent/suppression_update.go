@@ -44,25 +44,9 @@ func (_u *SuppressionUpdate) SetChannel(v channels.Channel) *SuppressionUpdate {
 	return _u
 }
 
-// SetNillableChannel sets the "channel" field if the given value is not nil.
-func (_u *SuppressionUpdate) SetNillableChannel(v *channels.Channel) *SuppressionUpdate {
-	if v != nil {
-		_u.SetChannel(*v)
-	}
-	return _u
-}
-
 // SetDestination sets the "destination" field.
 func (_u *SuppressionUpdate) SetDestination(v string) *SuppressionUpdate {
 	_u.mutation.SetDestination(v)
-	return _u
-}
-
-// SetNillableDestination sets the "destination" field if the given value is not nil.
-func (_u *SuppressionUpdate) SetNillableDestination(v *string) *SuppressionUpdate {
-	if v != nil {
-		_u.SetDestination(*v)
-	}
 	return _u
 }
 
@@ -72,25 +56,9 @@ func (_u *SuppressionUpdate) SetReason(v suppressionfact.Reason) *SuppressionUpd
 	return _u
 }
 
-// SetNillableReason sets the "reason" field if the given value is not nil.
-func (_u *SuppressionUpdate) SetNillableReason(v *suppressionfact.Reason) *SuppressionUpdate {
-	if v != nil {
-		_u.SetReason(*v)
-	}
-	return _u
-}
-
 // SetContactID sets the "contact_id" field.
 func (_u *SuppressionUpdate) SetContactID(v int64) *SuppressionUpdate {
 	_u.mutation.SetContactID(v)
-	return _u
-}
-
-// SetNillableContactID sets the "contact_id" field if the given value is not nil.
-func (_u *SuppressionUpdate) SetNillableContactID(v *int64) *SuppressionUpdate {
-	if v != nil {
-		_u.SetContactID(*v)
-	}
 	return _u
 }
 
@@ -103,14 +71,6 @@ func (_u *SuppressionUpdate) ClearContactID() *SuppressionUpdate {
 // SetLiftedAt sets the "lifted_at" field.
 func (_u *SuppressionUpdate) SetLiftedAt(v time.Time) *SuppressionUpdate {
 	_u.mutation.SetLiftedAt(v)
-	return _u
-}
-
-// SetNillableLiftedAt sets the "lifted_at" field if the given value is not nil.
-func (_u *SuppressionUpdate) SetNillableLiftedAt(v *time.Time) *SuppressionUpdate {
-	if v != nil {
-		_u.SetLiftedAt(*v)
-	}
 	return _u
 }
 
@@ -297,25 +257,9 @@ func (_u *SuppressionUpdateOne) SetChannel(v channels.Channel) *SuppressionUpdat
 	return _u
 }
 
-// SetNillableChannel sets the "channel" field if the given value is not nil.
-func (_u *SuppressionUpdateOne) SetNillableChannel(v *channels.Channel) *SuppressionUpdateOne {
-	if v != nil {
-		_u.SetChannel(*v)
-	}
-	return _u
-}
-
 // SetDestination sets the "destination" field.
 func (_u *SuppressionUpdateOne) SetDestination(v string) *SuppressionUpdateOne {
 	_u.mutation.SetDestination(v)
-	return _u
-}
-
-// SetNillableDestination sets the "destination" field if the given value is not nil.
-func (_u *SuppressionUpdateOne) SetNillableDestination(v *string) *SuppressionUpdateOne {
-	if v != nil {
-		_u.SetDestination(*v)
-	}
 	return _u
 }
 
@@ -325,25 +269,9 @@ func (_u *SuppressionUpdateOne) SetReason(v suppressionfact.Reason) *Suppression
 	return _u
 }
 
-// SetNillableReason sets the "reason" field if the given value is not nil.
-func (_u *SuppressionUpdateOne) SetNillableReason(v *suppressionfact.Reason) *SuppressionUpdateOne {
-	if v != nil {
-		_u.SetReason(*v)
-	}
-	return _u
-}
-
 // SetContactID sets the "contact_id" field.
 func (_u *SuppressionUpdateOne) SetContactID(v int64) *SuppressionUpdateOne {
 	_u.mutation.SetContactID(v)
-	return _u
-}
-
-// SetNillableContactID sets the "contact_id" field if the given value is not nil.
-func (_u *SuppressionUpdateOne) SetNillableContactID(v *int64) *SuppressionUpdateOne {
-	if v != nil {
-		_u.SetContactID(*v)
-	}
 	return _u
 }
 
@@ -356,14 +284,6 @@ func (_u *SuppressionUpdateOne) ClearContactID() *SuppressionUpdateOne {
 // SetLiftedAt sets the "lifted_at" field.
 func (_u *SuppressionUpdateOne) SetLiftedAt(v time.Time) *SuppressionUpdateOne {
 	_u.mutation.SetLiftedAt(v)
-	return _u
-}
-
-// SetNillableLiftedAt sets the "lifted_at" field if the given value is not nil.
-func (_u *SuppressionUpdateOne) SetNillableLiftedAt(v *time.Time) *SuppressionUpdateOne {
-	if v != nil {
-		_u.SetLiftedAt(*v)
-	}
 	return _u
 }
 

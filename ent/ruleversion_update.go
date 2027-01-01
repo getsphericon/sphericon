@@ -48,39 +48,15 @@ func (_u *RuleVersionUpdate) SetRuleID(v int64) *RuleVersionUpdate {
 	return _u
 }
 
-// SetNillableRuleID sets the "rule_id" field if the given value is not nil.
-func (_u *RuleVersionUpdate) SetNillableRuleID(v *int64) *RuleVersionUpdate {
-	if v != nil {
-		_u.SetRuleID(*v)
-	}
-	return _u
-}
-
 // SetPublicationState sets the "publication_state" field.
 func (_u *RuleVersionUpdate) SetPublicationState(v definitionstate.PublicationState) *RuleVersionUpdate {
 	_u.mutation.SetPublicationState(v)
 	return _u
 }
 
-// SetNillablePublicationState sets the "publication_state" field if the given value is not nil.
-func (_u *RuleVersionUpdate) SetNillablePublicationState(v *definitionstate.PublicationState) *RuleVersionUpdate {
-	if v != nil {
-		_u.SetPublicationState(*v)
-	}
-	return _u
-}
-
 // SetCondition sets the "condition" field.
 func (_u *RuleVersionUpdate) SetCondition(v conditiontree.Rule) *RuleVersionUpdate {
 	_u.mutation.SetCondition(v)
-	return _u
-}
-
-// SetNillableCondition sets the "condition" field if the given value is not nil.
-func (_u *RuleVersionUpdate) SetNillableCondition(v *conditiontree.Rule) *RuleVersionUpdate {
-	if v != nil {
-		_u.SetCondition(*v)
-	}
 	return _u
 }
 
@@ -424,39 +400,15 @@ func (_u *RuleVersionUpdateOne) SetRuleID(v int64) *RuleVersionUpdateOne {
 	return _u
 }
 
-// SetNillableRuleID sets the "rule_id" field if the given value is not nil.
-func (_u *RuleVersionUpdateOne) SetNillableRuleID(v *int64) *RuleVersionUpdateOne {
-	if v != nil {
-		_u.SetRuleID(*v)
-	}
-	return _u
-}
-
 // SetPublicationState sets the "publication_state" field.
 func (_u *RuleVersionUpdateOne) SetPublicationState(v definitionstate.PublicationState) *RuleVersionUpdateOne {
 	_u.mutation.SetPublicationState(v)
 	return _u
 }
 
-// SetNillablePublicationState sets the "publication_state" field if the given value is not nil.
-func (_u *RuleVersionUpdateOne) SetNillablePublicationState(v *definitionstate.PublicationState) *RuleVersionUpdateOne {
-	if v != nil {
-		_u.SetPublicationState(*v)
-	}
-	return _u
-}
-
 // SetCondition sets the "condition" field.
 func (_u *RuleVersionUpdateOne) SetCondition(v conditiontree.Rule) *RuleVersionUpdateOne {
 	_u.mutation.SetCondition(v)
-	return _u
-}
-
-// SetNillableCondition sets the "condition" field if the given value is not nil.
-func (_u *RuleVersionUpdateOne) SetNillableCondition(v *conditiontree.Rule) *RuleVersionUpdateOne {
-	if v != nil {
-		_u.SetCondition(*v)
-	}
 	return _u
 }
 

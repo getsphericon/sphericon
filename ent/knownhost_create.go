@@ -30,25 +30,9 @@ func (_c *KnownHostCreate) SetCreatedAt(v time.Time) *KnownHostCreate {
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *KnownHostCreate) SetNillableCreatedAt(v *time.Time) *KnownHostCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *KnownHostCreate) SetUpdatedAt(v time.Time) *KnownHostCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *KnownHostCreate) SetNillableUpdatedAt(v *time.Time) *KnownHostCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 

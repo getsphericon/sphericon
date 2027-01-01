@@ -43,26 +43,10 @@ func (_u *WarehouseFeedTableUpdate) SetLoadState(v warehousefeedstate.LoadState)
 	return _u
 }
 
-// SetNillableLoadState sets the "load_state" field if the given value is not nil.
-func (_u *WarehouseFeedTableUpdate) SetNillableLoadState(v *warehousefeedstate.LoadState) *WarehouseFeedTableUpdate {
-	if v != nil {
-		_u.SetLoadState(*v)
-	}
-	return _u
-}
-
 // SetRemovedXid sets the "removed_xid" field.
 func (_u *WarehouseFeedTableUpdate) SetRemovedXid(v uint64) *WarehouseFeedTableUpdate {
 	_u.mutation.ResetRemovedXid()
 	_u.mutation.SetRemovedXid(v)
-	return _u
-}
-
-// SetNillableRemovedXid sets the "removed_xid" field if the given value is not nil.
-func (_u *WarehouseFeedTableUpdate) SetNillableRemovedXid(v *uint64) *WarehouseFeedTableUpdate {
-	if v != nil {
-		_u.SetRemovedXid(*v)
-	}
 	return _u
 }
 
@@ -79,14 +63,6 @@ func (_u *WarehouseFeedTableUpdate) SetRemovedLast(v int64) *WarehouseFeedTableU
 	return _u
 }
 
-// SetNillableRemovedLast sets the "removed_last" field if the given value is not nil.
-func (_u *WarehouseFeedTableUpdate) SetNillableRemovedLast(v *int64) *WarehouseFeedTableUpdate {
-	if v != nil {
-		_u.SetRemovedLast(*v)
-	}
-	return _u
-}
-
 // AddRemovedLast adds value to the "removed_last" field.
 func (_u *WarehouseFeedTableUpdate) AddRemovedLast(v int64) *WarehouseFeedTableUpdate {
 	_u.mutation.AddRemovedLast(v)
@@ -99,26 +75,10 @@ func (_u *WarehouseFeedTableUpdate) SetRemovalsReadAt(v time.Time) *WarehouseFee
 	return _u
 }
 
-// SetNillableRemovalsReadAt sets the "removals_read_at" field if the given value is not nil.
-func (_u *WarehouseFeedTableUpdate) SetNillableRemovalsReadAt(v *time.Time) *WarehouseFeedTableUpdate {
-	if v != nil {
-		_u.SetRemovalsReadAt(*v)
-	}
-	return _u
-}
-
 // SetLoadedXid sets the "loaded_xid" field.
 func (_u *WarehouseFeedTableUpdate) SetLoadedXid(v uint64) *WarehouseFeedTableUpdate {
 	_u.mutation.ResetLoadedXid()
 	_u.mutation.SetLoadedXid(v)
-	return _u
-}
-
-// SetNillableLoadedXid sets the "loaded_xid" field if the given value is not nil.
-func (_u *WarehouseFeedTableUpdate) SetNillableLoadedXid(v *uint64) *WarehouseFeedTableUpdate {
-	if v != nil {
-		_u.SetLoadedXid(*v)
-	}
 	return _u
 }
 
@@ -135,14 +95,6 @@ func (_u *WarehouseFeedTableUpdate) SetLoadedLast(v int64) *WarehouseFeedTableUp
 	return _u
 }
 
-// SetNillableLoadedLast sets the "loaded_last" field if the given value is not nil.
-func (_u *WarehouseFeedTableUpdate) SetNillableLoadedLast(v *int64) *WarehouseFeedTableUpdate {
-	if v != nil {
-		_u.SetLoadedLast(*v)
-	}
-	return _u
-}
-
 // AddLoadedLast adds value to the "loaded_last" field.
 func (_u *WarehouseFeedTableUpdate) AddLoadedLast(v int64) *WarehouseFeedTableUpdate {
 	_u.mutation.AddLoadedLast(v)
@@ -153,14 +105,6 @@ func (_u *WarehouseFeedTableUpdate) AddLoadedLast(v int64) *WarehouseFeedTableUp
 func (_u *WarehouseFeedTableUpdate) SetHistoryXid(v uint64) *WarehouseFeedTableUpdate {
 	_u.mutation.ResetHistoryXid()
 	_u.mutation.SetHistoryXid(v)
-	return _u
-}
-
-// SetNillableHistoryXid sets the "history_xid" field if the given value is not nil.
-func (_u *WarehouseFeedTableUpdate) SetNillableHistoryXid(v *uint64) *WarehouseFeedTableUpdate {
-	if v != nil {
-		_u.SetHistoryXid(*v)
-	}
 	return _u
 }
 
@@ -177,14 +121,6 @@ func (_u *WarehouseFeedTableUpdate) SetColumnsGained(v int) *WarehouseFeedTableU
 	return _u
 }
 
-// SetNillableColumnsGained sets the "columns_gained" field if the given value is not nil.
-func (_u *WarehouseFeedTableUpdate) SetNillableColumnsGained(v *int) *WarehouseFeedTableUpdate {
-	if v != nil {
-		_u.SetColumnsGained(*v)
-	}
-	return _u
-}
-
 // AddColumnsGained adds value to the "columns_gained" field.
 func (_u *WarehouseFeedTableUpdate) AddColumnsGained(v int) *WarehouseFeedTableUpdate {
 	_u.mutation.AddColumnsGained(v)
@@ -195,14 +131,6 @@ func (_u *WarehouseFeedTableUpdate) AddColumnsGained(v int) *WarehouseFeedTableU
 func (_u *WarehouseFeedTableUpdate) SetCluster(v int64) *WarehouseFeedTableUpdate {
 	_u.mutation.ResetCluster()
 	_u.mutation.SetCluster(v)
-	return _u
-}
-
-// SetNillableCluster sets the "cluster" field if the given value is not nil.
-func (_u *WarehouseFeedTableUpdate) SetNillableCluster(v *int64) *WarehouseFeedTableUpdate {
-	if v != nil {
-		_u.SetCluster(*v)
-	}
 	return _u
 }
 
@@ -218,14 +146,6 @@ func (_u *WarehouseFeedTableUpdate) SetStartOverReason(v warehousefeedstate.Star
 	return _u
 }
 
-// SetNillableStartOverReason sets the "start_over_reason" field if the given value is not nil.
-func (_u *WarehouseFeedTableUpdate) SetNillableStartOverReason(v *warehousefeedstate.StartOverReason) *WarehouseFeedTableUpdate {
-	if v != nil {
-		_u.SetStartOverReason(*v)
-	}
-	return _u
-}
-
 // ClearStartOverReason clears the value of the "start_over_reason" field.
 func (_u *WarehouseFeedTableUpdate) ClearStartOverReason() *WarehouseFeedTableUpdate {
 	_u.mutation.ClearStartOverReason()
@@ -235,14 +155,6 @@ func (_u *WarehouseFeedTableUpdate) ClearStartOverReason() *WarehouseFeedTableUp
 // SetReload sets the "reload" field.
 func (_u *WarehouseFeedTableUpdate) SetReload(v string) *WarehouseFeedTableUpdate {
 	_u.mutation.SetReload(v)
-	return _u
-}
-
-// SetNillableReload sets the "reload" field if the given value is not nil.
-func (_u *WarehouseFeedTableUpdate) SetNillableReload(v *string) *WarehouseFeedTableUpdate {
-	if v != nil {
-		_u.SetReload(*v)
-	}
 	return _u
 }
 
@@ -258,25 +170,9 @@ func (_u *WarehouseFeedTableUpdate) SetNextLoadAt(v time.Time) *WarehouseFeedTab
 	return _u
 }
 
-// SetNillableNextLoadAt sets the "next_load_at" field if the given value is not nil.
-func (_u *WarehouseFeedTableUpdate) SetNillableNextLoadAt(v *time.Time) *WarehouseFeedTableUpdate {
-	if v != nil {
-		_u.SetNextLoadAt(*v)
-	}
-	return _u
-}
-
 // SetExtraLoadAt sets the "extra_load_at" field.
 func (_u *WarehouseFeedTableUpdate) SetExtraLoadAt(v time.Time) *WarehouseFeedTableUpdate {
 	_u.mutation.SetExtraLoadAt(v)
-	return _u
-}
-
-// SetNillableExtraLoadAt sets the "extra_load_at" field if the given value is not nil.
-func (_u *WarehouseFeedTableUpdate) SetNillableExtraLoadAt(v *time.Time) *WarehouseFeedTableUpdate {
-	if v != nil {
-		_u.SetExtraLoadAt(*v)
-	}
 	return _u
 }
 
@@ -292,14 +188,6 @@ func (_u *WarehouseFeedTableUpdate) SetLastLoadedAt(v time.Time) *WarehouseFeedT
 	return _u
 }
 
-// SetNillableLastLoadedAt sets the "last_loaded_at" field if the given value is not nil.
-func (_u *WarehouseFeedTableUpdate) SetNillableLastLoadedAt(v *time.Time) *WarehouseFeedTableUpdate {
-	if v != nil {
-		_u.SetLastLoadedAt(*v)
-	}
-	return _u
-}
-
 // ClearLastLoadedAt clears the value of the "last_loaded_at" field.
 func (_u *WarehouseFeedTableUpdate) ClearLastLoadedAt() *WarehouseFeedTableUpdate {
 	_u.mutation.ClearLastLoadedAt()
@@ -309,14 +197,6 @@ func (_u *WarehouseFeedTableUpdate) ClearLastLoadedAt() *WarehouseFeedTableUpdat
 // SetErrorCode sets the "error_code" field.
 func (_u *WarehouseFeedTableUpdate) SetErrorCode(v syncrun.ErrorCode) *WarehouseFeedTableUpdate {
 	_u.mutation.SetErrorCode(v)
-	return _u
-}
-
-// SetNillableErrorCode sets the "error_code" field if the given value is not nil.
-func (_u *WarehouseFeedTableUpdate) SetNillableErrorCode(v *syncrun.ErrorCode) *WarehouseFeedTableUpdate {
-	if v != nil {
-		_u.SetErrorCode(*v)
-	}
 	return _u
 }
 
@@ -333,14 +213,6 @@ func (_u *WarehouseFeedTableUpdate) SetFailures(v int) *WarehouseFeedTableUpdate
 	return _u
 }
 
-// SetNillableFailures sets the "failures" field if the given value is not nil.
-func (_u *WarehouseFeedTableUpdate) SetNillableFailures(v *int) *WarehouseFeedTableUpdate {
-	if v != nil {
-		_u.SetFailures(*v)
-	}
-	return _u
-}
-
 // AddFailures adds value to the "failures" field.
 func (_u *WarehouseFeedTableUpdate) AddFailures(v int) *WarehouseFeedTableUpdate {
 	_u.mutation.AddFailures(v)
@@ -350,14 +222,6 @@ func (_u *WarehouseFeedTableUpdate) AddFailures(v int) *WarehouseFeedTableUpdate
 // SetFailingSince sets the "failing_since" field.
 func (_u *WarehouseFeedTableUpdate) SetFailingSince(v time.Time) *WarehouseFeedTableUpdate {
 	_u.mutation.SetFailingSince(v)
-	return _u
-}
-
-// SetNillableFailingSince sets the "failing_since" field if the given value is not nil.
-func (_u *WarehouseFeedTableUpdate) SetNillableFailingSince(v *time.Time) *WarehouseFeedTableUpdate {
-	if v != nil {
-		_u.SetFailingSince(*v)
-	}
 	return _u
 }
 
@@ -373,14 +237,6 @@ func (_u *WarehouseFeedTableUpdate) SetStoppedAt(v time.Time) *WarehouseFeedTabl
 	return _u
 }
 
-// SetNillableStoppedAt sets the "stopped_at" field if the given value is not nil.
-func (_u *WarehouseFeedTableUpdate) SetNillableStoppedAt(v *time.Time) *WarehouseFeedTableUpdate {
-	if v != nil {
-		_u.SetStoppedAt(*v)
-	}
-	return _u
-}
-
 // ClearStoppedAt clears the value of the "stopped_at" field.
 func (_u *WarehouseFeedTableUpdate) ClearStoppedAt() *WarehouseFeedTableUpdate {
 	_u.mutation.ClearStoppedAt()
@@ -393,14 +249,6 @@ func (_u *WarehouseFeedTableUpdate) SetLeaseEndsAt(v time.Time) *WarehouseFeedTa
 	return _u
 }
 
-// SetNillableLeaseEndsAt sets the "lease_ends_at" field if the given value is not nil.
-func (_u *WarehouseFeedTableUpdate) SetNillableLeaseEndsAt(v *time.Time) *WarehouseFeedTableUpdate {
-	if v != nil {
-		_u.SetLeaseEndsAt(*v)
-	}
-	return _u
-}
-
 // ClearLeaseEndsAt clears the value of the "lease_ends_at" field.
 func (_u *WarehouseFeedTableUpdate) ClearLeaseEndsAt() *WarehouseFeedTableUpdate {
 	_u.mutation.ClearLeaseEndsAt()
@@ -410,14 +258,6 @@ func (_u *WarehouseFeedTableUpdate) ClearLeaseEndsAt() *WarehouseFeedTableUpdate
 // SetOperation sets the "operation" field.
 func (_u *WarehouseFeedTableUpdate) SetOperation(v string) *WarehouseFeedTableUpdate {
 	_u.mutation.SetOperation(v)
-	return _u
-}
-
-// SetNillableOperation sets the "operation" field if the given value is not nil.
-func (_u *WarehouseFeedTableUpdate) SetNillableOperation(v *string) *WarehouseFeedTableUpdate {
-	if v != nil {
-		_u.SetOperation(*v)
-	}
 	return _u
 }
 
@@ -680,26 +520,10 @@ func (_u *WarehouseFeedTableUpdateOne) SetLoadState(v warehousefeedstate.LoadSta
 	return _u
 }
 
-// SetNillableLoadState sets the "load_state" field if the given value is not nil.
-func (_u *WarehouseFeedTableUpdateOne) SetNillableLoadState(v *warehousefeedstate.LoadState) *WarehouseFeedTableUpdateOne {
-	if v != nil {
-		_u.SetLoadState(*v)
-	}
-	return _u
-}
-
 // SetRemovedXid sets the "removed_xid" field.
 func (_u *WarehouseFeedTableUpdateOne) SetRemovedXid(v uint64) *WarehouseFeedTableUpdateOne {
 	_u.mutation.ResetRemovedXid()
 	_u.mutation.SetRemovedXid(v)
-	return _u
-}
-
-// SetNillableRemovedXid sets the "removed_xid" field if the given value is not nil.
-func (_u *WarehouseFeedTableUpdateOne) SetNillableRemovedXid(v *uint64) *WarehouseFeedTableUpdateOne {
-	if v != nil {
-		_u.SetRemovedXid(*v)
-	}
 	return _u
 }
 
@@ -716,14 +540,6 @@ func (_u *WarehouseFeedTableUpdateOne) SetRemovedLast(v int64) *WarehouseFeedTab
 	return _u
 }
 
-// SetNillableRemovedLast sets the "removed_last" field if the given value is not nil.
-func (_u *WarehouseFeedTableUpdateOne) SetNillableRemovedLast(v *int64) *WarehouseFeedTableUpdateOne {
-	if v != nil {
-		_u.SetRemovedLast(*v)
-	}
-	return _u
-}
-
 // AddRemovedLast adds value to the "removed_last" field.
 func (_u *WarehouseFeedTableUpdateOne) AddRemovedLast(v int64) *WarehouseFeedTableUpdateOne {
 	_u.mutation.AddRemovedLast(v)
@@ -736,26 +552,10 @@ func (_u *WarehouseFeedTableUpdateOne) SetRemovalsReadAt(v time.Time) *Warehouse
 	return _u
 }
 
-// SetNillableRemovalsReadAt sets the "removals_read_at" field if the given value is not nil.
-func (_u *WarehouseFeedTableUpdateOne) SetNillableRemovalsReadAt(v *time.Time) *WarehouseFeedTableUpdateOne {
-	if v != nil {
-		_u.SetRemovalsReadAt(*v)
-	}
-	return _u
-}
-
 // SetLoadedXid sets the "loaded_xid" field.
 func (_u *WarehouseFeedTableUpdateOne) SetLoadedXid(v uint64) *WarehouseFeedTableUpdateOne {
 	_u.mutation.ResetLoadedXid()
 	_u.mutation.SetLoadedXid(v)
-	return _u
-}
-
-// SetNillableLoadedXid sets the "loaded_xid" field if the given value is not nil.
-func (_u *WarehouseFeedTableUpdateOne) SetNillableLoadedXid(v *uint64) *WarehouseFeedTableUpdateOne {
-	if v != nil {
-		_u.SetLoadedXid(*v)
-	}
 	return _u
 }
 
@@ -772,14 +572,6 @@ func (_u *WarehouseFeedTableUpdateOne) SetLoadedLast(v int64) *WarehouseFeedTabl
 	return _u
 }
 
-// SetNillableLoadedLast sets the "loaded_last" field if the given value is not nil.
-func (_u *WarehouseFeedTableUpdateOne) SetNillableLoadedLast(v *int64) *WarehouseFeedTableUpdateOne {
-	if v != nil {
-		_u.SetLoadedLast(*v)
-	}
-	return _u
-}
-
 // AddLoadedLast adds value to the "loaded_last" field.
 func (_u *WarehouseFeedTableUpdateOne) AddLoadedLast(v int64) *WarehouseFeedTableUpdateOne {
 	_u.mutation.AddLoadedLast(v)
@@ -790,14 +582,6 @@ func (_u *WarehouseFeedTableUpdateOne) AddLoadedLast(v int64) *WarehouseFeedTabl
 func (_u *WarehouseFeedTableUpdateOne) SetHistoryXid(v uint64) *WarehouseFeedTableUpdateOne {
 	_u.mutation.ResetHistoryXid()
 	_u.mutation.SetHistoryXid(v)
-	return _u
-}
-
-// SetNillableHistoryXid sets the "history_xid" field if the given value is not nil.
-func (_u *WarehouseFeedTableUpdateOne) SetNillableHistoryXid(v *uint64) *WarehouseFeedTableUpdateOne {
-	if v != nil {
-		_u.SetHistoryXid(*v)
-	}
 	return _u
 }
 
@@ -814,14 +598,6 @@ func (_u *WarehouseFeedTableUpdateOne) SetColumnsGained(v int) *WarehouseFeedTab
 	return _u
 }
 
-// SetNillableColumnsGained sets the "columns_gained" field if the given value is not nil.
-func (_u *WarehouseFeedTableUpdateOne) SetNillableColumnsGained(v *int) *WarehouseFeedTableUpdateOne {
-	if v != nil {
-		_u.SetColumnsGained(*v)
-	}
-	return _u
-}
-
 // AddColumnsGained adds value to the "columns_gained" field.
 func (_u *WarehouseFeedTableUpdateOne) AddColumnsGained(v int) *WarehouseFeedTableUpdateOne {
 	_u.mutation.AddColumnsGained(v)
@@ -832,14 +608,6 @@ func (_u *WarehouseFeedTableUpdateOne) AddColumnsGained(v int) *WarehouseFeedTab
 func (_u *WarehouseFeedTableUpdateOne) SetCluster(v int64) *WarehouseFeedTableUpdateOne {
 	_u.mutation.ResetCluster()
 	_u.mutation.SetCluster(v)
-	return _u
-}
-
-// SetNillableCluster sets the "cluster" field if the given value is not nil.
-func (_u *WarehouseFeedTableUpdateOne) SetNillableCluster(v *int64) *WarehouseFeedTableUpdateOne {
-	if v != nil {
-		_u.SetCluster(*v)
-	}
 	return _u
 }
 
@@ -855,14 +623,6 @@ func (_u *WarehouseFeedTableUpdateOne) SetStartOverReason(v warehousefeedstate.S
 	return _u
 }
 
-// SetNillableStartOverReason sets the "start_over_reason" field if the given value is not nil.
-func (_u *WarehouseFeedTableUpdateOne) SetNillableStartOverReason(v *warehousefeedstate.StartOverReason) *WarehouseFeedTableUpdateOne {
-	if v != nil {
-		_u.SetStartOverReason(*v)
-	}
-	return _u
-}
-
 // ClearStartOverReason clears the value of the "start_over_reason" field.
 func (_u *WarehouseFeedTableUpdateOne) ClearStartOverReason() *WarehouseFeedTableUpdateOne {
 	_u.mutation.ClearStartOverReason()
@@ -872,14 +632,6 @@ func (_u *WarehouseFeedTableUpdateOne) ClearStartOverReason() *WarehouseFeedTabl
 // SetReload sets the "reload" field.
 func (_u *WarehouseFeedTableUpdateOne) SetReload(v string) *WarehouseFeedTableUpdateOne {
 	_u.mutation.SetReload(v)
-	return _u
-}
-
-// SetNillableReload sets the "reload" field if the given value is not nil.
-func (_u *WarehouseFeedTableUpdateOne) SetNillableReload(v *string) *WarehouseFeedTableUpdateOne {
-	if v != nil {
-		_u.SetReload(*v)
-	}
 	return _u
 }
 
@@ -895,25 +647,9 @@ func (_u *WarehouseFeedTableUpdateOne) SetNextLoadAt(v time.Time) *WarehouseFeed
 	return _u
 }
 
-// SetNillableNextLoadAt sets the "next_load_at" field if the given value is not nil.
-func (_u *WarehouseFeedTableUpdateOne) SetNillableNextLoadAt(v *time.Time) *WarehouseFeedTableUpdateOne {
-	if v != nil {
-		_u.SetNextLoadAt(*v)
-	}
-	return _u
-}
-
 // SetExtraLoadAt sets the "extra_load_at" field.
 func (_u *WarehouseFeedTableUpdateOne) SetExtraLoadAt(v time.Time) *WarehouseFeedTableUpdateOne {
 	_u.mutation.SetExtraLoadAt(v)
-	return _u
-}
-
-// SetNillableExtraLoadAt sets the "extra_load_at" field if the given value is not nil.
-func (_u *WarehouseFeedTableUpdateOne) SetNillableExtraLoadAt(v *time.Time) *WarehouseFeedTableUpdateOne {
-	if v != nil {
-		_u.SetExtraLoadAt(*v)
-	}
 	return _u
 }
 
@@ -929,14 +665,6 @@ func (_u *WarehouseFeedTableUpdateOne) SetLastLoadedAt(v time.Time) *WarehouseFe
 	return _u
 }
 
-// SetNillableLastLoadedAt sets the "last_loaded_at" field if the given value is not nil.
-func (_u *WarehouseFeedTableUpdateOne) SetNillableLastLoadedAt(v *time.Time) *WarehouseFeedTableUpdateOne {
-	if v != nil {
-		_u.SetLastLoadedAt(*v)
-	}
-	return _u
-}
-
 // ClearLastLoadedAt clears the value of the "last_loaded_at" field.
 func (_u *WarehouseFeedTableUpdateOne) ClearLastLoadedAt() *WarehouseFeedTableUpdateOne {
 	_u.mutation.ClearLastLoadedAt()
@@ -946,14 +674,6 @@ func (_u *WarehouseFeedTableUpdateOne) ClearLastLoadedAt() *WarehouseFeedTableUp
 // SetErrorCode sets the "error_code" field.
 func (_u *WarehouseFeedTableUpdateOne) SetErrorCode(v syncrun.ErrorCode) *WarehouseFeedTableUpdateOne {
 	_u.mutation.SetErrorCode(v)
-	return _u
-}
-
-// SetNillableErrorCode sets the "error_code" field if the given value is not nil.
-func (_u *WarehouseFeedTableUpdateOne) SetNillableErrorCode(v *syncrun.ErrorCode) *WarehouseFeedTableUpdateOne {
-	if v != nil {
-		_u.SetErrorCode(*v)
-	}
 	return _u
 }
 
@@ -970,14 +690,6 @@ func (_u *WarehouseFeedTableUpdateOne) SetFailures(v int) *WarehouseFeedTableUpd
 	return _u
 }
 
-// SetNillableFailures sets the "failures" field if the given value is not nil.
-func (_u *WarehouseFeedTableUpdateOne) SetNillableFailures(v *int) *WarehouseFeedTableUpdateOne {
-	if v != nil {
-		_u.SetFailures(*v)
-	}
-	return _u
-}
-
 // AddFailures adds value to the "failures" field.
 func (_u *WarehouseFeedTableUpdateOne) AddFailures(v int) *WarehouseFeedTableUpdateOne {
 	_u.mutation.AddFailures(v)
@@ -987,14 +699,6 @@ func (_u *WarehouseFeedTableUpdateOne) AddFailures(v int) *WarehouseFeedTableUpd
 // SetFailingSince sets the "failing_since" field.
 func (_u *WarehouseFeedTableUpdateOne) SetFailingSince(v time.Time) *WarehouseFeedTableUpdateOne {
 	_u.mutation.SetFailingSince(v)
-	return _u
-}
-
-// SetNillableFailingSince sets the "failing_since" field if the given value is not nil.
-func (_u *WarehouseFeedTableUpdateOne) SetNillableFailingSince(v *time.Time) *WarehouseFeedTableUpdateOne {
-	if v != nil {
-		_u.SetFailingSince(*v)
-	}
 	return _u
 }
 
@@ -1010,14 +714,6 @@ func (_u *WarehouseFeedTableUpdateOne) SetStoppedAt(v time.Time) *WarehouseFeedT
 	return _u
 }
 
-// SetNillableStoppedAt sets the "stopped_at" field if the given value is not nil.
-func (_u *WarehouseFeedTableUpdateOne) SetNillableStoppedAt(v *time.Time) *WarehouseFeedTableUpdateOne {
-	if v != nil {
-		_u.SetStoppedAt(*v)
-	}
-	return _u
-}
-
 // ClearStoppedAt clears the value of the "stopped_at" field.
 func (_u *WarehouseFeedTableUpdateOne) ClearStoppedAt() *WarehouseFeedTableUpdateOne {
 	_u.mutation.ClearStoppedAt()
@@ -1030,14 +726,6 @@ func (_u *WarehouseFeedTableUpdateOne) SetLeaseEndsAt(v time.Time) *WarehouseFee
 	return _u
 }
 
-// SetNillableLeaseEndsAt sets the "lease_ends_at" field if the given value is not nil.
-func (_u *WarehouseFeedTableUpdateOne) SetNillableLeaseEndsAt(v *time.Time) *WarehouseFeedTableUpdateOne {
-	if v != nil {
-		_u.SetLeaseEndsAt(*v)
-	}
-	return _u
-}
-
 // ClearLeaseEndsAt clears the value of the "lease_ends_at" field.
 func (_u *WarehouseFeedTableUpdateOne) ClearLeaseEndsAt() *WarehouseFeedTableUpdateOne {
 	_u.mutation.ClearLeaseEndsAt()
@@ -1047,14 +735,6 @@ func (_u *WarehouseFeedTableUpdateOne) ClearLeaseEndsAt() *WarehouseFeedTableUpd
 // SetOperation sets the "operation" field.
 func (_u *WarehouseFeedTableUpdateOne) SetOperation(v string) *WarehouseFeedTableUpdateOne {
 	_u.mutation.SetOperation(v)
-	return _u
-}
-
-// SetNillableOperation sets the "operation" field if the given value is not nil.
-func (_u *WarehouseFeedTableUpdateOne) SetNillableOperation(v *string) *WarehouseFeedTableUpdateOne {
-	if v != nil {
-		_u.SetOperation(*v)
-	}
 	return _u
 }
 

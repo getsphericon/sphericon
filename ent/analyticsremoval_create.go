@@ -27,25 +27,9 @@ func (_c *AnalyticsRemovalCreate) SetCreatedAt(v time.Time) *AnalyticsRemovalCre
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *AnalyticsRemovalCreate) SetNillableCreatedAt(v *time.Time) *AnalyticsRemovalCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *AnalyticsRemovalCreate) SetUpdatedAt(v time.Time) *AnalyticsRemovalCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *AnalyticsRemovalCreate) SetNillableUpdatedAt(v *time.Time) *AnalyticsRemovalCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 

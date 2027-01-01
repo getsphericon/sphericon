@@ -43,14 +43,6 @@ func (_u *ConnectionTopicSubscriptionUpdate) SetDisplayName(v string) *Connectio
 	return _u
 }
 
-// SetNillableDisplayName sets the "display_name" field if the given value is not nil.
-func (_u *ConnectionTopicSubscriptionUpdate) SetNillableDisplayName(v *string) *ConnectionTopicSubscriptionUpdate {
-	if v != nil {
-		_u.SetDisplayName(*v)
-	}
-	return _u
-}
-
 // SetParameters sets the "parameters" field.
 func (_u *ConnectionTopicSubscriptionUpdate) SetParameters(v map[string]string) *ConnectionTopicSubscriptionUpdate {
 	_u.mutation.SetParameters(v)
@@ -87,14 +79,6 @@ func (_u *ConnectionTopicSubscriptionUpdate) SetVerificationSettingsEncrypted(v 
 	return _u
 }
 
-// SetNillableVerificationSettingsEncrypted sets the "verification_settings_encrypted" field if the given value is not nil.
-func (_u *ConnectionTopicSubscriptionUpdate) SetNillableVerificationSettingsEncrypted(v *string) *ConnectionTopicSubscriptionUpdate {
-	if v != nil {
-		_u.SetVerificationSettingsEncrypted(*v)
-	}
-	return _u
-}
-
 // ClearVerificationSettingsEncrypted clears the value of the "verification_settings_encrypted" field.
 func (_u *ConnectionTopicSubscriptionUpdate) ClearVerificationSettingsEncrypted() *ConnectionTopicSubscriptionUpdate {
 	_u.mutation.ClearVerificationSettingsEncrypted()
@@ -107,25 +91,9 @@ func (_u *ConnectionTopicSubscriptionUpdate) SetDesiredActive(v bool) *Connectio
 	return _u
 }
 
-// SetNillableDesiredActive sets the "desired_active" field if the given value is not nil.
-func (_u *ConnectionTopicSubscriptionUpdate) SetNillableDesiredActive(v *bool) *ConnectionTopicSubscriptionUpdate {
-	if v != nil {
-		_u.SetDesiredActive(*v)
-	}
-	return _u
-}
-
 // SetActive sets the "active" field.
 func (_u *ConnectionTopicSubscriptionUpdate) SetActive(v bool) *ConnectionTopicSubscriptionUpdate {
 	_u.mutation.SetActive(v)
-	return _u
-}
-
-// SetNillableActive sets the "active" field if the given value is not nil.
-func (_u *ConnectionTopicSubscriptionUpdate) SetNillableActive(v *bool) *ConnectionTopicSubscriptionUpdate {
-	if v != nil {
-		_u.SetActive(*v)
-	}
 	return _u
 }
 
@@ -135,25 +103,9 @@ func (_u *ConnectionTopicSubscriptionUpdate) SetSubscriptionState(v topicstate.S
 	return _u
 }
 
-// SetNillableSubscriptionState sets the "subscription_state" field if the given value is not nil.
-func (_u *ConnectionTopicSubscriptionUpdate) SetNillableSubscriptionState(v *topicstate.State) *ConnectionTopicSubscriptionUpdate {
-	if v != nil {
-		_u.SetSubscriptionState(*v)
-	}
-	return _u
-}
-
 // SetOperation sets the "operation" field.
 func (_u *ConnectionTopicSubscriptionUpdate) SetOperation(v string) *ConnectionTopicSubscriptionUpdate {
 	_u.mutation.SetOperation(v)
-	return _u
-}
-
-// SetNillableOperation sets the "operation" field if the given value is not nil.
-func (_u *ConnectionTopicSubscriptionUpdate) SetNillableOperation(v *string) *ConnectionTopicSubscriptionUpdate {
-	if v != nil {
-		_u.SetOperation(*v)
-	}
 	return _u
 }
 
@@ -169,14 +121,6 @@ func (_u *ConnectionTopicSubscriptionUpdate) SetLeaseEndsAt(v time.Time) *Connec
 	return _u
 }
 
-// SetNillableLeaseEndsAt sets the "lease_ends_at" field if the given value is not nil.
-func (_u *ConnectionTopicSubscriptionUpdate) SetNillableLeaseEndsAt(v *time.Time) *ConnectionTopicSubscriptionUpdate {
-	if v != nil {
-		_u.SetLeaseEndsAt(*v)
-	}
-	return _u
-}
-
 // ClearLeaseEndsAt clears the value of the "lease_ends_at" field.
 func (_u *ConnectionTopicSubscriptionUpdate) ClearLeaseEndsAt() *ConnectionTopicSubscriptionUpdate {
 	_u.mutation.ClearLeaseEndsAt()
@@ -189,14 +133,6 @@ func (_u *ConnectionTopicSubscriptionUpdate) SetIssue(v string) *ConnectionTopic
 	return _u
 }
 
-// SetNillableIssue sets the "issue" field if the given value is not nil.
-func (_u *ConnectionTopicSubscriptionUpdate) SetNillableIssue(v *string) *ConnectionTopicSubscriptionUpdate {
-	if v != nil {
-		_u.SetIssue(*v)
-	}
-	return _u
-}
-
 // ClearIssue clears the value of the "issue" field.
 func (_u *ConnectionTopicSubscriptionUpdate) ClearIssue() *ConnectionTopicSubscriptionUpdate {
 	_u.mutation.ClearIssue()
@@ -206,14 +142,6 @@ func (_u *ConnectionTopicSubscriptionUpdate) ClearIssue() *ConnectionTopicSubscr
 // SetReapplyAt sets the "reapply_at" field.
 func (_u *ConnectionTopicSubscriptionUpdate) SetReapplyAt(v time.Time) *ConnectionTopicSubscriptionUpdate {
 	_u.mutation.SetReapplyAt(v)
-	return _u
-}
-
-// SetNillableReapplyAt sets the "reapply_at" field if the given value is not nil.
-func (_u *ConnectionTopicSubscriptionUpdate) SetNillableReapplyAt(v *time.Time) *ConnectionTopicSubscriptionUpdate {
-	if v != nil {
-		_u.SetReapplyAt(*v)
-	}
 	return _u
 }
 
@@ -399,14 +327,6 @@ func (_u *ConnectionTopicSubscriptionUpdateOne) SetDisplayName(v string) *Connec
 	return _u
 }
 
-// SetNillableDisplayName sets the "display_name" field if the given value is not nil.
-func (_u *ConnectionTopicSubscriptionUpdateOne) SetNillableDisplayName(v *string) *ConnectionTopicSubscriptionUpdateOne {
-	if v != nil {
-		_u.SetDisplayName(*v)
-	}
-	return _u
-}
-
 // SetParameters sets the "parameters" field.
 func (_u *ConnectionTopicSubscriptionUpdateOne) SetParameters(v map[string]string) *ConnectionTopicSubscriptionUpdateOne {
 	_u.mutation.SetParameters(v)
@@ -443,14 +363,6 @@ func (_u *ConnectionTopicSubscriptionUpdateOne) SetVerificationSettingsEncrypted
 	return _u
 }
 
-// SetNillableVerificationSettingsEncrypted sets the "verification_settings_encrypted" field if the given value is not nil.
-func (_u *ConnectionTopicSubscriptionUpdateOne) SetNillableVerificationSettingsEncrypted(v *string) *ConnectionTopicSubscriptionUpdateOne {
-	if v != nil {
-		_u.SetVerificationSettingsEncrypted(*v)
-	}
-	return _u
-}
-
 // ClearVerificationSettingsEncrypted clears the value of the "verification_settings_encrypted" field.
 func (_u *ConnectionTopicSubscriptionUpdateOne) ClearVerificationSettingsEncrypted() *ConnectionTopicSubscriptionUpdateOne {
 	_u.mutation.ClearVerificationSettingsEncrypted()
@@ -463,25 +375,9 @@ func (_u *ConnectionTopicSubscriptionUpdateOne) SetDesiredActive(v bool) *Connec
 	return _u
 }
 
-// SetNillableDesiredActive sets the "desired_active" field if the given value is not nil.
-func (_u *ConnectionTopicSubscriptionUpdateOne) SetNillableDesiredActive(v *bool) *ConnectionTopicSubscriptionUpdateOne {
-	if v != nil {
-		_u.SetDesiredActive(*v)
-	}
-	return _u
-}
-
 // SetActive sets the "active" field.
 func (_u *ConnectionTopicSubscriptionUpdateOne) SetActive(v bool) *ConnectionTopicSubscriptionUpdateOne {
 	_u.mutation.SetActive(v)
-	return _u
-}
-
-// SetNillableActive sets the "active" field if the given value is not nil.
-func (_u *ConnectionTopicSubscriptionUpdateOne) SetNillableActive(v *bool) *ConnectionTopicSubscriptionUpdateOne {
-	if v != nil {
-		_u.SetActive(*v)
-	}
 	return _u
 }
 
@@ -491,25 +387,9 @@ func (_u *ConnectionTopicSubscriptionUpdateOne) SetSubscriptionState(v topicstat
 	return _u
 }
 
-// SetNillableSubscriptionState sets the "subscription_state" field if the given value is not nil.
-func (_u *ConnectionTopicSubscriptionUpdateOne) SetNillableSubscriptionState(v *topicstate.State) *ConnectionTopicSubscriptionUpdateOne {
-	if v != nil {
-		_u.SetSubscriptionState(*v)
-	}
-	return _u
-}
-
 // SetOperation sets the "operation" field.
 func (_u *ConnectionTopicSubscriptionUpdateOne) SetOperation(v string) *ConnectionTopicSubscriptionUpdateOne {
 	_u.mutation.SetOperation(v)
-	return _u
-}
-
-// SetNillableOperation sets the "operation" field if the given value is not nil.
-func (_u *ConnectionTopicSubscriptionUpdateOne) SetNillableOperation(v *string) *ConnectionTopicSubscriptionUpdateOne {
-	if v != nil {
-		_u.SetOperation(*v)
-	}
 	return _u
 }
 
@@ -525,14 +405,6 @@ func (_u *ConnectionTopicSubscriptionUpdateOne) SetLeaseEndsAt(v time.Time) *Con
 	return _u
 }
 
-// SetNillableLeaseEndsAt sets the "lease_ends_at" field if the given value is not nil.
-func (_u *ConnectionTopicSubscriptionUpdateOne) SetNillableLeaseEndsAt(v *time.Time) *ConnectionTopicSubscriptionUpdateOne {
-	if v != nil {
-		_u.SetLeaseEndsAt(*v)
-	}
-	return _u
-}
-
 // ClearLeaseEndsAt clears the value of the "lease_ends_at" field.
 func (_u *ConnectionTopicSubscriptionUpdateOne) ClearLeaseEndsAt() *ConnectionTopicSubscriptionUpdateOne {
 	_u.mutation.ClearLeaseEndsAt()
@@ -545,14 +417,6 @@ func (_u *ConnectionTopicSubscriptionUpdateOne) SetIssue(v string) *ConnectionTo
 	return _u
 }
 
-// SetNillableIssue sets the "issue" field if the given value is not nil.
-func (_u *ConnectionTopicSubscriptionUpdateOne) SetNillableIssue(v *string) *ConnectionTopicSubscriptionUpdateOne {
-	if v != nil {
-		_u.SetIssue(*v)
-	}
-	return _u
-}
-
 // ClearIssue clears the value of the "issue" field.
 func (_u *ConnectionTopicSubscriptionUpdateOne) ClearIssue() *ConnectionTopicSubscriptionUpdateOne {
 	_u.mutation.ClearIssue()
@@ -562,14 +426,6 @@ func (_u *ConnectionTopicSubscriptionUpdateOne) ClearIssue() *ConnectionTopicSub
 // SetReapplyAt sets the "reapply_at" field.
 func (_u *ConnectionTopicSubscriptionUpdateOne) SetReapplyAt(v time.Time) *ConnectionTopicSubscriptionUpdateOne {
 	_u.mutation.SetReapplyAt(v)
-	return _u
-}
-
-// SetNillableReapplyAt sets the "reapply_at" field if the given value is not nil.
-func (_u *ConnectionTopicSubscriptionUpdateOne) SetNillableReapplyAt(v *time.Time) *ConnectionTopicSubscriptionUpdateOne {
-	if v != nil {
-		_u.SetReapplyAt(*v)
-	}
 	return _u
 }
 

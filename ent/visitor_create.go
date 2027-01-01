@@ -33,25 +33,9 @@ func (_c *VisitorCreate) SetCreatedAt(v time.Time) *VisitorCreate {
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *VisitorCreate) SetNillableCreatedAt(v *time.Time) *VisitorCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *VisitorCreate) SetUpdatedAt(v time.Time) *VisitorCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *VisitorCreate) SetNillableUpdatedAt(v *time.Time) *VisitorCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 
@@ -98,14 +82,6 @@ func (_c *VisitorCreate) SetNillableContactID(v *int64) *VisitorCreate {
 // SetLastSeenAt sets the "last_seen_at" field.
 func (_c *VisitorCreate) SetLastSeenAt(v time.Time) *VisitorCreate {
 	_c.mutation.SetLastSeenAt(v)
-	return _c
-}
-
-// SetNillableLastSeenAt sets the "last_seen_at" field if the given value is not nil.
-func (_c *VisitorCreate) SetNillableLastSeenAt(v *time.Time) *VisitorCreate {
-	if v != nil {
-		_c.SetLastSeenAt(*v)
-	}
 	return _c
 }
 

@@ -52,14 +52,6 @@ func (_u *IntegrationUpdate) SetDiscardedAt(v time.Time) *IntegrationUpdate {
 	return _u
 }
 
-// SetNillableDiscardedAt sets the "discarded_at" field if the given value is not nil.
-func (_u *IntegrationUpdate) SetNillableDiscardedAt(v *time.Time) *IntegrationUpdate {
-	if v != nil {
-		_u.SetDiscardedAt(*v)
-	}
-	return _u
-}
-
 // ClearDiscardedAt clears the value of the "discarded_at" field.
 func (_u *IntegrationUpdate) ClearDiscardedAt() *IntegrationUpdate {
 	_u.mutation.ClearDiscardedAt()
@@ -70,14 +62,6 @@ func (_u *IntegrationUpdate) ClearDiscardedAt() *IntegrationUpdate {
 func (_u *IntegrationUpdate) SetRevision(v int64) *IntegrationUpdate {
 	_u.mutation.ResetRevision()
 	_u.mutation.SetRevision(v)
-	return _u
-}
-
-// SetNillableRevision sets the "revision" field if the given value is not nil.
-func (_u *IntegrationUpdate) SetNillableRevision(v *int64) *IntegrationUpdate {
-	if v != nil {
-		_u.SetRevision(*v)
-	}
 	return _u
 }
 
@@ -93,39 +77,15 @@ func (_u *IntegrationUpdate) SetName(v string) *IntegrationUpdate {
 	return _u
 }
 
-// SetNillableName sets the "name" field if the given value is not nil.
-func (_u *IntegrationUpdate) SetNillableName(v *string) *IntegrationUpdate {
-	if v != nil {
-		_u.SetName(*v)
-	}
-	return _u
-}
-
 // SetConfigEncrypted sets the "config_encrypted" field.
 func (_u *IntegrationUpdate) SetConfigEncrypted(v string) *IntegrationUpdate {
 	_u.mutation.SetConfigEncrypted(v)
 	return _u
 }
 
-// SetNillableConfigEncrypted sets the "config_encrypted" field if the given value is not nil.
-func (_u *IntegrationUpdate) SetNillableConfigEncrypted(v *string) *IntegrationUpdate {
-	if v != nil {
-		_u.SetConfigEncrypted(*v)
-	}
-	return _u
-}
-
 // SetConnectionID sets the "connection_id" field.
 func (_u *IntegrationUpdate) SetConnectionID(v int64) *IntegrationUpdate {
 	_u.mutation.SetConnectionID(v)
-	return _u
-}
-
-// SetNillableConnectionID sets the "connection_id" field if the given value is not nil.
-func (_u *IntegrationUpdate) SetNillableConnectionID(v *int64) *IntegrationUpdate {
-	if v != nil {
-		_u.SetConnectionID(*v)
-	}
 	return _u
 }
 
@@ -141,14 +101,6 @@ func (_u *IntegrationUpdate) SetInboundAdapter(v inboundadapter.Adapter) *Integr
 	return _u
 }
 
-// SetNillableInboundAdapter sets the "inbound_adapter" field if the given value is not nil.
-func (_u *IntegrationUpdate) SetNillableInboundAdapter(v *inboundadapter.Adapter) *IntegrationUpdate {
-	if v != nil {
-		_u.SetInboundAdapter(*v)
-	}
-	return _u
-}
-
 // ClearInboundAdapter clears the value of the "inbound_adapter" field.
 func (_u *IntegrationUpdate) ClearInboundAdapter() *IntegrationUpdate {
 	_u.mutation.ClearInboundAdapter()
@@ -158,14 +110,6 @@ func (_u *IntegrationUpdate) ClearInboundAdapter() *IntegrationUpdate {
 // SetInboundSettingsEncrypted sets the "inbound_settings_encrypted" field.
 func (_u *IntegrationUpdate) SetInboundSettingsEncrypted(v string) *IntegrationUpdate {
 	_u.mutation.SetInboundSettingsEncrypted(v)
-	return _u
-}
-
-// SetNillableInboundSettingsEncrypted sets the "inbound_settings_encrypted" field if the given value is not nil.
-func (_u *IntegrationUpdate) SetNillableInboundSettingsEncrypted(v *string) *IntegrationUpdate {
-	if v != nil {
-		_u.SetInboundSettingsEncrypted(*v)
-	}
 	return _u
 }
 
@@ -181,39 +125,15 @@ func (_u *IntegrationUpdate) SetIngestKey(v string) *IntegrationUpdate {
 	return _u
 }
 
-// SetNillableIngestKey sets the "ingest_key" field if the given value is not nil.
-func (_u *IntegrationUpdate) SetNillableIngestKey(v *string) *IntegrationUpdate {
-	if v != nil {
-		_u.SetIngestKey(*v)
-	}
-	return _u
-}
-
 // SetEnabled sets the "enabled" field.
 func (_u *IntegrationUpdate) SetEnabled(v bool) *IntegrationUpdate {
 	_u.mutation.SetEnabled(v)
 	return _u
 }
 
-// SetNillableEnabled sets the "enabled" field if the given value is not nil.
-func (_u *IntegrationUpdate) SetNillableEnabled(v *bool) *IntegrationUpdate {
-	if v != nil {
-		_u.SetEnabled(*v)
-	}
-	return _u
-}
-
 // SetIsDefault sets the "is_default" field.
 func (_u *IntegrationUpdate) SetIsDefault(v bool) *IntegrationUpdate {
 	_u.mutation.SetIsDefault(v)
-	return _u
-}
-
-// SetNillableIsDefault sets the "is_default" field if the given value is not nil.
-func (_u *IntegrationUpdate) SetNillableIsDefault(v *bool) *IntegrationUpdate {
-	if v != nil {
-		_u.SetIsDefault(*v)
-	}
 	return _u
 }
 
@@ -243,14 +163,6 @@ func (_u *IntegrationUpdate) SetProviderStateID(id int64) *IntegrationUpdate {
 	return _u
 }
 
-// SetNillableProviderStateID sets the "provider_state" edge to the IntegrationProviderState entity by ID if the given value is not nil.
-func (_u *IntegrationUpdate) SetNillableProviderStateID(id *int64) *IntegrationUpdate {
-	if id != nil {
-		_u = _u.SetProviderStateID(*id)
-	}
-	return _u
-}
-
 // SetProviderState sets the "provider_state" edge to the IntegrationProviderState entity.
 func (_u *IntegrationUpdate) SetProviderState(v *IntegrationProviderState) *IntegrationUpdate {
 	return _u.SetProviderStateID(v.ID)
@@ -274,14 +186,6 @@ func (_u *IntegrationUpdate) AddTemplateHolds(v ...*TemplateHold) *IntegrationUp
 // SetLimiterID sets the "limiter" edge to the IntegrationLimiter entity by ID.
 func (_u *IntegrationUpdate) SetLimiterID(id int64) *IntegrationUpdate {
 	_u.mutation.SetLimiterID(id)
-	return _u
-}
-
-// SetNillableLimiterID sets the "limiter" edge to the IntegrationLimiter entity by ID if the given value is not nil.
-func (_u *IntegrationUpdate) SetNillableLimiterID(id *int64) *IntegrationUpdate {
-	if id != nil {
-		_u = _u.SetLimiterID(*id)
-	}
 	return _u
 }
 
@@ -1090,14 +994,6 @@ func (_u *IntegrationUpdateOne) SetDiscardedAt(v time.Time) *IntegrationUpdateOn
 	return _u
 }
 
-// SetNillableDiscardedAt sets the "discarded_at" field if the given value is not nil.
-func (_u *IntegrationUpdateOne) SetNillableDiscardedAt(v *time.Time) *IntegrationUpdateOne {
-	if v != nil {
-		_u.SetDiscardedAt(*v)
-	}
-	return _u
-}
-
 // ClearDiscardedAt clears the value of the "discarded_at" field.
 func (_u *IntegrationUpdateOne) ClearDiscardedAt() *IntegrationUpdateOne {
 	_u.mutation.ClearDiscardedAt()
@@ -1108,14 +1004,6 @@ func (_u *IntegrationUpdateOne) ClearDiscardedAt() *IntegrationUpdateOne {
 func (_u *IntegrationUpdateOne) SetRevision(v int64) *IntegrationUpdateOne {
 	_u.mutation.ResetRevision()
 	_u.mutation.SetRevision(v)
-	return _u
-}
-
-// SetNillableRevision sets the "revision" field if the given value is not nil.
-func (_u *IntegrationUpdateOne) SetNillableRevision(v *int64) *IntegrationUpdateOne {
-	if v != nil {
-		_u.SetRevision(*v)
-	}
 	return _u
 }
 
@@ -1131,39 +1019,15 @@ func (_u *IntegrationUpdateOne) SetName(v string) *IntegrationUpdateOne {
 	return _u
 }
 
-// SetNillableName sets the "name" field if the given value is not nil.
-func (_u *IntegrationUpdateOne) SetNillableName(v *string) *IntegrationUpdateOne {
-	if v != nil {
-		_u.SetName(*v)
-	}
-	return _u
-}
-
 // SetConfigEncrypted sets the "config_encrypted" field.
 func (_u *IntegrationUpdateOne) SetConfigEncrypted(v string) *IntegrationUpdateOne {
 	_u.mutation.SetConfigEncrypted(v)
 	return _u
 }
 
-// SetNillableConfigEncrypted sets the "config_encrypted" field if the given value is not nil.
-func (_u *IntegrationUpdateOne) SetNillableConfigEncrypted(v *string) *IntegrationUpdateOne {
-	if v != nil {
-		_u.SetConfigEncrypted(*v)
-	}
-	return _u
-}
-
 // SetConnectionID sets the "connection_id" field.
 func (_u *IntegrationUpdateOne) SetConnectionID(v int64) *IntegrationUpdateOne {
 	_u.mutation.SetConnectionID(v)
-	return _u
-}
-
-// SetNillableConnectionID sets the "connection_id" field if the given value is not nil.
-func (_u *IntegrationUpdateOne) SetNillableConnectionID(v *int64) *IntegrationUpdateOne {
-	if v != nil {
-		_u.SetConnectionID(*v)
-	}
 	return _u
 }
 
@@ -1179,14 +1043,6 @@ func (_u *IntegrationUpdateOne) SetInboundAdapter(v inboundadapter.Adapter) *Int
 	return _u
 }
 
-// SetNillableInboundAdapter sets the "inbound_adapter" field if the given value is not nil.
-func (_u *IntegrationUpdateOne) SetNillableInboundAdapter(v *inboundadapter.Adapter) *IntegrationUpdateOne {
-	if v != nil {
-		_u.SetInboundAdapter(*v)
-	}
-	return _u
-}
-
 // ClearInboundAdapter clears the value of the "inbound_adapter" field.
 func (_u *IntegrationUpdateOne) ClearInboundAdapter() *IntegrationUpdateOne {
 	_u.mutation.ClearInboundAdapter()
@@ -1196,14 +1052,6 @@ func (_u *IntegrationUpdateOne) ClearInboundAdapter() *IntegrationUpdateOne {
 // SetInboundSettingsEncrypted sets the "inbound_settings_encrypted" field.
 func (_u *IntegrationUpdateOne) SetInboundSettingsEncrypted(v string) *IntegrationUpdateOne {
 	_u.mutation.SetInboundSettingsEncrypted(v)
-	return _u
-}
-
-// SetNillableInboundSettingsEncrypted sets the "inbound_settings_encrypted" field if the given value is not nil.
-func (_u *IntegrationUpdateOne) SetNillableInboundSettingsEncrypted(v *string) *IntegrationUpdateOne {
-	if v != nil {
-		_u.SetInboundSettingsEncrypted(*v)
-	}
 	return _u
 }
 
@@ -1219,39 +1067,15 @@ func (_u *IntegrationUpdateOne) SetIngestKey(v string) *IntegrationUpdateOne {
 	return _u
 }
 
-// SetNillableIngestKey sets the "ingest_key" field if the given value is not nil.
-func (_u *IntegrationUpdateOne) SetNillableIngestKey(v *string) *IntegrationUpdateOne {
-	if v != nil {
-		_u.SetIngestKey(*v)
-	}
-	return _u
-}
-
 // SetEnabled sets the "enabled" field.
 func (_u *IntegrationUpdateOne) SetEnabled(v bool) *IntegrationUpdateOne {
 	_u.mutation.SetEnabled(v)
 	return _u
 }
 
-// SetNillableEnabled sets the "enabled" field if the given value is not nil.
-func (_u *IntegrationUpdateOne) SetNillableEnabled(v *bool) *IntegrationUpdateOne {
-	if v != nil {
-		_u.SetEnabled(*v)
-	}
-	return _u
-}
-
 // SetIsDefault sets the "is_default" field.
 func (_u *IntegrationUpdateOne) SetIsDefault(v bool) *IntegrationUpdateOne {
 	_u.mutation.SetIsDefault(v)
-	return _u
-}
-
-// SetNillableIsDefault sets the "is_default" field if the given value is not nil.
-func (_u *IntegrationUpdateOne) SetNillableIsDefault(v *bool) *IntegrationUpdateOne {
-	if v != nil {
-		_u.SetIsDefault(*v)
-	}
 	return _u
 }
 
@@ -1281,14 +1105,6 @@ func (_u *IntegrationUpdateOne) SetProviderStateID(id int64) *IntegrationUpdateO
 	return _u
 }
 
-// SetNillableProviderStateID sets the "provider_state" edge to the IntegrationProviderState entity by ID if the given value is not nil.
-func (_u *IntegrationUpdateOne) SetNillableProviderStateID(id *int64) *IntegrationUpdateOne {
-	if id != nil {
-		_u = _u.SetProviderStateID(*id)
-	}
-	return _u
-}
-
 // SetProviderState sets the "provider_state" edge to the IntegrationProviderState entity.
 func (_u *IntegrationUpdateOne) SetProviderState(v *IntegrationProviderState) *IntegrationUpdateOne {
 	return _u.SetProviderStateID(v.ID)
@@ -1312,14 +1128,6 @@ func (_u *IntegrationUpdateOne) AddTemplateHolds(v ...*TemplateHold) *Integratio
 // SetLimiterID sets the "limiter" edge to the IntegrationLimiter entity by ID.
 func (_u *IntegrationUpdateOne) SetLimiterID(id int64) *IntegrationUpdateOne {
 	_u.mutation.SetLimiterID(id)
-	return _u
-}
-
-// SetNillableLimiterID sets the "limiter" edge to the IntegrationLimiter entity by ID if the given value is not nil.
-func (_u *IntegrationUpdateOne) SetNillableLimiterID(id *int64) *IntegrationUpdateOne {
-	if id != nil {
-		_u = _u.SetLimiterID(*id)
-	}
 	return _u
 }
 

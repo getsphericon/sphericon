@@ -43,14 +43,6 @@ func (_u *BindingUpdate) SetChatID(v string) *BindingUpdate {
 	return _u
 }
 
-// SetNillableChatID sets the "chat_id" field if the given value is not nil.
-func (_u *BindingUpdate) SetNillableChatID(v *string) *BindingUpdate {
-	if v != nil {
-		_u.SetChatID(*v)
-	}
-	return _u
-}
-
 // ClearChatID clears the value of the "chat_id" field.
 func (_u *BindingUpdate) ClearChatID() *BindingUpdate {
 	_u.mutation.ClearChatID()
@@ -60,14 +52,6 @@ func (_u *BindingUpdate) ClearChatID() *BindingUpdate {
 // SetContactID sets the "contact_id" field.
 func (_u *BindingUpdate) SetContactID(v int64) *BindingUpdate {
 	_u.mutation.SetContactID(v)
-	return _u
-}
-
-// SetNillableContactID sets the "contact_id" field if the given value is not nil.
-func (_u *BindingUpdate) SetNillableContactID(v *int64) *BindingUpdate {
-	if v != nil {
-		_u.SetContactID(*v)
-	}
 	return _u
 }
 
@@ -83,14 +67,6 @@ func (_u *BindingUpdate) SetVisitorID(v int64) *BindingUpdate {
 	return _u
 }
 
-// SetNillableVisitorID sets the "visitor_id" field if the given value is not nil.
-func (_u *BindingUpdate) SetNillableVisitorID(v *int64) *BindingUpdate {
-	if v != nil {
-		_u.SetVisitorID(*v)
-	}
-	return _u
-}
-
 // ClearVisitorID clears the value of the "visitor_id" field.
 func (_u *BindingUpdate) ClearVisitorID() *BindingUpdate {
 	_u.mutation.ClearVisitorID()
@@ -100,14 +76,6 @@ func (_u *BindingUpdate) ClearVisitorID() *BindingUpdate {
 // SetBoundAt sets the "bound_at" field.
 func (_u *BindingUpdate) SetBoundAt(v time.Time) *BindingUpdate {
 	_u.mutation.SetBoundAt(v)
-	return _u
-}
-
-// SetNillableBoundAt sets the "bound_at" field if the given value is not nil.
-func (_u *BindingUpdate) SetNillableBoundAt(v *time.Time) *BindingUpdate {
-	if v != nil {
-		_u.SetBoundAt(*v)
-	}
 	return _u
 }
 
@@ -312,14 +280,6 @@ func (_u *BindingUpdateOne) SetChatID(v string) *BindingUpdateOne {
 	return _u
 }
 
-// SetNillableChatID sets the "chat_id" field if the given value is not nil.
-func (_u *BindingUpdateOne) SetNillableChatID(v *string) *BindingUpdateOne {
-	if v != nil {
-		_u.SetChatID(*v)
-	}
-	return _u
-}
-
 // ClearChatID clears the value of the "chat_id" field.
 func (_u *BindingUpdateOne) ClearChatID() *BindingUpdateOne {
 	_u.mutation.ClearChatID()
@@ -329,14 +289,6 @@ func (_u *BindingUpdateOne) ClearChatID() *BindingUpdateOne {
 // SetContactID sets the "contact_id" field.
 func (_u *BindingUpdateOne) SetContactID(v int64) *BindingUpdateOne {
 	_u.mutation.SetContactID(v)
-	return _u
-}
-
-// SetNillableContactID sets the "contact_id" field if the given value is not nil.
-func (_u *BindingUpdateOne) SetNillableContactID(v *int64) *BindingUpdateOne {
-	if v != nil {
-		_u.SetContactID(*v)
-	}
 	return _u
 }
 
@@ -352,14 +304,6 @@ func (_u *BindingUpdateOne) SetVisitorID(v int64) *BindingUpdateOne {
 	return _u
 }
 
-// SetNillableVisitorID sets the "visitor_id" field if the given value is not nil.
-func (_u *BindingUpdateOne) SetNillableVisitorID(v *int64) *BindingUpdateOne {
-	if v != nil {
-		_u.SetVisitorID(*v)
-	}
-	return _u
-}
-
 // ClearVisitorID clears the value of the "visitor_id" field.
 func (_u *BindingUpdateOne) ClearVisitorID() *BindingUpdateOne {
 	_u.mutation.ClearVisitorID()
@@ -369,14 +313,6 @@ func (_u *BindingUpdateOne) ClearVisitorID() *BindingUpdateOne {
 // SetBoundAt sets the "bound_at" field.
 func (_u *BindingUpdateOne) SetBoundAt(v time.Time) *BindingUpdateOne {
 	_u.mutation.SetBoundAt(v)
-	return _u
-}
-
-// SetNillableBoundAt sets the "bound_at" field if the given value is not nil.
-func (_u *BindingUpdateOne) SetNillableBoundAt(v *time.Time) *BindingUpdateOne {
-	if v != nil {
-		_u.SetBoundAt(*v)
-	}
 	return _u
 }
 

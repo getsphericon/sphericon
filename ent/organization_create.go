@@ -36,39 +36,15 @@ func (_c *OrganizationCreate) SetCreatedAt(v time.Time) *OrganizationCreate {
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *OrganizationCreate) SetNillableCreatedAt(v *time.Time) *OrganizationCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *OrganizationCreate) SetUpdatedAt(v time.Time) *OrganizationCreate {
 	_c.mutation.SetUpdatedAt(v)
 	return _c
 }
 
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *OrganizationCreate) SetNillableUpdatedAt(v *time.Time) *OrganizationCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
-	return _c
-}
-
 // SetRevision sets the "revision" field.
 func (_c *OrganizationCreate) SetRevision(v int64) *OrganizationCreate {
 	_c.mutation.SetRevision(v)
-	return _c
-}
-
-// SetNillableRevision sets the "revision" field if the given value is not nil.
-func (_c *OrganizationCreate) SetNillableRevision(v *int64) *OrganizationCreate {
-	if v != nil {
-		_c.SetRevision(*v)
-	}
 	return _c
 }
 

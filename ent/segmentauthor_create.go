@@ -33,25 +33,9 @@ func (_c *SegmentAuthorCreate) SetCreatedAt(v time.Time) *SegmentAuthorCreate {
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *SegmentAuthorCreate) SetNillableCreatedAt(v *time.Time) *SegmentAuthorCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *SegmentAuthorCreate) SetUpdatedAt(v time.Time) *SegmentAuthorCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *SegmentAuthorCreate) SetNillableUpdatedAt(v *time.Time) *SegmentAuthorCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 

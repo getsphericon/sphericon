@@ -35,25 +35,9 @@ func (_c *CapturedMessageCreate) SetCreatedAt(v time.Time) *CapturedMessageCreat
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *CapturedMessageCreate) SetNillableCreatedAt(v *time.Time) *CapturedMessageCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *CapturedMessageCreate) SetUpdatedAt(v time.Time) *CapturedMessageCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *CapturedMessageCreate) SetNillableUpdatedAt(v *time.Time) *CapturedMessageCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 
@@ -190,14 +174,6 @@ func (_c *CapturedMessageCreate) SetLinks(v []string) *CapturedMessageCreate {
 // SetFromUnverified sets the "from_unverified" field.
 func (_c *CapturedMessageCreate) SetFromUnverified(v bool) *CapturedMessageCreate {
 	_c.mutation.SetFromUnverified(v)
-	return _c
-}
-
-// SetNillableFromUnverified sets the "from_unverified" field if the given value is not nil.
-func (_c *CapturedMessageCreate) SetNillableFromUnverified(v *bool) *CapturedMessageCreate {
-	if v != nil {
-		_c.SetFromUnverified(*v)
-	}
 	return _c
 }
 

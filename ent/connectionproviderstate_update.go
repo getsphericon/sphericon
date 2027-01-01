@@ -43,14 +43,6 @@ func (_u *ConnectionProviderStateUpdate) SetProviderMaxPerSecond(v int) *Connect
 	return _u
 }
 
-// SetNillableProviderMaxPerSecond sets the "provider_max_per_second" field if the given value is not nil.
-func (_u *ConnectionProviderStateUpdate) SetNillableProviderMaxPerSecond(v *int) *ConnectionProviderStateUpdate {
-	if v != nil {
-		_u.SetProviderMaxPerSecond(*v)
-	}
-	return _u
-}
-
 // AddProviderMaxPerSecond adds value to the "provider_max_per_second" field.
 func (_u *ConnectionProviderStateUpdate) AddProviderMaxPerSecond(v int) *ConnectionProviderStateUpdate {
 	_u.mutation.AddProviderMaxPerSecond(v)
@@ -67,14 +59,6 @@ func (_u *ConnectionProviderStateUpdate) ClearProviderMaxPerSecond() *Connection
 func (_u *ConnectionProviderStateUpdate) SetProviderMaxPerDay(v int) *ConnectionProviderStateUpdate {
 	_u.mutation.ResetProviderMaxPerDay()
 	_u.mutation.SetProviderMaxPerDay(v)
-	return _u
-}
-
-// SetNillableProviderMaxPerDay sets the "provider_max_per_day" field if the given value is not nil.
-func (_u *ConnectionProviderStateUpdate) SetNillableProviderMaxPerDay(v *int) *ConnectionProviderStateUpdate {
-	if v != nil {
-		_u.SetProviderMaxPerDay(*v)
-	}
 	return _u
 }
 
@@ -96,14 +80,6 @@ func (_u *ConnectionProviderStateUpdate) SetProviderEnforcement(v providers.Enfo
 	return _u
 }
 
-// SetNillableProviderEnforcement sets the "provider_enforcement" field if the given value is not nil.
-func (_u *ConnectionProviderStateUpdate) SetNillableProviderEnforcement(v *providers.Enforcement) *ConnectionProviderStateUpdate {
-	if v != nil {
-		_u.SetProviderEnforcement(*v)
-	}
-	return _u
-}
-
 // ClearProviderEnforcement clears the value of the "provider_enforcement" field.
 func (_u *ConnectionProviderStateUpdate) ClearProviderEnforcement() *ConnectionProviderStateUpdate {
 	_u.mutation.ClearProviderEnforcement()
@@ -116,25 +92,9 @@ func (_u *ConnectionProviderStateUpdate) SetProviderSandbox(v bool) *ConnectionP
 	return _u
 }
 
-// SetNillableProviderSandbox sets the "provider_sandbox" field if the given value is not nil.
-func (_u *ConnectionProviderStateUpdate) SetNillableProviderSandbox(v *bool) *ConnectionProviderStateUpdate {
-	if v != nil {
-		_u.SetProviderSandbox(*v)
-	}
-	return _u
-}
-
 // SetProviderRefusedAt sets the "provider_refused_at" field.
 func (_u *ConnectionProviderStateUpdate) SetProviderRefusedAt(v time.Time) *ConnectionProviderStateUpdate {
 	_u.mutation.SetProviderRefusedAt(v)
-	return _u
-}
-
-// SetNillableProviderRefusedAt sets the "provider_refused_at" field if the given value is not nil.
-func (_u *ConnectionProviderStateUpdate) SetNillableProviderRefusedAt(v *time.Time) *ConnectionProviderStateUpdate {
-	if v != nil {
-		_u.SetProviderRefusedAt(*v)
-	}
 	return _u
 }
 
@@ -150,14 +110,6 @@ func (_u *ConnectionProviderStateUpdate) SetSettingsFault(v providers.SettingsFa
 	return _u
 }
 
-// SetNillableSettingsFault sets the "settings_fault" field if the given value is not nil.
-func (_u *ConnectionProviderStateUpdate) SetNillableSettingsFault(v *providers.SettingsFault) *ConnectionProviderStateUpdate {
-	if v != nil {
-		_u.SetSettingsFault(*v)
-	}
-	return _u
-}
-
 // ClearSettingsFault clears the value of the "settings_fault" field.
 func (_u *ConnectionProviderStateUpdate) ClearSettingsFault() *ConnectionProviderStateUpdate {
 	_u.mutation.ClearSettingsFault()
@@ -167,14 +119,6 @@ func (_u *ConnectionProviderStateUpdate) ClearSettingsFault() *ConnectionProvide
 // SetSettingsStoppedAt sets the "settings_stopped_at" field.
 func (_u *ConnectionProviderStateUpdate) SetSettingsStoppedAt(v time.Time) *ConnectionProviderStateUpdate {
 	_u.mutation.SetSettingsStoppedAt(v)
-	return _u
-}
-
-// SetNillableSettingsStoppedAt sets the "settings_stopped_at" field if the given value is not nil.
-func (_u *ConnectionProviderStateUpdate) SetNillableSettingsStoppedAt(v *time.Time) *ConnectionProviderStateUpdate {
-	if v != nil {
-		_u.SetSettingsStoppedAt(*v)
-	}
 	return _u
 }
 
@@ -190,14 +134,6 @@ func (_u *ConnectionProviderStateUpdate) SetSilenceStartedAt(v time.Time) *Conne
 	return _u
 }
 
-// SetNillableSilenceStartedAt sets the "silence_started_at" field if the given value is not nil.
-func (_u *ConnectionProviderStateUpdate) SetNillableSilenceStartedAt(v *time.Time) *ConnectionProviderStateUpdate {
-	if v != nil {
-		_u.SetSilenceStartedAt(*v)
-	}
-	return _u
-}
-
 // ClearSilenceStartedAt clears the value of the "silence_started_at" field.
 func (_u *ConnectionProviderStateUpdate) ClearSilenceStartedAt() *ConnectionProviderStateUpdate {
 	_u.mutation.ClearSilenceStartedAt()
@@ -207,14 +143,6 @@ func (_u *ConnectionProviderStateUpdate) ClearSilenceStartedAt() *ConnectionProv
 // SetSilenceHeardAt sets the "silence_heard_at" field.
 func (_u *ConnectionProviderStateUpdate) SetSilenceHeardAt(v time.Time) *ConnectionProviderStateUpdate {
 	_u.mutation.SetSilenceHeardAt(v)
-	return _u
-}
-
-// SetNillableSilenceHeardAt sets the "silence_heard_at" field if the given value is not nil.
-func (_u *ConnectionProviderStateUpdate) SetNillableSilenceHeardAt(v *time.Time) *ConnectionProviderStateUpdate {
-	if v != nil {
-		_u.SetSilenceHeardAt(*v)
-	}
 	return _u
 }
 
@@ -230,14 +158,6 @@ func (_u *ConnectionProviderStateUpdate) SetSilenceWaitingUntil(v time.Time) *Co
 	return _u
 }
 
-// SetNillableSilenceWaitingUntil sets the "silence_waiting_until" field if the given value is not nil.
-func (_u *ConnectionProviderStateUpdate) SetNillableSilenceWaitingUntil(v *time.Time) *ConnectionProviderStateUpdate {
-	if v != nil {
-		_u.SetSilenceWaitingUntil(*v)
-	}
-	return _u
-}
-
 // ClearSilenceWaitingUntil clears the value of the "silence_waiting_until" field.
 func (_u *ConnectionProviderStateUpdate) ClearSilenceWaitingUntil() *ConnectionProviderStateUpdate {
 	_u.mutation.ClearSilenceWaitingUntil()
@@ -247,14 +167,6 @@ func (_u *ConnectionProviderStateUpdate) ClearSilenceWaitingUntil() *ConnectionP
 // SetSilenceReportedAt sets the "silence_reported_at" field.
 func (_u *ConnectionProviderStateUpdate) SetSilenceReportedAt(v time.Time) *ConnectionProviderStateUpdate {
 	_u.mutation.SetSilenceReportedAt(v)
-	return _u
-}
-
-// SetNillableSilenceReportedAt sets the "silence_reported_at" field if the given value is not nil.
-func (_u *ConnectionProviderStateUpdate) SetNillableSilenceReportedAt(v *time.Time) *ConnectionProviderStateUpdate {
-	if v != nil {
-		_u.SetSilenceReportedAt(*v)
-	}
 	return _u
 }
 
@@ -270,14 +182,6 @@ func (_u *ConnectionProviderStateUpdate) SetSilenceToldAt(v time.Time) *Connecti
 	return _u
 }
 
-// SetNillableSilenceToldAt sets the "silence_told_at" field if the given value is not nil.
-func (_u *ConnectionProviderStateUpdate) SetNillableSilenceToldAt(v *time.Time) *ConnectionProviderStateUpdate {
-	if v != nil {
-		_u.SetSilenceToldAt(*v)
-	}
-	return _u
-}
-
 // ClearSilenceToldAt clears the value of the "silence_told_at" field.
 func (_u *ConnectionProviderStateUpdate) ClearSilenceToldAt() *ConnectionProviderStateUpdate {
 	_u.mutation.ClearSilenceToldAt()
@@ -287,14 +191,6 @@ func (_u *ConnectionProviderStateUpdate) ClearSilenceToldAt() *ConnectionProvide
 // SetStopToldAt sets the "stop_told_at" field.
 func (_u *ConnectionProviderStateUpdate) SetStopToldAt(v time.Time) *ConnectionProviderStateUpdate {
 	_u.mutation.SetStopToldAt(v)
-	return _u
-}
-
-// SetNillableStopToldAt sets the "stop_told_at" field if the given value is not nil.
-func (_u *ConnectionProviderStateUpdate) SetNillableStopToldAt(v *time.Time) *ConnectionProviderStateUpdate {
-	if v != nil {
-		_u.SetStopToldAt(*v)
-	}
 	return _u
 }
 
@@ -310,14 +206,6 @@ func (_u *ConnectionProviderStateUpdate) SetAccountCallback(v providers.AccountC
 	return _u
 }
 
-// SetNillableAccountCallback sets the "account_callback" field if the given value is not nil.
-func (_u *ConnectionProviderStateUpdate) SetNillableAccountCallback(v *providers.AccountCallback) *ConnectionProviderStateUpdate {
-	if v != nil {
-		_u.SetAccountCallback(*v)
-	}
-	return _u
-}
-
 // ClearAccountCallback clears the value of the "account_callback" field.
 func (_u *ConnectionProviderStateUpdate) ClearAccountCallback() *ConnectionProviderStateUpdate {
 	_u.mutation.ClearAccountCallback()
@@ -330,14 +218,6 @@ func (_u *ConnectionProviderStateUpdate) SetProviderQuotaCheckedAt(v time.Time) 
 	return _u
 }
 
-// SetNillableProviderQuotaCheckedAt sets the "provider_quota_checked_at" field if the given value is not nil.
-func (_u *ConnectionProviderStateUpdate) SetNillableProviderQuotaCheckedAt(v *time.Time) *ConnectionProviderStateUpdate {
-	if v != nil {
-		_u.SetProviderQuotaCheckedAt(*v)
-	}
-	return _u
-}
-
 // ClearProviderQuotaCheckedAt clears the value of the "provider_quota_checked_at" field.
 func (_u *ConnectionProviderStateUpdate) ClearProviderQuotaCheckedAt() *ConnectionProviderStateUpdate {
 	_u.mutation.ClearProviderQuotaCheckedAt()
@@ -347,14 +227,6 @@ func (_u *ConnectionProviderStateUpdate) ClearProviderQuotaCheckedAt() *Connecti
 // SetProviderQuotaFailedAt sets the "provider_quota_failed_at" field.
 func (_u *ConnectionProviderStateUpdate) SetProviderQuotaFailedAt(v time.Time) *ConnectionProviderStateUpdate {
 	_u.mutation.SetProviderQuotaFailedAt(v)
-	return _u
-}
-
-// SetNillableProviderQuotaFailedAt sets the "provider_quota_failed_at" field if the given value is not nil.
-func (_u *ConnectionProviderStateUpdate) SetNillableProviderQuotaFailedAt(v *time.Time) *ConnectionProviderStateUpdate {
-	if v != nil {
-		_u.SetProviderQuotaFailedAt(*v)
-	}
 	return _u
 }
 
@@ -586,14 +458,6 @@ func (_u *ConnectionProviderStateUpdateOne) SetProviderMaxPerSecond(v int) *Conn
 	return _u
 }
 
-// SetNillableProviderMaxPerSecond sets the "provider_max_per_second" field if the given value is not nil.
-func (_u *ConnectionProviderStateUpdateOne) SetNillableProviderMaxPerSecond(v *int) *ConnectionProviderStateUpdateOne {
-	if v != nil {
-		_u.SetProviderMaxPerSecond(*v)
-	}
-	return _u
-}
-
 // AddProviderMaxPerSecond adds value to the "provider_max_per_second" field.
 func (_u *ConnectionProviderStateUpdateOne) AddProviderMaxPerSecond(v int) *ConnectionProviderStateUpdateOne {
 	_u.mutation.AddProviderMaxPerSecond(v)
@@ -610,14 +474,6 @@ func (_u *ConnectionProviderStateUpdateOne) ClearProviderMaxPerSecond() *Connect
 func (_u *ConnectionProviderStateUpdateOne) SetProviderMaxPerDay(v int) *ConnectionProviderStateUpdateOne {
 	_u.mutation.ResetProviderMaxPerDay()
 	_u.mutation.SetProviderMaxPerDay(v)
-	return _u
-}
-
-// SetNillableProviderMaxPerDay sets the "provider_max_per_day" field if the given value is not nil.
-func (_u *ConnectionProviderStateUpdateOne) SetNillableProviderMaxPerDay(v *int) *ConnectionProviderStateUpdateOne {
-	if v != nil {
-		_u.SetProviderMaxPerDay(*v)
-	}
 	return _u
 }
 
@@ -639,14 +495,6 @@ func (_u *ConnectionProviderStateUpdateOne) SetProviderEnforcement(v providers.E
 	return _u
 }
 
-// SetNillableProviderEnforcement sets the "provider_enforcement" field if the given value is not nil.
-func (_u *ConnectionProviderStateUpdateOne) SetNillableProviderEnforcement(v *providers.Enforcement) *ConnectionProviderStateUpdateOne {
-	if v != nil {
-		_u.SetProviderEnforcement(*v)
-	}
-	return _u
-}
-
 // ClearProviderEnforcement clears the value of the "provider_enforcement" field.
 func (_u *ConnectionProviderStateUpdateOne) ClearProviderEnforcement() *ConnectionProviderStateUpdateOne {
 	_u.mutation.ClearProviderEnforcement()
@@ -659,25 +507,9 @@ func (_u *ConnectionProviderStateUpdateOne) SetProviderSandbox(v bool) *Connecti
 	return _u
 }
 
-// SetNillableProviderSandbox sets the "provider_sandbox" field if the given value is not nil.
-func (_u *ConnectionProviderStateUpdateOne) SetNillableProviderSandbox(v *bool) *ConnectionProviderStateUpdateOne {
-	if v != nil {
-		_u.SetProviderSandbox(*v)
-	}
-	return _u
-}
-
 // SetProviderRefusedAt sets the "provider_refused_at" field.
 func (_u *ConnectionProviderStateUpdateOne) SetProviderRefusedAt(v time.Time) *ConnectionProviderStateUpdateOne {
 	_u.mutation.SetProviderRefusedAt(v)
-	return _u
-}
-
-// SetNillableProviderRefusedAt sets the "provider_refused_at" field if the given value is not nil.
-func (_u *ConnectionProviderStateUpdateOne) SetNillableProviderRefusedAt(v *time.Time) *ConnectionProviderStateUpdateOne {
-	if v != nil {
-		_u.SetProviderRefusedAt(*v)
-	}
 	return _u
 }
 
@@ -693,14 +525,6 @@ func (_u *ConnectionProviderStateUpdateOne) SetSettingsFault(v providers.Setting
 	return _u
 }
 
-// SetNillableSettingsFault sets the "settings_fault" field if the given value is not nil.
-func (_u *ConnectionProviderStateUpdateOne) SetNillableSettingsFault(v *providers.SettingsFault) *ConnectionProviderStateUpdateOne {
-	if v != nil {
-		_u.SetSettingsFault(*v)
-	}
-	return _u
-}
-
 // ClearSettingsFault clears the value of the "settings_fault" field.
 func (_u *ConnectionProviderStateUpdateOne) ClearSettingsFault() *ConnectionProviderStateUpdateOne {
 	_u.mutation.ClearSettingsFault()
@@ -710,14 +534,6 @@ func (_u *ConnectionProviderStateUpdateOne) ClearSettingsFault() *ConnectionProv
 // SetSettingsStoppedAt sets the "settings_stopped_at" field.
 func (_u *ConnectionProviderStateUpdateOne) SetSettingsStoppedAt(v time.Time) *ConnectionProviderStateUpdateOne {
 	_u.mutation.SetSettingsStoppedAt(v)
-	return _u
-}
-
-// SetNillableSettingsStoppedAt sets the "settings_stopped_at" field if the given value is not nil.
-func (_u *ConnectionProviderStateUpdateOne) SetNillableSettingsStoppedAt(v *time.Time) *ConnectionProviderStateUpdateOne {
-	if v != nil {
-		_u.SetSettingsStoppedAt(*v)
-	}
 	return _u
 }
 
@@ -733,14 +549,6 @@ func (_u *ConnectionProviderStateUpdateOne) SetSilenceStartedAt(v time.Time) *Co
 	return _u
 }
 
-// SetNillableSilenceStartedAt sets the "silence_started_at" field if the given value is not nil.
-func (_u *ConnectionProviderStateUpdateOne) SetNillableSilenceStartedAt(v *time.Time) *ConnectionProviderStateUpdateOne {
-	if v != nil {
-		_u.SetSilenceStartedAt(*v)
-	}
-	return _u
-}
-
 // ClearSilenceStartedAt clears the value of the "silence_started_at" field.
 func (_u *ConnectionProviderStateUpdateOne) ClearSilenceStartedAt() *ConnectionProviderStateUpdateOne {
 	_u.mutation.ClearSilenceStartedAt()
@@ -750,14 +558,6 @@ func (_u *ConnectionProviderStateUpdateOne) ClearSilenceStartedAt() *ConnectionP
 // SetSilenceHeardAt sets the "silence_heard_at" field.
 func (_u *ConnectionProviderStateUpdateOne) SetSilenceHeardAt(v time.Time) *ConnectionProviderStateUpdateOne {
 	_u.mutation.SetSilenceHeardAt(v)
-	return _u
-}
-
-// SetNillableSilenceHeardAt sets the "silence_heard_at" field if the given value is not nil.
-func (_u *ConnectionProviderStateUpdateOne) SetNillableSilenceHeardAt(v *time.Time) *ConnectionProviderStateUpdateOne {
-	if v != nil {
-		_u.SetSilenceHeardAt(*v)
-	}
 	return _u
 }
 
@@ -773,14 +573,6 @@ func (_u *ConnectionProviderStateUpdateOne) SetSilenceWaitingUntil(v time.Time) 
 	return _u
 }
 
-// SetNillableSilenceWaitingUntil sets the "silence_waiting_until" field if the given value is not nil.
-func (_u *ConnectionProviderStateUpdateOne) SetNillableSilenceWaitingUntil(v *time.Time) *ConnectionProviderStateUpdateOne {
-	if v != nil {
-		_u.SetSilenceWaitingUntil(*v)
-	}
-	return _u
-}
-
 // ClearSilenceWaitingUntil clears the value of the "silence_waiting_until" field.
 func (_u *ConnectionProviderStateUpdateOne) ClearSilenceWaitingUntil() *ConnectionProviderStateUpdateOne {
 	_u.mutation.ClearSilenceWaitingUntil()
@@ -790,14 +582,6 @@ func (_u *ConnectionProviderStateUpdateOne) ClearSilenceWaitingUntil() *Connecti
 // SetSilenceReportedAt sets the "silence_reported_at" field.
 func (_u *ConnectionProviderStateUpdateOne) SetSilenceReportedAt(v time.Time) *ConnectionProviderStateUpdateOne {
 	_u.mutation.SetSilenceReportedAt(v)
-	return _u
-}
-
-// SetNillableSilenceReportedAt sets the "silence_reported_at" field if the given value is not nil.
-func (_u *ConnectionProviderStateUpdateOne) SetNillableSilenceReportedAt(v *time.Time) *ConnectionProviderStateUpdateOne {
-	if v != nil {
-		_u.SetSilenceReportedAt(*v)
-	}
 	return _u
 }
 
@@ -813,14 +597,6 @@ func (_u *ConnectionProviderStateUpdateOne) SetSilenceToldAt(v time.Time) *Conne
 	return _u
 }
 
-// SetNillableSilenceToldAt sets the "silence_told_at" field if the given value is not nil.
-func (_u *ConnectionProviderStateUpdateOne) SetNillableSilenceToldAt(v *time.Time) *ConnectionProviderStateUpdateOne {
-	if v != nil {
-		_u.SetSilenceToldAt(*v)
-	}
-	return _u
-}
-
 // ClearSilenceToldAt clears the value of the "silence_told_at" field.
 func (_u *ConnectionProviderStateUpdateOne) ClearSilenceToldAt() *ConnectionProviderStateUpdateOne {
 	_u.mutation.ClearSilenceToldAt()
@@ -830,14 +606,6 @@ func (_u *ConnectionProviderStateUpdateOne) ClearSilenceToldAt() *ConnectionProv
 // SetStopToldAt sets the "stop_told_at" field.
 func (_u *ConnectionProviderStateUpdateOne) SetStopToldAt(v time.Time) *ConnectionProviderStateUpdateOne {
 	_u.mutation.SetStopToldAt(v)
-	return _u
-}
-
-// SetNillableStopToldAt sets the "stop_told_at" field if the given value is not nil.
-func (_u *ConnectionProviderStateUpdateOne) SetNillableStopToldAt(v *time.Time) *ConnectionProviderStateUpdateOne {
-	if v != nil {
-		_u.SetStopToldAt(*v)
-	}
 	return _u
 }
 
@@ -853,14 +621,6 @@ func (_u *ConnectionProviderStateUpdateOne) SetAccountCallback(v providers.Accou
 	return _u
 }
 
-// SetNillableAccountCallback sets the "account_callback" field if the given value is not nil.
-func (_u *ConnectionProviderStateUpdateOne) SetNillableAccountCallback(v *providers.AccountCallback) *ConnectionProviderStateUpdateOne {
-	if v != nil {
-		_u.SetAccountCallback(*v)
-	}
-	return _u
-}
-
 // ClearAccountCallback clears the value of the "account_callback" field.
 func (_u *ConnectionProviderStateUpdateOne) ClearAccountCallback() *ConnectionProviderStateUpdateOne {
 	_u.mutation.ClearAccountCallback()
@@ -873,14 +633,6 @@ func (_u *ConnectionProviderStateUpdateOne) SetProviderQuotaCheckedAt(v time.Tim
 	return _u
 }
 
-// SetNillableProviderQuotaCheckedAt sets the "provider_quota_checked_at" field if the given value is not nil.
-func (_u *ConnectionProviderStateUpdateOne) SetNillableProviderQuotaCheckedAt(v *time.Time) *ConnectionProviderStateUpdateOne {
-	if v != nil {
-		_u.SetProviderQuotaCheckedAt(*v)
-	}
-	return _u
-}
-
 // ClearProviderQuotaCheckedAt clears the value of the "provider_quota_checked_at" field.
 func (_u *ConnectionProviderStateUpdateOne) ClearProviderQuotaCheckedAt() *ConnectionProviderStateUpdateOne {
 	_u.mutation.ClearProviderQuotaCheckedAt()
@@ -890,14 +642,6 @@ func (_u *ConnectionProviderStateUpdateOne) ClearProviderQuotaCheckedAt() *Conne
 // SetProviderQuotaFailedAt sets the "provider_quota_failed_at" field.
 func (_u *ConnectionProviderStateUpdateOne) SetProviderQuotaFailedAt(v time.Time) *ConnectionProviderStateUpdateOne {
 	_u.mutation.SetProviderQuotaFailedAt(v)
-	return _u
-}
-
-// SetNillableProviderQuotaFailedAt sets the "provider_quota_failed_at" field if the given value is not nil.
-func (_u *ConnectionProviderStateUpdateOne) SetNillableProviderQuotaFailedAt(v *time.Time) *ConnectionProviderStateUpdateOne {
-	if v != nil {
-		_u.SetProviderQuotaFailedAt(*v)
-	}
 	return _u
 }
 

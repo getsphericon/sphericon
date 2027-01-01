@@ -43,14 +43,6 @@ func (_u *AutomationAuthorUpdate) SetUserID(v int64) *AutomationAuthorUpdate {
 	return _u
 }
 
-// SetNillableUserID sets the "user_id" field if the given value is not nil.
-func (_u *AutomationAuthorUpdate) SetNillableUserID(v *int64) *AutomationAuthorUpdate {
-	if v != nil {
-		_u.SetUserID(*v)
-	}
-	return _u
-}
-
 // ClearUserID clears the value of the "user_id" field.
 func (_u *AutomationAuthorUpdate) ClearUserID() *AutomationAuthorUpdate {
 	_u.mutation.ClearUserID()
@@ -60,14 +52,6 @@ func (_u *AutomationAuthorUpdate) ClearUserID() *AutomationAuthorUpdate {
 // SetUserName sets the "user_name" field.
 func (_u *AutomationAuthorUpdate) SetUserName(v string) *AutomationAuthorUpdate {
 	_u.mutation.SetUserName(v)
-	return _u
-}
-
-// SetNillableUserName sets the "user_name" field if the given value is not nil.
-func (_u *AutomationAuthorUpdate) SetNillableUserName(v *string) *AutomationAuthorUpdate {
-	if v != nil {
-		_u.SetUserName(*v)
-	}
 	return _u
 }
 
@@ -83,14 +67,6 @@ func (_u *AutomationAuthorUpdate) SetTokenID(v int64) *AutomationAuthorUpdate {
 	return _u
 }
 
-// SetNillableTokenID sets the "token_id" field if the given value is not nil.
-func (_u *AutomationAuthorUpdate) SetNillableTokenID(v *int64) *AutomationAuthorUpdate {
-	if v != nil {
-		_u.SetTokenID(*v)
-	}
-	return _u
-}
-
 // ClearTokenID clears the value of the "token_id" field.
 func (_u *AutomationAuthorUpdate) ClearTokenID() *AutomationAuthorUpdate {
 	_u.mutation.ClearTokenID()
@@ -100,14 +76,6 @@ func (_u *AutomationAuthorUpdate) ClearTokenID() *AutomationAuthorUpdate {
 // SetTokenName sets the "token_name" field.
 func (_u *AutomationAuthorUpdate) SetTokenName(v string) *AutomationAuthorUpdate {
 	_u.mutation.SetTokenName(v)
-	return _u
-}
-
-// SetNillableTokenName sets the "token_name" field if the given value is not nil.
-func (_u *AutomationAuthorUpdate) SetNillableTokenName(v *string) *AutomationAuthorUpdate {
-	if v != nil {
-		_u.SetTokenName(*v)
-	}
 	return _u
 }
 
@@ -123,14 +91,6 @@ func (_u *AutomationAuthorUpdate) SetClientName(v string) *AutomationAuthorUpdat
 	return _u
 }
 
-// SetNillableClientName sets the "client_name" field if the given value is not nil.
-func (_u *AutomationAuthorUpdate) SetNillableClientName(v *string) *AutomationAuthorUpdate {
-	if v != nil {
-		_u.SetClientName(*v)
-	}
-	return _u
-}
-
 // ClearClientName clears the value of the "client_name" field.
 func (_u *AutomationAuthorUpdate) ClearClientName() *AutomationAuthorUpdate {
 	_u.mutation.ClearClientName()
@@ -143,14 +103,6 @@ func (_u *AutomationAuthorUpdate) SetClientHost(v string) *AutomationAuthorUpdat
 	return _u
 }
 
-// SetNillableClientHost sets the "client_host" field if the given value is not nil.
-func (_u *AutomationAuthorUpdate) SetNillableClientHost(v *string) *AutomationAuthorUpdate {
-	if v != nil {
-		_u.SetClientHost(*v)
-	}
-	return _u
-}
-
 // ClearClientHost clears the value of the "client_host" field.
 func (_u *AutomationAuthorUpdate) ClearClientHost() *AutomationAuthorUpdate {
 	_u.mutation.ClearClientHost()
@@ -160,14 +112,6 @@ func (_u *AutomationAuthorUpdate) ClearClientHost() *AutomationAuthorUpdate {
 // SetApprovedAt sets the "approved_at" field.
 func (_u *AutomationAuthorUpdate) SetApprovedAt(v time.Time) *AutomationAuthorUpdate {
 	_u.mutation.SetApprovedAt(v)
-	return _u
-}
-
-// SetNillableApprovedAt sets the "approved_at" field if the given value is not nil.
-func (_u *AutomationAuthorUpdate) SetNillableApprovedAt(v *time.Time) *AutomationAuthorUpdate {
-	if v != nil {
-		_u.SetApprovedAt(*v)
-	}
 	return _u
 }
 
@@ -394,14 +338,6 @@ func (_u *AutomationAuthorUpdateOne) SetUserID(v int64) *AutomationAuthorUpdateO
 	return _u
 }
 
-// SetNillableUserID sets the "user_id" field if the given value is not nil.
-func (_u *AutomationAuthorUpdateOne) SetNillableUserID(v *int64) *AutomationAuthorUpdateOne {
-	if v != nil {
-		_u.SetUserID(*v)
-	}
-	return _u
-}
-
 // ClearUserID clears the value of the "user_id" field.
 func (_u *AutomationAuthorUpdateOne) ClearUserID() *AutomationAuthorUpdateOne {
 	_u.mutation.ClearUserID()
@@ -411,14 +347,6 @@ func (_u *AutomationAuthorUpdateOne) ClearUserID() *AutomationAuthorUpdateOne {
 // SetUserName sets the "user_name" field.
 func (_u *AutomationAuthorUpdateOne) SetUserName(v string) *AutomationAuthorUpdateOne {
 	_u.mutation.SetUserName(v)
-	return _u
-}
-
-// SetNillableUserName sets the "user_name" field if the given value is not nil.
-func (_u *AutomationAuthorUpdateOne) SetNillableUserName(v *string) *AutomationAuthorUpdateOne {
-	if v != nil {
-		_u.SetUserName(*v)
-	}
 	return _u
 }
 
@@ -434,14 +362,6 @@ func (_u *AutomationAuthorUpdateOne) SetTokenID(v int64) *AutomationAuthorUpdate
 	return _u
 }
 
-// SetNillableTokenID sets the "token_id" field if the given value is not nil.
-func (_u *AutomationAuthorUpdateOne) SetNillableTokenID(v *int64) *AutomationAuthorUpdateOne {
-	if v != nil {
-		_u.SetTokenID(*v)
-	}
-	return _u
-}
-
 // ClearTokenID clears the value of the "token_id" field.
 func (_u *AutomationAuthorUpdateOne) ClearTokenID() *AutomationAuthorUpdateOne {
 	_u.mutation.ClearTokenID()
@@ -451,14 +371,6 @@ func (_u *AutomationAuthorUpdateOne) ClearTokenID() *AutomationAuthorUpdateOne {
 // SetTokenName sets the "token_name" field.
 func (_u *AutomationAuthorUpdateOne) SetTokenName(v string) *AutomationAuthorUpdateOne {
 	_u.mutation.SetTokenName(v)
-	return _u
-}
-
-// SetNillableTokenName sets the "token_name" field if the given value is not nil.
-func (_u *AutomationAuthorUpdateOne) SetNillableTokenName(v *string) *AutomationAuthorUpdateOne {
-	if v != nil {
-		_u.SetTokenName(*v)
-	}
 	return _u
 }
 
@@ -474,14 +386,6 @@ func (_u *AutomationAuthorUpdateOne) SetClientName(v string) *AutomationAuthorUp
 	return _u
 }
 
-// SetNillableClientName sets the "client_name" field if the given value is not nil.
-func (_u *AutomationAuthorUpdateOne) SetNillableClientName(v *string) *AutomationAuthorUpdateOne {
-	if v != nil {
-		_u.SetClientName(*v)
-	}
-	return _u
-}
-
 // ClearClientName clears the value of the "client_name" field.
 func (_u *AutomationAuthorUpdateOne) ClearClientName() *AutomationAuthorUpdateOne {
 	_u.mutation.ClearClientName()
@@ -494,14 +398,6 @@ func (_u *AutomationAuthorUpdateOne) SetClientHost(v string) *AutomationAuthorUp
 	return _u
 }
 
-// SetNillableClientHost sets the "client_host" field if the given value is not nil.
-func (_u *AutomationAuthorUpdateOne) SetNillableClientHost(v *string) *AutomationAuthorUpdateOne {
-	if v != nil {
-		_u.SetClientHost(*v)
-	}
-	return _u
-}
-
 // ClearClientHost clears the value of the "client_host" field.
 func (_u *AutomationAuthorUpdateOne) ClearClientHost() *AutomationAuthorUpdateOne {
 	_u.mutation.ClearClientHost()
@@ -511,14 +407,6 @@ func (_u *AutomationAuthorUpdateOne) ClearClientHost() *AutomationAuthorUpdateOn
 // SetApprovedAt sets the "approved_at" field.
 func (_u *AutomationAuthorUpdateOne) SetApprovedAt(v time.Time) *AutomationAuthorUpdateOne {
 	_u.mutation.SetApprovedAt(v)
-	return _u
-}
-
-// SetNillableApprovedAt sets the "approved_at" field if the given value is not nil.
-func (_u *AutomationAuthorUpdateOne) SetNillableApprovedAt(v *time.Time) *AutomationAuthorUpdateOne {
-	if v != nil {
-		_u.SetApprovedAt(*v)
-	}
 	return _u
 }
 

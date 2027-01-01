@@ -27,25 +27,9 @@ func (_c *TopicCreate) SetCreatedAt(v time.Time) *TopicCreate {
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *TopicCreate) SetNillableCreatedAt(v *time.Time) *TopicCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *TopicCreate) SetUpdatedAt(v time.Time) *TopicCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *TopicCreate) SetNillableUpdatedAt(v *time.Time) *TopicCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 
@@ -72,14 +56,6 @@ func (_c *TopicCreate) SetNillableArchivedAt(v *time.Time) *TopicCreate {
 // SetRevision sets the "revision" field.
 func (_c *TopicCreate) SetRevision(v int64) *TopicCreate {
 	_c.mutation.SetRevision(v)
-	return _c
-}
-
-// SetNillableRevision sets the "revision" field if the given value is not nil.
-func (_c *TopicCreate) SetNillableRevision(v *int64) *TopicCreate {
-	if v != nil {
-		_c.SetRevision(*v)
-	}
 	return _c
 }
 

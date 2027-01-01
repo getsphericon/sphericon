@@ -30,25 +30,9 @@ func (_c *SegmentErasureCreate) SetCreatedAt(v time.Time) *SegmentErasureCreate 
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *SegmentErasureCreate) SetNillableCreatedAt(v *time.Time) *SegmentErasureCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *SegmentErasureCreate) SetUpdatedAt(v time.Time) *SegmentErasureCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *SegmentErasureCreate) SetNillableUpdatedAt(v *time.Time) *SegmentErasureCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 
@@ -90,14 +74,6 @@ func (_c *SegmentErasureCreate) SetActorName(v string) *SegmentErasureCreate {
 	return _c
 }
 
-// SetNillableActorName sets the "actor_name" field if the given value is not nil.
-func (_c *SegmentErasureCreate) SetNillableActorName(v *string) *SegmentErasureCreate {
-	if v != nil {
-		_c.SetActorName(*v)
-	}
-	return _c
-}
-
 // SetSegmentVersion sets the "segment_version" field.
 func (_c *SegmentErasureCreate) SetSegmentVersion(v int64) *SegmentErasureCreate {
 	_c.mutation.SetSegmentVersion(v)
@@ -127,14 +103,6 @@ func (_c *SegmentErasureCreate) SetBatch(v int) *SegmentErasureCreate {
 // SetRecoveries sets the "recoveries" field.
 func (_c *SegmentErasureCreate) SetRecoveries(v int) *SegmentErasureCreate {
 	_c.mutation.SetRecoveries(v)
-	return _c
-}
-
-// SetNillableRecoveries sets the "recoveries" field if the given value is not nil.
-func (_c *SegmentErasureCreate) SetNillableRecoveries(v *int) *SegmentErasureCreate {
-	if v != nil {
-		_c.SetRecoveries(*v)
-	}
 	return _c
 }
 

@@ -29,25 +29,9 @@ func (_c *SignupItemVersionCreate) SetCreatedAt(v time.Time) *SignupItemVersionC
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *SignupItemVersionCreate) SetNillableCreatedAt(v *time.Time) *SignupItemVersionCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *SignupItemVersionCreate) SetUpdatedAt(v time.Time) *SignupItemVersionCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *SignupItemVersionCreate) SetNillableUpdatedAt(v *time.Time) *SignupItemVersionCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 

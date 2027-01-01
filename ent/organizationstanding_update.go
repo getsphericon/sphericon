@@ -42,14 +42,6 @@ func (_u *OrganizationStandingUpdate) SetFeedPosition(v int64) *OrganizationStan
 	return _u
 }
 
-// SetNillableFeedPosition sets the "feed_position" field if the given value is not nil.
-func (_u *OrganizationStandingUpdate) SetNillableFeedPosition(v *int64) *OrganizationStandingUpdate {
-	if v != nil {
-		_u.SetFeedPosition(*v)
-	}
-	return _u
-}
-
 // AddFeedPosition adds value to the "feed_position" field.
 func (_u *OrganizationStandingUpdate) AddFeedPosition(v int64) *OrganizationStandingUpdate {
 	_u.mutation.AddFeedPosition(v)
@@ -164,14 +156,6 @@ func (_u *OrganizationStandingUpdateOne) SetUpdatedAt(v time.Time) *Organization
 func (_u *OrganizationStandingUpdateOne) SetFeedPosition(v int64) *OrganizationStandingUpdateOne {
 	_u.mutation.ResetFeedPosition()
 	_u.mutation.SetFeedPosition(v)
-	return _u
-}
-
-// SetNillableFeedPosition sets the "feed_position" field if the given value is not nil.
-func (_u *OrganizationStandingUpdateOne) SetNillableFeedPosition(v *int64) *OrganizationStandingUpdateOne {
-	if v != nil {
-		_u.SetFeedPosition(*v)
-	}
 	return _u
 }
 

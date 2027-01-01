@@ -41,14 +41,6 @@ func (_u *RecoveryCodeUpdate) SetUsedAt(v time.Time) *RecoveryCodeUpdate {
 	return _u
 }
 
-// SetNillableUsedAt sets the "used_at" field if the given value is not nil.
-func (_u *RecoveryCodeUpdate) SetNillableUsedAt(v *time.Time) *RecoveryCodeUpdate {
-	if v != nil {
-		_u.SetUsedAt(*v)
-	}
-	return _u
-}
-
 // ClearUsedAt clears the value of the "used_at" field.
 func (_u *RecoveryCodeUpdate) ClearUsedAt() *RecoveryCodeUpdate {
 	_u.mutation.ClearUsedAt()
@@ -162,14 +154,6 @@ func (_u *RecoveryCodeUpdateOne) SetUpdatedAt(v time.Time) *RecoveryCodeUpdateOn
 // SetUsedAt sets the "used_at" field.
 func (_u *RecoveryCodeUpdateOne) SetUsedAt(v time.Time) *RecoveryCodeUpdateOne {
 	_u.mutation.SetUsedAt(v)
-	return _u
-}
-
-// SetNillableUsedAt sets the "used_at" field if the given value is not nil.
-func (_u *RecoveryCodeUpdateOne) SetNillableUsedAt(v *time.Time) *RecoveryCodeUpdateOne {
-	if v != nil {
-		_u.SetUsedAt(*v)
-	}
 	return _u
 }
 

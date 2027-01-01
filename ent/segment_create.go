@@ -30,25 +30,9 @@ func (_c *SegmentCreate) SetCreatedAt(v time.Time) *SegmentCreate {
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *SegmentCreate) SetNillableCreatedAt(v *time.Time) *SegmentCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *SegmentCreate) SetUpdatedAt(v time.Time) *SegmentCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *SegmentCreate) SetNillableUpdatedAt(v *time.Time) *SegmentCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 
@@ -78,14 +62,6 @@ func (_c *SegmentCreate) SetRevision(v int64) *SegmentCreate {
 	return _c
 }
 
-// SetNillableRevision sets the "revision" field if the given value is not nil.
-func (_c *SegmentCreate) SetNillableRevision(v *int64) *SegmentCreate {
-	if v != nil {
-		_c.SetRevision(*v)
-	}
-	return _c
-}
-
 // SetName sets the "name" field.
 func (_c *SegmentCreate) SetName(v string) *SegmentCreate {
 	_c.mutation.SetName(v)
@@ -95,14 +71,6 @@ func (_c *SegmentCreate) SetName(v string) *SegmentCreate {
 // SetCondition sets the "condition" field.
 func (_c *SegmentCreate) SetCondition(v conditiontree.Segment) *SegmentCreate {
 	_c.mutation.SetCondition(v)
-	return _c
-}
-
-// SetNillableCondition sets the "condition" field if the given value is not nil.
-func (_c *SegmentCreate) SetNillableCondition(v *conditiontree.Segment) *SegmentCreate {
-	if v != nil {
-		_c.SetCondition(*v)
-	}
 	return _c
 }
 

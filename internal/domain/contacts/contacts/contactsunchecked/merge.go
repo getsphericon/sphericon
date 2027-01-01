@@ -3,6 +3,8 @@ package contactsunchecked
 import (
 	"context"
 
+	"github.com/getsphericon/sphericon/internal/kernel/optional"
+
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -51,17 +53,17 @@ func (m *Module) MergeIn(ctx context.Context, s *ent.Scoped, pair Merge) error {
 	if err := m.DeleteIn(ctx, s, b.ID); err != nil {
 		return err
 	}
-	q := events.Unaudited(s).Contact().UpdateOneID(a.ID).
-		SetNillableFirstName(first(a.FirstName, b.FirstName)).
-		SetNillableLastName(first(a.LastName, b.LastName)).
-		SetNillableTimeZone(first(a.TimeZone, b.TimeZone)).
-		SetNillableCountry(first(a.Country, b.Country)).
-		SetNillableLocale(first(a.Locale, b.Locale)).
-		SetNillableBirthday(first(a.Birthday, b.Birthday)).
-		SetNillableCity(first(a.City, b.City)).
-		SetNillableAvatar(first(a.Avatar, b.Avatar)).
-		SetNillableUserID(first(a.UserID, b.UserID)).
-		SetNillableUserConsentAppliedAt(first(a.UserConsentAppliedAt, b.UserConsentAppliedAt))
+	q := events.Unaudited(s).Contact().UpdateOneID(a.ID)
+	optional.Set(first(a.FirstName, b.FirstName), q.SetFirstName)
+	optional.Set(first(a.LastName, b.LastName), q.SetLastName)
+	optional.Set(first(a.TimeZone, b.TimeZone), q.SetTimeZone)
+	optional.Set(first(a.Country, b.Country), q.SetCountry)
+	optional.Set(first(a.Locale, b.Locale), q.SetLocale)
+	optional.Set(first(a.Birthday, b.Birthday), q.SetBirthday)
+	optional.Set(first(a.City, b.City), q.SetCity)
+	optional.Set(first(a.Avatar, b.Avatar), q.SetAvatar)
+	optional.Set(first(a.UserID, b.UserID), q.SetUserID)
+	optional.Set(first(a.UserConsentAppliedAt, b.UserConsentAppliedAt), q.SetUserConsentAppliedAt)
 	if len(b.CustomFields) > 0 {
 		q.SetCustomFields(lo.Assign(b.CustomFields, a.CustomFields))
 	}

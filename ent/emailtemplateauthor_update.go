@@ -43,14 +43,6 @@ func (_u *EmailTemplateAuthorUpdate) SetUserID(v int64) *EmailTemplateAuthorUpda
 	return _u
 }
 
-// SetNillableUserID sets the "user_id" field if the given value is not nil.
-func (_u *EmailTemplateAuthorUpdate) SetNillableUserID(v *int64) *EmailTemplateAuthorUpdate {
-	if v != nil {
-		_u.SetUserID(*v)
-	}
-	return _u
-}
-
 // ClearUserID clears the value of the "user_id" field.
 func (_u *EmailTemplateAuthorUpdate) ClearUserID() *EmailTemplateAuthorUpdate {
 	_u.mutation.ClearUserID()
@@ -60,14 +52,6 @@ func (_u *EmailTemplateAuthorUpdate) ClearUserID() *EmailTemplateAuthorUpdate {
 // SetUserName sets the "user_name" field.
 func (_u *EmailTemplateAuthorUpdate) SetUserName(v string) *EmailTemplateAuthorUpdate {
 	_u.mutation.SetUserName(v)
-	return _u
-}
-
-// SetNillableUserName sets the "user_name" field if the given value is not nil.
-func (_u *EmailTemplateAuthorUpdate) SetNillableUserName(v *string) *EmailTemplateAuthorUpdate {
-	if v != nil {
-		_u.SetUserName(*v)
-	}
 	return _u
 }
 
@@ -83,14 +67,6 @@ func (_u *EmailTemplateAuthorUpdate) SetTokenID(v int64) *EmailTemplateAuthorUpd
 	return _u
 }
 
-// SetNillableTokenID sets the "token_id" field if the given value is not nil.
-func (_u *EmailTemplateAuthorUpdate) SetNillableTokenID(v *int64) *EmailTemplateAuthorUpdate {
-	if v != nil {
-		_u.SetTokenID(*v)
-	}
-	return _u
-}
-
 // ClearTokenID clears the value of the "token_id" field.
 func (_u *EmailTemplateAuthorUpdate) ClearTokenID() *EmailTemplateAuthorUpdate {
 	_u.mutation.ClearTokenID()
@@ -100,14 +76,6 @@ func (_u *EmailTemplateAuthorUpdate) ClearTokenID() *EmailTemplateAuthorUpdate {
 // SetTokenName sets the "token_name" field.
 func (_u *EmailTemplateAuthorUpdate) SetTokenName(v string) *EmailTemplateAuthorUpdate {
 	_u.mutation.SetTokenName(v)
-	return _u
-}
-
-// SetNillableTokenName sets the "token_name" field if the given value is not nil.
-func (_u *EmailTemplateAuthorUpdate) SetNillableTokenName(v *string) *EmailTemplateAuthorUpdate {
-	if v != nil {
-		_u.SetTokenName(*v)
-	}
 	return _u
 }
 
@@ -123,14 +91,6 @@ func (_u *EmailTemplateAuthorUpdate) SetClientName(v string) *EmailTemplateAutho
 	return _u
 }
 
-// SetNillableClientName sets the "client_name" field if the given value is not nil.
-func (_u *EmailTemplateAuthorUpdate) SetNillableClientName(v *string) *EmailTemplateAuthorUpdate {
-	if v != nil {
-		_u.SetClientName(*v)
-	}
-	return _u
-}
-
 // ClearClientName clears the value of the "client_name" field.
 func (_u *EmailTemplateAuthorUpdate) ClearClientName() *EmailTemplateAuthorUpdate {
 	_u.mutation.ClearClientName()
@@ -143,14 +103,6 @@ func (_u *EmailTemplateAuthorUpdate) SetClientHost(v string) *EmailTemplateAutho
 	return _u
 }
 
-// SetNillableClientHost sets the "client_host" field if the given value is not nil.
-func (_u *EmailTemplateAuthorUpdate) SetNillableClientHost(v *string) *EmailTemplateAuthorUpdate {
-	if v != nil {
-		_u.SetClientHost(*v)
-	}
-	return _u
-}
-
 // ClearClientHost clears the value of the "client_host" field.
 func (_u *EmailTemplateAuthorUpdate) ClearClientHost() *EmailTemplateAuthorUpdate {
 	_u.mutation.ClearClientHost()
@@ -160,14 +112,6 @@ func (_u *EmailTemplateAuthorUpdate) ClearClientHost() *EmailTemplateAuthorUpdat
 // SetApprovedAt sets the "approved_at" field.
 func (_u *EmailTemplateAuthorUpdate) SetApprovedAt(v time.Time) *EmailTemplateAuthorUpdate {
 	_u.mutation.SetApprovedAt(v)
-	return _u
-}
-
-// SetNillableApprovedAt sets the "approved_at" field if the given value is not nil.
-func (_u *EmailTemplateAuthorUpdate) SetNillableApprovedAt(v *time.Time) *EmailTemplateAuthorUpdate {
-	if v != nil {
-		_u.SetApprovedAt(*v)
-	}
 	return _u
 }
 
@@ -394,14 +338,6 @@ func (_u *EmailTemplateAuthorUpdateOne) SetUserID(v int64) *EmailTemplateAuthorU
 	return _u
 }
 
-// SetNillableUserID sets the "user_id" field if the given value is not nil.
-func (_u *EmailTemplateAuthorUpdateOne) SetNillableUserID(v *int64) *EmailTemplateAuthorUpdateOne {
-	if v != nil {
-		_u.SetUserID(*v)
-	}
-	return _u
-}
-
 // ClearUserID clears the value of the "user_id" field.
 func (_u *EmailTemplateAuthorUpdateOne) ClearUserID() *EmailTemplateAuthorUpdateOne {
 	_u.mutation.ClearUserID()
@@ -411,14 +347,6 @@ func (_u *EmailTemplateAuthorUpdateOne) ClearUserID() *EmailTemplateAuthorUpdate
 // SetUserName sets the "user_name" field.
 func (_u *EmailTemplateAuthorUpdateOne) SetUserName(v string) *EmailTemplateAuthorUpdateOne {
 	_u.mutation.SetUserName(v)
-	return _u
-}
-
-// SetNillableUserName sets the "user_name" field if the given value is not nil.
-func (_u *EmailTemplateAuthorUpdateOne) SetNillableUserName(v *string) *EmailTemplateAuthorUpdateOne {
-	if v != nil {
-		_u.SetUserName(*v)
-	}
 	return _u
 }
 
@@ -434,14 +362,6 @@ func (_u *EmailTemplateAuthorUpdateOne) SetTokenID(v int64) *EmailTemplateAuthor
 	return _u
 }
 
-// SetNillableTokenID sets the "token_id" field if the given value is not nil.
-func (_u *EmailTemplateAuthorUpdateOne) SetNillableTokenID(v *int64) *EmailTemplateAuthorUpdateOne {
-	if v != nil {
-		_u.SetTokenID(*v)
-	}
-	return _u
-}
-
 // ClearTokenID clears the value of the "token_id" field.
 func (_u *EmailTemplateAuthorUpdateOne) ClearTokenID() *EmailTemplateAuthorUpdateOne {
 	_u.mutation.ClearTokenID()
@@ -451,14 +371,6 @@ func (_u *EmailTemplateAuthorUpdateOne) ClearTokenID() *EmailTemplateAuthorUpdat
 // SetTokenName sets the "token_name" field.
 func (_u *EmailTemplateAuthorUpdateOne) SetTokenName(v string) *EmailTemplateAuthorUpdateOne {
 	_u.mutation.SetTokenName(v)
-	return _u
-}
-
-// SetNillableTokenName sets the "token_name" field if the given value is not nil.
-func (_u *EmailTemplateAuthorUpdateOne) SetNillableTokenName(v *string) *EmailTemplateAuthorUpdateOne {
-	if v != nil {
-		_u.SetTokenName(*v)
-	}
 	return _u
 }
 
@@ -474,14 +386,6 @@ func (_u *EmailTemplateAuthorUpdateOne) SetClientName(v string) *EmailTemplateAu
 	return _u
 }
 
-// SetNillableClientName sets the "client_name" field if the given value is not nil.
-func (_u *EmailTemplateAuthorUpdateOne) SetNillableClientName(v *string) *EmailTemplateAuthorUpdateOne {
-	if v != nil {
-		_u.SetClientName(*v)
-	}
-	return _u
-}
-
 // ClearClientName clears the value of the "client_name" field.
 func (_u *EmailTemplateAuthorUpdateOne) ClearClientName() *EmailTemplateAuthorUpdateOne {
 	_u.mutation.ClearClientName()
@@ -494,14 +398,6 @@ func (_u *EmailTemplateAuthorUpdateOne) SetClientHost(v string) *EmailTemplateAu
 	return _u
 }
 
-// SetNillableClientHost sets the "client_host" field if the given value is not nil.
-func (_u *EmailTemplateAuthorUpdateOne) SetNillableClientHost(v *string) *EmailTemplateAuthorUpdateOne {
-	if v != nil {
-		_u.SetClientHost(*v)
-	}
-	return _u
-}
-
 // ClearClientHost clears the value of the "client_host" field.
 func (_u *EmailTemplateAuthorUpdateOne) ClearClientHost() *EmailTemplateAuthorUpdateOne {
 	_u.mutation.ClearClientHost()
@@ -511,14 +407,6 @@ func (_u *EmailTemplateAuthorUpdateOne) ClearClientHost() *EmailTemplateAuthorUp
 // SetApprovedAt sets the "approved_at" field.
 func (_u *EmailTemplateAuthorUpdateOne) SetApprovedAt(v time.Time) *EmailTemplateAuthorUpdateOne {
 	_u.mutation.SetApprovedAt(v)
-	return _u
-}
-
-// SetNillableApprovedAt sets the "approved_at" field if the given value is not nil.
-func (_u *EmailTemplateAuthorUpdateOne) SetNillableApprovedAt(v *time.Time) *EmailTemplateAuthorUpdateOne {
-	if v != nil {
-		_u.SetApprovedAt(*v)
-	}
 	return _u
 }
 

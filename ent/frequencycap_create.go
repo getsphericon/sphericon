@@ -28,25 +28,9 @@ func (_c *FrequencyCapCreate) SetCreatedAt(v time.Time) *FrequencyCapCreate {
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *FrequencyCapCreate) SetNillableCreatedAt(v *time.Time) *FrequencyCapCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *FrequencyCapCreate) SetUpdatedAt(v time.Time) *FrequencyCapCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *FrequencyCapCreate) SetNillableUpdatedAt(v *time.Time) *FrequencyCapCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 

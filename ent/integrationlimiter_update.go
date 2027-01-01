@@ -42,14 +42,6 @@ func (_u *IntegrationLimiterUpdate) SetSecondTokens(v float64) *IntegrationLimit
 	return _u
 }
 
-// SetNillableSecondTokens sets the "second_tokens" field if the given value is not nil.
-func (_u *IntegrationLimiterUpdate) SetNillableSecondTokens(v *float64) *IntegrationLimiterUpdate {
-	if v != nil {
-		_u.SetSecondTokens(*v)
-	}
-	return _u
-}
-
 // AddSecondTokens adds value to the "second_tokens" field.
 func (_u *IntegrationLimiterUpdate) AddSecondTokens(v float64) *IntegrationLimiterUpdate {
 	_u.mutation.AddSecondTokens(v)
@@ -65,14 +57,6 @@ func (_u *IntegrationLimiterUpdate) ClearSecondTokens() *IntegrationLimiterUpdat
 // SetRefilledAt sets the "refilled_at" field.
 func (_u *IntegrationLimiterUpdate) SetRefilledAt(v time.Time) *IntegrationLimiterUpdate {
 	_u.mutation.SetRefilledAt(v)
-	return _u
-}
-
-// SetNillableRefilledAt sets the "refilled_at" field if the given value is not nil.
-func (_u *IntegrationLimiterUpdate) SetNillableRefilledAt(v *time.Time) *IntegrationLimiterUpdate {
-	if v != nil {
-		_u.SetRefilledAt(*v)
-	}
 	return _u
 }
 
@@ -196,14 +180,6 @@ func (_u *IntegrationLimiterUpdateOne) SetSecondTokens(v float64) *IntegrationLi
 	return _u
 }
 
-// SetNillableSecondTokens sets the "second_tokens" field if the given value is not nil.
-func (_u *IntegrationLimiterUpdateOne) SetNillableSecondTokens(v *float64) *IntegrationLimiterUpdateOne {
-	if v != nil {
-		_u.SetSecondTokens(*v)
-	}
-	return _u
-}
-
 // AddSecondTokens adds value to the "second_tokens" field.
 func (_u *IntegrationLimiterUpdateOne) AddSecondTokens(v float64) *IntegrationLimiterUpdateOne {
 	_u.mutation.AddSecondTokens(v)
@@ -219,14 +195,6 @@ func (_u *IntegrationLimiterUpdateOne) ClearSecondTokens() *IntegrationLimiterUp
 // SetRefilledAt sets the "refilled_at" field.
 func (_u *IntegrationLimiterUpdateOne) SetRefilledAt(v time.Time) *IntegrationLimiterUpdateOne {
 	_u.mutation.SetRefilledAt(v)
-	return _u
-}
-
-// SetNillableRefilledAt sets the "refilled_at" field if the given value is not nil.
-func (_u *IntegrationLimiterUpdateOne) SetNillableRefilledAt(v *time.Time) *IntegrationLimiterUpdateOne {
-	if v != nil {
-		_u.SetRefilledAt(*v)
-	}
 	return _u
 }
 

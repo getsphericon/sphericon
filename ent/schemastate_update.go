@@ -42,14 +42,6 @@ func (_u *SchemaStateUpdate) SetMajor(v int) *SchemaStateUpdate {
 	return _u
 }
 
-// SetNillableMajor sets the "major" field if the given value is not nil.
-func (_u *SchemaStateUpdate) SetNillableMajor(v *int) *SchemaStateUpdate {
-	if v != nil {
-		_u.SetMajor(*v)
-	}
-	return _u
-}
-
 // AddMajor adds value to the "major" field.
 func (_u *SchemaStateUpdate) AddMajor(v int) *SchemaStateUpdate {
 	_u.mutation.AddMajor(v)
@@ -62,25 +54,9 @@ func (_u *SchemaStateUpdate) SetFloor(v string) *SchemaStateUpdate {
 	return _u
 }
 
-// SetNillableFloor sets the "floor" field if the given value is not nil.
-func (_u *SchemaStateUpdate) SetNillableFloor(v *string) *SchemaStateUpdate {
-	if v != nil {
-		_u.SetFloor(*v)
-	}
-	return _u
-}
-
 // SetMigratedBy sets the "migrated_by" field.
 func (_u *SchemaStateUpdate) SetMigratedBy(v string) *SchemaStateUpdate {
 	_u.mutation.SetMigratedBy(v)
-	return _u
-}
-
-// SetNillableMigratedBy sets the "migrated_by" field if the given value is not nil.
-func (_u *SchemaStateUpdate) SetNillableMigratedBy(v *string) *SchemaStateUpdate {
-	if v != nil {
-		_u.SetMigratedBy(*v)
-	}
 	return _u
 }
 
@@ -199,14 +175,6 @@ func (_u *SchemaStateUpdateOne) SetMajor(v int) *SchemaStateUpdateOne {
 	return _u
 }
 
-// SetNillableMajor sets the "major" field if the given value is not nil.
-func (_u *SchemaStateUpdateOne) SetNillableMajor(v *int) *SchemaStateUpdateOne {
-	if v != nil {
-		_u.SetMajor(*v)
-	}
-	return _u
-}
-
 // AddMajor adds value to the "major" field.
 func (_u *SchemaStateUpdateOne) AddMajor(v int) *SchemaStateUpdateOne {
 	_u.mutation.AddMajor(v)
@@ -219,25 +187,9 @@ func (_u *SchemaStateUpdateOne) SetFloor(v string) *SchemaStateUpdateOne {
 	return _u
 }
 
-// SetNillableFloor sets the "floor" field if the given value is not nil.
-func (_u *SchemaStateUpdateOne) SetNillableFloor(v *string) *SchemaStateUpdateOne {
-	if v != nil {
-		_u.SetFloor(*v)
-	}
-	return _u
-}
-
 // SetMigratedBy sets the "migrated_by" field.
 func (_u *SchemaStateUpdateOne) SetMigratedBy(v string) *SchemaStateUpdateOne {
 	_u.mutation.SetMigratedBy(v)
-	return _u
-}
-
-// SetNillableMigratedBy sets the "migrated_by" field if the given value is not nil.
-func (_u *SchemaStateUpdateOne) SetNillableMigratedBy(v *string) *SchemaStateUpdateOne {
-	if v != nil {
-		_u.SetMigratedBy(*v)
-	}
 	return _u
 }
 

@@ -6,6 +6,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/kernel/optional"
+
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -50,7 +52,9 @@ var revised = map[string]edited{
 		},
 		edit: func(ctx context.Context, s *ent.Scoped, id, revision int64, value *string) error {
 			// test writes: the edit at a revision of a BrandKit is the subject
-			_, err := s.BrandKit().EditAt(id, new(revision)).Refusing(errGone, errStale).SetNillableHeadingFont(value).Save(ctx)
+			update := s.BrandKit().EditAt(id, new(revision)).Refusing(errGone, errStale)
+			optional.Set(value, update.SetHeadingFont)
+			_, err := update.Save(ctx)
 			return err
 		},
 	},
@@ -62,7 +66,9 @@ var revised = map[string]edited{
 		},
 		edit: func(ctx context.Context, s *ent.Scoped, id, revision int64, value *string) error {
 			// test writes: the edit at a revision of a Broadcast is the subject
-			_, err := s.Broadcast().EditAt(id, new(revision)).Refusing(errGone, errStale).SetNillableName(value).Save(ctx)
+			update := s.Broadcast().EditAt(id, new(revision)).Refusing(errGone, errStale)
+			optional.Set(value, update.SetName)
+			_, err := update.Save(ctx)
 			return err
 		},
 	},
@@ -74,7 +80,9 @@ var revised = map[string]edited{
 		},
 		edit: func(ctx context.Context, s *ent.Scoped, id, revision int64, value *string) error {
 			// test writes: the edit at a revision of a Connection is the subject
-			_, err := s.Connection().EditAt(id, new(revision)).Refusing(errGone, errStale).SetNillableName(value).Save(ctx)
+			update := s.Connection().EditAt(id, new(revision)).Refusing(errGone, errStale)
+			optional.Set(value, update.SetName)
+			_, err := update.Save(ctx)
 			return err
 		},
 	},
@@ -86,7 +94,9 @@ var revised = map[string]edited{
 		},
 		edit: func(ctx context.Context, s *ent.Scoped, id, revision int64, value *string) error {
 			// test writes: the edit at a revision of a Contact is the subject
-			_, err := s.Contact().EditAt(id, new(revision)).Refusing(errGone, errStale).SetNillableFirstName(value).Save(ctx)
+			update := s.Contact().EditAt(id, new(revision)).Refusing(errGone, errStale)
+			optional.Set(value, update.SetFirstName)
+			_, err := update.Save(ctx)
 			return err
 		},
 	},
@@ -98,7 +108,9 @@ var revised = map[string]edited{
 		},
 		edit: func(ctx context.Context, s *ent.Scoped, id, revision int64, value *string) error {
 			// test writes: the edit at a revision of a CustomField is the subject
-			_, err := s.CustomField().EditAt(id, new(revision)).Refusing(errGone, errStale).SetNillableName(value).Save(ctx)
+			update := s.CustomField().EditAt(id, new(revision)).Refusing(errGone, errStale)
+			optional.Set(value, update.SetName)
+			_, err := update.Save(ctx)
 			return err
 		},
 	},
@@ -110,7 +122,9 @@ var revised = map[string]edited{
 		},
 		edit: func(ctx context.Context, s *ent.Scoped, id, revision int64, value *string) error {
 			// test writes: the edit at a revision of a EmailTemplate is the subject
-			_, err := s.EmailTemplate().EditAt(id, new(revision)).Refusing(errGone, errStale).SetNillableName(value).Save(ctx)
+			update := s.EmailTemplate().EditAt(id, new(revision)).Refusing(errGone, errStale)
+			optional.Set(value, update.SetName)
+			_, err := update.Save(ctx)
 			return err
 		},
 	},
@@ -122,7 +136,9 @@ var revised = map[string]edited{
 		},
 		edit: func(ctx context.Context, s *ent.Scoped, id, revision int64, value *string) error {
 			// test writes: the edit at a revision of a Integration is the subject
-			_, err := s.Integration().EditAt(id, new(revision)).Refusing(errGone, errStale).SetNillableName(value).Save(ctx)
+			update := s.Integration().EditAt(id, new(revision)).Refusing(errGone, errStale)
+			optional.Set(value, update.SetName)
+			_, err := update.Save(ctx)
 			return err
 		},
 	},
@@ -134,7 +150,9 @@ var revised = map[string]edited{
 		},
 		edit: func(ctx context.Context, s *ent.Scoped, id, revision int64, value *string) error {
 			// test writes: the edit at a revision of a Segment is the subject
-			_, err := s.Segment().EditAt(id, new(revision)).Refusing(errGone, errStale).SetNillableName(value).Save(ctx)
+			update := s.Segment().EditAt(id, new(revision)).Refusing(errGone, errStale)
+			optional.Set(value, update.SetName)
+			_, err := update.Save(ctx)
 			return err
 		},
 	},
@@ -146,7 +164,9 @@ var revised = map[string]edited{
 		},
 		edit: func(ctx context.Context, s *ent.Scoped, id, revision int64, value *string) error {
 			// test writes: the edit at a revision of a Topic is the subject
-			_, err := s.Topic().EditAt(id, new(revision)).Refusing(errGone, errStale).SetNillableName(value).Save(ctx)
+			update := s.Topic().EditAt(id, new(revision)).Refusing(errGone, errStale)
+			optional.Set(value, update.SetName)
+			_, err := update.Save(ctx)
 			return err
 		},
 	},
@@ -158,7 +178,9 @@ var revised = map[string]edited{
 		},
 		edit: func(ctx context.Context, s *ent.Scoped, id, revision int64, value *string) error {
 			// test writes: the edit at a revision of a WebhookEndpoint is the subject
-			_, err := s.WebhookEndpoint().EditAt(id, new(revision)).Refusing(errGone, errStale).SetNillableURL(value).Save(ctx)
+			update := s.WebhookEndpoint().EditAt(id, new(revision)).Refusing(errGone, errStale)
+			optional.Set(value, update.SetURL)
+			_, err := update.Save(ctx)
 			return err
 		},
 	},
@@ -170,7 +192,9 @@ var revised = map[string]edited{
 		},
 		edit: func(ctx context.Context, s *ent.Scoped, id, revision int64, value *string) error {
 			// test writes: the edit at a revision of a WorkspaceResult is the subject
-			_, err := s.WorkspaceResult().EditAt(id, new(revision)).Refusing(errGone, errStale).SetNillableName(value).Save(ctx)
+			update := s.WorkspaceResult().EditAt(id, new(revision)).Refusing(errGone, errStale)
+			optional.Set(value, update.SetName)
+			_, err := update.Save(ctx)
 			return err
 		},
 	},

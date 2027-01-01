@@ -41,39 +41,15 @@ func (_u *HoldUpdate) SetReasonCode(v string) *HoldUpdate {
 	return _u
 }
 
-// SetNillableReasonCode sets the "reason_code" field if the given value is not nil.
-func (_u *HoldUpdate) SetNillableReasonCode(v *string) *HoldUpdate {
-	if v != nil {
-		_u.SetReasonCode(*v)
-	}
-	return _u
-}
-
 // SetMessage sets the "message" field.
 func (_u *HoldUpdate) SetMessage(v string) *HoldUpdate {
 	_u.mutation.SetMessage(v)
 	return _u
 }
 
-// SetNillableMessage sets the "message" field if the given value is not nil.
-func (_u *HoldUpdate) SetNillableMessage(v *string) *HoldUpdate {
-	if v != nil {
-		_u.SetMessage(*v)
-	}
-	return _u
-}
-
 // SetActionURL sets the "action_url" field.
 func (_u *HoldUpdate) SetActionURL(v string) *HoldUpdate {
 	_u.mutation.SetActionURL(v)
-	return _u
-}
-
-// SetNillableActionURL sets the "action_url" field if the given value is not nil.
-func (_u *HoldUpdate) SetNillableActionURL(v *string) *HoldUpdate {
-	if v != nil {
-		_u.SetActionURL(*v)
-	}
 	return _u
 }
 
@@ -89,14 +65,6 @@ func (_u *HoldUpdate) SetReactivatedAt(v time.Time) *HoldUpdate {
 	return _u
 }
 
-// SetNillableReactivatedAt sets the "reactivated_at" field if the given value is not nil.
-func (_u *HoldUpdate) SetNillableReactivatedAt(v *time.Time) *HoldUpdate {
-	if v != nil {
-		_u.SetReactivatedAt(*v)
-	}
-	return _u
-}
-
 // ClearReactivatedAt clears the value of the "reactivated_at" field.
 func (_u *HoldUpdate) ClearReactivatedAt() *HoldUpdate {
 	_u.mutation.ClearReactivatedAt()
@@ -109,25 +77,9 @@ func (_u *HoldUpdate) SetExpiresAt(v time.Time) *HoldUpdate {
 	return _u
 }
 
-// SetNillableExpiresAt sets the "expires_at" field if the given value is not nil.
-func (_u *HoldUpdate) SetNillableExpiresAt(v *time.Time) *HoldUpdate {
-	if v != nil {
-		_u.SetExpiresAt(*v)
-	}
-	return _u
-}
-
 // SetSetBy sets the "set_by" field.
 func (_u *HoldUpdate) SetSetBy(v string) *HoldUpdate {
 	_u.mutation.SetSetBy(v)
-	return _u
-}
-
-// SetNillableSetBy sets the "set_by" field if the given value is not nil.
-func (_u *HoldUpdate) SetNillableSetBy(v *string) *HoldUpdate {
-	if v != nil {
-		_u.SetSetBy(*v)
-	}
 	return _u
 }
 
@@ -277,39 +229,15 @@ func (_u *HoldUpdateOne) SetReasonCode(v string) *HoldUpdateOne {
 	return _u
 }
 
-// SetNillableReasonCode sets the "reason_code" field if the given value is not nil.
-func (_u *HoldUpdateOne) SetNillableReasonCode(v *string) *HoldUpdateOne {
-	if v != nil {
-		_u.SetReasonCode(*v)
-	}
-	return _u
-}
-
 // SetMessage sets the "message" field.
 func (_u *HoldUpdateOne) SetMessage(v string) *HoldUpdateOne {
 	_u.mutation.SetMessage(v)
 	return _u
 }
 
-// SetNillableMessage sets the "message" field if the given value is not nil.
-func (_u *HoldUpdateOne) SetNillableMessage(v *string) *HoldUpdateOne {
-	if v != nil {
-		_u.SetMessage(*v)
-	}
-	return _u
-}
-
 // SetActionURL sets the "action_url" field.
 func (_u *HoldUpdateOne) SetActionURL(v string) *HoldUpdateOne {
 	_u.mutation.SetActionURL(v)
-	return _u
-}
-
-// SetNillableActionURL sets the "action_url" field if the given value is not nil.
-func (_u *HoldUpdateOne) SetNillableActionURL(v *string) *HoldUpdateOne {
-	if v != nil {
-		_u.SetActionURL(*v)
-	}
 	return _u
 }
 
@@ -325,14 +253,6 @@ func (_u *HoldUpdateOne) SetReactivatedAt(v time.Time) *HoldUpdateOne {
 	return _u
 }
 
-// SetNillableReactivatedAt sets the "reactivated_at" field if the given value is not nil.
-func (_u *HoldUpdateOne) SetNillableReactivatedAt(v *time.Time) *HoldUpdateOne {
-	if v != nil {
-		_u.SetReactivatedAt(*v)
-	}
-	return _u
-}
-
 // ClearReactivatedAt clears the value of the "reactivated_at" field.
 func (_u *HoldUpdateOne) ClearReactivatedAt() *HoldUpdateOne {
 	_u.mutation.ClearReactivatedAt()
@@ -345,25 +265,9 @@ func (_u *HoldUpdateOne) SetExpiresAt(v time.Time) *HoldUpdateOne {
 	return _u
 }
 
-// SetNillableExpiresAt sets the "expires_at" field if the given value is not nil.
-func (_u *HoldUpdateOne) SetNillableExpiresAt(v *time.Time) *HoldUpdateOne {
-	if v != nil {
-		_u.SetExpiresAt(*v)
-	}
-	return _u
-}
-
 // SetSetBy sets the "set_by" field.
 func (_u *HoldUpdateOne) SetSetBy(v string) *HoldUpdateOne {
 	_u.mutation.SetSetBy(v)
-	return _u
-}
-
-// SetNillableSetBy sets the "set_by" field if the given value is not nil.
-func (_u *HoldUpdateOne) SetNillableSetBy(v *string) *HoldUpdateOne {
-	if v != nil {
-		_u.SetSetBy(*v)
-	}
 	return _u
 }
 

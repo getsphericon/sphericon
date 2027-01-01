@@ -44,25 +44,9 @@ func (_u *ConfirmationUpdate) SetChannel(v channels.Channel) *ConfirmationUpdate
 	return _u
 }
 
-// SetNillableChannel sets the "channel" field if the given value is not nil.
-func (_u *ConfirmationUpdate) SetNillableChannel(v *channels.Channel) *ConfirmationUpdate {
-	if v != nil {
-		_u.SetChannel(*v)
-	}
-	return _u
-}
-
 // SetDestination sets the "destination" field.
 func (_u *ConfirmationUpdate) SetDestination(v string) *ConfirmationUpdate {
 	_u.mutation.SetDestination(v)
-	return _u
-}
-
-// SetNillableDestination sets the "destination" field if the given value is not nil.
-func (_u *ConfirmationUpdate) SetNillableDestination(v *string) *ConfirmationUpdate {
-	if v != nil {
-		_u.SetDestination(*v)
-	}
 	return _u
 }
 
@@ -72,25 +56,9 @@ func (_u *ConfirmationUpdate) SetProvenance(v provenance.Confirmation) *Confirma
 	return _u
 }
 
-// SetNillableProvenance sets the "provenance" field if the given value is not nil.
-func (_u *ConfirmationUpdate) SetNillableProvenance(v *provenance.Confirmation) *ConfirmationUpdate {
-	if v != nil {
-		_u.SetProvenance(*v)
-	}
-	return _u
-}
-
 // SetWording sets the "wording" field.
 func (_u *ConfirmationUpdate) SetWording(v string) *ConfirmationUpdate {
 	_u.mutation.SetWording(v)
-	return _u
-}
-
-// SetNillableWording sets the "wording" field if the given value is not nil.
-func (_u *ConfirmationUpdate) SetNillableWording(v *string) *ConfirmationUpdate {
-	if v != nil {
-		_u.SetWording(*v)
-	}
 	return _u
 }
 
@@ -106,14 +74,6 @@ func (_u *ConfirmationUpdate) SetSource(v string) *ConfirmationUpdate {
 	return _u
 }
 
-// SetNillableSource sets the "source" field if the given value is not nil.
-func (_u *ConfirmationUpdate) SetNillableSource(v *string) *ConfirmationUpdate {
-	if v != nil {
-		_u.SetSource(*v)
-	}
-	return _u
-}
-
 // ClearSource clears the value of the "source" field.
 func (_u *ConfirmationUpdate) ClearSource() *ConfirmationUpdate {
 	_u.mutation.ClearSource()
@@ -123,14 +83,6 @@ func (_u *ConfirmationUpdate) ClearSource() *ConfirmationUpdate {
 // SetBrand sets the "brand" field.
 func (_u *ConfirmationUpdate) SetBrand(v string) *ConfirmationUpdate {
 	_u.mutation.SetBrand(v)
-	return _u
-}
-
-// SetNillableBrand sets the "brand" field if the given value is not nil.
-func (_u *ConfirmationUpdate) SetNillableBrand(v *string) *ConfirmationUpdate {
-	if v != nil {
-		_u.SetBrand(*v)
-	}
 	return _u
 }
 
@@ -146,14 +98,6 @@ func (_u *ConfirmationUpdate) SetContactID(v int64) *ConfirmationUpdate {
 	return _u
 }
 
-// SetNillableContactID sets the "contact_id" field if the given value is not nil.
-func (_u *ConfirmationUpdate) SetNillableContactID(v *int64) *ConfirmationUpdate {
-	if v != nil {
-		_u.SetContactID(*v)
-	}
-	return _u
-}
-
 // ClearContactID clears the value of the "contact_id" field.
 func (_u *ConfirmationUpdate) ClearContactID() *ConfirmationUpdate {
 	_u.mutation.ClearContactID()
@@ -163,14 +107,6 @@ func (_u *ConfirmationUpdate) ClearContactID() *ConfirmationUpdate {
 // SetCaptured sets the "captured" field.
 func (_u *ConfirmationUpdate) SetCaptured(v bool) *ConfirmationUpdate {
 	_u.mutation.SetCaptured(v)
-	return _u
-}
-
-// SetNillableCaptured sets the "captured" field if the given value is not nil.
-func (_u *ConfirmationUpdate) SetNillableCaptured(v *bool) *ConfirmationUpdate {
-	if v != nil {
-		_u.SetCaptured(*v)
-	}
 	return _u
 }
 
@@ -363,25 +299,9 @@ func (_u *ConfirmationUpdateOne) SetChannel(v channels.Channel) *ConfirmationUpd
 	return _u
 }
 
-// SetNillableChannel sets the "channel" field if the given value is not nil.
-func (_u *ConfirmationUpdateOne) SetNillableChannel(v *channels.Channel) *ConfirmationUpdateOne {
-	if v != nil {
-		_u.SetChannel(*v)
-	}
-	return _u
-}
-
 // SetDestination sets the "destination" field.
 func (_u *ConfirmationUpdateOne) SetDestination(v string) *ConfirmationUpdateOne {
 	_u.mutation.SetDestination(v)
-	return _u
-}
-
-// SetNillableDestination sets the "destination" field if the given value is not nil.
-func (_u *ConfirmationUpdateOne) SetNillableDestination(v *string) *ConfirmationUpdateOne {
-	if v != nil {
-		_u.SetDestination(*v)
-	}
 	return _u
 }
 
@@ -391,25 +311,9 @@ func (_u *ConfirmationUpdateOne) SetProvenance(v provenance.Confirmation) *Confi
 	return _u
 }
 
-// SetNillableProvenance sets the "provenance" field if the given value is not nil.
-func (_u *ConfirmationUpdateOne) SetNillableProvenance(v *provenance.Confirmation) *ConfirmationUpdateOne {
-	if v != nil {
-		_u.SetProvenance(*v)
-	}
-	return _u
-}
-
 // SetWording sets the "wording" field.
 func (_u *ConfirmationUpdateOne) SetWording(v string) *ConfirmationUpdateOne {
 	_u.mutation.SetWording(v)
-	return _u
-}
-
-// SetNillableWording sets the "wording" field if the given value is not nil.
-func (_u *ConfirmationUpdateOne) SetNillableWording(v *string) *ConfirmationUpdateOne {
-	if v != nil {
-		_u.SetWording(*v)
-	}
 	return _u
 }
 
@@ -425,14 +329,6 @@ func (_u *ConfirmationUpdateOne) SetSource(v string) *ConfirmationUpdateOne {
 	return _u
 }
 
-// SetNillableSource sets the "source" field if the given value is not nil.
-func (_u *ConfirmationUpdateOne) SetNillableSource(v *string) *ConfirmationUpdateOne {
-	if v != nil {
-		_u.SetSource(*v)
-	}
-	return _u
-}
-
 // ClearSource clears the value of the "source" field.
 func (_u *ConfirmationUpdateOne) ClearSource() *ConfirmationUpdateOne {
 	_u.mutation.ClearSource()
@@ -442,14 +338,6 @@ func (_u *ConfirmationUpdateOne) ClearSource() *ConfirmationUpdateOne {
 // SetBrand sets the "brand" field.
 func (_u *ConfirmationUpdateOne) SetBrand(v string) *ConfirmationUpdateOne {
 	_u.mutation.SetBrand(v)
-	return _u
-}
-
-// SetNillableBrand sets the "brand" field if the given value is not nil.
-func (_u *ConfirmationUpdateOne) SetNillableBrand(v *string) *ConfirmationUpdateOne {
-	if v != nil {
-		_u.SetBrand(*v)
-	}
 	return _u
 }
 
@@ -465,14 +353,6 @@ func (_u *ConfirmationUpdateOne) SetContactID(v int64) *ConfirmationUpdateOne {
 	return _u
 }
 
-// SetNillableContactID sets the "contact_id" field if the given value is not nil.
-func (_u *ConfirmationUpdateOne) SetNillableContactID(v *int64) *ConfirmationUpdateOne {
-	if v != nil {
-		_u.SetContactID(*v)
-	}
-	return _u
-}
-
 // ClearContactID clears the value of the "contact_id" field.
 func (_u *ConfirmationUpdateOne) ClearContactID() *ConfirmationUpdateOne {
 	_u.mutation.ClearContactID()
@@ -482,14 +362,6 @@ func (_u *ConfirmationUpdateOne) ClearContactID() *ConfirmationUpdateOne {
 // SetCaptured sets the "captured" field.
 func (_u *ConfirmationUpdateOne) SetCaptured(v bool) *ConfirmationUpdateOne {
 	_u.mutation.SetCaptured(v)
-	return _u
-}
-
-// SetNillableCaptured sets the "captured" field if the given value is not nil.
-func (_u *ConfirmationUpdateOne) SetNillableCaptured(v *bool) *ConfirmationUpdateOne {
-	if v != nil {
-		_u.SetCaptured(*v)
-	}
 	return _u
 }
 

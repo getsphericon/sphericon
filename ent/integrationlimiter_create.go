@@ -30,25 +30,9 @@ func (_c *IntegrationLimiterCreate) SetCreatedAt(v time.Time) *IntegrationLimite
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *IntegrationLimiterCreate) SetNillableCreatedAt(v *time.Time) *IntegrationLimiterCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *IntegrationLimiterCreate) SetUpdatedAt(v time.Time) *IntegrationLimiterCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *IntegrationLimiterCreate) SetNillableUpdatedAt(v *time.Time) *IntegrationLimiterCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 

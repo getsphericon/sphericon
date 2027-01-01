@@ -42,14 +42,6 @@ func (_u *ServiceCredentialUpdate) SetSecretHash(v string) *ServiceCredentialUpd
 	return _u
 }
 
-// SetNillableSecretHash sets the "secret_hash" field if the given value is not nil.
-func (_u *ServiceCredentialUpdate) SetNillableSecretHash(v *string) *ServiceCredentialUpdate {
-	if v != nil {
-		_u.SetSecretHash(*v)
-	}
-	return _u
-}
-
 // SetScopes sets the "scopes" field.
 func (_u *ServiceCredentialUpdate) SetScopes(v []string) *ServiceCredentialUpdate {
 	_u.mutation.SetScopes(v)
@@ -68,14 +60,6 @@ func (_u *ServiceCredentialUpdate) SetExpiresAt(v time.Time) *ServiceCredentialU
 	return _u
 }
 
-// SetNillableExpiresAt sets the "expires_at" field if the given value is not nil.
-func (_u *ServiceCredentialUpdate) SetNillableExpiresAt(v *time.Time) *ServiceCredentialUpdate {
-	if v != nil {
-		_u.SetExpiresAt(*v)
-	}
-	return _u
-}
-
 // ClearExpiresAt clears the value of the "expires_at" field.
 func (_u *ServiceCredentialUpdate) ClearExpiresAt() *ServiceCredentialUpdate {
 	_u.mutation.ClearExpiresAt()
@@ -88,14 +72,6 @@ func (_u *ServiceCredentialUpdate) SetRevokedAt(v time.Time) *ServiceCredentialU
 	return _u
 }
 
-// SetNillableRevokedAt sets the "revoked_at" field if the given value is not nil.
-func (_u *ServiceCredentialUpdate) SetNillableRevokedAt(v *time.Time) *ServiceCredentialUpdate {
-	if v != nil {
-		_u.SetRevokedAt(*v)
-	}
-	return _u
-}
-
 // ClearRevokedAt clears the value of the "revoked_at" field.
 func (_u *ServiceCredentialUpdate) ClearRevokedAt() *ServiceCredentialUpdate {
 	_u.mutation.ClearRevokedAt()
@@ -105,14 +81,6 @@ func (_u *ServiceCredentialUpdate) ClearRevokedAt() *ServiceCredentialUpdate {
 // SetLastUsedAt sets the "last_used_at" field.
 func (_u *ServiceCredentialUpdate) SetLastUsedAt(v time.Time) *ServiceCredentialUpdate {
 	_u.mutation.SetLastUsedAt(v)
-	return _u
-}
-
-// SetNillableLastUsedAt sets the "last_used_at" field if the given value is not nil.
-func (_u *ServiceCredentialUpdate) SetNillableLastUsedAt(v *time.Time) *ServiceCredentialUpdate {
-	if v != nil {
-		_u.SetLastUsedAt(*v)
-	}
 	return _u
 }
 
@@ -257,14 +225,6 @@ func (_u *ServiceCredentialUpdateOne) SetSecretHash(v string) *ServiceCredential
 	return _u
 }
 
-// SetNillableSecretHash sets the "secret_hash" field if the given value is not nil.
-func (_u *ServiceCredentialUpdateOne) SetNillableSecretHash(v *string) *ServiceCredentialUpdateOne {
-	if v != nil {
-		_u.SetSecretHash(*v)
-	}
-	return _u
-}
-
 // SetScopes sets the "scopes" field.
 func (_u *ServiceCredentialUpdateOne) SetScopes(v []string) *ServiceCredentialUpdateOne {
 	_u.mutation.SetScopes(v)
@@ -283,14 +243,6 @@ func (_u *ServiceCredentialUpdateOne) SetExpiresAt(v time.Time) *ServiceCredenti
 	return _u
 }
 
-// SetNillableExpiresAt sets the "expires_at" field if the given value is not nil.
-func (_u *ServiceCredentialUpdateOne) SetNillableExpiresAt(v *time.Time) *ServiceCredentialUpdateOne {
-	if v != nil {
-		_u.SetExpiresAt(*v)
-	}
-	return _u
-}
-
 // ClearExpiresAt clears the value of the "expires_at" field.
 func (_u *ServiceCredentialUpdateOne) ClearExpiresAt() *ServiceCredentialUpdateOne {
 	_u.mutation.ClearExpiresAt()
@@ -303,14 +255,6 @@ func (_u *ServiceCredentialUpdateOne) SetRevokedAt(v time.Time) *ServiceCredenti
 	return _u
 }
 
-// SetNillableRevokedAt sets the "revoked_at" field if the given value is not nil.
-func (_u *ServiceCredentialUpdateOne) SetNillableRevokedAt(v *time.Time) *ServiceCredentialUpdateOne {
-	if v != nil {
-		_u.SetRevokedAt(*v)
-	}
-	return _u
-}
-
 // ClearRevokedAt clears the value of the "revoked_at" field.
 func (_u *ServiceCredentialUpdateOne) ClearRevokedAt() *ServiceCredentialUpdateOne {
 	_u.mutation.ClearRevokedAt()
@@ -320,14 +264,6 @@ func (_u *ServiceCredentialUpdateOne) ClearRevokedAt() *ServiceCredentialUpdateO
 // SetLastUsedAt sets the "last_used_at" field.
 func (_u *ServiceCredentialUpdateOne) SetLastUsedAt(v time.Time) *ServiceCredentialUpdateOne {
 	_u.mutation.SetLastUsedAt(v)
-	return _u
-}
-
-// SetNillableLastUsedAt sets the "last_used_at" field if the given value is not nil.
-func (_u *ServiceCredentialUpdateOne) SetNillableLastUsedAt(v *time.Time) *ServiceCredentialUpdateOne {
-	if v != nil {
-		_u.SetLastUsedAt(*v)
-	}
 	return _u
 }
 

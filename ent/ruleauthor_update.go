@@ -43,14 +43,6 @@ func (_u *RuleAuthorUpdate) SetUserID(v int64) *RuleAuthorUpdate {
 	return _u
 }
 
-// SetNillableUserID sets the "user_id" field if the given value is not nil.
-func (_u *RuleAuthorUpdate) SetNillableUserID(v *int64) *RuleAuthorUpdate {
-	if v != nil {
-		_u.SetUserID(*v)
-	}
-	return _u
-}
-
 // ClearUserID clears the value of the "user_id" field.
 func (_u *RuleAuthorUpdate) ClearUserID() *RuleAuthorUpdate {
 	_u.mutation.ClearUserID()
@@ -60,14 +52,6 @@ func (_u *RuleAuthorUpdate) ClearUserID() *RuleAuthorUpdate {
 // SetUserName sets the "user_name" field.
 func (_u *RuleAuthorUpdate) SetUserName(v string) *RuleAuthorUpdate {
 	_u.mutation.SetUserName(v)
-	return _u
-}
-
-// SetNillableUserName sets the "user_name" field if the given value is not nil.
-func (_u *RuleAuthorUpdate) SetNillableUserName(v *string) *RuleAuthorUpdate {
-	if v != nil {
-		_u.SetUserName(*v)
-	}
 	return _u
 }
 
@@ -83,14 +67,6 @@ func (_u *RuleAuthorUpdate) SetTokenID(v int64) *RuleAuthorUpdate {
 	return _u
 }
 
-// SetNillableTokenID sets the "token_id" field if the given value is not nil.
-func (_u *RuleAuthorUpdate) SetNillableTokenID(v *int64) *RuleAuthorUpdate {
-	if v != nil {
-		_u.SetTokenID(*v)
-	}
-	return _u
-}
-
 // ClearTokenID clears the value of the "token_id" field.
 func (_u *RuleAuthorUpdate) ClearTokenID() *RuleAuthorUpdate {
 	_u.mutation.ClearTokenID()
@@ -100,14 +76,6 @@ func (_u *RuleAuthorUpdate) ClearTokenID() *RuleAuthorUpdate {
 // SetTokenName sets the "token_name" field.
 func (_u *RuleAuthorUpdate) SetTokenName(v string) *RuleAuthorUpdate {
 	_u.mutation.SetTokenName(v)
-	return _u
-}
-
-// SetNillableTokenName sets the "token_name" field if the given value is not nil.
-func (_u *RuleAuthorUpdate) SetNillableTokenName(v *string) *RuleAuthorUpdate {
-	if v != nil {
-		_u.SetTokenName(*v)
-	}
 	return _u
 }
 
@@ -123,14 +91,6 @@ func (_u *RuleAuthorUpdate) SetClientName(v string) *RuleAuthorUpdate {
 	return _u
 }
 
-// SetNillableClientName sets the "client_name" field if the given value is not nil.
-func (_u *RuleAuthorUpdate) SetNillableClientName(v *string) *RuleAuthorUpdate {
-	if v != nil {
-		_u.SetClientName(*v)
-	}
-	return _u
-}
-
 // ClearClientName clears the value of the "client_name" field.
 func (_u *RuleAuthorUpdate) ClearClientName() *RuleAuthorUpdate {
 	_u.mutation.ClearClientName()
@@ -143,14 +103,6 @@ func (_u *RuleAuthorUpdate) SetClientHost(v string) *RuleAuthorUpdate {
 	return _u
 }
 
-// SetNillableClientHost sets the "client_host" field if the given value is not nil.
-func (_u *RuleAuthorUpdate) SetNillableClientHost(v *string) *RuleAuthorUpdate {
-	if v != nil {
-		_u.SetClientHost(*v)
-	}
-	return _u
-}
-
 // ClearClientHost clears the value of the "client_host" field.
 func (_u *RuleAuthorUpdate) ClearClientHost() *RuleAuthorUpdate {
 	_u.mutation.ClearClientHost()
@@ -160,14 +112,6 @@ func (_u *RuleAuthorUpdate) ClearClientHost() *RuleAuthorUpdate {
 // SetApprovedAt sets the "approved_at" field.
 func (_u *RuleAuthorUpdate) SetApprovedAt(v time.Time) *RuleAuthorUpdate {
 	_u.mutation.SetApprovedAt(v)
-	return _u
-}
-
-// SetNillableApprovedAt sets the "approved_at" field if the given value is not nil.
-func (_u *RuleAuthorUpdate) SetNillableApprovedAt(v *time.Time) *RuleAuthorUpdate {
-	if v != nil {
-		_u.SetApprovedAt(*v)
-	}
 	return _u
 }
 
@@ -394,14 +338,6 @@ func (_u *RuleAuthorUpdateOne) SetUserID(v int64) *RuleAuthorUpdateOne {
 	return _u
 }
 
-// SetNillableUserID sets the "user_id" field if the given value is not nil.
-func (_u *RuleAuthorUpdateOne) SetNillableUserID(v *int64) *RuleAuthorUpdateOne {
-	if v != nil {
-		_u.SetUserID(*v)
-	}
-	return _u
-}
-
 // ClearUserID clears the value of the "user_id" field.
 func (_u *RuleAuthorUpdateOne) ClearUserID() *RuleAuthorUpdateOne {
 	_u.mutation.ClearUserID()
@@ -411,14 +347,6 @@ func (_u *RuleAuthorUpdateOne) ClearUserID() *RuleAuthorUpdateOne {
 // SetUserName sets the "user_name" field.
 func (_u *RuleAuthorUpdateOne) SetUserName(v string) *RuleAuthorUpdateOne {
 	_u.mutation.SetUserName(v)
-	return _u
-}
-
-// SetNillableUserName sets the "user_name" field if the given value is not nil.
-func (_u *RuleAuthorUpdateOne) SetNillableUserName(v *string) *RuleAuthorUpdateOne {
-	if v != nil {
-		_u.SetUserName(*v)
-	}
 	return _u
 }
 
@@ -434,14 +362,6 @@ func (_u *RuleAuthorUpdateOne) SetTokenID(v int64) *RuleAuthorUpdateOne {
 	return _u
 }
 
-// SetNillableTokenID sets the "token_id" field if the given value is not nil.
-func (_u *RuleAuthorUpdateOne) SetNillableTokenID(v *int64) *RuleAuthorUpdateOne {
-	if v != nil {
-		_u.SetTokenID(*v)
-	}
-	return _u
-}
-
 // ClearTokenID clears the value of the "token_id" field.
 func (_u *RuleAuthorUpdateOne) ClearTokenID() *RuleAuthorUpdateOne {
 	_u.mutation.ClearTokenID()
@@ -451,14 +371,6 @@ func (_u *RuleAuthorUpdateOne) ClearTokenID() *RuleAuthorUpdateOne {
 // SetTokenName sets the "token_name" field.
 func (_u *RuleAuthorUpdateOne) SetTokenName(v string) *RuleAuthorUpdateOne {
 	_u.mutation.SetTokenName(v)
-	return _u
-}
-
-// SetNillableTokenName sets the "token_name" field if the given value is not nil.
-func (_u *RuleAuthorUpdateOne) SetNillableTokenName(v *string) *RuleAuthorUpdateOne {
-	if v != nil {
-		_u.SetTokenName(*v)
-	}
 	return _u
 }
 
@@ -474,14 +386,6 @@ func (_u *RuleAuthorUpdateOne) SetClientName(v string) *RuleAuthorUpdateOne {
 	return _u
 }
 
-// SetNillableClientName sets the "client_name" field if the given value is not nil.
-func (_u *RuleAuthorUpdateOne) SetNillableClientName(v *string) *RuleAuthorUpdateOne {
-	if v != nil {
-		_u.SetClientName(*v)
-	}
-	return _u
-}
-
 // ClearClientName clears the value of the "client_name" field.
 func (_u *RuleAuthorUpdateOne) ClearClientName() *RuleAuthorUpdateOne {
 	_u.mutation.ClearClientName()
@@ -494,14 +398,6 @@ func (_u *RuleAuthorUpdateOne) SetClientHost(v string) *RuleAuthorUpdateOne {
 	return _u
 }
 
-// SetNillableClientHost sets the "client_host" field if the given value is not nil.
-func (_u *RuleAuthorUpdateOne) SetNillableClientHost(v *string) *RuleAuthorUpdateOne {
-	if v != nil {
-		_u.SetClientHost(*v)
-	}
-	return _u
-}
-
 // ClearClientHost clears the value of the "client_host" field.
 func (_u *RuleAuthorUpdateOne) ClearClientHost() *RuleAuthorUpdateOne {
 	_u.mutation.ClearClientHost()
@@ -511,14 +407,6 @@ func (_u *RuleAuthorUpdateOne) ClearClientHost() *RuleAuthorUpdateOne {
 // SetApprovedAt sets the "approved_at" field.
 func (_u *RuleAuthorUpdateOne) SetApprovedAt(v time.Time) *RuleAuthorUpdateOne {
 	_u.mutation.SetApprovedAt(v)
-	return _u
-}
-
-// SetNillableApprovedAt sets the "approved_at" field if the given value is not nil.
-func (_u *RuleAuthorUpdateOne) SetNillableApprovedAt(v *time.Time) *RuleAuthorUpdateOne {
-	if v != nil {
-		_u.SetApprovedAt(*v)
-	}
 	return _u
 }
 

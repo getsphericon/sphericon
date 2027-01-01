@@ -37,25 +37,9 @@ func (_c *EventCreate) SetCreatedAt(v time.Time) *EventCreate {
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *EventCreate) SetNillableCreatedAt(v *time.Time) *EventCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *EventCreate) SetUpdatedAt(v time.Time) *EventCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *EventCreate) SetNillableUpdatedAt(v *time.Time) *EventCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 
@@ -147,14 +131,6 @@ func (_c *EventCreate) SetSubjectID(v string) *EventCreate {
 	return _c
 }
 
-// SetNillableSubjectID sets the "subject_id" field if the given value is not nil.
-func (_c *EventCreate) SetNillableSubjectID(v *string) *EventCreate {
-	if v != nil {
-		_c.SetSubjectID(*v)
-	}
-	return _c
-}
-
 // SetEmail sets the "email" field.
 func (_c *EventCreate) SetEmail(v emailaddress.Address) *EventCreate {
 	_c.mutation.SetEmail(v)
@@ -201,14 +177,6 @@ func (_c *EventCreate) SetOccurredAt(v time.Time) *EventCreate {
 	return _c
 }
 
-// SetNillableOccurredAt sets the "occurred_at" field if the given value is not nil.
-func (_c *EventCreate) SetNillableOccurredAt(v *time.Time) *EventCreate {
-	if v != nil {
-		_c.SetOccurredAt(*v)
-	}
-	return _c
-}
-
 // SetEmailRunAt sets the "email_run_at" field.
 func (_c *EventCreate) SetEmailRunAt(v time.Time) *EventCreate {
 	_c.mutation.SetEmailRunAt(v)
@@ -229,39 +197,15 @@ func (_c *EventCreate) SetEmailInComplaintRate(v bool) *EventCreate {
 	return _c
 }
 
-// SetNillableEmailInComplaintRate sets the "email_in_complaint_rate" field if the given value is not nil.
-func (_c *EventCreate) SetNillableEmailInComplaintRate(v *bool) *EventCreate {
-	if v != nil {
-		_c.SetEmailInComplaintRate(*v)
-	}
-	return _c
-}
-
 // SetMachine sets the "machine" field.
 func (_c *EventCreate) SetMachine(v bool) *EventCreate {
 	_c.mutation.SetMachine(v)
 	return _c
 }
 
-// SetNillableMachine sets the "machine" field if the given value is not nil.
-func (_c *EventCreate) SetNillableMachine(v *bool) *EventCreate {
-	if v != nil {
-		_c.SetMachine(*v)
-	}
-	return _c
-}
-
 // SetCaptured sets the "captured" field.
 func (_c *EventCreate) SetCaptured(v bool) *EventCreate {
 	_c.mutation.SetCaptured(v)
-	return _c
-}
-
-// SetNillableCaptured sets the "captured" field if the given value is not nil.
-func (_c *EventCreate) SetNillableCaptured(v *bool) *EventCreate {
-	if v != nil {
-		_c.SetCaptured(*v)
-	}
 	return _c
 }
 
@@ -341,25 +285,9 @@ func (_c *EventCreate) SetBackfill(v bool) *EventCreate {
 	return _c
 }
 
-// SetNillableBackfill sets the "backfill" field if the given value is not nil.
-func (_c *EventCreate) SetNillableBackfill(v *bool) *EventCreate {
-	if v != nil {
-		_c.SetBackfill(*v)
-	}
-	return _c
-}
-
 // SetSendLocked sets the "send_locked" field.
 func (_c *EventCreate) SetSendLocked(v bool) *EventCreate {
 	_c.mutation.SetSendLocked(v)
-	return _c
-}
-
-// SetNillableSendLocked sets the "send_locked" field if the given value is not nil.
-func (_c *EventCreate) SetNillableSendLocked(v *bool) *EventCreate {
-	if v != nil {
-		_c.SetSendLocked(*v)
-	}
 	return _c
 }
 
@@ -369,25 +297,9 @@ func (_c *EventCreate) SetLinkedOnRecording(v bool) *EventCreate {
 	return _c
 }
 
-// SetNillableLinkedOnRecording sets the "linked_on_recording" field if the given value is not nil.
-func (_c *EventCreate) SetNillableLinkedOnRecording(v *bool) *EventCreate {
-	if v != nil {
-		_c.SetLinkedOnRecording(*v)
-	}
-	return _c
-}
-
 // SetReactionSuppressed sets the "reaction_suppressed" field.
 func (_c *EventCreate) SetReactionSuppressed(v bool) *EventCreate {
 	_c.mutation.SetReactionSuppressed(v)
-	return _c
-}
-
-// SetNillableReactionSuppressed sets the "reaction_suppressed" field if the given value is not nil.
-func (_c *EventCreate) SetNillableReactionSuppressed(v *bool) *EventCreate {
-	if v != nil {
-		_c.SetReactionSuppressed(*v)
-	}
 	return _c
 }
 
@@ -397,25 +309,9 @@ func (_c *EventCreate) SetAnonymized(v bool) *EventCreate {
 	return _c
 }
 
-// SetNillableAnonymized sets the "anonymized" field if the given value is not nil.
-func (_c *EventCreate) SetNillableAnonymized(v *bool) *EventCreate {
-	if v != nil {
-		_c.SetAnonymized(*v)
-	}
-	return _c
-}
-
 // SetRuleCaused sets the "rule_caused" field.
 func (_c *EventCreate) SetRuleCaused(v bool) *EventCreate {
 	_c.mutation.SetRuleCaused(v)
-	return _c
-}
-
-// SetNillableRuleCaused sets the "rule_caused" field if the given value is not nil.
-func (_c *EventCreate) SetNillableRuleCaused(v *bool) *EventCreate {
-	if v != nil {
-		_c.SetRuleCaused(*v)
-	}
 	return _c
 }
 

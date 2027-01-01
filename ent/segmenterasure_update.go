@@ -43,26 +43,10 @@ func (_u *SegmentErasureUpdate) SetProgressState(v erasureprogress.State) *Segme
 	return _u
 }
 
-// SetNillableProgressState sets the "progress_state" field if the given value is not nil.
-func (_u *SegmentErasureUpdate) SetNillableProgressState(v *erasureprogress.State) *SegmentErasureUpdate {
-	if v != nil {
-		_u.SetProgressState(*v)
-	}
-	return _u
-}
-
 // SetBatch sets the "batch" field.
 func (_u *SegmentErasureUpdate) SetBatch(v int) *SegmentErasureUpdate {
 	_u.mutation.ResetBatch()
 	_u.mutation.SetBatch(v)
-	return _u
-}
-
-// SetNillableBatch sets the "batch" field if the given value is not nil.
-func (_u *SegmentErasureUpdate) SetNillableBatch(v *int) *SegmentErasureUpdate {
-	if v != nil {
-		_u.SetBatch(*v)
-	}
 	return _u
 }
 
@@ -79,14 +63,6 @@ func (_u *SegmentErasureUpdate) SetRecoveries(v int) *SegmentErasureUpdate {
 	return _u
 }
 
-// SetNillableRecoveries sets the "recoveries" field if the given value is not nil.
-func (_u *SegmentErasureUpdate) SetNillableRecoveries(v *int) *SegmentErasureUpdate {
-	if v != nil {
-		_u.SetRecoveries(*v)
-	}
-	return _u
-}
-
 // AddRecoveries adds value to the "recoveries" field.
 func (_u *SegmentErasureUpdate) AddRecoveries(v int) *SegmentErasureUpdate {
 	_u.mutation.AddRecoveries(v)
@@ -97,14 +73,6 @@ func (_u *SegmentErasureUpdate) AddRecoveries(v int) *SegmentErasureUpdate {
 func (_u *SegmentErasureUpdate) SetBatchUpperCandidateID(v int64) *SegmentErasureUpdate {
 	_u.mutation.ResetBatchUpperCandidateID()
 	_u.mutation.SetBatchUpperCandidateID(v)
-	return _u
-}
-
-// SetNillableBatchUpperCandidateID sets the "batch_upper_candidate_id" field if the given value is not nil.
-func (_u *SegmentErasureUpdate) SetNillableBatchUpperCandidateID(v *int64) *SegmentErasureUpdate {
-	if v != nil {
-		_u.SetBatchUpperCandidateID(*v)
-	}
 	return _u
 }
 
@@ -127,14 +95,6 @@ func (_u *SegmentErasureUpdate) SetErased(v int) *SegmentErasureUpdate {
 	return _u
 }
 
-// SetNillableErased sets the "erased" field if the given value is not nil.
-func (_u *SegmentErasureUpdate) SetNillableErased(v *int) *SegmentErasureUpdate {
-	if v != nil {
-		_u.SetErased(*v)
-	}
-	return _u
-}
-
 // AddErased adds value to the "erased" field.
 func (_u *SegmentErasureUpdate) AddErased(v int) *SegmentErasureUpdate {
 	_u.mutation.AddErased(v)
@@ -145,14 +105,6 @@ func (_u *SegmentErasureUpdate) AddErased(v int) *SegmentErasureUpdate {
 func (_u *SegmentErasureUpdate) SetKept(v int) *SegmentErasureUpdate {
 	_u.mutation.ResetKept()
 	_u.mutation.SetKept(v)
-	return _u
-}
-
-// SetNillableKept sets the "kept" field if the given value is not nil.
-func (_u *SegmentErasureUpdate) SetNillableKept(v *int) *SegmentErasureUpdate {
-	if v != nil {
-		_u.SetKept(*v)
-	}
 	return _u
 }
 
@@ -414,26 +366,10 @@ func (_u *SegmentErasureUpdateOne) SetProgressState(v erasureprogress.State) *Se
 	return _u
 }
 
-// SetNillableProgressState sets the "progress_state" field if the given value is not nil.
-func (_u *SegmentErasureUpdateOne) SetNillableProgressState(v *erasureprogress.State) *SegmentErasureUpdateOne {
-	if v != nil {
-		_u.SetProgressState(*v)
-	}
-	return _u
-}
-
 // SetBatch sets the "batch" field.
 func (_u *SegmentErasureUpdateOne) SetBatch(v int) *SegmentErasureUpdateOne {
 	_u.mutation.ResetBatch()
 	_u.mutation.SetBatch(v)
-	return _u
-}
-
-// SetNillableBatch sets the "batch" field if the given value is not nil.
-func (_u *SegmentErasureUpdateOne) SetNillableBatch(v *int) *SegmentErasureUpdateOne {
-	if v != nil {
-		_u.SetBatch(*v)
-	}
 	return _u
 }
 
@@ -450,14 +386,6 @@ func (_u *SegmentErasureUpdateOne) SetRecoveries(v int) *SegmentErasureUpdateOne
 	return _u
 }
 
-// SetNillableRecoveries sets the "recoveries" field if the given value is not nil.
-func (_u *SegmentErasureUpdateOne) SetNillableRecoveries(v *int) *SegmentErasureUpdateOne {
-	if v != nil {
-		_u.SetRecoveries(*v)
-	}
-	return _u
-}
-
 // AddRecoveries adds value to the "recoveries" field.
 func (_u *SegmentErasureUpdateOne) AddRecoveries(v int) *SegmentErasureUpdateOne {
 	_u.mutation.AddRecoveries(v)
@@ -468,14 +396,6 @@ func (_u *SegmentErasureUpdateOne) AddRecoveries(v int) *SegmentErasureUpdateOne
 func (_u *SegmentErasureUpdateOne) SetBatchUpperCandidateID(v int64) *SegmentErasureUpdateOne {
 	_u.mutation.ResetBatchUpperCandidateID()
 	_u.mutation.SetBatchUpperCandidateID(v)
-	return _u
-}
-
-// SetNillableBatchUpperCandidateID sets the "batch_upper_candidate_id" field if the given value is not nil.
-func (_u *SegmentErasureUpdateOne) SetNillableBatchUpperCandidateID(v *int64) *SegmentErasureUpdateOne {
-	if v != nil {
-		_u.SetBatchUpperCandidateID(*v)
-	}
 	return _u
 }
 
@@ -498,14 +418,6 @@ func (_u *SegmentErasureUpdateOne) SetErased(v int) *SegmentErasureUpdateOne {
 	return _u
 }
 
-// SetNillableErased sets the "erased" field if the given value is not nil.
-func (_u *SegmentErasureUpdateOne) SetNillableErased(v *int) *SegmentErasureUpdateOne {
-	if v != nil {
-		_u.SetErased(*v)
-	}
-	return _u
-}
-
 // AddErased adds value to the "erased" field.
 func (_u *SegmentErasureUpdateOne) AddErased(v int) *SegmentErasureUpdateOne {
 	_u.mutation.AddErased(v)
@@ -516,14 +428,6 @@ func (_u *SegmentErasureUpdateOne) AddErased(v int) *SegmentErasureUpdateOne {
 func (_u *SegmentErasureUpdateOne) SetKept(v int) *SegmentErasureUpdateOne {
 	_u.mutation.ResetKept()
 	_u.mutation.SetKept(v)
-	return _u
-}
-
-// SetNillableKept sets the "kept" field if the given value is not nil.
-func (_u *SegmentErasureUpdateOne) SetNillableKept(v *int) *SegmentErasureUpdateOne {
-	if v != nil {
-		_u.SetKept(*v)
-	}
 	return _u
 }
 

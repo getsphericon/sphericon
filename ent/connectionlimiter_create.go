@@ -30,25 +30,9 @@ func (_c *ConnectionLimiterCreate) SetCreatedAt(v time.Time) *ConnectionLimiterC
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *ConnectionLimiterCreate) SetNillableCreatedAt(v *time.Time) *ConnectionLimiterCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *ConnectionLimiterCreate) SetUpdatedAt(v time.Time) *ConnectionLimiterCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *ConnectionLimiterCreate) SetNillableUpdatedAt(v *time.Time) *ConnectionLimiterCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 

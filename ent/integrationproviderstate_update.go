@@ -41,14 +41,6 @@ func (_u *IntegrationProviderStateUpdate) SetLastDeliveryNoticeAt(v time.Time) *
 	return _u
 }
 
-// SetNillableLastDeliveryNoticeAt sets the "last_delivery_notice_at" field if the given value is not nil.
-func (_u *IntegrationProviderStateUpdate) SetNillableLastDeliveryNoticeAt(v *time.Time) *IntegrationProviderStateUpdate {
-	if v != nil {
-		_u.SetLastDeliveryNoticeAt(*v)
-	}
-	return _u
-}
-
 // ClearLastDeliveryNoticeAt clears the value of the "last_delivery_notice_at" field.
 func (_u *IntegrationProviderStateUpdate) ClearLastDeliveryNoticeAt() *IntegrationProviderStateUpdate {
 	_u.mutation.ClearLastDeliveryNoticeAt()
@@ -58,14 +50,6 @@ func (_u *IntegrationProviderStateUpdate) ClearLastDeliveryNoticeAt() *Integrati
 // SetNumberlessMessageAt sets the "numberless_message_at" field.
 func (_u *IntegrationProviderStateUpdate) SetNumberlessMessageAt(v time.Time) *IntegrationProviderStateUpdate {
 	_u.mutation.SetNumberlessMessageAt(v)
-	return _u
-}
-
-// SetNillableNumberlessMessageAt sets the "numberless_message_at" field if the given value is not nil.
-func (_u *IntegrationProviderStateUpdate) SetNillableNumberlessMessageAt(v *time.Time) *IntegrationProviderStateUpdate {
-	if v != nil {
-		_u.SetNumberlessMessageAt(*v)
-	}
 	return _u
 }
 
@@ -79,14 +63,6 @@ func (_u *IntegrationProviderStateUpdate) ClearNumberlessMessageAt() *Integratio
 func (_u *IntegrationProviderStateUpdate) SetProviderMaxPerSecond(v int) *IntegrationProviderStateUpdate {
 	_u.mutation.ResetProviderMaxPerSecond()
 	_u.mutation.SetProviderMaxPerSecond(v)
-	return _u
-}
-
-// SetNillableProviderMaxPerSecond sets the "provider_max_per_second" field if the given value is not nil.
-func (_u *IntegrationProviderStateUpdate) SetNillableProviderMaxPerSecond(v *int) *IntegrationProviderStateUpdate {
-	if v != nil {
-		_u.SetProviderMaxPerSecond(*v)
-	}
 	return _u
 }
 
@@ -109,14 +85,6 @@ func (_u *IntegrationProviderStateUpdate) SetProviderMaxPerDay(v int) *Integrati
 	return _u
 }
 
-// SetNillableProviderMaxPerDay sets the "provider_max_per_day" field if the given value is not nil.
-func (_u *IntegrationProviderStateUpdate) SetNillableProviderMaxPerDay(v *int) *IntegrationProviderStateUpdate {
-	if v != nil {
-		_u.SetProviderMaxPerDay(*v)
-	}
-	return _u
-}
-
 // AddProviderMaxPerDay adds value to the "provider_max_per_day" field.
 func (_u *IntegrationProviderStateUpdate) AddProviderMaxPerDay(v int) *IntegrationProviderStateUpdate {
 	_u.mutation.AddProviderMaxPerDay(v)
@@ -132,14 +100,6 @@ func (_u *IntegrationProviderStateUpdate) ClearProviderMaxPerDay() *IntegrationP
 // SetProviderRefusedAt sets the "provider_refused_at" field.
 func (_u *IntegrationProviderStateUpdate) SetProviderRefusedAt(v time.Time) *IntegrationProviderStateUpdate {
 	_u.mutation.SetProviderRefusedAt(v)
-	return _u
-}
-
-// SetNillableProviderRefusedAt sets the "provider_refused_at" field if the given value is not nil.
-func (_u *IntegrationProviderStateUpdate) SetNillableProviderRefusedAt(v *time.Time) *IntegrationProviderStateUpdate {
-	if v != nil {
-		_u.SetProviderRefusedAt(*v)
-	}
 	return _u
 }
 
@@ -292,14 +252,6 @@ func (_u *IntegrationProviderStateUpdateOne) SetLastDeliveryNoticeAt(v time.Time
 	return _u
 }
 
-// SetNillableLastDeliveryNoticeAt sets the "last_delivery_notice_at" field if the given value is not nil.
-func (_u *IntegrationProviderStateUpdateOne) SetNillableLastDeliveryNoticeAt(v *time.Time) *IntegrationProviderStateUpdateOne {
-	if v != nil {
-		_u.SetLastDeliveryNoticeAt(*v)
-	}
-	return _u
-}
-
 // ClearLastDeliveryNoticeAt clears the value of the "last_delivery_notice_at" field.
 func (_u *IntegrationProviderStateUpdateOne) ClearLastDeliveryNoticeAt() *IntegrationProviderStateUpdateOne {
 	_u.mutation.ClearLastDeliveryNoticeAt()
@@ -309,14 +261,6 @@ func (_u *IntegrationProviderStateUpdateOne) ClearLastDeliveryNoticeAt() *Integr
 // SetNumberlessMessageAt sets the "numberless_message_at" field.
 func (_u *IntegrationProviderStateUpdateOne) SetNumberlessMessageAt(v time.Time) *IntegrationProviderStateUpdateOne {
 	_u.mutation.SetNumberlessMessageAt(v)
-	return _u
-}
-
-// SetNillableNumberlessMessageAt sets the "numberless_message_at" field if the given value is not nil.
-func (_u *IntegrationProviderStateUpdateOne) SetNillableNumberlessMessageAt(v *time.Time) *IntegrationProviderStateUpdateOne {
-	if v != nil {
-		_u.SetNumberlessMessageAt(*v)
-	}
 	return _u
 }
 
@@ -330,14 +274,6 @@ func (_u *IntegrationProviderStateUpdateOne) ClearNumberlessMessageAt() *Integra
 func (_u *IntegrationProviderStateUpdateOne) SetProviderMaxPerSecond(v int) *IntegrationProviderStateUpdateOne {
 	_u.mutation.ResetProviderMaxPerSecond()
 	_u.mutation.SetProviderMaxPerSecond(v)
-	return _u
-}
-
-// SetNillableProviderMaxPerSecond sets the "provider_max_per_second" field if the given value is not nil.
-func (_u *IntegrationProviderStateUpdateOne) SetNillableProviderMaxPerSecond(v *int) *IntegrationProviderStateUpdateOne {
-	if v != nil {
-		_u.SetProviderMaxPerSecond(*v)
-	}
 	return _u
 }
 
@@ -360,14 +296,6 @@ func (_u *IntegrationProviderStateUpdateOne) SetProviderMaxPerDay(v int) *Integr
 	return _u
 }
 
-// SetNillableProviderMaxPerDay sets the "provider_max_per_day" field if the given value is not nil.
-func (_u *IntegrationProviderStateUpdateOne) SetNillableProviderMaxPerDay(v *int) *IntegrationProviderStateUpdateOne {
-	if v != nil {
-		_u.SetProviderMaxPerDay(*v)
-	}
-	return _u
-}
-
 // AddProviderMaxPerDay adds value to the "provider_max_per_day" field.
 func (_u *IntegrationProviderStateUpdateOne) AddProviderMaxPerDay(v int) *IntegrationProviderStateUpdateOne {
 	_u.mutation.AddProviderMaxPerDay(v)
@@ -383,14 +311,6 @@ func (_u *IntegrationProviderStateUpdateOne) ClearProviderMaxPerDay() *Integrati
 // SetProviderRefusedAt sets the "provider_refused_at" field.
 func (_u *IntegrationProviderStateUpdateOne) SetProviderRefusedAt(v time.Time) *IntegrationProviderStateUpdateOne {
 	_u.mutation.SetProviderRefusedAt(v)
-	return _u
-}
-
-// SetNillableProviderRefusedAt sets the "provider_refused_at" field if the given value is not nil.
-func (_u *IntegrationProviderStateUpdateOne) SetNillableProviderRefusedAt(v *time.Time) *IntegrationProviderStateUpdateOne {
-	if v != nil {
-		_u.SetProviderRefusedAt(*v)
-	}
 	return _u
 }
 

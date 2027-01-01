@@ -29,25 +29,9 @@ func (_c *DownloadLinkCreate) SetCreatedAt(v time.Time) *DownloadLinkCreate {
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *DownloadLinkCreate) SetNillableCreatedAt(v *time.Time) *DownloadLinkCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *DownloadLinkCreate) SetUpdatedAt(v time.Time) *DownloadLinkCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *DownloadLinkCreate) SetNillableUpdatedAt(v *time.Time) *DownloadLinkCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 

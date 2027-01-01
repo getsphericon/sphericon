@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/kernel/optional"
+
 	"github.com/qmuntal/stateless"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -120,10 +122,10 @@ func authorizationStands(ctx context.Context, s *ent.Scoped, id int64, authoriza
 func writeQuota(ctx context.Context, s *ent.Scoped, id int64, in RecordQuotaInput) error {
 	quota := in.Quota
 	upd := stateOf(s, id).SetProviderQuotaCheckedAt(in.At).
-		SetNillableProviderMaxPerSecond(quota.PerSecond).
-		SetNillableProviderMaxPerDay(quota.PerDay).
 		SetProviderSandbox(quota.Sandbox).
 		ClearProviderQuotaFailedAt()
+	optional.Set(quota.PerSecond, upd.SetProviderMaxPerSecond)
+	optional.Set(quota.PerDay, upd.SetProviderMaxPerDay)
 	if quota.PerSecond == nil {
 		upd.ClearProviderMaxPerSecond()
 	}

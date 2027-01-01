@@ -27,25 +27,9 @@ func (_c *AttentionBaselineCreate) SetCreatedAt(v time.Time) *AttentionBaselineC
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *AttentionBaselineCreate) SetNillableCreatedAt(v *time.Time) *AttentionBaselineCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *AttentionBaselineCreate) SetUpdatedAt(v time.Time) *AttentionBaselineCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *AttentionBaselineCreate) SetNillableUpdatedAt(v *time.Time) *AttentionBaselineCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 

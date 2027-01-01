@@ -47,25 +47,9 @@ func (_u *UnsubscribeUpdate) SetChannel(v channels.Channel) *UnsubscribeUpdate {
 	return _u
 }
 
-// SetNillableChannel sets the "channel" field if the given value is not nil.
-func (_u *UnsubscribeUpdate) SetNillableChannel(v *channels.Channel) *UnsubscribeUpdate {
-	if v != nil {
-		_u.SetChannel(*v)
-	}
-	return _u
-}
-
 // SetDestination sets the "destination" field.
 func (_u *UnsubscribeUpdate) SetDestination(v string) *UnsubscribeUpdate {
 	_u.mutation.SetDestination(v)
-	return _u
-}
-
-// SetNillableDestination sets the "destination" field if the given value is not nil.
-func (_u *UnsubscribeUpdate) SetNillableDestination(v *string) *UnsubscribeUpdate {
-	if v != nil {
-		_u.SetDestination(*v)
-	}
 	return _u
 }
 
@@ -75,25 +59,9 @@ func (_u *UnsubscribeUpdate) SetSendingSource(v sendingsource.Kind) *Unsubscribe
 	return _u
 }
 
-// SetNillableSendingSource sets the "sending_source" field if the given value is not nil.
-func (_u *UnsubscribeUpdate) SetNillableSendingSource(v *sendingsource.Kind) *UnsubscribeUpdate {
-	if v != nil {
-		_u.SetSendingSource(*v)
-	}
-	return _u
-}
-
 // SetAutomationID sets the "automation_id" field.
 func (_u *UnsubscribeUpdate) SetAutomationID(v int64) *UnsubscribeUpdate {
 	_u.mutation.SetAutomationID(v)
-	return _u
-}
-
-// SetNillableAutomationID sets the "automation_id" field if the given value is not nil.
-func (_u *UnsubscribeUpdate) SetNillableAutomationID(v *int64) *UnsubscribeUpdate {
-	if v != nil {
-		_u.SetAutomationID(*v)
-	}
 	return _u
 }
 
@@ -109,14 +77,6 @@ func (_u *UnsubscribeUpdate) SetTopicID(v int64) *UnsubscribeUpdate {
 	return _u
 }
 
-// SetNillableTopicID sets the "topic_id" field if the given value is not nil.
-func (_u *UnsubscribeUpdate) SetNillableTopicID(v *int64) *UnsubscribeUpdate {
-	if v != nil {
-		_u.SetTopicID(*v)
-	}
-	return _u
-}
-
 // ClearTopicID clears the value of the "topic_id" field.
 func (_u *UnsubscribeUpdate) ClearTopicID() *UnsubscribeUpdate {
 	_u.mutation.ClearTopicID()
@@ -126,14 +86,6 @@ func (_u *UnsubscribeUpdate) ClearTopicID() *UnsubscribeUpdate {
 // SetVia sets the "via" field.
 func (_u *UnsubscribeUpdate) SetVia(v unsubscribevia.Via) *UnsubscribeUpdate {
 	_u.mutation.SetVia(v)
-	return _u
-}
-
-// SetNillableVia sets the "via" field if the given value is not nil.
-func (_u *UnsubscribeUpdate) SetNillableVia(v *unsubscribevia.Via) *UnsubscribeUpdate {
-	if v != nil {
-		_u.SetVia(*v)
-	}
 	return _u
 }
 
@@ -149,14 +101,6 @@ func (_u *UnsubscribeUpdate) SetContactID(v int64) *UnsubscribeUpdate {
 	return _u
 }
 
-// SetNillableContactID sets the "contact_id" field if the given value is not nil.
-func (_u *UnsubscribeUpdate) SetNillableContactID(v *int64) *UnsubscribeUpdate {
-	if v != nil {
-		_u.SetContactID(*v)
-	}
-	return _u
-}
-
 // ClearContactID clears the value of the "contact_id" field.
 func (_u *UnsubscribeUpdate) ClearContactID() *UnsubscribeUpdate {
 	_u.mutation.ClearContactID()
@@ -166,14 +110,6 @@ func (_u *UnsubscribeUpdate) ClearContactID() *UnsubscribeUpdate {
 // SetReturnedByCapture sets the "returned_by_capture" field.
 func (_u *UnsubscribeUpdate) SetReturnedByCapture(v bool) *UnsubscribeUpdate {
 	_u.mutation.SetReturnedByCapture(v)
-	return _u
-}
-
-// SetNillableReturnedByCapture sets the "returned_by_capture" field if the given value is not nil.
-func (_u *UnsubscribeUpdate) SetNillableReturnedByCapture(v *bool) *UnsubscribeUpdate {
-	if v != nil {
-		_u.SetReturnedByCapture(*v)
-	}
 	return _u
 }
 
@@ -439,25 +375,9 @@ func (_u *UnsubscribeUpdateOne) SetChannel(v channels.Channel) *UnsubscribeUpdat
 	return _u
 }
 
-// SetNillableChannel sets the "channel" field if the given value is not nil.
-func (_u *UnsubscribeUpdateOne) SetNillableChannel(v *channels.Channel) *UnsubscribeUpdateOne {
-	if v != nil {
-		_u.SetChannel(*v)
-	}
-	return _u
-}
-
 // SetDestination sets the "destination" field.
 func (_u *UnsubscribeUpdateOne) SetDestination(v string) *UnsubscribeUpdateOne {
 	_u.mutation.SetDestination(v)
-	return _u
-}
-
-// SetNillableDestination sets the "destination" field if the given value is not nil.
-func (_u *UnsubscribeUpdateOne) SetNillableDestination(v *string) *UnsubscribeUpdateOne {
-	if v != nil {
-		_u.SetDestination(*v)
-	}
 	return _u
 }
 
@@ -467,25 +387,9 @@ func (_u *UnsubscribeUpdateOne) SetSendingSource(v sendingsource.Kind) *Unsubscr
 	return _u
 }
 
-// SetNillableSendingSource sets the "sending_source" field if the given value is not nil.
-func (_u *UnsubscribeUpdateOne) SetNillableSendingSource(v *sendingsource.Kind) *UnsubscribeUpdateOne {
-	if v != nil {
-		_u.SetSendingSource(*v)
-	}
-	return _u
-}
-
 // SetAutomationID sets the "automation_id" field.
 func (_u *UnsubscribeUpdateOne) SetAutomationID(v int64) *UnsubscribeUpdateOne {
 	_u.mutation.SetAutomationID(v)
-	return _u
-}
-
-// SetNillableAutomationID sets the "automation_id" field if the given value is not nil.
-func (_u *UnsubscribeUpdateOne) SetNillableAutomationID(v *int64) *UnsubscribeUpdateOne {
-	if v != nil {
-		_u.SetAutomationID(*v)
-	}
 	return _u
 }
 
@@ -501,14 +405,6 @@ func (_u *UnsubscribeUpdateOne) SetTopicID(v int64) *UnsubscribeUpdateOne {
 	return _u
 }
 
-// SetNillableTopicID sets the "topic_id" field if the given value is not nil.
-func (_u *UnsubscribeUpdateOne) SetNillableTopicID(v *int64) *UnsubscribeUpdateOne {
-	if v != nil {
-		_u.SetTopicID(*v)
-	}
-	return _u
-}
-
 // ClearTopicID clears the value of the "topic_id" field.
 func (_u *UnsubscribeUpdateOne) ClearTopicID() *UnsubscribeUpdateOne {
 	_u.mutation.ClearTopicID()
@@ -518,14 +414,6 @@ func (_u *UnsubscribeUpdateOne) ClearTopicID() *UnsubscribeUpdateOne {
 // SetVia sets the "via" field.
 func (_u *UnsubscribeUpdateOne) SetVia(v unsubscribevia.Via) *UnsubscribeUpdateOne {
 	_u.mutation.SetVia(v)
-	return _u
-}
-
-// SetNillableVia sets the "via" field if the given value is not nil.
-func (_u *UnsubscribeUpdateOne) SetNillableVia(v *unsubscribevia.Via) *UnsubscribeUpdateOne {
-	if v != nil {
-		_u.SetVia(*v)
-	}
 	return _u
 }
 
@@ -541,14 +429,6 @@ func (_u *UnsubscribeUpdateOne) SetContactID(v int64) *UnsubscribeUpdateOne {
 	return _u
 }
 
-// SetNillableContactID sets the "contact_id" field if the given value is not nil.
-func (_u *UnsubscribeUpdateOne) SetNillableContactID(v *int64) *UnsubscribeUpdateOne {
-	if v != nil {
-		_u.SetContactID(*v)
-	}
-	return _u
-}
-
 // ClearContactID clears the value of the "contact_id" field.
 func (_u *UnsubscribeUpdateOne) ClearContactID() *UnsubscribeUpdateOne {
 	_u.mutation.ClearContactID()
@@ -558,14 +438,6 @@ func (_u *UnsubscribeUpdateOne) ClearContactID() *UnsubscribeUpdateOne {
 // SetReturnedByCapture sets the "returned_by_capture" field.
 func (_u *UnsubscribeUpdateOne) SetReturnedByCapture(v bool) *UnsubscribeUpdateOne {
 	_u.mutation.SetReturnedByCapture(v)
-	return _u
-}
-
-// SetNillableReturnedByCapture sets the "returned_by_capture" field if the given value is not nil.
-func (_u *UnsubscribeUpdateOne) SetNillableReturnedByCapture(v *bool) *UnsubscribeUpdateOne {
-	if v != nil {
-		_u.SetReturnedByCapture(*v)
-	}
 	return _u
 }
 

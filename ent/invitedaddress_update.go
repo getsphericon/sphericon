@@ -42,14 +42,6 @@ func (_u *InvitedAddressUpdate) SetOrganizationID(v int64) *InvitedAddressUpdate
 	return _u
 }
 
-// SetNillableOrganizationID sets the "organization_id" field if the given value is not nil.
-func (_u *InvitedAddressUpdate) SetNillableOrganizationID(v *int64) *InvitedAddressUpdate {
-	if v != nil {
-		_u.SetOrganizationID(*v)
-	}
-	return _u
-}
-
 // SetOrganization sets the "organization" edge to the Organization entity.
 func (_u *InvitedAddressUpdate) SetOrganization(v *Organization) *InvitedAddressUpdate {
 	return _u.SetOrganizationID(v.ID)
@@ -191,14 +183,6 @@ func (_u *InvitedAddressUpdateOne) SetUpdatedAt(v time.Time) *InvitedAddressUpda
 // SetOrganizationID sets the "organization_id" field.
 func (_u *InvitedAddressUpdateOne) SetOrganizationID(v int64) *InvitedAddressUpdateOne {
 	_u.mutation.SetOrganizationID(v)
-	return _u
-}
-
-// SetNillableOrganizationID sets the "organization_id" field if the given value is not nil.
-func (_u *InvitedAddressUpdateOne) SetNillableOrganizationID(v *int64) *InvitedAddressUpdateOne {
-	if v != nil {
-		_u.SetOrganizationID(*v)
-	}
 	return _u
 }
 

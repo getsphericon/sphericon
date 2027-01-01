@@ -44,14 +44,6 @@ func (_u *BrandKitUpdate) SetRevision(v int64) *BrandKitUpdate {
 	return _u
 }
 
-// SetNillableRevision sets the "revision" field if the given value is not nil.
-func (_u *BrandKitUpdate) SetNillableRevision(v *int64) *BrandKitUpdate {
-	if v != nil {
-		_u.SetRevision(*v)
-	}
-	return _u
-}
-
 // AddRevision adds value to the "revision" field.
 func (_u *BrandKitUpdate) AddRevision(v int64) *BrandKitUpdate {
 	_u.mutation.AddRevision(v)
@@ -64,25 +56,9 @@ func (_u *BrandKitUpdate) SetAccentColor(v string) *BrandKitUpdate {
 	return _u
 }
 
-// SetNillableAccentColor sets the "accent_color" field if the given value is not nil.
-func (_u *BrandKitUpdate) SetNillableAccentColor(v *string) *BrandKitUpdate {
-	if v != nil {
-		_u.SetAccentColor(*v)
-	}
-	return _u
-}
-
 // SetTextColor sets the "text_color" field.
 func (_u *BrandKitUpdate) SetTextColor(v string) *BrandKitUpdate {
 	_u.mutation.SetTextColor(v)
-	return _u
-}
-
-// SetNillableTextColor sets the "text_color" field if the given value is not nil.
-func (_u *BrandKitUpdate) SetNillableTextColor(v *string) *BrandKitUpdate {
-	if v != nil {
-		_u.SetTextColor(*v)
-	}
 	return _u
 }
 
@@ -92,25 +68,9 @@ func (_u *BrandKitUpdate) SetBackgroundColor(v string) *BrandKitUpdate {
 	return _u
 }
 
-// SetNillableBackgroundColor sets the "background_color" field if the given value is not nil.
-func (_u *BrandKitUpdate) SetNillableBackgroundColor(v *string) *BrandKitUpdate {
-	if v != nil {
-		_u.SetBackgroundColor(*v)
-	}
-	return _u
-}
-
 // SetHeadingFont sets the "heading_font" field.
 func (_u *BrandKitUpdate) SetHeadingFont(v string) *BrandKitUpdate {
 	_u.mutation.SetHeadingFont(v)
-	return _u
-}
-
-// SetNillableHeadingFont sets the "heading_font" field if the given value is not nil.
-func (_u *BrandKitUpdate) SetNillableHeadingFont(v *string) *BrandKitUpdate {
-	if v != nil {
-		_u.SetHeadingFont(*v)
-	}
 	return _u
 }
 
@@ -120,25 +80,9 @@ func (_u *BrandKitUpdate) SetBodyFont(v string) *BrandKitUpdate {
 	return _u
 }
 
-// SetNillableBodyFont sets the "body_font" field if the given value is not nil.
-func (_u *BrandKitUpdate) SetNillableBodyFont(v *string) *BrandKitUpdate {
-	if v != nil {
-		_u.SetBodyFont(*v)
-	}
-	return _u
-}
-
 // SetLogoURL sets the "logo_url" field.
 func (_u *BrandKitUpdate) SetLogoURL(v string) *BrandKitUpdate {
 	_u.mutation.SetLogoURL(v)
-	return _u
-}
-
-// SetNillableLogoURL sets the "logo_url" field if the given value is not nil.
-func (_u *BrandKitUpdate) SetNillableLogoURL(v *string) *BrandKitUpdate {
-	if v != nil {
-		_u.SetLogoURL(*v)
-	}
 	return _u
 }
 
@@ -148,25 +92,9 @@ func (_u *BrandKitUpdate) SetWebsiteURL(v string) *BrandKitUpdate {
 	return _u
 }
 
-// SetNillableWebsiteURL sets the "website_url" field if the given value is not nil.
-func (_u *BrandKitUpdate) SetNillableWebsiteURL(v *string) *BrandKitUpdate {
-	if v != nil {
-		_u.SetWebsiteURL(*v)
-	}
-	return _u
-}
-
 // SetButtonTextColor sets the "button_text_color" field.
 func (_u *BrandKitUpdate) SetButtonTextColor(v string) *BrandKitUpdate {
 	_u.mutation.SetButtonTextColor(v)
-	return _u
-}
-
-// SetNillableButtonTextColor sets the "button_text_color" field if the given value is not nil.
-func (_u *BrandKitUpdate) SetNillableButtonTextColor(v *string) *BrandKitUpdate {
-	if v != nil {
-		_u.SetButtonTextColor(*v)
-	}
 	return _u
 }
 
@@ -174,14 +102,6 @@ func (_u *BrandKitUpdate) SetNillableButtonTextColor(v *string) *BrandKitUpdate 
 func (_u *BrandKitUpdate) SetButtonRadius(v int) *BrandKitUpdate {
 	_u.mutation.ResetButtonRadius()
 	_u.mutation.SetButtonRadius(v)
-	return _u
-}
-
-// SetNillableButtonRadius sets the "button_radius" field if the given value is not nil.
-func (_u *BrandKitUpdate) SetNillableButtonRadius(v *int) *BrandKitUpdate {
-	if v != nil {
-		_u.SetButtonRadius(*v)
-	}
 	return _u
 }
 
@@ -366,14 +286,6 @@ func (_u *BrandKitUpdateOne) SetRevision(v int64) *BrandKitUpdateOne {
 	return _u
 }
 
-// SetNillableRevision sets the "revision" field if the given value is not nil.
-func (_u *BrandKitUpdateOne) SetNillableRevision(v *int64) *BrandKitUpdateOne {
-	if v != nil {
-		_u.SetRevision(*v)
-	}
-	return _u
-}
-
 // AddRevision adds value to the "revision" field.
 func (_u *BrandKitUpdateOne) AddRevision(v int64) *BrandKitUpdateOne {
 	_u.mutation.AddRevision(v)
@@ -386,25 +298,9 @@ func (_u *BrandKitUpdateOne) SetAccentColor(v string) *BrandKitUpdateOne {
 	return _u
 }
 
-// SetNillableAccentColor sets the "accent_color" field if the given value is not nil.
-func (_u *BrandKitUpdateOne) SetNillableAccentColor(v *string) *BrandKitUpdateOne {
-	if v != nil {
-		_u.SetAccentColor(*v)
-	}
-	return _u
-}
-
 // SetTextColor sets the "text_color" field.
 func (_u *BrandKitUpdateOne) SetTextColor(v string) *BrandKitUpdateOne {
 	_u.mutation.SetTextColor(v)
-	return _u
-}
-
-// SetNillableTextColor sets the "text_color" field if the given value is not nil.
-func (_u *BrandKitUpdateOne) SetNillableTextColor(v *string) *BrandKitUpdateOne {
-	if v != nil {
-		_u.SetTextColor(*v)
-	}
 	return _u
 }
 
@@ -414,25 +310,9 @@ func (_u *BrandKitUpdateOne) SetBackgroundColor(v string) *BrandKitUpdateOne {
 	return _u
 }
 
-// SetNillableBackgroundColor sets the "background_color" field if the given value is not nil.
-func (_u *BrandKitUpdateOne) SetNillableBackgroundColor(v *string) *BrandKitUpdateOne {
-	if v != nil {
-		_u.SetBackgroundColor(*v)
-	}
-	return _u
-}
-
 // SetHeadingFont sets the "heading_font" field.
 func (_u *BrandKitUpdateOne) SetHeadingFont(v string) *BrandKitUpdateOne {
 	_u.mutation.SetHeadingFont(v)
-	return _u
-}
-
-// SetNillableHeadingFont sets the "heading_font" field if the given value is not nil.
-func (_u *BrandKitUpdateOne) SetNillableHeadingFont(v *string) *BrandKitUpdateOne {
-	if v != nil {
-		_u.SetHeadingFont(*v)
-	}
 	return _u
 }
 
@@ -442,25 +322,9 @@ func (_u *BrandKitUpdateOne) SetBodyFont(v string) *BrandKitUpdateOne {
 	return _u
 }
 
-// SetNillableBodyFont sets the "body_font" field if the given value is not nil.
-func (_u *BrandKitUpdateOne) SetNillableBodyFont(v *string) *BrandKitUpdateOne {
-	if v != nil {
-		_u.SetBodyFont(*v)
-	}
-	return _u
-}
-
 // SetLogoURL sets the "logo_url" field.
 func (_u *BrandKitUpdateOne) SetLogoURL(v string) *BrandKitUpdateOne {
 	_u.mutation.SetLogoURL(v)
-	return _u
-}
-
-// SetNillableLogoURL sets the "logo_url" field if the given value is not nil.
-func (_u *BrandKitUpdateOne) SetNillableLogoURL(v *string) *BrandKitUpdateOne {
-	if v != nil {
-		_u.SetLogoURL(*v)
-	}
 	return _u
 }
 
@@ -470,25 +334,9 @@ func (_u *BrandKitUpdateOne) SetWebsiteURL(v string) *BrandKitUpdateOne {
 	return _u
 }
 
-// SetNillableWebsiteURL sets the "website_url" field if the given value is not nil.
-func (_u *BrandKitUpdateOne) SetNillableWebsiteURL(v *string) *BrandKitUpdateOne {
-	if v != nil {
-		_u.SetWebsiteURL(*v)
-	}
-	return _u
-}
-
 // SetButtonTextColor sets the "button_text_color" field.
 func (_u *BrandKitUpdateOne) SetButtonTextColor(v string) *BrandKitUpdateOne {
 	_u.mutation.SetButtonTextColor(v)
-	return _u
-}
-
-// SetNillableButtonTextColor sets the "button_text_color" field if the given value is not nil.
-func (_u *BrandKitUpdateOne) SetNillableButtonTextColor(v *string) *BrandKitUpdateOne {
-	if v != nil {
-		_u.SetButtonTextColor(*v)
-	}
 	return _u
 }
 
@@ -496,14 +344,6 @@ func (_u *BrandKitUpdateOne) SetNillableButtonTextColor(v *string) *BrandKitUpda
 func (_u *BrandKitUpdateOne) SetButtonRadius(v int) *BrandKitUpdateOne {
 	_u.mutation.ResetButtonRadius()
 	_u.mutation.SetButtonRadius(v)
-	return _u
-}
-
-// SetNillableButtonRadius sets the "button_radius" field if the given value is not nil.
-func (_u *BrandKitUpdateOne) SetNillableButtonRadius(v *int) *BrandKitUpdateOne {
-	if v != nil {
-		_u.SetButtonRadius(*v)
-	}
 	return _u
 }
 

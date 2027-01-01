@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/postgres"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+	"github.com/getsphericon/sphericon/internal/kernel/optional"
 	"github.com/getsphericon/sphericon/internal/kernel/trackingintake"
 )
 
@@ -88,8 +89,10 @@ func (m *Module) AcceptIn(ctx context.Context, s *ent.Scoped, ev *events.Collect
 		var bindings []*ent.OrderFactIdentityScopedCreate
 		for _, key := range input.keys {
 			if !input.seen[key] {
-				bindings = append(bindings, s.OrderFactIdentity().Create().SetIdentityKey(key).SetFingerprint(input.fingerprint).
-					SetCurrency(input.currency).SetOccurrenceTime(at).SetNillableLinesDigest(linesDigest))
+				binding := s.OrderFactIdentity().Create().SetIdentityKey(key).SetFingerprint(input.fingerprint).
+					SetCurrency(input.currency).SetOccurrenceTime(at)
+				optional.Set(linesDigest, binding.SetLinesDigest)
+				bindings = append(bindings, binding)
 			}
 		}
 		if len(bindings) > 0 {

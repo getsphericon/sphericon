@@ -32,25 +32,9 @@ func (_c *EmailTemplateCreate) SetCreatedAt(v time.Time) *EmailTemplateCreate {
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *EmailTemplateCreate) SetNillableCreatedAt(v *time.Time) *EmailTemplateCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *EmailTemplateCreate) SetUpdatedAt(v time.Time) *EmailTemplateCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *EmailTemplateCreate) SetNillableUpdatedAt(v *time.Time) *EmailTemplateCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 
@@ -63,14 +47,6 @@ func (_c *EmailTemplateCreate) SetWorkspaceID(v int64) *EmailTemplateCreate {
 // SetRevision sets the "revision" field.
 func (_c *EmailTemplateCreate) SetRevision(v int64) *EmailTemplateCreate {
 	_c.mutation.SetRevision(v)
-	return _c
-}
-
-// SetNillableRevision sets the "revision" field if the given value is not nil.
-func (_c *EmailTemplateCreate) SetNillableRevision(v *int64) *EmailTemplateCreate {
-	if v != nil {
-		_c.SetRevision(*v)
-	}
 	return _c
 }
 
@@ -92,25 +68,9 @@ func (_c *EmailTemplateCreate) SetSubject(v string) *EmailTemplateCreate {
 	return _c
 }
 
-// SetNillableSubject sets the "subject" field if the given value is not nil.
-func (_c *EmailTemplateCreate) SetNillableSubject(v *string) *EmailTemplateCreate {
-	if v != nil {
-		_c.SetSubject(*v)
-	}
-	return _c
-}
-
 // SetPreviewText sets the "preview_text" field.
 func (_c *EmailTemplateCreate) SetPreviewText(v string) *EmailTemplateCreate {
 	_c.mutation.SetPreviewText(v)
-	return _c
-}
-
-// SetNillablePreviewText sets the "preview_text" field if the given value is not nil.
-func (_c *EmailTemplateCreate) SetNillablePreviewText(v *string) *EmailTemplateCreate {
-	if v != nil {
-		_c.SetPreviewText(*v)
-	}
 	return _c
 }
 
@@ -123,14 +83,6 @@ func (_c *EmailTemplateCreate) SetStyle(v emailblocks.Style) *EmailTemplateCreat
 // SetBody sets the "body" field.
 func (_c *EmailTemplateCreate) SetBody(v string) *EmailTemplateCreate {
 	_c.mutation.SetBody(v)
-	return _c
-}
-
-// SetNillableBody sets the "body" field if the given value is not nil.
-func (_c *EmailTemplateCreate) SetNillableBody(v *string) *EmailTemplateCreate {
-	if v != nil {
-		_c.SetBody(*v)
-	}
 	return _c
 }
 

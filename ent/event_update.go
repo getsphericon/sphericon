@@ -49,14 +49,6 @@ func (_u *EventUpdate) SetWrittenXid(v uint64) *EventUpdate {
 	return _u
 }
 
-// SetNillableWrittenXid sets the "written_xid" field if the given value is not nil.
-func (_u *EventUpdate) SetNillableWrittenXid(v *uint64) *EventUpdate {
-	if v != nil {
-		_u.SetWrittenXid(*v)
-	}
-	return _u
-}
-
 // AddWrittenXid adds value to the "written_xid" field.
 func (_u *EventUpdate) AddWrittenXid(v int64) *EventUpdate {
 	_u.mutation.AddWrittenXid(v)
@@ -66,14 +58,6 @@ func (_u *EventUpdate) AddWrittenXid(v int64) *EventUpdate {
 // SetSourceID sets the "source_id" field.
 func (_u *EventUpdate) SetSourceID(v string) *EventUpdate {
 	_u.mutation.SetSourceID(v)
-	return _u
-}
-
-// SetNillableSourceID sets the "source_id" field if the given value is not nil.
-func (_u *EventUpdate) SetNillableSourceID(v *string) *EventUpdate {
-	if v != nil {
-		_u.SetSourceID(*v)
-	}
 	return _u
 }
 
@@ -89,14 +73,6 @@ func (_u *EventUpdate) SetContactID(v int64) *EventUpdate {
 	return _u
 }
 
-// SetNillableContactID sets the "contact_id" field if the given value is not nil.
-func (_u *EventUpdate) SetNillableContactID(v *int64) *EventUpdate {
-	if v != nil {
-		_u.SetContactID(*v)
-	}
-	return _u
-}
-
 // ClearContactID clears the value of the "contact_id" field.
 func (_u *EventUpdate) ClearContactID() *EventUpdate {
 	_u.mutation.ClearContactID()
@@ -106,14 +82,6 @@ func (_u *EventUpdate) ClearContactID() *EventUpdate {
 // SetVisitorID sets the "visitor_id" field.
 func (_u *EventUpdate) SetVisitorID(v string) *EventUpdate {
 	_u.mutation.SetVisitorID(v)
-	return _u
-}
-
-// SetNillableVisitorID sets the "visitor_id" field if the given value is not nil.
-func (_u *EventUpdate) SetNillableVisitorID(v *string) *EventUpdate {
-	if v != nil {
-		_u.SetVisitorID(*v)
-	}
 	return _u
 }
 
@@ -129,14 +97,6 @@ func (_u *EventUpdate) SetEventSourceID(v int64) *EventUpdate {
 	return _u
 }
 
-// SetNillableEventSourceID sets the "event_source_id" field if the given value is not nil.
-func (_u *EventUpdate) SetNillableEventSourceID(v *int64) *EventUpdate {
-	if v != nil {
-		_u.SetEventSourceID(*v)
-	}
-	return _u
-}
-
 // ClearEventSourceID clears the value of the "event_source_id" field.
 func (_u *EventUpdate) ClearEventSourceID() *EventUpdate {
 	_u.mutation.ClearEventSourceID()
@@ -146,14 +106,6 @@ func (_u *EventUpdate) ClearEventSourceID() *EventUpdate {
 // SetSubjectID sets the "subject_id" field.
 func (_u *EventUpdate) SetSubjectID(v string) *EventUpdate {
 	_u.mutation.SetSubjectID(v)
-	return _u
-}
-
-// SetNillableSubjectID sets the "subject_id" field if the given value is not nil.
-func (_u *EventUpdate) SetNillableSubjectID(v *string) *EventUpdate {
-	if v != nil {
-		_u.SetSubjectID(*v)
-	}
 	return _u
 }
 
@@ -169,14 +121,6 @@ func (_u *EventUpdate) SetEmail(v emailaddress.Address) *EventUpdate {
 	return _u
 }
 
-// SetNillableEmail sets the "email" field if the given value is not nil.
-func (_u *EventUpdate) SetNillableEmail(v *emailaddress.Address) *EventUpdate {
-	if v != nil {
-		_u.SetEmail(*v)
-	}
-	return _u
-}
-
 // ClearEmail clears the value of the "email" field.
 func (_u *EventUpdate) ClearEmail() *EventUpdate {
 	_u.mutation.ClearEmail()
@@ -186,14 +130,6 @@ func (_u *EventUpdate) ClearEmail() *EventUpdate {
 // SetPhone sets the "phone" field.
 func (_u *EventUpdate) SetPhone(v string) *EventUpdate {
 	_u.mutation.SetPhone(v)
-	return _u
-}
-
-// SetNillablePhone sets the "phone" field if the given value is not nil.
-func (_u *EventUpdate) SetNillablePhone(v *string) *EventUpdate {
-	if v != nil {
-		_u.SetPhone(*v)
-	}
 	return _u
 }
 
@@ -221,14 +157,6 @@ func (_u *EventUpdate) SetBroadcastID(v int64) *EventUpdate {
 	return _u
 }
 
-// SetNillableBroadcastID sets the "broadcast_id" field if the given value is not nil.
-func (_u *EventUpdate) SetNillableBroadcastID(v *int64) *EventUpdate {
-	if v != nil {
-		_u.SetBroadcastID(*v)
-	}
-	return _u
-}
-
 // ClearBroadcastID clears the value of the "broadcast_id" field.
 func (_u *EventUpdate) ClearBroadcastID() *EventUpdate {
 	_u.mutation.ClearBroadcastID()
@@ -238,14 +166,6 @@ func (_u *EventUpdate) ClearBroadcastID() *EventUpdate {
 // SetAutomationID sets the "automation_id" field.
 func (_u *EventUpdate) SetAutomationID(v int64) *EventUpdate {
 	_u.mutation.SetAutomationID(v)
-	return _u
-}
-
-// SetNillableAutomationID sets the "automation_id" field if the given value is not nil.
-func (_u *EventUpdate) SetNillableAutomationID(v *int64) *EventUpdate {
-	if v != nil {
-		_u.SetAutomationID(*v)
-	}
 	return _u
 }
 
@@ -261,14 +181,6 @@ func (_u *EventUpdate) SetAutomationVersionID(v int64) *EventUpdate {
 	return _u
 }
 
-// SetNillableAutomationVersionID sets the "automation_version_id" field if the given value is not nil.
-func (_u *EventUpdate) SetNillableAutomationVersionID(v *int64) *EventUpdate {
-	if v != nil {
-		_u.SetAutomationVersionID(*v)
-	}
-	return _u
-}
-
 // ClearAutomationVersionID clears the value of the "automation_version_id" field.
 func (_u *EventUpdate) ClearAutomationVersionID() *EventUpdate {
 	_u.mutation.ClearAutomationVersionID()
@@ -278,14 +190,6 @@ func (_u *EventUpdate) ClearAutomationVersionID() *EventUpdate {
 // SetAutomationStepID sets the "automation_step_id" field.
 func (_u *EventUpdate) SetAutomationStepID(v automationstep.ID) *EventUpdate {
 	_u.mutation.SetAutomationStepID(v)
-	return _u
-}
-
-// SetNillableAutomationStepID sets the "automation_step_id" field if the given value is not nil.
-func (_u *EventUpdate) SetNillableAutomationStepID(v *automationstep.ID) *EventUpdate {
-	if v != nil {
-		_u.SetAutomationStepID(*v)
-	}
 	return _u
 }
 
@@ -301,14 +205,6 @@ func (_u *EventUpdate) SetURL(v string) *EventUpdate {
 	return _u
 }
 
-// SetNillableURL sets the "url" field if the given value is not nil.
-func (_u *EventUpdate) SetNillableURL(v *string) *EventUpdate {
-	if v != nil {
-		_u.SetURL(*v)
-	}
-	return _u
-}
-
 // ClearURL clears the value of the "url" field.
 func (_u *EventUpdate) ClearURL() *EventUpdate {
 	_u.mutation.ClearURL()
@@ -318,14 +214,6 @@ func (_u *EventUpdate) ClearURL() *EventUpdate {
 // SetAnonymized sets the "anonymized" field.
 func (_u *EventUpdate) SetAnonymized(v bool) *EventUpdate {
 	_u.mutation.SetAnonymized(v)
-	return _u
-}
-
-// SetNillableAnonymized sets the "anonymized" field if the given value is not nil.
-func (_u *EventUpdate) SetNillableAnonymized(v *bool) *EventUpdate {
-	if v != nil {
-		_u.SetAnonymized(*v)
-	}
 	return _u
 }
 
@@ -694,14 +582,6 @@ func (_u *EventUpdateOne) SetWrittenXid(v uint64) *EventUpdateOne {
 	return _u
 }
 
-// SetNillableWrittenXid sets the "written_xid" field if the given value is not nil.
-func (_u *EventUpdateOne) SetNillableWrittenXid(v *uint64) *EventUpdateOne {
-	if v != nil {
-		_u.SetWrittenXid(*v)
-	}
-	return _u
-}
-
 // AddWrittenXid adds value to the "written_xid" field.
 func (_u *EventUpdateOne) AddWrittenXid(v int64) *EventUpdateOne {
 	_u.mutation.AddWrittenXid(v)
@@ -711,14 +591,6 @@ func (_u *EventUpdateOne) AddWrittenXid(v int64) *EventUpdateOne {
 // SetSourceID sets the "source_id" field.
 func (_u *EventUpdateOne) SetSourceID(v string) *EventUpdateOne {
 	_u.mutation.SetSourceID(v)
-	return _u
-}
-
-// SetNillableSourceID sets the "source_id" field if the given value is not nil.
-func (_u *EventUpdateOne) SetNillableSourceID(v *string) *EventUpdateOne {
-	if v != nil {
-		_u.SetSourceID(*v)
-	}
 	return _u
 }
 
@@ -734,14 +606,6 @@ func (_u *EventUpdateOne) SetContactID(v int64) *EventUpdateOne {
 	return _u
 }
 
-// SetNillableContactID sets the "contact_id" field if the given value is not nil.
-func (_u *EventUpdateOne) SetNillableContactID(v *int64) *EventUpdateOne {
-	if v != nil {
-		_u.SetContactID(*v)
-	}
-	return _u
-}
-
 // ClearContactID clears the value of the "contact_id" field.
 func (_u *EventUpdateOne) ClearContactID() *EventUpdateOne {
 	_u.mutation.ClearContactID()
@@ -751,14 +615,6 @@ func (_u *EventUpdateOne) ClearContactID() *EventUpdateOne {
 // SetVisitorID sets the "visitor_id" field.
 func (_u *EventUpdateOne) SetVisitorID(v string) *EventUpdateOne {
 	_u.mutation.SetVisitorID(v)
-	return _u
-}
-
-// SetNillableVisitorID sets the "visitor_id" field if the given value is not nil.
-func (_u *EventUpdateOne) SetNillableVisitorID(v *string) *EventUpdateOne {
-	if v != nil {
-		_u.SetVisitorID(*v)
-	}
 	return _u
 }
 
@@ -774,14 +630,6 @@ func (_u *EventUpdateOne) SetEventSourceID(v int64) *EventUpdateOne {
 	return _u
 }
 
-// SetNillableEventSourceID sets the "event_source_id" field if the given value is not nil.
-func (_u *EventUpdateOne) SetNillableEventSourceID(v *int64) *EventUpdateOne {
-	if v != nil {
-		_u.SetEventSourceID(*v)
-	}
-	return _u
-}
-
 // ClearEventSourceID clears the value of the "event_source_id" field.
 func (_u *EventUpdateOne) ClearEventSourceID() *EventUpdateOne {
 	_u.mutation.ClearEventSourceID()
@@ -791,14 +639,6 @@ func (_u *EventUpdateOne) ClearEventSourceID() *EventUpdateOne {
 // SetSubjectID sets the "subject_id" field.
 func (_u *EventUpdateOne) SetSubjectID(v string) *EventUpdateOne {
 	_u.mutation.SetSubjectID(v)
-	return _u
-}
-
-// SetNillableSubjectID sets the "subject_id" field if the given value is not nil.
-func (_u *EventUpdateOne) SetNillableSubjectID(v *string) *EventUpdateOne {
-	if v != nil {
-		_u.SetSubjectID(*v)
-	}
 	return _u
 }
 
@@ -814,14 +654,6 @@ func (_u *EventUpdateOne) SetEmail(v emailaddress.Address) *EventUpdateOne {
 	return _u
 }
 
-// SetNillableEmail sets the "email" field if the given value is not nil.
-func (_u *EventUpdateOne) SetNillableEmail(v *emailaddress.Address) *EventUpdateOne {
-	if v != nil {
-		_u.SetEmail(*v)
-	}
-	return _u
-}
-
 // ClearEmail clears the value of the "email" field.
 func (_u *EventUpdateOne) ClearEmail() *EventUpdateOne {
 	_u.mutation.ClearEmail()
@@ -831,14 +663,6 @@ func (_u *EventUpdateOne) ClearEmail() *EventUpdateOne {
 // SetPhone sets the "phone" field.
 func (_u *EventUpdateOne) SetPhone(v string) *EventUpdateOne {
 	_u.mutation.SetPhone(v)
-	return _u
-}
-
-// SetNillablePhone sets the "phone" field if the given value is not nil.
-func (_u *EventUpdateOne) SetNillablePhone(v *string) *EventUpdateOne {
-	if v != nil {
-		_u.SetPhone(*v)
-	}
 	return _u
 }
 
@@ -866,14 +690,6 @@ func (_u *EventUpdateOne) SetBroadcastID(v int64) *EventUpdateOne {
 	return _u
 }
 
-// SetNillableBroadcastID sets the "broadcast_id" field if the given value is not nil.
-func (_u *EventUpdateOne) SetNillableBroadcastID(v *int64) *EventUpdateOne {
-	if v != nil {
-		_u.SetBroadcastID(*v)
-	}
-	return _u
-}
-
 // ClearBroadcastID clears the value of the "broadcast_id" field.
 func (_u *EventUpdateOne) ClearBroadcastID() *EventUpdateOne {
 	_u.mutation.ClearBroadcastID()
@@ -883,14 +699,6 @@ func (_u *EventUpdateOne) ClearBroadcastID() *EventUpdateOne {
 // SetAutomationID sets the "automation_id" field.
 func (_u *EventUpdateOne) SetAutomationID(v int64) *EventUpdateOne {
 	_u.mutation.SetAutomationID(v)
-	return _u
-}
-
-// SetNillableAutomationID sets the "automation_id" field if the given value is not nil.
-func (_u *EventUpdateOne) SetNillableAutomationID(v *int64) *EventUpdateOne {
-	if v != nil {
-		_u.SetAutomationID(*v)
-	}
 	return _u
 }
 
@@ -906,14 +714,6 @@ func (_u *EventUpdateOne) SetAutomationVersionID(v int64) *EventUpdateOne {
 	return _u
 }
 
-// SetNillableAutomationVersionID sets the "automation_version_id" field if the given value is not nil.
-func (_u *EventUpdateOne) SetNillableAutomationVersionID(v *int64) *EventUpdateOne {
-	if v != nil {
-		_u.SetAutomationVersionID(*v)
-	}
-	return _u
-}
-
 // ClearAutomationVersionID clears the value of the "automation_version_id" field.
 func (_u *EventUpdateOne) ClearAutomationVersionID() *EventUpdateOne {
 	_u.mutation.ClearAutomationVersionID()
@@ -923,14 +723,6 @@ func (_u *EventUpdateOne) ClearAutomationVersionID() *EventUpdateOne {
 // SetAutomationStepID sets the "automation_step_id" field.
 func (_u *EventUpdateOne) SetAutomationStepID(v automationstep.ID) *EventUpdateOne {
 	_u.mutation.SetAutomationStepID(v)
-	return _u
-}
-
-// SetNillableAutomationStepID sets the "automation_step_id" field if the given value is not nil.
-func (_u *EventUpdateOne) SetNillableAutomationStepID(v *automationstep.ID) *EventUpdateOne {
-	if v != nil {
-		_u.SetAutomationStepID(*v)
-	}
 	return _u
 }
 
@@ -946,14 +738,6 @@ func (_u *EventUpdateOne) SetURL(v string) *EventUpdateOne {
 	return _u
 }
 
-// SetNillableURL sets the "url" field if the given value is not nil.
-func (_u *EventUpdateOne) SetNillableURL(v *string) *EventUpdateOne {
-	if v != nil {
-		_u.SetURL(*v)
-	}
-	return _u
-}
-
 // ClearURL clears the value of the "url" field.
 func (_u *EventUpdateOne) ClearURL() *EventUpdateOne {
 	_u.mutation.ClearURL()
@@ -963,14 +747,6 @@ func (_u *EventUpdateOne) ClearURL() *EventUpdateOne {
 // SetAnonymized sets the "anonymized" field.
 func (_u *EventUpdateOne) SetAnonymized(v bool) *EventUpdateOne {
 	_u.mutation.SetAnonymized(v)
-	return _u
-}
-
-// SetNillableAnonymized sets the "anonymized" field if the given value is not nil.
-func (_u *EventUpdateOne) SetNillableAnonymized(v *bool) *EventUpdateOne {
-	if v != nil {
-		_u.SetAnonymized(*v)
-	}
 	return _u
 }
 

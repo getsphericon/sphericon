@@ -46,25 +46,9 @@ func (_u *BroadcastRecipientUpdate) SetBroadcastID(v int64) *BroadcastRecipientU
 	return _u
 }
 
-// SetNillableBroadcastID sets the "broadcast_id" field if the given value is not nil.
-func (_u *BroadcastRecipientUpdate) SetNillableBroadcastID(v *int64) *BroadcastRecipientUpdate {
-	if v != nil {
-		_u.SetBroadcastID(*v)
-	}
-	return _u
-}
-
 // SetContactID sets the "contact_id" field.
 func (_u *BroadcastRecipientUpdate) SetContactID(v int64) *BroadcastRecipientUpdate {
 	_u.mutation.SetContactID(v)
-	return _u
-}
-
-// SetNillableContactID sets the "contact_id" field if the given value is not nil.
-func (_u *BroadcastRecipientUpdate) SetNillableContactID(v *int64) *BroadcastRecipientUpdate {
-	if v != nil {
-		_u.SetContactID(*v)
-	}
 	return _u
 }
 
@@ -80,14 +64,6 @@ func (_u *BroadcastRecipientUpdate) SetVariantID(v int64) *BroadcastRecipientUpd
 	return _u
 }
 
-// SetNillableVariantID sets the "variant_id" field if the given value is not nil.
-func (_u *BroadcastRecipientUpdate) SetNillableVariantID(v *int64) *BroadcastRecipientUpdate {
-	if v != nil {
-		_u.SetVariantID(*v)
-	}
-	return _u
-}
-
 // ClearVariantID clears the value of the "variant_id" field.
 func (_u *BroadcastRecipientUpdate) ClearVariantID() *BroadcastRecipientUpdate {
 	_u.mutation.ClearVariantID()
@@ -100,25 +76,9 @@ func (_u *BroadcastRecipientUpdate) SetInTest(v bool) *BroadcastRecipientUpdate 
 	return _u
 }
 
-// SetNillableInTest sets the "in_test" field if the given value is not nil.
-func (_u *BroadcastRecipientUpdate) SetNillableInTest(v *bool) *BroadcastRecipientUpdate {
-	if v != nil {
-		_u.SetInTest(*v)
-	}
-	return _u
-}
-
 // SetDeferredUntil sets the "deferred_until" field.
 func (_u *BroadcastRecipientUpdate) SetDeferredUntil(v time.Time) *BroadcastRecipientUpdate {
 	_u.mutation.SetDeferredUntil(v)
-	return _u
-}
-
-// SetNillableDeferredUntil sets the "deferred_until" field if the given value is not nil.
-func (_u *BroadcastRecipientUpdate) SetNillableDeferredUntil(v *time.Time) *BroadcastRecipientUpdate {
-	if v != nil {
-		_u.SetDeferredUntil(*v)
-	}
 	return _u
 }
 
@@ -134,14 +94,6 @@ func (_u *BroadcastRecipientUpdate) SetDeferralCause(v deferralcause.Cause) *Bro
 	return _u
 }
 
-// SetNillableDeferralCause sets the "deferral_cause" field if the given value is not nil.
-func (_u *BroadcastRecipientUpdate) SetNillableDeferralCause(v *deferralcause.Cause) *BroadcastRecipientUpdate {
-	if v != nil {
-		_u.SetDeferralCause(*v)
-	}
-	return _u
-}
-
 // ClearDeferralCause clears the value of the "deferral_cause" field.
 func (_u *BroadcastRecipientUpdate) ClearDeferralCause() *BroadcastRecipientUpdate {
 	_u.mutation.ClearDeferralCause()
@@ -151,14 +103,6 @@ func (_u *BroadcastRecipientUpdate) ClearDeferralCause() *BroadcastRecipientUpda
 // SetDeferredSince sets the "deferred_since" field.
 func (_u *BroadcastRecipientUpdate) SetDeferredSince(v time.Time) *BroadcastRecipientUpdate {
 	_u.mutation.SetDeferredSince(v)
-	return _u
-}
-
-// SetNillableDeferredSince sets the "deferred_since" field if the given value is not nil.
-func (_u *BroadcastRecipientUpdate) SetNillableDeferredSince(v *time.Time) *BroadcastRecipientUpdate {
-	if v != nil {
-		_u.SetDeferredSince(*v)
-	}
 	return _u
 }
 
@@ -174,14 +118,6 @@ func (_u *BroadcastRecipientUpdate) SetDueAt(v time.Time) *BroadcastRecipientUpd
 	return _u
 }
 
-// SetNillableDueAt sets the "due_at" field if the given value is not nil.
-func (_u *BroadcastRecipientUpdate) SetNillableDueAt(v *time.Time) *BroadcastRecipientUpdate {
-	if v != nil {
-		_u.SetDueAt(*v)
-	}
-	return _u
-}
-
 // ClearDueAt clears the value of the "due_at" field.
 func (_u *BroadcastRecipientUpdate) ClearDueAt() *BroadcastRecipientUpdate {
 	_u.mutation.ClearDueAt()
@@ -194,14 +130,6 @@ func (_u *BroadcastRecipientUpdate) SetQueueAt(v time.Time) *BroadcastRecipientU
 	return _u
 }
 
-// SetNillableQueueAt sets the "queue_at" field if the given value is not nil.
-func (_u *BroadcastRecipientUpdate) SetNillableQueueAt(v *time.Time) *BroadcastRecipientUpdate {
-	if v != nil {
-		_u.SetQueueAt(*v)
-	}
-	return _u
-}
-
 // ClearQueueAt clears the value of the "queue_at" field.
 func (_u *BroadcastRecipientUpdate) ClearQueueAt() *BroadcastRecipientUpdate {
 	_u.mutation.ClearQueueAt()
@@ -211,14 +139,6 @@ func (_u *BroadcastRecipientUpdate) ClearQueueAt() *BroadcastRecipientUpdate {
 // SetUnsubscribedAt sets the "unsubscribed_at" field.
 func (_u *BroadcastRecipientUpdate) SetUnsubscribedAt(v time.Time) *BroadcastRecipientUpdate {
 	_u.mutation.SetUnsubscribedAt(v)
-	return _u
-}
-
-// SetNillableUnsubscribedAt sets the "unsubscribed_at" field if the given value is not nil.
-func (_u *BroadcastRecipientUpdate) SetNillableUnsubscribedAt(v *time.Time) *BroadcastRecipientUpdate {
-	if v != nil {
-		_u.SetUnsubscribedAt(*v)
-	}
 	return _u
 }
 
@@ -580,25 +500,9 @@ func (_u *BroadcastRecipientUpdateOne) SetBroadcastID(v int64) *BroadcastRecipie
 	return _u
 }
 
-// SetNillableBroadcastID sets the "broadcast_id" field if the given value is not nil.
-func (_u *BroadcastRecipientUpdateOne) SetNillableBroadcastID(v *int64) *BroadcastRecipientUpdateOne {
-	if v != nil {
-		_u.SetBroadcastID(*v)
-	}
-	return _u
-}
-
 // SetContactID sets the "contact_id" field.
 func (_u *BroadcastRecipientUpdateOne) SetContactID(v int64) *BroadcastRecipientUpdateOne {
 	_u.mutation.SetContactID(v)
-	return _u
-}
-
-// SetNillableContactID sets the "contact_id" field if the given value is not nil.
-func (_u *BroadcastRecipientUpdateOne) SetNillableContactID(v *int64) *BroadcastRecipientUpdateOne {
-	if v != nil {
-		_u.SetContactID(*v)
-	}
 	return _u
 }
 
@@ -614,14 +518,6 @@ func (_u *BroadcastRecipientUpdateOne) SetVariantID(v int64) *BroadcastRecipient
 	return _u
 }
 
-// SetNillableVariantID sets the "variant_id" field if the given value is not nil.
-func (_u *BroadcastRecipientUpdateOne) SetNillableVariantID(v *int64) *BroadcastRecipientUpdateOne {
-	if v != nil {
-		_u.SetVariantID(*v)
-	}
-	return _u
-}
-
 // ClearVariantID clears the value of the "variant_id" field.
 func (_u *BroadcastRecipientUpdateOne) ClearVariantID() *BroadcastRecipientUpdateOne {
 	_u.mutation.ClearVariantID()
@@ -634,25 +530,9 @@ func (_u *BroadcastRecipientUpdateOne) SetInTest(v bool) *BroadcastRecipientUpda
 	return _u
 }
 
-// SetNillableInTest sets the "in_test" field if the given value is not nil.
-func (_u *BroadcastRecipientUpdateOne) SetNillableInTest(v *bool) *BroadcastRecipientUpdateOne {
-	if v != nil {
-		_u.SetInTest(*v)
-	}
-	return _u
-}
-
 // SetDeferredUntil sets the "deferred_until" field.
 func (_u *BroadcastRecipientUpdateOne) SetDeferredUntil(v time.Time) *BroadcastRecipientUpdateOne {
 	_u.mutation.SetDeferredUntil(v)
-	return _u
-}
-
-// SetNillableDeferredUntil sets the "deferred_until" field if the given value is not nil.
-func (_u *BroadcastRecipientUpdateOne) SetNillableDeferredUntil(v *time.Time) *BroadcastRecipientUpdateOne {
-	if v != nil {
-		_u.SetDeferredUntil(*v)
-	}
 	return _u
 }
 
@@ -668,14 +548,6 @@ func (_u *BroadcastRecipientUpdateOne) SetDeferralCause(v deferralcause.Cause) *
 	return _u
 }
 
-// SetNillableDeferralCause sets the "deferral_cause" field if the given value is not nil.
-func (_u *BroadcastRecipientUpdateOne) SetNillableDeferralCause(v *deferralcause.Cause) *BroadcastRecipientUpdateOne {
-	if v != nil {
-		_u.SetDeferralCause(*v)
-	}
-	return _u
-}
-
 // ClearDeferralCause clears the value of the "deferral_cause" field.
 func (_u *BroadcastRecipientUpdateOne) ClearDeferralCause() *BroadcastRecipientUpdateOne {
 	_u.mutation.ClearDeferralCause()
@@ -685,14 +557,6 @@ func (_u *BroadcastRecipientUpdateOne) ClearDeferralCause() *BroadcastRecipientU
 // SetDeferredSince sets the "deferred_since" field.
 func (_u *BroadcastRecipientUpdateOne) SetDeferredSince(v time.Time) *BroadcastRecipientUpdateOne {
 	_u.mutation.SetDeferredSince(v)
-	return _u
-}
-
-// SetNillableDeferredSince sets the "deferred_since" field if the given value is not nil.
-func (_u *BroadcastRecipientUpdateOne) SetNillableDeferredSince(v *time.Time) *BroadcastRecipientUpdateOne {
-	if v != nil {
-		_u.SetDeferredSince(*v)
-	}
 	return _u
 }
 
@@ -708,14 +572,6 @@ func (_u *BroadcastRecipientUpdateOne) SetDueAt(v time.Time) *BroadcastRecipient
 	return _u
 }
 
-// SetNillableDueAt sets the "due_at" field if the given value is not nil.
-func (_u *BroadcastRecipientUpdateOne) SetNillableDueAt(v *time.Time) *BroadcastRecipientUpdateOne {
-	if v != nil {
-		_u.SetDueAt(*v)
-	}
-	return _u
-}
-
 // ClearDueAt clears the value of the "due_at" field.
 func (_u *BroadcastRecipientUpdateOne) ClearDueAt() *BroadcastRecipientUpdateOne {
 	_u.mutation.ClearDueAt()
@@ -728,14 +584,6 @@ func (_u *BroadcastRecipientUpdateOne) SetQueueAt(v time.Time) *BroadcastRecipie
 	return _u
 }
 
-// SetNillableQueueAt sets the "queue_at" field if the given value is not nil.
-func (_u *BroadcastRecipientUpdateOne) SetNillableQueueAt(v *time.Time) *BroadcastRecipientUpdateOne {
-	if v != nil {
-		_u.SetQueueAt(*v)
-	}
-	return _u
-}
-
 // ClearQueueAt clears the value of the "queue_at" field.
 func (_u *BroadcastRecipientUpdateOne) ClearQueueAt() *BroadcastRecipientUpdateOne {
 	_u.mutation.ClearQueueAt()
@@ -745,14 +593,6 @@ func (_u *BroadcastRecipientUpdateOne) ClearQueueAt() *BroadcastRecipientUpdateO
 // SetUnsubscribedAt sets the "unsubscribed_at" field.
 func (_u *BroadcastRecipientUpdateOne) SetUnsubscribedAt(v time.Time) *BroadcastRecipientUpdateOne {
 	_u.mutation.SetUnsubscribedAt(v)
-	return _u
-}
-
-// SetNillableUnsubscribedAt sets the "unsubscribed_at" field if the given value is not nil.
-func (_u *BroadcastRecipientUpdateOne) SetNillableUnsubscribedAt(v *time.Time) *BroadcastRecipientUpdateOne {
-	if v != nil {
-		_u.SetUnsubscribedAt(*v)
-	}
 	return _u
 }
 

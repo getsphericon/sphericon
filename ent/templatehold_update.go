@@ -42,25 +42,9 @@ func (_u *TemplateHoldUpdate) SetIntegrationID(v int64) *TemplateHoldUpdate {
 	return _u
 }
 
-// SetNillableIntegrationID sets the "integration_id" field if the given value is not nil.
-func (_u *TemplateHoldUpdate) SetNillableIntegrationID(v *int64) *TemplateHoldUpdate {
-	if v != nil {
-		_u.SetIntegrationID(*v)
-	}
-	return _u
-}
-
 // SetTemplateName sets the "template_name" field.
 func (_u *TemplateHoldUpdate) SetTemplateName(v string) *TemplateHoldUpdate {
 	_u.mutation.SetTemplateName(v)
-	return _u
-}
-
-// SetNillableTemplateName sets the "template_name" field if the given value is not nil.
-func (_u *TemplateHoldUpdate) SetNillableTemplateName(v *string) *TemplateHoldUpdate {
-	if v != nil {
-		_u.SetTemplateName(*v)
-	}
 	return _u
 }
 
@@ -70,39 +54,15 @@ func (_u *TemplateHoldUpdate) SetTemplateLanguage(v string) *TemplateHoldUpdate 
 	return _u
 }
 
-// SetNillableTemplateLanguage sets the "template_language" field if the given value is not nil.
-func (_u *TemplateHoldUpdate) SetNillableTemplateLanguage(v *string) *TemplateHoldUpdate {
-	if v != nil {
-		_u.SetTemplateLanguage(*v)
-	}
-	return _u
-}
-
 // SetRetryAt sets the "retry_at" field.
 func (_u *TemplateHoldUpdate) SetRetryAt(v time.Time) *TemplateHoldUpdate {
 	_u.mutation.SetRetryAt(v)
 	return _u
 }
 
-// SetNillableRetryAt sets the "retry_at" field if the given value is not nil.
-func (_u *TemplateHoldUpdate) SetNillableRetryAt(v *time.Time) *TemplateHoldUpdate {
-	if v != nil {
-		_u.SetRetryAt(*v)
-	}
-	return _u
-}
-
 // SetStoppedAt sets the "stopped_at" field.
 func (_u *TemplateHoldUpdate) SetStoppedAt(v time.Time) *TemplateHoldUpdate {
 	_u.mutation.SetStoppedAt(v)
-	return _u
-}
-
-// SetNillableStoppedAt sets the "stopped_at" field if the given value is not nil.
-func (_u *TemplateHoldUpdate) SetNillableStoppedAt(v *time.Time) *TemplateHoldUpdate {
-	if v != nil {
-		_u.SetStoppedAt(*v)
-	}
 	return _u
 }
 
@@ -287,25 +247,9 @@ func (_u *TemplateHoldUpdateOne) SetIntegrationID(v int64) *TemplateHoldUpdateOn
 	return _u
 }
 
-// SetNillableIntegrationID sets the "integration_id" field if the given value is not nil.
-func (_u *TemplateHoldUpdateOne) SetNillableIntegrationID(v *int64) *TemplateHoldUpdateOne {
-	if v != nil {
-		_u.SetIntegrationID(*v)
-	}
-	return _u
-}
-
 // SetTemplateName sets the "template_name" field.
 func (_u *TemplateHoldUpdateOne) SetTemplateName(v string) *TemplateHoldUpdateOne {
 	_u.mutation.SetTemplateName(v)
-	return _u
-}
-
-// SetNillableTemplateName sets the "template_name" field if the given value is not nil.
-func (_u *TemplateHoldUpdateOne) SetNillableTemplateName(v *string) *TemplateHoldUpdateOne {
-	if v != nil {
-		_u.SetTemplateName(*v)
-	}
 	return _u
 }
 
@@ -315,39 +259,15 @@ func (_u *TemplateHoldUpdateOne) SetTemplateLanguage(v string) *TemplateHoldUpda
 	return _u
 }
 
-// SetNillableTemplateLanguage sets the "template_language" field if the given value is not nil.
-func (_u *TemplateHoldUpdateOne) SetNillableTemplateLanguage(v *string) *TemplateHoldUpdateOne {
-	if v != nil {
-		_u.SetTemplateLanguage(*v)
-	}
-	return _u
-}
-
 // SetRetryAt sets the "retry_at" field.
 func (_u *TemplateHoldUpdateOne) SetRetryAt(v time.Time) *TemplateHoldUpdateOne {
 	_u.mutation.SetRetryAt(v)
 	return _u
 }
 
-// SetNillableRetryAt sets the "retry_at" field if the given value is not nil.
-func (_u *TemplateHoldUpdateOne) SetNillableRetryAt(v *time.Time) *TemplateHoldUpdateOne {
-	if v != nil {
-		_u.SetRetryAt(*v)
-	}
-	return _u
-}
-
 // SetStoppedAt sets the "stopped_at" field.
 func (_u *TemplateHoldUpdateOne) SetStoppedAt(v time.Time) *TemplateHoldUpdateOne {
 	_u.mutation.SetStoppedAt(v)
-	return _u
-}
-
-// SetNillableStoppedAt sets the "stopped_at" field if the given value is not nil.
-func (_u *TemplateHoldUpdateOne) SetNillableStoppedAt(v *time.Time) *TemplateHoldUpdateOne {
-	if v != nil {
-		_u.SetStoppedAt(*v)
-	}
 	return _u
 }
 

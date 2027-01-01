@@ -36,25 +36,9 @@ func (_u *ContactTagUpdate) SetContactID(v int64) *ContactTagUpdate {
 	return _u
 }
 
-// SetNillableContactID sets the "contact_id" field if the given value is not nil.
-func (_u *ContactTagUpdate) SetNillableContactID(v *int64) *ContactTagUpdate {
-	if v != nil {
-		_u.SetContactID(*v)
-	}
-	return _u
-}
-
 // SetTagID sets the "tag_id" field.
 func (_u *ContactTagUpdate) SetTagID(v int64) *ContactTagUpdate {
 	_u.mutation.SetTagID(v)
-	return _u
-}
-
-// SetNillableTagID sets the "tag_id" field if the given value is not nil.
-func (_u *ContactTagUpdate) SetNillableTagID(v *int64) *ContactTagUpdate {
-	if v != nil {
-		_u.SetTagID(*v)
-	}
 	return _u
 }
 
@@ -230,25 +214,9 @@ func (_u *ContactTagUpdateOne) SetContactID(v int64) *ContactTagUpdateOne {
 	return _u
 }
 
-// SetNillableContactID sets the "contact_id" field if the given value is not nil.
-func (_u *ContactTagUpdateOne) SetNillableContactID(v *int64) *ContactTagUpdateOne {
-	if v != nil {
-		_u.SetContactID(*v)
-	}
-	return _u
-}
-
 // SetTagID sets the "tag_id" field.
 func (_u *ContactTagUpdateOne) SetTagID(v int64) *ContactTagUpdateOne {
 	_u.mutation.SetTagID(v)
-	return _u
-}
-
-// SetNillableTagID sets the "tag_id" field if the given value is not nil.
-func (_u *ContactTagUpdateOne) SetNillableTagID(v *int64) *ContactTagUpdateOne {
-	if v != nil {
-		_u.SetTagID(*v)
-	}
 	return _u
 }
 

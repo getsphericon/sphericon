@@ -1861,18 +1861,6 @@ const RoleOf_WorkspaceScopedUpdateOne_SetDiscardedAt = RoleStep
 
 const SetsState_WorkspaceScopedUpdateOne_SetDiscardedAt = "DiscardedAt"
 
-// SetNillableDiscardedAt sets the "discarded_at" field if the given value is not nil.
-func (x *WorkspaceScopedUpdateOne) SetNillableDiscardedAt(v *time.Time) *WorkspaceScopedUpdateOne {
-	if v != nil {
-		x.SetDiscardedAt(*v)
-	}
-	return x
-}
-
-const RoleOf_WorkspaceScopedUpdateOne_SetNillableDiscardedAt = RoleStep
-
-const SetsState_WorkspaceScopedUpdateOne_SetNillableDiscardedAt = "DiscardedAt"
-
 // ClearDiscardedAt clears the value of the "discarded_at" field.
 func (x *WorkspaceScopedUpdateOne) ClearDiscardedAt() *WorkspaceScopedUpdateOne {
 	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.ClearDiscardedAt() })
@@ -1891,16 +1879,6 @@ func (x *WorkspaceScopedUpdateOne) SetName(v string) *WorkspaceScopedUpdateOne {
 
 const RoleOf_WorkspaceScopedUpdateOne_SetName = RoleStep
 
-// SetNillableName sets the "name" field if the given value is not nil.
-func (x *WorkspaceScopedUpdateOne) SetNillableName(v *string) *WorkspaceScopedUpdateOne {
-	if v != nil {
-		x.SetName(*v)
-	}
-	return x
-}
-
-const RoleOf_WorkspaceScopedUpdateOne_SetNillableName = RoleStep
-
 // SetCollectKey sets the "collect_key" field.
 func (x *WorkspaceScopedUpdateOne) SetCollectKey(v string) *WorkspaceScopedUpdateOne {
 	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.SetCollectKey(v) })
@@ -1908,16 +1886,6 @@ func (x *WorkspaceScopedUpdateOne) SetCollectKey(v string) *WorkspaceScopedUpdat
 }
 
 const RoleOf_WorkspaceScopedUpdateOne_SetCollectKey = RoleStep
-
-// SetNillableCollectKey sets the "collect_key" field if the given value is not nil.
-func (x *WorkspaceScopedUpdateOne) SetNillableCollectKey(v *string) *WorkspaceScopedUpdateOne {
-	if v != nil {
-		x.SetCollectKey(*v)
-	}
-	return x
-}
-
-const RoleOf_WorkspaceScopedUpdateOne_SetNillableCollectKey = RoleStep
 
 // SetRequireVerifiedAddress sets the "require_verified_address" field.
 func (x *WorkspaceScopedUpdateOne) SetRequireVerifiedAddress(v bool) *WorkspaceScopedUpdateOne {
@@ -1927,16 +1895,6 @@ func (x *WorkspaceScopedUpdateOne) SetRequireVerifiedAddress(v bool) *WorkspaceS
 
 const RoleOf_WorkspaceScopedUpdateOne_SetRequireVerifiedAddress = RoleStep
 
-// SetNillableRequireVerifiedAddress sets the "require_verified_address" field if the given value is not nil.
-func (x *WorkspaceScopedUpdateOne) SetNillableRequireVerifiedAddress(v *bool) *WorkspaceScopedUpdateOne {
-	if v != nil {
-		x.SetRequireVerifiedAddress(*v)
-	}
-	return x
-}
-
-const RoleOf_WorkspaceScopedUpdateOne_SetNillableRequireVerifiedAddress = RoleStep
-
 // SetVerifiedAddressRuleHeldBackAt sets the "verified_address_rule_held_back_at" field.
 func (x *WorkspaceScopedUpdateOne) SetVerifiedAddressRuleHeldBackAt(v time.Time) *WorkspaceScopedUpdateOne {
 	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.SetVerifiedAddressRuleHeldBackAt(v) })
@@ -1944,16 +1902,6 @@ func (x *WorkspaceScopedUpdateOne) SetVerifiedAddressRuleHeldBackAt(v time.Time)
 }
 
 const RoleOf_WorkspaceScopedUpdateOne_SetVerifiedAddressRuleHeldBackAt = RoleStep
-
-// SetNillableVerifiedAddressRuleHeldBackAt sets the "verified_address_rule_held_back_at" field if the given value is not nil.
-func (x *WorkspaceScopedUpdateOne) SetNillableVerifiedAddressRuleHeldBackAt(v *time.Time) *WorkspaceScopedUpdateOne {
-	if v != nil {
-		x.SetVerifiedAddressRuleHeldBackAt(*v)
-	}
-	return x
-}
-
-const RoleOf_WorkspaceScopedUpdateOne_SetNillableVerifiedAddressRuleHeldBackAt = RoleStep
 
 // ClearVerifiedAddressRuleHeldBackAt clears the value of the "verified_address_rule_held_back_at" field.
 func (x *WorkspaceScopedUpdateOne) ClearVerifiedAddressRuleHeldBackAt() *WorkspaceScopedUpdateOne {
@@ -1973,18 +1921,6 @@ const RoleOf_WorkspaceScopedUpdateOne_SetConsentStatedAt = RoleStep
 
 const SetsState_WorkspaceScopedUpdateOne_SetConsentStatedAt = "ConsentStatedAt"
 
-// SetNillableConsentStatedAt sets the "consent_stated_at" field if the given value is not nil.
-func (x *WorkspaceScopedUpdateOne) SetNillableConsentStatedAt(v *time.Time) *WorkspaceScopedUpdateOne {
-	if v != nil {
-		x.SetConsentStatedAt(*v)
-	}
-	return x
-}
-
-const RoleOf_WorkspaceScopedUpdateOne_SetNillableConsentStatedAt = RoleStep
-
-const SetsState_WorkspaceScopedUpdateOne_SetNillableConsentStatedAt = "ConsentStatedAt"
-
 // ClearConsentStatedAt clears the value of the "consent_stated_at" field.
 func (x *WorkspaceScopedUpdateOne) ClearConsentStatedAt() *WorkspaceScopedUpdateOne {
 	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.ClearConsentStatedAt() })
@@ -2003,16 +1939,6 @@ func (x *WorkspaceScopedUpdateOne) SetConsentStatedBy(v int64) *WorkspaceScopedU
 
 const RoleOf_WorkspaceScopedUpdateOne_SetConsentStatedBy = RoleStep
 
-// SetNillableConsentStatedBy sets the "consent_stated_by" field if the given value is not nil.
-func (x *WorkspaceScopedUpdateOne) SetNillableConsentStatedBy(v *int64) *WorkspaceScopedUpdateOne {
-	if v != nil {
-		x.SetConsentStatedBy(*v)
-	}
-	return x
-}
-
-const RoleOf_WorkspaceScopedUpdateOne_SetNillableConsentStatedBy = RoleStep
-
 // ClearConsentStatedBy clears the value of the "consent_stated_by" field.
 func (x *WorkspaceScopedUpdateOne) ClearConsentStatedBy() *WorkspaceScopedUpdateOne {
 	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.ClearConsentStatedBy() })
@@ -2028,16 +1954,6 @@ func (x *WorkspaceScopedUpdateOne) SetConfirmationFromEmail(v emailaddress.Addre
 }
 
 const RoleOf_WorkspaceScopedUpdateOne_SetConfirmationFromEmail = RoleStep
-
-// SetNillableConfirmationFromEmail sets the "confirmation_from_email" field if the given value is not nil.
-func (x *WorkspaceScopedUpdateOne) SetNillableConfirmationFromEmail(v *emailaddress.Address) *WorkspaceScopedUpdateOne {
-	if v != nil {
-		x.SetConfirmationFromEmail(*v)
-	}
-	return x
-}
-
-const RoleOf_WorkspaceScopedUpdateOne_SetNillableConfirmationFromEmail = RoleStep
 
 // ClearConfirmationFromEmail clears the value of the "confirmation_from_email" field.
 func (x *WorkspaceScopedUpdateOne) ClearConfirmationFromEmail() *WorkspaceScopedUpdateOne {
@@ -2055,16 +1971,6 @@ func (x *WorkspaceScopedUpdateOne) SetConfirmationFromName(v string) *WorkspaceS
 
 const RoleOf_WorkspaceScopedUpdateOne_SetConfirmationFromName = RoleStep
 
-// SetNillableConfirmationFromName sets the "confirmation_from_name" field if the given value is not nil.
-func (x *WorkspaceScopedUpdateOne) SetNillableConfirmationFromName(v *string) *WorkspaceScopedUpdateOne {
-	if v != nil {
-		x.SetConfirmationFromName(*v)
-	}
-	return x
-}
-
-const RoleOf_WorkspaceScopedUpdateOne_SetNillableConfirmationFromName = RoleStep
-
 // ClearConfirmationFromName clears the value of the "confirmation_from_name" field.
 func (x *WorkspaceScopedUpdateOne) ClearConfirmationFromName() *WorkspaceScopedUpdateOne {
 	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.ClearConfirmationFromName() })
@@ -2080,16 +1986,6 @@ func (x *WorkspaceScopedUpdateOne) SetConfirmationSubject(v string) *WorkspaceSc
 }
 
 const RoleOf_WorkspaceScopedUpdateOne_SetConfirmationSubject = RoleStep
-
-// SetNillableConfirmationSubject sets the "confirmation_subject" field if the given value is not nil.
-func (x *WorkspaceScopedUpdateOne) SetNillableConfirmationSubject(v *string) *WorkspaceScopedUpdateOne {
-	if v != nil {
-		x.SetConfirmationSubject(*v)
-	}
-	return x
-}
-
-const RoleOf_WorkspaceScopedUpdateOne_SetNillableConfirmationSubject = RoleStep
 
 // ClearConfirmationSubject clears the value of the "confirmation_subject" field.
 func (x *WorkspaceScopedUpdateOne) ClearConfirmationSubject() *WorkspaceScopedUpdateOne {
@@ -2107,16 +2003,6 @@ func (x *WorkspaceScopedUpdateOne) SetConfirmationIntro(v string) *WorkspaceScop
 
 const RoleOf_WorkspaceScopedUpdateOne_SetConfirmationIntro = RoleStep
 
-// SetNillableConfirmationIntro sets the "confirmation_intro" field if the given value is not nil.
-func (x *WorkspaceScopedUpdateOne) SetNillableConfirmationIntro(v *string) *WorkspaceScopedUpdateOne {
-	if v != nil {
-		x.SetConfirmationIntro(*v)
-	}
-	return x
-}
-
-const RoleOf_WorkspaceScopedUpdateOne_SetNillableConfirmationIntro = RoleStep
-
 // ClearConfirmationIntro clears the value of the "confirmation_intro" field.
 func (x *WorkspaceScopedUpdateOne) ClearConfirmationIntro() *WorkspaceScopedUpdateOne {
 	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.ClearConfirmationIntro() })
@@ -2132,16 +2018,6 @@ func (x *WorkspaceScopedUpdateOne) SetConfirmationButtonLabel(v string) *Workspa
 }
 
 const RoleOf_WorkspaceScopedUpdateOne_SetConfirmationButtonLabel = RoleStep
-
-// SetNillableConfirmationButtonLabel sets the "confirmation_button_label" field if the given value is not nil.
-func (x *WorkspaceScopedUpdateOne) SetNillableConfirmationButtonLabel(v *string) *WorkspaceScopedUpdateOne {
-	if v != nil {
-		x.SetConfirmationButtonLabel(*v)
-	}
-	return x
-}
-
-const RoleOf_WorkspaceScopedUpdateOne_SetNillableConfirmationButtonLabel = RoleStep
 
 // ClearConfirmationButtonLabel clears the value of the "confirmation_button_label" field.
 func (x *WorkspaceScopedUpdateOne) ClearConfirmationButtonLabel() *WorkspaceScopedUpdateOne {
@@ -2159,16 +2035,6 @@ func (x *WorkspaceScopedUpdateOne) SetConfirmationClosing(v string) *WorkspaceSc
 
 const RoleOf_WorkspaceScopedUpdateOne_SetConfirmationClosing = RoleStep
 
-// SetNillableConfirmationClosing sets the "confirmation_closing" field if the given value is not nil.
-func (x *WorkspaceScopedUpdateOne) SetNillableConfirmationClosing(v *string) *WorkspaceScopedUpdateOne {
-	if v != nil {
-		x.SetConfirmationClosing(*v)
-	}
-	return x
-}
-
-const RoleOf_WorkspaceScopedUpdateOne_SetNillableConfirmationClosing = RoleStep
-
 // ClearConfirmationClosing clears the value of the "confirmation_closing" field.
 func (x *WorkspaceScopedUpdateOne) ClearConfirmationClosing() *WorkspaceScopedUpdateOne {
 	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.ClearConfirmationClosing() })
@@ -2184,16 +2050,6 @@ func (x *WorkspaceScopedUpdateOne) SetPostalCountry(v string) *WorkspaceScopedUp
 }
 
 const RoleOf_WorkspaceScopedUpdateOne_SetPostalCountry = RoleStep
-
-// SetNillablePostalCountry sets the "postal_country" field if the given value is not nil.
-func (x *WorkspaceScopedUpdateOne) SetNillablePostalCountry(v *string) *WorkspaceScopedUpdateOne {
-	if v != nil {
-		x.SetPostalCountry(*v)
-	}
-	return x
-}
-
-const RoleOf_WorkspaceScopedUpdateOne_SetNillablePostalCountry = RoleStep
 
 // ClearPostalCountry clears the value of the "postal_country" field.
 func (x *WorkspaceScopedUpdateOne) ClearPostalCountry() *WorkspaceScopedUpdateOne {
@@ -2211,16 +2067,6 @@ func (x *WorkspaceScopedUpdateOne) SetPostalLine1(v string) *WorkspaceScopedUpda
 
 const RoleOf_WorkspaceScopedUpdateOne_SetPostalLine1 = RoleStep
 
-// SetNillablePostalLine1 sets the "postal_line1" field if the given value is not nil.
-func (x *WorkspaceScopedUpdateOne) SetNillablePostalLine1(v *string) *WorkspaceScopedUpdateOne {
-	if v != nil {
-		x.SetPostalLine1(*v)
-	}
-	return x
-}
-
-const RoleOf_WorkspaceScopedUpdateOne_SetNillablePostalLine1 = RoleStep
-
 // ClearPostalLine1 clears the value of the "postal_line1" field.
 func (x *WorkspaceScopedUpdateOne) ClearPostalLine1() *WorkspaceScopedUpdateOne {
 	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.ClearPostalLine1() })
@@ -2236,16 +2082,6 @@ func (x *WorkspaceScopedUpdateOne) SetPostalLine2(v string) *WorkspaceScopedUpda
 }
 
 const RoleOf_WorkspaceScopedUpdateOne_SetPostalLine2 = RoleStep
-
-// SetNillablePostalLine2 sets the "postal_line2" field if the given value is not nil.
-func (x *WorkspaceScopedUpdateOne) SetNillablePostalLine2(v *string) *WorkspaceScopedUpdateOne {
-	if v != nil {
-		x.SetPostalLine2(*v)
-	}
-	return x
-}
-
-const RoleOf_WorkspaceScopedUpdateOne_SetNillablePostalLine2 = RoleStep
 
 // ClearPostalLine2 clears the value of the "postal_line2" field.
 func (x *WorkspaceScopedUpdateOne) ClearPostalLine2() *WorkspaceScopedUpdateOne {
@@ -2263,16 +2099,6 @@ func (x *WorkspaceScopedUpdateOne) SetPostalLine3(v string) *WorkspaceScopedUpda
 
 const RoleOf_WorkspaceScopedUpdateOne_SetPostalLine3 = RoleStep
 
-// SetNillablePostalLine3 sets the "postal_line3" field if the given value is not nil.
-func (x *WorkspaceScopedUpdateOne) SetNillablePostalLine3(v *string) *WorkspaceScopedUpdateOne {
-	if v != nil {
-		x.SetPostalLine3(*v)
-	}
-	return x
-}
-
-const RoleOf_WorkspaceScopedUpdateOne_SetNillablePostalLine3 = RoleStep
-
 // ClearPostalLine3 clears the value of the "postal_line3" field.
 func (x *WorkspaceScopedUpdateOne) ClearPostalLine3() *WorkspaceScopedUpdateOne {
 	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.ClearPostalLine3() })
@@ -2288,16 +2114,6 @@ func (x *WorkspaceScopedUpdateOne) SetPostalSublocality(v string) *WorkspaceScop
 }
 
 const RoleOf_WorkspaceScopedUpdateOne_SetPostalSublocality = RoleStep
-
-// SetNillablePostalSublocality sets the "postal_sublocality" field if the given value is not nil.
-func (x *WorkspaceScopedUpdateOne) SetNillablePostalSublocality(v *string) *WorkspaceScopedUpdateOne {
-	if v != nil {
-		x.SetPostalSublocality(*v)
-	}
-	return x
-}
-
-const RoleOf_WorkspaceScopedUpdateOne_SetNillablePostalSublocality = RoleStep
 
 // ClearPostalSublocality clears the value of the "postal_sublocality" field.
 func (x *WorkspaceScopedUpdateOne) ClearPostalSublocality() *WorkspaceScopedUpdateOne {
@@ -2315,16 +2131,6 @@ func (x *WorkspaceScopedUpdateOne) SetPostalLocality(v string) *WorkspaceScopedU
 
 const RoleOf_WorkspaceScopedUpdateOne_SetPostalLocality = RoleStep
 
-// SetNillablePostalLocality sets the "postal_locality" field if the given value is not nil.
-func (x *WorkspaceScopedUpdateOne) SetNillablePostalLocality(v *string) *WorkspaceScopedUpdateOne {
-	if v != nil {
-		x.SetPostalLocality(*v)
-	}
-	return x
-}
-
-const RoleOf_WorkspaceScopedUpdateOne_SetNillablePostalLocality = RoleStep
-
 // ClearPostalLocality clears the value of the "postal_locality" field.
 func (x *WorkspaceScopedUpdateOne) ClearPostalLocality() *WorkspaceScopedUpdateOne {
 	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.ClearPostalLocality() })
@@ -2340,16 +2146,6 @@ func (x *WorkspaceScopedUpdateOne) SetPostalRegion(v string) *WorkspaceScopedUpd
 }
 
 const RoleOf_WorkspaceScopedUpdateOne_SetPostalRegion = RoleStep
-
-// SetNillablePostalRegion sets the "postal_region" field if the given value is not nil.
-func (x *WorkspaceScopedUpdateOne) SetNillablePostalRegion(v *string) *WorkspaceScopedUpdateOne {
-	if v != nil {
-		x.SetPostalRegion(*v)
-	}
-	return x
-}
-
-const RoleOf_WorkspaceScopedUpdateOne_SetNillablePostalRegion = RoleStep
 
 // ClearPostalRegion clears the value of the "postal_region" field.
 func (x *WorkspaceScopedUpdateOne) ClearPostalRegion() *WorkspaceScopedUpdateOne {
@@ -2367,16 +2163,6 @@ func (x *WorkspaceScopedUpdateOne) SetPostalPostalCode(v string) *WorkspaceScope
 
 const RoleOf_WorkspaceScopedUpdateOne_SetPostalPostalCode = RoleStep
 
-// SetNillablePostalPostalCode sets the "postal_postal_code" field if the given value is not nil.
-func (x *WorkspaceScopedUpdateOne) SetNillablePostalPostalCode(v *string) *WorkspaceScopedUpdateOne {
-	if v != nil {
-		x.SetPostalPostalCode(*v)
-	}
-	return x
-}
-
-const RoleOf_WorkspaceScopedUpdateOne_SetNillablePostalPostalCode = RoleStep
-
 // ClearPostalPostalCode clears the value of the "postal_postal_code" field.
 func (x *WorkspaceScopedUpdateOne) ClearPostalPostalCode() *WorkspaceScopedUpdateOne {
 	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.ClearPostalPostalCode() })
@@ -2392,16 +2178,6 @@ func (x *WorkspaceScopedUpdateOne) SetRetentionDays(v int) *WorkspaceScopedUpdat
 }
 
 const RoleOf_WorkspaceScopedUpdateOne_SetRetentionDays = RoleStep
-
-// SetNillableRetentionDays sets the "retention_days" field if the given value is not nil.
-func (x *WorkspaceScopedUpdateOne) SetNillableRetentionDays(v *int) *WorkspaceScopedUpdateOne {
-	if v != nil {
-		x.SetRetentionDays(*v)
-	}
-	return x
-}
-
-const RoleOf_WorkspaceScopedUpdateOne_SetNillableRetentionDays = RoleStep
 
 // AddRetentionDays adds value to the "retention_days" field.
 func (x *WorkspaceScopedUpdateOne) AddRetentionDays(v int) *WorkspaceScopedUpdateOne {
@@ -2427,16 +2203,6 @@ func (x *WorkspaceScopedUpdateOne) SetTimezone(v string) *WorkspaceScopedUpdateO
 
 const RoleOf_WorkspaceScopedUpdateOne_SetTimezone = RoleStep
 
-// SetNillableTimezone sets the "timezone" field if the given value is not nil.
-func (x *WorkspaceScopedUpdateOne) SetNillableTimezone(v *string) *WorkspaceScopedUpdateOne {
-	if v != nil {
-		x.SetTimezone(*v)
-	}
-	return x
-}
-
-const RoleOf_WorkspaceScopedUpdateOne_SetNillableTimezone = RoleStep
-
 // ClearTimezone clears the value of the "timezone" field.
 func (x *WorkspaceScopedUpdateOne) ClearTimezone() *WorkspaceScopedUpdateOne {
 	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.ClearTimezone() })
@@ -2452,16 +2218,6 @@ func (x *WorkspaceScopedUpdateOne) SetEngagementTrackingDefault(v trackingdecisi
 }
 
 const RoleOf_WorkspaceScopedUpdateOne_SetEngagementTrackingDefault = RoleStep
-
-// SetNillableEngagementTrackingDefault sets the "engagement_tracking_default" field if the given value is not nil.
-func (x *WorkspaceScopedUpdateOne) SetNillableEngagementTrackingDefault(v *trackingdecision.Decision) *WorkspaceScopedUpdateOne {
-	if v != nil {
-		x.SetEngagementTrackingDefault(*v)
-	}
-	return x
-}
-
-const RoleOf_WorkspaceScopedUpdateOne_SetNillableEngagementTrackingDefault = RoleStep
 
 // SetAuthoritativeOrderFeeds sets the "authoritative_order_feeds" field.
 func (x *WorkspaceScopedUpdateOne) SetAuthoritativeOrderFeeds(v []orderorigin.Rule) *WorkspaceScopedUpdateOne {
@@ -2495,16 +2251,6 @@ func (x *WorkspaceScopedUpdateOne) SetReportingCurrency(v string) *WorkspaceScop
 
 const RoleOf_WorkspaceScopedUpdateOne_SetReportingCurrency = RoleStep
 
-// SetNillableReportingCurrency sets the "reporting_currency" field if the given value is not nil.
-func (x *WorkspaceScopedUpdateOne) SetNillableReportingCurrency(v *string) *WorkspaceScopedUpdateOne {
-	if v != nil {
-		x.SetReportingCurrency(*v)
-	}
-	return x
-}
-
-const RoleOf_WorkspaceScopedUpdateOne_SetNillableReportingCurrency = RoleStep
-
 // ClearReportingCurrency clears the value of the "reporting_currency" field.
 func (x *WorkspaceScopedUpdateOne) ClearReportingCurrency() *WorkspaceScopedUpdateOne {
 	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.ClearReportingCurrency() })
@@ -2521,16 +2267,6 @@ func (x *WorkspaceScopedUpdateOne) SetAttributionWindowDays(v int) *WorkspaceSco
 
 const RoleOf_WorkspaceScopedUpdateOne_SetAttributionWindowDays = RoleStep
 
-// SetNillableAttributionWindowDays sets the "attribution_window_days" field if the given value is not nil.
-func (x *WorkspaceScopedUpdateOne) SetNillableAttributionWindowDays(v *int) *WorkspaceScopedUpdateOne {
-	if v != nil {
-		x.SetAttributionWindowDays(*v)
-	}
-	return x
-}
-
-const RoleOf_WorkspaceScopedUpdateOne_SetNillableAttributionWindowDays = RoleStep
-
 // AddAttributionWindowDays adds value to the "attribution_window_days" field.
 func (x *WorkspaceScopedUpdateOne) AddAttributionWindowDays(v int) *WorkspaceScopedUpdateOne {
 	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.AddAttributionWindowDays(v) })
@@ -2546,16 +2282,6 @@ func (x *WorkspaceScopedUpdateOne) SetAdWindowDays(v int) *WorkspaceScopedUpdate
 }
 
 const RoleOf_WorkspaceScopedUpdateOne_SetAdWindowDays = RoleStep
-
-// SetNillableAdWindowDays sets the "ad_window_days" field if the given value is not nil.
-func (x *WorkspaceScopedUpdateOne) SetNillableAdWindowDays(v *int) *WorkspaceScopedUpdateOne {
-	if v != nil {
-		x.SetAdWindowDays(*v)
-	}
-	return x
-}
-
-const RoleOf_WorkspaceScopedUpdateOne_SetNillableAdWindowDays = RoleStep
 
 // AddAdWindowDays adds value to the "ad_window_days" field.
 func (x *WorkspaceScopedUpdateOne) AddAdWindowDays(v int) *WorkspaceScopedUpdateOne {
@@ -2581,16 +2307,6 @@ func (x *WorkspaceScopedUpdateOne) SetSendCap(v int) *WorkspaceScopedUpdateOne {
 
 const RoleOf_WorkspaceScopedUpdateOne_SetSendCap = RoleStep
 
-// SetNillableSendCap sets the "send_cap" field if the given value is not nil.
-func (x *WorkspaceScopedUpdateOne) SetNillableSendCap(v *int) *WorkspaceScopedUpdateOne {
-	if v != nil {
-		x.SetSendCap(*v)
-	}
-	return x
-}
-
-const RoleOf_WorkspaceScopedUpdateOne_SetNillableSendCap = RoleStep
-
 // AddSendCap adds value to the "send_cap" field.
 func (x *WorkspaceScopedUpdateOne) AddSendCap(v int) *WorkspaceScopedUpdateOne {
 	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.AddSendCap(v) })
@@ -2615,16 +2331,6 @@ func (x *WorkspaceScopedUpdateOne) SetDomainJoinEnabled(v bool) *WorkspaceScoped
 
 const RoleOf_WorkspaceScopedUpdateOne_SetDomainJoinEnabled = RoleStep
 
-// SetNillableDomainJoinEnabled sets the "domain_join_enabled" field if the given value is not nil.
-func (x *WorkspaceScopedUpdateOne) SetNillableDomainJoinEnabled(v *bool) *WorkspaceScopedUpdateOne {
-	if v != nil {
-		x.SetDomainJoinEnabled(*v)
-	}
-	return x
-}
-
-const RoleOf_WorkspaceScopedUpdateOne_SetNillableDomainJoinEnabled = RoleStep
-
 // SetDomainJoinOpenerID sets the "domain_join_opener_id" field.
 func (x *WorkspaceScopedUpdateOne) SetDomainJoinOpenerID(v int64) *WorkspaceScopedUpdateOne {
 	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.SetDomainJoinOpenerID(v) })
@@ -2632,16 +2338,6 @@ func (x *WorkspaceScopedUpdateOne) SetDomainJoinOpenerID(v int64) *WorkspaceScop
 }
 
 const RoleOf_WorkspaceScopedUpdateOne_SetDomainJoinOpenerID = RoleStep
-
-// SetNillableDomainJoinOpenerID sets the "domain_join_opener_id" field if the given value is not nil.
-func (x *WorkspaceScopedUpdateOne) SetNillableDomainJoinOpenerID(v *int64) *WorkspaceScopedUpdateOne {
-	if v != nil {
-		x.SetDomainJoinOpenerID(*v)
-	}
-	return x
-}
-
-const RoleOf_WorkspaceScopedUpdateOne_SetNillableDomainJoinOpenerID = RoleStep
 
 // ClearDomainJoinOpenerID clears the value of the "domain_join_opener_id" field.
 func (x *WorkspaceScopedUpdateOne) ClearDomainJoinOpenerID() *WorkspaceScopedUpdateOne {
@@ -2659,16 +2355,6 @@ func (x *WorkspaceScopedUpdateOne) SetDomainJoinNotify(v bool) *WorkspaceScopedU
 
 const RoleOf_WorkspaceScopedUpdateOne_SetDomainJoinNotify = RoleStep
 
-// SetNillableDomainJoinNotify sets the "domain_join_notify" field if the given value is not nil.
-func (x *WorkspaceScopedUpdateOne) SetNillableDomainJoinNotify(v *bool) *WorkspaceScopedUpdateOne {
-	if v != nil {
-		x.SetDomainJoinNotify(*v)
-	}
-	return x
-}
-
-const RoleOf_WorkspaceScopedUpdateOne_SetNillableDomainJoinNotify = RoleStep
-
 // SetRequireTrackerConsent sets the "require_tracker_consent" field.
 func (x *WorkspaceScopedUpdateOne) SetRequireTrackerConsent(v bool) *WorkspaceScopedUpdateOne {
 	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.SetRequireTrackerConsent(v) })
@@ -2677,16 +2363,6 @@ func (x *WorkspaceScopedUpdateOne) SetRequireTrackerConsent(v bool) *WorkspaceSc
 
 const RoleOf_WorkspaceScopedUpdateOne_SetRequireTrackerConsent = RoleStep
 
-// SetNillableRequireTrackerConsent sets the "require_tracker_consent" field if the given value is not nil.
-func (x *WorkspaceScopedUpdateOne) SetNillableRequireTrackerConsent(v *bool) *WorkspaceScopedUpdateOne {
-	if v != nil {
-		x.SetRequireTrackerConsent(*v)
-	}
-	return x
-}
-
-const RoleOf_WorkspaceScopedUpdateOne_SetNillableRequireTrackerConsent = RoleStep
-
 // SetLinkIdentityEnabled sets the "link_identity_enabled" field.
 func (x *WorkspaceScopedUpdateOne) SetLinkIdentityEnabled(v bool) *WorkspaceScopedUpdateOne {
 	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.SetLinkIdentityEnabled(v) })
@@ -2694,16 +2370,6 @@ func (x *WorkspaceScopedUpdateOne) SetLinkIdentityEnabled(v bool) *WorkspaceScop
 }
 
 const RoleOf_WorkspaceScopedUpdateOne_SetLinkIdentityEnabled = RoleStep
-
-// SetNillableLinkIdentityEnabled sets the "link_identity_enabled" field if the given value is not nil.
-func (x *WorkspaceScopedUpdateOne) SetNillableLinkIdentityEnabled(v *bool) *WorkspaceScopedUpdateOne {
-	if v != nil {
-		x.SetLinkIdentityEnabled(*v)
-	}
-	return x
-}
-
-const RoleOf_WorkspaceScopedUpdateOne_SetNillableLinkIdentityEnabled = RoleStep
 
 // SetLinkIdentityHosts sets the "link_identity_hosts" field.
 func (x *WorkspaceScopedUpdateOne) SetLinkIdentityHosts(v []string) *WorkspaceScopedUpdateOne {
@@ -2745,16 +2411,6 @@ func (x *WorkspaceScopedUpdateOne) SetSecondFactorRequiredAt(v time.Time) *Works
 
 const RoleOf_WorkspaceScopedUpdateOne_SetSecondFactorRequiredAt = RoleStep
 
-// SetNillableSecondFactorRequiredAt sets the "second_factor_required_at" field if the given value is not nil.
-func (x *WorkspaceScopedUpdateOne) SetNillableSecondFactorRequiredAt(v *time.Time) *WorkspaceScopedUpdateOne {
-	if v != nil {
-		x.SetSecondFactorRequiredAt(*v)
-	}
-	return x
-}
-
-const RoleOf_WorkspaceScopedUpdateOne_SetNillableSecondFactorRequiredAt = RoleStep
-
 // ClearSecondFactorRequiredAt clears the value of the "second_factor_required_at" field.
 func (x *WorkspaceScopedUpdateOne) ClearSecondFactorRequiredAt() *WorkspaceScopedUpdateOne {
 	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.ClearSecondFactorRequiredAt() })
@@ -2772,18 +2428,6 @@ func (x *WorkspaceScopedUpdateOne) SetMarketingEmailArmedAt(v time.Time) *Worksp
 const RoleOf_WorkspaceScopedUpdateOne_SetMarketingEmailArmedAt = RoleStep
 
 const SetsState_WorkspaceScopedUpdateOne_SetMarketingEmailArmedAt = "MarketingEmailArmedAt"
-
-// SetNillableMarketingEmailArmedAt sets the "marketing_email_armed_at" field if the given value is not nil.
-func (x *WorkspaceScopedUpdateOne) SetNillableMarketingEmailArmedAt(v *time.Time) *WorkspaceScopedUpdateOne {
-	if v != nil {
-		x.SetMarketingEmailArmedAt(*v)
-	}
-	return x
-}
-
-const RoleOf_WorkspaceScopedUpdateOne_SetNillableMarketingEmailArmedAt = RoleStep
-
-const SetsState_WorkspaceScopedUpdateOne_SetNillableMarketingEmailArmedAt = "MarketingEmailArmedAt"
 
 // ClearMarketingEmailArmedAt clears the value of the "marketing_email_armed_at" field.
 func (x *WorkspaceScopedUpdateOne) ClearMarketingEmailArmedAt() *WorkspaceScopedUpdateOne {
@@ -2805,18 +2449,6 @@ const RoleOf_WorkspaceScopedUpdateOne_SetErasedAt = RoleStep
 
 const SetsState_WorkspaceScopedUpdateOne_SetErasedAt = "ErasedAt"
 
-// SetNillableErasedAt sets the "erased_at" field if the given value is not nil.
-func (x *WorkspaceScopedUpdateOne) SetNillableErasedAt(v *time.Time) *WorkspaceScopedUpdateOne {
-	if v != nil {
-		x.SetErasedAt(*v)
-	}
-	return x
-}
-
-const RoleOf_WorkspaceScopedUpdateOne_SetNillableErasedAt = RoleStep
-
-const SetsState_WorkspaceScopedUpdateOne_SetNillableErasedAt = "ErasedAt"
-
 // ClearErasedAt clears the value of the "erased_at" field.
 func (x *WorkspaceScopedUpdateOne) ClearErasedAt() *WorkspaceScopedUpdateOne {
 	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.ClearErasedAt() })
@@ -2837,18 +2469,6 @@ const RoleOf_WorkspaceScopedUpdateOne_SetSuspendedAt = RoleStep
 
 const SetsState_WorkspaceScopedUpdateOne_SetSuspendedAt = "SuspendedAt"
 
-// SetNillableSuspendedAt sets the "suspended_at" field if the given value is not nil.
-func (x *WorkspaceScopedUpdateOne) SetNillableSuspendedAt(v *time.Time) *WorkspaceScopedUpdateOne {
-	if v != nil {
-		x.SetSuspendedAt(*v)
-	}
-	return x
-}
-
-const RoleOf_WorkspaceScopedUpdateOne_SetNillableSuspendedAt = RoleStep
-
-const SetsState_WorkspaceScopedUpdateOne_SetNillableSuspendedAt = "SuspendedAt"
-
 // ClearSuspendedAt clears the value of the "suspended_at" field.
 func (x *WorkspaceScopedUpdateOne) ClearSuspendedAt() *WorkspaceScopedUpdateOne {
 	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.ClearSuspendedAt() })
@@ -2867,16 +2487,6 @@ func (x *WorkspaceScopedUpdateOne) SetSuspendedByKind(v suspensionactor.Kind) *W
 
 const RoleOf_WorkspaceScopedUpdateOne_SetSuspendedByKind = RoleStep
 
-// SetNillableSuspendedByKind sets the "suspended_by_kind" field if the given value is not nil.
-func (x *WorkspaceScopedUpdateOne) SetNillableSuspendedByKind(v *suspensionactor.Kind) *WorkspaceScopedUpdateOne {
-	if v != nil {
-		x.SetSuspendedByKind(*v)
-	}
-	return x
-}
-
-const RoleOf_WorkspaceScopedUpdateOne_SetNillableSuspendedByKind = RoleStep
-
 // ClearSuspendedByKind clears the value of the "suspended_by_kind" field.
 func (x *WorkspaceScopedUpdateOne) ClearSuspendedByKind() *WorkspaceScopedUpdateOne {
 	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.ClearSuspendedByKind() })
@@ -2892,16 +2502,6 @@ func (x *WorkspaceScopedUpdateOne) SetSuspendedByID(v string) *WorkspaceScopedUp
 }
 
 const RoleOf_WorkspaceScopedUpdateOne_SetSuspendedByID = RoleStep
-
-// SetNillableSuspendedByID sets the "suspended_by_id" field if the given value is not nil.
-func (x *WorkspaceScopedUpdateOne) SetNillableSuspendedByID(v *string) *WorkspaceScopedUpdateOne {
-	if v != nil {
-		x.SetSuspendedByID(*v)
-	}
-	return x
-}
-
-const RoleOf_WorkspaceScopedUpdateOne_SetNillableSuspendedByID = RoleStep
 
 // ClearSuspendedByID clears the value of the "suspended_by_id" field.
 func (x *WorkspaceScopedUpdateOne) ClearSuspendedByID() *WorkspaceScopedUpdateOne {
@@ -2919,16 +2519,6 @@ func (x *WorkspaceScopedUpdateOne) SetSuspensionReason(v string) *WorkspaceScope
 
 const RoleOf_WorkspaceScopedUpdateOne_SetSuspensionReason = RoleStep
 
-// SetNillableSuspensionReason sets the "suspension_reason" field if the given value is not nil.
-func (x *WorkspaceScopedUpdateOne) SetNillableSuspensionReason(v *string) *WorkspaceScopedUpdateOne {
-	if v != nil {
-		x.SetSuspensionReason(*v)
-	}
-	return x
-}
-
-const RoleOf_WorkspaceScopedUpdateOne_SetNillableSuspensionReason = RoleStep
-
 // ClearSuspensionReason clears the value of the "suspension_reason" field.
 func (x *WorkspaceScopedUpdateOne) ClearSuspensionReason() *WorkspaceScopedUpdateOne {
 	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.ClearSuspensionReason() })
@@ -2944,16 +2534,6 @@ func (x *WorkspaceScopedUpdateOne) SetClearedAt(v time.Time) *WorkspaceScopedUpd
 }
 
 const RoleOf_WorkspaceScopedUpdateOne_SetClearedAt = RoleStep
-
-// SetNillableClearedAt sets the "cleared_at" field if the given value is not nil.
-func (x *WorkspaceScopedUpdateOne) SetNillableClearedAt(v *time.Time) *WorkspaceScopedUpdateOne {
-	if v != nil {
-		x.SetClearedAt(*v)
-	}
-	return x
-}
-
-const RoleOf_WorkspaceScopedUpdateOne_SetNillableClearedAt = RoleStep
 
 // ClearClearedAt clears the value of the "cleared_at" field.
 func (x *WorkspaceScopedUpdateOne) ClearClearedAt() *WorkspaceScopedUpdateOne {
@@ -2971,16 +2551,6 @@ func (x *WorkspaceScopedUpdateOne) SetAbuseExempt(v bool) *WorkspaceScopedUpdate
 
 const RoleOf_WorkspaceScopedUpdateOne_SetAbuseExempt = RoleStep
 
-// SetNillableAbuseExempt sets the "abuse_exempt" field if the given value is not nil.
-func (x *WorkspaceScopedUpdateOne) SetNillableAbuseExempt(v *bool) *WorkspaceScopedUpdateOne {
-	if v != nil {
-		x.SetAbuseExempt(*v)
-	}
-	return x
-}
-
-const RoleOf_WorkspaceScopedUpdateOne_SetNillableAbuseExempt = RoleStep
-
 // SetOrganizationID sets the "organization_id" field.
 func (x *WorkspaceScopedUpdateOne) SetOrganizationID(v int64) *WorkspaceScopedUpdateOne {
 	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.SetOrganizationID(v) })
@@ -2988,16 +2558,6 @@ func (x *WorkspaceScopedUpdateOne) SetOrganizationID(v int64) *WorkspaceScopedUp
 }
 
 const RoleOf_WorkspaceScopedUpdateOne_SetOrganizationID = RoleStep
-
-// SetNillableOrganizationID sets the "organization_id" field if the given value is not nil.
-func (x *WorkspaceScopedUpdateOne) SetNillableOrganizationID(v *int64) *WorkspaceScopedUpdateOne {
-	if v != nil {
-		x.SetOrganizationID(*v)
-	}
-	return x
-}
-
-const RoleOf_WorkspaceScopedUpdateOne_SetNillableOrganizationID = RoleStep
 
 // ClearOrganizationID clears the value of the "organization_id" field.
 func (x *WorkspaceScopedUpdateOne) ClearOrganizationID() *WorkspaceScopedUpdateOne {

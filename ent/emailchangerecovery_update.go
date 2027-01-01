@@ -41,14 +41,6 @@ func (_u *EmailChangeRecoveryUpdate) SetExpiresAt(v time.Time) *EmailChangeRecov
 	return _u
 }
 
-// SetNillableExpiresAt sets the "expires_at" field if the given value is not nil.
-func (_u *EmailChangeRecoveryUpdate) SetNillableExpiresAt(v *time.Time) *EmailChangeRecoveryUpdate {
-	if v != nil {
-		_u.SetExpiresAt(*v)
-	}
-	return _u
-}
-
 // ClearExpiresAt clears the value of the "expires_at" field.
 func (_u *EmailChangeRecoveryUpdate) ClearExpiresAt() *EmailChangeRecoveryUpdate {
 	_u.mutation.ClearExpiresAt()
@@ -162,14 +154,6 @@ func (_u *EmailChangeRecoveryUpdateOne) SetUpdatedAt(v time.Time) *EmailChangeRe
 // SetExpiresAt sets the "expires_at" field.
 func (_u *EmailChangeRecoveryUpdateOne) SetExpiresAt(v time.Time) *EmailChangeRecoveryUpdateOne {
 	_u.mutation.SetExpiresAt(v)
-	return _u
-}
-
-// SetNillableExpiresAt sets the "expires_at" field if the given value is not nil.
-func (_u *EmailChangeRecoveryUpdateOne) SetNillableExpiresAt(v *time.Time) *EmailChangeRecoveryUpdateOne {
-	if v != nil {
-		_u.SetExpiresAt(*v)
-	}
 	return _u
 }
 

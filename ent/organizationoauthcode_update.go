@@ -44,25 +44,9 @@ func (_u *OrganizationOAuthCodeUpdate) SetExpiresAt(v time.Time) *OrganizationOA
 	return _u
 }
 
-// SetNillableExpiresAt sets the "expires_at" field if the given value is not nil.
-func (_u *OrganizationOAuthCodeUpdate) SetNillableExpiresAt(v *time.Time) *OrganizationOAuthCodeUpdate {
-	if v != nil {
-		_u.SetExpiresAt(*v)
-	}
-	return _u
-}
-
 // SetUsedAt sets the "used_at" field.
 func (_u *OrganizationOAuthCodeUpdate) SetUsedAt(v time.Time) *OrganizationOAuthCodeUpdate {
 	_u.mutation.SetUsedAt(v)
-	return _u
-}
-
-// SetNillableUsedAt sets the "used_at" field if the given value is not nil.
-func (_u *OrganizationOAuthCodeUpdate) SetNillableUsedAt(v *time.Time) *OrganizationOAuthCodeUpdate {
-	if v != nil {
-		_u.SetUsedAt(*v)
-	}
 	return _u
 }
 
@@ -78,39 +62,15 @@ func (_u *OrganizationOAuthCodeUpdate) SetClientID(v int64) *OrganizationOAuthCo
 	return _u
 }
 
-// SetNillableClientID sets the "client_id" field if the given value is not nil.
-func (_u *OrganizationOAuthCodeUpdate) SetNillableClientID(v *int64) *OrganizationOAuthCodeUpdate {
-	if v != nil {
-		_u.SetClientID(*v)
-	}
-	return _u
-}
-
 // SetOrganizationID sets the "organization_id" field.
 func (_u *OrganizationOAuthCodeUpdate) SetOrganizationID(v int64) *OrganizationOAuthCodeUpdate {
 	_u.mutation.SetOrganizationID(v)
 	return _u
 }
 
-// SetNillableOrganizationID sets the "organization_id" field if the given value is not nil.
-func (_u *OrganizationOAuthCodeUpdate) SetNillableOrganizationID(v *int64) *OrganizationOAuthCodeUpdate {
-	if v != nil {
-		_u.SetOrganizationID(*v)
-	}
-	return _u
-}
-
 // SetUserID sets the "user_id" field.
 func (_u *OrganizationOAuthCodeUpdate) SetUserID(v int64) *OrganizationOAuthCodeUpdate {
 	_u.mutation.SetUserID(v)
-	return _u
-}
-
-// SetNillableUserID sets the "user_id" field if the given value is not nil.
-func (_u *OrganizationOAuthCodeUpdate) SetNillableUserID(v *int64) *OrganizationOAuthCodeUpdate {
-	if v != nil {
-		_u.SetUserID(*v)
-	}
 	return _u
 }
 
@@ -353,25 +313,9 @@ func (_u *OrganizationOAuthCodeUpdateOne) SetExpiresAt(v time.Time) *Organizatio
 	return _u
 }
 
-// SetNillableExpiresAt sets the "expires_at" field if the given value is not nil.
-func (_u *OrganizationOAuthCodeUpdateOne) SetNillableExpiresAt(v *time.Time) *OrganizationOAuthCodeUpdateOne {
-	if v != nil {
-		_u.SetExpiresAt(*v)
-	}
-	return _u
-}
-
 // SetUsedAt sets the "used_at" field.
 func (_u *OrganizationOAuthCodeUpdateOne) SetUsedAt(v time.Time) *OrganizationOAuthCodeUpdateOne {
 	_u.mutation.SetUsedAt(v)
-	return _u
-}
-
-// SetNillableUsedAt sets the "used_at" field if the given value is not nil.
-func (_u *OrganizationOAuthCodeUpdateOne) SetNillableUsedAt(v *time.Time) *OrganizationOAuthCodeUpdateOne {
-	if v != nil {
-		_u.SetUsedAt(*v)
-	}
 	return _u
 }
 
@@ -387,39 +331,15 @@ func (_u *OrganizationOAuthCodeUpdateOne) SetClientID(v int64) *OrganizationOAut
 	return _u
 }
 
-// SetNillableClientID sets the "client_id" field if the given value is not nil.
-func (_u *OrganizationOAuthCodeUpdateOne) SetNillableClientID(v *int64) *OrganizationOAuthCodeUpdateOne {
-	if v != nil {
-		_u.SetClientID(*v)
-	}
-	return _u
-}
-
 // SetOrganizationID sets the "organization_id" field.
 func (_u *OrganizationOAuthCodeUpdateOne) SetOrganizationID(v int64) *OrganizationOAuthCodeUpdateOne {
 	_u.mutation.SetOrganizationID(v)
 	return _u
 }
 
-// SetNillableOrganizationID sets the "organization_id" field if the given value is not nil.
-func (_u *OrganizationOAuthCodeUpdateOne) SetNillableOrganizationID(v *int64) *OrganizationOAuthCodeUpdateOne {
-	if v != nil {
-		_u.SetOrganizationID(*v)
-	}
-	return _u
-}
-
 // SetUserID sets the "user_id" field.
 func (_u *OrganizationOAuthCodeUpdateOne) SetUserID(v int64) *OrganizationOAuthCodeUpdateOne {
 	_u.mutation.SetUserID(v)
-	return _u
-}
-
-// SetNillableUserID sets the "user_id" field if the given value is not nil.
-func (_u *OrganizationOAuthCodeUpdateOne) SetNillableUserID(v *int64) *OrganizationOAuthCodeUpdateOne {
-	if v != nil {
-		_u.SetUserID(*v)
-	}
 	return _u
 }
 

@@ -31,25 +31,9 @@ func (_c *OrganizationRoleCreate) SetCreatedAt(v time.Time) *OrganizationRoleCre
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *OrganizationRoleCreate) SetNillableCreatedAt(v *time.Time) *OrganizationRoleCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *OrganizationRoleCreate) SetUpdatedAt(v time.Time) *OrganizationRoleCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *OrganizationRoleCreate) SetNillableUpdatedAt(v *time.Time) *OrganizationRoleCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 

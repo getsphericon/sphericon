@@ -47,14 +47,6 @@ func (_u *AutomationUpdate) SetArchivedAt(v time.Time) *AutomationUpdate {
 	return _u
 }
 
-// SetNillableArchivedAt sets the "archived_at" field if the given value is not nil.
-func (_u *AutomationUpdate) SetNillableArchivedAt(v *time.Time) *AutomationUpdate {
-	if v != nil {
-		_u.SetArchivedAt(*v)
-	}
-	return _u
-}
-
 // ClearArchivedAt clears the value of the "archived_at" field.
 func (_u *AutomationUpdate) ClearArchivedAt() *AutomationUpdate {
 	_u.mutation.ClearArchivedAt()
@@ -67,25 +59,9 @@ func (_u *AutomationUpdate) SetActivityState(v definitionstate.ActivityState) *A
 	return _u
 }
 
-// SetNillableActivityState sets the "activity_state" field if the given value is not nil.
-func (_u *AutomationUpdate) SetNillableActivityState(v *definitionstate.ActivityState) *AutomationUpdate {
-	if v != nil {
-		_u.SetActivityState(*v)
-	}
-	return _u
-}
-
 // SetActivatedAt sets the "activated_at" field.
 func (_u *AutomationUpdate) SetActivatedAt(v time.Time) *AutomationUpdate {
 	_u.mutation.SetActivatedAt(v)
-	return _u
-}
-
-// SetNillableActivatedAt sets the "activated_at" field if the given value is not nil.
-func (_u *AutomationUpdate) SetNillableActivatedAt(v *time.Time) *AutomationUpdate {
-	if v != nil {
-		_u.SetActivatedAt(*v)
-	}
 	return _u
 }
 
@@ -102,14 +78,6 @@ func (_u *AutomationUpdate) SetRevision(v int64) *AutomationUpdate {
 	return _u
 }
 
-// SetNillableRevision sets the "revision" field if the given value is not nil.
-func (_u *AutomationUpdate) SetNillableRevision(v *int64) *AutomationUpdate {
-	if v != nil {
-		_u.SetRevision(*v)
-	}
-	return _u
-}
-
 // AddRevision adds value to the "revision" field.
 func (_u *AutomationUpdate) AddRevision(v int64) *AutomationUpdate {
 	_u.mutation.AddRevision(v)
@@ -122,25 +90,9 @@ func (_u *AutomationUpdate) SetName(v string) *AutomationUpdate {
 	return _u
 }
 
-// SetNillableName sets the "name" field if the given value is not nil.
-func (_u *AutomationUpdate) SetNillableName(v *string) *AutomationUpdate {
-	if v != nil {
-		_u.SetName(*v)
-	}
-	return _u
-}
-
 // SetTopicID sets the "topic_id" field.
 func (_u *AutomationUpdate) SetTopicID(v int64) *AutomationUpdate {
 	_u.mutation.SetTopicID(v)
-	return _u
-}
-
-// SetNillableTopicID sets the "topic_id" field if the given value is not nil.
-func (_u *AutomationUpdate) SetNillableTopicID(v *int64) *AutomationUpdate {
-	if v != nil {
-		_u.SetTopicID(*v)
-	}
 	return _u
 }
 
@@ -153,14 +105,6 @@ func (_u *AutomationUpdate) ClearTopicID() *AutomationUpdate {
 // SetPublicName sets the "public_name" field.
 func (_u *AutomationUpdate) SetPublicName(v string) *AutomationUpdate {
 	_u.mutation.SetPublicName(v)
-	return _u
-}
-
-// SetNillablePublicName sets the "public_name" field if the given value is not nil.
-func (_u *AutomationUpdate) SetNillablePublicName(v *string) *AutomationUpdate {
-	if v != nil {
-		_u.SetPublicName(*v)
-	}
 	return _u
 }
 
@@ -223,14 +167,6 @@ func (_u *AutomationUpdate) AddTemplateHolds(v ...*TemplateHold) *AutomationUpda
 // SetOccurrenceCursorID sets the "occurrence_cursor" edge to the AutomationOccurrenceCursor entity by ID.
 func (_u *AutomationUpdate) SetOccurrenceCursorID(id int64) *AutomationUpdate {
 	_u.mutation.SetOccurrenceCursorID(id)
-	return _u
-}
-
-// SetNillableOccurrenceCursorID sets the "occurrence_cursor" edge to the AutomationOccurrenceCursor entity by ID if the given value is not nil.
-func (_u *AutomationUpdate) SetNillableOccurrenceCursorID(id *int64) *AutomationUpdate {
-	if id != nil {
-		_u = _u.SetOccurrenceCursorID(*id)
-	}
 	return _u
 }
 
@@ -656,14 +592,6 @@ func (_u *AutomationUpdateOne) SetArchivedAt(v time.Time) *AutomationUpdateOne {
 	return _u
 }
 
-// SetNillableArchivedAt sets the "archived_at" field if the given value is not nil.
-func (_u *AutomationUpdateOne) SetNillableArchivedAt(v *time.Time) *AutomationUpdateOne {
-	if v != nil {
-		_u.SetArchivedAt(*v)
-	}
-	return _u
-}
-
 // ClearArchivedAt clears the value of the "archived_at" field.
 func (_u *AutomationUpdateOne) ClearArchivedAt() *AutomationUpdateOne {
 	_u.mutation.ClearArchivedAt()
@@ -676,25 +604,9 @@ func (_u *AutomationUpdateOne) SetActivityState(v definitionstate.ActivityState)
 	return _u
 }
 
-// SetNillableActivityState sets the "activity_state" field if the given value is not nil.
-func (_u *AutomationUpdateOne) SetNillableActivityState(v *definitionstate.ActivityState) *AutomationUpdateOne {
-	if v != nil {
-		_u.SetActivityState(*v)
-	}
-	return _u
-}
-
 // SetActivatedAt sets the "activated_at" field.
 func (_u *AutomationUpdateOne) SetActivatedAt(v time.Time) *AutomationUpdateOne {
 	_u.mutation.SetActivatedAt(v)
-	return _u
-}
-
-// SetNillableActivatedAt sets the "activated_at" field if the given value is not nil.
-func (_u *AutomationUpdateOne) SetNillableActivatedAt(v *time.Time) *AutomationUpdateOne {
-	if v != nil {
-		_u.SetActivatedAt(*v)
-	}
 	return _u
 }
 
@@ -711,14 +623,6 @@ func (_u *AutomationUpdateOne) SetRevision(v int64) *AutomationUpdateOne {
 	return _u
 }
 
-// SetNillableRevision sets the "revision" field if the given value is not nil.
-func (_u *AutomationUpdateOne) SetNillableRevision(v *int64) *AutomationUpdateOne {
-	if v != nil {
-		_u.SetRevision(*v)
-	}
-	return _u
-}
-
 // AddRevision adds value to the "revision" field.
 func (_u *AutomationUpdateOne) AddRevision(v int64) *AutomationUpdateOne {
 	_u.mutation.AddRevision(v)
@@ -731,25 +635,9 @@ func (_u *AutomationUpdateOne) SetName(v string) *AutomationUpdateOne {
 	return _u
 }
 
-// SetNillableName sets the "name" field if the given value is not nil.
-func (_u *AutomationUpdateOne) SetNillableName(v *string) *AutomationUpdateOne {
-	if v != nil {
-		_u.SetName(*v)
-	}
-	return _u
-}
-
 // SetTopicID sets the "topic_id" field.
 func (_u *AutomationUpdateOne) SetTopicID(v int64) *AutomationUpdateOne {
 	_u.mutation.SetTopicID(v)
-	return _u
-}
-
-// SetNillableTopicID sets the "topic_id" field if the given value is not nil.
-func (_u *AutomationUpdateOne) SetNillableTopicID(v *int64) *AutomationUpdateOne {
-	if v != nil {
-		_u.SetTopicID(*v)
-	}
 	return _u
 }
 
@@ -762,14 +650,6 @@ func (_u *AutomationUpdateOne) ClearTopicID() *AutomationUpdateOne {
 // SetPublicName sets the "public_name" field.
 func (_u *AutomationUpdateOne) SetPublicName(v string) *AutomationUpdateOne {
 	_u.mutation.SetPublicName(v)
-	return _u
-}
-
-// SetNillablePublicName sets the "public_name" field if the given value is not nil.
-func (_u *AutomationUpdateOne) SetNillablePublicName(v *string) *AutomationUpdateOne {
-	if v != nil {
-		_u.SetPublicName(*v)
-	}
 	return _u
 }
 
@@ -832,14 +712,6 @@ func (_u *AutomationUpdateOne) AddTemplateHolds(v ...*TemplateHold) *AutomationU
 // SetOccurrenceCursorID sets the "occurrence_cursor" edge to the AutomationOccurrenceCursor entity by ID.
 func (_u *AutomationUpdateOne) SetOccurrenceCursorID(id int64) *AutomationUpdateOne {
 	_u.mutation.SetOccurrenceCursorID(id)
-	return _u
-}
-
-// SetNillableOccurrenceCursorID sets the "occurrence_cursor" edge to the AutomationOccurrenceCursor entity by ID if the given value is not nil.
-func (_u *AutomationUpdateOne) SetNillableOccurrenceCursorID(id *int64) *AutomationUpdateOne {
-	if id != nil {
-		_u = _u.SetOccurrenceCursorID(*id)
-	}
 	return _u
 }
 

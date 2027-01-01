@@ -42,14 +42,6 @@ func (_u *TagUpdate) SetName(v string) *TagUpdate {
 	return _u
 }
 
-// SetNillableName sets the "name" field if the given value is not nil.
-func (_u *TagUpdate) SetNillableName(v *string) *TagUpdate {
-	if v != nil {
-		_u.SetName(*v)
-	}
-	return _u
-}
-
 // AddContactIDs adds the "contacts" edge to the Contact entity by IDs.
 func (_u *TagUpdate) AddContactIDs(ids ...int64) *TagUpdate {
 	_u.mutation.AddContactIDs(ids...)
@@ -240,14 +232,6 @@ func (_u *TagUpdateOne) SetUpdatedAt(v time.Time) *TagUpdateOne {
 // SetName sets the "name" field.
 func (_u *TagUpdateOne) SetName(v string) *TagUpdateOne {
 	_u.mutation.SetName(v)
-	return _u
-}
-
-// SetNillableName sets the "name" field if the given value is not nil.
-func (_u *TagUpdateOne) SetNillableName(v *string) *TagUpdateOne {
-	if v != nil {
-		_u.SetName(*v)
-	}
 	return _u
 }
 

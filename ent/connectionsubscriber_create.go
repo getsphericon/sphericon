@@ -30,25 +30,9 @@ func (_c *ConnectionSubscriberCreate) SetCreatedAt(v time.Time) *ConnectionSubsc
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *ConnectionSubscriberCreate) SetNillableCreatedAt(v *time.Time) *ConnectionSubscriberCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *ConnectionSubscriberCreate) SetUpdatedAt(v time.Time) *ConnectionSubscriberCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *ConnectionSubscriberCreate) SetNillableUpdatedAt(v *time.Time) *ConnectionSubscriberCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 
@@ -73,14 +57,6 @@ func (_c *ConnectionSubscriberCreate) SetEmail(v emailaddress.Address) *Connecti
 // SetRecord sets the "record" field.
 func (_c *ConnectionSubscriberCreate) SetRecord(v string) *ConnectionSubscriberCreate {
 	_c.mutation.SetRecord(v)
-	return _c
-}
-
-// SetNillableRecord sets the "record" field if the given value is not nil.
-func (_c *ConnectionSubscriberCreate) SetNillableRecord(v *string) *ConnectionSubscriberCreate {
-	if v != nil {
-		_c.SetRecord(*v)
-	}
 	return _c
 }
 

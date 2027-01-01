@@ -33,25 +33,9 @@ func (_c *BindingCreate) SetCreatedAt(v time.Time) *BindingCreate {
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *BindingCreate) SetNillableCreatedAt(v *time.Time) *BindingCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *BindingCreate) SetUpdatedAt(v time.Time) *BindingCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *BindingCreate) SetNillableUpdatedAt(v *time.Time) *BindingCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 

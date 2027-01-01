@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/kernel/optional"
+
 	"entgo.io/ent/dialect/sql"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -185,7 +187,8 @@ func leave(ctx context.Context, s *ent.Scoped, runID int64, stepID automationste
 			u.SetOutcome(automationstep.OutcomeSkipped).SetSkipReason(how.skipped)
 		case how.response != nil:
 			r := how.response
-			u.SetNillableHTTPDropped(r.dropped).SetNillableHTTPStatus(r.status)
+			optional.Set(r.dropped, u.SetHTTPDropped)
+			optional.Set(r.status, u.SetHTTPStatus)
 			if r.body != nil {
 				u.SetHTTPBody(r.body)
 			}

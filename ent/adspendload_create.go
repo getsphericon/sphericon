@@ -29,25 +29,9 @@ func (_c *AdSpendLoadCreate) SetCreatedAt(v time.Time) *AdSpendLoadCreate {
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *AdSpendLoadCreate) SetNillableCreatedAt(v *time.Time) *AdSpendLoadCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *AdSpendLoadCreate) SetUpdatedAt(v time.Time) *AdSpendLoadCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *AdSpendLoadCreate) SetNillableUpdatedAt(v *time.Time) *AdSpendLoadCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 

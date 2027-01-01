@@ -36,25 +36,9 @@ func (_c *ResultCreditCreate) SetCreatedAt(v time.Time) *ResultCreditCreate {
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *ResultCreditCreate) SetNillableCreatedAt(v *time.Time) *ResultCreditCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *ResultCreditCreate) SetUpdatedAt(v time.Time) *ResultCreditCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *ResultCreditCreate) SetNillableUpdatedAt(v *time.Time) *ResultCreditCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 

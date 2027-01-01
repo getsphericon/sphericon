@@ -41,14 +41,6 @@ func (_u *EventSourceKeyUpdate) SetExpiresAt(v time.Time) *EventSourceKeyUpdate 
 	return _u
 }
 
-// SetNillableExpiresAt sets the "expires_at" field if the given value is not nil.
-func (_u *EventSourceKeyUpdate) SetNillableExpiresAt(v *time.Time) *EventSourceKeyUpdate {
-	if v != nil {
-		_u.SetExpiresAt(*v)
-	}
-	return _u
-}
-
 // ClearExpiresAt clears the value of the "expires_at" field.
 func (_u *EventSourceKeyUpdate) ClearExpiresAt() *EventSourceKeyUpdate {
 	_u.mutation.ClearExpiresAt()
@@ -58,14 +50,6 @@ func (_u *EventSourceKeyUpdate) ClearExpiresAt() *EventSourceKeyUpdate {
 // SetLastUsedAt sets the "last_used_at" field.
 func (_u *EventSourceKeyUpdate) SetLastUsedAt(v time.Time) *EventSourceKeyUpdate {
 	_u.mutation.SetLastUsedAt(v)
-	return _u
-}
-
-// SetNillableLastUsedAt sets the "last_used_at" field if the given value is not nil.
-func (_u *EventSourceKeyUpdate) SetNillableLastUsedAt(v *time.Time) *EventSourceKeyUpdate {
-	if v != nil {
-		_u.SetLastUsedAt(*v)
-	}
 	return _u
 }
 
@@ -194,14 +178,6 @@ func (_u *EventSourceKeyUpdateOne) SetExpiresAt(v time.Time) *EventSourceKeyUpda
 	return _u
 }
 
-// SetNillableExpiresAt sets the "expires_at" field if the given value is not nil.
-func (_u *EventSourceKeyUpdateOne) SetNillableExpiresAt(v *time.Time) *EventSourceKeyUpdateOne {
-	if v != nil {
-		_u.SetExpiresAt(*v)
-	}
-	return _u
-}
-
 // ClearExpiresAt clears the value of the "expires_at" field.
 func (_u *EventSourceKeyUpdateOne) ClearExpiresAt() *EventSourceKeyUpdateOne {
 	_u.mutation.ClearExpiresAt()
@@ -211,14 +187,6 @@ func (_u *EventSourceKeyUpdateOne) ClearExpiresAt() *EventSourceKeyUpdateOne {
 // SetLastUsedAt sets the "last_used_at" field.
 func (_u *EventSourceKeyUpdateOne) SetLastUsedAt(v time.Time) *EventSourceKeyUpdateOne {
 	_u.mutation.SetLastUsedAt(v)
-	return _u
-}
-
-// SetNillableLastUsedAt sets the "last_used_at" field if the given value is not nil.
-func (_u *EventSourceKeyUpdateOne) SetNillableLastUsedAt(v *time.Time) *EventSourceKeyUpdateOne {
-	if v != nil {
-		_u.SetLastUsedAt(*v)
-	}
 	return _u
 }
 

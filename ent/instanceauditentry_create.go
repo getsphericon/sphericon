@@ -27,25 +27,9 @@ func (_c *InstanceAuditEntryCreate) SetCreatedAt(v time.Time) *InstanceAuditEntr
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *InstanceAuditEntryCreate) SetNillableCreatedAt(v *time.Time) *InstanceAuditEntryCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *InstanceAuditEntryCreate) SetUpdatedAt(v time.Time) *InstanceAuditEntryCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *InstanceAuditEntryCreate) SetNillableUpdatedAt(v *time.Time) *InstanceAuditEntryCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 

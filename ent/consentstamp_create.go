@@ -33,25 +33,9 @@ func (_c *ConsentStampCreate) SetCreatedAt(v time.Time) *ConsentStampCreate {
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *ConsentStampCreate) SetNillableCreatedAt(v *time.Time) *ConsentStampCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *ConsentStampCreate) SetUpdatedAt(v time.Time) *ConsentStampCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *ConsentStampCreate) SetNillableUpdatedAt(v *time.Time) *ConsentStampCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 

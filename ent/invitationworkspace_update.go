@@ -42,14 +42,6 @@ func (_u *InvitationWorkspaceUpdate) SetRole(v memberrole.Invited) *InvitationWo
 	return _u
 }
 
-// SetNillableRole sets the "role" field if the given value is not nil.
-func (_u *InvitationWorkspaceUpdate) SetNillableRole(v *memberrole.Invited) *InvitationWorkspaceUpdate {
-	if v != nil {
-		_u.SetRole(*v)
-	}
-	return _u
-}
-
 // Mutation returns the InvitationWorkspaceMutation object of the builder.
 func (_u *InvitationWorkspaceUpdate) Mutation() *InvitationWorkspaceMutation {
 	return _u.mutation
@@ -162,14 +154,6 @@ func (_u *InvitationWorkspaceUpdateOne) SetUpdatedAt(v time.Time) *InvitationWor
 // SetRole sets the "role" field.
 func (_u *InvitationWorkspaceUpdateOne) SetRole(v memberrole.Invited) *InvitationWorkspaceUpdateOne {
 	_u.mutation.SetRole(v)
-	return _u
-}
-
-// SetNillableRole sets the "role" field if the given value is not nil.
-func (_u *InvitationWorkspaceUpdateOne) SetNillableRole(v *memberrole.Invited) *InvitationWorkspaceUpdateOne {
-	if v != nil {
-		_u.SetRole(*v)
-	}
 	return _u
 }
 

@@ -43,25 +43,9 @@ func (_u *WarehouseFeedUpdate) SetFeedState(v warehousefeedstate.State) *Warehou
 	return _u
 }
 
-// SetNillableFeedState sets the "feed_state" field if the given value is not nil.
-func (_u *WarehouseFeedUpdate) SetNillableFeedState(v *warehousefeedstate.State) *WarehouseFeedUpdate {
-	if v != nil {
-		_u.SetFeedState(*v)
-	}
-	return _u
-}
-
 // SetLoadInterval sets the "load_interval" field.
 func (_u *WarehouseFeedUpdate) SetLoadInterval(v warehousefeedstate.Interval) *WarehouseFeedUpdate {
 	_u.mutation.SetLoadInterval(v)
-	return _u
-}
-
-// SetNillableLoadInterval sets the "load_interval" field if the given value is not nil.
-func (_u *WarehouseFeedUpdate) SetNillableLoadInterval(v *warehousefeedstate.Interval) *WarehouseFeedUpdate {
-	if v != nil {
-		_u.SetLoadInterval(*v)
-	}
 	return _u
 }
 
@@ -269,25 +253,9 @@ func (_u *WarehouseFeedUpdateOne) SetFeedState(v warehousefeedstate.State) *Ware
 	return _u
 }
 
-// SetNillableFeedState sets the "feed_state" field if the given value is not nil.
-func (_u *WarehouseFeedUpdateOne) SetNillableFeedState(v *warehousefeedstate.State) *WarehouseFeedUpdateOne {
-	if v != nil {
-		_u.SetFeedState(*v)
-	}
-	return _u
-}
-
 // SetLoadInterval sets the "load_interval" field.
 func (_u *WarehouseFeedUpdateOne) SetLoadInterval(v warehousefeedstate.Interval) *WarehouseFeedUpdateOne {
 	_u.mutation.SetLoadInterval(v)
-	return _u
-}
-
-// SetNillableLoadInterval sets the "load_interval" field if the given value is not nil.
-func (_u *WarehouseFeedUpdateOne) SetNillableLoadInterval(v *warehousefeedstate.Interval) *WarehouseFeedUpdateOne {
-	if v != nil {
-		_u.SetLoadInterval(*v)
-	}
 	return _u
 }
 

@@ -29,25 +29,9 @@ func (_c *OrganizationIdempotencyKeyCreate) SetCreatedAt(v time.Time) *Organizat
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *OrganizationIdempotencyKeyCreate) SetNillableCreatedAt(v *time.Time) *OrganizationIdempotencyKeyCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *OrganizationIdempotencyKeyCreate) SetUpdatedAt(v time.Time) *OrganizationIdempotencyKeyCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *OrganizationIdempotencyKeyCreate) SetNillableUpdatedAt(v *time.Time) *OrganizationIdempotencyKeyCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 
@@ -95,25 +79,9 @@ func (_c *OrganizationIdempotencyKeyCreate) SetGeneration(v int) *OrganizationId
 	return _c
 }
 
-// SetNillableGeneration sets the "generation" field if the given value is not nil.
-func (_c *OrganizationIdempotencyKeyCreate) SetNillableGeneration(v *int) *OrganizationIdempotencyKeyCreate {
-	if v != nil {
-		_c.SetGeneration(*v)
-	}
-	return _c
-}
-
 // SetLeasedAt sets the "leased_at" field.
 func (_c *OrganizationIdempotencyKeyCreate) SetLeasedAt(v time.Time) *OrganizationIdempotencyKeyCreate {
 	_c.mutation.SetLeasedAt(v)
-	return _c
-}
-
-// SetNillableLeasedAt sets the "leased_at" field if the given value is not nil.
-func (_c *OrganizationIdempotencyKeyCreate) SetNillableLeasedAt(v *time.Time) *OrganizationIdempotencyKeyCreate {
-	if v != nil {
-		_c.SetLeasedAt(*v)
-	}
 	return _c
 }
 

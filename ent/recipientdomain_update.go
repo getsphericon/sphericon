@@ -42,14 +42,6 @@ func (_u *RecipientDomainUpdate) SetProvider(v mailboxprovider.Provider) *Recipi
 	return _u
 }
 
-// SetNillableProvider sets the "provider" field if the given value is not nil.
-func (_u *RecipientDomainUpdate) SetNillableProvider(v *mailboxprovider.Provider) *RecipientDomainUpdate {
-	if v != nil {
-		_u.SetProvider(*v)
-	}
-	return _u
-}
-
 // ClearProvider clears the value of the "provider" field.
 func (_u *RecipientDomainUpdate) ClearProvider() *RecipientDomainUpdate {
 	_u.mutation.ClearProvider()
@@ -59,14 +51,6 @@ func (_u *RecipientDomainUpdate) ClearProvider() *RecipientDomainUpdate {
 // SetLookedUpAt sets the "looked_up_at" field.
 func (_u *RecipientDomainUpdate) SetLookedUpAt(v time.Time) *RecipientDomainUpdate {
 	_u.mutation.SetLookedUpAt(v)
-	return _u
-}
-
-// SetNillableLookedUpAt sets the "looked_up_at" field if the given value is not nil.
-func (_u *RecipientDomainUpdate) SetNillableLookedUpAt(v *time.Time) *RecipientDomainUpdate {
-	if v != nil {
-		_u.SetLookedUpAt(*v)
-	}
 	return _u
 }
 
@@ -194,14 +178,6 @@ func (_u *RecipientDomainUpdateOne) SetProvider(v mailboxprovider.Provider) *Rec
 	return _u
 }
 
-// SetNillableProvider sets the "provider" field if the given value is not nil.
-func (_u *RecipientDomainUpdateOne) SetNillableProvider(v *mailboxprovider.Provider) *RecipientDomainUpdateOne {
-	if v != nil {
-		_u.SetProvider(*v)
-	}
-	return _u
-}
-
 // ClearProvider clears the value of the "provider" field.
 func (_u *RecipientDomainUpdateOne) ClearProvider() *RecipientDomainUpdateOne {
 	_u.mutation.ClearProvider()
@@ -211,14 +187,6 @@ func (_u *RecipientDomainUpdateOne) ClearProvider() *RecipientDomainUpdateOne {
 // SetLookedUpAt sets the "looked_up_at" field.
 func (_u *RecipientDomainUpdateOne) SetLookedUpAt(v time.Time) *RecipientDomainUpdateOne {
 	_u.mutation.SetLookedUpAt(v)
-	return _u
-}
-
-// SetNillableLookedUpAt sets the "looked_up_at" field if the given value is not nil.
-func (_u *RecipientDomainUpdateOne) SetNillableLookedUpAt(v *time.Time) *RecipientDomainUpdateOne {
-	if v != nil {
-		_u.SetLookedUpAt(*v)
-	}
 	return _u
 }
 

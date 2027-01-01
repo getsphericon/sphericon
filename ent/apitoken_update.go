@@ -44,25 +44,9 @@ func (_u *APITokenUpdate) SetName(v string) *APITokenUpdate {
 	return _u
 }
 
-// SetNillableName sets the "name" field if the given value is not nil.
-func (_u *APITokenUpdate) SetNillableName(v *string) *APITokenUpdate {
-	if v != nil {
-		_u.SetName(*v)
-	}
-	return _u
-}
-
 // SetSecretHash sets the "secret_hash" field.
 func (_u *APITokenUpdate) SetSecretHash(v string) *APITokenUpdate {
 	_u.mutation.SetSecretHash(v)
-	return _u
-}
-
-// SetNillableSecretHash sets the "secret_hash" field if the given value is not nil.
-func (_u *APITokenUpdate) SetNillableSecretHash(v *string) *APITokenUpdate {
-	if v != nil {
-		_u.SetSecretHash(*v)
-	}
 	return _u
 }
 
@@ -84,14 +68,6 @@ func (_u *APITokenUpdate) SetExpiresAt(v time.Time) *APITokenUpdate {
 	return _u
 }
 
-// SetNillableExpiresAt sets the "expires_at" field if the given value is not nil.
-func (_u *APITokenUpdate) SetNillableExpiresAt(v *time.Time) *APITokenUpdate {
-	if v != nil {
-		_u.SetExpiresAt(*v)
-	}
-	return _u
-}
-
 // ClearExpiresAt clears the value of the "expires_at" field.
 func (_u *APITokenUpdate) ClearExpiresAt() *APITokenUpdate {
 	_u.mutation.ClearExpiresAt()
@@ -104,14 +80,6 @@ func (_u *APITokenUpdate) SetRevokedAt(v time.Time) *APITokenUpdate {
 	return _u
 }
 
-// SetNillableRevokedAt sets the "revoked_at" field if the given value is not nil.
-func (_u *APITokenUpdate) SetNillableRevokedAt(v *time.Time) *APITokenUpdate {
-	if v != nil {
-		_u.SetRevokedAt(*v)
-	}
-	return _u
-}
-
 // ClearRevokedAt clears the value of the "revoked_at" field.
 func (_u *APITokenUpdate) ClearRevokedAt() *APITokenUpdate {
 	_u.mutation.ClearRevokedAt()
@@ -121,14 +89,6 @@ func (_u *APITokenUpdate) ClearRevokedAt() *APITokenUpdate {
 // SetLastUsedAt sets the "last_used_at" field.
 func (_u *APITokenUpdate) SetLastUsedAt(v time.Time) *APITokenUpdate {
 	_u.mutation.SetLastUsedAt(v)
-	return _u
-}
-
-// SetNillableLastUsedAt sets the "last_used_at" field if the given value is not nil.
-func (_u *APITokenUpdate) SetNillableLastUsedAt(v *time.Time) *APITokenUpdate {
-	if v != nil {
-		_u.SetLastUsedAt(*v)
-	}
 	return _u
 }
 
@@ -446,25 +406,9 @@ func (_u *APITokenUpdateOne) SetName(v string) *APITokenUpdateOne {
 	return _u
 }
 
-// SetNillableName sets the "name" field if the given value is not nil.
-func (_u *APITokenUpdateOne) SetNillableName(v *string) *APITokenUpdateOne {
-	if v != nil {
-		_u.SetName(*v)
-	}
-	return _u
-}
-
 // SetSecretHash sets the "secret_hash" field.
 func (_u *APITokenUpdateOne) SetSecretHash(v string) *APITokenUpdateOne {
 	_u.mutation.SetSecretHash(v)
-	return _u
-}
-
-// SetNillableSecretHash sets the "secret_hash" field if the given value is not nil.
-func (_u *APITokenUpdateOne) SetNillableSecretHash(v *string) *APITokenUpdateOne {
-	if v != nil {
-		_u.SetSecretHash(*v)
-	}
 	return _u
 }
 
@@ -486,14 +430,6 @@ func (_u *APITokenUpdateOne) SetExpiresAt(v time.Time) *APITokenUpdateOne {
 	return _u
 }
 
-// SetNillableExpiresAt sets the "expires_at" field if the given value is not nil.
-func (_u *APITokenUpdateOne) SetNillableExpiresAt(v *time.Time) *APITokenUpdateOne {
-	if v != nil {
-		_u.SetExpiresAt(*v)
-	}
-	return _u
-}
-
 // ClearExpiresAt clears the value of the "expires_at" field.
 func (_u *APITokenUpdateOne) ClearExpiresAt() *APITokenUpdateOne {
 	_u.mutation.ClearExpiresAt()
@@ -506,14 +442,6 @@ func (_u *APITokenUpdateOne) SetRevokedAt(v time.Time) *APITokenUpdateOne {
 	return _u
 }
 
-// SetNillableRevokedAt sets the "revoked_at" field if the given value is not nil.
-func (_u *APITokenUpdateOne) SetNillableRevokedAt(v *time.Time) *APITokenUpdateOne {
-	if v != nil {
-		_u.SetRevokedAt(*v)
-	}
-	return _u
-}
-
 // ClearRevokedAt clears the value of the "revoked_at" field.
 func (_u *APITokenUpdateOne) ClearRevokedAt() *APITokenUpdateOne {
 	_u.mutation.ClearRevokedAt()
@@ -523,14 +451,6 @@ func (_u *APITokenUpdateOne) ClearRevokedAt() *APITokenUpdateOne {
 // SetLastUsedAt sets the "last_used_at" field.
 func (_u *APITokenUpdateOne) SetLastUsedAt(v time.Time) *APITokenUpdateOne {
 	_u.mutation.SetLastUsedAt(v)
-	return _u
-}
-
-// SetNillableLastUsedAt sets the "last_used_at" field if the given value is not nil.
-func (_u *APITokenUpdateOne) SetNillableLastUsedAt(v *time.Time) *APITokenUpdateOne {
-	if v != nil {
-		_u.SetLastUsedAt(*v)
-	}
 	return _u
 }
 

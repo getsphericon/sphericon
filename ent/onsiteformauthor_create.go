@@ -33,25 +33,9 @@ func (_c *OnsiteFormAuthorCreate) SetCreatedAt(v time.Time) *OnsiteFormAuthorCre
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *OnsiteFormAuthorCreate) SetNillableCreatedAt(v *time.Time) *OnsiteFormAuthorCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *OnsiteFormAuthorCreate) SetUpdatedAt(v time.Time) *OnsiteFormAuthorCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *OnsiteFormAuthorCreate) SetNillableUpdatedAt(v *time.Time) *OnsiteFormAuthorCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 

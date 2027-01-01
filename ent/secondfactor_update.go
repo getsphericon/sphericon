@@ -41,14 +41,6 @@ func (_u *SecondFactorUpdate) SetSecretEncrypted(v string) *SecondFactorUpdate {
 	return _u
 }
 
-// SetNillableSecretEncrypted sets the "secret_encrypted" field if the given value is not nil.
-func (_u *SecondFactorUpdate) SetNillableSecretEncrypted(v *string) *SecondFactorUpdate {
-	if v != nil {
-		_u.SetSecretEncrypted(*v)
-	}
-	return _u
-}
-
 // ClearSecretEncrypted clears the value of the "secret_encrypted" field.
 func (_u *SecondFactorUpdate) ClearSecretEncrypted() *SecondFactorUpdate {
 	_u.mutation.ClearSecretEncrypted()
@@ -59,14 +51,6 @@ func (_u *SecondFactorUpdate) ClearSecretEncrypted() *SecondFactorUpdate {
 func (_u *SecondFactorUpdate) SetGeneration(v int64) *SecondFactorUpdate {
 	_u.mutation.ResetGeneration()
 	_u.mutation.SetGeneration(v)
-	return _u
-}
-
-// SetNillableGeneration sets the "generation" field if the given value is not nil.
-func (_u *SecondFactorUpdate) SetNillableGeneration(v *int64) *SecondFactorUpdate {
-	if v != nil {
-		_u.SetGeneration(*v)
-	}
 	return _u
 }
 
@@ -82,14 +66,6 @@ func (_u *SecondFactorUpdate) SetConfirmedAt(v time.Time) *SecondFactorUpdate {
 	return _u
 }
 
-// SetNillableConfirmedAt sets the "confirmed_at" field if the given value is not nil.
-func (_u *SecondFactorUpdate) SetNillableConfirmedAt(v *time.Time) *SecondFactorUpdate {
-	if v != nil {
-		_u.SetConfirmedAt(*v)
-	}
-	return _u
-}
-
 // ClearConfirmedAt clears the value of the "confirmed_at" field.
 func (_u *SecondFactorUpdate) ClearConfirmedAt() *SecondFactorUpdate {
 	_u.mutation.ClearConfirmedAt()
@@ -100,14 +76,6 @@ func (_u *SecondFactorUpdate) ClearConfirmedAt() *SecondFactorUpdate {
 func (_u *SecondFactorUpdate) SetLastStep(v int64) *SecondFactorUpdate {
 	_u.mutation.ResetLastStep()
 	_u.mutation.SetLastStep(v)
-	return _u
-}
-
-// SetNillableLastStep sets the "last_step" field if the given value is not nil.
-func (_u *SecondFactorUpdate) SetNillableLastStep(v *int64) *SecondFactorUpdate {
-	if v != nil {
-		_u.SetLastStep(*v)
-	}
 	return _u
 }
 
@@ -250,14 +218,6 @@ func (_u *SecondFactorUpdateOne) SetSecretEncrypted(v string) *SecondFactorUpdat
 	return _u
 }
 
-// SetNillableSecretEncrypted sets the "secret_encrypted" field if the given value is not nil.
-func (_u *SecondFactorUpdateOne) SetNillableSecretEncrypted(v *string) *SecondFactorUpdateOne {
-	if v != nil {
-		_u.SetSecretEncrypted(*v)
-	}
-	return _u
-}
-
 // ClearSecretEncrypted clears the value of the "secret_encrypted" field.
 func (_u *SecondFactorUpdateOne) ClearSecretEncrypted() *SecondFactorUpdateOne {
 	_u.mutation.ClearSecretEncrypted()
@@ -268,14 +228,6 @@ func (_u *SecondFactorUpdateOne) ClearSecretEncrypted() *SecondFactorUpdateOne {
 func (_u *SecondFactorUpdateOne) SetGeneration(v int64) *SecondFactorUpdateOne {
 	_u.mutation.ResetGeneration()
 	_u.mutation.SetGeneration(v)
-	return _u
-}
-
-// SetNillableGeneration sets the "generation" field if the given value is not nil.
-func (_u *SecondFactorUpdateOne) SetNillableGeneration(v *int64) *SecondFactorUpdateOne {
-	if v != nil {
-		_u.SetGeneration(*v)
-	}
 	return _u
 }
 
@@ -291,14 +243,6 @@ func (_u *SecondFactorUpdateOne) SetConfirmedAt(v time.Time) *SecondFactorUpdate
 	return _u
 }
 
-// SetNillableConfirmedAt sets the "confirmed_at" field if the given value is not nil.
-func (_u *SecondFactorUpdateOne) SetNillableConfirmedAt(v *time.Time) *SecondFactorUpdateOne {
-	if v != nil {
-		_u.SetConfirmedAt(*v)
-	}
-	return _u
-}
-
 // ClearConfirmedAt clears the value of the "confirmed_at" field.
 func (_u *SecondFactorUpdateOne) ClearConfirmedAt() *SecondFactorUpdateOne {
 	_u.mutation.ClearConfirmedAt()
@@ -309,14 +253,6 @@ func (_u *SecondFactorUpdateOne) ClearConfirmedAt() *SecondFactorUpdateOne {
 func (_u *SecondFactorUpdateOne) SetLastStep(v int64) *SecondFactorUpdateOne {
 	_u.mutation.ResetLastStep()
 	_u.mutation.SetLastStep(v)
-	return _u
-}
-
-// SetNillableLastStep sets the "last_step" field if the given value is not nil.
-func (_u *SecondFactorUpdateOne) SetNillableLastStep(v *int64) *SecondFactorUpdateOne {
-	if v != nil {
-		_u.SetLastStep(*v)
-	}
 	return _u
 }
 

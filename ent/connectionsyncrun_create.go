@@ -29,25 +29,9 @@ func (_c *ConnectionSyncRunCreate) SetCreatedAt(v time.Time) *ConnectionSyncRunC
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *ConnectionSyncRunCreate) SetNillableCreatedAt(v *time.Time) *ConnectionSyncRunCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *ConnectionSyncRunCreate) SetUpdatedAt(v time.Time) *ConnectionSyncRunCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *ConnectionSyncRunCreate) SetNillableUpdatedAt(v *time.Time) *ConnectionSyncRunCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 
@@ -101,25 +85,9 @@ func (_c *ConnectionSyncRunCreate) SetCreated(v int64) *ConnectionSyncRunCreate 
 	return _c
 }
 
-// SetNillableCreated sets the "created" field if the given value is not nil.
-func (_c *ConnectionSyncRunCreate) SetNillableCreated(v *int64) *ConnectionSyncRunCreate {
-	if v != nil {
-		_c.SetCreated(*v)
-	}
-	return _c
-}
-
 // SetUpdated sets the "updated" field.
 func (_c *ConnectionSyncRunCreate) SetUpdated(v int64) *ConnectionSyncRunCreate {
 	_c.mutation.SetUpdated(v)
-	return _c
-}
-
-// SetNillableUpdated sets the "updated" field if the given value is not nil.
-func (_c *ConnectionSyncRunCreate) SetNillableUpdated(v *int64) *ConnectionSyncRunCreate {
-	if v != nil {
-		_c.SetUpdated(*v)
-	}
 	return _c
 }
 
@@ -129,25 +97,9 @@ func (_c *ConnectionSyncRunCreate) SetSkipped(v int64) *ConnectionSyncRunCreate 
 	return _c
 }
 
-// SetNillableSkipped sets the "skipped" field if the given value is not nil.
-func (_c *ConnectionSyncRunCreate) SetNillableSkipped(v *int64) *ConnectionSyncRunCreate {
-	if v != nil {
-		_c.SetSkipped(*v)
-	}
-	return _c
-}
-
 // SetProcessed sets the "processed" field.
 func (_c *ConnectionSyncRunCreate) SetProcessed(v int64) *ConnectionSyncRunCreate {
 	_c.mutation.SetProcessed(v)
-	return _c
-}
-
-// SetNillableProcessed sets the "processed" field if the given value is not nil.
-func (_c *ConnectionSyncRunCreate) SetNillableProcessed(v *int64) *ConnectionSyncRunCreate {
-	if v != nil {
-		_c.SetProcessed(*v)
-	}
 	return _c
 }
 

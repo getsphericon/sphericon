@@ -49,14 +49,6 @@ func (_u *InvitationUpdate) SetOrganizationID(v int64) *InvitationUpdate {
 	return _u
 }
 
-// SetNillableOrganizationID sets the "organization_id" field if the given value is not nil.
-func (_u *InvitationUpdate) SetNillableOrganizationID(v *int64) *InvitationUpdate {
-	if v != nil {
-		_u.SetOrganizationID(*v)
-	}
-	return _u
-}
-
 // ClearOrganizationID clears the value of the "organization_id" field.
 func (_u *InvitationUpdate) ClearOrganizationID() *InvitationUpdate {
 	_u.mutation.ClearOrganizationID()
@@ -69,26 +61,10 @@ func (_u *InvitationUpdate) SetSource(v invitationsource.Source) *InvitationUpda
 	return _u
 }
 
-// SetNillableSource sets the "source" field if the given value is not nil.
-func (_u *InvitationUpdate) SetNillableSource(v *invitationsource.Source) *InvitationUpdate {
-	if v != nil {
-		_u.SetSource(*v)
-	}
-	return _u
-}
-
 // SetWorkspaceID sets the "workspace_id" field.
 func (_u *InvitationUpdate) SetWorkspaceID(v int64) *InvitationUpdate {
 	_u.mutation.ResetWorkspaceID()
 	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *InvitationUpdate) SetNillableWorkspaceID(v *int64) *InvitationUpdate {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
 	return _u
 }
 
@@ -110,14 +86,6 @@ func (_u *InvitationUpdate) SetRole(v memberrole.Invited) *InvitationUpdate {
 	return _u
 }
 
-// SetNillableRole sets the "role" field if the given value is not nil.
-func (_u *InvitationUpdate) SetNillableRole(v *memberrole.Invited) *InvitationUpdate {
-	if v != nil {
-		_u.SetRole(*v)
-	}
-	return _u
-}
-
 // ClearRole clears the value of the "role" field.
 func (_u *InvitationUpdate) ClearRole() *InvitationUpdate {
 	_u.mutation.ClearRole()
@@ -127,14 +95,6 @@ func (_u *InvitationUpdate) ClearRole() *InvitationUpdate {
 // SetEmail sets the "email" field.
 func (_u *InvitationUpdate) SetEmail(v emailaddress.Address) *InvitationUpdate {
 	_u.mutation.SetEmail(v)
-	return _u
-}
-
-// SetNillableEmail sets the "email" field if the given value is not nil.
-func (_u *InvitationUpdate) SetNillableEmail(v *emailaddress.Address) *InvitationUpdate {
-	if v != nil {
-		_u.SetEmail(*v)
-	}
 	return _u
 }
 
@@ -150,25 +110,9 @@ func (_u *InvitationUpdate) SetTokenHash(v string) *InvitationUpdate {
 	return _u
 }
 
-// SetNillableTokenHash sets the "token_hash" field if the given value is not nil.
-func (_u *InvitationUpdate) SetNillableTokenHash(v *string) *InvitationUpdate {
-	if v != nil {
-		_u.SetTokenHash(*v)
-	}
-	return _u
-}
-
 // SetInvitedBy sets the "invited_by" field.
 func (_u *InvitationUpdate) SetInvitedBy(v int64) *InvitationUpdate {
 	_u.mutation.SetInvitedBy(v)
-	return _u
-}
-
-// SetNillableInvitedBy sets the "invited_by" field if the given value is not nil.
-func (_u *InvitationUpdate) SetNillableInvitedBy(v *int64) *InvitationUpdate {
-	if v != nil {
-		_u.SetInvitedBy(*v)
-	}
 	return _u
 }
 
@@ -184,14 +128,6 @@ func (_u *InvitationUpdate) SetOrganizationTokenID(v int64) *InvitationUpdate {
 	return _u
 }
 
-// SetNillableOrganizationTokenID sets the "organization_token_id" field if the given value is not nil.
-func (_u *InvitationUpdate) SetNillableOrganizationTokenID(v *int64) *InvitationUpdate {
-	if v != nil {
-		_u.SetOrganizationTokenID(*v)
-	}
-	return _u
-}
-
 // ClearOrganizationTokenID clears the value of the "organization_token_id" field.
 func (_u *InvitationUpdate) ClearOrganizationTokenID() *InvitationUpdate {
 	_u.mutation.ClearOrganizationTokenID()
@@ -204,25 +140,9 @@ func (_u *InvitationUpdate) SetExpiresAt(v time.Time) *InvitationUpdate {
 	return _u
 }
 
-// SetNillableExpiresAt sets the "expires_at" field if the given value is not nil.
-func (_u *InvitationUpdate) SetNillableExpiresAt(v *time.Time) *InvitationUpdate {
-	if v != nil {
-		_u.SetExpiresAt(*v)
-	}
-	return _u
-}
-
 // SetAcceptedAt sets the "accepted_at" field.
 func (_u *InvitationUpdate) SetAcceptedAt(v time.Time) *InvitationUpdate {
 	_u.mutation.SetAcceptedAt(v)
-	return _u
-}
-
-// SetNillableAcceptedAt sets the "accepted_at" field if the given value is not nil.
-func (_u *InvitationUpdate) SetNillableAcceptedAt(v *time.Time) *InvitationUpdate {
-	if v != nil {
-		_u.SetAcceptedAt(*v)
-	}
 	return _u
 }
 
@@ -240,14 +160,6 @@ func (_u *InvitationUpdate) SetOrganization(v *Organization) *InvitationUpdate {
 // SetInviterID sets the "inviter" edge to the User entity by ID.
 func (_u *InvitationUpdate) SetInviterID(id int64) *InvitationUpdate {
 	_u.mutation.SetInviterID(id)
-	return _u
-}
-
-// SetNillableInviterID sets the "inviter" edge to the User entity by ID if the given value is not nil.
-func (_u *InvitationUpdate) SetNillableInviterID(id *int64) *InvitationUpdate {
-	if id != nil {
-		_u = _u.SetInviterID(*id)
-	}
 	return _u
 }
 
@@ -688,14 +600,6 @@ func (_u *InvitationUpdateOne) SetOrganizationID(v int64) *InvitationUpdateOne {
 	return _u
 }
 
-// SetNillableOrganizationID sets the "organization_id" field if the given value is not nil.
-func (_u *InvitationUpdateOne) SetNillableOrganizationID(v *int64) *InvitationUpdateOne {
-	if v != nil {
-		_u.SetOrganizationID(*v)
-	}
-	return _u
-}
-
 // ClearOrganizationID clears the value of the "organization_id" field.
 func (_u *InvitationUpdateOne) ClearOrganizationID() *InvitationUpdateOne {
 	_u.mutation.ClearOrganizationID()
@@ -708,26 +612,10 @@ func (_u *InvitationUpdateOne) SetSource(v invitationsource.Source) *InvitationU
 	return _u
 }
 
-// SetNillableSource sets the "source" field if the given value is not nil.
-func (_u *InvitationUpdateOne) SetNillableSource(v *invitationsource.Source) *InvitationUpdateOne {
-	if v != nil {
-		_u.SetSource(*v)
-	}
-	return _u
-}
-
 // SetWorkspaceID sets the "workspace_id" field.
 func (_u *InvitationUpdateOne) SetWorkspaceID(v int64) *InvitationUpdateOne {
 	_u.mutation.ResetWorkspaceID()
 	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *InvitationUpdateOne) SetNillableWorkspaceID(v *int64) *InvitationUpdateOne {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
 	return _u
 }
 
@@ -749,14 +637,6 @@ func (_u *InvitationUpdateOne) SetRole(v memberrole.Invited) *InvitationUpdateOn
 	return _u
 }
 
-// SetNillableRole sets the "role" field if the given value is not nil.
-func (_u *InvitationUpdateOne) SetNillableRole(v *memberrole.Invited) *InvitationUpdateOne {
-	if v != nil {
-		_u.SetRole(*v)
-	}
-	return _u
-}
-
 // ClearRole clears the value of the "role" field.
 func (_u *InvitationUpdateOne) ClearRole() *InvitationUpdateOne {
 	_u.mutation.ClearRole()
@@ -766,14 +646,6 @@ func (_u *InvitationUpdateOne) ClearRole() *InvitationUpdateOne {
 // SetEmail sets the "email" field.
 func (_u *InvitationUpdateOne) SetEmail(v emailaddress.Address) *InvitationUpdateOne {
 	_u.mutation.SetEmail(v)
-	return _u
-}
-
-// SetNillableEmail sets the "email" field if the given value is not nil.
-func (_u *InvitationUpdateOne) SetNillableEmail(v *emailaddress.Address) *InvitationUpdateOne {
-	if v != nil {
-		_u.SetEmail(*v)
-	}
 	return _u
 }
 
@@ -789,25 +661,9 @@ func (_u *InvitationUpdateOne) SetTokenHash(v string) *InvitationUpdateOne {
 	return _u
 }
 
-// SetNillableTokenHash sets the "token_hash" field if the given value is not nil.
-func (_u *InvitationUpdateOne) SetNillableTokenHash(v *string) *InvitationUpdateOne {
-	if v != nil {
-		_u.SetTokenHash(*v)
-	}
-	return _u
-}
-
 // SetInvitedBy sets the "invited_by" field.
 func (_u *InvitationUpdateOne) SetInvitedBy(v int64) *InvitationUpdateOne {
 	_u.mutation.SetInvitedBy(v)
-	return _u
-}
-
-// SetNillableInvitedBy sets the "invited_by" field if the given value is not nil.
-func (_u *InvitationUpdateOne) SetNillableInvitedBy(v *int64) *InvitationUpdateOne {
-	if v != nil {
-		_u.SetInvitedBy(*v)
-	}
 	return _u
 }
 
@@ -823,14 +679,6 @@ func (_u *InvitationUpdateOne) SetOrganizationTokenID(v int64) *InvitationUpdate
 	return _u
 }
 
-// SetNillableOrganizationTokenID sets the "organization_token_id" field if the given value is not nil.
-func (_u *InvitationUpdateOne) SetNillableOrganizationTokenID(v *int64) *InvitationUpdateOne {
-	if v != nil {
-		_u.SetOrganizationTokenID(*v)
-	}
-	return _u
-}
-
 // ClearOrganizationTokenID clears the value of the "organization_token_id" field.
 func (_u *InvitationUpdateOne) ClearOrganizationTokenID() *InvitationUpdateOne {
 	_u.mutation.ClearOrganizationTokenID()
@@ -843,25 +691,9 @@ func (_u *InvitationUpdateOne) SetExpiresAt(v time.Time) *InvitationUpdateOne {
 	return _u
 }
 
-// SetNillableExpiresAt sets the "expires_at" field if the given value is not nil.
-func (_u *InvitationUpdateOne) SetNillableExpiresAt(v *time.Time) *InvitationUpdateOne {
-	if v != nil {
-		_u.SetExpiresAt(*v)
-	}
-	return _u
-}
-
 // SetAcceptedAt sets the "accepted_at" field.
 func (_u *InvitationUpdateOne) SetAcceptedAt(v time.Time) *InvitationUpdateOne {
 	_u.mutation.SetAcceptedAt(v)
-	return _u
-}
-
-// SetNillableAcceptedAt sets the "accepted_at" field if the given value is not nil.
-func (_u *InvitationUpdateOne) SetNillableAcceptedAt(v *time.Time) *InvitationUpdateOne {
-	if v != nil {
-		_u.SetAcceptedAt(*v)
-	}
 	return _u
 }
 
@@ -879,14 +711,6 @@ func (_u *InvitationUpdateOne) SetOrganization(v *Organization) *InvitationUpdat
 // SetInviterID sets the "inviter" edge to the User entity by ID.
 func (_u *InvitationUpdateOne) SetInviterID(id int64) *InvitationUpdateOne {
 	_u.mutation.SetInviterID(id)
-	return _u
-}
-
-// SetNillableInviterID sets the "inviter" edge to the User entity by ID if the given value is not nil.
-func (_u *InvitationUpdateOne) SetNillableInviterID(id *int64) *InvitationUpdateOne {
-	if id != nil {
-		_u = _u.SetInviterID(*id)
-	}
 	return _u
 }
 

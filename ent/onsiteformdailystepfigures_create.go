@@ -32,25 +32,9 @@ func (_c *OnsiteFormDailyStepFiguresCreate) SetCreatedAt(v time.Time) *OnsiteFor
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *OnsiteFormDailyStepFiguresCreate) SetNillableCreatedAt(v *time.Time) *OnsiteFormDailyStepFiguresCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *OnsiteFormDailyStepFiguresCreate) SetUpdatedAt(v time.Time) *OnsiteFormDailyStepFiguresCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *OnsiteFormDailyStepFiguresCreate) SetNillableUpdatedAt(v *time.Time) *OnsiteFormDailyStepFiguresCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 

@@ -27,25 +27,9 @@ func (_c *JoinDomainCreate) SetCreatedAt(v time.Time) *JoinDomainCreate {
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *JoinDomainCreate) SetNillableCreatedAt(v *time.Time) *JoinDomainCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *JoinDomainCreate) SetUpdatedAt(v time.Time) *JoinDomainCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *JoinDomainCreate) SetNillableUpdatedAt(v *time.Time) *JoinDomainCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 

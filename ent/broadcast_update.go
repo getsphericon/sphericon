@@ -53,14 +53,6 @@ func (_u *BroadcastUpdate) SetArchivedAt(v time.Time) *BroadcastUpdate {
 	return _u
 }
 
-// SetNillableArchivedAt sets the "archived_at" field if the given value is not nil.
-func (_u *BroadcastUpdate) SetNillableArchivedAt(v *time.Time) *BroadcastUpdate {
-	if v != nil {
-		_u.SetArchivedAt(*v)
-	}
-	return _u
-}
-
 // ClearArchivedAt clears the value of the "archived_at" field.
 func (_u *BroadcastUpdate) ClearArchivedAt() *BroadcastUpdate {
 	_u.mutation.ClearArchivedAt()
@@ -71,14 +63,6 @@ func (_u *BroadcastUpdate) ClearArchivedAt() *BroadcastUpdate {
 func (_u *BroadcastUpdate) SetRevision(v int64) *BroadcastUpdate {
 	_u.mutation.ResetRevision()
 	_u.mutation.SetRevision(v)
-	return _u
-}
-
-// SetNillableRevision sets the "revision" field if the given value is not nil.
-func (_u *BroadcastUpdate) SetNillableRevision(v *int64) *BroadcastUpdate {
-	if v != nil {
-		_u.SetRevision(*v)
-	}
 	return _u
 }
 
@@ -94,25 +78,9 @@ func (_u *BroadcastUpdate) SetName(v string) *BroadcastUpdate {
 	return _u
 }
 
-// SetNillableName sets the "name" field if the given value is not nil.
-func (_u *BroadcastUpdate) SetNillableName(v *string) *BroadcastUpdate {
-	if v != nil {
-		_u.SetName(*v)
-	}
-	return _u
-}
-
 // SetFromEmail sets the "from_email" field.
 func (_u *BroadcastUpdate) SetFromEmail(v emailaddress.Address) *BroadcastUpdate {
 	_u.mutation.SetFromEmail(v)
-	return _u
-}
-
-// SetNillableFromEmail sets the "from_email" field if the given value is not nil.
-func (_u *BroadcastUpdate) SetNillableFromEmail(v *emailaddress.Address) *BroadcastUpdate {
-	if v != nil {
-		_u.SetFromEmail(*v)
-	}
 	return _u
 }
 
@@ -128,14 +96,6 @@ func (_u *BroadcastUpdate) SetSegmentID(v int64) *BroadcastUpdate {
 	return _u
 }
 
-// SetNillableSegmentID sets the "segment_id" field if the given value is not nil.
-func (_u *BroadcastUpdate) SetNillableSegmentID(v *int64) *BroadcastUpdate {
-	if v != nil {
-		_u.SetSegmentID(*v)
-	}
-	return _u
-}
-
 // ClearSegmentID clears the value of the "segment_id" field.
 func (_u *BroadcastUpdate) ClearSegmentID() *BroadcastUpdate {
 	_u.mutation.ClearSegmentID()
@@ -145,14 +105,6 @@ func (_u *BroadcastUpdate) ClearSegmentID() *BroadcastUpdate {
 // SetTopicID sets the "topic_id" field.
 func (_u *BroadcastUpdate) SetTopicID(v int64) *BroadcastUpdate {
 	_u.mutation.SetTopicID(v)
-	return _u
-}
-
-// SetNillableTopicID sets the "topic_id" field if the given value is not nil.
-func (_u *BroadcastUpdate) SetNillableTopicID(v *int64) *BroadcastUpdate {
-	if v != nil {
-		_u.SetTopicID(*v)
-	}
 	return _u
 }
 
@@ -166,14 +118,6 @@ func (_u *BroadcastUpdate) ClearTopicID() *BroadcastUpdate {
 func (_u *BroadcastUpdate) SetSegmentVersion(v int64) *BroadcastUpdate {
 	_u.mutation.ResetSegmentVersion()
 	_u.mutation.SetSegmentVersion(v)
-	return _u
-}
-
-// SetNillableSegmentVersion sets the "segment_version" field if the given value is not nil.
-func (_u *BroadcastUpdate) SetNillableSegmentVersion(v *int64) *BroadcastUpdate {
-	if v != nil {
-		_u.SetSegmentVersion(*v)
-	}
 	return _u
 }
 
@@ -195,14 +139,6 @@ func (_u *BroadcastUpdate) SetIntegrationID(v int64) *BroadcastUpdate {
 	return _u
 }
 
-// SetNillableIntegrationID sets the "integration_id" field if the given value is not nil.
-func (_u *BroadcastUpdate) SetNillableIntegrationID(v *int64) *BroadcastUpdate {
-	if v != nil {
-		_u.SetIntegrationID(*v)
-	}
-	return _u
-}
-
 // ClearIntegrationID clears the value of the "integration_id" field.
 func (_u *BroadcastUpdate) ClearIntegrationID() *BroadcastUpdate {
 	_u.mutation.ClearIntegrationID()
@@ -213,14 +149,6 @@ func (_u *BroadcastUpdate) ClearIntegrationID() *BroadcastUpdate {
 func (_u *BroadcastUpdate) SetTestShare(v int) *BroadcastUpdate {
 	_u.mutation.ResetTestShare()
 	_u.mutation.SetTestShare(v)
-	return _u
-}
-
-// SetNillableTestShare sets the "test_share" field if the given value is not nil.
-func (_u *BroadcastUpdate) SetNillableTestShare(v *int) *BroadcastUpdate {
-	if v != nil {
-		_u.SetTestShare(*v)
-	}
 	return _u
 }
 
@@ -242,14 +170,6 @@ func (_u *BroadcastUpdate) SetWinnerMetric(v winnermetric.Metric) *BroadcastUpda
 	return _u
 }
 
-// SetNillableWinnerMetric sets the "winner_metric" field if the given value is not nil.
-func (_u *BroadcastUpdate) SetNillableWinnerMetric(v *winnermetric.Metric) *BroadcastUpdate {
-	if v != nil {
-		_u.SetWinnerMetric(*v)
-	}
-	return _u
-}
-
 // ClearWinnerMetric clears the value of the "winner_metric" field.
 func (_u *BroadcastUpdate) ClearWinnerMetric() *BroadcastUpdate {
 	_u.mutation.ClearWinnerMetric()
@@ -260,14 +180,6 @@ func (_u *BroadcastUpdate) ClearWinnerMetric() *BroadcastUpdate {
 func (_u *BroadcastUpdate) SetTestDuration(v int) *BroadcastUpdate {
 	_u.mutation.ResetTestDuration()
 	_u.mutation.SetTestDuration(v)
-	return _u
-}
-
-// SetNillableTestDuration sets the "test_duration" field if the given value is not nil.
-func (_u *BroadcastUpdate) SetNillableTestDuration(v *int) *BroadcastUpdate {
-	if v != nil {
-		_u.SetTestDuration(*v)
-	}
 	return _u
 }
 
@@ -289,14 +201,6 @@ func (_u *BroadcastUpdate) SetTestEndsAt(v time.Time) *BroadcastUpdate {
 	return _u
 }
 
-// SetNillableTestEndsAt sets the "test_ends_at" field if the given value is not nil.
-func (_u *BroadcastUpdate) SetNillableTestEndsAt(v *time.Time) *BroadcastUpdate {
-	if v != nil {
-		_u.SetTestEndsAt(*v)
-	}
-	return _u
-}
-
 // ClearTestEndsAt clears the value of the "test_ends_at" field.
 func (_u *BroadcastUpdate) ClearTestEndsAt() *BroadcastUpdate {
 	_u.mutation.ClearTestEndsAt()
@@ -306,14 +210,6 @@ func (_u *BroadcastUpdate) ClearTestEndsAt() *BroadcastUpdate {
 // SetWinnerVerdict sets the "winner_verdict" field.
 func (_u *BroadcastUpdate) SetWinnerVerdict(v winnerverdict.Verdict) *BroadcastUpdate {
 	_u.mutation.SetWinnerVerdict(v)
-	return _u
-}
-
-// SetNillableWinnerVerdict sets the "winner_verdict" field if the given value is not nil.
-func (_u *BroadcastUpdate) SetNillableWinnerVerdict(v *winnerverdict.Verdict) *BroadcastUpdate {
-	if v != nil {
-		_u.SetWinnerVerdict(*v)
-	}
 	return _u
 }
 
@@ -329,25 +225,9 @@ func (_u *BroadcastUpdate) SetSendState(v sendstate.State) *BroadcastUpdate {
 	return _u
 }
 
-// SetNillableSendState sets the "send_state" field if the given value is not nil.
-func (_u *BroadcastUpdate) SetNillableSendState(v *sendstate.State) *BroadcastUpdate {
-	if v != nil {
-		_u.SetSendState(*v)
-	}
-	return _u
-}
-
 // SetScheduledAt sets the "scheduled_at" field.
 func (_u *BroadcastUpdate) SetScheduledAt(v time.Time) *BroadcastUpdate {
 	_u.mutation.SetScheduledAt(v)
-	return _u
-}
-
-// SetNillableScheduledAt sets the "scheduled_at" field if the given value is not nil.
-func (_u *BroadcastUpdate) SetNillableScheduledAt(v *time.Time) *BroadcastUpdate {
-	if v != nil {
-		_u.SetScheduledAt(*v)
-	}
 	return _u
 }
 
@@ -363,14 +243,6 @@ func (_u *BroadcastUpdate) SetLocalDate(v time.Time) *BroadcastUpdate {
 	return _u
 }
 
-// SetNillableLocalDate sets the "local_date" field if the given value is not nil.
-func (_u *BroadcastUpdate) SetNillableLocalDate(v *time.Time) *BroadcastUpdate {
-	if v != nil {
-		_u.SetLocalDate(*v)
-	}
-	return _u
-}
-
 // ClearLocalDate clears the value of the "local_date" field.
 func (_u *BroadcastUpdate) ClearLocalDate() *BroadcastUpdate {
 	_u.mutation.ClearLocalDate()
@@ -380,14 +252,6 @@ func (_u *BroadcastUpdate) ClearLocalDate() *BroadcastUpdate {
 // SetLocalTime sets the "local_time" field.
 func (_u *BroadcastUpdate) SetLocalTime(v string) *BroadcastUpdate {
 	_u.mutation.SetLocalTime(v)
-	return _u
-}
-
-// SetNillableLocalTime sets the "local_time" field if the given value is not nil.
-func (_u *BroadcastUpdate) SetNillableLocalTime(v *string) *BroadcastUpdate {
-	if v != nil {
-		_u.SetLocalTime(*v)
-	}
 	return _u
 }
 
@@ -403,14 +267,6 @@ func (_u *BroadcastUpdate) SetSendingStartedAt(v time.Time) *BroadcastUpdate {
 	return _u
 }
 
-// SetNillableSendingStartedAt sets the "sending_started_at" field if the given value is not nil.
-func (_u *BroadcastUpdate) SetNillableSendingStartedAt(v *time.Time) *BroadcastUpdate {
-	if v != nil {
-		_u.SetSendingStartedAt(*v)
-	}
-	return _u
-}
-
 // ClearSendingStartedAt clears the value of the "sending_started_at" field.
 func (_u *BroadcastUpdate) ClearSendingStartedAt() *BroadcastUpdate {
 	_u.mutation.ClearSendingStartedAt()
@@ -420,14 +276,6 @@ func (_u *BroadcastUpdate) ClearSendingStartedAt() *BroadcastUpdate {
 // SetSentAt sets the "sent_at" field.
 func (_u *BroadcastUpdate) SetSentAt(v time.Time) *BroadcastUpdate {
 	_u.mutation.SetSentAt(v)
-	return _u
-}
-
-// SetNillableSentAt sets the "sent_at" field if the given value is not nil.
-func (_u *BroadcastUpdate) SetNillableSentAt(v *time.Time) *BroadcastUpdate {
-	if v != nil {
-		_u.SetSentAt(*v)
-	}
 	return _u
 }
 
@@ -443,14 +291,6 @@ func (_u *BroadcastUpdate) SetFailedAt(v time.Time) *BroadcastUpdate {
 	return _u
 }
 
-// SetNillableFailedAt sets the "failed_at" field if the given value is not nil.
-func (_u *BroadcastUpdate) SetNillableFailedAt(v *time.Time) *BroadcastUpdate {
-	if v != nil {
-		_u.SetFailedAt(*v)
-	}
-	return _u
-}
-
 // ClearFailedAt clears the value of the "failed_at" field.
 func (_u *BroadcastUpdate) ClearFailedAt() *BroadcastUpdate {
 	_u.mutation.ClearFailedAt()
@@ -460,14 +300,6 @@ func (_u *BroadcastUpdate) ClearFailedAt() *BroadcastUpdate {
 // SetCancelledAt sets the "cancelled_at" field.
 func (_u *BroadcastUpdate) SetCancelledAt(v time.Time) *BroadcastUpdate {
 	_u.mutation.SetCancelledAt(v)
-	return _u
-}
-
-// SetNillableCancelledAt sets the "cancelled_at" field if the given value is not nil.
-func (_u *BroadcastUpdate) SetNillableCancelledAt(v *time.Time) *BroadcastUpdate {
-	if v != nil {
-		_u.SetCancelledAt(*v)
-	}
 	return _u
 }
 
@@ -483,14 +315,6 @@ func (_u *BroadcastUpdate) SetHoldReason(v holdreason.Reason) *BroadcastUpdate {
 	return _u
 }
 
-// SetNillableHoldReason sets the "hold_reason" field if the given value is not nil.
-func (_u *BroadcastUpdate) SetNillableHoldReason(v *holdreason.Reason) *BroadcastUpdate {
-	if v != nil {
-		_u.SetHoldReason(*v)
-	}
-	return _u
-}
-
 // ClearHoldReason clears the value of the "hold_reason" field.
 func (_u *BroadcastUpdate) ClearHoldReason() *BroadcastUpdate {
 	_u.mutation.ClearHoldReason()
@@ -500,14 +324,6 @@ func (_u *BroadcastUpdate) ClearHoldReason() *BroadcastUpdate {
 // SetBounceHeldAt sets the "bounce_held_at" field.
 func (_u *BroadcastUpdate) SetBounceHeldAt(v time.Time) *BroadcastUpdate {
 	_u.mutation.SetBounceHeldAt(v)
-	return _u
-}
-
-// SetNillableBounceHeldAt sets the "bounce_held_at" field if the given value is not nil.
-func (_u *BroadcastUpdate) SetNillableBounceHeldAt(v *time.Time) *BroadcastUpdate {
-	if v != nil {
-		_u.SetBounceHeldAt(*v)
-	}
 	return _u
 }
 
@@ -523,14 +339,6 @@ func (_u *BroadcastUpdate) SetBouncesAcceptedAt(v time.Time) *BroadcastUpdate {
 	return _u
 }
 
-// SetNillableBouncesAcceptedAt sets the "bounces_accepted_at" field if the given value is not nil.
-func (_u *BroadcastUpdate) SetNillableBouncesAcceptedAt(v *time.Time) *BroadcastUpdate {
-	if v != nil {
-		_u.SetBouncesAcceptedAt(*v)
-	}
-	return _u
-}
-
 // ClearBouncesAcceptedAt clears the value of the "bounces_accepted_at" field.
 func (_u *BroadcastUpdate) ClearBouncesAcceptedAt() *BroadcastUpdate {
 	_u.mutation.ClearBouncesAcceptedAt()
@@ -540,14 +348,6 @@ func (_u *BroadcastUpdate) ClearBouncesAcceptedAt() *BroadcastUpdate {
 // SetBouncesAcceptedBy sets the "bounces_accepted_by" field.
 func (_u *BroadcastUpdate) SetBouncesAcceptedBy(v int64) *BroadcastUpdate {
 	_u.mutation.SetBouncesAcceptedBy(v)
-	return _u
-}
-
-// SetNillableBouncesAcceptedBy sets the "bounces_accepted_by" field if the given value is not nil.
-func (_u *BroadcastUpdate) SetNillableBouncesAcceptedBy(v *int64) *BroadcastUpdate {
-	if v != nil {
-		_u.SetBouncesAcceptedBy(*v)
-	}
 	return _u
 }
 
@@ -563,14 +363,6 @@ func (_u *BroadcastUpdate) SetContentHeldAt(v time.Time) *BroadcastUpdate {
 	return _u
 }
 
-// SetNillableContentHeldAt sets the "content_held_at" field if the given value is not nil.
-func (_u *BroadcastUpdate) SetNillableContentHeldAt(v *time.Time) *BroadcastUpdate {
-	if v != nil {
-		_u.SetContentHeldAt(*v)
-	}
-	return _u
-}
-
 // ClearContentHeldAt clears the value of the "content_held_at" field.
 func (_u *BroadcastUpdate) ClearContentHeldAt() *BroadcastUpdate {
 	_u.mutation.ClearContentHeldAt()
@@ -580,14 +372,6 @@ func (_u *BroadcastUpdate) ClearContentHeldAt() *BroadcastUpdate {
 // SetContentAcceptedAt sets the "content_accepted_at" field.
 func (_u *BroadcastUpdate) SetContentAcceptedAt(v time.Time) *BroadcastUpdate {
 	_u.mutation.SetContentAcceptedAt(v)
-	return _u
-}
-
-// SetNillableContentAcceptedAt sets the "content_accepted_at" field if the given value is not nil.
-func (_u *BroadcastUpdate) SetNillableContentAcceptedAt(v *time.Time) *BroadcastUpdate {
-	if v != nil {
-		_u.SetContentAcceptedAt(*v)
-	}
 	return _u
 }
 
@@ -603,14 +387,6 @@ func (_u *BroadcastUpdate) SetLastScheduledAt(v time.Time) *BroadcastUpdate {
 	return _u
 }
 
-// SetNillableLastScheduledAt sets the "last_scheduled_at" field if the given value is not nil.
-func (_u *BroadcastUpdate) SetNillableLastScheduledAt(v *time.Time) *BroadcastUpdate {
-	if v != nil {
-		_u.SetLastScheduledAt(*v)
-	}
-	return _u
-}
-
 // ClearLastScheduledAt clears the value of the "last_scheduled_at" field.
 func (_u *BroadcastUpdate) ClearLastScheduledAt() *BroadcastUpdate {
 	_u.mutation.ClearLastScheduledAt()
@@ -623,14 +399,6 @@ func (_u *BroadcastUpdate) SetFirstDueAt(v time.Time) *BroadcastUpdate {
 	return _u
 }
 
-// SetNillableFirstDueAt sets the "first_due_at" field if the given value is not nil.
-func (_u *BroadcastUpdate) SetNillableFirstDueAt(v *time.Time) *BroadcastUpdate {
-	if v != nil {
-		_u.SetFirstDueAt(*v)
-	}
-	return _u
-}
-
 // ClearFirstDueAt clears the value of the "first_due_at" field.
 func (_u *BroadcastUpdate) ClearFirstDueAt() *BroadcastUpdate {
 	_u.mutation.ClearFirstDueAt()
@@ -640,14 +408,6 @@ func (_u *BroadcastUpdate) ClearFirstDueAt() *BroadcastUpdate {
 // SetLastDueAt sets the "last_due_at" field.
 func (_u *BroadcastUpdate) SetLastDueAt(v time.Time) *BroadcastUpdate {
 	_u.mutation.SetLastDueAt(v)
-	return _u
-}
-
-// SetNillableLastDueAt sets the "last_due_at" field if the given value is not nil.
-func (_u *BroadcastUpdate) SetNillableLastDueAt(v *time.Time) *BroadcastUpdate {
-	if v != nil {
-		_u.SetLastDueAt(*v)
-	}
 	return _u
 }
 
@@ -720,14 +480,6 @@ func (_u *BroadcastUpdate) SetTopic(v *Topic) *BroadcastUpdate {
 // SetBouncesAccepterID sets the "bounces_accepter" edge to the User entity by ID.
 func (_u *BroadcastUpdate) SetBouncesAccepterID(id int64) *BroadcastUpdate {
 	_u.mutation.SetBouncesAccepterID(id)
-	return _u
-}
-
-// SetNillableBouncesAccepterID sets the "bounces_accepter" edge to the User entity by ID if the given value is not nil.
-func (_u *BroadcastUpdate) SetNillableBouncesAccepterID(id *int64) *BroadcastUpdate {
-	if id != nil {
-		_u = _u.SetBouncesAccepterID(*id)
-	}
 	return _u
 }
 
@@ -1372,14 +1124,6 @@ func (_u *BroadcastUpdateOne) SetArchivedAt(v time.Time) *BroadcastUpdateOne {
 	return _u
 }
 
-// SetNillableArchivedAt sets the "archived_at" field if the given value is not nil.
-func (_u *BroadcastUpdateOne) SetNillableArchivedAt(v *time.Time) *BroadcastUpdateOne {
-	if v != nil {
-		_u.SetArchivedAt(*v)
-	}
-	return _u
-}
-
 // ClearArchivedAt clears the value of the "archived_at" field.
 func (_u *BroadcastUpdateOne) ClearArchivedAt() *BroadcastUpdateOne {
 	_u.mutation.ClearArchivedAt()
@@ -1390,14 +1134,6 @@ func (_u *BroadcastUpdateOne) ClearArchivedAt() *BroadcastUpdateOne {
 func (_u *BroadcastUpdateOne) SetRevision(v int64) *BroadcastUpdateOne {
 	_u.mutation.ResetRevision()
 	_u.mutation.SetRevision(v)
-	return _u
-}
-
-// SetNillableRevision sets the "revision" field if the given value is not nil.
-func (_u *BroadcastUpdateOne) SetNillableRevision(v *int64) *BroadcastUpdateOne {
-	if v != nil {
-		_u.SetRevision(*v)
-	}
 	return _u
 }
 
@@ -1413,25 +1149,9 @@ func (_u *BroadcastUpdateOne) SetName(v string) *BroadcastUpdateOne {
 	return _u
 }
 
-// SetNillableName sets the "name" field if the given value is not nil.
-func (_u *BroadcastUpdateOne) SetNillableName(v *string) *BroadcastUpdateOne {
-	if v != nil {
-		_u.SetName(*v)
-	}
-	return _u
-}
-
 // SetFromEmail sets the "from_email" field.
 func (_u *BroadcastUpdateOne) SetFromEmail(v emailaddress.Address) *BroadcastUpdateOne {
 	_u.mutation.SetFromEmail(v)
-	return _u
-}
-
-// SetNillableFromEmail sets the "from_email" field if the given value is not nil.
-func (_u *BroadcastUpdateOne) SetNillableFromEmail(v *emailaddress.Address) *BroadcastUpdateOne {
-	if v != nil {
-		_u.SetFromEmail(*v)
-	}
 	return _u
 }
 
@@ -1447,14 +1167,6 @@ func (_u *BroadcastUpdateOne) SetSegmentID(v int64) *BroadcastUpdateOne {
 	return _u
 }
 
-// SetNillableSegmentID sets the "segment_id" field if the given value is not nil.
-func (_u *BroadcastUpdateOne) SetNillableSegmentID(v *int64) *BroadcastUpdateOne {
-	if v != nil {
-		_u.SetSegmentID(*v)
-	}
-	return _u
-}
-
 // ClearSegmentID clears the value of the "segment_id" field.
 func (_u *BroadcastUpdateOne) ClearSegmentID() *BroadcastUpdateOne {
 	_u.mutation.ClearSegmentID()
@@ -1464,14 +1176,6 @@ func (_u *BroadcastUpdateOne) ClearSegmentID() *BroadcastUpdateOne {
 // SetTopicID sets the "topic_id" field.
 func (_u *BroadcastUpdateOne) SetTopicID(v int64) *BroadcastUpdateOne {
 	_u.mutation.SetTopicID(v)
-	return _u
-}
-
-// SetNillableTopicID sets the "topic_id" field if the given value is not nil.
-func (_u *BroadcastUpdateOne) SetNillableTopicID(v *int64) *BroadcastUpdateOne {
-	if v != nil {
-		_u.SetTopicID(*v)
-	}
 	return _u
 }
 
@@ -1485,14 +1189,6 @@ func (_u *BroadcastUpdateOne) ClearTopicID() *BroadcastUpdateOne {
 func (_u *BroadcastUpdateOne) SetSegmentVersion(v int64) *BroadcastUpdateOne {
 	_u.mutation.ResetSegmentVersion()
 	_u.mutation.SetSegmentVersion(v)
-	return _u
-}
-
-// SetNillableSegmentVersion sets the "segment_version" field if the given value is not nil.
-func (_u *BroadcastUpdateOne) SetNillableSegmentVersion(v *int64) *BroadcastUpdateOne {
-	if v != nil {
-		_u.SetSegmentVersion(*v)
-	}
 	return _u
 }
 
@@ -1514,14 +1210,6 @@ func (_u *BroadcastUpdateOne) SetIntegrationID(v int64) *BroadcastUpdateOne {
 	return _u
 }
 
-// SetNillableIntegrationID sets the "integration_id" field if the given value is not nil.
-func (_u *BroadcastUpdateOne) SetNillableIntegrationID(v *int64) *BroadcastUpdateOne {
-	if v != nil {
-		_u.SetIntegrationID(*v)
-	}
-	return _u
-}
-
 // ClearIntegrationID clears the value of the "integration_id" field.
 func (_u *BroadcastUpdateOne) ClearIntegrationID() *BroadcastUpdateOne {
 	_u.mutation.ClearIntegrationID()
@@ -1532,14 +1220,6 @@ func (_u *BroadcastUpdateOne) ClearIntegrationID() *BroadcastUpdateOne {
 func (_u *BroadcastUpdateOne) SetTestShare(v int) *BroadcastUpdateOne {
 	_u.mutation.ResetTestShare()
 	_u.mutation.SetTestShare(v)
-	return _u
-}
-
-// SetNillableTestShare sets the "test_share" field if the given value is not nil.
-func (_u *BroadcastUpdateOne) SetNillableTestShare(v *int) *BroadcastUpdateOne {
-	if v != nil {
-		_u.SetTestShare(*v)
-	}
 	return _u
 }
 
@@ -1561,14 +1241,6 @@ func (_u *BroadcastUpdateOne) SetWinnerMetric(v winnermetric.Metric) *BroadcastU
 	return _u
 }
 
-// SetNillableWinnerMetric sets the "winner_metric" field if the given value is not nil.
-func (_u *BroadcastUpdateOne) SetNillableWinnerMetric(v *winnermetric.Metric) *BroadcastUpdateOne {
-	if v != nil {
-		_u.SetWinnerMetric(*v)
-	}
-	return _u
-}
-
 // ClearWinnerMetric clears the value of the "winner_metric" field.
 func (_u *BroadcastUpdateOne) ClearWinnerMetric() *BroadcastUpdateOne {
 	_u.mutation.ClearWinnerMetric()
@@ -1579,14 +1251,6 @@ func (_u *BroadcastUpdateOne) ClearWinnerMetric() *BroadcastUpdateOne {
 func (_u *BroadcastUpdateOne) SetTestDuration(v int) *BroadcastUpdateOne {
 	_u.mutation.ResetTestDuration()
 	_u.mutation.SetTestDuration(v)
-	return _u
-}
-
-// SetNillableTestDuration sets the "test_duration" field if the given value is not nil.
-func (_u *BroadcastUpdateOne) SetNillableTestDuration(v *int) *BroadcastUpdateOne {
-	if v != nil {
-		_u.SetTestDuration(*v)
-	}
 	return _u
 }
 
@@ -1608,14 +1272,6 @@ func (_u *BroadcastUpdateOne) SetTestEndsAt(v time.Time) *BroadcastUpdateOne {
 	return _u
 }
 
-// SetNillableTestEndsAt sets the "test_ends_at" field if the given value is not nil.
-func (_u *BroadcastUpdateOne) SetNillableTestEndsAt(v *time.Time) *BroadcastUpdateOne {
-	if v != nil {
-		_u.SetTestEndsAt(*v)
-	}
-	return _u
-}
-
 // ClearTestEndsAt clears the value of the "test_ends_at" field.
 func (_u *BroadcastUpdateOne) ClearTestEndsAt() *BroadcastUpdateOne {
 	_u.mutation.ClearTestEndsAt()
@@ -1625,14 +1281,6 @@ func (_u *BroadcastUpdateOne) ClearTestEndsAt() *BroadcastUpdateOne {
 // SetWinnerVerdict sets the "winner_verdict" field.
 func (_u *BroadcastUpdateOne) SetWinnerVerdict(v winnerverdict.Verdict) *BroadcastUpdateOne {
 	_u.mutation.SetWinnerVerdict(v)
-	return _u
-}
-
-// SetNillableWinnerVerdict sets the "winner_verdict" field if the given value is not nil.
-func (_u *BroadcastUpdateOne) SetNillableWinnerVerdict(v *winnerverdict.Verdict) *BroadcastUpdateOne {
-	if v != nil {
-		_u.SetWinnerVerdict(*v)
-	}
 	return _u
 }
 
@@ -1648,25 +1296,9 @@ func (_u *BroadcastUpdateOne) SetSendState(v sendstate.State) *BroadcastUpdateOn
 	return _u
 }
 
-// SetNillableSendState sets the "send_state" field if the given value is not nil.
-func (_u *BroadcastUpdateOne) SetNillableSendState(v *sendstate.State) *BroadcastUpdateOne {
-	if v != nil {
-		_u.SetSendState(*v)
-	}
-	return _u
-}
-
 // SetScheduledAt sets the "scheduled_at" field.
 func (_u *BroadcastUpdateOne) SetScheduledAt(v time.Time) *BroadcastUpdateOne {
 	_u.mutation.SetScheduledAt(v)
-	return _u
-}
-
-// SetNillableScheduledAt sets the "scheduled_at" field if the given value is not nil.
-func (_u *BroadcastUpdateOne) SetNillableScheduledAt(v *time.Time) *BroadcastUpdateOne {
-	if v != nil {
-		_u.SetScheduledAt(*v)
-	}
 	return _u
 }
 
@@ -1682,14 +1314,6 @@ func (_u *BroadcastUpdateOne) SetLocalDate(v time.Time) *BroadcastUpdateOne {
 	return _u
 }
 
-// SetNillableLocalDate sets the "local_date" field if the given value is not nil.
-func (_u *BroadcastUpdateOne) SetNillableLocalDate(v *time.Time) *BroadcastUpdateOne {
-	if v != nil {
-		_u.SetLocalDate(*v)
-	}
-	return _u
-}
-
 // ClearLocalDate clears the value of the "local_date" field.
 func (_u *BroadcastUpdateOne) ClearLocalDate() *BroadcastUpdateOne {
 	_u.mutation.ClearLocalDate()
@@ -1699,14 +1323,6 @@ func (_u *BroadcastUpdateOne) ClearLocalDate() *BroadcastUpdateOne {
 // SetLocalTime sets the "local_time" field.
 func (_u *BroadcastUpdateOne) SetLocalTime(v string) *BroadcastUpdateOne {
 	_u.mutation.SetLocalTime(v)
-	return _u
-}
-
-// SetNillableLocalTime sets the "local_time" field if the given value is not nil.
-func (_u *BroadcastUpdateOne) SetNillableLocalTime(v *string) *BroadcastUpdateOne {
-	if v != nil {
-		_u.SetLocalTime(*v)
-	}
 	return _u
 }
 
@@ -1722,14 +1338,6 @@ func (_u *BroadcastUpdateOne) SetSendingStartedAt(v time.Time) *BroadcastUpdateO
 	return _u
 }
 
-// SetNillableSendingStartedAt sets the "sending_started_at" field if the given value is not nil.
-func (_u *BroadcastUpdateOne) SetNillableSendingStartedAt(v *time.Time) *BroadcastUpdateOne {
-	if v != nil {
-		_u.SetSendingStartedAt(*v)
-	}
-	return _u
-}
-
 // ClearSendingStartedAt clears the value of the "sending_started_at" field.
 func (_u *BroadcastUpdateOne) ClearSendingStartedAt() *BroadcastUpdateOne {
 	_u.mutation.ClearSendingStartedAt()
@@ -1739,14 +1347,6 @@ func (_u *BroadcastUpdateOne) ClearSendingStartedAt() *BroadcastUpdateOne {
 // SetSentAt sets the "sent_at" field.
 func (_u *BroadcastUpdateOne) SetSentAt(v time.Time) *BroadcastUpdateOne {
 	_u.mutation.SetSentAt(v)
-	return _u
-}
-
-// SetNillableSentAt sets the "sent_at" field if the given value is not nil.
-func (_u *BroadcastUpdateOne) SetNillableSentAt(v *time.Time) *BroadcastUpdateOne {
-	if v != nil {
-		_u.SetSentAt(*v)
-	}
 	return _u
 }
 
@@ -1762,14 +1362,6 @@ func (_u *BroadcastUpdateOne) SetFailedAt(v time.Time) *BroadcastUpdateOne {
 	return _u
 }
 
-// SetNillableFailedAt sets the "failed_at" field if the given value is not nil.
-func (_u *BroadcastUpdateOne) SetNillableFailedAt(v *time.Time) *BroadcastUpdateOne {
-	if v != nil {
-		_u.SetFailedAt(*v)
-	}
-	return _u
-}
-
 // ClearFailedAt clears the value of the "failed_at" field.
 func (_u *BroadcastUpdateOne) ClearFailedAt() *BroadcastUpdateOne {
 	_u.mutation.ClearFailedAt()
@@ -1779,14 +1371,6 @@ func (_u *BroadcastUpdateOne) ClearFailedAt() *BroadcastUpdateOne {
 // SetCancelledAt sets the "cancelled_at" field.
 func (_u *BroadcastUpdateOne) SetCancelledAt(v time.Time) *BroadcastUpdateOne {
 	_u.mutation.SetCancelledAt(v)
-	return _u
-}
-
-// SetNillableCancelledAt sets the "cancelled_at" field if the given value is not nil.
-func (_u *BroadcastUpdateOne) SetNillableCancelledAt(v *time.Time) *BroadcastUpdateOne {
-	if v != nil {
-		_u.SetCancelledAt(*v)
-	}
 	return _u
 }
 
@@ -1802,14 +1386,6 @@ func (_u *BroadcastUpdateOne) SetHoldReason(v holdreason.Reason) *BroadcastUpdat
 	return _u
 }
 
-// SetNillableHoldReason sets the "hold_reason" field if the given value is not nil.
-func (_u *BroadcastUpdateOne) SetNillableHoldReason(v *holdreason.Reason) *BroadcastUpdateOne {
-	if v != nil {
-		_u.SetHoldReason(*v)
-	}
-	return _u
-}
-
 // ClearHoldReason clears the value of the "hold_reason" field.
 func (_u *BroadcastUpdateOne) ClearHoldReason() *BroadcastUpdateOne {
 	_u.mutation.ClearHoldReason()
@@ -1819,14 +1395,6 @@ func (_u *BroadcastUpdateOne) ClearHoldReason() *BroadcastUpdateOne {
 // SetBounceHeldAt sets the "bounce_held_at" field.
 func (_u *BroadcastUpdateOne) SetBounceHeldAt(v time.Time) *BroadcastUpdateOne {
 	_u.mutation.SetBounceHeldAt(v)
-	return _u
-}
-
-// SetNillableBounceHeldAt sets the "bounce_held_at" field if the given value is not nil.
-func (_u *BroadcastUpdateOne) SetNillableBounceHeldAt(v *time.Time) *BroadcastUpdateOne {
-	if v != nil {
-		_u.SetBounceHeldAt(*v)
-	}
 	return _u
 }
 
@@ -1842,14 +1410,6 @@ func (_u *BroadcastUpdateOne) SetBouncesAcceptedAt(v time.Time) *BroadcastUpdate
 	return _u
 }
 
-// SetNillableBouncesAcceptedAt sets the "bounces_accepted_at" field if the given value is not nil.
-func (_u *BroadcastUpdateOne) SetNillableBouncesAcceptedAt(v *time.Time) *BroadcastUpdateOne {
-	if v != nil {
-		_u.SetBouncesAcceptedAt(*v)
-	}
-	return _u
-}
-
 // ClearBouncesAcceptedAt clears the value of the "bounces_accepted_at" field.
 func (_u *BroadcastUpdateOne) ClearBouncesAcceptedAt() *BroadcastUpdateOne {
 	_u.mutation.ClearBouncesAcceptedAt()
@@ -1859,14 +1419,6 @@ func (_u *BroadcastUpdateOne) ClearBouncesAcceptedAt() *BroadcastUpdateOne {
 // SetBouncesAcceptedBy sets the "bounces_accepted_by" field.
 func (_u *BroadcastUpdateOne) SetBouncesAcceptedBy(v int64) *BroadcastUpdateOne {
 	_u.mutation.SetBouncesAcceptedBy(v)
-	return _u
-}
-
-// SetNillableBouncesAcceptedBy sets the "bounces_accepted_by" field if the given value is not nil.
-func (_u *BroadcastUpdateOne) SetNillableBouncesAcceptedBy(v *int64) *BroadcastUpdateOne {
-	if v != nil {
-		_u.SetBouncesAcceptedBy(*v)
-	}
 	return _u
 }
 
@@ -1882,14 +1434,6 @@ func (_u *BroadcastUpdateOne) SetContentHeldAt(v time.Time) *BroadcastUpdateOne 
 	return _u
 }
 
-// SetNillableContentHeldAt sets the "content_held_at" field if the given value is not nil.
-func (_u *BroadcastUpdateOne) SetNillableContentHeldAt(v *time.Time) *BroadcastUpdateOne {
-	if v != nil {
-		_u.SetContentHeldAt(*v)
-	}
-	return _u
-}
-
 // ClearContentHeldAt clears the value of the "content_held_at" field.
 func (_u *BroadcastUpdateOne) ClearContentHeldAt() *BroadcastUpdateOne {
 	_u.mutation.ClearContentHeldAt()
@@ -1899,14 +1443,6 @@ func (_u *BroadcastUpdateOne) ClearContentHeldAt() *BroadcastUpdateOne {
 // SetContentAcceptedAt sets the "content_accepted_at" field.
 func (_u *BroadcastUpdateOne) SetContentAcceptedAt(v time.Time) *BroadcastUpdateOne {
 	_u.mutation.SetContentAcceptedAt(v)
-	return _u
-}
-
-// SetNillableContentAcceptedAt sets the "content_accepted_at" field if the given value is not nil.
-func (_u *BroadcastUpdateOne) SetNillableContentAcceptedAt(v *time.Time) *BroadcastUpdateOne {
-	if v != nil {
-		_u.SetContentAcceptedAt(*v)
-	}
 	return _u
 }
 
@@ -1922,14 +1458,6 @@ func (_u *BroadcastUpdateOne) SetLastScheduledAt(v time.Time) *BroadcastUpdateOn
 	return _u
 }
 
-// SetNillableLastScheduledAt sets the "last_scheduled_at" field if the given value is not nil.
-func (_u *BroadcastUpdateOne) SetNillableLastScheduledAt(v *time.Time) *BroadcastUpdateOne {
-	if v != nil {
-		_u.SetLastScheduledAt(*v)
-	}
-	return _u
-}
-
 // ClearLastScheduledAt clears the value of the "last_scheduled_at" field.
 func (_u *BroadcastUpdateOne) ClearLastScheduledAt() *BroadcastUpdateOne {
 	_u.mutation.ClearLastScheduledAt()
@@ -1942,14 +1470,6 @@ func (_u *BroadcastUpdateOne) SetFirstDueAt(v time.Time) *BroadcastUpdateOne {
 	return _u
 }
 
-// SetNillableFirstDueAt sets the "first_due_at" field if the given value is not nil.
-func (_u *BroadcastUpdateOne) SetNillableFirstDueAt(v *time.Time) *BroadcastUpdateOne {
-	if v != nil {
-		_u.SetFirstDueAt(*v)
-	}
-	return _u
-}
-
 // ClearFirstDueAt clears the value of the "first_due_at" field.
 func (_u *BroadcastUpdateOne) ClearFirstDueAt() *BroadcastUpdateOne {
 	_u.mutation.ClearFirstDueAt()
@@ -1959,14 +1479,6 @@ func (_u *BroadcastUpdateOne) ClearFirstDueAt() *BroadcastUpdateOne {
 // SetLastDueAt sets the "last_due_at" field.
 func (_u *BroadcastUpdateOne) SetLastDueAt(v time.Time) *BroadcastUpdateOne {
 	_u.mutation.SetLastDueAt(v)
-	return _u
-}
-
-// SetNillableLastDueAt sets the "last_due_at" field if the given value is not nil.
-func (_u *BroadcastUpdateOne) SetNillableLastDueAt(v *time.Time) *BroadcastUpdateOne {
-	if v != nil {
-		_u.SetLastDueAt(*v)
-	}
 	return _u
 }
 
@@ -2039,14 +1551,6 @@ func (_u *BroadcastUpdateOne) SetTopic(v *Topic) *BroadcastUpdateOne {
 // SetBouncesAccepterID sets the "bounces_accepter" edge to the User entity by ID.
 func (_u *BroadcastUpdateOne) SetBouncesAccepterID(id int64) *BroadcastUpdateOne {
 	_u.mutation.SetBouncesAccepterID(id)
-	return _u
-}
-
-// SetNillableBouncesAccepterID sets the "bounces_accepter" edge to the User entity by ID if the given value is not nil.
-func (_u *BroadcastUpdateOne) SetNillableBouncesAccepterID(id *int64) *BroadcastUpdateOne {
-	if id != nil {
-		_u = _u.SetBouncesAccepterID(*id)
-	}
 	return _u
 }
 

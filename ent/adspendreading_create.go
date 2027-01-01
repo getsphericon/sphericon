@@ -30,25 +30,9 @@ func (_c *AdSpendReadingCreate) SetCreatedAt(v time.Time) *AdSpendReadingCreate 
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *AdSpendReadingCreate) SetNillableCreatedAt(v *time.Time) *AdSpendReadingCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *AdSpendReadingCreate) SetUpdatedAt(v time.Time) *AdSpendReadingCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *AdSpendReadingCreate) SetNillableUpdatedAt(v *time.Time) *AdSpendReadingCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 
@@ -203,14 +187,6 @@ func (_c *AdSpendReadingCreate) SetNillableErrorCode(v *syncrun.ErrorCode) *AdSp
 // SetFailures sets the "failures" field.
 func (_c *AdSpendReadingCreate) SetFailures(v int) *AdSpendReadingCreate {
 	_c.mutation.SetFailures(v)
-	return _c
-}
-
-// SetNillableFailures sets the "failures" field if the given value is not nil.
-func (_c *AdSpendReadingCreate) SetNillableFailures(v *int) *AdSpendReadingCreate {
-	if v != nil {
-		_c.SetFailures(*v)
-	}
 	return _c
 }
 

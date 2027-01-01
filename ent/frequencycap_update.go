@@ -42,14 +42,6 @@ func (_u *FrequencyCapUpdate) SetMaxMessages(v int) *FrequencyCapUpdate {
 	return _u
 }
 
-// SetNillableMaxMessages sets the "max_messages" field if the given value is not nil.
-func (_u *FrequencyCapUpdate) SetNillableMaxMessages(v *int) *FrequencyCapUpdate {
-	if v != nil {
-		_u.SetMaxMessages(*v)
-	}
-	return _u
-}
-
 // AddMaxMessages adds value to the "max_messages" field.
 func (_u *FrequencyCapUpdate) AddMaxMessages(v int) *FrequencyCapUpdate {
 	_u.mutation.AddMaxMessages(v)
@@ -66,14 +58,6 @@ func (_u *FrequencyCapUpdate) ClearMaxMessages() *FrequencyCapUpdate {
 func (_u *FrequencyCapUpdate) SetPeriodMinutes(v int) *FrequencyCapUpdate {
 	_u.mutation.ResetPeriodMinutes()
 	_u.mutation.SetPeriodMinutes(v)
-	return _u
-}
-
-// SetNillablePeriodMinutes sets the "period_minutes" field if the given value is not nil.
-func (_u *FrequencyCapUpdate) SetNillablePeriodMinutes(v *int) *FrequencyCapUpdate {
-	if v != nil {
-		_u.SetPeriodMinutes(*v)
-	}
 	return _u
 }
 
@@ -215,14 +199,6 @@ func (_u *FrequencyCapUpdateOne) SetMaxMessages(v int) *FrequencyCapUpdateOne {
 	return _u
 }
 
-// SetNillableMaxMessages sets the "max_messages" field if the given value is not nil.
-func (_u *FrequencyCapUpdateOne) SetNillableMaxMessages(v *int) *FrequencyCapUpdateOne {
-	if v != nil {
-		_u.SetMaxMessages(*v)
-	}
-	return _u
-}
-
 // AddMaxMessages adds value to the "max_messages" field.
 func (_u *FrequencyCapUpdateOne) AddMaxMessages(v int) *FrequencyCapUpdateOne {
 	_u.mutation.AddMaxMessages(v)
@@ -239,14 +215,6 @@ func (_u *FrequencyCapUpdateOne) ClearMaxMessages() *FrequencyCapUpdateOne {
 func (_u *FrequencyCapUpdateOne) SetPeriodMinutes(v int) *FrequencyCapUpdateOne {
 	_u.mutation.ResetPeriodMinutes()
 	_u.mutation.SetPeriodMinutes(v)
-	return _u
-}
-
-// SetNillablePeriodMinutes sets the "period_minutes" field if the given value is not nil.
-func (_u *FrequencyCapUpdateOne) SetNillablePeriodMinutes(v *int) *FrequencyCapUpdateOne {
-	if v != nil {
-		_u.SetPeriodMinutes(*v)
-	}
 	return _u
 }
 

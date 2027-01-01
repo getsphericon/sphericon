@@ -29,25 +29,9 @@ func (_c *StaffMemberCreate) SetCreatedAt(v time.Time) *StaffMemberCreate {
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *StaffMemberCreate) SetNillableCreatedAt(v *time.Time) *StaffMemberCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *StaffMemberCreate) SetUpdatedAt(v time.Time) *StaffMemberCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *StaffMemberCreate) SetNillableUpdatedAt(v *time.Time) *StaffMemberCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 
@@ -89,14 +73,6 @@ func (_c *StaffMemberCreate) SetTotpSecretEncrypted(v string) *StaffMemberCreate
 	return _c
 }
 
-// SetNillableTotpSecretEncrypted sets the "totp_secret_encrypted" field if the given value is not nil.
-func (_c *StaffMemberCreate) SetNillableTotpSecretEncrypted(v *string) *StaffMemberCreate {
-	if v != nil {
-		_c.SetTotpSecretEncrypted(*v)
-	}
-	return _c
-}
-
 // SetTotpConfirmedAt sets the "totp_confirmed_at" field.
 func (_c *StaffMemberCreate) SetTotpConfirmedAt(v time.Time) *StaffMemberCreate {
 	_c.mutation.SetTotpConfirmedAt(v)
@@ -117,25 +93,9 @@ func (_c *StaffMemberCreate) SetTotpLastStep(v int64) *StaffMemberCreate {
 	return _c
 }
 
-// SetNillableTotpLastStep sets the "totp_last_step" field if the given value is not nil.
-func (_c *StaffMemberCreate) SetNillableTotpLastStep(v *int64) *StaffMemberCreate {
-	if v != nil {
-		_c.SetTotpLastStep(*v)
-	}
-	return _c
-}
-
 // SetSessionEpoch sets the "session_epoch" field.
 func (_c *StaffMemberCreate) SetSessionEpoch(v int64) *StaffMemberCreate {
 	_c.mutation.SetSessionEpoch(v)
-	return _c
-}
-
-// SetNillableSessionEpoch sets the "session_epoch" field if the given value is not nil.
-func (_c *StaffMemberCreate) SetNillableSessionEpoch(v *int64) *StaffMemberCreate {
-	if v != nil {
-		_c.SetSessionEpoch(*v)
-	}
 	return _c
 }
 

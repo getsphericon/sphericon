@@ -34,25 +34,9 @@ func (_c *SendingDomainEnvelopeCreate) SetCreatedAt(v time.Time) *SendingDomainE
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *SendingDomainEnvelopeCreate) SetNillableCreatedAt(v *time.Time) *SendingDomainEnvelopeCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *SendingDomainEnvelopeCreate) SetUpdatedAt(v time.Time) *SendingDomainEnvelopeCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *SendingDomainEnvelopeCreate) SetNillableUpdatedAt(v *time.Time) *SendingDomainEnvelopeCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 
@@ -184,25 +168,9 @@ func (_c *SendingDomainEnvelopeCreate) SetMailFromMxStatus(v domainname.RecordSt
 	return _c
 }
 
-// SetNillableMailFromMxStatus sets the "mail_from_mx_status" field if the given value is not nil.
-func (_c *SendingDomainEnvelopeCreate) SetNillableMailFromMxStatus(v *domainname.RecordStatus) *SendingDomainEnvelopeCreate {
-	if v != nil {
-		_c.SetMailFromMxStatus(*v)
-	}
-	return _c
-}
-
 // SetMailFromSpfStatus sets the "mail_from_spf_status" field.
 func (_c *SendingDomainEnvelopeCreate) SetMailFromSpfStatus(v domainname.RecordStatus) *SendingDomainEnvelopeCreate {
 	_c.mutation.SetMailFromSpfStatus(v)
-	return _c
-}
-
-// SetNillableMailFromSpfStatus sets the "mail_from_spf_status" field if the given value is not nil.
-func (_c *SendingDomainEnvelopeCreate) SetNillableMailFromSpfStatus(v *domainname.RecordStatus) *SendingDomainEnvelopeCreate {
-	if v != nil {
-		_c.SetMailFromSpfStatus(*v)
-	}
 	return _c
 }
 

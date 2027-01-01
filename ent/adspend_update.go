@@ -45,14 +45,6 @@ func (_u *AdSpendUpdate) SetWrittenXid(v uint64) *AdSpendUpdate {
 	return _u
 }
 
-// SetNillableWrittenXid sets the "written_xid" field if the given value is not nil.
-func (_u *AdSpendUpdate) SetNillableWrittenXid(v *uint64) *AdSpendUpdate {
-	if v != nil {
-		_u.SetWrittenXid(*v)
-	}
-	return _u
-}
-
 // AddWrittenXid adds value to the "written_xid" field.
 func (_u *AdSpendUpdate) AddWrittenXid(v int64) *AdSpendUpdate {
 	_u.mutation.AddWrittenXid(v)
@@ -65,25 +57,9 @@ func (_u *AdSpendUpdate) SetCampaignID(v string) *AdSpendUpdate {
 	return _u
 }
 
-// SetNillableCampaignID sets the "campaign_id" field if the given value is not nil.
-func (_u *AdSpendUpdate) SetNillableCampaignID(v *string) *AdSpendUpdate {
-	if v != nil {
-		_u.SetCampaignID(*v)
-	}
-	return _u
-}
-
 // SetCampaignName sets the "campaign_name" field.
 func (_u *AdSpendUpdate) SetCampaignName(v string) *AdSpendUpdate {
 	_u.mutation.SetCampaignName(v)
-	return _u
-}
-
-// SetNillableCampaignName sets the "campaign_name" field if the given value is not nil.
-func (_u *AdSpendUpdate) SetNillableCampaignName(v *string) *AdSpendUpdate {
-	if v != nil {
-		_u.SetCampaignName(*v)
-	}
 	return _u
 }
 
@@ -93,25 +69,9 @@ func (_u *AdSpendUpdate) SetDay(v time.Time) *AdSpendUpdate {
 	return _u
 }
 
-// SetNillableDay sets the "day" field if the given value is not nil.
-func (_u *AdSpendUpdate) SetNillableDay(v *time.Time) *AdSpendUpdate {
-	if v != nil {
-		_u.SetDay(*v)
-	}
-	return _u
-}
-
 // SetCurrency sets the "currency" field.
 func (_u *AdSpendUpdate) SetCurrency(v string) *AdSpendUpdate {
 	_u.mutation.SetCurrency(v)
-	return _u
-}
-
-// SetNillableCurrency sets the "currency" field if the given value is not nil.
-func (_u *AdSpendUpdate) SetNillableCurrency(v *string) *AdSpendUpdate {
-	if v != nil {
-		_u.SetCurrency(*v)
-	}
 	return _u
 }
 
@@ -121,26 +81,10 @@ func (_u *AdSpendUpdate) SetSpend(v decimal.Decimal) *AdSpendUpdate {
 	return _u
 }
 
-// SetNillableSpend sets the "spend" field if the given value is not nil.
-func (_u *AdSpendUpdate) SetNillableSpend(v *decimal.Decimal) *AdSpendUpdate {
-	if v != nil {
-		_u.SetSpend(*v)
-	}
-	return _u
-}
-
 // SetImpressions sets the "impressions" field.
 func (_u *AdSpendUpdate) SetImpressions(v int64) *AdSpendUpdate {
 	_u.mutation.ResetImpressions()
 	_u.mutation.SetImpressions(v)
-	return _u
-}
-
-// SetNillableImpressions sets the "impressions" field if the given value is not nil.
-func (_u *AdSpendUpdate) SetNillableImpressions(v *int64) *AdSpendUpdate {
-	if v != nil {
-		_u.SetImpressions(*v)
-	}
 	return _u
 }
 
@@ -163,14 +107,6 @@ func (_u *AdSpendUpdate) SetClicks(v int64) *AdSpendUpdate {
 	return _u
 }
 
-// SetNillableClicks sets the "clicks" field if the given value is not nil.
-func (_u *AdSpendUpdate) SetNillableClicks(v *int64) *AdSpendUpdate {
-	if v != nil {
-		_u.SetClicks(*v)
-	}
-	return _u
-}
-
 // AddClicks adds value to the "clicks" field.
 func (_u *AdSpendUpdate) AddClicks(v int64) *AdSpendUpdate {
 	_u.mutation.AddClicks(v)
@@ -189,14 +125,6 @@ func (_u *AdSpendUpdate) SetConnectionID(v int64) *AdSpendUpdate {
 	return _u
 }
 
-// SetNillableConnectionID sets the "connection_id" field if the given value is not nil.
-func (_u *AdSpendUpdate) SetNillableConnectionID(v *int64) *AdSpendUpdate {
-	if v != nil {
-		_u.SetConnectionID(*v)
-	}
-	return _u
-}
-
 // ClearConnectionID clears the value of the "connection_id" field.
 func (_u *AdSpendUpdate) ClearConnectionID() *AdSpendUpdate {
 	_u.mutation.ClearConnectionID()
@@ -206,14 +134,6 @@ func (_u *AdSpendUpdate) ClearConnectionID() *AdSpendUpdate {
 // SetReadAt sets the "read_at" field.
 func (_u *AdSpendUpdate) SetReadAt(v time.Time) *AdSpendUpdate {
 	_u.mutation.SetReadAt(v)
-	return _u
-}
-
-// SetNillableReadAt sets the "read_at" field if the given value is not nil.
-func (_u *AdSpendUpdate) SetNillableReadAt(v *time.Time) *AdSpendUpdate {
-	if v != nil {
-		_u.SetReadAt(*v)
-	}
 	return _u
 }
 
@@ -229,14 +149,6 @@ func (_u *AdSpendUpdate) SetAdSpendLoadID(v int64) *AdSpendUpdate {
 	return _u
 }
 
-// SetNillableAdSpendLoadID sets the "ad_spend_load_id" field if the given value is not nil.
-func (_u *AdSpendUpdate) SetNillableAdSpendLoadID(v *int64) *AdSpendUpdate {
-	if v != nil {
-		_u.SetAdSpendLoadID(*v)
-	}
-	return _u
-}
-
 // ClearAdSpendLoadID clears the value of the "ad_spend_load_id" field.
 func (_u *AdSpendUpdate) ClearAdSpendLoadID() *AdSpendUpdate {
 	_u.mutation.ClearAdSpendLoadID()
@@ -249,14 +161,6 @@ func (_u *AdSpendUpdate) SetReplacedEarlier(v bool) *AdSpendUpdate {
 	return _u
 }
 
-// SetNillableReplacedEarlier sets the "replaced_earlier" field if the given value is not nil.
-func (_u *AdSpendUpdate) SetNillableReplacedEarlier(v *bool) *AdSpendUpdate {
-	if v != nil {
-		_u.SetReplacedEarlier(*v)
-	}
-	return _u
-}
-
 // SetConnection sets the "connection" edge to the Connection entity.
 func (_u *AdSpendUpdate) SetConnection(v *Connection) *AdSpendUpdate {
 	return _u.SetConnectionID(v.ID)
@@ -265,14 +169,6 @@ func (_u *AdSpendUpdate) SetConnection(v *Connection) *AdSpendUpdate {
 // SetLoadID sets the "load" edge to the AdSpendLoad entity by ID.
 func (_u *AdSpendUpdate) SetLoadID(id int64) *AdSpendUpdate {
 	_u.mutation.SetLoadID(id)
-	return _u
-}
-
-// SetNillableLoadID sets the "load" edge to the AdSpendLoad entity by ID if the given value is not nil.
-func (_u *AdSpendUpdate) SetNillableLoadID(id *int64) *AdSpendUpdate {
-	if id != nil {
-		_u = _u.SetLoadID(*id)
-	}
 	return _u
 }
 
@@ -519,14 +415,6 @@ func (_u *AdSpendUpdateOne) SetWrittenXid(v uint64) *AdSpendUpdateOne {
 	return _u
 }
 
-// SetNillableWrittenXid sets the "written_xid" field if the given value is not nil.
-func (_u *AdSpendUpdateOne) SetNillableWrittenXid(v *uint64) *AdSpendUpdateOne {
-	if v != nil {
-		_u.SetWrittenXid(*v)
-	}
-	return _u
-}
-
 // AddWrittenXid adds value to the "written_xid" field.
 func (_u *AdSpendUpdateOne) AddWrittenXid(v int64) *AdSpendUpdateOne {
 	_u.mutation.AddWrittenXid(v)
@@ -539,25 +427,9 @@ func (_u *AdSpendUpdateOne) SetCampaignID(v string) *AdSpendUpdateOne {
 	return _u
 }
 
-// SetNillableCampaignID sets the "campaign_id" field if the given value is not nil.
-func (_u *AdSpendUpdateOne) SetNillableCampaignID(v *string) *AdSpendUpdateOne {
-	if v != nil {
-		_u.SetCampaignID(*v)
-	}
-	return _u
-}
-
 // SetCampaignName sets the "campaign_name" field.
 func (_u *AdSpendUpdateOne) SetCampaignName(v string) *AdSpendUpdateOne {
 	_u.mutation.SetCampaignName(v)
-	return _u
-}
-
-// SetNillableCampaignName sets the "campaign_name" field if the given value is not nil.
-func (_u *AdSpendUpdateOne) SetNillableCampaignName(v *string) *AdSpendUpdateOne {
-	if v != nil {
-		_u.SetCampaignName(*v)
-	}
 	return _u
 }
 
@@ -567,25 +439,9 @@ func (_u *AdSpendUpdateOne) SetDay(v time.Time) *AdSpendUpdateOne {
 	return _u
 }
 
-// SetNillableDay sets the "day" field if the given value is not nil.
-func (_u *AdSpendUpdateOne) SetNillableDay(v *time.Time) *AdSpendUpdateOne {
-	if v != nil {
-		_u.SetDay(*v)
-	}
-	return _u
-}
-
 // SetCurrency sets the "currency" field.
 func (_u *AdSpendUpdateOne) SetCurrency(v string) *AdSpendUpdateOne {
 	_u.mutation.SetCurrency(v)
-	return _u
-}
-
-// SetNillableCurrency sets the "currency" field if the given value is not nil.
-func (_u *AdSpendUpdateOne) SetNillableCurrency(v *string) *AdSpendUpdateOne {
-	if v != nil {
-		_u.SetCurrency(*v)
-	}
 	return _u
 }
 
@@ -595,26 +451,10 @@ func (_u *AdSpendUpdateOne) SetSpend(v decimal.Decimal) *AdSpendUpdateOne {
 	return _u
 }
 
-// SetNillableSpend sets the "spend" field if the given value is not nil.
-func (_u *AdSpendUpdateOne) SetNillableSpend(v *decimal.Decimal) *AdSpendUpdateOne {
-	if v != nil {
-		_u.SetSpend(*v)
-	}
-	return _u
-}
-
 // SetImpressions sets the "impressions" field.
 func (_u *AdSpendUpdateOne) SetImpressions(v int64) *AdSpendUpdateOne {
 	_u.mutation.ResetImpressions()
 	_u.mutation.SetImpressions(v)
-	return _u
-}
-
-// SetNillableImpressions sets the "impressions" field if the given value is not nil.
-func (_u *AdSpendUpdateOne) SetNillableImpressions(v *int64) *AdSpendUpdateOne {
-	if v != nil {
-		_u.SetImpressions(*v)
-	}
 	return _u
 }
 
@@ -637,14 +477,6 @@ func (_u *AdSpendUpdateOne) SetClicks(v int64) *AdSpendUpdateOne {
 	return _u
 }
 
-// SetNillableClicks sets the "clicks" field if the given value is not nil.
-func (_u *AdSpendUpdateOne) SetNillableClicks(v *int64) *AdSpendUpdateOne {
-	if v != nil {
-		_u.SetClicks(*v)
-	}
-	return _u
-}
-
 // AddClicks adds value to the "clicks" field.
 func (_u *AdSpendUpdateOne) AddClicks(v int64) *AdSpendUpdateOne {
 	_u.mutation.AddClicks(v)
@@ -663,14 +495,6 @@ func (_u *AdSpendUpdateOne) SetConnectionID(v int64) *AdSpendUpdateOne {
 	return _u
 }
 
-// SetNillableConnectionID sets the "connection_id" field if the given value is not nil.
-func (_u *AdSpendUpdateOne) SetNillableConnectionID(v *int64) *AdSpendUpdateOne {
-	if v != nil {
-		_u.SetConnectionID(*v)
-	}
-	return _u
-}
-
 // ClearConnectionID clears the value of the "connection_id" field.
 func (_u *AdSpendUpdateOne) ClearConnectionID() *AdSpendUpdateOne {
 	_u.mutation.ClearConnectionID()
@@ -680,14 +504,6 @@ func (_u *AdSpendUpdateOne) ClearConnectionID() *AdSpendUpdateOne {
 // SetReadAt sets the "read_at" field.
 func (_u *AdSpendUpdateOne) SetReadAt(v time.Time) *AdSpendUpdateOne {
 	_u.mutation.SetReadAt(v)
-	return _u
-}
-
-// SetNillableReadAt sets the "read_at" field if the given value is not nil.
-func (_u *AdSpendUpdateOne) SetNillableReadAt(v *time.Time) *AdSpendUpdateOne {
-	if v != nil {
-		_u.SetReadAt(*v)
-	}
 	return _u
 }
 
@@ -703,14 +519,6 @@ func (_u *AdSpendUpdateOne) SetAdSpendLoadID(v int64) *AdSpendUpdateOne {
 	return _u
 }
 
-// SetNillableAdSpendLoadID sets the "ad_spend_load_id" field if the given value is not nil.
-func (_u *AdSpendUpdateOne) SetNillableAdSpendLoadID(v *int64) *AdSpendUpdateOne {
-	if v != nil {
-		_u.SetAdSpendLoadID(*v)
-	}
-	return _u
-}
-
 // ClearAdSpendLoadID clears the value of the "ad_spend_load_id" field.
 func (_u *AdSpendUpdateOne) ClearAdSpendLoadID() *AdSpendUpdateOne {
 	_u.mutation.ClearAdSpendLoadID()
@@ -723,14 +531,6 @@ func (_u *AdSpendUpdateOne) SetReplacedEarlier(v bool) *AdSpendUpdateOne {
 	return _u
 }
 
-// SetNillableReplacedEarlier sets the "replaced_earlier" field if the given value is not nil.
-func (_u *AdSpendUpdateOne) SetNillableReplacedEarlier(v *bool) *AdSpendUpdateOne {
-	if v != nil {
-		_u.SetReplacedEarlier(*v)
-	}
-	return _u
-}
-
 // SetConnection sets the "connection" edge to the Connection entity.
 func (_u *AdSpendUpdateOne) SetConnection(v *Connection) *AdSpendUpdateOne {
 	return _u.SetConnectionID(v.ID)
@@ -739,14 +539,6 @@ func (_u *AdSpendUpdateOne) SetConnection(v *Connection) *AdSpendUpdateOne {
 // SetLoadID sets the "load" edge to the AdSpendLoad entity by ID.
 func (_u *AdSpendUpdateOne) SetLoadID(id int64) *AdSpendUpdateOne {
 	_u.mutation.SetLoadID(id)
-	return _u
-}
-
-// SetNillableLoadID sets the "load" edge to the AdSpendLoad entity by ID if the given value is not nil.
-func (_u *AdSpendUpdateOne) SetNillableLoadID(id *int64) *AdSpendUpdateOne {
-	if id != nil {
-		_u = _u.SetLoadID(*id)
-	}
 	return _u
 }
 

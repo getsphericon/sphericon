@@ -29,25 +29,9 @@ func (_c *ConnectionImportStreamCreate) SetCreatedAt(v time.Time) *ConnectionImp
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *ConnectionImportStreamCreate) SetNillableCreatedAt(v *time.Time) *ConnectionImportStreamCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *ConnectionImportStreamCreate) SetUpdatedAt(v time.Time) *ConnectionImportStreamCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *ConnectionImportStreamCreate) SetNillableUpdatedAt(v *time.Time) *ConnectionImportStreamCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 
@@ -130,14 +114,6 @@ func (_c *ConnectionImportStreamCreate) SetNillableOccurredBefore(v *time.Time) 
 // SetRevision sets the "revision" field.
 func (_c *ConnectionImportStreamCreate) SetRevision(v int64) *ConnectionImportStreamCreate {
 	_c.mutation.SetRevision(v)
-	return _c
-}
-
-// SetNillableRevision sets the "revision" field if the given value is not nil.
-func (_c *ConnectionImportStreamCreate) SetNillableRevision(v *int64) *ConnectionImportStreamCreate {
-	if v != nil {
-		_c.SetRevision(*v)
-	}
 	return _c
 }
 

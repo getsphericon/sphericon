@@ -29,25 +29,9 @@ func (_c *AuthAttemptCreate) SetCreatedAt(v time.Time) *AuthAttemptCreate {
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *AuthAttemptCreate) SetNillableCreatedAt(v *time.Time) *AuthAttemptCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *AuthAttemptCreate) SetUpdatedAt(v time.Time) *AuthAttemptCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *AuthAttemptCreate) SetNillableUpdatedAt(v *time.Time) *AuthAttemptCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 
@@ -66,14 +50,6 @@ func (_c *AuthAttemptCreate) SetKind(v attemptkind.Kind) *AuthAttemptCreate {
 // SetFailures sets the "failures" field.
 func (_c *AuthAttemptCreate) SetFailures(v int) *AuthAttemptCreate {
 	_c.mutation.SetFailures(v)
-	return _c
-}
-
-// SetNillableFailures sets the "failures" field if the given value is not nil.
-func (_c *AuthAttemptCreate) SetNillableFailures(v *int) *AuthAttemptCreate {
-	if v != nil {
-		_c.SetFailures(*v)
-	}
 	return _c
 }
 

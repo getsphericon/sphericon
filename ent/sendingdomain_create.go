@@ -29,25 +29,9 @@ func (_c *SendingDomainCreate) SetCreatedAt(v time.Time) *SendingDomainCreate {
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *SendingDomainCreate) SetNillableCreatedAt(v *time.Time) *SendingDomainCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *SendingDomainCreate) SetUpdatedAt(v time.Time) *SendingDomainCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *SendingDomainCreate) SetNillableUpdatedAt(v *time.Time) *SendingDomainCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 

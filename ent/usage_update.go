@@ -42,14 +42,6 @@ func (_u *UsageUpdate) SetValue(v int64) *UsageUpdate {
 	return _u
 }
 
-// SetNillableValue sets the "value" field if the given value is not nil.
-func (_u *UsageUpdate) SetNillableValue(v *int64) *UsageUpdate {
-	if v != nil {
-		_u.SetValue(*v)
-	}
-	return _u
-}
-
 // AddValue adds value to the "value" field.
 func (_u *UsageUpdate) AddValue(v int64) *UsageUpdate {
 	_u.mutation.AddValue(v)
@@ -60,14 +52,6 @@ func (_u *UsageUpdate) AddValue(v int64) *UsageUpdate {
 func (_u *UsageUpdate) SetCurrentValue(v int64) *UsageUpdate {
 	_u.mutation.ResetCurrentValue()
 	_u.mutation.SetCurrentValue(v)
-	return _u
-}
-
-// SetNillableCurrentValue sets the "current_value" field if the given value is not nil.
-func (_u *UsageUpdate) SetNillableCurrentValue(v *int64) *UsageUpdate {
-	if v != nil {
-		_u.SetCurrentValue(*v)
-	}
 	return _u
 }
 
@@ -89,14 +73,6 @@ func (_u *UsageUpdate) SetFinalizedAt(v time.Time) *UsageUpdate {
 	return _u
 }
 
-// SetNillableFinalizedAt sets the "finalized_at" field if the given value is not nil.
-func (_u *UsageUpdate) SetNillableFinalizedAt(v *time.Time) *UsageUpdate {
-	if v != nil {
-		_u.SetFinalizedAt(*v)
-	}
-	return _u
-}
-
 // ClearFinalizedAt clears the value of the "finalized_at" field.
 func (_u *UsageUpdate) ClearFinalizedAt() *UsageUpdate {
 	_u.mutation.ClearFinalizedAt()
@@ -106,14 +82,6 @@ func (_u *UsageUpdate) ClearFinalizedAt() *UsageUpdate {
 // SetComputedAt sets the "computed_at" field.
 func (_u *UsageUpdate) SetComputedAt(v time.Time) *UsageUpdate {
 	_u.mutation.SetComputedAt(v)
-	return _u
-}
-
-// SetNillableComputedAt sets the "computed_at" field if the given value is not nil.
-func (_u *UsageUpdate) SetNillableComputedAt(v *time.Time) *UsageUpdate {
-	if v != nil {
-		_u.SetComputedAt(*v)
-	}
 	return _u
 }
 
@@ -251,14 +219,6 @@ func (_u *UsageUpdateOne) SetValue(v int64) *UsageUpdateOne {
 	return _u
 }
 
-// SetNillableValue sets the "value" field if the given value is not nil.
-func (_u *UsageUpdateOne) SetNillableValue(v *int64) *UsageUpdateOne {
-	if v != nil {
-		_u.SetValue(*v)
-	}
-	return _u
-}
-
 // AddValue adds value to the "value" field.
 func (_u *UsageUpdateOne) AddValue(v int64) *UsageUpdateOne {
 	_u.mutation.AddValue(v)
@@ -269,14 +229,6 @@ func (_u *UsageUpdateOne) AddValue(v int64) *UsageUpdateOne {
 func (_u *UsageUpdateOne) SetCurrentValue(v int64) *UsageUpdateOne {
 	_u.mutation.ResetCurrentValue()
 	_u.mutation.SetCurrentValue(v)
-	return _u
-}
-
-// SetNillableCurrentValue sets the "current_value" field if the given value is not nil.
-func (_u *UsageUpdateOne) SetNillableCurrentValue(v *int64) *UsageUpdateOne {
-	if v != nil {
-		_u.SetCurrentValue(*v)
-	}
 	return _u
 }
 
@@ -298,14 +250,6 @@ func (_u *UsageUpdateOne) SetFinalizedAt(v time.Time) *UsageUpdateOne {
 	return _u
 }
 
-// SetNillableFinalizedAt sets the "finalized_at" field if the given value is not nil.
-func (_u *UsageUpdateOne) SetNillableFinalizedAt(v *time.Time) *UsageUpdateOne {
-	if v != nil {
-		_u.SetFinalizedAt(*v)
-	}
-	return _u
-}
-
 // ClearFinalizedAt clears the value of the "finalized_at" field.
 func (_u *UsageUpdateOne) ClearFinalizedAt() *UsageUpdateOne {
 	_u.mutation.ClearFinalizedAt()
@@ -315,14 +259,6 @@ func (_u *UsageUpdateOne) ClearFinalizedAt() *UsageUpdateOne {
 // SetComputedAt sets the "computed_at" field.
 func (_u *UsageUpdateOne) SetComputedAt(v time.Time) *UsageUpdateOne {
 	_u.mutation.SetComputedAt(v)
-	return _u
-}
-
-// SetNillableComputedAt sets the "computed_at" field if the given value is not nil.
-func (_u *UsageUpdateOne) SetNillableComputedAt(v *time.Time) *UsageUpdateOne {
-	if v != nil {
-		_u.SetComputedAt(*v)
-	}
 	return _u
 }
 

@@ -57,25 +57,9 @@ func (_u *OutboundMessageUpdate) SetChannel(v channels.Channel) *OutboundMessage
 	return _u
 }
 
-// SetNillableChannel sets the "channel" field if the given value is not nil.
-func (_u *OutboundMessageUpdate) SetNillableChannel(v *channels.Channel) *OutboundMessageUpdate {
-	if v != nil {
-		_u.SetChannel(*v)
-	}
-	return _u
-}
-
 // SetDestination sets the "destination" field.
 func (_u *OutboundMessageUpdate) SetDestination(v string) *OutboundMessageUpdate {
 	_u.mutation.SetDestination(v)
-	return _u
-}
-
-// SetNillableDestination sets the "destination" field if the given value is not nil.
-func (_u *OutboundMessageUpdate) SetNillableDestination(v *string) *OutboundMessageUpdate {
-	if v != nil {
-		_u.SetDestination(*v)
-	}
 	return _u
 }
 
@@ -109,14 +93,6 @@ func (_u *OutboundMessageUpdate) SetContactID(v int64) *OutboundMessageUpdate {
 	return _u
 }
 
-// SetNillableContactID sets the "contact_id" field if the given value is not nil.
-func (_u *OutboundMessageUpdate) SetNillableContactID(v *int64) *OutboundMessageUpdate {
-	if v != nil {
-		_u.SetContactID(*v)
-	}
-	return _u
-}
-
 // ClearContactID clears the value of the "contact_id" field.
 func (_u *OutboundMessageUpdate) ClearContactID() *OutboundMessageUpdate {
 	_u.mutation.ClearContactID()
@@ -126,14 +102,6 @@ func (_u *OutboundMessageUpdate) ClearContactID() *OutboundMessageUpdate {
 // SetSendingSource sets the "sending_source" field.
 func (_u *OutboundMessageUpdate) SetSendingSource(v sendingsource.Kind) *OutboundMessageUpdate {
 	_u.mutation.SetSendingSource(v)
-	return _u
-}
-
-// SetNillableSendingSource sets the "sending_source" field if the given value is not nil.
-func (_u *OutboundMessageUpdate) SetNillableSendingSource(v *sendingsource.Kind) *OutboundMessageUpdate {
-	if v != nil {
-		_u.SetSendingSource(*v)
-	}
 	return _u
 }
 
@@ -149,14 +117,6 @@ func (_u *OutboundMessageUpdate) SetSendingDomain(v string) *OutboundMessageUpda
 	return _u
 }
 
-// SetNillableSendingDomain sets the "sending_domain" field if the given value is not nil.
-func (_u *OutboundMessageUpdate) SetNillableSendingDomain(v *string) *OutboundMessageUpdate {
-	if v != nil {
-		_u.SetSendingDomain(*v)
-	}
-	return _u
-}
-
 // ClearSendingDomain clears the value of the "sending_domain" field.
 func (_u *OutboundMessageUpdate) ClearSendingDomain() *OutboundMessageUpdate {
 	_u.mutation.ClearSendingDomain()
@@ -166,14 +126,6 @@ func (_u *OutboundMessageUpdate) ClearSendingDomain() *OutboundMessageUpdate {
 // SetProviderMessageID sets the "provider_message_id" field.
 func (_u *OutboundMessageUpdate) SetProviderMessageID(v string) *OutboundMessageUpdate {
 	_u.mutation.SetProviderMessageID(v)
-	return _u
-}
-
-// SetNillableProviderMessageID sets the "provider_message_id" field if the given value is not nil.
-func (_u *OutboundMessageUpdate) SetNillableProviderMessageID(v *string) *OutboundMessageUpdate {
-	if v != nil {
-		_u.SetProviderMessageID(*v)
-	}
 	return _u
 }
 
@@ -189,25 +141,9 @@ func (_u *OutboundMessageUpdate) SetDeliveryState(v deliverystate.State) *Outbou
 	return _u
 }
 
-// SetNillableDeliveryState sets the "delivery_state" field if the given value is not nil.
-func (_u *OutboundMessageUpdate) SetNillableDeliveryState(v *deliverystate.State) *OutboundMessageUpdate {
-	if v != nil {
-		_u.SetDeliveryState(*v)
-	}
-	return _u
-}
-
 // SetSkippedReason sets the "skipped_reason" field.
 func (_u *OutboundMessageUpdate) SetSkippedReason(v skipreason.Reason) *OutboundMessageUpdate {
 	_u.mutation.SetSkippedReason(v)
-	return _u
-}
-
-// SetNillableSkippedReason sets the "skipped_reason" field if the given value is not nil.
-func (_u *OutboundMessageUpdate) SetNillableSkippedReason(v *skipreason.Reason) *OutboundMessageUpdate {
-	if v != nil {
-		_u.SetSkippedReason(*v)
-	}
 	return _u
 }
 
@@ -223,14 +159,6 @@ func (_u *OutboundMessageUpdate) SetFailure(v string) *OutboundMessageUpdate {
 	return _u
 }
 
-// SetNillableFailure sets the "failure" field if the given value is not nil.
-func (_u *OutboundMessageUpdate) SetNillableFailure(v *string) *OutboundMessageUpdate {
-	if v != nil {
-		_u.SetFailure(*v)
-	}
-	return _u
-}
-
 // ClearFailure clears the value of the "failure" field.
 func (_u *OutboundMessageUpdate) ClearFailure() *OutboundMessageUpdate {
 	_u.mutation.ClearFailure()
@@ -240,14 +168,6 @@ func (_u *OutboundMessageUpdate) ClearFailure() *OutboundMessageUpdate {
 // SetDeferredSince sets the "deferred_since" field.
 func (_u *OutboundMessageUpdate) SetDeferredSince(v time.Time) *OutboundMessageUpdate {
 	_u.mutation.SetDeferredSince(v)
-	return _u
-}
-
-// SetNillableDeferredSince sets the "deferred_since" field if the given value is not nil.
-func (_u *OutboundMessageUpdate) SetNillableDeferredSince(v *time.Time) *OutboundMessageUpdate {
-	if v != nil {
-		_u.SetDeferredSince(*v)
-	}
 	return _u
 }
 
@@ -263,14 +183,6 @@ func (_u *OutboundMessageUpdate) SetDeferralCause(v deferralcause.Cause) *Outbou
 	return _u
 }
 
-// SetNillableDeferralCause sets the "deferral_cause" field if the given value is not nil.
-func (_u *OutboundMessageUpdate) SetNillableDeferralCause(v *deferralcause.Cause) *OutboundMessageUpdate {
-	if v != nil {
-		_u.SetDeferralCause(*v)
-	}
-	return _u
-}
-
 // ClearDeferralCause clears the value of the "deferral_cause" field.
 func (_u *OutboundMessageUpdate) ClearDeferralCause() *OutboundMessageUpdate {
 	_u.mutation.ClearDeferralCause()
@@ -283,26 +195,10 @@ func (_u *OutboundMessageUpdate) SetWindowZones(v zonejudgment.Judgment) *Outbou
 	return _u
 }
 
-// SetNillableWindowZones sets the "window_zones" field if the given value is not nil.
-func (_u *OutboundMessageUpdate) SetNillableWindowZones(v *zonejudgment.Judgment) *OutboundMessageUpdate {
-	if v != nil {
-		_u.SetWindowZones(*v)
-	}
-	return _u
-}
-
 // SetAttempt sets the "attempt" field.
 func (_u *OutboundMessageUpdate) SetAttempt(v int) *OutboundMessageUpdate {
 	_u.mutation.ResetAttempt()
 	_u.mutation.SetAttempt(v)
-	return _u
-}
-
-// SetNillableAttempt sets the "attempt" field if the given value is not nil.
-func (_u *OutboundMessageUpdate) SetNillableAttempt(v *int) *OutboundMessageUpdate {
-	if v != nil {
-		_u.SetAttempt(*v)
-	}
 	return _u
 }
 
@@ -318,14 +214,6 @@ func (_u *OutboundMessageUpdate) SetLeaseEndsAt(v time.Time) *OutboundMessageUpd
 	return _u
 }
 
-// SetNillableLeaseEndsAt sets the "lease_ends_at" field if the given value is not nil.
-func (_u *OutboundMessageUpdate) SetNillableLeaseEndsAt(v *time.Time) *OutboundMessageUpdate {
-	if v != nil {
-		_u.SetLeaseEndsAt(*v)
-	}
-	return _u
-}
-
 // ClearLeaseEndsAt clears the value of the "lease_ends_at" field.
 func (_u *OutboundMessageUpdate) ClearLeaseEndsAt() *OutboundMessageUpdate {
 	_u.mutation.ClearLeaseEndsAt()
@@ -335,14 +223,6 @@ func (_u *OutboundMessageUpdate) ClearLeaseEndsAt() *OutboundMessageUpdate {
 // SetHandedOverAt sets the "handed_over_at" field.
 func (_u *OutboundMessageUpdate) SetHandedOverAt(v time.Time) *OutboundMessageUpdate {
 	_u.mutation.SetHandedOverAt(v)
-	return _u
-}
-
-// SetNillableHandedOverAt sets the "handed_over_at" field if the given value is not nil.
-func (_u *OutboundMessageUpdate) SetNillableHandedOverAt(v *time.Time) *OutboundMessageUpdate {
-	if v != nil {
-		_u.SetHandedOverAt(*v)
-	}
 	return _u
 }
 
@@ -358,14 +238,6 @@ func (_u *OutboundMessageUpdate) SetSentAt(v time.Time) *OutboundMessageUpdate {
 	return _u
 }
 
-// SetNillableSentAt sets the "sent_at" field if the given value is not nil.
-func (_u *OutboundMessageUpdate) SetNillableSentAt(v *time.Time) *OutboundMessageUpdate {
-	if v != nil {
-		_u.SetSentAt(*v)
-	}
-	return _u
-}
-
 // ClearSentAt clears the value of the "sent_at" field.
 func (_u *OutboundMessageUpdate) ClearSentAt() *OutboundMessageUpdate {
 	_u.mutation.ClearSentAt()
@@ -375,14 +247,6 @@ func (_u *OutboundMessageUpdate) ClearSentAt() *OutboundMessageUpdate {
 // SetDeliveredAt sets the "delivered_at" field.
 func (_u *OutboundMessageUpdate) SetDeliveredAt(v time.Time) *OutboundMessageUpdate {
 	_u.mutation.SetDeliveredAt(v)
-	return _u
-}
-
-// SetNillableDeliveredAt sets the "delivered_at" field if the given value is not nil.
-func (_u *OutboundMessageUpdate) SetNillableDeliveredAt(v *time.Time) *OutboundMessageUpdate {
-	if v != nil {
-		_u.SetDeliveredAt(*v)
-	}
 	return _u
 }
 
@@ -398,14 +262,6 @@ func (_u *OutboundMessageUpdate) SetBouncedAt(v time.Time) *OutboundMessageUpdat
 	return _u
 }
 
-// SetNillableBouncedAt sets the "bounced_at" field if the given value is not nil.
-func (_u *OutboundMessageUpdate) SetNillableBouncedAt(v *time.Time) *OutboundMessageUpdate {
-	if v != nil {
-		_u.SetBouncedAt(*v)
-	}
-	return _u
-}
-
 // ClearBouncedAt clears the value of the "bounced_at" field.
 func (_u *OutboundMessageUpdate) ClearBouncedAt() *OutboundMessageUpdate {
 	_u.mutation.ClearBouncedAt()
@@ -415,14 +271,6 @@ func (_u *OutboundMessageUpdate) ClearBouncedAt() *OutboundMessageUpdate {
 // SetHardBouncedAt sets the "hard_bounced_at" field.
 func (_u *OutboundMessageUpdate) SetHardBouncedAt(v time.Time) *OutboundMessageUpdate {
 	_u.mutation.SetHardBouncedAt(v)
-	return _u
-}
-
-// SetNillableHardBouncedAt sets the "hard_bounced_at" field if the given value is not nil.
-func (_u *OutboundMessageUpdate) SetNillableHardBouncedAt(v *time.Time) *OutboundMessageUpdate {
-	if v != nil {
-		_u.SetHardBouncedAt(*v)
-	}
 	return _u
 }
 
@@ -438,14 +286,6 @@ func (_u *OutboundMessageUpdate) SetContentRefusedAt(v time.Time) *OutboundMessa
 	return _u
 }
 
-// SetNillableContentRefusedAt sets the "content_refused_at" field if the given value is not nil.
-func (_u *OutboundMessageUpdate) SetNillableContentRefusedAt(v *time.Time) *OutboundMessageUpdate {
-	if v != nil {
-		_u.SetContentRefusedAt(*v)
-	}
-	return _u
-}
-
 // ClearContentRefusedAt clears the value of the "content_refused_at" field.
 func (_u *OutboundMessageUpdate) ClearContentRefusedAt() *OutboundMessageUpdate {
 	_u.mutation.ClearContentRefusedAt()
@@ -455,14 +295,6 @@ func (_u *OutboundMessageUpdate) ClearContentRefusedAt() *OutboundMessageUpdate 
 // SetComplainedAt sets the "complained_at" field.
 func (_u *OutboundMessageUpdate) SetComplainedAt(v time.Time) *OutboundMessageUpdate {
 	_u.mutation.SetComplainedAt(v)
-	return _u
-}
-
-// SetNillableComplainedAt sets the "complained_at" field if the given value is not nil.
-func (_u *OutboundMessageUpdate) SetNillableComplainedAt(v *time.Time) *OutboundMessageUpdate {
-	if v != nil {
-		_u.SetComplainedAt(*v)
-	}
 	return _u
 }
 
@@ -478,14 +310,6 @@ func (_u *OutboundMessageUpdate) SetUndeliveredAt(v time.Time) *OutboundMessageU
 	return _u
 }
 
-// SetNillableUndeliveredAt sets the "undelivered_at" field if the given value is not nil.
-func (_u *OutboundMessageUpdate) SetNillableUndeliveredAt(v *time.Time) *OutboundMessageUpdate {
-	if v != nil {
-		_u.SetUndeliveredAt(*v)
-	}
-	return _u
-}
-
 // ClearUndeliveredAt clears the value of the "undelivered_at" field.
 func (_u *OutboundMessageUpdate) ClearUndeliveredAt() *OutboundMessageUpdate {
 	_u.mutation.ClearUndeliveredAt()
@@ -495,14 +319,6 @@ func (_u *OutboundMessageUpdate) ClearUndeliveredAt() *OutboundMessageUpdate {
 // SetUndeliveredCode sets the "undelivered_code" field.
 func (_u *OutboundMessageUpdate) SetUndeliveredCode(v string) *OutboundMessageUpdate {
 	_u.mutation.SetUndeliveredCode(v)
-	return _u
-}
-
-// SetNillableUndeliveredCode sets the "undelivered_code" field if the given value is not nil.
-func (_u *OutboundMessageUpdate) SetNillableUndeliveredCode(v *string) *OutboundMessageUpdate {
-	if v != nil {
-		_u.SetUndeliveredCode(*v)
-	}
 	return _u
 }
 
@@ -518,14 +334,6 @@ func (_u *OutboundMessageUpdate) SetReadAt(v time.Time) *OutboundMessageUpdate {
 	return _u
 }
 
-// SetNillableReadAt sets the "read_at" field if the given value is not nil.
-func (_u *OutboundMessageUpdate) SetNillableReadAt(v *time.Time) *OutboundMessageUpdate {
-	if v != nil {
-		_u.SetReadAt(*v)
-	}
-	return _u
-}
-
 // ClearReadAt clears the value of the "read_at" field.
 func (_u *OutboundMessageUpdate) ClearReadAt() *OutboundMessageUpdate {
 	_u.mutation.ClearReadAt()
@@ -535,14 +343,6 @@ func (_u *OutboundMessageUpdate) ClearReadAt() *OutboundMessageUpdate {
 // SetOpenedAt sets the "opened_at" field.
 func (_u *OutboundMessageUpdate) SetOpenedAt(v time.Time) *OutboundMessageUpdate {
 	_u.mutation.SetOpenedAt(v)
-	return _u
-}
-
-// SetNillableOpenedAt sets the "opened_at" field if the given value is not nil.
-func (_u *OutboundMessageUpdate) SetNillableOpenedAt(v *time.Time) *OutboundMessageUpdate {
-	if v != nil {
-		_u.SetOpenedAt(*v)
-	}
 	return _u
 }
 
@@ -558,14 +358,6 @@ func (_u *OutboundMessageUpdate) SetClickedAt(v time.Time) *OutboundMessageUpdat
 	return _u
 }
 
-// SetNillableClickedAt sets the "clicked_at" field if the given value is not nil.
-func (_u *OutboundMessageUpdate) SetNillableClickedAt(v *time.Time) *OutboundMessageUpdate {
-	if v != nil {
-		_u.SetClickedAt(*v)
-	}
-	return _u
-}
-
 // ClearClickedAt clears the value of the "clicked_at" field.
 func (_u *OutboundMessageUpdate) ClearClickedAt() *OutboundMessageUpdate {
 	_u.mutation.ClearClickedAt()
@@ -575,14 +367,6 @@ func (_u *OutboundMessageUpdate) ClearClickedAt() *OutboundMessageUpdate {
 // SetUnsubscribedAt sets the "unsubscribed_at" field.
 func (_u *OutboundMessageUpdate) SetUnsubscribedAt(v time.Time) *OutboundMessageUpdate {
 	_u.mutation.SetUnsubscribedAt(v)
-	return _u
-}
-
-// SetNillableUnsubscribedAt sets the "unsubscribed_at" field if the given value is not nil.
-func (_u *OutboundMessageUpdate) SetNillableUnsubscribedAt(v *time.Time) *OutboundMessageUpdate {
-	if v != nil {
-		_u.SetUnsubscribedAt(*v)
-	}
 	return _u
 }
 
@@ -598,39 +382,15 @@ func (_u *OutboundMessageUpdate) SetCaptured(v bool) *OutboundMessageUpdate {
 	return _u
 }
 
-// SetNillableCaptured sets the "captured" field if the given value is not nil.
-func (_u *OutboundMessageUpdate) SetNillableCaptured(v *bool) *OutboundMessageUpdate {
-	if v != nil {
-		_u.SetCaptured(*v)
-	}
-	return _u
-}
-
 // SetTracked sets the "tracked" field.
 func (_u *OutboundMessageUpdate) SetTracked(v bool) *OutboundMessageUpdate {
 	_u.mutation.SetTracked(v)
 	return _u
 }
 
-// SetNillableTracked sets the "tracked" field if the given value is not nil.
-func (_u *OutboundMessageUpdate) SetNillableTracked(v *bool) *OutboundMessageUpdate {
-	if v != nil {
-		_u.SetTracked(*v)
-	}
-	return _u
-}
-
 // SetTrackingDecidedAt sets the "tracking_decided_at" field.
 func (_u *OutboundMessageUpdate) SetTrackingDecidedAt(v time.Time) *OutboundMessageUpdate {
 	_u.mutation.SetTrackingDecidedAt(v)
-	return _u
-}
-
-// SetNillableTrackingDecidedAt sets the "tracking_decided_at" field if the given value is not nil.
-func (_u *OutboundMessageUpdate) SetNillableTrackingDecidedAt(v *time.Time) *OutboundMessageUpdate {
-	if v != nil {
-		_u.SetTrackingDecidedAt(*v)
-	}
 	return _u
 }
 
@@ -646,14 +406,6 @@ func (_u *OutboundMessageUpdate) SetTrackingWithdrawnAt(v time.Time) *OutboundMe
 	return _u
 }
 
-// SetNillableTrackingWithdrawnAt sets the "tracking_withdrawn_at" field if the given value is not nil.
-func (_u *OutboundMessageUpdate) SetNillableTrackingWithdrawnAt(v *time.Time) *OutboundMessageUpdate {
-	if v != nil {
-		_u.SetTrackingWithdrawnAt(*v)
-	}
-	return _u
-}
-
 // ClearTrackingWithdrawnAt clears the value of the "tracking_withdrawn_at" field.
 func (_u *OutboundMessageUpdate) ClearTrackingWithdrawnAt() *OutboundMessageUpdate {
 	_u.mutation.ClearTrackingWithdrawnAt()
@@ -663,14 +415,6 @@ func (_u *OutboundMessageUpdate) ClearTrackingWithdrawnAt() *OutboundMessageUpda
 // SetBroadcastRecipientID sets the "broadcast_recipient_id" field.
 func (_u *OutboundMessageUpdate) SetBroadcastRecipientID(v int64) *OutboundMessageUpdate {
 	_u.mutation.SetBroadcastRecipientID(v)
-	return _u
-}
-
-// SetNillableBroadcastRecipientID sets the "broadcast_recipient_id" field if the given value is not nil.
-func (_u *OutboundMessageUpdate) SetNillableBroadcastRecipientID(v *int64) *OutboundMessageUpdate {
-	if v != nil {
-		_u.SetBroadcastRecipientID(*v)
-	}
 	return _u
 }
 
@@ -686,14 +430,6 @@ func (_u *OutboundMessageUpdate) SetAutomationRunID(v int64) *OutboundMessageUpd
 	return _u
 }
 
-// SetNillableAutomationRunID sets the "automation_run_id" field if the given value is not nil.
-func (_u *OutboundMessageUpdate) SetNillableAutomationRunID(v *int64) *OutboundMessageUpdate {
-	if v != nil {
-		_u.SetAutomationRunID(*v)
-	}
-	return _u
-}
-
 // ClearAutomationRunID clears the value of the "automation_run_id" field.
 func (_u *OutboundMessageUpdate) ClearAutomationRunID() *OutboundMessageUpdate {
 	_u.mutation.ClearAutomationRunID()
@@ -703,14 +439,6 @@ func (_u *OutboundMessageUpdate) ClearAutomationRunID() *OutboundMessageUpdate {
 // SetTopicID sets the "topic_id" field.
 func (_u *OutboundMessageUpdate) SetTopicID(v int64) *OutboundMessageUpdate {
 	_u.mutation.SetTopicID(v)
-	return _u
-}
-
-// SetNillableTopicID sets the "topic_id" field if the given value is not nil.
-func (_u *OutboundMessageUpdate) SetNillableTopicID(v *int64) *OutboundMessageUpdate {
-	if v != nil {
-		_u.SetTopicID(*v)
-	}
 	return _u
 }
 
@@ -726,14 +454,6 @@ func (_u *OutboundMessageUpdate) SetAutomationStepID(v automationstep.ID) *Outbo
 	return _u
 }
 
-// SetNillableAutomationStepID sets the "automation_step_id" field if the given value is not nil.
-func (_u *OutboundMessageUpdate) SetNillableAutomationStepID(v *automationstep.ID) *OutboundMessageUpdate {
-	if v != nil {
-		_u.SetAutomationStepID(*v)
-	}
-	return _u
-}
-
 // ClearAutomationStepID clears the value of the "automation_step_id" field.
 func (_u *OutboundMessageUpdate) ClearAutomationStepID() *OutboundMessageUpdate {
 	_u.mutation.ClearAutomationStepID()
@@ -743,14 +463,6 @@ func (_u *OutboundMessageUpdate) ClearAutomationStepID() *OutboundMessageUpdate 
 // SetIntegrationID sets the "integration_id" field.
 func (_u *OutboundMessageUpdate) SetIntegrationID(v int64) *OutboundMessageUpdate {
 	_u.mutation.SetIntegrationID(v)
-	return _u
-}
-
-// SetNillableIntegrationID sets the "integration_id" field if the given value is not nil.
-func (_u *OutboundMessageUpdate) SetNillableIntegrationID(v *int64) *OutboundMessageUpdate {
-	if v != nil {
-		_u.SetIntegrationID(*v)
-	}
 	return _u
 }
 
@@ -764,14 +476,6 @@ func (_u *OutboundMessageUpdate) ClearIntegrationID() *OutboundMessageUpdate {
 func (_u *OutboundMessageUpdate) SetAcceptedConnectionID(v int64) *OutboundMessageUpdate {
 	_u.mutation.ResetAcceptedConnectionID()
 	_u.mutation.SetAcceptedConnectionID(v)
-	return _u
-}
-
-// SetNillableAcceptedConnectionID sets the "accepted_connection_id" field if the given value is not nil.
-func (_u *OutboundMessageUpdate) SetNillableAcceptedConnectionID(v *int64) *OutboundMessageUpdate {
-	if v != nil {
-		_u.SetAcceptedConnectionID(*v)
-	}
 	return _u
 }
 
@@ -793,25 +497,9 @@ func (_u *OutboundMessageUpdate) SetAcceptedConnectionManaged(v bool) *OutboundM
 	return _u
 }
 
-// SetNillableAcceptedConnectionManaged sets the "accepted_connection_managed" field if the given value is not nil.
-func (_u *OutboundMessageUpdate) SetNillableAcceptedConnectionManaged(v *bool) *OutboundMessageUpdate {
-	if v != nil {
-		_u.SetAcceptedConnectionManaged(*v)
-	}
-	return _u
-}
-
 // SetTemplateID sets the "template_id" field.
 func (_u *OutboundMessageUpdate) SetTemplateID(v int64) *OutboundMessageUpdate {
 	_u.mutation.SetTemplateID(v)
-	return _u
-}
-
-// SetNillableTemplateID sets the "template_id" field if the given value is not nil.
-func (_u *OutboundMessageUpdate) SetNillableTemplateID(v *int64) *OutboundMessageUpdate {
-	if v != nil {
-		_u.SetTemplateID(*v)
-	}
 	return _u
 }
 
@@ -827,14 +515,6 @@ func (_u *OutboundMessageUpdate) SetSubject(v string) *OutboundMessageUpdate {
 	return _u
 }
 
-// SetNillableSubject sets the "subject" field if the given value is not nil.
-func (_u *OutboundMessageUpdate) SetNillableSubject(v *string) *OutboundMessageUpdate {
-	if v != nil {
-		_u.SetSubject(*v)
-	}
-	return _u
-}
-
 // ClearSubject clears the value of the "subject" field.
 func (_u *OutboundMessageUpdate) ClearSubject() *OutboundMessageUpdate {
 	_u.mutation.ClearSubject()
@@ -847,14 +527,6 @@ func (_u *OutboundMessageUpdate) SetWhatsappTemplateName(v string) *OutboundMess
 	return _u
 }
 
-// SetNillableWhatsappTemplateName sets the "whatsapp_template_name" field if the given value is not nil.
-func (_u *OutboundMessageUpdate) SetNillableWhatsappTemplateName(v *string) *OutboundMessageUpdate {
-	if v != nil {
-		_u.SetWhatsappTemplateName(*v)
-	}
-	return _u
-}
-
 // ClearWhatsappTemplateName clears the value of the "whatsapp_template_name" field.
 func (_u *OutboundMessageUpdate) ClearWhatsappTemplateName() *OutboundMessageUpdate {
 	_u.mutation.ClearWhatsappTemplateName()
@@ -864,14 +536,6 @@ func (_u *OutboundMessageUpdate) ClearWhatsappTemplateName() *OutboundMessageUpd
 // SetWhatsappTemplateLanguage sets the "whatsapp_template_language" field.
 func (_u *OutboundMessageUpdate) SetWhatsappTemplateLanguage(v string) *OutboundMessageUpdate {
 	_u.mutation.SetWhatsappTemplateLanguage(v)
-	return _u
-}
-
-// SetNillableWhatsappTemplateLanguage sets the "whatsapp_template_language" field if the given value is not nil.
-func (_u *OutboundMessageUpdate) SetNillableWhatsappTemplateLanguage(v *string) *OutboundMessageUpdate {
-	if v != nil {
-		_u.SetWhatsappTemplateLanguage(*v)
-	}
 	return _u
 }
 
@@ -1640,25 +1304,9 @@ func (_u *OutboundMessageUpdateOne) SetChannel(v channels.Channel) *OutboundMess
 	return _u
 }
 
-// SetNillableChannel sets the "channel" field if the given value is not nil.
-func (_u *OutboundMessageUpdateOne) SetNillableChannel(v *channels.Channel) *OutboundMessageUpdateOne {
-	if v != nil {
-		_u.SetChannel(*v)
-	}
-	return _u
-}
-
 // SetDestination sets the "destination" field.
 func (_u *OutboundMessageUpdateOne) SetDestination(v string) *OutboundMessageUpdateOne {
 	_u.mutation.SetDestination(v)
-	return _u
-}
-
-// SetNillableDestination sets the "destination" field if the given value is not nil.
-func (_u *OutboundMessageUpdateOne) SetNillableDestination(v *string) *OutboundMessageUpdateOne {
-	if v != nil {
-		_u.SetDestination(*v)
-	}
 	return _u
 }
 
@@ -1692,14 +1340,6 @@ func (_u *OutboundMessageUpdateOne) SetContactID(v int64) *OutboundMessageUpdate
 	return _u
 }
 
-// SetNillableContactID sets the "contact_id" field if the given value is not nil.
-func (_u *OutboundMessageUpdateOne) SetNillableContactID(v *int64) *OutboundMessageUpdateOne {
-	if v != nil {
-		_u.SetContactID(*v)
-	}
-	return _u
-}
-
 // ClearContactID clears the value of the "contact_id" field.
 func (_u *OutboundMessageUpdateOne) ClearContactID() *OutboundMessageUpdateOne {
 	_u.mutation.ClearContactID()
@@ -1709,14 +1349,6 @@ func (_u *OutboundMessageUpdateOne) ClearContactID() *OutboundMessageUpdateOne {
 // SetSendingSource sets the "sending_source" field.
 func (_u *OutboundMessageUpdateOne) SetSendingSource(v sendingsource.Kind) *OutboundMessageUpdateOne {
 	_u.mutation.SetSendingSource(v)
-	return _u
-}
-
-// SetNillableSendingSource sets the "sending_source" field if the given value is not nil.
-func (_u *OutboundMessageUpdateOne) SetNillableSendingSource(v *sendingsource.Kind) *OutboundMessageUpdateOne {
-	if v != nil {
-		_u.SetSendingSource(*v)
-	}
 	return _u
 }
 
@@ -1732,14 +1364,6 @@ func (_u *OutboundMessageUpdateOne) SetSendingDomain(v string) *OutboundMessageU
 	return _u
 }
 
-// SetNillableSendingDomain sets the "sending_domain" field if the given value is not nil.
-func (_u *OutboundMessageUpdateOne) SetNillableSendingDomain(v *string) *OutboundMessageUpdateOne {
-	if v != nil {
-		_u.SetSendingDomain(*v)
-	}
-	return _u
-}
-
 // ClearSendingDomain clears the value of the "sending_domain" field.
 func (_u *OutboundMessageUpdateOne) ClearSendingDomain() *OutboundMessageUpdateOne {
 	_u.mutation.ClearSendingDomain()
@@ -1749,14 +1373,6 @@ func (_u *OutboundMessageUpdateOne) ClearSendingDomain() *OutboundMessageUpdateO
 // SetProviderMessageID sets the "provider_message_id" field.
 func (_u *OutboundMessageUpdateOne) SetProviderMessageID(v string) *OutboundMessageUpdateOne {
 	_u.mutation.SetProviderMessageID(v)
-	return _u
-}
-
-// SetNillableProviderMessageID sets the "provider_message_id" field if the given value is not nil.
-func (_u *OutboundMessageUpdateOne) SetNillableProviderMessageID(v *string) *OutboundMessageUpdateOne {
-	if v != nil {
-		_u.SetProviderMessageID(*v)
-	}
 	return _u
 }
 
@@ -1772,25 +1388,9 @@ func (_u *OutboundMessageUpdateOne) SetDeliveryState(v deliverystate.State) *Out
 	return _u
 }
 
-// SetNillableDeliveryState sets the "delivery_state" field if the given value is not nil.
-func (_u *OutboundMessageUpdateOne) SetNillableDeliveryState(v *deliverystate.State) *OutboundMessageUpdateOne {
-	if v != nil {
-		_u.SetDeliveryState(*v)
-	}
-	return _u
-}
-
 // SetSkippedReason sets the "skipped_reason" field.
 func (_u *OutboundMessageUpdateOne) SetSkippedReason(v skipreason.Reason) *OutboundMessageUpdateOne {
 	_u.mutation.SetSkippedReason(v)
-	return _u
-}
-
-// SetNillableSkippedReason sets the "skipped_reason" field if the given value is not nil.
-func (_u *OutboundMessageUpdateOne) SetNillableSkippedReason(v *skipreason.Reason) *OutboundMessageUpdateOne {
-	if v != nil {
-		_u.SetSkippedReason(*v)
-	}
 	return _u
 }
 
@@ -1806,14 +1406,6 @@ func (_u *OutboundMessageUpdateOne) SetFailure(v string) *OutboundMessageUpdateO
 	return _u
 }
 
-// SetNillableFailure sets the "failure" field if the given value is not nil.
-func (_u *OutboundMessageUpdateOne) SetNillableFailure(v *string) *OutboundMessageUpdateOne {
-	if v != nil {
-		_u.SetFailure(*v)
-	}
-	return _u
-}
-
 // ClearFailure clears the value of the "failure" field.
 func (_u *OutboundMessageUpdateOne) ClearFailure() *OutboundMessageUpdateOne {
 	_u.mutation.ClearFailure()
@@ -1823,14 +1415,6 @@ func (_u *OutboundMessageUpdateOne) ClearFailure() *OutboundMessageUpdateOne {
 // SetDeferredSince sets the "deferred_since" field.
 func (_u *OutboundMessageUpdateOne) SetDeferredSince(v time.Time) *OutboundMessageUpdateOne {
 	_u.mutation.SetDeferredSince(v)
-	return _u
-}
-
-// SetNillableDeferredSince sets the "deferred_since" field if the given value is not nil.
-func (_u *OutboundMessageUpdateOne) SetNillableDeferredSince(v *time.Time) *OutboundMessageUpdateOne {
-	if v != nil {
-		_u.SetDeferredSince(*v)
-	}
 	return _u
 }
 
@@ -1846,14 +1430,6 @@ func (_u *OutboundMessageUpdateOne) SetDeferralCause(v deferralcause.Cause) *Out
 	return _u
 }
 
-// SetNillableDeferralCause sets the "deferral_cause" field if the given value is not nil.
-func (_u *OutboundMessageUpdateOne) SetNillableDeferralCause(v *deferralcause.Cause) *OutboundMessageUpdateOne {
-	if v != nil {
-		_u.SetDeferralCause(*v)
-	}
-	return _u
-}
-
 // ClearDeferralCause clears the value of the "deferral_cause" field.
 func (_u *OutboundMessageUpdateOne) ClearDeferralCause() *OutboundMessageUpdateOne {
 	_u.mutation.ClearDeferralCause()
@@ -1866,26 +1442,10 @@ func (_u *OutboundMessageUpdateOne) SetWindowZones(v zonejudgment.Judgment) *Out
 	return _u
 }
 
-// SetNillableWindowZones sets the "window_zones" field if the given value is not nil.
-func (_u *OutboundMessageUpdateOne) SetNillableWindowZones(v *zonejudgment.Judgment) *OutboundMessageUpdateOne {
-	if v != nil {
-		_u.SetWindowZones(*v)
-	}
-	return _u
-}
-
 // SetAttempt sets the "attempt" field.
 func (_u *OutboundMessageUpdateOne) SetAttempt(v int) *OutboundMessageUpdateOne {
 	_u.mutation.ResetAttempt()
 	_u.mutation.SetAttempt(v)
-	return _u
-}
-
-// SetNillableAttempt sets the "attempt" field if the given value is not nil.
-func (_u *OutboundMessageUpdateOne) SetNillableAttempt(v *int) *OutboundMessageUpdateOne {
-	if v != nil {
-		_u.SetAttempt(*v)
-	}
 	return _u
 }
 
@@ -1901,14 +1461,6 @@ func (_u *OutboundMessageUpdateOne) SetLeaseEndsAt(v time.Time) *OutboundMessage
 	return _u
 }
 
-// SetNillableLeaseEndsAt sets the "lease_ends_at" field if the given value is not nil.
-func (_u *OutboundMessageUpdateOne) SetNillableLeaseEndsAt(v *time.Time) *OutboundMessageUpdateOne {
-	if v != nil {
-		_u.SetLeaseEndsAt(*v)
-	}
-	return _u
-}
-
 // ClearLeaseEndsAt clears the value of the "lease_ends_at" field.
 func (_u *OutboundMessageUpdateOne) ClearLeaseEndsAt() *OutboundMessageUpdateOne {
 	_u.mutation.ClearLeaseEndsAt()
@@ -1918,14 +1470,6 @@ func (_u *OutboundMessageUpdateOne) ClearLeaseEndsAt() *OutboundMessageUpdateOne
 // SetHandedOverAt sets the "handed_over_at" field.
 func (_u *OutboundMessageUpdateOne) SetHandedOverAt(v time.Time) *OutboundMessageUpdateOne {
 	_u.mutation.SetHandedOverAt(v)
-	return _u
-}
-
-// SetNillableHandedOverAt sets the "handed_over_at" field if the given value is not nil.
-func (_u *OutboundMessageUpdateOne) SetNillableHandedOverAt(v *time.Time) *OutboundMessageUpdateOne {
-	if v != nil {
-		_u.SetHandedOverAt(*v)
-	}
 	return _u
 }
 
@@ -1941,14 +1485,6 @@ func (_u *OutboundMessageUpdateOne) SetSentAt(v time.Time) *OutboundMessageUpdat
 	return _u
 }
 
-// SetNillableSentAt sets the "sent_at" field if the given value is not nil.
-func (_u *OutboundMessageUpdateOne) SetNillableSentAt(v *time.Time) *OutboundMessageUpdateOne {
-	if v != nil {
-		_u.SetSentAt(*v)
-	}
-	return _u
-}
-
 // ClearSentAt clears the value of the "sent_at" field.
 func (_u *OutboundMessageUpdateOne) ClearSentAt() *OutboundMessageUpdateOne {
 	_u.mutation.ClearSentAt()
@@ -1958,14 +1494,6 @@ func (_u *OutboundMessageUpdateOne) ClearSentAt() *OutboundMessageUpdateOne {
 // SetDeliveredAt sets the "delivered_at" field.
 func (_u *OutboundMessageUpdateOne) SetDeliveredAt(v time.Time) *OutboundMessageUpdateOne {
 	_u.mutation.SetDeliveredAt(v)
-	return _u
-}
-
-// SetNillableDeliveredAt sets the "delivered_at" field if the given value is not nil.
-func (_u *OutboundMessageUpdateOne) SetNillableDeliveredAt(v *time.Time) *OutboundMessageUpdateOne {
-	if v != nil {
-		_u.SetDeliveredAt(*v)
-	}
 	return _u
 }
 
@@ -1981,14 +1509,6 @@ func (_u *OutboundMessageUpdateOne) SetBouncedAt(v time.Time) *OutboundMessageUp
 	return _u
 }
 
-// SetNillableBouncedAt sets the "bounced_at" field if the given value is not nil.
-func (_u *OutboundMessageUpdateOne) SetNillableBouncedAt(v *time.Time) *OutboundMessageUpdateOne {
-	if v != nil {
-		_u.SetBouncedAt(*v)
-	}
-	return _u
-}
-
 // ClearBouncedAt clears the value of the "bounced_at" field.
 func (_u *OutboundMessageUpdateOne) ClearBouncedAt() *OutboundMessageUpdateOne {
 	_u.mutation.ClearBouncedAt()
@@ -1998,14 +1518,6 @@ func (_u *OutboundMessageUpdateOne) ClearBouncedAt() *OutboundMessageUpdateOne {
 // SetHardBouncedAt sets the "hard_bounced_at" field.
 func (_u *OutboundMessageUpdateOne) SetHardBouncedAt(v time.Time) *OutboundMessageUpdateOne {
 	_u.mutation.SetHardBouncedAt(v)
-	return _u
-}
-
-// SetNillableHardBouncedAt sets the "hard_bounced_at" field if the given value is not nil.
-func (_u *OutboundMessageUpdateOne) SetNillableHardBouncedAt(v *time.Time) *OutboundMessageUpdateOne {
-	if v != nil {
-		_u.SetHardBouncedAt(*v)
-	}
 	return _u
 }
 
@@ -2021,14 +1533,6 @@ func (_u *OutboundMessageUpdateOne) SetContentRefusedAt(v time.Time) *OutboundMe
 	return _u
 }
 
-// SetNillableContentRefusedAt sets the "content_refused_at" field if the given value is not nil.
-func (_u *OutboundMessageUpdateOne) SetNillableContentRefusedAt(v *time.Time) *OutboundMessageUpdateOne {
-	if v != nil {
-		_u.SetContentRefusedAt(*v)
-	}
-	return _u
-}
-
 // ClearContentRefusedAt clears the value of the "content_refused_at" field.
 func (_u *OutboundMessageUpdateOne) ClearContentRefusedAt() *OutboundMessageUpdateOne {
 	_u.mutation.ClearContentRefusedAt()
@@ -2038,14 +1542,6 @@ func (_u *OutboundMessageUpdateOne) ClearContentRefusedAt() *OutboundMessageUpda
 // SetComplainedAt sets the "complained_at" field.
 func (_u *OutboundMessageUpdateOne) SetComplainedAt(v time.Time) *OutboundMessageUpdateOne {
 	_u.mutation.SetComplainedAt(v)
-	return _u
-}
-
-// SetNillableComplainedAt sets the "complained_at" field if the given value is not nil.
-func (_u *OutboundMessageUpdateOne) SetNillableComplainedAt(v *time.Time) *OutboundMessageUpdateOne {
-	if v != nil {
-		_u.SetComplainedAt(*v)
-	}
 	return _u
 }
 
@@ -2061,14 +1557,6 @@ func (_u *OutboundMessageUpdateOne) SetUndeliveredAt(v time.Time) *OutboundMessa
 	return _u
 }
 
-// SetNillableUndeliveredAt sets the "undelivered_at" field if the given value is not nil.
-func (_u *OutboundMessageUpdateOne) SetNillableUndeliveredAt(v *time.Time) *OutboundMessageUpdateOne {
-	if v != nil {
-		_u.SetUndeliveredAt(*v)
-	}
-	return _u
-}
-
 // ClearUndeliveredAt clears the value of the "undelivered_at" field.
 func (_u *OutboundMessageUpdateOne) ClearUndeliveredAt() *OutboundMessageUpdateOne {
 	_u.mutation.ClearUndeliveredAt()
@@ -2078,14 +1566,6 @@ func (_u *OutboundMessageUpdateOne) ClearUndeliveredAt() *OutboundMessageUpdateO
 // SetUndeliveredCode sets the "undelivered_code" field.
 func (_u *OutboundMessageUpdateOne) SetUndeliveredCode(v string) *OutboundMessageUpdateOne {
 	_u.mutation.SetUndeliveredCode(v)
-	return _u
-}
-
-// SetNillableUndeliveredCode sets the "undelivered_code" field if the given value is not nil.
-func (_u *OutboundMessageUpdateOne) SetNillableUndeliveredCode(v *string) *OutboundMessageUpdateOne {
-	if v != nil {
-		_u.SetUndeliveredCode(*v)
-	}
 	return _u
 }
 
@@ -2101,14 +1581,6 @@ func (_u *OutboundMessageUpdateOne) SetReadAt(v time.Time) *OutboundMessageUpdat
 	return _u
 }
 
-// SetNillableReadAt sets the "read_at" field if the given value is not nil.
-func (_u *OutboundMessageUpdateOne) SetNillableReadAt(v *time.Time) *OutboundMessageUpdateOne {
-	if v != nil {
-		_u.SetReadAt(*v)
-	}
-	return _u
-}
-
 // ClearReadAt clears the value of the "read_at" field.
 func (_u *OutboundMessageUpdateOne) ClearReadAt() *OutboundMessageUpdateOne {
 	_u.mutation.ClearReadAt()
@@ -2118,14 +1590,6 @@ func (_u *OutboundMessageUpdateOne) ClearReadAt() *OutboundMessageUpdateOne {
 // SetOpenedAt sets the "opened_at" field.
 func (_u *OutboundMessageUpdateOne) SetOpenedAt(v time.Time) *OutboundMessageUpdateOne {
 	_u.mutation.SetOpenedAt(v)
-	return _u
-}
-
-// SetNillableOpenedAt sets the "opened_at" field if the given value is not nil.
-func (_u *OutboundMessageUpdateOne) SetNillableOpenedAt(v *time.Time) *OutboundMessageUpdateOne {
-	if v != nil {
-		_u.SetOpenedAt(*v)
-	}
 	return _u
 }
 
@@ -2141,14 +1605,6 @@ func (_u *OutboundMessageUpdateOne) SetClickedAt(v time.Time) *OutboundMessageUp
 	return _u
 }
 
-// SetNillableClickedAt sets the "clicked_at" field if the given value is not nil.
-func (_u *OutboundMessageUpdateOne) SetNillableClickedAt(v *time.Time) *OutboundMessageUpdateOne {
-	if v != nil {
-		_u.SetClickedAt(*v)
-	}
-	return _u
-}
-
 // ClearClickedAt clears the value of the "clicked_at" field.
 func (_u *OutboundMessageUpdateOne) ClearClickedAt() *OutboundMessageUpdateOne {
 	_u.mutation.ClearClickedAt()
@@ -2158,14 +1614,6 @@ func (_u *OutboundMessageUpdateOne) ClearClickedAt() *OutboundMessageUpdateOne {
 // SetUnsubscribedAt sets the "unsubscribed_at" field.
 func (_u *OutboundMessageUpdateOne) SetUnsubscribedAt(v time.Time) *OutboundMessageUpdateOne {
 	_u.mutation.SetUnsubscribedAt(v)
-	return _u
-}
-
-// SetNillableUnsubscribedAt sets the "unsubscribed_at" field if the given value is not nil.
-func (_u *OutboundMessageUpdateOne) SetNillableUnsubscribedAt(v *time.Time) *OutboundMessageUpdateOne {
-	if v != nil {
-		_u.SetUnsubscribedAt(*v)
-	}
 	return _u
 }
 
@@ -2181,39 +1629,15 @@ func (_u *OutboundMessageUpdateOne) SetCaptured(v bool) *OutboundMessageUpdateOn
 	return _u
 }
 
-// SetNillableCaptured sets the "captured" field if the given value is not nil.
-func (_u *OutboundMessageUpdateOne) SetNillableCaptured(v *bool) *OutboundMessageUpdateOne {
-	if v != nil {
-		_u.SetCaptured(*v)
-	}
-	return _u
-}
-
 // SetTracked sets the "tracked" field.
 func (_u *OutboundMessageUpdateOne) SetTracked(v bool) *OutboundMessageUpdateOne {
 	_u.mutation.SetTracked(v)
 	return _u
 }
 
-// SetNillableTracked sets the "tracked" field if the given value is not nil.
-func (_u *OutboundMessageUpdateOne) SetNillableTracked(v *bool) *OutboundMessageUpdateOne {
-	if v != nil {
-		_u.SetTracked(*v)
-	}
-	return _u
-}
-
 // SetTrackingDecidedAt sets the "tracking_decided_at" field.
 func (_u *OutboundMessageUpdateOne) SetTrackingDecidedAt(v time.Time) *OutboundMessageUpdateOne {
 	_u.mutation.SetTrackingDecidedAt(v)
-	return _u
-}
-
-// SetNillableTrackingDecidedAt sets the "tracking_decided_at" field if the given value is not nil.
-func (_u *OutboundMessageUpdateOne) SetNillableTrackingDecidedAt(v *time.Time) *OutboundMessageUpdateOne {
-	if v != nil {
-		_u.SetTrackingDecidedAt(*v)
-	}
 	return _u
 }
 
@@ -2229,14 +1653,6 @@ func (_u *OutboundMessageUpdateOne) SetTrackingWithdrawnAt(v time.Time) *Outboun
 	return _u
 }
 
-// SetNillableTrackingWithdrawnAt sets the "tracking_withdrawn_at" field if the given value is not nil.
-func (_u *OutboundMessageUpdateOne) SetNillableTrackingWithdrawnAt(v *time.Time) *OutboundMessageUpdateOne {
-	if v != nil {
-		_u.SetTrackingWithdrawnAt(*v)
-	}
-	return _u
-}
-
 // ClearTrackingWithdrawnAt clears the value of the "tracking_withdrawn_at" field.
 func (_u *OutboundMessageUpdateOne) ClearTrackingWithdrawnAt() *OutboundMessageUpdateOne {
 	_u.mutation.ClearTrackingWithdrawnAt()
@@ -2246,14 +1662,6 @@ func (_u *OutboundMessageUpdateOne) ClearTrackingWithdrawnAt() *OutboundMessageU
 // SetBroadcastRecipientID sets the "broadcast_recipient_id" field.
 func (_u *OutboundMessageUpdateOne) SetBroadcastRecipientID(v int64) *OutboundMessageUpdateOne {
 	_u.mutation.SetBroadcastRecipientID(v)
-	return _u
-}
-
-// SetNillableBroadcastRecipientID sets the "broadcast_recipient_id" field if the given value is not nil.
-func (_u *OutboundMessageUpdateOne) SetNillableBroadcastRecipientID(v *int64) *OutboundMessageUpdateOne {
-	if v != nil {
-		_u.SetBroadcastRecipientID(*v)
-	}
 	return _u
 }
 
@@ -2269,14 +1677,6 @@ func (_u *OutboundMessageUpdateOne) SetAutomationRunID(v int64) *OutboundMessage
 	return _u
 }
 
-// SetNillableAutomationRunID sets the "automation_run_id" field if the given value is not nil.
-func (_u *OutboundMessageUpdateOne) SetNillableAutomationRunID(v *int64) *OutboundMessageUpdateOne {
-	if v != nil {
-		_u.SetAutomationRunID(*v)
-	}
-	return _u
-}
-
 // ClearAutomationRunID clears the value of the "automation_run_id" field.
 func (_u *OutboundMessageUpdateOne) ClearAutomationRunID() *OutboundMessageUpdateOne {
 	_u.mutation.ClearAutomationRunID()
@@ -2286,14 +1686,6 @@ func (_u *OutboundMessageUpdateOne) ClearAutomationRunID() *OutboundMessageUpdat
 // SetTopicID sets the "topic_id" field.
 func (_u *OutboundMessageUpdateOne) SetTopicID(v int64) *OutboundMessageUpdateOne {
 	_u.mutation.SetTopicID(v)
-	return _u
-}
-
-// SetNillableTopicID sets the "topic_id" field if the given value is not nil.
-func (_u *OutboundMessageUpdateOne) SetNillableTopicID(v *int64) *OutboundMessageUpdateOne {
-	if v != nil {
-		_u.SetTopicID(*v)
-	}
 	return _u
 }
 
@@ -2309,14 +1701,6 @@ func (_u *OutboundMessageUpdateOne) SetAutomationStepID(v automationstep.ID) *Ou
 	return _u
 }
 
-// SetNillableAutomationStepID sets the "automation_step_id" field if the given value is not nil.
-func (_u *OutboundMessageUpdateOne) SetNillableAutomationStepID(v *automationstep.ID) *OutboundMessageUpdateOne {
-	if v != nil {
-		_u.SetAutomationStepID(*v)
-	}
-	return _u
-}
-
 // ClearAutomationStepID clears the value of the "automation_step_id" field.
 func (_u *OutboundMessageUpdateOne) ClearAutomationStepID() *OutboundMessageUpdateOne {
 	_u.mutation.ClearAutomationStepID()
@@ -2326,14 +1710,6 @@ func (_u *OutboundMessageUpdateOne) ClearAutomationStepID() *OutboundMessageUpda
 // SetIntegrationID sets the "integration_id" field.
 func (_u *OutboundMessageUpdateOne) SetIntegrationID(v int64) *OutboundMessageUpdateOne {
 	_u.mutation.SetIntegrationID(v)
-	return _u
-}
-
-// SetNillableIntegrationID sets the "integration_id" field if the given value is not nil.
-func (_u *OutboundMessageUpdateOne) SetNillableIntegrationID(v *int64) *OutboundMessageUpdateOne {
-	if v != nil {
-		_u.SetIntegrationID(*v)
-	}
 	return _u
 }
 
@@ -2347,14 +1723,6 @@ func (_u *OutboundMessageUpdateOne) ClearIntegrationID() *OutboundMessageUpdateO
 func (_u *OutboundMessageUpdateOne) SetAcceptedConnectionID(v int64) *OutboundMessageUpdateOne {
 	_u.mutation.ResetAcceptedConnectionID()
 	_u.mutation.SetAcceptedConnectionID(v)
-	return _u
-}
-
-// SetNillableAcceptedConnectionID sets the "accepted_connection_id" field if the given value is not nil.
-func (_u *OutboundMessageUpdateOne) SetNillableAcceptedConnectionID(v *int64) *OutboundMessageUpdateOne {
-	if v != nil {
-		_u.SetAcceptedConnectionID(*v)
-	}
 	return _u
 }
 
@@ -2376,25 +1744,9 @@ func (_u *OutboundMessageUpdateOne) SetAcceptedConnectionManaged(v bool) *Outbou
 	return _u
 }
 
-// SetNillableAcceptedConnectionManaged sets the "accepted_connection_managed" field if the given value is not nil.
-func (_u *OutboundMessageUpdateOne) SetNillableAcceptedConnectionManaged(v *bool) *OutboundMessageUpdateOne {
-	if v != nil {
-		_u.SetAcceptedConnectionManaged(*v)
-	}
-	return _u
-}
-
 // SetTemplateID sets the "template_id" field.
 func (_u *OutboundMessageUpdateOne) SetTemplateID(v int64) *OutboundMessageUpdateOne {
 	_u.mutation.SetTemplateID(v)
-	return _u
-}
-
-// SetNillableTemplateID sets the "template_id" field if the given value is not nil.
-func (_u *OutboundMessageUpdateOne) SetNillableTemplateID(v *int64) *OutboundMessageUpdateOne {
-	if v != nil {
-		_u.SetTemplateID(*v)
-	}
 	return _u
 }
 
@@ -2410,14 +1762,6 @@ func (_u *OutboundMessageUpdateOne) SetSubject(v string) *OutboundMessageUpdateO
 	return _u
 }
 
-// SetNillableSubject sets the "subject" field if the given value is not nil.
-func (_u *OutboundMessageUpdateOne) SetNillableSubject(v *string) *OutboundMessageUpdateOne {
-	if v != nil {
-		_u.SetSubject(*v)
-	}
-	return _u
-}
-
 // ClearSubject clears the value of the "subject" field.
 func (_u *OutboundMessageUpdateOne) ClearSubject() *OutboundMessageUpdateOne {
 	_u.mutation.ClearSubject()
@@ -2430,14 +1774,6 @@ func (_u *OutboundMessageUpdateOne) SetWhatsappTemplateName(v string) *OutboundM
 	return _u
 }
 
-// SetNillableWhatsappTemplateName sets the "whatsapp_template_name" field if the given value is not nil.
-func (_u *OutboundMessageUpdateOne) SetNillableWhatsappTemplateName(v *string) *OutboundMessageUpdateOne {
-	if v != nil {
-		_u.SetWhatsappTemplateName(*v)
-	}
-	return _u
-}
-
 // ClearWhatsappTemplateName clears the value of the "whatsapp_template_name" field.
 func (_u *OutboundMessageUpdateOne) ClearWhatsappTemplateName() *OutboundMessageUpdateOne {
 	_u.mutation.ClearWhatsappTemplateName()
@@ -2447,14 +1783,6 @@ func (_u *OutboundMessageUpdateOne) ClearWhatsappTemplateName() *OutboundMessage
 // SetWhatsappTemplateLanguage sets the "whatsapp_template_language" field.
 func (_u *OutboundMessageUpdateOne) SetWhatsappTemplateLanguage(v string) *OutboundMessageUpdateOne {
 	_u.mutation.SetWhatsappTemplateLanguage(v)
-	return _u
-}
-
-// SetNillableWhatsappTemplateLanguage sets the "whatsapp_template_language" field if the given value is not nil.
-func (_u *OutboundMessageUpdateOne) SetNillableWhatsappTemplateLanguage(v *string) *OutboundMessageUpdateOne {
-	if v != nil {
-		_u.SetWhatsappTemplateLanguage(*v)
-	}
 	return _u
 }
 

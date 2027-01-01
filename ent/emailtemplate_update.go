@@ -47,14 +47,6 @@ func (_u *EmailTemplateUpdate) SetRevision(v int64) *EmailTemplateUpdate {
 	return _u
 }
 
-// SetNillableRevision sets the "revision" field if the given value is not nil.
-func (_u *EmailTemplateUpdate) SetNillableRevision(v *int64) *EmailTemplateUpdate {
-	if v != nil {
-		_u.SetRevision(*v)
-	}
-	return _u
-}
-
 // AddRevision adds value to the "revision" field.
 func (_u *EmailTemplateUpdate) AddRevision(v int64) *EmailTemplateUpdate {
 	_u.mutation.AddRevision(v)
@@ -67,25 +59,9 @@ func (_u *EmailTemplateUpdate) SetName(v string) *EmailTemplateUpdate {
 	return _u
 }
 
-// SetNillableName sets the "name" field if the given value is not nil.
-func (_u *EmailTemplateUpdate) SetNillableName(v *string) *EmailTemplateUpdate {
-	if v != nil {
-		_u.SetName(*v)
-	}
-	return _u
-}
-
 // SetSubject sets the "subject" field.
 func (_u *EmailTemplateUpdate) SetSubject(v string) *EmailTemplateUpdate {
 	_u.mutation.SetSubject(v)
-	return _u
-}
-
-// SetNillableSubject sets the "subject" field if the given value is not nil.
-func (_u *EmailTemplateUpdate) SetNillableSubject(v *string) *EmailTemplateUpdate {
-	if v != nil {
-		_u.SetSubject(*v)
-	}
 	return _u
 }
 
@@ -95,39 +71,15 @@ func (_u *EmailTemplateUpdate) SetPreviewText(v string) *EmailTemplateUpdate {
 	return _u
 }
 
-// SetNillablePreviewText sets the "preview_text" field if the given value is not nil.
-func (_u *EmailTemplateUpdate) SetNillablePreviewText(v *string) *EmailTemplateUpdate {
-	if v != nil {
-		_u.SetPreviewText(*v)
-	}
-	return _u
-}
-
 // SetStyle sets the "style" field.
 func (_u *EmailTemplateUpdate) SetStyle(v emailblocks.Style) *EmailTemplateUpdate {
 	_u.mutation.SetStyle(v)
 	return _u
 }
 
-// SetNillableStyle sets the "style" field if the given value is not nil.
-func (_u *EmailTemplateUpdate) SetNillableStyle(v *emailblocks.Style) *EmailTemplateUpdate {
-	if v != nil {
-		_u.SetStyle(*v)
-	}
-	return _u
-}
-
 // SetBody sets the "body" field.
 func (_u *EmailTemplateUpdate) SetBody(v string) *EmailTemplateUpdate {
 	_u.mutation.SetBody(v)
-	return _u
-}
-
-// SetNillableBody sets the "body" field if the given value is not nil.
-func (_u *EmailTemplateUpdate) SetNillableBody(v *string) *EmailTemplateUpdate {
-	if v != nil {
-		_u.SetBody(*v)
-	}
 	return _u
 }
 
@@ -152,14 +104,6 @@ func (_u *EmailTemplateUpdate) ClearDoc() *EmailTemplateUpdate {
 // SetTransactionalUseID sets the "transactional_use" edge to the EmailTemplateTransactionalUse entity by ID.
 func (_u *EmailTemplateUpdate) SetTransactionalUseID(id int64) *EmailTemplateUpdate {
 	_u.mutation.SetTransactionalUseID(id)
-	return _u
-}
-
-// SetNillableTransactionalUseID sets the "transactional_use" edge to the EmailTemplateTransactionalUse entity by ID if the given value is not nil.
-func (_u *EmailTemplateUpdate) SetNillableTransactionalUseID(id *int64) *EmailTemplateUpdate {
-	if id != nil {
-		_u = _u.SetTransactionalUseID(*id)
-	}
 	return _u
 }
 
@@ -431,14 +375,6 @@ func (_u *EmailTemplateUpdateOne) SetRevision(v int64) *EmailTemplateUpdateOne {
 	return _u
 }
 
-// SetNillableRevision sets the "revision" field if the given value is not nil.
-func (_u *EmailTemplateUpdateOne) SetNillableRevision(v *int64) *EmailTemplateUpdateOne {
-	if v != nil {
-		_u.SetRevision(*v)
-	}
-	return _u
-}
-
 // AddRevision adds value to the "revision" field.
 func (_u *EmailTemplateUpdateOne) AddRevision(v int64) *EmailTemplateUpdateOne {
 	_u.mutation.AddRevision(v)
@@ -451,25 +387,9 @@ func (_u *EmailTemplateUpdateOne) SetName(v string) *EmailTemplateUpdateOne {
 	return _u
 }
 
-// SetNillableName sets the "name" field if the given value is not nil.
-func (_u *EmailTemplateUpdateOne) SetNillableName(v *string) *EmailTemplateUpdateOne {
-	if v != nil {
-		_u.SetName(*v)
-	}
-	return _u
-}
-
 // SetSubject sets the "subject" field.
 func (_u *EmailTemplateUpdateOne) SetSubject(v string) *EmailTemplateUpdateOne {
 	_u.mutation.SetSubject(v)
-	return _u
-}
-
-// SetNillableSubject sets the "subject" field if the given value is not nil.
-func (_u *EmailTemplateUpdateOne) SetNillableSubject(v *string) *EmailTemplateUpdateOne {
-	if v != nil {
-		_u.SetSubject(*v)
-	}
 	return _u
 }
 
@@ -479,39 +399,15 @@ func (_u *EmailTemplateUpdateOne) SetPreviewText(v string) *EmailTemplateUpdateO
 	return _u
 }
 
-// SetNillablePreviewText sets the "preview_text" field if the given value is not nil.
-func (_u *EmailTemplateUpdateOne) SetNillablePreviewText(v *string) *EmailTemplateUpdateOne {
-	if v != nil {
-		_u.SetPreviewText(*v)
-	}
-	return _u
-}
-
 // SetStyle sets the "style" field.
 func (_u *EmailTemplateUpdateOne) SetStyle(v emailblocks.Style) *EmailTemplateUpdateOne {
 	_u.mutation.SetStyle(v)
 	return _u
 }
 
-// SetNillableStyle sets the "style" field if the given value is not nil.
-func (_u *EmailTemplateUpdateOne) SetNillableStyle(v *emailblocks.Style) *EmailTemplateUpdateOne {
-	if v != nil {
-		_u.SetStyle(*v)
-	}
-	return _u
-}
-
 // SetBody sets the "body" field.
 func (_u *EmailTemplateUpdateOne) SetBody(v string) *EmailTemplateUpdateOne {
 	_u.mutation.SetBody(v)
-	return _u
-}
-
-// SetNillableBody sets the "body" field if the given value is not nil.
-func (_u *EmailTemplateUpdateOne) SetNillableBody(v *string) *EmailTemplateUpdateOne {
-	if v != nil {
-		_u.SetBody(*v)
-	}
 	return _u
 }
 
@@ -536,14 +432,6 @@ func (_u *EmailTemplateUpdateOne) ClearDoc() *EmailTemplateUpdateOne {
 // SetTransactionalUseID sets the "transactional_use" edge to the EmailTemplateTransactionalUse entity by ID.
 func (_u *EmailTemplateUpdateOne) SetTransactionalUseID(id int64) *EmailTemplateUpdateOne {
 	_u.mutation.SetTransactionalUseID(id)
-	return _u
-}
-
-// SetNillableTransactionalUseID sets the "transactional_use" edge to the EmailTemplateTransactionalUse entity by ID if the given value is not nil.
-func (_u *EmailTemplateUpdateOne) SetNillableTransactionalUseID(id *int64) *EmailTemplateUpdateOne {
-	if id != nil {
-		_u = _u.SetTransactionalUseID(*id)
-	}
 	return _u
 }
 

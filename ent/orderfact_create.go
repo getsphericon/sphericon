@@ -31,25 +31,9 @@ func (_c *OrderFactCreate) SetCreatedAt(v time.Time) *OrderFactCreate {
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *OrderFactCreate) SetNillableCreatedAt(v *time.Time) *OrderFactCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *OrderFactCreate) SetUpdatedAt(v time.Time) *OrderFactCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *OrderFactCreate) SetNillableUpdatedAt(v *time.Time) *OrderFactCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 
@@ -62,14 +46,6 @@ func (_c *OrderFactCreate) SetWorkspaceID(v int64) *OrderFactCreate {
 // SetVersion sets the "version" field.
 func (_c *OrderFactCreate) SetVersion(v int) *OrderFactCreate {
 	_c.mutation.SetVersion(v)
-	return _c
-}
-
-// SetNillableVersion sets the "version" field if the given value is not nil.
-func (_c *OrderFactCreate) SetNillableVersion(v *int) *OrderFactCreate {
-	if v != nil {
-		_c.SetVersion(*v)
-	}
 	return _c
 }
 
@@ -114,14 +90,6 @@ func (_c *OrderFactCreate) SetOccurredAt(v time.Time) *OrderFactCreate {
 // SetSubmicroNanos sets the "submicro_nanos" field.
 func (_c *OrderFactCreate) SetSubmicroNanos(v int16) *OrderFactCreate {
 	_c.mutation.SetSubmicroNanos(v)
-	return _c
-}
-
-// SetNillableSubmicroNanos sets the "submicro_nanos" field if the given value is not nil.
-func (_c *OrderFactCreate) SetNillableSubmicroNanos(v *int16) *OrderFactCreate {
-	if v != nil {
-		_c.SetSubmicroNanos(*v)
-	}
 	return _c
 }
 

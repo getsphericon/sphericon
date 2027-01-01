@@ -28,25 +28,9 @@ func (_c *EventJournalEntryCreate) SetCreatedAt(v time.Time) *EventJournalEntryC
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *EventJournalEntryCreate) SetNillableCreatedAt(v *time.Time) *EventJournalEntryCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *EventJournalEntryCreate) SetUpdatedAt(v time.Time) *EventJournalEntryCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *EventJournalEntryCreate) SetNillableUpdatedAt(v *time.Time) *EventJournalEntryCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 

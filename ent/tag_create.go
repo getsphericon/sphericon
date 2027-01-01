@@ -30,25 +30,9 @@ func (_c *TagCreate) SetCreatedAt(v time.Time) *TagCreate {
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *TagCreate) SetNillableCreatedAt(v *time.Time) *TagCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *TagCreate) SetUpdatedAt(v time.Time) *TagCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *TagCreate) SetNillableUpdatedAt(v *time.Time) *TagCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 

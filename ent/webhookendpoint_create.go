@@ -33,25 +33,9 @@ func (_c *WebhookEndpointCreate) SetCreatedAt(v time.Time) *WebhookEndpointCreat
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *WebhookEndpointCreate) SetNillableCreatedAt(v *time.Time) *WebhookEndpointCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *WebhookEndpointCreate) SetUpdatedAt(v time.Time) *WebhookEndpointCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *WebhookEndpointCreate) SetNillableUpdatedAt(v *time.Time) *WebhookEndpointCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 
@@ -64,14 +48,6 @@ func (_c *WebhookEndpointCreate) SetWorkspaceID(v int64) *WebhookEndpointCreate 
 // SetRevision sets the "revision" field.
 func (_c *WebhookEndpointCreate) SetRevision(v int64) *WebhookEndpointCreate {
 	_c.mutation.SetRevision(v)
-	return _c
-}
-
-// SetNillableRevision sets the "revision" field if the given value is not nil.
-func (_c *WebhookEndpointCreate) SetNillableRevision(v *int64) *WebhookEndpointCreate {
-	if v != nil {
-		_c.SetRevision(*v)
-	}
 	return _c
 }
 

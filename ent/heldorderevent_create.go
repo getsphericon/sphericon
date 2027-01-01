@@ -30,25 +30,9 @@ func (_c *HeldOrderEventCreate) SetCreatedAt(v time.Time) *HeldOrderEventCreate 
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *HeldOrderEventCreate) SetNillableCreatedAt(v *time.Time) *HeldOrderEventCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *HeldOrderEventCreate) SetUpdatedAt(v time.Time) *HeldOrderEventCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *HeldOrderEventCreate) SetNillableUpdatedAt(v *time.Time) *HeldOrderEventCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 
@@ -67,14 +51,6 @@ func (_c *HeldOrderEventCreate) SetOrderID(v string) *HeldOrderEventCreate {
 // SetOriginKey sets the "origin_key" field.
 func (_c *HeldOrderEventCreate) SetOriginKey(v string) *HeldOrderEventCreate {
 	_c.mutation.SetOriginKey(v)
-	return _c
-}
-
-// SetNillableOriginKey sets the "origin_key" field if the given value is not nil.
-func (_c *HeldOrderEventCreate) SetNillableOriginKey(v *string) *HeldOrderEventCreate {
-	if v != nil {
-		_c.SetOriginKey(*v)
-	}
 	return _c
 }
 
@@ -105,14 +81,6 @@ func (_c *HeldOrderEventCreate) SetOccurredAt(v time.Time) *HeldOrderEventCreate
 // SetSubmicroNanos sets the "submicro_nanos" field.
 func (_c *HeldOrderEventCreate) SetSubmicroNanos(v int16) *HeldOrderEventCreate {
 	_c.mutation.SetSubmicroNanos(v)
-	return _c
-}
-
-// SetNillableSubmicroNanos sets the "submicro_nanos" field if the given value is not nil.
-func (_c *HeldOrderEventCreate) SetNillableSubmicroNanos(v *int16) *HeldOrderEventCreate {
-	if v != nil {
-		_c.SetSubmicroNanos(*v)
-	}
 	return _c
 }
 

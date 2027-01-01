@@ -28,25 +28,9 @@ func (_c *SignupSurveyResponseCreate) SetCreatedAt(v time.Time) *SignupSurveyRes
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *SignupSurveyResponseCreate) SetNillableCreatedAt(v *time.Time) *SignupSurveyResponseCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *SignupSurveyResponseCreate) SetUpdatedAt(v time.Time) *SignupSurveyResponseCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *SignupSurveyResponseCreate) SetNillableUpdatedAt(v *time.Time) *SignupSurveyResponseCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 

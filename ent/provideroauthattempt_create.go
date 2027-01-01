@@ -27,25 +27,9 @@ func (_c *ProviderOAuthAttemptCreate) SetCreatedAt(v time.Time) *ProviderOAuthAt
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *ProviderOAuthAttemptCreate) SetNillableCreatedAt(v *time.Time) *ProviderOAuthAttemptCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *ProviderOAuthAttemptCreate) SetUpdatedAt(v time.Time) *ProviderOAuthAttemptCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *ProviderOAuthAttemptCreate) SetNillableUpdatedAt(v *time.Time) *ProviderOAuthAttemptCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 

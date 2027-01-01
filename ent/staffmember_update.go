@@ -45,14 +45,6 @@ func (_u *StaffMemberUpdate) SetEmail(v emailaddress.Address) *StaffMemberUpdate
 	return _u
 }
 
-// SetNillableEmail sets the "email" field if the given value is not nil.
-func (_u *StaffMemberUpdate) SetNillableEmail(v *emailaddress.Address) *StaffMemberUpdate {
-	if v != nil {
-		_u.SetEmail(*v)
-	}
-	return _u
-}
-
 // SetPermissions sets the "permissions" field.
 func (_u *StaffMemberUpdate) SetPermissions(v []staffpermission.Permission) *StaffMemberUpdate {
 	_u.mutation.SetPermissions(v)
@@ -77,14 +69,6 @@ func (_u *StaffMemberUpdate) SetDisabledAt(v time.Time) *StaffMemberUpdate {
 	return _u
 }
 
-// SetNillableDisabledAt sets the "disabled_at" field if the given value is not nil.
-func (_u *StaffMemberUpdate) SetNillableDisabledAt(v *time.Time) *StaffMemberUpdate {
-	if v != nil {
-		_u.SetDisabledAt(*v)
-	}
-	return _u
-}
-
 // ClearDisabledAt clears the value of the "disabled_at" field.
 func (_u *StaffMemberUpdate) ClearDisabledAt() *StaffMemberUpdate {
 	_u.mutation.ClearDisabledAt()
@@ -97,25 +81,9 @@ func (_u *StaffMemberUpdate) SetPasswordHash(v string) *StaffMemberUpdate {
 	return _u
 }
 
-// SetNillablePasswordHash sets the "password_hash" field if the given value is not nil.
-func (_u *StaffMemberUpdate) SetNillablePasswordHash(v *string) *StaffMemberUpdate {
-	if v != nil {
-		_u.SetPasswordHash(*v)
-	}
-	return _u
-}
-
 // SetTotpSecretEncrypted sets the "totp_secret_encrypted" field.
 func (_u *StaffMemberUpdate) SetTotpSecretEncrypted(v string) *StaffMemberUpdate {
 	_u.mutation.SetTotpSecretEncrypted(v)
-	return _u
-}
-
-// SetNillableTotpSecretEncrypted sets the "totp_secret_encrypted" field if the given value is not nil.
-func (_u *StaffMemberUpdate) SetNillableTotpSecretEncrypted(v *string) *StaffMemberUpdate {
-	if v != nil {
-		_u.SetTotpSecretEncrypted(*v)
-	}
 	return _u
 }
 
@@ -128,14 +96,6 @@ func (_u *StaffMemberUpdate) ClearTotpSecretEncrypted() *StaffMemberUpdate {
 // SetTotpConfirmedAt sets the "totp_confirmed_at" field.
 func (_u *StaffMemberUpdate) SetTotpConfirmedAt(v time.Time) *StaffMemberUpdate {
 	_u.mutation.SetTotpConfirmedAt(v)
-	return _u
-}
-
-// SetNillableTotpConfirmedAt sets the "totp_confirmed_at" field if the given value is not nil.
-func (_u *StaffMemberUpdate) SetNillableTotpConfirmedAt(v *time.Time) *StaffMemberUpdate {
-	if v != nil {
-		_u.SetTotpConfirmedAt(*v)
-	}
 	return _u
 }
 
@@ -152,14 +112,6 @@ func (_u *StaffMemberUpdate) SetTotpLastStep(v int64) *StaffMemberUpdate {
 	return _u
 }
 
-// SetNillableTotpLastStep sets the "totp_last_step" field if the given value is not nil.
-func (_u *StaffMemberUpdate) SetNillableTotpLastStep(v *int64) *StaffMemberUpdate {
-	if v != nil {
-		_u.SetTotpLastStep(*v)
-	}
-	return _u
-}
-
 // AddTotpLastStep adds value to the "totp_last_step" field.
 func (_u *StaffMemberUpdate) AddTotpLastStep(v int64) *StaffMemberUpdate {
 	_u.mutation.AddTotpLastStep(v)
@@ -170,14 +122,6 @@ func (_u *StaffMemberUpdate) AddTotpLastStep(v int64) *StaffMemberUpdate {
 func (_u *StaffMemberUpdate) SetSessionEpoch(v int64) *StaffMemberUpdate {
 	_u.mutation.ResetSessionEpoch()
 	_u.mutation.SetSessionEpoch(v)
-	return _u
-}
-
-// SetNillableSessionEpoch sets the "session_epoch" field if the given value is not nil.
-func (_u *StaffMemberUpdate) SetNillableSessionEpoch(v *int64) *StaffMemberUpdate {
-	if v != nil {
-		_u.SetSessionEpoch(*v)
-	}
 	return _u
 }
 
@@ -426,14 +370,6 @@ func (_u *StaffMemberUpdateOne) SetEmail(v emailaddress.Address) *StaffMemberUpd
 	return _u
 }
 
-// SetNillableEmail sets the "email" field if the given value is not nil.
-func (_u *StaffMemberUpdateOne) SetNillableEmail(v *emailaddress.Address) *StaffMemberUpdateOne {
-	if v != nil {
-		_u.SetEmail(*v)
-	}
-	return _u
-}
-
 // SetPermissions sets the "permissions" field.
 func (_u *StaffMemberUpdateOne) SetPermissions(v []staffpermission.Permission) *StaffMemberUpdateOne {
 	_u.mutation.SetPermissions(v)
@@ -458,14 +394,6 @@ func (_u *StaffMemberUpdateOne) SetDisabledAt(v time.Time) *StaffMemberUpdateOne
 	return _u
 }
 
-// SetNillableDisabledAt sets the "disabled_at" field if the given value is not nil.
-func (_u *StaffMemberUpdateOne) SetNillableDisabledAt(v *time.Time) *StaffMemberUpdateOne {
-	if v != nil {
-		_u.SetDisabledAt(*v)
-	}
-	return _u
-}
-
 // ClearDisabledAt clears the value of the "disabled_at" field.
 func (_u *StaffMemberUpdateOne) ClearDisabledAt() *StaffMemberUpdateOne {
 	_u.mutation.ClearDisabledAt()
@@ -478,25 +406,9 @@ func (_u *StaffMemberUpdateOne) SetPasswordHash(v string) *StaffMemberUpdateOne 
 	return _u
 }
 
-// SetNillablePasswordHash sets the "password_hash" field if the given value is not nil.
-func (_u *StaffMemberUpdateOne) SetNillablePasswordHash(v *string) *StaffMemberUpdateOne {
-	if v != nil {
-		_u.SetPasswordHash(*v)
-	}
-	return _u
-}
-
 // SetTotpSecretEncrypted sets the "totp_secret_encrypted" field.
 func (_u *StaffMemberUpdateOne) SetTotpSecretEncrypted(v string) *StaffMemberUpdateOne {
 	_u.mutation.SetTotpSecretEncrypted(v)
-	return _u
-}
-
-// SetNillableTotpSecretEncrypted sets the "totp_secret_encrypted" field if the given value is not nil.
-func (_u *StaffMemberUpdateOne) SetNillableTotpSecretEncrypted(v *string) *StaffMemberUpdateOne {
-	if v != nil {
-		_u.SetTotpSecretEncrypted(*v)
-	}
 	return _u
 }
 
@@ -509,14 +421,6 @@ func (_u *StaffMemberUpdateOne) ClearTotpSecretEncrypted() *StaffMemberUpdateOne
 // SetTotpConfirmedAt sets the "totp_confirmed_at" field.
 func (_u *StaffMemberUpdateOne) SetTotpConfirmedAt(v time.Time) *StaffMemberUpdateOne {
 	_u.mutation.SetTotpConfirmedAt(v)
-	return _u
-}
-
-// SetNillableTotpConfirmedAt sets the "totp_confirmed_at" field if the given value is not nil.
-func (_u *StaffMemberUpdateOne) SetNillableTotpConfirmedAt(v *time.Time) *StaffMemberUpdateOne {
-	if v != nil {
-		_u.SetTotpConfirmedAt(*v)
-	}
 	return _u
 }
 
@@ -533,14 +437,6 @@ func (_u *StaffMemberUpdateOne) SetTotpLastStep(v int64) *StaffMemberUpdateOne {
 	return _u
 }
 
-// SetNillableTotpLastStep sets the "totp_last_step" field if the given value is not nil.
-func (_u *StaffMemberUpdateOne) SetNillableTotpLastStep(v *int64) *StaffMemberUpdateOne {
-	if v != nil {
-		_u.SetTotpLastStep(*v)
-	}
-	return _u
-}
-
 // AddTotpLastStep adds value to the "totp_last_step" field.
 func (_u *StaffMemberUpdateOne) AddTotpLastStep(v int64) *StaffMemberUpdateOne {
 	_u.mutation.AddTotpLastStep(v)
@@ -551,14 +447,6 @@ func (_u *StaffMemberUpdateOne) AddTotpLastStep(v int64) *StaffMemberUpdateOne {
 func (_u *StaffMemberUpdateOne) SetSessionEpoch(v int64) *StaffMemberUpdateOne {
 	_u.mutation.ResetSessionEpoch()
 	_u.mutation.SetSessionEpoch(v)
-	return _u
-}
-
-// SetNillableSessionEpoch sets the "session_epoch" field if the given value is not nil.
-func (_u *StaffMemberUpdateOne) SetNillableSessionEpoch(v *int64) *StaffMemberUpdateOne {
-	if v != nil {
-		_u.SetSessionEpoch(*v)
-	}
 	return _u
 }
 

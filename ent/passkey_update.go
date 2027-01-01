@@ -43,14 +43,6 @@ func (_u *PasskeyUpdate) SetSignCount(v int64) *PasskeyUpdate {
 	return _u
 }
 
-// SetNillableSignCount sets the "sign_count" field if the given value is not nil.
-func (_u *PasskeyUpdate) SetNillableSignCount(v *int64) *PasskeyUpdate {
-	if v != nil {
-		_u.SetSignCount(*v)
-	}
-	return _u
-}
-
 // AddSignCount adds value to the "sign_count" field.
 func (_u *PasskeyUpdate) AddSignCount(v int64) *PasskeyUpdate {
 	_u.mutation.AddSignCount(v)
@@ -81,39 +73,15 @@ func (_u *PasskeyUpdate) SetBackupState(v bool) *PasskeyUpdate {
 	return _u
 }
 
-// SetNillableBackupState sets the "backup_state" field if the given value is not nil.
-func (_u *PasskeyUpdate) SetNillableBackupState(v *bool) *PasskeyUpdate {
-	if v != nil {
-		_u.SetBackupState(*v)
-	}
-	return _u
-}
-
 // SetName sets the "name" field.
 func (_u *PasskeyUpdate) SetName(v string) *PasskeyUpdate {
 	_u.mutation.SetName(v)
 	return _u
 }
 
-// SetNillableName sets the "name" field if the given value is not nil.
-func (_u *PasskeyUpdate) SetNillableName(v *string) *PasskeyUpdate {
-	if v != nil {
-		_u.SetName(*v)
-	}
-	return _u
-}
-
 // SetLastUsedAt sets the "last_used_at" field.
 func (_u *PasskeyUpdate) SetLastUsedAt(v time.Time) *PasskeyUpdate {
 	_u.mutation.SetLastUsedAt(v)
-	return _u
-}
-
-// SetNillableLastUsedAt sets the "last_used_at" field if the given value is not nil.
-func (_u *PasskeyUpdate) SetNillableLastUsedAt(v *time.Time) *PasskeyUpdate {
-	if v != nil {
-		_u.SetLastUsedAt(*v)
-	}
 	return _u
 }
 
@@ -268,14 +236,6 @@ func (_u *PasskeyUpdateOne) SetSignCount(v int64) *PasskeyUpdateOne {
 	return _u
 }
 
-// SetNillableSignCount sets the "sign_count" field if the given value is not nil.
-func (_u *PasskeyUpdateOne) SetNillableSignCount(v *int64) *PasskeyUpdateOne {
-	if v != nil {
-		_u.SetSignCount(*v)
-	}
-	return _u
-}
-
 // AddSignCount adds value to the "sign_count" field.
 func (_u *PasskeyUpdateOne) AddSignCount(v int64) *PasskeyUpdateOne {
 	_u.mutation.AddSignCount(v)
@@ -306,39 +266,15 @@ func (_u *PasskeyUpdateOne) SetBackupState(v bool) *PasskeyUpdateOne {
 	return _u
 }
 
-// SetNillableBackupState sets the "backup_state" field if the given value is not nil.
-func (_u *PasskeyUpdateOne) SetNillableBackupState(v *bool) *PasskeyUpdateOne {
-	if v != nil {
-		_u.SetBackupState(*v)
-	}
-	return _u
-}
-
 // SetName sets the "name" field.
 func (_u *PasskeyUpdateOne) SetName(v string) *PasskeyUpdateOne {
 	_u.mutation.SetName(v)
 	return _u
 }
 
-// SetNillableName sets the "name" field if the given value is not nil.
-func (_u *PasskeyUpdateOne) SetNillableName(v *string) *PasskeyUpdateOne {
-	if v != nil {
-		_u.SetName(*v)
-	}
-	return _u
-}
-
 // SetLastUsedAt sets the "last_used_at" field.
 func (_u *PasskeyUpdateOne) SetLastUsedAt(v time.Time) *PasskeyUpdateOne {
 	_u.mutation.SetLastUsedAt(v)
-	return _u
-}
-
-// SetNillableLastUsedAt sets the "last_used_at" field if the given value is not nil.
-func (_u *PasskeyUpdateOne) SetNillableLastUsedAt(v *time.Time) *PasskeyUpdateOne {
-	if v != nil {
-		_u.SetLastUsedAt(*v)
-	}
 	return _u
 }
 

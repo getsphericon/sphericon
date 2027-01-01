@@ -41,25 +41,9 @@ func (_c *UserCreate) SetCreatedAt(v time.Time) *UserCreate {
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *UserCreate) SetNillableCreatedAt(v *time.Time) *UserCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *UserCreate) SetUpdatedAt(v time.Time) *UserCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *UserCreate) SetNillableUpdatedAt(v *time.Time) *UserCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 
@@ -78,14 +62,6 @@ func (_c *UserCreate) SetEmail(v emailaddress.Address) *UserCreate {
 // SetPasswordHash sets the "password_hash" field.
 func (_c *UserCreate) SetPasswordHash(v string) *UserCreate {
 	_c.mutation.SetPasswordHash(v)
-	return _c
-}
-
-// SetNillablePasswordHash sets the "password_hash" field if the given value is not nil.
-func (_c *UserCreate) SetNillablePasswordHash(v *string) *UserCreate {
-	if v != nil {
-		_c.SetPasswordHash(*v)
-	}
 	return _c
 }
 
@@ -120,14 +96,6 @@ func (_c *UserCreate) SetNillableEmailProvenAt(v *time.Time) *UserCreate {
 // SetSessionEpoch sets the "session_epoch" field.
 func (_c *UserCreate) SetSessionEpoch(v int64) *UserCreate {
 	_c.mutation.SetSessionEpoch(v)
-	return _c
-}
-
-// SetNillableSessionEpoch sets the "session_epoch" field if the given value is not nil.
-func (_c *UserCreate) SetNillableSessionEpoch(v *int64) *UserCreate {
-	if v != nil {
-		_c.SetSessionEpoch(*v)
-	}
 	return _c
 }
 
@@ -176,14 +144,6 @@ func (_c *UserCreate) SetNillableRegionalFormat(v *string) *UserCreate {
 // SetFeedPosition sets the "feed_position" field.
 func (_c *UserCreate) SetFeedPosition(v int64) *UserCreate {
 	_c.mutation.SetFeedPosition(v)
-	return _c
-}
-
-// SetNillableFeedPosition sets the "feed_position" field if the given value is not nil.
-func (_c *UserCreate) SetNillableFeedPosition(v *int64) *UserCreate {
-	if v != nil {
-		_c.SetFeedPosition(*v)
-	}
 	return _c
 }
 

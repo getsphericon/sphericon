@@ -27,25 +27,9 @@ func (_c *OrganizationOAuthRefreshTokenCreate) SetCreatedAt(v time.Time) *Organi
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *OrganizationOAuthRefreshTokenCreate) SetNillableCreatedAt(v *time.Time) *OrganizationOAuthRefreshTokenCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *OrganizationOAuthRefreshTokenCreate) SetUpdatedAt(v time.Time) *OrganizationOAuthRefreshTokenCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *OrganizationOAuthRefreshTokenCreate) SetNillableUpdatedAt(v *time.Time) *OrganizationOAuthRefreshTokenCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 

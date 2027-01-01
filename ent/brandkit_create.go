@@ -30,25 +30,9 @@ func (_c *BrandKitCreate) SetCreatedAt(v time.Time) *BrandKitCreate {
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *BrandKitCreate) SetNillableCreatedAt(v *time.Time) *BrandKitCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *BrandKitCreate) SetUpdatedAt(v time.Time) *BrandKitCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *BrandKitCreate) SetNillableUpdatedAt(v *time.Time) *BrandKitCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 
@@ -61,14 +45,6 @@ func (_c *BrandKitCreate) SetWorkspaceID(v int64) *BrandKitCreate {
 // SetRevision sets the "revision" field.
 func (_c *BrandKitCreate) SetRevision(v int64) *BrandKitCreate {
 	_c.mutation.SetRevision(v)
-	return _c
-}
-
-// SetNillableRevision sets the "revision" field if the given value is not nil.
-func (_c *BrandKitCreate) SetNillableRevision(v *int64) *BrandKitCreate {
-	if v != nil {
-		_c.SetRevision(*v)
-	}
 	return _c
 }
 
@@ -108,25 +84,9 @@ func (_c *BrandKitCreate) SetLogoURL(v string) *BrandKitCreate {
 	return _c
 }
 
-// SetNillableLogoURL sets the "logo_url" field if the given value is not nil.
-func (_c *BrandKitCreate) SetNillableLogoURL(v *string) *BrandKitCreate {
-	if v != nil {
-		_c.SetLogoURL(*v)
-	}
-	return _c
-}
-
 // SetWebsiteURL sets the "website_url" field.
 func (_c *BrandKitCreate) SetWebsiteURL(v string) *BrandKitCreate {
 	_c.mutation.SetWebsiteURL(v)
-	return _c
-}
-
-// SetNillableWebsiteURL sets the "website_url" field if the given value is not nil.
-func (_c *BrandKitCreate) SetNillableWebsiteURL(v *string) *BrandKitCreate {
-	if v != nil {
-		_c.SetWebsiteURL(*v)
-	}
 	return _c
 }
 

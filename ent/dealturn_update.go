@@ -41,14 +41,6 @@ func (_u *DealTurnUpdate) SetHasOrder(v bool) *DealTurnUpdate {
 	return _u
 }
 
-// SetNillableHasOrder sets the "has_order" field if the given value is not nil.
-func (_u *DealTurnUpdate) SetNillableHasOrder(v *bool) *DealTurnUpdate {
-	if v != nil {
-		_u.SetHasOrder(*v)
-	}
-	return _u
-}
-
 // Mutation returns the DealTurnMutation object of the builder.
 func (_u *DealTurnUpdate) Mutation() *DealTurnMutation {
 	return _u.mutation
@@ -153,14 +145,6 @@ func (_u *DealTurnUpdateOne) SetUpdatedAt(v time.Time) *DealTurnUpdateOne {
 // SetHasOrder sets the "has_order" field.
 func (_u *DealTurnUpdateOne) SetHasOrder(v bool) *DealTurnUpdateOne {
 	_u.mutation.SetHasOrder(v)
-	return _u
-}
-
-// SetNillableHasOrder sets the "has_order" field if the given value is not nil.
-func (_u *DealTurnUpdateOne) SetNillableHasOrder(v *bool) *DealTurnUpdateOne {
-	if v != nil {
-		_u.SetHasOrder(*v)
-	}
 	return _u
 }
 

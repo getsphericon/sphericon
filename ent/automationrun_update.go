@@ -52,39 +52,15 @@ func (_u *AutomationRunUpdate) SetContactID(v int64) *AutomationRunUpdate {
 	return _u
 }
 
-// SetNillableContactID sets the "contact_id" field if the given value is not nil.
-func (_u *AutomationRunUpdate) SetNillableContactID(v *int64) *AutomationRunUpdate {
-	if v != nil {
-		_u.SetContactID(*v)
-	}
-	return _u
-}
-
 // SetProgressState sets the "progress_state" field.
 func (_u *AutomationRunUpdate) SetProgressState(v runstate.ProgressState) *AutomationRunUpdate {
 	_u.mutation.SetProgressState(v)
 	return _u
 }
 
-// SetNillableProgressState sets the "progress_state" field if the given value is not nil.
-func (_u *AutomationRunUpdate) SetNillableProgressState(v *runstate.ProgressState) *AutomationRunUpdate {
-	if v != nil {
-		_u.SetProgressState(*v)
-	}
-	return _u
-}
-
 // SetExitReason sets the "exit_reason" field.
 func (_u *AutomationRunUpdate) SetExitReason(v runstate.ExitReason) *AutomationRunUpdate {
 	_u.mutation.SetExitReason(v)
-	return _u
-}
-
-// SetNillableExitReason sets the "exit_reason" field if the given value is not nil.
-func (_u *AutomationRunUpdate) SetNillableExitReason(v *runstate.ExitReason) *AutomationRunUpdate {
-	if v != nil {
-		_u.SetExitReason(*v)
-	}
 	return _u
 }
 
@@ -97,14 +73,6 @@ func (_u *AutomationRunUpdate) ClearExitReason() *AutomationRunUpdate {
 // SetDecidingAction sets the "deciding_action" field.
 func (_u *AutomationRunUpdate) SetDecidingAction(v string) *AutomationRunUpdate {
 	_u.mutation.SetDecidingAction(v)
-	return _u
-}
-
-// SetNillableDecidingAction sets the "deciding_action" field if the given value is not nil.
-func (_u *AutomationRunUpdate) SetNillableDecidingAction(v *string) *AutomationRunUpdate {
-	if v != nil {
-		_u.SetDecidingAction(*v)
-	}
 	return _u
 }
 
@@ -133,14 +101,6 @@ func (_u *AutomationRunUpdate) SetOccurrence(v datetrigger.StoredOccurrence) *Au
 	return _u
 }
 
-// SetNillableOccurrence sets the "occurrence" field if the given value is not nil.
-func (_u *AutomationRunUpdate) SetNillableOccurrence(v *datetrigger.StoredOccurrence) *AutomationRunUpdate {
-	if v != nil {
-		_u.SetOccurrence(*v)
-	}
-	return _u
-}
-
 // AddOccurrence adds value to the "occurrence" field.
 func (_u *AutomationRunUpdate) AddOccurrence(v datetrigger.StoredOccurrence) *AutomationRunUpdate {
 	_u.mutation.AddOccurrence(v)
@@ -160,14 +120,6 @@ func (_u *AutomationRunUpdate) SetOrdinal(v int) *AutomationRunUpdate {
 	return _u
 }
 
-// SetNillableOrdinal sets the "ordinal" field if the given value is not nil.
-func (_u *AutomationRunUpdate) SetNillableOrdinal(v *int) *AutomationRunUpdate {
-	if v != nil {
-		_u.SetOrdinal(*v)
-	}
-	return _u
-}
-
 // AddOrdinal adds value to the "ordinal" field.
 func (_u *AutomationRunUpdate) AddOrdinal(v int) *AutomationRunUpdate {
 	_u.mutation.AddOrdinal(v)
@@ -177,14 +129,6 @@ func (_u *AutomationRunUpdate) AddOrdinal(v int) *AutomationRunUpdate {
 // SetKeyValue sets the "key_value" field.
 func (_u *AutomationRunUpdate) SetKeyValue(v string) *AutomationRunUpdate {
 	_u.mutation.SetKeyValue(v)
-	return _u
-}
-
-// SetNillableKeyValue sets the "key_value" field if the given value is not nil.
-func (_u *AutomationRunUpdate) SetNillableKeyValue(v *string) *AutomationRunUpdate {
-	if v != nil {
-		_u.SetKeyValue(*v)
-	}
 	return _u
 }
 
@@ -200,14 +144,6 @@ func (_u *AutomationRunUpdate) SetEndedAt(v time.Time) *AutomationRunUpdate {
 	return _u
 }
 
-// SetNillableEndedAt sets the "ended_at" field if the given value is not nil.
-func (_u *AutomationRunUpdate) SetNillableEndedAt(v *time.Time) *AutomationRunUpdate {
-	if v != nil {
-		_u.SetEndedAt(*v)
-	}
-	return _u
-}
-
 // ClearEndedAt clears the value of the "ended_at" field.
 func (_u *AutomationRunUpdate) ClearEndedAt() *AutomationRunUpdate {
 	_u.mutation.ClearEndedAt()
@@ -217,14 +153,6 @@ func (_u *AutomationRunUpdate) ClearEndedAt() *AutomationRunUpdate {
 // SetCurrentStepID sets the "current_step_id" field.
 func (_u *AutomationRunUpdate) SetCurrentStepID(v automationstep.ID) *AutomationRunUpdate {
 	_u.mutation.SetCurrentStepID(v)
-	return _u
-}
-
-// SetNillableCurrentStepID sets the "current_step_id" field if the given value is not nil.
-func (_u *AutomationRunUpdate) SetNillableCurrentStepID(v *automationstep.ID) *AutomationRunUpdate {
-	if v != nil {
-		_u.SetCurrentStepID(*v)
-	}
 	return _u
 }
 
@@ -240,14 +168,6 @@ func (_u *AutomationRunUpdate) SetResumeAt(v time.Time) *AutomationRunUpdate {
 	return _u
 }
 
-// SetNillableResumeAt sets the "resume_at" field if the given value is not nil.
-func (_u *AutomationRunUpdate) SetNillableResumeAt(v *time.Time) *AutomationRunUpdate {
-	if v != nil {
-		_u.SetResumeAt(*v)
-	}
-	return _u
-}
-
 // ClearResumeAt clears the value of the "resume_at" field.
 func (_u *AutomationRunUpdate) ClearResumeAt() *AutomationRunUpdate {
 	_u.mutation.ClearResumeAt()
@@ -257,14 +177,6 @@ func (_u *AutomationRunUpdate) ClearResumeAt() *AutomationRunUpdate {
 // SetDeferredSince sets the "deferred_since" field.
 func (_u *AutomationRunUpdate) SetDeferredSince(v time.Time) *AutomationRunUpdate {
 	_u.mutation.SetDeferredSince(v)
-	return _u
-}
-
-// SetNillableDeferredSince sets the "deferred_since" field if the given value is not nil.
-func (_u *AutomationRunUpdate) SetNillableDeferredSince(v *time.Time) *AutomationRunUpdate {
-	if v != nil {
-		_u.SetDeferredSince(*v)
-	}
 	return _u
 }
 
@@ -280,14 +192,6 @@ func (_u *AutomationRunUpdate) SetDeferralCause(v deferralcause.Cause) *Automati
 	return _u
 }
 
-// SetNillableDeferralCause sets the "deferral_cause" field if the given value is not nil.
-func (_u *AutomationRunUpdate) SetNillableDeferralCause(v *deferralcause.Cause) *AutomationRunUpdate {
-	if v != nil {
-		_u.SetDeferralCause(*v)
-	}
-	return _u
-}
-
 // ClearDeferralCause clears the value of the "deferral_cause" field.
 func (_u *AutomationRunUpdate) ClearDeferralCause() *AutomationRunUpdate {
 	_u.mutation.ClearDeferralCause()
@@ -297,14 +201,6 @@ func (_u *AutomationRunUpdate) ClearDeferralCause() *AutomationRunUpdate {
 // SetQueueAt sets the "queue_at" field.
 func (_u *AutomationRunUpdate) SetQueueAt(v time.Time) *AutomationRunUpdate {
 	_u.mutation.SetQueueAt(v)
-	return _u
-}
-
-// SetNillableQueueAt sets the "queue_at" field if the given value is not nil.
-func (_u *AutomationRunUpdate) SetNillableQueueAt(v *time.Time) *AutomationRunUpdate {
-	if v != nil {
-		_u.SetQueueAt(*v)
-	}
 	return _u
 }
 
@@ -320,14 +216,6 @@ func (_u *AutomationRunUpdate) SetQueueChannel(v channels.Channel) *AutomationRu
 	return _u
 }
 
-// SetNillableQueueChannel sets the "queue_channel" field if the given value is not nil.
-func (_u *AutomationRunUpdate) SetNillableQueueChannel(v *channels.Channel) *AutomationRunUpdate {
-	if v != nil {
-		_u.SetQueueChannel(*v)
-	}
-	return _u
-}
-
 // ClearQueueChannel clears the value of the "queue_channel" field.
 func (_u *AutomationRunUpdate) ClearQueueChannel() *AutomationRunUpdate {
 	_u.mutation.ClearQueueChannel()
@@ -338,14 +226,6 @@ func (_u *AutomationRunUpdate) ClearQueueChannel() *AutomationRunUpdate {
 func (_u *AutomationRunUpdate) SetQueueIntegrationID(v int64) *AutomationRunUpdate {
 	_u.mutation.ResetQueueIntegrationID()
 	_u.mutation.SetQueueIntegrationID(v)
-	return _u
-}
-
-// SetNillableQueueIntegrationID sets the "queue_integration_id" field if the given value is not nil.
-func (_u *AutomationRunUpdate) SetNillableQueueIntegrationID(v *int64) *AutomationRunUpdate {
-	if v != nil {
-		_u.SetQueueIntegrationID(*v)
-	}
 	return _u
 }
 
@@ -385,14 +265,6 @@ func (_u *AutomationRunUpdate) SetFailureKind(v runstate.FailureKind) *Automatio
 	return _u
 }
 
-// SetNillableFailureKind sets the "failure_kind" field if the given value is not nil.
-func (_u *AutomationRunUpdate) SetNillableFailureKind(v *runstate.FailureKind) *AutomationRunUpdate {
-	if v != nil {
-		_u.SetFailureKind(*v)
-	}
-	return _u
-}
-
 // ClearFailureKind clears the value of the "failure_kind" field.
 func (_u *AutomationRunUpdate) ClearFailureKind() *AutomationRunUpdate {
 	_u.mutation.ClearFailureKind()
@@ -403,14 +275,6 @@ func (_u *AutomationRunUpdate) ClearFailureKind() *AutomationRunUpdate {
 func (_u *AutomationRunUpdate) SetFailureStatus(v int) *AutomationRunUpdate {
 	_u.mutation.ResetFailureStatus()
 	_u.mutation.SetFailureStatus(v)
-	return _u
-}
-
-// SetNillableFailureStatus sets the "failure_status" field if the given value is not nil.
-func (_u *AutomationRunUpdate) SetNillableFailureStatus(v *int) *AutomationRunUpdate {
-	if v != nil {
-		_u.SetFailureStatus(*v)
-	}
 	return _u
 }
 
@@ -429,14 +293,6 @@ func (_u *AutomationRunUpdate) ClearFailureStatus() *AutomationRunUpdate {
 // SetFailureExcerpt sets the "failure_excerpt" field.
 func (_u *AutomationRunUpdate) SetFailureExcerpt(v string) *AutomationRunUpdate {
 	_u.mutation.SetFailureExcerpt(v)
-	return _u
-}
-
-// SetNillableFailureExcerpt sets the "failure_excerpt" field if the given value is not nil.
-func (_u *AutomationRunUpdate) SetNillableFailureExcerpt(v *string) *AutomationRunUpdate {
-	if v != nil {
-		_u.SetFailureExcerpt(*v)
-	}
 	return _u
 }
 
@@ -923,39 +779,15 @@ func (_u *AutomationRunUpdateOne) SetContactID(v int64) *AutomationRunUpdateOne 
 	return _u
 }
 
-// SetNillableContactID sets the "contact_id" field if the given value is not nil.
-func (_u *AutomationRunUpdateOne) SetNillableContactID(v *int64) *AutomationRunUpdateOne {
-	if v != nil {
-		_u.SetContactID(*v)
-	}
-	return _u
-}
-
 // SetProgressState sets the "progress_state" field.
 func (_u *AutomationRunUpdateOne) SetProgressState(v runstate.ProgressState) *AutomationRunUpdateOne {
 	_u.mutation.SetProgressState(v)
 	return _u
 }
 
-// SetNillableProgressState sets the "progress_state" field if the given value is not nil.
-func (_u *AutomationRunUpdateOne) SetNillableProgressState(v *runstate.ProgressState) *AutomationRunUpdateOne {
-	if v != nil {
-		_u.SetProgressState(*v)
-	}
-	return _u
-}
-
 // SetExitReason sets the "exit_reason" field.
 func (_u *AutomationRunUpdateOne) SetExitReason(v runstate.ExitReason) *AutomationRunUpdateOne {
 	_u.mutation.SetExitReason(v)
-	return _u
-}
-
-// SetNillableExitReason sets the "exit_reason" field if the given value is not nil.
-func (_u *AutomationRunUpdateOne) SetNillableExitReason(v *runstate.ExitReason) *AutomationRunUpdateOne {
-	if v != nil {
-		_u.SetExitReason(*v)
-	}
 	return _u
 }
 
@@ -968,14 +800,6 @@ func (_u *AutomationRunUpdateOne) ClearExitReason() *AutomationRunUpdateOne {
 // SetDecidingAction sets the "deciding_action" field.
 func (_u *AutomationRunUpdateOne) SetDecidingAction(v string) *AutomationRunUpdateOne {
 	_u.mutation.SetDecidingAction(v)
-	return _u
-}
-
-// SetNillableDecidingAction sets the "deciding_action" field if the given value is not nil.
-func (_u *AutomationRunUpdateOne) SetNillableDecidingAction(v *string) *AutomationRunUpdateOne {
-	if v != nil {
-		_u.SetDecidingAction(*v)
-	}
 	return _u
 }
 
@@ -1004,14 +828,6 @@ func (_u *AutomationRunUpdateOne) SetOccurrence(v datetrigger.StoredOccurrence) 
 	return _u
 }
 
-// SetNillableOccurrence sets the "occurrence" field if the given value is not nil.
-func (_u *AutomationRunUpdateOne) SetNillableOccurrence(v *datetrigger.StoredOccurrence) *AutomationRunUpdateOne {
-	if v != nil {
-		_u.SetOccurrence(*v)
-	}
-	return _u
-}
-
 // AddOccurrence adds value to the "occurrence" field.
 func (_u *AutomationRunUpdateOne) AddOccurrence(v datetrigger.StoredOccurrence) *AutomationRunUpdateOne {
 	_u.mutation.AddOccurrence(v)
@@ -1031,14 +847,6 @@ func (_u *AutomationRunUpdateOne) SetOrdinal(v int) *AutomationRunUpdateOne {
 	return _u
 }
 
-// SetNillableOrdinal sets the "ordinal" field if the given value is not nil.
-func (_u *AutomationRunUpdateOne) SetNillableOrdinal(v *int) *AutomationRunUpdateOne {
-	if v != nil {
-		_u.SetOrdinal(*v)
-	}
-	return _u
-}
-
 // AddOrdinal adds value to the "ordinal" field.
 func (_u *AutomationRunUpdateOne) AddOrdinal(v int) *AutomationRunUpdateOne {
 	_u.mutation.AddOrdinal(v)
@@ -1048,14 +856,6 @@ func (_u *AutomationRunUpdateOne) AddOrdinal(v int) *AutomationRunUpdateOne {
 // SetKeyValue sets the "key_value" field.
 func (_u *AutomationRunUpdateOne) SetKeyValue(v string) *AutomationRunUpdateOne {
 	_u.mutation.SetKeyValue(v)
-	return _u
-}
-
-// SetNillableKeyValue sets the "key_value" field if the given value is not nil.
-func (_u *AutomationRunUpdateOne) SetNillableKeyValue(v *string) *AutomationRunUpdateOne {
-	if v != nil {
-		_u.SetKeyValue(*v)
-	}
 	return _u
 }
 
@@ -1071,14 +871,6 @@ func (_u *AutomationRunUpdateOne) SetEndedAt(v time.Time) *AutomationRunUpdateOn
 	return _u
 }
 
-// SetNillableEndedAt sets the "ended_at" field if the given value is not nil.
-func (_u *AutomationRunUpdateOne) SetNillableEndedAt(v *time.Time) *AutomationRunUpdateOne {
-	if v != nil {
-		_u.SetEndedAt(*v)
-	}
-	return _u
-}
-
 // ClearEndedAt clears the value of the "ended_at" field.
 func (_u *AutomationRunUpdateOne) ClearEndedAt() *AutomationRunUpdateOne {
 	_u.mutation.ClearEndedAt()
@@ -1088,14 +880,6 @@ func (_u *AutomationRunUpdateOne) ClearEndedAt() *AutomationRunUpdateOne {
 // SetCurrentStepID sets the "current_step_id" field.
 func (_u *AutomationRunUpdateOne) SetCurrentStepID(v automationstep.ID) *AutomationRunUpdateOne {
 	_u.mutation.SetCurrentStepID(v)
-	return _u
-}
-
-// SetNillableCurrentStepID sets the "current_step_id" field if the given value is not nil.
-func (_u *AutomationRunUpdateOne) SetNillableCurrentStepID(v *automationstep.ID) *AutomationRunUpdateOne {
-	if v != nil {
-		_u.SetCurrentStepID(*v)
-	}
 	return _u
 }
 
@@ -1111,14 +895,6 @@ func (_u *AutomationRunUpdateOne) SetResumeAt(v time.Time) *AutomationRunUpdateO
 	return _u
 }
 
-// SetNillableResumeAt sets the "resume_at" field if the given value is not nil.
-func (_u *AutomationRunUpdateOne) SetNillableResumeAt(v *time.Time) *AutomationRunUpdateOne {
-	if v != nil {
-		_u.SetResumeAt(*v)
-	}
-	return _u
-}
-
 // ClearResumeAt clears the value of the "resume_at" field.
 func (_u *AutomationRunUpdateOne) ClearResumeAt() *AutomationRunUpdateOne {
 	_u.mutation.ClearResumeAt()
@@ -1128,14 +904,6 @@ func (_u *AutomationRunUpdateOne) ClearResumeAt() *AutomationRunUpdateOne {
 // SetDeferredSince sets the "deferred_since" field.
 func (_u *AutomationRunUpdateOne) SetDeferredSince(v time.Time) *AutomationRunUpdateOne {
 	_u.mutation.SetDeferredSince(v)
-	return _u
-}
-
-// SetNillableDeferredSince sets the "deferred_since" field if the given value is not nil.
-func (_u *AutomationRunUpdateOne) SetNillableDeferredSince(v *time.Time) *AutomationRunUpdateOne {
-	if v != nil {
-		_u.SetDeferredSince(*v)
-	}
 	return _u
 }
 
@@ -1151,14 +919,6 @@ func (_u *AutomationRunUpdateOne) SetDeferralCause(v deferralcause.Cause) *Autom
 	return _u
 }
 
-// SetNillableDeferralCause sets the "deferral_cause" field if the given value is not nil.
-func (_u *AutomationRunUpdateOne) SetNillableDeferralCause(v *deferralcause.Cause) *AutomationRunUpdateOne {
-	if v != nil {
-		_u.SetDeferralCause(*v)
-	}
-	return _u
-}
-
 // ClearDeferralCause clears the value of the "deferral_cause" field.
 func (_u *AutomationRunUpdateOne) ClearDeferralCause() *AutomationRunUpdateOne {
 	_u.mutation.ClearDeferralCause()
@@ -1168,14 +928,6 @@ func (_u *AutomationRunUpdateOne) ClearDeferralCause() *AutomationRunUpdateOne {
 // SetQueueAt sets the "queue_at" field.
 func (_u *AutomationRunUpdateOne) SetQueueAt(v time.Time) *AutomationRunUpdateOne {
 	_u.mutation.SetQueueAt(v)
-	return _u
-}
-
-// SetNillableQueueAt sets the "queue_at" field if the given value is not nil.
-func (_u *AutomationRunUpdateOne) SetNillableQueueAt(v *time.Time) *AutomationRunUpdateOne {
-	if v != nil {
-		_u.SetQueueAt(*v)
-	}
 	return _u
 }
 
@@ -1191,14 +943,6 @@ func (_u *AutomationRunUpdateOne) SetQueueChannel(v channels.Channel) *Automatio
 	return _u
 }
 
-// SetNillableQueueChannel sets the "queue_channel" field if the given value is not nil.
-func (_u *AutomationRunUpdateOne) SetNillableQueueChannel(v *channels.Channel) *AutomationRunUpdateOne {
-	if v != nil {
-		_u.SetQueueChannel(*v)
-	}
-	return _u
-}
-
 // ClearQueueChannel clears the value of the "queue_channel" field.
 func (_u *AutomationRunUpdateOne) ClearQueueChannel() *AutomationRunUpdateOne {
 	_u.mutation.ClearQueueChannel()
@@ -1209,14 +953,6 @@ func (_u *AutomationRunUpdateOne) ClearQueueChannel() *AutomationRunUpdateOne {
 func (_u *AutomationRunUpdateOne) SetQueueIntegrationID(v int64) *AutomationRunUpdateOne {
 	_u.mutation.ResetQueueIntegrationID()
 	_u.mutation.SetQueueIntegrationID(v)
-	return _u
-}
-
-// SetNillableQueueIntegrationID sets the "queue_integration_id" field if the given value is not nil.
-func (_u *AutomationRunUpdateOne) SetNillableQueueIntegrationID(v *int64) *AutomationRunUpdateOne {
-	if v != nil {
-		_u.SetQueueIntegrationID(*v)
-	}
 	return _u
 }
 
@@ -1256,14 +992,6 @@ func (_u *AutomationRunUpdateOne) SetFailureKind(v runstate.FailureKind) *Automa
 	return _u
 }
 
-// SetNillableFailureKind sets the "failure_kind" field if the given value is not nil.
-func (_u *AutomationRunUpdateOne) SetNillableFailureKind(v *runstate.FailureKind) *AutomationRunUpdateOne {
-	if v != nil {
-		_u.SetFailureKind(*v)
-	}
-	return _u
-}
-
 // ClearFailureKind clears the value of the "failure_kind" field.
 func (_u *AutomationRunUpdateOne) ClearFailureKind() *AutomationRunUpdateOne {
 	_u.mutation.ClearFailureKind()
@@ -1274,14 +1002,6 @@ func (_u *AutomationRunUpdateOne) ClearFailureKind() *AutomationRunUpdateOne {
 func (_u *AutomationRunUpdateOne) SetFailureStatus(v int) *AutomationRunUpdateOne {
 	_u.mutation.ResetFailureStatus()
 	_u.mutation.SetFailureStatus(v)
-	return _u
-}
-
-// SetNillableFailureStatus sets the "failure_status" field if the given value is not nil.
-func (_u *AutomationRunUpdateOne) SetNillableFailureStatus(v *int) *AutomationRunUpdateOne {
-	if v != nil {
-		_u.SetFailureStatus(*v)
-	}
 	return _u
 }
 
@@ -1300,14 +1020,6 @@ func (_u *AutomationRunUpdateOne) ClearFailureStatus() *AutomationRunUpdateOne {
 // SetFailureExcerpt sets the "failure_excerpt" field.
 func (_u *AutomationRunUpdateOne) SetFailureExcerpt(v string) *AutomationRunUpdateOne {
 	_u.mutation.SetFailureExcerpt(v)
-	return _u
-}
-
-// SetNillableFailureExcerpt sets the "failure_excerpt" field if the given value is not nil.
-func (_u *AutomationRunUpdateOne) SetNillableFailureExcerpt(v *string) *AutomationRunUpdateOne {
-	if v != nil {
-		_u.SetFailureExcerpt(*v)
-	}
 	return _u
 }
 

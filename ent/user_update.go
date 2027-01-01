@@ -56,39 +56,15 @@ func (_u *UserUpdate) SetName(v string) *UserUpdate {
 	return _u
 }
 
-// SetNillableName sets the "name" field if the given value is not nil.
-func (_u *UserUpdate) SetNillableName(v *string) *UserUpdate {
-	if v != nil {
-		_u.SetName(*v)
-	}
-	return _u
-}
-
 // SetEmail sets the "email" field.
 func (_u *UserUpdate) SetEmail(v emailaddress.Address) *UserUpdate {
 	_u.mutation.SetEmail(v)
 	return _u
 }
 
-// SetNillableEmail sets the "email" field if the given value is not nil.
-func (_u *UserUpdate) SetNillableEmail(v *emailaddress.Address) *UserUpdate {
-	if v != nil {
-		_u.SetEmail(*v)
-	}
-	return _u
-}
-
 // SetPasswordHash sets the "password_hash" field.
 func (_u *UserUpdate) SetPasswordHash(v string) *UserUpdate {
 	_u.mutation.SetPasswordHash(v)
-	return _u
-}
-
-// SetNillablePasswordHash sets the "password_hash" field if the given value is not nil.
-func (_u *UserUpdate) SetNillablePasswordHash(v *string) *UserUpdate {
-	if v != nil {
-		_u.SetPasswordHash(*v)
-	}
 	return _u
 }
 
@@ -104,14 +80,6 @@ func (_u *UserUpdate) SetEmailVerifiedAt(v time.Time) *UserUpdate {
 	return _u
 }
 
-// SetNillableEmailVerifiedAt sets the "email_verified_at" field if the given value is not nil.
-func (_u *UserUpdate) SetNillableEmailVerifiedAt(v *time.Time) *UserUpdate {
-	if v != nil {
-		_u.SetEmailVerifiedAt(*v)
-	}
-	return _u
-}
-
 // ClearEmailVerifiedAt clears the value of the "email_verified_at" field.
 func (_u *UserUpdate) ClearEmailVerifiedAt() *UserUpdate {
 	_u.mutation.ClearEmailVerifiedAt()
@@ -121,14 +89,6 @@ func (_u *UserUpdate) ClearEmailVerifiedAt() *UserUpdate {
 // SetEmailProvenAt sets the "email_proven_at" field.
 func (_u *UserUpdate) SetEmailProvenAt(v time.Time) *UserUpdate {
 	_u.mutation.SetEmailProvenAt(v)
-	return _u
-}
-
-// SetNillableEmailProvenAt sets the "email_proven_at" field if the given value is not nil.
-func (_u *UserUpdate) SetNillableEmailProvenAt(v *time.Time) *UserUpdate {
-	if v != nil {
-		_u.SetEmailProvenAt(*v)
-	}
 	return _u
 }
 
@@ -145,14 +105,6 @@ func (_u *UserUpdate) SetSessionEpoch(v int64) *UserUpdate {
 	return _u
 }
 
-// SetNillableSessionEpoch sets the "session_epoch" field if the given value is not nil.
-func (_u *UserUpdate) SetNillableSessionEpoch(v *int64) *UserUpdate {
-	if v != nil {
-		_u.SetSessionEpoch(*v)
-	}
-	return _u
-}
-
 // AddSessionEpoch adds value to the "session_epoch" field.
 func (_u *UserUpdate) AddSessionEpoch(v int64) *UserUpdate {
 	_u.mutation.AddSessionEpoch(v)
@@ -162,14 +114,6 @@ func (_u *UserUpdate) AddSessionEpoch(v int64) *UserUpdate {
 // SetSignupSurveyDueAt sets the "signup_survey_due_at" field.
 func (_u *UserUpdate) SetSignupSurveyDueAt(v time.Time) *UserUpdate {
 	_u.mutation.SetSignupSurveyDueAt(v)
-	return _u
-}
-
-// SetNillableSignupSurveyDueAt sets the "signup_survey_due_at" field if the given value is not nil.
-func (_u *UserUpdate) SetNillableSignupSurveyDueAt(v *time.Time) *UserUpdate {
-	if v != nil {
-		_u.SetSignupSurveyDueAt(*v)
-	}
 	return _u
 }
 
@@ -185,14 +129,6 @@ func (_u *UserUpdate) SetTimezone(v string) *UserUpdate {
 	return _u
 }
 
-// SetNillableTimezone sets the "timezone" field if the given value is not nil.
-func (_u *UserUpdate) SetNillableTimezone(v *string) *UserUpdate {
-	if v != nil {
-		_u.SetTimezone(*v)
-	}
-	return _u
-}
-
 // ClearTimezone clears the value of the "timezone" field.
 func (_u *UserUpdate) ClearTimezone() *UserUpdate {
 	_u.mutation.ClearTimezone()
@@ -202,14 +138,6 @@ func (_u *UserUpdate) ClearTimezone() *UserUpdate {
 // SetRegionalFormat sets the "regional_format" field.
 func (_u *UserUpdate) SetRegionalFormat(v string) *UserUpdate {
 	_u.mutation.SetRegionalFormat(v)
-	return _u
-}
-
-// SetNillableRegionalFormat sets the "regional_format" field if the given value is not nil.
-func (_u *UserUpdate) SetNillableRegionalFormat(v *string) *UserUpdate {
-	if v != nil {
-		_u.SetRegionalFormat(*v)
-	}
 	return _u
 }
 
@@ -226,14 +154,6 @@ func (_u *UserUpdate) SetFeedPosition(v int64) *UserUpdate {
 	return _u
 }
 
-// SetNillableFeedPosition sets the "feed_position" field if the given value is not nil.
-func (_u *UserUpdate) SetNillableFeedPosition(v *int64) *UserUpdate {
-	if v != nil {
-		_u.SetFeedPosition(*v)
-	}
-	return _u
-}
-
 // AddFeedPosition adds value to the "feed_position" field.
 func (_u *UserUpdate) AddFeedPosition(v int64) *UserUpdate {
 	_u.mutation.AddFeedPosition(v)
@@ -244,14 +164,6 @@ func (_u *UserUpdate) AddFeedPosition(v int64) *UserUpdate {
 func (_u *UserUpdate) SetPendingJoinLinkID(v int64) *UserUpdate {
 	_u.mutation.ResetPendingJoinLinkID()
 	_u.mutation.SetPendingJoinLinkID(v)
-	return _u
-}
-
-// SetNillablePendingJoinLinkID sets the "pending_join_link_id" field if the given value is not nil.
-func (_u *UserUpdate) SetNillablePendingJoinLinkID(v *int64) *UserUpdate {
-	if v != nil {
-		_u.SetPendingJoinLinkID(*v)
-	}
 	return _u
 }
 
@@ -378,14 +290,6 @@ func (_u *UserUpdate) SetSecondFactorID(id int64) *UserUpdate {
 	return _u
 }
 
-// SetNillableSecondFactorID sets the "second_factor" edge to the SecondFactor entity by ID if the given value is not nil.
-func (_u *UserUpdate) SetNillableSecondFactorID(id *int64) *UserUpdate {
-	if id != nil {
-		_u = _u.SetSecondFactorID(*id)
-	}
-	return _u
-}
-
 // SetSecondFactor sets the "second_factor" edge to the SecondFactor entity.
 func (_u *UserUpdate) SetSecondFactor(v *SecondFactor) *UserUpdate {
 	return _u.SetSecondFactorID(v.ID)
@@ -454,14 +358,6 @@ func (_u *UserUpdate) AddIdentities(v ...*UserIdentity) *UserUpdate {
 // SetSignupSurveyResponseID sets the "signup_survey_response" edge to the SignupSurveyResponse entity by ID.
 func (_u *UserUpdate) SetSignupSurveyResponseID(id int64) *UserUpdate {
 	_u.mutation.SetSignupSurveyResponseID(id)
-	return _u
-}
-
-// SetNillableSignupSurveyResponseID sets the "signup_survey_response" edge to the SignupSurveyResponse entity by ID if the given value is not nil.
-func (_u *UserUpdate) SetNillableSignupSurveyResponseID(id *int64) *UserUpdate {
-	if id != nil {
-		_u = _u.SetSignupSurveyResponseID(*id)
-	}
 	return _u
 }
 
@@ -1531,39 +1427,15 @@ func (_u *UserUpdateOne) SetName(v string) *UserUpdateOne {
 	return _u
 }
 
-// SetNillableName sets the "name" field if the given value is not nil.
-func (_u *UserUpdateOne) SetNillableName(v *string) *UserUpdateOne {
-	if v != nil {
-		_u.SetName(*v)
-	}
-	return _u
-}
-
 // SetEmail sets the "email" field.
 func (_u *UserUpdateOne) SetEmail(v emailaddress.Address) *UserUpdateOne {
 	_u.mutation.SetEmail(v)
 	return _u
 }
 
-// SetNillableEmail sets the "email" field if the given value is not nil.
-func (_u *UserUpdateOne) SetNillableEmail(v *emailaddress.Address) *UserUpdateOne {
-	if v != nil {
-		_u.SetEmail(*v)
-	}
-	return _u
-}
-
 // SetPasswordHash sets the "password_hash" field.
 func (_u *UserUpdateOne) SetPasswordHash(v string) *UserUpdateOne {
 	_u.mutation.SetPasswordHash(v)
-	return _u
-}
-
-// SetNillablePasswordHash sets the "password_hash" field if the given value is not nil.
-func (_u *UserUpdateOne) SetNillablePasswordHash(v *string) *UserUpdateOne {
-	if v != nil {
-		_u.SetPasswordHash(*v)
-	}
 	return _u
 }
 
@@ -1579,14 +1451,6 @@ func (_u *UserUpdateOne) SetEmailVerifiedAt(v time.Time) *UserUpdateOne {
 	return _u
 }
 
-// SetNillableEmailVerifiedAt sets the "email_verified_at" field if the given value is not nil.
-func (_u *UserUpdateOne) SetNillableEmailVerifiedAt(v *time.Time) *UserUpdateOne {
-	if v != nil {
-		_u.SetEmailVerifiedAt(*v)
-	}
-	return _u
-}
-
 // ClearEmailVerifiedAt clears the value of the "email_verified_at" field.
 func (_u *UserUpdateOne) ClearEmailVerifiedAt() *UserUpdateOne {
 	_u.mutation.ClearEmailVerifiedAt()
@@ -1596,14 +1460,6 @@ func (_u *UserUpdateOne) ClearEmailVerifiedAt() *UserUpdateOne {
 // SetEmailProvenAt sets the "email_proven_at" field.
 func (_u *UserUpdateOne) SetEmailProvenAt(v time.Time) *UserUpdateOne {
 	_u.mutation.SetEmailProvenAt(v)
-	return _u
-}
-
-// SetNillableEmailProvenAt sets the "email_proven_at" field if the given value is not nil.
-func (_u *UserUpdateOne) SetNillableEmailProvenAt(v *time.Time) *UserUpdateOne {
-	if v != nil {
-		_u.SetEmailProvenAt(*v)
-	}
 	return _u
 }
 
@@ -1620,14 +1476,6 @@ func (_u *UserUpdateOne) SetSessionEpoch(v int64) *UserUpdateOne {
 	return _u
 }
 
-// SetNillableSessionEpoch sets the "session_epoch" field if the given value is not nil.
-func (_u *UserUpdateOne) SetNillableSessionEpoch(v *int64) *UserUpdateOne {
-	if v != nil {
-		_u.SetSessionEpoch(*v)
-	}
-	return _u
-}
-
 // AddSessionEpoch adds value to the "session_epoch" field.
 func (_u *UserUpdateOne) AddSessionEpoch(v int64) *UserUpdateOne {
 	_u.mutation.AddSessionEpoch(v)
@@ -1637,14 +1485,6 @@ func (_u *UserUpdateOne) AddSessionEpoch(v int64) *UserUpdateOne {
 // SetSignupSurveyDueAt sets the "signup_survey_due_at" field.
 func (_u *UserUpdateOne) SetSignupSurveyDueAt(v time.Time) *UserUpdateOne {
 	_u.mutation.SetSignupSurveyDueAt(v)
-	return _u
-}
-
-// SetNillableSignupSurveyDueAt sets the "signup_survey_due_at" field if the given value is not nil.
-func (_u *UserUpdateOne) SetNillableSignupSurveyDueAt(v *time.Time) *UserUpdateOne {
-	if v != nil {
-		_u.SetSignupSurveyDueAt(*v)
-	}
 	return _u
 }
 
@@ -1660,14 +1500,6 @@ func (_u *UserUpdateOne) SetTimezone(v string) *UserUpdateOne {
 	return _u
 }
 
-// SetNillableTimezone sets the "timezone" field if the given value is not nil.
-func (_u *UserUpdateOne) SetNillableTimezone(v *string) *UserUpdateOne {
-	if v != nil {
-		_u.SetTimezone(*v)
-	}
-	return _u
-}
-
 // ClearTimezone clears the value of the "timezone" field.
 func (_u *UserUpdateOne) ClearTimezone() *UserUpdateOne {
 	_u.mutation.ClearTimezone()
@@ -1677,14 +1509,6 @@ func (_u *UserUpdateOne) ClearTimezone() *UserUpdateOne {
 // SetRegionalFormat sets the "regional_format" field.
 func (_u *UserUpdateOne) SetRegionalFormat(v string) *UserUpdateOne {
 	_u.mutation.SetRegionalFormat(v)
-	return _u
-}
-
-// SetNillableRegionalFormat sets the "regional_format" field if the given value is not nil.
-func (_u *UserUpdateOne) SetNillableRegionalFormat(v *string) *UserUpdateOne {
-	if v != nil {
-		_u.SetRegionalFormat(*v)
-	}
 	return _u
 }
 
@@ -1701,14 +1525,6 @@ func (_u *UserUpdateOne) SetFeedPosition(v int64) *UserUpdateOne {
 	return _u
 }
 
-// SetNillableFeedPosition sets the "feed_position" field if the given value is not nil.
-func (_u *UserUpdateOne) SetNillableFeedPosition(v *int64) *UserUpdateOne {
-	if v != nil {
-		_u.SetFeedPosition(*v)
-	}
-	return _u
-}
-
 // AddFeedPosition adds value to the "feed_position" field.
 func (_u *UserUpdateOne) AddFeedPosition(v int64) *UserUpdateOne {
 	_u.mutation.AddFeedPosition(v)
@@ -1719,14 +1535,6 @@ func (_u *UserUpdateOne) AddFeedPosition(v int64) *UserUpdateOne {
 func (_u *UserUpdateOne) SetPendingJoinLinkID(v int64) *UserUpdateOne {
 	_u.mutation.ResetPendingJoinLinkID()
 	_u.mutation.SetPendingJoinLinkID(v)
-	return _u
-}
-
-// SetNillablePendingJoinLinkID sets the "pending_join_link_id" field if the given value is not nil.
-func (_u *UserUpdateOne) SetNillablePendingJoinLinkID(v *int64) *UserUpdateOne {
-	if v != nil {
-		_u.SetPendingJoinLinkID(*v)
-	}
 	return _u
 }
 
@@ -1853,14 +1661,6 @@ func (_u *UserUpdateOne) SetSecondFactorID(id int64) *UserUpdateOne {
 	return _u
 }
 
-// SetNillableSecondFactorID sets the "second_factor" edge to the SecondFactor entity by ID if the given value is not nil.
-func (_u *UserUpdateOne) SetNillableSecondFactorID(id *int64) *UserUpdateOne {
-	if id != nil {
-		_u = _u.SetSecondFactorID(*id)
-	}
-	return _u
-}
-
 // SetSecondFactor sets the "second_factor" edge to the SecondFactor entity.
 func (_u *UserUpdateOne) SetSecondFactor(v *SecondFactor) *UserUpdateOne {
 	return _u.SetSecondFactorID(v.ID)
@@ -1929,14 +1729,6 @@ func (_u *UserUpdateOne) AddIdentities(v ...*UserIdentity) *UserUpdateOne {
 // SetSignupSurveyResponseID sets the "signup_survey_response" edge to the SignupSurveyResponse entity by ID.
 func (_u *UserUpdateOne) SetSignupSurveyResponseID(id int64) *UserUpdateOne {
 	_u.mutation.SetSignupSurveyResponseID(id)
-	return _u
-}
-
-// SetNillableSignupSurveyResponseID sets the "signup_survey_response" edge to the SignupSurveyResponse entity by ID if the given value is not nil.
-func (_u *UserUpdateOne) SetNillableSignupSurveyResponseID(id *int64) *UserUpdateOne {
-	if id != nil {
-		_u = _u.SetSignupSurveyResponseID(*id)
-	}
 	return _u
 }
 

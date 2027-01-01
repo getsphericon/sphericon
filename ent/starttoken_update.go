@@ -42,14 +42,6 @@ func (_u *StartTokenUpdate) SetContactID(v int64) *StartTokenUpdate {
 	return _u
 }
 
-// SetNillableContactID sets the "contact_id" field if the given value is not nil.
-func (_u *StartTokenUpdate) SetNillableContactID(v *int64) *StartTokenUpdate {
-	if v != nil {
-		_u.SetContactID(*v)
-	}
-	return _u
-}
-
 // ClearContactID clears the value of the "contact_id" field.
 func (_u *StartTokenUpdate) ClearContactID() *StartTokenUpdate {
 	_u.mutation.ClearContactID()
@@ -59,14 +51,6 @@ func (_u *StartTokenUpdate) ClearContactID() *StartTokenUpdate {
 // SetUsedAt sets the "used_at" field.
 func (_u *StartTokenUpdate) SetUsedAt(v time.Time) *StartTokenUpdate {
 	_u.mutation.SetUsedAt(v)
-	return _u
-}
-
-// SetNillableUsedAt sets the "used_at" field if the given value is not nil.
-func (_u *StartTokenUpdate) SetNillableUsedAt(v *time.Time) *StartTokenUpdate {
-	if v != nil {
-		_u.SetUsedAt(*v)
-	}
 	return _u
 }
 
@@ -229,14 +213,6 @@ func (_u *StartTokenUpdateOne) SetContactID(v int64) *StartTokenUpdateOne {
 	return _u
 }
 
-// SetNillableContactID sets the "contact_id" field if the given value is not nil.
-func (_u *StartTokenUpdateOne) SetNillableContactID(v *int64) *StartTokenUpdateOne {
-	if v != nil {
-		_u.SetContactID(*v)
-	}
-	return _u
-}
-
 // ClearContactID clears the value of the "contact_id" field.
 func (_u *StartTokenUpdateOne) ClearContactID() *StartTokenUpdateOne {
 	_u.mutation.ClearContactID()
@@ -246,14 +222,6 @@ func (_u *StartTokenUpdateOne) ClearContactID() *StartTokenUpdateOne {
 // SetUsedAt sets the "used_at" field.
 func (_u *StartTokenUpdateOne) SetUsedAt(v time.Time) *StartTokenUpdateOne {
 	_u.mutation.SetUsedAt(v)
-	return _u
-}
-
-// SetNillableUsedAt sets the "used_at" field if the given value is not nil.
-func (_u *StartTokenUpdateOne) SetNillableUsedAt(v *time.Time) *StartTokenUpdateOne {
-	if v != nil {
-		_u.SetUsedAt(*v)
-	}
 	return _u
 }
 

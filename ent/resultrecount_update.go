@@ -41,14 +41,6 @@ func (_u *ResultRecountUpdate) SetCheckpointAt(v time.Time) *ResultRecountUpdate
 	return _u
 }
 
-// SetNillableCheckpointAt sets the "checkpoint_at" field if the given value is not nil.
-func (_u *ResultRecountUpdate) SetNillableCheckpointAt(v *time.Time) *ResultRecountUpdate {
-	if v != nil {
-		_u.SetCheckpointAt(*v)
-	}
-	return _u
-}
-
 // ClearCheckpointAt clears the value of the "checkpoint_at" field.
 func (_u *ResultRecountUpdate) ClearCheckpointAt() *ResultRecountUpdate {
 	_u.mutation.ClearCheckpointAt()
@@ -59,14 +51,6 @@ func (_u *ResultRecountUpdate) ClearCheckpointAt() *ResultRecountUpdate {
 func (_u *ResultRecountUpdate) SetCheckpointEventID(v int64) *ResultRecountUpdate {
 	_u.mutation.ResetCheckpointEventID()
 	_u.mutation.SetCheckpointEventID(v)
-	return _u
-}
-
-// SetNillableCheckpointEventID sets the "checkpoint_event_id" field if the given value is not nil.
-func (_u *ResultRecountUpdate) SetNillableCheckpointEventID(v *int64) *ResultRecountUpdate {
-	if v != nil {
-		_u.SetCheckpointEventID(*v)
-	}
 	return _u
 }
 
@@ -89,14 +73,6 @@ func (_u *ResultRecountUpdate) SetTotal(v int) *ResultRecountUpdate {
 	return _u
 }
 
-// SetNillableTotal sets the "total" field if the given value is not nil.
-func (_u *ResultRecountUpdate) SetNillableTotal(v *int) *ResultRecountUpdate {
-	if v != nil {
-		_u.SetTotal(*v)
-	}
-	return _u
-}
-
 // AddTotal adds value to the "total" field.
 func (_u *ResultRecountUpdate) AddTotal(v int) *ResultRecountUpdate {
 	_u.mutation.AddTotal(v)
@@ -113,14 +89,6 @@ func (_u *ResultRecountUpdate) ClearTotal() *ResultRecountUpdate {
 func (_u *ResultRecountUpdate) SetProcessed(v int) *ResultRecountUpdate {
 	_u.mutation.ResetProcessed()
 	_u.mutation.SetProcessed(v)
-	return _u
-}
-
-// SetNillableProcessed sets the "processed" field if the given value is not nil.
-func (_u *ResultRecountUpdate) SetNillableProcessed(v *int) *ResultRecountUpdate {
-	if v != nil {
-		_u.SetProcessed(*v)
-	}
 	return _u
 }
 
@@ -267,14 +235,6 @@ func (_u *ResultRecountUpdateOne) SetCheckpointAt(v time.Time) *ResultRecountUpd
 	return _u
 }
 
-// SetNillableCheckpointAt sets the "checkpoint_at" field if the given value is not nil.
-func (_u *ResultRecountUpdateOne) SetNillableCheckpointAt(v *time.Time) *ResultRecountUpdateOne {
-	if v != nil {
-		_u.SetCheckpointAt(*v)
-	}
-	return _u
-}
-
 // ClearCheckpointAt clears the value of the "checkpoint_at" field.
 func (_u *ResultRecountUpdateOne) ClearCheckpointAt() *ResultRecountUpdateOne {
 	_u.mutation.ClearCheckpointAt()
@@ -285,14 +245,6 @@ func (_u *ResultRecountUpdateOne) ClearCheckpointAt() *ResultRecountUpdateOne {
 func (_u *ResultRecountUpdateOne) SetCheckpointEventID(v int64) *ResultRecountUpdateOne {
 	_u.mutation.ResetCheckpointEventID()
 	_u.mutation.SetCheckpointEventID(v)
-	return _u
-}
-
-// SetNillableCheckpointEventID sets the "checkpoint_event_id" field if the given value is not nil.
-func (_u *ResultRecountUpdateOne) SetNillableCheckpointEventID(v *int64) *ResultRecountUpdateOne {
-	if v != nil {
-		_u.SetCheckpointEventID(*v)
-	}
 	return _u
 }
 
@@ -315,14 +267,6 @@ func (_u *ResultRecountUpdateOne) SetTotal(v int) *ResultRecountUpdateOne {
 	return _u
 }
 
-// SetNillableTotal sets the "total" field if the given value is not nil.
-func (_u *ResultRecountUpdateOne) SetNillableTotal(v *int) *ResultRecountUpdateOne {
-	if v != nil {
-		_u.SetTotal(*v)
-	}
-	return _u
-}
-
 // AddTotal adds value to the "total" field.
 func (_u *ResultRecountUpdateOne) AddTotal(v int) *ResultRecountUpdateOne {
 	_u.mutation.AddTotal(v)
@@ -339,14 +283,6 @@ func (_u *ResultRecountUpdateOne) ClearTotal() *ResultRecountUpdateOne {
 func (_u *ResultRecountUpdateOne) SetProcessed(v int) *ResultRecountUpdateOne {
 	_u.mutation.ResetProcessed()
 	_u.mutation.SetProcessed(v)
-	return _u
-}
-
-// SetNillableProcessed sets the "processed" field if the given value is not nil.
-func (_u *ResultRecountUpdateOne) SetNillableProcessed(v *int) *ResultRecountUpdateOne {
-	if v != nil {
-		_u.SetProcessed(*v)
-	}
 	return _u
 }
 

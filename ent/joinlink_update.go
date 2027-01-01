@@ -42,14 +42,6 @@ func (_u *JoinLinkUpdate) SetTokenEncrypted(v string) *JoinLinkUpdate {
 	return _u
 }
 
-// SetNillableTokenEncrypted sets the "token_encrypted" field if the given value is not nil.
-func (_u *JoinLinkUpdate) SetNillableTokenEncrypted(v *string) *JoinLinkUpdate {
-	if v != nil {
-		_u.SetTokenEncrypted(*v)
-	}
-	return _u
-}
-
 // AddPendingSignupIDs adds the "pending_signups" edge to the PendingSignup entity by IDs.
 func (_u *JoinLinkUpdate) AddPendingSignupIDs(ids ...int64) *JoinLinkUpdate {
 	_u.mutation.AddPendingSignupIDs(ids...)
@@ -235,14 +227,6 @@ func (_u *JoinLinkUpdateOne) SetUpdatedAt(v time.Time) *JoinLinkUpdateOne {
 // SetTokenEncrypted sets the "token_encrypted" field.
 func (_u *JoinLinkUpdateOne) SetTokenEncrypted(v string) *JoinLinkUpdateOne {
 	_u.mutation.SetTokenEncrypted(v)
-	return _u
-}
-
-// SetNillableTokenEncrypted sets the "token_encrypted" field if the given value is not nil.
-func (_u *JoinLinkUpdateOne) SetNillableTokenEncrypted(v *string) *JoinLinkUpdateOne {
-	if v != nil {
-		_u.SetTokenEncrypted(*v)
-	}
 	return _u
 }
 

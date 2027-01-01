@@ -29,25 +29,9 @@ func (_c *ContactDateCreate) SetCreatedAt(v time.Time) *ContactDateCreate {
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *ContactDateCreate) SetNillableCreatedAt(v *time.Time) *ContactDateCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *ContactDateCreate) SetUpdatedAt(v time.Time) *ContactDateCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *ContactDateCreate) SetNillableUpdatedAt(v *time.Time) *ContactDateCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 

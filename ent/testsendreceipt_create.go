@@ -28,25 +28,9 @@ func (_c *TestSendReceiptCreate) SetCreatedAt(v time.Time) *TestSendReceiptCreat
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *TestSendReceiptCreate) SetNillableCreatedAt(v *time.Time) *TestSendReceiptCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *TestSendReceiptCreate) SetUpdatedAt(v time.Time) *TestSendReceiptCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *TestSendReceiptCreate) SetNillableUpdatedAt(v *time.Time) *TestSendReceiptCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 

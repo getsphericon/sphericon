@@ -43,25 +43,9 @@ func (_u *AdSpendEntryUpdate) SetCampaignName(v string) *AdSpendEntryUpdate {
 	return _u
 }
 
-// SetNillableCampaignName sets the "campaign_name" field if the given value is not nil.
-func (_u *AdSpendEntryUpdate) SetNillableCampaignName(v *string) *AdSpendEntryUpdate {
-	if v != nil {
-		_u.SetCampaignName(*v)
-	}
-	return _u
-}
-
 // SetCampaignID sets the "campaign_id" field.
 func (_u *AdSpendEntryUpdate) SetCampaignID(v string) *AdSpendEntryUpdate {
 	_u.mutation.SetCampaignID(v)
-	return _u
-}
-
-// SetNillableCampaignID sets the "campaign_id" field if the given value is not nil.
-func (_u *AdSpendEntryUpdate) SetNillableCampaignID(v *string) *AdSpendEntryUpdate {
-	if v != nil {
-		_u.SetCampaignID(*v)
-	}
 	return _u
 }
 
@@ -71,25 +55,9 @@ func (_u *AdSpendEntryUpdate) SetFirstDay(v time.Time) *AdSpendEntryUpdate {
 	return _u
 }
 
-// SetNillableFirstDay sets the "first_day" field if the given value is not nil.
-func (_u *AdSpendEntryUpdate) SetNillableFirstDay(v *time.Time) *AdSpendEntryUpdate {
-	if v != nil {
-		_u.SetFirstDay(*v)
-	}
-	return _u
-}
-
 // SetLastDay sets the "last_day" field.
 func (_u *AdSpendEntryUpdate) SetLastDay(v time.Time) *AdSpendEntryUpdate {
 	_u.mutation.SetLastDay(v)
-	return _u
-}
-
-// SetNillableLastDay sets the "last_day" field if the given value is not nil.
-func (_u *AdSpendEntryUpdate) SetNillableLastDay(v *time.Time) *AdSpendEntryUpdate {
-	if v != nil {
-		_u.SetLastDay(*v)
-	}
 	return _u
 }
 
@@ -99,25 +67,9 @@ func (_u *AdSpendEntryUpdate) SetCurrency(v string) *AdSpendEntryUpdate {
 	return _u
 }
 
-// SetNillableCurrency sets the "currency" field if the given value is not nil.
-func (_u *AdSpendEntryUpdate) SetNillableCurrency(v *string) *AdSpendEntryUpdate {
-	if v != nil {
-		_u.SetCurrency(*v)
-	}
-	return _u
-}
-
 // SetSpend sets the "spend" field.
 func (_u *AdSpendEntryUpdate) SetSpend(v decimal.Decimal) *AdSpendEntryUpdate {
 	_u.mutation.SetSpend(v)
-	return _u
-}
-
-// SetNillableSpend sets the "spend" field if the given value is not nil.
-func (_u *AdSpendEntryUpdate) SetNillableSpend(v *decimal.Decimal) *AdSpendEntryUpdate {
-	if v != nil {
-		_u.SetSpend(*v)
-	}
 	return _u
 }
 
@@ -334,25 +286,9 @@ func (_u *AdSpendEntryUpdateOne) SetCampaignName(v string) *AdSpendEntryUpdateOn
 	return _u
 }
 
-// SetNillableCampaignName sets the "campaign_name" field if the given value is not nil.
-func (_u *AdSpendEntryUpdateOne) SetNillableCampaignName(v *string) *AdSpendEntryUpdateOne {
-	if v != nil {
-		_u.SetCampaignName(*v)
-	}
-	return _u
-}
-
 // SetCampaignID sets the "campaign_id" field.
 func (_u *AdSpendEntryUpdateOne) SetCampaignID(v string) *AdSpendEntryUpdateOne {
 	_u.mutation.SetCampaignID(v)
-	return _u
-}
-
-// SetNillableCampaignID sets the "campaign_id" field if the given value is not nil.
-func (_u *AdSpendEntryUpdateOne) SetNillableCampaignID(v *string) *AdSpendEntryUpdateOne {
-	if v != nil {
-		_u.SetCampaignID(*v)
-	}
 	return _u
 }
 
@@ -362,25 +298,9 @@ func (_u *AdSpendEntryUpdateOne) SetFirstDay(v time.Time) *AdSpendEntryUpdateOne
 	return _u
 }
 
-// SetNillableFirstDay sets the "first_day" field if the given value is not nil.
-func (_u *AdSpendEntryUpdateOne) SetNillableFirstDay(v *time.Time) *AdSpendEntryUpdateOne {
-	if v != nil {
-		_u.SetFirstDay(*v)
-	}
-	return _u
-}
-
 // SetLastDay sets the "last_day" field.
 func (_u *AdSpendEntryUpdateOne) SetLastDay(v time.Time) *AdSpendEntryUpdateOne {
 	_u.mutation.SetLastDay(v)
-	return _u
-}
-
-// SetNillableLastDay sets the "last_day" field if the given value is not nil.
-func (_u *AdSpendEntryUpdateOne) SetNillableLastDay(v *time.Time) *AdSpendEntryUpdateOne {
-	if v != nil {
-		_u.SetLastDay(*v)
-	}
 	return _u
 }
 
@@ -390,25 +310,9 @@ func (_u *AdSpendEntryUpdateOne) SetCurrency(v string) *AdSpendEntryUpdateOne {
 	return _u
 }
 
-// SetNillableCurrency sets the "currency" field if the given value is not nil.
-func (_u *AdSpendEntryUpdateOne) SetNillableCurrency(v *string) *AdSpendEntryUpdateOne {
-	if v != nil {
-		_u.SetCurrency(*v)
-	}
-	return _u
-}
-
 // SetSpend sets the "spend" field.
 func (_u *AdSpendEntryUpdateOne) SetSpend(v decimal.Decimal) *AdSpendEntryUpdateOne {
 	_u.mutation.SetSpend(v)
-	return _u
-}
-
-// SetNillableSpend sets the "spend" field if the given value is not nil.
-func (_u *AdSpendEntryUpdateOne) SetNillableSpend(v *decimal.Decimal) *AdSpendEntryUpdateOne {
-	if v != nil {
-		_u.SetSpend(*v)
-	}
 	return _u
 }
 

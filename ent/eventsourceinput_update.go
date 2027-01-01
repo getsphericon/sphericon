@@ -43,14 +43,6 @@ func (_u *EventSourceInputUpdate) SetArchivedAt(v time.Time) *EventSourceInputUp
 	return _u
 }
 
-// SetNillableArchivedAt sets the "archived_at" field if the given value is not nil.
-func (_u *EventSourceInputUpdate) SetNillableArchivedAt(v *time.Time) *EventSourceInputUpdate {
-	if v != nil {
-		_u.SetArchivedAt(*v)
-	}
-	return _u
-}
-
 // ClearArchivedAt clears the value of the "archived_at" field.
 func (_u *EventSourceInputUpdate) ClearArchivedAt() *EventSourceInputUpdate {
 	_u.mutation.ClearArchivedAt()
@@ -63,25 +55,9 @@ func (_u *EventSourceInputUpdate) SetName(v string) *EventSourceInputUpdate {
 	return _u
 }
 
-// SetNillableName sets the "name" field if the given value is not nil.
-func (_u *EventSourceInputUpdate) SetNillableName(v *string) *EventSourceInputUpdate {
-	if v != nil {
-		_u.SetName(*v)
-	}
-	return _u
-}
-
 // SetEnabled sets the "enabled" field.
 func (_u *EventSourceInputUpdate) SetEnabled(v bool) *EventSourceInputUpdate {
 	_u.mutation.SetEnabled(v)
-	return _u
-}
-
-// SetNillableEnabled sets the "enabled" field if the given value is not nil.
-func (_u *EventSourceInputUpdate) SetNillableEnabled(v *bool) *EventSourceInputUpdate {
-	if v != nil {
-		_u.SetEnabled(*v)
-	}
 	return _u
 }
 
@@ -91,25 +67,9 @@ func (_u *EventSourceInputUpdate) SetTrustState(v inputtrust.State) *EventSource
 	return _u
 }
 
-// SetNillableTrustState sets the "trust_state" field if the given value is not nil.
-func (_u *EventSourceInputUpdate) SetNillableTrustState(v *inputtrust.State) *EventSourceInputUpdate {
-	if v != nil {
-		_u.SetTrustState(*v)
-	}
-	return _u
-}
-
 // SetLastDeliveredAt sets the "last_delivered_at" field.
 func (_u *EventSourceInputUpdate) SetLastDeliveredAt(v time.Time) *EventSourceInputUpdate {
 	_u.mutation.SetLastDeliveredAt(v)
-	return _u
-}
-
-// SetNillableLastDeliveredAt sets the "last_delivered_at" field if the given value is not nil.
-func (_u *EventSourceInputUpdate) SetNillableLastDeliveredAt(v *time.Time) *EventSourceInputUpdate {
-	if v != nil {
-		_u.SetLastDeliveredAt(*v)
-	}
 	return _u
 }
 
@@ -338,14 +298,6 @@ func (_u *EventSourceInputUpdateOne) SetArchivedAt(v time.Time) *EventSourceInpu
 	return _u
 }
 
-// SetNillableArchivedAt sets the "archived_at" field if the given value is not nil.
-func (_u *EventSourceInputUpdateOne) SetNillableArchivedAt(v *time.Time) *EventSourceInputUpdateOne {
-	if v != nil {
-		_u.SetArchivedAt(*v)
-	}
-	return _u
-}
-
 // ClearArchivedAt clears the value of the "archived_at" field.
 func (_u *EventSourceInputUpdateOne) ClearArchivedAt() *EventSourceInputUpdateOne {
 	_u.mutation.ClearArchivedAt()
@@ -358,25 +310,9 @@ func (_u *EventSourceInputUpdateOne) SetName(v string) *EventSourceInputUpdateOn
 	return _u
 }
 
-// SetNillableName sets the "name" field if the given value is not nil.
-func (_u *EventSourceInputUpdateOne) SetNillableName(v *string) *EventSourceInputUpdateOne {
-	if v != nil {
-		_u.SetName(*v)
-	}
-	return _u
-}
-
 // SetEnabled sets the "enabled" field.
 func (_u *EventSourceInputUpdateOne) SetEnabled(v bool) *EventSourceInputUpdateOne {
 	_u.mutation.SetEnabled(v)
-	return _u
-}
-
-// SetNillableEnabled sets the "enabled" field if the given value is not nil.
-func (_u *EventSourceInputUpdateOne) SetNillableEnabled(v *bool) *EventSourceInputUpdateOne {
-	if v != nil {
-		_u.SetEnabled(*v)
-	}
 	return _u
 }
 
@@ -386,25 +322,9 @@ func (_u *EventSourceInputUpdateOne) SetTrustState(v inputtrust.State) *EventSou
 	return _u
 }
 
-// SetNillableTrustState sets the "trust_state" field if the given value is not nil.
-func (_u *EventSourceInputUpdateOne) SetNillableTrustState(v *inputtrust.State) *EventSourceInputUpdateOne {
-	if v != nil {
-		_u.SetTrustState(*v)
-	}
-	return _u
-}
-
 // SetLastDeliveredAt sets the "last_delivered_at" field.
 func (_u *EventSourceInputUpdateOne) SetLastDeliveredAt(v time.Time) *EventSourceInputUpdateOne {
 	_u.mutation.SetLastDeliveredAt(v)
-	return _u
-}
-
-// SetNillableLastDeliveredAt sets the "last_delivered_at" field if the given value is not nil.
-func (_u *EventSourceInputUpdateOne) SetNillableLastDeliveredAt(v *time.Time) *EventSourceInputUpdateOne {
-	if v != nil {
-		_u.SetLastDeliveredAt(*v)
-	}
 	return _u
 }
 

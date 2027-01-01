@@ -33,25 +33,9 @@ func (_c *NotifyCreate) SetCreatedAt(v time.Time) *NotifyCreate {
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *NotifyCreate) SetNillableCreatedAt(v *time.Time) *NotifyCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *NotifyCreate) SetUpdatedAt(v time.Time) *NotifyCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *NotifyCreate) SetNillableUpdatedAt(v *time.Time) *NotifyCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 

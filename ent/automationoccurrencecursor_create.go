@@ -30,25 +30,9 @@ func (_c *AutomationOccurrenceCursorCreate) SetCreatedAt(v time.Time) *Automatio
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *AutomationOccurrenceCursorCreate) SetNillableCreatedAt(v *time.Time) *AutomationOccurrenceCursorCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *AutomationOccurrenceCursorCreate) SetUpdatedAt(v time.Time) *AutomationOccurrenceCursorCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *AutomationOccurrenceCursorCreate) SetNillableUpdatedAt(v *time.Time) *AutomationOccurrenceCursorCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 

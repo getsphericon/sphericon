@@ -45,14 +45,6 @@ func (_u *AutomationStepRecordUpdate) SetLeftAt(v time.Time) *AutomationStepReco
 	return _u
 }
 
-// SetNillableLeftAt sets the "left_at" field if the given value is not nil.
-func (_u *AutomationStepRecordUpdate) SetNillableLeftAt(v *time.Time) *AutomationStepRecordUpdate {
-	if v != nil {
-		_u.SetLeftAt(*v)
-	}
-	return _u
-}
-
 // ClearLeftAt clears the value of the "left_at" field.
 func (_u *AutomationStepRecordUpdate) ClearLeftAt() *AutomationStepRecordUpdate {
 	_u.mutation.ClearLeftAt()
@@ -62,14 +54,6 @@ func (_u *AutomationStepRecordUpdate) ClearLeftAt() *AutomationStepRecordUpdate 
 // SetOutcome sets the "outcome" field.
 func (_u *AutomationStepRecordUpdate) SetOutcome(v automationstep.Outcome) *AutomationStepRecordUpdate {
 	_u.mutation.SetOutcome(v)
-	return _u
-}
-
-// SetNillableOutcome sets the "outcome" field if the given value is not nil.
-func (_u *AutomationStepRecordUpdate) SetNillableOutcome(v *automationstep.Outcome) *AutomationStepRecordUpdate {
-	if v != nil {
-		_u.SetOutcome(*v)
-	}
 	return _u
 }
 
@@ -85,14 +69,6 @@ func (_u *AutomationStepRecordUpdate) SetSkipReason(v automationstep.SkipReason)
 	return _u
 }
 
-// SetNillableSkipReason sets the "skip_reason" field if the given value is not nil.
-func (_u *AutomationStepRecordUpdate) SetNillableSkipReason(v *automationstep.SkipReason) *AutomationStepRecordUpdate {
-	if v != nil {
-		_u.SetSkipReason(*v)
-	}
-	return _u
-}
-
 // ClearSkipReason clears the value of the "skip_reason" field.
 func (_u *AutomationStepRecordUpdate) ClearSkipReason() *AutomationStepRecordUpdate {
 	_u.mutation.ClearSkipReason()
@@ -102,14 +78,6 @@ func (_u *AutomationStepRecordUpdate) ClearSkipReason() *AutomationStepRecordUpd
 // SetPathID sets the "path_id" field.
 func (_u *AutomationStepRecordUpdate) SetPathID(v automationstep.ID) *AutomationStepRecordUpdate {
 	_u.mutation.SetPathID(v)
-	return _u
-}
-
-// SetNillablePathID sets the "path_id" field if the given value is not nil.
-func (_u *AutomationStepRecordUpdate) SetNillablePathID(v *automationstep.ID) *AutomationStepRecordUpdate {
-	if v != nil {
-		_u.SetPathID(*v)
-	}
 	return _u
 }
 
@@ -138,14 +106,6 @@ func (_u *AutomationStepRecordUpdate) SetAwaitedEventID(v int64) *AutomationStep
 	return _u
 }
 
-// SetNillableAwaitedEventID sets the "awaited_event_id" field if the given value is not nil.
-func (_u *AutomationStepRecordUpdate) SetNillableAwaitedEventID(v *int64) *AutomationStepRecordUpdate {
-	if v != nil {
-		_u.SetAwaitedEventID(*v)
-	}
-	return _u
-}
-
 // AddAwaitedEventID adds value to the "awaited_event_id" field.
 func (_u *AutomationStepRecordUpdate) AddAwaitedEventID(v int64) *AutomationStepRecordUpdate {
 	_u.mutation.AddAwaitedEventID(v)
@@ -161,14 +121,6 @@ func (_u *AutomationStepRecordUpdate) ClearAwaitedEventID() *AutomationStepRecor
 // SetAwaitedAction sets the "awaited_action" field.
 func (_u *AutomationStepRecordUpdate) SetAwaitedAction(v string) *AutomationStepRecordUpdate {
 	_u.mutation.SetAwaitedAction(v)
-	return _u
-}
-
-// SetNillableAwaitedAction sets the "awaited_action" field if the given value is not nil.
-func (_u *AutomationStepRecordUpdate) SetNillableAwaitedAction(v *string) *AutomationStepRecordUpdate {
-	if v != nil {
-		_u.SetAwaitedAction(*v)
-	}
 	return _u
 }
 
@@ -215,14 +167,6 @@ func (_u *AutomationStepRecordUpdate) SetHTTPStatus(v int32) *AutomationStepReco
 	return _u
 }
 
-// SetNillableHTTPStatus sets the "http_status" field if the given value is not nil.
-func (_u *AutomationStepRecordUpdate) SetNillableHTTPStatus(v *int32) *AutomationStepRecordUpdate {
-	if v != nil {
-		_u.SetHTTPStatus(*v)
-	}
-	return _u
-}
-
 // AddHTTPStatus adds value to the "http_status" field.
 func (_u *AutomationStepRecordUpdate) AddHTTPStatus(v int32) *AutomationStepRecordUpdate {
 	_u.mutation.AddHTTPStatus(v)
@@ -262,14 +206,6 @@ func (_u *AutomationStepRecordUpdate) ClearEffect() *AutomationStepRecordUpdate 
 // SetHTTPDropped sets the "http_dropped" field.
 func (_u *AutomationStepRecordUpdate) SetHTTPDropped(v automationstep.BodyDropped) *AutomationStepRecordUpdate {
 	_u.mutation.SetHTTPDropped(v)
-	return _u
-}
-
-// SetNillableHTTPDropped sets the "http_dropped" field if the given value is not nil.
-func (_u *AutomationStepRecordUpdate) SetNillableHTTPDropped(v *automationstep.BodyDropped) *AutomationStepRecordUpdate {
-	if v != nil {
-		_u.SetHTTPDropped(*v)
-	}
 	return _u
 }
 
@@ -499,14 +435,6 @@ func (_u *AutomationStepRecordUpdateOne) SetLeftAt(v time.Time) *AutomationStepR
 	return _u
 }
 
-// SetNillableLeftAt sets the "left_at" field if the given value is not nil.
-func (_u *AutomationStepRecordUpdateOne) SetNillableLeftAt(v *time.Time) *AutomationStepRecordUpdateOne {
-	if v != nil {
-		_u.SetLeftAt(*v)
-	}
-	return _u
-}
-
 // ClearLeftAt clears the value of the "left_at" field.
 func (_u *AutomationStepRecordUpdateOne) ClearLeftAt() *AutomationStepRecordUpdateOne {
 	_u.mutation.ClearLeftAt()
@@ -516,14 +444,6 @@ func (_u *AutomationStepRecordUpdateOne) ClearLeftAt() *AutomationStepRecordUpda
 // SetOutcome sets the "outcome" field.
 func (_u *AutomationStepRecordUpdateOne) SetOutcome(v automationstep.Outcome) *AutomationStepRecordUpdateOne {
 	_u.mutation.SetOutcome(v)
-	return _u
-}
-
-// SetNillableOutcome sets the "outcome" field if the given value is not nil.
-func (_u *AutomationStepRecordUpdateOne) SetNillableOutcome(v *automationstep.Outcome) *AutomationStepRecordUpdateOne {
-	if v != nil {
-		_u.SetOutcome(*v)
-	}
 	return _u
 }
 
@@ -539,14 +459,6 @@ func (_u *AutomationStepRecordUpdateOne) SetSkipReason(v automationstep.SkipReas
 	return _u
 }
 
-// SetNillableSkipReason sets the "skip_reason" field if the given value is not nil.
-func (_u *AutomationStepRecordUpdateOne) SetNillableSkipReason(v *automationstep.SkipReason) *AutomationStepRecordUpdateOne {
-	if v != nil {
-		_u.SetSkipReason(*v)
-	}
-	return _u
-}
-
 // ClearSkipReason clears the value of the "skip_reason" field.
 func (_u *AutomationStepRecordUpdateOne) ClearSkipReason() *AutomationStepRecordUpdateOne {
 	_u.mutation.ClearSkipReason()
@@ -556,14 +468,6 @@ func (_u *AutomationStepRecordUpdateOne) ClearSkipReason() *AutomationStepRecord
 // SetPathID sets the "path_id" field.
 func (_u *AutomationStepRecordUpdateOne) SetPathID(v automationstep.ID) *AutomationStepRecordUpdateOne {
 	_u.mutation.SetPathID(v)
-	return _u
-}
-
-// SetNillablePathID sets the "path_id" field if the given value is not nil.
-func (_u *AutomationStepRecordUpdateOne) SetNillablePathID(v *automationstep.ID) *AutomationStepRecordUpdateOne {
-	if v != nil {
-		_u.SetPathID(*v)
-	}
 	return _u
 }
 
@@ -592,14 +496,6 @@ func (_u *AutomationStepRecordUpdateOne) SetAwaitedEventID(v int64) *AutomationS
 	return _u
 }
 
-// SetNillableAwaitedEventID sets the "awaited_event_id" field if the given value is not nil.
-func (_u *AutomationStepRecordUpdateOne) SetNillableAwaitedEventID(v *int64) *AutomationStepRecordUpdateOne {
-	if v != nil {
-		_u.SetAwaitedEventID(*v)
-	}
-	return _u
-}
-
 // AddAwaitedEventID adds value to the "awaited_event_id" field.
 func (_u *AutomationStepRecordUpdateOne) AddAwaitedEventID(v int64) *AutomationStepRecordUpdateOne {
 	_u.mutation.AddAwaitedEventID(v)
@@ -615,14 +511,6 @@ func (_u *AutomationStepRecordUpdateOne) ClearAwaitedEventID() *AutomationStepRe
 // SetAwaitedAction sets the "awaited_action" field.
 func (_u *AutomationStepRecordUpdateOne) SetAwaitedAction(v string) *AutomationStepRecordUpdateOne {
 	_u.mutation.SetAwaitedAction(v)
-	return _u
-}
-
-// SetNillableAwaitedAction sets the "awaited_action" field if the given value is not nil.
-func (_u *AutomationStepRecordUpdateOne) SetNillableAwaitedAction(v *string) *AutomationStepRecordUpdateOne {
-	if v != nil {
-		_u.SetAwaitedAction(*v)
-	}
 	return _u
 }
 
@@ -669,14 +557,6 @@ func (_u *AutomationStepRecordUpdateOne) SetHTTPStatus(v int32) *AutomationStepR
 	return _u
 }
 
-// SetNillableHTTPStatus sets the "http_status" field if the given value is not nil.
-func (_u *AutomationStepRecordUpdateOne) SetNillableHTTPStatus(v *int32) *AutomationStepRecordUpdateOne {
-	if v != nil {
-		_u.SetHTTPStatus(*v)
-	}
-	return _u
-}
-
 // AddHTTPStatus adds value to the "http_status" field.
 func (_u *AutomationStepRecordUpdateOne) AddHTTPStatus(v int32) *AutomationStepRecordUpdateOne {
 	_u.mutation.AddHTTPStatus(v)
@@ -716,14 +596,6 @@ func (_u *AutomationStepRecordUpdateOne) ClearEffect() *AutomationStepRecordUpda
 // SetHTTPDropped sets the "http_dropped" field.
 func (_u *AutomationStepRecordUpdateOne) SetHTTPDropped(v automationstep.BodyDropped) *AutomationStepRecordUpdateOne {
 	_u.mutation.SetHTTPDropped(v)
-	return _u
-}
-
-// SetNillableHTTPDropped sets the "http_dropped" field if the given value is not nil.
-func (_u *AutomationStepRecordUpdateOne) SetNillableHTTPDropped(v *automationstep.BodyDropped) *AutomationStepRecordUpdateOne {
-	if v != nil {
-		_u.SetHTTPDropped(*v)
-	}
 	return _u
 }
 

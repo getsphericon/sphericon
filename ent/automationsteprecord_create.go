@@ -31,25 +31,9 @@ func (_c *AutomationStepRecordCreate) SetCreatedAt(v time.Time) *AutomationStepR
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *AutomationStepRecordCreate) SetNillableCreatedAt(v *time.Time) *AutomationStepRecordCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *AutomationStepRecordCreate) SetUpdatedAt(v time.Time) *AutomationStepRecordCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *AutomationStepRecordCreate) SetNillableUpdatedAt(v *time.Time) *AutomationStepRecordCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 

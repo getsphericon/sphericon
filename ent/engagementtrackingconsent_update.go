@@ -44,14 +44,6 @@ func (_u *EngagementTrackingConsentUpdate) SetErasureContactID(v int64) *Engagem
 	return _u
 }
 
-// SetNillableErasureContactID sets the "erasure_contact_id" field if the given value is not nil.
-func (_u *EngagementTrackingConsentUpdate) SetNillableErasureContactID(v *int64) *EngagementTrackingConsentUpdate {
-	if v != nil {
-		_u.SetErasureContactID(*v)
-	}
-	return _u
-}
-
 // ClearErasureContactID clears the value of the "erasure_contact_id" field.
 func (_u *EngagementTrackingConsentUpdate) ClearErasureContactID() *EngagementTrackingConsentUpdate {
 	_u.mutation.ClearErasureContactID()
@@ -64,25 +56,9 @@ func (_u *EngagementTrackingConsentUpdate) SetDestination(v string) *EngagementT
 	return _u
 }
 
-// SetNillableDestination sets the "destination" field if the given value is not nil.
-func (_u *EngagementTrackingConsentUpdate) SetNillableDestination(v *string) *EngagementTrackingConsentUpdate {
-	if v != nil {
-		_u.SetDestination(*v)
-	}
-	return _u
-}
-
 // SetState sets the "state" field.
 func (_u *EngagementTrackingConsentUpdate) SetState(v trackingconsent.State) *EngagementTrackingConsentUpdate {
 	_u.mutation.SetState(v)
-	return _u
-}
-
-// SetNillableState sets the "state" field if the given value is not nil.
-func (_u *EngagementTrackingConsentUpdate) SetNillableState(v *trackingconsent.State) *EngagementTrackingConsentUpdate {
-	if v != nil {
-		_u.SetState(*v)
-	}
 	return _u
 }
 
@@ -92,25 +68,9 @@ func (_u *EngagementTrackingConsentUpdate) SetProvenance(v provenance.Tracking) 
 	return _u
 }
 
-// SetNillableProvenance sets the "provenance" field if the given value is not nil.
-func (_u *EngagementTrackingConsentUpdate) SetNillableProvenance(v *provenance.Tracking) *EngagementTrackingConsentUpdate {
-	if v != nil {
-		_u.SetProvenance(*v)
-	}
-	return _u
-}
-
 // SetCapturedGrant sets the "captured_grant" field.
 func (_u *EngagementTrackingConsentUpdate) SetCapturedGrant(v bool) *EngagementTrackingConsentUpdate {
 	_u.mutation.SetCapturedGrant(v)
-	return _u
-}
-
-// SetNillableCapturedGrant sets the "captured_grant" field if the given value is not nil.
-func (_u *EngagementTrackingConsentUpdate) SetNillableCapturedGrant(v *bool) *EngagementTrackingConsentUpdate {
-	if v != nil {
-		_u.SetCapturedGrant(*v)
-	}
 	return _u
 }
 
@@ -285,14 +245,6 @@ func (_u *EngagementTrackingConsentUpdateOne) SetErasureContactID(v int64) *Enga
 	return _u
 }
 
-// SetNillableErasureContactID sets the "erasure_contact_id" field if the given value is not nil.
-func (_u *EngagementTrackingConsentUpdateOne) SetNillableErasureContactID(v *int64) *EngagementTrackingConsentUpdateOne {
-	if v != nil {
-		_u.SetErasureContactID(*v)
-	}
-	return _u
-}
-
 // ClearErasureContactID clears the value of the "erasure_contact_id" field.
 func (_u *EngagementTrackingConsentUpdateOne) ClearErasureContactID() *EngagementTrackingConsentUpdateOne {
 	_u.mutation.ClearErasureContactID()
@@ -305,25 +257,9 @@ func (_u *EngagementTrackingConsentUpdateOne) SetDestination(v string) *Engageme
 	return _u
 }
 
-// SetNillableDestination sets the "destination" field if the given value is not nil.
-func (_u *EngagementTrackingConsentUpdateOne) SetNillableDestination(v *string) *EngagementTrackingConsentUpdateOne {
-	if v != nil {
-		_u.SetDestination(*v)
-	}
-	return _u
-}
-
 // SetState sets the "state" field.
 func (_u *EngagementTrackingConsentUpdateOne) SetState(v trackingconsent.State) *EngagementTrackingConsentUpdateOne {
 	_u.mutation.SetState(v)
-	return _u
-}
-
-// SetNillableState sets the "state" field if the given value is not nil.
-func (_u *EngagementTrackingConsentUpdateOne) SetNillableState(v *trackingconsent.State) *EngagementTrackingConsentUpdateOne {
-	if v != nil {
-		_u.SetState(*v)
-	}
 	return _u
 }
 
@@ -333,25 +269,9 @@ func (_u *EngagementTrackingConsentUpdateOne) SetProvenance(v provenance.Trackin
 	return _u
 }
 
-// SetNillableProvenance sets the "provenance" field if the given value is not nil.
-func (_u *EngagementTrackingConsentUpdateOne) SetNillableProvenance(v *provenance.Tracking) *EngagementTrackingConsentUpdateOne {
-	if v != nil {
-		_u.SetProvenance(*v)
-	}
-	return _u
-}
-
 // SetCapturedGrant sets the "captured_grant" field.
 func (_u *EngagementTrackingConsentUpdateOne) SetCapturedGrant(v bool) *EngagementTrackingConsentUpdateOne {
 	_u.mutation.SetCapturedGrant(v)
-	return _u
-}
-
-// SetNillableCapturedGrant sets the "captured_grant" field if the given value is not nil.
-func (_u *EngagementTrackingConsentUpdateOne) SetNillableCapturedGrant(v *bool) *EngagementTrackingConsentUpdateOne {
-	if v != nil {
-		_u.SetCapturedGrant(*v)
-	}
 	return _u
 }
 

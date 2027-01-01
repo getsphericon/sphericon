@@ -28,25 +28,9 @@ func (_c *BootstrapSpendCreate) SetCreatedAt(v time.Time) *BootstrapSpendCreate 
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *BootstrapSpendCreate) SetNillableCreatedAt(v *time.Time) *BootstrapSpendCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *BootstrapSpendCreate) SetUpdatedAt(v time.Time) *BootstrapSpendCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *BootstrapSpendCreate) SetNillableUpdatedAt(v *time.Time) *BootstrapSpendCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 

@@ -42,14 +42,6 @@ func (_u *OnsiteFormDailyStepFiguresUpdate) SetReached(v int64) *OnsiteFormDaily
 	return _u
 }
 
-// SetNillableReached sets the "reached" field if the given value is not nil.
-func (_u *OnsiteFormDailyStepFiguresUpdate) SetNillableReached(v *int64) *OnsiteFormDailyStepFiguresUpdate {
-	if v != nil {
-		_u.SetReached(*v)
-	}
-	return _u
-}
-
 // AddReached adds value to the "reached" field.
 func (_u *OnsiteFormDailyStepFiguresUpdate) AddReached(v int64) *OnsiteFormDailyStepFiguresUpdate {
 	_u.mutation.AddReached(v)
@@ -175,14 +167,6 @@ func (_u *OnsiteFormDailyStepFiguresUpdateOne) SetUpdatedAt(v time.Time) *Onsite
 func (_u *OnsiteFormDailyStepFiguresUpdateOne) SetReached(v int64) *OnsiteFormDailyStepFiguresUpdateOne {
 	_u.mutation.ResetReached()
 	_u.mutation.SetReached(v)
-	return _u
-}
-
-// SetNillableReached sets the "reached" field if the given value is not nil.
-func (_u *OnsiteFormDailyStepFiguresUpdateOne) SetNillableReached(v *int64) *OnsiteFormDailyStepFiguresUpdateOne {
-	if v != nil {
-		_u.SetReached(*v)
-	}
 	return _u
 }
 

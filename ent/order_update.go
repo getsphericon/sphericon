@@ -50,14 +50,6 @@ func (_u *OrderUpdate) SetWrittenXid(v uint64) *OrderUpdate {
 	return _u
 }
 
-// SetNillableWrittenXid sets the "written_xid" field if the given value is not nil.
-func (_u *OrderUpdate) SetNillableWrittenXid(v *uint64) *OrderUpdate {
-	if v != nil {
-		_u.SetWrittenXid(*v)
-	}
-	return _u
-}
-
 // AddWrittenXid adds value to the "written_xid" field.
 func (_u *OrderUpdate) AddWrittenXid(v int64) *OrderUpdate {
 	_u.mutation.AddWrittenXid(v)
@@ -67,14 +59,6 @@ func (_u *OrderUpdate) AddWrittenXid(v int64) *OrderUpdate {
 // SetContactID sets the "contact_id" field.
 func (_u *OrderUpdate) SetContactID(v int64) *OrderUpdate {
 	_u.mutation.SetContactID(v)
-	return _u
-}
-
-// SetNillableContactID sets the "contact_id" field if the given value is not nil.
-func (_u *OrderUpdate) SetNillableContactID(v *int64) *OrderUpdate {
-	if v != nil {
-		_u.SetContactID(*v)
-	}
 	return _u
 }
 
@@ -108,14 +92,6 @@ func (_u *OrderUpdate) SetBroadcastID(v int64) *OrderUpdate {
 	return _u
 }
 
-// SetNillableBroadcastID sets the "broadcast_id" field if the given value is not nil.
-func (_u *OrderUpdate) SetNillableBroadcastID(v *int64) *OrderUpdate {
-	if v != nil {
-		_u.SetBroadcastID(*v)
-	}
-	return _u
-}
-
 // ClearBroadcastID clears the value of the "broadcast_id" field.
 func (_u *OrderUpdate) ClearBroadcastID() *OrderUpdate {
 	_u.mutation.ClearBroadcastID()
@@ -125,14 +101,6 @@ func (_u *OrderUpdate) ClearBroadcastID() *OrderUpdate {
 // SetAutomationID sets the "automation_id" field.
 func (_u *OrderUpdate) SetAutomationID(v int64) *OrderUpdate {
 	_u.mutation.SetAutomationID(v)
-	return _u
-}
-
-// SetNillableAutomationID sets the "automation_id" field if the given value is not nil.
-func (_u *OrderUpdate) SetNillableAutomationID(v *int64) *OrderUpdate {
-	if v != nil {
-		_u.SetAutomationID(*v)
-	}
 	return _u
 }
 
@@ -148,14 +116,6 @@ func (_u *OrderUpdate) SetCreditedClickAt(v time.Time) *OrderUpdate {
 	return _u
 }
 
-// SetNillableCreditedClickAt sets the "credited_click_at" field if the given value is not nil.
-func (_u *OrderUpdate) SetNillableCreditedClickAt(v *time.Time) *OrderUpdate {
-	if v != nil {
-		_u.SetCreditedClickAt(*v)
-	}
-	return _u
-}
-
 // ClearCreditedClickAt clears the value of the "credited_click_at" field.
 func (_u *OrderUpdate) ClearCreditedClickAt() *OrderUpdate {
 	_u.mutation.ClearCreditedClickAt()
@@ -166,14 +126,6 @@ func (_u *OrderUpdate) ClearCreditedClickAt() *OrderUpdate {
 func (_u *OrderUpdate) SetCreditedMessageID(v int64) *OrderUpdate {
 	_u.mutation.ResetCreditedMessageID()
 	_u.mutation.SetCreditedMessageID(v)
-	return _u
-}
-
-// SetNillableCreditedMessageID sets the "credited_message_id" field if the given value is not nil.
-func (_u *OrderUpdate) SetNillableCreditedMessageID(v *int64) *OrderUpdate {
-	if v != nil {
-		_u.SetCreditedMessageID(*v)
-	}
 	return _u
 }
 
@@ -195,14 +147,6 @@ func (_u *OrderUpdate) SetCreditedVersionID(v int64) *OrderUpdate {
 	return _u
 }
 
-// SetNillableCreditedVersionID sets the "credited_version_id" field if the given value is not nil.
-func (_u *OrderUpdate) SetNillableCreditedVersionID(v *int64) *OrderUpdate {
-	if v != nil {
-		_u.SetCreditedVersionID(*v)
-	}
-	return _u
-}
-
 // ClearCreditedVersionID clears the value of the "credited_version_id" field.
 func (_u *OrderUpdate) ClearCreditedVersionID() *OrderUpdate {
 	_u.mutation.ClearCreditedVersionID()
@@ -212,14 +156,6 @@ func (_u *OrderUpdate) ClearCreditedVersionID() *OrderUpdate {
 // SetCreditedStepID sets the "credited_step_id" field.
 func (_u *OrderUpdate) SetCreditedStepID(v automationstep.ID) *OrderUpdate {
 	_u.mutation.SetCreditedStepID(v)
-	return _u
-}
-
-// SetNillableCreditedStepID sets the "credited_step_id" field if the given value is not nil.
-func (_u *OrderUpdate) SetNillableCreditedStepID(v *automationstep.ID) *OrderUpdate {
-	if v != nil {
-		_u.SetCreditedStepID(*v)
-	}
 	return _u
 }
 
@@ -235,14 +171,6 @@ func (_u *OrderUpdate) SetCreditedChannel(v channels.Channel) *OrderUpdate {
 	return _u
 }
 
-// SetNillableCreditedChannel sets the "credited_channel" field if the given value is not nil.
-func (_u *OrderUpdate) SetNillableCreditedChannel(v *channels.Channel) *OrderUpdate {
-	if v != nil {
-		_u.SetCreditedChannel(*v)
-	}
-	return _u
-}
-
 // ClearCreditedChannel clears the value of the "credited_channel" field.
 func (_u *OrderUpdate) ClearCreditedChannel() *OrderUpdate {
 	_u.mutation.ClearCreditedChannel()
@@ -252,14 +180,6 @@ func (_u *OrderUpdate) ClearCreditedChannel() *OrderUpdate {
 // SetCreditedTrackingWithdrawnAt sets the "credited_tracking_withdrawn_at" field.
 func (_u *OrderUpdate) SetCreditedTrackingWithdrawnAt(v time.Time) *OrderUpdate {
 	_u.mutation.SetCreditedTrackingWithdrawnAt(v)
-	return _u
-}
-
-// SetNillableCreditedTrackingWithdrawnAt sets the "credited_tracking_withdrawn_at" field if the given value is not nil.
-func (_u *OrderUpdate) SetNillableCreditedTrackingWithdrawnAt(v *time.Time) *OrderUpdate {
-	if v != nil {
-		_u.SetCreditedTrackingWithdrawnAt(*v)
-	}
 	return _u
 }
 
@@ -670,14 +590,6 @@ func (_u *OrderUpdateOne) SetWrittenXid(v uint64) *OrderUpdateOne {
 	return _u
 }
 
-// SetNillableWrittenXid sets the "written_xid" field if the given value is not nil.
-func (_u *OrderUpdateOne) SetNillableWrittenXid(v *uint64) *OrderUpdateOne {
-	if v != nil {
-		_u.SetWrittenXid(*v)
-	}
-	return _u
-}
-
 // AddWrittenXid adds value to the "written_xid" field.
 func (_u *OrderUpdateOne) AddWrittenXid(v int64) *OrderUpdateOne {
 	_u.mutation.AddWrittenXid(v)
@@ -687,14 +599,6 @@ func (_u *OrderUpdateOne) AddWrittenXid(v int64) *OrderUpdateOne {
 // SetContactID sets the "contact_id" field.
 func (_u *OrderUpdateOne) SetContactID(v int64) *OrderUpdateOne {
 	_u.mutation.SetContactID(v)
-	return _u
-}
-
-// SetNillableContactID sets the "contact_id" field if the given value is not nil.
-func (_u *OrderUpdateOne) SetNillableContactID(v *int64) *OrderUpdateOne {
-	if v != nil {
-		_u.SetContactID(*v)
-	}
 	return _u
 }
 
@@ -728,14 +632,6 @@ func (_u *OrderUpdateOne) SetBroadcastID(v int64) *OrderUpdateOne {
 	return _u
 }
 
-// SetNillableBroadcastID sets the "broadcast_id" field if the given value is not nil.
-func (_u *OrderUpdateOne) SetNillableBroadcastID(v *int64) *OrderUpdateOne {
-	if v != nil {
-		_u.SetBroadcastID(*v)
-	}
-	return _u
-}
-
 // ClearBroadcastID clears the value of the "broadcast_id" field.
 func (_u *OrderUpdateOne) ClearBroadcastID() *OrderUpdateOne {
 	_u.mutation.ClearBroadcastID()
@@ -745,14 +641,6 @@ func (_u *OrderUpdateOne) ClearBroadcastID() *OrderUpdateOne {
 // SetAutomationID sets the "automation_id" field.
 func (_u *OrderUpdateOne) SetAutomationID(v int64) *OrderUpdateOne {
 	_u.mutation.SetAutomationID(v)
-	return _u
-}
-
-// SetNillableAutomationID sets the "automation_id" field if the given value is not nil.
-func (_u *OrderUpdateOne) SetNillableAutomationID(v *int64) *OrderUpdateOne {
-	if v != nil {
-		_u.SetAutomationID(*v)
-	}
 	return _u
 }
 
@@ -768,14 +656,6 @@ func (_u *OrderUpdateOne) SetCreditedClickAt(v time.Time) *OrderUpdateOne {
 	return _u
 }
 
-// SetNillableCreditedClickAt sets the "credited_click_at" field if the given value is not nil.
-func (_u *OrderUpdateOne) SetNillableCreditedClickAt(v *time.Time) *OrderUpdateOne {
-	if v != nil {
-		_u.SetCreditedClickAt(*v)
-	}
-	return _u
-}
-
 // ClearCreditedClickAt clears the value of the "credited_click_at" field.
 func (_u *OrderUpdateOne) ClearCreditedClickAt() *OrderUpdateOne {
 	_u.mutation.ClearCreditedClickAt()
@@ -786,14 +666,6 @@ func (_u *OrderUpdateOne) ClearCreditedClickAt() *OrderUpdateOne {
 func (_u *OrderUpdateOne) SetCreditedMessageID(v int64) *OrderUpdateOne {
 	_u.mutation.ResetCreditedMessageID()
 	_u.mutation.SetCreditedMessageID(v)
-	return _u
-}
-
-// SetNillableCreditedMessageID sets the "credited_message_id" field if the given value is not nil.
-func (_u *OrderUpdateOne) SetNillableCreditedMessageID(v *int64) *OrderUpdateOne {
-	if v != nil {
-		_u.SetCreditedMessageID(*v)
-	}
 	return _u
 }
 
@@ -815,14 +687,6 @@ func (_u *OrderUpdateOne) SetCreditedVersionID(v int64) *OrderUpdateOne {
 	return _u
 }
 
-// SetNillableCreditedVersionID sets the "credited_version_id" field if the given value is not nil.
-func (_u *OrderUpdateOne) SetNillableCreditedVersionID(v *int64) *OrderUpdateOne {
-	if v != nil {
-		_u.SetCreditedVersionID(*v)
-	}
-	return _u
-}
-
 // ClearCreditedVersionID clears the value of the "credited_version_id" field.
 func (_u *OrderUpdateOne) ClearCreditedVersionID() *OrderUpdateOne {
 	_u.mutation.ClearCreditedVersionID()
@@ -832,14 +696,6 @@ func (_u *OrderUpdateOne) ClearCreditedVersionID() *OrderUpdateOne {
 // SetCreditedStepID sets the "credited_step_id" field.
 func (_u *OrderUpdateOne) SetCreditedStepID(v automationstep.ID) *OrderUpdateOne {
 	_u.mutation.SetCreditedStepID(v)
-	return _u
-}
-
-// SetNillableCreditedStepID sets the "credited_step_id" field if the given value is not nil.
-func (_u *OrderUpdateOne) SetNillableCreditedStepID(v *automationstep.ID) *OrderUpdateOne {
-	if v != nil {
-		_u.SetCreditedStepID(*v)
-	}
 	return _u
 }
 
@@ -855,14 +711,6 @@ func (_u *OrderUpdateOne) SetCreditedChannel(v channels.Channel) *OrderUpdateOne
 	return _u
 }
 
-// SetNillableCreditedChannel sets the "credited_channel" field if the given value is not nil.
-func (_u *OrderUpdateOne) SetNillableCreditedChannel(v *channels.Channel) *OrderUpdateOne {
-	if v != nil {
-		_u.SetCreditedChannel(*v)
-	}
-	return _u
-}
-
 // ClearCreditedChannel clears the value of the "credited_channel" field.
 func (_u *OrderUpdateOne) ClearCreditedChannel() *OrderUpdateOne {
 	_u.mutation.ClearCreditedChannel()
@@ -872,14 +720,6 @@ func (_u *OrderUpdateOne) ClearCreditedChannel() *OrderUpdateOne {
 // SetCreditedTrackingWithdrawnAt sets the "credited_tracking_withdrawn_at" field.
 func (_u *OrderUpdateOne) SetCreditedTrackingWithdrawnAt(v time.Time) *OrderUpdateOne {
 	_u.mutation.SetCreditedTrackingWithdrawnAt(v)
-	return _u
-}
-
-// SetNillableCreditedTrackingWithdrawnAt sets the "credited_tracking_withdrawn_at" field if the given value is not nil.
-func (_u *OrderUpdateOne) SetNillableCreditedTrackingWithdrawnAt(v *time.Time) *OrderUpdateOne {
-	if v != nil {
-		_u.SetCreditedTrackingWithdrawnAt(*v)
-	}
 	return _u
 }
 
