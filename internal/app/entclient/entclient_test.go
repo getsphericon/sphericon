@@ -346,7 +346,7 @@ func TestAHardDeleteOfEventsRecordsAHardRemovalForEachRow(t *testing.T) {
 	// test writes: the delete the removals record is the subject
 	env.Unscoped.Event.Delete().Where(event.ContactID(fixtures.ContactAliceID)).ExecX(ctx)
 
-	got := env.Unscoped.AnalyticsRemoval.Query().Where(analyticsremoval.KindEQ(analyticsremovalkind.Event)).AllX(ctx)
+	got := env.Unscoped.AnalyticsRemoval.Query().Where(analyticsremoval.WorkspaceID(fixtures.AcmeID), analyticsremoval.KindEQ(analyticsremovalkind.Event)).AllX(ctx)
 	ids := lo.Map(got, func(r *ent.AnalyticsRemoval, _ int) int64 { return *r.SubjectID })
 	assert.ElementsMatch(t, doomed, ids)
 }

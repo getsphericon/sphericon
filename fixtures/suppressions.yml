@@ -582,3 +582,11 @@
   workspace_id: 3201400
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+- id: 4200500
+  channel: email
+  destination: 'sue@adreach.test'
+  reason: bounce
+  contact_id: 4200503
+  workspace_id: 4200500
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

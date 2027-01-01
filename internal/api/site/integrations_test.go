@@ -90,16 +90,6 @@ func smtpSenderInput(id siteapi.EntityID, from string) siteapi.SiteCreateIntegra
 	return emailSenderInput("smtp", id, from)
 }
 
-func sesInput(t *testing.T, c *siteapi.Client, endpoint string) siteapi.SiteCreateIntegrationConfigInput {
-	t.Helper()
-	settings := siteapi.ConnectionSettings{"region": "eu-west-1", "accessKeyId": "fixture-key", "secretAccessKey": "fixture-secret"}
-	if endpoint != "" {
-		settings["endpoint"] = endpoint
-	}
-	id := siteEmailAccount(t, c, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), "ses", settings)
-	return emailSenderInput("ses", id, "noreply@mail.acme.com")
-}
-
 func saveSMTPSettings(id siteapi.EntityID, from string) siteapi.SiteIntegrationConfigInput {
 	return siteapi.SiteIntegrationConfigInput{OneOf: siteapi.NewSiteGenericConfigInputSiteIntegrationConfigInputSum(genericEmailSender("smtp", id, from))}
 }

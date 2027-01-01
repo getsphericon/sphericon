@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
-	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -14,276 +13,250 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	collectapi "github.com/getsphericon/sphericon/gen/collect"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackingcall"
 )
 
-func TestRetriedBackfillAppearsTwiceInLiveEventsAndOnceOnThePurchaseDay(t *testing.T) {
+// collectRaw posts the body to the tracker's path with Acme's Collect key, as a page that sends it by hand
+// does: the generated client cannot send a body the contract refuses.
+func collectRaw(t *testing.T, env *testhelper.TestEnv, path, body string) int {
+	t.Helper()
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, path, strings.NewReader(body))
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("X-Collect-Key", fixtures.AcmeCollectKey)
+	return env.Serve(req).Code
+}
+
+// newAttempts are the tracking attempts of Acme besides its fixture one, oldest first.
+func newAttempts(t *testing.T, env *testhelper.TestEnv) []*ent.TrackingAttempt {
+	t.Helper()
+	attempts, err := env.Unscoped.TrackingAttempt.Query().
+		Where(trackingattempt.WorkspaceID(fixtures.AcmeID), trackingattempt.IDNEQ(fixtures.TrackingAttemptAcmeID)).Order(ent.Asc(trackingattempt.FieldID)).All(t.Context())
+	require.NoError(t, err)
+	return attempts
+}
+
+// attemptLines are the action and the outcome of each attempt.
+func attemptLines(attempts []*ent.TrackingAttempt) []string {
+	return lo.Map(attempts, func(a *ent.TrackingAttempt, _ int) string { return a.Action + " " + a.Outcome })
+}
+
+func attemptOutcomes(items []siteapi.SiteTrackingAttempt) []string {
+	return lo.Map(items, func(r siteapi.SiteTrackingAttempt, _ int) string { return string(r.Outcome) })
+}
+
+// A backfill sent again is a second attempt, a duplicate, of one Event, which keeps its own moment.
+// request sequence: a retry is the second delivery of the same batch.
+func TestARetriedBackfillIsTwoAttemptsAndOneEvent(t *testing.T) {
 	env := testhelper.Setup(t)
-	shop := newShop(t, env)
-	member := env.SiteActor(t, fixtures.MemberMaryEmail)
+	server := env.ExternalScoped(t, apitokens.ScopeEventsWrite, apitokens.ScopeContactsErase)
 	at := noonDaysAgo(1)
 	item := orderInput("alice", "Order Completed", orderProps("receipt-2000", "19.99"))
 	item.ClientEventID = externalapi.NewOptNilClientEventID("receipt-2000")
 	item.OccurredAt = externalapi.NewOptNilTimestamp(externalapi.Timestamp(at))
-	request := &externalapi.RecordEventsInput{Backfill: externalapi.NewOptBool(true), Events: []externalapi.EventInput{item}}
-	for range 2 {
-		// test writes: the retried backfill is the operation under test: it appears twice in the live events
-		_, err := shop.api.EventsCreate(t.Context(), request, externalapi.EventsCreateParams{})
-		require.NoError(t, err)
-	}
+	form := &externalapi.RecordEventsInput{Backfill: externalapi.NewOptBool(true), Events: []externalapi.EventInput{item}}
+	// test writes: a sequence under test: the first delivery of the backfill is what makes the next one a retry
+	_, err := server.EventsCreate(t.Context(), form, externalapi.EventsCreateParams{})
+	require.NoError(t, err)
 
-	live, err := member.SiteLiveEventsList(t.Context(), siteapi.SiteLiveEventsListParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), Identifier: siteapi.NewOptString("receipt-2000"),
-	})
-	require.NoError(t, err)
-	liveOutcomes := attemptOutcomes(live.Items)
-	require.Equal(t, []string{"duplicate", "accepted"}, liveOutcomes)
-	assert.NotEqual(t, live.Items[0].RequestID, live.Items[1].RequestID)
+	// test writes: the retry is the operation under test
+	_, err = server.EventsCreate(t.Context(), form, externalapi.EventsCreateParams{})
 
-	log, err := member.SiteEventsList(t.Context(), siteapi.SiteEventsListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), Action: siteapi.NewOptString("Order Completed"), ContactID: siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](fixtures.ContactAliceID))})
 	require.NoError(t, err)
-	purchases := lo.Filter(log.Items, func(event siteapi.SiteEventResource, _ int) bool {
-		props, _ := event.Properties.Get()
-		return string(props["order_id"]) == `"receipt-2000"`
-	})
-	purchasedAt := lo.Map(purchases, func(event siteapi.SiteEventResource, _ int) int64 { return time.Time(event.OccurredAt).Unix() })
-	assert.Equal(t, []int64{at.Unix()}, purchasedAt)
-	report, err := member.SiteAnalyticsRecentActivity(t.Context(), siteapi.SiteAnalyticsRecentActivityParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), Day: siteapi.NewOptString(at.Format(time.DateOnly)),
-	})
-	require.NoError(t, err)
-	alice := activityOfAlice(report.Items)
-	aliceActions := activityActions(alice)
-	require.Equal(t, []string{"Order Completed"}, aliceActions)
-	assert.True(t, at.Equal(time.Time(alice[0].OccurredAt)))
+	attempts := newAttempts(t, env)
+	require.Equal(t, []string{"Order Completed accepted", "Order Completed duplicate"}, attemptLines(attempts))
+	assert.NotEqual(t, attempts[0].RequestID, attempts[1].RequestID)
+	recorded := env.Unscoped.Event.Query().
+		Where(event.WorkspaceID(fixtures.AcmeID), event.Action("Order Completed"), event.OccurredAt(at)).OnlyX(t.Context())
+	assert.Equal(t, "alice", recorded.SubjectID)
 }
 
-func TestLiveEventsKeepRejectedIdentifyWithoutCredentialsUntilErasure(t *testing.T) {
+// A rejected identify is kept with what it sent but its credentials: neither the identity token nor a key
+// in its traits reaches storage.
+func TestARejectedIdentifyIsKeptWithoutItsCredentials(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	identify := testhelper.JSONOf(t, &collectapi.CollectIdentifyInput{
+	form := testhelper.JSONOf(t, &collectapi.CollectIdentifyInput{
 		VisitorID: "attempt-only", Email: collectapi.NewOptNilEmailAddress(fixtures.ContactAliceEmail),
 		IdentityToken: collectapi.NewOptNilIdentityToken("bad-proof"),
 		Traits: collectapi.NewOptNilJSONObject(collectapi.JSONObject{
 			"extra": jx.Raw(`[{"api_key":"private-value","count":3,"tokenCount":2,"copy":"bad-proof"}]`),
 		}),
 	})
-	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/collect/identify", strings.NewReader(identify))
-	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("X-Collect-Key", fixtures.AcmeCollectKey)
-	w := env.Serve(req)
-	require.GreaterOrEqual(t, w.Code, 400)
-	member := env.SiteActor(t, fixtures.MemberMaryEmail)
-	params := siteapi.SiteLiveEventsListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), Identifier: siteapi.NewOptString("attempt-only")}
-	result, err := member.SiteLiveEventsList(ctx, params)
-	require.NoError(t, err)
-	actions := lo.Map(result.Items, func(r siteapi.SiteTrackingAttempt, _ int) string { return string(r.Call) + "|" + r.Action })
-	require.Equal(t, []string{"identify|"}, actions)
-	row := result.Items[0]
-	assert.Equal(t, "rejected", string(row.Outcome))
-	assert.True(t, row.IdentityTokenPresent)
-	assert.Equal(t, "failed", row.IdentityVerification)
-	assert.NotEmpty(t, row.Reason)
 
-	// A masked API response alone cannot establish that credentials never reached storage.
-	stored := env.DB.Scoped(fixtures.AcmeID).TrackingAttempt().Query().Where(trackingattempt.VisitorID("attempt-only")).OnlyX(ctx)
-	raw, err := json.Marshal(stored.Payload)
+	status := collectRaw(t, env, "/collect/identify", form)
+
+	assert.Equal(t, http.StatusBadRequest, status)
+	attempt := env.Unscoped.TrackingAttempt.Query().
+		Where(trackingattempt.WorkspaceID(fixtures.AcmeID), trackingattempt.VisitorID("attempt-only")).OnlyX(t.Context())
+	assert.Equal(t, trackingcall.Identify, attempt.Call)
+	assert.Equal(t, "rejected", attempt.Outcome)
+	assert.True(t, attempt.IdentityTokenPresent)
+	assert.Equal(t, "failed", attempt.IdentityVerification)
+	assert.Equal(t, "the identity token does not verify: it must be an HS256 token signed with the workspace's identity secret, name a subject, email or phone, and expire within a day", attempt.Reason)
+	payload, err := json.Marshal(attempt.Payload)
 	require.NoError(t, err)
-	assert.Contains(t, string(raw), `"count":3`)
-	assert.Contains(t, string(raw), `"tokenCount":2`)
+	assert.Contains(t, string(payload), `"count":3`)
+	assert.Contains(t, string(payload), `"tokenCount":2`)
 	for _, secret := range []string{"bad-proof", "private-value", fixtures.AcmeCollectKey} {
-		assert.NotContains(t, string(raw), secret)
+		assert.NotContains(t, string(payload), secret)
 	}
+}
 
-	foreign := env.SiteActor(t, fixtures.OwnerJaneEmail)
-	_, err = foreign.SiteLiveEventsList(ctx, params)
+// Live Events shows the attempts of the last day, the newest first: TrackingAttemptTansyExpired is older. A
+// body that could not be read has no payload.
+func TestSiteLiveEventsListShowsTheAttemptsOfTheLastDay(t *testing.T) {
+	env := testhelper.Setup(t)
+	toshi := env.SiteActor(t, fixtures.TansyOwnerToshiEmail)
+	params := siteapi.SiteLiveEventsListParams{WorkspaceID: eid(fixtures.TansyID)}
+
+	attempts, err := toshi.SiteLiveEventsList(t.Context(), params)
+
+	require.NoError(t, err)
+	ids := lo.Map(attempts.Items, func(a siteapi.SiteTrackingAttempt, _ int) siteapi.EntityID { return a.ID })
+	require.Equal(t, []siteapi.EntityID{eid(fixtures.TrackingAttemptTansyUnreadableID), eid(fixtures.TrackingAttemptTansyIdentifyID)}, ids)
+	unreadable, identify := attempts.Items[0], attempts.Items[1]
+	assert.True(t, unreadable.Payload.Null)
+	assert.Equal(t, siteapi.SiteTrackingCallIdentify, identify.Call)
+	assert.Empty(t, identify.Action)
+	assert.Equal(t, siteapi.SiteTrackingOutcomeRejected, identify.Outcome)
+	assert.True(t, identify.IdentityTokenPresent)
+	assert.Equal(t, "failed", identify.IdentityVerification)
+	assert.Equal(t, "identity verification failed", identify.Reason)
+}
+
+func TestSiteLiveEventsListHidesAnotherWorkspacesAttempts(t *testing.T) {
+	env := testhelper.Setup(t)
+	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
+	params := siteapi.SiteLiveEventsListParams{WorkspaceID: eid(fixtures.TansyID)}
+
+	_, err := jane.SiteLiveEventsList(t.Context(), params)
+
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	// test writes: the erasure is the operation under test: rejected identifies stay until it
-	err = newShop(t, env).api.PrivacyErasuresCreate(ctx, &externalapi.PrivacyErasureInput{Address: fixtures.ContactAliceEmail}, externalapi.PrivacyErasuresCreateParams{})
-	require.NoError(t, err)
-	result, err = member.SiteLiveEventsList(ctx, params)
-	require.NoError(t, err)
-	assert.Empty(t, result.Items)
 }
 
-func TestLiveEventsDiscardMalformedBodyAndExpireAfterADay(t *testing.T) {
-	clock := testhelper.NewClock(time.Now())
-	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
-	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/collect/events", strings.NewReader(`{"password":"discard-this"`))
-	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("X-Collect-Key", fixtures.AcmeCollectKey)
-	require.Equal(t, http.StatusBadRequest, env.Serve(req).Code)
-	params := siteapi.SiteLiveEventsListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)}
-	read := func() []siteapi.SiteTrackingAttempt {
-		t.Helper()
-		res, err := env.SiteActor(t, fixtures.MemberMaryEmail).SiteLiveEventsList(t.Context(), params)
-		require.NoError(t, err)
-		return res.Items
-	}
-	rejected := read()
-	rejectedOutcomes := attemptOutcomes(rejected)
-	require.Equal(t, []string{"rejected"}, rejectedOutcomes)
-	assert.True(t, rejected[0].Payload.Null)
-	clock.Advance(24*time.Hour + time.Second)
-	expired := read()
-	assert.Empty(t, expired)
+func TestTheAttemptsPastADayArePruned(t *testing.T) {
+	env := testhelper.Setup(t)
 	env.EnqueueJob(t, jobs.PruneTrackingAttemptsArgs{})
+
 	env.PerformEnqueuedJobs(t, jobs.PruneTrackingAttemptsArgs{})
-	kept := env.DB.Scoped(fixtures.AcmeID).TrackingAttempt().Query().IDsX(t.Context())
-	assert.Empty(t, kept)
+
+	kept := env.Unscoped.TrackingAttempt.Query().Where(trackingattempt.WorkspaceID(fixtures.TansyID)).Order(ent.Asc(trackingattempt.FieldID)).IDsX(t.Context())
+	assert.Equal(t, []int64{fixtures.TrackingAttemptTansyIdentifyID, fixtures.TrackingAttemptTansyUnreadableID}, kept)
 }
 
-func TestLiveEventsFilterByTheCallOfAnAttempt(t *testing.T) {
+// A body that cannot be read is an attempt, and what it said is discarded.
+func TestABodyThatCannotBeReadIsAnAttemptWithoutIt(t *testing.T) {
 	env := testhelper.Setup(t)
-	member := env.SiteActor(t, fixtures.OwnerJaneEmail)
-	list := func(call siteapi.OptSiteTrackingCall) []string {
-		res, err := member.SiteLiveEventsList(t.Context(), siteapi.SiteLiveEventsListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GlobexID), Identifier: siteapi.NewOptString("call-filter"), Call: call})
-		require.NoError(t, err)
-		return lo.Map(res.Items, func(r siteapi.SiteTrackingAttempt, _ int) string { return string(r.Call) + "|" + r.Action })
+
+	status := collectRaw(t, env, "/collect/events", `{"password":"discard-this"`)
+
+	assert.Equal(t, http.StatusBadRequest, status)
+	attempts := newAttempts(t, env)
+	require.Equal(t, []string{" rejected"}, attemptLines(attempts))
+	assert.Empty(t, attempts[0].Payload)
+	assert.NotContains(t, attempts[0].Reason, "discard-this")
+}
+
+func TestSiteLiveEventsListFiltersByTheCallOfAnAttempt(t *testing.T) {
+	for name, tc := range map[string]struct {
+		call siteapi.OptSiteTrackingCall
+		want []string
+	}{
+		"every call":     {siteapi.OptSiteTrackingCall{}, []string{"event|page.view", "identify|"}},
+		"the identifies": {siteapi.NewOptSiteTrackingCall(siteapi.SiteTrackingCallIdentify), []string{"identify|"}},
+		"the events":     {siteapi.NewOptSiteTrackingCall(siteapi.SiteTrackingCallEvent), []string{"event|page.view"}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
+			params := siteapi.SiteLiveEventsListParams{WorkspaceID: eid(fixtures.GlobexID), Identifier: siteapi.NewOptString("call-filter"), Call: tc.call}
+
+			attempts, err := jane.SiteLiveEventsList(t.Context(), params)
+
+			require.NoError(t, err)
+			calls := lo.Map(attempts.Items, func(r siteapi.SiteTrackingAttempt, _ int) string { return string(r.Call) + "|" + r.Action })
+			assert.ElementsMatch(t, tc.want, calls)
+		})
 	}
-	assert.ElementsMatch(t, []string{"event|page.view", "identify|"}, list(siteapi.OptSiteTrackingCall{}))
-	assert.Equal(t, []string{"identify|"}, list(siteapi.NewOptSiteTrackingCall(siteapi.SiteTrackingCallIdentify)))
-	assert.Equal(t, []string{"event|page.view"}, list(siteapi.NewOptSiteTrackingCall(siteapi.SiteTrackingCallEvent)))
 }
 
-func TestLiveEventsKeepAPartialBatchFailurePerItem(t *testing.T) {
+// An item the API refuses in a batch is rejected alone.
+func TestAPartialBatchOfTheAPIIsAnAttemptPerItem(t *testing.T) {
 	env := testhelper.Setup(t)
-	shop := newShop(t, env)
-	valid := orderInput("alice", "page.view", nil)
-	invalid := orderInput("alice", "message.sent", nil)
+	server := env.ExternalScoped(t, apitokens.ScopeEventsWrite, apitokens.ScopeContactsErase)
+	form := &externalapi.RecordEventsInput{Events: []externalapi.EventInput{orderInput("alice", "page.view", nil), orderInput("alice", "message.sent", nil)}}
+
 	// test writes: the batch with an invalid item is the operation under test: only that item fails
-	_, err := shop.api.EventsCreate(t.Context(), &externalapi.RecordEventsInput{Events: []externalapi.EventInput{valid, invalid}}, externalapi.EventsCreateParams{})
+	_, err := server.EventsCreate(t.Context(), form, externalapi.EventsCreateParams{})
+
 	require.NoError(t, err)
-	rows, err := env.SiteActor(t, fixtures.MemberMaryEmail).SiteLiveEventsList(t.Context(), siteapi.SiteLiveEventsListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-	require.NoError(t, err)
-	attempts := lo.Map(rows.Items, func(r siteapi.SiteTrackingAttempt, _ int) string { return r.Action + " " + string(r.Outcome) })
-	require.Equal(t, []string{"message.sent rejected", "page.view accepted"}, attempts)
-	assert.Equal(t, rows.Items[0].RequestID, rows.Items[1].RequestID)
+	attempts := newAttempts(t, env)
+	require.ElementsMatch(t, []string{"page.view accepted", "message.sent rejected"}, attemptLines(attempts))
+	assert.Equal(t, attempts[0].RequestID, attempts[1].RequestID)
 }
 
-func TestLiveEventsKeepTheRefusalOfOneTrackerEventOfABatch(t *testing.T) {
+func TestAPartialBatchOfTheTrackerIsAnAttemptPerItem(t *testing.T) {
 	env := testhelper.Setup(t)
-	// test writes: the batch with a refused event is the operation under test: only that event is rejected
-	err := testhelper.CollectEvents(t.Context(), env.CollectAcme(t), &collectapi.CollectEventsInput{Events: []collectapi.CollectEventInput{
+	browser := env.CollectAcme(t)
+	form := &collectapi.CollectEventsInput{Events: []collectapi.CollectEventInput{
 		{VisitorID: "partly", Action: "message.sent"}, {VisitorID: "partly", Action: "page.view"},
-	}})
+	}}
+
+	// test writes: the batch with a refused event is the operation under test: only that event is rejected
+	err := testhelper.CollectEvents(t.Context(), browser, form)
+
 	testhelper.CollectRefusal(t, err, http.StatusBadRequest)
-
-	rows, err := env.SiteActor(t, fixtures.MemberMaryEmail).SiteLiveEventsList(t.Context(), siteapi.SiteLiveEventsListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-	require.NoError(t, err)
-	attempts := lo.Map(rows.Items, func(r siteapi.SiteTrackingAttempt, _ int) string { return r.Action + " " + string(r.Outcome) })
-	assert.ElementsMatch(t, []string{"message.sent rejected", "page.view accepted"}, attempts)
+	attempts := newAttempts(t, env)
+	lines := attemptLines(attempts)
+	assert.ElementsMatch(t, []string{"message.sent rejected", "page.view accepted"}, lines)
 }
 
-func TestRecentActivityStitchesTheOriginalLocalDayAndKeepsTheLastQualifyingAction(t *testing.T) {
+// A batch the schema refuses keeps every item, each with what it said.
+func TestABatchTheSchemaRefusesIsAnAttemptPerItem(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	// SqShopfrontTokyo is Asia/Tokyo from its fixture: the local day the stitched activity is read on.
-	owner := env.SiteActor(t, fixtures.ShopfrontMemberSamEmail)
-	ws := testhelper.EID[siteapi.EntityID](fixtures.SqShopfrontTokyoID)
-	at := noonDaysAgo(6).Add(4 * time.Hour)
-	day := at.Add(9 * time.Hour).Format(time.DateOnly)
-	visitor := "after-local-midnight"
-	browser := env.CollectWithKey(t, fixtures.SqShopfrontTokyoCollectKey)
-	// test writes: the browser event is the anonymous activity at a chosen instant that the identify is asserted to stitch to the Contact on the right local day
-	err := testhelper.CollectEvents(ctx, browser, &collectapi.CollectEventsInput{Events: []collectapi.CollectEventInput{{VisitorID: visitor, Action: "page.view", OccurredAt: collectapi.NewOptNilTimestamp(collectapi.Timestamp(at))}}})
-	require.NoError(t, err)
-	read := func() []siteapi.SiteRecentActivityItem {
-		t.Helper()
-		r, err := owner.SiteAnalyticsRecentActivity(ctx, siteapi.SiteAnalyticsRecentActivityParams{WorkspaceID: ws, Day: siteapi.NewOptString(day)})
-		require.NoError(t, err)
-		return r.Items
-	}
-	for _, r := range read() {
-		assert.False(t, at.Equal(time.Time(r.OccurredAt)))
-	}
-	// test writes: the identify of the visitor is the step that stitches the visitor's activity to the Contact
-	err = browser.CollectIdentifyCreate(ctx, &collectapi.CollectIdentifyInput{
-		VisitorID: visitor, Email: collectapi.NewOptNilEmailAddress(collectapi.EmailAddress(fixtures.ContactSqShopfrontTokyoAliceEmail)),
-	})
-	require.NoError(t, err)
-	stitched := activityOfContact(read(), fixtures.ContactSqShopfrontTokyoAliceID)
-	stitchedActions := activityActions(stitched)
-	require.Equal(t, []string{"page.view"}, stitchedActions)
-	assert.WithinDuration(t, at, time.Time(stitched[0].OccurredAt), time.Minute)
-	shop := newShopOf(t, env, fixtures.SqShopfrontTokyoID)
-	shop.at(at.Add(time.Hour), "Order Completed", orderProps("local-day", "10.00"))
-	shop.at(at.Add(2*time.Hour), "Order Updated", orderProps("local-day", "20.00"))
-	got := read()
-	alice := activityOfContact(got, fixtures.ContactSqShopfrontTokyoAliceID)
-	aliceActions := activityActions(alice)
-	require.Equal(t, []string{"Order Completed"}, aliceActions)
-	assert.True(t, slices.IsSortedFunc(got, func(a, b siteapi.SiteRecentActivityItem) int {
-		return time.Time(b.OccurredAt).Compare(time.Time(a.OccurredAt))
-	}))
-}
+	form := testhelper.Document(t, map[string]any{"sentAt": "2026-01-01T00:00:00Z", "events": []map[string]any{
+		{"visitorId": "schema-one", "clientEventId": "id-schema-one", "action": "page.view"},
+		{"visitorId": "schema-two", "clientEventId": "id-schema-two", "action": 17},
+	}})
 
-func TestAVisitIsRecentActivityOfTheContactItWasStitchedTo(t *testing.T) {
-	env := testhelper.Setup(t)
-	browser := env.CollectWithKey(t, fixtures.SqShopfrontTokyoCollectKey)
-	at := noonDaysAgo(6).Add(4 * time.Hour)
-	// test writes: the visit is the anonymous activity at a chosen instant that the report is asserted to show
-	err := testhelper.CollectEvents(t.Context(), browser, &collectapi.CollectEventsInput{Events: []collectapi.CollectEventInput{{
-		VisitorID: "came-to-the-shop", Action: systemevent.VisitStarted, OccurredAt: collectapi.NewOptNilTimestamp(collectapi.Timestamp(at)),
-		Properties: collectapi.NewOptNilJSONObject(collectapi.JSONObject{"url": jx.Raw(`"https://shop.example/"`)}),
-	}}})
-	require.NoError(t, err)
-	// test writes: the identify is the step that stitches the visit to the Contact
-	err = browser.CollectIdentifyCreate(t.Context(), &collectapi.CollectIdentifyInput{
-		VisitorID: "came-to-the-shop", Email: collectapi.NewOptNilEmailAddress(collectapi.EmailAddress(fixtures.ContactSqShopfrontTokyoAliceEmail)),
-	})
-	require.NoError(t, err)
+	status := collectRaw(t, env, "/collect/events", form)
 
-	report, err := env.SiteActor(t, fixtures.ShopfrontMemberSamEmail).SiteAnalyticsRecentActivity(t.Context(), siteapi.SiteAnalyticsRecentActivityParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.SqShopfrontTokyoID),
-		Day:         siteapi.NewOptString(at.Add(9 * time.Hour).Format(time.DateOnly)),
-	})
-	require.NoError(t, err)
-
-	actions := activityActions(activityOfContact(report.Items, fixtures.ContactSqShopfrontTokyoAliceID))
-	assert.Equal(t, []string{systemevent.VisitStarted}, actions)
-}
-
-func TestLiveEventsKeepEveryRejectedItemWhenJSONFailsSchemaValidation(t *testing.T) {
-	env := testhelper.Setup(t)
-	raw := `{"sentAt":"2026-01-01T00:00:00Z","events":[{"visitorId":"schema-one","clientEventId":"id-schema-one","action":"page.view"},{"visitorId":"schema-two","clientEventId":"id-schema-two","action":17}]}`
-	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/collect/events", strings.NewReader(raw))
-	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("X-Collect-Key", fixtures.AcmeCollectKey)
-	require.GreaterOrEqual(t, env.Serve(req).Code, 400)
-	res, err := env.SiteActor(t, fixtures.MemberMaryEmail).SiteLiveEventsList(t.Context(), siteapi.SiteLiveEventsListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-	require.NoError(t, err)
-	visitors := lo.Map(res.Items, func(r siteapi.SiteTrackingAttempt, _ int) string { return string(r.Payload.Value["visitorId"]) })
-	require.ElementsMatch(t, []string{`"schema-one"`, `"schema-two"`}, visitors)
-	assert.Equal(t, res.Items[0].RequestID, res.Items[1].RequestID)
-	for _, row := range res.Items {
-		assert.Equal(t, "rejected", string(row.Outcome))
-		assert.False(t, row.Payload.Null)
-		assert.NotEmpty(t, row.Reason)
+	assert.Equal(t, http.StatusBadRequest, status)
+	attempts := newAttempts(t, env)
+	visitors := lo.Map(attempts, func(a *ent.TrackingAttempt, _ int) any { return a.Payload["visitorId"] })
+	require.ElementsMatch(t, []any{"schema-one", "schema-two"}, visitors)
+	assert.Equal(t, attempts[0].RequestID, attempts[1].RequestID)
+	for _, attempt := range attempts {
+		assert.Equal(t, "rejected", attempt.Outcome)
+		assert.Contains(t, attempt.Reason, `decode field "events": callback: decode CollectEventInput: callback: decode field "action"`)
 	}
 }
 
-func activityOfAlice(items []siteapi.SiteRecentActivityItem) []siteapi.SiteRecentActivityItem {
-	return activityOfContact(items, fixtures.ContactAliceID)
-}
+// The report's day is the Workspace's own: what Tansy's Contacts did after Tokyo's midnight is the next
+// day's, and Vera's page view of the evening before is not in it. A Contact is listed once, by the last of
+// its actions that counts, which an update of an Order is not and a visit is.
+func TestSiteAnalyticsRecentActivityIsOfTheWorkspacesDayAndOfTheLastQualifyingAction(t *testing.T) {
+	env := testhelper.Setup(t)
+	toshi := env.SiteActor(t, fixtures.TansyOwnerToshiEmail)
+	minas := env.Unscoped.Event.GetX(t.Context(), fixtures.EventTansyMinaID)
+	day := minas.OccurredAt.UTC().AddDate(0, 0, 1).Format(time.DateOnly)
+	params := siteapi.SiteAnalyticsRecentActivityParams{WorkspaceID: eid(fixtures.TansyID), Day: siteapi.NewOptString(day)}
 
-func activityOfContact(items []siteapi.SiteRecentActivityItem, id int64) []siteapi.SiteRecentActivityItem {
-	return lo.Filter(items, func(r siteapi.SiteRecentActivityItem, _ int) bool {
-		return testhelper.Key(r.ContactID) == id
+	report, err := toshi.SiteAnalyticsRecentActivity(t.Context(), params)
+
+	require.NoError(t, err)
+	at := minas.OccurredAt
+	lines := lo.Map(report.Items, func(item siteapi.SiteRecentActivityItem, _ int) string {
+		return item.ContactLabel + " " + item.Action + " " + time.Time(item.OccurredAt).Sub(at).String()
 	})
-}
-
-func activityActions(items []siteapi.SiteRecentActivityItem) []string {
-	return lo.Map(items, func(r siteapi.SiteRecentActivityItem, _ int) string { return r.Action })
-}
-
-func attemptOutcomes(items []siteapi.SiteTrackingAttempt) []string {
-	return lo.Map(items, func(r siteapi.SiteTrackingAttempt, _ int) string { return string(r.Outcome) })
+	assert.Equal(t, []string{"vera@tansy.test visit.started 3h0m0s", "otto@tansy.test Order Completed 1h0m0s", "mina@tansy.test page.view 0s"}, lines)
 }

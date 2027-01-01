@@ -5557,3 +5557,1157 @@
   authorization_encrypted: '{{ encrypt "{\"key\":\"fixture\"}" }}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Sable's twilio account (workspaces.yml).
+- id: 4400700 # fixture: ConnectionSableSms
+  workspace_id: 4400700
+  name: Sable twilio
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: twilio
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000004400700\",\"authToken\":\"fixturesabletwilioauthtoken00001\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Sable's telegram account (workspaces.yml).
+- id: 4400701 # fixture: ConnectionSableTelegram
+  workspace_id: 4400700
+  name: Sable telegram
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: telegram
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"token\":\"4400701:AAfixturetokensablebot0000000000000\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4200500 # fixture: ConnectionAdreachFree
+  workspace_id: 4200500
+  name: Free ads
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-ad-platform
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"AccessToken\":\"fixture-ad-access\",\"RefreshToken\":\"fixture-ad-refresh\",\"ExpiresAt\":\"2100-01-01T00:00:00Z\",\"RefreshExpiresAt\":\"2100-01-01T00:00:00Z\",\"GrantedScopes\":null}" }}'
+  external_account: adreach-free
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4200501 # fixture: ConnectionAdreachPending
+  workspace_id: 4200500
+  name: Pending ads
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-ad-platform
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"AccessToken\":\"fixture-ad-access\",\"RefreshToken\":\"fixture-ad-refresh\",\"ExpiresAt\":\"2100-01-01T00:00:00Z\",\"RefreshExpiresAt\":\"2100-01-01T00:00:00Z\",\"GrantedScopes\":null}" }}'
+  external_account: adreach-pending
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4200502 # fixture: ConnectionAdreachReady
+  workspace_id: 4200500
+  name: Ready ads
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-ad-platform
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"AccessToken\":\"fixture-ad-access\",\"RefreshToken\":\"fixture-ad-refresh\",\"ExpiresAt\":\"2100-01-01T00:00:00Z\",\"RefreshExpiresAt\":\"2100-01-01T00:00:00Z\",\"GrantedScopes\":null}" }}'
+  external_account: adreach-ready
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4200503 # fixture: ConnectionAdreachResting
+  workspace_id: 4200500
+  name: Resting ads
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-ad-platform
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"AccessToken\":\"fixture-ad-access\",\"RefreshToken\":\"fixture-ad-refresh\",\"ExpiresAt\":\"2100-01-01T00:00:00Z\",\"RefreshExpiresAt\":\"2100-01-01T00:00:00Z\",\"GrantedScopes\":null}" }}'
+  external_account: adreach-resting
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4200504 # fixture: ConnectionAdreachProcessing
+  workspace_id: 4200500
+  name: Processing ads
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-ad-platform
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"AccessToken\":\"fixture-ad-access\",\"RefreshToken\":\"fixture-ad-refresh\",\"ExpiresAt\":\"2100-01-01T00:00:00Z\",\"RefreshExpiresAt\":\"2100-01-01T00:00:00Z\",\"GrantedScopes\":null}" }}'
+  external_account: adreach-processing
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4200505 # fixture: ConnectionAdreachUnderway
+  workspace_id: 4200500
+  name: Underway ads
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-ad-platform
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"AccessToken\":\"fixture-ad-access\",\"RefreshToken\":\"fixture-ad-refresh\",\"ExpiresAt\":\"2100-01-01T00:00:00Z\",\"RefreshExpiresAt\":\"2100-01-01T00:00:00Z\",\"GrantedScopes\":null}" }}'
+  external_account: adreach-underway
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4200506 # fixture: ConnectionAdreachFailed
+  workspace_id: 4200500
+  name: Failed ads
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-ad-platform
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"AccessToken\":\"fixture-ad-access\",\"RefreshToken\":\"fixture-ad-refresh\",\"ExpiresAt\":\"2100-01-01T00:00:00Z\",\"RefreshExpiresAt\":\"2100-01-01T00:00:00Z\",\"GrantedScopes\":null}" }}'
+  external_account: adreach-failed
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4200507 # fixture: ConnectionAdreachMissing
+  workspace_id: 4200500
+  name: Missing ads
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-ad-platform
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"AccessToken\":\"fixture-ad-access\",\"RefreshToken\":\"fixture-ad-refresh\",\"ExpiresAt\":\"2100-01-01T00:00:00Z\",\"RefreshExpiresAt\":\"2100-01-01T00:00:00Z\",\"GrantedScopes\":null}" }}'
+  external_account: adreach-missing
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4200508 # fixture: ConnectionAdreachLeftover
+  workspace_id: 4200500
+  name: Leftover ads
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-ad-platform
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"AccessToken\":\"fixture-ad-access\",\"RefreshToken\":\"fixture-ad-refresh\",\"ExpiresAt\":\"2100-01-01T00:00:00Z\",\"RefreshExpiresAt\":\"2100-01-01T00:00:00Z\",\"GrantedScopes\":null}" }}'
+  external_account: adreach-leftover
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4200509 # fixture: ConnectionAdreachRemoved
+  workspace_id: 4200500
+  name: Removed ads
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-ad-platform
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"AccessToken\":\"fixture-ad-access\",\"RefreshToken\":\"fixture-ad-refresh\",\"ExpiresAt\":\"2100-01-01T00:00:00Z\",\"RefreshExpiresAt\":\"2100-01-01T00:00:00Z\",\"GrantedScopes\":null}" }}'
+  external_account: adreach-removed
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4200510 # fixture: ConnectionAdreachUnfound
+  workspace_id: 4200500
+  name: Unfound ads
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-ad-platform
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"AccessToken\":\"fixture-ad-access\",\"RefreshToken\":\"fixture-ad-refresh\",\"ExpiresAt\":\"2100-01-01T00:00:00Z\",\"RefreshExpiresAt\":\"2100-01-01T00:00:00Z\",\"GrantedScopes\":null}" }}'
+  external_account: adreach-unfound
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4200511 # fixture: ConnectionAdreachExpired
+  workspace_id: 4200500
+  name: Expired ads
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-ad-platform
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"AccessToken\":\"fixture-ad-access\",\"RefreshToken\":\"fixture-ad-refresh\",\"ExpiresAt\":\"2026-01-01T00:00:00Z\",\"RefreshExpiresAt\":\"2026-01-01T00:00:00Z\",\"GrantedScopes\":null}" }}'
+  external_account: adreach-expired
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4200512 # fixture: ConnectionAdreachPaused
+  workspace_id: 4200500
+  name: Paused ads
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-ad-platform
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"AccessToken\":\"fixture-ad-access\",\"RefreshToken\":\"fixture-ad-refresh\",\"ExpiresAt\":\"2100-01-01T00:00:00Z\",\"RefreshExpiresAt\":\"2100-01-01T00:00:00Z\",\"GrantedScopes\":null}" }}'
+  external_account: adreach-paused
+  paused: true
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4200513 # fixture: ConnectionAdreachStopped
+  workspace_id: 4200500
+  name: Stopped ads
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-ad-platform
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"AccessToken\":\"fixture-ad-access\",\"RefreshToken\":\"fixture-ad-refresh\",\"ExpiresAt\":\"2100-01-01T00:00:00Z\",\"RefreshExpiresAt\":\"2100-01-01T00:00:00Z\",\"GrantedScopes\":null}" }}'
+  external_account: adreach-stopped
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4200514 # fixture: ConnectionAdreachRefused
+  workspace_id: 4200500
+  name: Refused ads
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-ad-platform
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"AccessToken\":\"fixture-ad-access\",\"RefreshToken\":\"fixture-ad-refresh\",\"ExpiresAt\":\"2100-01-01T00:00:00Z\",\"RefreshExpiresAt\":\"2100-01-01T00:00:00Z\",\"GrantedScopes\":null}" }}'
+  external_account: adreach-refused
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4200515 # fixture: ConnectionAdreachArchived
+  workspace_id: 4200500
+  name: Archived ads
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-ad-platform
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"AccessToken\":\"fixture-ad-access\",\"RefreshToken\":\"fixture-ad-refresh\",\"ExpiresAt\":\"2100-01-01T00:00:00Z\",\"RefreshExpiresAt\":\"2100-01-01T00:00:00Z\",\"GrantedScopes\":null}" }}'
+  external_account: adreach-archived
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4200516 # fixture: ConnectionAdreachTagged
+  workspace_id: 4200500
+  name: Tagged ads
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-ad-platform
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"AccessToken\":\"fixture-ad-access\",\"RefreshToken\":\"fixture-ad-refresh\",\"ExpiresAt\":\"2100-01-01T00:00:00Z\",\"RefreshExpiresAt\":\"2100-01-01T00:00:00Z\",\"GrantedScopes\":null}" }}'
+  external_account: adreach-tagged
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4200518 # fixture: ConnectionAdbarredAds
+  workspace_id: 4200600
+  name: Ads ads
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-ad-platform
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"AccessToken\":\"fixture-ad-access\",\"RefreshToken\":\"fixture-ad-refresh\",\"ExpiresAt\":\"2100-01-01T00:00:00Z\",\"RefreshExpiresAt\":\"2100-01-01T00:00:00Z\",\"GrantedScopes\":null}" }}'
+  external_account: adbarred-ads
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4200519 # fixture: ConnectionAdgoneAds
+  workspace_id: 4200700
+  name: Ads ads
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-ad-platform
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"AccessToken\":\"fixture-ad-access\",\"RefreshToken\":\"fixture-ad-refresh\",\"ExpiresAt\":\"2100-01-01T00:00:00Z\",\"RefreshExpiresAt\":\"2100-01-01T00:00:00Z\",\"GrantedScopes\":null}" }}'
+  external_account: adgone-ads
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Adspend: each is named after the state of its reading (ad_spend_readings.yml).
+- id: 4201000 # fixture: ConnectionAdspendOff
+  workspace_id: 4201000
+  name: Off ads
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-ad-platform
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"AccessToken\":\"fixture-ad-access\",\"RefreshToken\":\"fixture-ad-refresh\",\"ExpiresAt\":\"2100-01-01T00:00:00Z\",\"RefreshExpiresAt\":\"2100-01-01T00:00:00Z\",\"GrantedScopes\":null}" }}'
+  external_account: adspend-off
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4201001 # fixture: ConnectionAdspendNew
+  workspace_id: 4201000
+  name: New ads
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-ad-platform
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"AccessToken\":\"fixture-ad-access\",\"RefreshToken\":\"fixture-ad-refresh\",\"ExpiresAt\":\"2100-01-01T00:00:00Z\",\"RefreshExpiresAt\":\"2100-01-01T00:00:00Z\",\"GrantedScopes\":null}" }}'
+  external_account: adspend-new
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4201002 # fixture: ConnectionAdspendFollowing
+  workspace_id: 4201000
+  name: Following ads
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-ad-platform
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"AccessToken\":\"fixture-ad-access\",\"RefreshToken\":\"fixture-ad-refresh\",\"ExpiresAt\":\"2100-01-01T00:00:00Z\",\"RefreshExpiresAt\":\"2100-01-01T00:00:00Z\",\"GrantedScopes\":null}" }}'
+  external_account: adspend-following
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4201003 # fixture: ConnectionAdspendHalfway
+  workspace_id: 4201000
+  name: Halfway ads
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-ad-platform
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"AccessToken\":\"fixture-ad-access\",\"RefreshToken\":\"fixture-ad-refresh\",\"ExpiresAt\":\"2100-01-01T00:00:00Z\",\"RefreshExpiresAt\":\"2100-01-01T00:00:00Z\",\"GrantedScopes\":null}" }}'
+  external_account: adspend-halfway
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4201004 # fixture: ConnectionAdspendResting
+  workspace_id: 4201000
+  name: Resting ads
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-ad-platform
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"AccessToken\":\"fixture-ad-access\",\"RefreshToken\":\"fixture-ad-refresh\",\"ExpiresAt\":\"2100-01-01T00:00:00Z\",\"RefreshExpiresAt\":\"2100-01-01T00:00:00Z\",\"GrantedScopes\":null}" }}'
+  external_account: adspend-resting
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4201005 # fixture: ConnectionAdspendDenied
+  workspace_id: 4201000
+  name: Denied ads
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-ad-platform
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"AccessToken\":\"fixture-ad-access\",\"RefreshToken\":\"fixture-ad-refresh\",\"ExpiresAt\":\"2100-01-01T00:00:00Z\",\"RefreshExpiresAt\":\"2100-01-01T00:00:00Z\",\"GrantedScopes\":null}" }}'
+  external_account: adspend-denied
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4201006 # fixture: ConnectionAdspendShaky
+  workspace_id: 4201000
+  name: Shaky ads
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-ad-platform
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"AccessToken\":\"fixture-ad-access\",\"RefreshToken\":\"fixture-ad-refresh\",\"ExpiresAt\":\"2100-01-01T00:00:00Z\",\"RefreshExpiresAt\":\"2100-01-01T00:00:00Z\",\"GrantedScopes\":null}" }}'
+  external_account: adspend-shaky
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4201007 # fixture: ConnectionAdspendAway
+  workspace_id: 4201000
+  name: Away ads
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-ad-platform
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"AccessToken\":\"fixture-ad-access\",\"RefreshToken\":\"fixture-ad-refresh\",\"ExpiresAt\":\"2100-01-01T00:00:00Z\",\"RefreshExpiresAt\":\"2100-01-01T00:00:00Z\",\"GrantedScopes\":null}" }}'
+  external_account: adspend-away
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4201008 # fixture: ConnectionAdspendPutOff
+  workspace_id: 4201000
+  name: PutOff ads
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-ad-platform
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"AccessToken\":\"fixture-ad-access\",\"RefreshToken\":\"fixture-ad-refresh\",\"ExpiresAt\":\"2100-01-01T00:00:00Z\",\"RefreshExpiresAt\":\"2100-01-01T00:00:00Z\",\"GrantedScopes\":null}" }}'
+  external_account: adspend-putoff
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4201009 # fixture: ConnectionAdspendWaiting
+  workspace_id: 4201000
+  name: Waiting ads
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-ad-platform
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"AccessToken\":\"fixture-ad-access\",\"RefreshToken\":\"fixture-ad-refresh\",\"ExpiresAt\":\"2100-01-01T00:00:00Z\",\"RefreshExpiresAt\":\"2100-01-01T00:00:00Z\",\"GrantedScopes\":null}" }}'
+  external_account: adspend-waiting
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4201010 # fixture: ConnectionAdspendPaused
+  workspace_id: 4201000
+  name: Paused ads
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-ad-platform
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"AccessToken\":\"fixture-ad-access\",\"RefreshToken\":\"fixture-ad-refresh\",\"ExpiresAt\":\"2100-01-01T00:00:00Z\",\"RefreshExpiresAt\":\"2100-01-01T00:00:00Z\",\"GrantedScopes\":null}" }}'
+  external_account: adspend-paused
+  paused: true
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4201011 # fixture: ConnectionAdspendReplaces
+  workspace_id: 4201000
+  name: Replaces ads
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-ad-platform
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"AccessToken\":\"fixture-ad-access\",\"RefreshToken\":\"fixture-ad-refresh\",\"ExpiresAt\":\"2100-01-01T00:00:00Z\",\"RefreshExpiresAt\":\"2100-01-01T00:00:00Z\",\"GrantedScopes\":null}" }}'
+  external_account: adspend-replaces
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4201012 # fixture: ConnectionAdspendAdds
+  workspace_id: 4201000
+  name: Adds ads
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-ad-platform
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"AccessToken\":\"fixture-ad-access\",\"RefreshToken\":\"fixture-ad-refresh\",\"ExpiresAt\":\"2100-01-01T00:00:00Z\",\"RefreshExpiresAt\":\"2100-01-01T00:00:00Z\",\"GrantedScopes\":null}" }}'
+  external_account: adspend-adds
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4201013 # fixture: ConnectionAdspendMoved
+  workspace_id: 4201000
+  name: Moved ads
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-ad-platform
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"AccessToken\":\"fixture-ad-access\",\"RefreshToken\":\"fixture-ad-refresh\",\"ExpiresAt\":\"2100-01-01T00:00:00Z\",\"RefreshExpiresAt\":\"2100-01-01T00:00:00Z\",\"GrantedScopes\":null}" }}'
+  external_account: adspend-moved
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4201014 # fixture: ConnectionAdspendGone
+  workspace_id: 4201000
+  name: Gone ads
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-ad-platform
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: ''
+  external_account: adspend-again
+  discarded_at: '{{daysAgo 1}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4201015 # fixture: ConnectionAdspendAgain
+  workspace_id: 4201000
+  name: Again ads
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-ad-platform
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"AccessToken\":\"fixture-ad-access\",\"RefreshToken\":\"fixture-ad-refresh\",\"ExpiresAt\":\"2100-01-01T00:00:00Z\",\"RefreshExpiresAt\":\"2100-01-01T00:00:00Z\",\"GrantedScopes\":null}" }}'
+  external_account: adspend-again
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Feedlab: each is named after the state of its feed (warehouse_feeds.yml), and its database is feedlab_ with that name.
+- id: 4202000 # fixture: ConnectionFeedlabBare
+  workspace_id: 4202000
+  name: Bare reports
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-warehouse
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"database\":\"feedlab_bare\",\"password\":\"fixture-warehouse-password\"}" }}'
+  provider_account_id: feedlab_bare
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202001 # fixture: ConnectionFeedlabNew
+  workspace_id: 4202000
+  name: New reports
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-warehouse
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"database\":\"feedlab_new\",\"password\":\"fixture-warehouse-password\"}" }}'
+  provider_account_id: feedlab_new
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202002 # fixture: ConnectionFeedlabFollowing
+  workspace_id: 4202000
+  name: Following reports
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-warehouse
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"database\":\"feedlab_following\",\"password\":\"fixture-warehouse-password\"}" }}'
+  provider_account_id: feedlab_following
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202003 # fixture: ConnectionFeedlabResting
+  workspace_id: 4202000
+  name: Resting reports
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-warehouse
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"database\":\"feedlab_resting\",\"password\":\"fixture-warehouse-password\"}" }}'
+  provider_account_id: feedlab_resting
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202004 # fixture: ConnectionFeedlabExtra
+  workspace_id: 4202000
+  name: Extra reports
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-warehouse
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"database\":\"feedlab_extra\",\"password\":\"fixture-warehouse-password\"}" }}'
+  provider_account_id: feedlab_extra
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202005 # fixture: ConnectionFeedlabPutOff
+  workspace_id: 4202000
+  name: PutOff reports
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-warehouse
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"database\":\"feedlab_putoff\",\"password\":\"fixture-warehouse-password\"}" }}'
+  provider_account_id: feedlab_putoff
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202006 # fixture: ConnectionFeedlabPaused
+  workspace_id: 4202000
+  name: Paused reports
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-warehouse
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"database\":\"feedlab_paused\",\"password\":\"fixture-warehouse-password\"}" }}'
+  provider_account_id: feedlab_paused
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202007 # fixture: ConnectionFeedlabHeld
+  workspace_id: 4202000
+  name: Held reports
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-warehouse
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"database\":\"feedlab_held\",\"password\":\"fixture-warehouse-password\"}" }}'
+  provider_account_id: feedlab_held
+  paused: true
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202008 # fixture: ConnectionFeedlabRefused
+  workspace_id: 4202000
+  name: Refused reports
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-warehouse
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"database\":\"feedlab_refused\",\"password\":\"fixture-warehouse-password\"}" }}'
+  provider_account_id: feedlab_refused
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202009 # fixture: ConnectionFeedlabStopped
+  workspace_id: 4202000
+  name: Stopped reports
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-warehouse
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"database\":\"feedlab_stopped\",\"password\":\"fixture-warehouse-password\"}" }}'
+  provider_account_id: feedlab_stopped
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202010 # fixture: ConnectionFeedlabShaky
+  workspace_id: 4202000
+  name: Shaky reports
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-warehouse
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"database\":\"feedlab_shaky\",\"password\":\"fixture-warehouse-password\"}" }}'
+  provider_account_id: feedlab_shaky
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202011 # fixture: ConnectionFeedlabAway
+  workspace_id: 4202000
+  name: Away reports
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-warehouse
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"database\":\"feedlab_away\",\"password\":\"fixture-warehouse-password\"}" }}'
+  provider_account_id: feedlab_away
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202012 # fixture: ConnectionFeedlabOff
+  workspace_id: 4202000
+  name: Off reports
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-warehouse
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"database\":\"feedlab_off\",\"password\":\"fixture-warehouse-password\"}" }}'
+  provider_account_id: feedlab_off
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202013 # fixture: ConnectionFeedlabOffAnew
+  workspace_id: 4202000
+  name: OffAnew reports
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-warehouse
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"database\":\"feedlab_offanew\",\"password\":\"fixture-warehouse-password\"}" }}'
+  provider_account_id: feedlab_offanew
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202014 # fixture: ConnectionFeedlabOffBehind
+  workspace_id: 4202000
+  name: OffBehind reports
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-warehouse
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"database\":\"feedlab_offbehind\",\"password\":\"fixture-warehouse-password\"}" }}'
+  provider_account_id: feedlab_offbehind
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202015 # fixture: ConnectionFeedlabBack
+  workspace_id: 4202000
+  name: Back reports
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-warehouse
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"database\":\"feedlab_back\",\"password\":\"fixture-warehouse-password\"}" }}'
+  provider_account_id: feedlab_back
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202016 # fixture: ConnectionFeedlabAsked
+  workspace_id: 4202000
+  name: Asked reports
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-warehouse
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"database\":\"feedlab_asked\",\"password\":\"fixture-warehouse-password\"}" }}'
+  provider_account_id: feedlab_asked
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202017 # fixture: ConnectionFeedlabFilling
+  workspace_id: 4202000
+  name: Filling reports
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-warehouse
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"database\":\"feedlab_filling\",\"password\":\"fixture-warehouse-password\"}" }}'
+  provider_account_id: feedlab_filling
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202018 # fixture: ConnectionFeedlabClosing
+  workspace_id: 4202000
+  name: Closing reports
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-warehouse
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"database\":\"feedlab_closing\",\"password\":\"fixture-warehouse-password\"}" }}'
+  provider_account_id: feedlab_closing
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202019 # fixture: ConnectionFeedlabSwapping
+  workspace_id: 4202000
+  name: Swapping reports
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-warehouse
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"database\":\"feedlab_swapping\",\"password\":\"fixture-warehouse-password\"}" }}'
+  provider_account_id: feedlab_swapping
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202020 # fixture: ConnectionFeedlabStale
+  workspace_id: 4202000
+  name: Stale reports
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-warehouse
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"database\":\"feedlab_stale\",\"password\":\"fixture-warehouse-password\"}" }}'
+  provider_account_id: feedlab_stale
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202021 # fixture: ConnectionFeedlabStaleAnew
+  workspace_id: 4202000
+  name: StaleAnew reports
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-warehouse
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"database\":\"feedlab_staleanew\",\"password\":\"fixture-warehouse-password\"}" }}'
+  provider_account_id: feedlab_staleanew
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202022 # fixture: ConnectionFeedlabRecent
+  workspace_id: 4202000
+  name: Recent reports
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-warehouse
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"database\":\"feedlab_recent\",\"password\":\"fixture-warehouse-password\"}" }}'
+  provider_account_id: feedlab_recent
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202023 # fixture: ConnectionFeedlabMoved
+  workspace_id: 4202000
+  name: Moved reports
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-warehouse
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"database\":\"feedlab_moved\",\"password\":\"fixture-warehouse-password\"}" }}'
+  provider_account_id: feedlab_moved
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202024 # fixture: ConnectionFeedlabAhead
+  workspace_id: 4202000
+  name: Ahead reports
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-warehouse
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"database\":\"feedlab_ahead\",\"password\":\"fixture-warehouse-password\"}" }}'
+  provider_account_id: feedlab_ahead
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202025 # fixture: ConnectionFeedlabMovedAhead
+  workspace_id: 4202000
+  name: MovedAhead reports
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-warehouse
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"database\":\"feedlab_movedahead\",\"password\":\"fixture-warehouse-password\"}" }}'
+  provider_account_id: feedlab_movedahead
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202026 # fixture: ConnectionFeedlabLeased
+  workspace_id: 4202000
+  name: Leased reports
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-warehouse
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"database\":\"feedlab_leased\",\"password\":\"fixture-warehouse-password\"}" }}'
+  provider_account_id: feedlab_leased
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202027 # fixture: ConnectionFeedlabLost
+  workspace_id: 4202000
+  name: Lost reports
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-warehouse
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"database\":\"feedlab_lost\",\"password\":\"fixture-warehouse-password\"}" }}'
+  provider_account_id: feedlab_lost
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202028 # fixture: ConnectionFeedlabPart
+  workspace_id: 4202000
+  name: Part reports
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-warehouse
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"database\":\"feedlab_part\",\"password\":\"fixture-warehouse-password\"}" }}'
+  provider_account_id: feedlab_part
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202029 # fixture: ConnectionFeedlabDropped
+  workspace_id: 4202000
+  name: Dropped reports
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-warehouse
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"database\":\"feedlab_dropped\",\"password\":\"fixture-warehouse-password\"}" }}'
+  provider_account_id: feedlab_dropped
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202030 # fixture: ConnectionFeedlabWaiting
+  workspace_id: 4202000
+  name: Waiting reports
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-warehouse
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"database\":\"feedlab_waiting\",\"password\":\"fixture-warehouse-password\"}" }}'
+  provider_account_id: feedlab_waiting
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202031 # fixture: ConnectionFeedlabWaitingAsked
+  workspace_id: 4202000
+  name: WaitingAsked reports
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-warehouse
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"database\":\"feedlab_waitingasked\",\"password\":\"fixture-warehouse-password\"}" }}'
+  provider_account_id: feedlab_waitingasked
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202032 # fixture: ConnectionFeedlabBehind
+  workspace_id: 4202000
+  name: Behind reports
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-warehouse
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"database\":\"feedlab_behind\",\"password\":\"fixture-warehouse-password\"}" }}'
+  provider_account_id: feedlab_behind
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202033 # fixture: ConnectionFeedlabBehindPaused
+  workspace_id: 4202000
+  name: BehindPaused reports
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-warehouse
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"database\":\"feedlab_behindpaused\",\"password\":\"fixture-warehouse-password\"}" }}'
+  provider_account_id: feedlab_behindpaused
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202034 # fixture: ConnectionFeedlabLater
+  workspace_id: 4202000
+  name: Later reports
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-warehouse
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"database\":\"feedlab_later\",\"password\":\"fixture-warehouse-password\"}" }}'
+  provider_account_id: feedlab_later
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202035 # fixture: ConnectionFeedlabOffLater
+  workspace_id: 4202000
+  name: OffLater reports
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-warehouse
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"database\":\"feedlab_offlater\",\"password\":\"fixture-warehouse-password\"}" }}'
+  provider_account_id: feedlab_offlater
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202036 # fixture: ConnectionFeedlabKeyed
+  workspace_id: 4202000
+  name: Keyed reports
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-keyed-feed
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"clientId\":\"example-client\",\"clientSecret\":\"fixture-secret\"}" }}'
+  provider_account_id: example-client
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202037 # fixture: ConnectionFeedstopDue
+  workspace_id: 4202010
+  name: Due reports
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-warehouse
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"database\":\"feedstop_due\",\"password\":\"fixture-warehouse-password\"}" }}'
+  provider_account_id: feedstop_due
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202038 # fixture: ConnectionFeedgoneDue
+  workspace_id: 4202011
+  name: Due reports
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-warehouse
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"database\":\"feedgone_due\",\"password\":\"fixture-warehouse-password\"}" }}'
+  provider_account_id: feedgone_due
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202039 # fixture: ConnectionFeedtalkNew
+  workspace_id: 4202020
+  name: New reports
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-warehouse
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"database\":\"feedtalk_new\",\"password\":\"fixture-warehouse-password\"}" }}'
+  provider_account_id: feedtalk_new
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202040 # fixture: ConnectionFeedspendNew
+  workspace_id: 4202030
+  name: New reports
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-warehouse
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"database\":\"feedspend_new\",\"password\":\"fixture-warehouse-password\"}" }}'
+  provider_account_id: feedspend_new
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202041 # fixture: ConnectionFeedlabKeyedBare
+  workspace_id: 4202000
+  name: KeyedBare reports
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-keyed-feed
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"clientId\":\"example-client\",\"clientSecret\":\"fixture-secret\"}" }}'
+  provider_account_id: example-client
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202042 # fixture: ConnectionFeedlabLaterPaused
+  workspace_id: 4202000
+  name: Later paused reports
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-warehouse
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"database\":\"feedlab_later_paused\",\"password\":\"fixture-warehouse-password\"}" }}'
+  provider_account_id: feedlab_later_paused
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202120 # fixture: ConnectionFeedundoneFollowing
+  workspace_id: 4202120
+  name: Following reports
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-warehouse
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"database\":\"feedundone_following\",\"password\":\"fixture-warehouse-password\"}" }}'
+  provider_account_id: feedundone_following
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4750000 # fixture: ConnectionAdspendMixed
+  workspace_id: 4201000
+  name: Mixed ads
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-ad-platform
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"AccessToken\":\"fixture-ad-access\",\"RefreshToken\":\"fixture-ad-refresh\",\"ExpiresAt\":\"2100-01-01T00:00:00Z\",\"RefreshExpiresAt\":\"2100-01-01T00:00:00Z\",\"GrantedScopes\":null}" }}'
+  external_account: adspend-mixed
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

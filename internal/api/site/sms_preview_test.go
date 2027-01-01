@@ -5,6 +5,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -17,57 +18,66 @@ import (
 // a condition and a filter are evaluated by the server's render, and the parts of the result counted.
 func TestSiteSmsPreviewRendersTheTextForASampleContact(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.MemberMaryEmail)
-
-	preview, err := c.SiteSMSPreviewCreate(t.Context(), &siteapi.SitePreviewSMSInput{
+	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
+	params := siteapi.SiteSMSPreviewCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
+	form := &siteapi.SitePreviewSMSInput{
 		Text:         `Hi {{ first_name | upcase }}{% if country == "Germany" %} in Berlin{% else %} abroad{% endif %}{{ nope }}!`,
 		LinkTracking: false,
-	}, siteapi.SiteSMSPreviewCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
+	}
+
+	preview, err := mary.SiteSMSPreviewCreate(t.Context(), form, params)
 
 	require.NoError(t, err)
 	assert.Equal(t, "Hi ALEX in Berlin!", preview.Text)
-	assert.EqualValues(t, 1, preview.Parts)
+	assert.Equal(t, int32(1), preview.Parts)
 }
 
-// The parts are those of the rendered text: a long text takes more than one.
+// The parts are those of the rendered text, which is longer than the one typed: one part holds 160 characters.
 func TestSiteSmsPreviewCountsThePartsOfTheRenderedText(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.MemberMaryEmail)
+	for name, tc := range map[string]struct {
+		text  string
+		words int
+		parts int32
+	}{
+		"150 characters": {`{% for i in (1..30) %}word {% endfor %}`, 30, 1},
+		"250 characters": {`{% for i in (1..50) %}word {% endfor %}`, 50, 2},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			mary := env.SiteActor(t, fixtures.MemberMaryEmail)
+			params := siteapi.SiteSMSPreviewCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
+			form := &siteapi.SitePreviewSMSInput{Text: tc.text}
 
-	preview, err := c.SiteSMSPreviewCreate(t.Context(), &siteapi.SitePreviewSMSInput{
-		Text: `{% for i in (1..30) %}word {% endfor %}`,
-	}, siteapi.SiteSMSPreviewCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
+			preview, err := mary.SiteSMSPreviewCreate(t.Context(), form, params)
 
-	require.NoError(t, err)
-	assert.Equal(t, strings.Repeat("word ", 30), preview.Text)
-	assert.EqualValues(t, 1, preview.Parts)
-
-	preview, err = c.SiteSMSPreviewCreate(t.Context(), &siteapi.SitePreviewSMSInput{
-		Text: `{% for i in (1..50) %}word {% endfor %}`,
-	}, siteapi.SiteSMSPreviewCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-	require.NoError(t, err)
-	assert.EqualValues(t, 2, preview.Parts)
+			require.NoError(t, err)
+			assert.Equal(t, strings.Repeat("word ", tc.words), preview.Text)
+			assert.Equal(t, tc.parts, preview.Parts)
+		})
+	}
 }
 
 // A text that does not render is refused under `/text`, as a save refuses it.
 func TestSiteSmsPreviewRefusesATextThatDoesNotRender(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.MemberMaryEmail)
+	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
+	params := siteapi.SiteSMSPreviewCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
+	form := &siteapi.SitePreviewSMSInput{Text: `Hi {% if %}`}
 
-	_, err := c.SiteSMSPreviewCreate(t.Context(), &siteapi.SitePreviewSMSInput{Text: `Hi {% if %}`},
-		siteapi.SiteSMSPreviewCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
+	_, err := mary.SiteSMSPreviewCreate(t.Context(), form, params)
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, map[string]string(refused.Fields), "text")
+	assert.Equal(t, []string{"text"}, lo.Keys(refused.Fields))
 }
 
 // Only a Member of the Workspace may preview in it: anyone else finds no such Workspace.
 func TestSiteSmsPreviewIsForMembersOfTheWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
-	outsider := env.SiteActor(t, fixtures.OutsiderOscarEmail)
+	oscar := env.SiteActor(t, fixtures.OutsiderOscarEmail)
+	params := siteapi.SiteSMSPreviewCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
+	form := &siteapi.SitePreviewSMSInput{Text: "Hello"}
 
-	_, err := outsider.SiteSMSPreviewCreate(t.Context(), &siteapi.SitePreviewSMSInput{Text: "Hello"},
-		siteapi.SiteSMSPreviewCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
+	_, err := oscar.SiteSMSPreviewCreate(t.Context(), form, params)
 
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }

@@ -545,23 +545,23 @@ func TestSitePublicPreferencesCreateOptOutAppliesInTheOrderOfTheReturn(t *testin
 // The opt-out of everything returns on the spot from a link whose message is recent, and through a
 // Confirmation request from an older one.
 func TestHowTheEverythingChoiceReturnsDependsOnTheAgeOfTheLink(t *testing.T) {
-	clock := testhelper.NewClock(time.Now())
-	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
-	msg := env.Unscoped.OutboundMessage.GetX(t.Context(), fixtures.OutboundMessageSqConfirmerLeftID)
-	deadline := msg.SentAt.Add(7 * 24 * time.Hour)
-	clock.Set(deadline)
-	token := env.UnsubscribeToken(t, linktarget.Unsubscribe{
-		WorkspaceID: msg.WorkspaceID, Channel: msg.Channel, Destination: msg.Destination,
-		Source: sendingsource.Broadcasts(), OutboundMessageID: msg.ID,
-	})
-	visitor := env.SiteAnonymous(t)
+	for name, tc := range map[string]struct {
+		late time.Duration
+		want siteapi.SitePreferenceWidening
+	}{
+		"on the spot until seven days after the send": {want: siteapi.SitePreferenceWideningDirect},
+		"through a request after them":                {late: time.Second, want: siteapi.SitePreferenceWideningConfirmationRequest},
+	} {
+		t.Run(name, func(t *testing.T) {
+			link := linkOf(t, fixtures.OutboundMessageSqConfirmerLeftID)
+			token := link.env.UnsubscribeToken(t, link.target)
+			link.clock.Set(link.deadline.Add(tc.late))
 
-	recent := everythingWidening(t, visitor, token)
-	clock.Advance(time.Second)
-	older := everythingWidening(t, visitor, token)
+			everything := everythingWidening(t, link.env.SiteAnonymous(t), token)
 
-	assert.Equal(t, siteapi.SitePreferenceWideningDirect, recent)
-	assert.Equal(t, siteapi.SitePreferenceWideningConfirmationRequest, older)
+			assert.Equal(t, tc.want, everything)
+		})
+	}
 }
 
 // everythingWidening is how the page offers to return the opt-out of everything.

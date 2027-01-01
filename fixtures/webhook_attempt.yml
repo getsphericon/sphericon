@@ -64,3 +64,23 @@
   http_status: 200
   webhook_endpoint_id: 985001
   workspace_id: 985000
+# Quill: the attempts of its endpoint of complaints (webhook_endpoints.yml).
+- id: 4400000 # fixture: WebhookAttemptQuillDelivered
+  webhook_endpoint_id: 4400001
+  workspace_id: 4400000
+  event_type: email.complained
+  origin: schedule
+  delivery_id: evt_quill
+  http_status: 204
+  created_at: '{{hoursAgo 3}}'
+  updated_at: '{{hoursAgo 3}}'
+- id: 4400001 # fixture: WebhookAttemptQuillFailed
+  webhook_endpoint_id: 4400001
+  workspace_id: 4400000
+  event_type: email.opened
+  origin: test
+  delivery_id: evt_test_quill
+  http_status: 410
+  error_kind: http_status
+  created_at: '{{hoursAgo 2}}'
+  updated_at: '{{hoursAgo 2}}'

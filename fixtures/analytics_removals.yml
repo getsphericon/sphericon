@@ -52,3 +52,72 @@
   written_xid: '10'
 # {{end}}
 # {{end}}
+# Feedlab: a row of each table that is gone since the feeds that follow were loaded, and the Contact 0 that a release
+# before left for the Erasure of an address nobody has. They are past the 30 days too, so the prune leaves none of
+# them: a feed finds them by the transaction and not by their age.
+- id: 4202000
+  kind: contact
+  subject_id: 0
+  workspace_id: 4202000
+  written_xid: '200'
+  created_at: '{{daysAgo 40}}'
+  updated_at: '{{daysAgo 40}}'
+- id: 4202001
+  kind: contact
+  subject_id: 4202003
+  workspace_id: 4202000
+  written_xid: '200'
+  created_at: '{{daysAgo 40}}'
+  updated_at: '{{daysAgo 40}}'
+- id: 4202002
+  kind: contact_merged
+  subject_id: 4202004
+  workspace_id: 4202000
+  written_xid: '200'
+  created_at: '{{daysAgo 40}}'
+  updated_at: '{{daysAgo 40}}'
+- id: 4202003
+  kind: event
+  subject_id: 4202004
+  workspace_id: 4202000
+  written_xid: '200'
+  created_at: '{{daysAgo 40}}'
+  updated_at: '{{daysAgo 40}}'
+- id: 4202004
+  kind: order
+  subject_id: 4202004
+  workspace_id: 4202000
+  written_xid: '200'
+  created_at: '{{daysAgo 40}}'
+  updated_at: '{{daysAgo 40}}'
+- id: 4202005
+  kind: order_movement
+  subject_id: 4202004
+  workspace_id: 4202000
+  written_xid: '200'
+  created_at: '{{daysAgo 40}}'
+  updated_at: '{{daysAgo 40}}'
+- id: 4202006
+  kind: tag
+  subject_id: 4202004
+  workspace_id: 4202000
+  written_xid: '200'
+  created_at: '{{daysAgo 40}}'
+  updated_at: '{{daysAgo 40}}'
+- id: 4202007
+  kind: ad_spend
+  subject_id: 4202004
+  workspace_id: 4202000
+  written_xid: '200'
+  created_at: '{{daysAgo 40}}'
+  updated_at: '{{daysAgo 40}}'
+# Feedundone: the undo of a file of 1001 rows, past the 30 days as those of Feedlab are.
+# {{range $i := seq 4203100 4204100}}
+- id: '{{$i}}'
+  kind: ad_spend
+  subject_id: '{{$i}}'
+  workspace_id: 4202120
+  written_xid: '200'
+  created_at: '{{daysAgo 40}}'
+  updated_at: '{{daysAgo 40}}'
+# {{end}}

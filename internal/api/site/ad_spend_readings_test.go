@@ -2,742 +2,982 @@ package site_test
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"net/http"
-	"slices"
-	"strings"
 	"testing"
 	"time"
 
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/integrationstest"
+	"github.com/riverqueue/river/rivertype"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"google.golang.org/protobuf/types/known/durationpb"
 
+	"github.com/getsphericon/sphericon/ent"
 	entadspend "github.com/getsphericon/sphericon/ent/adspend"
+	"github.com/getsphericon/sphericon/ent/adspendentry"
 	"github.com/getsphericon/sphericon/ent/adspendreading"
 	"github.com/getsphericon/sphericon/ent/analyticsremoval"
+	"github.com/getsphericon/sphericon/ent/connectionsyncrun"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/api/site/resources"
-	"github.com/getsphericon/sphericon/internal/domain/sending/adspend"
 	"github.com/getsphericon/sphericon/internal/domain/sending/adspendreadings"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
+	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/vocabulary/analyticsremovalkind"
+	"github.com/getsphericon/sphericon/internal/vocabulary/adspendorigin"
+	"github.com/getsphericon/sphericon/internal/vocabulary/adspendoverlap"
+	"github.com/getsphericon/sphericon/internal/vocabulary/syncrun"
 )
 
-// spendDriver reads the spend of the AdPlatform into Acme.
-type spendDriver struct {
-	*adDriver
+// Each test starts from one reading of Adspend (fixtures/ad_spend_readings.yml) and asks for one thing, or runs the
+// job of one page. Days are written as the fixtures have them: -5 is five days before they were loaded.
 
-	connection siteapi.EntityID
+// readSpend runs the job of one page of the reading.
+func (e *reachEnv) readSpend(ctx context.Context, readingID int64) jobrun.Outcome {
+	ctx = providerexecutor.InWorkers(ctx, jobkind.QueueStreamReads, jobs.Queues()[jobkind.QueueStreamReads].MaxWorkers)
+	// test writes: the job is the operation under test
+	return testhelper.Module[*adspendreadings.Module](e.TestEnv).Read(ctx, e.DB.Scoped(fixtures.AdspendID), readingID)
 }
 
-func newSpendDriver(t *testing.T) *spendDriver {
-	t.Helper()
-	return newSpendDriverAt(t, time.Now())
+// day is the calendar day of the fixtures that far from the one they were loaded on, as the platform writes it.
+func (e *reachEnv) day(offset int) string {
+	return e.FixturesNow().UTC().AddDate(0, 0, offset).Format(time.DateOnly)
 }
 
-// newSpendDriverAt connects the platform at now, since its authorization lasts from then.
-func newSpendDriverAt(t *testing.T, now time.Time) *spendDriver {
-	t.Helper()
-	d := newAdDriver(t)
-	d.clock.Set(now)
-	return &spendDriver{adDriver: d, connection: d.connect()}
-}
-
-// ago is the calendar day that many days before now, as the platform writes it.
-func (d *spendDriver) ago(days int) string {
-	return d.clock.Now().UTC().AddDate(0, 0, -days).Format(time.DateOnly)
-}
-
-// spent is a row of the platform in US dollars.
-func spent(campaign, day, amount string) *v1.AdSpendRow {
+// spent is what the platform tells of a campaign, in US dollars.
+func (e *reachEnv) spent(campaign string, offset int, amount string) *v1.AdSpendRow {
 	return &v1.AdSpendRow{
-		CampaignId: campaign, CampaignName: "Campaign " + campaign, Day: day, Currency: "USD", Spend: amount,
+		CampaignId: campaign, CampaignName: "Campaign " + campaign, Day: e.day(offset), Currency: "USD", Spend: amount,
 		Clicks: new(int64(3)),
 	}
 }
 
-func (d *spendDriver) params() siteapi.SiteAdSpendReadingsGetParams {
-	return siteapi.SiteAdSpendReadingsGetParams{WorkspaceID: d.acme, ConnectionID: d.connection}
+// spentAs is what the platform tells of a campaign of that name two days before, 8 dollars.
+func (e *reachEnv) spentAs(campaign, name string, offset int) *v1.AdSpendRow {
+	row := e.spent(campaign, offset, "8")
+	row.CampaignName = name
+	return row
 }
 
-func (d *spendDriver) turnReadingOn() {
-	d.t.Helper()
-	// test writes: turning on is the operation under test
-	_, err := d.owner.SiteAdSpendReadingsTurnOn(d.t.Context(), siteapi.SiteAdSpendReadingsTurnOnParams(d.params()))
-	require.NoError(d.t, err)
-}
-
-func (d *spendDriver) turnReadingOff() {
-	d.t.Helper()
-	// test writes: turning off is the operation under test
-	_, err := d.owner.SiteAdSpendReadingsTurnOff(d.t.Context(), siteapi.SiteAdSpendReadingsTurnOffParams(d.params()))
-	require.NoError(d.t, err)
-}
-
-// settle chooses for the places that wait.
-func (d *spendDriver) settle(choice siteapi.SiteAdSpendOverlapChoice) {
-	d.t.Helper()
-	require.NoError(d.t, d.choose(choice, d.shown()))
-}
-
-// shown are the places that a person who opens the page now is asked about.
-func (d *spendDriver) shown() []siteapi.SiteAdSpendPlace {
-	d.t.Helper()
-	return lo.Map(d.reading().Overlap, func(e siteapi.SiteAdSpendElsewhere, _ int) siteapi.SiteAdSpendPlace {
-		return siteapi.SiteAdSpendPlace{Origin: e.Origin, AccountID: siteapi.NilAdPlatformID{Value: siteapi.AdPlatformID(e.AccountID.Value), Null: e.AccountID.Null}}
-	})
-}
-
-func (d *spendDriver) choose(choice siteapi.SiteAdSpendOverlapChoice, places []siteapi.SiteAdSpendPlace) error {
-	d.t.Helper()
-	// test writes: the choice is the operation under test
-	_, err := d.owner.SiteAdSpendReadingsSettleOverlap(d.t.Context(), &siteapi.SiteSettleAdSpendOverlapInput{Places: places, Choice: choice},
-		siteapi.SiteAdSpendReadingsSettleOverlapParams(d.params()))
-	return err
-}
-
-// reading is the reading that is turned on.
-func (d *spendDriver) reading() siteapi.SiteAdSpendReadingSettings {
-	d.t.Helper()
-	got, err := d.owner.SiteAdSpendReadingsGet(d.t.Context(), d.params())
-	require.NoError(d.t, err)
-	require.False(d.t, got.Reading.Null, "the reading is turned on")
-	return got.Reading.Value
-}
-
-// read runs the pages queued, to the end of the period.
-func (d *spendDriver) read() { d.env.PerformEnqueuedJobs(d.t, adspendreadings.ReadArgs{}) }
-
-// after lets the time pass, and runs the sweep and the reads it queues.
-func (d *spendDriver) after(wait time.Duration) {
-	d.t.Helper()
-	d.clock.Advance(wait)
-	d.env.EnqueueJob(d.t, jobs.SweepAdSpendReadingsArgs{})
-	d.env.PerformEnqueuedJobs(d.t, jobs.SweepAdSpendReadingsArgs{}, adspendreadings.ReadArgs{})
-}
-
-// own is the reading of the Connection, beside the fixtures' ones.
-func (d *spendDriver) own() predicate.AdSpendReading {
-	return adspendreading.ConnectionID(resources.EntityKey(d.connection))
-}
-
-// page reads one page as its job does, outside the test's job transaction, which would hold the queued job's row
-// against a change made during the call.
-func (d *spendDriver) page(ctx context.Context) error {
-	d.t.Helper()
-	scoped := d.env.DB.Scoped(fixtures.AcmeID)
-	row, err := scoped.AdSpendReading().Query().Where(d.own()).Only(ctx)
-	require.NoError(d.t, err)
-	ctx = providerexecutor.InWorkers(ctx, jobkind.QueueStreamReads, jobs.Queues()[jobkind.QueueStreamReads].MaxWorkers)
-	// test writes: the job is the operation under test
-	return testhelper.Module[*adspendreadings.Module](d.env).Read(ctx, scoped, row.ID).Err
-}
-
-// kept are the rows of the origins as "day campaign amount", the latest day first.
-func (d *spendDriver) kept(origins ...siteapi.AdSpendOrigin) []string {
-	d.t.Helper()
-	list, err := d.owner.SiteAdSpendList(d.t.Context(), siteapi.SiteAdSpendListParams{WorkspaceID: d.acme, Origin: origins, PageSize: siteapi.NewOptInt32(100)})
-	require.NoError(d.t, err)
-	return lo.Map(list.Items, func(r siteapi.SiteAdSpendResource, _ int) string {
-		return fmt.Sprintf("%s %s %s", r.Day.Format(time.DateOnly), r.CampaignName.Or("-"), r.Spend)
-	})
-}
-
-func (d *spendDriver) brought() []string { return d.kept(siteapi.AdSpendOriginConnection) }
-
-// enter gives spend of the campaign by hand, for one day.
-func (d *spendDriver) enter(campaign, first, last string) {
-	d.t.Helper()
-	entry := spendEntry(d.t, "Campaign "+campaign, first, last, "10")
-	entry.CampaignID = siteapi.AdPlatformID(campaign)
-	// test writes: an entry of the days of now, which no fixture row can have
-	_, err := d.owner.SiteAdSpendEntriesCreate(d.t.Context(), entry, siteapi.SiteAdSpendEntriesCreateParams{WorkspaceID: d.acme})
-	require.NoError(d.t, err)
-}
-
-// send gives spend of the campaign through the external API, for no ad account, as a script does.
-func (d *spendDriver) send(campaign, on string) {
-	d.t.Helper()
-	at, err := time.Parse(time.DateOnly, on)
-	require.NoError(d.t, err)
-	// test writes: rows of the days of now, which no fixture row can have
-	got, err := testhelper.Module[*adspend.Module](d.env).UpsertBatch(d.t.Context(), d.env.DB.Scoped(fixtures.AcmeID), []adspend.Row{
-		{CampaignID: campaign, CampaignName: "Campaign " + campaign, Day: at, Currency: "USD", Spend: "7"},
-	})
-	require.NoError(d.t, err)
-	require.NoError(d.t, got.Items[0].Err)
-}
-
-// load gives spend of the campaign by a file, which names it alone, for the ad account, empty for none.
-func (d *spendDriver) load(account, campaign, on string) {
-	d.t.Helper()
-	file := "day,account_id,campaign,currency,spend\n" + strings.Join([]string{on, account, "Campaign " + campaign, "USD", "6"}, ",") + "\n"
-	// test writes: rows of the days of now, which no fixture row can have
-	got, err := d.owner.SiteAdSpendLoadFile(d.t.Context(), siteapi.SiteAdSpendLoadFileReq{Data: strings.NewReader(file)}, siteapi.SiteAdSpendLoadFileParams{
-		WorkspaceID: d.acme, DateFormat: siteapi.ContactImportDateFormatYyyyMinusMmMinusDd,
-		DecimalSeparator: siteapi.ContactImportDecimalSeparatorPoint,
-	})
-	require.NoError(d.t, err)
-	require.Empty(d.t, got.Wrong)
-}
-
-// since are the rows of the origin from the day on, without those of the fixtures.
-func (d *spendDriver) since(day string, origin siteapi.AdSpendOrigin) []string {
-	d.t.Helper()
-	return lo.Filter(d.kept(origin), func(line string, _ int) bool { return line >= day })
-}
-
-// waitsFor are the places the reading asks about, as "origin account", and none while it asks about nothing.
-func (d *spendDriver) waitsFor() []string {
-	d.t.Helper()
-	return lo.Map(d.reading().Overlap, func(e siteapi.SiteAdSpendElsewhere, _ int) string {
-		return string(e.Origin) + " " + e.AccountID.Or("-")
-	})
-}
-
-// attention are the kinds that Needs attention tells of the Connection.
-func (d *spendDriver) attention() []siteapi.AttentionKind {
-	d.t.Helper()
-	items := lo.Filter(attentionOf(d.t, d.owner, d.acme), func(i siteapi.SiteAttentionItem, _ int) bool {
-		return i.Kind == siteapi.AttentionKindAdSpendReadingFailing || i.Kind == siteapi.AttentionKindAdSpendOverlap
-	})
-	return lo.Map(items, func(i siteapi.SiteAttentionItem, _ int) siteapi.AttentionKind { return i.Kind })
-}
-
-func (d *spendDriver) troubles() []siteapi.ConnectionTrouble {
-	d.t.Helper()
-	got, err := d.owner.SiteConnectionsGet(d.t.Context(), siteapi.SiteConnectionsGetParams{WorkspaceID: d.acme, ConnectionID: d.connection})
-	require.NoError(d.t, err)
-	return got.Troubles
-}
-
-// walkAdSpendReading drives every audited change of the reading of ad spend of Acme.
-func walkAdSpendReading(t *testing.T, env *testhelper.TestEnv, owner *siteapi.Client, spend *integrationstest.AdPlatform) {
+// spendReading is the stored reading.
+func (e *reachEnv) spendReading(t *testing.T, id int64) *ent.AdSpendReading {
 	t.Helper()
-	d := &spendDriver{adDriver: &adDriver{t: t, env: env, clock: testhelper.NewClock(time.Now()), owner: owner, acme: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)}}
-	list, err := owner.SiteConnectionsList(t.Context(), siteapi.SiteConnectionsListParams{WorkspaceID: d.acme})
+	row, err := e.Unscoped.AdSpendReading.Get(t.Context(), id)
 	require.NoError(t, err)
-	platform, found := lo.Find(list, func(c siteapi.ConnectionResource) bool { return c.ProviderID == integrationstest.AdPlatformID })
-	require.True(t, found, "walkAdAudience connected the platform")
-	d.connection = platform.ID
-	d.enter("1", d.ago(5), d.ago(5))
-	spend.SetSpend(spent("1", d.ago(5), "8"))
-	d.turnReadingOn()
-	d.read()
-	d.settle(siteapi.SiteAdSpendOverlapChoiceAdd)
-	d.turnReadingOff()
+	return row
 }
 
-// Criterion: a figure the platform corrected within 30 days is corrected here after the next read.
-func TestAdSpendOfAConnectionFollowsTheCorrectionsOfThePlatform(t *testing.T) {
-	d := newSpendDriver(t)
-	old, recent := d.ago(80), d.ago(10)
-	d.platform.SetSpend(spent("1", old, "5"), spent("1", recent, "7.25"))
-	d.turnReadingOn()
-	d.read()
-	require.Equal(t, []string{recent + " Campaign 1 7.25", old + " Campaign 1 5.00"}, d.brought())
-	assert.Equal(t, siteapi.SiteAdSpendReadingStateFollowing, d.reading().State)
-
-	d.platform.SetSpend(spent("1", old, "50"), spent("1", recent, "6.5"))
-	d.after(25 * time.Hour)
-
-	assert.Equal(t, []string{recent + " Campaign 1 6.50", old + " Campaign 1 5.00"}, d.brought(),
-		"the last 30 days are read anew, and the history is not")
+// spendRows are the stored rows of Adspend as "day name amount", the oldest first.
+func (e *reachEnv) spendRows(t *testing.T, where ...predicate.AdSpend) []string {
+	t.Helper()
+	rows, err := e.DB.Scoped(fixtures.AdspendID).AdSpend().Query().Where(where...).
+		Order(ent.Asc(entadspend.FieldDay, entadspend.FieldCampaignName)).All(t.Context())
+	require.NoError(t, err)
+	today, err := time.Parse(time.DateOnly, e.day(0))
+	require.NoError(t, err)
+	return lo.Map(rows, func(r *ent.AdSpend, _ int) string {
+		return fmt.Sprintf("%d %s %s", int(r.Day.Sub(today).Hours()/24), r.CampaignName, r.Spend.StringFixed(2))
+	})
 }
 
-// Criterion: a campaign and day the platform no longer reports becomes zero, once the whole period was read.
+// broughtBy are the rows that the Connection's readings brought.
+func (e *reachEnv) broughtBy(t *testing.T, connectionID int64) []string {
+	t.Helper()
+	return e.spendRows(t, entadspend.ConnectionID(connectionID))
+}
+
+// spendRuns are the reads recorded of the Connection as "state error", the oldest first.
+func (e *reachEnv) spendRuns(t *testing.T, connectionID int64) []string {
+	t.Helper()
+	rows, err := e.Unscoped.ConnectionSyncRun.Query().
+		Where(connectionsyncrun.ConnectionID(connectionID), connectionsyncrun.KindEQ(syncrun.AdSpend)).
+		Order(ent.Asc(connectionsyncrun.FieldID)).All(t.Context())
+	require.NoError(t, err)
+	return lo.Map(rows, func(r *ent.ConnectionSyncRun, _ int) string {
+		return string(r.RunState) + " " + string(lo.FromPtr(r.ErrorCode))
+	})
+}
+
+// readsQueued are the readings that a page is queued for.
+func (e *reachEnv) readsQueued(t *testing.T) []int64 {
+	t.Helper()
+	return lo.Map(e.JobRowsOf(t, adspendreadings.ReadArgs{}.Kind()), func(row *rivertype.JobRow, _ int) int64 {
+		var args adspendreadings.ReadArgs
+		require.NoError(t, json.Unmarshal(row.EncodedArgs, &args))
+		return args.ReadingID
+	})
+}
+
+func adspendReadingParams(connectionID int64) siteapi.SiteAdSpendReadingsGetParams {
+	return siteapi.SiteAdSpendReadingsGetParams{WorkspaceID: eid(fixtures.AdspendID), ConnectionID: eid(connectionID)}
+}
+
+func TestSiteAdSpendReadingsGetOfAReadingThatIsOff(t *testing.T) {
+	env := newReachEnv(t)
+	mark := env.SiteActor(t, fixtures.AdspendMemberMarkEmail)
+	params := adspendReadingParams(fixtures.ConnectionAdspendOffID)
+
+	got, err := mark.SiteAdSpendReadingsGet(t.Context(), params)
+
+	require.NoError(t, err)
+	assert.True(t, got.Reading.Null, "it is off until a Member turns it on")
+}
+
+func TestSiteAdSpendReadingsGetTellsTheState(t *testing.T) {
+	const history, following = siteapi.SiteAdSpendReadingStateHistory, siteapi.SiteAdSpendReadingStateFollowing
+	none := siteapi.NilSyncRunErrorCode{Null: true}
+	denied := siteapi.NewNilSyncRunErrorCode(siteapi.SyncRunErrorCodePermissionDenied)
+	for name, tc := range map[string]struct {
+		connection       int64
+		state            siteapi.SiteAdSpendReadingState
+		failure          siteapi.NilSyncRunErrorCode
+		neverRead, holds bool
+	}{
+		"its history is being read":         {fixtures.ConnectionAdspendNewID, history, none, true, false},
+		"its last days are read":            {fixtures.ConnectionAdspendRestingID, following, none, false, false},
+		"its last read failed":              {fixtures.ConnectionAdspendDeniedID, following, denied, false, false},
+		"its Connection is paused":          {fixtures.ConnectionAdspendPausedID, siteapi.SiteAdSpendReadingStatePaused, denied, false, true},
+		"it waits for a choice of a Member": {fixtures.ConnectionAdspendWaitingID, siteapi.SiteAdSpendReadingStateOverlap, none, true, true},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := newReachEnv(t)
+			nina := env.SiteActor(t, fixtures.AdspendOwnerNinaEmail)
+			params := adspendReadingParams(tc.connection)
+
+			got, err := nina.SiteAdSpendReadingsGet(t.Context(), params)
+
+			require.NoError(t, err)
+			reading := got.Reading.Value
+			assert.Equal(t, tc.state, reading.State)
+			assert.Equal(t, tc.failure, reading.Error)
+			assert.Equal(t, tc.neverRead, reading.LastReadAt.Null)
+			assert.Equal(t, tc.holds, reading.NextReadAt.Null, "nothing is due of one that is held")
+		})
+	}
+}
+
+func TestSiteAdSpendReadingsGetNamesThePlacesThatWait(t *testing.T) {
+	env := newReachEnv(t)
+	nina := env.SiteActor(t, fixtures.AdspendOwnerNinaEmail)
+	params := adspendReadingParams(fixtures.ConnectionAdspendWaitingID)
+
+	got, err := nina.SiteAdSpendReadingsGet(t.Context(), params)
+
+	require.NoError(t, err)
+	assert.Equal(t, []siteapi.SiteAdSpendElsewhere{
+		{Origin: siteapi.AdSpendOriginFile, AccountID: siteapi.NewNilString("act-2"), Campaigns: []string{"Abroad"}},
+		{Origin: siteapi.AdSpendOriginManual, AccountID: siteapi.NilString{Null: true}, Campaigns: []string{"Autumn"}},
+	}, got.Reading.Value.Overlap)
+}
+
+func TestSiteAdSpendReadingsGetFindsNoConnectionOfAnotherWorkspace(t *testing.T) {
+	env := newReachEnv(t)
+	nina := env.SiteActor(t, fixtures.AdspendOwnerNinaEmail)
+	params := adspendReadingParams(fixtures.ConnectionGlobexVonageID)
+
+	_, err := nina.SiteAdSpendReadingsGet(t.Context(), params)
+
+	testhelper.SiteRefusal(t, err, http.StatusNotFound)
+}
+
+func TestSiteAdSpendReadingsTurnOnQueuesTheHistory(t *testing.T) {
+	env := newReachEnv(t)
+	nina := env.SiteActor(t, fixtures.AdspendOwnerNinaEmail)
+	params := siteapi.SiteAdSpendReadingsTurnOnParams(adspendReadingParams(fixtures.ConnectionAdspendOffID))
+
+	got, err := nina.SiteAdSpendReadingsTurnOn(t.Context(), params)
+
+	require.NoError(t, err)
+	reading := got.Reading.Value
+	assert.Equal(t, siteapi.SiteAdSpendReadingStateHistory, reading.State)
+	assert.WithinDuration(t, env.clock.Now(), time.Time(reading.NextReadAt.Value), time.Minute)
+	stored, err := env.Unscoped.AdSpendReading.Query().Where(adspendreading.ConnectionID(fixtures.ConnectionAdspendOffID)).Only(t.Context())
+	require.NoError(t, err)
+	assert.Equal(t, int64(fixtures.AdspendID), stored.WorkspaceID)
+	assert.WithinDuration(t, env.clock.Now(), stored.NextReadAt, time.Minute)
+	queued := env.readsQueued(t)
+	assert.Equal(t, []int64{stored.ID}, queued)
+}
+
+func TestSiteAdSpendReadingsTurnOnIsRefused(t *testing.T) {
+	for name, tc := range map[string]struct {
+		actor                 string
+		workspace, connection int64
+		status                int
+		kept                  []int64
+	}{
+		"to who may not manage spend":          {fixtures.AdspendMemberMarkEmail, fixtures.AdspendID, fixtures.ConnectionAdspendOffID, http.StatusForbidden, []int64{}},
+		"while it is on":                       {fixtures.AdspendOwnerNinaEmail, fixtures.AdspendID, fixtures.ConnectionAdspendRestingID, http.StatusConflict, []int64{fixtures.AdSpendReadingAdspendRestingID}},
+		"of a Provider that tells no ad spend": {fixtures.OwnerJohnEmail, fixtures.AcmeID, fixtures.ConnectionAcmeShopifyID, http.StatusConflict, []int64{}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := newReachEnv(t)
+			actor := env.SiteActor(t, tc.actor)
+			params := siteapi.SiteAdSpendReadingsTurnOnParams{WorkspaceID: eid(tc.workspace), ConnectionID: eid(tc.connection)}
+
+			_, err := actor.SiteAdSpendReadingsTurnOn(t.Context(), params)
+
+			testhelper.SiteRefusal(t, err, tc.status)
+			stored, err := env.Unscoped.AdSpendReading.Query().Where(adspendreading.ConnectionID(tc.connection)).IDs(t.Context())
+			require.NoError(t, err)
+			assert.ElementsMatch(t, tc.kept, stored)
+		})
+	}
+}
+
+// The spend stays as it was last read, and the read under way ends short.
+func TestSiteAdSpendReadingsTurnOffKeepsWhatWasRead(t *testing.T) {
+	env := newReachEnv(t)
+	nina := env.SiteActor(t, fixtures.AdspendOwnerNinaEmail)
+	params := siteapi.SiteAdSpendReadingsTurnOffParams(adspendReadingParams(fixtures.ConnectionAdspendHalfwayID))
+
+	got, err := nina.SiteAdSpendReadingsTurnOff(t.Context(), params)
+
+	require.NoError(t, err)
+	assert.True(t, got.Reading.Null)
+	_, err = env.Unscoped.AdSpendReading.Get(t.Context(), fixtures.AdSpendReadingAdspendHalfwayID)
+	assert.True(t, ent.IsNotFound(err), "the reading is gone: %v", err)
+	rows := env.broughtBy(t, fixtures.ConnectionAdspendHalfwayID)
+	assert.Equal(t, []string{
+		"-80 Campaign 400 9.00", "-5 Campaign 401 1.00", "-5 Campaign 402 2.00", "-5 Campaign 403 3.00", "-5 Campaign 404 4.00",
+	}, rows)
+	runs := env.spendRuns(t, fixtures.ConnectionAdspendHalfwayID)
+	assert.Equal(t, []string{"stopped "}, runs)
+}
+
+func TestSiteAdSpendReadingsReadIsDueAtOnce(t *testing.T) {
+	env := newReachEnv(t)
+	nina := env.SiteActor(t, fixtures.AdspendOwnerNinaEmail)
+	params := siteapi.SiteAdSpendReadingsReadParams(adspendReadingParams(fixtures.ConnectionAdspendDeniedID))
+
+	got, err := nina.SiteAdSpendReadingsRead(t.Context(), params)
+
+	require.NoError(t, err)
+	assert.WithinDuration(t, env.clock.Now(), time.Time(got.Reading.Value.NextReadAt.Value), time.Minute)
+	row := env.spendReading(t, fixtures.AdSpendReadingAdspendDeniedID)
+	assert.WithinDuration(t, env.clock.Now(), row.NextReadAt, time.Minute)
+	queued := env.readsQueued(t)
+	assert.Equal(t, []int64{fixtures.AdSpendReadingAdspendDeniedID}, queued)
+}
+
+func TestSiteAdSpendReadingsReadIsRefused(t *testing.T) {
+	for name, tc := range map[string]struct{ connection, reading int64 }{
+		"while the Connection is paused": {fixtures.ConnectionAdspendPausedID, fixtures.AdSpendReadingAdspendPausedID},
+		"before the choice it waits for": {fixtures.ConnectionAdspendWaitingID, fixtures.AdSpendReadingAdspendWaitingID},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := newReachEnv(t)
+			nina := env.SiteActor(t, fixtures.AdspendOwnerNinaEmail)
+			params := siteapi.SiteAdSpendReadingsReadParams(adspendReadingParams(tc.connection))
+			before := env.spendReading(t, tc.reading).String()
+
+			_, err := nina.SiteAdSpendReadingsRead(t.Context(), params)
+
+			testhelper.SiteRefusal(t, err, http.StatusConflict)
+			stored := env.spendReading(t, tc.reading)
+			assert.Equal(t, before, stored.String())
+			queued := env.readsQueued(t)
+			assert.Empty(t, queued)
+		})
+	}
+}
+
+// The places that the Waiting reading asks about. An earlier choice of its, for the spend a script gave, holds on.
+func adspendPlaces() []siteapi.SiteAdSpendPlace {
+	return []siteapi.SiteAdSpendPlace{
+		{Origin: siteapi.AdSpendOriginManual, AccountID: siteapi.NilAdPlatformID{Null: true}},
+		{Origin: siteapi.AdSpendOriginFile, AccountID: siteapi.NewNilAdPlatformID("act-2")},
+	}
+}
+
+func TestSiteAdSpendReadingsSettleOverlapGoesOnWithTheRead(t *testing.T) {
+	for choice, stored := range map[siteapi.SiteAdSpendOverlapChoice]adspendoverlap.Choice{
+		siteapi.SiteAdSpendOverlapChoiceReplace: adspendoverlap.Replace,
+		siteapi.SiteAdSpendOverlapChoiceAdd:     adspendoverlap.Add,
+	} {
+		t.Run(string(choice), func(t *testing.T) {
+			env := newReachEnv(t)
+			nina := env.SiteActor(t, fixtures.AdspendOwnerNinaEmail)
+			params := siteapi.SiteAdSpendReadingsSettleOverlapParams(adspendReadingParams(fixtures.ConnectionAdspendWaitingID))
+			form := &siteapi.SiteSettleAdSpendOverlapInput{Places: adspendPlaces(), Choice: choice}
+
+			got, err := nina.SiteAdSpendReadingsSettleOverlap(t.Context(), form, params)
+
+			require.NoError(t, err)
+			reading := got.Reading.Value
+			assert.Equal(t, siteapi.SiteAdSpendReadingStateHistory, reading.State)
+			assert.Empty(t, reading.Overlap)
+			assert.WithinDuration(t, env.clock.Now(), time.Time(reading.NextReadAt.Value), time.Minute)
+			row := env.spendReading(t, fixtures.AdSpendReadingAdspendWaitingID)
+			assert.Equal(t, []adspendoverlap.Settled{
+				{Origin: adspendorigin.API, Choice: adspendoverlap.Add},
+				{Origin: adspendorigin.File, AccountID: "act-2", Choice: stored}, {Origin: adspendorigin.Manual, Choice: stored},
+			}, row.OverlapChoices)
+			queued := env.readsQueued(t)
+			assert.Equal(t, []int64{fixtures.AdSpendReadingAdspendWaitingID}, queued)
+		})
+	}
+}
+
+// While a person looks at a place, another may settle it, and the read goes on to the next. The choice of the first is
+// for what they saw, so it is refused, and says nothing of the place they did not see.
+func TestSiteAdSpendReadingsSettleOverlapIsRefusedForPlacesThatDoNotWait(t *testing.T) {
+	places := adspendPlaces()
+	script := siteapi.SiteAdSpendPlace{Origin: siteapi.AdSpendOriginAPI, AccountID: siteapi.NilAdPlatformID{Null: true}}
+	for name, tc := range map[string]struct {
+		connection, reading int64
+		places              []siteapi.SiteAdSpendPlace
+	}{
+		"when another one waits":    {fixtures.ConnectionAdspendWaitingID, fixtures.AdSpendReadingAdspendWaitingID, []siteapi.SiteAdSpendPlace{script}},
+		"when more wait than shown": {fixtures.ConnectionAdspendWaitingID, fixtures.AdSpendReadingAdspendWaitingID, places[:1]},
+		"when none waits":           {fixtures.ConnectionAdspendRestingID, fixtures.AdSpendReadingAdspendRestingID, places},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := newReachEnv(t)
+			nina := env.SiteActor(t, fixtures.AdspendOwnerNinaEmail)
+			params := siteapi.SiteAdSpendReadingsSettleOverlapParams(adspendReadingParams(tc.connection))
+			form := &siteapi.SiteSettleAdSpendOverlapInput{Places: tc.places, Choice: siteapi.SiteAdSpendOverlapChoiceReplace}
+			before := env.spendReading(t, tc.reading).String()
+
+			_, err := nina.SiteAdSpendReadingsSettleOverlap(t.Context(), form, params)
+
+			testhelper.SiteRefusal(t, err, http.StatusConflict)
+			stored := env.spendReading(t, tc.reading).String()
+			assert.Equal(t, before, stored, "it stands as before")
+		})
+	}
+}
+
+func TestSiteAdSpendReadingsListSyncRunsNewestFirst(t *testing.T) {
+	env := newReachEnv(t)
+	nina := env.SiteActor(t, fixtures.AdspendOwnerNinaEmail)
+	params := siteapi.SiteAdSpendReadingsListSyncRunsParams{WorkspaceID: eid(fixtures.AdspendID), ConnectionID: eid(fixtures.ConnectionAdspendRestingID)}
+
+	runs, err := nina.SiteAdSpendReadingsListSyncRuns(t.Context(), params)
+
+	require.NoError(t, err)
+	shown := lo.Map(runs.Items, func(r siteapi.SyncRun, _ int) lo.Tuple2[siteapi.EntityID, siteapi.SyncRunState] {
+		return lo.T2(r.ID, r.RunState)
+	})
+	assert.Equal(t, []lo.Tuple2[siteapi.EntityID, siteapi.SyncRunState]{
+		lo.T2(eid(fixtures.SyncRunAdspendRestingLastID), siteapi.SyncRunStateSucceeded),
+		lo.T2(eid(fixtures.SyncRunAdspendRestingFailedID), siteapi.SyncRunStateFailed),
+		lo.T2(eid(fixtures.SyncRunAdspendRestingFirstID), siteapi.SyncRunStateSucceeded),
+	}, shown)
+	assert.Equal(t, siteapi.SyncRunErrorCodePermissionDenied, runs.Items[1].Error.Value.Code)
+}
+
+func TestSiteAdSpendReadingsListSyncRunsShowsAReadThatWaitsAsPaused(t *testing.T) {
+	env := newReachEnv(t)
+	nina := env.SiteActor(t, fixtures.AdspendOwnerNinaEmail)
+	params := siteapi.SiteAdSpendReadingsListSyncRunsParams{WorkspaceID: eid(fixtures.AdspendID), ConnectionID: eid(fixtures.ConnectionAdspendWaitingID)}
+
+	runs, err := nina.SiteAdSpendReadingsListSyncRuns(t.Context(), params)
+
+	require.NoError(t, err)
+	states := lo.Map(runs.Items, func(r siteapi.SyncRun, _ int) siteapi.SyncRunState { return r.RunState })
+	assert.Equal(t, []siteapi.SyncRunState{siteapi.SyncRunStatePaused}, states)
+}
+
+// Needs attention tells at once of a reading that a person has to act on, and after three hours of one that may mend
+// by itself, as the Shaky one may. A paused Connection reads nothing, so nothing is told of it.
+func TestSiteAttentionTellsOfTheAdSpendReadingsToActOn(t *testing.T) {
+	env := newReachEnv(t)
+	nina := env.SiteActor(t, fixtures.AdspendOwnerNinaEmail)
+	params := siteapi.SiteAttentionGetParams{WorkspaceID: eid(fixtures.AdspendID)}
+
+	attention, err := nina.SiteAttentionGet(t.Context(), params)
+
+	require.NoError(t, err)
+	told := lo.FilterMap(attention.Items, func(i siteapi.SiteAttentionItem, _ int) (string, bool) {
+		return string(i.Kind) + ": " + i.Subject.Value.OneOf.SiteAttentionConnectionSubject.Name,
+			i.Kind == siteapi.AttentionKindAdSpendReadingFailing || i.Kind == siteapi.AttentionKindAdSpendOverlap
+	})
+	assert.ElementsMatch(t, []string{"adSpendReadingFailing: Denied ads", "adSpendReadingFailing: Away ads", "adSpendOverlap: Waiting ads"}, told)
+}
+
+func TestSiteConnectionsGetTellsOfTroubleWithTheAdSpend(t *testing.T) {
+	trouble := []siteapi.ConnectionTrouble{siteapi.ConnectionTroubleAdSpend}
+	for name, tc := range map[string]struct {
+		connection int64
+		troubles   []siteapi.ConnectionTrouble
+	}{
+		"of an account without the right": {fixtures.ConnectionAdspendDeniedID, trouble},
+		"that waits for a choice":         {fixtures.ConnectionAdspendWaitingID, trouble},
+		"that may pass by itself":         {fixtures.ConnectionAdspendShakyID, []siteapi.ConnectionTrouble{}},
+		"of which there is none":          {fixtures.ConnectionAdspendRestingID, []siteapi.ConnectionTrouble{}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := newReachEnv(t)
+			nina := env.SiteActor(t, fixtures.AdspendOwnerNinaEmail)
+			params := siteapi.SiteConnectionsGetParams{WorkspaceID: eid(fixtures.AdspendID), ConnectionID: eid(tc.connection)}
+
+			connection, err := nina.SiteConnectionsGet(t.Context(), params)
+
+			require.NoError(t, err)
+			assert.Equal(t, tc.troubles, connection.Troubles)
+		})
+	}
+}
+
+func TestSiteConnectionsCheckNamesTheRightToReadAdSpend(t *testing.T) {
+	env := newReachEnv(t)
+	env.platform.RefuseSpend(adIssue(v1.IssueKind_ISSUE_KIND_PERMISSION_DENIED))
+	nina := env.SiteActor(t, fixtures.AdspendOwnerNinaEmail)
+	params := siteapi.SiteConnectionsCheckParams{WorkspaceID: eid(fixtures.AdspendID), ConnectionID: eid(fixtures.ConnectionAdspendDeniedID)}
+
+	report, err := nina.SiteConnectionsCheck(t.Context(), params)
+
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.ConnectionCheckStateAvailable, report.Access)
+	assert.Equal(t, []siteapi.ConnectionPermissionCheck{{Permission: "adSpendRead", Availability: siteapi.ConnectionCheckStateUnavailable}}, report.Permissions)
+}
+
+func TestSiteConnectionsDeleteKeepsTheAdSpendRead(t *testing.T) {
+	env := newReachEnv(t)
+	nina := env.SiteActor(t, fixtures.AdspendOwnerNinaEmail)
+	params := siteapi.SiteConnectionsDeleteParams{WorkspaceID: eid(fixtures.AdspendID), ConnectionID: eid(fixtures.ConnectionAdspendFollowingID)}
+
+	err := nina.SiteConnectionsDelete(t.Context(), params)
+
+	require.NoError(t, err)
+	deleted, err := env.Unscoped.Connection.Get(t.Context(), fixtures.ConnectionAdspendFollowingID)
+	require.NoError(t, err)
+	assert.NotEmpty(t, deleted.DiscardedAt)
+	rows := env.broughtBy(t, fixtures.ConnectionAdspendFollowingID)
+	assert.Equal(t, []string{"-80 Campaign 101 5.00", "-10 Campaign 101 7.25"}, rows)
+}
+
+// An account authorized again has its reading go on at once, and not at the try of the next day.
+func TestSiteConnectionsOAuthCompletionQueuesWhatStoppedToGoOn(t *testing.T) {
+	env := newReachEnv(t)
+	nina := env.SiteActor(t, fixtures.AdspendOwnerNinaEmail)
+	params := siteapi.SiteConnectionsCreateOAuthAttemptCompletionParams{WorkspaceID: eid(fixtures.AdspendID)}
+	form := &siteapi.SiteCompleteConnectionOAuthInput{CallbackQuery: "code=fixture-code&state=adspend-denied-state"}
+
+	before, err := env.Unscoped.Connection.Get(t.Context(), fixtures.ConnectionAdspendDeniedID)
+	require.NoError(t, err)
+
+	authorized, err := nina.SiteConnectionsCreateOAuthAttemptCompletion(t.Context(), form, params)
+
+	require.NoError(t, err)
+	assert.Equal(t, eid(fixtures.ConnectionAdspendDeniedID), authorized.ID)
+	stored, err := env.Unscoped.Connection.Get(t.Context(), fixtures.ConnectionAdspendDeniedID)
+	require.NoError(t, err)
+	assert.NotEqual(t, before.AuthorizationEncrypted, stored.AuthorizationEncrypted, "the new grant is saved")
+	queued := lo.Map(env.JobRowsOf(t, connections.AuthorizedArgs{}.Kind()), func(row *rivertype.JobRow, _ int) int64 {
+		var args connections.AuthorizedArgs
+		require.NoError(t, json.Unmarshal(row.EncodedArgs, &args))
+		return args.ConnectionID
+	})
+	assert.Equal(t, []int64{fixtures.ConnectionAdspendDeniedID}, queued)
+}
+
+func TestAdSpendReadingGoesOnOnceItsConnectionIsAuthorized(t *testing.T) {
+	env := newReachEnv(t)
+	// test writes: the job of the new authorization is the operation under test
+	env.EnqueueJob(t, connections.AuthorizedArgs{WorkspaceID: fixtures.AdspendID, ConnectionID: fixtures.ConnectionAdspendDeniedID})
+
+	env.PerformEnqueuedJobs(t, connections.AuthorizedArgs{})
+
+	row := env.spendReading(t, fixtures.AdSpendReadingAdspendDeniedID)
+	assert.Empty(t, row.ErrorCode)
+	assert.Empty(t, row.FailingSince)
+	assert.Equal(t, 0, row.Failures)
+	assert.WithinDuration(t, env.clock.Now(), row.NextReadAt, time.Minute)
+	queued := env.readsQueued(t)
+	assert.Equal(t, []int64{fixtures.AdSpendReadingAdspendDeniedID}, queued)
+}
+
+// The sweep queues what is due: not what rests, is paused or waits for a Member.
+func TestAdSpendReadingsSweepQueuesWhatIsDue(t *testing.T) {
+	env := newReachEnv(t)
+	// test writes: the sweep is the operation under test
+	env.EnqueueJob(t, jobs.SweepAdSpendReadingsArgs{})
+
+	env.PerformEnqueuedJobs(t, jobs.SweepAdSpendReadingsArgs{})
+
+	queued := env.readsQueued(t)
+	assert.ElementsMatch(t, []int64{
+		fixtures.AdSpendReadingAdspendNewID, fixtures.AdSpendReadingAdspendFollowingID, fixtures.AdSpendReadingAdspendHalfwayID,
+		fixtures.AdSpendReadingAdspendShakyID, fixtures.AdSpendReadingAdspendAwayID, fixtures.AdSpendReadingAdspendPutOffID,
+		fixtures.AdSpendReadingAdspendReplacesID, fixtures.AdSpendReadingAdspendAddsID, fixtures.AdSpendReadingAdspendMovedID,
+		fixtures.AdSpendReadingAdspendAgainID, fixtures.AdSpendReadingAdspendMixedID,
+	}, queued)
+}
+
+func TestAdSpendReadBringsTheHistory(t *testing.T) {
+	env := newReachEnv(t)
+	env.platform.SetSpend(env.spent("201", -80, "5"), env.spent("201", -10, "7.25"))
+
+	outcome := env.readSpend(t.Context(), fixtures.AdSpendReadingAdspendNewID)
+
+	require.NoError(t, outcome.Err)
+	assert.False(t, outcome.Yield)
+	rows := env.broughtBy(t, fixtures.ConnectionAdspendNewID)
+	assert.Equal(t, []string{"-80 Campaign 201 5.00", "-10 Campaign 201 7.25"}, rows)
+	row := env.spendReading(t, fixtures.AdSpendReadingAdspendNewID)
+	assert.WithinDuration(t, env.clock.Now(), *row.LastReadAt, time.Minute)
+	assert.Empty(t, row.ReadStartedAt)
+	runs := env.spendRuns(t, fixtures.ConnectionAdspendNewID)
+	assert.Equal(t, []string{"succeeded "}, runs)
+}
+
+// Criterion: a figure the platform corrected within 30 days is corrected here after the next read. The history is not
+// read again.
+func TestAdSpendReadFollowsTheCorrectionsOfThePlatform(t *testing.T) {
+	env := newReachEnv(t)
+	env.platform.SetSpend(env.spent("101", -80, "50"), env.spent("101", -10, "6.5"))
+
+	outcome := env.readSpend(t.Context(), fixtures.AdSpendReadingAdspendFollowingID)
+
+	require.NoError(t, outcome.Err)
+	rows := env.broughtBy(t, fixtures.ConnectionAdspendFollowingID)
+	assert.Equal(t, []string{"-80 Campaign 101 5.00", "-10 Campaign 101 6.50"}, rows)
+}
+
+// A period read half says nothing of the campaigns not on its pages, as of 101 here.
+func TestAdSpendReadKeepsEachPageAsItComes(t *testing.T) {
+	env := newReachEnv(t)
+	env.platform.SetSpend(env.spent("201", -5, "1"), env.spent("202", -5, "2"), env.spent("203", -5, "3"), env.spent("204", -5, "4"))
+
+	outcome := env.readSpend(t.Context(), fixtures.AdSpendReadingAdspendFollowingID)
+
+	require.NoError(t, outcome.Err)
+	assert.True(t, outcome.Yield, "the period has another page")
+	rows := env.broughtBy(t, fixtures.ConnectionAdspendFollowingID)
+	assert.Equal(t, []string{
+		"-80 Campaign 101 5.00", "-10 Campaign 101 7.25", "-5 Campaign 201 1.00", "-5 Campaign 202 2.00", "-5 Campaign 203 3.00",
+	}, rows)
+	row := env.spendReading(t, fixtures.AdSpendReadingAdspendFollowingID)
+	assert.Equal(t, env.day(-5)+" 203", string(row.Checkpoint))
+	assert.WithinDuration(t, env.FixturesNow().Add(-24*time.Hour), *row.LastReadAt, time.Minute, "the period is not read whole")
+	runs := env.spendRuns(t, fixtures.ConnectionAdspendFollowingID)
+	assert.Equal(t, []string{"running "}, runs)
+}
+
+// Criterion: a campaign and day the platform no longer reports becomes zero, once the whole period was read: 401 was
+// on none of its pages, 402 and 403 were on the first, and 400 is of a day before it.
 func TestAdSpendNoLongerReportedBecomesZeroAfterTheWholePeriod(t *testing.T) {
-	d := newSpendDriver(t)
-	day := d.ago(5)
-	// Two pages: 1, 2, 3 and then 4, 5.
-	d.platform.SetSpend(spent("1", day, "1"), spent("2", day, "2"), spent("3", day, "3"), spent("4", day, "4"), spent("5", day, "5"))
-	d.turnReadingOn()
-	d.read()
-	whole := d.brought()
-	require.ElementsMatch(t, []string{
-		day + " Campaign 1 1.00", day + " Campaign 2 2.00", day + " Campaign 3 3.00", day + " Campaign 4 4.00", day + " Campaign 5 5.00",
-	}, whole)
+	env := newReachEnv(t)
+	env.platform.SetSpend(env.spent("402", -5, "2"), env.spent("403", -5, "3"), env.spent("404", -5, "4"))
 
-	d.platform.SetSpend(spent("2", day, "2"), spent("3", day, "3"), spent("4", day, "4"), spent("5", day, "5"))
-	d.clock.Advance(25 * time.Hour)
-	require.NoError(t, d.page(t.Context()))
-	assert.ElementsMatch(t, whole, d.brought(), "a period read half says nothing of the campaigns not on its pages")
+	outcome := env.readSpend(t.Context(), fixtures.AdSpendReadingAdspendHalfwayID)
 
-	require.NoError(t, d.page(t.Context()))
-	assert.ElementsMatch(t, []string{
-		day + " Campaign 1 0.00", day + " Campaign 2 2.00", day + " Campaign 3 3.00", day + " Campaign 4 4.00", day + " Campaign 5 5.00",
-	}, d.brought())
+	require.NoError(t, outcome.Err)
+	rows := env.broughtBy(t, fixtures.ConnectionAdspendHalfwayID)
+	assert.Equal(t, []string{
+		"-80 Campaign 400 9.00", "-5 Campaign 401 0.00", "-5 Campaign 402 2.00", "-5 Campaign 403 3.00", "-5 Campaign 404 4.00",
+	}, rows)
+	runs := env.spendRuns(t, fixtures.ConnectionAdspendHalfwayID)
+	assert.Equal(t, []string{"succeeded "}, runs)
 }
 
-// The first read takes the history the platform declares, and the later ones 30 days, with room at both ends for the
-// ad account's own time zone. After days without a read the days its figures may have changed since are read too.
-func TestAdSpendReadsTheHistoryThenTheLastDays(t *testing.T) {
-	d := newSpendDriverAt(t, time.Date(2027, time.March, 10, 9, 30, 0, 0, time.UTC))
-	d.turnReadingOn()
-	d.read()
-	d.after(24 * time.Hour)
-	d.after(10 * 24 * time.Hour)
+// The first read takes the history the platform declares, 90 days, and the later ones 30 days, with room at both ends
+// for the ad account's own time zone. After days without a read the days its figures may have changed since are read
+// too: the PutOff reading last read the days until four days before.
+func TestAdSpendReadAsksForTheDays(t *testing.T) {
+	for name, tc := range map[string]struct {
+		reading     int64
+		day         int
+		first, last int
+	}{
+		"of the history first":         {fixtures.AdSpendReadingAdspendNewID, 1, -88, 1},
+		"of the last month after that": {fixtures.AdSpendReadingAdspendFollowingID, 1, -29, 1},
+		"since the last whole read":    {fixtures.AdSpendReadingAdspendPutOffID, 1, -33, 1},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := newReachEnv(t)
+			// Half past nine in the morning, when it is the same day in the eastmost time zone.
+			at, err := time.Parse(time.DateOnly, env.day(tc.day))
+			require.NoError(t, err)
+			env.clock.Set(at.Add(9*time.Hour + 30*time.Minute))
 
-	assert.Equal(t, []string{"2026-12-11 2027-03-10", "2027-02-09 2027-03-11", "2027-02-10 2027-03-21"}, d.platform.periods)
+			outcome := env.readSpend(t.Context(), tc.reading)
+
+			require.NoError(t, outcome.Err)
+			assert.Equal(t, []string{env.day(tc.first) + " " + env.day(tc.last)}, env.platform.periods)
+		})
+	}
 }
 
-// Each reading has the time of day it was turned on at, so the Workspaces do not all read at one hour.
+// Each reading has the time of day it was turned on at, so the Workspaces do not all read at one hour. A late read
+// moves no hour.
 func TestAdSpendIsReadOnceADayAtTheReadingsOwnHour(t *testing.T) {
-	d := newSpendDriver(t)
-	d.turnReadingOn()
-	turnedOn := d.clock.Now()
-	d.read()
-	history := slices.Clone(d.platform.periods)
-	assert.WithinDuration(t, turnedOn.Add(24*time.Hour), time.Time(d.reading().NextReadAt.Value), time.Minute)
+	env := newReachEnv(t)
+	env.clock.Set(env.FixturesNow().Add(3 * time.Hour))
 
-	d.after(12 * time.Hour)
-	assert.Equal(t, history, d.platform.periods, "nothing is due before")
+	outcome := env.readSpend(t.Context(), fixtures.AdSpendReadingAdspendFollowingID)
 
-	d.after(15 * time.Hour)
-	assert.WithinDuration(t, turnedOn.Add(48*time.Hour), time.Time(d.reading().NextReadAt.Value), time.Minute, "a late read moves no hour")
+	require.NoError(t, outcome.Err)
+	row := env.spendReading(t, fixtures.AdSpendReadingAdspendFollowingID)
+	assert.WithinDuration(t, env.FixturesNow().Add(24*time.Hour), row.NextReadAt, time.Minute)
 }
 
-// Criterion: a failure is shown on the Connection and in Needs attention, and what was loaded stays. The audiences of
-// the Connection go on, and the check names the right its account lacks.
-func TestAnAccountThatMayNotReadReportsKeepsItsAudiences(t *testing.T) {
-	d := newSpendDriver(t)
-	day := d.ago(3)
-	d.platform.SetSpend(spent("1", day, "1"))
-	_, err := d.turnOn(int64(fixtures.SegmentActiveID), d.connection)
-	require.NoError(t, err)
-	d.work()
-	d.turnReadingOn()
-	d.read()
-	require.Empty(t, d.attention())
+func TestAdSpendReadMakesNoCall(t *testing.T) {
+	for name, reading := range map[string]int64{
+		"before one is due":                    fixtures.AdSpendReadingAdspendRestingID,
+		"through a paused Connection":          fixtures.AdSpendReadingAdspendPausedID,
+		"while it waits, nor does time choose": fixtures.AdSpendReadingAdspendWaitingID,
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := newReachEnv(t)
+			before := env.spendReading(t, reading).String()
 
-	d.platform.RefuseSpend(&v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_PERMISSION_DENIED})
-	d.after(25 * time.Hour)
+			outcome := env.readSpend(t.Context(), reading)
 
-	assert.Equal(t, siteapi.NewNilSyncRunErrorCode(siteapi.SyncRunErrorCodePermissionDenied), d.reading().Error)
-	assert.Equal(t, []siteapi.AttentionKind{siteapi.AttentionKindAdSpendReadingFailing}, d.attention(), "a person has to act, so it is told at once")
-	assert.Equal(t, []siteapi.ConnectionTrouble{siteapi.ConnectionTroubleAdSpend}, d.troubles())
-	assert.Equal(t, []string{day + " Campaign 1 1.00"}, d.brought())
-	runs, err := d.owner.SiteAdSpendReadingsListSyncRuns(t.Context(), siteapi.SiteAdSpendReadingsListSyncRunsParams{WorkspaceID: d.acme, ConnectionID: d.connection})
-	require.NoError(t, err)
-	assert.Equal(t, []siteapi.SyncRunState{siteapi.SyncRunStateFailed, siteapi.SyncRunStateSucceeded},
-		lo.Map(runs.Items, func(r siteapi.SyncRun, _ int) siteapi.SyncRunState { return r.RunState }))
-
-	assert.Equal(t, siteapi.SiteAdAudienceStateReady, d.only(int64(fixtures.SegmentActiveID)).State)
-	sent := slices.Clone(d.platform.taken)
-	require.NotEmpty(t, sent)
-	d.sweep(time.Hour)
-	assert.Equal(t, slices.Concat(sent, sent), d.platform.taken, "the same list is sent again when due")
-	catalog, err := d.owner.SiteConnectionsCatalog(t.Context(), siteapi.SiteConnectionsCatalogParams{WorkspaceID: d.acme})
-	require.NoError(t, err)
-	entry, _ := lo.Find(catalog, func(e siteapi.SiteProviderCatalogEntry) bool { return e.ProviderID == integrationstest.AdPlatformID })
-	assert.Equal(t, integrationstest.AdPlatformSpendPermission, entry.AdSpend.Value.Permission)
-	// test writes: the check of the account is the operation under test
-	report, err := d.owner.SiteConnectionsCheck(t.Context(), siteapi.SiteConnectionsCheckParams{WorkspaceID: d.acme, ConnectionID: d.connection})
-	require.NoError(t, err)
-	assert.Contains(t, report.Permissions, siteapi.ConnectionPermissionCheck{Permission: "adSpendRead", Availability: siteapi.ConnectionCheckStateUnavailable})
-
-	// A platform that lets it read again ends all of that.
-	d.platform.RefuseSpend(nil)
-	d.after(25 * time.Hour)
-	assert.True(t, d.reading().Error.Null)
-	assert.Empty(t, d.attention())
-	assert.Empty(t, d.troubles())
+			require.NoError(t, outcome.Err)
+			assert.Empty(t, env.platform.periods)
+			row := env.spendReading(t, reading).String()
+			assert.Equal(t, before, row)
+		})
+	}
 }
 
-// A platform that is away is asked less and less often, and told of after three hours.
-func TestAdSpendOfAPlatformThatIsAwayIsTriedLessAndLessOften(t *testing.T) {
-	d := newSpendDriver(t)
-	d.platform.RefuseSpend(&v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_TEMPORARILY_UNAVAILABLE})
-	d.turnReadingOn()
-	d.read()
-	assert.WithinDuration(t, d.clock.Now().Add(5*time.Minute), time.Time(d.reading().NextReadAt.Value), time.Minute)
-	assert.Empty(t, d.attention(), "it may pass by itself")
+// Criterion: a failure is shown on the Connection, and what was loaded stays. A platform that is away is asked less
+// and less often, and one that a person has to mend once a day.
+func TestAdSpendReadThatFails(t *testing.T) {
+	away, denied := adIssue(v1.IssueKind_ISSUE_KIND_TEMPORARILY_UNAVAILABLE), adIssue(v1.IssueKind_ISSUE_KIND_PERMISSION_DENIED)
+	for name, tc := range map[string]struct {
+		connection, reading int64
+		refusal             *v1.Issue
+		code                syncrun.ErrorCode
+		failures            int
+		since, wait         time.Duration
+		rows                []string
+	}{
+		"for the first time": {fixtures.ConnectionAdspendNewID, fixtures.AdSpendReadingAdspendNewID, away, syncrun.ServiceUnavailable, 1, 90 * time.Minute, 5 * time.Minute, []string{}},
+		"again":              {fixtures.ConnectionAdspendShakyID, fixtures.AdSpendReadingAdspendShakyID, away, syncrun.ServiceUnavailable, 2, -time.Hour, 10 * time.Minute, []string{}},
+		"for the right it does not have": {
+			fixtures.ConnectionAdspendFollowingID, fixtures.AdSpendReadingAdspendFollowingID, denied, syncrun.PermissionDenied, 1,
+			90 * time.Minute, 24 * time.Hour, []string{"-80 Campaign 101 5.00", "-10 Campaign 101 7.25"},
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := newReachEnv(t)
+			env.platform.RefuseSpend(tc.refusal)
 
-	d.after(6 * time.Minute)
-	assert.WithinDuration(t, d.clock.Now().Add(10*time.Minute), time.Time(d.reading().NextReadAt.Value), time.Minute)
+			outcome := env.readSpend(t.Context(), tc.reading)
 
-	d.after(4 * time.Hour)
-	assert.Equal(t, []siteapi.AttentionKind{siteapi.AttentionKindAdSpendReadingFailing}, d.attention())
+			require.NoError(t, outcome.Err)
+			row := env.spendReading(t, tc.reading)
+			assert.Equal(t, &tc.code, row.ErrorCode)
+			assert.Equal(t, tc.failures, row.Failures)
+			assert.WithinDuration(t, env.FixturesNow().Add(tc.since), *row.FailingSince, time.Minute)
+			assert.WithinDuration(t, env.clock.Now().Add(tc.wait), row.NextReadAt, time.Minute)
+			rows := env.broughtBy(t, tc.connection)
+			assert.Equal(t, tc.rows, rows)
+			runs := env.spendRuns(t, tc.connection)
+			assert.Equal(t, []string{"failed " + string(tc.code)}, runs)
+		})
+	}
+}
+
+func TestAdSpendReadThatSucceedsEndsTheFailures(t *testing.T) {
+	env := newReachEnv(t)
+
+	outcome := env.readSpend(t.Context(), fixtures.AdSpendReadingAdspendShakyID)
+
+	require.NoError(t, outcome.Err)
+	row := env.spendReading(t, fixtures.AdSpendReadingAdspendShakyID)
+	assert.Empty(t, row.ErrorCode)
+	assert.Empty(t, row.FailingSince)
+	assert.Equal(t, 0, row.Failures)
+}
+
+// The audiences of an account that may not read reports go on.
+func TestAdAudienceSyncGoesOnWithoutTheRightToReadAdSpend(t *testing.T) {
+	env := newReachEnv(t)
+	env.holds(t, "Readers adreach ready")
+	env.platform.RefuseSpend(adIssue(v1.IssueKind_ISSUE_KIND_PERMISSION_DENIED))
+
+	err := env.sync(t.Context(), fixtures.AdreachID, fixtures.AdAudienceAdreachReadyID)
+
+	require.NoError(t, err)
+	assert.Equal(t, 1, env.platform.lists)
+	row := env.audience(t, fixtures.AdAudienceAdreachReadyID)
+	assert.Equal(t, adAudienceReady, row.PlatformState)
+	assert.Empty(t, row.Issue)
 }
 
 // A page with a row in a currency the app does not know is not kept, not even in part.
 func TestAPageOfAdSpendInAnUnknownCurrencyIsNotKept(t *testing.T) {
-	d := newSpendDriver(t)
-	unknown := spent("2", d.ago(3), "2")
+	env := newReachEnv(t)
+	unknown := env.spent("202", -3, "2")
 	unknown.Currency = "ZZZ"
-	d.platform.SetSpend(spent("1", d.ago(3), "1"), unknown)
-	d.turnReadingOn()
-	d.read()
+	env.platform.SetSpend(env.spent("201", -3, "1"), unknown)
 
-	assert.Equal(t, siteapi.NewNilSyncRunErrorCode(siteapi.SyncRunErrorCodeRecordsRejected), d.reading().Error)
-	assert.Empty(t, d.brought())
+	outcome := env.readSpend(t.Context(), fixtures.AdSpendReadingAdspendNewID)
+
+	require.NoError(t, outcome.Err)
+	row := env.spendReading(t, fixtures.AdSpendReadingAdspendNewID)
+	assert.Equal(t, new(syncrun.RecordsRejected), row.ErrorCode)
+	rows := env.broughtBy(t, fixtures.ConnectionAdspendNewID)
+	assert.Empty(t, rows)
 }
 
-// The limit of a platform is no failure: it is left alone for as long as it asks.
-func TestAdSpendWaitsAsLongAsThePlatformAsks(t *testing.T) {
-	d := newSpendDriver(t)
-	d.platform.RefuseSpend(&v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_THROTTLED, RetryAfter: durationpb.New(3 * time.Hour)})
-	d.turnReadingOn()
-	d.read()
+// The limit of a platform is no failure: it is left alone for as long as it asks. One that asks again and again is told
+// of like one that is away, once no period was read whole for three days, and since the last that was.
+func TestAdSpendReadWaitsAsLongAsThePlatformAsks(t *testing.T) {
+	since := -4 * 24 * time.Hour
+	for name, tc := range map[string]struct {
+		connection, reading int64
+		code                *syncrun.ErrorCode
+		since               *time.Duration
+		runs                []string
+	}{
+		"for a day":       {fixtures.ConnectionAdspendFollowingID, fixtures.AdSpendReadingAdspendFollowingID, nil, nil, []string{}},
+		"for days on end": {fixtures.ConnectionAdspendPutOffID, fixtures.AdSpendReadingAdspendPutOffID, new(syncrun.ServiceUnavailable), &since, []string{"failed service_unavailable"}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := newReachEnv(t)
+			env.platform.RefuseSpend(adThrottle(3 * time.Hour))
 
-	reading := d.reading()
-	assert.True(t, reading.Error.Null)
-	assert.WithinDuration(t, d.clock.Now().Add(3*time.Hour), time.Time(reading.NextReadAt.Value), time.Minute)
+			outcome := env.readSpend(t.Context(), tc.reading)
+
+			require.NoError(t, outcome.Err)
+			row := env.spendReading(t, tc.reading)
+			assert.Equal(t, tc.code, row.ErrorCode)
+			assert.WithinDuration(t, env.clock.Now().Add(3*time.Hour), row.NextReadAt, time.Minute)
+			failing := lo.TernaryF(row.FailingSince == nil, func() *time.Duration { return nil }, func() *time.Duration {
+				return new(row.FailingSince.Sub(env.FixturesNow()).Round(time.Minute))
+			})
+			assert.Equal(t, tc.since, failing)
+			runs := env.spendRuns(t, tc.connection)
+			assert.Equal(t, tc.runs, runs)
+		})
+	}
 }
 
-// A platform that asks to wait again and again is told of like one that is away, once no period was read whole for
-// three days.
-func TestAdSpendPutOffForDaysIsTold(t *testing.T) {
-	d := newSpendDriver(t)
-	day := d.ago(3)
-	d.platform.SetSpend(spent("1", day, "1"))
-	d.turnReadingOn()
-	d.read()
-	d.platform.RefuseSpend(&v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_THROTTLED, RetryAfter: durationpb.New(3 * time.Hour)})
-
-	d.after(2 * 24 * time.Hour)
-	require.True(t, d.reading().Error.Null, "a limit counted by the day is no failure")
-	require.Empty(t, d.attention())
-
-	d.after(25 * time.Hour)
-	reading := d.reading()
-	assert.Equal(t, siteapi.NewNilSyncRunErrorCode(siteapi.SyncRunErrorCodeServiceUnavailable), reading.Error)
-	assert.WithinDuration(t, d.clock.Now().Add(3*time.Hour), time.Time(reading.NextReadAt.Value), time.Minute, "it is still left alone for as long as it asks")
-	assert.Equal(t, []siteapi.AttentionKind{siteapi.AttentionKindAdSpendReadingFailing}, d.attention())
-	assert.Equal(t, []siteapi.ConnectionTrouble{siteapi.ConnectionTroubleAdSpend}, d.troubles())
-	assert.Equal(t, []string{day + " Campaign 1 1.00"}, d.brought())
-
-	d.platform.RefuseSpend(nil)
-	d.after(4 * time.Hour)
-	assert.True(t, d.reading().Error.Null)
-	assert.Empty(t, d.attention())
-}
-
-// Criterion: the same as below, of spend given by a file, which names its campaigns and no ids.
-func TestAdSpendGivenByAFileWaitsForAChoice(t *testing.T) {
-	d := newSpendDriver(t)
-	day := d.ago(5)
-	d.load("", "1", day)
-	d.load("", "9", day)
-	d.platform.SetSpend(spent("1", day, "8"))
-	d.turnReadingOn()
-	d.read()
-	require.Equal(t, []string{"file -"}, d.waitsFor())
-	require.Empty(t, d.brought())
-	require.Equal(t, []siteapi.AttentionKind{siteapi.AttentionKindAdSpendOverlap}, d.attention())
-	replaced := d.env.Unscoped.AdSpend.Query().Where(entadspend.CampaignName("Campaign 1")).OnlyIDX(t.Context())
-
-	d.settle(siteapi.SiteAdSpendOverlapChoiceReplace)
-	d.read()
-
-	assert.Equal(t, []string{day + " Campaign 1 8.00"}, d.brought())
-	removed := d.env.Unscoped.AnalyticsRemoval.Query().Where(analyticsremoval.KindEQ(analyticsremovalkind.AdSpend)).OnlyX(t.Context())
-	assert.Equal(t, replaced, *removed.SubjectID, "a Warehouse feed takes the row away")
-	assert.Equal(t, []string{day + " Campaign 9 6.00"}, d.since(day, siteapi.AdSpendOriginFile), "only the campaign that the account has is replaced")
-}
-
-// A script that sends its rows each day is asked about once: what was chosen for its place holds for the daily reads.
-func TestAChoiceAboutAdSpendHoldsForWhatIsGivenThereLater(t *testing.T) {
-	for choice, sent := range map[siteapi.SiteAdSpendOverlapChoice]func(first, second string) []string{
-		siteapi.SiteAdSpendOverlapChoiceReplace: func(string, string) []string { return []string{} },
-		siteapi.SiteAdSpendOverlapChoiceAdd: func(first, second string) []string {
-			return []string{second + " Campaign 1 7.00", first + " Campaign 1 7.00"}
+// Criterion: the person is told before spend given by hand, by a file or by a script is counted twice. A file names its
+// campaigns and no ids. A campaign that starts after an entry was made for it is met by a daily read, which asks as the
+// first one does, and a choice for some places says nothing of another: a campaign of the same name in another account,
+// which may be another platform's.
+func TestAdSpendGivenBeforeWaitsForAChoice(t *testing.T) {
+	const first, chosen = fixtures.AdSpendReadingAdspendNewID, fixtures.AdSpendReadingAdspendReplacesID
+	for name, tc := range map[string]struct {
+		connection, reading int64
+		id, campaign        string
+		day                 int
+		place               adspendoverlap.Elsewhere
+		given               string
+	}{
+		"by a script": {
+			fixtures.ConnectionAdspendNewID, first, "301", "Spring", -2,
+			adspendoverlap.Elsewhere{Origin: adspendorigin.API, Campaigns: []string{"Spring"}}, "-2 Spring 7.00",
+		},
+		"by a file": {
+			fixtures.ConnectionAdspendNewID, first, "302", "Summer", -2,
+			adspendoverlap.Elsewhere{Origin: adspendorigin.File, Campaigns: []string{"Summer"}}, "-2 Summer 6.00",
+		},
+		"by hand, for a day of a daily read": {
+			fixtures.ConnectionAdspendShakyID, fixtures.AdSpendReadingAdspendShakyID, "303", "Autumn", -3,
+			adspendoverlap.Elsewhere{Origin: adspendorigin.Manual, Campaigns: []string{"Autumn"}}, "-3 Autumn 5.00",
+		},
+		"in a place no choice was made for": {
+			fixtures.ConnectionAdspendReplacesID, chosen, "304", "Abroad", -2,
+			adspendoverlap.Elsewhere{Origin: adspendorigin.File, AccountID: "act-2", Campaigns: []string{"Abroad"}}, "-2 Abroad 6.00",
 		},
 	} {
-		t.Run(string(choice), func(t *testing.T) {
-			d := newSpendDriver(t)
-			first := d.ago(2)
-			d.send("1", first)
-			d.platform.SetSpend(spent("1", first, "8"))
-			d.turnReadingOn()
-			d.read()
-			require.Equal(t, []string{"api -"}, d.waitsFor())
-			d.settle(choice)
-			d.read()
+		t.Run(name, func(t *testing.T) {
+			env := newReachEnv(t)
+			env.platform.SetSpend(env.spentAs(tc.id, tc.campaign, tc.day), env.spent("201", -5, "2"))
 
-			second := d.ago(0)
-			d.send("1", second)
-			d.platform.SetSpend(spent("1", first, "8"), spent("1", second, "9"))
-			d.after(25 * time.Hour)
+			outcome := env.readSpend(t.Context(), tc.reading)
 
-			assert.Equal(t, siteapi.SiteAdSpendReadingStateFollowing, d.reading().State)
-			assert.Equal(t, []string{second + " Campaign 1 9.00", first + " Campaign 1 8.00"}, d.brought())
-			assert.Equal(t, sent(first, second), d.since(first, siteapi.AdSpendOriginAPI))
+			require.NoError(t, outcome.Err)
+			assert.False(t, outcome.Yield)
+			row := env.spendReading(t, tc.reading)
+			assert.Equal(t, []adspendoverlap.Elsewhere{tc.place}, row.Overlap)
+			assert.WithinDuration(t, env.clock.Now(), *row.OverlapFoundAt, time.Minute)
+			rows := env.broughtBy(t, tc.connection)
+			assert.Empty(t, rows, "nothing is counted twice before the choice")
+			given := env.spendRows(t, entadspend.CampaignName(tc.campaign), entadspend.Day(env.date(t, tc.day)))
+			assert.Equal(t, []string{tc.given}, given)
 		})
 	}
 }
 
-// A campaign that starts after an entry was made for it is met by a daily read, which asks as the first one does.
-func TestADailyReadThatMeetsAnEntryWaitsForAChoice(t *testing.T) {
-	d := newSpendDriver(t)
-	day := d.ago(0)
-	d.turnReadingOn()
-	d.read()
-	d.enter("1", day, day)
-	d.platform.SetSpend(spent("1", day, "8"))
-
-	d.after(25 * time.Hour)
-
-	require.Equal(t, []string{"manual -"}, d.waitsFor())
-	assert.Empty(t, d.brought(), "nothing is counted twice before the choice")
-	assert.Equal(t, []siteapi.AttentionKind{siteapi.AttentionKindAdSpendOverlap}, d.attention())
-	d.settle(siteapi.SiteAdSpendOverlapChoiceReplace)
-	d.read()
-	assert.Equal(t, []string{day + " Campaign 1 8.00"}, d.brought())
-	assert.Empty(t, d.since(day, siteapi.AdSpendOriginManual))
+// date is the day of the fixtures as it is stored.
+func (e *reachEnv) date(t *testing.T, offset int) time.Time {
+	t.Helper()
+	day, err := time.Parse(time.DateOnly, e.day(offset))
+	require.NoError(t, err)
+	return day
 }
 
-// A choice says nothing of a place the person was not shown: a campaign of the same name in another account, which may
-// be another platform's, is asked about first, and is not deleted by what was chosen before.
-func TestAdSpendOfAnotherPlaceIsNotReplacedUnseen(t *testing.T) {
-	d := newSpendDriver(t)
-	day := d.ago(2)
-	d.load("", "1", day)
-	d.platform.SetSpend(spent("1", day, "8"))
-	d.turnReadingOn()
-	d.read()
-	d.settle(siteapi.SiteAdSpendOverlapChoiceReplace)
-	d.read()
-	require.Empty(t, d.since(day, siteapi.AdSpendOriginFile))
-
-	d.load("act-2", "1", day)
-	d.after(25 * time.Hour)
-
-	require.Equal(t, []string{"file act-2"}, d.waitsFor())
-	of2 := []string{day + " Campaign 1 6.00"}
-	assert.Equal(t, of2, d.since(day, siteapi.AdSpendOriginFile))
-	d.settle(siteapi.SiteAdSpendOverlapChoiceAdd)
-	d.read()
-	d.load("", "1", day)
-	d.after(25 * time.Hour)
-	assert.Empty(t, d.waitsFor())
-	assert.Equal(t, of2, d.since(day, siteapi.AdSpendOriginFile), "each place goes by its own choice")
-}
-
-// While a person looks at a place, another may settle it, and the read goes on to the next. The choice of the first is
-// for what they saw, so it is refused, and deletes nothing of the place they did not see.
-func TestAChoiceForPlacesThatNoLongerWaitIsRefused(t *testing.T) {
-	d := newSpendDriver(t)
-	day := d.ago(5)
-	d.send("1", day)
-	d.load("", "4", day)
-	// Two pages: 1, 2, 3 and then 4.
-	d.platform.SetSpend(spent("1", day, "1"), spent("2", day, "2"), spent("3", day, "3"), spent("4", day, "4"))
-	d.turnReadingOn()
-	d.read()
-	shown := d.shown()
-	require.Equal(t, []string{"api -"}, d.waitsFor())
-	d.settle(siteapi.SiteAdSpendOverlapChoiceAdd)
-	d.read()
-	require.Equal(t, []string{"file -"}, d.waitsFor())
-
-	testhelper.SiteRefusal(t, d.choose(siteapi.SiteAdSpendOverlapChoiceReplace, shown), http.StatusConflict)
-	d.read()
-
-	assert.Equal(t, []string{"file -"}, d.waitsFor(), "it waits as before")
-	assert.Equal(t, []string{day + " Campaign 4 6.00"}, d.since(day, siteapi.AdSpendOriginFile))
-	assert.Equal(t, []string{day + " Campaign 1 7.00"}, d.since(day, siteapi.AdSpendOriginAPI))
-}
-
-// Criterion: the person is told before spend given by hand is counted twice, and can remove the older rows.
-func TestAdSpendGivenBeforeWaitsForAChoice(t *testing.T) {
-	for _, tc := range []struct {
-		choice siteapi.SiteAdSpendOverlapChoice
-		manual func(d *spendDriver) []string
+// What was chosen for a place holds for every read from then on: the rows given there go, or are added up. What was
+// given of a campaign that the account has not stays, as Winter and Own do.
+func TestAdSpendReadGoesByTheChoice(t *testing.T) {
+	for name, tc := range map[string]struct {
+		connection, reading int64
+		given               []string
 	}{
-		{siteapi.SiteAdSpendOverlapChoiceReplace, func(*spendDriver) []string { return []string{} }},
-		{siteapi.SiteAdSpendOverlapChoiceAdd, func(d *spendDriver) []string {
-			return []string{d.ago(4) + " Campaign 1 5.00", d.ago(5) + " Campaign 1 5.00"}
+		"to replace": {fixtures.ConnectionAdspendReplacesID, fixtures.AdSpendReadingAdspendReplacesID, []string{"-5 Own 5.00", "-2 Abroad 6.00", "-2 Winter 6.00"}},
+		"to add": {fixtures.ConnectionAdspendAddsID, fixtures.AdSpendReadingAdspendAddsID, []string{
+			"-5 Autumn 5.00", "-5 Own 5.00", "-4 Autumn 5.00", "-3 Autumn 5.00", "-2 Abroad 6.00", "-2 Spring 7.00", "-2 Summer 6.00", "-2 Winter 6.00",
 		}},
+		"each place by its own": {
+			fixtures.ConnectionAdspendMixedID, fixtures.AdSpendReadingAdspendMixedID,
+			[]string{"-5 Own 5.00", "-2 Abroad 6.00", "-2 Summer 6.00", "-2 Winter 6.00"},
+		},
 	} {
-		t.Run(string(tc.choice), func(t *testing.T) {
-			d := newSpendDriver(t)
-			d.enter("1", d.ago(5), d.ago(4))
-			d.enter("9", d.ago(5), d.ago(5))
-			d.platform.SetSpend(spent("1", d.ago(5), "8"), spent("2", d.ago(5), "2"))
-			other := d.ago(5) + " Campaign 9 10.00"
-			recent := func() []string {
-				return lo.Filter(d.kept(siteapi.AdSpendOriginManual), func(line string, _ int) bool { return line >= d.ago(60) && line != other })
-			}
-			d.turnReadingOn()
-			d.read()
+		t.Run(name, func(t *testing.T) {
+			env := newReachEnv(t)
+			env.platform.SetSpend(env.spentAs("301", "Spring", -2), env.spentAs("302", "Summer", -2), env.spentAs("303", "Autumn", -3))
 
-			reading := d.reading()
-			assert.Equal(t, siteapi.SiteAdSpendReadingStateOverlap, reading.State)
-			assert.Equal(t, []siteapi.SiteAdSpendElsewhere{{
-				Origin: siteapi.AdSpendOriginManual, AccountID: siteapi.NilString{Null: true}, Campaigns: []string{"Campaign 1"},
-			}}, reading.Overlap)
-			assert.Empty(t, d.brought(), "nothing is counted twice before the choice")
-			assert.Equal(t, []siteapi.AttentionKind{siteapi.AttentionKindAdSpendOverlap}, d.attention())
-			d.after(25 * time.Hour)
-			require.Empty(t, d.brought(), "nor does time choose")
-			d.clock.Advance(-25 * time.Hour)
+			outcome := env.readSpend(t.Context(), tc.reading)
 
-			d.settle(tc.choice)
-			d.read()
-
-			assert.ElementsMatch(t, []string{d.ago(5) + " Campaign 1 8.00", d.ago(5) + " Campaign 2 2.00"}, d.brought())
-			assert.ElementsMatch(t, tc.manual(d), recent())
-			assert.Contains(t, d.kept(siteapi.AdSpendOriginManual), other, "an entry of another campaign stays")
-			assert.Empty(t, d.attention())
+			require.NoError(t, outcome.Err)
+			rows := env.broughtBy(t, tc.connection)
+			assert.Equal(t, []string{"-3 Autumn 8.00", "-2 Spring 8.00", "-2 Summer 8.00"}, rows)
+			given := env.spendRows(t, entadspend.OriginNEQ(adspendorigin.Connection))
+			assert.Equal(t, tc.given, given)
 		})
 	}
+}
+
+func TestAdSpendReplacedIsRemovedFromAWarehouseToo(t *testing.T) {
+	env := newReachEnv(t)
+	env.platform.SetSpend(env.spentAs("302", "Summer", -2))
+	replaced, err := env.DB.Scoped(fixtures.AdspendID).AdSpend().Query().Where(entadspend.CampaignName("Summer")).OnlyID(t.Context())
+	require.NoError(t, err)
+
+	outcome := env.readSpend(t.Context(), fixtures.AdSpendReadingAdspendReplacesID)
+
+	require.NoError(t, outcome.Err)
+	removed, err := env.Unscoped.AnalyticsRemoval.Query().Where(analyticsremoval.WorkspaceID(fixtures.AdspendID)).Only(t.Context())
+	require.NoError(t, err)
+	assert.Equal(t, "ad_spend", string(removed.Kind))
+	assert.Equal(t, &replaced, removed.SubjectID)
 }
 
 // An entry by hand goes whole with its first day that is replaced, so a reading turned off halfway leaves no entry
 // that tells of days it has not.
 func TestAdSpendReplacedHalfwayLeavesNoPartOfAnEntry(t *testing.T) {
-	d := newSpendDriver(t)
-	d.enter("1", d.ago(5), d.ago(3))
-	own := func() []string {
-		return lo.Filter(d.kept(siteapi.AdSpendOriginManual), func(line string, _ int) bool { return line >= d.ago(5) })
-	}
-	require.NotEmpty(t, own())
+	env := newReachEnv(t)
 	// Two pages: the three campaigns of the first day, and then the rest.
-	d.platform.SetSpend(spent("1", d.ago(5), "1"), spent("2", d.ago(5), "2"), spent("3", d.ago(5), "3"), spent("1", d.ago(4), "4"))
-	d.turnReadingOn()
-	require.NoError(t, d.page(t.Context()))
-	d.settle(siteapi.SiteAdSpendOverlapChoiceReplace)
+	env.platform.SetSpend(env.spentAs("303", "Autumn", -5), env.spent("901", -5, "2"), env.spent("902", -5, "3"), env.spentAs("303", "Autumn", -4))
 
-	require.NoError(t, d.page(t.Context()))
-	d.turnReadingOff()
+	outcome := env.readSpend(t.Context(), fixtures.AdSpendReadingAdspendReplacesID)
 
-	assert.Empty(t, own())
-}
-
-// An account authorized again has its reading go on at once, and not at the try of the next day.
-func TestAdSpendGoesOnOnceTheConnectionIsAuthorizedAgain(t *testing.T) {
-	d := newSpendDriver(t)
-	day := d.ago(3)
-	d.platform.SetSpend(spent("1", day, "1"))
-	d.platform.RefuseSpend(&v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_PERMISSION_DENIED})
-	d.turnReadingOn()
-	d.read()
-	require.Equal(t, siteapi.NewNilSyncRunErrorCode(siteapi.SyncRunErrorCodePermissionDenied), d.reading().Error)
-	d.platform.RefuseSpend(nil)
-
-	_, err := d.authorize(d.owner, d.acme, "fixture-code", siteapi.NewOptEntityID(d.connection))
+	require.NoError(t, outcome.Err)
+	assert.True(t, outcome.Yield)
+	given := env.spendRows(t, entadspend.OriginEQ(adspendorigin.Manual))
+	assert.Equal(t, []string{"-5 Own 5.00"}, given)
+	entries, err := env.Unscoped.AdSpendEntry.Query().Where(adspendentry.WorkspaceID(fixtures.AdspendID)).IDs(t.Context())
 	require.NoError(t, err)
-	d.env.PerformEnqueuedJobs(t, connections.AuthorizedArgs{}, adspendreadings.ReadArgs{})
-
-	assert.True(t, d.reading().Error.Null)
-	assert.Equal(t, []string{day + " Campaign 1 1.00"}, d.brought())
+	assert.Equal(t, []int64{fixtures.AdSpendEntryAdspendOwnID}, entries)
 }
 
 // What a person does while a page is on its way decides: the page is dropped, and what was read before stays.
 func TestAPageOfAdSpendIsDroppedByWhatHappenedMeanwhile(t *testing.T) {
-	path := func(d *spendDriver) siteapi.SiteConnectionsPauseParams {
-		return siteapi.SiteConnectionsPauseParams{WorkspaceID: d.acme, ConnectionID: d.connection}
-	}
-	for name, meanwhile := range map[string]func(d *spendDriver){
-		"paused": func(d *spendDriver) {
-			_, err := d.owner.SiteConnectionsPause(d.t.Context(), path(d))
-			require.NoError(d.t, err)
-		},
-		"deleted": func(d *spendDriver) {
-			require.NoError(d.t, d.owner.SiteConnectionsDelete(d.t.Context(), siteapi.SiteConnectionsDeleteParams(path(d))))
-		},
-		"turned off": func(d *spendDriver) { d.turnReadingOff() },
-		"read by another worker": func(d *spendDriver) {
-			require.NoError(d.t, d.page(d.t.Context()))
-			// The other one brought the figure of its moment, and this one must not write its own over it.
-			d.platform.SetSpend()
-		},
+	connection := siteapi.SiteConnectionsPauseParams{WorkspaceID: eid(fixtures.AdspendID), ConnectionID: eid(fixtures.ConnectionAdspendFollowingID)}
+	for name, tc := range map[string]struct {
+		meanwhile func(ctx context.Context, env *reachEnv, nina *siteapi.Client) error
+		kept      string
+	}{
+		"paused": {func(ctx context.Context, _ *reachEnv, nina *siteapi.Client) error {
+			_, err := nina.SiteConnectionsPause(ctx, connection)
+			return err
+		}, "-10 Campaign 101 7.25"},
+		"deleted": {func(ctx context.Context, _ *reachEnv, nina *siteapi.Client) error {
+			return nina.SiteConnectionsDelete(ctx, siteapi.SiteConnectionsDeleteParams(connection))
+		}, "-10 Campaign 101 7.25"},
+		"turned off": {func(ctx context.Context, _ *reachEnv, nina *siteapi.Client) error {
+			_, err := nina.SiteAdSpendReadingsTurnOff(ctx, siteapi.SiteAdSpendReadingsTurnOffParams(connection))
+			return err
+		}, "-10 Campaign 101 7.25"},
+		// The other one brought the figure of its moment, and this one must not write its own over it.
+		"read by another worker": {func(ctx context.Context, env *reachEnv, _ *siteapi.Client) error {
+			env.platform.SetSpend(env.spent("101", -10, "3"))
+			return env.readSpend(ctx, fixtures.AdSpendReadingAdspendFollowingID).Err
+		}, "-10 Campaign 101 3.00"},
 	} {
 		t.Run(name, func(t *testing.T) {
-			d := newSpendDriver(t)
-			day := d.ago(3)
-			d.platform.SetSpend(spent("1", day, "1"))
-			d.turnReadingOn()
-			d.read()
-			d.clock.Advance(25 * time.Hour)
-			want := []string{day + " Campaign 1 1.00"}
-			d.platform.SetSpend(spent("1", day, "2"))
-			d.platform.duringRead = func() {
-				if name == "read by another worker" {
-					d.platform.SetSpend(spent("1", day, "3"))
-					want = []string{day + " Campaign 1 3.00"}
-				}
-				meanwhile(d)
-			}
+			env := newReachEnv(t)
+			nina := env.SiteActor(t, fixtures.AdspendOwnerNinaEmail)
+			env.platform.SetSpend(env.spent("101", -10, "2"))
+			var changed error
+			// test writes: the change is made during the call, which is the rule under test
+			env.platform.duringRead = func() { changed = tc.meanwhile(t.Context(), env, nina) }
 
-			require.NoError(t, d.page(t.Context()))
+			outcome := env.readSpend(t.Context(), fixtures.AdSpendReadingAdspendFollowingID)
 
-			assert.Equal(t, want, d.brought())
+			require.NoError(t, outcome.Err)
+			require.NoError(t, changed)
+			rows := env.broughtBy(t, fixtures.ConnectionAdspendFollowingID)
+			assert.Equal(t, []string{"-80 Campaign 101 5.00", tc.kept}, rows)
 		})
 	}
 }
 
 // A new Connection to the same ad account goes on with the rows of the one that was deleted, and adds nothing to them.
 func TestAdSpendOfAnAccountConnectedAgainIsNotCountedTwice(t *testing.T) {
-	d := newSpendDriver(t)
-	day := d.ago(3)
-	d.platform.SetSpend(spent("1", day, "1"))
-	d.turnReadingOn()
-	d.read()
-	require.NoError(t, d.owner.SiteConnectionsDelete(t.Context(), siteapi.SiteConnectionsDeleteParams{WorkspaceID: d.acme, ConnectionID: d.connection}))
-	require.Equal(t, []string{day + " Campaign 1 1.00"}, d.brought())
+	env := newReachEnv(t)
+	env.platform.SetSpend(env.spent("501", -3, "4"))
 
-	d.connection = d.connect()
-	d.platform.SetSpend(spent("1", day, "4"))
-	d.turnReadingOn()
-	d.read()
+	outcome := env.readSpend(t.Context(), fixtures.AdSpendReadingAdspendAgainID)
 
-	assert.Equal(t, []string{day + " Campaign 1 4.00"}, d.brought())
+	require.NoError(t, outcome.Err)
+	rows := env.spendRows(t, entadspend.AccountID("adspend-again"))
+	assert.Equal(t, []string{"-3 Campaign 501 4.00"}, rows)
 }
 
 // Credentials of another ad account end what was read of the first: its rows stay, and the history of the new one is
-// read from its start.
+// read from its start, as of a new reading. What was chosen for the first holds no longer.
 func TestAdSpendOfAnotherAccountIsReadFromItsStart(t *testing.T) {
-	d := newSpendDriver(t)
-	d.turnReadingOn()
-	d.read()
-	// test writes: no Provider of the harness both tells spend and lets its account be changed, so the row says that
-	// the history read was of another one
-	require.NoError(t, d.env.DB.Scoped(fixtures.AcmeID).AdSpendReading().Update().Where(d.own()).SetAccountID("another-advertiser").Exec(t.Context()))
-	old := d.ago(80)
-	d.platform.SetSpend(spent("1", old, "5"))
+	env := newReachEnv(t)
 
-	d.after(25 * time.Hour)
+	outcome := env.readSpend(t.Context(), fixtures.AdSpendReadingAdspendMovedID)
 
-	assert.Equal(t, []string{old + " Campaign 1 5.00"}, d.brought())
+	require.NoError(t, outcome.Err)
+	assert.True(t, outcome.Yield)
+	assert.Empty(t, env.platform.periods)
+	row := env.spendReading(t, fixtures.AdSpendReadingAdspendMovedID)
+	assert.Empty(t, row.AccountID)
+	assert.Empty(t, row.ReadUntil)
+	assert.Empty(t, row.LastReadAt)
+	assert.Empty(t, row.OverlapChoices)
+	assert.WithinDuration(t, env.clock.Now(), row.NextReadAt, time.Minute)
+	rows := env.broughtBy(t, fixtures.ConnectionAdspendMovedID)
+	assert.Equal(t, []string{"-80 Campaign 900 9.00"}, rows)
 }
 
-func TestAdSpendReadingIsTurnedOnOnceAndByWhoMayManageSpend(t *testing.T) {
-	d := newSpendDriver(t)
-	ctx := t.Context()
-	member := d.env.SiteActor(t, fixtures.MemberMaryEmail)
-	got, err := member.SiteAdSpendReadingsGet(ctx, d.params())
+// walkAdSpendReading drives every audited change of the reading of ad spend of Acme, over the platform that
+// walkAdAudience connected.
+func walkAdSpendReading(t *testing.T, env *testhelper.TestEnv, owner *siteapi.Client, spend *integrationstest.AdPlatform) {
+	t.Helper()
+	ctx, acme := t.Context(), eid(fixtures.AcmeID)
+	list, err := owner.SiteConnectionsList(ctx, siteapi.SiteConnectionsListParams{WorkspaceID: acme})
 	require.NoError(t, err)
-	assert.True(t, got.Reading.Null, "it is off until a Member turns it on")
-	_, err = member.SiteAdSpendReadingsTurnOn(ctx, siteapi.SiteAdSpendReadingsTurnOnParams(d.params()))
-	testhelper.SiteRefusal(t, err, http.StatusForbidden)
-
-	d.turnReadingOn()
-	_, err = d.owner.SiteAdSpendReadingsTurnOn(ctx, siteapi.SiteAdSpendReadingsTurnOnParams(d.params()))
-	testhelper.SiteRefusal(t, err, http.StatusConflict)
-	_, err = d.owner.SiteAdSpendReadingsSettleOverlap(ctx, &siteapi.SiteSettleAdSpendOverlapInput{
-		Places: []siteapi.SiteAdSpendPlace{{Origin: siteapi.AdSpendOriginManual, AccountID: siteapi.NilAdPlatformID{Null: true}}}, Choice: siteapi.SiteAdSpendOverlapChoiceReplace,
-	},
-		siteapi.SiteAdSpendReadingsSettleOverlapParams(d.params()))
-	testhelper.SiteRefusal(t, err, http.StatusConflict)
-
-	// A Provider that tells no ad spend has none to read.
-	shop := siteapi.SiteAdSpendReadingsTurnOnParams{WorkspaceID: d.acme, ConnectionID: testhelper.EID[siteapi.EntityID](fixtures.ConnectionAcmeShopifyID)}
-	_, err = d.owner.SiteAdSpendReadingsTurnOn(ctx, shop)
-	testhelper.SiteRefusal(t, err, http.StatusConflict)
-	// Another Workspace's Connection is not found.
-	foreign := siteapi.SiteAdSpendReadingsGetParams{WorkspaceID: d.acme, ConnectionID: testhelper.EID[siteapi.EntityID](fixtures.ConnectionGlobexVonageID)}
-	_, err = d.owner.SiteAdSpendReadingsGet(ctx, foreign)
-	testhelper.SiteRefusal(t, err, http.StatusNotFound)
+	platform, found := lo.Find(list, func(c siteapi.ConnectionResource) bool { return c.ProviderID == integrationstest.AdPlatformID })
+	require.True(t, found, "walkAdAudience connected the platform")
+	params := siteapi.SiteAdSpendReadingsGetParams{WorkspaceID: acme, ConnectionID: platform.ID}
+	day := time.Now().UTC().AddDate(0, 0, -5).Format(time.DateOnly)
+	// test writes: the audit test walks every audited operation
+	_, err = owner.SiteAdSpendEntriesCreate(ctx, spendEntry(t, "Campaign 1", day, day, "10"), siteapi.SiteAdSpendEntriesCreateParams{WorkspaceID: acme})
+	require.NoError(t, err)
+	spend.SetSpend(&v1.AdSpendRow{CampaignId: "1", CampaignName: "Campaign 1", Day: day, Currency: "USD", Spend: "8"})
+	// test writes: the audit test walks every audited operation
+	_, err = owner.SiteAdSpendReadingsTurnOn(ctx, siteapi.SiteAdSpendReadingsTurnOnParams(params))
+	require.NoError(t, err)
+	env.PerformEnqueuedJobs(t, adspendreadings.ReadArgs{})
+	form := &siteapi.SiteSettleAdSpendOverlapInput{
+		Places: []siteapi.SiteAdSpendPlace{{Origin: siteapi.AdSpendOriginManual, AccountID: siteapi.NilAdPlatformID{Null: true}}},
+		Choice: siteapi.SiteAdSpendOverlapChoiceAdd,
+	}
+	// test writes: the audit test walks every audited operation
+	_, err = owner.SiteAdSpendReadingsSettleOverlap(ctx, form, siteapi.SiteAdSpendReadingsSettleOverlapParams(params))
+	require.NoError(t, err)
+	// test writes: the audit test walks every audited operation
+	_, err = owner.SiteAdSpendReadingsTurnOff(ctx, siteapi.SiteAdSpendReadingsTurnOffParams(params))
+	require.NoError(t, err)
 }

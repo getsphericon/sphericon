@@ -5168,3 +5168,127 @@
   updated_at: '2026-01-01 00:00:00'
   entry_policy: once
   cooldown_seconds: 3600
+# Quill's Automations with warnings (automations.yml).
+- id: 4400000
+  automation_id: 4400000
+  trigger_action: quill_warned_draft
+  version: 1
+  publication_state: draft
+  steps: '{"id":"6f1c1f6e-8d0a-4c2e-9a54-1d3b2f6a7c00","steps":[{"id":"6f1c1f6e-8d0a-4c2e-9a54-1d3b2f6a7c01","type":"email","subject":"Hi","body":"<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Fr​ee gift</p></td></tr>\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">{{`{{ unsubscribe_url }}`}} {{`{{ postal_address }}`}}</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n","style":{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4},"doc":[{"type":"paragraph","content":[{"type":"text","text":"Fr​ee gift","styles":{}}]},{"type":"paragraph","content":[{"type":"variable","props":{"name":"unsubscribe_url"}},{"type":"text","text":" ","styles":{}},{"type":"variable","props":{"name":"postal_address"}}]}]},{"id":"6f1c1f6e-8d0a-4c2e-9a54-1d3b2f6a7c04","type":"wait","seconds":3600},{"id":"6f1c1f6e-8d0a-4c2e-9a54-1d3b2f6a7c02","type":"email","subject":"Again","body":"<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Hi</p></td></tr>\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">{{`{{ unsubscribe_url }}`}} {{`{{ postal_address }}`}}</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n","style":{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4},"doc":[{"type":"paragraph","content":[{"type":"text","text":"Hi","styles":{}}]},{"type":"paragraph","content":[{"type":"variable","props":{"name":"unsubscribe_url"}},{"type":"text","text":" ","styles":{}},{"type":"variable","props":{"name":"postal_address"}}]}]},{"id":"6f1c1f6e-8d0a-4c2e-9a54-1d3b2f6a7c05","type":"split","conversionWindowDays":7,"paths":[{"id":"6f1c1f6e-8d0a-4c2e-9a54-1d3b2f6a7c06","weight":50,"steps":[{"id":"6f1c1f6e-8d0a-4c2e-9a54-1d3b2f6a7c03","type":"email","subject":"A","body":"<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Gi⁠ft</p></td></tr>\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">{{`{{ unsubscribe_url }}`}} {{`{{ postal_address }}`}}</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n","style":{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4},"doc":[{"type":"paragraph","content":[{"type":"text","text":"Gi⁠ft","styles":{}}]},{"type":"paragraph","content":[{"type":"variable","props":{"name":"unsubscribe_url"}},{"type":"text","text":" ","styles":{}},{"type":"variable","props":{"name":"postal_address"}}]}]}]},{"id":"6f1c1f6e-8d0a-4c2e-9a54-1d3b2f6a7c07","weight":50,"steps":[]}]}]}'
+  workspace_id: 4400000
+  entry_policy: once
+  cooldown_seconds: 3600
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4400001
+  automation_id: 4400001
+  trigger_action: quill_warned_live
+  version: 1
+  publication_state: live
+  steps: '{"id":"6f1c1f6e-8d0a-4c2e-9a54-1d3b2f6a7c00","steps":[{"id":"6f1c1f6e-8d0a-4c2e-9a54-1d3b2f6a7c01","type":"email","subject":"Hi","body":"<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Fr​ee gift</p></td></tr>\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">{{`{{ unsubscribe_url }}`}} {{`{{ postal_address }}`}}</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n","style":{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4},"doc":[{"type":"paragraph","content":[{"type":"text","text":"Fr​ee gift","styles":{}}]},{"type":"paragraph","content":[{"type":"variable","props":{"name":"unsubscribe_url"}},{"type":"text","text":" ","styles":{}},{"type":"variable","props":{"name":"postal_address"}}]}]},{"id":"6f1c1f6e-8d0a-4c2e-9a54-1d3b2f6a7c04","type":"wait","seconds":3600},{"id":"6f1c1f6e-8d0a-4c2e-9a54-1d3b2f6a7c02","type":"email","subject":"Again","body":"<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Hi</p></td></tr>\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">{{`{{ unsubscribe_url }}`}} {{`{{ postal_address }}`}}</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n","style":{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4},"doc":[{"type":"paragraph","content":[{"type":"text","text":"Hi","styles":{}}]},{"type":"paragraph","content":[{"type":"variable","props":{"name":"unsubscribe_url"}},{"type":"text","text":" ","styles":{}},{"type":"variable","props":{"name":"postal_address"}}]}]},{"id":"6f1c1f6e-8d0a-4c2e-9a54-1d3b2f6a7c05","type":"split","conversionWindowDays":7,"paths":[{"id":"6f1c1f6e-8d0a-4c2e-9a54-1d3b2f6a7c06","weight":50,"steps":[{"id":"6f1c1f6e-8d0a-4c2e-9a54-1d3b2f6a7c03","type":"email","subject":"A","body":"<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Gi⁠ft</p></td></tr>\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">{{`{{ unsubscribe_url }}`}} {{`{{ postal_address }}`}}</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n","style":{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4},"doc":[{"type":"paragraph","content":[{"type":"text","text":"Gi⁠ft","styles":{}}]},{"type":"paragraph","content":[{"type":"variable","props":{"name":"unsubscribe_url"}},{"type":"text","text":" ","styles":{}},{"type":"variable","props":{"name":"postal_address"}}]}]}]},{"id":"6f1c1f6e-8d0a-4c2e-9a54-1d3b2f6a7c07","weight":50,"steps":[]}]}]}'
+  workspace_id: 4400000
+  entry_policy: once
+  cooldown_seconds: 3600
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4400002
+  automation_id: 4400002
+  trigger_action: quill_route
+  version: 1
+  publication_state: draft
+  steps: '{"id":"6f1c1f6e-8d0a-4c2e-9a54-1d3b2f6a7d00","steps":[{"id":"6f1c1f6e-8d0a-4c2e-9a54-1d3b2f6a7d01","type":"email","subject":"Hi","body":"<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Quill.</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n","style":{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4},"doc":[{"type":"paragraph","content":[{"type":"text","text":"Quill.","styles":{}}]}]},{"id":"6f1c1f6e-8d0a-4c2e-9a54-1d3b2f6a7d02","type":"email","subject":"Hi","body":"<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Quill.</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n","style":{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4},"doc":[{"type":"paragraph","content":[{"type":"text","text":"Quill.","styles":{}}]}],"integrationId":4400002}]}'
+  workspace_id: 4400000
+  entry_policy: once
+  cooldown_seconds: 3600
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4400700
+  automation_id: 4400700
+  trigger_action: sable_authored
+  version: 1
+  publication_state: live
+  steps: '{"id":"7a2e5d10-44e7-4b0c-8c11-5f0a9b3c0090","steps":[{"id":"7a2e5d10-44e7-4b0c-8c11-5f0a9b3c0001","type":"apply_tag","tag":"welcomed"}]}'
+  workspace_id: 4400700
+  entry_policy: once
+  cooldown_seconds: 3600
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4400701
+  automation_id: 4400700
+  trigger_action: sable_authored
+  version: 2
+  publication_state: draft
+  steps: '{"id":"7a2e5d10-44e7-4b0c-8c11-5f0a9b3c0090","steps":[{"id":"7a2e5d10-44e7-4b0c-8c11-5f0a9b3c0001","type":"apply_tag","tag":"welcomed-twice"}]}'
+  workspace_id: 4400700
+  entry_policy: once
+  cooldown_seconds: 3600
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# AutomationSableHttp: the draft keeps the live HTTP step, its URL sealed anew, and adds one.
+- id: 4400702
+  automation_id: 4400701
+  trigger_action: sable_http
+  version: 1
+  publication_state: live
+  steps: '{"id":"7a2e5d10-44e7-4b0c-8c11-5f0a9b3c0190","steps":[{"id":"7a2e5d10-44e7-4b0c-8c11-5f0a9b3c0101","type":"http","name":"notify","url":"{{ encrypt "https://hooks.slack.com/services/T000/B000/XXXX" }}","headers":[],"body":"{}","secret":"{{ encrypt "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw" }}"}]}'
+  workspace_id: 4400700
+  entry_policy: once
+  cooldown_seconds: 3600
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4400703
+  automation_id: 4400701
+  trigger_action: sable_http
+  version: 2
+  publication_state: draft
+  steps: '{"id":"7a2e5d10-44e7-4b0c-8c11-5f0a9b3c0190","steps":[{"id":"7a2e5d10-44e7-4b0c-8c11-5f0a9b3c0101","type":"http","name":"notify","url":"{{ encrypt "https://hooks.slack.com/services/T000/B000/XXXX" }}","headers":[],"body":"{}","secret":"{{ encrypt "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw" }}"},{"id":"7a2e5d10-44e7-4b0c-8c11-5f0a9b3c0102","type":"http","name":"orders","url":"{{ encrypt "https://API.shopfront.io:8443/v1/orders?key=s3cret" }}","headers":[],"body":"{}","secret":"{{ encrypt "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw" }}"}]}'
+  workspace_id: 4400700
+  entry_policy: once
+  cooldown_seconds: 3600
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# AutomationSableMoved: the draft changes the URL of the live HTTP step.
+- id: 4400704
+  automation_id: 4400702
+  trigger_action: sable_moved
+  version: 1
+  publication_state: live
+  steps: '{"id":"7a2e5d10-44e7-4b0c-8c11-5f0a9b3c0290","steps":[{"id":"7a2e5d10-44e7-4b0c-8c11-5f0a9b3c0201","type":"http","name":"notify","url":"{{ encrypt "https://hooks.slack.com/services/T000/B000/XXXX" }}","headers":[],"body":"{}","secret":"{{ encrypt "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw" }}"}]}'
+  workspace_id: 4400700
+  entry_policy: once
+  cooldown_seconds: 3600
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4400705
+  automation_id: 4400702
+  trigger_action: sable_moved
+  version: 2
+  publication_state: draft
+  steps: '{"id":"7a2e5d10-44e7-4b0c-8c11-5f0a9b3c0290","steps":[{"id":"7a2e5d10-44e7-4b0c-8c11-5f0a9b3c0201","type":"http","name":"notify","url":"{{ encrypt "https://hooks.slack.com/services/T000/B000/YYYY" }}","headers":[],"body":"{}","secret":"{{ encrypt "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw" }}"}]}'
+  workspace_id: 4400700
+  entry_policy: once
+  cooldown_seconds: 3600
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4400706
+  automation_id: 4400703
+  trigger_action: sable_texts
+  version: 1
+  publication_state: draft
+  steps: '{"id":"7a2e5d10-44e7-4b0c-8c11-5f0a9b3c0390","steps":[{"id":"7a2e5d10-44e7-4b0c-8c11-5f0a9b3c0301","type":"sms","integrationId":4400700,"text":"Sale: https://shop.shopfront.io/sale"},{"id":"7a2e5d10-44e7-4b0c-8c11-5f0a9b3c0302","type":"telegram","integrationId":4400701,"text":"The <a href=\"https://learn.shopfront.io/sql\">course</a>","imageUrl":"https://cdn.shopfront.io/cover.png","buttons":[{"label":"Enroll","url":"https://enroll.shopfront.io/sql"}]}]}'
+  workspace_id: 4400700
+  entry_policy: once
+  cooldown_seconds: 3600
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4400501
+  automation_id: 4400501
+  trigger_action: marlow_welcome
+  version: 1
+  publication_state: live
+  steps: '{"id":"6f1c1f6e-8d0a-4c2e-9a54-1d3b2f6a8d00","steps":[{"id":"6f1c1f6e-8d0a-4c2e-9a54-1d3b2f6a8d01","type":"email","subject":"Hi","body":"<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Marlow.</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n","style":{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4},"doc":[{"type":"paragraph","content":[{"type":"text","text":"Marlow.","styles":{}}]}]}]}'
+  workspace_id: 4400501
+  entry_policy: once
+  cooldown_seconds: 3600
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

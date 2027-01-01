@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/brianvoe/gofakeit/v7"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -13,111 +14,116 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 )
 
-// Marketing email is armed only with a postal address for its footer (ADR 0156).
+// The postal address a Workspace saves, by its country's layout, and what may be armed without one
+// (ADR 0156).
 
-// setPostalAddress saves the Workspace's postal address as its member c does in the settings.
-func setPostalAddress(t *testing.T, c *siteapi.Client, workspaceID siteapi.EntityID, address *siteapi.PostalAddressInput) (*siteapi.SiteWorkspaceUpdateResult, error) {
+// storedPostalAddress is the Workspace's Postal address as stored: country, the lines, sublocality,
+// locality, region and postal code, a blank one empty.
+func storedPostalAddress(t *testing.T, env *testhelper.TestEnv, workspaceID int64) []string {
 	t.Helper()
-	ws, err := c.SiteWorkspacesGet(t.Context(), siteapi.SiteWorkspacesGetParams{WorkspaceID: workspaceID})
+	w, err := env.Unscoped.Workspace.Get(t.Context(), workspaceID)
 	require.NoError(t, err)
-	var input siteapi.OptNilPostalAddressInput
-	if address == nil {
-		input.SetToNull()
-	} else {
-		input.SetTo(*address)
-	}
-	// test writes: the postal address update is the operation under test: every caller asserts what it stores, clears or refuses
-	return c.SiteWorkspacesUpdate(t.Context(), &siteapi.SiteUpdateWorkspaceInput{
-		Name: siteapi.Name(ws.Name), PostalAddress: input,
-	}, siteapi.SiteWorkspacesUpdateParams{WorkspaceID: workspaceID})
+	return lo.Map([]*string{
+		w.PostalCountry, w.PostalLine1, w.PostalLine2, w.PostalLine3, w.PostalSublocality, w.PostalLocality, w.PostalRegion, w.PostalPostalCode,
+	}, func(part *string, _ int) string { return lo.FromPtr(part) })
 }
 
-// usedByIDs is the id of every row a 409 names as what holds the subject.
-func usedByIDs(p siteapi.SiteError) []siteapi.EntityID {
-	return lo.Map(p.UsedBy, func(u siteapi.SiteErrorUsedBy, _ int) siteapi.EntityID { return u.ID })
+// marketStreet is the Postal address Acme and Marlow have in the fixtures, as storedPostalAddress gives it.
+var marketStreet = []string{"US", "100 Market Street", "", "", "", "Springfield", "IL", "62701"}
+
+// fakeAddressForm is a form of a Workspace's settings with the Postal address.
+func fakeAddressForm(address siteapi.PostalAddressInput) *siteapi.SiteUpdateWorkspaceInput {
+	form := fakeWorkspaceUpdateForm(gofakeit.New(1))
+	form.PostalAddress = siteapi.NewOptNilPostalAddressInput(address)
+	return form
 }
 
+func inAnHour(revision siteapi.Revision) *siteapi.SiteScheduleBroadcastInput {
+	return &siteapi.SiteScheduleBroadcastInput{Revision: revision, Schedule: testhelper.SiteMoment(time.Now().Add(time.Hour))}
+}
+
+// Marketing email is armed only with a postal address for its footer.
 func TestSiteSchedulingAnEmailBroadcastNeedsAPostalAddress(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.PostlessOwnerEmail)
-	params := siteapi.SiteBroadcastsScheduleParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.PostlessID), BroadcastID: idStr(fixtures.BroadcastPostlessDraftID)}
-	at := testhelper.SiteMoment(time.Now().Add(time.Hour))
+	owner := env.SiteActor(t, fixtures.PostlessOwnerEmail)
+	params := siteapi.SiteBroadcastsScheduleParams{WorkspaceID: eid(fixtures.PostlessID), BroadcastID: eid(fixtures.BroadcastPostlessDraftID)}
+	form := inAnHour(1)
 
-	_, refusedErr := c.SiteBroadcastsSchedule(t.Context(), &siteapi.SiteScheduleBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, int64(fixtures.BroadcastPostlessDraftID))), Schedule: at}, params)
-	_, err := setPostalAddress(t, c, testhelper.EID[siteapi.EntityID](fixtures.PostlessID), &siteapi.PostalAddressInput{Country: siteapi.NewOptString("DE"), Line1: siteapi.NewOptString("  Markt 1  "), Locality: siteapi.NewOptString("Berlin"), PostalCode: siteapi.NewOptString("10115")})
-	require.NoError(t, err)
-	_, err = stateConsent(t, c, fixtures.PostlessID) // a saas Instance also asks for the Consent statement (ADR 0268)
-	require.NoError(t, err)
-	scheduled, err := c.SiteBroadcastsSchedule(t.Context(), &siteapi.SiteScheduleBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, int64(fixtures.BroadcastPostlessDraftID))), Schedule: at}, params)
+	_, err := owner.SiteBroadcastsSchedule(t.Context(), form, params)
 
-	refused := testhelper.SiteRefusal(t, refusedErr, http.StatusConflict)
-	assert.Equal(t, siteapi.SiteErrorCodePostalAddressRequired, refused.Code.Value)
-	require.NoError(t, err)
-	assert.Equal(t, siteapi.BroadcastSendStateScheduled, scheduled.SendState)
-	stored, err := c.SiteWorkspacesGet(t.Context(), siteapi.SiteWorkspacesGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.PostlessID)})
-	require.NoError(t, err)
-	// The frontend reads every field of the layout, a blank one as '' (ADR 0206); /api leaves it out.
-	storedJSON := testhelper.JSONOf(t, &stored.PostalAddress)
-	assert.JSONEq(t, `{"country":"DE","line1":"Markt 1","line2":"","line3":"","sublocality":"","locality":"Berlin","region":"","postalCode":"10115"}`, storedJSON)
-	external, err := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.PostlessID, apitokens.ScopeContactsRead)).WorkspaceGet(t.Context())
-	require.NoError(t, err)
-	externalJSON := testhelper.JSONOf(t, &external.Response.PostalAddress)
-	assert.JSONEq(t, `{"country":"DE","line1":"Markt 1","locality":"Berlin","postalCode":"10115"}`, externalJSON)
+	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
+	assert.Equal(t, siteapi.NewOptSiteErrorCode(siteapi.SiteErrorCodePostalAddressRequired), refused.Code)
+	stored := env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastPostlessDraftID)
+	assert.Equal(t, sendstate.Draft, stored.SendState)
+	assert.Nil(t, stored.ScheduledAt)
 }
 
 func TestSitePublishingAnEmailAutomationNeedsAPostalAddress(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.PostlessOwnerEmail)
+	owner := env.SiteActor(t, fixtures.PostlessOwnerEmail)
+	params := siteapi.SiteAutomationsPublishParams{WorkspaceID: eid(fixtures.PostlessID), AutomationID: eid(fixtures.AutomationPostlessWinBackID)}
+	form := &siteapi.RevisionInput{Revision: 1}
 
-	_, err := c.SiteAutomationsPublish(t.Context(), &siteapi.RevisionInput{Revision: siteapi.Revision(env.AutomationRevision(t.Context(), t, int64(fixtures.AutomationPostlessWinBackID)))},
-		siteapi.SiteAutomationsPublishParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.PostlessID), AutomationID: idStr(fixtures.AutomationPostlessWinBackID)})
+	_, err := owner.SiteAutomationsPublish(t.Context(), form, params)
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
-	assert.Equal(t, siteapi.SiteErrorCodePostalAddressRequired, refused.Code.Value)
+	assert.Equal(t, siteapi.NewOptSiteErrorCode(siteapi.SiteErrorCodePostalAddressRequired), refused.Code)
+	stored := env.Unscoped.Automation.GetX(t.Context(), fixtures.AutomationPostlessWinBackID)
+	assert.Equal(t, definitionstate.ActivityStateInactive, stored.ActivityState)
 }
 
-// Acme's BroadcastScheduled is an email Broadcast still to send: clearing the address would send it
-// without one, so the save is refused, names it, and the address stays.
+// Marlow's email Broadcast still to send and its active Automation would go out without the address: the
+// save is refused, names both, and changes nothing.
 func TestSiteClearingThePostalAddressIsRefusedWhileMarketingEmailIsArmed(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	params := siteapi.SiteWorkspacesGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)}
-	before, err := c.SiteWorkspacesGet(t.Context(), params)
-	require.NoError(t, err)
+	maxim := env.SiteActor(t, fixtures.MarlowOwnerMaxEmail)
+	params := siteapi.SiteWorkspacesUpdateParams{WorkspaceID: eid(fixtures.MarlowID)}
+	form := fakeWorkspaceUpdateForm(gofakeit.New(1))
+	form.PostalAddress.SetToNull()
 
-	_, err = setPostalAddress(t, c, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), nil)
+	_, err := maxim.SiteWorkspacesUpdate(t.Context(), form, params)
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
-	named := usedByIDs(refused)
-	assert.Contains(t, named, idStr(fixtures.BroadcastScheduledID))
-	after, err := c.SiteWorkspacesGet(t.Context(), params)
-	require.NoError(t, err)
-	assert.Equal(t, before.PostalAddress, after.PostalAddress)
+	assert.Equal(t, []siteapi.SiteErrorUsedBy{
+		{Kind: siteapi.SiteErrorUsedByKindBroadcast, ID: eid(fixtures.BroadcastMarlowScheduledID), Name: fixtures.BroadcastMarlowScheduledName},
+		{Kind: siteapi.SiteErrorUsedByKindAutomation, ID: eid(fixtures.AutomationMarlowWelcomeID), Name: fixtures.AutomationMarlowWelcomeName},
+	}, refused.UsedBy)
+	address := storedPostalAddress(t, env, fixtures.MarlowID)
+	assert.Equal(t, marketStreet, address)
+	stored := env.Unscoped.Workspace.GetX(t.Context(), fixtures.MarlowID)
+	assert.Equal(t, fixtures.MarlowName, stored.Name)
 }
 
 // Globex has no email Broadcast to send and no active Automation: its address may be cleared.
 func TestSiteThePostalAddressIsClearedWithNothingArmed(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJaneEmail)
+	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
+	params := siteapi.SiteWorkspacesUpdateParams{WorkspaceID: eid(fixtures.GlobexID)}
+	form := fakeWorkspaceUpdateForm(gofakeit.New(1))
+	form.PostalAddress.SetToNull()
 
-	saved, err := setPostalAddress(t, c, testhelper.EID[siteapi.EntityID](fixtures.GlobexID), nil)
+	saved, err := jane.SiteWorkspacesUpdate(t.Context(), form, params)
 
 	require.NoError(t, err)
 	assert.True(t, saved.Workspace.PostalAddress.Null)
-	read, err := c.SiteWorkspacesGet(t.Context(), siteapi.SiteWorkspacesGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GlobexID)})
-	require.NoError(t, err)
-	assert.True(t, read.PostalAddress.Null)
+	address := storedPostalAddress(t, env, fixtures.GlobexID)
+	assert.Equal(t, []string{"", "", "", "", "", "", "", ""}, address)
+	stored := env.Unscoped.Workspace.GetX(t.Context(), fixtures.GlobexID)
+	assert.Equal(t, string(form.Name), stored.Name)
 }
 
 // A Test send goes to the sender, not to recipients (ADR 0132): it needs no address.
 func TestSiteTestSendGoesOutWithoutAPostalAddress(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.PostlessBareOwnerEmail)
+	owner := env.SiteActor(t, fixtures.PostlessBareOwnerEmail)
+	params := siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceID: eid(fixtures.PostlessBareID), BroadcastID: eid(fixtures.BroadcastPostlessBareDraftID)}
+	form := &siteapi.SiteTestSendEmailBroadcastInput{Email: fixtures.PostlessBareOwnerEmail}
 
-	_, err := c.SiteEmailBroadcastsTestSend(t.Context(), &siteapi.SiteTestSendEmailBroadcastInput{Email: fixtures.PostlessBareOwnerEmail},
-		siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.PostlessBareID), BroadcastID: idStr(fixtures.BroadcastPostlessBareDraftID)})
+	_, err := owner.SiteEmailBroadcastsTestSend(t.Context(), form, params)
 
 	require.NoError(t, err)
 	sent := env.SystemMail.Messages()
@@ -129,10 +135,11 @@ func TestSiteTestSendGoesOutWithoutAPostalAddress(t *testing.T) {
 // without the address all the same.
 func TestSiteTestSendThroughTheWorkspacesIntegrationGoesOutWithoutAPostalAddress(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.PostlessOwnerEmail)
+	owner := env.SiteActor(t, fixtures.PostlessOwnerEmail)
+	params := siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceID: eid(fixtures.PostlessID), BroadcastID: eid(fixtures.BroadcastPostlessDraftID)}
+	form := &siteapi.SiteTestSendEmailBroadcastInput{Email: "anyone@example.com"}
 
-	_, err := c.SiteEmailBroadcastsTestSend(t.Context(), &siteapi.SiteTestSendEmailBroadcastInput{Email: "anyone@example.com"},
-		siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.PostlessID), BroadcastID: idStr(fixtures.BroadcastPostlessDraftID)})
+	_, err := owner.SiteEmailBroadcastsTestSend(t.Context(), form, params)
 
 	require.NoError(t, err)
 	sent := env.CustomerMail.Messages()
@@ -140,89 +147,179 @@ func TestSiteTestSendThroughTheWorkspacesIntegrationGoesOutWithoutAPostalAddress
 	assert.Equal(t, []string{"anyone@example.com"}, recipients, "through the Workspace's Integration")
 }
 
-func savePostalAddressJSON(t *testing.T, c *siteapi.Client, address string) (*siteapi.SiteWorkspaceUpdateResult, error) {
-	t.Helper()
-	var in siteapi.PostalAddressInput
-	require.NoError(t, in.UnmarshalJSON([]byte(address)))
-	return setPostalAddress(t, c, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), &in)
-}
-
+// A refused address names its field, and saves neither itself nor the name beside it.
 func TestSitePostalAddressRefusalsNameTheField(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	for _, tt := range []struct{ name, address, refused string }{
-		{"DE requires first line", `{"country":"DE","locality":"Berlin","postalCode":"10115"}`, "postalAddress.line1"},
-		{"US requires a listed region", `{"country":"US","line1":"PO Box 123","locality":"Austin","region":"XX","postalCode":"78701"}`, "postalAddress.region"},
-		{"IS requires first line", `{"country":"IS","locality":"Reykjavik"}`, "postalAddress.line1"},
-		{"HK has no postal code", `{"country":"HK","line1":"1 Main","postalCode":"12345"}`, "postalAddress.postalCode"},
-		{"unknown country", `{"country":"ZZ","line1":"1 Main"}`, "postalAddress.country"},
+	for name, tc := range map[string]struct {
+		address siteapi.PostalAddressInput
+		refused string
+	}{
+		"DE requires the first line": {siteapi.PostalAddressInput{
+			Country: siteapi.NewOptString("DE"), Locality: siteapi.NewOptString("Berlin"), PostalCode: siteapi.NewOptString("10115"),
+		}, "postalAddress.line1"},
+		"US requires a listed region": {siteapi.PostalAddressInput{
+			Country: siteapi.NewOptString("US"), Line1: siteapi.NewOptString("PO Box 123"), Locality: siteapi.NewOptString("Austin"),
+			Region: siteapi.NewOptString("XX"), PostalCode: siteapi.NewOptString("78701"),
+		}, "postalAddress.region"},
+		"US requires the postal code": {siteapi.PostalAddressInput{
+			Country: siteapi.NewOptString("US"), Line1: siteapi.NewOptString("PO Box 123"), Locality: siteapi.NewOptString("Austin"),
+			Region: siteapi.NewOptString("TX"), PostalCode: siteapi.NewOptString(""),
+		}, "postalAddress.postalCode"},
+		"IS requires the first line": {siteapi.PostalAddressInput{
+			Country: siteapi.NewOptString("IS"), Locality: siteapi.NewOptString("Reykjavik"),
+		}, "postalAddress.line1"},
+		"HK has no postal code": {siteapi.PostalAddressInput{
+			Country: siteapi.NewOptString("HK"), Line1: siteapi.NewOptString("1 Main"), PostalCode: siteapi.NewOptString("12345"),
+		}, "postalAddress.postalCode"},
+		"an unknown country": {siteapi.PostalAddressInput{
+			Country: siteapi.NewOptString("ZZ"), Line1: siteapi.NewOptString("1 Main"),
+		}, "postalAddress.country"},
 	} {
-		t.Run(tt.name, func(t *testing.T) {
-			_, err := savePostalAddressJSON(t, c, tt.address)
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+			params := siteapi.SiteWorkspacesUpdateParams{WorkspaceID: eid(fixtures.AcmeID)}
+			form := fakeAddressForm(tc.address)
+
+			_, err := john.SiteWorkspacesUpdate(t.Context(), form, params)
+
 			refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-			assert.Contains(t, map[string]string(refused.Fields), tt.refused)
+			assert.Contains(t, lo.Keys(refused.Fields), tc.refused)
+			address := storedPostalAddress(t, env, fixtures.AcmeID)
+			assert.Equal(t, marketStreet, address)
+			stored := env.Unscoped.Workspace.GetX(t.Context(), fixtures.AcmeID)
+			assert.Equal(t, fixtures.AcmeName, stored.Name)
 		})
 	}
 }
 
+// A saved address holds the fields of its country's layout, without the spaces around what was typed. The
+// frontend reads every field of it back, a blank one as an empty string (ADR 0206).
 func TestSitePostalAddressFollowsItsCountry(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	// The frontend reads every field of the layout back, a blank one as '' (ADR 0206).
-	for _, tt := range []struct{ name, address, saved string }{
-		{
-			"matching GB postal code",
-			`{"country":"GB","line1":"10 High Street","locality":"London","postalCode":"SW1A 1AA"}`,
-			`{"country":"GB","line1":"10 High Street","line2":"","line3":"","sublocality":"","locality":"London","region":"","postalCode":"SW1A 1AA"}`,
-		},
-		{
-			"US accepts a PO box",
-			`{"country":"US","line1":"PO Box 123","locality":"Austin","region":"TX","postalCode":"78701"}`,
-			`{"country":"US","line1":"PO Box 123","line2":"","line3":"","sublocality":"","locality":"Austin","region":"TX","postalCode":"78701"}`,
-		},
-		{
-			"AO uses the default layout",
-			`{"country":"AO","line1":"Rua 1","locality":"Luanda"}`,
-			`{"country":"AO","line1":"Rua 1","line2":"","line3":"","sublocality":"","locality":"Luanda","region":"","postalCode":""}`,
-		},
+	for name, tc := range map[string]struct {
+		address siteapi.PostalAddressInput
+		saved   string
+		stored  []string
+	}{
+		"a DE address typed with spaces": {siteapi.PostalAddressInput{
+			Country: siteapi.NewOptString("DE"), Line1: siteapi.NewOptString("  Markt 1  "), Locality: siteapi.NewOptString("Berlin"), PostalCode: siteapi.NewOptString("10115"),
+		}, `{"country":"DE","line1":"Markt 1","line2":"","line3":"","sublocality":"","locality":"Berlin","region":"","postalCode":"10115"}`, []string{"DE", "Markt 1", "", "", "", "Berlin", "", "10115"}},
+		"a GB postal code of its pattern": {siteapi.PostalAddressInput{
+			Country: siteapi.NewOptString("GB"), Line1: siteapi.NewOptString("10 High Street"), Locality: siteapi.NewOptString("London"), PostalCode: siteapi.NewOptString("SW1A 1AA"),
+		}, `{"country":"GB","line1":"10 High Street","line2":"","line3":"","sublocality":"","locality":"London","region":"","postalCode":"SW1A 1AA"}`, []string{"GB", "10 High Street", "", "", "", "London", "", "SW1A 1AA"}},
+		"a PO box in the US": {siteapi.PostalAddressInput{
+			Country: siteapi.NewOptString("US"), Line1: siteapi.NewOptString("PO Box 123"), Locality: siteapi.NewOptString("Austin"),
+			Region: siteapi.NewOptString("TX"), PostalCode: siteapi.NewOptString("78701"),
+		}, `{"country":"US","line1":"PO Box 123","line2":"","line3":"","sublocality":"","locality":"Austin","region":"TX","postalCode":"78701"}`, []string{"US", "PO Box 123", "", "", "", "Austin", "TX", "78701"}},
+		"AO by the default layout": {siteapi.PostalAddressInput{
+			Country: siteapi.NewOptString("AO"), Line1: siteapi.NewOptString("Rua 1"), Locality: siteapi.NewOptString("Luanda"),
+		}, `{"country":"AO","line1":"Rua 1","line2":"","line3":"","sublocality":"","locality":"Luanda","region":"","postalCode":""}`, []string{"AO", "Rua 1", "", "", "", "Luanda", "", ""}},
 	} {
-		t.Run(tt.name, func(t *testing.T) {
-			saved, err := savePostalAddressJSON(t, c, tt.address)
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+			params := siteapi.SiteWorkspacesUpdateParams{WorkspaceID: eid(fixtures.AcmeID)}
+			form := fakeAddressForm(tc.address)
+
+			saved, err := john.SiteWorkspacesUpdate(t.Context(), form, params)
+
 			require.NoError(t, err)
-			savedJSON := testhelper.JSONOf(t, &saved.Workspace.PostalAddress)
-			assert.JSONEq(t, tt.saved, savedJSON)
+			address := testhelper.JSONOf(t, &saved.Workspace.PostalAddress)
+			assert.JSONEq(t, tc.saved, address)
 			assert.Empty(t, saved.Warnings)
+			stored := storedPostalAddress(t, env, fixtures.AcmeID)
+			assert.Equal(t, tc.stored, stored)
+			workspace := env.Unscoped.Workspace.GetX(t.Context(), fixtures.AcmeID)
+			assert.Equal(t, string(form.Name), workspace.Name)
 		})
 	}
 }
 
-// A change to the accepted region codes must not disarm a Workspace that already saved its address.
+// A postal code off its country's pattern is saved with a warning: the pattern may be wrong, not the address.
+func TestSiteSavesAnOffPatternPostalCodeWithAWarning(t *testing.T) {
+	env := testhelper.Setup(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteWorkspacesUpdateParams{WorkspaceID: eid(fixtures.AcmeID)}
+	form := fakeAddressForm(siteapi.PostalAddressInput{
+		Country: siteapi.NewOptString("GB"), Line1: siteapi.NewOptString("10 High Street"), Locality: siteapi.NewOptString("London"), PostalCode: siteapi.NewOptString("12345"),
+	})
+
+	saved, err := john.SiteWorkspacesUpdate(t.Context(), form, params)
+
+	require.NoError(t, err)
+	assert.Equal(t, []string{"postalAddress.postalCode"}, lo.Keys(saved.Warnings))
+	assert.Equal(t, "12345", saved.Workspace.PostalAddress.Value.PostalCode)
+	address := storedPostalAddress(t, env, fixtures.AcmeID)
+	assert.Equal(t, []string{"GB", "10 High Street", "", "", "", "London", "", "12345"}, address)
+}
+
+// Larkspur stores such an address. /ui reads every field of the layout, /api leaves a blank one out.
+func TestSiteWorkspaceReadsEveryFieldOfItsPostalAddress(t *testing.T) {
+	env := testhelper.Setup(t)
+	lena := env.SiteActor(t, fixtures.LarkspurOwnerLenaEmail)
+	params := siteapi.SiteWorkspacesGetParams{WorkspaceID: eid(fixtures.LarkspurID)}
+
+	workspace, err := lena.SiteWorkspacesGet(t.Context(), params)
+
+	require.NoError(t, err)
+	address := testhelper.JSONOf(t, &workspace.PostalAddress)
+	assert.JSONEq(t, `{"country":"GB","line1":"10 High Street","line2":"","line3":"","sublocality":"","locality":"London","region":"","postalCode":"12345"}`, address)
+}
+
+func TestExternalWorkspaceLeavesTheBlankFieldsOfItsPostalAddressOut(t *testing.T) {
+	env := testhelper.Setup(t)
+	server := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.LarkspurID, apitokens.ScopeContactsRead))
+
+	workspace, err := server.WorkspaceGet(t.Context())
+
+	require.NoError(t, err)
+	address := testhelper.JSONOf(t, &workspace.Response.PostalAddress)
+	assert.JSONEq(t, `{"country":"GB","line1":"10 High Street","locality":"London","postalCode":"12345"}`, address)
+}
+
+func TestSiteSchedulesMarketingEmailWithAnOffPatternPostalCode(t *testing.T) {
+	env := testhelper.Setup(t)
+	lena := env.SiteActor(t, fixtures.LarkspurOwnerLenaEmail)
+	params := siteapi.SiteBroadcastsScheduleParams{WorkspaceID: eid(fixtures.LarkspurID), BroadcastID: eid(fixtures.BroadcastLarkspurDraftID)}
+	form := inAnHour(1)
+
+	scheduled, err := lena.SiteBroadcastsSchedule(t.Context(), form, params)
+
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.BroadcastSendStateScheduled, scheduled.SendState)
+	stored := env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastLarkspurDraftID)
+	assert.Equal(t, sendstate.Scheduled, stored.SendState)
+	assert.NotNil(t, stored.ScheduledAt)
+}
+
+// A change to the accepted region codes must not disarm a Workspace that already saved its address:
+// Oddregion stores a region its country's format would refuse now.
+func TestSiteRenamesAWorkspaceWithAStoredRegionTheFormatWouldNowRefuse(t *testing.T) {
+	env := testhelper.Setup(t)
+	owner := env.SiteActor(t, fixtures.OddregionOwnerEmail)
+	params := siteapi.SiteWorkspacesUpdateParams{WorkspaceID: eid(fixtures.OddregionID)}
+	form := &siteapi.SiteUpdateWorkspaceInput{Name: "Oddregion Renamed"}
+
+	renamed, err := owner.SiteWorkspacesUpdate(t.Context(), form, params)
+
+	require.NoError(t, err)
+	assert.Equal(t, "Oddregion Renamed", renamed.Workspace.Name)
+	assert.Equal(t, "XX", renamed.Workspace.PostalAddress.Value.Region)
+	stored := env.Unscoped.Workspace.GetX(t.Context(), fixtures.OddregionID)
+	assert.Equal(t, "Oddregion Renamed", stored.Name)
+	assert.Equal(t, new("XX"), stored.PostalRegion, "the address the form left out is kept")
+}
+
 func TestSiteSchedulesWithAStoredRegionTheFormatWouldNowRefuse(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OddregionOwnerEmail)
-	renamed, err := c.SiteWorkspacesUpdate(t.Context(), &siteapi.SiteUpdateWorkspaceInput{Name: "Oddregion Renamed"}, siteapi.SiteWorkspacesUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.OddregionID)})
-	require.NoError(t, err)
-	assert.Equal(t, "XX", renamed.Workspace.PostalAddress.Value.Region)
-	scheduled, err := c.SiteBroadcastsSchedule(t.Context(), &siteapi.SiteScheduleBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, int64(fixtures.BroadcastOddregionDraftID))), Schedule: testhelper.SiteMoment(time.Now().Add(time.Hour))}, siteapi.SiteBroadcastsScheduleParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.OddregionID), BroadcastID: idStr(fixtures.BroadcastOddregionDraftID)})
-	require.NoError(t, err)
-	assert.Equal(t, siteapi.BroadcastSendStateScheduled, scheduled.SendState)
-}
+	owner := env.SiteActor(t, fixtures.OddregionOwnerEmail)
+	params := siteapi.SiteBroadcastsScheduleParams{WorkspaceID: eid(fixtures.OddregionID), BroadcastID: eid(fixtures.BroadcastOddregionDraftID)}
+	form := inAnHour(1)
 
-func TestSiteSavesAnOffPatternPostalCodeAndSchedulesMarketingEmail(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	const address = `{"country":"GB","line1":"10 High Street","locality":"London","postalCode":"12345"}`
-	saved, err := savePostalAddressJSON(t, c, address)
-	require.NoError(t, err)
-	assert.NotEmpty(t, saved.Warnings["postalAddress.postalCode"])
-	read, err := c.SiteWorkspacesGet(t.Context(), siteapi.SiteWorkspacesGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-	require.NoError(t, err)
-	readJSON := testhelper.JSONOf(t, &read.PostalAddress)
-	assert.JSONEq(t, `{"country":"GB","line1":"10 High Street","line2":"","line3":"","sublocality":"","locality":"London","region":"","postalCode":"12345"}`, readJSON)
-	scheduled, err := c.SiteBroadcastsSchedule(t.Context(), &siteapi.SiteScheduleBroadcastInput{
-		Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, int64(fixtures.BroadcastDraftID))),
-		Schedule: testhelper.SiteMoment(time.Now().Add(time.Hour)),
-	}, siteapi.SiteBroadcastsScheduleParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), BroadcastID: idStr(fixtures.BroadcastDraftID)})
+	scheduled, err := owner.SiteBroadcastsSchedule(t.Context(), form, params)
+
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.BroadcastSendStateScheduled, scheduled.SendState)
+	stored := env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastOddregionDraftID)
+	assert.Equal(t, sendstate.Scheduled, stored.SendState)
+	assert.NotNil(t, stored.ScheduledAt)
 }

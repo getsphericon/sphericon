@@ -30,28 +30,22 @@ func providerRow(p siteapi.MailboxProvider, delivered, bounced, clicked siteapi.
 // lookup job has run, the Broadcast's report and the Workspace's deliverability over the last 7
 // days read the same rows: the complaint rate only on the Yahoo row, as the providers that report
 // complaints are Microsoft's consumer mail and the Yahoo family alone (ADR 0185).
-func TestSiteBroadcastReportAndDeliverabilitySplitTheSameRowsByMailboxProvider(t *testing.T) {
+
+// gothamExchangers answers for the domains Gotham's email went to, but for the one with no answer.
+func gothamExchangers() *testhelper.MailExchangers {
 	dns := testhelper.NewMailExchangers(map[string]string{
 		"hosted-by-google.test": "aspmx.l.google.com",
 		"hosted-by-yahoo.test":  "mta6.am0.yahoodns.net",
 	})
 	dns.Fail("not-looked-up.test")
-	env := testhelper.Setup(t, testhelper.WithMailResolver(dns))
-	c := env.SiteActor(t, fixtures.GothamOwnerGusEmail)
+	return dns
+}
 
-	env.LookUpMailboxProviders(t)
-	broadcast, err := c.SiteEmailBroadcastsGet(t.Context(), siteapi.SiteEmailBroadcastsGetParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GothamID), BroadcastID: testhelper.EID[siteapi.EntityID](fixtures.BroadcastGothamProviderMixID),
-	})
-	require.NoError(t, err)
-	deliverability, err := c.SiteAnalyticsDeliverability(t.Context(), siteapi.SiteAnalyticsDeliverabilityParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GothamID), Range: siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d),
-	})
-	require.NoError(t, err)
-
+// gothamProviders are the rows of Gotham's provider mix.
+func gothamProviders() []siteapi.MailboxProviderFigures {
 	silent := siteapi.NilRateTriple{Null: true}
 	reporting := siteapi.NewNilRateTriple(overNothing)
-	want := []siteapi.MailboxProviderFigures{
+	return []siteapi.MailboxProviderFigures{
 		providerRow(siteapi.MailboxProviderGmail, providerTriple(1, 2, 0.5), providerTriple(1, 2, 0.5), providerTriple(1, 1, 1), 0, silent),
 		providerRow(siteapi.MailboxProviderMicrosoftConsumer, overNothing, overNothing, overNothing, 0, reporting),
 		providerRow(siteapi.MailboxProviderMicrosoft365, overNothing, overNothing, overNothing, 0, silent),
@@ -65,6 +59,28 @@ func TestSiteBroadcastReportAndDeliverabilitySplitTheSameRowsByMailboxProvider(t
 			ComplaintRate: silent,
 		},
 	}
-	assert.Equal(t, want, broadcast.Stats.MailboxProviders)
-	assert.Equal(t, want, deliverability.MailboxProviders)
+}
+
+func TestSiteBroadcastReportSplitsItsEmailByMailboxProvider(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithMailResolver(gothamExchangers()))
+	env.LookUpMailboxProviders(t)
+	gus := env.SiteActor(t, fixtures.GothamOwnerGusEmail)
+	params := siteapi.SiteEmailBroadcastsGetParams{WorkspaceID: eid(fixtures.GothamID), BroadcastID: eid(fixtures.BroadcastGothamProviderMixID)}
+
+	broadcast, err := gus.SiteEmailBroadcastsGet(t.Context(), params)
+
+	require.NoError(t, err)
+	assert.Equal(t, gothamProviders(), broadcast.Stats.MailboxProviders)
+}
+
+func TestSiteDeliverabilitySplitsTheWorkspacesEmailByMailboxProvider(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithMailResolver(gothamExchangers()))
+	env.LookUpMailboxProviders(t)
+	gus := env.SiteActor(t, fixtures.GothamOwnerGusEmail)
+	params := siteapi.SiteAnalyticsDeliverabilityParams{WorkspaceID: eid(fixtures.GothamID), Range: siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d)}
+
+	deliverability, err := gus.SiteAnalyticsDeliverability(t.Context(), params)
+
+	require.NoError(t, err)
+	assert.Equal(t, gothamProviders(), deliverability.MailboxProviders)
 }

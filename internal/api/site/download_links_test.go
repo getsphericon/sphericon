@@ -6,10 +6,10 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/require"
 
-	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contactsexport"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/sitelinks"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -21,33 +21,30 @@ func follow(t *testing.T, env *testhelper.TestEnv, token, link string) *httptest
 	return env.Serve(req)
 }
 
-// The link of a CSV export is a route of the site: followed as it is, it downloads the file.
+// The address a download link names is a route of the site: followed as it is, in the session it is bound
+// to, it downloads the file. What the site hands out as the address is contact_csv_export_test.go's and
+// contact_imports_test.go's.
+
 func TestACsvExportLinkDownloadsTheFile(t *testing.T) {
 	env := testhelper.Setup(t)
-	token := env.SiteToken(t, fixtures.OwnerJohnEmail, nil)
-	owner := env.SiteWithToken(t, token)
-	link, err := owner.SiteContactCsvExportsCreate(t.Context(), &siteapi.SiteContactCsvExportInput{
-		Columns: []siteapi.ContactCsvColumn{siteapi.ContactCsvColumnEmail},
-	}, siteapi.SiteContactCsvExportsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-	require.NoError(t, err)
+	session := env.SiteToken(t, fixtures.OwnerJohnEmail, nil)
+	link := preparedCSVExport(t, env, fixtures.AcmeID, contactsexport.LinkInput{
+		Session: session, Columns: []contactsexport.Column{contactsexport.ColumnEmail},
+	})
 
-	res := follow(t, env, token, link.URL)
+	file := follow(t, env, session, sitelinks.ContactCsvExportsDownload(string(link.WorkspaceID), link.Token).String())
 
-	assert.Equal(t, http.StatusOK, res.Code, res.Body.String())
-	assert.Contains(t, res.Header().Get("Content-Disposition"), ".csv")
+	assert.Equal(t, http.StatusOK, file.Code, file.Body.String())
+	assert.Contains(t, file.Header().Get("Content-Disposition"), ".csv")
 }
 
-// The link of an import's report is a route of the site: followed as it is, it downloads the
-// refused rows.
 func TestAContactImportReportLinkDownloadsTheReport(t *testing.T) {
 	env := testhelper.Setup(t)
-	token := env.SiteToken(t, fixtures.OwnerJohnEmail, nil)
-	session := env.SiteWithToken(t, token)
-	link, err := session.SiteContactImportsCreateReportLink(t.Context(), siteapi.SiteContactImportsCreateReportLinkParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), ImportID: testhelper.EID[siteapi.EntityID](fixtures.ContactImportAcmeDoneID)})
-	require.NoError(t, err)
+	session := env.SiteToken(t, fixtures.OwnerJohnEmail, nil)
+	link := reportLinkOf(t, env, fixtures.AcmeID, fixtures.ContactImportAcmeDoneID, session)
 
-	res := follow(t, env, token, link.URL)
+	report := follow(t, env, session, sitelinks.ContactImportsReport(string(link.WorkspaceID), string(link.ImportID), link.Token).String())
 
-	assert.Equal(t, http.StatusOK, res.Code, res.Body.String())
-	assert.Contains(t, res.Header().Get("Content-Disposition"), "attachment")
+	assert.Equal(t, http.StatusOK, report.Code, report.Body.String())
+	assert.Contains(t, report.Header().Get("Content-Disposition"), "attachment")
 }

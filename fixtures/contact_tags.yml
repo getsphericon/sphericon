@@ -295,3 +295,6 @@
 - contact_id: 3400000
   tag_id: 3400002
   workspace_id: 3400000
+- workspace_id: 4202000
+  contact_id: 4202001
+  tag_id: 4202001

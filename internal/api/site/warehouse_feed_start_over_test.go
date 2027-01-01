@@ -1,7 +1,7 @@
 package site_test
 
 import (
-	"context"
+	"strconv"
 	"testing"
 	"time"
 
@@ -12,546 +12,318 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
-	"github.com/getsphericon/sphericon/ent/warehousefeedtable"
+	"github.com/getsphericon/sphericon/ent/analyticsremoval"
+	"github.com/getsphericon/sphericon/ent/event"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/domain/insights/warehousefeeds"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
-	"github.com/getsphericon/sphericon/internal/jobs"
+	"github.com/getsphericon/sphericon/internal/infra/postgres"
 	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
+	"github.com/getsphericon/sphericon/internal/vocabulary/syncrun"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 	"github.com/getsphericon/sphericon/internal/vocabulary/warehousefeedstate"
 )
 
-const (
-	// pastRetention is longer than removals are kept, and withinRetention shorter.
-	pastRetention   = 31 * 24 * time.Hour
-	withinRetention = 28 * 24 * time.Hour
-	// aheadOfAll is a transaction that no cluster of a test ever counts to.
-	aheadOfAll uint64 = 9_000_000_000_000_000
-)
+// A table that is loaded anew gets its history in a table beside the present one, which stays readable: every row
+// (the state again), then the removals written meanwhile (closing), then the swap.
 
-func (d *feedDriver) erase(contactID int64) {
-	d.t.Helper()
-	// test writes: the Erasure that has to reach the copy is the subject
-	err := testhelper.Module[*contacterasure.UseCase](d.env).Erase(d.t.Context(), d.scope(),
-		contacterasure.Identifier{ContactID: contactID}, contacterasure.Requester{Kind: contactevents.RequestedByAPIToken, ID: 1})
-	require.NoError(d.t, err)
-}
+func TestSiteWarehouseFeedsStartOverLoadsEveryTableAnew(t *testing.T) {
+	env := newFeedEnv(t)
+	faye := env.SiteActor(t, fixtures.FeedlabOwnerFayeEmail)
+	params := siteapi.SiteWarehouseFeedsStartOverParams(feedParams(fixtures.ConnectionFeedlabRestingID))
 
-// namesOf are what names the person in the clear.
-func (d *feedDriver) namesOf(contactID int64) []string {
-	d.t.Helper()
-	person, err := d.scope().Contact().Get(d.t.Context(), contactID)
-	require.NoError(d.t, err)
-	return lo.Compact([]string{string(lo.FromPtr(person.Email)), lo.FromPtr(person.Phone), lo.FromPtr(person.SubjectID)})
-}
+	started, err := faye.SiteWarehouseFeedsStartOver(t.Context(), params)
 
-// prune runs the daily pruning of the removals.
-func (d *feedDriver) prune() {
-	d.t.Helper()
-	d.env.EnqueueJob(d.t, jobs.PruneAnalyticsRemovalsArgs{})
-	d.env.PerformEnqueuedJobs(d.t, jobs.PruneAnalyticsRemovalsArgs{})
-}
-
-// startedOver is the Connection of a feed that a Member started over, with no load queued: step makes the calls.
-func (d *feedDriver) startedOver() siteapi.EntityID {
-	d.t.Helper()
-	connection := d.started()
-	d.do("start over", connection)
-	d.env.DeleteJobs(d.t, warehousefeeds.LoadArgs{})
-	return connection
-}
-
-// step makes the one call that is due for the Events.
-func (d *feedDriver) step(ctx context.Context) jobrun.Outcome {
-	d.t.Helper()
-	table, err := d.scope().WarehouseFeedTable().Query().
-		Where(warehousefeedtable.TableNameEQ(warehousefeedstate.Events)).Only(ctx)
-	require.NoError(d.t, err)
-	// test writes: one call of a load that starts over is the operation under test
-	return testhelper.Module[*warehousefeeds.Module](d.env).Load(ctx, d.scope(), table.ID)
-}
-
-// goesOn is a step that is answered and leaves another one to follow at once.
-func (d *feedDriver) goesOn() {
-	d.t.Helper()
-	out := d.step(d.t.Context())
-	require.NoError(d.t, out.Err)
-	require.True(d.t, out.Yield)
-}
-
-// assertFollowing fails unless every table of the feed is up to date and none is loaded anew.
-func (d *feedDriver) assertFollowing(connection siteapi.EntityID) {
-	d.t.Helper()
-	for _, name := range siteapi.SiteWarehouseFeedTableName("").AllValues() {
-		table := d.tableNamed(connection, name)
-		assert.Equal(d.t, siteapi.SiteWarehouseFeedLoadStateFollowing, table.State, name)
-		assert.True(d.t, table.StartOverReason.Null, name)
-		assert.True(d.t, table.Error.Null, name)
+	require.NoError(t, err)
+	assert.True(t, started.Feed.Value.Loading)
+	type state struct {
+		name   siteapi.SiteWarehouseFeedTableName
+		state  siteapi.SiteWarehouseFeedLoadState
+		reason siteapi.SiteWarehouseFeedStartOverReason
+		sent   siteapi.NilInt64
 	}
-}
-
-func TestSiteWarehouseFeedStartsOverAfterStandingStillForTooLong(t *testing.T) {
-	nothing := func(*feedDriver, siteapi.EntityID) {}
-	for name, tc := range map[string]struct {
-		hold, letGo func(d *feedDriver, connection siteapi.EntityID)
-	}{
-		"paused": {
-			hold:  func(d *feedDriver, connection siteapi.EntityID) { d.do("pause", connection) },
-			letGo: func(d *feedDriver, connection siteapi.EntityID) { d.do("resume", connection) },
-		},
-		"its Connection paused": {
-			hold: func(d *feedDriver, connection siteapi.EntityID) {
-				// test writes: the pause the feed stands still for is the case under test
-				_, err := d.owner.SiteConnectionsPause(d.t.Context(), siteapi.SiteConnectionsPauseParams{WorkspaceID: d.initech, ConnectionID: connection})
-				require.NoError(d.t, err)
-			},
-			letGo: func(d *feedDriver, connection siteapi.EntityID) {
-				// test writes: resuming after it is the case under test
-				_, err := d.owner.SiteConnectionsResume(d.t.Context(), siteapi.SiteConnectionsResumeParams{WorkspaceID: d.initech, ConnectionID: connection})
-				require.NoError(d.t, err)
-			},
-		},
-		"turned off": {
-			hold: func(d *feedDriver, connection siteapi.EntityID) { d.do("turn off", connection) },
-			letGo: func(d *feedDriver, connection siteapi.EntityID) {
-				_, err := turnOnFeed(d.t, d.owner, d.initech, connection)
-				require.NoError(d.t, err)
-			},
-		},
-		"failing": {
-			hold: func(d *feedDriver, _ siteapi.EntityID) {
-				d.away()
-				d.nextLoad()
-			},
-			letGo: func(d *feedDriver, _ siteapi.EntityID) { d.back() },
-		},
-		"held": {hold: nothing, letGo: nothing},
-	} {
-		t.Run(name, func(t *testing.T) {
-			d := newFeedDriver(t)
-			doomed := d.record(plain)
-			d.settle()
-			connection := d.started()
-			named := d.namesOf(fixtures.ContactErasableID)
-			tc.hold(d, connection)
-			d.erase(fixtures.ContactErasableID)
-			d.deleteEvent(doomed.ID)
-			d.settle()
-			d.clock.Advance(pastRetention)
-			d.prune()
-			tc.letGo(d, connection)
-			require.Contains(t, d.rows(), doomed.ID)
-
-			d.sweep(0)
-
-			d.assertInStep()
-			assert.NotContains(t, d.rows(), doomed.ID)
-			d.assertNobodyNamed(fixtures.ContactErasableID, named)
-			d.assertFollowing(connection)
-		})
-	}
-}
-
-func TestSiteWarehouseFeedGoesOnFromItsPositionAfterStandingStillForLess(t *testing.T) {
-	d := newFeedDriver(t)
-	connection := d.started()
-	d.record(plain)
-	d.settle()
-
-	d.clock.Advance(withinRetention)
-	d.prune()
-	d.sweep(0)
-
-	d.assertInStep()
-	d.assertFollowing(connection)
-	run, found := lo.First(d.runs(d.owner, connection))
-	require.True(t, found)
-	assert.EqualValues(t, 1, run.Counts.Processed, "only the Event added is sent")
-}
-
-func TestSiteWarehouseFeedSaysWhyItLoadsEverythingAgain(t *testing.T) {
-	d := newFeedDriver(t)
-	connection := d.started()
-	d.away()
-	d.clock.Advance(pastRetention)
-	upTo := d.table(connection).LastLoadedAt
-
-	d.sweep(0)
-
-	again := d.table(connection)
-	assert.Equal(t, siteapi.SiteWarehouseFeedLoadStateAgain, again.State)
-	assert.Equal(t, siteapi.SiteWarehouseFeedStartOverReasonStoodStill, again.StartOverReason.Value)
-	assert.Equal(t, upTo, again.LastLoadedAt, "reports show the state from before")
-	assert.Equal(t, siteapi.SyncRunErrorCodeServiceUnavailable, again.Error.Value)
-}
-
-// restamp gives the Event a stamp of another cluster, to which this one has yet to count.
-func (d *feedDriver) restamp(eventID int64) {
-	d.t.Helper()
-	d.env.StampEventWritten(d.t, eventID, aheadOfAll)
-}
-
-func TestSiteWarehouseFeedStartsOverAfterTheDatabaseWasRestored(t *testing.T) {
-	const another = 1
-	for name, restored := range map[string]func(update *ent.WarehouseFeedTableScopedUpdate){
-		"in a cluster that has counted past the position": func(update *ent.WarehouseFeedTableScopedUpdate) { update.SetCluster(another) },
-		"in a cluster that has counted less": func(update *ent.WarehouseFeedTableScopedUpdate) {
-			update.SetCluster(another).SetLoadedXid(aheadOfAll).SetRemovedXid(aheadOfAll).SetHistoryXid(aheadOfAll)
-		},
-		"to an earlier point": func(update *ent.WarehouseFeedTableScopedUpdate) {
-			update.SetLoadedXid(aheadOfAll).SetRemovedXid(aheadOfAll).SetHistoryXid(aheadOfAll)
-		},
-	} {
-		t.Run(name, func(t *testing.T) {
-			d := newFeedDriver(t)
-			old := d.record(func(create *ent.EventScopedCreate) { create.SetVisitorID("vis-moved") })
-			doomed := d.record(plain)
-			d.settle()
-			connection := d.started()
-			d.deleteEvent(doomed.ID)
-			d.settle()
-			d.restamp(old.ID)
-			// test writes: the positions that the restored database brought along are the case under test
-			update := d.scope().WarehouseFeedTable().Update().SetNextLoadAt(d.clock.Now())
-			restored(update)
-			require.NoError(t, update.Exec(t.Context()))
-
-			d.sweep(0)
-			d.assertInStep()
-			require.Contains(t, d.rows(), old.ID)
-			require.Zero(t, d.rows()[old.ID])
-			d.assertFollowing(connection)
-
-			// A change made here has a lower transaction than the row was written under there.
-			// test writes: the old Event attached to a person after the move is the subject
-			_, err := events.StitchVisitor(t.Context(), d.scope(), events.VisitorRef{VisitorID: "vis-moved"}, fixtures.ContactBystanderID)
-			require.NoError(t, err)
-			d.nextLoad()
-			assert.EqualValues(t, fixtures.ContactBystanderID, d.rows()[old.ID])
-			d.assertInStep()
-		})
-	}
-}
-
-// A server that does not name its cluster takes one sign of a move away, and nothing else.
-func TestSiteWarehouseFeedGoesOnWithoutTheIdentityOfTheCluster(t *testing.T) {
-	d := newFeedDriver(t)
-	connection := d.started()
-	// test writes: a table whose cluster was not known when it was last loaded is the subject
-	require.NoError(t, d.scope().WarehouseFeedTable().Update().SetCluster(0).Exec(t.Context()))
-	d.record(plain)
-	d.nextLoad()
-
-	d.assertInStep()
-	d.assertFollowing(connection)
-	run, found := lo.First(d.runs(d.owner, connection))
-	require.True(t, found)
-	assert.EqualValues(t, 1, run.Counts.Processed)
-}
-
-// A feed turned on after the move has the old rows too, at once.
-func TestSiteWarehouseFeedFirstLoadTakesRowsOfAnotherCluster(t *testing.T) {
-	d := newFeedDriver(t)
-	old := d.record(plain)
-	d.restamp(old.ID)
-
-	d.started()
-
-	assert.Contains(t, d.rows(), old.ID)
-	d.assertInStep()
-}
-
-func TestSiteWarehouseFeedKeepsTheOldTableReadableUntilTheSwap(t *testing.T) {
-	d := newFeedDriver(t)
-	connection := d.startedOver()
-	before := d.rows()
-	named := d.namesOf(fixtures.ContactErasableID)
-
-	d.goesOn() // every row goes into the table beside
-	during := d.record(plain)
-	d.erase(fixtures.ContactErasableID)
-	d.settle()
-	assert.Equal(t, before, d.rows())
-	d.goesOn() // the removals written meanwhile close it
-	assert.Equal(t, before, d.rows())
-	table := d.table(connection)
-	assert.Equal(t, siteapi.SiteWarehouseFeedLoadStateAgain, table.State)
-	assert.Equal(t, siteapi.SiteWarehouseFeedStartOverReasonByHand, table.StartOverReason.Value)
-
-	d.goesOn() // the swap
-	assert.NotContains(t, lo.Values(d.rows()), int64(fixtures.ContactErasableID), "nobody erased during the load is swapped in")
-	assert.NotContains(t, d.database().Tables(), "events__new")
-
-	after := d.namesOf(fixtures.ContactBystanderID)
-	d.erase(fixtures.ContactBystanderID)
-	d.nextLoad()
-	d.assertInStep()
-	assert.Contains(t, d.rows(), during.ID)
-	d.assertNobodyNamed(fixtures.ContactErasableID, named)
-	d.assertNobodyNamed(fixtures.ContactBystanderID, after)
-	d.assertFollowing(connection)
-}
-
-func TestSiteWarehouseFeedSaysHowManyRowsWentSoFar(t *testing.T) {
-	d := newFeedDriver(t)
-	connection := d.startedOver()
-	assert.Equal(t, siteapi.NewNilInt64(0), d.table(connection).RowsSent)
-
-	d.goesOn()
-	latest, _ := lo.First(d.runs(d.owner, connection))
-	require.Positive(t, latest.Counts.Processed)
-	assert.Equal(t, siteapi.NewNilInt64(latest.Counts.Processed), d.table(connection).RowsSent)
-
-	d.away()
-	require.NoError(t, d.step(t.Context()).Err)
-	d.back()
-	d.clock.Advance(5 * time.Minute)
-	d.goesOn()
-	assert.Equal(t, siteapi.NewNilInt64(latest.Counts.Processed), d.table(connection).RowsSent, "a failure takes back nothing that went")
-
-	d.goesOn()
-	assert.True(t, d.table(connection).RowsSent.Null, "the new table is in place")
-}
-
-func TestSiteWarehouseFeedCountsFromZeroWhenItStartsOverDuringALoad(t *testing.T) {
-	d := newFeedDriver(t)
-	connection := d.startedOver()
-	d.goesOn()
-	require.Positive(t, d.table(connection).RowsSent.Value)
-
-	d.do("start over", connection)
-	assert.Equal(t, siteapi.NewNilInt64(0), d.table(connection).RowsSent)
-	latest, _ := lo.First(d.runs(d.owner, connection))
-	assert.Equal(t, siteapi.SyncRunStateStopped, latest.RunState)
-}
-
-func TestSiteWarehouseFeedDoesNotMissAnEventCommittedBehindALoadAnew(t *testing.T) {
-	d := newFeedDriver(t)
-	d.startedOver()
-	var late int64
-	release := d.env.HoldOpen(t, d.scope(), func(ts *ent.Scoped) error {
-		// test writes: an Event whose transaction the test holds open
-		e, err := ts.Event().Create().SetAction("page.viewed").Save(t.Context())
-		late = e.ID
-		return err
+	tables := lo.Map(started.Feed.Value.Tables, func(table siteapi.SiteWarehouseFeedTable, _ int) state {
+		return state{table.Name, table.State, table.StartOverReason.Value, table.RowsSent}
 	})
-	after := d.record(plain)
-
-	d.goesOn()
-	release()
-	d.goesOn()
-	d.goesOn()
-	assert.Contains(t, d.rows(), after.ID)
-	assert.NotContains(t, d.rows(), late)
-
-	d.nextLoad()
-	assert.Contains(t, d.rows(), late)
-	d.assertInStep()
+	const again, byHand = siteapi.SiteWarehouseFeedLoadStateAgain, siteapi.SiteWarehouseFeedStartOverReasonByHand
+	assert.Equal(t, []state{
+		{siteapi.SiteWarehouseFeedTableNameEvents, again, byHand, siteapi.NewNilInt64(0)},
+		{siteapi.SiteWarehouseFeedTableNameContacts, again, byHand, siteapi.NewNilInt64(0)},
+	}, tables)
+	rows := env.feedTables(t, fixtures.WarehouseFeedFeedlabRestingID)
+	stored := lo.Map(rows, func(row *ent.WarehouseFeedTable, _ int) string {
+		return string(row.LoadState) + " " + string(lo.FromPtr(row.StartOverReason))
+	})
+	anew := string(warehousefeedstate.LoadAgain) + " " + string(warehousefeedstate.ByHand)
+	assert.Equal(t, []string{anew, anew}, stored)
+	queued := env.feedLoadsQueued(t)
+	assert.ElementsMatch(t, []int64{
+		fixtures.WarehouseFeedTableFeedlabRestingEventsID, fixtures.WarehouseFeedTableFeedlabRestingContactsID,
+	}, queued)
+	recorded := auditTargetIDs(env.AuditEntries(t, fixtures.FeedlabID, auditaction.WarehouseFeedStartOver))
+	assert.Equal(t, []string{strconv.FormatInt(fixtures.WarehouseFeedFeedlabRestingID, 10)}, recorded, "the feed, not its Connection")
 }
 
-func TestSiteWarehouseFeedGoesOnWithALoadAnewAfterAProcessStopped(t *testing.T) {
-	d := newFeedDriver(t)
-	connection := d.startedOver()
-	before := d.rows()
-	ctx, stop := context.WithCancel(t.Context())
-	defer stop()
-	d.warehouse.stop, d.warehouse.stopAfter = stop, 2
-	out := d.step(ctx)
-	require.ErrorIs(t, out.Err, context.Canceled)
-	added := d.record(plain)
-	d.settle()
+// The fixture's load anew has sent rows, and its run is under way.
+func TestSiteWarehouseFeedsStartOverDuringALoadAnewCountsFromZero(t *testing.T) {
+	env := newFeedEnv(t)
+	faye := env.SiteActor(t, fixtures.FeedlabOwnerFayeEmail)
+	params := siteapi.SiteWarehouseFeedsStartOverParams(feedParams(fixtures.ConnectionFeedlabFillingID))
 
-	d.sweep(integrations.MaxCallDuration)
-	assert.Equal(t, before, d.rows(), "nothing is swapped in while the lost call may still write")
+	started, err := faye.SiteWarehouseFeedsStartOver(t.Context(), params)
 
-	d.sweep(5 * time.Minute)
-	d.assertInStep()
-	assert.Contains(t, d.rows(), added.ID)
-	d.assertFollowing(connection)
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.NewNilInt64(0), started.Feed.Value.Tables[0].RowsSent)
+	runs := env.feedRuns(t, fixtures.ConnectionFeedlabFillingID)
+	last := runs[len(runs)-1]
+	assert.Equal(t, syncrun.Stopped, last.RunState)
 }
 
-func TestSiteWarehouseFeedAsksForASwapAgainWhoseAnswerWasLost(t *testing.T) {
-	d := newFeedDriver(t)
-	connection := d.startedOver()
-	d.goesOn()
-	d.goesOn()
-	d.database().LoseAnswer("events")
-	out := d.step(t.Context())
-	require.NoError(t, out.Err)
-	require.Equal(t, siteapi.SyncRunErrorCodeServiceUnavailable, d.table(connection).Error.Value)
+func TestSiteWarehouseFeedsStartOverTriesAgainWhatStopped(t *testing.T) {
+	env := newFeedEnv(t)
+	faye := env.SiteActor(t, fixtures.FeedlabOwnerFayeEmail)
+	params := siteapi.SiteWarehouseFeedsStartOverParams(feedParams(fixtures.ConnectionFeedlabStoppedID))
 
-	d.sweep(integrations.MaxCallDuration + 5*time.Minute)
+	started, err := faye.SiteWarehouseFeedsStartOver(t.Context(), params)
 
-	d.assertInStep()
-	d.assertFollowing(connection)
-	run, found := lo.First(d.runs(d.owner, connection))
-	require.True(t, found)
-	assert.Zero(t, run.Counts.Processed, "the history is not sent once more")
+	require.NoError(t, err)
+	table := started.Feed.Value.Tables[0]
+	assert.Equal(t, siteapi.SiteWarehouseFeedLoadStateAgain, table.State)
+	assert.True(t, table.StoppedAt.Null)
+	assert.True(t, table.Error.Null)
+	assert.WithinDuration(t, env.FixturesNow(), time.Time(table.NextLoadAt.Value), time.Second)
+	stored := env.feedTable(t, fixtures.WarehouseFeedTableFeedlabStoppedEventsID)
+	assert.Equal(t, warehousefeedstate.LoadAgain, stored.LoadState)
+	assert.Nil(t, stored.StoppedAt)
+	assert.Nil(t, stored.ErrorCode)
 }
 
-func TestSiteWarehouseFeedBeginsAgainWhenTheNewTableIsGone(t *testing.T) {
-	for name, steps := range map[string]int{"before the last part": 1, "before the swap": 2} {
+// A feed that stood still for longer than removals are kept lacks some of them, and a restored database has positions
+// of its own. Reports show the state from before until the swap.
+func TestWarehouseFeedLoadStartsOverWhereItCannotGoOn(t *testing.T) {
+	const old = 77
+	for name, tc := range map[string]struct {
+		connection, table int64
+		reason            warehousefeedstate.StartOverReason
+	}{
+		"after it stood still for too long": {
+			fixtures.ConnectionFeedlabStaleID, fixtures.WarehouseFeedTableFeedlabStaleEventsID, warehousefeedstate.StoodStill,
+		},
+		"in a cluster that has counted past the position": {
+			fixtures.ConnectionFeedlabMovedID, fixtures.WarehouseFeedTableFeedlabMovedEventsID, warehousefeedstate.DatabaseMoved,
+		},
+		"in a cluster that has counted less": {
+			fixtures.ConnectionFeedlabMovedAheadID, fixtures.WarehouseFeedTableFeedlabMovedAheadEventsID, warehousefeedstate.DatabaseMoved,
+		},
+		"in a database restored to an earlier point": {
+			fixtures.ConnectionFeedlabAheadID, fixtures.WarehouseFeedTableFeedlabAheadEventsID, warehousefeedstate.DatabaseMoved,
+		},
+		"as a Member asked": {
+			fixtures.ConnectionFeedlabAskedID, fixtures.WarehouseFeedTableFeedlabAskedEventsID, warehousefeedstate.ByHand,
+		},
+	} {
 		t.Run(name, func(t *testing.T) {
-			d := newFeedDriver(t)
-			connection := d.startedOver()
-			before := d.rows()
-			for range steps {
-				d.goesOn()
-			}
-			d.database().Drop("events__new")
-			out := d.step(t.Context())
-			require.NoError(t, out.Err)
-			assert.Equal(t, before, d.rows(), "a table that is not full is never swapped in")
-			require.Equal(t, siteapi.SyncRunErrorCodeRequestRefused, d.table(connection).Error.Value)
+			env := newFeedEnv(t)
+			env.gives(t, tc.connection, warehousefeedstate.Events, fedEvent(old, 0))
+			before := env.feedTable(t, tc.table)
 
-			d.sweep(5 * time.Minute)
-			d.assertInStep()
-			d.assertFollowing(connection)
+			out := env.load(t.Context(), tc.table)
+
+			assert.Equal(t, jobrun.Outcome{Yield: true}, out)
+			database := env.database(t, tc.connection)
+			present, beside := lo.Keys(fedRows(database, "events")), lo.Keys(fedRows(database, "events__new"))
+			assert.Equal(t, []int64{old}, present)
+			assert.ElementsMatch(t, []int64{fixtures.EventFeedlabOldID, fixtures.EventFeedlabNewID, fixtures.EventFeedlabMovedID}, beside)
+			table := env.feedTable(t, tc.table)
+			assert.Equal(t, warehousefeedstate.LoadClosing, table.LoadState)
+			assert.Equal(t, tc.reason, lo.FromPtr(table.StartOverReason))
+			assert.Equal(t, before.LastLoadedAt, table.LastLoadedAt, "reports show the state from before")
+		})
+	}
+}
+
+// A removal is kept for thirty days, and a server that did not name its cluster before takes one sign of a move away
+// and nothing else: the fixture knows no cluster.
+func TestWarehouseFeedLoadGoesOnFromItsPositionAfterStandingStillForLess(t *testing.T) {
+	env := newFeedEnv(t)
+	env.gives(t, fixtures.ConnectionFeedlabRecentID, warehousefeedstate.Events, fedEvent(fixtures.EventFeedlabOldID, 0), fedEvent(feedlabGoneID, 0))
+
+	out := env.load(t.Context(), fixtures.WarehouseFeedTableFeedlabRecentEventsID)
+
+	assert.Equal(t, jobrun.Outcome{}, out)
+	rows := lo.Keys(fedRows(env.database(t, fixtures.ConnectionFeedlabRecentID), "events"))
+	assert.ElementsMatch(t, []int64{fixtures.EventFeedlabOldID, fixtures.EventFeedlabNewID}, rows)
+	table := env.feedTable(t, fixtures.WarehouseFeedTableFeedlabRecentEventsID)
+	assert.Equal(t, warehousefeedstate.LoadFollowing, table.LoadState)
+	cluster, err := postgres.Cluster(t.Context(), env.Unscoped)
+	require.NoError(t, err)
+	assert.Equal(t, cluster, table.Cluster, "the cluster is known from now on")
+}
+
+// The part before sent the rows up to 100. What is sent of the history goes on from there.
+func TestWarehouseFeedLoadAnewGoesOnWithTheNextPart(t *testing.T) {
+	env := newFeedEnv(t)
+	env.fills(t, fixtures.ConnectionFeedlabFillingID, warehousefeedstate.Events, &v1.WarehouseReload{Name: feedReload, First: true},
+		fedEvent(fixtures.EventFeedlabOldID, 0), fedEvent(feedlabGoneID, 0))
+
+	out := env.load(t.Context(), fixtures.WarehouseFeedTableFeedlabFillingEventsID)
+
+	assert.Equal(t, jobrun.Outcome{Yield: true}, out)
+	beside := lo.Keys(fedRows(env.database(t, fixtures.ConnectionFeedlabFillingID), "events__new"))
+	assert.ElementsMatch(t, []int64{fixtures.EventFeedlabOldID, fixtures.EventFeedlabNewID, fixtures.EventFeedlabMovedID}, beside)
+	state := env.feedTable(t, fixtures.WarehouseFeedTableFeedlabFillingEventsID).LoadState
+	assert.Equal(t, warehousefeedstate.LoadClosing, state)
+	runs := env.feedRuns(t, fixtures.ConnectionFeedlabFillingID)
+	assert.Equal(t, int64(3), runs[len(runs)-1].Processed, "one row before and two now")
+}
+
+// Nobody who was erased while the history went is swapped in.
+func TestWarehouseFeedLoadAnewClosesWithTheRemovalsWrittenMeanwhile(t *testing.T) {
+	env := newFeedEnv(t)
+	env.fills(t, fixtures.ConnectionFeedlabClosingID, warehousefeedstate.Events, &v1.WarehouseReload{Name: feedReload, First: true},
+		fedEvent(fixtures.EventFeedlabOldID, 0), fedEvent(feedlabGoneID, 0), fedEvent(feedlabOfAnErasedID, feedlabErasedContactID))
+
+	out := env.load(t.Context(), fixtures.WarehouseFeedTableFeedlabClosingEventsID)
+
+	assert.Equal(t, jobrun.Outcome{Yield: true}, out)
+	beside := lo.Keys(fedRows(env.database(t, fixtures.ConnectionFeedlabClosingID), "events__new"))
+	assert.Equal(t, []int64{fixtures.EventFeedlabOldID}, beside)
+	state := env.feedTable(t, fixtures.WarehouseFeedTableFeedlabClosingEventsID).LoadState
+	assert.Equal(t, warehousefeedstate.LoadSwapping, state)
+}
+
+// The swap puts the views over the new table, one that was dropped too, and leaves no table beside.
+func TestWarehouseFeedLoadAnewEndsWithTheSwap(t *testing.T) {
+	env := newFeedEnv(t)
+	env.gives(t, fixtures.ConnectionFeedlabSwappingID, warehousefeedstate.Events, fedEvent(feedlabGoneID, 0))
+	env.fills(t, fixtures.ConnectionFeedlabSwappingID, warehousefeedstate.Events,
+		&v1.WarehouseReload{Name: feedReload, First: true, Last: true}, fedEvent(fixtures.EventFeedlabOldID, 0))
+
+	out := env.load(t.Context(), fixtures.WarehouseFeedTableFeedlabSwappingEventsID)
+
+	assert.Equal(t, jobrun.Outcome{Yield: true}, out, "what was written since the load anew began is read once more")
+	database := env.database(t, fixtures.ConnectionFeedlabSwappingID)
+	rows := lo.Keys(fedRows(database, "events"))
+	assert.Equal(t, []int64{fixtures.EventFeedlabOldID}, rows)
+	made := database.Tables()
+	assert.ElementsMatch(t, append(feedViewNames(), "events"), made)
+	table := env.feedTable(t, fixtures.WarehouseFeedTableFeedlabSwappingEventsID)
+	assert.Equal(t, warehousefeedstate.LoadFollowing, table.LoadState)
+	assert.Nil(t, table.StartOverReason)
+	assert.Empty(t, table.Reload)
+	assert.Equal(t, uint64(100), table.LoadedXid, "the next call reads from where the load anew began")
+}
+
+func TestWarehouseFeedLoadAsksForASwapAgainWhoseAnswerWasLost(t *testing.T) {
+	env := newFeedEnv(t)
+	env.fills(t, fixtures.ConnectionFeedlabSwappingID, warehousefeedstate.Events,
+		&v1.WarehouseReload{Name: feedReload, First: true, Last: true}, fedEvent(fixtures.EventFeedlabOldID, 0))
+	env.database(t, fixtures.ConnectionFeedlabSwappingID).LoseAnswer("events")
+	// test writes: the swap whose answer was lost and the one asked for after it are the rule together
+	lost := env.load(t.Context(), fixtures.WarehouseFeedTableFeedlabSwappingEventsID)
+	require.NoError(t, lost.Err)
+	failed := env.feedTable(t, fixtures.WarehouseFeedTableFeedlabSwappingEventsID).ErrorCode
+	require.Equal(t, syncrun.ServiceUnavailable, lo.FromPtr(failed))
+	env.clock.Advance(integrations.MaxCallDuration + 5*time.Minute)
+
+	again := env.load(t.Context(), fixtures.WarehouseFeedTableFeedlabSwappingEventsID)
+
+	require.NoError(t, again.Err)
+	rows := lo.Keys(fedRows(env.database(t, fixtures.ConnectionFeedlabSwappingID), "events"))
+	assert.Equal(t, []int64{fixtures.EventFeedlabOldID}, rows)
+	table := env.feedTable(t, fixtures.WarehouseFeedTableFeedlabSwappingEventsID)
+	assert.Equal(t, warehousefeedstate.LoadFollowing, table.LoadState)
+	assert.Nil(t, table.ErrorCode)
+	sent := lo.SumBy(env.feedRuns(t, fixtures.ConnectionFeedlabSwappingID), func(run *ent.ConnectionSyncRun) int64 { return run.Processed })
+	assert.Equal(t, int64(0), sent, "the history is not sent once more")
+}
+
+// A table that is not full is never swapped in: the next call begins the load anew again, under another name.
+func TestWarehouseFeedLoadAnewBeginsAgainWhenTheNewTableIsGone(t *testing.T) {
+	for name, tc := range map[string]struct{ connection, table int64 }{
+		"before the last part": {fixtures.ConnectionFeedlabClosingID, fixtures.WarehouseFeedTableFeedlabClosingEventsID},
+		"before the swap":      {fixtures.ConnectionFeedlabSwappingID, fixtures.WarehouseFeedTableFeedlabSwappingEventsID},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := newFeedEnv(t)
+			env.gives(t, tc.connection, warehousefeedstate.Events, fedEvent(fixtures.EventFeedlabOldID, 0))
+
+			out := env.load(t.Context(), tc.table)
+
+			assert.Equal(t, jobrun.Outcome{}, out)
+			present := lo.Keys(fedRows(env.database(t, tc.connection), "events"))
+			assert.Equal(t, []int64{fixtures.EventFeedlabOldID}, present)
+			table := env.feedTable(t, tc.table)
+			assert.Equal(t, syncrun.RequestRefused, lo.FromPtr(table.ErrorCode))
+			assert.Nil(t, table.StoppedAt)
+			assert.Empty(t, table.Reload)
+			assert.WithinDuration(t, env.clock.Now().Add(5*time.Minute), table.NextLoadAt, time.Second)
 		})
 	}
 }
 
 // A load anew that itself stood still for longer than removals are kept lacks some of them.
-func TestSiteWarehouseFeedBeginsALoadAnewAgainThatStoodStill(t *testing.T) {
-	d := newFeedDriver(t)
-	connection := d.startedOver()
-	named := d.namesOf(fixtures.ContactErasableID)
-	d.goesOn()
-	d.goesOn()
-	d.erase(fixtures.ContactErasableID)
-	d.settle()
-	d.clock.Advance(pastRetention)
-	d.prune()
+func TestWarehouseFeedLoadAnewThatStoodStillBeginsAgain(t *testing.T) {
+	env := newFeedEnv(t)
+	env.fills(t, fixtures.ConnectionFeedlabStaleAnewID, warehousefeedstate.Events,
+		&v1.WarehouseReload{Name: feedReload, First: true}, fedEvent(feedlabOfAnErasedID, feedlabErasedContactID))
 
-	d.sweep(0)
+	out := env.load(t.Context(), fixtures.WarehouseFeedTableFeedlabStaleAnewEventsID)
 
-	d.assertInStep()
-	d.assertNobodyNamed(fixtures.ContactErasableID, named)
-	d.assertFollowing(connection)
+	assert.Equal(t, jobrun.Outcome{Yield: true}, out)
+	beside := lo.Keys(fedRows(env.database(t, fixtures.ConnectionFeedlabStaleAnewID), "events__new"))
+	assert.ElementsMatch(t, []int64{fixtures.EventFeedlabOldID, fixtures.EventFeedlabNewID, fixtures.EventFeedlabMovedID}, beside)
+	table := env.feedTable(t, fixtures.WarehouseFeedTableFeedlabStaleAnewEventsID)
+	assert.Equal(t, warehousefeedstate.LoadClosing, table.LoadState)
+	assert.Equal(t, warehousefeedstate.StoodStill, lo.FromPtr(table.StartOverReason))
 }
 
-// The table that stands took no removal since the load anew began, so turning on goes on with that load and
-// never in the table itself.
-func TestSiteWarehouseFeedTurnedOffDuringALoadAnewBeginsItAgain(t *testing.T) {
-	d := newFeedDriver(t)
-	doomed := d.record(plain)
-	d.settle()
-	connection := d.startedOver()
-	d.goesOn()
-	d.deleteEvent(doomed.ID)
-	d.settle()
-	d.goesOn()
-	d.do("turn off", connection)
+// The passes of a load anew are the rule here: who is erased after the rows went is in no table once it is swapped in,
+// and an Event committed behind the place the load had reached comes with the call after the swap.
+func TestWarehouseFeedLoadAnewMissesNothingWrittenWhileItRuns(t *testing.T) {
+	const table = fixtures.WarehouseFeedTableFeedlabAskedEventsID
+	env := newFeedEnv(t, testhelper.Committed())
+	env.gives(t, fixtures.ConnectionFeedlabAskedID, warehousefeedstate.Events, fedEvent(fixtures.EventFeedlabOldID, fixtures.ContactFeedlabTheoID))
+	feedlab := env.DB.Scoped(fixtures.FeedlabID)
+	var late int64
+	release := env.HoldOpen(t, feedlab, func(ts *ent.Scoped) error {
+		// test writes: an Event whose transaction the test holds open, which no row can be (a state no row can hold)
+		e, err := ts.Event().Create().SetAction("page.viewed").Save(t.Context())
+		late = lo.FromPtr(e).ID
+		return err
+	})
+	database := env.database(t, fixtures.ConnectionFeedlabAskedID)
 
-	_, err := turnOnFeed(t, d.owner, d.initech, connection)
+	// test writes: the calls of one load anew, and what is written between them, are the rule (earlier writes that are
+	// part of the rule)
+	rows := env.load(t.Context(), table)
+	require.Equal(t, jobrun.Outcome{Yield: true}, rows)
+	release()
+	// test writes: the Erasure between two calls is part of the rule
+	err := testhelper.Module[*contacterasure.UseCase](env.TestEnv).Erase(t.Context(), feedlab,
+		contacterasure.Identifier{ContactID: fixtures.ContactFeedlabTheoID}, contacterasure.Requester{Kind: contactevents.RequestedByAPIToken, ID: 1})
 	require.NoError(t, err)
-	assert.Equal(t, siteapi.SiteWarehouseFeedLoadStateAgain, d.table(connection).State)
-	d.work()
-
-	assert.NotContains(t, d.rows(), doomed.ID)
-	d.assertInStep()
-	d.assertFollowing(connection)
-}
-
-func TestSiteWarehouseFeedMakesADroppedTableAgainByHand(t *testing.T) {
-	d := newFeedDriver(t)
-	connection := d.started()
-	d.database().Drop("events")
-
-	for _, table := range d.do("start over", connection).Value.Tables {
-		assert.Equal(t, siteapi.SiteWarehouseFeedLoadStateAgain, table.State, table.Name)
-		assert.Equal(t, siteapi.SiteWarehouseFeedStartOverReasonByHand, table.StartOverReason.Value, table.Name)
-	}
-	d.work()
-
-	d.assertInStep()
-	d.assertFollowing(connection)
-}
-
-func TestSiteWarehouseFeedStartsOverWithItsViewsAndItsNames(t *testing.T) {
-	d := newFeedDriver(t)
-	connection := d.started()
-	standing := d.database().Tables()
-	clicked := viewName(systemevent.MessageClicked)
-	clicks, broadcasts, automations := d.rowsByID(clicked), d.named("broadcasts"), d.named("automations")
-	require.NotEmpty(t, clicks)
-	d.database().Drop("events")
-	d.database().Drop(clicked)
-	require.NotEmpty(t, broadcasts)
-	// test writes: the Broadcast renamed before the load is what the new table must say
-	require.NoError(t, d.scope().Broadcast().UpdateOneID(fixtures.BroadcastInitechID).SetName("Renamed newsletter").Exec(t.Context()))
-	broadcasts[fixtures.BroadcastInitechID] = "Renamed newsletter"
-
-	d.do("start over", connection)
-	d.work()
-
-	assert.Equal(t, standing, d.database().Tables())
-	assert.Equal(t, clicks, d.rowsByID(clicked))
-	assert.Equal(t, broadcasts, d.named("broadcasts"))
-	assert.Equal(t, automations, d.named("automations"))
-	d.assertInStep()
-	d.assertFollowing(connection)
-}
-
-func TestSiteWarehouseFeedStartedOverDuringALoadLeavesItsAnswerAside(t *testing.T) {
-	d := newFeedDriver(t)
-	connection := d.started()
-	d.record(plain)
-	d.settle()
-	d.do("load now", connection)
-
-	out := d.loadDuring(func() { d.do("start over", connection) })
-	require.NoError(t, out.Err)
-	assert.Equal(t, siteapi.SiteWarehouseFeedLoadStateAgain, d.table(connection).State)
-
-	d.sweep(integrations.MaxCallDuration + 5*time.Minute)
-	d.assertInStep()
-	d.assertFollowing(connection)
-}
-
-func TestSiteWarehouseFeedStartedOverIsTriedAgainAfterItStopped(t *testing.T) {
-	d := newFeedDriver(t)
-	connection := d.started()
-	d.database().Fail("events", issueOf(v1.IssueKind_ISSUE_KIND_PERMISSION_DENIED))
-	d.record(plain)
-	d.nextLoad()
-	require.False(t, d.table(connection).StoppedAt.Null)
-	d.back()
-
-	d.do("start over", connection)
-	d.work()
-
-	d.assertInStep()
-	d.assertFollowing(connection)
-}
-
-func TestSiteWarehouseFeedIsNotStartedOverWhilePaused(t *testing.T) {
-	d := newFeedDriver(t)
-	connection := d.started()
-	d.do("pause", connection)
-
-	assert.Contains(t, d.refused("start over", connection), "paused")
-	d.assertFollowing(connection)
-}
-
-func TestSiteWarehouseFeedIsNotStartedOverWhileItsConnectionTakesNoCalls(t *testing.T) {
-	d := newFeedDriver(t)
-	connection := d.started()
-	account, err := d.scope().WarehouseFeed().Query().QueryConnection().Only(t.Context())
+	erasure, err := env.Unscoped.AnalyticsRemoval.Query().Where(analyticsremoval.SubjectID(fixtures.ContactFeedlabTheoID)).Only(t.Context())
 	require.NoError(t, err)
-	// test writes: credentials the Provider refused, which no fixture's Connection of a database has
-	err = d.scope().ConnectionProviderState().Update().
-		Where(connectionproviderstate.ConnectionID(account.ID)).SetProviderRefusedAt(d.clock.Now()).Exec(t.Context())
+	erased, err := feedlab.Event().Query().Where(event.Action(systemevent.ContactErased)).OnlyID(t.Context())
 	require.NoError(t, err)
+	env.pastHorizon(t, erasure.WrittenXid)
+	removals := env.load(t.Context(), table)
+	require.Equal(t, jobrun.Outcome{Yield: true}, removals)
+	readable := fedColumn(database, "events", "contact_id")
+	assert.Equal(t, map[int64]any{fixtures.EventFeedlabOldID: int64(fixtures.ContactFeedlabTheoID)}, readable, "the old table until the swap")
+	swap := env.load(t.Context(), table)
+	require.Equal(t, jobrun.Outcome{Yield: true}, swap)
+	swapped := fedColumn(database, "events", "contact_id")
+	assert.Equal(t, map[int64]any{fixtures.EventFeedlabNewID: int64(fixtures.ContactFeedlabNoraID), fixtures.EventFeedlabMovedID: nil}, swapped)
+	after := env.load(t.Context(), table)
 
-	for _, name := range []string{"load now", "start over"} {
-		assert.Contains(t, d.refused(name, connection), "correct its settings", name)
-	}
-	d.assertFollowing(connection)
+	assert.Equal(t, jobrun.Outcome{}, after)
+	left := fedColumn(database, "events", "contact_id")
+	assert.Equal(t, map[int64]any{
+		fixtures.EventFeedlabNewID: int64(fixtures.ContactFeedlabNoraID), fixtures.EventFeedlabMovedID: nil, late: nil, erased: nil,
+	}, left, "the Erasure is told without the person")
 }

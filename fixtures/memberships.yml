@@ -2706,3 +2706,201 @@
   role: owner
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+- id: 4400000 # fixture: QuillOwnerQuinnMembership
+  source: creator
+  user_id: 4400000
+  workspace_id: 4400000
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4400100 # fixture: GableOwnerGraceMembership
+  source: creator
+  user_id: 4400100
+  workspace_id: 4400100
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4400200 # fixture: LarkspurOwnerLenaMembership
+  source: creator
+  user_id: 4400200
+  workspace_id: 4400200
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4400502 # fixture: TansyOwnerToshiMembership
+  source: creator
+  user_id: 4400502
+  workspace_id: 4400502
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4400700 # fixture: SableOwnerSofiaMembership
+  source: creator
+  user_id: 4400700
+  workspace_id: 4400700
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4400501 # fixture: MarlowOwnerMaxMembership
+  source: creator
+  user_id: 4400501
+  workspace_id: 4400501
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4200100
+  source: creator
+  user_id: 4200100
+  workspace_id: 4200100
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4200200
+  source: creator
+  user_id: 4200100
+  workspace_id: 4200200
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4200300
+  source: creator
+  user_id: 4200100
+  workspace_id: 4200300
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4200400
+  source: creator
+  user_id: 4200100
+  workspace_id: 4200400
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4200500
+  source: creator
+  user_id: 4200500
+  workspace_id: 4200500
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4200501
+  source: creator
+  user_id: 4200501
+  workspace_id: 4200500
+  role: admin
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4200502
+  source: creator
+  user_id: 4200502
+  workspace_id: 4200500
+  role: member
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4200600
+  source: creator
+  user_id: 4200500
+  workspace_id: 4200600
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4200700
+  source: creator
+  user_id: 4200500
+  workspace_id: 4200700
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4201000
+  source: creator
+  user_id: 4201000
+  workspace_id: 4201000
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4201001
+  source: creator
+  user_id: 4201001
+  workspace_id: 4201000
+  role: member
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202000
+  source: creator
+  user_id: 4202000
+  workspace_id: 4202000
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202001
+  source: creator
+  user_id: 4202001
+  workspace_id: 4202000
+  role: member
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202010
+  source: creator
+  user_id: 4202000
+  workspace_id: 4202010
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202011
+  source: creator
+  user_id: 4202000
+  workspace_id: 4202011
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202020
+  source: creator
+  user_id: 4202000
+  workspace_id: 4202020
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202030
+  source: creator
+  user_id: 4202000
+  workspace_id: 4202030
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202100 # fixture: AdundoOwnerMembership
+  source: creator
+  user_id: 4202100
+  workspace_id: 4202100
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202101
+  source: creator
+  user_id: 4202101
+  workspace_id: 4202100
+  role: member
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202102 # fixture: AdundoDeactivatedMembership
+  source: creator
+  user_id: 4202102
+  workspace_id: 4202100
+  role: admin
+  deactivated_at: '{{daysAgo 3}}'
+  deactivated_by: 4202100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202110
+  source: creator
+  user_id: 4202100
+  workspace_id: 4202110
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202120
+  source: creator
+  user_id: 4202100
+  workspace_id: 4202120
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

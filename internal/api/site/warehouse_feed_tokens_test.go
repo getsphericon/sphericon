@@ -8,15 +8,18 @@ import (
 	"github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/integrationstest"
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/require"
 	"google.golang.org/protobuf/proto"
 
-	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
+	"github.com/getsphericon/sphericon/internal/vocabulary/syncrun"
+	"github.com/getsphericon/sphericon/internal/vocabulary/warehousefeedstate"
 )
 
 // keyedWarehouse is the server of databases for an account that has keys of its own: the token they bring opens
-// the database.
+// the database, which is named after the account.
 type keyedWarehouse struct {
 	keyedFeed
 
@@ -51,7 +54,7 @@ func (k *keyedWarehouse) CheckConnection(ctx context.Context, req *v1.CheckConne
 }
 
 func (k *keyedWarehouse) credentials() map[string]string {
-	return k.warehouse.Database(feedDatabase).Connection().GetAccount().GetCredentials().GetValues()
+	return k.warehouse.Database(integrationstest.KeyedFeedClientID).Connection().GetAccount().GetCredentials().GetValues()
 }
 
 // admitted is target as the database knows it, or why it is refused.
@@ -81,106 +84,78 @@ func (k *keyedWarehouse) SwapWarehouseTable(ctx context.Context, target *v1.Ware
 	return k.warehouse.SwapWarehouseTable(ctx, known)
 }
 
-// connectedByKeys is a Connection without a feed whose account has keys of its own, with their service.
-func connectedByKeys(t *testing.T) (*feedDriver, *keyedWarehouse, siteapi.EntityID) {
+// newKeyedFeedEnv is a feed of Feedlab whose account has keys of its own, with their service. The next load of its
+// Events is due, and the service ended the token it goes with.
+func newKeyedFeedEnv(t *testing.T) (*feedEnv, *keyedWarehouse) {
 	t.Helper()
 	keyed := &keyedWarehouse{keyedFeed: keyedFeed{&integrationstest.KeyedFeed{}}}
-	d := feedDriverOver(t, func(w *warehouse) integrations.Provider {
+	env := newFeedEnvOver(t, func(w *warehouse) integrations.Provider {
 		keyed.warehouse = w
 		return keyed.Provider()
 	})
-	// test writes: a Connection's keys are sealed by the operation, so no fixture row has them
-	account, err := d.owner.SiteConnectionsCreate(t.Context(), &siteapi.SiteCreateConnectionInput{
-		ProviderID: integrationstest.KeyedFeedID, Name: "Reports",
-		Authorization: siteapi.ConnectionSettings{"clientId": integrationstest.KeyedFeedClientID, "clientSecret": integrationstest.KeyedFeedClientSecret},
-	}, siteapi.SiteConnectionsCreateParams{WorkspaceID: d.initech})
-	require.NoError(t, err)
-	return d, keyed, account.ID
+	env.gives(t, fixtures.ConnectionFeedlabKeyedID, warehousefeedstate.Events)
+	return env, keyed
 }
 
-// startedByKeys is a feed whose first load is over and whose account has keys of its own, with their service. The
-// next load of the Events is due, and the token it goes with was ended at the service.
-func startedByKeys(t *testing.T) (*feedDriver, *keyedWarehouse, siteapi.EntityID) {
-	t.Helper()
-	d, keyed, connection := connectedByKeys(t)
-	_, err := turnOnFeed(t, d.owner, d.initech, connection)
-	require.NoError(t, err)
-	d.work()
-	d.assertInStep()
-	d.record(plain)
-	d.settle()
-	d.clock.Advance(feedInterval)
-	keyed.EndTokens()
-	return d, keyed, connection
+func TestWarehouseFeedLoadGoesWithAnotherTokenOnceItsOwnWasEnded(t *testing.T) {
+	env, _ := newKeyedFeedEnv(t)
+
+	out := env.load(t.Context(), fixtures.WarehouseFeedTableFeedlabKeyedEventsID)
+
+	assert.Equal(t, jobrun.Outcome{}, out)
+	sent := lo.Keys(fedRows(env.database(t, fixtures.ConnectionFeedlabKeyedID), "events"))
+	assert.Equal(t, []int64{fixtures.EventFeedlabNewID}, sent)
+	code := env.feedTable(t, fixtures.WarehouseFeedTableFeedlabKeyedEventsID).ErrorCode
+	assert.Nil(t, code)
 }
 
-func TestSiteWarehouseFeedLoadsWithAnotherTokenOnceItsOwnWasEnded(t *testing.T) {
-	d, _, connection := startedByKeys(t)
-
-	out := d.step(t.Context())
-
-	require.NoError(t, out.Err)
-	d.assertInStep()
-	assert.True(t, d.table(connection).Error.Null)
-}
-
-func TestSiteWarehouseFeedTriesAgainWhenNoTokenIsBroughtForNow(t *testing.T) {
-	d, keyed, connection := startedByKeys(t)
+func TestWarehouseFeedLoadIsTriedAgainWhenNoTokenIsBroughtForNow(t *testing.T) {
+	env, keyed := newKeyedFeedEnv(t)
 	keyed.withheld = issueOf(v1.IssueKind_ISSUE_KIND_TEMPORARILY_UNAVAILABLE)
 
-	out := d.step(t.Context())
+	out := env.load(t.Context(), fixtures.WarehouseFeedTableFeedlabKeyedEventsID)
 
-	require.NoError(t, out.Err)
-	failed := d.table(connection)
-	assert.Equal(t, siteapi.SyncRunErrorCodeServiceUnavailable, failed.Error.Value)
-	assert.True(t, failed.StoppedAt.Null)
-	assert.WithinDuration(t, d.clock.Now().Add(5*time.Minute), time.Time(failed.NextLoadAt.Value), time.Second)
-
-	keyed.withheld = nil
-	d.sweep(5 * time.Minute)
-	d.assertInStep()
-	d.assertFollowing(connection)
+	assert.Equal(t, jobrun.Outcome{}, out)
+	table := env.feedTable(t, fixtures.WarehouseFeedTableFeedlabKeyedEventsID)
+	assert.Equal(t, syncrun.ServiceUnavailable, lo.FromPtr(table.ErrorCode))
+	assert.Nil(t, table.StoppedAt)
+	assert.WithinDuration(t, env.clock.Now().Add(5*time.Minute), table.NextLoadAt, time.Second)
 }
 
-func TestSiteWarehouseFeedStopsWhenItsKeysBringNoTokenAnyMore(t *testing.T) {
-	for kind, want := range map[v1.IssueKind]siteapi.SyncRunErrorCode{
-		v1.IssueKind_ISSUE_KIND_INVALID_CREDENTIALS: siteapi.SyncRunErrorCodeAuthorizationRejected,
-		v1.IssueKind_ISSUE_KIND_SETUP_REQUIRED:      siteapi.SyncRunErrorCodeSetupRequired,
+func TestWarehouseFeedLoadStopsWhenItsKeysBringNoTokenAnyMore(t *testing.T) {
+	for name, tc := range map[string]struct {
+		kind v1.IssueKind
+		want syncrun.ErrorCode
+	}{
+		"refused keys":               {v1.IssueKind_ISSUE_KIND_INVALID_CREDENTIALS, syncrun.AuthorizationRejected},
+		"an account to be completed": {v1.IssueKind_ISSUE_KIND_SETUP_REQUIRED, syncrun.SetupRequired},
 	} {
-		t.Run(string(want), func(t *testing.T) {
-			d, keyed, connection := startedByKeys(t)
-			keyed.withheld = issueOf(kind)
+		t.Run(name, func(t *testing.T) {
+			env, keyed := newKeyedFeedEnv(t)
+			keyed.withheld = issueOf(tc.kind)
 
-			out := d.step(t.Context())
+			out := env.load(t.Context(), fixtures.WarehouseFeedTableFeedlabKeyedEventsID)
 
-			require.NoError(t, out.Err)
-			stopped := d.table(connection)
-			assert.Equal(t, want, stopped.Error.Value)
-			assert.False(t, stopped.StoppedAt.Null)
+			assert.Equal(t, jobrun.Outcome{}, out)
+			table := env.feedTable(t, fixtures.WarehouseFeedTableFeedlabKeyedEventsID)
+			assert.Equal(t, tc.want, lo.FromPtr(table.ErrorCode))
+			assert.WithinDuration(t, env.clock.Now(), lo.FromPtr(table.StoppedAt), time.Second)
 		})
 	}
 }
 
-func TestSiteWarehouseFeedBringsNothingBackAfterTheAnswerToItsOtherTokenWasLost(t *testing.T) {
-	d, _, connection := startedByKeys(t)
-	doomed := d.record(plain)
-	d.settle()
-	d.database().LoseAnswer("events")
+// The refusal of the first token says nothing of the second, whose call may still write, so nothing is sent before it
+// has to be over.
+func TestWarehouseFeedLoadWaitsForTheCallWithItsOtherTokenWhoseAnswerWasLost(t *testing.T) {
+	env, _ := newKeyedFeedEnv(t)
+	env.database(t, fixtures.ConnectionFeedlabKeyedID).LoseAnswer("events")
 
-	out := d.step(t.Context())
+	out := env.load(t.Context(), fixtures.WarehouseFeedTableFeedlabKeyedEventsID)
 
-	require.NoError(t, out.Err)
-	require.Contains(t, d.rows(), doomed.ID)
-	failed := d.table(connection)
-	assert.Equal(t, siteapi.SyncRunErrorCodeServiceUnavailable, failed.Error.Value)
-	assert.True(t, failed.StoppedAt.Null, "the refusal of the first token says nothing of the second")
-	assert.Greater(t, time.Time(failed.NextLoadAt.Value).Sub(d.clock.Now()), integrations.MaxCallDuration)
-
-	d.deleteEvent(doomed.ID)
-	d.settle()
-	d.sweep(integrations.MaxCallDuration)
-	require.Contains(t, d.rows(), doomed.ID, "nothing is sent while the lost call may still write")
-	d.sweep(5 * time.Minute)
-	d.assertInStep()
-	d.assertFollowing(connection)
+	assert.Equal(t, jobrun.Outcome{}, out)
+	table := env.feedTable(t, fixtures.WarehouseFeedTableFeedlabKeyedEventsID)
+	assert.Equal(t, syncrun.ServiceUnavailable, lo.FromPtr(table.ErrorCode))
+	assert.Nil(t, table.StoppedAt)
+	assert.True(t, lo.FromPtr(table.LeaseEndsAt).After(env.clock.Now().Add(integrations.MaxCallDuration)))
+	assert.False(t, table.NextLoadAt.Before(lo.FromPtr(table.LeaseEndsAt)))
 }

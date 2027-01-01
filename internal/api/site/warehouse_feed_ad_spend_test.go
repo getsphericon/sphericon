@@ -2,10 +2,10 @@ package site_test
 
 import (
 	"fmt"
-	"strings"
 	"testing"
 	"time"
 
+	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/samber/lo"
 	"github.com/shopspring/decimal"
 	"github.com/stretchr/testify/assert"
@@ -13,126 +13,94 @@ import (
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/warehousefeedstate"
 )
 
-// fedSpend are the rows of ad spend in the customer's database, by their id, as "day campaign amount currency".
-func (d *feedDriver) fedSpend() map[int64]string {
-	return lo.MapValues(d.byID("ad_spend"), func(row map[string]any, _ int64) string {
-		day, _ := row["day"].(time.Time)
-		return fmt.Sprintf("%s %v %v %v", day.Format(time.DateOnly), row["campaign_name"], row["spend"], row["currency"])
+// The database holds the figure from before its correction, one that did not change, and a day that an entry by hand
+// has no more.
+func TestWarehouseFeedLoadFollowsTheAdSpend(t *testing.T) {
+	const gone = 4202004
+	env := newFeedEnv(t)
+	spent := func(id int64, spend string) *v1.WarehouseRow {
+		return &v1.WarehouseRow{Row: &v1.WarehouseRow_AdSpend{AdSpend: &v1.WarehouseAdSpend{
+			Id: id, Version: 1, Origin: "file", CampaignName: "Brand", Day: "2026-03-01", Currency: "USD", Spend: spend,
+		}}}
+	}
+	env.gives(t, fixtures.ConnectionFeedlabFollowingID, warehousefeedstate.AdSpend,
+		spent(fixtures.AdSpendFeedlabCorrectedID, "10.55"), spent(fixtures.AdSpendFeedlabOldID, "7.5"), spent(gone, "11.11"))
+
+	out := env.load(t.Context(), fixtures.WarehouseFeedTableFeedlabFollowingAdSpendID)
+
+	require.NoError(t, out.Err)
+	rows := fedRows(env.database(t, fixtures.ConnectionFeedlabFollowingID), "ad_spend")
+	assert.ElementsMatch(t, []int64{fixtures.AdSpendFeedlabCorrectedID, fixtures.AdSpendFeedlabOldID}, lo.Keys(rows))
+	assert.Equal(t, map[string]any{
+		"id": int64(fixtures.AdSpendFeedlabCorrectedID), "version": int64(200), "origin": "file", "account_id": nil, "campaign_id": "17",
+		"campaign_name": "Brand", "day": time.Date(2026, time.March, 1, 0, 0, 0, 0, time.UTC), "currency": "USD", "spend": "20.25",
+		"impressions": nil, "clicks": int64(5),
+	}, rows[fixtures.AdSpendFeedlabCorrectedID], "an account that was not given and impressions nobody knows are not zero")
+}
+
+// The undo of a file of 1001 rows recorded as many removals, which is more than one statement records (1000), and the one
+// load takes every row away. The last had replaced a row that the database still holds as it was before the file.
+func TestWarehouseFeedLoadTakesAwayAnUndoneFileOfAdSpend(t *testing.T) {
+	const first, rows = 4203100, 1001
+	env := newFeedEnv(t)
+	spent := func(id int64, spend string) *v1.WarehouseRow {
+		return &v1.WarehouseRow{Row: &v1.WarehouseRow_AdSpend{AdSpend: &v1.WarehouseAdSpend{
+			Id: id, Version: 1, Origin: "file", CampaignName: "Brand", Day: "2026-03-01", Currency: "USD", Spend: spend,
+		}}}
+	}
+	held := lo.Map(lo.RangeFrom(int64(first), rows-1), func(id int64, _ int) *v1.WarehouseRow { return spent(id, "1") })
+	held = append(held, spent(first+rows-1, "10.55"), spent(fixtures.AdSpendFeedundoneKeptID, "7.5"))
+	env.gives(t, fixtures.ConnectionFeedundoneFollowingID, warehousefeedstate.AdSpend, held...)
+
+	out := env.loadOf(t.Context(), fixtures.FeedundoneID, fixtures.WarehouseFeedTableFeedundoneFollowingAdSpendID)
+
+	require.NoError(t, out.Err)
+	left := lo.Keys(fedRows(env.database(t, fixtures.ConnectionFeedundoneFollowingID), "ad_spend"))
+	assert.Equal(t, []int64{fixtures.AdSpendFeedundoneKeptID}, left)
+}
+
+// The spend of June in Feedspend by campaign, as "campaign has-id sum currency". The spend by the name of one campaign is
+// that campaign's, and "Brand" is a name of two.
+var feedspendOfJune = []string{
+	"1001 true 400 USD", "2001 true 10 USD", "2002 true 20 USD", "Brand false 7 USD", "Newsletter ads false 20 EUR", "Newsletter ads false 30 USD",
+}
+
+func TestWarehouseFeedViewSumsTheSpendOfCampaignsAsTheReportDoes(t *testing.T) {
+	env := newFeedEnv(t)
+
+	out := env.loadOf(t.Context(), fixtures.FeedspendID, fixtures.WarehouseFeedTableFeedspendNewAdSpendID)
+
+	require.NoError(t, out.Err)
+	sums := map[[3]string]decimal.Decimal{}
+	for _, row := range env.database(t, fixtures.ConnectionFeedspendNewID).Rows("campaign_spend") {
+		campaign := [3]string{fmt.Sprint(row["campaign"]), fmt.Sprint(row["campaign_has_id"]), fmt.Sprint(row["currency"])}
+		sums[campaign] = sums[campaign].Add(decimal.RequireFromString(fmt.Sprint(row["spend"])))
+	}
+	lines := lo.MapToSlice(sums, func(campaign [3]string, sum decimal.Decimal) string {
+		return fmt.Sprintf("%s %s %s %s", campaign[0], campaign[1], sum, campaign[2])
 	})
+	assert.ElementsMatch(t, feedspendOfJune, lines)
 }
 
-// keptSpend is what fedSpend has to be: the rows the app shows.
-func (d *feedDriver) keptSpend() map[int64]string {
-	d.t.Helper()
-	rows := initechSpend(d.t, d.owner)
-	lines := spendLines(rows)
-	return lo.SliceToMap(lo.Range(len(rows)), func(i int) (int64, string) { return testhelper.Key(rows[i].ID), lines[i] })
-}
+func TestSiteAnalyticsCampaignsSumsTheSpendAsTheWarehouseFeedViewDoes(t *testing.T) {
+	env := newFeedEnv(t)
+	faye := env.SiteActor(t, fixtures.FeedlabOwnerFayeEmail)
+	params := siteapi.SiteAnalyticsCampaignsParams{
+		WorkspaceID: eid(fixtures.FeedspendID),
+		From:        siteapi.NewOptDate(spendDay(t, "2026-06-01")), To: siteapi.NewOptDate(spendDay(t, "2026-06-30")),
+	}
 
-func TestSiteWarehouseFeedReplacesACorrectedFigureOfAdSpend(t *testing.T) {
-	d := newCampaignFeedDriver(t)
-	d.started()
-	first := d.fedSpend()
-	require.Equal(t, "2026-03-01 Brand 10.55 USD", first[fixtures.AdSpendFeedFileID])
-	row := d.byID("ad_spend")[fixtures.AdSpendFeedFileID]
-	assert.Equal(t, "file", row["origin"])
-	assert.Equal(t, "17", row["campaign_id"])
-	assert.Nil(t, row["account_id"], "none was given")
-	assert.Nil(t, row["impressions"], "unknown is not zero")
-	assert.EqualValues(t, 5, row["clicks"])
+	report, err := faye.SiteAnalyticsCampaigns(t.Context(), params)
 
-	// test writes: the file that corrects the figure is the subject
-	loadSpend(t, d.owner, "Day,Campaign ID,Campaign,Currency,Cost,Clicks\n2026-03-01,17,Brand,USD,20.25,5\n",
-		siteapi.ContactImportDateFormatYyyyMinusMmMinusDd, siteapi.ContactImportDecimalSeparatorPoint)
-	d.nextLoad()
-
-	want := lo.Assign(first, map[int64]string{fixtures.AdSpendFeedFileID: "2026-03-01 Brand 20.25 USD"})
-	assert.Equal(t, want, d.fedSpend())
-}
-
-// An entry by hand has a row for each of its days: a correction of its period takes some and adds others, and its
-// removal takes them all.
-func TestSiteWarehouseFeedTakesAwayTheAdSpendThatIsRemoved(t *testing.T) {
-	d := newCampaignFeedDriver(t)
-	entry := testhelper.EID[siteapi.EntityID](fixtures.AdSpendEntryFeedID)
-	d.started()
-	before := d.fedSpend()
-	require.Contains(t, lo.Values(before), "2026-03-01 Spring sale 11.11 USD")
-	require.Equal(t, d.keptSpend(), before)
-
-	later := spendEntry(t, "Spring sale", "2026-03-02", "2026-03-04", "66.66")
-	require.NoError(t, d.owner.SiteAdSpendEntriesUpdate(t.Context(), later,
-		siteapi.SiteAdSpendEntriesUpdateParams{WorkspaceID: d.initech, EntryID: entry}))
-	d.nextLoad()
-	moved := d.fedSpend()
-	assert.Equal(t, d.keptSpend(), moved)
-	assert.NotContains(t, lo.Values(moved), "2026-03-01 Spring sale 11.11 USD")
-
-	require.NoError(t, d.owner.SiteAdSpendEntriesDelete(t.Context(), siteapi.SiteAdSpendEntriesDeleteParams{WorkspaceID: d.initech, EntryID: entry}))
-	d.nextLoad()
-	left := d.fedSpend()
-	assert.Equal(t, []string{"2026-03-01 Brand 10.55 USD"}, lo.Values(left))
-}
-
-// A file of more rows than one statement removes leaves the customer's database whole, and what it had replaced with it.
-func TestSiteWarehouseFeedTakesAwayAnUndoneFileOfAdSpend(t *testing.T) {
-	d := newCampaignFeedDriver(t)
-	campaigns := lo.Times(1200, func(i int) string { return fmt.Sprintf("2026-03-01,%d,Campaign %d,1", 1000+i, i) })
-	loadSpendRows(t, d.owner, append(campaigns, "2026-03-01,17,Brand,20.25")...)
-	d.started()
-	before := d.fedSpend()
-	require.Contains(t, lo.Values(before), "2026-03-01 Campaign 1199 1 USD")
-	require.Equal(t, "2026-03-01 Brand 20.25 USD", before[fixtures.AdSpendFeedFileID])
-
-	undone := undoSpendLoad(t, d.owner, fixtures.InitechID, spendLoads(t, d.owner, fixtures.InitechID)[0].ID, 1201)
-	require.NoError(t, undone)
-	d.nextLoad()
-
-	left := d.fedSpend()
-	assert.Equal(t, d.keptSpend(), left)
-	assert.ElementsMatch(t, []string{"2026-03-01 Spring sale 11.11 USD", "2026-03-02 Spring sale 11.11 USD", "2026-03-03 Spring sale 11.11 USD"}, lo.Values(left))
-}
-
-// The spend of June by campaign, in the report and in the customer's database: fixtures/ad_spend.yml, with spend of
-// "Brand" by its name alone, which two campaigns have.
-func TestSiteWarehouseFeedSumsTheSpendOfCampaignsAsTheReportDoes(t *testing.T) {
-	d := newCampaignFeedDriver(t)
-	owner := d.env.SiteActor(t, fixtures.AdstockOwnerEmail)
-	d.startFeedOf(fixtures.AdstockOwnerEmail, fixtures.AdstockID)
-
-	report, err := owner.SiteAnalyticsCampaigns(t.Context(), adstockCampaignsOfJune(t))
 	require.NoError(t, err)
-	reported := lo.FlatMap(report.Items, func(r siteapi.SiteCampaignRow, _ int) []string {
+	lines := lo.FlatMap(report.Items, func(r siteapi.SiteCampaignRow, _ int) []string {
 		return lo.Map(r.Spend, func(a siteapi.SiteCampaignAmount, _ int) string {
 			campaign := lo.Ternary(r.CampaignID.Null, r.CampaignName.Value, r.CampaignID.Value)
 			return fmt.Sprintf("%s %t %s %s", campaign, !r.CampaignID.Null, decimal.RequireFromString(string(a.Amount)), a.Currency)
 		})
 	})
-
-	want := []string{
-		"1001 true 400 USD", "1003 true 40 USD", "Newsletter ads false 20 EUR", "Newsletter ads false 30 USD",
-		"2001 true 10 USD", "2002 true 10 USD", "Brand false 7 USD", "1006 true 5 USD",
-	}
-	assert.ElementsMatch(t, want, reported)
-	assert.ElementsMatch(t, want, d.spendOfJune())
-}
-
-// spendOfJune is the spend of June as the view has it, summed by campaign and currency: "campaign has-id sum currency".
-func (d *feedDriver) spendOfJune() []string {
-	d.t.Helper()
-	june := lo.Filter(d.database().Rows("campaign_spend"), func(row map[string]any, _ int) bool {
-		return strings.HasPrefix(fmt.Sprint(row["day"]), "2026-06-")
-	})
-	campaigns := lo.GroupBy(june, func(row map[string]any) [3]string {
-		return [3]string{fmt.Sprint(row["campaign"]), fmt.Sprint(row["campaign_has_id"]), fmt.Sprint(row["currency"])}
-	})
-	return lo.MapToSlice(campaigns, func(key [3]string, rows []map[string]any) string {
-		sum := lo.Reduce(rows, func(sum decimal.Decimal, row map[string]any, _ int) decimal.Decimal {
-			return sum.Add(decimal.RequireFromString(fmt.Sprint(row["spend"])))
-		}, decimal.Zero)
-		return fmt.Sprintf("%s %s %s %s", key[0], key[1], sum, key[2])
-	})
+	assert.ElementsMatch(t, feedspendOfJune, lines)
 }

@@ -939,3 +939,28 @@
   name: 'Olive Group'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+- id: 4200100
+  revision: 1
+  name: Adbook Group
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4200500
+  revision: 1
+  name: Adreach Group
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4201000
+  revision: 1
+  name: Adspend Group
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202000
+  revision: 1
+  name: Feedlab Group
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202100
+  revision: 1
+  name: Adundo Group
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

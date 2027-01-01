@@ -1,5 +1,5 @@
-# Warehouse feeds (ADR 0417). Only the rows that stand for scoping and erasure: a test of the behaviour turns
-# its own on, over a database that holds what the feed wrote.
+# Warehouse feeds (ADR 0417): the rows that stand for scoping and erasure, and below them a feed in each state, for
+# the tests of the behaviour.
 - id: 1 # fixture: WarehouseFeedAcme
   workspace_id: 1
   connection_id: 985102
@@ -22,3 +22,299 @@
   load_interval: 3h
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+# Feedlab: a feed in each state (the warehouse_feed tests).
+- id: 4202001 # fixture: WarehouseFeedFeedlabNew
+  workspace_id: 4202000
+  connection_id: 4202001
+  feed_state: running
+  load_interval: '3h'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202002 # fixture: WarehouseFeedFeedlabFollowing
+  workspace_id: 4202000
+  connection_id: 4202002
+  feed_state: running
+  load_interval: '3h'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+# Its id is not its Connection's, so that a test tells one from the other.
+- id: 4750000 # fixture: WarehouseFeedFeedlabResting
+  workspace_id: 4202000
+  connection_id: 4202003
+  feed_state: running
+  load_interval: '3h'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202004 # fixture: WarehouseFeedFeedlabExtra
+  workspace_id: 4202000
+  connection_id: 4202004
+  feed_state: running
+  load_interval: '3h'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202005 # fixture: WarehouseFeedFeedlabPutOff
+  workspace_id: 4202000
+  connection_id: 4202005
+  feed_state: running
+  load_interval: '3h'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202006 # fixture: WarehouseFeedFeedlabPaused
+  workspace_id: 4202000
+  connection_id: 4202006
+  feed_state: paused
+  load_interval: '3h'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202007 # fixture: WarehouseFeedFeedlabHeld
+  workspace_id: 4202000
+  connection_id: 4202007
+  feed_state: running
+  load_interval: '3h'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202008 # fixture: WarehouseFeedFeedlabRefused
+  workspace_id: 4202000
+  connection_id: 4202008
+  feed_state: running
+  load_interval: '3h'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202009 # fixture: WarehouseFeedFeedlabStopped
+  workspace_id: 4202000
+  connection_id: 4202009
+  feed_state: running
+  load_interval: '3h'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202010 # fixture: WarehouseFeedFeedlabShaky
+  workspace_id: 4202000
+  connection_id: 4202010
+  feed_state: running
+  load_interval: '3h'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202011 # fixture: WarehouseFeedFeedlabAway
+  workspace_id: 4202000
+  connection_id: 4202011
+  feed_state: running
+  load_interval: '3h'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202012 # fixture: WarehouseFeedFeedlabOff
+  workspace_id: 4202000
+  connection_id: 4202012
+  feed_state: 'off'
+  load_interval: '3h'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202013 # fixture: WarehouseFeedFeedlabOffAnew
+  workspace_id: 4202000
+  connection_id: 4202013
+  feed_state: 'off'
+  load_interval: '3h'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202014 # fixture: WarehouseFeedFeedlabOffBehind
+  workspace_id: 4202000
+  connection_id: 4202014
+  feed_state: 'off'
+  load_interval: '3h'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202015 # fixture: WarehouseFeedFeedlabBack
+  workspace_id: 4202000
+  connection_id: 4202015
+  feed_state: running
+  load_interval: '3h'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202016 # fixture: WarehouseFeedFeedlabAsked
+  workspace_id: 4202000
+  connection_id: 4202016
+  feed_state: running
+  load_interval: '3h'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202017 # fixture: WarehouseFeedFeedlabFilling
+  workspace_id: 4202000
+  connection_id: 4202017
+  feed_state: running
+  load_interval: '3h'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202018 # fixture: WarehouseFeedFeedlabClosing
+  workspace_id: 4202000
+  connection_id: 4202018
+  feed_state: running
+  load_interval: '3h'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202019 # fixture: WarehouseFeedFeedlabSwapping
+  workspace_id: 4202000
+  connection_id: 4202019
+  feed_state: running
+  load_interval: '3h'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202020 # fixture: WarehouseFeedFeedlabStale
+  workspace_id: 4202000
+  connection_id: 4202020
+  feed_state: running
+  load_interval: '3h'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202021 # fixture: WarehouseFeedFeedlabStaleAnew
+  workspace_id: 4202000
+  connection_id: 4202021
+  feed_state: running
+  load_interval: '3h'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202022 # fixture: WarehouseFeedFeedlabRecent
+  workspace_id: 4202000
+  connection_id: 4202022
+  feed_state: running
+  load_interval: '3h'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202023 # fixture: WarehouseFeedFeedlabMoved
+  workspace_id: 4202000
+  connection_id: 4202023
+  feed_state: running
+  load_interval: '3h'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202024 # fixture: WarehouseFeedFeedlabAhead
+  workspace_id: 4202000
+  connection_id: 4202024
+  feed_state: running
+  load_interval: '3h'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202025 # fixture: WarehouseFeedFeedlabMovedAhead
+  workspace_id: 4202000
+  connection_id: 4202025
+  feed_state: running
+  load_interval: '3h'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202026 # fixture: WarehouseFeedFeedlabLeased
+  workspace_id: 4202000
+  connection_id: 4202026
+  feed_state: running
+  load_interval: '3h'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202027 # fixture: WarehouseFeedFeedlabLost
+  workspace_id: 4202000
+  connection_id: 4202027
+  feed_state: running
+  load_interval: '3h'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202028 # fixture: WarehouseFeedFeedlabPart
+  workspace_id: 4202000
+  connection_id: 4202028
+  feed_state: running
+  load_interval: '3h'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202029 # fixture: WarehouseFeedFeedlabDropped
+  workspace_id: 4202000
+  connection_id: 4202029
+  feed_state: running
+  load_interval: '3h'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202030 # fixture: WarehouseFeedFeedlabWaiting
+  workspace_id: 4202000
+  connection_id: 4202030
+  feed_state: running
+  load_interval: '3h'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202031 # fixture: WarehouseFeedFeedlabWaitingAsked
+  workspace_id: 4202000
+  connection_id: 4202031
+  feed_state: running
+  load_interval: '3h'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202032 # fixture: WarehouseFeedFeedlabBehind
+  workspace_id: 4202000
+  connection_id: 4202032
+  feed_state: running
+  load_interval: '3h'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202033 # fixture: WarehouseFeedFeedlabBehindPaused
+  workspace_id: 4202000
+  connection_id: 4202033
+  feed_state: paused
+  load_interval: '3h'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202034 # fixture: WarehouseFeedFeedlabLater
+  workspace_id: 4202000
+  connection_id: 4202034
+  feed_state: running
+  load_interval: '3h'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202035 # fixture: WarehouseFeedFeedlabOffLater
+  workspace_id: 4202000
+  connection_id: 4202035
+  feed_state: 'off'
+  load_interval: '3h'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202036 # fixture: WarehouseFeedFeedlabKeyed
+  workspace_id: 4202000
+  connection_id: 4202036
+  feed_state: running
+  load_interval: '3h'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202037 # fixture: WarehouseFeedFeedstopDue
+  workspace_id: 4202010
+  connection_id: 4202037
+  feed_state: running
+  load_interval: '3h'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202038 # fixture: WarehouseFeedFeedgoneDue
+  workspace_id: 4202011
+  connection_id: 4202038
+  feed_state: running
+  load_interval: '3h'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202039 # fixture: WarehouseFeedFeedtalkNew
+  workspace_id: 4202020
+  connection_id: 4202039
+  feed_state: running
+  load_interval: '3h'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202040 # fixture: WarehouseFeedFeedspendNew
+  workspace_id: 4202030
+  connection_id: 4202040
+  feed_state: running
+  load_interval: '3h'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202042 # fixture: WarehouseFeedFeedlabLaterPaused
+  workspace_id: 4202000
+  connection_id: 4202042
+  feed_state: paused
+  load_interval: '3h'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202120 # fixture: WarehouseFeedFeedundoneFollowing
+  workspace_id: 4202120
+  connection_id: 4202120
+  feed_state: running
+  load_interval: '3h'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'

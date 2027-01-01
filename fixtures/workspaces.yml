@@ -7755,3 +7755,397 @@
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
   attribution_window_days: 5
+# Quill sends through its Test inbox alone. Two Contacts left everything: Ivy returned by the link of a Captured
+# message (ADR 0058), Lee did not. One Broadcast is a draft, and one was captured long ago
+# (internal/api/site captured_consent_test.go and captured_marker_test.go).
+- id: 4400000 # fixture: Quill
+  revision: 1
+  name: Quill
+  organization_id: 6
+  collect_key: omck_test_quill_collect_key
+  postal_country: US
+  postal_line1: '100 Market Street'
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  reporting_currency: EUR
+  confirmation_from_email: hello@quill.test
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Gable lists On-site forms of both purposes and every priority (internal/api/site onsite_forms_read_test.go): the high
+# banner is live while its draft became a low-priority form, and one form is archived.
+- id: 4400100 # fixture: Gable
+  revision: 1
+  name: Gable
+  organization_id: 6
+  collect_key: omck_test_gable_collect_key
+  postal_country: US
+  postal_line1: '100 Market Street'
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Larkspur states a British Postal address whose postal code is off its country's pattern (internal/api/site
+# postal_address_test.go). Its Contact Tess was texted two days ago and refuses Engagement tracking by SMS
+# (preferences_tracking_test.go).
+- id: 4400200 # fixture: Larkspur
+  revision: 1
+  name: Larkspur
+  organization_id: 6
+  collect_key: omck_test_larkspur_collect_key
+  postal_country: GB
+  postal_line1: '10 High Street'
+  postal_locality: London
+  postal_postal_code: '12345'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Thimble is suspended, and its default Integration is a Test inbox, which nothing reaches (internal/api/site
+# test_inbox_test.go).
+- id: 4400500 # fixture: Thimble
+  revision: 1
+  name: Thimble
+  organization_id: 6
+  collect_key: omck_test_thimble_collect_key
+  postal_country: US
+  postal_line1: '100 Market Street'
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  suspended_at: '{{daysAgo 3}}'
+  suspended_by_kind: staff
+  suspended_by_id: op-fixture
+  suspension_reason: abuse report
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Marlow's default Integration is a disabled Test inbox, which captures nothing (internal/api/site test_inbox_test.go).
+# A Broadcast and an Automation of it are armed (postal_address_test.go).
+- id: 4400501 # fixture: Marlow
+  revision: 1
+  name: Marlow
+  organization_id: 6
+  collect_key: omck_test_marlow_collect_key
+  postal_country: US
+  postal_line1: '100 Market Street'
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Tansy is in Tokyo: what its three Contacts did after its midnight is Recent activity of the next day, and Live Events
+# holds a rejected call of each kind (internal/api/site tracking_activity_test.go).
+- id: 4400502 # fixture: Tansy
+  revision: 1
+  name: Tansy
+  organization_id: 6
+  collect_key: omck_test_tansy_collect_key
+  postal_country: US
+  postal_line1: '100 Market Street'
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  timezone: Asia/Tokyo
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Sable has Automations and Rules with a live version and a draft over it, two Authors of one draft of each, and the
+# HTTP steps and Actions whose hosts a review lists (internal/api/site draft_review_test.go and
+# draft_review_hosts_test.go). It knows no host.
+- id: 4400700 # fixture: Sable
+  revision: 1
+  name: Sable
+  organization_id: 6
+  collect_key: omck_test_sable_collect_key
+  postal_country: US
+  postal_line1: '100 Market Street'
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Adbook: ad spend entered by hand, two entries of one campaign and one of another (ad_spend_test.go).
+- id: 4200100 # fixture: Adbook
+  revision: 1
+  name: Adbook
+  organization_id: 4200100
+  collect_key: omck_test_adbook_collect_key
+  postal_country: US
+  postal_line1: '100 Market Street'
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Adfiles: ad spend of a file that gives its campaign an id (ad_spend_test.go).
+- id: 4200200 # fixture: Adfiles
+  revision: 1
+  name: Adfiles
+  organization_id: 4200100
+  collect_key: omck_test_adfiles_collect_key
+  postal_country: US
+  postal_line1: '100 Market Street'
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Adnames: ad spend of a file that gives its campaign a name alone (ad_spend_test.go).
+- id: 4200300 # fixture: Adnames
+  revision: 1
+  name: Adnames
+  organization_id: 4200100
+  collect_key: omck_test_adnames_collect_key
+  postal_country: US
+  postal_line1: '100 Market Street'
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Adplaces: one campaign and day in a file with no ad account, in a file of an account and in an entry by hand (ad_spend_test.go).
+- id: 4200400 # fixture: Adplaces
+  revision: 1
+  name: Adplaces
+  organization_id: 4200100
+  collect_key: omck_test_adplaces_collect_key
+  postal_country: US
+  postal_line1: '100 Market Street'
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Adreach: an Ad audience in each state, each in a Connection of its own (ad_audiences_test.go). What is due is due in an hour.
+- id: 4200500 # fixture: Adreach
+  revision: 1
+  name: Adreach
+  organization_id: 4200500
+  collect_key: omck_test_adreach_collect_key
+  postal_country: US
+  postal_line1: '100 Market Street'
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Adbarred: a suspended Workspace with a list to be sent and one to be deleted (ad_audiences_sync_test.go).
+- id: 4200600 # fixture: Adbarred
+  revision: 1
+  name: Adbarred
+  organization_id: 4200500
+  collect_key: omck_test_adbarred_collect_key
+  postal_country: US
+  postal_line1: '100 Market Street'
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  suspended_at: '2026-01-01 00:00:00'
+  suspended_by_kind: system
+  suspension_reason: complaint rate
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Adgone: a deleted Workspace with a list to be sent and one to be deleted (ad_audiences_sync_test.go).
+- id: 4200700 # fixture: Adgone
+  revision: 1
+  name: Adgone
+  organization_id: 4200500
+  collect_key: omck_test_adgone_collect_key
+  postal_country: US
+  postal_line1: '100 Market Street'
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  discarded_at: '{{daysAgo 1}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Adspend: a reading of ad spend in each state, each in a Connection of its own (ad_spend_readings_test.go). What is due is due for an hour.
+- id: 4201000 # fixture: Adspend
+  revision: 1
+  name: Adspend
+  organization_id: 4201000
+  collect_key: omck_test_adspend_collect_key
+  postal_country: US
+  postal_line1: '100 Market Street'
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Feedlab: a Warehouse feed in each state, each of a Connection of its own (the warehouse_feed tests). What was written at 100 the feeds that follow have, and what was at 200 they do not.
+- id: 4202000 # fixture: Feedlab
+  revision: 1
+  name: Feedlab
+  organization_id: 4202000
+  collect_key: omck_test_feedlab_collect_key
+  postal_country: US
+  postal_line1: '100 Market Street'
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  reporting_currency: USD
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Feedstop: a suspended Workspace with a feed that is due (warehouse_feed_failures_test.go).
+- id: 4202010 # fixture: Feedstop
+  revision: 1
+  name: Feedstop
+  organization_id: 4202000
+  collect_key: omck_test_feedstop_collect_key
+  postal_country: US
+  postal_line1: '100 Market Street'
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  suspended_at: '2026-01-01 00:00:00'
+  suspended_by_kind: system
+  suspension_reason: complaint rate
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Feedgone: a deleted Workspace with a feed that is due (warehouse_feed_failures_test.go).
+- id: 4202011 # fixture: Feedgone
+  revision: 1
+  name: Feedgone
+  organization_id: 4202000
+  collect_key: omck_test_feedgone_collect_key
+  postal_country: US
+  postal_line1: '100 Market Street'
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  discarded_at: '{{daysAgo 1}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Feedtalk: System events that hold addresses, clicks of a person and of a machine, and a visit whose ad filled no placeholder (warehouse_feed_views_test.go).
+- id: 4202020 # fixture: Feedtalk
+  revision: 1
+  name: Feedtalk
+  organization_id: 4202000
+  collect_key: omck_test_feedtalk_collect_key
+  postal_country: US
+  postal_line1: '100 Market Street'
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Feedspend: spend of June by the id of its campaign, by its name alone, and by a name of two campaigns (warehouse_feed_ad_spend_test.go).
+- id: 4202030 # fixture: Feedspend
+  revision: 1
+  name: Feedspend
+  organization_id: 4202000
+  collect_key: omck_test_feedspend_collect_key
+  postal_country: US
+  postal_line1: '100 Market Street'
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  reporting_currency: USD
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Adundo: files of ad spend to undo, each load by what is left of it (ad_spend_loads_test.go).
+- id: 4202100 # fixture: Adundo
+  revision: 1
+  name: Adundo
+  organization_id: 4202100
+  collect_key: omck_test_adundo_collect_key
+  postal_country: US
+  postal_line1: '100 Market Street'
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Adwhole: a file of ad spend of more rows than one statement records the removal of (ad_spend_loads_test.go).
+- id: 4202110 # fixture: Adwhole
+  revision: 1
+  name: Adwhole
+  organization_id: 4202100
+  collect_key: omck_test_adwhole_collect_key
+  postal_country: US
+  postal_line1: '100 Market Street'
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Feedundone: a feed that lacks the undo of a file of more than a thousand rows (warehouse_feed_ad_spend_test.go).
+- id: 4202120 # fixture: Feedundone
+  revision: 1
+  name: Feedundone
+  organization_id: 4202100
+  collect_key: omck_test_feedundone_collect_key
+  postal_country: US
+  postal_line1: '100 Market Street'
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

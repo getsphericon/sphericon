@@ -2,115 +2,145 @@ package site_test
 
 import (
 	"testing"
-	"time"
 
+	"github.com/brianvoe/gofakeit/v7"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/emailtemplate"
+	"github.com/getsphericon/sphericon/ent/emailtemplateauthor"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/authorkind"
 )
 
-// templateOf reads the Template id of the Workspace through /ui, as the User with email.
-func templateOf(t *testing.T, env *testhelper.TestEnv, email string, workspace siteapi.EntityID, id int64) *siteapi.SiteEmailTemplateResource {
-	t.Helper()
-	tpl, err := env.SiteActor(t, email).SiteTemplatesGet(t.Context(), siteapi.SiteTemplatesGetParams{WorkspaceID: workspace, TemplateID: testhelper.EID[siteapi.EntityID](id)})
-	require.NoError(t, err)
-	return tpl
-}
-
-// retitleTemplateInApp changes the subject of the Template id of the Workspace in the app, as the
-// User with email.
-func retitleTemplateInApp(t *testing.T, env *testhelper.TestEnv, email string, workspace siteapi.EntityID, id int64, subject string) *siteapi.SiteEmailTemplateResource {
-	t.Helper()
-	// test writes: the edit whose author the Template lists
-	res, err := env.SiteActor(t, email).SiteTemplatesUpdate(t.Context(),
-		&siteapi.SiteUpdateTemplateInput{Subject: siteapi.NewOptString(subject)},
-		siteapi.SiteTemplatesUpdateParams{WorkspaceID: workspace, TemplateID: testhelper.EID[siteapi.EntityID](id)})
-	require.NoError(t, err)
-	return res
-}
-
-// A Template's authors are every author since it was made: an Agent connection's edit before a Broadcast
-// is scheduled and a User's after it are both listed, since nothing approves a Template (ADR 0132).
-func TestATemplateListsEveryAuthorAcrossSchedules(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	agent := env.MetadataClientBearer(t, fixtures.MemberMaryEmail, apitokens.ScopeTemplatesRead, apitokens.ScopeTemplatesWrite)
-	api := env.ExternalOverMCP(t, agent)
-	revision := templateOf(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), fixtures.TemplateAuthoredID).Revision
-	// test writes: the agent's Template update is the edit whose author the template lists
-	edited, err := api.TemplatesUpdate(ctx, &externalapi.UpdateTemplateInput{Subject: externalapi.NewOptString("An agent's subject")},
-		externalapi.TemplatesUpdateParams{TemplateID: testhelper.EID[externalapi.EntityID](fixtures.TemplateAuthoredID), IfMatch: testhelper.ETag(int64(revision))})
-	require.NoError(t, err)
-	// test writes: the schedule of a Broadcast between the Agent connection's edit and the User's: the Template lists the authors of both, as nothing approves a Template
-	_, err = env.SiteActor(t, fixtures.OwnerJohnEmail).SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{
-		Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, fixtures.BroadcastDraftID)), Schedule: testhelper.SiteMoment(time.Now().Add(time.Hour)),
-	}, siteapi.SiteBroadcastsScheduleParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), BroadcastID: testhelper.EID[siteapi.EntityID](fixtures.BroadcastDraftID)})
-	require.NoError(t, err)
-
-	updated := retitleTemplateInApp(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), fixtures.TemplateAuthoredID, "John's subject")
-
-	want := []shown{
-		{Kind: siteapi.AuthorKindAgentConnection, UserID: siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](fixtures.MemberMaryID)), UserName: fixtures.MemberMaryName,
-			TokenName: "Example Agent", ClientName: "Example Agent", ClientHost: siteapi.NewNilString("agent.example")},
-		{Kind: siteapi.AuthorKindUser, UserID: siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](fixtures.OwnerJohnID)), UserName: fixtures.OwnerJohnName},
+// shownQuinn and shownQuinnsAgent are the authors of TemplateQuillCoauthored, the Agent connection's write
+// first.
+var (
+	shownQuinn       = shown{Kind: siteapi.AuthorKindUser, UserID: siteapi.NewOptEntityID(eid(fixtures.QuillOwnerQuinnID)), UserName: fixtures.QuillOwnerQuinnName}
+	shownQuinnsAgent = shown{
+		Kind: siteapi.AuthorKindAgentConnection, UserID: siteapi.NewOptEntityID(eid(fixtures.QuillOwnerQuinnID)), UserName: fixtures.QuillOwnerQuinnName,
+		TokenName: "Example Agent", ClientName: "Example Agent", ClientHost: siteapi.NewNilString("agent.example"),
 	}
-	read := templateOf(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), fixtures.TemplateAuthoredID)
-	assert.Equal(t, want, shownList(read.Authors))
-	assert.Equal(t, want, shownList(updated.Authors), "the update's answer lists them too")
-	editedKinds := lo.Map(edited.Response.Authors, func(a externalapi.Author, _ int) externalapi.AuthorKind { return a.Kind })
-	assert.Equal(t, []externalapi.AuthorKind{externalapi.AuthorKindAgentConnection}, editedKinds, "/api answers with the authors so far")
+)
 
-	page, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteTemplatesList(ctx, siteapi.SiteTemplatesListParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), PageSize: siteapi.NewOptInt32(100),
-	})
+// templateAuthors are the stored authors of the Template.
+func templateAuthors(t *testing.T, env *testhelper.TestEnv, id int64) []writtenBy {
+	t.Helper()
+	authors, err := env.Unscoped.EmailTemplateAuthor.Query().
+		Where(emailtemplateauthor.EmailTemplateID(id)).Order(ent.Asc(emailtemplateauthor.FieldCreatedAt)).All(t.Context())
 	require.NoError(t, err)
-	listed, found := lo.Find(page.Items, func(tpl siteapi.SiteEmailTemplateResource) bool {
-		return testhelper.Key(tpl.ID) == fixtures.TemplateAuthoredID
+	return lo.Map(authors, func(a *ent.EmailTemplateAuthor, _ int) writtenBy {
+		return writtenBy{Kind: a.Kind, UserID: lo.FromPtr(a.UserID), ClientHost: lo.FromPtr(a.ClientHost)}
 	})
-	require.True(t, found)
-	assert.Equal(t, want, shownList(listed.Authors), "the list shows them too")
+}
+
+// A Template's authors are every author since it was made, in the order of their first writes: nothing
+// approves a Template, so no schedule of a Broadcast starts the list again (ADR 0132).
+func TestSiteTemplatesGetListsEveryAuthor(t *testing.T) {
+	env := testhelper.Setup(t)
+	quinn := env.SiteActor(t, fixtures.QuillOwnerQuinnEmail)
+	params := siteapi.SiteTemplatesGetParams{WorkspaceID: eid(fixtures.QuillID), TemplateID: eid(fixtures.TemplateQuillCoauthoredID)}
+
+	template, err := quinn.SiteTemplatesGet(t.Context(), params)
+
+	require.NoError(t, err)
+	authors := shownList(template.Authors)
+	assert.Equal(t, []shown{shownQuinnsAgent, shownQuinn}, authors)
+}
+
+func TestSiteTemplatesListShowsEveryAuthorOfEachTemplate(t *testing.T) {
+	env := testhelper.Setup(t)
+	quinn := env.SiteActor(t, fixtures.QuillOwnerQuinnEmail)
+	params := siteapi.SiteTemplatesListParams{WorkspaceID: eid(fixtures.QuillID)}
+
+	templates, err := quinn.SiteTemplatesList(t.Context(), params)
+
+	require.NoError(t, err)
+	authors := lo.SliceToMap(templates.Items, func(template siteapi.SiteEmailTemplateResource) (string, []shown) {
+		return template.Name, shownList(template.Authors)
+	})
+	assert.Equal(t, map[string][]shown{
+		fixtures.TemplateQuillCoauthoredName: {shownQuinnsAgent, shownQuinn},
+		fixtures.TemplateQuillReceiptName:    {},
+		fixtures.TemplateQuillWarnedName:     {},
+		fixtures.TemplateQuillUnwrittenName:  {},
+	}, authors)
+}
+
+// A User's edit of a Template nobody is the author of, a starter of a Brand kit among them, is an
+// author's write.
+func TestSiteTemplatesUpdateAddsItsAuthor(t *testing.T) {
+	env := testhelper.Setup(t)
+	quinn := env.SiteActor(t, fixtures.QuillOwnerQuinnEmail)
+	params := siteapi.SiteTemplatesUpdateParams{WorkspaceID: eid(fixtures.QuillID), TemplateID: eid(fixtures.TemplateQuillWarnedID)}
+	form := &siteapi.SiteUpdateTemplateInput{Subject: siteapi.NewOptString("Quinn's subject")}
+
+	updated, err := quinn.SiteTemplatesUpdate(t.Context(), form, params)
+
+	require.NoError(t, err)
+	authors := shownList(updated.Authors)
+	assert.Equal(t, []shown{shownQuinn}, authors)
+	stored := templateAuthors(t, env, fixtures.TemplateQuillWarnedID)
+	assert.Equal(t, []writtenBy{{Kind: authorkind.User, UserID: fixtures.QuillOwnerQuinnID}}, stored)
+}
+
+func TestATemplateListsTheAgentConnectionThatWroteIt(t *testing.T) {
+	env := testhelper.Setup(t)
+	agent := env.ExternalOverMCP(t, env.MetadataClientBearer(t, fixtures.MemberMaryEmail, apitokens.ScopeTemplatesRead, apitokens.ScopeTemplatesWrite))
+	params := externalapi.TemplatesUpdateParams{TemplateID: testhelper.EID[externalapi.EntityID](fixtures.TemplateAuthoredID), IfMatch: testhelper.ETag(1)}
+	form := &externalapi.UpdateTemplateInput{Subject: externalapi.NewOptString("An agent's subject")}
+
+	// test writes: the agent's save is the operation under test: its answer lists the Agent connection
+	updated, err := agent.TemplatesUpdate(t.Context(), form, params)
+
+	require.NoError(t, err)
+	kinds := lo.Map(updated.Response.Authors, func(author externalapi.Author, _ int) externalapi.AuthorKind { return author.Kind })
+	require.Equal(t, []externalapi.AuthorKind{externalapi.AuthorKindAgentConnection}, kinds)
+	author := updated.Response.Authors[0]
+	assert.Equal(t, fixtures.MemberMaryName, author.User.Value.Name)
+	assert.Equal(t, "Example Agent", author.Client.Value.Name)
+	assert.Equal(t, externalapi.NewNilString("agent.example"), author.Client.Value.Host)
+	stored := templateAuthors(t, env, fixtures.TemplateAuthoredID)
+	assert.Equal(t, []writtenBy{byMarysAgent}, stored)
 }
 
 // A Brand kit's starter Templates record no author: the app wrote them, though a User's first save
-// made them. A later edit by the User is an author's write.
-func TestABrandKitsStarterTemplateRecordsNoAuthor(t *testing.T) {
+// made them.
+func TestABrandKitsStarterTemplatesRecordNoAuthor(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.VandelayOwnerArtEmail)
-	before, err := c.SiteTemplatesList(t.Context(), siteapi.SiteTemplatesListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.VandelayID), PageSize: siteapi.NewOptInt32(100)})
+	art := env.SiteActor(t, fixtures.VandelayOwnerArtEmail)
+	params := siteapi.SiteBrandKitSaveParams{WorkspaceID: eid(fixtures.VandelayID)}
+	form := fakeBrandKitForm(gofakeit.New(1))
+
+	_, err := art.SiteBrandKitSave(t.Context(), form, params)
+
 	require.NoError(t, err)
-	known := lo.Map(before.Items, func(tpl siteapi.SiteEmailTemplateResource, _ int) siteapi.EntityID { return tpl.ID })
-
-	saveBrandKit(t, c, testhelper.EID[siteapi.EntityID](fixtures.VandelayID), brandKitInput())
-
-	after, err := c.SiteTemplatesList(t.Context(), siteapi.SiteTemplatesListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.VandelayID), PageSize: siteapi.NewOptInt32(100)})
-	require.NoError(t, err)
-	starters := lo.Reject(after.Items, func(tpl siteapi.SiteEmailTemplateResource, _ int) bool { return lo.Contains(known, tpl.ID) })
-	starterNames := lo.Map(starters, func(tpl siteapi.SiteEmailTemplateResource, _ int) string { return tpl.Name })
-	require.ElementsMatch(t, []string{"Welcome", "Receipt", "Digest", "One button"}, starterNames)
-	authors := lo.FlatMap(starters, func(tpl siteapi.SiteEmailTemplateResource, _ int) []siteapi.Author { return tpl.Authors })
-	assert.Empty(t, authors)
-
-	edited := retitleTemplateInApp(t, env, fixtures.VandelayOwnerArtEmail, testhelper.EID[siteapi.EntityID](fixtures.VandelayID), testhelper.Key(starters[0].ID), "Art's subject")
-	assert.Equal(t, []shown{{Kind: siteapi.AuthorKindUser, UserID: siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](fixtures.VandelayOwnerArtID)), UserName: fixtures.VandelayOwnerArtName}},
-		shownList(edited.Authors))
+	templates := env.Unscoped.EmailTemplate.Query().Where(emailtemplate.WorkspaceID(fixtures.VandelayID)).AllX(t.Context())
+	names := lo.Map(templates, func(template *ent.EmailTemplate, _ int) string { return template.Name })
+	assert.ElementsMatch(t, append([]string{fixtures.TemplateVandelayName}, starterNames...), names)
+	authored := env.Unscoped.EmailTemplateAuthor.Query().Where(emailtemplateauthor.WorkspaceID(fixtures.VandelayID)).ExistX(t.Context())
+	assert.False(t, authored)
 }
 
 // Recreating the starter Templates records no author either.
 func TestRecreatedStarterTemplatesRecordNoAuthor(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
+	olga := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
+	params := siteapi.SiteBrandKitRecreateStarterTemplatesParams{WorkspaceID: eid(fixtures.InitechID)}
 
-	made, err := c.SiteBrandKitRecreateStarterTemplates(t.Context(), siteapi.SiteBrandKitRecreateStarterTemplatesParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.InitechID)})
+	starters, err := olga.SiteBrandKitRecreateStarterTemplates(t.Context(), params)
+
 	require.NoError(t, err)
-	madeNames := lo.Map(made, func(tpl siteapi.SiteEmailTemplateResource, _ int) string { return tpl.Name })
-	require.ElementsMatch(t, []string{"Welcome", "Receipt", "Digest", "One button"}, madeNames)
-
-	read := templateOf(t, env, fixtures.InitechOwnerOlgaEmail, testhelper.EID[siteapi.EntityID](fixtures.InitechID), testhelper.Key(made[0].ID))
-	assert.Empty(t, read.Authors)
+	names := lo.Map(starters, func(starter siteapi.SiteEmailTemplateResource, _ int) string { return starter.Name })
+	assert.Equal(t, starterNames, names)
+	authors := lo.FlatMap(starters, func(template siteapi.SiteEmailTemplateResource, _ int) []siteapi.Author { return template.Authors })
+	assert.Empty(t, authors)
+	authored := env.Unscoped.EmailTemplateAuthor.Query().Where(emailtemplateauthor.WorkspaceID(fixtures.InitechID)).ExistX(t.Context())
+	assert.False(t, authored)
 }

@@ -16,11 +16,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// siteEmailStepVia is an email step through the Integration id names; an unset one is the default.
-func siteEmailStepVia(id siteapi.OptNilEntityID) siteapi.EmailStepInput {
-	return siteapi.EmailStepInput{Subject: "Hi", Doc: siteapi.NewOptNilEmailBlockArray(testhelper.ParagraphDocument[[]siteapi.EmailBlock]("Hi")), IntegrationID: id}
-}
-
 // emailStepIntegrations are the Integrations the email steps of a path name, in their order.
 func emailStepIntegrations(path siteapi.AutomationPath) []siteapi.NilEntityID {
 	return lo.Map(path.Steps, func(step siteapi.AutomationStep, _ int) siteapi.NilEntityID {

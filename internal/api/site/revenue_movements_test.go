@@ -1,7 +1,6 @@
 package site_test
 
 import (
-	"crypto/rand"
 	"encoding/json"
 	"testing"
 	"time"
@@ -25,28 +24,6 @@ import (
 func noonDaysAgo(n int) time.Time {
 	now := time.Now().UTC()
 	return time.Date(now.Year(), now.Month(), now.Day(), 12, 0, 0, 0, time.UTC).AddDate(0, 0, -n)
-}
-
-// at backfills an order Event of Alice dated at, with the properties as raw JSON.
-func (s shop) at(at time.Time, action string, props map[string]string) {
-	s.t.Helper()
-	in := orderInput("alice", action, props)
-	in.OccurredAt = externalapi.NewOptNilTimestamp(externalapi.Timestamp(at))
-	s.backfill(in)
-}
-
-func (s shop) backfill(in externalapi.EventInput) {
-	s.t.Helper()
-	// A Backfill takes any age, so a test does not depend on the time of day it runs at.
-	if !in.ClientEventID.IsSet() {
-		in.ClientEventID = externalapi.NewOptNilClientEventID(externalapi.ClientEventID(rand.Text()))
-	}
-	// test writes: callers assert what the backfilled Order Event does to the revenue, the Orders' lines or the Segments over them: its movement, update or refund
-	got, err := s.api.EventsCreate(s.t.Context(), &externalapi.RecordEventsInput{Backfill: externalapi.NewOptBool(true), Events: []externalapi.EventInput{in}}, externalapi.EventsCreateParams{})
-	require.NoError(s.t, err)
-	// Not the whole result: it warns of an Event of someone the shop does not know.
-	statuses := lo.Map(got.Results, func(r externalapi.EventResult, _ int) externalapi.EventResultStatus { return r.Status })
-	require.Equal(s.t, []externalapi.EventResultStatus{externalapi.EventResultStatusAccepted}, statuses)
 }
 
 func orderProps(id, total string, extra ...string) map[string]string {

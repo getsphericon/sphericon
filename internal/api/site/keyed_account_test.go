@@ -381,7 +381,7 @@ func TestAnAccountWithKeysKeepsAnAdAudience(t *testing.T) {
 
 	// The owner ends the token at the platform before it expires. The next list goes with another one.
 	platform.EndTokens()
-	d.sweep(23 * time.Hour)
+	d.syncDue(segment, 23*time.Hour)
 	row := d.only(segment)
 	assert.True(t, row.Issue.Null)
 	assert.NotEqual(t, first.LastListAt, row.LastListAt)

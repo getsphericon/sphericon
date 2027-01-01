@@ -93,3 +93,11 @@
   workspace_id: 3200000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# The token of an account with keys of its own, which the service ended before it expired. RefreshOf is the digest of
+# the keys in connections.yml.
+- id: 4202036
+  connection_id: 4202036
+  workspace_id: 4202000
+  refreshed_authorization_encrypted: '{{ encrypt "{\"AccessToken\":\"an-ended-token\",\"ExpiresAt\":\"2100-01-01T00:00:00Z\",\"RefreshOf\":\"062a2d0ff8dd2199accc52de4479079a0dd7edafe44c70c1adb700445f6af03d\"}" }}'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'

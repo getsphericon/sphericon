@@ -14,30 +14,37 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-func TestAdLinksShowTheTaggedVisitsAndThePaidOnesWithoutACampaignID(t *testing.T) {
+// The Workspace is beside one with visits: they are not its own.
+func TestSiteAnalyticsAdLinksOfAWorkspaceWithNoVisits(t *testing.T) {
 	env := testhelper.Setup(t)
+	owner := env.SiteActor(t, fixtures.AdLinksOwnerEmail)
+	params := siteapi.SiteAnalyticsAdLinksParams{WorkspaceID: eid(fixtures.AdLinksQuietID)}
+
+	links, err := owner.SiteAnalyticsAdLinks(t.Context(), params)
+
+	require.NoError(t, err)
+	assert.True(t, links.LastTaggedAt.Null)
+	assert.Equal(t, int32(0), links.UntaggedVisits)
+	assert.Empty(t, links.Untagged)
+	platforms := lo.Map(links.Links, func(l siteapi.SiteAdLink, _ int) string { return l.ID })
+	assert.Equal(t, []string{"google_ads", "meta_ads", "microsoft_advertising", "tiktok_ads"}, platforms)
+}
+
+func TestSiteAnalyticsAdLinksShowsTheTaggedVisitsAndThePaidOnesWithoutACampaignID(t *testing.T) {
+	env := testhelper.SetupAtFixturesNow(t)
 	const day = 24 * time.Hour
 	owner := env.SiteActor(t, fixtures.AdLinksOwnerEmail)
-	links := func(workspaceID int64) *siteapi.SiteAdLinks {
-		got, err := owner.SiteAnalyticsAdLinks(t.Context(), siteapi.SiteAnalyticsAdLinksParams{WorkspaceID: testhelper.EID[siteapi.EntityID](workspaceID)})
-		require.NoError(t, err)
-		return got
-	}
+	params := siteapi.SiteAnalyticsAdLinksParams{WorkspaceID: eid(fixtures.AdLinksID)}
 
-	// A Workspace beside one with visits: they are not its own.
-	quiet := links(fixtures.AdLinksQuietID)
-	assert.True(t, quiet.LastTaggedAt.Null)
-	assert.Zero(t, quiet.UntaggedVisits)
-	assert.Empty(t, quiet.Untagged)
-	assert.Equal(t, []string{"google_ads", "meta_ads", "microsoft_advertising", "tiktok_ads"},
-		lo.Map(quiet.Links, func(l siteapi.SiteAdLink, _ int) string { return l.ID }))
+	links, err := owner.SiteAnalyticsAdLinks(t.Context(), params)
 
-	got := links(fixtures.AdLinksID)
-
-	assert.WithinDuration(t, env.FixturesNow().Add(-day), time.Time(got.LastTaggedAt.Value), time.Minute)
-	assert.Equal(t, int32(7), got.UntaggedVisits, "a placeholder is no id, and a known source of an unknown medium is no ad")
-	require.NotEmpty(t, got.Untagged)
-	assert.WithinDuration(t, env.FixturesNow().Add(-3*day), time.Time(got.Untagged[0].LastAt), time.Minute)
+	require.NoError(t, err)
+	assert.WithinDuration(t, env.FixturesNow().Add(-day), time.Time(links.LastTaggedAt.Value), time.Minute)
+	assert.Equal(t, int32(7), links.UntaggedVisits, "a placeholder is no id, and a known source of an unknown medium is no ad")
+	taggings := lo.Map(links.Untagged, func(g siteapi.SiteUntaggedPaidVisits, _ int) siteapi.SiteUntaggedPaidVisits {
+		g.LastAt = siteapi.Timestamp{}
+		return g
+	})
 	assert.Equal(t, []siteapi.SiteUntaggedPaidVisits{
 		{ClickID: "gclid", Visits: 2},
 		{Source: "google", Medium: "cpc", Visits: 1},
@@ -45,15 +52,20 @@ func TestAdLinksShowTheTaggedVisitsAndThePaidOnesWithoutACampaignID(t *testing.T
 		{Source: "fb", Medium: "paid_social", Visits: 1},
 		{Source: "tiktok", Medium: "paid_social", Visits: 1},
 		{Medium: "weird", Campaign: "Sale {50%}", ClickID: "msclkid", Visits: 1},
-	}, lo.Map(got.Untagged, func(g siteapi.SiteUntaggedPaidVisits, _ int) siteapi.SiteUntaggedPaidVisits {
-		g.LastAt = siteapi.Timestamp{}
-		return g
-	}))
+	}, taggings)
+	assert.WithinDuration(t, env.FixturesNow().Add(-3*day), time.Time(links.Untagged[0].LastAt), time.Minute)
+}
 
-	many := links(fixtures.AdLinksManyID)
+func TestSiteAnalyticsAdLinksListsTheLargestTaggingsAlone(t *testing.T) {
+	env := testhelper.SetupAtFixturesNow(t)
+	owner := env.SiteActor(t, fixtures.AdLinksOwnerEmail)
+	params := siteapi.SiteAnalyticsAdLinksParams{WorkspaceID: eid(fixtures.AdLinksManyID)}
 
+	links, err := owner.SiteAnalyticsAdLinks(t.Context(), params)
+
+	require.NoError(t, err)
+	campaigns := lo.Map(links.Untagged, func(g siteapi.SiteUntaggedPaidVisits, _ int) string { return g.Campaign })
 	largest := lo.Times(20, func(i int) string { return fmt.Sprintf("campaign-%d", 4393100+i) })
-	assert.ElementsMatch(t, largest, lo.Map(many.Untagged, func(g siteapi.SiteUntaggedPaidVisits, _ int) string { return g.Campaign }),
-		"the largest taggings alone are listed, and the unpaid visits, more than any of them, take no place")
-	assert.Equal(t, int32(21), many.UntaggedVisits, "every paid visit is counted")
+	assert.ElementsMatch(t, largest, campaigns, "the unpaid visits, more than any of them, take no place")
+	assert.Equal(t, int32(21), links.UntaggedVisits, "every paid visit is counted")
 }

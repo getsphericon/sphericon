@@ -10056,48 +10056,6 @@
   workspace_id: 439700
   occurred_at: '2026-03-14 15:00:00'
   created_at: '2026-03-14 15:00:00'
-# Visits of Initech that a Warehouse feed carries (ADR 0417): Erin's by a link with her address, one of her browser
-# before she said who she is, Ben's by an ad in that browser, Rita's by a link with the address she had, and nobody's
-# by an ad whose placeholders the platform did not fill.
-# {{if dataset . "warehouse-feed-campaigns"}}
-- id: 4398001 # fixture: EventFeedErinVisited
-  contact_id: 300
-  visitor_id: vis-erasable-laptop
-  action: visit.started
-  properties: '{"url":"https://initech.test/?e=erin@initech.test","utm_source":"crm","utm_medium":"email","utm_content":"erin@initech.test"}'
-  workspace_id: 3
-  occurred_at: '2026-02-01 00:00:00'
-  created_at: '2026-02-01 00:00:00'
-- id: 4398002 # fixture: EventFeedBrowserVisited
-  visitor_id: vis-erasable-laptop
-  action: visit.started
-  properties: '{"url":"https://initech.test/?e=erin@initech.test","utm_source":"crm","utm_medium":"email","utm_content":"erin@initech.test"}'
-  workspace_id: 3
-  occurred_at: '2026-02-01 00:00:00'
-  created_at: '2026-02-01 00:00:00'
-- id: 4398003 # fixture: EventFeedBenVisited
-  contact_id: 301
-  visitor_id: vis-erasable-laptop
-  action: visit.started
-  properties: '{"url":"https://initech.test/","utm_source":"google","utm_medium":"cpc","utm_id":"120","utm_campaign":"Spring"}'
-  workspace_id: 3
-  occurred_at: '2026-02-02 00:00:00'
-  created_at: '2026-02-02 00:00:00'
-- id: 4398004 # fixture: EventFeedRitaVisited
-  contact_id: 302
-  email: rita.before@initech.test
-  action: visit.started
-  properties: '{"url":"https://initech.test/?e=rita.before@initech.test","utm_source":"crm","utm_medium":"email","utm_content":"rita.before@initech.test"}'
-  workspace_id: 3
-  occurred_at: '2026-02-03 00:00:00'
-  created_at: '2026-02-03 00:00:00'
-- id: 4398005 # fixture: EventFeedUnfilledVisited
-  action: visit.started
-  properties: '{"url":"https://initech.test/","utm_source":"tiktok","utm_campaign":"__CAMPAIGN_NAME__","utm_term":"{keyword}","utm_content":"{{"{{ad.name}}"}}"}'
-  workspace_id: 3
-  occurred_at: '2026-02-04 00:00:00'
-  created_at: '2026-02-04 00:00:00'
-# {{end}}
 # ContactRecords: Nora was created by hand (contact_created_via_test.go).
 - id: 3300000 # fixture: EventContactRecordsNoraCreated
   contact_id: 3300002
@@ -10131,3 +10089,152 @@
   workspace_id: 4100000
   occurred_at: '2026-06-05 15:00:00'
   created_at: '2026-06-05 15:00:00'
+# Tansy: 16:00 UTC is one in the morning of the next day in Tokyo, and 14:00 UTC the evening before.
+- id: 4400502 # fixture: EventTansyEveningBefore
+  contact_id: 4400504
+  action: page.view
+  workspace_id: 4400502
+  occurred_at: '{{monthAgo 1 10 14 0}}'
+  created_at: '{{monthAgo 1 10 14 0}}'
+- id: 4400503 # fixture: EventTansyMina
+  contact_id: 4400502
+  action: page.view
+  workspace_id: 4400502
+  occurred_at: '{{monthAgo 1 10 16 0}}'
+  created_at: '{{monthAgo 1 10 16 0}}'
+- id: 4400504 # fixture: EventTansyOttoOrder
+  contact_id: 4400503
+  action: Order Completed
+  properties: '{"order_id":"local-day","total":10.00,"currency":"USD"}'
+  workspace_id: 4400502
+  occurred_at: '{{monthAgo 1 10 17 0}}'
+  created_at: '{{monthAgo 1 10 17 0}}'
+- id: 4400505 # fixture: EventTansyOttoUpdate
+  contact_id: 4400503
+  action: Order Updated
+  properties: '{"order_id":"local-day","total":20.00,"currency":"USD"}'
+  workspace_id: 4400502
+  occurred_at: '{{monthAgo 1 10 18 0}}'
+  created_at: '{{monthAgo 1 10 18 0}}'
+- id: 4400506 # fixture: EventTansyVera
+  contact_id: 4400504
+  action: visit.started
+  properties: '{"url":"https://shop.example/"}'
+  workspace_id: 4400502
+  occurred_at: '{{monthAgo 1 10 19 0}}'
+  created_at: '{{monthAgo 1 10 19 0}}'
+# Feedlab: one that every feed has, one written since, one of a captured message, and one written in another cluster.
+- id: 4202001 # fixture: EventFeedlabOld
+  action: page.viewed
+  workspace_id: 4202000
+  occurred_at: '2026-02-01 00:00:00'
+  contact_id: 4202002
+  written_xid: '100'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202002 # fixture: EventFeedlabNew
+  action: page.viewed
+  workspace_id: 4202000
+  occurred_at: '2026-02-01 00:00:00'
+  contact_id: 4202001
+  email: 'debug@feedlab.test'
+  phone: '+15550123'
+  machine: true
+  properties: '{"plan":"gold","external_ref":9007199254740993}'
+  written_xid: '200'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202003 # fixture: EventFeedlabCaptured
+  action: message.sent
+  workspace_id: 4202000
+  occurred_at: '2026-02-01 00:00:00'
+  captured: true
+  written_xid: '200'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202005 # fixture: EventFeedlabMoved
+  action: page.viewed
+  workspace_id: 4202000
+  occurred_at: '2026-02-01 00:00:00'
+  written_xid: '9000000000000000'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Feedtalk: what the System events keep of a person, and an event of the customer that holds an address of its own.
+- id: 4202020 # fixture: EventFeedtalkSent
+  action: message.sent
+  workspace_id: 4202020
+  occurred_at: '2026-02-01 00:00:00'
+  properties: '{"destination":"moved.from@example.com","surface":"said"}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202021 # fixture: EventFeedtalkClicked
+  action: message.clicked
+  workspace_id: 4202020
+  occurred_at: '2026-02-01 00:00:00'
+  properties: '{"destination":"moved.from@example.com"}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202022 # fixture: EventFeedtalkClickedByAMachine
+  action: message.clicked
+  workspace_id: 4202020
+  occurred_at: '2026-02-01 00:00:00'
+  properties: '{"destination":"moved.from@example.com"}'
+  machine: true
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202023 # fixture: EventFeedtalkTelegramUnsubscribed
+  action: telegram.unsubscribed
+  workspace_id: 4202020
+  occurred_at: '2026-02-01 00:00:00'
+  properties: '{"destination":"7000123456"}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202024 # fixture: EventFeedtalkNumberChanged
+  action: whatsapp.number_changed
+  workspace_id: 4202020
+  occurred_at: '2026-02-01 00:00:00'
+  properties: '{"oldPhone":"+15550123","newPhone":"+15550124"}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202025 # fixture: EventFeedtalkBounced
+  action: email.bounced
+  workspace_id: 4202020
+  occurred_at: '2026-02-01 00:00:00'
+  properties: '{"bounceKind":"hard","statusCode":"5.1.1","reason":"550 5.1.1 <moved.from@example.com>: user unknown"}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202026 # fixture: EventFeedtalkDelayed
+  action: email.delayed
+  workspace_id: 4202020
+  occurred_at: '2026-02-01 00:00:00'
+  properties: '{"reason":"451 4.7.1 moved.from@example.com is greylisted"}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202027 # fixture: EventFeedtalkDropped
+  action: email.dropped
+  workspace_id: 4202020
+  occurred_at: '2026-02-01 00:00:00'
+  properties: '{"reason":"on the suppression list: moved.from@example.com"}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202028 # fixture: EventFeedtalkUndelivered
+  action: message.undelivered
+  workspace_id: 4202020
+  occurred_at: '2026-02-01 00:00:00'
+  properties: '{"reason":"dead_number","errorCode":"30005"}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202029 # fixture: EventFeedtalkCustom
+  action: account.invited
+  workspace_id: 4202020
+  occurred_at: '2026-02-01 00:00:00'
+  properties: '{"email":"invited@example.com"}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202030 # fixture: EventFeedtalkVisited
+  action: visit.started
+  workspace_id: 4202020
+  occurred_at: '2026-02-01 00:00:00'
+  properties: '{"url":"https://feedtalk.test/","utm_source":"tiktok","utm_campaign":"__CAMPAIGN_NAME__","utm_term":"{keyword}","utm_content":"{{"{{ad.name}}"}}"}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

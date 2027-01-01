@@ -619,3 +619,35 @@
   workspace_id: 4500000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+- id: 4400700
+  rule_id: 4400700
+  version: 1
+  publication_state: live
+  actions: '[{"type":"apply_tag","tag":"clicked"}]'
+  workspace_id: 4400700
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4400701
+  rule_id: 4400700
+  version: 2
+  publication_state: draft
+  actions: '[{"type":"apply_tag","tag":"clicked-twice"}]'
+  workspace_id: 4400700
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4400702
+  rule_id: 4400701
+  version: 1
+  publication_state: live
+  actions: '[{"type":"http","id":"01J00000000000000000440001","url":"{{ encrypt "https://hooks.example.com/notify" }}","body":"{}"}]'
+  workspace_id: 4400700
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4400703
+  rule_id: 4400701
+  version: 2
+  publication_state: draft
+  actions: '[{"type":"http","id":"01J00000000000000000440001","url":"{{ encrypt "https://hooks.example.com/notify" }}","body":"{}"},{"type":"http","id":"01J00000000000000000440002","url":"{{ encrypt "https://crm.shopfront.io/hooks/contacts?token=s3cret" }}","body":"{}"}]'
+  workspace_id: 4400700
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

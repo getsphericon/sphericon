@@ -1,13 +1,20 @@
 package site_test
 
 import (
-	"net/http"
+	"context"
+	"reflect"
+	"slices"
 	"testing"
 
+	"github.com/brianvoe/gofakeit/v7"
+	"github.com/go-faster/jx"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/controlgroupperiod"
+	"github.com/getsphericon/sphericon/ent/frequencycap"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -15,231 +22,283 @@ import (
 
 // A /ui update takes the resource as read (ADR 0206): the frontend sends what it read with its
 // edit, and the members it does not edit (the id, the revision, the timestamps, what the server
-// derives) are taken and ignored. Each test reads a resource, sends that read back through the
-// wire with one field changed (testhelper.Resend), and finds that field alone changed.
+// derives) are taken and ignored.
 
-func TestSiteContactUpdateTakesTheContactAsRead(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	get := siteapi.SiteContactsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), ContactID: idStr(fixtures.ContactAliceID)}
-	read, err := c.SiteContactsGet(ctx, get)
-	require.NoError(t, err)
-	body := testhelper.Resend[siteapi.SiteUpdateContactInput](t, read)
-	body.FirstName = "Renamed"
-
-	updated, err := c.SiteContactsUpdate(ctx, &body, siteapi.SiteContactsUpdateParams(get))
-	require.NoError(t, err)
-
-	want := *read
-	want.FirstName, want.Revision, want.UpdatedAt = "Renamed", updated.Revision, updated.UpdatedAt
-	assert.Equal(t, want, *updated)
-	assert.Equal(t, read.Revision+1, updated.Revision)
+// withReadMembers is the form with each member that an update takes and ignores filled. The contract types
+// those as raw JSON, and what one holds is never read, so each holds a text that fits none of them.
+func withReadMembers[Form any](form *Form) *Form {
+	members := reflect.ValueOf(form).Elem()
+	for _, field := range members.Fields() {
+		if field.Type() == reflect.TypeFor[jx.Raw]() {
+			field.Set(reflect.ValueOf(jx.Raw(`"as read"`)))
+		}
+	}
+	return form
 }
 
-// A member the resource does not have is still refused, by its path, and nothing is written.
-func TestSiteContactUpdateRefusesAMemberTheContactDoesNotHave(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	edited := env.SiteActorVia(t, fixtures.OwnerJohnEmail, siteapi.WithRequestEditor(testhelper.EditBody(func(body map[string]any) {
-		body["nickname"] = "Al"
-	})))
-	ctx := t.Context()
-	get := siteapi.SiteContactsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), ContactID: idStr(fixtures.ContactAliceID)}
-	read, err := c.SiteContactsGet(ctx, get)
-	require.NoError(t, err)
-	body := testhelper.Resend[siteapi.SiteUpdateContactInput](t, read)
-	body.FirstName = "Renamed"
-
-	_, err = edited.SiteContactsUpdate(ctx, &body, siteapi.SiteContactsUpdateParams(get))
-	after, getErr := c.SiteContactsGet(ctx, get)
-
-	require.NoError(t, getErr)
-	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Equal(t, unknownProperty, map[string]string(refused.Fields)["nickname"])
-	assert.Equal(t, *read, *after, "a refused update writes nothing")
+// editedID is what an update answers: the id of the resource and the one field it edited.
+type editedID struct {
+	ID    siteapi.EntityID
+	Field string
 }
 
-func TestSiteWebhookUpdateTakesTheWebhookAsRead(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	get := siteapi.SiteWebhooksGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), WebhookID: idStr(fixtures.WebhookCodebasicsID)}
-	read, err := c.SiteWebhooksGet(ctx, get)
-	require.NoError(t, err)
-	body := testhelper.Resend[siteapi.SiteUpdateWebhookInput](t, read)
-	body.URL = siteapi.NewOptString("https://hooks.example.com/as-read")
-
-	_, err = c.SiteWebhooksUpdate(ctx, &body, siteapi.SiteWebhooksUpdateParams(get))
-	require.NoError(t, err)
-	after, err := c.SiteWebhooksGet(ctx, get)
-	require.NoError(t, err)
-
-	want := *read
-	want.URL, want.Revision, want.UpdatedAt = "https://hooks.example.com/as-read", after.Revision, after.UpdatedAt
-	assert.Equal(t, want, *after)
+// storedMembers are the members of a stored row, but those the update writes: the edited ones, the revision and the
+// time of the change.
+func storedMembers(row any, edited []string) map[string]any {
+	written := append([]string{"Edges", "Revision", "UpdatedAt"}, edited...)
+	members := map[string]any{}
+	for field, value := range reflect.ValueOf(row).Elem().Fields() {
+		if field.IsExported() && !slices.Contains(written, field.Name) {
+			members[field.Name] = value.Interface()
+		}
+	}
+	return members
 }
 
-func TestSiteRuleUpdateTakesTheRuleAsRead(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	get := siteapi.SiteRulesGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), RuleID: idStr(fixtures.RuleTagClickedID)}
-	read, err := c.SiteRulesGet(ctx, get)
-	require.NoError(t, err)
-	body := testhelper.Resend[siteapi.SiteUpdateRuleInput](t, read)
-	body.Name = "Renamed"
-
-	_, err = c.SiteRulesUpdate(ctx, &body, siteapi.SiteRulesUpdateParams(get))
-	require.NoError(t, err)
-	after, err := c.SiteRulesGet(ctx, get)
-	require.NoError(t, err)
-
-	want := *read
-	want.Name, want.Revision, want.UpdatedAt = "Renamed", after.Revision, after.UpdatedAt
-	assert.Equal(t, want, *after)
+// rowsAsRead is the stored row that each update of the test below changes, and the members of it that the form writes.
+var rowsAsRead = map[string]struct {
+	row    func(ctx context.Context, env *testhelper.TestEnv) any
+	edited []string
+}{
+	// The form is the whole profile, and a new address is not a verified one.
+	"a Contact": {
+		func(ctx context.Context, env *testhelper.TestEnv) any {
+			return env.Unscoped.Contact.GetX(ctx, fixtures.ContactAliceID)
+		},
+		[]string{
+			"FirstName", "LastName", "Email", "City", "Country", "TimeZone", "Birthday", "EmailVerifiedAt", "EmailVerifiedVia",
+			"WrittenXid",
+		},
+	},
+	// A new address starts a new health record.
+	"a Webhook endpoint": {
+		func(ctx context.Context, env *testhelper.TestEnv) any {
+			return env.Unscoped.WebhookEndpoint.GetX(ctx, fixtures.WebhookCodebasicsID)
+		},
+		[]string{"URL", "HealthGeneration"},
+	},
+	"a Rule": {
+		func(ctx context.Context, env *testhelper.TestEnv) any {
+			return env.Unscoped.Rule.GetX(ctx, fixtures.RuleTagClickedID)
+		},
+		[]string{"Name"},
+	},
+	"an Automation": {
+		func(ctx context.Context, env *testhelper.TestEnv) any {
+			return env.Unscoped.Automation.GetX(ctx, fixtures.AutomationWelcomeSeriesID)
+		},
+		[]string{"Name"},
+	},
+	"a Segment": {
+		func(ctx context.Context, env *testhelper.TestEnv) any {
+			return env.Unscoped.Segment.GetX(ctx, fixtures.SegmentAllContactsAcmeID)
+		},
+		[]string{"Name"},
+	},
+	"a Custom field": {
+		func(ctx context.Context, env *testhelper.TestEnv) any {
+			return env.Unscoped.CustomField.GetX(ctx, fixtures.CustomFieldAcmePlanID)
+		},
+		[]string{"Name"},
+	},
+	"a Connection": {
+		func(ctx context.Context, env *testhelper.TestEnv) any {
+			return env.Unscoped.Connection.GetX(ctx, fixtures.ConnectionAcmeSesID)
+		},
+		[]string{"Name"},
+	},
+	// The form says from which Integration it goes out.
+	"a Broadcast": {
+		func(ctx context.Context, env *testhelper.TestEnv) any {
+			return env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
+		},
+		[]string{"Name", "IntegrationID"},
+	},
+	"the Workspace": {
+		func(ctx context.Context, env *testhelper.TestEnv) any {
+			return env.Unscoped.Workspace.GetX(ctx, fixtures.AcmeID)
+		},
+		[]string{"Name"},
+	},
+	"a Membership": {
+		func(ctx context.Context, env *testhelper.TestEnv) any {
+			return env.Unscoped.Membership.GetX(ctx, fixtures.AcmeMemberMembershipID)
+		},
+		[]string{"Role"},
+	},
+	"an API token": {
+		func(ctx context.Context, env *testhelper.TestEnv) any {
+			return env.Unscoped.APIToken.GetX(ctx, fixtures.ProductionTokenID)
+		},
+		[]string{"Name"},
+	},
+	// The change is an entry of the User's feed, whose position it moves.
+	"the User": {
+		func(ctx context.Context, env *testhelper.TestEnv) any {
+			return env.DB.User.GetX(ctx, fixtures.OwnerJohnID)
+		},
+		[]string{"Name", "FeedPosition"},
+	},
 }
 
-func TestSiteAutomationUpdateTakesTheAutomationAsRead(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	get := siteapi.SiteAutomationsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), AutomationID: idStr(fixtures.AutomationWelcomeSeriesID)}
-	read, err := c.SiteAutomationsGet(ctx, get)
-	require.NoError(t, err)
-	body := testhelper.Resend[siteapi.SiteUpdateAutomationInput](t, read)
-	body.Name = siteapi.NewOptName("Renamed")
+// Each update edits a resource that has an id, answers it with the edit, and leaves the rest of it as it was.
+func TestSiteUpdateTakesTheMembersOfTheResourceAsRead(t *testing.T) {
+	workspaceID := eid(fixtures.AcmeID)
+	for name, tc := range map[string]struct {
+		update func(t *testing.T, john *siteapi.Client) editedID
+		stored func(ctx context.Context, env *testhelper.TestEnv) string
+		want   editedID
+	}{
+		"a Contact": {func(t *testing.T, john *siteapi.Client) editedID {
+			t.Helper()
+			form := withReadMembers(fakeContactForm(gofakeit.New(1)))
+			form.FirstName = "Renamed"
+			updated, err := john.SiteContactsUpdate(t.Context(), form, siteapi.SiteContactsUpdateParams{WorkspaceID: workspaceID, ContactID: eid(fixtures.ContactAliceID)})
+			require.NoError(t, err)
+			return editedID{updated.ID, updated.FirstName}
+		}, func(ctx context.Context, env *testhelper.TestEnv) string {
+			return lo.FromPtr(env.Unscoped.Contact.GetX(ctx, fixtures.ContactAliceID).FirstName)
+		}, editedID{eid(fixtures.ContactAliceID), "Renamed"}},
+		"a Webhook endpoint": {func(t *testing.T, john *siteapi.Client) editedID {
+			t.Helper()
+			form := withReadMembers(&siteapi.SiteUpdateWebhookInput{URL: siteapi.NewOptString("https://hooks.example.com/as-read")})
+			updated, err := john.SiteWebhooksUpdate(t.Context(), form, siteapi.SiteWebhooksUpdateParams{WorkspaceID: workspaceID, WebhookID: eid(fixtures.WebhookCodebasicsID)})
+			require.NoError(t, err)
+			return editedID{updated.ID, updated.URL}
+		}, func(ctx context.Context, env *testhelper.TestEnv) string {
+			return env.Unscoped.WebhookEndpoint.GetX(ctx, fixtures.WebhookCodebasicsID).URL
+		}, editedID{eid(fixtures.WebhookCodebasicsID), "https://hooks.example.com/as-read"}},
+		"a Rule": {func(t *testing.T, john *siteapi.Client) editedID {
+			t.Helper()
+			form := withReadMembers(&siteapi.SiteUpdateRuleInput{
+				Name:          "Renamed",
+				TriggerEvents: testhelper.RuleTriggerInputs[siteapi.RuleTriggerEventInput](t, "rule_click"),
+				Condition:     testhelper.ConditionInput[siteapi.RuleConditionInput](t, noCondition),
+				Actions:       []siteapi.SiteRuleActionEdit{actionEdit(siteapi.SiteRuleActionInput{Type: siteapi.RuleActionTypeApplyTag, Tag: siteapi.NewOptString("rule-clicked-v2")})},
+			})
+			updated, err := john.SiteRulesUpdate(t.Context(), form, siteapi.SiteRulesUpdateParams{WorkspaceID: workspaceID, RuleID: eid(fixtures.RuleTagClickedID)})
+			require.NoError(t, err)
+			return editedID{updated.ID, string(updated.Name)}
+		}, func(ctx context.Context, env *testhelper.TestEnv) string {
+			return env.Unscoped.Rule.GetX(ctx, fixtures.RuleTagClickedID).Name
+		}, editedID{eid(fixtures.RuleTagClickedID), "Renamed"}},
+		"an Automation": {func(t *testing.T, john *siteapi.Client) editedID {
+			t.Helper()
+			form := withReadMembers(&siteapi.SiteUpdateAutomationInput{Name: siteapi.NewOptName("Renamed")})
+			updated, err := john.SiteAutomationsUpdate(t.Context(), form, siteapi.SiteAutomationsUpdateParams{WorkspaceID: workspaceID, AutomationID: eid(fixtures.AutomationWelcomeSeriesID)})
+			require.NoError(t, err)
+			return editedID{updated.ID, updated.Name}
+		}, func(ctx context.Context, env *testhelper.TestEnv) string {
+			return env.Unscoped.Automation.GetX(ctx, fixtures.AutomationWelcomeSeriesID).Name
+		}, editedID{eid(fixtures.AutomationWelcomeSeriesID), "Renamed"}},
+		"a Segment": {func(t *testing.T, john *siteapi.Client) editedID {
+			t.Helper()
+			form := withReadMembers(&siteapi.SiteUpdateSegmentInput{Name: siteapi.NewOptName("Renamed")})
+			updated, err := john.SiteSegmentsUpdate(t.Context(), form, siteapi.SiteSegmentsUpdateParams{WorkspaceID: workspaceID, SegmentID: eid(fixtures.SegmentAllContactsAcmeID)})
+			require.NoError(t, err)
+			return editedID{updated.ID, updated.Name}
+		}, func(ctx context.Context, env *testhelper.TestEnv) string {
+			return env.Unscoped.Segment.GetX(ctx, fixtures.SegmentAllContactsAcmeID).Name
+		}, editedID{eid(fixtures.SegmentAllContactsAcmeID), "Renamed"}},
+		"a Custom field": {func(t *testing.T, john *siteapi.Client) editedID {
+			t.Helper()
+			form := withReadMembers(&siteapi.SiteUpdateCustomFieldInput{Name: siteapi.NewOptName("Renamed")})
+			updated, err := john.SiteCustomFieldsUpdate(t.Context(), form, siteapi.SiteCustomFieldsUpdateParams{WorkspaceID: workspaceID, CustomFieldID: eid(fixtures.CustomFieldAcmePlanID)})
+			require.NoError(t, err)
+			return editedID{updated.ID, updated.Name}
+		}, func(ctx context.Context, env *testhelper.TestEnv) string {
+			return env.Unscoped.CustomField.GetX(ctx, fixtures.CustomFieldAcmePlanID).Name
+		}, editedID{eid(fixtures.CustomFieldAcmePlanID), "Renamed"}},
+		"a Connection": {func(t *testing.T, john *siteapi.Client) editedID {
+			t.Helper()
+			form := withReadMembers(&siteapi.SiteUpdateConnectionInput{Name: "Renamed"})
+			updated, err := john.SiteConnectionsUpdate(t.Context(), form, siteapi.SiteConnectionsUpdateParams{WorkspaceID: workspaceID, ConnectionID: eid(fixtures.ConnectionAcmeSesID)})
+			require.NoError(t, err)
+			return editedID{updated.ID, string(updated.Name)}
+		}, func(ctx context.Context, env *testhelper.TestEnv) string {
+			return env.Unscoped.Connection.GetX(ctx, fixtures.ConnectionAcmeSesID).Name
+		}, editedID{eid(fixtures.ConnectionAcmeSesID), "Renamed"}},
+		"a Broadcast": {func(t *testing.T, john *siteapi.Client) editedID {
+			t.Helper()
+			form := withReadMembers(fakeBroadcastForm(gofakeit.New(1)))
+			form.Name = "Renamed"
+			updated, err := john.SiteEmailBroadcastsUpdate(t.Context(), form, siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceID: workspaceID, BroadcastID: eid(fixtures.BroadcastDraftID)})
+			require.NoError(t, err)
+			return editedID{updated.ID, string(updated.Name)}
+		}, func(ctx context.Context, env *testhelper.TestEnv) string {
+			return env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID).Name
+		}, editedID{eid(fixtures.BroadcastDraftID), "Renamed"}},
+		"the Workspace": {func(t *testing.T, john *siteapi.Client) editedID {
+			t.Helper()
+			form := withReadMembers(fakeWorkspaceUpdateForm(gofakeit.New(1)))
+			form.Name = "Renamed"
+			updated, err := john.SiteWorkspacesUpdate(t.Context(), form, siteapi.SiteWorkspacesUpdateParams{WorkspaceID: workspaceID})
+			require.NoError(t, err)
+			return editedID{updated.Workspace.ID, updated.Workspace.Name}
+		}, func(ctx context.Context, env *testhelper.TestEnv) string {
+			return env.Unscoped.Workspace.GetX(ctx, fixtures.AcmeID).Name
+		}, editedID{eid(fixtures.AcmeID), "Renamed"}},
+		"a Membership": {func(t *testing.T, john *siteapi.Client) editedID {
+			t.Helper()
+			form := withReadMembers(&siteapi.SiteUpdateMembershipInput{Role: siteapi.SiteMembershipRoleAdmin})
+			updated, err := john.SiteMembershipsUpdate(t.Context(), form, siteapi.SiteMembershipsUpdateParams{WorkspaceID: workspaceID, MembershipID: eid(fixtures.AcmeMemberMembershipID)})
+			require.NoError(t, err)
+			return editedID{updated.ID, string(updated.Role)}
+		}, func(ctx context.Context, env *testhelper.TestEnv) string {
+			return string(env.Unscoped.Membership.GetX(ctx, fixtures.AcmeMemberMembershipID).Role)
+		}, editedID{eid(fixtures.AcmeMemberMembershipID), "admin"}},
+		"an API token": {func(t *testing.T, john *siteapi.Client) editedID {
+			t.Helper()
+			form := withReadMembers(&siteapi.SiteUpdateTokenInput{Name: "Renamed"})
+			updated, err := john.SiteTokensUpdate(t.Context(), form, siteapi.SiteTokensUpdateParams{WorkspaceID: workspaceID, TokenID: eid(fixtures.ProductionTokenID)})
+			require.NoError(t, err)
+			return editedID{updated.ID, updated.Name}
+		}, func(ctx context.Context, env *testhelper.TestEnv) string {
+			return env.Unscoped.APIToken.GetX(ctx, fixtures.ProductionTokenID).Name
+		}, editedID{eid(fixtures.ProductionTokenID), "Renamed"}},
+		"the User": {func(t *testing.T, john *siteapi.Client) editedID {
+			t.Helper()
+			form := withReadMembers(&siteapi.SiteUpdateMeInput{Name: siteapi.NewOptUserName("Renamed")})
+			updated, err := john.SiteUserUpdateMe(t.Context(), form)
+			require.NoError(t, err)
+			return editedID{updated.Response.ID, updated.Response.Name}
+		}, func(ctx context.Context, env *testhelper.TestEnv) string {
+			return env.DB.User.GetX(ctx, fixtures.OwnerJohnID).Name
+		}, editedID{eid(fixtures.OwnerJohnID), "Renamed"}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+			read := rowsAsRead[name]
+			before := storedMembers(read.row(t.Context(), env), read.edited)
 
-	_, err = c.SiteAutomationsUpdate(ctx, &body, siteapi.SiteAutomationsUpdateParams(get))
-	require.NoError(t, err)
-	after, err := c.SiteAutomationsGet(ctx, get)
-	require.NoError(t, err)
+			updated := tc.update(t, john)
 
-	want := *read
-	want.Name, want.Revision, want.UpdatedAt = "Renamed", after.Revision, after.UpdatedAt
-	assert.Equal(t, want, *after)
+			assert.Equal(t, tc.want, updated)
+			kept := tc.stored(t.Context(), env)
+			assert.Equal(t, tc.want.Field, kept)
+			after := storedMembers(read.row(t.Context(), env), read.edited)
+			assert.Equal(t, before, after)
+		})
+	}
 }
 
-func TestSiteSegmentUpdateTakesTheSegmentAsRead(t *testing.T) {
+// What an Integration's read shows of its settings has the secret redacted: sent back, it replaces nothing.
+func TestSiteIntegrationUpdateKeepsTheStoredSettingsBesideTheReadOnes(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	get := siteapi.SiteSegmentsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), SegmentID: idStr(fixtures.SegmentAllContactsAcmeID)}
-	read, err := c.SiteSegmentsGet(ctx, get)
-	require.NoError(t, err)
-	body := testhelper.Resend[siteapi.SiteUpdateSegmentInput](t, read)
-	body.Name = siteapi.NewOptName("Renamed")
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteIntegrationsUpdateParams{WorkspaceID: eid(fixtures.AcmeID), IntegrationID: eid(fixtures.IntegrationAcmeSmtpLoginID)}
+	form := withReadMembers(&siteapi.SiteUpdateIntegrationInput{Name: siteapi.NewOptName("Renamed")})
+	before := env.Unscoped.Integration.GetX(t.Context(), fixtures.IntegrationAcmeSmtpLoginID)
 
-	_, err = c.SiteSegmentsUpdate(ctx, &body, siteapi.SiteSegmentsUpdateParams(get))
-	require.NoError(t, err)
-	after, err := c.SiteSegmentsGet(ctx, get)
-	require.NoError(t, err)
+	updated, err := john.SiteIntegrationsUpdate(t.Context(), form, params)
 
-	// The rename makes its actor an author of the segment (ADR 0132).
-	want := *read
-	want.Name, want.Revision, want.UpdatedAt, want.Authors = "Renamed", after.Revision, after.UpdatedAt, after.Authors
-	assert.Equal(t, want, *after)
-}
-
-func TestSiteCustomFieldUpdateTakesTheFieldAsRead(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	read := fieldByKey(t, c, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), "plan")
-	body := testhelper.Resend[siteapi.SiteUpdateCustomFieldInput](t, &read)
-	body.Name = siteapi.NewOptName("Renamed")
-
-	updated, err := updateField(c, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), read.ID, &body)
 	require.NoError(t, err)
-
-	want := read
-	want.Name, want.Revision, want.UpdatedAt = "Renamed", updated.Revision, updated.UpdatedAt
-	assert.Equal(t, want, *updated)
-}
-
-func TestSiteIntegrationUpdateTakesTheIntegrationAsRead(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	get := siteapi.SiteIntegrationsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), IntegrationID: idStr(fixtures.IntegrationAcmeSmtpLoginID)}
-	read, err := c.SiteIntegrationsGet(ctx, get)
-	require.NoError(t, err)
-	stored, err := env.Cipher.Decrypt(env.Unscoped.Integration.GetX(ctx, fixtures.IntegrationAcmeSmtpLoginID).ConfigEncrypted)
-	require.NoError(t, err)
-	body := testhelper.Resend[siteapi.SiteUpdateIntegrationInput](t, read)
-	body.Name = siteapi.NewOptName("Renamed")
-
-	_, err = c.SiteIntegrationsUpdate(ctx, &body, siteapi.SiteIntegrationsUpdateParams(get))
-	require.NoError(t, err)
-	after, err := c.SiteIntegrationsGet(ctx, get)
-	require.NoError(t, err)
-
-	want := *read
-	want.Name, want.Revision, want.UpdatedAt = "Renamed", after.Revision, after.UpdatedAt
-	assert.Equal(t, want, *after)
-	kept, err := env.Cipher.Decrypt(env.Unscoped.Integration.GetX(ctx, fixtures.IntegrationAcmeSmtpLoginID).ConfigEncrypted)
-	require.NoError(t, err)
-	assert.JSONEq(t, string(stored), string(kept), "the redacted secret the read shows keeps the stored one")
-}
-
-func TestSiteConnectionUpdateTakesTheConnectionAsRead(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	get := siteapi.SiteConnectionsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), ConnectionID: idStr(fixtures.ConnectionAcmeSesID)}
-	read, err := c.SiteConnectionsGet(ctx, get)
-	require.NoError(t, err)
-	body := testhelper.Resend[siteapi.SiteUpdateConnectionInput](t, read)
-	body.Name = "Renamed"
-
-	_, err = c.SiteConnectionsUpdate(ctx, &body, siteapi.SiteConnectionsUpdateParams(get))
-	require.NoError(t, err)
-	after, err := c.SiteConnectionsGet(ctx, get)
-	require.NoError(t, err)
-
-	want := *read
-	want.Name, want.Revision, want.SettingsVersion = "Renamed", after.Revision, after.SettingsVersion
-	assert.Equal(t, want, *after)
-}
-
-// The draft's document is saved again and rendered as the fixture's body was, so the body reads
-// back unchanged.
-func TestSiteEmailBroadcastUpdateTakesTheBroadcastAsRead(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	get := siteapi.SiteEmailBroadcastsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), BroadcastID: idStr(fixtures.BroadcastDraftID)}
-	read, err := c.SiteEmailBroadcastsGet(ctx, get)
-	require.NoError(t, err)
-	body := testhelper.Resend[siteapi.SiteUpdateEmailBroadcastInput](t, read)
-	body.Name = "Renamed"
-
-	_, err = c.SiteEmailBroadcastsUpdate(ctx, &body, siteapi.SiteEmailBroadcastsUpdateParams(get))
-	require.NoError(t, err)
-	after, err := c.SiteEmailBroadcastsGet(ctx, get)
-	require.NoError(t, err)
-
-	want := *read
-	want.Name, want.Revision, want.UpdatedAt = "Renamed", after.Revision, after.UpdatedAt
-	assert.Equal(t, want, *after)
-}
-
-func TestSiteWorkspaceUpdateTakesTheWorkspaceAsRead(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	read, err := c.SiteWorkspacesGet(ctx, siteapi.SiteWorkspacesGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-	require.NoError(t, err)
-	body := testhelper.Resend[siteapi.SiteUpdateWorkspaceInput](t, read)
-	body.Name = "Renamed"
-
-	_, err = c.SiteWorkspacesUpdate(ctx, &body, siteapi.SiteWorkspacesUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-	require.NoError(t, err)
-	after, err := c.SiteWorkspacesGet(ctx, siteapi.SiteWorkspacesGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-	require.NoError(t, err)
-
-	want := *read
-	want.Name, want.Revision = "Renamed", after.Revision
-	assert.Equal(t, want, *after)
+	assert.Equal(t, eid(fixtures.IntegrationAcmeSmtpLoginID), updated.ID)
+	assert.Equal(t, "Renamed", updated.Name)
+	after := env.Unscoped.Integration.GetX(t.Context(), fixtures.IntegrationAcmeSmtpLoginID)
+	assert.Equal(t, before.ConfigEncrypted, after.ConfigEncrypted)
+	assert.Equal(t, "Renamed", after.Name)
 }
 
 // The address a rename sends back as read is kept and not checked again, though its country's
@@ -247,299 +306,192 @@ func TestSiteWorkspaceUpdateTakesTheWorkspaceAsRead(t *testing.T) {
 // fixture Workspace PostalGap holds one.
 func TestSiteWorkspaceRenameKeepsTheAddressAsReadUnchecked(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.PostalGapOwnerPatEmail)
-	ctx := t.Context()
-	read, err := c.SiteWorkspacesGet(ctx, siteapi.SiteWorkspacesGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.PostalGapID)})
-	require.NoError(t, err)
-	body := testhelper.Resend[siteapi.SiteUpdateWorkspaceInput](t, read)
-	body.Name = "Renamed"
+	pat := env.SiteActor(t, fixtures.PostalGapOwnerPatEmail)
+	params := siteapi.SiteWorkspacesUpdateParams{WorkspaceID: eid(fixtures.PostalGapID)}
+	form := fakeAddressForm(siteapi.PostalAddressInput{
+		Country: siteapi.NewOptString("US"), Line1: siteapi.NewOptString("100 Market Street"), Line2: siteapi.NewOptString(""), Line3: siteapi.NewOptString(""),
+		Sublocality: siteapi.NewOptString(""), Locality: siteapi.NewOptString("Springfield"), Region: siteapi.NewOptString("IL"), PostalCode: siteapi.NewOptString(""),
+	})
 
-	saved, err := c.SiteWorkspacesUpdate(ctx, &body, siteapi.SiteWorkspacesUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.PostalGapID)})
+	saved, err := pat.SiteWorkspacesUpdate(t.Context(), form, params)
 
 	require.NoError(t, err)
-	assert.Equal(t, "Renamed", saved.Workspace.Name)
-	assert.Equal(t, read.PostalAddress, saved.Workspace.PostalAddress)
+	assert.Equal(t, string(form.Name), saved.Workspace.Name)
+	stored := env.Unscoped.Workspace.GetX(t.Context(), fixtures.PostalGapID)
+	assert.Equal(t, string(form.Name), stored.Name)
+	address := storedPostalAddress(t, env, fixtures.PostalGapID)
+	assert.Equal(t, []string{"US", "100 Market Street", "", "", "", "Springfield", "IL", ""}, address)
 }
 
-// A changed address is checked against its country's layout.
-func TestSiteWorkspaceUpdateChecksAnAddressThatChanged(t *testing.T) {
+// The name, the subject and the texts read blank stay blank: each goes out as its default.
+func TestSiteConfirmationEmailUpdateKeepsTheBlanksAsRead(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	read, err := c.SiteWorkspacesGet(ctx, siteapi.SiteWorkspacesGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteWorkspacesSetConfirmationEmailParams{WorkspaceID: eid(fixtures.AcmeID)}
+	form := withReadMembers(&siteapi.SiteUpdateConfirmationEmailInput{
+		FromEmail: testhelper.AcmeConfirmationFrom, FromName: siteapi.NewOptString(""), Subject: siteapi.NewOptString(""),
+		Intro: siteapi.NewOptString(""), ButtonLabel: siteapi.NewOptString(""), Closing: siteapi.NewOptString(""),
+	})
+
+	updated, err := john.SiteWorkspacesSetConfirmationEmail(t.Context(), form, params)
+
 	require.NoError(t, err)
-	body := testhelper.Resend[siteapi.SiteUpdateWorkspaceInput](t, read)
-	address, ok := body.PostalAddress.Get()
-	require.True(t, ok, "a fixture Workspace has an address")
-	address.PostalCode = siteapi.NewOptString("")
-	body.PostalAddress = siteapi.NewOptNilPostalAddressInput(address)
-
-	_, err = c.SiteWorkspacesUpdate(ctx, &body, siteapi.SiteWorkspacesUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-
-	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, map[string]string(refused.Fields), "postalAddress.postalCode")
+	assert.Equal(t, testhelper.AcmeConfirmationFrom, updated.FromEmail)
+	assert.Empty(t, updated.FromName)
+	assert.Empty(t, updated.Subject)
+	assert.Empty(t, updated.Intro)
+	assert.Empty(t, updated.ButtonLabel)
+	assert.Empty(t, updated.Closing)
+	stored := env.Unscoped.Workspace.GetX(t.Context(), fixtures.AcmeID)
+	from := lo.FromPtr(stored.ConfirmationFromEmail)
+	assert.Equal(t, string(testhelper.AcmeConfirmationFrom), string(from))
+	blanks := lo.Map([]*string{
+		stored.ConfirmationFromName, stored.ConfirmationSubject, stored.ConfirmationIntro, stored.ConfirmationButtonLabel, stored.ConfirmationClosing,
+	}, func(text *string, _ int) string { return lo.FromPtr(text) })
+	assert.Equal(t, []string{"", "", "", "", ""}, blanks)
 }
 
-func TestSiteConfirmationEmailUpdateTakesTheEmailAsRead(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	params := siteapi.SiteWorkspacesGetConfirmationEmailParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)}
-	read, err := c.SiteWorkspacesGetConfirmationEmail(ctx, params)
-	require.NoError(t, err)
-	body := testhelper.Resend[siteapi.SiteUpdateConfirmationEmailInput](t, read)
-	body.FromEmail = testhelper.AcmeConfirmationFrom
+// A null Reporting currency is how a read before the choice gives it: it chooses none, and keeps the one
+// that was chosen since.
+func TestSiteRevenueSettingsUpdateKeepsTheCurrencyOnANull(t *testing.T) {
+	for name, tc := range map[string]struct {
+		workspaceID int64
+		owner       string
+		want        siteapi.NilCurrencyCode
+		stored      string
+	}{
+		"none chosen yet": {fixtures.AcmeID, fixtures.OwnerJohnEmail, siteapi.NilCurrencyCode{Null: true}, ""},
+		"one chosen":      {fixtures.QuillID, fixtures.QuillOwnerQuinnEmail, siteapi.NewNilCurrencyCode("EUR"), "EUR"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			owner := env.SiteActor(t, tc.owner)
+			params := siteapi.SiteWorkspacesUpdateRevenueSettingsParams{WorkspaceID: eid(tc.workspaceID)}
+			form := withReadMembers(&siteapi.SiteUpdateRevenueSettingsInput{AttributionWindowDays: siteapi.NewOptAttributionWindowDays(14)})
+			form.ReportingCurrency.SetToNull()
 
-	updated, err := c.SiteWorkspacesSetConfirmationEmail(ctx, &body, siteapi.SiteWorkspacesSetConfirmationEmailParams(params))
-	require.NoError(t, err)
+			updated, err := owner.SiteWorkspacesUpdateRevenueSettings(t.Context(), form, params)
 
-	// The name, the subject and the intro read blank stay blank: each goes out as its default.
-	want := *read
-	want.FromEmail = testhelper.AcmeConfirmationFrom
-	want.Revision = updated.Revision
-	assert.Equal(t, want, *updated)
+			require.NoError(t, err)
+			assert.Equal(t, tc.want, updated.ReportingCurrency)
+			assert.Equal(t, siteapi.AttributionWindowDays(14), updated.AttributionWindowDays)
+			stored := env.Unscoped.Workspace.GetX(t.Context(), tc.workspaceID)
+			currency := lo.FromPtr(stored.ReportingCurrency)
+			assert.Equal(t, tc.stored, currency)
+			assert.Equal(t, 14, stored.AttributionWindowDays)
+		})
+	}
 }
 
-func TestSiteRevenueSettingsUpdateTakesTheSettingsAsRead(t *testing.T) {
+// The Control group turns on with the share sent beside the switch, and its period starts.
+func TestSiteControlGroupUpdateTakesTheStartAsRead(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	params := siteapi.SiteWorkspacesGetRevenueSettingsParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)}
-	read, err := c.SiteWorkspacesGetRevenueSettings(ctx, params)
-	require.NoError(t, err)
-	require.True(t, read.ReportingCurrency.Null, "no Reporting currency chosen yet")
-	body := testhelper.Resend[siteapi.SiteUpdateRevenueSettingsInput](t, read)
-	body.AttributionWindowDays = siteapi.NewOptAttributionWindowDays(14)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteWorkspacesUpdateControlGroupParams{WorkspaceID: eid(fixtures.AcmeID)}
+	form := withReadMembers(&siteapi.SiteUpdateControlGroupInput{Enabled: siteapi.NewOptBool(true), Share: siteapi.NewOptControlGroupShare(7)})
 
-	updated, err := c.SiteWorkspacesUpdateRevenueSettings(ctx, &body, siteapi.SiteWorkspacesUpdateRevenueSettingsParams(params))
-	require.NoError(t, err)
+	updated, err := john.SiteWorkspacesUpdateControlGroup(t.Context(), form, params)
 
-	// The currency read as null stays unchosen.
-	want := *read
-	want.AttributionWindowDays, want.Revision = 14, updated.Revision
-	assert.Equal(t, want, *updated)
+	require.NoError(t, err)
+	assert.True(t, updated.Enabled)
+	assert.Equal(t, siteapi.ControlGroupShare(7), updated.Share)
+	assert.False(t, updated.StartedAt.Null)
+	period := env.Unscoped.ControlGroupPeriod.Query().
+		Where(controlgroupperiod.WorkspaceID(fixtures.AcmeID), controlgroupperiod.EndedAtIsNil()).OnlyX(t.Context())
+	assert.Equal(t, 7, period.Share)
 }
 
-// A null Reporting currency keeps the one chosen: it is how a read before the choice gives it.
-func TestSiteRevenueSettingsUpdateKeepsAChosenCurrencyOnANull(t *testing.T) {
+// A Frequency cap and a Sending window left out are lifted, not given their Channel's default: the cap reads
+// without a limit and the window open all day.
+func TestSiteSendingRulesReplaceLiftsWhatIsLeftOut(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	params := siteapi.SiteWorkspacesUpdateRevenueSettingsParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)}
-	_, err := c.SiteWorkspacesUpdateRevenueSettings(ctx, &siteapi.SiteUpdateRevenueSettingsInput{
-		ReportingCurrency: siteapi.NewOptNilCurrencyCode("EUR"),
-	}, params)
-	require.NoError(t, err)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteWorkspacesReplaceSendingRulesParams{WorkspaceID: eid(fixtures.AcmeID)}
+	form := withReadMembers(&siteapi.SiteReplaceSendingRulesInput{FrequencyCaps: []siteapi.FrequencyCapInput{}, SendingWindows: []siteapi.SendingWindowInput{}})
 
-	var unchosen siteapi.OptNilCurrencyCode
-	unchosen.SetToNull()
-	updated, err := c.SiteWorkspacesUpdateRevenueSettings(ctx, &siteapi.SiteUpdateRevenueSettingsInput{
-		ReportingCurrency: unchosen,
-	}, params)
+	updated, err := john.SiteWorkspacesReplaceSendingRules(t.Context(), form, params)
 
 	require.NoError(t, err)
-	assert.Equal(t, siteapi.NewNilCurrencyCode("EUR"), updated.ReportingCurrency)
+	assert.Equal(t, []siteapi.FrequencyCap{{
+		Channel: siteapi.FrequencyCapChannelSMS, Country: siteapi.NilCountryCode{Null: true},
+		MaxMessages: siteapi.NilFrequencyCapMaxMessages{Null: true}, PeriodMinutes: siteapi.NilFrequencyCapPeriodMinutes{Null: true},
+	}}, updated.FrequencyCaps)
+	assert.Equal(t, []siteapi.SiteSendingWindow{acmeWindow, onWhatsApp(acmeWindow)}, updated.SendingWindows)
+	caps := env.Unscoped.FrequencyCap.Query().Where(frequencycap.WorkspaceID(fixtures.AcmeID)).AllX(t.Context())
+	limits := lo.Map(caps, func(c *ent.FrequencyCap, _ int) *int { return c.MaxMessages })
+	assert.Empty(t, lo.Compact(limits), "no cap keeps a limit")
 }
 
-func TestSiteControlGroupUpdateTakesTheControlGroupAsRead(t *testing.T) {
+func TestSiteBrandKitSaveTakesTheMembersOfTheBrandKitAsRead(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	params := siteapi.SiteWorkspacesGetControlGroupParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)}
-	read, err := c.SiteWorkspacesGetControlGroup(ctx, params)
+	olga := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
+	params := siteapi.SiteBrandKitSaveParams{WorkspaceID: eid(fixtures.InitechID)}
+	form := withReadMembers(fakeBrandKitForm(gofakeit.New(1)))
+	form.AccentColor = "#123456"
+
+	saved, err := olga.SiteBrandKitSave(t.Context(), form, params)
+
 	require.NoError(t, err)
-	body := testhelper.Resend[siteapi.SiteUpdateControlGroupInput](t, read)
-	body.Enabled = siteapi.NewOptBool(true)
-
-	updated, err := c.SiteWorkspacesUpdateControlGroup(ctx, &body, siteapi.SiteWorkspacesUpdateControlGroupParams(params))
-	require.NoError(t, err)
-
-	// The group turns on with the share it read, and its period starts.
-	want := *read
-	want.Enabled, want.Revision, want.StartedAt = true, updated.Revision, updated.StartedAt
-	assert.Equal(t, want, *updated)
-}
-
-func TestSiteSendingRulesReplaceTakesTheRulesAsRead(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	params := siteapi.SiteWorkspacesGetSendingRulesParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)}
-	read, err := c.SiteWorkspacesGetSendingRules(ctx, params)
-	require.NoError(t, err)
-	body := testhelper.Resend[siteapi.SiteReplaceSendingRulesInput](t, read)
-	body.SendingWindows = body.SendingWindows[1:]
-
-	updated, err := c.SiteWorkspacesReplaceSendingRules(ctx, &body, siteapi.SiteWorkspacesReplaceSendingRulesParams(params))
-	require.NoError(t, err)
-
-	// A window left out is lifted, not given its Channel's default: it reads as the SMS window open
-	// all day, which is the one the Workspace had.
-	want := *read
-	want.Revision = updated.Revision
-	assert.Equal(t, want, *updated)
-}
-
-func TestSiteBrandKitSaveTakesTheBrandKitAsRead(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
-	ctx := t.Context()
-	read := getBrandKit(t, c, testhelper.EID[siteapi.EntityID](fixtures.InitechID))
-	body := testhelper.Resend[siteapi.SiteSaveBrandKitInput](t, read)
-	body.AccentColor = "#123456"
-
-	saved, err := c.SiteBrandKitSave(ctx, &body, siteapi.SiteBrandKitSaveParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.InitechID)})
-	require.NoError(t, err)
-
-	want := *read
-	want.AccentColor, want.Revision, want.UpdatedAt = "#123456", saved.Revision, saved.UpdatedAt
-	assert.Equal(t, want, *saved)
+	assert.Equal(t, "#123456", saved.AccentColor)
+	assertBrandKitStored(t, env, fixtures.InitechID, form)
 }
 
 // A Template written in the editor goes back with its document and the body built from it: the
-// body beside the document is not read, so the read sent back keeps both, and an edit of the
-// document builds a new body.
-func TestSiteTemplateUpdateTakesATemplateWrittenInTheEditorAsRead(t *testing.T) {
+// body beside the document is not read, and an edit of the document builds a new one.
+func TestSiteTemplateUpdateBuildsTheBodyFromTheDocumentAlone(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	created, err := c.SiteTemplatesCreate(ctx, &siteapi.SiteCreateTemplateInput{
-		Purpose: siteapi.TemplatePurposeMarketing,
-		Name:    "Authored", Doc: testhelper.SiteBlocks(t, testhelper.ParagraphBlocks("First")),
-	}, siteapi.SiteTemplatesCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-	require.NoError(t, err)
-	get := siteapi.SiteTemplatesGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), TemplateID: created.ID}
-	read, err := c.SiteTemplatesGet(ctx, get)
-	require.NoError(t, err)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteTemplatesUpdateParams{WorkspaceID: eid(fixtures.AcmeID), TemplateID: eid(fixtures.TemplateAuthoredID)}
+	form := withReadMembers(&siteapi.SiteUpdateTemplateInput{
+		Doc: siteapi.NewOptNilEmailBlockArray(testhelper.ParagraphDocument[[]siteapi.EmailBlock]("Second")),
+	})
 
-	body := testhelper.Resend[siteapi.SiteUpdateTemplateInput](t, read)
-	unchanged, err := c.SiteTemplatesUpdate(ctx, &body, siteapi.SiteTemplatesUpdateParams(get))
-	require.NoError(t, err)
-	assert.Equal(t, read.Body, unchanged.Body)
-	readDoc, keptDoc := testhelper.JSONOfEach(t, read.Doc), testhelper.JSONOfEach(t, unchanged.Doc)
-	assert.JSONEq(t, readDoc, keptDoc)
+	updated, err := john.SiteTemplatesUpdate(t.Context(), form, params)
 
-	body.Doc = testhelper.SiteBlocks(t, testhelper.ParagraphBlocks("Second"))
-	updated, err := c.SiteTemplatesUpdate(ctx, &body, siteapi.SiteTemplatesUpdateParams(get))
 	require.NoError(t, err)
+	assert.Equal(t, eid(fixtures.TemplateAuthoredID), updated.ID)
+	assert.Equal(t, fixtures.TemplateAuthoredName, updated.Name)
 	assert.Contains(t, updated.Body, "Second")
-	assert.NotContains(t, updated.Body, "First")
-	assert.Equal(t, read.Name, updated.Name)
-	assert.Equal(t, read.Subject, updated.Subject)
+	assert.NotContains(t, updated.Body, "as read")
+	stored := env.Unscoped.EmailTemplate.GetX(t.Context(), fixtures.TemplateAuthoredID)
+	assert.Equal(t, updated.Body, stored.Body)
+	assert.Contains(t, string(stored.Doc), "Second")
 }
 
 // A Template with nothing written yet reads a null document, which its update takes: the null
 // keeps it empty, and the edit of the subject is saved.
 func TestSiteTemplateUpdateTakesATemplateWithNoDocumentAsRead(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	created, err := c.SiteTemplatesCreate(ctx, &siteapi.SiteCreateTemplateInput{
-		Purpose: siteapi.TemplatePurposeMarketing,
-		Name:    "Unwritten", Subject: siteapi.NewOptString("Hi"),
-	}, siteapi.SiteTemplatesCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-	require.NoError(t, err)
-	get := siteapi.SiteTemplatesGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), TemplateID: created.ID}
-	read, err := c.SiteTemplatesGet(ctx, get)
-	require.NoError(t, err)
-	require.Nil(t, read.Doc)
-	body := testhelper.Resend[siteapi.SiteUpdateTemplateInput](t, read)
-	body.Subject = siteapi.NewOptString("Hello")
+	quinn := env.SiteActor(t, fixtures.QuillOwnerQuinnEmail)
+	params := siteapi.SiteTemplatesUpdateParams{WorkspaceID: eid(fixtures.QuillID), TemplateID: eid(fixtures.TemplateQuillUnwrittenID)}
+	form := withReadMembers(&siteapi.SiteUpdateTemplateInput{Subject: siteapi.NewOptString("Hello")})
+	form.Doc.SetToNull()
 
-	updated, err := c.SiteTemplatesUpdate(ctx, &body, siteapi.SiteTemplatesUpdateParams(get))
-	require.NoError(t, err)
+	updated, err := quinn.SiteTemplatesUpdate(t.Context(), form, params)
 
+	require.NoError(t, err)
 	assert.Empty(t, updated.Body)
 	assert.Nil(t, updated.Doc)
 	assert.Equal(t, "Unwritten", updated.Name)
 	assert.Equal(t, "Hello", updated.Subject)
+	stored := env.Unscoped.EmailTemplate.GetX(t.Context(), fixtures.TemplateQuillUnwrittenID)
+	assert.Equal(t, "Hello", stored.Subject)
+	assert.Empty(t, stored.Doc)
+	assert.Empty(t, stored.Body)
 }
 
-func TestSiteMembershipUpdateTakesTheMembershipAsRead(t *testing.T) {
+func TestSiteDomainJoinSetTakesTheRevisionAsRead(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	read := membershipByID(t, c, idStr(fixtures.AcmeMemberMembershipID))
-	body := testhelper.Resend[siteapi.SiteUpdateMembershipInput](t, &read)
-	body.Role = siteapi.SiteMembershipRoleAdmin
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteDomainJoinSetParams{WorkspaceID: eid(fixtures.AcmeID)}
+	form := withReadMembers(&siteapi.SiteSetDomainJoinInput{Enabled: true, NotifyMe: true})
 
-	updated, err := c.SiteMembershipsUpdate(ctx, &body,
-		siteapi.SiteMembershipsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), MembershipID: read.ID})
+	updated, err := john.SiteDomainJoinSet(t.Context(), form, params)
+
 	require.NoError(t, err)
-
-	want := read
-	want.Role = siteapi.SiteMembershipRoleAdmin
-	assert.Equal(t, want, *updated)
-}
-
-func TestSiteTokenUpdateTakesTheTokenAsRead(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	read := tokenByID(t, c, testhelper.EID[siteapi.EntityID](fixtures.ProductionTokenID))
-	body := testhelper.Resend[siteapi.SiteUpdateTokenInput](t, &read)
-	body.Name = "Renamed"
-
-	updated, err := c.SiteTokensUpdate(ctx, &body,
-		siteapi.SiteTokensUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), TokenID: testhelper.EID[siteapi.EntityID](fixtures.ProductionTokenID)})
-	require.NoError(t, err)
-
-	want := read
-	want.Name = "Renamed"
-	assert.Equal(t, want, *updated)
-}
-
-func TestSiteMeUpdateTakesTheUserAsRead(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.MemberMaryEmail)
-	ctx := t.Context()
-	read, err := c.SiteUserGetMe(ctx)
-	require.NoError(t, err)
-	body := testhelper.Resend[siteapi.SiteUpdateMeInput](t, read)
-	body.Name = siteapi.NewOptUserName("Maria")
-
-	updated, err := c.SiteUserUpdateMe(ctx, &body)
-	require.NoError(t, err)
-
-	want := *read
-	want.Name = "Maria"
-	assert.Equal(t, want, updated.Response)
-}
-
-func TestSiteDomainJoinSetTakesTheSettingAsRead(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	params := siteapi.SiteDomainJoinGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)}
-	read, err := c.SiteDomainJoinGet(ctx, params)
-	require.NoError(t, err)
-	body := testhelper.Resend[siteapi.SiteSetDomainJoinInput](t, read)
-	body.Enabled = !read.Enabled
-
-	updated, err := c.SiteDomainJoinSet(ctx, &body, siteapi.SiteDomainJoinSetParams(params))
-	require.NoError(t, err)
-
-	want := *read
-	want.Enabled, want.Revision = !read.Enabled, updated.Revision
-	assert.Equal(t, want, *updated)
-}
-
-// membershipByID is the Membership of Acme with the id, as its list reads it.
-func membershipByID(t *testing.T, c *siteapi.Client, id siteapi.EntityID) siteapi.SiteMembershipResource {
-	t.Helper()
-	members, err := c.SiteMembershipsList(t.Context(), siteapi.SiteMembershipsListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-	require.NoError(t, err)
-	member, found := lo.Find(members, func(m siteapi.SiteMembershipResource) bool { return m.ID == id })
-	require.True(t, found)
-	return member
-}
-
-// tokenByID is the API token of Acme with the id, as its list reads it.
-func tokenByID(t *testing.T, c *siteapi.Client, id siteapi.EntityID) siteapi.SiteAPITokenResource {
-	t.Helper()
-	tokens, err := c.SiteTokensList(t.Context(), siteapi.SiteTokensListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-	require.NoError(t, err)
-	token, found := lo.Find(tokens, func(m siteapi.SiteAPITokenResource) bool { return m.ID == id })
-	require.True(t, found)
-	return token
+	assert.True(t, updated.Enabled)
+	assert.True(t, updated.NotifyMe)
+	stored := env.Unscoped.Workspace.GetX(t.Context(), fixtures.AcmeID)
+	assert.True(t, stored.DomainJoinEnabled)
+	assert.True(t, stored.DomainJoinNotify)
 }

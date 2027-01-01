@@ -561,3 +561,65 @@
   workspace_id: 974064
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 2}}'
+# Gable's On-site forms (onsite_forms.yml).
+- id: 4400100
+  onsite_form_id: 4400100
+  version: 1
+  publication_state: draft
+  audience: everyone
+  content: '{"root":{"props":{"theme":{"background":"#ffffff","text":"#172b4d","accent":"#1459c7","accentText":"#ffffff"},"capture":[{"type":"Heading","props":{"id":"headline","text":"Sale"}}],"success":[]}},"content":[]}'
+  display_rules: '{"priority":"low"}'
+  workspace_id: 4400100
+  created_at: '{{daysAgo 9}}'
+  updated_at: '{{daysAgo 9}}'
+- id: 4400101
+  onsite_form_id: 4400101
+  version: 1
+  publication_state: draft
+  audience: everyone
+  content: '{"root":{"props":{"theme":{"background":"#ffffff","text":"#172b4d","accent":"#1459c7","accentText":"#ffffff"},"capture":[{"type":"Email","props":{"id":"email","label":"Email"}},{"type":"Button","props":{"id":"submit","label":"Join","action":"submit"}}],"success":[{"type":"Heading","props":{"id":"thanks","text":"Thanks"}}]}},"content":[]}'
+  display_rules: '{"priority":"high"}'
+  workspace_id: 4400100
+  created_at: '{{daysAgo 8}}'
+  updated_at: '{{daysAgo 8}}'
+- id: 4400102
+  onsite_form_id: 4400102
+  version: 1
+  publication_state: draft
+  audience: everyone
+  content: '{"root":{"props":{"theme":{"background":"#ffffff","text":"#172b4d","accent":"#1459c7","accentText":"#ffffff"},"capture":[{"type":"Email","props":{"id":"email","label":"Email"}},{"type":"Button","props":{"id":"submit","label":"Join","action":"submit"}}],"success":[{"type":"Heading","props":{"id":"thanks","text":"Thanks"}}]}},"content":[]}'
+  display_rules: '{"priority":"normal"}'
+  workspace_id: 4400100
+  created_at: '{{daysAgo 7}}'
+  updated_at: '{{daysAgo 7}}'
+- id: 4400103
+  onsite_form_id: 4400103
+  version: 1
+  publication_state: live
+  audience: everyone
+  content: '{"root":{"props":{"theme":{"background":"#ffffff","text":"#172b4d","accent":"#1459c7","accentText":"#ffffff"},"capture":[{"type":"Heading","props":{"id":"headline","text":"Sale"}}],"success":[]}},"content":[]}'
+  display_rules: '{"priority":"high"}'
+  published_at: '{{daysAgo 1}}'
+  workspace_id: 4400100
+  created_at: '{{daysAgo 6}}'
+  updated_at: '{{daysAgo 6}}'
+- id: 4400105
+  onsite_form_id: 4400103
+  version: 2
+  publication_state: draft
+  audience: everyone
+  content: '{"root":{"props":{"theme":{"background":"#ffffff","text":"#172b4d","accent":"#1459c7","accentText":"#ffffff"},"capture":[{"type":"Email","props":{"id":"email","label":"Email"}},{"type":"Button","props":{"id":"submit","label":"Join","action":"submit"}}],"success":[{"type":"Heading","props":{"id":"thanks","text":"Thanks"}}]}},"content":[]}'
+  display_rules: '{"priority":"low"}'
+  workspace_id: 4400100
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 4400104
+  onsite_form_id: 4400104
+  version: 1
+  publication_state: draft
+  audience: everyone
+  content: '{"root":{"props":{"theme":{"background":"#ffffff","text":"#172b4d","accent":"#1459c7","accentText":"#ffffff"},"capture":[{"type":"Email","props":{"id":"email","label":"Email"}},{"type":"Button","props":{"id":"submit","label":"Join","action":"submit"}}],"success":[{"type":"Heading","props":{"id":"thanks","text":"Thanks"}}]}},"content":[]}'
+  display_rules: '{"priority":"normal"}'
+  workspace_id: 4400100
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 5}}'

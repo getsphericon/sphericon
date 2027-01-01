@@ -431,3 +431,27 @@
   workspace_id: 4500000
   created_at: '{{daysAgo 40}}'
   updated_at: '{{daysAgo 40}}'
+- id: 4400700
+  version_id: 4400700
+  action: sable_rule_authored
+  workspace_id: 4400700
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4400701
+  version_id: 4400701
+  action: sable_rule_authored
+  workspace_id: 4400700
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4400702
+  version_id: 4400702
+  action: sable_rule_http
+  workspace_id: 4400700
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4400703
+  version_id: 4400703
+  action: sable_rule_http
+  workspace_id: 4400700
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

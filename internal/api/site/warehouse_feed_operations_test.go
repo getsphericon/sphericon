@@ -3,27 +3,25 @@ package site_test
 import (
 	"context"
 	"net/http"
-	"slices"
 	"testing"
 	"time"
 
-	"github.com/getsphericon/integrations"
-	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent/warehousefeedtable"
+	"github.com/getsphericon/sphericon/ent"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/domain/insights/warehousefeeds"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
+	"github.com/getsphericon/sphericon/internal/vocabulary/syncrun"
 	"github.com/getsphericon/sphericon/internal/vocabulary/warehousefeedstate"
 )
 
-// feedChange is one thing a Member does with a feed that is turned on.
+// feedChange is a change a Member makes to a feed that is turned on.
 type feedChange struct {
 	name string
 	make func(ctx context.Context) (*siteapi.SiteWarehouseFeed, error)
@@ -31,447 +29,402 @@ type feedChange struct {
 
 // feedChanges are all of them, in an order a running feed takes.
 func feedChanges(client *siteapi.Client, workspace, connection siteapi.EntityID) []feedChange {
+	params := siteapi.SiteWarehouseFeedsGetParams{WorkspaceID: workspace, ConnectionID: connection}
 	return []feedChange{
 		{"load now", func(ctx context.Context) (*siteapi.SiteWarehouseFeed, error) {
-			// test writes: each change of a feed is the operation under test: what it answers or its refusal is asserted
-			return client.SiteWarehouseFeedsLoad(ctx, siteapi.SiteWarehouseFeedsLoadParams{WorkspaceID: workspace, ConnectionID: connection})
+			// test writes: each change of a feed is the operation under test
+			return client.SiteWarehouseFeedsLoad(ctx, siteapi.SiteWarehouseFeedsLoadParams(params))
 		}},
 		{"change the interval", func(ctx context.Context) (*siteapi.SiteWarehouseFeed, error) {
-			// test writes: each change of a feed is the operation under test: what it answers or its refusal is asserted
-			return client.SiteWarehouseFeedsUpdate(ctx, &siteapi.SiteUpdateWarehouseFeedInput{Interval: siteapi.SiteWarehouseFeedInterval30m},
-				siteapi.SiteWarehouseFeedsUpdateParams{WorkspaceID: workspace, ConnectionID: connection})
+			// test writes: each change of a feed is the operation under test
+			return client.SiteWarehouseFeedsUpdate(ctx, fakeUpdateWarehouseFeedForm(), siteapi.SiteWarehouseFeedsUpdateParams(params))
 		}},
 		{"start over", func(ctx context.Context) (*siteapi.SiteWarehouseFeed, error) {
-			// test writes: each change of a feed is the operation under test: what it answers or its refusal is asserted
-			return client.SiteWarehouseFeedsStartOver(ctx, siteapi.SiteWarehouseFeedsStartOverParams{WorkspaceID: workspace, ConnectionID: connection})
+			// test writes: each change of a feed is the operation under test
+			return client.SiteWarehouseFeedsStartOver(ctx, siteapi.SiteWarehouseFeedsStartOverParams(params))
 		}},
 		{"pause", func(ctx context.Context) (*siteapi.SiteWarehouseFeed, error) {
-			// test writes: each change of a feed is the operation under test: what it answers or its refusal is asserted
-			return client.SiteWarehouseFeedsPause(ctx, siteapi.SiteWarehouseFeedsPauseParams{WorkspaceID: workspace, ConnectionID: connection})
+			// test writes: each change of a feed is the operation under test
+			return client.SiteWarehouseFeedsPause(ctx, siteapi.SiteWarehouseFeedsPauseParams(params))
 		}},
 		{"resume", func(ctx context.Context) (*siteapi.SiteWarehouseFeed, error) {
-			// test writes: each change of a feed is the operation under test: what it answers or its refusal is asserted
-			return client.SiteWarehouseFeedsResume(ctx, siteapi.SiteWarehouseFeedsResumeParams{WorkspaceID: workspace, ConnectionID: connection})
+			// test writes: each change of a feed is the operation under test
+			return client.SiteWarehouseFeedsResume(ctx, siteapi.SiteWarehouseFeedsResumeParams(params))
 		}},
 		{"turn off", func(ctx context.Context) (*siteapi.SiteWarehouseFeed, error) {
-			// test writes: each change of a feed is the operation under test: what it answers or its refusal is asserted
-			return client.SiteWarehouseFeedsTurnOff(ctx, siteapi.SiteWarehouseFeedsTurnOffParams{WorkspaceID: workspace, ConnectionID: connection})
+			// test writes: each change of a feed is the operation under test
+			return client.SiteWarehouseFeedsTurnOff(ctx, siteapi.SiteWarehouseFeedsTurnOffParams(params))
 		}},
 	}
 }
 
-// try makes the change of that name as the owner.
-func (d *feedDriver) try(name string, connection siteapi.EntityID) (*siteapi.SiteWarehouseFeed, error) {
-	d.t.Helper()
-	change, found := lo.Find(feedChanges(d.owner, d.initech, connection), func(c feedChange) bool { return c.name == name })
-	require.True(d.t, found, name)
-	return change.make(d.t.Context())
+// change makes the change of that name to a feed of Feedlab.
+func (e *feedEnv) change(t *testing.T, client *siteapi.Client, name string, connectionID int64) (*siteapi.SiteWarehouseFeed, error) {
+	t.Helper()
+	found, ok := lo.Find(feedChanges(client, eid(fixtures.FeedlabID), eid(connectionID)), func(c feedChange) bool { return c.name == name })
+	require.True(t, ok, name)
+	return found.make(t.Context())
 }
 
-// do makes the change and answers the feed after it.
-func (d *feedDriver) do(name string, connection siteapi.EntityID) siteapi.NilSiteWarehouseFeedSettings {
-	d.t.Helper()
-	state, err := d.try(name, connection)
-	require.NoError(d.t, err, name)
-	return state.Feed
+// feedAudit is what the Audit log says of the changes of Feedlab's feeds.
+func (e *feedEnv) feedAudit(t *testing.T, actions ...auditaction.Action) []map[string]any {
+	t.Helper()
+	return lo.Map(e.AuditEntries(t, fixtures.FeedlabID, actions...), func(entry *events.AuditEntry, _ int) map[string]any { return entry.Diff })
 }
 
-// refused fails unless the change is refused as a conflict, and answers why.
-func (d *feedDriver) refused(name string, connection siteapi.EntityID) string {
-	d.t.Helper()
-	_, err := d.try(name, connection)
-	return testhelper.SiteMessage(testhelper.SiteRefusal(d.t, err, http.StatusConflict, name))
+func TestSiteWarehouseFeedsLoadComesBesideTheInterval(t *testing.T) {
+	env := newFeedEnv(t)
+	faye := env.SiteActor(t, fixtures.FeedlabOwnerFayeEmail)
+	params := siteapi.SiteWarehouseFeedsLoadParams(feedParams(fixtures.ConnectionFeedlabRestingID))
+
+	asked, err := faye.SiteWarehouseFeedsLoad(t.Context(), params)
+
+	require.NoError(t, err)
+	assert.True(t, asked.Feed.Value.Loading)
+	next := time.Time(asked.Feed.Value.Tables[0].NextLoadAt.Value)
+	assert.WithinDuration(t, env.FixturesNow().Add(2*time.Hour), next, time.Second, "the load of the interval stays when it was")
+	tables := env.feedTables(t, fixtures.WarehouseFeedFeedlabRestingID)
+	stamped := lo.Map(tables, func(row *ent.WarehouseFeedTable, _ int) bool { return row.ExtraLoadAt != nil })
+	assert.Equal(t, []bool{true, true}, stamped)
+	queued := env.feedLoadsQueued(t)
+	assert.ElementsMatch(t, []int64{
+		fixtures.WarehouseFeedTableFeedlabRestingEventsID, fixtures.WarehouseFeedTableFeedlabRestingContactsID,
+	}, queued)
 }
 
-// feed is the feed as the page shows it.
-func (d *feedDriver) feed(connection siteapi.EntityID) siteapi.NilSiteWarehouseFeedSettings {
-	d.t.Helper()
-	state, err := d.owner.SiteWarehouseFeedsGet(d.t.Context(), siteapi.SiteWarehouseFeedsGetParams{WorkspaceID: d.initech, ConnectionID: connection})
-	require.NoError(d.t, err)
-	return state.Feed
-}
-
-// loadDuring makes the call due for the Events, and calls happen in the middle of it. The job of the
-// table is not run by the queue's test worker, which would keep it locked against what happen queues.
-func (d *feedDriver) loadDuring(happen func()) jobrun.Outcome {
-	d.t.Helper()
-	table, err := d.scope().WarehouseFeedTable().Query().Where(warehousefeedtable.TableNameEQ(warehousefeedstate.Events)).Only(d.t.Context())
-	require.NoError(d.t, err)
-	d.env.DeleteJobs(d.t, warehousefeeds.LoadArgs{})
-	happened := false
-	d.warehouse.during = func() {
-		happened = true
-		happen()
-	}
-	// test writes: a load that something happens in the middle of is the operation under test
-	out := testhelper.Module[*warehousefeeds.Module](d.env).Load(d.t.Context(), d.scope(), table.ID)
-	require.True(d.t, happened, "no call was made")
-	return out
-}
-
-func (d *feedDriver) deleteEvent(id int64) {
-	d.t.Helper()
-	// test writes: a deleted Event the copy has to follow
-	require.NoError(d.t, d.env.Unscoped.Event.DeleteOneID(id).Exec(d.t.Context()))
-}
-
-func TestSiteWarehouseFeedLoadsNowBesideTheInterval(t *testing.T) {
-	d := newFeedDriver(t)
-	connection := d.started()
-	planned := d.table(connection).NextLoadAt.Value
-	added := d.record(plain)
-	d.settle()
-	d.clock.Advance(time.Hour)
-	d.warehouse.loads = nil
-
-	asked := d.do("load now", connection)
-	assert.True(t, asked.Value.Loading)
-	assert.True(t, d.do("load now", connection).Value.Loading, "asked for twice")
-	d.work()
-
-	assert.Equal(t, [][]int64{{added.ID}}, d.warehouse.loads)
-	d.assertInStep()
-	assert.False(t, d.feed(connection).Value.Loading)
-	assert.Equal(t, planned, d.table(connection).NextLoadAt.Value)
-
-	// The load of the interval comes when it would have.
-	later := d.record(plain)
-	d.settle()
-	d.sweep(time.Hour)
-	require.NotContains(t, d.rows(), later.ID)
-	d.sweep(time.Hour)
-	assert.Contains(t, d.rows(), later.ID)
-}
-
-func TestSiteWarehouseFeedStartsNoSecondLoadWhileOneRuns(t *testing.T) {
-	d := newFeedDriver(t)
-	connection := d.started()
-	added := d.record(plain)
-	d.settle()
-	d.do("load now", connection)
-	d.warehouse.loads = nil
-
-	out := d.loadDuring(func() {
-		asked := slices.Clone(d.warehouse.loads)
-		assert.True(t, d.do("load now", connection).Value.Loading)
-		d.work()
-		assert.Equal(t, asked, d.warehouse.loads, "the job queued meanwhile finds the table held")
-	})
-	require.NoError(t, out.Err)
-	d.work()
-
-	assert.Equal(t, [][]int64{{added.ID}}, d.warehouse.loads)
-	d.assertInStep()
-}
-
-// A load asked for while one runs has what was written since that one began.
-func TestSiteWarehouseFeedLoadsAgainWhenAskedDuringALoad(t *testing.T) {
-	for name, answered := range map[string]func(d *feedDriver){
-		"that is answered": (*feedDriver).back,
-		"that fails":       (*feedDriver).away,
+// One that failed is loaded before its next try, and one that waits for the interval after its table was dropped too.
+func TestSiteWarehouseFeedsLoadBringsTheNextLoadToNow(t *testing.T) {
+	for name, tc := range map[string]struct{ connection, table int64 }{
+		"one that failed":             {fixtures.ConnectionFeedlabAwayID, fixtures.WarehouseFeedTableFeedlabAwayEventsID},
+		"one whose table was dropped": {fixtures.ConnectionFeedlabWaitingID, fixtures.WarehouseFeedTableFeedlabWaitingEventsID},
+		"one with a call under way":   {fixtures.ConnectionFeedlabLeasedID, fixtures.WarehouseFeedTableFeedlabLeasedEventsID},
 	} {
 		t.Run(name, func(t *testing.T) {
-			d := newFeedDriver(t)
-			connection := d.started()
-			d.do("load now", connection)
-			var added int64
+			env := newFeedEnv(t)
+			faye := env.SiteActor(t, fixtures.FeedlabOwnerFayeEmail)
+			params := siteapi.SiteWarehouseFeedsLoadParams(feedParams(tc.connection))
 
-			out := d.loadDuring(func() {
-				d.clock.Advance(time.Second)
-				added = d.record(plain).ID
-				d.settle()
-				d.do("load now", connection)
-				d.work()
-				assert.NotContains(t, d.rows(), added, "no second load beside the first")
-				answered(d)
-			})
-			require.NoError(t, out.Err)
-			assert.True(t, out.Yield, "the next call follows at once")
-			assert.True(t, d.feed(connection).Value.Loading)
-			require.NotContains(t, d.rows(), added)
+			asked, err := faye.SiteWarehouseFeedsLoad(t.Context(), params)
 
-			d.back()
-			out = d.step(t.Context())
-			require.NoError(t, out.Err)
-			assert.False(t, out.Yield)
-			assert.Contains(t, d.rows(), added)
-			d.assertInStep()
-			assert.True(t, d.table(connection).Error.Null)
+			require.NoError(t, err)
+			assert.True(t, asked.Feed.Value.Loading)
+			extra := env.feedTable(t, tc.table).ExtraLoadAt
+			assert.WithinDuration(t, env.clock.Now(), lo.FromPtr(extra), time.Second)
 		})
 	}
 }
 
-func TestSiteWarehouseFeedLoadsNowWhatFailed(t *testing.T) {
-	d := newFeedDriver(t)
-	connection := d.started()
-	missed := d.record(plain)
-	d.away()
-	d.nextLoad()
-	retry := d.table(connection).NextLoadAt.Value
-	require.Equal(t, siteapi.SyncRunErrorCodeServiceUnavailable, d.table(connection).Error.Value)
+func TestSiteWarehouseFeedIsLoadedOnlyWhileItsConnectionTakesCalls(t *testing.T) {
+	const (
+		paused     = "The feed is paused: resume it first"
+		connection = "The connection is paused: resume it first"
+		held       = "The connection cannot be used now: test it and correct its settings first"
+	)
+	for name, tc := range map[string]struct {
+		change     string
+		connection int64
+		want       string
+	}{
+		"load a paused feed":                     {"load now", fixtures.ConnectionFeedlabPausedID, paused},
+		"start a paused feed over":               {"start over", fixtures.ConnectionFeedlabPausedID, paused},
+		"load the feed of a paused Connection":   {"load now", fixtures.ConnectionFeedlabHeldID, connection},
+		"resume the feed of a paused Connection": {"resume", fixtures.ConnectionFeedlabHeldID, connection},
+		"load with refused credentials":          {"load now", fixtures.ConnectionFeedlabRefusedID, held},
+		"start over with refused credentials":    {"start over", fixtures.ConnectionFeedlabRefusedID, held},
+		"load a feed whose every table is stopped": {
+			"load now", fixtures.ConnectionFeedlabStoppedID,
+			"Every table of the feed has stopped. Fix the cause, then save this connection's credentials again",
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := newFeedEnv(t)
+			faye := env.SiteActor(t, fixtures.FeedlabOwnerFayeEmail)
+			before := lo.Map(env.tablesOn(t, tc.connection), feedTableText)
 
-	// Another failure ends the load asked for: nothing is tried again before the pause is over.
-	d.do("load now", connection)
-	d.work()
-	assert.Equal(t, siteapi.SyncRunErrorCodeServiceUnavailable, d.table(connection).Error.Value)
-	assert.Equal(t, retry, d.table(connection).NextLoadAt.Value)
-	assert.False(t, d.feed(connection).Value.Loading)
+			_, err := env.change(t, faye, tc.change, tc.connection)
 
-	d.back()
-	d.do("load now", connection)
-	d.work()
-	assert.True(t, d.table(connection).Error.Null)
-	assert.Contains(t, d.rows(), missed.ID)
-	d.assertInStep()
-}
-
-func TestSiteWarehouseFeedThatStoppedIsNotLoadedNowAndStartsOver(t *testing.T) {
-	d := newFeedDriver(t)
-	connection := d.started()
-	d.record(plain)
-	d.refuse(v1.IssueKind_ISSUE_KIND_INVALID_CREDENTIALS)
-	d.nextLoad()
-	require.False(t, d.table(connection).StoppedAt.Null)
-	assert.Contains(t, d.refused("load now", connection), "Every table of the feed has stopped")
-
-	d.warehouse.Refuse(nil)
-	d.do("turn off", connection)
-	assert.Empty(t, d.attention(), "nobody is told of a feed that is off")
-	_, err := turnOnFeed(t, d.owner, d.initech, connection)
-	require.NoError(t, err)
-	d.work()
-	table := d.table(connection)
-	assert.True(t, table.StoppedAt.Null)
-	assert.True(t, table.Error.Null)
-	d.assertInStep()
-}
-
-func TestSiteWarehouseFeedMissesNothingWrittenDuringAPause(t *testing.T) {
-	d := newFeedDriver(t)
-	doomed := d.record(plain)
-	d.settle()
-	connection := d.started()
-	before := d.rows()
-
-	paused := d.do("pause", connection)
-	assert.Equal(t, siteapi.SiteWarehouseFeedStatePaused, paused.Value.State)
-	assert.Equal(t, paused, d.do("pause", connection), "a paused feed is left as it is")
-	added := d.record(plain)
-	d.deleteEvent(doomed.ID)
-	d.erase(fixtures.ContactErasableID)
-	d.nextLoad()
-	require.Equal(t, before, d.rows())
-	assert.False(t, d.feed(connection).Value.Loading)
-	assert.Contains(t, d.refused("load now", connection), "paused")
-
-	resumed := d.do("resume", connection)
-	assert.Equal(t, siteapi.SiteWarehouseFeedStateRunning, resumed.Value.State)
-	d.work()
-	rows := d.rows()
-	assert.Contains(t, rows, added.ID)
-	assert.NotContains(t, rows, doomed.ID)
-	assert.NotContains(t, lo.Values(rows), int64(fixtures.ContactErasableID))
-	d.assertInStep()
-}
-
-func TestSiteWarehouseFeedPausedDuringALoadGoesOnFromAfterIt(t *testing.T) {
-	d := newFeedDriver(t)
-	connection := connectDatabase(t, d.owner, d.initech, feedDatabase)
-	_, err := turnOnFeed(t, d.owner, d.initech, connection)
-	require.NoError(t, err)
-
-	out := d.loadDuring(func() { d.do("pause", connection) })
-	require.NoError(t, out.Err)
-	d.assertInStep()
-	assert.Equal(t, siteapi.SiteWarehouseFeedLoadStateFollowing, d.table(connection).State, "the call under way counts")
-	loads, whole := d.warehouse.loads, d.rows()
-	d.record(plain)
-	d.nextLoad()
-	require.Equal(t, whole, d.rows())
-	require.Equal(t, loads, d.warehouse.loads)
-
-	d.do("resume", connection)
-	d.work()
-	d.assertInStep()
-}
-
-func TestSiteWarehouseFeedLoadsAtAChangedInterval(t *testing.T) {
-	d := newFeedDriver(t)
-	connection := d.started()
-	added := d.record(plain)
-	d.settle()
-
-	changed := d.do("change the interval", connection)
-	assert.Equal(t, siteapi.SiteWarehouseFeedInterval30m, changed.Value.Interval)
-	assert.WithinDuration(t, d.clock.Now().Add(30*time.Minute), time.Time(d.table(connection).NextLoadAt.Value), time.Minute)
-	d.sweep(30 * time.Minute)
-
-	assert.Contains(t, d.rows(), added.ID)
-	soon := d.table(connection).NextLoadAt.Value
-	assert.WithinDuration(t, d.clock.Now().Add(30*time.Minute), time.Time(soon), time.Minute)
-
-	// test writes: a longer interval, which moves no load that was sooner
-	_, err := d.owner.SiteWarehouseFeedsUpdate(t.Context(), &siteapi.SiteUpdateWarehouseFeedInput{Interval: siteapi.SiteWarehouseFeedInterval24h},
-		siteapi.SiteWarehouseFeedsUpdateParams{WorkspaceID: d.initech, ConnectionID: connection})
-	require.NoError(t, err)
-	assert.Equal(t, soon, d.table(connection).NextLoadAt.Value)
-}
-
-func TestSiteWarehouseFeedTurnedOffLeavesTheTablesAndStartsOverInThem(t *testing.T) {
-	d := newFeedDriver(t)
-	doomed := d.record(plain)
-	d.settle()
-	connection := d.started()
-	before, tables := d.rows(), d.database().Tables()
-
-	assert.True(t, d.do("turn off", connection).Null)
-	assert.True(t, d.feed(connection).Null)
-	added := d.record(plain)
-	d.deleteEvent(doomed.ID)
-	d.erase(fixtures.ContactErasableID)
-	d.nextLoad()
-	assert.Equal(t, before, d.rows())
-	assert.Equal(t, tables, d.database().Tables())
-	for _, change := range feedChanges(d.owner, d.initech, connection) {
-		assert.Contains(t, d.refused(change.name, connection), "not turned on", change.name)
+			refusal := testhelper.SiteMessage(testhelper.SiteRefusal(t, err, http.StatusConflict))
+			assert.Equal(t, tc.want, refusal)
+			after := lo.Map(env.tablesOn(t, tc.connection), feedTableText)
+			assert.Equal(t, before, after)
+		})
 	}
-
-	turned, err := turnOnFeed(t, d.owner, d.initech, connection)
-	require.NoError(t, err)
-	assert.True(t, turned.Feed.Value.Loading)
-	assert.Equal(t, siteapi.SiteWarehouseFeedLoadStateFirst, d.table(connection).State)
-	d.work()
-	rows := d.rows()
-	assert.Contains(t, rows, added.ID)
-	assert.NotContains(t, rows, doomed.ID, "deleted here while the feed was off")
-	assert.NotContains(t, lo.Values(rows), int64(fixtures.ContactErasableID), "erased here while the feed was off")
-	d.assertInStep()
 }
 
-func TestSiteWarehouseFeedTurnedOffDuringALoadMovesNoPosition(t *testing.T) {
-	d := newFeedDriver(t)
-	connection := connectDatabase(t, d.owner, d.initech, feedDatabase)
-	_, err := turnOnFeed(t, d.owner, d.initech, connection)
-	require.NoError(t, err)
+func feedTableText(row *ent.WarehouseFeedTable, _ int) string { return row.String() }
 
-	out := d.loadDuring(func() { d.do("turn off", connection) })
-	require.NoError(t, out.Err)
-	d.work()
-	assert.True(t, d.feed(connection).Null)
+func TestSiteWarehouseFeedIsNotChangedWhileItIsOff(t *testing.T) {
+	for _, name := range []string{"load now", "change the interval", "start over", "pause", "resume", "turn off"} {
+		t.Run(name, func(t *testing.T) {
+			env := newFeedEnv(t)
+			faye := env.SiteActor(t, fixtures.FeedlabOwnerFayeEmail)
+			before := lo.Map(env.tablesOn(t, fixtures.ConnectionFeedlabOffID), feedTableText)
 
-	_, err = turnOnFeed(t, d.owner, d.initech, connection)
-	require.NoError(t, err)
-	assert.True(t, d.table(connection).LastLoadedAt.Null)
-	d.work()
-	assert.Equal(t, siteapi.SiteWarehouseFeedLoadStateFollowing, d.table(connection).State)
-	d.assertInStep()
-}
+			_, err := env.change(t, faye, name, fixtures.ConnectionFeedlabOffID)
 
-func TestSiteWarehouseFeedTurnedOffAndOnDuringALoadStartsOverAfterIt(t *testing.T) {
-	d := newFeedDriver(t)
-	connection := connectDatabase(t, d.owner, d.initech, feedDatabase)
-	_, err := turnOnFeed(t, d.owner, d.initech, connection)
-	require.NoError(t, err)
-
-	out := d.loadDuring(func() {
-		d.do("turn off", connection)
-		_, err := turnOnFeed(t, d.owner, d.initech, connection)
-		require.NoError(t, err)
-	})
-	require.NoError(t, out.Err)
-	loads := d.warehouse.loads
-	d.work()
-
-	// The answer of the call before is not the new load's, which waits until that call can write no more.
-	assert.Equal(t, loads, d.warehouse.loads)
-	table := d.table(connection)
-	assert.Equal(t, siteapi.SiteWarehouseFeedLoadStateFirst, table.State)
-	assert.True(t, table.LastLoadedAt.Null)
-
-	d.erase(fixtures.ContactErasableID)
-	d.settle()
-	d.sweep(integrations.MaxCallDuration + 5*time.Minute)
-	assert.Equal(t, siteapi.SiteWarehouseFeedLoadStateFollowing, d.table(connection).State)
-	assert.NotContains(t, lo.Values(d.rows()), int64(fixtures.ContactErasableID))
-	d.assertInStep()
-}
-
-func TestSiteWarehouseFeedEndsWithItsConnection(t *testing.T) {
-	d := newFeedDriver(t)
-	connection := d.started()
-	d.record(plain)
-	d.settle()
-	d.do("load now", connection)
-
-	out := d.loadDuring(func() {
-		// test writes: a Connection deleted while its feed loads is the subject
-		require.NoError(t, d.owner.SiteConnectionsDelete(t.Context(), siteapi.SiteConnectionsDeleteParams{WorkspaceID: d.initech, ConnectionID: connection}))
-	})
-	require.NoError(t, out.Err)
-	assert.False(t, out.Yield)
-	before, loads := d.rows(), d.warehouse.loads
-	d.record(plain)
-	d.nextLoad()
-
-	assert.Equal(t, before, d.rows())
-	assert.Equal(t, loads, d.warehouse.loads)
-	_, err := d.owner.SiteWarehouseFeedsGet(t.Context(), siteapi.SiteWarehouseFeedsGetParams{WorkspaceID: d.initech, ConnectionID: connection})
-	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-}
-
-func TestSiteWarehouseFeedIsPausedWithItsConnection(t *testing.T) {
-	d := newFeedDriver(t)
-	connection := d.started()
-	added := d.record(plain)
-	// test writes: a paused Connection is the subject
-	_, err := d.owner.SiteConnectionsPause(t.Context(), siteapi.SiteConnectionsPauseParams{WorkspaceID: d.initech, ConnectionID: connection})
-	require.NoError(t, err)
-
-	d.nextLoad()
-	require.NotContains(t, d.rows(), added.ID)
-	assert.Equal(t, siteapi.SiteWarehouseFeedStatePaused, d.feed(connection).Value.State)
-	for _, name := range []string{"load now", "resume"} {
-		assert.Contains(t, d.refused(name, connection), "connection is paused", name)
+			refusal := testhelper.SiteMessage(testhelper.SiteRefusal(t, err, http.StatusConflict))
+			assert.Equal(t, "The feed is not turned on in this connection", refusal)
+			after := lo.Map(env.tablesOn(t, fixtures.ConnectionFeedlabOffID), feedTableText)
+			assert.Equal(t, before, after)
+			feed, err := env.Unscoped.WarehouseFeed.Get(t.Context(), fixtures.WarehouseFeedFeedlabOffID)
+			require.NoError(t, err)
+			assert.Equal(t, warehousefeedstate.FeedOff, feed.FeedState)
+			assert.Equal(t, warehousefeedstate.Every3Hours, feed.LoadInterval)
+		})
 	}
-
-	// test writes: the Connection resumed, and its feed with it
-	_, err = d.owner.SiteConnectionsResume(t.Context(), siteapi.SiteConnectionsResumeParams{WorkspaceID: d.initech, ConnectionID: connection})
-	require.NoError(t, err)
-	assert.Equal(t, siteapi.SiteWarehouseFeedStateRunning, d.feed(connection).Value.State)
-	d.sweep(0)
-	assert.Contains(t, d.rows(), added.ID)
-	d.assertInStep()
 }
 
-func TestSiteWarehouseFeedRefusesEveryChangeOfAMemberWhoOnlySeesIt(t *testing.T) {
-	d := newFeedDriver(t)
-	connection := d.started()
-	before := d.feed(connection)
-	member := d.env.SiteActor(t, fixtures.InitechMemberMaxEmail)
+func TestSiteWarehouseFeedIsNotChangedByAMemberWhoOnlySeesIt(t *testing.T) {
+	for _, name := range []string{"load now", "change the interval", "start over", "pause", "resume", "turn off"} {
+		t.Run(name, func(t *testing.T) {
+			env := newFeedEnv(t)
+			milo := env.SiteActor(t, fixtures.FeedlabMemberMiloEmail)
+			before := lo.Map(env.tablesOn(t, fixtures.ConnectionFeedlabRestingID), feedTableText)
 
-	for _, change := range feedChanges(member, d.initech, connection) {
-		_, err := change.make(t.Context())
-		testhelper.SiteRefusal(t, err, http.StatusForbidden, change.name)
+			_, err := env.change(t, milo, name, fixtures.ConnectionFeedlabRestingID)
+
+			testhelper.SiteRefusal(t, err, http.StatusForbidden)
+			feed, err := env.Unscoped.WarehouseFeed.Get(t.Context(), fixtures.WarehouseFeedFeedlabRestingID)
+			require.NoError(t, err)
+			assert.Equal(t, warehousefeedstate.FeedRunning, feed.FeedState)
+			assert.Equal(t, warehousefeedstate.Every3Hours, feed.LoadInterval)
+			after := lo.Map(env.tablesOn(t, fixtures.ConnectionFeedlabRestingID), feedTableText)
+			assert.Equal(t, before, after)
+		})
 	}
-
-	seen, err := member.SiteWarehouseFeedsGet(t.Context(), siteapi.SiteWarehouseFeedsGetParams{WorkspaceID: d.initech, ConnectionID: connection})
-	require.NoError(t, err)
-	assert.Equal(t, before, seen.Feed)
 }
 
-func TestSiteWarehouseFeedRecordsWhatWasChanged(t *testing.T) {
-	d := newFeedDriver(t)
-	connection := d.started()
-	d.do("change the interval", connection)
-	d.do("change the interval", connection)
-	d.do("pause", connection)
-	d.do("pause", connection)
+// The next load of the fixture is two hours away: a shorter interval brings it nearer, and a longer one leaves it.
+func TestSiteWarehouseFeedsUpdateChangesTheInterval(t *testing.T) {
+	for name, tc := range map[string]struct {
+		interval siteapi.SiteWarehouseFeedInterval
+		next     time.Duration
+	}{
+		"a shorter one": {siteapi.SiteWarehouseFeedInterval30m, 30 * time.Minute},
+		"a longer one":  {siteapi.SiteWarehouseFeedInterval24h, 2 * time.Hour},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := newFeedEnv(t)
+			faye := env.SiteActor(t, fixtures.FeedlabOwnerFayeEmail)
+			form := fakeUpdateWarehouseFeedForm()
+			form.Interval = tc.interval
+			params := siteapi.SiteWarehouseFeedsUpdateParams(feedParams(fixtures.ConnectionFeedlabRestingID))
 
-	// Asked for again, each changed nothing.
-	entries := d.env.AuditEntries(t, fixtures.InitechID, "warehouse_feed.update", "warehouse_feed.pause")
-	diffs := lo.Map(entries, func(e *events.AuditEntry, _ int) map[string]any { return e.Diff })
-	assert.Equal(t, []map[string]any{
-		{"interval": map[string]any{"from": "3h", "to": "30m"}},
-		{"state": map[string]any{"from": "running", "to": "paused"}},
-	}, diffs)
+			updated, err := faye.SiteWarehouseFeedsUpdate(t.Context(), form, params)
+
+			require.NoError(t, err)
+			assert.Equal(t, tc.interval, updated.Feed.Value.Interval)
+			next := time.Time(updated.Feed.Value.Tables[0].NextLoadAt.Value)
+			assert.WithinDuration(t, env.FixturesNow().Add(tc.next), next, time.Second)
+			feed, err := env.Unscoped.WarehouseFeed.Get(t.Context(), fixtures.WarehouseFeedFeedlabRestingID)
+			require.NoError(t, err)
+			assert.Equal(t, string(tc.interval), string(feed.LoadInterval))
+			recorded := env.feedAudit(t, auditaction.WarehouseFeedUpdate)
+			assert.Equal(t, []map[string]any{{"interval": map[string]any{"from": "3h", "to": string(tc.interval)}}}, recorded)
+		})
+	}
+}
+
+func TestSiteWarehouseFeedsUpdateToTheIntervalItHasRecordsNothing(t *testing.T) {
+	env := newFeedEnv(t)
+	faye := env.SiteActor(t, fixtures.FeedlabOwnerFayeEmail)
+	form := fakeUpdateWarehouseFeedForm()
+	form.Interval = siteapi.SiteWarehouseFeedInterval3h
+	params := siteapi.SiteWarehouseFeedsUpdateParams(feedParams(fixtures.ConnectionFeedlabRestingID))
+
+	updated, err := faye.SiteWarehouseFeedsUpdate(t.Context(), form, params)
+
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.SiteWarehouseFeedInterval3h, updated.Feed.Value.Interval)
+	feed, err := env.Unscoped.WarehouseFeed.Get(t.Context(), fixtures.WarehouseFeedFeedlabRestingID)
+	require.NoError(t, err)
+	assert.Equal(t, warehousefeedstate.Every3Hours, feed.LoadInterval)
+	recorded := env.feedAudit(t, auditaction.WarehouseFeedUpdate)
+	assert.Empty(t, recorded)
+}
+
+func TestSiteWarehouseFeedsPauseHoldsTheLoads(t *testing.T) {
+	env := newFeedEnv(t)
+	faye := env.SiteActor(t, fixtures.FeedlabOwnerFayeEmail)
+	params := siteapi.SiteWarehouseFeedsPauseParams(feedParams(fixtures.ConnectionFeedlabFollowingID))
+
+	paused, err := faye.SiteWarehouseFeedsPause(t.Context(), params)
+
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.SiteWarehouseFeedStatePaused, paused.Feed.Value.State)
+	assert.False(t, paused.Feed.Value.Loading)
+	feed, err := env.Unscoped.WarehouseFeed.Get(t.Context(), fixtures.WarehouseFeedFeedlabFollowingID)
+	require.NoError(t, err)
+	assert.Equal(t, warehousefeedstate.FeedPaused, feed.FeedState)
+	recorded := env.feedAudit(t, auditaction.WarehouseFeedPause)
+	assert.Equal(t, []map[string]any{{"state": map[string]any{"from": "running", "to": "paused"}}}, recorded)
+}
+
+func TestSiteWarehouseFeedsPauseLeavesAPausedFeedAsItIs(t *testing.T) {
+	env := newFeedEnv(t)
+	faye := env.SiteActor(t, fixtures.FeedlabOwnerFayeEmail)
+	params := siteapi.SiteWarehouseFeedsPauseParams(feedParams(fixtures.ConnectionFeedlabPausedID))
+
+	paused, err := faye.SiteWarehouseFeedsPause(t.Context(), params)
+
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.SiteWarehouseFeedStatePaused, paused.Feed.Value.State)
+	feed, err := env.Unscoped.WarehouseFeed.Get(t.Context(), fixtures.WarehouseFeedFeedlabPausedID)
+	require.NoError(t, err)
+	assert.Equal(t, warehousefeedstate.FeedPaused, feed.FeedState)
+	recorded := env.feedAudit(t, auditaction.WarehouseFeedPause)
+	assert.Empty(t, recorded)
+}
+
+// Nothing written during the pause is missed: the feed goes on from the position it had.
+func TestSiteWarehouseFeedsResumeGoesOnFromWhereItWas(t *testing.T) {
+	env := newFeedEnv(t)
+	faye := env.SiteActor(t, fixtures.FeedlabOwnerFayeEmail)
+	params := siteapi.SiteWarehouseFeedsResumeParams(feedParams(fixtures.ConnectionFeedlabPausedID))
+
+	resumed, err := faye.SiteWarehouseFeedsResume(t.Context(), params)
+
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.SiteWarehouseFeedStateRunning, resumed.Feed.Value.State)
+	assert.True(t, resumed.Feed.Value.Loading)
+	feed, err := env.Unscoped.WarehouseFeed.Get(t.Context(), fixtures.WarehouseFeedFeedlabPausedID)
+	require.NoError(t, err)
+	assert.Equal(t, warehousefeedstate.FeedRunning, feed.FeedState)
+	queued := env.feedLoadsQueued(t)
+	assert.Equal(t, []int64{fixtures.WarehouseFeedTableFeedlabPausedEventsID}, queued)
+	table := env.feedTable(t, fixtures.WarehouseFeedTableFeedlabPausedEventsID)
+	assert.Equal(t, []uint64{100, 100}, []uint64{table.LoadedXid, table.RemovedXid})
+	recorded := env.feedAudit(t, auditaction.WarehouseFeedResume)
+	assert.Equal(t, []map[string]any{{"state": map[string]any{"from": "paused", "to": "running"}}}, recorded)
+}
+
+// The customer keeps the tables, and the positions stay for a feed that is turned on again.
+func TestSiteWarehouseFeedsTurnOffEndsTheFeed(t *testing.T) {
+	env := newFeedEnv(t)
+	faye := env.SiteActor(t, fixtures.FeedlabOwnerFayeEmail)
+	env.gives(t, fixtures.ConnectionFeedlabFillingID, warehousefeedstate.Events, fedEvent(fixtures.EventFeedlabOldID, 0))
+	params := siteapi.SiteWarehouseFeedsTurnOffParams(feedParams(fixtures.ConnectionFeedlabFillingID))
+
+	turnedOff, err := faye.SiteWarehouseFeedsTurnOff(t.Context(), params)
+
+	require.NoError(t, err)
+	assert.True(t, turnedOff.Feed.Null)
+	feed, err := env.Unscoped.WarehouseFeed.Get(t.Context(), fixtures.WarehouseFeedFeedlabFillingID)
+	require.NoError(t, err)
+	assert.Equal(t, warehousefeedstate.FeedOff, feed.FeedState)
+	kept := lo.Keys(fedRows(env.database(t, fixtures.ConnectionFeedlabFillingID), "events"))
+	assert.Equal(t, []int64{fixtures.EventFeedlabOldID}, kept)
+	table := env.feedTable(t, fixtures.WarehouseFeedTableFeedlabFillingEventsID)
+	assert.Equal(t, []uint64{100, 100}, []uint64{table.LoadedXid, table.RemovedXid})
+	runs := env.feedRuns(t, fixtures.ConnectionFeedlabFillingID)
+	states := lo.Map(runs, func(run *ent.ConnectionSyncRun, _ int) syncrun.State { return run.RunState })
+	assert.Equal(t, []syncrun.State{syncrun.Succeeded, syncrun.Failed, syncrun.Stopped}, states, "the load under way ends short of its end")
+	recorded := env.feedAudit(t, auditaction.WarehouseFeedTurnOff)
+	assert.Equal(t, []map[string]any{{"state": map[string]any{"from": "running", "to": "off"}}}, recorded)
+}
+
+// A load asked for while one runs may lack what was written since that one began, so another follows at once.
+func TestWarehouseFeedLoadFollowsAtOnceWhenAskedForDuringACall(t *testing.T) {
+	for name, tc := range map[string]struct {
+		answer func(env *feedEnv)
+		failed *syncrun.ErrorCode
+	}{
+		"that is answered": {answer: func(*feedEnv) {}},
+		"that fails":       {answer: func(env *feedEnv) { env.warehouse.Refuse(feedServerIsAway) }, failed: new(syncrun.ServiceUnavailable)},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := newFeedEnv(t)
+			faye := env.SiteActor(t, fixtures.FeedlabOwnerFayeEmail)
+			env.gives(t, fixtures.ConnectionFeedlabFollowingID, warehousefeedstate.Events)
+			params := siteapi.SiteWarehouseFeedsLoadParams(feedParams(fixtures.ConnectionFeedlabFollowingID))
+			env.warehouse.during = func() {
+				env.clock.Advance(time.Second)
+				// test writes: the request in the middle of the call is the rule
+				_, err := faye.SiteWarehouseFeedsLoad(t.Context(), params)
+				require.NoError(t, err)
+				tc.answer(env)
+			}
+
+			out := env.load(t.Context(), fixtures.WarehouseFeedTableFeedlabFollowingEventsID)
+
+			require.NoError(t, out.Err)
+			assert.True(t, out.Yield, "the next call follows at once")
+			table := env.feedTable(t, fixtures.WarehouseFeedTableFeedlabFollowingEventsID)
+			assert.WithinDuration(t, env.clock.Now(), lo.FromPtr(table.ExtraLoadAt), time.Second)
+			assert.Equal(t, tc.failed, table.ErrorCode)
+		})
+	}
+}
+
+// A load asked for beside the interval leaves that of the interval when it was.
+func TestWarehouseFeedLoadAskedForKeepsTheNextOne(t *testing.T) {
+	env := newFeedEnv(t)
+	env.gives(t, fixtures.ConnectionFeedlabExtraID, warehousefeedstate.Events)
+
+	out := env.load(t.Context(), fixtures.WarehouseFeedTableFeedlabExtraEventsID)
+
+	assert.Equal(t, jobrun.Outcome{}, out)
+	table := env.feedTable(t, fixtures.WarehouseFeedTableFeedlabExtraEventsID)
+	assert.Nil(t, table.ExtraLoadAt)
+	assert.WithinDuration(t, env.FixturesNow().Add(2*time.Hour), table.NextLoadAt, time.Second)
+	assert.WithinDuration(t, env.clock.Now(), lo.FromPtr(table.LastLoadedAt), time.Second)
+}
+
+// The answer of the call is the feed's only while the feed is the one that made it: one that is paused goes on from
+// after the call, one that was turned off has no position to move, and one that was started over or turned on again has
+// another load, which waits until nothing of the call can still run.
+func TestWarehouseFeedLoadTakesItsAnswerByWhatAMemberDidDuringTheCall(t *testing.T) {
+	type position struct {
+		state  warehousefeedstate.LoadState
+		loaded bool
+		held   bool
+		// more says that another call follows at once.
+		more bool
+	}
+	for name, tc := range map[string]struct {
+		changes []string
+		want    position
+	}{
+		"paused":                      {[]string{"pause"}, position{warehousefeedstate.LoadFollowing, true, false, true}},
+		"turned off":                  {[]string{"turn off"}, position{warehousefeedstate.LoadFirst, false, false, false}},
+		"turned off and on again":     {[]string{"turn off", "turn on"}, position{warehousefeedstate.LoadFirst, false, true, false}},
+		"started over":                {[]string{"start over"}, position{warehousefeedstate.LoadAgain, false, true, false}},
+		"deleted with its Connection": {[]string{"delete the Connection"}, position{warehousefeedstate.LoadFirst, false, false, false}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := newFeedEnv(t)
+			faye := env.SiteActor(t, fixtures.FeedlabOwnerFayeEmail)
+			env.warehouse.during = func() {
+				for _, change := range tc.changes {
+					// test writes: what the Member does in the middle of the call is the rule
+					err := env.changeOrEnd(t, faye, change, fixtures.ConnectionFeedlabNewID)
+					require.NoError(t, err, change)
+				}
+			}
+
+			out := env.load(t.Context(), fixtures.WarehouseFeedTableFeedlabNewEventsID)
+
+			require.NoError(t, out.Err)
+			table := env.feedTable(t, fixtures.WarehouseFeedTableFeedlabNewEventsID)
+			got := position{table.LoadState, table.LastLoadedAt != nil, table.LeaseEndsAt != nil, out.Yield}
+			assert.Equal(t, tc.want, got)
+		})
+	}
+}
+
+// changeOrEnd is change, which also turns the feed on and deletes its Connection.
+func (e *feedEnv) changeOrEnd(t *testing.T, client *siteapi.Client, name string, connectionID int64) error {
+	t.Helper()
+	params := feedParams(connectionID)
+	switch name {
+	case "turn on":
+		// test writes: the change is the caller's
+		_, err := client.SiteWarehouseFeedsTurnOn(t.Context(), fakeTurnOnWarehouseFeedForm(), siteapi.SiteWarehouseFeedsTurnOnParams(params))
+		return err
+	case "delete the Connection":
+		// test writes: the change is the caller's
+		return client.SiteConnectionsDelete(t.Context(), siteapi.SiteConnectionsDeleteParams(params))
+	}
+	_, err := e.change(t, client, name, connectionID)
+	return err
 }

@@ -13,18 +13,18 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
 	"github.com/getsphericon/sphericon/ent/integration"
-	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
-	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/inbox"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/capturedheader"
 	"github.com/getsphericon/sphericon/internal/vocabulary/capturedsurface"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -40,80 +40,12 @@ func builtInInput(providerID string) siteapi.SiteCreateIntegrationConfigInput {
 
 func inboxInput() siteapi.SiteCreateIntegrationConfigInput { return builtInInput(string(inbox.ID)) }
 
-func createInbox(t *testing.T, c *siteapi.Client, workspace siteapi.EntityID) (*siteapi.SiteIntegrationResource, error) {
-	t.Helper()
-	// test writes: creating the Test inbox is the operation under test: every caller asserts what it creates or the refusal naming the rule
-	return c.SiteIntegrationsCreate(t.Context(), &siteapi.SiteCreateIntegrationInput{
-		Name: siteapi.NewOptName("Test inbox"), Config: inboxInput(),
-	}, siteapi.SiteIntegrationsCreateParams{WorkspaceID: workspace})
+// inboxSend is a transactional send of the Template to the address.
+func inboxSend(templateID int64, to externalapi.EmailAddress) *externalapi.SendTransactionalEmailInput {
+	return &externalapi.SendTransactionalEmailInput{TemplateID: testhelper.EID[externalapi.EntityID](templateID), Destination: to}
 }
 
-// makeDefault picks an Integration as its Workspace's default, the way any Integration is chosen.
-func makeDefault(t *testing.T, c *siteapi.Client, workspace siteapi.EntityID, id int64) {
-	t.Helper()
-	// test writes: the choice of the default Integration is the routing the callers assert: a send goes to the Test inbox or to the Integration chosen
-	_, err := c.SiteIntegrationsUpdate(t.Context(), &siteapi.SiteUpdateIntegrationInput{
-		IsDefault: siteapi.NewOptBool(true),
-	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceID: workspace, IntegrationID: idStr(id)})
-	require.NoError(t, err)
-}
-
-func sendInboxFirstTransactional(t *testing.T, env *testhelper.TestEnv, to string) (*externalapi.MessageResource, error) {
-	t.Helper()
-	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.InboxFirstID, apitokens.ScopeEmailsSend))
-	// test writes: the transactional send through the Test inbox: callers assert what the inbox captures, what is skipped or refused, or that nothing reaches it
-	res, err := c.EmailsSend(t.Context(), &externalapi.SendTransactionalEmailInput{
-		TemplateID: testhelper.EID[externalapi.EntityID](fixtures.TemplateInboxFirstID), Destination: externalapi.EmailAddress(to),
-	}, externalapi.EmailsSendParams{})
-	if err != nil {
-		return nil, err
-	}
-	return res, nil
-}
-
-// sendKantoTransactional is sendInboxFirstTransactional through Kanto's Test inbox and Template.
-func sendKantoTransactional(t *testing.T, env *testhelper.TestEnv, to string) (*externalapi.MessageResource, error) {
-	t.Helper()
-	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.KantoID, apitokens.ScopeEmailsSend))
-	// test writes: the transactional send through the Test inbox is the operation under test: the caller asserts what the inbox captures
-	return c.EmailsSend(t.Context(), &externalapi.SendTransactionalEmailInput{
-		TemplateID: testhelper.EID[externalapi.EntityID](fixtures.TemplateKantoID), Destination: externalapi.EmailAddress(to),
-	}, externalapi.EmailsSendParams{})
-}
-
-// assertOneClickHeaders holds the headers of a captured marketing email to RFC 8058 (ADR 0012): the
-// List-Unsubscribe header is the footer's own link in angle brackets, and List-Unsubscribe-Post is
-// exactly the one-click directive.
-func assertOneClickHeaders(t *testing.T, captured *siteapi.SiteCapturedMessageResource) {
-	t.Helper()
-	header := func(name string) []string {
-		var values []string
-		for _, h := range captured.Headers {
-			if strings.EqualFold(h.Name, name) {
-				values = append(values, h.Value)
-			}
-		}
-		return values
-	}
-	link := regexp.MustCompile(`href="([^"]*/e/u/[^"]*)"`).FindStringSubmatch(captured.HTML)
-	require.NotNil(t, link, "the footer's unsubscribe link")
-	assert.Equal(t, []string{"<" + link[1] + ">"}, header("List-Unsubscribe"))
-	assert.Equal(t, []string{"List-Unsubscribe=One-Click"}, header("List-Unsubscribe-Post"))
-}
-
-// newGlobexCaptures are the messages Globex's Test inbox captured besides its fixture ones, oldest first.
-func newGlobexCaptures(t *testing.T, env *testhelper.TestEnv) []*ent.CapturedMessage {
-	t.Helper()
-	return newCapturesIn(t, env, fixtures.GlobexID, fixtures.CapturedMessageGlobexWelcomeID, fixtures.CapturedMessageGlobexNewsletterID)
-}
-
-// newInboxFirstCaptures are the messages InboxFirst's Test inbox captured besides its fixture one and
-// those of kept, oldest first.
-func newInboxFirstCaptures(t *testing.T, env *testhelper.TestEnv, kept ...int64) []*ent.CapturedMessage {
-	t.Helper()
-	return newCapturesIn(t, env, fixtures.InboxFirstID, append([]int64{fixtures.CapturedMessageInboxFirstWelcomeID}, kept...)...)
-}
-
+// newCapturesIn are the messages the Workspace's Test inboxes captured besides the known ones, oldest first.
 func newCapturesIn(t *testing.T, env *testhelper.TestEnv, workspace int64, known ...int64) []*ent.CapturedMessage {
 	t.Helper()
 	captured, err := env.Unscoped.CapturedMessage.Query().
@@ -123,23 +55,36 @@ func newCapturesIn(t *testing.T, env *testhelper.TestEnv, workspace int64, known
 	return captured
 }
 
+// oneCaptureIn is the one message the Workspace's Test inboxes captured besides the known ones.
+func oneCaptureIn(t *testing.T, env *testhelper.TestEnv, workspace int64, known ...int64) *ent.CapturedMessage {
+	t.Helper()
+	captured, err := env.Unscoped.CapturedMessage.Query().
+		Where(capturedmessage.WorkspaceID(workspace), capturedmessage.IDNotIn(known...)).Only(t.Context())
+	require.NoError(t, err)
+	return captured
+}
+
 func capturedRecipients(captured []*ent.CapturedMessage) []string {
 	return lo.Map(captured, func(m *ent.CapturedMessage, _ int) string { return m.Recipient })
 }
 
-func capturedSummaryIDs(items []siteapi.SiteCapturedMessageSummary) []int64 {
-	return lo.Map(items, func(m siteapi.SiteCapturedMessageSummary, _ int) int64 { return testhelper.Key(m.ID) })
+// capturedHeader are the values of the message's headers of the name, in any case.
+func capturedHeader(message *ent.CapturedMessage, name string) []string {
+	return lo.FilterMap(message.Headers, func(h capturedheader.Header, _ int) (string, bool) { return h.Value, strings.EqualFold(h.Name, name) })
 }
 
+// A Test inbox never becomes the default by itself: Acme's default stays.
 func TestSiteTestInboxIsCreatedWithoutCredentialsAndIsNotTheDefault(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteIntegrationsCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
+	form := &siteapi.SiteCreateIntegrationInput{Name: siteapi.NewOptName("Test inbox"), Config: inboxInput()}
 
-	created, err := createInbox(t, c, testhelper.EID[siteapi.EntityID](fixtures.AcmeID))
+	created, err := john.SiteIntegrationsCreate(t.Context(), form, params)
 
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.IntegrationChannelEmail, created.Channel)
-	assert.False(t, created.IsDefault, "a Test inbox never becomes the default by itself")
+	assert.False(t, created.IsDefault)
 	assert.Equal(t, "Test inbox", created.Name)
 	config, ok := created.Config.OneOf.GetSiteGenericConfig()
 	require.True(t, ok)
@@ -147,283 +92,354 @@ func TestSiteTestInboxIsCreatedWithoutCredentialsAndIsNotTheDefault(t *testing.T
 	assert.False(t, config.ConnectionID.IsSet(), "a Built-in provider's sender has no Connection")
 	defaults := env.Unscoped.Integration.Query().
 		Where(integration.WorkspaceID(fixtures.AcmeID), integration.ChannelEQ(channels.Email), integration.IsDefault(true)).IDsX(t.Context())
-	assert.Equal(t, []int64{fixtures.IntegrationAcmeDefaultID}, defaults, "the existing default is untouched")
+	assert.Equal(t, []int64{fixtures.IntegrationAcmeDefaultID}, defaults)
+	stored := env.Unscoped.Integration.GetX(t.Context(), testhelper.Key(created.ID))
+	assert.Equal(t, int64(fixtures.AcmeID), stored.WorkspaceID)
+	assert.Equal(t, "Test inbox", stored.Name)
+	assert.Equal(t, channels.Email, stored.Channel)
+	assert.True(t, stored.Enabled)
+	assert.Nil(t, stored.ConnectionID)
+	settings, err := env.Cipher.Decrypt(stored.ConfigEncrypted)
+	require.NoError(t, err)
+	assert.Contains(t, string(settings), string(inbox.ID))
 }
 
 // The first sender of a Channel becomes its default, unless the Provider is a Built-in one: real
-// sends never go to the Test inbox by accident. Setting it as the default by hand works (ADR 0319).
+// sends never go to the Test inbox by accident (ADR 0319).
 func TestSiteFirstSenderOfAWorkspaceIsNotTheDefaultWhenItIsABuiltInProviders(t *testing.T) {
 	for name, tc := range map[string]struct {
 		provider string
-		env      func(t *testing.T) *testhelper.TestEnv
+		options  func(t *testing.T) []testhelper.Option
 	}{
-		"the Test inbox": {string(inbox.ID), func(t *testing.T) *testhelper.TestEnv {
+		"the Test inbox": {string(inbox.ID), func(*testing.T) []testhelper.Option { return nil }},
+		"a made-up Built-in provider": {testhelper.FixtureBuiltInProviderID, func(t *testing.T) []testhelper.Option {
 			t.Helper()
-			return testhelper.Setup(t)
-		}},
-		"a made-up Built-in provider": {testhelper.FixtureBuiltInProviderID, func(t *testing.T) *testhelper.TestEnv {
-			t.Helper()
-			return testhelper.Setup(t, testhelper.WithProviderExecutor(testhelper.FixtureBuiltInExecutor(t)))
+			return []testhelper.Option{testhelper.WithProviderExecutor(testhelper.FixtureBuiltInExecutor(t))}
 		}},
 	} {
 		t.Run(name, func(t *testing.T) {
-			env := tc.env(t)
-			c := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
-			workspace := testhelper.EID[siteapi.EntityID](fixtures.InitechID)
+			env := testhelper.Setup(t, tc.options(t)...)
+			olga := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
+			params := siteapi.SiteIntegrationsCreateParams{WorkspaceID: eid(fixtures.InitechID)}
+			form := &siteapi.SiteCreateIntegrationInput{Config: builtInInput(tc.provider)}
 
-			// test writes: the first email sender of the Workspace is the operation under test
-			created, err := c.SiteIntegrationsCreate(t.Context(), &siteapi.SiteCreateIntegrationInput{Config: builtInInput(tc.provider)},
-				siteapi.SiteIntegrationsCreateParams{WorkspaceID: workspace})
+			created, err := olga.SiteIntegrationsCreate(t.Context(), form, params)
+
 			require.NoError(t, err)
-
-			assert.False(t, created.IsDefault, "a Built-in provider's sender is not the default by itself")
+			assert.False(t, created.IsDefault)
 			config, ok := created.Config.OneOf.GetSiteGenericConfig()
 			require.True(t, ok)
 			assert.False(t, config.ConnectionID.IsSet())
-			makeDefault(t, c, workspace, testhelper.Key(created.ID))
-			row := env.Unscoped.Integration.GetX(t.Context(), testhelper.Key(created.ID))
-			assert.True(t, row.IsDefault, "setting it as the default by hand works")
+			stored := env.Unscoped.Integration.GetX(t.Context(), testhelper.Key(created.ID))
+			assert.Equal(t, int64(fixtures.InitechID), stored.WorkspaceID)
+			assert.False(t, stored.IsDefault)
+			assert.Nil(t, stored.ConnectionID)
+			settings, err := env.Cipher.Decrypt(stored.ConfigEncrypted)
+			require.NoError(t, err)
+			assert.Contains(t, string(settings), tc.provider)
 		})
 	}
 }
 
+// Picking a Test inbox as the default by hand works, as of any Integration (ADR 0319): Globex's takes the
+// place of its SMTP sender.
+func TestSiteTestInboxIsMadeTheDefaultByHand(t *testing.T) {
+	env := testhelper.Setup(t)
+	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
+	params := siteapi.SiteIntegrationsUpdateParams{WorkspaceID: eid(fixtures.GlobexID), IntegrationID: eid(fixtures.IntegrationGlobexInboxID)}
+	form := &siteapi.SiteUpdateIntegrationInput{IsDefault: siteapi.NewOptBool(true)}
+
+	updated, err := jane.SiteIntegrationsUpdate(t.Context(), form, params)
+
+	require.NoError(t, err)
+	assert.True(t, updated.IsDefault)
+	defaults := env.Unscoped.Integration.Query().
+		Where(integration.WorkspaceID(fixtures.GlobexID), integration.ChannelEQ(channels.Email), integration.IsDefault(true)).IDsX(t.Context())
+	assert.Equal(t, []int64{fixtures.IntegrationGlobexInboxID}, defaults)
+}
+
+// The Test inbox is a catalog entry like any adapter's.
 func TestSiteCatalogListsTheTestInboxAsBuiltIn(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteConnectionsCatalogParams{WorkspaceID: eid(fixtures.AcmeID)}
 
-	catalog, err := c.SiteConnectionsCatalog(t.Context(), siteapi.SiteConnectionsCatalogParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
+	catalog, err := john.SiteConnectionsCatalog(t.Context(), params)
 
 	require.NoError(t, err)
 	entry, ok := lo.Find(catalog, func(e siteapi.SiteProviderCatalogEntry) bool { return e.ProviderID == string(inbox.ID) })
-	require.True(t, ok, "the Test inbox is a catalog entry like any adapter's")
+	require.True(t, ok)
 	assert.True(t, entry.BuiltIn)
-	assert.Contains(t, lo.Keys(entry.UseSchemas), "emailSend")
+	uses := lo.Keys(entry.UseSchemas)
+	assert.Equal(t, []string{"emailSend"}, uses)
 }
 
+// A Workspace's Captured messages are its own, the newest first; they need no Outbound message.
 func TestSiteCapturedMessagesAreListedNewestFirstAndOnlyForTheOwnWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
 	ivy := env.SiteActor(t, fixtures.InboxesOwnerIvyEmail)
-	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteCapturedMessagesListParams{WorkspaceID: eid(fixtures.InboxesID)}
 
-	page, err := ivy.SiteCapturedMessagesList(t.Context(), siteapi.SiteCapturedMessagesListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.InboxesID)})
-	require.NoError(t, err)
-	acme, err := john.SiteCapturedMessagesList(t.Context(), siteapi.SiteCapturedMessagesListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-	require.NoError(t, err)
+	page, err := ivy.SiteCapturedMessagesList(t.Context(), params)
 
-	require.Equal(t, []int64{fixtures.CapturedMessageInboxesWelcomeID, fixtures.CapturedMessageInboxesNewsletterID}, capturedSummaryIDs(page.Items), "newest first")
+	require.NoError(t, err)
 	assert.Equal(t, int32(2), page.TotalItems)
+	ids := lo.Map(page.Items, func(message siteapi.SiteCapturedMessageSummary, _ int) siteapi.EntityID { return message.ID })
+	require.Equal(t, []siteapi.EntityID{eid(fixtures.CapturedMessageInboxesWelcomeID), eid(fixtures.CapturedMessageInboxesNewsletterID)}, ids)
 	welcome := page.Items[0]
 	assert.Equal(t, siteapi.CapturedMessageSurfaceTransactional, welcome.Surface)
 	assert.Equal(t, fixtures.CapturedMessageInboxesWelcomeSubject, welcome.Subject)
 	assert.True(t, welcome.FromUnverified)
-	assert.True(t, welcome.OutboundMessageID.Null, "a message with no Outbound message names none")
-	acmeIDs := capturedSummaryIDs(acme.Items)
-	assert.Contains(t, acmeIDs, int64(fixtures.CapturedMessageAcmeArchivedInboxID), "a Workspace sees its own, archived inbox included")
-	assert.NotContains(t, acmeIDs, int64(fixtures.CapturedMessageInboxesWelcomeID))
-	assert.NotContains(t, acmeIDs, int64(fixtures.CapturedMessageInboxesNewsletterID))
+	assert.True(t, welcome.OutboundMessageID.Null)
+}
+
+// The messages of an archived Test inbox stay listed.
+func TestSiteCapturedMessagesListThoseOfAnArchivedInbox(t *testing.T) {
+	env := testhelper.Setup(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteCapturedMessagesListParams{WorkspaceID: eid(fixtures.AcmeID)}
+
+	page, err := john.SiteCapturedMessagesList(t.Context(), params)
+
+	require.NoError(t, err)
+	ids := lo.Map(page.Items, func(m siteapi.SiteCapturedMessageSummary, _ int) siteapi.EntityID { return m.ID })
+	assert.Equal(t, []siteapi.EntityID{eid(fixtures.CapturedMessageAcmeArchivedInboxID)}, ids)
 }
 
 func TestSiteCapturedMessagesArePaginated(t *testing.T) {
 	env := testhelper.Setup(t)
 	ivy := env.SiteActor(t, fixtures.InboxesOwnerIvyEmail)
+	params := siteapi.SiteCapturedMessagesListParams{WorkspaceID: eid(fixtures.InboxesID), Page: siteapi.NewOptInt32(2), PageSize: siteapi.NewOptInt32(1)}
 
-	page, err := ivy.SiteCapturedMessagesList(t.Context(), siteapi.SiteCapturedMessagesListParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.InboxesID), Page: siteapi.NewOptInt32(2), PageSize: siteapi.NewOptInt32(1),
-	})
+	page, err := ivy.SiteCapturedMessagesList(t.Context(), params)
+
 	require.NoError(t, err)
-
-	assert.Equal(t, []int64{fixtures.CapturedMessageInboxesNewsletterID}, capturedSummaryIDs(page.Items))
+	ids := lo.Map(page.Items, func(m siteapi.SiteCapturedMessageSummary, _ int) siteapi.EntityID { return m.ID })
+	assert.Equal(t, []siteapi.EntityID{eid(fixtures.CapturedMessageInboxesNewsletterID)}, ids)
 	assert.Equal(t, int32(2), page.TotalPages)
 }
 
-// With no verified Sending domain a send through SMTP is Held, and the same send through the Test
-// inbox is Sent and captured with the From as it was, flagged unverified.
+// An SMTP sender whose From stands on no verified Sending domain cannot take the Test inbox's place as the
+// default.
 func TestAnUnverifiedSMTPFromCannotReplaceTheTestInboxAsDefault(t *testing.T) {
 	env := testhelper.Setup(t)
-	jane := env.SiteActor(t, fixtures.InboxFirstOwnerEmail)
+	owner := env.SiteActor(t, fixtures.InboxFirstOwnerEmail)
+	params := siteapi.SiteIntegrationsUpdateParams{WorkspaceID: eid(fixtures.InboxFirstID), IntegrationID: eid(fixtures.IntegrationInboxFirstSmtpID)}
+	form := &siteapi.SiteUpdateIntegrationInput{IsDefault: siteapi.NewOptBool(true)}
 
-	ok, err := sendInboxFirstTransactional(t, env, "Ada@Example.com")
-	require.NoError(t, err)
-	// test writes: promoting an unverified sender must leave the Test inbox in place.
-	_, err = jane.SiteIntegrationsUpdate(t.Context(), &siteapi.SiteUpdateIntegrationInput{IsDefault: siteapi.NewOptBool(true)},
-		siteapi.SiteIntegrationsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.InboxFirstID), IntegrationID: idStr(fixtures.IntegrationInboxFirstSmtpID)})
+	_, err := owner.SiteIntegrationsUpdate(t.Context(), form, params)
+
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Equal(t, []string{"config"}, lo.Keys(map[string]string(refused.Fields)))
 	assert.Contains(t, refused.Fields["config"], "hello@inboxfirst.test")
-	current, err := jane.SiteIntegrationsGet(t.Context(), siteapi.SiteIntegrationsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.InboxFirstID), IntegrationID: idStr(fixtures.IntegrationInboxFirstInboxID)})
+	defaults := env.Unscoped.Integration.Query().Where(integration.WorkspaceID(fixtures.InboxFirstID), integration.IsDefault(true)).IDsX(t.Context())
+	assert.Equal(t, []int64{fixtures.IntegrationInboxFirstInboxID}, defaults)
+}
+
+// A send through the Test inbox is Sent and captured with the From as it was, flagged unverified.
+func TestATransactionalSendThroughTheTestInboxIsCaptured(t *testing.T) {
+	env := testhelper.Setup(t)
+	server := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.InboxFirstID, apitokens.ScopeEmailsSend))
+	form := inboxSend(fixtures.TemplateInboxFirstID, "Ada@Example.com")
+
+	// test writes: the Transactional send is the operation under test
+	sent, err := server.EmailsSend(t.Context(), form, externalapi.EmailsSendParams{})
+
 	require.NoError(t, err)
-	assert.True(t, current.IsDefault)
-	assert.Equal(t, externalapi.MessageDeliveryStateSent, ok.DeliveryState)
-	captured := newInboxFirstCaptures(t, env)
-	recipients := capturedRecipients(captured)
-	require.Equal(t, []string{"ada@example.com"}, recipients, "only the send through the Test inbox is captured")
-	kept := captured[0]
-	assert.Equal(t, capturedsurface.Transactional, kept.Surface)
-	assert.True(t, kept.FromUnverified)
-	assert.EqualValues(t, fixtures.IntegrationInboxFirstInboxID, kept.IntegrationID)
-	assert.EqualValues(t, fixtures.InboxFirstID, kept.WorkspaceID)
-	assert.Contains(t, kept.HTML, "InboxFirst.")
-	require.NotNil(t, kept.OutboundMessageID)
-	assert.Equal(t, testhelper.Key(ok.ID), *kept.OutboundMessageID)
+	assert.Equal(t, externalapi.MessageDeliveryStateSent, sent.DeliveryState)
+	captured := oneCaptureIn(t, env, fixtures.InboxFirstID, fixtures.CapturedMessageInboxFirstWelcomeID)
+	assert.Equal(t, "ada@example.com", captured.Recipient)
+	assert.Equal(t, capturedsurface.Transactional, captured.Surface)
+	assert.True(t, captured.FromUnverified)
+	assert.Equal(t, int64(fixtures.IntegrationInboxFirstInboxID), captured.IntegrationID)
+	assert.Contains(t, captured.HTML, "InboxFirst.")
+	assert.Equal(t, new(testhelper.Key(sent.ID)), captured.OutboundMessageID)
 }
 
 func TestTheOutboundMessageOfACapturedSendIsStampedDeliveredOnceAndNothingBounces(t *testing.T) {
 	env := testhelper.Setup(t)
+	server := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.InboxFirstID, apitokens.ScopeEmailsSend))
+	form := inboxSend(fixtures.TemplateInboxFirstID, "ada@example.com")
 
-	sent, err := sendInboxFirstTransactional(t, env, "ada@example.com")
+	// test writes: the Transactional send is the operation under test
+	sent, err := server.EmailsSend(t.Context(), form, externalapi.EmailsSendParams{})
 
 	require.NoError(t, err)
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
-	row := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.ID(testhelper.Key(sent.ID))).OnlyX(t.Context())
-	assert.NotNil(t, row.DeliveredAt)
-	assert.Nil(t, row.BouncedAt)
-	assert.Nil(t, row.ComplainedAt)
+	message := env.Unscoped.OutboundMessage.GetX(t.Context(), testhelper.Key(sent.ID))
+	assert.NotNil(t, message.DeliveredAt)
+	assert.Nil(t, message.BouncedAt)
+	assert.Nil(t, message.ComplainedAt)
 	env.QueuedOne(t, systemevent.MessageDelivered, map[string]any{"outboundMessageId": sent.ID})
-	bounced := env.QueuedMatching(t, systemevent.EmailBounced, map[string]any{"outboundMessageId": sent.ID})
-	assert.Empty(t, bounced)
-	complained := env.QueuedMatching(t, systemevent.EmailComplained, map[string]any{"outboundMessageId": sent.ID})
-	assert.Empty(t, complained)
+	failures := env.QueuedMessages(t, systemevent.EmailBounced, systemevent.EmailComplained)
+	assert.Empty(t, failures)
 }
 
+// Globex has no verified Sending domain. Its one Contact that can be mailed receives the Broadcast in the
+// inbox, with the footer's link, the Postal address, and the one-click headers of RFC 8058 (ADR 0012): the
+// List-Unsubscribe header is the footer's own link, and List-Unsubscribe-Post is exactly the directive.
 func TestABroadcastThroughTheTestInboxWithoutAVerifiedDomainIsCaptured(t *testing.T) {
 	env := testhelper.Setup(t)
 	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
+	params := siteapi.SiteBroadcastsSendParams{WorkspaceID: eid(fixtures.GlobexID), BroadcastID: eid(fixtures.BroadcastGlobexPinnedInboxID)}
+	form := &siteapi.RevisionInput{Revision: 1}
 
-	_, err := jane.SiteBroadcastsReview(t.Context(), siteapi.SiteBroadcastsReviewParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GlobexID), BroadcastID: idStr(fixtures.BroadcastGlobexPinnedInboxID),
-	})
-	require.NoError(t, err, "the review refuses nothing for the unverified From")
-	_, err = jane.SiteBroadcastsSend(t.Context(), &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, testhelper.Key(idStr(fixtures.BroadcastGlobexPinnedInboxID))))}, siteapi.SiteBroadcastsSendParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GlobexID), BroadcastID: idStr(fixtures.BroadcastGlobexPinnedInboxID),
-	})
+	_, err := jane.SiteBroadcastsSend(t.Context(), form, params)
+
 	require.NoError(t, err)
 	env.DeliverQueuedBroadcasts(t)
-
-	captures := newGlobexCaptures(t, env)
-	recipients := capturedRecipients(captures)
-	assert.Equal(t, []string{fixtures.ContactGlobexReaderEmail}, recipients, "the one Contact of Globex that can be mailed received it in the inbox, the Contact unsubscribed from Broadcasts is skipped as for any Integration")
-	readerCapture, found := lo.Find(captures, func(m *ent.CapturedMessage) bool { return m.Recipient == fixtures.ContactGlobexReaderEmail })
-	require.True(t, found)
-	captured, err := jane.SiteCapturedMessagesGet(t.Context(), siteapi.SiteCapturedMessagesGetParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GlobexID), CapturedMessageID: idStr(readerCapture.ID),
-	})
-	require.NoError(t, err)
+	captured := oneCaptureIn(t, env, fixtures.GlobexID, fixtures.CapturedMessageGlobexWelcomeID, fixtures.CapturedMessageGlobexNewsletterID)
+	assert.Equal(t, fixtures.ContactGlobexReaderEmail, captured.Recipient)
+	assert.Equal(t, capturedsurface.Broadcast, captured.Surface)
+	assert.Equal(t, new(sendingsource.KindBroadcasts), captured.SendingSource)
 	assert.Regexp(t, "(?s)unsubscribe or change your preferences</a>.*100 Market Street.*<br>.*Springfield.*IL.*62701.*<br>.*United States", captured.HTML)
 	assert.Contains(t, captured.Text, "100 Market Street\r\nSpringfield, IL 62701\r\nUnited States")
-	assertOneClickHeaders(t, captured)
-	assert.Equal(t, fixtures.ContactGlobexReaderEmail, captured.Recipient)
-	assert.Equal(t, siteapi.CapturedMessageSurfaceBroadcast, captured.Surface)
-	assert.False(t, captured.SendingSource.Null, "a marketing send carries its Sending source")
-	status := env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastGlobexPinnedInboxID).SendState
-	assert.Equal(t, sendstate.Sent, status)
+	link := regexp.MustCompile(`href="([^"]*/e/u/[^"]*)"`).FindStringSubmatch(captured.HTML)
+	require.NotEmpty(t, link, "the footer's unsubscribe link")
+	unsubscribe := capturedHeader(captured, "List-Unsubscribe")
+	assert.Equal(t, []string{"<" + link[1] + ">"}, unsubscribe)
+	oneClick := capturedHeader(captured, "List-Unsubscribe-Post")
+	assert.Equal(t, []string{"List-Unsubscribe=One-Click"}, oneClick)
+	broadcast := env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastGlobexPinnedInboxID)
+	assert.Equal(t, sendstate.Sent, broadcast.SendState)
+}
+
+// The review shows the refusal the unverified From has through SMTP, and none through the Test inbox.
+func TestTheReviewRefusesAnUnverifiedFromThroughSMTPAlone(t *testing.T) {
+	for name, tc := range map[string]struct {
+		broadcastID int64
+		want        []string
+	}{
+		"through the Test inbox": {fixtures.BroadcastGlobexPinnedInboxID, []string{}},
+		"through SMTP":           {fixtures.BroadcastGlobexPinnedSmtpID, []string{"fromEmail"}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
+			params := siteapi.SiteBroadcastsReviewParams{WorkspaceID: eid(fixtures.GlobexID), BroadcastID: eid(tc.broadcastID)}
+
+			review, err := jane.SiteBroadcastsReview(t.Context(), params)
+
+			require.NoError(t, err)
+			fields := lo.Map(review.Refusals, func(r siteapi.SiteReviewRefusal, _ int) string { return r.Field.Value })
+			assert.Equal(t, tc.want, fields)
+		})
+	}
 }
 
 func TestABroadcastThroughSMTPWithoutAVerifiedDomainIsRefusedAndNothingIsCaptured(t *testing.T) {
 	env := testhelper.Setup(t)
 	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
-	id := idStr(fixtures.BroadcastGlobexPinnedSmtpID)
+	params := siteapi.SiteBroadcastsSendParams{WorkspaceID: eid(fixtures.GlobexID), BroadcastID: eid(fixtures.BroadcastGlobexPinnedSmtpID)}
+	form := &siteapi.RevisionInput{Revision: 1}
 
-	_, err := jane.SiteBroadcastsSend(t.Context(), &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, testhelper.Key(id)))}, siteapi.SiteBroadcastsSendParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GlobexID), BroadcastID: id,
-	})
+	_, err := jane.SiteBroadcastsSend(t.Context(), form, params)
+
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	review, reviewErr := jane.SiteBroadcastsReview(t.Context(), siteapi.SiteBroadcastsReviewParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GlobexID), BroadcastID: id})
-
-	assert.Contains(t, map[string]string(refused.Fields), "fromEmail", "the refusal is placed on the From")
-	require.NoError(t, reviewErr, "the review lists the refusal, it does not answer it")
-	assert.Contains(t, lo.Map(review.Refusals, func(r siteapi.SiteReviewRefusal, _ int) string { return r.Field.Value }), "fromEmail")
+	assert.Equal(t, []string{"fromEmail"}, lo.Keys(map[string]string(refused.Fields)))
 	delivered := env.TryDeliverQueuedBroadcasts(t)
-	captured := newGlobexCaptures(t, env)
 	require.NoError(t, delivered, "nothing was queued")
+	captured := newCapturesIn(t, env, fixtures.GlobexID, fixtures.CapturedMessageGlobexWelcomeID, fixtures.CapturedMessageGlobexNewsletterID)
 	assert.Empty(t, captured)
-	row := env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastGlobexPinnedSmtpID)
-	assert.Equal(t, sendstate.Draft, row.SendState)
+	broadcast := env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastGlobexPinnedSmtpID)
+	assert.Equal(t, sendstate.Draft, broadcast.SendState)
 }
 
-// InboxFirst's Test inbox as its default: its suppressed bounce@inboxfirst.test is not sent to, and once
-// InboxFirst is suspended nothing is.
-func TestSuppressionAndAFreezeApplyToTheTestInboxAsToAnyIntegration(t *testing.T) {
+// InboxFirst's suppressed address is not sent to, through the Test inbox as through any Integration.
+func TestASuppressedAddressIsSkippedByTheTestInbox(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
+	server := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.InboxFirstID, apitokens.ScopeEmailsSend))
+	form := inboxSend(fixtures.TemplateInboxFirstID, fixtures.SuppressionInboxFirstDestination)
 
-	suppressedResult, err := sendInboxFirstTransactional(t, env, fixtures.SuppressionInboxFirstDestination)
-	require.NoError(t, err)
-	// test writes: the suspension is the transition under test: nothing reaches the inbox once frozen
-	suspended, err := testhelper.Module[*suspension.Suspender](env).Suspend(ctx, fixtures.InboxFirstID, suspension.SuspendInput{By: suspension.StaffMember(4242), Reason: "abuse report"})
-	require.NoError(t, err)
-	require.True(t, suspended)
-	_, frozen := sendInboxFirstTransactional(t, env, "free@example.com")
+	// test writes: the Transactional send is the operation under test
+	skipped, err := server.EmailsSend(t.Context(), form, externalapi.EmailsSendParams{})
 
-	assert.Equal(t, externalapi.MessageDeliveryStateSkipped, suppressedResult.DeliveryState)
-	heldResult := testhelper.ExternalRefusal(t, frozen, http.StatusBadRequest)
-	assert.Equal(t, "the message was not sent: sending is suspended for this workspace", heldResult.Detail.Value)
-	captured := newInboxFirstCaptures(t, env)
-	assert.Empty(t, captured, "neither message reached the inbox")
+	require.NoError(t, err)
+	assert.Equal(t, externalapi.MessageDeliveryStateSkipped, skipped.DeliveryState)
+	captured := newCapturesIn(t, env, fixtures.InboxFirstID, fixtures.CapturedMessageInboxFirstWelcomeID)
+	assert.Empty(t, captured)
 }
 
-// Disabling the Test inbox stops it capturing; what it kept stays readable until it expires.
-func TestDisablingTheTestInboxStopsCapturingAndKeepsWhatWasCaptured(t *testing.T) {
+// Nothing reaches the Test inbox of a suspended Workspace, nor one that is disabled.
+func TestATransactionalSendThatTheTestInboxCannotTakeIsRefused(t *testing.T) {
+	for name, tc := range map[string]struct {
+		workspaceID, templateID int64
+		want                    string
+	}{
+		"a suspended Workspace": {fixtures.ThimbleID, fixtures.TemplateThimbleID, "the message was not sent: sending is suspended for this workspace"},
+		"a disabled Test inbox": {fixtures.MarlowID, fixtures.TemplateMarlowID, "the message was not sent: no sender of the channel can send: the one named is disabled, archived or of another channel, or the channel has no default"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			server := env.ExternalWithToken(t, env.ScopedBearerFor(t, tc.workspaceID, apitokens.ScopeEmailsSend))
+			form := inboxSend(tc.templateID, "grace@example.com")
+
+			// test writes: the Transactional send is the operation under test
+			_, err := server.EmailsSend(t.Context(), form, externalapi.EmailsSendParams{})
+
+			refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
+			assert.Equal(t, tc.want, refused.Detail.Value)
+			captured := newCapturesIn(t, env, tc.workspaceID)
+			assert.Empty(t, captured)
+		})
+	}
+}
+
+// Disabling the Test inbox keeps what it captured, until it expires.
+func TestDisablingTheTestInboxKeepsWhatWasCaptured(t *testing.T) {
 	env := testhelper.Setup(t)
-	jane := env.SiteActor(t, fixtures.InboxFirstOwnerEmail)
-	kept := env.Unscoped.CapturedMessage.GetX(t.Context(), fixtures.CapturedMessageInboxFirstWelcomeID)
+	owner := env.SiteActor(t, fixtures.InboxFirstOwnerEmail)
+	params := siteapi.SiteIntegrationsUpdateParams{WorkspaceID: eid(fixtures.InboxFirstID), IntegrationID: eid(fixtures.IntegrationInboxFirstInboxID)}
+	form := &siteapi.SiteUpdateIntegrationInput{Enabled: siteapi.NewOptBool(false)}
 
-	_, err := jane.SiteIntegrationsUpdate(t.Context(), &siteapi.SiteUpdateIntegrationInput{
-		Enabled: siteapi.NewOptBool(false),
-	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.InboxFirstID), IntegrationID: idStr(fixtures.IntegrationInboxFirstInboxID)})
+	updated, err := owner.SiteIntegrationsUpdate(t.Context(), form, params)
+
 	require.NoError(t, err)
-	_, err = sendInboxFirstTransactional(t, env, "grace@example.com")
-	testhelper.ExternalRefusal(t, err, http.StatusBadRequest, "without the Test inbox the send goes to the default, which refuses it")
-
-	captured := newInboxFirstCaptures(t, env, kept.ID)
-	assert.Empty(t, captured, "nothing is captured once the Test inbox is disabled")
-	_, err = jane.SiteCapturedMessagesGet(t.Context(), siteapi.SiteCapturedMessagesGetParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.InboxFirstID), CapturedMessageID: idStr(kept.ID),
-	})
-	require.NoError(t, err, "what was captured stays readable")
+	assert.False(t, updated.Enabled)
+	stored := env.Unscoped.Integration.GetX(t.Context(), fixtures.IntegrationInboxFirstInboxID)
+	assert.False(t, stored.Enabled)
+	kept := env.Unscoped.CapturedMessage.Query().Where(capturedmessage.WorkspaceID(fixtures.InboxFirstID)).IDsX(t.Context())
+	assert.Equal(t, []int64{fixtures.CapturedMessageInboxFirstWelcomeID}, kept)
 }
 
-// The Postal address of an email in the Test inbox reads as its country writes it (ADR 0255): the
-// country first, in its own language, the region in the country's script, in the HTML and the text.
-// Kanto's address is Japan's, its region picked from the list.
+// Kanto's address is Japan's, its region picked from the list. In the Test inbox it reads as its country
+// writes it (ADR 0255): the country first, in its own language, the region in the country's script.
+const (
+	kantoAddressHTML = "(?s)日本.*<br>.*〒.*100-0001.*<br>.*東京都.*Chiyoda-ku.*<br>.*1-1 Chiyoda" //nolint:gosmopolitan // the test asserts the native-script layout
+	kantoAddressText = "日本\r\n〒100-0001\r\n東京都Chiyoda-ku\r\n1-1 Chiyoda"                     //nolint:gosmopolitan // the test asserts the native-script layout
+)
+
 func TestAMarketingEmailInTheTestInboxCarriesTheAddressInItsCountrysLayout(t *testing.T) {
 	env := testhelper.Setup(t)
 	kenji := env.SiteActor(t, fixtures.KantoOwnerEmail)
-	workspace := testhelper.EID[siteapi.EntityID](fixtures.KantoID)
+	params := siteapi.SiteBroadcastsSendParams{WorkspaceID: eid(fixtures.KantoID), BroadcastID: eid(fixtures.BroadcastKantoInboxID)}
+	form := &siteapi.RevisionInput{Revision: 1}
 
-	_, err := kenji.SiteBroadcastsSend(t.Context(), &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, testhelper.Key(idStr(fixtures.BroadcastKantoInboxID))))}, siteapi.SiteBroadcastsSendParams{
-		WorkspaceID: workspace, BroadcastID: idStr(fixtures.BroadcastKantoInboxID),
-	})
+	_, err := kenji.SiteBroadcastsSend(t.Context(), form, params)
+
 	require.NoError(t, err)
 	env.DeliverQueuedBroadcasts(t)
-
-	captures := newCapturesIn(t, env, fixtures.KantoID)
-	reader, found := lo.Find(captures, func(m *ent.CapturedMessage) bool { return m.Recipient == fixtures.ContactKantoReaderEmail })
-	require.True(t, found)
-	captured, err := kenji.SiteCapturedMessagesGet(t.Context(), siteapi.SiteCapturedMessagesGetParams{WorkspaceID: workspace, CapturedMessageID: idStr(reader.ID)})
-	require.NoError(t, err)
-	assert.Regexp(t, "(?s)日本.*<br>.*〒.*100-0001.*<br>.*東京都.*Chiyoda-ku.*<br>.*1-1 Chiyoda", captured.HTML) //nolint:gosmopolitan // the test asserts the native-script layout
+	captured := oneCaptureIn(t, env, fixtures.KantoID)
+	assert.Equal(t, fixtures.ContactKantoReaderEmail, captured.Recipient)
+	assert.Regexp(t, kantoAddressHTML, captured.HTML)
 	assert.NotContains(t, captured.HTML, "Japan")
-	assert.Contains(t, captured.Text, "日本\r\n〒100-0001\r\n東京都Chiyoda-ku\r\n1-1 Chiyoda") //nolint:gosmopolitan // the test asserts the native-script layout
+	assert.Contains(t, captured.Text, kantoAddressText)
 }
 
-// The confirmation email in the Test inbox writes the address the same way.
+// The confirmation email writes the address the same way.
 func TestAConfirmationEmailInTheTestInboxCarriesTheAddressInItsCountrysLayout(t *testing.T) {
 	env := testhelper.Setup(t)
 	kenji := env.SiteActor(t, fixtures.KantoOwnerEmail)
-	workspace := testhelper.EID[siteapi.EntityID](fixtures.KantoID)
+	params := siteapi.SiteConfirmationRequestsCreateParams{WorkspaceID: eid(fixtures.KantoID), ContactID: eid(fixtures.ContactKantoReaderID)}
 
-	_, err := kenji.SiteConfirmationRequestsCreate(t.Context(), siteapi.SiteConfirmationRequestsCreateParams{
-		WorkspaceID: workspace, ContactID: testhelper.EID[siteapi.EntityID](fixtures.ContactKantoReaderID),
-	})
+	_, err := kenji.SiteConfirmationRequestsCreate(t.Context(), params)
+
 	require.NoError(t, err)
 	env.PerformEnqueuedJobs(t, confirmationrequests.SendArgs{})
-
-	captures := newCapturesIn(t, env, fixtures.KantoID)
-	require.NotEmpty(t, captures)
-	captured, err := kenji.SiteCapturedMessagesGet(t.Context(), siteapi.SiteCapturedMessagesGetParams{WorkspaceID: workspace, CapturedMessageID: idStr(captures[len(captures)-1].ID)})
-	require.NoError(t, err)
-	assert.Equal(t, siteapi.CapturedMessageSurfaceConfirmation, captured.Surface)
-	assert.Regexp(t, "(?s)日本.*<br>.*〒.*100-0001.*<br>.*東京都.*Chiyoda-ku.*<br>.*1-1 Chiyoda", captured.HTML) //nolint:gosmopolitan // the test asserts the native-script layout
-	assert.Contains(t, captured.Text, "日本\r\n〒100-0001\r\n東京都Chiyoda-ku\r\n1-1 Chiyoda")                   //nolint:gosmopolitan // the test asserts the native-script layout
+	captured := oneCaptureIn(t, env, fixtures.KantoID)
+	assert.Equal(t, capturedsurface.Confirmation, captured.Surface)
+	assert.Regexp(t, kantoAddressHTML, captured.HTML)
+	assert.Contains(t, captured.Text, kantoAddressText)
 }
 
 // A Transactional send of a transactional Template has no Sending source and no footer (ADR 0255):
@@ -431,25 +447,22 @@ func TestAConfirmationEmailInTheTestInboxCarriesTheAddressInItsCountrysLayout(t 
 // List-Unsubscribe header, in the HTML, the text and the headers.
 func TestATransactionalSendInTheTestInboxCarriesNoFooterNoHeaderAndNoTag(t *testing.T) {
 	env := testhelper.Setup(t)
-	john := env.SiteActor(t, fixtures.KantoOwnerEmail)
-	workspace := testhelper.EID[siteapi.EntityID](fixtures.KantoID)
+	server := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.KantoID, apitokens.ScopeEmailsSend))
+	form := inboxSend(fixtures.TemplateKantoID, "ada@example.com")
 
-	sent, err := sendKantoTransactional(t, env, "ada@example.com")
-	require.NoError(t, err)
+	// test writes: the Transactional send is the operation under test
+	sent, err := server.EmailsSend(t.Context(), form, externalapi.EmailsSendParams{})
 
-	captures := newCapturesIn(t, env, fixtures.KantoID)
-	require.NotEmpty(t, captures)
-	captured, err := john.SiteCapturedMessagesGet(t.Context(), siteapi.SiteCapturedMessagesGetParams{WorkspaceID: workspace, CapturedMessageID: idStr(captures[0].ID)})
 	require.NoError(t, err)
-	assert.Equal(t, siteapi.CapturedMessageSurfaceTransactional, captured.Surface)
-	assert.EqualValues(t, sent.ID, captured.OutboundMessageID.Value)
+	captured := oneCaptureIn(t, env, fixtures.KantoID)
+	assert.Equal(t, capturedsurface.Transactional, captured.Surface)
+	assert.Equal(t, new(testhelper.Key(sent.ID)), captured.OutboundMessageID)
 	for _, part := range []string{captured.HTML, captured.Text} {
 		assert.NotContains(t, strings.ToLower(part), "unsubscribe")
-		assert.NotContains(t, part, "unsubscribe_url")
 		assert.NotContains(t, part, "postal_address")
 		assert.NotContains(t, part, "100-0001", "the Postal address is the marketing footer's")
 	}
-	for _, h := range captured.Headers {
-		assert.NotContains(t, strings.ToLower(h.Name), "list-unsubscribe")
-	}
+	names := lo.Map(captured.Headers, func(h capturedheader.Header, _ int) string { return strings.ToLower(h.Name) })
+	assert.NotContains(t, names, "list-unsubscribe")
+	assert.NotContains(t, names, "list-unsubscribe-post")
 }

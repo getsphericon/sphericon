@@ -1,7 +1,6 @@
 package site_test
 
 import (
-	"context"
 	"net/http"
 	"slices"
 	"strings"
@@ -27,13 +26,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
-
-// testSendAsJane is a Test send of Globex's draft by Jane, its owner, for the tests of the System
-// sender's own provider (system_sender_test.go).
-func testSendAsJane(_ *testhelper.TestEnv, c *siteapi.Client, to string) (*siteapi.TestSendEmailBroadcastResult, error) {
-	// test writes: the test send is the operation under test: every caller asserts the message it sends
-	return c.SiteEmailBroadcastsTestSend(context.Background(), &siteapi.SiteTestSendEmailBroadcastInput{Email: siteapi.EmailAddress(to)}, globexTestSend)
-}
 
 // globexTestSend is the Test send of Globex's draft. Globex has no verified Sending domain and Jane owns
 // it: the Test send falls back to the System sender (ADR 0041).

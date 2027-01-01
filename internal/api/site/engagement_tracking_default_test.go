@@ -7,48 +7,60 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackingdecision"
 )
-
-func setEngagementTrackingDefault(t *testing.T, c *siteapi.Client, d siteapi.EngagementTrackingDecision) (*siteapi.SiteEngagementTrackingDefaultResource, error) {
-	t.Helper()
-	// test writes: the Engagement tracking default switch is the operation under test: every caller asserts what it sets, its refusal or the Contacts the preview then leaves out
-	return c.SiteWorkspacesSetEngagementTrackingDefault(t.Context(),
-		&siteapi.SiteSetEngagementTrackingDefaultInput{EngagementTrackingDefault: d},
-		siteapi.SiteWorkspacesSetEngagementTrackingDefaultParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-}
 
 // A Workspace tracks by default until it changes the default (ADR 0120).
 func TestAWorkspaceTracksByDefault(t *testing.T) {
 	env := testhelper.Setup(t)
+	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
+	params := siteapi.SiteWorkspacesGetParams{WorkspaceID: eid(fixtures.AcmeID)}
 
-	got, err := env.SiteActor(t, fixtures.MemberMaryEmail).SiteWorkspacesGet(t.Context(), siteapi.SiteWorkspacesGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
+	workspace, err := mary.SiteWorkspacesGet(t.Context(), params)
 
 	require.NoError(t, err)
-	assert.Equal(t, siteapi.EngagementTrackingDecisionTrack, got.EngagementTrackingDefault)
+	assert.Equal(t, siteapi.EngagementTrackingDecisionTrack, workspace.EngagementTrackingDefault)
 }
 
-// An Owner changes the Engagement tracking default, and the Workspace reads it on /ui and /api.
 func TestAnOwnerSetsTheEngagementTrackingDefault(t *testing.T) {
 	env := testhelper.Setup(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteWorkspacesSetEngagementTrackingDefaultParams{WorkspaceID: eid(fixtures.AcmeID)}
+	form := &siteapi.SiteSetEngagementTrackingDefaultInput{EngagementTrackingDefault: siteapi.EngagementTrackingDecisionDontTrack}
 
-	set, err := setEngagementTrackingDefault(t, env.SiteActor(t, fixtures.OwnerJohnEmail), siteapi.EngagementTrackingDecisionDontTrack)
+	set, err := john.SiteWorkspacesSetEngagementTrackingDefault(t.Context(), form, params)
 
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.EngagementTrackingDecisionDontTrack, set.EngagementTrackingDefault)
-	read, err := env.ExternalScoped(t, apitokens.ScopeContactsRead).WorkspaceGet(t.Context())
-	require.NoError(t, err)
-	assert.EqualValues(t, "dont_track", read.Response.EngagementTrackingDefault)
+	stored := env.Unscoped.Workspace.GetX(t.Context(), fixtures.AcmeID)
+	assert.Equal(t, trackingdecision.DontTrack, stored.EngagementTrackingDefault)
 }
 
-// A Member may not change the default.
+// The external API reads the default the Workspace has set: TrackOff does not track.
+func TestTheExternalAPIReadsTheEngagementTrackingDefault(t *testing.T) {
+	env := testhelper.Setup(t)
+	server := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.TrackOffID, apitokens.ScopeContactsRead))
+
+	workspace, err := server.WorkspaceGet(t.Context())
+
+	require.NoError(t, err)
+	assert.Equal(t, externalapi.EngagementTrackingDecisionDontTrack, workspace.Response.EngagementTrackingDefault)
+}
+
 func TestAMemberCannotSetTheEngagementTrackingDefault(t *testing.T) {
 	env := testhelper.Setup(t)
+	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
+	params := siteapi.SiteWorkspacesSetEngagementTrackingDefaultParams{WorkspaceID: eid(fixtures.AcmeID)}
+	form := &siteapi.SiteSetEngagementTrackingDefaultInput{EngagementTrackingDefault: siteapi.EngagementTrackingDecisionDontTrack}
 
-	_, err := setEngagementTrackingDefault(t, env.SiteActor(t, fixtures.MemberMaryEmail), siteapi.EngagementTrackingDecisionDontTrack)
+	_, err := mary.SiteWorkspacesSetEngagementTrackingDefault(t.Context(), form, params)
 
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
+	stored := env.Unscoped.Workspace.GetX(t.Context(), fixtures.AcmeID)
+	assert.Equal(t, trackingdecision.Track, stored.EngagementTrackingDefault)
 }

@@ -286,3 +286,46 @@
   workspace_id: 20
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 10}}'
+# Gable's On-site forms (workspaces.yml).
+- id: 4400100 # fixture: OnsiteFormGableLowBanner
+  name: Low banner
+  format: bar
+  revision: 1
+  activity_state: inactive
+  workspace_id: 4400100
+  created_at: '{{daysAgo 9}}'
+  updated_at: '{{daysAgo 9}}'
+- id: 4400101 # fixture: OnsiteFormGableHighForm
+  name: High form
+  format: bar
+  revision: 1
+  activity_state: inactive
+  workspace_id: 4400100
+  created_at: '{{daysAgo 8}}'
+  updated_at: '{{daysAgo 8}}'
+- id: 4400102 # fixture: OnsiteFormGableNormalForm
+  name: Normal form
+  format: bar
+  revision: 1
+  activity_state: inactive
+  workspace_id: 4400100
+  created_at: '{{daysAgo 7}}'
+  updated_at: '{{daysAgo 7}}'
+- id: 4400103 # fixture: OnsiteFormGableHighBanner
+  name: High banner
+  format: bar
+  revision: 1
+  activity_state: active
+  activated_at: '{{daysAgo 1}}'
+  workspace_id: 4400100
+  created_at: '{{daysAgo 6}}'
+  updated_at: '{{daysAgo 6}}'
+- id: 4400104 # fixture: OnsiteFormGableArchived
+  name: Retired form
+  format: bar
+  revision: 1
+  activity_state: inactive
+  workspace_id: 4400100
+  archived_at: '{{daysAgo 2}}'
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 5}}'
