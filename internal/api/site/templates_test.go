@@ -105,17 +105,21 @@ func TestSiteTemplatesUpdateKeepsThePurpose(t *testing.T) {
 
 // The contract sets no minimum length: a blank name is the app's own refusal.
 func TestSiteTemplatesCreateRefusesABlankName(t *testing.T) {
-	env := testhelper.Setup(t)
-	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	params := siteapi.SiteTemplatesCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
-	form := fakeNewTemplateForm(gofakeit.New(1))
-	form.Name = "   "
+	for name, blank := range map[string]siteapi.Name{"empty": "", "whitespace": "   "} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+			params := siteapi.SiteTemplatesCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
+			form := fakeNewTemplateForm(gofakeit.New(1))
+			form.Name = blank
 
-	_, err := john.SiteTemplatesCreate(t.Context(), form, params)
+			_, err := john.SiteTemplatesCreate(t.Context(), form, params)
 
-	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	blank := env.Unscoped.EmailTemplate.Query().Where(emailtemplate.Name("   ")).IDsX(t.Context())
-	assert.Empty(t, blank)
+			testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+			stored := env.Unscoped.EmailTemplate.Query().Where(emailtemplate.Name(string(blank))).IDsX(t.Context())
+			assert.Empty(t, stored)
+		})
+	}
 }
 
 func TestSiteTemplatesUpdateRefusesABlankName(t *testing.T) {

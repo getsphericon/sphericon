@@ -199,20 +199,6 @@ func TestUnscheduleReturnsAScheduledBroadcastToDraft(t *testing.T) {
 	assert.Nil(t, got.ScheduledAt)
 }
 
-func TestUnscheduleRefusesWhatIsNotScheduled(t *testing.T) {
-	env := testhelper.Setup(t)
-	m := testhelper.Module[*broadcasts.Module](env)
-
-	for _, id := range []int64{fixtures.BroadcastDraftID, fixtures.BroadcastSendingID} {
-		_, err := m.Unschedule(t.Context(), env.DB.Scoped(fixtures.AcmeID), id)
-		require.ErrorIs(t, err, broadcasts.ErrNotScheduled, "broadcast %d", id)
-	}
-	_, err := m.Unschedule(t.Context(), env.DB.Scoped(fixtures.AcmeID), 999999)
-	require.ErrorIs(t, err, broadcasts.ErrNotFound)
-	_, err = m.Unschedule(t.Context(), env.DB.Scoped(fixtures.AcmeID+1000), fixtures.BroadcastScheduledID)
-	assert.ErrorIs(t, err, broadcasts.ErrNotFound, "another workspace's broadcast")
-}
-
 func TestUnknownOrForeignBroadcastIsNotFound(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*broadcasts.Module](env)

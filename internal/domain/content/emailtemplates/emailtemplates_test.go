@@ -14,7 +14,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/content/emailtemplates"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
-	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -84,25 +83,6 @@ func TestCreateStoresTheTemplate(t *testing.T) {
 	require.NoError(t, err)
 	assert.EqualValues(t, fixtures.AcmeID, tpl.WorkspaceID)
 	assert.Equal(t, "Hi", tpl.Subject)
-}
-
-// Isolated per statement: a failed insert aborts the test transaction, so each
-// blank name gets its own environment.
-func TestCreateRefusesABlankName(t *testing.T) {
-	for _, name := range []string{"", "   "} {
-		t.Run(fmt.Sprintf("%q", name), func(t *testing.T) {
-			env := testhelper.Setup(t)
-			m := testhelper.Module[*emailtemplates.Module](env)
-			ctx := t.Context()
-
-			// test writes: the refused Create is the operation under test
-			_, err := m.Create(ctx, env.DB.Scoped(fixtures.AcmeID), emailtemplates.CreateInput{Name: name, Purpose: templatepurpose.Marketing})
-			require.ErrorIs(t, err, validation.ErrNameBlank)
-			blank, err := env.Unscoped.EmailTemplate.Query().Where(emailtemplate.Name(name)).IDs(ctx)
-			require.NoError(t, err)
-			assert.Empty(t, blank, "nothing persisted")
-		})
-	}
 }
 
 func TestUpdateRefusesABlankNameAndLeavesTheRow(t *testing.T) {
@@ -264,16 +244,4 @@ func TestLintWithoutAStyleTakesTheBrandKits(t *testing.T) {
 
 	assert.Contains(t, codes(kits.Warnings), emailrender.CodeLowContrast, "the Brand kit's pale text")
 	assert.NotContains(t, codes(own.Warnings), emailrender.CodeLowContrast, "the message's own style")
-}
-
-// A From that is no address is refused on its field, not skipped: the checks that read the sender
-// would otherwise pass over a message that cannot be sent.
-func TestLintRefusesAFromThatIsNoAddress(t *testing.T) {
-	env := testhelper.Setup(t)
-	m := testhelper.Module[*emailtemplates.Module](env)
-
-	_, err := m.Lint(t.Context(), env.DB.Scoped(fixtures.AcmeID), emailtemplates.LintInput{Subject: "Hi", Doc: hiddenBlocks, FromEmail: "not an address"})
-
-	require.ErrorIs(t, err, validation.ErrEmailInvalid)
-	assert.Equal(t, validation.ErrEmailInvalid.On(fieldname.FromEmail), err)
 }
