@@ -66,7 +66,7 @@ A plain tag can supply the same settings through its attributes:
 ```
 
 To report consent before the script loads, queue the site's decision with
-`window._spq.push(['setTrackerConsent', 'granted'])` or use `'denied'`. Once loaded,
+`window._spq = window._spq || []; _spq.push(['setTrackerConsent', 'granted'])` or use `'denied'`. Once loaded,
 `window.sphericon.getTrackerConsent()` reads the effective choice and
 `window.sphericon.onTrackerConsentChange(callback)` subscribes to changes. The
 subscription returns an unsubscribe function. You can continue to queue decisions
@@ -154,13 +154,15 @@ snippet it belongs in the `init` that is there, and with a plain tag that has at
 of its own above the tag.
 
 ```js
+window._spq = window._spq || []
 _spq.push(['init', { maskPath: (url) => url.pathname.replace(/^\/reset\/.*/, '/reset') }])
 ```
 
 - It is called for an address of your own site, its subdomains included: the address and the referrer of
   a visit, the page and the entry referrer of a form's observations and responses, and `url`, `path` and
   `referrer` of `trackPageView`. It is given the address to write as a `URL`, which in a single-page app
-  is not always the current page's.
+  is not always the current page's. In a browser that refuses every cookie the tracker cannot tell where
+  your site ends, so it is also called for every host that shares the last two labels of your page's.
 - It changes the path only. The origin, the campaign parameters, the click IDs and another site's referrer
   stay as they are, since the [source](https://getsphericon.com/docs/guide/tracking) of a contact is found
   from them.
@@ -170,12 +172,13 @@ _spq.push(['init', { maskPath: (url) => url.pathname.replace(/^\/reset\/.*/, '/r
 - A form's display rules read the page's real address. A rule about the entry referrer reads the kept one,
   so for a page of your own site it sees the masked path.
 - It does **not** cover the properties of `track`, the page title, or other scripts of the page, which
-  still read the real address. Events stored before it was set are not rewritten.
+  still read the real address. Events stored before it was set are not rewritten, nor is the referrer a
+  visit already under way has kept.
 
 ## Tracker consent
 
 Report the choice from your consent manager on every page. To wait for a decision, queue
-`_spq.push(['setTrackerConsent', 'pending'])` before the script initializes. Module users can
+`window._spq = window._spq || []; _spq.push(['setTrackerConsent', 'pending'])` before the script initializes. Module users can
 call `setTrackerConsent('pending')` before `initTracking`.
 
 - `granted` permits tracking, Identify and Telegram linking.

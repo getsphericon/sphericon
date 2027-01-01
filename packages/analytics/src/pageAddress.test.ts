@@ -68,3 +68,41 @@ test('a relative address of a page view is read against the page the call was ma
     referrer: `//${location.host}/invitations/:token`,
   })
 })
+
+const maskInvitation = (url: URL) =>
+  url.pathname.replace(/^\/invitations\/(?!start)[^/]+/, '/invitations/:token')
+
+test('a relative referrer is read against the page of the call, not the address the view gives', () => {
+  const view = { url: `${location.origin}/public/page`, path: '/public/page', referrer: 't0ken' }
+
+  const masked = maskPageView(view, maskInvitation, `${location.origin}/invitations/start`)
+
+  expect(masked).toEqual({ ...view, referrer: '/invitations/:token' })
+})
+
+test.each([
+  [
+    'a subdomain',
+    'https://pay.shop.example/invitations/t0ken',
+    'https://pay.shop.example/invitations/:token',
+  ],
+  [
+    'the parent domain',
+    'https://shop.example/invitations/t0ken',
+    'https://shop.example/invitations/:token',
+  ],
+  [
+    'another site',
+    'https://search.example/invitations/t0ken',
+    'https://search.example/invitations/t0ken',
+  ],
+])(
+  'when the browser takes no cookie, a mask writes the path of %s as %s',
+  (_, address, written) => {
+    refuseCookiesFor(/./)
+
+    const masked = maskAddress(address, maskInvitation, 'www.shop.example')
+
+    expect(masked).toBe(written)
+  },
+)

@@ -80,8 +80,9 @@ type PageView = Parameters<typeof trackPageView>[0]
 
 type EventCommand =
   | ['track', string, EventProperties | undefined]
-  // A command of its own, so that its addresses are masked however long the call waits.
-  | ['pageView', PageView]
+  // A command of its own, so that its addresses are masked however long the call waits, against the
+  // address of the page the call was made on.
+  | ['pageView', PageView, string]
 
 type DeferredCommand = ['identify', IdentifyInput?] | EventCommand | ['reset']
 
@@ -1010,12 +1011,12 @@ export function track(action: string, properties?: EventProperties): void {
 
 // The addresses are masked here, before the Event is stored: the command that waits keeps them in
 // memory as the site gave them.
-function eventProperties(command: EventCommand, madeOn: string): EventProperties | undefined {
+function eventProperties(command: EventCommand): EventProperties | undefined {
   if (command[0] === 'track') {
     return snapshot(command[2] ?? null)
   }
   const view = snapshot(command[1])
-  return view && maskPageView(view, trackerConfig?.maskPath, madeOn)
+  return view && maskPageView(view, trackerConfig?.maskPath, command[2])
 }
 
 function recordEvent(command: EventCommand, moment?: CallMoment): void {
@@ -1025,7 +1026,7 @@ function recordEvent(command: EventCommand, moment?: CallMoment): void {
   }
 
   const action = command[0] === 'track' ? command[1] : 'page.view'
-  const sent = eventProperties(command, moment?.url ?? window.location.href)
+  const sent = eventProperties(command)
   if (sent === undefined) {
     return
   }
@@ -1074,5 +1075,6 @@ export function trackPageView(input: {
   locale: string
 }): void {
   configObserver?.check()
-  recordEvent(['pageView', input])
+  // A server renders no page, and records nothing.
+  recordEvent(['pageView', input, isBrowser ? window.location.href : ''])
 }

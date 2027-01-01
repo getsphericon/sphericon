@@ -142,6 +142,29 @@ test('a page view takes the masked addresses, also one recorded before the track
     ])
 })
 
+test('a page view made before the tracker started is read against the page it was made on', async () => {
+  const { recorded } = serve()
+  const tracker = await loadTracker('/invitations/start')
+  tracker.trackPageView({
+    url: 't0ken',
+    path: '/invitations/t0ken',
+    title: 'Invitation',
+    referrer: '',
+    locale: 'en',
+  })
+  history.pushState(history.state, '', '/public/')
+
+  tracker.initTracking({
+    collectKey: 'ck_mask_moved',
+    baseUrl: ORIGIN,
+    maskPath: (url) => url.pathname.replace('t0ken', ':token'),
+  })
+
+  await expect
+    .poll(recorded)
+    .toEqual([expect.objectContaining({ url: '/invitations/:token', path: '/invitations/:token' })])
+})
+
 test.each([
   [
     'throws',

@@ -18,17 +18,20 @@ export function bareAddress(address: string): string {
   }
 }
 
+// Whether the browser takes a cookie for the domain, or for the host alone without one.
+function takesCookie(domain: string | undefined): boolean {
+  const probe = 'sph_site'
+  const attributes = { path: '/', ...(domain && { domain }) }
+  Cookies.set(probe, '1', { ...attributes, sameSite: 'Lax' })
+  const taken = Cookies.get(probe) !== undefined
+  Cookies.remove(probe, attributes)
+  return taken
+}
+
 // The browser takes a cookie for the site's own domain and refuses one for a suffix that many sites
 // share, so the widest domain it takes is what the site's subdomains have in common.
 function siteDomain(host: string): string | undefined {
-  const probe = 'sph_site'
-  return cookieDomains(host).find((domain) => {
-    const attributes = { path: '/', ...(domain && { domain }) }
-    Cookies.set(probe, '1', { ...attributes, sameSite: 'Lax' })
-    const taken = Cookies.get(probe) !== undefined
-    Cookies.remove(probe, attributes)
-    return taken
-  })
+  return cookieDomains(host).find((domain) => takesCookie(domain))
 }
 
 export function isOtherSite(address: string, host = location.hostname): boolean {
@@ -37,7 +40,23 @@ export function isOtherSite(address: string, host = location.hostname): boolean 
     return false
   }
   const domain = siteDomain(host)
-  return !domain || (hostname !== domain && !hostname.endsWith(`.${domain}`))
+  return !domain || !isUnder(hostname, domain)
+}
+
+function isUnder(hostname: string, domain: string): boolean {
+  return hostname === domain || hostname.endsWith(`.${domain}`)
+}
+
+// Whether the address is one to mask. A browser that takes no cookie at all does not say where the site
+// ends, so every host under the widest domain it could have is masked: the origin stays, and with it the
+// Source, so masking another site's path costs less than sending the site's own.
+function isMasked(url: URL, host: string): boolean {
+  const otherSite = isOtherSite(url.href, host)
+  if (!otherSite) {
+    return true
+  }
+  const [widest] = cookieDomains(host)
+  return widest !== undefined && !takesCookie(undefined) && isUnder(url.hostname, widest)
 }
 
 function parse(address: string, base?: string): URL | undefined {
@@ -79,8 +98,8 @@ export function maskAddress(
   if (!url?.host) {
     return address
   }
-  const otherSite = isOtherSite(url.href, host)
-  if (otherSite) {
+  const masked = isMasked(url, host)
+  if (!masked) {
     return address
   }
   url.pathname = maskedPath(url, maskPath)
@@ -143,6 +162,6 @@ export function maskPageView<View extends { url: string; path: string; referrer:
     ...view,
     url: maskReference(view.url, madeOn, maskPath),
     path: maskGivenPath(view.path, page.origin, maskPath),
-    referrer: maskReference(view.referrer, page.href, maskPath),
+    referrer: maskReference(view.referrer, madeOn, maskPath),
   }
 }
