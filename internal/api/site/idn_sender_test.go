@@ -58,7 +58,8 @@ func TestSiteBroadcastsSendFromAnInternationalizedDomainSendsFromItsASCIIForm(t 
 	recorded, err := env.DB.Scoped(fixtures.SqIdnID).OutboundMessage().Query().Where(outboundmessage.SendingDomain(idnDomainASCII)).All(t.Context())
 	require.NoError(t, err)
 	destinations := lo.Map(recorded, func(m *ent.OutboundMessage, _ int) string { return m.Destination })
-	assert.Equal(t, testhelper.MailRecipients(sent), destinations, "the message is recorded under the ASCII domain")
+	recipients := testhelper.MailRecipients(sent)
+	assert.Equal(t, recipients, destinations, "the message is recorded under the ASCII domain")
 }
 
 func TestSiteTheConfirmationEmailAcceptsTheUnicodeFormOfAVerifiedSendingDomain(t *testing.T) {

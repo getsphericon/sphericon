@@ -425,6 +425,20 @@ func TestThePreferencePageOffersADirectReturnUntilSevenDaysAfterTheSend(t *testi
 	assert.Equal(t, siteapi.SitePreferenceGrantDirect, page.Widening)
 }
 
+// Acme has its confirmation email set up, so a link too old for the return offers a fresh one.
+func TestThePreferencePageOffersAFreshLinkOnAnOldOne(t *testing.T) {
+	env := testhelper.Setup(t)
+	visitor := env.SiteAnonymous(t)
+	params := siteapi.SitePublicPreferencesReadParams{Token: preferenceToken(t, env, linktarget.Unsubscribe{
+		WorkspaceID: fixtures.AcmeID, Channel: channels.Email, Destination: fixtures.ContactOptedOutOfBroadcastsEmail, Source: sendingsource.Broadcasts(),
+	})}
+
+	page, err := visitor.SitePublicPreferencesRead(t.Context(), params)
+
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.SitePreferenceGrantFreshLink, page.Widening)
+}
+
 // Past the deadline a return needs a fresh link, which a Workspace with no sender cannot mail.
 func TestThePreferencePageOffersNoReturnAfterTheDeadlineWithoutASender(t *testing.T) {
 	link := leftByARecentLink(t)
