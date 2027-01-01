@@ -298,4 +298,6 @@ All but the OpenAPI documents carry a header (`// Code generated … DO NOT EDIT
 `check:generated-marks` (`mise/scripts/check-generated.ts`, part of `mise run check`) fails on a file with
 the header that no pattern marks and on a pattern that matches no file. Generated code lives in
 dedicated dirs (`gen/`, `ent/`, `openapi/`, the `generated/` dirs); `internal/` is
-hand-written but for the `*_gen.go` and `*_gen_test.go` files and the tracker bundle `internal/server/assets/t.js` (`mise run build:tracker`).
+hand-written but for the `*_gen.go` and `*_gen_test.go` files and the tracker scripts `t.js`, `display.js` and `solver.js` of
+`internal/server/assets/`. `generate` does not build those three: `mise run build:tracker` does, and
+`mise run check:tracker`, which CI runs on every pull request, fails when a committed one differs from its build.

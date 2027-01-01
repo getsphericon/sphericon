@@ -529,9 +529,10 @@ jobs:
         if: github.head_ref == 'release-please--branches--main'
         run: node mise/scripts/check-docs-links.ts --remote
 
-      # The tracker is shipped to customer sites; keep it within the size budget.
-      - name: Check the tracker size budget
-        run: mise run check:tracker-size
+      # The tracker is shipped to customer sites: keep it within the size budget. The scripts the server
+      # embeds are committed, and `generate` does not build them, so they are compared with this build.
+      - name: Check the tracker's size budget and committed scripts
+        run: mise run check:tracker
 
       # Conventional Commits drive release-please; lint only the commits being added. On a push that
       # is what the push brought, not everything since the last successful run: a message on main
