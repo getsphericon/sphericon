@@ -28,25 +28,9 @@ func (_c *EventReceiptCreate) SetCreatedAt(v time.Time) *EventReceiptCreate {
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *EventReceiptCreate) SetNillableCreatedAt(v *time.Time) *EventReceiptCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *EventReceiptCreate) SetUpdatedAt(v time.Time) *EventReceiptCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *EventReceiptCreate) SetNillableUpdatedAt(v *time.Time) *EventReceiptCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 

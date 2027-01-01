@@ -27,25 +27,9 @@ func (_c *EmailChangeRecoveryCreate) SetCreatedAt(v time.Time) *EmailChangeRecov
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *EmailChangeRecoveryCreate) SetNillableCreatedAt(v *time.Time) *EmailChangeRecoveryCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *EmailChangeRecoveryCreate) SetUpdatedAt(v time.Time) *EmailChangeRecoveryCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *EmailChangeRecoveryCreate) SetNillableUpdatedAt(v *time.Time) *EmailChangeRecoveryCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 

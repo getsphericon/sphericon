@@ -42,25 +42,9 @@ func (_u *OrganizationOAuthRefreshTokenUpdate) SetExpiresAt(v time.Time) *Organi
 	return _u
 }
 
-// SetNillableExpiresAt sets the "expires_at" field if the given value is not nil.
-func (_u *OrganizationOAuthRefreshTokenUpdate) SetNillableExpiresAt(v *time.Time) *OrganizationOAuthRefreshTokenUpdate {
-	if v != nil {
-		_u.SetExpiresAt(*v)
-	}
-	return _u
-}
-
 // SetUsedAt sets the "used_at" field.
 func (_u *OrganizationOAuthRefreshTokenUpdate) SetUsedAt(v time.Time) *OrganizationOAuthRefreshTokenUpdate {
 	_u.mutation.SetUsedAt(v)
-	return _u
-}
-
-// SetNillableUsedAt sets the "used_at" field if the given value is not nil.
-func (_u *OrganizationOAuthRefreshTokenUpdate) SetNillableUsedAt(v *time.Time) *OrganizationOAuthRefreshTokenUpdate {
-	if v != nil {
-		_u.SetUsedAt(*v)
-	}
 	return _u
 }
 
@@ -73,14 +57,6 @@ func (_u *OrganizationOAuthRefreshTokenUpdate) ClearUsedAt() *OrganizationOAuthR
 // SetOrganizationTokenID sets the "organization_token_id" field.
 func (_u *OrganizationOAuthRefreshTokenUpdate) SetOrganizationTokenID(v int64) *OrganizationOAuthRefreshTokenUpdate {
 	_u.mutation.SetOrganizationTokenID(v)
-	return _u
-}
-
-// SetNillableOrganizationTokenID sets the "organization_token_id" field if the given value is not nil.
-func (_u *OrganizationOAuthRefreshTokenUpdate) SetNillableOrganizationTokenID(v *int64) *OrganizationOAuthRefreshTokenUpdate {
-	if v != nil {
-		_u.SetOrganizationTokenID(*v)
-	}
 	return _u
 }
 
@@ -237,25 +213,9 @@ func (_u *OrganizationOAuthRefreshTokenUpdateOne) SetExpiresAt(v time.Time) *Org
 	return _u
 }
 
-// SetNillableExpiresAt sets the "expires_at" field if the given value is not nil.
-func (_u *OrganizationOAuthRefreshTokenUpdateOne) SetNillableExpiresAt(v *time.Time) *OrganizationOAuthRefreshTokenUpdateOne {
-	if v != nil {
-		_u.SetExpiresAt(*v)
-	}
-	return _u
-}
-
 // SetUsedAt sets the "used_at" field.
 func (_u *OrganizationOAuthRefreshTokenUpdateOne) SetUsedAt(v time.Time) *OrganizationOAuthRefreshTokenUpdateOne {
 	_u.mutation.SetUsedAt(v)
-	return _u
-}
-
-// SetNillableUsedAt sets the "used_at" field if the given value is not nil.
-func (_u *OrganizationOAuthRefreshTokenUpdateOne) SetNillableUsedAt(v *time.Time) *OrganizationOAuthRefreshTokenUpdateOne {
-	if v != nil {
-		_u.SetUsedAt(*v)
-	}
 	return _u
 }
 
@@ -268,14 +228,6 @@ func (_u *OrganizationOAuthRefreshTokenUpdateOne) ClearUsedAt() *OrganizationOAu
 // SetOrganizationTokenID sets the "organization_token_id" field.
 func (_u *OrganizationOAuthRefreshTokenUpdateOne) SetOrganizationTokenID(v int64) *OrganizationOAuthRefreshTokenUpdateOne {
 	_u.mutation.SetOrganizationTokenID(v)
-	return _u
-}
-
-// SetNillableOrganizationTokenID sets the "organization_token_id" field if the given value is not nil.
-func (_u *OrganizationOAuthRefreshTokenUpdateOne) SetNillableOrganizationTokenID(v *int64) *OrganizationOAuthRefreshTokenUpdateOne {
-	if v != nil {
-		_u.SetOrganizationTokenID(*v)
-	}
 	return _u
 }
 

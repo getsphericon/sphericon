@@ -26,25 +26,9 @@ func (_c *PrivateRelayRangeCreate) SetCreatedAt(v time.Time) *PrivateRelayRangeC
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *PrivateRelayRangeCreate) SetNillableCreatedAt(v *time.Time) *PrivateRelayRangeCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *PrivateRelayRangeCreate) SetUpdatedAt(v time.Time) *PrivateRelayRangeCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *PrivateRelayRangeCreate) SetNillableUpdatedAt(v *time.Time) *PrivateRelayRangeCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 

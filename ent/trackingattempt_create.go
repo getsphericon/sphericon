@@ -32,25 +32,9 @@ func (_c *TrackingAttemptCreate) SetCreatedAt(v time.Time) *TrackingAttemptCreat
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *TrackingAttemptCreate) SetNillableCreatedAt(v *time.Time) *TrackingAttemptCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *TrackingAttemptCreate) SetUpdatedAt(v time.Time) *TrackingAttemptCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *TrackingAttemptCreate) SetNillableUpdatedAt(v *time.Time) *TrackingAttemptCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 
@@ -98,14 +82,6 @@ func (_c *TrackingAttemptCreate) SetAction(v string) *TrackingAttemptCreate {
 	return _c
 }
 
-// SetNillableAction sets the "action" field if the given value is not nil.
-func (_c *TrackingAttemptCreate) SetNillableAction(v *string) *TrackingAttemptCreate {
-	if v != nil {
-		_c.SetAction(*v)
-	}
-	return _c
-}
-
 // SetOutcome sets the "outcome" field.
 func (_c *TrackingAttemptCreate) SetOutcome(v string) *TrackingAttemptCreate {
 	_c.mutation.SetOutcome(v)
@@ -118,25 +94,9 @@ func (_c *TrackingAttemptCreate) SetReason(v string) *TrackingAttemptCreate {
 	return _c
 }
 
-// SetNillableReason sets the "reason" field if the given value is not nil.
-func (_c *TrackingAttemptCreate) SetNillableReason(v *string) *TrackingAttemptCreate {
-	if v != nil {
-		_c.SetReason(*v)
-	}
-	return _c
-}
-
 // SetVisitorID sets the "visitor_id" field.
 func (_c *TrackingAttemptCreate) SetVisitorID(v string) *TrackingAttemptCreate {
 	_c.mutation.SetVisitorID(v)
-	return _c
-}
-
-// SetNillableVisitorID sets the "visitor_id" field if the given value is not nil.
-func (_c *TrackingAttemptCreate) SetNillableVisitorID(v *string) *TrackingAttemptCreate {
-	if v != nil {
-		_c.SetVisitorID(*v)
-	}
 	return _c
 }
 
@@ -174,25 +134,9 @@ func (_c *TrackingAttemptCreate) SetSubjectID(v string) *TrackingAttemptCreate {
 	return _c
 }
 
-// SetNillableSubjectID sets the "subject_id" field if the given value is not nil.
-func (_c *TrackingAttemptCreate) SetNillableSubjectID(v *string) *TrackingAttemptCreate {
-	if v != nil {
-		_c.SetSubjectID(*v)
-	}
-	return _c
-}
-
 // SetClientEventID sets the "client_event_id" field.
 func (_c *TrackingAttemptCreate) SetClientEventID(v string) *TrackingAttemptCreate {
 	_c.mutation.SetClientEventID(v)
-	return _c
-}
-
-// SetNillableClientEventID sets the "client_event_id" field if the given value is not nil.
-func (_c *TrackingAttemptCreate) SetNillableClientEventID(v *string) *TrackingAttemptCreate {
-	if v != nil {
-		_c.SetClientEventID(*v)
-	}
 	return _c
 }
 
@@ -202,25 +146,9 @@ func (_c *TrackingAttemptCreate) SetEmail(v emailaddress.Address) *TrackingAttem
 	return _c
 }
 
-// SetNillableEmail sets the "email" field if the given value is not nil.
-func (_c *TrackingAttemptCreate) SetNillableEmail(v *emailaddress.Address) *TrackingAttemptCreate {
-	if v != nil {
-		_c.SetEmail(*v)
-	}
-	return _c
-}
-
 // SetPhone sets the "phone" field.
 func (_c *TrackingAttemptCreate) SetPhone(v string) *TrackingAttemptCreate {
 	_c.mutation.SetPhone(v)
-	return _c
-}
-
-// SetNillablePhone sets the "phone" field if the given value is not nil.
-func (_c *TrackingAttemptCreate) SetNillablePhone(v *string) *TrackingAttemptCreate {
-	if v != nil {
-		_c.SetPhone(*v)
-	}
 	return _c
 }
 
@@ -236,25 +164,9 @@ func (_c *TrackingAttemptCreate) SetIdentityTokenPresent(v bool) *TrackingAttemp
 	return _c
 }
 
-// SetNillableIdentityTokenPresent sets the "identity_token_present" field if the given value is not nil.
-func (_c *TrackingAttemptCreate) SetNillableIdentityTokenPresent(v *bool) *TrackingAttemptCreate {
-	if v != nil {
-		_c.SetIdentityTokenPresent(*v)
-	}
-	return _c
-}
-
 // SetIdentityVerification sets the "identity_verification" field.
 func (_c *TrackingAttemptCreate) SetIdentityVerification(v string) *TrackingAttemptCreate {
 	_c.mutation.SetIdentityVerification(v)
-	return _c
-}
-
-// SetNillableIdentityVerification sets the "identity_verification" field if the given value is not nil.
-func (_c *TrackingAttemptCreate) SetNillableIdentityVerification(v *string) *TrackingAttemptCreate {
-	if v != nil {
-		_c.SetIdentityVerification(*v)
-	}
 	return _c
 }
 

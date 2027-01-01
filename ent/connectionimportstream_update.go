@@ -42,25 +42,9 @@ func (_u *ConnectionImportStreamUpdate) SetDisplayName(v string) *ConnectionImpo
 	return _u
 }
 
-// SetNillableDisplayName sets the "display_name" field if the given value is not nil.
-func (_u *ConnectionImportStreamUpdate) SetNillableDisplayName(v *string) *ConnectionImportStreamUpdate {
-	if v != nil {
-		_u.SetDisplayName(*v)
-	}
-	return _u
-}
-
 // SetSettings sets the "settings" field.
 func (_u *ConnectionImportStreamUpdate) SetSettings(v importstream.Settings) *ConnectionImportStreamUpdate {
 	_u.mutation.SetSettings(v)
-	return _u
-}
-
-// SetNillableSettings sets the "settings" field if the given value is not nil.
-func (_u *ConnectionImportStreamUpdate) SetNillableSettings(v *importstream.Settings) *ConnectionImportStreamUpdate {
-	if v != nil {
-		_u.SetSettings(*v)
-	}
 	return _u
 }
 
@@ -70,25 +54,9 @@ func (_u *ConnectionImportStreamUpdate) SetImportState(v importstream.Phase) *Co
 	return _u
 }
 
-// SetNillableImportState sets the "import_state" field if the given value is not nil.
-func (_u *ConnectionImportStreamUpdate) SetNillableImportState(v *importstream.Phase) *ConnectionImportStreamUpdate {
-	if v != nil {
-		_u.SetImportState(*v)
-	}
-	return _u
-}
-
 // SetImportStartedAt sets the "import_started_at" field.
 func (_u *ConnectionImportStreamUpdate) SetImportStartedAt(v time.Time) *ConnectionImportStreamUpdate {
 	_u.mutation.SetImportStartedAt(v)
-	return _u
-}
-
-// SetNillableImportStartedAt sets the "import_started_at" field if the given value is not nil.
-func (_u *ConnectionImportStreamUpdate) SetNillableImportStartedAt(v *time.Time) *ConnectionImportStreamUpdate {
-	if v != nil {
-		_u.SetImportStartedAt(*v)
-	}
 	return _u
 }
 
@@ -101,14 +69,6 @@ func (_u *ConnectionImportStreamUpdate) ClearImportStartedAt() *ConnectionImport
 // SetProgress sets the "progress" field.
 func (_u *ConnectionImportStreamUpdate) SetProgress(v importstream.Progress) *ConnectionImportStreamUpdate {
 	_u.mutation.SetProgress(v)
-	return _u
-}
-
-// SetNillableProgress sets the "progress" field if the given value is not nil.
-func (_u *ConnectionImportStreamUpdate) SetNillableProgress(v *importstream.Progress) *ConnectionImportStreamUpdate {
-	if v != nil {
-		_u.SetProgress(*v)
-	}
 	return _u
 }
 
@@ -130,14 +90,6 @@ func (_u *ConnectionImportStreamUpdate) SetOccurredBefore(v time.Time) *Connecti
 	return _u
 }
 
-// SetNillableOccurredBefore sets the "occurred_before" field if the given value is not nil.
-func (_u *ConnectionImportStreamUpdate) SetNillableOccurredBefore(v *time.Time) *ConnectionImportStreamUpdate {
-	if v != nil {
-		_u.SetOccurredBefore(*v)
-	}
-	return _u
-}
-
 // ClearOccurredBefore clears the value of the "occurred_before" field.
 func (_u *ConnectionImportStreamUpdate) ClearOccurredBefore() *ConnectionImportStreamUpdate {
 	_u.mutation.ClearOccurredBefore()
@@ -148,14 +100,6 @@ func (_u *ConnectionImportStreamUpdate) ClearOccurredBefore() *ConnectionImportS
 func (_u *ConnectionImportStreamUpdate) SetRevision(v int64) *ConnectionImportStreamUpdate {
 	_u.mutation.ResetRevision()
 	_u.mutation.SetRevision(v)
-	return _u
-}
-
-// SetNillableRevision sets the "revision" field if the given value is not nil.
-func (_u *ConnectionImportStreamUpdate) SetNillableRevision(v *int64) *ConnectionImportStreamUpdate {
-	if v != nil {
-		_u.SetRevision(*v)
-	}
 	return _u
 }
 
@@ -180,14 +124,6 @@ func (_u *ConnectionImportStreamUpdate) ClearReconciliation() *ConnectionImportS
 // SetReconcileAt sets the "reconcile_at" field.
 func (_u *ConnectionImportStreamUpdate) SetReconcileAt(v time.Time) *ConnectionImportStreamUpdate {
 	_u.mutation.SetReconcileAt(v)
-	return _u
-}
-
-// SetNillableReconcileAt sets the "reconcile_at" field if the given value is not nil.
-func (_u *ConnectionImportStreamUpdate) SetNillableReconcileAt(v *time.Time) *ConnectionImportStreamUpdate {
-	if v != nil {
-		_u.SetReconcileAt(*v)
-	}
 	return _u
 }
 
@@ -362,25 +298,9 @@ func (_u *ConnectionImportStreamUpdateOne) SetDisplayName(v string) *ConnectionI
 	return _u
 }
 
-// SetNillableDisplayName sets the "display_name" field if the given value is not nil.
-func (_u *ConnectionImportStreamUpdateOne) SetNillableDisplayName(v *string) *ConnectionImportStreamUpdateOne {
-	if v != nil {
-		_u.SetDisplayName(*v)
-	}
-	return _u
-}
-
 // SetSettings sets the "settings" field.
 func (_u *ConnectionImportStreamUpdateOne) SetSettings(v importstream.Settings) *ConnectionImportStreamUpdateOne {
 	_u.mutation.SetSettings(v)
-	return _u
-}
-
-// SetNillableSettings sets the "settings" field if the given value is not nil.
-func (_u *ConnectionImportStreamUpdateOne) SetNillableSettings(v *importstream.Settings) *ConnectionImportStreamUpdateOne {
-	if v != nil {
-		_u.SetSettings(*v)
-	}
 	return _u
 }
 
@@ -390,25 +310,9 @@ func (_u *ConnectionImportStreamUpdateOne) SetImportState(v importstream.Phase) 
 	return _u
 }
 
-// SetNillableImportState sets the "import_state" field if the given value is not nil.
-func (_u *ConnectionImportStreamUpdateOne) SetNillableImportState(v *importstream.Phase) *ConnectionImportStreamUpdateOne {
-	if v != nil {
-		_u.SetImportState(*v)
-	}
-	return _u
-}
-
 // SetImportStartedAt sets the "import_started_at" field.
 func (_u *ConnectionImportStreamUpdateOne) SetImportStartedAt(v time.Time) *ConnectionImportStreamUpdateOne {
 	_u.mutation.SetImportStartedAt(v)
-	return _u
-}
-
-// SetNillableImportStartedAt sets the "import_started_at" field if the given value is not nil.
-func (_u *ConnectionImportStreamUpdateOne) SetNillableImportStartedAt(v *time.Time) *ConnectionImportStreamUpdateOne {
-	if v != nil {
-		_u.SetImportStartedAt(*v)
-	}
 	return _u
 }
 
@@ -421,14 +325,6 @@ func (_u *ConnectionImportStreamUpdateOne) ClearImportStartedAt() *ConnectionImp
 // SetProgress sets the "progress" field.
 func (_u *ConnectionImportStreamUpdateOne) SetProgress(v importstream.Progress) *ConnectionImportStreamUpdateOne {
 	_u.mutation.SetProgress(v)
-	return _u
-}
-
-// SetNillableProgress sets the "progress" field if the given value is not nil.
-func (_u *ConnectionImportStreamUpdateOne) SetNillableProgress(v *importstream.Progress) *ConnectionImportStreamUpdateOne {
-	if v != nil {
-		_u.SetProgress(*v)
-	}
 	return _u
 }
 
@@ -450,14 +346,6 @@ func (_u *ConnectionImportStreamUpdateOne) SetOccurredBefore(v time.Time) *Conne
 	return _u
 }
 
-// SetNillableOccurredBefore sets the "occurred_before" field if the given value is not nil.
-func (_u *ConnectionImportStreamUpdateOne) SetNillableOccurredBefore(v *time.Time) *ConnectionImportStreamUpdateOne {
-	if v != nil {
-		_u.SetOccurredBefore(*v)
-	}
-	return _u
-}
-
 // ClearOccurredBefore clears the value of the "occurred_before" field.
 func (_u *ConnectionImportStreamUpdateOne) ClearOccurredBefore() *ConnectionImportStreamUpdateOne {
 	_u.mutation.ClearOccurredBefore()
@@ -468,14 +356,6 @@ func (_u *ConnectionImportStreamUpdateOne) ClearOccurredBefore() *ConnectionImpo
 func (_u *ConnectionImportStreamUpdateOne) SetRevision(v int64) *ConnectionImportStreamUpdateOne {
 	_u.mutation.ResetRevision()
 	_u.mutation.SetRevision(v)
-	return _u
-}
-
-// SetNillableRevision sets the "revision" field if the given value is not nil.
-func (_u *ConnectionImportStreamUpdateOne) SetNillableRevision(v *int64) *ConnectionImportStreamUpdateOne {
-	if v != nil {
-		_u.SetRevision(*v)
-	}
 	return _u
 }
 
@@ -500,14 +380,6 @@ func (_u *ConnectionImportStreamUpdateOne) ClearReconciliation() *ConnectionImpo
 // SetReconcileAt sets the "reconcile_at" field.
 func (_u *ConnectionImportStreamUpdateOne) SetReconcileAt(v time.Time) *ConnectionImportStreamUpdateOne {
 	_u.mutation.SetReconcileAt(v)
-	return _u
-}
-
-// SetNillableReconcileAt sets the "reconcile_at" field if the given value is not nil.
-func (_u *ConnectionImportStreamUpdateOne) SetNillableReconcileAt(v *time.Time) *ConnectionImportStreamUpdateOne {
-	if v != nil {
-		_u.SetReconcileAt(*v)
-	}
 	return _u
 }
 

@@ -33,25 +33,9 @@ func (_c *TemplateHoldCreate) SetCreatedAt(v time.Time) *TemplateHoldCreate {
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *TemplateHoldCreate) SetNillableCreatedAt(v *time.Time) *TemplateHoldCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *TemplateHoldCreate) SetUpdatedAt(v time.Time) *TemplateHoldCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *TemplateHoldCreate) SetNillableUpdatedAt(v *time.Time) *TemplateHoldCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 

@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/kernel/optional"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/workspace"
@@ -63,8 +65,8 @@ func moveStanding(ctx context.Context, tx *ent.Client, id int64, trigger standin
 				upd.Where(workspace.SuspendedAtIsNil())
 			}
 			if to == standingSuspended {
-				upd.SetSuspendedAt(at).SetSuspendedByKind(by.Kind).SetNillableSuspendedByID(by.ByID).
-					SetSuspensionReason(by.Reason)
+				upd.SetSuspendedAt(at).SetSuspendedByKind(by.Kind).SetSuspensionReason(by.Reason)
+				optional.Set(by.ByID, upd.SetSuspendedByID)
 			} else {
 				upd.ClearSuspendedAt().ClearSuspendedByKind().ClearSuspendedByID().ClearSuspensionReason().
 					SetClearedAt(at)

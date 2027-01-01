@@ -39,25 +39,9 @@ func (_c *IntegrationCreate) SetCreatedAt(v time.Time) *IntegrationCreate {
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *IntegrationCreate) SetNillableCreatedAt(v *time.Time) *IntegrationCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *IntegrationCreate) SetUpdatedAt(v time.Time) *IntegrationCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *IntegrationCreate) SetNillableUpdatedAt(v *time.Time) *IntegrationCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 
@@ -84,14 +68,6 @@ func (_c *IntegrationCreate) SetNillableDiscardedAt(v *time.Time) *IntegrationCr
 // SetRevision sets the "revision" field.
 func (_c *IntegrationCreate) SetRevision(v int64) *IntegrationCreate {
 	_c.mutation.SetRevision(v)
-	return _c
-}
-
-// SetNillableRevision sets the "revision" field if the given value is not nil.
-func (_c *IntegrationCreate) SetNillableRevision(v *int64) *IntegrationCreate {
-	if v != nil {
-		_c.SetRevision(*v)
-	}
 	return _c
 }
 
@@ -147,14 +123,6 @@ func (_c *IntegrationCreate) SetInboundSettingsEncrypted(v string) *IntegrationC
 	return _c
 }
 
-// SetNillableInboundSettingsEncrypted sets the "inbound_settings_encrypted" field if the given value is not nil.
-func (_c *IntegrationCreate) SetNillableInboundSettingsEncrypted(v *string) *IntegrationCreate {
-	if v != nil {
-		_c.SetInboundSettingsEncrypted(*v)
-	}
-	return _c
-}
-
 // SetIngestKey sets the "ingest_key" field.
 func (_c *IntegrationCreate) SetIngestKey(v string) *IntegrationCreate {
 	_c.mutation.SetIngestKey(v)
@@ -170,14 +138,6 @@ func (_c *IntegrationCreate) SetEnabled(v bool) *IntegrationCreate {
 // SetIsDefault sets the "is_default" field.
 func (_c *IntegrationCreate) SetIsDefault(v bool) *IntegrationCreate {
 	_c.mutation.SetIsDefault(v)
-	return _c
-}
-
-// SetNillableIsDefault sets the "is_default" field if the given value is not nil.
-func (_c *IntegrationCreate) SetNillableIsDefault(v *bool) *IntegrationCreate {
-	if v != nil {
-		_c.SetIsDefault(*v)
-	}
 	return _c
 }
 

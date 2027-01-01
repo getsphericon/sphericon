@@ -47,6 +47,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
+	"github.com/getsphericon/sphericon/internal/kernel/optional"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
@@ -735,8 +736,9 @@ func (i issuance) write(ctx context.Context, u *ent.Unscoped, renewed *ent.Invit
 	update := u.Invitation.UpdateOneID(renewed.ID).
 		SetOrganizationID(i.organizationID).SetSource(i.source).
 		SetTokenHash(tokenHash).SetExpiresAt(expires).
-		ClearInvitedBy().ClearOrganizationTokenID().
-		SetNillableInvitedBy(invitedBy).SetNillableOrganizationTokenID(tokenID)
+		ClearInvitedBy().ClearOrganizationTokenID()
+	optional.Set(invitedBy, update.SetInvitedBy)
+	optional.Set(tokenID, update.SetOrganizationTokenID)
 	clearPreviousReleaseColumns(update)
 	return update.Save(ctx)
 }

@@ -41,14 +41,6 @@ func (_u *AuditEntryUpdate) SetIP(v string) *AuditEntryUpdate {
 	return _u
 }
 
-// SetNillableIP sets the "ip" field if the given value is not nil.
-func (_u *AuditEntryUpdate) SetNillableIP(v *string) *AuditEntryUpdate {
-	if v != nil {
-		_u.SetIP(*v)
-	}
-	return _u
-}
-
 // ClearIP clears the value of the "ip" field.
 func (_u *AuditEntryUpdate) ClearIP() *AuditEntryUpdate {
 	_u.mutation.ClearIP()
@@ -58,14 +50,6 @@ func (_u *AuditEntryUpdate) ClearIP() *AuditEntryUpdate {
 // SetUserAgent sets the "user_agent" field.
 func (_u *AuditEntryUpdate) SetUserAgent(v string) *AuditEntryUpdate {
 	_u.mutation.SetUserAgent(v)
-	return _u
-}
-
-// SetNillableUserAgent sets the "user_agent" field if the given value is not nil.
-func (_u *AuditEntryUpdate) SetNillableUserAgent(v *string) *AuditEntryUpdate {
-	if v != nil {
-		_u.SetUserAgent(*v)
-	}
 	return _u
 }
 
@@ -224,14 +208,6 @@ func (_u *AuditEntryUpdateOne) SetIP(v string) *AuditEntryUpdateOne {
 	return _u
 }
 
-// SetNillableIP sets the "ip" field if the given value is not nil.
-func (_u *AuditEntryUpdateOne) SetNillableIP(v *string) *AuditEntryUpdateOne {
-	if v != nil {
-		_u.SetIP(*v)
-	}
-	return _u
-}
-
 // ClearIP clears the value of the "ip" field.
 func (_u *AuditEntryUpdateOne) ClearIP() *AuditEntryUpdateOne {
 	_u.mutation.ClearIP()
@@ -241,14 +217,6 @@ func (_u *AuditEntryUpdateOne) ClearIP() *AuditEntryUpdateOne {
 // SetUserAgent sets the "user_agent" field.
 func (_u *AuditEntryUpdateOne) SetUserAgent(v string) *AuditEntryUpdateOne {
 	_u.mutation.SetUserAgent(v)
-	return _u
-}
-
-// SetNillableUserAgent sets the "user_agent" field if the given value is not nil.
-func (_u *AuditEntryUpdateOne) SetNillableUserAgent(v *string) *AuditEntryUpdateOne {
-	if v != nil {
-		_u.SetUserAgent(*v)
-	}
 	return _u
 }
 

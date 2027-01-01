@@ -44,25 +44,9 @@ func (_u *ContactSourceUpdate) SetKind(v sourcekind.Kind) *ContactSourceUpdate {
 	return _u
 }
 
-// SetNillableKind sets the "kind" field if the given value is not nil.
-func (_u *ContactSourceUpdate) SetNillableKind(v *sourcekind.Kind) *ContactSourceUpdate {
-	if v != nil {
-		_u.SetKind(*v)
-	}
-	return _u
-}
-
 // SetOccurredAt sets the "occurred_at" field.
 func (_u *ContactSourceUpdate) SetOccurredAt(v time.Time) *ContactSourceUpdate {
 	_u.mutation.SetOccurredAt(v)
-	return _u
-}
-
-// SetNillableOccurredAt sets the "occurred_at" field if the given value is not nil.
-func (_u *ContactSourceUpdate) SetNillableOccurredAt(v *time.Time) *ContactSourceUpdate {
-	if v != nil {
-		_u.SetOccurredAt(*v)
-	}
 	return _u
 }
 
@@ -72,25 +56,9 @@ func (_u *ContactSourceUpdate) SetCampaignID(v string) *ContactSourceUpdate {
 	return _u
 }
 
-// SetNillableCampaignID sets the "campaign_id" field if the given value is not nil.
-func (_u *ContactSourceUpdate) SetNillableCampaignID(v *string) *ContactSourceUpdate {
-	if v != nil {
-		_u.SetCampaignID(*v)
-	}
-	return _u
-}
-
 // SetCampaignName sets the "campaign_name" field.
 func (_u *ContactSourceUpdate) SetCampaignName(v string) *ContactSourceUpdate {
 	_u.mutation.SetCampaignName(v)
-	return _u
-}
-
-// SetNillableCampaignName sets the "campaign_name" field if the given value is not nil.
-func (_u *ContactSourceUpdate) SetNillableCampaignName(v *string) *ContactSourceUpdate {
-	if v != nil {
-		_u.SetCampaignName(*v)
-	}
 	return _u
 }
 
@@ -100,25 +68,9 @@ func (_u *ContactSourceUpdate) SetUtmSource(v string) *ContactSourceUpdate {
 	return _u
 }
 
-// SetNillableUtmSource sets the "utm_source" field if the given value is not nil.
-func (_u *ContactSourceUpdate) SetNillableUtmSource(v *string) *ContactSourceUpdate {
-	if v != nil {
-		_u.SetUtmSource(*v)
-	}
-	return _u
-}
-
 // SetUtmMedium sets the "utm_medium" field.
 func (_u *ContactSourceUpdate) SetUtmMedium(v string) *ContactSourceUpdate {
 	_u.mutation.SetUtmMedium(v)
-	return _u
-}
-
-// SetNillableUtmMedium sets the "utm_medium" field if the given value is not nil.
-func (_u *ContactSourceUpdate) SetNillableUtmMedium(v *string) *ContactSourceUpdate {
-	if v != nil {
-		_u.SetUtmMedium(*v)
-	}
 	return _u
 }
 
@@ -128,25 +80,9 @@ func (_u *ContactSourceUpdate) SetUtmTerm(v string) *ContactSourceUpdate {
 	return _u
 }
 
-// SetNillableUtmTerm sets the "utm_term" field if the given value is not nil.
-func (_u *ContactSourceUpdate) SetNillableUtmTerm(v *string) *ContactSourceUpdate {
-	if v != nil {
-		_u.SetUtmTerm(*v)
-	}
-	return _u
-}
-
 // SetUtmContent sets the "utm_content" field.
 func (_u *ContactSourceUpdate) SetUtmContent(v string) *ContactSourceUpdate {
 	_u.mutation.SetUtmContent(v)
-	return _u
-}
-
-// SetNillableUtmContent sets the "utm_content" field if the given value is not nil.
-func (_u *ContactSourceUpdate) SetNillableUtmContent(v *string) *ContactSourceUpdate {
-	if v != nil {
-		_u.SetUtmContent(*v)
-	}
 	return _u
 }
 
@@ -156,25 +92,9 @@ func (_u *ContactSourceUpdate) SetReferrer(v string) *ContactSourceUpdate {
 	return _u
 }
 
-// SetNillableReferrer sets the "referrer" field if the given value is not nil.
-func (_u *ContactSourceUpdate) SetNillableReferrer(v *string) *ContactSourceUpdate {
-	if v != nil {
-		_u.SetReferrer(*v)
-	}
-	return _u
-}
-
 // SetBroadcastID sets the "broadcast_id" field.
 func (_u *ContactSourceUpdate) SetBroadcastID(v int64) *ContactSourceUpdate {
 	_u.mutation.SetBroadcastID(v)
-	return _u
-}
-
-// SetNillableBroadcastID sets the "broadcast_id" field if the given value is not nil.
-func (_u *ContactSourceUpdate) SetNillableBroadcastID(v *int64) *ContactSourceUpdate {
-	if v != nil {
-		_u.SetBroadcastID(*v)
-	}
 	return _u
 }
 
@@ -187,14 +107,6 @@ func (_u *ContactSourceUpdate) ClearBroadcastID() *ContactSourceUpdate {
 // SetAutomationID sets the "automation_id" field.
 func (_u *ContactSourceUpdate) SetAutomationID(v int64) *ContactSourceUpdate {
 	_u.mutation.SetAutomationID(v)
-	return _u
-}
-
-// SetNillableAutomationID sets the "automation_id" field if the given value is not nil.
-func (_u *ContactSourceUpdate) SetNillableAutomationID(v *int64) *ContactSourceUpdate {
-	if v != nil {
-		_u.SetAutomationID(*v)
-	}
 	return _u
 }
 
@@ -423,25 +335,9 @@ func (_u *ContactSourceUpdateOne) SetKind(v sourcekind.Kind) *ContactSourceUpdat
 	return _u
 }
 
-// SetNillableKind sets the "kind" field if the given value is not nil.
-func (_u *ContactSourceUpdateOne) SetNillableKind(v *sourcekind.Kind) *ContactSourceUpdateOne {
-	if v != nil {
-		_u.SetKind(*v)
-	}
-	return _u
-}
-
 // SetOccurredAt sets the "occurred_at" field.
 func (_u *ContactSourceUpdateOne) SetOccurredAt(v time.Time) *ContactSourceUpdateOne {
 	_u.mutation.SetOccurredAt(v)
-	return _u
-}
-
-// SetNillableOccurredAt sets the "occurred_at" field if the given value is not nil.
-func (_u *ContactSourceUpdateOne) SetNillableOccurredAt(v *time.Time) *ContactSourceUpdateOne {
-	if v != nil {
-		_u.SetOccurredAt(*v)
-	}
 	return _u
 }
 
@@ -451,25 +347,9 @@ func (_u *ContactSourceUpdateOne) SetCampaignID(v string) *ContactSourceUpdateOn
 	return _u
 }
 
-// SetNillableCampaignID sets the "campaign_id" field if the given value is not nil.
-func (_u *ContactSourceUpdateOne) SetNillableCampaignID(v *string) *ContactSourceUpdateOne {
-	if v != nil {
-		_u.SetCampaignID(*v)
-	}
-	return _u
-}
-
 // SetCampaignName sets the "campaign_name" field.
 func (_u *ContactSourceUpdateOne) SetCampaignName(v string) *ContactSourceUpdateOne {
 	_u.mutation.SetCampaignName(v)
-	return _u
-}
-
-// SetNillableCampaignName sets the "campaign_name" field if the given value is not nil.
-func (_u *ContactSourceUpdateOne) SetNillableCampaignName(v *string) *ContactSourceUpdateOne {
-	if v != nil {
-		_u.SetCampaignName(*v)
-	}
 	return _u
 }
 
@@ -479,25 +359,9 @@ func (_u *ContactSourceUpdateOne) SetUtmSource(v string) *ContactSourceUpdateOne
 	return _u
 }
 
-// SetNillableUtmSource sets the "utm_source" field if the given value is not nil.
-func (_u *ContactSourceUpdateOne) SetNillableUtmSource(v *string) *ContactSourceUpdateOne {
-	if v != nil {
-		_u.SetUtmSource(*v)
-	}
-	return _u
-}
-
 // SetUtmMedium sets the "utm_medium" field.
 func (_u *ContactSourceUpdateOne) SetUtmMedium(v string) *ContactSourceUpdateOne {
 	_u.mutation.SetUtmMedium(v)
-	return _u
-}
-
-// SetNillableUtmMedium sets the "utm_medium" field if the given value is not nil.
-func (_u *ContactSourceUpdateOne) SetNillableUtmMedium(v *string) *ContactSourceUpdateOne {
-	if v != nil {
-		_u.SetUtmMedium(*v)
-	}
 	return _u
 }
 
@@ -507,25 +371,9 @@ func (_u *ContactSourceUpdateOne) SetUtmTerm(v string) *ContactSourceUpdateOne {
 	return _u
 }
 
-// SetNillableUtmTerm sets the "utm_term" field if the given value is not nil.
-func (_u *ContactSourceUpdateOne) SetNillableUtmTerm(v *string) *ContactSourceUpdateOne {
-	if v != nil {
-		_u.SetUtmTerm(*v)
-	}
-	return _u
-}
-
 // SetUtmContent sets the "utm_content" field.
 func (_u *ContactSourceUpdateOne) SetUtmContent(v string) *ContactSourceUpdateOne {
 	_u.mutation.SetUtmContent(v)
-	return _u
-}
-
-// SetNillableUtmContent sets the "utm_content" field if the given value is not nil.
-func (_u *ContactSourceUpdateOne) SetNillableUtmContent(v *string) *ContactSourceUpdateOne {
-	if v != nil {
-		_u.SetUtmContent(*v)
-	}
 	return _u
 }
 
@@ -535,25 +383,9 @@ func (_u *ContactSourceUpdateOne) SetReferrer(v string) *ContactSourceUpdateOne 
 	return _u
 }
 
-// SetNillableReferrer sets the "referrer" field if the given value is not nil.
-func (_u *ContactSourceUpdateOne) SetNillableReferrer(v *string) *ContactSourceUpdateOne {
-	if v != nil {
-		_u.SetReferrer(*v)
-	}
-	return _u
-}
-
 // SetBroadcastID sets the "broadcast_id" field.
 func (_u *ContactSourceUpdateOne) SetBroadcastID(v int64) *ContactSourceUpdateOne {
 	_u.mutation.SetBroadcastID(v)
-	return _u
-}
-
-// SetNillableBroadcastID sets the "broadcast_id" field if the given value is not nil.
-func (_u *ContactSourceUpdateOne) SetNillableBroadcastID(v *int64) *ContactSourceUpdateOne {
-	if v != nil {
-		_u.SetBroadcastID(*v)
-	}
 	return _u
 }
 
@@ -566,14 +398,6 @@ func (_u *ContactSourceUpdateOne) ClearBroadcastID() *ContactSourceUpdateOne {
 // SetAutomationID sets the "automation_id" field.
 func (_u *ContactSourceUpdateOne) SetAutomationID(v int64) *ContactSourceUpdateOne {
 	_u.mutation.SetAutomationID(v)
-	return _u
-}
-
-// SetNillableAutomationID sets the "automation_id" field if the given value is not nil.
-func (_u *ContactSourceUpdateOne) SetNillableAutomationID(v *int64) *ContactSourceUpdateOne {
-	if v != nil {
-		_u.SetAutomationID(*v)
-	}
 	return _u
 }
 

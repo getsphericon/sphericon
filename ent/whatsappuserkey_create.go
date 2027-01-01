@@ -31,25 +31,9 @@ func (_c *WhatsAppUserKeyCreate) SetCreatedAt(v time.Time) *WhatsAppUserKeyCreat
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *WhatsAppUserKeyCreate) SetNillableCreatedAt(v *time.Time) *WhatsAppUserKeyCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *WhatsAppUserKeyCreate) SetUpdatedAt(v time.Time) *WhatsAppUserKeyCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *WhatsAppUserKeyCreate) SetNillableUpdatedAt(v *time.Time) *WhatsAppUserKeyCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 

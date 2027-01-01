@@ -42,14 +42,6 @@ func (_u *ConnectionLimiterUpdate) SetSecondTokens(v float64) *ConnectionLimiter
 	return _u
 }
 
-// SetNillableSecondTokens sets the "second_tokens" field if the given value is not nil.
-func (_u *ConnectionLimiterUpdate) SetNillableSecondTokens(v *float64) *ConnectionLimiterUpdate {
-	if v != nil {
-		_u.SetSecondTokens(*v)
-	}
-	return _u
-}
-
 // AddSecondTokens adds value to the "second_tokens" field.
 func (_u *ConnectionLimiterUpdate) AddSecondTokens(v float64) *ConnectionLimiterUpdate {
 	_u.mutation.AddSecondTokens(v)
@@ -77,14 +69,6 @@ func (_u *ConnectionLimiterUpdate) ClearSentByHour() *ConnectionLimiterUpdate {
 // SetRefilledAt sets the "refilled_at" field.
 func (_u *ConnectionLimiterUpdate) SetRefilledAt(v time.Time) *ConnectionLimiterUpdate {
 	_u.mutation.SetRefilledAt(v)
-	return _u
-}
-
-// SetNillableRefilledAt sets the "refilled_at" field if the given value is not nil.
-func (_u *ConnectionLimiterUpdate) SetNillableRefilledAt(v *time.Time) *ConnectionLimiterUpdate {
-	if v != nil {
-		_u.SetRefilledAt(*v)
-	}
 	return _u
 }
 
@@ -214,14 +198,6 @@ func (_u *ConnectionLimiterUpdateOne) SetSecondTokens(v float64) *ConnectionLimi
 	return _u
 }
 
-// SetNillableSecondTokens sets the "second_tokens" field if the given value is not nil.
-func (_u *ConnectionLimiterUpdateOne) SetNillableSecondTokens(v *float64) *ConnectionLimiterUpdateOne {
-	if v != nil {
-		_u.SetSecondTokens(*v)
-	}
-	return _u
-}
-
 // AddSecondTokens adds value to the "second_tokens" field.
 func (_u *ConnectionLimiterUpdateOne) AddSecondTokens(v float64) *ConnectionLimiterUpdateOne {
 	_u.mutation.AddSecondTokens(v)
@@ -249,14 +225,6 @@ func (_u *ConnectionLimiterUpdateOne) ClearSentByHour() *ConnectionLimiterUpdate
 // SetRefilledAt sets the "refilled_at" field.
 func (_u *ConnectionLimiterUpdateOne) SetRefilledAt(v time.Time) *ConnectionLimiterUpdateOne {
 	_u.mutation.SetRefilledAt(v)
-	return _u
-}
-
-// SetNillableRefilledAt sets the "refilled_at" field if the given value is not nil.
-func (_u *ConnectionLimiterUpdateOne) SetNillableRefilledAt(v *time.Time) *ConnectionLimiterUpdateOne {
-	if v != nil {
-		_u.SetRefilledAt(*v)
-	}
 	return _u
 }
 

@@ -28,25 +28,9 @@ func (_c *SegmentErasureCandidateCreate) SetCreatedAt(v time.Time) *SegmentErasu
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *SegmentErasureCandidateCreate) SetNillableCreatedAt(v *time.Time) *SegmentErasureCandidateCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *SegmentErasureCandidateCreate) SetUpdatedAt(v time.Time) *SegmentErasureCandidateCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *SegmentErasureCandidateCreate) SetNillableUpdatedAt(v *time.Time) *SegmentErasureCandidateCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 

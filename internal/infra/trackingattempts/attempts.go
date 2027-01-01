@@ -9,6 +9,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/kernel/optional"
+
 	"entgo.io/ent/dialect/sql"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -80,7 +82,8 @@ func (r *Request) Begin(ctx context.Context, s *ent.Scoped, items []map[string]a
 			SetAction(action).SetOutcome(status.Outcome).SetReason(r.clean(status.Reason)).
 			SetVisitorID(read("visitorId")).SetNillableEventSourceID(r.EventSourceID).SetNillableEventSourceInputID(r.EventSourceInputID).
 			SetSubjectID(read("subjectId")).SetClientEventID(read("clientEventId")).
-			SetPhone(number).SetNillableEmail(parsedEmail(read("email")))
+			SetPhone(number)
+		optional.Set(parsedEmail(read("email")), w.SetEmail)
 		if present {
 			w.SetIdentityTokenPresent(true).SetIdentityVerification(string(trackingintake.VerificationUnverified))
 		}

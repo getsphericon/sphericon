@@ -169,14 +169,6 @@ func (_u *WorkspaceUpdate) SetDiscardedAt(v time.Time) *WorkspaceUpdate {
 	return _u
 }
 
-// SetNillableDiscardedAt sets the "discarded_at" field if the given value is not nil.
-func (_u *WorkspaceUpdate) SetNillableDiscardedAt(v *time.Time) *WorkspaceUpdate {
-	if v != nil {
-		_u.SetDiscardedAt(*v)
-	}
-	return _u
-}
-
 // ClearDiscardedAt clears the value of the "discarded_at" field.
 func (_u *WorkspaceUpdate) ClearDiscardedAt() *WorkspaceUpdate {
 	_u.mutation.ClearDiscardedAt()
@@ -187,14 +179,6 @@ func (_u *WorkspaceUpdate) ClearDiscardedAt() *WorkspaceUpdate {
 func (_u *WorkspaceUpdate) SetRevision(v int64) *WorkspaceUpdate {
 	_u.mutation.ResetRevision()
 	_u.mutation.SetRevision(v)
-	return _u
-}
-
-// SetNillableRevision sets the "revision" field if the given value is not nil.
-func (_u *WorkspaceUpdate) SetNillableRevision(v *int64) *WorkspaceUpdate {
-	if v != nil {
-		_u.SetRevision(*v)
-	}
 	return _u
 }
 
@@ -210,25 +194,9 @@ func (_u *WorkspaceUpdate) SetName(v string) *WorkspaceUpdate {
 	return _u
 }
 
-// SetNillableName sets the "name" field if the given value is not nil.
-func (_u *WorkspaceUpdate) SetNillableName(v *string) *WorkspaceUpdate {
-	if v != nil {
-		_u.SetName(*v)
-	}
-	return _u
-}
-
 // SetCollectKey sets the "collect_key" field.
 func (_u *WorkspaceUpdate) SetCollectKey(v string) *WorkspaceUpdate {
 	_u.mutation.SetCollectKey(v)
-	return _u
-}
-
-// SetNillableCollectKey sets the "collect_key" field if the given value is not nil.
-func (_u *WorkspaceUpdate) SetNillableCollectKey(v *string) *WorkspaceUpdate {
-	if v != nil {
-		_u.SetCollectKey(*v)
-	}
 	return _u
 }
 
@@ -238,25 +206,9 @@ func (_u *WorkspaceUpdate) SetRequireVerifiedAddress(v bool) *WorkspaceUpdate {
 	return _u
 }
 
-// SetNillableRequireVerifiedAddress sets the "require_verified_address" field if the given value is not nil.
-func (_u *WorkspaceUpdate) SetNillableRequireVerifiedAddress(v *bool) *WorkspaceUpdate {
-	if v != nil {
-		_u.SetRequireVerifiedAddress(*v)
-	}
-	return _u
-}
-
 // SetVerifiedAddressRuleHeldBackAt sets the "verified_address_rule_held_back_at" field.
 func (_u *WorkspaceUpdate) SetVerifiedAddressRuleHeldBackAt(v time.Time) *WorkspaceUpdate {
 	_u.mutation.SetVerifiedAddressRuleHeldBackAt(v)
-	return _u
-}
-
-// SetNillableVerifiedAddressRuleHeldBackAt sets the "verified_address_rule_held_back_at" field if the given value is not nil.
-func (_u *WorkspaceUpdate) SetNillableVerifiedAddressRuleHeldBackAt(v *time.Time) *WorkspaceUpdate {
-	if v != nil {
-		_u.SetVerifiedAddressRuleHeldBackAt(*v)
-	}
 	return _u
 }
 
@@ -272,14 +224,6 @@ func (_u *WorkspaceUpdate) SetConsentStatedAt(v time.Time) *WorkspaceUpdate {
 	return _u
 }
 
-// SetNillableConsentStatedAt sets the "consent_stated_at" field if the given value is not nil.
-func (_u *WorkspaceUpdate) SetNillableConsentStatedAt(v *time.Time) *WorkspaceUpdate {
-	if v != nil {
-		_u.SetConsentStatedAt(*v)
-	}
-	return _u
-}
-
 // ClearConsentStatedAt clears the value of the "consent_stated_at" field.
 func (_u *WorkspaceUpdate) ClearConsentStatedAt() *WorkspaceUpdate {
 	_u.mutation.ClearConsentStatedAt()
@@ -289,14 +233,6 @@ func (_u *WorkspaceUpdate) ClearConsentStatedAt() *WorkspaceUpdate {
 // SetConsentStatedBy sets the "consent_stated_by" field.
 func (_u *WorkspaceUpdate) SetConsentStatedBy(v int64) *WorkspaceUpdate {
 	_u.mutation.SetConsentStatedBy(v)
-	return _u
-}
-
-// SetNillableConsentStatedBy sets the "consent_stated_by" field if the given value is not nil.
-func (_u *WorkspaceUpdate) SetNillableConsentStatedBy(v *int64) *WorkspaceUpdate {
-	if v != nil {
-		_u.SetConsentStatedBy(*v)
-	}
 	return _u
 }
 
@@ -312,14 +248,6 @@ func (_u *WorkspaceUpdate) SetConfirmationFromEmail(v emailaddress.Address) *Wor
 	return _u
 }
 
-// SetNillableConfirmationFromEmail sets the "confirmation_from_email" field if the given value is not nil.
-func (_u *WorkspaceUpdate) SetNillableConfirmationFromEmail(v *emailaddress.Address) *WorkspaceUpdate {
-	if v != nil {
-		_u.SetConfirmationFromEmail(*v)
-	}
-	return _u
-}
-
 // ClearConfirmationFromEmail clears the value of the "confirmation_from_email" field.
 func (_u *WorkspaceUpdate) ClearConfirmationFromEmail() *WorkspaceUpdate {
 	_u.mutation.ClearConfirmationFromEmail()
@@ -329,14 +257,6 @@ func (_u *WorkspaceUpdate) ClearConfirmationFromEmail() *WorkspaceUpdate {
 // SetConfirmationFromName sets the "confirmation_from_name" field.
 func (_u *WorkspaceUpdate) SetConfirmationFromName(v string) *WorkspaceUpdate {
 	_u.mutation.SetConfirmationFromName(v)
-	return _u
-}
-
-// SetNillableConfirmationFromName sets the "confirmation_from_name" field if the given value is not nil.
-func (_u *WorkspaceUpdate) SetNillableConfirmationFromName(v *string) *WorkspaceUpdate {
-	if v != nil {
-		_u.SetConfirmationFromName(*v)
-	}
 	return _u
 }
 
@@ -352,14 +272,6 @@ func (_u *WorkspaceUpdate) SetConfirmationSubject(v string) *WorkspaceUpdate {
 	return _u
 }
 
-// SetNillableConfirmationSubject sets the "confirmation_subject" field if the given value is not nil.
-func (_u *WorkspaceUpdate) SetNillableConfirmationSubject(v *string) *WorkspaceUpdate {
-	if v != nil {
-		_u.SetConfirmationSubject(*v)
-	}
-	return _u
-}
-
 // ClearConfirmationSubject clears the value of the "confirmation_subject" field.
 func (_u *WorkspaceUpdate) ClearConfirmationSubject() *WorkspaceUpdate {
 	_u.mutation.ClearConfirmationSubject()
@@ -369,14 +281,6 @@ func (_u *WorkspaceUpdate) ClearConfirmationSubject() *WorkspaceUpdate {
 // SetConfirmationIntro sets the "confirmation_intro" field.
 func (_u *WorkspaceUpdate) SetConfirmationIntro(v string) *WorkspaceUpdate {
 	_u.mutation.SetConfirmationIntro(v)
-	return _u
-}
-
-// SetNillableConfirmationIntro sets the "confirmation_intro" field if the given value is not nil.
-func (_u *WorkspaceUpdate) SetNillableConfirmationIntro(v *string) *WorkspaceUpdate {
-	if v != nil {
-		_u.SetConfirmationIntro(*v)
-	}
 	return _u
 }
 
@@ -392,14 +296,6 @@ func (_u *WorkspaceUpdate) SetConfirmationButtonLabel(v string) *WorkspaceUpdate
 	return _u
 }
 
-// SetNillableConfirmationButtonLabel sets the "confirmation_button_label" field if the given value is not nil.
-func (_u *WorkspaceUpdate) SetNillableConfirmationButtonLabel(v *string) *WorkspaceUpdate {
-	if v != nil {
-		_u.SetConfirmationButtonLabel(*v)
-	}
-	return _u
-}
-
 // ClearConfirmationButtonLabel clears the value of the "confirmation_button_label" field.
 func (_u *WorkspaceUpdate) ClearConfirmationButtonLabel() *WorkspaceUpdate {
 	_u.mutation.ClearConfirmationButtonLabel()
@@ -409,14 +305,6 @@ func (_u *WorkspaceUpdate) ClearConfirmationButtonLabel() *WorkspaceUpdate {
 // SetConfirmationClosing sets the "confirmation_closing" field.
 func (_u *WorkspaceUpdate) SetConfirmationClosing(v string) *WorkspaceUpdate {
 	_u.mutation.SetConfirmationClosing(v)
-	return _u
-}
-
-// SetNillableConfirmationClosing sets the "confirmation_closing" field if the given value is not nil.
-func (_u *WorkspaceUpdate) SetNillableConfirmationClosing(v *string) *WorkspaceUpdate {
-	if v != nil {
-		_u.SetConfirmationClosing(*v)
-	}
 	return _u
 }
 
@@ -432,14 +320,6 @@ func (_u *WorkspaceUpdate) SetPostalCountry(v string) *WorkspaceUpdate {
 	return _u
 }
 
-// SetNillablePostalCountry sets the "postal_country" field if the given value is not nil.
-func (_u *WorkspaceUpdate) SetNillablePostalCountry(v *string) *WorkspaceUpdate {
-	if v != nil {
-		_u.SetPostalCountry(*v)
-	}
-	return _u
-}
-
 // ClearPostalCountry clears the value of the "postal_country" field.
 func (_u *WorkspaceUpdate) ClearPostalCountry() *WorkspaceUpdate {
 	_u.mutation.ClearPostalCountry()
@@ -449,14 +329,6 @@ func (_u *WorkspaceUpdate) ClearPostalCountry() *WorkspaceUpdate {
 // SetPostalLine1 sets the "postal_line1" field.
 func (_u *WorkspaceUpdate) SetPostalLine1(v string) *WorkspaceUpdate {
 	_u.mutation.SetPostalLine1(v)
-	return _u
-}
-
-// SetNillablePostalLine1 sets the "postal_line1" field if the given value is not nil.
-func (_u *WorkspaceUpdate) SetNillablePostalLine1(v *string) *WorkspaceUpdate {
-	if v != nil {
-		_u.SetPostalLine1(*v)
-	}
 	return _u
 }
 
@@ -472,14 +344,6 @@ func (_u *WorkspaceUpdate) SetPostalLine2(v string) *WorkspaceUpdate {
 	return _u
 }
 
-// SetNillablePostalLine2 sets the "postal_line2" field if the given value is not nil.
-func (_u *WorkspaceUpdate) SetNillablePostalLine2(v *string) *WorkspaceUpdate {
-	if v != nil {
-		_u.SetPostalLine2(*v)
-	}
-	return _u
-}
-
 // ClearPostalLine2 clears the value of the "postal_line2" field.
 func (_u *WorkspaceUpdate) ClearPostalLine2() *WorkspaceUpdate {
 	_u.mutation.ClearPostalLine2()
@@ -489,14 +353,6 @@ func (_u *WorkspaceUpdate) ClearPostalLine2() *WorkspaceUpdate {
 // SetPostalLine3 sets the "postal_line3" field.
 func (_u *WorkspaceUpdate) SetPostalLine3(v string) *WorkspaceUpdate {
 	_u.mutation.SetPostalLine3(v)
-	return _u
-}
-
-// SetNillablePostalLine3 sets the "postal_line3" field if the given value is not nil.
-func (_u *WorkspaceUpdate) SetNillablePostalLine3(v *string) *WorkspaceUpdate {
-	if v != nil {
-		_u.SetPostalLine3(*v)
-	}
 	return _u
 }
 
@@ -512,14 +368,6 @@ func (_u *WorkspaceUpdate) SetPostalSublocality(v string) *WorkspaceUpdate {
 	return _u
 }
 
-// SetNillablePostalSublocality sets the "postal_sublocality" field if the given value is not nil.
-func (_u *WorkspaceUpdate) SetNillablePostalSublocality(v *string) *WorkspaceUpdate {
-	if v != nil {
-		_u.SetPostalSublocality(*v)
-	}
-	return _u
-}
-
 // ClearPostalSublocality clears the value of the "postal_sublocality" field.
 func (_u *WorkspaceUpdate) ClearPostalSublocality() *WorkspaceUpdate {
 	_u.mutation.ClearPostalSublocality()
@@ -529,14 +377,6 @@ func (_u *WorkspaceUpdate) ClearPostalSublocality() *WorkspaceUpdate {
 // SetPostalLocality sets the "postal_locality" field.
 func (_u *WorkspaceUpdate) SetPostalLocality(v string) *WorkspaceUpdate {
 	_u.mutation.SetPostalLocality(v)
-	return _u
-}
-
-// SetNillablePostalLocality sets the "postal_locality" field if the given value is not nil.
-func (_u *WorkspaceUpdate) SetNillablePostalLocality(v *string) *WorkspaceUpdate {
-	if v != nil {
-		_u.SetPostalLocality(*v)
-	}
 	return _u
 }
 
@@ -552,14 +392,6 @@ func (_u *WorkspaceUpdate) SetPostalRegion(v string) *WorkspaceUpdate {
 	return _u
 }
 
-// SetNillablePostalRegion sets the "postal_region" field if the given value is not nil.
-func (_u *WorkspaceUpdate) SetNillablePostalRegion(v *string) *WorkspaceUpdate {
-	if v != nil {
-		_u.SetPostalRegion(*v)
-	}
-	return _u
-}
-
 // ClearPostalRegion clears the value of the "postal_region" field.
 func (_u *WorkspaceUpdate) ClearPostalRegion() *WorkspaceUpdate {
 	_u.mutation.ClearPostalRegion()
@@ -569,14 +401,6 @@ func (_u *WorkspaceUpdate) ClearPostalRegion() *WorkspaceUpdate {
 // SetPostalPostalCode sets the "postal_postal_code" field.
 func (_u *WorkspaceUpdate) SetPostalPostalCode(v string) *WorkspaceUpdate {
 	_u.mutation.SetPostalPostalCode(v)
-	return _u
-}
-
-// SetNillablePostalPostalCode sets the "postal_postal_code" field if the given value is not nil.
-func (_u *WorkspaceUpdate) SetNillablePostalPostalCode(v *string) *WorkspaceUpdate {
-	if v != nil {
-		_u.SetPostalPostalCode(*v)
-	}
 	return _u
 }
 
@@ -590,14 +414,6 @@ func (_u *WorkspaceUpdate) ClearPostalPostalCode() *WorkspaceUpdate {
 func (_u *WorkspaceUpdate) SetRetentionDays(v int) *WorkspaceUpdate {
 	_u.mutation.ResetRetentionDays()
 	_u.mutation.SetRetentionDays(v)
-	return _u
-}
-
-// SetNillableRetentionDays sets the "retention_days" field if the given value is not nil.
-func (_u *WorkspaceUpdate) SetNillableRetentionDays(v *int) *WorkspaceUpdate {
-	if v != nil {
-		_u.SetRetentionDays(*v)
-	}
 	return _u
 }
 
@@ -619,14 +435,6 @@ func (_u *WorkspaceUpdate) SetTimezone(v string) *WorkspaceUpdate {
 	return _u
 }
 
-// SetNillableTimezone sets the "timezone" field if the given value is not nil.
-func (_u *WorkspaceUpdate) SetNillableTimezone(v *string) *WorkspaceUpdate {
-	if v != nil {
-		_u.SetTimezone(*v)
-	}
-	return _u
-}
-
 // ClearTimezone clears the value of the "timezone" field.
 func (_u *WorkspaceUpdate) ClearTimezone() *WorkspaceUpdate {
 	_u.mutation.ClearTimezone()
@@ -636,14 +444,6 @@ func (_u *WorkspaceUpdate) ClearTimezone() *WorkspaceUpdate {
 // SetEngagementTrackingDefault sets the "engagement_tracking_default" field.
 func (_u *WorkspaceUpdate) SetEngagementTrackingDefault(v trackingdecision.Decision) *WorkspaceUpdate {
 	_u.mutation.SetEngagementTrackingDefault(v)
-	return _u
-}
-
-// SetNillableEngagementTrackingDefault sets the "engagement_tracking_default" field if the given value is not nil.
-func (_u *WorkspaceUpdate) SetNillableEngagementTrackingDefault(v *trackingdecision.Decision) *WorkspaceUpdate {
-	if v != nil {
-		_u.SetEngagementTrackingDefault(*v)
-	}
 	return _u
 }
 
@@ -671,14 +471,6 @@ func (_u *WorkspaceUpdate) SetReportingCurrency(v string) *WorkspaceUpdate {
 	return _u
 }
 
-// SetNillableReportingCurrency sets the "reporting_currency" field if the given value is not nil.
-func (_u *WorkspaceUpdate) SetNillableReportingCurrency(v *string) *WorkspaceUpdate {
-	if v != nil {
-		_u.SetReportingCurrency(*v)
-	}
-	return _u
-}
-
 // ClearReportingCurrency clears the value of the "reporting_currency" field.
 func (_u *WorkspaceUpdate) ClearReportingCurrency() *WorkspaceUpdate {
 	_u.mutation.ClearReportingCurrency()
@@ -692,14 +484,6 @@ func (_u *WorkspaceUpdate) SetAttributionWindowDays(v int) *WorkspaceUpdate {
 	return _u
 }
 
-// SetNillableAttributionWindowDays sets the "attribution_window_days" field if the given value is not nil.
-func (_u *WorkspaceUpdate) SetNillableAttributionWindowDays(v *int) *WorkspaceUpdate {
-	if v != nil {
-		_u.SetAttributionWindowDays(*v)
-	}
-	return _u
-}
-
 // AddAttributionWindowDays adds value to the "attribution_window_days" field.
 func (_u *WorkspaceUpdate) AddAttributionWindowDays(v int) *WorkspaceUpdate {
 	_u.mutation.AddAttributionWindowDays(v)
@@ -710,14 +494,6 @@ func (_u *WorkspaceUpdate) AddAttributionWindowDays(v int) *WorkspaceUpdate {
 func (_u *WorkspaceUpdate) SetAdWindowDays(v int) *WorkspaceUpdate {
 	_u.mutation.ResetAdWindowDays()
 	_u.mutation.SetAdWindowDays(v)
-	return _u
-}
-
-// SetNillableAdWindowDays sets the "ad_window_days" field if the given value is not nil.
-func (_u *WorkspaceUpdate) SetNillableAdWindowDays(v *int) *WorkspaceUpdate {
-	if v != nil {
-		_u.SetAdWindowDays(*v)
-	}
 	return _u
 }
 
@@ -740,14 +516,6 @@ func (_u *WorkspaceUpdate) SetSendCap(v int) *WorkspaceUpdate {
 	return _u
 }
 
-// SetNillableSendCap sets the "send_cap" field if the given value is not nil.
-func (_u *WorkspaceUpdate) SetNillableSendCap(v *int) *WorkspaceUpdate {
-	if v != nil {
-		_u.SetSendCap(*v)
-	}
-	return _u
-}
-
 // AddSendCap adds value to the "send_cap" field.
 func (_u *WorkspaceUpdate) AddSendCap(v int) *WorkspaceUpdate {
 	_u.mutation.AddSendCap(v)
@@ -766,25 +534,9 @@ func (_u *WorkspaceUpdate) SetDomainJoinEnabled(v bool) *WorkspaceUpdate {
 	return _u
 }
 
-// SetNillableDomainJoinEnabled sets the "domain_join_enabled" field if the given value is not nil.
-func (_u *WorkspaceUpdate) SetNillableDomainJoinEnabled(v *bool) *WorkspaceUpdate {
-	if v != nil {
-		_u.SetDomainJoinEnabled(*v)
-	}
-	return _u
-}
-
 // SetDomainJoinOpenerID sets the "domain_join_opener_id" field.
 func (_u *WorkspaceUpdate) SetDomainJoinOpenerID(v int64) *WorkspaceUpdate {
 	_u.mutation.SetDomainJoinOpenerID(v)
-	return _u
-}
-
-// SetNillableDomainJoinOpenerID sets the "domain_join_opener_id" field if the given value is not nil.
-func (_u *WorkspaceUpdate) SetNillableDomainJoinOpenerID(v *int64) *WorkspaceUpdate {
-	if v != nil {
-		_u.SetDomainJoinOpenerID(*v)
-	}
 	return _u
 }
 
@@ -800,39 +552,15 @@ func (_u *WorkspaceUpdate) SetDomainJoinNotify(v bool) *WorkspaceUpdate {
 	return _u
 }
 
-// SetNillableDomainJoinNotify sets the "domain_join_notify" field if the given value is not nil.
-func (_u *WorkspaceUpdate) SetNillableDomainJoinNotify(v *bool) *WorkspaceUpdate {
-	if v != nil {
-		_u.SetDomainJoinNotify(*v)
-	}
-	return _u
-}
-
 // SetRequireTrackerConsent sets the "require_tracker_consent" field.
 func (_u *WorkspaceUpdate) SetRequireTrackerConsent(v bool) *WorkspaceUpdate {
 	_u.mutation.SetRequireTrackerConsent(v)
 	return _u
 }
 
-// SetNillableRequireTrackerConsent sets the "require_tracker_consent" field if the given value is not nil.
-func (_u *WorkspaceUpdate) SetNillableRequireTrackerConsent(v *bool) *WorkspaceUpdate {
-	if v != nil {
-		_u.SetRequireTrackerConsent(*v)
-	}
-	return _u
-}
-
 // SetLinkIdentityEnabled sets the "link_identity_enabled" field.
 func (_u *WorkspaceUpdate) SetLinkIdentityEnabled(v bool) *WorkspaceUpdate {
 	_u.mutation.SetLinkIdentityEnabled(v)
-	return _u
-}
-
-// SetNillableLinkIdentityEnabled sets the "link_identity_enabled" field if the given value is not nil.
-func (_u *WorkspaceUpdate) SetNillableLinkIdentityEnabled(v *bool) *WorkspaceUpdate {
-	if v != nil {
-		_u.SetLinkIdentityEnabled(*v)
-	}
 	return _u
 }
 
@@ -866,14 +594,6 @@ func (_u *WorkspaceUpdate) SetSecondFactorRequiredAt(v time.Time) *WorkspaceUpda
 	return _u
 }
 
-// SetNillableSecondFactorRequiredAt sets the "second_factor_required_at" field if the given value is not nil.
-func (_u *WorkspaceUpdate) SetNillableSecondFactorRequiredAt(v *time.Time) *WorkspaceUpdate {
-	if v != nil {
-		_u.SetSecondFactorRequiredAt(*v)
-	}
-	return _u
-}
-
 // ClearSecondFactorRequiredAt clears the value of the "second_factor_required_at" field.
 func (_u *WorkspaceUpdate) ClearSecondFactorRequiredAt() *WorkspaceUpdate {
 	_u.mutation.ClearSecondFactorRequiredAt()
@@ -883,14 +603,6 @@ func (_u *WorkspaceUpdate) ClearSecondFactorRequiredAt() *WorkspaceUpdate {
 // SetMarketingEmailArmedAt sets the "marketing_email_armed_at" field.
 func (_u *WorkspaceUpdate) SetMarketingEmailArmedAt(v time.Time) *WorkspaceUpdate {
 	_u.mutation.SetMarketingEmailArmedAt(v)
-	return _u
-}
-
-// SetNillableMarketingEmailArmedAt sets the "marketing_email_armed_at" field if the given value is not nil.
-func (_u *WorkspaceUpdate) SetNillableMarketingEmailArmedAt(v *time.Time) *WorkspaceUpdate {
-	if v != nil {
-		_u.SetMarketingEmailArmedAt(*v)
-	}
 	return _u
 }
 
@@ -906,14 +618,6 @@ func (_u *WorkspaceUpdate) SetErasedAt(v time.Time) *WorkspaceUpdate {
 	return _u
 }
 
-// SetNillableErasedAt sets the "erased_at" field if the given value is not nil.
-func (_u *WorkspaceUpdate) SetNillableErasedAt(v *time.Time) *WorkspaceUpdate {
-	if v != nil {
-		_u.SetErasedAt(*v)
-	}
-	return _u
-}
-
 // ClearErasedAt clears the value of the "erased_at" field.
 func (_u *WorkspaceUpdate) ClearErasedAt() *WorkspaceUpdate {
 	_u.mutation.ClearErasedAt()
@@ -923,14 +627,6 @@ func (_u *WorkspaceUpdate) ClearErasedAt() *WorkspaceUpdate {
 // SetSuspendedAt sets the "suspended_at" field.
 func (_u *WorkspaceUpdate) SetSuspendedAt(v time.Time) *WorkspaceUpdate {
 	_u.mutation.SetSuspendedAt(v)
-	return _u
-}
-
-// SetNillableSuspendedAt sets the "suspended_at" field if the given value is not nil.
-func (_u *WorkspaceUpdate) SetNillableSuspendedAt(v *time.Time) *WorkspaceUpdate {
-	if v != nil {
-		_u.SetSuspendedAt(*v)
-	}
 	return _u
 }
 
@@ -946,14 +642,6 @@ func (_u *WorkspaceUpdate) SetSuspendedByKind(v suspensionactor.Kind) *Workspace
 	return _u
 }
 
-// SetNillableSuspendedByKind sets the "suspended_by_kind" field if the given value is not nil.
-func (_u *WorkspaceUpdate) SetNillableSuspendedByKind(v *suspensionactor.Kind) *WorkspaceUpdate {
-	if v != nil {
-		_u.SetSuspendedByKind(*v)
-	}
-	return _u
-}
-
 // ClearSuspendedByKind clears the value of the "suspended_by_kind" field.
 func (_u *WorkspaceUpdate) ClearSuspendedByKind() *WorkspaceUpdate {
 	_u.mutation.ClearSuspendedByKind()
@@ -963,14 +651,6 @@ func (_u *WorkspaceUpdate) ClearSuspendedByKind() *WorkspaceUpdate {
 // SetSuspendedByID sets the "suspended_by_id" field.
 func (_u *WorkspaceUpdate) SetSuspendedByID(v string) *WorkspaceUpdate {
 	_u.mutation.SetSuspendedByID(v)
-	return _u
-}
-
-// SetNillableSuspendedByID sets the "suspended_by_id" field if the given value is not nil.
-func (_u *WorkspaceUpdate) SetNillableSuspendedByID(v *string) *WorkspaceUpdate {
-	if v != nil {
-		_u.SetSuspendedByID(*v)
-	}
 	return _u
 }
 
@@ -986,14 +666,6 @@ func (_u *WorkspaceUpdate) SetSuspensionReason(v string) *WorkspaceUpdate {
 	return _u
 }
 
-// SetNillableSuspensionReason sets the "suspension_reason" field if the given value is not nil.
-func (_u *WorkspaceUpdate) SetNillableSuspensionReason(v *string) *WorkspaceUpdate {
-	if v != nil {
-		_u.SetSuspensionReason(*v)
-	}
-	return _u
-}
-
 // ClearSuspensionReason clears the value of the "suspension_reason" field.
 func (_u *WorkspaceUpdate) ClearSuspensionReason() *WorkspaceUpdate {
 	_u.mutation.ClearSuspensionReason()
@@ -1003,14 +675,6 @@ func (_u *WorkspaceUpdate) ClearSuspensionReason() *WorkspaceUpdate {
 // SetClearedAt sets the "cleared_at" field.
 func (_u *WorkspaceUpdate) SetClearedAt(v time.Time) *WorkspaceUpdate {
 	_u.mutation.SetClearedAt(v)
-	return _u
-}
-
-// SetNillableClearedAt sets the "cleared_at" field if the given value is not nil.
-func (_u *WorkspaceUpdate) SetNillableClearedAt(v *time.Time) *WorkspaceUpdate {
-	if v != nil {
-		_u.SetClearedAt(*v)
-	}
 	return _u
 }
 
@@ -1026,25 +690,9 @@ func (_u *WorkspaceUpdate) SetAbuseExempt(v bool) *WorkspaceUpdate {
 	return _u
 }
 
-// SetNillableAbuseExempt sets the "abuse_exempt" field if the given value is not nil.
-func (_u *WorkspaceUpdate) SetNillableAbuseExempt(v *bool) *WorkspaceUpdate {
-	if v != nil {
-		_u.SetAbuseExempt(*v)
-	}
-	return _u
-}
-
 // SetOrganizationID sets the "organization_id" field.
 func (_u *WorkspaceUpdate) SetOrganizationID(v int64) *WorkspaceUpdate {
 	_u.mutation.SetOrganizationID(v)
-	return _u
-}
-
-// SetNillableOrganizationID sets the "organization_id" field if the given value is not nil.
-func (_u *WorkspaceUpdate) SetNillableOrganizationID(v *int64) *WorkspaceUpdate {
-	if v != nil {
-		_u.SetOrganizationID(*v)
-	}
 	return _u
 }
 
@@ -2870,14 +2518,6 @@ func (_u *WorkspaceUpdate) SetStandingID(id int64) *WorkspaceUpdate {
 	return _u
 }
 
-// SetNillableStandingID sets the "standing" edge to the WorkspaceStanding entity by ID if the given value is not nil.
-func (_u *WorkspaceUpdate) SetNillableStandingID(id *int64) *WorkspaceUpdate {
-	if id != nil {
-		_u = _u.SetStandingID(*id)
-	}
-	return _u
-}
-
 // SetStanding sets the "standing" edge to the WorkspaceStanding entity.
 func (_u *WorkspaceUpdate) SetStanding(v *WorkspaceStanding) *WorkspaceUpdate {
 	return _u.SetStandingID(v.ID)
@@ -2886,14 +2526,6 @@ func (_u *WorkspaceUpdate) SetStanding(v *WorkspaceStanding) *WorkspaceUpdate {
 // SetConsentStaterID sets the "consent_stater" edge to the User entity by ID.
 func (_u *WorkspaceUpdate) SetConsentStaterID(id int64) *WorkspaceUpdate {
 	_u.mutation.SetConsentStaterID(id)
-	return _u
-}
-
-// SetNillableConsentStaterID sets the "consent_stater" edge to the User entity by ID if the given value is not nil.
-func (_u *WorkspaceUpdate) SetNillableConsentStaterID(id *int64) *WorkspaceUpdate {
-	if id != nil {
-		_u = _u.SetConsentStaterID(*id)
-	}
 	return _u
 }
 
@@ -11438,14 +11070,6 @@ func (_u *WorkspaceUpdateOne) SetDiscardedAt(v time.Time) *WorkspaceUpdateOne {
 	return _u
 }
 
-// SetNillableDiscardedAt sets the "discarded_at" field if the given value is not nil.
-func (_u *WorkspaceUpdateOne) SetNillableDiscardedAt(v *time.Time) *WorkspaceUpdateOne {
-	if v != nil {
-		_u.SetDiscardedAt(*v)
-	}
-	return _u
-}
-
 // ClearDiscardedAt clears the value of the "discarded_at" field.
 func (_u *WorkspaceUpdateOne) ClearDiscardedAt() *WorkspaceUpdateOne {
 	_u.mutation.ClearDiscardedAt()
@@ -11456,14 +11080,6 @@ func (_u *WorkspaceUpdateOne) ClearDiscardedAt() *WorkspaceUpdateOne {
 func (_u *WorkspaceUpdateOne) SetRevision(v int64) *WorkspaceUpdateOne {
 	_u.mutation.ResetRevision()
 	_u.mutation.SetRevision(v)
-	return _u
-}
-
-// SetNillableRevision sets the "revision" field if the given value is not nil.
-func (_u *WorkspaceUpdateOne) SetNillableRevision(v *int64) *WorkspaceUpdateOne {
-	if v != nil {
-		_u.SetRevision(*v)
-	}
 	return _u
 }
 
@@ -11479,25 +11095,9 @@ func (_u *WorkspaceUpdateOne) SetName(v string) *WorkspaceUpdateOne {
 	return _u
 }
 
-// SetNillableName sets the "name" field if the given value is not nil.
-func (_u *WorkspaceUpdateOne) SetNillableName(v *string) *WorkspaceUpdateOne {
-	if v != nil {
-		_u.SetName(*v)
-	}
-	return _u
-}
-
 // SetCollectKey sets the "collect_key" field.
 func (_u *WorkspaceUpdateOne) SetCollectKey(v string) *WorkspaceUpdateOne {
 	_u.mutation.SetCollectKey(v)
-	return _u
-}
-
-// SetNillableCollectKey sets the "collect_key" field if the given value is not nil.
-func (_u *WorkspaceUpdateOne) SetNillableCollectKey(v *string) *WorkspaceUpdateOne {
-	if v != nil {
-		_u.SetCollectKey(*v)
-	}
 	return _u
 }
 
@@ -11507,25 +11107,9 @@ func (_u *WorkspaceUpdateOne) SetRequireVerifiedAddress(v bool) *WorkspaceUpdate
 	return _u
 }
 
-// SetNillableRequireVerifiedAddress sets the "require_verified_address" field if the given value is not nil.
-func (_u *WorkspaceUpdateOne) SetNillableRequireVerifiedAddress(v *bool) *WorkspaceUpdateOne {
-	if v != nil {
-		_u.SetRequireVerifiedAddress(*v)
-	}
-	return _u
-}
-
 // SetVerifiedAddressRuleHeldBackAt sets the "verified_address_rule_held_back_at" field.
 func (_u *WorkspaceUpdateOne) SetVerifiedAddressRuleHeldBackAt(v time.Time) *WorkspaceUpdateOne {
 	_u.mutation.SetVerifiedAddressRuleHeldBackAt(v)
-	return _u
-}
-
-// SetNillableVerifiedAddressRuleHeldBackAt sets the "verified_address_rule_held_back_at" field if the given value is not nil.
-func (_u *WorkspaceUpdateOne) SetNillableVerifiedAddressRuleHeldBackAt(v *time.Time) *WorkspaceUpdateOne {
-	if v != nil {
-		_u.SetVerifiedAddressRuleHeldBackAt(*v)
-	}
 	return _u
 }
 
@@ -11541,14 +11125,6 @@ func (_u *WorkspaceUpdateOne) SetConsentStatedAt(v time.Time) *WorkspaceUpdateOn
 	return _u
 }
 
-// SetNillableConsentStatedAt sets the "consent_stated_at" field if the given value is not nil.
-func (_u *WorkspaceUpdateOne) SetNillableConsentStatedAt(v *time.Time) *WorkspaceUpdateOne {
-	if v != nil {
-		_u.SetConsentStatedAt(*v)
-	}
-	return _u
-}
-
 // ClearConsentStatedAt clears the value of the "consent_stated_at" field.
 func (_u *WorkspaceUpdateOne) ClearConsentStatedAt() *WorkspaceUpdateOne {
 	_u.mutation.ClearConsentStatedAt()
@@ -11558,14 +11134,6 @@ func (_u *WorkspaceUpdateOne) ClearConsentStatedAt() *WorkspaceUpdateOne {
 // SetConsentStatedBy sets the "consent_stated_by" field.
 func (_u *WorkspaceUpdateOne) SetConsentStatedBy(v int64) *WorkspaceUpdateOne {
 	_u.mutation.SetConsentStatedBy(v)
-	return _u
-}
-
-// SetNillableConsentStatedBy sets the "consent_stated_by" field if the given value is not nil.
-func (_u *WorkspaceUpdateOne) SetNillableConsentStatedBy(v *int64) *WorkspaceUpdateOne {
-	if v != nil {
-		_u.SetConsentStatedBy(*v)
-	}
 	return _u
 }
 
@@ -11581,14 +11149,6 @@ func (_u *WorkspaceUpdateOne) SetConfirmationFromEmail(v emailaddress.Address) *
 	return _u
 }
 
-// SetNillableConfirmationFromEmail sets the "confirmation_from_email" field if the given value is not nil.
-func (_u *WorkspaceUpdateOne) SetNillableConfirmationFromEmail(v *emailaddress.Address) *WorkspaceUpdateOne {
-	if v != nil {
-		_u.SetConfirmationFromEmail(*v)
-	}
-	return _u
-}
-
 // ClearConfirmationFromEmail clears the value of the "confirmation_from_email" field.
 func (_u *WorkspaceUpdateOne) ClearConfirmationFromEmail() *WorkspaceUpdateOne {
 	_u.mutation.ClearConfirmationFromEmail()
@@ -11598,14 +11158,6 @@ func (_u *WorkspaceUpdateOne) ClearConfirmationFromEmail() *WorkspaceUpdateOne {
 // SetConfirmationFromName sets the "confirmation_from_name" field.
 func (_u *WorkspaceUpdateOne) SetConfirmationFromName(v string) *WorkspaceUpdateOne {
 	_u.mutation.SetConfirmationFromName(v)
-	return _u
-}
-
-// SetNillableConfirmationFromName sets the "confirmation_from_name" field if the given value is not nil.
-func (_u *WorkspaceUpdateOne) SetNillableConfirmationFromName(v *string) *WorkspaceUpdateOne {
-	if v != nil {
-		_u.SetConfirmationFromName(*v)
-	}
 	return _u
 }
 
@@ -11621,14 +11173,6 @@ func (_u *WorkspaceUpdateOne) SetConfirmationSubject(v string) *WorkspaceUpdateO
 	return _u
 }
 
-// SetNillableConfirmationSubject sets the "confirmation_subject" field if the given value is not nil.
-func (_u *WorkspaceUpdateOne) SetNillableConfirmationSubject(v *string) *WorkspaceUpdateOne {
-	if v != nil {
-		_u.SetConfirmationSubject(*v)
-	}
-	return _u
-}
-
 // ClearConfirmationSubject clears the value of the "confirmation_subject" field.
 func (_u *WorkspaceUpdateOne) ClearConfirmationSubject() *WorkspaceUpdateOne {
 	_u.mutation.ClearConfirmationSubject()
@@ -11638,14 +11182,6 @@ func (_u *WorkspaceUpdateOne) ClearConfirmationSubject() *WorkspaceUpdateOne {
 // SetConfirmationIntro sets the "confirmation_intro" field.
 func (_u *WorkspaceUpdateOne) SetConfirmationIntro(v string) *WorkspaceUpdateOne {
 	_u.mutation.SetConfirmationIntro(v)
-	return _u
-}
-
-// SetNillableConfirmationIntro sets the "confirmation_intro" field if the given value is not nil.
-func (_u *WorkspaceUpdateOne) SetNillableConfirmationIntro(v *string) *WorkspaceUpdateOne {
-	if v != nil {
-		_u.SetConfirmationIntro(*v)
-	}
 	return _u
 }
 
@@ -11661,14 +11197,6 @@ func (_u *WorkspaceUpdateOne) SetConfirmationButtonLabel(v string) *WorkspaceUpd
 	return _u
 }
 
-// SetNillableConfirmationButtonLabel sets the "confirmation_button_label" field if the given value is not nil.
-func (_u *WorkspaceUpdateOne) SetNillableConfirmationButtonLabel(v *string) *WorkspaceUpdateOne {
-	if v != nil {
-		_u.SetConfirmationButtonLabel(*v)
-	}
-	return _u
-}
-
 // ClearConfirmationButtonLabel clears the value of the "confirmation_button_label" field.
 func (_u *WorkspaceUpdateOne) ClearConfirmationButtonLabel() *WorkspaceUpdateOne {
 	_u.mutation.ClearConfirmationButtonLabel()
@@ -11678,14 +11206,6 @@ func (_u *WorkspaceUpdateOne) ClearConfirmationButtonLabel() *WorkspaceUpdateOne
 // SetConfirmationClosing sets the "confirmation_closing" field.
 func (_u *WorkspaceUpdateOne) SetConfirmationClosing(v string) *WorkspaceUpdateOne {
 	_u.mutation.SetConfirmationClosing(v)
-	return _u
-}
-
-// SetNillableConfirmationClosing sets the "confirmation_closing" field if the given value is not nil.
-func (_u *WorkspaceUpdateOne) SetNillableConfirmationClosing(v *string) *WorkspaceUpdateOne {
-	if v != nil {
-		_u.SetConfirmationClosing(*v)
-	}
 	return _u
 }
 
@@ -11701,14 +11221,6 @@ func (_u *WorkspaceUpdateOne) SetPostalCountry(v string) *WorkspaceUpdateOne {
 	return _u
 }
 
-// SetNillablePostalCountry sets the "postal_country" field if the given value is not nil.
-func (_u *WorkspaceUpdateOne) SetNillablePostalCountry(v *string) *WorkspaceUpdateOne {
-	if v != nil {
-		_u.SetPostalCountry(*v)
-	}
-	return _u
-}
-
 // ClearPostalCountry clears the value of the "postal_country" field.
 func (_u *WorkspaceUpdateOne) ClearPostalCountry() *WorkspaceUpdateOne {
 	_u.mutation.ClearPostalCountry()
@@ -11718,14 +11230,6 @@ func (_u *WorkspaceUpdateOne) ClearPostalCountry() *WorkspaceUpdateOne {
 // SetPostalLine1 sets the "postal_line1" field.
 func (_u *WorkspaceUpdateOne) SetPostalLine1(v string) *WorkspaceUpdateOne {
 	_u.mutation.SetPostalLine1(v)
-	return _u
-}
-
-// SetNillablePostalLine1 sets the "postal_line1" field if the given value is not nil.
-func (_u *WorkspaceUpdateOne) SetNillablePostalLine1(v *string) *WorkspaceUpdateOne {
-	if v != nil {
-		_u.SetPostalLine1(*v)
-	}
 	return _u
 }
 
@@ -11741,14 +11245,6 @@ func (_u *WorkspaceUpdateOne) SetPostalLine2(v string) *WorkspaceUpdateOne {
 	return _u
 }
 
-// SetNillablePostalLine2 sets the "postal_line2" field if the given value is not nil.
-func (_u *WorkspaceUpdateOne) SetNillablePostalLine2(v *string) *WorkspaceUpdateOne {
-	if v != nil {
-		_u.SetPostalLine2(*v)
-	}
-	return _u
-}
-
 // ClearPostalLine2 clears the value of the "postal_line2" field.
 func (_u *WorkspaceUpdateOne) ClearPostalLine2() *WorkspaceUpdateOne {
 	_u.mutation.ClearPostalLine2()
@@ -11758,14 +11254,6 @@ func (_u *WorkspaceUpdateOne) ClearPostalLine2() *WorkspaceUpdateOne {
 // SetPostalLine3 sets the "postal_line3" field.
 func (_u *WorkspaceUpdateOne) SetPostalLine3(v string) *WorkspaceUpdateOne {
 	_u.mutation.SetPostalLine3(v)
-	return _u
-}
-
-// SetNillablePostalLine3 sets the "postal_line3" field if the given value is not nil.
-func (_u *WorkspaceUpdateOne) SetNillablePostalLine3(v *string) *WorkspaceUpdateOne {
-	if v != nil {
-		_u.SetPostalLine3(*v)
-	}
 	return _u
 }
 
@@ -11781,14 +11269,6 @@ func (_u *WorkspaceUpdateOne) SetPostalSublocality(v string) *WorkspaceUpdateOne
 	return _u
 }
 
-// SetNillablePostalSublocality sets the "postal_sublocality" field if the given value is not nil.
-func (_u *WorkspaceUpdateOne) SetNillablePostalSublocality(v *string) *WorkspaceUpdateOne {
-	if v != nil {
-		_u.SetPostalSublocality(*v)
-	}
-	return _u
-}
-
 // ClearPostalSublocality clears the value of the "postal_sublocality" field.
 func (_u *WorkspaceUpdateOne) ClearPostalSublocality() *WorkspaceUpdateOne {
 	_u.mutation.ClearPostalSublocality()
@@ -11798,14 +11278,6 @@ func (_u *WorkspaceUpdateOne) ClearPostalSublocality() *WorkspaceUpdateOne {
 // SetPostalLocality sets the "postal_locality" field.
 func (_u *WorkspaceUpdateOne) SetPostalLocality(v string) *WorkspaceUpdateOne {
 	_u.mutation.SetPostalLocality(v)
-	return _u
-}
-
-// SetNillablePostalLocality sets the "postal_locality" field if the given value is not nil.
-func (_u *WorkspaceUpdateOne) SetNillablePostalLocality(v *string) *WorkspaceUpdateOne {
-	if v != nil {
-		_u.SetPostalLocality(*v)
-	}
 	return _u
 }
 
@@ -11821,14 +11293,6 @@ func (_u *WorkspaceUpdateOne) SetPostalRegion(v string) *WorkspaceUpdateOne {
 	return _u
 }
 
-// SetNillablePostalRegion sets the "postal_region" field if the given value is not nil.
-func (_u *WorkspaceUpdateOne) SetNillablePostalRegion(v *string) *WorkspaceUpdateOne {
-	if v != nil {
-		_u.SetPostalRegion(*v)
-	}
-	return _u
-}
-
 // ClearPostalRegion clears the value of the "postal_region" field.
 func (_u *WorkspaceUpdateOne) ClearPostalRegion() *WorkspaceUpdateOne {
 	_u.mutation.ClearPostalRegion()
@@ -11838,14 +11302,6 @@ func (_u *WorkspaceUpdateOne) ClearPostalRegion() *WorkspaceUpdateOne {
 // SetPostalPostalCode sets the "postal_postal_code" field.
 func (_u *WorkspaceUpdateOne) SetPostalPostalCode(v string) *WorkspaceUpdateOne {
 	_u.mutation.SetPostalPostalCode(v)
-	return _u
-}
-
-// SetNillablePostalPostalCode sets the "postal_postal_code" field if the given value is not nil.
-func (_u *WorkspaceUpdateOne) SetNillablePostalPostalCode(v *string) *WorkspaceUpdateOne {
-	if v != nil {
-		_u.SetPostalPostalCode(*v)
-	}
 	return _u
 }
 
@@ -11859,14 +11315,6 @@ func (_u *WorkspaceUpdateOne) ClearPostalPostalCode() *WorkspaceUpdateOne {
 func (_u *WorkspaceUpdateOne) SetRetentionDays(v int) *WorkspaceUpdateOne {
 	_u.mutation.ResetRetentionDays()
 	_u.mutation.SetRetentionDays(v)
-	return _u
-}
-
-// SetNillableRetentionDays sets the "retention_days" field if the given value is not nil.
-func (_u *WorkspaceUpdateOne) SetNillableRetentionDays(v *int) *WorkspaceUpdateOne {
-	if v != nil {
-		_u.SetRetentionDays(*v)
-	}
 	return _u
 }
 
@@ -11888,14 +11336,6 @@ func (_u *WorkspaceUpdateOne) SetTimezone(v string) *WorkspaceUpdateOne {
 	return _u
 }
 
-// SetNillableTimezone sets the "timezone" field if the given value is not nil.
-func (_u *WorkspaceUpdateOne) SetNillableTimezone(v *string) *WorkspaceUpdateOne {
-	if v != nil {
-		_u.SetTimezone(*v)
-	}
-	return _u
-}
-
 // ClearTimezone clears the value of the "timezone" field.
 func (_u *WorkspaceUpdateOne) ClearTimezone() *WorkspaceUpdateOne {
 	_u.mutation.ClearTimezone()
@@ -11905,14 +11345,6 @@ func (_u *WorkspaceUpdateOne) ClearTimezone() *WorkspaceUpdateOne {
 // SetEngagementTrackingDefault sets the "engagement_tracking_default" field.
 func (_u *WorkspaceUpdateOne) SetEngagementTrackingDefault(v trackingdecision.Decision) *WorkspaceUpdateOne {
 	_u.mutation.SetEngagementTrackingDefault(v)
-	return _u
-}
-
-// SetNillableEngagementTrackingDefault sets the "engagement_tracking_default" field if the given value is not nil.
-func (_u *WorkspaceUpdateOne) SetNillableEngagementTrackingDefault(v *trackingdecision.Decision) *WorkspaceUpdateOne {
-	if v != nil {
-		_u.SetEngagementTrackingDefault(*v)
-	}
 	return _u
 }
 
@@ -11940,14 +11372,6 @@ func (_u *WorkspaceUpdateOne) SetReportingCurrency(v string) *WorkspaceUpdateOne
 	return _u
 }
 
-// SetNillableReportingCurrency sets the "reporting_currency" field if the given value is not nil.
-func (_u *WorkspaceUpdateOne) SetNillableReportingCurrency(v *string) *WorkspaceUpdateOne {
-	if v != nil {
-		_u.SetReportingCurrency(*v)
-	}
-	return _u
-}
-
 // ClearReportingCurrency clears the value of the "reporting_currency" field.
 func (_u *WorkspaceUpdateOne) ClearReportingCurrency() *WorkspaceUpdateOne {
 	_u.mutation.ClearReportingCurrency()
@@ -11961,14 +11385,6 @@ func (_u *WorkspaceUpdateOne) SetAttributionWindowDays(v int) *WorkspaceUpdateOn
 	return _u
 }
 
-// SetNillableAttributionWindowDays sets the "attribution_window_days" field if the given value is not nil.
-func (_u *WorkspaceUpdateOne) SetNillableAttributionWindowDays(v *int) *WorkspaceUpdateOne {
-	if v != nil {
-		_u.SetAttributionWindowDays(*v)
-	}
-	return _u
-}
-
 // AddAttributionWindowDays adds value to the "attribution_window_days" field.
 func (_u *WorkspaceUpdateOne) AddAttributionWindowDays(v int) *WorkspaceUpdateOne {
 	_u.mutation.AddAttributionWindowDays(v)
@@ -11979,14 +11395,6 @@ func (_u *WorkspaceUpdateOne) AddAttributionWindowDays(v int) *WorkspaceUpdateOn
 func (_u *WorkspaceUpdateOne) SetAdWindowDays(v int) *WorkspaceUpdateOne {
 	_u.mutation.ResetAdWindowDays()
 	_u.mutation.SetAdWindowDays(v)
-	return _u
-}
-
-// SetNillableAdWindowDays sets the "ad_window_days" field if the given value is not nil.
-func (_u *WorkspaceUpdateOne) SetNillableAdWindowDays(v *int) *WorkspaceUpdateOne {
-	if v != nil {
-		_u.SetAdWindowDays(*v)
-	}
 	return _u
 }
 
@@ -12009,14 +11417,6 @@ func (_u *WorkspaceUpdateOne) SetSendCap(v int) *WorkspaceUpdateOne {
 	return _u
 }
 
-// SetNillableSendCap sets the "send_cap" field if the given value is not nil.
-func (_u *WorkspaceUpdateOne) SetNillableSendCap(v *int) *WorkspaceUpdateOne {
-	if v != nil {
-		_u.SetSendCap(*v)
-	}
-	return _u
-}
-
 // AddSendCap adds value to the "send_cap" field.
 func (_u *WorkspaceUpdateOne) AddSendCap(v int) *WorkspaceUpdateOne {
 	_u.mutation.AddSendCap(v)
@@ -12035,25 +11435,9 @@ func (_u *WorkspaceUpdateOne) SetDomainJoinEnabled(v bool) *WorkspaceUpdateOne {
 	return _u
 }
 
-// SetNillableDomainJoinEnabled sets the "domain_join_enabled" field if the given value is not nil.
-func (_u *WorkspaceUpdateOne) SetNillableDomainJoinEnabled(v *bool) *WorkspaceUpdateOne {
-	if v != nil {
-		_u.SetDomainJoinEnabled(*v)
-	}
-	return _u
-}
-
 // SetDomainJoinOpenerID sets the "domain_join_opener_id" field.
 func (_u *WorkspaceUpdateOne) SetDomainJoinOpenerID(v int64) *WorkspaceUpdateOne {
 	_u.mutation.SetDomainJoinOpenerID(v)
-	return _u
-}
-
-// SetNillableDomainJoinOpenerID sets the "domain_join_opener_id" field if the given value is not nil.
-func (_u *WorkspaceUpdateOne) SetNillableDomainJoinOpenerID(v *int64) *WorkspaceUpdateOne {
-	if v != nil {
-		_u.SetDomainJoinOpenerID(*v)
-	}
 	return _u
 }
 
@@ -12069,39 +11453,15 @@ func (_u *WorkspaceUpdateOne) SetDomainJoinNotify(v bool) *WorkspaceUpdateOne {
 	return _u
 }
 
-// SetNillableDomainJoinNotify sets the "domain_join_notify" field if the given value is not nil.
-func (_u *WorkspaceUpdateOne) SetNillableDomainJoinNotify(v *bool) *WorkspaceUpdateOne {
-	if v != nil {
-		_u.SetDomainJoinNotify(*v)
-	}
-	return _u
-}
-
 // SetRequireTrackerConsent sets the "require_tracker_consent" field.
 func (_u *WorkspaceUpdateOne) SetRequireTrackerConsent(v bool) *WorkspaceUpdateOne {
 	_u.mutation.SetRequireTrackerConsent(v)
 	return _u
 }
 
-// SetNillableRequireTrackerConsent sets the "require_tracker_consent" field if the given value is not nil.
-func (_u *WorkspaceUpdateOne) SetNillableRequireTrackerConsent(v *bool) *WorkspaceUpdateOne {
-	if v != nil {
-		_u.SetRequireTrackerConsent(*v)
-	}
-	return _u
-}
-
 // SetLinkIdentityEnabled sets the "link_identity_enabled" field.
 func (_u *WorkspaceUpdateOne) SetLinkIdentityEnabled(v bool) *WorkspaceUpdateOne {
 	_u.mutation.SetLinkIdentityEnabled(v)
-	return _u
-}
-
-// SetNillableLinkIdentityEnabled sets the "link_identity_enabled" field if the given value is not nil.
-func (_u *WorkspaceUpdateOne) SetNillableLinkIdentityEnabled(v *bool) *WorkspaceUpdateOne {
-	if v != nil {
-		_u.SetLinkIdentityEnabled(*v)
-	}
 	return _u
 }
 
@@ -12135,14 +11495,6 @@ func (_u *WorkspaceUpdateOne) SetSecondFactorRequiredAt(v time.Time) *WorkspaceU
 	return _u
 }
 
-// SetNillableSecondFactorRequiredAt sets the "second_factor_required_at" field if the given value is not nil.
-func (_u *WorkspaceUpdateOne) SetNillableSecondFactorRequiredAt(v *time.Time) *WorkspaceUpdateOne {
-	if v != nil {
-		_u.SetSecondFactorRequiredAt(*v)
-	}
-	return _u
-}
-
 // ClearSecondFactorRequiredAt clears the value of the "second_factor_required_at" field.
 func (_u *WorkspaceUpdateOne) ClearSecondFactorRequiredAt() *WorkspaceUpdateOne {
 	_u.mutation.ClearSecondFactorRequiredAt()
@@ -12152,14 +11504,6 @@ func (_u *WorkspaceUpdateOne) ClearSecondFactorRequiredAt() *WorkspaceUpdateOne 
 // SetMarketingEmailArmedAt sets the "marketing_email_armed_at" field.
 func (_u *WorkspaceUpdateOne) SetMarketingEmailArmedAt(v time.Time) *WorkspaceUpdateOne {
 	_u.mutation.SetMarketingEmailArmedAt(v)
-	return _u
-}
-
-// SetNillableMarketingEmailArmedAt sets the "marketing_email_armed_at" field if the given value is not nil.
-func (_u *WorkspaceUpdateOne) SetNillableMarketingEmailArmedAt(v *time.Time) *WorkspaceUpdateOne {
-	if v != nil {
-		_u.SetMarketingEmailArmedAt(*v)
-	}
 	return _u
 }
 
@@ -12175,14 +11519,6 @@ func (_u *WorkspaceUpdateOne) SetErasedAt(v time.Time) *WorkspaceUpdateOne {
 	return _u
 }
 
-// SetNillableErasedAt sets the "erased_at" field if the given value is not nil.
-func (_u *WorkspaceUpdateOne) SetNillableErasedAt(v *time.Time) *WorkspaceUpdateOne {
-	if v != nil {
-		_u.SetErasedAt(*v)
-	}
-	return _u
-}
-
 // ClearErasedAt clears the value of the "erased_at" field.
 func (_u *WorkspaceUpdateOne) ClearErasedAt() *WorkspaceUpdateOne {
 	_u.mutation.ClearErasedAt()
@@ -12192,14 +11528,6 @@ func (_u *WorkspaceUpdateOne) ClearErasedAt() *WorkspaceUpdateOne {
 // SetSuspendedAt sets the "suspended_at" field.
 func (_u *WorkspaceUpdateOne) SetSuspendedAt(v time.Time) *WorkspaceUpdateOne {
 	_u.mutation.SetSuspendedAt(v)
-	return _u
-}
-
-// SetNillableSuspendedAt sets the "suspended_at" field if the given value is not nil.
-func (_u *WorkspaceUpdateOne) SetNillableSuspendedAt(v *time.Time) *WorkspaceUpdateOne {
-	if v != nil {
-		_u.SetSuspendedAt(*v)
-	}
 	return _u
 }
 
@@ -12215,14 +11543,6 @@ func (_u *WorkspaceUpdateOne) SetSuspendedByKind(v suspensionactor.Kind) *Worksp
 	return _u
 }
 
-// SetNillableSuspendedByKind sets the "suspended_by_kind" field if the given value is not nil.
-func (_u *WorkspaceUpdateOne) SetNillableSuspendedByKind(v *suspensionactor.Kind) *WorkspaceUpdateOne {
-	if v != nil {
-		_u.SetSuspendedByKind(*v)
-	}
-	return _u
-}
-
 // ClearSuspendedByKind clears the value of the "suspended_by_kind" field.
 func (_u *WorkspaceUpdateOne) ClearSuspendedByKind() *WorkspaceUpdateOne {
 	_u.mutation.ClearSuspendedByKind()
@@ -12232,14 +11552,6 @@ func (_u *WorkspaceUpdateOne) ClearSuspendedByKind() *WorkspaceUpdateOne {
 // SetSuspendedByID sets the "suspended_by_id" field.
 func (_u *WorkspaceUpdateOne) SetSuspendedByID(v string) *WorkspaceUpdateOne {
 	_u.mutation.SetSuspendedByID(v)
-	return _u
-}
-
-// SetNillableSuspendedByID sets the "suspended_by_id" field if the given value is not nil.
-func (_u *WorkspaceUpdateOne) SetNillableSuspendedByID(v *string) *WorkspaceUpdateOne {
-	if v != nil {
-		_u.SetSuspendedByID(*v)
-	}
 	return _u
 }
 
@@ -12255,14 +11567,6 @@ func (_u *WorkspaceUpdateOne) SetSuspensionReason(v string) *WorkspaceUpdateOne 
 	return _u
 }
 
-// SetNillableSuspensionReason sets the "suspension_reason" field if the given value is not nil.
-func (_u *WorkspaceUpdateOne) SetNillableSuspensionReason(v *string) *WorkspaceUpdateOne {
-	if v != nil {
-		_u.SetSuspensionReason(*v)
-	}
-	return _u
-}
-
 // ClearSuspensionReason clears the value of the "suspension_reason" field.
 func (_u *WorkspaceUpdateOne) ClearSuspensionReason() *WorkspaceUpdateOne {
 	_u.mutation.ClearSuspensionReason()
@@ -12272,14 +11576,6 @@ func (_u *WorkspaceUpdateOne) ClearSuspensionReason() *WorkspaceUpdateOne {
 // SetClearedAt sets the "cleared_at" field.
 func (_u *WorkspaceUpdateOne) SetClearedAt(v time.Time) *WorkspaceUpdateOne {
 	_u.mutation.SetClearedAt(v)
-	return _u
-}
-
-// SetNillableClearedAt sets the "cleared_at" field if the given value is not nil.
-func (_u *WorkspaceUpdateOne) SetNillableClearedAt(v *time.Time) *WorkspaceUpdateOne {
-	if v != nil {
-		_u.SetClearedAt(*v)
-	}
 	return _u
 }
 
@@ -12295,25 +11591,9 @@ func (_u *WorkspaceUpdateOne) SetAbuseExempt(v bool) *WorkspaceUpdateOne {
 	return _u
 }
 
-// SetNillableAbuseExempt sets the "abuse_exempt" field if the given value is not nil.
-func (_u *WorkspaceUpdateOne) SetNillableAbuseExempt(v *bool) *WorkspaceUpdateOne {
-	if v != nil {
-		_u.SetAbuseExempt(*v)
-	}
-	return _u
-}
-
 // SetOrganizationID sets the "organization_id" field.
 func (_u *WorkspaceUpdateOne) SetOrganizationID(v int64) *WorkspaceUpdateOne {
 	_u.mutation.SetOrganizationID(v)
-	return _u
-}
-
-// SetNillableOrganizationID sets the "organization_id" field if the given value is not nil.
-func (_u *WorkspaceUpdateOne) SetNillableOrganizationID(v *int64) *WorkspaceUpdateOne {
-	if v != nil {
-		_u.SetOrganizationID(*v)
-	}
 	return _u
 }
 
@@ -14139,14 +13419,6 @@ func (_u *WorkspaceUpdateOne) SetStandingID(id int64) *WorkspaceUpdateOne {
 	return _u
 }
 
-// SetNillableStandingID sets the "standing" edge to the WorkspaceStanding entity by ID if the given value is not nil.
-func (_u *WorkspaceUpdateOne) SetNillableStandingID(id *int64) *WorkspaceUpdateOne {
-	if id != nil {
-		_u = _u.SetStandingID(*id)
-	}
-	return _u
-}
-
 // SetStanding sets the "standing" edge to the WorkspaceStanding entity.
 func (_u *WorkspaceUpdateOne) SetStanding(v *WorkspaceStanding) *WorkspaceUpdateOne {
 	return _u.SetStandingID(v.ID)
@@ -14155,14 +13427,6 @@ func (_u *WorkspaceUpdateOne) SetStanding(v *WorkspaceStanding) *WorkspaceUpdate
 // SetConsentStaterID sets the "consent_stater" edge to the User entity by ID.
 func (_u *WorkspaceUpdateOne) SetConsentStaterID(id int64) *WorkspaceUpdateOne {
 	_u.mutation.SetConsentStaterID(id)
-	return _u
-}
-
-// SetNillableConsentStaterID sets the "consent_stater" edge to the User entity by ID if the given value is not nil.
-func (_u *WorkspaceUpdateOne) SetNillableConsentStaterID(id *int64) *WorkspaceUpdateOne {
-	if id != nil {
-		_u = _u.SetConsentStaterID(*id)
-	}
 	return _u
 }
 

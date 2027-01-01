@@ -47,14 +47,6 @@ func (_u *BroadcastVariantUpdate) SetWonAt(v time.Time) *BroadcastVariantUpdate 
 	return _u
 }
 
-// SetNillableWonAt sets the "won_at" field if the given value is not nil.
-func (_u *BroadcastVariantUpdate) SetNillableWonAt(v *time.Time) *BroadcastVariantUpdate {
-	if v != nil {
-		_u.SetWonAt(*v)
-	}
-	return _u
-}
-
 // ClearWonAt clears the value of the "won_at" field.
 func (_u *BroadcastVariantUpdate) ClearWonAt() *BroadcastVariantUpdate {
 	_u.mutation.ClearWonAt()
@@ -67,14 +59,6 @@ func (_u *BroadcastVariantUpdate) SetSubject(v string) *BroadcastVariantUpdate {
 	return _u
 }
 
-// SetNillableSubject sets the "subject" field if the given value is not nil.
-func (_u *BroadcastVariantUpdate) SetNillableSubject(v *string) *BroadcastVariantUpdate {
-	if v != nil {
-		_u.SetSubject(*v)
-	}
-	return _u
-}
-
 // ClearSubject clears the value of the "subject" field.
 func (_u *BroadcastVariantUpdate) ClearSubject() *BroadcastVariantUpdate {
 	_u.mutation.ClearSubject()
@@ -84,14 +68,6 @@ func (_u *BroadcastVariantUpdate) ClearSubject() *BroadcastVariantUpdate {
 // SetPreviewText sets the "preview_text" field.
 func (_u *BroadcastVariantUpdate) SetPreviewText(v string) *BroadcastVariantUpdate {
 	_u.mutation.SetPreviewText(v)
-	return _u
-}
-
-// SetNillablePreviewText sets the "preview_text" field if the given value is not nil.
-func (_u *BroadcastVariantUpdate) SetNillablePreviewText(v *string) *BroadcastVariantUpdate {
-	if v != nil {
-		_u.SetPreviewText(*v)
-	}
 	return _u
 }
 
@@ -119,14 +95,6 @@ func (_u *BroadcastVariantUpdate) SetFromName(v string) *BroadcastVariantUpdate 
 	return _u
 }
 
-// SetNillableFromName sets the "from_name" field if the given value is not nil.
-func (_u *BroadcastVariantUpdate) SetNillableFromName(v *string) *BroadcastVariantUpdate {
-	if v != nil {
-		_u.SetFromName(*v)
-	}
-	return _u
-}
-
 // ClearFromName clears the value of the "from_name" field.
 func (_u *BroadcastVariantUpdate) ClearFromName() *BroadcastVariantUpdate {
 	_u.mutation.ClearFromName()
@@ -136,14 +104,6 @@ func (_u *BroadcastVariantUpdate) ClearFromName() *BroadcastVariantUpdate {
 // SetBody sets the "body" field.
 func (_u *BroadcastVariantUpdate) SetBody(v string) *BroadcastVariantUpdate {
 	_u.mutation.SetBody(v)
-	return _u
-}
-
-// SetNillableBody sets the "body" field if the given value is not nil.
-func (_u *BroadcastVariantUpdate) SetNillableBody(v *string) *BroadcastVariantUpdate {
-	if v != nil {
-		_u.SetBody(*v)
-	}
 	return _u
 }
 
@@ -177,14 +137,6 @@ func (_u *BroadcastVariantUpdate) SetText(v string) *BroadcastVariantUpdate {
 	return _u
 }
 
-// SetNillableText sets the "text" field if the given value is not nil.
-func (_u *BroadcastVariantUpdate) SetNillableText(v *string) *BroadcastVariantUpdate {
-	if v != nil {
-		_u.SetText(*v)
-	}
-	return _u
-}
-
 // ClearText clears the value of the "text" field.
 func (_u *BroadcastVariantUpdate) ClearText() *BroadcastVariantUpdate {
 	_u.mutation.ClearText()
@@ -194,14 +146,6 @@ func (_u *BroadcastVariantUpdate) ClearText() *BroadcastVariantUpdate {
 // SetImageURL sets the "image_url" field.
 func (_u *BroadcastVariantUpdate) SetImageURL(v string) *BroadcastVariantUpdate {
 	_u.mutation.SetImageURL(v)
-	return _u
-}
-
-// SetNillableImageURL sets the "image_url" field if the given value is not nil.
-func (_u *BroadcastVariantUpdate) SetNillableImageURL(v *string) *BroadcastVariantUpdate {
-	if v != nil {
-		_u.SetImageURL(*v)
-	}
 	return _u
 }
 
@@ -235,25 +179,9 @@ func (_u *BroadcastVariantUpdate) SetLinkPreview(v bool) *BroadcastVariantUpdate
 	return _u
 }
 
-// SetNillableLinkPreview sets the "link_preview" field if the given value is not nil.
-func (_u *BroadcastVariantUpdate) SetNillableLinkPreview(v *bool) *BroadcastVariantUpdate {
-	if v != nil {
-		_u.SetLinkPreview(*v)
-	}
-	return _u
-}
-
 // SetUnsubscribeButton sets the "unsubscribe_button" field.
 func (_u *BroadcastVariantUpdate) SetUnsubscribeButton(v string) *BroadcastVariantUpdate {
 	_u.mutation.SetUnsubscribeButton(v)
-	return _u
-}
-
-// SetNillableUnsubscribeButton sets the "unsubscribe_button" field if the given value is not nil.
-func (_u *BroadcastVariantUpdate) SetNillableUnsubscribeButton(v *string) *BroadcastVariantUpdate {
-	if v != nil {
-		_u.SetUnsubscribeButton(*v)
-	}
 	return _u
 }
 
@@ -266,14 +194,6 @@ func (_u *BroadcastVariantUpdate) ClearUnsubscribeButton() *BroadcastVariantUpda
 // SetLinkTracking sets the "link_tracking" field.
 func (_u *BroadcastVariantUpdate) SetLinkTracking(v bool) *BroadcastVariantUpdate {
 	_u.mutation.SetLinkTracking(v)
-	return _u
-}
-
-// SetNillableLinkTracking sets the "link_tracking" field if the given value is not nil.
-func (_u *BroadcastVariantUpdate) SetNillableLinkTracking(v *bool) *BroadcastVariantUpdate {
-	if v != nil {
-		_u.SetLinkTracking(*v)
-	}
 	return _u
 }
 
@@ -565,14 +485,6 @@ func (_u *BroadcastVariantUpdateOne) SetWonAt(v time.Time) *BroadcastVariantUpda
 	return _u
 }
 
-// SetNillableWonAt sets the "won_at" field if the given value is not nil.
-func (_u *BroadcastVariantUpdateOne) SetNillableWonAt(v *time.Time) *BroadcastVariantUpdateOne {
-	if v != nil {
-		_u.SetWonAt(*v)
-	}
-	return _u
-}
-
 // ClearWonAt clears the value of the "won_at" field.
 func (_u *BroadcastVariantUpdateOne) ClearWonAt() *BroadcastVariantUpdateOne {
 	_u.mutation.ClearWonAt()
@@ -585,14 +497,6 @@ func (_u *BroadcastVariantUpdateOne) SetSubject(v string) *BroadcastVariantUpdat
 	return _u
 }
 
-// SetNillableSubject sets the "subject" field if the given value is not nil.
-func (_u *BroadcastVariantUpdateOne) SetNillableSubject(v *string) *BroadcastVariantUpdateOne {
-	if v != nil {
-		_u.SetSubject(*v)
-	}
-	return _u
-}
-
 // ClearSubject clears the value of the "subject" field.
 func (_u *BroadcastVariantUpdateOne) ClearSubject() *BroadcastVariantUpdateOne {
 	_u.mutation.ClearSubject()
@@ -602,14 +506,6 @@ func (_u *BroadcastVariantUpdateOne) ClearSubject() *BroadcastVariantUpdateOne {
 // SetPreviewText sets the "preview_text" field.
 func (_u *BroadcastVariantUpdateOne) SetPreviewText(v string) *BroadcastVariantUpdateOne {
 	_u.mutation.SetPreviewText(v)
-	return _u
-}
-
-// SetNillablePreviewText sets the "preview_text" field if the given value is not nil.
-func (_u *BroadcastVariantUpdateOne) SetNillablePreviewText(v *string) *BroadcastVariantUpdateOne {
-	if v != nil {
-		_u.SetPreviewText(*v)
-	}
 	return _u
 }
 
@@ -637,14 +533,6 @@ func (_u *BroadcastVariantUpdateOne) SetFromName(v string) *BroadcastVariantUpda
 	return _u
 }
 
-// SetNillableFromName sets the "from_name" field if the given value is not nil.
-func (_u *BroadcastVariantUpdateOne) SetNillableFromName(v *string) *BroadcastVariantUpdateOne {
-	if v != nil {
-		_u.SetFromName(*v)
-	}
-	return _u
-}
-
 // ClearFromName clears the value of the "from_name" field.
 func (_u *BroadcastVariantUpdateOne) ClearFromName() *BroadcastVariantUpdateOne {
 	_u.mutation.ClearFromName()
@@ -654,14 +542,6 @@ func (_u *BroadcastVariantUpdateOne) ClearFromName() *BroadcastVariantUpdateOne 
 // SetBody sets the "body" field.
 func (_u *BroadcastVariantUpdateOne) SetBody(v string) *BroadcastVariantUpdateOne {
 	_u.mutation.SetBody(v)
-	return _u
-}
-
-// SetNillableBody sets the "body" field if the given value is not nil.
-func (_u *BroadcastVariantUpdateOne) SetNillableBody(v *string) *BroadcastVariantUpdateOne {
-	if v != nil {
-		_u.SetBody(*v)
-	}
 	return _u
 }
 
@@ -695,14 +575,6 @@ func (_u *BroadcastVariantUpdateOne) SetText(v string) *BroadcastVariantUpdateOn
 	return _u
 }
 
-// SetNillableText sets the "text" field if the given value is not nil.
-func (_u *BroadcastVariantUpdateOne) SetNillableText(v *string) *BroadcastVariantUpdateOne {
-	if v != nil {
-		_u.SetText(*v)
-	}
-	return _u
-}
-
 // ClearText clears the value of the "text" field.
 func (_u *BroadcastVariantUpdateOne) ClearText() *BroadcastVariantUpdateOne {
 	_u.mutation.ClearText()
@@ -712,14 +584,6 @@ func (_u *BroadcastVariantUpdateOne) ClearText() *BroadcastVariantUpdateOne {
 // SetImageURL sets the "image_url" field.
 func (_u *BroadcastVariantUpdateOne) SetImageURL(v string) *BroadcastVariantUpdateOne {
 	_u.mutation.SetImageURL(v)
-	return _u
-}
-
-// SetNillableImageURL sets the "image_url" field if the given value is not nil.
-func (_u *BroadcastVariantUpdateOne) SetNillableImageURL(v *string) *BroadcastVariantUpdateOne {
-	if v != nil {
-		_u.SetImageURL(*v)
-	}
 	return _u
 }
 
@@ -753,25 +617,9 @@ func (_u *BroadcastVariantUpdateOne) SetLinkPreview(v bool) *BroadcastVariantUpd
 	return _u
 }
 
-// SetNillableLinkPreview sets the "link_preview" field if the given value is not nil.
-func (_u *BroadcastVariantUpdateOne) SetNillableLinkPreview(v *bool) *BroadcastVariantUpdateOne {
-	if v != nil {
-		_u.SetLinkPreview(*v)
-	}
-	return _u
-}
-
 // SetUnsubscribeButton sets the "unsubscribe_button" field.
 func (_u *BroadcastVariantUpdateOne) SetUnsubscribeButton(v string) *BroadcastVariantUpdateOne {
 	_u.mutation.SetUnsubscribeButton(v)
-	return _u
-}
-
-// SetNillableUnsubscribeButton sets the "unsubscribe_button" field if the given value is not nil.
-func (_u *BroadcastVariantUpdateOne) SetNillableUnsubscribeButton(v *string) *BroadcastVariantUpdateOne {
-	if v != nil {
-		_u.SetUnsubscribeButton(*v)
-	}
 	return _u
 }
 
@@ -784,14 +632,6 @@ func (_u *BroadcastVariantUpdateOne) ClearUnsubscribeButton() *BroadcastVariantU
 // SetLinkTracking sets the "link_tracking" field.
 func (_u *BroadcastVariantUpdateOne) SetLinkTracking(v bool) *BroadcastVariantUpdateOne {
 	_u.mutation.SetLinkTracking(v)
-	return _u
-}
-
-// SetNillableLinkTracking sets the "link_tracking" field if the given value is not nil.
-func (_u *BroadcastVariantUpdateOne) SetNillableLinkTracking(v *bool) *BroadcastVariantUpdateOne {
-	if v != nil {
-		_u.SetLinkTracking(*v)
-	}
 	return _u
 }
 

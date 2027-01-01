@@ -42,25 +42,9 @@ func (_u *ConnectionSyncRunUpdate) SetRunState(v syncrun.State) *ConnectionSyncR
 	return _u
 }
 
-// SetNillableRunState sets the "run_state" field if the given value is not nil.
-func (_u *ConnectionSyncRunUpdate) SetNillableRunState(v *syncrun.State) *ConnectionSyncRunUpdate {
-	if v != nil {
-		_u.SetRunState(*v)
-	}
-	return _u
-}
-
 // SetErrorCode sets the "error_code" field.
 func (_u *ConnectionSyncRunUpdate) SetErrorCode(v syncrun.ErrorCode) *ConnectionSyncRunUpdate {
 	_u.mutation.SetErrorCode(v)
-	return _u
-}
-
-// SetNillableErrorCode sets the "error_code" field if the given value is not nil.
-func (_u *ConnectionSyncRunUpdate) SetNillableErrorCode(v *syncrun.ErrorCode) *ConnectionSyncRunUpdate {
-	if v != nil {
-		_u.SetErrorCode(*v)
-	}
 	return _u
 }
 
@@ -77,14 +61,6 @@ func (_u *ConnectionSyncRunUpdate) SetCreated(v int64) *ConnectionSyncRunUpdate 
 	return _u
 }
 
-// SetNillableCreated sets the "created" field if the given value is not nil.
-func (_u *ConnectionSyncRunUpdate) SetNillableCreated(v *int64) *ConnectionSyncRunUpdate {
-	if v != nil {
-		_u.SetCreated(*v)
-	}
-	return _u
-}
-
 // AddCreated adds value to the "created" field.
 func (_u *ConnectionSyncRunUpdate) AddCreated(v int64) *ConnectionSyncRunUpdate {
 	_u.mutation.AddCreated(v)
@@ -95,14 +71,6 @@ func (_u *ConnectionSyncRunUpdate) AddCreated(v int64) *ConnectionSyncRunUpdate 
 func (_u *ConnectionSyncRunUpdate) SetUpdated(v int64) *ConnectionSyncRunUpdate {
 	_u.mutation.ResetUpdated()
 	_u.mutation.SetUpdated(v)
-	return _u
-}
-
-// SetNillableUpdated sets the "updated" field if the given value is not nil.
-func (_u *ConnectionSyncRunUpdate) SetNillableUpdated(v *int64) *ConnectionSyncRunUpdate {
-	if v != nil {
-		_u.SetUpdated(*v)
-	}
 	return _u
 }
 
@@ -119,14 +87,6 @@ func (_u *ConnectionSyncRunUpdate) SetSkipped(v int64) *ConnectionSyncRunUpdate 
 	return _u
 }
 
-// SetNillableSkipped sets the "skipped" field if the given value is not nil.
-func (_u *ConnectionSyncRunUpdate) SetNillableSkipped(v *int64) *ConnectionSyncRunUpdate {
-	if v != nil {
-		_u.SetSkipped(*v)
-	}
-	return _u
-}
-
 // AddSkipped adds value to the "skipped" field.
 func (_u *ConnectionSyncRunUpdate) AddSkipped(v int64) *ConnectionSyncRunUpdate {
 	_u.mutation.AddSkipped(v)
@@ -137,14 +97,6 @@ func (_u *ConnectionSyncRunUpdate) AddSkipped(v int64) *ConnectionSyncRunUpdate 
 func (_u *ConnectionSyncRunUpdate) SetProcessed(v int64) *ConnectionSyncRunUpdate {
 	_u.mutation.ResetProcessed()
 	_u.mutation.SetProcessed(v)
-	return _u
-}
-
-// SetNillableProcessed sets the "processed" field if the given value is not nil.
-func (_u *ConnectionSyncRunUpdate) SetNillableProcessed(v *int64) *ConnectionSyncRunUpdate {
-	if v != nil {
-		_u.SetProcessed(*v)
-	}
 	return _u
 }
 
@@ -160,14 +112,6 @@ func (_u *ConnectionSyncRunUpdate) SetSkippedRecordID(v string) *ConnectionSyncR
 	return _u
 }
 
-// SetNillableSkippedRecordID sets the "skipped_record_id" field if the given value is not nil.
-func (_u *ConnectionSyncRunUpdate) SetNillableSkippedRecordID(v *string) *ConnectionSyncRunUpdate {
-	if v != nil {
-		_u.SetSkippedRecordID(*v)
-	}
-	return _u
-}
-
 // ClearSkippedRecordID clears the value of the "skipped_record_id" field.
 func (_u *ConnectionSyncRunUpdate) ClearSkippedRecordID() *ConnectionSyncRunUpdate {
 	_u.mutation.ClearSkippedRecordID()
@@ -180,14 +124,6 @@ func (_u *ConnectionSyncRunUpdate) SetSkipReason(v syncrun.SkipReason) *Connecti
 	return _u
 }
 
-// SetNillableSkipReason sets the "skip_reason" field if the given value is not nil.
-func (_u *ConnectionSyncRunUpdate) SetNillableSkipReason(v *syncrun.SkipReason) *ConnectionSyncRunUpdate {
-	if v != nil {
-		_u.SetSkipReason(*v)
-	}
-	return _u
-}
-
 // ClearSkipReason clears the value of the "skip_reason" field.
 func (_u *ConnectionSyncRunUpdate) ClearSkipReason() *ConnectionSyncRunUpdate {
 	_u.mutation.ClearSkipReason()
@@ -197,14 +133,6 @@ func (_u *ConnectionSyncRunUpdate) ClearSkipReason() *ConnectionSyncRunUpdate {
 // SetFinishedAt sets the "finished_at" field.
 func (_u *ConnectionSyncRunUpdate) SetFinishedAt(v time.Time) *ConnectionSyncRunUpdate {
 	_u.mutation.SetFinishedAt(v)
-	return _u
-}
-
-// SetNillableFinishedAt sets the "finished_at" field if the given value is not nil.
-func (_u *ConnectionSyncRunUpdate) SetNillableFinishedAt(v *time.Time) *ConnectionSyncRunUpdate {
-	if v != nil {
-		_u.SetFinishedAt(*v)
-	}
 	return _u
 }
 
@@ -387,25 +315,9 @@ func (_u *ConnectionSyncRunUpdateOne) SetRunState(v syncrun.State) *ConnectionSy
 	return _u
 }
 
-// SetNillableRunState sets the "run_state" field if the given value is not nil.
-func (_u *ConnectionSyncRunUpdateOne) SetNillableRunState(v *syncrun.State) *ConnectionSyncRunUpdateOne {
-	if v != nil {
-		_u.SetRunState(*v)
-	}
-	return _u
-}
-
 // SetErrorCode sets the "error_code" field.
 func (_u *ConnectionSyncRunUpdateOne) SetErrorCode(v syncrun.ErrorCode) *ConnectionSyncRunUpdateOne {
 	_u.mutation.SetErrorCode(v)
-	return _u
-}
-
-// SetNillableErrorCode sets the "error_code" field if the given value is not nil.
-func (_u *ConnectionSyncRunUpdateOne) SetNillableErrorCode(v *syncrun.ErrorCode) *ConnectionSyncRunUpdateOne {
-	if v != nil {
-		_u.SetErrorCode(*v)
-	}
 	return _u
 }
 
@@ -422,14 +334,6 @@ func (_u *ConnectionSyncRunUpdateOne) SetCreated(v int64) *ConnectionSyncRunUpda
 	return _u
 }
 
-// SetNillableCreated sets the "created" field if the given value is not nil.
-func (_u *ConnectionSyncRunUpdateOne) SetNillableCreated(v *int64) *ConnectionSyncRunUpdateOne {
-	if v != nil {
-		_u.SetCreated(*v)
-	}
-	return _u
-}
-
 // AddCreated adds value to the "created" field.
 func (_u *ConnectionSyncRunUpdateOne) AddCreated(v int64) *ConnectionSyncRunUpdateOne {
 	_u.mutation.AddCreated(v)
@@ -440,14 +344,6 @@ func (_u *ConnectionSyncRunUpdateOne) AddCreated(v int64) *ConnectionSyncRunUpda
 func (_u *ConnectionSyncRunUpdateOne) SetUpdated(v int64) *ConnectionSyncRunUpdateOne {
 	_u.mutation.ResetUpdated()
 	_u.mutation.SetUpdated(v)
-	return _u
-}
-
-// SetNillableUpdated sets the "updated" field if the given value is not nil.
-func (_u *ConnectionSyncRunUpdateOne) SetNillableUpdated(v *int64) *ConnectionSyncRunUpdateOne {
-	if v != nil {
-		_u.SetUpdated(*v)
-	}
 	return _u
 }
 
@@ -464,14 +360,6 @@ func (_u *ConnectionSyncRunUpdateOne) SetSkipped(v int64) *ConnectionSyncRunUpda
 	return _u
 }
 
-// SetNillableSkipped sets the "skipped" field if the given value is not nil.
-func (_u *ConnectionSyncRunUpdateOne) SetNillableSkipped(v *int64) *ConnectionSyncRunUpdateOne {
-	if v != nil {
-		_u.SetSkipped(*v)
-	}
-	return _u
-}
-
 // AddSkipped adds value to the "skipped" field.
 func (_u *ConnectionSyncRunUpdateOne) AddSkipped(v int64) *ConnectionSyncRunUpdateOne {
 	_u.mutation.AddSkipped(v)
@@ -482,14 +370,6 @@ func (_u *ConnectionSyncRunUpdateOne) AddSkipped(v int64) *ConnectionSyncRunUpda
 func (_u *ConnectionSyncRunUpdateOne) SetProcessed(v int64) *ConnectionSyncRunUpdateOne {
 	_u.mutation.ResetProcessed()
 	_u.mutation.SetProcessed(v)
-	return _u
-}
-
-// SetNillableProcessed sets the "processed" field if the given value is not nil.
-func (_u *ConnectionSyncRunUpdateOne) SetNillableProcessed(v *int64) *ConnectionSyncRunUpdateOne {
-	if v != nil {
-		_u.SetProcessed(*v)
-	}
 	return _u
 }
 
@@ -505,14 +385,6 @@ func (_u *ConnectionSyncRunUpdateOne) SetSkippedRecordID(v string) *ConnectionSy
 	return _u
 }
 
-// SetNillableSkippedRecordID sets the "skipped_record_id" field if the given value is not nil.
-func (_u *ConnectionSyncRunUpdateOne) SetNillableSkippedRecordID(v *string) *ConnectionSyncRunUpdateOne {
-	if v != nil {
-		_u.SetSkippedRecordID(*v)
-	}
-	return _u
-}
-
 // ClearSkippedRecordID clears the value of the "skipped_record_id" field.
 func (_u *ConnectionSyncRunUpdateOne) ClearSkippedRecordID() *ConnectionSyncRunUpdateOne {
 	_u.mutation.ClearSkippedRecordID()
@@ -525,14 +397,6 @@ func (_u *ConnectionSyncRunUpdateOne) SetSkipReason(v syncrun.SkipReason) *Conne
 	return _u
 }
 
-// SetNillableSkipReason sets the "skip_reason" field if the given value is not nil.
-func (_u *ConnectionSyncRunUpdateOne) SetNillableSkipReason(v *syncrun.SkipReason) *ConnectionSyncRunUpdateOne {
-	if v != nil {
-		_u.SetSkipReason(*v)
-	}
-	return _u
-}
-
 // ClearSkipReason clears the value of the "skip_reason" field.
 func (_u *ConnectionSyncRunUpdateOne) ClearSkipReason() *ConnectionSyncRunUpdateOne {
 	_u.mutation.ClearSkipReason()
@@ -542,14 +406,6 @@ func (_u *ConnectionSyncRunUpdateOne) ClearSkipReason() *ConnectionSyncRunUpdate
 // SetFinishedAt sets the "finished_at" field.
 func (_u *ConnectionSyncRunUpdateOne) SetFinishedAt(v time.Time) *ConnectionSyncRunUpdateOne {
 	_u.mutation.SetFinishedAt(v)
-	return _u
-}
-
-// SetNillableFinishedAt sets the "finished_at" field if the given value is not nil.
-func (_u *ConnectionSyncRunUpdateOne) SetNillableFinishedAt(v *time.Time) *ConnectionSyncRunUpdateOne {
-	if v != nil {
-		_u.SetFinishedAt(*v)
-	}
 	return _u
 }
 

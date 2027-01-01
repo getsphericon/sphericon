@@ -28,25 +28,9 @@ func (_c *SignupItemCreate) SetCreatedAt(v time.Time) *SignupItemCreate {
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *SignupItemCreate) SetNillableCreatedAt(v *time.Time) *SignupItemCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *SignupItemCreate) SetUpdatedAt(v time.Time) *SignupItemCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *SignupItemCreate) SetNillableUpdatedAt(v *time.Time) *SignupItemCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 
@@ -85,14 +69,6 @@ func (_c *SignupItemCreate) SetPosition(v int) *SignupItemCreate {
 // SetMailingsConsent sets the "mailings_consent" field.
 func (_c *SignupItemCreate) SetMailingsConsent(v bool) *SignupItemCreate {
 	_c.mutation.SetMailingsConsent(v)
-	return _c
-}
-
-// SetNillableMailingsConsent sets the "mailings_consent" field if the given value is not nil.
-func (_c *SignupItemCreate) SetNillableMailingsConsent(v *bool) *SignupItemCreate {
-	if v != nil {
-		_c.SetMailingsConsent(*v)
-	}
 	return _c
 }
 

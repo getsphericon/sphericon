@@ -44,25 +44,9 @@ func (_u *VisitorUpdate) SetVisitorID(v string) *VisitorUpdate {
 	return _u
 }
 
-// SetNillableVisitorID sets the "visitor_id" field if the given value is not nil.
-func (_u *VisitorUpdate) SetNillableVisitorID(v *string) *VisitorUpdate {
-	if v != nil {
-		_u.SetVisitorID(*v)
-	}
-	return _u
-}
-
 // SetContactID sets the "contact_id" field.
 func (_u *VisitorUpdate) SetContactID(v int64) *VisitorUpdate {
 	_u.mutation.SetContactID(v)
-	return _u
-}
-
-// SetNillableContactID sets the "contact_id" field if the given value is not nil.
-func (_u *VisitorUpdate) SetNillableContactID(v *int64) *VisitorUpdate {
-	if v != nil {
-		_u.SetContactID(*v)
-	}
 	return _u
 }
 
@@ -75,14 +59,6 @@ func (_u *VisitorUpdate) ClearContactID() *VisitorUpdate {
 // SetLastSeenAt sets the "last_seen_at" field.
 func (_u *VisitorUpdate) SetLastSeenAt(v time.Time) *VisitorUpdate {
 	_u.mutation.SetLastSeenAt(v)
-	return _u
-}
-
-// SetNillableLastSeenAt sets the "last_seen_at" field if the given value is not nil.
-func (_u *VisitorUpdate) SetNillableLastSeenAt(v *time.Time) *VisitorUpdate {
-	if v != nil {
-		_u.SetLastSeenAt(*v)
-	}
 	return _u
 }
 
@@ -403,25 +379,9 @@ func (_u *VisitorUpdateOne) SetVisitorID(v string) *VisitorUpdateOne {
 	return _u
 }
 
-// SetNillableVisitorID sets the "visitor_id" field if the given value is not nil.
-func (_u *VisitorUpdateOne) SetNillableVisitorID(v *string) *VisitorUpdateOne {
-	if v != nil {
-		_u.SetVisitorID(*v)
-	}
-	return _u
-}
-
 // SetContactID sets the "contact_id" field.
 func (_u *VisitorUpdateOne) SetContactID(v int64) *VisitorUpdateOne {
 	_u.mutation.SetContactID(v)
-	return _u
-}
-
-// SetNillableContactID sets the "contact_id" field if the given value is not nil.
-func (_u *VisitorUpdateOne) SetNillableContactID(v *int64) *VisitorUpdateOne {
-	if v != nil {
-		_u.SetContactID(*v)
-	}
 	return _u
 }
 
@@ -434,14 +394,6 @@ func (_u *VisitorUpdateOne) ClearContactID() *VisitorUpdateOne {
 // SetLastSeenAt sets the "last_seen_at" field.
 func (_u *VisitorUpdateOne) SetLastSeenAt(v time.Time) *VisitorUpdateOne {
 	_u.mutation.SetLastSeenAt(v)
-	return _u
-}
-
-// SetNillableLastSeenAt sets the "last_seen_at" field if the given value is not nil.
-func (_u *VisitorUpdateOne) SetNillableLastSeenAt(v *time.Time) *VisitorUpdateOne {
-	if v != nil {
-		_u.SetLastSeenAt(*v)
-	}
 	return _u
 }
 

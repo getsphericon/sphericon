@@ -43,26 +43,10 @@ func (_u *AutomationSkippedEntryUpdate) SetContactID(v int64) *AutomationSkipped
 	return _u
 }
 
-// SetNillableContactID sets the "contact_id" field if the given value is not nil.
-func (_u *AutomationSkippedEntryUpdate) SetNillableContactID(v *int64) *AutomationSkippedEntryUpdate {
-	if v != nil {
-		_u.SetContactID(*v)
-	}
-	return _u
-}
-
 // SetOccurrence sets the "occurrence" field.
 func (_u *AutomationSkippedEntryUpdate) SetOccurrence(v datetrigger.StoredOccurrence) *AutomationSkippedEntryUpdate {
 	_u.mutation.ResetOccurrence()
 	_u.mutation.SetOccurrence(v)
-	return _u
-}
-
-// SetNillableOccurrence sets the "occurrence" field if the given value is not nil.
-func (_u *AutomationSkippedEntryUpdate) SetNillableOccurrence(v *datetrigger.StoredOccurrence) *AutomationSkippedEntryUpdate {
-	if v != nil {
-		_u.SetOccurrence(*v)
-	}
 	return _u
 }
 
@@ -246,26 +230,10 @@ func (_u *AutomationSkippedEntryUpdateOne) SetContactID(v int64) *AutomationSkip
 	return _u
 }
 
-// SetNillableContactID sets the "contact_id" field if the given value is not nil.
-func (_u *AutomationSkippedEntryUpdateOne) SetNillableContactID(v *int64) *AutomationSkippedEntryUpdateOne {
-	if v != nil {
-		_u.SetContactID(*v)
-	}
-	return _u
-}
-
 // SetOccurrence sets the "occurrence" field.
 func (_u *AutomationSkippedEntryUpdateOne) SetOccurrence(v datetrigger.StoredOccurrence) *AutomationSkippedEntryUpdateOne {
 	_u.mutation.ResetOccurrence()
 	_u.mutation.SetOccurrence(v)
-	return _u
-}
-
-// SetNillableOccurrence sets the "occurrence" field if the given value is not nil.
-func (_u *AutomationSkippedEntryUpdateOne) SetNillableOccurrence(v *datetrigger.StoredOccurrence) *AutomationSkippedEntryUpdateOne {
-	if v != nil {
-		_u.SetOccurrence(*v)
-	}
 	return _u
 }
 

@@ -31,25 +31,9 @@ func (_c *PendingSignupCreate) SetCreatedAt(v time.Time) *PendingSignupCreate {
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *PendingSignupCreate) SetNillableCreatedAt(v *time.Time) *PendingSignupCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *PendingSignupCreate) SetUpdatedAt(v time.Time) *PendingSignupCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *PendingSignupCreate) SetNillableUpdatedAt(v *time.Time) *PendingSignupCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 
@@ -74,14 +58,6 @@ func (_c *PendingSignupCreate) SetEmail(v emailaddress.Address) *PendingSignupCr
 // SetName sets the "name" field.
 func (_c *PendingSignupCreate) SetName(v string) *PendingSignupCreate {
 	_c.mutation.SetName(v)
-	return _c
-}
-
-// SetNillableName sets the "name" field if the given value is not nil.
-func (_c *PendingSignupCreate) SetNillableName(v *string) *PendingSignupCreate {
-	if v != nil {
-		_c.SetName(*v)
-	}
 	return _c
 }
 
@@ -116,14 +92,6 @@ func (_c *PendingSignupCreate) SetNillableJoinLinkID(v *int64) *PendingSignupCre
 // SetMailboxProven sets the "mailbox_proven" field.
 func (_c *PendingSignupCreate) SetMailboxProven(v bool) *PendingSignupCreate {
 	_c.mutation.SetMailboxProven(v)
-	return _c
-}
-
-// SetNillableMailboxProven sets the "mailbox_proven" field if the given value is not nil.
-func (_c *PendingSignupCreate) SetNillableMailboxProven(v *bool) *PendingSignupCreate {
-	if v != nil {
-		_c.SetMailboxProven(*v)
-	}
 	return _c
 }
 

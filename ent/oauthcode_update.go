@@ -56,25 +56,9 @@ func (_u *OAuthCodeUpdate) SetExpiresAt(v time.Time) *OAuthCodeUpdate {
 	return _u
 }
 
-// SetNillableExpiresAt sets the "expires_at" field if the given value is not nil.
-func (_u *OAuthCodeUpdate) SetNillableExpiresAt(v *time.Time) *OAuthCodeUpdate {
-	if v != nil {
-		_u.SetExpiresAt(*v)
-	}
-	return _u
-}
-
 // SetUsedAt sets the "used_at" field.
 func (_u *OAuthCodeUpdate) SetUsedAt(v time.Time) *OAuthCodeUpdate {
 	_u.mutation.SetUsedAt(v)
-	return _u
-}
-
-// SetNillableUsedAt sets the "used_at" field if the given value is not nil.
-func (_u *OAuthCodeUpdate) SetNillableUsedAt(v *time.Time) *OAuthCodeUpdate {
-	if v != nil {
-		_u.SetUsedAt(*v)
-	}
 	return _u
 }
 
@@ -90,25 +74,9 @@ func (_u *OAuthCodeUpdate) SetClientID(v int64) *OAuthCodeUpdate {
 	return _u
 }
 
-// SetNillableClientID sets the "client_id" field if the given value is not nil.
-func (_u *OAuthCodeUpdate) SetNillableClientID(v *int64) *OAuthCodeUpdate {
-	if v != nil {
-		_u.SetClientID(*v)
-	}
-	return _u
-}
-
 // SetMembershipID sets the "membership_id" field.
 func (_u *OAuthCodeUpdate) SetMembershipID(v int64) *OAuthCodeUpdate {
 	_u.mutation.SetMembershipID(v)
-	return _u
-}
-
-// SetNillableMembershipID sets the "membership_id" field if the given value is not nil.
-func (_u *OAuthCodeUpdate) SetNillableMembershipID(v *int64) *OAuthCodeUpdate {
-	if v != nil {
-		_u.SetMembershipID(*v)
-	}
 	return _u
 }
 
@@ -331,25 +299,9 @@ func (_u *OAuthCodeUpdateOne) SetExpiresAt(v time.Time) *OAuthCodeUpdateOne {
 	return _u
 }
 
-// SetNillableExpiresAt sets the "expires_at" field if the given value is not nil.
-func (_u *OAuthCodeUpdateOne) SetNillableExpiresAt(v *time.Time) *OAuthCodeUpdateOne {
-	if v != nil {
-		_u.SetExpiresAt(*v)
-	}
-	return _u
-}
-
 // SetUsedAt sets the "used_at" field.
 func (_u *OAuthCodeUpdateOne) SetUsedAt(v time.Time) *OAuthCodeUpdateOne {
 	_u.mutation.SetUsedAt(v)
-	return _u
-}
-
-// SetNillableUsedAt sets the "used_at" field if the given value is not nil.
-func (_u *OAuthCodeUpdateOne) SetNillableUsedAt(v *time.Time) *OAuthCodeUpdateOne {
-	if v != nil {
-		_u.SetUsedAt(*v)
-	}
 	return _u
 }
 
@@ -365,25 +317,9 @@ func (_u *OAuthCodeUpdateOne) SetClientID(v int64) *OAuthCodeUpdateOne {
 	return _u
 }
 
-// SetNillableClientID sets the "client_id" field if the given value is not nil.
-func (_u *OAuthCodeUpdateOne) SetNillableClientID(v *int64) *OAuthCodeUpdateOne {
-	if v != nil {
-		_u.SetClientID(*v)
-	}
-	return _u
-}
-
 // SetMembershipID sets the "membership_id" field.
 func (_u *OAuthCodeUpdateOne) SetMembershipID(v int64) *OAuthCodeUpdateOne {
 	_u.mutation.SetMembershipID(v)
-	return _u
-}
-
-// SetNillableMembershipID sets the "membership_id" field if the given value is not nil.
-func (_u *OAuthCodeUpdateOne) SetNillableMembershipID(v *int64) *OAuthCodeUpdateOne {
-	if v != nil {
-		_u.SetMembershipID(*v)
-	}
 	return _u
 }
 

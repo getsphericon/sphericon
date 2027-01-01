@@ -42,39 +42,15 @@ func (_u *ConnectionSubscriberUpdate) SetRecord(v string) *ConnectionSubscriberU
 	return _u
 }
 
-// SetNillableRecord sets the "record" field if the given value is not nil.
-func (_u *ConnectionSubscriberUpdate) SetNillableRecord(v *string) *ConnectionSubscriberUpdate {
-	if v != nil {
-		_u.SetRecord(*v)
-	}
-	return _u
-}
-
 // SetContactID sets the "contact_id" field.
 func (_u *ConnectionSubscriberUpdate) SetContactID(v int64) *ConnectionSubscriberUpdate {
 	_u.mutation.SetContactID(v)
 	return _u
 }
 
-// SetNillableContactID sets the "contact_id" field if the given value is not nil.
-func (_u *ConnectionSubscriberUpdate) SetNillableContactID(v *int64) *ConnectionSubscriberUpdate {
-	if v != nil {
-		_u.SetContactID(*v)
-	}
-	return _u
-}
-
 // SetEmailProvenAt sets the "email_proven_at" field.
 func (_u *ConnectionSubscriberUpdate) SetEmailProvenAt(v time.Time) *ConnectionSubscriberUpdate {
 	_u.mutation.SetEmailProvenAt(v)
-	return _u
-}
-
-// SetNillableEmailProvenAt sets the "email_proven_at" field if the given value is not nil.
-func (_u *ConnectionSubscriberUpdate) SetNillableEmailProvenAt(v *time.Time) *ConnectionSubscriberUpdate {
-	if v != nil {
-		_u.SetEmailProvenAt(*v)
-	}
 	return _u
 }
 
@@ -243,39 +219,15 @@ func (_u *ConnectionSubscriberUpdateOne) SetRecord(v string) *ConnectionSubscrib
 	return _u
 }
 
-// SetNillableRecord sets the "record" field if the given value is not nil.
-func (_u *ConnectionSubscriberUpdateOne) SetNillableRecord(v *string) *ConnectionSubscriberUpdateOne {
-	if v != nil {
-		_u.SetRecord(*v)
-	}
-	return _u
-}
-
 // SetContactID sets the "contact_id" field.
 func (_u *ConnectionSubscriberUpdateOne) SetContactID(v int64) *ConnectionSubscriberUpdateOne {
 	_u.mutation.SetContactID(v)
 	return _u
 }
 
-// SetNillableContactID sets the "contact_id" field if the given value is not nil.
-func (_u *ConnectionSubscriberUpdateOne) SetNillableContactID(v *int64) *ConnectionSubscriberUpdateOne {
-	if v != nil {
-		_u.SetContactID(*v)
-	}
-	return _u
-}
-
 // SetEmailProvenAt sets the "email_proven_at" field.
 func (_u *ConnectionSubscriberUpdateOne) SetEmailProvenAt(v time.Time) *ConnectionSubscriberUpdateOne {
 	_u.mutation.SetEmailProvenAt(v)
-	return _u
-}
-
-// SetNillableEmailProvenAt sets the "email_proven_at" field if the given value is not nil.
-func (_u *ConnectionSubscriberUpdateOne) SetNillableEmailProvenAt(v *time.Time) *ConnectionSubscriberUpdateOne {
-	if v != nil {
-		_u.SetEmailProvenAt(*v)
-	}
 	return _u
 }
 

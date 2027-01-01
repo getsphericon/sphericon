@@ -45,14 +45,6 @@ func (_u *WorkspaceResultUpdate) SetRevision(v int64) *WorkspaceResultUpdate {
 	return _u
 }
 
-// SetNillableRevision sets the "revision" field if the given value is not nil.
-func (_u *WorkspaceResultUpdate) SetNillableRevision(v *int64) *WorkspaceResultUpdate {
-	if v != nil {
-		_u.SetRevision(*v)
-	}
-	return _u
-}
-
 // AddRevision adds value to the "revision" field.
 func (_u *WorkspaceResultUpdate) AddRevision(v int64) *WorkspaceResultUpdate {
 	_u.mutation.AddRevision(v)
@@ -65,25 +57,9 @@ func (_u *WorkspaceResultUpdate) SetName(v string) *WorkspaceResultUpdate {
 	return _u
 }
 
-// SetNillableName sets the "name" field if the given value is not nil.
-func (_u *WorkspaceResultUpdate) SetNillableName(v *string) *WorkspaceResultUpdate {
-	if v != nil {
-		_u.SetName(*v)
-	}
-	return _u
-}
-
 // SetMatcher sets the "matcher" field.
 func (_u *WorkspaceResultUpdate) SetMatcher(v eventmatcher.Matcher) *WorkspaceResultUpdate {
 	_u.mutation.SetMatcher(v)
-	return _u
-}
-
-// SetNillableMatcher sets the "matcher" field if the given value is not nil.
-func (_u *WorkspaceResultUpdate) SetNillableMatcher(v *eventmatcher.Matcher) *WorkspaceResultUpdate {
-	if v != nil {
-		_u.SetMatcher(*v)
-	}
 	return _u
 }
 
@@ -91,14 +67,6 @@ func (_u *WorkspaceResultUpdate) SetNillableMatcher(v *eventmatcher.Matcher) *Wo
 func (_u *WorkspaceResultUpdate) SetPosition(v int) *WorkspaceResultUpdate {
 	_u.mutation.ResetPosition()
 	_u.mutation.SetPosition(v)
-	return _u
-}
-
-// SetNillablePosition sets the "position" field if the given value is not nil.
-func (_u *WorkspaceResultUpdate) SetNillablePosition(v *int) *WorkspaceResultUpdate {
-	if v != nil {
-		_u.SetPosition(*v)
-	}
 	return _u
 }
 
@@ -403,14 +371,6 @@ func (_u *WorkspaceResultUpdateOne) SetRevision(v int64) *WorkspaceResultUpdateO
 	return _u
 }
 
-// SetNillableRevision sets the "revision" field if the given value is not nil.
-func (_u *WorkspaceResultUpdateOne) SetNillableRevision(v *int64) *WorkspaceResultUpdateOne {
-	if v != nil {
-		_u.SetRevision(*v)
-	}
-	return _u
-}
-
 // AddRevision adds value to the "revision" field.
 func (_u *WorkspaceResultUpdateOne) AddRevision(v int64) *WorkspaceResultUpdateOne {
 	_u.mutation.AddRevision(v)
@@ -423,25 +383,9 @@ func (_u *WorkspaceResultUpdateOne) SetName(v string) *WorkspaceResultUpdateOne 
 	return _u
 }
 
-// SetNillableName sets the "name" field if the given value is not nil.
-func (_u *WorkspaceResultUpdateOne) SetNillableName(v *string) *WorkspaceResultUpdateOne {
-	if v != nil {
-		_u.SetName(*v)
-	}
-	return _u
-}
-
 // SetMatcher sets the "matcher" field.
 func (_u *WorkspaceResultUpdateOne) SetMatcher(v eventmatcher.Matcher) *WorkspaceResultUpdateOne {
 	_u.mutation.SetMatcher(v)
-	return _u
-}
-
-// SetNillableMatcher sets the "matcher" field if the given value is not nil.
-func (_u *WorkspaceResultUpdateOne) SetNillableMatcher(v *eventmatcher.Matcher) *WorkspaceResultUpdateOne {
-	if v != nil {
-		_u.SetMatcher(*v)
-	}
 	return _u
 }
 
@@ -449,14 +393,6 @@ func (_u *WorkspaceResultUpdateOne) SetNillableMatcher(v *eventmatcher.Matcher) 
 func (_u *WorkspaceResultUpdateOne) SetPosition(v int) *WorkspaceResultUpdateOne {
 	_u.mutation.ResetPosition()
 	_u.mutation.SetPosition(v)
-	return _u
-}
-
-// SetNillablePosition sets the "position" field if the given value is not nil.
-func (_u *WorkspaceResultUpdateOne) SetNillablePosition(v *int) *WorkspaceResultUpdateOne {
-	if v != nil {
-		_u.SetPosition(*v)
-	}
 	return _u
 }
 

@@ -35,25 +35,9 @@ func (_c *AutomationSkippedEntryCreate) SetCreatedAt(v time.Time) *AutomationSki
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *AutomationSkippedEntryCreate) SetNillableCreatedAt(v *time.Time) *AutomationSkippedEntryCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *AutomationSkippedEntryCreate) SetUpdatedAt(v time.Time) *AutomationSkippedEntryCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *AutomationSkippedEntryCreate) SetNillableUpdatedAt(v *time.Time) *AutomationSkippedEntryCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 

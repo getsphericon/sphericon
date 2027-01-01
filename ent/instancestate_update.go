@@ -42,14 +42,6 @@ func (_u *InstanceStateUpdate) SetActivityWorkspaceID(v int64) *InstanceStateUpd
 	return _u
 }
 
-// SetNillableActivityWorkspaceID sets the "activity_workspace_id" field if the given value is not nil.
-func (_u *InstanceStateUpdate) SetNillableActivityWorkspaceID(v *int64) *InstanceStateUpdate {
-	if v != nil {
-		_u.SetActivityWorkspaceID(*v)
-	}
-	return _u
-}
-
 // ClearActivityWorkspaceID clears the value of the "activity_workspace_id" field.
 func (_u *InstanceStateUpdate) ClearActivityWorkspaceID() *InstanceStateUpdate {
 	_u.mutation.ClearActivityWorkspaceID()
@@ -59,14 +51,6 @@ func (_u *InstanceStateUpdate) ClearActivityWorkspaceID() *InstanceStateUpdate {
 // SetEncryptionKeyCheck sets the "encryption_key_check" field.
 func (_u *InstanceStateUpdate) SetEncryptionKeyCheck(v string) *InstanceStateUpdate {
 	_u.mutation.SetEncryptionKeyCheck(v)
-	return _u
-}
-
-// SetNillableEncryptionKeyCheck sets the "encryption_key_check" field if the given value is not nil.
-func (_u *InstanceStateUpdate) SetNillableEncryptionKeyCheck(v *string) *InstanceStateUpdate {
-	if v != nil {
-		_u.SetEncryptionKeyCheck(*v)
-	}
 	return _u
 }
 
@@ -82,25 +66,9 @@ func (_u *InstanceStateUpdate) SetTelemetryEnabled(v bool) *InstanceStateUpdate 
 	return _u
 }
 
-// SetNillableTelemetryEnabled sets the "telemetry_enabled" field if the given value is not nil.
-func (_u *InstanceStateUpdate) SetNillableTelemetryEnabled(v *bool) *InstanceStateUpdate {
-	if v != nil {
-		_u.SetTelemetryEnabled(*v)
-	}
-	return _u
-}
-
 // SetNoticeAcknowledgedAt sets the "notice_acknowledged_at" field.
 func (_u *InstanceStateUpdate) SetNoticeAcknowledgedAt(v time.Time) *InstanceStateUpdate {
 	_u.mutation.SetNoticeAcknowledgedAt(v)
-	return _u
-}
-
-// SetNillableNoticeAcknowledgedAt sets the "notice_acknowledged_at" field if the given value is not nil.
-func (_u *InstanceStateUpdate) SetNillableNoticeAcknowledgedAt(v *time.Time) *InstanceStateUpdate {
-	if v != nil {
-		_u.SetNoticeAcknowledgedAt(*v)
-	}
 	return _u
 }
 
@@ -116,14 +84,6 @@ func (_u *InstanceStateUpdate) SetLastReportSentAt(v time.Time) *InstanceStateUp
 	return _u
 }
 
-// SetNillableLastReportSentAt sets the "last_report_sent_at" field if the given value is not nil.
-func (_u *InstanceStateUpdate) SetNillableLastReportSentAt(v *time.Time) *InstanceStateUpdate {
-	if v != nil {
-		_u.SetLastReportSentAt(*v)
-	}
-	return _u
-}
-
 // ClearLastReportSentAt clears the value of the "last_report_sent_at" field.
 func (_u *InstanceStateUpdate) ClearLastReportSentAt() *InstanceStateUpdate {
 	_u.mutation.ClearLastReportSentAt()
@@ -136,14 +96,6 @@ func (_u *InstanceStateUpdate) SetLatestRelease(v string) *InstanceStateUpdate {
 	return _u
 }
 
-// SetNillableLatestRelease sets the "latest_release" field if the given value is not nil.
-func (_u *InstanceStateUpdate) SetNillableLatestRelease(v *string) *InstanceStateUpdate {
-	if v != nil {
-		_u.SetLatestRelease(*v)
-	}
-	return _u
-}
-
 // ClearLatestRelease clears the value of the "latest_release" field.
 func (_u *InstanceStateUpdate) ClearLatestRelease() *InstanceStateUpdate {
 	_u.mutation.ClearLatestRelease()
@@ -153,14 +105,6 @@ func (_u *InstanceStateUpdate) ClearLatestRelease() *InstanceStateUpdate {
 // SetLatestReleaseCheckedAt sets the "latest_release_checked_at" field.
 func (_u *InstanceStateUpdate) SetLatestReleaseCheckedAt(v time.Time) *InstanceStateUpdate {
 	_u.mutation.SetLatestReleaseCheckedAt(v)
-	return _u
-}
-
-// SetNillableLatestReleaseCheckedAt sets the "latest_release_checked_at" field if the given value is not nil.
-func (_u *InstanceStateUpdate) SetNillableLatestReleaseCheckedAt(v *time.Time) *InstanceStateUpdate {
-	if v != nil {
-		_u.SetLatestReleaseCheckedAt(*v)
-	}
 	return _u
 }
 
@@ -336,14 +280,6 @@ func (_u *InstanceStateUpdateOne) SetActivityWorkspaceID(v int64) *InstanceState
 	return _u
 }
 
-// SetNillableActivityWorkspaceID sets the "activity_workspace_id" field if the given value is not nil.
-func (_u *InstanceStateUpdateOne) SetNillableActivityWorkspaceID(v *int64) *InstanceStateUpdateOne {
-	if v != nil {
-		_u.SetActivityWorkspaceID(*v)
-	}
-	return _u
-}
-
 // ClearActivityWorkspaceID clears the value of the "activity_workspace_id" field.
 func (_u *InstanceStateUpdateOne) ClearActivityWorkspaceID() *InstanceStateUpdateOne {
 	_u.mutation.ClearActivityWorkspaceID()
@@ -353,14 +289,6 @@ func (_u *InstanceStateUpdateOne) ClearActivityWorkspaceID() *InstanceStateUpdat
 // SetEncryptionKeyCheck sets the "encryption_key_check" field.
 func (_u *InstanceStateUpdateOne) SetEncryptionKeyCheck(v string) *InstanceStateUpdateOne {
 	_u.mutation.SetEncryptionKeyCheck(v)
-	return _u
-}
-
-// SetNillableEncryptionKeyCheck sets the "encryption_key_check" field if the given value is not nil.
-func (_u *InstanceStateUpdateOne) SetNillableEncryptionKeyCheck(v *string) *InstanceStateUpdateOne {
-	if v != nil {
-		_u.SetEncryptionKeyCheck(*v)
-	}
 	return _u
 }
 
@@ -376,25 +304,9 @@ func (_u *InstanceStateUpdateOne) SetTelemetryEnabled(v bool) *InstanceStateUpda
 	return _u
 }
 
-// SetNillableTelemetryEnabled sets the "telemetry_enabled" field if the given value is not nil.
-func (_u *InstanceStateUpdateOne) SetNillableTelemetryEnabled(v *bool) *InstanceStateUpdateOne {
-	if v != nil {
-		_u.SetTelemetryEnabled(*v)
-	}
-	return _u
-}
-
 // SetNoticeAcknowledgedAt sets the "notice_acknowledged_at" field.
 func (_u *InstanceStateUpdateOne) SetNoticeAcknowledgedAt(v time.Time) *InstanceStateUpdateOne {
 	_u.mutation.SetNoticeAcknowledgedAt(v)
-	return _u
-}
-
-// SetNillableNoticeAcknowledgedAt sets the "notice_acknowledged_at" field if the given value is not nil.
-func (_u *InstanceStateUpdateOne) SetNillableNoticeAcknowledgedAt(v *time.Time) *InstanceStateUpdateOne {
-	if v != nil {
-		_u.SetNoticeAcknowledgedAt(*v)
-	}
 	return _u
 }
 
@@ -410,14 +322,6 @@ func (_u *InstanceStateUpdateOne) SetLastReportSentAt(v time.Time) *InstanceStat
 	return _u
 }
 
-// SetNillableLastReportSentAt sets the "last_report_sent_at" field if the given value is not nil.
-func (_u *InstanceStateUpdateOne) SetNillableLastReportSentAt(v *time.Time) *InstanceStateUpdateOne {
-	if v != nil {
-		_u.SetLastReportSentAt(*v)
-	}
-	return _u
-}
-
 // ClearLastReportSentAt clears the value of the "last_report_sent_at" field.
 func (_u *InstanceStateUpdateOne) ClearLastReportSentAt() *InstanceStateUpdateOne {
 	_u.mutation.ClearLastReportSentAt()
@@ -430,14 +334,6 @@ func (_u *InstanceStateUpdateOne) SetLatestRelease(v string) *InstanceStateUpdat
 	return _u
 }
 
-// SetNillableLatestRelease sets the "latest_release" field if the given value is not nil.
-func (_u *InstanceStateUpdateOne) SetNillableLatestRelease(v *string) *InstanceStateUpdateOne {
-	if v != nil {
-		_u.SetLatestRelease(*v)
-	}
-	return _u
-}
-
 // ClearLatestRelease clears the value of the "latest_release" field.
 func (_u *InstanceStateUpdateOne) ClearLatestRelease() *InstanceStateUpdateOne {
 	_u.mutation.ClearLatestRelease()
@@ -447,14 +343,6 @@ func (_u *InstanceStateUpdateOne) ClearLatestRelease() *InstanceStateUpdateOne {
 // SetLatestReleaseCheckedAt sets the "latest_release_checked_at" field.
 func (_u *InstanceStateUpdateOne) SetLatestReleaseCheckedAt(v time.Time) *InstanceStateUpdateOne {
 	_u.mutation.SetLatestReleaseCheckedAt(v)
-	return _u
-}
-
-// SetNillableLatestReleaseCheckedAt sets the "latest_release_checked_at" field if the given value is not nil.
-func (_u *InstanceStateUpdateOne) SetNillableLatestReleaseCheckedAt(v *time.Time) *InstanceStateUpdateOne {
-	if v != nil {
-		_u.SetLatestReleaseCheckedAt(*v)
-	}
 	return _u
 }
 

@@ -44,25 +44,9 @@ func (_u *AdAudienceUpdate) SetSegmentVersionID(v int64) *AdAudienceUpdate {
 	return _u
 }
 
-// SetNillableSegmentVersionID sets the "segment_version_id" field if the given value is not nil.
-func (_u *AdAudienceUpdate) SetNillableSegmentVersionID(v *int64) *AdAudienceUpdate {
-	if v != nil {
-		_u.SetSegmentVersionID(*v)
-	}
-	return _u
-}
-
 // SetExternalID sets the "external_id" field.
 func (_u *AdAudienceUpdate) SetExternalID(v string) *AdAudienceUpdate {
 	_u.mutation.SetExternalID(v)
-	return _u
-}
-
-// SetNillableExternalID sets the "external_id" field if the given value is not nil.
-func (_u *AdAudienceUpdate) SetNillableExternalID(v *string) *AdAudienceUpdate {
-	if v != nil {
-		_u.SetExternalID(*v)
-	}
 	return _u
 }
 
@@ -78,14 +62,6 @@ func (_u *AdAudienceUpdate) SetProgress(v string) *AdAudienceUpdate {
 	return _u
 }
 
-// SetNillableProgress sets the "progress" field if the given value is not nil.
-func (_u *AdAudienceUpdate) SetNillableProgress(v *string) *AdAudienceUpdate {
-	if v != nil {
-		_u.SetProgress(*v)
-	}
-	return _u
-}
-
 // ClearProgress clears the value of the "progress" field.
 func (_u *AdAudienceUpdate) ClearProgress() *AdAudienceUpdate {
 	_u.mutation.ClearProgress()
@@ -98,39 +74,15 @@ func (_u *AdAudienceUpdate) SetWantedState(v adaudiencestate.Wanted) *AdAudience
 	return _u
 }
 
-// SetNillableWantedState sets the "wanted_state" field if the given value is not nil.
-func (_u *AdAudienceUpdate) SetNillableWantedState(v *adaudiencestate.Wanted) *AdAudienceUpdate {
-	if v != nil {
-		_u.SetWantedState(*v)
-	}
-	return _u
-}
-
 // SetPlatformState sets the "platform_state" field.
 func (_u *AdAudienceUpdate) SetPlatformState(v adaudiencestate.State) *AdAudienceUpdate {
 	_u.mutation.SetPlatformState(v)
 	return _u
 }
 
-// SetNillablePlatformState sets the "platform_state" field if the given value is not nil.
-func (_u *AdAudienceUpdate) SetNillablePlatformState(v *adaudiencestate.State) *AdAudienceUpdate {
-	if v != nil {
-		_u.SetPlatformState(*v)
-	}
-	return _u
-}
-
 // SetIssue sets the "issue" field.
 func (_u *AdAudienceUpdate) SetIssue(v adaudiencestate.Issue) *AdAudienceUpdate {
 	_u.mutation.SetIssue(v)
-	return _u
-}
-
-// SetNillableIssue sets the "issue" field if the given value is not nil.
-func (_u *AdAudienceUpdate) SetNillableIssue(v *adaudiencestate.Issue) *AdAudienceUpdate {
-	if v != nil {
-		_u.SetIssue(*v)
-	}
 	return _u
 }
 
@@ -147,14 +99,6 @@ func (_u *AdAudienceUpdate) SetPeopleSent(v int64) *AdAudienceUpdate {
 	return _u
 }
 
-// SetNillablePeopleSent sets the "people_sent" field if the given value is not nil.
-func (_u *AdAudienceUpdate) SetNillablePeopleSent(v *int64) *AdAudienceUpdate {
-	if v != nil {
-		_u.SetPeopleSent(*v)
-	}
-	return _u
-}
-
 // AddPeopleSent adds value to the "people_sent" field.
 func (_u *AdAudienceUpdate) AddPeopleSent(v int64) *AdAudienceUpdate {
 	_u.mutation.AddPeopleSent(v)
@@ -164,14 +108,6 @@ func (_u *AdAudienceUpdate) AddPeopleSent(v int64) *AdAudienceUpdate {
 // SetLastListAt sets the "last_list_at" field.
 func (_u *AdAudienceUpdate) SetLastListAt(v time.Time) *AdAudienceUpdate {
 	_u.mutation.SetLastListAt(v)
-	return _u
-}
-
-// SetNillableLastListAt sets the "last_list_at" field if the given value is not nil.
-func (_u *AdAudienceUpdate) SetNillableLastListAt(v *time.Time) *AdAudienceUpdate {
-	if v != nil {
-		_u.SetLastListAt(*v)
-	}
 	return _u
 }
 
@@ -187,14 +123,6 @@ func (_u *AdAudienceUpdate) SetSentAt(v time.Time) *AdAudienceUpdate {
 	return _u
 }
 
-// SetNillableSentAt sets the "sent_at" field if the given value is not nil.
-func (_u *AdAudienceUpdate) SetNillableSentAt(v *time.Time) *AdAudienceUpdate {
-	if v != nil {
-		_u.SetSentAt(*v)
-	}
-	return _u
-}
-
 // ClearSentAt clears the value of the "sent_at" field.
 func (_u *AdAudienceUpdate) ClearSentAt() *AdAudienceUpdate {
 	_u.mutation.ClearSentAt()
@@ -205,14 +133,6 @@ func (_u *AdAudienceUpdate) ClearSentAt() *AdAudienceUpdate {
 func (_u *AdAudienceUpdate) SetSentPeople(v int64) *AdAudienceUpdate {
 	_u.mutation.ResetSentPeople()
 	_u.mutation.SetSentPeople(v)
-	return _u
-}
-
-// SetNillableSentPeople sets the "sent_people" field if the given value is not nil.
-func (_u *AdAudienceUpdate) SetNillableSentPeople(v *int64) *AdAudienceUpdate {
-	if v != nil {
-		_u.SetSentPeople(*v)
-	}
 	return _u
 }
 
@@ -234,14 +154,6 @@ func (_u *AdAudienceUpdate) SetNextSyncAt(v time.Time) *AdAudienceUpdate {
 	return _u
 }
 
-// SetNillableNextSyncAt sets the "next_sync_at" field if the given value is not nil.
-func (_u *AdAudienceUpdate) SetNillableNextSyncAt(v *time.Time) *AdAudienceUpdate {
-	if v != nil {
-		_u.SetNextSyncAt(*v)
-	}
-	return _u
-}
-
 // ClearNextSyncAt clears the value of the "next_sync_at" field.
 func (_u *AdAudienceUpdate) ClearNextSyncAt() *AdAudienceUpdate {
 	_u.mutation.ClearNextSyncAt()
@@ -254,14 +166,6 @@ func (_u *AdAudienceUpdate) SetLeaseEndsAt(v time.Time) *AdAudienceUpdate {
 	return _u
 }
 
-// SetNillableLeaseEndsAt sets the "lease_ends_at" field if the given value is not nil.
-func (_u *AdAudienceUpdate) SetNillableLeaseEndsAt(v *time.Time) *AdAudienceUpdate {
-	if v != nil {
-		_u.SetLeaseEndsAt(*v)
-	}
-	return _u
-}
-
 // ClearLeaseEndsAt clears the value of the "lease_ends_at" field.
 func (_u *AdAudienceUpdate) ClearLeaseEndsAt() *AdAudienceUpdate {
 	_u.mutation.ClearLeaseEndsAt()
@@ -271,14 +175,6 @@ func (_u *AdAudienceUpdate) ClearLeaseEndsAt() *AdAudienceUpdate {
 // SetOperation sets the "operation" field.
 func (_u *AdAudienceUpdate) SetOperation(v string) *AdAudienceUpdate {
 	_u.mutation.SetOperation(v)
-	return _u
-}
-
-// SetNillableOperation sets the "operation" field if the given value is not nil.
-func (_u *AdAudienceUpdate) SetNillableOperation(v *string) *AdAudienceUpdate {
-	if v != nil {
-		_u.SetOperation(*v)
-	}
 	return _u
 }
 
@@ -295,14 +191,6 @@ func (_u *AdAudienceUpdate) SetRevision(v int64) *AdAudienceUpdate {
 	return _u
 }
 
-// SetNillableRevision sets the "revision" field if the given value is not nil.
-func (_u *AdAudienceUpdate) SetNillableRevision(v *int64) *AdAudienceUpdate {
-	if v != nil {
-		_u.SetRevision(*v)
-	}
-	return _u
-}
-
 // AddRevision adds value to the "revision" field.
 func (_u *AdAudienceUpdate) AddRevision(v int64) *AdAudienceUpdate {
 	_u.mutation.AddRevision(v)
@@ -315,25 +203,9 @@ func (_u *AdAudienceUpdate) SetCallState(v adaudiencestate.Call) *AdAudienceUpda
 	return _u
 }
 
-// SetNillableCallState sets the "call_state" field if the given value is not nil.
-func (_u *AdAudienceUpdate) SetNillableCallState(v *adaudiencestate.Call) *AdAudienceUpdate {
-	if v != nil {
-		_u.SetCallState(*v)
-	}
-	return _u
-}
-
 // SetStatedBy sets the "stated_by" field.
 func (_u *AdAudienceUpdate) SetStatedBy(v int64) *AdAudienceUpdate {
 	_u.mutation.SetStatedBy(v)
-	return _u
-}
-
-// SetNillableStatedBy sets the "stated_by" field if the given value is not nil.
-func (_u *AdAudienceUpdate) SetNillableStatedBy(v *int64) *AdAudienceUpdate {
-	if v != nil {
-		_u.SetStatedBy(*v)
-	}
 	return _u
 }
 
@@ -349,14 +221,6 @@ func (_u *AdAudienceUpdate) SetStatedAt(v time.Time) *AdAudienceUpdate {
 	return _u
 }
 
-// SetNillableStatedAt sets the "stated_at" field if the given value is not nil.
-func (_u *AdAudienceUpdate) SetNillableStatedAt(v *time.Time) *AdAudienceUpdate {
-	if v != nil {
-		_u.SetStatedAt(*v)
-	}
-	return _u
-}
-
 // SetSegmentVersion sets the "segment_version" edge to the SegmentVersion entity.
 func (_u *AdAudienceUpdate) SetSegmentVersion(v *SegmentVersion) *AdAudienceUpdate {
 	return _u.SetSegmentVersionID(v.ID)
@@ -365,14 +229,6 @@ func (_u *AdAudienceUpdate) SetSegmentVersion(v *SegmentVersion) *AdAudienceUpda
 // SetStaterID sets the "stater" edge to the User entity by ID.
 func (_u *AdAudienceUpdate) SetStaterID(id int64) *AdAudienceUpdate {
 	_u.mutation.SetStaterID(id)
-	return _u
-}
-
-// SetNillableStaterID sets the "stater" edge to the User entity by ID if the given value is not nil.
-func (_u *AdAudienceUpdate) SetNillableStaterID(id *int64) *AdAudienceUpdate {
-	if id != nil {
-		_u = _u.SetStaterID(*id)
-	}
 	return _u
 }
 
@@ -680,25 +536,9 @@ func (_u *AdAudienceUpdateOne) SetSegmentVersionID(v int64) *AdAudienceUpdateOne
 	return _u
 }
 
-// SetNillableSegmentVersionID sets the "segment_version_id" field if the given value is not nil.
-func (_u *AdAudienceUpdateOne) SetNillableSegmentVersionID(v *int64) *AdAudienceUpdateOne {
-	if v != nil {
-		_u.SetSegmentVersionID(*v)
-	}
-	return _u
-}
-
 // SetExternalID sets the "external_id" field.
 func (_u *AdAudienceUpdateOne) SetExternalID(v string) *AdAudienceUpdateOne {
 	_u.mutation.SetExternalID(v)
-	return _u
-}
-
-// SetNillableExternalID sets the "external_id" field if the given value is not nil.
-func (_u *AdAudienceUpdateOne) SetNillableExternalID(v *string) *AdAudienceUpdateOne {
-	if v != nil {
-		_u.SetExternalID(*v)
-	}
 	return _u
 }
 
@@ -714,14 +554,6 @@ func (_u *AdAudienceUpdateOne) SetProgress(v string) *AdAudienceUpdateOne {
 	return _u
 }
 
-// SetNillableProgress sets the "progress" field if the given value is not nil.
-func (_u *AdAudienceUpdateOne) SetNillableProgress(v *string) *AdAudienceUpdateOne {
-	if v != nil {
-		_u.SetProgress(*v)
-	}
-	return _u
-}
-
 // ClearProgress clears the value of the "progress" field.
 func (_u *AdAudienceUpdateOne) ClearProgress() *AdAudienceUpdateOne {
 	_u.mutation.ClearProgress()
@@ -734,39 +566,15 @@ func (_u *AdAudienceUpdateOne) SetWantedState(v adaudiencestate.Wanted) *AdAudie
 	return _u
 }
 
-// SetNillableWantedState sets the "wanted_state" field if the given value is not nil.
-func (_u *AdAudienceUpdateOne) SetNillableWantedState(v *adaudiencestate.Wanted) *AdAudienceUpdateOne {
-	if v != nil {
-		_u.SetWantedState(*v)
-	}
-	return _u
-}
-
 // SetPlatformState sets the "platform_state" field.
 func (_u *AdAudienceUpdateOne) SetPlatformState(v adaudiencestate.State) *AdAudienceUpdateOne {
 	_u.mutation.SetPlatformState(v)
 	return _u
 }
 
-// SetNillablePlatformState sets the "platform_state" field if the given value is not nil.
-func (_u *AdAudienceUpdateOne) SetNillablePlatformState(v *adaudiencestate.State) *AdAudienceUpdateOne {
-	if v != nil {
-		_u.SetPlatformState(*v)
-	}
-	return _u
-}
-
 // SetIssue sets the "issue" field.
 func (_u *AdAudienceUpdateOne) SetIssue(v adaudiencestate.Issue) *AdAudienceUpdateOne {
 	_u.mutation.SetIssue(v)
-	return _u
-}
-
-// SetNillableIssue sets the "issue" field if the given value is not nil.
-func (_u *AdAudienceUpdateOne) SetNillableIssue(v *adaudiencestate.Issue) *AdAudienceUpdateOne {
-	if v != nil {
-		_u.SetIssue(*v)
-	}
 	return _u
 }
 
@@ -783,14 +591,6 @@ func (_u *AdAudienceUpdateOne) SetPeopleSent(v int64) *AdAudienceUpdateOne {
 	return _u
 }
 
-// SetNillablePeopleSent sets the "people_sent" field if the given value is not nil.
-func (_u *AdAudienceUpdateOne) SetNillablePeopleSent(v *int64) *AdAudienceUpdateOne {
-	if v != nil {
-		_u.SetPeopleSent(*v)
-	}
-	return _u
-}
-
 // AddPeopleSent adds value to the "people_sent" field.
 func (_u *AdAudienceUpdateOne) AddPeopleSent(v int64) *AdAudienceUpdateOne {
 	_u.mutation.AddPeopleSent(v)
@@ -800,14 +600,6 @@ func (_u *AdAudienceUpdateOne) AddPeopleSent(v int64) *AdAudienceUpdateOne {
 // SetLastListAt sets the "last_list_at" field.
 func (_u *AdAudienceUpdateOne) SetLastListAt(v time.Time) *AdAudienceUpdateOne {
 	_u.mutation.SetLastListAt(v)
-	return _u
-}
-
-// SetNillableLastListAt sets the "last_list_at" field if the given value is not nil.
-func (_u *AdAudienceUpdateOne) SetNillableLastListAt(v *time.Time) *AdAudienceUpdateOne {
-	if v != nil {
-		_u.SetLastListAt(*v)
-	}
 	return _u
 }
 
@@ -823,14 +615,6 @@ func (_u *AdAudienceUpdateOne) SetSentAt(v time.Time) *AdAudienceUpdateOne {
 	return _u
 }
 
-// SetNillableSentAt sets the "sent_at" field if the given value is not nil.
-func (_u *AdAudienceUpdateOne) SetNillableSentAt(v *time.Time) *AdAudienceUpdateOne {
-	if v != nil {
-		_u.SetSentAt(*v)
-	}
-	return _u
-}
-
 // ClearSentAt clears the value of the "sent_at" field.
 func (_u *AdAudienceUpdateOne) ClearSentAt() *AdAudienceUpdateOne {
 	_u.mutation.ClearSentAt()
@@ -841,14 +625,6 @@ func (_u *AdAudienceUpdateOne) ClearSentAt() *AdAudienceUpdateOne {
 func (_u *AdAudienceUpdateOne) SetSentPeople(v int64) *AdAudienceUpdateOne {
 	_u.mutation.ResetSentPeople()
 	_u.mutation.SetSentPeople(v)
-	return _u
-}
-
-// SetNillableSentPeople sets the "sent_people" field if the given value is not nil.
-func (_u *AdAudienceUpdateOne) SetNillableSentPeople(v *int64) *AdAudienceUpdateOne {
-	if v != nil {
-		_u.SetSentPeople(*v)
-	}
 	return _u
 }
 
@@ -870,14 +646,6 @@ func (_u *AdAudienceUpdateOne) SetNextSyncAt(v time.Time) *AdAudienceUpdateOne {
 	return _u
 }
 
-// SetNillableNextSyncAt sets the "next_sync_at" field if the given value is not nil.
-func (_u *AdAudienceUpdateOne) SetNillableNextSyncAt(v *time.Time) *AdAudienceUpdateOne {
-	if v != nil {
-		_u.SetNextSyncAt(*v)
-	}
-	return _u
-}
-
 // ClearNextSyncAt clears the value of the "next_sync_at" field.
 func (_u *AdAudienceUpdateOne) ClearNextSyncAt() *AdAudienceUpdateOne {
 	_u.mutation.ClearNextSyncAt()
@@ -890,14 +658,6 @@ func (_u *AdAudienceUpdateOne) SetLeaseEndsAt(v time.Time) *AdAudienceUpdateOne 
 	return _u
 }
 
-// SetNillableLeaseEndsAt sets the "lease_ends_at" field if the given value is not nil.
-func (_u *AdAudienceUpdateOne) SetNillableLeaseEndsAt(v *time.Time) *AdAudienceUpdateOne {
-	if v != nil {
-		_u.SetLeaseEndsAt(*v)
-	}
-	return _u
-}
-
 // ClearLeaseEndsAt clears the value of the "lease_ends_at" field.
 func (_u *AdAudienceUpdateOne) ClearLeaseEndsAt() *AdAudienceUpdateOne {
 	_u.mutation.ClearLeaseEndsAt()
@@ -907,14 +667,6 @@ func (_u *AdAudienceUpdateOne) ClearLeaseEndsAt() *AdAudienceUpdateOne {
 // SetOperation sets the "operation" field.
 func (_u *AdAudienceUpdateOne) SetOperation(v string) *AdAudienceUpdateOne {
 	_u.mutation.SetOperation(v)
-	return _u
-}
-
-// SetNillableOperation sets the "operation" field if the given value is not nil.
-func (_u *AdAudienceUpdateOne) SetNillableOperation(v *string) *AdAudienceUpdateOne {
-	if v != nil {
-		_u.SetOperation(*v)
-	}
 	return _u
 }
 
@@ -931,14 +683,6 @@ func (_u *AdAudienceUpdateOne) SetRevision(v int64) *AdAudienceUpdateOne {
 	return _u
 }
 
-// SetNillableRevision sets the "revision" field if the given value is not nil.
-func (_u *AdAudienceUpdateOne) SetNillableRevision(v *int64) *AdAudienceUpdateOne {
-	if v != nil {
-		_u.SetRevision(*v)
-	}
-	return _u
-}
-
 // AddRevision adds value to the "revision" field.
 func (_u *AdAudienceUpdateOne) AddRevision(v int64) *AdAudienceUpdateOne {
 	_u.mutation.AddRevision(v)
@@ -951,25 +695,9 @@ func (_u *AdAudienceUpdateOne) SetCallState(v adaudiencestate.Call) *AdAudienceU
 	return _u
 }
 
-// SetNillableCallState sets the "call_state" field if the given value is not nil.
-func (_u *AdAudienceUpdateOne) SetNillableCallState(v *adaudiencestate.Call) *AdAudienceUpdateOne {
-	if v != nil {
-		_u.SetCallState(*v)
-	}
-	return _u
-}
-
 // SetStatedBy sets the "stated_by" field.
 func (_u *AdAudienceUpdateOne) SetStatedBy(v int64) *AdAudienceUpdateOne {
 	_u.mutation.SetStatedBy(v)
-	return _u
-}
-
-// SetNillableStatedBy sets the "stated_by" field if the given value is not nil.
-func (_u *AdAudienceUpdateOne) SetNillableStatedBy(v *int64) *AdAudienceUpdateOne {
-	if v != nil {
-		_u.SetStatedBy(*v)
-	}
 	return _u
 }
 
@@ -985,14 +713,6 @@ func (_u *AdAudienceUpdateOne) SetStatedAt(v time.Time) *AdAudienceUpdateOne {
 	return _u
 }
 
-// SetNillableStatedAt sets the "stated_at" field if the given value is not nil.
-func (_u *AdAudienceUpdateOne) SetNillableStatedAt(v *time.Time) *AdAudienceUpdateOne {
-	if v != nil {
-		_u.SetStatedAt(*v)
-	}
-	return _u
-}
-
 // SetSegmentVersion sets the "segment_version" edge to the SegmentVersion entity.
 func (_u *AdAudienceUpdateOne) SetSegmentVersion(v *SegmentVersion) *AdAudienceUpdateOne {
 	return _u.SetSegmentVersionID(v.ID)
@@ -1001,14 +721,6 @@ func (_u *AdAudienceUpdateOne) SetSegmentVersion(v *SegmentVersion) *AdAudienceU
 // SetStaterID sets the "stater" edge to the User entity by ID.
 func (_u *AdAudienceUpdateOne) SetStaterID(id int64) *AdAudienceUpdateOne {
 	_u.mutation.SetStaterID(id)
-	return _u
-}
-
-// SetNillableStaterID sets the "stater" edge to the User entity by ID if the given value is not nil.
-func (_u *AdAudienceUpdateOne) SetNillableStaterID(id *int64) *AdAudienceUpdateOne {
-	if id != nil {
-		_u = _u.SetStaterID(*id)
-	}
 	return _u
 }
 

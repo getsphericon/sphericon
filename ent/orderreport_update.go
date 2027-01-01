@@ -42,14 +42,6 @@ func (_u *OrderReportUpdate) SetTotal(v string) *OrderReportUpdate {
 	return _u
 }
 
-// SetNillableTotal sets the "total" field if the given value is not nil.
-func (_u *OrderReportUpdate) SetNillableTotal(v *string) *OrderReportUpdate {
-	if v != nil {
-		_u.SetTotal(*v)
-	}
-	return _u
-}
-
 // SetLines sets the "lines" field.
 func (_u *OrderReportUpdate) SetLines(v []map[string]string) *OrderReportUpdate {
 	_u.mutation.SetLines(v)
@@ -68,25 +60,9 @@ func (_u *OrderReportUpdate) SetPurchaseUpdatedAt(v time.Time) *OrderReportUpdat
 	return _u
 }
 
-// SetNillablePurchaseUpdatedAt sets the "purchase_updated_at" field if the given value is not nil.
-func (_u *OrderReportUpdate) SetNillablePurchaseUpdatedAt(v *time.Time) *OrderReportUpdate {
-	if v != nil {
-		_u.SetPurchaseUpdatedAt(*v)
-	}
-	return _u
-}
-
 // SetPurchaseStatedAt sets the "purchase_stated_at" field.
 func (_u *OrderReportUpdate) SetPurchaseStatedAt(v time.Time) *OrderReportUpdate {
 	_u.mutation.SetPurchaseStatedAt(v)
-	return _u
-}
-
-// SetNillablePurchaseStatedAt sets the "purchase_stated_at" field if the given value is not nil.
-func (_u *OrderReportUpdate) SetNillablePurchaseStatedAt(v *time.Time) *OrderReportUpdate {
-	if v != nil {
-		_u.SetPurchaseStatedAt(*v)
-	}
 	return _u
 }
 
@@ -231,14 +207,6 @@ func (_u *OrderReportUpdateOne) SetTotal(v string) *OrderReportUpdateOne {
 	return _u
 }
 
-// SetNillableTotal sets the "total" field if the given value is not nil.
-func (_u *OrderReportUpdateOne) SetNillableTotal(v *string) *OrderReportUpdateOne {
-	if v != nil {
-		_u.SetTotal(*v)
-	}
-	return _u
-}
-
 // SetLines sets the "lines" field.
 func (_u *OrderReportUpdateOne) SetLines(v []map[string]string) *OrderReportUpdateOne {
 	_u.mutation.SetLines(v)
@@ -257,25 +225,9 @@ func (_u *OrderReportUpdateOne) SetPurchaseUpdatedAt(v time.Time) *OrderReportUp
 	return _u
 }
 
-// SetNillablePurchaseUpdatedAt sets the "purchase_updated_at" field if the given value is not nil.
-func (_u *OrderReportUpdateOne) SetNillablePurchaseUpdatedAt(v *time.Time) *OrderReportUpdateOne {
-	if v != nil {
-		_u.SetPurchaseUpdatedAt(*v)
-	}
-	return _u
-}
-
 // SetPurchaseStatedAt sets the "purchase_stated_at" field.
 func (_u *OrderReportUpdateOne) SetPurchaseStatedAt(v time.Time) *OrderReportUpdateOne {
 	_u.mutation.SetPurchaseStatedAt(v)
-	return _u
-}
-
-// SetNillablePurchaseStatedAt sets the "purchase_stated_at" field if the given value is not nil.
-func (_u *OrderReportUpdateOne) SetNillablePurchaseStatedAt(v *time.Time) *OrderReportUpdateOne {
-	if v != nil {
-		_u.SetPurchaseStatedAt(*v)
-	}
 	return _u
 }
 

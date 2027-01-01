@@ -42,14 +42,6 @@ func (_u *OrganizationIdempotencyKeyUpdate) SetMadeWorkspaceID(v int64) *Organiz
 	return _u
 }
 
-// SetNillableMadeWorkspaceID sets the "made_workspace_id" field if the given value is not nil.
-func (_u *OrganizationIdempotencyKeyUpdate) SetNillableMadeWorkspaceID(v *int64) *OrganizationIdempotencyKeyUpdate {
-	if v != nil {
-		_u.SetMadeWorkspaceID(*v)
-	}
-	return _u
-}
-
 // AddMadeWorkspaceID adds value to the "made_workspace_id" field.
 func (_u *OrganizationIdempotencyKeyUpdate) AddMadeWorkspaceID(v int64) *OrganizationIdempotencyKeyUpdate {
 	_u.mutation.AddMadeWorkspaceID(v)
@@ -81,14 +73,6 @@ func (_u *OrganizationIdempotencyKeyUpdate) SetGeneration(v int) *OrganizationId
 	return _u
 }
 
-// SetNillableGeneration sets the "generation" field if the given value is not nil.
-func (_u *OrganizationIdempotencyKeyUpdate) SetNillableGeneration(v *int) *OrganizationIdempotencyKeyUpdate {
-	if v != nil {
-		_u.SetGeneration(*v)
-	}
-	return _u
-}
-
 // AddGeneration adds value to the "generation" field.
 func (_u *OrganizationIdempotencyKeyUpdate) AddGeneration(v int) *OrganizationIdempotencyKeyUpdate {
 	_u.mutation.AddGeneration(v)
@@ -101,25 +85,9 @@ func (_u *OrganizationIdempotencyKeyUpdate) SetLeasedAt(v time.Time) *Organizati
 	return _u
 }
 
-// SetNillableLeasedAt sets the "leased_at" field if the given value is not nil.
-func (_u *OrganizationIdempotencyKeyUpdate) SetNillableLeasedAt(v *time.Time) *OrganizationIdempotencyKeyUpdate {
-	if v != nil {
-		_u.SetLeasedAt(*v)
-	}
-	return _u
-}
-
 // SetCompletedAt sets the "completed_at" field.
 func (_u *OrganizationIdempotencyKeyUpdate) SetCompletedAt(v time.Time) *OrganizationIdempotencyKeyUpdate {
 	_u.mutation.SetCompletedAt(v)
-	return _u
-}
-
-// SetNillableCompletedAt sets the "completed_at" field if the given value is not nil.
-func (_u *OrganizationIdempotencyKeyUpdate) SetNillableCompletedAt(v *time.Time) *OrganizationIdempotencyKeyUpdate {
-	if v != nil {
-		_u.SetCompletedAt(*v)
-	}
 	return _u
 }
 
@@ -133,14 +101,6 @@ func (_u *OrganizationIdempotencyKeyUpdate) ClearCompletedAt() *OrganizationIdem
 func (_u *OrganizationIdempotencyKeyUpdate) SetResponseStatus(v int) *OrganizationIdempotencyKeyUpdate {
 	_u.mutation.ResetResponseStatus()
 	_u.mutation.SetResponseStatus(v)
-	return _u
-}
-
-// SetNillableResponseStatus sets the "response_status" field if the given value is not nil.
-func (_u *OrganizationIdempotencyKeyUpdate) SetNillableResponseStatus(v *int) *OrganizationIdempotencyKeyUpdate {
-	if v != nil {
-		_u.SetResponseStatus(*v)
-	}
 	return _u
 }
 
@@ -341,14 +301,6 @@ func (_u *OrganizationIdempotencyKeyUpdateOne) SetMadeWorkspaceID(v int64) *Orga
 	return _u
 }
 
-// SetNillableMadeWorkspaceID sets the "made_workspace_id" field if the given value is not nil.
-func (_u *OrganizationIdempotencyKeyUpdateOne) SetNillableMadeWorkspaceID(v *int64) *OrganizationIdempotencyKeyUpdateOne {
-	if v != nil {
-		_u.SetMadeWorkspaceID(*v)
-	}
-	return _u
-}
-
 // AddMadeWorkspaceID adds value to the "made_workspace_id" field.
 func (_u *OrganizationIdempotencyKeyUpdateOne) AddMadeWorkspaceID(v int64) *OrganizationIdempotencyKeyUpdateOne {
 	_u.mutation.AddMadeWorkspaceID(v)
@@ -380,14 +332,6 @@ func (_u *OrganizationIdempotencyKeyUpdateOne) SetGeneration(v int) *Organizatio
 	return _u
 }
 
-// SetNillableGeneration sets the "generation" field if the given value is not nil.
-func (_u *OrganizationIdempotencyKeyUpdateOne) SetNillableGeneration(v *int) *OrganizationIdempotencyKeyUpdateOne {
-	if v != nil {
-		_u.SetGeneration(*v)
-	}
-	return _u
-}
-
 // AddGeneration adds value to the "generation" field.
 func (_u *OrganizationIdempotencyKeyUpdateOne) AddGeneration(v int) *OrganizationIdempotencyKeyUpdateOne {
 	_u.mutation.AddGeneration(v)
@@ -400,25 +344,9 @@ func (_u *OrganizationIdempotencyKeyUpdateOne) SetLeasedAt(v time.Time) *Organiz
 	return _u
 }
 
-// SetNillableLeasedAt sets the "leased_at" field if the given value is not nil.
-func (_u *OrganizationIdempotencyKeyUpdateOne) SetNillableLeasedAt(v *time.Time) *OrganizationIdempotencyKeyUpdateOne {
-	if v != nil {
-		_u.SetLeasedAt(*v)
-	}
-	return _u
-}
-
 // SetCompletedAt sets the "completed_at" field.
 func (_u *OrganizationIdempotencyKeyUpdateOne) SetCompletedAt(v time.Time) *OrganizationIdempotencyKeyUpdateOne {
 	_u.mutation.SetCompletedAt(v)
-	return _u
-}
-
-// SetNillableCompletedAt sets the "completed_at" field if the given value is not nil.
-func (_u *OrganizationIdempotencyKeyUpdateOne) SetNillableCompletedAt(v *time.Time) *OrganizationIdempotencyKeyUpdateOne {
-	if v != nil {
-		_u.SetCompletedAt(*v)
-	}
 	return _u
 }
 
@@ -432,14 +360,6 @@ func (_u *OrganizationIdempotencyKeyUpdateOne) ClearCompletedAt() *OrganizationI
 func (_u *OrganizationIdempotencyKeyUpdateOne) SetResponseStatus(v int) *OrganizationIdempotencyKeyUpdateOne {
 	_u.mutation.ResetResponseStatus()
 	_u.mutation.SetResponseStatus(v)
-	return _u
-}
-
-// SetNillableResponseStatus sets the "response_status" field if the given value is not nil.
-func (_u *OrganizationIdempotencyKeyUpdateOne) SetNillableResponseStatus(v *int) *OrganizationIdempotencyKeyUpdateOne {
-	if v != nil {
-		_u.SetResponseStatus(*v)
-	}
 	return _u
 }
 

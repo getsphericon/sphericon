@@ -27,25 +27,9 @@ func (_c *InvitedAddressCreate) SetCreatedAt(v time.Time) *InvitedAddressCreate 
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *InvitedAddressCreate) SetNillableCreatedAt(v *time.Time) *InvitedAddressCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *InvitedAddressCreate) SetUpdatedAt(v time.Time) *InvitedAddressCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *InvitedAddressCreate) SetNillableUpdatedAt(v *time.Time) *InvitedAddressCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 

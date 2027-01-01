@@ -40,25 +40,9 @@ func (_c *BroadcastCreate) SetCreatedAt(v time.Time) *BroadcastCreate {
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *BroadcastCreate) SetNillableCreatedAt(v *time.Time) *BroadcastCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *BroadcastCreate) SetUpdatedAt(v time.Time) *BroadcastCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *BroadcastCreate) SetNillableUpdatedAt(v *time.Time) *BroadcastCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 
@@ -85,14 +69,6 @@ func (_c *BroadcastCreate) SetNillableArchivedAt(v *time.Time) *BroadcastCreate 
 // SetRevision sets the "revision" field.
 func (_c *BroadcastCreate) SetRevision(v int64) *BroadcastCreate {
 	_c.mutation.SetRevision(v)
-	return _c
-}
-
-// SetNillableRevision sets the "revision" field if the given value is not nil.
-func (_c *BroadcastCreate) SetNillableRevision(v *int64) *BroadcastCreate {
-	if v != nil {
-		_c.SetRevision(*v)
-	}
 	return _c
 }
 

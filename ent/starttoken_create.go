@@ -30,25 +30,9 @@ func (_c *StartTokenCreate) SetCreatedAt(v time.Time) *StartTokenCreate {
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *StartTokenCreate) SetNillableCreatedAt(v *time.Time) *StartTokenCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *StartTokenCreate) SetUpdatedAt(v time.Time) *StartTokenCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *StartTokenCreate) SetNillableUpdatedAt(v *time.Time) *StartTokenCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 

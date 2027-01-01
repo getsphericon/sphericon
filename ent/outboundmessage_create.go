@@ -48,25 +48,9 @@ func (_c *OutboundMessageCreate) SetCreatedAt(v time.Time) *OutboundMessageCreat
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *OutboundMessageCreate) SetNillableCreatedAt(v *time.Time) *OutboundMessageCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *OutboundMessageCreate) SetUpdatedAt(v time.Time) *OutboundMessageCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *OutboundMessageCreate) SetNillableUpdatedAt(v *time.Time) *OutboundMessageCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 
@@ -97,14 +81,6 @@ func (_c *OutboundMessageCreate) SetChannel(v channels.Channel) *OutboundMessage
 // SetDestination sets the "destination" field.
 func (_c *OutboundMessageCreate) SetDestination(v string) *OutboundMessageCreate {
 	_c.mutation.SetDestination(v)
-	return _c
-}
-
-// SetNillableDestination sets the "destination" field if the given value is not nil.
-func (_c *OutboundMessageCreate) SetNillableDestination(v *string) *OutboundMessageCreate {
-	if v != nil {
-		_c.SetDestination(*v)
-	}
 	return _c
 }
 
@@ -238,39 +214,15 @@ func (_c *OutboundMessageCreate) SetWindowZones(v zonejudgment.Judgment) *Outbou
 	return _c
 }
 
-// SetNillableWindowZones sets the "window_zones" field if the given value is not nil.
-func (_c *OutboundMessageCreate) SetNillableWindowZones(v *zonejudgment.Judgment) *OutboundMessageCreate {
-	if v != nil {
-		_c.SetWindowZones(*v)
-	}
-	return _c
-}
-
 // SetClaimedAt sets the "claimed_at" field.
 func (_c *OutboundMessageCreate) SetClaimedAt(v time.Time) *OutboundMessageCreate {
 	_c.mutation.SetClaimedAt(v)
 	return _c
 }
 
-// SetNillableClaimedAt sets the "claimed_at" field if the given value is not nil.
-func (_c *OutboundMessageCreate) SetNillableClaimedAt(v *time.Time) *OutboundMessageCreate {
-	if v != nil {
-		_c.SetClaimedAt(*v)
-	}
-	return _c
-}
-
 // SetAttempt sets the "attempt" field.
 func (_c *OutboundMessageCreate) SetAttempt(v int) *OutboundMessageCreate {
 	_c.mutation.SetAttempt(v)
-	return _c
-}
-
-// SetNillableAttempt sets the "attempt" field if the given value is not nil.
-func (_c *OutboundMessageCreate) SetNillableAttempt(v *int) *OutboundMessageCreate {
-	if v != nil {
-		_c.SetAttempt(*v)
-	}
 	return _c
 }
 
@@ -476,25 +428,9 @@ func (_c *OutboundMessageCreate) SetCaptured(v bool) *OutboundMessageCreate {
 	return _c
 }
 
-// SetNillableCaptured sets the "captured" field if the given value is not nil.
-func (_c *OutboundMessageCreate) SetNillableCaptured(v *bool) *OutboundMessageCreate {
-	if v != nil {
-		_c.SetCaptured(*v)
-	}
-	return _c
-}
-
 // SetTracked sets the "tracked" field.
 func (_c *OutboundMessageCreate) SetTracked(v bool) *OutboundMessageCreate {
 	_c.mutation.SetTracked(v)
-	return _c
-}
-
-// SetNillableTracked sets the "tracked" field if the given value is not nil.
-func (_c *OutboundMessageCreate) SetNillableTracked(v *bool) *OutboundMessageCreate {
-	if v != nil {
-		_c.SetTracked(*v)
-	}
 	return _c
 }
 
@@ -669,14 +605,6 @@ func (_c *OutboundMessageCreate) SetNillableAcceptedConnectionID(v *int64) *Outb
 // SetAcceptedConnectionManaged sets the "accepted_connection_managed" field.
 func (_c *OutboundMessageCreate) SetAcceptedConnectionManaged(v bool) *OutboundMessageCreate {
 	_c.mutation.SetAcceptedConnectionManaged(v)
-	return _c
-}
-
-// SetNillableAcceptedConnectionManaged sets the "accepted_connection_managed" field if the given value is not nil.
-func (_c *OutboundMessageCreate) SetNillableAcceptedConnectionManaged(v *bool) *OutboundMessageCreate {
-	if v != nil {
-		_c.SetAcceptedConnectionManaged(*v)
-	}
 	return _c
 }
 

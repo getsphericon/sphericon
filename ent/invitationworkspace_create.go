@@ -29,25 +29,9 @@ func (_c *InvitationWorkspaceCreate) SetCreatedAt(v time.Time) *InvitationWorksp
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *InvitationWorkspaceCreate) SetNillableCreatedAt(v *time.Time) *InvitationWorkspaceCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *InvitationWorkspaceCreate) SetUpdatedAt(v time.Time) *InvitationWorkspaceCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *InvitationWorkspaceCreate) SetNillableUpdatedAt(v *time.Time) *InvitationWorkspaceCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 

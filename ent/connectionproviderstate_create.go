@@ -29,25 +29,9 @@ func (_c *ConnectionProviderStateCreate) SetCreatedAt(v time.Time) *ConnectionPr
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *ConnectionProviderStateCreate) SetNillableCreatedAt(v *time.Time) *ConnectionProviderStateCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *ConnectionProviderStateCreate) SetUpdatedAt(v time.Time) *ConnectionProviderStateCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *ConnectionProviderStateCreate) SetNillableUpdatedAt(v *time.Time) *ConnectionProviderStateCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 

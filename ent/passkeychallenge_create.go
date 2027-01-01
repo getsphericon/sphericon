@@ -26,25 +26,9 @@ func (_c *PasskeyChallengeCreate) SetCreatedAt(v time.Time) *PasskeyChallengeCre
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *PasskeyChallengeCreate) SetNillableCreatedAt(v *time.Time) *PasskeyChallengeCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *PasskeyChallengeCreate) SetUpdatedAt(v time.Time) *PasskeyChallengeCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *PasskeyChallengeCreate) SetNillableUpdatedAt(v *time.Time) *PasskeyChallengeCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 

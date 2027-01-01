@@ -46,14 +46,6 @@ func (_u *OAuthClientUpdate) SetName(v string) *OAuthClientUpdate {
 	return _u
 }
 
-// SetNillableName sets the "name" field if the given value is not nil.
-func (_u *OAuthClientUpdate) SetNillableName(v *string) *OAuthClientUpdate {
-	if v != nil {
-		_u.SetName(*v)
-	}
-	return _u
-}
-
 // SetRedirectUris sets the "redirect_uris" field.
 func (_u *OAuthClientUpdate) SetRedirectUris(v []string) *OAuthClientUpdate {
 	_u.mutation.SetRedirectUris(v)
@@ -69,14 +61,6 @@ func (_u *OAuthClientUpdate) AppendRedirectUris(v []string) *OAuthClientUpdate {
 // SetMetadataExpiresAt sets the "metadata_expires_at" field.
 func (_u *OAuthClientUpdate) SetMetadataExpiresAt(v time.Time) *OAuthClientUpdate {
 	_u.mutation.SetMetadataExpiresAt(v)
-	return _u
-}
-
-// SetNillableMetadataExpiresAt sets the "metadata_expires_at" field if the given value is not nil.
-func (_u *OAuthClientUpdate) SetNillableMetadataExpiresAt(v *time.Time) *OAuthClientUpdate {
-	if v != nil {
-		_u.SetMetadataExpiresAt(*v)
-	}
 	return _u
 }
 
@@ -533,14 +517,6 @@ func (_u *OAuthClientUpdateOne) SetName(v string) *OAuthClientUpdateOne {
 	return _u
 }
 
-// SetNillableName sets the "name" field if the given value is not nil.
-func (_u *OAuthClientUpdateOne) SetNillableName(v *string) *OAuthClientUpdateOne {
-	if v != nil {
-		_u.SetName(*v)
-	}
-	return _u
-}
-
 // SetRedirectUris sets the "redirect_uris" field.
 func (_u *OAuthClientUpdateOne) SetRedirectUris(v []string) *OAuthClientUpdateOne {
 	_u.mutation.SetRedirectUris(v)
@@ -556,14 +532,6 @@ func (_u *OAuthClientUpdateOne) AppendRedirectUris(v []string) *OAuthClientUpdat
 // SetMetadataExpiresAt sets the "metadata_expires_at" field.
 func (_u *OAuthClientUpdateOne) SetMetadataExpiresAt(v time.Time) *OAuthClientUpdateOne {
 	_u.mutation.SetMetadataExpiresAt(v)
-	return _u
-}
-
-// SetNillableMetadataExpiresAt sets the "metadata_expires_at" field if the given value is not nil.
-func (_u *OAuthClientUpdateOne) SetNillableMetadataExpiresAt(v *time.Time) *OAuthClientUpdateOne {
-	if v != nil {
-		_u.SetMetadataExpiresAt(*v)
-	}
 	return _u
 }
 

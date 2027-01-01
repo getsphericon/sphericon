@@ -42,14 +42,6 @@ func (_u *SignupItemUpdate) SetDiscardedAt(v time.Time) *SignupItemUpdate {
 	return _u
 }
 
-// SetNillableDiscardedAt sets the "discarded_at" field if the given value is not nil.
-func (_u *SignupItemUpdate) SetNillableDiscardedAt(v *time.Time) *SignupItemUpdate {
-	if v != nil {
-		_u.SetDiscardedAt(*v)
-	}
-	return _u
-}
-
 // ClearDiscardedAt clears the value of the "discarded_at" field.
 func (_u *SignupItemUpdate) ClearDiscardedAt() *SignupItemUpdate {
 	_u.mutation.ClearDiscardedAt()
@@ -63,14 +55,6 @@ func (_u *SignupItemUpdate) SetPosition(v int) *SignupItemUpdate {
 	return _u
 }
 
-// SetNillablePosition sets the "position" field if the given value is not nil.
-func (_u *SignupItemUpdate) SetNillablePosition(v *int) *SignupItemUpdate {
-	if v != nil {
-		_u.SetPosition(*v)
-	}
-	return _u
-}
-
 // AddPosition adds value to the "position" field.
 func (_u *SignupItemUpdate) AddPosition(v int) *SignupItemUpdate {
 	_u.mutation.AddPosition(v)
@@ -80,14 +64,6 @@ func (_u *SignupItemUpdate) AddPosition(v int) *SignupItemUpdate {
 // SetMailingsConsent sets the "mailings_consent" field.
 func (_u *SignupItemUpdate) SetMailingsConsent(v bool) *SignupItemUpdate {
 	_u.mutation.SetMailingsConsent(v)
-	return _u
-}
-
-// SetNillableMailingsConsent sets the "mailings_consent" field if the given value is not nil.
-func (_u *SignupItemUpdate) SetNillableMailingsConsent(v *bool) *SignupItemUpdate {
-	if v != nil {
-		_u.SetMailingsConsent(*v)
-	}
 	return _u
 }
 
@@ -280,14 +256,6 @@ func (_u *SignupItemUpdateOne) SetDiscardedAt(v time.Time) *SignupItemUpdateOne 
 	return _u
 }
 
-// SetNillableDiscardedAt sets the "discarded_at" field if the given value is not nil.
-func (_u *SignupItemUpdateOne) SetNillableDiscardedAt(v *time.Time) *SignupItemUpdateOne {
-	if v != nil {
-		_u.SetDiscardedAt(*v)
-	}
-	return _u
-}
-
 // ClearDiscardedAt clears the value of the "discarded_at" field.
 func (_u *SignupItemUpdateOne) ClearDiscardedAt() *SignupItemUpdateOne {
 	_u.mutation.ClearDiscardedAt()
@@ -301,14 +269,6 @@ func (_u *SignupItemUpdateOne) SetPosition(v int) *SignupItemUpdateOne {
 	return _u
 }
 
-// SetNillablePosition sets the "position" field if the given value is not nil.
-func (_u *SignupItemUpdateOne) SetNillablePosition(v *int) *SignupItemUpdateOne {
-	if v != nil {
-		_u.SetPosition(*v)
-	}
-	return _u
-}
-
 // AddPosition adds value to the "position" field.
 func (_u *SignupItemUpdateOne) AddPosition(v int) *SignupItemUpdateOne {
 	_u.mutation.AddPosition(v)
@@ -318,14 +278,6 @@ func (_u *SignupItemUpdateOne) AddPosition(v int) *SignupItemUpdateOne {
 // SetMailingsConsent sets the "mailings_consent" field.
 func (_u *SignupItemUpdateOne) SetMailingsConsent(v bool) *SignupItemUpdateOne {
 	_u.mutation.SetMailingsConsent(v)
-	return _u
-}
-
-// SetNillableMailingsConsent sets the "mailings_consent" field if the given value is not nil.
-func (_u *SignupItemUpdateOne) SetNillableMailingsConsent(v *bool) *SignupItemUpdateOne {
-	if v != nil {
-		_u.SetMailingsConsent(*v)
-	}
 	return _u
 }
 

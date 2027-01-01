@@ -42,25 +42,9 @@ func (_c *AutomationRunCreate) SetCreatedAt(v time.Time) *AutomationRunCreate {
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *AutomationRunCreate) SetNillableCreatedAt(v *time.Time) *AutomationRunCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *AutomationRunCreate) SetUpdatedAt(v time.Time) *AutomationRunCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *AutomationRunCreate) SetNillableUpdatedAt(v *time.Time) *AutomationRunCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 
@@ -125,14 +109,6 @@ func (_c *AutomationRunCreate) SetNillableDecidingAction(v *string) *AutomationR
 // SetBeganAt sets the "began_at" field.
 func (_c *AutomationRunCreate) SetBeganAt(v time.Time) *AutomationRunCreate {
 	_c.mutation.SetBeganAt(v)
-	return _c
-}
-
-// SetNillableBeganAt sets the "began_at" field if the given value is not nil.
-func (_c *AutomationRunCreate) SetNillableBeganAt(v *time.Time) *AutomationRunCreate {
-	if v != nil {
-		_c.SetBeganAt(*v)
-	}
 	return _c
 }
 

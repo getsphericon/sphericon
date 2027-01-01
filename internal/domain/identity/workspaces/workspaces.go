@@ -18,6 +18,8 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/kernel/optional"
+
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -320,7 +322,10 @@ func (m *Module) SetRevenueSettings(ctx context.Context, s *ent.Scoped, in SetRe
 			return nil, ErrUnknownCurrency
 		}
 	}
-	update := edit(s, in.Revision).SetNillableReportingCurrency(code).SetNillableAttributionWindowDays(windowDays).SetNillableAdWindowDays(in.AdWindowDays)
+	update := edit(s, in.Revision)
+	optional.Set(code, update.SetReportingCurrency)
+	optional.Set(windowDays, update.SetAttributionWindowDays)
+	optional.Set(in.AdWindowDays, update.SetAdWindowDays)
 	if in.AuthoritativeOrderFeeds != nil {
 		if err := orderorigin.ValidateRules(in.AuthoritativeOrderFeeds); err != nil {
 			return nil, validation.RefuseField(fieldname.AuthoritativeOrderFeeds, "workspaces: invalid authoritative order feeds", i18n.ErrorsOrderEventInvalid).With(validation.TextOf(err))

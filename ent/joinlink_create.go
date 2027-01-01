@@ -29,25 +29,9 @@ func (_c *JoinLinkCreate) SetCreatedAt(v time.Time) *JoinLinkCreate {
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *JoinLinkCreate) SetNillableCreatedAt(v *time.Time) *JoinLinkCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *JoinLinkCreate) SetUpdatedAt(v time.Time) *JoinLinkCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *JoinLinkCreate) SetNillableUpdatedAt(v *time.Time) *JoinLinkCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 

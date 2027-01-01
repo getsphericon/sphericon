@@ -27,25 +27,9 @@ func (_c *OrganizationDeletionBlockCreate) SetCreatedAt(v time.Time) *Organizati
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *OrganizationDeletionBlockCreate) SetNillableCreatedAt(v *time.Time) *OrganizationDeletionBlockCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *OrganizationDeletionBlockCreate) SetUpdatedAt(v time.Time) *OrganizationDeletionBlockCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *OrganizationDeletionBlockCreate) SetNillableUpdatedAt(v *time.Time) *OrganizationDeletionBlockCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 

@@ -29,25 +29,9 @@ func (_c *WebhookEndpointHealthCreate) SetCreatedAt(v time.Time) *WebhookEndpoin
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *WebhookEndpointHealthCreate) SetNillableCreatedAt(v *time.Time) *WebhookEndpointHealthCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *WebhookEndpointHealthCreate) SetUpdatedAt(v time.Time) *WebhookEndpointHealthCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *WebhookEndpointHealthCreate) SetNillableUpdatedAt(v *time.Time) *WebhookEndpointHealthCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 

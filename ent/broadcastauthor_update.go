@@ -43,14 +43,6 @@ func (_u *BroadcastAuthorUpdate) SetUserID(v int64) *BroadcastAuthorUpdate {
 	return _u
 }
 
-// SetNillableUserID sets the "user_id" field if the given value is not nil.
-func (_u *BroadcastAuthorUpdate) SetNillableUserID(v *int64) *BroadcastAuthorUpdate {
-	if v != nil {
-		_u.SetUserID(*v)
-	}
-	return _u
-}
-
 // ClearUserID clears the value of the "user_id" field.
 func (_u *BroadcastAuthorUpdate) ClearUserID() *BroadcastAuthorUpdate {
 	_u.mutation.ClearUserID()
@@ -60,14 +52,6 @@ func (_u *BroadcastAuthorUpdate) ClearUserID() *BroadcastAuthorUpdate {
 // SetUserName sets the "user_name" field.
 func (_u *BroadcastAuthorUpdate) SetUserName(v string) *BroadcastAuthorUpdate {
 	_u.mutation.SetUserName(v)
-	return _u
-}
-
-// SetNillableUserName sets the "user_name" field if the given value is not nil.
-func (_u *BroadcastAuthorUpdate) SetNillableUserName(v *string) *BroadcastAuthorUpdate {
-	if v != nil {
-		_u.SetUserName(*v)
-	}
 	return _u
 }
 
@@ -83,14 +67,6 @@ func (_u *BroadcastAuthorUpdate) SetTokenID(v int64) *BroadcastAuthorUpdate {
 	return _u
 }
 
-// SetNillableTokenID sets the "token_id" field if the given value is not nil.
-func (_u *BroadcastAuthorUpdate) SetNillableTokenID(v *int64) *BroadcastAuthorUpdate {
-	if v != nil {
-		_u.SetTokenID(*v)
-	}
-	return _u
-}
-
 // ClearTokenID clears the value of the "token_id" field.
 func (_u *BroadcastAuthorUpdate) ClearTokenID() *BroadcastAuthorUpdate {
 	_u.mutation.ClearTokenID()
@@ -100,14 +76,6 @@ func (_u *BroadcastAuthorUpdate) ClearTokenID() *BroadcastAuthorUpdate {
 // SetTokenName sets the "token_name" field.
 func (_u *BroadcastAuthorUpdate) SetTokenName(v string) *BroadcastAuthorUpdate {
 	_u.mutation.SetTokenName(v)
-	return _u
-}
-
-// SetNillableTokenName sets the "token_name" field if the given value is not nil.
-func (_u *BroadcastAuthorUpdate) SetNillableTokenName(v *string) *BroadcastAuthorUpdate {
-	if v != nil {
-		_u.SetTokenName(*v)
-	}
 	return _u
 }
 
@@ -123,14 +91,6 @@ func (_u *BroadcastAuthorUpdate) SetClientName(v string) *BroadcastAuthorUpdate 
 	return _u
 }
 
-// SetNillableClientName sets the "client_name" field if the given value is not nil.
-func (_u *BroadcastAuthorUpdate) SetNillableClientName(v *string) *BroadcastAuthorUpdate {
-	if v != nil {
-		_u.SetClientName(*v)
-	}
-	return _u
-}
-
 // ClearClientName clears the value of the "client_name" field.
 func (_u *BroadcastAuthorUpdate) ClearClientName() *BroadcastAuthorUpdate {
 	_u.mutation.ClearClientName()
@@ -143,14 +103,6 @@ func (_u *BroadcastAuthorUpdate) SetClientHost(v string) *BroadcastAuthorUpdate 
 	return _u
 }
 
-// SetNillableClientHost sets the "client_host" field if the given value is not nil.
-func (_u *BroadcastAuthorUpdate) SetNillableClientHost(v *string) *BroadcastAuthorUpdate {
-	if v != nil {
-		_u.SetClientHost(*v)
-	}
-	return _u
-}
-
 // ClearClientHost clears the value of the "client_host" field.
 func (_u *BroadcastAuthorUpdate) ClearClientHost() *BroadcastAuthorUpdate {
 	_u.mutation.ClearClientHost()
@@ -160,14 +112,6 @@ func (_u *BroadcastAuthorUpdate) ClearClientHost() *BroadcastAuthorUpdate {
 // SetApprovedAt sets the "approved_at" field.
 func (_u *BroadcastAuthorUpdate) SetApprovedAt(v time.Time) *BroadcastAuthorUpdate {
 	_u.mutation.SetApprovedAt(v)
-	return _u
-}
-
-// SetNillableApprovedAt sets the "approved_at" field if the given value is not nil.
-func (_u *BroadcastAuthorUpdate) SetNillableApprovedAt(v *time.Time) *BroadcastAuthorUpdate {
-	if v != nil {
-		_u.SetApprovedAt(*v)
-	}
 	return _u
 }
 
@@ -394,14 +338,6 @@ func (_u *BroadcastAuthorUpdateOne) SetUserID(v int64) *BroadcastAuthorUpdateOne
 	return _u
 }
 
-// SetNillableUserID sets the "user_id" field if the given value is not nil.
-func (_u *BroadcastAuthorUpdateOne) SetNillableUserID(v *int64) *BroadcastAuthorUpdateOne {
-	if v != nil {
-		_u.SetUserID(*v)
-	}
-	return _u
-}
-
 // ClearUserID clears the value of the "user_id" field.
 func (_u *BroadcastAuthorUpdateOne) ClearUserID() *BroadcastAuthorUpdateOne {
 	_u.mutation.ClearUserID()
@@ -411,14 +347,6 @@ func (_u *BroadcastAuthorUpdateOne) ClearUserID() *BroadcastAuthorUpdateOne {
 // SetUserName sets the "user_name" field.
 func (_u *BroadcastAuthorUpdateOne) SetUserName(v string) *BroadcastAuthorUpdateOne {
 	_u.mutation.SetUserName(v)
-	return _u
-}
-
-// SetNillableUserName sets the "user_name" field if the given value is not nil.
-func (_u *BroadcastAuthorUpdateOne) SetNillableUserName(v *string) *BroadcastAuthorUpdateOne {
-	if v != nil {
-		_u.SetUserName(*v)
-	}
 	return _u
 }
 
@@ -434,14 +362,6 @@ func (_u *BroadcastAuthorUpdateOne) SetTokenID(v int64) *BroadcastAuthorUpdateOn
 	return _u
 }
 
-// SetNillableTokenID sets the "token_id" field if the given value is not nil.
-func (_u *BroadcastAuthorUpdateOne) SetNillableTokenID(v *int64) *BroadcastAuthorUpdateOne {
-	if v != nil {
-		_u.SetTokenID(*v)
-	}
-	return _u
-}
-
 // ClearTokenID clears the value of the "token_id" field.
 func (_u *BroadcastAuthorUpdateOne) ClearTokenID() *BroadcastAuthorUpdateOne {
 	_u.mutation.ClearTokenID()
@@ -451,14 +371,6 @@ func (_u *BroadcastAuthorUpdateOne) ClearTokenID() *BroadcastAuthorUpdateOne {
 // SetTokenName sets the "token_name" field.
 func (_u *BroadcastAuthorUpdateOne) SetTokenName(v string) *BroadcastAuthorUpdateOne {
 	_u.mutation.SetTokenName(v)
-	return _u
-}
-
-// SetNillableTokenName sets the "token_name" field if the given value is not nil.
-func (_u *BroadcastAuthorUpdateOne) SetNillableTokenName(v *string) *BroadcastAuthorUpdateOne {
-	if v != nil {
-		_u.SetTokenName(*v)
-	}
 	return _u
 }
 
@@ -474,14 +386,6 @@ func (_u *BroadcastAuthorUpdateOne) SetClientName(v string) *BroadcastAuthorUpda
 	return _u
 }
 
-// SetNillableClientName sets the "client_name" field if the given value is not nil.
-func (_u *BroadcastAuthorUpdateOne) SetNillableClientName(v *string) *BroadcastAuthorUpdateOne {
-	if v != nil {
-		_u.SetClientName(*v)
-	}
-	return _u
-}
-
 // ClearClientName clears the value of the "client_name" field.
 func (_u *BroadcastAuthorUpdateOne) ClearClientName() *BroadcastAuthorUpdateOne {
 	_u.mutation.ClearClientName()
@@ -494,14 +398,6 @@ func (_u *BroadcastAuthorUpdateOne) SetClientHost(v string) *BroadcastAuthorUpda
 	return _u
 }
 
-// SetNillableClientHost sets the "client_host" field if the given value is not nil.
-func (_u *BroadcastAuthorUpdateOne) SetNillableClientHost(v *string) *BroadcastAuthorUpdateOne {
-	if v != nil {
-		_u.SetClientHost(*v)
-	}
-	return _u
-}
-
 // ClearClientHost clears the value of the "client_host" field.
 func (_u *BroadcastAuthorUpdateOne) ClearClientHost() *BroadcastAuthorUpdateOne {
 	_u.mutation.ClearClientHost()
@@ -511,14 +407,6 @@ func (_u *BroadcastAuthorUpdateOne) ClearClientHost() *BroadcastAuthorUpdateOne 
 // SetApprovedAt sets the "approved_at" field.
 func (_u *BroadcastAuthorUpdateOne) SetApprovedAt(v time.Time) *BroadcastAuthorUpdateOne {
 	_u.mutation.SetApprovedAt(v)
-	return _u
-}
-
-// SetNillableApprovedAt sets the "approved_at" field if the given value is not nil.
-func (_u *BroadcastAuthorUpdateOne) SetNillableApprovedAt(v *time.Time) *BroadcastAuthorUpdateOne {
-	if v != nil {
-		_u.SetApprovedAt(*v)
-	}
 	return _u
 }
 

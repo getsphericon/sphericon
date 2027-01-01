@@ -43,14 +43,6 @@ func (_u *SendingDomainUpdate) SetDiscardedAt(v time.Time) *SendingDomainUpdate 
 	return _u
 }
 
-// SetNillableDiscardedAt sets the "discarded_at" field if the given value is not nil.
-func (_u *SendingDomainUpdate) SetNillableDiscardedAt(v *time.Time) *SendingDomainUpdate {
-	if v != nil {
-		_u.SetDiscardedAt(*v)
-	}
-	return _u
-}
-
 // ClearDiscardedAt clears the value of the "discarded_at" field.
 func (_u *SendingDomainUpdate) ClearDiscardedAt() *SendingDomainUpdate {
 	_u.mutation.ClearDiscardedAt()
@@ -63,25 +55,9 @@ func (_u *SendingDomainUpdate) SetDomain(v string) *SendingDomainUpdate {
 	return _u
 }
 
-// SetNillableDomain sets the "domain" field if the given value is not nil.
-func (_u *SendingDomainUpdate) SetNillableDomain(v *string) *SendingDomainUpdate {
-	if v != nil {
-		_u.SetDomain(*v)
-	}
-	return _u
-}
-
 // SetDkimSelector sets the "dkim_selector" field.
 func (_u *SendingDomainUpdate) SetDkimSelector(v string) *SendingDomainUpdate {
 	_u.mutation.SetDkimSelector(v)
-	return _u
-}
-
-// SetNillableDkimSelector sets the "dkim_selector" field if the given value is not nil.
-func (_u *SendingDomainUpdate) SetNillableDkimSelector(v *string) *SendingDomainUpdate {
-	if v != nil {
-		_u.SetDkimSelector(*v)
-	}
 	return _u
 }
 
@@ -91,39 +67,15 @@ func (_u *SendingDomainUpdate) SetDkimPrivateKeyEncrypted(v string) *SendingDoma
 	return _u
 }
 
-// SetNillableDkimPrivateKeyEncrypted sets the "dkim_private_key_encrypted" field if the given value is not nil.
-func (_u *SendingDomainUpdate) SetNillableDkimPrivateKeyEncrypted(v *string) *SendingDomainUpdate {
-	if v != nil {
-		_u.SetDkimPrivateKeyEncrypted(*v)
-	}
-	return _u
-}
-
 // SetDkimPublicKey sets the "dkim_public_key" field.
 func (_u *SendingDomainUpdate) SetDkimPublicKey(v string) *SendingDomainUpdate {
 	_u.mutation.SetDkimPublicKey(v)
 	return _u
 }
 
-// SetNillableDkimPublicKey sets the "dkim_public_key" field if the given value is not nil.
-func (_u *SendingDomainUpdate) SetNillableDkimPublicKey(v *string) *SendingDomainUpdate {
-	if v != nil {
-		_u.SetDkimPublicKey(*v)
-	}
-	return _u
-}
-
 // SetLastCheckedAt sets the "last_checked_at" field.
 func (_u *SendingDomainUpdate) SetLastCheckedAt(v time.Time) *SendingDomainUpdate {
 	_u.mutation.SetLastCheckedAt(v)
-	return _u
-}
-
-// SetNillableLastCheckedAt sets the "last_checked_at" field if the given value is not nil.
-func (_u *SendingDomainUpdate) SetNillableLastCheckedAt(v *time.Time) *SendingDomainUpdate {
-	if v != nil {
-		_u.SetLastCheckedAt(*v)
-	}
 	return _u
 }
 
@@ -139,14 +91,6 @@ func (_u *SendingDomainUpdate) SetVerifiedAt(v time.Time) *SendingDomainUpdate {
 	return _u
 }
 
-// SetNillableVerifiedAt sets the "verified_at" field if the given value is not nil.
-func (_u *SendingDomainUpdate) SetNillableVerifiedAt(v *time.Time) *SendingDomainUpdate {
-	if v != nil {
-		_u.SetVerifiedAt(*v)
-	}
-	return _u
-}
-
 // ClearVerifiedAt clears the value of the "verified_at" field.
 func (_u *SendingDomainUpdate) ClearVerifiedAt() *SendingDomainUpdate {
 	_u.mutation.ClearVerifiedAt()
@@ -156,14 +100,6 @@ func (_u *SendingDomainUpdate) ClearVerifiedAt() *SendingDomainUpdate {
 // SetVerificationLostAt sets the "verification_lost_at" field.
 func (_u *SendingDomainUpdate) SetVerificationLostAt(v time.Time) *SendingDomainUpdate {
 	_u.mutation.SetVerificationLostAt(v)
-	return _u
-}
-
-// SetNillableVerificationLostAt sets the "verification_lost_at" field if the given value is not nil.
-func (_u *SendingDomainUpdate) SetNillableVerificationLostAt(v *time.Time) *SendingDomainUpdate {
-	if v != nil {
-		_u.SetVerificationLostAt(*v)
-	}
 	return _u
 }
 
@@ -179,14 +115,6 @@ func (_u *SendingDomainUpdate) SetDefaultReplyTo(v emailaddress.Address) *Sendin
 	return _u
 }
 
-// SetNillableDefaultReplyTo sets the "default_reply_to" field if the given value is not nil.
-func (_u *SendingDomainUpdate) SetNillableDefaultReplyTo(v *emailaddress.Address) *SendingDomainUpdate {
-	if v != nil {
-		_u.SetDefaultReplyTo(*v)
-	}
-	return _u
-}
-
 // ClearDefaultReplyTo clears the value of the "default_reply_to" field.
 func (_u *SendingDomainUpdate) ClearDefaultReplyTo() *SendingDomainUpdate {
 	_u.mutation.ClearDefaultReplyTo()
@@ -199,14 +127,6 @@ func (_u *SendingDomainUpdate) SetDmarcCheckedAt(v time.Time) *SendingDomainUpda
 	return _u
 }
 
-// SetNillableDmarcCheckedAt sets the "dmarc_checked_at" field if the given value is not nil.
-func (_u *SendingDomainUpdate) SetNillableDmarcCheckedAt(v *time.Time) *SendingDomainUpdate {
-	if v != nil {
-		_u.SetDmarcCheckedAt(*v)
-	}
-	return _u
-}
-
 // ClearDmarcCheckedAt clears the value of the "dmarc_checked_at" field.
 func (_u *SendingDomainUpdate) ClearDmarcCheckedAt() *SendingDomainUpdate {
 	_u.mutation.ClearDmarcCheckedAt()
@@ -216,14 +136,6 @@ func (_u *SendingDomainUpdate) ClearDmarcCheckedAt() *SendingDomainUpdate {
 // SetDmarcFoundAt sets the "dmarc_found_at" field.
 func (_u *SendingDomainUpdate) SetDmarcFoundAt(v time.Time) *SendingDomainUpdate {
 	_u.mutation.SetDmarcFoundAt(v)
-	return _u
-}
-
-// SetNillableDmarcFoundAt sets the "dmarc_found_at" field if the given value is not nil.
-func (_u *SendingDomainUpdate) SetNillableDmarcFoundAt(v *time.Time) *SendingDomainUpdate {
-	if v != nil {
-		_u.SetDmarcFoundAt(*v)
-	}
 	return _u
 }
 
@@ -487,14 +399,6 @@ func (_u *SendingDomainUpdateOne) SetDiscardedAt(v time.Time) *SendingDomainUpda
 	return _u
 }
 
-// SetNillableDiscardedAt sets the "discarded_at" field if the given value is not nil.
-func (_u *SendingDomainUpdateOne) SetNillableDiscardedAt(v *time.Time) *SendingDomainUpdateOne {
-	if v != nil {
-		_u.SetDiscardedAt(*v)
-	}
-	return _u
-}
-
 // ClearDiscardedAt clears the value of the "discarded_at" field.
 func (_u *SendingDomainUpdateOne) ClearDiscardedAt() *SendingDomainUpdateOne {
 	_u.mutation.ClearDiscardedAt()
@@ -507,25 +411,9 @@ func (_u *SendingDomainUpdateOne) SetDomain(v string) *SendingDomainUpdateOne {
 	return _u
 }
 
-// SetNillableDomain sets the "domain" field if the given value is not nil.
-func (_u *SendingDomainUpdateOne) SetNillableDomain(v *string) *SendingDomainUpdateOne {
-	if v != nil {
-		_u.SetDomain(*v)
-	}
-	return _u
-}
-
 // SetDkimSelector sets the "dkim_selector" field.
 func (_u *SendingDomainUpdateOne) SetDkimSelector(v string) *SendingDomainUpdateOne {
 	_u.mutation.SetDkimSelector(v)
-	return _u
-}
-
-// SetNillableDkimSelector sets the "dkim_selector" field if the given value is not nil.
-func (_u *SendingDomainUpdateOne) SetNillableDkimSelector(v *string) *SendingDomainUpdateOne {
-	if v != nil {
-		_u.SetDkimSelector(*v)
-	}
 	return _u
 }
 
@@ -535,39 +423,15 @@ func (_u *SendingDomainUpdateOne) SetDkimPrivateKeyEncrypted(v string) *SendingD
 	return _u
 }
 
-// SetNillableDkimPrivateKeyEncrypted sets the "dkim_private_key_encrypted" field if the given value is not nil.
-func (_u *SendingDomainUpdateOne) SetNillableDkimPrivateKeyEncrypted(v *string) *SendingDomainUpdateOne {
-	if v != nil {
-		_u.SetDkimPrivateKeyEncrypted(*v)
-	}
-	return _u
-}
-
 // SetDkimPublicKey sets the "dkim_public_key" field.
 func (_u *SendingDomainUpdateOne) SetDkimPublicKey(v string) *SendingDomainUpdateOne {
 	_u.mutation.SetDkimPublicKey(v)
 	return _u
 }
 
-// SetNillableDkimPublicKey sets the "dkim_public_key" field if the given value is not nil.
-func (_u *SendingDomainUpdateOne) SetNillableDkimPublicKey(v *string) *SendingDomainUpdateOne {
-	if v != nil {
-		_u.SetDkimPublicKey(*v)
-	}
-	return _u
-}
-
 // SetLastCheckedAt sets the "last_checked_at" field.
 func (_u *SendingDomainUpdateOne) SetLastCheckedAt(v time.Time) *SendingDomainUpdateOne {
 	_u.mutation.SetLastCheckedAt(v)
-	return _u
-}
-
-// SetNillableLastCheckedAt sets the "last_checked_at" field if the given value is not nil.
-func (_u *SendingDomainUpdateOne) SetNillableLastCheckedAt(v *time.Time) *SendingDomainUpdateOne {
-	if v != nil {
-		_u.SetLastCheckedAt(*v)
-	}
 	return _u
 }
 
@@ -583,14 +447,6 @@ func (_u *SendingDomainUpdateOne) SetVerifiedAt(v time.Time) *SendingDomainUpdat
 	return _u
 }
 
-// SetNillableVerifiedAt sets the "verified_at" field if the given value is not nil.
-func (_u *SendingDomainUpdateOne) SetNillableVerifiedAt(v *time.Time) *SendingDomainUpdateOne {
-	if v != nil {
-		_u.SetVerifiedAt(*v)
-	}
-	return _u
-}
-
 // ClearVerifiedAt clears the value of the "verified_at" field.
 func (_u *SendingDomainUpdateOne) ClearVerifiedAt() *SendingDomainUpdateOne {
 	_u.mutation.ClearVerifiedAt()
@@ -600,14 +456,6 @@ func (_u *SendingDomainUpdateOne) ClearVerifiedAt() *SendingDomainUpdateOne {
 // SetVerificationLostAt sets the "verification_lost_at" field.
 func (_u *SendingDomainUpdateOne) SetVerificationLostAt(v time.Time) *SendingDomainUpdateOne {
 	_u.mutation.SetVerificationLostAt(v)
-	return _u
-}
-
-// SetNillableVerificationLostAt sets the "verification_lost_at" field if the given value is not nil.
-func (_u *SendingDomainUpdateOne) SetNillableVerificationLostAt(v *time.Time) *SendingDomainUpdateOne {
-	if v != nil {
-		_u.SetVerificationLostAt(*v)
-	}
 	return _u
 }
 
@@ -623,14 +471,6 @@ func (_u *SendingDomainUpdateOne) SetDefaultReplyTo(v emailaddress.Address) *Sen
 	return _u
 }
 
-// SetNillableDefaultReplyTo sets the "default_reply_to" field if the given value is not nil.
-func (_u *SendingDomainUpdateOne) SetNillableDefaultReplyTo(v *emailaddress.Address) *SendingDomainUpdateOne {
-	if v != nil {
-		_u.SetDefaultReplyTo(*v)
-	}
-	return _u
-}
-
 // ClearDefaultReplyTo clears the value of the "default_reply_to" field.
 func (_u *SendingDomainUpdateOne) ClearDefaultReplyTo() *SendingDomainUpdateOne {
 	_u.mutation.ClearDefaultReplyTo()
@@ -643,14 +483,6 @@ func (_u *SendingDomainUpdateOne) SetDmarcCheckedAt(v time.Time) *SendingDomainU
 	return _u
 }
 
-// SetNillableDmarcCheckedAt sets the "dmarc_checked_at" field if the given value is not nil.
-func (_u *SendingDomainUpdateOne) SetNillableDmarcCheckedAt(v *time.Time) *SendingDomainUpdateOne {
-	if v != nil {
-		_u.SetDmarcCheckedAt(*v)
-	}
-	return _u
-}
-
 // ClearDmarcCheckedAt clears the value of the "dmarc_checked_at" field.
 func (_u *SendingDomainUpdateOne) ClearDmarcCheckedAt() *SendingDomainUpdateOne {
 	_u.mutation.ClearDmarcCheckedAt()
@@ -660,14 +492,6 @@ func (_u *SendingDomainUpdateOne) ClearDmarcCheckedAt() *SendingDomainUpdateOne 
 // SetDmarcFoundAt sets the "dmarc_found_at" field.
 func (_u *SendingDomainUpdateOne) SetDmarcFoundAt(v time.Time) *SendingDomainUpdateOne {
 	_u.mutation.SetDmarcFoundAt(v)
-	return _u
-}
-
-// SetNillableDmarcFoundAt sets the "dmarc_found_at" field if the given value is not nil.
-func (_u *SendingDomainUpdateOne) SetNillableDmarcFoundAt(v *time.Time) *SendingDomainUpdateOne {
-	if v != nil {
-		_u.SetDmarcFoundAt(*v)
-	}
 	return _u
 }
 

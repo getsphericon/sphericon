@@ -11,6 +11,8 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/getsphericon/sphericon/internal/kernel/optional"
+
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -259,10 +261,10 @@ func create(ctx context.Context, s *ent.Scoped, name string, purpose templatepur
 	q := s.EmailTemplate().Create().
 		SetName(name).
 		SetPurpose(purpose).
-		SetNillableSubject(w.Subject).
 		SetPreviewText(w.PreviewText).
 		SetStyle(w.Style).
 		SetBody(body)
+	optional.Set(w.Subject, q.SetSubject)
 	if len(w.Doc) > 0 {
 		q.SetDoc(w.Doc)
 	}
@@ -279,8 +281,8 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 	if err != nil {
 		return nil, err
 	}
-	update := s.EmailTemplate().EditAt(id, in.Revision).Refusing(ErrNotFound, ErrRevisionChanged).
-		SetNillableName(name.Ptr())
+	update := s.EmailTemplate().EditAt(id, in.Revision).Refusing(ErrNotFound, ErrRevisionChanged)
+	optional.Set(name.Ptr(), update.SetName)
 	content := emailrender.ContentPatch{Subject: in.Subject, PreviewText: in.PreviewText, Style: in.Style, Doc: in.Doc}
 	if content.Changes() {
 		stored, purpose, err := storedContent(ctx, s, id)

@@ -42,14 +42,6 @@ func (_u *ImageUpdate) SetMembershipID(v int64) *ImageUpdate {
 	return _u
 }
 
-// SetNillableMembershipID sets the "membership_id" field if the given value is not nil.
-func (_u *ImageUpdate) SetNillableMembershipID(v *int64) *ImageUpdate {
-	if v != nil {
-		_u.SetMembershipID(*v)
-	}
-	return _u
-}
-
 // ClearMembershipID clears the value of the "membership_id" field.
 func (_u *ImageUpdate) ClearMembershipID() *ImageUpdate {
 	_u.mutation.ClearMembershipID()
@@ -197,14 +189,6 @@ func (_u *ImageUpdateOne) SetUpdatedAt(v time.Time) *ImageUpdateOne {
 // SetMembershipID sets the "membership_id" field.
 func (_u *ImageUpdateOne) SetMembershipID(v int64) *ImageUpdateOne {
 	_u.mutation.SetMembershipID(v)
-	return _u
-}
-
-// SetNillableMembershipID sets the "membership_id" field if the given value is not nil.
-func (_u *ImageUpdateOne) SetNillableMembershipID(v *int64) *ImageUpdateOne {
-	if v != nil {
-		_u.SetMembershipID(*v)
-	}
 	return _u
 }
 

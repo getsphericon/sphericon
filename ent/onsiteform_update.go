@@ -43,14 +43,6 @@ func (_u *OnsiteFormUpdate) SetArchivedAt(v time.Time) *OnsiteFormUpdate {
 	return _u
 }
 
-// SetNillableArchivedAt sets the "archived_at" field if the given value is not nil.
-func (_u *OnsiteFormUpdate) SetNillableArchivedAt(v *time.Time) *OnsiteFormUpdate {
-	if v != nil {
-		_u.SetArchivedAt(*v)
-	}
-	return _u
-}
-
 // ClearArchivedAt clears the value of the "archived_at" field.
 func (_u *OnsiteFormUpdate) ClearArchivedAt() *OnsiteFormUpdate {
 	_u.mutation.ClearArchivedAt()
@@ -61,14 +53,6 @@ func (_u *OnsiteFormUpdate) ClearArchivedAt() *OnsiteFormUpdate {
 func (_u *OnsiteFormUpdate) SetRevision(v int64) *OnsiteFormUpdate {
 	_u.mutation.ResetRevision()
 	_u.mutation.SetRevision(v)
-	return _u
-}
-
-// SetNillableRevision sets the "revision" field if the given value is not nil.
-func (_u *OnsiteFormUpdate) SetNillableRevision(v *int64) *OnsiteFormUpdate {
-	if v != nil {
-		_u.SetRevision(*v)
-	}
 	return _u
 }
 
@@ -84,25 +68,9 @@ func (_u *OnsiteFormUpdate) SetActivityState(v definitionstate.ActivityState) *O
 	return _u
 }
 
-// SetNillableActivityState sets the "activity_state" field if the given value is not nil.
-func (_u *OnsiteFormUpdate) SetNillableActivityState(v *definitionstate.ActivityState) *OnsiteFormUpdate {
-	if v != nil {
-		_u.SetActivityState(*v)
-	}
-	return _u
-}
-
 // SetActivatedAt sets the "activated_at" field.
 func (_u *OnsiteFormUpdate) SetActivatedAt(v time.Time) *OnsiteFormUpdate {
 	_u.mutation.SetActivatedAt(v)
-	return _u
-}
-
-// SetNillableActivatedAt sets the "activated_at" field if the given value is not nil.
-func (_u *OnsiteFormUpdate) SetNillableActivatedAt(v *time.Time) *OnsiteFormUpdate {
-	if v != nil {
-		_u.SetActivatedAt(*v)
-	}
 	return _u
 }
 
@@ -115,14 +83,6 @@ func (_u *OnsiteFormUpdate) ClearActivatedAt() *OnsiteFormUpdate {
 // SetName sets the "name" field.
 func (_u *OnsiteFormUpdate) SetName(v string) *OnsiteFormUpdate {
 	_u.mutation.SetName(v)
-	return _u
-}
-
-// SetNillableName sets the "name" field if the given value is not nil.
-func (_u *OnsiteFormUpdate) SetNillableName(v *string) *OnsiteFormUpdate {
-	if v != nil {
-		_u.SetName(*v)
-	}
 	return _u
 }
 
@@ -350,14 +310,6 @@ func (_u *OnsiteFormUpdateOne) SetArchivedAt(v time.Time) *OnsiteFormUpdateOne {
 	return _u
 }
 
-// SetNillableArchivedAt sets the "archived_at" field if the given value is not nil.
-func (_u *OnsiteFormUpdateOne) SetNillableArchivedAt(v *time.Time) *OnsiteFormUpdateOne {
-	if v != nil {
-		_u.SetArchivedAt(*v)
-	}
-	return _u
-}
-
 // ClearArchivedAt clears the value of the "archived_at" field.
 func (_u *OnsiteFormUpdateOne) ClearArchivedAt() *OnsiteFormUpdateOne {
 	_u.mutation.ClearArchivedAt()
@@ -368,14 +320,6 @@ func (_u *OnsiteFormUpdateOne) ClearArchivedAt() *OnsiteFormUpdateOne {
 func (_u *OnsiteFormUpdateOne) SetRevision(v int64) *OnsiteFormUpdateOne {
 	_u.mutation.ResetRevision()
 	_u.mutation.SetRevision(v)
-	return _u
-}
-
-// SetNillableRevision sets the "revision" field if the given value is not nil.
-func (_u *OnsiteFormUpdateOne) SetNillableRevision(v *int64) *OnsiteFormUpdateOne {
-	if v != nil {
-		_u.SetRevision(*v)
-	}
 	return _u
 }
 
@@ -391,25 +335,9 @@ func (_u *OnsiteFormUpdateOne) SetActivityState(v definitionstate.ActivityState)
 	return _u
 }
 
-// SetNillableActivityState sets the "activity_state" field if the given value is not nil.
-func (_u *OnsiteFormUpdateOne) SetNillableActivityState(v *definitionstate.ActivityState) *OnsiteFormUpdateOne {
-	if v != nil {
-		_u.SetActivityState(*v)
-	}
-	return _u
-}
-
 // SetActivatedAt sets the "activated_at" field.
 func (_u *OnsiteFormUpdateOne) SetActivatedAt(v time.Time) *OnsiteFormUpdateOne {
 	_u.mutation.SetActivatedAt(v)
-	return _u
-}
-
-// SetNillableActivatedAt sets the "activated_at" field if the given value is not nil.
-func (_u *OnsiteFormUpdateOne) SetNillableActivatedAt(v *time.Time) *OnsiteFormUpdateOne {
-	if v != nil {
-		_u.SetActivatedAt(*v)
-	}
 	return _u
 }
 
@@ -422,14 +350,6 @@ func (_u *OnsiteFormUpdateOne) ClearActivatedAt() *OnsiteFormUpdateOne {
 // SetName sets the "name" field.
 func (_u *OnsiteFormUpdateOne) SetName(v string) *OnsiteFormUpdateOne {
 	_u.mutation.SetName(v)
-	return _u
-}
-
-// SetNillableName sets the "name" field if the given value is not nil.
-func (_u *OnsiteFormUpdateOne) SetNillableName(v *string) *OnsiteFormUpdateOne {
-	if v != nil {
-		_u.SetName(*v)
-	}
 	return _u
 }
 

@@ -28,25 +28,9 @@ func (_c *TrackingDomainCreate) SetCreatedAt(v time.Time) *TrackingDomainCreate 
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *TrackingDomainCreate) SetNillableCreatedAt(v *time.Time) *TrackingDomainCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *TrackingDomainCreate) SetUpdatedAt(v time.Time) *TrackingDomainCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *TrackingDomainCreate) SetNillableUpdatedAt(v *time.Time) *TrackingDomainCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 

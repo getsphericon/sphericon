@@ -41,14 +41,6 @@ func (_u *ConnectionSystemStateUpdate) SetRefreshedAuthorizationEncrypted(v stri
 	return _u
 }
 
-// SetNillableRefreshedAuthorizationEncrypted sets the "refreshed_authorization_encrypted" field if the given value is not nil.
-func (_u *ConnectionSystemStateUpdate) SetNillableRefreshedAuthorizationEncrypted(v *string) *ConnectionSystemStateUpdate {
-	if v != nil {
-		_u.SetRefreshedAuthorizationEncrypted(*v)
-	}
-	return _u
-}
-
 // ClearRefreshedAuthorizationEncrypted clears the value of the "refreshed_authorization_encrypted" field.
 func (_u *ConnectionSystemStateUpdate) ClearRefreshedAuthorizationEncrypted() *ConnectionSystemStateUpdate {
 	_u.mutation.ClearRefreshedAuthorizationEncrypted()
@@ -58,14 +50,6 @@ func (_u *ConnectionSystemStateUpdate) ClearRefreshedAuthorizationEncrypted() *C
 // SetGrantOperation sets the "grant_operation" field.
 func (_u *ConnectionSystemStateUpdate) SetGrantOperation(v string) *ConnectionSystemStateUpdate {
 	_u.mutation.SetGrantOperation(v)
-	return _u
-}
-
-// SetNillableGrantOperation sets the "grant_operation" field if the given value is not nil.
-func (_u *ConnectionSystemStateUpdate) SetNillableGrantOperation(v *string) *ConnectionSystemStateUpdate {
-	if v != nil {
-		_u.SetGrantOperation(*v)
-	}
 	return _u
 }
 
@@ -81,14 +65,6 @@ func (_u *ConnectionSystemStateUpdate) SetGrantLeaseEndsAt(v time.Time) *Connect
 	return _u
 }
 
-// SetNillableGrantLeaseEndsAt sets the "grant_lease_ends_at" field if the given value is not nil.
-func (_u *ConnectionSystemStateUpdate) SetNillableGrantLeaseEndsAt(v *time.Time) *ConnectionSystemStateUpdate {
-	if v != nil {
-		_u.SetGrantLeaseEndsAt(*v)
-	}
-	return _u
-}
-
 // ClearGrantLeaseEndsAt clears the value of the "grant_lease_ends_at" field.
 func (_u *ConnectionSystemStateUpdate) ClearGrantLeaseEndsAt() *ConnectionSystemStateUpdate {
 	_u.mutation.ClearGrantLeaseEndsAt()
@@ -98,14 +74,6 @@ func (_u *ConnectionSystemStateUpdate) ClearGrantLeaseEndsAt() *ConnectionSystem
 // SetLastStoreSyncAt sets the "last_store_sync_at" field.
 func (_u *ConnectionSystemStateUpdate) SetLastStoreSyncAt(v time.Time) *ConnectionSystemStateUpdate {
 	_u.mutation.SetLastStoreSyncAt(v)
-	return _u
-}
-
-// SetNillableLastStoreSyncAt sets the "last_store_sync_at" field if the given value is not nil.
-func (_u *ConnectionSystemStateUpdate) SetNillableLastStoreSyncAt(v *time.Time) *ConnectionSystemStateUpdate {
-	if v != nil {
-		_u.SetLastStoreSyncAt(*v)
-	}
 	return _u
 }
 
@@ -246,14 +214,6 @@ func (_u *ConnectionSystemStateUpdateOne) SetRefreshedAuthorizationEncrypted(v s
 	return _u
 }
 
-// SetNillableRefreshedAuthorizationEncrypted sets the "refreshed_authorization_encrypted" field if the given value is not nil.
-func (_u *ConnectionSystemStateUpdateOne) SetNillableRefreshedAuthorizationEncrypted(v *string) *ConnectionSystemStateUpdateOne {
-	if v != nil {
-		_u.SetRefreshedAuthorizationEncrypted(*v)
-	}
-	return _u
-}
-
 // ClearRefreshedAuthorizationEncrypted clears the value of the "refreshed_authorization_encrypted" field.
 func (_u *ConnectionSystemStateUpdateOne) ClearRefreshedAuthorizationEncrypted() *ConnectionSystemStateUpdateOne {
 	_u.mutation.ClearRefreshedAuthorizationEncrypted()
@@ -263,14 +223,6 @@ func (_u *ConnectionSystemStateUpdateOne) ClearRefreshedAuthorizationEncrypted()
 // SetGrantOperation sets the "grant_operation" field.
 func (_u *ConnectionSystemStateUpdateOne) SetGrantOperation(v string) *ConnectionSystemStateUpdateOne {
 	_u.mutation.SetGrantOperation(v)
-	return _u
-}
-
-// SetNillableGrantOperation sets the "grant_operation" field if the given value is not nil.
-func (_u *ConnectionSystemStateUpdateOne) SetNillableGrantOperation(v *string) *ConnectionSystemStateUpdateOne {
-	if v != nil {
-		_u.SetGrantOperation(*v)
-	}
 	return _u
 }
 
@@ -286,14 +238,6 @@ func (_u *ConnectionSystemStateUpdateOne) SetGrantLeaseEndsAt(v time.Time) *Conn
 	return _u
 }
 
-// SetNillableGrantLeaseEndsAt sets the "grant_lease_ends_at" field if the given value is not nil.
-func (_u *ConnectionSystemStateUpdateOne) SetNillableGrantLeaseEndsAt(v *time.Time) *ConnectionSystemStateUpdateOne {
-	if v != nil {
-		_u.SetGrantLeaseEndsAt(*v)
-	}
-	return _u
-}
-
 // ClearGrantLeaseEndsAt clears the value of the "grant_lease_ends_at" field.
 func (_u *ConnectionSystemStateUpdateOne) ClearGrantLeaseEndsAt() *ConnectionSystemStateUpdateOne {
 	_u.mutation.ClearGrantLeaseEndsAt()
@@ -303,14 +247,6 @@ func (_u *ConnectionSystemStateUpdateOne) ClearGrantLeaseEndsAt() *ConnectionSys
 // SetLastStoreSyncAt sets the "last_store_sync_at" field.
 func (_u *ConnectionSystemStateUpdateOne) SetLastStoreSyncAt(v time.Time) *ConnectionSystemStateUpdateOne {
 	_u.mutation.SetLastStoreSyncAt(v)
-	return _u
-}
-
-// SetNillableLastStoreSyncAt sets the "last_store_sync_at" field if the given value is not nil.
-func (_u *ConnectionSystemStateUpdateOne) SetNillableLastStoreSyncAt(v *time.Time) *ConnectionSystemStateUpdateOne {
-	if v != nil {
-		_u.SetLastStoreSyncAt(*v)
-	}
 	return _u
 }
 

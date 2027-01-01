@@ -1068,9 +1068,8 @@ const RoleOf_{{ $B }}_Set{{ $f.StructField }} = RoleStep
 
 const SetsState_{{ $B }}_Set{{ $f.StructField }} = "{{ $f.StructField }}"
 {{- end }}
-{{- $nillableC := and (not $updater) (or $f.Optional $f.Default) }}
-{{- $nillableU := and $updater (not $f.UpdateDefault) }}
-{{- if and (not $f.Type.Nillable) (or $nillableC $nillableU) }}
+{{- /* The rule of setter.tmpl, for ent's own builders. */}}
+{{- if and (not $f.Type.Nillable) (not $updater) $f.Nillable }}
 
 // SetNillable{{ $f.StructField }} sets the "{{ $f.Name }}" field if the given value is not nil.
 func (x *{{ $B }}) SetNillable{{ $f.StructField }}(v *{{ $f.Type }}) *{{ $B }} {
@@ -1081,10 +1080,6 @@ func (x *{{ $B }}) SetNillable{{ $f.StructField }}(v *{{ $f.Type }}) *{{ $B }} {
 }
 
 const RoleOf_{{ $B }}_SetNillable{{ $f.StructField }} = RoleStep
-{{- if and $updater (stateForm $f) }}
-
-const SetsState_{{ $B }}_SetNillable{{ $f.StructField }} = "{{ $f.StructField }}"
-{{- end }}
 {{- end }}
 {{- if and $updater $f.SupportsMutationAdd }}
 
@@ -1138,7 +1133,7 @@ func (x *{{ $B }}) {{ $idsFunc }}({{ if $e.Unique }}id{{ else }}ids ...{{ end }}
 
 const RoleOf_{{ $B }}_{{ $idsFunc }} = RoleStep
 {{- end }}
-{{- if and $e.Unique $e.Optional $withSetter }}
+{{- if and (not $updater) $e.Unique $e.Optional $withSetter }}
 
 // SetNillable{{ $e.StructField }}ID sets the "{{ $e.Name }}" edge to the {{ $e.Type.Name }} entity by ID if the given value is not nil.
 func (x *{{ $B }}) SetNillable{{ $e.StructField }}ID(id *{{ $e.Type.ID.Type }}) *{{ $B }} {

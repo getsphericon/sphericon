@@ -44,14 +44,6 @@ func (_u *SegmentUpdate) SetArchivedAt(v time.Time) *SegmentUpdate {
 	return _u
 }
 
-// SetNillableArchivedAt sets the "archived_at" field if the given value is not nil.
-func (_u *SegmentUpdate) SetNillableArchivedAt(v *time.Time) *SegmentUpdate {
-	if v != nil {
-		_u.SetArchivedAt(*v)
-	}
-	return _u
-}
-
 // ClearArchivedAt clears the value of the "archived_at" field.
 func (_u *SegmentUpdate) ClearArchivedAt() *SegmentUpdate {
 	_u.mutation.ClearArchivedAt()
@@ -62,14 +54,6 @@ func (_u *SegmentUpdate) ClearArchivedAt() *SegmentUpdate {
 func (_u *SegmentUpdate) SetRevision(v int64) *SegmentUpdate {
 	_u.mutation.ResetRevision()
 	_u.mutation.SetRevision(v)
-	return _u
-}
-
-// SetNillableRevision sets the "revision" field if the given value is not nil.
-func (_u *SegmentUpdate) SetNillableRevision(v *int64) *SegmentUpdate {
-	if v != nil {
-		_u.SetRevision(*v)
-	}
 	return _u
 }
 
@@ -85,25 +69,9 @@ func (_u *SegmentUpdate) SetName(v string) *SegmentUpdate {
 	return _u
 }
 
-// SetNillableName sets the "name" field if the given value is not nil.
-func (_u *SegmentUpdate) SetNillableName(v *string) *SegmentUpdate {
-	if v != nil {
-		_u.SetName(*v)
-	}
-	return _u
-}
-
 // SetCondition sets the "condition" field.
 func (_u *SegmentUpdate) SetCondition(v conditiontree.Segment) *SegmentUpdate {
 	_u.mutation.SetCondition(v)
-	return _u
-}
-
-// SetNillableCondition sets the "condition" field if the given value is not nil.
-func (_u *SegmentUpdate) SetNillableCondition(v *conditiontree.Segment) *SegmentUpdate {
-	if v != nil {
-		_u.SetCondition(*v)
-	}
 	return _u
 }
 
@@ -111,14 +79,6 @@ func (_u *SegmentUpdate) SetNillableCondition(v *conditiontree.Segment) *Segment
 func (_u *SegmentUpdate) SetVersion(v int64) *SegmentUpdate {
 	_u.mutation.ResetVersion()
 	_u.mutation.SetVersion(v)
-	return _u
-}
-
-// SetNillableVersion sets the "version" field if the given value is not nil.
-func (_u *SegmentUpdate) SetNillableVersion(v *int64) *SegmentUpdate {
-	if v != nil {
-		_u.SetVersion(*v)
-	}
 	return _u
 }
 
@@ -433,14 +393,6 @@ func (_u *SegmentUpdateOne) SetArchivedAt(v time.Time) *SegmentUpdateOne {
 	return _u
 }
 
-// SetNillableArchivedAt sets the "archived_at" field if the given value is not nil.
-func (_u *SegmentUpdateOne) SetNillableArchivedAt(v *time.Time) *SegmentUpdateOne {
-	if v != nil {
-		_u.SetArchivedAt(*v)
-	}
-	return _u
-}
-
 // ClearArchivedAt clears the value of the "archived_at" field.
 func (_u *SegmentUpdateOne) ClearArchivedAt() *SegmentUpdateOne {
 	_u.mutation.ClearArchivedAt()
@@ -451,14 +403,6 @@ func (_u *SegmentUpdateOne) ClearArchivedAt() *SegmentUpdateOne {
 func (_u *SegmentUpdateOne) SetRevision(v int64) *SegmentUpdateOne {
 	_u.mutation.ResetRevision()
 	_u.mutation.SetRevision(v)
-	return _u
-}
-
-// SetNillableRevision sets the "revision" field if the given value is not nil.
-func (_u *SegmentUpdateOne) SetNillableRevision(v *int64) *SegmentUpdateOne {
-	if v != nil {
-		_u.SetRevision(*v)
-	}
 	return _u
 }
 
@@ -474,25 +418,9 @@ func (_u *SegmentUpdateOne) SetName(v string) *SegmentUpdateOne {
 	return _u
 }
 
-// SetNillableName sets the "name" field if the given value is not nil.
-func (_u *SegmentUpdateOne) SetNillableName(v *string) *SegmentUpdateOne {
-	if v != nil {
-		_u.SetName(*v)
-	}
-	return _u
-}
-
 // SetCondition sets the "condition" field.
 func (_u *SegmentUpdateOne) SetCondition(v conditiontree.Segment) *SegmentUpdateOne {
 	_u.mutation.SetCondition(v)
-	return _u
-}
-
-// SetNillableCondition sets the "condition" field if the given value is not nil.
-func (_u *SegmentUpdateOne) SetNillableCondition(v *conditiontree.Segment) *SegmentUpdateOne {
-	if v != nil {
-		_u.SetCondition(*v)
-	}
 	return _u
 }
 
@@ -500,14 +428,6 @@ func (_u *SegmentUpdateOne) SetNillableCondition(v *conditiontree.Segment) *Segm
 func (_u *SegmentUpdateOne) SetVersion(v int64) *SegmentUpdateOne {
 	_u.mutation.ResetVersion()
 	_u.mutation.SetVersion(v)
-	return _u
-}
-
-// SetNillableVersion sets the "version" field if the given value is not nil.
-func (_u *SegmentUpdateOne) SetNillableVersion(v *int64) *SegmentUpdateOne {
-	if v != nil {
-		_u.SetVersion(*v)
-	}
 	return _u
 }
 

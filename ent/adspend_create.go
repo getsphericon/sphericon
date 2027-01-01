@@ -34,25 +34,9 @@ func (_c *AdSpendCreate) SetCreatedAt(v time.Time) *AdSpendCreate {
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *AdSpendCreate) SetNillableCreatedAt(v *time.Time) *AdSpendCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *AdSpendCreate) SetUpdatedAt(v time.Time) *AdSpendCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *AdSpendCreate) SetNillableUpdatedAt(v *time.Time) *AdSpendCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 
@@ -80,39 +64,15 @@ func (_c *AdSpendCreate) SetAccountID(v string) *AdSpendCreate {
 	return _c
 }
 
-// SetNillableAccountID sets the "account_id" field if the given value is not nil.
-func (_c *AdSpendCreate) SetNillableAccountID(v *string) *AdSpendCreate {
-	if v != nil {
-		_c.SetAccountID(*v)
-	}
-	return _c
-}
-
 // SetCampaignID sets the "campaign_id" field.
 func (_c *AdSpendCreate) SetCampaignID(v string) *AdSpendCreate {
 	_c.mutation.SetCampaignID(v)
 	return _c
 }
 
-// SetNillableCampaignID sets the "campaign_id" field if the given value is not nil.
-func (_c *AdSpendCreate) SetNillableCampaignID(v *string) *AdSpendCreate {
-	if v != nil {
-		_c.SetCampaignID(*v)
-	}
-	return _c
-}
-
 // SetCampaignName sets the "campaign_name" field.
 func (_c *AdSpendCreate) SetCampaignName(v string) *AdSpendCreate {
 	_c.mutation.SetCampaignName(v)
-	return _c
-}
-
-// SetNillableCampaignName sets the "campaign_name" field if the given value is not nil.
-func (_c *AdSpendCreate) SetNillableCampaignName(v *string) *AdSpendCreate {
-	if v != nil {
-		_c.SetCampaignName(*v)
-	}
 	return _c
 }
 
@@ -221,14 +181,6 @@ func (_c *AdSpendCreate) SetNillableAdSpendLoadID(v *int64) *AdSpendCreate {
 // SetReplacedEarlier sets the "replaced_earlier" field.
 func (_c *AdSpendCreate) SetReplacedEarlier(v bool) *AdSpendCreate {
 	_c.mutation.SetReplacedEarlier(v)
-	return _c
-}
-
-// SetNillableReplacedEarlier sets the "replaced_earlier" field if the given value is not nil.
-func (_c *AdSpendCreate) SetNillableReplacedEarlier(v *bool) *AdSpendCreate {
-	if v != nil {
-		_c.SetReplacedEarlier(*v)
-	}
 	return _c
 }
 

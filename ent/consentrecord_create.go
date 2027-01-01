@@ -29,25 +29,9 @@ func (_c *ConsentRecordCreate) SetCreatedAt(v time.Time) *ConsentRecordCreate {
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *ConsentRecordCreate) SetNillableCreatedAt(v *time.Time) *ConsentRecordCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *ConsentRecordCreate) SetUpdatedAt(v time.Time) *ConsentRecordCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *ConsentRecordCreate) SetNillableUpdatedAt(v *time.Time) *ConsentRecordCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 

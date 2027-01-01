@@ -27,25 +27,9 @@ func (_c *OrderReportCreate) SetCreatedAt(v time.Time) *OrderReportCreate {
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *OrderReportCreate) SetNillableCreatedAt(v *time.Time) *OrderReportCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *OrderReportCreate) SetUpdatedAt(v time.Time) *OrderReportCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *OrderReportCreate) SetNillableUpdatedAt(v *time.Time) *OrderReportCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 

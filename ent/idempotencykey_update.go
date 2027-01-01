@@ -42,14 +42,6 @@ func (_u *IdempotencyKeyUpdate) SetGeneration(v int) *IdempotencyKeyUpdate {
 	return _u
 }
 
-// SetNillableGeneration sets the "generation" field if the given value is not nil.
-func (_u *IdempotencyKeyUpdate) SetNillableGeneration(v *int) *IdempotencyKeyUpdate {
-	if v != nil {
-		_u.SetGeneration(*v)
-	}
-	return _u
-}
-
 // AddGeneration adds value to the "generation" field.
 func (_u *IdempotencyKeyUpdate) AddGeneration(v int) *IdempotencyKeyUpdate {
 	_u.mutation.AddGeneration(v)
@@ -62,25 +54,9 @@ func (_u *IdempotencyKeyUpdate) SetLeasedAt(v time.Time) *IdempotencyKeyUpdate {
 	return _u
 }
 
-// SetNillableLeasedAt sets the "leased_at" field if the given value is not nil.
-func (_u *IdempotencyKeyUpdate) SetNillableLeasedAt(v *time.Time) *IdempotencyKeyUpdate {
-	if v != nil {
-		_u.SetLeasedAt(*v)
-	}
-	return _u
-}
-
 // SetCompletedAt sets the "completed_at" field.
 func (_u *IdempotencyKeyUpdate) SetCompletedAt(v time.Time) *IdempotencyKeyUpdate {
 	_u.mutation.SetCompletedAt(v)
-	return _u
-}
-
-// SetNillableCompletedAt sets the "completed_at" field if the given value is not nil.
-func (_u *IdempotencyKeyUpdate) SetNillableCompletedAt(v *time.Time) *IdempotencyKeyUpdate {
-	if v != nil {
-		_u.SetCompletedAt(*v)
-	}
 	return _u
 }
 
@@ -94,14 +70,6 @@ func (_u *IdempotencyKeyUpdate) ClearCompletedAt() *IdempotencyKeyUpdate {
 func (_u *IdempotencyKeyUpdate) SetResponseStatus(v int) *IdempotencyKeyUpdate {
 	_u.mutation.ResetResponseStatus()
 	_u.mutation.SetResponseStatus(v)
-	return _u
-}
-
-// SetNillableResponseStatus sets the "response_status" field if the given value is not nil.
-func (_u *IdempotencyKeyUpdate) SetNillableResponseStatus(v *int) *IdempotencyKeyUpdate {
-	if v != nil {
-		_u.SetResponseStatus(*v)
-	}
 	return _u
 }
 
@@ -290,14 +258,6 @@ func (_u *IdempotencyKeyUpdateOne) SetGeneration(v int) *IdempotencyKeyUpdateOne
 	return _u
 }
 
-// SetNillableGeneration sets the "generation" field if the given value is not nil.
-func (_u *IdempotencyKeyUpdateOne) SetNillableGeneration(v *int) *IdempotencyKeyUpdateOne {
-	if v != nil {
-		_u.SetGeneration(*v)
-	}
-	return _u
-}
-
 // AddGeneration adds value to the "generation" field.
 func (_u *IdempotencyKeyUpdateOne) AddGeneration(v int) *IdempotencyKeyUpdateOne {
 	_u.mutation.AddGeneration(v)
@@ -310,25 +270,9 @@ func (_u *IdempotencyKeyUpdateOne) SetLeasedAt(v time.Time) *IdempotencyKeyUpdat
 	return _u
 }
 
-// SetNillableLeasedAt sets the "leased_at" field if the given value is not nil.
-func (_u *IdempotencyKeyUpdateOne) SetNillableLeasedAt(v *time.Time) *IdempotencyKeyUpdateOne {
-	if v != nil {
-		_u.SetLeasedAt(*v)
-	}
-	return _u
-}
-
 // SetCompletedAt sets the "completed_at" field.
 func (_u *IdempotencyKeyUpdateOne) SetCompletedAt(v time.Time) *IdempotencyKeyUpdateOne {
 	_u.mutation.SetCompletedAt(v)
-	return _u
-}
-
-// SetNillableCompletedAt sets the "completed_at" field if the given value is not nil.
-func (_u *IdempotencyKeyUpdateOne) SetNillableCompletedAt(v *time.Time) *IdempotencyKeyUpdateOne {
-	if v != nil {
-		_u.SetCompletedAt(*v)
-	}
 	return _u
 }
 
@@ -342,14 +286,6 @@ func (_u *IdempotencyKeyUpdateOne) ClearCompletedAt() *IdempotencyKeyUpdateOne {
 func (_u *IdempotencyKeyUpdateOne) SetResponseStatus(v int) *IdempotencyKeyUpdateOne {
 	_u.mutation.ResetResponseStatus()
 	_u.mutation.SetResponseStatus(v)
-	return _u
-}
-
-// SetNillableResponseStatus sets the "response_status" field if the given value is not nil.
-func (_u *IdempotencyKeyUpdateOne) SetNillableResponseStatus(v *int) *IdempotencyKeyUpdateOne {
-	if v != nil {
-		_u.SetResponseStatus(*v)
-	}
 	return _u
 }
 

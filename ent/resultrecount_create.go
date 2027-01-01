@@ -28,25 +28,9 @@ func (_c *ResultRecountCreate) SetCreatedAt(v time.Time) *ResultRecountCreate {
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *ResultRecountCreate) SetNillableCreatedAt(v *time.Time) *ResultRecountCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *ResultRecountCreate) SetUpdatedAt(v time.Time) *ResultRecountCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *ResultRecountCreate) SetNillableUpdatedAt(v *time.Time) *ResultRecountCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 
@@ -113,14 +97,6 @@ func (_c *ResultRecountCreate) SetNillableTotal(v *int) *ResultRecountCreate {
 // SetProcessed sets the "processed" field.
 func (_c *ResultRecountCreate) SetProcessed(v int) *ResultRecountCreate {
 	_c.mutation.SetProcessed(v)
-	return _c
-}
-
-// SetNillableProcessed sets the "processed" field if the given value is not nil.
-func (_c *ResultRecountCreate) SetNillableProcessed(v *int) *ResultRecountCreate {
-	if v != nil {
-		_c.SetProcessed(*v)
-	}
 	return _c
 }
 

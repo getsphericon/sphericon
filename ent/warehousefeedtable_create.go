@@ -30,25 +30,9 @@ func (_c *WarehouseFeedTableCreate) SetCreatedAt(v time.Time) *WarehouseFeedTabl
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *WarehouseFeedTableCreate) SetNillableCreatedAt(v *time.Time) *WarehouseFeedTableCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *WarehouseFeedTableCreate) SetUpdatedAt(v time.Time) *WarehouseFeedTableCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *WarehouseFeedTableCreate) SetNillableUpdatedAt(v *time.Time) *WarehouseFeedTableCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 
@@ -144,14 +128,6 @@ func (_c *WarehouseFeedTableCreate) SetReload(v string) *WarehouseFeedTableCreat
 	return _c
 }
 
-// SetNillableReload sets the "reload" field if the given value is not nil.
-func (_c *WarehouseFeedTableCreate) SetNillableReload(v *string) *WarehouseFeedTableCreate {
-	if v != nil {
-		_c.SetReload(*v)
-	}
-	return _c
-}
-
 // SetNextLoadAt sets the "next_load_at" field.
 func (_c *WarehouseFeedTableCreate) SetNextLoadAt(v time.Time) *WarehouseFeedTableCreate {
 	_c.mutation.SetNextLoadAt(v)
@@ -206,14 +182,6 @@ func (_c *WarehouseFeedTableCreate) SetFailures(v int) *WarehouseFeedTableCreate
 	return _c
 }
 
-// SetNillableFailures sets the "failures" field if the given value is not nil.
-func (_c *WarehouseFeedTableCreate) SetNillableFailures(v *int) *WarehouseFeedTableCreate {
-	if v != nil {
-		_c.SetFailures(*v)
-	}
-	return _c
-}
-
 // SetFailingSince sets the "failing_since" field.
 func (_c *WarehouseFeedTableCreate) SetFailingSince(v time.Time) *WarehouseFeedTableCreate {
 	_c.mutation.SetFailingSince(v)
@@ -259,14 +227,6 @@ func (_c *WarehouseFeedTableCreate) SetNillableLeaseEndsAt(v *time.Time) *Wareho
 // SetOperation sets the "operation" field.
 func (_c *WarehouseFeedTableCreate) SetOperation(v string) *WarehouseFeedTableCreate {
 	_c.mutation.SetOperation(v)
-	return _c
-}
-
-// SetNillableOperation sets the "operation" field if the given value is not nil.
-func (_c *WarehouseFeedTableCreate) SetNillableOperation(v *string) *WarehouseFeedTableCreate {
-	if v != nil {
-		_c.SetOperation(*v)
-	}
 	return _c
 }
 

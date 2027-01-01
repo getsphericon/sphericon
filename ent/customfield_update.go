@@ -43,14 +43,6 @@ func (_u *CustomFieldUpdate) SetRevision(v int64) *CustomFieldUpdate {
 	return _u
 }
 
-// SetNillableRevision sets the "revision" field if the given value is not nil.
-func (_u *CustomFieldUpdate) SetNillableRevision(v *int64) *CustomFieldUpdate {
-	if v != nil {
-		_u.SetRevision(*v)
-	}
-	return _u
-}
-
 // AddRevision adds value to the "revision" field.
 func (_u *CustomFieldUpdate) AddRevision(v int64) *CustomFieldUpdate {
 	_u.mutation.AddRevision(v)
@@ -63,25 +55,9 @@ func (_u *CustomFieldUpdate) SetName(v string) *CustomFieldUpdate {
 	return _u
 }
 
-// SetNillableName sets the "name" field if the given value is not nil.
-func (_u *CustomFieldUpdate) SetNillableName(v *string) *CustomFieldUpdate {
-	if v != nil {
-		_u.SetName(*v)
-	}
-	return _u
-}
-
 // SetType sets the "type" field.
 func (_u *CustomFieldUpdate) SetType(v customfieldtype.Type) *CustomFieldUpdate {
 	_u.mutation.SetType(v)
-	return _u
-}
-
-// SetNillableType sets the "type" field if the given value is not nil.
-func (_u *CustomFieldUpdate) SetNillableType(v *customfieldtype.Type) *CustomFieldUpdate {
-	if v != nil {
-		_u.SetType(*v)
-	}
 	return _u
 }
 
@@ -217,14 +193,6 @@ func (_u *CustomFieldUpdateOne) SetRevision(v int64) *CustomFieldUpdateOne {
 	return _u
 }
 
-// SetNillableRevision sets the "revision" field if the given value is not nil.
-func (_u *CustomFieldUpdateOne) SetNillableRevision(v *int64) *CustomFieldUpdateOne {
-	if v != nil {
-		_u.SetRevision(*v)
-	}
-	return _u
-}
-
 // AddRevision adds value to the "revision" field.
 func (_u *CustomFieldUpdateOne) AddRevision(v int64) *CustomFieldUpdateOne {
 	_u.mutation.AddRevision(v)
@@ -237,25 +205,9 @@ func (_u *CustomFieldUpdateOne) SetName(v string) *CustomFieldUpdateOne {
 	return _u
 }
 
-// SetNillableName sets the "name" field if the given value is not nil.
-func (_u *CustomFieldUpdateOne) SetNillableName(v *string) *CustomFieldUpdateOne {
-	if v != nil {
-		_u.SetName(*v)
-	}
-	return _u
-}
-
 // SetType sets the "type" field.
 func (_u *CustomFieldUpdateOne) SetType(v customfieldtype.Type) *CustomFieldUpdateOne {
 	_u.mutation.SetType(v)
-	return _u
-}
-
-// SetNillableType sets the "type" field if the given value is not nil.
-func (_u *CustomFieldUpdateOne) SetNillableType(v *customfieldtype.Type) *CustomFieldUpdateOne {
-	if v != nil {
-		_u.SetType(*v)
-	}
 	return _u
 }
 

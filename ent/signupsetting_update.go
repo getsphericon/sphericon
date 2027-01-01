@@ -42,14 +42,6 @@ func (_u *SignUpSettingUpdate) SetChoice(v signupchoice.Choice) *SignUpSettingUp
 	return _u
 }
 
-// SetNillableChoice sets the "choice" field if the given value is not nil.
-func (_u *SignUpSettingUpdate) SetNillableChoice(v *signupchoice.Choice) *SignUpSettingUpdate {
-	if v != nil {
-		_u.SetChoice(*v)
-	}
-	return _u
-}
-
 // Mutation returns the SignUpSettingMutation object of the builder.
 func (_u *SignUpSettingUpdate) Mutation() *SignUpSettingMutation {
 	return _u.mutation
@@ -156,14 +148,6 @@ func (_u *SignUpSettingUpdateOne) SetUpdatedAt(v time.Time) *SignUpSettingUpdate
 // SetChoice sets the "choice" field.
 func (_u *SignUpSettingUpdateOne) SetChoice(v signupchoice.Choice) *SignUpSettingUpdateOne {
 	_u.mutation.SetChoice(v)
-	return _u
-}
-
-// SetNillableChoice sets the "choice" field if the given value is not nil.
-func (_u *SignUpSettingUpdateOne) SetNillableChoice(v *signupchoice.Choice) *SignUpSettingUpdateOne {
-	if v != nil {
-		_u.SetChoice(*v)
-	}
 	return _u
 }
 

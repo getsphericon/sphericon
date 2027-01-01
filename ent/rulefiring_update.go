@@ -45,39 +45,15 @@ func (_u *RuleFiringUpdate) SetContactID(v int64) *RuleFiringUpdate {
 	return _u
 }
 
-// SetNillableContactID sets the "contact_id" field if the given value is not nil.
-func (_u *RuleFiringUpdate) SetNillableContactID(v *int64) *RuleFiringUpdate {
-	if v != nil {
-		_u.SetContactID(*v)
-	}
-	return _u
-}
-
 // SetAction sets the "action" field.
 func (_u *RuleFiringUpdate) SetAction(v string) *RuleFiringUpdate {
 	_u.mutation.SetAction(v)
 	return _u
 }
 
-// SetNillableAction sets the "action" field if the given value is not nil.
-func (_u *RuleFiringUpdate) SetNillableAction(v *string) *RuleFiringUpdate {
-	if v != nil {
-		_u.SetAction(*v)
-	}
-	return _u
-}
-
 // SetSourceID sets the "source_id" field.
 func (_u *RuleFiringUpdate) SetSourceID(v string) *RuleFiringUpdate {
 	_u.mutation.SetSourceID(v)
-	return _u
-}
-
-// SetNillableSourceID sets the "source_id" field if the given value is not nil.
-func (_u *RuleFiringUpdate) SetNillableSourceID(v *string) *RuleFiringUpdate {
-	if v != nil {
-		_u.SetSourceID(*v)
-	}
 	return _u
 }
 
@@ -108,14 +84,6 @@ func (_u *RuleFiringUpdate) AppendResults(v []ruleaction.Result) *RuleFiringUpda
 // SetCompletedAt sets the "completed_at" field.
 func (_u *RuleFiringUpdate) SetCompletedAt(v time.Time) *RuleFiringUpdate {
 	_u.mutation.SetCompletedAt(v)
-	return _u
-}
-
-// SetNillableCompletedAt sets the "completed_at" field if the given value is not nil.
-func (_u *RuleFiringUpdate) SetNillableCompletedAt(v *time.Time) *RuleFiringUpdate {
-	if v != nil {
-		_u.SetCompletedAt(*v)
-	}
 	return _u
 }
 
@@ -314,39 +282,15 @@ func (_u *RuleFiringUpdateOne) SetContactID(v int64) *RuleFiringUpdateOne {
 	return _u
 }
 
-// SetNillableContactID sets the "contact_id" field if the given value is not nil.
-func (_u *RuleFiringUpdateOne) SetNillableContactID(v *int64) *RuleFiringUpdateOne {
-	if v != nil {
-		_u.SetContactID(*v)
-	}
-	return _u
-}
-
 // SetAction sets the "action" field.
 func (_u *RuleFiringUpdateOne) SetAction(v string) *RuleFiringUpdateOne {
 	_u.mutation.SetAction(v)
 	return _u
 }
 
-// SetNillableAction sets the "action" field if the given value is not nil.
-func (_u *RuleFiringUpdateOne) SetNillableAction(v *string) *RuleFiringUpdateOne {
-	if v != nil {
-		_u.SetAction(*v)
-	}
-	return _u
-}
-
 // SetSourceID sets the "source_id" field.
 func (_u *RuleFiringUpdateOne) SetSourceID(v string) *RuleFiringUpdateOne {
 	_u.mutation.SetSourceID(v)
-	return _u
-}
-
-// SetNillableSourceID sets the "source_id" field if the given value is not nil.
-func (_u *RuleFiringUpdateOne) SetNillableSourceID(v *string) *RuleFiringUpdateOne {
-	if v != nil {
-		_u.SetSourceID(*v)
-	}
 	return _u
 }
 
@@ -377,14 +321,6 @@ func (_u *RuleFiringUpdateOne) AppendResults(v []ruleaction.Result) *RuleFiringU
 // SetCompletedAt sets the "completed_at" field.
 func (_u *RuleFiringUpdateOne) SetCompletedAt(v time.Time) *RuleFiringUpdateOne {
 	_u.mutation.SetCompletedAt(v)
-	return _u
-}
-
-// SetNillableCompletedAt sets the "completed_at" field if the given value is not nil.
-func (_u *RuleFiringUpdateOne) SetNillableCompletedAt(v *time.Time) *RuleFiringUpdateOne {
-	if v != nil {
-		_u.SetCompletedAt(*v)
-	}
 	return _u
 }
 

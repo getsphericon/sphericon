@@ -27,25 +27,9 @@ func (_c *OrderFactIdentityCreate) SetCreatedAt(v time.Time) *OrderFactIdentityC
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *OrderFactIdentityCreate) SetNillableCreatedAt(v *time.Time) *OrderFactIdentityCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *OrderFactIdentityCreate) SetUpdatedAt(v time.Time) *OrderFactIdentityCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *OrderFactIdentityCreate) SetNillableUpdatedAt(v *time.Time) *OrderFactIdentityCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 
@@ -73,25 +57,9 @@ func (_c *OrderFactIdentityCreate) SetLinesDigest(v string) *OrderFactIdentityCr
 	return _c
 }
 
-// SetNillableLinesDigest sets the "lines_digest" field if the given value is not nil.
-func (_c *OrderFactIdentityCreate) SetNillableLinesDigest(v *string) *OrderFactIdentityCreate {
-	if v != nil {
-		_c.SetLinesDigest(*v)
-	}
-	return _c
-}
-
 // SetCurrency sets the "currency" field.
 func (_c *OrderFactIdentityCreate) SetCurrency(v string) *OrderFactIdentityCreate {
 	_c.mutation.SetCurrency(v)
-	return _c
-}
-
-// SetNillableCurrency sets the "currency" field if the given value is not nil.
-func (_c *OrderFactIdentityCreate) SetNillableCurrency(v *string) *OrderFactIdentityCreate {
-	if v != nil {
-		_c.SetCurrency(*v)
-	}
 	return _c
 }
 

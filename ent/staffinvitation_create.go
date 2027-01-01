@@ -30,25 +30,9 @@ func (_c *StaffInvitationCreate) SetCreatedAt(v time.Time) *StaffInvitationCreat
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *StaffInvitationCreate) SetNillableCreatedAt(v *time.Time) *StaffInvitationCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *StaffInvitationCreate) SetUpdatedAt(v time.Time) *StaffInvitationCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *StaffInvitationCreate) SetNillableUpdatedAt(v *time.Time) *StaffInvitationCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 
@@ -90,14 +74,6 @@ func (_c *StaffInvitationCreate) SetActivationURLEncrypted(v string) *StaffInvit
 	return _c
 }
 
-// SetNillableActivationURLEncrypted sets the "activation_url_encrypted" field if the given value is not nil.
-func (_c *StaffInvitationCreate) SetNillableActivationURLEncrypted(v *string) *StaffInvitationCreate {
-	if v != nil {
-		_c.SetActivationURLEncrypted(*v)
-	}
-	return _c
-}
-
 // SetDeliveryState sets the "delivery_state" field.
 func (_c *StaffInvitationCreate) SetDeliveryState(v staffinvitationdelivery.State) *StaffInvitationCreate {
 	_c.mutation.SetDeliveryState(v)
@@ -116,25 +92,9 @@ func (_c *StaffInvitationCreate) SetChallengeHash(v string) *StaffInvitationCrea
 	return _c
 }
 
-// SetNillableChallengeHash sets the "challenge_hash" field if the given value is not nil.
-func (_c *StaffInvitationCreate) SetNillableChallengeHash(v *string) *StaffInvitationCreate {
-	if v != nil {
-		_c.SetChallengeHash(*v)
-	}
-	return _c
-}
-
 // SetPasswordHash sets the "password_hash" field.
 func (_c *StaffInvitationCreate) SetPasswordHash(v string) *StaffInvitationCreate {
 	_c.mutation.SetPasswordHash(v)
-	return _c
-}
-
-// SetNillablePasswordHash sets the "password_hash" field if the given value is not nil.
-func (_c *StaffInvitationCreate) SetNillablePasswordHash(v *string) *StaffInvitationCreate {
-	if v != nil {
-		_c.SetPasswordHash(*v)
-	}
 	return _c
 }
 
@@ -144,25 +104,9 @@ func (_c *StaffInvitationCreate) SetTotpSecretEncrypted(v string) *StaffInvitati
 	return _c
 }
 
-// SetNillableTotpSecretEncrypted sets the "totp_secret_encrypted" field if the given value is not nil.
-func (_c *StaffInvitationCreate) SetNillableTotpSecretEncrypted(v *string) *StaffInvitationCreate {
-	if v != nil {
-		_c.SetTotpSecretEncrypted(*v)
-	}
-	return _c
-}
-
 // SetChallengeExpiresAt sets the "challenge_expires_at" field.
 func (_c *StaffInvitationCreate) SetChallengeExpiresAt(v time.Time) *StaffInvitationCreate {
 	_c.mutation.SetChallengeExpiresAt(v)
-	return _c
-}
-
-// SetNillableChallengeExpiresAt sets the "challenge_expires_at" field if the given value is not nil.
-func (_c *StaffInvitationCreate) SetNillableChallengeExpiresAt(v *time.Time) *StaffInvitationCreate {
-	if v != nil {
-		_c.SetChallengeExpiresAt(*v)
-	}
 	return _c
 }
 

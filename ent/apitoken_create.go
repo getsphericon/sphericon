@@ -32,25 +32,9 @@ func (_c *APITokenCreate) SetCreatedAt(v time.Time) *APITokenCreate {
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *APITokenCreate) SetNillableCreatedAt(v *time.Time) *APITokenCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *APITokenCreate) SetUpdatedAt(v time.Time) *APITokenCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *APITokenCreate) SetNillableUpdatedAt(v *time.Time) *APITokenCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 

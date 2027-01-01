@@ -48,14 +48,6 @@ func (_u *WebhookEndpointUpdate) SetRevision(v int64) *WebhookEndpointUpdate {
 	return _u
 }
 
-// SetNillableRevision sets the "revision" field if the given value is not nil.
-func (_u *WebhookEndpointUpdate) SetNillableRevision(v *int64) *WebhookEndpointUpdate {
-	if v != nil {
-		_u.SetRevision(*v)
-	}
-	return _u
-}
-
 // AddRevision adds value to the "revision" field.
 func (_u *WebhookEndpointUpdate) AddRevision(v int64) *WebhookEndpointUpdate {
 	_u.mutation.AddRevision(v)
@@ -68,39 +60,15 @@ func (_u *WebhookEndpointUpdate) SetURL(v string) *WebhookEndpointUpdate {
 	return _u
 }
 
-// SetNillableURL sets the "url" field if the given value is not nil.
-func (_u *WebhookEndpointUpdate) SetNillableURL(v *string) *WebhookEndpointUpdate {
-	if v != nil {
-		_u.SetURL(*v)
-	}
-	return _u
-}
-
 // SetSecretEncrypted sets the "secret_encrypted" field.
 func (_u *WebhookEndpointUpdate) SetSecretEncrypted(v string) *WebhookEndpointUpdate {
 	_u.mutation.SetSecretEncrypted(v)
 	return _u
 }
 
-// SetNillableSecretEncrypted sets the "secret_encrypted" field if the given value is not nil.
-func (_u *WebhookEndpointUpdate) SetNillableSecretEncrypted(v *string) *WebhookEndpointUpdate {
-	if v != nil {
-		_u.SetSecretEncrypted(*v)
-	}
-	return _u
-}
-
 // SetPreviousSecretEncrypted sets the "previous_secret_encrypted" field.
 func (_u *WebhookEndpointUpdate) SetPreviousSecretEncrypted(v string) *WebhookEndpointUpdate {
 	_u.mutation.SetPreviousSecretEncrypted(v)
-	return _u
-}
-
-// SetNillablePreviousSecretEncrypted sets the "previous_secret_encrypted" field if the given value is not nil.
-func (_u *WebhookEndpointUpdate) SetNillablePreviousSecretEncrypted(v *string) *WebhookEndpointUpdate {
-	if v != nil {
-		_u.SetPreviousSecretEncrypted(*v)
-	}
 	return _u
 }
 
@@ -116,14 +84,6 @@ func (_u *WebhookEndpointUpdate) SetSecretRotatedAt(v time.Time) *WebhookEndpoin
 	return _u
 }
 
-// SetNillableSecretRotatedAt sets the "secret_rotated_at" field if the given value is not nil.
-func (_u *WebhookEndpointUpdate) SetNillableSecretRotatedAt(v *time.Time) *WebhookEndpointUpdate {
-	if v != nil {
-		_u.SetSecretRotatedAt(*v)
-	}
-	return _u
-}
-
 // ClearSecretRotatedAt clears the value of the "secret_rotated_at" field.
 func (_u *WebhookEndpointUpdate) ClearSecretRotatedAt() *WebhookEndpointUpdate {
 	_u.mutation.ClearSecretRotatedAt()
@@ -133,14 +93,6 @@ func (_u *WebhookEndpointUpdate) ClearSecretRotatedAt() *WebhookEndpointUpdate {
 // SetPreviousSecretExpiresAt sets the "previous_secret_expires_at" field.
 func (_u *WebhookEndpointUpdate) SetPreviousSecretExpiresAt(v time.Time) *WebhookEndpointUpdate {
 	_u.mutation.SetPreviousSecretExpiresAt(v)
-	return _u
-}
-
-// SetNillablePreviousSecretExpiresAt sets the "previous_secret_expires_at" field if the given value is not nil.
-func (_u *WebhookEndpointUpdate) SetNillablePreviousSecretExpiresAt(v *time.Time) *WebhookEndpointUpdate {
-	if v != nil {
-		_u.SetPreviousSecretExpiresAt(*v)
-	}
 	return _u
 }
 
@@ -174,14 +126,6 @@ func (_u *WebhookEndpointUpdate) SetDisabledAt(v time.Time) *WebhookEndpointUpda
 	return _u
 }
 
-// SetNillableDisabledAt sets the "disabled_at" field if the given value is not nil.
-func (_u *WebhookEndpointUpdate) SetNillableDisabledAt(v *time.Time) *WebhookEndpointUpdate {
-	if v != nil {
-		_u.SetDisabledAt(*v)
-	}
-	return _u
-}
-
 // ClearDisabledAt clears the value of the "disabled_at" field.
 func (_u *WebhookEndpointUpdate) ClearDisabledAt() *WebhookEndpointUpdate {
 	_u.mutation.ClearDisabledAt()
@@ -192,14 +136,6 @@ func (_u *WebhookEndpointUpdate) ClearDisabledAt() *WebhookEndpointUpdate {
 func (_u *WebhookEndpointUpdate) SetHealthGeneration(v int64) *WebhookEndpointUpdate {
 	_u.mutation.ResetHealthGeneration()
 	_u.mutation.SetHealthGeneration(v)
-	return _u
-}
-
-// SetNillableHealthGeneration sets the "health_generation" field if the given value is not nil.
-func (_u *WebhookEndpointUpdate) SetNillableHealthGeneration(v *int64) *WebhookEndpointUpdate {
-	if v != nil {
-		_u.SetHealthGeneration(*v)
-	}
 	return _u
 }
 
@@ -218,14 +154,6 @@ func (_u *WebhookEndpointUpdate) ClearHealthGeneration() *WebhookEndpointUpdate 
 // SetDisabledReason sets the "disabled_reason" field.
 func (_u *WebhookEndpointUpdate) SetDisabledReason(v webhookdisabled.Reason) *WebhookEndpointUpdate {
 	_u.mutation.SetDisabledReason(v)
-	return _u
-}
-
-// SetNillableDisabledReason sets the "disabled_reason" field if the given value is not nil.
-func (_u *WebhookEndpointUpdate) SetNillableDisabledReason(v *webhookdisabled.Reason) *WebhookEndpointUpdate {
-	if v != nil {
-		_u.SetDisabledReason(*v)
-	}
 	return _u
 }
 
@@ -283,14 +211,6 @@ func (_u *WebhookEndpointUpdate) AddExcludedTokens(v ...*APIToken) *WebhookEndpo
 // SetHealthID sets the "health" edge to the WebhookEndpointHealth entity by ID.
 func (_u *WebhookEndpointUpdate) SetHealthID(id int64) *WebhookEndpointUpdate {
 	_u.mutation.SetHealthID(id)
-	return _u
-}
-
-// SetNillableHealthID sets the "health" edge to the WebhookEndpointHealth entity by ID if the given value is not nil.
-func (_u *WebhookEndpointUpdate) SetNillableHealthID(id *int64) *WebhookEndpointUpdate {
-	if id != nil {
-		_u = _u.SetHealthID(*id)
-	}
 	return _u
 }
 
@@ -719,14 +639,6 @@ func (_u *WebhookEndpointUpdateOne) SetRevision(v int64) *WebhookEndpointUpdateO
 	return _u
 }
 
-// SetNillableRevision sets the "revision" field if the given value is not nil.
-func (_u *WebhookEndpointUpdateOne) SetNillableRevision(v *int64) *WebhookEndpointUpdateOne {
-	if v != nil {
-		_u.SetRevision(*v)
-	}
-	return _u
-}
-
 // AddRevision adds value to the "revision" field.
 func (_u *WebhookEndpointUpdateOne) AddRevision(v int64) *WebhookEndpointUpdateOne {
 	_u.mutation.AddRevision(v)
@@ -739,39 +651,15 @@ func (_u *WebhookEndpointUpdateOne) SetURL(v string) *WebhookEndpointUpdateOne {
 	return _u
 }
 
-// SetNillableURL sets the "url" field if the given value is not nil.
-func (_u *WebhookEndpointUpdateOne) SetNillableURL(v *string) *WebhookEndpointUpdateOne {
-	if v != nil {
-		_u.SetURL(*v)
-	}
-	return _u
-}
-
 // SetSecretEncrypted sets the "secret_encrypted" field.
 func (_u *WebhookEndpointUpdateOne) SetSecretEncrypted(v string) *WebhookEndpointUpdateOne {
 	_u.mutation.SetSecretEncrypted(v)
 	return _u
 }
 
-// SetNillableSecretEncrypted sets the "secret_encrypted" field if the given value is not nil.
-func (_u *WebhookEndpointUpdateOne) SetNillableSecretEncrypted(v *string) *WebhookEndpointUpdateOne {
-	if v != nil {
-		_u.SetSecretEncrypted(*v)
-	}
-	return _u
-}
-
 // SetPreviousSecretEncrypted sets the "previous_secret_encrypted" field.
 func (_u *WebhookEndpointUpdateOne) SetPreviousSecretEncrypted(v string) *WebhookEndpointUpdateOne {
 	_u.mutation.SetPreviousSecretEncrypted(v)
-	return _u
-}
-
-// SetNillablePreviousSecretEncrypted sets the "previous_secret_encrypted" field if the given value is not nil.
-func (_u *WebhookEndpointUpdateOne) SetNillablePreviousSecretEncrypted(v *string) *WebhookEndpointUpdateOne {
-	if v != nil {
-		_u.SetPreviousSecretEncrypted(*v)
-	}
 	return _u
 }
 
@@ -787,14 +675,6 @@ func (_u *WebhookEndpointUpdateOne) SetSecretRotatedAt(v time.Time) *WebhookEndp
 	return _u
 }
 
-// SetNillableSecretRotatedAt sets the "secret_rotated_at" field if the given value is not nil.
-func (_u *WebhookEndpointUpdateOne) SetNillableSecretRotatedAt(v *time.Time) *WebhookEndpointUpdateOne {
-	if v != nil {
-		_u.SetSecretRotatedAt(*v)
-	}
-	return _u
-}
-
 // ClearSecretRotatedAt clears the value of the "secret_rotated_at" field.
 func (_u *WebhookEndpointUpdateOne) ClearSecretRotatedAt() *WebhookEndpointUpdateOne {
 	_u.mutation.ClearSecretRotatedAt()
@@ -804,14 +684,6 @@ func (_u *WebhookEndpointUpdateOne) ClearSecretRotatedAt() *WebhookEndpointUpdat
 // SetPreviousSecretExpiresAt sets the "previous_secret_expires_at" field.
 func (_u *WebhookEndpointUpdateOne) SetPreviousSecretExpiresAt(v time.Time) *WebhookEndpointUpdateOne {
 	_u.mutation.SetPreviousSecretExpiresAt(v)
-	return _u
-}
-
-// SetNillablePreviousSecretExpiresAt sets the "previous_secret_expires_at" field if the given value is not nil.
-func (_u *WebhookEndpointUpdateOne) SetNillablePreviousSecretExpiresAt(v *time.Time) *WebhookEndpointUpdateOne {
-	if v != nil {
-		_u.SetPreviousSecretExpiresAt(*v)
-	}
 	return _u
 }
 
@@ -845,14 +717,6 @@ func (_u *WebhookEndpointUpdateOne) SetDisabledAt(v time.Time) *WebhookEndpointU
 	return _u
 }
 
-// SetNillableDisabledAt sets the "disabled_at" field if the given value is not nil.
-func (_u *WebhookEndpointUpdateOne) SetNillableDisabledAt(v *time.Time) *WebhookEndpointUpdateOne {
-	if v != nil {
-		_u.SetDisabledAt(*v)
-	}
-	return _u
-}
-
 // ClearDisabledAt clears the value of the "disabled_at" field.
 func (_u *WebhookEndpointUpdateOne) ClearDisabledAt() *WebhookEndpointUpdateOne {
 	_u.mutation.ClearDisabledAt()
@@ -863,14 +727,6 @@ func (_u *WebhookEndpointUpdateOne) ClearDisabledAt() *WebhookEndpointUpdateOne 
 func (_u *WebhookEndpointUpdateOne) SetHealthGeneration(v int64) *WebhookEndpointUpdateOne {
 	_u.mutation.ResetHealthGeneration()
 	_u.mutation.SetHealthGeneration(v)
-	return _u
-}
-
-// SetNillableHealthGeneration sets the "health_generation" field if the given value is not nil.
-func (_u *WebhookEndpointUpdateOne) SetNillableHealthGeneration(v *int64) *WebhookEndpointUpdateOne {
-	if v != nil {
-		_u.SetHealthGeneration(*v)
-	}
 	return _u
 }
 
@@ -889,14 +745,6 @@ func (_u *WebhookEndpointUpdateOne) ClearHealthGeneration() *WebhookEndpointUpda
 // SetDisabledReason sets the "disabled_reason" field.
 func (_u *WebhookEndpointUpdateOne) SetDisabledReason(v webhookdisabled.Reason) *WebhookEndpointUpdateOne {
 	_u.mutation.SetDisabledReason(v)
-	return _u
-}
-
-// SetNillableDisabledReason sets the "disabled_reason" field if the given value is not nil.
-func (_u *WebhookEndpointUpdateOne) SetNillableDisabledReason(v *webhookdisabled.Reason) *WebhookEndpointUpdateOne {
-	if v != nil {
-		_u.SetDisabledReason(*v)
-	}
 	return _u
 }
 
@@ -954,14 +802,6 @@ func (_u *WebhookEndpointUpdateOne) AddExcludedTokens(v ...*APIToken) *WebhookEn
 // SetHealthID sets the "health" edge to the WebhookEndpointHealth entity by ID.
 func (_u *WebhookEndpointUpdateOne) SetHealthID(id int64) *WebhookEndpointUpdateOne {
 	_u.mutation.SetHealthID(id)
-	return _u
-}
-
-// SetNillableHealthID sets the "health" edge to the WebhookEndpointHealth entity by ID if the given value is not nil.
-func (_u *WebhookEndpointUpdateOne) SetNillableHealthID(id *int64) *WebhookEndpointUpdateOne {
-	if id != nil {
-		_u = _u.SetHealthID(*id)
-	}
 	return _u
 }
 

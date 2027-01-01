@@ -29,25 +29,9 @@ func (_c *ConnectionTopicSubscriptionCreate) SetCreatedAt(v time.Time) *Connecti
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *ConnectionTopicSubscriptionCreate) SetNillableCreatedAt(v *time.Time) *ConnectionTopicSubscriptionCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *ConnectionTopicSubscriptionCreate) SetUpdatedAt(v time.Time) *ConnectionTopicSubscriptionCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *ConnectionTopicSubscriptionCreate) SetNillableUpdatedAt(v *time.Time) *ConnectionTopicSubscriptionCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 
@@ -93,14 +77,6 @@ func (_c *ConnectionTopicSubscriptionCreate) SetVerificationSettingsEncrypted(v 
 	return _c
 }
 
-// SetNillableVerificationSettingsEncrypted sets the "verification_settings_encrypted" field if the given value is not nil.
-func (_c *ConnectionTopicSubscriptionCreate) SetNillableVerificationSettingsEncrypted(v *string) *ConnectionTopicSubscriptionCreate {
-	if v != nil {
-		_c.SetVerificationSettingsEncrypted(*v)
-	}
-	return _c
-}
-
 // SetDesiredActive sets the "desired_active" field.
 func (_c *ConnectionTopicSubscriptionCreate) SetDesiredActive(v bool) *ConnectionTopicSubscriptionCreate {
 	_c.mutation.SetDesiredActive(v)
@@ -125,14 +101,6 @@ func (_c *ConnectionTopicSubscriptionCreate) SetOperation(v string) *ConnectionT
 	return _c
 }
 
-// SetNillableOperation sets the "operation" field if the given value is not nil.
-func (_c *ConnectionTopicSubscriptionCreate) SetNillableOperation(v *string) *ConnectionTopicSubscriptionCreate {
-	if v != nil {
-		_c.SetOperation(*v)
-	}
-	return _c
-}
-
 // SetLeaseEndsAt sets the "lease_ends_at" field.
 func (_c *ConnectionTopicSubscriptionCreate) SetLeaseEndsAt(v time.Time) *ConnectionTopicSubscriptionCreate {
 	_c.mutation.SetLeaseEndsAt(v)
@@ -150,14 +118,6 @@ func (_c *ConnectionTopicSubscriptionCreate) SetNillableLeaseEndsAt(v *time.Time
 // SetIssue sets the "issue" field.
 func (_c *ConnectionTopicSubscriptionCreate) SetIssue(v string) *ConnectionTopicSubscriptionCreate {
 	_c.mutation.SetIssue(v)
-	return _c
-}
-
-// SetNillableIssue sets the "issue" field if the given value is not nil.
-func (_c *ConnectionTopicSubscriptionCreate) SetNillableIssue(v *string) *ConnectionTopicSubscriptionCreate {
-	if v != nil {
-		_c.SetIssue(*v)
-	}
 	return _c
 }
 

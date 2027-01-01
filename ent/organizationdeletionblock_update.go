@@ -41,25 +41,9 @@ func (_u *OrganizationDeletionBlockUpdate) SetMessage(v string) *OrganizationDel
 	return _u
 }
 
-// SetNillableMessage sets the "message" field if the given value is not nil.
-func (_u *OrganizationDeletionBlockUpdate) SetNillableMessage(v *string) *OrganizationDeletionBlockUpdate {
-	if v != nil {
-		_u.SetMessage(*v)
-	}
-	return _u
-}
-
 // SetActionURL sets the "action_url" field.
 func (_u *OrganizationDeletionBlockUpdate) SetActionURL(v string) *OrganizationDeletionBlockUpdate {
 	_u.mutation.SetActionURL(v)
-	return _u
-}
-
-// SetNillableActionURL sets the "action_url" field if the given value is not nil.
-func (_u *OrganizationDeletionBlockUpdate) SetNillableActionURL(v *string) *OrganizationDeletionBlockUpdate {
-	if v != nil {
-		_u.SetActionURL(*v)
-	}
 	return _u
 }
 
@@ -182,25 +166,9 @@ func (_u *OrganizationDeletionBlockUpdateOne) SetMessage(v string) *Organization
 	return _u
 }
 
-// SetNillableMessage sets the "message" field if the given value is not nil.
-func (_u *OrganizationDeletionBlockUpdateOne) SetNillableMessage(v *string) *OrganizationDeletionBlockUpdateOne {
-	if v != nil {
-		_u.SetMessage(*v)
-	}
-	return _u
-}
-
 // SetActionURL sets the "action_url" field.
 func (_u *OrganizationDeletionBlockUpdateOne) SetActionURL(v string) *OrganizationDeletionBlockUpdateOne {
 	_u.mutation.SetActionURL(v)
-	return _u
-}
-
-// SetNillableActionURL sets the "action_url" field if the given value is not nil.
-func (_u *OrganizationDeletionBlockUpdateOne) SetNillableActionURL(v *string) *OrganizationDeletionBlockUpdateOne {
-	if v != nil {
-		_u.SetActionURL(*v)
-	}
 	return _u
 }
 

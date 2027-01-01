@@ -32,25 +32,9 @@ func (_c *ConfirmationCreate) SetCreatedAt(v time.Time) *ConfirmationCreate {
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *ConfirmationCreate) SetNillableCreatedAt(v *time.Time) *ConfirmationCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *ConfirmationCreate) SetUpdatedAt(v time.Time) *ConfirmationCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *ConfirmationCreate) SetNillableUpdatedAt(v *time.Time) *ConfirmationCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 
@@ -137,14 +121,6 @@ func (_c *ConfirmationCreate) SetNillableContactID(v *int64) *ConfirmationCreate
 // SetCaptured sets the "captured" field.
 func (_c *ConfirmationCreate) SetCaptured(v bool) *ConfirmationCreate {
 	_c.mutation.SetCaptured(v)
-	return _c
-}
-
-// SetNillableCaptured sets the "captured" field if the given value is not nil.
-func (_c *ConfirmationCreate) SetNillableCaptured(v *bool) *ConfirmationCreate {
-	if v != nil {
-		_c.SetCaptured(*v)
-	}
 	return _c
 }
 

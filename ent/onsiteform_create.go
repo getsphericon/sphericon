@@ -30,25 +30,9 @@ func (_c *OnsiteFormCreate) SetCreatedAt(v time.Time) *OnsiteFormCreate {
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *OnsiteFormCreate) SetNillableCreatedAt(v *time.Time) *OnsiteFormCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *OnsiteFormCreate) SetUpdatedAt(v time.Time) *OnsiteFormCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *OnsiteFormCreate) SetNillableUpdatedAt(v *time.Time) *OnsiteFormCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 
@@ -75,14 +59,6 @@ func (_c *OnsiteFormCreate) SetNillableArchivedAt(v *time.Time) *OnsiteFormCreat
 // SetRevision sets the "revision" field.
 func (_c *OnsiteFormCreate) SetRevision(v int64) *OnsiteFormCreate {
 	_c.mutation.SetRevision(v)
-	return _c
-}
-
-// SetNillableRevision sets the "revision" field if the given value is not nil.
-func (_c *OnsiteFormCreate) SetNillableRevision(v *int64) *OnsiteFormCreate {
-	if v != nil {
-		_c.SetRevision(*v)
-	}
 	return _c
 }
 

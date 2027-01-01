@@ -31,25 +31,9 @@ func (_c *ContactImportCreate) SetCreatedAt(v time.Time) *ContactImportCreate {
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *ContactImportCreate) SetNillableCreatedAt(v *time.Time) *ContactImportCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *ContactImportCreate) SetUpdatedAt(v time.Time) *ContactImportCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *ContactImportCreate) SetNillableUpdatedAt(v *time.Time) *ContactImportCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 
@@ -121,25 +105,9 @@ func (_c *ContactImportCreate) SetMapping(v csvimport.Mapping) *ContactImportCre
 	return _c
 }
 
-// SetNillableMapping sets the "mapping" field if the given value is not nil.
-func (_c *ContactImportCreate) SetNillableMapping(v *csvimport.Mapping) *ContactImportCreate {
-	if v != nil {
-		_c.SetMapping(*v)
-	}
-	return _c
-}
-
 // SetOnlyAddNew sets the "only_add_new" field.
 func (_c *ContactImportCreate) SetOnlyAddNew(v bool) *ContactImportCreate {
 	_c.mutation.SetOnlyAddNew(v)
-	return _c
-}
-
-// SetNillableOnlyAddNew sets the "only_add_new" field if the given value is not nil.
-func (_c *ContactImportCreate) SetNillableOnlyAddNew(v *bool) *ContactImportCreate {
-	if v != nil {
-		_c.SetOnlyAddNew(*v)
-	}
 	return _c
 }
 
@@ -149,25 +117,9 @@ func (_c *ContactImportCreate) SetAsNewSignUps(v bool) *ContactImportCreate {
 	return _c
 }
 
-// SetNillableAsNewSignUps sets the "as_new_sign_ups" field if the given value is not nil.
-func (_c *ContactImportCreate) SetNillableAsNewSignUps(v *bool) *ContactImportCreate {
-	if v != nil {
-		_c.SetAsNewSignUps(*v)
-	}
-	return _c
-}
-
 // SetCheckpointRow sets the "checkpoint_row" field.
 func (_c *ContactImportCreate) SetCheckpointRow(v int) *ContactImportCreate {
 	_c.mutation.SetCheckpointRow(v)
-	return _c
-}
-
-// SetNillableCheckpointRow sets the "checkpoint_row" field if the given value is not nil.
-func (_c *ContactImportCreate) SetNillableCheckpointRow(v *int) *ContactImportCreate {
-	if v != nil {
-		_c.SetCheckpointRow(*v)
-	}
 	return _c
 }
 
@@ -177,25 +129,9 @@ func (_c *ContactImportCreate) SetCheckpointOffset(v int64) *ContactImportCreate
 	return _c
 }
 
-// SetNillableCheckpointOffset sets the "checkpoint_offset" field if the given value is not nil.
-func (_c *ContactImportCreate) SetNillableCheckpointOffset(v *int64) *ContactImportCreate {
-	if v != nil {
-		_c.SetCheckpointOffset(*v)
-	}
-	return _c
-}
-
 // SetCheckpointContactFloor sets the "checkpoint_contact_floor" field.
 func (_c *ContactImportCreate) SetCheckpointContactFloor(v int64) *ContactImportCreate {
 	_c.mutation.SetCheckpointContactFloor(v)
-	return _c
-}
-
-// SetNillableCheckpointContactFloor sets the "checkpoint_contact_floor" field if the given value is not nil.
-func (_c *ContactImportCreate) SetNillableCheckpointContactFloor(v *int64) *ContactImportCreate {
-	if v != nil {
-		_c.SetCheckpointContactFloor(*v)
-	}
 	return _c
 }
 
@@ -205,25 +141,9 @@ func (_c *ContactImportCreate) SetRecoveries(v int) *ContactImportCreate {
 	return _c
 }
 
-// SetNillableRecoveries sets the "recoveries" field if the given value is not nil.
-func (_c *ContactImportCreate) SetNillableRecoveries(v *int) *ContactImportCreate {
-	if v != nil {
-		_c.SetRecoveries(*v)
-	}
-	return _c
-}
-
 // SetProcessed sets the "processed" field.
 func (_c *ContactImportCreate) SetProcessed(v int) *ContactImportCreate {
 	_c.mutation.SetProcessed(v)
-	return _c
-}
-
-// SetNillableProcessed sets the "processed" field if the given value is not nil.
-func (_c *ContactImportCreate) SetNillableProcessed(v *int) *ContactImportCreate {
-	if v != nil {
-		_c.SetProcessed(*v)
-	}
 	return _c
 }
 
@@ -233,25 +153,9 @@ func (_c *ContactImportCreate) SetCreated(v int) *ContactImportCreate {
 	return _c
 }
 
-// SetNillableCreated sets the "created" field if the given value is not nil.
-func (_c *ContactImportCreate) SetNillableCreated(v *int) *ContactImportCreate {
-	if v != nil {
-		_c.SetCreated(*v)
-	}
-	return _c
-}
-
 // SetUpdated sets the "updated" field.
 func (_c *ContactImportCreate) SetUpdated(v int) *ContactImportCreate {
 	_c.mutation.SetUpdated(v)
-	return _c
-}
-
-// SetNillableUpdated sets the "updated" field if the given value is not nil.
-func (_c *ContactImportCreate) SetNillableUpdated(v *int) *ContactImportCreate {
-	if v != nil {
-		_c.SetUpdated(*v)
-	}
 	return _c
 }
 
@@ -261,25 +165,9 @@ func (_c *ContactImportCreate) SetRefused(v int) *ContactImportCreate {
 	return _c
 }
 
-// SetNillableRefused sets the "refused" field if the given value is not nil.
-func (_c *ContactImportCreate) SetNillableRefused(v *int) *ContactImportCreate {
-	if v != nil {
-		_c.SetRefused(*v)
-	}
-	return _c
-}
-
 // SetDropped sets the "dropped" field.
 func (_c *ContactImportCreate) SetDropped(v int) *ContactImportCreate {
 	_c.mutation.SetDropped(v)
-	return _c
-}
-
-// SetNillableDropped sets the "dropped" field if the given value is not nil.
-func (_c *ContactImportCreate) SetNillableDropped(v *int) *ContactImportCreate {
-	if v != nil {
-		_c.SetDropped(*v)
-	}
 	return _c
 }
 
@@ -289,25 +177,9 @@ func (_c *ContactImportCreate) SetOptedOut(v int) *ContactImportCreate {
 	return _c
 }
 
-// SetNillableOptedOut sets the "opted_out" field if the given value is not nil.
-func (_c *ContactImportCreate) SetNillableOptedOut(v *int) *ContactImportCreate {
-	if v != nil {
-		_c.SetOptedOut(*v)
-	}
-	return _c
-}
-
 // SetSuppressed sets the "suppressed" field.
 func (_c *ContactImportCreate) SetSuppressed(v int) *ContactImportCreate {
 	_c.mutation.SetSuppressed(v)
-	return _c
-}
-
-// SetNillableSuppressed sets the "suppressed" field if the given value is not nil.
-func (_c *ContactImportCreate) SetNillableSuppressed(v *int) *ContactImportCreate {
-	if v != nil {
-		_c.SetSuppressed(*v)
-	}
 	return _c
 }
 

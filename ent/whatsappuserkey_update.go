@@ -44,14 +44,6 @@ func (_u *WhatsAppUserKeyUpdate) SetDestination(v string) *WhatsAppUserKeyUpdate
 	return _u
 }
 
-// SetNillableDestination sets the "destination" field if the given value is not nil.
-func (_u *WhatsAppUserKeyUpdate) SetNillableDestination(v *string) *WhatsAppUserKeyUpdate {
-	if v != nil {
-		_u.SetDestination(*v)
-	}
-	return _u
-}
-
 // ClearDestination clears the value of the "destination" field.
 func (_u *WhatsAppUserKeyUpdate) ClearDestination() *WhatsAppUserKeyUpdate {
 	_u.mutation.ClearDestination()
@@ -79,14 +71,6 @@ func (_u *WhatsAppUserKeyUpdate) ClearWaiting() *WhatsAppUserKeyUpdate {
 // SetContactID sets the "contact_id" field.
 func (_u *WhatsAppUserKeyUpdate) SetContactID(v int64) *WhatsAppUserKeyUpdate {
 	_u.mutation.SetContactID(v)
-	return _u
-}
-
-// SetNillableContactID sets the "contact_id" field if the given value is not nil.
-func (_u *WhatsAppUserKeyUpdate) SetNillableContactID(v *int64) *WhatsAppUserKeyUpdate {
-	if v != nil {
-		_u.SetContactID(*v)
-	}
 	return _u
 }
 
@@ -257,14 +241,6 @@ func (_u *WhatsAppUserKeyUpdateOne) SetDestination(v string) *WhatsAppUserKeyUpd
 	return _u
 }
 
-// SetNillableDestination sets the "destination" field if the given value is not nil.
-func (_u *WhatsAppUserKeyUpdateOne) SetNillableDestination(v *string) *WhatsAppUserKeyUpdateOne {
-	if v != nil {
-		_u.SetDestination(*v)
-	}
-	return _u
-}
-
 // ClearDestination clears the value of the "destination" field.
 func (_u *WhatsAppUserKeyUpdateOne) ClearDestination() *WhatsAppUserKeyUpdateOne {
 	_u.mutation.ClearDestination()
@@ -292,14 +268,6 @@ func (_u *WhatsAppUserKeyUpdateOne) ClearWaiting() *WhatsAppUserKeyUpdateOne {
 // SetContactID sets the "contact_id" field.
 func (_u *WhatsAppUserKeyUpdateOne) SetContactID(v int64) *WhatsAppUserKeyUpdateOne {
 	_u.mutation.SetContactID(v)
-	return _u
-}
-
-// SetNillableContactID sets the "contact_id" field if the given value is not nil.
-func (_u *WhatsAppUserKeyUpdateOne) SetNillableContactID(v *int64) *WhatsAppUserKeyUpdateOne {
-	if v != nil {
-		_u.SetContactID(*v)
-	}
 	return _u
 }
 

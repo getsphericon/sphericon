@@ -32,25 +32,9 @@ func (_c *OnsiteFormDailyFiguresCreate) SetCreatedAt(v time.Time) *OnsiteFormDai
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *OnsiteFormDailyFiguresCreate) SetNillableCreatedAt(v *time.Time) *OnsiteFormDailyFiguresCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *OnsiteFormDailyFiguresCreate) SetUpdatedAt(v time.Time) *OnsiteFormDailyFiguresCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *OnsiteFormDailyFiguresCreate) SetNillableUpdatedAt(v *time.Time) *OnsiteFormDailyFiguresCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 
@@ -90,39 +74,15 @@ func (_c *OnsiteFormDailyFiguresCreate) SetViews(v int64) *OnsiteFormDailyFigure
 	return _c
 }
 
-// SetNillableViews sets the "views" field if the given value is not nil.
-func (_c *OnsiteFormDailyFiguresCreate) SetNillableViews(v *int64) *OnsiteFormDailyFiguresCreate {
-	if v != nil {
-		_c.SetViews(*v)
-	}
-	return _c
-}
-
 // SetCloses sets the "closes" field.
 func (_c *OnsiteFormDailyFiguresCreate) SetCloses(v int64) *OnsiteFormDailyFiguresCreate {
 	_c.mutation.SetCloses(v)
 	return _c
 }
 
-// SetNillableCloses sets the "closes" field if the given value is not nil.
-func (_c *OnsiteFormDailyFiguresCreate) SetNillableCloses(v *int64) *OnsiteFormDailyFiguresCreate {
-	if v != nil {
-		_c.SetCloses(*v)
-	}
-	return _c
-}
-
 // SetClicks sets the "clicks" field.
 func (_c *OnsiteFormDailyFiguresCreate) SetClicks(v int64) *OnsiteFormDailyFiguresCreate {
 	_c.mutation.SetClicks(v)
-	return _c
-}
-
-// SetNillableClicks sets the "clicks" field if the given value is not nil.
-func (_c *OnsiteFormDailyFiguresCreate) SetNillableClicks(v *int64) *OnsiteFormDailyFiguresCreate {
-	if v != nil {
-		_c.SetClicks(*v)
-	}
 	return _c
 }
 
@@ -144,25 +104,9 @@ func (_c *OnsiteFormDailyFiguresCreate) SetEmailConfirmations(v int64) *OnsiteFo
 	return _c
 }
 
-// SetNillableEmailConfirmations sets the "email_confirmations" field if the given value is not nil.
-func (_c *OnsiteFormDailyFiguresCreate) SetNillableEmailConfirmations(v *int64) *OnsiteFormDailyFiguresCreate {
-	if v != nil {
-		_c.SetEmailConfirmations(*v)
-	}
-	return _c
-}
-
 // SetSpam sets the "spam" field.
 func (_c *OnsiteFormDailyFiguresCreate) SetSpam(v int64) *OnsiteFormDailyFiguresCreate {
 	_c.mutation.SetSpam(v)
-	return _c
-}
-
-// SetNillableSpam sets the "spam" field if the given value is not nil.
-func (_c *OnsiteFormDailyFiguresCreate) SetNillableSpam(v *int64) *OnsiteFormDailyFiguresCreate {
-	if v != nil {
-		_c.SetSpam(*v)
-	}
 	return _c
 }
 

@@ -28,25 +28,9 @@ func (_c *ContactImportChunkCreate) SetCreatedAt(v time.Time) *ContactImportChun
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *ContactImportChunkCreate) SetNillableCreatedAt(v *time.Time) *ContactImportChunkCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *ContactImportChunkCreate) SetUpdatedAt(v time.Time) *ContactImportChunkCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *ContactImportChunkCreate) SetNillableUpdatedAt(v *time.Time) *ContactImportChunkCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 

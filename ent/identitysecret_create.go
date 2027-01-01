@@ -29,25 +29,9 @@ func (_c *IdentitySecretCreate) SetCreatedAt(v time.Time) *IdentitySecretCreate 
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *IdentitySecretCreate) SetNillableCreatedAt(v *time.Time) *IdentitySecretCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *IdentitySecretCreate) SetUpdatedAt(v time.Time) *IdentitySecretCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *IdentitySecretCreate) SetNillableUpdatedAt(v *time.Time) *IdentitySecretCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 

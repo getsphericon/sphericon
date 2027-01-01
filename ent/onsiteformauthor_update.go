@@ -43,14 +43,6 @@ func (_u *OnsiteFormAuthorUpdate) SetUserID(v int64) *OnsiteFormAuthorUpdate {
 	return _u
 }
 
-// SetNillableUserID sets the "user_id" field if the given value is not nil.
-func (_u *OnsiteFormAuthorUpdate) SetNillableUserID(v *int64) *OnsiteFormAuthorUpdate {
-	if v != nil {
-		_u.SetUserID(*v)
-	}
-	return _u
-}
-
 // ClearUserID clears the value of the "user_id" field.
 func (_u *OnsiteFormAuthorUpdate) ClearUserID() *OnsiteFormAuthorUpdate {
 	_u.mutation.ClearUserID()
@@ -60,14 +52,6 @@ func (_u *OnsiteFormAuthorUpdate) ClearUserID() *OnsiteFormAuthorUpdate {
 // SetUserName sets the "user_name" field.
 func (_u *OnsiteFormAuthorUpdate) SetUserName(v string) *OnsiteFormAuthorUpdate {
 	_u.mutation.SetUserName(v)
-	return _u
-}
-
-// SetNillableUserName sets the "user_name" field if the given value is not nil.
-func (_u *OnsiteFormAuthorUpdate) SetNillableUserName(v *string) *OnsiteFormAuthorUpdate {
-	if v != nil {
-		_u.SetUserName(*v)
-	}
 	return _u
 }
 
@@ -83,14 +67,6 @@ func (_u *OnsiteFormAuthorUpdate) SetTokenID(v int64) *OnsiteFormAuthorUpdate {
 	return _u
 }
 
-// SetNillableTokenID sets the "token_id" field if the given value is not nil.
-func (_u *OnsiteFormAuthorUpdate) SetNillableTokenID(v *int64) *OnsiteFormAuthorUpdate {
-	if v != nil {
-		_u.SetTokenID(*v)
-	}
-	return _u
-}
-
 // ClearTokenID clears the value of the "token_id" field.
 func (_u *OnsiteFormAuthorUpdate) ClearTokenID() *OnsiteFormAuthorUpdate {
 	_u.mutation.ClearTokenID()
@@ -100,14 +76,6 @@ func (_u *OnsiteFormAuthorUpdate) ClearTokenID() *OnsiteFormAuthorUpdate {
 // SetTokenName sets the "token_name" field.
 func (_u *OnsiteFormAuthorUpdate) SetTokenName(v string) *OnsiteFormAuthorUpdate {
 	_u.mutation.SetTokenName(v)
-	return _u
-}
-
-// SetNillableTokenName sets the "token_name" field if the given value is not nil.
-func (_u *OnsiteFormAuthorUpdate) SetNillableTokenName(v *string) *OnsiteFormAuthorUpdate {
-	if v != nil {
-		_u.SetTokenName(*v)
-	}
 	return _u
 }
 
@@ -123,14 +91,6 @@ func (_u *OnsiteFormAuthorUpdate) SetClientName(v string) *OnsiteFormAuthorUpdat
 	return _u
 }
 
-// SetNillableClientName sets the "client_name" field if the given value is not nil.
-func (_u *OnsiteFormAuthorUpdate) SetNillableClientName(v *string) *OnsiteFormAuthorUpdate {
-	if v != nil {
-		_u.SetClientName(*v)
-	}
-	return _u
-}
-
 // ClearClientName clears the value of the "client_name" field.
 func (_u *OnsiteFormAuthorUpdate) ClearClientName() *OnsiteFormAuthorUpdate {
 	_u.mutation.ClearClientName()
@@ -143,14 +103,6 @@ func (_u *OnsiteFormAuthorUpdate) SetClientHost(v string) *OnsiteFormAuthorUpdat
 	return _u
 }
 
-// SetNillableClientHost sets the "client_host" field if the given value is not nil.
-func (_u *OnsiteFormAuthorUpdate) SetNillableClientHost(v *string) *OnsiteFormAuthorUpdate {
-	if v != nil {
-		_u.SetClientHost(*v)
-	}
-	return _u
-}
-
 // ClearClientHost clears the value of the "client_host" field.
 func (_u *OnsiteFormAuthorUpdate) ClearClientHost() *OnsiteFormAuthorUpdate {
 	_u.mutation.ClearClientHost()
@@ -160,14 +112,6 @@ func (_u *OnsiteFormAuthorUpdate) ClearClientHost() *OnsiteFormAuthorUpdate {
 // SetApprovedAt sets the "approved_at" field.
 func (_u *OnsiteFormAuthorUpdate) SetApprovedAt(v time.Time) *OnsiteFormAuthorUpdate {
 	_u.mutation.SetApprovedAt(v)
-	return _u
-}
-
-// SetNillableApprovedAt sets the "approved_at" field if the given value is not nil.
-func (_u *OnsiteFormAuthorUpdate) SetNillableApprovedAt(v *time.Time) *OnsiteFormAuthorUpdate {
-	if v != nil {
-		_u.SetApprovedAt(*v)
-	}
 	return _u
 }
 
@@ -394,14 +338,6 @@ func (_u *OnsiteFormAuthorUpdateOne) SetUserID(v int64) *OnsiteFormAuthorUpdateO
 	return _u
 }
 
-// SetNillableUserID sets the "user_id" field if the given value is not nil.
-func (_u *OnsiteFormAuthorUpdateOne) SetNillableUserID(v *int64) *OnsiteFormAuthorUpdateOne {
-	if v != nil {
-		_u.SetUserID(*v)
-	}
-	return _u
-}
-
 // ClearUserID clears the value of the "user_id" field.
 func (_u *OnsiteFormAuthorUpdateOne) ClearUserID() *OnsiteFormAuthorUpdateOne {
 	_u.mutation.ClearUserID()
@@ -411,14 +347,6 @@ func (_u *OnsiteFormAuthorUpdateOne) ClearUserID() *OnsiteFormAuthorUpdateOne {
 // SetUserName sets the "user_name" field.
 func (_u *OnsiteFormAuthorUpdateOne) SetUserName(v string) *OnsiteFormAuthorUpdateOne {
 	_u.mutation.SetUserName(v)
-	return _u
-}
-
-// SetNillableUserName sets the "user_name" field if the given value is not nil.
-func (_u *OnsiteFormAuthorUpdateOne) SetNillableUserName(v *string) *OnsiteFormAuthorUpdateOne {
-	if v != nil {
-		_u.SetUserName(*v)
-	}
 	return _u
 }
 
@@ -434,14 +362,6 @@ func (_u *OnsiteFormAuthorUpdateOne) SetTokenID(v int64) *OnsiteFormAuthorUpdate
 	return _u
 }
 
-// SetNillableTokenID sets the "token_id" field if the given value is not nil.
-func (_u *OnsiteFormAuthorUpdateOne) SetNillableTokenID(v *int64) *OnsiteFormAuthorUpdateOne {
-	if v != nil {
-		_u.SetTokenID(*v)
-	}
-	return _u
-}
-
 // ClearTokenID clears the value of the "token_id" field.
 func (_u *OnsiteFormAuthorUpdateOne) ClearTokenID() *OnsiteFormAuthorUpdateOne {
 	_u.mutation.ClearTokenID()
@@ -451,14 +371,6 @@ func (_u *OnsiteFormAuthorUpdateOne) ClearTokenID() *OnsiteFormAuthorUpdateOne {
 // SetTokenName sets the "token_name" field.
 func (_u *OnsiteFormAuthorUpdateOne) SetTokenName(v string) *OnsiteFormAuthorUpdateOne {
 	_u.mutation.SetTokenName(v)
-	return _u
-}
-
-// SetNillableTokenName sets the "token_name" field if the given value is not nil.
-func (_u *OnsiteFormAuthorUpdateOne) SetNillableTokenName(v *string) *OnsiteFormAuthorUpdateOne {
-	if v != nil {
-		_u.SetTokenName(*v)
-	}
 	return _u
 }
 
@@ -474,14 +386,6 @@ func (_u *OnsiteFormAuthorUpdateOne) SetClientName(v string) *OnsiteFormAuthorUp
 	return _u
 }
 
-// SetNillableClientName sets the "client_name" field if the given value is not nil.
-func (_u *OnsiteFormAuthorUpdateOne) SetNillableClientName(v *string) *OnsiteFormAuthorUpdateOne {
-	if v != nil {
-		_u.SetClientName(*v)
-	}
-	return _u
-}
-
 // ClearClientName clears the value of the "client_name" field.
 func (_u *OnsiteFormAuthorUpdateOne) ClearClientName() *OnsiteFormAuthorUpdateOne {
 	_u.mutation.ClearClientName()
@@ -494,14 +398,6 @@ func (_u *OnsiteFormAuthorUpdateOne) SetClientHost(v string) *OnsiteFormAuthorUp
 	return _u
 }
 
-// SetNillableClientHost sets the "client_host" field if the given value is not nil.
-func (_u *OnsiteFormAuthorUpdateOne) SetNillableClientHost(v *string) *OnsiteFormAuthorUpdateOne {
-	if v != nil {
-		_u.SetClientHost(*v)
-	}
-	return _u
-}
-
 // ClearClientHost clears the value of the "client_host" field.
 func (_u *OnsiteFormAuthorUpdateOne) ClearClientHost() *OnsiteFormAuthorUpdateOne {
 	_u.mutation.ClearClientHost()
@@ -511,14 +407,6 @@ func (_u *OnsiteFormAuthorUpdateOne) ClearClientHost() *OnsiteFormAuthorUpdateOn
 // SetApprovedAt sets the "approved_at" field.
 func (_u *OnsiteFormAuthorUpdateOne) SetApprovedAt(v time.Time) *OnsiteFormAuthorUpdateOne {
 	_u.mutation.SetApprovedAt(v)
-	return _u
-}
-
-// SetNillableApprovedAt sets the "approved_at" field if the given value is not nil.
-func (_u *OnsiteFormAuthorUpdateOne) SetNillableApprovedAt(v *time.Time) *OnsiteFormAuthorUpdateOne {
-	if v != nil {
-		_u.SetApprovedAt(*v)
-	}
 	return _u
 }
 

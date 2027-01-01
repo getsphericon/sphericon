@@ -30,25 +30,9 @@ func (_c *WorkspaceResultCreate) SetCreatedAt(v time.Time) *WorkspaceResultCreat
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *WorkspaceResultCreate) SetNillableCreatedAt(v *time.Time) *WorkspaceResultCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *WorkspaceResultCreate) SetUpdatedAt(v time.Time) *WorkspaceResultCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *WorkspaceResultCreate) SetNillableUpdatedAt(v *time.Time) *WorkspaceResultCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 
@@ -61,14 +45,6 @@ func (_c *WorkspaceResultCreate) SetWorkspaceID(v int64) *WorkspaceResultCreate 
 // SetRevision sets the "revision" field.
 func (_c *WorkspaceResultCreate) SetRevision(v int64) *WorkspaceResultCreate {
 	_c.mutation.SetRevision(v)
-	return _c
-}
-
-// SetNillableRevision sets the "revision" field if the given value is not nil.
-func (_c *WorkspaceResultCreate) SetNillableRevision(v *int64) *WorkspaceResultCreate {
-	if v != nil {
-		_c.SetRevision(*v)
-	}
 	return _c
 }
 

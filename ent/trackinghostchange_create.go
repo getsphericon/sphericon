@@ -27,25 +27,9 @@ func (_c *TrackingHostChangeCreate) SetCreatedAt(v time.Time) *TrackingHostChang
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *TrackingHostChangeCreate) SetNillableCreatedAt(v *time.Time) *TrackingHostChangeCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *TrackingHostChangeCreate) SetUpdatedAt(v time.Time) *TrackingHostChangeCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *TrackingHostChangeCreate) SetNillableUpdatedAt(v *time.Time) *TrackingHostChangeCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 

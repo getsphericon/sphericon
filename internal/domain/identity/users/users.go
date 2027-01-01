@@ -23,6 +23,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/kernel/optional"
+
 	entsql "entgo.io/ent/dialect/sql"
 	"github.com/samber/lo"
 	"golang.org/x/text/language"
@@ -534,7 +536,10 @@ func (a *Module) updateProfileIn(ctx context.Context, tx *ent.Client, id int64, 
 	if err := a.publishRenameIn(ctx, tx, id, w.Name); err != nil {
 		return nil, err
 	}
-	upd := tx.User.UpdateOneID(id).SetNillableName(w.Name).SetNillableTimezone(w.Timezone).SetNillableRegionalFormat(w.RegionalFormat)
+	upd := tx.User.UpdateOneID(id)
+	optional.Set(w.Name, upd.SetName)
+	optional.Set(w.Timezone, upd.SetTimezone)
+	optional.Set(w.RegionalFormat, upd.SetRegionalFormat)
 	if w.ClearTimezone {
 		upd = upd.ClearTimezone()
 	}

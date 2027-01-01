@@ -44,39 +44,15 @@ func (_u *OrganizationRoleUpdate) SetOrganizationID(v int64) *OrganizationRoleUp
 	return _u
 }
 
-// SetNillableOrganizationID sets the "organization_id" field if the given value is not nil.
-func (_u *OrganizationRoleUpdate) SetNillableOrganizationID(v *int64) *OrganizationRoleUpdate {
-	if v != nil {
-		_u.SetOrganizationID(*v)
-	}
-	return _u
-}
-
 // SetUserID sets the "user_id" field.
 func (_u *OrganizationRoleUpdate) SetUserID(v int64) *OrganizationRoleUpdate {
 	_u.mutation.SetUserID(v)
 	return _u
 }
 
-// SetNillableUserID sets the "user_id" field if the given value is not nil.
-func (_u *OrganizationRoleUpdate) SetNillableUserID(v *int64) *OrganizationRoleUpdate {
-	if v != nil {
-		_u.SetUserID(*v)
-	}
-	return _u
-}
-
 // SetRole sets the "role" field.
 func (_u *OrganizationRoleUpdate) SetRole(v organizationrole.Role) *OrganizationRoleUpdate {
 	_u.mutation.SetRole(v)
-	return _u
-}
-
-// SetNillableRole sets the "role" field if the given value is not nil.
-func (_u *OrganizationRoleUpdate) SetNillableRole(v *organizationrole.Role) *OrganizationRoleUpdate {
-	if v != nil {
-		_u.SetRole(*v)
-	}
 	return _u
 }
 
@@ -275,39 +251,15 @@ func (_u *OrganizationRoleUpdateOne) SetOrganizationID(v int64) *OrganizationRol
 	return _u
 }
 
-// SetNillableOrganizationID sets the "organization_id" field if the given value is not nil.
-func (_u *OrganizationRoleUpdateOne) SetNillableOrganizationID(v *int64) *OrganizationRoleUpdateOne {
-	if v != nil {
-		_u.SetOrganizationID(*v)
-	}
-	return _u
-}
-
 // SetUserID sets the "user_id" field.
 func (_u *OrganizationRoleUpdateOne) SetUserID(v int64) *OrganizationRoleUpdateOne {
 	_u.mutation.SetUserID(v)
 	return _u
 }
 
-// SetNillableUserID sets the "user_id" field if the given value is not nil.
-func (_u *OrganizationRoleUpdateOne) SetNillableUserID(v *int64) *OrganizationRoleUpdateOne {
-	if v != nil {
-		_u.SetUserID(*v)
-	}
-	return _u
-}
-
 // SetRole sets the "role" field.
 func (_u *OrganizationRoleUpdateOne) SetRole(v organizationrole.Role) *OrganizationRoleUpdateOne {
 	_u.mutation.SetRole(v)
-	return _u
-}
-
-// SetNillableRole sets the "role" field if the given value is not nil.
-func (_u *OrganizationRoleUpdateOne) SetNillableRole(v *organizationrole.Role) *OrganizationRoleUpdateOne {
-	if v != nil {
-		_u.SetRole(*v)
-	}
 	return _u
 }
 

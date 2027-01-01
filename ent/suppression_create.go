@@ -32,25 +32,9 @@ func (_c *SuppressionCreate) SetCreatedAt(v time.Time) *SuppressionCreate {
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *SuppressionCreate) SetNillableCreatedAt(v *time.Time) *SuppressionCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *SuppressionCreate) SetUpdatedAt(v time.Time) *SuppressionCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *SuppressionCreate) SetNillableUpdatedAt(v *time.Time) *SuppressionCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 
@@ -81,14 +65,6 @@ func (_c *SuppressionCreate) SetReason(v suppressionfact.Reason) *SuppressionCre
 // SetOrigin sets the "origin" field.
 func (_c *SuppressionCreate) SetOrigin(v suppressionfact.Origin) *SuppressionCreate {
 	_c.mutation.SetOrigin(v)
-	return _c
-}
-
-// SetNillableOrigin sets the "origin" field if the given value is not nil.
-func (_c *SuppressionCreate) SetNillableOrigin(v *suppressionfact.Origin) *SuppressionCreate {
-	if v != nil {
-		_c.SetOrigin(*v)
-	}
 	return _c
 }
 

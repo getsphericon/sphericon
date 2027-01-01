@@ -28,25 +28,9 @@ func (_c *SendingWindowCreate) SetCreatedAt(v time.Time) *SendingWindowCreate {
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *SendingWindowCreate) SetNillableCreatedAt(v *time.Time) *SendingWindowCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *SendingWindowCreate) SetUpdatedAt(v time.Time) *SendingWindowCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *SendingWindowCreate) SetNillableUpdatedAt(v *time.Time) *SendingWindowCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 

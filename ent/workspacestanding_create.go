@@ -29,25 +29,9 @@ func (_c *WorkspaceStandingCreate) SetCreatedAt(v time.Time) *WorkspaceStandingC
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *WorkspaceStandingCreate) SetNillableCreatedAt(v *time.Time) *WorkspaceStandingCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *WorkspaceStandingCreate) SetUpdatedAt(v time.Time) *WorkspaceStandingCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *WorkspaceStandingCreate) SetNillableUpdatedAt(v *time.Time) *WorkspaceStandingCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 
@@ -60,14 +44,6 @@ func (_c *WorkspaceStandingCreate) SetWorkspaceID(v int64) *WorkspaceStandingCre
 // SetFeedPosition sets the "feed_position" field.
 func (_c *WorkspaceStandingCreate) SetFeedPosition(v int64) *WorkspaceStandingCreate {
 	_c.mutation.SetFeedPosition(v)
-	return _c
-}
-
-// SetNillableFeedPosition sets the "feed_position" field if the given value is not nil.
-func (_c *WorkspaceStandingCreate) SetNillableFeedPosition(v *int64) *WorkspaceStandingCreate {
-	if v != nil {
-		_c.SetFeedPosition(*v)
-	}
 	return _c
 }
 

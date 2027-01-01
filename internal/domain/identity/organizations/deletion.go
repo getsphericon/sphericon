@@ -22,6 +22,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
+	"github.com/getsphericon/sphericon/internal/kernel/optional"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
@@ -225,10 +226,11 @@ func (m *Module) SetDeletionBlock(ctx context.Context, in SetDeletionBlockInput)
 		if err := m.ClaimIn(ctx, tx, in.OrganizationID); err != nil {
 			return err
 		}
-		n, err := tx.OrganizationDeletionBlock.Update().
+		update := tx.OrganizationDeletionBlock.Update().
 			Where(blockOf(in.DeletionBlockKey)...).
-			SetMessage(in.Message).SetNillableActionURL(in.ActionURL).
-			Save(ctx)
+			SetMessage(in.Message)
+		optional.Set(in.ActionURL, update.SetActionURL)
+		n, err := update.Save(ctx)
 		if err != nil {
 			return err
 		}

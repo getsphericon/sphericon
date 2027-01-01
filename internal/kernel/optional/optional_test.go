@@ -29,3 +29,13 @@ func TestEqualFuncComparesPresentValuesByItsFunction(t *testing.T) {
 	assert.False(t, optional.EqualFunc(&a, nil, sameCase))
 	assert.True(t, optional.EqualFunc[string](nil, nil, sameCase))
 }
+
+func TestSetGivesAPresentValueAndSkipsAnAbsentOne(t *testing.T) {
+	var got []int
+	set := func(v int) int { got = append(got, v); return v }
+
+	optional.Set(new(0), set)
+	optional.Set(nil, set)
+
+	assert.Equal(t, []int{0}, got)
+}

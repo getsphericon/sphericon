@@ -46,14 +46,6 @@ func (_u *OrganizationTokenUpdate) SetSecretHash(v string) *OrganizationTokenUpd
 	return _u
 }
 
-// SetNillableSecretHash sets the "secret_hash" field if the given value is not nil.
-func (_u *OrganizationTokenUpdate) SetNillableSecretHash(v *string) *OrganizationTokenUpdate {
-	if v != nil {
-		_u.SetSecretHash(*v)
-	}
-	return _u
-}
-
 // SetScopes sets the "scopes" field.
 func (_u *OrganizationTokenUpdate) SetScopes(v []string) *OrganizationTokenUpdate {
 	_u.mutation.SetScopes(v)
@@ -72,14 +64,6 @@ func (_u *OrganizationTokenUpdate) SetExpiresAt(v time.Time) *OrganizationTokenU
 	return _u
 }
 
-// SetNillableExpiresAt sets the "expires_at" field if the given value is not nil.
-func (_u *OrganizationTokenUpdate) SetNillableExpiresAt(v *time.Time) *OrganizationTokenUpdate {
-	if v != nil {
-		_u.SetExpiresAt(*v)
-	}
-	return _u
-}
-
 // ClearExpiresAt clears the value of the "expires_at" field.
 func (_u *OrganizationTokenUpdate) ClearExpiresAt() *OrganizationTokenUpdate {
 	_u.mutation.ClearExpiresAt()
@@ -89,14 +73,6 @@ func (_u *OrganizationTokenUpdate) ClearExpiresAt() *OrganizationTokenUpdate {
 // SetRevokedAt sets the "revoked_at" field.
 func (_u *OrganizationTokenUpdate) SetRevokedAt(v time.Time) *OrganizationTokenUpdate {
 	_u.mutation.SetRevokedAt(v)
-	return _u
-}
-
-// SetNillableRevokedAt sets the "revoked_at" field if the given value is not nil.
-func (_u *OrganizationTokenUpdate) SetNillableRevokedAt(v *time.Time) *OrganizationTokenUpdate {
-	if v != nil {
-		_u.SetRevokedAt(*v)
-	}
 	return _u
 }
 
@@ -112,14 +88,6 @@ func (_u *OrganizationTokenUpdate) SetLastUsedAt(v time.Time) *OrganizationToken
 	return _u
 }
 
-// SetNillableLastUsedAt sets the "last_used_at" field if the given value is not nil.
-func (_u *OrganizationTokenUpdate) SetNillableLastUsedAt(v *time.Time) *OrganizationTokenUpdate {
-	if v != nil {
-		_u.SetLastUsedAt(*v)
-	}
-	return _u
-}
-
 // ClearLastUsedAt clears the value of the "last_used_at" field.
 func (_u *OrganizationTokenUpdate) ClearLastUsedAt() *OrganizationTokenUpdate {
 	_u.mutation.ClearLastUsedAt()
@@ -129,14 +97,6 @@ func (_u *OrganizationTokenUpdate) ClearLastUsedAt() *OrganizationTokenUpdate {
 // SetCreatedByID sets the "created_by_id" field.
 func (_u *OrganizationTokenUpdate) SetCreatedByID(v int64) *OrganizationTokenUpdate {
 	_u.mutation.SetCreatedByID(v)
-	return _u
-}
-
-// SetNillableCreatedByID sets the "created_by_id" field if the given value is not nil.
-func (_u *OrganizationTokenUpdate) SetNillableCreatedByID(v *int64) *OrganizationTokenUpdate {
-	if v != nil {
-		_u.SetCreatedByID(*v)
-	}
 	return _u
 }
 
@@ -567,14 +527,6 @@ func (_u *OrganizationTokenUpdateOne) SetSecretHash(v string) *OrganizationToken
 	return _u
 }
 
-// SetNillableSecretHash sets the "secret_hash" field if the given value is not nil.
-func (_u *OrganizationTokenUpdateOne) SetNillableSecretHash(v *string) *OrganizationTokenUpdateOne {
-	if v != nil {
-		_u.SetSecretHash(*v)
-	}
-	return _u
-}
-
 // SetScopes sets the "scopes" field.
 func (_u *OrganizationTokenUpdateOne) SetScopes(v []string) *OrganizationTokenUpdateOne {
 	_u.mutation.SetScopes(v)
@@ -593,14 +545,6 @@ func (_u *OrganizationTokenUpdateOne) SetExpiresAt(v time.Time) *OrganizationTok
 	return _u
 }
 
-// SetNillableExpiresAt sets the "expires_at" field if the given value is not nil.
-func (_u *OrganizationTokenUpdateOne) SetNillableExpiresAt(v *time.Time) *OrganizationTokenUpdateOne {
-	if v != nil {
-		_u.SetExpiresAt(*v)
-	}
-	return _u
-}
-
 // ClearExpiresAt clears the value of the "expires_at" field.
 func (_u *OrganizationTokenUpdateOne) ClearExpiresAt() *OrganizationTokenUpdateOne {
 	_u.mutation.ClearExpiresAt()
@@ -610,14 +554,6 @@ func (_u *OrganizationTokenUpdateOne) ClearExpiresAt() *OrganizationTokenUpdateO
 // SetRevokedAt sets the "revoked_at" field.
 func (_u *OrganizationTokenUpdateOne) SetRevokedAt(v time.Time) *OrganizationTokenUpdateOne {
 	_u.mutation.SetRevokedAt(v)
-	return _u
-}
-
-// SetNillableRevokedAt sets the "revoked_at" field if the given value is not nil.
-func (_u *OrganizationTokenUpdateOne) SetNillableRevokedAt(v *time.Time) *OrganizationTokenUpdateOne {
-	if v != nil {
-		_u.SetRevokedAt(*v)
-	}
 	return _u
 }
 
@@ -633,14 +569,6 @@ func (_u *OrganizationTokenUpdateOne) SetLastUsedAt(v time.Time) *OrganizationTo
 	return _u
 }
 
-// SetNillableLastUsedAt sets the "last_used_at" field if the given value is not nil.
-func (_u *OrganizationTokenUpdateOne) SetNillableLastUsedAt(v *time.Time) *OrganizationTokenUpdateOne {
-	if v != nil {
-		_u.SetLastUsedAt(*v)
-	}
-	return _u
-}
-
 // ClearLastUsedAt clears the value of the "last_used_at" field.
 func (_u *OrganizationTokenUpdateOne) ClearLastUsedAt() *OrganizationTokenUpdateOne {
 	_u.mutation.ClearLastUsedAt()
@@ -650,14 +578,6 @@ func (_u *OrganizationTokenUpdateOne) ClearLastUsedAt() *OrganizationTokenUpdate
 // SetCreatedByID sets the "created_by_id" field.
 func (_u *OrganizationTokenUpdateOne) SetCreatedByID(v int64) *OrganizationTokenUpdateOne {
 	_u.mutation.SetCreatedByID(v)
-	return _u
-}
-
-// SetNillableCreatedByID sets the "created_by_id" field if the given value is not nil.
-func (_u *OrganizationTokenUpdateOne) SetNillableCreatedByID(v *int64) *OrganizationTokenUpdateOne {
-	if v != nil {
-		_u.SetCreatedByID(*v)
-	}
 	return _u
 }
 

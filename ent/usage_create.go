@@ -29,25 +29,9 @@ func (_c *UsageCreate) SetCreatedAt(v time.Time) *UsageCreate {
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *UsageCreate) SetNillableCreatedAt(v *time.Time) *UsageCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *UsageCreate) SetUpdatedAt(v time.Time) *UsageCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *UsageCreate) SetNillableUpdatedAt(v *time.Time) *UsageCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 
@@ -72,14 +56,6 @@ func (_c *UsageCreate) SetMetric(v string) *UsageCreate {
 // SetValue sets the "value" field.
 func (_c *UsageCreate) SetValue(v int64) *UsageCreate {
 	_c.mutation.SetValue(v)
-	return _c
-}
-
-// SetNillableValue sets the "value" field if the given value is not nil.
-func (_c *UsageCreate) SetNillableValue(v *int64) *UsageCreate {
-	if v != nil {
-		_c.SetValue(*v)
-	}
 	return _c
 }
 

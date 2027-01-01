@@ -31,25 +31,9 @@ func (_c *EngagementTrackingConsentCreate) SetCreatedAt(v time.Time) *Engagement
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *EngagementTrackingConsentCreate) SetNillableCreatedAt(v *time.Time) *EngagementTrackingConsentCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *EngagementTrackingConsentCreate) SetUpdatedAt(v time.Time) *EngagementTrackingConsentCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *EngagementTrackingConsentCreate) SetNillableUpdatedAt(v *time.Time) *EngagementTrackingConsentCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 
@@ -100,14 +84,6 @@ func (_c *EngagementTrackingConsentCreate) SetProvenance(v provenance.Tracking) 
 // SetCapturedGrant sets the "captured_grant" field.
 func (_c *EngagementTrackingConsentCreate) SetCapturedGrant(v bool) *EngagementTrackingConsentCreate {
 	_c.mutation.SetCapturedGrant(v)
-	return _c
-}
-
-// SetNillableCapturedGrant sets the "captured_grant" field if the given value is not nil.
-func (_c *EngagementTrackingConsentCreate) SetNillableCapturedGrant(v *bool) *EngagementTrackingConsentCreate {
-	if v != nil {
-		_c.SetCapturedGrant(*v)
-	}
 	return _c
 }
 

@@ -30,25 +30,9 @@ func (_c *WarehouseFeedCreate) SetCreatedAt(v time.Time) *WarehouseFeedCreate {
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *WarehouseFeedCreate) SetNillableCreatedAt(v *time.Time) *WarehouseFeedCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *WarehouseFeedCreate) SetUpdatedAt(v time.Time) *WarehouseFeedCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *WarehouseFeedCreate) SetNillableUpdatedAt(v *time.Time) *WarehouseFeedCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 

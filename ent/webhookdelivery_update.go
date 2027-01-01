@@ -43,14 +43,6 @@ func (_u *WebhookDeliveryUpdate) SetContactID(v int64) *WebhookDeliveryUpdate {
 	return _u
 }
 
-// SetNillableContactID sets the "contact_id" field if the given value is not nil.
-func (_u *WebhookDeliveryUpdate) SetNillableContactID(v *int64) *WebhookDeliveryUpdate {
-	if v != nil {
-		_u.SetContactID(*v)
-	}
-	return _u
-}
-
 // ClearContactID clears the value of the "contact_id" field.
 func (_u *WebhookDeliveryUpdate) ClearContactID() *WebhookDeliveryUpdate {
 	_u.mutation.ClearContactID()
@@ -60,14 +52,6 @@ func (_u *WebhookDeliveryUpdate) ClearContactID() *WebhookDeliveryUpdate {
 // SetWaitState sets the "wait_state" field.
 func (_u *WebhookDeliveryUpdate) SetWaitState(v webhookwait.State) *WebhookDeliveryUpdate {
 	_u.mutation.SetWaitState(v)
-	return _u
-}
-
-// SetNillableWaitState sets the "wait_state" field if the given value is not nil.
-func (_u *WebhookDeliveryUpdate) SetNillableWaitState(v *webhookwait.State) *WebhookDeliveryUpdate {
-	if v != nil {
-		_u.SetWaitState(*v)
-	}
 	return _u
 }
 
@@ -235,14 +219,6 @@ func (_u *WebhookDeliveryUpdateOne) SetContactID(v int64) *WebhookDeliveryUpdate
 	return _u
 }
 
-// SetNillableContactID sets the "contact_id" field if the given value is not nil.
-func (_u *WebhookDeliveryUpdateOne) SetNillableContactID(v *int64) *WebhookDeliveryUpdateOne {
-	if v != nil {
-		_u.SetContactID(*v)
-	}
-	return _u
-}
-
 // ClearContactID clears the value of the "contact_id" field.
 func (_u *WebhookDeliveryUpdateOne) ClearContactID() *WebhookDeliveryUpdateOne {
 	_u.mutation.ClearContactID()
@@ -252,14 +228,6 @@ func (_u *WebhookDeliveryUpdateOne) ClearContactID() *WebhookDeliveryUpdateOne {
 // SetWaitState sets the "wait_state" field.
 func (_u *WebhookDeliveryUpdateOne) SetWaitState(v webhookwait.State) *WebhookDeliveryUpdateOne {
 	_u.mutation.SetWaitState(v)
-	return _u
-}
-
-// SetNillableWaitState sets the "wait_state" field if the given value is not nil.
-func (_u *WebhookDeliveryUpdateOne) SetNillableWaitState(v *webhookwait.State) *WebhookDeliveryUpdateOne {
-	if v != nil {
-		_u.SetWaitState(*v)
-	}
 	return _u
 }
 

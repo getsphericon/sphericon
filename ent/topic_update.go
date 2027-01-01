@@ -41,14 +41,6 @@ func (_u *TopicUpdate) SetArchivedAt(v time.Time) *TopicUpdate {
 	return _u
 }
 
-// SetNillableArchivedAt sets the "archived_at" field if the given value is not nil.
-func (_u *TopicUpdate) SetNillableArchivedAt(v *time.Time) *TopicUpdate {
-	if v != nil {
-		_u.SetArchivedAt(*v)
-	}
-	return _u
-}
-
 // ClearArchivedAt clears the value of the "archived_at" field.
 func (_u *TopicUpdate) ClearArchivedAt() *TopicUpdate {
 	_u.mutation.ClearArchivedAt()
@@ -62,14 +54,6 @@ func (_u *TopicUpdate) SetRevision(v int64) *TopicUpdate {
 	return _u
 }
 
-// SetNillableRevision sets the "revision" field if the given value is not nil.
-func (_u *TopicUpdate) SetNillableRevision(v *int64) *TopicUpdate {
-	if v != nil {
-		_u.SetRevision(*v)
-	}
-	return _u
-}
-
 // AddRevision adds value to the "revision" field.
 func (_u *TopicUpdate) AddRevision(v int64) *TopicUpdate {
 	_u.mutation.AddRevision(v)
@@ -79,14 +63,6 @@ func (_u *TopicUpdate) AddRevision(v int64) *TopicUpdate {
 // SetName sets the "name" field.
 func (_u *TopicUpdate) SetName(v string) *TopicUpdate {
 	_u.mutation.SetName(v)
-	return _u
-}
-
-// SetNillableName sets the "name" field if the given value is not nil.
-func (_u *TopicUpdate) SetNillableName(v *string) *TopicUpdate {
-	if v != nil {
-		_u.SetName(*v)
-	}
 	return _u
 }
 
@@ -219,14 +195,6 @@ func (_u *TopicUpdateOne) SetArchivedAt(v time.Time) *TopicUpdateOne {
 	return _u
 }
 
-// SetNillableArchivedAt sets the "archived_at" field if the given value is not nil.
-func (_u *TopicUpdateOne) SetNillableArchivedAt(v *time.Time) *TopicUpdateOne {
-	if v != nil {
-		_u.SetArchivedAt(*v)
-	}
-	return _u
-}
-
 // ClearArchivedAt clears the value of the "archived_at" field.
 func (_u *TopicUpdateOne) ClearArchivedAt() *TopicUpdateOne {
 	_u.mutation.ClearArchivedAt()
@@ -240,14 +208,6 @@ func (_u *TopicUpdateOne) SetRevision(v int64) *TopicUpdateOne {
 	return _u
 }
 
-// SetNillableRevision sets the "revision" field if the given value is not nil.
-func (_u *TopicUpdateOne) SetNillableRevision(v *int64) *TopicUpdateOne {
-	if v != nil {
-		_u.SetRevision(*v)
-	}
-	return _u
-}
-
 // AddRevision adds value to the "revision" field.
 func (_u *TopicUpdateOne) AddRevision(v int64) *TopicUpdateOne {
 	_u.mutation.AddRevision(v)
@@ -257,14 +217,6 @@ func (_u *TopicUpdateOne) AddRevision(v int64) *TopicUpdateOne {
 // SetName sets the "name" field.
 func (_u *TopicUpdateOne) SetName(v string) *TopicUpdateOne {
 	_u.mutation.SetName(v)
-	return _u
-}
-
-// SetNillableName sets the "name" field if the given value is not nil.
-func (_u *TopicUpdateOne) SetNillableName(v *string) *TopicUpdateOne {
-	if v != nil {
-		_u.SetName(*v)
-	}
 	return _u
 }
 

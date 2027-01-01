@@ -19,6 +19,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/kernel/optional"
+
 	providerexec "github.com/getsphericon/integrations"
 	"github.com/samber/lo"
 
@@ -463,7 +465,7 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 		}
 		updated, err = m.saveEdit(ctx, wl, row, in.Revision, promote, func(upd *ent.IntegrationScopedUpdateOne) {
 			applyEdit(upd, in, name, sealed, inb)
-			upd.SetNillableConnectionID(connectionID)
+			optional.Set(connectionID, upd.SetConnectionID)
 		})
 		if err != nil {
 			return err

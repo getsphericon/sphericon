@@ -43,14 +43,6 @@ func (_u *AdSpendLoadUpdate) SetMembershipID(v int64) *AdSpendLoadUpdate {
 	return _u
 }
 
-// SetNillableMembershipID sets the "membership_id" field if the given value is not nil.
-func (_u *AdSpendLoadUpdate) SetNillableMembershipID(v *int64) *AdSpendLoadUpdate {
-	if v != nil {
-		_u.SetMembershipID(*v)
-	}
-	return _u
-}
-
 // ClearMembershipID clears the value of the "membership_id" field.
 func (_u *AdSpendLoadUpdate) ClearMembershipID() *AdSpendLoadUpdate {
 	_u.mutation.ClearMembershipID()
@@ -279,14 +271,6 @@ func (_u *AdSpendLoadUpdateOne) SetUpdatedAt(v time.Time) *AdSpendLoadUpdateOne 
 // SetMembershipID sets the "membership_id" field.
 func (_u *AdSpendLoadUpdateOne) SetMembershipID(v int64) *AdSpendLoadUpdateOne {
 	_u.mutation.SetMembershipID(v)
-	return _u
-}
-
-// SetNillableMembershipID sets the "membership_id" field if the given value is not nil.
-func (_u *AdSpendLoadUpdateOne) SetNillableMembershipID(v *int64) *AdSpendLoadUpdateOne {
-	if v != nil {
-		_u.SetMembershipID(*v)
-	}
 	return _u
 }
 

@@ -57,14 +57,6 @@ func (_u *BusinessEventDeliveryUpdate) SetNotificationFactsEncrypted(v string) *
 	return _u
 }
 
-// SetNillableNotificationFactsEncrypted sets the "notification_facts_encrypted" field if the given value is not nil.
-func (_u *BusinessEventDeliveryUpdate) SetNillableNotificationFactsEncrypted(v *string) *BusinessEventDeliveryUpdate {
-	if v != nil {
-		_u.SetNotificationFactsEncrypted(*v)
-	}
-	return _u
-}
-
 // ClearNotificationFactsEncrypted clears the value of the "notification_facts_encrypted" field.
 func (_u *BusinessEventDeliveryUpdate) ClearNotificationFactsEncrypted() *BusinessEventDeliveryUpdate {
 	_u.mutation.ClearNotificationFactsEncrypted()
@@ -113,14 +105,6 @@ func (_u *BusinessEventDeliveryUpdate) SetIdentifiedContact(v int64) *BusinessEv
 	return _u
 }
 
-// SetNillableIdentifiedContact sets the "identified_contact" field if the given value is not nil.
-func (_u *BusinessEventDeliveryUpdate) SetNillableIdentifiedContact(v *int64) *BusinessEventDeliveryUpdate {
-	if v != nil {
-		_u.SetIdentifiedContact(*v)
-	}
-	return _u
-}
-
 // ClearIdentifiedContact clears the value of the "identified_contact" field.
 func (_u *BusinessEventDeliveryUpdate) ClearIdentifiedContact() *BusinessEventDeliveryUpdate {
 	_u.mutation.ClearIdentifiedContact()
@@ -133,25 +117,9 @@ func (_u *BusinessEventDeliveryUpdate) SetProcessingState(v businesseventprocess
 	return _u
 }
 
-// SetNillableProcessingState sets the "processing_state" field if the given value is not nil.
-func (_u *BusinessEventDeliveryUpdate) SetNillableProcessingState(v *businesseventprocessing.State) *BusinessEventDeliveryUpdate {
-	if v != nil {
-		_u.SetProcessingState(*v)
-	}
-	return _u
-}
-
 // SetConflictAcknowledgedAt sets the "conflict_acknowledged_at" field.
 func (_u *BusinessEventDeliveryUpdate) SetConflictAcknowledgedAt(v time.Time) *BusinessEventDeliveryUpdate {
 	_u.mutation.SetConflictAcknowledgedAt(v)
-	return _u
-}
-
-// SetNillableConflictAcknowledgedAt sets the "conflict_acknowledged_at" field if the given value is not nil.
-func (_u *BusinessEventDeliveryUpdate) SetNillableConflictAcknowledgedAt(v *time.Time) *BusinessEventDeliveryUpdate {
-	if v != nil {
-		_u.SetConflictAcknowledgedAt(*v)
-	}
 	return _u
 }
 
@@ -167,14 +135,6 @@ func (_u *BusinessEventDeliveryUpdate) SetConflictAcknowledgedBy(v int64) *Busin
 	return _u
 }
 
-// SetNillableConflictAcknowledgedBy sets the "conflict_acknowledged_by" field if the given value is not nil.
-func (_u *BusinessEventDeliveryUpdate) SetNillableConflictAcknowledgedBy(v *int64) *BusinessEventDeliveryUpdate {
-	if v != nil {
-		_u.SetConflictAcknowledgedBy(*v)
-	}
-	return _u
-}
-
 // ClearConflictAcknowledgedBy clears the value of the "conflict_acknowledged_by" field.
 func (_u *BusinessEventDeliveryUpdate) ClearConflictAcknowledgedBy() *BusinessEventDeliveryUpdate {
 	_u.mutation.ClearConflictAcknowledgedBy()
@@ -184,14 +144,6 @@ func (_u *BusinessEventDeliveryUpdate) ClearConflictAcknowledgedBy() *BusinessEv
 // SetSettledAt sets the "settled_at" field.
 func (_u *BusinessEventDeliveryUpdate) SetSettledAt(v time.Time) *BusinessEventDeliveryUpdate {
 	_u.mutation.SetSettledAt(v)
-	return _u
-}
-
-// SetNillableSettledAt sets the "settled_at" field if the given value is not nil.
-func (_u *BusinessEventDeliveryUpdate) SetNillableSettledAt(v *time.Time) *BusinessEventDeliveryUpdate {
-	if v != nil {
-		_u.SetSettledAt(*v)
-	}
 	return _u
 }
 
@@ -207,14 +159,6 @@ func (_u *BusinessEventDeliveryUpdate) SetIdentifiedPersonID(id int64) *Business
 	return _u
 }
 
-// SetNillableIdentifiedPersonID sets the "identified_person" edge to the Contact entity by ID if the given value is not nil.
-func (_u *BusinessEventDeliveryUpdate) SetNillableIdentifiedPersonID(id *int64) *BusinessEventDeliveryUpdate {
-	if id != nil {
-		_u = _u.SetIdentifiedPersonID(*id)
-	}
-	return _u
-}
-
 // SetIdentifiedPerson sets the "identified_person" edge to the Contact entity.
 func (_u *BusinessEventDeliveryUpdate) SetIdentifiedPerson(v *Contact) *BusinessEventDeliveryUpdate {
 	return _u.SetIdentifiedPersonID(v.ID)
@@ -223,14 +167,6 @@ func (_u *BusinessEventDeliveryUpdate) SetIdentifiedPerson(v *Contact) *Business
 // SetConflictAcknowledgerID sets the "conflict_acknowledger" edge to the User entity by ID.
 func (_u *BusinessEventDeliveryUpdate) SetConflictAcknowledgerID(id int64) *BusinessEventDeliveryUpdate {
 	_u.mutation.SetConflictAcknowledgerID(id)
-	return _u
-}
-
-// SetNillableConflictAcknowledgerID sets the "conflict_acknowledger" edge to the User entity by ID if the given value is not nil.
-func (_u *BusinessEventDeliveryUpdate) SetNillableConflictAcknowledgerID(id *int64) *BusinessEventDeliveryUpdate {
-	if id != nil {
-		_u = _u.SetConflictAcknowledgerID(*id)
-	}
 	return _u
 }
 
@@ -482,14 +418,6 @@ func (_u *BusinessEventDeliveryUpdateOne) SetNotificationFactsEncrypted(v string
 	return _u
 }
 
-// SetNillableNotificationFactsEncrypted sets the "notification_facts_encrypted" field if the given value is not nil.
-func (_u *BusinessEventDeliveryUpdateOne) SetNillableNotificationFactsEncrypted(v *string) *BusinessEventDeliveryUpdateOne {
-	if v != nil {
-		_u.SetNotificationFactsEncrypted(*v)
-	}
-	return _u
-}
-
 // ClearNotificationFactsEncrypted clears the value of the "notification_facts_encrypted" field.
 func (_u *BusinessEventDeliveryUpdateOne) ClearNotificationFactsEncrypted() *BusinessEventDeliveryUpdateOne {
 	_u.mutation.ClearNotificationFactsEncrypted()
@@ -538,14 +466,6 @@ func (_u *BusinessEventDeliveryUpdateOne) SetIdentifiedContact(v int64) *Busines
 	return _u
 }
 
-// SetNillableIdentifiedContact sets the "identified_contact" field if the given value is not nil.
-func (_u *BusinessEventDeliveryUpdateOne) SetNillableIdentifiedContact(v *int64) *BusinessEventDeliveryUpdateOne {
-	if v != nil {
-		_u.SetIdentifiedContact(*v)
-	}
-	return _u
-}
-
 // ClearIdentifiedContact clears the value of the "identified_contact" field.
 func (_u *BusinessEventDeliveryUpdateOne) ClearIdentifiedContact() *BusinessEventDeliveryUpdateOne {
 	_u.mutation.ClearIdentifiedContact()
@@ -558,25 +478,9 @@ func (_u *BusinessEventDeliveryUpdateOne) SetProcessingState(v businesseventproc
 	return _u
 }
 
-// SetNillableProcessingState sets the "processing_state" field if the given value is not nil.
-func (_u *BusinessEventDeliveryUpdateOne) SetNillableProcessingState(v *businesseventprocessing.State) *BusinessEventDeliveryUpdateOne {
-	if v != nil {
-		_u.SetProcessingState(*v)
-	}
-	return _u
-}
-
 // SetConflictAcknowledgedAt sets the "conflict_acknowledged_at" field.
 func (_u *BusinessEventDeliveryUpdateOne) SetConflictAcknowledgedAt(v time.Time) *BusinessEventDeliveryUpdateOne {
 	_u.mutation.SetConflictAcknowledgedAt(v)
-	return _u
-}
-
-// SetNillableConflictAcknowledgedAt sets the "conflict_acknowledged_at" field if the given value is not nil.
-func (_u *BusinessEventDeliveryUpdateOne) SetNillableConflictAcknowledgedAt(v *time.Time) *BusinessEventDeliveryUpdateOne {
-	if v != nil {
-		_u.SetConflictAcknowledgedAt(*v)
-	}
 	return _u
 }
 
@@ -592,14 +496,6 @@ func (_u *BusinessEventDeliveryUpdateOne) SetConflictAcknowledgedBy(v int64) *Bu
 	return _u
 }
 
-// SetNillableConflictAcknowledgedBy sets the "conflict_acknowledged_by" field if the given value is not nil.
-func (_u *BusinessEventDeliveryUpdateOne) SetNillableConflictAcknowledgedBy(v *int64) *BusinessEventDeliveryUpdateOne {
-	if v != nil {
-		_u.SetConflictAcknowledgedBy(*v)
-	}
-	return _u
-}
-
 // ClearConflictAcknowledgedBy clears the value of the "conflict_acknowledged_by" field.
 func (_u *BusinessEventDeliveryUpdateOne) ClearConflictAcknowledgedBy() *BusinessEventDeliveryUpdateOne {
 	_u.mutation.ClearConflictAcknowledgedBy()
@@ -609,14 +505,6 @@ func (_u *BusinessEventDeliveryUpdateOne) ClearConflictAcknowledgedBy() *Busines
 // SetSettledAt sets the "settled_at" field.
 func (_u *BusinessEventDeliveryUpdateOne) SetSettledAt(v time.Time) *BusinessEventDeliveryUpdateOne {
 	_u.mutation.SetSettledAt(v)
-	return _u
-}
-
-// SetNillableSettledAt sets the "settled_at" field if the given value is not nil.
-func (_u *BusinessEventDeliveryUpdateOne) SetNillableSettledAt(v *time.Time) *BusinessEventDeliveryUpdateOne {
-	if v != nil {
-		_u.SetSettledAt(*v)
-	}
 	return _u
 }
 
@@ -632,14 +520,6 @@ func (_u *BusinessEventDeliveryUpdateOne) SetIdentifiedPersonID(id int64) *Busin
 	return _u
 }
 
-// SetNillableIdentifiedPersonID sets the "identified_person" edge to the Contact entity by ID if the given value is not nil.
-func (_u *BusinessEventDeliveryUpdateOne) SetNillableIdentifiedPersonID(id *int64) *BusinessEventDeliveryUpdateOne {
-	if id != nil {
-		_u = _u.SetIdentifiedPersonID(*id)
-	}
-	return _u
-}
-
 // SetIdentifiedPerson sets the "identified_person" edge to the Contact entity.
 func (_u *BusinessEventDeliveryUpdateOne) SetIdentifiedPerson(v *Contact) *BusinessEventDeliveryUpdateOne {
 	return _u.SetIdentifiedPersonID(v.ID)
@@ -648,14 +528,6 @@ func (_u *BusinessEventDeliveryUpdateOne) SetIdentifiedPerson(v *Contact) *Busin
 // SetConflictAcknowledgerID sets the "conflict_acknowledger" edge to the User entity by ID.
 func (_u *BusinessEventDeliveryUpdateOne) SetConflictAcknowledgerID(id int64) *BusinessEventDeliveryUpdateOne {
 	_u.mutation.SetConflictAcknowledgerID(id)
-	return _u
-}
-
-// SetNillableConflictAcknowledgerID sets the "conflict_acknowledger" edge to the User entity by ID if the given value is not nil.
-func (_u *BusinessEventDeliveryUpdateOne) SetNillableConflictAcknowledgerID(id *int64) *BusinessEventDeliveryUpdateOne {
-	if id != nil {
-		_u = _u.SetConflictAcknowledgerID(*id)
-	}
 	return _u
 }
 

@@ -41,14 +41,6 @@ func (_u *TestSendReceiptUpdate) SetProviderIDDigest(v string) *TestSendReceiptU
 	return _u
 }
 
-// SetNillableProviderIDDigest sets the "provider_id_digest" field if the given value is not nil.
-func (_u *TestSendReceiptUpdate) SetNillableProviderIDDigest(v *string) *TestSendReceiptUpdate {
-	if v != nil {
-		_u.SetProviderIDDigest(*v)
-	}
-	return _u
-}
-
 // ClearProviderIDDigest clears the value of the "provider_id_digest" field.
 func (_u *TestSendReceiptUpdate) ClearProviderIDDigest() *TestSendReceiptUpdate {
 	_u.mutation.ClearProviderIDDigest()
@@ -170,14 +162,6 @@ func (_u *TestSendReceiptUpdateOne) SetUpdatedAt(v time.Time) *TestSendReceiptUp
 // SetProviderIDDigest sets the "provider_id_digest" field.
 func (_u *TestSendReceiptUpdateOne) SetProviderIDDigest(v string) *TestSendReceiptUpdateOne {
 	_u.mutation.SetProviderIDDigest(v)
-	return _u
-}
-
-// SetNillableProviderIDDigest sets the "provider_id_digest" field if the given value is not nil.
-func (_u *TestSendReceiptUpdateOne) SetNillableProviderIDDigest(v *string) *TestSendReceiptUpdateOne {
-	if v != nil {
-		_u.SetProviderIDDigest(*v)
-	}
 	return _u
 }
 

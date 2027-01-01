@@ -53,14 +53,6 @@ func (_u *ConnectionUpdate) SetDiscardedAt(v time.Time) *ConnectionUpdate {
 	return _u
 }
 
-// SetNillableDiscardedAt sets the "discarded_at" field if the given value is not nil.
-func (_u *ConnectionUpdate) SetNillableDiscardedAt(v *time.Time) *ConnectionUpdate {
-	if v != nil {
-		_u.SetDiscardedAt(*v)
-	}
-	return _u
-}
-
 // ClearDiscardedAt clears the value of the "discarded_at" field.
 func (_u *ConnectionUpdate) ClearDiscardedAt() *ConnectionUpdate {
 	_u.mutation.ClearDiscardedAt()
@@ -71,14 +63,6 @@ func (_u *ConnectionUpdate) ClearDiscardedAt() *ConnectionUpdate {
 func (_u *ConnectionUpdate) SetRevision(v int64) *ConnectionUpdate {
 	_u.mutation.ResetRevision()
 	_u.mutation.SetRevision(v)
-	return _u
-}
-
-// SetNillableRevision sets the "revision" field if the given value is not nil.
-func (_u *ConnectionUpdate) SetNillableRevision(v *int64) *ConnectionUpdate {
-	if v != nil {
-		_u.SetRevision(*v)
-	}
 	return _u
 }
 
@@ -94,26 +78,10 @@ func (_u *ConnectionUpdate) SetName(v string) *ConnectionUpdate {
 	return _u
 }
 
-// SetNillableName sets the "name" field if the given value is not nil.
-func (_u *ConnectionUpdate) SetNillableName(v *string) *ConnectionUpdate {
-	if v != nil {
-		_u.SetName(*v)
-	}
-	return _u
-}
-
 // SetSettingsVersion sets the "settings_version" field.
 func (_u *ConnectionUpdate) SetSettingsVersion(v int32) *ConnectionUpdate {
 	_u.mutation.ResetSettingsVersion()
 	_u.mutation.SetSettingsVersion(v)
-	return _u
-}
-
-// SetNillableSettingsVersion sets the "settings_version" field if the given value is not nil.
-func (_u *ConnectionUpdate) SetNillableSettingsVersion(v *int32) *ConnectionUpdate {
-	if v != nil {
-		_u.SetSettingsVersion(*v)
-	}
 	return _u
 }
 
@@ -129,26 +97,10 @@ func (_u *ConnectionUpdate) SetPaused(v bool) *ConnectionUpdate {
 	return _u
 }
 
-// SetNillablePaused sets the "paused" field if the given value is not nil.
-func (_u *ConnectionUpdate) SetNillablePaused(v *bool) *ConnectionUpdate {
-	if v != nil {
-		_u.SetPaused(*v)
-	}
-	return _u
-}
-
 // SetMaxPerSecond sets the "max_per_second" field.
 func (_u *ConnectionUpdate) SetMaxPerSecond(v int) *ConnectionUpdate {
 	_u.mutation.ResetMaxPerSecond()
 	_u.mutation.SetMaxPerSecond(v)
-	return _u
-}
-
-// SetNillableMaxPerSecond sets the "max_per_second" field if the given value is not nil.
-func (_u *ConnectionUpdate) SetNillableMaxPerSecond(v *int) *ConnectionUpdate {
-	if v != nil {
-		_u.SetMaxPerSecond(*v)
-	}
 	return _u
 }
 
@@ -171,14 +123,6 @@ func (_u *ConnectionUpdate) SetMaxPerDay(v int) *ConnectionUpdate {
 	return _u
 }
 
-// SetNillableMaxPerDay sets the "max_per_day" field if the given value is not nil.
-func (_u *ConnectionUpdate) SetNillableMaxPerDay(v *int) *ConnectionUpdate {
-	if v != nil {
-		_u.SetMaxPerDay(*v)
-	}
-	return _u
-}
-
 // AddMaxPerDay adds value to the "max_per_day" field.
 func (_u *ConnectionUpdate) AddMaxPerDay(v int) *ConnectionUpdate {
 	_u.mutation.AddMaxPerDay(v)
@@ -197,14 +141,6 @@ func (_u *ConnectionUpdate) SetWonDealsCountedSince(v time.Time) *ConnectionUpda
 	return _u
 }
 
-// SetNillableWonDealsCountedSince sets the "won_deals_counted_since" field if the given value is not nil.
-func (_u *ConnectionUpdate) SetNillableWonDealsCountedSince(v *time.Time) *ConnectionUpdate {
-	if v != nil {
-		_u.SetWonDealsCountedSince(*v)
-	}
-	return _u
-}
-
 // ClearWonDealsCountedSince clears the value of the "won_deals_counted_since" field.
 func (_u *ConnectionUpdate) ClearWonDealsCountedSince() *ConnectionUpdate {
 	_u.mutation.ClearWonDealsCountedSince()
@@ -214,14 +150,6 @@ func (_u *ConnectionUpdate) ClearWonDealsCountedSince() *ConnectionUpdate {
 // SetSubscribersVouchedSince sets the "subscribers_vouched_since" field.
 func (_u *ConnectionUpdate) SetSubscribersVouchedSince(v time.Time) *ConnectionUpdate {
 	_u.mutation.SetSubscribersVouchedSince(v)
-	return _u
-}
-
-// SetNillableSubscribersVouchedSince sets the "subscribers_vouched_since" field if the given value is not nil.
-func (_u *ConnectionUpdate) SetNillableSubscribersVouchedSince(v *time.Time) *ConnectionUpdate {
-	if v != nil {
-		_u.SetSubscribersVouchedSince(*v)
-	}
 	return _u
 }
 
@@ -237,14 +165,6 @@ func (_u *ConnectionUpdate) SetReceptionKey(v string) *ConnectionUpdate {
 	return _u
 }
 
-// SetNillableReceptionKey sets the "reception_key" field if the given value is not nil.
-func (_u *ConnectionUpdate) SetNillableReceptionKey(v *string) *ConnectionUpdate {
-	if v != nil {
-		_u.SetReceptionKey(*v)
-	}
-	return _u
-}
-
 // ClearReceptionKey clears the value of the "reception_key" field.
 func (_u *ConnectionUpdate) ClearReceptionKey() *ConnectionUpdate {
 	_u.mutation.ClearReceptionKey()
@@ -257,14 +177,6 @@ func (_u *ConnectionUpdate) SetReceptionVerificationEncrypted(v string) *Connect
 	return _u
 }
 
-// SetNillableReceptionVerificationEncrypted sets the "reception_verification_encrypted" field if the given value is not nil.
-func (_u *ConnectionUpdate) SetNillableReceptionVerificationEncrypted(v *string) *ConnectionUpdate {
-	if v != nil {
-		_u.SetReceptionVerificationEncrypted(*v)
-	}
-	return _u
-}
-
 // ClearReceptionVerificationEncrypted clears the value of the "reception_verification_encrypted" field.
 func (_u *ConnectionUpdate) ClearReceptionVerificationEncrypted() *ConnectionUpdate {
 	_u.mutation.ClearReceptionVerificationEncrypted()
@@ -274,14 +186,6 @@ func (_u *ConnectionUpdate) ClearReceptionVerificationEncrypted() *ConnectionUpd
 // SetAuthorizationEncrypted sets the "authorization_encrypted" field.
 func (_u *ConnectionUpdate) SetAuthorizationEncrypted(v string) *ConnectionUpdate {
 	_u.mutation.SetAuthorizationEncrypted(v)
-	return _u
-}
-
-// SetNillableAuthorizationEncrypted sets the "authorization_encrypted" field if the given value is not nil.
-func (_u *ConnectionUpdate) SetNillableAuthorizationEncrypted(v *string) *ConnectionUpdate {
-	if v != nil {
-		_u.SetAuthorizationEncrypted(*v)
-	}
 	return _u
 }
 
@@ -318,14 +222,6 @@ func (_u *ConnectionUpdate) AddIntegrations(v ...*Integration) *ConnectionUpdate
 // SetLimiterID sets the "limiter" edge to the ConnectionLimiter entity by ID.
 func (_u *ConnectionUpdate) SetLimiterID(id int64) *ConnectionUpdate {
 	_u.mutation.SetLimiterID(id)
-	return _u
-}
-
-// SetNillableLimiterID sets the "limiter" edge to the ConnectionLimiter entity by ID if the given value is not nil.
-func (_u *ConnectionUpdate) SetNillableLimiterID(id *int64) *ConnectionUpdate {
-	if id != nil {
-		_u = _u.SetLimiterID(*id)
-	}
 	return _u
 }
 
@@ -400,14 +296,6 @@ func (_u *ConnectionUpdate) SetWarehouseFeedID(id int64) *ConnectionUpdate {
 	return _u
 }
 
-// SetNillableWarehouseFeedID sets the "warehouse_feed" edge to the WarehouseFeed entity by ID if the given value is not nil.
-func (_u *ConnectionUpdate) SetNillableWarehouseFeedID(id *int64) *ConnectionUpdate {
-	if id != nil {
-		_u = _u.SetWarehouseFeedID(*id)
-	}
-	return _u
-}
-
 // SetWarehouseFeed sets the "warehouse_feed" edge to the WarehouseFeed entity.
 func (_u *ConnectionUpdate) SetWarehouseFeed(v *WarehouseFeed) *ConnectionUpdate {
 	return _u.SetWarehouseFeedID(v.ID)
@@ -434,14 +322,6 @@ func (_u *ConnectionUpdate) SetAdSpendReadingID(id int64) *ConnectionUpdate {
 	return _u
 }
 
-// SetNillableAdSpendReadingID sets the "ad_spend_reading" edge to the AdSpendReading entity by ID if the given value is not nil.
-func (_u *ConnectionUpdate) SetNillableAdSpendReadingID(id *int64) *ConnectionUpdate {
-	if id != nil {
-		_u = _u.SetAdSpendReadingID(*id)
-	}
-	return _u
-}
-
 // SetAdSpendReading sets the "ad_spend_reading" edge to the AdSpendReading entity.
 func (_u *ConnectionUpdate) SetAdSpendReading(v *AdSpendReading) *ConnectionUpdate {
 	return _u.SetAdSpendReadingID(v.ID)
@@ -453,14 +333,6 @@ func (_u *ConnectionUpdate) SetProviderStateID(id int64) *ConnectionUpdate {
 	return _u
 }
 
-// SetNillableProviderStateID sets the "provider_state" edge to the ConnectionProviderState entity by ID if the given value is not nil.
-func (_u *ConnectionUpdate) SetNillableProviderStateID(id *int64) *ConnectionUpdate {
-	if id != nil {
-		_u = _u.SetProviderStateID(*id)
-	}
-	return _u
-}
-
 // SetProviderState sets the "provider_state" edge to the ConnectionProviderState entity.
 func (_u *ConnectionUpdate) SetProviderState(v *ConnectionProviderState) *ConnectionUpdate {
 	return _u.SetProviderStateID(v.ID)
@@ -469,14 +341,6 @@ func (_u *ConnectionUpdate) SetProviderState(v *ConnectionProviderState) *Connec
 // SetSystemStateID sets the "system_state" edge to the ConnectionSystemState entity by ID.
 func (_u *ConnectionUpdate) SetSystemStateID(id int64) *ConnectionUpdate {
 	_u.mutation.SetSystemStateID(id)
-	return _u
-}
-
-// SetNillableSystemStateID sets the "system_state" edge to the ConnectionSystemState entity by ID if the given value is not nil.
-func (_u *ConnectionUpdate) SetNillableSystemStateID(id *int64) *ConnectionUpdate {
-	if id != nil {
-		_u = _u.SetSystemStateID(*id)
-	}
 	return _u
 }
 
@@ -1326,14 +1190,6 @@ func (_u *ConnectionUpdateOne) SetDiscardedAt(v time.Time) *ConnectionUpdateOne 
 	return _u
 }
 
-// SetNillableDiscardedAt sets the "discarded_at" field if the given value is not nil.
-func (_u *ConnectionUpdateOne) SetNillableDiscardedAt(v *time.Time) *ConnectionUpdateOne {
-	if v != nil {
-		_u.SetDiscardedAt(*v)
-	}
-	return _u
-}
-
 // ClearDiscardedAt clears the value of the "discarded_at" field.
 func (_u *ConnectionUpdateOne) ClearDiscardedAt() *ConnectionUpdateOne {
 	_u.mutation.ClearDiscardedAt()
@@ -1344,14 +1200,6 @@ func (_u *ConnectionUpdateOne) ClearDiscardedAt() *ConnectionUpdateOne {
 func (_u *ConnectionUpdateOne) SetRevision(v int64) *ConnectionUpdateOne {
 	_u.mutation.ResetRevision()
 	_u.mutation.SetRevision(v)
-	return _u
-}
-
-// SetNillableRevision sets the "revision" field if the given value is not nil.
-func (_u *ConnectionUpdateOne) SetNillableRevision(v *int64) *ConnectionUpdateOne {
-	if v != nil {
-		_u.SetRevision(*v)
-	}
 	return _u
 }
 
@@ -1367,26 +1215,10 @@ func (_u *ConnectionUpdateOne) SetName(v string) *ConnectionUpdateOne {
 	return _u
 }
 
-// SetNillableName sets the "name" field if the given value is not nil.
-func (_u *ConnectionUpdateOne) SetNillableName(v *string) *ConnectionUpdateOne {
-	if v != nil {
-		_u.SetName(*v)
-	}
-	return _u
-}
-
 // SetSettingsVersion sets the "settings_version" field.
 func (_u *ConnectionUpdateOne) SetSettingsVersion(v int32) *ConnectionUpdateOne {
 	_u.mutation.ResetSettingsVersion()
 	_u.mutation.SetSettingsVersion(v)
-	return _u
-}
-
-// SetNillableSettingsVersion sets the "settings_version" field if the given value is not nil.
-func (_u *ConnectionUpdateOne) SetNillableSettingsVersion(v *int32) *ConnectionUpdateOne {
-	if v != nil {
-		_u.SetSettingsVersion(*v)
-	}
 	return _u
 }
 
@@ -1402,26 +1234,10 @@ func (_u *ConnectionUpdateOne) SetPaused(v bool) *ConnectionUpdateOne {
 	return _u
 }
 
-// SetNillablePaused sets the "paused" field if the given value is not nil.
-func (_u *ConnectionUpdateOne) SetNillablePaused(v *bool) *ConnectionUpdateOne {
-	if v != nil {
-		_u.SetPaused(*v)
-	}
-	return _u
-}
-
 // SetMaxPerSecond sets the "max_per_second" field.
 func (_u *ConnectionUpdateOne) SetMaxPerSecond(v int) *ConnectionUpdateOne {
 	_u.mutation.ResetMaxPerSecond()
 	_u.mutation.SetMaxPerSecond(v)
-	return _u
-}
-
-// SetNillableMaxPerSecond sets the "max_per_second" field if the given value is not nil.
-func (_u *ConnectionUpdateOne) SetNillableMaxPerSecond(v *int) *ConnectionUpdateOne {
-	if v != nil {
-		_u.SetMaxPerSecond(*v)
-	}
 	return _u
 }
 
@@ -1444,14 +1260,6 @@ func (_u *ConnectionUpdateOne) SetMaxPerDay(v int) *ConnectionUpdateOne {
 	return _u
 }
 
-// SetNillableMaxPerDay sets the "max_per_day" field if the given value is not nil.
-func (_u *ConnectionUpdateOne) SetNillableMaxPerDay(v *int) *ConnectionUpdateOne {
-	if v != nil {
-		_u.SetMaxPerDay(*v)
-	}
-	return _u
-}
-
 // AddMaxPerDay adds value to the "max_per_day" field.
 func (_u *ConnectionUpdateOne) AddMaxPerDay(v int) *ConnectionUpdateOne {
 	_u.mutation.AddMaxPerDay(v)
@@ -1470,14 +1278,6 @@ func (_u *ConnectionUpdateOne) SetWonDealsCountedSince(v time.Time) *ConnectionU
 	return _u
 }
 
-// SetNillableWonDealsCountedSince sets the "won_deals_counted_since" field if the given value is not nil.
-func (_u *ConnectionUpdateOne) SetNillableWonDealsCountedSince(v *time.Time) *ConnectionUpdateOne {
-	if v != nil {
-		_u.SetWonDealsCountedSince(*v)
-	}
-	return _u
-}
-
 // ClearWonDealsCountedSince clears the value of the "won_deals_counted_since" field.
 func (_u *ConnectionUpdateOne) ClearWonDealsCountedSince() *ConnectionUpdateOne {
 	_u.mutation.ClearWonDealsCountedSince()
@@ -1487,14 +1287,6 @@ func (_u *ConnectionUpdateOne) ClearWonDealsCountedSince() *ConnectionUpdateOne 
 // SetSubscribersVouchedSince sets the "subscribers_vouched_since" field.
 func (_u *ConnectionUpdateOne) SetSubscribersVouchedSince(v time.Time) *ConnectionUpdateOne {
 	_u.mutation.SetSubscribersVouchedSince(v)
-	return _u
-}
-
-// SetNillableSubscribersVouchedSince sets the "subscribers_vouched_since" field if the given value is not nil.
-func (_u *ConnectionUpdateOne) SetNillableSubscribersVouchedSince(v *time.Time) *ConnectionUpdateOne {
-	if v != nil {
-		_u.SetSubscribersVouchedSince(*v)
-	}
 	return _u
 }
 
@@ -1510,14 +1302,6 @@ func (_u *ConnectionUpdateOne) SetReceptionKey(v string) *ConnectionUpdateOne {
 	return _u
 }
 
-// SetNillableReceptionKey sets the "reception_key" field if the given value is not nil.
-func (_u *ConnectionUpdateOne) SetNillableReceptionKey(v *string) *ConnectionUpdateOne {
-	if v != nil {
-		_u.SetReceptionKey(*v)
-	}
-	return _u
-}
-
 // ClearReceptionKey clears the value of the "reception_key" field.
 func (_u *ConnectionUpdateOne) ClearReceptionKey() *ConnectionUpdateOne {
 	_u.mutation.ClearReceptionKey()
@@ -1530,14 +1314,6 @@ func (_u *ConnectionUpdateOne) SetReceptionVerificationEncrypted(v string) *Conn
 	return _u
 }
 
-// SetNillableReceptionVerificationEncrypted sets the "reception_verification_encrypted" field if the given value is not nil.
-func (_u *ConnectionUpdateOne) SetNillableReceptionVerificationEncrypted(v *string) *ConnectionUpdateOne {
-	if v != nil {
-		_u.SetReceptionVerificationEncrypted(*v)
-	}
-	return _u
-}
-
 // ClearReceptionVerificationEncrypted clears the value of the "reception_verification_encrypted" field.
 func (_u *ConnectionUpdateOne) ClearReceptionVerificationEncrypted() *ConnectionUpdateOne {
 	_u.mutation.ClearReceptionVerificationEncrypted()
@@ -1547,14 +1323,6 @@ func (_u *ConnectionUpdateOne) ClearReceptionVerificationEncrypted() *Connection
 // SetAuthorizationEncrypted sets the "authorization_encrypted" field.
 func (_u *ConnectionUpdateOne) SetAuthorizationEncrypted(v string) *ConnectionUpdateOne {
 	_u.mutation.SetAuthorizationEncrypted(v)
-	return _u
-}
-
-// SetNillableAuthorizationEncrypted sets the "authorization_encrypted" field if the given value is not nil.
-func (_u *ConnectionUpdateOne) SetNillableAuthorizationEncrypted(v *string) *ConnectionUpdateOne {
-	if v != nil {
-		_u.SetAuthorizationEncrypted(*v)
-	}
 	return _u
 }
 
@@ -1591,14 +1359,6 @@ func (_u *ConnectionUpdateOne) AddIntegrations(v ...*Integration) *ConnectionUpd
 // SetLimiterID sets the "limiter" edge to the ConnectionLimiter entity by ID.
 func (_u *ConnectionUpdateOne) SetLimiterID(id int64) *ConnectionUpdateOne {
 	_u.mutation.SetLimiterID(id)
-	return _u
-}
-
-// SetNillableLimiterID sets the "limiter" edge to the ConnectionLimiter entity by ID if the given value is not nil.
-func (_u *ConnectionUpdateOne) SetNillableLimiterID(id *int64) *ConnectionUpdateOne {
-	if id != nil {
-		_u = _u.SetLimiterID(*id)
-	}
 	return _u
 }
 
@@ -1673,14 +1433,6 @@ func (_u *ConnectionUpdateOne) SetWarehouseFeedID(id int64) *ConnectionUpdateOne
 	return _u
 }
 
-// SetNillableWarehouseFeedID sets the "warehouse_feed" edge to the WarehouseFeed entity by ID if the given value is not nil.
-func (_u *ConnectionUpdateOne) SetNillableWarehouseFeedID(id *int64) *ConnectionUpdateOne {
-	if id != nil {
-		_u = _u.SetWarehouseFeedID(*id)
-	}
-	return _u
-}
-
 // SetWarehouseFeed sets the "warehouse_feed" edge to the WarehouseFeed entity.
 func (_u *ConnectionUpdateOne) SetWarehouseFeed(v *WarehouseFeed) *ConnectionUpdateOne {
 	return _u.SetWarehouseFeedID(v.ID)
@@ -1707,14 +1459,6 @@ func (_u *ConnectionUpdateOne) SetAdSpendReadingID(id int64) *ConnectionUpdateOn
 	return _u
 }
 
-// SetNillableAdSpendReadingID sets the "ad_spend_reading" edge to the AdSpendReading entity by ID if the given value is not nil.
-func (_u *ConnectionUpdateOne) SetNillableAdSpendReadingID(id *int64) *ConnectionUpdateOne {
-	if id != nil {
-		_u = _u.SetAdSpendReadingID(*id)
-	}
-	return _u
-}
-
 // SetAdSpendReading sets the "ad_spend_reading" edge to the AdSpendReading entity.
 func (_u *ConnectionUpdateOne) SetAdSpendReading(v *AdSpendReading) *ConnectionUpdateOne {
 	return _u.SetAdSpendReadingID(v.ID)
@@ -1726,14 +1470,6 @@ func (_u *ConnectionUpdateOne) SetProviderStateID(id int64) *ConnectionUpdateOne
 	return _u
 }
 
-// SetNillableProviderStateID sets the "provider_state" edge to the ConnectionProviderState entity by ID if the given value is not nil.
-func (_u *ConnectionUpdateOne) SetNillableProviderStateID(id *int64) *ConnectionUpdateOne {
-	if id != nil {
-		_u = _u.SetProviderStateID(*id)
-	}
-	return _u
-}
-
 // SetProviderState sets the "provider_state" edge to the ConnectionProviderState entity.
 func (_u *ConnectionUpdateOne) SetProviderState(v *ConnectionProviderState) *ConnectionUpdateOne {
 	return _u.SetProviderStateID(v.ID)
@@ -1742,14 +1478,6 @@ func (_u *ConnectionUpdateOne) SetProviderState(v *ConnectionProviderState) *Con
 // SetSystemStateID sets the "system_state" edge to the ConnectionSystemState entity by ID.
 func (_u *ConnectionUpdateOne) SetSystemStateID(id int64) *ConnectionUpdateOne {
 	_u.mutation.SetSystemStateID(id)
-	return _u
-}
-
-// SetNillableSystemStateID sets the "system_state" edge to the ConnectionSystemState entity by ID if the given value is not nil.
-func (_u *ConnectionUpdateOne) SetNillableSystemStateID(id *int64) *ConnectionUpdateOne {
-	if id != nil {
-		_u = _u.SetSystemStateID(*id)
-	}
 	return _u
 }
 

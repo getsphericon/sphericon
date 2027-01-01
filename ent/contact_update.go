@@ -55,14 +55,6 @@ func (_u *ContactUpdate) SetWrittenXid(v uint64) *ContactUpdate {
 	return _u
 }
 
-// SetNillableWrittenXid sets the "written_xid" field if the given value is not nil.
-func (_u *ContactUpdate) SetNillableWrittenXid(v *uint64) *ContactUpdate {
-	if v != nil {
-		_u.SetWrittenXid(*v)
-	}
-	return _u
-}
-
 // AddWrittenXid adds value to the "written_xid" field.
 func (_u *ContactUpdate) AddWrittenXid(v int64) *ContactUpdate {
 	_u.mutation.AddWrittenXid(v)
@@ -73,14 +65,6 @@ func (_u *ContactUpdate) AddWrittenXid(v int64) *ContactUpdate {
 func (_u *ContactUpdate) SetRevision(v int64) *ContactUpdate {
 	_u.mutation.ResetRevision()
 	_u.mutation.SetRevision(v)
-	return _u
-}
-
-// SetNillableRevision sets the "revision" field if the given value is not nil.
-func (_u *ContactUpdate) SetNillableRevision(v *int64) *ContactUpdate {
-	if v != nil {
-		_u.SetRevision(*v)
-	}
 	return _u
 }
 
@@ -96,14 +80,6 @@ func (_u *ContactUpdate) SetSubjectID(v string) *ContactUpdate {
 	return _u
 }
 
-// SetNillableSubjectID sets the "subject_id" field if the given value is not nil.
-func (_u *ContactUpdate) SetNillableSubjectID(v *string) *ContactUpdate {
-	if v != nil {
-		_u.SetSubjectID(*v)
-	}
-	return _u
-}
-
 // ClearSubjectID clears the value of the "subject_id" field.
 func (_u *ContactUpdate) ClearSubjectID() *ContactUpdate {
 	_u.mutation.ClearSubjectID()
@@ -113,14 +89,6 @@ func (_u *ContactUpdate) ClearSubjectID() *ContactUpdate {
 // SetUserID sets the "user_id" field.
 func (_u *ContactUpdate) SetUserID(v int64) *ContactUpdate {
 	_u.mutation.SetUserID(v)
-	return _u
-}
-
-// SetNillableUserID sets the "user_id" field if the given value is not nil.
-func (_u *ContactUpdate) SetNillableUserID(v *int64) *ContactUpdate {
-	if v != nil {
-		_u.SetUserID(*v)
-	}
 	return _u
 }
 
@@ -136,14 +104,6 @@ func (_u *ContactUpdate) SetUserConsentAppliedAt(v time.Time) *ContactUpdate {
 	return _u
 }
 
-// SetNillableUserConsentAppliedAt sets the "user_consent_applied_at" field if the given value is not nil.
-func (_u *ContactUpdate) SetNillableUserConsentAppliedAt(v *time.Time) *ContactUpdate {
-	if v != nil {
-		_u.SetUserConsentAppliedAt(*v)
-	}
-	return _u
-}
-
 // ClearUserConsentAppliedAt clears the value of the "user_consent_applied_at" field.
 func (_u *ContactUpdate) ClearUserConsentAppliedAt() *ContactUpdate {
 	_u.mutation.ClearUserConsentAppliedAt()
@@ -153,14 +113,6 @@ func (_u *ContactUpdate) ClearUserConsentAppliedAt() *ContactUpdate {
 // SetEmail sets the "email" field.
 func (_u *ContactUpdate) SetEmail(v emailaddress.Address) *ContactUpdate {
 	_u.mutation.SetEmail(v)
-	return _u
-}
-
-// SetNillableEmail sets the "email" field if the given value is not nil.
-func (_u *ContactUpdate) SetNillableEmail(v *emailaddress.Address) *ContactUpdate {
-	if v != nil {
-		_u.SetEmail(*v)
-	}
 	return _u
 }
 
@@ -176,14 +128,6 @@ func (_u *ContactUpdate) SetEmailVerifiedAt(v time.Time) *ContactUpdate {
 	return _u
 }
 
-// SetNillableEmailVerifiedAt sets the "email_verified_at" field if the given value is not nil.
-func (_u *ContactUpdate) SetNillableEmailVerifiedAt(v *time.Time) *ContactUpdate {
-	if v != nil {
-		_u.SetEmailVerifiedAt(*v)
-	}
-	return _u
-}
-
 // ClearEmailVerifiedAt clears the value of the "email_verified_at" field.
 func (_u *ContactUpdate) ClearEmailVerifiedAt() *ContactUpdate {
 	_u.mutation.ClearEmailVerifiedAt()
@@ -193,14 +137,6 @@ func (_u *ContactUpdate) ClearEmailVerifiedAt() *ContactUpdate {
 // SetEmailVerifiedVia sets the "email_verified_via" field.
 func (_u *ContactUpdate) SetEmailVerifiedVia(v emailverifiedvia.Via) *ContactUpdate {
 	_u.mutation.SetEmailVerifiedVia(v)
-	return _u
-}
-
-// SetNillableEmailVerifiedVia sets the "email_verified_via" field if the given value is not nil.
-func (_u *ContactUpdate) SetNillableEmailVerifiedVia(v *emailverifiedvia.Via) *ContactUpdate {
-	if v != nil {
-		_u.SetEmailVerifiedVia(*v)
-	}
 	return _u
 }
 
@@ -216,25 +152,9 @@ func (_u *ContactUpdate) SetEmailVerifiedCaptured(v bool) *ContactUpdate {
 	return _u
 }
 
-// SetNillableEmailVerifiedCaptured sets the "email_verified_captured" field if the given value is not nil.
-func (_u *ContactUpdate) SetNillableEmailVerifiedCaptured(v *bool) *ContactUpdate {
-	if v != nil {
-		_u.SetEmailVerifiedCaptured(*v)
-	}
-	return _u
-}
-
 // SetEmailVerifiedConnectionID sets the "email_verified_connection_id" field.
 func (_u *ContactUpdate) SetEmailVerifiedConnectionID(v int64) *ContactUpdate {
 	_u.mutation.SetEmailVerifiedConnectionID(v)
-	return _u
-}
-
-// SetNillableEmailVerifiedConnectionID sets the "email_verified_connection_id" field if the given value is not nil.
-func (_u *ContactUpdate) SetNillableEmailVerifiedConnectionID(v *int64) *ContactUpdate {
-	if v != nil {
-		_u.SetEmailVerifiedConnectionID(*v)
-	}
 	return _u
 }
 
@@ -250,14 +170,6 @@ func (_u *ContactUpdate) SetPhone(v string) *ContactUpdate {
 	return _u
 }
 
-// SetNillablePhone sets the "phone" field if the given value is not nil.
-func (_u *ContactUpdate) SetNillablePhone(v *string) *ContactUpdate {
-	if v != nil {
-		_u.SetPhone(*v)
-	}
-	return _u
-}
-
 // ClearPhone clears the value of the "phone" field.
 func (_u *ContactUpdate) ClearPhone() *ContactUpdate {
 	_u.mutation.ClearPhone()
@@ -267,14 +179,6 @@ func (_u *ContactUpdate) ClearPhone() *ContactUpdate {
 // SetFirstName sets the "first_name" field.
 func (_u *ContactUpdate) SetFirstName(v string) *ContactUpdate {
 	_u.mutation.SetFirstName(v)
-	return _u
-}
-
-// SetNillableFirstName sets the "first_name" field if the given value is not nil.
-func (_u *ContactUpdate) SetNillableFirstName(v *string) *ContactUpdate {
-	if v != nil {
-		_u.SetFirstName(*v)
-	}
 	return _u
 }
 
@@ -290,14 +194,6 @@ func (_u *ContactUpdate) SetLastName(v string) *ContactUpdate {
 	return _u
 }
 
-// SetNillableLastName sets the "last_name" field if the given value is not nil.
-func (_u *ContactUpdate) SetNillableLastName(v *string) *ContactUpdate {
-	if v != nil {
-		_u.SetLastName(*v)
-	}
-	return _u
-}
-
 // ClearLastName clears the value of the "last_name" field.
 func (_u *ContactUpdate) ClearLastName() *ContactUpdate {
 	_u.mutation.ClearLastName()
@@ -307,14 +203,6 @@ func (_u *ContactUpdate) ClearLastName() *ContactUpdate {
 // SetTimeZone sets the "time_zone" field.
 func (_u *ContactUpdate) SetTimeZone(v string) *ContactUpdate {
 	_u.mutation.SetTimeZone(v)
-	return _u
-}
-
-// SetNillableTimeZone sets the "time_zone" field if the given value is not nil.
-func (_u *ContactUpdate) SetNillableTimeZone(v *string) *ContactUpdate {
-	if v != nil {
-		_u.SetTimeZone(*v)
-	}
 	return _u
 }
 
@@ -330,14 +218,6 @@ func (_u *ContactUpdate) SetCountry(v string) *ContactUpdate {
 	return _u
 }
 
-// SetNillableCountry sets the "country" field if the given value is not nil.
-func (_u *ContactUpdate) SetNillableCountry(v *string) *ContactUpdate {
-	if v != nil {
-		_u.SetCountry(*v)
-	}
-	return _u
-}
-
 // ClearCountry clears the value of the "country" field.
 func (_u *ContactUpdate) ClearCountry() *ContactUpdate {
 	_u.mutation.ClearCountry()
@@ -347,14 +227,6 @@ func (_u *ContactUpdate) ClearCountry() *ContactUpdate {
 // SetLocale sets the "locale" field.
 func (_u *ContactUpdate) SetLocale(v string) *ContactUpdate {
 	_u.mutation.SetLocale(v)
-	return _u
-}
-
-// SetNillableLocale sets the "locale" field if the given value is not nil.
-func (_u *ContactUpdate) SetNillableLocale(v *string) *ContactUpdate {
-	if v != nil {
-		_u.SetLocale(*v)
-	}
 	return _u
 }
 
@@ -370,14 +242,6 @@ func (_u *ContactUpdate) SetBirthday(v time.Time) *ContactUpdate {
 	return _u
 }
 
-// SetNillableBirthday sets the "birthday" field if the given value is not nil.
-func (_u *ContactUpdate) SetNillableBirthday(v *time.Time) *ContactUpdate {
-	if v != nil {
-		_u.SetBirthday(*v)
-	}
-	return _u
-}
-
 // ClearBirthday clears the value of the "birthday" field.
 func (_u *ContactUpdate) ClearBirthday() *ContactUpdate {
 	_u.mutation.ClearBirthday()
@@ -390,14 +254,6 @@ func (_u *ContactUpdate) SetCity(v string) *ContactUpdate {
 	return _u
 }
 
-// SetNillableCity sets the "city" field if the given value is not nil.
-func (_u *ContactUpdate) SetNillableCity(v *string) *ContactUpdate {
-	if v != nil {
-		_u.SetCity(*v)
-	}
-	return _u
-}
-
 // ClearCity clears the value of the "city" field.
 func (_u *ContactUpdate) ClearCity() *ContactUpdate {
 	_u.mutation.ClearCity()
@@ -407,14 +263,6 @@ func (_u *ContactUpdate) ClearCity() *ContactUpdate {
 // SetAvatar sets the "avatar" field.
 func (_u *ContactUpdate) SetAvatar(v string) *ContactUpdate {
 	_u.mutation.SetAvatar(v)
-	return _u
-}
-
-// SetNillableAvatar sets the "avatar" field if the given value is not nil.
-func (_u *ContactUpdate) SetNillableAvatar(v *string) *ContactUpdate {
-	if v != nil {
-		_u.SetAvatar(*v)
-	}
 	return _u
 }
 
@@ -1384,14 +1232,6 @@ func (_u *ContactUpdateOne) SetWrittenXid(v uint64) *ContactUpdateOne {
 	return _u
 }
 
-// SetNillableWrittenXid sets the "written_xid" field if the given value is not nil.
-func (_u *ContactUpdateOne) SetNillableWrittenXid(v *uint64) *ContactUpdateOne {
-	if v != nil {
-		_u.SetWrittenXid(*v)
-	}
-	return _u
-}
-
 // AddWrittenXid adds value to the "written_xid" field.
 func (_u *ContactUpdateOne) AddWrittenXid(v int64) *ContactUpdateOne {
 	_u.mutation.AddWrittenXid(v)
@@ -1402,14 +1242,6 @@ func (_u *ContactUpdateOne) AddWrittenXid(v int64) *ContactUpdateOne {
 func (_u *ContactUpdateOne) SetRevision(v int64) *ContactUpdateOne {
 	_u.mutation.ResetRevision()
 	_u.mutation.SetRevision(v)
-	return _u
-}
-
-// SetNillableRevision sets the "revision" field if the given value is not nil.
-func (_u *ContactUpdateOne) SetNillableRevision(v *int64) *ContactUpdateOne {
-	if v != nil {
-		_u.SetRevision(*v)
-	}
 	return _u
 }
 
@@ -1425,14 +1257,6 @@ func (_u *ContactUpdateOne) SetSubjectID(v string) *ContactUpdateOne {
 	return _u
 }
 
-// SetNillableSubjectID sets the "subject_id" field if the given value is not nil.
-func (_u *ContactUpdateOne) SetNillableSubjectID(v *string) *ContactUpdateOne {
-	if v != nil {
-		_u.SetSubjectID(*v)
-	}
-	return _u
-}
-
 // ClearSubjectID clears the value of the "subject_id" field.
 func (_u *ContactUpdateOne) ClearSubjectID() *ContactUpdateOne {
 	_u.mutation.ClearSubjectID()
@@ -1442,14 +1266,6 @@ func (_u *ContactUpdateOne) ClearSubjectID() *ContactUpdateOne {
 // SetUserID sets the "user_id" field.
 func (_u *ContactUpdateOne) SetUserID(v int64) *ContactUpdateOne {
 	_u.mutation.SetUserID(v)
-	return _u
-}
-
-// SetNillableUserID sets the "user_id" field if the given value is not nil.
-func (_u *ContactUpdateOne) SetNillableUserID(v *int64) *ContactUpdateOne {
-	if v != nil {
-		_u.SetUserID(*v)
-	}
 	return _u
 }
 
@@ -1465,14 +1281,6 @@ func (_u *ContactUpdateOne) SetUserConsentAppliedAt(v time.Time) *ContactUpdateO
 	return _u
 }
 
-// SetNillableUserConsentAppliedAt sets the "user_consent_applied_at" field if the given value is not nil.
-func (_u *ContactUpdateOne) SetNillableUserConsentAppliedAt(v *time.Time) *ContactUpdateOne {
-	if v != nil {
-		_u.SetUserConsentAppliedAt(*v)
-	}
-	return _u
-}
-
 // ClearUserConsentAppliedAt clears the value of the "user_consent_applied_at" field.
 func (_u *ContactUpdateOne) ClearUserConsentAppliedAt() *ContactUpdateOne {
 	_u.mutation.ClearUserConsentAppliedAt()
@@ -1482,14 +1290,6 @@ func (_u *ContactUpdateOne) ClearUserConsentAppliedAt() *ContactUpdateOne {
 // SetEmail sets the "email" field.
 func (_u *ContactUpdateOne) SetEmail(v emailaddress.Address) *ContactUpdateOne {
 	_u.mutation.SetEmail(v)
-	return _u
-}
-
-// SetNillableEmail sets the "email" field if the given value is not nil.
-func (_u *ContactUpdateOne) SetNillableEmail(v *emailaddress.Address) *ContactUpdateOne {
-	if v != nil {
-		_u.SetEmail(*v)
-	}
 	return _u
 }
 
@@ -1505,14 +1305,6 @@ func (_u *ContactUpdateOne) SetEmailVerifiedAt(v time.Time) *ContactUpdateOne {
 	return _u
 }
 
-// SetNillableEmailVerifiedAt sets the "email_verified_at" field if the given value is not nil.
-func (_u *ContactUpdateOne) SetNillableEmailVerifiedAt(v *time.Time) *ContactUpdateOne {
-	if v != nil {
-		_u.SetEmailVerifiedAt(*v)
-	}
-	return _u
-}
-
 // ClearEmailVerifiedAt clears the value of the "email_verified_at" field.
 func (_u *ContactUpdateOne) ClearEmailVerifiedAt() *ContactUpdateOne {
 	_u.mutation.ClearEmailVerifiedAt()
@@ -1522,14 +1314,6 @@ func (_u *ContactUpdateOne) ClearEmailVerifiedAt() *ContactUpdateOne {
 // SetEmailVerifiedVia sets the "email_verified_via" field.
 func (_u *ContactUpdateOne) SetEmailVerifiedVia(v emailverifiedvia.Via) *ContactUpdateOne {
 	_u.mutation.SetEmailVerifiedVia(v)
-	return _u
-}
-
-// SetNillableEmailVerifiedVia sets the "email_verified_via" field if the given value is not nil.
-func (_u *ContactUpdateOne) SetNillableEmailVerifiedVia(v *emailverifiedvia.Via) *ContactUpdateOne {
-	if v != nil {
-		_u.SetEmailVerifiedVia(*v)
-	}
 	return _u
 }
 
@@ -1545,25 +1329,9 @@ func (_u *ContactUpdateOne) SetEmailVerifiedCaptured(v bool) *ContactUpdateOne {
 	return _u
 }
 
-// SetNillableEmailVerifiedCaptured sets the "email_verified_captured" field if the given value is not nil.
-func (_u *ContactUpdateOne) SetNillableEmailVerifiedCaptured(v *bool) *ContactUpdateOne {
-	if v != nil {
-		_u.SetEmailVerifiedCaptured(*v)
-	}
-	return _u
-}
-
 // SetEmailVerifiedConnectionID sets the "email_verified_connection_id" field.
 func (_u *ContactUpdateOne) SetEmailVerifiedConnectionID(v int64) *ContactUpdateOne {
 	_u.mutation.SetEmailVerifiedConnectionID(v)
-	return _u
-}
-
-// SetNillableEmailVerifiedConnectionID sets the "email_verified_connection_id" field if the given value is not nil.
-func (_u *ContactUpdateOne) SetNillableEmailVerifiedConnectionID(v *int64) *ContactUpdateOne {
-	if v != nil {
-		_u.SetEmailVerifiedConnectionID(*v)
-	}
 	return _u
 }
 
@@ -1579,14 +1347,6 @@ func (_u *ContactUpdateOne) SetPhone(v string) *ContactUpdateOne {
 	return _u
 }
 
-// SetNillablePhone sets the "phone" field if the given value is not nil.
-func (_u *ContactUpdateOne) SetNillablePhone(v *string) *ContactUpdateOne {
-	if v != nil {
-		_u.SetPhone(*v)
-	}
-	return _u
-}
-
 // ClearPhone clears the value of the "phone" field.
 func (_u *ContactUpdateOne) ClearPhone() *ContactUpdateOne {
 	_u.mutation.ClearPhone()
@@ -1596,14 +1356,6 @@ func (_u *ContactUpdateOne) ClearPhone() *ContactUpdateOne {
 // SetFirstName sets the "first_name" field.
 func (_u *ContactUpdateOne) SetFirstName(v string) *ContactUpdateOne {
 	_u.mutation.SetFirstName(v)
-	return _u
-}
-
-// SetNillableFirstName sets the "first_name" field if the given value is not nil.
-func (_u *ContactUpdateOne) SetNillableFirstName(v *string) *ContactUpdateOne {
-	if v != nil {
-		_u.SetFirstName(*v)
-	}
 	return _u
 }
 
@@ -1619,14 +1371,6 @@ func (_u *ContactUpdateOne) SetLastName(v string) *ContactUpdateOne {
 	return _u
 }
 
-// SetNillableLastName sets the "last_name" field if the given value is not nil.
-func (_u *ContactUpdateOne) SetNillableLastName(v *string) *ContactUpdateOne {
-	if v != nil {
-		_u.SetLastName(*v)
-	}
-	return _u
-}
-
 // ClearLastName clears the value of the "last_name" field.
 func (_u *ContactUpdateOne) ClearLastName() *ContactUpdateOne {
 	_u.mutation.ClearLastName()
@@ -1636,14 +1380,6 @@ func (_u *ContactUpdateOne) ClearLastName() *ContactUpdateOne {
 // SetTimeZone sets the "time_zone" field.
 func (_u *ContactUpdateOne) SetTimeZone(v string) *ContactUpdateOne {
 	_u.mutation.SetTimeZone(v)
-	return _u
-}
-
-// SetNillableTimeZone sets the "time_zone" field if the given value is not nil.
-func (_u *ContactUpdateOne) SetNillableTimeZone(v *string) *ContactUpdateOne {
-	if v != nil {
-		_u.SetTimeZone(*v)
-	}
 	return _u
 }
 
@@ -1659,14 +1395,6 @@ func (_u *ContactUpdateOne) SetCountry(v string) *ContactUpdateOne {
 	return _u
 }
 
-// SetNillableCountry sets the "country" field if the given value is not nil.
-func (_u *ContactUpdateOne) SetNillableCountry(v *string) *ContactUpdateOne {
-	if v != nil {
-		_u.SetCountry(*v)
-	}
-	return _u
-}
-
 // ClearCountry clears the value of the "country" field.
 func (_u *ContactUpdateOne) ClearCountry() *ContactUpdateOne {
 	_u.mutation.ClearCountry()
@@ -1676,14 +1404,6 @@ func (_u *ContactUpdateOne) ClearCountry() *ContactUpdateOne {
 // SetLocale sets the "locale" field.
 func (_u *ContactUpdateOne) SetLocale(v string) *ContactUpdateOne {
 	_u.mutation.SetLocale(v)
-	return _u
-}
-
-// SetNillableLocale sets the "locale" field if the given value is not nil.
-func (_u *ContactUpdateOne) SetNillableLocale(v *string) *ContactUpdateOne {
-	if v != nil {
-		_u.SetLocale(*v)
-	}
 	return _u
 }
 
@@ -1699,14 +1419,6 @@ func (_u *ContactUpdateOne) SetBirthday(v time.Time) *ContactUpdateOne {
 	return _u
 }
 
-// SetNillableBirthday sets the "birthday" field if the given value is not nil.
-func (_u *ContactUpdateOne) SetNillableBirthday(v *time.Time) *ContactUpdateOne {
-	if v != nil {
-		_u.SetBirthday(*v)
-	}
-	return _u
-}
-
 // ClearBirthday clears the value of the "birthday" field.
 func (_u *ContactUpdateOne) ClearBirthday() *ContactUpdateOne {
 	_u.mutation.ClearBirthday()
@@ -1719,14 +1431,6 @@ func (_u *ContactUpdateOne) SetCity(v string) *ContactUpdateOne {
 	return _u
 }
 
-// SetNillableCity sets the "city" field if the given value is not nil.
-func (_u *ContactUpdateOne) SetNillableCity(v *string) *ContactUpdateOne {
-	if v != nil {
-		_u.SetCity(*v)
-	}
-	return _u
-}
-
 // ClearCity clears the value of the "city" field.
 func (_u *ContactUpdateOne) ClearCity() *ContactUpdateOne {
 	_u.mutation.ClearCity()
@@ -1736,14 +1440,6 @@ func (_u *ContactUpdateOne) ClearCity() *ContactUpdateOne {
 // SetAvatar sets the "avatar" field.
 func (_u *ContactUpdateOne) SetAvatar(v string) *ContactUpdateOne {
 	_u.mutation.SetAvatar(v)
-	return _u
-}
-
-// SetNillableAvatar sets the "avatar" field if the given value is not nil.
-func (_u *ContactUpdateOne) SetNillableAvatar(v *string) *ContactUpdateOne {
-	if v != nil {
-		_u.SetAvatar(*v)
-	}
 	return _u
 }
 

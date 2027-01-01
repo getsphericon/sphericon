@@ -29,39 +29,15 @@ func (_c *SignUpSettingCreate) SetCreatedAt(v time.Time) *SignUpSettingCreate {
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *SignUpSettingCreate) SetNillableCreatedAt(v *time.Time) *SignUpSettingCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *SignUpSettingCreate) SetUpdatedAt(v time.Time) *SignUpSettingCreate {
 	_c.mutation.SetUpdatedAt(v)
 	return _c
 }
 
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *SignUpSettingCreate) SetNillableUpdatedAt(v *time.Time) *SignUpSettingCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
-	return _c
-}
-
 // SetChoice sets the "choice" field.
 func (_c *SignUpSettingCreate) SetChoice(v signupchoice.Choice) *SignUpSettingCreate {
 	_c.mutation.SetChoice(v)
-	return _c
-}
-
-// SetNillableChoice sets the "choice" field if the given value is not nil.
-func (_c *SignUpSettingCreate) SetNillableChoice(v *signupchoice.Choice) *SignUpSettingCreate {
-	if v != nil {
-		_c.SetChoice(*v)
-	}
 	return _c
 }
 

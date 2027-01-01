@@ -153,25 +153,9 @@ func (_c *WorkspaceCreate) SetCreatedAt(v time.Time) *WorkspaceCreate {
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *WorkspaceCreate) SetNillableCreatedAt(v *time.Time) *WorkspaceCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *WorkspaceCreate) SetUpdatedAt(v time.Time) *WorkspaceCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *WorkspaceCreate) SetNillableUpdatedAt(v *time.Time) *WorkspaceCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 
@@ -195,14 +179,6 @@ func (_c *WorkspaceCreate) SetRevision(v int64) *WorkspaceCreate {
 	return _c
 }
 
-// SetNillableRevision sets the "revision" field if the given value is not nil.
-func (_c *WorkspaceCreate) SetNillableRevision(v *int64) *WorkspaceCreate {
-	if v != nil {
-		_c.SetRevision(*v)
-	}
-	return _c
-}
-
 // SetName sets the "name" field.
 func (_c *WorkspaceCreate) SetName(v string) *WorkspaceCreate {
 	_c.mutation.SetName(v)
@@ -218,14 +194,6 @@ func (_c *WorkspaceCreate) SetCollectKey(v string) *WorkspaceCreate {
 // SetRequireVerifiedAddress sets the "require_verified_address" field.
 func (_c *WorkspaceCreate) SetRequireVerifiedAddress(v bool) *WorkspaceCreate {
 	_c.mutation.SetRequireVerifiedAddress(v)
-	return _c
-}
-
-// SetNillableRequireVerifiedAddress sets the "require_verified_address" field if the given value is not nil.
-func (_c *WorkspaceCreate) SetNillableRequireVerifiedAddress(v *bool) *WorkspaceCreate {
-	if v != nil {
-		_c.SetRequireVerifiedAddress(*v)
-	}
 	return _c
 }
 
@@ -561,14 +529,6 @@ func (_c *WorkspaceCreate) SetDomainJoinEnabled(v bool) *WorkspaceCreate {
 	return _c
 }
 
-// SetNillableDomainJoinEnabled sets the "domain_join_enabled" field if the given value is not nil.
-func (_c *WorkspaceCreate) SetNillableDomainJoinEnabled(v *bool) *WorkspaceCreate {
-	if v != nil {
-		_c.SetDomainJoinEnabled(*v)
-	}
-	return _c
-}
-
 // SetDomainJoinOpenerID sets the "domain_join_opener_id" field.
 func (_c *WorkspaceCreate) SetDomainJoinOpenerID(v int64) *WorkspaceCreate {
 	_c.mutation.SetDomainJoinOpenerID(v)
@@ -589,39 +549,15 @@ func (_c *WorkspaceCreate) SetDomainJoinNotify(v bool) *WorkspaceCreate {
 	return _c
 }
 
-// SetNillableDomainJoinNotify sets the "domain_join_notify" field if the given value is not nil.
-func (_c *WorkspaceCreate) SetNillableDomainJoinNotify(v *bool) *WorkspaceCreate {
-	if v != nil {
-		_c.SetDomainJoinNotify(*v)
-	}
-	return _c
-}
-
 // SetRequireTrackerConsent sets the "require_tracker_consent" field.
 func (_c *WorkspaceCreate) SetRequireTrackerConsent(v bool) *WorkspaceCreate {
 	_c.mutation.SetRequireTrackerConsent(v)
 	return _c
 }
 
-// SetNillableRequireTrackerConsent sets the "require_tracker_consent" field if the given value is not nil.
-func (_c *WorkspaceCreate) SetNillableRequireTrackerConsent(v *bool) *WorkspaceCreate {
-	if v != nil {
-		_c.SetRequireTrackerConsent(*v)
-	}
-	return _c
-}
-
 // SetLinkIdentityEnabled sets the "link_identity_enabled" field.
 func (_c *WorkspaceCreate) SetLinkIdentityEnabled(v bool) *WorkspaceCreate {
 	_c.mutation.SetLinkIdentityEnabled(v)
-	return _c
-}
-
-// SetNillableLinkIdentityEnabled sets the "link_identity_enabled" field if the given value is not nil.
-func (_c *WorkspaceCreate) SetNillableLinkIdentityEnabled(v *bool) *WorkspaceCreate {
-	if v != nil {
-		_c.SetLinkIdentityEnabled(*v)
-	}
 	return _c
 }
 
@@ -752,14 +688,6 @@ func (_c *WorkspaceCreate) SetNillableClearedAt(v *time.Time) *WorkspaceCreate {
 // SetAbuseExempt sets the "abuse_exempt" field.
 func (_c *WorkspaceCreate) SetAbuseExempt(v bool) *WorkspaceCreate {
 	_c.mutation.SetAbuseExempt(v)
-	return _c
-}
-
-// SetNillableAbuseExempt sets the "abuse_exempt" field if the given value is not nil.
-func (_c *WorkspaceCreate) SetNillableAbuseExempt(v *bool) *WorkspaceCreate {
-	if v != nil {
-		_c.SetAbuseExempt(*v)
-	}
 	return _c
 }
 

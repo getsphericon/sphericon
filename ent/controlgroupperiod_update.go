@@ -41,14 +41,6 @@ func (_u *ControlGroupPeriodUpdate) SetEndedAt(v time.Time) *ControlGroupPeriodU
 	return _u
 }
 
-// SetNillableEndedAt sets the "ended_at" field if the given value is not nil.
-func (_u *ControlGroupPeriodUpdate) SetNillableEndedAt(v *time.Time) *ControlGroupPeriodUpdate {
-	if v != nil {
-		_u.SetEndedAt(*v)
-	}
-	return _u
-}
-
 // ClearEndedAt clears the value of the "ended_at" field.
 func (_u *ControlGroupPeriodUpdate) ClearEndedAt() *ControlGroupPeriodUpdate {
 	_u.mutation.ClearEndedAt()
@@ -162,14 +154,6 @@ func (_u *ControlGroupPeriodUpdateOne) SetUpdatedAt(v time.Time) *ControlGroupPe
 // SetEndedAt sets the "ended_at" field.
 func (_u *ControlGroupPeriodUpdateOne) SetEndedAt(v time.Time) *ControlGroupPeriodUpdateOne {
 	_u.mutation.SetEndedAt(v)
-	return _u
-}
-
-// SetNillableEndedAt sets the "ended_at" field if the given value is not nil.
-func (_u *ControlGroupPeriodUpdateOne) SetNillableEndedAt(v *time.Time) *ControlGroupPeriodUpdateOne {
-	if v != nil {
-		_u.SetEndedAt(*v)
-	}
 	return _u
 }
 

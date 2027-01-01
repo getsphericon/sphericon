@@ -42,14 +42,6 @@ func (_u *SendingWindowUpdate) SetMondayOpens(v int) *SendingWindowUpdate {
 	return _u
 }
 
-// SetNillableMondayOpens sets the "monday_opens" field if the given value is not nil.
-func (_u *SendingWindowUpdate) SetNillableMondayOpens(v *int) *SendingWindowUpdate {
-	if v != nil {
-		_u.SetMondayOpens(*v)
-	}
-	return _u
-}
-
 // AddMondayOpens adds value to the "monday_opens" field.
 func (_u *SendingWindowUpdate) AddMondayOpens(v int) *SendingWindowUpdate {
 	_u.mutation.AddMondayOpens(v)
@@ -66,14 +58,6 @@ func (_u *SendingWindowUpdate) ClearMondayOpens() *SendingWindowUpdate {
 func (_u *SendingWindowUpdate) SetMondayCloses(v int) *SendingWindowUpdate {
 	_u.mutation.ResetMondayCloses()
 	_u.mutation.SetMondayCloses(v)
-	return _u
-}
-
-// SetNillableMondayCloses sets the "monday_closes" field if the given value is not nil.
-func (_u *SendingWindowUpdate) SetNillableMondayCloses(v *int) *SendingWindowUpdate {
-	if v != nil {
-		_u.SetMondayCloses(*v)
-	}
 	return _u
 }
 
@@ -96,14 +80,6 @@ func (_u *SendingWindowUpdate) SetTuesdayOpens(v int) *SendingWindowUpdate {
 	return _u
 }
 
-// SetNillableTuesdayOpens sets the "tuesday_opens" field if the given value is not nil.
-func (_u *SendingWindowUpdate) SetNillableTuesdayOpens(v *int) *SendingWindowUpdate {
-	if v != nil {
-		_u.SetTuesdayOpens(*v)
-	}
-	return _u
-}
-
 // AddTuesdayOpens adds value to the "tuesday_opens" field.
 func (_u *SendingWindowUpdate) AddTuesdayOpens(v int) *SendingWindowUpdate {
 	_u.mutation.AddTuesdayOpens(v)
@@ -120,14 +96,6 @@ func (_u *SendingWindowUpdate) ClearTuesdayOpens() *SendingWindowUpdate {
 func (_u *SendingWindowUpdate) SetTuesdayCloses(v int) *SendingWindowUpdate {
 	_u.mutation.ResetTuesdayCloses()
 	_u.mutation.SetTuesdayCloses(v)
-	return _u
-}
-
-// SetNillableTuesdayCloses sets the "tuesday_closes" field if the given value is not nil.
-func (_u *SendingWindowUpdate) SetNillableTuesdayCloses(v *int) *SendingWindowUpdate {
-	if v != nil {
-		_u.SetTuesdayCloses(*v)
-	}
 	return _u
 }
 
@@ -150,14 +118,6 @@ func (_u *SendingWindowUpdate) SetWednesdayOpens(v int) *SendingWindowUpdate {
 	return _u
 }
 
-// SetNillableWednesdayOpens sets the "wednesday_opens" field if the given value is not nil.
-func (_u *SendingWindowUpdate) SetNillableWednesdayOpens(v *int) *SendingWindowUpdate {
-	if v != nil {
-		_u.SetWednesdayOpens(*v)
-	}
-	return _u
-}
-
 // AddWednesdayOpens adds value to the "wednesday_opens" field.
 func (_u *SendingWindowUpdate) AddWednesdayOpens(v int) *SendingWindowUpdate {
 	_u.mutation.AddWednesdayOpens(v)
@@ -174,14 +134,6 @@ func (_u *SendingWindowUpdate) ClearWednesdayOpens() *SendingWindowUpdate {
 func (_u *SendingWindowUpdate) SetWednesdayCloses(v int) *SendingWindowUpdate {
 	_u.mutation.ResetWednesdayCloses()
 	_u.mutation.SetWednesdayCloses(v)
-	return _u
-}
-
-// SetNillableWednesdayCloses sets the "wednesday_closes" field if the given value is not nil.
-func (_u *SendingWindowUpdate) SetNillableWednesdayCloses(v *int) *SendingWindowUpdate {
-	if v != nil {
-		_u.SetWednesdayCloses(*v)
-	}
 	return _u
 }
 
@@ -204,14 +156,6 @@ func (_u *SendingWindowUpdate) SetThursdayOpens(v int) *SendingWindowUpdate {
 	return _u
 }
 
-// SetNillableThursdayOpens sets the "thursday_opens" field if the given value is not nil.
-func (_u *SendingWindowUpdate) SetNillableThursdayOpens(v *int) *SendingWindowUpdate {
-	if v != nil {
-		_u.SetThursdayOpens(*v)
-	}
-	return _u
-}
-
 // AddThursdayOpens adds value to the "thursday_opens" field.
 func (_u *SendingWindowUpdate) AddThursdayOpens(v int) *SendingWindowUpdate {
 	_u.mutation.AddThursdayOpens(v)
@@ -228,14 +172,6 @@ func (_u *SendingWindowUpdate) ClearThursdayOpens() *SendingWindowUpdate {
 func (_u *SendingWindowUpdate) SetThursdayCloses(v int) *SendingWindowUpdate {
 	_u.mutation.ResetThursdayCloses()
 	_u.mutation.SetThursdayCloses(v)
-	return _u
-}
-
-// SetNillableThursdayCloses sets the "thursday_closes" field if the given value is not nil.
-func (_u *SendingWindowUpdate) SetNillableThursdayCloses(v *int) *SendingWindowUpdate {
-	if v != nil {
-		_u.SetThursdayCloses(*v)
-	}
 	return _u
 }
 
@@ -258,14 +194,6 @@ func (_u *SendingWindowUpdate) SetFridayOpens(v int) *SendingWindowUpdate {
 	return _u
 }
 
-// SetNillableFridayOpens sets the "friday_opens" field if the given value is not nil.
-func (_u *SendingWindowUpdate) SetNillableFridayOpens(v *int) *SendingWindowUpdate {
-	if v != nil {
-		_u.SetFridayOpens(*v)
-	}
-	return _u
-}
-
 // AddFridayOpens adds value to the "friday_opens" field.
 func (_u *SendingWindowUpdate) AddFridayOpens(v int) *SendingWindowUpdate {
 	_u.mutation.AddFridayOpens(v)
@@ -282,14 +210,6 @@ func (_u *SendingWindowUpdate) ClearFridayOpens() *SendingWindowUpdate {
 func (_u *SendingWindowUpdate) SetFridayCloses(v int) *SendingWindowUpdate {
 	_u.mutation.ResetFridayCloses()
 	_u.mutation.SetFridayCloses(v)
-	return _u
-}
-
-// SetNillableFridayCloses sets the "friday_closes" field if the given value is not nil.
-func (_u *SendingWindowUpdate) SetNillableFridayCloses(v *int) *SendingWindowUpdate {
-	if v != nil {
-		_u.SetFridayCloses(*v)
-	}
 	return _u
 }
 
@@ -312,14 +232,6 @@ func (_u *SendingWindowUpdate) SetSaturdayOpens(v int) *SendingWindowUpdate {
 	return _u
 }
 
-// SetNillableSaturdayOpens sets the "saturday_opens" field if the given value is not nil.
-func (_u *SendingWindowUpdate) SetNillableSaturdayOpens(v *int) *SendingWindowUpdate {
-	if v != nil {
-		_u.SetSaturdayOpens(*v)
-	}
-	return _u
-}
-
 // AddSaturdayOpens adds value to the "saturday_opens" field.
 func (_u *SendingWindowUpdate) AddSaturdayOpens(v int) *SendingWindowUpdate {
 	_u.mutation.AddSaturdayOpens(v)
@@ -336,14 +248,6 @@ func (_u *SendingWindowUpdate) ClearSaturdayOpens() *SendingWindowUpdate {
 func (_u *SendingWindowUpdate) SetSaturdayCloses(v int) *SendingWindowUpdate {
 	_u.mutation.ResetSaturdayCloses()
 	_u.mutation.SetSaturdayCloses(v)
-	return _u
-}
-
-// SetNillableSaturdayCloses sets the "saturday_closes" field if the given value is not nil.
-func (_u *SendingWindowUpdate) SetNillableSaturdayCloses(v *int) *SendingWindowUpdate {
-	if v != nil {
-		_u.SetSaturdayCloses(*v)
-	}
 	return _u
 }
 
@@ -366,14 +270,6 @@ func (_u *SendingWindowUpdate) SetSundayOpens(v int) *SendingWindowUpdate {
 	return _u
 }
 
-// SetNillableSundayOpens sets the "sunday_opens" field if the given value is not nil.
-func (_u *SendingWindowUpdate) SetNillableSundayOpens(v *int) *SendingWindowUpdate {
-	if v != nil {
-		_u.SetSundayOpens(*v)
-	}
-	return _u
-}
-
 // AddSundayOpens adds value to the "sunday_opens" field.
 func (_u *SendingWindowUpdate) AddSundayOpens(v int) *SendingWindowUpdate {
 	_u.mutation.AddSundayOpens(v)
@@ -390,14 +286,6 @@ func (_u *SendingWindowUpdate) ClearSundayOpens() *SendingWindowUpdate {
 func (_u *SendingWindowUpdate) SetSundayCloses(v int) *SendingWindowUpdate {
 	_u.mutation.ResetSundayCloses()
 	_u.mutation.SetSundayCloses(v)
-	return _u
-}
-
-// SetNillableSundayCloses sets the "sunday_closes" field if the given value is not nil.
-func (_u *SendingWindowUpdate) SetNillableSundayCloses(v *int) *SendingWindowUpdate {
-	if v != nil {
-		_u.SetSundayCloses(*v)
-	}
 	return _u
 }
 
@@ -647,14 +535,6 @@ func (_u *SendingWindowUpdateOne) SetMondayOpens(v int) *SendingWindowUpdateOne 
 	return _u
 }
 
-// SetNillableMondayOpens sets the "monday_opens" field if the given value is not nil.
-func (_u *SendingWindowUpdateOne) SetNillableMondayOpens(v *int) *SendingWindowUpdateOne {
-	if v != nil {
-		_u.SetMondayOpens(*v)
-	}
-	return _u
-}
-
 // AddMondayOpens adds value to the "monday_opens" field.
 func (_u *SendingWindowUpdateOne) AddMondayOpens(v int) *SendingWindowUpdateOne {
 	_u.mutation.AddMondayOpens(v)
@@ -671,14 +551,6 @@ func (_u *SendingWindowUpdateOne) ClearMondayOpens() *SendingWindowUpdateOne {
 func (_u *SendingWindowUpdateOne) SetMondayCloses(v int) *SendingWindowUpdateOne {
 	_u.mutation.ResetMondayCloses()
 	_u.mutation.SetMondayCloses(v)
-	return _u
-}
-
-// SetNillableMondayCloses sets the "monday_closes" field if the given value is not nil.
-func (_u *SendingWindowUpdateOne) SetNillableMondayCloses(v *int) *SendingWindowUpdateOne {
-	if v != nil {
-		_u.SetMondayCloses(*v)
-	}
 	return _u
 }
 
@@ -701,14 +573,6 @@ func (_u *SendingWindowUpdateOne) SetTuesdayOpens(v int) *SendingWindowUpdateOne
 	return _u
 }
 
-// SetNillableTuesdayOpens sets the "tuesday_opens" field if the given value is not nil.
-func (_u *SendingWindowUpdateOne) SetNillableTuesdayOpens(v *int) *SendingWindowUpdateOne {
-	if v != nil {
-		_u.SetTuesdayOpens(*v)
-	}
-	return _u
-}
-
 // AddTuesdayOpens adds value to the "tuesday_opens" field.
 func (_u *SendingWindowUpdateOne) AddTuesdayOpens(v int) *SendingWindowUpdateOne {
 	_u.mutation.AddTuesdayOpens(v)
@@ -725,14 +589,6 @@ func (_u *SendingWindowUpdateOne) ClearTuesdayOpens() *SendingWindowUpdateOne {
 func (_u *SendingWindowUpdateOne) SetTuesdayCloses(v int) *SendingWindowUpdateOne {
 	_u.mutation.ResetTuesdayCloses()
 	_u.mutation.SetTuesdayCloses(v)
-	return _u
-}
-
-// SetNillableTuesdayCloses sets the "tuesday_closes" field if the given value is not nil.
-func (_u *SendingWindowUpdateOne) SetNillableTuesdayCloses(v *int) *SendingWindowUpdateOne {
-	if v != nil {
-		_u.SetTuesdayCloses(*v)
-	}
 	return _u
 }
 
@@ -755,14 +611,6 @@ func (_u *SendingWindowUpdateOne) SetWednesdayOpens(v int) *SendingWindowUpdateO
 	return _u
 }
 
-// SetNillableWednesdayOpens sets the "wednesday_opens" field if the given value is not nil.
-func (_u *SendingWindowUpdateOne) SetNillableWednesdayOpens(v *int) *SendingWindowUpdateOne {
-	if v != nil {
-		_u.SetWednesdayOpens(*v)
-	}
-	return _u
-}
-
 // AddWednesdayOpens adds value to the "wednesday_opens" field.
 func (_u *SendingWindowUpdateOne) AddWednesdayOpens(v int) *SendingWindowUpdateOne {
 	_u.mutation.AddWednesdayOpens(v)
@@ -779,14 +627,6 @@ func (_u *SendingWindowUpdateOne) ClearWednesdayOpens() *SendingWindowUpdateOne 
 func (_u *SendingWindowUpdateOne) SetWednesdayCloses(v int) *SendingWindowUpdateOne {
 	_u.mutation.ResetWednesdayCloses()
 	_u.mutation.SetWednesdayCloses(v)
-	return _u
-}
-
-// SetNillableWednesdayCloses sets the "wednesday_closes" field if the given value is not nil.
-func (_u *SendingWindowUpdateOne) SetNillableWednesdayCloses(v *int) *SendingWindowUpdateOne {
-	if v != nil {
-		_u.SetWednesdayCloses(*v)
-	}
 	return _u
 }
 
@@ -809,14 +649,6 @@ func (_u *SendingWindowUpdateOne) SetThursdayOpens(v int) *SendingWindowUpdateOn
 	return _u
 }
 
-// SetNillableThursdayOpens sets the "thursday_opens" field if the given value is not nil.
-func (_u *SendingWindowUpdateOne) SetNillableThursdayOpens(v *int) *SendingWindowUpdateOne {
-	if v != nil {
-		_u.SetThursdayOpens(*v)
-	}
-	return _u
-}
-
 // AddThursdayOpens adds value to the "thursday_opens" field.
 func (_u *SendingWindowUpdateOne) AddThursdayOpens(v int) *SendingWindowUpdateOne {
 	_u.mutation.AddThursdayOpens(v)
@@ -833,14 +665,6 @@ func (_u *SendingWindowUpdateOne) ClearThursdayOpens() *SendingWindowUpdateOne {
 func (_u *SendingWindowUpdateOne) SetThursdayCloses(v int) *SendingWindowUpdateOne {
 	_u.mutation.ResetThursdayCloses()
 	_u.mutation.SetThursdayCloses(v)
-	return _u
-}
-
-// SetNillableThursdayCloses sets the "thursday_closes" field if the given value is not nil.
-func (_u *SendingWindowUpdateOne) SetNillableThursdayCloses(v *int) *SendingWindowUpdateOne {
-	if v != nil {
-		_u.SetThursdayCloses(*v)
-	}
 	return _u
 }
 
@@ -863,14 +687,6 @@ func (_u *SendingWindowUpdateOne) SetFridayOpens(v int) *SendingWindowUpdateOne 
 	return _u
 }
 
-// SetNillableFridayOpens sets the "friday_opens" field if the given value is not nil.
-func (_u *SendingWindowUpdateOne) SetNillableFridayOpens(v *int) *SendingWindowUpdateOne {
-	if v != nil {
-		_u.SetFridayOpens(*v)
-	}
-	return _u
-}
-
 // AddFridayOpens adds value to the "friday_opens" field.
 func (_u *SendingWindowUpdateOne) AddFridayOpens(v int) *SendingWindowUpdateOne {
 	_u.mutation.AddFridayOpens(v)
@@ -887,14 +703,6 @@ func (_u *SendingWindowUpdateOne) ClearFridayOpens() *SendingWindowUpdateOne {
 func (_u *SendingWindowUpdateOne) SetFridayCloses(v int) *SendingWindowUpdateOne {
 	_u.mutation.ResetFridayCloses()
 	_u.mutation.SetFridayCloses(v)
-	return _u
-}
-
-// SetNillableFridayCloses sets the "friday_closes" field if the given value is not nil.
-func (_u *SendingWindowUpdateOne) SetNillableFridayCloses(v *int) *SendingWindowUpdateOne {
-	if v != nil {
-		_u.SetFridayCloses(*v)
-	}
 	return _u
 }
 
@@ -917,14 +725,6 @@ func (_u *SendingWindowUpdateOne) SetSaturdayOpens(v int) *SendingWindowUpdateOn
 	return _u
 }
 
-// SetNillableSaturdayOpens sets the "saturday_opens" field if the given value is not nil.
-func (_u *SendingWindowUpdateOne) SetNillableSaturdayOpens(v *int) *SendingWindowUpdateOne {
-	if v != nil {
-		_u.SetSaturdayOpens(*v)
-	}
-	return _u
-}
-
 // AddSaturdayOpens adds value to the "saturday_opens" field.
 func (_u *SendingWindowUpdateOne) AddSaturdayOpens(v int) *SendingWindowUpdateOne {
 	_u.mutation.AddSaturdayOpens(v)
@@ -941,14 +741,6 @@ func (_u *SendingWindowUpdateOne) ClearSaturdayOpens() *SendingWindowUpdateOne {
 func (_u *SendingWindowUpdateOne) SetSaturdayCloses(v int) *SendingWindowUpdateOne {
 	_u.mutation.ResetSaturdayCloses()
 	_u.mutation.SetSaturdayCloses(v)
-	return _u
-}
-
-// SetNillableSaturdayCloses sets the "saturday_closes" field if the given value is not nil.
-func (_u *SendingWindowUpdateOne) SetNillableSaturdayCloses(v *int) *SendingWindowUpdateOne {
-	if v != nil {
-		_u.SetSaturdayCloses(*v)
-	}
 	return _u
 }
 
@@ -971,14 +763,6 @@ func (_u *SendingWindowUpdateOne) SetSundayOpens(v int) *SendingWindowUpdateOne 
 	return _u
 }
 
-// SetNillableSundayOpens sets the "sunday_opens" field if the given value is not nil.
-func (_u *SendingWindowUpdateOne) SetNillableSundayOpens(v *int) *SendingWindowUpdateOne {
-	if v != nil {
-		_u.SetSundayOpens(*v)
-	}
-	return _u
-}
-
 // AddSundayOpens adds value to the "sunday_opens" field.
 func (_u *SendingWindowUpdateOne) AddSundayOpens(v int) *SendingWindowUpdateOne {
 	_u.mutation.AddSundayOpens(v)
@@ -995,14 +779,6 @@ func (_u *SendingWindowUpdateOne) ClearSundayOpens() *SendingWindowUpdateOne {
 func (_u *SendingWindowUpdateOne) SetSundayCloses(v int) *SendingWindowUpdateOne {
 	_u.mutation.ResetSundayCloses()
 	_u.mutation.SetSundayCloses(v)
-	return _u
-}
-
-// SetNillableSundayCloses sets the "sunday_closes" field if the given value is not nil.
-func (_u *SendingWindowUpdateOne) SetNillableSundayCloses(v *int) *SendingWindowUpdateOne {
-	if v != nil {
-		_u.SetSundayCloses(*v)
-	}
 	return _u
 }
 

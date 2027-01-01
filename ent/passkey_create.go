@@ -27,25 +27,9 @@ func (_c *PasskeyCreate) SetCreatedAt(v time.Time) *PasskeyCreate {
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *PasskeyCreate) SetNillableCreatedAt(v *time.Time) *PasskeyCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *PasskeyCreate) SetUpdatedAt(v time.Time) *PasskeyCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *PasskeyCreate) SetNillableUpdatedAt(v *time.Time) *PasskeyCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 
@@ -70,14 +54,6 @@ func (_c *PasskeyCreate) SetPublicKey(v []byte) *PasskeyCreate {
 // SetSignCount sets the "sign_count" field.
 func (_c *PasskeyCreate) SetSignCount(v int64) *PasskeyCreate {
 	_c.mutation.SetSignCount(v)
-	return _c
-}
-
-// SetNillableSignCount sets the "sign_count" field if the given value is not nil.
-func (_c *PasskeyCreate) SetNillableSignCount(v *int64) *PasskeyCreate {
-	if v != nil {
-		_c.SetSignCount(*v)
-	}
 	return _c
 }
 
@@ -108,14 +84,6 @@ func (_c *PasskeyCreate) SetAaguid(v []byte) *PasskeyCreate {
 // SetAttestationType sets the "attestation_type" field.
 func (_c *PasskeyCreate) SetAttestationType(v string) *PasskeyCreate {
 	_c.mutation.SetAttestationType(v)
-	return _c
-}
-
-// SetNillableAttestationType sets the "attestation_type" field if the given value is not nil.
-func (_c *PasskeyCreate) SetNillableAttestationType(v *string) *PasskeyCreate {
-	if v != nil {
-		_c.SetAttestationType(*v)
-	}
 	return _c
 }
 

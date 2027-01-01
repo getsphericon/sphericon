@@ -42,14 +42,6 @@ func (_u *DefaultSendCapUpdate) SetPerDay(v int) *DefaultSendCapUpdate {
 	return _u
 }
 
-// SetNillablePerDay sets the "per_day" field if the given value is not nil.
-func (_u *DefaultSendCapUpdate) SetNillablePerDay(v *int) *DefaultSendCapUpdate {
-	if v != nil {
-		_u.SetPerDay(*v)
-	}
-	return _u
-}
-
 // AddPerDay adds value to the "per_day" field.
 func (_u *DefaultSendCapUpdate) AddPerDay(v int) *DefaultSendCapUpdate {
 	_u.mutation.AddPerDay(v)
@@ -175,14 +167,6 @@ func (_u *DefaultSendCapUpdateOne) SetUpdatedAt(v time.Time) *DefaultSendCapUpda
 func (_u *DefaultSendCapUpdateOne) SetPerDay(v int) *DefaultSendCapUpdateOne {
 	_u.mutation.ResetPerDay()
 	_u.mutation.SetPerDay(v)
-	return _u
-}
-
-// SetNillablePerDay sets the "per_day" field if the given value is not nil.
-func (_u *DefaultSendCapUpdateOne) SetNillablePerDay(v *int) *DefaultSendCapUpdateOne {
-	if v != nil {
-		_u.SetPerDay(*v)
-	}
 	return _u
 }
 

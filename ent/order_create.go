@@ -36,25 +36,9 @@ func (_c *OrderCreate) SetCreatedAt(v time.Time) *OrderCreate {
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *OrderCreate) SetNillableCreatedAt(v *time.Time) *OrderCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *OrderCreate) SetUpdatedAt(v time.Time) *OrderCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *OrderCreate) SetNillableUpdatedAt(v *time.Time) *OrderCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 
@@ -79,14 +63,6 @@ func (_c *OrderCreate) SetOrderID(v string) *OrderCreate {
 // SetOriginKey sets the "origin_key" field.
 func (_c *OrderCreate) SetOriginKey(v string) *OrderCreate {
 	_c.mutation.SetOriginKey(v)
-	return _c
-}
-
-// SetNillableOriginKey sets the "origin_key" field if the given value is not nil.
-func (_c *OrderCreate) SetNillableOriginKey(v *string) *OrderCreate {
-	if v != nil {
-		_c.SetOriginKey(*v)
-	}
 	return _c
 }
 

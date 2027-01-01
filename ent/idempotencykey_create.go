@@ -30,25 +30,9 @@ func (_c *IdempotencyKeyCreate) SetCreatedAt(v time.Time) *IdempotencyKeyCreate 
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *IdempotencyKeyCreate) SetNillableCreatedAt(v *time.Time) *IdempotencyKeyCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *IdempotencyKeyCreate) SetUpdatedAt(v time.Time) *IdempotencyKeyCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *IdempotencyKeyCreate) SetNillableUpdatedAt(v *time.Time) *IdempotencyKeyCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 
@@ -82,25 +66,9 @@ func (_c *IdempotencyKeyCreate) SetGeneration(v int) *IdempotencyKeyCreate {
 	return _c
 }
 
-// SetNillableGeneration sets the "generation" field if the given value is not nil.
-func (_c *IdempotencyKeyCreate) SetNillableGeneration(v *int) *IdempotencyKeyCreate {
-	if v != nil {
-		_c.SetGeneration(*v)
-	}
-	return _c
-}
-
 // SetLeasedAt sets the "leased_at" field.
 func (_c *IdempotencyKeyCreate) SetLeasedAt(v time.Time) *IdempotencyKeyCreate {
 	_c.mutation.SetLeasedAt(v)
-	return _c
-}
-
-// SetNillableLeasedAt sets the "leased_at" field if the given value is not nil.
-func (_c *IdempotencyKeyCreate) SetNillableLeasedAt(v *time.Time) *IdempotencyKeyCreate {
-	if v != nil {
-		_c.SetLeasedAt(*v)
-	}
 	return _c
 }
 

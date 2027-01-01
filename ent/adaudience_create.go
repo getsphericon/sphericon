@@ -32,25 +32,9 @@ func (_c *AdAudienceCreate) SetCreatedAt(v time.Time) *AdAudienceCreate {
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *AdAudienceCreate) SetNillableCreatedAt(v *time.Time) *AdAudienceCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *AdAudienceCreate) SetUpdatedAt(v time.Time) *AdAudienceCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *AdAudienceCreate) SetNillableUpdatedAt(v *time.Time) *AdAudienceCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 
@@ -90,25 +74,9 @@ func (_c *AdAudienceCreate) SetExternalID(v string) *AdAudienceCreate {
 	return _c
 }
 
-// SetNillableExternalID sets the "external_id" field if the given value is not nil.
-func (_c *AdAudienceCreate) SetNillableExternalID(v *string) *AdAudienceCreate {
-	if v != nil {
-		_c.SetExternalID(*v)
-	}
-	return _c
-}
-
 // SetProgress sets the "progress" field.
 func (_c *AdAudienceCreate) SetProgress(v string) *AdAudienceCreate {
 	_c.mutation.SetProgress(v)
-	return _c
-}
-
-// SetNillableProgress sets the "progress" field if the given value is not nil.
-func (_c *AdAudienceCreate) SetNillableProgress(v *string) *AdAudienceCreate {
-	if v != nil {
-		_c.SetProgress(*v)
-	}
 	return _c
 }
 
@@ -217,14 +185,6 @@ func (_c *AdAudienceCreate) SetNillableLeaseEndsAt(v *time.Time) *AdAudienceCrea
 // SetOperation sets the "operation" field.
 func (_c *AdAudienceCreate) SetOperation(v string) *AdAudienceCreate {
 	_c.mutation.SetOperation(v)
-	return _c
-}
-
-// SetNillableOperation sets the "operation" field if the given value is not nil.
-func (_c *AdAudienceCreate) SetNillableOperation(v *string) *AdAudienceCreate {
-	if v != nil {
-		_c.SetOperation(*v)
-	}
 	return _c
 }
 

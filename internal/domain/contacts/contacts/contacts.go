@@ -879,16 +879,16 @@ func (w contactWrite) enrich(ctx context.Context, s *ent.Scoped, id int64, in Up
 		}
 		q := s.Contact().UpdateOneID(existing.ID)
 		if existing.SubjectID == nil {
-			q.SetNillableSubjectID(in.SubjectID)
+			optional.Set(in.SubjectID, q.SetSubjectID)
 		}
 		if existing.UserID == nil && in.userID != 0 {
 			q.SetUserID(in.userID)
 		}
 		if existing.Email == nil || in.replaces(existing) {
-			q.SetNillableEmail(emailOf(in.Email))
+			optional.Set(emailOf(in.Email), q.SetEmail)
 		}
 		if existing.Phone == nil || in.replaces(existing) {
-			q.SetNillablePhone(in.Phone)
+			optional.Set(in.Phone, q.SetPhone)
 		}
 		WriteVerification(q, existing, verified)
 		applyCore(q, core)

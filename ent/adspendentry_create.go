@@ -29,25 +29,9 @@ func (_c *AdSpendEntryCreate) SetCreatedAt(v time.Time) *AdSpendEntryCreate {
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *AdSpendEntryCreate) SetNillableCreatedAt(v *time.Time) *AdSpendEntryCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *AdSpendEntryCreate) SetUpdatedAt(v time.Time) *AdSpendEntryCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *AdSpendEntryCreate) SetNillableUpdatedAt(v *time.Time) *AdSpendEntryCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 
@@ -66,14 +50,6 @@ func (_c *AdSpendEntryCreate) SetCampaignName(v string) *AdSpendEntryCreate {
 // SetCampaignID sets the "campaign_id" field.
 func (_c *AdSpendEntryCreate) SetCampaignID(v string) *AdSpendEntryCreate {
 	_c.mutation.SetCampaignID(v)
-	return _c
-}
-
-// SetNillableCampaignID sets the "campaign_id" field if the given value is not nil.
-func (_c *AdSpendEntryCreate) SetNillableCampaignID(v *string) *AdSpendEntryCreate {
-	if v != nil {
-		_c.SetCampaignID(*v)
-	}
 	return _c
 }
 

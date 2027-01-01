@@ -40,25 +40,9 @@ func (_c *ConnectionCreate) SetCreatedAt(v time.Time) *ConnectionCreate {
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *ConnectionCreate) SetNillableCreatedAt(v *time.Time) *ConnectionCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *ConnectionCreate) SetUpdatedAt(v time.Time) *ConnectionCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *ConnectionCreate) SetNillableUpdatedAt(v *time.Time) *ConnectionCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 
@@ -88,14 +72,6 @@ func (_c *ConnectionCreate) SetRevision(v int64) *ConnectionCreate {
 	return _c
 }
 
-// SetNillableRevision sets the "revision" field if the given value is not nil.
-func (_c *ConnectionCreate) SetNillableRevision(v *int64) *ConnectionCreate {
-	if v != nil {
-		_c.SetRevision(*v)
-	}
-	return _c
-}
-
 // SetName sets the "name" field.
 func (_c *ConnectionCreate) SetName(v string) *ConnectionCreate {
 	_c.mutation.SetName(v)
@@ -117,14 +93,6 @@ func (_c *ConnectionCreate) SetSettingsVersion(v int32) *ConnectionCreate {
 // SetPaused sets the "paused" field.
 func (_c *ConnectionCreate) SetPaused(v bool) *ConnectionCreate {
 	_c.mutation.SetPaused(v)
-	return _c
-}
-
-// SetNillablePaused sets the "paused" field if the given value is not nil.
-func (_c *ConnectionCreate) SetNillablePaused(v *bool) *ConnectionCreate {
-	if v != nil {
-		_c.SetPaused(*v)
-	}
 	return _c
 }
 
@@ -228,39 +196,15 @@ func (_c *ConnectionCreate) SetProviderAccountID(v string) *ConnectionCreate {
 	return _c
 }
 
-// SetNillableProviderAccountID sets the "provider_account_id" field if the given value is not nil.
-func (_c *ConnectionCreate) SetNillableProviderAccountID(v *string) *ConnectionCreate {
-	if v != nil {
-		_c.SetProviderAccountID(*v)
-	}
-	return _c
-}
-
 // SetReceptionKey sets the "reception_key" field.
 func (_c *ConnectionCreate) SetReceptionKey(v string) *ConnectionCreate {
 	_c.mutation.SetReceptionKey(v)
 	return _c
 }
 
-// SetNillableReceptionKey sets the "reception_key" field if the given value is not nil.
-func (_c *ConnectionCreate) SetNillableReceptionKey(v *string) *ConnectionCreate {
-	if v != nil {
-		_c.SetReceptionKey(*v)
-	}
-	return _c
-}
-
 // SetReceptionVerificationEncrypted sets the "reception_verification_encrypted" field.
 func (_c *ConnectionCreate) SetReceptionVerificationEncrypted(v string) *ConnectionCreate {
 	_c.mutation.SetReceptionVerificationEncrypted(v)
-	return _c
-}
-
-// SetNillableReceptionVerificationEncrypted sets the "reception_verification_encrypted" field if the given value is not nil.
-func (_c *ConnectionCreate) SetNillableReceptionVerificationEncrypted(v *string) *ConnectionCreate {
-	if v != nil {
-		_c.SetReceptionVerificationEncrypted(*v)
-	}
 	return _c
 }
 

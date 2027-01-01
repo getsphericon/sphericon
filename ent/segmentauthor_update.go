@@ -43,14 +43,6 @@ func (_u *SegmentAuthorUpdate) SetUserID(v int64) *SegmentAuthorUpdate {
 	return _u
 }
 
-// SetNillableUserID sets the "user_id" field if the given value is not nil.
-func (_u *SegmentAuthorUpdate) SetNillableUserID(v *int64) *SegmentAuthorUpdate {
-	if v != nil {
-		_u.SetUserID(*v)
-	}
-	return _u
-}
-
 // ClearUserID clears the value of the "user_id" field.
 func (_u *SegmentAuthorUpdate) ClearUserID() *SegmentAuthorUpdate {
 	_u.mutation.ClearUserID()
@@ -60,14 +52,6 @@ func (_u *SegmentAuthorUpdate) ClearUserID() *SegmentAuthorUpdate {
 // SetUserName sets the "user_name" field.
 func (_u *SegmentAuthorUpdate) SetUserName(v string) *SegmentAuthorUpdate {
 	_u.mutation.SetUserName(v)
-	return _u
-}
-
-// SetNillableUserName sets the "user_name" field if the given value is not nil.
-func (_u *SegmentAuthorUpdate) SetNillableUserName(v *string) *SegmentAuthorUpdate {
-	if v != nil {
-		_u.SetUserName(*v)
-	}
 	return _u
 }
 
@@ -83,14 +67,6 @@ func (_u *SegmentAuthorUpdate) SetTokenID(v int64) *SegmentAuthorUpdate {
 	return _u
 }
 
-// SetNillableTokenID sets the "token_id" field if the given value is not nil.
-func (_u *SegmentAuthorUpdate) SetNillableTokenID(v *int64) *SegmentAuthorUpdate {
-	if v != nil {
-		_u.SetTokenID(*v)
-	}
-	return _u
-}
-
 // ClearTokenID clears the value of the "token_id" field.
 func (_u *SegmentAuthorUpdate) ClearTokenID() *SegmentAuthorUpdate {
 	_u.mutation.ClearTokenID()
@@ -100,14 +76,6 @@ func (_u *SegmentAuthorUpdate) ClearTokenID() *SegmentAuthorUpdate {
 // SetTokenName sets the "token_name" field.
 func (_u *SegmentAuthorUpdate) SetTokenName(v string) *SegmentAuthorUpdate {
 	_u.mutation.SetTokenName(v)
-	return _u
-}
-
-// SetNillableTokenName sets the "token_name" field if the given value is not nil.
-func (_u *SegmentAuthorUpdate) SetNillableTokenName(v *string) *SegmentAuthorUpdate {
-	if v != nil {
-		_u.SetTokenName(*v)
-	}
 	return _u
 }
 
@@ -123,14 +91,6 @@ func (_u *SegmentAuthorUpdate) SetClientName(v string) *SegmentAuthorUpdate {
 	return _u
 }
 
-// SetNillableClientName sets the "client_name" field if the given value is not nil.
-func (_u *SegmentAuthorUpdate) SetNillableClientName(v *string) *SegmentAuthorUpdate {
-	if v != nil {
-		_u.SetClientName(*v)
-	}
-	return _u
-}
-
 // ClearClientName clears the value of the "client_name" field.
 func (_u *SegmentAuthorUpdate) ClearClientName() *SegmentAuthorUpdate {
 	_u.mutation.ClearClientName()
@@ -143,14 +103,6 @@ func (_u *SegmentAuthorUpdate) SetClientHost(v string) *SegmentAuthorUpdate {
 	return _u
 }
 
-// SetNillableClientHost sets the "client_host" field if the given value is not nil.
-func (_u *SegmentAuthorUpdate) SetNillableClientHost(v *string) *SegmentAuthorUpdate {
-	if v != nil {
-		_u.SetClientHost(*v)
-	}
-	return _u
-}
-
 // ClearClientHost clears the value of the "client_host" field.
 func (_u *SegmentAuthorUpdate) ClearClientHost() *SegmentAuthorUpdate {
 	_u.mutation.ClearClientHost()
@@ -160,14 +112,6 @@ func (_u *SegmentAuthorUpdate) ClearClientHost() *SegmentAuthorUpdate {
 // SetApprovedAt sets the "approved_at" field.
 func (_u *SegmentAuthorUpdate) SetApprovedAt(v time.Time) *SegmentAuthorUpdate {
 	_u.mutation.SetApprovedAt(v)
-	return _u
-}
-
-// SetNillableApprovedAt sets the "approved_at" field if the given value is not nil.
-func (_u *SegmentAuthorUpdate) SetNillableApprovedAt(v *time.Time) *SegmentAuthorUpdate {
-	if v != nil {
-		_u.SetApprovedAt(*v)
-	}
 	return _u
 }
 
@@ -394,14 +338,6 @@ func (_u *SegmentAuthorUpdateOne) SetUserID(v int64) *SegmentAuthorUpdateOne {
 	return _u
 }
 
-// SetNillableUserID sets the "user_id" field if the given value is not nil.
-func (_u *SegmentAuthorUpdateOne) SetNillableUserID(v *int64) *SegmentAuthorUpdateOne {
-	if v != nil {
-		_u.SetUserID(*v)
-	}
-	return _u
-}
-
 // ClearUserID clears the value of the "user_id" field.
 func (_u *SegmentAuthorUpdateOne) ClearUserID() *SegmentAuthorUpdateOne {
 	_u.mutation.ClearUserID()
@@ -411,14 +347,6 @@ func (_u *SegmentAuthorUpdateOne) ClearUserID() *SegmentAuthorUpdateOne {
 // SetUserName sets the "user_name" field.
 func (_u *SegmentAuthorUpdateOne) SetUserName(v string) *SegmentAuthorUpdateOne {
 	_u.mutation.SetUserName(v)
-	return _u
-}
-
-// SetNillableUserName sets the "user_name" field if the given value is not nil.
-func (_u *SegmentAuthorUpdateOne) SetNillableUserName(v *string) *SegmentAuthorUpdateOne {
-	if v != nil {
-		_u.SetUserName(*v)
-	}
 	return _u
 }
 
@@ -434,14 +362,6 @@ func (_u *SegmentAuthorUpdateOne) SetTokenID(v int64) *SegmentAuthorUpdateOne {
 	return _u
 }
 
-// SetNillableTokenID sets the "token_id" field if the given value is not nil.
-func (_u *SegmentAuthorUpdateOne) SetNillableTokenID(v *int64) *SegmentAuthorUpdateOne {
-	if v != nil {
-		_u.SetTokenID(*v)
-	}
-	return _u
-}
-
 // ClearTokenID clears the value of the "token_id" field.
 func (_u *SegmentAuthorUpdateOne) ClearTokenID() *SegmentAuthorUpdateOne {
 	_u.mutation.ClearTokenID()
@@ -451,14 +371,6 @@ func (_u *SegmentAuthorUpdateOne) ClearTokenID() *SegmentAuthorUpdateOne {
 // SetTokenName sets the "token_name" field.
 func (_u *SegmentAuthorUpdateOne) SetTokenName(v string) *SegmentAuthorUpdateOne {
 	_u.mutation.SetTokenName(v)
-	return _u
-}
-
-// SetNillableTokenName sets the "token_name" field if the given value is not nil.
-func (_u *SegmentAuthorUpdateOne) SetNillableTokenName(v *string) *SegmentAuthorUpdateOne {
-	if v != nil {
-		_u.SetTokenName(*v)
-	}
 	return _u
 }
 
@@ -474,14 +386,6 @@ func (_u *SegmentAuthorUpdateOne) SetClientName(v string) *SegmentAuthorUpdateOn
 	return _u
 }
 
-// SetNillableClientName sets the "client_name" field if the given value is not nil.
-func (_u *SegmentAuthorUpdateOne) SetNillableClientName(v *string) *SegmentAuthorUpdateOne {
-	if v != nil {
-		_u.SetClientName(*v)
-	}
-	return _u
-}
-
 // ClearClientName clears the value of the "client_name" field.
 func (_u *SegmentAuthorUpdateOne) ClearClientName() *SegmentAuthorUpdateOne {
 	_u.mutation.ClearClientName()
@@ -494,14 +398,6 @@ func (_u *SegmentAuthorUpdateOne) SetClientHost(v string) *SegmentAuthorUpdateOn
 	return _u
 }
 
-// SetNillableClientHost sets the "client_host" field if the given value is not nil.
-func (_u *SegmentAuthorUpdateOne) SetNillableClientHost(v *string) *SegmentAuthorUpdateOne {
-	if v != nil {
-		_u.SetClientHost(*v)
-	}
-	return _u
-}
-
 // ClearClientHost clears the value of the "client_host" field.
 func (_u *SegmentAuthorUpdateOne) ClearClientHost() *SegmentAuthorUpdateOne {
 	_u.mutation.ClearClientHost()
@@ -511,14 +407,6 @@ func (_u *SegmentAuthorUpdateOne) ClearClientHost() *SegmentAuthorUpdateOne {
 // SetApprovedAt sets the "approved_at" field.
 func (_u *SegmentAuthorUpdateOne) SetApprovedAt(v time.Time) *SegmentAuthorUpdateOne {
 	_u.mutation.SetApprovedAt(v)
-	return _u
-}
-
-// SetNillableApprovedAt sets the "approved_at" field if the given value is not nil.
-func (_u *SegmentAuthorUpdateOne) SetNillableApprovedAt(v *time.Time) *SegmentAuthorUpdateOne {
-	if v != nil {
-		_u.SetApprovedAt(*v)
-	}
 	return _u
 }
 

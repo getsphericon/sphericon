@@ -33,25 +33,9 @@ func (_c *EmailTemplateAuthorCreate) SetCreatedAt(v time.Time) *EmailTemplateAut
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *EmailTemplateAuthorCreate) SetNillableCreatedAt(v *time.Time) *EmailTemplateAuthorCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *EmailTemplateAuthorCreate) SetUpdatedAt(v time.Time) *EmailTemplateAuthorCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *EmailTemplateAuthorCreate) SetNillableUpdatedAt(v *time.Time) *EmailTemplateAuthorCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 

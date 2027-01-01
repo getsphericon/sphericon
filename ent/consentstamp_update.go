@@ -42,25 +42,9 @@ func (_u *ConsentStampUpdate) SetDestination(v string) *ConsentStampUpdate {
 	return _u
 }
 
-// SetNillableDestination sets the "destination" field if the given value is not nil.
-func (_u *ConsentStampUpdate) SetNillableDestination(v *string) *ConsentStampUpdate {
-	if v != nil {
-		_u.SetDestination(*v)
-	}
-	return _u
-}
-
 // SetOptOutOccurredAt sets the "opt_out_occurred_at" field.
 func (_u *ConsentStampUpdate) SetOptOutOccurredAt(v time.Time) *ConsentStampUpdate {
 	_u.mutation.SetOptOutOccurredAt(v)
-	return _u
-}
-
-// SetNillableOptOutOccurredAt sets the "opt_out_occurred_at" field if the given value is not nil.
-func (_u *ConsentStampUpdate) SetNillableOptOutOccurredAt(v *time.Time) *ConsentStampUpdate {
-	if v != nil {
-		_u.SetOptOutOccurredAt(*v)
-	}
 	return _u
 }
 
@@ -76,14 +60,6 @@ func (_u *ConsentStampUpdate) SetWhatsappStartOccurredAt(v time.Time) *ConsentSt
 	return _u
 }
 
-// SetNillableWhatsappStartOccurredAt sets the "whatsapp_start_occurred_at" field if the given value is not nil.
-func (_u *ConsentStampUpdate) SetNillableWhatsappStartOccurredAt(v *time.Time) *ConsentStampUpdate {
-	if v != nil {
-		_u.SetWhatsappStartOccurredAt(*v)
-	}
-	return _u
-}
-
 // ClearWhatsappStartOccurredAt clears the value of the "whatsapp_start_occurred_at" field.
 func (_u *ConsentStampUpdate) ClearWhatsappStartOccurredAt() *ConsentStampUpdate {
 	_u.mutation.ClearWhatsappStartOccurredAt()
@@ -94,14 +70,6 @@ func (_u *ConsentStampUpdate) ClearWhatsappStartOccurredAt() *ConsentStampUpdate
 func (_u *ConsentStampUpdate) SetOptOutIntegrationID(v int64) *ConsentStampUpdate {
 	_u.mutation.ResetOptOutIntegrationID()
 	_u.mutation.SetOptOutIntegrationID(v)
-	return _u
-}
-
-// SetNillableOptOutIntegrationID sets the "opt_out_integration_id" field if the given value is not nil.
-func (_u *ConsentStampUpdate) SetNillableOptOutIntegrationID(v *int64) *ConsentStampUpdate {
-	if v != nil {
-		_u.SetOptOutIntegrationID(*v)
-	}
 	return _u
 }
 
@@ -124,14 +92,6 @@ func (_u *ConsentStampUpdate) SetOptOutSequence(v int64) *ConsentStampUpdate {
 	return _u
 }
 
-// SetNillableOptOutSequence sets the "opt_out_sequence" field if the given value is not nil.
-func (_u *ConsentStampUpdate) SetNillableOptOutSequence(v *int64) *ConsentStampUpdate {
-	if v != nil {
-		_u.SetOptOutSequence(*v)
-	}
-	return _u
-}
-
 // AddOptOutSequence adds value to the "opt_out_sequence" field.
 func (_u *ConsentStampUpdate) AddOptOutSequence(v int64) *ConsentStampUpdate {
 	_u.mutation.AddOptOutSequence(v)
@@ -150,14 +110,6 @@ func (_u *ConsentStampUpdate) SetConfirmationOccurredAt(v time.Time) *ConsentSta
 	return _u
 }
 
-// SetNillableConfirmationOccurredAt sets the "confirmation_occurred_at" field if the given value is not nil.
-func (_u *ConsentStampUpdate) SetNillableConfirmationOccurredAt(v *time.Time) *ConsentStampUpdate {
-	if v != nil {
-		_u.SetConfirmationOccurredAt(*v)
-	}
-	return _u
-}
-
 // ClearConfirmationOccurredAt clears the value of the "confirmation_occurred_at" field.
 func (_u *ConsentStampUpdate) ClearConfirmationOccurredAt() *ConsentStampUpdate {
 	_u.mutation.ClearConfirmationOccurredAt()
@@ -167,14 +119,6 @@ func (_u *ConsentStampUpdate) ClearConfirmationOccurredAt() *ConsentStampUpdate 
 // SetEngagementTrackingOccurredAt sets the "engagement_tracking_occurred_at" field.
 func (_u *ConsentStampUpdate) SetEngagementTrackingOccurredAt(v time.Time) *ConsentStampUpdate {
 	_u.mutation.SetEngagementTrackingOccurredAt(v)
-	return _u
-}
-
-// SetNillableEngagementTrackingOccurredAt sets the "engagement_tracking_occurred_at" field if the given value is not nil.
-func (_u *ConsentStampUpdate) SetNillableEngagementTrackingOccurredAt(v *time.Time) *ConsentStampUpdate {
-	if v != nil {
-		_u.SetEngagementTrackingOccurredAt(*v)
-	}
 	return _u
 }
 
@@ -367,25 +311,9 @@ func (_u *ConsentStampUpdateOne) SetDestination(v string) *ConsentStampUpdateOne
 	return _u
 }
 
-// SetNillableDestination sets the "destination" field if the given value is not nil.
-func (_u *ConsentStampUpdateOne) SetNillableDestination(v *string) *ConsentStampUpdateOne {
-	if v != nil {
-		_u.SetDestination(*v)
-	}
-	return _u
-}
-
 // SetOptOutOccurredAt sets the "opt_out_occurred_at" field.
 func (_u *ConsentStampUpdateOne) SetOptOutOccurredAt(v time.Time) *ConsentStampUpdateOne {
 	_u.mutation.SetOptOutOccurredAt(v)
-	return _u
-}
-
-// SetNillableOptOutOccurredAt sets the "opt_out_occurred_at" field if the given value is not nil.
-func (_u *ConsentStampUpdateOne) SetNillableOptOutOccurredAt(v *time.Time) *ConsentStampUpdateOne {
-	if v != nil {
-		_u.SetOptOutOccurredAt(*v)
-	}
 	return _u
 }
 
@@ -401,14 +329,6 @@ func (_u *ConsentStampUpdateOne) SetWhatsappStartOccurredAt(v time.Time) *Consen
 	return _u
 }
 
-// SetNillableWhatsappStartOccurredAt sets the "whatsapp_start_occurred_at" field if the given value is not nil.
-func (_u *ConsentStampUpdateOne) SetNillableWhatsappStartOccurredAt(v *time.Time) *ConsentStampUpdateOne {
-	if v != nil {
-		_u.SetWhatsappStartOccurredAt(*v)
-	}
-	return _u
-}
-
 // ClearWhatsappStartOccurredAt clears the value of the "whatsapp_start_occurred_at" field.
 func (_u *ConsentStampUpdateOne) ClearWhatsappStartOccurredAt() *ConsentStampUpdateOne {
 	_u.mutation.ClearWhatsappStartOccurredAt()
@@ -419,14 +339,6 @@ func (_u *ConsentStampUpdateOne) ClearWhatsappStartOccurredAt() *ConsentStampUpd
 func (_u *ConsentStampUpdateOne) SetOptOutIntegrationID(v int64) *ConsentStampUpdateOne {
 	_u.mutation.ResetOptOutIntegrationID()
 	_u.mutation.SetOptOutIntegrationID(v)
-	return _u
-}
-
-// SetNillableOptOutIntegrationID sets the "opt_out_integration_id" field if the given value is not nil.
-func (_u *ConsentStampUpdateOne) SetNillableOptOutIntegrationID(v *int64) *ConsentStampUpdateOne {
-	if v != nil {
-		_u.SetOptOutIntegrationID(*v)
-	}
 	return _u
 }
 
@@ -449,14 +361,6 @@ func (_u *ConsentStampUpdateOne) SetOptOutSequence(v int64) *ConsentStampUpdateO
 	return _u
 }
 
-// SetNillableOptOutSequence sets the "opt_out_sequence" field if the given value is not nil.
-func (_u *ConsentStampUpdateOne) SetNillableOptOutSequence(v *int64) *ConsentStampUpdateOne {
-	if v != nil {
-		_u.SetOptOutSequence(*v)
-	}
-	return _u
-}
-
 // AddOptOutSequence adds value to the "opt_out_sequence" field.
 func (_u *ConsentStampUpdateOne) AddOptOutSequence(v int64) *ConsentStampUpdateOne {
 	_u.mutation.AddOptOutSequence(v)
@@ -475,14 +379,6 @@ func (_u *ConsentStampUpdateOne) SetConfirmationOccurredAt(v time.Time) *Consent
 	return _u
 }
 
-// SetNillableConfirmationOccurredAt sets the "confirmation_occurred_at" field if the given value is not nil.
-func (_u *ConsentStampUpdateOne) SetNillableConfirmationOccurredAt(v *time.Time) *ConsentStampUpdateOne {
-	if v != nil {
-		_u.SetConfirmationOccurredAt(*v)
-	}
-	return _u
-}
-
 // ClearConfirmationOccurredAt clears the value of the "confirmation_occurred_at" field.
 func (_u *ConsentStampUpdateOne) ClearConfirmationOccurredAt() *ConsentStampUpdateOne {
 	_u.mutation.ClearConfirmationOccurredAt()
@@ -492,14 +388,6 @@ func (_u *ConsentStampUpdateOne) ClearConfirmationOccurredAt() *ConsentStampUpda
 // SetEngagementTrackingOccurredAt sets the "engagement_tracking_occurred_at" field.
 func (_u *ConsentStampUpdateOne) SetEngagementTrackingOccurredAt(v time.Time) *ConsentStampUpdateOne {
 	_u.mutation.SetEngagementTrackingOccurredAt(v)
-	return _u
-}
-
-// SetNillableEngagementTrackingOccurredAt sets the "engagement_tracking_occurred_at" field if the given value is not nil.
-func (_u *ConsentStampUpdateOne) SetNillableEngagementTrackingOccurredAt(v *time.Time) *ConsentStampUpdateOne {
-	if v != nil {
-		_u.SetEngagementTrackingOccurredAt(*v)
-	}
 	return _u
 }
 

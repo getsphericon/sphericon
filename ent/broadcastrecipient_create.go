@@ -34,25 +34,9 @@ func (_c *BroadcastRecipientCreate) SetCreatedAt(v time.Time) *BroadcastRecipien
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *BroadcastRecipientCreate) SetNillableCreatedAt(v *time.Time) *BroadcastRecipientCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *BroadcastRecipientCreate) SetUpdatedAt(v time.Time) *BroadcastRecipientCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *BroadcastRecipientCreate) SetNillableUpdatedAt(v *time.Time) *BroadcastRecipientCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 
@@ -74,14 +58,6 @@ func (_c *BroadcastRecipientCreate) SetContactID(v int64) *BroadcastRecipientCre
 	return _c
 }
 
-// SetNillableContactID sets the "contact_id" field if the given value is not nil.
-func (_c *BroadcastRecipientCreate) SetNillableContactID(v *int64) *BroadcastRecipientCreate {
-	if v != nil {
-		_c.SetContactID(*v)
-	}
-	return _c
-}
-
 // SetVariantID sets the "variant_id" field.
 func (_c *BroadcastRecipientCreate) SetVariantID(v int64) *BroadcastRecipientCreate {
 	_c.mutation.SetVariantID(v)
@@ -99,14 +75,6 @@ func (_c *BroadcastRecipientCreate) SetNillableVariantID(v *int64) *BroadcastRec
 // SetInTest sets the "in_test" field.
 func (_c *BroadcastRecipientCreate) SetInTest(v bool) *BroadcastRecipientCreate {
 	_c.mutation.SetInTest(v)
-	return _c
-}
-
-// SetNillableInTest sets the "in_test" field if the given value is not nil.
-func (_c *BroadcastRecipientCreate) SetNillableInTest(v *bool) *BroadcastRecipientCreate {
-	if v != nil {
-		_c.SetInTest(*v)
-	}
 	return _c
 }
 

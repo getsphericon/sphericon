@@ -41,14 +41,6 @@ func (_u *IdentitySecretUpdate) SetSecretEncrypted(v string) *IdentitySecretUpda
 	return _u
 }
 
-// SetNillableSecretEncrypted sets the "secret_encrypted" field if the given value is not nil.
-func (_u *IdentitySecretUpdate) SetNillableSecretEncrypted(v *string) *IdentitySecretUpdate {
-	if v != nil {
-		_u.SetSecretEncrypted(*v)
-	}
-	return _u
-}
-
 // Mutation returns the IdentitySecretMutation object of the builder.
 func (_u *IdentitySecretUpdate) Mutation() *IdentitySecretMutation {
 	return _u.mutation
@@ -153,14 +145,6 @@ func (_u *IdentitySecretUpdateOne) SetUpdatedAt(v time.Time) *IdentitySecretUpda
 // SetSecretEncrypted sets the "secret_encrypted" field.
 func (_u *IdentitySecretUpdateOne) SetSecretEncrypted(v string) *IdentitySecretUpdateOne {
 	_u.mutation.SetSecretEncrypted(v)
-	return _u
-}
-
-// SetNillableSecretEncrypted sets the "secret_encrypted" field if the given value is not nil.
-func (_u *IdentitySecretUpdateOne) SetNillableSecretEncrypted(v *string) *IdentitySecretUpdateOne {
-	if v != nil {
-		_u.SetSecretEncrypted(*v)
-	}
 	return _u
 }
 

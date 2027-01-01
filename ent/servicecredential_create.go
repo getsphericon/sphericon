@@ -26,25 +26,9 @@ func (_c *ServiceCredentialCreate) SetCreatedAt(v time.Time) *ServiceCredentialC
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *ServiceCredentialCreate) SetNillableCreatedAt(v *time.Time) *ServiceCredentialCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *ServiceCredentialCreate) SetUpdatedAt(v time.Time) *ServiceCredentialCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *ServiceCredentialCreate) SetNillableUpdatedAt(v *time.Time) *ServiceCredentialCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 

@@ -27,25 +27,9 @@ func (_c *ControlGroupPeriodCreate) SetCreatedAt(v time.Time) *ControlGroupPerio
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *ControlGroupPeriodCreate) SetNillableCreatedAt(v *time.Time) *ControlGroupPeriodCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *ControlGroupPeriodCreate) SetUpdatedAt(v time.Time) *ControlGroupPeriodCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *ControlGroupPeriodCreate) SetNillableUpdatedAt(v *time.Time) *ControlGroupPeriodCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 

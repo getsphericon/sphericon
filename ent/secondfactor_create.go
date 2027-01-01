@@ -29,25 +29,9 @@ func (_c *SecondFactorCreate) SetCreatedAt(v time.Time) *SecondFactorCreate {
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *SecondFactorCreate) SetNillableCreatedAt(v *time.Time) *SecondFactorCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *SecondFactorCreate) SetUpdatedAt(v time.Time) *SecondFactorCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *SecondFactorCreate) SetNillableUpdatedAt(v *time.Time) *SecondFactorCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 
@@ -60,14 +44,6 @@ func (_c *SecondFactorCreate) SetUserID(v int64) *SecondFactorCreate {
 // SetSecretEncrypted sets the "secret_encrypted" field.
 func (_c *SecondFactorCreate) SetSecretEncrypted(v string) *SecondFactorCreate {
 	_c.mutation.SetSecretEncrypted(v)
-	return _c
-}
-
-// SetNillableSecretEncrypted sets the "secret_encrypted" field if the given value is not nil.
-func (_c *SecondFactorCreate) SetNillableSecretEncrypted(v *string) *SecondFactorCreate {
-	if v != nil {
-		_c.SetSecretEncrypted(*v)
-	}
 	return _c
 }
 
@@ -94,14 +70,6 @@ func (_c *SecondFactorCreate) SetNillableConfirmedAt(v *time.Time) *SecondFactor
 // SetLastStep sets the "last_step" field.
 func (_c *SecondFactorCreate) SetLastStep(v int64) *SecondFactorCreate {
 	_c.mutation.SetLastStep(v)
-	return _c
-}
-
-// SetNillableLastStep sets the "last_step" field if the given value is not nil.
-func (_c *SecondFactorCreate) SetNillableLastStep(v *int64) *SecondFactorCreate {
-	if v != nil {
-		_c.SetLastStep(*v)
-	}
 	return _c
 }
 

@@ -44,25 +44,9 @@ func (_u *SendingDomainEnvelopeUpdate) SetState(v sendingenvelope.State) *Sendin
 	return _u
 }
 
-// SetNillableState sets the "state" field if the given value is not nil.
-func (_u *SendingDomainEnvelopeUpdate) SetNillableState(v *sendingenvelope.State) *SendingDomainEnvelopeUpdate {
-	if v != nil {
-		_u.SetState(*v)
-	}
-	return _u
-}
-
 // SetMailFromDomain sets the "mail_from_domain" field.
 func (_u *SendingDomainEnvelopeUpdate) SetMailFromDomain(v string) *SendingDomainEnvelopeUpdate {
 	_u.mutation.SetMailFromDomain(v)
-	return _u
-}
-
-// SetNillableMailFromDomain sets the "mail_from_domain" field if the given value is not nil.
-func (_u *SendingDomainEnvelopeUpdate) SetNillableMailFromDomain(v *string) *SendingDomainEnvelopeUpdate {
-	if v != nil {
-		_u.SetMailFromDomain(*v)
-	}
 	return _u
 }
 
@@ -78,14 +62,6 @@ func (_u *SendingDomainEnvelopeUpdate) SetMailFromStatus(v providers.MailFromSta
 	return _u
 }
 
-// SetNillableMailFromStatus sets the "mail_from_status" field if the given value is not nil.
-func (_u *SendingDomainEnvelopeUpdate) SetNillableMailFromStatus(v *providers.MailFromStatus) *SendingDomainEnvelopeUpdate {
-	if v != nil {
-		_u.SetMailFromStatus(*v)
-	}
-	return _u
-}
-
 // ClearMailFromStatus clears the value of the "mail_from_status" field.
 func (_u *SendingDomainEnvelopeUpdate) ClearMailFromStatus() *SendingDomainEnvelopeUpdate {
 	_u.mutation.ClearMailFromStatus()
@@ -95,14 +71,6 @@ func (_u *SendingDomainEnvelopeUpdate) ClearMailFromStatus() *SendingDomainEnvel
 // SetMailFromOnMxFailure sets the "mail_from_on_mx_failure" field.
 func (_u *SendingDomainEnvelopeUpdate) SetMailFromOnMxFailure(v providers.MXFailureBehavior) *SendingDomainEnvelopeUpdate {
 	_u.mutation.SetMailFromOnMxFailure(v)
-	return _u
-}
-
-// SetNillableMailFromOnMxFailure sets the "mail_from_on_mx_failure" field if the given value is not nil.
-func (_u *SendingDomainEnvelopeUpdate) SetNillableMailFromOnMxFailure(v *providers.MXFailureBehavior) *SendingDomainEnvelopeUpdate {
-	if v != nil {
-		_u.SetMailFromOnMxFailure(*v)
-	}
 	return _u
 }
 
@@ -118,14 +86,6 @@ func (_u *SendingDomainEnvelopeUpdate) SetRecordHost(v string) *SendingDomainEnv
 	return _u
 }
 
-// SetNillableRecordHost sets the "record_host" field if the given value is not nil.
-func (_u *SendingDomainEnvelopeUpdate) SetNillableRecordHost(v *string) *SendingDomainEnvelopeUpdate {
-	if v != nil {
-		_u.SetRecordHost(*v)
-	}
-	return _u
-}
-
 // ClearRecordHost clears the value of the "record_host" field.
 func (_u *SendingDomainEnvelopeUpdate) ClearRecordHost() *SendingDomainEnvelopeUpdate {
 	_u.mutation.ClearRecordHost()
@@ -135,14 +95,6 @@ func (_u *SendingDomainEnvelopeUpdate) ClearRecordHost() *SendingDomainEnvelopeU
 // SetMxExchanger sets the "mx_exchanger" field.
 func (_u *SendingDomainEnvelopeUpdate) SetMxExchanger(v string) *SendingDomainEnvelopeUpdate {
 	_u.mutation.SetMxExchanger(v)
-	return _u
-}
-
-// SetNillableMxExchanger sets the "mx_exchanger" field if the given value is not nil.
-func (_u *SendingDomainEnvelopeUpdate) SetNillableMxExchanger(v *string) *SendingDomainEnvelopeUpdate {
-	if v != nil {
-		_u.SetMxExchanger(*v)
-	}
 	return _u
 }
 
@@ -156,14 +108,6 @@ func (_u *SendingDomainEnvelopeUpdate) ClearMxExchanger() *SendingDomainEnvelope
 func (_u *SendingDomainEnvelopeUpdate) SetMxPreference(v uint32) *SendingDomainEnvelopeUpdate {
 	_u.mutation.ResetMxPreference()
 	_u.mutation.SetMxPreference(v)
-	return _u
-}
-
-// SetNillableMxPreference sets the "mx_preference" field if the given value is not nil.
-func (_u *SendingDomainEnvelopeUpdate) SetNillableMxPreference(v *uint32) *SendingDomainEnvelopeUpdate {
-	if v != nil {
-		_u.SetMxPreference(*v)
-	}
 	return _u
 }
 
@@ -185,14 +129,6 @@ func (_u *SendingDomainEnvelopeUpdate) SetRecommendedTxt(v string) *SendingDomai
 	return _u
 }
 
-// SetNillableRecommendedTxt sets the "recommended_txt" field if the given value is not nil.
-func (_u *SendingDomainEnvelopeUpdate) SetNillableRecommendedTxt(v *string) *SendingDomainEnvelopeUpdate {
-	if v != nil {
-		_u.SetRecommendedTxt(*v)
-	}
-	return _u
-}
-
 // ClearRecommendedTxt clears the value of the "recommended_txt" field.
 func (_u *SendingDomainEnvelopeUpdate) ClearRecommendedTxt() *SendingDomainEnvelopeUpdate {
 	_u.mutation.ClearRecommendedTxt()
@@ -205,39 +141,15 @@ func (_u *SendingDomainEnvelopeUpdate) SetMailFromMxStatus(v domainname.RecordSt
 	return _u
 }
 
-// SetNillableMailFromMxStatus sets the "mail_from_mx_status" field if the given value is not nil.
-func (_u *SendingDomainEnvelopeUpdate) SetNillableMailFromMxStatus(v *domainname.RecordStatus) *SendingDomainEnvelopeUpdate {
-	if v != nil {
-		_u.SetMailFromMxStatus(*v)
-	}
-	return _u
-}
-
 // SetMailFromSpfStatus sets the "mail_from_spf_status" field.
 func (_u *SendingDomainEnvelopeUpdate) SetMailFromSpfStatus(v domainname.RecordStatus) *SendingDomainEnvelopeUpdate {
 	_u.mutation.SetMailFromSpfStatus(v)
 	return _u
 }
 
-// SetNillableMailFromSpfStatus sets the "mail_from_spf_status" field if the given value is not nil.
-func (_u *SendingDomainEnvelopeUpdate) SetNillableMailFromSpfStatus(v *domainname.RecordStatus) *SendingDomainEnvelopeUpdate {
-	if v != nil {
-		_u.SetMailFromSpfStatus(*v)
-	}
-	return _u
-}
-
 // SetCheckedAt sets the "checked_at" field.
 func (_u *SendingDomainEnvelopeUpdate) SetCheckedAt(v time.Time) *SendingDomainEnvelopeUpdate {
 	_u.mutation.SetCheckedAt(v)
-	return _u
-}
-
-// SetNillableCheckedAt sets the "checked_at" field if the given value is not nil.
-func (_u *SendingDomainEnvelopeUpdate) SetNillableCheckedAt(v *time.Time) *SendingDomainEnvelopeUpdate {
-	if v != nil {
-		_u.SetCheckedAt(*v)
-	}
 	return _u
 }
 
@@ -433,25 +345,9 @@ func (_u *SendingDomainEnvelopeUpdateOne) SetState(v sendingenvelope.State) *Sen
 	return _u
 }
 
-// SetNillableState sets the "state" field if the given value is not nil.
-func (_u *SendingDomainEnvelopeUpdateOne) SetNillableState(v *sendingenvelope.State) *SendingDomainEnvelopeUpdateOne {
-	if v != nil {
-		_u.SetState(*v)
-	}
-	return _u
-}
-
 // SetMailFromDomain sets the "mail_from_domain" field.
 func (_u *SendingDomainEnvelopeUpdateOne) SetMailFromDomain(v string) *SendingDomainEnvelopeUpdateOne {
 	_u.mutation.SetMailFromDomain(v)
-	return _u
-}
-
-// SetNillableMailFromDomain sets the "mail_from_domain" field if the given value is not nil.
-func (_u *SendingDomainEnvelopeUpdateOne) SetNillableMailFromDomain(v *string) *SendingDomainEnvelopeUpdateOne {
-	if v != nil {
-		_u.SetMailFromDomain(*v)
-	}
 	return _u
 }
 
@@ -467,14 +363,6 @@ func (_u *SendingDomainEnvelopeUpdateOne) SetMailFromStatus(v providers.MailFrom
 	return _u
 }
 
-// SetNillableMailFromStatus sets the "mail_from_status" field if the given value is not nil.
-func (_u *SendingDomainEnvelopeUpdateOne) SetNillableMailFromStatus(v *providers.MailFromStatus) *SendingDomainEnvelopeUpdateOne {
-	if v != nil {
-		_u.SetMailFromStatus(*v)
-	}
-	return _u
-}
-
 // ClearMailFromStatus clears the value of the "mail_from_status" field.
 func (_u *SendingDomainEnvelopeUpdateOne) ClearMailFromStatus() *SendingDomainEnvelopeUpdateOne {
 	_u.mutation.ClearMailFromStatus()
@@ -484,14 +372,6 @@ func (_u *SendingDomainEnvelopeUpdateOne) ClearMailFromStatus() *SendingDomainEn
 // SetMailFromOnMxFailure sets the "mail_from_on_mx_failure" field.
 func (_u *SendingDomainEnvelopeUpdateOne) SetMailFromOnMxFailure(v providers.MXFailureBehavior) *SendingDomainEnvelopeUpdateOne {
 	_u.mutation.SetMailFromOnMxFailure(v)
-	return _u
-}
-
-// SetNillableMailFromOnMxFailure sets the "mail_from_on_mx_failure" field if the given value is not nil.
-func (_u *SendingDomainEnvelopeUpdateOne) SetNillableMailFromOnMxFailure(v *providers.MXFailureBehavior) *SendingDomainEnvelopeUpdateOne {
-	if v != nil {
-		_u.SetMailFromOnMxFailure(*v)
-	}
 	return _u
 }
 
@@ -507,14 +387,6 @@ func (_u *SendingDomainEnvelopeUpdateOne) SetRecordHost(v string) *SendingDomain
 	return _u
 }
 
-// SetNillableRecordHost sets the "record_host" field if the given value is not nil.
-func (_u *SendingDomainEnvelopeUpdateOne) SetNillableRecordHost(v *string) *SendingDomainEnvelopeUpdateOne {
-	if v != nil {
-		_u.SetRecordHost(*v)
-	}
-	return _u
-}
-
 // ClearRecordHost clears the value of the "record_host" field.
 func (_u *SendingDomainEnvelopeUpdateOne) ClearRecordHost() *SendingDomainEnvelopeUpdateOne {
 	_u.mutation.ClearRecordHost()
@@ -524,14 +396,6 @@ func (_u *SendingDomainEnvelopeUpdateOne) ClearRecordHost() *SendingDomainEnvelo
 // SetMxExchanger sets the "mx_exchanger" field.
 func (_u *SendingDomainEnvelopeUpdateOne) SetMxExchanger(v string) *SendingDomainEnvelopeUpdateOne {
 	_u.mutation.SetMxExchanger(v)
-	return _u
-}
-
-// SetNillableMxExchanger sets the "mx_exchanger" field if the given value is not nil.
-func (_u *SendingDomainEnvelopeUpdateOne) SetNillableMxExchanger(v *string) *SendingDomainEnvelopeUpdateOne {
-	if v != nil {
-		_u.SetMxExchanger(*v)
-	}
 	return _u
 }
 
@@ -545,14 +409,6 @@ func (_u *SendingDomainEnvelopeUpdateOne) ClearMxExchanger() *SendingDomainEnvel
 func (_u *SendingDomainEnvelopeUpdateOne) SetMxPreference(v uint32) *SendingDomainEnvelopeUpdateOne {
 	_u.mutation.ResetMxPreference()
 	_u.mutation.SetMxPreference(v)
-	return _u
-}
-
-// SetNillableMxPreference sets the "mx_preference" field if the given value is not nil.
-func (_u *SendingDomainEnvelopeUpdateOne) SetNillableMxPreference(v *uint32) *SendingDomainEnvelopeUpdateOne {
-	if v != nil {
-		_u.SetMxPreference(*v)
-	}
 	return _u
 }
 
@@ -574,14 +430,6 @@ func (_u *SendingDomainEnvelopeUpdateOne) SetRecommendedTxt(v string) *SendingDo
 	return _u
 }
 
-// SetNillableRecommendedTxt sets the "recommended_txt" field if the given value is not nil.
-func (_u *SendingDomainEnvelopeUpdateOne) SetNillableRecommendedTxt(v *string) *SendingDomainEnvelopeUpdateOne {
-	if v != nil {
-		_u.SetRecommendedTxt(*v)
-	}
-	return _u
-}
-
 // ClearRecommendedTxt clears the value of the "recommended_txt" field.
 func (_u *SendingDomainEnvelopeUpdateOne) ClearRecommendedTxt() *SendingDomainEnvelopeUpdateOne {
 	_u.mutation.ClearRecommendedTxt()
@@ -594,39 +442,15 @@ func (_u *SendingDomainEnvelopeUpdateOne) SetMailFromMxStatus(v domainname.Recor
 	return _u
 }
 
-// SetNillableMailFromMxStatus sets the "mail_from_mx_status" field if the given value is not nil.
-func (_u *SendingDomainEnvelopeUpdateOne) SetNillableMailFromMxStatus(v *domainname.RecordStatus) *SendingDomainEnvelopeUpdateOne {
-	if v != nil {
-		_u.SetMailFromMxStatus(*v)
-	}
-	return _u
-}
-
 // SetMailFromSpfStatus sets the "mail_from_spf_status" field.
 func (_u *SendingDomainEnvelopeUpdateOne) SetMailFromSpfStatus(v domainname.RecordStatus) *SendingDomainEnvelopeUpdateOne {
 	_u.mutation.SetMailFromSpfStatus(v)
 	return _u
 }
 
-// SetNillableMailFromSpfStatus sets the "mail_from_spf_status" field if the given value is not nil.
-func (_u *SendingDomainEnvelopeUpdateOne) SetNillableMailFromSpfStatus(v *domainname.RecordStatus) *SendingDomainEnvelopeUpdateOne {
-	if v != nil {
-		_u.SetMailFromSpfStatus(*v)
-	}
-	return _u
-}
-
 // SetCheckedAt sets the "checked_at" field.
 func (_u *SendingDomainEnvelopeUpdateOne) SetCheckedAt(v time.Time) *SendingDomainEnvelopeUpdateOne {
 	_u.mutation.SetCheckedAt(v)
-	return _u
-}
-
-// SetNillableCheckedAt sets the "checked_at" field if the given value is not nil.
-func (_u *SendingDomainEnvelopeUpdateOne) SetNillableCheckedAt(v *time.Time) *SendingDomainEnvelopeUpdateOne {
-	if v != nil {
-		_u.SetCheckedAt(*v)
-	}
 	return _u
 }
 

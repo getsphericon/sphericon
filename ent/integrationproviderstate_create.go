@@ -28,25 +28,9 @@ func (_c *IntegrationProviderStateCreate) SetCreatedAt(v time.Time) *Integration
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *IntegrationProviderStateCreate) SetNillableCreatedAt(v *time.Time) *IntegrationProviderStateCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *IntegrationProviderStateCreate) SetUpdatedAt(v time.Time) *IntegrationProviderStateCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *IntegrationProviderStateCreate) SetNillableUpdatedAt(v *time.Time) *IntegrationProviderStateCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 

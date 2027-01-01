@@ -42,14 +42,6 @@ func (_u *AnalyticsRemovalUpdate) SetWrittenXid(v uint64) *AnalyticsRemovalUpdat
 	return _u
 }
 
-// SetNillableWrittenXid sets the "written_xid" field if the given value is not nil.
-func (_u *AnalyticsRemovalUpdate) SetNillableWrittenXid(v *uint64) *AnalyticsRemovalUpdate {
-	if v != nil {
-		_u.SetWrittenXid(*v)
-	}
-	return _u
-}
-
 // AddWrittenXid adds value to the "written_xid" field.
 func (_u *AnalyticsRemovalUpdate) AddWrittenXid(v int64) *AnalyticsRemovalUpdate {
 	_u.mutation.AddWrittenXid(v)
@@ -156,14 +148,6 @@ func (_u *AnalyticsRemovalUpdateOne) SetUpdatedAt(v time.Time) *AnalyticsRemoval
 func (_u *AnalyticsRemovalUpdateOne) SetWrittenXid(v uint64) *AnalyticsRemovalUpdateOne {
 	_u.mutation.ResetWrittenXid()
 	_u.mutation.SetWrittenXid(v)
-	return _u
-}
-
-// SetNillableWrittenXid sets the "written_xid" field if the given value is not nil.
-func (_u *AnalyticsRemovalUpdateOne) SetNillableWrittenXid(v *uint64) *AnalyticsRemovalUpdateOne {
-	if v != nil {
-		_u.SetWrittenXid(*v)
-	}
 	return _u
 }
 

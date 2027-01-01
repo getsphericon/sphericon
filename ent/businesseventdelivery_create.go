@@ -33,25 +33,9 @@ func (_c *BusinessEventDeliveryCreate) SetCreatedAt(v time.Time) *BusinessEventD
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *BusinessEventDeliveryCreate) SetNillableCreatedAt(v *time.Time) *BusinessEventDeliveryCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *BusinessEventDeliveryCreate) SetUpdatedAt(v time.Time) *BusinessEventDeliveryCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *BusinessEventDeliveryCreate) SetNillableUpdatedAt(v *time.Time) *BusinessEventDeliveryCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 
@@ -85,14 +69,6 @@ func (_c *BusinessEventDeliveryCreate) SetNotificationFactsEncrypted(v string) *
 	return _c
 }
 
-// SetNillableNotificationFactsEncrypted sets the "notification_facts_encrypted" field if the given value is not nil.
-func (_c *BusinessEventDeliveryCreate) SetNillableNotificationFactsEncrypted(v *string) *BusinessEventDeliveryCreate {
-	if v != nil {
-		_c.SetNotificationFactsEncrypted(*v)
-	}
-	return _c
-}
-
 // SetPersonDigests sets the "person_digests" field.
 func (_c *BusinessEventDeliveryCreate) SetPersonDigests(v []string) *BusinessEventDeliveryCreate {
 	_c.mutation.SetPersonDigests(v)
@@ -108,14 +84,6 @@ func (_c *BusinessEventDeliveryCreate) SetOperations(v []businesseventprocessing
 // SetIdentifiedContact sets the "identified_contact" field.
 func (_c *BusinessEventDeliveryCreate) SetIdentifiedContact(v int64) *BusinessEventDeliveryCreate {
 	_c.mutation.SetIdentifiedContact(v)
-	return _c
-}
-
-// SetNillableIdentifiedContact sets the "identified_contact" field if the given value is not nil.
-func (_c *BusinessEventDeliveryCreate) SetNillableIdentifiedContact(v *int64) *BusinessEventDeliveryCreate {
-	if v != nil {
-		_c.SetIdentifiedContact(*v)
-	}
 	return _c
 }
 

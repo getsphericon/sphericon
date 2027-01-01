@@ -35,25 +35,9 @@ func (_c *UnsubscribeCreate) SetCreatedAt(v time.Time) *UnsubscribeCreate {
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *UnsubscribeCreate) SetNillableCreatedAt(v *time.Time) *UnsubscribeCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *UnsubscribeCreate) SetUpdatedAt(v time.Time) *UnsubscribeCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *UnsubscribeCreate) SetNillableUpdatedAt(v *time.Time) *UnsubscribeCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 
@@ -140,14 +124,6 @@ func (_c *UnsubscribeCreate) SetNillableContactID(v *int64) *UnsubscribeCreate {
 // SetReturnedByCapture sets the "returned_by_capture" field.
 func (_c *UnsubscribeCreate) SetReturnedByCapture(v bool) *UnsubscribeCreate {
 	_c.mutation.SetReturnedByCapture(v)
-	return _c
-}
-
-// SetNillableReturnedByCapture sets the "returned_by_capture" field if the given value is not nil.
-func (_c *UnsubscribeCreate) SetNillableReturnedByCapture(v *bool) *UnsubscribeCreate {
-	if v != nil {
-		_c.SetReturnedByCapture(*v)
-	}
 	return _c
 }
 

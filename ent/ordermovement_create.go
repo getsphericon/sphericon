@@ -30,25 +30,9 @@ func (_c *OrderMovementCreate) SetCreatedAt(v time.Time) *OrderMovementCreate {
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *OrderMovementCreate) SetNillableCreatedAt(v *time.Time) *OrderMovementCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *OrderMovementCreate) SetUpdatedAt(v time.Time) *OrderMovementCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *OrderMovementCreate) SetNillableUpdatedAt(v *time.Time) *OrderMovementCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 

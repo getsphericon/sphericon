@@ -29,25 +29,9 @@ func (_c *SendCapLimiterCreate) SetCreatedAt(v time.Time) *SendCapLimiterCreate 
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *SendCapLimiterCreate) SetNillableCreatedAt(v *time.Time) *SendCapLimiterCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *SendCapLimiterCreate) SetUpdatedAt(v time.Time) *SendCapLimiterCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *SendCapLimiterCreate) SetNillableUpdatedAt(v *time.Time) *SendCapLimiterCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 

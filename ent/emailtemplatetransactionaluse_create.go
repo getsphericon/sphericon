@@ -30,25 +30,9 @@ func (_c *EmailTemplateTransactionalUseCreate) SetCreatedAt(v time.Time) *EmailT
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *EmailTemplateTransactionalUseCreate) SetNillableCreatedAt(v *time.Time) *EmailTemplateTransactionalUseCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *EmailTemplateTransactionalUseCreate) SetUpdatedAt(v time.Time) *EmailTemplateTransactionalUseCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *EmailTemplateTransactionalUseCreate) SetNillableUpdatedAt(v *time.Time) *EmailTemplateTransactionalUseCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 

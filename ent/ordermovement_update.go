@@ -42,14 +42,6 @@ func (_u *OrderMovementUpdate) SetWrittenXid(v uint64) *OrderMovementUpdate {
 	return _u
 }
 
-// SetNillableWrittenXid sets the "written_xid" field if the given value is not nil.
-func (_u *OrderMovementUpdate) SetNillableWrittenXid(v *uint64) *OrderMovementUpdate {
-	if v != nil {
-		_u.SetWrittenXid(*v)
-	}
-	return _u
-}
-
 // AddWrittenXid adds value to the "written_xid" field.
 func (_u *OrderMovementUpdate) AddWrittenXid(v int64) *OrderMovementUpdate {
 	_u.mutation.AddWrittenXid(v)
@@ -167,14 +159,6 @@ func (_u *OrderMovementUpdateOne) SetUpdatedAt(v time.Time) *OrderMovementUpdate
 func (_u *OrderMovementUpdateOne) SetWrittenXid(v uint64) *OrderMovementUpdateOne {
 	_u.mutation.ResetWrittenXid()
 	_u.mutation.SetWrittenXid(v)
-	return _u
-}
-
-// SetNillableWrittenXid sets the "written_xid" field if the given value is not nil.
-func (_u *OrderMovementUpdateOne) SetNillableWrittenXid(v *uint64) *OrderMovementUpdateOne {
-	if v != nil {
-		_u.SetWrittenXid(*v)
-	}
 	return _u
 }
 

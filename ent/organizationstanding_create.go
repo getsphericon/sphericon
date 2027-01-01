@@ -29,25 +29,9 @@ func (_c *OrganizationStandingCreate) SetCreatedAt(v time.Time) *OrganizationSta
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *OrganizationStandingCreate) SetNillableCreatedAt(v *time.Time) *OrganizationStandingCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *OrganizationStandingCreate) SetUpdatedAt(v time.Time) *OrganizationStandingCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *OrganizationStandingCreate) SetNillableUpdatedAt(v *time.Time) *OrganizationStandingCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 
@@ -60,14 +44,6 @@ func (_c *OrganizationStandingCreate) SetOrganizationID(v int64) *OrganizationSt
 // SetFeedPosition sets the "feed_position" field.
 func (_c *OrganizationStandingCreate) SetFeedPosition(v int64) *OrganizationStandingCreate {
 	_c.mutation.SetFeedPosition(v)
-	return _c
-}
-
-// SetNillableFeedPosition sets the "feed_position" field if the given value is not nil.
-func (_c *OrganizationStandingCreate) SetNillableFeedPosition(v *int64) *OrganizationStandingCreate {
-	if v != nil {
-		_c.SetFeedPosition(*v)
-	}
 	return _c
 }
 

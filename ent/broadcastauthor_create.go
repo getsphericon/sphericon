@@ -33,25 +33,9 @@ func (_c *BroadcastAuthorCreate) SetCreatedAt(v time.Time) *BroadcastAuthorCreat
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *BroadcastAuthorCreate) SetNillableCreatedAt(v *time.Time) *BroadcastAuthorCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *BroadcastAuthorCreate) SetUpdatedAt(v time.Time) *BroadcastAuthorCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *BroadcastAuthorCreate) SetNillableUpdatedAt(v *time.Time) *BroadcastAuthorCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 

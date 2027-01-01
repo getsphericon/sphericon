@@ -41,39 +41,15 @@ func (_u *JoinDomainUpdate) SetDomain(v string) *JoinDomainUpdate {
 	return _u
 }
 
-// SetNillableDomain sets the "domain" field if the given value is not nil.
-func (_u *JoinDomainUpdate) SetNillableDomain(v *string) *JoinDomainUpdate {
-	if v != nil {
-		_u.SetDomain(*v)
-	}
-	return _u
-}
-
 // SetToken sets the "token" field.
 func (_u *JoinDomainUpdate) SetToken(v string) *JoinDomainUpdate {
 	_u.mutation.SetToken(v)
 	return _u
 }
 
-// SetNillableToken sets the "token" field if the given value is not nil.
-func (_u *JoinDomainUpdate) SetNillableToken(v *string) *JoinDomainUpdate {
-	if v != nil {
-		_u.SetToken(*v)
-	}
-	return _u
-}
-
 // SetVerifiedAt sets the "verified_at" field.
 func (_u *JoinDomainUpdate) SetVerifiedAt(v time.Time) *JoinDomainUpdate {
 	_u.mutation.SetVerifiedAt(v)
-	return _u
-}
-
-// SetNillableVerifiedAt sets the "verified_at" field if the given value is not nil.
-func (_u *JoinDomainUpdate) SetNillableVerifiedAt(v *time.Time) *JoinDomainUpdate {
-	if v != nil {
-		_u.SetVerifiedAt(*v)
-	}
 	return _u
 }
 
@@ -86,14 +62,6 @@ func (_u *JoinDomainUpdate) ClearVerifiedAt() *JoinDomainUpdate {
 // SetLastCheckedAt sets the "last_checked_at" field.
 func (_u *JoinDomainUpdate) SetLastCheckedAt(v time.Time) *JoinDomainUpdate {
 	_u.mutation.SetLastCheckedAt(v)
-	return _u
-}
-
-// SetNillableLastCheckedAt sets the "last_checked_at" field if the given value is not nil.
-func (_u *JoinDomainUpdate) SetNillableLastCheckedAt(v *time.Time) *JoinDomainUpdate {
-	if v != nil {
-		_u.SetLastCheckedAt(*v)
-	}
 	return _u
 }
 
@@ -235,39 +203,15 @@ func (_u *JoinDomainUpdateOne) SetDomain(v string) *JoinDomainUpdateOne {
 	return _u
 }
 
-// SetNillableDomain sets the "domain" field if the given value is not nil.
-func (_u *JoinDomainUpdateOne) SetNillableDomain(v *string) *JoinDomainUpdateOne {
-	if v != nil {
-		_u.SetDomain(*v)
-	}
-	return _u
-}
-
 // SetToken sets the "token" field.
 func (_u *JoinDomainUpdateOne) SetToken(v string) *JoinDomainUpdateOne {
 	_u.mutation.SetToken(v)
 	return _u
 }
 
-// SetNillableToken sets the "token" field if the given value is not nil.
-func (_u *JoinDomainUpdateOne) SetNillableToken(v *string) *JoinDomainUpdateOne {
-	if v != nil {
-		_u.SetToken(*v)
-	}
-	return _u
-}
-
 // SetVerifiedAt sets the "verified_at" field.
 func (_u *JoinDomainUpdateOne) SetVerifiedAt(v time.Time) *JoinDomainUpdateOne {
 	_u.mutation.SetVerifiedAt(v)
-	return _u
-}
-
-// SetNillableVerifiedAt sets the "verified_at" field if the given value is not nil.
-func (_u *JoinDomainUpdateOne) SetNillableVerifiedAt(v *time.Time) *JoinDomainUpdateOne {
-	if v != nil {
-		_u.SetVerifiedAt(*v)
-	}
 	return _u
 }
 
@@ -280,14 +224,6 @@ func (_u *JoinDomainUpdateOne) ClearVerifiedAt() *JoinDomainUpdateOne {
 // SetLastCheckedAt sets the "last_checked_at" field.
 func (_u *JoinDomainUpdateOne) SetLastCheckedAt(v time.Time) *JoinDomainUpdateOne {
 	_u.mutation.SetLastCheckedAt(v)
-	return _u
-}
-
-// SetNillableLastCheckedAt sets the "last_checked_at" field if the given value is not nil.
-func (_u *JoinDomainUpdateOne) SetNillableLastCheckedAt(v *time.Time) *JoinDomainUpdateOne {
-	if v != nil {
-		_u.SetLastCheckedAt(*v)
-	}
 	return _u
 }
 

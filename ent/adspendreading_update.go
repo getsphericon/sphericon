@@ -44,14 +44,6 @@ func (_u *AdSpendReadingUpdate) SetAccountID(v string) *AdSpendReadingUpdate {
 	return _u
 }
 
-// SetNillableAccountID sets the "account_id" field if the given value is not nil.
-func (_u *AdSpendReadingUpdate) SetNillableAccountID(v *string) *AdSpendReadingUpdate {
-	if v != nil {
-		_u.SetAccountID(*v)
-	}
-	return _u
-}
-
 // ClearAccountID clears the value of the "account_id" field.
 func (_u *AdSpendReadingUpdate) ClearAccountID() *AdSpendReadingUpdate {
 	_u.mutation.ClearAccountID()
@@ -61,14 +53,6 @@ func (_u *AdSpendReadingUpdate) ClearAccountID() *AdSpendReadingUpdate {
 // SetReadStartedAt sets the "read_started_at" field.
 func (_u *AdSpendReadingUpdate) SetReadStartedAt(v time.Time) *AdSpendReadingUpdate {
 	_u.mutation.SetReadStartedAt(v)
-	return _u
-}
-
-// SetNillableReadStartedAt sets the "read_started_at" field if the given value is not nil.
-func (_u *AdSpendReadingUpdate) SetNillableReadStartedAt(v *time.Time) *AdSpendReadingUpdate {
-	if v != nil {
-		_u.SetReadStartedAt(*v)
-	}
 	return _u
 }
 
@@ -84,14 +68,6 @@ func (_u *AdSpendReadingUpdate) SetFirstDay(v time.Time) *AdSpendReadingUpdate {
 	return _u
 }
 
-// SetNillableFirstDay sets the "first_day" field if the given value is not nil.
-func (_u *AdSpendReadingUpdate) SetNillableFirstDay(v *time.Time) *AdSpendReadingUpdate {
-	if v != nil {
-		_u.SetFirstDay(*v)
-	}
-	return _u
-}
-
 // ClearFirstDay clears the value of the "first_day" field.
 func (_u *AdSpendReadingUpdate) ClearFirstDay() *AdSpendReadingUpdate {
 	_u.mutation.ClearFirstDay()
@@ -101,14 +77,6 @@ func (_u *AdSpendReadingUpdate) ClearFirstDay() *AdSpendReadingUpdate {
 // SetLastDay sets the "last_day" field.
 func (_u *AdSpendReadingUpdate) SetLastDay(v time.Time) *AdSpendReadingUpdate {
 	_u.mutation.SetLastDay(v)
-	return _u
-}
-
-// SetNillableLastDay sets the "last_day" field if the given value is not nil.
-func (_u *AdSpendReadingUpdate) SetNillableLastDay(v *time.Time) *AdSpendReadingUpdate {
-	if v != nil {
-		_u.SetLastDay(*v)
-	}
 	return _u
 }
 
@@ -136,14 +104,6 @@ func (_u *AdSpendReadingUpdate) SetReadUntil(v time.Time) *AdSpendReadingUpdate 
 	return _u
 }
 
-// SetNillableReadUntil sets the "read_until" field if the given value is not nil.
-func (_u *AdSpendReadingUpdate) SetNillableReadUntil(v *time.Time) *AdSpendReadingUpdate {
-	if v != nil {
-		_u.SetReadUntil(*v)
-	}
-	return _u
-}
-
 // ClearReadUntil clears the value of the "read_until" field.
 func (_u *AdSpendReadingUpdate) ClearReadUntil() *AdSpendReadingUpdate {
 	_u.mutation.ClearReadUntil()
@@ -156,14 +116,6 @@ func (_u *AdSpendReadingUpdate) SetLastReadAt(v time.Time) *AdSpendReadingUpdate
 	return _u
 }
 
-// SetNillableLastReadAt sets the "last_read_at" field if the given value is not nil.
-func (_u *AdSpendReadingUpdate) SetNillableLastReadAt(v *time.Time) *AdSpendReadingUpdate {
-	if v != nil {
-		_u.SetLastReadAt(*v)
-	}
-	return _u
-}
-
 // ClearLastReadAt clears the value of the "last_read_at" field.
 func (_u *AdSpendReadingUpdate) ClearLastReadAt() *AdSpendReadingUpdate {
 	_u.mutation.ClearLastReadAt()
@@ -173,14 +125,6 @@ func (_u *AdSpendReadingUpdate) ClearLastReadAt() *AdSpendReadingUpdate {
 // SetNextReadAt sets the "next_read_at" field.
 func (_u *AdSpendReadingUpdate) SetNextReadAt(v time.Time) *AdSpendReadingUpdate {
 	_u.mutation.SetNextReadAt(v)
-	return _u
-}
-
-// SetNillableNextReadAt sets the "next_read_at" field if the given value is not nil.
-func (_u *AdSpendReadingUpdate) SetNillableNextReadAt(v *time.Time) *AdSpendReadingUpdate {
-	if v != nil {
-		_u.SetNextReadAt(*v)
-	}
 	return _u
 }
 
@@ -226,14 +170,6 @@ func (_u *AdSpendReadingUpdate) SetOverlapFoundAt(v time.Time) *AdSpendReadingUp
 	return _u
 }
 
-// SetNillableOverlapFoundAt sets the "overlap_found_at" field if the given value is not nil.
-func (_u *AdSpendReadingUpdate) SetNillableOverlapFoundAt(v *time.Time) *AdSpendReadingUpdate {
-	if v != nil {
-		_u.SetOverlapFoundAt(*v)
-	}
-	return _u
-}
-
 // ClearOverlapFoundAt clears the value of the "overlap_found_at" field.
 func (_u *AdSpendReadingUpdate) ClearOverlapFoundAt() *AdSpendReadingUpdate {
 	_u.mutation.ClearOverlapFoundAt()
@@ -243,14 +179,6 @@ func (_u *AdSpendReadingUpdate) ClearOverlapFoundAt() *AdSpendReadingUpdate {
 // SetErrorCode sets the "error_code" field.
 func (_u *AdSpendReadingUpdate) SetErrorCode(v syncrun.ErrorCode) *AdSpendReadingUpdate {
 	_u.mutation.SetErrorCode(v)
-	return _u
-}
-
-// SetNillableErrorCode sets the "error_code" field if the given value is not nil.
-func (_u *AdSpendReadingUpdate) SetNillableErrorCode(v *syncrun.ErrorCode) *AdSpendReadingUpdate {
-	if v != nil {
-		_u.SetErrorCode(*v)
-	}
 	return _u
 }
 
@@ -267,14 +195,6 @@ func (_u *AdSpendReadingUpdate) SetFailures(v int) *AdSpendReadingUpdate {
 	return _u
 }
 
-// SetNillableFailures sets the "failures" field if the given value is not nil.
-func (_u *AdSpendReadingUpdate) SetNillableFailures(v *int) *AdSpendReadingUpdate {
-	if v != nil {
-		_u.SetFailures(*v)
-	}
-	return _u
-}
-
 // AddFailures adds value to the "failures" field.
 func (_u *AdSpendReadingUpdate) AddFailures(v int) *AdSpendReadingUpdate {
 	_u.mutation.AddFailures(v)
@@ -284,14 +204,6 @@ func (_u *AdSpendReadingUpdate) AddFailures(v int) *AdSpendReadingUpdate {
 // SetFailingSince sets the "failing_since" field.
 func (_u *AdSpendReadingUpdate) SetFailingSince(v time.Time) *AdSpendReadingUpdate {
 	_u.mutation.SetFailingSince(v)
-	return _u
-}
-
-// SetNillableFailingSince sets the "failing_since" field if the given value is not nil.
-func (_u *AdSpendReadingUpdate) SetNillableFailingSince(v *time.Time) *AdSpendReadingUpdate {
-	if v != nil {
-		_u.SetFailingSince(*v)
-	}
 	return _u
 }
 
@@ -509,14 +421,6 @@ func (_u *AdSpendReadingUpdateOne) SetAccountID(v string) *AdSpendReadingUpdateO
 	return _u
 }
 
-// SetNillableAccountID sets the "account_id" field if the given value is not nil.
-func (_u *AdSpendReadingUpdateOne) SetNillableAccountID(v *string) *AdSpendReadingUpdateOne {
-	if v != nil {
-		_u.SetAccountID(*v)
-	}
-	return _u
-}
-
 // ClearAccountID clears the value of the "account_id" field.
 func (_u *AdSpendReadingUpdateOne) ClearAccountID() *AdSpendReadingUpdateOne {
 	_u.mutation.ClearAccountID()
@@ -526,14 +430,6 @@ func (_u *AdSpendReadingUpdateOne) ClearAccountID() *AdSpendReadingUpdateOne {
 // SetReadStartedAt sets the "read_started_at" field.
 func (_u *AdSpendReadingUpdateOne) SetReadStartedAt(v time.Time) *AdSpendReadingUpdateOne {
 	_u.mutation.SetReadStartedAt(v)
-	return _u
-}
-
-// SetNillableReadStartedAt sets the "read_started_at" field if the given value is not nil.
-func (_u *AdSpendReadingUpdateOne) SetNillableReadStartedAt(v *time.Time) *AdSpendReadingUpdateOne {
-	if v != nil {
-		_u.SetReadStartedAt(*v)
-	}
 	return _u
 }
 
@@ -549,14 +445,6 @@ func (_u *AdSpendReadingUpdateOne) SetFirstDay(v time.Time) *AdSpendReadingUpdat
 	return _u
 }
 
-// SetNillableFirstDay sets the "first_day" field if the given value is not nil.
-func (_u *AdSpendReadingUpdateOne) SetNillableFirstDay(v *time.Time) *AdSpendReadingUpdateOne {
-	if v != nil {
-		_u.SetFirstDay(*v)
-	}
-	return _u
-}
-
 // ClearFirstDay clears the value of the "first_day" field.
 func (_u *AdSpendReadingUpdateOne) ClearFirstDay() *AdSpendReadingUpdateOne {
 	_u.mutation.ClearFirstDay()
@@ -566,14 +454,6 @@ func (_u *AdSpendReadingUpdateOne) ClearFirstDay() *AdSpendReadingUpdateOne {
 // SetLastDay sets the "last_day" field.
 func (_u *AdSpendReadingUpdateOne) SetLastDay(v time.Time) *AdSpendReadingUpdateOne {
 	_u.mutation.SetLastDay(v)
-	return _u
-}
-
-// SetNillableLastDay sets the "last_day" field if the given value is not nil.
-func (_u *AdSpendReadingUpdateOne) SetNillableLastDay(v *time.Time) *AdSpendReadingUpdateOne {
-	if v != nil {
-		_u.SetLastDay(*v)
-	}
 	return _u
 }
 
@@ -601,14 +481,6 @@ func (_u *AdSpendReadingUpdateOne) SetReadUntil(v time.Time) *AdSpendReadingUpda
 	return _u
 }
 
-// SetNillableReadUntil sets the "read_until" field if the given value is not nil.
-func (_u *AdSpendReadingUpdateOne) SetNillableReadUntil(v *time.Time) *AdSpendReadingUpdateOne {
-	if v != nil {
-		_u.SetReadUntil(*v)
-	}
-	return _u
-}
-
 // ClearReadUntil clears the value of the "read_until" field.
 func (_u *AdSpendReadingUpdateOne) ClearReadUntil() *AdSpendReadingUpdateOne {
 	_u.mutation.ClearReadUntil()
@@ -621,14 +493,6 @@ func (_u *AdSpendReadingUpdateOne) SetLastReadAt(v time.Time) *AdSpendReadingUpd
 	return _u
 }
 
-// SetNillableLastReadAt sets the "last_read_at" field if the given value is not nil.
-func (_u *AdSpendReadingUpdateOne) SetNillableLastReadAt(v *time.Time) *AdSpendReadingUpdateOne {
-	if v != nil {
-		_u.SetLastReadAt(*v)
-	}
-	return _u
-}
-
 // ClearLastReadAt clears the value of the "last_read_at" field.
 func (_u *AdSpendReadingUpdateOne) ClearLastReadAt() *AdSpendReadingUpdateOne {
 	_u.mutation.ClearLastReadAt()
@@ -638,14 +502,6 @@ func (_u *AdSpendReadingUpdateOne) ClearLastReadAt() *AdSpendReadingUpdateOne {
 // SetNextReadAt sets the "next_read_at" field.
 func (_u *AdSpendReadingUpdateOne) SetNextReadAt(v time.Time) *AdSpendReadingUpdateOne {
 	_u.mutation.SetNextReadAt(v)
-	return _u
-}
-
-// SetNillableNextReadAt sets the "next_read_at" field if the given value is not nil.
-func (_u *AdSpendReadingUpdateOne) SetNillableNextReadAt(v *time.Time) *AdSpendReadingUpdateOne {
-	if v != nil {
-		_u.SetNextReadAt(*v)
-	}
 	return _u
 }
 
@@ -691,14 +547,6 @@ func (_u *AdSpendReadingUpdateOne) SetOverlapFoundAt(v time.Time) *AdSpendReadin
 	return _u
 }
 
-// SetNillableOverlapFoundAt sets the "overlap_found_at" field if the given value is not nil.
-func (_u *AdSpendReadingUpdateOne) SetNillableOverlapFoundAt(v *time.Time) *AdSpendReadingUpdateOne {
-	if v != nil {
-		_u.SetOverlapFoundAt(*v)
-	}
-	return _u
-}
-
 // ClearOverlapFoundAt clears the value of the "overlap_found_at" field.
 func (_u *AdSpendReadingUpdateOne) ClearOverlapFoundAt() *AdSpendReadingUpdateOne {
 	_u.mutation.ClearOverlapFoundAt()
@@ -708,14 +556,6 @@ func (_u *AdSpendReadingUpdateOne) ClearOverlapFoundAt() *AdSpendReadingUpdateOn
 // SetErrorCode sets the "error_code" field.
 func (_u *AdSpendReadingUpdateOne) SetErrorCode(v syncrun.ErrorCode) *AdSpendReadingUpdateOne {
 	_u.mutation.SetErrorCode(v)
-	return _u
-}
-
-// SetNillableErrorCode sets the "error_code" field if the given value is not nil.
-func (_u *AdSpendReadingUpdateOne) SetNillableErrorCode(v *syncrun.ErrorCode) *AdSpendReadingUpdateOne {
-	if v != nil {
-		_u.SetErrorCode(*v)
-	}
 	return _u
 }
 
@@ -732,14 +572,6 @@ func (_u *AdSpendReadingUpdateOne) SetFailures(v int) *AdSpendReadingUpdateOne {
 	return _u
 }
 
-// SetNillableFailures sets the "failures" field if the given value is not nil.
-func (_u *AdSpendReadingUpdateOne) SetNillableFailures(v *int) *AdSpendReadingUpdateOne {
-	if v != nil {
-		_u.SetFailures(*v)
-	}
-	return _u
-}
-
 // AddFailures adds value to the "failures" field.
 func (_u *AdSpendReadingUpdateOne) AddFailures(v int) *AdSpendReadingUpdateOne {
 	_u.mutation.AddFailures(v)
@@ -749,14 +581,6 @@ func (_u *AdSpendReadingUpdateOne) AddFailures(v int) *AdSpendReadingUpdateOne {
 // SetFailingSince sets the "failing_since" field.
 func (_u *AdSpendReadingUpdateOne) SetFailingSince(v time.Time) *AdSpendReadingUpdateOne {
 	_u.mutation.SetFailingSince(v)
-	return _u
-}
-
-// SetNillableFailingSince sets the "failing_since" field if the given value is not nil.
-func (_u *AdSpendReadingUpdateOne) SetNillableFailingSince(v *time.Time) *AdSpendReadingUpdateOne {
-	if v != nil {
-		_u.SetFailingSince(*v)
-	}
 	return _u
 }
 

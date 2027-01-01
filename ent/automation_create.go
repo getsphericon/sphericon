@@ -33,25 +33,9 @@ func (_c *AutomationCreate) SetCreatedAt(v time.Time) *AutomationCreate {
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *AutomationCreate) SetNillableCreatedAt(v *time.Time) *AutomationCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *AutomationCreate) SetUpdatedAt(v time.Time) *AutomationCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *AutomationCreate) SetNillableUpdatedAt(v *time.Time) *AutomationCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 
@@ -98,14 +82,6 @@ func (_c *AutomationCreate) SetNillableActivatedAt(v *time.Time) *AutomationCrea
 // SetRevision sets the "revision" field.
 func (_c *AutomationCreate) SetRevision(v int64) *AutomationCreate {
 	_c.mutation.SetRevision(v)
-	return _c
-}
-
-// SetNillableRevision sets the "revision" field if the given value is not nil.
-func (_c *AutomationCreate) SetNillableRevision(v *int64) *AutomationCreate {
-	if v != nil {
-		_c.SetRevision(*v)
-	}
 	return _c
 }
 

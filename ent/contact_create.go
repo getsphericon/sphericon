@@ -41,25 +41,9 @@ func (_c *ContactCreate) SetCreatedAt(v time.Time) *ContactCreate {
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *ContactCreate) SetNillableCreatedAt(v *time.Time) *ContactCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *ContactCreate) SetUpdatedAt(v time.Time) *ContactCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *ContactCreate) SetNillableUpdatedAt(v *time.Time) *ContactCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 
@@ -78,14 +62,6 @@ func (_c *ContactCreate) SetWorkspaceID(v int64) *ContactCreate {
 // SetRevision sets the "revision" field.
 func (_c *ContactCreate) SetRevision(v int64) *ContactCreate {
 	_c.mutation.SetRevision(v)
-	return _c
-}
-
-// SetNillableRevision sets the "revision" field if the given value is not nil.
-func (_c *ContactCreate) SetNillableRevision(v *int64) *ContactCreate {
-	if v != nil {
-		_c.SetRevision(*v)
-	}
 	return _c
 }
 
@@ -176,14 +152,6 @@ func (_c *ContactCreate) SetNillableEmailVerifiedVia(v *emailverifiedvia.Via) *C
 // SetEmailVerifiedCaptured sets the "email_verified_captured" field.
 func (_c *ContactCreate) SetEmailVerifiedCaptured(v bool) *ContactCreate {
 	_c.mutation.SetEmailVerifiedCaptured(v)
-	return _c
-}
-
-// SetNillableEmailVerifiedCaptured sets the "email_verified_captured" field if the given value is not nil.
-func (_c *ContactCreate) SetNillableEmailVerifiedCaptured(v *bool) *ContactCreate {
-	if v != nil {
-		_c.SetEmailVerifiedCaptured(*v)
-	}
 	return _c
 }
 

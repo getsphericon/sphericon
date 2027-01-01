@@ -33,25 +33,9 @@ func (_c *AutomationAuthorCreate) SetCreatedAt(v time.Time) *AutomationAuthorCre
 	return _c
 }
 
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *AutomationAuthorCreate) SetNillableCreatedAt(v *time.Time) *AutomationAuthorCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *AutomationAuthorCreate) SetUpdatedAt(v time.Time) *AutomationAuthorCreate {
 	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *AutomationAuthorCreate) SetNillableUpdatedAt(v *time.Time) *AutomationAuthorCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
 	return _c
 }
 
