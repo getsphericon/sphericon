@@ -14,6 +14,8 @@ import type {
   JsonObject,
 } from './generated/collect/models.ts'
 import { loadFormPreview } from './loadFormDisplay.ts'
+import { maskAddress, maskPageView } from './pageAddress.ts'
+import type { MaskPath } from './pageAddress.ts'
 import { read, write } from './storage.ts'
 import { forgetVisit } from './visit.ts'
 import type { PageEntry } from './visitEntry.ts'
@@ -42,6 +44,21 @@ export interface TrackerConfig {
   baseUrl: string
   /** The Form host origin. Defaults to baseUrl when the instance uses one origin. */
   formUrl?: string
+  /**
+   * Writes the path of a page of the site before the tracker stores or sends its address, for a path
+   * that holds a token or a name:
+   * `(url) => url.pathname.startsWith('/invitations/') ? '/invitations' : url.pathname`.
+   *
+   * It is called for an address of the site itself, its subdomains included: the address and the referrer
+   * of a visit, those of a Form's observations and responses, and `url`, `path` and `referrer` of
+   * {@link trackPageView}. It is given the address to write, which is not always the current page's.
+   * The origin, the query and another site's address stay as they are. When it throws or returns no path
+   * that starts with `/`, the path is `/` and the error is reported to the page.
+   *
+   * The properties of {@link track}, the page title and the other scripts of the page are not covered,
+   * and what was stored before it was set is not rewritten.
+   */
+  maskPath?: ((url: URL) => string) | undefined
 }
 
 // Public payload shapes are derived from the generated collect contract;
@@ -59,15 +76,20 @@ export type { EmailAddress, JsonObject }
 // contractcopy-ignore-next-line -- The site's browser consent is independent of the consent recorded by the API.
 export type TrackerConsent = 'granted' | 'pending' | 'denied'
 
-type DeferredCommand =
-  | ['identify', IdentifyInput?]
+type PageView = Parameters<typeof trackPageView>[0]
+
+type EventCommand =
   | ['track', string, EventProperties | undefined]
-  | ['reset']
+  // A command of its own, so that its addresses are masked however long the call waits, against the
+  // address of the page the call was made on.
+  | ['pageView', PageView, string]
+
+type DeferredCommand = ['identify', IdentifyInput?] | EventCommand | ['reset']
 
 type QueueCommand =
   | DeferredCommand
   | ['setTrackerConsent', TrackerConsent]
-  | ['init', Partial<TrackerConfig>]
+  | ['init', Partial<TrackerConfig>?]
 interface WorkspaceConsentPolicy {
   requireTrackerConsent: boolean
 }
@@ -121,7 +143,23 @@ function normalizeConfig(config: Partial<TrackerConfig> | null | undefined): Tra
 
   const baseUrl = (config?.baseUrl?.trim() || '').replace(/\/$/, '')
 
-  return { collectKey, baseUrl, formUrl: config?.formUrl?.trim() ?? '' }
+  return {
+    collectKey,
+    baseUrl,
+    formUrl: config?.formUrl?.trim() ?? '',
+    maskPath: config?.maskPath,
+  }
+}
+
+// A plain tag takes the rest of the configuration from its attributes, and the function from here.
+function findMaskPathInQueue(commands: QueueCommand[]): MaskPath | undefined {
+  for (const command of commands) {
+    if (command[0] === 'init' && command[1]?.maskPath) {
+      return command[1].maskPath
+    }
+  }
+
+  return undefined
 }
 
 function findConfigInQueue(commands: QueueCommand[]): TrackerConfig | null {
@@ -596,7 +634,9 @@ function deferCommand(command: DeferredCommand, config: TrackerConfig, moment?: 
   }
   if (deferredCommands.length === QUEUE_LIMIT) {
     // An Event gives way before an Identify, which says whose the Events after it are.
-    const oldestEvent = deferredCommands.findIndex((deferred) => deferred.command[0] === 'track')
+    const oldestEvent = deferredCommands.findIndex(
+      ({ command: [name] }) => name === 'track' || name === 'pageView',
+    )
     deferredCommands.splice(Math.max(oldestEvent, 0), 1)
   }
   deferredCommands.push({
@@ -664,7 +704,7 @@ function processQueueCommand(command: QueueCommand, moment?: CallMoment): void {
     return
   }
 
-  recordEvent(command[1], command[2], moment)
+  recordEvent(command, moment)
 }
 
 /**
@@ -696,7 +736,10 @@ export function initTracking(config?: TrackerConfig, scriptOrigin?: string): voi
     return
   }
 
-  trackerConfig = resolved
+  trackerConfig = {
+    ...resolved,
+    maskPath: resolved.maskPath ?? findMaskPathInQueue(initialQueue),
+  }
   window._spq = []
   window._spq.push = (...commands) => {
     for (const command of commands) {
@@ -722,13 +765,14 @@ export function initTracking(config?: TrackerConfig, scriptOrigin?: string): voi
 
   window.addEventListener('pagehide', flushOnPageHide)
   if (workspacePolicy === undefined) {
-    configObserver = observeWorkspaceConfig(resolved, scriptOrigin, {
+    configObserver = observeWorkspaceConfig(trackerConfig, scriptOrigin, {
       apply: configureTrackerConsent,
       suspend: pauseDelivery,
       granted: hasLiveGrant,
       getVisitorId: () => resumeDelivery()?.visitorId,
       submitterOfNow,
       observe: observeForm,
+      maskAddress: (address) => maskAddress(address, trackerConfig?.maskPath),
       whenConfirmed,
       confirm: confirmGrant,
       visitStarted: recordVisit,
@@ -962,20 +1006,27 @@ function browserContext(): NonNullable<CollectIdentifyInput['context']> {
  * orders and revenue are read only from what your server reports.
  */
 export function track(action: string, properties?: EventProperties): void {
-  recordEvent(action, properties)
+  recordEvent(['track', action, properties])
 }
 
-function recordEvent(
-  action: string,
-  properties: EventProperties | undefined,
-  moment?: CallMoment,
-): void {
-  const runtime = runtimeForCommand(['track', action, properties], moment)
+// The addresses are masked here, before the Event is stored: the command that waits keeps them in
+// memory as the site gave them.
+function eventProperties(command: EventCommand): EventProperties | undefined {
+  if (command[0] === 'track') {
+    return snapshot(command[2] ?? null)
+  }
+  const view = snapshot(command[1])
+  return view && maskPageView(view, trackerConfig?.maskPath, command[2])
+}
+
+function recordEvent(command: EventCommand, moment?: CallMoment): void {
+  const runtime = runtimeForCommand(command, moment)
   if (!runtime) {
     return
   }
 
-  const sent = snapshot(properties ?? null)
+  const action = command[0] === 'track' ? command[1] : 'page.view'
+  const sent = eventProperties(command)
   if (sent === undefined) {
     return
   }
@@ -1024,5 +1075,6 @@ export function trackPageView(input: {
   locale: string
 }): void {
   configObserver?.check()
-  track('page.view', input)
+  // A server renders no page, and records nothing.
+  recordEvent(['pageView', input, isBrowser ? window.location.href : ''])
 }

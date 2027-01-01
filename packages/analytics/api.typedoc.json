@@ -7,7 +7,7 @@
 	"flags": {},
 	"children": [
 		{
-			"id": 48,
+			"id": 52,
 			"name": "IdentifyInput",
 			"variant": "declaration",
 			"kind": 256,
@@ -22,7 +22,7 @@
 			},
 			"children": [
 				{
-					"id": 49,
+					"id": 53,
 					"name": "email",
 					"variant": "declaration",
 					"kind": 1024,
@@ -51,7 +51,7 @@
 					}
 				},
 				{
-					"id": 52,
+					"id": 56,
 					"name": "identityToken",
 					"variant": "declaration",
 					"kind": 1024,
@@ -152,7 +152,7 @@
 					}
 				},
 				{
-					"id": 50,
+					"id": 54,
 					"name": "phone",
 					"variant": "declaration",
 					"kind": 1024,
@@ -197,7 +197,7 @@
 					}
 				},
 				{
-					"id": 51,
+					"id": 55,
 					"name": "subjectId",
 					"variant": "declaration",
 					"kind": 1024,
@@ -226,7 +226,7 @@
 					}
 				},
 				{
-					"id": 53,
+					"id": 57,
 					"name": "traits",
 					"variant": "declaration",
 					"kind": 1024,
@@ -351,7 +351,7 @@
 						"types": [
 							{
 								"type": "reference",
-								"target": 57,
+								"target": 61,
 								"name": "JsonObject",
 								"package": "@sphericon/analytics"
 							},
@@ -373,11 +373,11 @@
 				{
 					"title": "Properties",
 					"children": [
-						49,
-						52,
-						50,
-						51,
-						53
+						53,
+						56,
+						54,
+						55,
+						57
 					]
 				}
 			],
@@ -420,7 +420,7 @@
 			]
 		},
 		{
-			"id": 57,
+			"id": 61,
 			"name": "JsonObject",
 			"variant": "declaration",
 			"kind": 256,
@@ -435,14 +435,14 @@
 			},
 			"indexSignatures": [
 				{
-					"id": 58,
+					"id": 62,
 					"name": "__index",
 					"variant": "signature",
 					"kind": 8192,
 					"flags": {},
 					"parameters": [
 						{
-							"id": 59,
+							"id": 63,
 							"name": "key",
 							"variant": "param",
 							"kind": 32768,
@@ -549,6 +549,133 @@
 						"type": "intrinsic",
 						"name": "string"
 					}
+				},
+				{
+					"id": 48,
+					"name": "maskPath",
+					"variant": "declaration",
+					"kind": 1024,
+					"flags": {
+						"isOptional": true
+					},
+					"comment": {
+						"summary": [
+							{
+								"kind": "text",
+								"text": "Writes the path of a page of the site before the tracker stores or sends its address, for a path\nthat holds a token or a name:\n"
+							},
+							{
+								"kind": "code",
+								"text": "`(url) => url.pathname.startsWith('/invitations/') ? '/invitations' : url.pathname`"
+							},
+							{
+								"kind": "text",
+								"text": ".\n\nIt is called for an address of the site itself, its subdomains included: the address and the referrer\nof a visit, those of a Form's observations and responses, and "
+							},
+							{
+								"kind": "code",
+								"text": "`url`"
+							},
+							{
+								"kind": "text",
+								"text": ", "
+							},
+							{
+								"kind": "code",
+								"text": "`path`"
+							},
+							{
+								"kind": "text",
+								"text": " and "
+							},
+							{
+								"kind": "code",
+								"text": "`referrer`"
+							},
+							{
+								"kind": "text",
+								"text": " of\n"
+							},
+							{
+								"kind": "inline-tag",
+								"tag": "@link",
+								"text": "trackPageView",
+								"target": 35
+							},
+							{
+								"kind": "text",
+								"text": ". It is given the address to write, which is not always the current page's.\nThe origin, the query and another site's address stay as they are. When it throws or returns no path\nthat starts with "
+							},
+							{
+								"kind": "code",
+								"text": "`/`"
+							},
+							{
+								"kind": "text",
+								"text": ", the path is "
+							},
+							{
+								"kind": "code",
+								"text": "`/`"
+							},
+							{
+								"kind": "text",
+								"text": " and the error is reported to the page.\n\nThe properties of "
+							},
+							{
+								"kind": "inline-tag",
+								"tag": "@link",
+								"text": "track",
+								"target": 31
+							},
+							{
+								"kind": "text",
+								"text": ", the page title and the other scripts of the page are not covered,\nand what was stored before it was set is not rewritten."
+							}
+						]
+					},
+					"type": {
+						"type": "reflection",
+						"declaration": {
+							"id": 49,
+							"name": "__type",
+							"variant": "declaration",
+							"kind": 65536,
+							"flags": {},
+							"signatures": [
+								{
+									"id": 50,
+									"name": "__type",
+									"variant": "signature",
+									"kind": 4096,
+									"flags": {},
+									"parameters": [
+										{
+											"id": 51,
+											"name": "url",
+											"variant": "param",
+											"kind": 32768,
+											"flags": {},
+											"type": {
+												"type": "reference",
+												"target": {
+													"packageName": "typescript",
+													"packagePath": "lib/lib.dom.d.ts",
+													"qualifiedName": "URL"
+												},
+												"name": "URL",
+												"package": "typescript"
+											}
+										}
+									],
+									"type": {
+										"type": "intrinsic",
+										"name": "string"
+									}
+								}
+							]
+						}
+					}
 				}
 			],
 			"groups": [
@@ -557,13 +684,14 @@
 					"children": [
 						46,
 						45,
-						47
+						47,
+						48
 					]
 				}
 			]
 		},
 		{
-			"id": 56,
+			"id": 60,
 			"name": "EmailAddress",
 			"variant": "declaration",
 			"kind": 2097152,
@@ -588,7 +716,7 @@
 			}
 		},
 		{
-			"id": 54,
+			"id": 58,
 			"name": "EventProperties",
 			"variant": "declaration",
 			"kind": 2097152,
@@ -606,7 +734,7 @@
 				"types": [
 					{
 						"type": "reference",
-						"target": 57,
+						"target": 61,
 						"name": "JsonObject",
 						"package": "@sphericon/analytics"
 					},
@@ -618,7 +746,7 @@
 			}
 		},
 		{
-			"id": 55,
+			"id": 59,
 			"name": "TrackerConsent",
 			"variant": "declaration",
 			"kind": 2097152,
@@ -672,7 +800,7 @@
 					},
 					"type": {
 						"type": "reference",
-						"target": 55,
+						"target": 59,
 						"name": "TrackerConsent",
 						"package": "@sphericon/analytics"
 					}
@@ -709,7 +837,7 @@
 							"flags": {},
 							"type": {
 								"type": "reference",
-								"target": 48,
+								"target": 52,
 								"name": "IdentifyInput",
 								"package": "@sphericon/analytics"
 							}
@@ -876,7 +1004,7 @@
 													"flags": {},
 													"type": {
 														"type": "reference",
-														"target": 55,
+														"target": 59,
 														"name": "TrackerConsent",
 														"package": "@sphericon/analytics"
 													}
@@ -976,7 +1104,7 @@
 							"flags": {},
 							"type": {
 								"type": "reference",
-								"target": 55,
+								"target": 59,
 								"name": "TrackerConsent",
 								"package": "@sphericon/analytics"
 							}
@@ -1222,7 +1350,7 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 54,
+								"target": 58,
 								"name": "EventProperties",
 								"package": "@sphericon/analytics"
 							}
@@ -1364,17 +1492,17 @@
 		{
 			"title": "Interfaces",
 			"children": [
-				48,
-				57,
+				52,
+				61,
 				44
 			]
 		},
 		{
 			"title": "Type Aliases",
 			"children": [
-				56,
-				54,
-				55
+				60,
+				58,
+				59
 			]
 		},
 		{
@@ -1618,54 +1746,74 @@
 		"48": {
 			"packageName": "@sphericon/analytics",
 			"packagePath": "src/index.ts",
-			"qualifiedName": "IdentifyInput"
+			"qualifiedName": "TrackerConfig.maskPath"
 		},
 		"49": {
 			"packageName": "@sphericon/analytics",
-			"packagePath": "src/generated/collect/models.ts",
-			"qualifiedName": "email"
+			"packagePath": "src/index.ts",
+			"qualifiedName": "__type"
 		},
 		"50": {
 			"packageName": "@sphericon/analytics",
-			"packagePath": "src/generated/collect/models.ts",
-			"qualifiedName": "phone"
+			"packagePath": "src/index.ts",
+			"qualifiedName": "__type"
 		},
 		"51": {
 			"packageName": "@sphericon/analytics",
-			"packagePath": "src/generated/collect/models.ts",
-			"qualifiedName": "subjectId"
+			"packagePath": "src/index.ts",
+			"qualifiedName": "url"
 		},
 		"52": {
 			"packageName": "@sphericon/analytics",
-			"packagePath": "src/generated/collect/models.ts",
-			"qualifiedName": "identityToken"
+			"packagePath": "src/index.ts",
+			"qualifiedName": "IdentifyInput"
 		},
 		"53": {
 			"packageName": "@sphericon/analytics",
 			"packagePath": "src/generated/collect/models.ts",
-			"qualifiedName": "traits"
+			"qualifiedName": "email"
 		},
 		"54": {
 			"packageName": "@sphericon/analytics",
-			"packagePath": "src/index.ts",
-			"qualifiedName": "EventProperties"
+			"packagePath": "src/generated/collect/models.ts",
+			"qualifiedName": "phone"
 		},
 		"55": {
 			"packageName": "@sphericon/analytics",
-			"packagePath": "src/index.ts",
-			"qualifiedName": "TrackerConsent"
+			"packagePath": "src/generated/collect/models.ts",
+			"qualifiedName": "subjectId"
 		},
 		"56": {
 			"packageName": "@sphericon/analytics",
 			"packagePath": "src/generated/collect/models.ts",
-			"qualifiedName": "EmailAddress"
+			"qualifiedName": "identityToken"
 		},
 		"57": {
 			"packageName": "@sphericon/analytics",
 			"packagePath": "src/generated/collect/models.ts",
-			"qualifiedName": "JsonObject"
+			"qualifiedName": "traits"
 		},
 		"58": {
+			"packageName": "@sphericon/analytics",
+			"packagePath": "src/index.ts",
+			"qualifiedName": "EventProperties"
+		},
+		"59": {
+			"packageName": "@sphericon/analytics",
+			"packagePath": "src/index.ts",
+			"qualifiedName": "TrackerConsent"
+		},
+		"60": {
+			"packageName": "@sphericon/analytics",
+			"packagePath": "src/generated/collect/models.ts",
+			"qualifiedName": "EmailAddress"
+		},
+		"61": {
+			"packageName": "@sphericon/analytics",
+			"packagePath": "src/generated/collect/models.ts",
+			"qualifiedName": "JsonObject"
+		},
+		"62": {
 			"packageName": "@sphericon/analytics",
 			"packagePath": "src/generated/collect/models.ts",
 			"qualifiedName": "JsonObject.__index"

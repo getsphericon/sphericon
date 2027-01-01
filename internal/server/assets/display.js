@@ -22,7 +22,7 @@ USE OR OTHER DEALINGS IN THE SOFTWARE.
 // ../../node_modules/.pnpm/uuid@14.0.3/node_modules/uuid/dist/stringify.js
 var $ = [];
 for (let e = 0; e < 256; ++e) $.push((e + 256).toString(16).slice(1));
-function oa(e, t = 0) {
+function la(e, t = 0) {
 	return ($[e[t + 0]] + $[e[t + 1]] + $[e[t + 2]] + $[e[t + 3]] + "-" + $[e[t + 4]] + $[e[t + 5]] + "-" + $[e[t + 6]] + $[e[t + 7]] + "-" + $[e[t + 8]] + $[e[t + 9]] + "-" + $[e[t + 10]] + $[e[t + 11]] + $[e[t + 12]] + $[e[t + 13]] + $[e[t + 14]] + $[e[t + 15]]).toLowerCase();
 }
 // ../../node_modules/.pnpm/uuid@14.0.3/node_modules/uuid/dist/rng.js
@@ -38,7 +38,7 @@ function r(e, t, r) {
 			for (let e = 0; e < 16; ++e) t[r + e] = i[e];
 			return t;
 		}
-		return oa(i);
+		return la(i);
 	}(e, t, r);
 }
 // src/bounds.gen.ts
@@ -1115,17 +1115,79 @@ function ii(e, { format: t, mount: n, onTeaserClick: r, onOpen: a }, o) {
 function ai() {
 	return new URLSearchParams(location.search).get("sph_form");
 }
+// ../../node_modules/.pnpm/js-cookie@3.0.8/node_modules/js-cookie/dist/js.cookie.mjs
+function oi(e) {
+	for (var t = 1; t < arguments.length; t++) {
+		var n = arguments[t];
+		for (var r in n) r !== "__proto__" && (e[r] = n[r]);
+	}
+	return e;
+}
+function si(e, t) {
+	function n(n, r, i) {
+		if (typeof document < "u") {
+			typeof (i = oi({}, t, i)).expires == "number" && (i.expires = new Date(Date.now() + i.expires * 864e5)), i.expires && (i.expires = i.expires.toUTCString()), n = encodeURIComponent(n).replace(/%(2[346B]|5E|60|7C)/g, decodeURIComponent).replace(/[()]/g, escape);
+			var a = "";
+			for (var o in i) i[o] && (a += "; " + o, i[o] !== !0 && (a += "=" + i[o].split(";")[0]));
+			return document.cookie = n + "=" + e.write(r, n) + a;
+		}
+	}
+	return Object.create({
+		set: n,
+		get: function(t) {
+			if (!(typeof document > "u" || arguments.length && !t)) {
+				for (var n = document.cookie ? document.cookie.split("; ") : [], r = {}, i = 0; i < n.length; i++) {
+					var a = n[i].split("="), o = a.slice(1).join("=");
+					try {
+						var s = decodeURIComponent(a[0]);
+						if (s in r || (r[s] = e.read(o, s)), t === s) break;
+					} catch {}
+				}
+				return t ? r[t] : r;
+			}
+		},
+		remove: function(e, t) {
+			n(e, "", oi({}, t, { expires: -1 }));
+		},
+		withAttributes: function(e) {
+			return si(this.converter, oi({}, this.attributes, e));
+		},
+		withConverter: function(e) {
+			return si(oi({}, this.converter, e), this.attributes);
+		}
+	}, {
+		attributes: { value: Object.freeze(t) },
+		converter: { value: Object.freeze(e) }
+	});
+}
+si({
+	read: function(e) {
+		return e[0] === "\"" && (e = e.slice(1, -1)), e.replace(/(%[\dA-F]{2})+/gi, decodeURIComponent);
+	},
+	write: function(e) {
+		return encodeURIComponent(e).replace(/%(2[346BF]|3[AC-F]|40|5[BDE]|60|7[BCD])/g, decodeURIComponent);
+	}
+}, { path: "/" });
+// src/pageAddress.ts
+function ci(e) {
+	try {
+		let { protocol: t, host: n, pathname: r } = new URL(e);
+		return n && `${t}//${n}${r}`;
+	} catch {
+		return "";
+	}
+}
 // src/formPreview.ts
-var oi = { cache: "no-store" };
-async function si(e, t, n) {
+var li = { cache: "no-store" };
+async function ui(e, t, n) {
 	let r = await u(e).formPreviewRead({
 		key: t,
 		token: n
-	}, oi);
+	}, li);
 	return r.status === 200 ? r.data : void 0;
 }
-async function ci(e, t, n) {
-	let r = u(e), i = await r.formConfigRead({ key: t }, oi);
+async function di(e, t, n) {
+	let r = u(e), i = await r.formConfigRead({ key: t }, li);
 	if (i.status !== 200) return;
 	let a = i.data.forms.find((e) => e.id === n);
 	if (!a) return;
@@ -1133,7 +1195,7 @@ async function ci(e, t, n) {
 		key: t,
 		id: n,
 		version: a.version
-	}, oi);
+	}, li);
 	return o === void 0 ? void 0 : {
 		content: o,
 		format: a.format,
@@ -1141,7 +1203,7 @@ async function ci(e, t, n) {
 	};
 }
 async function e(e, t, n) {
-	let r = "token" in n ? await si(e, t, n.token) : await ci(e, t, n.liveID);
+	let r = "token" in n ? await ui(e, t, n.token) : await di(e, t, n.liveID);
 	r && p(r.content) && (document.readyState === "loading" && await new Promise((e) => {
 		document.addEventListener("DOMContentLoaded", () => e(), { once: !0 });
 	}), ii(r.content, {
@@ -1153,16 +1215,16 @@ async function e(e, t, n) {
 	}));
 }
 // src/formDisplay.ts
-function li(e, t = location.href) {
+function ea(e, t = location.href) {
 	switch (e.operator) {
 		case "equals": return t === e.value;
 		case "startsWith": return t.startsWith(e.value);
 		case "contains": return t.includes(e.value);
-		case "wildcard": return ui(t, e.value);
+		case "wildcard": return ta(t, e.value);
 		default: return !1;
 	}
 }
-function ui(e, t) {
+function ta(e, t) {
 	let n = t.split("*"), r = n.shift() ?? "", i = n.pop();
 	if (i === void 0) return e === r;
 	if (!e.startsWith(r) || !e.endsWith(i)) return !1;
@@ -1174,18 +1236,18 @@ function ui(e, t) {
 	}
 	return a <= o;
 }
-function di(e, t) {
+function na(e, t) {
 	try {
 		return e.closest(t) !== null;
 	} catch {
 		return !1;
 	}
 }
-function ea() {
+function ra() {
 	let e = document.scrollingElement, t = e ? e.scrollHeight - e.clientHeight : 0;
 	return e && t > 0 ? e.scrollTop / t * 100 : 0;
 }
-function ta(e, t) {
+function ia(e, t) {
 	let n = new URLSearchParams(t?.[4]), r = {};
 	for (let e of [
 		"source",
@@ -1203,18 +1265,18 @@ function ta(e, t) {
 		...Object.keys(r).length > 0 && { entryCampaign: r }
 	};
 }
-function na(e, t) {
+function aa(e, t) {
 	return e.endsAt !== void 0 && t >= Date.parse(e.endsAt);
 }
-var ra = {
+var oa = {
 	high: 2,
 	normal: 1,
 	low: 0
 };
-function ia(e, t) {
-	return ra[t.rules.priority ?? "normal"] - ra[e.rules.priority ?? "normal"] || Date.parse(t.publishedAt) - Date.parse(e.publishedAt);
+function sa(e, t) {
+	return oa[t.rules.priority ?? "normal"] - oa[e.rules.priority ?? "normal"] || Date.parse(t.publishedAt) - Date.parse(e.publishedAt);
 }
-function aa(e) {
+function ca(e) {
 	switch (e.format) {
 		case "popup":
 		case "slide-in": return "overlay";
@@ -1224,7 +1286,7 @@ function aa(e) {
 	}
 }
 function t(e, t, n) {
-	let i = u(e), s = w(t, n), c = [], l = !1, d, p = 0, m = /* @__PURE__ */ new Set(), h = /* @__PURE__ */ new Map(), g = 0, _, v, y = /* @__PURE__ */ new Set(), x = /* @__PURE__ */ new Set(), S = /* @__PURE__ */ new Set(), C = !1, T = ea(), E = /* @__PURE__ */ new Set(), D = /* @__PURE__ */ new Set(), O = matchMedia("(hover: hover) and (pointer: fine)"), { getVisitorId: k } = n, A = f({
+	let i = u(e), s = w(t, n), c = [], l = !1, d, p = 0, m = /* @__PURE__ */ new Set(), h = /* @__PURE__ */ new Map(), g = 0, _, v, y = /* @__PURE__ */ new Set(), x = /* @__PURE__ */ new Set(), S = /* @__PURE__ */ new Set(), C = !1, T = ra(), E = /* @__PURE__ */ new Set(), D = /* @__PURE__ */ new Set(), O = matchMedia("(hover: hover) and (pointer: fine)"), { getVisitorId: k } = n, A = f({
 		origin: e,
 		key: t
 	}, {
@@ -1238,11 +1300,11 @@ function t(e, t, n) {
 	function M(e) {
 		let { rules: t } = e;
 		return A.allows(e) && !s.suppressed(e, d.visit?.[0] ?? 0) && function(e, t) {
-			return (!e.urlInclude || li(e.urlInclude)) && (!e.urlExclude || !li(e.urlExclude)) && (!e.device || e.device === (t ? "desktop" : "mobile"));
+			return (!e.urlInclude || ea(e.urlInclude)) && (!e.urlExclude || !ea(e.urlExclude)) && (!e.device || e.device === (t ? "desktop" : "mobile"));
 		}(t, O.matches) && (!n.granted() || function(e, t) {
 			let { minPages: n, visitor: r, entryReferrer: i, entryCampaign: a } = e;
 			if (!n && !r && !i && !a) return !0;
-			if (!t || n && t[2] < n || r && r !== (t[3] ? "returning" : "new") || i && (!t[5] || !li(i, t[5]))) return !1;
+			if (!t || n && t[2] < n || r && r !== (t[3] ? "returning" : "new") || i && (!t[5] || !ea(i, t[5]))) return !1;
 			let o = new URLSearchParams(t[4]);
 			return Object.entries(a ?? {}).every(([e, t]) => o.get(`utm_${e}`) === t);
 		}(t, d.visit));
@@ -1275,15 +1337,15 @@ function t(e, t, n) {
 		let e = p, t = Date.now(), n = /* @__PURE__ */ new Map(), r = ai();
 		for (let i of c) {
 			if (r && i.id !== r) continue;
-			let a = i.id === r, o = a ? "overlay" : aa(i);
-			if (o === null || I(o) || S.has(i.version) || !a && (na(i, t) || !M(i))) continue;
+			let a = i.id === r, o = a ? "overlay" : ca(i);
+			if (o === null || I(o) || S.has(i.version) || !a && (aa(i, t) || !M(i))) continue;
 			let s = a ? t : P(i);
 			if (s > t) {
 				e = Math.min(e, s);
 				continue;
 			}
 			let c = n.get(o);
-			(!c || ia(i, c) < 0) && n.set(o, i);
+			(!c || sa(i, c) < 0) && n.set(o, i);
 		}
 		for (let [e, t] of n) F(t) || te(t, e, t.id === r);
 		e < p && (_ = window.setTimeout(L, e - Date.now()));
@@ -1307,8 +1369,8 @@ function t(e, t, n) {
 			}
 			if (!x()) return;
 			let w = !1, T = () => {
-				let e = (location.origin + location.pathname).slice(0, a), t = j();
-				return () => ta(e, t());
+				let e = ci(n.maskAddress(location.href)).slice(0, a), t = j();
+				return () => ia(e, t());
 			}, E = O.matches ? "desktop" : "mobile", D = (e, t = "capture") => !f && n.observe({
 				formId: u.id,
 				versionId: u.version,
@@ -1361,19 +1423,19 @@ function t(e, t, n) {
 		}
 	}
 	function R(e, t, n) {
-		return n ? ai() === e.id : !na(e, Date.now()) && aa(e) === t && M(e);
+		return n ? ai() === e.id : !aa(e, Date.now()) && ca(e) === t && M(e);
 	}
 	window.addEventListener("sphericon:show-form", (e) => {
 		e instanceof CustomEvent && typeof e.detail == "string" && (D.add(e.detail), L());
 	}), document.addEventListener("visibilitychange", L), O.addEventListener("change", L), window.addEventListener("scroll", () => {
-		T = Math.max(T, ea()), L();
+		T = Math.max(T, ra()), L();
 	}, { passive: !0 }), document.addEventListener("mouseout", (e) => {
 		O.matches && e.relatedTarget === null && e.clientY <= 0 && (C = !0, L());
 	}), document.addEventListener("click", ({ target: e }) => {
 		if (e instanceof Element) {
 			for (let t of c) {
 				let n = t.rules.clickSelector;
-				n && di(e, n) && E.add(t.version);
+				n && na(e, n) && E.add(t.version);
 			}
 			L();
 		}
@@ -1383,7 +1445,7 @@ function t(e, t, n) {
 		if (r && A.invalidate(), n !== d) {
 			d = n, m.clear();
 			for (let [e, t] of h) t.isConnected ? m.add(e) : h.delete(e);
-			C = !1, T = ea(), E.clear(), D.clear();
+			C = !1, T = ra(), E.clear(), D.clear();
 		}
 		g++, y.clear(), c = e, l = e[0]?.requireVerifiedAddress ?? l, z.disconnect(), c.some((e) => e.format === "embedded") && z.observe(document.body, {
 			childList: !0,
