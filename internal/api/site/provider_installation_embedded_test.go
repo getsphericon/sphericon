@@ -70,6 +70,6 @@ func TestSiteEmbeddedProviderInstallation(t *testing.T) {
 		stored, err := env.Unscoped.Connection.Get(t.Context(), testhelper.Key(account.ID))
 		require.NoError(t, err)
 		assert.Equal(t, int64(fixtures.PressID), stored.WorkspaceID)
-		assert.Equal(t, integrationstest.SupportDeskProviderID, stored.ProviderID)
+		assert.Equal(t, integrationstest.SupportDeskProviderID, string(stored.ProviderID))
 	})
 }
