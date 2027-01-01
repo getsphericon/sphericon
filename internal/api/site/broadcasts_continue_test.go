@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
+	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 )
 
 // A member continues a Broadcast held for its bounces (ADR 0269): the hold is lifted, and the Audit
@@ -47,6 +48,8 @@ func TestSiteBroadcastsContinueRefusesAStaleRevision(t *testing.T) {
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
 	assert.Equal(t, "the broadcast changed since it was opened", refused.Form.Value)
+	stored := env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastDuetHeldID)
+	assert.Equal(t, new(holdreason.HighBounces), stored.HoldReason, "a refused Continue lifts nothing")
 }
 
 func TestSiteBroadcastsContinueRefusesABroadcastNotHeldForItsBounces(t *testing.T) {

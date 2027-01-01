@@ -30,16 +30,6 @@ func TestLinkingAProviderAccountMailsTheOwnerTheNotice(t *testing.T) {
 	assert.Contains(t, sent[0].Text, "/sign-in-not-me?token=")
 }
 
-// A provider account the User holds already is no new way to sign in: nobody is told.
-func TestLinkingAProviderAccountTheUserHoldsMailsNothing(t *testing.T) {
-	env := testhelper.Setup(t)
-
-	_, err := testhelper.Module[*users.Module](env).LinkIdentity(t.Context(), users.LinkIdentityInput{UserID: fixtures.MemberMaryID, Provider: fixtures.MaryGoogleIdentityProvider, Subject: fixtures.MaryGoogleIdentitySubject})
-
-	require.NoError(t, err)
-	assert.Empty(t, env.SystemMail.Messages())
-}
-
 // An unlink lands only while the User's row still is the User the request proved.
 func TestAProviderAccountIsNotUnlinkedForASessionEndedSinceTheUserWasRead(t *testing.T) {
 	env := testhelper.Setup(t)

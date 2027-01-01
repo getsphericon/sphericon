@@ -4,9 +4,12 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/brianvoe/gofakeit/v7"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
@@ -46,4 +49,21 @@ func TestSiteBroadcastScheduleIsAConflictWhileItsIntegrationCannotSend(t *testin
 	stored := env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastDraftOnDisabledSesID)
 	assert.Equal(t, sendstate.Draft, stored.SendState)
 	assert.Nil(t, stored.ScheduledAt)
+	queued := env.JobRowsOf(t, broadcasts.SendArgs{}.Kind())
+	assert.Empty(t, queued)
+}
+
+// Only arming the send needs an Integration that can send: a draft is saved with a disabled one.
+func TestSiteBroadcastsUpdateTakesAnIntegrationThatCannotSend(t *testing.T) {
+	env := testhelper.Setup(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceID: eid(fixtures.AcmeID), BroadcastID: eid(fixtures.BroadcastDraftID)}
+	form := fakeBroadcastForm(gofakeit.New(1))
+	form.IntegrationID = siteapi.NewNilEntityID(eid(fixtures.IntegrationAcmeSesID))
+
+	_, err := john.SiteEmailBroadcastsUpdate(t.Context(), form, params)
+
+	require.NoError(t, err)
+	stored := env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastDraftID)
+	assert.Equal(t, new(int64(fixtures.IntegrationAcmeSesID)), stored.IntegrationID)
 }

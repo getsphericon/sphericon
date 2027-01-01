@@ -253,18 +253,6 @@ func TestContinuePutsARecipientNotYetDueBackFromItsDueMoment(t *testing.T) {
 	assert.True(t, early.DueAt.Equal(*early.QueueAt))
 }
 
-func TestContinueIsRefusedWithAStaleRevisionAndOnABroadcastNotHeldForItsBounces(t *testing.T) {
-	r := newBounceRun(t, fixtures.BroadcastBouncedSmallID)
-
-	_, notHeld := r.broadcasts().Continue(t.Context(), r.s, r.broadcastID, r.revision())
-	r.holdThroughBounces()
-	_, stale := r.broadcasts().Continue(t.Context(), r.s, r.broadcastID, r.revision()-1)
-
-	require.ErrorIs(t, notHeld, broadcasts.ErrNotHeldForReview)
-	require.ErrorIs(t, stale, broadcasts.ErrRevisionChanged)
-	require.NotNil(t, r.held(), "a refused Continue lifts nothing")
-}
-
 func TestABroadcastHeldForItsBouncesIsCancelled(t *testing.T) {
 	r := newBounceRun(t, fixtures.BroadcastBouncedSmallID)
 	r.holdThroughBounces()

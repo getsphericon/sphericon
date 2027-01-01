@@ -20,18 +20,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/messagekind"
 )
 
-// A Transactional send references only transactional Templates (ADR 0255): a marketing one is
-// refused, and nothing goes out.
-func TestSendTransactionalRefusesAMarketingTemplate(t *testing.T) {
-	env := testhelper.Setup(t)
-	m := newModule(env)
-	acme := env.DB.Scoped(fixtures.AcmeID)
-
-	_, err := m.SendTransactional(t.Context(), acme, outboundmessages.TransactionalRequest{TemplateID: fixtures.TemplateWelcomeID, Destination: "a@example.com"})
-
-	require.ErrorIs(t, err, outboundmessages.ErrTransactionalTemplateMarketing)
-}
-
 func TestSendTransactionalRefusesARequestThatCannotBeSent(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()

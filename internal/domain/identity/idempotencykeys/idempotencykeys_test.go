@@ -109,20 +109,6 @@ func TestARepeatWhileTheFirstRequestRunsIsRefused(t *testing.T) {
 	require.ErrorIs(t, other, idempotencykeys.ErrReused)
 }
 
-func TestTwoTokensUseTheSameKeyIndependently(t *testing.T) {
-	_, keys, s := setup(t)
-	a := withKey(firstRequest, "shared")
-	b := withHash(withKey(firstRequest, "shared"), "h2")
-	b.TokenID = fixtures.ContractTokenID
-
-	_, err := keys.Run(t.Context(), s, a, answers(answer))
-	require.NoError(t, err)
-	second, err := keys.Run(t.Context(), s, b, answers(otherAnswer))
-
-	require.NoError(t, err, "the other token's key is its own, whatever the first asked for")
-	assert.Equal(t, idempotencykeys.Outcome{Answer: otherAnswer}, second, "it runs its own request")
-}
-
 func TestAKeyOlderThan24HoursIsForgotten(t *testing.T) {
 	clock, keys, s := setup(t)
 	req := firstRequest

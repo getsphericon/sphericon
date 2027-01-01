@@ -34,15 +34,16 @@ func TestExternalEmailLintReadsAFromOnAnInternationalizedDomain(t *testing.T) {
 }
 
 // A From that is no address is refused (400) naming the field, not passed over by the checks.
+// The contract lets this one through, as it holds an @: the refusal is the lint's own.
 func TestExternalEmailLintRefusesAFromThatIsNoAddress(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeTemplatesRead)
 
 	_, err := c.EmailLintReportsCreate(t.Context(), &externalapi.LintEmailInput{
 		Subject: externalapi.NewOptString("Hello"), Doc: testhelper.Blocks[[]externalapi.EmailBlock](t, `[]`),
-		FromEmail: externalapi.NewOptEmailAddress("not an address"),
+		FromEmail: externalapi.NewOptEmailAddress("jane@exa mple.com"),
 	})
 
 	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, refused.Detail.Or(""), "fromEmail")
+	assert.Contains(t, testhelper.FieldDetails(refused.Errors), testhelper.FieldPointer("fromEmail"))
 }

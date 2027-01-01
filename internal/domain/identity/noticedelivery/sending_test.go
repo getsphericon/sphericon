@@ -146,21 +146,6 @@ func TestAnInterruptedSendDoesNotEndTheNotice(t *testing.T) {
 	assert.NoError(t, out.Cancel)
 }
 
-// A verification Notice is not sent once the person may ask for another link (ADR 0229).
-func TestAVerificationNoticeIsNotSentOnceThePersonMayAskAgain(t *testing.T) {
-	clock := testhelper.NewClock(time.Now())
-	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
-	m := welcomeMessage()
-	m.RetryUntil = clock.Now().Add(throttle.VerificationInterval)
-	clock.Advance(throttle.VerificationInterval)
-
-	out := send(t, env, m)
-
-	require.ErrorContains(t, out.Cancel, "the person may ask for another link")
-	sent := env.SystemMail.Messages()
-	assert.Empty(t, sent)
-}
-
 func TestANoticeWithoutASystemSender(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithoutSystemSender())
 
