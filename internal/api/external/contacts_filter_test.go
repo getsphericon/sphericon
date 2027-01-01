@@ -29,7 +29,7 @@ func contactsBy(t *testing.T, c *externalapi.Client, filter externalapi.Contacts
 // narrows it further. A Segment of another Workspace is not found.
 func TestExternalContactsListKeepsTheContactsOfASegment(t *testing.T) {
 	pro := externalapi.NewOptEntityID(entityIDString(fixtures.SegmentProPlanID))
-	proMembers := lo.Map([]int64{100, 103, 105, 108, 110, 113, 115, 118, 120, 123, 125, 128, 800},
+	proMembers := lo.Map([]int64{fixtures.ContactLiamID, fixtures.ContactAvaID, 105, 108, 110, 113, 115, 118, 120, 123, 125, fixtures.ContactOptedOutOfWelcomeID, fixtures.ContactExportSubjectID},
 		func(id int64, _ int) externalapi.EntityID { return entityIDString(id) })
 	for name, tc := range map[string]struct {
 		list func(*testing.T, *testhelper.TestEnv) []externalapi.EntityID

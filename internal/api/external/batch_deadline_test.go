@@ -144,18 +144,19 @@ func TestAnEventsBatchThatRunsOutOfTimeNamesWhatToSendAgain(t *testing.T) {
 // than that time, no item is started.
 func TestABatchStartsNoItemInTheTimeKeptForItsAnswer(t *testing.T) {
 	for name, tc := range map[string]struct {
-		scope apitokens.Scope
-		send  func(*testing.T, context.Context, *externalapi.Client) (externalapi.ProblemCode, error)
+		scope   apitokens.Scope
+		subject string
+		send    func(*testing.T, context.Context, *externalapi.Client, string) (externalapi.ProblemCode, error)
 	}{
-		"contacts": {apitokens.ScopeContactsWrite, func(t *testing.T, ctx context.Context, c *externalapi.Client) (externalapi.ProblemCode, error) {
+		"contacts": {apitokens.ScopeContactsWrite, "short-1", func(t *testing.T, ctx context.Context, c *externalapi.Client, subject string) (externalapi.ProblemCode, error) {
 			t.Helper()
-			res, err := c.ContactsBatchUpsert(ctx, subjectContacts("short-1"), externalapi.ContactsBatchUpsertParams{})
+			res, err := c.ContactsBatchUpsert(ctx, subjectContacts(subject), externalapi.ContactsBatchUpsertParams{})
 			require.NoError(t, err)
 			return res.Results[0].Error.Value.Code, nil
 		}},
-		"events": {apitokens.ScopeEventsWrite, func(t *testing.T, ctx context.Context, c *externalapi.Client) (externalapi.ProblemCode, error) {
+		"events": {apitokens.ScopeEventsWrite, "short-2", func(t *testing.T, ctx context.Context, c *externalapi.Client, subject string) (externalapi.ProblemCode, error) {
 			t.Helper()
-			res, err := c.EventsCreate(ctx, subjectEvents("short-2"), externalapi.EventsCreateParams{})
+			res, err := c.EventsCreate(ctx, subjectEvents(subject), externalapi.EventsCreateParams{})
 			require.NoError(t, err)
 			return res.Results[0].Error.Value.Code, nil
 		}},
@@ -168,11 +169,11 @@ func TestABatchStartsNoItemInTheTimeKeptForItsAnswer(t *testing.T) {
 
 			c := env.ExternalScoped(t, tc.scope)
 
-			code, err := tc.send(t, short, c)
+			code, err := tc.send(t, short, c, tc.subject)
 
 			require.NoError(t, err)
 			assert.Equal(t, externalapi.ProblemCodeNotProcessed, code)
-			written := env.Unscoped.Contact.Query().Where(contact.SubjectID("short-1")).ExistX(t.Context())
+			written := env.Unscoped.Contact.Query().Where(contact.SubjectID(tc.subject)).ExistX(t.Context())
 			assert.False(t, written)
 			sent := queuedCollected(t, env)
 			assert.Empty(t, sent)

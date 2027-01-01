@@ -312,6 +312,7 @@ func TestExternalAClaimOfAContactTheServerMadeIsNotVerified(t *testing.T) {
 
 	require.NoError(t, err)
 	claimed := storedContact(t, env, fixtures.ContactPeopleDeskNoAddressID)
+	assert.Nil(t, claimed.Email, "a claimed address is not written onto a Contact that exists (ADR 0171)")
 	assert.Nil(t, claimed.EmailVerifiedAt)
 }
 

@@ -450,7 +450,14 @@ func TestARepeatedIdempotencyKeyInvitesOnce(t *testing.T) {
 		`{"emails":["newhand@peopledesk.test"],"workspaces":[{"workspaceId":"4810000","role":"member"}]}`)
 
 	require.Equal(t, http.StatusCreated, rec.Code, rec.Body.String())
-	assert.Contains(t, rec.Body.String(), `"id":"4810000"`)
+	var answered externalapi.CreatedOrganizationInvitations
+	require.NoError(t, answered.UnmarshalJSON(rec.Body.Bytes()))
+	assert.Equal(t, []externalapi.OrganizationInvitationResource{{
+		ID:        testhelper.EID[externalapi.EntityID](fixtures.InvitationPeopleDeskByTokenID),
+		Email:     "newhand@peopledesk.test",
+		ExpiresAt: externalapi.Timestamp(time.Date(2027, time.December, 31, 0, 0, 0, 0, time.UTC)),
+	}}, answered.Invitations)
+	assert.Empty(t, answered.Skipped)
 	recipients := recipientsOf(env)
 	assert.Empty(t, recipients, "no second email")
 	counted, err := env.Unscoped.InvitedAddress.Query().

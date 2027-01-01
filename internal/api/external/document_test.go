@@ -212,6 +212,8 @@ func TestExternalBroadcastsKeepTheContentOfASubjectUpdate(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.Equal(t, *before.Body, renamed.Variants[0].Body)
+	kept, returned := styleInput(t, before.Style), styleInput(t, renamed.Variants[0].Style)
+	assert.Equal(t, kept, returned)
 	after := env.VariantOf(t.Context(), fixtures.BroadcastAuthoredID)
 	assert.Equal(t, before.Style, after.Style)
 	assert.Equal(t, before.Doc, after.Doc)
@@ -315,6 +317,8 @@ func TestExternalAutomationEmailStepsAreWrittenBackWithAnotherDocument(t *testin
 	written := res.Response.Draft.Value.Steps.Steps[0].OneOf.EmailStep
 	assert.Contains(t, written.Body, "Second")
 	assert.Equal(t, "A gift inside", written.PreviewText)
+	kept, returned := styleInput(t, email.Style), styleInput(t, written.Style)
+	assert.Equal(t, kept, returned)
 	stored := testhelper.LatestSteps(t.Context(), t, env.Unscoped, fixtures.AutomationPeopleDeskAuthoredID).Steps[0].Payload.(automationstep.Email)
 	assert.Equal(t, email.Style, stored.Style)
 	assert.Equal(t, written.Body, stored.Body)

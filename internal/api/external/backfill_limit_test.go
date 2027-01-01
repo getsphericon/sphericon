@@ -293,6 +293,19 @@ func TestWithNoLimitTwoBatchesOfHistoryRunAtOnce(t *testing.T) {
 }
 
 // request sequence: the batch that holds or held the place, then the one under test.
+func TestABatchOfHistoryThatSucceedsFreesItsPlace(t *testing.T) {
+	env := backfillLimited(t, 1)
+	first, _ := loader(t, env, acmeBearer())
+	second, _ := loader(t, env, acmeBearer())
+	loaded := sendEvents(t, first, historyEvents("loaded"))
+	require.NoError(t, loaded())
+
+	next := sendEvents(t, second, historyEvents("next"))
+
+	require.NoError(t, next())
+}
+
+// request sequence: the batch that holds or held the place, then the one under test.
 func TestABatchOfHistoryThatEndsBadlyFreesItsPlace(t *testing.T) {
 	for name, end := range map[string]func(t *testing.T, env *testhelper.TestEnv, c *externalapi.Client){
 		"failed items": func(t *testing.T, env *testhelper.TestEnv, c *externalapi.Client) {

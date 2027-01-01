@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/event"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -65,8 +66,10 @@ func TestARepeatedBackfillWarnsTheSame(t *testing.T) {
 	repeated := warningsOf(t, c, true, personEvent("nobody-1", "warned-unknown"))
 
 	assert.Equal(t, [][]externalapi.EventWarning{{externalapi.EventWarningContactNotFound}}, repeated)
+	recorded := env.Unscoped.Event.Query().Where(event.WorkspaceID(fixtures.PeopleDeskID), event.Action("warned")).IDsX(t.Context())
+	assert.Empty(t, recorded, "the load's Event is not recorded again")
 	published := queuedCollected(t, env)
-	assert.Empty(t, published, "the Event is recorded once")
+	assert.Empty(t, published, "no live Event reaches a consumer")
 }
 
 func TestALiveEventOfAnUnknownPersonHasNoWarning(t *testing.T) {

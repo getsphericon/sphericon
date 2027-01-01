@@ -69,6 +69,9 @@ func TestExternalTemplatesListAnswersSummaries(t *testing.T) {
 	keys := []string{"id", "name", "purpose", "subject", "previewText", "authors", "revision", "createdAt", "updatedAt"}
 	assertSummary(t, welcome, keys, row.Name, row.Revision, row.CreatedAt, row.UpdatedAt)
 	assert.JSONEq(t, strconv.Quote(row.Subject), string(welcome["subject"]))
+	assert.JSONEq(t, `"Your first course is one click away"`, string(welcome["previewText"]))
+	assert.JSONEq(t, `"marketing"`, string(welcome["purpose"]))
+	assert.JSONEq(t, `[]`, string(welcome["authors"]))
 }
 
 func TestExternalSegmentsListAnswersSummaries(t *testing.T) {
