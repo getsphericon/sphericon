@@ -9,7 +9,7 @@
   },
   "dependencies": {
     "@hono/node-server": "^2.2.0",
-    "@hono/zod-validator": "^0.9.3",
+    "@hono/zod-validator": "^0.9.4",
     "@mantine/core": "10.0.0-alpha.1",
     "@sphericon/analytics": "workspace:*",
     "@sphericon/node": "github:getsphericon/sphericon-sdk-node",
