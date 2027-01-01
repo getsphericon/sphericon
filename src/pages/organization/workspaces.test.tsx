@@ -7,12 +7,15 @@ import {
   getSiteOrganizationWorkspacesTakeOwnershipUrl,
 } from '../../generated/site-orval/site-organizations/site-organizations.ts'
 import { getSiteUserGetMeMockHandler } from '../../generated/site-orval/site-user/site-user.msw.ts'
+import { Route as workspacesRoute } from '../../routes/organizations/$organizationId/workspaces.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { siteUser } from '../../test/payloads.ts'
-import { appShell, renderApp } from '../../test/renderWithRouter.tsx'
+import { renderWithRouter } from '../../test/renderWithRouter.tsx'
+import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
+import { OrganizationWorkspacesPage } from './workspaces.tsx'
 
-const PAGE = '/organizations/10/workspaces'
+const PAGE = routeMount(workspacesRoute, { organizationId: '10' })
 
 const me = siteUser({
   id: '1',
@@ -59,7 +62,6 @@ beforeEach(() => {
     }),
   ]
   worker.use(
-    ...appShell(),
     getSiteUserGetMeMockHandler(me),
     http.get(getSiteOrganizationWorkspacesListUrl(':organizationId'), () =>
       HttpResponse.json(listed),
@@ -78,7 +80,7 @@ test('offers ownership of a live workspace of others only, and takes it once con
       },
     ),
   )
-  const { screen } = await renderApp(PAGE)
+  const { screen } = await renderWithRouter(<OrganizationWorkspacesPage />, PAGE)
 
   const menuOf = (name: RegExp) =>
     screen.getByRole('row', { name }).getByRole('button', { name: 'More actions' })

@@ -5,10 +5,13 @@ import { OrganizationRole } from '../../generated/site-orval/models.ts'
 import type { SiteUserOrganization } from '../../generated/site-orval/models.ts'
 import { getSiteOrganizationsCreateAccountLinkTokenUrl } from '../../generated/site-orval/site-organizations/site-organizations.ts'
 import { getSiteUserGetMeMockHandler } from '../../generated/site-orval/site-user/site-user.msw.ts'
+import { Route as billingRoute } from '../../routes/organizations/$organizationId/billing.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { siteUser } from '../../test/payloads.ts'
-import { appShell, renderApp } from '../../test/renderWithRouter.tsx'
+import { appShell, renderApp, renderWithRouter } from '../../test/renderWithRouter.tsx'
+import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
+import { OrganizationBillingPage } from './billing.tsx'
 
 const BILLING = '/organizations/10/billing'
 
@@ -51,7 +54,10 @@ test.for(Object.values(OrganizationRole))(
       ),
     )
     const open = vi.spyOn(window, 'open').mockReturnValue(null)
-    const { screen } = await renderApp(BILLING)
+    const { screen } = await renderWithRouter(
+      <OrganizationBillingPage />,
+      routeMount(billingRoute, { organizationId: '10' }),
+    )
 
     await expect.element(screen.getByRole('heading', { name: 'Billing' })).toBeVisible()
     await expectAccessible()

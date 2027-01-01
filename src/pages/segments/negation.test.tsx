@@ -23,13 +23,14 @@ import { Route as editRoute } from '../../routes/workspaces/$workspaceId/segment
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { and, eventActions, page, propertyIs, testId, TIMESTAMPS } from '../../test/payloads.ts'
 import type { Screen } from '../../test/renderWithProviders.tsx'
-import { appShell, renderApp } from '../../test/renderWithRouter.tsx'
+import { appShell, renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { revisioned } from '../../test/revisioned.ts'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
+import { SegmentEditPage } from './resource.tsx'
 
 const id = testId(7)
-const { initialPath } = routeMount(editRoute, { workspaceId: '101', segmentId: id })
+const EDIT_ROUTE = routeMount(editRoute, { workspaceId: '101', segmentId: id })
 
 function segmentCondition(value: string, not: boolean): SegmentCondition {
   return {
@@ -130,7 +131,7 @@ test.each(editors)(
     )
 
     const open = async () => {
-      const { screen } = await renderApp(initialPath)
+      const { screen } = await renderWithRouter(<SegmentEditPage />, EDIT_ROUTE)
       const controls = await editor.open(screen)
       const negations = controls.getByRole('switch', { name: 'Negate group' })
       return {

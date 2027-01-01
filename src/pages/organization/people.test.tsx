@@ -22,12 +22,20 @@ import {
 } from '../../generated/site-orval/site-organization-people/site-organization-people.msw.ts'
 import { getSiteOrganizationWorkspacesListUrl } from '../../generated/site-orval/site-organizations/site-organizations.ts'
 import { getSiteUserGetMeMockHandler } from '../../generated/site-orval/site-user/site-user.msw.ts'
+import { Route as peopleRoute } from '../../routes/organizations/$organizationId/people.tsx'
+import { Route as billingMemberRoute } from '../../routes/organizations/$organizationId/people/billing-member.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { siteUser } from '../../test/payloads.ts'
-import { appShell, renderApp } from '../../test/renderWithRouter.tsx'
+import { renderWithRouter } from '../../test/renderWithRouter.tsx'
+import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
+import { InviteBillingMemberModal } from './InviteBillingMember.tsx'
+import { OrganizationPeoplePage } from './people.tsx'
 
-const PEOPLE = '/organizations/10/people'
+const PEOPLE = {
+  ...routeMount(peopleRoute, { organizationId: '10' }),
+  destinations: [{ route: billingMemberRoute, ui: <InviteBillingMemberModal /> }],
+}
 
 const bakery = { id: '1', name: 'Bakery', deletedAt: null }
 const florist = { id: '2', name: 'Florist', deletedAt: '2026-07-01T00:00:00Z' }
@@ -69,7 +77,6 @@ let deactivatedAt: string | null
 beforeEach(() => {
   deactivatedAt = '2026-06-01T00:00:00Z'
   worker.use(
-    ...appShell(),
     getSiteUserGetMeMockHandler(
       siteUser({
         organizations: [
@@ -95,7 +102,7 @@ test('an organization owner reactivates a person in one live workspace from thei
       deactivatedAt = null
     }),
   )
-  const { screen } = await renderApp(PEOPLE)
+  const { screen } = await renderWithRouter(<OrganizationPeoplePage />, PEOPLE)
   const row = screen.getByRole('row').filter({ hasText: 'devon@example.com' })
   await expect.element(row).toBeVisible()
   await expectAccessible()
@@ -144,7 +151,7 @@ test('an invitation is resent and revoked as a whole from the row of the person'
       done.push(params)
     }),
   )
-  const { screen } = await renderApp(PEOPLE)
+  const { screen } = await renderWithRouter(<OrganizationPeoplePage />, PEOPLE)
   const row = screen.getByRole('row').filter({ hasText: newhire.email })
 
   await row.getByRole('button', { name: 'More actions' }).click()
@@ -176,7 +183,7 @@ test('deactivating a person everywhere names what they lose and what the owner t
     }),
   )
   deactivatedAt = null
-  const { screen } = await renderApp(PEOPLE)
+  const { screen } = await renderWithRouter(<OrganizationPeoplePage />, PEOPLE)
   const row = screen.getByRole('row').filter({ hasText: 'devon@example.com' })
 
   await row.getByRole('button', { name: 'More actions' }).click()
@@ -201,7 +208,7 @@ test('nobody is offered to deactivate an organization owner or a person with no 
       page([{ ...devon(null), email: 'owner@example.com', organizationRole: 'owner' }, newhire]),
     ),
   )
-  const { screen } = await renderApp(PEOPLE)
+  const { screen } = await renderWithRouter(<OrganizationPeoplePage />, PEOPLE)
   const owner = screen.getByRole('row').filter({ hasText: 'owner@example.com' })
   await owner.getByRole('button', { name: 'More actions' }).click()
   await expect
@@ -240,7 +247,7 @@ async function inviteBooks(invitation: SiteCreateOrganizationBillingMemberRespon
       return { invitation }
     }),
   )
-  const { screen } = await renderApp(PEOPLE)
+  const { screen } = await renderWithRouter(<OrganizationPeoplePage />, PEOPLE)
 
   await screen.getByRole('button', { name: 'More ways to invite' }).click()
   await screen.getByRole('menuitem', { name: 'Invite a Billing member' }).click()
@@ -280,7 +287,7 @@ test('a Billing member is removed from their row, and a pending one is revoked t
       removed.push(params)
     }),
   )
-  const { screen } = await renderApp(PEOPLE)
+  const { screen } = await renderWithRouter(<OrganizationPeoplePage />, PEOPLE)
   const invited = screen.getByRole('row').filter({ hasText: newhire.email })
   await invited.getByRole('button', { name: 'More actions' }).click()
   await expect
