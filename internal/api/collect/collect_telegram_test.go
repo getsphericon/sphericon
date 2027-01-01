@@ -2,6 +2,7 @@ package collect_test
 
 import (
 	"net/http"
+	"strings"
 	"testing"
 
 	"github.com/brianvoe/gofakeit/v7"
@@ -12,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/starttoken"
 	"github.com/getsphericon/sphericon/ent/visitor"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -38,9 +40,11 @@ func TestAVisitorStartLinkIsIssuedForTheVisitor(t *testing.T) {
 	link, err := env.CollectAcme(t).CollectTelegramStartLinksCreate(t.Context(), form)
 
 	require.NoError(t, err)
-	assert.Contains(t, link.URL, "https://t.me/"+testhelper.AcmeTelegramUsername+"?start=")
+	token, ours := strings.CutPrefix(link.URL, "https://t.me/"+testhelper.AcmeTelegramUsername+"?start=")
+	require.True(t, ours, link.URL)
 	vis := env.Unscoped.Visitor.Query().Where(visitor.WorkspaceID(fixtures.AcmeID), visitor.VisitorID(form.VisitorID)).OnlyX(t.Context())
 	issued := env.Unscoped.StartToken.Query().Where(starttoken.IDNotIn(before...)).OnlyX(t.Context())
+	assert.Equal(t, credentials.HashSecret(token), issued.TokenHash, "the returned link works")
 	assert.Equal(t, &vis.ID, issued.VisitorID)
 	assert.Nil(t, issued.ContactID)
 }

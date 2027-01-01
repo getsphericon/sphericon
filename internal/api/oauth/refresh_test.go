@@ -152,8 +152,8 @@ func TestRefreshRotatesTheTokenInPlace(t *testing.T) {
 	assert.Equal(t, int64(fixtures.VehementOwnerAgentConnectionID), made.APITokenID, "the returned refresh token works")
 }
 
-// The narrower grant is the connection's from then on: a later refresh cannot widen it (the "wider
-// scope" refusal below).
+// The narrower grant is the connection's from then on: a later refresh cannot widen it (the
+// narrowed grant below).
 func TestRefreshNarrowsTheGrantForGood(t *testing.T) {
 	env := testhelper.Setup(t)
 	form := refreshForm(fixtures.VehementOwnerRefreshToken)
@@ -243,7 +243,6 @@ func TestRefreshRefusals(t *testing.T) {
 		"another known client":   {token: fixtures.VehementOwnerRefreshToken, edit: url.Values{"client_id": {"native-client"}}, want: "invalid_grant"},
 		"a grant with no client": {token: fixtures.NoClientRefreshToken, want: "invalid_grant"},
 		"expired":                {token: fixtures.ExpiredRefreshToken, want: "invalid_grant"},
-		"wider scope":            {token: fixtures.VehementOwnerRefreshToken, edit: url.Values{"scope": {"contacts:read contacts:write"}}, want: "invalid_scope"},
 		"foreign resource":       {token: fixtures.VehementOwnerRefreshToken, edit: url.Values{"resource": {"https://elsewhere.example/mcp"}}, want: "invalid_target"},
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -260,6 +259,40 @@ func TestRefreshRefusals(t *testing.T) {
 			assert.Equal(t, tc.want, refusal.Error)
 			after := unused.IDsX(t.Context())
 			assert.Equal(t, before, after, "a refusal spends no token")
+		})
+	}
+}
+
+// A refresh never widens the grant, one that an earlier refresh narrowed included, and asking for more leaves
+// the connection as it was.
+func TestARefreshCannotWidenTheGrant(t *testing.T) {
+	for name, tc := range map[string]struct {
+		token      string
+		connection int64
+		scope      string
+	}{
+		"a scope never granted": {fixtures.VehementOwnerRefreshToken, fixtures.VehementOwnerAgentConnectionID, "contacts:read contacts:write"},
+		"a scope narrowed away": {fixtures.TrailheadNarrowedRefreshToken, fixtures.TrailheadNarrowedAgentConnectionID, "contacts:read segments:read"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			form := refreshForm(tc.token)
+			form.Set("scope", tc.scope)
+			before := agentConnection(t, env, tc.connection)
+
+			rec := exchange(t, env, form)
+
+			assert.Equal(t, http.StatusBadRequest, rec.Code)
+			refusal := decodeToken(t, rec)
+			assert.Equal(t, "invalid_scope", refusal.Error)
+			after := agentConnection(t, env, tc.connection)
+			assert.Nil(t, after.RevokedAt)
+			assert.Equal(t, before.SecretHash, after.SecretHash)
+			assert.Equal(t, before.Scopes, after.Scopes)
+			assert.Equal(t, before.ExpiresAt, after.ExpiresAt)
+			unspent := env.Unscoped.OAuthRefreshToken.Query().
+				Where(oauthrefreshtoken.TokenHash(credentials.HashSecret(tc.token)), oauthrefreshtoken.UsedAtIsNil()).ExistX(t.Context())
+			assert.True(t, unspent, "a refusal spends no token")
 		})
 	}
 }

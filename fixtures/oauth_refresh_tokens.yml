@@ -41,3 +41,9 @@
   expires_at: '{{daysAhead 30}}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+- id: 4790003 # fixture: TrailheadNarrowedRefresh
+  token_hash: '{{secretHash "trailhead-narrowed-refresh-token"}}'
+  api_token_id: 4790003
+  expires_at: '{{daysAhead 30}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'

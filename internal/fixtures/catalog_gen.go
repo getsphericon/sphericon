@@ -27133,6 +27133,18 @@ const (
 	TrailheadMemberMembershipID = 4790002
 	// TrailheadName is from fixtures/workspaces.
 	TrailheadName = "Trailhead"
+	// TrailheadNarrowedAgentConnectionID is from fixtures/api_tokens.
+	TrailheadNarrowedAgentConnectionID = 4790003
+	// TrailheadNarrowedAgentConnectionName is from fixtures/api_tokens.
+	TrailheadNarrowedAgentConnectionName = "Fixture Connector"
+	// TrailheadNarrowedAgentConnectionPrefix is from fixtures/api_tokens.
+	TrailheadNarrowedAgentConnectionPrefix = "trlnarrow001"
+	// TrailheadNarrowedAgentConnectionSecret is from fixtures/api_tokens.
+	TrailheadNarrowedAgentConnectionSecret = "trailhead-narrowed-agent-connection-0000"
+	// TrailheadNarrowedRefreshID is from fixtures/oauth_refresh_tokens.
+	TrailheadNarrowedRefreshID = 4790003
+	// TrailheadNarrowedRefreshToken is from fixtures/oauth_refresh_tokens.
+	TrailheadNarrowedRefreshToken = "trailhead-narrowed-refresh-token"
 	// TrailheadOrgOwnerOrlaEmail is from fixtures/users.
 	TrailheadOrgOwnerOrlaEmail = "orla@trailhead.test"
 	// TrailheadOrgOwnerOrlaID is from fixtures/users.

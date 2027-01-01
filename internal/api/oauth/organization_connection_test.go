@@ -184,6 +184,8 @@ func TestTheAgentConnectionsOfAnOrganizationAreListedOnIt(t *testing.T) {
 	found, err := orla.SiteOrganizationAgentConnectionsList(t.Context(), params)
 
 	require.NoError(t, err)
+	ids := lo.Map(found, func(c siteapi.SiteOrganizationAgentConnectionResource, _ int) int64 { return testhelper.Key(c.ID) })
+	assert.ElementsMatch(t, []int64{fixtures.OrganizationAgentConnectionOrlaID, fixtures.OrganizationAgentConnectionOttoID}, ids)
 	listed := lo.Map(found, func(c siteapi.SiteOrganizationAgentConnectionResource, _ int) string {
 		return c.Name + " by " + c.UserName
 	})

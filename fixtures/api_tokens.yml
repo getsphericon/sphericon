@@ -4382,6 +4382,19 @@
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
   api_version: "RAW='2026-12-10'"
+# One of Tilly's whose grant a refresh narrowed from contacts:read and segments:read to segments:read.
+- id: 4790003 # fixture: TrailheadNarrowedAgentConnection
+  name: Fixture Connector
+  prefix: trlnarrow001
+  secret_hash: '{{secretHash "trailhead-narrowed-agent-connection-0000"}}'
+  scopes: '["segments:read"]'
+  workspace_id: 4790000
+  membership_id: 4790000
+  oauth_client_id: 1
+  expires_at: '{{daysAhead 1}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+  api_version: "RAW='2026-12-10'"
 # Trailhead's server, which reports Orders (internal/api/collect/collect_orders_test.go).
 - id: 4790002 # fixture: TrailheadEventsToken
   name: Shop server
