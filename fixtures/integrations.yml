@@ -5323,3 +5323,18 @@
   workspace_id: 4800000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Trailhead's bot, off: only its Visitor's chat needs it.
+- id: 4790000 # fixture: IntegrationTrailheadTelegram
+  revision: 1
+  ingest_key: omik_test_integrationtrailheadtelegram
+  name: Trailhead bot
+  channel: telegram
+  connection_id: 4790000
+  config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"trailhead_fixture_bot\"},\"address\":\"trailhead_fixture_bot\",\"displayName\":\"Telegram\"}" }}'
+  inbound_adapter: telegram
+  inbound_settings_encrypted: '{{ encrypt "{\"secrets\":{\"secret\":{\"current\":\"fixture-trailhead-webhook-secret\"}}}" }}'
+  enabled: false
+  is_default: false
+  workspace_id: 4790000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

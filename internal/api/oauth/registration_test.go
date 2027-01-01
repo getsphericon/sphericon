@@ -55,8 +55,6 @@ func TestDynamicClientRegistration(t *testing.T) {
 }
 
 func TestDynamicClientRegistrationRejectsUnsafeMetadata(t *testing.T) {
-	env := testhelper.Setup(t)
-
 	for name, body := range map[string]string{
 		"plain http redirect": `{"redirect_uris":["http://evil.example/cb"]}`,
 		"fragment":            `{"redirect_uris":["https://x.example/cb#frag"]}`,
@@ -67,13 +65,26 @@ func TestDynamicClientRegistrationRejectsUnsafeMetadata(t *testing.T) {
 		"not json":            `nope`,
 	} {
 		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			clients := env.DB.OAuthClient.Query().Order(oauthclient.ByID())
+			before := clients.Clone().IDsX(t.Context())
+
 			rec := postJSON(t, env, "/oauth/register", body)
+
 			assert.Equal(t, http.StatusBadRequest, rec.Code, rec.Body.String())
+			after := clients.IDsX(t.Context())
+			assert.Equal(t, before, after, "a refused registration stores no client")
 		})
 	}
+}
+
+// A loopback http redirect is allowed for native clients.
+func TestDynamicClientRegistrationTakesALoopbackRedirect(t *testing.T) {
+	env := testhelper.Setup(t)
 
 	rec := postJSON(t, env, "/oauth/register", `{"redirect_uris":["http://localhost:3000/cb"]}`)
-	assert.Equal(t, http.StatusCreated, rec.Code, "loopback http redirect is allowed for native clients")
+
+	assert.Equal(t, http.StatusCreated, rec.Code, rec.Body.String())
 }
 
 // A client may list a URI this server does not take beside ones it does (a private-use scheme): the

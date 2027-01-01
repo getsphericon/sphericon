@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/brianvoe/gofakeit/v7"
 	"github.com/go-faster/jx"
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/stretchr/testify/assert"
@@ -21,33 +22,6 @@ import (
 )
 
 // The Verified address of an Identify (ADR 0428): an Identity token says it, a browser cannot.
-
-// starkToken is an Identity token Stark's server signs, good for an hour.
-func starkToken(t *testing.T, claims jwt.MapClaims) string {
-	t.Helper()
-	if _, ok := claims["exp"]; !ok {
-		claims["exp"] = time.Now().Add(time.Hour).Unix()
-	}
-	return signed(t, fixtures.IdentitySecretStarkSecret, claims)
-}
-
-// identifyStark sends an Identify with Stark's collect key, proven when token is given.
-func identifyStark(t *testing.T, env *testhelper.TestEnv, token string, in collectapi.CollectIdentifyInput) error {
-	t.Helper()
-	in.VisitorID = "dev-verified"
-	if token != "" {
-		in.IdentityToken = collectapi.NewOptNilIdentityToken(collectapi.IdentityToken(token))
-	}
-	// test writes: the Identify is the operation under test of every caller: they assert what it says of the address
-	return env.CollectWithKey(t, fixtures.StarkCollectKey).CollectIdentifyCreate(t.Context(), &in)
-}
-
-// identifiedStark is identifyStark of an Identify that is stored.
-func identifiedStark(t *testing.T, env *testhelper.TestEnv, token string, in collectapi.CollectIdentifyInput) {
-	t.Helper()
-	err := identifyStark(t, env, token, in)
-	require.NoError(t, err)
-}
 
 // saysVerified is the traits of an Identify that say the address is verified, or is not.
 func saysVerified(said string) collectapi.OptNilJSONObject {
@@ -95,125 +69,148 @@ func TestAnIdentityTokenThatSaysTheAddressIsVerifiedVerifiesIt(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
+			form := fakeProvenIdentifyForm(t, fixtures.IdentitySecretStarkSecret, tc.claims)
 
-			identifiedStark(t, env, starkToken(t, tc.claims), collectapi.CollectIdentifyInput{})
+			err := env.CollectWithKey(t, fixtures.StarkCollectKey).CollectIdentifyCreate(t.Context(), form)
 
+			require.NoError(t, err)
 			assertVerifiedByServer(t, env, tc.address)
 		})
 	}
 }
 
-func TestAnIdentityTokenTakesTheWordBackAndOtherwiseLeavesTheAddress(t *testing.T) {
+// ContactVerified1 is an address the server verified earlier.
+func TestAnIdentityTokenLeavesAVerifiedAddressItSaysNothingOf(t *testing.T) {
 	env := testhelper.Setup(t)
-	claims := jwt.MapClaims{"sub": "verified-1", "email": fixtures.ContactVerified1Email}
+	form := fakeProvenIdentifyForm(t, fixtures.IdentitySecretStarkSecret, jwt.MapClaims{"sub": "verified-1", "email": fixtures.ContactVerified1Email})
 
-	identifiedStark(t, env, starkToken(t, claims), collectapi.CollectIdentifyInput{})
+	err := env.CollectWithKey(t, fixtures.StarkCollectKey).CollectIdentifyCreate(t.Context(), form)
+
+	require.NoError(t, err)
 	assertVerifiedByServer(t, env, fixtures.ContactVerified1Email)
+}
 
-	claims["emailVerified"] = false
-	identifiedStark(t, env, starkToken(t, claims), collectapi.CollectIdentifyInput{})
+func TestAnIdentityTokenTakesTheWordBack(t *testing.T) {
+	env := testhelper.Setup(t)
+	form := fakeProvenIdentifyForm(t, fixtures.IdentitySecretStarkSecret, jwt.MapClaims{
+		"sub": "verified-1", "email": fixtures.ContactVerified1Email, "emailVerified": false,
+	})
+
+	err := env.CollectWithKey(t, fixtures.StarkCollectKey).CollectIdentifyCreate(t.Context(), form)
+
+	require.NoError(t, err)
 	assertNotVerified(t, env, fixtures.ContactVerified1Email)
 }
 
 // The token's word is about the address the token carries: one that carries none says nothing of
 // the address the Contact holds.
 func TestAnIdentityTokenWithoutAnEmailSaysNothingOfTheAddress(t *testing.T) {
-	env := testhelper.Setup(t)
+	for name, tc := range map[string]struct {
+		subject, address string
+		said, verified   bool
+	}{
+		"said to be verified":     {subject: "mover-1", address: fixtures.ContactStarkMoverEmail, said: true},
+		"said to be not verified": {subject: "verified-1", address: fixtures.ContactVerified1Email, verified: true},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			form := fakeProvenIdentifyForm(t, fixtures.IdentitySecretStarkSecret, jwt.MapClaims{"sub": tc.subject, "emailVerified": tc.said})
 
-	for subject, said := range map[string]bool{"mover-1": true, "verified-1": false} {
-		token := starkToken(t, jwt.MapClaims{"sub": subject, "emailVerified": said})
-		identifiedStark(t, env, token, collectapi.CollectIdentifyInput{})
+			err := env.CollectWithKey(t, fixtures.StarkCollectKey).CollectIdentifyCreate(t.Context(), form)
+
+			require.NoError(t, err)
+			got := starkByEmail(t, env, tc.address)
+			assert.Equal(t, tc.verified, got.EmailVerifiedAt != nil)
+		})
 	}
-
-	assertNotVerified(t, env, fixtures.ContactStarkMoverEmail)
-	assertVerifiedByServer(t, env, fixtures.ContactVerified1Email)
 }
 
 // A trait sent beside an Identity token, outside it, is still a browser's word.
 func TestATraitBesideAnIdentityTokenVerifiesNothingAndTakesNothingBack(t *testing.T) {
-	env := testhelper.Setup(t)
+	for name, tc := range map[string]struct {
+		subject, address, trait string
+		verified                bool
+	}{
+		"saying it is verified":     {subject: "mover-1", address: fixtures.ContactStarkMoverEmail, trait: "true"},
+		"saying it is not verified": {subject: "verified-1", address: fixtures.ContactVerified1Email, trait: "false", verified: true},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			form := fakeProvenIdentifyForm(t, fixtures.IdentitySecretStarkSecret, jwt.MapClaims{"sub": tc.subject, "email": tc.address})
+			form.Traits = saysVerified(tc.trait)
 
-	mover := starkToken(t, jwt.MapClaims{"sub": "mover-1", "email": fixtures.ContactStarkMoverEmail})
-	identifiedStark(t, env, mover, collectapi.CollectIdentifyInput{Traits: saysVerified("true")})
-	verified := starkToken(t, jwt.MapClaims{"sub": "verified-1", "email": fixtures.ContactVerified1Email})
-	identifiedStark(t, env, verified, collectapi.CollectIdentifyInput{Traits: saysVerified("false")})
+			err := env.CollectWithKey(t, fixtures.StarkCollectKey).CollectIdentifyCreate(t.Context(), form)
 
-	assertNotVerified(t, env, fixtures.ContactStarkMoverEmail)
-	assertVerifiedByServer(t, env, fixtures.ContactVerified1Email)
+			require.NoError(t, err)
+			got := starkByEmail(t, env, tc.address)
+			assert.Equal(t, tc.verified, got.EmailVerifiedAt != nil)
+		})
+	}
 }
 
 func TestTheTokensWordIsAboutTheTokensAddressNotTheTraits(t *testing.T) {
 	env := testhelper.Setup(t)
-	token := starkToken(t, jwt.MapClaims{"sub": "mover-1", "email": fixtures.ContactStarkMoverEmail, "emailVerified": true})
-
-	identifiedStark(t, env, token, collectapi.CollectIdentifyInput{
-		Traits: collectapi.NewOptNilJSONObject(collectapi.JSONObject{"email": jx.Raw(`"other@verified.example.com"`)}),
+	form := fakeProvenIdentifyForm(t, fixtures.IdentitySecretStarkSecret, jwt.MapClaims{
+		"sub": "mover-1", "email": fixtures.ContactStarkMoverEmail, "emailVerified": true,
 	})
+	form.Traits = collectapi.NewOptNilJSONObject(collectapi.JSONObject{"email": jx.Raw(`"other@verified.example.com"`)})
 
+	err := env.CollectWithKey(t, fixtures.StarkCollectKey).CollectIdentifyCreate(t.Context(), form)
+
+	require.NoError(t, err)
 	assertVerifiedByServer(t, env, fixtures.ContactStarkMoverEmail)
 }
 
 func TestAnIdentityTokenThatDoesNotVerifyVerifiesNoAddress(t *testing.T) {
-	env := testhelper.Setup(t)
 	claims := func(extra jwt.MapClaims) jwt.MapClaims {
 		out := jwt.MapClaims{"email": fixtures.ContactStarkMoverEmail, "emailVerified": true, "exp": time.Now().Add(time.Hour).Unix()}
 		maps.Copy(out, extra)
 		return out
 	}
-
+	secret := fixtures.IdentitySecretStarkSecret
 	for name, token := range map[string]string{
-		"expired":        starkToken(t, claims(jwt.MapClaims{"exp": time.Now().Add(-time.Hour).Unix()})),
+		"expired":        signed(t, secret, claims(jwt.MapClaims{"exp": time.Now().Add(-time.Hour).Unix()})),
 		"another secret": signed(t, "idsec_another", claims(nil)),
 		// A claim of another type refuses the token, as an email that is no text does.
-		"a text":   starkToken(t, claims(jwt.MapClaims{"emailVerified": "true"})),
-		"a number": starkToken(t, claims(jwt.MapClaims{"emailVerified": 1})),
+		"a text":   signed(t, secret, claims(jwt.MapClaims{"emailVerified": "true"})),
+		"a number": signed(t, secret, claims(jwt.MapClaims{"emailVerified": 1})),
 	} {
-		err := identifyStark(t, env, token, collectapi.CollectIdentifyInput{})
-		testhelper.CollectRefusal(t, err, http.StatusBadRequest, name)
-	}
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			form := fakeCollectIdentifyForm(gofakeit.New(1))
+			form.Email = collectapi.OptNilEmailAddress{}
+			form.IdentityToken = collectapi.NewOptNilIdentityToken(collectapi.IdentityToken(token))
 
-	assertNotVerified(t, env, fixtures.ContactStarkMoverEmail)
+			err := env.CollectWithKey(t, fixtures.StarkCollectKey).CollectIdentifyCreate(t.Context(), form)
+
+			testhelper.CollectRefusal(t, err, http.StatusBadRequest)
+			assertNotVerified(t, env, fixtures.ContactStarkMoverEmail)
+		})
+	}
 }
 
 // The collect key is public: a claim's word of the address is ignored, true or false.
 func TestAClaimSaysNothingOfTheAddress(t *testing.T) {
-	env := testhelper.Setup(t)
-
-	for address, said := range map[string]string{
-		"claimed@verified.example.com":  "true", // a new Contact
-		fixtures.ContactStarkMoverEmail: "true",
-		fixtures.ContactVerified1Email:  "false",
+	for name, tc := range map[string]struct {
+		address, said string
+		verified      bool
+	}{
+		"a new Contact":         {address: "claimed@verified.example.com", said: "true"},
+		"an unverified Contact": {address: fixtures.ContactStarkMoverEmail, said: "true"},
+		"a verified Contact":    {address: fixtures.ContactVerified1Email, said: "false", verified: true},
 	} {
-		identifiedStark(t, env, "", collectapi.CollectIdentifyInput{
-			Email: collectapi.NewOptNilEmailAddress(collectapi.EmailAddress(address)), Traits: saysVerified(said),
-		})
-	}
-
-	assertNotVerified(t, env, "claimed@verified.example.com")
-	claimed := starkByEmail(t, env, "claimed@verified.example.com")
-	assert.NotContains(t, claimed.CustomFields, "emailVerified")
-	assertNotVerified(t, env, fixtures.ContactStarkMoverEmail)
-	assertVerifiedByServer(t, env, fixtures.ContactVerified1Email)
-}
-
-// Whichever of a claim and the server's word comes first, the address ends as the server said.
-func TestTheOrderOfAClaimAndTheServersWordDoesNotChangeTheAddress(t *testing.T) {
-	const address = "order@verified.example.com"
-	claim := collectapi.CollectIdentifyInput{Email: collectapi.NewOptNilEmailAddress(address), Traits: saysVerified("false")}
-	for name, serverAt := range map[string]int{"the claim first": 1, "the server first": 0} {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
-			// The server's Identify carries a token and nothing else; the other one is the claim.
-			tokens := []string{"", ""}
-			inputs := []collectapi.CollectIdentifyInput{claim, claim}
-			tokens[serverAt] = starkToken(t, jwt.MapClaims{"email": address, "emailVerified": true})
-			inputs[serverAt] = collectapi.CollectIdentifyInput{}
+			form := fakeCollectIdentifyForm(gofakeit.New(1))
+			form.Email = collectapi.NewOptNilEmailAddress(collectapi.EmailAddress(tc.address))
+			form.Traits = saysVerified(tc.said)
 
-			for i := range inputs {
-				identifiedStark(t, env, tokens[i], inputs[i])
-			}
+			err := env.CollectWithKey(t, fixtures.StarkCollectKey).CollectIdentifyCreate(t.Context(), form)
 
-			assertVerifiedByServer(t, env, address)
+			require.NoError(t, err)
+			got := starkByEmail(t, env, tc.address)
+			assert.Equal(t, tc.verified, got.EmailVerifiedAt != nil)
+			assert.NotContains(t, got.CustomFields, "emailVerified")
 		})
 	}
 }

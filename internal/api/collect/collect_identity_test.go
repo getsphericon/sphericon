@@ -4,6 +4,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/brianvoe/gofakeit/v7"
 	"github.com/go-faster/jx"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -29,116 +30,107 @@ import (
 // arrive in the collected Event as the values they were sent as.
 func TestCollectedEventPropertiesKeepTheirJSONValues(t *testing.T) {
 	env := testhelper.Setup(t)
+	tracked := fakeCollectEvent(gofakeit.New(1))
+	tracked.Properties = collectapi.NewOptNilJSONObject(collectapi.JSONObject{
+		"s": jx.Raw(`"x"`), "n": jx.Raw(`2`), "b": jx.Raw(`true`), "o": jx.Raw(`{"k":"v"}`), "l": jx.Raw(`[1]`), "z": jx.Raw(`null`),
+	})
+	form := fakeCollectEventsForm(tracked)
 
 	// test writes: collecting the Event is the operation under test: its properties' values are asserted
-	err := testhelper.CollectEvents(t.Context(), env.CollectAcme(t), &collectapi.CollectEventsInput{
-		Events: []collectapi.CollectEventInput{{
-			VisitorID: "dev-props",
-			Action:    "viewed",
-			Properties: collectapi.NewOptNilJSONObject(collectapi.JSONObject{
-				"s": jx.Raw(`"x"`), "n": jx.Raw(`2`), "b": jx.Raw(`true`), "o": jx.Raw(`{"k":"v"}`), "l": jx.Raw(`[1]`), "z": jx.Raw(`null`),
-			}),
-		}},
-	})
-	require.NoError(t, err)
+	_, err := env.CollectAcme(t).CollectEventsCreate(t.Context(), form)
 
+	require.NoError(t, err)
 	collected := testhelper.Queued[*events.CollectedEvent](t, env, events.NameCollected)
 	actions := lo.Map(collected, func(e *events.CollectedEvent, _ int) string { return e.Action })
-	require.Equal(t, []string{"viewed"}, actions)
-	got := collected[0]
+	require.Equal(t, []string{"page_view"}, actions)
 	assert.Equal(t, map[string]any{
 		"s": "x", "n": float64(2), "b": true, "o": map[string]any{"k": "v"}, "l": []any{float64(1)}, "z": nil,
-	}, got.Properties)
+	}, collected[0].Properties)
 }
 
 func TestCollectIdentifyAssertsPhoneAndSubjectID(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.CollectAcme(t)
-	ctx := t.Context()
+	form := fakeCollectIdentifyForm(gofakeit.New(1))
+	form.Email = collectapi.OptNilEmailAddress{}
+	form.Phone = collectapi.NewOptNilIdentifyPhone("+14155550117")
+	form.SubjectID = collectapi.NewOptNilIdentifySubjectID("crm-77")
 
-	err := c.CollectIdentifyCreate(ctx, &collectapi.CollectIdentifyInput{
-		VisitorID: "dev-phone",
-		Phone:     collectapi.NewOptNilIdentifyPhone(collectapi.IdentifyPhone("+14155550117")),
-		SubjectID: collectapi.NewOptNilIdentifySubjectID(collectapi.IdentifySubjectID("crm-77")),
-	})
-	require.NoError(t, err)
+	err := env.CollectAcme(t).CollectIdentifyCreate(t.Context(), form)
 
-	ct, err := env.Unscoped.Contact.Query().Where(contact.WorkspaceID(fixtures.AcmeID), contact.SubjectID("crm-77")).Only(ctx)
 	require.NoError(t, err)
-	require.NotNil(t, ct.Phone)
-	assert.Equal(t, "+14155550117", *ct.Phone)
-
-	v, err := env.Unscoped.Visitor.Query().Where(visitor.WorkspaceID(fixtures.AcmeID), visitor.VisitorID("dev-phone")).Only(ctx)
+	created, err := env.Unscoped.Contact.Query().Where(contact.WorkspaceID(fixtures.AcmeID), contact.SubjectID("crm-77")).Only(t.Context())
 	require.NoError(t, err)
-	require.NotNil(t, v.ContactID)
-	assert.Equal(t, ct.ID, *v.ContactID)
+	assert.Equal(t, new("+14155550117"), created.Phone)
+	device, err := env.Unscoped.Visitor.Query().Where(visitor.WorkspaceID(fixtures.AcmeID), visitor.VisitorID(form.VisitorID)).Only(t.Context())
+	require.NoError(t, err)
+	assert.Equal(t, new(created.ID), device.ContactID)
 }
 
-// The write key decides the tenant: the same device id under another workspace's key
-// identifies that workspace's contact only.
+// The write key decides the tenant: the address of Acme's Contact under another Workspace's key
+// identifies that Workspace's Contact only.
 func TestCollectIdentifyIsScopedToTheKeysWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
+	form := fakeCollectIdentifyForm(gofakeit.New(1))
+	form.Email = collectapi.NewOptNilEmailAddress(fixtures.ContactAliceEmail)
 
-	err := env.CollectWithKey(t, fixtures.GlobexCollectKey).CollectIdentifyCreate(ctx, &collectapi.CollectIdentifyInput{
-		VisitorID: "shared-device",
-		Email:     collectapi.NewOptNilEmailAddress(fixtures.ContactAliceEmail),
-	})
-	require.NoError(t, err)
+	err := env.CollectWithKey(t, fixtures.GlobexCollectKey).CollectIdentifyCreate(t.Context(), form)
 
-	globexAlice, err := env.Unscoped.Contact.Query().Where(contact.WorkspaceID(fixtures.GlobexID), contact.Email(fixtures.ContactAliceEmail)).Only(ctx)
 	require.NoError(t, err)
-	assert.NotEqual(t, int64(fixtures.ContactAliceID), globexAlice.ID, "Acme's Alice is untouched")
-	acmeDevices, err := env.Unscoped.Visitor.Query().Where(visitor.WorkspaceID(fixtures.AcmeID), visitor.VisitorID("shared-device")).IDs(ctx)
+	globexAlice, err := env.Unscoped.Contact.Query().Where(contact.WorkspaceID(fixtures.GlobexID), contact.Email(fixtures.ContactAliceEmail)).Only(t.Context())
+	require.NoError(t, err)
+	assert.NotEqual(t, int64(fixtures.ContactAliceID), globexAlice.ID)
+	acmeDevices, err := env.Unscoped.Visitor.Query().Where(visitor.WorkspaceID(fixtures.AcmeID), visitor.VisitorID(form.VisitorID)).IDs(t.Context())
 	require.NoError(t, err)
 	assert.Empty(t, acmeDevices)
 }
 
 func TestCollectIdentifyWithoutAnAliasKeyIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
+	form := fakeCollectIdentifyForm(gofakeit.New(1))
+	form.Email = collectapi.OptNilEmailAddress{}
 
-	err := env.CollectAcme(t).CollectIdentifyCreate(ctx, &collectapi.CollectIdentifyInput{VisitorID: "dev-anon-only"})
-	require.ErrorContains(t, err, "subject_id, email or phone is required", "nothing to identify the visitor by")
+	err := env.CollectAcme(t).CollectIdentifyCreate(t.Context(), form)
 
-	devices, err := env.Unscoped.Visitor.Query().Where(visitor.VisitorID("dev-anon-only")).IDs(ctx)
+	require.ErrorContains(t, err, "subject_id, email or phone is required")
+	devices, err := env.Unscoped.Visitor.Query().Where(visitor.VisitorID(form.VisitorID)).IDs(t.Context())
 	require.NoError(t, err)
 	assert.Empty(t, devices, "a refused identify leaves no device behind")
+}
 
-	err = env.CollectAcme(t).CollectIdentifyCreate(ctx, &collectapi.CollectIdentifyInput{
-		VisitorID: "   ", Email: collectapi.NewOptNilEmailAddress("blank@example.com"),
-	})
-	require.ErrorContains(t, err, "visitorId is required", "a blank visitor id")
-	exists, err := env.Unscoped.Contact.Query().Where(contact.Email("blank@example.com")).Exist(ctx)
+func TestCollectIdentifyOfABlankVisitorIDIsRefused(t *testing.T) {
+	env := testhelper.Setup(t)
+	form := fakeCollectIdentifyForm(gofakeit.New(1))
+	form.VisitorID = "   "
+	form.Email = collectapi.NewOptNilEmailAddress("blank@example.com")
+
+	err := env.CollectAcme(t).CollectIdentifyCreate(t.Context(), form)
+
+	require.ErrorContains(t, err, "visitorId is required")
+	exists, err := env.Unscoped.Contact.Query().Where(contact.Email("blank@example.com")).Exist(t.Context())
 	require.NoError(t, err)
 	assert.False(t, exists)
 }
 
 func TestCollectEventsCarryOccurredAtPropertiesAndTheKeysWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
 	at := time.Date(2026, 4, 2, 10, 30, 0, 0, time.UTC)
+	tracked := fakeCollectEvent(gofakeit.New(1))
+	tracked.Action = "checkout"
+	tracked.OccurredAt = collectapi.NewOptNilTimestamp(collectapi.Timestamp(at))
+	tracked.Properties = collectapi.NewOptNilJSONObject(collectapi.JSONObject{"total": jx.Raw(`12.5`)})
+	form := fakeCollectEventsForm(tracked)
 
 	// test writes: collecting the Event is the operation under test: its time, properties and Workspace are asserted
-	err := testhelper.CollectEvents(ctx, env.CollectWithKey(t, fixtures.GlobexCollectKey), &collectapi.CollectEventsInput{
-		Events: []collectapi.CollectEventInput{{
-			VisitorID:  "dev-ev",
-			Action:     "checkout",
-			OccurredAt: collectapi.NewOptNilTimestamp(collectapi.Timestamp(at)),
-			Properties: collectapi.NewOptNilJSONObject(collectapi.JSONObject{"total": jx.Raw(`12.5`)}),
-		}},
-	})
-	require.NoError(t, err)
+	_, err := env.CollectWithKey(t, fixtures.GlobexCollectKey).CollectEventsCreate(t.Context(), form)
 
+	require.NoError(t, err)
 	collected := testhelper.Queued[*events.CollectedEvent](t, env, events.NameCollected)
 	actions := lo.Map(collected, func(e *events.CollectedEvent, _ int) string { return e.Action })
-	require.Equal(t, []string{"checkout"}, actions, "exactly one event")
+	require.Equal(t, []string{"checkout"}, actions)
 	got := collected[0]
-
-	assert.EqualValues(t, fixtures.GlobexID, got.WorkspaceID)
-	assert.Equal(t, "checkout", got.Action)
+	assert.Equal(t, int64(fixtures.GlobexID), got.WorkspaceID)
 	assert.WithinDuration(t, at, got.OccurredAt, time.Minute, "its age by a clock that is right")
-	assert.InDelta(t, 12.5, got.Properties["total"], 0.001)
+	assert.Equal(t, map[string]any{"total": 12.5}, got.Properties)
 	assert.Zero(t, got.ContactID, "an unidentified device is anonymous")
 }
 

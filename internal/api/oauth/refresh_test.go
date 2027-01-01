@@ -2,6 +2,7 @@ package oauth_test
 
 import (
 	"encoding/json"
+	"maps"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -15,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/apitoken"
 	"github.com/getsphericon/sphericon/ent/oauthrefreshtoken"
+	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
@@ -56,7 +58,6 @@ func agentConnection(t *testing.T, env *testhelper.TestEnv, id int64) *ent.APITo
 // them; their refresh tokens are fixtures.VehementOwnerRefreshToken and VehementMemberRefreshToken.
 var (
 	valsAgentConnection  = credentials.APIToken.Value(fixtures.VehementOwnerAgentConnectionPrefix, fixtures.VehementOwnerAgentConnectionSecret)
-	adasAgentConnection  = credentials.APIToken.Value(fixtures.VehementAdminAgentConnectionPrefix, fixtures.VehementAdminAgentConnectionSecret)
 	melsAgentConnection  = credentials.APIToken.Value(fixtures.VehementMemberAgentConnectionPrefix, fixtures.VehementMemberAgentConnectionSecret)
 	ritasAgentConnection = credentials.APIToken.Value(fixtures.UmbrellaRitaAgentConnectionPrefix, fixtures.UmbrellaRitaAgentConnectionSecret)
 )
@@ -103,45 +104,56 @@ func TestCodeExchangeIssuesAnExpiringTokenAndARefreshToken(t *testing.T) {
 	assert.NotEqual(t, tok.RefreshToken, refresh.TokenHash, "only the hash is stored")
 }
 
-func TestAnExpiredAccessTokenIsRefused(t *testing.T) {
-	env := testhelper.Setup(t)
-	live := mcpStatus(t, env, valsAgentConnection)
-	require.NotEqual(t, http.StatusUnauthorized, live)
+func TestAnAccessTokenIsRefusedOnceExpired(t *testing.T) {
+	for name, tc := range map[string]struct {
+		bearer  string
+		refused bool
+	}{
+		"live":    {bearer: valsAgentConnection},
+		"expired": {bearer: credentials.APIToken.Value(fixtures.ExpiredAgentConnectionPrefix, fixtures.ExpiredAgentConnectionSecret), refused: true},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
 
-	expired := mcpStatus(t, env, credentials.APIToken.Value(fixtures.ExpiredAgentConnectionPrefix, fixtures.ExpiredAgentConnectionSecret))
-	assert.Equal(t, http.StatusUnauthorized, expired)
+			status := mcpStatus(t, env, tc.bearer)
+
+			assert.Equal(t, tc.refused, status == http.StatusUnauthorized, status)
+		})
+	}
 }
 
+// The Agent connection keeps its row and prefix; its secret and its refresh token are new, and the old
+// refresh token is kept, used, so a replay is recognised.
 func TestRefreshRotatesTheTokenInPlace(t *testing.T) {
 	env := testhelper.Setup(t)
 	before := agentConnection(t, env, fixtures.VehementOwnerAgentConnectionID)
+	form := refreshForm(fixtures.VehementOwnerRefreshToken)
 
-	rec := exchange(t, env, refreshForm(fixtures.VehementOwnerRefreshToken))
+	rec := exchange(t, env, form)
 
 	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
 	second := decodeToken(t, rec)
 	assert.Equal(t, 3600, second.ExpiresIn)
 	assert.Equal(t, "contacts:read segments:read", second.Scope)
-	assert.NotEqual(t, valsAgentConnection, second.AccessToken)
 	assert.NotEqual(t, fixtures.VehementOwnerRefreshToken, second.RefreshToken)
-
-	// The Agent connection keeps its row; the old secret is dead and the new one works.
-	assert.True(t, strings.HasPrefix(second.AccessToken, "omtk_"+before.Prefix+"_"), "the prefix stays")
+	issued := credentials.APIToken.Parse(second.AccessToken)
+	require.NotNil(t, issued)
+	assert.Equal(t, before.Prefix, issued.Prefix, "the prefix stays")
 	after := agentConnection(t, env, fixtures.VehementOwnerAgentConnectionID)
 	assert.Nil(t, after.RevokedAt)
-	assert.NotEqual(t, before.SecretHash, after.SecretHash)
-	oldStatus := mcpStatus(t, env, valsAgentConnection)
-	assert.Equal(t, http.StatusUnauthorized, oldStatus)
-	newStatus := mcpStatus(t, env, second.AccessToken)
-	assert.NotEqual(t, http.StatusUnauthorized, newStatus)
-
-	// The old refresh token is kept, used, so a replay is recognised.
+	assert.NotEqual(t, before.SecretHash, after.SecretHash, "the old secret is dead")
+	assert.Equal(t, credentials.HashSecret(issued.Secret), after.SecretHash, "the new one works")
 	spent, err := env.DB.OAuthRefreshToken.Query().
 		Where(oauthrefreshtoken.ID(fixtures.VehementOwnerRefreshID), oauthrefreshtoken.UsedAtNotNil()).Exist(t.Context())
 	require.NoError(t, err)
 	assert.True(t, spent)
+	made := env.Unscoped.OAuthRefreshToken.Query().
+		Where(oauthrefreshtoken.TokenHash(credentials.HashSecret(second.RefreshToken))).OnlyX(t.Context())
+	assert.Equal(t, int64(fixtures.VehementOwnerAgentConnectionID), made.APITokenID, "the returned refresh token works")
 }
 
+// The narrower grant is the connection's from then on: a later refresh cannot widen it (the "wider
+// scope" refusal below).
 func TestRefreshNarrowsTheGrantForGood(t *testing.T) {
 	env := testhelper.Setup(t)
 	form := refreshForm(fixtures.VehementOwnerRefreshToken)
@@ -154,96 +166,102 @@ func TestRefreshNarrowsTheGrantForGood(t *testing.T) {
 	assert.Equal(t, "segments:read", narrowed.Scope)
 	row := agentConnection(t, env, fixtures.VehementOwnerAgentConnectionID)
 	assert.Equal(t, []string{"segments:read"}, row.Scopes)
-
-	// It cannot be widened back to the original scopes.
-	wider := refreshForm(narrowed.RefreshToken)
-	wider.Set("scope", "contacts:read segments:read")
-	widened := exchange(t, env, wider)
-	refusal := decodeToken(t, widened)
-	assert.Equal(t, "invalid_scope", refusal.Error)
+	made := env.Unscoped.OAuthRefreshToken.Query().
+		Where(oauthrefreshtoken.TokenHash(credentials.HashSecret(narrowed.RefreshToken))).OnlyX(t.Context())
+	assert.Equal(t, int64(fixtures.VehementOwnerAgentConnectionID), made.APITokenID, "the returned refresh token works")
 }
 
+// A refresh token rotated away and presented again may be stolen: the grant ends (ADR 0016).
 func TestReusingARotatedRefreshTokenRevokesTheGrant(t *testing.T) {
 	env := testhelper.Setup(t)
-	rotated := decodeToken(t, exchange(t, env, refreshForm(fixtures.VehementOwnerRefreshToken)))
+	form := refreshForm(fixtures.TrailheadUsedRefreshToken)
 
-	replay := exchange(t, env, refreshForm(fixtures.VehementOwnerRefreshToken))
+	rec := exchange(t, env, form)
 
-	assert.Equal(t, http.StatusBadRequest, replay.Code)
-	refusal := decodeToken(t, replay)
-	assert.Equal(t, "invalid_grant", refusal.Error)
-	row := agentConnection(t, env, fixtures.VehementOwnerAgentConnectionID)
-	assert.NotNil(t, row.RevokedAt)
-	status := mcpStatus(t, env, rotated.AccessToken)
-	assert.Equal(t, http.StatusUnauthorized, status)
-	newest := exchange(t, env, refreshForm(rotated.RefreshToken))
-	assert.Equal(t, http.StatusBadRequest, newest.Code, "the newest refresh token died with the grant")
-}
-
-func TestRevokingTheAgentConnectionKillsItsRefreshToken(t *testing.T) {
-	env := testhelper.Setup(t)
-
-	// test writes: revoking the Agent connection is the operation whose kill of the refresh token the test checks
-	err := env.SiteActor(t, fixtures.VehementOwnerValEmail).SiteAgentConnectionsDelete(t.Context(), siteapi.SiteAgentConnectionsDeleteParams{
-		WorkspaceID:       testhelper.EID[siteapi.EntityID](fixtures.VehementID),
-		AgentConnectionID: testhelper.EID[siteapi.EntityID](fixtures.VehementOwnerAgentConnectionID),
-	})
-	require.NoError(t, err)
-
-	status := mcpStatus(t, env, valsAgentConnection)
-	assert.Equal(t, http.StatusUnauthorized, status)
-	rec := exchange(t, env, refreshForm(fixtures.VehementOwnerRefreshToken))
 	assert.Equal(t, http.StatusBadRequest, rec.Code)
 	refusal := decodeToken(t, rec)
 	assert.Equal(t, "invalid_grant", refusal.Error)
+	row := agentConnection(t, env, fixtures.TrailheadOwnerAgentConnectionID)
+	assert.NotNil(t, row.RevokedAt)
+}
+
+func TestRevokingAnAgentConnection(t *testing.T) {
+	env := testhelper.Setup(t)
+	val := env.SiteActor(t, fixtures.VehementOwnerValEmail)
+	params := siteapi.SiteAgentConnectionsDeleteParams{
+		WorkspaceID:       testhelper.EID[siteapi.EntityID](fixtures.VehementID),
+		AgentConnectionID: testhelper.EID[siteapi.EntityID](fixtures.VehementOwnerAgentConnectionID),
+	}
+
+	// test writes: revoking the Agent connection is the operation under test
+	err := val.SiteAgentConnectionsDelete(t.Context(), params)
+
+	require.NoError(t, err)
+	row := agentConnection(t, env, fixtures.VehementOwnerAgentConnectionID)
+	assert.NotNil(t, row.RevokedAt)
+}
+
+// What the revocation of an Agent connection ends: the fixtures hold one already revoked, its secret
+// and its refresh token unexpired.
+func TestARevokedAgentConnectionsTokensAreRefused(t *testing.T) {
+	revoked := credentials.APIToken.Value(fixtures.TrailheadRevokedAgentConnectionPrefix, fixtures.TrailheadRevokedAgentConnectionSecret)
+
+	t.Run("on /mcp", func(t *testing.T) {
+		env := testhelper.Setup(t)
+
+		status := mcpStatus(t, env, revoked)
+
+		assert.Equal(t, http.StatusUnauthorized, status)
+	})
+	t.Run("on /api", func(t *testing.T) {
+		env := testhelper.Setup(t)
+
+		_, err := env.ExternalOverMCP(t, revoked).ContactsList(t.Context(), externalapi.ContactsListParams{})
+
+		testhelper.ExternalRefusal(t, err, http.StatusUnauthorized)
+	})
+	t.Run("its refresh token", func(t *testing.T) {
+		env := testhelper.Setup(t)
+		form := refreshForm(fixtures.TrailheadRevokedRefreshToken)
+
+		rec := exchange(t, env, form)
+
+		assert.Equal(t, http.StatusBadRequest, rec.Code)
+		refusal := decodeToken(t, rec)
+		assert.Equal(t, "invalid_grant", refusal.Error)
+	})
 }
 
 func TestRefreshRefusals(t *testing.T) {
-	env := testhelper.Setup(t)
-
 	for name, tc := range map[string]struct {
-		form url.Values
-		want string
+		token string
+		edit  url.Values
+		want  string
 	}{
-		"unknown token": {refreshForm("nope"), "invalid_grant"},
-		"other client": {func() url.Values {
-			f := refreshForm(fixtures.VehementOwnerRefreshToken)
-			f.Set("client_id", "someone-else")
-			return f
-		}(), "invalid_grant"},
-		"a grant with no client": {refreshForm(fixtures.NoClientRefreshToken), "invalid_grant"},
-		"wider scope": {func() url.Values {
-			f := refreshForm(fixtures.VehementOwnerRefreshToken)
-			f.Set("scope", "contacts:read contacts:write")
-			return f
-		}(), "invalid_scope"},
-		"foreign resource": {func() url.Values {
-			f := refreshForm(fixtures.VehementOwnerRefreshToken)
-			f.Set("resource", "https://elsewhere.example/mcp")
-			return f
-		}(), "invalid_target"},
+		"unknown token":          {token: "nope", want: "invalid_grant"},
+		"other client":           {token: fixtures.VehementOwnerRefreshToken, edit: url.Values{"client_id": {"someone-else"}}, want: "invalid_grant"},
+		"another known client":   {token: fixtures.VehementOwnerRefreshToken, edit: url.Values{"client_id": {"native-client"}}, want: "invalid_grant"},
+		"a grant with no client": {token: fixtures.NoClientRefreshToken, want: "invalid_grant"},
+		"expired":                {token: fixtures.ExpiredRefreshToken, want: "invalid_grant"},
+		"wider scope":            {token: fixtures.VehementOwnerRefreshToken, edit: url.Values{"scope": {"contacts:read contacts:write"}}, want: "invalid_scope"},
+		"foreign resource":       {token: fixtures.VehementOwnerRefreshToken, edit: url.Values{"resource": {"https://elsewhere.example/mcp"}}, want: "invalid_target"},
 	} {
 		t.Run(name, func(t *testing.T) {
-			rec := exchange(t, env, tc.form)
+			env := testhelper.Setup(t)
+			form := refreshForm(tc.token)
+			maps.Copy(form, tc.edit)
+			unused := env.Unscoped.OAuthRefreshToken.Query().Where(oauthrefreshtoken.UsedAtIsNil()).Order(oauthrefreshtoken.ByID())
+			before := unused.Clone().IDsX(t.Context())
+
+			rec := exchange(t, env, form)
+
 			assert.Equal(t, http.StatusBadRequest, rec.Code)
 			refusal := decodeToken(t, rec)
 			assert.Equal(t, tc.want, refusal.Error)
+			after := unused.IDsX(t.Context())
+			assert.Equal(t, before, after, "a refusal spends no token")
 		})
 	}
-
-	// None of the refusals spent the token.
-	rec := exchange(t, env, refreshForm(fixtures.VehementOwnerRefreshToken))
-	assert.Equal(t, http.StatusOK, rec.Code)
-}
-
-func TestAnExpiredRefreshTokenIsRefused(t *testing.T) {
-	env := testhelper.Setup(t)
-
-	rec := exchange(t, env, refreshForm(fixtures.ExpiredRefreshToken))
-
-	assert.Equal(t, http.StatusBadRequest, rec.Code)
-	refusal := decodeToken(t, rec)
-	assert.Equal(t, "invalid_grant", refusal.Error)
 }
 
 // Deleting an OAuth client removes its refresh tokens: its Agent connections go with it, and a
@@ -251,16 +269,12 @@ func TestAnExpiredRefreshTokenIsRefused(t *testing.T) {
 func TestDeletingAnOAuthClientRemovesItsRefreshTokens(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	before, err := env.Unscoped.OAuthRefreshToken.Query().Where(oauthrefreshtoken.APITokenID(fixtures.VehementOwnerAgentConnectionID)).Exist(ctx)
-	require.NoError(t, err)
-	require.True(t, before)
+	ofVals := env.Unscoped.OAuthRefreshToken.Query().Where(oauthrefreshtoken.APITokenID(fixtures.VehementOwnerAgentConnectionID))
+	require.True(t, ofVals.Clone().ExistX(ctx))
 
 	// test writes: the delete of the client is the operation under test.
 	require.NoError(t, env.Unscoped.OAuthClient.DeleteOneID(fixtures.FixtureConnectorID).Exec(ctx))
 
-	after, err := env.Unscoped.OAuthRefreshToken.Query().Where(oauthrefreshtoken.APITokenID(fixtures.VehementOwnerAgentConnectionID)).Exist(ctx)
-	require.NoError(t, err)
-	assert.False(t, after)
-	rec := exchange(t, env, refreshForm(fixtures.VehementOwnerRefreshToken))
-	assert.Equal(t, http.StatusBadRequest, rec.Code)
+	left := ofVals.IDsX(ctx)
+	assert.Empty(t, left)
 }

@@ -26,3 +26,18 @@
   expires_at: '{{daysAhead 30}}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+# The refresh token of Trailhead's revoked agent connection, unused and unexpired.
+- id: 4790000 # fixture: TrailheadRevokedRefresh
+  token_hash: '{{secretHash "trailhead-revoked-refresh-token"}}'
+  api_token_id: 4790000
+  expires_at: '{{daysAhead 30}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+# A refresh token of Trailhead's live agent connection, rotated away already.
+- id: 4790001 # fixture: TrailheadUsedRefresh
+  token_hash: '{{secretHash "trailhead-used-refresh-token"}}'
+  api_token_id: 4790001
+  used_at: '{{daysAgo 1}}'
+  expires_at: '{{daysAhead 30}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'

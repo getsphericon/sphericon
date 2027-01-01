@@ -6,15 +6,12 @@ import (
 	"net/http/httptest"
 	"net/url"
 	"strings"
-	"sync/atomic"
 	"testing"
 	"time"
 
-	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent/apitoken"
 	"github.com/getsphericon/sphericon/ent/oauthclient"
 	"github.com/getsphericon/sphericon/ent/oauthcode"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
@@ -79,32 +76,48 @@ func TestAuthorizationServerAdvertisesMetadataDocumentSupport(t *testing.T) {
 	assert.NotEmpty(t, as["registration_endpoint"], "dynamic client registration keeps working")
 }
 
-func TestMetadataDocumentClientCompletesTheAuthorizationCodeFlow(t *testing.T) {
+func TestAuthorizingAMetadataDocumentClientStoresIt(t *testing.T) {
 	m := newMetadataServer(t, "", goodDocument(t))
 	env := setupWithFetcher(t, m)
 
 	rec := metadataAuthorize(t, env, m.ClientID, metadataRedirectURI)
+
 	require.Equal(t, http.StatusFound, rec.Code, rec.Body.String())
-
-	decision := consentInput("contacts:read", false)
-	decision.ClientID, decision.RedirectURI = m.ClientID, metadataRedirectURI
-	code := consent(t, env, decision).Query().Get("code")
-	require.NotEmpty(t, code)
-
-	form := tokenForm(code)
-	form.Set("client_id", m.ClientID)
-	form.Set("redirect_uri", metadataRedirectURI)
-	tok := exchange(t, env, form)
-	require.Equal(t, http.StatusOK, tok.Code, tok.Body.String())
-
 	stored, err := env.DB.OAuthClient.Query().Where(oauthclient.ClientID(m.ClientID)).Only(t.Context())
 	require.NoError(t, err)
 	assert.Equal(t, "Claude", stored.Name)
 	assert.Equal(t, []string{metadataRedirectURI}, stored.RedirectUris)
 	assert.NotNil(t, stored.MetadataExpiresAt)
-	minted, err := env.DB.Scoped(fixtures.AcmeID).APIToken().Query().Where(apitoken.Name("Claude"), apitoken.MembershipIDNotNil()).Only(t.Context())
+}
+
+func TestConsentingToAMetadataDocumentClientIssuesItsCode(t *testing.T) {
+	m := newMetadataServer(t, "", goodDocument(t))
+	env := setupWithFetcher(t, m)
+	decision := consentInput("contacts:read", false)
+	decision.ClientID, decision.RedirectURI = m.ClientID, metadataRedirectURI
+
+	back := consent(t, env, decision)
+
+	stored, err := env.DB.OAuthClient.Query().Where(oauthclient.ClientID(m.ClientID)).Only(t.Context())
 	require.NoError(t, err)
-	assert.Equal(t, &stored.ID, minted.OauthClientID, "the Agent connection is the metadata client's")
+	issued := issuedCode(t, env, back)
+	assert.Equal(t, stored.ID, issued.ClientID)
+}
+
+// The fixture client 2 is one whose id is the URL of its document, fetched and still fresh.
+func TestAMetadataDocumentClientsCodeMakesItsAgentConnection(t *testing.T) {
+	env := testhelper.Setup(t)
+	form := tokenForm(fixtures.OAuthCodeTrailheadMetadataCode)
+	form.Set("client_id", "https://agent.example/client.json")
+	form.Set("redirect_uri", "https://agent.example/callback")
+
+	rec := exchange(t, env, form)
+
+	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+	tok := decodeToken(t, rec)
+	minted := agentConnectionOf(t, env, tok.AccessToken)
+	assert.Equal(t, "Example Agent", minted.Name)
+	assert.Equal(t, new(int64(2)), minted.OauthClientID)
 }
 
 func TestMetadataDocumentClientIsRefusedWhenTheDocumentIsWrong(t *testing.T) {
@@ -164,19 +177,29 @@ func TestMetadataDocumentClientThatAlsoSupportsNoAuthenticationIsAccepted(t *tes
 
 func TestMetadataDocumentClientKeepsTheAcceptableRedirectURIs(t *testing.T) {
 	const custom = "cursor://anysphere.cursor-mcp/oauth/callback"
-	m := newMetadataServer(t, "", func(id string) string {
+	document := func(id string) string {
 		return testhelper.Document(t, map[string]any{"client_id": id, "redirect_uris": []string{custom, metadataRedirectURI}})
+	}
+
+	t.Run("the acceptable one", func(t *testing.T) {
+		m := newMetadataServer(t, "", document)
+		env := setupWithFetcher(t, m)
+
+		rec := metadataAuthorize(t, env, m.ClientID, metadataRedirectURI)
+
+		assert.Equal(t, http.StatusFound, rec.Code, rec.Body.String())
+		stored, err := env.DB.OAuthClient.Query().Where(oauthclient.ClientID(m.ClientID)).Only(t.Context())
+		require.NoError(t, err)
+		assert.Equal(t, []string{metadataRedirectURI}, stored.RedirectUris)
 	})
-	env := setupWithFetcher(t, m)
+	t.Run("not the other", func(t *testing.T) {
+		m := newMetadataServer(t, "", document)
+		env := setupWithFetcher(t, m)
 
-	kept := metadataAuthorize(t, env, m.ClientID, metadataRedirectURI)
-	dropped := metadataAuthorize(t, env, m.ClientID, custom)
+		rec := metadataAuthorize(t, env, m.ClientID, custom)
 
-	assert.Equal(t, http.StatusFound, kept.Code, kept.Body.String())
-	assert.Equal(t, http.StatusBadRequest, dropped.Code, dropped.Body.String())
-	stored, err := env.DB.OAuthClient.Query().Where(oauthclient.ClientID(m.ClientID)).Only(t.Context())
-	require.NoError(t, err)
-	assert.Equal(t, []string{metadataRedirectURI}, stored.RedirectUris)
+		assert.Equal(t, http.StatusBadRequest, rec.Code, rec.Body.String())
+	})
 }
 
 func TestMetadataDocumentClientIsRefusedForAnUnlistedRedirectURI(t *testing.T) {
@@ -190,30 +213,29 @@ func TestMetadataDocumentClientIsRefusedForAnUnlistedRedirectURI(t *testing.T) {
 }
 
 func TestMetadataDocumentClientIsRefusedForUnsafeURLs(t *testing.T) {
+	// The document lives on a loopback address.
 	m := newMetadataServer(t, "", goodDocument(t))
-	// The production fetcher: the document lives on a loopback address.
-	env := testhelper.Setup(t)
-
-	refused := map[string]string{
+	for name, clientID := range map[string]string{
 		"private address":  m.ClientID,
 		"plain http":       strings.Replace(m.ClientID, "https://", "http://", 1),
 		"no path":          m.URL,
 		"fragment":         m.ClientID + "#frag",
 		"embedded user":    strings.Replace(m.ClientID, "https://", "https://user:pw@", 1),
 		"unreachable host": "https://metadata.invalid/client.json",
-	}
-	for name, clientID := range refused {
+	} {
 		t.Run(name, func(t *testing.T) {
+			// The production fetcher.
+			env := testhelper.Setup(t)
+
 			rec := metadataAuthorize(t, env, clientID, metadataRedirectURI)
 
 			assert.Equal(t, http.StatusBadRequest, rec.Code, rec.Body.String())
 			assert.Empty(t, rec.Header().Get("Location"))
+			stored, err := env.DB.OAuthClient.Query().Where(oauthclient.ClientID(clientID)).IDs(t.Context())
+			require.NoError(t, err)
+			assert.Empty(t, stored, "no refused URL was stored")
 		})
 	}
-
-	stored, err := env.DB.OAuthClient.Query().Where(oauthclient.ClientIDIn(lo.Values(refused)...)).IDs(t.Context())
-	require.NoError(t, err)
-	assert.Empty(t, stored, "no refused URL was stored")
 }
 
 func TestConsentScreenRefusesAMetadataClientWithAWrongDocument(t *testing.T) {
@@ -222,12 +244,20 @@ func TestConsentScreenRefusesAMetadataClientWithAWrongDocument(t *testing.T) {
 	actor := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	_, err := actor.SiteOAuthDescribe(t.Context(), siteapi.SiteOAuthDescribeParams{ClientID: m.ClientID, RedirectURI: metadataRedirectURI})
-	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+}
+
+func TestConsentRefusesAMetadataClientWithAWrongDocument(t *testing.T) {
+	m := newMetadataServer(t, "", func(string) string { return goodDocument(t)("https://other.example/client.json") })
+	env := setupWithFetcher(t, m)
+	actor := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	decision := consentInput("contacts:read", false)
 	decision.ClientID, decision.RedirectURI = m.ClientID, metadataRedirectURI
+
 	// test writes: the consent decision for a metadata client with a wrong document is the operation whose refusal is asserted
-	_, err = actor.SiteOAuthConsent(t.Context(), &decision)
+	_, err := actor.SiteOAuthConsent(t.Context(), &decision)
+
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	codes, err := env.Unscoped.OAuthCode.Query().Where(oauthcode.HasClientWith(oauthclient.ClientID(m.ClientID))).IDs(t.Context())
 	require.NoError(t, err)
@@ -261,55 +291,57 @@ func TestMetadataDocumentIsCachedByHTTPHeaders(t *testing.T) {
 	}
 }
 
+// A client whose stored document went stale is read again, into the same row. The httptest client
+// reaches the server by any name under example.com.
 func TestMetadataDocumentIsFetchedAgainOnceStale(t *testing.T) {
-	var renamed atomic.Bool
-	m := newMetadataServer(t, "max-age=0", func(id string) string {
-		name := "Claude"
-		if renamed.Load() {
-			name = "Claude v2"
-		}
-		body, err := json.Marshal(map[string]any{"client_id": id, "client_name": name, "redirect_uris": []string{metadataRedirectURI}})
-		require.NoError(t, err)
-		return string(body)
-	})
+	const clientID = "https://stale.example.com/client.json"
+	m := newMetadataServer(t, "", func(string) string { return goodDocument(t)(clientID) })
 	env := setupWithFetcher(t, m)
-	first := metadataAuthorize(t, env, m.ClientID, metadataRedirectURI)
-	require.Equal(t, http.StatusFound, first.Code)
 
-	renamed.Store(true)
-	second := metadataAuthorize(t, env, m.ClientID, metadataRedirectURI)
-	require.Equal(t, http.StatusFound, second.Code)
+	rec := metadataAuthorize(t, env, clientID, metadataRedirectURI)
 
-	row, err := env.DB.OAuthClient.Query().Where(oauthclient.ClientID(m.ClientID)).Only(t.Context())
-	require.NoError(t, err, "the refresh updates the row")
-	assert.Equal(t, "Claude v2", row.Name)
+	require.Equal(t, http.StatusFound, rec.Code, rec.Body.String())
+	row := env.DB.OAuthClient.GetX(t.Context(), fixtures.StaleMetadataClientID)
+	assert.Equal(t, "Claude", row.Name)
 }
 
 func TestConsentScreenNamesTheMetadataClientHostAndWarnsAboutLocalhost(t *testing.T) {
-	doc := func(id string) string {
-		return testhelper.Document(t, map[string]any{
-			"client_id": id, "client_name": "Local tool", "redirect_uris": []string{"http://localhost:3000/cb", metadataRedirectURI},
+	for name, tc := range map[string]struct {
+		redirectURI string
+		local       bool
+	}{
+		"a localhost redirect": {redirectURI: "http://localhost:3000/cb", local: true},
+		"a hosted redirect":    {redirectURI: metadataRedirectURI},
+	} {
+		t.Run(name, func(t *testing.T) {
+			m := newMetadataServer(t, "", func(id string) string {
+				return testhelper.Document(t, map[string]any{
+					"client_id": id, "client_name": "Local tool", "redirect_uris": []string{"http://localhost:3000/cb", metadataRedirectURI},
+				})
+			})
+			env := setupWithFetcher(t, m)
+			host, err := url.Parse(m.ClientID)
+			require.NoError(t, err)
+			owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+
+			got, err := owner.SiteOAuthDescribe(t.Context(), siteapi.SiteOAuthDescribeParams{ClientID: m.ClientID, RedirectURI: tc.redirectURI})
+
+			require.NoError(t, err)
+			assert.Equal(t, "Local tool", got.ClientName)
+			assert.Equal(t, siteapi.NewOptString(host.Host), got.ClientHost)
+			assert.Equal(t, tc.local, got.LocalRedirect)
 		})
 	}
-	m := newMetadataServer(t, "", doc)
-	env := setupWithFetcher(t, m)
-	host, err := url.Parse(m.ClientID)
-	require.NoError(t, err)
+}
 
-	for redirect, local := range map[string]bool{"http://localhost:3000/cb": true, metadataRedirectURI: false} {
-		got, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteOAuthDescribe(t.Context(), siteapi.SiteOAuthDescribeParams{
-			ClientID: m.ClientID, RedirectURI: redirect,
-		})
-		require.NoError(t, err)
-		assert.Equal(t, "Local tool", got.ClientName)
-		assert.Equal(t, siteapi.NewOptString(host.Host), got.ClientHost)
-		assert.Equal(t, local, got.LocalRedirect, redirect)
-	}
+// A registered client has no host to show.
+func TestConsentScreenNamesNoHostOfARegisteredClient(t *testing.T) {
+	env := testhelper.Setup(t)
+	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	registered, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteOAuthDescribe(t.Context(), siteapi.SiteOAuthDescribeParams{
-		ClientID: fixtureClientID, RedirectURI: fixtureRedirectURI,
-	})
+	got, err := owner.SiteOAuthDescribe(t.Context(), siteapi.SiteOAuthDescribeParams{ClientID: fixtureClientID, RedirectURI: fixtureRedirectURI})
+
 	require.NoError(t, err)
-	assert.False(t, registered.ClientHost.Set, "a registered client has no host to show")
-	assert.False(t, registered.LocalRedirect)
+	assert.False(t, got.ClientHost.Set)
+	assert.False(t, got.LocalRedirect)
 }

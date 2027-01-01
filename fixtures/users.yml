@@ -3234,3 +3234,36 @@
   email_proven_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Trailhead's people (workspaces.yml).
+- id: 4790000 # fixture: TrailheadOwnerTilly
+  name: Tilly Moreno
+  email: tilly@trailhead.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+- id: 4790002 # fixture: TrailheadMemberMarty
+  name: Marty Quinn
+  email: marty@trailhead.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+- id: 4790003 # fixture: TrailheadOrgOwnerOrla
+  name: Orla Bennett
+  email: orla@trailhead.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+- id: 4790004 # fixture: TrailheadOrgOwnerOtto
+  name: Otto Reyes
+  email: otto@trailhead.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'

@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/brianvoe/gofakeit/v7"
 	"github.com/go-faster/jx"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -183,20 +184,13 @@ func TestAVisitOfNoWebAddressAndAnotherActionOfItsNamespaceAreRefused(t *testing
 // A visit made before the person is known becomes theirs, as every Event of the Visitor does.
 func TestAnIdentifyGivesTheVisitToTheContact(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.CollectAcme(t)
-	// test writes: the visit is the anonymous Event the identify is asserted to stitch
-	err := testhelper.CollectEvents(t.Context(), c, &collectapi.CollectEventsInput{Events: []collectapi.CollectEventInput{
-		visitAgo(t, time.Minute, map[string]string{"url": "https://shop.example/"}),
-	}})
-	require.NoError(t, err)
+	form := fakeCollectIdentifyForm(gofakeit.New(1))
+	form.VisitorID = fixtures.EventTrailheadAnonymousVisitVisitorID
+	form.Email = collectapi.NewOptNilEmailAddress(fixtures.ContactTrailheadReaderEmail)
 
-	err = c.CollectIdentifyCreate(t.Context(), &collectapi.CollectIdentifyInput{
-		VisitorID: visitingBrowser, Email: collectapi.NewOptNilEmailAddress(fixtures.ContactAliceEmail),
-	})
-	require.NoError(t, err)
+	err := env.CollectWithKey(t, fixtures.TrailheadCollectKey).CollectIdentifyCreate(t.Context(), form)
 
-	whose, err := env.DB.Scoped(fixtures.AcmeID).Event().Query().
-		Where(event.VisitorID(visitingBrowser), event.Action(systemevent.VisitStarted)).Select(event.FieldContactID).Ints(t.Context())
 	require.NoError(t, err)
-	assert.Equal(t, []int{fixtures.ContactAliceID}, whose)
+	visit := env.Unscoped.Event.GetX(t.Context(), fixtures.EventTrailheadAnonymousVisitID)
+	assert.Equal(t, new(int64(fixtures.ContactTrailheadReaderID)), visit.ContactID)
 }

@@ -1171,3 +1171,25 @@
   workspace_id: 950310
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Trailhead: the chat its Visitor started, which a Link identity token leaves with the Visitor.
+- id: 4790000 # fixture: BindingTrailheadVisitorChat
+  integration_id: 4790000
+  channel: telegram
+  destination: '6901'
+  chat_id: '6901'
+  visitor_id: 4790003
+  bound_at: '{{daysAgo 1}}'
+  workspace_id: 4790000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+# Trailhead: the chat of ContactTrailheadBound, handed over from its device already.
+- id: 4790001 # fixture: BindingTrailheadBoundChat
+  integration_id: 4790000
+  channel: telegram
+  destination: '6902'
+  chat_id: '6902'
+  contact_id: 4790002
+  bound_at: '{{daysAgo 1}}'
+  workspace_id: 4790000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'

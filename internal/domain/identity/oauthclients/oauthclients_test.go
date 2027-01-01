@@ -182,15 +182,16 @@ func TestDecideAdmitsTheUserToTheWorkspaceFirst(t *testing.T) {
 	unnamed := approval
 	unnamed.Admission.WorkspaceID = 0
 
+	codes := env.Unscoped.OAuthCode.Query().Order(oauthcode.ByID())
+	before := codes.Clone().IDsX(t.Context())
+
 	_, notMember := s.Decide(t.Context(), denial)
 	_, none := s.Decide(t.Context(), unnamed)
 
 	require.ErrorIs(t, notMember, workspaces.ErrNotFound)
 	require.ErrorIs(t, none, workspaces.ErrNotFound)
-	// Expiring's fixture codes share the challenge (internal/api/oauth's verifier); the decision names no other Workspace.
-	minted, err := env.Unscoped.OAuthCode.Query().Where(oauthcode.CodeChallenge(approval.CodeChallenge), oauthcode.WorkspaceIDNEQ(fixtures.ExpiringID)).IDs(t.Context())
-	require.NoError(t, err)
-	assert.Empty(t, minted)
+	after := codes.IDsX(t.Context())
+	assert.Equal(t, before, after, "no code is left behind")
 }
 
 // The User can lose their sessions while the client's metadata document is fetched, as at the first

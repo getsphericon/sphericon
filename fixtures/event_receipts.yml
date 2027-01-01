@@ -50,3 +50,9 @@
   receipt_key: 007227eaa698e476021bfb238d3d75681c0df91dc560d344ed556658c52e8dd6
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+# Acme's Event the tracker sent with client event id "fixture-collected" (internal/api/collect): the digest of
+# [1, "event.collected", "collect:1:fixture-collected"].
+- id: 4790000
+  receipt_key: 42fb9a943c928ee8893a5cd63c3feca1e8ac10df5dbf77e508505d0490ef11a0
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'

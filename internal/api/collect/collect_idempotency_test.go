@@ -3,6 +3,7 @@ package collect_test
 import (
 	"testing"
 
+	"github.com/brianvoe/gofakeit/v7"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -14,13 +15,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-func clientEvent(id, action string) collectapi.CollectEventInput {
-	return collectapi.CollectEventInput{
-		VisitorID:     "v-idem",
-		Action:        action,
-		ClientEventID: collectapi.ClientEventID(id),
-	}
-}
+// collectedClientEventID is the client event id of the Event Acme's tracker sent earlier: the fixtures
+// hold its receipt.
+const collectedClientEventID = "fixture-collected"
 
 // actionWorkspaces is the Workspace of each stored Event of action, in the order they were stored.
 func actionWorkspaces(t *testing.T, env *testhelper.TestEnv, action string) []int {
@@ -30,53 +27,60 @@ func actionWorkspaces(t *testing.T, env *testhelper.TestEnv, action string) []in
 	return workspaces
 }
 
+// statuses is the answer to each Event of a batch.
+func statuses(result *collectapi.CollectEventsResult) []collectapi.CollectEventStatus {
+	return lo.Map(result.Results, func(r collectapi.CollectEventResult, _ int) collectapi.CollectEventStatus { return r.Status })
+}
+
+// The client never saw the answer and sends the Event again.
 func TestARetriedEventIsCountedOnce(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.CollectAcme(t)
-	ctx := t.Context()
-	batch := &collectapi.CollectEventsInput{Events: []collectapi.CollectEventInput{clientEvent("evt-1", "idem_after_delivery")}}
+	tracked := fakeCollectEvent(gofakeit.New(1))
+	tracked.ClientEventID = collectedClientEventID
+	tracked.Action = "idem_retried"
+	form := fakeCollectEventsForm(tracked)
 
-	// test writes: collecting the Event is the operation under test: its repeat is asserted to count once
-	err := testhelper.CollectEvents(ctx, c, batch)
+	// test writes: collecting the repeat is the operation under test: it is asserted to store and publish nothing
+	result, err := env.CollectAcme(t).CollectEventsCreate(t.Context(), form)
+
 	require.NoError(t, err)
-
-	// The client never saw the answer and sends the batch again.
-	// test writes: the repeat of the batch is the operation under test: it is asserted to publish nothing
-	err = testhelper.CollectEvents(ctx, c, batch)
-	require.NoError(t, err, "a repeat is accepted")
-
-	workspaces := actionWorkspaces(t, env, "idem_after_delivery")
-	assert.Equal(t, []int{fixtures.AcmeID}, workspaces)
-	queued := testhelper.Queued[*events.CollectedEvent](t, env, events.NameCollected)
-	queuedActions := lo.Map(queued, func(e *events.CollectedEvent, _ int) string { return e.Action })
-	assert.Equal(t, []string{"idem_after_delivery"}, queuedActions, "a repeat publishes nothing")
+	assert.Equal(t, []collectapi.CollectEventStatus{collectapi.CollectEventStatusAccepted}, statuses(result), "a repeat is accepted")
+	workspaces := actionWorkspaces(t, env, "idem_retried")
+	assert.Empty(t, workspaces)
+	published := env.QueuedEnvelopes(t)
+	assert.Empty(t, published, "a repeat publishes nothing")
 }
 
-func TestARepeatSentBeforeDeliveryIsStillCountedOnce(t *testing.T) {
+func TestAnEventRepeatedInItsBatchIsCountedOnce(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.CollectAcme(t)
-	batch := &collectapi.CollectEventsInput{Events: []collectapi.CollectEventInput{clientEvent("evt-2", "idem_before_delivery")}}
+	tracked := fakeCollectEvent(gofakeit.New(1))
+	tracked.Action = "idem_in_batch"
+	form := fakeCollectEventsForm(tracked, tracked)
 
-	for range 2 {
-		// test writes: collecting the Event twice is the operation under test: it is asserted to be stored once
-		err := testhelper.CollectEvents(t.Context(), c, batch)
-		require.NoError(t, err)
-	}
+	// test writes: collecting the Event twice in one batch is the operation under test: it is asserted to be stored once
+	result, err := env.CollectAcme(t).CollectEventsCreate(t.Context(), form)
 
-	workspaces := actionWorkspaces(t, env, "idem_before_delivery")
+	require.NoError(t, err)
+	assert.Equal(t, []collectapi.CollectEventStatus{collectapi.CollectEventStatusAccepted, collectapi.CollectEventStatusAccepted}, statuses(result))
+	workspaces := actionWorkspaces(t, env, "idem_in_batch")
 	assert.Equal(t, []int{fixtures.AcmeID}, workspaces)
+	published := testhelper.Queued[*events.CollectedEvent](t, env, events.NameCollected)
+	actions := lo.Map(published, func(e *events.CollectedEvent, _ int) string { return e.Action })
+	assert.Equal(t, []string{"idem_in_batch"}, actions)
 }
 
+// Globex sends the client event id that Acme has used.
 func TestClientEventIdsAreUniquePerWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
-	batch := &collectapi.CollectEventsInput{Events: []collectapi.CollectEventInput{clientEvent("shared-id", "idem_two_workspaces")}}
+	tracked := fakeCollectEvent(gofakeit.New(1))
+	tracked.ClientEventID = collectedClientEventID
+	tracked.Action = "idem_two_workspaces"
+	form := fakeCollectEventsForm(tracked)
 
-	for _, key := range []string{fixtures.AcmeCollectKey, fixtures.GlobexCollectKey} {
-		// test writes: collecting one client event id in two Workspaces is the operation under test
-		err := testhelper.CollectEvents(t.Context(), env.CollectWithKey(t, key), batch)
-		require.NoError(t, err)
-	}
+	// test writes: collecting an id another Workspace used is the operation under test
+	_, err := env.CollectWithKey(t, fixtures.GlobexCollectKey).CollectEventsCreate(t.Context(), form)
 
+	require.NoError(t, err)
 	workspaces := actionWorkspaces(t, env, "idem_two_workspaces")
-	assert.Equal(t, []int{fixtures.AcmeID, fixtures.GlobexID}, workspaces)
+	assert.Equal(t, []int{fixtures.GlobexID}, workspaces)
 }

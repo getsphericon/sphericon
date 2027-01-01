@@ -20,3 +20,10 @@
   name: Native Client
   redirect_uris: '["http://127.0.0.1/callback","http://[::1]/callback","http://localhost:3000/callback","https://localhost/callback","https://native.example/callback"]'
   created_at: '2026-01-01 00:00:00'
+# A metadata client whose document went stale (internal/api/oauth/metadata_test.go).
+- id: 4790000 # fixture: StaleMetadataClient
+  client_id: https://stale.example.com/client.json
+  name: Claude as it was
+  redirect_uris: '["https://claude.example/callback"]'
+  metadata_expires_at: '{{daysAgo 1}}'
+  created_at: '2026-01-01 00:00:00'

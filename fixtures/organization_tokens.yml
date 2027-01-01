@@ -19,3 +19,65 @@
   created_by_id: 3600010
   created_at: '{{daysAgo 5}}'
   updated_at: '{{daysAgo 5}}'
+# Agent connections to Trailhead's Organizations (ADR 0412): Orla's, Otto's, one Orla revoked and one to Trailhead Spare.
+- id: 4790000 # fixture: OrganizationAgentConnectionOrla
+  organization_id: 4790000
+  name: Fixture Connector
+  prefix: 'ot0004790000'
+  secret_hash: '{{ secretHash "trailhead-orla-agent-connection-secret00" }}'
+  scopes: '["workspaces:read","workspaces:write","people:read","people:write"]'
+  api_version: "RAW='2026-12-10'"
+  created_by_id: 4790003
+  oauth_client_id: 1
+  expires_at: '{{daysAhead 1}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 4790001 # fixture: OrganizationAgentConnectionOtto
+  organization_id: 4790000
+  name: Fixture Connector
+  prefix: 'ot0004790001'
+  secret_hash: '{{ secretHash "trailhead-otto-agent-connection-secret00" }}'
+  scopes: '["workspaces:read","workspaces:write","people:read","people:write"]'
+  api_version: "RAW='2026-12-10'"
+  created_by_id: 4790004
+  oauth_client_id: 1
+  expires_at: '{{daysAhead 1}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 4790002 # fixture: OrganizationAgentConnectionRevoked
+  organization_id: 4790000
+  name: Fixture Connector
+  prefix: 'ot0004790002'
+  secret_hash: '{{ secretHash "trailhead-revoked-agent-connection-secre" }}'
+  scopes: '["workspaces:read","workspaces:write","people:read","people:write"]'
+  api_version: "RAW='2026-12-10'"
+  created_by_id: 4790003
+  oauth_client_id: 1
+  expires_at: '{{daysAhead 1}}'
+  revoked_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 4790003 # fixture: OrganizationAgentConnectionSpare
+  organization_id: 4790001
+  name: Fixture Connector
+  prefix: 'ot0004790003'
+  secret_hash: '{{ secretHash "trailhead-spare-agent-connection-secret0" }}'
+  scopes: '["workspaces:read","workspaces:write","people:read","people:write"]'
+  api_version: "RAW='2026-12-10'"
+  created_by_id: 4790003
+  oauth_client_id: 1
+  expires_at: '{{daysAhead 1}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+# An agent connection to Trailhead Spare that has lost the User who made it.
+- id: 4790004 # fixture: OrganizationAgentConnectionOrphan
+  organization_id: 4790001
+  name: Fixture Connector
+  prefix: 'ot0004790004'
+  secret_hash: '{{ secretHash "trailhead-orphan-agent-connection-secret" }}'
+  scopes: '["workspaces:read","workspaces:write","people:read","people:write"]'
+  api_version: "RAW='2026-12-10'"
+  oauth_client_id: 1
+  expires_at: '{{daysAhead 1}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'

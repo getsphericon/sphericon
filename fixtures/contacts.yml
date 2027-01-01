@@ -9560,3 +9560,29 @@
   workspace_id: 4800014
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Trailhead: whom a Link identity token names, and whom another Visitor already belongs to.
+- id: 4790000 # fixture: ContactTrailheadReader
+  source: manual
+  revision: 1
+  email: reader@trailhead.test
+  first_name: Rhea
+  workspace_id: 4790000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4790001 # fixture: ContactTrailheadOther
+  source: manual
+  revision: 1
+  email: other@trailhead.test
+  first_name: Oscar
+  workspace_id: 4790000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Trailhead: one whose device and chat a proven Identify has bound already.
+- id: 4790002 # fixture: ContactTrailheadBound
+  source: manual
+  revision: 1
+  email: bound@trailhead.test
+  first_name: Bea
+  workspace_id: 4790000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

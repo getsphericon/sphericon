@@ -1,0 +1,23 @@
+# The unused code of Orla's consent to Trailhead Group (internal/api/oauth), challenged by the S256 of its test verifier.
+- id: 4790000 # fixture: OrganizationOAuthCodeOrla
+  code_hash: '{{secretHash "trailhead-organization-oauth-code"}}'
+  redirect_uri: https://connector.example/callback
+  code_challenge: _RpfHqw8pAZIomzVUE7sjRmHSM543WVdC4o-Kc4_3C0
+  expires_at: '{{daysAhead 1}}'
+  client_id: 1
+  organization_id: 4790000
+  user_id: 4790003
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+# One Orla has exchanged already.
+- id: 4790001 # fixture: OrganizationOAuthCodeUsed
+  code_hash: '{{secretHash "trailhead-used-organization-oauth-code"}}'
+  redirect_uri: https://connector.example/callback
+  code_challenge: _RpfHqw8pAZIomzVUE7sjRmHSM543WVdC4o-Kc4_3C0
+  expires_at: '{{daysAhead 1}}'
+  used_at: '{{daysAgo 1}}'
+  client_id: 1
+  organization_id: 4790000
+  user_id: 4790003
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
