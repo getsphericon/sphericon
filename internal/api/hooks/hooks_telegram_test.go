@@ -18,7 +18,7 @@ import (
 // acmeTelegram is where Acme's bot's updates arrive and the secret its webhook sends, as the fixture
 // Integration IntegrationAcmeTelegram stores them.
 func acmeTelegram() testhelper.TelegramBot {
-	return testhelper.TelegramBot{HookPath: paths.Hooks + fixtures.IntegrationAcmeTelegramIngestKey, Secret: testhelper.AcmeTelegramSecret}
+	return testhelper.TelegramBot{HookPath: paths.HookEndpoint.Link(fixtures.IntegrationAcmeTelegramIngestKey).String(), Secret: testhelper.AcmeTelegramSecret}
 }
 
 // A Telegram Integration reads its bot's updates with the `telegram` adapter (ADR 0254): the hook
@@ -84,7 +84,7 @@ func TestATelegramSecretOfOneIntegrationIsRefusedAtAnother(t *testing.T) {
 	env := setupHooks(t)
 	acme := acmeTelegram()
 	other := acme
-	other.HookPath = "/hooks/omik_test_integrationacmesecondtelegram"
+	other.HookPath = paths.HookEndpoint.Link(fixtures.IntegrationAcmeSecondTelegramIngestKey).String()
 
 	res := env.PostTelegramUpdate(t, other, testhelper.TelegramMessage(5004, 42, "/start"))
 

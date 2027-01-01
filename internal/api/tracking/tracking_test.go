@@ -359,7 +359,7 @@ func TestARepeatedOneClickPostIsCountedOnce(t *testing.T) {
 	env := testhelper.Setup(t)
 	path := unsubPath(t, env.Tracker, linktarget.Unsubscribe{
 		Channel: channels.Email, Source: sendingsource.Broadcasts(), Destination: fixtures.OutboundMessageLeavingLeftDestination,
-		WorkspaceID: fixtures.LeavingID, ContactID: 4800050,
+		WorkspaceID: fixtures.LeavingID, ContactID: fixtures.ContactLeavingLeftID,
 		BroadcastID: fixtures.BroadcastLeavingID, OutboundMessageID: fixtures.OutboundMessageLeavingLeftID,
 	})
 
@@ -377,7 +377,7 @@ func TestARepeatedOneClickPostIsCountedOnce(t *testing.T) {
 	assert.Equal(t, 1, stats[fixtures.BroadcastLeavingID].Unsubscribed)
 	require.NotNil(t, recipient.UnsubscribedAt)
 	assert.True(t, time.Date(2026, 1, 1, 12, 0, 0, 0, time.UTC).Equal(*recipient.UnsubscribedAt), "set once: %s", recipient.UnsubscribedAt)
-	assert.Equal(t, []int64{4800004}, optOuts)
+	assert.Equal(t, []int64{fixtures.UnsubscribeLeavingBroadcastsID}, optOuts)
 }
 
 // The unsubscribe link names the email it sits in, so the email.unsubscribed Event is about that

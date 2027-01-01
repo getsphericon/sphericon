@@ -291,10 +291,11 @@ func TestRepeatedHumanClicksAreCountedApartByASegmentCondition(t *testing.T) {
 func TestTheEventListLeavesOutMachineEventsUnlessAskedFor(t *testing.T) {
 	for name, tc := range map[string]struct {
 		includeMachine bool
+		want           []int64
 		total          int32
 	}{
-		"by default":          {false, 1},
-		"with machine events": {true, 2},
+		"by default":          {false, []int64{fixtures.EventRelayworksHumanOpenID}, 1},
+		"with machine events": {true, []int64{fixtures.EventRelayworksHumanOpenID, fixtures.EventRelayworksMachineOpenID}, 2},
 	} {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
@@ -307,6 +308,9 @@ func TestTheEventListLeavesOutMachineEventsUnlessAskedFor(t *testing.T) {
 			})
 
 			require.NoError(t, err)
+			ids := lo.Map(page.Items, func(e siteapi.SiteEventResource, _ int) siteapi.EntityID { return e.ID })
+			want := lo.Map(tc.want, func(id int64, _ int) siteapi.EntityID { return testhelper.EID[siteapi.EntityID](id) })
+			assert.ElementsMatch(t, want, ids)
 			assert.Equal(t, tc.total, page.TotalItems)
 		})
 	}
@@ -347,6 +351,10 @@ func TestRefreshReplacesTheRangesAndAFailedRefreshKeepsThem(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
 			pixel := openPath(t, env, fixtures.OutboundMessageTrackingSampleID)
+			// The detector holds the ranges of the fixtures before the refresh, as a running Instance does.
+			testhelper.Module[*privaterelayranges.Detector](env).IsMachine(t.Context(), privaterelayranges.IsMachineInput{
+				Kind: privaterelayranges.AnOpen, UserAgent: personUA, ClientAddr: tc.addr,
+			})
 			tc.publish(t, env)
 
 			hit(t, env, pixel, personUA, tc.addr)

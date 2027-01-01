@@ -84,7 +84,7 @@ func TestAnIdentifyWithBothIdsStitchesTheVisitorsEvents(t *testing.T) {
 func TestACallOfABoundAnonymousIdIsRecordedOnItsContact(t *testing.T) {
 	env := setup(t)
 
-	deliverOK(t, env, delivery{path: segmentPath, key: sqTrackerApartKey, body: boundDeviceTrack})
+	deliverOK(t, env, delivery{path: segmentPath, key: sqTrackerApartKey, body: boundDeviceTrack(t)})
 
 	got := boundDeviceEvents(t, env)
 	assert.Equal(t, []string{"Pricing Viewed contact-full"}, got)
@@ -93,7 +93,10 @@ func TestACallOfABoundAnonymousIdIsRecordedOnItsContact(t *testing.T) {
 // sqTrackerApartKey is the Key of SqTrackerApart's Segment Event source.
 const sqTrackerApartKey = "omes_sqtrackerapt_sq-tracker-apart-secret-0000000000000000"
 
-const boundDeviceTrack = `{"type":"track","event":"Pricing Viewed","anonymousId":"fixture-bound-device","messageId":"bound-device"}`
+func boundDeviceTrack(t *testing.T) string {
+	t.Helper()
+	return testhelper.Document(t, map[string]any{"type": "track", "event": "Pricing Viewed", "anonymousId": "fixture-bound-device", "messageId": "bound-device"})
+}
 
 // boundDeviceEvents are whose the Events of "fixture-bound-device" are.
 func boundDeviceEvents(t *testing.T, env *testhelper.TestEnv) []string {
@@ -131,10 +134,10 @@ func TestATrackerVisitorAndAnEventSourceVisitorOfTheSameIdStayApart(t *testing.T
 // id at the Segment source is another Visitor, and its Identify binds only its own.
 func TestTwoEventSourcesKeepTheSameAnonymousIdApart(t *testing.T) {
 	env := setup(t)
-	body := `{"batch":[
-		{"type":"track","messageId":"two-sources-track","anonymousId":"two-sources-device","event":"Pricing Viewed"},
-		{"type":"identify","messageId":"two-sources-identify","anonymousId":"two-sources-device","userId":"user-1"}
-	]}`
+	body := testhelper.Document(t, map[string]any{"batch": []map[string]any{
+		{"type": "track", "messageId": "two-sources-track", "anonymousId": "two-sources-device", "event": "Pricing Viewed"},
+		{"type": "identify", "messageId": "two-sources-identify", "anonymousId": "two-sources-device", "userId": "user-1"},
+	}})
 
 	deliverOK(t, env, delivery{path: segmentPath, key: segmentKey, body: body})
 
@@ -210,7 +213,7 @@ func TestIssuingAKeyAgainKeepsTheVisitorsBindings(t *testing.T) {
 	issued, err := sources.ReissueKey(t.Context(), scoped, fixtures.EventSourceSqTrackerApartSegmentDefaultID)
 	require.NoError(t, err)
 
-	deliverOK(t, env, delivery{path: segmentPath, key: issued.Key, body: boundDeviceTrack})
+	deliverOK(t, env, delivery{path: segmentPath, key: issued.Key, body: boundDeviceTrack(t)})
 
 	got := boundDeviceEvents(t, env)
 	assert.Equal(t, []string{"Pricing Viewed contact-full"}, got)

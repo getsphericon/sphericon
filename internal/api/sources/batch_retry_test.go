@@ -74,7 +74,7 @@ func TestRetryAnInterruptedBatchKeepsItsCommittedPrefixAndResumesInOrder(t *test
 }
 
 // Stark's RudderStack source committed this batch before, and the sender never saw the answer:
-// the receipts of both messages and the Visitor are rows, and the name was corrected since.
+// the receipts of both messages, the Event and the Visitor are rows, and the name was corrected since.
 func TestBatchRetryAfterLostAcknowledgmentKeepsCommittedEffects(t *testing.T) {
 	env := setup(t, testhelper.Committed())
 	batch := delivery{path: rudderPath, key: rudderKey, body: `{"batch":[
@@ -87,9 +87,12 @@ func TestBatchRetryAfterLostAcknowledgmentKeepsCommittedEffects(t *testing.T) {
 	scoped := env.DB.Scoped(fixtures.StarkID)
 	kept := starkContact(t, env, "user-1")
 	assert.Equal(t, new("Clear"), kept.FirstName)
-	stored, err := scoped.Event().Query().Where(event.Action("Batch Acknowledged Later")).IDs(t.Context())
+	stored, err := scoped.Event().Query().Where(event.Action("Batch Acknowledged Later")).All(t.Context())
 	require.NoError(t, err)
-	assert.Empty(t, stored, "the redelivered track is recorded no second time")
+	ids := lo.Map(stored, func(e *ent.Event, _ int) int64 { return e.ID })
+	require.Equal(t, []int64{fixtures.EventBatchCommittedID}, ids, "the committed Event is kept, and no second one recorded")
+	assert.Equal(t, new("ack-device"), stored[0].VisitorID)
+	assert.Equal(t, new(int64(fixtures.EventSourceStarkRudderStackID)), stored[0].EventSourceID)
 	device, err := scoped.Visitor().Query().Where(
 		visitor.EventSourceID(fixtures.EventSourceStarkRudderStackID), visitor.VisitorID("ack-device"),
 	).Only(t.Context())

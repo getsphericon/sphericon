@@ -9,6 +9,9 @@ import (
 	"testing"
 	"time"
 
+	"github.com/getsphericon/sphericon/ent/integration"
+	"github.com/getsphericon/sphericon/internal/kernel/origin"
+
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -525,11 +528,16 @@ func TestTheListOfIntegrationsCarriesEachHookURL(t *testing.T) {
 	list, err := c.IntegrationsList(t.Context(), externalapi.IntegrationsListParams{})
 
 	require.NoError(t, err)
-	require.NotEmpty(t, list.Items)
-	addressed := lo.Map(list.Items, func(item externalapi.IntegrationResource, _ int) bool {
-		return strings.Contains(item.HookURL, "/hooks/omik_")
+	rows, err := env.Unscoped.Integration.Query().Where(integration.WorkspaceID(fixtures.AcmeID), integration.DiscardedAtIsNil()).All(t.Context())
+	require.NoError(t, err)
+	want := lo.SliceToMap(rows, func(r *ent.Integration) (externalapi.EntityID, string) {
+		return testhelper.EID[externalapi.EntityID](r.ID), paths.HookEndpoint.Link(r.IngestKey).On(origin.Origin(env.AppURL))
 	})
-	assert.Equal(t, lo.Times(len(list.Items), func(int) bool { return true }), addressed)
+	got := lo.SliceToMap(list.Items, func(item externalapi.IntegrationResource) (externalapi.EntityID, string) {
+		return item.ID, item.HookURL
+	})
+	require.Contains(t, got, testhelper.EID[externalapi.EntityID](fixtures.IntegrationAcmeGenericAID))
+	assert.Equal(t, want, got)
 }
 
 func ingestKeyOf(t *testing.T, env *testhelper.TestEnv, id int64) string {

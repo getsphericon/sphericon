@@ -61,10 +61,9 @@ func TestARefusalDeletesTheOpensClicksAndCreditOfTheDestinationsEarlierEmail(t *
 	assert.Zero(t, after.Clicked, "the click is gone")
 	assert.Equal(t, before.Untracked+1, after.Untracked, "the message counts as untracked")
 	assert.Zero(t, after.Revenue.Orders, "the Order has no credit")
-	assert.Equal(t, emailBefore.Opened-1, emailAfter.Opened, "the report lost the open")
-	assert.Equal(t, emailBefore.Cohort.Clicked-1, emailAfter.Cohort.Clicked, "and the click")
-	assert.Equal(t, emailBefore.Cohort.Tracked-1, emailAfter.Cohort.Tracked, "the message left the rates' cohort")
-	assert.Equal(t, emailBefore.Cohort.Untracked+1, emailAfter.Cohort.Untracked, "and is counted beside it")
+	// opens, clicked, tracked and untracked: the refusal takes the reader's message out of all but the last.
+	assert.Equal(t, []int{2, 1, 2, 0}, []int{emailBefore.Opened, emailBefore.Cohort.Clicked, emailBefore.Cohort.Tracked, emailBefore.Cohort.Untracked})
+	assert.Equal(t, []int{1, 0, 1, 1}, []int{emailAfter.Opened, emailAfter.Cohort.Clicked, emailAfter.Cohort.Tracked, emailAfter.Cohort.Untracked})
 }
 
 // The reach-back is idempotent: working it a second time, as a retry or a repeated refusal does,

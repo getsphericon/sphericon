@@ -185,12 +185,17 @@ func TestAMessageWithoutATimestampTakesItsOriginalTimestamp(t *testing.T) {
 
 // takenTrack is a track of the message id the Segment source has already taken (a receipt of
 // fixtures/event_receipts.yml).
-const takenTrack = `{"type":"track","messageId":"taken-1","userId":"user-ada","event":"Subscription Renewed","timestamp":"2026-12-11T11:30:00Z"}`
+func takenTrack(t *testing.T) string {
+	t.Helper()
+	return testhelper.Document(t, map[string]any{
+		"type": "track", "messageId": "taken-1", "userId": "user-ada", "event": "Subscription Renewed", "timestamp": "2026-12-11T11:30:00Z",
+	})
+}
 
 func TestTheSameMessageIdRecordsOneEventAndAnswersSuccessBothTimes(t *testing.T) {
 	env := setup(t)
 
-	rec := deliver(t, env, delivery{path: segmentPath, key: segmentKey, body: takenTrack})
+	rec := deliver(t, env, delivery{path: segmentPath, key: segmentKey, body: takenTrack(t)})
 
 	assert.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
 	stored := storedEvents(t, env, "Subscription Renewed")
@@ -203,7 +208,7 @@ func TestTheSameMessageIdRecordsOneEventAndAnswersSuccessBothTimes(t *testing.T)
 func TestAMessageIdIsDedupedInTheNamespaceOfItsOwnEventSource(t *testing.T) {
 	env := setup(t)
 
-	deliverOK(t, env, delivery{path: rudderPath, key: rudderKey, body: takenTrack})
+	deliverOK(t, env, delivery{path: rudderPath, key: rudderKey, body: takenTrack(t)})
 
 	outcomes := attemptOutcomes(t, env, "rudderstack")
 	stored, err := env.DB.Scoped(fixtures.StarkID).Event().Query().Where(event.Action("Subscription Renewed")).All(t.Context())

@@ -3109,6 +3109,10 @@ const (
 	AutomationRunKeyedOnceHolderBID = 1100021
 	// AutomationRunLacunaSmsCartMovedID is from fixtures/automation_runs.
 	AutomationRunLacunaSmsCartMovedID = 1080000
+	// AutomationRunLeavingNewsID is from fixtures/automation_runs.
+	AutomationRunLeavingNewsID = 4800052
+	// AutomationRunLeavingOffersID is from fixtures/automation_runs.
+	AutomationRunLeavingOffersID = 4800050
 	// AutomationRunMeridianArchivedFailedID is from fixtures/automation_runs.
 	AutomationRunMeridianArchivedFailedID = 7404
 	// AutomationRunMeridianEnrolledID is from fixtures/automation_runs.
@@ -12099,6 +12103,12 @@ const (
 	EventAnonymousVisitorID = 980
 	// EventAnonymousVisitorVisitorID is from fixtures/events.
 	EventAnonymousVisitorVisitorID = "vis-anonymous-301"
+	// EventBatchCommittedAction is from fixtures/events.
+	EventBatchCommittedAction = "Batch Acknowledged Later"
+	// EventBatchCommittedID is from fixtures/events.
+	EventBatchCommittedID = 4800071
+	// EventBatchCommittedVisitorID is from fixtures/events.
+	EventBatchCommittedVisitorID = "ack-device"
 	// EventBouncedNoSubjectAction is from fixtures/events.
 	EventBouncedNoSubjectAction = "email.bounced"
 	// EventBouncedNoSubjectEmail is from fixtures/events.
@@ -13041,6 +13051,18 @@ const (
 	EventRecoveryRuleTriggerEmail = "paid.early@codebasics.dev"
 	// EventRecoveryRuleTriggerID is from fixtures/events.
 	EventRecoveryRuleTriggerID = 20418
+	// EventRelayworksHumanOpenAction is from fixtures/events.
+	EventRelayworksHumanOpenAction = "email.opened"
+	// EventRelayworksHumanOpenEmail is from fixtures/events.
+	EventRelayworksHumanOpenEmail = "reader@example.com"
+	// EventRelayworksHumanOpenID is from fixtures/events.
+	EventRelayworksHumanOpenID = 4800004
+	// EventRelayworksMachineOpenAction is from fixtures/events.
+	EventRelayworksMachineOpenAction = "email.opened"
+	// EventRelayworksMachineOpenEmail is from fixtures/events.
+	EventRelayworksMachineOpenEmail = "reader@example.com"
+	// EventRelayworksMachineOpenID is from fixtures/events.
+	EventRelayworksMachineOpenID = 4800005
 	// EventRuleClickAnonymousAction is from fixtures/events.
 	EventRuleClickAnonymousAction = "rule_click"
 	// EventRuleClickAnonymousID is from fixtures/events.
@@ -13313,6 +13335,18 @@ const (
 	EventTelegramErasableSentEmail = "mason.sql@codebasics.dev"
 	// EventTelegramErasableSentID is from fixtures/events.
 	EventTelegramErasableSentID = 20430
+	// EventTurnedHumanOpenAction is from fixtures/events.
+	EventTurnedHumanOpenAction = "email.opened"
+	// EventTurnedHumanOpenEmail is from fixtures/events.
+	EventTurnedHumanOpenEmail = "usage@turned.test"
+	// EventTurnedHumanOpenID is from fixtures/events.
+	EventTurnedHumanOpenID = 4800010
+	// EventTurnedMachineOpenAction is from fixtures/events.
+	EventTurnedMachineOpenAction = "email.opened"
+	// EventTurnedMachineOpenEmail is from fixtures/events.
+	EventTurnedMachineOpenEmail = "usage@turned.test"
+	// EventTurnedMachineOpenID is from fixtures/events.
+	EventTurnedMachineOpenID = 4800011
 	// EventUmbrellaMachineOpenTrackedAction is from fixtures/events.
 	EventUmbrellaMachineOpenTrackedAction = "email.opened"
 	// EventUmbrellaMachineOpenTrackedEmail is from fixtures/events.
@@ -27107,6 +27141,10 @@ const (
 	UnsubscribeLacunaStoppedDestination = "77407"
 	// UnsubscribeLacunaStoppedID is from fixtures/unsubscribes.
 	UnsubscribeLacunaStoppedID = 7740
+	// UnsubscribeLeavingBroadcastsDestination is from fixtures/unsubscribes.
+	UnsubscribeLeavingBroadcastsDestination = "left@leaving.test"
+	// UnsubscribeLeavingBroadcastsID is from fixtures/unsubscribes.
+	UnsubscribeLeavingBroadcastsID = 4800004
 	// UnsubscribeMutedUnaDestination is from fixtures/unsubscribes.
 	UnsubscribeMutedUnaDestination = "una@muted.example.com"
 	// UnsubscribeMutedUnaID is from fixtures/unsubscribes.

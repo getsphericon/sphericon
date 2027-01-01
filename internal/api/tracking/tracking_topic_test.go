@@ -52,10 +52,10 @@ func TestAOneClickOptOutOfATopicKeepsEnrollmentsActive(t *testing.T) {
 	left := leftTopics(t, env, fixtures.ContactLeavingReadsEmail)
 	assert.Equal(t, []int64{fixtures.TopicLeavingOffersID}, left, "the Topic is left")
 	runs := env.Unscoped.AutomationRun.Query().Where(automationrun.ContactID(fixtures.ContactLeavingReadsID)).AllX(ctx)
-	states := lo.SliceToMap(runs, func(r *ent.AutomationRun) (int64, runstate.ProgressState) { return r.AutomationID, r.ProgressState })
+	states := lo.SliceToMap(runs, func(r *ent.AutomationRun) (int64, runstate.ProgressState) { return r.ID, r.ProgressState })
 	assert.Equal(t, map[int64]runstate.ProgressState{
-		fixtures.AutomationLeavingOffersID: runstate.ProgressStateActive,
-		fixtures.AutomationLeavingNewsID:   runstate.ProgressStateActive,
+		fixtures.AutomationRunLeavingOffersID: runstate.ProgressStateActive,
+		fixtures.AutomationRunLeavingNewsID:   runstate.ProgressStateActive,
 	}, states, "the Enrollments of the Topic and of another one stay active")
 }
 

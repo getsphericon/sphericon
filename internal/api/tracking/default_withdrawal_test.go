@@ -42,6 +42,13 @@ func setDefault(t *testing.T, env *testhelper.TestEnv, workspaceID int64, d site
 	require.NoError(t, err)
 }
 
+// recordedOpen is an email.opened as it is stored.
+type recordedOpen struct {
+	id          int64
+	destination string
+	machine     bool
+}
+
 // Turned is under dont_track, its messages sent and opened under track: the message of the
 // Destination with no consent counts as untracked in the report, the one of the Destination that
 // granted stays tracked, and the opens recorded of the withdrawn message are still there.
@@ -60,8 +67,13 @@ func TestADefaultTurnedToDontTrackWithdrawsTheMessagesOfDestinationsWithoutAGran
 	assert.Zero(t, email.MachineOpened, "a withdrawn message leaves the machine count too")
 	kept, err := env.Unscoped.Event.Query().Where(event.WorkspaceID(fixtures.TurnedID), event.Action(systemevent.EmailOpened)).All(t.Context())
 	require.NoError(t, err)
-	machine := lo.Map(kept, func(e *ent.Event, _ int) bool { return e.Machine })
-	assert.ElementsMatch(t, []bool{false, true}, machine, "the opens recorded of the withdrawn message are kept")
+	opens := lo.Map(kept, func(e *ent.Event, _ int) recordedOpen {
+		return recordedOpen{e.ID, lo.FromPtr(e.Email).String(), e.Machine}
+	})
+	assert.ElementsMatch(t, []recordedOpen{
+		{fixtures.EventTurnedHumanOpenID, fixtures.OutboundMessageTurnedUsageDestination, false},
+		{fixtures.EventTurnedMachineOpenID, fixtures.OutboundMessageTurnedUsageDestination, true},
+	}, opens, "the opens recorded of the withdrawn message are kept")
 }
 
 // A default turned back to track gives no message its tracking back.

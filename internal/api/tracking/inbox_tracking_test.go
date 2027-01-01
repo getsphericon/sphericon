@@ -30,7 +30,6 @@ func TestFollowingALinkOfACapturedMessageIsTrackedLikeAnyOther(t *testing.T) {
 	env := testhelper.Setup(t)
 	const messageID = fixtures.OutboundMessageUnengagedFirstID
 	message := env.Unscoped.OutboundMessage.GetX(t.Context(), messageID)
-	before := broadcastStatsOf(t, env, message)
 	link := clickPath(t, env, messageID)
 
 	followed := trackingGet(t, env, link)
@@ -41,7 +40,7 @@ func TestFollowingALinkOfACapturedMessageIsTrackedLikeAnyOther(t *testing.T) {
 	clickedURLs := lo.Map(clicks, func(e *sendingevents.MessageClick, _ int) string { return e.URL })
 	assert.Equal(t, []string{clickDest}, clickedURLs)
 	got := broadcastStatsOf(t, env, message)
-	assert.Equal(t, before.Clicked+1, got.Clicked)
+	assert.Equal(t, 3, got.Clicked, "the two clicks of the fixtures and this one")
 }
 
 // broadcastStatsOf is the figures of the message's Broadcast, once the projection ran.

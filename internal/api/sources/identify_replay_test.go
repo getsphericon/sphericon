@@ -42,7 +42,7 @@ func TestIdentifyReplayPreservesLaterAttributesAndVisitorBinding(t *testing.T) {
 func TestASuccessfulIdentifyIsRemembered(t *testing.T) {
 	env := setup(t)
 
-	deliverOK(t, env, delivery{path: rudderPath, key: rudderKey, body: `{"type":"identify","messageId":"remembered","userId":"user-1"}`})
+	deliverOK(t, env, delivery{path: rudderPath, key: rudderKey, body: testhelper.Document(t, map[string]any{"type": "identify", "messageId": "remembered", "userId": "user-1"})})
 
 	seen, err := testhelper.Module[*eventsources.Module](env).Identified(t.Context(), env.DB.Scoped(fixtures.StarkID),
 		fixtures.EventSourceStarkRudderStackDefaultID, "remembered")
@@ -81,9 +81,9 @@ func TestIdentifyReplayExpiresThirtyDaysAfterSuccess(t *testing.T) {
 func TestIdentifyMessageIDsAreIndependentAcrossEventSources(t *testing.T) {
 	env := setup(t)
 
-	deliverOK(t, env, delivery{path: segmentPath, key: segmentKey, body: `{
-		"type":"identify","messageId":"shared","userId":"source-segment"
-	}`})
+	deliverOK(t, env, delivery{path: segmentPath, key: segmentKey, body: testhelper.Document(t, map[string]any{
+		"type": "identify", "messageId": "shared", "userId": "source-segment",
+	})})
 
 	segment := starkContact(t, env, "source-segment")
 	assert.Equal(t, new("source-segment"), segment.SubjectID)
@@ -107,6 +107,12 @@ func TestFailedIdentifyRollsBackItsChangesAndLeavesTheMessageIDRetryable(t *test
 	assert.False(t, seen)
 }
 
+// identifyReceipt is a receipt by the digest of its messageId.
+type identifyReceipt struct {
+	hash [32]byte
+	at   time.Time
+}
+
 // Of Stark's receipts in fixtures only "expiring" is thirty days old at intakeNow.
 func TestIdentifyReplayCleanupRemovesExpiredReceipts(t *testing.T) {
 	env := setup(t)
@@ -118,12 +124,18 @@ func TestIdentifyReplayCleanupRemovesExpiredReceipts(t *testing.T) {
 	receipts, err := env.DB.Scoped(fixtures.StarkID).EventSourceIdentify().Query().
 		Order(ent.Asc(eventsourceidentify.FieldID)).All(t.Context())
 	require.NoError(t, err)
-	kept := lo.Map(receipts, func(r *ent.EventSourceIdentify, _ int) time.Time { return r.CreatedAt.UTC() })
-	assert.Equal(t, []time.Time{
-		time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC),
-		time.Date(2026, 11, 11, 13, 0, 0, 0, time.UTC),
-		time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC),
-		time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC),
+	kept := lo.Map(receipts, func(r *ent.EventSourceIdentify, _ int) identifyReceipt {
+		return identifyReceipt{[32]byte(r.MessageIDHash), r.CreatedAt.UTC()}
+	})
+	of := func(messageID string, at time.Time) identifyReceipt {
+		return identifyReceipt{sha256.Sum256([]byte(messageID)), at}
+	}
+	recent := time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC)
+	assert.Equal(t, []identifyReceipt{
+		of("replayed", recent),
+		of("still-current", time.Date(2026, 11, 11, 13, 0, 0, 0, time.UTC)),
+		of("shared", recent),
+		of("lost-identify", recent),
 	}, kept)
 }
 

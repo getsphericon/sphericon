@@ -3918,7 +3918,7 @@
   revision: 1
   name: Spring follow-up
   public_name: Spring follow-up messages
-  activity_state: paused
+  activity_state: inactive
   topic_id: 4800003
   workspace_id: 4800014
   created_at: '2026-01-01 00:00:00'

@@ -5463,9 +5463,11 @@
   trigger_source_id: 'fixture:readermail-open-4800028'
   event_action: email.opened
   event_properties: '{"channel":"email","machine":false,"outboundMessageId":4800040,"automationId":4800040,"automationVersion":1,"automationStepId":"00000000-0000-4000-8000-000004800000"}'
+  began_at: '{{hoursAgo 1}}'
+  ended_at: '{{hoursAgo 1}}'
   created_at: '{{hoursAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
-- id: 4800050
+- id: 4800050 # fixture: AutomationRunLeavingOffers
   automation_id: 4800050
   version_id: 4800050
   contact_id: 4800051
@@ -5475,7 +5477,7 @@
   current_step_id: '00000000-0000-4000-8000-000004800000'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
-- id: 4800052
+- id: 4800052 # fixture: AutomationRunLeavingNews
   automation_id: 4800052
   version_id: 4800052
   contact_id: 4800051
